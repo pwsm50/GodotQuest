@@ -248,7 +248,7 @@ public partial class GameplaySession
         if (!_combatMobs.TryGetValue(npc.Id, out var mob)) return;
         mob.IsRemote = true;
         (mob.Hp, mob.MaxHp) = (Math.Max(1, v.Hp), Math.Max(1, v.MaxHp));
-        (mob.Fleeing, mob.Cornered) = (v.Flees, v.Cornered);
+        (mob.Fleeing, mob.Cornered, mob.Shield) = (v.Flees, v.Cornered, v.Shielded);
         bool own = v.Holder != 0 && v.Holder == Online?.Id, before = mob.Aggroed && mob.Holder == null;
         CombatEngine.Follow(mob, v.Holder == 0 ? null : own ? Combat : EngineOf(v.Holder), own);
         // Whoever it is after moves its timers.

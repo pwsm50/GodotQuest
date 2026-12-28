@@ -159,6 +159,8 @@ public partial class GameplaySession
             _who = _game._fighters.Values.Where(f => _visitors.ContainsKey(f.Id)).MinBy(f => f.At.DistanceSquaredTo(At(npc)))?.Id ?? 0;
         }
 
+        public override void Devote(SpawnedNpc npc) => _partners[npc] = _who;
+
         internal override void Fell(SpawnedNpc npc)
         {
             ushort by = _game._slayer;
@@ -227,6 +229,15 @@ public partial class GameplaySession
         private QuestVisitor Asked => Visitor ?? Nobody;
         private int Count(int item) => Asked.Held.GetValueOrDefault(item);
 
+        public override IReadOnlyList<int> Players => _visitors.Keys.Where(_game._fighters.ContainsKey).Select(id => (int)id).ToList();
+        public override T As<T>(int player, Func<T> act)
+        {
+            (ushort who, bool held) = (_who, _held);
+            (_who, _held) = ((ushort)player, true);
+            try { return act(); }
+            finally { (_who, _held) = (who, held); }
+        }
+        public override int PlayerNumber => 2 + (int)(PlayerName.Aggregate(2166136261u, (sum, letter) => (sum ^ char.ToLowerInvariant(letter)) * 16777619u) >> 2);
         public override string PlayerName => Body?.Name ?? "";
         public override int Level => Asked.Level;
         public override int Race => Asked.Race;
@@ -268,7 +279,12 @@ public partial class GameplaySession
         public override void HurtPlayer(int damage) => Do(Deed.Hurt, w => w.Write(damage));
         public override void SetPlayerHp(int hp) => Do(Deed.SetHp, w => w.Write(hp));
         public override void CastOnPlayer(int spell) => Do(Deed.Spell, w => w.Write(spell));
-        public override void Move(int zone, EqPlace to) => Do(Deed.Move, w => WritePlace(w, zone, to));
+        public override void Move(int zone, EqPlace to)
+        {
+            // What the player takes along has to be there first.
+            TellMemories();
+            Do(Deed.Move, w => WritePlace(w, zone, to));
+        }
         public override void BindHere(int zone, EqPlace to) => Do(Deed.Bind, w => WritePlace(w, zone, to));
         public override void Rewarded(QuestGift gift) { }
 

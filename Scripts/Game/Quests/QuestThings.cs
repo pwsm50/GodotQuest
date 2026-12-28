@@ -108,12 +108,15 @@ internal sealed class NpcThing(QuestEngine engine, Life life) : BodyThing(engine
                 if (acts && a.Int(0) is 25 or 35) SetSafe(a.Int(1) != 0);
                 return Done;
             case "GetSpecialAbility": return Of(a.Int(0) is 25 or 35 && life.Safe ? 1 : 0);
-            case "ModifyNPCStat": if (acts) World.SetStat(Npc, a.Text(0), a.Text(1)); return Done;
+            case "ModifyNPCStat":
+                if (a.Text(0).Equals("ac", StringComparison.OrdinalIgnoreCase)) life.Armor = a.Int(1);
+                if (acts) World.SetStat(Npc, a.Text(0), a.Text(1));
+                return Done;
             case "SetBaseHP": if (acts) World.SetStat(Npc, "max_hp", a.Text(0)); return Done;
             case "SetMinDamage": if (acts) World.SetStat(Npc, "min_hit", a.Text(0)); return Done;
             case "SetMaxDamage": if (acts) World.SetStat(Npc, "max_hit", a.Text(0)); return Done;
             case "SetMR" or "SetFR" or "SetCR" or "SetDR" or "SetPR": if (acts) World.SetStat(Npc, command[3..], a.Text(0)); return Done;
-            case "GetAC": return Of(8 + Npc.Def.Level * 8);
+            case "GetAC": return Of(life.Armor > 0 ? life.Armor : 8 + Npc.Def.Level * 8);
             case "SetNPCFactionID": if (acts) World.ChangeSides(Npc, a.Int(0)); return Done;
 
             case "CastSpell" or "SpellFinished":
@@ -133,16 +136,28 @@ internal sealed class NpcThing(QuestEngine engine, Life life) : BodyThing(engine
                 return Done;
             case "FaceTarget": if (acts) World.Face(Npc, a.Creature(0) is { } other ? World.PlaceOf(other.Npc) : World.PlayerPlace); return Done;
             case "SetRunning": if (acts) Npc.Runs = a.Flag(0, true); return Done;
-            case "SetRunspeed" or "SetWalkspeed" or "SetWanderType" or "SetPauseType" or "SetCurrentWP": return Done;
+            case "SetRunspeed" or "SetWalkspeed" or "SetCurrentWP": return Done;
+            case "SetWanderType": life.Wander = (WanderKind)a.Int(0); return Done;
+            case "SetPauseType": life.Pause = (PauseKind)a.Int(0); return Done;
             case "IsMoving": return Of(Npc.Errand != null || Npc.Route != null && !Npc.Halted && Npc.WaitTimer <= 0);
             case "AssignWaypoints": if (acts) World.Walk(Npc, a.Int(0)); return Done;
             case "StopWandering": if (acts) World.Walk(Npc, 0); return Done;
             case "PauseWandering": if (acts) { Npc.Halted = a.Number(0) < 1; Npc.WaitTimer = a.Float(0); } return Done;
             case "ResumeWandering": if (acts) { Npc.Halted = false; Npc.WaitTimer = 0; } return Done;
-            case "RemoveWaypoints": if (acts) World.Walk(Npc, 0); return Done;
+            case "RemoveWaypoints": if (acts) { World.Walk(Npc, 0); Npc.Route = null; } return Done;
             case "CalculateNewWaypoint" or "SetWaypointPause" or "AI_SetRoambox": return Done;
-            // A script that builds a route stop by stop gets a walk to the last of them.
-            case "AddWaypoint": if (acts) World.MoveTo(Npc, new EqPlace(a.Float(0), a.Float(1), a.Float(2), a.Float(3)), a.Float(3) >= 0, true); return Done;
+            case "AddWaypoint":
+            {
+                if (!acts) return Done;
+                if (Npc.Route?.Id != QuestEngine.OwnRoute)
+                {
+                    // The emulator sets off for the second stop, so scripts put the creature's own place first.
+                    (Npc.Route, Npc.PathIndex, Npc.PathDirection) = (new RoamPathDef { Id = QuestEngine.OwnRoute, Wander = life.Wander, Pause = life.Pause }, 1, 1);
+                    (Npc.Errand, Npc.Halted, Npc.WaitTimer) = (null, false, 0f);
+                }
+                Npc.Route!.Points.Add(World.StopAt(Npc, new EqPlace(a.Float(0), a.Float(1), a.Float(2), a.Float(3)), a.Float(4)));
+                return Done;
+            }
             case "UpdateWaypoint": if (acts && Npc.Route is { } route) { Npc.PathIndex = Math.Clamp(a.Int(0), 0, Math.Max(0, route.Points.Count - 1)); Npc.WaitTimer = 0; } return Done;
             case "GetWaypointID": return Of(Npc.PathIndex);
             case "GetWaypointMax" or "GetMaxWp": return Of(Math.Max(0, (Npc.Route?.Points.Count ?? 0) - 1));
@@ -164,7 +179,8 @@ internal sealed class NpcThing(QuestEngine engine, Life life) : BodyThing(engine
 
             // ---- what it carries
             case "AddItem": if (acts) World.AddLoot(Npc, a.Int(0)); return Done;
-            case "RemoveItem" or "ClearItemList" or "SetNoQuestPause" or "NukeItem" or "MerchantOpenShop" or "MerchantCloseShop": return Done;
+            case "RemoveItem" or "SetNoQuestPause" or "NukeItem" or "MerchantOpenShop" or "MerchantCloseShop": return Done;
+            case "ClearItemList": if (acts) World.Strip(Npc); return Done;
             case "CountLoot" or "GetItemIDAt": return Of(0);
             case "AddQuestLoot": life.Kept.Add(a.Int(0)); return Done;
             case "GetQuestLoot": return Of(life.Kept.Contains(a.Int(0)));
@@ -191,7 +207,8 @@ internal sealed class NpcThing(QuestEngine engine, Life life) : BodyThing(engine
     }
 }
 
-internal sealed class ClientThing(QuestEngine engine) : BodyThing(engine)
+/// <param name="who">One of the players on a server, or 0 for the one whom the script has to do with.</param>
+internal sealed class ClientThing(QuestEngine engine, int who = 0) : BodyThing(engine)
 {
     internal const int PlayerId = 1;
     private const int FirstBag = 22, Quintessence = 29165;
@@ -204,12 +221,15 @@ internal sealed class ClientThing(QuestEngine engine) : BodyThing(engine)
         >= 1100 => 1, >= 750 => 2, >= 500 => 3, >= 100 => 4, >= 0 => 5, >= -100 => 6, >= -500 => 7, >= -750 => 8, _ => 9,
     };
 
-    protected internal override DynValue? Do(string command, LuaArgs a)
+    protected internal override DynValue? Do(string command, LuaArgs a) => who == 0 ? Act(command, a) : World.As(who, () => Act(command, a));
+
+    private DynValue? Act(string command, LuaArgs a)
     {
         bool acts = !Engine.Rehearses;
         switch (command)
         {
-            case "GetID" or "CharacterID" or "AccountID": return Of(PlayerId);
+            case "GetID" or "AccountID": return Of(PlayerId);
+            case "CharacterID": return Of(World.PlayerNumber);
             case "GetName" or "GetCleanName": return Of(World.PlayerName);
             case "IsClient" or "Connected": return Of(true);
             case "IsNPC" or "IsLD": return Of(false);
@@ -219,7 +239,8 @@ internal sealed class ClientThing(QuestEngine engine) : BodyThing(engine)
             case "GetDeity": return Of(World.Deity);
             case "GetGender" or "GetBaseGender": return Of(World.Gender);
             case "IsWarriorClass": return Of(World.Class is 1 or 3 or 4 or 5 or 7 or 8 or 9);
-            case "GetGM": return Of(World.InDebugMode);
+            // The Plane of Time does not count game masters among the raid, only listens to them.
+            case "GetGM": return Of(World.InDebugMode && (World.Zone != "potimeb" || Engine.Hears));
             case "Admin": return Of(World.InDebugMode ? 255 : 0);
             case "GetGuildName": return Of("");
             case "GetHP": return Of(World.PlayerHp);
@@ -234,7 +255,8 @@ internal sealed class ClientThing(QuestEngine engine) : BodyThing(engine)
             case "GetFeigned" or "GetAppearance": return command == "GetAppearance" ? Of(0) : Of(false);
             case "IsEngaged": return Of(false);
             case "GetGroup": return World.Companions > 0 ? Engine.Wrap(new PartyThing(Engine)) : Engine.Nobody;
-            case "GetRaid": return Engine.Nobody;
+            // Everywhere else the scripts give the same to a raid as to the player.
+            case "GetRaid": return World.Zone == "potimea" && World.Companions > 5 ? Engine.Wrap(new PartyThing(Engine)) : Engine.Nobody;
             case "GetTarget": return Engine.Nobody;
 
             case "Message": World.Tell(a.Text(1)); return Done;
@@ -363,14 +385,18 @@ internal sealed class EveryoneThing(QuestEngine engine) : LuaThing(engine)
             case "IsMobSpawnedByNpcTypeID": return Of(Engine.OfType(a.Int(0)).Any());
             case "GetMobByNpcTypeID" or "GetNPCByNPCTypeID": return Engine.Wrap(Engine.OfType(a.Int(0)).FirstOrDefault());
             case "IsMobSpawnedByEntityID": return Of(a.Int(0) == ClientThing.PlayerId || Engine.LifeById(a.Int(0)) is { Npc.IsAlive: true });
-            case "GetMob" or "GetMobID" or "GetNPCByID" or "GetClientByID" or "GetClientByCharID" or "GetID":
+            case "GetClientByCharID":
+                foreach (int who in World.Players)
+                    if (World.As(who, () => World.PlayerNumber) == a.Int(0)) return Engine.Wrap(new ClientThing(Engine, who));
+                return Engine.Player;
+            case "GetMob" or "GetMobID" or "GetNPCByID" or "GetClientByID" or "GetID":
                 return a[0].Type == DataType.String && !double.TryParse(a.Text(0), out _) ? ByName(a.Text(0)) : Engine.ById(a.Int(0));
             case "GetClientByName": return Engine.Player;
             case "IsMobSpawnBySpawnID": return Of(World.AtPoint(a.Int(0)) is { IsAlive: true });
             case "GetSpawnByID": return Engine.Wrap(new PointThing(Engine, a.Int(0)));
             case "GetNPCList": return Engine.ListOf(World.Living.Select(n => Engine.Wrap(n)));
-            case "GetMobList": return Engine.ListOf(World.Living.Select(n => Engine.Wrap(n)).Append(Engine.Player));
-            case "GetClientList": return Engine.ListOf([Engine.Player]);
+            case "GetMobList": return Engine.ListOf(World.Living.Select(n => Engine.Wrap(n)).Concat(Everyone()));
+            case "GetClientList": return Engine.ListOf(Everyone());
             case "GetObjectList": return Engine.ListOf(World.Ground.Where(g => !g.Taken).Select(g => Engine.Wrap(new ObjectThing(Engine, g))));
             case "GetCorpseList" or "GetDoorsList" or "GetSpawnList": return Engine.ListOf([]);
             case "GetDoorsByDoorID" or "FindDoor" or "GetDoorsByID": return Engine.Wrap(new DoorThing(Engine, a.Int(0)));
@@ -389,6 +415,9 @@ internal sealed class EveryoneThing(QuestEngine engine) : LuaThing(engine)
         }
         return null;
     }
+
+    private IEnumerable<DynValue> Everyone()
+        => World.Players is { Count: > 1 } several ? several.Select(who => Engine.Wrap(new ClientThing(Engine, who))) : [Engine.Player];
 
     private DynValue ByName(string name) => Engine.Wrap(World.Living.FirstOrDefault(n => n.Name.Replace(' ', '_').Equals(name, StringComparison.OrdinalIgnoreCase)));
 }

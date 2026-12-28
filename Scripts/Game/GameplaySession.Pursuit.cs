@@ -212,7 +212,7 @@ public partial class GameplaySession
         else if (!mob.Aggroed)
         {
             // A boss that has given up ignores the player until it is home.
-            bool retreating = p?.ReturningAfterExit==true || npc.Def.IsRaidBoss && npc.Busy;
+            bool retreating = p?.ReturningAfterExit==true || npc.Def.IsRaidBoss && npc.Busy || mob.StaysOut;
             if (!retreating && (mob.AttacksOnSight || mob.Wary)) TryAggro(npc, mob, at, player);
             if (!retreating && !mob.Aggroed && mob.AttacksOnSight && _bots.Count > 0) NoticeBots(npc, mob, at);
         }

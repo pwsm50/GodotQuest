@@ -41,4 +41,6 @@ After a boss falls a projection or a friend appears. Everyone in the group of th
 
 ## Checking
 
+Behind the last flag: [the Plane of Time](plane-of-time.md).
+
 `CAMP_CHECK_FLAGS_ONLY=1` with `--self-test` plays the whole chain, from Mavuin to the Plane of Time, with the real scripts on a make-believe stage. `talk` instead of `1` prints what everybody says. The maze, two of the trials of Honor, the rooms in the Tower of Solusek Ro and the rings in the Plane of Earth are skipped there, because they need a real zone.

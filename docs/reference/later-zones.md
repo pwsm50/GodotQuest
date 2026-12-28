@@ -7,7 +7,7 @@
 | Kunark | 26 | 6,540 | Veksar |
 | Velious | 21 | 4,777 | |
 | Luclin | 29 | 8,703 | |
-| Planes of Power | 21 | 5,479 | Plane of War, both Planes of Time |
+| Planes of Power | 21 | 5,479 | Plane of War. The [Plane of Time](plane-of-time.md) is filled by its scripts |
 
 ## The time of each zone
 
@@ -32,7 +32,6 @@ Which zones can be entered is set in [zone lines](zone-lines.md), not here.
 | Zone | Gap |
 | --- | --- |
 | Veksar, Plane of War | No spawns in the database. They stay empty |
-| Plane of Time A and B | Only quest scripts bring creatures. Nobody has tested them |
 | Kael, Thurgadin, Icewell Keep | The war between giants and dwarves starts only through its scripts, untested |
 | Hollowshade Moor | The war of owlbears, wolves and grimlings runs from its script. The start is checked, the course is not |
 | Bazaar | Only the zone's own merchants, no player traders |

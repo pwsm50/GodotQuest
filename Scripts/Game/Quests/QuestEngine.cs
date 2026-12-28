@@ -1,3 +1,4 @@
+using CampCheck.Game.Combat;
 using CampCheck.Game.Content;
 using MoonSharp.Interpreter;
 
@@ -23,6 +24,11 @@ internal sealed class Life(SpawnedNpc npc, int type, int id)
     public Life? Follows { get; set; }
     public bool FollowsPlayer { get; set; }
     public bool Safe { get; set; }
+    /// <summary>How it walks a route that its script puts together.</summary>
+    public WanderKind Wander { get; set; }
+    public PauseKind Pause { get; set; }
+    /// <summary>The armor a script gave it, or 0.</summary>
+    public int Armor { get; set; }
 }
 
 /// <summary>
@@ -32,6 +38,8 @@ internal sealed class Life(SpawnedNpc npc, int type, int id)
 internal sealed partial class QuestEngine
 {
     private const float LookSeconds = .25f;
+    /// <summary>The name of a route that a script put together for one creature.</summary>
+    internal const string OwnRoute = "made";
 
     private sealed class Clock
     {
@@ -64,6 +72,7 @@ internal sealed partial class QuestEngine
     {
         World = world;
         Rehearses = rehearses;
+        if (world.Zone == SecondHalf && !rehearses) _keeper = MakeKeeper();
         BuildLua();
         Load("global/script_init", "global/script_init");
         if (QuestScripts.Exists(world.Zone + "/script_init")) Load(world.Zone + "/script_init", world.Zone + "/script_init");
@@ -76,7 +85,8 @@ internal sealed partial class QuestEngine
         int type = World.TypeOf(npc);
         if (_lives.TryGetValue(npc, out var life) && !life.Gone && life.Type == type) return life;
         if (life != null) End(life);
-        life = new Life(npc, type, ++_nextId) { Script = Ignored?.Invoke(npc) == true ? null : QuestScripts.Find(npc.Def.HomeZone ?? World.Zone, type, npc.Name) };
+        life = new Life(npc, type, ++_nextId) { Script = Ignored?.Invoke(npc) == true ? null : QuestScripts.Find(npc == _keeper ? FirstHalf : npc.Def.HomeZone ?? World.Zone, type, npc.Name) };
+        life.Safe = MobClassDatabase.Find(type, npc.Def.HomeZone ?? World.Zone, npc.Name, npc.Def.Level).Has(MobSpecial.PlayerImmune);
         _lives[npc] = _byId[life.Id] = life;
         // Some scripts count what they hand out from the moment the creature appears.
         if (Rehearses) Fire(npc, "spawn");
@@ -141,6 +151,7 @@ internal sealed partial class QuestEngine
             details?.Invoke(e);
             Call(handler, e, null, $"{path} {happening}");
         }
+        if (happening == "enter_zone") ComeThroughDial();
         return any;
     }
 
@@ -157,6 +168,7 @@ internal sealed partial class QuestEngine
 
     internal bool ClickDoor(int door)
     {
+        if (NextTrial(door)) return true;
         InHand = KeysInHand.TryGetValue((World.Zone, door), out int key) && World.Has(key) ? key : 0;
         try { return FirePlayer("click_door", e => e["door"] = Wrap(new DoorThing(this, door))); }
         finally { InHand = 0; }
@@ -167,13 +179,17 @@ internal sealed partial class QuestEngine
     /// <summary>Keeps something for the next tick. Use it from inside anything that walks the spawn lists.</summary>
     internal void Later(Action act) => _queue.Enqueue(act);
 
-    internal void Arrive(SpawnedNpc npc) => Later(() =>
+    internal void Arrive(SpawnedNpc npc)
     {
-        if (!npc.IsAlive) return;
+        // At once, because the script that called it may already keep its number.
         if (_lives.TryGetValue(npc, out var old)) End(old);
-        Fire(npc, "spawn");
-        Utter(npc, WordsWhen.Arrives);
-    });
+        Later(() =>
+        {
+            if (!npc.IsAlive) return;
+            Fire(npc, "spawn");
+            Utter(npc, WordsWhen.Arrives);
+        });
+    }
 
     internal void Reach(SpawnedNpc npc, int stop) => Later(() =>
     {
@@ -308,8 +324,14 @@ internal sealed partial class QuestEngine
     }
 
     /// <summary>The player says something out loud. Those who watch a place hear it from anywhere inside.</summary>
+    /// <summary>A player is speaking right now.</summary>
+    internal bool Hears { get; private set; }
+
     internal void Overhear(string words)
     {
+        Hears = true;
+        FirePlayer("say", e => { e["message"] = words; e["language"] = 0; });
+        Hears = false;
         foreach (var life in _lives.Values.Where(l => l is { WatchHears: true, Inside: true, Gone: false }).ToList())
             Fire(life.Npc, "proximity_say", e => { e["message"] = words; e["language"] = 0; });
     }

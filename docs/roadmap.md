@@ -108,7 +108,7 @@ Do not "fix" these.
 | **Scripts that change a creature's race or looks.** | missing | S | Classic | None |
 | **Raids playable by one person.** Test players fill a raid, also on a server. How well they beat each boss is not known. | partial | M | Classic | On-screen tests |
 | **Epic weapons.** The scripts and the zones are in. Nobody has done one from start to end. | partial | M | Kunark | On-screen tests |
-| **Plane of Time and the wars of Velious** come only from scripts that nobody has tested. | partial | M | Velious on | On-screen tests |
+| **The wars of Velious** come only from scripts that nobody has tested. The [Plane of Time](reference/plane-of-time.md) passes its check, but nobody has fought it. | partial | M | Velious on | On-screen tests |
 
 ## 7. World feel, sound and interface
 
