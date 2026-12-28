@@ -24,10 +24,11 @@ internal static class LootTables
         Dictionary<int, TableRow> Tables, Dictionary<int, double[][]> Drops);
 
     internal static IReadOnlyDictionary<int, Creature> Creatures => Loaded.Value.Creatures;
+    internal static IEnumerable<int> InZone(string zone) => Loaded.Value.Zones.GetValueOrDefault(zone, []);
     internal static IReadOnlyDictionary<int, Table> Tables => Loaded.Value.Tables;
     private static ILookup<(string, string), Creature> Names => Loaded.Value.Names;
 
-    private static readonly Lazy<(Dictionary<int, Creature> Creatures, Dictionary<int, Table> Tables, ILookup<(string, string), Creature> Names)> Loaded = new(() =>
+    private static readonly Lazy<(Dictionary<int, Creature> Creatures, Dictionary<int, Table> Tables, ILookup<(string, string), Creature> Names, Dictionary<string, int[]> Zones)> Loaded = new(() =>
     {
         using var stream = typeof(LootTables).Assembly.GetManifestResourceStream("Loot.tables.json")
             ?? throw new InvalidOperationException("Loot.tables.json is not embedded");
@@ -40,7 +41,7 @@ internal static class LootTables
         var names = data.Zones.SelectMany(z => z.Value.Select(id => (Zone: z.Key, Npc: creatures[id])))
             .Concat(creatures.Values.Select(c => (Zone: "", Npc: c)))
             .ToLookup(x => (x.Zone, Plain(x.Npc.Name)), x => x.Npc);
-        return (creatures, tables, names);
+        return (creatures, tables, names, data.Zones);
     });
 
     /// <summary>Lower case, letters and digits only, without a leading article.</summary>

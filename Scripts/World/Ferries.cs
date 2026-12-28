@@ -49,6 +49,8 @@ public partial class Ferries : Node3D
         internal Vector3 Plank;
         /// <summary>The gangplank of each stop that has one, once somebody has been near.</summary>
         internal readonly Dictionary<BoatStop, (CollisionShape3D Solid, MeshInstance3D Look)[]> Planks = new();
+        /// <summary>Steps since it came to rest.</summary>
+        internal int Rested;
         internal AnimationPlayer? Moves;
         internal string? Under, Rests;
         /// <summary>Where it is since the last physics step, and where it was before.</summary>
@@ -222,7 +224,9 @@ public partial class Ferries : Node3D
         foreach (var (at, laid) in ship.Planks)
             foreach (var (solid, look) in laid)
                 if (solid.Disabled == (at == stop)) (solid.Disabled, look.Visible) = (at != stop, at == stop);
-        if (stop?.Pier is not [var x, var y, var z] || ship.Plank == default || ship.Planks.ContainsKey(stop)) return;
+        // The rays only meet a hull some steps after it was put there.
+        ship.Rested = stop != null && ship.Before == ship.Place ? ship.Rested + 1 : 0;
+        if (ship.Rested < 5 || stop?.Pier is not [var x, var y, var z] || ship.Plank == default || ship.Planks.ContainsKey(stop)) return;
         Vector3 pier = _mapper.ToWorld(x, y, z);
         if (GetViewport()?.GetCamera3D() is { } eye && eye.GlobalPosition.DistanceTo(pier) > PlankSeenMeters) return;
         ship.Planks[stop] = LayPlank(ship, ship.Place.AffineInverse() * pier);

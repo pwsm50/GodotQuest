@@ -216,6 +216,7 @@ public partial class GameplaySession
             return;
         }
 
+        mob.Rival = null;
         // Whoever holds it by a charm moves it, see GameplaySession.Pets.cs.
         if (mob.IsCharmed)
         {
@@ -449,12 +450,13 @@ public partial class GameplaySession
             {
                 CombatMob? foe = _combatMobs.GetValueOrDefault(p.Foe.Id);
                 bool tooFar = !p.ToDeath && At(guard).DistanceTo(p.Home) >= GuardPostMeters - GuardSpeed * dt;
-                if (!p.Foe.IsAlive || foe is not { IsAlive: true } && !(p.ToDeath && foe == null) || foe?.IsCharmed == true || tooFar)
+                if (!p.Foe.IsAlive || foe is not { IsAlive: true } && !(foe == null && (p.ToDeath || CanFall(p.Foe))) || foe?.IsCharmed == true || tooFar)
                 {
-                    p.Foe = null;
+                    p.Foe = !tooFar && !p.Foe.IsAlive ? NextFoe(guard) : null;
                     p.Holding = false;
                     // At the limit, take a few steps back before looking around again.
                     p.ScanTimer = tooFar ? 1f : 0f;
+                    if (p.Foe != null) continue;
                 }
                 else
                 {
@@ -466,7 +468,9 @@ public partial class GameplaySession
                     p.SwingTimer = MathF.Max(0.5f, guard.Def.AttackDelaySeconds);
                     Act(guard.Id, AvatarAnimState.Attack);
                     if (foe == null || p.ToDeath) { _blows.Add((guard, p.Foe)); continue; }
+                    _striker = guard;
                     Combat.GuardStrike(foe, guard.Name, guard.Def.Level, guard.Def.DamageMin, guard.Def.DamageMax);
+                    _striker = null;
                     if (foe.IsAlive) continue;
                     p.Foe = null;
                     p.Holding = false;

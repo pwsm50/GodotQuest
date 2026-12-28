@@ -279,7 +279,7 @@ public sealed partial class CombatEngine
         {
             healing = Math.Min(pet.MaxHp - pet.Hp, healing + healing * Focus(MoreHealing, by.Ability) / 100);
             pet.Hp += healing;
-            Message?.Invoke($"{by.Ability.Name} heals {pet.Name} for {healing}.");
+            if (healing > 0) Message?.Invoke($"{by.Ability.Name} heals {pet.Name} for {healing}.");
         }
         if (LastingPart(by, pet.Level, onPlayer: true) is { } lasting && !PlaceOnPet(pet, lasting)) Message?.Invoke(NoHold);
     }

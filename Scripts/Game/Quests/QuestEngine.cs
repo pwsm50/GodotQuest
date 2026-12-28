@@ -198,13 +198,14 @@ internal sealed partial class QuestEngine
         if (npc.IsAlive) Fire(npc, "waypoint_depart", e => { e["wp"] = stop; e["gridid"] = Grid(npc); });
     });
 
-    internal void Die(SpawnedNpc npc, bool byPlayer)
+    /// <param name="slayer">The creature that killed it, if one did.</param>
+    internal void Die(SpawnedNpc npc, bool byPlayer, SpawnedNpc? slayer = null)
     {
         if (!_lives.TryGetValue(npc, out var life)) life = LifeOf(npc);
         // The point may hold someone else by the next tick, so the end is told now and only its results wait.
         void Tell(Table e)
         {
-            var killer = byPlayer ? _player : _nobody;
+            var killer = byPlayer ? _player : slayer is { IsAlive: true } ? Wrap(slayer) : _nobody;
             e["other"] = killer;
             e["killer"] = killer;
             e["damage"] = 1;
@@ -304,7 +305,11 @@ internal sealed partial class QuestEngine
             if (fights != life.Fought)
             {
                 life.Fought = fights;
-                Fire(npc, "combat", e => e["joined"] = fights);
+                Fire(npc, "combat", e =>
+                {
+                    e["joined"] = fights;
+                    if (World.FoeOf(npc) is { } foe) e["other"] = Wrap(foe);
+                });
                 if (npc.IsAlive) Utter(npc, fights ? WordsWhen.Attacks : WordsWhen.CalmsDown, World.FoeOf(npc));
             }
             if (life.NextHp > 0 && World.MaxHp(npc) > 0 && World.Hp(npc) * 100L / World.MaxHp(npc) <= life.NextHp)

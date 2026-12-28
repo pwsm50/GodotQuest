@@ -18,7 +18,7 @@ Every door, lever and lift that EverQuest's server places in a zone stands in th
 - The lifts of the City of Mist, Mistmoore and Acrylia have no time of their own in the data. They stay for 20 seconds, like Kelethin's.
 - A moving door passes through the player, and a lift coming down passes through whoever stands below. In that way nobody is pushed into a wall.
 - Closed doors stop the player, but not creatures, their sight or spells.
-- Creatures take a lift when no way leads to their goal on foot: after you, or on their way home. They call it, step on and step off like you do, and give up after about 45 seconds of waiting. They do not use locked ones, such as the lift of the City of Mist.
+- Creatures take a lift when no way leads to their goal on foot: after you, or on their way home. They call it, step on and step off like you do, and give up after about 45 seconds of waiting. They do not use locked ones, such as the lift of the City of Mist. The lifts of Paineel, the Acrylia Caverns, Echo Caverns and the Plane of Knowledge are not measured yet, so nobody but players rides them.
 - Lockpicks work from the inventory. In EverQuest they had to be on the pointer.
 - Traps such as spears, pendulums and falling blocks are drawn. The pendulums swing and the blocks fall. The barrier in Sleeper's Tomb, which the data lists as a trap, harms nobody. What they do to those who touch them is in [class skills](class-skills.md).
 - 10 locks can neither be picked nor opened with a key in the data. They stay shut.
