@@ -1,5 +1,11 @@
 # EverQuest changelog
 
+## Unreleased — Experience bar in its own window
+
+- The experience bar left the character sheet. Drag it anywhere, and pull its edges or corners to any width and height.
+- Debt is the red part after your progress. While you put experience into advancement points, a second bar shows the next point.
+- Point at it for the exact numbers.
+
 ## Unreleased — Pets with bodies and orders
 
 - Pets walk beside you, run to their foe, are struck and die. Creatures go for the pet or for you, whichever they hate more.

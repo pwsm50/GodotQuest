@@ -688,6 +688,16 @@ public abstract partial class CampCheckApp : Node3D
                 catch (Exception e) { GD.Print("CONTROLS failed "+e); Leave(1); }
                 return;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_EXPERIENCE_ONLY") == "1")
+            {
+                await StartWorldAsync(opts,false,CreateDefaultDraft(),opts.Zone ?? "gfaydark",null,"Experience bar checks");
+                if (_session?.Gameplay is not {} learner) { Leave(1); return; }
+                await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
+                bool seen = DisplayServer.GetName() != "headless";
+                try { Leave(await ExperienceChecks.Run(learner,_session.Hud.Experience,name => seen ? CaptureAsync(name,.4) : Task.CompletedTask) ? 0 : 1); }
+                catch (Exception e) { GD.Print("EXPERIENCE failed "+e); Leave(1); }
+                return;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_PARTY_ONLY") == "1")
             {
                 await StartWorldAsync(opts,false,CreateDefaultDraft(),"gfaydark",null,"Party window checks");
