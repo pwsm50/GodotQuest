@@ -1,4 +1,5 @@
 using CampCheck.Game;
+using CampCheck.Game.Characters;
 using CampCheck.Game.Items;
 using CampCheck.UI;
 using CampCheck.World;
@@ -199,6 +200,43 @@ internal static class SnapChecks
         await Haul(Area(target).GetCenter(),new(150,-60),true);
         check(!WindowSnap.Grouped(target) && WindowSnap.Together(player,experience),"and takes one out with Ctrl");
         game.UiEdit.ExitEditMode(); await Frames();
+
+        // The effects of a target hang outside of its frame, and what is snapped there leaves them room.
+        await Put(target,new(1300,700));
+        var frame=(PlayerFrame)target;
+        var effects=(List<ActiveEffect>)game.Character.ActiveEffects;
+        // The frame shows them a little later, and then the group moves for a moment.
+        async Task Settle() { ulong end=Time.GetTicksMsec()+600; while(Time.GetTicksMsec()<end) await Frames(1); }
+        async Task Show(int n)
+        {
+            effects.RemoveAll(e=>e.Name.StartsWith("Test "));
+            effects.AddRange(Enumerable.Range(0,n).Select(i=>new ActiveEffect { Id="slow",Name="Test "+i,DurationSeconds=300,RemainingSeconds=300,IsDebuff=true }));
+            await Settle();
+        }
+        foreach(bool over in new[] { false,true })
+        {
+            string where=over ? "above" : "below";
+            await Show(0);
+            frame.PlaceEffectsForTest(over); await Frames();
+            await Put(player,new(Area(target).Position.X+6,over ? Area(target).Position.Y-Area(player).Size.Y-9 : Area(target).End.Y+9),true);
+            float Free()=>over ? Area(target).Position.Y-Area(player).End.Y : Area(player).Position.Y-Area(target).End.Y;
+            bool Seen()=>frame.EffectsForTest.Size.Y>10 && !frame.EffectsForTest.Intersects(Area(player));
+            float row=Free();
+            check(WindowSnap.Together(player,target) && row>25 && row<45,$"room for one row of effects is kept free {where}  {row}");
+            await Show(2);
+            check(Near(Free(),row) && Seen(),$"the first effects move nothing and are not covered {where}  {frame.EffectsForTest} {Area(player)}");
+            await picture("snap-effects-"+where);
+            await Show(25);
+            check(Free()>row+20 && Seen(),$"further rows push the other window away {where}  {Free()}, {frame.EffectsForTest}");
+            await Show(2);
+            check(Free()>row+20,$"it does not come back while the target is the same {where}");
+            game.SelectTarget(null); await Settle();
+            game.SelectTarget(null,self:true); await Settle();
+            check(Near(Free(),row) && Seen(),$"but with the next target {where}  {Free()}");
+            await Put(player,new(100,1100),true);
+            check(!WindowSnap.Grouped(player),$"and it comes off again {where}");
+        }
+        await Show(0); frame.PlaceEffectsForTest(false);
 
         // A bag that is closed and opened again.
         var pouch=new InventoryItem { Id="field_pouch",Count=1 };

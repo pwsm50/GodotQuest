@@ -89,6 +89,11 @@ internal partial class EffectStrip : Panel, ILook
         if (_slots.Count > 0) Rebuild();
     }
 
+    /// <summary>How high the icons of a target are with this many rows, with a little room on both sides.</summary>
+    internal static float RoomFor(int rows) => rows*TargetCell+4;
+    /// <summary>The rows that the icons of a target take now.</summary>
+    internal int Rows => (_slots.Count+_targetColumns-1)/_targetColumns;
+
     private void Rebuild()
     {
         _icons = GameIcons.Version;

@@ -33,6 +33,17 @@ internal sealed class SnapWindow
     internal Vector2 Size=>Panel.Size*Panel.Scale;
     internal float Factor=>Root.GetGlobalTransform().Scale.X;
     internal Rect2 Area=>Panel.GetGlobalRect();
+    /// <summary>What lies above and below the window but belongs to it: the effects of a target.</summary>
+    internal (float Above,float Below) Outside
+    {
+        get
+        {
+            if(Panel is not PlayerFrame frame) return (0,0);
+            var (above,below)=frame.Outside;
+            float scale=Panel.GetGlobalTransform().Scale.Y;
+            return (above*scale,below*scale);
+        }
+    }
     internal Vector2 ToScreen(Vector2 at)=>Root.GetGlobalTransform()*at;
     internal Vector2 FromScreen(Vector2 at)=>Root.GetGlobalTransform().AffineInverse()*at;
     /// <summary>The size on the screen it would have with this width or height on the screen.</summary>
@@ -194,7 +205,7 @@ internal static class WindowSnap
         foreach(var side in new[] { Side.Right,Side.Below })
         {
             var (from,to)=(Along(one,side),Along(two,side));
-            if(Math.Abs(Gap(one,two,side))<1 && Math.Min(from.End,to.End)-Math.Max(from.Start,to.Start)>1)
+            if(Math.Abs(Gap(one,two,side)-Free(a,b,side))<1 && Math.Min(from.End,to.End)-Math.Max(from.Start,to.Start)>1)
                 return new() { A=a.Key,B=b.Key,Side=side,Matched=Math.Abs(from.Length-to.Length)<1 && Math.Abs(from.Start-to.Start)<1,Offset=to.Start-from.Start };
         }
         return null;
@@ -230,10 +241,16 @@ internal static class WindowSnap
         Side.Right=>other.Position.X-of.End.X, Side.Left=>of.Position.X-other.End.X,
         Side.Below=>other.Position.Y-of.End.Y, _=>of.Position.Y-other.End.Y
     };
-    private static Rect2 Beside(Rect2 of,Vector2 size,Side side,float offset)=>new(side switch
+    /// <summary>What has to stay free between the two for what hangs outside of them.</summary>
+    private static float Free(SnapWindow of,SnapWindow other,Side side)=>side switch
+    {
+        Side.Below=>of.Outside.Below+other.Outside.Above, Side.Above=>of.Outside.Above+other.Outside.Below, _=>0
+    };
+    private static Rect2 Whole(SnapWindow window,Rect2 area)=>area.GrowIndividual(0,window.Outside.Above,0,window.Outside.Below);
+    private static Rect2 Beside(Rect2 of,Vector2 size,Side side,float offset,float free)=>new(side switch
     {
         Side.Right=>new(of.End.X,of.Position.Y+offset), Side.Left=>new(of.Position.X-size.X,of.Position.Y+offset),
-        Side.Below=>new(of.Position.X+offset,of.End.Y), _=>new Vector2(of.Position.X+offset,of.Position.Y-size.Y)
+        Side.Below=>new(of.Position.X+offset,of.End.Y+free), _=>new Vector2(of.Position.X+offset,of.Position.Y-size.Y-free)
     },size);
 
     /// <summary>Puts a group around one of its windows.</summary>
@@ -262,7 +279,7 @@ internal static class WindowSnap
                     if(refit && link.Matched && leads && other.Steps) given[other]=(Across(side),length);
                     if(refit && link.Matched && leads && Math.Abs(Along(other.Area,side).Length-length)>.1f && other.Locked?.Invoke()!=true && other.FittedOnScreen(Across(side),length)!=null)
                         other.Fit(Across(side),length/other.Factor);
-                    areas[other]=Beside(areas[one],other.Area.Size,side,link.Matched ? 0 : first ? link.Offset : -link.Offset);
+                    areas[other]=Beside(areas[one],other.Area.Size,side,link.Matched ? 0 : first ? link.Offset : -link.Offset,Free(one,other,side));
                     next.Enqueue(other);
                 }
             var shift=inside ? Inside(areas.Where(a=>a.Key.Hud || a.Key.Shown).Select(a=>a.Value),Screen(start)) : Vector2.Zero;
@@ -422,11 +439,13 @@ internal static class WindowSnap
         {
             if(target==window || into is {} only && target.Panel!=only.Window) continue;
             var edge=target.Area;
-            var others=Group(target).Where(w=>w!=target && w.Shown).Select(w=>w.Area.Grow(-2)).ToList();
+            var others=Group(target).Where(w=>w!=target && w.Shown).Select(w=>Whole(w,w.Area).Grow(-2)).ToList();
             foreach(var side in Enum.GetValues<Side>())
             {
                 if(window.Flat && !Across(side)) continue;
-                float gap=Math.Abs(Gap(edge,area,side));
+                // Anywhere in the room for the effects is as good as right at its end.
+                float free=Free(target,window,side),gap=Gap(edge,area,side);
+                gap=gap<0 ? -gap : Math.Max(0,gap-free);
                 if(gap>Near) continue;
                 var (own,its)=(Along(area,side),Along(edge,side));
                 float common=Math.Min(own.End,its.End)-Math.Max(own.Start,its.Start),shorter=Math.Min(own.Length,its.Length);
@@ -436,8 +455,8 @@ internal static class WindowSnap
                 if(score>=best?.Score) continue;
                 foreach(var (matched,offset,size) in Ways(window,side,own,its,area.Size))
                 {
-                    var there=Beside(edge,size,side,offset);
-                    if(!screen.Encloses(there) || others.Exists(o=>o.Intersects(there)) || Covered(target,Middle(edge,there,side),shown,window)) continue;
+                    var there=Beside(edge,size,side,offset,free);
+                    if(!screen.Encloses(there) || others.Exists(o=>o.Intersects(Whole(window,there))) || Covered(target,Middle(edge,there,side),shown,window)) continue;
                     best=new(window,target,side,matched,offset,there,score);
                     break;
                 }

@@ -1,5 +1,9 @@
 # EverQuest changelog
 
+## Unreleased — Snapped frames no longer cover the target's effects
+
+- A window snapped above or below the target frame leaves room for the effect icons. Groups you already made correct themselves.
+
 ## Unreleased — Windows snap only with Ctrl
 
 - Hold Ctrl while you drag a window to snap it to another one. Without Ctrl nothing snaps. Ctrl still pulls a window out of its group, and it can snap somewhere else in the same drag.
