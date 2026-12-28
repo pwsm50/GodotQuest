@@ -77,7 +77,7 @@ Do not "fix" these.
 
 | Gap | State | Size | From | Depends on |
 | --- | --- | --- | --- | --- |
-| **Books and notes** cannot be read. | missing | S | Classic | The texts |
+| **Some books and notes** (87 of 788) have no text in the source. The others can be read, see [books](reference/books.md). | partial | S | Classic | The texts |
 | **Bane damage and focus effects** of range and resistance do nothing. | missing | S | Velious on | None |
 
 ## 6. Quests, epics and raids
@@ -137,7 +137,7 @@ Made on 2026-12-27.
 
 1. **Play it.** A first evening on two computers, then zones, raids, quests, crafting and epics on screen. Fix what breaks.
 2. **Skills and spells to learn.** Done, see [skills and training](reference/skill-training.md).
-3. **Items with rules.** Books.
+3. **Items with rules.** Done, see [item rules](reference/item-rules.md), [item effects](reference/item-effects.md), [merchants](reference/merchants.md) and [books](reference/books.md).
 4. **Living creatures.** Riding lifts, scripted battles with everyone taking part.
 5. **Everyday comfort.** The remaining commands, button sounds.
 6. **The rest.** Player killing and the small rows above.
