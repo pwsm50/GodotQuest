@@ -142,7 +142,7 @@ internal static class WeaponLooks
             C(.6f, .75f, 1f), X(1.7f), 1.1f),
 
         // Beastlord, Claws of the Savage Spirit. EverQuest: pale puffs that rise from the claw of the off hand.
-        ["it10029"] = Spirit(.24f),
+        ["it10029"] = Spirit(-.27f),
         ["it10015"] = Spirit(0f),
     };
 

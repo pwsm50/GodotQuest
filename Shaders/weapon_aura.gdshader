@@ -57,7 +57,7 @@ vec3 look(vec3 q, float u) {
 		vec2 way = vec2(cos(turn), sin(turn)) * taper;
 		float one = smoothstep(wide, 0.0, length(q.yz - way)), two = smoothstep(wide, 0.0, length(q.yz + way));
 		float torn = 0.55 + 1.5 * max(cloud(vec3(q.x * 0.3 - TIME * flow * 0.12, q.yz * 0.2)) + 0.2, 0.0);
-		float haze = 0.09 * pow(max(1.0 - r, 0.0), 2.0) * torn;
+		float haze = 0.07 * pow(max(1.0 - r, 0.0), 2.0) * torn * torn;
 		return vec3((one * one + two * two) * torn * ends + haze * ends, (one * one + 0.02) / (one * one + two * two + 0.04), solid);
 	}
 	if (style == ORB) {
@@ -106,7 +106,7 @@ void fragment() {
 	float to = min(min(hi.x, min(hi.y, hi.z)), scene_distance(SCREEN_UV, INV_PROJECTION_MATRIX) / reach);
 	if (to <= from) discard;
 
-	int steps = int(mix(40.0, 6.0, smoothstep(1.5, 20.0, reach)));
+	int steps = int(mix(72.0, 6.0, smoothstep(1.0, 20.0, reach)));
 	float dt = (to - from) / float(steps);
 	float dl = dt * length(ray * vec3(ratio, 1.0, 1.0));
 	vec3 glow = vec3(0.0);

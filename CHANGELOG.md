@@ -1,5 +1,9 @@
 # EverQuest changelog
 
+## Unreleased — Epic weapons, touched up
+
+- The mist of the beastlord's claw follows its blades, and the magician's sparks stay at the gems of the Orb of Mastery. Orbs and smoke are smoother from up close.
+
 ## Unreleased — Cheating
 
 - The game protects level, experience, health, mana, coins and run speed against memory editors, and notices Cheat Engine and similar tools inside itself. It looks at nothing else on the computer.

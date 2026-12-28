@@ -61,7 +61,8 @@ void process() {
 	float seconds = age * LIFETIME;
 	vec3 at = TRANSFORM[3].xyz;
 	if (age < cling) {
-		vec3 axis = normalize(places[1] - places[0] + vec3(1e-4, 0.0, 0.0));
+		// Several places, such as four gems, lie around the shaft.
+		vec3 axis = spots == 0 ? normalize(places[1] - places[0] + vec3(1e-4, 0.0, 0.0)) : vec3(1.0, 0.0, 0.0);
 		vec3 root = spots == 0 ? places[0] : vec3(0.0);
 		vec3 local = root + turned(axis, swirl * seconds * TAU) * (USERDATA1.xyz - root) + push * seconds;
 		float hang = age / cling;
