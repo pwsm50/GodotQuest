@@ -43,6 +43,7 @@ public sealed partial class CombatEngine
     {
         if (WhyNoAlternate(ability) is { } why) return why;
         if (ability.Spell is not { } spell) return null;
+        if (WhyNoMount(spell) is { } unhorsed) return unhorsed;
         if (ability.TargetType == AbilityTarget.Pet)
         {
             if (_pet is not { IsAlive: true } pet) return "You do not have a pet.";

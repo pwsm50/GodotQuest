@@ -100,6 +100,8 @@ public sealed class ActiveEffect
     public bool IsNourished { get; set; }
     /// <summary>EverQuest's number of the race the character looks like, or 0.</summary>
     public int IllusionRace { get; set; }
+    /// <summary>The spell that called the mount under the character, or 0.</summary>
+    public int MountSpell { get; set; }
     public int ZoomPercent { get; set; }
     public int PoisonCounters { get; set; }
     public int DiseaseCounters { get; set; }
@@ -173,6 +175,7 @@ public sealed class ActiveEffect
         BreathesWater = BreathesWater,
         IsNourished = IsNourished,
         IllusionRace = IllusionRace,
+        MountSpell = MountSpell,
         ZoomPercent = ZoomPercent,
         PoisonCounters = PoisonCounters,
         DiseaseCounters = DiseaseCounters,
@@ -374,6 +377,8 @@ public sealed class CharacterState
     public bool HasMagicHands => _effects.Any(e => e.HasMagicHands);
     public bool SharesSight => _effects.Any(e => e.SharesSight);
     public int IllusionRace => _effects.LastOrDefault(e => e.IllusionRace != 0)?.IllusionRace ?? 0;
+    /// <summary>What the character rides, or null.</summary>
+    internal MountDef? Mount => _effects.Find(e => e.MountSpell != 0) is { } riding ? Mounts.Get(riding.MountSpell) : null;
     public int ZoomPercent => _effects.Select(e => e.ZoomPercent).DefaultIfEmpty().Max();
     /// <summary>Held by an effect that leaves no control over the character.</summary>
     public bool IsHelpless => _effects.Any(e => e.IsStun || e.IsMez || e.IsFear || e.IsCharm);
@@ -973,7 +978,8 @@ public sealed class CharacterState
             foreach (ActiveEffect effect in _effects)
                 if (effect.RunSpeedPct > best) best = effect.RunSpeedPct;
             float slow = _effects.Sum(e => Math.Max(0f, e.SlowPct));
-            float percent = Math.Clamp(best - slow, -90f, 200f);
+            // Neither spells on the rider nor their own feet change how fast a mount runs.
+            float percent = Mount is { } mount ? mount.SpeedPercent : Math.Clamp(best - slow, -90f, 200f);
             return Overload > 0f ? (100f + percent) * Load.SpeedFactor(Overload) - 100f : percent;
         }
     }
@@ -1348,6 +1354,11 @@ public sealed class CharacterState
                     SourceType = ModifierSourceType.Debuff,
                 });
             }
+        }
+        if (Mount is { } mount)
+        {
+            runMods.Clear();
+            runMods.Add(new StatLineModifier { Source = "Mount", Amount = mount.SpeedPercent, SourceType = ModifierSourceType.Buff });
         }
         float runPct = RunSpeedPercent;
         string runValue = runPct == 0f

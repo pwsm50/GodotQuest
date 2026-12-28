@@ -1151,7 +1151,7 @@ internal static class OnlineChecks
             foreach (var (id, _) in granted!)
             {
                 w.Write(id);
-                new PlayerLook("Emperor", (byte)RaceId.Human, (byte)ClassId.Cleric, (byte)GenderId.Male, 0, 20, "", 0, "Impostors", 3, 0f, "Nobody").Write(w);
+                new PlayerLook("Emperor", (byte)RaceId.Human, (byte)ClassId.Cleric, (byte)GenderId.Male, 0, 20, "", 0, "Impostors", 3, 0f, Keeper: "Nobody").Write(w);
                 new PlayerMove((uint)Time.GetTicksMsec(), here.X + 4, here.Y, here.Z + 2, 0, (byte)AvatarAnimState.Idle, 100).Write(w);
             }
         });
