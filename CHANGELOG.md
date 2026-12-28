@@ -1,5 +1,11 @@
 # EverQuest changelog
 
+## Unreleased — Shadows from fires and lamps
+
+- Fires, lamps, torches and lightstones can throw shadows, also those of other players. Only the nearest few do, and they fade in and out.
+- Escape, Settings, Graphics, Light Shadows sets how many. It is off at first.
+- See [fire and light](docs/reference/fire.md#shadows).
+
 ## Unreleased — Hide your helmet
 
 - Click the small light beside the head slot in the character window to hide or show your helmet, for yourself and for everybody else. It is lit while helmets show.
