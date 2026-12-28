@@ -1,5 +1,11 @@
 # EverQuest changelog
 
+## Unreleased — Beastlords fight as beastlords
+
+- The 30 beastlords among the creatures and guild masters no longer fight as shamans. They punch with both fists, kick, block and riposte, and cast beastlord spells.
+- Three of them, such as Gesha Mraal in Grieg's End, call a warder that fights beside them.
+- See [creature classes](docs/reference/mob-classes.md#how-they-fight).
+
 ## Unreleased — Compact tooltips that compare gear
 
 - Items, spells, songs, abilities and buffs share one smaller tooltip, and it says the same on the hotbar, in the spell book, at merchants and everywhere else. Item effects and scrolls also tell what their spell does.

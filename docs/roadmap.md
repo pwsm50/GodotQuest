@@ -115,7 +115,7 @@ Zones, travel, races, levels, spells, recipes, merchants, creatures, loot and qu
 | Expansion | Still missing | Size |
 | --- | --- | --- |
 | Kunark | Veksar has no creatures in any source | S |
-| Luclin | Beastlord creatures fight as shamans, and Vah Shir show no armor | S |
+| Luclin | Vah Shir show no armor | S |
 | Planes of Power | The Plane of War never opened and has no creatures | S |
 
 ## Paul's decisions
