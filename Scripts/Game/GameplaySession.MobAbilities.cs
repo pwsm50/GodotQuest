@@ -12,6 +12,9 @@ public partial class GameplaySession
     private const string PetPrefix = "pet_";
     private const float PetFollowMeters = 3f;
     private const float PetCorpseSeconds = 5f;
+    /// <summary>Closer to its post than this, a creature does not gate. EverQuest had such a distance, but its size is a guess.</summary>
+    private const float GateMeters = 30f;
+    private float _mendWait;
 
     private readonly Dictionary<string, float> _petCorpses = new();
     private readonly List<string> _petsGone = new();
@@ -21,6 +24,7 @@ public partial class GameplaySession
     private void WireMobAbilities()
     {
         WireMobActions(Combat);
+        WirePets(Combat);
         Combat.PlayerSummoned += SummonPlayer;
         Combat.MobKilled += mob => { if (mob.Owner != null) _petCorpses[mob.DefId] = PetCorpseSeconds; };
     }
@@ -28,7 +32,8 @@ public partial class GameplaySession
     /// <summary>What mobs do in a fight, whoever they fight.</summary>
     private void WireMobActions(CombatEngine engine)
     {
-        engine.CanSeePlayer = mob => Content.FindNpc(mob.DefId) is not { } npc || HasLineOfSight(npc, new Vector3(engine.PlayerX, engine.PlayerY, engine.PlayerZ));
+        engine.CanSeePlayer = mob => Content.FindNpc(mob.DefId) is not { } npc
+            || HasLineOfSight(npc, mob.AggroPet && engine.Pet is { Stands: true } pet ? new Vector3(pet.X, pet.Y, pet.Z) : new Vector3(engine.PlayerX, engine.PlayerY, engine.PlayerZ));
         engine.MobCastStarted += (mob, spell, target) =>
         {
             Act(mob.DefId, AvatarAnimState.Cast);
@@ -43,6 +48,7 @@ public partial class GameplaySession
         engine.MobCastInterrupted += (mob, spell) => ReportCast(engine, mob, spell, CastPhase.Broken);
         engine.MobSpecialAttack += (mob, _) => ReportSwing(mob);
         engine.MobSwung += ReportSwing;
+        engine.MobCastFinished += (mob, spell, _, _) => { if (spell.Has(CombatEngine.GateEffect)) GateHome(mob); };
     }
 
     private void SetMobClass(CombatMob mob, NpcDef def)
@@ -50,6 +56,43 @@ public partial class GameplaySession
         mob.Profile = MobClassDatabase.Find(def.NpcTypeId, DataZone(def), def.Name, mob.Level, def.GuildClass);
         if (GuardBook.Find(def.NpcTypeId)?.At(def.Level) is { } guard) mob.Profile = guard.Adjust(mob.Profile);
         mob.SetRaid(RaidMobs.Find(def.NpcTypeId));
+    }
+
+    /// <summary>
+    /// A creature that gates stands at its post again, a little stronger, and whatever it hated still counts. So it comes back,
+    /// with those of its friends who are near its post.
+    /// </summary>
+    private void GateHome(CombatMob mob)
+    {
+        if (!mob.Astray || Content.FindNpc(mob.DefId) is not { IsAlive: true, IsRemote: false } npc || !_pursuits.TryGetValue(npc.Id, out Pursuit? p)) return;
+        npc.Yaw = p.HomeYaw;
+        npc.Swimming = false;
+        Place(npc, p.Home);
+        // Nothing of the way it was on is of use there.
+        _pursuits[npc.Id] = new Pursuit { Home = p.Home, HomeYaw = p.HomeYaw, CheckedAt = p.Home };
+        CombatEngine.Healed(mob, mob.MaxHp * CombatEngine.GateHealPercent / 100);
+        mob.Fleeing = mob.Cornered = mob.Astray = false;
+    }
+
+    /// <summary>What a creature's spells and its rest depend on, but only the world knows.</summary>
+    private void NoteBearings(SpawnedNpc npc, CombatMob mob)
+    {
+        npc.Unseen = !IsServer && mob.IsInvisible && !Character.SeesInvisible;
+        if (npc.Unseen && Target == npc) SelectTarget(null);
+        if (npc.IsRemote) return;
+        Pursuit? p = npc.Busy ? _pursuits.GetValueOrDefault(npc.Id) : null;
+        mob.IsQuarreling = p?.Foe != null;
+        mob.Astray = mob.Aggroed && p != null && At(npc).DistanceTo(p.Home) > GateMeters;
+    }
+
+    /// <summary>Townspeople at peace with the player have no place in combat, so they get over their wounds here.</summary>
+    private void MendTownspeople(float dt)
+    {
+        if ((_mendWait -= dt) > 0f) return;
+        _mendWait = CombatEngine.EffectTickSeconds;
+        foreach (SpawnedNpc npc in Content.Npcs)
+            if (npc.CurrentHp < npc.MaxHp && npc.IsAlive && !npc.IsRemote && !_combatMobs.ContainsKey(npc.Id) && _pursuits.GetValueOrDefault(npc.Id)?.Foe == null)
+                npc.CurrentHp = Math.Min(npc.MaxHp, npc.CurrentHp + Math.Max(1, npc.MaxHp * CombatEngine.RestPercent / 100));
     }
 
     private void SummonPlayer(CombatMob mob)

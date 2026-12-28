@@ -131,6 +131,7 @@ public sealed partial class CombatEngine
         {
             if (_pet is { IsAlive: true } && SuspendedPet != null) return "You have a suspended pet already.";
             if (_pet is not { IsAlive: true } && SuspendedPet == null) return "You do not have a pet.";
+            if (_pet is { Creature: not null }) return "Only a pet of your own can be suspended.";
             if (_pet is { IsAlive: true, Target: not null }) return "Your pet is fighting.";
         }
         if (AlternateAbilities.Swarm(spell.Id) is { } swarm)
@@ -196,7 +197,7 @@ public sealed partial class CombatEngine
         if (a.Id is ManaBurn or Lifeburn) { Burn(a, ability, spell, target); return true; }
         if (spell.Has(SuspendPetEffect)) { SuspendPet(keepsSpells: spell.Effects[0].Base > 0); return true; }
         if (spell.Has(BalanceHealth)) { ShareWounds(ability, spell); return true; }
-        if (AlternateAbilities.Swarm(spell.Id) is { } swarm) { CallServants(a, spell, swarm.Type, swarm.Pet, target); return true; }
+        if (AlternateAbilities.Swarm(spell.Id) is { } swarm) { CallServants(AlternateAbilities.Prefix + a.Id, spell, swarm.Type, swarm.Pet, target); return true; }
         return false;
     }
 
@@ -242,7 +243,7 @@ public sealed partial class CombatEngine
         foreach (CombatEngine friend in group)
         {
             int change = Math.Max(1, friend._player.MaxHp - share) - friend._player.Hp;
-            if (friend.Aid is { } far) far.Heal(ability, change);
+            if (friend.Aid is { } far) far.Heal(this, ability, change);
             else friend._player.SetHp(friend._player.Hp + change);
         }
         Message?.Invoke("The wounds of your group are shared.");
@@ -274,8 +275,8 @@ public sealed partial class CombatEngine
         {
             if (!keepsSpells) pet.Effects.Clear();
             pet.Target = null;
+            LosePet();
             SuspendedPet = pet;
-            _pet = null;
             Message?.Invoke($"{pet.Name} is suspended.");
             return;
         }
@@ -294,9 +295,13 @@ public sealed partial class CombatEngine
     private readonly List<Servant> _servants = new();
     internal IEnumerable<PetState> Servants => _servants.Select(s => s.Pet);
 
-    private void CallServants(AaDef a, MobSpell spell, string type, ItemPet made, CombatMob? target)
+    private void CallServants(string templateId, MobSpell spell, string type, ItemPet made, CombatMob? target)
     {
-        string name = type switch { "ServantRo" => "Servant of Ro", "animateDead" => "Risen corpse", "mageSwarm" => "Elemental", "SumSword" => "Flying sword", _ => "Spirit wolf" };
+        var (name, model) = type switch
+        {
+            "ServantRo" => ("Servant of Ro", "drk"), "animateDead" => ("Risen corpse", "spe"), "mageSwarm" => ("Elemental", "elemental_fire"), "SumZomm" => ("Rage of Zomm", "elemental_fire"),
+            "SumSword" => ("Flying sword", "animation"), _ => ("Spirit wolf", "wolf"),
+        };
         MobSpellEffect swarm = spell.Effects[0];
         for (int i = 0; i < swarm.Base; i++)
             _servants.Add(new Servant
@@ -304,7 +309,7 @@ public sealed partial class CombatEngine
                 Target = target, Left = swarm.Max,
                 Pet = new PetState
                 {
-                    TemplateId = AlternateAbilities.Prefix + a.Id, Name = name, Level = made.Level, Hp = made.Hp, MaxHp = made.Hp, DamageMin = made.DamageMin, DamageMax = made.DamageMax,
+                    TemplateId = templateId, Name = name, ModelCode = model, Level = made.Level, Hp = made.Hp, MaxHp = made.Hp, DamageMin = made.DamageMin, DamageMax = made.DamageMax,
                     AttackDelaySeconds = made.Delay / 10f, AttackTimer = .3f * i,
                 },
             });

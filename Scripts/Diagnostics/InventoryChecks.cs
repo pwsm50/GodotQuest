@@ -16,6 +16,7 @@ internal static class InventoryChecks
             GD.Print("INV ok: "+message);
         }
         GearSlotChecks.Run(Check);
+        ItemRuleChecks.Run(Check);
         async Task Frames() { for(int i=0;i<3;i++) await game.ToSignal(game.GetTree(),SceneTree.SignalName.ProcessFrame); }
         var view=game.GetViewport();
         Vector2 at=default;
@@ -262,6 +263,7 @@ internal static class InventoryChecks
         root.Slots[1]=null;
         sheet.UpdateBag();
         Check(sheet.BagWindows.Count==0,"a bag that is gone closes its window");
+        await HotbarItemChecks.Run(game,Check,Click,(from,to)=>Drag(Center(from),Center(to)),Frames);
         GD.Print("INV passed");
     }
 }

@@ -57,6 +57,9 @@ public partial class ContentWorldRenderer : Node3D
         /// <summary>For players, what they were last dressed in.</summary>
         public WornGear? Wears;
         public ArmorTextures? Armor;
+        public CampCheck.Game.Characters.MountDef? Rides;
+        public MountBody? Mount;
+        public float LabelY;
     }
 
     private readonly ContentRuntime _runtime;
@@ -170,7 +173,7 @@ public partial class ContentWorldRenderer : Node3D
 
     private static string BuildLabelText(SpawnedNpc npc)
     {
-        if (npc.IsPlayer) return npc.Title == "" ? npc.Name : $"{npc.Name}\n<{npc.Title}>";
+        if (npc.IsPlayer) return npc.Name + (npc.Trades ? "  (Trader)" : "") + (npc.Title == "" ? "" : $"\n<{npc.Title}>");
         if (npc.Def.IsAttackable)
             return $"{(npc.LootSeed == SpawnedNpc.NoLoot ? "Shadow of " : "")}{npc.Name}  [Lv {npc.Def.Level}]  {Math.Max(0, npc.CurrentHp)}/{npc.MaxHp}";
         string role = npc.Def.Kind switch
@@ -226,7 +229,7 @@ public partial class ContentWorldRenderer : Node3D
     {
         if (!_actors.TryGetValue(npc.Id, out var actor)) return;
         Write(actor.Label, npc);
-        actor.Label.Modulate = LabelColor(npc.Def.Kind, npc.Def.IsAttackable && !npc.Def.IsPeacefulGuard);
+        actor.Label.Modulate = LabelColor(npc.Def.Kind, npc.Def.IsAttackable && !npc.Def.IsPeacefulGuard || npc.IsRed);
     }
 
     internal void RemoveActor(string npcId)
@@ -307,7 +310,7 @@ public partial class ContentWorldRenderer : Node3D
             FontSize = LabelFont,
             PixelSize = 0.0026f,
             OutlineSize = 10,
-            Modulate = LabelColor(npc.Def.Kind, npc.Def.IsAttackable && !npc.Def.IsPeacefulGuard),
+            Modulate = LabelColor(npc.Def.Kind, npc.Def.IsAttackable && !npc.Def.IsPeacefulGuard || npc.IsRed),
             Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
             Position = new Vector3(0f, height + 0.28f, 0f),
             NoDepthTest = false,
@@ -379,7 +382,7 @@ public partial class ContentWorldRenderer : Node3D
         if (Overlay(actor) is { } shot && ShotClip(actor.AnimPlayers[0], state) is { } swing)
         {
             double seconds = NearMobTemplate.ConfigureClip(actor.AnimPlayers[0].Player, swing, loop: false);
-            shot.FullBody = actor.AnimState is AvatarAnimState.Idle or (AvatarAnimState)(-1);
+            shot.FullBody = actor.Mount == null && actor.AnimState is AvatarAnimState.Idle or (AvatarAnimState)(-1);
             shot.Play(swing, restart: true);
             actor.ShotRemaining = (float)Math.Clamp(seconds > .01 ? seconds : .5, .15, 4.0);
             if (state == AvatarAnimState.Attack) NativeAttacks++;
@@ -529,6 +532,33 @@ public partial class ContentWorldRenderer : Node3D
         _targetRing.Position = feet + Vector3.Up * 0.07f;
     }
 
+    /// <summary>The body of a mount in this zone's models.</summary>
+    internal MountBody Stable(CampCheck.Game.Characters.MountDef mount)
+        => new(_models.Get(new NpcDef { ModelCode = mount.IsDrogmor ? CampCheck.Game.Characters.Mounts.DrogmorModel : CampCheck.Game.Characters.Mounts.HorseModel, Look = (mount.Texture, 0) }), CampCheck.Game.Characters.Mounts.HeightFeet);
+
+    internal MountBody? MountOf(string id) => _actors.GetValueOrDefault(id)?.Mount;
+
+    private void Saddle(Actor a)
+    {
+        a.Rides = a.Npc.Mount;
+        a.Mount?.QueueFree();
+        if (a.Mount != null) (a.Model.Position, a.Label.Position) = (a.Rest, Vector3.Up * a.LabelY);
+        else a.LabelY = a.Label.Position.Y;
+        a.Mount = null;
+        if (a.Rides is not { } mount) return;
+        a.Holder.AddChild(a.Mount = Stable(mount));
+        foreach (var ap in a.AnimPlayers) ShotClip(ap, AvatarAnimState.Ride);
+        a.Model.Rotation = Vector3.Zero;
+    }
+
+    private static void SitOn(Actor a, MountBody mount, float speed, float delta)
+    {
+        mount.Move(speed, delta);
+        var seat = mount.Seat(a.Model, a.Rest);
+        a.Model.Position = a.Rest + seat;
+        a.Label.Position = Vector3.Up * (a.LabelY + seat.Y);
+    }
+
     /// <summary>Turns a swimmer's body toward the way it moves, with the name staying where it is.</summary>
     private void Tip(Actor a, Vector3 velocity, float speed, float delta)
     {
@@ -549,7 +579,8 @@ public partial class ContentWorldRenderer : Node3D
         foreach (Actor a in _actors.Values)
         {
             SpawnedNpc npc = a.Npc;
-            if (a.Holder.Visible != npc.IsAlive) a.Holder.Visible = npc.IsAlive;
+            bool seen = npc.IsAlive && !npc.Unseen;
+            if (a.Holder.Visible != seen) a.Holder.Visible = seen;
             var position = new Vector3(npc.WorldX, npc.WorldY, npc.WorldZ);
             float distance2 = cameraPosition?.DistanceSquaredTo(position) ?? 0;
             bool sleep = !npc.IsAlive || (distance2 > 120f * 120f && a.ShotRemaining <= 0 && npc != _target);
@@ -575,7 +606,7 @@ public partial class ContentWorldRenderer : Node3D
             {
                 // The same kind came up again, with other things in its hands, or it has lost them.
                 (a.LootSeed, a.Disarmed) = (npc.LootSeed, npc.Disarmed);
-                if (LootTables.InHands(_models.Zone, npc) is { } held) FillHands(a, held);
+                if (npc.Gear == null) FillHands(a, LootTables.InHands(_models.Zone, npc));
             }
             if (a.Holder.Position != position) a.Holder.Position = position;
             var rotation = new Vector3(0f, npc.Yaw + ModelYawOffset, 0f);
@@ -625,10 +656,12 @@ public partial class ContentWorldRenderer : Node3D
             a.LastY = npc.WorldY;
             a.LastZ = npc.WorldZ;
             a.HasLastPosition = true;
-            if (known && delta > 1e-4f) Tip(a, moved / delta, speed, delta);
+            if (a.Rides != npc.Mount) Saddle(a);
+            if (a.Mount != null) SitOn(a, a.Mount, speed, delta);
+            else if (known && delta > 1e-4f) Tip(a, moved / delta, speed, delta);
             if (a.ShotRemaining <= 0f || a.Shot != null)
             {
-                AvatarAnimState want = speed < 0.15f ? AvatarAnimState.Idle
+                AvatarAnimState want = a.Mount != null ? AvatarAnimState.Ride : speed < 0.15f ? AvatarAnimState.Idle
                     : speed <= PlayerController.WalkSpeed + 0.2f ? AvatarAnimState.Walk
                     : AvatarAnimState.Run;
                 // Fish have an idle animation of their own, and players one for treading water. Everyone else swims slowly on the spot.
@@ -637,7 +670,7 @@ public partial class ContentWorldRenderer : Node3D
                     want = AvatarAnimState.Swim;
                 else if (npc.Swimming && npc.IsPlayer && want == AvatarAnimState.Idle && npc.Pose == null) want = AvatarAnimState.SwimIdle;
                 float baseSpeed = want == AvatarAnimState.Walk ? PlayerController.WalkSpeed : PlayerController.RunSpeed;
-                float scale = want == AvatarAnimState.Swim && treads ? .5f : want == AvatarAnimState.Idle
+                float scale = want == AvatarAnimState.Swim && treads ? .5f : want is AvatarAnimState.Idle or AvatarAnimState.Ride
                     ? 1f
                     : want == AvatarAnimState.SwimIdle ? a.Shape is { TreadsLying: true } ? PlayerController.SwimIdleRate : 1f
                     : Mathf.Clamp(speed / baseSpeed, 0.25f, 2.5f) * Mathf.Clamp(AnimationSpeedMultiplier, 0.25f, 3f);
@@ -646,14 +679,14 @@ public partial class ContentWorldRenderer : Node3D
                 a.Still = still ? a.Still + delta : 0f;
                 if (still && a.Still < .08f && (a.AnimState is AvatarAnimState.Walk or AvatarAnimState.Run or AvatarAnimState.Swim)) continue;
                 // Someone in the air does not run there.
-                if (npc.Pose is { } pose && (want == AvatarAnimState.Idle || pose is AvatarAnimState.Jump or AvatarAnimState.Fall))
+                if (npc.Pose is { } pose && (want == AvatarAnimState.Idle || want != AvatarAnimState.Ride && pose is AvatarAnimState.Jump or AvatarAnimState.Fall))
                 {
                     scale = 1f;
                     foreach (var ap in a.AnimPlayers) ShotClip(ap, pose);
                     want = pose;
                 }
                 SetActorState(a, want, scale);
-                if (a.Shot != null) a.Shot.FullBody = want == AvatarAnimState.Idle;
+                if (a.Shot != null) a.Shot.FullBody = want == AvatarAnimState.Idle && a.Mount == null;
             }
         }
         if (_target is { IsAlive: false }) SetTarget(null);

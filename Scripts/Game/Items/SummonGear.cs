@@ -12,7 +12,7 @@ internal static class SummonGear
     /// <summary>Medium gear comes from creatures up to this level.</summary>
     private const int MediumLevel = 35;
     private const int RareChance = 1;
-    private static readonly EquipSlot[] Open = [EquipSlot.Shoulders, EquipSlot.Back, EquipSlot.OffHand, EquipSlot.Range];
+    private static readonly EquipSlot[] Open = [EquipSlot.Shoulders, EquipSlot.Back, EquipSlot.OffHand, EquipSlot.Range, EquipSlot.Ear2, EquipSlot.Wrist2, EquipSlot.Finger2];
 
     /// <summary>Every item that a creature drops, with the lowest level of any creature that has it.</summary>
     private static readonly Lazy<(ItemDef Item, int Level)[]> Drops = new(() =>

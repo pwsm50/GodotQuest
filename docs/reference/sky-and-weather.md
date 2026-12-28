@@ -45,6 +45,16 @@ In debug mode: `/time 9 pm`, `/weather rain 3`, `/weather snow`, `/weather clear
 
 `CAMP_CHECK_SKY_ONLY=1` with `--self-test` checks the rules. Zone codes instead of 1, such as `unrest,gfaydark`, also take pictures. `CAMP_CHECK_SKY_HOURS=13,0` picks the hours. The pictures show an open place, the sky, a place under a roof in the rain, puddles and streams by day and night, a shore and the edge of a roof in the rain, water from above and below, and the moon. `CAMP_CHECK_SKY_TIMING=1` with `CAMP_CHECK_OFFSCREEN=full` prints the GPU time of clouds, heavy rain and wet ground instead, looking ahead and down. Start Godot with `--disable-vsync` for it, or an idle graphics card slows its clock and the times grow. The check also prints the longest frame as the first rain falls. `CAMP_CHECK_SKY_RAIN=1` makes it rain in the benchmark.
 
-## Missing
+## Eyes in the dark
 
-- Races do not see differently in the dark, and lamps without a flame give no light. [Fires](fire.md) do.
+| Sight | Who |
+|---|---|
+| None | Humans, barbarians, erudites |
+| Infravision, slightly red | Dwarves, gnomes, half elves, halflings, high elves, iksar, ogres, trolls, Vah Shir, wood elves |
+| Ultravision, slightly purple | Dark elves |
+
+- Spells and items give sight through effect 65 (infravision) and 66 (ultravision). An illusion lends the eyes of its race. The best one counts (`CharacterState.NightSight`), and the character window names it.
+- `SkyLook.For` changes the light, the fog and the light of shaders that color themselves. The darker the zone, the more it helps, in dungeons too. In full daylight nothing changes. The night itself is as bright as before, so everyone can still play in it.
+- Only the player at this computer sees it. Fires go by the hour and not by the eyes.
+- Who has which sight comes from the EverQuest Legends wiki and Allakhazam. How much brighter each one is, is an estimate.
+- `CAMP_CHECK_FEEL_ONLY=looks` checks it and takes the same picture with each kind of eyes.

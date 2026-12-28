@@ -24,10 +24,11 @@ internal static class LootTables
         Dictionary<int, TableRow> Tables, Dictionary<int, double[][]> Drops);
 
     internal static IReadOnlyDictionary<int, Creature> Creatures => Loaded.Value.Creatures;
+    internal static IEnumerable<int> InZone(string zone) => Loaded.Value.Zones.GetValueOrDefault(zone, []);
     internal static IReadOnlyDictionary<int, Table> Tables => Loaded.Value.Tables;
     private static ILookup<(string, string), Creature> Names => Loaded.Value.Names;
 
-    private static readonly Lazy<(Dictionary<int, Creature> Creatures, Dictionary<int, Table> Tables, ILookup<(string, string), Creature> Names)> Loaded = new(() =>
+    private static readonly Lazy<(Dictionary<int, Creature> Creatures, Dictionary<int, Table> Tables, ILookup<(string, string), Creature> Names, Dictionary<string, int[]> Zones)> Loaded = new(() =>
     {
         using var stream = typeof(LootTables).Assembly.GetManifestResourceStream("Loot.tables.json")
             ?? throw new InvalidOperationException("Loot.tables.json is not embedded");
@@ -40,7 +41,7 @@ internal static class LootTables
         var names = data.Zones.SelectMany(z => z.Value.Select(id => (Zone: z.Key, Npc: creatures[id])))
             .Concat(creatures.Values.Select(c => (Zone: "", Npc: c)))
             .ToLookup(x => (x.Zone, Plain(x.Npc.Name)), x => x.Npc);
-        return (creatures, tables, names);
+        return (creatures, tables, names, data.Zones);
     });
 
     /// <summary>Lower case, letters and digits only, without a leading article.</summary>
@@ -94,36 +95,38 @@ internal static class LootTables
         return new(Math.Max(0, copper - stolen), drops);
     }
 
-    // What EverQuest puts into the hand of these two kinds of shadowed men (d_melee_texture1), whether or not it drops.
-    private static readonly Dictionary<int, string> AlwaysHeld = new() { [95903] = "it28", [95904] = "it72" };
-
     /// <summary>
-    /// The models in a shadowed man's main and off hand, "" for an empty one, or null for creatures that do not show theirs.
-    /// They are what it will drop, so a floating sword can be won.
+    /// The models in a creature's main and off hand, "" for an empty one, or null when both are. A weapon or shield that it will
+    /// drop comes first, so what it holds can be won. EverQuest gives some kinds a look of their own for hands that stay empty.
     /// </summary>
     internal static string[]? InHands(string zone, SpawnedNpc npc)
     {
-        if (!Shadowman.Is(npc.Def)) return null;
-        if (npc.Disarmed) return ["", ""];
+        if (npc.IsPlayer) return null;
         zone = npc.Def.HomeZone ?? zone;
+        var known = CreatureGear.Of(CreatureGear.TypeOf(zone, npc.Def));
+        if (npc.Disarmed) return ["", ""];
         string main = "", off = "";
-        foreach (InventoryItem drop in Roll(zone, npc.Def, new Random(npc.LootSeed)).Drops
-                     .OrderByDescending(d => ItemDatabase.Get(d.Id)?.WeaponDamage > 0))
+        bool shadow = Shadowman.Is(npc.Def), both = false;
+        var drops = npc.LootSeed == SpawnedNpc.NoLoot ? [] : Roll(zone, npc.Def, new Random(npc.LootSeed)).Drops;
+        foreach (InventoryItem drop in drops.OrderByDescending(d => ItemDatabase.Get(d.Id)?.WeaponDamage > 0))
         {
-            if (ItemDatabase.Get(drop.Id) is not { WeaponVisual: { } look } item) continue;
+            if (ItemDatabase.Get(drop.Id) is not { WeaponVisual: { } look } item || look.EqModelCode is "" or DroppedItems.NoModel) continue;
+            // Only shadowed men show odds and ends. Others keep them in their pockets.
+            if (!shadow && item.WeaponDamage <= 0 && item.Kind != ItemKind.Shield) continue;
             if (main == "" && item.Slots.Contains(EquipSlot.MainHand))
             {
                 main = look.EqModelCode;
-                if (look.IsTwoHanded) return [main, ""];
+                if (both = look.IsTwoHanded) break;
             }
             else if (off == "" && !look.IsTwoHanded && item.Slots.Contains(EquipSlot.OffHand)) off = look.EqModelCode;
         }
-        if (Find(zone, npc.Def) is { } creature && AlwaysHeld.TryGetValue(creature.Table, out string? always) && main != always && off != always)
+        if (known != null && !both)
         {
-            if (main == "") main = always;
-            else if (off == "") off = always;
+            if (main == "" && off != known.Main) main = known.Main;
+            else if (shadow && off == "" && main != known.Main) off = known.Main;
+            if (off == "" && main != known.Off) off = known.Off;
         }
-        return [main, off];
+        return main == "" && off == "" ? null : [main, off];
     }
 
     private static int Coin(Table t, Random random)

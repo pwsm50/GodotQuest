@@ -14,6 +14,14 @@ Items cast their spell when used, weapons proc in combat, and worn effects last 
 - **Worn effects:** they never time out, are not shown as buffs, and do not add up when two items have the same one. The level on the item sets the strength and is no requirement.
 - **Buffs:** double-click a buff to remove it, for example to end an illusion.
 
+## Hotbars
+
+Drag an item from a bag, its gear slot or the inventory to a hotbar, or pick it up and click the slot. The item stays where it is. Only things that do something when used go there, and bags, which open and close.
+
+The slot shows how many are left, or the charges, and turns dark when there are none. It works again with the next one. A worn item is used first, then the first one in the bags that has a charge. `/cast` with the slot's number uses it too, also in a macro. A right-click clears the slot. Each player's game keeps its own hotbars, so nothing about them goes over the server.
+
+Code: `Scripts/UI/ActionBarUI.Items.cs`.
+
 ## Special effects
 
 | Effect | What happens |
@@ -46,11 +54,9 @@ Items cast their spell when used, weapons proc in combat, and worn effects last 
 ## Known gaps
 
 - Rain spells hit once instead of three times.
-- See Invisible, Enduring Breath and night vision show as buffs or do nothing. The game has no invisible creatures, drowning or dark nights that need them.
+- See Invisible only shows as a buff, because the game has no invisible creatures.
 - The tree illusion uses the treant, because trees are not creature models. An illusion whose model is missing keeps the old body. Skeletons and elementals show no armor.
-- Items cannot be put on the hotbar.
-- Race limits are shown and not enforced.
 
 ## Checks
 
-`CAMP_CHECK_ITEMFX_ONLY=1` with `--self-test` checks the rules without assets and uses every item once. A zone code in place of the 1 also checks illusions, levitation, zoom and travel in that zone. `CAMP_CHECK_INVENTORY_ONLY=1` checks the right-click and charges with the pointer.
+`CAMP_CHECK_ITEMFX_ONLY=1` with `--self-test` checks the rules without assets and uses every item once. A zone code in place of the 1 also checks illusions, levitation, zoom and travel in that zone. `CAMP_CHECK_INVENTORY_ONLY=1` checks the right-click, charges and hotbars with the pointer.

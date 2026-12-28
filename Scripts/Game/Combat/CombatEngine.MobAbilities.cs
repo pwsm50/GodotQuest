@@ -57,6 +57,12 @@ public sealed partial class CombatMob
     public bool Overlooks(CharacterState player)
         => player.IsInvisible && !Profile.SeesInvisible || player.HidesFromUndead && IsUndead && !Profile.SeesHiddenFromUndead || player.HidesFromAnimals && IsAnimal;
     public bool IsEnraged => EnrageRemaining > 0f;
+    /// <summary>Only characters who see the invisible can see it. Its first blow or harmful spell gives it away, and so does any wound.</summary>
+    public bool IsInvisible => Effects.Any(e => e.IsInvisible);
+    /// <summary>Busy with another creature, so it neither heals nor hides.</summary>
+    [JsonIgnore] internal bool IsQuarreling { get; set; }
+    /// <summary>Far enough from its post that gating there would get it away.</summary>
+    [JsonIgnore] internal bool Astray { get; set; }
 
     internal float EnrageRemaining, EnrageWait, SummonWait, NextLook, ClassAttackWait, RegenWait;
     internal bool KnightAbilityUsed;
@@ -102,6 +108,12 @@ public sealed partial class CombatEngine
     private const int BaseResist = 25;
     private const int HarmTouchId = 88, LayOnHandsId = 87, CompleteHealId = 13;
     private const int SpecialAttackStamina = 10;
+    internal const int GateEffect = 26;
+    /// <summary>A creature gates from this share of its health down, and has gained this much when it arrives.</summary>
+    private const int GatePercent = 20;
+    internal const int GateHealPercent = 25;
+    /// <summary>Percent of its health and mana that a resting creature gets back every six seconds. An estimate.</summary>
+    internal const int RestPercent = 5;
 
     private double _clock;
 
@@ -135,6 +147,7 @@ public sealed partial class CombatEngine
     public bool MobBeginCast(CombatMob mob, MobSpell spell, CombatMob? target = null, int? mana = null, int resistAdjust = 0)
     {
         if (!mob.IsAlive || mob.Casting != null || mob.IsControlled || mob.IsCharmed || mob.Effects.Any(e => e.IsSilence)) return false;
+        if (target == null && !spell.IsBeneficial && !spell.IsSelfOnly) Reveal(mob);
         mob.Casting = spell;
         mob.CastTarget = target;
         mob.CastMana = mana ?? spell.Mana;
@@ -152,6 +165,7 @@ public sealed partial class CombatEngine
     public void MobCastNow(CombatMob mob, MobSpell spell, CombatMob? target = null, int resistAdjust = 0)
     {
         if (!mob.IsAlive) return;
+        if (target == null && !spell.IsBeneficial && !spell.IsSelfOnly) Reveal(mob);
         bool landed = LandMobSpell(mob, spell, target, resistAdjust);
         MobCastFinished?.Invoke(mob, spell, target, landed);
     }
@@ -193,7 +207,7 @@ public sealed partial class CombatEngine
         mob.NextLook = Math.Max(mob.NextLook, spell.RecoverySeconds);
         if (target is { IsAlive: false }) return;
         if (target != null && target != mob && target.DistanceTo(mob.X, mob.Y, mob.Z) > spell.ReachMeters * 1.3f + MeleeRange(mob)) return;
-        if (target == null && !spell.IsSelfOnly && !spell.IsBeneficial && DistanceToPlayer(mob) > spell.ReachMeters * 1.3f + MeleeRange(mob))
+        if (target == null && !spell.IsSelfOnly && !spell.IsBeneficial && DistanceToFoe(mob) > spell.ReachMeters * 1.3f + MeleeRange(mob))
         {
             Near(mob, $"{mob.Name}'s target is out of range.");
             return;
@@ -211,11 +225,14 @@ public sealed partial class CombatEngine
         TickMobRecovery(mob, dt);
         if (mob.Rival != null) return;
         if (mob.Casting != null) { TickMobCast(mob, dt); return; }
-        bool fighting = mob.Aggroed && !_feigned && _player.IsAlive;
+        bool fighting = mob.Aggroed && Faces(mob) && _player.IsAlive;
         if (fighting) TickMobSpecials(mob, dt);
         if (!_player.IsAlive) return;
         mob.NextLook -= dt;
-        if (mob.NextLook > 0f || mob.IsControlled || mob.IsCharmed || mob.Fleeing && !mob.Cornered) return;
+        if (mob.NextLook > 0f || mob.IsControlled || mob.IsCharmed) return;
+        // It stops running for this one.
+        if (fighting && MayGate(mob) && (TryList(mob, MobSpellUse.Escape, mob, true) || TryList(mob, MobSpellUse.Escape, mob, false))) { mob.NextLook = 1f; return; }
+        if (mob.Fleeing && !mob.Cornered) return;
         if (!fighting)
         {
             mob.NextLook = 1.5f + _rng.NextSingle() * 4.5f;
@@ -252,6 +269,16 @@ public sealed partial class CombatEngine
         => mob.Profile.Spells.HarmfulChance is > 0 and var own ? own
             : mob.Profile.Class is ClassId.Ranger or ClassId.Paladin or ClassId.ShadowKnight or ClassId.Bard ? 3 : 25;
 
+    /// <summary>Creatures gate since the first expansion. Bosses follow their own rules, and a pet stays with its owner.</summary>
+    private static bool MayGate(CombatMob mob)
+        => mob.Astray && mob.CastsFromList && mob.Raid == null && mob.Owner == null && mob.Hp * 100L <= mob.MaxHp * (long)GatePercent && Content.Expansions.Has(Content.Expansions.Kunark);
+
+    /// <summary>What nobody saw stands in the open again.</summary>
+    internal void Reveal(CombatMob mob)
+    {
+        if (mob.Effects.RemoveAll(e => e.IsInvisible) > 0) Near(mob, $"{mob.Name} appears.");
+    }
+
     private static bool IsFriend(CombatMob a, CombatMob b)
         => ReferenceEquals(a.Owner, b) || ReferenceEquals(b.Owner, a) || a.Profile.Faction != 0 && a.Profile.Faction == b.Profile.Faction;
 
@@ -267,7 +294,7 @@ public sealed partial class CombatEngine
             if ((entry.Use & uses) == 0 || (entry.Priority <= 0) != always) continue;
             if (entry.Mana > mob.Mana && mob.Mana < mob.MaxMana) continue;
             if (mob.SpellReady.TryGetValue(spell.Id, out double ready) && ready > _clock) continue;
-            if (target == null && DistanceToPlayer(mob) > spell.ReachMeters + mob.BodyRadius) continue;
+            if (target == null && DistanceToFoe(mob) > spell.ReachMeters + mob.BodyRadius) continue;
             if (target != null && target != mob && (spell.IsSelfOnly || target.DistanceTo(mob.X, mob.Y, mob.Z) > spell.ReachMeters + mob.BodyRadius)) continue;
             if (!Wants(mob, entry, target, always, bonus)) continue;
             if (target == null && !spell.IsAroundCaster && !(sees ??= CanSeePlayer?.Invoke(mob) ?? true)) continue;
@@ -289,24 +316,26 @@ public sealed partial class CombatEngine
         if (target != null && target != mob && ReferenceEquals(target, mob.Rival)) return WantsOnRival(mob, entry, target, always, bonus);
         MobSpell spell = entry.Spell;
         bool Chance(int percent) => always || Roll(percent + bonus);
-        bool Fresh() => !HasFromSpell(target, spell);
+        bool Fresh() => (target != null ? target.Effects : OnFoe(mob)).All(e => e.Id != spell.EffectId);
+        bool Rooted() => OnFoe(mob).Any(e => e.IsRoot);
+        PetState? pet = PetGuards(mob);
         switch (entry.Use)
         {
             case MobSpellUse.Heal: return target != null && target.Hp * 2 <= target.MaxHp;
-            case MobSpellUse.Buff: return Fresh();
+            // Nobody vanishes in the middle of a fight.
+            case MobSpellUse.Buff: return Fresh() && !(spell.Has(12) && (mob.Aggroed || mob.IsQuarreling));
             case MobSpellUse.CombatBuff: return Fresh() && Chance(50);
             case MobSpellUse.Pet: return mob.Pet is not { IsAlive: true } && mob.Owner == null && MobClassDatabase.Pet(spell.PetType) != null && Chance(mob.Aggroed ? 25 : 100);
-            // Creatures only gate from the first expansion on.
-            case MobSpellUse.Escape: return false;
-            case MobSpellUse.Root: return !_player.IsRooted && Chance(40);
-            case MobSpellUse.Snare: return !_player.IsRooted && Fresh() && Chance(30);
-            case MobSpellUse.Slow: return _player.Class is ClassId.Warrior or ClassId.Paladin or ClassId.Ranger or ClassId.ShadowKnight
+            case MobSpellUse.Escape: return spell.Has(GateEffect) && Chance(100);
+            case MobSpellUse.Root: return !Rooted() && Chance(40);
+            case MobSpellUse.Snare: return !Rooted() && Fresh() && Chance(30);
+            case MobSpellUse.Slow: return (pet?.Profile.Class ?? _player.Class) is ClassId.Warrior or ClassId.Paladin or ClassId.Ranger or ClassId.ShadowKnight
                 or ClassId.Monk or ClassId.Bard or ClassId.Rogue or ClassId.Beastlord && Fresh() && Chance(70);
             case MobSpellUse.Debuff: return Fresh() && Chance(50);
             case MobSpellUse.Dot: return Fresh() && Chance(40);
-            case MobSpellUse.Mez: return !_player.IsMezzed && Chance(30);
-            case MobSpellUse.Charm: return !_player.IsCharmed && Chance(30);
-            case MobSpellUse.Dispel: return _player.ActiveEffects.Any(e => !e.IsDebuff) && (mob.Profile.Class != ClassId.Cleric || Roll(34)) && Chance(10);
+            case MobSpellUse.Mez: return OnFoe(mob).All(e => !e.IsMez) && Chance(30);
+            case MobSpellUse.Charm: return pet == null && !_player.IsCharmed && Chance(30);
+            case MobSpellUse.Dispel: return pet == null && _player.ActiveEffects.Any(e => !e.IsDebuff) && (mob.Profile.Class != ClassId.Cleric || Roll(34)) && Chance(10);
             case MobSpellUse.Lifetap: return mob.Hp * 100 <= mob.MaxHp * 95 && Chance(50);
             // A hurt cleric saves its strength for healing. A lasting debuff listed as a nuke is not worth repeating.
             case MobSpellUse.Nuke: return (always || mob.Profile.Class != ClassId.Cleric || mob.Hp * 2 > mob.MaxHp) && (spell.DurationFormula == 0 || Fresh()) && Chance(40);
@@ -314,16 +343,13 @@ public sealed partial class CombatEngine
         }
     }
 
-    private bool HasFromSpell(CombatMob? target, MobSpell spell)
-        => target != null ? target.Effects.Any(e => e.Id == spell.EffectId) : _player.HasEffect(spell.EffectId);
-
     // ------------------------------------------------------------------------------------------------ what a spell does
 
     private bool LandMobSpell(CombatMob mob, MobSpell spell, CombatMob? target, int resistAdjust)
     {
-        if (spell.PetType != "" && MobClassDatabase.Pet(spell.PetType) is { } pet)
+        if (spell.PetType != "" && MobClassDatabase.Pet(spell.PetType) is { } called)
         {
-            if (mob.Pet is not { IsAlive: true }) MobPetSummoned?.Invoke(mob, pet);
+            if (mob.Pet is not { IsAlive: true }) MobPetSummoned?.Invoke(mob, called);
             return true;
         }
         if (spell.IsBeneficial || spell.IsSelfOnly) target ??= mob;
@@ -336,6 +362,17 @@ public sealed partial class CombatEngine
             return true;
         }
 
+        if (PetGuards(mob) is { } pet)
+        {
+            bool landed = LandMobSpellOnPet(mob, spell, pet, resistAdjust);
+            // A blast around the creature does not stop at the pet.
+            if (!spell.IsAroundCaster || _feigned || !_player.IsAlive || DistanceToPlayer(mob) > spell.AreaMeters) return landed;
+            bool before = mob.AggroPet;
+            mob.AggroPet = false;
+            LandMobSpell(mob, spell, null, resistAdjust);
+            mob.AggroPet = before && _pet != null;
+            return landed;
+        }
         if (_player.IsInvulnerable) { Message?.Invoke($"The {spell.Name} spell cannot reach you."); return false; }
         if (ActiveDiscipline is { StopsSpells: true } && !spell.IsBeneficial)
         {
@@ -469,8 +506,14 @@ public sealed partial class CombatEngine
         if (mob.RegenWait > 0f) return;
         mob.RegenWait = EffectTickSeconds;
         if (mob.Mana < mob.MaxMana)
-            mob.Mana = Math.Min(mob.MaxMana, mob.Mana + (mob.Aggroed ? mob.Level / 10 + 4 : Math.Max(mob.Level / 10 + 4, mob.MaxMana / 20)));
+            mob.Mana = Math.Min(mob.MaxMana, mob.Mana + (mob.Aggroed ? mob.Level / 10 + 4 : Math.Max(mob.Level / 10 + 4, mob.MaxMana * RestPercent / 100)));
         mob.Mana = Math.Clamp(mob.Mana + mob.Effects.Sum(e => e.ManaPerTick), 0, mob.MaxMana);
+        if (mob.Hp < mob.MaxHp && !mob.Aggroed && !mob.IsQuarreling && !mob.IsCharmed && !mob.IsRemote)
+        {
+            mob.Hp = Math.Min(mob.MaxHp, mob.Hp + Math.Max(1, mob.MaxHp * RestPercent / 100));
+            // Whoever hurt it before has no part in its next fight.
+            if (mob.Hp == mob.MaxHp) mob.PlayerDamage = 0;
+        }
         if (mob.Stamina < mob.MaxStamina) mob.Stamina = Math.Min(mob.MaxStamina, mob.Stamina + 2 + (mob.Aggroed ? mob.Level / 10 : mob.MaxStamina / 10));
     }
 
@@ -492,20 +535,22 @@ public sealed partial class CombatEngine
             Near(mob, $"{mob.Name} has become ENRAGED.");
         }
         if (mob.IsControlled || mob.IsCharmed || mob.Fleeing && !mob.Cornered) return;
-        if (InMeleeRange(mob)) { UseClassAttack(mob); return; }
+        if (Reaches(mob)) { UseClassAttack(mob); return; }
         // The game leaves out levels 48 to 50, because some creatures share one entry with levels that should not summon.
         if (mob.SummonWait > 0f || !profile.Has(MobSpecial.Summon) || mob.Level is > 47 and < 51 && mob.Raid == null) return;
         if (mob.PlayerDamage * 100L <= mob.MaxHp * (long)SummonDamagePercent) return;
         if (mob.Hp * 100L > mob.MaxHp * (long)profile.Setting(MobSpecial.Summon, 1, 97)) return;
         mob.SummonWait = profile.Setting(MobSpecial.Summon, 0, 11000) / 1000f;
-        Near(mob, $"{mob.Name} says, 'You will not evade me, {_player.Name}!'");
-        PlayerSummoned?.Invoke(mob);
+        PetState? pet = PetGuards(mob);
+        Near(mob, $"{mob.Name} says, 'You will not evade me, {pet?.Name ?? _player.Name}!'");
+        if (pet != null) PetSummoned?.Invoke(mob, pet);
+        else PlayerSummoned?.Invoke(mob);
     }
 
     private bool UseKnightAbility(CombatMob mob)
     {
         if (mob.KnightAbilityUsed || mob.Owner != null) return false;
-        int id = mob.Profile.Class == ClassId.ShadowKnight && InMeleeRange(mob) ? HarmTouchId
+        int id = mob.Profile.Class == ClassId.ShadowKnight && Reaches(mob) ? HarmTouchId
             : mob.Profile.Class == ClassId.Paladin && mob.Hp * 5 < mob.MaxHp ? LayOnHandsId : 0;
         if (id == 0 || MobClassDatabase.Spell(id) is not { } spell) return false;
         // Both come back only after 40 minutes, longer than any fight. A new spawn has them again.
@@ -519,7 +564,19 @@ public sealed partial class CombatEngine
     {
         if (mob.ClassAttackWait > 0f || mob.Stamina < SpecialAttackStamina) return;
         int level = mob.Level;
-        (string Name, int Base, float Wait)? pick = mob.Profile.Class switch
+        if (ClassAttackOf(mob.Profile.Class, level) is not { } attack) return;
+        mob.ClassAttackWait = attack.Wait;
+        mob.Stamina -= SpecialAttackStamina;
+        MobSpecialAttack?.Invoke(mob, attack.Name);
+        // From the front a rogue only gets an ordinary stab in, and a pet is never stabbed from behind.
+        if (attack.Name == "backstabs" && (PetGuards(mob) != null || !IsBehindPlayer(mob))) { MobAttacksPlayer(mob); return; }
+        var (min, max) = ClassAttackDamage(attack, level, mob.Skill(1), mob.DamageMin);
+        bool hit = MobAttacksPlayer(mob, attack.Name, min, max);
+        if (attack.Name == "bashes" || attack.Name == "kicks" && level >= 55 && mob.Profile.Class == ClassId.Warrior) TryStunPlayer(mob, hit);
+    }
+
+    /// <summary>What a creature of a class does besides swinging, and how long until it can do so again.</summary>
+    private (string Name, int Base, float Wait)? ClassAttackOf(ClassId cls, int level) => cls switch
         {
             ClassId.Rogue when level > 9 => ("backstabs", 0, 10f),
             ClassId.Monk when level > 29 => ("flying kicks", 25, 8f),
@@ -532,22 +589,12 @@ public sealed partial class CombatEngine
             ClassId.Ranger when level > 15 => ("kicks", 3, 8f),
             _ => null,
         };
-        if (pick is not { } attack) return;
-        mob.ClassAttackWait = attack.Wait;
-        mob.Stamina -= SpecialAttackStamina;
-        MobSpecialAttack?.Invoke(mob, attack.Name);
-        int skill = mob.Skill(1);
+
+    private static (int Min, int Max) ClassAttackDamage((string Name, int Base, float Wait) attack, int level, int skill, int least)
+    {
+        if (attack.Name == "backstabs") return (level + least, Math.Max(level, Math.Clamp((skill * 2 + 200) * level / 145, 5, 220)) + least);
         int strength = attack.Base + new[] { 25, 75, 125, 175 }.Count(step => skill >= step);
-        int min = mob.DamageMin, max = strength * 2 + mob.DamageMin;
-        if (attack.Name == "backstabs")
-        {
-            // From the front a rogue only gets an ordinary stab in.
-            if (!IsBehindPlayer(mob)) { MobAttacksPlayer(mob); return; }
-            min = level + mob.DamageMin;
-            max = Math.Max(min, Math.Clamp((skill * 2 + 200) * level / 145, 5, 220) + mob.DamageMin);
-        }
-        bool hit = MobAttacksPlayer(mob, attack.Name, min, max);
-        if (attack.Name == "bashes" || attack.Name == "kicks" && level >= 55 && mob.Profile.Class == ClassId.Warrior) TryStunPlayer(mob, hit);
+        return (least, strength * 2 + least);
     }
 
     private void TryStunPlayer(CombatMob mob, bool hit)

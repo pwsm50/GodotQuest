@@ -16,11 +16,13 @@ internal sealed partial class FireLights : Node3D
 
     internal readonly record struct Fire(Vector3 At, Vector3 Size, Color Hue);
 
-    private sealed class Lamp(OmniLight3D light, float energy, float phase)
+    /// <param name="steady">A lamp, which does not flicker.</param>
+    private sealed class Lamp(OmniLight3D light, float energy, float phase, bool steady)
     {
         internal readonly OmniLight3D Light = light;
         internal readonly Vector3 At = light.Position;
         internal readonly float Energy = energy, Phase = phase, Reach = light.OmniRange;
+        internal readonly bool Steady = steady;
         internal float Shown, Away;
         internal bool InView, Enters, Hidden;
     }
@@ -38,10 +40,13 @@ internal sealed partial class FireLights : Node3D
     /// <summary>Tells the fires how bright the hour is.</summary>
     internal static void Follow(Color light) => Strength = Mathf.Lerp(1f, .25f, Mathf.SmoothStep(.4f, .95f, light.R * .3f + light.G * .59f + light.B * .11f));
 
-    internal FireLights(IReadOnlyList<FireVolumes.Flame> flames)
+    internal FireLights(IReadOnlyList<FireVolumes.Flame> flames, IReadOnlyList<FireVolumes.Flame> lamps)
     {
         Name = "Light";
-        foreach (var fire in Gather(flames)) Add(fire);
+        var fires = Gather(flames);
+        foreach (var fire in fires) Add(fire, false);
+        // A lamp with a flame in it already shines.
+        foreach (var lamp in Gather(lamps)) if (!fires.Any(f => f.At.DistanceTo(lamp.At) < Together)) Add(lamp, true);
     }
 
     /// <summary>Flames of one color that stand together, as one fire each.</summary>
@@ -71,12 +76,12 @@ internal sealed partial class FireLights : Node3D
 
     internal static float EnergyOf(float wide, float high) => Mathf.Clamp(1.15f + .7f * Mathf.Sqrt(wide * high), 1.15f, 2.8f);
 
-    private void Add(Fire fire)
+    private void Add(Fire fire, bool steady)
     {
         var light = Make(fire.Hue, fire.Size.X, fire.Size.Y);
         light.Position = fire.At;
         AddChild(light);
-        _lights.Add(new Lamp(light, EnergyOf(fire.Size.X, fire.Size.Y), fire.At.X * 1.7f + fire.At.Z * 2.3f));
+        _lights.Add(new Lamp(light, EnergyOf(fire.Size.X, fire.Size.Y), fire.At.X * 1.7f + fire.At.Z * 2.3f, steady));
     }
 
     /// <summary>Looks whether walls stand before the fires, a few at a time.</summary>
@@ -131,7 +136,7 @@ internal sealed partial class FireLights : Node3D
             // Hidden lights leave the renderer's lists.
             bool seen = lamp.InView && lamp.Shown > 0f;
             if (lamp.Light.Visible != seen) lamp.Light.Visible = seen;
-            if (seen) lamp.Light.LightEnergy = lamp.Energy * lamp.Shown * Strength * Flicker(lamp.Phase);
+            if (seen) lamp.Light.LightEnergy = lamp.Energy * lamp.Shown * Strength * (lamp.Steady ? 1f : Flicker(lamp.Phase));
         }
     }
 }

@@ -396,7 +396,7 @@ public sealed partial class WorldSession
         return (GuildHall(start.Class), yaw);
     }
 
-    /// <summary>The hall of a class in this zone, or a spot near the middle when the zone has none.</summary>
+    /// <summary>The hall of a class in this zone, or where EverQuest puts visitors when the zone has none.</summary>
     private Vector3 GuildHall(ClassId profession)
     {
         var focus = new Vector3(Meta.Focus.X, Meta.Focus.Y, Meta.Focus.Z);
@@ -404,6 +404,9 @@ public sealed partial class WorldSession
         float? floor = null;
         if (ClassicZoneContentDatabase.GetGuildHall(ZoneCode, profession.ToString()) is { } hall)
             ZoneEqPlacement.ResolveHallOffset(hall, Places, focus, out x, out z, out floor);
+        // The offsets of a character's home mean nothing in another zone.
+        else if ((StartLocation == null || EqAssetsIndex.CleanKey(StartLocation.ZoneCode) != ZoneCode)
+            && Game.Content.ZoneExits.SafePoint(EqAssetsIndex.CleanKey(ZoneCode)) is { } safe && Landing(safe) is { } spot) return spot.At;
         else if (StartLocation is { } start) (x, z) = (start.GuildHallOffsetX, start.GuildHallOffsetZ);
         (x, z) = (focus.X + x, focus.Z + z);
         if (!Map.Contains(x, z)) (x, z) = (focus.X, focus.Z);

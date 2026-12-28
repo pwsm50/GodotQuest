@@ -215,7 +215,7 @@ public static class AbilityDatabase
 
     public static IReadOnlyList<AbilityDef> ForClass(ClassId classId) => ForClass(classId.ToString());
 
-    /// <summary>All class abilities the character should know automatically at this level. Spells and songs only up to level 20.</summary>
+    /// <summary>What test players know at this level without buying a scroll: skills, and spells and songs up to level 20.</summary>
     public static IReadOnlyList<AbilityDef> GetAutoLearned(string className, int level)
     {
         int cap = Math.Clamp(level, 1, ClassicLeveling.AutoGrantMaxLevel);
@@ -224,12 +224,11 @@ public static class AbilityDatabase
             .OrderBy(a => a.Level).ThenBy(a => a.Id, StringComparer.OrdinalIgnoreCase).ToList();
     }
 
-    /// <summary>Guild-merchant spell/song scrolls above level 20 up to maxLevel (inclusive).</summary>
+    /// <summary>The spells and songs of a class above one level, up to and including another. Every one has a scroll.</summary>
     public static IReadOnlyList<AbilityDef> GetVendorSpells(string className, int minLevelExclusive, int maxLevel)
     {
         string wanted = NormalizeClass(className);
-        int min = Math.Max(minLevelExclusive, ClassicLeveling.AutoGrantMaxLevel);
-        return _all.Where(a => a.ClassName == wanted && a.IsOpen && a.Level > min && a.Level <= maxLevel && a.HasVendorScroll)
+        return _all.Where(a => a.ClassName == wanted && a.IsOpen && a.Level > minLevelExclusive && a.Level <= maxLevel && a.HasVendorScroll)
             .OrderBy(a => a.Level).ThenBy(a => a.Name, StringComparer.OrdinalIgnoreCase).ToList();
     }
 
@@ -260,6 +259,7 @@ public static class AbilityDatabase
     {
         yield return Get(CombatEngine.RangedAttackId)!;
         foreach (AbilityDef skill in ClassSkills.ForAll) yield return skill;
+        foreach (AbilityDef skill in ClassSkills.Inborn(character)) yield return skill;
         if (CombatEngine.Slams(character.Race) && !ForClass(character.Class).Any(a => a.Name == "Bash")) yield return Get("all_slam")!;
     }
 
@@ -491,18 +491,20 @@ public static class AbilityDatabase
     }
 }
 
-/// <summary>Auto-grant helper: characters learn all class abilities up to level 20 automatically.</summary>
+/// <summary>What comes with the level. Spells and songs do so only for test players.</summary>
 public static class ProgressionHelper
 {
-    /// <summary>Grants missing class abilities up to the character's level (capped at 20). Returns newly learned ids.</summary>
-    public static IReadOnlyList<string> LearnAutoAbilities(CharacterState character)
+    /// <summary>Grants what comes with the level. Returns newly learned ids.</summary>
+    /// <param name="spells">Also the spells and songs up to level 20. Without a word, only for test players and in the checks: everyone else scribes them.</param>
+    public static IReadOnlyList<string> LearnAutoAbilities(CharacterState character, bool? spells = null)
     {
         var learned = new List<string>();
         if (character == null) return learned;
+        bool all = spells ?? !character.LearnsByDoing;
         int level = Math.Min(character.Level, ClassicLeveling.AutoGrantMaxLevel);
         foreach (AbilityDef ability in AbilityDatabase.GetAutoLearned(character.Class.ToString(), level))
         {
-            if (character.HasLearned(ability.Id)) continue;
+            if (character.HasLearned(ability.Id) || !all && ability.HasVendorScroll) continue;
             if (character.LearnAbility(ability.Id, "auto")) learned.Add(ability.Id);
         }
         Tradeskills.Gathering.Learn(character, learned);
@@ -518,13 +520,11 @@ public static class ProgressionHelper
     }
 }
 
-/// <summary>Guild-merchant spell/song scrolls for levels 21-50.</summary>
+/// <summary>The scrolls that guild merchants sell to a class.</summary>
 public static class MerchantSpellCatalog
 {
-    public const int VendorMinLevelExclusive = ClassicLeveling.AutoGrantMaxLevel;
-
     public static IReadOnlyList<AbilityDef> GetScrollsForSale(string className, int playerLevel)
-        => AbilityDatabase.GetVendorSpells(className, VendorMinLevelExclusive, Math.Clamp(playerLevel, 1, ClassicLeveling.MaxLevel));
+        => AbilityDatabase.GetVendorSpells(className, 0, Math.Clamp(playerLevel, 1, ClassicLeveling.MaxLevel));
 
     public static int GetScrollPriceCopper(AbilityDef ability)
         => ability == null ? 0 : Items.MerchantStock.ScrollPrice(ability) ?? (ability.Level <= 0 ? 100 : ability.Level * ability.Level * 12);
@@ -538,8 +538,7 @@ public static class MerchantSpellCatalog
     }
 
     /// <summary>
-    /// Purchases a level 21+ scroll from the class guild merchant. The coin check is delegated so the lead can
-    /// connect inventory/coin; when no wallet callback is supplied the purchase succeeds for UI testing.
+    /// Buys the scroll of a spell from the class guild merchant and puts it in the bags. Without a wallet it costs nothing, for the checks.
     /// </summary>
     public static bool TryBuyScroll(CharacterState character, string abilityId, out int priceCopper, Func<int, bool>? payCoins = null, double markup = 1)
     {
@@ -547,10 +546,12 @@ public static class MerchantSpellCatalog
         AbilityDef? ability = AbilityDatabase.Get(abilityId);
         if (character == null || ability == null) return false;
         if (ability.ClassName != AbilityDatabase.NormalizeClass(character.Class.ToString())) return false;
-        if (ability.Level <= VendorMinLevelExclusive || ability.Level > character.Level) return false;
-        if (character.HasLearned(ability.Id)) return false;
+        if (!ability.HasVendorScroll || character.HasLearned(ability.Id)) return false;
         priceCopper = Items.MerchantStock.Asking(GetScrollPriceCopper(ability), markup);
-        if (payCoins != null && !payCoins(priceCopper)) return false;
-        return character.LearnAbility(ability.Id, "merchant");
+        string scroll = Items.Scrolls.For(ability).Id;
+        if (character.Inventory.Store(scroll) > 0) return false;
+        if (payCoins == null || payCoins(priceCopper)) return true;
+        character.Inventory.Take(scroll);
+        return false;
     }
 }

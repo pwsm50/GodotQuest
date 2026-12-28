@@ -6,7 +6,7 @@ Doors, levers and lifts, the time of day and the weather are the same for everyo
 
 Everyone sees corpses with something on them, and the corpses of players. A creature's corpse whose loot is not free disappears for the others when its owner leaves the zone, and comes back with them. A player's corpse stays until the server stops, and comes back when its owner is online again.
 
-Pets of other players walk beside their owner and go for whatever they fight. Only your own pet has no body yet.
+Everyone sees the [pets](pets.md) of all players walk and fight.
 
 ## Fighting together
 
@@ -16,7 +16,6 @@ Pets of other players walk beside their owner and go for whatever they fight. On
 - Quests run on the server. Whoever talks or trades gets the answer window, the reward and the faction changes, and others nearby hear the talk. Creatures that a quest calls are there for everyone.
 - Something lying on the ground is there once. The first to reach for it gets it.
 - A creature lets go when its foe dies, feigns death, leaves the zone or logs out.
-- Test players (`/bot`, `/summongroup`, `/summonraid`) do not work in shared zones.
 
 ## Groups, raids and help
 
@@ -33,7 +32,19 @@ Pets of other players walk beside their owner and go for whatever they fight. On
 - Weapons, spells, effects and damage shields work on each other until the duel ends. Your armor and resistances count, and a riposte or dodge follows your class and level. Charm and calming spells do nothing.
 - Nobody dies. A duel ends when one would fall: they keep one point of health, everything they wear, and no debt. In EverQuest the loser died. What the other cast is gone at the end.
 - `/surrender` gives up. Going more than 100 m apart, changing zones or logging out ends it without a winner. If something else kills one of the two, the other has won.
-- Players within 60 m read who begins and who wins. Nobody can hurt a player outside a duel.
+- Players within 60 m read who begins and who wins. Outside a duel only [player killing](player-killing.md) lets players hurt each other, and only those who chose it.
+
+Following, sharing coin, inspecting, friends and ignored players: [social](social.md).
+
+## Test players
+
+[Test players](test-players.md) work on a server too, with the same commands.
+
+- Everyone in the zone sees them, with `X's test player` under their name. The server chooses the names, so that each is there once. A player can have 23, a server 60.
+- They fight the server's creatures and can be healed and buffed by anyone. What is left on a creature that only they fought goes to whoever summoned them.
+- They are in groups and in the raid like everyone else, count toward the 6 and the 24, and accept every invitation at once.
+- They run on the computer of whoever summoned them. They are gone when that player changes zones, logs out or types `/bot clear`.
+- Trades, duels and guilds are for people only.
 
 ## Guilds
 
@@ -110,12 +121,14 @@ A player's computer keeps `online.json` (addresses, account names and certificat
 - `GameplaySession.Bodies.cs` tells the server about corpses and free loot. What is on a corpse belongs to one game, or to the server once it is free, and never to two.
 - `GameServer.Parties.cs` keeps groups, the raid and invitations with the same `PartyRoster` the game uses for test players. `GameplaySession.FarParties.cs` shows them in a game: `PartyRoster.Far` sends every change to the server, and `Mirror` takes over the answer.
 - A spell on another player goes to their game (`IFarAid`), which works out what it does with its own `LandOnPlayer`.
-- `GameplaySession.FarPets.cs` shows the pets of others. A pet has no place of its own yet, so its owner's game only says what it is, how it is and whom it fights (`Msg.Pet`), and every other game works out where it walks.
+- `GameplaySession.FarPets.cs` shows the pets of others. Their owner's game says what they are and where they walk. See [pets](pets.md#online).
+- A test player is played by its keeper's game (`GameplaySession.FarBots.cs`) and has an id of its own on the server, out of the same numbers as the players (`GameServer.Bots.cs`). What it does goes to the server as `Msg.BotAct`: its id, then a message as a player would send it. The server takes that only from its keeper, and only the kinds listed in `Act`. The keeper's connection gets every message meant for it. `PlayerLook.Keeper` tells everyone whose it is.
 - `GameServer.Guilds.cs` and `Guilds.cs` keep the guilds. Every wish goes through `HandleGuild`, which checks the rank of who asks. The buttons that `GuildWindow` hides are only a courtesy. A new permission is a new bit in `GuildMay`, a line in `GuildWindow.Permissions` and a check on the server. A game with the window open (`GuildAct.Watch`) gets the whole `GuildView` after each change, without officer notes if its rank may not read them. The server writes guild and rank into the `PlayerLook` that others get, whatever a game claims. `WornGear` in the same message is what somebody wears and holds.
 - In a duel the foe is a `CombatMob` with `IsDuelist`, outside the list of the zone's creatures (`GameplaySession.MobAt`). Each game rolls its own player's blows and spells against the armor and resists that the other's game sends (`Msg.DuelState`), and sends the result (`Msg.DuelBlow`). The other's game applies it to its own player. `GameServer.Duels.cs` pairs the two and passes this on only while a duel runs.
 - Stealing, evading and disarming: see [class skills](class-skills.md).
 - An offered item lies in `Inventory.Offer`, which is saved with the character and given back when it loads. `GameServer.Trades.cs` only passes offers on. It counts their changes, so that nobody accepts an offer they have not seen.
 - `GameServer.Graves.cs` knows where every player's corpses lie, from what their games tell it. What is on them never leaves the owner's game. A corpse that its owner is called to keeps the spell (`PlayerCorpse.CalledWith`) until they arrive in its zone.
+- `SharedZone.Shops.cs` keeps the [shelves of merchants](merchants.md#shelves), which everyone in a zone shares.
 - `GameServer.Bank.cs` answers a game that opens the [bank](bank.md) with the places that the account's characters share.
 - `DoorBook.cs` knows which doors are open. The private world and the server use the same class. Online, a game asks the server to move a door and shows what it answers.
 - `ServerFiles.cs` gathers the zone files (`--server-files <folder>`).
@@ -123,4 +136,4 @@ A player's computer keeps `online.json` (addresses, account names and certificat
 
 ## Checks
 
-`CAMP_CHECK_ONLINE_ONLY=1` with `--self-test` starts a server of its own and plays through all of the above with a second player, in temporary folders. `CAMP_CHECK_ONLINE_PICTURES=1` also saves pictures. `delete` instead of `1` stops after deleting a character, and needs no creatures.
+`CAMP_CHECK_ONLINE_ONLY=1` with `--self-test` starts a server of its own and plays through all of the above with a second player, in temporary folders. `CAMP_CHECK_ONLINE_PICTURES=1` also saves pictures. `guilds`, `duels`, `social`, `killing`, `pets`, `bots`, `bazaar` ([stalls](bazaar.md)), `spells` or `delete` instead of `1` runs only that part, and several may run at the same time.

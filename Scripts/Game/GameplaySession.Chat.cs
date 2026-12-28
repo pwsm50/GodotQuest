@@ -125,7 +125,7 @@ public partial class GameplaySession
             if (kind==ChatKind.Tell && !message.Contains(' ')) { Info("Usage: /tell name message"); return; }
             if (Online!=null && TalkOnline(kind,message)) { }
             else Say(kind,kind==ChatKind.Emote ? $"{Character.Name} {message}" :
-                kind==ChatKind.Say ? $"{Character.Name} says, “{message}”" : $"[local] {Character.Name}  {message}");
+                kind==ChatKind.Say ? $"{SpeakerName} says, “{message}”" : $"[local] {Character.Name}  {message}");
             if (kind==ChatKind.Tell) AnswerTell(message);
             if (kind==ChatKind.Say) SayNearQuests(message);
             if (kind==ChatKind.Say && Target!=null && !SpeakToTarget(message) && message.StartsWith("hail",StringComparison.OrdinalIgnoreCase))
@@ -172,7 +172,19 @@ public partial class GameplaySession
                 case "/groupcreate": case "/raidcreate": case "/raiddisband": case "/leave": case "/raidloot":
                     PartyCommand(cmd,arg); break;
                 case "/trade": if(!TradeWith(Target)) Info("Target another player to trade with them."); break;
+                case "/trader": OpenBazaar(selling:true); break;
+                case "/bazaar": OpenBazaar(selling:false); break;
                 case "/duel": DuelWith(Target); break;
+                case "/follow": case "/fol": FollowCommand(); break;
+                case "/split": SplitCommand(arg); break;
+                case "/inspect": case "/toggleinspect": InspectCommand(cmd,arg); break;
+                case "/friend": case "/friends": FriendCommand(arg); break;
+                case "/ignore": IgnoreCommand(arg); break;
+                case "/r": case "/reply":
+                    if (_toldBy=="") { Info("Nobody has sent you a tell yet."); break; }
+                    arg=arg.Length==0 ? "" : _toldBy+" "+arg; Social(ChatKind.Tell); break;
+                case "/autorun": if(_world.Player is {} runner) { runner.Autorun=!runner.Autorun; StopFollowing(); } break;
+                case "/pvp": TellKillingRules(); break;
                 case "/surrender": if(Combat.Foe==null) Info("You are not in a duel."); else YieldDuel(); break;
                 case "/guild": case "/guildcreate": case "/guildinvite": case "/guildremove": case "/guildleave": case "/guildpromote":
                 case "/guilddemote": case "/guildleader": case "/guildmotd": case "/guilddelete": case "/guildstatus":
@@ -210,6 +222,7 @@ public partial class GameplaySession
                     }
                     else Info("No available assist target.");
                     break;
+                case "/pet": PetOrders(arg); break;
                 case "/attack": case "/autoattack":
                     if (arg.Length>0 && arg.ToLowerInvariant() is not ("on" or "off")) Info("Usage: /attack [on|off]");
                     else if (arg.Length==0 || Combat.IsAutoAttacking!=arg.Equals("on",StringComparison.OrdinalIgnoreCase)) ToggleAutoAttack();
@@ -219,6 +232,7 @@ public partial class GameplaySession
                     var id=int.TryParse(arg,out int slot) && slot>0 && slots!=null && slot<=slots.Length ? slots[slot-1] :
                         AbilityDatabase.For(Character).FirstOrDefault(a=>Character.KnowsAbility(a.Id) && a.Name.Equals(arg,StringComparison.OrdinalIgnoreCase))?.Id;
                     if (string.IsNullOrEmpty(id)) Info("Use /cast with a first-bar slot number or learned ability name.");
+                    else if (ActionBarUI.ItemOn(id) is {} item) Sheet.UseFromBar(item.Id);
                     else Combat.TryUseAbility(id);
                     break;
                 case "/melody": Combat.ToggleMelody(); break;
@@ -234,13 +248,14 @@ public partial class GameplaySession
                 case "/inventory": Sheet.Toggle(); break;
                 case "/map": _world.Hud.ToggleWorldMap(); break;
                 case "/journal": Journal.Toggle(); break;
+                case "/skills": Skills.Toggle(); break;
                 case "/aa": case "/alternateadv": Alternate.Toggle(); break;
                 case "/flags": ShowFlags(arg); break;
                 case "/loc": case "/location":
                     var pos=_world.Player?.GlobalPosition ?? Vector3.Zero;
                     Info(_world.Meta.ZoneName+" · "+(Loc(pos) is {} loc ? $"Y X Z  {loc[0]:F1}, {loc[1]:F1}, {loc[2]:F1}" : $"World XYZ  {pos.X:F1}, {pos.Y:F1}, {pos.Z:F1}"));
                     break;
-                case "/who" or "/w" when Online!=null: Online.Who(); break;
+                case "/who" or "/w" when Online!=null: WhoCommand(arg); break;
                 case "/who": case "/w": Info($"{Character.Name} · {Character.Level} {Character.RaceName} {Character.ClassName} · {_world.Meta.ZoneName} (local)"); break;
                 case "/time": TimeCommand(arg); break;
                 case "/weather": WeatherCommand(arg); break;
@@ -262,13 +277,16 @@ public partial class GameplaySession
                     Info("/bot [count] [gear] [level] [classes] · /bot list · /bot hold · /bot hunt · /bot clear · /bot group Kessa Orlen");
                     Info("/summongroup · /summonraid [basic, medium or best] [level] · test players with one free spot · /tell Kessa invite please asks to join");
                     Info("/invite · /kick · /leave · /raidinvite · /raidkick · /groupleader · /raidloot · /raiddisband · /trade · /duel · /surrender · /consent");
+                    Info("/follow · /split platinum gold silver copper · /inspect · /friend [name] · /ignore [name] · /who [friends or a word] · /reply · /autorun");
+                    Info("Gestures such as /wave, /bow, /cheer, /laugh and /dance, at your target if you have one. Type / to see them all");
                     Info("/guild opens your guild · /guildlist · /guildevents · /guildrank name rank · /guildcreate · /guildinvite · /guildremove · /guildleave · /guildpromote · /guilddemote · /guildleader · /guildmotd · /guildstatus · /guilddelete · on a server");
                     Info("/newchat [name] · /renamechat name · /clear view · Right-click for filters");
-                    Info("/say /em /shout /ooc /auction /g /gu /tell (local only) · %t inserts target");
+                    Info("/say /em /shout /ooc /auction /g /gu /tell · %t inserts target");
+                    Info("/pet attack, back off, follow, guard, sit, taunt, hold, feign, health, target, leader or get lost");
                     Info("/tar /con /assist /hail /attack /cast /doability /melody /stopsong /sit /stand /duck");
                     Info("/faction lists your standings · /faction Guards of Qeynos looks one up");
-                    Info("/loc /who /time /random /book /inventory /journal /aa /map /camp"); break;
-                default: Info("Unknown command. Type /help for commands."); break;
+                    Info("/loc /who /time /random /book /inventory /skills /journal /aa /map /camp"); break;
+                default: if (Emote(cmd[1..])) break; Info("Unknown command. Type /help for commands."); break;
             }
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Text.Json.JsonException or NotSupportedException)

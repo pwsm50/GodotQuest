@@ -11,7 +11,8 @@ namespace CampCheck.Game.Combat;
 public sealed partial class CombatEngine
 {
     internal const int AreaAroundTarget = 8;
-    private const int PetTarget = 14, AreaTargets = 4;
+    internal const int PetTarget = 14;
+    private const int AreaTargets = 4;
     /// <summary>Healing by a share of all health.</summary>
     internal const int HealShare = 147;
     private const float WaveSeconds = 2.5f;
@@ -43,15 +44,18 @@ public sealed partial class CombatEngine
     {
         if (WhyNoAlternate(ability) is { } why) return why;
         if (ability.Spell is not { } spell) return null;
+        if (WhyNoMount(spell) is { } unhorsed) return unhorsed;
+        if (WhyNoSummon(spell) is { } owned) return owned;
+        if (WhyNoPet(ability, spell, target) is { } alone) return alone;
         if (ability.TargetType == AbilityTarget.Pet)
         {
             if (_pet is not { IsAlive: true } pet) return "You do not have a pet.";
             return spell.TargetType == UndeadTarget && !pet.IsUndead ? $"{spell.Name} only works on the undead." : null;
         }
         if (NeedsEnemy(ability, target)) return target == null ? null : WrongKind(spell, target);
-        if (NeedsSomebodyElse(ability) && (AllyTarget == null || AllyTarget == this)) return $"{spell.Name} needs somebody else as its target.";
+        if (NeedsSomebodyElse(ability) && (AllyTarget == null || AllyTarget == this || AllyPet)) return $"{spell.Name} needs somebody else as its target.";
         // Nobody is allowed to die of their own spell.
-        return HealthCost(spell) is var cost and > 0 && _player.Hp <= cost && (spell.IsSelfOnly || AllyTarget != null && AllyTarget != this) ? "You do not have enough health." : null;
+        return HealthCost(spell) is var cost and > 0 && _player.Hp <= cost && (spell.IsSelfOnly || AllyTarget != null && AllyTarget != this || AllyPet) ? "You do not have enough health." : null;
     }
 
     /// <summary>What the spell takes from its caster at once.</summary>
@@ -72,6 +76,12 @@ public sealed partial class CombatEngine
         var by = new ClassCast(this, ability, power, pulse);
         bool hostile = ability.TargetsEnemy && (ability.TargetType == AbilityTarget.PBAE || NeedsEnemy(ability, target));
         if (!pulse && ability.IsInstant) VisualEffect?.Invoke(ability, null, true);
+        if (spell.Has(Swarm))
+        {
+            VisualEffect?.Invoke(ability, null, false);
+            if (ClassSpells.Pet(ClassSpells.PetPrefix + spell.PetType) is { } made) CallServants(ClassSpells.PetPrefix + spell.PetType, spell, spell.PetType, made, target);
+            return;
+        }
         if (ability.IsPetSummon)
         {
             VisualEffect?.Invoke(ability, null, false);
@@ -87,11 +97,16 @@ public sealed partial class CombatEngine
         if (!hostile)
         {
             VisualEffect?.Invoke(ability, null, false);
+            if (_castOnPet && !pulse && ability.TargetType == AbilityTarget.SingleAlly && _castAlly is { } master)
+            {
+                AidPet(master, by);
+                return;
+            }
             foreach (CombatEngine friend in Friends(ability))
             {
                 if (friend.Aid is { } far)
                 {
-                    far.Land(ability, power, pulse, Focus(MoreHealing, ability), Focus(LongerSpell, ability));
+                    far.Land(this, ability, power, pulse, Focus(MoreHealing, ability), Focus(LongerSpell, ability));
                     if (ClassSpells.Direct(spell, _player.Level).Healing is var healing and > 0) HealedFar(friend, by.Scaled(healing));
                     if (!pulse) Message?.Invoke($"{spell.Name} lands on {friend._player.Name}.");
                 }
@@ -202,6 +217,7 @@ public sealed partial class CombatEngine
         var (name, model) = pet.Race switch
         {
             60 => ("Skeleton", "skeleton"),
+            75 when type == Decoy => ("Deafening Decoy", "elemental_fire"),
             75 when type.Contains("Earth", StringComparison.Ordinal) => ("Earth Elemental", "elemental_earth"),
             75 when type.Contains("Water", StringComparison.Ordinal) => ("Water Elemental", "elemental_water"),
             75 when type.Contains("Air", StringComparison.Ordinal) => ("Air Elemental", "elemental_air"),
@@ -223,12 +239,31 @@ public sealed partial class CombatEngine
             127 => ("Animation", "animation"),
             _ => ("Pet", ""),
         };
+        MobPetTemplate? kin = PetState.Kin(type);
+        LosePet();
         _pet = new PetState
         {
             TemplateId = templateId, Level = pet.Level, Hp = pet.Hp, MaxHp = pet.Hp, DamageMin = pet.DamageMin, DamageMax = pet.DamageMax,
-            AttackDelaySeconds = pet.Delay / 10f, Name = name, ModelCode = model, IsUndead = pet.Race == 60,
+            AttackDelaySeconds = pet.Delay / 10f, Name = PetNames(type, name), ModelCode = model, IsUndead = pet.Race is 60 or 85, Height = kin?.Size ?? 0f, Left = type == Decoy ? DecoySeconds : 0f,
         };
         Message?.Invoke($"{_pet.Name} answers your call.");
+    }
+
+    /// <summary>A beastlord's companion is named for its owner, a conjured weapon for what it is, and everything else has a name of its own.</summary>
+    private string PetNames(string type, string kind)
+        => type.Contains("BLpet", StringComparison.Ordinal) ? $"{_player.Name}'s warder" : type.StartsWith("Sum", StringComparison.Ordinal) && kind.Contains(' ') && !kind.EndsWith("Elemental", StringComparison.Ordinal) ? kind : PetState.RandomName(_rng);
+
+    /// <summary>A helpful spell on a pet: the player's own, a friend's, or that of somebody in another game.</summary>
+    private void AidPet(CombatEngine master, ClassCast by)
+    {
+        if (by.Ability.Spell!.IsLifetap) PayFor(by);
+        if (master.Aid is { } far)
+        {
+            far.Land(this, by.Ability, by.Power, false, Focus(MoreHealing, by.Ability), Focus(LongerSpell, by.Ability), pet: true);
+            Message?.Invoke($"{by.Ability.Name} lands on {master._player.Name}'s pet.");
+        }
+        else if (master == this) LandOnPet(by);
+        else master.LandOnPetFrom(this, by.Ability, by.Power, Focus(MoreHealing, by.Ability), Focus(LongerSpell, by.Ability));
     }
 
     private void LandOnPet(ClassCast by)
@@ -236,6 +271,9 @@ public sealed partial class CombatEngine
         if (_pet is not { IsAlive: true } pet) return;
         MobSpell spell = by.Ability.Spell!;
         if (spell.Has(68)) { ReclaimPet(); return; }
+        // Its owner sees through its eyes.
+        if (spell.Has(BindSight)) { LandOnPlayer(spell, by); return; }
+        foreach (MobSpellEffect fx in spell.Effects.Where(e => e.Kind == ChangeSize)) PetResized?.Invoke(pet, fx.Base);
         int healing = ClassSpells.Direct(spell, _player.Level).Healing;
         if (healing > 0)
         {
@@ -243,7 +281,7 @@ public sealed partial class CombatEngine
             pet.Hp += healing;
             Message?.Invoke($"{by.Ability.Name} heals {pet.Name} for {healing}.");
         }
-        if (LastingPart(by, pet.Level, onPlayer: true) is { } lasting && !SpellStacking.Place(pet.Effects, lasting)) Message?.Invoke(NoHold);
+        if (LastingPart(by, pet.Level, onPlayer: true) is { } lasting && !PlaceOnPet(pet, lasting)) Message?.Invoke(NoHold);
     }
 
     private const string NoHold = "Your spell did not take hold.";

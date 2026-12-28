@@ -123,8 +123,7 @@ public sealed partial class CombatEngine
         if (!mob.Aggroed || !TakesPart(mob)) return;
         float left = mob.Threat[this] = Math.Max(1f, mob.Threat.GetValueOrDefault(this) - less);
         if (!Holds(mob)) return;
-        var next = mob.Threat.Where(t => t.Key != this && t.Key.CanFight && t.Value > left).OrderByDescending(t => t.Value).Select(t => t.Key).FirstOrDefault();
-        next?.Take(mob);
+        if (!mob.AggroPet && MostHatedBeside(mob, pet: false) > left) Turn(mob);
     }
 
     // ------------------------------------------------------------------------------------------------ feigning death
@@ -153,6 +152,7 @@ public sealed partial class CombatEngine
             if (mob.Level < RemembersFrom || !InFightWith(mob)) continue;
             _doubtful.Add(mob);
         }
+        Dismount();
         LieDown();
         _feigned = true;
         _wakeIn = 0f;
@@ -226,7 +226,7 @@ public sealed partial class CombatEngine
         ItemSpent?.Invoke();
         int room = (int)(whom._player.MaxHp * BandageLimit) - whom._player.Hp;
         int heal = Math.Min(BindHeal(skill) * (100 + _player.Alternate.Value(AaEffect.BindWound)) / 100, Math.Max(1, room));
-        if (whom.Aid is { } far) far.Heal(AbilityDatabase.Get(BindWoundId)!, heal);
+        if (whom.Aid is { } far) far.Heal(this, AbilityDatabase.Get(BindWoundId)!, heal);
         else heal = whom.ApplyHealing(heal);
         if (whom == this) { Message?.Invoke($"You bandage yourself for {heal}."); return; }
         whom.Message?.Invoke($"{_player.Name} bandages you for {heal}.");

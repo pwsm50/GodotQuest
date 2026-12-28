@@ -1,3 +1,4 @@
+using CampCheck.Game.Characters;
 using CampCheck.Game.Content;
 using CampCheck.Shared;
 using Godot;
@@ -127,13 +128,13 @@ internal sealed partial class ZoneSky : Node3D
     internal void Dive(Color color, float density) { _murk = (color, density); Air(Look); }
     internal void Surface() { _murk = null; Air(Look); }
 
-    /// <summary>The player sees in the dark.</summary>
-    internal bool KeenEyes
+    /// <summary>How well the player sees in the dark.</summary>
+    internal NightSight Eyes
     {
-        get => _keenEyes;
-        set { if (_keenEyes != value) (_keenEyes, _wait) = (value, 0); }
+        get => _eyes;
+        set { if (_eyes != value) (_eyes, _wait) = (value, 0); }
     }
-    private bool _keenEyes;
+    private NightSight _eyes;
 
     public override void _EnterTree() => (_first, _wait) = (true, 0);
 
@@ -144,7 +145,9 @@ internal sealed partial class ZoneSky : Node3D
         _wait = Often;
         Falls = _pinned ? Measured : Weather.At(_zone);
         var look = SkyLook.Of(Mood, _pinned ? Mood.Hour ?? 13f : Mood.HourNow, Falls);
-        Show(KeenEyes ? look.ForKeenEyes() : look);
+        // Fires go by the hour, not by who looks at them.
+        if (!_aside) FireLights.Follow(look.Light);
+        Show(_pinned ? look : look.For(Eyes));
         Wet = Mood.Indoors ? 0f : _pinned ? Measured.Strength : Weather.Wet(_zone);
         if (Falls.Strength > 0f || Wet > 0f) FindCover();
         Drops();
@@ -195,7 +198,6 @@ internal sealed partial class ZoneSky : Node3D
             _dome.SetShaderParameter("cover", look.Cover);
         }
         var light = look.Light.SrgbToLinear();
-        if (!_aside) FireLights.Follow(look.Light);
         if (!_aside) RenderingServer.GlobalShaderParameterSet("zone_light", new Vector3(light.R, light.G, light.B));
         _first = false;
     }

@@ -57,14 +57,17 @@ internal static class SpellEffects
                 case 98: effect.ExtraHastePct = value - 100; break;
                 case 119: effect.ExtraHastePct = value; break;
                 case 15: effect.ManaPerTick += value; break;
-                case 12 when onPlayer: effect.IsInvisible = true; break;
+                case 12: effect.IsInvisible = true; break;
                 case 13 when onPlayer: effect.SeesInvisible = true; break;
                 case 14 when onPlayer: effect.BreathesWater = true; break;
                 // EverQuest counts fatigue, so less of it is more endurance.
                 case 24 when onPlayer: effect.EndurancePerTick -= value; break;
                 case 115 when onPlayer: effect.IsNourished = true; break;
-                case 65 or 66 when onPlayer: effect.SeesInDark = true; break;
+                case 65 or 66 when onPlayer: effect.NightSight = (NightSight)Math.Max((int)effect.NightSight, fx.Kind == 66 ? (int)NightSight.Ultravision : (int)NightSight.Infravision); break;
                 case CombatEngine.FlyingEye or CombatEngine.BindSight when onPlayer: effect.SharesSight = true; break;
+                case CombatEngine.LendVoice when onPlayer: effect.LendsVoice = true; break;
+                case CombatEngine.Fearless when onPlayer: effect.IsFearless = true; break;
+                case CombatEngine.ShowFamiliar when onPlayer: effect.CallsFamiliar = true; break;
                 case 29 when onPlayer: effect.HidesFromAnimals = true; break;
                 case 78 when onPlayer: effect.SpellRune += value; break;
                 case 110 when onPlayer: effect.ArcheryPct += value; break;
@@ -91,6 +94,7 @@ internal static class SpellEffects
                 case 55: effect.Rune += value; break;
                 case 57 when onPlayer: effect.IsLevitating = true; break;
                 case 58 when onPlayer: effect.IllusionRace = value; break;
+                case Mounts.Summons when onPlayer: effect.MountSpell = Mounts.Get(spell.Id)?.Spell ?? 0; used = effect.MountSpell != 0; break;
                 case 59: effect.DamageShield += Math.Abs(value); break;
                 case 69: effect.MaxHpModifier += value; break;
                 case 85 when onPlayer: effect.ProcSpell = fx.Base; break;
@@ -107,6 +111,8 @@ internal static class SpellEffects
         effect.OnlySlowsFeet = effect.IsSnare && !slowsHands;
         // A stun has its own length. The rest of the spell, if it has any, lasts as long as the spell.
         effect.DurationSeconds = effect.RemainingSeconds = seconds == 0f ? held : seconds < 0f ? 0f : effect.IsStun ? held : seconds;
+        // A mount stays until it is sent away.
+        if (effect.MountSpell != 0) effect.DurationSeconds = effect.RemainingSeconds = 0f;
         return effect;
 
         void AddStat(StatId stat, int value) => effect.StatModifiers[stat] = effect.StatModifiers.GetValueOrDefault(stat) + value;

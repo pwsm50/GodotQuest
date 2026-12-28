@@ -1,4 +1,5 @@
 using CampCheck.Game.Characters;
+using CampCheck.Game.Combat;
 using CampCheck.Game.Items;
 using System.Text.Json;
 
@@ -49,8 +50,11 @@ internal sealed class Workshop
         }
     }
 
-    /// <summary>How many different recipes the open expansions allow.</summary>
-    internal int Count => ByTool.Values.SelectMany(r=>r).Distinct().Count();
+    /// <summary>The different recipes that the open expansions allow.</summary>
+    internal IEnumerable<Recipe> Open => ByTool.Values.SelectMany(r=>r).Distinct();
+    internal int Count => Open.Count();
+    /// <summary>The kind of tool each container is, by item number.</summary>
+    internal IReadOnlyDictionary<int,int> BagTypes => _bags;
 
     internal IEnumerable<Station> Stations(string zone) => Book.Objects.Where(s=>s.Zone==zone &&
         ByTool.ContainsKey(s.Type) && s.From<=Era && (s.To<0 || s.To>=Era) && s.Required=="");
@@ -68,10 +72,7 @@ internal sealed class Workshop
         68=>"Jewelcraft",69=>"Pottery",_=>"Assembly"
     };
 
-    private static readonly Lazy<Dictionary<string,Dictionary<string,int[]>>> Caps = new(() =>
-        JsonSerializer.Deserialize<Dictionary<string,Dictionary<string,int[]>>>(Table("SkillCaps.json"))!);
-    internal static int Cap(CharacterState actor,string skill) =>
-        Caps.Value[actor.Class.ToString().ToUpperInvariant()].GetValueOrDefault(skill)?[Math.Clamp(actor.Level,1,ClassicLeveling.LastLevel)] ?? 0;
+    internal static int Cap(CharacterState actor,string skill) => SkillDatabase.GetCap(actor,skill);
 
     internal static string Name(int number) => ItemDatabase.Get(DroppedItems.FindId(number) ?? "")?.Name ?? "Unavailable item";
     internal IEnumerable<Bench> Tools(CharacterState actor,IEnumerable<Station> nearby)
@@ -107,6 +108,10 @@ internal sealed class Workshop
         if(r.Success.Keys.Concat(r.Failure.Keys).Any(i=>DroppedItems.FindId(i)==null))
             return new(false,"A result is unavailable. Your materials are safe.");
 
+        // What the recipe takes and gives back may be the character's own.
+        if(r.Success.Keys.FirstOrDefault(i=>!r.Inputs.ContainsKey(i) && actor.Inventory.Refuses(DroppedItems.IdOf(i))) is >0 and var twin)
+            return new(false,ItemDatabase.Get(DroppedItems.IdOf(twin))!.AlreadyOwned);
+
         // Reserve actual slots without mutating them. Never consume a bag containing other items.
         var pack=actor.Inventory;
         var needs=new Dictionary<string,int>();
@@ -123,7 +128,7 @@ internal sealed class Workshop
         foreach(var bag in bags)
         for(int i=0;i<bag.Slots.Length;i++)
         {
-            if(bag.Slots[i] is not {} stack || stack==holder || stack.Contents().Any()) continue;
+            if(bag.Slots[i] is not {} stack || stack==holder || stack.Contents().Any() || pack.IsLocked(bag,i)) continue;
             int n=Math.Min(stack.Count,needs.GetValueOrDefault(stack.Id));
             if(n<=0) continue;
             picks.Add((bag,i,n));
@@ -131,6 +136,7 @@ internal sealed class Workshop
         }
         if(needs.Values.Any(n=>n>0)) return new(false,"Missing ingredients. Check quantities and empty any required bags.");
         string skill=Trade(r.Trade);
+        if(Training.Untaught(actor,skill) is {} untaught && Cap(actor,skill)>0) return new(false,untaught);
         int value=actor.GetSkill(skill);
         var artisan=new Artisan((int)actor.Class+1,(int)actor.Race+1,actor.Level,value,Cap(actor,skill),
             actor.GetStat(StatId.Strength),actor.GetStat(StatId.Dexterity),actor.GetStat(StatId.Wisdom),actor.GetStat(StatId.Intelligence));

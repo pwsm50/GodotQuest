@@ -41,7 +41,7 @@ public sealed partial class CombatEngine
 
     private bool WantsOnRival(CombatMob mob, MobSpellEntry entry, CombatMob foe, bool always, int bonus)
     {
-        bool fresh = !HasFromSpell(foe, entry.Spell);
+        bool fresh = foe.Effects.All(e => e.Id != entry.Spell.EffectId);
         int chance = entry.Use switch
         {
             MobSpellUse.Nuke => (always || mob.Profile.Class != ClassId.Cleric || mob.Hp * 2 > mob.MaxHp) && (entry.Spell.DurationFormula == 0 || fresh) ? 40 : 0,
@@ -65,6 +65,7 @@ public sealed partial class CombatEngine
             Near(foe, $"{foe.Name} resists {mob.Name}'s {spell.Name}!");
             return false;
         }
+        Reveal(mob);
         if (spell.OnOther != "") Near(foe, foe.Name + spell.OnOther);
         int damage = 0;
         foreach (MobSpellEffect fx in spell.Effects)

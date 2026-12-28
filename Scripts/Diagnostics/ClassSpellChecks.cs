@@ -71,7 +71,7 @@ internal static class ClassSpellChecks
         int fromMerchants = AbilityDatabase.All.Count(a => a.Level is > 20 and <= 50 && MerchantStock.ScrollPrice(a) != null);
         GD.Print($"SPELLS info {fromMerchants} of the scrolls above level 20 are on a merchant's own list");
         Check(sold > 500, $"{sold} scrolls above level 20 for guild merchants");
-        Check(MerchantSpellCatalog.TryBuyScroll(cleric, "cleric_complete_healing", out int price) && price > 0 && cleric.HasLearned("cleric_complete_healing"), $"Complete Healing can be bought at level 39 for {price} copper");
+        Check(MerchantSpellCatalog.TryBuyScroll(cleric, "cleric_complete_healing", out int price) && price > 0 && cleric.Inventory.AllIds().Contains(Game.Items.Scrolls.For(AbilityDatabase.Get("cleric_complete_healing")!).Id), $"Complete Healing can be bought at level 39 for {price} copper");
     }
 
     /// <summary>A caster who knows everything of the class and never runs dry or fizzles.</summary>
@@ -143,6 +143,7 @@ internal static class ClassSpellChecks
         Cast(engine, "enchanter_alacrity");
         Check(enchanter.HastePct == fast && !enchanter.ActiveEffects.Any(e => e.Name == "Alacrity"), $"Alacrity does not take hold over {fast}% haste");
         enchanter.ClearEffects();
+        engine.Tick(3);
         Cast(engine, "enchanter_alacrity");
         float slow = enchanter.HastePct;
         Cast(engine, "enchanter_swift_like_the_wind");
@@ -247,17 +248,20 @@ internal static class ClassSpellChecks
         {
             MobSpell spell = ability.Spell!;
             caster.ClearEffects();
+            Array.Clear(caster.Inventory.Root.Slots);
             CombatEngine engine = Engine(caster);
             bool marked = false;
             CombatMob mob = Custom(engine, ClassId.Warrior, 20);
             mob.Hp = mob.MaxHp - 1;
             string kind = spell.TargetType switch { 9 => "an animal", 10 => "undead", 11 => "summoned", 16 => "a plant", 17 => "a giant", 18 => "a dragon", _ => "" };
             if (kind != "") mob.Profile = mob.Profile with { BodyType = spell.TargetType switch { 9 => 21, 10 => 3, 16 => 25, 17 => 4, 18 => 30, _ => 28 } };
-            if (ability.TargetType == AbilityTarget.Pet) { engine.TryUseAbility("necromancer_cavorting_bones"); engine.Tick(9f); if (engine.Pet is { } own) own.Hp = 1; }
+            if (ability.TargetType == AbilityTarget.Pet || spell.Has(CombatEngine.CallCompanion)) { engine.TryUseAbility("necromancer_cavorting_bones"); engine.Tick(9f); if (engine.Pet is { } own) own.Hp = 1; }
             caster.SetHp(caster.MaxHp / 2);
             caster.SpendMana(caster.Mana / 2);
             engine.PlayerShadowStepped += () => marked = true;
             engine.CorpseSought += () => marked = true;
+            engine.PetCalled += _ => marked = true;
+            engine.PetResized += (_, _) => marked = true;
             engine.WorldTouched += _ => marked = true;
             if (CombatEngine.NeedsSomebodyElse(ability)) (engine.AllyTarget = Engine(MobClassChecks.Player(ClassId.Cleric, 50))).WorldTouched += _ => marked = true;
             engine.ItemSummoned += _ => marked = true;

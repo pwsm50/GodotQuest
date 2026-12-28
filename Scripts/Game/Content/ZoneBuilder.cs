@@ -69,7 +69,6 @@ internal sealed class ZoneBuilder
         string scrollId = $"npc_{zone}_{slug}_scrolls";
         string gmDialogId = $"dlg_{zone}_{slug}_gm";
         string scrollDialogId = $"dlg_{zone}_{slug}_scrolls";
-        string infoId = gmDialogId + "_training";
         string thanksId = gmDialogId + "_thanks";
 
         (float gx, float gz) = GuildHallRing(cls, 18f);
@@ -123,12 +122,9 @@ internal sealed class ZoneBuilder
 
         AddDialog(gmDialogId,
             $"Well met, traveler. I am {gmName}, guild master of the {display} of {Zone.ZoneName}. Do you seek training, or will you take up a task for the guild?",
-            Opt("I seek training.", infoId),
+            Opt("I seek training.", "", DialogAction.Train),
             Opt($"I will help: {quest.Title}", gmDialogId, DialogAction.AcceptQuest, quest.Id),
             Opt($"I have finished: {quest.Title}", thanksId, DialogAction.CompleteQuest, quest.Id),
-            Opt("Farewell.", "", DialogAction.End));
-        AddDialog(infoId,
-            $"Train your {display.ToLowerInvariant()} skills here as you grow. When you are ready to prove yourself, ask me about work for the guild.",
             Opt("Farewell.", "", DialogAction.End));
         AddDialog(thanksId,
             $"Well done. The guild thanks you for your service. Take your reward and continue to grow strong.",
@@ -148,12 +144,12 @@ internal sealed class ZoneBuilder
             SellsSpells = cls,
             OffsetX = sx,
             OffsetZ = sz,
-            Notes = $"Sells {ClassicZoneContentDatabase.ClassDisplayName(cls)} spell scrolls and tomes in {guildHallName}. Levels above 20 must be purchased.",
+            Notes = $"Sells {ClassicZoneContentDatabase.ClassDisplayName(cls)} spell scrolls and tomes in {guildHallName}. All levels.",
         };
         Zone.Npcs.Add(scrollMerchant);
 
         AddDialog(scrollDialogId,
-            $"Scrolls and tomes of the {display} are sold here. Training beyond level twenty must be purchased with coin.",
+            $"Scrolls and tomes of the {display} are sold here. Take one with you and write it into your spell book.",
             Opt("Show me your scrolls and tomes.", "", DialogAction.OpenVendor),
             Opt("Farewell.", "", DialogAction.End));
 

@@ -54,6 +54,7 @@ public partial class GameplaySession
             case Msg.GuildOffer:
                 (string from, string guild) = (r.ReadString(), r.ReadString());
                 if (from == "") GuildPrompt.Hide();
+                else if (Social.Ignores(from)) AnswerGuild(false);
                 else GuildPrompt.Ask($"{from} invites you to join a guild", $"<{guild}>", "Join Guild", "Deny Invite");
                 break;
             case Msg.GuildList:

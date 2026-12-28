@@ -28,6 +28,8 @@ public sealed partial class CombatEngine
     public event Action? PlayerShadowStepped;
     /// <summary>A charge is gone, or was free. The item may be gone with it.</summary>
     public event Action? ItemSpent;
+    /// <summary>The item whose spell is being cast.</summary>
+    internal string? ItemBeingCast => _casting != null && _casting == _itemLook ? _itemCast?.Item.Id : null;
     /// <summary>The teleport being cast, by spell or item, or null. Without a place it leads home.</summary>
     internal AbilityDef? TravelCast(out SpellDestination? place)
     {
@@ -120,7 +122,8 @@ public sealed partial class CombatEngine
         if (click.Rule != ItemClickRule.Anywhere && !click.UsedUp && click.CastSeconds > 0f && _player.Level < click.Level)
             return $"You must be level {click.Level} to use {use.Item.Name}.";
         if (!spell.Effects.Any(e => e.Kind == 83 ? spell.Destination != null : Works.Contains(e.Kind))) return $"{spell.Name} does nothing in this game yet.";
-        if (spell.PetType != "" && _pet is { IsAlive: true }) return "You cannot have more than one pet at a time.";
+        if ((WhyNoMount(spell) ?? WhyNoSummon(spell)) is { } hindrance) return hindrance;
+        if (spell.PetType != "" && _pet is { IsAlive: true }) return OnePet;
         if (spell.Has(68) && _pet is not { IsAlive: true }) return "You do not have a pet.";
         // The Manastone would rather not work than kill its owner.
         int cost = spell.DurationFormula == 0 && spell.IsSelfOnly ? spell.Effects.Where(e => e.Kind == 0).Sum(e => -e.Base) : 0;
@@ -130,13 +133,15 @@ public sealed partial class CombatEngine
     /// <summary>The effects that do something here, by EverQuest's numbers: at once (LandOnPlayer, LandOnMob) or for a while (SpellEffects).</summary>
     private static readonly HashSet<int> Works = new()
     {
-        0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 18, GoodwillEffect, 20, 21, 22, 23, 24, 26, 27, 28, 29, 30, 31, 32, 33, 35, 36, 40, Destroys, 42, 46, 47, 48, 49, 50, 55, 57, 58, 59,
+        0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 18, GoodwillEffect, Mounts.Summons, 20, 21, 22, 23, 24, 26, 27, 28, 29, 30, 31, 32, 33, 35, 36, 40, Destroys, 42, 46, 47, 48, 49, 50, 55, 57, 58, 59,
         63, 64, 65, 66, 68, 69, 71, 74, 77, 79, 78, 83, 85, 86, 87, 96, 97, 99, 100, 101, 110, 111, 112, 114, 115, 116, 117, 118, 121, 124, 125, 126, 127, 128, 129, 130, 131, 132, 150, 154,
-        SenseUndead, SenseSummoned, SenseAnimals, TrueNorth, FlyingEye, BindSight, Sentinel, Evacuate, ChangeSize, SummonCorpse, EndRain,
+        SenseUndead, SenseSummoned, SenseAnimals, TrueNorth, FlyingEye, BindSight, Sentinel, Evacuate, ChangeSize, SummonCorpse, EndRain, CallCompanion, LendVoice, ShowFamiliar, Fearless,
     };
 
     internal const int SenseUndead = 52, SenseSummoned = 53, SenseAnimals = 54, TrueNorth = 56, FlyingEye = 67, BindSight = 73, Sentinel = 76, CallHero = 82, Evacuate = 88,
         ChangeSize = 89, SummonCorpse = 91, EndRain = 93, Sacrifice = 95, Translocate = 104;
+    /// <summary>The effects of spells for pets, see CombatEngine.PetSpells.cs.</summary>
+    internal const int LendVoice = 75, CallCompanion = 103, ShowFamiliar = 108, Swarm = 152, Fearless = 181;
 
     /// <summary>What a spell does to the world around the character it lands on. The session sees to it.</summary>
     /// <param name="Caster">May play on another computer.</param>
@@ -248,7 +253,9 @@ public sealed partial class CombatEngine
                 return;
             }
             if (lasting.IllusionRace != 0) Cure(e => e.IllusionRace != 0 && e.Id != lasting.Id);
+            if (!CanSit(lasting.IllusionRace)) Dismount();
             if (lasting.IsInvulnerable) StopAutoAttack();
+            if (lasting.MountSpell != 0) StandUp();
         }
         foreach (MobSpellEffect fx in spell.Effects)
         {
@@ -278,6 +285,7 @@ public sealed partial class CombatEngine
                 case 116 when value < 0: Cure(e => e.CurseCounters > 0 && (e.CurseCounters += value) <= 0); break;
                 case 42: PlayerShadowStepped?.Invoke(); break;
                 case 68: ReclaimPet(); break;
+                case CallCompanion: CallPet(); break;
                 case 74: DoFeignDeath(); break;
                 case 101: ApplyHealing(_player.MaxHp); break;
                 case 77: CorpseSought?.Invoke(); break;
@@ -343,7 +351,9 @@ public sealed partial class CombatEngine
             lasting.Caster = this;
             // Kind spells such as a calming one count as harm to a creature that hates the caster.
             if (by != null) lasting.IsDebuff = true;
-            if (!PlaceOn(mob, lasting)) Message?.Invoke(NoHold);
+            bool holds = PlaceOn(mob, lasting);
+            if (holds && lasting.IsCharm) { BeginCharm(mob); return; }
+            if (!holds) Message?.Invoke(NoHold);
             else if (by != null && spell.IsLifetap) TakeOpposite(lasting);
             SyncHpBonus(mob);
             if (mob.IsControlled && mob.Casting != null) InterruptMobCast(mob);
@@ -381,10 +391,17 @@ public sealed partial class CombatEngine
         Message?.Invoke($"{effect.Name} fades.");
     }
 
+    /// <summary>A spell that only brings Lore items the player has already.</summary>
+    private string? WhyNoSummon(MobSpell spell)
+    {
+        var brings = spell.Effects.Where(e => e.Kind == 32).Select(e => ItemDatabase.Get(DroppedItems.FindId(e.Base) ?? "")).OfType<ItemDef>().ToList();
+        return brings.Count > 0 && brings.All(i => _player.Inventory.Refuses(i.Id)) ? brings[0].AlreadyOwned : null;
+    }
+
     private void SummonItem(int eqItem)
     {
         if (ItemDatabase.Get(DroppedItems.FindId(eqItem) ?? "") is not { } item) return;
-        _player.Inventory.Grant(item.Id);
+        if (!_player.Inventory.Grant(item.Id)) { Message?.Invoke(item.AlreadyOwned); return; }
         Message?.Invoke($"You summon {item.Name}.");
         ItemSummoned?.Invoke(item);
     }

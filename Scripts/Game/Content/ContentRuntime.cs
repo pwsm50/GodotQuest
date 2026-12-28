@@ -40,14 +40,22 @@ public sealed class SpawnedNpc
     internal bool IsPlayer { get; init; }
     /// <summary>What such a player wears.</summary>
     internal Player.WornGear? Gear { get; set; }
+    /// <summary>What a player rides, or null.</summary>
+    internal Characters.MountDef? Mount { get; set; }
     /// <summary>What stands below the name: their guild, or whose pet it is.</summary>
     internal string Title { get; set; } = "";
+    /// <summary>A player with a stall in the Bazaar.</summary>
+    internal bool Trades { get; set; }
+    /// <summary>A player whom others may attack. Their name is red.</summary>
+    internal bool IsRed { get; set; }
     /// <summary>What someone does who stands still, such as sitting. Null for just standing.</summary>
     internal World.AvatarAnimState? Pose { get; set; }
     /// <summary>Seconds until it looks around for enemies among the other creatures.</summary>
     internal float QuarrelWait { get; set; }
     internal float HomeY { get; set; }
     /// <summary>Researched spawns: where it came up, in offsets, which is not always the listed point.</summary>
+    /// <summary>Invisible to this game's player.</summary>
+    internal bool Unseen { get; set; }
     internal float HomeX { get; set; }
     internal float HomeZ { get; set; }
     internal float HomeYaw { get; set; }
@@ -668,11 +676,19 @@ public sealed partial class ContentRuntime
                 return true;
             }
 
+            case DialogAction.Train:
+                if (DialogNpc == null) return false;
+                TrainingRequested?.Invoke(DialogNpc);
+                return true;
+
             default:
                 Transition(option.NextNodeId);
                 return true;
         }
     }
+
+    /// <summary>The player asked a guild master for lessons.</summary>
+    internal event Action<SpawnedNpc>? TrainingRequested;
 
     /// <summary>The player picked words or things for a creature with a quest script.</summary>
     internal event Action<SpawnedNpc, DialogOptionDef>? ScriptedChoice;
@@ -738,6 +754,9 @@ public sealed partial class ContentRuntime
                     break;
                 case DialogAction.OpenVendor:
                     visible = DialogNpc.Def.IsMerchant || DialogNpc.Def.IsBanker;
+                    break;
+                case DialogAction.Train:
+                    visible = Combat.Training.ClassTaughtBy(DialogNpc.Def) != null;
                     break;
                 case DialogAction.Trade:
                     visible = CanTrade?.Invoke(option) == true;

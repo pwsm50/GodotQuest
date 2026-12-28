@@ -100,12 +100,13 @@ public partial class GameplaySession : Node
         _initialized = true;
 
         // ----- Character, auto-granted level 1 kit, starter gear and combat skills.
-        Character = new CharacterState(_draft);
+        Character = new CharacterState(_draft) { LearnsByDoing = !Training.FullKits };
         ProgressionHelper.LearnAutoAbilities(Character);
         Character.SetEquipmentSet(GearTier.Starter);
-        SkillDatabase.SetAllSkillsToCap(Character);
+        if (Character.LearnsByDoing) BeginLearning();
+        else SkillDatabase.SetAllSkillsToCap(Character);
 
-        PopulateZone(new CombatEngine(Character, 20261221));
+        PopulateZone(new CombatEngine(Character, 20261221) { NeedsReagents = true });
         MakeOverlays(save);
     }
 
@@ -163,6 +164,7 @@ public partial class GameplaySession : Node
 
     private void MakeOverlays(CharacterSave? save)
     {
+        _isNew = save == null;
         Actors = new ContentWorldRenderer(Content, _world.TakeModels(), _world.AssetsRoot) { Water = _world.Water };
         // By far the most work, and nothing below needs it.
         var bodies = EngineWork.Run(Actors.SpawnAll);
@@ -251,6 +253,7 @@ public partial class GameplaySession : Node
         SetupCrafting();
         AddChild(Alternate = new AlternateWindow(Character, () => Escape.DebugEnabled));
         MakeGuildWindow();
+        MakeSocial();
         SetupGathering();
         WireClassSkills();
         Sheet.OpenLoot+=()=>LootPanel.Open();
@@ -300,6 +303,8 @@ public partial class GameplaySession : Node
         yield return "events";
         RegisterEditablePanels();
         _world.Hud.EnableWindowHandles();
+        _world.Hud.Pet.Ordered += order => Combat.OrderPet(order);
+        _world.Hud.PetPicked += () => { if (Combat.Pet is { } pet && BodyOf(pet) is { } body) SelectTarget(body); };
         _world.Hud.ExtendedTargetSelected += id =>
         {
             if (Content.FindNpc(id) is { IsAlive:true } npc) SelectTarget(npc);
@@ -328,6 +333,8 @@ public partial class GameplaySession : Node
         if (_startFallback)
             GD.PushWarning("EverQuest: " + notice);
         ShowMessage($"Welcome to {_world.Meta.ZoneName}, {Character.Name}. Press {KeyBindings.Name(GameAction.Talk)} at your guild master, {KeyBindings.Name(GameAction.NextTarget)} to target, {KeyBindings.Name(GameAction.Attack)} to attack.");
+        if (_isNew && Character.LearnsByDoing && Training.StartingScrolls(Character.Class).Count > 0)
+            ShowMessage($"Your first scrolls are in your bags ({KeyBindings.Name(GameAction.CharacterSheet)}). Right-click them to scribe the spells.");
     }
 
     private float GroundHeight(float x, float z, float hintY)
@@ -415,12 +422,14 @@ public partial class GameplaySession : Node
         WireWorldSpells();
         WireSurvival();
         WireBank();
+        WireTraining();
         WireFactions();
         WireSkyTravel();
         WireFerries();
         WireDoors();
         WireQuests();
         Combat.PlayerDied += OnPlayerDied;
+        Combat.NoRiding = () => !Mounts.Allows(_world.ZoneCode) ? "You can not summon a mount here." : _world.Player?.IsSwimming == true ? "You can summon a mount only on dry land." : null;
         Combat.StoodUp += () => _world.Player?.SetSitting(false);
         Combat.DamageDealt += OnDamageDealt;
         Combat.PlayerSwung += _ => _world.Player?.PlayOneShot(AvatarAnimState.Attack);
@@ -456,16 +465,16 @@ public partial class GameplaySession : Node
             Sheet.UpdateBag();
             WorldChanged?.Invoke();
         };
+        WireShops();
         Vendor.ItemSold += () =>
         {
             Sheet.UpdateBag();
             WorldChanged?.Invoke();
         };
-        Vendor.ScrollPurchased += abilityId =>
+        Vendor.ScrollPurchased += _ =>
         {
-            AbilityDef? ability = AbilityDatabase.Get(abilityId);
-            ActionBar.Refresh();
-            ShowMessage($"You purchased the scroll of {ability?.Name ?? abilityId}.");
+            Sheet.UpdateBag();
+            WorldChanged?.Invoke();
         };
 
         ActionBar.HotkeysEnabled = true;
@@ -496,13 +505,14 @@ public partial class GameplaySession : Node
 
     private void OnLeveledUp(int level)
     {
+        GrantPractice();
         ProgressionHelper.LearnAutoAbilities(Character);
         LearnToTrack();
         ActionBar.Refresh();
         Sheet.Refresh();
         Escape.RefreshDebugLabels();
         RefreshHudNow();
-        ShowMessage($"You have reached level {level}! Open your spell book ({KeyBindings.Name(GameAction.SpellBook)}) to assign new abilities.");
+        ShowMessage($"You have reached level {level}! New spells come from scrolls: buy or find them, and right-click them in your bags.");
     }
 
     private void OnLevelChanged(int level)
@@ -528,7 +538,7 @@ public partial class GameplaySession : Node
         Character.ResetDebugSkills();
         // Debug jumps should also have level-appropriate weapon/defense/casting skills.
         SkillDatabase.SetAllSkillsToCap(Character);
-        ProgressionHelper.LearnAutoAbilities(Character);
+        ProgressionHelper.LearnAutoAbilities(Character, spells: true);
         ActionBar.Refresh();
         Sheet.Refresh();
         Escape.RefreshDebugLabels();
@@ -593,7 +603,9 @@ public partial class GameplaySession : Node
         foreach (string id in reward.ItemIds)
         {
             ItemDef? item = ItemDatabase.Get(id);
-            if (item != null) { Character.Inventory.Grant(id); itemNames.Add(item.Name); }
+            if (item == null) continue;
+            if (Character.Inventory.Grant(id)) itemNames.Add(item.Name);
+            else ShowMessage(item.AlreadyOwned);
         }
         string extra = itemNames.Count > 0 ? $", items: {string.Join(", ", itemNames)}" : "";
         int c = reward.CoinCopper;
@@ -610,24 +622,20 @@ public partial class GameplaySession : Node
         if (npc.Def.IsBanker && !npc.Def.IsMerchant) { OpenBank(npc); return; }
         if (RefusesTrade(npc)) return;
         string cls = npc.Def.SellsSpells ?? "";
-        var stock = MerchantStock.For(DataZone(npc.Def), npc.Def);
-        // Some goods are only for those who earned their welcome. An Alliance spell or a worn item does not count.
-        if (npc.Def.Creature != null && FactionTable.KeptBack(npc.Def.NpcTypeId) is { } kept && Factions.OwnValue(FactionTable.Primary(npc.Def.FactionGroup)) < FactionTable.Mark)
-        {
-            var held = kept.Select(DroppedItems.FindId).ToHashSet(StringComparer.OrdinalIgnoreCase);
-            if (stock.RemoveAll(o => held.Contains(o.Item.Id)) > 0 && stock.Count == 0) ShowMessage($"{npc.Name} has nothing to sell to you.");
-        }
+        if (Vendor.IsOpen) Vendor.Close();
+        EnterShop(npc);
+        var stock = GoodsOf(npc);
         Vendor.PayCoins = Combat.TrySpendCoins;
         Vendor.OpenShop(cls, npc.Name, stock, MerchantStock.Greed(DataZone(npc.Def), npc.Def), Factions.Con(npc));
         if (Vendor.Items.Count == 0 && stock.Count == 0 && SpellVendorUI.ClassHasVendorScrolls(cls))
-            ShowMessage($"{npc.Name} has no scrolls for your level yet (vendor scrolls start above level {ClassicLeveling.AutoGrantMaxLevel}).");
+            ShowMessage($"{npc.Name} has no scrolls for your level yet.");
     }
 
     // ------------------------------------------------------------------------------------------------ targeting
 
     internal void SelectTarget(SpawnedNpc? npc, bool self = false)
     {
-        if (npc != null && !npc.IsAlive) npc = null;
+        if (npc != null && (!npc.IsAlive || npc.Unseen)) npc = null;
         if (ReferenceEquals(Target, npc) && TargetingSelf == self)
         {
             UpdateTargetFrame();
@@ -635,7 +643,9 @@ public partial class GameplaySession : Node
         }
         Target = npc;
         TargetingSelf = self;
-        Combat.AllyTarget = _bots.FirstOrDefault(b => b.Actor == npc)?.Engine ?? (PersonAt(npc) is { } person ? FriendOf(person) : null);
+        CombatEngine? master = MasterOf(npc);
+        Combat.AllyPet = master != null;
+        Combat.AllyTarget = master ?? _bots.FirstOrDefault(b => b.Actor == npc)?.Engine ?? (PersonAt(npc) is { } person ? FriendOf(person) : null);
         if (Actors != null) Actors.SetTarget(npc, self ? _world.Player : null);
         if (npc != null && npc.Def.IsAttackable && MobAt(npc) is { IsAlive: true } mob)
         {
@@ -660,7 +670,7 @@ public partial class GameplaySession : Node
         var candidates = new List<TargetCandidate>(Content.Npcs.Count);
         foreach (SpawnedNpc npc in Content.Npcs)
         {
-            if (!npc.IsAlive) continue;
+            if (!npc.IsAlive || npc.Unseen) continue;
             if (!_npcToCandidateId.TryGetValue(npc.Def.Id, out int id)) continue;
             bool inCombat = npc.Def.IsAttackable && _combatMobs.TryGetValue(npc.Def.Id, out CombatMob? cm) && cm.Aggroed;
             candidates.Add(new TargetCandidate
@@ -686,26 +696,30 @@ public partial class GameplaySession : Node
     {
         if (Actors.PickVisible(_world.CameraRig.Camera, screenPos) is { } npc)
         {
-            if (Sheet.IsCarrying && TradeWith(npc) || HandOver(npc)) return;
+            if (Sheet.IsCarrying && TradeWith(npc) || GiveToPet(npc) || HandOver(npc)) return;
             SelectTarget(npc);
         }
         else if (!ClickCorpse(screenPos) && !ClickGround(screenPos) && !ClickDoor(screenPos) && !ClickBoat(screenPos)) ClickPlatform(screenPos);
     }
 
-    /// <summary>A right-click on a merchant goes straight to the shop, past any conversation.</summary>
+    /// <summary>A right-click on a merchant or a guild master goes straight to business, past any conversation.</summary>
     private void OpenShopByClick(Vector2 screenPos)
     {
-        if (!_initialized || !CanUseWorldInput() || Actors.PickVisible(_world.CameraRig.Camera, screenPos) is not { } npc || !npc.Def.IsMerchant && !npc.Def.IsBanker) return;
+        if (!_initialized || !CanUseWorldInput() || Actors.PickVisible(_world.CameraRig.Camera, screenPos) is not { } npc) return;
+        bool trains = Training.ClassTaughtBy(npc.Def) != null;
+        if (!npc.Def.IsMerchant && !npc.Def.IsBanker && !npc.Trades && !trains) return;
         SelectTarget(npc);
-        if (InTalkRange(npc)) OnVendorRequested(npc);
-        else ShowMessage($"Move closer to {npc.Name} to trade.");
+        if (npc.Trades) Browse(npc);
+        else if (!InTalkRange(npc)) ShowMessage($"Move closer to {npc.Name} to {(trains ? "train" : "trade")}.");
+        else if (trains) OpenTraining(npc);
+        else OnVendorRequested(npc);
     }
 
     private void UpdateTargetFrame()
     {
         CombatMob? mob = Target is { IsAlive:true } ? MobAt(Target) : null;
         var bot=_bots.FirstOrDefault(b=>b.Actor==Target);
-        _world.Hud.UpdateTargets(Target,mob,Combat,Actors,TargetingSelf,bot?.State);
+        _world.Hud.UpdateTargets(Target,mob,Combat,Actors,TargetingSelf,bot?.State,PetAt(Target)?.Pet);
     }
 
     // ------------------------------------------------------------------------------------------------ input
@@ -741,6 +755,7 @@ public partial class GameplaySession : Node
             case GameAction.Journal: Journal.Toggle(); return true;
             case GameAction.Advancement: Alternate.Toggle(); return true;
             case GameAction.Guild: GuildPanel.Toggle(); return true;
+            case GameAction.Friends: FriendPanel.Toggle(); return true;
         }
         if (!CanUseWorldInput()) return false;
         switch (action)
@@ -757,6 +772,7 @@ public partial class GameplaySession : Node
             case GameAction.UseDoor: UseNearestDoor(); return true;
             case GameAction.FirstPerson: _world.CameraRig.SetFirstPerson(!_world.CameraRig.FirstPerson, true); return true;
             case GameAction.Sit: ToggleSit(); return true;
+            case GameAction.Autorun when _world.Player is { } runner: runner.Autorun = !runner.Autorun; StopFollowing(); return true;
             case GameAction.Crouch: ToggleCrouch(); return true;
             default: return false;
         }
@@ -1013,9 +1029,13 @@ public partial class GameplaySession : Node
         {
             var windows = new (bool Open,int Layer,Action Close)[] {
                 (_craft.Visible,_craft.Layer,_craft.Close),
+                (Skills.Visible,Skills.Layer,Skills.Close),
                 (Alternate.Visible,Alternate.Layer,Alternate.Close),
                 (GuildPanel.Visible,GuildPanel.Layer,GuildPanel.Close),
+                (FriendPanel.Visible,FriendPanel.Layer,FriendPanel.Close),
+                (InspectPanel.Visible,InspectPanel.Layer,InspectPanel.Hide),
                 (Trading?.Visible==true,25,LeaveTrade),
+                (Market?.Visible==true,24,()=>Market?.Close()),
                 (Bank.Visible,Bank.Layer,CloseBank),
                 (LootPanel.Visible,LootPanel.Layer,LootPanel.Close),
                 (MacroEditor.Visible,MacroEditor.Layer,MacroEditor.Close),
@@ -1086,10 +1106,11 @@ public partial class GameplaySession : Node
         if (Target == null) return;
         if (Target.Def.IsAttackable && (Target.Def.DialogId == null && Target.Def.Kind == NpcKind.Mob && !Target.Def.IsBanker || _combatMobs.TryGetValue(Target.Def.Id, out var foe) && foe.Aggroed)) { ShowMessage("You cannot talk to a hostile mob."); return; }
         bool silent = string.IsNullOrWhiteSpace(Target.Def.DialogId);
-        if (silent && !Target.Def.IsMerchant && !Target.Def.IsBanker) { ShowMessage($"{Target.Name} has nothing to say."); return; }
+        bool trains = Training.ClassTaughtBy(Target.Def) != null;
+        if (silent && !Target.Def.IsMerchant && !Target.Def.IsBanker && !trains) { ShowMessage($"{Target.Name} has nothing to say."); return; }
         if (!InTalkRange(Target)) { ShowMessage($"Move closer to {Target.Name} to talk."); return; }
         // Most merchants and bankers have no lines of their own and go straight to business.
-        if (silent) { OnVendorRequested(Target); return; }
+        if (silent) { if (trains) OpenTraining(Target); else OnVendorRequested(Target); return; }
         IReadOnlyList<DialogOptionView>? options = Content.StartDialog(Target.Def.Id);
         if (options == null) ShowMessage($"{Target.Name} has nothing to say.");
         _hudTimer = 1f;
@@ -1111,6 +1132,7 @@ public partial class GameplaySession : Node
     {
         if (_world.Player == null || !Character.IsAlive) return;
         if (Combat.IsLying) { Combat.StopFeigning(); ShowMessage("You stand up."); return; }
+        if (Character.Mount != null) { ShowMessage(InTheSaddle); return; }
         bool sit = !_world.Player.IsSitting;
         _world.Player.SetSitting(sit);
         ShowMessage(sit ? "You sit down and rest." : "You stand up.");
@@ -1119,6 +1141,7 @@ public partial class GameplaySession : Node
     private void ToggleCrouch()
     {
         if (_world.Player == null || !Character.IsAlive) return;
+        if (Character.Mount != null) { ShowMessage(InTheSaddle); return; }
         bool crouch = !_world.Player.IsCrouching;
         _world.Player.SetCrouching(crouch);
         ShowMessage(crouch ? "You crouch." : "You stand up.");
@@ -1177,9 +1200,12 @@ public partial class GameplaySession : Node
         LandBlows();
         TickBots(step);
         TickMobPets(step);
+        TickPets(step);
         TickDoors(step);
         TickTraps(step);
         TickOnline(step);
+        TickFollowing(step);
+        TickSocial(step);
         TickWorldSpells(step);
         ShowBlindness();
 
@@ -1193,6 +1219,7 @@ public partial class GameplaySession : Node
             Graves.Tick(step);
             TickSurvival(player, step);
             TickBank();
+            TickTraining();
             NoteGround();
             Combat.Tick(step);
             WatchPorts();
@@ -1250,7 +1277,9 @@ public partial class GameplaySession : Node
             if (npc.IsAlive && mob.IsAlive) npc.CurrentHp = mob.Hp;
             if (npc.IsRemote) TickRemote(npc, mob, step);
             else TickPursuit(npc, mob, step);
+            NoteBearings(npc, mob);
         }
+        MendTownspeople(step);
     }
 
     // Melody leaves a short gap between songs; the hands keep playing through it.
@@ -1279,7 +1308,9 @@ public partial class GameplaySession : Node
         if (cast != null && cast.Kind != AbilityKind.Song)
         {
             _castPose = Combat.IsBandaging ? AvatarAnimState.Kneel : AvatarAnimState.Cast;
-            if (player.CurrentState != _castPose) player.PlayState(_castPose);
+            // In the saddle only the arms are free for it.
+            if (player.Mount != null) { player.ClearForcedState(); player.SetInstrument(_castPose); }
+            else if (player.CurrentState != _castPose) player.PlayState(_castPose);
         }
         else if (player.CurrentState == _castPose) player.ClearForcedState();
     }
@@ -1329,6 +1360,7 @@ public partial class GameplaySession : Node
             npc.CurrentHp = mob.Hp;
             Combat.AddMob(mob);
         }
+        foreach (var rival in _rivals.Values) Combat.AddMob(rival);
         _world.Player?.SetCombat(false);
     }
 
@@ -1344,6 +1376,7 @@ public partial class GameplaySession : Node
             bool canMove = !Entering && !typing && Character.IsAlive && _reviveTimer <= 0f &&
                            !Character.IsHelpless && !Character.IsRooted && !_fliesEye;
             _world.Player.InputEnabled = canMove;
+            _world.Player.GoesOn = canMove || typing && !Entering && Character.IsAlive && _reviveTimer <= 0f && !Character.IsHelpless && !Character.IsRooted && !_fliesEye;
             if (!canMove && !typing && !_fliesEye) _world.CameraRig.ReleaseDrag();
             RunInFear();
         }
@@ -1360,7 +1393,7 @@ public partial class GameplaySession : Node
         cam.Far = Settings.ViewDistanceMeters;
         _world.Hud.SetShowFps(Settings.ShowFps);
         _world.Hud.SetUiScale(Settings.UiScalePercent);
-        if (_world.Player != null) _world.Player.AnimationSpeedMultiplier = Settings.AnimationSpeedScale;
+        if (_world.Player != null) (_world.Player.AnimationSpeedMultiplier, _world.Player.TurnRadius) = (Settings.AnimationSpeedScale, Settings.TurnRadius);
         if (Actors != null)
         {
             Actors.AnimationSpeedMultiplier = Settings.AnimationSpeedScale;

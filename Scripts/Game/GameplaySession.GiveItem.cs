@@ -9,9 +9,10 @@ public partial class GameplaySession
     internal void GiveItem(ItemDef item, int count)
     {
         if (!Escape.DebugEnabled || count < 1) return;
-        int given = count - Character.Inventory.Store(item.Id, count);
-        string message = given == 0 ? $"Your inventory has no room for {item.Name}."
-            : $"You receive {item.Name}{(given > 1 ? $" ×{given}" : "")}." + (given < count ? $" There was no room for {count - given} more." : "");
+        bool owned = Character.Inventory.Refuses(item.Id);
+        int given = count - Character.Inventory.Gain(item.Id, count);
+        string message = owned ? item.AlreadyOwned : given == 0 ? $"Your inventory has no room for {item.Name}."
+            : $"You receive {item.Name}{(given > 1 ? $" ×{given}" : "")}." + (given < count && !item.IsLore ? $" There was no room for {count - given} more." : "");
         Say(ChatKind.System, message);
         DebugTools?.Report(message);
         if (given == 0) return;

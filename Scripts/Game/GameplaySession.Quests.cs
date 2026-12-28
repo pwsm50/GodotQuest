@@ -282,6 +282,8 @@ public partial class GameplaySession
         if (npc.Def.IsMerchant && node.Options.All(o => o.Action != DialogAction.OpenVendor))
             node.Options.Add(new DialogOptionDef { Text = "Show me your wares.", Action = DialogAction.OpenVendor });
         else if (npc.Def.IsBanker) node.Options.Add(new DialogOptionDef { Text = "I would like to see my things.", Action = DialogAction.OpenVendor });
+        if (Training.ClassTaughtBy(npc.Def) != null && node.Options.All(o => o.Action != DialogAction.Train))
+            node.Options.Add(new DialogOptionDef { Text = "I seek training.", Action = DialogAction.Train });
         node.Options.Add(new DialogOptionDef { Text = "Farewell.", Action = DialogAction.End });
         Content.ShowScripted(npc, node);
     }
@@ -424,8 +426,9 @@ public partial class GameplaySession
     {
         if (thing.Taken || _ground.PlaceOf(thing) is not { } at || !Character.IsAlive) return false;
         if (_world.Player is { } player && player.GlobalPosition.DistanceTo(at) > GrabMeters) { ShowMessage("You are too far away to pick that up."); return true; }
+        if (Character.Inventory.Refuses(ItemId(thing.Item))) { ShowMessage(ItemDatabase.Get(ItemId(thing.Item))!.AlreadyOwned); return true; }
         if (IsShared) { ReachFor(thing); return true; }
-        if (Character.Inventory.Store(ItemId(thing.Item)) > 0) { ShowMessage("Your inventory is full."); return true; }
+        if (Character.Inventory.Gain(ItemId(thing.Item)) > 0) { ShowMessage("Your inventory is full."); return true; }
         Say(ChatKind.Loot, $"You pick up {QuestRecord.NameOf(thing.Item)}.");
         _questWorld.Lift(thing);
         Sheet.UpdateBag();
@@ -450,6 +453,12 @@ public partial class GameplaySession
         CalmForTest();
         Factions.Add(FactionTable.Primary(npc.Def.FactionGroup), 2000);
     }
+    private void ShowOnGround(GroundThing thing, Vector3 at)
+        => _ground.Show(thing, QuestRecord.NameOf(thing.Item), at, Actors?.HeldModel(CreatureGear.OnGround(thing.Item)));
+    internal void ShowOnGroundForTest(GroundThing thing, Vector3 at) => ShowOnGround(thing, at);
+    internal Aabb GroundBoxForTest(GroundThing thing) => _ground.BoxOf(thing);
+    internal string? GroundModelForTest(GroundThing thing) => _ground.ModelOf(thing);
+
     internal List<GroundThing> GroundForTest => _questWorld.Ground.ToList();
     internal Vector3 PlaceForTest(GroundThing thing) => _ground.PlaceOf(thing) ?? Vector3.Zero;
 
@@ -833,7 +842,10 @@ public partial class GameplaySession
         public override void Give(int item, int count)
         {
             if (DroppedItems.FindId(item) is not { } id) { Log($"{Zone}: no item {item}"); return; }
-            for (int i = 0; i < count; i++) Player.Inventory.Grant(id);
+            int given = 0;
+            while (given < count && Player.Inventory.Grant(id)) given++;
+            if (given == 0) { if (count > 0) _game.Say(ChatKind.Loot, ItemDatabase.Get(id)!.AlreadyOwned); return; }
+            count = given;
             _game._received.Add(item);
             _game.Say(ChatKind.Loot, $"You receive {QuestRecord.NameOf(item)}{(count > 1 ? $" ×{count}" : "")}.");
             _game.Sheet.UpdateBag();
@@ -854,6 +866,7 @@ public partial class GameplaySession
             _game.Say(ChatKind.Quest, $"You gain {Player.AddExperience(xp):N0} experience.");
         }
         public override void HurtPlayer(int damage) { if (damage > 0 && Player.IsAlive) Player.SetHp(Math.Max(1, Player.Hp - damage)); }
+        public override void FollowDiscord(bool follows) => _game.FollowDiscord(follows);
         public override void SetPlayerHp(int hp) { if (Player.IsAlive) Player.SetHp(Math.Clamp(hp, 1, Player.MaxHp)); }
         public override void CastOnPlayer(int spell)
         {
@@ -909,7 +922,7 @@ public partial class GameplaySession
             Show(thing, Floor(thing.At with { Z = thing.At.Z + ZonePopulation.StandingUnits }));
         }
 
-        protected virtual void Show(GroundThing thing, Vector3 at) => _game._ground.Show(thing, QuestRecord.NameOf(thing.Item), at);
+        protected virtual void Show(GroundThing thing, Vector3 at) => _game.ShowOnGround(thing, at);
         protected virtual void Hide(GroundThing thing) => _game._ground.Hide(thing);
 
         public override void Drop(int item, EqPlace at, float seconds)

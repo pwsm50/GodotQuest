@@ -197,13 +197,24 @@ public partial class GameplaySession
         }
 
         mob.Rival = null;
+        // Whoever holds it by a charm moves it, see GameplaySession.Pets.cs.
+        if (mob.IsCharmed)
+        {
+            var served = Engage(npc);
+            served.Foe = null;
+            served.Holding = false;
+            served.Crumb = -1;
+            return;
+        }
         if (mob.Owner != null && FollowOwner(npc, mob, dt)) return;
 
         // Whoever holds the mob's attention: a test player, or the player.
         CombatEngine foe = mob.Holder ?? Combat;
-        Vector3 player = new(foe.PlayerX, foe.PlayerY, foe.PlayerZ);
+        // Or a pet does.
+        PetState? pet = mob.Aggroed && mob.AggroPet && foe.Pet is { IsAlive: true, Stands: true } hated ? hated : null;
+        Vector3 player = pet != null ? new(pet.X, pet.Y, pet.Z) : new(foe.PlayerX, foe.PlayerY, foe.PlayerZ);
         Vector3 at = At(npc);
-        bool playerUp = foe.CanFight && (foe != Combat || _reviveTimer <= 0f && !IsServer);
+        bool playerUp = pet != null || foe.CanFight && (foe != Combat || _reviveTimer <= 0f && !IsServer);
         _pursuits.TryGetValue(npc.Id, out Pursuit? p);
 
         if (!playerUp)
@@ -244,14 +255,15 @@ public partial class GameplaySession
             p = Engage(npc);
             p.ReturningAfterExit=false;
             p.Foe = null;
+            if (pet != null) p.Crumb = -1;
             CallFriends(npc, mob, p, at, dt);
-            mob.Fleeing = mob.IsFeared || WantsToRun(npc, mob, at);
+            mob.Fleeing = mob.IsFeared || mob.Casting == null && WantsToRun(npc, mob, at);
             if (!mob.Fleeing) mob.Cornered = false;
             if (mob.Fleeing && !mob.IsRooted && !mob.IsStunned && !mob.IsMezzed) Flee(npc, mob, p, player, dt);
             else if (mob.Fleeing) mob.Cornered = !mob.IsFeared;
             // Casting roots a mob to the spot.
             else if (mob.Casting != null) Face(npc, player);
-            else if (mob.CanMove) Chase(npc, p, player, CombatEngine.MeleeRange(mob), ChaseSpeed * (1f - mob.SnarePercent / 100f), dt, followTrail: FollowWalk(p, foe));
+            else if (mob.CanMove) Chase(npc, p, player, CombatEngine.MeleeRange(mob), ChaseSpeed * (1f - mob.SnarePercent / 100f), dt, followTrail: pet == null && FollowWalk(p, foe));
             else if (!mob.IsControlled) Face(npc, player);
         }
         else if (p is { Foe: { } enemyOf } && (p.Hunts || p.ToDeath || enemyOf.Def.Kind != NpcKind.Guard))
@@ -286,7 +298,7 @@ public partial class GameplaySession
             ? at.DistanceTo(player) <= aggro
             : Planar(at, player) <= aggro && MathF.Abs(at.Y - player.Y) <= AggroVerticalMeters + Planar(at, player) * 0.4f;
         if (!near || !mob.AttacksOnSight && !LosesPatience(mob) || !HasLineOfSight(npc, player)) return;
-        if (mob.IsRemote) { AskForFight(mob); return; }
+        if (mob.IsRemote) { AskForFight(mob, Combat); return; }
         if (mob.Aggroed) { Combat.Anger(mob); return; }
         mob.Aggroed = true;
         mob.AttackTimer = MathF.Max(mob.AttackTimer, 1.0f);
@@ -303,6 +315,7 @@ public partial class GameplaySession
             if (!b.Up || mob.Aggroed && mob.Threat.ContainsKey(b.Engine) || b.Engine.IsFeigned || b.Engine.GoesUnnoticedBy(mob) || npc.Def.Level - b.State.Level < -5 && !npc.Def.IsUndead && !npc.Def.IsBold) continue;
             Vector3 there = At(b.Actor);
             if (Planar(at, there) > aggro || MathF.Abs(at.Y - there.Y) > AggroVerticalMeters + Planar(at, there) * 0.4f || !HasLineOfSight(npc, there)) continue;
+            if (mob.IsRemote) { AskForFight(mob, b.Engine); return; }
             b.Engine.Anger(mob);
             mob.AttackTimer = MathF.Max(mob.AttackTimer, 1.0f);
             return;
@@ -485,7 +498,7 @@ public partial class GameplaySession
         {
             // Cheapest test first: this runs for every mob in the zone.
             if (MathF.Abs(mob.X - at.X) > nearest || MathF.Abs(mob.Z - at.Z) > nearest || MathF.Abs(mob.Y - at.Y) > AggroVerticalMeters + nearest * 0.4f) continue;
-            if (!mob.IsAlive || mob.DebugUnkillable || mob.IsCharmed) continue;
+            if (!mob.IsAlive || mob.DebugUnkillable || mob.IsCharmed || mob.IsInvisible && !mob.Aggroed) continue;
             float distance = at.DistanceTo(new Vector3(mob.X, mob.Y, mob.Z));
             // Allow for slopes, but not for the next floor up.
             if (MathF.Abs(mob.Y - at.Y) > AggroVerticalMeters + Planar(at, new Vector3(mob.X, 0f, mob.Z)) * 0.4f) continue;

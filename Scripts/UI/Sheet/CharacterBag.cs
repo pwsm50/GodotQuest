@@ -53,8 +53,9 @@ internal sealed class ItemCell(Button button,Label amount,Func<InventoryItem> ba
             if(item.IsEdible && item.Stats.Count>0) details+=string.Join("  ",item.Stats.Select(s=>$"{s.Key} {s.Value:+0;-0}"))+" while it is your next meal\n";
             if(item.IsUsable)
             {
-                if(!item.IsEdible && item.ChargesLeft(stack.Used) is >=0 and var left) details+=$"Charges  {left}\n";
-                details+=Folded(item.Description)+$"\nRight-click to {(item.Click!=null || !item.IsEdible ? "use" : item.IsFood ? "eat" : "drink")}\n";
+                if(!item.IsEdible && !item.IsScroll && item.ChargesLeft(stack.Used) is >=0 and var left) details+=$"Charges  {left}\n";
+                if(item.IsScroll) details+=Folded(Scrolls.Readers(item))+"\n";
+                details+=Folded(item.Description)+$"\nRight-click to {(item.IsScroll ? "scribe" : item.Click!=null || !item.IsEdible ? "use" : item.IsFood ? "eat" : "drink")}\n";
             }
             if(stack!.Slots.Any(s=>s!=null)) details+="Holds  "+string.Join(", ",stack.Slots.OfType<InventoryItem>().Select(s=>(ItemDatabase.Get(s.Id)?.Name??s.Id)+(s.Count>1?$" x{s.Count}":"")).Chunk(3).Select(c=>string.Join(", ",c)+"\n")).Replace("\n, ",",\n");
             button.TooltipText=details+$"Value  {Currency.Format(item.ValueCopper)}";
@@ -70,6 +71,7 @@ public partial class CharacterSheetUI
     public event Action? OpenBook;
     public event Action? OpenJournal;
     internal event Action? OpenLoot;
+    internal event Action? OpenSkills;
     internal event Action<string>? Notice;
     public Func<int>? Coins { get; set; }
     private Label _money=null!,_inventoryHint=null!;
@@ -96,13 +98,13 @@ public partial class CharacterSheetUI
     private void BuildInventory(Control p)
     {
         AddChild(_prompt);
-        Txt(p,"INVENTORY",964,1040,340,56,30,Gold,true);
-        _money=Txt(p,"",1306,1040,442,56,25,Gold,align:Right);
+        Txt(p,"INVENTORY",964,1004,340,56,30,Gold,true);
+        _money=Txt(p,"",1306,1004,442,56,25,Gold,align:Right);
         _money.TooltipText="Copper  ·  Silver  ·  Gold  ·  Platinum";
-        Rule(p,964,1100,788);
-        _inventoryHint=Txt(p,"",964,1106,788,58,20,Muted);
+        Rule(p,964,1064,788);
+        _inventoryHint=Txt(p,"",964,1070,788,58,20,Muted);
         for(int i=0;i<_cells.Length;i++)
-            _cells[i]=MakeCell(p,964+i%6*132,1176+i/6*144,128,()=>_character.Inventory.Root,i,_root);
+            _cells[i]=MakeCell(p,964+i%6*132,1140+i/6*144,128,()=>_character.Inventory.Root,i,_root);
     }
 
     internal ItemCell MakeCell(Control parent,int x,int y,int height,Func<InventoryItem> bag,int i,Control tipRoot)
@@ -175,6 +177,19 @@ public partial class CharacterSheetUI
         ItemUsed?.Invoke(use);
     }
 
+    /// <summary>Uses an item from a hotbar: a worn one first, then the first in the bags that has a charge left. A bag opens or closes.</summary>
+    internal void UseFromBar(string id)
+    {
+        if(ItemDatabase.Get(id) is not {} item || IsCarrying) return;
+        if(item.BagSlots>0)
+        {
+            if(_character.Inventory.Root.Contents().FirstOrDefault(s=>s.Id==id) is {} bag) ToggleBag(bag);
+            else Notice?.Invoke($"You have no {item.Name}.");
+        }
+        else if(ItemUse.Find(_character,id) is {} use) Use(use);
+        else Notice?.Invoke($"You have no {item.Name}.");
+    }
+
     private DraggedItem? Pick(ItemCell cell)
     {
         HideItem();
@@ -182,6 +197,7 @@ public partial class CharacterSheetUI
         var from=cell.Bag;
         int i=cell.Index;
         if(cell.Stack is not {} stack || _character.Inventory is {Sealed:true} pack && pack.InOffer(from)) return null;
+        if(_character.Inventory.IsLocked(from,i)) { Notice?.Invoke("That is on sale. Close your stall first."); return null; }
         return new(stack.Id,
             (to,dest,count)=>from.Slots[i]==stack && (to==from && dest==i ||
                 (count>0 && count<stack.Count ? _character.Inventory.Split(from,i,to,dest,count) : _character.Inventory.Move(from,i,to,dest))),
@@ -340,8 +356,7 @@ public partial class CharacterSheetUI
     /// <summary>Keeps only what is left of a worn stack.</summary>
     private void Leave(EquipSlot slot,ItemDef worn,int left)
     {
-        if(left>0) _character.Equip(worn.Id,slot,left);
-        else _character.Unequip(slot);
+        _character.SetWornCount(slot,left);
     }
 
     private void AfterMove()

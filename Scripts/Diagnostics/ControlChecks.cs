@@ -100,6 +100,8 @@ internal static class ControlChecks
         for (int i = 0; i < 30; i++) await tree.ToSignal(tree, SceneTree.SignalName.PhysicsFrame);
         await Send(Key.Up, false);
         Check(from.DistanceTo(body.GlobalPosition) > 1f, $"the arrow key walks ({from.DistanceTo(body.GlobalPosition):0.0} m)");
+        await Turning(game, world, Send, Check);
+        await SocialChecks.Alone(game, world, key => Tap(key), async key => { world.Player!.InputEnabled = true; await Send(key, true); for (int i = 0; i < 12; i++) await tree.ToSignal(tree, SceneTree.SignalName.PhysicsFrame); await Send(key, false); }, Check, picture);
         KeyBindings.Reset();
 
         // First person
@@ -135,5 +137,51 @@ internal static class ControlChecks
         Check(!rig.FirstPerson && !game.Settings.FirstPerson, "F9 leads back");
         GD.Print($"CONTROLS {(bad == 0 ? "PASS" : $"{bad} failed")}");
         return bad == 0;
+    }
+
+    /// <summary>The slider for the turn radius, measured on real circles.</summary>
+    private static async Task Turning(GameplaySession game, WorldSession world, Func<Key, bool, bool, bool, long, Task> send, Action<bool, string> Check)
+    {
+        var body = world.Player!;
+        var tree = game.GetTree();
+        Task Press(Key key, bool down) => send(key, down, false, false, 0);
+        async Task<(float Radius, float Rate)> Turn(params Key[] keys)
+        {
+            foreach (var key in keys) await Press(key, true);
+            for (int i = 0; i < 5; i++) await tree.ToSignal(tree, SceneTree.SignalName.PhysicsFrame);
+            float way = 0f, turned = 0f;
+            const int ticks = 30;
+            for (int i = 0; i < ticks; i++)
+            {
+                var (at, yaw) = (body.GlobalPosition, body.FacingYaw);
+                await tree.ToSignal(tree, SceneTree.SignalName.PhysicsFrame);
+                way += new Vector2(body.GlobalPosition.X - at.X, body.GlobalPosition.Z - at.Z).Length();
+                turned += MathF.Abs(body.FacingYaw - yaw);
+            }
+            foreach (var key in keys) await Press(key, false);
+            for (int i = 0; i < 5; i++) await tree.ToSignal(tree, SceneTree.SignalName.PhysicsFrame);
+            return (way / MathF.Max(turned, 1e-6f), turned * Engine.PhysicsTicksPerSecond / ticks);
+        }
+        int before = game.Settings.TurnRadius;
+        var home = body.GlobalPosition;
+        var slider = game.Escape.TurnRadiusForTest;
+        Check(new GameSettings(false).TurnRadius == 11 && MathF.Abs(Player.PlayerController.TurnRadiusMeters(11) - .5f) < .01f, "the first setting makes a circle of 0.5 m, a quarter of the old 2 m");
+        foreach (int setting in new[] { 1, 11, 31, 60, 100 })
+        {
+            slider.Value = setting;
+            Check(game.Settings.TurnRadius == setting && body.TurnRadius == setting, $"the slider sets {setting} at once");
+            body.TeleportTo(home);
+            float want = Player.PlayerController.TurnRadiusMeters(setting);
+            var run = await Turn(Key.W, Key.D);
+            Check(MathF.Abs(run.Radius / want - 1f) < .1f, $"  running makes a circle of {run.Radius:0.00} m (wanted {want:0.00}), {run.Rate:0.00} rad/s");
+            var spot = await Turn(Key.A);
+            Check(MathF.Abs(spot.Rate - MathF.Max(5.6f / want, 2.8f)) < .1f, $"  on the spot {spot.Rate:0.00} rad/s");
+        }
+        slider.Value = 31;
+        var walk = await Turn(Key.Shift, Key.W, Key.D);
+        Check(MathF.Abs(walk.Rate - 2.8f) < .1f && walk.Radius < 1f, $"walking turns as fast, in a smaller circle ({walk.Radius:0.00} m)");
+        Check(new GameSettings().TurnRadius == 31, "the setting is saved");
+        slider.Value = before;
+        body.TeleportTo(home);
     }
 }

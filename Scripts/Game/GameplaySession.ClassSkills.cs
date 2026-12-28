@@ -3,6 +3,7 @@ using CampCheck.Game.Combat;
 using CampCheck.Game.Content;
 using CampCheck.Game.Items;
 using CampCheck.Net;
+using CampCheck.Player;
 using CampCheck.World;
 using Godot;
 using static CampCheck.Game.Combat.ClassSkills;
@@ -24,7 +25,7 @@ public partial class GameplaySession
 
     private void WireClassSkills()
     {
-        Combat.WeaponOf = mob => Content.FindNpc(mob.DefId) is { } npc && !mob.IsAnimal ? WeaponOn(npc) : null;
+        Combat.WeaponOf = mob => Content.FindNpc(mob.DefId) is { } npc && !mob.IsAnimal ? WeaponOn(npc) ?? ShownWeapon(npc) : null;
         Combat.IsAtHome = mob => Content.FindNpc(mob.DefId) is not { Busy: true };
         if (_world.Player is { } player) player.WantsToStand += Combat.StopFeigning;
         Combat.AbilityCast += ability =>
@@ -43,6 +44,10 @@ public partial class GameplaySession
 
     private ItemDef? WeaponOn(SpawnedNpc npc)
         => LeftOn(npc).Drops.Select(d => ItemDatabase.Get(d.Id)).FirstOrDefault(i => i is { WeaponDamage: > 0 });
+
+    /// <summary>A weapon that the creature holds but never drops.</summary>
+    private ItemDef? ShownWeapon(SpawnedNpc npc)
+        => LootTables.InHands(_world.ZoneCode, npc) is [var main, _] && main != "" && !EqWeaponModels.IsShield(main) ? new ItemDef { Name = "weapon" } : null;
 
     /// <summary>Refused here, an attempt does not start the reuse time.</summary>
     private string? WhyNoClassSkill(AbilityDef ability)
@@ -120,7 +125,7 @@ public partial class GameplaySession
     {
         if (copper <= 0 && item == "") { ShowMessage($"{npc.Name} has nothing worth taking."); return; }
         if (copper > 0) Combat.AddCoins(copper);
-        if (item != "") Character.Inventory.Grant(item);
+        if (item != "" && !Character.Inventory.Grant(item)) { ShowMessage(ItemDatabase.Get(item)!.AlreadyOwned); return; }
         ShowMessage($"You steal {(item != "" ? ItemDatabase.Get(item)?.Name ?? item : Currency.Format(copper))} from {npc.Name}.");
         Sheet.UpdateBag();
         WorldChanged?.Invoke();

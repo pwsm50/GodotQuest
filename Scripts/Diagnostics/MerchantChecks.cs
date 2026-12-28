@@ -100,6 +100,8 @@ internal static class MerchantChecks
         Check(shop.IsOpen && shop.IsSelling, "a merchant without wares still buys");
         shop.Close();
 
+        ShopChecks.Local(game, seller, Check);
+
         // A short right-click opens the shop without a word. Turning the camera with the same button does not.
         if (game.Dialog.IsShowing) game.Content.EndDialog();
         game.SelectTarget(null);

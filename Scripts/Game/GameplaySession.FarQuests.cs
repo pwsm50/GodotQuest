@@ -65,7 +65,7 @@ public partial class GameplaySession
     {
         if (_talk is { } talk)
         {
-            foreach (int item in talk.Items ?? []) Character.Inventory.Grant(ItemId(item));
+            foreach (int item in talk.Items ?? []) Character.Inventory.Keep(ItemId(item));
             if (talk.Copper > 0) Combat.AddCoins(talk.Copper);
         }
         _talk = null;
@@ -88,7 +88,7 @@ public partial class GameplaySession
             var at = new Vector3(r.ReadFinite(), r.ReadFinite(), r.ReadFinite());
             if (_farThings.Remove(number, out var old)) _ground.Hide(old);
             _farThings[number] = thing;
-            _ground.Show(thing, QuestRecord.NameOf(thing.Item), at);
+            ShowOnGround(thing, at);
         }
     }
 
@@ -121,6 +121,7 @@ public partial class GameplaySession
             case Deed.ExperiencePercent: world.AddExperiencePercent(r.ReadInt32(), r.ReadInt32()); break;
             case Deed.Hurt: world.HurtPlayer(r.ReadInt32()); break;
             case Deed.SetHp: world.SetPlayerHp(r.ReadInt32()); break;
+            case Deed.FollowDiscord: world.FollowDiscord(r.ReadBoolean()); break;
             case Deed.Spell: world.CastOnPlayer(r.ReadInt32()); break;
             case Deed.Cast: ReceiveCast(r.ReadInt32(), r.ReadUInt16(), r.ReadString(), r.ReadInt32()); break;
             case Deed.Move: world.Move(r.ReadInt32(), ReadPlace(r)); break;
@@ -129,8 +130,8 @@ public partial class GameplaySession
             case Deed.Memory: if (JsonSerializer.Deserialize<QuestMemory>(r.ReadString()) is { } memory) QuestRecord.Memory = memory; break;
             case Deed.Found:
                 int item = r.ReadInt32();
-                Character.Inventory.Grant(ItemId(item));
-                Say(ChatKind.Loot, $"You pick up {QuestRecord.NameOf(item)}.");
+                bool isNew = Character.Inventory.Grant(ItemId(item));
+                Say(ChatKind.Loot, isNew ? $"You pick up {QuestRecord.NameOf(item)}." : ItemDatabase.Get(ItemId(item))!.AlreadyOwned);
                 Sheet.UpdateBag();
                 Journal.Refresh();
                 WorldChanged?.Invoke();

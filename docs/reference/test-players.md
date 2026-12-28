@@ -1,6 +1,6 @@
-# Local test players
+# Test players
 
-Test players are other characters you can summon to try group and raid play alone. They fight whatever mobs are near, with the abilities of their class. The commands work without debug mode. Stand on solid ground.
+Test players are other characters you can summon to try group and raid play alone. They fight whatever mobs are near, with the abilities of their class. The commands work without debug mode, in the private world and [on a server](online.md#test-players). Stand on solid ground.
 
 | Command | What comes |
 | --- | --- |
@@ -13,7 +13,7 @@ Test players are other characters you can summon to try group and raid play alon
 | `/bot hold`, `/bot hunt` | Stop pulling mobs, start again |
 | `/bot clear` | All leave |
 
-Gear is `basic`, `medium` or `best`. Level is 1 to 50. After the count of `/bot`, words may come in any order. Without them you get basic gear and your own level, but at least 6. At most 23 test players can be present.
+Gear is `basic`, `medium` or `best`. Level is 1 up to the highest that the open expansions allow. After the count of `/bot`, words may come in any order. Without them you get basic gear and your own level, but at least 6. At most 23 test players can be present.
 
 ## Gear levels
 
@@ -36,7 +36,6 @@ All three are built for the zones the game has, which is classic before Kunark, 
 - The kill of your own group or raid gives you experience, divided by its size, plus faction and loot. If you did no damage and are more than 100 m away you get no experience. Kills of strangers give you nothing.
 - They recover health and mana by [the same rules as you](combat-movement.md#rest). They sit between fights, and casters also during one while no enemy is after them. That does not show on their models.
 - They get up again ten seconds after the fight is over, at the camp. They leave on logout or zoning, and are never saved. They can get stuck on complex terrain, since there is no full path planner.
-- Weapons are not drawn on them. Armor shows by its material.
 
 ## How long fights take at level 50
 
@@ -57,7 +56,7 @@ Mana sets the pace of small groups now. Real level 50 spells cost 200 to 400 man
 
 Test players buff only as far as they still have half of their mana for the next fight, healers two thirds. Everyone gets health, speed and mana buffs, fighters also haste and strength, and tanks armor.
 
-## Local groups and raids
+## Groups and raids
 
 - Say has a 30 m radius and combat text a 20 m radius, including floating numbers. Your own fights always show, at any distance. Group and raid chat are zone-wide. Use `/g` and `/rs` or `/raid`. Chat filters include Raid.
 - `/invite Kessa` starts a group. `/raidinvite Orlen` starts a raid with your current group. Both commands accept the current target if no name follows. Right-click a bot's target frame for the same choices. `/groupcreate` and `/raidcreate` start solo. Bots automatically accept. Membership lasts for the zone session.
@@ -67,7 +66,7 @@ Test players buff only as far as they still have half of their mana for the next
 - Group leaders use `/kick Name` for their own members. Removed raiders remain ungrouped until moved or invited into a group. A group leader in a raid can invite outsiders to their own group while the raid has room. Only the raid leader can use `/raidinvite` and `/raidkick Name`. `/raiddisband` preserves parties. `/leave` exits the group and the raid, as does Leave group or Leave raid in the right-click menu of your own target frame. The next member in line takes over a free lead. A group or raid of one ends.
 - Right-click the raid window or use `/raidloot leader`, `/raidloot roundrobin`, `/raidloot free`, `/raidloot random` or `/raidloot roll 100`. Policies apply to new kills. Each corpse is one award including coin. Leader assignment uses the loot window dropdown and blocks bulk collection. Free for all is the default. Bots wait 10–20 seconds to claim leftovers. Rolls are independent from 1 through the selected maximum with a random tiebreak. Awards to temporary bots go to their own temporary inventory and wallet. They disappear with the bots. Disbanding releases unclaimed loot for normal collection.
 - Drag a side or corner of the raid window to rearrange it. Groups wrap from one to four side by side, and members from one to six side by side within a group. The rows never change size. Raiders without a group are in a red box below. The raid leader moves the window by the space around the members, everyone else by any part of it.
-- PartyRoster enforces permissions, GameplaySession.Parties connects chat and target actions, GameplaySession.Invites answers tells and summons parties, PartyWindows builds frames and drag targets, and LootLedger handles distribution. PartyChecks runs inside BotChecks and covers thresholds, invites, roles, full group swaps, disbanding, loot, invites and changes of leader. CAMP_CHECK_PARTY_ONLY=1 with the self-test runs it alone, works both windows with real pointer events, and captures them when there is a display. No multiplayer transport or persistent party database is involved.
+- PartyRoster enforces permissions, GameplaySession.Parties connects chat and target actions, GameplaySession.Invites answers tells and summons parties, PartyWindows builds frames and drag targets, and LootLedger handles distribution. PartyChecks runs inside BotChecks and covers thresholds, invites, roles, full group swaps, disbanding, loot, invites and changes of leader. CAMP_CHECK_PARTY_ONLY=1 with the self-test runs it alone, works both windows with real pointer events, and captures them when there is a display. On a server, `GameServer.Parties.cs` keeps the groups.
 
 ## Development
 

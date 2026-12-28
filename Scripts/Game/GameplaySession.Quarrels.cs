@@ -46,7 +46,7 @@ public partial class GameplaySession
             if (townsperson && !CanFall(other)) continue;
             if (!FactionTable.Fights(npc.Def.FactionGroup, other.Def.FactionGroup)) continue;
             if (npc.Def.Level < 18 && npc.Def.Level - other.Def.Level < -5 && !npc.Def.IsUndead && !npc.Def.IsBold) continue;
-            if (_combatMobs.TryGetValue(other.Id, out var foe) && (!foe.IsAlive || foe.IsCharmed || foe.Owner != null || foe.DebugUnkillable)) continue;
+            if (_combatMobs.TryGetValue(other.Id, out var foe) && (!foe.IsAlive || foe.IsCharmed || foe.Owner != null || foe.DebugUnkillable || foe.IsInvisible)) continue;
             float across = Planar(at, At(other));
             if (across > nearest || MathF.Abs(other.WorldY - at.Y) > AggroVerticalMeters + across * .4f || !HasLineOfSight(npc, At(other))) continue;
             best = other;
@@ -166,6 +166,7 @@ public partial class GameplaySession
             if (!striker.IsAlive || !foe.IsAlive) continue;
             var (min, max) = _combatMobs.TryGetValue(striker.Id, out var mob) ? (mob.DamageMin, mob.DamageMax) : (striker.Def.DamageMin, striker.Def.DamageMax);
             _striker = striker;
+            if (mob != null) Combat.Reveal(mob);
             if (_combatMobs.TryGetValue(foe.Id, out var target)) { Combat.GuardStrike(target, striker.Name, striker.Def.Level, min, max, shares: striker.Def.Kind != NpcKind.Guard); continue; }
 
             // A townsperson at peace with the player has no place in combat, so the blow is settled here.
