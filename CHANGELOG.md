@@ -1,5 +1,10 @@
 # EverQuest changelog
 
+## Unreleased — Weapons face forward
+
+- The skull on a staff, the edge of an axe and the blade of a scythe look forward instead of back, in both hands, on players, creatures and corpses. This was wrong for the models without bones. The others stay as they were.
+- See [held items](docs/reference/equipment-looks.md#held-items).
+
 ## Unreleased — Combat numbers move fluidly
 
 - Numbers and words over heads are tossed up on a soft spring: they swell, swing a little past their place, settle and slip away, instead of rising at one speed.
