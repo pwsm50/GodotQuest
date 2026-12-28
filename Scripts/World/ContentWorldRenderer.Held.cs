@@ -54,6 +54,7 @@ public partial class ContentWorldRenderer
     {
         if (!_actors.TryGetValue(npc.Id, out var actor)) return;
         Write(actor.Label, npc);
+        CarriedLight.On(actor.Holder, npc.Light, actor.HeightMeters);
         if (npc.Gear is not { } gear || actor.Wears == gear) return;
         Dress(actor, gear, ActorModels.HidesGear(npc.Def.ModelCode));
         if (_target == npc) InvalidateMarker();
@@ -89,6 +90,7 @@ public partial class ContentWorldRenderer
     internal Node3D? HeldModel(string code) => code == "" ? null : _models.Held(code);
 
     /// <summary>The models in a creature's hands, the main hand first.</summary>
+    internal int LightOf(string id) => _actors[id].Holder.GetNodeOrNull<CarriedLight>("CarriedLight")?.Kind ?? 0;
     internal string[] InHands(string id) => _actors[id].InHands
         .Select(a => $"{a.BoneName}:{a.GetChild(0).GetMeta("eq_code").AsString()}").ToArray();
 }

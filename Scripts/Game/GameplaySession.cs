@@ -1257,6 +1257,8 @@ public partial class GameplaySession : Node
         TickDoors(step);
         TickTraps(step);
         TickShips();
+        // What shines may have come into the pack or left it.
+        if (_world.Player is { } bearer) CarriedLight.On(bearer, bearer.IsDead ? 0 : ItemLight.Of(Character), bearer.VisualHeightMeters);
         TickOnline(step);
         TickFollowing(step);
         TickSocial(step);

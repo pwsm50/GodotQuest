@@ -133,6 +133,8 @@ public sealed class ItemDef
     public int ValueCopper { get; set; }
     public int StackLimit {get;set;}=1;
     public int BagSlots {get;set;}
+    /// <summary>The number of its light, see <see cref="ItemLight"/>, or 0 for one that does not shine.</summary>
+    public int Light { get; set; }
     /// <summary>In tenths of a pound.</summary>
     public int Weight { get; set; }
     /// <summary>How much lighter a bag makes what is in it, in percent.</summary>

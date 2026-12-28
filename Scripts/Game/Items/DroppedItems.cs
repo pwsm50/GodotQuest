@@ -96,6 +96,8 @@ internal static class DroppedItems
             Ids[row.Eq] = item.Id;
         }
         ApplyLooks(items.Where(i => !i.HasSourcedLook));
+        var lights = Read<Dictionary<int, int[]>>("ItemLights.json").SelectMany(l => l.Value.Select(eq => (eq, Light: l.Key))).ToDictionary(l => l.eq, l => l.Light);
+        foreach (ItemDef item in items) item.Light = lights.GetValueOrDefault(item.EqNumber);
     }
 
     /// <summary>Looks of the hand-written items that no creature or merchant has, from ItemLooks.json (tools/import-looks.cjs).</summary>

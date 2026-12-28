@@ -97,7 +97,7 @@ public partial class GameplaySession
     private void WarnUnsaved(string why) => Say(ChatKind.System, "The server did not save your character. " + why);
 
     internal PlayerLook LookNow() => new(Character.Name, (byte)Character.Draft.Race, (byte)Character.Draft.Class, (byte)Character.Draft.Gender,
-        (byte)Character.Draft.FaceIndex, (byte)Character.Level, WornGear.Of(Character).Items, Character.IllusionRace, Size: _spellSize, Mount: Character.Mount?.Spell ?? 0, Red: Character.FollowsDiscord);
+        (byte)Character.Draft.FaceIndex, (byte)Character.Level, WornGear.Of(Character).Items, Character.IllusionRace, Size: _spellSize, Mount: Character.Mount?.Spell ?? 0, Red: Character.FollowsDiscord, Light: (byte)ItemLight.Of(Character));
 
     internal PlayerMove MoveNow()
     {
@@ -152,7 +152,7 @@ public partial class GameplaySession
         if (!Enum.IsDefined((RaceId)look.Race) || !Enum.IsDefined((GenderId)look.Gender) || !Enum.IsDefined((ClassId)look.Class)) return;
         _peers.TryGetValue(id, out var old);
         bool targeted = old != null && Target == old.Actor;
-        if (old != null && look with { Level = old.Look.Level, Gear = old.Look.Gear, Guild = old.Look.Guild, Rank = old.Look.Rank, Mount = old.Look.Mount, Trades = old.Look.Trades, Red = old.Look.Red } == old.Look)
+        if (old != null && look with { Level = old.Look.Level, Gear = old.Look.Gear, Guild = old.Look.Guild, Rank = old.Look.Rank, Mount = old.Look.Mount, Trades = old.Look.Trades, Red = old.Look.Red, Light = old.Look.Light } == old.Look)
         {
             // The same body, only in other clothes.
             old.Look = look;
@@ -162,6 +162,7 @@ public partial class GameplaySession
             old.Actor.Mount = Mounts.Get(look.Mount);
             old.Actor.Trades = look.Trades;
             old.Actor.IsRed = look.Red;
+            old.Actor.Light = look.Light;
             Actors.Dress(old.Actor);
             if (targeted) UpdateTargetFrame();
             return;
@@ -173,7 +174,7 @@ public partial class GameplaySession
         {
             Def = new NpcDef { Id = PeerPrefix + id, Name = look.Name, Kind = NpcKind.Npc, ModelCode = model, HeightFeet = size, Level = look.Level, MaxHp = 100, Face = look.Illusion == 0 ? look.Face : 0,
                 IsAttackable = IsHostile(id) },
-            CurrentHp = move.Health, IsPlayer = true, Gear = new(look.Gear, look.Face), Title = TitleOf(look), Mount = Mounts.Get(look.Mount), Trades = look.Trades, IsRed = look.Red,
+            CurrentHp = move.Health, IsPlayer = true, Gear = new(look.Gear, look.Face), Title = TitleOf(look), Mount = Mounts.Get(look.Mount), Trades = look.Trades, IsRed = look.Red, Light = look.Light,
         };
         if (old != null)
         {

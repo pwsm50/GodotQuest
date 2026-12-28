@@ -28,6 +28,7 @@ internal static class LooksChecks
         async Task Frames(int count) { for (int i = 0; i < count; i++) await game.ToSignal(game.GetTree(), SceneTree.SignalName.ProcessFrame); }
         Eyes(game);
         Masks();
+        await Lights(game, world, Frames, capture);
         var drawn = AbilityDatabase.All.Where(a => !GameIcons.SpellTable.ContainsKey(a.Id)).ToArray();
         GD.Print($"LOOKS still with a drawn symbol: {string.Join(", ", drawn.Select(a => a.Name).Distinct())}");
         Check(!drawn.Any(a => a.Kind != AbilityKind.Ability || a.HasFlag(CombatEngine.StrikeFlag) || a.Name is "Taunt" or "Track" or "Hide" or "Sneak" or "Mend" or "Melody"), "spells, songs and fighting skills have icons");
@@ -161,6 +162,53 @@ internal static class LooksChecks
         }
         GD.Print($"LOOKS {(_ok ? "passed" : "failed")}");
         return _ok;
+    }
+
+    /// <summary>What shines on somebody, worn, in the pack and in a bag.</summary>
+    private static async Task Lights(GameplaySession game, WorldSession world, Func<int, Task> frames, Func<string, double, Task>? capture)
+    {
+        ItemDef Item(int eq) => ItemDatabase.All.First(i => i.EqNumber == eq);
+        var (stone, greater, lantern, eye) = (Item(10300), Item(10400), Item(13004), Item(10307));
+        Check((stone.Light, greater.Light, lantern.Light, eye.Light) == (10, 11, 6, 12), "lightstones, a lantern and a fire beetle eye have their lights");
+        var slots = game.Character.Inventory.Root.Slots;
+        var before = slots.ToArray();
+        var held = new[] { EquipSlot.MainHand, EquipSlot.OffHand }.Where(game.Character.EquippedItemIds.ContainsKey).Select(s => (Slot: s, Id: game.Character.EquippedItemIds[s])).ToArray();
+        CarriedLight? Light() => world.Player!.GetNodeOrNull<CarriedLight>("CarriedLight");
+        try
+        {
+            Array.Clear(slots);
+            foreach (var (slot, _) in held) game.Character.Unequip(slot);
+            await frames(2);
+            Check(ItemLight.Of(game.Character) == 0 && Light() == null, "nobody shines without such an item");
+            if (capture != null) { GameClock.SkipTo(0); await capture("looks-light-none", 1); }
+            slots[0] = new() { Id = stone.Id };
+            await frames(2);
+            Check(Light() is { Kind: 10, Visible: true }, "a lightstone in the pack shines");
+            float reach = Light()?.OmniRange ?? 0;
+            slots[1] = new() { Id = greater.Id };
+            await frames(2);
+            Check(Light() is { Kind: 11 } more && more.OmniRange > reach, "a greater one beside it wins, and reaches farther");
+            if (capture != null) await capture("looks-light-greater", 1);
+            slots[0] = new() { Id = eye.Id }; slots[1] = null;
+            await frames(2);
+            Check(Light() is { Kind: 12 } red && red.LightColor.R > red.LightColor.B, "a fire beetle eye shines red");
+            if (capture != null) await capture("looks-light-eye", 1);
+            slots[0] = new() { Id = lantern.Id };
+            Check(ItemLight.Of(game.Character) == 0, "a lantern in the pack stays dark");
+            Check(game.Character.Equip(lantern.Id, EquipSlot.OffHand), "the lantern fits the second hand");
+            await frames(2);
+            Check(Light() is { Kind: 6 }, "a lantern in the hand shines");
+            game.Character.Unequip(EquipSlot.OffHand);
+            game.Character.Equip(Item(13002).Id, EquipSlot.OffHand);
+            Check(ItemLight.Of(game.Character) == 0, "a torch in the hand has only the light of its flame");
+        }
+        finally
+        {
+            before.CopyTo(slots, 0);
+            game.Character.Unequip(EquipSlot.OffHand);
+            foreach (var (slot, id) in held) game.Character.Equip(id, slot);
+        }
+        await frames(2);
     }
 
     private static void Masks()

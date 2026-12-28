@@ -1,5 +1,12 @@
 # EverQuest changelog
 
+## Unreleased — Lightstones shine
+
+- Lightstones, lanterns, fire beetle eyes and some 600 items in all light up what is around you, by EverQuest's rules: what you wear shines, a few also from the pack, and only the strongest counts. On a server the others see your light too.
+- Players and server have to update together.
+- The lamps, torches and braziers missing from Luclin and the Planes of Power can now be prepared, with their flames. They appear once those zones have been extracted again.
+- See [fire and light](docs/reference/fire.md#carried-light).
+
 ## Unreleased — Compact tooltips that compare gear
 
 - Items, spells, songs, abilities and buffs share one smaller tooltip, and it says the same on the hotbar, in the spell book, at merchants and everywhere else. Item effects and scrolls also tell what their spell does.

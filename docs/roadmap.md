@@ -93,8 +93,7 @@ Nothing left to build. [Ladders](reference/ladders.md), ships, falls, drowning a
 
 | Gap | State | Size | From | Depends on |
 | --- | --- | --- | --- | --- |
-| **Missing objects in later zones.** About 5,900 lamps, torches and braziers of Luclin and the Planes of Power, and some other objects, are left out when the zones are prepared. See [fire](reference/fire.md). | partial | M | Luclin on | The extractor |
-| **Carried light.** Lightstones and similar items give no light. Torches do. | missing | S | Classic | None |
+| **Lamps of the later zones.** The extractor no longer leaves out about 5,900 lamps, torches and braziers of Luclin and the Planes of Power, and they burn. Zones extracted before 2026-12-28 have to be extracted once more. See [fire](reference/fire.md). | partial | S | Luclin on | A run on the computer with the EverQuest files |
 | **Everyday commands.** `/split`, `/inspect` and social emotes work, see [social](reference/social.md). `/afk`, `/anon`, `/lfg`, `/played`, `/surname`, `/yell` and zone chat are missing. | partial | S | Classic | None |
 
 ## 8. Online play

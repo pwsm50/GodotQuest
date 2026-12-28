@@ -240,6 +240,7 @@ public sealed partial class WorldSession
                 var materials = MakeMaterials(Meta, Meta.Materials, textures, fire, smoke, rainbows, ZoneCode);
                 zone.Build(ZoneCacheReader.BuildBlocks(ZoneCacheReader.ReadCellFiles(dir, Meta), Meta, materials, out int undersides, s => fire.Take(s) || smoke.Take(s) || rainbows.Take(s)), undersides);
                 Pace.Mark("zone made");
+                fire.ReadEmitters(AssetsRoot, ZoneCode, Meta.UnitScale);
                 fire.Solve();
                 smoke.Solve();
                 rainbows.Solve();

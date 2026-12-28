@@ -47,7 +47,7 @@ public partial class GameplaySession
         {
             var draft = bot.State.Draft;
             w.Write(bot.Id);
-            new PlayerLook(bot.State.Name, (byte)draft.Race, (byte)draft.Class, (byte)draft.Gender, (byte)draft.FaceIndex, (byte)bot.State.Level, bot.Actor.Gear!.Items).Write(w);
+            new PlayerLook(bot.State.Name, (byte)draft.Race, (byte)draft.Class, (byte)draft.Gender, (byte)draft.FaceIndex, (byte)bot.State.Level, bot.Actor.Gear!.Items, Light: (byte)bot.Actor.Light).Write(w);
             (bot.Sent = MoveOf(bot)).Write(w);
         }
     });

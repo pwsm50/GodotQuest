@@ -42,6 +42,8 @@ public sealed class SpawnedNpc
     internal bool IsPlayer { get; init; }
     /// <summary>What such a player wears.</summary>
     internal Player.WornGear? Gear { get; set; }
+    /// <summary>The number of the light such a player carries, see <see cref="Items.ItemLight"/>.</summary>
+    internal int Light { get; set; }
     /// <summary>What another player or their pet is casting, or null. Creatures have theirs in CombatMob.</summary>
     internal Combat.AbilityDef? Casting { get; set; }
     /// <summary>What a player rides, or null.</summary>

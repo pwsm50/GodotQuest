@@ -45,6 +45,12 @@ The converter leaves them out, from the picture and from the walls (`DoubledObje
 
 One red banner in Crushbone stays, at its own spot: EverQuest has it there.
 
+### Lamps and their flames
+
+Until 2026-12-28 a zone lost every object whose meshes hang on a whole skeleton instead of a single bone: about 5,900 lamps, torches and braziers of Luclin and the Planes of Power. They are now in the glTF and in the collision, in their resting pose (`MeshExportHelper.InPose`). Zones extracted before that need one more run of `--what zones --only ...`, and their folders in the cache have to be deleted, because the game does not notice a newer glTF.
+
+`EmitterWriter` also writes `<zone>_emitters.json` beside the glTF: for every particle emitter its place in the units of the glTF, its pictures, and how far, fast and wide the particles fly. The game makes [flames](fire.md) of those that are fire.
+
 ## Movements of the player races
 
 A human, a dwarf woman or a troll has only a few movements of its own. EverQuest plays those of another race for the rest, and its files do not say which. `Scan.Races` has the pairs, such as `hum,elm`. On 2026-12-27 all 28 player models were compared with the older set in `lantern`: every movement is the same.

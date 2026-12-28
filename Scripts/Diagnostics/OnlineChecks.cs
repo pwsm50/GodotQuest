@@ -382,6 +382,20 @@ internal static class OnlineChecks
             await Until(() => firsts != null, "the first player's change of weapon", 5);
             Check(new CampCheck.Player.WornGear(firsts!.Gear, 0) is var worn && worn.At(EquipSlot.MainHand) == null && worn.At(EquipSlot.Chest) != null, "and the second sees the first put a weapon away");
 
+            // A lightstone in the pack, seen by the others.
+            string stone = ItemDatabase.All.First(i => i.EqNumber == 10300).Id;
+            friend.Look(look = look with { Light = 11 });
+            await Until(() => game.Actors.LightOf(other2.Id) == 11, "the second player's light", 5);
+            Check(game.Actors.LightOf(other2.Id) == 11 && game.Actors.BodyOf(other2.Id) == body, "a greater lightstone shines on the second player");
+            friend.Look(look = look with { Light = 0 });
+            await Until(() => game.Actors.LightOf(other2.Id) == 0, "the light to go", 5);
+            Check(game.Actors.LightOf(other2.Id) == 0, "and goes out when it is put into a bag");
+            firsts = null;
+            game.Character.Inventory.Gain(stone);
+            await Until(() => firsts?.Light == 10, "the first player's light", 5);
+            Check(firsts?.Light == 10, "and the second sees the first one's lightstone");
+            game.Character.Inventory.Take(stone);
+
             // The bank's shared places are for one game at a time, and this account has only one in the world.
             (bool Busy, long Stamp)? bank = null;
             friend.Banked += (busy, stamp, _) => bank = (busy, stamp);
