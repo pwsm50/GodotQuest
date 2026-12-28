@@ -14,7 +14,7 @@ const byKey = (rows, key) => { const m = new Map(); for (const r of rows) (m.get
 const RULES = JSON.parse(fs.readFileSync(path.join(__dirname, 'population-rules.json'), 'utf8'));
 
 const MODELS = require('./eq-race-models.cjs'), { inExpansion, isBoss } = require('./zone-research.cjs');
-const research = require('./zone-research.cjs')(table), Mesh = require('../docs/research/zone-populations/tools/mesh.cjs');
+const research = require('./zone-research.cjs')(table), Mesh = require('../docs/research/zone-populations/tools/mesh.cjs'), fillGaps = require('./fill-gaps.cjs');
 const ASSETS = process.env.CAMPCHECK_EQ_ASSETS || path.join(process.env.APPDATA || '', 'CampCheck', 'eq-assets');
 const BOATS = new Set([72, 73, 114, 141]);
 // Races that make up a town's population, against animals and raiders who happen to be inside the walls.
@@ -59,7 +59,11 @@ for (const zone of [...research.classic, ...research.later].filter(wanted)) {
     expansion = research.expansionOf(zone);
     const mesh = expansion ? Mesh.load(ASSETS, zone) : null;
     if (expansion && !mesh) throw Error(`${zone} has no collision mesh in ${ASSETS}`);
-    const src = research.load(zone, mesh && ((x, y, z) => ({ supportZ: Mesh.support(mesh.heights(-y / 10, x / 10), z), medium: (mesh.region(-y / 10, z / 10, x / 10) || []).join('+') || 'air' })));
+    const floorAt = mesh && ((x, y, z) => ({ supportZ: Mesh.support(mesh.heights(-y / 10, x / 10), z), medium: (mesh.region(-y / 10, z / 10, x / 10) || []).join('+') || 'air' }));
+    const src = research.load(zone, floorAt);
+    // Kunark has empty stretches in this database. A second one fills them.
+    const zoneGrids = gridEntries.get(src.zone.id) ?? [];
+    const added = expansion === 1 ? fillGaps(zone, src, inEra, id => zoneGrids.filter(e => e.gridid === id).sort((a, b) => a.number - b.number).map(e => [e.x, e.y, e.z]), floorAt) : {};
     const rules = RULES.zones[zone] ?? {}, groups = new Map(src.groups.map(g => [g.id, g]));
     const stats = { points: 0, later: 0, boats: 0, unseen: 0, empty: 0, off: 0 };
     const types = {}, outGroups = {}, points = [], gridsUsed = new Set(), conditions = new Set();
@@ -161,6 +165,7 @@ for (const zone of [...research.classic, ...research.later].filter(wanted)) {
     }
     const zoneId = src.zone.id, grids = {};
     for (const id of gridsUsed) {
+        if (added[id]) { grids[id] = added[id]; continue; }
         const type = gridTypes.get(zoneId)?.find(g => g.id === id);
         const list = (gridEntries.get(zoneId) ?? []).filter(e => e.gridid === id).sort((a, b) => a.number - b.number);
         if (!list.length) continue;

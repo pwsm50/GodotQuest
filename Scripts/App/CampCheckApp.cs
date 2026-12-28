@@ -992,7 +992,7 @@ public abstract partial class CampCheckApp : Node3D
                     GD.Print($"POP {code} loaded in {clock.Elapsed.TotalSeconds:0.0} s");
                     await ToSignal(GetTree(),SceneTree.SignalName.PhysicsFrame);
                     if (DisplayServer.GetName() != "headless") await PopulationPictures.Take(popGame,_session,CaptureAsync);
-                    wrong += PopulationChecks.Run(popGame,_session);
+                    wrong += OS.GetEnvironment("CAMP_CHECK_SPREAD") != "" ? PopulationSpread.Run(popGame,_session) : PopulationChecks.Run(popGame,_session);
                     _session.DisposeWorld();
                     _session = null;
                     await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);

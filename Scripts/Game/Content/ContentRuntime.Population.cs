@@ -409,7 +409,9 @@ public sealed partial class ContentRuntime
             {
                 // Start with a point it can walk to, not one behind solid rock.
                 bool nearest = route.Wander is WanderKind.RandomPath, walks = !Flies(npc) && !IsFish(npc);
-                if (nearest || walks && !HasGround(npc, route, -1, 0))
+                // On a route without an order the first stop is a random one too. Otherwise all who share it would gather at its first point.
+                bool chosen = route.Wander is (WanderKind.Random or WanderKind.NearestTen or WanderKind.NearestFive) && FirstStop(npc, route, walks);
+                if (!chosen && (nearest || walks && !HasGround(npc, route, -1, 0)))
                 {
                     var near = Nearest(npc, route, 12);
                     int good = walks ? near.FindIndex(i => HasGround(npc, route, -1, i)) : 0;
@@ -446,6 +448,21 @@ public sealed partial class ContentRuntime
             npc.WorldY = start.FloorHint ?? npc.WorldY;
             Settle(npc, npc.WorldY);
         }
+    }
+
+    /// <summary>Picks a random stop to walk to first. False when a few tries found none with ground on the way.</summary>
+    private bool FirstStop(SpawnedNpc npc, RoamPathDef route, bool walks)
+    {
+        int count = route.Points.Count;
+        var near = route.Wander is WanderKind.Random ? null : Nearest(npc, route, route.Wander is WanderKind.NearestTen ? 10 : 5);
+        for (int i = 0; i < 4; i++)
+        {
+            int stop = near == null ? _rolls.Next(count) : near[_rolls.Next(near.Count)];
+            if (walks && !HasGround(npc, route, -1, stop)) continue;
+            npc.PathIndex = stop;
+            return true;
+        }
+        return false;
     }
 
     private static readonly HashSet<string> OpenCountry = new(StringComparer.OrdinalIgnoreCase)

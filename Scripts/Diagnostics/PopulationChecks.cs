@@ -42,10 +42,11 @@ internal static class PopulationChecks
             if (!float.IsFinite(world.ClosestFloor(npc.WorldX, npc.WorldZ, npc.WorldY, .3f, float.NaN)) && !OnHill(npc))
             {
                 adrift++;
-                floating.Add($"{npc.Name}@{npc.Def.EqX:0},{npc.Def.EqY:0},{npc.Def.EqZ:0} floor {world.ClosestFloor(npc.WorldX, npc.WorldZ, npc.WorldY, 60f, float.NaN) - npc.WorldY:0.0}");
+                floating.Add($"{npc.Def.SourcePoint} {npc.Name}@{npc.Def.EqX:0},{npc.Def.EqY:0},{npc.Def.EqZ:0} floor {world.ClosestFloor(npc.WorldX, npc.WorldZ, npc.WorldY, 60f, float.NaN) - npc.WorldY:0.0}");
             }
         }
         if (adrift > Math.Max(2, still / 50)) errors.Add($"{adrift} of {still} have no floor: {string.Join(" ", floating.Take(8))}");
+        else if (adrift > 0) notes.Add($"{adrift} of {still} have no floor: {string.Join(" ", floating)}");
         var wrongModel = alive.Where(n => !Path.GetFileNameWithoutExtension(game.Actors.PortraitModel(n.Id)?.SourcePath ?? "").StartsWith(n.Def.ModelCode.Split('.')[0], StringComparison.OrdinalIgnoreCase))
             .Select(n => n.Name + " " + n.Def.ModelCode).Distinct().ToList();
         if (wrongModel.Count > 0) errors.Add("Models: " + string.Join(", ", wrongModel.Take(10)));

@@ -21,7 +21,7 @@ The state is March 2000, just before Kunark, which Paul chose for the whole game
 | Timers, rolls, pools, events, walking | `Scripts/Game/Content/ContentRuntime.Population.cs` |
 | Checks | `Scripts/Diagnostics/PopulationChecks.cs` |
 
-Ids stay fixed because saves use them: a spawn is `<zone>_spawn_<TAKP spawn2 id>`, a creature its TAKP npc_types id, and a scripted arrival `<zone>_event_<rule>_<place>`. New event rules must go at the end of a zone's list.
+Ids stay fixed because saves use them: a spawn is `<zone>_spawn_<TAKP spawn2 id>`, a creature its TAKP npc_types id (from 90,000,000 on the spawn comes [from ProjectEQ](later-zones.md#gaps-in-kunark)), and a scripted arrival `<zone>_event_<rule>_<place>`. New event rules must go at the end of a zone's list.
 
 ## Rules
 
@@ -29,7 +29,7 @@ Ids stay fixed because saves use them: a spawn is `<zone>_spawn_<TAKP spawn2 id>
 - **Timer.** The listed time, plus or minus half the listed variance.
 - **Pools.** A pool with a limit has several points and only that many creatures. A death starts one timer, then a random free point of the pool rolls. Quillmane works this way.
 - **Clock.** A Norrath day is 72 real minutes and follows the computer's clock, so it also passes while the game is closed. `/time` shows it. Night and day creatures replace each other at their hours unless they are fighting.
-- **Walking.** All ten route types of the database, with their pauses. Creatures without a route may roam a box. Walkers far from the player move in half-second steps, and roamers there stand still.
+- **Walking.** All ten route types of the database, with their pauses. On a route that picks its next point at random, everyone starts toward a random point, not the first one, so a crowd that shares a route spreads over it. Creatures without a route may roam a box. Walkers far from the player move in half-second steps, and roamers there stand still.
 - **Attack on sight.** Follows the player's standing with the creature's [faction](factions.md). Guards leave peaceful creatures alone and fight those their faction hates.
 - **City people.** Hand-written characters take over the researched spot of the same name and keep their dialogs, quests and services. Guild masters and merchants stay on their spot.
 - **Saves** keep the creature, level, place and timer of every point. A save from before this change starts these zones fresh; the character is not touched.

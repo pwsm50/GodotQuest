@@ -1,5 +1,10 @@
 # EverQuest changelog
 
+## Unreleased — Kunark's missing creatures
+
+- 13 Kunark zones had empty stretches. 506 creatures now live there, such as the roamers east of the Lake of Ill Omen and more drachnids along the stream in Firiona Vie.
+- In every zone, creatures that wander a shared route at random no longer all start at the same end of it. They spread over the whole route from the start.
+
 ## Unreleased — The Maiden's Voyage sails on
 
 - The Maiden's Voyage opens its sails once when it leaves, sways gently under way, and folds them at the next pier. Before, it opened them again every two seconds.
