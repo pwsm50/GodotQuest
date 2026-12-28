@@ -57,9 +57,9 @@ public partial class GameplaySession
 
         // Invisible walls close off some harbors. Ships pass through them, and so does whoever is aboard.
         bool world = ride == null || ride.IsStill || !player.IsGrounded && ride.Spot.Speed < CastOffSpeed;
-        // A hull would bury a swimmer in its way, so it lets them through until they are clear of it.
-        bool hulls = ride != null || !player.IsSwimming
-            || !ships.All.Any(s => s.Covers(feet, 1f) && (!s.IsStill || (player.CollisionMask & Ferries.HullLayer) == 0));
+        // A hull would bury a swimmer in its way or push along whoever wades there, so it lets them through until they are clear of it.
+        bool hulls = ride != null
+            || !ships.All.Any(s => (player.IsSwimming || feet.Y < s.Place.Origin.Y) && s.Covers(feet, 1f) && (!s.IsStill || (player.CollisionMask & Ferries.HullLayer) == 0));
         player.CollisionMask = (world ? PlayerController.Solids : 0) & ~Ferries.HullLayer | (hulls ? Ferries.HullLayer : 0);
     }
 

@@ -82,7 +82,7 @@ Do not "fix" these.
 | **Pathfinding.** Creatures steer around things, follow your trail and in the end walk through obstacles. | in progress | L | Classic | Navigation data per zone |
 | **Bard creatures have no songs.** | missing | S | Classic | A song list |
 | **Creatures that gate, turn invisible or use illusions.** Gating came with Kunark. | missing | M | Classic, Kunark | None |
-| **Boats that sail.** A click moves you to the next pier. See [zone lines](reference/zone-lines.md#where-the-game-differs). | in progress | L | Classic | Riding a moving object across zones |
+| **Small boats to row, and crews and pirates on the ships.** The [ships](reference/boats.md) themselves sail. | missing | M | Classic | None |
 | **Creatures on lifts.** | missing | M | Classic | Pathfinding |
 | **Ground items** all look like a small bag. | stand-in | S | Classic | None |
 | **Eleven zone line volumes** lead nowhere. | partial | S | Classic | A source |
@@ -156,7 +156,7 @@ Made on 2026-12-27.
 
 ## Order to v1
 
-Being built now: pets and charm, pathfinding and sailing ships. What nobody has started follows in the order Claude proposes. Paul has not ranked it.
+Being built now: pets and charm, and pathfinding. What nobody has started follows in the order Claude proposes. Paul has not ranked it.
 
 1. **Play it.** A first evening on two computers, then zones, raids, quests, crafting and epics on screen. Fix what breaks.
 2. **Skills and spells to learn.** Skills that start low and rise, training with guild masters, specialization, scribing scrolls, reagents.

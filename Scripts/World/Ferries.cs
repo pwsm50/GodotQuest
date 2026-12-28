@@ -30,7 +30,7 @@ public partial class Ferries : Node3D
         ["els"] = new(["world/ship/Characters/els.gltf"], 1, [new(100, 20, 40.4f), new(100, -20, 40.4f)], ["sail", "spar"], default, "l01", "p01", new(440, 38, 110), new(48, 38, 112)),
         ["gns"] = new(["world/ship/Characters/gns.gltf"], 1, [new(30, 20, 36.8f), new(30, -20, 36.8f)], ["gnomarm"], default, "l01", "p01", new(190, 36.8f, 62), new(20, 24, 62)),
         ["launch"] = new(["quarm/timorous/Characters/launch.gltf", "world/l/Characters/erlaunch.gltf"], -1, [new(0, 13, 5), new(0, -13, 5), new(0, 0, 20.2f)], [], default, null, null, new(80, 5, 28), new(9, 6, 44)),
-        ["launchm"] = new(["quarm/timorous/Characters/launchm.gltf", "world/l/Characters/launchf.gltf"], -1, [new(4, 5, 7.4f), new(4, -5, 7.4f), new(0, 0, 20.1f)], [], default, null, null, new(60, 7.3f, 19), new(5, 5, 34)),
+        ["launchm"] = new(["quarm/timorous/Characters/launchm.gltf", "world/l/Characters/launchf.gltf"], -1, [new(-16, 3, 8.1f), new(-16, -3, 8.1f), new(16, 0, 8.1f), new(0, 0, 20.1f)], [], default, null, null, new(60, 7.3f, 19), new(5, 5, 34)),
     };
 
     /// <summary>One ship on one of its legs.</summary>

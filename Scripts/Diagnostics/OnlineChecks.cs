@@ -208,6 +208,13 @@ internal static class OnlineChecks
                 await BazaarChecks.Online(app, friend, guest.Id, look, Tell, Check, Until, Wait, Picture);
                 return failures == 0;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "boats")
+            {
+                Tell("expansions velious");
+                await Until(() => Expansions.Open == Expansions.Velious, "word of the opened expansion", 10);
+                await BoatChecks.Online(app, friend, guest.Id, look, Check, Until, Wait);
+                return failures == 0;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "bots")
             {
                 await TestPlayers(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until, Wait, Picture);

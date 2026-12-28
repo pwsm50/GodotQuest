@@ -153,7 +153,7 @@ internal static class BoatChecks
                 game.Board(ship);
                 await Steps(tree, 20);
                 // Round the mast, along the side.
-                for (int i = 0; bridged && i < 200 && MathF.Abs((ship.Place.AffineInverse() * player.GlobalPosition).Z) < MathF.Max(ship.Plank.X, ship.Plank.Y); i++) { Run(world, ship.Place.Basis.Z * -side); await Steps(tree, 1); }
+                for (int i = 0; bridged && i < 200 && MathF.Abs((ship.Place.AffineInverse() * player.GlobalPosition).Z) < MathF.Max(ship.Plank.X, ship.Plank.Y) + (ship.Def.Model == "ship" ? .75f : 0f); i++) { Run(world, ship.Place.Basis.Z * -side); await Steps(tree, 1); }
                 walked = await Walk(() => player.IsSwimming || ships.Carrier == null && player.IsGrounded, -side);
                 GD.Print($"BOATS note {name}: {(walked && !player.IsSwimming ? "can" : "CANNOT")} be left on foot ({(ship.Place.AffineInverse() * player.GlobalPosition) / world.Meta.UnitScale * 10f:0})");
                 // Without a plank there has to be a way as well.
@@ -192,9 +192,10 @@ internal static class BoatChecks
             }
             Check(ships.Carrier == ship && !ship.IsStill && player.GlobalPosition.DistanceTo(from) > ship.Def.Speed * .5f, $"{name}: sails {player.GlobalPosition.DistanceTo(from):0} m away with the player");
             Check(drift < .1f && shake < .05f && air == 0, $"{name}: a player who stands still keeps their place ({drift * 100:0.0} cm off, {shake * 100:0.0} cm between two frames, {air} times in the air)");
-            // Walks around and jumps while it sails.
-            for (int i = 0; i < 60; i++) { Run(world, ship.Place.Basis.X, i is > 20 and < 24); await Steps(tree, 1); }
-            for (int i = 0; i < 60; i++) { Run(world, -ship.Place.Basis.X, i is > 20 and < 24); await Steps(tree, 1); }
+            // Walks around and jumps while it sails. The deck of a small launch is short.
+            int run = ship.Def.Model == "launchm" ? 14 : 60;
+            for (int i = 0; i < run; i++) { Run(world, ship.Place.Basis.X, i is > 4 and < 8); await Steps(tree, 1); }
+            for (int i = 0; i < run; i++) { Run(world, -ship.Place.Basis.X, i is > 4 and < 8); await Steps(tree, 1); }
             player.SetTestInput(Vector2.Zero);
             await Steps(tree, 40);
             Check(ships.Carrier == ship && player.IsGrounded, $"{name}: running and jumping on deck works under way");
@@ -246,11 +247,10 @@ internal static class BoatChecks
             SetTime(ship.Def, ship.Leg, ship.Leg.Stops[^2].Go + 10);
             var ahead = ship.Route.At(ship.Leg.Stops[^2].Go + 14);
             player.TeleportTo(mapper.ToWorld(ahead.X, ahead.Y, ahead.Z) + Vector3.Down * 1.2f);
-            await Steps(tree, 10);
+            // In a narrow canal they may slide off the bank first.
+            for (int i = 0; i < 120 && (i < 10 || !player.IsSwimming); i++) await Steps(tree, 1);
             Vector3 swim = player.GlobalPosition;
-            bool afloat = player.IsSwimming;
             await Steps(tree, 60 * 9);
-            GD.Print($"BOATS note {name}: afloat {afloat} before, {player.IsSwimming} after, aboard {ships.Carrier?.Def.Name}, at {(ship.Place.AffineInverse() * player.GlobalPosition) / world.Meta.UnitScale * 10f:0.0}");
             Check(ships.Carrier == null && player.GlobalPosition.DistanceTo(swim) < 6f, $"{name}: passes a swimmer without taking them along ({player.GlobalPosition.DistanceTo(swim):0.0} m)");
         }
         game.TravelRequested -= Listen;
@@ -270,6 +270,65 @@ internal static class BoatChecks
         await capture(name.Replace(' ', '-').Replace("'", "").ToLowerInvariant(), .3);
         world.CameraRig.Camera.MakeCurrent();
         camera.QueueFree();
+    }
+
+    // ------------------------------------------------------------------------------------------------ on a server
+
+    /// <summary>Two players on the ship that crosses into its next zone the soonest. The clock is the server's, so nothing can be skipped.</summary>
+    internal static async Task Online(CampCheckApp app, OnlineClient friend, string character, PlayerLook look, Action<bool, string> check, Func<Func<bool>, string, double, Task> until, Func<double, Task> wait)
+    {
+        PlayerMove heard = default;
+        friend.Moved += (_, move) => heard = move;
+        // Time to get there and to board while it still lies at the pier.
+        var (boat, leg, stop, _) = (from b in Sailings.All from l in b.Legs from s in l.Stops
+                                    where s.Pier != null && !b.StaysInZone && Sailings.Into(b, l, Sailings.Now) < s.Go - 60
+                                    let left = l.End - Sailings.Into(b, l, Sailings.Now)
+                                    select (b, l, s, left)).MinBy(c => c.left);
+        GD.Print($"ONLINE      {boat.Name} in {leg.Zone}");
+        await app.TravelAsync(app.World!, leg.Zone, null);
+        var game = app.World!.Gameplay!;
+        PlayerMove Beside(float along)
+        {
+            var on = game.MoveNow();
+            return on with { DeckX = on.DeckX + along, X = 0, Y = 0, Z = 0 };
+        }
+        async Task Share(float along, string where)
+        {
+            double worst = 0;
+            float went = 0f;
+            Vector3 before = app.World.Player!.GlobalPosition;
+            for (int i = 0; i < 40; i++)
+            {
+                friend.Move(Beside(along));
+                await wait(.1);
+                if (i < 15 || game.OtherPlayers.FirstOrDefault() is not { } other || game.AboardNow is not { } me) continue;
+                var ship = game.Ferries!.Carrier!;
+                Vector3 there = ship.Drawn.AffineInverse() * new Vector3(other.WorldX, other.WorldY, other.WorldZ);
+                worst = Math.Max(worst, there.DistanceTo(new Vector3(me.X + along, me.Y, me.Z)));
+            }
+            went = before.DistanceTo(app.World.Player!.GlobalPosition);
+            check(game.OtherPlayers.Any() && worst < .15, $"the friend stands still on deck beside the player, {where} ({worst * 100:0} cm off at most, the ship moved {went:0} m)");
+            check(heard.Boat > 0 && Sailings.All[heard.Boat - 1] == boat && game.AboardNow is { } deck && MathF.Abs(heard.DeckX - deck.X) < .1f, "and hears that the player is aboard, and where");
+        }
+        await until(() => game.Ferries!.All.Any(s => s.Def == boat && s.Here), "the ship", 10);
+        var ship = game.Ferries!.All.First(s => s.Def == boat && s.Here);
+        await until(() => ship.Stop == stop, "the ship at its pier", 400);
+        app.World.Player!.TeleportTo(app.World.Landing(new SpellDestination(leg.Zone, stop.Pier![0], stop.Pier[1], stop.Pier[2], 0f))!.Value.At);
+        await wait(.5);
+        game.UseNearestDoor();
+        await wait(.5);
+        check(game.Ferries.Carrier == ship, $"the key leads aboard {boat.Name} on a server");
+        check(await friend.EnterAsync(character, leg.Zone, look, Beside(1f)) == null, "the friend comes to the same zone");
+        await Share(1f, "at the pier");
+        game.ChatInput("/bot hold");
+        game.ChatInput("/summongroup medium 20 warrior cleric");
+        await until(() => ship.Spot.Speed > boat.Speed * .8f, "the ship to sail", 700);
+        await Share(1f, "under way");
+        await until(() => app.World is { } now && now.ZoneCode != leg.Zone && now.Gameplay?.Ferries?.Carrier != null, "the next zone", 700);
+        game = app.World!.Gameplay!;
+        check(app.World.ZoneCode == boat.After(leg).Zone && game.AboardNow?.Boat == boat.Name, $"the player is still aboard in {app.World.ZoneCode}");
+        check(await friend.EnterAsync(character, app.World.ZoneCode, look, Beside(1f)) == null, "the friend follows");
+        await Share(1f, "in the next zone");
     }
 
     // ------------------------------------------------------------------------------------------------ a whole round
