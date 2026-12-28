@@ -79,6 +79,7 @@
 ## Unreleased — Weapons face forward
 
 - The skull on a staff, the edge of an axe and the blade of a scythe look forward instead of back, in both hands, on players, creatures and corpses. This was wrong for the models without bones. The others stay as they were.
+- Claws point forward out of the fist instead of straight up.
 - See [held items](docs/reference/equipment-looks.md#held-items).
 
 ## Unreleased — Stronger pets are bigger
