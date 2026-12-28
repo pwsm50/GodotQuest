@@ -26,6 +26,8 @@ internal sealed class ArmorTextures
     private readonly List<(MeshInstance3D Mesh, int Index, Material? Previous)> _changes = new();
     private readonly List<MeshInstance3D> _added = new();
     private readonly Dictionary<(string File, string Tint), Texture2D?> _textures = new();
+    /// <summary>What somebody wears now, so that two in the same armor share its pictures.</summary>
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<(string File, string Tint), WeakReference<Texture2D>> Shared = new();
 
     /// <summary>Body surfaces that show an item.</summary>
     public int Count { get; private set; }
@@ -36,7 +38,10 @@ internal sealed class ArmorTextures
     /// <summary>The extra mesh in use, such as "hum_00" for a robe.</summary>
     public string Meshes { get; private set; } = "";
 
-    public void Apply(Node root, CharacterState character)
+    public void Apply(Node root, CharacterState character) => Apply(root, character.GetEquippedItem, character.FaceIndex);
+
+    /// <param name="worn">What is in each slot.</param>
+    internal void Apply(Node root, Func<EquipSlot, ItemDef?> worn, int face)
     {
         foreach (var change in _changes)
             if (GodotObject.IsInstanceValid(change.Mesh))
@@ -49,7 +54,7 @@ internal sealed class ArmorTextures
         Count = Missing = Fallbacks = 0;
         Meshes = "";
 
-        ArmorVisualDef? chest = Look(character, EquipSlot.Chest), head = Look(character, EquipSlot.Head);
+        ArmorVisualDef? chest = Look(worn, EquipSlot.Chest), head = Look(worn, EquipSlot.Head);
         int robe = chest?.Look is >= 10 and <= 16 ? chest.Look : 0;
         int helm = head?.OlderLook is >= 1 and <= 4 ? head.OlderLook : 0;
         foreach (var body in NearMobTemplate.FindAll<MeshInstance3D>(root))
@@ -67,7 +72,7 @@ internal sealed class ArmorTextures
             string models = System.IO.Path.GetDirectoryName(System.IO.Path.GetDirectoryName(surfaces[0].Path)!)!;
 
             EqBodyVariant? robeMesh = robe == 0 ? null : Variant(models, code, 0, 0, body);
-            EqBodyVariant? helmMesh = helm == 0 ? null : Variant(models, code, helm, character.FaceIndex, body) ?? (helm == 4 ? Variant(models, code, 1, character.FaceIndex, body) : null);
+            EqBodyVariant? helmMesh = helm == 0 ? null : Variant(models, code, helm, face, body) ?? (helm == 4 ? Variant(models, code, 1, face, body) : null);
             if (robe != 0 && robeMesh == null) Missing++;
             if (helm != 0 && helmMesh == null) Missing++;
 
@@ -82,7 +87,7 @@ internal sealed class ArmorTextures
                     continue;
                 }
                 if (robeMesh != null) { Change(body, index, Hidden); continue; }
-                if (Visual(character, part) is not { } visual) continue;
+                if (Visual(worn, part) is not { } visual) continue;
                 string? file = BodyFile(path, part, visual.Look);
                 if (file == null) { Missing++; continue; }
                 if (visual.Look >= 17 && VeliousFile(path, part, visual.Look) == null) Fallbacks++;
@@ -96,7 +101,7 @@ internal sealed class ArmorTextures
                     string name = System.IO.Path.GetFileName(s.Image);
                     if (Robe.Match(name) is { Success: true } cloth) return (RobeFile(s.Image, robe, cloth.Groups[1].Value) ?? s.Image, chest!.TintHex);
                     if (Part.Match(name) is not { Success: true } part) return null;
-                    return Visual(character, part) is { } visual && BodyFile(s.Image, part, visual.Look) is { } file ? (file, visual.TintHex) : (s.Image, "#FFFFFF");
+                    return Visual(worn, part) is { } visual && BodyFile(s.Image, part, visual.Look) is { } file ? (file, visual.TintHex) : (s.Image, "#FFFFFF");
                 });
             if (helmMesh != null)
             {
@@ -108,17 +113,17 @@ internal sealed class ArmorTextures
         }
     }
 
-    private static ArmorVisualDef? Look(CharacterState character, EquipSlot slot)
-        => character.GetEquippedItem(slot) is { } item ? EquipmentVisualResolver.ResolveArmorVisual(slot, item) : null;
+    private static ArmorVisualDef? Look(Func<EquipSlot, ItemDef?> worn, EquipSlot slot)
+        => worn(slot) is { } item ? EquipmentVisualResolver.ResolveArmorVisual(slot, item) : null;
 
-    private static ArmorVisualDef? Visual(CharacterState character, Match part) => part.Groups[2].Value.ToLowerInvariant() switch
+    private static ArmorVisualDef? Visual(Func<EquipSlot, ItemDef?> worn, Match part) => part.Groups[2].Value.ToLowerInvariant() switch
     {
-        "lg" => Look(character, EquipSlot.Legs),
-        "ft" => Look(character, EquipSlot.Feet),
-        "hn" => Look(character, EquipSlot.Hands),
-        "ua" => Look(character, EquipSlot.Arms),
-        "fa" => Look(character, EquipSlot.Wrist1) ?? Look(character, EquipSlot.Wrist2),
-        _ => Look(character, EquipSlot.Chest),
+        "lg" => Look(worn, EquipSlot.Legs),
+        "ft" => Look(worn, EquipSlot.Feet),
+        "hn" => Look(worn, EquipSlot.Hands),
+        "ua" => Look(worn, EquipSlot.Arms),
+        "fa" => Look(worn, EquipSlot.Wrist1) ?? Look(worn, EquipSlot.Wrist2),
+        _ => Look(worn, EquipSlot.Chest),
     };
 
     private static string Bare(MeshInstance3D body, int surface)
@@ -191,7 +196,9 @@ internal sealed class ArmorTextures
 
     private BaseMaterial3D? Dressed(BaseMaterial3D original, string file, string tint)
     {
-        if (!_textures.TryGetValue((file, tint), out var texture))
+        if (!_textures.TryGetValue((file, tint), out var texture) && Shared.TryGetValue((file, tint), out var known) && known.TryGetTarget(out texture) && GodotObject.IsInstanceValid(texture))
+            _textures[(file, tint)] = texture;
+        if (texture == null && !_textures.ContainsKey((file, tint)))
         {
             using var image = System.IO.File.Exists(file) ? Image.LoadFromFile(file) : null;
             if (image != null && !image.IsEmpty())
@@ -199,6 +206,7 @@ internal sealed class ArmorTextures
                 Tint(image, Color.FromString(tint, Colors.White));
                 image.GenerateMipmaps();
                 texture = ImageTexture.CreateFromImage(image);
+                Shared[(file, tint)] = new(texture);
             }
             _textures[(file, tint)] = texture;
         }
