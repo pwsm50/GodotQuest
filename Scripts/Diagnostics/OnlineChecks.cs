@@ -391,6 +391,11 @@ internal static class OnlineChecks
                 await BoatChecks.OnlineSmall(app, friend, guest.Id, look, Check, Until, Wait);
                 return failures == 0;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "gait")
+            {
+                await GaitChecks.Online(game, app.World, Check);
+                return failures == 0;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "helmet")
             {
                 await HelmetChecks.Online(app, friend, ServerSaves, Check, Until);

@@ -1,5 +1,10 @@
 # EverQuest changelog
 
+## Unreleased — Aviaks run again
+
+- Aviaks no longer jump on the spot, arms in the air, while they move slowly. Their model has no walk, so they now run slower.
+- The old dragons and wurms, such as Lord Nagafen, no longer leap over and over while they run.
+
 ## Unreleased — Shorter merchant lists
 
 - The merchant window shows one line for each item, with name, price and buttons. Stats and descriptions are in the tooltip.
