@@ -163,9 +163,6 @@ public partial class SpellVendorUI : CanvasLayer
             HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled,
             MouseFilter = Control.MouseFilterEnum.Pass,
         };
-        var bar = scroll.GetVScrollBar();
-        bar.CustomMinimumSize = new Vector2(10, 0);
-        bar.AddThemeStyleboxOverride("grabber", Folio.Style("806435", "806435", 5));
         column.AddChild(scroll);
 
         _listBox = new VBoxContainer { MouseFilter = Control.MouseFilterEnum.Pass, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };

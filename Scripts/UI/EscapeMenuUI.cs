@@ -445,7 +445,10 @@ public partial class EscapeMenuUI : CanvasLayer
         host.AddThemeConstantOverride("separation", 0);
         var scroll = new ScrollContainer {CustomMinimumSize=new Vector2(1220,560),HorizontalScrollMode=ScrollContainer.ScrollMode.Disabled};
         contentPanel.AddChild(scroll);
-        scroll.AddChild(host);
+        var clear = new MarginContainer { MouseFilter = Control.MouseFilterEnum.Ignore, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+        clear.AddThemeConstantOverride("margin_right", 14); // Room between the values and the scroll bar.
+        scroll.AddChild(clear);
+        clear.AddChild(host);
 
         _graphicsTab = BuildGraphicsTab();
         _audioTab = BuildAudioTab();
@@ -605,7 +608,7 @@ public partial class EscapeMenuUI : CanvasLayer
             tab.AddChild(box);
         }
         tab.AddChild(SectionTitle("TARGET HIGHLIGHT"));
-        var mode = new OptionButton { CustomMinimumSize = new Vector2(320,46) };
+        var mode = new Dropdown { CustomMinimumSize = new Vector2(320,46), SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin };
         mode.AddItem("Target ring");
         mode.AddItem("Character outline");
         mode.Select(_settings.OutlineTargets ? 1 : 0);
@@ -654,7 +657,7 @@ public partial class EscapeMenuUI : CanvasLayer
         var name = UiKit.Label("Bars", 21, UiKit.Text, false);
         name.CustomMinimumSize = new Vector2(250, 0);
         row.AddChild(name);
-        _barLooks = new OptionButton { CustomMinimumSize = new Vector2(260, 46), FocusMode = Control.FocusModeEnum.None, TooltipText = "How health, mana, experience, casting and every other bar is drawn." };
+        _barLooks = new Dropdown { CustomMinimumSize = new Vector2(260, 46), TooltipText = "How health, mana, experience, casting and every other bar is drawn." };
         foreach (string look in BarLookNames) _barLooks.AddItem(look);
         row.AddChild(_barLooks);
         // Samples, because the menu may hide the real bars.

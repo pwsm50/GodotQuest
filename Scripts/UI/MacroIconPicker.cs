@@ -70,10 +70,6 @@ internal partial class MacroIconPicker : CanvasLayer
                 StretchMode=TextureRect.StretchModeEnum.KeepAspectCentered,TextureFilter=CanvasItem.TextureFilterEnum.LinearWithMipmaps},6,6,Side-12,Side-12);
         }
         _bar=At(p,new VScrollBar {Step=1,Page=Rows},Left+Columns*Pitch+8,Top,22,Rows*Pitch-6);
-        _bar.AddThemeStyleboxOverride("grabber",Style("6a5a3c","6a5a3c",8));
-        _bar.AddThemeStyleboxOverride("grabber_highlight",Style("977a43","977a43",8));
-        _bar.AddThemeStyleboxOverride("grabber_pressed",Style("977a43","977a43",8));
-        _bar.AddThemeStyleboxOverride("scroll",Style("0b0c11","26221c",8));
         _bar.ValueChanged+=_=>Paint();
         _none=Txt(p,"No icon has that name.",Left,Top+300,Columns*Pitch,60,26,Muted,align:Center);
         Hide();

@@ -128,7 +128,7 @@ internal sealed partial class CharacterCreationPage : ScenePage
         }
 
         Section(_right, "Deity", 0, 692, RightWidth);
-        _deity = At(_right, new OptionButton { FitToLongestItem = false, ClipText = true, FocusMode = FocusModeEnum.None }, 0, 736, RightWidth, 62);
+        _deity = At(_right, new Dropdown { FitToLongestItem = false, ClipText = true }, 0, 736, RightWidth, 62);
         Field(_deity);
         foreach (string state in new[] { "normal", "hover", "pressed" })
         {

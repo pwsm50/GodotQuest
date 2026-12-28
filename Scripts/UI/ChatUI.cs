@@ -128,9 +128,7 @@ internal partial class ChatUI : CanvasLayer
         _root = Root(this,"Chat");
         MakeSuggestions();
         AddChild(_menu);
-        _menu.AddThemeStyleboxOverride("panel",Style("101219","77603a",10,1));
-        _menu.AddThemeColorOverride("font_color",new Color(Gold));
-        _menu.AddThemeFontSizeOverride("font_size",15);
+        Dropdown.Dress(_menu,15);
         _menu.IdPressed += id => _choose?.Invoke((int)id);
         _root.Resized += () => { foreach (var p in _panes) Fit(p); };
         NewWindow();
@@ -728,6 +726,7 @@ internal partial class ChatUI : CanvasLayer
         _suggest.Hide();
     }
     internal PopupMenu MenuForTest => _menu;
+    internal void OpenFiltersForTest() => Menu(_active,false);
     /// <summary>What a chat window shows now.</summary>
     internal string FeedForTest(int window) => _panes[window].Feed.GetParsedText();
     /// <summary>The middle of the line that has this text, on screen.</summary>

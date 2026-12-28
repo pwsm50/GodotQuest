@@ -86,7 +86,7 @@ internal sealed partial class GuildWindow
         }
         OptionButton Pick(params string[] names)
         {
-            var pick = new OptionButton { FitToLongestItem = false };
+            var pick = new Dropdown { FitToLongestItem = false };
             foreach (string name in names) pick.AddItem(name);
             return pick;
         }

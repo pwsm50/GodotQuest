@@ -6,6 +6,11 @@
 - A mini map that was already pushed as far into the corner as it went is in the corner now. The other windows stay where they were.
 - In the interface editor (K), the frames, the mini map and the compass keep their shape when resized. They could get an empty rim before.
 
+## Unreleased — Dropdowns, toggles and sliders in the game's own look
+
+- Every dropdown, toggle, check box, slider, scroll bar and number field now has the dark and gold look of the windows, and so do the menus of the chat and of text fields. The text in an open dropdown is as large as in its field.
+- Long lists in windows show a scroll bar beside them.
+
 ## Unreleased — The mini map zooms out further
 
 - The mini map has three more steps out: 0.75x, 0.5x and 0.25x. The last shows four times as far as before. Tracking still reaches only as far as your skill allows.
@@ -24,6 +29,7 @@
 ## Unreleased — Your target on the map
 
 - The creature you target has a red ring on the mini map and the full map, whatever your class, with or without Tracking.
+
 ## Unreleased — All bags at once, and no filled bags inside bags
 
 - B opens every bag in your inventory, and closes them when all are open. If you already use B for something else, it stays there, and you can give the bags another key under Escape, Controls.

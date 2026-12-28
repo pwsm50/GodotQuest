@@ -84,7 +84,7 @@ public partial class QuestJournalUI : CanvasLayer
         _search = At(p, new LineEdit { PlaceholderText = "Search quests, givers and zones", ClearButtonEnabled = true }, 84, 226, 466, 72);
         Field(_search, 21);
         _search.TextChanged += _ => Refresh();
-        _zone = At(p, new OptionButton { FitToLongestItem = false, ClipText = true }, 568, 226, 296, 72);
+        _zone = At(p, new Dropdown { FitToLongestItem = false, ClipText = true }, 568, 226, 296, 72);
         Field(_zone, 23);
         _zone.ItemSelected += _ => Refresh();
         int left = 86;

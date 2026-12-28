@@ -97,11 +97,8 @@ public partial class DialogOverlay : CanvasLayer
         _optionsScroll.MouseFilter = _optionsList.MouseFilter = Control.MouseFilterEnum.Pass;
         _optionsList.Name = "DialogOptionButtons";
 
-        foreach (var bar in new[] { _textScroll.GetVScrollBar(), _optionsScroll.GetVScrollBar() })
-        {
-            bar.CustomMinimumSize = new Vector2(10, 0);
-            bar.AddThemeStyleboxOverride("grabber", Folio.Style("806435", "806435", 5));
-        }
+        // The overlay sets their widths itself.
+        _textScroll.VerticalScrollMode = _optionsScroll.VerticalScrollMode = ScrollContainer.ScrollMode.Auto;
 
         _leaveButton = MakeOptionButton("Farewell", -1, "Close the conversation.");
         _leaveButton.Visible = false;

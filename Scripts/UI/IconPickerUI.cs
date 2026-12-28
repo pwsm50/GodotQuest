@@ -68,7 +68,7 @@ internal partial class IconPickerUI : CanvasLayer
             int state=i;
             _states[i]=Btn(p,States[i],38+i*131,190,125,58,()=>SetState(state),size:21);
         }
-        _sort=At(p,new OptionButton {FitToLongestItem=false,FocusMode=Control.FocusModeEnum.None},38,260,518,58);
+        _sort=At(p,new Dropdown {FitToLongestItem=false},38,260,518,58);
         Field(_sort,22);
         foreach(string sort in Sorts) _sort.AddItem(sort);
         _sort.ItemSelected+=_=>Filter();

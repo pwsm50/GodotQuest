@@ -194,12 +194,14 @@ internal static class Folio
         At(p, new TextureRect { Texture = t, ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, MouseFilter = Control.MouseFilterEnum.Ignore }, x, y, w, h);
     }
 
+    /// <summary>The width of a scroll bar, see <see cref="BaseTheme"/>.</summary>
+    public const int BarWide = 10;
+
+    /// <param name="w">The width of the list. The scroll bar takes <see cref="BarWide"/> more.</param>
     public static ScrollContainer Scroll(Control p, int x, int y, int w, int h, out VBoxContainer list, int gap = 8)
     {
-        var scroll = At(p, new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled }, x, y, w, h);
-        var bar = scroll.GetVScrollBar();
-        bar.AddThemeStyleboxOverride("grabber", Style("473e31", "473e31", 6));
-        bar.AddThemeStyleboxOverride("scroll", Style("101116", "101116", 6));
+        // The bar stands beside the list and always has its place, so the rows are as wide as asked for, with and without it.
+        var scroll = At(p, new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, VerticalScrollMode = ScrollContainer.ScrollMode.Reserve }, x, y, w + BarWide, h);
         list = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         list.AddThemeConstantOverride("separation", gap);
         scroll.AddChild(list);

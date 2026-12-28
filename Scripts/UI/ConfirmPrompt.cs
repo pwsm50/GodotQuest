@@ -49,10 +49,6 @@ internal partial class ConfirmPrompt : CanvasLayer
         _title = Txt(box, "", 20, 14, Wide - 40, 42, 23, Gold, true, Center);
         _detail = Txt(box, "", 20, 58, Wide - 40, 74, 18, Muted, align: Center, wrap: true);
         _never = At(box, new CheckBox { Text = "Never ask again", FocusMode = Control.FocusModeEnum.None }, 0, 0, 0, 0);
-        // Godot's own empty box is as dark as the window.
-        _never.AddThemeIconOverride("unchecked", Tick(false));
-        _never.AddThemeIconOverride("checked", Tick(true));
-        foreach (string color in new[] { "checkbox_checked_color", "checkbox_unchecked_color" }) _never.AddThemeColorOverride(color, Colors.White);
         _never.AddThemeFontOverride("font", Typeface(false, false, 0));
         _never.AddThemeFontSizeOverride("font_size", 18);
         _never.Size = _never.GetCombinedMinimumSize();
@@ -101,13 +97,5 @@ internal partial class ConfirmPrompt : CanvasLayer
         if (!Visible || input is not InputEventKey { Pressed: true } key || key.Keycode != Key.Escape && key.PhysicalKeycode != Key.Escape) return;
         Close(false);
         GetViewport().SetInputAsHandled();
-    }
-
-    private static ImageTexture Tick(bool on)
-    {
-        var picture = new Image();
-        string mark = on ? "<path d='M6 12.5l4 4 8-9' fill='none' stroke='#f0d48a' stroke-width='3'/>" : "";
-        picture.LoadSvgFromString($"<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24'><rect x='2' y='2' width='20' height='20' rx='4' fill='#1a1b22' stroke='#b39a66' stroke-width='2'/>{mark}</svg>");
-        return ImageTexture.CreateFromImage(picture);
     }
 }
