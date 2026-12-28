@@ -27,15 +27,15 @@ For the wide view of everything EverQuest had that this game does not, see the [
 Reported by earlier work. Paul has not ranked these.
 
 - **Quest leftovers.** Nobody joins a scripted duel, so larger battles may not play out in full. Crafting, foraging and fishing work now, so the list of blocked turn-ins needs a new count. See [quests](docs/reference/quests.md#known-gaps).
-- **Later zone leftovers.** 15 boats are left out, and a few creatures have no body or place. See [later zones](docs/reference/later-zones.md#known-gaps).
-- **Class spell leftovers.** 16 early spells such as Bind Sight, Summon Corpse and Shrink and a number of later ones such as Call of the Hero are left out, and the hand-written spells up to level 20 do not have EverQuest's numbers yet. See [class spells](docs/reference/class-spells.md).
+- **Later zone leftovers.** 15 boats are left out for now, and a few creatures have no body or place. See [later zones](docs/reference/later-zones.md#known-gaps).
+- **Class spell leftovers.** Only spells for pets wait, until pets have bodies. See [class spells](docs/reference/class-spells.md#not-in-the-game).
 - **An evil eye has no body.** One of the kinds in the Gorge of King Xorbb (type 16000) is drawn with the invisible man, so only its name shows. See [shadowmen](docs/reference/shadowmen.md#creatures-without-a-body).
 - **A few gear looks are missing.** 14 hand-written items have no match in EverQuest, and townspeople do not wear robes or hold weapons from the item data. See [equipment looks](docs/reference/equipment-looks.md#not-matched).
 - **Bard mobs have no songs.** The source data gives them none, so a list has to be found or chosen. See [mob classes](docs/reference/mob-classes.md#where-the-game-differs).
-- **Item catalog leftovers.** 128 items cast something the game does not have, such as horses, resurrection or size changes, and spell scrolls are not used to learn spells. See [item catalog](docs/reference/item-catalog.md#known-gaps).
-- **Item effect leftovers.** The Eye of Zomm does nothing. Items cannot go on the hotbar. See [item effects](docs/reference/item-effects.md#known-gaps).
-- **Door leftovers.** Traps such as spears and falling blocks do no harm, creatures do not ride lifts, and the speed of doors and lifts is an estimate. See [doors](docs/reference/doors.md#where-the-game-differs-or-guesses).
-- **Boats do not sail.** They lie at their piers and a click takes you to the next one. Real moving boats need passengers to stand on them and cross zones together. See [zone lines](docs/reference/zone-lines.md#where-the-game-differs).
+- **Item catalog leftovers.** 128 items cast something the game did not have when they were counted. Resurrection, size changes and curses exist as spells now, so the items need another look. Spell scrolls are not used to learn spells. See [item catalog](docs/reference/item-catalog.md#known-gaps).
+- **Items cannot go on the hotbar.** See [item effects](docs/reference/item-effects.md#known-gaps).
+- **Door leftovers.** Creatures do not ride lifts, and the speed of doors and lifts is an estimate. See [doors](docs/reference/doors.md#where-the-game-differs-or-guesses).
+- **Boats do not sail yet.** Being built. See [zone lines](docs/reference/zone-lines.md#where-the-game-differs).
 - **Eleven zone line volumes lead nowhere.** No source names their destination. See [the research](docs/research/zone-lines/README.md#volumes-without-a-known-destination).
 - **Group travel spells take no test players.** Real players in the group come along. See [zone lines](docs/reference/zone-lines.md#travel-spells).
 - **18 skills have no real icon.** Paul can choose them in the game: debug mode, then F8, then Pick icons. Picks are saved in `%APPDATA%\CampCheck\icon-choices.json` on Paul's computer. Someone then has to copy them into `Scripts/Game/Content/Icons.json`. See [icons](docs/reference/icons.md#picking-icons-by-hand) for the steps and a format limit.

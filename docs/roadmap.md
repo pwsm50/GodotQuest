@@ -1,6 +1,6 @@
 # Roadmap: EverQuest compared with this game
 
-What EverQuest had, what this game has, and what is left to build. Written 2026-12-27 for Paul and for any assistant picking up work, last compared with `main` at `5bc1309` on the evening of the same day (Eastern). The goal is everything up to and including Planes of Power. [Paul's decisions](#pauls-decisions) are recorded below. The sizes and the detailed order of work are Claude's proposals.
+What EverQuest had, what this game has, and what is left to build. Written 2026-12-27 for Paul and for any assistant picking up work, last compared with `main` at `fbc5c09c` that night, 9 PM Eastern. The goal is everything up to and including Planes of Power. [Paul's decisions](#pauls-decisions) are recorded below. The sizes and the detailed order of work are Claude's proposals.
 
 **How it was judged.** By reading the code, data and docs on `main`. The game was not played for it. What EverQuest did comes from the pages under [Sources](#sources) where a link is given, and otherwise from general knowledge of the game, so check a number before you build on it. Project 1999 is itself a recreation of the 1999 to 2001 game.
 
@@ -16,10 +16,10 @@ What EverQuest had, what this game has, and what is left to build. Written 2026-
 
 | Area | Works today | Biggest gap |
 | --- | --- | --- |
-| Zones and creatures | 174 of 176 zones can be reached, 97 later zones have about 25,500 places to spawn | No pathfinding; little of it seen on screen yet |
+| Zones and creatures | 174 of 176 zones can be reached, 97 later zones have about 25,500 places to spawn | Little of it seen on screen yet. Pathfinding is being tested |
 | Mob combat | Classes, spells, fleeing, calling friends, raid bosses of every expansion | Bards have no songs |
 | Player combat | Melee, spells, stacking, resists, fizzles, resting | Skills start at their cap, no training. [Melee rules](reference/melee.md) |
-| Classes | 14 playable races, 15 classes, over 2,100 class spells to level 65 | Pets have no body or orders. [Class skills](reference/class-skills.md) work |
+| Classes | 14 playable races, 15 classes, over 2,100 class spells to level 65 | Pets get bodies and orders now. [Class skills](reference/class-skills.md) and [alternate advancement](reference/alternate-advancement.md) work |
 | Death | Items stay on a corpse, experience debt, bind points, resurrection, consent, falls and drowning | Little |
 | Items | About 26,900 items, loot, merchants, effects, bags | Few item rules enforced |
 | Quests and factions | 5,548 quest scripts and 508 factions through Planes of Power | Nobody has played the scripted battles |
@@ -36,7 +36,7 @@ Do not "fix" these.
 - Removed classic items such as the Manastone keep dropping.
 - Auto-sell pays half.
 - Hills and stairs do not slow you.
-- Guard kills give no experience or loot.
+- What a guard kills gives no experience or loot. Killing a [guard](reference/guards.md) yourself does.
 - Any learned spell can go on a hotbar. There are no spell gems and no limit on memorized spells.
 - Death costs experience debt instead of experience, so nobody loses a level.
 - Everything goes up to Planes of Power. The classic zones keep their creatures and loot when a later expansion opens.
@@ -50,19 +50,19 @@ Do not "fix" these.
 | **Training with guild masters** using practice points. | missing | M | Classic | Skill start values |
 | **Consider.** It shows the exact level and hit points, where EverQuest only gave a colour and a sentence. Light blue came in November 2001. | stand-in | S | Classic | Paul's taste |
 | **Attack stamina.** The endurance bar exists, but swinging does not tire you. | partial | S | Classic | Food and drink |
-| **Alternate advancement.** The abilities that improve pets, roots, charms and some class skills. | partial | S | Luclin | Pets, class skills |
-| **City guards you can attack**, with stats, loot, experience and faction hits of their own. | in progress | M | Classic | None |
+| **Alternate advancement.** The abilities for pets and charms are left. | in progress | S | Luclin | Pets |
+| **Creatures do not heal by themselves** after a fight. | missing | S | Classic | None |
 
 ## 2. Classes, spells and pets
 
 | Gap | State | Size | From | Depends on |
 | --- | --- | --- | --- | --- |
-| **The player's pet.** It has no body in the world and no position. It fights by itself and appears only as text. Mob pets already have bodies. | stand-in | L | Classic | None |
-| **Pet orders.** Attack, back off, follow, guard, sit, get lost, report health, and handing pets weapons. The engine has attack and follow, but nothing in the interface calls them. | missing | M | Classic | Pet body |
-| **Charm.** A charmed creature stands still instead of fighting for you. | stand-in | M | Classic | Pet body and orders |
+| **The player's pet.** It has no body in the world and no position. It fights by itself and appears only as text. Mob pets already have bodies. | in progress | L | Classic | None |
+| **Pet orders.** Attack, back off, follow, guard, sit, get lost, report health, and handing pets weapons. The engine has attack and follow, but nothing in the interface calls them. | in progress | M | Classic | Pet body |
+| **Charm.** A charmed creature stands still instead of fighting for you. | in progress | M | Classic | Pet body and orders |
 | **Learning spells from scrolls.** Levels 1 to 20 are learned for free, and scrolls cannot be scribed. | stand-in | M | Classic | None |
 | **Reagents.** Spells do not use up their components. | missing | S | Classic | Reagents on merchants |
-| **Spells for pets.** Summon Companion, Tiny Companion, Sight Graft, Rage of Zomm and others wait for pets with a body. Familiars give their effects without the creature. See [class spells](reference/class-spells.md#not-in-the-game). | missing | S | Classic, Kunark on | Pets with a body |
+| **Spells for pets.** Summon Companion, Tiny Companion, Sight Graft, Rage of Zomm and others wait for pets with a body. Familiars give their effects without the creature. See [class spells](reference/class-spells.md#not-in-the-game). | in progress | S | Classic, Kunark on | Pets with a body |
 | **Buff limit.** Any number can be active. EverQuest allowed 15. | missing | S | Classic | Paul's taste |
 | **Specialization** of casting skills. | missing | S | Classic | Skill training |
 | **Group travel spells** take real players along, but not test players. | partial | S | Classic | None |
@@ -79,10 +79,10 @@ Do not "fix" these.
 
 | Gap | State | Size | From | Depends on |
 | --- | --- | --- | --- | --- |
-| **Pathfinding.** Creatures steer around things, follow your trail and in the end walk through obstacles. | stand-in | L | Classic | Navigation data per zone |
+| **Pathfinding.** Creatures steer around things, follow your trail and in the end walk through obstacles. | in progress | L | Classic | Navigation data per zone |
 | **Bard creatures have no songs.** | missing | S | Classic | A song list |
 | **Creatures that gate, turn invisible or use illusions.** Gating came with Kunark. | missing | M | Classic, Kunark | None |
-| **Boats that sail.** A click moves you to the next pier. See [zone lines](reference/zone-lines.md#where-the-game-differs). | stand-in | L | Classic | Riding a moving object across zones |
+| **Boats that sail.** A click moves you to the next pier. See [zone lines](reference/zone-lines.md#where-the-game-differs). | in progress | L | Classic | Riding a moving object across zones |
 | **Creatures on lifts.** | missing | M | Classic | Pathfinding |
 | **Ground items** all look like a small bag. | stand-in | S | Classic | None |
 | **Eleven zone line volumes** lead nowhere. | partial | S | Classic | A source |
@@ -123,12 +123,11 @@ Do not "fix" these.
 
 Plan and the rules for new code: [online-play.md](online-play.md).
 
-Done: the headless server, accounts, the server list, shared creatures, doors, corpses, quests, things on the ground, time and weather, groups, one raid, trading, resurrection, consent, tells and `/who`, backups, and one setup file for the game and the server.
+Done: the headless server, accounts, the server list, shared creatures, doors, corpses, quests, things on the ground, time and weather, groups, one raid, guilds with a window, duels, trading, resurrection, consent, tells and `/who`, the gear and pets of others, backups, and one setup file for the game and the server.
 
 | Gap | State | Size | Depends on |
 | --- | --- | --- | --- |
 | **A first evening on two computers.** The setup file and the hosting script were tried on one PC. Joining from another computer, the router, the firewall rule and starting with Windows were not. | in progress | S | Paul's laptop |
-| **How others look.** Armor beyond the basic look and held weapons do not show. | partial | M | None |
 | **More than one raid at a time.** | missing | S | None |
 | **Friends, ignore, away, looking for group and zone chat.** | missing | S | None |
 | **Player killing** through the Priest of Discord. Duels work. | missing | M | None |
@@ -141,8 +140,8 @@ Zones, travel, races, levels, spells, recipes, merchants, creatures, loot and qu
 
 | Expansion | Still missing | Size |
 | --- | --- | --- |
-| Kunark | 15 boats of the later zones. Veksar has no creatures in any source | S |
-| Luclin | Mounts, player traders in the Bazaar, the beastlord creatures' own abilities, armor on the Vah Shir | L |
+| Kunark | The ships of the later zones are being built. Veksar has no creatures in any source | S |
+| Luclin | Mounts and player traders in the Bazaar are in progress. Beastlord creatures fight as shamans, and Vah Shir show no armor | L |
 | Planes of Power | The Plane of War never opened and has no creatures | S |
 
 ## Paul's decisions
@@ -158,16 +157,14 @@ Made on 2026-12-27.
 
 ## Order to v1
 
-Claude's proposal. Paul has not ranked it. Each step can be played when it is done.
+Being built now: pets and charm, pathfinding, sailing ships, mounts, and Bazaar traders. What nobody has started follows in the order Claude proposes. Paul has not ranked it.
 
-1. **Finish what is running.** City guards, and a first evening on two computers.
-2. **Make classes work.** Pets with bodies and orders, charm.
-3. **Finish the combat basics.** Ranged attacks, disciplines, reagents, skill training.
-4. **Build the economy.** Item rules, light.
-5. **Improve creatures and travel.** Pathfinding, creature spells, sailing boats.
-6. **Play together.** Two real computers. The rest is there.
-7. **The late game.** Mounts and the Bazaar. Alternate advancement, planar flags and the later bosses are there.
-8. **Finish and test.** Everyday commands, then play zones, raids and quests and fix what breaks.
+1. **Play it.** A first evening on two computers, then zones, raids, quests, crafting and epics on screen. Fix what breaks.
+2. **Skills and spells to learn.** Skills that start low and rise, training with guild masters, specialization, scribing scrolls, reagents.
+3. **Items with rules.** Lore, No Rent, race and deity, items on hotbars, merchants that keep goods, books.
+4. **Living creatures.** Healing after a fight, bard songs, gating and invisibility, riding lifts, scripted battles with everyone taking part.
+5. **Everyday comfort.** Commands, social emotes, friends and ignore, autorun and follow, button sounds, server status and reconnecting.
+6. **The rest.** Night vision, player killing, languages, several raids, resurrection sickness and the small rows above.
 
 **Rule for all steps:** follow the rules for new code in [online-play.md](online-play.md), so that a server can run it without a screen.
 
