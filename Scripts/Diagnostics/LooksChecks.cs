@@ -27,6 +27,7 @@ internal static class LooksChecks
         _ok = true;
         async Task Frames(int count) { for (int i = 0; i < count; i++) await game.ToSignal(game.GetTree(), SceneTree.SignalName.ProcessFrame); }
         Eyes(game);
+        Masks();
         var drawn = AbilityDatabase.All.Where(a => !GameIcons.SpellTable.ContainsKey(a.Id)).ToArray();
         GD.Print($"LOOKS still with a drawn symbol: {string.Join(", ", drawn.Select(a => a.Name).Distinct())}");
         Check(!drawn.Any(a => a.Kind != AbilityKind.Ability || a.HasFlag(CombatEngine.StrikeFlag) || a.Name is "Taunt" or "Track" or "Hide" or "Sneak" or "Mend" or "Melody"), "spells, songs and fighting skills have icons");
@@ -160,6 +161,27 @@ internal static class LooksChecks
         }
         GD.Print($"LOOKS {(_ok ? "passed" : "failed")}");
         return _ok;
+    }
+
+    private static void Masks()
+    {
+        // A rope across an orange picture, with an orange speck in the rope.
+        const int Side = 64;
+        byte[] Rope(byte alpha)
+        {
+            var picture = new byte[Side * Side * 4];
+            for (int i = 0; i < Side * Side; i++)
+            {
+                bool rope = i % Side is >= 28 and < 36 && i != 20 * Side + 31;
+                (picture[i * 4], picture[i * 4 + 1], picture[i * 4 + 2], picture[i * 4 + 3]) = rope ? ((byte)230, (byte)190, (byte)150, (byte)255) : ((byte)150, (byte)105, (byte)50, alpha);
+            }
+            return picture;
+        }
+        var orange = LostMasks.Of("tm_cazfrope")!.Value;
+        var solid = Rope(255);
+        float cut = LostMasks.Cut(solid, Side, Side, orange);
+        Check(MathF.Abs(cut - 56f / 64) < .001f && solid[3] == 0 && solid[(20 * Side + 31) * 4 + 3] == 255, "the background around a rope is cut out, and a speck in it stays");
+        Check(LostMasks.Cut(Rope(0), Side, Side, orange) == 0 && LostMasks.Of("tm_treebark") == null, "pictures that have their transparency are left alone");
     }
 
     private static void Eyes(GameplaySession game)

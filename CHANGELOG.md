@@ -1,5 +1,10 @@
 # EverQuest changelog
 
+## Unreleased — See-through pictures
+
+- The ropes over Crushbone's cooking pots no longer stand on an orange sheet. The same fault is mended on ladders, rugs, flags, chairs and bones in other zones.
+- See [pictures that lost their transparency](docs/reference/cutout-textures.md).
+
 ## Unreleased — Cast bar that moves
 
 - The cast bar has the name of the spell or song over it. Drag it anywhere, and pull its edges or corners to any width and height.
