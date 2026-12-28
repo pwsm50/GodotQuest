@@ -141,16 +141,25 @@ public partial class GameplaySession
     {
         if(Online==null) { if(BringBots(order,classes,null)) then(); return; }
         if(!_zoneKnown || IsShared && !HasCreatures) { Say(ChatKind.System,"The zone is still waking up. Try again in a moment."); return; }
+        if(BotHome() is not {} here || !float.IsFinite(here.Y)) { Say(ChatKind.System,NoGround); return; }
         // The server gives each an id and a name that nobody else there has.
         AskForBots(classes.Count,granted=>{ if(BringBots(order,classes,granted)) then(); });
     }
 
-    private bool BringBots(SummonOrder order,IReadOnlyList<ClassId> classes,IReadOnlyList<(ushort Id,string Name)>? granted)
+    private const string NoGround="Stand near solid ground to summon test players.";
+    /// <summary>Where they arrive. Without ground near the player, the height is not a number.</summary>
+    private Vector3? BotHome()
     {
-        if(_world.Player is not {} player) return false;
+        if(_world.Player is not {} player) return null;
         var home=player.GlobalPosition;
         home.Y=_world.ClosestFloor(home.X,home.Z,home.Y,4,float.NaN);
-        if(!float.IsFinite(home.Y)) { Say(ChatKind.System,"Stand near solid ground to summon test players."); return false; }
+        return home;
+    }
+
+    private bool BringBots(SummonOrder order,IReadOnlyList<ClassId> classes,IReadOnlyList<(ushort Id,string Name)>? granted)
+    {
+        if(BotHome() is not {} home) return false;
+        if(!float.IsFinite(home.Y)) { Say(ChatKind.System,NoGround); return false; }
         for(int i=0;i<classes.Count;i++) SpawnBot(home,classes[i],order.Gear,order.Level,granted?[i]??(0,BotNames[_bots.Count]));
         if(granted!=null) AnnounceBots(granted.Count);
         _bandsChanged=true;
