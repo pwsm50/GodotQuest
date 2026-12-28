@@ -24,7 +24,7 @@ public sealed class CharacterSave
 {
     public sealed record ClassLoadout(Dictionary<EquipSlot,string> Gear, string[] Bag,
         Dictionary<string,int> Skills, Dictionary<string,string> Abilities, HotbarSave[] Hotbars, string[] Gems, Inventory? Pack=null,
-        Dictionary<EquipSlot,int>? GearCounts=null, Dictionary<EquipSlot,int>? GearUsed=null);
+        Dictionary<EquipSlot,int>? GearCounts=null, Dictionary<EquipSlot,int>? GearUsed=null, AlternateSave? Alternate=null);
     public Dictionary<ClassId,ClassLoadout> ClassLoadouts { get; set; } = new();
 
     // Switching back must recover the exact learned abilities, equipment and assignments.
@@ -40,7 +40,8 @@ public sealed class CharacterSave
             Cooldowns.Clear();
             // The class keeps its normal hotbars. The debug set moves along to the next class.
             if (DebugAbilities) (Hotbars,OtherHotbars) = (OtherHotbars,Hotbars);
-            ClassLoadouts[Draft.Class] = new(Gear,Bag,Skills,Abilities,Hotbars,Gems,Pack,GearCounts,GearUsed);
+            ClassLoadouts[Draft.Class] = new(Gear,Bag,Skills,Abilities,Hotbars,Gems,Pack,GearCounts,GearUsed,Alternate);
+            Suspended = null;
             if (!ClassLoadouts.Remove(next.Class,out var loadout))
             {
                 var fresh = new CharacterState(next);
@@ -51,7 +52,7 @@ public sealed class CharacterSave
                 loadout = new(new(fresh.EquippedItemIds),fresh.Inventory.AllIds().ToArray(),new(fresh.Skills),
                     new(fresh.KnownAbilitySources),[],[]);
             }
-            (Gear,Bag,Skills,Abilities,Hotbars,Gems,Pack,GearCounts,GearUsed) = loadout;
+            (Gear,Bag,Skills,Abilities,Hotbars,Gems,Pack,GearCounts,GearUsed,Alternate) = loadout;
             if (DebugAbilities) (Hotbars,OtherHotbars) = (OtherHotbars,Hotbars);
             Hp = Mana = Endurance = int.MaxValue;
         }
@@ -115,6 +116,12 @@ public sealed class CharacterSave
     public float EffectTimer { get; set; }
     public PetState? Pet { get; set; }
     public Dictionary<string,float> Cooldowns { get; set; } = new();
+    /// <summary>When the cooldowns were noted, in seconds since 1970. They go on while nobody plays. Missing in older saves.</summary>
+    public long? CooldownsAt { get; set; }
+    /// <summary>Alternate advancement. Missing in older saves.</summary>
+    public AlternateSave? Alternate { get; set; }
+    /// <summary>A pet that was sent away for a while. Missing in older saves.</summary>
+    public PetState? Suspended { get; set; }
 
     public void Capture(WorldSession world)
     {
@@ -145,6 +152,9 @@ public sealed class CharacterSave
         EffectTimer = c.EffectTimer;
         Pet = game.Combat.Pet is { IsAlive:true } pet ? pet : null;
         Cooldowns = game.Combat.SnapshotCooldowns();
+        CooldownsAt = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        Alternate = c.Alternate.Snapshot();
+        Suspended = game.Combat.SuspendedPet;
         Pack = c.Inventory;
         Bag = Pack.AllIds().ToArray();
         Bank = c.Vault.Stamped();
@@ -192,7 +202,9 @@ public sealed class CharacterSave
         g.Loot.Restore(ZoneLoot.GetValueOrDefault(world.ZoneCode)??[],LootRules);
         g.Graves.Restore(Corpses);
         yield return "corpses";
-        g.Combat.RestoreCompanionAndCooldowns(Pet,Cooldowns);
+        long passed = CooldownsAt is { } noted ? Math.Max(0, DateTimeOffset.UtcNow.ToUnixTimeSeconds() - noted) : 0;
+        g.Combat.RestoreCompanionAndCooldowns(Pet,Cooldowns.ToDictionary(c=>c.Key,c=>c.Value - passed));
+        g.Combat.SuspendedPet = Suspended;
         g.Content.Quests.Restore(g.Content.Zone, this);
         g.ActionBar.Restore(Hotbars,Gems);
         yield return "hotbars";

@@ -25,18 +25,114 @@ public sealed partial class CombatEngine
         return Math.Clamp(index * 20 / average, 0, 19) + 1;
     }
 
+    /// <summary>Strength is behind every blow by hand. What flies goes by dexterity.</summary>
     private int PlayerOffense(string skillId)
-        => Math.Max(1, _player.GetSkill(skillId) + _player.AttackBonus + Math.Max(0, Math.Min(255, _player.GetStat(StatId.Strength)) * 2 - 150) / 3);
+    {
+        bool flies = skillId is SkillDatabase.Archery or SkillDatabase.Throwing;
+        int stat = Math.Min(255, _player.GetStat(flies ? StatId.Dexterity : StatId.Strength));
+        int offense = _player.GetSkill(skillId) + _player.AttackBonus + Math.Max(0, stat * 2 - 150) / 3;
+        if (skillId == SkillDatabase.Archery && _player is { Class: ClassId.Ranger, Level: > 54 }) offense += _player.Level * 4 - 216;
+        return Math.Max(1, offense);
+    }
 
-    /// <summary>One landed weapon blow: a tenth of the weapon's damage up to twice as much, sometimes a little more.</summary>
-    private int PlayerBlow(CombatMob mob, string skillId, int weaponDamage)
+    /// <summary>One landed blow: a tenth of the weapon's damage up to twice as much, often a little more, and sometimes a critical hit.</summary>
+    /// <param name="bonus">Damage on top that luck does not multiply.</param>
+    /// <param name="least">What even the weakest blow does.</param>
+    private int PlayerBlow(CombatMob mob, string skillId, int weaponDamage, int bonus = 0, int least = 1)
     {
         int offense = PlayerOffense(skillId);
         int damage = Math.Max(1, (RollBlow(offense, mob.Mitigation) * weaponDamage + 5) / 10);
+        var (chance, most, minus) = ExtraBlow();
+        if (_rng.Next(100) < chance) damage = damage * Math.Min(most, 100 + _rng.Next(Math.Max(10, (offense - minus) / 2) + 1)) / 100;
+        if (_player.Level >= 55 && SkillDatabase.IsFighter(_player.Class) && skillId != SkillDatabase.Archery) damage++;
+        damage = Critical(mob, skillId, Math.Max(least, damage)) + bonus;
+        if (ActiveDiscipline is not { } style) return damage;
+        damage += damage * style.Dealt / 100;
+        return Math.Max(1, Math.Max(damage, style.LeastTimesBase * weaponDamage));
+    }
+
+    /// <summary>How often a blow lands harder than the weapon alone, how hard at most, and how much offense it takes. Practice shows from level 51.</summary>
+    private (int Chance, int Most, int Minus) ExtraBlow()
+    {
+        int level = _player.Level;
         bool monk = _player.Class == ClassId.Monk;
-        if (_rng.Next(100) >= (monk ? 65 : 51)) return damage;
-        int extra = _rng.Next(Math.Max(10, (offense - (monk ? 80 : 105)) / 2) + 1);
-        return damage * Math.Min(monk ? 245 : 210, 100 + extra) / 100;
+        return monk && level >= 65 ? (83, 300, 50) : level >= (monk ? 63 : 65) ? (81, 295, 55) : level >= (monk ? 60 : 63) ? (79, 290, 60)
+            : level >= (monk ? 56 : 60) ? (77, 285, 65) : level >= 56 ? (72, 265, 70) : monk || level >= 51 ? (65, 245, 80) : (51, 210, 105);
+    }
+
+    /// <summary>Percent. Warriors land critical hits from level 12, rangers with a bow from 17, and rogues with thrown weapons.</summary>
+    private float CritChance(CombatMob mob, string skillId)
+    {
+        Discipline? style = ActiveDiscipline;
+        if (style?.NeverCrits == true) return 0f;
+        if (style?.AlwaysCrits == true) return 100f;
+        int dexterity = _player.GetStat(StatId.Dexterity), level = _player.Level;
+        float sure = Math.Min(255, dexterity), beyond = Math.Max(0, dexterity - 255) / 400f, chance = 0f;
+        if (_player.Class == ClassId.Warrior && level >= 12) chance = .5f + sure / 90f + beyond;
+        else if (_player.Class == ClassId.Ranger && level >= 17 && skillId == SkillDatabase.Archery) chance = 1.35f + sure / 34f + beyond * 2f;
+        else if (ThrowsDeadly(skillId)) chance = 25f;
+        return style?.SlaysUndead == true && mob.IsUndead ? Math.Max(2f, chance) : chance;
+    }
+
+    private bool ThrowsDeadly(string skillId) => _player.Class == ClassId.Rogue && skillId == SkillDatabase.Throwing && _player.GetSkill(skillId) >= 65;
+
+    private int Critical(CombatMob mob, string skillId, int damage)
+    {
+        bool holy = ActiveDiscipline?.SlaysUndead == true && mob.IsUndead;
+        if (holy && Roll(17))
+        {
+            damage = (damage + 6) * 140 / 100;
+            Message?.Invoke($"Your holy blade cleanses {mob.Name}! ({damage})");
+            return damage;
+        }
+        if (_rng.NextSingle() * 100f >= CritChance(mob, skillId)) return damage;
+        bool cripples = _berserk || holy && Roll(20);
+        damage = (damage * (cripples ? 29 : 17) + 5) / 10 + (cripples ? 10 : 8);
+        bool deadly = ThrowsDeadly(skillId) && Roll(80) && IsBehind(mob);
+        if (deadly) damage *= 2;
+        Message?.Invoke(deadly ? $"You score a deadly strike! ({damage})" : cripples ? $"You land a crippling blow! ({damage})" : $"You score a critical hit! ({damage})");
+        return damage;
+    }
+
+    private bool _berserk;
+
+    /// <summary>A badly hurt warrior fights in a frenzy until enough of the wounds are healed.</summary>
+    private void WatchFrenzy()
+    {
+        if (_player.Class != ClassId.Warrior || _player.Level < 12) { _berserk = false; return; }
+        bool now = _player.IsAlive && _player.Hp * 100 < _player.MaxHp * (_berserk ? 45 : 35);
+        if (now == _berserk) return;
+        _berserk = now;
+        if (_player.IsAlive) Message?.Invoke(now ? "You go into a berserker frenzy!" : "You are no longer berserk.");
+    }
+
+    /// <summary>How likely a swing is to find a creature that does nothing about it.</summary>
+    private float PlayerHitChance(CombatMob mob, string skillId)
+    {
+        int cap = SkillDatabase.GetCap(_player, skillId);
+        float skillFactor = cap > 0 ? Math.Clamp((float)_player.GetSkill(skillId) / cap, 0f, 1.2f) : 0.5f;
+        float chance = Math.Clamp(0.52f + (skillFactor - 0.5f) * 0.34f + (_player.GetStat(StatId.Dexterity) - 75) * 0.0025f - (mob.Level - _player.Level) * 0.035f, 0.2f, 0.95f);
+        if (ActiveDiscipline is not { } style) return chance;
+        return style.AlwaysHits ? 1f : Math.Min(1f, chance * (1f + (style.Aim + (skillId == SkillDatabase.Archery ? style.ArcheryAim : 0)) / 100f));
+    }
+
+    /// <summary>Whether a blow gets through: aimed well, not turned aside, and with something that can hurt the creature.</summary>
+    private bool BlowLands(CombatMob mob, string skillId, EquipSlot with, bool ranged = false, bool practices = true)
+    {
+        if (practices) RollSkillUp(skillId);
+        bool hit = _rng.NextDouble() <= PlayerHitChance(mob, skillId);
+        if (hit && MobAvoids(mob, IsBehind(mob), ranged) is { } avoided)
+        {
+            hit = false;
+            Message?.Invoke($"{mob.Name} {avoided} your attack!");
+            if (avoided == "ripostes") MobAttacksPlayer(mob);
+            if (!_player.IsAlive) return false;
+        }
+        if (!hit) { CombatText?.Invoke(mob, "Miss", 0); return false; }
+        if (!IsImmuneToMelee(mob, with)) return true;
+        Anger(mob);
+        Message?.Invoke($"Your {(with is EquipSlot.MainHand or EquipSlot.OffHand or EquipSlot.Range ? "weapon" : "blow")} has no effect on {mob.Name}.");
+        return false;
     }
 
     /// <summary>What fighters add to every main hand blow from level 28. Heavy two-handed weapons add more.</summary>
@@ -65,10 +161,15 @@ public sealed partial class CombatEngine
     {
         if (!mob.IsAlive || !_player.IsAlive || !SkillDatabase.IsUsable(_player, SkillDatabase.DoubleAttack)) return;
         if (hand == EquipSlot.MainHand) RollSkillUp(SkillDatabase.DoubleAttack);
-        int skill = _player.GetSkill(SkillDatabase.DoubleAttack);
-        if (hand == EquipSlot.OffHand && skill < 150) return;
-        if (_rng.Next(500) < skill + _player.Level) PlayerMeleeSwing(mob, hand);
+        bool always = ActiveDiscipline?.AlwaysDoubles == true;
+        if (hand == EquipSlot.OffHand && !always && _player.GetSkill(SkillDatabase.DoubleAttack) < 150) return;
+        if (always || _rng.Next(500) < DoubleAttackChance) PlayerMeleeSwing(mob, hand);
     }
+
+    /// <summary>Out of 500.</summary>
+    private int DoubleAttackChance => _player.GetSkill(SkillDatabase.DoubleAttack) is > 0 and int skill ? skill + _player.Level : 0;
+    /// <summary>Out of 400.</summary>
+    private int DualWieldChance => ActiveDiscipline?.AlwaysDualWields == true ? 400 : _player.GetSkill(SkillDatabase.DualWield) + _player.Level;
 
     /// <summary>A blow from a guard or a pet, between its lowest and highest damage.</summary>
     private int CreatureBlow(int level, int min, int max, CombatMob mob, int strength = 0)

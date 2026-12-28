@@ -19,7 +19,7 @@ What EverQuest had, what this game has, and what is left to build. Written 2026-
 | Zones and creatures | 174 of 176 zones can be reached, 97 later zones have about 25,500 places to spawn | No pathfinding; little of it seen on screen yet |
 | Mob combat | Classes, spells, fleeing, calling friends, raid bosses of every expansion | About 95 later bosses fight without their special parts; bards have no songs |
 | Player combat | Melee, spells, stacking, resists, fizzles, resting | No defensive skills, melee abilities do not grow, no ranged attacks |
-| Classes | 14 playable races, 15 classes, 2,148 class spells to level 65 | Pets have no body or orders; several class skills do nothing; no alternate advancement |
+| Classes | 14 playable races, 15 classes, 2,148 class spells to level 65 | Pets have no body or orders; several class skills do nothing |
 | Death | Items stay on a corpse, experience debt, bind points, resurrection, consent, falls and drowning | Little |
 | Items | About 26,900 items, loot, merchants, effects, bags | Few item rules enforced |
 | Quests and factions | 5,548 quest scripts and 508 factions through Planes of Power | Nobody has played the scripted battles; no planar flags |
@@ -56,7 +56,7 @@ Do not "fix" these.
 | **Consider.** It shows the exact level and hit points, where EverQuest only gave a colour and a sentence. Light blue came in November 2001. | stand-in | S | Classic | Paul's taste |
 | **Attack stamina.** The endurance bar exists, but swinging does not tire you. | partial | S | Classic | Food and drink |
 | **Disciplines.** Levels 51 to 65 are playable without them. | missing | M | Kunark | None |
-| **Alternate advancement.** Points, the window and the abilities of all classes. | missing | XL | Luclin | None |
+| **Alternate advancement.** The abilities that improve pets, roots, charms and some class skills. | partial | S | Luclin | Pets, class skills |
 | **City guards you can attack**, with stats, loot, experience and faction hits of their own. | in progress | M | Classic | None |
 
 ## 2. Classes, spells and pets
@@ -148,7 +148,7 @@ Done: the headless server, accounts, the server list, shared creatures, doors, c
 | **Test players on a server.** They only work in the private world. | missing | L | None |
 | **More than one raid at a time.** | missing | S | None |
 | **Friends, ignore, away, looking for group and zone chat.** | missing | S | None |
-| **Duels and player killing** through the Priest of Discord. | missing | M | None |
+| **Player killing** through the Priest of Discord. Duels work. | missing | M | None |
 | **Languages.** Everyone understands everything. | missing | S | None |
 | **Server list with status**, reconnecting after a drop, ban. | missing | S | None |
 
@@ -183,7 +183,7 @@ Claude's proposal. Paul has not ranked it. Each step can be played when it is do
 4. **Build the economy.** Item rules, light.
 5. **Improve creatures and travel.** Pathfinding, traps, creature spells, sailing boats.
 6. **Play together.** Gear and pets of others, guilds, test players on a server.
-7. **The late game.** Alternate advancement, boss fights, planar flags, mounts, the Bazaar.
+7. **The late game.** Boss fights, planar flags, mounts, the Bazaar. Alternate advancement is there.
 8. **Finish and test.** Ambience, everyday commands, then play zones, raids and quests and fix what breaks.
 
 **Rule for all steps:** follow the rules for new code in [online-play.md](online-play.md), so that a server can run it without a screen.

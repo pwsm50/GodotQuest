@@ -76,6 +76,9 @@ public partial class ContentWorldRenderer
 
     internal string WornMeshes(string id) => _actors[id].Armor is { } armor ? $"{armor.Count} surfaces, {armor.Missing} missing {armor.Meshes}" : "";
 
+    /// <summary>A loose copy of something that can be held, or null without a model for it.</summary>
+    internal Node3D? HeldModel(string code) => code == "" ? null : _models.Held(code);
+
     /// <summary>The models in a creature's hands, the main hand first.</summary>
     internal string[] InHands(string id) => _actors[id].InHands
         .Select(a => $"{a.BoneName}:{a.GetChild(0).GetMeta("eq_code").AsString()}").ToArray();

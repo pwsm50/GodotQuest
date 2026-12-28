@@ -57,6 +57,7 @@ public partial class GameplaySession : Node
     public ActionBarUI ActionBar { get; private set; } = null!;
     public DialogOverlay Dialog { get; private set; } = null!;
     public QuestJournalUI Journal { get; private set; } = null!;
+    internal AlternateWindow Alternate { get; private set; } = null!;
     internal LootLedger Loot {get;private set;}=null!;
     internal LootWindow LootPanel {get;private set;}=null!;
     public SpellVendorUI Vendor { get; private set; } = null!;
@@ -248,6 +249,7 @@ public partial class GameplaySession : Node
             LootPanel.OpenForKill();
         };
         SetupCrafting();
+        AddChild(Alternate = new AlternateWindow(Character, () => Escape.DebugEnabled));
         SetupGathering();
         Sheet.OpenLoot+=()=>LootPanel.Open();
         Sheet.InventoryChanged+=()=>{
@@ -289,6 +291,7 @@ public partial class GameplaySession : Node
         Feedback = new CombatFeedback(_world,this);
         AddChild(Feedback);
         AddChild(Sounds = new CombatSounds(_world, this));
+        AddChild(new Missiles(_world, this));
         yield return "sounds";
         WireEvents();
         WireTracking();
@@ -390,8 +393,8 @@ public partial class GameplaySession : Node
         {
             if(mob!=null && !Combat.ShowsText(mob)) return;
             string subject=mob?.Name ?? (kind=="Pet" ? "Your pet" : Character.Name);
-            // A resisted spell has its own message.
-            if (kind=="Resist") return;
+            // A resisted spell has its own message, and so has a blow turned aside.
+            if (kind=="Resist" || CombatEngine.IsAvoidance(kind)) return;
             Say(ChatKind.Combat,kind=="Miss" ? $"Attack missed {subject}." : kind=="Absorbed" ? $"A rune protects {subject}." : $"{subject} · {kind} {value:+#;-#;0}");
         };
         Content.DialogChanged += () =>
@@ -420,7 +423,7 @@ public partial class GameplaySession : Node
         Combat.PlayerSwung += _ => _world.Player?.PlayOneShot(AvatarAnimState.Attack);
         Combat.AbilityCast += ability =>
         {
-            if (ability.Kind == AbilityKind.Ability && ability.DamageMax > 0f) _world.Player?.PlayOneShot(AvatarAnimState.Attack);
+            if (ability.IsAttack || ability.IsShot) _world.Player?.PlayOneShot(ability.IsShot ? AvatarAnimState.Ranged : AvatarAnimState.Attack);
         };
         Combat.CombatText += (mob, kind, value) =>
         {
@@ -630,7 +633,7 @@ public partial class GameplaySession : Node
         TargetingSelf = self;
         Combat.AllyTarget = _bots.FirstOrDefault(b => b.Actor == npc)?.Engine ?? (PersonAt(npc) is { } person ? FriendOf(person) : null);
         if (Actors != null) Actors.SetTarget(npc, self ? _world.Player : null);
-        if (npc != null && npc.Def.IsAttackable && _combatMobs.TryGetValue(npc.Def.Id, out CombatMob? mob) && mob.IsAlive)
+        if (npc != null && npc.Def.IsAttackable && MobAt(npc) is { IsAlive: true } mob)
         {
             Combat.SetTarget(mob);
         }
@@ -696,8 +699,7 @@ public partial class GameplaySession : Node
 
     private void UpdateTargetFrame()
     {
-        CombatMob? mob = null;
-        if (Target is { IsAlive:true }) _combatMobs.TryGetValue(Target.Id,out mob);
+        CombatMob? mob = Target is { IsAlive:true } ? MobAt(Target) : null;
         var bot=_bots.FirstOrDefault(b=>b.Actor==Target);
         _world.Hud.UpdateTargets(Target,mob,Combat,Actors,TargetingSelf,bot?.State);
     }
@@ -733,6 +735,7 @@ public partial class GameplaySession : Node
             case GameAction.CharacterSheet: Sheet.Toggle(); return true;
             case GameAction.SpellBook: SpellBook.Toggle(); return true;
             case GameAction.Journal: Journal.Toggle(); return true;
+            case GameAction.Advancement: Alternate.Toggle(); return true;
         }
         if (!CanUseWorldInput()) return false;
         switch (action)
@@ -1005,6 +1008,7 @@ public partial class GameplaySession : Node
         {
             var windows = new (bool Open,int Layer,Action Close)[] {
                 (_craft.Visible,_craft.Layer,_craft.Close),
+                (Alternate.Visible,Alternate.Layer,Alternate.Close),
                 (Trading?.Visible==true,25,LeaveTrade),
                 (Bank.Visible,Bank.Layer,CloseBank),
                 (LootPanel.Visible,LootPanel.Layer,LootPanel.Close),
@@ -1042,7 +1046,7 @@ public partial class GameplaySession : Node
             return;
         }
         if (!Target.Def.IsAttackable && !TurnOn(Target)) return;
-        if (!_combatMobs.TryGetValue(Target.Def.Id, out CombatMob? mob) || !mob.IsAlive)
+        if (MobAt(Target) is not { IsAlive: true } mob)
         {
             ShowMessage("Your target is already dead.");
             return;

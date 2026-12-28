@@ -29,6 +29,7 @@ public partial class GameplaySession
         Combat.IsAlly=engine=>Parties.Allied(engine.Player);
         Combat.Sharers=()=>Parties.InRaid(Character) ? Parties.Raiders.Count() : Parties.Own?.Members.Count??1;
         Combat.Group=()=>GroupOf(Character);
+        Combat.Everyone=()=>_bots.Select(b=>b.Engine).Concat(_peers.Values.Select(p=>p.Engine));
         Combat.OtherHit+=ShowOtherHit;
         Combat.AllyReached+=ShowAlly;
         Loot.Wallet=c=>_bots.FirstOrDefault(b=>b.State==c)?.Engine;
@@ -57,7 +58,7 @@ public partial class GameplaySession
         List<(string,Action)> rows=[];
         if(member==null) return rows;
         if(member==Character) return _partyUi.MemberActions(member);
-        if(PeerOf(member) is {} peer) { rows.Add(("Trade",()=>TradeWith(peer.Actor))); rows.AddRange(GuildActions(peer)); }
+        if(PeerOf(member) is {} peer) { rows.Add(("Trade",()=>TradeWith(peer.Actor))); rows.Add(("Duel",()=>DuelWith(peer.Actor))); rows.AddRange(GuildActions(peer)); }
         if(Parties.Of(member)==null && (Parties.Own==null || Parties.Own.Leader==Character) &&
             (!Parties.InRaid(member) || Parties.InRaid(Character)))
             rows.Add(("Invite to group",()=>Parties.Invite(Character,member)));

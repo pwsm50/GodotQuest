@@ -57,6 +57,7 @@ public partial class GameplaySession
         ShareTrades(net);
         ShareGraves(net);
         ShareGuilds(net);
+        ShareDuels(net);
         if (_world.Player != null) _world.Player.Gestured += SendGesture;
         TreeExiting += GoOffline;
     }
@@ -103,6 +104,7 @@ public partial class GameplaySession
         }
         TickFarParties(dt);
         TickTrade();
+        TickDuel(dt);
         TickGraves();
         _sendIn -= dt;
         _sinceMove += dt;
@@ -142,7 +144,8 @@ public partial class GameplaySession
         var (model, size) = IllusionBody(look.Illusion, (GenderId)look.Gender) ?? (race.ModelCode((GenderId)look.Gender), ClassicHeights.GetHeightFeet((RaceId)look.Race));
         var actor = new SpawnedNpc
         {
-            Def = new NpcDef { Id = PeerPrefix + id, Name = look.Name, Kind = NpcKind.Npc, ModelCode = model, HeightFeet = size, Level = look.Level, MaxHp = 100, Face = look.Illusion == 0 ? look.Face : 0 },
+            Def = new NpcDef { Id = PeerPrefix + id, Name = look.Name, Kind = NpcKind.Npc, ModelCode = model, HeightFeet = size, Level = look.Level, MaxHp = 100, Face = look.Illusion == 0 ? look.Face : 0,
+                IsAttackable = Combat.Foe?.DefId == PeerPrefix + id },
             CurrentHp = move.Health, IsPlayer = true, Gear = new(look.Gear, look.Face), Guild = look.Guild,
         };
         if (old != null)
@@ -159,6 +162,7 @@ public partial class GameplaySession
 
     private void RemovePeer(ushort id)
     {
+        if (_foeId == id) EndDuel();
         if (!_peers.Remove(id, out var peer)) return;
         if (Target == peer.Actor) SelectTarget(null);
         Actors.RemoveTestPlayer(peer.Actor.Id);

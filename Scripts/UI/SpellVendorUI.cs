@@ -354,7 +354,7 @@ public partial class SpellVendorUI : CanvasLayer
     private static string GoodsLine(ItemDef item)
     {
         var parts = new List<string> { item.ItemType };
-        if (item.WeaponDamage > 0) parts.Add($"{item.WeaponDamage} damage / {item.WeaponDelay} delay");
+        if (item.WeaponDamage > 0) parts.Add(item.WeaponDelay > 0 ? $"{item.WeaponDamage} damage / {item.WeaponDelay} delay" : $"{item.WeaponDamage} damage");
         if (item.BagSlots > 0) parts.Add($"{item.BagSlots} slots");
         parts.AddRange(item.Stats.Where(s => s.Value != 0).Select(s => $"{s.Key} {s.Value:+0;-0}"));
         if (item.AllowedClasses.Count > 0) parts.Add(string.Join(", ", item.AllowedClasses.Select(DisplayClass)));

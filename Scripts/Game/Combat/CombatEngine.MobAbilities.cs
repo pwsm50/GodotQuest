@@ -81,6 +81,8 @@ public sealed partial class CombatMob
     public int Resist(ResistType type)
     {
         int total = Profile.Resists.GetValueOrDefault(type);
+        // A player's game has added it all up.
+        if (IsDuelist) return total;
         foreach (ActiveEffect effect in Effects) total += effect.ResistModifiers.GetValueOrDefault(CombatEngine.ResistCode(type));
         return total;
     }
@@ -330,6 +332,12 @@ public sealed partial class CombatEngine
         }
 
         if (_player.IsInvulnerable) { Message?.Invoke($"The {spell.Name} spell cannot reach you."); return false; }
+        if (ActiveDiscipline is { StopsSpells: true } && !spell.IsBeneficial)
+        {
+            Message?.Invoke($"You resist the {spell.Name} spell!");
+            CombatText?.Invoke(null, "Resist", 0);
+            return false;
+        }
         int strength = SpellStrength(spell.Resist, PlayerResist(spell.Resist), mob.Level, _player.Level, spell.ResistAdjust + resistAdjust, spell.IsDirectDamage, targetIsPlayer: true, spell.IsLifetap);
         if (strength <= 0)
         {
@@ -386,6 +394,11 @@ public sealed partial class CombatEngine
         }
         ThrowPlayer(mob, spell);
         ActiveEffect? lasting = SpellEffects.Build(spell, mob.Level, _player.Level, onPlayer: true, _rng);
+        if (lasting is { IsFear: true } && ActiveDiscipline is { StopsFear: true })
+        {
+            lasting.IsFear = false;
+            Message?.Invoke("You are not afraid.");
+        }
         if (lasting != null)
         {
             _player.AddEffect(lasting);
@@ -437,7 +450,7 @@ public sealed partial class CombatEngine
 
     private void DispelPlayer(int strength)
     {
-        ActiveEffect? buff = _player.ActiveEffects.FirstOrDefault(e => !e.IsDebuff && !e.IsPermanent && !e.Id.StartsWith("song:", StringComparison.Ordinal));
+        ActiveEffect? buff = _player.ActiveEffects.FirstOrDefault(e => !e.IsDebuff && !e.IsPermanent && Discipline.Of(e.Id) == null && !e.Id.StartsWith("song:", StringComparison.Ordinal));
         if (buff == null || !Roll(50 + strength * 5)) return;
         _player.RemoveEffect(buff.Id);
         Message?.Invoke($"{buff.Name} fades.");
@@ -606,16 +619,18 @@ public sealed partial class CombatEngine
     }
 
     /// <summary>How the mob keeps a melee swing off itself, or null when the swing goes through.</summary>
-    private string? MobAvoids(CombatMob mob, bool fromBehind)
+    private string? MobAvoids(CombatMob mob, bool fromBehind, bool ranged = false)
     {
         if (fromBehind || mob.IsControlled || mob.Casting != null) return null;
-        if (mob.IsEnraged) return "ripostes";
+        // Nobody ripostes an arrow, nor someone who ripostes everything.
+        bool ripostes = !ranged && ActiveDiscipline?.AlwaysRipostes != true;
+        if (mob.IsEnraged && ripostes) return "ripostes";
         ClassId cls = mob.Profile.Class;
         bool fighter = cls is ClassId.Warrior or ClassId.Paladin or ClassId.ShadowKnight or ClassId.Ranger or ClassId.Rogue or ClassId.Bard;
         bool Skilled(int from, int cap, int divisor) => mob.Skill(from, cap) is > 0 and int skill && Roll((skill + 100) / divisor);
         if (cls == ClassId.Monk && Skilled(12, 210, 25)) return "blocks";
-        if (fighter && Skilled(7, 225, 50)) return "parries";
-        if ((fighter || cls == ClassId.Monk) && Skilled(12, 225, 55)) return "ripostes";
+        if (fighter && !ranged && Skilled(7, 225, 50)) return "parries";
+        if (ripostes && (fighter || cls == ClassId.Monk) && Skilled(12, 225, 55)) return "ripostes";
         if (Skilled(11, cls == ClassId.Monk ? 230 : 190, 45)) return "dodges";
         return null;
     }
@@ -637,6 +652,8 @@ public sealed partial class CombatEngine
     private bool IsMagicalIn(EquipSlot hand)
     {
         ItemDef? weapon = _player.GetEquippedItem(hand);
+        // A shield, or boots for a kick, count by themselves.
+        if (hand is EquipSlot.OffHand or EquipSlot.Feet && weapon is { IsWeapon: false, IsMagic: true }) return true;
         if (_player.HasMagicHands) return true;
         if (weapon is { IsWeapon: true } && (weapon.IsMagic || weapon.WeaponSkill != "Hand to Hand")) return weapon.IsMagic;
         if (_player.Class is ClassId.Monk or ClassId.Beastlord && _player.Level >= 30) return true;
@@ -677,7 +694,7 @@ public sealed partial class CombatEngine
         }
         if (mob.Profile.Resists.Count == 0) return 100;
         int strength = SpellStrength(ability.Resist, mob.Resist(ability.Resist), _player.Level, mob.Level, ability.HealMax > 0f ? -200 : 0,
-            ability.DamageMax > 0f, targetIsPlayer: false);
+            ability.DamageMax > 0f, targetIsPlayer: mob.IsDuelist);
         if (strength > 0) return strength;
         Anger(mob);
         Message?.Invoke($"{mob.Name} resisted your {ability.Name}!");

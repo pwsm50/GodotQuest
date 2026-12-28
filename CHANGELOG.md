@@ -1,5 +1,12 @@
 # EverQuest changelog
 
+## Unreleased — Alternate advancement
+
+- From level 51 a share of your experience can go to points instead of the next level, once Luclin is open. The points buy 210 abilities of EverQuest, from more strength to Divine Arbitration. Planes of Power adds its own.
+- N or /aa opens the window. In Debug Mode it also hands out points.
+- Attributes stop at 255, unless Planar Power raises that.
+- See [alternate advancement](docs/reference/alternate-advancement.md).
+
 ## Unreleased — Corpses of players show their gear
 
 - Your corpse wears and holds what you died in: armor, helmet, robe, weapon and shield. What you take back no longer shows. Corpses that lie there already are dressed too.
@@ -29,12 +36,13 @@
 - 571 more people are now guards, such as the bashers of Grobb, the bouncers of Oggok, the troopers of Cabilis and the clockworks of Ak'Anon.
 - See [guards](docs/reference/guards.md).
 
-## Unreleased — Guilds, and what others wear
+## Unreleased — Guilds, duels, and what others wear
 
 - Players on a server can found a guild with `/guildcreate`, invite others, make officers, and set a message of the day. The guild shows under the name and in `/who`, and `/gu` reaches it in every zone.
 - Other players show with their armor, weapons, face and illusion instead of a plain body.
+- Players can duel: `/duel` or the menu of the target frame. The loser is left with one point of health and loses nothing.
 - Server and players have to update together.
-- See [guilds](docs/reference/online.md#guilds).
+- See [guilds](docs/reference/online.md#guilds) and [duels](docs/reference/online.md#duels).
 
 ## Unreleased — EverQuest's own numbers for every spell
 

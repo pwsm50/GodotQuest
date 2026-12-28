@@ -205,12 +205,12 @@ public partial class GameplaySession
         bool pulse = false;
         switch (kind)
         {
-            case AidKind.Heal: friend.HealFriend(Combat, ability, Math.Clamp(r.ReadInt32(), 0, 100_000)); break;
+            case AidKind.Heal: Combat.HealedBy(friend, ability, Math.Clamp(r.ReadInt32(), -100_000, 100_000)); break;
             case AidKind.Effect: friend.StrengthenFriend(Combat, ability, SharedZone.ReadEffect(r)); break;
             case AidKind.Spell:
                 float power = Math.Clamp(r.ReadFinite(), 0f, 10f);
                 pulse = r.ReadBoolean();
-                Combat.LandFrom(friend, ability, power, pulse, Math.Clamp(r.ReadInt32(), 0, 200), Math.Clamp(r.ReadInt32(), 0, 200));
+                Combat.LandFrom(friend, ability, power, pulse, Math.Clamp(r.ReadInt32(), 0, 400), Math.Clamp(r.ReadInt32(), 0, 200));
                 break;
         }
         if (!pulse) ShowAlly(ability, Combat);

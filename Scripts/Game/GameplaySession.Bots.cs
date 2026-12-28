@@ -175,7 +175,9 @@ public partial class GameplaySession
             Feedback.Play(spell,mob??Stand(bot),cast);
         };
         engine.AllyReached+=ShowAlly;
-        engine.AbilityCast+=ability=>{ if(Notable(bot,null)) Nearby(actor,ChatKind.Combat,$"{actor.Name} {(ability.IsSong?"sings":ability.IsSpell?"casts":"uses")} {ability.Name}."); };
+        engine.AbilityCast+=ability=>{
+            if(ability.IsAttack || ability.IsShot) Actors.PlayOneShot(actor.Id,ability.IsShot?AvatarAnimState.Ranged:AvatarAnimState.Attack);
+            if(Notable(bot,null)) Nearby(actor,ChatKind.Combat,$"{actor.Name} {(ability.IsSong?"sings":ability.IsSpell?"casts":"uses")} {ability.Name}."); };
         engine.RaidShout+=ShowRaidShout;
         engine.PlayerSummoned+=mob=>Place(actor,new Vector3(mob.X,mob.Y,mob.Z));
         engine.PlayerThrown+=(mob,outward,_)=>{
