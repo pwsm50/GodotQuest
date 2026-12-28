@@ -956,6 +956,9 @@ internal static class OnlineChecks
             Check(shown.LevelText == $"Level {prey.Def.Level}" && fixedOne.Def.Level == usual, "and back");
         }
         else Check(false, "a creature without a spawn point");
+        game.SelectTarget(game.OtherPlayers.Single());
+        Check(game.TargetFrameForTest.LevelText == $"Level {game.OtherPlayers.Single().Def.Level}", "the target window shows another player's level");
+        game.SelectTarget(prey);
 
         // The first one joins in and takes it over.
         game.Combat.Anger(mob, 500);
@@ -1469,7 +1472,6 @@ internal static class OnlineChecks
         await Wait(.6);
         game.SelectTarget(game.OtherPlayers.Single());
         Check(game.Combat.AllyTarget != null, "a player can be the target of helpful spells");
-        Check(game.TargetFrameForTest.LevelText == $"Level {game.OtherPlayers.Single().Def.Level}", "the target window shows another player's level");
         var strong = AbilityDatabase.Get("cleric_aegolism")!;
         int low = game.OtherPlayers.Single().Def.Level;
         Check(game.Combat.AllyTarget!.Player.Level == low && CombatEngine.Overpowers(strong, low) == low < 45, $"their level {low} decides whether strong buffs take hold");
