@@ -160,8 +160,9 @@ public partial class CharacterSheetUI : CanvasLayer
             _worn[slot] = (null, Icon(b, icon, 0, 0, 108, tone));
             Txt(p, ItemDatabase.SlotDisplayName(slot).ToUpperInvariant(), x - 17, y + 110, 142, 34, 17, Muted, align: Center, space: 2);
             _wornCounts[slot] = new StackBadge(b, 108);
-            HoverCard.Attach(b, () => !IsCarrying && _character.GetEquippedItem(slot) is { } item
-                ? ItemCards.For(_character, item, new InventoryItem { Id = item.Id, Count = _character.EquippedCount(slot), Used = _character.EquippedUsed(slot) }, compare: false) : []);
+            HoverCard.Attach(b, () => IsCarrying ? [] : DescribeWorn(slot));
+            // Beside the button and not in it, because an empty slot is dimmed with everything in it.
+            if (slot == EquipSlot.Head) _helmetLight = Box(p, x + 108 - LightSide - 7, y + 108 - LightSide - 7, LightSide, LightSide);
             BindGear(b, slot);
         }
         Box(p, 930, 196, 856, 1298);
@@ -224,9 +225,34 @@ public partial class CharacterSheetUI : CanvasLayer
             _worn[slot] = (item?.Id, Icon(b, symbol, 0, 0, 108, tone));
         }
         _wornIcons = GameIcons.Version;
+        _helmetLight.AddThemeStyleboxOverride("panel", c.HidesHelmet ? Unlit : Lit);
         UpdateBag();
         UpdateMelody();
         _doll.SetCharacter(c, _assetsRoot);
+    }
+
+    private const int LightSide = 16;
+    private Panel _helmetLight = null!;
+    internal Panel HelmetLightForTest => _helmetLight;
+    // Lit while the helmet shows, dark while it is hidden.
+    private static readonly StyleBoxFlat Lit = Lamp("ffd766", "fff3c4", glow: 7), Unlit = Lamp("14161c", "6a6152", glow: 0);
+
+    private static StyleBoxFlat Lamp(string fill, string edge, int glow)
+    {
+        var lamp = Style(fill, edge, LightSide / 2);
+        (lamp.ShadowColor, lamp.ShadowSize) = (new Color(fill) with { A = .45f }, glow);
+        return lamp;
+    }
+
+    private Card[] DescribeWorn(EquipSlot slot)
+    {
+        string? click = slot != EquipSlot.Head ? null : _character.HidesHelmet ? "show" : "hide";
+        if (_character.GetEquippedItem(slot) is { } item)
+            return ItemCards.For(_character, item, new InventoryItem { Id = item.Id, Count = _character.EquippedCount(slot), Used = _character.EquippedUsed(slot) }, compare: false, click: click,
+                notes: click != null && item.IsUsable ? "Drag it to a hotbar to use it." : null);
+        if (click == null) return [];
+        var (icon, tone) = Symbol(slot);
+        return [new Card(icon, tone, "Helmet", _character.HidesHelmet ? "Hidden when worn" : "Shown when worn").Text($"Right-click to {click}", Card.Note)];
     }
 
     private void ShowNeeds(CharacterState c)

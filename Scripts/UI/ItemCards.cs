@@ -17,17 +17,18 @@ internal static class ItemCards
     /// <summary>The item, and beside it one card for each worn piece that it would replace.</summary>
     /// <param name="stack">What lies there, for its number, charges and contents. Null for the kind of item alone.</param>
     /// <param name="compare">False for gear that the player is wearing.</param>
+    /// <param name="click">What a right-click does there, if not the usual.</param>
     /// <param name="notes">Lines of the window that shows it, such as a price.</param>
-    internal static Card[] For(CharacterState who, ItemDef item, InventoryItem? stack = null, bool compare = true, string key = "", params string?[] notes)
+    internal static Card[] For(CharacterState who, ItemDef item, InventoryItem? stack = null, bool compare = true, string key = "", string? click = null, params string?[] notes)
     {
-        var main = Describe(who, item, stack, key);
+        var main = Describe(who, item, stack, key, click);
         foreach (string? note in notes) main.Text(note, Folio.Gold);
         return compare ? [main, .. Rivals(who, item).Select(r => Compare(who, item, r))] : [main];
     }
 
     // ------------------------------------------------------------------------------------------------ the item
 
-    private static Card Describe(CharacterState who, ItemDef item, InventoryItem? stack, string key)
+    private static Card Describe(CharacterState who, ItemDef item, InventoryItem? stack, string key, string? click)
     {
         var (icon, tone) = CharacterSheetUI.ItemSymbol(item);
         string about = item.Kind == ItemKind.Other ? item.ItemType : $"{Places(item)}  ·  {Sort(item)}";
@@ -66,7 +67,7 @@ internal static class ItemCards
         if (item.LevelRequirement > 1) card.Text($"Requires level {item.LevelRequirement}", who.Level < item.LevelRequirement && item.EqNumber != 0 ? Card.Bad : Card.Note);
         if (item.RecommendedLevel > 1) card.Text($"Full strength from level {item.RecommendedLevel}" + (who.Level < item.RecommendedLevel ? $", {100 * who.Level / item.RecommendedLevel}% for you now" : ""), who.Level < item.RecommendedLevel ? Card.Bad : Card.Note);
 
-        string use = item.BagSlots > 0 ? "open" : !item.IsUsable ? "" : item.IsScroll ? "scribe" : item.IsReadable ? "read" : item.Click != null || !item.IsEdible ? "use" : item.IsFood ? "eat" : "drink";
+        string use = click ?? (item.BagSlots > 0 ? "open" : !item.IsUsable ? "" : item.IsScroll ? "scribe" : item.IsReadable ? "read" : item.Click != null || !item.IsEdible ? "use" : item.IsFood ? "eat" : "drink");
         int weight = stack != null ? Load.Of(stack) : item.Weight;
         card.Line().Foot($"Weight {CharacterSheetUI.Pounds(weight)}{(use == "" ? "" : $"  ·  Right-click to {use}")}", Currency.Format(item.ValueCopper));
         return card;
