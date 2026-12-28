@@ -4,7 +4,7 @@ using Godot;
 
 namespace CampCheck.Player;
 
-/// <summary>The light around somebody who wears or carries something that shines. Like that of fires, it has no shadows and is weak by day.</summary>
+/// <summary>The light around somebody who wears or carries something that shines. Like that of fires it is weak by day, and has a shadow when it is among the nearest.</summary>
 internal sealed partial class CarriedLight : OmniLight3D
 {
     private float _full;
@@ -43,12 +43,16 @@ internal sealed partial class CarriedLight : OmniLight3D
         _flickers = tone == ItemLight.Tone.Fire;
         OmniRange = 5f + 1.1f * strength;
         _full = .5f + .11f * strength;
-        (OmniAttenuation, LightSpecular, ShadowEnabled) = (.8f, .2f, false);
+        (OmniAttenuation, LightSpecular) = (.8f, .2f);
         (DistanceFadeEnabled, DistanceFadeBegin, DistanceFadeLength) = (true, 45f, 20f);
         Shine();
     }
 
     private void Shine() => LightEnergy = _full * FireLights.Strength * (_flickers ? FireLights.Flicker(GetInstanceId() % 97) : 1f);
+
+    public override void _EnterTree() => LightShadows.Carry(this, GetParent<Node3D>());
+
+    public override void _ExitTree() => LightShadows.PutAway(this);
 
     public override void _Process(double delta) => Shine();
 }
