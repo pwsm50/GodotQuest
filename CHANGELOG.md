@@ -1,5 +1,14 @@
 # EverQuest changelog
 
+## Unreleased — Creatures heal, gate and hide
+
+- A creature that fights nobody heals by itself, all of its health in about two minutes. Townspeople do too.
+- With Kunark open, casters gate away at 20% of their health, and come back a little stronger. Stun or interrupt them.
+- Some creatures, such as certain air elementals, are invisible while they rest. Who sees the invisible sees them.
+- Bard creatures stay without songs, as in EverQuest.
+- Server and players have to update together.
+- See [mob classes](docs/reference/mob-classes.md#how-they-fight).
+
 ## Unreleased — Quicker landing from a fall
 
 - The falling pose fades out in 0.12 s after touching down, instead of 0.25 s. Landing from a jump is unchanged.

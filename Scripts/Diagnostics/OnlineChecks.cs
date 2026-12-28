@@ -214,6 +214,11 @@ internal static class OnlineChecks
                 Check(!File.ReadAllText(Path.Combine(files, "guilds.json")).Contains(guest.Id), "a deleted character is out of the guild, and the next one leads it");
                 return failures == 0;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "rest")
+            {
+                await OnlineRestChecks.Run(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until);
+                return failures == 0;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "spells")
             {
                 await WorldSpellChecks.Online(game, app.World, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until, Wait);

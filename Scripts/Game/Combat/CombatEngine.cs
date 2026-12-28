@@ -1041,6 +1041,7 @@ public sealed partial class CombatEngine
     {
         if (mob == null || !mob.IsAlive || amount <= 0) return;
         mob.HitsWhileCasting++;
+        Reveal(mob);
         if (mob.IsRemote) { HitFar(mob, amount, kind, melee); return; }
         if (melee || kind == "Pet") amount = SoakWithRune(mob.Effects, amount);
         if (amount <= 0) { Anger(mob); CombatText?.Invoke(mob,"Absorbed",0); return; }
@@ -1070,6 +1071,7 @@ public sealed partial class CombatEngine
             if (near) Tell($"{guard} tries to hit {mob.Name}, but misses!");
             return;
         }
+        Reveal(mob);
         int damage = Math.Min(mob.Hp, CreatureBlow(level, min, max, mob));
         mob.Hp -= damage;
         if (near) Tell($"{guard} hits {mob.Name} for {damage} points of damage.");
@@ -1527,6 +1529,7 @@ public sealed partial class CombatEngine
             mob.AttackTimer -= dt * MobSwingSpeed(mob);
             if (mob.AttackTimer > 0f) continue;
             mob.AttackTimer = Math.Max(0.5f, mob.AttackDelaySeconds);
+            Reveal(mob);
             MobSwung?.Invoke(mob);
             mob.StrikeTimer = ImpactSeconds;
         }

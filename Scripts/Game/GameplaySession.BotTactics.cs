@@ -152,7 +152,7 @@ public partial class GameplaySession
             float away=at.DistanceTo(band.Camp);
             if(away>(npc.Def.IsRaidBoss ? BossReach : BotRadius) || Math.Abs(at.Y-band.Camp.Y)>5f || band.Avoid.GetValueOrDefault(npc.Id)>_botClock) continue;
             if(!band.WithPlayer && npc==Target || !_combatMobs.TryGetValue(npc.Id,out var mob) || mob.Owner!=null || !mob.IsAlive ||
-                mob.Aggroed || mob.IsCharmed || mob.DebugUnkillable || mob.PlayerDamage>0) continue;
+                mob.Aggroed || mob.IsInvisible || mob.IsCharmed || mob.DebugUnkillable || mob.PlayerDamage>0) continue;
             if(_bands.Any(other=>other!=band && other.Prey==npc)) continue;
             float score=away-npc.Def.Level*.5f;
             if(score>=bestScore || !HasLineOfSight(npc,band.Camp) && (band.Members[0].Up==false || !HasLineOfSight(npc,At(band.Members[0].Actor)))) continue;

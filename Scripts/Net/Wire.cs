@@ -42,7 +42,7 @@ internal enum Msg : byte
 internal static class Wire
 {
     /// <summary>Raise this whenever a message changes. Game and server have to agree on it.</summary>
-    internal const int Protocol = 24;
+    internal const int Protocol = 25;
     internal const int DefaultPort = 27960;
     internal const uint Magic = 0x43435145;
     /// <summary>The certificate carries this name, whatever the address of the server.</summary>
@@ -216,16 +216,16 @@ internal sealed record CreatureState(ushort Number, string Id, int Type, byte Le
 
 /// <param name="Holder">The player it is after, or 0.</param>
 /// <param name="Shielded">Players cannot hurt it, which quest scripts change.</param>
-internal readonly record struct CreatureVitals(int Hp, int MaxHp, ushort Holder, bool Flees, bool Cornered, bool Shielded)
+internal readonly record struct CreatureVitals(int Hp, int MaxHp, ushort Holder, bool Flees, bool Cornered, bool Shielded, bool Astray = false)
 {
     internal void Write(BinaryWriter w)
     {
-        w.Write(Hp); w.Write(MaxHp); w.Write(Holder); w.Write((byte)((Flees ? 1 : 0) | (Cornered ? 2 : 0) | (Shielded ? 4 : 0)));
+        w.Write(Hp); w.Write(MaxHp); w.Write(Holder); w.Write((byte)((Flees ? 1 : 0) | (Cornered ? 2 : 0) | (Shielded ? 4 : 0) | (Astray ? 8 : 0)));
     }
 
     internal static CreatureVitals Read(BinaryReader r)
     {
         var (hp, most, holder, flags) = (r.ReadInt32(), r.ReadInt32(), r.ReadUInt16(), r.ReadByte());
-        return new(hp, most, holder, (flags & 1) != 0, (flags & 2) != 0, (flags & 4) != 0);
+        return new(hp, most, holder, (flags & 1) != 0, (flags & 2) != 0, (flags & 4) != 0, (flags & 8) != 0);
     }
 }

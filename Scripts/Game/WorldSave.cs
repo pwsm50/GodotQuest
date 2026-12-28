@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using CampCheck.Game.Characters;
+using CampCheck.Game.Combat;
 using CampCheck.Game.Content;
 using Godot;
 
@@ -27,6 +28,8 @@ internal sealed class WorldSave
     public Dictionary<string,Spawn> Actors { get; set; } = new();
     /// <summary>When a server put the zone to sleep, or 0. Its creatures come back on time although nobody is there.</summary>
     public long SleptMs { get; set; }
+    /// <summary>When this was noted. Creatures get over their wounds while nobody is there.</summary>
+    public long SavedMs { get; set; }
     /// <summary>On a server: corpses that anybody may loot.</summary>
     public List<Game.Items.Remains>? Free { get; set; }
 
@@ -135,7 +138,7 @@ public partial class GameplaySession
 
     internal WorldSave CaptureWorld(string characterId)
     {
-        var save = new WorldSave { Zone = _world.ZoneCode, CharacterId = characterId,
+        var save = new WorldSave { Zone = _world.ZoneCode, CharacterId = characterId, SavedMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),
             PopulationRevision = _world.ZoneCode == "gfaydark" ? 1 : Content.Population != null ? ZonePopulation.Revision : 0 };
         foreach (var npc in Content.Npcs)
         {
@@ -169,6 +172,7 @@ public partial class GameplaySession
         _initialWorld = null;
         if (save == null) return;
         float slept = save.SleptMs > 0 ? MathF.Max(0f, (DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() - save.SleptMs) / 1000f) : 0f;
+        float rested = save.SavedMs > 0 ? Math.Clamp((DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() - save.SavedMs) / 1000f / CombatEngine.EffectTickSeconds * CombatEngine.RestPercent / 100f, 0f, 1f) : 0f;
         foreach (var (id,state) in save.Actors)
         {
             var npc = Content.FindNpc(id);
@@ -229,7 +233,7 @@ public partial class GameplaySession
             npc.IsAlive = !state.Dead;
             npc.RespawnTimer = state.Respawn > 0f ? MathF.Max(0f, state.Respawn - slept) : state.Respawn;
             // Another level means that the numbers of guards have changed since, and the wounds with them.
-            npc.CurrentHp = state.Dead ? 0 : state.Level > 0 && state.Level != npc.Def.Level ? npc.MaxHp : Math.Clamp(state.Hp,1,Math.Max(1,npc.MaxHp));
+            npc.CurrentHp = state.Dead ? 0 : state.Level > 0 && state.Level != npc.Def.Level ? npc.MaxHp : Math.Clamp(state.Hp + (int)(npc.MaxHp * rested),1,Math.Max(1,npc.MaxHp));
             if (!_combatMobs.TryGetValue(id,out var mob)) continue;
             mob.X = npc.WorldX;
             mob.Y = npc.WorldY;
@@ -239,7 +243,7 @@ public partial class GameplaySession
             mob.AttackTimer = state.AttackTimer;
             mob.EffectTickAccum = state.EffectTimer;
             mob.DebugUnkillable = state.Protected;
-            mob.Mana = Math.Clamp(state.Mana ?? mob.MaxMana, 0, mob.MaxMana);
+            mob.Mana = Math.Clamp((state.Mana ?? mob.MaxMana) + (int)(mob.MaxMana * rested), 0, mob.MaxMana);
             mob.Stamina = Math.Clamp(state.Stamina ?? mob.MaxStamina, 0, mob.MaxStamina);
             mob.Aggroed = mob.AggroPet = mob.Fleeing = mob.Cornered = false;
             mob.PlayerDamage = 0;

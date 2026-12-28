@@ -17,7 +17,7 @@ What EverQuest had, what this game has, and what is left to build. Written 2026-
 | Area | Works today | Biggest gap |
 | --- | --- | --- |
 | Zones and creatures | 174 of 176 zones can be reached, 97 later zones have about 25,500 places to spawn | Little of it seen on screen yet. Pathfinding is being tested |
-| Mob combat | Classes, spells, fleeing, calling friends, raid bosses of every expansion | Bards have no songs |
+| Mob combat | Classes, spells, fleeing, calling friends, raid bosses of every expansion | Creatures do not ride lifts |
 | Player combat | Melee, spells, stacking, resists, fizzles, resting | Skills start at their cap, no training. [Melee rules](reference/melee.md) |
 | Classes | 14 playable races, 15 classes, over 2,100 class spells to level 65 | Pets get bodies and orders now. [Class skills](reference/class-skills.md) and [alternate advancement](reference/alternate-advancement.md) work |
 | Death | Items stay on a corpse, experience debt, bind points, resurrection, consent, falls and drowning | Little |
@@ -51,7 +51,6 @@ Do not "fix" these.
 | **Consider.** It shows the exact level and hit points, where EverQuest only gave a colour and a sentence. Light blue came in November 2001. | stand-in | S | Classic | Paul's taste |
 | **Attack stamina.** The endurance bar exists, but swinging does not tire you. | partial | S | Classic | Food and drink |
 | **Alternate advancement.** The abilities for pets and charms are left. | in progress | S | Luclin | Pets |
-| **Creatures do not heal by themselves** after a fight. | missing | S | Classic | None |
 
 ## 2. Classes, spells and pets
 
@@ -80,8 +79,6 @@ Do not "fix" these.
 | Gap | State | Size | From | Depends on |
 | --- | --- | --- | --- | --- |
 | **Pathfinding.** Creatures steer around things, follow your trail and in the end walk through obstacles. | in progress | L | Classic | Navigation data per zone |
-| **Bard creatures have no songs.** | missing | S | Classic | A song list |
-| **Creatures that gate, turn invisible or use illusions.** Gating came with Kunark. | missing | M | Classic, Kunark | None |
 | **Boats that sail.** A click moves you to the next pier. See [zone lines](reference/zone-lines.md#where-the-game-differs). | in progress | L | Classic | Riding a moving object across zones |
 | **Creatures on lifts.** | missing | M | Classic | Pathfinding |
 | **Ground items** all look like a small bag. | stand-in | S | Classic | None |
@@ -163,7 +160,7 @@ Being built now: pets and charm, pathfinding, sailing ships, mounts, Bazaar trad
 1. **Play it.** A first evening on two computers, then zones, raids, quests, crafting and epics on screen. Fix what breaks.
 2. **Skills and spells to learn.** Skills that start low and rise, training with guild masters, specialization, scribing scrolls, reagents.
 3. **Items with rules.** Lore, No Rent, race and deity, items on hotbars, merchants that keep goods, books.
-4. **Living creatures.** Healing after a fight, bard songs, gating and invisibility, riding lifts, scripted battles with everyone taking part.
+4. **Living creatures.** Riding lifts, scripted battles with everyone taking part.
 5. **Everyday comfort.** Commands, social emotes, friends and ignore, autorun and follow, button sounds, server status and reconnecting.
 6. **The rest.** Night vision, player killing, languages, several raids, resurrection sickness and the small rows above.
 

@@ -48,6 +48,8 @@ public sealed class SpawnedNpc
     internal float QuarrelWait { get; set; }
     internal float HomeY { get; set; }
     /// <summary>Researched spawns: where it came up, in offsets, which is not always the listed point.</summary>
+    /// <summary>Invisible to this game's player.</summary>
+    internal bool Unseen { get; set; }
     internal float HomeX { get; set; }
     internal float HomeZ { get; set; }
     internal float HomeYaw { get; set; }
