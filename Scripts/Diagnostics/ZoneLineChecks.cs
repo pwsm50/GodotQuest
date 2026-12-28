@@ -60,6 +60,12 @@ internal static class ZoneLineChecks
         string zone = world.ZoneCode;
         game.Character.DebugUnkillable = true;
         foreach (CombatMob mob in game.Combat.Mobs) mob.AttacksOnSight = false;
+        if (PlaneAccess.Of(world.ZoneCode) != null)
+        {
+            Expansions.Set(Expansions.PlanesOfPower);
+            game.Character.SetLevelToMax();
+            PlaneAccess.SetAll(game.QuestRecord.Memory, true);
+        }
         var mapper = EqZoneMapper.TryLoad(world.AssetsRoot, zone, world.Meta.UnitScale)!;
         (string Zone, SpellDestination? Place)? asked = null;
         game.TravelRequested += (to, place) => asked = (to, place);
@@ -115,6 +121,7 @@ internal static class ZoneLineChecks
                 asked = null;
                 Vector3 before = player.GlobalPosition;
                 game.StepLineForTest(found.In - Vector3.Up * .9f, false);
+                if (PlaneAccess.Of(c[5]) != null) await Frames(4);
                 bool dead = c[8].Contains("does nothing"), open = ZoneExits.IsOpen(zone, c[5]);
                 bool went = c[5] == zone ? player.GlobalPosition.DistanceTo(before) > 1f : asked?.Zone == c[5];
                 Check(dead || !open ? asked == null : went, $"line {c[2]} {(dead ? "does nothing" : open ? "leads to " + c[5] : "to " + c[5] + " is closed")}{(standing ? "" : " (not on foot)")}");
@@ -142,7 +149,9 @@ internal static class ZoneLineChecks
                 foreach (int key in door.Def.Keys ?? []) game.QuestRecord.Memory.Keys.Remove(key);
                 continue;
             }
-            Check(game.UseDoor(door, player.GlobalPosition) && asked?.Zone == door.Def.To!.Zone, $"a click on {door.Def.Model} {door.Def.Id} leads to {asked?.Zone}");
+            bool opened = game.UseDoor(door, player.GlobalPosition);
+            await Frames(4);
+            Check(opened && asked?.Zone == door.Def.To!.Zone, $"a click on {door.Def.Model} {door.Def.Id} leads to {asked?.Zone}");
         }
 
         // Everyone who comes here from anywhere lands on something, or in the water, and is not sent straight back.

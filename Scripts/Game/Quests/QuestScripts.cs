@@ -35,9 +35,17 @@ internal static partial class QuestScripts
     [GeneratedRegex(@"\bitem[1-4]\s*=\s*(\d{4,6})\b")]
     private static partial Regex TradeItem();
 
+    /// <summary>Creatures whose script is not the one their name leads to. Empty for those without any.</summary>
+    private static readonly Lazy<Dictionary<int, string>> Own = new(() =>
+    {
+        using var doc = Content.ZonePopulation.Open("_scripts", "Quests")!;
+        return doc.RootElement.EnumerateObject().ToDictionary(p => int.Parse(p.Name), p => p.Value.GetString()!);
+    });
+
     /// <summary>The script of a creature: by number, then by name, first the zone's own and then the one for every zone.</summary>
     internal static string? Find(string zone, int type, string name)
     {
+        if (Own.Value.TryGetValue(type, out string? own)) return own.Length > 0 && Exists($"{zone}/{own}") ? $"{zone}/{own}" : null;
         string file = name.Trim().Replace(' ', '_').Replace('`', '-').Replace('\'', '-');
         foreach (string folder in new[] { zone, "global" })
             foreach (string candidate in new[] { type.ToString(), file, "#" + file })

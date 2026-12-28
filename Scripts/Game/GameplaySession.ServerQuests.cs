@@ -52,11 +52,17 @@ public partial class GameplaySession
         Ear?.Do(id, Deed.Done, w => w.Write(taken));
     }
 
-    internal void QuestDoor(ushort id, int door, QuestVisitor visitor)
+    internal void QuestDoor(ushort id, int door, QuestVisitor visitor) => QuestPass(id, visitor, () => FireDoor(door));
+    internal void QuestLeave(ushort id, int zone, QuestVisitor visitor) => QuestPass(id, visitor, () => FireLeave(zone));
+
+    private void QuestPass(ushort id, QuestVisitor visitor, Action fire)
     {
-        if (Quests == null) return;
-        Served.Met(id, visitor);
-        Served.With(id, null, () => FireDoor(door));
+        if (Quests != null)
+        {
+            Served.Met(id, visitor);
+            Served.With(id, null, fire);
+        }
+        Ear?.Do(id, Deed.Done, w => w.Write(true));
     }
 
     internal void QuestHear(ushort id, string words, QuestVisitor visitor)

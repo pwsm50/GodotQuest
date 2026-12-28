@@ -28,6 +28,12 @@ internal static class ZoneWalkChecks
         var mapper = EqZoneMapper.TryLoad(world.AssetsRoot, zone, world.Meta.UnitScale)!;
         game.Character.DebugUnkillable = true;
         foreach (CombatMob mob in game.Combat.Mobs) mob.AttacksOnSight = false;
+        if (PlaneAccess.Of(world.ZoneCode) != null)
+        {
+            Expansions.Set(Expansions.PlanesOfPower);
+            game.Character.SetLevelToMax();
+            PlaneAccess.SetAll(game.QuestRecord.Memory, true);
+        }
         string? asked = null;
         bool tooFar = false;
         var clock = System.Diagnostics.Stopwatch.StartNew();

@@ -181,6 +181,21 @@ const notes = db.starting_items.filter(s => s.itemid >= 18000 && s.itemid < 1900
     });
 fs.writeFileSync(path.join(DATA, '_start.json'), '[\n' + notes.map(n => JSON.stringify(n)).join(',\n') + '\n]\n');
 // Every zone a script can name, by EverQuest's number.
+// The game drops the marks from names, and "#Guard_Sylus" would run the script of "Guard_Sylus". Those whose script is another one than
+// their plain name says, or none, are listed here. "" is none.
+const files = new Map(scripts.map(([file]) => [file.replace(/\.lua$/, '').toLowerCase(), file.replace(/\.lua$/, '').split('/').pop()]));
+// A script that no creature's full name leads to stays with whoever comes closest.
+const exact = n => n.name.replace(/[`']/g, '-').toLowerCase();
+const named = new Set([...npcs.values()].map(n => `${codes.get(Math.floor(n.id / 1000))}/${exact(n)}`));
+const own = {};
+for (const n of npcs.values()) {
+    const zone = codes.get(Math.floor(n.id / 1000)), find = (...names) => names.map(name => files.get(`${zone}/${name}`.toLowerCase())).find(Boolean) ?? '';
+    if (!zone) continue;
+    const real = find(n.id, n.name.replace(/[`']/g, '-')), bare = fileName(plain(n.name)).replace(/'/g, '-');
+    const loose = find(n.id, bare, '#' + bare);
+    if (real !== loose && (real || named.has(`${zone}/${loose}`.toLowerCase()))) own[n.id] = real;
+}
+fs.writeFileSync(path.join(DATA, '_scripts.json'), lines(own));
 fs.writeFileSync(path.join(DATA, '_zones.json'), lines(Object.fromEntries([...codes].filter(([id]) => id > 0).sort((a, b) => a[0] - b[0]).map(([id, code]) => [id, [code, zones.get(code).long_name, zones.get(code).safe_x, zones.get(code).safe_y, zones.get(code).safe_z]]))) + '\n');
 console.log(report.map(r => r.join('\t')).join('\n'));
 console.log(`${copied} files copied, ${givers.length} later quest givers, ${report.reduce((t, r) => t + r[3], 0)} ground spawns, ${notes.length} starting notes, no model for races ${[...missing]}`);

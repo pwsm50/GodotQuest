@@ -1,0 +1,44 @@
+# Planar flags
+
+The Planes of Power let nobody in without the right flag, once [that expansion](expansions.md) is open. Flags belong to the character and are saved with it.
+
+## In the game
+
+- `/flags` lists which planes are open to you, and what the closed ones ask for.
+- A portal or zone line that you may not use says why.
+- In Debug Mode `/flags all` gives every flag and `/flags none` takes them back. Debug Mode alone does not open the portals.
+- Seer Mal Nae`Shi in the Plane of Knowledge tells you about your progress. Ask for a guided meditation. She also unlocks flags that you earned too early.
+
+## Who gets in
+
+| Plane | Lowest level | Without flags from | Otherwise |
+| --- | --- | --- | --- |
+| Tranquility, Nightmares, Disease, Innovation, Justice | 46 | 46 | |
+| Crypt of Decay | 46 | 55 | Grummus |
+| Valor, Storms | 46 | 55 | Mavuin, a trial of Justice, Mavuin again |
+| Torment | 46 | 55 | Terris Thule and Bertoxxulous |
+| Drunder | 46 | 60 | The Manaetic Behemoth |
+| Halls of Honor | | 62 | Aerin`Dar |
+| Bastion of Thunder | 46 | 62 | Askr the Lost in the Plane of Storms |
+| Lair of Terris Thule | 46 | | The maze in the Plane of Nightmares |
+| Temple of Marr | | | The three trials of Honor |
+| Tower of Solusek Ro | 46 | | Saryrn, Mithaniel Marr, Vallon and Tallon Zek |
+| Fire | 46 | | Rallos Zek and Solusek Ro |
+| Air, Water, Earth | 46 | | Karana, Mithaniel Marr and Rallos Zek |
+| Ragrax in the Plane of Earth | 46 | | The Mystical Arbitor of Earth |
+| Time | 64 | | The Quintessence of Elements |
+
+After a boss falls a projection or a friend appears. Everyone in the group of the killer greets it to get the flag, within ten minutes.
+
+## How it works
+
+- The flags, talks and doors come from the original [quest scripts](quests.md), which are unchanged. `QuestMemory.Zones` holds the zones, `QuestMemory.Marks` the steps between.
+- `PlaneAccess` holds the lowest levels and the zones that need a flag, from the zone table of the TAKP server.
+- A door or zone line first runs the script, which may give the flag, and then asks `PlaneAccess`. On a server the script runs there and the player's game waits for its answer.
+- Death, a summons or logging in inside a plane need no flag.
+- A key that had to be on the cursor works from the bags.
+- The Seer speaks to those who stand as well.
+
+## Checking
+
+`CAMP_CHECK_FLAGS_ONLY=1` with `--self-test` plays the whole chain, from Mavuin to the Plane of Time, with the real scripts on a make-believe stage. `talk` instead of `1` prints what everybody says. The maze, two of the trials of Honor, the rooms in the Tower of Solusek Ro and the rings in the Plane of Earth are skipped there, because they need a real zone.

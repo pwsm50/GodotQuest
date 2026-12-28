@@ -246,7 +246,8 @@ internal abstract class LuaThing(QuestEngine engine)
             if (name == "valid") return DynValue.NewBoolean(thing.Exists);
             if (name == "null") return DynValue.NewBoolean(!thing.Exists);
             if (thing.Field(name) is { } field) return field;
-            if (script.Globals.Get(kind).Table?.Get(name) is { Type: DataType.Function } added) return added;
+            // The library looks for items slot by slot, which is not how bags work here.
+            if (name != "HasItem" && script.Globals.Get(kind).Table?.Get(name) is { Type: DataType.Function } added) return added;
             if (kind is "NPC" or "Client" && script.Globals.Get("Mob").Table.Get(name) is { Type: DataType.Function } shared) return shared;
             lock (_commands)
                 return _commands.TryGetValue(name, out var command) ? command

@@ -1,6 +1,8 @@
 using CampCheck.Game.Combat;
+using CampCheck.Game;
 using CampCheck.Game.Content;
 using CampCheck.Shared;
+using CampCheck.UI;
 using CampCheck.World;
 using Godot;
 
@@ -61,7 +63,42 @@ public partial class GameplaySession
         if (line?.Exit is not { } exit) return;
         Vector3 left = regions!.ToServer(feet);
         GD.Print($"EverQuest: zone line {line.Number} in {_world.ZoneCode} -> {exit.To}");
-        Travel(exit.From(left.X, left.Y, left.Z, HeadingOf(_world.Player!.FacingYaw)), onFoot: true);
+        var place = exit.From(left.X, left.Y, left.Z, HeadingOf(_world.Player!.FacingYaw));
+        if (PlaneAccess.Of(exit.To) is { } plane) AskQuestLeave(plane.Id, () => EnterPlane(place, onFoot: true));
+        else Travel(place, onFoot: true);
+    }
+
+    /// <summary>Through a portal or over a zone line into one of the Planes of Power, for those who may.</summary>
+    private void EnterPlane(SpellDestination place, bool onFoot)
+    {
+        if (!Character.IsAlive) return;
+        string zone = EqAssetsIndex.CleanKey(place.Zone);
+        if (zone != EqAssetsIndex.CleanKey(_world.ZoneCode) && ZoneExits.IsOpen(_world.ZoneCode, zone) && PlaneAccess.WhyNot(zone, Character.Level, QuestRecord.Memory) is { } why)
+        {
+            ShowMessage(why, 4.0);
+            Say(ChatKind.System, why + (PlaneAccess.Of(zone) is { Hint: { } hint } ? $" It takes: {hint}." : "") + (Escape.DebugEnabled ? " Debug Mode: /flags all gives you every flag." : " /flags lists what you have."));
+            return;
+        }
+        Travel(place, onFoot);
+    }
+
+    /// <summary>/flags shows which planes the character may enter. In Debug Mode "all" and "none" give and take the flags.</summary>
+    private void ShowFlags(string order)
+    {
+        if (!Expansions.Has(Expansions.PlanesOfPower)) { Say(ChatKind.System, "The Planes of Power are not open yet."); return; }
+        string wish = order.Trim().ToLowerInvariant();
+        if (wish is "all" or "none")
+        {
+            if (!Escape.DebugEnabled) { Say(ChatKind.System, "Only in Debug Mode."); return; }
+            PlaneAccess.SetAll(QuestRecord.Memory, wish == "all");
+            WorldChanged?.Invoke();
+            Say(ChatKind.System, wish == "all" ? "You have every flag of the Planes of Power." : "Your flags for the Planes of Power are gone.");
+            return;
+        }
+        Say(ChatKind.System, "Planes of Power. Seer Mal Nae`Shi in the Plane of Knowledge tells you more about your progress.");
+        foreach (var plane in PlaneAccess.All.OrderBy(p => PlaneAccess.WhyNot(p.Zone, Character.Level, QuestRecord.Memory) != null))
+            Say(ChatKind.System, PlaneAccess.WhyNot(plane.Zone, Character.Level, QuestRecord.Memory) == null ? $"Open: {plane.Name}"
+                : $"Closed: {plane.Name}. {(Character.Level < plane.Level ? $"Level {plane.Level} at least. " : "")}{plane.Hint}");
     }
 
     internal void StepLineForTest(Vector3 feet, bool fresh)
