@@ -439,6 +439,7 @@ public sealed partial class ContentRuntime
         if (npc.Def.Point != null) { Roll(npc); return; }
         var previous = npc.Def.OccupantType;
         bool fought = npc.Def.IsAttackable;
+        int level = npc.Def.Level;
         npc.Def = npc.Def.SelectOccupant(_rolls, null, _epic);
         npc.Def.Provoked = false;
         npc.Def.Allegiance = null;
@@ -453,7 +454,7 @@ public sealed partial class ContentRuntime
         npc.WaitTimer = 0f;
         npc.Busy = npc.Swimming = false;
         UpdateWorldPosition(npc, initial: true);
-        if (previous != npc.Def.OccupantType || fought != npc.Def.IsAttackable) OccupantChanged?.Invoke(npc);
+        if (previous != npc.Def.OccupantType || level != npc.Def.Level || fought != npc.Def.IsAttackable) OccupantChanged?.Invoke(npc);
     }
 
     /// <summary>Makes a creature of the server the one that stands there now.</summary>
@@ -467,7 +468,7 @@ public sealed partial class ContentRuntime
             if (!point.Zone.Types.TryGetValue(type, out var kind)) return false;
             npc.Def = npc.Def.As(kind, level);
         }
-        else if (npc.Def.Choices != null) npc.Def = npc.Def.SelectOccupant(_rolls, type, _epic);
+        else npc.Def = npc.Def.SelectOccupant(_rolls, type, _epic, level);
         npc.Def.Provoked = false;
         npc.Def.Allegiance = null;
         Weigh(npc);
@@ -477,16 +478,38 @@ public sealed partial class ContentRuntime
         return true;
     }
 
+    /// <summary>
+    /// An expansion was opened or closed, and some guards are not the same in both. Those who live change at once,
+    /// for otherwise they would stay as they are until somebody kills them.
+    /// </summary>
+    internal List<SpawnedNpc> RenewGuards(Func<SpawnedNpc, bool> isFighting)
+    {
+        var renewed = new List<SpawnedNpc>();
+        foreach (var npc in _npcs)
+        {
+            if (!npc.IsAlive || npc.IsRemote || GuardBook.Find(npc.Def.NpcTypeId) is not { HasTwoVersions: true, Now: { } now } || now.Fits(npc.Def.Level) || isFighting(npc)) continue;
+            npc.Def = npc.Def.Point != null ? npc.Def.As(npc.Def.Creature!, now.Roll(_rolls)) : npc.Def.SelectOccupant(_rolls, npc.Def.OccupantType, _epic);
+            Weigh(npc);
+            npc.CurrentHp = npc.Def.MaxHp;
+            OccupantChanged?.Invoke(npc);
+            renewed.Add(npc);
+        }
+        return renewed;
+    }
+
     internal void Announce(SpawnedNpc npc) => Appeared?.Invoke(npc);
 
-    internal void RestoreOccupant(SpawnedNpc npc, int type)
+    /// <param name="level">The saved level, or 0. It matters only for guards.</param>
+    internal void RestoreOccupant(SpawnedNpc npc, int type, int level = 0)
     {
-        if (npc.Def.Choices == null || npc.Def.OccupantType == type) return;
-        int previous = npc.Def.OccupantType;
-        npc.Def = npc.Def.SelectOccupant(_rolls, type, _epic);
+        bool same = npc.Def.Choices == null || npc.Def.OccupantType == type;
+        int? known = level > 0 && npc.Def.Point == null && npc.Def.Kind == NpcKind.Guard ? GuardBook.Restore(type > 0 ? type : npc.Def.NpcTypeId, level) : null;
+        if (same && (known == null || known == npc.Def.Level)) return;
+        int previous = npc.Def.OccupantType, old = npc.Def.Level;
+        npc.Def = npc.Def.SelectOccupant(_rolls, type, _epic, known);
         Weigh(npc);
         npc.Route = npc.IsRoamer ? _zone.FindRoamPath(npc.Def.RoamPathId!) : null;
-        if (previous != npc.Def.OccupantType) OccupantChanged?.Invoke(npc);
+        if (previous != npc.Def.OccupantType || old != npc.Def.Level) OccupantChanged?.Invoke(npc);
     }
 
     // ---------------- Dialog ----------------

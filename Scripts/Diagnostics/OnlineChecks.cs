@@ -385,7 +385,7 @@ internal static class OnlineChecks
 
         // A lonely creature that is no match for two.
         // Not one of those that come back within a minute: later the zone must fall asleep with it dead.
-        var prey = mine.Where(n => n.IsAlive && n.Def.IsAttackable && n.Def.Level is >= 5 and <= 8 && game.MobOf(n) is { AttacksOnSight: false } && n.Def.Point is not { RespawnSeconds: < 300 })
+        var prey = mine.Where(n => n.IsAlive && n.Def.Kind == NpcKind.Mob && n.Def.IsAttackable && n.Def.Level is >= 5 and <= 8 && game.MobOf(n) is { AttacksOnSight: false } && n.Def.Point is not { RespawnSeconds: < 300 })
             .MaxBy(n => mine.Where(o => o != n && o.IsAlive).Min(o => System.Numerics.Vector3.Distance(o.WorldPosition, n.WorldPosition)))!;
         var mob = game.MobOf(prey)!;
         string dead = prey.Id;
@@ -446,7 +446,7 @@ internal static class OnlineChecks
 
         // The second player's poison kills on its own, and that is their business alone.
         end = null;
-        var sick = mine.Where(n => n.IsAlive && n.Def.IsAttackable && game.MobOf(n) is { AttacksOnSight: false, Aggroed: false } && System.Numerics.Vector3.Distance(n.WorldPosition, prey.WorldPosition) > 40).MinBy(n => n.Def.Level)!;
+        var sick = mine.Where(n => n.IsAlive && n.Def.Kind == NpcKind.Mob && n.Def.IsAttackable && game.MobOf(n) is { AttacksOnSight: false, Aggroed: false } && System.Numerics.Vector3.Distance(n.WorldPosition, prey.WorldPosition) > 40).MinBy(n => n.Def.Level)!;
         experience = game.Character.Experience;
         Ask(Msg.Enchant, sick, w => { w.Write(false); SharedZone.WriteEffect(w, new ActiveEffect { Id = "test_poison", Name = "Test Poison", IsDebuff = true, DurationSeconds = 60, RemainingSeconds = 60, HpPerTick = -50 }); });
         await Until(() => !sick.IsAlive, "the poison to kill", 40);
@@ -456,7 +456,7 @@ internal static class OnlineChecks
         // One that casts spells.
         int casts = 0;
         friend.Shared += (kind, _) => { if (kind == Msg.Cast) casts++; };
-        if (mine.Where(n => n.IsAlive && n.Def.IsAttackable && game.MobOf(n) is { MaxMana: > 0 }).MinBy(n => n.Def.Level) is { } mage)
+        if (mine.Where(n => n.IsAlive && n.Def.Kind == NpcKind.Mob && n.Def.IsAttackable && game.MobOf(n) is { MaxMana: > 0 }).MinBy(n => n.Def.Level) is { } mage)
         {
             prey = mage;
             game.Character.SetLevel(Math.Max(20, mage.Def.Level + 5));
@@ -487,7 +487,7 @@ internal static class OnlineChecks
         game.Loot.Roll = _ => new(0, [new InventoryItem { Id = thing, Count = 1 }]);
         // One in armor or with a color of its own, so that its corpse can lose it.
         int Skin(SpawnedNpc n) => ActorModels.LookOf(app.World!.ZoneCode, n.Def).Skin;
-        var fat = mine.Where(n => n.IsAlive && n.Def.IsAttackable && game.MobOf(n) is { Aggroed: false }).OrderBy(n => Skin(n) == 0).ThenBy(n => game.MobOf(n)!.AttacksOnSight).ThenBy(n => n.Def.Level).First();
+        var fat = mine.Where(n => n.IsAlive && n.Def.Kind == NpcKind.Mob && n.Def.IsAttackable && game.MobOf(n) is { Aggroed: false }).OrderBy(n => Skin(n) == 0).ThenBy(n => game.MobOf(n)!.AttacksOnSight).ThenBy(n => n.Def.Level).First();
         ((IFarFights)game).Hit(game.MobOf(fat)!, 100000, false);
         await Until(() => game.Loot.Pending.Count > 0 && bodies.Count > 0, "a corpse for both", 5);
         game.Loot.Roll = roll;
@@ -698,7 +698,7 @@ internal static class OnlineChecks
         // The friend kills alone, with the player near: both learn, the friend gets the loot.
         // Which creatures are there is chance, and the checks before may have killed some. The player must still learn from this one.
         SpawnedNpc prey = null!;
-        await Until(() => (prey = game.Content.Npcs.Where(n => n.IsRemote && n.IsAlive && n.Def.IsAttackable && game.MobOf(n) is { AttacksOnSight: false, Aggroed: false }).MaxBy(n => n.Def.Level)!) != null, "something to hunt", 90);
+        await Until(() => (prey = game.Content.Npcs.Where(n => n.IsRemote && n.IsAlive && n.Def.Kind == NpcKind.Mob && n.Def.IsAttackable && game.MobOf(n) is { AttacksOnSight: false, Aggroed: false }).MaxBy(n => n.Def.Level)!) != null, "something to hunt", 90);
         game.Character.SetLevel(Math.Clamp(prey.Def.Level, 1, 8));
         app.World.Player.TeleportTo(new Vector3(prey.WorldX + 20, prey.WorldY + .1f, prey.WorldZ));
         walk(new Vector3(prey.WorldX - 2, prey.WorldY, prey.WorldZ));
@@ -709,6 +709,38 @@ internal static class OnlineChecks
         await Wait(.3);
         Check(game.Character.Experience > experience && prey.LootIsOthers && end is { Credited: true, Loot: true }, $"a friend's kill nearby teaches both ({game.Character.Experience - experience}, {prey.Name} of level {prey.Def.Level}), and the loot is the friend's");
         game.Character.SetLevel(8);
+
+        // A guard at peace has the server's numbers in every game, and turns on whoever hits it. One press is enough.
+        var guard = game.Content.Npcs.FirstOrDefault(n => n.IsRemote && n.IsAlive && n.Def.IsPeacefulGuard && n.Def.Choices == null && GuardBook.Find(n.Def.NpcTypeId) != null)
+            ?? game.Content.Npcs.FirstOrDefault(n => n.IsRemote && n.IsAlive && n.Def.IsPeacefulGuard);
+        if (guard != null)
+        {
+            var law = game.MobOf(guard)!;
+            Check(guard.Def.IsAttackable && law.Level == guard.Def.Level && law.MaxHp == guard.Def.MaxHp, $"{guard.Name} is level {law.Level} with {law.MaxHp} health in combat and {guard.Def.Level} with {guard.Def.MaxHp} beside it");
+            game.Character.SetLevel(45);
+            SkillDatabase.SetAllSkillsToCap(game.Character);
+            game.SelectTarget(guard);
+            for (int i = 0; i < 80 && !(law.Aggroed && law.Holder == null && law.Hp < law.MaxHp); i++)
+            {
+                app.World.Player.TeleportTo(new Vector3(guard.WorldX + 2, guard.WorldY + .1f, guard.WorldZ));
+                app.World.Player.SetFacingYaw(-MathF.PI / 2);
+                if (!game.Combat.IsAutoAttacking) game.ToggleAutoAttack();
+                game.Character.RestoreAll();
+                await Wait(.25);
+            }
+            Check(law.Aggroed && law.Holder == null && law.Hp < law.MaxHp && !guard.Def.IsPeacefulGuard, $"{guard.Name} fights the player who attacked it, {law.Hp}/{law.MaxHp}");
+            game.Combat.StopAutoAttack();
+            walk(new Vector3(guard.WorldX - 2, guard.WorldY, guard.WorldZ));
+            await Wait(.6);
+            long learned = game.Character.Experience;
+            friend.Tell(Msg.Hit, w => { w.Write(guard.Number); w.Write(1_000_000); w.Write(false); });
+            await Until(() => !guard.IsAlive, "the guard's end", 5);
+            await Wait(.3);
+            Check(game.Character.Experience > learned, $"{guard.Name} gives experience like any other creature ({game.Character.Experience - learned})");
+            game.SelectTarget(null);
+            game.Character.SetLevel(8);
+            game.Character.RestoreAll();
+        }
 
         // Spells from the friend.
         var heal = AbilityDatabase.Get("cleric_minor_healing")!;
@@ -770,7 +802,7 @@ internal static class OnlineChecks
         game.ChatInput("/raidloot leader");
         await Until(() => game.Parties.Mode == RaidLoot.Leader, "the loot rule", 5);
         end = null;
-        var second = game.Content.Npcs.Where(n => n.IsRemote && n.IsAlive && n.Def.IsAttackable && game.MobOf(n) is { AttacksOnSight: false, Aggroed: false }).MinBy(n => n.Def.Level)!;
+        var second = game.Content.Npcs.Where(n => n.IsRemote && n.IsAlive && n.Def.Kind == NpcKind.Mob && n.Def.IsAttackable && game.MobOf(n) is { AttacksOnSight: false, Aggroed: false }).MinBy(n => n.Def.Level)!;
         friend.Tell(Msg.Hit, w => { w.Write(second.Number); w.Write(1_000_000); w.Write(false); });
         await Until(() => !second.IsAlive && end != null, "the raid's kill", 5);
         Check(end is { Loot: false } && !second.LootIsOthers, "the raid leader gets the loot, whoever killed it");

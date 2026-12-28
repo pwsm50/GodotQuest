@@ -40,7 +40,7 @@ Each also brings its portal spells for druids and wizards. With everything open 
 - The later ships lie at the shore or the pier, like the old ones. In EverQuest small boats took you out to them.
 - The portals of the Nexus opened every ten to fifteen minutes, and the way there needed a stone from the keeper. Here they open for whoever waits. Odus and Velious share a platform, one side each.
 - No source says how Veksar was entered. Its exits come out around a sunken tomb in the Lake of Ill Omen, so the way in is inside that tomb.
-- The classic zones keep their creatures and loot whatever is open. Quest givers that came later stand there from the start.
+- The classic zones keep their creatures and loot whatever is open, except that 39 [guards](guards.md) grow stronger. Quest givers that came later stand there from the start.
 
 - Vah Shir show no armor, because their old model has none. Their eight faces each come with fur of its own.
 - Beastlords call a tiger, wolf, alligator or bear, depending on their race. The wolf of an Iksar is an ordinary one.

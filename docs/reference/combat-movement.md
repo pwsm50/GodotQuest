@@ -1,5 +1,7 @@
 # Combat movement, guards and effect sheets
 
+Fighting the guards themselves: [guards](guards.md).
+
 Code: `GameplaySession.Pursuit.cs` (chasing, guards, going home), `CombatEngine.cs` (range, facing, kill credit), `WaterRegions.cs` (water volumes), `CombatFeedback.cs` (particles).
 
 ## Rules

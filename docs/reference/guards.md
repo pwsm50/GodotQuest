@@ -1,0 +1,36 @@
+# City guards
+
+Code: `GuardBook.cs` (numbers), `ContentDefs.cs` (`IsAttackable`, `IsPeacefulGuard`), `GameplaySession.Pursuit.cs` (what they do). Data: `Guards.json`, written by `tools/build-guards.cjs`. Sources and every guard's numbers: [research](../research/guards/README.md).
+
+## Fighting one
+
+- Guards are creatures like any other: one press of attack, a spell or a pet starts the fight. Other peaceful [townspeople](factions.md) still take a second press.
+- Area spells hit guards who stand in them, peaceful or not. Test players hold back an area spell that would.
+- Killing one gives experience, loot and the faction changes of its group. Friends within their watch distance help it.
+- A guard with nothing against the player has a green name, with level and health. Tab picks it only when there is nothing else. It turns red once it hates or fights the player.
+- Hailing a guard and handing it things work until it fights.
+- What a guard kills still gives the player nothing, and stray creatures still cannot hurt one. See [combat](combat-movement.md).
+- A guard that sleeps, is held or is charmed leaves intruders alone.
+
+## Two versions
+
+The patch of 12 May 2000, three weeks after Kunark, made the guards at city gates and newbie zones far stronger: level 50, about 32,000 hit points, hardly touched by magic. 39 guards have both versions. E`tru in Nektulos got the strong one later, and Kroon in Freeport only went from level 31 to 40.
+
+- With only the classic game open they have the numbers of winter 1999/2000. From Kunark on they have the later ones, E`tru from Velious on.
+- Living guards change at once when the host opens or closes an expansion, unless they are fighting.
+- The two versions never share a level. The level therefore tells saves and other players' games which one it is.
+- Guards in the cities of the old world come back after 6 minutes while only the classic game is open, and after the times of the spawn data later.
+
+## Rebuilding
+
+`node tools/build-guards.cjs <dump folder>` after `build-populations.cjs`, with the same dump folder. It prints how many guards of each sort it found and where the lists and the database still disagree. A guard with an unusual title needs a line in `TITLES`.
+
+## Gaps
+
+- Creatures have no health regeneration, so a guard left alone keeps its wounds.
+- TAKP's special attacks and "good healing" of the gate guards are not known beyond what [mob classes](mob-classes.md) has.
+- Velious, Luclin and Planes of Power guards rest on TAKP alone. No list of the time was found.
+
+## Tests
+
+`CAMP_CHECK_FACTION_ONLY=1` checks the numbers and that every guard can be fought, a zone code instead of `1` fights one there. `CAMP_CHECK_ONLINE_ONLY=1` does it on a server.
