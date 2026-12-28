@@ -144,7 +144,7 @@ internal static class Folio
             root.Resized += Layout;
             Layout();
         }
-        else _ = new FloatingPanel(root,win,root.Name.ToString(),root.Name.ToString() switch { "WorldMap"=>.75f, "GuildWindow"=>.85f, _=>.55f },new Vector2(root.Name.ToString() switch { "CharacterSheetRoot"=>.04f, "QuestJournalRoot" or "MacroIconsRoot"=>.93f, _=>.47f },.36f));
+        else _ = new FloatingPanel(root,win,root.Name.ToString(),root.Name.ToString() switch { "WorldMap"=>.75f, "BestiaryWindow"=>.7f, "GuildWindow"=>.85f, _=>.55f },new Vector2(root.Name.ToString() switch { "CharacterSheetRoot"=>.04f, "QuestJournalRoot" or "MacroIconsRoot"=>.93f, _=>.47f },.36f));
         Shade(win, 2, 2, w - 4, 160, "29272a", "171922");
         Rule(win, 2, 162, w - 4);
         if (foot != null)

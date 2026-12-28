@@ -308,6 +308,7 @@ public partial class GameplaySession
                     Info($"{Character.Name} rolled {Random.Shared.NextInt64(min,(long)max+1)} ({min}–{max}).");
                     break;
                 case "/ui": OpenLooks(); break;
+                case "/bestiary": BestiaryCommand(arg); break;
                 case "/help": case "/?": HelpPanel.Open(arg.StartsWith("key",StringComparison.OrdinalIgnoreCase) ? HelpWindow.Page.Keys : HelpWindow.Page.Commands); break;
                 default: if (Emote(cmd[1..])) break; Info("Unknown command. Type /help for commands."); break;
             }

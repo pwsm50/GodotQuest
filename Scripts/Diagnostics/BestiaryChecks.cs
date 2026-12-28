@@ -1,0 +1,236 @@
+using CampCheck.Game;
+using CampCheck.Game.Characters;
+using CampCheck.Game.Content;
+using CampCheck.Game.Items;
+using CampCheck.UI;
+using CampCheck.World;
+using Godot;
+using Book = CampCheck.Game.Content.Bestiary;
+
+namespace CampCheck.Diagnostics;
+
+/// <summary>
+/// The bestiary: whether its numbers match what the game does, whether every creature can be opened, and its search, filters and map.
+/// CAMP_CHECK_BESTIARY_ONLY=1 runs in Greater Faydark, a zone code runs it there. CAMP_CHECK_ONLINE_ONLY=bestiary runs the window on a server.
+/// </summary>
+internal static class BestiaryChecks
+{
+    /// <summary>The numbers and the pages of every creature, without a window.</summary>
+    internal static void Data(Action<bool, string> check)
+    {
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        Book.Read();
+        var all = MobCatalog.Catalog.Mobs;
+        GD.Print($"BESTIARY {all.Count} creatures, read in {clock.ElapsedMilliseconds} ms");
+        clock.Restart();
+        var bad = new System.Collections.Concurrent.ConcurrentBag<string>();
+        int placed = 0, dropping = 0, held = 0;
+        Parallel.ForEach(all, mob =>
+        {
+            try
+            {
+                var page = Book.Open(mob);
+                if (page.Places > 0) Interlocked.Increment(ref placed);
+                else if (page.Sets.Count == 0) Interlocked.Increment(ref held);
+                if (page.Drops.Count > 0) Interlocked.Increment(ref dropping);
+                if (page.Drops.Any(d => d.Chance is not (> 0 and <= 100.0001) || d.Count < 1)) bad.Add(mob.Key + ": odd chance");
+                foreach (var set in page.Sets)
+                {
+                    if (set.Self == null) bad.Add(mob.Key + ": not among its own occupants");
+                    if (set.Event == null && set.Occupants.All(o => o.Hours == "" && o.Opens == 0) && set.Occupants.Sum(o => o.High) is var sum && Math.Abs(sum - 100) > .01) bad.Add($"{mob.Key}: chances add up to {sum:0.##}");
+                    if (set.Event == null && !(set.Soonest > 0 && set.Latest >= set.Soonest)) bad.Add($"{mob.Key}: respawn {set.Soonest} to {set.Latest}");
+                }
+            }
+            catch (Exception ex) { bad.Add($"{mob.Key}: {ex.GetType().Name} {ex.Message}"); }
+        });
+        GD.Print($"BESTIARY opened all in {clock.ElapsedMilliseconds} ms: {placed} with places, {dropping} with loot, {held} that only quests bring");
+        check(bad.IsEmpty, "every creature has a page, " + (bad.IsEmpty ? "and its chances add up" : $"{bad.Count} problems: {string.Join("; ", bad.Order().Take(12))}"));
+
+        // Every placed creature of every zone stands in the book, at the same place.
+        var missing = new List<string>();
+        foreach (string zone in ZonePopulation.Codes)
+        {
+            if (MobCatalog.Catalog.Zone(zone) is not var (_, npcs)) continue;
+            var known = all.Where(m => m.Zone == zone).SelectMany(m => Book.Open(m).Sets).SelectMany(s => s.Spots).Select(s => s.Def).ToHashSet();
+            missing.AddRange(npcs.Where(n => n.HasEqCoords && !known.Contains(n) && (n.Point is not { } p || p.Event == null && p.Group.Entries.Any(e => e.Type != 0 && !(MobCatalog.Catalog.Zone(zone)!.Value.Data.Types[e.Type].Unseen)))).Select(n => $"{zone}/{n.Name}"));
+        }
+        check(missing.Count == 0, "every spawn place belongs to a page" + (missing.Count == 0 ? "" : $", but {missing.Count} do not: {string.Join(", ", missing.Take(10))}"));
+
+        // The chances of the page against the dice of the game.
+        const int kills = 20_000;
+        var dice = new Random(7);
+        var tried = all.Where(m => m.Kind == NpcKind.Mob && Book.Open(m).Drops.Count > 0).OrderBy(_ => dice.Next()).Take(60).ToList();
+        var off = new System.Collections.Concurrent.ConcurrentBag<string>();
+        Parallel.ForEach(tried, mob =>
+        {
+            var page = Book.Open(mob);
+            var random = new Random(mob.Key.Length + page.Drops.Count);
+            var seen = new Dictionary<string, int>();
+            for (int i = 0; i < kills; i++)
+            {
+                var def = i % (page.High.Level - page.Low.Level + 1) is var up && up == 0 ? page.Low : Book.DefOf(mob, page.Low.Level + up);
+                foreach (string item in LootTables.Roll(mob.Zone, def, random).Drops.Select(d => d.Id).Distinct()) seen[item] = seen.GetValueOrDefault(item) + 1;
+            }
+            foreach (var d in page.Drops)
+            {
+                string id = DroppedItems.IdOf(d.Item);
+                double p = Math.Min(1, d.Chance / 100), real = seen.GetValueOrDefault(id) / (double)kills, slack = 5.5 * Math.Sqrt(Math.Max(p * (1 - p), 1e-5) / kills) + 2.0 / kills;
+                if (Math.Abs(real - p) > slack) off.Add($"{mob.Key} item {d.Item}: {p:p2} in the book, {real:p2} in the game");
+            }
+            foreach (string item in seen.Keys.Except(page.Drops.Select(d => DroppedItems.IdOf(d.Item)))) off.Add($"{mob.Key} drops {item}, which the book does not know");
+        });
+        check(off.IsEmpty, $"the drop chances of {tried.Count} creatures match {kills:n0} kills each" + (off.IsEmpty ? "" : $", but {off.Count} do not: {string.Join("; ", off.Take(8))}"));
+    }
+
+    /// <summary>The window as a player uses it.</summary>
+    internal static async Task Window(GameplaySession game, WorldSession world, Action<bool, string> check, Func<string, Task> capture)
+    {
+        var book = game.Creatures;
+        async Task Frames(int count = 3) { for (int i = 0; i < count; i++) await game.ToSignal(game.GetTree(), SceneTree.SignalName.ProcessFrame); }
+        async Task Until(Func<bool> done, string what, double seconds = 40)
+        {
+            ulong end = Time.GetTicksMsec() + (ulong)(seconds * 1000);
+            while (!done()) { if (Time.GetTicksMsec() > end) throw new TimeoutException("Waited in vain for " + what); await Frames(1); }
+            await Frames();
+        }
+        async Task Click(Control c, Vector2? spot = null)
+        {
+            var at = c.GetGlobalTransformWithCanvas() * (spot ?? c.Size / 2);
+            game.GetViewport().PushInput(new InputEventMouseMotion { Position = at, GlobalPosition = at }, true);
+            foreach (bool down in new[] { true, false })
+                game.GetViewport().PushInput(new InputEventMouseButton { Position = at, GlobalPosition = at, ButtonIndex = MouseButton.Left, Pressed = down }, true);
+            await Frames();
+        }
+        async Task Press(Key key, char letter = '\0')
+        {
+            foreach (bool down in new[] { true, false })
+                game.GetViewport().PushInput(new InputEventKey { Keycode = key, PhysicalKeycode = key, Unicode = down ? letter : 0, Pressed = down }, true);
+            await Frames();
+        }
+        async Task Search(string text)
+        {
+            book.SearchForTest.Clear();
+            await Click(book.SearchForTest);
+            foreach (char c in text) await Press(Key.None, c);
+        }
+        var list = book.ListForTest;
+        CatalogMob One(string name, string zone) => MobCatalog.Catalog.Mobs.First(m => m.Zone == zone && m.Name == name);
+        string here = world.ZoneCode;
+
+        await Press(Key.Y);
+        check(book.Visible, "Y opens the window");
+        await Until(() => !book.IsBusy && list.Rows.Count > 0, "the book");
+        check(list.Rows.All(m => m.Zone == here) && list.Rows.Count == MobCatalog.Catalog.Mobs.Count(m => m.Zone == here), $"it starts with all {list.Rows.Count} creatures of this zone");
+        check(book.ZonesForTest.ToHashSet().SetEquals(MobCatalog.Catalog.Mobs.Select(m => m.Zone).Append("")), "every zone can be chosen, closed ones too");
+        await Click(list, new Vector2(60, CreatureList.RowHigh * 2.5f));
+        check(book.OpenForTest?.Mob == list.Rows[2], $"a click opens a creature ({book.OpenForTest?.Mob.Name} for {list.Rows[2].Name})");
+        await Until(() => !book.IsBusy, "the model");
+        check(book.ViewForTest.Shown != null || book.ViewForTest.Failure != "", $"the model stands there, or the window says why not ({book.ViewForTest.Failure})");
+        await capture("bestiary-1-zone");
+
+        // ----- search and filters
+        await Search("orc pawn");
+        check(list.Rows.Count > 0 && list.Rows.All(m => m.Name.Contains("orc pawn", StringComparison.OrdinalIgnoreCase) && m.Zone == here), "the search narrows the zone");
+        book.FilterForTest(zone: "");
+        await Search("nagafen");
+        check(list.Rows.Any(m => m.Zone == "soldungb"), "all zones together find Lord Nagafen");
+        await Search("");
+        book.FilterForTest(zone: "", sort: Book.Sort.Raid);
+        check(list.Rows.Count > 20 && list.Rows.All(m => Book.Of(m).IsRaid), $"raid bosses alone: {list.Rows.Count}");
+        foreach (var sort in Enum.GetValues<Book.Sort>())
+        {
+            book.FilterForTest(zone: "", sort: sort);
+            check(list.Rows.Count > 0 && list.Rows.All(m => Book.Fits(m, sort)), $"{sort}: {list.Rows.Count}");
+        }
+        book.FilterForTest(zone: "", sort: Book.Sort.Everything, from: 20, to: 25, cls: ClassId.Necromancer);
+        check(list.Rows.Count > 0 && list.Rows.All(m => m.MaxLevel >= 20 && m.Level <= 25 && Book.Of(m).Class == ClassId.Necromancer), $"class and levels together: {list.Rows.Count}");
+        book.FilterForTest(from: 1, to: 99, era: 1);
+        check(list.Rows.Count > 0 && list.Rows.All(m => ZoneExits.Era(m.Zone) == 1), $"one expansion alone: {list.Rows.Count}");
+        book.FilterForTest(era: -1);
+        book.Find("");
+        await Click(book.LootForTest);
+        await Search("short sword of the ykesha");
+        check(list.Rows.Any(m => m.Zone == "gukbottom") && list.Rows.All(m => Book.Of(m).Loot.Contains("Ykesha")), "an item leads to those who drop it");
+        await Click(book.NamesForTest);
+        check(list.Rows.Count == 0, "and as a name nobody is called so");
+
+        // ----- pages
+        book.Find("ghoul arch magi");
+        await Until(() => !book.IsBusy, "the model");
+        var magus = book.OpenForTest!;
+        check(magus.Mob.Name.Contains("arch magi", StringComparison.OrdinalIgnoreCase) && magus.Sets.Any(s => s.Placeholders.Any(o => o.Mob != null)), "a rare one shows who takes its place");
+        await capture("bestiary-2-placeholders");
+        await Click(Row(book, "occupant"));
+        check(book.OpenForTest!.Mob != magus.Mob && book.BackForTest.Visible, "a click on a placeholder leads to it");
+        await Click(book.BackForTest);
+        check(book.OpenForTest!.Mob == magus.Mob, "Back leads back");
+        foreach (var page in new[] { BestiaryWindow.Page.Loot, BestiaryWindow.Page.Abilities, BestiaryWindow.Page.People })
+        {
+            await Click(book.TabForTest(page));
+            check(book.TextForTest.Length > 60, $"{page} has text");
+            if (page == BestiaryWindow.Page.Loot) check(book.ItemRowsForTest.Count() == Math.Min(200, magus.Drops.Count(d => DroppedItems.FindId(d.Item) != null)), "all its loot is listed");
+            await capture("bestiary-3-" + page.ToString().ToLowerInvariant());
+        }
+        book.Find("Lord Nagafen");
+        await Click(book.TabForTest(BestiaryWindow.Page.Abilities));
+        check(book.TextForTest.Contains("Summons whoever fights it"), $"Lord Nagafen summons ({book.TextForTest.Replace('\n', '|')})");
+        await capture("bestiary-4-raid");
+        var merchant = MobCatalog.Catalog.Mobs.First(m => m.Zone == here && Book.Of(m).IsMerchant && Book.Open(m).Sells.Count > 3);
+        book.Open(merchant);
+        await Frames();
+        await Click(book.TabForTest(BestiaryWindow.Page.Goods));
+        check(book.ItemRowsForTest.Any(), "a merchant shows the goods");
+        await capture("bestiary-5-goods");
+        book.Open(magus.Mob);
+        check(!book.TabForTest(BestiaryWindow.Page.Goods).Visible && book.TabForTest(BestiaryWindow.Page.Spawns).Visible, "others have no goods");
+        await Click(book.TabForTest(BestiaryWindow.Page.Spawns));
+
+        // ----- the map of the zone where the player is, against the creatures that stand there
+        var home = MobCatalog.Catalog.Mobs.Where(m => m.Zone == here).Select(Book.Open).Where(p => p.Places is > 4 and < 60 && p.Sets.Any(s => s.Placeholders.Any())).MaxBy(p => p.Places)
+            ?? MobCatalog.Catalog.Mobs.Where(m => m.Zone == here).Select(Book.Open).MaxBy(p => p.Places)!;
+        book.Open(home.Mob);
+        await Until(() => !book.IsBusy && book.MapForTest.Spots.Count == home.Places, "the map");
+        check(book.MapForTest.HasTerrain, "the map shows the terrain of this zone");
+        check(book.GridsForTest.Sum(g => g.Count) == home.Places, $"all {home.Places} places of {home.Mob.Name} are listed");
+        await capture("bestiary-6-map");
+        var grid = book.GridsForTest[0];
+        await Click(grid, grid.SpotOf(1));
+        check(book.MapForTest.Chosen == 1 && book.GuideForTest.Visible, "a click on a place shows it on the map");
+        check(book.MapForTest.Trails.Count <= 1, "and only its own way");
+        await capture("bestiary-7-place");
+        await Click(book.GuideForTest);
+        check(game.Waypoint is { Place: { } goal } && new Vector2(goal.At.X, goal.At.Z).DistanceTo(Own(game, home.Sets[0].Spots[1].Def)) < 1.5f, $"the waypoint leads to that place ({game.Waypoint.Place?.At}, {Own(game, home.Sets[0].Spots[1].Def)}, {home.Mob.Name})");
+        game.SetWaypoint(null);
+
+        // ----- a zone without its map
+        book.Find("Lord Nagafen");
+        await Until(() => !book.IsBusy && book.MapForTest.Spots.Count > 0, "the plain map");
+        check(!book.MapForTest.HasTerrain && !book.GuideForTest.Visible && book.MapForTest.OthersForTest > 100, "a zone that is not converted shows its places on a plain sheet");
+        await capture("bestiary-8-plain");
+
+        // ----- the chat, the target and Escape
+        book.Close();
+        var standing = game.Content.Npcs.First(n => n.IsAlive && n.Def.Name != home.Mob.Name && BestiaryWindow.Lookup(n.Def, here) != null);
+        game.SelectTarget(standing);
+        game.ChatInput("/bestiary");
+        await Frames();
+        check(book.Visible && book.OpenForTest!.Mob.Name == standing.Def.Name && book.OpenForTest.Mob.Zone == here, $"/bestiary opens at the target, {standing.Def.Name}");
+        game.ChatInput("/bestiary fippy darkpaw");
+        await Frames();
+        check(book.OpenForTest!.Mob.Name.Contains("Fippy", StringComparison.OrdinalIgnoreCase), "/bestiary with a name searches");
+        var unknown = game.Content.Npcs.Where(n => !n.IsPlayer && BestiaryWindow.Lookup(n.Def, here) == null).Select(n => n.Def.Name).Distinct().ToList();
+        check(unknown.Count == 0, "the book knows everybody who stands in the zone" + (unknown.Count == 0 ? "" : ", but not " + string.Join(", ", unknown.Take(6))));
+        await Press(Key.Escape);
+        check(!book.Visible, "Escape closes it");
+    }
+
+    private static Control Row(Node of, string meta) => Rows(of).OfType<Button>().First(b => b.HasMeta(meta));
+    private static IEnumerable<Node> Rows(Node of) => of.GetChildren().SelectMany(c => Rows(c).Prepend(c));
+
+    /// <summary>Where the game itself puts this place.</summary>
+    private static Vector2 Own(GameplaySession game, NpcDef def)
+    {
+        var npc = game.Content.Npcs.First(n => n.Def.EqX == def.EqX && n.Def.EqY == def.EqY && n.Def.HasEqCoords);
+        return new(npc.Def.OffsetX + game.Content.OriginX, npc.Def.OffsetZ + game.Content.OriginZ);
+    }
+}
