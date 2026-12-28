@@ -1,5 +1,14 @@
 # EverQuest changelog
 
+## Unreleased — No more frozen others after a stall
+
+- When a player's game stood still for a moment on a server, for example while a zone loaded, the server took the connection for a slow one. For a while it then sent that player no movement of creatures or other players. It no longer does.
+
+## Unreleased — Chat windows with ready filters
+
+- The + on a chat window offers Combat, Talk, Group and raid, Loot and quests, System or an empty window. The new one opens in a free spot and takes those lines out of the window you clicked. Closing it gives them back.
+- `/newchat Combat` does the same, with any of these names.
+
 ## Unreleased — Creatures on every lift
 
 - Creatures now take the lifts of Paineel, the Acrylia Caverns, Echo Caverns and the Plane of Knowledge too, after you or on their way home.
