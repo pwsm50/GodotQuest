@@ -369,6 +369,7 @@ public sealed partial class CombatEngine
             return landed;
         }
         if (_player.IsInvulnerable) { Message?.Invoke($"The {spell.Name} spell cannot reach you."); return false; }
+        if (spell.Has(SpellEffects.Screech) && _player.ActiveEffects.Any(e => e.StopsScreech)) { Message?.Invoke($"The {spell.Name} does nothing to you."); return false; }
         if (ActiveDiscipline is { StopsSpells: true } && !spell.IsBeneficial)
         {
             Message?.Invoke($"You resist the {spell.Name} spell!");

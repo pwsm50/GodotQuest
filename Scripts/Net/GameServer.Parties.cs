@@ -8,23 +8,42 @@ internal enum PartyAct : byte { CreateGroup, Invite, Kick, Leave, Promote, Creat
 /// <summary>Help from one player to another. The game of whoever gets it works it out.</summary>
 internal enum AidKind : byte { Heal, Effect, Spell, PetSpell, PortOpened, PortClosed, PortTaken, Sacrificed }
 
-// Groups and one raid of real people, over all zones. The rules are those of PartyRoster, which the games use for test players too.
+// Groups and raids of real people, over all zones. The rules are those of PartyRoster, which the games use for test players too.
 internal sealed partial class GameServer
 {
     private const double OfferSeconds = 60;
 
-    private readonly PartyRoster _parties = new(GameplaySession.Nobody());
+    /// <summary>The groups that are in no raid. Each raid has a roster of its own.</summary>
+    private readonly PartyRoster _loose = new(GameplaySession.Nobody());
+    private readonly List<PartyRoster> _raids = [];
     private readonly Dictionary<ushort, CharacterState> _people = new();
     private readonly Dictionary<ushort, (ushort From, bool Raid, double Until)> _offers = new();
     private readonly Dictionary<ushort, byte[]> _partyTold = new();
     private readonly List<string> _partyNews = [];
 
-    private void OpenParties() => _parties.Notice += _partyNews.Add;
+    private void OpenParties() => _loose.Notice += _partyNews.Add;
+
+    private PartyRoster RosterOf(CharacterState person) => _raids.Find(r => r.InRaid(person)) ?? _loose;
+    private bool InRaid(CharacterState person) => _raids.Any(r => r.InRaid(person));
+    private Party? PartyOf(CharacterState person) => RosterOf(person).Of(person);
+
+    /// <summary>After every change: a new raid gets its own roster, and the groups of one that ended come back.</summary>
+    private void SortRaids()
+    {
+        if (_loose.RaidLeader != null)
+        {
+            var raid = _loose.SplitRaid();
+            raid.Notice += _partyNews.Add;
+            _raids.Add(raid);
+        }
+        foreach (var raid in _raids) _loose.TakeLoose(raid);
+        _raids.RemoveAll(r => r.RaidLeader == null);
+    }
 
     private Guest? GuestOf(ushort id) => _guests.Values.FirstOrDefault(g => g.Playing && g.Id == id);
     private ushort IdOf(CharacterState? person) => person == null ? (ushort)0 : _people.FirstOrDefault(p => p.Value == person).Key;
     private HashSet<CharacterState> With(CharacterState me)
-        => _parties.InRaid(me) ? _parties.Raiders.ToHashSet() : _parties.Of(me)?.Members.ToHashSet() ?? [];
+        => InRaid(me) ? RosterOf(me).Raiders.ToHashSet() : _loose.Of(me)?.Members.ToHashSet() ?? [];
 
     /// <summary>The ones that a player is grouped or raids with, and the player.</summary>
     private IReadOnlyCollection<ushort> AlliesOf(ushort id) => _people.TryGetValue(id, out var me) ? With(me).Select(IdOf).Append(id).ToHashSet() : [id];
@@ -49,8 +68,8 @@ internal sealed partial class GameServer
         var others = With(gone);
         others.Remove(gone);
         _partyNews.Clear();
-        if (others.Count > 0) _parties.Leave(gone);
-        else if (_parties.Of(gone) != null) _parties.Leave(gone);
+        if (others.Count > 0 || PartyOf(gone) != null) RosterOf(gone).Leave(gone);
+        SortRaids();
         _people.Remove(id);
         _partyTold.Remove(id);
         _offers.Remove(id);
@@ -96,54 +115,61 @@ internal sealed partial class GameServer
         _partyNews.Clear();
         if (act is PartyAct.Invite or PartyAct.RaidInvite) { Ask(guest, me, Find(name), name, act == PartyAct.RaidInvite); return; }
         var target = Find(name);
+        var parties = RosterOf(me);
         if (target == null && act is PartyAct.Kick or PartyAct.Promote or PartyAct.RaidKick or PartyAct.Move) { Tell([guest], $"{name} is not online."); return; }
         bool done = act switch
         {
-            PartyAct.CreateGroup => _parties.CreateGroup(me),
-            PartyAct.Kick => _parties.Kick(me, target!),
-            PartyAct.Leave => _parties.Leave(me),
-            PartyAct.Promote => _parties.Promote(me, target!),
-            PartyAct.CreateRaid => _parties.CreateRaid(me),
-            PartyAct.RaidKick => _parties.RaidKick(me, target!),
-            PartyAct.Move => _parties.Move(me, target!, number, Find(second)),
-            PartyAct.Loot => Enum.TryParse<RaidLoot>(second, out var mode) && Enum.IsDefined(mode) && _parties.SetLoot(me, mode, number),
+            PartyAct.CreateGroup => parties.CreateGroup(me),
+            PartyAct.Kick => parties.Kick(me, target!),
+            PartyAct.Leave => parties.Leave(me),
+            PartyAct.Promote => parties.Promote(me, target!),
+            PartyAct.CreateRaid => parties.CreateRaid(me),
+            PartyAct.RaidKick => parties.RaidKick(me, target!),
+            PartyAct.Move => parties.Move(me, target!, number, Find(second)),
+            PartyAct.Loot => Enum.TryParse<RaidLoot>(second, out var mode) && Enum.IsDefined(mode) && parties.SetLoot(me, mode, number),
             PartyAct.Dice => Dice(me, number),
-            PartyAct.Disband => _parties.DisbandRaid(me),
+            PartyAct.Disband => parties.DisbandRaid(me),
             _ => throw new InvalidDataException("That is nothing a group can do."),
         };
+        SortRaids();
         if (!done) Tell([guest], _partyNews);
         else News(before.Union(With(me)).Append(me).Distinct());
         TellParties();
     }
 
-    private bool Dice(CharacterState me, int number) { _parties.SetDice(me, number); return true; }
+    private bool Dice(CharacterState me, int number) { RosterOf(me).SetDice(me, number); return true; }
 
     // ------------------------------------------------------------------------------------------------ invitations
 
     private void Ask(Guest guest, CharacterState me, CharacterState? target, string name, bool raid)
     {
-        var own = _parties.Of(me);
-        var theirs = target == null ? null : _parties.Of(target);
+        var parties = RosterOf(me);
+        var own = parties.Of(me);
+        var theirs = target == null ? null : PartyOf(target);
         // A raid takes whole groups, and their leader answers for them.
         if (raid && theirs?.Leader is { } leader && theirs != own) target = GuestOf(IdOf(leader)) != null ? leader : theirs.Members.Find(m => GuestOf(IdOf(m)) != null) ?? leader;
         string? problem =
             target == null ? $"{name} is not online."
+            : SomeoneOf(IdOf(target)) == null ? $"{target.Name} has lost the connection."
             : target == me ? "You cannot invite yourself."
-            : raid && _parties.RaidLeader != null && _parties.RaidLeader != me ? "Only the raid leader can invite to the raid."
-            : _parties.InRaid(target) && (raid || !_parties.InRaid(me)) ? $"{target.Name} is already in a raid."
+            : raid && parties.RaidLeader != null && parties.RaidLeader != me ? "Only the raid leader can invite to the raid."
+            : InRaid(target) && (raid || !InRaid(me) || RosterOf(target) != parties) ? $"{target.Name} is already in a raid."
             : !raid && theirs != null ? $"{target.Name} is already in a group."
             : !raid && own != null && own.Leader != me ? "Only your group leader can invite."
             : !raid && own?.Members.Count >= 6 ? "Your group is full."
-            : raid && _parties.Raiders.Count() >= 24 ? "The raid is full."
+            : raid && parties.Raiders.Count() >= 24 ? "The raid is full."
             : _offers.TryGetValue(IdOf(target), out var pending) && pending.Until > Now && pending.From != guest.Id ? $"{target.Name} is thinking about another invitation." : null;
         if (problem != null) { Tell([guest], problem); return; }
         // Whoever is in the group already need not be asked.
-        if (raid && theirs != null && theirs == own) { _parties.RaidInvite(me, target!); News(With(me)); TellParties(); return; }
+        if (raid && theirs != null && theirs == own) { parties.RaidInvite(me, target!); SortRaids(); News(With(me)); TellParties(); return; }
         ushort to = IdOf(target);
         if (GuestOf(to) == null)
         {
             // Test players always say yes.
-            if (raid ? _parties.RaidInvite(me, target!) : _parties.Invite(me, target!)) News(With(me));
+            if (raid && parties != _loose) parties.Take(_loose, target!);
+            bool done = raid ? parties.RaidInvite(me, target!) : parties.Invite(me, target!);
+            SortRaids();
+            if (done) News(With(me));
             else Tell([guest], _partyNews);
             TellParties();
             return;
@@ -156,7 +182,7 @@ internal sealed partial class GameServer
     private void Offer(Guest to, ushort from, bool raid)
     {
         if (!_people.TryGetValue(from, out var leader)) return;
-        string detail = raid ? $"{Math.Max(1, _parties.Raiders.Count())} of 24 raid spots taken" : $"{_parties.Of(leader)?.Members.Count ?? 1} of 6 group spots taken";
+        string detail = raid ? $"{Math.Max(1, RosterOf(leader).Raiders.Count())} of 24 raid spots taken" : $"{PartyOf(leader)?.Members.Count ?? 1} of 6 group spots taken";
         Send(to, Msg.PartyOffer, w => { w.Write(leader.Name); w.Write(raid); w.Write(detail); });
     }
 
@@ -175,7 +201,13 @@ internal sealed partial class GameServer
             return;
         }
         _partyNews.Clear();
-        bool done = offer.Raid ? _parties.RaidInvite(from, me) : _parties.Invite(from, me);
+        var parties = RosterOf(from);
+        // Raids changed while they were thinking.
+        if (InRaid(me)) { Tell([guest], "You are already in a raid."); return; }
+        if (parties != _loose && offer.Raid) parties.Take(_loose, me);
+        else if (parties != _loose && _loose.Of(me) != null) { Tell([guest], "You are already in a group."); return; }
+        bool done = offer.Raid ? parties.RaidInvite(from, me) : parties.Invite(from, me);
+        SortRaids();
         News(done ? With(me) : [me, from]);
         TellParties();
     }
@@ -194,7 +226,7 @@ internal sealed partial class GameServer
         {
             if (!_people.TryGetValue(guest.Id, out var me)) continue;
             byte[] data = Wire.Pack(Msg.Party, w => WriteParty(w, me, BotsOf(guest).Select(b => _people[b.Id]).ToList()));
-            if (_partyTold.TryGetValue(guest.Id, out var known) ? known.AsSpan().SequenceEqual(data) : _parties.Of(me) == null && !_parties.InRaid(me) && !BotsOf(guest).Any(b => _parties.Of(_people[b.Id]) != null)) continue;
+            if (_partyTold.TryGetValue(guest.Id, out var known) ? known.AsSpan().SequenceEqual(data) : PartyOf(me) == null && !InRaid(me) && !BotsOf(guest).Any(b => PartyOf(_people[b.Id]) != null || InRaid(_people[b.Id]))) continue;
             _partyTold[guest.Id] = data;
             Send(guest, data);
         }
@@ -215,18 +247,20 @@ internal sealed partial class GameServer
                 w.Write(guest?.Zone ?? "");
             }
         }
-        bool raid = _parties.InRaid(me) || bots.Any(_parties.InRaid);
+        // The raid of the player, or else the one that their test players are in.
+        var parties = InRaid(me) ? RosterOf(me) : bots.Where(InRaid).Select(RosterOf).FirstOrDefault();
+        bool raid = parties != null;
         w.Write(raid);
-        People(_parties.InRaid(me) ? [] : _parties.Of(me)?.Members ?? []);
-        var others = bots.Where(b => !_parties.InRaid(b)).Select(_parties.Of).OfType<Party>().Distinct().Where(g => g != _parties.Of(me)).ToList();
+        People(InRaid(me) ? [] : _loose.Of(me)?.Members ?? []);
+        var others = bots.Where(b => !raid || RosterOf(b) != parties).Select(PartyOf).OfType<Party>().Distinct().Where(g => g != PartyOf(me)).ToList();
         w.Write((byte)others.Count);
         foreach (var group in others) People(group.Members);
-        if (!raid) return;
-        foreach (var group in _parties.Groups) People(group.Members);
-        People(_parties.Unassigned);
-        w.Write(IdOf(_parties.RaidLeader));
-        w.Write((byte)_parties.Mode);
-        w.Write(_parties.Dice);
+        if (parties == null) return;
+        foreach (var group in parties.Groups) People(group.Members);
+        People(parties.Unassigned);
+        w.Write(IdOf(parties.RaidLeader));
+        w.Write((byte)parties.Mode);
+        w.Write(parties.Dice);
     }
 
     // ------------------------------------------------------------------------------------------------ loot
@@ -242,10 +276,10 @@ internal sealed partial class GameServer
         // Where only test players fought, their keeper gets it, or else a friend.
         if (most == 0) most = best.Where(damage.ContainsKey).Select(Keeper).FirstOrDefault(id => id != 0);
         if (most == 0) most = best.First(here.Contains);
-        if (most == 0 || !_people.TryGetValue(most, out var person) || !_parties.InRaid(person) || _parties.Mode == RaidLoot.Free) return most;
+        if (most == 0 || !_people.TryGetValue(most, out var person) || !InRaid(person) || RosterOf(person) is not { } parties || parties.Mode == RaidLoot.Free) return most;
         _partyNews.Clear();
-        var winner = _parties.Mode == RaidLoot.Leader ? _parties.RaidLeader : _parties.Winner();
-        News(_parties.Raiders);
+        var winner = parties.Mode == RaidLoot.Leader ? parties.RaidLeader : parties.Winner();
+        News(parties.Raiders);
         ushort won = IdOf(winner);
         if (_bots.ContainsKey(won)) won = Keeper(won);
         return here.Contains(won) ? won : most;

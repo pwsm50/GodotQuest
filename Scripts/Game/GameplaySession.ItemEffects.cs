@@ -31,13 +31,22 @@ public partial class GameplaySession
         ActionBar.PutBack = () => Sheet.PutBack();
         ActionBar.ItemPressed += Sheet.UseFromBar;
         ActionBar.Notice += text => Say(UI.ChatKind.System, text);
-        Sheet.ItemUsed += use => { if (use.Item.IsScroll) Scribe(use); else Combat.TryUseItem(use); };
+        Combat.ItemIdentified += TellOfItem;
+        Sheet.ItemUsed += use => { if (CombatEngine.Identifies(use.Item) && !Sheet.IsCarrying) { ShowMessage(PickUpFirst); return; } if (use.Item.IsScroll) Scribe(use); else Combat.TryUseItem(use); };
         Combat.ItemSpent += () => { Sheet.UpdateBag(); WorldChanged?.Invoke(); };
         TreeExiting += () =>
         {
             foreach (NearMobTemplate? look in _illusionLooks.Values)
                 if (look != null && IsInstanceValid(look.Template)) look.Template.Free();
         };
+    }
+
+    private const string PickUpFirst = "Pick up the item that you want to know more about, then right-click this one.";
+
+    private void TellOfItem()
+    {
+        if (Sheet.CarriedId is not { } id || Game.Items.ItemDatabase.Get(id) is not { } item) { ShowMessage(PickUpFirst); return; }
+        Say(UI.ChatKind.System, item.Story != "" ? $"{item.Name}: {item.Story}" : $"Nothing more is known about {item.Name}.");
     }
 
     /// <param name="quietly">After a death, which is no teleport to look at.</param>

@@ -1,0 +1,69 @@
+using Godot;
+
+namespace CampCheck.Net;
+
+// Coming back after a lost connection, and asking a server who is there without logging in.
+internal sealed partial class OnlineClient
+{
+    /// <summary>From the login. The server knows this game by it, until the account logs in anew.</summary>
+    private string _key = "";
+    /// <summary>How many were playing when the server was greeted, and how many can.</summary>
+    internal int Players { get; private set; }
+    internal int Room { get; private set; }
+    /// <summary>The connection broke off, and nobody ended it on purpose.</summary>
+    internal bool CanResume => _closed && _key.Length > 0;
+
+    /// <summary>Connects again under the same number. Whoever listens to this object goes on doing so. Failure is an exception, final when it is no use to try again.</summary>
+    internal async Task ResumeAsync()
+    {
+        _host = new ENetConnection();
+        (_peer, _closed) = (null, false);
+        _waiting.Clear();
+        // Saves that were on their way are lost. The newest is sent again after coming back into the world.
+        _toSave.Clear();
+        _savedUpTo = _lastSave;
+        _holdSaves = true;
+        try
+        {
+            await GreetAsync(trusted: true);
+            var answer = Await(Msg.LoggedIn);
+            Send(Msg.Resume, w => w.Write(_key));
+            ReadLogin(await answer);
+            Unlocked?.Invoke(Expansion);
+        }
+        catch
+        {
+            if (!_closed)
+            {
+                _closed = true;
+                _host.Destroy();
+            }
+            throw;
+        }
+    }
+
+    /// <summary>Who plays on a server that this computer knows: the count and the room. Throws when it does not answer.</summary>
+    internal static async Task<(int Players, int Room)> AskAsync(Node parent, KnownServer server)
+    {
+        var copy = new KnownServer { Address = server.Address, Port = server.Port, Certificate = server.Certificate };
+        var client = new OnlineClient(copy);
+        parent.AddChild(client);
+        try
+        {
+            await client.GreetAsync(trusted: true);
+            return (client.Players, client.Room);
+        }
+        finally { if (IsInstanceValid(client)) client.Close(); }
+    }
+
+    /// <summary>The server takes saves only of characters who are in the world.</summary>
+    private bool _holdSaves;
+
+    internal void Forget() => _key = "";
+
+    /// <summary>As when a cable is pulled: the server hears nothing.</summary>
+    internal void CutForTest()
+    {
+        End(_trouble);
+    }
+}

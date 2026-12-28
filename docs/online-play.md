@@ -100,6 +100,6 @@ Weather, time and the places of all [ships](reference/boats.md) come from the cl
 2. **Same creatures.** Done 2026-12-27. The server runs the zone. Everyone sees the same creatures and can fight them together, sharing the experience. The loot goes to whoever did the most damage.
 3. **Same consequences.** Done 2026-12-27. Corpses and loot, doors and lifts, quests and the creatures they call, things on the ground, time and weather.
 4. **Play together.** Done 2026-12-27: groups and raids with real people, helpful spells on each other, trading, resurrecting each other, consent for corpses, tells and `/who`. Later: guilds, duels, and the gear and pets of others.
-5. **Comfort.** Server list with status, reconnecting after a drop, backups, admin commands, a packaged server that needs no build tools, starting with Windows.
+5. **Comfort.** Done: server list with status, reconnecting after a drop, backups, admin commands and bans, a packaged server that needs no build tools, starting with Windows.
 
 Each step goes to main when it works. Single player is checked with every one.

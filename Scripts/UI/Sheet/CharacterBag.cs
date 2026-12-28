@@ -172,7 +172,8 @@ public partial class CharacterSheetUI
 
     private void Use(ItemUse? use)
     {
-        if(use==null || IsCarrying) return;
+        // What identifies another item needs that one under the pointer.
+        if(use==null || IsCarrying && !Game.Combat.CombatEngine.Identifies(use.Item)) return;
         HideItem();
         ItemUsed?.Invoke(use);
     }
@@ -180,7 +181,7 @@ public partial class CharacterSheetUI
     /// <summary>Uses an item from a hotbar: a worn one first, then the first in the bags that has a charge left. A bag opens or closes.</summary>
     internal void UseFromBar(string id)
     {
-        if(ItemDatabase.Get(id) is not {} item || IsCarrying) return;
+        if(ItemDatabase.Get(id) is not {} item) return;
         if(item.BagSlots>0)
         {
             if(_character.Inventory.Root.Contents().FirstOrDefault(s=>s.Id==id) is {} bag) ToggleBag(bag);

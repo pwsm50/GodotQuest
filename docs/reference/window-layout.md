@@ -1,0 +1,34 @@
+# Window layout on different screens
+
+A layout made on one monitor holds on another. Every window keeps its distance to the nearest edge of the screen, or to the middle, and HUD windows that touch each other (stacked hotbars, chat windows side by side) move as one.
+
+- **Each shape of screen has its own layout.** Moving or resizing a window on a laptop changes it only there. Back on the wide monitor everything is as it was.
+- A window that was never moved on the laptop follows the wide layout.
+- Screens of about the same shape share one layout: 16:9 and 16:10, or full screen and a window with a title bar.
+- The game draws all windows at one size and shrinks the picture to the screen, so on a small screen they are smaller, not fewer.
+- Coming from a much wider screen, such as 5120x1440, a full layout may not fit. Windows can then overlap.
+- **Reset Layout** in the interface editor (K) resets the windows for the current shape of screen only. On a laptop they follow the wide layout again.
+
+The layout belongs to the player's own computer, or to the character for hotbars and bags. The server only stores it with the character.
+
+## For new windows
+
+`Scripts/UI/ScreenPlaces.cs` holds the rule and `Scripts/Game/ScreenPlace.cs` what is saved. Do not save or restore positions any other way.
+
+- A window made with `Folio.Window`, `FloatingPanel` or `FloatingPanel.AttachHud` has it already.
+- `stretch` on `FloatingPanel` or `AttachHud` gives the smallest and largest size of a window whose width and height are free, such as the experience bar.
+- A window with a layout of its own, such as chat with its panes, makes a `ScreenPlaces`. `ChatUI.Create` is the example. Read the size from `Current` and the position from `Position(size)`, again at each `Resized` of its root. After a drag, change what `Edit()` returns and call `MoveTo`.
+- `together: true` is for the HUD, so that it moves as one with what it touches.
+- Never copy a size back that was only squeezed to fit a small screen.
+
+| Saved | Where |
+| --- | --- |
+| HUD and windows | `places` in `user://floating-panels.cfg` |
+| Hotbars, bags | `Places` in the character file |
+| Chat windows | `Places` in `logs/layout/<character>.json` |
+
+Older saves have no screen. They count as made on a maximized window of a 3440x1440 monitor (`ScreenPlaces.Usual`).
+
+## Check
+
+`CAMP_CHECK_LAYOUT_ONLY=1` with `--self-test` takes a layout to seven screen sizes and back. `CAMP_CHECK_ONLINE_ONLY=layout` does it on a server. Both need a display, because they resize the game's window.

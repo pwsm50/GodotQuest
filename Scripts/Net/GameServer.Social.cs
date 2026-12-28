@@ -12,7 +12,7 @@ internal sealed partial class GameServer
                 int share = r.ReadInt32(), paid = r.ReadByte();
                 if (share <= 0) throw new InvalidDataException("That is no share.");
                 // Somebody may have left since. Their share goes back.
-                var getting = _people.TryGetValue(guest.Id, out var me) && _parties.Of(me) is { } group
+                var getting = _people.TryGetValue(guest.Id, out var me) && PartyOf(me) is { } group
                     ? group.Members.Where(m => m != me).Select(m => GuestOf(IdOf(m))).OfType<Guest>().Where(g => g.Zone == guest.Zone).Take(paid).ToList() : [];
                 foreach (var g in getting) Send(g, Msg.Split, w => { w.Write(guest.Look.Name); w.Write(share); });
                 long back = (long)share * (paid - getting.Count);

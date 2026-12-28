@@ -11,7 +11,7 @@ namespace CampCheck.UI;
 internal partial class PartyWindows
 {
     private const int CellW=190,CellH=35,Pad=5,Gap=5,Margin=15;
-    private const string LayoutFile="user://floating-panels.cfg",LayoutKey="RaidList";
+    private const string LayoutKey="RaidList";
     private static readonly string[] Icons=["sword","cross","shield","bow","Face","leaf","Hands","note","sword","book","moon","star","Finger","eye","paw"];
     private static readonly string[] LootNames=["Free for all","Leader assigned","Round robin","Random","Best roll out of"];
     // Groups side by side, and members side by side within a group.
@@ -24,9 +24,10 @@ internal partial class PartyWindows
     private Control _root=null!,_dismiss=null!;
     private Panel _menu=null!;
     private (int Across,int Inner) _layout=(2,1);
-    private Vector2 _at=new(.97f,.54f),_corner,_direction;
+    private Vector2 _corner,_direction;
+    private ScreenPlaces _raidPlaces=null!;
 
-    private static bool InTest=>OS.GetCmdlineUserArgs().Any(a=>a is "--visual-test" or "--self-test");
+    private static bool InTest=>FloatingPanel.InTest;
     internal Panel RaidForTest=>_raid;
     internal Panel PartyForTest=>_party;
     internal Panel MenuForTest=>_menu;
@@ -37,12 +38,16 @@ internal partial class PartyWindows
     {
         _root=root;
         var config=new ConfigFile();
-        if(!InTest && config.Load(LayoutFile)==Error.Ok)
+        List<Game.ScreenPlace>? places=null;
+        if(!InTest && config.Load(FloatingPanel.FileName)==Error.Ok)
         {
-            _at=config.GetValue(LayoutKey,"anchor",_at).AsVector2().Clamp(Vector2.Zero,Vector2.One);
+            // The second is from before screens were noted.
+            var at=config.GetValue(LayoutKey,"anchor",new Vector2(.97f,.54f)).AsVector2();
             var saved=config.GetValue(LayoutKey,"layout",new Vector2I(2,1)).AsVector2I();
-            if(Layouts.Contains((saved.X,saved.Y))) _layout=(saved.X,saved.Y);
+            places=ScreenPlaces.Read(config,LayoutKey) ?? [new() { X=at.X,Y=at.Y,Columns=saved.X,Rows=saved.Y }];
         }
+        places??=[new() { X=.97f,Y=.54f,Columns=2,Rows=1 }];
+        _raidPlaces=new(root,_raid,places,()=>_raid.Size,true);
         _raid.MouseFilter=Control.MouseFilterEnum.Stop;
         _raid.GuiInput+=e=>RaidContext(e,null);
         new WindowGesture
@@ -89,12 +94,7 @@ internal partial class PartyWindows
 
     private void SaveRaid()
     {
-        if(InTest) return;
-        var config=new ConfigFile();
-        config.Load(LayoutFile);
-        config.SetValue(LayoutKey,"anchor",_at);
-        config.SetValue(LayoutKey,"layout",new Vector2I(_layout.Across,_layout.Inner));
-        if(config.Save(LayoutFile)!=Error.Ok) GD.PushWarning("Could not save window layout.");
+        _raidPlaces.Save(LayoutKey);
     }
 
     private static Vector2 BlockSize(int inner)=>new(inner*CellW+2*Pad,6/inner*CellH+2*Pad);
@@ -119,11 +119,12 @@ internal partial class PartyWindows
         return fit.Length>0 ? fit : Layouts;
     }
 
-    private Vector2 RaidTravel=>(_root.Size-_raid.Size).Max(Vector2.Zero);
-
     private void ArrangeRaid(Vector2 preview=default)
     {
         if(_root.Size.X<1 || _root.Size.Y<1 || _groups[0]==null || !_raid.Visible) return;
+        // From the player's choice each time, so that a small screen or a full raid changes it only for as long as it lasts.
+        var chosen=(_raidPlaces.Current.Columns,_raidPlaces.Current.Rows);
+        _layout=Layouts.Contains(chosen) ? chosen : (2,1);
         if(!Fitting().Contains(_layout)) _layout=Fitting().MinBy(l=>Math.Abs(RaidSize(l).X-RaidSize(_layout).X));
         var (across,inner)=_layout;
         var block=BlockSize(inner);
@@ -142,7 +143,7 @@ internal partial class PartyWindows
             PlaceRows(_rows[4],columns);
         }
         _raid.Size=WindowGesture.GridSize(_root,RaidSize(_layout).Max(preview));
-        _raid.Position=WindowGesture.GridPosition(_root,_raid.Size,RaidTravel*_at);
+        _raid.Position=WindowGesture.GridPosition(_root,_raid.Size,_raidPlaces.Position(_raid.Size));
     }
 
     private static void PlaceRows(List<Control> rows,int columns)
@@ -152,7 +153,7 @@ internal partial class PartyWindows
 
     private void PlaceRaid(Vector2 pos)
     {
-        _at=(pos/RaidTravel.Max(Vector2.One)).Clamp(Vector2.Zero,Vector2.One);
+        _raidPlaces.MoveTo(pos,_raid.Size);
         ArrangeRaid();
     }
 
@@ -168,10 +169,12 @@ internal partial class PartyWindows
             var s=RaidSize(l);
             return (direction.X==0 ? 0 : Miss(size.X,s.X))+(direction.Y==0 ? 0 : Miss(size.Y,s.Y));
         }).ThenBy(l=>RaidSize(l).X*RaidSize(l).Y).First();
+        var place=_raidPlaces.Edit();
+        (place.Columns,place.Rows)=_layout;
         // Only the live preview may extend beyond the groups.
         ArrangeRaid(new Vector2(direction.X==0 ? 0 : size.X,direction.Y==0 ? 0 : size.Y));
         _raid.Position=WindowGesture.GridPosition(_root,_raid.Size,corner-_raid.Size*(-direction).Max(Vector2.Zero));
-        _at=(_raid.Position/RaidTravel.Max(Vector2.One)).Clamp(Vector2.Zero,Vector2.One);
+        _raidPlaces.MoveTo(_raid.Position,_raid.Size);
     }
 
     private void BuildRaid()
