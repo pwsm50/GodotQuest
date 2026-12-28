@@ -536,7 +536,8 @@ public partial class GameplaySession
             if (!IsEnemy(guard.Def, npc.Def, mob)) continue;
             // Nothing beyond the guard's own range is its business.
             if (p != null && p.Home.DistanceTo(At(npc)) > GuardPostMeters - 5f) continue;
-            if (!HasLineOfSight(npc, at)) continue;
+            // Eyes at different heights: one may see over an edge that hides the guard from the other.
+            if (!HasLineOfSight(npc, at) && !HasLineOfSight(guard, At(npc))) continue;
             best = npc;
             nearest = distance;
         }

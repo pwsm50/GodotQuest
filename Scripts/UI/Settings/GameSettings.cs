@@ -1,3 +1,4 @@
+using CampCheck.World;
 using Godot;
 
 namespace CampCheck.UI;
@@ -18,6 +19,8 @@ public sealed class GameSettings
     public const bool DefaultFullscreen = false;
     public const bool DefaultVSync = true;
     public const bool DefaultShadows = true;
+    public const int DefaultLightShadows = 0;
+    public const int MaxLightShadows = 8;
     public const int DefaultRenderScalePercent = 100;
     public const float DefaultFovDegrees = 75f;
     public const float DefaultViewDistanceMeters = 1800f;
@@ -66,6 +69,8 @@ public sealed class GameSettings
     /// <summary>A sound for every message that is only for the player.</summary>
     public bool TellSound { get; set; } = true;
     public CorpseView HiddenCorpses { get; set; }
+    /// <summary>How the pictures on bodies, gear and the world are drawn.</summary>
+    public TextureLook TextureLook { get; set; } = TextureLook.Redrawn;
     /// <summary>Ask before an item is dropped on the ground.</summary>
     public bool ConfirmDrop { get; set; } = true;
     /// <summary>Words such as DOT behind the numbers over heads. Without them the color tells the kind.</summary>
@@ -104,6 +109,7 @@ public sealed class GameSettings
     private bool _fullscreen = DefaultFullscreen;
     private bool _vsync = DefaultVSync;
     private bool _shadows = DefaultShadows;
+    private int _lightShadows = DefaultLightShadows;
     private int _renderScalePercent = DefaultRenderScalePercent;
     private float _fovDegrees = DefaultFovDegrees;
     private float _viewDistanceMeters = DefaultViewDistanceMeters;
@@ -142,6 +148,13 @@ public sealed class GameSettings
     {
         get => _shadows;
         set => _shadows = value;
+    }
+
+    /// <summary>How many fires, lamps and carried lights throw shadows at once, 0 for none.</summary>
+    public int LightShadows
+    {
+        get => _lightShadows;
+        set => _lightShadows = Math.Clamp(value, 0, MaxLightShadows);
     }
 
     public int RenderScalePercent
@@ -235,6 +248,7 @@ public sealed class GameSettings
             Fullscreen = config.GetValue(Section, "fullscreen", DefaultFullscreen).AsBool();
             VSync = config.GetValue(Section, "vsync", DefaultVSync).AsBool();
             Shadows = config.GetValue(Section, "shadows", DefaultShadows).AsBool();
+            LightShadows = config.GetValue(Section, "light_shadows", DefaultLightShadows).AsInt32();
             RenderScalePercent = config.GetValue(Section, "render_scale_percent", DefaultRenderScalePercent).AsInt32();
             FovDegrees = (float)config.GetValue(Section, "fov_degrees", DefaultFovDegrees).AsDouble();
             ViewDistanceMeters = (float)config.GetValue(Section, "view_distance_meters", DefaultViewDistanceMeters).AsDouble();
@@ -256,6 +270,7 @@ public sealed class GameSettings
             TellSound = config.GetValue(Section, "tell_sound", true).AsBool();
             HiddenCorpses = (CorpseView)Math.Clamp(config.GetValue(Section, "hidden_corpses", 0).AsInt32(), 0, 3);
             MelodyHeardOnce = config.GetValue(Section, "melody_heard_once", true).AsBool();
+            TextureLook = (TextureLook)Math.Clamp(config.GetValue(Section, "texture_look", 0).AsInt32(), 0, 4);
             ConfirmDrop = config.GetValue(Section, "confirm_drop", true).AsBool();
             CombatTextLabels = config.GetValue(Section, "combat_text_labels", false).AsBool();
             FirstPerson = config.GetValue(Section, "first_person", false).AsBool();
@@ -277,6 +292,8 @@ public sealed class GameSettings
             config.SetValue(Section, "fullscreen", Fullscreen);
             config.SetValue(Section, "vsync", VSync);
             config.SetValue(Section, "shadows", Shadows);
+            // Left out while nobody chose it, so that a better default reaches everybody.
+            if (LightShadows != DefaultLightShadows) config.SetValue(Section, "light_shadows", LightShadows);
             config.SetValue(Section, "render_scale_percent", RenderScalePercent);
             config.SetValue(Section, "fov_degrees", FovDegrees);
             config.SetValue(Section, "view_distance_meters", ViewDistanceMeters);
@@ -297,6 +314,7 @@ public sealed class GameSettings
             config.SetValue(Section, "melody_heard_once", MelodyHeardOnce);
             config.SetValue(Section, "tell_sound", TellSound);
             config.SetValue(Section, "hidden_corpses", (int)HiddenCorpses);
+            config.SetValue(Section, "texture_look", (int)TextureLook);
             config.SetValue(Section, "confirm_drop", ConfirmDrop);
             config.SetValue(Section, "combat_text_labels", CombatTextLabels);
             config.SetValue(Section, "first_person", FirstPerson);
@@ -333,11 +351,14 @@ public sealed class GameSettings
 
         try
         {
+            WorldTextures.Look = TextureLook;
             Engine.MaxFps = MaxFps;
             if (Engine.GetMainLoop() is SceneTree tree && tree.Root != null)
             {
                 float scale = RenderScalePercent / 100f;
                 tree.Root.Scaling3DScale = scale;
+                World.LightShadows.Most = LightShadows;
+                if (LightShadows > 0) World.LightShadows.MakeRoom(tree.Root);
                 RenderingServer.ViewportSetScaling3DScale(tree.Root.GetViewportRid(), scale);
             }
         }
@@ -382,10 +403,12 @@ public sealed class GameSettings
         Fullscreen = DefaultFullscreen;
         VSync = DefaultVSync;
         Shadows = DefaultShadows;
+        LightShadows = DefaultLightShadows;
         RenderScalePercent = DefaultRenderScalePercent;
         FovDegrees = DefaultFovDegrees;
         ViewDistanceMeters = DefaultViewDistanceMeters;
         BrightnessPercent = DefaultBrightnessPercent;
+        TextureLook = TextureLook.Redrawn;
         UiScalePercent = DefaultUiScalePercent;
         ChatTextSize = DefaultChatTextSize;
         ShowFps = DefaultShowFps;

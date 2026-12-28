@@ -26,7 +26,7 @@ Wins out of six against a creature of the same level. `-` means not tried.
 | Warrior | 6 | 6 | 5 | 4 | 3 | 0 | 0 |
 | Wizard | 6 | 6 | 5 | 2 | 0 | 0 | 0 |
 
-A real new character has less than that at level 1: a cloth shirt, the first weapon, two scrolls and no skill. Eight fights of each class like that against creatures of level 1, on 2026-12-28: all won except one of the rogue's. A fight takes 20 seconds to 2 minutes, druids the longest, and costs about a third to half of the health, so they have to rest often.
+A real new character has less than that at level 1: a cloth shirt, the first weapon, two scrolls and no skill. Eight fights of each class like that against creatures of level 1, on 2026-12-28: all won except one of the rogue's. A fight takes 20 seconds to 2 minutes, druids the longest, and costs a fifth to more than half of the health, so new characters have to rest often.
 
 Against the lowest creature that still gives full experience:
 

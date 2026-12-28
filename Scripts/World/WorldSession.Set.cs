@@ -71,7 +71,7 @@ public sealed partial class WorldSession
         var used = cells.SelectMany(c => c).Select(s => s.MaterialId).ToHashSet();
         var materials = meta.Materials.Where(m => used.Contains(m.Id)).ToList();
         var images = TextureFactory.LoadImages(TextureFactory.BuildJobs(materials, source.Dir).Where(j => !textures.ContainsKey(j.Key)).ToList(), 1);
-        foreach (var (key, texture) in TextureFactory.CreateTextures(images.Images)) textures[key] = texture;
+        foreach (var (key, texture) in TextureFactory.CreateTextures(images)) textures[key] = texture;
 
         var bounds = meta.Bounds;
         var session = new WorldSession
@@ -89,7 +89,7 @@ public sealed partial class WorldSession
         (session.Fire, session.Smoke, session.Rainbows) = (new FireVolumes(), new SmokeVolumes(), new RainbowVolumes());
         var painted = MakeMaterials(meta, materials, textures, session.Fire, session.Smoke, session.Rainbows, session.ZoneCode);
         session.Zone = new ZoneRenderer { Name = "Zone" };
-        session.Zone.Build(ZoneCacheReader.BuildBlocks(cells, meta, painted, out int undersides, s => session.Fire.Take(s) || session.Smoke.Take(s) || session.Rainbows.Take(s)), undersides);
+        session.Zone.Build(ZoneCacheReader.BuildBlocks(cells, meta, painted, out int undersides, out var walls, s => session.Fire.Take(s) || session.Smoke.Take(s) || session.Rainbows.Take(s)), undersides, walls);
         session.Fire.Solve();
         session.Smoke.Solve();
         session.Rainbows.Solve();
@@ -100,7 +100,7 @@ public sealed partial class WorldSession
         session._setFaces = ground == null ? faces : null;
         var (body, shape) = ground == null ? SolidBody(faces) : SolidParts(faces);
         session.CollisionShape = shape;
-        session._setNodes = [session.Zone, session.Fire.Build(), session.Smoke.Build(), session.Rainbows.Build(), body];
+        session._setNodes = [session.Zone, session.Fire.Build(session.Zone.Walls), session.Smoke.Build(), session.Rainbows.Build(), body];
         foreach (var node in session._setNodes) session.WorldRoot.AddChild(node);
 
         session.CameraRig = new CameraRig(session.Map, middle, false);
@@ -232,11 +232,11 @@ public sealed partial class WorldSession
             {
                 images = TextureFactory.LoadImages(TextureFactory.BuildJobs(Meta, dir));
                 Pace.Mark("images read");
-                var textures = TextureFactory.CreateTextures(images.Images);
+                var textures = TextureFactory.CreateTextures(images);
                 Pace.Mark("textures made");
                 far = ZoneCacheReader.BuildMobFarMesh(ZoneCacheReader.LoadMobFarBytes(dir, Meta.Mob), MakeFarMaterials(Meta, textures));
                 var materials = MakeMaterials(Meta, Meta.Materials, textures, fire, smoke, rainbows, ZoneCode);
-                zone.Build(ZoneCacheReader.BuildBlocks(ZoneCacheReader.ReadCellFiles(dir, Meta), Meta, materials, out int undersides, s => fire.Take(s) || smoke.Take(s) || rainbows.Take(s)), undersides);
+                zone.Build(ZoneCacheReader.BuildBlocks(ZoneCacheReader.ReadCellFiles(dir, Meta), Meta, materials, out int undersides, out var walls, s => fire.Take(s) || smoke.Take(s) || rainbows.Take(s)), undersides, walls);
                 Pace.Mark("zone made");
                 fire.ReadEmitters(AssetsRoot, ZoneCode, Meta.UnitScale);
                 fire.Solve();
@@ -245,7 +245,7 @@ public sealed partial class WorldSession
                 Pace.Mark("fires made");
             });
         if (far == null) throw new InvalidDataException("Baked far-mob buffer produced no mesh surfaces.");
-        return new Rest(map, faces, grid, solid.Body, solid.Shape, zone, fire, fire.Build(), smoke, smoke.Build(), rainbows, rainbows.Build(), far, near, regions, images.Images.Count, images.Failed);
+        return new Rest(map, faces, grid, solid.Body, solid.Shape, zone, fire, fire.Build(zone.Walls), smoke, smoke.Build(), rainbows, rainbows.Build(), far, near, regions, images.Images.Count, images.Failed);
     }
 
     /// <summary>Turns the set into the whole zone. The mist still hides the difference.</summary>

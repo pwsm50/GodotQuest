@@ -269,13 +269,13 @@ public sealed class NearMobTemplate
         if (template == null)
         {
             // Repair texture/buffer URIs with the extractor lookup rule and swap the face head texture.
-            template = EqGltfLoader.LoadScene(sourcePath, faceIndex, faceCode, log, out string loadError, bodySkin);
+            template = EqGltfLoader.LoadScene(sourcePath, faceIndex, faceCode, log, out string loadError, bodySkin, follow: false);
             if (template == null)
                 template = LoadDirect(sourcePath);
             if (template == null)
                 throw new InvalidOperationException($"Godot's glTF importer failed for mob '{mob.Code}': {loadError} ({sourcePath})");
 
-            if (motionFile != null && EqGltfLoader.LoadScene(motionFile, 0, null, log, out _, 0) is { } teacher)
+            if (motionFile != null && EqGltfLoader.LoadScene(motionFile, 0, null, log, out _, 0, follow: false) is { } teacher)
             {
                 BorrowMotions(template, teacher);
                 teacher.Free();
@@ -298,6 +298,7 @@ public sealed class NearMobTemplate
             }
         }
 
+        WorldTextures.FollowModel(template);
         var templateInfo = new NearMobTemplate
         {
             Template = template,

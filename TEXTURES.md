@@ -34,7 +34,7 @@ The diagnostics report includes applied and missing surface counts. Reopen the g
 
 Use glTF with a base color texture and UV coordinates for a character. Keep the PNGs and any external buffers beside their model with relative references intact. Export DDS or BMP source art as PNG for this pipeline and check the alpha channel. The runtime importer resolves glTF image references using the model folder, texture folders and manifest. A file copied into the project alone does not register an equipment item.
 
-Use nearest filtering with mipmaps for body textures. For cutouts, preserve the alpha mask. The zone renderer uses alpha scissor at 0.5 for cutouts and alpha blending for translucent materials. It generates mipmaps and currently uses anisotropic linear filtering for terrain. UI illustrations can use lossless PNG or SVG.
+Body textures follow the player's choice of [texture look](docs/reference/texture-looks.md). For cutouts, preserve the alpha mask. The zone renderer uses alpha scissor at 0.5 for cutouts and alpha blending for translucent materials. It generates mipmaps and currently uses anisotropic linear filtering for terrain. UI illustrations can use lossless PNG or SVG.
 
 ## Checking a change
 

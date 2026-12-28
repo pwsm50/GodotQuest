@@ -11,6 +11,8 @@ public sealed class PlayerCorpse
     public string Model {get;set;}="";
     public float Height {get;set;}
     public byte Face {get;set;}
+    /// <summary>The owner did not show their helmet, so the corpse does not either.</summary>
+    public bool HidesHelmet {get;set;}
     public float X {get;set;}
     public float Y {get;set;}
     public float Z {get;set;}

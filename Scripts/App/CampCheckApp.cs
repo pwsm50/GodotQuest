@@ -659,7 +659,7 @@ public abstract partial class CampCheckApp : Node3D
                 catch (Exception e) { GD.Print("SURVIVAL failed "+e); Leave(1); }
                 return;
             }
-            if (OS.GetEnvironment("CAMP_CHECK_INVENTORY_ONLY") is "1" or "hover" or "hoverall")
+            if (OS.GetEnvironment("CAMP_CHECK_INVENTORY_ONLY") is "1" or "hover" or "hoverall" or "helmet")
             {
                 await StartWorldAsync(opts,false,CreateDefaultDraft(),"gfaydark",null,"Inventory checks");
                 if (_session?.Gameplay is not {} bagGame) { Leave(1); return; }
@@ -1061,6 +1061,16 @@ public abstract partial class CampCheckApp : Node3D
                 catch (Exception e) { GD.Print("LOOKS failed "+e); Leave(1); }
                 return;
             }
+            if (feel == "textures")
+            {
+                CharacterSave.TestFolder ??= Path.Combine(Path.GetTempPath(), "camp-check-textures", Guid.NewGuid().ToString("N"));
+                await StartWorldAsync(opts,false,CreateDefaultDraft(race: RaceId.Human),opts.Zone ?? "commons",null,"Textures");
+                if (_session?.Gameplay is not {} textureGame) { Leave(1); return; }
+                await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
+                try { Leave(await TextureChecks.Run(textureGame,_session,DisplayServer.GetName()=="headless" ? null : CaptureAsync) ? 0 : 1); }
+                catch (Exception e) { GD.Print("TEXTURE failed "+e); Leave(1); }
+                return;
+            }
             if (feel == "epics")
             {
                 CharacterSave.TestFolder ??= Path.Combine(Path.GetTempPath(), "camp-check-epics", Guid.NewGuid().ToString("N"));
@@ -1084,12 +1094,18 @@ public abstract partial class CampCheckApp : Node3D
             if (feel != "")
             {
                 if (feel is "glass" or "glassfire" or "moving" or "sludge") CharacterSave.TestFolder ??= Path.Combine(Path.GetTempPath(), "camp-check-glass", Guid.NewGuid().ToString("N"));
-                await StartWorldAsync(opts,false,CreateDefaultDraft(),feel is "floors" ? opts.Zone ?? "freportn" : feel is "fire" or "ambience" or "smoke" or "rainbow" or "click" or "kill" or "lava" or "slime" or "sludge" or "liquid" or "swimmers" or "jump" ? opts.Zone ?? "gfaydark" : feel is "glass" or "moving" ? opts.Zone ?? "potorment" : feel is "glassfire" ? opts.Zone ?? "poearthb" : feel is "swim" or "dive" or "water" or "swimpose" ? "butcher" : "gfaydark",null,"Combat checks");
+                await StartWorldAsync(opts,false,CreateDefaultDraft(),feel is "floors" ? opts.Zone ?? "freportn" : feel is "fire" or "shadows" or "ambience" or "smoke" or "rainbow" or "click" or "kill" or "lava" or "slime" or "sludge" or "liquid" or "swimmers" or "jump" ? opts.Zone ?? "gfaydark" : feel is "glass" or "moving" ? opts.Zone ?? "potorment" : feel is "glassfire" ? opts.Zone ?? "poearthb" : feel is "swim" or "dive" or "water" or "swimpose" ? "butcher" : "gfaydark",null,"Combat checks");
                 if (_session?.Gameplay is not {} feelGame) { Leave(1); return; }
                 await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
                 if (feel=="dive") { Leave(await CheckDivingAsync() ? 0 : 1); return; }
                 if (feel=="water") { await CaptureWaterAsync(feelGame); Leave(0); return; }
                 if (feel=="outline") { await CaptureOutlineAsync(feelGame); Leave(0); return; }
+                if (feel=="shadows")
+                {
+                    try { Leave(await LightShadowChecks.Run(feelGame,_session,DisplayServer.GetName()=="headless" ? null : CaptureAsync) ? 0 : 1); }
+                    catch (Exception ex) { GD.Print("SHADOWS FAIL "+ex); Leave(1); }
+                    return;
+                }
                 if (feel=="fire")
                 {
                     try { Leave(await FireChecks.Run(feelGame,_session,CaptureAsync) ? 0 : 1); }

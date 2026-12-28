@@ -38,7 +38,7 @@ internal sealed class ArmorTextures
     /// <summary>The extra mesh in use, such as "hum_00" for a robe.</summary>
     public string Meshes { get; private set; } = "";
 
-    public void Apply(Node root, CharacterState character) => Apply(root, character.GetEquippedItem, character.FaceIndex);
+    public void Apply(Node root, CharacterState character) => Apply(root, character.ShownItem, character.FaceIndex);
 
     /// <param name="worn">What is in each slot.</param>
     internal void Apply(Node root, Func<EquipSlot, ItemDef?> worn, int face)
@@ -201,12 +201,11 @@ internal sealed class ArmorTextures
             _textures[(file, tint)] = texture;
         if (texture == null && !_textures.ContainsKey((file, tint)))
         {
-            var image = System.IO.File.Exists(file) ? Image.LoadFromFile(file) : null;
-            if (image != null && !image.IsEmpty())
+            if (Picture(file, tint) is { } image)
             {
-                Tint(image, Color.FromString(tint, Colors.White));
                 image.GenerateMipmaps();
                 texture = EngineWork.Texture(image);
+                WorldTextures.Follow(texture, () => Picture(file, tint), body: true, fine: EqGltfLoader.IsHeadTexture(System.IO.Path.GetFileName(file)));
                 Shared[(file, tint)] = new(texture);
             }
             _textures[(file, tint)] = texture;
@@ -216,8 +215,15 @@ internal sealed class ArmorTextures
         material.AlbedoTexture = texture;
         // "body_image" stays the bare body's, so that it can be dressed again.
         material.SetMeta("worn_image", file);
-        material.TextureFilter = BaseMaterial3D.TextureFilterEnum.NearestWithMipmaps;
+        material.TextureFilter = BaseMaterial3D.TextureFilterEnum.LinearWithMipmapsAnisotropic;
         return material;
+    }
+
+    private static Image? Picture(string file, string tint)
+    {
+        var image = WorldTextures.Load(file);
+        if (image != null) Tint(image, Color.FromString(tint, Colors.White));
+        return image;
     }
 
     private void Add(MeshInstance3D body, EqBodyVariant variant, Func<EqBodyVariant.Surface, (string File, string Tint)?> look)

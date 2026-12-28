@@ -44,6 +44,8 @@ internal static class InventoryChecks
             Press(false);
         }
 
+        Task Helmets()=>HelmetChecks.Local(game,Check,Click,(from,to)=>Drag(Center(from),Center(to)),Frames,capture);
+        if(OS.GetEnvironment("CAMP_CHECK_INVENTORY_ONLY")=="helmet") { await Helmets(); GD.Print("INV passed"); return; }
         var sheet=game.Sheet;
         var inv=game.Character.Inventory;
         var root=inv.Root;
@@ -270,6 +272,7 @@ internal static class InventoryChecks
         root.Slots[1]=null;
         sheet.UpdateBag();
         Check(sheet.BagWindows.Count==0,"a bag that is gone closes its window");
+        await Helmets();
         await HotbarItemChecks.Run(game,Check,Click,(from,to)=>Drag(Center(from),Center(to)),Frames);
         await BookChecks.Run(game,Check,Click,(from,to)=>Drag(Center(from),Center(to)),Frames,capture);
         await HotbarWaitChecks.Run(game,Check,capture);
