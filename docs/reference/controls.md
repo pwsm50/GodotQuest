@@ -39,6 +39,7 @@ Escape, Settings. All of it is saved in `settings.cfg` for all characters of the
 
 - Audio: Music, Combat (swings, hits, cries, spells and songs) and Environment (footsteps, doors, water, weather, birds), each on top of the master volume. Clicks of buttons and the sound of a new level follow only the master volume. Before music had its own slider it followed Environment, so the first start after the update takes that value over.
 - Graphics, Brightness: 50 to 150%. It changes the exposure of the world (`EnvironmentBuilder.Exposure`), so windows and texts stay as they are and it costs nothing.
+- Graphics, Light Shadows: how many fires, lamps and carried lights throw [shadows](fire.md#shadows) at once, 0 to 8.
 - Graphics, Chat Text Size: 10 to 28, 14 at first, for all chat windows. The line to type in grows with it.
 - For new sounds: use `GameSettings.MusicBus`, `CombatBus` or `EnvironmentBus`.
 

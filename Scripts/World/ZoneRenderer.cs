@@ -26,8 +26,12 @@ public partial class ZoneRenderer : Node3D
     internal Vector3[][] Ground { get; private set; } = [];
     internal Vector3[] Pools { get; private set; } = [];
 
-    internal void Build(List<ZoneBlock> blocks, int undersides)
+    /// <summary>What keeps the light of fires and lamps in.</summary>
+    internal ZoneWalls Walls { get; private set; } = null!;
+
+    internal void Build(List<ZoneBlock> blocks, int undersides, ZoneWalls walls)
     {
+        Walls = walls;
         Undersides = undersides;
         Name = "Zone";
         Ground = blocks.Where(b => b.Solid && b.Ground.Length > 0).Select(b => b.Ground).ToArray();
@@ -38,6 +42,7 @@ public partial class ZoneRenderer : Node3D
             {
                 Name = $"Block_{block.X}_{block.Z}_{(block.Solid ? "solid" : "clear")}",
                 Mesh = block.Mesh,
+                Layers = LightShadows.ZoneLayer,
                 CastShadow = block.Solid ? GeometryInstance3D.ShadowCastingSetting.On : GeometryInstance3D.ShadowCastingSetting.Off,
             });
             BlockCount++;

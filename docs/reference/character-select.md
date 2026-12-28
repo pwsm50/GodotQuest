@@ -14,6 +14,7 @@ A new character stands where EverQuest starts that race, class and deity. Only t
 - Any race can be picked. If it cannot be the chosen class, `CharacterCreationRules.GetDefaultClass` gives the race's usual one.
 - The start table is in `StartLocations.cs`. `WorldSession.Home` turns it into a place on the closest floor and a facing. Some deities have their guild in another city, such as a human cleric of Rodcet Nife in Qeynos, and start there. Characters made before that keep their home (`CharacterDraft.DeityHome`). Somebody who would look at a wall is turned to the nearest open side. Two West Freeport rows had x and y swapped in the source and are corrected there.
 - `FaceGallery` draws each face button from the race's own model, once. The pictures are kept in `user://faces`. The models have eight faces, and seven for human and dwarf women.
+- Helmets stay off here (`PlayerEquipmentVisuals.Bareheaded`), so that the face can be seen. `GameplaySession.Attach` puts them on when the game begins.
 - `ClassPicture` plays EverQuest's own class images from `<assets>\classes`. The converter's `--class-art` copies them from the local install, and no image is stored in git. Without them the drawn symbols are used.
 - The starting zones that are not converted yet are prepared one after the other while the screen is open, about 2 seconds each.
 

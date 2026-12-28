@@ -415,6 +415,7 @@ internal static class SelectChecks
             app.Menu.SetDraft(draft);
             await Until(() => app.SelectReady, "the set of the new character");
             Check(app.Stage is { ZoneCode: "gfaydark", Gameplay: null }, "the new character stands on a set in Greater Faydark");
+            Check(app.Stage!.Equipment is { Bareheaded: true }, "no helmet hides the face of who is being made");
             await Wait(.6);
             var spot = app.Stage!.Player!.GlobalPosition;
             Check(app.Menu.ConfirmDraftForTest(), "a new character is accepted");
@@ -424,6 +425,7 @@ internal static class SelectChecks
             var world = app.World!;
             Check(world.Player!.GlobalPosition.DistanceTo(spot) < .3f, "the game begins on the same spot");
             Check(world.Gameplay!.Character.Name == "Newcomer" && world.CameraRig.Camera.Current && world.Player!.InputEnabled, "the new character can play");
+            Check(world.Gameplay.Equipment is { Bareheaded: false }, "the helmet is on in the game");
             Check(CharacterSave.Read(CharacterSave.DirectoryPath) is [{ Zone: "gfaydark", Draft.Name: "Newcomer" }], "the new character is saved");
             await Picture("8-new");
             world.Gameplay.Character.TakeDamage(world.Gameplay.Character.MaxHp + 100);

@@ -507,7 +507,7 @@ public abstract partial class CampCheckApp
         var wearer = new CharacterState(world.Draft!);
         if (save != null) wearer.RestoreSave(save.Copy());
         else wearer.SetEquipmentSet(Game.Items.GearTier.Starter);
-        world.Equipment = new PlayerEquipmentVisuals(player, world.AssetsRoot);
+        world.Equipment = new PlayerEquipmentVisuals(player, world.AssetsRoot) { Bareheaded = save == null };
         world.Equipment.Refresh(wearer);
     }
 

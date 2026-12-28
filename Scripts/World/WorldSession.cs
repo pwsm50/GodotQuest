@@ -253,9 +253,10 @@ public sealed partial class WorldSession
 
         var meshWatch = Stopwatch.StartNew();
         int undersides = 0;
+        ZoneWalls walls = null!;
         Task<List<ZoneBlock>> meshTask = EngineWork.Run(() =>
         {
-            var cells = ZoneCacheReader.BuildBlocks(cellBytes, meta, zoneMaterials, out undersides, s => fire.Take(s) || smoke.Take(s) || rainbows.Take(s));
+            var cells = ZoneCacheReader.BuildBlocks(cellBytes, meta, zoneMaterials, out undersides, out walls, s => fire.Take(s) || smoke.Take(s) || rainbows.Take(s));
             fire.ReadEmitters(assetsRoot, zoneCode, meta.UnitScale);
             fire.Solve();
             smoke.Solve();
@@ -303,10 +304,10 @@ public sealed partial class WorldSession
 
         session.Zone = new ZoneRenderer { Name = "Zone" };
         session.WorldRoot.AddChild(session.Zone);
-        session.Zone.Build(blocks, undersides);
+        session.Zone.Build(blocks, undersides, walls);
 
         session.Fire = fire;
-        session.WorldRoot.AddChild(fire.Build());
+        session.WorldRoot.AddChild(fire.Build(walls));
         session.Smoke = smoke;
         session.WorldRoot.AddChild(smoke.Build());
         session.Rainbows = rainbows;

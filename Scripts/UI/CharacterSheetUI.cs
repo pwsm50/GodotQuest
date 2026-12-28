@@ -162,6 +162,7 @@ public partial class CharacterSheetUI : CanvasLayer
             _wornCounts[slot] = new StackBadge(b, 108);
             HoverCard.Attach(b, () => !IsCarrying && _character.GetEquippedItem(slot) is { } item
                 ? ItemCards.For(_character, item, new InventoryItem { Id = item.Id, Count = _character.EquippedCount(slot), Used = _character.EquippedUsed(slot) }, compare: false) : []);
+            if (slot == EquipSlot.Head) AddHelmetLight(p, x + 108, y + 54);
             BindGear(b, slot);
         }
         Box(p, 930, 196, 856, 1298);
@@ -224,9 +225,41 @@ public partial class CharacterSheetUI : CanvasLayer
             _worn[slot] = (item?.Id, Icon(b, symbol, 0, 0, 108, tone));
         }
         _wornIcons = GameIcons.Version;
+        _helmetLight.AddThemeStyleboxOverride("panel", c.HidesHelmet ? Unlit : Lit);
         UpdateBag();
         UpdateMelody();
         _doll.SetCharacter(c, _assetsRoot);
+    }
+
+    private const int LightSide = 16;
+    private Panel _helmetLight = null!;
+    private Button _helmetToggle = null!;
+    internal Panel HelmetLightForTest => _helmetLight;
+    internal Button HelmetToggleForTest => _helmetToggle;
+    // Lit while the helmet shows, dark while it is hidden.
+    private static readonly StyleBoxFlat Lit = Lamp("ffd766", "fff3c4", glow: 7), Unlit = Lamp("14161c", "6a6152", glow: 0);
+
+    private static StyleBoxFlat Lamp(string fill, string edge, int glow)
+    {
+        var lamp = Style(fill, edge, LightSide / 2);
+        (lamp.ShadowColor, lamp.ShadowSize) = (new Color(fill) with { A = .45f }, glow);
+        return lamp;
+    }
+
+    /// <summary>The light beside the helmet's slot, which shows or hides it. More than the light can be clicked, since it is tiny.</summary>
+    private void AddHelmetLight(Control p, int x, int y)
+    {
+        const int wide = 36, high = 44;
+        _helmetToggle = Btn(p, "", x + 2, y - high / 2, wide, high, () =>
+        {
+            _character.HideHelmet(!_character.HidesHelmet);
+            Refresh();
+            InventoryChanged?.Invoke();
+        });
+        foreach (string state in new[] { "normal", "pressed" }) _helmetToggle.AddThemeStyleboxOverride(state, new StyleBoxEmpty());
+        _helmetToggle.AddThemeStyleboxOverride("hover", Style("ffffff14", "00000000", 10));
+        _helmetLight = Box(_helmetToggle, (wide - LightSide) / 2, (high - LightSide) / 2, LightSide, LightSide);
+        HoverCard.Attach(_helmetToggle, () => [Card.Hint("Show or hide your helmet")]);
     }
 
     private void ShowNeeds(CharacterState c)

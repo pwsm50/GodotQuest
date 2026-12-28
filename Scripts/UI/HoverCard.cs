@@ -144,6 +144,16 @@ internal sealed partial class Card : Panel
         Fit();
     }
 
+    private Card(int wide)
+    {
+        _wide = wide;
+        MouseFilter = MouseFilterEnum.Ignore;
+        AddThemeStyleboxOverride("panel", Style("10121af8", "806a40", 9, 1));
+    }
+
+    /// <summary>Only a few words, for a button that does not explain itself.</summary>
+    internal static Card Hint(string text) => new Card(Width(text, false) + 2 * Side + 2).Text(text);
+
     /// <summary>Whether a text fits in one line below the title.</summary>
     internal static bool FitsHeading(string text) => Typeface(false, false, 0).GetStringSize(text, fontSize: 15).X <= 336 - IconSide - 10 - 2 * Side;
 

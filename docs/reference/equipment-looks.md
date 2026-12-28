@@ -18,6 +18,7 @@ Every item has an EverQuest material number and sometimes a color.
 - **Color** is multiplied with the texture. An item without a color keeps the texture as it is. Before, such items turned gray.
 - **Robes** replace the chest, arms and legs. They come with their own hands and feet, which still show gloves and boots. Erudites wear the matching hood.
 - **Helmets** are head meshes: one leather, one chain and one plate for each race and gender. The chosen face stays. Cloth caps do not show.
+- **A hidden helmet** (Paul, 2026-12-28): a click on the small light beside the head slot hides or shows it. The light is lit while it shows, also when the slot is empty. `CharacterState.HidesHelmet` keeps the choice, in `CharacterSave` and on the corpse. Whatever draws a character or tells others about their looks asks `CharacterState.ShownItem`, never `GetEquippedItem`. `WornGear` leaves a hidden helmet out, so other games and the server are not told of it, and no message has a field for it. `/inspect` still lists it, because it is a list of the gear and not a look. A robe's hood shows as it does without a helmet.
 - **Velious armor** has its own textures for every race, from the Quarm client (`quarm/global17` to `global23`). The monk kind exists only for humans and iksar. Without a texture the body shows the older leather, chain, plate or monk armor, and helmets always keep the older shape. Material 7, Kunark's scale armor, has no texture in either installation and shows chain.
 - Belts, shoulders, cloaks and jewelry never show in EverQuest.
 
@@ -78,5 +79,7 @@ A player's corpse shows what lies on it (`WornGear.Of(PlayerCorpse)`): armor, ro
 `CAMP_CHECK_FEEL_ONLY=looks` with `--zone` checks what creatures wear and hold, and items on the ground. With a display it takes pictures.
 
 `CAMP_CHECK_LOOKS=1` with the self-test dresses all 24 bodies in every material and looks for missing textures, meshes and models. With a display it saves pictures named `look-*` to `BenchmarkResults/visual`. `CAMP_CHECK_LOOKS=items` lists what has no sourced look.
+
+`CAMP_CHECK_INVENTORY_ONLY=helmet` checks the hidden helmet in a private world, `CAMP_CHECK_ONLINE_ONLY=helmet` with a second player on a server.
 
 `CAMP_CHECK_LOOKS=held` takes pictures of every held model in the hand, and `=instruments` of every instrument on every body, standing, running and playing. `=doll` puts every held item in each hand that takes it on the character window's doll and fails when one does not show. `CAMP_CHECK_HOLD_MODELS` and `CAMP_CHECK_HOLD_BODIES` narrow both down.

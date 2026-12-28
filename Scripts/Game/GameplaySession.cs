@@ -229,7 +229,12 @@ public partial class GameplaySession : Node
         {
             // Character select has already dressed the player. The starter set would show for a moment.
             Equipment = _world.Equipment ?? new PlayerEquipmentVisuals(_world.Player, _world.AssetsRoot);
-            if (_world.Equipment == null) Equipment.Refresh(Character);
+            // A new character stood there without the helmet.
+            if (_world.Equipment == null || Equipment.Bareheaded)
+            {
+                Equipment.Bareheaded = false;
+                Equipment.Refresh(Character);
+            }
             Character.EquipmentChanged += () => { Equipment.Refresh(Character); Actors.InvalidateMarker(); };
         }
 

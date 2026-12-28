@@ -19,6 +19,8 @@ public sealed class GameSettings
     public const bool DefaultFullscreen = false;
     public const bool DefaultVSync = true;
     public const bool DefaultShadows = true;
+    public const int DefaultLightShadows = 0;
+    public const int MaxLightShadows = 8;
     public const int DefaultRenderScalePercent = 100;
     public const float DefaultFovDegrees = 75f;
     public const float DefaultViewDistanceMeters = 1800f;
@@ -107,6 +109,7 @@ public sealed class GameSettings
     private bool _fullscreen = DefaultFullscreen;
     private bool _vsync = DefaultVSync;
     private bool _shadows = DefaultShadows;
+    private int _lightShadows = DefaultLightShadows;
     private int _renderScalePercent = DefaultRenderScalePercent;
     private float _fovDegrees = DefaultFovDegrees;
     private float _viewDistanceMeters = DefaultViewDistanceMeters;
@@ -145,6 +148,13 @@ public sealed class GameSettings
     {
         get => _shadows;
         set => _shadows = value;
+    }
+
+    /// <summary>How many fires, lamps and carried lights throw shadows at once, 0 for none.</summary>
+    public int LightShadows
+    {
+        get => _lightShadows;
+        set => _lightShadows = Math.Clamp(value, 0, MaxLightShadows);
     }
 
     public int RenderScalePercent
@@ -238,6 +248,7 @@ public sealed class GameSettings
             Fullscreen = config.GetValue(Section, "fullscreen", DefaultFullscreen).AsBool();
             VSync = config.GetValue(Section, "vsync", DefaultVSync).AsBool();
             Shadows = config.GetValue(Section, "shadows", DefaultShadows).AsBool();
+            LightShadows = config.GetValue(Section, "light_shadows", DefaultLightShadows).AsInt32();
             RenderScalePercent = config.GetValue(Section, "render_scale_percent", DefaultRenderScalePercent).AsInt32();
             FovDegrees = (float)config.GetValue(Section, "fov_degrees", DefaultFovDegrees).AsDouble();
             ViewDistanceMeters = (float)config.GetValue(Section, "view_distance_meters", DefaultViewDistanceMeters).AsDouble();
@@ -281,6 +292,8 @@ public sealed class GameSettings
             config.SetValue(Section, "fullscreen", Fullscreen);
             config.SetValue(Section, "vsync", VSync);
             config.SetValue(Section, "shadows", Shadows);
+            // Left out while nobody chose it, so that a better default reaches everybody.
+            if (LightShadows != DefaultLightShadows) config.SetValue(Section, "light_shadows", LightShadows);
             config.SetValue(Section, "render_scale_percent", RenderScalePercent);
             config.SetValue(Section, "fov_degrees", FovDegrees);
             config.SetValue(Section, "view_distance_meters", ViewDistanceMeters);
@@ -344,6 +357,8 @@ public sealed class GameSettings
             {
                 float scale = RenderScalePercent / 100f;
                 tree.Root.Scaling3DScale = scale;
+                World.LightShadows.Most = LightShadows;
+                if (LightShadows > 0) World.LightShadows.MakeRoom(tree.Root);
                 RenderingServer.ViewportSetScaling3DScale(tree.Root.GetViewportRid(), scale);
             }
         }
@@ -388,6 +403,7 @@ public sealed class GameSettings
         Fullscreen = DefaultFullscreen;
         VSync = DefaultVSync;
         Shadows = DefaultShadows;
+        LightShadows = DefaultLightShadows;
         RenderScalePercent = DefaultRenderScalePercent;
         FovDegrees = DefaultFovDegrees;
         ViewDistanceMeters = DefaultViewDistanceMeters;
