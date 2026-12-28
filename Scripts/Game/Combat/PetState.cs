@@ -88,7 +88,7 @@ public sealed class PetState
     /// <summary>What its owner gave it. It is lost with the pet.</summary>
     public List<string> Items { get; set; } = new();
     private IEnumerable<ItemDef> Worn => Items.Select(ItemDatabase.Get).OfType<ItemDef>();
-    internal ItemDef? InHand(bool off) => Worn.Where(i => i.IsWeapon).Skip(off ? 1 : 0).FirstOrDefault();
+    internal ItemDef? InHand(bool off) => Worn.Where(i => i.IsWeapon && i.WeaponSkill is not ("Archery" or "Throwing")).Skip(off ? 1 : 0).FirstOrDefault();
 
     // ------------------------------------------------------------------------------------------------ how it fights
 

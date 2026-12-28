@@ -1036,6 +1036,19 @@ internal static class OnlineChecks
         await Until(() => pet.CurrentHp == 40 && At().DistanceTo(post) < 1.5f, "the pet to walk", 8);
         Check(game.OtherPets.Single() == pet, "it walks where its owner's game has it, in the same body");
         await Picture("3n-pet", .3);
+
+        // A blessing for the friend's pet.
+        var blessing = AbilityDatabase.Get("cleric_courage")!;
+        var aid = new List<(AidKind Kind, string Ability)>();
+        friend.Partied += (kind, r) => { if (kind == Msg.Aid) { r.ReadUInt16(); aid.Add(((AidKind)r.ReadByte(), r.ReadString())); } };
+        game.Character.SetAllAbilities(true);
+        app.World.Player!.TeleportTo(At() + new Vector3(1, .1f, 0));
+        await Wait(.3);
+        game.SelectTarget(pet);
+        for (int i = 0; i < 4 && !aid.Contains((AidKind.PetSpell, blessing.Id)); i++) { game.Combat.TryUseAbility(blessing.Id); await Wait(blessing.CastTimeSeconds + 2); }
+        Check(aid.Contains((AidKind.PetSpell, blessing.Id)), "a spell on the friend's pet goes to the friend's game");
+        game.SelectTarget(null);
+        game.Character.SetAllAbilities(false);
         Pet(bones with { Health = 0 });
         await Until(() => pet.Pose == AvatarAnimState.Death, "the death of the pet", 5);
         Pet(PetLook.None);
@@ -1048,6 +1061,9 @@ internal static class OnlineChecks
         game.Character.SetAllAbilities(false);
         await Until(() => seen is { Name: not "" }, "the player's pet at the friend's", 5);
         Check(seen is { Model: "ske", Health: 100 }, $"the friend sees the player's {seen!.Name}");
+        friend.Tell(Msg.Aid, w => { w.Write(app.Online!.Id); w.Write((byte)AidKind.PetSpell); w.Write(blessing.Id); w.Write(1f); w.Write(false); w.Write(0); w.Write(0); });
+        await Until(() => game.Combat.Pet is { } mine && mine.Shown.Any(e => e.Name == blessing.Name), "the friend's spell on the player's pet", 5);
+        Check(game.Character.ActiveEffects.All(e => e.Name != blessing.Name), "a friend's spell reaches the player's pet, and only that");
         game.Combat.DismissPet();
         await Until(() => seen is { Name: "" }, "the end of the player's pet", 5);
 

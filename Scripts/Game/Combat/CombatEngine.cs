@@ -460,6 +460,7 @@ public sealed partial class CombatEngine
         }
 
         _castAlly = ally;
+        _castOnPet = AllyPet && ally != null && ally == AllyTarget;
         if (ability.CastTimeSeconds > 0.001f && (ability.Kind != AbilityKind.Ability || ability.IsClassSkill))
         {
             _casting = ability;

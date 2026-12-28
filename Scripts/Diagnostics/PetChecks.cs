@@ -244,6 +244,25 @@ internal static class PetChecks
         await picture("pets-1-called", .5);
         game.SelectTarget(body);
         Check(game.Target == body, "it can be targeted");
+        var window = world.Hud.Pet;
+        Check(window.Visible, "its window is open");
+
+        // A friend's sort of spell on it, and a weapon.
+        pet.Hp = 10;
+        var heal = AbilityDatabase.Get("cleric_light_healing")!;
+        for (int i = 0; i < 4 && pet.Hp == 10; i++) { game.Combat.TryUseAbility(heal.Id); game.TickForTest(heal.CastTimeSeconds + 3, 60); }
+        Check(pet.Hp > 10, $"a healing spell on it works, {pet.Hp} of {pet.MaxHp}");
+        var spirit = AbilityDatabase.Get("cleric_courage")!;
+        for (int i = 0; i < 4 && !pet.Shown.Any(); i++) { game.Combat.TryUseAbility(spirit.Id); game.TickForTest(spirit.CastTimeSeconds + 3, 60); }
+        Check(pet.Shown.Any(e => e.Name == "Courage") && me.ActiveEffects.All(e => e.Name != "Courage"), "and so does a blessing");
+        var sword = ItemDatabase.All.Where(i => i.InWorld && i.IsWeapon && !i.IsNoDrop && !i.IsTwoHanded && i.WeaponSkill != "Throwing").MaxBy(i => i.WeaponDamage)!;
+        int before = pet.HighestBlow(false);
+        me.Inventory.Grant(sword.Id);
+        game.Sheet.Open();
+        game.Sheet.CellForTest(Array.FindIndex(me.Inventory.Root.Slots, x => x?.Id == sword.Id)).EmitSignal(BaseButton.SignalName.Pressed);
+        Check(game.GiveToPet(body) && pet.Items.Contains(sword.Id) && !me.Inventory.AllIds().Contains(sword.Id) && pet.HighestBlow(false) >= before,
+            $"it takes {sword.Name}, and hits for up to {pet.HighestBlow(false)} after {before}");
+        game.Sheet.Close();
         var start = player.GlobalPosition;
         float x = start.X - game.Content.OriginX, z = start.Z - game.Content.OriginZ;
         var victim = game.SpawnForTest(new NpcDef { Id = "test_pet_foe", Name = "Practice opponent", Kind = NpcKind.Mob, ModelCode = "ske", IsAttackable = true, MaxHp = 4000, Level = 15, DamageMin = 1, DamageMax = 4,

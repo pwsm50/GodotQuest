@@ -81,6 +81,7 @@ internal partial class ChatUI
         "/cast" or "/doability"=>"name or slot",
         "/tar" or "/target"=>"name",
         "/attack"=>"on / off",
+        "/pet"=>"attack / back off / follow / guard / sit",
         "/tell" or "/t"=>"name message · invite please",
         "/help"=>"list commands",
         "/newchat"=>"[window name]",

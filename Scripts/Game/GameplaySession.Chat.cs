@@ -266,6 +266,7 @@ public partial class GameplaySession
                     Info("/guild opens your guild · /guildlist · /guildevents · /guildrank name rank · /guildcreate · /guildinvite · /guildremove · /guildleave · /guildpromote · /guilddemote · /guildleader · /guildmotd · /guildstatus · /guilddelete · on a server");
                     Info("/newchat [name] · /renamechat name · /clear view · Right-click for filters");
                     Info("/say /em /shout /ooc /auction /g /gu /tell (local only) · %t inserts target");
+                    Info("/pet attack, back off, follow, guard, sit, taunt, hold, feign, health, target, leader or get lost");
                     Info("/tar /con /assist /hail /attack /cast /doability /melody /stopsong /sit /stand /duck");
                     Info("/faction lists your standings · /faction Guards of Qeynos looks one up");
                     Info("/loc /who /time /random /book /inventory /journal /aa /map /camp"); break;

@@ -68,6 +68,9 @@ public sealed partial class CombatEngine
     internal Func<int>? Sharers { get; set; }
     /// <summary>Who gets helpful spells for one character. Null for the caster.</summary>
     internal CombatEngine? AllyTarget { get; set; }
+    /// <summary>The target is that friend's pet, or the player's own.</summary>
+    internal bool AllyPet { get; set; }
+    private bool _castOnPet;
     /// <summary>The friend a spell is being cast on.</summary>
     internal CombatEngine? CastAlly => _casting != null ? _castAlly : null;
     /// <summary>A helpful spell reached somebody else.</summary>

@@ -300,6 +300,8 @@ public partial class GameplaySession : Node
         yield return "events";
         RegisterEditablePanels();
         _world.Hud.EnableWindowHandles();
+        _world.Hud.Pet.Ordered += order => Combat.OrderPet(order);
+        _world.Hud.PetPicked += () => { if (Combat.Pet is { } pet && BodyOf(pet) is { } body) SelectTarget(body); };
         _world.Hud.ExtendedTargetSelected += id =>
         {
             if (Content.FindNpc(id) is { IsAlive:true } npc) SelectTarget(npc);
@@ -635,7 +637,9 @@ public partial class GameplaySession : Node
         }
         Target = npc;
         TargetingSelf = self;
-        Combat.AllyTarget = _bots.FirstOrDefault(b => b.Actor == npc)?.Engine ?? (PersonAt(npc) is { } person ? FriendOf(person) : null);
+        CombatEngine? master = MasterOf(npc);
+        Combat.AllyPet = master != null;
+        Combat.AllyTarget = master ?? _bots.FirstOrDefault(b => b.Actor == npc)?.Engine ?? (PersonAt(npc) is { } person ? FriendOf(person) : null);
         if (Actors != null) Actors.SetTarget(npc, self ? _world.Player : null);
         if (npc != null && npc.Def.IsAttackable && MobAt(npc) is { IsAlive: true } mob)
         {
@@ -686,7 +690,7 @@ public partial class GameplaySession : Node
     {
         if (Actors.PickVisible(_world.CameraRig.Camera, screenPos) is { } npc)
         {
-            if (Sheet.IsCarrying && TradeWith(npc) || HandOver(npc)) return;
+            if (Sheet.IsCarrying && TradeWith(npc) || GiveToPet(npc) || HandOver(npc)) return;
             SelectTarget(npc);
         }
         else if (!ClickCorpse(screenPos) && !ClickGround(screenPos) && !ClickDoor(screenPos) && !ClickBoat(screenPos)) ClickPlatform(screenPos);
@@ -705,7 +709,7 @@ public partial class GameplaySession : Node
     {
         CombatMob? mob = Target is { IsAlive:true } ? MobAt(Target) : null;
         var bot=_bots.FirstOrDefault(b=>b.Actor==Target);
-        _world.Hud.UpdateTargets(Target,mob,Combat,Actors,TargetingSelf,bot?.State);
+        _world.Hud.UpdateTargets(Target,mob,Combat,Actors,TargetingSelf,bot?.State,PetAt(Target)?.Pet);
     }
 
     // ------------------------------------------------------------------------------------------------ input

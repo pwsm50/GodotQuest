@@ -1,4 +1,5 @@
 using CampCheck.Game.Combat;
+using CampCheck.Game.Items;
 using CampCheck.Game.Content;
 using CampCheck.Net;
 using CampCheck.World;
@@ -186,6 +187,24 @@ public partial class GameplaySession
     // ------------------------------------------------------------------------------------------------ orders
 
     private const string PetHelp = "Use /pet attack, kill <name>, back off, follow, guard, sit, taunt [on|off], hold [on|off], feign, health, target, leader or get lost.";
+
+    /// <summary>Whose pet this is, for the spells that friends cast on it.</summary>
+    private CombatEngine? MasterOf(SpawnedNpc? npc)
+        => PetAt(npc) is { } known ? known.Owner : OwnerOfFar(npc) is var far and not 0 && _peers.TryGetValue(far, out var peer) ? FriendOf(far, peer) : null;
+
+    /// <summary>Hands what is under the pointer to the player's own pet.</summary>
+    internal bool GiveToPet(SpawnedNpc npc)
+    {
+        if (Sheet.CarriedId is not { } carried || PetAt(npc) is not { } known || known.Owner != Combat || ItemDatabase.Get(carried) is not { } item) return false;
+        if (!InTalkRange(npc)) ShowMessage($"Move closer to {npc.Name} first.");
+        else if (Combat.WhyNotGive(item) is { } why) ShowMessage(why);
+        else
+        {
+            Sheet.PutBack();
+            if (Character.Inventory.Take(carried)) Combat.GivePet(item);
+        }
+        return true;
+    }
 
     private void PetOrders(string text)
     {

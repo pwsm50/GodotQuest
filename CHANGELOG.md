@@ -1,5 +1,14 @@
 # EverQuest changelog
 
+## Unreleased — Pets with bodies and orders
+
+- Pets walk beside you, run to their foe, are struck and die. Creatures go for the pet or for you, whichever they hate more.
+- A pet window with a button for every order, and `/pet` in chat and macros.
+- Charmed creatures fight for you, and turn on you when the charm breaks.
+- Click a pet with an item to give it a weapon. Helpful spells reach pets, also those of friends.
+- Everybody on a server sees all pets move and fight. Server and players have to update together.
+- See [pets](docs/reference/pets.md).
+
 ## Unreleased — Quicker landing from a fall
 
 - The falling pose fades out in 0.12 s after touching down, instead of 0.25 s. Landing from a jump is unchanged.
