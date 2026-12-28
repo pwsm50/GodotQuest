@@ -273,6 +273,11 @@ internal static class OnlineChecks
                 await Looks(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until, Wait, Picture);
                 return failures == 0;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "epics")
+            {
+                Check(await EpicChecks.World(game, app.World, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), DisplayServer.GetName() == "headless" ? null : Picture), "epic weapons on a server");
+                return failures == 0;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "shops")
             {
                 await ShopChecks.Online(game, app.World, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until);
@@ -306,6 +311,11 @@ internal static class OnlineChecks
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "killing")
             {
                 await KillingChecks.Online(app, friend, look, p => friend.Move(Now(p, AvatarAnimState.Idle)), Tell, Check, Until, Wait, Picture);
+                return failures == 0;
+            }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "ladders")
+            {
+                await LadderChecks.Online(app.World, friend, (p, state) => friend.Move(Now(p, state)), Check, Until, Wait);
                 return failures == 0;
             }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "social")

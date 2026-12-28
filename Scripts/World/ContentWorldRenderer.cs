@@ -685,7 +685,7 @@ public partial class ContentWorldRenderer : Node3D
                 // Someone in the air or on a ladder does not run there.
                 if (npc.Pose is { } pose && (want == AvatarAnimState.Idle || want != AvatarAnimState.Ride && pose is AvatarAnimState.Jump or AvatarAnimState.Fall or AvatarAnimState.Climb))
                 {
-                    scale = 1f;
+                    scale = pose == AvatarAnimState.Climb && delta > 1e-4f ? moved.Y / delta / PlayerController.ClimbClipSpeed : 1f;
                     foreach (var ap in a.AnimPlayers) ShotClip(ap, pose);
                     want = pose;
                 }

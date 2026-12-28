@@ -3,13 +3,16 @@ using Godot;
 
 namespace CampCheck.Player;
 
-/// <summary>The volumetric fire on a held torch. It follows the torch but always burns straight up.</summary>
+/// <summary>
+/// The volumetric fire on a held torch. It follows the torch but always burns straight up. Its measures are exported, because
+/// other people hold copies of a model, and Godot copies nothing else.
+/// </summary>
 public partial class HeldFlame : MultiMeshInstance3D
 {
     /// <summary>Half width and height, in the torch's own units.</summary>
-    public Vector2 Size { get; init; }
+    [Export] public Vector2 Size { get; set; }
     /// <summary>The flame lies along the blade (+X of the item) and turns with it, instead of burning straight up.</summary>
-    public bool AlongBlade { get; init; }
+    [Export] public bool AlongBlade { get; set; }
     private Skeleton3D? _skeleton;
     private OmniLight3D? _light;
     private float _energy;

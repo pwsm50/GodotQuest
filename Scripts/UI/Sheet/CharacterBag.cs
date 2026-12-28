@@ -277,6 +277,13 @@ public partial class CharacterSheetUI
         else UpdateBag();
     }
 
+    /// <summary>Puts back what is carried, and drops the question of how many to take.</summary>
+    internal void StopCarrying()
+    {
+        _prompt.Close();
+        PutBack();
+    }
+
     /// <summary>Lets go of the carried item, which never left its place. False when nothing was carried.</summary>
     internal bool PutBack()
     {

@@ -149,6 +149,8 @@ internal static class HoverChecks
         Hold(scythe);
         if (game.Content.Npcs.FirstOrDefault(n => n.IsAlive && n.Def.IsMerchant) is { } seller)
         {
+            var home = game.SpotForTest;
+            game.SpotForTest = new Vector3(seller.WorldX, seller.WorldY + .2f, seller.WorldZ + 2f);
             game.OpenShopForTest(seller);
             game.Vendor.ShowTab(true);
             await Frames();
@@ -156,6 +158,7 @@ internal static class HoverChecks
             Check(Over(line) is [_, var beside] && beside.TextForTest.Contains(sword.Name), "a merchant's row compares too");
             await capture("hover-shop");
             game.Vendor.Close();
+            game.SpotForTest = home;
         }
 
         Move(Vector2.One);
