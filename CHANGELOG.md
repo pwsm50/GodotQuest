@@ -1,5 +1,10 @@
 # EverQuest changelog
 
+## Unreleased — Names in con colors
+
+- The name of the creature you target takes its con color, over its head and in the target window, and gets its usual color back afterwards. Names of players keep theirs.
+- The outline and the ring in con color also follow when the target's level changes.
+
 ## Unreleased — Creatures on every lift
 
 - Creatures now take the lifts of Paineel, the Acrylia Caverns, Echo Caverns and the Plane of Knowledge too, after you or on their way home.

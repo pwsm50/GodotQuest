@@ -961,6 +961,8 @@ internal static class OnlineChecks
             Rank(usual + 3);
             await Wait(.5);
             Check(shown.LevelText == $"Level {usual + 3}", $"a changed level of {fixedOne.Name} from the server is shown: {shown.LevelText}");
+            var tint = ContentWorldRenderer.ColorOf(Experience.Con(game.Character.Level, usual + 3));
+            Check(shown.NameColor == tint && game.Actors.NameColorForTest(fixedOne.Id) == tint, "both of its names have the color of that level");
             Rank(usual);
             game.SelectTarget(prey);
             await Wait(.5);
@@ -969,6 +971,7 @@ internal static class OnlineChecks
         else Check(false, "a creature without a spawn point");
         game.SelectTarget(game.OtherPlayers.Single());
         Check(game.TargetFrameForTest.LevelText == $"Level {game.OtherPlayers.Single().Def.Level}", "the target window shows another player's level");
+        Check(shown.NameColor == new Color(Folio.Gold), "another player's name keeps its color");
         game.SelectTarget(prey);
 
         // The first one joins in and takes it over.
