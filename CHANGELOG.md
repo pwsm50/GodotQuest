@@ -1,5 +1,10 @@
 # EverQuest changelog
 
+## Unreleased — Auto attack answers at once
+
+- Weapons get ready between fights and while you close in. Before, every fight began with what was left of the wait from the last one.
+- Auto attack reaches 1.5 m farther at creatures on the move and farther to the side, and still swings for a moment after you lose range or facing. Other players are not affected.
+
 ## Unreleased — Quieter chat
 
 - Using an ability, spell or `/shield` before it is ready no longer writes a line in the chat. The hotbar still shows the time left.

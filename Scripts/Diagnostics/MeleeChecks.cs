@@ -54,6 +54,74 @@ internal static class MeleeChecks
         async Task Frames(int count) { for (int i = 0; i < count; i++) await game.ToSignal(game.GetTree(), SceneTree.SignalName.ProcessFrame); }
     }
 
+    /// <summary>
+    /// The first swing at creatures that walk about, followed just out of ordinary reach: CAMP_CHECK_FEEL_ONLY=swing with --zone,
+    /// and CAMP_CHECK_ONLINE_ONLY=swing at the creatures of a server.
+    /// </summary>
+    internal static async Task<bool> FirstSwings(GameplaySession game, WorldSession world)
+    {
+        _failures = 0;
+        var player = world.Player!;
+        player.InputEnabled = false;
+        game.Character.DebugUnkillable = true;
+        game.Character.SetLevel(20);
+        Vector3 At(SpawnedNpc npc) => new(npc.WorldX, npc.WorldY, npc.WorldZ);
+        async Task Frame() => await game.ToSignal(game.GetTree(), SceneTree.SignalName.ProcessFrame);
+        void Stand(SpawnedNpc npc, Vector3 side, float away)
+        {
+            player.TeleportTo(At(npc) + side * away);
+            player.FaceDirection(-side);
+        }
+
+        bool Peaceful(SpawnedNpc n) => n.IsAlive && n.Def is { Kind: NpcKind.Mob, IsAttackable: true } && game.MobOf(n) is { AttacksOnSight: false, Aggroed: false };
+        var all = game.Content.Npcs.Where(Peaceful).ToList();
+        var before = all.ToDictionary(n => n, At);
+        for (ulong end = Time.GetTicksMsec() + 1500; Time.GetTicksMsec() < end;) await Frame();
+        var still = all.FirstOrDefault(n => Peaceful(n) && At(n) == before[n]);
+        var walkers = all.Where(n => Peaceful(n) && At(n).DistanceTo(before[n]) > 1f).OrderBy(n => n.Def.Level).Take(4).ToList();
+        Check(walkers.Count > 0 && still != null, $"{walkers.Count} creatures on the move{(walkers.Any(n => n.IsRemote) ? ", from the server" : "")}");
+        if (_failures > 0) return false;
+
+        var swung = new HashSet<CombatMob>();
+        game.Combat.PlayerSwung += mob => swung.Add(mob);
+        async Task<double> Follow(SpawnedNpc npc, float beyond, double seconds)
+        {
+            var mob = game.MobOf(npc)!;
+            var side = Vector3.Right;
+            float away = CombatEngine.MeleeRange(mob) + beyond;
+            game.Combat.StopAutoAttack();
+            game.SelectTarget(npc);
+            // Long enough for any weapon to get ready.
+            for (ulong end = Time.GetTicksMsec() + 4000; Time.GetTicksMsec() < end;) { Stand(npc, side, away); await Frame(); }
+            game.ToggleAutoAttack();
+            ulong start = Time.GetTicksMsec();
+            while (!swung.Contains(mob) && Time.GetTicksMsec() < start + seconds * 1000) { Stand(npc, side, away); await Frame(); }
+            return swung.Contains(mob) ? (Time.GetTicksMsec() - start) / 1000.0 : -1;
+        }
+
+        // Someone who stands may set off meanwhile, but not all the time.
+        var was = At(still!);
+        double none = await Follow(still!, 1.2f, 1);
+        Check(none < 0 || At(still!) != was, "a creature that stands is out of reach 1.2 m too far away");
+        int quick = 0;
+        foreach (var npc in walkers.Where(Peaceful))
+        {
+            var from = At(npc);
+            double took = await Follow(npc, 1.2f, 3);
+            GD.Print($"MELEE      {npc.Name} walked {At(npc).DistanceTo(from):0.0} m, first swing after {took:0.00} s");
+            if (took is >= 0 and < .25) quick++;
+            if (took < 0) continue;
+            // It is hurt, on a server as well.
+            var mob = game.MobOf(npc)!;
+            for (ulong end = Time.GetTicksMsec() + 30000; mob.PlayerDamage == 0 && npc.IsAlive && Time.GetTicksMsec() < end;) { Stand(npc, Vector3.Right, 2f); await Frame(); }
+            Check(mob.PlayerDamage > 0 || !npc.IsAlive, "and blows hurt it");
+            break;
+        }
+        Check(quick > 0, "the first swing at a walking creature begins within a quarter of a second");
+        game.Combat.StopAutoAttack();
+        return _failures == 0;
+    }
+
     private sealed class Ring
     {
         public required CharacterState Player;
@@ -81,7 +149,7 @@ internal static class MeleeChecks
         }
     }
 
-    private static Ring Fight(RaceId race, ClassId cls, int level, int mobLevel, float distance = 2f, bool passive = true, bool behind = false, int body = 1, string weapon = "", string off = "")
+    private static Ring Fight(RaceId race, ClassId cls, int level, int mobLevel, float distance = 2f, bool passive = true, bool behind = false, int body = 1, string weapon = "", string off = "", bool rival = false)
     {
         var draft = new CharacterDraft { Name = "Checker", Race = race, Class = cls, Gender = GenderId.Male, Deity = CharacterCreationRules.GetAvailableDeities(race, cls)[0] };
         draft.SetBonus(StatId.Stamina, CharacterCreationRules.BonusAttributePoints);
@@ -96,7 +164,7 @@ internal static class MeleeChecks
         var mob = new CombatMob
         {
             Id = 1, DefId = "m", Name = "Sparring Partner", Level = mobLevel, Hp = 1000000, MaxHp = 1000000, DamageMin = 10, DamageMax = 20,
-            AttackDelaySeconds = passive ? 9999f : 1f, Aggroed = !passive, Z = distance, Yaw = behind ? 0f : MathF.PI,
+            AttackDelaySeconds = passive ? 9999f : 1f, Aggroed = !passive, Z = distance, Yaw = behind ? 0f : MathF.PI, IsRival = rival,
         };
         mob.Profile = new MobProfile { BodyType = body, Class = ClassId.Wizard };
         engine.AddMob(mob);
@@ -164,6 +232,7 @@ internal static class MeleeChecks
         {
             Expansions.Set(Expansions.PlanesOfPower);
             Learning();
+            Swings();
             Avoiding();
             Strikes();
             BesideSpells();
@@ -178,6 +247,92 @@ internal static class MeleeChecks
         finally { Expansions.Set(open); }
         GD.Print(_failures == 0 ? "MELEE all passed" : $"MELEE {_failures} failed");
         return _failures == 0;
+    }
+
+    /// <summary>When auto attack swings: at once when the weapon is ready, and forgiving while the target or the player moves.</summary>
+    private static void Swings()
+    {
+        const float Step = 1f / 60f;
+        static Ring Ready(float distance, bool moving = false, bool rival = false, string off = "")
+        {
+            var r = Fight(RaceId.Human, ClassId.Warrior, 20, 20, distance, off: off, weapon: off, rival: rival);
+            Go(r, .1f, moving ? 3f : 0f);
+            r.Engine.StartAutoAttack();
+            return r;
+        }
+        // Seconds until the first swing begins, or -1. The creature may walk sideways, at the same distance to within a few centimeters.
+        static float Go(Ring r, float seconds, float speed = 0f)
+        {
+            bool swung = false;
+            void Note(CombatMob _) => swung = true;
+            r.Engine.PlayerSwung += Note;
+            float at = -1f;
+            for (float t = Step; t <= seconds && at < 0f; t += Step)
+            {
+                r.Refill();
+                r.Mob.X += speed * Step * (r.Mob.X > .2f ? -1f : 1f);
+                r.Engine.Tick(Step);
+                if (swung) at = t;
+            }
+            r.Engine.PlayerSwung -= Note;
+            return at;
+        }
+        static bool Soon(float at) => at is > 0f and < .05f;
+
+        var ring = Ready(2f);
+        float reach = CombatEngine.MeleeRange(ring.Mob);
+        Check(Soon(Go(ring, 1f)), "the first swing begins at once");
+        float delay = Go(ring, 10f);
+        Check(delay > 1f, $"the second waits for the weapon ({delay:0.0} s)");
+        ring.Engine.StopAutoAttack();
+        ring.Engine.StartAutoAttack();
+        float again = Go(ring, 10f);
+        Check(MathF.Abs(again - delay) < .1f, $"switching attack off and on gains nothing ({again:0.0} s)");
+        ring.Engine.StopAutoAttack();
+        Go(ring, delay + .1f);
+        ring.Engine.StartAutoAttack();
+        Check(Soon(Go(ring, 1f)), "the weapon gets ready between fights");
+        ring.Mob.Z = 20f;
+        Check(Go(ring, delay + 1f) < 0f, "nobody swings at something far away");
+        ring.Mob.Z = 2f;
+        Check(Soon(Go(ring, 1f)), "the weapon gets ready while closing in");
+
+        Check(Go(Ready(reach + .3f), 1f) < 0f, "a creature that stands still is out of reach where it always was");
+        Check(Soon(Go(Ready(reach + 1.2f, moving: true), 1f, 3f)), "one on the move is reached from farther away");
+        Check(Go(Ready(reach + 1.8f, moving: true), 1f, 3f) < 0f, "but not from any distance");
+        Check(Go(Ready(reach + .3f, moving: true, rival: true), 1f, 3f) < 0f, "other players are not");
+
+        foreach (var (degrees, swings) in new[] { (80f, true), (95f, false) })
+        {
+            ring = Ready(2f);
+            ring.Engine.SetPlayerFacing(degrees * MathF.PI / 180f);
+            Check(Soon(Go(ring, 1f)) == swings, $"{degrees} degrees to the side {(swings ? "is" : "is not")} in front");
+        }
+        ring = Ready(2f, rival: true);
+        ring.Engine.SetPlayerFacing(80f * MathF.PI / 180f);
+        Check(Go(ring, 1f) < 0f, "80 degrees is too far to the side for a player");
+
+        // The weapon is ready the given time after range or facing is lost.
+        foreach (bool turn in new[] { false, true })
+            foreach (var (late, rival, swings) in new[] { (.25f, false, true), (.9f, false, false), (.25f, true, false) })
+            {
+                ring = Ready(2f, rival: rival);
+                Go(ring, 1f);
+                Go(ring, delay - late);
+                if (turn) ring.Engine.SetPlayerFacing(MathF.PI);
+                else ring.Mob.Z = reach + 2f;
+                float at = Go(ring, 1.5f);
+                Check(at > 0f == swings, $"a swing {late:0.00} s after losing {(turn ? "the facing" : "the range")}{(rival ? " of a player" : "")}: {(swings ? "yes" : "no")} ({at:0.00})");
+            }
+
+        ring = Ready(2f, off: Sword(ClassId.Warrior));
+        ring.Player.SetLevel(60);
+        SkillDatabase.SetAllSkillsToCap(ring.Player);
+        List<float> times = [];
+        float now = 0f;
+        ring.Engine.PlayerSwung += _ => times.Add(now);
+        for (; now < 60f; now += Step) { ring.Refill(); ring.Engine.Tick(Step); }
+        Check(times[0] < .05f && times.Zip(times.Skip(1)).All(p => p.Second - p.First > .1f), $"two weapons take turns ({times.Count} swings in a minute)");
     }
 
     private static void Learning()
