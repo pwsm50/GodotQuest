@@ -114,7 +114,7 @@ public partial class SpellBookUI : CanvasLayer
     {
         _root = Root(this, "SpellBookRoot");
         var p = Window(_root, 1760, 1584, "SPELL BOOK", "Songs, spells and abilities of your calling", "book", Close,
-            out _badge, out _, "■   Available      ▪   Locked until level       •      Drag learned entries to a hotbar", "Levels 1–50");
+            out _badge, out _, "■   Available      ▪   Locked until level       •      Drag learned entries to a hotbar", $"Levels 1–{ClassicLeveling.LastLevel}");
         _search = At(p, new LineEdit { PlaceholderText = "Search songs and abilities…", ClearButtonEnabled = true }, 54, 192, 568, 72);
         Field(_search);
         _search.TextChanged += _ => ApplyFilters();
@@ -139,10 +139,10 @@ public partial class SpellBookUI : CanvasLayer
         _direction = Btn(p, "↑", 1634, 192, 72, 72, () => { _descending = !_descending; ApplyFilters(); });
         Txt(p, "Levels", 54, 286, 84, 64, 23, Muted);
         Txt(p, "to", 320, 286, 50, 64, 23, Muted);
-        _min = Number(144, 1); _max = Number(376, 50);
+        _min = Number(144, 1); _max = Number(376, ClassicLeveling.LastLevel);
         SpinBox Number(int left, int value)
         {
-            var n = At(p, new SpinBox { MinValue = 1, MaxValue = 50, Value = value, Step = 1 }, left, 286, 152, 64);
+            var n = At(p, new SpinBox { MinValue = 1, MaxValue = ClassicLeveling.LastLevel, Value = value, Step = 1 }, left, 286, 152, 64);
             Field(n.GetLineEdit(),22);
             n.GetLineEdit().Alignment=HorizontalAlignment.Center;
             n.ValueChanged += _ => ApplyFilters();
@@ -160,7 +160,7 @@ public partial class SpellBookUI : CanvasLayer
     private void ResetFilters()
     {
         _filterSync = true;
-        _search.Clear(); _min.Value = 1; _max.Value = 50;
+        _search.Clear(); _min.Value = 1; _max.Value = ClassicLeveling.LastLevel;
         _category.Selected = _sort.Selected = _type = 0;
         _showAll = true; _descending = false;
         _filterSync = false;
@@ -215,6 +215,7 @@ public partial class SpellBookUI : CanvasLayer
         _scroll.ScrollVertical = 0;
         RefreshBook();
     }
+    internal void ResetFiltersForTest() => ResetFilters();
     public void SetNameFilterForTest(string text) { _search.Text = text; ApplyFilters(); }
     public void SetLevelRangeForTest(int minLevel, int maxLevel)
     {

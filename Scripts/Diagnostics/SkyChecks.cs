@@ -57,6 +57,10 @@ internal static class SkyChecks
         }
         var bout = Weather.Of("qeynos", 1000).MaxBy(s => s.To - s.From);
         Check(Weather.Wet("qeynos", bout.To + 40) is > 0 and var damp && damp < Weather.Wet("qeynos", bout.To), "the ground stays wet for a while after the rain");
+        Weather.Force("qeynos", Falling.Snow, 3);
+        Weather.End("freporte", GameClock.Exact);
+        Weather.Forget();
+        Check(!Weather.IsForced("qeynos") && Weather.At("qeynos").Kind != Falling.Snow, "another world does not keep a weather set by hand");
         Check(Weather.Of("everfrost", 1000).All(s => Weather.Wet("everfrost", s.To) == 0) || ZoneMood.Of("everfrost").Rain.Length > 0, "snow makes no puddles");
         double red = Enumerable.Range(1000, 40).SelectMany(c => Weather.Of("fearplane", c)).Sum(s => s.To - s.From) / (40 * 7 * 1440);
         Check(ZoneMood.Of("fearplane").RainColor is { R: > .4f, G: < .1f } && red is > .05 and < .4, $"it rains red in Fear, {red:P0} of the time");

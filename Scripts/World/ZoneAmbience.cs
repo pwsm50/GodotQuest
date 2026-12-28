@@ -24,6 +24,8 @@ internal sealed partial class ZoneAmbience : Node3D
         internal string Playing = "";
         internal Node? Player;
         internal float Gain, Goal;
+        /// <summary>It plays until it fades out, not once.</summary>
+        internal bool Loops;
     }
 
     private readonly WorldSession _world;
@@ -96,6 +98,8 @@ internal sealed partial class ZoneAmbience : Node3D
             var (sound, volume, pause) = voice.Emitter.Now(day);
             bool here = near.Contains(voice);
             float loud = here ? volume * Closeness(voice, ear.DistanceTo(voice.At)) * _hush * Calm(sound) : 0f;
+            // One that repeats without end by day may sound only now and then at night.
+            if (pause > 0f && voice.Loops) voice.Goal = 0f;
             if (pause > 0f) { PlaySometimes(voice, sound, loud, pause, here); continue; }
             if (here && voice.Player == null) Start(voice, sound);
             // The hour may have another sound. The old one fades out first.
@@ -148,13 +152,13 @@ internal sealed partial class ZoneAmbience : Node3D
             if (once) player.Finished += Ended;
             player.Play(once ? 0f : Random.Shared.NextSingle() * (float)stream.GetLength());
         }
-        (voice.Player, voice.Playing, voice.Gain, voice.Goal) = (node, sound, gain, gain);
+        (voice.Player, voice.Playing, voice.Gain, voice.Goal, voice.Loops) = (node, sound, gain, gain, !once);
         void Ended() { node.QueueFree(); if (voice.Player == node) voice.Player = null; }
     }
 
     private void Blend(Voice voice, float delta)
     {
-        if (voice.Emitter.Now(true).Pause > 0f && voice.Emitter.Now(false).Pause > 0f) return;
+        if (!voice.Loops) return;
         voice.Gain = Mathf.MoveToward(voice.Gain, voice.Goal, delta / Fade);
         if (voice.Gain <= 0f && voice.Goal <= 0f) { voice.Player!.QueueFree(); voice.Player = null; return; }
         if (voice.Player is AudioStreamPlayer3D placed) placed.VolumeDb = Decibels(voice.Gain);

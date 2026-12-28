@@ -100,7 +100,7 @@ public sealed partial class CombatEngine
         Message?.Invoke("You have hidden yourself from view.");
     }
 
-    private bool InFightWith(CombatMob mob) => mob.IsAlive && mob.Aggroed && TakesPart(mob);
+    internal bool InFightWith(CombatMob mob) => mob.IsAlive && mob.Aggroed && TakesPart(mob);
 
     private void Evade(int skill)
     {

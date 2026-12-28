@@ -5,6 +5,12 @@
 - Test paladins and clerics no longer pick the Divine Hammer of Consternation, which makes its wearer invulnerable and unable to fight. A test paladin in the best gear of level 60 now does six times the damage.
 - Every class was measured alone and in groups from level 1 to 65. See [class and fight balance](docs/reference/balance.md).
 
+## Unreleased — High spells in the book, weather and night sounds
+
+- The spell book lists spells, songs and abilities above level 50. Before, its level filter ended there and hid them.
+- Weather set with `/weather` in one world no longer comes along to a server or back.
+- Where a sound that never pauses by day gives way to calls at night, it now fades out, and the night is heard.
+
 ## Unreleased — No doubled items, no early expansions
 
 - Trades, stalls, dropped things, corpses, quest hand-ins and shared coin come out exactly once on a server, also when a connection breaks, somebody changes zones or the server crashes in the middle. See [items and coins exist once](docs/reference/duplication.md).
