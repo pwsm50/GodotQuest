@@ -1377,6 +1377,7 @@ internal static class OnlineChecks
         await Until(() => talk.Count > 0, "the voice of the pet", 5);
         Check(talk.Contains($"{voice}: I am over here"), "what the player says through their pet comes from it: " + string.Join(" | ", talk));
         friend.Heard -= Note;
+        Check(await PetChecks.Carries(game, app.World!.Hud.Pet, game.Combat.Pet, Picture), "the window with what the pet carries works on a server");
         game.Combat.DismissPet();
         await Until(() => seen is { Name: "" }, "the end of the player's pet", 5);
 

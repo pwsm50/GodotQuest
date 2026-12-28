@@ -48,7 +48,8 @@ The creatures of Call of Xuzl, Servant of Ro, Host of the Elements, Wake the Dea
 - What happens to your pet is shown over its head, not over yours, and only the pet flinches.
 - Pets heal 6 health every six seconds, and 30 from level 39. Below that level, sitting adds half.
 - Helpful spells reach a pet that is your target, your own or a friend's.
-- Pick up an item and click the pet to give it away. A weapon raises its hardest blow to twice the weapon's damage, at most 21 below level 10, and its proc works. A second weapon goes into the other hand. A pet takes eight items. They are lost with it.
+- **P** or **Items** in the pet window shows what your pet carries, with the weapon in each hand and its hardest blow.
+- Drop an item on that window, or on the pet, to give it away for good. A weapon raises its hardest blow to twice the weapon's damage, at most 21 below level 10, and its proc works. A second weapon goes into the other hand. A pet takes eight items. They are saved with the pet and lost with it. It takes no bags and no No Drop items.
 
 ## Charm
 
@@ -66,6 +67,7 @@ A charmed creature stays a creature of the server. Its health and effects are th
 - `PetSpells.json`: the seven spells above and the creatures of two of them, written by hand.
 - `GameplaySession.Pets.cs`: bodies and steps of this game's pets, `/pet`, and what others are told. `GameplaySession.FarPets.cs`: the pets of others.
 - `PetWindow.cs`: the window. `ActionBarUI.Pets.cs`: its orders on a hotbar.
+- `PetInventoryWindow.cs`: what it carries. It shows the owner's own `PetState.Items`, so it needs nothing from a server.
 - Tests: `CAMP_CHECK_PETS_ONLY=rules`, `world` or `1` for both, and `CAMP_CHECK_ONLINE_ONLY=pets`.
 
 ## Estimates and differences

@@ -29,17 +29,22 @@ internal partial class PetWindow : Panel
     private readonly EffectStrip _effects;
     private readonly Dictionary<PetCommand, (Button Button, bool On)> _buttons = [];
 
+    private readonly Button _items;
+
     internal event Action<PetCommand>? Ordered;
+    internal event Action? ItemsAsked;
+    internal Button ItemsButtonForTest => _items;
 
     internal PetWindow()
     {
         Name = "PetWindow";
         MouseFilter = MouseFilterEnum.Stop;
         AddThemeStyleboxOverride("panel", Style("101219ed", "78613b", 16));
-        _name = Txt(this, "", 18, 3, 250, 34, 24, Gold, true);
+        _name = Txt(this, "", 18, 3, 212, 34, 24, Gold, true);
         _name.ClipText = true;
-        _foe = Txt(this, "", 268, 8, 170, 26, 17, "c3bbab", align: Right);
+        _foe = Txt(this, "", 234, 8, 134, 26, 17, "c3bbab", align: Right);
         _foe.ClipText = true;
+        _items = Btn(this, "Items", 376, 5, 66, 30, () => ItemsAsked?.Invoke(), size: 17);
         _health = At(this, new ProgressBar { ShowPercentage = false, MouseFilter = MouseFilterEnum.Ignore }, 18, 40, Wide - 36, 18);
         _health.AddThemeStyleboxOverride("background", Style("090b11cf", "383234", 4, 1));
         _health.AddThemeStyleboxOverride("fill", Style("b84544", "b84544", 4, 0));
@@ -66,6 +71,8 @@ internal partial class PetWindow : Panel
     internal void Show(PetState? pet)
     {
         Visible = pet is { IsAlive: true };
+        string tip = $"What it carries ({KeyBindings.Name(GameAction.PetInventory)})";
+        if (_items.TooltipText != tip) _items.TooltipText = tip;
         if (pet == null || !Visible) return;
         Write(_name, pet.Name);
         Write(_foe, pet.Target is { IsAlive: true } foe ? foe.Name : "");
