@@ -111,7 +111,7 @@ public partial class GameplaySession
         var at = player.GlobalPosition;
         var state = player.IsDead || player.IsLying ? AvatarAnimState.Death : player.IsClimbing ? AvatarAnimState.Climb : player.IsSitting ? AvatarAnimState.Sit : player.CurrentState == AvatarAnimState.SwimIdle || player.InOneShot && player.IsSwimming ? AvatarAnimState.Swim // Others see from the movement which of the two it is.
             : player.InOneShot ? AvatarAnimState.Idle : player.CurrentState;
-        var move = new PlayerMove(Clock, at.X, at.Y, at.Z, player.BodyYaw, (byte)state, (byte)Math.Clamp(100 * Character.Hp / Math.Max(1, Character.MaxHp), Character.IsAlive ? 1 : 0, 100), Spell: CastIdOf(Combat));
+        var move = new PlayerMove(Clock, at.X, at.Y, at.Z, player.BodyYaw, (byte)state, (byte)Math.Clamp(100 * Character.Hp / Math.Max(1, Character.MaxHp), Character.IsAlive ? 1 : 0, 100), Spell: CastIdOf(Combat), Veiled: Character.IsInvisible || Combat.IsHidden);
         if (AboardNow is not { } deck) return move;
         return move with { Boat = NumberOf(Ferries!.Carrier!), DeckX = deck.X, DeckY = deck.Y, DeckZ = deck.Z, DeckYaw = deck.Yaw };
     }
@@ -122,6 +122,7 @@ public partial class GameplaySession
         foreach (var peer in _peers.Values)
         {
             Follow(peer);
+            Veil(peer.Actor);
             peer.Engine?.SetPlayerPosition(peer.Actor.WorldX, peer.Actor.WorldY, peer.Actor.WorldZ);
         }
         TickFarParties(dt);
@@ -251,8 +252,19 @@ public partial class GameplaySession
         return MathF.Abs(turned) <= most ? turned : Mathf.AngleDifference(past.Yaw, to.Yaw);
     }
 
+    /// <summary>Who does not see the invisible sees neither those behind a spell nor those who hide, not even in their own group.</summary>
+    private void Veil(SpawnedNpc actor)
+    {
+        actor.Unseen = actor.Veiled && !Character.SeesInvisible;
+        if (actor.Unseen && Target == actor && !IsGroupMate(actor)) SelectTarget(null);
+    }
+
+    /// <summary>The group window still reaches somebody whom the player cannot see, so that they can be healed.</summary>
+    private bool IsGroupMate(SpawnedNpc actor) => PersonAt(actor) is { } person && Parties.Of(Character)?.Members.Contains(person) == true;
+
     private void Pose(SpawnedNpc actor, PlayerMove move)
     {
+        actor.Veiled = move.Veiled;
         Place(actor, new Vector3(move.X, move.Y, move.Z));
         actor.Yaw = move.Yaw;
         actor.CurrentHp = move.Health;

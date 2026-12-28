@@ -42,6 +42,15 @@ Everyone sees the [pets](pets.md) of all players walk and fight.
 - `/surrender` gives up. Going more than 100 m apart, changing zones or logging out ends it without a winner. If something else kills one of the two, the other has won.
 - Players within 60 m read who begins and who wins. Outside a duel only [player killing](player-killing.md) lets players hurt each other, and only those who chose it.
 
+## Invisible and hidden players
+
+- Whoever is invisible, or hides, cannot be seen, clicked, found with `/target` or followed. That goes for their own group too. The group window still targets them, so that they can be healed.
+- Whoever sees the invisible sees them all, with the name in parentheses. Spells that only hide from the undead or from animals change nothing for players.
+- Each player sees their own test players at all times.
+- Every game tells where its player is and whether they are veiled (`PlayerMove.Veiled`), and each game decides what its own player sees (`GameplaySession.Veil`). Like the rest, that trusts the games.
+
+Sources: the [Project 1999 wiki](https://wiki.project1999.com/Invisibility), and players' memories in the [Pantheon forum](https://seforums.pantheonmmo.com/content/forums/topic/12786/what-about-invisibility/view/post_id/248238?mobile=0). They agree that groups saw no exception at first. When a later patch changed that is not known.
+
 Following, sharing coin, inspecting, friends and ignored players: [social](social.md).
 
 ## Test players

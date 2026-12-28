@@ -8,6 +8,16 @@
 - F11, `/help` or Escape, Help opens a window with the first steps, all keys and all chat commands.
 - See [keys and views](docs/reference/controls.md#targets).
 
+## Unreleased — Invisible players are invisible
+
+- On a server, invisible and hidden players can only be seen by those who see the invisible, with the name in parentheses. Your own group is no exception, but the group window still targets them.
+- Invisibility sends your pet away and breaks a charm, as in EverQuest. The Hide skill does not.
+- Server and players have to update together.
+## Unreleased — Bags have sizes
+
+- A bag holds only things up to its size, as in EverQuest: a belt pouch takes small items, a backpack also swords and shields. The tooltip shows the size of an item and what a bag holds.
+- What already lies in a bag that is too small stays there and can be taken out. Loot and purchases go to the next bag that is large enough.
+
 ## Unreleased — Fifteen buffs, rains and bane weapons
 
 - You can be under fifteen spells and songs at once, good and bad together, as in EverQuest. When they are all taken, a new buff does not take hold, and a harmful spell pushes out your first buff.

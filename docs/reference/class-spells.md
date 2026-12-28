@@ -59,7 +59,7 @@ Gate, rings, circles and portals are not in these numbers. They come from the [z
 
 Bind Affinity, Locate Corpse, Revive, Resuscitate and Resurrection are described in [experience and death](experience-and-death.md).
 
-Gravity Flux hurts but does not throw anyone up, and seeing the invisible only shows as a buff.
+Gravity Flux hurts but does not throw anyone up.
 
 ## Code and checks
 

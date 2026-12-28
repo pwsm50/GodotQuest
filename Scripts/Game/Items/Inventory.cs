@@ -106,7 +106,23 @@ public sealed partial class Inventory
         };
     }
 
-    internal bool HasRoom(int items)=>Containers(Root,0).Sum(bag=>bag.Slots.Count(s=>s==null))>=items;
+    /// <summary>Whether a bag takes something of that size. Slots that belong to no bag take everything. What lies in a bag that is too small stays there.</summary>
+    internal static bool Takes(InventoryItem container,string id)=>
+        ItemDatabase.Get(container.Id) is not {} bag || ItemDatabase.Get(id) is not {} item || item.Size<=bag.BagFits;
+
+    /// <summary>Whether so many of one item, each in a slot of its own, find a free place.</summary>
+    internal bool HasRoom(string id,int places=1)=>HasRoom(Enumerable.Repeat(id,places));
+    internal bool HasRoom(IEnumerable<string> ids)
+    {
+        // The largest goes where the largest fits, and so on down.
+        var free=Containers(Root,0).SelectMany(bag=>Enumerable.Repeat(ItemDatabase.Get(bag.Id)?.BagFits??ItemSize.Giant,bag.Slots.Count(s=>s==null))).OrderDescending().ToArray();
+        var need=ids.Select(id=>ItemDatabase.Get(id)?.Size??0).OrderDescending().ToArray();
+        return need.Length<=free.Length && need.Zip(free).All(p=>p.First<=p.Second);
+    }
+
+    /// <summary>What to tell the player when something found no place.</summary>
+    internal string NoRoomFor(string id)=>Containers(Root,0).Any(bag=>bag.Slots.Contains(null)) && ItemDatabase.Get(id) is {} item && !HasRoom(id)
+        ? $"{item.Name} is too large for your bags with free space." : "Your inventory is full.";
 
     /// <summary>Stores an item with everything in it. Without a free slot it waits for one.</summary>
     internal void Receive(InventoryItem item)
@@ -116,7 +132,7 @@ public sealed partial class Inventory
             Overflow.AddRange(Enumerable.Repeat(item.Id,Store(item.Id,item.Count,item.Used)));
             return;
         }
-        foreach(var bag in Containers(Root,0))
+        foreach(var bag in Containers(Root,0).Where(b=>Takes(b,item.Id)))
             if(Array.IndexOf(bag.Slots,null) is >=0 and var free && Depth(Root,bag)+Height(item)<=10) { bag.Slots[free]=item; return; }
         Overflow.AddRange(item.Contents().Append(item).SelectMany(x=>Enumerable.Repeat(x.Id,x.Count)));
     }
@@ -185,7 +201,7 @@ public sealed partial class Inventory
                 stack.Count+=add;
                 if((quantity-=add)==0) return 0;
             }
-        foreach(var bag in Containers(Root,0))
+        foreach(var bag in Containers(Root,0).Where(b=>Takes(b,id)))
             for(int i=0;i<bag.Slots.Length;i++)
             {
                 if(bag.Slots[i]!=null) continue;
@@ -200,7 +216,10 @@ public sealed partial class Inventory
         new(){Id=id,Count=count,Used=used,Slots=new InventoryItem?[ItemDatabase.Get(id)?.BagSlots??0]};
 
     /// <summary>Puts new items in one chosen slot and returns how many did not fit.</summary>
-    internal int StoreAt(InventoryItem to,int dest,string id,int quantity=1,int used=0)
+    internal int StoreAt(InventoryItem to,int dest,string id,int quantity=1,int used=0)=>
+        to.Slots[dest]==null && !Takes(to,id) ? quantity : Put(to,dest,id,quantity,used);
+
+    private int Put(InventoryItem to,int dest,string id,int quantity,int used)
     {
         int limit=Math.Max(1,ItemDatabase.Get(id)?.StackLimit??1), depth=Level(to);
         if(depth is <0 or >=10 || InOffer(to) && Sealed || LeavesOwner(to) && ItemDatabase.Get(id)?.IsNoDrop==true) return quantity;
@@ -217,7 +236,8 @@ public sealed partial class Inventory
     internal bool Split(InventoryItem from,int index,InventoryItem to,int dest,int count)
     {
         if(from.Slots[index] is not {} stack || count<1 || count>=stack.Count || to.Slots[dest]==stack || Sealed && InOffer(from) || IsLocked(from,index)) return false;
-        int moved=count-StoreAt(to,dest,stack.Id,count);
+        // Within one bag nothing has to fit anew.
+        int moved=count-(from==to ? Put(to,dest,stack.Id,count,0) : StoreAt(to,dest,stack.Id,count));
         stack.Count-=moved;
         return moved>0;
     }
@@ -283,6 +303,7 @@ public sealed partial class Inventory
             if((a.Count-=add)==0) from.Slots[index]=null;
             return add>0;
         }
+        if(from!=to && (!Takes(to,a.Id) || b!=null && !Takes(from,b.Id))) return false;
         (from.Slots[index],to.Slots[dest])=(b,a);
         return true;
     }

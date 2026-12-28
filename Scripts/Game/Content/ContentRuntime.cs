@@ -71,6 +71,8 @@ public sealed class SpawnedNpc
     /// <summary>Researched spawns: where it came up, in offsets, which is not always the listed point.</summary>
     /// <summary>Invisible to this game's player.</summary>
     internal bool Unseen { get; set; }
+    /// <summary>A player who is invisible or hides, whether or not this game's player sees them.</summary>
+    internal bool Veiled { get; set; }
     internal float HomeX { get; set; }
     internal float HomeZ { get; set; }
     internal float HomeYaw { get; set; }

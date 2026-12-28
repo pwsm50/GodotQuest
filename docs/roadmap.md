@@ -87,7 +87,6 @@ Nothing left to build. [Ladders](reference/ladders.md), ships, falls, drowning a
 | Gap | State | Size | From | Depends on |
 | --- | --- | --- | --- | --- |
 | **Some books and notes** (87 of 788) have no text in the source. The others can be read, see [books](reference/books.md). | partial | S | Classic | The texts |
-| **Size of items.** Anything fits any bag. EverQuest's bags only took things up to their own size. The item data here has no sizes. | missing | S | Classic | Item data |
 | **Skill bonuses on items**, such as tradeskill trophies, are not in the item data. | missing | S | Velious on | Item data |
 
 ## 6. Quests, epics and raids
@@ -116,7 +115,6 @@ Done: the headless server, accounts, bans, the server list with player counts, r
 | --- | --- | --- | --- |
 | **A first evening on two computers.** The setup file and the hosting script were tried on one PC. Joining from another computer, the router, the firewall rule and starting with Windows were not. | in progress | S | Paul's laptop |
 | **Player killing** works through the Priest of Discord or for a whole server, with teams and item taking as settings, see [player killing](reference/player-killing.md). Charmed creatures of a rival and test players cannot be attacked. | partial | S | None |
-| **Invisible and hidden players** are fully visible to other players. | missing | S | None |
 | **Traps, arrows and mounted gestures** only show, or only hurt, in the player's own game. | partial | S | None |
 | **Password.** Players cannot change their own. The host can. | missing | S | None |
 | **Automatic coin split and group buffs on others' groups** (`/autosplit`, `/tgb`) are missing. | missing | S | None |

@@ -44,6 +44,8 @@ function itemRow(i,id,known){
   set('material',i.material); if(i.color&0xffffff) o.color=(i.color&0xffffff).toString(16).padStart(6,'0');
   if(stacks(i)) o.stack=i.stacksize;
   if(i.itemclass===1) o.bag=i.bagslots;
+  // From 0 for tiny to 4 for giant: how large it is, and the largest thing that a bag takes.
+  set('size',i.size); if(i.itemclass===1) set('fits',i.bagsize);
   if(i.itemclass===BOOK){
     o.book=1;
     // The name of its text in Books.json. A zero stands for none.

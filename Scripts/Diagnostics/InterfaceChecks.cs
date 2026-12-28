@@ -172,6 +172,13 @@ internal static class InterfaceChecks
         Check(game.TargetingSelf, "T goes back");
         await Tap(Key.F7);
         Check(game.Target == other, "F7 targets the nearest player");
+        game.SelectTarget(null);
+        other.Unseen = true;
+        await Tap(Key.F7);
+        Check(game.Target != other, "F7 does not find somebody invisible");
+        await Tap(Key.F2);
+        Check(game.Target == other, "but F2 does, in the group");
+        other.Unseen = false;
         await Tap(Key.F3);
         Check(game.Target == other, "F3 changes nothing with two in the group");
         Volumes(game, Check);

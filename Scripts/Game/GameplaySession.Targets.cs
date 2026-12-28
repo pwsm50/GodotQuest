@@ -27,7 +27,7 @@ public partial class GameplaySession
         _before.RemoveAll(npc => npc != null && (!npc.IsAlive || !StillHere(npc)));
         foreach (var npc in _before)
         {
-            if (npc == null ? TargetingSelf : npc == Target || npc.Unseen) continue;
+            if (npc == null ? TargetingSelf : npc == Target || npc.Unseen && !IsGroupMate(npc)) continue;
             SelectTarget(npc, self: npc == null);
             return true;
         }
@@ -39,7 +39,8 @@ public partial class GameplaySession
     {
         if (member == Character) { SelectTarget(null, self: true); return true; }
         var actor = _bots.FirstOrDefault(b => b.State == member)?.Actor ?? PeerOf(member)?.Actor;
-        if (actor is not { IsAlive: true, Unseen: false }) { ShowMessage($"You cannot see {member.Name}."); return false; }
+        // The group window also reaches those who are invisible.
+        if (actor is not { IsAlive: true }) { ShowMessage($"{member.Name} is not here."); return false; }
         SelectTarget(actor);
         return true;
     }

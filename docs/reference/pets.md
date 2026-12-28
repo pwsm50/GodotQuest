@@ -33,6 +33,8 @@ An enchanter's animations take no orders except the last, until Animation Empath
 | Rage of Zomm | Magician 55 | A fragile elemental fights your target for 18 seconds, beside your pet |
 | Dyzil's Deafening Decoy | Magician 56 | A pet for 30 seconds. Its noise hurts and angers what you fight, within 12 m, every three seconds. Uses up a malachite |
 
+Magic that makes you invisible, also only to the undead or to animals, sends your pet away and breaks a charm, as in EverQuest. The Hide skill does not.
+
 You cannot have more than one pet at a time. To call or charm another, send the first one away. Rage of Zomm, servants and familiars do not count.
 
 ## Servants and familiars

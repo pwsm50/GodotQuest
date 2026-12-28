@@ -1,0 +1,96 @@
+using CampCheck.Game;
+using CampCheck.Game.Characters;
+using CampCheck.Game.Items;
+using Godot;
+
+namespace CampCheck.Diagnostics;
+
+/// <summary>What fits into which bag, part of <see cref="InventoryChecks"/>.</summary>
+internal static class SizeChecks
+{
+    internal static async Task Run(GameplaySession game, Action<bool, string> check, Action<Control, MouseButton> click, Action<Control, Control> drag, Func<Task> frames, Func<string, Task> capture)
+    {
+        static ItemDef Named(string name) => ItemDatabase.All.First(i => i.Name == name && i.EqNumber != 0);
+        static InventoryItem Of(ItemDef item, int count = 1) => new() { Id = item.Id, Count = count, Slots = new InventoryItem?[item.BagSlots] };
+        var (pouch, pack, wrist) = (Named("Belt Pouch"), Named("Backpack"), Named("Wrist Pouch"));
+        var (shield, sword, bone) = (Named("Tower Shield"), Named("Rusty Long Sword"), ItemDatabase.Get("bone_chip")!);
+        check(pouch.BagFits == ItemSize.Small && pack.BagFits == ItemSize.Large && wrist.BagFits == ItemSize.Tiny && pack.Size == ItemSize.Large
+            && shield.Size == ItemSize.Large && sword.Size == ItemSize.Medium && bone.Size == ItemSize.Small, "the sizes are those of EverQuest");
+
+        var who = game.Character;
+        var sheet = game.Sheet;
+        var bags = who.Inventory;
+        var root = bags.Root;
+        var (kept, late) = (root.Slots, bags.Overflow.ToList());
+        bags.Overflow.Clear();
+        root.Slots = new InventoryItem?[kept.Length];
+        void Fill(params InventoryItem?[] slots) { Array.Clear(root.Slots); slots.CopyTo(root.Slots, 0); sheet.UpdateBag(); }
+
+        // By the rules alone.
+        InventoryItem small = Of(pouch), big = Of(pack);
+        Fill(small, big, Of(sword), Of(shield), Of(bone, 7));
+        check(!bags.Move(root, 2, small, 0) && root.Slots[2]?.Id == sword.Id, "a sword stays out of a belt pouch");
+        check(bags.Move(root, 2, big, 0) && bags.Move(root, 3, big, 1), "a backpack takes it, and a tower shield");
+        check(bags.Move(root, 4, small, 0) && small.Slots[0]?.Count == 7, "a pouch takes bones");
+        check(!bags.Move(small, 0, big, 0) && small.Slots[0]?.Id == bone.Id && big.Slots[0]?.Id == sword.Id, "no trade that would push the sword into the pouch");
+        check(bags.StoreAt(small, 1, sword.Id) == 1 && small.Slots[1] == null, "nor a new one");
+
+        // Where the first free places are too small, a thing goes on to the next, and what fits nowhere waits.
+        InventoryItem?[] Pouches() => Enumerable.Range(0, root.Slots.Length).Select(_ => Of(pouch)).ToArray();
+        Fill(Pouches());
+        root.Slots[^1] = Of(pack);
+        check(bags.Store(sword.Id) == 0 && root.Slots[^1]!.Slots[0]?.Id == sword.Id, "a new sword passes the pouches and lands in the backpack");
+        check(bags.HasRoom([sword.Id, shield.Id, bone.Id]) && !bags.HasRoom(sword.Id, pack.BagSlots), "room is counted by size");
+        Fill(Pouches());
+        check(!bags.HasRoom(sword.Id) && bags.HasRoom(bone.Id) && bags.NoRoomFor(sword.Id).Contains("too large") && bags.Gain(sword.Id) == 1, "among pouches there is none for a sword");
+        bags.Receive(Of(sword));
+        check(bags.Overflow.SequenceEqual([sword.Id]), "one that was the player's before waits");
+        root.Slots[0] = null;
+        bags.Recover();
+        check(bags.Overflow.Count == 0 && root.Slots[0]?.Id == sword.Id, "and comes when a place is free");
+
+        // From before there were sizes.
+        InventoryItem old = Of(pouch);
+        (old.Slots[0], old.Slots[1]) = (Of(shield), Of(bone, 3));
+        Fill(old);
+        var back = System.Text.Json.JsonSerializer.Deserialize<InventoryItem>(System.Text.Json.JsonSerializer.Serialize(root))!;
+        check(back.Slots[0]!.Slots[0]?.Id == shield.Id, "a tower shield in a pouch from an older save is still there");
+        check(bags.Move(old, 0, old, 2) && bags.Move(old, 2, old, 1) && old.Slots[1]?.Id == shield.Id && old.Slots[2]?.Count == 3, "it can change places inside");
+        check(bags.Move(old, 1, root, 3) && !bags.Move(root, 3, old, 1) && root.Slots[3]?.Id == shield.Id, "and come out, but not go back in");
+        check(Inventory.Sound(new() { Id = pouch.Id, Slots = [Of(sword)] })?.Slots[0]?.Id == sword.Id, "a trade keeps what lies in such a bag");
+
+        // With the pointer, and with worn gear.
+        var hand = who.GetEquippedItem(EquipSlot.MainHand)?.Id;
+        var other = who.GetEquippedItem(EquipSlot.OffHand)?.Id;
+        who.Unequip(EquipSlot.OffHand);
+        var knife = ItemDatabase.All.First(i => i.IsWeapon && i.Size == ItemSize.Small && i.EqNumber != 0 && who.CannotEquip(i, EquipSlot.MainHand) == null && i.StackLimit <= 1);
+        var blade = ItemDatabase.All.First(i => i.IsWeapon && !i.IsTwoHanded() && i.Size == ItemSize.Medium && i.EqNumber != 0 && who.CannotEquip(i, EquipSlot.MainHand) == null && i.StackLimit <= 1);
+        who.Equip(blade.Id, EquipSlot.MainHand);
+        small = Of(pouch);
+        small.Slots[0] = Of(knife);
+        Fill(small, Of(sword));
+        sheet.Open();
+        sheet.ToggleBag(small);
+        await frames();
+        drag(sheet.CellForTest(1), sheet.BagWindows[0].CellForTest(1));
+        await frames();
+        check(root.Slots[1]?.Id == sword.Id && small.Slots[1] == null, "dragging the sword into the pouch changes nothing");
+        sheet.PutBack();
+        click(sheet.BagWindows[0].CellForTest(0), MouseButton.Left);
+        click(sheet.EquipmentButton(EquipSlot.MainHand), MouseButton.Left);
+        await frames();
+        check(who.GetEquippedItem(EquipSlot.MainHand) == knife && small.Slots[0] == null && root.Slots.Any(s => s?.Id == blade.Id), "a worn blade that is too large for the pouch goes to another place when a knife from it is worn");
+        sheet.PutBack();
+        await capture("bag_sizes");
+        while (sheet.BagWindows.Count > 0) sheet.ToggleBag(small);
+        who.Unequip(EquipSlot.MainHand);
+        if (hand != null) who.Equip(hand, EquipSlot.MainHand);
+        if (other != null) who.Equip(other, EquipSlot.OffHand);
+        root.Slots = kept;
+        bags.Overflow.AddRange(late);
+        sheet.UpdateBag();
+        sheet.Close();
+    }
+
+    private static bool IsTwoHanded(this ItemDef item) => item.WeaponVisual?.IsTwoHanded == true;
+}

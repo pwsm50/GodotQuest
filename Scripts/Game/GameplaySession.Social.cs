@@ -258,7 +258,7 @@ public partial class GameplaySession
         if (Leader() is not { IsAlive: true } leader || !Character.IsAlive || player.IsSitting || player.IsLying) { StopFollowing(); return; }
         Vector3 here = player.GlobalPosition, there = At(leader);
         float apart = here.DistanceTo(there);
-        if (apart > FollowMost) { StopFollowing(quietly: true); Say(ChatKind.System, $"You have lost {leader.Name}."); return; }
+        if (apart > FollowMost || leader.Unseen) { StopFollowing(quietly: true); Say(ChatKind.System, $"You have lost {leader.Name}."); return; }
         if (there.DistanceTo(_lastFootstep) > 1f) _footsteps.Enqueue(_lastFootstep = there);
         _closeEnough = apart < (_closeEnough ? FollowAgain : FollowGap);
         if (_closeEnough)
