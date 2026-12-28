@@ -13,11 +13,11 @@ Code: `IconExtractor.cs` (converter), `Shared/IconSheets.cs` (sheet layout), `Sc
 
 ## Empty equipment slots
 
-- The 18 carved stone pictures come from the older client (TAKP/Project Quarm): the `A_Inv...` entries of `EQUI_Animations.xml`, cut from `window_pieces02.tga`. EverQuest Legends has the slots' names in the same places instead of pictures, so it is passed over.
-- The converter's `--slot-art` writes them side by side to `<assets>\icons\slots.png`, in the order of `SlotArt.Names`. `run.ps1` runs it when the file is missing, and so does the setup on other computers.
-- The character window and the window with another player's gear show them, made 1.7 times brighter (`GameIcons.Slot`). Without the file the faint drawn symbols stay.
+- An empty slot shows an ordinary item in light grey on slate, with the slot's name in the middle: the cloth set, plain jewelry, a long sword, a shield, a bow and an arrow. The icon numbers are in `GameIcons.SlotIcons`, and the pictures come from the item sheets above.
+- `GameIcons.Grey` stretches every icon to the same light greys, because some are nearly black and others nearly white.
+- The character window and the window with another player's gear use `CharacterSheetUI.EmptySlot`. A worn item takes the place of both picture and name. Without the item sheets the slot shows the faint drawn symbol with the name.
 - They are only looks of the player's own game, so nothing about them goes over the network.
-- `CAMP_CHECK_INVENTORY_ONLY=slots` checks them, with stand-in pictures where there are none.
+- `CAMP_CHECK_INVENTORY_ONLY=slots` checks them, with stand-in sheets where there are none.
 
 ## Picking icons by hand
 

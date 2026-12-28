@@ -192,7 +192,6 @@ dotnet run --project tools/CampCheck.Converter -c Release -- --zone gfaydark --m
 - `--icons` copies the spell and item icons from the EverQuest install (`--eq <folder>` to point at another one) into `<assets>\icons` and stops. `run.ps1` does this when they are missing. See `docs/reference/icons.md`.
 - `--loading-art` puts the painting behind the loading screen together from the EverQuest login screen files and writes `<assets>\screens\loading.png`. `run.ps1` does this when it is missing. Without it the loading screen has a plain background.
 - `--class-art` copies the moving class images from the EverQuest install into `<assets>\classes`. `run.ps1` does this when they are missing.
-- `--slot-art` copies the pictures of empty equipment slots from the older client (TAKP/Project Quarm) into `<assets>\icons\slots.png`. `run.ps1` does this when they are missing.
 - `--fur-armor` copies the armor of the Vah Shir next to their fur textures. `run.ps1` does this when it is missing.
 
 ### Play the interactive slice
