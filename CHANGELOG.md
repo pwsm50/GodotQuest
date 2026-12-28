@@ -1,5 +1,10 @@
 # EverQuest changelog
 
+## Unreleased — Level in the target window
+
+- The target window shows the level of your target, in the color of how hard it is for you: green, light blue, blue, white, yellow or red.
+- On a server, a creature whose level a quest changes now has the new level in every player's game.
+
 ## Unreleased — Shorter merchant lists
 
 - The merchant window shows one line for each item, with name, price and buttons. Stats and descriptions are in the tooltip.

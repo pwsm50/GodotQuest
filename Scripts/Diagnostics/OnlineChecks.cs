@@ -937,6 +937,26 @@ internal static class OnlineChecks
         await Wait(1);
         Check(!game.Combat.InFightWith(mob), "the first player is not in that fight");
 
+        // The target window has the server's level, also after a quest there has changed it.
+        var shown = game.TargetFrameForTest;
+        Check(shown.LevelText == $"Level {prey.Def.Level}", $"the target window says {shown.LevelText}");
+        if (mine.FirstOrDefault(n => n.IsAlive && n.Def.Point == null) is { } fixedOne)
+        {
+            int usual = fixedOne.Def.Level;
+            void Rank(int level) => game.ReceiveForTest(new(fixedOne.Number, fixedOne.Id, fixedOne.Def.OccupantType, (byte)level, true, fixedOne.Def.Provoked,
+                vitals[prey.Number] with { Hp = fixedOne.CurrentHp, MaxHp = fixedOne.MaxHp, Holder = 0 }, fixedOne.WorldX, fixedOne.WorldY, fixedOne.WorldZ, fixedOne.Yaw,
+                "", 0, 0f, -1, fixedOne.LootSeed, fixedOne.Def.Shape, (byte)fixedOne.Rest));
+            game.SelectTarget(fixedOne);
+            Rank(usual + 3);
+            await Wait(.5);
+            Check(shown.LevelText == $"Level {usual + 3}", $"a changed level of {fixedOne.Name} from the server is shown: {shown.LevelText}");
+            Rank(usual);
+            game.SelectTarget(prey);
+            await Wait(.5);
+            Check(shown.LevelText == $"Level {prey.Def.Level}" && fixedOne.Def.Level == usual, "and back");
+        }
+        else Check(false, "a creature without a spawn point");
+
         // The first one joins in and takes it over.
         game.Combat.Anger(mob, 500);
         await Until(() => mob.Aggroed && mob.Holder == null, "the creature to turn", 5);
@@ -1449,6 +1469,7 @@ internal static class OnlineChecks
         await Wait(.6);
         game.SelectTarget(game.OtherPlayers.Single());
         Check(game.Combat.AllyTarget != null, "a player can be the target of helpful spells");
+        Check(game.TargetFrameForTest.LevelText == $"Level {game.OtherPlayers.Single().Def.Level}", "the target window shows another player's level");
         var strong = AbilityDatabase.Get("cleric_aegolism")!;
         int low = game.OtherPlayers.Single().Def.Level;
         Check(game.Combat.AllyTarget!.Player.Level == low && CombatEngine.Overpowers(strong, low) == low < 45, $"their level {low} decides whether strong buffs take hold");

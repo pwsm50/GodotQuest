@@ -1,3 +1,4 @@
+using CampCheck.Game.Combat;
 using CampCheck.UI;
 using Godot;
 
@@ -74,6 +75,25 @@ internal static class PartyWindowChecks
         Check(leave!=null,"Leave group in the target menu");
         if(leave!=null) await Click(leave.GetGlobalRect().GetCenter());
         Check(game.Parties.Own==null && !party.Visible,"leave by the target menu");
+
+        var level=game.Character.Level;
+        game.Character.SetLevel(10);
+        var seen=new HashSet<ConColor>();
+        foreach(var npc in game.Content.Npcs.Where(n=>n.IsAlive).DistinctBy(n=>n.Def.Level).ToArray())
+        {
+            game.SelectTarget(npc);
+            var con=Experience.Con(10,npc.Def.Level);
+            if(target.LevelText!=$"Level {npc.Def.Level}" || target.LevelColor!=CampCheck.World.ContentWorldRenderer.ColorOf(con)) Check(false,$"level of {npc.Name}: {target.LevelText}");
+            if(seen.Add(con)) { await Frames(); await capture("target-level-"+con); }
+        }
+        Check(seen.Count>=3,"levels in the target window, colored "+string.Join(", ",seen));
+        game.SelectTarget(null,self:true);
+        Check(target.LevelText=="Level 10","own level in the target window");
+        game.SelectTarget(game.Content.Npcs.Where(n=>n.IsAlive).MaxBy(n=>n.Name.Length));
+        await Frames();
+        await capture("target-level-long");
+        game.Character.SetLevel(level);
+        game.SelectTarget(null);
 
         game.ChatInput("/summonraid");
         game.ChatInput($"/tell {game.Parties.Groups[0].Members[1].Name} invite please");
