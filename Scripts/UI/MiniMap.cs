@@ -8,7 +8,7 @@ namespace CampCheck.UI;
 /// The small map on the screen, a circle or a square without any frame, with the zone, the time and the position below it.
 /// It is dragged anywhere on the map and resized at its rim.
 /// </summary>
-internal sealed partial class MiniMap : Control
+internal sealed partial class MiniMap : Control, ILook
 {
     internal const int Side = 480, Below = 84;
     private const string Section = "minimap";
@@ -46,6 +46,11 @@ internal sealed partial class MiniMap : Control
             label.AddThemeConstantOverride("outline_size", 8);
             label.AddThemeColorOverride("font_outline_color", new Color("05070ad0"));
         }
+        ReadLook();
+    }
+
+    public void ReadLook()
+    {
         var config = new ConfigFile();
         bool stored = !FloatingPanel.InTest && config.Load(FloatingPanel.FileName) == Error.Ok;
         SetRound(!stored || config.GetValue(Section, "round", true).AsBool());

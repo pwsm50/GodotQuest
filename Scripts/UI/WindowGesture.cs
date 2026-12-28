@@ -25,11 +25,14 @@ internal partial class WindowGesture : Node
     public Func<float>? PreferredScale;
     public Func<float>? SidePadding;
     public bool Held => _held;
+    /// <summary>Where the pointer was last while it held this window.</summary>
+    internal Vector2 Pointer { get; private set; }
     /// <summary>The button is down already, and from now on it moves this window.</summary>
-    internal void Take()
+    internal void Take(Vector2 pointer)
     {
         if (!Input.IsMouseButtonPressed(MouseButton.Left)) return;
-        (_held,_pressed,_direction,_origin,_press)=(true,null,Vector2.Zero,_panel.Position,GetViewport().GetMousePosition());
+        (_held,_pressed,_direction,_origin,_press)=(true,null,Vector2.Zero,_panel.Position,pointer);
+        Pointer=pointer;
         _startScale=PreferredScale?.Invoke() ?? _panel.Scale.X;
         _startSize=_panel.Size*_panel.Scale;
     }
@@ -173,6 +176,7 @@ internal partial class WindowGesture : Node
             viewport.SetInputAsHandled();
         }
         if (!_held || input is not InputEventMouseMotion motion) return;
+        Pointer = motion.Position;
         if (_pressed != null && motion.Position.DistanceTo(_press) < 5) { viewport.SetInputAsHandled(); return; }
         _pressed = null;
         var bounds = _panel.GetParent<Control>().Size;

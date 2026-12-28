@@ -422,6 +422,11 @@ internal static class OnlineChecks
                 await BoatChecks.OnlineSmall(app, friend, guest.Id, look, Check, Until, Wait);
                 return failures == 0;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "posture")
+            {
+                await PostureChecks.Online(app, friend, Now, Check);
+                return failures == 0;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "gait")
             {
                 await GaitChecks.Online(game, app.World, Check);
@@ -995,7 +1000,8 @@ internal static class OnlineChecks
             await Wait(.5);
             Check(shown.LevelText == $"Level {prey.Def.Level}" && fixedOne.Def.Level == usual, "and back");
         }
-        else Check(false, "a creature without a spawn point");
+        // In some zones, such as West Freeport, every creature has one.
+        else GD.Print("ONLINE skipped: a changed level, because every creature here has a spawn point");
         game.SelectTarget(game.OtherPlayers.Single());
         Check(game.TargetFrameForTest.LevelText == $"Level {game.OtherPlayers.Single().Def.Level}", "the target window shows another player's level");
         Check(shown.NameColor == new Color(Folio.Gold), "another player's name keeps its color");

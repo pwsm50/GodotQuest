@@ -14,11 +14,6 @@ public static class UiKit
     public static readonly Color Good = new(0.49f, 0.86f, 0.52f, 1f);
     public static readonly Color Bad = new(0.95f, 0.43f, 0.39f, 1f);
     public static readonly Color Accent = new(0.40f, 0.64f, 0.90f, 1f);
-    public static readonly Color BarBg = new(0.015f, 0.02f, 0.03f, 0.95f);
-    public static readonly Color HpRed = new(0.72f, 0.20f, 0.20f, 1f);
-    public static readonly Color ManaBlue = new(0.20f, 0.42f, 0.82f, 1f);
-    public static readonly Color StaminaGold = new(0.80f, 0.65f, 0.22f, 1f);
-    public static readonly Color TargetRed = new(0.78f, 0.31f, 0.22f, 1f);
 
     public static StyleBoxFlat PanelStyle(Color? bg = null, Color? border = null, int radius = 10, int borderWidth = 2, int padding = 14)
     {
@@ -93,35 +88,20 @@ public static class UiKit
         };
     }
 
-    public static ProgressBar Progress(Color fill, float height, int width = 0)
+    /// <summary>A bar from 0 to 100, for a container.</summary>
+    internal static Gauge Progress(GaugeKind kind, float height, int width = 0) => new(kind)
     {
-        var bar = new ProgressBar
-        {
-            MinValue = 0,
-            MaxValue = 100,
-            Value = 100,
-            ShowPercentage = false,
-            MouseFilter = Control.MouseFilterEnum.Ignore,
-            CustomMinimumSize = new Vector2(width, height),
-            SizeFlagsHorizontal = width <= 0 ? Control.SizeFlags.ExpandFill : Control.SizeFlags.ShrinkBegin,
-        };
-        var bg = new StyleBoxFlat { BgColor = BarBg, CornerRadiusTopLeft = 4, CornerRadiusTopRight = 4, CornerRadiusBottomLeft = 4, CornerRadiusBottomRight = 4 };
-        var fg = CourtTheme.Gauge(fill);
-        bar.AddThemeStyleboxOverride("background", bg);
-        bar.AddThemeStyleboxOverride("fill", fg);
-        return bar;
-    }
+        MaxValue = 100,
+        Value = 100,
+        CustomMinimumSize = new Vector2(width, height),
+        SizeFlagsHorizontal = width <= 0 ? Control.SizeFlags.ExpandFill : Control.SizeFlags.ShrinkBegin,
+    };
 
-    /// <summary>A fixed-width bar with centered text overlay. Update the label separately.</summary>
-    public static ProgressBar Bar(Color fill, float height, int width, out Label textLabel, string initialText = "")
+    /// <summary>The same with a text in the middle.</summary>
+    internal static Gauge Bar(GaugeKind kind, float height, int width, string text)
     {
-        ProgressBar bar = Progress(fill, height, width);
-        textLabel = Label(initialText, 16, Text, true);
-        textLabel.HorizontalAlignment = HorizontalAlignment.Center;
-        textLabel.VerticalAlignment = VerticalAlignment.Center;
-        textLabel.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-        textLabel.OffsetLeft = 0; textLabel.OffsetTop = -2; textLabel.OffsetRight = 0; textLabel.OffsetBottom = -2;
-        bar.AddChild(textLabel);
+        Gauge bar = Progress(kind, height, width);
+        bar.Write(middle: text);
         return bar;
     }
 

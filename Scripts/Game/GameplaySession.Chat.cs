@@ -27,14 +27,19 @@ public partial class GameplaySession
         Chat.MacroNames=()=>Macros.Items.Select(m=>m.Name);
         Chat.Names=()=>Content.Npcs.Select(n=>n.Name).Concat(_bots.Select(b=>b.Actor.Name)).Concat(_peers.Values.Select(p=>p.Actor.Name)).Append(Character.Name);
         InitializeRooms();
+        InitializeLooks();
     }
 
-    internal void BindChat(string id, string? testFolder = null)
+    /// <param name="fresh">The character was just created.</param>
+    internal void BindChat(string id, string? testFolder = null, bool fresh = false)
     {
         if (testFolder != null) _logs=new ChatLog(testFolder);
         _chatId=id;
         Macros.Load(Path.Combine(_logs.Root,"macros",id+".json"));
-        Chat.LoadLayout(Path.Combine(_logs.Root,"layout",id+".json"));
+        UiLooks.ChatFolder=Path.Combine(_logs.Root,"layout");
+        bool changed=UiLooks.Open(id,fresh,out var bars);
+        if (changed) ReadLook(bars);
+        else { Chat.LoadLayout(UiLooks.ChatFile(id)); if (bars!=null) ActionBar.Arrange(bars); }
         Say(ChatKind.System,$"{Character.Name} entered {_world.Meta.ZoneName}. {(Online==null ? "Social chat is local." : "You are on "+Online.Server.Name+".")}");
     }
 
@@ -302,6 +307,7 @@ public partial class GameplaySession
                     { Info("Usage: /random [minimum] [maximum]"); break; }
                     Info($"{Character.Name} rolled {Random.Shared.NextInt64(min,(long)max+1)} ({min}–{max}).");
                     break;
+                case "/ui": OpenLooks(); break;
                 case "/help": case "/?": HelpPanel.Open(arg.StartsWith("key",StringComparison.OrdinalIgnoreCase) ? HelpWindow.Page.Keys : HelpWindow.Page.Commands); break;
                 default: if (Emote(cmd[1..])) break; Info("Unknown command. Type /help for commands."); break;
             }

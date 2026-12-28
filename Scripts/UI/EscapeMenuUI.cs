@@ -488,6 +488,8 @@ public partial class EscapeMenuUI : CanvasLayer
         };
         tab.AddChild(_vsyncToggle);
 
+        AddBarRow(tab);
+
         _renderScaleSlider = AddSliderRow(tab, "Render Scale", "3D resolution scale. Lower is faster; higher is sharper.",
             50, 200, 5, v => $"{v:0}%", v => { _settings.RenderScalePercent = (int)Math.Round(v); CommitSettings(); }, out _);
 
@@ -637,6 +639,40 @@ public partial class EscapeMenuUI : CanvasLayer
 
     private void AddTextureRow(VBoxContainer tab)
         => _textures = AddChoiceRow(tab, "Textures", TextureNotes, i => _settings.TextureLook = (CampCheck.World.TextureLook)i, out _texturesNote);
+
+    private OptionButton _barLooks = null!;
+    internal OptionButton BarLooksForTest => _barLooks;
+
+    // In the order of GaugeLook.
+    private static readonly string[] BarLookNames = ["Polished glass", "Gold frame", "Living liquid", "Carved stone", "Slim and slanted", "Plain"];
+
+    private void AddBarRow(VBoxContainer tab)
+    {
+        var row = new HBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+        row.AddThemeConstantOverride("separation", 14);
+        var name = UiKit.Label("Bars", 21, UiKit.Text, false);
+        name.CustomMinimumSize = new Vector2(250, 0);
+        row.AddChild(name);
+        _barLooks = new OptionButton { CustomMinimumSize = new Vector2(260, 46), FocusMode = Control.FocusModeEnum.None, TooltipText = "How health, mana, experience, casting and every other bar is drawn." };
+        foreach (string look in BarLookNames) _barLooks.AddItem(look);
+        row.AddChild(_barLooks);
+        // Samples, because the menu may hide the real bars.
+        foreach (var (kind, part, text) in new[] { (GaugeKind.Health, .7, "HP"), (GaugeKind.Mana, .45, "Mana") })
+        {
+            var sample = UiKit.Progress(kind, 20, 280);
+            sample.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
+            sample.Value = part * 100;
+            sample.Write(text, right: $"{part * 1000:0} / 1000");
+            row.AddChild(sample);
+        }
+        tab.AddChild(row);
+        _barLooks.ItemSelected += index =>
+        {
+            if (_syncing) return;
+            _settings.BarLook = (GaugeLook)(int)index;
+            CommitSettings();
+        };
+    }
 
     private VBoxContainer MarkerControls(GameSettings.MarkerStyle style, bool ring)
     {
@@ -898,6 +934,7 @@ public partial class EscapeMenuUI : CanvasLayer
         _syncing = true;
         _fullscreenToggle.ButtonPressed = _settings.Fullscreen;
         _vsyncToggle.ButtonPressed = _settings.VSync;
+        _barLooks.Select((int)_settings.BarLook);
         SyncGraphics();
         _showFpsToggle.ButtonPressed = _settings.ShowFps;
         _renderScaleSlider.Value = _settings.RenderScalePercent;

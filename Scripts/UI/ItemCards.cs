@@ -84,7 +84,7 @@ internal static class ItemCards
         if (item.RecommendedLevel > 1) card.Text($"Full strength from level {item.RecommendedLevel}" + (who.Level < item.RecommendedLevel ? $", {100 * who.Level / item.RecommendedLevel}% for you now" : ""), who.Level < item.RecommendedLevel ? Card.Bad : Card.Note);
 
         int weight = stack != null ? Load.Of(stack) : item.Weight;
-        card.Line().Foot($"Weight {CharacterSheetUI.Pounds(weight)}", Currency.Format(item.ValueCopper));
+        card.Line().Foot($"Weight {CharacterSheetUI.Pounds(weight)}", Coins.Of(item.ValueCopper));
         return card;
     }
 

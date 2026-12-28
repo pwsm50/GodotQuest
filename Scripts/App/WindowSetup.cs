@@ -25,6 +25,22 @@ public static class WindowSetup
         GD.Print("EverQuest: a check, so without sound (CAMP_CHECK_SOUND=1 brings it back).");
     }
 
+    /// <summary>
+    /// Leaves the processor to whoever else uses the computer. Godot raises itself above other programs when it starts, whatever
+    /// it was started with. The benchmark and a window of full size take times, so they keep that.
+    /// </summary>
+    public static void StepBack()
+    {
+        if (!OS.HasFeature("windows") || OS.GetEnvironment("CAMP_CHECK_OFFSCREEN") == "full") return;
+        try
+        {
+            using var self = System.Diagnostics.Process.GetCurrentProcess();
+            self.PriorityClass = System.Diagnostics.ProcessPriorityClass.BelowNormal;
+            GD.Print("EverQuest: a check, so at low priority.");
+        }
+        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException) { GD.Print("EverQuest: a check, but not at low priority: " + ex.Message); }
+    }
+
     public static void Apply(CmdLineOptions opts, bool benchmark)
     {
         if (DisplayServer.GetName().Equals("headless", StringComparison.OrdinalIgnoreCase)) return;

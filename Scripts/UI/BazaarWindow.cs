@@ -126,7 +126,7 @@ internal sealed partial class BazaarWindow : CanvasLayer
     public override void _Process(double delta)
     {
         if (!Visible) return;
-        _badge.Text = Currency.Format(_purse());
+        _badge.Text = Coins.Of(_purse());
         foreach (var cell in _cells) cell.Update(false);
     }
 
@@ -173,7 +173,7 @@ internal sealed partial class BazaarWindow : CanvasLayer
         {
             var (row, item) = (offer.Row, offer.Item);
             var line = Line(item, row.Used, row.Count);
-            Txt(line, Currency.Format(row.Price), 560, 0, 250, RowHeight, 22, Gold, align: Right);
+            Txt(line, Coins.Of(row.Price), 560, 0, 250, RowHeight, 22, Gold, align: Right);
             Btn(line, offer.Name, 830, 16, 190, 60, () => Sought?.Invoke(offer.Trader), size: 20).TooltipText = "Target this trader";
             int[] counts = row.Count > 1 && item.StackLimit > 1 ? [1, Math.Min(row.Count, item.StackLimit)] : [1];
             for (int i = 0; i < counts.Length; i++)
@@ -181,7 +181,7 @@ internal sealed partial class BazaarWindow : CanvasLayer
                 int count = counts[i];
                 var buy = Btn(line, count > 1 ? $"Buy {count}" : "Buy", 1036 + i * 118, 16, counts.Length > 1 ? 112 : 230, 60, () => Bought?.Invoke(offer.Trader, row, count), true, 21);
                 buy.Name = $"Buy_{row.Id}_{count}";
-                buy.TooltipText = $"{count} for {Currency.Format((int)Math.Min(int.MaxValue, (long)row.Price * count))}";
+                buy.TooltipText = $"{count} for {Coins.Of((int)Math.Min(int.MaxValue, (long)row.Price * count))}";
             }
         }
         if (found.Count > MostRows) Note($"{found.Count - MostRows} more. Search for a name to see them.");
@@ -193,15 +193,15 @@ internal sealed partial class BazaarWindow : CanvasLayer
         var pack = _actor.Inventory;
         var goods = pack.Goods();
         _trade.Text = _isOpen ? "Stop trading" : "Begin trading";
-        _ownHint.Text = _isOpen ? $"You are a trader and have earned {Currency.Format((int)Math.Min(int.MaxValue, _earned))}. You stop when you move."
-            : "Goods lie in trader's satchels in your inventory. Give each a price for one, such as 12p 5g. Without a price it is not sold.";
+        _ownHint.Text = _isOpen ? $"You are a trader and have earned {Coins.Of((int)Math.Min(int.MaxValue, _earned))}. You stop when you move."
+            : Coins.In("Goods lie in trader's satchels in your inventory. Give each a price for one, such as 12p 5g. Without a price it is not sold.");
         if (!Changed($"own {_isOpen} " + string.Join("|", goods.Select(g => $"{g.Item.Id} {g.Used} {g.Count}")))) return;
         foreach (var (item, used, count) in goods)
         {
             var line = Line(item, used, count);
-            Txt(line, $"Merchants value it at {Currency.Format(item.ValueCopper)}", 560, 0, 400, RowHeight, 19, Muted, align: Right);
+            Txt(line, $"Merchants value it at {Coins.Of(item.ValueCopper)}", 560, 0, 400, RowHeight, 19, Muted, align: Right);
             int price = pack.Prices?.GetValueOrDefault(item.Id) ?? 0;
-            var field = At(line, new LineEdit { PlaceholderText = "Price", MaxLength = 24, Editable = !_isOpen, Text = price > 0 ? Currency.Format(price) : "" }, 990, 16, 276, 60);
+            var field = At(line, new LineEdit { PlaceholderText = "Price", MaxLength = 32, Editable = !_isOpen, Text = price > 0 ? Coins.Of(price) : "" }, 990, 16, 276, 60);
             Field(field, 22);
             field.Name = "Price_" + item.Id;
             _fields.Add((field, item.Id));
@@ -221,16 +221,16 @@ internal sealed partial class BazaarWindow : CanvasLayer
     {
         if (_isOpen) return;
         var prices = _actor.Inventory.Prices ??= [];
-        if (Currency.Read(field.Text) is { } copper && copper <= StallRow.HighestPrice)
+        if (Currency.Read(Coins.Without(field.Text)) is { } copper && copper <= StallRow.HighestPrice)
         {
             _status.Text = "";
             if (copper > 0) prices[id] = copper;
             else prices.Remove(id);
         }
-        else _status.Text = "Write a price such as 12p 5g, at most a million platinum.";
+        else _status.Text = Coins.In("Write a price such as 12p 5g, at most a million platinum.");
         int price = prices.GetValueOrDefault(id);
         // The same item with other charges left has a row of its own, but not a price of its own.
-        foreach (var (other, itsId) in _fields) if (itsId == id) other.Text = price > 0 ? Currency.Format(price) : "";
+        foreach (var (other, itsId) in _fields) if (itsId == id) other.Text = price > 0 ? Coins.Of(price) : "";
     }
 
     private Control Line(ItemDef item, int used, int count)

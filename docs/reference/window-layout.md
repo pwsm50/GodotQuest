@@ -9,7 +9,18 @@ A layout made on one monitor holds on another. Every window keeps its distance t
 - Coming from a much wider screen, such as 5120x1440, a full layout may not fit. Windows can then overlap.
 - **Reset Layout** in the interface editor (K) resets the windows for the current shape of screen only. On a laptop they follow the wide layout again.
 
-The layout belongs to the player's own computer, or to the character for hotbars and bags. The server only stores it with the character.
+The layout belongs to the character and stays on the player's own computer. Hotbars and bags are saved with the character, on a server too. On another computer a character starts with the default there.
+
+## One for each character
+
+`UiLooks` keeps a folder `ui/<character>` with the window places, what is hidden, the frames and what the player chose for the maps, beside the chat layout in `logs/layout`. `about.json` in it has the name for the list and the places of the hotbars, written whenever the character is saved.
+
+- `/ui` or Character UI in the editor (K) opens `LookWindow`. A click copies another character's files over the own ones and every window reads its place again. The own ones wait in `ui/<character>/before` until Keep or Cancel, and come back if the game ends before that.
+- `ui/default.txt` names the character whose UI new ones get. It follows what that character changes later. Without it the one played last counts.
+- A character from before all this starts with `floating-panels.cfg`, `ui_layout.cfg` and `player-frame.cfg` from the folder above, which all characters had together.
+- **A new choice about the interface goes into one of these files**, through `FloatingPanel.FileName` or `PlayerFrame.SavePreference`, and the node that holds it implements `ILook` to read it again.
+
+`LookChecks` runs with `CAMP_CHECK_CONTROLS_ONLY=1` and `CAMP_CHECK_ONLINE_ONLY=chat`.
 
 ## For new windows
 
@@ -23,7 +34,7 @@ The layout belongs to the player's own computer, or to the character for hotbars
 
 | Saved | Where |
 | --- | --- |
-| HUD and windows | `places` in `user://floating-panels.cfg` |
+| HUD and windows | `places` in `ui/<character>/floating-panels.cfg` |
 | Hotbars, bags | `Places` in the character file |
 | Chat windows | `Places` in `logs/layout/<character>.json` |
 

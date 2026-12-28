@@ -24,8 +24,9 @@ internal partial class PetWindow : Panel
         new(PetCommand.GetLost, "Get lost", "Sends the pet away for good", "star", 5),
     ];
 
-    private readonly Label _name, _foe, _value;
-    private readonly ProgressBar _health;
+    private readonly Label _name, _foe;
+    private readonly Gauge _health;
+    private PetState? _pet;
     private readonly EffectStrip _effects;
     private readonly Dictionary<PetCommand, (Button Button, bool On)> _buttons = [];
 
@@ -45,10 +46,7 @@ internal partial class PetWindow : Panel
         _foe = Txt(this, "", 234, 8, 134, 26, 17, "c3bbab", align: Right);
         _foe.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
         _items = Btn(this, "Items", 376, 5, 66, 30, () => ItemsAsked?.Invoke(), size: 17);
-        _health = At(this, new ProgressBar { ShowPercentage = false, MouseFilter = MouseFilterEnum.Ignore }, 18, 40, Wide - 36, 18);
-        _health.AddThemeStyleboxOverride("background", Style("090b11cf", "383234", 4, 1));
-        _health.AddThemeStyleboxOverride("fill", Style("b84544", "b84544", 4, 0));
-        _value = Txt(_health, "", 106, -6, Wide - 152, 28, 17, White, align: Right, bold: true);
+        _health = At(this, new Gauge(GaugeKind.Health, 16), 18, 40, Wide - 36, 18);
         for (int i = 0; i < Orders.Length; i++)
         {
             var (order, title, tip, symbol, tone) = Orders[i];
@@ -76,9 +74,12 @@ internal partial class PetWindow : Panel
         if (pet == null || !Visible) return;
         Write(_name, pet.Name);
         Write(_foe, pet.Target is { IsAlive: true } foe ? foe.Name : "");
+        if (_pet != pet) _health.Forget();
+        _pet = pet;
+        _health.Reserve("HP", $"{pet.MaxHp} / {pet.MaxHp}");
         _health.MaxValue = Math.Max(1, pet.MaxHp);
         _health.Value = pet.Hp;
-        Write(_value, $"{pet.Hp} / {pet.MaxHp}");
+        _health.Write("HP", right: $"{pet.Hp} / {pet.MaxHp}");
         foreach (PetCommand order in _buttons.Keys.ToList())
         {
             bool on = IsOn(pet, order);

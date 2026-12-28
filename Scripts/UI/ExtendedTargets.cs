@@ -4,12 +4,12 @@ using static CampCheck.UI.Folio;
 
 namespace CampCheck.UI;
 
-internal partial class ExtendedTargets : Panel
+internal partial class ExtendedTargets : Panel, ILook
 {
     private readonly Label _count;
     private readonly ScrollContainer _scroll;
     private readonly VBoxContainer _list;
-    private readonly Dictionary<CombatMob,(Button Row, ProgressBar Hp, Label Value)> _rows = new();
+    private readonly Dictionary<CombatMob,(Button Row, Gauge Hp, Label Value)> _rows = new();
     private readonly List<CombatMob> _remove = new();
     private CombatMob? _selected;
     private bool _background = PlayerFrame.Preference("extended","background",true);
@@ -36,6 +36,12 @@ internal partial class ExtendedTargets : Panel
         VisibilityChanged += ()=>{ if (!IsVisibleInTree()) _dismiss.Hide(); };
         _scroll.Hide();
         Hide();
+    }
+
+    public void ReadLook()
+    {
+        (_background,_border)=(PlayerFrame.Preference("extended","background",true),PlayerFrame.Preference("extended","border",true));
+        Paint();
     }
 
     private void Context(InputEvent input)
@@ -105,9 +111,7 @@ internal partial class ExtendedTargets : Panel
                 row.GuiInput+=Context;
                 Txt(row,mob.Name,10,1,213,30,18,White,true);
                 var value=Txt(row,"",224,1,49,30,16,Gold,align:Right);
-                var hp=At(row,new ProgressBar {ShowPercentage=false,MouseFilter=MouseFilterEnum.Ignore},10,33,263,10);
-                hp.AddThemeStyleboxOverride("background",Style("090b11","383234",4,1));
-                hp.AddThemeStyleboxOverride("fill",Style("b84544","b84544",4,0));
+                var hp=At(row,new Gauge(GaugeKind.Health),10,33,263,10);
                 widgets=(row,hp,value);
                 _rows.Add(mob,widgets);
                 PaintRow(row,mob==selected);
@@ -115,7 +119,7 @@ internal partial class ExtendedTargets : Panel
             else if (_selected!=selected) PaintRow(widgets.Row,mob==selected);
             widgets.Hp.MaxValue=Math.Max(1,mob.MaxHp);
             widgets.Hp.Value=mob.Hp;
-            widgets.Value.Text=$"{Math.Ceiling(widgets.Hp.Ratio*100)}%";
+            widgets.Value.Text=$"{Math.Ceiling(widgets.Hp.Part*100)}%";
         }
         _selected=selected;
         _count.Text=_rows.Count.ToString();
