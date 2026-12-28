@@ -81,6 +81,8 @@ public sealed record MobSpell
     public float AreaMeters { get; init; }
     /// <summary>How long a rain falls. Zero for every other spell.</summary>
     public float RainSeconds { get; init; }
+    /// <summary>Creatures cast it, and it reaches its targets, without seeing them.</summary>
+    public bool IgnoresWalls { get; init; }
     /// <summary>How often the spell strikes the spot where its target stood.</summary>
     internal int Waves => TargetType == CombatEngine.AreaAroundTarget ? Math.Max(1, (int)MathF.Round(RainSeconds / CombatEngine.WaveSeconds)) : 1;
     public int TargetType { get; init; }
@@ -321,7 +323,7 @@ public static class MobClassDatabase
         return new MobSpell
         {
             Id = id, Name = Text("name"), CastSeconds = Int("cast") / 1000f, RecoverySeconds = Int("recovery") / 1000f, RecastSeconds = Int("recast") / 1000f,
-            Mana = Int("mana"), RangeMeters = Int("range") * MetersPerUnit, AreaMeters = Int("area") * MetersPerUnit, RainSeconds = row.TryGetProperty("areaDuration", out JsonElement rain) ? rain.GetSingle() / 1000f : 0f, TargetType = Int("target"),
+            Mana = Int("mana"), RangeMeters = Int("range") * MetersPerUnit, AreaMeters = Int("area") * MetersPerUnit, RainSeconds = row.TryGetProperty("areaDuration", out JsonElement rain) ? rain.GetSingle() / 1000f : 0f, IgnoresWalls = row.TryGetProperty("ignoresWalls", out _), TargetType = Int("target"),
             Resist = resist, ResistAdjust = Int("resistDiff"), IsBeneficial = good, DurationFormula = Int("durationFormula"), DurationLimit = Int("duration"),
             OnYou = Text("onYou"), OnOther = Text("onOther"), PetType = Text("pet"), RecourseId = Int("recourse"), Push = Int("push"), Effects = effects,
             Destination = row.TryGetProperty("to", out JsonElement to)

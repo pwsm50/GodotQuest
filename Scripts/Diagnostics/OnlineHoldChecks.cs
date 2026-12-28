@@ -45,10 +45,32 @@ internal static class OnlineHoldChecks
         // The friend is hated far more, but stands further off.
         Ask(Msg.Anger, w => { w.Write(100_000f); w.Write(false); });
         await Until(() => mob.Aggroed && mob.Holder != null, "the creature to turn to the friend", 5);
+
+        // The creature is after the friend, but its blast does not stop there.
+        MobSpell blast = MobClassDatabase.Spells.First(x => x is { IsAroundCaster: true, IsDirectDamage: true, AreaMeters: > 8 and < 60, IgnoresWalls: false } && !x.Has(22, 31));
+        int struck = 0;
+        game.Combat.DamageReceived += (by, _) => { if (by == mob) struck++; };
+        void Blast(Vector3 at) => Ask(Msg.CastPhase, w => { w.Write(blast.Id); w.Write((byte)CastPhase.Done); AreaCast.Write(w, new(at.X, at.Y, at.Z, -1000)); });
+        var spot = player.GlobalPosition;
+        Blast(spot + new Vector3(blast.AreaMeters + 30, 0, 0));
+        Blast(spot);
+        await Until(() => struck > 0, "the blast", 5);
+        Check(struck == 1, $"{blast.Name} aimed at the friend also hits the player who stands in it, and not the one that falls elsewhere");
+        bool told = false;
+        friend.Shared += (kind, r) =>
+        {
+            if (kind != Msg.Cast) return;
+            var (number, spell, phase) = (r.ReadUInt16(), r.ReadInt32(), (CastPhase)r.ReadByte());
+            told |= number == npc.Number && spell == blast.Id && phase == CastPhase.Done && AreaCast.Read(r) is { ResistAdjust: -1000 };
+        };
+
         player.TeleportTo(At(npc) + new Vector3(-2.5f, .1f, 0));
         Enchant(Root(200));
         await Until(() => mob.IsRooted && mob.Aggroed && mob.Holder == null, "the rooted creature to turn to the player beside it", 10);
         Check(true, "a rooted creature turns from the friend to the player, who stands closer");
+        game.Combat.MobCastNow(mob, blast, resistAdjust: -1000);
+        await Until(() => told, "word of the blast to reach the friend", 5);
+        Check(true, "a blast at the player is told to the friend with its place");
         for (int i = 0; i < 10; i++) Hit(true, false);
         await Until(() => mob.Hp <= mob.MaxHp - 10, "ten blows", 5);
         Check(mob.IsRooted, "blows do not free it");

@@ -108,7 +108,9 @@ internal sealed class NpcThing(QuestEngine engine, Life life) : BodyThing(engine
                 else if (acts && a.Creature(0) is { } foe) World.AttackCreature(Npc, foe.Npc);
                 return Done;
             case "RemoveFromHateList" or "WipeHateList": if (acts) World.Calm(Npc); return Done;
-            case "GetHateList" or "GetHateListClients": return Engine.ListOf(World.FoeOf(Npc) is { } rival ? [Engine.Wrap(new HateThing(Engine, Engine.Wrap(rival)))] : World.Fighting(Npc) ? [Engine.Wrap(new HateThing(Engine, Engine.Player))] : []);
+            case "GetHateList" or "GetHateListClients":
+                return Engine.ListOf(World.FoeOf(Npc) is { } rival ? [Engine.Wrap(new HateThing(Engine, Engine.Wrap(rival)))]
+                    : World.AngryAt(Npc).Select(foe => Engine.Wrap(new HateThing(Engine, foe == 0 ? Engine.Player : Engine.Wrap(new ClientThing(Engine, foe))))));
             case "GetHateTop" or "GetHateRandom" or "GetHateRandomClient" or "GetTarget" or "GetHateMost" or "GetHateClosest": return World.FoeOf(Npc) is { } enemy ? Engine.Wrap(enemy) : World.Fighting(Npc) ? Engine.Player : Engine.Nobody;
             case "GetHateAmount": return Of(World.Fighting(Npc) && World.FoeOf(Npc) == null && a.IsPlayer(0) ? 1 : 0);
             case "SetTarget" or "SetAssistRange" or "SetAggroRange" or "SetNPCAggro" or "SetCastRateDetrimental" or "AddAISpell" or "SetEndurance" or "SetSkill": return Done;
