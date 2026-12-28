@@ -188,6 +188,7 @@ public sealed class Inventory
         if(a==null || a==b || a==to || a.Contents().Contains(to) ||
             b!=null && (b==from || b.Contents().Contains(from))) return false;
         if(Sealed && (InOffer(from) || InOffer(to)) || LeavesOwner(to) && IsBound(a) || b!=null && LeavesOwner(from) && IsBound(b)) return false;
+        if(Level(from)<0 || Level(to)<0) return false;
         if(Level(to)+Height(a)>10 || b!=null && Level(from)+Height(b)>10) return false;
         if(b?.Id==a.Id && ItemDatabase.Get(a.Id) is {StackLimit:>1} def)
         {

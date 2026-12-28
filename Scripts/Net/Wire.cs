@@ -27,12 +27,14 @@ internal enum Msg : byte
     Graves = 110, RaiseAsk, RaiseOffer, RaiseAnswer, DragGrave, GraveMoved, Consent,
     // The host opens or closes expansions.
     Unlocked = 120,
+    // The shared places in the bank, both ways.
+    Bank = 130,
 }
 
 internal static class Wire
 {
     /// <summary>Raise this whenever a message changes. Game and server have to agree on it.</summary>
-    internal const int Protocol = 14;
+    internal const int Protocol = 15;
     internal const int DefaultPort = 27960;
     internal const uint Magic = 0x43435145;
     /// <summary>The certificate carries this name, whatever the address of the server.</summary>

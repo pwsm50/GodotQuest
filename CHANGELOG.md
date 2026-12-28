@@ -1,5 +1,14 @@
 # EverQuest changelog
 
+## Unreleased — Banks, weight, food, falls and drowning
+
+- Right-click or hail a banker to open your bank: eight places, your coins, and two places shared by your characters once Luclin is open. There are 56 bankers from Qeynos to the Plane of Knowledge. See [bank](docs/reference/bank.md).
+- Items and coins have weight. Your strength is the limit in pounds, and more makes you slower and less agile. Ten coins weigh a pound, so carry a fortune to the bank. Monks have more armor class with a light load.
+- You eat and drink from your bags by yourself, or by right-click. After hours without, mana and endurance stop returning. New characters start with bread and milk.
+- Falls from more than 5 m hurt, and long dives drown. Safe Fall, Swimming and Enduring Breath now matter. Alcohol makes you strong, dull and unsteady.
+- The character sheet shows weight, food and drink. See [falls, breath, weight and food](docs/reference/survival.md).
+- Game and server have to be updated together.
+
 ## Unreleased — Deleting a character
 
 - Character select has Delete Character at the lower right. It asks you to type the character's name first, because a deleted character cannot be brought back. It works for your own world and on a server, where the name becomes free again.

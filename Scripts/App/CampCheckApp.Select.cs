@@ -277,7 +277,12 @@ public abstract partial class CampCheckApp
             // A save still on its way to the disk would bring the character back.
             await _writing;
             problem = _online != null ? await _online.DeleteAsync(save.Id) : null;
-            if (problem == null && _online == null) CharacterSave.Delete(CharacterSave.DirectoryPath, save.Id);
+            if (problem == null && _online == null)
+            {
+                string folder = CharacterSave.DirectoryPath;
+                CampCheck.Game.Items.Vault.HandOver(save, CharacterSave.Read(folder))?.Write(folder);
+                CharacterSave.Delete(folder, save.Id);
+            }
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { problem = "The file could not be deleted: " + ex.Message; }
         if (!IsInstanceValid(page) || !page.IsInsideTree()) return;

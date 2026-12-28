@@ -23,7 +23,6 @@ internal static class Bankers
         75099, 75100, // Paineel
         84127, 84128, // Firiona Vie
         93127, 93128, // The Overthere
-        103099, // Chardok
         106056, 106057, // Cabilis
         113116, 113171, // Kael Drakkel
         114435, // Skyshrine

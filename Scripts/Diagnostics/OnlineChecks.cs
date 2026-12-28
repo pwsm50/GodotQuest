@@ -217,6 +217,13 @@ internal static class OnlineChecks
             await Until(() => firsts != null, "the first player's change of weapon", 5);
             Check(new CampCheck.Player.WornGear(firsts!.Gear, 0) is var worn && worn.At(EquipSlot.MainHand) == null && worn.At(EquipSlot.Chest) != null, "and the second sees the first put a weapon away");
 
+            // The bank's shared places are for one game at a time, and this account has only one in the world.
+            (bool Busy, long Stamp)? bank = null;
+            friend.Banked += (busy, stamp, _) => bank = (busy, stamp);
+            friend.Tell(Msg.Bank, _ => { });
+            await Until(() => bank != null, "word of the bank", 5);
+            Check(bank is { Busy: false, Stamp: 0 }, "the server opens the bank's shared places");
+
             // The host opens an expansion while they play.
             Check(friend.Expansion == Expansions.Classic && !ZoneExits.IsOpen("oasis", "timorous"), "a new server has only the classic game open");
             Tell("expansions kunark");

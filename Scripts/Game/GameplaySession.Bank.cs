@@ -1,5 +1,7 @@
-using CampCheck.Game;
+using System.Text.Json;
 using CampCheck.Game.Content;
+using CampCheck.Game.Items;
+using CampCheck.Net;
 using CampCheck.UI;
 
 namespace CampCheck;
@@ -9,6 +11,8 @@ public partial class GameplaySession
 {
     internal BankWindow Bank { get; private set; } = null!;
     private SpawnedNpc? _banker;
+
+    internal Godot.Vector3 SpotForTest { get => _world.Player!.GlobalPosition; set => _world.Player!.TeleportTo(value); }
 
     private void WireBank()
     {
@@ -23,9 +27,29 @@ public partial class GameplaySession
         if (!Character.IsAlive || _combatMobs.TryGetValue(banker.Def.Id, out var mob) && mob.Aggroed) return;
         _banker = banker;
         Character.Inventory.Vault = Character.Vault;
-        // Shared places came around the time of Luclin.
-        Bank.Open(Character.Vault, banker.Name, Expansions.Has(Expansions.Luclin) || Character.Vault.HasShared);
+        // What is in the shared places and was not saved yet counts as newer than what the server knows.
+        Character.Vault.Stamped();
+        // On a server the shared places wait for its word.
+        Bank.Open(Character.Vault, banker.Name, Online == null && SharesBank);
+        Online?.Tell(Msg.Bank, _ => { });
         if (!Sheet.IsOpen) Sheet.Open();
+        Sheet.UpdateBag();
+    }
+
+    // They came around the time of Luclin.
+    private bool SharesBank => Expansions.Has(Expansions.Luclin) || Character.Vault.HasShared;
+
+    private void HearBank(bool busy, long stamp, string shared)
+    {
+        if (_banker == null) return;
+        if (busy)
+        {
+            if (SharesBank) ShowMessage("Another of your characters is in the world, so the shared places in the bank stay closed.");
+            return;
+        }
+        try { Character.Vault.Share([new Vault { Shared = JsonSerializer.Deserialize<InventoryItem>(shared) ?? new(), SharedStamp = stamp }]); }
+        catch (JsonException) { return; }
+        Bank.ShowShared(SharesBank);
         Sheet.UpdateBag();
     }
 

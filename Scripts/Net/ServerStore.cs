@@ -148,7 +148,11 @@ internal sealed class ServerStore
     internal string? Delete(Account account, string id)
     {
         if (!account.Characters.Contains(id)) return "That character is not yours.";
-        try { CharacterSave.Delete(CharacterFolder, id); }
+        try
+        {
+            if (_characters.TryGetValue(id, out var gone) && Vault.HandOver(gone, Of(account)) is { } heir) heir.Write(CharacterFolder);
+            CharacterSave.Delete(CharacterFolder, id);
+        }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return "The server could not delete the character: " + ex.Message; }
         account.Characters.Remove(id);
         _characters.Remove(id);

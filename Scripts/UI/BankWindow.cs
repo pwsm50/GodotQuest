@@ -62,12 +62,17 @@ internal partial class BankWindow : CanvasLayer
     {
         _vault=vault;
         _title.Text=banker;
+        ShowShared(shared);
+        foreach(var coin in _coins) coin.Text="";
+        Show();
+    }
+
+    internal void ShowShared(bool shared)
+    {
         foreach(var cell in _shared) cell.Button.Visible=shared;
         _sharedLabel.Visible=shared;
         _panel.Size=new(shared ? Wide : Narrow,_panel.Size.Y);
         _close.Position=new(_panel.Size.X-84,18);
-        foreach(var coin in _coins) coin.Text="";
-        Show();
     }
 
     public override void _Process(double delta)

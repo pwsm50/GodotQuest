@@ -37,6 +37,18 @@ public sealed class Vault
         Settle();
     }
 
+    /// <summary>
+    /// Before a character is deleted: whichever of the player's others now has to keep the shared places, or null when none has to change.
+    /// </summary>
+    internal static CharacterSave? HandOver(CharacterSave gone, IEnumerable<CharacterSave> others)
+    {
+        var rest = others.Where(o => o.Id != gone.Id && o.World == gone.World).ToList();
+        if (gone.Bank is not { } bank || rest.Count == 0 || rest.Max(o => o.Bank?.SharedStamp ?? 0) >= bank.SharedStamp) return null;
+        var heir = rest.MaxBy(o => o.Bank?.SharedStamp ?? 0)!;
+        (heir.Bank ??= new Vault()).Share([bank]);
+        return heir;
+    }
+
     /// <summary>Makes sure that every place is there.</summary>
     internal Vault Settle()
     {
