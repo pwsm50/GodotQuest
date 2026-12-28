@@ -173,6 +173,8 @@ public sealed partial class CombatEngine
     /// <summary>Song ids by slot, with an empty string for an empty slot.</summary>
     public IReadOnlyList<string> MelodySlots => _melody;
     public bool IsMelodyEnabled => _melodyEnabled;
+    /// <summary>Counts how often Melody was started.</summary>
+    internal int MelodyStarts { get; private set; }
     public bool IsFeigned => _feigned;
     public int CoinsCopper { get; private set; }
 
@@ -1536,6 +1538,7 @@ public sealed partial class CombatEngine
             return false;
         }
         _melodyEnabled = true;
+        MelodyStarts++;
         _melodyIndex = 0;
         _melodyTimer = 0f;
         Message?.Invoke("You begin your melody.");

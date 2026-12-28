@@ -67,6 +67,7 @@ internal static class PetChecks
             Charm();
             Blows();
             Spells();
+            Sizes();
         }
         catch (Exception e) { Check(false, e.ToString()); }
         finally { Expansions.Set(before); }
@@ -422,6 +423,26 @@ internal static class PetChecks
         Check(!foe.IsCharmed && said.Any(s => s.Contains("more than one pet")), "nobody charms a creature beside a pet");
     }
 
+    /// <summary>The higher its level, the bigger, up to the height of a high elf.</summary>
+    private static void Sizes()
+    {
+        static (float High, float Long) Body(string model, int level, float resized = 1f)
+        {
+            var pet = new PetState { ModelCode = model, Level = level, Resized = resized };
+            string code = GameplaySession.PetBody(model).Model;
+            float size = GameplaySession.UsualSize(pet);
+            return (EqModelSizes.Height(code, size), EqModelSizes.Length(code, size));
+        }
+        float elf = EqModelSizes.Height("him", ClassicHeights.GetHeightFeet(RaceId.HighElf)), gnome = EqModelSizes.Height("gnm", ClassicHeights.GetHeightFeet(RaceId.Gnome));
+        string[] models = ["skeleton", "elemental_earth", "elemental_fire", "elemental_water", "elemental_air", "wolf", "animation", "spe", "bea", "tig", "all", "orc", "min", "gol", "liz", "gob"];
+        int top = AbilityDatabase.All.Select(a => a.PetTemplateId).Where(t => !string.IsNullOrEmpty(t)).Max(t => ClassSpells.Pet(t)?.Level ?? 0);
+        Check(models.All(m => Enumerable.Range(1, top - 1).All(l => Body(m, l).High < Body(m, l + 1).High)), $"every level makes a pet bigger, up to {top}");
+        Check(models.All(m => Body(m, top) is var b && Mathf.IsEqualApprox(Math.Max(b.High, b.Long / 2), elf) && Body(m, 1) is var s && Mathf.IsEqualApprox(Math.Max(s.High, s.Long / 2), gnome)),
+            $"from a gnome's {gnome:0.00} m to a high elf's {elf:0.00} m: " + string.Join(", ", models.Select(m => $"{m} {Body(m, 1).High:0.0}-{Body(m, top).High:0.0}")));
+        var saved = System.Text.Json.JsonSerializer.Deserialize<PetState>(System.Text.Json.JsonSerializer.Serialize(new PetState { ModelCode = "wolf", Level = 30, Resized = .5f }))!;
+        Check(saved.Resized == .5f && System.Text.Json.JsonSerializer.Deserialize<PetState>("""{"ModelCode":"wolf","Level":30,"Height":6}""") is { Resized: 1f, Height: 0f }, "a shrunk pet is saved as such, and one of an older save gets its new size");
+    }
+
     internal static async Task<bool> WorldAsync(GameplaySession game, WorldSession world, Func<string, double, Task> picture)
     {
         _failures = 0;
@@ -474,10 +495,11 @@ internal static class PetChecks
         var texts = new List<string>();
         int others = 0, felt = 0;
         bool over = true;
+        static float Beside(Vector3 a, Vector3 b) => new Vector2(a.X - b.X, a.Z - b.Z).Length();
         game.Combat.PetText += (_, kind, value) =>
         {
             texts.Add($"{kind} {value}");
-            over &= game.Feedback.LatestForTest is { } last && last.At.DistanceTo(At(body)) < 3.5f && last.At.DistanceTo(player.GlobalPosition) > last.At.DistanceTo(At(body));
+            over &= game.Feedback.LatestForTest is { } last && Beside(last.At, At(body)) < .5f && Beside(last.At, player.GlobalPosition) > .5f;
         };
         game.Combat.CombatText += (on, _, _) => { if (on == null) others++; };
         game.Combat.DamageReceived += (_, _) => felt++;
@@ -524,7 +546,7 @@ internal static class PetChecks
             return false;
         }
         float tall = body.Def.HeightFeet;
-        Check(await Cast("magician_tiny_companion") && Mathf.IsEqualApprox(body.Def.HeightFeet, tall / 2) && pet.Height == body.Def.HeightFeet, $"Tiny Companion: {tall:0.0} to {body.Def.HeightFeet:0.0} feet");
+        Check(await Cast("magician_tiny_companion") && Mathf.IsEqualApprox(body.Def.HeightFeet, tall / 2) && pet.Resized == .5f, $"Tiny Companion: {tall:0.0} to {body.Def.HeightFeet:0.0} feet");
         await picture("pets-4-tiny", .5);
         await Cast("magician_tiny_companion");
         await Cast("magician_tiny_companion");

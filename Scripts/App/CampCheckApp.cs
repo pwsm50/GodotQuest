@@ -783,6 +783,17 @@ public abstract partial class CampCheckApp : Node3D
                 catch (Exception e) { GD.Print("PARTY failed "+e); Leave(1); }
                 return;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_CASTFX_ONLY") != "")
+            {
+                await StartWorldAsync(opts,false,PetChecks.Draft(ClassId.Magician),opts.Zone ?? "gfaydark",null,"Casting effect checks");
+                if (_session?.Gameplay is not {} castGame) { Leave(1); return; }
+                await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
+                DeathChecks.StandOnGround(_session);
+                bool shown = DisplayServer.GetName() != "headless";
+                try { Leave(await CastEffectChecks.WorldAsync(castGame,(name,delay) => shown ? CaptureAsync(name,delay) : Task.CompletedTask) ? 0 : 1); }
+                catch (Exception e) { GD.Print("CASTFX failed "+e); Leave(1); }
+                return;
+            }
             string petPart = OS.GetEnvironment("CAMP_CHECK_PETS_ONLY");
             if (petPart != "")
             {
@@ -943,6 +954,16 @@ public abstract partial class CampCheckApp : Node3D
                 await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
                 try { Leave(await MeleeChecks.Shots(shotGame,_session,DisplayServer.GetName()=="headless" ? null : CaptureAsync) ? 0 : 1); }
                 catch (Exception e) { GD.Print("SHOTS failed "+e); Leave(1); }
+                return;
+            }
+            if (feel == "numbers")
+            {
+                CharacterSave.TestFolder ??= Path.Combine(Path.GetTempPath(), "camp-check-numbers", Guid.NewGuid().ToString("N"));
+                await StartWorldAsync(opts,false,CreateDefaultDraft(),opts.Zone ?? "gfaydark",null,"Numbers");
+                if (_session?.Gameplay is not {} numberGame) { Leave(1); return; }
+                await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
+                try { Leave(await NumberChecks.Run(numberGame,_session,DisplayServer.GetName()!="headless") ? 0 : 1); }
+                catch (Exception e) { GD.Print("NUMBERS failed "+e); Leave(1); }
                 return;
             }
             if (feel == "corpse")

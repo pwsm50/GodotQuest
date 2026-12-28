@@ -147,7 +147,7 @@ internal static class OnlineChecks
 
             // The first player's character is made on the server.
             app.Menu!.ShowCreation();
-            app.Menu.SetDraft(Make("Firsty", "gfaydark").Draft);
+            app.Menu.SetDraft(Make("Firsty", "gfaydark", OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "melody" ? ClassId.Bard : ClassId.Warrior).Draft);
             await Until(() => app.SelectReady, "the set of the new character");
             Check(app.Menu.ConfirmDraftForTest(), "a new character is accepted");
             await Until(() => app.World?.Gameplay != null && !app.Entering, "the game");
@@ -210,11 +210,22 @@ internal static class OnlineChecks
                 await Pets(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until, Wait, Picture);
                 return failures == 0;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "casts")
+            {
+                await CastEffectChecks.Online(app, friend, Check, Until, Wait, Picture);
+                return failures == 0;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "places")
             {
                 friend.Close();
                 await Until(() => !game.OtherPlayers.Any(), "the second to go", 10);
                 await Places(app, form, zone, () => said, Tell, Check, Until, Wait, Picture);
+                return failures == 0;
+            }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "melody")
+            {
+                await MelodyChecks.Run(game, app.World, name => Picture(name, .2));
+                Check(true, "Melody works on a server");
                 return failures == 0;
             }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "cast")
@@ -1378,6 +1389,7 @@ internal static class OnlineChecks
         game.Character.SetAllAbilities(false);
         await Until(() => seen is { Name: not "" }, "the player's pet at the friend's", 5);
         Check(seen is { Model: "ske", Health: 100 }, $"the friend sees the player's {seen!.Name}");
+        Check(Math.Abs(seen.Height - GameplaySession.UsualSize(game.Combat.Pet!)) < .01f && seen.Height > 0f, $"at the size of its level, {seen.Height:0.0} for level {game.Combat.Pet!.Level}");
         friend.Tell(Msg.Aid, w => { w.Write(app.Online!.Id); w.Write((byte)AidKind.PetSpell); w.Write(blessing.Id); w.Write(1f); w.Write(false); w.Write(0); w.Write(0); });
         await Until(() => game.Combat.Pet is { } mine && mine.Shown.Any(e => e.Name == blessing.Name), "the friend's spell on the player's pet", 5);
         Check(game.Character.ActiveEffects.All(e => e.Name != blessing.Name), "a friend's spell reaches the player's pet, and only that");
@@ -2230,9 +2242,9 @@ internal static class OnlineChecks
 
     private static Vector3 PlaceOf(GameplaySession game) => game.OtherPlayers.Single() is var other ? new Vector3(other.WorldX, other.WorldY, other.WorldZ) : default;
 
-    private static CharacterSave Make(string name, string zone)
+    private static CharacterSave Make(string name, string zone, ClassId profession = ClassId.Warrior)
     {
-        var draft = new CharacterDraft { Name = name, Race = RaceId.Human, Class = ClassId.Warrior, Gender = GenderId.Male, Deity = CharacterCreationRules.GetAvailableDeities(RaceId.Human, ClassId.Warrior)[0] };
+        var draft = new CharacterDraft { Name = name, Race = RaceId.Human, Class = profession, Gender = GenderId.Male, Deity = CharacterCreationRules.GetAvailableDeities(RaceId.Human, profession)[0] };
         draft.SetBonus(StatId.Stamina, CharacterCreationRules.BonusAttributePoints);
         return new CharacterSave { Draft = draft, Level = 5, Zone = zone };
     }

@@ -47,6 +47,16 @@ internal sealed class EquipmentLookChecks(Node parent, string? assets, Func<stri
     {
         var errors = new List<string>();
         var index = EqWeaponModels.LoadIndex(root);
+        // The head of a weapon is up, and its face or edge, which is at -Y, looks forward. With bones it points to +X, without them to -X.
+        foreach (bool offHand in new[] { false, true })
+            foreach (bool boned in new[] { true, false })
+            {
+                var blade = EqWeaponModels.FindBladeDirection(new Aabb(new Vector3(-2, -.4f, -.4f), new Vector3(6, .8f, .8f)), boned, out _);
+                var turn = EqWeaponModels.Upright(blade, offHand);
+                Vector3 head = turn * blade, face = turn * Vector3.Down;
+                if (head.Y < .95f || face.X < .95f || MathF.Abs(turn.Determinant() - 1f) > .001f)
+                    errors.Add($"a weapon {(boned ? "with" : "without")} bones in the {(offHand ? "off" : "main")} hand has its head at {head} and its face to {face}");
+            }
         foreach (ItemDef item in ItemDatabase.All)
         {
             if (item.WeaponVisual is { } held && index != null &&

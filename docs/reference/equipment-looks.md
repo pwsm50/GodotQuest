@@ -24,6 +24,7 @@ Every item has an EverQuest material number and sometimes a color.
 ## Held items
 
 - Each item uses the model of its EverQuest item number. Models keep their own size and grow only with the body.
+- A weapon's head points up and its face or cutting edge forward (`EqWeaponModels.Upright`). In EverQuest's models the head is at +X and the face at -Y. The extractor turned models without bones half around, 340 of the 478 that were measured, so they are turned back. Two skull maces, `it10020` and `it10021`, look to the right by design. Models that are long along Y or Z, such as claws, keep the turn they had.
 - A shield sits on the forearm, turned half around because the extractor mirrored it. Anything else in the off hand is held like the main weapon.
 - Drums (`it11501`, `it10602`, `it10509`) and the tambourine (`it137`) are the exception in the off hand. Their side touches the grip, so they stay as EverQuest places them on the bone. That puts them against the palm, where the drumming animation expects them.
 - The hand bones have their own scale in EverQuest's models. A troll's off hand and an ogre's main hand draw things larger, and this is left as it is. A dwarf man's off hand would draw them 2.4 times their size, twice as big as his main hand, so the game shrinks them to match the main hand.

@@ -1,3 +1,4 @@
+using CampCheck.Game.Characters;
 using CampCheck.Game.Combat;
 using CampCheck.Game.Items;
 using CampCheck.Game.Content;
@@ -118,13 +119,29 @@ public partial class GameplaySession
             return;
         }
         var (model, skin) = PetBody(pet.ModelCode);
-        var npc = MakePetBody(OwnPetPrefix + ++_petsMade, pet.Name, model, skin, pet.Level, pet.MaxHp, pet.Height, owner.Player.Name);
+        var npc = MakePetBody(OwnPetPrefix + ++_petsMade, pet.Name, model, skin, pet.Level, pet.MaxHp, UsualSize(pet) * pet.Resized, owner.Player.Name);
         npc.CurrentHp = pet.Hp;
         pet.BodyRadius = BodyRadius(npc.Def);
         Place(npc, OnGround(PetPost(owner, slot)));
         Stand(pet, npc);
         _pets.Add(new PetActor(pet, owner, npc, slot));
         Actors.SpawnActor(npc);
+    }
+
+    /// <summary>The level of the strongest pets, which are as tall as a high elf.</summary>
+    private const int TallestPetLevel = 60;
+
+    /// <summary>
+    /// The higher its level, the bigger: a pet of the first level stands as high as a gnome and the strongest as high as
+    /// a high elf, whatever their model. A long body, such as a wolf or an alligator, counts as half as high as it is long.
+    /// </summary>
+    internal static float UsualSize(PetState pet)
+    {
+        if (pet.Height > 0f) return pet.Height;
+        static float Tall(RaceId race) => EqModelSizes.Height(ClassicCharacterData.GetRace(race).ModelCode(GenderId.Male), ClassicHeights.GetHeightFeet(race));
+        float tall = Mathf.Lerp(Tall(RaceId.Gnome), Tall(RaceId.HighElf), Math.Clamp((pet.Level - 1f) / (TallestPetLevel - 1f), 0f, 1f));
+        string model = PetBody(pet.ModelCode).Model;
+        return tall / Math.Max(EqModelSizes.Height(model, 1f), EqModelSizes.Length(model, 1f) / 2f);
     }
 
     private static SpawnedNpc MakePetBody(string id, string name, string model, byte skin, int level, int health, float height, string owner) => new()
@@ -151,11 +168,11 @@ public partial class GameplaySession
     private void ResizePet(PetState pet, int percent)
     {
         if (pet.Creature != null || BodyOf(pet) is not { } npc) { ShowMessage("Your spell did not take hold."); return; }
-        float usual = PetState.Kin(pet.Type)?.Size is > 0f and var size ? size : EqRaceHeights.HeightMetersForRace(npc.Def.ModelCode, npc.Def.Name) / EqRaceHeights.CharacterMetersPerFoot, part = percent / 100f, most = part * part;
-        float next = npc.Def.HeightFeet * part, last = usual * most;
-        next = part < 1f ? Math.Max(next, last) : Math.Min(next, last);
-        if (Math.Abs(next - npc.Def.HeightFeet) < .01f) { ShowMessage($"{pet.Name} cannot get any {(part < 1f ? "smaller" : "bigger")}."); return; }
-        pet.Height = npc.Def.HeightFeet = next;
+        float part = percent / 100f, last = part * part;
+        float next = part < 1f ? Math.Max(pet.Resized * part, last) : Math.Min(pet.Resized * part, last);
+        if (Math.Abs(next - pet.Resized) < .01f) { ShowMessage($"{pet.Name} cannot get any {(part < 1f ? "smaller" : "bigger")}."); return; }
+        pet.Resized = next;
+        npc.Def.HeightFeet = UsualSize(pet) * next;
         pet.BodyRadius = BodyRadius(npc.Def);
         Actors.ReplaceActor(npc);
     }
@@ -304,7 +321,7 @@ public partial class GameplaySession
                 if (look != body.Told) TellFor(bot, Msg.Pet, w => { w.Write(body.Slot); look.Write(w); });
                 body.Told = look;
                 var at = At(body.Npc);
-                var move = new PetMove(body.Slot, at.X, at.Y, at.Z, body.Npc.Yaw, body.Npc.Swimming, body.Swings);
+                var move = new PetMove(body.Slot, at.X, at.Y, at.Z, body.Npc.Yaw, body.Npc.Swimming, body.Swings, body.Killed ? "" : body.Pet.Casting?.Look.Id ?? "");
                 // One that stands still is only heard from once a second.
                 if (move == body.Sent && _sinceMove > 0) continue;
                 body.Sent = move;

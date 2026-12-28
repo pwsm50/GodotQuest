@@ -156,6 +156,16 @@ public static class EqWeaponModels
         return along < 0f ? -positive : positive;
     }
 
+    /// <summary>
+    /// The turn that stands an item up in a hand. EverQuest's items point along +X, with their face or cutting edge to -Y, which
+    /// has to look forward. The extractor turned those without bones half around, so they are turned back first.
+    /// </summary>
+    internal static Basis Upright(Vector3 bladeDirection, bool offHand)
+    {
+        var up = offHand ? DesiredBladeDirection * new Vector3(1, 1, -1) : DesiredBladeDirection;
+        return bladeDirection == Vector3.Left ? BladeAlignment(Vector3.Right, up) * new Basis(Vector3.Up, MathF.PI) : BladeAlignment(bladeDirection, up);
+    }
+
     private static Basis BladeAlignment(Vector3 bladeDirection, Vector3 desiredDirection)
     {
         Vector3 from = bladeDirection.Normalized();
@@ -226,7 +236,7 @@ public static class EqWeaponModels
                 return attachment;
             }
             var bladeDirection = item.HasMeta("eq_blade_dir") ? (Vector3)item.GetMeta("eq_blade_dir") : Vector3.Up;
-            var align = BladeAlignment(bladeDirection, boneName == OffHandBone ? DesiredBladeDirection * new Vector3(1, 1, -1) : DesiredBladeDirection);
+            var align = Upright(bladeDirection, boneName == OffHandBone);
             item.Basis = EqWeaponGrip.LocalBasis(characterRoot, skeleton, idx, align) * item.Basis;
             attachment.AddChild(item);
             return attachment;

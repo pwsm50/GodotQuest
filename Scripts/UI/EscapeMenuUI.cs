@@ -55,6 +55,10 @@ public partial class EscapeMenuUI : CanvasLayer
     private HSlider _environmentVolumeSlider = null!;
     private CheckButton _recenter = null!;
     private CheckButton _confirmDrop = null!;
+    private CheckButton _combatLabels = null!;
+    internal CheckButton CombatLabelsForTest => _combatLabels;
+    private CheckButton _melodyOnce = null!;
+    internal CheckButton MelodyOnceForTest => _melodyOnce;
     internal CheckButton ConfirmDropForTest => _confirmDrop;
     private HSlider _animationSpeedSlider = null!;
     private HSlider _turnRadiusSlider = null!;
@@ -521,6 +525,14 @@ public partial class EscapeMenuUI : CanvasLayer
             0, 100, 5, v => $"{v:0}%", v => { _settings.MasterVolumePercent = (int)Math.Round(v); CommitSettings(); }, out _);
         _environmentVolumeSlider = AddSliderRow(tab, "Environment Volume", "Music, wind, birds, water and other sounds of the world.",
             0, 100, 5, v => $"{v:0}%", v => { _settings.EnvironmentVolumePercent = (int)Math.Round(v); CommitSettings(); }, out _);
+        _melodyOnce = MakeCheckButton("Hear each Melody song only once", "Melody plays each song aloud the first time and goes on silently. Stop and start it to hear the songs again.");
+        _melodyOnce.Toggled += on =>
+        {
+            if (_syncing) return;
+            _settings.MelodyHeardOnce = on;
+            CommitSettings();
+        };
+        tab.AddChild(_melodyOnce);
         var note = UiKit.Label("Music and combat volume controls will be added to this tab later.", 18, UiKit.Muted, false);
         note.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         tab.AddChild(note);
@@ -547,6 +559,14 @@ public partial class EscapeMenuUI : CanvasLayer
             CommitSettings();
         };
         tab.AddChild(_confirmDrop);
+        _combatLabels = MakeCheckButton("Labels on combat numbers", "Adds DOT, HOT or PET behind the numbers over heads. The colors stay: yellow is damage you do, blue your pet's, purple damage over time, red damage taken, green healing, turquoise healing over time.");
+        _combatLabels.Toggled += on =>
+        {
+            if (_syncing) return;
+            _settings.CombatTextLabels = on;
+            CommitSettings();
+        };
+        tab.AddChild(_combatLabels);
         _animationSpeedSlider = AddSliderRow(tab, "Animation Speed", "Walk and run animation speed. Clips also scale with the real movement speed.",
             25, 300, 5, v => $"{v / 100.0:0.00}x",
             v => { _settings.AnimationSpeedScale = (float)Math.Round(v / 100.0, 2); CommitSettings(); }, out _);
@@ -848,6 +868,8 @@ public partial class EscapeMenuUI : CanvasLayer
         _maxFpsSlider.Value = _settings.MaxFps;
         _recenter.ButtonPressed = _settings.RecenterOnForward;
         _confirmDrop.ButtonPressed = _settings.ConfirmDrop;
+        _combatLabels.ButtonPressed = _settings.CombatTextLabels;
+        _melodyOnce.ButtonPressed = _settings.MelodyHeardOnce;
         _turnRadiusSlider.Value = _settings.TurnRadius;
         _animationSpeedSlider.Value = _settings.AnimationSpeedScale * 100.0;
         _masterVolumeSlider.Value = _settings.MasterVolumePercent;

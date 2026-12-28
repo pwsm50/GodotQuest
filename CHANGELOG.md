@@ -6,9 +6,39 @@
 - You jump 1.6 m instead of 1.2 m, as high as in EverQuest, and get onto a ledge up to about 2.2 m if you keep moving into it. The wall below Trainer Hill in Crushbone is one of them.
 - See [model sizes](docs/reference/model-sizes.md) and [jumping](docs/reference/combat-movement.md#jumping).
 
+## Unreleased — Colors instead of labels on combat numbers
+
+- Each kind of number over a head has its own color, and DoT, HoT and Pet are no longer written behind it. "Labels on combat numbers" in Options, Gameplay brings them back, in capitals.
+- Words such as MISS and DODGE always show, in capitals too.
+
+## Unreleased — Quieter Melody
+
+- Melody plays each song aloud once and then goes on silently, until you stop and start it again. "Hear each Melody song only once" in the audio options switches that off.
+
+## Unreleased — Weapons face forward
+
+- The skull on a staff, the edge of an axe and the blade of a scythe look forward instead of back, in both hands, on players, creatures and corpses. This was wrong for the models without bones. The others stay as they were.
+- See [held items](docs/reference/equipment-looks.md#held-items).
+
+## Unreleased — Stronger pets are bigger
+
+- The higher the level of a summoned pet, the bigger it is: as tall as a gnome at level 1, as a high elf at level 60. Charmed creatures keep their size.
+
+
+## Unreleased — Combat numbers move fluidly
+
+- Numbers and words over heads are tossed up on a soft spring: they swell, swing a little past their place, settle and slip away, instead of rising at one speed.
+- When hits come fast, older numbers glide up out of the way of new ones.
+- See [combat](docs/reference/combat-movement.md#numbers-over-heads).
+## Unreleased — Casting effects last as long as the spell
+
+- The effects of a spell or song keep playing until it is cast or interrupted, instead of once at the start. They follow the caster.
+- It is the same for the player, creatures, pets and test players. On a server, other players and their pets show their casting effects too, which were missing.
+- Server and players have to update together.
+
 ## Unreleased — See-through pictures
 
-- The ropes over Crushbone's cooking pots no longer stand on an orange sheet. The same fault is mended on ladders, rugs, flags, chairs and bones in other zones.
+- The ropes over Crushbone's cooking pots no longer stand on an orange sheet. The same fault is mended on ladders, chains, rugs, flags, chairs and bones in other zones.
 - See [pictures that lost their transparency](docs/reference/cutout-textures.md).
 
 ## Unreleased — Cast bar that moves

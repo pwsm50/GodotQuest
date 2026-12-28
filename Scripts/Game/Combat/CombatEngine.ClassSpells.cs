@@ -239,12 +239,11 @@ public sealed partial class CombatEngine
             127 => ("Animation", "animation"),
             _ => ("Pet", ""),
         };
-        MobPetTemplate? kin = PetState.Kin(type);
         LosePet();
         _pet = new PetState
         {
             TemplateId = templateId, Level = pet.Level, Hp = pet.Hp, MaxHp = pet.Hp, DamageMin = pet.DamageMin, DamageMax = pet.DamageMax,
-            AttackDelaySeconds = pet.Delay / 10f, Name = PetNames(type, name), ModelCode = model, IsUndead = pet.Race is 60 or 85, Height = kin?.Size ?? 0f, Left = type == Decoy ? DecoySeconds : 0f,
+            AttackDelaySeconds = pet.Delay / 10f, Name = PetNames(type, name), ModelCode = model, IsUndead = pet.Race is 60 or 85, Left = type == Decoy ? DecoySeconds : 0f,
         };
         Message?.Invoke($"{_pet.Name} answers your call.");
     }

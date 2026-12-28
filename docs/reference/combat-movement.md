@@ -130,3 +130,21 @@ Mobs get a Shot layer at their first swing if they stand on two legs (`ClipLayer
 Other changes of base clip fade over 0.1 to 0.25 s (`PlayerController.BlendSeconds`, 0.15 s for mobs). Landing a jump gets the longest, a fall only 0.12 s so the falling pose does not linger on the ground. Both pick up the walk or run at the stride closest to the landing pose. Godot runs a fade at the speed of the new clip, so the length is multiplied by that speed first. A death starts from the last clip and fades over 0.1 s. Clips leave out bones that equal the rest pose, so every AnimationPlayer is `Deterministic`.
 
 `CAMP_CHECK_BLEND_ONLY=1` goes through each change on the player and four mobs, and fails if any bone jumps between two frames.
+
+## Numbers over heads
+
+`NumberMotion.cs` moves each number on a damped spring, in steps short enough to look the same at any frame rate. `CombatFeedback.cs` decides whose head it belongs to and draws it. Up to 32 show at once, for 1.5 seconds each. The strength of the swing is `Damping`, of the swelling `PopDamping`: lower is livelier.
+
+| Color | Meaning | Label |
+| --- | --- | --- |
+| Yellow | Damage to a creature, by you or another player | none |
+| Blue | Damage by your pet | PET |
+| Purple | Damage over time | DOT |
+| Red | Damage to you or your pet | none |
+| Green | Healing | none |
+| Turquoise | Healing over time | HOT |
+| White | MISS, RESIST, ABSORBED, DODGE and other words without a number, which always show | |
+
+Labels are off until "Labels on combat numbers" is turned on in Options, Gameplay (`GameSettings.CombatTextLabels`). `CombatFeedback.Look` picks words and colors.
+
+Every game draws its own numbers, so nothing about their movement goes over the network. `CAMP_CHECK_FEEL_ONLY=numbers` checks them, and with a display it saves the frames of a clip.

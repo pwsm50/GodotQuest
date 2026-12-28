@@ -64,7 +64,7 @@ public partial class GameplaySession
     {
         var at = At(bot.Actor);
         var state = !bot.Up ? AvatarAnimState.Death : bot.Actor.Swimming ? AvatarAnimState.Swim : bot.Engine.PlayerSitting ? AvatarAnimState.Sit : AvatarAnimState.Idle;
-        return WithDeck(new PlayerMove(Clock, at.X, at.Y, at.Z, bot.Actor.Yaw, (byte)state, (byte)Math.Clamp(100 * bot.State.Hp / Math.Max(1, bot.State.MaxHp), bot.Up ? 1 : 0, 100)), bot.Actor);
+        return WithDeck(new PlayerMove(Clock, at.X, at.Y, at.Z, bot.Actor.Yaw, (byte)state, (byte)Math.Clamp(100 * bot.State.Hp / Math.Max(1, bot.State.MaxHp), bot.Up ? 1 : 0, 100), Spell: CastIdOf(bot.Engine)), bot.Actor);
     }
 
     /// <summary>Ten times a second, like the player's own steps.</summary>

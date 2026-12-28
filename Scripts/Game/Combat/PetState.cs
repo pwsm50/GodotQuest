@@ -28,8 +28,10 @@ public sealed class PetState
     public int DamageMax { get; set; } = 4;
     public float AttackDelaySeconds { get; set; } = 2.5f;
     public float AttackTimer { get; set; } = 0.6f;
-    /// <summary>In feet, or 0 for the usual size of its body.</summary>
-    public float Height { get; set; }
+    /// <summary>The size of its body, or 0 for one that goes by its level.</summary>
+    [JsonIgnore] internal float Height { get; init; }
+    /// <summary>What spells such as Tiny Companion made of its size, 1 being the usual one.</summary>
+    public float Resized { get; set; } = 1f;
     /// <summary>Seconds until it goes by itself, or 0 for one that stays.</summary>
     [JsonIgnore] internal float Left { get; set; }
     [JsonIgnore] public CombatMob? Target { get; set; }
