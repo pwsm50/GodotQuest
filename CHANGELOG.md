@@ -7,6 +7,13 @@
 - A server takes a new character only with the starting gear, also in the bags. Game and server have to be updated together.
 - See [create a character](docs/reference/character-select.md#create-a-character).
 
+## Unreleased — Vah Shir
+
+- Vah Shir wear their armor: cloth, leather, chain and plate, on players, townspeople and others online. EverQuest has no robes or helmets for them.
+- Their weapons go through the fist and point forward instead of along the wrist.
+- The Beastlord has EverQuest's own moving picture on the create screen. The next start copies it and the armor from the EverQuest install.
+- Where a Velious texture is missing, the body shows the older armor again instead of none.
+
 ## Unreleased — Smooth textures
 
 - Characters, creatures, gear, doors and zones no longer show pixels. The game redraws EverQuest's small pictures larger, with smooth curves and sharp edges, while you play.
