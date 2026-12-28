@@ -89,6 +89,7 @@ public partial class GameplaySession
         if (cmd == "/guildevents") { GuildPanel.Open(GuildTab.Events); return; }
         if (Online is not { } net) { Say(ChatKind.System, "Guilds need a server. You are playing on your own."); return; }
         if (cmd == "/guildrank") { GiveGuildRank(net, arg); return; }
+        if (cmd is "/guildwar" or "/guildpeace") { GuildWarCommand(net, cmd == "/guildwar", arg); return; }
         var act = cmd switch
         {
             "/guildcreate" => GuildAct.Create, "/guildinvite" => GuildAct.Invite, "/guildremove" or "/guildleave" => GuildAct.Remove,
@@ -106,6 +107,17 @@ public partial class GameplaySession
         else if (act == GuildAct.Create && name == "") { Say(ChatKind.System, "Usage: /guildcreate name of the guild"); return; }
         _listGuild = act == GuildAct.List;
         AskGuild(net, act, name);
+    }
+
+    /// <summary>The days may come before the name or after it.</summary>
+    private void GuildWarCommand(OnlineClient net, bool war, string arg)
+    {
+        if (!war || arg == "") { AskGuild(net, war ? GuildAct.War : GuildAct.Peace, arg, w => { if (war) w.Write((byte)0); }); return; }
+        var words = arg.Split(' ', StringSplitOptions.RemoveEmptyEntries).ToList();
+        int at = int.TryParse(words[0], out int days) ? 0 : int.TryParse(words[^1], out days) ? words.Count - 1 : -1;
+        if (at < 0 || words.Count < 2) { Say(ChatKind.System, "Usage: /guildwar days name of the guild, with 1 to 14 days. /guildwar alone lists the wars."); return; }
+        words.RemoveAt(at);
+        AskGuild(net, GuildAct.War, string.Join(' ', words), w => w.Write((byte)Math.Clamp(days, 0, 255)));
     }
 
     /// <summary>The ranks have names of the guild's own, so it takes a look at the guild to find the one that is meant.</summary>

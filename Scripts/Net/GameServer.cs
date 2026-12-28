@@ -46,7 +46,7 @@ internal sealed partial class GameServer : Node
         internal bool Discord;
         /// <summary>Whom they may attack, what they were told of the rule, and how their game says they are.</summary>
         internal ushort[] Rivals = [];
-        internal (PlayerKilling Rule, TeamRule Teams, bool Items, bool Red)? KillingTold;
+        internal (PlayerKilling Rule, TeamRule Teams, bool Items, bool Red, string Wars)? KillingTold;
         internal byte[]? Condition;
         /// <summary>Their game is gone, and only a body is left. Null for everybody else.</summary>
         internal Fugitive? Body;
@@ -139,6 +139,7 @@ internal sealed partial class GameServer : Node
             SweepGuilds();
             SweepDuels();
             SweepBodies();
+            SweepWars();
             SweepRivals();
             Sweep(now);
             if (now >= _nextName) UpdateName();

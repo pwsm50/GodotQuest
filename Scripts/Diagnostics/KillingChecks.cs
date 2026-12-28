@@ -4,6 +4,7 @@ using CampCheck.Game.Combat;
 using CampCheck.Game.Content;
 using CampCheck.Game.Items;
 using CampCheck.Net;
+using CampCheck.UI;
 using Godot;
 
 namespace CampCheck.Diagnostics;
@@ -219,6 +220,7 @@ internal static class KillingChecks
         await Until(() => game.Rivals.Any(), "rivals after the duel", 5);
         me.FollowsDiscord = false;
         me.RestoreAll();
+        await Wars();
 
         async Task Met(string what)
         {
@@ -378,6 +380,60 @@ internal static class KillingChecks
             friend.Partied += (kind, _) => { if (kind == Msg.Aid) helped++; };
             told = 0;
             Check(await enter(friend, look) == null, "the friend comes back");
+        }
+
+        async Task Wars()
+        {
+            void Ask(GuildAct act, string text, byte? days = null) => friend.Tell(Msg.GuildAsk, w => { w.Write((byte)act); w.Write(text); if (days is { } d) w.Write(d); });
+            Turn(false, 40);
+            await Until(() => !game.Rivals.Any() && !game.IsRed, "two who keep to Order", 5);
+            game.ChatInput("/guildcreate Red Hand");
+            Ask(GuildAct.Create, "Blue Shield");
+            await Until(() => game.GuildName == "Red Hand" && Other().Title.Contains("Blue Shield"), "two guilds", 5);
+            game.ChatInput("/guildwar 15 Blue Shield");
+            await Until(() => Shown("lasts 1 to 14 days"), "the longest war", 5);
+            game.ChatInput("/guildwar 3 Nobody Here");
+            await Until(() => Shown("There is no guild called Nobody Here"), "a guild that is none", 5);
+            game.ChatInput("/guildwar 3 blue shield");
+            await Until(() => Shown("You challenge Blue Shield to a war of 3 days"), "the challenge", 5);
+            await Wait(1.5);
+            Check(!game.Rivals.Any() && rivals.Length == 0, "one leader alone starts no war");
+            Ask(GuildAct.War, "Red Hand", 5);
+            await Until(() => Shown("Blue Shield challenges your guild to a war of 5 days"), "other days", 5);
+            await Wait(1.2);
+            Check(!game.Rivals.Any(), "nor do two who want different lengths");
+            game.ChatInput("/guildwar Blue Shield 5");
+            await Until(() => game.Rivals.Any() && rivals.Contains(id), "the war", 5);
+            Check(Other().Def.IsAttackable && !Other().IsRed && !game.IsRed && Shown("at war with Blue Shield for 5 days"), "guilds at war can attack each other, twenty levels apart and without Discord");
+            game.ChatInput("/pvp");
+            Check(Shown("Your guild is at war with Blue Shield. Its members"), "/pvp tells of it");
+            State(400);
+            await Until(() => game.Rivals.Single().MaxHp == 500, "the enemy's health", 5);
+            int full = me.Hp;
+            Hit(5);
+            await Until(() => me.Hp < full, "a blow in the war", 5);
+            game.GuildPanel.Open(GuildTab.History);
+            await Until(() => game.GuildPanel.ViewForTest is { Wars.Count: 1 }, "the war in the window", 5);
+            await Picture("3x-guild-war", .3);
+            game.GuildPanel.Close();
+            Tell("killing off");
+            await Until(() => !game.Rivals.Any(), "no wars on such a server", 5);
+            Tell("killing choice");
+            await Until(() => game.Rivals.Any(), "the war again", 5);
+            Ask(GuildAct.Peace, "");
+            await Until(() => Shown("Blue Shield offers your guild peace"), "the offer of peace", 5);
+            await Wait(1.2);
+            Check(game.Rivals.Any(), "one leader alone ends no war");
+            game.ChatInput("/guildpeace");
+            await Until(() => !game.Rivals.Any() && rivals.Length == 0 && Shown("have made peace"), "peace", 5);
+            Check(!Other().Def.IsAttackable, "peace ends it for both");
+            // A guild that ends takes its wars along.
+            game.ChatInput("/guildwar 1 Blue Shield");
+            Ask(GuildAct.War, "Red Hand", 1);
+            await Until(() => game.Rivals.Any(), "a second war", 5);
+            Ask(GuildAct.Delete, "Blue Shield");
+            await Until(() => !game.Rivals.Any() && Shown("because that guild is no more"), "the end of a guild", 5);
+            Check(true, "a war ends with one of the guilds");
         }
 
         async Task Teams()

@@ -9,6 +9,13 @@
 - Players and server have to update together.
 - See [test players](docs/reference/test-players.md).
 
+## Unreleased — Guild wars
+
+- Two guild leaders can put their guilds at war for 1 to 14 days with `/guildwar days guild`. Their members can then attack each other, whatever their level. `/guildpeace` from both ends it early. See [player killing](docs/reference/player-killing.md).
+- The guild window shows whom you are at war with.
+- Server and players have to update together.
+
+
 ## Unreleased — Strikes beside a spell
 
 - A bash, kick or taunt while you cast hits your current target, and the spell still goes to the one it was meant for. Before, a heal on a friend could end up on nobody.
