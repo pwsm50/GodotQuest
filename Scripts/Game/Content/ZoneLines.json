@@ -207,7 +207,7 @@
   {"name":"the Nexus","zone":"tox","at":[-911,-1514,-36.8],"reach":40,"to":{"to":"nexus","x":0,"y":0,"z":-32,"h":128}},
   {"name":"Odus","zone":"nexus","at":[351,-25,-48],"reach":17,"to":{"to":"tox","x":-911,"y":-1514,"z":-34,"h":128}},
   {"name":"the Nexus","zone":"dreadlands","at":[9659,3069,1049.2],"reach":40,"to":{"to":"nexus","x":0,"y":0,"z":-32,"h":128}},
-  {"name":"Kunark","zone":"nexus","at":[109,-460,-48],"reach":30,"to":{"to":"dreadlands","x":9658,"y":3047,"z":1052,"h":128}},
+  {"name":"Kunark","zone":"nexus","at":[109,-460,-63],"reach":30,"to":{"to":"dreadlands","x":9658,"y":3047,"z":1052,"h":128}},
   {"name":"the Nexus","zone":"greatdivide","at":[-2699,-1891,-45.6],"reach":40,"to":{"to":"nexus","x":0,"y":0,"z":-32,"h":128}},
   {"name":"Velious","zone":"nexus","at":[387,-25,-48],"reach":17,"to":{"to":"greatdivide","x":-2643,"y":-1887,"z":-47,"h":128}},
   {"name":"Veksar","zone":"lakeofillomen","at":[-70,-380,-196],"reach":12,"to":{"to":"veksar","x":1,"y":-486,"z":-27,"h":256}}

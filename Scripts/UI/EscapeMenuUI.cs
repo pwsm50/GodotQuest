@@ -120,10 +120,14 @@ public partial class EscapeMenuUI : CanvasLayer
         Visible = true;
         SyncControlsFromSettings();
         RefreshDebugLabels();
+        _debugToggle.Text = DebugTitle;
     }
+
+    private string DebugTitle => DebugEnabled ? $"Debug mode  •  On   ({KeyBindings.Name(GameAction.DebugWindow)})" : "Debug mode  •  Off";
 
     public void Close()
     {
+        StopListening();
         Visible = false;
         IsOptionsOpen = false;
         _optionsPage.Visible = false;
@@ -149,6 +153,7 @@ public partial class EscapeMenuUI : CanvasLayer
 
     public void CloseOptions()
     {
+        StopListening();
         IsOptionsOpen = false;
         _optionsPage.Visible = false;
         _mainPage.Visible = true;
@@ -160,6 +165,7 @@ public partial class EscapeMenuUI : CanvasLayer
         string id = (tabId ?? "").Trim().ToLowerInvariant();
         if (id != "graphics" && id != "audio" && id != "gameplay" && id != "controls") id = "graphics";
         _activeTab = id;
+        StopListening();
         _graphicsTab.Visible = id == "graphics";
         _audioTab.Visible = id == "audio";
         _gameplayTab.Visible = id == "gameplay";
@@ -171,12 +177,12 @@ public partial class EscapeMenuUI : CanvasLayer
     public void SetDebugEnabled(bool enabled)
     {
         DebugEnabled = enabled;
-        _debugToggle.Text = enabled ? "Debug mode  •  On   (F8)" : "Debug mode  •  Off";
+        _debugToggle.Text = DebugTitle;
         _debugPanel.Visible = enabled;
         foreach (Button button in _debugButtons)
             button.Disabled = !enabled;
         _debugStatusLabel.Text = enabled
-            ? "F8 toggles the debug window. Changes apply immediately."
+            ? $"{KeyBindings.Name(GameAction.DebugWindow)} toggles the debug window. Changes apply immediately."
             : "Enable Debug Tools to change level and grant gear.";
         RefreshDebugLabels();
         DebugModeChanged?.Invoke(enabled);
@@ -650,51 +656,6 @@ public partial class EscapeMenuUI : CanvasLayer
                $"Generated (UTC): {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss}\n" +
                $"AnimationSpeedScale={_settings.AnimationSpeedScale:0.00}\n" +
                $"FPS (engine): {Engine.GetFramesPerSecond():0.0}\n";
-    }
-
-    private VBoxContainer BuildControlsTab()
-    {
-        var tab = MakeTabContent();
-        tab.AddChild(SectionTitle("CONTROLS"));
-        var grid = new GridContainer { Columns = 2, MouseFilter = Control.MouseFilterEnum.Ignore, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
-        grid.AddThemeConstantOverride("h_separation", 32);
-        grid.AddThemeConstantOverride("v_separation", 7);
-        (string Keys, string Action)[] rows =
-        {
-            ("W / S", "Move forward / back"),
-            ("A / D", "Turn the character and camera together (character only while left mouse is held)"),
-            ("A / D", "Hold right mouse or Ctrl to strafe left / right"),
-            ("Hold Left + Right mouse", "Run in the direction the camera faces"),
-            ("Right mouse drag", "Turn camera and snap character to camera forward (cursor hides, returns on release)"),
-            ("Left mouse drag", "Turn only the camera (cursor hides, returns on release)"),
-            ("Mouse wheel", "Zoom the camera"),
-            ("Space", "Jump (moving jumps use the running jump)"),
-            ("Shift", "Walk"),
-            ("Tab / Click", "Select next target / select target"),
-            ("F (or Q)", "Toggle auto-attack on the current target"),
-            ("H", "Talk to the targeted NPC"),
-            ("U / Click", "Open or close the nearest door or pull its lever / use a door, lever or lift"),
-            ("1-0, -, =", "Use a slot on the active hotbar"),
-            ("Page Up / Page Down", "Switch the keyboard to another hotbar"),
-            ("Right-click hotbar", "Lock position, create a hotbar, clear a slot or delete a bar"),
-            ("Drag title / corner", "Move or resize a window"),
-            ("E", "Character sheet"),
-            ("V", "Spell book (drag learned abilities to a hotbar)"),
-            ("J", "Quest journal"),
-            ("M", "World map"),
-            ("K", "UI edit mode"),
-            ("X / Z", "Sit / crouch"),
-            ("Esc", "Close window or open the Escape menu"),
-        };
-        foreach ((string keys, string action) in rows)
-        {
-            Label keyLabel = UiKit.Label(keys, 19, UiKit.Gold, false);
-            keyLabel.CustomMinimumSize = new Vector2(300, 0);
-            grid.AddChild(keyLabel);
-            grid.AddChild(UiKit.Label(action, 19, UiKit.Text, false));
-        }
-        tab.AddChild(grid);
-        return tab;
     }
 
     private static VBoxContainer MakeTabContent()

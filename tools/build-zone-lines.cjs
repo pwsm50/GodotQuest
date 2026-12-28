@@ -100,10 +100,11 @@ out.boats = SAILS.map(([a, b, name]) => { const [x, y, z, dx, dy, dz] = PIERS[a]
 
 // ---- the spires between Norrath and the Nexus. The middles are where the database's own spire creatures stand, the way back leads to its
 // zone points where it has them. The portals to Odus and Velious share one platform, so each has the side where its keeper stands.
+// Kunark's platform lies lower than the others.
 const SPIRES = [['northkarana', 1206, -3685, -7.9, 40, 'Antonica', -362, 41, 30, [1209, -3685, -5]], ['gfaydark', -450, -2017, 0, 40, 'Faydwer', 29, 349, 30, [-450, -2017, 3]], ['tox', -911, -1514, -36.8, 40, 'Odus', 351, -25, 17, [-911, -1514, -34]],
-  ['dreadlands', 9659, 3069, 1049.2, 40, 'Kunark', 109, -460, 30, [9658, 3047, 1052]], ['greatdivide', -2699, -1891, -45.6, 40, 'Velious', 387, -25, 17, [-2643, -1887, -47]]];
-out.portals = SPIRES.flatMap(([zone, x, y, z, reach, land, nx, ny, nreach, back]) => [
-  { name: 'the Nexus', zone, at: [x, y, z], reach, to: { to: 'nexus', x: 0, y: 0, z: -32, h: 128 } }, { name: land, zone: 'nexus', at: [nx, ny, -48], reach: nreach, to: { to: zone, x: back[0], y: back[1], z: back[2], h: 128 } }]);
+  ['dreadlands', 9659, 3069, 1049.2, 40, 'Kunark', 109, -460, 30, [9658, 3047, 1052], -63], ['greatdivide', -2699, -1891, -45.6, 40, 'Velious', 387, -25, 17, [-2643, -1887, -47]]];
+out.portals = SPIRES.flatMap(([zone, x, y, z, reach, land, nx, ny, nreach, back, nz = -48]) => [
+  { name: 'the Nexus', zone, at: [x, y, z], reach, to: { to: 'nexus', x: 0, y: 0, z: -32, h: 128 } }, { name: land, zone: 'nexus', at: [nx, ny, nz], reach: nreach, to: { to: zone, x: back[0], y: back[1], z: back[2], h: 128 } }]);
 
 // No database says how Veksar was entered. Its two ways out end on both sides of a sunken tomb in the Lake of Ill Omen, so the way in is inside that tomb.
 out.portals.push({ name: 'Veksar', zone: 'lakeofillomen', at: [-70, -380, -196], reach: 12, to: { to: 'veksar', x: 1, y: -486, z: -27, h: 256 } });

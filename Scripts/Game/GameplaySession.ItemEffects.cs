@@ -101,19 +101,24 @@ public partial class GameplaySession
         Reweigh();
     }
 
-    private (NearMobTemplate Look, float Size)? IllusionLook(int race)
+    /// <summary>The model and height in feet of a race that a spell lets somebody look like.</summary>
+    private static (string Code, float Size)? IllusionBody(int race, GenderId gender)
     {
         RaceDef? def = Game.FactionBook.RaceOf(race) is { } playable ? ClassicCharacterData.GetRace(playable) : null;
         // Trees are not creatures in the EverQuest files. A treant is the nearest.
-        string code = def?.ModelCode(_draft.Gender) ?? race switch { 60 => "ske", 75 => "ele", 143 => "tre", _ => "" };
-        if (code == "") return null;
-        float size = def?.HeightFeet ?? (EqRaceHeights.TryGetFeet(code, null, out float feet, out _) ? feet : 6f);
+        string code = def?.ModelCode(gender) ?? race switch { 60 => "ske", 75 => "ele", 143 => "tre", _ => "" };
+        return code == "" ? null : (code, def?.HeightFeet ?? (EqRaceHeights.TryGetFeet(code, null, out float feet, out _) ? feet : 6f));
+    }
+
+    private (NearMobTemplate Look, float Size)? IllusionLook(int race)
+    {
+        if (IllusionBody(race, _draft.Gender) is not var (code, size)) return null;
         if (!_illusionLooks.TryGetValue(code, out NearMobTemplate? look))
         {
             try
             {
                 if (EqRaceModels.Resolve(_world.AssetsRoot, code, text => GD.Print("EverQuest: " + text)) is { } model)
-                    look = NearMobTemplate.LoadRace(model, def?.Name ?? code, size * EqRaceHeights.CharacterMetersPerFoot, _world.AssetsRoot, 0, text => GD.Print("EverQuest: " + text));
+                    look = NearMobTemplate.LoadRace(model, code, size * EqRaceHeights.CharacterMetersPerFoot, _world.AssetsRoot, 0, text => GD.Print("EverQuest: " + text));
             }
             catch (Exception ex) { GD.PushWarning($"EverQuest: illusion model {code} failed to load ({ex.Message})."); }
             _illusionLooks[code] = look;

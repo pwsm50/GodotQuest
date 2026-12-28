@@ -51,6 +51,8 @@ public sealed class GameSettings
     public MarkerStyle Ring { get; } = new(6);
     public MarkerStyle Outline { get; } = new(3);
     public bool RecenterOnForward { get; set; }
+    /// <summary>The view the player used last.</summary>
+    public bool FirstPerson { get; set; }
 
     public const int MinRenderScalePercent = 50;
     public const int MaxRenderScalePercent = 200;
@@ -186,6 +188,8 @@ public sealed class GameSettings
             RingSize = Math.Clamp(config.GetValue(Section,"ring_size",100).AsInt32(),40,250);
             Ring.Load(config,"target_ring");
             Outline.Load(config,"target_outline");
+            KeyBindings.Load(config);
+            FirstPerson = config.GetValue(Section, "first_person", false).AsBool();
             RecenterOnForward = config.GetValue(Section, "recenter_on_forward", false).AsBool();
             AnimationSpeedScale = (float)config.GetValue(Section, "animation_speed_scale", DefaultAnimationSpeedScale).AsDouble();
         }
@@ -215,6 +219,8 @@ public sealed class GameSettings
             config.SetValue(Section,"ring_size",RingSize);
             Ring.Save(config,"target_ring");
             Outline.Save(config,"target_outline");
+            KeyBindings.Save(config);
+            config.SetValue(Section, "first_person", FirstPerson);
             config.SetValue(Section, "recenter_on_forward", RecenterOnForward);
             config.SetValue(Section, "animation_speed_scale", AnimationSpeedScale);
             Error err = config.Save(ConfigPath);

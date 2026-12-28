@@ -152,9 +152,12 @@ public partial class CombatFeedback : Node3D
             if (entry.Age >= 1.4f) { entry.Text.QueueFree(); _numbers.RemoveAt(i); continue; }
             _numbers[i] = entry;
             var p = Foot(entry.Target) + Vector3.Up*(Height(entry.Target)+.43f);
-            entry.Text.Visible = !camera.IsPositionBehind(p);
+            // Nothing is above one's own head in first person, so those numbers rise from the lower part of the screen.
+            bool own = entry.Target == null && _world.CameraRig.FirstPerson;
+            entry.Text.Visible = own || !camera.IsPositionBehind(p);
             if (!entry.Text.Visible) continue;
-            entry.Text.Position = camera.UnprojectPosition(p) + new Vector2(-150+(entry.Lane-1)*112,-56-entry.Age*86-entry.Lane*46);
+            var at = own ? GetViewport().GetVisibleRect().Size * new Vector2(.5f,.68f) : camera.UnprojectPosition(p);
+            entry.Text.Position = at + new Vector2(-150+(entry.Lane-1)*112,-56-entry.Age*86-entry.Lane*46);
             entry.Text.Modulate = new Color(1,1,1,1-Mathf.SmoothStep(.85f,1.4f,entry.Age));
         }
     }
@@ -180,6 +183,8 @@ public partial class CombatFeedback : Node3D
             }
             float height = Height(target);
             var center = Foot(target) + Vector3.Up * height * (emitter.Anchor switch { 7 => .07f, 6 => .93f, _ => .52f });
+            // In first person one's own effects would burst inside the eyes.
+            if (target == null && _world.CameraRig.FirstPerson) center += _world.Player!.VisualForward * 1.2f + Vector3.Down * height * .2f;
             if (emitter.Anchor is 4 or 5)
             {
                 float yaw = target?.Yaw ?? _world.Player!.FacingYaw;

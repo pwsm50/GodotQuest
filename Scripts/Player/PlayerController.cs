@@ -1,4 +1,5 @@
 using CampCheck.Shared;
+using CampCheck.UI;
 using CampCheck.World;
 using Godot;
 
@@ -50,6 +51,35 @@ public partial class PlayerController : CharacterBody3D
     public const float DefaultAnimationSpeedMultiplier = 1.90f;
     /// <summary>Fall animation only shows after dropping this far below the airborne apex (a 1.2 m jump stays in Jump).</summary>
     public const float FallAnimationDropMeters = 2.0f;
+
+    /// <summary>Part of the running speed kept in the water. Rises with the Swimming skill.</summary>
+    internal float SwimFactor { get; set; } = SwimSpeedFactor;
+    /// <summary>From nothing to one: how far drink pulls the character off their way.</summary>
+    internal float Stagger { get; set; }
+    private double _swayClock;
+    /// <summary>The head is well below the surface.</summary>
+    internal bool IsUnderWater => _swimming && Submerged(.85f);
+    /// <summary>They came down on solid ground, so many metres below the highest point since they last had some hold.</summary>
+    internal event Action<float>? Landed;
+    private bool _falling, _fallCounts;
+    private float _fallTop;
+
+    /// <summary>Whoever is put into the air by something other than their own feet, such as an arrival in a zone, lands softly.</summary>
+    private void ForgetFall() => (_falling, _fallCounts) = (false, false);
+
+    private void WatchFall()
+    {
+        if (_swimming || Flying || DebugMovement || IsLevitating || _dead) { (_falling, _fallCounts) = (false, true); return; }
+        if (!IsGrounded)
+        {
+            _fallTop = _falling ? MathF.Max(_fallTop, GlobalPosition.Y) : GlobalPosition.Y;
+            _falling = true;
+            return;
+        }
+        float drop = _falling && _fallCounts ? _fallTop - GlobalPosition.Y : 0f;
+        (_falling, _fallCounts) = (false, true);
+        if (drop > 0f) Landed?.Invoke(drop);
+    }
 
     public static readonly float JumpSpeed = MathF.Sqrt(2f * Gravity * JumpHeightMeters);
 
@@ -146,10 +176,44 @@ public partial class PlayerController : CharacterBody3D
     public override void _Process(double delta)
     {
         bool swims = _baseState is AvatarAnimState.Swim or AvatarAnimState.SwimIdle;
+        _eyes = Mathf.MoveToward(_eyes, _sitting ? .5f : _crouching ? .62f : .9f, (float)delta * 1.4f);
         _tilt.Step(swims ? _swimShape : null, _swum, _atSurface, _onBed, (float)delta);
         Aim();
         _modelRoot.Position = VisualPosition - GlobalPosition + Vector3.Up * _modelLift
             + _tilt.Shift(_swimShape, _modelLift, _modelScale).Rotated(Vector3.Up, FacingYaw + ModelFacingOffsetYaw);
+    }
+
+    private float _eyes = .9f;
+    /// <summary>How high the eyes are above the feet. They go down with a crouch or a seat.</summary>
+    internal float EyeHeight => _visualHeight * _eyes;
+
+    // What was changed on each part to hide it, so that it can be put back.
+    private readonly Dictionary<GeometryInstance3D, (GeometryInstance3D.ShadowCastingSetting Shadow, float From)> _hidden = new();
+    private float _hideWait;
+    internal bool IsBodyHidden => _hidden.Count > 0;
+
+    /// <summary>Takes the body and everything it wears out of the first-person view. Its shadow stays.</summary>
+    internal void HideBody(bool hide)
+    {
+        if (!hide)
+        {
+            foreach (var (part, was) in _hidden)
+                if (IsInstanceValid(part)) (part.CastShadow, part.VisibilityRangeBegin) = was;
+            _hidden.Clear();
+            _hideWait = 0f;
+            return;
+        }
+        // Now and then again, for whatever was put on since.
+        if ((_hideWait -= (float)GetProcessDeltaTime()) > 0f) return;
+        _hideWait = .1f;
+        foreach (var gone in _hidden.Keys.Where(part => !IsInstanceValid(part)).ToList()) _hidden.Remove(gone);
+        foreach (var part in NearMobTemplate.FindAll<GeometryInstance3D>(_modelRoot))
+        {
+            if (!_hidden.TryAdd(part, (part.CastShadow, part.VisibilityRangeBegin))) continue;
+            // What casts no shadow, such as a flame, is drawn only from so far away that nobody sees it.
+            if (part.CastShadow == GeometryInstance3D.ShadowCastingSetting.Off) part.VisibilityRangeBegin = 1e5f;
+            else part.CastShadow = GeometryInstance3D.ShadowCastingSetting.ShadowsOnly;
+        }
     }
 
     private readonly SwimTilt _tilt = new();
@@ -462,8 +526,8 @@ public partial class PlayerController : CharacterBody3D
         else
         {
             float forwardInput = 0f;
-            if (Input.IsPhysicalKeyPressed(Key.W)) forwardInput += 1f;
-            if (Input.IsPhysicalKeyPressed(Key.S)) forwardInput -= 1f;
+            if (KeyBindings.Held(GameAction.MoveForward)) forwardInput += 1f;
+            if (KeyBindings.Held(GameAction.MoveBack)) forwardInput -= 1f;
             // Pressing and holding left + right mouse buttons moves forward.
             if (_camera.MouseRun)
             {
@@ -471,13 +535,14 @@ public partial class PlayerController : CharacterBody3D
                 SetFacingYaw(_camera.Yaw+MathF.PI);
             }
             float ad = 0f;
-            if (Input.IsPhysicalKeyPressed(Key.D)) ad += 1f;
-            if (Input.IsPhysicalKeyPressed(Key.A)) ad -= 1f;
-            var lateral = ResolveLateral(ad, Input.IsPhysicalKeyPressed(Key.Ctrl), _camera.Steering);
+            if (KeyBindings.Held(GameAction.TurnRight)) ad += 1f;
+            if (KeyBindings.Held(GameAction.TurnLeft)) ad -= 1f;
+            var lateral = ResolveLateral(ad, KeyBindings.Held(GameAction.StrafeHold), _camera.Steering);
             turnInput = lateral.Turn;
-            moveInput = new Vector2(lateral.Side, forwardInput);
-            jumpHeld = Input.IsPhysicalKeyPressed(Key.Space);
-            walk = Input.IsPhysicalKeyPressed(Key.Shift);
+            float side = (KeyBindings.Held(GameAction.StrafeRight) ? 1f : 0f) - (KeyBindings.Held(GameAction.StrafeLeft) ? 1f : 0f);
+            moveInput = new Vector2(Math.Clamp(lateral.Side + side, -1f, 1f), forwardInput);
+            jumpHeld = KeyBindings.Held(GameAction.Jump);
+            walk = KeyBindings.Held(GameAction.Walk);
         }
         if (_dead || _sitting || _lying)
         {
@@ -519,6 +584,11 @@ public partial class PlayerController : CharacterBody3D
             wishDir = driven;
             FacingYaw = MathF.Atan2(driven.X, driven.Z);
         }
+        if (Stagger > 0f && !Flying && wishDir != Vector3.Zero)
+        {
+            _swayClock += dt;
+            wishDir = wishDir.Rotated(Vector3.Up, Stagger * (float)(Math.Sin(_swayClock * 1.3) + .5 * Math.Sin(_swayClock * 2.9)) * .8f);
+        }
         if (wishDir.LengthSquared() > 1f) wishDir = wishDir.Normalized();
         if (wishDir.LengthSquared() < 1e-6f) wishDir = Vector3.Zero;
 
@@ -556,7 +626,7 @@ public partial class PlayerController : CharacterBody3D
         else if (_swimming)
         {
             bool lava = LavaAt(.3f);
-            speed *= lava ? LavaSwimSpeedFactor : SwimSpeedFactor;
+            speed *= lava ? LavaSwimSpeedFactor : SwimFactor;
             // Same controls as flying: level movement, Space up, Shift down.
             horizontalBefore = wishDir * speed;
             float rise = _dead ? -.6f : ((jumpHeld ? 1 : 0) - (walk ? 1 : 0)) * speed;
@@ -688,6 +758,8 @@ public partial class PlayerController : CharacterBody3D
         UpdateAnimation(_swimming ? _swum.Length() : strideSpeed, IsGrounded || _swimming || Phasing || IsLevitating, dt);
         UpdateInstrument();
 
+        WatchFall();
+
         // A long drop from a platform can still have valid terrain below it.
         // Wait until the entire capsule is below every collision triangle in the zone.
         bool rescued = !Phasing && GlobalPosition.Y + _capsuleHeightMeters < _lowestCollisionY;
@@ -805,6 +877,7 @@ public partial class PlayerController : CharacterBody3D
     {
         FallRescueCount++;
         GlobalPosition = _lastSafe + Vector3.Up * 0.05f;
+        ForgetFall();
         Velocity = Vector3.Zero;
         _safeTimer = 0f;
         GD.Print($"EverQuest player: fall rescue #{FallRescueCount} -> ({_lastSafe.X:0.0}, {_lastSafe.Y:0.0}, {_lastSafe.Z:0.0})");
@@ -1176,6 +1249,7 @@ public partial class PlayerController : CharacterBody3D
     {
         GlobalPosition = position;
         Velocity = Vector3.Zero;
+        ForgetFall();
         if (position.Y >= _lowestCollisionY) _lastSafe = position;
         _safeTimer = 0f;
     }

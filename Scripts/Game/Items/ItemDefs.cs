@@ -125,6 +125,16 @@ public sealed class ItemDef
     public int ValueCopper { get; set; }
     public int StackLimit {get;set;}=1;
     public int BagSlots {get;set;}
+    /// <summary>In tenths of a pound.</summary>
+    public int Weight { get; set; }
+    /// <summary>How much lighter a bag makes what is in it, in percent.</summary>
+    public int Lighter { get; set; }
+    /// <summary>Food and drink: how long one keeps a character fed, in seconds.</summary>
+    public int MealSeconds { get; set; }
+    public bool IsAlcohol { get; set; }
+    public bool IsFood => MealSeconds > 0 && ItemType == "Food";
+    public bool IsDrink => MealSeconds > 0 && ItemType == "Drink";
+    public bool IsEdible => MealSeconds > 0 || IsAlcohol;
     public string Description { get; set; } = "";
     public List<string> AllowedClasses { get; set; } = new();
     public bool ClassicEra { get; set; } = true;
@@ -165,12 +175,12 @@ public sealed class ItemDef
 
     /// <summary>It goes on a weapon instead of being cast.</summary>
     public bool IsPoison => Kind == ItemKind.Other && ItemType == "Poison" && Proc != null;
-    public bool IsUsable => Click != null || IsPoison;
+    public bool IsUsable => Click != null || IsPoison || IsEdible;
     /// <summary>Charges left after some were used, or below zero for no limit. Every one of a stack holds one.</summary>
     public int ChargesLeft(int used, int count = 1)
-        => StackLimit > 1 ? count : IsPoison ? Math.Max(0, 1 - used) : Click is { Charges: > 0 } click ? Math.Max(0, click.Charges - used) : -1;
+        => StackLimit > 1 ? count : IsPoison || IsEdible && Click == null ? Math.Max(0, 1 - used) : Click is { Charges: > 0 } click ? Math.Max(0, click.Charges - used) : -1;
     /// <summary>Whether using it up takes the item away. Wands and the like stay, but empty.</summary>
-    public bool IsGone(int used) => (IsPoison || Click?.UsedUp == true) && ChargesLeft(used) == 0;
+    public bool IsGone(int used) => (IsPoison || IsEdible && Click == null || Click?.UsedUp == true) && ChargesLeft(used) == 0;
     public int Stat(string code) => Stats.TryGetValue(code, out int value) ? value : 0;
 
     /// <summary>True when the class may use this item. An empty AllowedClasses list means all classes.</summary>

@@ -53,7 +53,7 @@ public sealed partial class CombatEngine
     {
         ItemDef item = use.Item;
         bool poison = item.IsPoison;
-        if (!poison && item.Click == null) return false;
+        if (!poison && item.Click == null) return item.IsEdible && _player.IsAlive && TryEat(use);
         ItemClick? click = item.Click;
         MobSpell? spell = ItemSpells.Get(poison ? item.Proc!.SpellId : click!.SpellId);
         if (spell == null || !_player.IsAlive) return false;

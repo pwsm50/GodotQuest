@@ -55,6 +55,8 @@ public static class SkillDatabase
     public const string Kick = "Kick";
     public const string Disarm = "Disarm";
     public const string SafeFall = "Safe Fall";
+    public const string Swimming = "Swimming";
+    public const string AlcoholTolerance = "Alcohol Tolerance";
     public const string SenseHeading = "Sense Heading";
     public const string BindWound = "Bind Wound";
     public const string Meditate = "Meditate";
@@ -119,6 +121,8 @@ public static class SkillDatabase
         Add(Kick, "Kick", SkillCategory.Defense, "STR", "Kick special attack.");
         Add(Disarm, "Disarm", SkillCategory.Defense, "DEX", "Chance to disarm an enemy.");
         Add(SafeFall, "Safe Fall", SkillCategory.Defense, "AGI", "Reduces falling damage. Monk 200, Rogue 94, Bard 40 (classic caps).");
+        Add(Swimming, "Swimming", SkillCategory.Utility, "STA", "Swim faster.");
+        Add(AlcoholTolerance, "Alcohol Tolerance", SkillCategory.Utility, "STA", "Sober up sooner after a drink.");
         Add(SenseHeading, "Sense Heading", SkillCategory.Utility, "WIS", "Sense the compass direction.");
         Add(BindWound, "Bind Wound", SkillCategory.Defense, "WIS", "Bandage wounds with a delay.");
         Add(Meditate, "Meditate", SkillCategory.Defense, "INT", "Sit and recover mana faster.");
@@ -354,9 +358,13 @@ public static class SkillDatabase
         return levels[Math.Clamp(level, 1, ClassicLeveling.LastLevel)];
     }
 
+    /// <summary>The Iksar swim well from birth.</summary>
+    internal static int StartingSwimming(RaceId race) => race == RaceId.Iksar ? 100 : 5;
+
     private static int InitialCap(CharacterState ch, string id)
     {
         int cap = GetCap(ch, id);
+        if (id == Swimming) return Math.Max(cap, StartingSwimming(ch.Race));
         return ch.Level == 1 && cap > 0 ? SetupCap(ch.Class.ToString(), ch.Level, id) : cap;
     }
 

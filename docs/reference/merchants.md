@@ -30,7 +30,7 @@ Guild scroll sellers offer every spell of their class above level 20, 570 in all
 - **Seven merchants have nothing to sell.** They still buy. Six others sell only goods from later expansions: Valentin Fireheart, Kif, Liln Sedder, Mar Sedder, Tortuk Everhot and Rezslog. The seven have no stock in the database: Elytan Rantas, Tam Slyspan, Falia Frikniller, Agryn Moonfield, Jail Clerk Maryl, Dealer Shonta and Treasurer Lynn.
 - **Merchant Vaelias** in Greater Faydark is not in the database. The general goods there are copied from the neighbors, which is a guess.
 - Merchants refuse characters their faction dislikes. See [factions](factions.md).
-- Food, drink, light, containers for tradeskills and similar goods can be bought, but most have no use in the game yet.
+- Food and drink are used, see [survival](survival.md). Light sources can be bought but have no use yet.
 - Stock never runs out, and what the player sells does not appear at a merchant.
 
 ## In the game

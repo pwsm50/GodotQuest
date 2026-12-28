@@ -2,6 +2,7 @@ using CampCheck.Game.Characters;
 using CampCheck.Game.Content;
 using CampCheck.Game.Items;
 using CampCheck.Net;
+using CampCheck.Player;
 using CampCheck.UI;
 using CampCheck.World;
 using Godot;
@@ -80,7 +81,7 @@ public partial class GameplaySession
     private void WarnUnsaved(string why) => Say(ChatKind.System, "The server did not save your character. " + why);
 
     internal PlayerLook LookNow() => new(Character.Name, (byte)Character.Draft.Race, (byte)Character.Draft.Class, (byte)Character.Draft.Gender,
-        (byte)Character.Draft.FaceIndex, (byte)Character.Level, (sbyte)(Character.GetEquippedItem(EquipSlot.Chest)?.ArmorVisual?.OlderLook is int look and <= 3 ? look : 0));
+        (byte)Character.Draft.FaceIndex, (byte)Character.Level, WornGear.Of(Character).Items, Character.IllusionRace);
 
     internal PlayerMove MoveNow()
     {
@@ -124,17 +125,23 @@ public partial class GameplaySession
     {
         if (!Enum.IsDefined((RaceId)look.Race) || !Enum.IsDefined((GenderId)look.Gender) || !Enum.IsDefined((ClassId)look.Class)) return;
         _peers.TryGetValue(id, out var old);
-        // A new level needs a new label only, but new clothes need a new body. Both are rare.
         bool targeted = old != null && Target == old.Actor;
+        if (old != null && look with { Level = old.Look.Level, Gear = old.Look.Gear } == old.Look)
+        {
+            // The same body, only in other clothes.
+            old.Look = look;
+            old.Actor.Def.Level = look.Level;
+            old.Actor.Gear = new(look.Gear, look.Face);
+            Actors.Dress(old.Actor);
+            if (targeted) UpdateTargetFrame();
+            return;
+        }
         var race = ClassicCharacterData.GetRace((RaceId)look.Race);
+        var (model, size) = IllusionBody(look.Illusion, (GenderId)look.Gender) ?? (race.ModelCode((GenderId)look.Gender), ClassicHeights.GetHeightFeet((RaceId)look.Race));
         var actor = new SpawnedNpc
         {
-            Def = new NpcDef
-            {
-                Id = PeerPrefix + id, Name = look.Name, Kind = NpcKind.Npc, ModelCode = race.ModelCode((GenderId)look.Gender),
-                HeightFeet = ClassicHeights.GetHeightFeet((RaceId)look.Race), Level = look.Level, MaxHp = 100, Outfit = look.Outfit,
-            },
-            CurrentHp = move.Health, IsPlayer = true,
+            Def = new NpcDef { Id = PeerPrefix + id, Name = look.Name, Kind = NpcKind.Npc, ModelCode = model, HeightFeet = size, Level = look.Level, MaxHp = 100, Face = look.Illusion == 0 ? look.Face : 0 },
+            CurrentHp = move.Health, IsPlayer = true, Gear = new(look.Gear, look.Face),
         };
         if (old != null)
         {

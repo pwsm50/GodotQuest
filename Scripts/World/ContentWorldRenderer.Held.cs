@@ -1,3 +1,6 @@
+using CampCheck.Game.Characters;
+using CampCheck.Game.Content;
+using CampCheck.Game.Items;
 using CampCheck.Player;
 using Godot;
 
@@ -8,12 +11,7 @@ public partial class ContentWorldRenderer
     /// <summary>Puts models into an actor's main and off hand, in place of what it held before.</summary>
     private void FillHands(Actor actor, string[]? held)
     {
-        foreach (var old in actor.InHands)
-        {
-            old.GetParent()?.RemoveChild(old);
-            old.QueueFree();
-        }
-        actor.InHands.Clear();
+        EmptyHands(actor);
         for (int hand = 0; hand < held?.Length; hand++)
         {
             if (held[hand] == "" || _models.Held(held[hand]) is not { } item) continue;
@@ -21,6 +19,21 @@ public partial class ContentWorldRenderer
                 actor.InHands.Add(attachment);
             else item.Free();
         }
+        FitHands(actor);
+    }
+
+    private static void EmptyHands(Actor actor)
+    {
+        foreach (var old in actor.InHands)
+        {
+            old.GetParent()?.RemoveChild(old);
+            old.QueueFree();
+        }
+        actor.InHands.Clear();
+    }
+
+    private static void FitHands(Actor actor)
+    {
         foreach (var attachment in actor.InHands)
             foreach (var part in NearMobTemplate.FindAll<MeshInstance3D>(attachment))
             {
@@ -28,6 +41,35 @@ public partial class ContentWorldRenderer
                 if (part.Mesh != null) actor.Template.ShapeOf(part.Mesh);
             }
     }
+
+    /// <summary>Shows what another player or a test player wears now.</summary>
+    internal void Dress(SpawnedNpc npc)
+    {
+        if (!_actors.TryGetValue(npc.Id, out var actor)) return;
+        actor.Label.Text = BuildLabelText(npc);
+        if (npc.Gear is not { } gear || actor.Wears == gear) return;
+        actor.Wears = gear;
+        (actor.Armor ??= new ArmorTextures()).Apply(actor.Model, gear.At, gear.Face);
+        EmptyHands(actor);
+        Hold(gear.At(EquipSlot.MainHand), EqWeaponModels.MainHandBone);
+        Hold(gear.At(EquipSlot.OffHand), gear.At(EquipSlot.OffHand)?.Kind == ItemKind.Shield ? EqWeaponModels.ShieldBone : EqWeaponModels.OffHandBone);
+        FitHands(actor);
+        foreach (var part in NearMobTemplate.FindAll<MeshInstance3D>(actor.Model))
+        {
+            part.VisibilityRangeEnd = MathF.Max(120f, actor.HeightMeters * SeenHeights);
+            if (part.Mesh != null) actor.Template.ShapeOf(part.Mesh);
+        }
+        if (_target == npc) InvalidateMarker();
+
+        void Hold(ItemDef? item, string bone)
+        {
+            if (item?.WeaponVisual is not { } visual || _models.Held(visual) is not { } model) return;
+            if (EqWeaponModels.AttachToBone(actor.Model, model, bone) is { } attachment) actor.InHands.Add(attachment);
+            else model.Free();
+        }
+    }
+
+    internal string WornMeshes(string id) => _actors[id].Armor is { } armor ? $"{armor.Count} surfaces, {armor.Missing} missing {armor.Meshes}" : "";
 
     /// <summary>The models in a creature's hands, the main hand first.</summary>
     internal string[] InHands(string id) => _actors[id].InHands
