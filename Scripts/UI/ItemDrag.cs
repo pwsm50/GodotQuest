@@ -16,11 +16,13 @@ internal static class ItemDrag
     private const string Payload="item";
     private static DraggedItem? _held;
 
+    /// <summary>The item that is being dragged, when that is what comes over a button.</summary>
+    internal static DraggedItem? Read(Variant data)=>data.VariantType==Variant.Type.String && data.AsString()==Payload ? _held : null;
+
     /// <summary>Lets a button hand out items, and take them when drop is given.</summary>
     internal static void Source(Button button,Func<DraggedItem?> pick,Action<DraggedItem>? drop=null,Func<DraggedItem,bool>? accepts=null)
     {
         button.SetMeta(SourceMeta,true);
-        DraggedItem? Read(Variant data)=>data.VariantType==Variant.Type.String && data.AsString()==Payload ? _held : null;
         button.SetDragForwarding(
             Callable.From<Vector2,Variant>(_=>{
                 _held=pick();

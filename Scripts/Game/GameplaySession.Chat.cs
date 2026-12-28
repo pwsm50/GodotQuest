@@ -231,6 +231,7 @@ public partial class GameplaySession
                     var id=int.TryParse(arg,out int slot) && slot>0 && slots!=null && slot<=slots.Length ? slots[slot-1] :
                         AbilityDatabase.For(Character).FirstOrDefault(a=>Character.KnowsAbility(a.Id) && a.Name.Equals(arg,StringComparison.OrdinalIgnoreCase))?.Id;
                     if (string.IsNullOrEmpty(id)) Info("Use /cast with a first-bar slot number or learned ability name.");
+                    else if (ActionBarUI.ItemOn(id) is {} item) Sheet.UseFromBar(item.Id);
                     else Combat.TryUseAbility(id);
                     break;
                 case "/melody": Combat.ToggleMelody(); break;
