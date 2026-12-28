@@ -88,6 +88,7 @@ public abstract partial class CampCheckApp
         _lost = null;
         WorldSave.OnlineFolder = null;
         GameClock.Ahead = 0;
+        Weather.Forget();
         Expansions.Set(Expansions.Private);
     }
 

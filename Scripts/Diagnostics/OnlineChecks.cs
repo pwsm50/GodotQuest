@@ -238,6 +238,12 @@ internal static class OnlineChecks
                 await Pets(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until, Wait, Picture);
                 return failures == 0;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "fight")
+            {
+                await SharedCreatures(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until, Wait, Picture);
+                await SharedSkills(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until, Wait);
+                return failures == 0;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "casts")
             {
                 await CastEffectChecks.Online(app, friend, Check, Until, Wait, Picture);
@@ -769,6 +775,19 @@ internal static class OnlineChecks
         await Until(() => app.World!.Gameplay!.Parties.RaidLeader == null, "the end of the raid when the other one leaves", 5);
     }
 
+    /// <summary>The friend kills whatever came by and joined in, so that the next check begins in peace.</summary>
+    private static async Task EndFights(GameplaySession game, OnlineClient friend, Func<Func<bool>, string, double, Task> Until)
+    {
+        foreach (var mob in game.Combat.AllMobs.Where(game.Combat.InFightWith).ToList())
+            if (game.Content.Npcs.FirstOrDefault(n => n.IsRemote && game.MobOf(n) == mob) is { } npc)
+            {
+                GD.Print($"ONLINE      {npc.Name}, level {npc.Def.Level}, had joined in");
+                friend.Tell(Msg.Hit, w => { w.Write(npc.Number); w.Write(1_000_000); w.Write(false); w.Write(false); w.Write(false); });
+            }
+        await Until(() => !game.Combat.HasEngagedEnemy(), "the end of every fight", 10);
+        if (game.Combat.IsAutoAttacking) game.ToggleAutoAttack();
+    }
+
     /// <summary>Ends whatever a creature did to keep the player from acting.</summary>
     private static void WakeUp(GameplaySession game)
     {
@@ -830,7 +849,7 @@ internal static class OnlineChecks
         await Until(() => mob.Hp < full && mob.Aggroed && vitals.GetValueOrDefault(prey.Number).Hp < full, "the friend's blow", 5);
         Check(mob.Hp == full - 5 && mob.Holder != null && vitals.GetValueOrDefault(prey.Number).Hp == full - 5, "the second player's blow is seen by both, and the creature turns on them");
         await Wait(1);
-        Check(!game.Combat.HasEngagedEnemy(), "the first player is not in that fight");
+        Check(!game.Combat.InFightWith(mob), "the first player is not in that fight");
 
         // The first one joins in and takes it over.
         game.Combat.Anger(mob, 500);
@@ -839,7 +858,8 @@ internal static class OnlineChecks
         Check(true, "both know whom it is after");
         Stand(9);
         int health = game.Character.Hp;
-        await Until(() => game.Character.Hp < health, "its first blow", 20);
+        // Some spit or breathe from afar first.
+        await Until(() => game.Character.Hp < health && prey.WorldPosition is var p && new Vector3(p.X, p.Y, p.Z).DistanceTo(player.GlobalPosition) < 5, "its first blow", 20);
         Check(System.Numerics.Vector3.Distance(prey.WorldPosition, new System.Numerics.Vector3(player.GlobalPosition.X, player.GlobalPosition.Y, player.GlobalPosition.Z)) < 5, $"it follows the first player and hits for {health - game.Character.Hp}");
         await Until(() => swings > 0, "the swing on the second screen", 5);
         Check(true, "the second player sees it swing");
@@ -865,7 +885,8 @@ internal static class OnlineChecks
         Check(prey.LootIsOthers, "it has nothing for the first player");
         Check(game.Character.Experience > experience, $"but they share the experience: {game.Character.Experience - experience}");
         await Picture("3c-corpse", .5);
-        Check(!mob.Aggroed && !game.Combat.HasEngagedEnemy(), "the fight is over");
+        Check(!mob.Aggroed && !game.Combat.InFightWith(mob), "the fight is over");
+        await EndFights(game, friend, Until);
 
         // The second player's poison kills on its own, and that is their business alone.
         end = null;
@@ -964,6 +985,7 @@ internal static class OnlineChecks
             if (both) walk(new Vector3(npc.WorldX - 1.5f, npc.WorldY, npc.WorldZ));
             game.SelectTarget(npc);
         }
+        await EndFights(game, friend, Until);
         int level = game.Character.Level;
         game.Character.SetLevel(50);
         game.Character.RestoreAll();
@@ -1617,7 +1639,8 @@ internal static class OnlineChecks
         int full = prey.Hp, at = own.Hp;
         game.SelectTarget(second);
         game.ChatInput("/pet attack");
-        await Until(() => prey.Hp < full, "the pet's first blow", 15);
+        // The breath of a basilisk turns the pet to stone for 12 seconds first.
+        await Until(() => prey.Hp < full, "the pet's first blow", 45);
         await Until(() => vitals.GetValueOrDefault(second.Number) is { OnPet: true } now && now.Holder == app.Online!.Id, "the creature to turn on it", 5);
         Check(true, "the player's pet strikes a creature of the server, and both know whom that is after");
         await Until(() => own.Hp < at || !prey.IsAlive, "a blow at the pet", 30);

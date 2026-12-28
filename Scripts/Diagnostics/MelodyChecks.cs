@@ -1,5 +1,6 @@
 using CampCheck.Game;
 using CampCheck.Game.Combat;
+using CampCheck.Game.Content;
 using Godot;
 
 namespace CampCheck.Diagnostics;
@@ -52,7 +53,13 @@ internal static class MelodyChecks
         book.SetLevelRangeForTest(11,50);
         await Click(book.EntryForTest(0));
         Check(locked>=0 && book.IsOpen && slots[0]=="","a locked song cannot be picked");
-        book.SetLevelRangeForTest(1,50);
+        book.Close();
+        int open=Expansions.Open;
+        Expansions.Set(Expansions.PlanesOfPower);
+        book.Open();
+        book.ResetFiltersForTest();
+        Check(book.FilteredCount==AbilityDatabase.For(game.Character).Count && book.FilteredAbilities.Any(a=>a.Level>50),"without a filter the book shows every level");
+        Expansions.Set(open);
         book.Close();
         await Assign(0,"bard_chant_of_battle");
         await Assign(1,"bard_chords_of_dissonance");

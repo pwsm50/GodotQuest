@@ -1,5 +1,11 @@
 # EverQuest changelog
 
+## Unreleased — High spells in the book, weather and night sounds
+
+- The spell book lists spells, songs and abilities above level 50. Before, its level filter ended there and hid them.
+- Weather set with `/weather` in one world no longer comes along to a server or back.
+- Where a sound that never pauses by day gives way to calls at night, it now fades out, and the night is heard.
+
 ## Unreleased — Lying unconscious, and the danger of sitting down
 
 - At 0 health you fall unconscious instead of dying. You are dead below -10. Until then a heal or a bandage saves you, and left alone you slowly recover.

@@ -82,7 +82,7 @@ public sealed partial class CombatEngine
     /// <summary>A test player hurt a mob.</summary>
     internal event Action<CombatEngine, CombatMob, int>? OtherHit;
 
-    private IReadOnlyList<CombatMob> AllMobs => (_world ?? this)._mobs;
+    internal IReadOnlyList<CombatMob> AllMobs => (_world ?? this)._mobs;
     /// <summary>What <see cref="CombatMob.Holder"/> says when a mob is after this character.</summary>
     private CombatEngine? AsHolder => _world == null ? null : this;
     internal bool Holds(CombatMob mob) => ReferenceEquals(mob.Holder, AsHolder);

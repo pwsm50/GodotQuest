@@ -44,6 +44,14 @@ internal static class Weather
     /// <summary>When a spell last ended the rain of a zone.</summary>
     private static readonly ConcurrentDictionary<string, double> Ended = new();
 
+    /// <summary>Back to what the clock says everywhere. Every server and the private world have a weather of their own.</summary>
+    internal static void Forget()
+    {
+        Forced.Clear();
+        Left.Clear();
+        Ended.Clear();
+    }
+
     /// <summary>Ends what falls there now. Whatever comes later is not changed.</summary>
     internal static void End(string zone, double minutes)
     {

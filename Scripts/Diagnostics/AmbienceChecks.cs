@@ -46,7 +46,7 @@ internal static class AmbienceChecks
         game.AddChild(test);
         var here = world.CameraRig.Camera.GlobalPosition;
         test.Place([new(default, 100, 10, true, "brook", 1, 0, "brook", 1, 0, 0), new(new(500, 0, 0), 100, 10, true, "far", 1, 0, "far", 1, 0, 0),
-            new(default, 100, 100, false, "bird", 1, .1f, "cricket", 1, .1f, 0), .. Enumerable.Repeat(new Emitter(new(60, 0, 0), 100, 10, true, "many", 1, 0, "many", 1, 0, 0), 30)],
+            new(default, 100, 100, false, "bird", 1, .1f, "cricket", 1, .1f, 0), new(default, 100, 100, false, "crowd", 1, 0, "owl", 1, .1f, 0), .. Enumerable.Repeat(new Emitter(new(60, 0, 0), 100, 10, true, "many", 1, 0, "many", 1, 0, 0), 30)],
             (x, y, z) => here + new Vector3(x, z, y) * .3f);
         GameClock.SkipTo(12);
         await Wait(2);
@@ -57,8 +57,10 @@ internal static class AmbienceChecks
         Check(names.Count(n => n == "many") is > 0 and <= 10, $"{names.Count(n => n == "many")} of 30 loops in one spot play");
         async Task<bool> Hears(string name) { for (int i = 0; i < 40; i++) { if (test.Heard.Any(h => h.Sound == name)) return true; await Wait(.05); } return false; }
         Check(await Hears("bird"), "a bird sings by day");
+        Check(await Hears("crowd"), "a crowd murmurs without a pause by day");
         GameClock.SkipTo(23);
         Check(await Hears("cricket"), "a cricket by night");
+        Check(await Hears("owl") && test.Heard.All(h => h.Sound != "crowd"), "an owl now and then instead of the crowd");
         Check(world.Fire.Flames.Count == 0 || world.Fire.Flames.All(f => f.Base.DistanceTo(here) > 14) == (test.FiresHeard == 0), $"{test.FiresHeard} fires crackle near by");
         Check(world.Sky.Mood.Indoors || test.Wind > 0, $"the wind blows outdoors ({test.Wind:0.00})");
         test.QueueFree();
