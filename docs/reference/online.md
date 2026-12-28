@@ -6,7 +6,7 @@ Doors, levers and lifts, the time of day and the weather are the same for everyo
 
 Everyone sees corpses with something on them, and the corpses of players. A creature's corpse whose loot is not free disappears for the others when its owner leaves the zone, and comes back with them. A player's corpse stays until the server stops, and comes back when its owner is online again.
 
-Pets of other players walk beside their owner and go for whatever they fight. Only your own pet has no body yet.
+Everyone sees the [pets](pets.md) of all players walk and fight.
 
 ## Fighting together
 
@@ -119,7 +119,7 @@ A player's computer keeps `online.json` (addresses, account names and certificat
 - `GameplaySession.Bodies.cs` tells the server about corpses and free loot. What is on a corpse belongs to one game, or to the server once it is free, and never to two.
 - `GameServer.Parties.cs` keeps groups, the raid and invitations with the same `PartyRoster` the game uses for test players. `GameplaySession.FarParties.cs` shows them in a game: `PartyRoster.Far` sends every change to the server, and `Mirror` takes over the answer.
 - A spell on another player goes to their game (`IFarAid`), which works out what it does with its own `LandOnPlayer`.
-- `GameplaySession.FarPets.cs` shows the pets of others. A pet has no place of its own yet, so its owner's game only says what it is, how it is and whom it fights (`Msg.Pet`), and every other game works out where it walks.
+- `GameplaySession.FarPets.cs` shows the pets of others. Their owner's game says what they are and where they walk. See [pets](pets.md#online).
 - A test player is played by its keeper's game (`GameplaySession.FarBots.cs`) and has an id of its own on the server, out of the same numbers as the players (`GameServer.Bots.cs`). What it does goes to the server as `Msg.BotAct`: its id, then a message as a player would send it. The server takes that only from its keeper, and only the kinds listed in `Act`. The keeper's connection gets every message meant for it. `PlayerLook.Keeper` tells everyone whose it is.
 - `GameServer.Guilds.cs` and `Guilds.cs` keep the guilds. Every wish goes through `HandleGuild`, which checks the rank of who asks. The buttons that `GuildWindow` hides are only a courtesy. A new permission is a new bit in `GuildMay`, a line in `GuildWindow.Permissions` and a check on the server. A game with the window open (`GuildAct.Watch`) gets the whole `GuildView` after each change, without officer notes if its rank may not read them. The server writes guild and rank into the `PlayerLook` that others get, whatever a game claims. `WornGear` in the same message is what somebody wears and holds.
 - In a duel the foe is a `CombatMob` with `IsDuelist`, outside the list of the zone's creatures (`GameplaySession.MobAt`). Each game rolls its own player's blows and spells against the armor and resists that the other's game sends (`Msg.DuelState`), and sends the result (`Msg.DuelBlow`). The other's game applies it to its own player. `GameServer.Duels.cs` pairs the two and passes this on only while a duel runs.
@@ -133,4 +133,4 @@ A player's computer keeps `online.json` (addresses, account names and certificat
 
 ## Checks
 
-`CAMP_CHECK_ONLINE_ONLY=1` with `--self-test` starts a server of its own and plays through all of the above with a second player, in temporary folders. `CAMP_CHECK_ONLINE_PICTURES=1` also saves pictures. `guilds`, `duels`, `pets`, `bots`, `spells` or `delete` instead of `1` runs only that part, and several may run at the same time.
+`CAMP_CHECK_ONLINE_ONLY=1` with `--self-test` starts a server of its own and plays through all of the above with a second player, in temporary folders. `CAMP_CHECK_ONLINE_PICTURES=1` also saves pictures. `guilds`, `duels`, `pets`, `bots`, `bazaar` ([stalls](bazaar.md)), `spells` or `delete` instead of `1` runs only that part, and several may run at the same time.

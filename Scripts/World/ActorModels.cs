@@ -95,6 +95,20 @@ internal sealed class ActorModels(string zone, NearMobTemplate fallback, string?
         if (face>0) head=0;
         string key = (face>0 ? $"{code}:face{face}" : skin==0 ? code : $"{code}:skin{skin}") + (head==0 ? "" : $":head{head}");
         bool shadow = Shadowman.Is(def);
+        // A robe, a color or mixed armor goes onto the plain body.
+        if (!shadow && Playable.Contains(code) && CreatureGear.Of(def.GearType ?? CreatureGear.TypeOf(zone, def)) is { IsDressed: true } gear)
+        {
+            string worn = $"{code}:face{face}:{gear.Look}";
+            if (_templates.TryGetValue(worn, out var known)) return known;
+            var plain = Get(new NpcDef { Name = "", ModelCode = def.ModelCode, HeightFeet = def.HeightFeet, Face = face, Look = (0, 0), GearType = 0 });
+            if (plain == fallback) return fallback;
+            return _templates[worn] = plain.Dressed(body =>
+            {
+                var armor = new ArmorTextures();
+                armor.Apply(body, gear.At, face);
+                if (armor.Missing > 0) GD.PushWarning($"EverQuest: {armor.Missing} pieces of what {def.Name} wears are missing ({worn}).");
+            });
+        }
         if (shadow) key += ":shadow";
         if (_templates.TryGetValue(key, out NearMobTemplate? cached)) return cached;
         NearMobTemplate result = fallback;

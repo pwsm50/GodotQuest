@@ -47,6 +47,7 @@ public partial class Hud : CanvasLayer
     private PanelContainer _targetPanel = null!;
     private PlayerFrame? _vitals;
 
+    internal PetWindow Pet { get; private set; } = null!;
     private PlayerFrame _target = null!, _targetOfTarget = null!;
     private ExtendedTargets _extended = null!;
     private EffectStrip _buffs = null!, _debuffs = null!;
@@ -243,6 +244,9 @@ public partial class Hud : CanvasLayer
         _buffs=Folio.At(_root,new EffectStrip(false),28,152,48,48);
         _buffs.Removed+=id=>_character?.RemoveEffect(id);
         _debuffs=Folio.At(_root,new EffectStrip(true),28,210,48,48);
+        Pet=new PetWindow();
+        _root.AddChild(Pet);
+        UiKit.Place(Pet,Control.LayoutPreset.TopLeft,28,278,28+PetWindow.Wide,278+PetWindow.High);
         _songs=new SongRow();
         _root.AddChild(_songs);
         // Just above the cast bar.
@@ -293,6 +297,7 @@ public partial class Hud : CanvasLayer
             list.Add(("hud_buffs","Buffs",_buffs));
             list.Add(("hud_debuffs","Debuffs",_debuffs));
             list.Add(("hud_songs","Bard Songs",_songs));
+            list.Add(("hud_pet","Pet",Pet));
         }
         return list;
     }
@@ -306,10 +311,14 @@ public partial class Hud : CanvasLayer
         FloatingPanel.AttachHud(_buffs,"buffs",.88f);
         FloatingPanel.AttachHud(_debuffs,"debuffs",.88f);
         FloatingPanel.AttachHud(_songs,"songs",1f);
+        FloatingPanel.AttachHud(Pet,"pet",.88f,clicked:_=>PetPicked?.Invoke());
         FloatingPanel.AttachHud(_minimap,"minimap",.8f,_minimap.Grip,_=>_minimap.PickPointed());
         if (_compass != null) FloatingPanel.AttachHud(_compass,"compass",.8f);
         FloatingPanel.AttachHud(_perfPanel,"fps",.87f);
     }
+
+    /// <summary>A click on the pet's window, beside its buttons.</summary>
+    internal event Action? PetPicked;
 
     public void SetMobManager(MobManager mobManager)
     {
@@ -398,9 +407,10 @@ public partial class Hud : CanvasLayer
 
     public static string FormatCoins(int copper) => CampCheck.Game.Items.Currency.Format(copper);
 
-    internal void UpdateTargets(SpawnedNpc? npc, CombatMob? mob, CombatEngine combat, ContentWorldRenderer actors, bool self, CharacterState? bot=null)
+    internal void UpdateTargets(SpawnedNpc? npc, CombatMob? mob, CombatEngine combat, ContentWorldRenderer actors, bool self, CharacterState? bot=null, PetState? targetPet=null)
     {
         if (_benchmarkMode) return;
+        Pet.Show(combat.Pet);
         _extended.Sync(combat.OwnFights(),mob);
         if (self)
             _target.ShowUnit(combat.Player.Name,combat.Player.Hp,combat.Player.MaxHp,
@@ -408,7 +418,7 @@ public partial class Hud : CanvasLayer
         else if(bot!=null)
             _target.ShowUnit(bot.Name,bot.Hp,bot.MaxHp,effects:bot.ActiveEffects,player:bot,assets:_assets);
         else if (npc is {IsAlive:true})
-            _target.ShowUnit(npc.Name,mob?.Hp??npc.CurrentHp,mob?.MaxHp??npc.MaxHp,actors.PortraitModel(npc.Id),mob?.Effects);
+            _target.ShowUnit(npc.Name,mob?.Hp??npc.CurrentHp,mob?.MaxHp??npc.MaxHp,actors.PortraitModel(npc.Id),mob?.Effects??targetPet?.Shown.ToList());
         else _target.ShowUnit("No target",0,0);
 
         if (mob?.Holder is {} other && ExtendedTargets.Engaged(mob))

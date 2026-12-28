@@ -52,7 +52,6 @@ public partial class GameplaySession
         // What the server knows of them.
         public readonly Vitals Told=new();
         public Net.PlayerMove Sent;
-        public Net.PetLook? PetTold;
         public bool? Standing;
     }
 
@@ -192,6 +191,7 @@ public partial class GameplaySession
     {
         var (engine,actor)=(bot.Engine,bot.Actor);
         WireMobActions(engine);
+        WirePets(engine);
         engine.Group=()=>GroupOf(bot.State);
         engine.PlayerSwung+=_=>Play(bot,AvatarAnimState.Attack);
         engine.DamageReceived+=(_,_)=>Play(bot,AvatarAnimState.Damage);

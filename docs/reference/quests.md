@@ -19,7 +19,7 @@ EverQuest's quests through Planes of Power run from their original server script
 - **Hand over.** When you carry what a creature wants, a "Give" response appears. You can also drop an item on the creature. It returns what it cannot use.
 - **Journal** (J). A trade is noted when its creature talks to you or when someone gives you an item for someone else.
 - **Tracker.** "Track quest" in the journal puts a quest in the list below the minimap, as many as you like. Each shows its name and what is still missing, or who it is ready for. Click one to read it in the journal, drag the list to move it. It is saved with the character, and finished quests leave it.
-- **Items on the ground** are small bags with a name. Click one within 6 m.
+- **Items on the ground** show their [own model](equipment-looks.md#on-the-ground) and a name. Click one within 6 m.
 - **New characters** carry their guild note. The journal and the tracker name the guild master who takes it and the zone, because a city can have several of one class: in North Freeport, Valeron Dushire takes the paladin note of Mithaniel Marr and Gygus Remnara the one of Erollisi Marr. Another guild master gives it back and the game says whose it is. Characters made before this existed do not get a note, and one whose note was for another city's guild gets the right one when the game loads.
 - **Creatures that say nothing** when greeted still offer "Give" when you carry what they want. Trades that earn only words, faction or a spell are offered and completed like the others.
 - **Rewards** give items, money, experience and faction. One reward gives at most a quarter of a level, as in EverQuest, unless the script gives a percentage.
@@ -69,4 +69,3 @@ Six zones passed on a made-up map: Greater Faydark, Rathe Mountains, West Freepo
 - In the 74 zones that can be entered, about 370 of 1,644 trades want something that cannot be had yet: about 150 a tradeskill product, about 190 an item from a zone that is not open or was added later, 3 a foraged or fished item, and for about 20 no source was found.
 - Ten scripts belong to creatures that the server data does not have, and five Greater Faydark quest givers (Aliafya Mistrunner, Josylyn Greenblade, Samatansyn Flamecaller, Sarialiyn Tranquilsong, Tilania Shadowwalker) are not placed there. Nobody can take their items.
 - Crafting, foraging and fishing [work now](tradeskills.md), and the later zones can be opened, so fewer trades are blocked than the count above says. It has not been counted again.
-- Items on the ground all look like a small bag.

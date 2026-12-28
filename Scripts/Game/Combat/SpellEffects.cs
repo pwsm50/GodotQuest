@@ -63,7 +63,7 @@ internal static class SpellEffects
                 // EverQuest counts fatigue, so less of it is more endurance.
                 case 24 when onPlayer: effect.EndurancePerTick -= value; break;
                 case 115 when onPlayer: effect.IsNourished = true; break;
-                case 65 or 66 when onPlayer: effect.SeesInDark = true; break;
+                case 65 or 66 when onPlayer: effect.NightSight = (NightSight)Math.Max((int)effect.NightSight, fx.Kind == 66 ? (int)NightSight.Ultravision : (int)NightSight.Infravision); break;
                 case CombatEngine.FlyingEye or CombatEngine.BindSight when onPlayer: effect.SharesSight = true; break;
                 case 29 when onPlayer: effect.HidesFromAnimals = true; break;
                 case 78 when onPlayer: effect.SpellRune += value; break;

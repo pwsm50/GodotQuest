@@ -53,6 +53,7 @@ public partial class GameplaySession
             case Msg.DuelOffer:
                 string from = r.ReadString();
                 if (from == "") DuelPrompt.Hide();
+                else if (Social.Ignores(from)) AnswerDuel(false);
                 else DuelPrompt.Ask($"{from} challenges you to a duel", "Nobody dies or loses anything", "Fight", "Decline");
                 break;
             case Msg.DuelBegun: BeginDuel(r.ReadUInt16()); break;

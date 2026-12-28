@@ -131,6 +131,7 @@ public sealed partial class CombatEngine
         {
             if (_pet is { IsAlive: true } && SuspendedPet != null) return "You have a suspended pet already.";
             if (_pet is not { IsAlive: true } && SuspendedPet == null) return "You do not have a pet.";
+            if (_pet is { Creature: not null }) return "Only a pet of your own can be suspended.";
             if (_pet is { IsAlive: true, Target: not null }) return "Your pet is fighting.";
         }
         if (AlternateAbilities.Swarm(spell.Id) is { } swarm)
@@ -274,8 +275,8 @@ public sealed partial class CombatEngine
         {
             if (!keepsSpells) pet.Effects.Clear();
             pet.Target = null;
+            LosePet();
             SuspendedPet = pet;
-            _pet = null;
             Message?.Invoke($"{pet.Name} is suspended.");
             return;
         }

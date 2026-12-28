@@ -9,6 +9,23 @@ public static class Currency
         int[] values=[n%10,n/10%10,n/100%10,n/1000];
         return string.Join("  ",values.Select((v,i)=>wallet || v>0 || (n==0 && i==0) ? $"{v:N0}{units[i]}" : "").Where(s=>s.Length>0));
     }
+
+    /// <summary>Reads coins as people type them: "12p 5s", or "12" for platinum. Null when it is no amount.</summary>
+    internal static int? Read(string text)
+    {
+        long sum=0,number=-1;
+        foreach(char c in text.Trim().ToLowerInvariant()+" ")
+        {
+            if(char.IsAsciiDigit(c)) { number=Math.Max(0,number)*10+(c-'0'); if(number>int.MaxValue) return null; continue; }
+            if(c is ' ' or ',') continue;
+            int worth=c switch { 'p'=>1000,'g'=>100,'s'=>10,'c'=>1,_=>0 };
+            if(worth==0 || number<0) return null;
+            sum+=number*worth;
+            number=-1;
+        }
+        if(number>=0) sum+=number*1000;
+        return sum<=int.MaxValue ? (int)sum : null;
+    }
 }
 
 /// <summary>Where a container's own window sits. Travels with the container and its save record.</summary>
@@ -41,7 +58,7 @@ public sealed class InventoryItem
     }
 }
 
-public sealed class Inventory
+public sealed partial class Inventory
 {
     public InventoryItem Root {get;set;}=new(){Slots=new InventoryItem?[12]};
     // Legacy saves and guaranteed quest rewards may exceed the available space.
@@ -184,7 +201,7 @@ public sealed class Inventory
     /// <summary>Moves part of a stack into an empty slot, or onto a stack of the same item.</summary>
     internal bool Split(InventoryItem from,int index,InventoryItem to,int dest,int count)
     {
-        if(from.Slots[index] is not {} stack || count<1 || count>=stack.Count || to.Slots[dest]==stack || Sealed && InOffer(from)) return false;
+        if(from.Slots[index] is not {} stack || count<1 || count>=stack.Count || to.Slots[dest]==stack || Sealed && InOffer(from) || IsLocked(from,index)) return false;
         int moved=count-StoreAt(to,dest,stack.Id,count);
         stack.Count-=moved;
         return moved>0;
@@ -207,7 +224,7 @@ public sealed class Inventory
         foreach(var bag in Containers(Root,0))
             for(int i=0;i<bag.Slots.Length;i++)
             {
-                if(bag.Slots[i] is not {} stack || stack.Id!=id) continue;
+                if(bag.Slots[i] is not {} stack || stack.Id!=id || IsLocked(bag,i)) continue;
                 if(--stack.Count<=0) bag.Slots[i]=null;
                 return true;
             }
@@ -241,6 +258,7 @@ public sealed class Inventory
         if(a==null || a==b || a==to || a.Contents().Contains(to) ||
             b!=null && (b==from || b.Contents().Contains(from))) return false;
         if(Sealed && (InOffer(from) || InOffer(to)) || LeavesOwner(to) && IsBound(a) || b!=null && LeavesOwner(from) && IsBound(b)) return false;
+        if(IsLocked(from,index) || IsLocked(to,dest)) return false;
         if(Level(from)<0 || Level(to)<0) return false;
         if(Level(to)+Height(a)>10 || b!=null && Level(from)+Height(b)>10) return false;
         if(b?.Id==a.Id && ItemDatabase.Get(a.Id) is {StackLimit:>1} def)

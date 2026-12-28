@@ -105,7 +105,7 @@ public partial class GameplaySession : Node
         Character.SetEquipmentSet(GearTier.Starter);
         SkillDatabase.SetAllSkillsToCap(Character);
 
-        PopulateZone(new CombatEngine(Character, 20261221));
+        PopulateZone(new CombatEngine(Character, 20261221) { NeedsReagents = true });
         MakeOverlays(save);
     }
 
@@ -251,6 +251,7 @@ public partial class GameplaySession : Node
         SetupCrafting();
         AddChild(Alternate = new AlternateWindow(Character, () => Escape.DebugEnabled));
         MakeGuildWindow();
+        MakeSocial();
         SetupGathering();
         WireClassSkills();
         Sheet.OpenLoot+=()=>LootPanel.Open();
@@ -300,6 +301,8 @@ public partial class GameplaySession : Node
         yield return "events";
         RegisterEditablePanels();
         _world.Hud.EnableWindowHandles();
+        _world.Hud.Pet.Ordered += order => Combat.OrderPet(order);
+        _world.Hud.PetPicked += () => { if (Combat.Pet is { } pet && BodyOf(pet) is { } body) SelectTarget(body); };
         _world.Hud.ExtendedTargetSelected += id =>
         {
             if (Content.FindNpc(id) is { IsAlive:true } npc) SelectTarget(npc);
@@ -638,7 +641,9 @@ public partial class GameplaySession : Node
         }
         Target = npc;
         TargetingSelf = self;
-        Combat.AllyTarget = _bots.FirstOrDefault(b => b.Actor == npc)?.Engine ?? (PersonAt(npc) is { } person ? FriendOf(person) : null);
+        CombatEngine? master = MasterOf(npc);
+        Combat.AllyPet = master != null;
+        Combat.AllyTarget = master ?? _bots.FirstOrDefault(b => b.Actor == npc)?.Engine ?? (PersonAt(npc) is { } person ? FriendOf(person) : null);
         if (Actors != null) Actors.SetTarget(npc, self ? _world.Player : null);
         if (npc != null && npc.Def.IsAttackable && MobAt(npc) is { IsAlive: true } mob)
         {
@@ -689,7 +694,7 @@ public partial class GameplaySession : Node
     {
         if (Actors.PickVisible(_world.CameraRig.Camera, screenPos) is { } npc)
         {
-            if (Sheet.IsCarrying && TradeWith(npc) || HandOver(npc)) return;
+            if (Sheet.IsCarrying && TradeWith(npc) || GiveToPet(npc) || HandOver(npc)) return;
             SelectTarget(npc);
         }
         else if (!ClickCorpse(screenPos) && !ClickGround(screenPos) && !ClickDoor(screenPos) && !ClickBoat(screenPos)) ClickPlatform(screenPos);
@@ -698,8 +703,9 @@ public partial class GameplaySession : Node
     /// <summary>A right-click on a merchant goes straight to the shop, past any conversation.</summary>
     private void OpenShopByClick(Vector2 screenPos)
     {
-        if (!_initialized || !CanUseWorldInput() || Actors.PickVisible(_world.CameraRig.Camera, screenPos) is not { } npc || !npc.Def.IsMerchant && !npc.Def.IsBanker) return;
+        if (!_initialized || !CanUseWorldInput() || Actors.PickVisible(_world.CameraRig.Camera, screenPos) is not { } npc || !npc.Def.IsMerchant && !npc.Def.IsBanker && !npc.Trades) return;
         SelectTarget(npc);
+        if (npc.Trades) { Browse(npc); return; }
         if (InTalkRange(npc)) OnVendorRequested(npc);
         else ShowMessage($"Move closer to {npc.Name} to trade.");
     }
@@ -708,7 +714,7 @@ public partial class GameplaySession : Node
     {
         CombatMob? mob = Target is { IsAlive:true } ? MobAt(Target) : null;
         var bot=_bots.FirstOrDefault(b=>b.Actor==Target);
-        _world.Hud.UpdateTargets(Target,mob,Combat,Actors,TargetingSelf,bot?.State);
+        _world.Hud.UpdateTargets(Target,mob,Combat,Actors,TargetingSelf,bot?.State,PetAt(Target)?.Pet);
     }
 
     // ------------------------------------------------------------------------------------------------ input
@@ -744,6 +750,7 @@ public partial class GameplaySession : Node
             case GameAction.Journal: Journal.Toggle(); return true;
             case GameAction.Advancement: Alternate.Toggle(); return true;
             case GameAction.Guild: GuildPanel.Toggle(); return true;
+            case GameAction.Friends: FriendPanel.Toggle(); return true;
         }
         if (!CanUseWorldInput()) return false;
         switch (action)
@@ -760,6 +767,7 @@ public partial class GameplaySession : Node
             case GameAction.UseDoor: UseNearestDoor(); return true;
             case GameAction.FirstPerson: _world.CameraRig.SetFirstPerson(!_world.CameraRig.FirstPerson, true); return true;
             case GameAction.Sit: ToggleSit(); return true;
+            case GameAction.Autorun when _world.Player is { } runner: runner.Autorun = !runner.Autorun; StopFollowing(); return true;
             case GameAction.Crouch: ToggleCrouch(); return true;
             default: return false;
         }
@@ -1018,7 +1026,10 @@ public partial class GameplaySession : Node
                 (_craft.Visible,_craft.Layer,_craft.Close),
                 (Alternate.Visible,Alternate.Layer,Alternate.Close),
                 (GuildPanel.Visible,GuildPanel.Layer,GuildPanel.Close),
+                (FriendPanel.Visible,FriendPanel.Layer,FriendPanel.Close),
+                (InspectPanel.Visible,InspectPanel.Layer,InspectPanel.Hide),
                 (Trading?.Visible==true,25,LeaveTrade),
+                (Market?.Visible==true,24,()=>Market?.Close()),
                 (Bank.Visible,Bank.Layer,CloseBank),
                 (LootPanel.Visible,LootPanel.Layer,LootPanel.Close),
                 (MacroEditor.Visible,MacroEditor.Layer,MacroEditor.Close),
@@ -1182,9 +1193,12 @@ public partial class GameplaySession : Node
         LandBlows();
         TickBots(step);
         TickMobPets(step);
+        TickPets(step);
         TickDoors(step);
         TickTraps(step);
         TickOnline(step);
+        TickFollowing(step);
+        TickSocial(step);
         TickWorldSpells(step);
         ShowBlindness();
 
@@ -1353,6 +1367,7 @@ public partial class GameplaySession : Node
             bool canMove = !Entering && !typing && Character.IsAlive && _reviveTimer <= 0f &&
                            !Character.IsHelpless && !Character.IsRooted && !_fliesEye;
             _world.Player.InputEnabled = canMove;
+            _world.Player.GoesOn = canMove || typing && !Entering && Character.IsAlive && _reviveTimer <= 0f && !Character.IsHelpless && !Character.IsRooted && !_fliesEye;
             if (!canMove && !typing && !_fliesEye) _world.CameraRig.ReleaseDrag();
             RunInFear();
         }

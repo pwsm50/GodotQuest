@@ -24,6 +24,7 @@ public partial class GameplaySession
     private void WireMobAbilities()
     {
         WireMobActions(Combat);
+        WirePets(Combat);
         Combat.PlayerSummoned += SummonPlayer;
         Combat.MobKilled += mob => { if (mob.Owner != null) _petCorpses[mob.DefId] = PetCorpseSeconds; };
     }
@@ -31,7 +32,8 @@ public partial class GameplaySession
     /// <summary>What mobs do in a fight, whoever they fight.</summary>
     private void WireMobActions(CombatEngine engine)
     {
-        engine.CanSeePlayer = mob => Content.FindNpc(mob.DefId) is not { } npc || HasLineOfSight(npc, new Vector3(engine.PlayerX, engine.PlayerY, engine.PlayerZ));
+        engine.CanSeePlayer = mob => Content.FindNpc(mob.DefId) is not { } npc
+            || HasLineOfSight(npc, mob.AggroPet && engine.Pet is { Stands: true } pet ? new Vector3(pet.X, pet.Y, pet.Z) : new Vector3(engine.PlayerX, engine.PlayerY, engine.PlayerZ));
         engine.MobCastStarted += (mob, spell, target) =>
         {
             Act(mob.DefId, AvatarAnimState.Cast);

@@ -251,10 +251,10 @@ public partial class GameplaySession
         (mob.Fleeing, mob.Cornered, mob.Shield, mob.Astray) = (v.Flees, v.Cornered, v.Shielded, v.Astray);
         if (v.Holder == 0 && v.Hp >= v.MaxHp) mob.PlayerDamage = 0;
         bool own = v.Holder != 0 && v.Holder == Online?.Id, before = mob.Aggroed && mob.Holder == null;
-        CombatEngine.Follow(mob, v.Holder == 0 ? null : own ? Combat : EngineOf(v.Holder), own);
+        CombatEngine.Follow(mob, v.Holder == 0 ? null : own ? Combat : EngineOf(v.Holder), own, v.OnPet);
         // Whoever it is after moves its timers.
         if (BotOf(v.Holder) is { } bot && !bot.Engine.Mobs.Contains(mob)) bot.Engine.AddMob(mob);
-        if (own && !before && mob.LocalDamage <= 0) ShowMessage($"{npc.Name} attacks you!", 4.0);
+        if (own && !v.OnPet && !before && mob.LocalDamage <= 0) ShowMessage($"{npc.Name} attacks you!", 4.0);
         if (Target == npc) UpdateTargetFrame();
     }
 
@@ -341,7 +341,7 @@ public partial class GameplaySession
     {
         if (!IsShared || Online is not { } net || !HasCreatures) return;
         double then = Clock - _serverAhead - CreatureDelay * 1000;
-        foreach (var track in _tracks.Values) if (track.Npc.IsAlive) Follow(track, then);
+        foreach (var track in _tracks.Values) if (track.Npc.IsAlive && !ServesHere(track.Npc)) Follow(track, then);
         TickBodies(dt);
         bool standing = Combat.CanFight && _reviveTimer <= 0f;
         if (standing == _standing) return;
@@ -414,14 +414,16 @@ public partial class GameplaySession
         private void Tell(Msg kind, CombatMob mob, Action<BinaryWriter>? body = null) => game.Tell(kind, mob, body, bot);
         private bool TellFoe(CombatMob mob, DuelBlow blow, Action<BinaryWriter> body) => bot == 0 && game.TellFoe(mob, blow, body);
 
-        void IFarFights.Hit(CombatMob mob, int amount, bool melee)
+        void IFarFights.Hit(CombatMob mob, int amount, bool melee, bool pet)
         {
-            if (!TellFoe(mob, DuelBlow.Hit, w => { w.Write(amount); w.Write(melee); })) Tell(Msg.Hit, mob, w => { w.Write(amount); w.Write(melee); });
+            if (!TellFoe(mob, DuelBlow.Hit, w => { w.Write(amount); w.Write(melee); })) Tell(Msg.Hit, mob, w => { w.Write(amount); w.Write(melee); w.Write(pet); });
         }
-        void IFarFights.Anger(CombatMob mob, float threat) => Tell(Msg.Anger, mob, w => w.Write(threat));
-        void IFarFights.Taunt(CombatMob mob) => Tell(Msg.Taunt, mob);
+        void IFarFights.Anger(CombatMob mob, float threat, bool pet) => Tell(Msg.Anger, mob, w => { w.Write(threat); w.Write(pet); });
+        void IFarFights.Taunt(CombatMob mob, bool pet) => Tell(Msg.Taunt, mob, w => w.Write(pet));
         void IFarFights.Evade(CombatMob mob, float less) => Tell(Msg.Evade, mob, w => w.Write(less));
-        void IFarFights.Forget(CombatMob mob) => Tell(Msg.Forget, mob);
+        void IFarFights.Forget(CombatMob mob, bool pet) => Tell(Msg.Forget, mob, w => w.Write(pet));
+        void IFarFights.Wound(CombatMob mob, int amount) => Tell(Msg.Wound, mob, w => w.Write(amount));
+        void IFarFights.Uncharm(CombatMob mob) => Tell(Msg.Uncharm, mob);
         void IFarFights.Banish(CombatMob mob) => Tell(Msg.Banish, mob);
         void IFarFights.Enchant(CombatMob mob, ActiveEffect effect, bool own)
         {

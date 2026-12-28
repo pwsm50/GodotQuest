@@ -127,7 +127,7 @@ internal sealed class Workshop
         foreach(var bag in bags)
         for(int i=0;i<bag.Slots.Length;i++)
         {
-            if(bag.Slots[i] is not {} stack || stack==holder || stack.Contents().Any()) continue;
+            if(bag.Slots[i] is not {} stack || stack==holder || stack.Contents().Any() || pack.IsLocked(bag,i)) continue;
             int n=Math.Min(stack.Count,needs.GetValueOrDefault(stack.Id));
             if(n<=0) continue;
             picks.Add((bag,i,n));

@@ -3,6 +3,7 @@ using System.Text.Json.Serialization;
 using CampCheck.Game.Characters;
 using CampCheck.Game.Combat;
 using CampCheck.Game.Content;
+using CampCheck.Game.Items;
 using Godot;
 
 namespace CampCheck;
@@ -61,7 +62,7 @@ internal sealed class WorldSave
         /// <summary>Missing in older saves, which leaves the mob at full mana.</summary>
         public int? Mana { get; set; }
         public int? Stamina { get; set; }
-        /// <summary>What a shadowed man holds. Missing in older saves and for creatures that do not show theirs.</summary>
+        /// <summary>What it carries, so that it holds the same after loading. Missing in older saves and for empty hands.</summary>
         public int? LootSeed { get; set; }
         public float EffectTimer { get; set; }
         public ActiveEffect[]? Effects { get; set; }
@@ -158,7 +159,7 @@ public partial class GameplaySession
                 ReturnTo = npc.IsAlive ? CaptureReturn(npc,mob?.Aggroed==true) : null,
                 Protected = mob?.DebugUnkillable == true,
                 Mana = mob?.Mana < mob?.MaxMana ? mob?.Mana : null, Stamina = mob?.Stamina < mob?.MaxStamina ? mob?.Stamina : null,
-                LootSeed = npc.IsAlive && Shadowman.Is(npc.Def) ? npc.LootSeed : null,
+                LootSeed = npc.IsAlive && LootTables.InHands(_world.ZoneCode, npc) != null ? npc.LootSeed : null,
                 AttackTimer = mob?.AttackTimer ?? 0, EffectTimer = mob?.EffectTickAccum ?? 0,
                 Effects = mob?.Effects.Count > 0 ? mob.Effects.Select(e=>e.Clone()).ToArray() : null
             };

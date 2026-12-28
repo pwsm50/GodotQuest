@@ -70,8 +70,8 @@ public sealed class ActiveEffect
     public bool SeesInvisible { get; set; }
     /// <summary>Animals do not notice the character.</summary>
     public bool HidesFromAnimals { get; set; }
-    /// <summary>Night vision.</summary>
-    public bool SeesInDark { get; set; }
+    /// <summary>How well the character sees in the dark while this lasts.</summary>
+    public NightSight NightSight { get; set; }
     /// <summary>Damage from spells this still soaks up before it breaks.</summary>
     public int SpellRune { get; set; }
     public int CurseCounters { get; set; }
@@ -159,7 +159,7 @@ public sealed class ActiveEffect
         IsLevitating = IsLevitating,
         SeesInvisible = SeesInvisible,
         HidesFromAnimals = HidesFromAnimals,
-        SeesInDark = SeesInDark,
+        NightSight = NightSight,
         SpellRune = SpellRune,
         CurseCounters = CurseCounters,
         ArcheryPct = ArcheryPct,
@@ -368,7 +368,17 @@ public sealed class CharacterState
     public bool IsLevitating => _effects.Any(e => e.IsLevitating);
     public bool SeesInvisible => _effects.Any(e => e.SeesInvisible);
     public bool HidesFromAnimals => _effects.Any(e => e.HidesFromAnimals);
-    public bool SeesInDark => _effects.Any(e => e.SeesInDark);
+    /// <summary>The best of what the character's race, an illusion and all spells and items give.</summary>
+    public NightSight NightSight
+    {
+        get
+        {
+            var best = ClassicCharacterData.SightOf(Race);
+            if (FactionBook.RaceOf(IllusionRace) is { } shown && ClassicCharacterData.SightOf(shown) is var borrowed && borrowed > best) best = borrowed;
+            foreach (var effect in _effects) if (effect.NightSight > best) best = effect.NightSight;
+            return best;
+        }
+    }
     /// <summary>Extra damage of arrows from spells, in percent.</summary>
     public int ArcheryPct => _effects.Sum(e => e.ArcheryPct);
     public int CastingSkillBonus => _effects.Sum(e => e.CastingSkill);
@@ -719,6 +729,9 @@ public sealed class CharacterState
         // A trade that is still open does not go to the corpse. It is returned.
         (Inventory.Offer, Inventory.OfferCopper, Inventory.Sealed) = (corpse.Pack.Offer, corpse.Pack.OfferCopper, corpse.Pack.Sealed);
         corpse.Pack.CloseOffer();
+        // So do the prices of a trader and the coins for something just bought.
+        (Inventory.Prices, Inventory.Pledge) = (corpse.Pack.Prices, corpse.Pack.Pledge);
+        (corpse.Pack.Prices, corpse.Pack.Pledge, corpse.Pack.OnSale) = (null, 0, false);
         foreach (EquipSlot slot in corpse.Gear.Keys) TakeOff(slot);
         GearChanged();
     }

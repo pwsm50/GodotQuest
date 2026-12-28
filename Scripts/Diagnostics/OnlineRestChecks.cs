@@ -24,7 +24,7 @@ internal static class OnlineRestChecks
             .MaxBy(n => game.MobOf(n)!.MaxHp)!;
         var mob = game.MobOf(npc)!;
         void Ask(Msg kind, Action<BinaryWriter> body) => friend.Tell(kind, w => { w.Write(npc.Number); body(w); });
-        void Hit(int amount) => Ask(Msg.Hit, w => { w.Write(amount); w.Write(false); });
+        void Hit(int amount) => Ask(Msg.Hit, w => { w.Write(amount); w.Write(false); w.Write(false); });
 
         walk(At(npc) + new Vector3(3, 0, 0));
         player.TeleportTo(At(npc) + new Vector3(-4, .1f, 0));

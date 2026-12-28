@@ -1,5 +1,6 @@
 using CampCheck.Game;
 using CampCheck.Game.Characters;
+using CampCheck.Game.Combat;
 using CampCheck.Game.Items;
 
 namespace CampCheck.Diagnostics;
@@ -60,5 +61,47 @@ internal static class ItemRuleChecks
         who.Expire();
         check(who.GetEquippedItem(EquipSlot.MainHand)==null && Held(who,shadow)==0 && Held(who,bag)==0 && Held(who,dagger)==1 && who.Inventory.AllIds().Count(i=>i=="bone_chip")==3 && who.Vault.Own.Slots[0]==null,
             "after a long absence No Rent items are gone, and what was in their bags is kept");
+        Reagents(check,Someone);
+    }
+
+    private static void Reagents(Action<bool,string> check,Func<RaceId,ClassId,DeityId?,CharacterState> someone)
+    {
+        check(SpellReagents.All.Count>180 && SpellReagents.All.Keys.All(id=>ClassSpells.Get(id)!=null),$"{SpellReagents.All.Count} spells know their reagents");
+        AbilityDef bones=AbilityDatabase.All.First(a=>a.Name=="Bone Walk" && a.ClassName=="NECROMANCER"),dead=AbilityDatabase.All.First(a=>a.Name=="Banshee Aura");
+        check(SpellReagents.Line(bones)=="Uses up Bone Chips" && SpellReagents.Line(dead)=="Needs Pearl",$"tooltips name them ({SpellReagents.Line(bones)}, {SpellReagents.Line(dead)})");
+        var mage=someone(RaceId.Human,ClassId.Necromancer,null);
+        mage.SetLevel(60);
+        SkillDatabase.SetAllSkillsToCap(mage);
+        mage.LearnAbility(bones.Id);
+        mage.RestoreAll();
+        var engine=new CombatEngine(mage,5){NeedsReagents=true};
+        string last="";
+        engine.Message+=m=>last=m;
+        check(!engine.TryUseAbility(bones.Id) && last=="Bone Walk needs Bone Chips." && !engine.IsAbilityReady(bones.Id,out _),$"without bone chips there is no pet ({last})");
+        mage.Inventory.Store("bone_chip",3);
+        int Chips()=>mage.Inventory.AllIds().Count(i=>i=="bone_chip");
+        bool Cast()
+        {
+            for(int i=0;i<40 && !engine.TryUseAbility(bones.Id);i++) { Run(engine,2); mage.RestoreAll(); }
+            return engine.IsCasting;
+        }
+        check(Cast() && Chips()==3,"the cast begins with three chips");
+        engine.CancelCast();
+        check(Chips()==3,"and none is lost when it breaks off");
+        Run(engine,12);
+        check(Cast(),"the next cast begins");
+        Run(engine,20);
+        check(engine.Pet!=null && Chips()==2,$"and one is used up when it succeeds ({Chips()} left)");
+        Run(engine,20);
+        mage.RestoreAll();
+        Cast();
+        mage.Inventory.Take("bone_chip"); mage.Inventory.Take("bone_chip");
+        var pet=engine.Pet;
+        Run(engine,20);
+        check(engine.Pet==pet && last=="Bone Walk needs Bone Chips.","a spell fails when they are gone before it ends");
+        engine.NeedsReagents=false;
+        check(engine.IsAbilityReady(bones.Id,out _),"test players need none");
+
+        static void Run(CombatEngine engine,float seconds) { for(float t=0;t<seconds;t+=.1f) engine.Tick(.1f); }
     }
 }

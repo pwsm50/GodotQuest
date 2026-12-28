@@ -37,6 +37,9 @@ internal static class DroppedItems
         return Ids[eqItem];
     }
 
+    /// <summary>EverQuest's number of every item from the tables.</summary>
+    internal static IEnumerable<int> All { get { _ = ItemDatabase.All; return Ids.Keys.Order(); } }
+
     /// <summary>Like IdOf, but null for a number without an item.</summary>
     internal static string? FindId(int eqItem)
     {

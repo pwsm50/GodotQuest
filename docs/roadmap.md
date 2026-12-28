@@ -19,13 +19,13 @@ What EverQuest had, what this game has, and what is left to build. Written 2026-
 | Zones and creatures | 174 of 176 zones can be reached, 97 later zones have about 25,500 places to spawn | Little of it seen on screen yet. Pathfinding is being tested |
 | Mob combat | Classes, spells, fleeing, calling friends, raid bosses of every expansion | Creatures do not ride lifts |
 | Player combat | Melee, spells, stacking, resists, fizzles, resting | Skills start at their cap, no training. [Melee rules](reference/melee.md) |
-| Classes | 14 playable races, 15 classes, over 2,100 class spells to level 65 | Pets get bodies and orders now. [Class skills](reference/class-skills.md) and [alternate advancement](reference/alternate-advancement.md) work |
+| Classes | 14 playable races, 15 classes, over 2,100 class spells to level 65 | [Pets](reference/pets.md) with bodies and orders, charm. [Class skills](reference/class-skills.md) and [alternate advancement](reference/alternate-advancement.md) work |
 | Death | Items stay on a corpse, experience debt, bind points, resurrection, consent, falls and drowning | Little |
 | Items | About 26,900 items, loot, merchants, effects, bags | Some clicks do nothing |
 | Quests and factions | 5,548 quest scripts and 508 factions through Planes of Power | Nobody has played the scripted battles |
 | Tradeskills | Crafting window, stations, kits, foraging and fishing | Not played on screen |
 | Other people | Shared creatures, doors, quests, loot, groups, one raid, guilds, duels, trading, resurrection, gear and pets of others, test players | Not tried on two computers |
-| World feel | Day and night, weather, zone moods, water, lava, fires that light the dark, zone music and ambience | All races see alike in the dark |
+| World feel | Day and night, weather, zone moods, water, lava, fires that light the dark, zone music and ambience | Some lamps of the later zones are missing |
 
 ## Not gaps: Paul's choices
 
@@ -56,12 +56,9 @@ Do not "fix" these.
 
 | Gap | State | Size | From | Depends on |
 | --- | --- | --- | --- | --- |
-| **The player's pet.** It has no body in the world and no position. It fights by itself and appears only as text. Mob pets already have bodies. | in progress | L | Classic | None |
-| **Pet orders.** Attack, back off, follow, guard, sit, get lost, report health, and handing pets weapons. The engine has attack and follow, but nothing in the interface calls them. | in progress | M | Classic | Pet body |
-| **Charm.** A charmed creature stands still instead of fighting for you. | in progress | M | Classic | Pet body and orders |
+| **Weapons for charmed creatures.** They keep what they have. | missing | S | Classic | None |
 | **Learning spells from scrolls.** Levels 1 to 20 are learned for free, and scrolls cannot be scribed. | stand-in | M | Classic | None |
-| **Reagents.** Spells do not use up their components. | missing | S | Classic | Reagents on merchants |
-| **Spells for pets.** Summon Companion, Tiny Companion, Sight Graft, Rage of Zomm and others wait for pets with a body. Familiars give their effects without the creature. See [class spells](reference/class-spells.md#not-in-the-game). | in progress | S | Classic, Kunark on | Pets with a body |
+| **Spells for pets.** Summon Companion, Tiny Companion, Sight Graft, Rage of Zomm and others are being added. Familiars give their effects without the creature. See [class spells](reference/class-spells.md#not-in-the-game). | in progress | S | Classic, Kunark on | Pets with a body |
 | **Buff limit.** Any number can be active. EverQuest allowed 15. | missing | S | Classic | Paul's taste |
 | **Specialization** of casting skills. | missing | S | Classic | Skill training |
 | **Group travel spells** take real players along, but not test players. | partial | S | Classic | None |
@@ -72,7 +69,6 @@ Do not "fix" these.
 | --- | --- | --- | --- | --- |
 | **Resurrection sickness.** See [experience and death](reference/experience-and-death.md). | missing | S | Classic | None |
 | **Camping out.** `/camp` is instant. EverQuest made you sit for 30 seconds. | stand-in | S | Classic | None |
-| **Autorun and `/follow`.** | missing | S | Classic | None |
 
 ## 4. Creatures and zones
 
@@ -81,9 +77,7 @@ Do not "fix" these.
 | **Pathfinding.** Creatures steer around things, follow your trail and in the end walk through obstacles. | in progress | L | Classic | Navigation data per zone |
 | **Boats that sail.** A click moves you to the next pier. See [zone lines](reference/zone-lines.md#where-the-game-differs). | in progress | L | Classic | Riding a moving object across zones |
 | **Creatures on lifts.** | missing | M | Classic | Pathfinding |
-| **Ground items** all look like a small bag. | stand-in | S | Classic | None |
 | **Eleven zone line volumes** lead nowhere. | partial | S | Classic | A source |
-| **Townspeople** do not wear robes or hold weapons from the item data. | partial | S | Classic | None |
 | **First look on screen** at the zones, raids, mob abilities and quests. They were checked mostly without a display. | partial | L | Classic | Paul's PC |
 
 ## 5. Items, money and tradeskills
@@ -92,7 +86,7 @@ Do not "fix" these.
 | --- | --- | --- | --- | --- |
 | **Merchants that keep what you sell** and run out of limited goods. | missing | S | Classic | None |
 | **Books and notes** cannot be read. | missing | S | Classic | The texts |
-| **Bane damage and focus effects** of range, reagents and resistance do nothing. | missing | S | Velious on | None |
+| **Bane damage and focus effects** of range and resistance do nothing. | missing | S | Velious on | None |
 | **Items on hotbars, and 128 items whose spell is missing.** See [item catalog](reference/item-catalog.md#known-gaps). | partial | M | Classic | Matching spells |
 
 ## 6. Quests, epics and raids
@@ -110,10 +104,9 @@ Do not "fix" these.
 
 | Gap | State | Size | From | Depends on |
 | --- | --- | --- | --- | --- |
-| **Button sounds.** | missing | M | Classic | None |
-| **Night vision and lamps.** All races see alike in the dark, and lamps without a flame give no light. Torches and fires do. | partial | M | Classic | None |
-| **Everyday commands.** `/pet`, `/follow`, `/split`, `/inspect`, `/played`, `/surname`, `/yell` and social emotes such as `/wave`. | missing | M | Classic | Pets for `/pet` |
-| **18 skill icons.** See [TODO.md](../TODO.md). | partial | S | Classic | Paul picks icons |
+| **Missing objects in later zones.** About 5,900 lamps, torches and braziers of Luclin and the Planes of Power, and some other objects, are left out when the zones are prepared. See [fire](reference/fire.md). | partial | M | Luclin on | The extractor |
+| **Carried light.** Lightstones and similar items give no light. Torches do. | missing | S | Classic | None |
+| **Everyday commands.** `/split`, `/inspect` and social emotes work, see [social](reference/social.md). `/played`, `/surname` and `/yell` are missing. | partial | S | Classic | None |
 
 ## 8. Online play
 
@@ -125,7 +118,7 @@ Done: the headless server, accounts, the server list, shared creatures, doors, c
 | --- | --- | --- | --- |
 | **A first evening on two computers.** The setup file and the hosting script were tried on one PC. Joining from another computer, the router, the firewall rule and starting with Windows were not. | in progress | S | Paul's laptop |
 | **More than one raid at a time.** | missing | S | None |
-| **Friends, ignore, away, looking for group and zone chat.** | missing | S | None |
+| **Away, looking for group and zone chat.** Friends and ignoring work. | partial | S | None |
 | **Player killing** through the Priest of Discord. Duels work. | missing | M | None |
 | **Languages.** Everyone understands everything. | missing | S | None |
 | **Server list with status**, reconnecting after a drop, ban. | missing | S | None |
@@ -137,7 +130,7 @@ Zones, travel, races, levels, spells, recipes, merchants, creatures, loot and qu
 | Expansion | Still missing | Size |
 | --- | --- | --- |
 | Kunark | The ships of the later zones are being built. Veksar has no creatures in any source | S |
-| Luclin | Player traders in the Bazaar are in progress. Beastlord creatures fight as shamans, and Vah Shir show no armor | L |
+| Luclin | Beastlord creatures fight as shamans, and Vah Shir show no armor | S |
 | Planes of Power | The Plane of War never opened and has no creatures | S |
 
 ## Paul's decisions
@@ -153,14 +146,13 @@ Made on 2026-12-27.
 
 ## Order to v1
 
-Being built now: pets and charm, pathfinding, sailing ships, and Bazaar traders. What nobody has started follows in the order Claude proposes. Paul has not ranked it.
 
 1. **Play it.** A first evening on two computers, then zones, raids, quests, crafting and epics on screen. Fix what breaks.
-2. **Skills and spells to learn.** Skills that start low and rise, training with guild masters, specialization, scribing scrolls, reagents.
+2. **Skills and spells to learn.** Skills that start low and rise, training with guild masters, specialization, scribing scrolls.
 3. **Items with rules.** Items on hotbars, merchants that keep goods, books.
 4. **Living creatures.** Riding lifts, scripted battles with everyone taking part.
-5. **Everyday comfort.** Commands, social emotes, friends and ignore, autorun and follow, button sounds, server status and reconnecting.
-6. **The rest.** Night vision, player killing, languages, several raids, resurrection sickness and the small rows above.
+5. **Everyday comfort.** The remaining commands, server status and reconnecting.
+6. **The rest.** Player killing, languages, several raids, resurrection sickness and the small rows above.
 
 **Rule for all steps:** follow the rules for new code in [online-play.md](online-play.md), so that a server can run it without a screen.
 
