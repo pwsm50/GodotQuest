@@ -25,11 +25,11 @@ Fullscreen, V-Sync, field of view, brightness, interface size and frame cap are 
 
 `WorldEffects` is what the player chose. `ZoneSky.Effects.cs` applies it to the zone on screen, also behind character select. The moods of the zones stay as they are: the effects only add to them.
 
-- **Bloom:** Godot's glow, from a brightness of 1.5 on. Sand and snow at noon stay below that; fires, the sun and glints are above.
-- **Sun Rays** (`sun_rays.gdshader`): each pixel looks along the way to the sun on the screen and gathers the open sky it finds. Clouds before the sun dim them, by the same function that draws the clouds (`clouds.gdshaderinc`). The moon has faint ones. Zones with a closed sky show no sun, so they have none, and there are none under water. With the sun behind the camera nothing is drawn.
+- **Bloom:** Godot's glow. How bright something has to be follows the hour (`Dazzling`): by day 1.5, so that sand and snow stay below it, at night and in dungeons 0.7, so that torches are above.
+- **Sun Rays** (`sun_rays.gdshader`): each pixel looks along the way to the sun on the screen and gathers the open sky it finds. Things close by get little, because no lit air lies before them. Clouds before the sun dim them, by the same function that draws the clouds (`clouds.gdshaderinc`). The moon has faint ones. Zones with a closed sky show no sun, so they have none, and there are none under water. With the sun behind the camera nothing is drawn.
 - **Contact Shading:** Godot's SSAO. **Bounced Light:** SSIL.
-- **Light in the Air:** Godot's volumetric fog, so thin that it hides nothing. Fires glow in it, and the sun throws shafts where something shades it. It covers the sky as well, or far trees would stand out from the sky in the color of the air. The sun and the moon count only at 0.3, because they light all of the air at once.
-- **Water Reflections:** the water shader follows the mirrored ray through the picture. It mirrors only what is on the screen; elsewhere the sky shows as before. Not on waterfalls, lava or slime. The global shader value `water_mirror` turns it off.
+- **Light in the Air:** Godot's volumetric fog, so thin that it hides nothing. Fires glow in it, and the sun throws shafts where something shades it. It covers the sky as well, or far trees would stand out from the sky in the color of the air. The sun and the moon count only at 0.12, because they light all of the air at once.
+- **Water Reflections:** the water shader follows the mirrored ray through the picture. It mirrors only what is on the screen. Past the border the blurred color of the border goes on, and otherwise the sky shows as before. Not on waterfalls, lava or slime. The global shader value `water_mirror` turns it off.
 - **Rich Colors:** saturation 1.12, contrast 1.04.
 
 ## Cost
