@@ -36,6 +36,7 @@ These matter now, for everything added before the work is done.
 7. **Use stable names.** Creatures by `SpawnedNpc.Id`, doors, items and spells by their ids. Never a list position or a node.
 8. **No new static state about the current zone or character.** The server runs several zones in one program.
 9. **New save fields are optional**, so older saves load.
+10. **Items and coins cross once.** Whatever goes from the server to a player goes through `Owe`, and from a player to the server through `GiveAway`. See [items and coins exist once](reference/duplication.md).
 
 ## Pieces
 
@@ -54,7 +55,7 @@ These matter now, for everything added before the work is done.
 
 ## Saves
 
-- The server keeps `server.json`, `accounts.json`, `characters` and `zones` in its own folder. It writes a new file first and keeps the previous one as `.bak`.
+- The server keeps `server.json`, `accounts.json`, `characters`, `ledgers` and `zones` in its own folder. It writes a new file first and keeps the previous one as `.bak`.
 - Each character carries the id of its world. The server refuses all others, and new ones must start at level 1. Playing online never writes to the folders of the private world.
 
 ## EverQuest files

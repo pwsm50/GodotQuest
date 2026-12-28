@@ -98,6 +98,7 @@ Type these in the server window:
 | `zones` | The zones in use |
 | `settings` | Opens the page with the expansions and the rule for player killing |
 | `expansions kunark` | The same without the page. `expansions` alone shows what is open |
+| `debug name` | Gives an account, or whoever plays that character, the debug tools, or takes them back. `debug` alone lists who has them. Nobody else can use them on a server |
 | `killing off`, `killing choice` or `killing everyone` | Whom players can attack without a duel, see [player killing](reference/player-killing.md). The page has it too |
 | `killing teams race`, `killing teams deity`, `killing teams off` | Teams, off by default. The page has it too |
 | `killing items on`, `killing items off` | Whether the killer may take one item, off by default. The page has it too |
@@ -109,7 +110,7 @@ Type these in the server window:
 | `duckdns name token` | Keeps a DuckDNS name pointing at this server |
 | `help` | All of these |
 
-Always end the server with `stop`. If the laptop loses power, players lose at most the last 15 seconds, and the creatures at most the last 2 minutes.
+Always end the server with `stop`. If the laptop loses power, players lose at most the last 15 seconds, and the creatures at most the last 2 minutes. Items that were traded, sold or dropped are never lost or doubled, see [items and coins exist once](reference/duplication.md).
 
 A ban also stops new accounts from the same internet address. From another one, whoever still has the server code could make a new account. Type `newcode` after a ban to prevent that. Existing players keep playing and need no new code, but the next setup file has to have it.
 

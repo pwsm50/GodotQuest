@@ -151,9 +151,14 @@ internal sealed partial class GameServer : Node
         if (!_door.IsCompleted && now < _stopAt + 6) return;
         _stopAt = null;
         SetProcess(false);
-        CloseZones();
-        _page?.Dispose();
-        _host.Destroy();
+        // A file that cannot be written must not keep the server from ending.
+        try
+        {
+            CloseZones();
+            _page?.Dispose();
+            _host.Destroy();
+        }
+        catch (Exception ex) { GD.PushError("Stopping went wrong: " + ex); }
         Log("The server has stopped.");
         Stopped?.Invoke(_ending);
     }

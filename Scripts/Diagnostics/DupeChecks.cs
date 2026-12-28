@@ -346,6 +346,17 @@ internal static class DupeChecks
         await Wait(.05);
         await CrashNow();
         Check(Lying(plain[2]) == ground - 1 && Has(plain[2]) == 1, $"what was picked up before a crash is in the bags and not on the ground ({Lying(plain[2])}, {Has(plain[2])})");
+        if (Game().Content.Npcs.FirstOrDefault(n => n.IsAlive && n is { IsRemote: true, Number: > 0 } && n.Def.IsAttackable && n.Def.Point is not { RespawnSeconds: < 300 }) is { } prey)
+        {
+            string slain = prey.Id;
+            friend.Move(new((uint)Time.GetTicksMsec(), prey.WorldX + 1, prey.WorldY, prey.WorldZ, 0, (byte)AvatarAnimState.Idle, 80));
+            await Wait(.3);
+            friend.Tell(Msg.Hit, w => { w.Write(prey.Number); w.Write(1_000_000); w.Write(false); w.Write(false); w.Write(false); });
+            await Until(() => !prey.IsAlive, "the death of a creature", 5);
+            await Wait(1.3);
+            await CrashNow();
+            Check(Game().Content.Npcs.First(n => n.Id == slain).IsAlive == false, "a creature that was dead when the server crashed does not come back with its loot");
+        }
         Game().Settings.ConfirmDrop = asks;
         Game().Sheet.Close();
 

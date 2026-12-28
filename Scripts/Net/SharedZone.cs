@@ -107,7 +107,7 @@ internal sealed partial class SharedZone : IZoneEar
     private const double ShelfSeconds = 1;
     private double _shelfIn;
 
-    /// <summary>After something here has gone from hand to hand. Merchants can wait a moment, because players sell many things in a row.</summary>
+    /// <summary>After something here has gone from hand to hand. Merchants and deaths can wait a moment, because they often come in a row.</summary>
     internal void SaveChanged(double dt)
     {
         if (_shelfIn > 0 && (_shelfIn -= dt) <= 0) _game.Changed = true;
@@ -625,6 +625,8 @@ internal sealed partial class SharedZone : IZoneEar
 
     public void Died(SpawnedNpc npc, IReadOnlyDictionary<ushort, int> damage)
     {
+        // A server that crashes must not bring it back with its loot. Several often die in a row, so this waits a moment.
+        if (_shelfIn <= 0) _shelfIn = ShelfSeconds;
         if (npc.Number == 0) return;
         // Friends of whoever hurt it share the experience if they are near, or did something themselves.
         var at = new Vector3(npc.WorldX, npc.WorldY, npc.WorldZ);

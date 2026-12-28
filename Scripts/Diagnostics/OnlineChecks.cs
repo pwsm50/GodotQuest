@@ -674,9 +674,10 @@ internal static class OnlineChecks
         finally
         {
             GD.Print($"ONLINE {failures} failures");
+            // First, so that nothing below can leave it running.
+            if (server is { HasExited: false }) server.Kill();
             friend?.Close();
             app.StopSaving();
-            if (server is { HasExited: false }) server.Kill();
             CharacterSave.TestFolder = null;
             folder.Delete(true);
         }

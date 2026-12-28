@@ -33,6 +33,7 @@ Everyone sees the [pets](pets.md) of all players walk and fight.
 - The world stands still behind a window, and the game tries again every few seconds for up to 3 minutes. **Log Out** stops that. No password is needed. The zone then loads again, with the player where they were.
 - The server keeps the place in the group and raid for 4 minutes. The others read that somebody has lost the connection, and see "Disconnected" in the group window. The rest of the zone goes on without them: creatures let go, trades and duels end, and test players leave.
 - It works too when the server starts again after a crash, but groups are gone then.
+- What was changing hands at that moment is there [exactly once](duplication.md).
 - Whoever is sent away, banned, or logs in on another computer is not brought back.
 - A lost connection is noticed after 10 seconds to a minute.
 
