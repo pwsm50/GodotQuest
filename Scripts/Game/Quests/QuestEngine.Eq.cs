@@ -1,3 +1,4 @@
+using CampCheck.Game.Combat;
 using CampCheck.Game.Content;
 using MoonSharp.Interpreter;
 
@@ -116,7 +117,7 @@ internal sealed partial class QuestEngine
             case "set_proximity":
                 if (_current != null) _current.Watch = (a.Float(0), a.Float(1), a.Float(2), a.Float(3), a.Float(4, float.MinValue), a.Float(5, float.MaxValue));
                 return Nothing;
-            case "clear_proximity": if (_current != null) { _current.Watch = null; _current.Inside = false; } return Nothing;
+            case "clear_proximity": if (_current != null) { _current.Watch = null; _current.Inside.Clear(); } return Nothing;
             case "enable_proximity_say": if (_current != null) _current.WatchHears = true; return Nothing;
             case "disable_proximity_say": if (_current != null) _current.WatchHears = false; return Nothing;
 
@@ -184,7 +185,12 @@ internal sealed partial class QuestEngine
             case "is_content_flag_enabled": return DynValue.NewBoolean(a.Text(0) != "Classic_OldWorldDrops");
         }
         if (name.StartsWith("is_current_expansion_", StringComparison.Ordinal)) return DynValue.NewBoolean(EraOf(name) == Expansions.Open);
-        if (name.StartsWith("is_", StringComparison.Ordinal) && name.EndsWith("_enabled", StringComparison.Ordinal)) return DynValue.NewBoolean(Expansions.Has(EraOf(name)));
+        if (name.StartsWith("is_", StringComparison.Ordinal) && name.EndsWith("_enabled", StringComparison.Ordinal)) 
+        {
+            // Nagafen and Vox send people away since the patch of 22 June 2000, half a year before Velious, which their scripts wait for.
+            int era = EraOf(name);
+            return DynValue.NewBoolean(Expansions.Has(_current != null && RaidMobs.Find(_current.Type)?.PicksFights == true ? Math.Min(era, Expansions.Kunark) : era));
+        }
         return null;
     }
 

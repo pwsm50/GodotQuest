@@ -152,6 +152,7 @@ internal static class BotFightChecks
                 var t=Fight(made,600);
                 GD.Print($"BOTS info {Expansions.Names[open]}, {order} against {entry.Label} (level {made[0].Def.Level} {made[0].MaxHp} hp): {Tell(t)}, left {t.Left} hp, {clock.Elapsed.TotalMilliseconds/(t.Seconds*10):0.00} ms per tick");
                 Check(t.Damage.Values.Sum()>0,$"{name} is fought");
+                GD.Print("BOTS info hands: "+string.Join(" | ",game.TestPlayers.Where(b=>SummonGear.Fights(b.State.Class)).DistinctBy(b=>b.State.Class).Select(b=>$"{b.State.ClassName} {b.State.GetEquippedItem(EquipSlot.MainHand)?.Name} + {b.State.GetEquippedItem(EquipSlot.OffHand)?.Name}")));
                 foreach(var m in made.Where(m=>m.IsAlive)) game.RemoveForTest(m);
                 game.ChatInput("/bot clear");
                 game.Character.RestoreAll();

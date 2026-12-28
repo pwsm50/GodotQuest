@@ -39,7 +39,7 @@ Order of preference: file, patch and capture first, then posts, then TAKP, then 
 | Death touch, called with the victim's name | posts 11901, 15217, 16997, 20334. The file says magic resist and range 250; TAKP says unresistable and range 1,000 | Yes, see below |
 | Rampage and flurry | patch, 8 December 2000, calls them "new skills" | **No** |
 | Enrage | No mention found before 2001. TAKP and the 2006 guide give it to Sky bosses | Sky only, marked later |
-| Dragons refuse players over level 52 | patch, 22 June 2000 | **No**, after this version |
+| Dragons refuse players over level 52 | patch, 22 June 2000 | Yes, once Kunark is open |
 
 ### Death touch
 

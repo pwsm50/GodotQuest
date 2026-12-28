@@ -35,6 +35,7 @@ public partial class GameplaySession
         engine.CanSeePlayer = mob => Content.FindNpc(mob.DefId) is not { } npc
             || HasLineOfSight(npc, mob.AggroPet && engine.Pet is { Stands: true } pet ? new Vector3(pet.X, pet.Y, pet.Z) : new Vector3(engine.PlayerX, engine.PlayerY, engine.PlayerZ));
         engine.HasClearPath = (x, y, z, mob) => HasClearPath(new Vector3(x, y, z), mob);
+        engine.IsOpen = (from, to) => HasClearPath(new Vector3(from.X, from.Y, from.Z), new Vector3(to.X, to.Y, to.Z), PersonMeters);
         engine.MobCastStarted += (mob, spell, target) =>
         {
             Act(mob.DefId, AvatarAnimState.Cast);

@@ -105,6 +105,12 @@ internal sealed partial class SharedZone : IZoneEar
 
     // ------------------------------------------------------------------------------------------------ players
 
+    /// <summary>Somebody here has a new level.</summary>
+    internal void Grown(ushort id, int level)
+    {
+        if (_game.Fighters.GetValueOrDefault(id)?.Engine.Player is { } body && body.Level != level) body.SetLevel(Math.Clamp(level, 1, ClassicLeveling.LastLevel));
+    }
+
     internal void Join(ushort id, PlayerLook look, PlayerMove at)
     {
         Empty = 0;
@@ -256,9 +262,10 @@ internal sealed partial class SharedZone : IZoneEar
             case Msg.CastPhase:
                 int spell = r.ReadInt32();
                 var phase = (CastPhase)r.ReadByte();
+                var area = AreaCast.Read(r);
                 if (!holds || !Enum.IsDefined(phase)) break;
                 _game.ServeCast(npc, mob, spell, phase);
-                All(Msg.Cast, w => { w.Write(number); w.Write(spell); w.Write((byte)phase); }, but: id);
+                All(Msg.Cast, w => { w.Write(number); w.Write(spell); w.Write((byte)phase); AreaCast.Write(w, area); }, but: id);
                 break;
             case Msg.CallPet:
                 if (holds) _game.ServePet(mob, r.ReadShort());
@@ -564,7 +571,7 @@ internal sealed partial class SharedZone : IZoneEar
 
     public void Cast(SpawnedNpc npc, int spell, CastPhase phase)
     {
-        if (npc.Number != 0) All(Msg.Cast, w => { w.Write(npc.Number); w.Write(spell); w.Write((byte)phase); });
+        if (npc.Number != 0) All(Msg.Cast, w => { w.Write(npc.Number); w.Write(spell); w.Write((byte)phase); AreaCast.Write(w, null); });
     }
 
     public void Landed(SpawnedNpc npc, string spell)

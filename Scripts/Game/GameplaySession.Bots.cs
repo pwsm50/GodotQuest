@@ -50,6 +50,9 @@ public partial class GameplaySession
         public float Think,Talk,Roam,Revive;
         public int LastLine=-1;
         public bool SingsForBattle;
+        /// <summary>Their usual weapons, while they hold others against a creature that feels nothing else, and that creature.</summary>
+        public (string? Main,string? Off)? Laid;
+        public string ArmedFor="";
         public ClassId Class=>State.Class;
         public bool Up=>State.IsAlive;
         // What the server knows of them.

@@ -58,6 +58,21 @@ internal static class SummonGear
         foreach (EquipSlot slot in Open) Fill(state, slot, choice);
     }
 
+    /// <summary>Weapons that hurt a creature which feels nothing else. False when the open expansions have none for this character.</summary>
+    internal static bool ArmAgainst(CharacterState state, CombatMob mob)
+    {
+        if (!ForClass.TryGetValue(state.Class, out var all)) return false;
+        int era = state.Level > ClassicLevel ? Expansions.Open : Expansions.Classic;
+        var bane = all.Where(s => s.Era <= era && s.Item.IsWeapon && s.Item.Bane.Amount > 0 && CombatEngine.IsBane(s.Item, mob) && state.NotFor(s.Item) == null).Select(s => s.Item)
+            .OrderByDescending(i => (i.WeaponDamage + i.Bane.Amount) / (float)Math.Max(10, i.WeaponDelay)).ThenBy(i => i.Id).ToArray();
+        // One for each hand, or else one for both.
+        if ((bane.FirstOrDefault(i => Holds(state, i) && !i.IsTwoHanded) ?? bane.FirstOrDefault(i => i.Fits(EquipSlot.MainHand) && !i.IsTwoHanded) ?? bane.FirstOrDefault(i => i.Fits(EquipSlot.MainHand))) is not { } main) return false;
+        if (main.IsTwoHanded) state.Unequip(EquipSlot.OffHand);
+        if (!state.Equip(main.Id, EquipSlot.MainHand)) return false;
+        if (!main.IsTwoHanded && bane.FirstOrDefault(i => !i.IsTwoHanded && state.CannotEquip(i, EquipSlot.OffHand) == null) is { } off) state.Equip(off.Id, EquipSlot.OffHand);
+        return true;
+    }
+
     /// <summary>Whether it is a weapon that this class fights with. A rogue stabs.</summary>
     private static bool Holds(CharacterState state, ItemDef item) => item.WeaponDamage > 0 && item.Fits(EquipSlot.MainHand)
         && (state.Class != ClassId.Rogue || SkillDatabase.CombatSkillForWeapon(item) == SkillDatabase.OneHandPiercing);

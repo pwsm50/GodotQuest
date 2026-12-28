@@ -161,7 +161,7 @@ public partial class GameplaySession
             float away=at.DistanceTo(band.Camp);
             if(away>(npc.Def.IsRaidBoss ? BossReach : BotRadius) || Math.Abs(at.Y-band.Camp.Y)>5f || band.Avoid.GetValueOrDefault(npc.Id)>_botClock) continue;
             if(!band.WithPlayer && npc==Target || !_combatMobs.TryGetValue(npc.Id,out var mob) || mob.Owner!=null || !mob.IsAlive ||
-                mob.Aggroed || mob.IsInvisible || mob.IsCharmed || mob.DebugUnkillable || mob.PlayerDamage>0) continue;
+                mob.Aggroed || mob.IsInvisible || mob.Profile.Has(MobSpecial.MeleeImmune) && mob.Profile.Has(MobSpecial.MagicImmune) || mob.IsCharmed || mob.DebugUnkillable || mob.PlayerDamage>0) continue;
             if(_bands.Any(other=>other!=band && other.Prey==npc)) continue;
             float score=away-npc.Def.Level*.5f;
             if(score>=bestScore || !HasLineOfSight(npc,band.Camp) && (band.Members[0].Up==false || !HasLineOfSight(npc,At(band.Members[0].Actor)))) continue;
@@ -319,6 +319,7 @@ public partial class GameplaySession
             return;
         }
         if(engine.IsAutoAttacking) engine.StopAutoAttack();
+        ChooseWeapons(b,null);
         // Mana for a resurrection comes first.
         if(b==_raiser) return;
         if(Heal(b,band) || Prepare(b,band)) band.Buffing=(b.Engine.ActiveCast?.CastTimeSeconds??0f)+1.5f;
@@ -356,6 +357,7 @@ public partial class GameplaySession
         if(away<=CasterMeters+1f && PullAbility(b,prey) is {} spell) Use(b,spell,prey);
         else if(away<=CombatEngine.MeleeRange(prey))
         {
+            ChooseWeapons(b,prey);
             b.Engine.SetTarget(prey);
             if(!b.Engine.IsAutoAttacking) b.Engine.StartAutoAttack();
         }
@@ -467,10 +469,30 @@ public partial class GameplaySession
         return false;
     }
 
+    /// <summary>Fighters take bane weapons against a creature that nothing else hurts, and their own again afterwards.</summary>
+    private static void ChooseWeapons(TestPlayer b,CombatMob? foe)
+    {
+        if(b.Gear==GearTier.Starter || !SummonGear.Fights(b.Class)) return;
+        string needs=foe!=null && foe.Profile.Has(MobSpecial.BaneOnly) ? foe.DefId : "";
+        if(needs==b.ArmedFor) return;
+        b.ArmedFor=needs;
+        if(b.Laid is {} usual)
+        {
+            b.State.Unequip(EquipSlot.OffHand);
+            if(usual.Main!=null) b.State.Equip(usual.Main,EquipSlot.MainHand);
+            if(usual.Off!=null) b.State.Equip(usual.Off,EquipSlot.OffHand);
+            b.Laid=null;
+        }
+        if(needs=="") return;
+        var held=(b.State.GetEquippedItem(EquipSlot.MainHand)?.Id,b.State.GetEquippedItem(EquipSlot.OffHand)?.Id);
+        if(SummonGear.ArmAgainst(b.State,foe!)) b.Laid=held;
+    }
+
     private void Attack(TestPlayer b,Band band,CombatMob foe)
     {
         var engine=b.Engine;
         if(IsTank(b.Class) && band.Tank!=b && engine.Target is {IsAlive:true,Aggroed:true,IsMezzed:false} own && own.Holder==engine) foe=own;
+        ChooseWeapons(b,foe);
         float away=Away(b,foe);
         bool mine=foe.Holder==engine,tanked=IsTank((foe.Holder??Combat).Player.Class);
         // Give the tank a moment to get hold of it.

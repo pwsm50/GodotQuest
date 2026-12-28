@@ -400,6 +400,11 @@ internal static class OnlineChecks
                 await OnlineRestChecks.Run(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until);
                 return failures == 0;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "banish")
+            {
+                await OnlineBanishChecks.Run(app, friend, form with { Account = "third" }, Tell, Check, Until);
+                return failures == 0;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "holds")
             {
                 await OnlineHoldChecks.Run(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until);
@@ -1783,7 +1788,15 @@ internal static class OnlineChecks
         int fell = 0;
         friend.Shared += (kind, _) => { if (kind == Msg.Died) fell++; };
         game.ChatInput("/bot hunt");
-        await Until(() => fell > 0, "a creature that the raid kills", 90);
+        // The camp follows the player, so go where there is something to hunt, and on if nothing comes of it.
+        for (int i = 0; i < 4 && fell == 0; i++)
+        {
+            var near = game.Content.Npcs.Where(n => n.IsRemote && n.IsAlive && n.Def.Kind == NpcKind.Mob && n.Def.IsAttackable && !n.Def.IsPeacefulGuard && n.Def.Level <= 20 && game.MobOf(n) is { Aggroed: false })
+                .Select(n => (Npc: n, Way: Room(app, new Vector3(n.WorldX, n.WorldY, n.WorldZ), 14)?.Way)).Where(n => n.Way != null).Skip(i).FirstOrDefault();
+            if (near.Npc != null) app.World.Player.TeleportTo(new Vector3(near.Npc.WorldX, near.Npc.WorldY + .1f, near.Npc.WorldZ) + near.Way!.Value * 10);
+            for (int wait = 0; wait < 100 && fell == 0; wait++) await Wait(.25);
+        }
+        await Until(() => fell > 0, "a creature that the raid kills", 5);
         await Wait(3);
         Check(Theirs().Count == GameplaySession.MostBots && game.Parties.Raiders.Count() == PartyRoster.MostRaiders && friend.Connected && app.Online!.Connected, "the raid hunts, the friend sees the kill, and nobody loses the connection");
         game.ChatInput("/bot hold");
