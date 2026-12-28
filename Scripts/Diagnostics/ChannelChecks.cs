@@ -70,6 +70,7 @@ internal static class ChannelChecks
         check(Shows(0, "late-Combat."), "and everything is as before");
         File.Delete(file);
         await Tidy(game, check, wait, file, Pick, picture);
+        await LookChecks.Run(game, check, wait, picture);
         while (chat.WindowCount > start) await Pick(chat.WindowCount - 1, "Filters", "Close window");
         File.Delete(file);
     }
@@ -99,11 +100,12 @@ internal static class ChannelChecks
         {
             void Send(InputEventMouse e, Vector2 at) { e.Position = e.GlobalPosition = game.GetViewport().GetFinalTransform() * at; Input.ParseInputEvent(e); Input.FlushBufferedEvents(); }
             Send(new InputEventMouseMotion(), from);
+            await wait(.3);
             await wait(.1);
             Send(new InputEventMouseButton { ButtonIndex = MouseButton.Left, ButtonMask = MouseButtonMask.Left, Pressed = true }, from);
             for (int i = 1; i <= 6; i++)
             {
-                await wait(.05);
+                await wait(.12);
                 Send(new InputEventMouseMotion { ButtonMask = MouseButtonMask.Left }, from.Lerp(to, i / 6f));
             }
             await wait(.05);

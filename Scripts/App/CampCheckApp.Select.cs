@@ -321,6 +321,7 @@ public abstract partial class CampCheckApp
         if (!IsInstanceValid(page) || !page.IsInsideTree()) return;
         if (problem != null) { page.Fail(problem); return; }
         GD.Print($"EverQuest: {save.Draft.Name} was deleted");
+        UI.UiLooks.Forget(save.Id);
         page.QueueFree();
         _reselect?.Invoke();
     }
@@ -565,7 +566,7 @@ public abstract partial class CampCheckApp
         yield return "bank";
         _save = save ?? new CharacterSave { World = _online?.World ?? "" };
         if (_online != null) world.Gameplay!.GoOnline(_online);
-        world.Gameplay!.BindChat(_save.Id);
+        world.Gameplay!.BindChat(_save.Id, fresh: save == null);
         yield return "chat history";
         world.Gameplay.RestoreWorld(WorldSave.DirectoryPath, _save.Id);
         yield return "creatures as they were";

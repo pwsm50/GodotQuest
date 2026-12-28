@@ -1,5 +1,11 @@
 # EverQuest changelog
 
+## Unreleased — A UI for each character
+
+- Window places, hidden windows, frames, maps and chat windows now belong to each character. Existing characters start with what they had together.
+- `/ui`, or Character UI in the interface editor (K), lists all characters of this computer. Click one to see its UI on your screen at once, then Keep or Cancel. Hotbars take over the places and looks, never what lies on them.
+- Default in that list marks the UI that new characters start with. Without one they start like the character you played last.
+
 ## Unreleased — A chat that is easier to tidy
 
 - Right-click a line in the chat to hide all lines like it, hide its kind, or move its kind to a window of its own or another one. Hidden lines brings them back.

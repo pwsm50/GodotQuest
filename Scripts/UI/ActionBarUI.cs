@@ -113,6 +113,16 @@ public partial class ActionBarUI : CanvasLayer
     }
 
     internal HotbarSave[] Snapshot()=>_bars.Select(b=>new HotbarSave{ Places=b.Places.Copy(),X=b.Places.Current.X,Y=b.Places.Current.Y,Scale=b.Places.Current.Scale,Columns=b.Places.Current.Columns,Locked=b.Data.Locked,View=b.Data.View,Slots=b.Data.Slots.ToArray() }).ToArray();
+    /// <summary>The bars go where these are and look like them. What lies on them stays.</summary>
+    internal void Arrange(HotbarSave[] like)
+    {
+        var mine=Snapshot();
+        var bars=like.Select((b,i)=>new HotbarSave { X=b.X,Y=b.Y,Scale=b.Scale,Columns=b.Columns,View=b.View,Locked=b.Locked,
+            Places=b.Places?.Select(p=>p.Copy()).ToList(),Slots=i<mine.Length ? mine[i].Slots : new string[SlotsPerPage] }).ToList();
+        // Nothing on a bar gets lost because the other character has fewer.
+        bars.AddRange(mine.Skip(like.Length).Where(b=>b.Slots.Any(s=>!string.IsNullOrEmpty(s))));
+        Restore(bars.ToArray(),[]);
+    }
     internal void Restore(HotbarSave[]? saved,string[] legacy)
     {
         CloseMenu();

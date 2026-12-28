@@ -5,9 +5,9 @@ using static CampCheck.UI.Folio;
 
 namespace CampCheck.UI;
 
-internal partial class PlayerFrame : PanelContainer
+internal partial class PlayerFrame : PanelContainer, ILook
 {
-    private static string FileName => CampCheck.Game.UserFolder.File("player-frame.cfg");
+    private static string FileName => UiLooks.FrameFile;
     private const int BarHeight = 18, BarStep = 21, FirstBar = 40, PortraitSize = 92, LevelSize = 20;
     private float _rowWidth = 420;
     private readonly Control _body, _dismiss;
@@ -24,7 +24,7 @@ internal partial class PlayerFrame : PanelContainer
     private Color _attackColor = new("ff3939");
     private int _rimWidth = 4, _strength = 70, _pulseRate = 60;
     private bool _preview;
-    private static bool InTest => OS.GetCmdlineUserArgs().Any(a => a is "--visual-test" or "--self-test");
+    private static bool InTest => FloatingPanel.InTest;
     /// <summary>A long name with a long zone behind it is written smaller, not cut off.</summary>
     private void FitName()
     {
@@ -65,26 +65,35 @@ internal partial class PlayerFrame : PanelContainer
         if (config.Save(FileName)!=Error.Ok) GD.PushWarning("Could not save frame preferences.");
     }
 
+    private void ReadChoices()
+    {
+        using var cfg = new ConfigFile();
+        if (!InTest) cfg.Load(FileName);
+        _background=cfg.GetValue(_key,"background",true).AsBool();
+        _border=cfg.GetValue(_key,"border",true).AsBool();
+        _showPortrait=cfg.GetValue(_key,"portrait",false).AsBool();
+        _above=cfg.GetValue(_key,"above",!_member).AsBool();
+        if (_key!="frame") return;
+        _attackColor=cfg.GetValue(_key,"attack_color",new Color("ff3939")).AsColor();
+        _rimWidth=Math.Clamp(cfg.GetValue(_key,"attack_width",4).AsInt32(),1,9);
+        _strength=Math.Clamp(cfg.GetValue(_key,"attack_glow",70).AsInt32(),0,100);
+        _pulseRate=Math.Clamp(cfg.GetValue(_key,"attack_rate",60).AsInt32(),0,150);
+    }
+
+    public void ReadLook()
+    {
+        ReadChoices();
+        LayoutFrame();
+        PlaceEffects();
+        Paint();
+    }
+
     public PlayerFrame(string key="frame")
     {
         _key=key;
         _member=key.StartsWith("party_");
-        if (key=="frame" && !InTest)
-        {
-            using var cfg = new ConfigFile();
-            if (cfg.Load(FileName)==Error.Ok)
-            {
-                _attackColor=cfg.GetValue(key,"attack_color",_attackColor).AsColor();
-                _rimWidth=Math.Clamp(cfg.GetValue(key,"attack_width",4).AsInt32(),1,9);
-                _strength=Math.Clamp(cfg.GetValue(key,"attack_glow",70).AsInt32(),0,100);
-                _pulseRate=Math.Clamp(cfg.GetValue(key,"attack_rate",60).AsInt32(),0,150);
-            }
-        }
         Name = key=="frame" ? "PlayerFrame" : key;
-        _background=Preference(key,"background",true);
-        _border=Preference(key,"border",true);
-        _showPortrait=Preference(key,"portrait",false);
-        _above=Preference(key,"above",!_member);
+        ReadChoices();
         AddThemeStyleboxOverride("panel", _skin);
         MouseFilter = MouseFilterEnum.Stop;
         _body = new Control { MouseFilter = MouseFilterEnum.Ignore };

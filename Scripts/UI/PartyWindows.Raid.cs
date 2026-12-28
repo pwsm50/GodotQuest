@@ -42,17 +42,7 @@ internal partial class PartyWindows
     private void InitializeRaid(Control root)
     {
         _root=root;
-        var config=new ConfigFile();
-        List<Game.ScreenPlace>? places=null;
-        if(!InTest && config.Load(FloatingPanel.FileName)==Error.Ok)
-        {
-            // The second is from before screens were noted.
-            var at=config.GetValue(LayoutKey,"anchor",new Vector2(.97f,.54f)).AsVector2();
-            var saved=config.GetValue(LayoutKey,"layout",new Vector2I(2,1)).AsVector2I();
-            places=ScreenPlaces.Read(config,LayoutKey) ?? [new() { X=at.X,Y=at.Y,Columns=saved.X,Rows=saved.Y }];
-        }
-        places??=[new() { X=.97f,Y=.54f,Columns=2,Rows=1 }];
-        _raidPlaces=new(root,_raid,places,()=>_raid.Size,true);
+        _raidPlaces=new(root,_raid,ReadRaid(),()=>_raid.Size,true);
         _raid.MouseFilter=Control.MouseFilterEnum.Stop;
         _raid.GuiInput+=e=>RaidContext(e,null);
         new WindowGesture
@@ -95,6 +85,22 @@ internal partial class PartyWindows
         if(!_dismiss.Visible || input is not InputEventKey {Pressed:true,Keycode:Key.Escape}) return;
         _dismiss.Hide();
         GetViewport().SetInputAsHandled();
+    }
+
+    private static List<Game.ScreenPlace> ReadRaid()
+    {
+        var config=new ConfigFile();
+        if(!InTest) config.Load(FloatingPanel.FileName);
+        // The second is from before screens were noted.
+        var at=config.GetValue(LayoutKey,"anchor",new Vector2(.97f,.54f)).AsVector2();
+        var saved=config.GetValue(LayoutKey,"layout",new Vector2I(2,1)).AsVector2I();
+        return ScreenPlaces.Read(config,LayoutKey) ?? [new() { X=at.X,Y=at.Y,Columns=saved.X,Rows=saved.Y }];
+    }
+
+    public void ReadLook()
+    {
+        _raidPlaces.Replace(ReadRaid());
+        ArrangeRaid();
     }
 
     private void SaveRaid()

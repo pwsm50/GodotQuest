@@ -158,6 +158,13 @@ internal sealed class ScreenPlaces
         if(_list.Count==0 || Differ(Usual,Screen)<Similar) _list.Add(original.Copy());
     }
 
+    internal void Replace(IEnumerable<ScreenPlace> places)
+    {
+        var all=places.ToList();
+        _list.Clear();
+        _list.AddRange(all);
+    }
+
     internal List<ScreenPlace> Copy()=>_list.Select(p=>p.Copy()).ToList();
 
     internal static List<ScreenPlace>? Read(ConfigFile config,string key)
