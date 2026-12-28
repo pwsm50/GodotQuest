@@ -32,7 +32,7 @@ internal sealed partial class MiniMap : Control, ILook
         Name = "MiniMap";
         Size = CustomMinimumSize = new Vector2(Side, Side + Below);
         View = Folio.At(this, new ZoneMapView(whole: false), 0, 0, Side, Side);
-        _zoom = MapChrome.ZoomBadge(this, Side - 156, 16, 142, 44, .86f);
+        _zoom = MapChrome.ZoomBadge(this, Side - 194, 16, 180, 44, .86f);
         _shape = MapChrome.Button(this, "", Side - 66, Side - 186, 50, () => SetRound(!View.Round, save: true));
         _in = MapChrome.Button(this, "+", Side - 66, Side - 126, 50, () => ZoomBy(1));
         _out = MapChrome.Button(this, "−", Side - 66, Side - 66, 50, () => ZoomBy(-1));
