@@ -1,5 +1,13 @@
 # EverQuest changelog
 
+## Unreleased — Ships that sail
+
+- The 18 ships of EverQuest through Planes of Power sail their routes on a timetable. Walk aboard by the gangplank, click the ship or press U, ride on deck into the next zone, and press U at a pier to step ashore.
+- `/boats` lists the ships of a zone and when they come.
+- Players on a server see each other on the same deck.
+- Server and players have to update together.
+- See [ships and ferries](docs/reference/boats.md).
+
 ## Unreleased — Books and notes
 
 - Right-click a book, note or letter to read it, or put it on a hotbar. 87 of the 788 have no known text.

@@ -197,6 +197,12 @@ public abstract partial class CampCheckApp : Node3D
                 Leave(wrong == 0 ? 0 : 1);
                 return;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_BOATS") is { Length: > 0 } boats)
+            {
+                try { Leave(await CheckBoatsAsync(opts, boats) == 0 ? 0 : 1); }
+                catch (Exception e) { GD.Print("BOATS failed " + e); Leave(1); }
+                return;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_EXPANSIONS_ONLY") != "")
             {
                 try { Leave(await ExpansionChecks.RunAsync(this, CaptureAsync) ? 0 : 1); }
@@ -1894,6 +1900,49 @@ public abstract partial class CampCheckApp : Node3D
         GD.Print("Visual test saved " + path);
     }
 
+    private async Task<int> CheckBoatsAsync(CmdLineOptions opts, string what)
+    {
+        int wrong = BoatChecks.RunRules();
+        if (what == "rules") return wrong;
+        Expansions.Set(Expansions.PlanesOfPower);
+        if (what.StartsWith("voyage:"))
+        {
+            var boat = Sailings.Find(what[7..]) ?? throw new ArgumentException("no ship " + what[7..]);
+            await StartWorldAsync(opts, false, CreateDefaultDraft(), boat.Legs[0].Zone, null, "Boat checks");
+            for (int i = 0; i <= boat.Legs.Length && _session?.Gameplay is { } game; i++)
+            {
+                var leg = boat.Legs[i % boat.Legs.Length];
+                await ToSignal(GetTree().CreateTimer(.5), SceneTreeTimer.SignalName.Timeout);
+                if (i == 0)
+                {
+                    GameClock.Ahead += (leg.Start + 5 - Sailings.Now % boat.Period) / 3;
+                    BoatChecks.CheckVoyage(game.StepAboard(new Aboard(boat.Name, 999, 0, 0, 0)), $"aboard {boat.Name} in {leg.Zone}");
+                }
+                BoatChecks.CheckVoyage(_session.ZoneCode == leg.Zone && game.AboardNow?.Boat == boat.Name && game.Ferries?.Carrier?.Leg == leg, $"voyage {i}: on {game.AboardNow} in {_session.ZoneCode}");
+                if (i == boat.Legs.Length) break;
+                BoatChecks.Skip(boat, leg);
+                var was = _session;
+                for (int k = 0; k < 900 && (_session == was || _changingZone || _session == null); k++) await ToSignal(GetTree().CreateTimer(.1), SceneTreeTimer.SignalName.Timeout);
+            }
+            return BoatChecks.Failures;
+        }
+        foreach (string code in what.Split(','))
+        {
+            await StartWorldAsync(opts, false, PassageChecks.Traveler(code), code, null, "Boat checks");
+            if (_session?.Gameplay is not { } there || _session.ZoneCode != code) { GD.Print($"BOATS FAIL {code} did not load"); wrong++; continue; }
+            // The checks only listen to where the ships would take the player.
+            _changingZone = true;
+            await ToSignal(GetTree().CreateTimer(.4), SceneTreeTimer.SignalName.Timeout);
+            wrong += await BoatChecks.RunZone(there, _session, DisplayServer.GetName() != "headless" ? CaptureAsync : null);
+            _changingZone = false;
+            _session?.DisposeWorld();
+            _session = null;
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        }
+        GD.Print($"BOATS finished, {wrong} failures");
+        return wrong;
+    }
+
     private static CharacterDraft CreateDefaultDraft(ClassId profession = ClassId.Warrior, RaceId race = RaceId.WoodElf)
     {
         IReadOnlyList<DeityId> deities = CharacterCreationRules.GetAvailableDeities(race, profession);
@@ -1954,6 +2003,7 @@ public abstract partial class CampCheckApp : Node3D
         world.Gameplay.WorldChanged += () => _worldChanged = true;
         world.Gameplay.DebugTravelRequested += zone => _ = DebugTravelAsync(world, zone);
         world.Gameplay.TravelRequested += (zone, place) => _ = TravelAsync(world, zone, place);
+        world.Gameplay.ZoneAhead += zone => _ = PrepareAheadAsync(world, zone);
         WireWormhole(world);
         world.Gameplay.DebugCharacterRequested += next => _ = ChangeZoneAsync(world.ZoneCode, world.Meta.ZoneName, next);
     }
@@ -1982,6 +2032,14 @@ public abstract partial class CampCheckApp : Node3D
         }
         if (!CacheLayout.IsCacheCurrent(world.CacheRoot, code) && !await PrepareZoneAsync(world, zone, (text, _) => game.ShowMessage(text, 5.0))) return;
         await ChangeZoneAsync(code, zone.Name, arrival: place, toHome: place == null);
+    }
+
+    /// <summary>Makes a zone ready while the player is still on the way there.</summary>
+    private async Task PrepareAheadAsync(WorldSession world, string code)
+    {
+        if (_changingZone || _preparing || world != _session || CacheLayout.IsCacheCurrent(world.CacheRoot, code)
+            || !EqAssetsIndex.Load(world.AssetsRoot).Zones.TryGetValue(code, out EqZoneRef? zone)) return;
+        await PrepareZoneAsync(world, zone, (text, _) => GD.Print("EverQuest: " + text));
     }
 
     private bool _preparing;

@@ -45,7 +45,7 @@ internal static class PetChecks
         return mob;
     }
 
-    private static PetState Pet(CombatEngine engine, string type)
+    internal static PetState Pet(CombatEngine engine, string type)
     {
         var made = ClassSpells.Pet("spell:" + type) ?? ClassSpells.Pet("spell:" + PetState.Kin(type))!;
         engine.RestoreCompanionAndCooldowns(new PetState { TemplateId = "spell:" + type, Name = "Gabober", ModelCode = type.StartsWith("Animation") ? "animation" : "elemental_earth", Level = made.Level, Hp = made.Hp, MaxHp = made.Hp,

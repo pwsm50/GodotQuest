@@ -151,7 +151,8 @@ public partial class GameplaySession
     {
         if(_world.Player is not {} player) return null;
         var home=player.GlobalPosition;
-        home.Y=_world.ClosestFloor(home.X,home.Z,home.Y,4,float.NaN);
+        // Aboard a ship the deck will do.
+        if(Ferries?.Carrier==null) home.Y=_world.ClosestFloor(home.X,home.Z,home.Y,4,float.NaN);
         return home;
     }
 
@@ -190,6 +191,7 @@ public partial class GameplaySession
         if(who.Id!=0) engine.Far=new FarFights(this,who.Id);
         var entry=home+Vector3.Right.Rotated(Vector3.Up,index*2.4f)*2;
         for(int i=0;i<4;i++) StepToward(actor,bot.Steering,At(actor),entry,.4f);
+        KeepAboard(actor,index);
         Actors.SpawnActor(actor);
         _bots.Add(bot);
         WireBot(bot);

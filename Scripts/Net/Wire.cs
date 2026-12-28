@@ -229,15 +229,21 @@ internal readonly record struct PetMove(byte Slot, float X, float Y, float Z, fl
 }
 
 /// <summary>Where a player is and what they are doing, several times a second.</summary>
-internal readonly record struct PlayerMove(uint Time, float X, float Y, float Z, float Yaw, byte State, byte Health)
+/// <param name="Boat">Counts from 1 in the list of ships, or 0 for someone on land. The place on its deck follows from Aboard.</param>
+internal readonly record struct PlayerMove(uint Time, float X, float Y, float Z, float Yaw, byte State, byte Health, byte Boat = 0, float DeckX = 0, float DeckY = 0, float DeckZ = 0, float DeckYaw = 0)
 {
     internal void Write(BinaryWriter w)
     {
-        w.Write(Time); w.Write(X); w.Write(Y); w.Write(Z); w.Write(Yaw); w.Write(State); w.Write(Health);
+        w.Write(Time); w.Write(X); w.Write(Y); w.Write(Z); w.Write(Yaw); w.Write(State); w.Write(Health); w.Write(Boat);
+        if (Boat == 0) return;
+        w.Write(DeckX); w.Write(DeckY); w.Write(DeckZ); w.Write(DeckYaw);
     }
 
     internal static PlayerMove Read(BinaryReader r)
-        => new(r.ReadUInt32(), r.ReadFinite(), r.ReadFinite(), r.ReadFinite(), r.ReadFinite(), r.ReadByte(), r.ReadByte());
+    {
+        var move = new PlayerMove(r.ReadUInt32(), r.ReadFinite(), r.ReadFinite(), r.ReadFinite(), r.ReadFinite(), r.ReadByte(), r.ReadByte(), r.ReadByte());
+        return move.Boat == 0 ? move : move with { DeckX = r.ReadFinite(), DeckY = r.ReadFinite(), DeckZ = r.ReadFinite(), DeckYaw = r.ReadFinite() };
+    }
 }
 
 internal enum CastPhase : byte { Begun, Done, Broken }

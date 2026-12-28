@@ -68,7 +68,7 @@ Do not "fix" these.
 | Gap | State | Size | From | Depends on |
 | --- | --- | --- | --- | --- |
 | **Pathfinding.** Creatures steer around things, follow your trail and in the end walk through obstacles. | in progress | L | Classic | Navigation data per zone |
-| **Boats that sail.** A click moves you to the next pier. See [zone lines](reference/zone-lines.md#where-the-game-differs). | in progress | L | Classic | Riding a moving object across zones |
+| **Small boats to row, and crews and pirates on the ships.** The [ships](reference/boats.md) themselves sail. | missing | M | Classic | None |
 | **Creatures on lifts.** | missing | M | Classic | Pathfinding |
 | **Eleven zone line volumes** lead nowhere. | partial | S | Classic | A source |
 | **First look on screen** at the zones, raids, mob abilities and quests. They were checked mostly without a display. | partial | L | Classic | Paul's PC |

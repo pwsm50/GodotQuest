@@ -1,5 +1,6 @@
 using System.Text.Json;
 using CampCheck.Game.Characters;
+using CampCheck.Game.Content;
 using CampCheck.Game.Items;
 using CampCheck.World;
 using CampCheck.Game.Combat;
@@ -139,6 +140,9 @@ public sealed class CharacterSave
     /// <summary>A pet that was sent away for a while. Missing in older saves.</summary>
     public PetState? Suspended { get; set; }
 
+    /// <summary>The ship they were on, and where on its deck. Missing on land and in older saves.</summary>
+    public Aboard? Deck { get; set; }
+
     /// <summary>What the character has learned.</summary>
     internal void CaptureLearned(CharacterState c)
     {
@@ -167,6 +171,7 @@ public sealed class CharacterSave
             var p = player.GlobalPosition;
             Location = [p.X, p.Y, p.Z, player.FacingYaw];
         }
+        Deck = c.IsAlive ? game.AboardNow : null;
         if (!c.IsAlive) Location = [];
         CaptureLearned(c);
         Xp = c.Experience;
@@ -262,6 +267,7 @@ public sealed class CharacterSave
     {
         if (Zone != world.ZoneCode || Location.Length != 4 || !Location.All(float.IsFinite)
             || !world.Map.Contains(Location[0], Location[2]) || world.Player is not { } player) return;
+        if (Deck != null && world.Gameplay is { } game && (game.StepAboard(Deck) || game.LandBeside(Deck))) return;
         player.TeleportTo(new Vector3(Location[0], Location[1] + .05f, Location[2]));
         player.SetFacingYaw(Location[3]);
         world.CameraRig.AddYaw(Location[3] - Mathf.Pi - world.CameraRig.Yaw);

@@ -47,12 +47,13 @@ public partial class GameplaySession
     /// <summary>Remembers where the player last stood, so that nobody's things end up in lava.</summary>
     private void NoteGround()
     {
-        if (_world.Player is { IsGrounded: true, IsBurning: false } player) _lastGround = player.GlobalPosition;
+        if (_world.Player is { IsGrounded: true, IsBurning: false, IsAboard: false } player) _lastGround = player.GlobalPosition;
     }
 
     private Vector3 RestingPlace()
     {
         Vector3 at = _world.Player?.GlobalPosition ?? _spawnPosition;
+        if (OverboardAt() is { } sea) return sea;
         if (_world.Player?.IsBurning == true || !_world.Map.Contains(at.X, at.Z)) return _lastGround ?? _spawnPosition;
         if (_world.Player?.IsGrounded == true || _world.Regions?.Contains(at + Vector3.Up * .3f) == true) return at;
         float floor = _world.ClosestFloor(at.X, at.Z, at.Y, 1e5f, float.NaN);
