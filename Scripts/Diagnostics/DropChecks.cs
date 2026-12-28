@@ -108,13 +108,13 @@ internal static class DropChecks
         // Whatever happens to the character, it is there once.
         var copy = System.Text.Json.JsonSerializer.Deserialize<Inventory>(System.Text.Json.JsonSerializer.Serialize(pack))!;
         Check(copy.Lifted?.Count == 9 && copy.AllIds().Count() == 10, "a save has it");
-        var again = new CharacterState(game.Character.Draft);
-        again.RestoreSave(new CharacterSave { Pack = copy, Level = 1 });
+        var twin = new CharacterState(game.Character.Draft);
+        twin.RestoreSave(new CharacterSave { Pack = copy, Level = 1 });
         var body = new PlayerCorpse();
-        again.LeaveBelongings(body);
-        Check(again.Inventory.Lifted == null && again.Inventory.AllIds().Count() == 0 && body.Pack.Hand == null && body.Pack.AllIds().Count() == 10, "it goes to the corpse with the rest");
-        again.TakeBelongings(body);
-        Check(again.Inventory.AllIds().Count() == 10 && body.IsEmpty, "and comes back from there");
+        twin.LeaveBelongings(body);
+        Check(twin.Inventory.Lifted == null && twin.Inventory.AllIds().Count() == 0 && body.Pack.Hand == null && body.Pack.AllIds().Count() == 10, "it goes to the corpse with the rest");
+        twin.TakeBelongings(body);
+        Check(twin.Inventory.AllIds().Count() == 10 && body.IsEmpty, "and comes back from there");
         Check(pack.Take("bone_chip") && pack.Lifted?.Count == 8, "who wants one of them gets it from the pointer too");
         sheet.UpdateBag();
         game.DropForTest(0);

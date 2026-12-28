@@ -70,7 +70,7 @@ public sealed partial class CharacterState
             Add(code, label + " Resist", GetResist(code), [.. Alternate.Worth(ResistEffect(code)).SelectMany(w => Part(w.Ability.Name, w.Value)), .. FromItems(code), .. FromEffects(e => e.ResistModifiers.GetValueOrDefault(code))],
                 $"Helps you to resist {label.ToLowerInvariant()} spells.");
 
-        int worn = Load.Worn(this), packed = Load.Inside(Inventory.Root);
+        int worn = Load.Worn(this), packed = Load.Packed(this);
         // Those who are never weighed carry nothing.
         List<StatPart> burden = CarriedWeight == 0 ? [] : [.. new[] { new StatPart("Worn gear", worn / 10d, true), new StatPart("Inventory", packed / 10d, true), new StatPart("Coins", (CarriedWeight - worn - packed) / 10d, true) }.Where(p => p.Amount != 0)];
         Add("WEIGHT", "Weight", CarriedWeight / 10d, burden, $"In pounds. More than {WeightLimit / 10}, as many as you have strength, makes you slower and less agile. Ten coins weigh a pound.");
