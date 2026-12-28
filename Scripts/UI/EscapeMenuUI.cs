@@ -158,6 +158,7 @@ public partial class EscapeMenuUI : CanvasLayer
         IsOptionsOpen = true;
         _mainPage.Visible = false;
         _optionsPage.Visible = true;
+        ClearKeySearch();
         SyncControlsFromSettings();
         SelectTab(_activeTab);
         _optionsStatus.Text = "";

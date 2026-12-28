@@ -24,6 +24,84 @@ internal static class InterfaceChecks
         await ChatText(game, Check, picture);
         await Targets(game, tap, Check);
         await Help(game, tap, Check, picture);
+        await MacroKey(game, tap, Check);
+        await Search(game, tap, Check, picture);
+    }
+
+    private static async Task MacroKey(GameplaySession game, Func<Key, Task> tap, Action<bool, string> Check)
+    {
+        Check(KeyBindings.All.SelectMany(e => new[] { e.First, e.Second }).Where(c => !c.IsNone).GroupBy(c => c).All(g => g.Count() == 1), "no two actions start with the same key");
+        await tap(Key.L);
+        Check(game.MacroEditor.Visible, "L opens the macros");
+        await tap(Key.L);
+        Check(!game.MacroEditor.Visible, "L closes them");
+        await tap(Key.L);
+        game.MacroEditor.ScriptForTest.GrabFocus();
+        await tap(Key.L);
+        Check(game.MacroEditor.Visible, "L in the text of a macro does not close the window");
+        game.MacroEditor.Close();
+        // Somebody who already uses L for something else keeps it there.
+        var saved = new ConfigFile();
+        saved.SetValue("keys", nameof(GameAction.Journal), new[] { "L", "" });
+        KeyBindings.Load(saved);
+        Check(KeyBindings.Get(GameAction.Journal, 0).Key == Key.L && KeyBindings.Get(GameAction.Macros, 0).IsNone, "an L given to another action before the update stays there");
+        KeyBindings.Reset();
+    }
+
+    private static async Task Search(GameplaySession game, Func<Key, Task> tap, Action<bool, string> Check, Func<string, Task> picture)
+    {
+        var menu = game.Escape;
+        menu.OpenOptions();
+        menu.SelectTab("controls");
+        int all = menu.ActionsShownForTest.Count();
+        var field = menu.KeySearchForTest;
+        async Task<GameAction[]> Find(string text)
+        {
+            field.Text = text;
+            field.EmitSignal(LineEdit.SignalName.TextChanged, text);
+            await game.ToSignal(game.GetTree(), SceneTree.SignalName.ProcessFrame);
+            return menu.ActionsShownForTest.ToArray();
+        }
+        async Task Finds(string text, params GameAction[] wanted)
+        {
+            var got = await Find(text);
+            Check(got.Order().SequenceEqual(wanted.Order()), $"searching \"{text}\" finds {(got.Length == 0 ? "nothing" : string.Join(", ", got))}");
+        }
+        Check(all == KeyBindings.All.Length, $"all {all} actions show without a search");
+        await Finds("l", GameAction.Macros);
+        await Finds("macro", GameAction.Macros);
+        await Finds("F1", GameAction.TargetSelf);
+        await Finds("page up", GameAction.PreviousHotbar);
+        await Finds("left strafe", GameAction.StrafeLeft, GameAction.TurnLeft);
+        await Finds("-", GameAction.Slot11);
+        await Finds("zoom");
+        await picture("controls-search-mouse");
+        await Finds("b");
+        await picture("controls-search-none");
+        KeyBindings.Bind(GameAction.CharacterSheet, 1, new KeyChord(Key.E, Ctrl: true));
+        await Finds("ctrl", GameAction.CharacterSheet, GameAction.StrafeHold);
+        await Finds("ctrl e", GameAction.CharacterSheet);
+        await Finds("journal", GameAction.Journal);
+        menu.KeyButtonForTest(GameAction.Journal, 0).EmitSignal(BaseButton.SignalName.Pressed);
+        await tap(Key.Y);
+        Check(KeyBindings.Get(GameAction.Journal, 0).Key == Key.Y && menu.ActionsShownForTest.SequenceEqual([GameAction.Journal]), "a key found by a search can be changed there");
+        await Finds("y", GameAction.Journal);
+        KeyBindings.Reset();
+        // Typed with real keys.
+        await Find("");
+        field.GrabFocus();
+        await tap(Key.J);
+        Check(!game.Journal.IsOpen && menu.IsOptionsOpen, "typing in the search does nothing in the game");
+        await Find("target");
+        await picture("controls-search");
+        await tap(Key.Escape);
+        Check(menu.IsOptionsOpen && field.Text == "" && !field.HasFocus() && menu.ActionsShownForTest.Count() == all, "Escape empties the search and stays in the menu");
+        await tap(Key.Escape);
+        Check(!menu.IsOptionsOpen, "the next Escape leaves the settings");
+        await Find("target");
+        menu.OpenOptions();
+        Check(field.Text == "" && menu.ActionsShownForTest.Count() == all, "the search is empty when the settings open again");
+        menu.Close();
     }
 
     private static void Volumes(GameplaySession game, Action<bool, string> Check)
@@ -182,6 +260,8 @@ internal static class InterfaceChecks
         await Tap(Key.F3);
         Check(game.Target == other, "F3 changes nothing with two in the group");
         Volumes(game, Check);
+        await MacroKey(game, Tap, Check);
+        await Search(game, Tap, Check, _ => Task.CompletedTask);
         game.Escape.ChatTextForTest.Value = 20;
         Check(game.Chat.TextSize == 20, "the chat text size works on a server");
         game.Escape.ChatTextForTest.Value = GameSettings.DefaultChatTextSize;

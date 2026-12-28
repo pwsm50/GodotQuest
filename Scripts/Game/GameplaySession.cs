@@ -827,6 +827,7 @@ public partial class GameplaySession : Node
             case GameAction.Guild: GuildPanel.Toggle(); return true;
             case GameAction.Friends: FriendPanel.Toggle(); return true;
             case GameAction.Help: HelpPanel.Toggle(); return true;
+            case GameAction.Macros: MacroEditor.Toggle(); return true;
             case GameAction.PetInventory: PetItems.Toggle(); return true;
         }
         if (!CanUseWorldInput()) return false;

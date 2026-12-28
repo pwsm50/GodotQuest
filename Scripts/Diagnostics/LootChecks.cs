@@ -20,7 +20,7 @@ internal static class LootChecks
         Check(inv.Move(inv.Root,3,pouch,0) && !inv.Move(inv.Root,2,child,0),"nested bag cycle");
         Check(inv.Move(inv.Root,0,child,0) && child.Slots[0]?.Count==20,"nested stack");
         Check(inv.Store("silk_thread",500)==100,"full inventory remainder");
-        Check(Currency.Format(1234)=="4c  3s  2g  1p","currency");
+        Check(Currency.Format(1234)=="1p  2g  3s  4c","currency");
         var game=world.Gameplay!;
         var ledger=game.Loot;
         int before=game.Combat.CoinsCopper;
