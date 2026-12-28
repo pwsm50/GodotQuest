@@ -291,6 +291,12 @@ public partial class Hud : CanvasLayer
         _worldMap.View.SetWaypoint(waypoint);
     }
 
+    internal void SetTombstones(Tombstones tombstones)
+    {
+        _minimap.View.SetTombstones(tombstones);
+        _worldMap.View.SetTombstones(tombstones);
+    }
+
     /// <summary>Both maps show what this tracker finds.</summary>
     internal void SetTracker(Tracker tracker)
     {
@@ -451,7 +457,7 @@ public partial class Hud : CanvasLayer
             _target.ShowUnit(bot.Name,bot.Hp,bot.MaxHp,effects:bot.ActiveEffects,player:bot,assets:_assets,level:bot.Level,levelColor:Con(bot.Level));
         else if (npc is {IsAlive:true})
             _target.ShowUnit(npc.Name,mob?.Hp??npc.CurrentHp,mob?.MaxHp??npc.MaxHp,actors.PortraitModel(npc.Id),mob?.Effects??targetPet?.Shown.ToList(),
-                level:npc.Def.Level,levelColor:Con(npc.Def.Level));
+                level:npc.Def.Level,levelColor:Con(npc.Def.Level),nameColor:npc.IsPlayer ? null : Con(npc.Def.Level));
         else _target.ShowUnit("No target",0,0);
 
         if (mob?.Holder is {} other && ExtendedTargets.Engaged(mob))

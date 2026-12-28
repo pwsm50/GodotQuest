@@ -326,12 +326,16 @@ public abstract partial class CampCheckApp : Node3D
                         if (!travel) passed &= await ZoneLineChecks.RunZone(lineGame,_session);
                         else
                         {
+                            bool held = ZoneLineChecks.HoldMouse(_session);
                             lineGame.Travel(ZoneExits.Of("gfaydark")[3].From(0,0,0,300));
                             for (int i = 0; i < 600 && (_changingZone || _session?.ZoneCode != "butcher"); i++) await ToSignal(GetTree().CreateTimer(.1),SceneTreeTimer.SignalName.Timeout);
                             var at = EqZoneMapper.TryLoad(_session!.AssetsRoot,"butcher",_session!.Meta.UnitScale)!.ToWorld(-3082,-1320,1);
                             float off = _session.Player!.GlobalPosition.DistanceTo(at);
                             passed &= _session.ZoneCode == "butcher" && off < 3f;
                             GD.Print($"ZONELINES travel: in {_session.ZoneCode}, {off:0.0} m from the landing");
+                            bool shown = Input.MouseMode == Input.MouseModeEnum.Visible;
+                            passed &= shown && (held || DisplayServer.GetName() == "headless");
+                            GD.Print($"ZONELINES cursor: hidden by the mouse button before {held}, shown after {shown}");
                         }
                     }
                     Leave(passed ? 0 : 1);
@@ -1010,6 +1014,13 @@ public abstract partial class CampCheckApp : Node3D
                 CharacterSave.TestFolder ??= Path.Combine(Path.GetTempPath(), "camp-check-maps", Guid.NewGuid().ToString("N"));
                 await StartWorldAsync(opts,false,CreateDefaultDraft(feel=="mapplain" ? ClassId.Warrior : ClassId.Ranger),opts.Zone ?? "gfaydark",null,"Map checks");
                 if (_session?.Gameplay is not {} mapGame) { Leave(1); return; }
+                if (feel=="maptombstone")
+                {
+                    int wrongs=0;
+                    try { await TombstoneChecks.World(mapGame,_session,(ok,what)=>{ GD.Print($"TOMBSTONE {(ok ? "ok  " : "FAIL")} {what}"); if(!ok) wrongs++; },name=>DisplayServer.GetName()=="headless" ? Task.CompletedTask : CaptureAsync(name,.3)); Leave(wrongs==0 ? 0 : 1); }
+                    catch (Exception e) { GD.Print("TOMBSTONE failed "+e); Leave(1); }
+                    return;
+                }
                 if (feel=="mapwaypoint")
                 {
                     int wrongs=0;
@@ -1098,6 +1109,16 @@ public abstract partial class CampCheckApp : Node3D
                 await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
                 try { Leave(await EpicChecks.World(epicGame,_session,null,null,DisplayServer.GetName()=="headless" ? null : CaptureAsync) ? 0 : 1); }
                 catch (Exception e) { GD.Print("EPIC failed "+e); Leave(1); }
+                return;
+            }
+            if (feel == "ring")
+            {
+                CharacterSave.TestFolder ??= Path.Combine(Path.GetTempPath(), "camp-check-ring", Guid.NewGuid().ToString("N"));
+                await StartWorldAsync(opts,false,CreateDefaultDraft(),opts.Zone ?? "gfaydark",null,"Target ring");
+                if (_session?.Gameplay is not {} ringGame) { Leave(1); return; }
+                await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
+                try { Leave(await TargetRingChecks.Run(ringGame,_session,DisplayServer.GetName()=="headless" ? null : CaptureAsync) ? 0 : 1); }
+                catch (Exception e) { GD.Print("RING failed "+e); Leave(1); }
                 return;
             }
             if (feel == "shadow")

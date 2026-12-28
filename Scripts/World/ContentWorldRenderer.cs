@@ -1,4 +1,5 @@
 using CampCheck.Game.Social;
+using CampCheck.Game.Combat;
 using CampCheck.Game.Content;
 using CampCheck.Game.Items;
 using CampCheck.Player;
@@ -71,12 +72,15 @@ public partial class ContentWorldRenderer : Node3D
     private readonly ContentRuntime _runtime;
     private readonly ActorModels _models;
     private readonly Dictionary<string, Actor> _actors = new(StringComparer.OrdinalIgnoreCase);
-    private readonly MeshInstance3D _targetRing;
+    private readonly TargetRing _targetRing;
+    internal TargetRing Ring => _targetRing;
     private SpawnedNpc? _target;
     private CampCheck.Player.PlayerController? _playerTarget;
     internal bool TargetOutlineVisible => _outlined.Count > 0;
     private readonly string? _assetsRoot;
     internal ZoneRegions? Water { get; init; }
+    /// <summary>What the target's ring is drawn on.</summary>
+    internal Func<ZoneWalls?>? Surfaces { get; init; }
 
     public int NativeAttacks { get; private set; }
     public int FallbackAttacks { get; private set; }
@@ -105,14 +109,7 @@ public partial class ContentWorldRenderer : Node3D
         _models = models;
         _assetsRoot = assetsRoot;
 
-        _targetRing = new MeshInstance3D
-        {
-            Name = "TargetRing",
-            Mesh = new PlaneMesh { Size = new Vector2(3,3) },
-            MaterialOverride = _ringShader,
-            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
-            Visible = false,
-        };
+        _targetRing = new TargetRing { Surfaces = () => Surfaces?.Invoke(), Water = () => Water };
         AddChild(_targetRing);
 
     }
@@ -155,7 +152,16 @@ public partial class ContentWorldRenderer : Node3D
 
     public override void _ExitTree() => _models.Free();
 
-    private static Color LabelColor(SpawnedNpc npc)
+    /// <summary>How hard a creature is for this character. Players keep their own colors, which say who can be attacked.</summary>
+    private Color LabelColor(SpawnedNpc npc) => npc == _target && !npc.IsPlayer && _characterState is { } me
+        ? ColorOf(Experience.Con(me.Level, npc.Def.Level)) : UsualColor(npc);
+
+    private void TintLabel(SpawnedNpc npc)
+    {
+        if (_actors.TryGetValue(npc.Id, out var actor)) actor.Label.Modulate = LabelColor(npc);
+    }
+
+    private static Color UsualColor(SpawnedNpc npc)
     {
         if (npc.Def.IsAttackable && !npc.Def.IsPeacefulGuard || npc.IsRed) return new Color(1.0f, 0.42f, 0.34f);
         if ((npc.Marks & (PlayerMarks.Anonymous | PlayerMarks.Roleplaying)) != 0) return new Color(0.78f, 0.55f, 1.0f);
@@ -195,6 +201,7 @@ public partial class ContentWorldRenderer : Node3D
     }
 
     internal bool? IsShownForTest(string id) => _actors.TryGetValue(id, out var a) ? a.Holder.Visible : null;
+    internal Color? NameColorForTest(string id) => _actors.TryGetValue(id, out var a) ? a.Label.Modulate : null;
     internal string NameForTest(string id) => _actors.TryGetValue(id, out var a) ? a.Label.Text : "";
 
     internal object? DescribeActor(string id)
@@ -520,7 +527,9 @@ public partial class ContentWorldRenderer : Node3D
     public void SetTarget(SpawnedNpc? npc, CampCheck.Player.PlayerController? player = null)
     {
         _markerDirty = true;
+        var last = _target;
         _target = npc;
+        if (last != null) TintLabel(last);
         _playerTarget = player;
         UpdateMarker();
     }
@@ -545,9 +554,9 @@ public partial class ContentWorldRenderer : Node3D
             ClearOutline();
             return;
         }
-        if (_markerDirty || _markerLevel != (_characterState?.Level ?? 0))
+        if (_markerDirty || _markerLevel != (_characterState?.Level ?? 0) || _markerTargetLevel != (_target?.Def.Level ?? 0))
             RefreshMarker(h);
-        _targetRing.Position = feet + Vector3.Up * 0.07f;
+        _targetRing.Follow(ToGlobal(feet));
     }
 
     /// <summary>The body of a mount in this zone's models.</summary>

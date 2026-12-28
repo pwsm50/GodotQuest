@@ -191,11 +191,11 @@ internal static class ItemWindowChecks
         sheet.Close();
         game.ChatInput($"/say {ItemLinks.To(rings[2])}{ItemLinks.To(rings[2])}{ItemLinks.To(rings[2])}");
         await Frames(6);
-        // A text asks for the place of the real pointer, which only a display has.
+        // A text asks for the place of the real pointer. Whoever works in another window keeps theirs where it is.
         var feed = game.Chat.PanelsForTest[0].GetChildren().OfType<RichTextLabel>().First();
         var area = feed.GetGlobalRect();
         var spot = area.GetCenter();
-        if (DisplayServer.GetName() == "headless") feed.EmitSignal(RichTextLabel.SignalName.MetaHoverStarted, rings[2].Id);
+        if (DisplayServer.GetName() == "headless" || !DisplayServer.WindowIsFocused()) feed.EmitSignal(RichTextLabel.SignalName.MetaHoverStarted, rings[2].Id);
         else
             for (float y = area.End.Y - 8; HoverCard.CardsForTest(game).Count == 0 && y > area.Position.Y; y -= 8)
             {

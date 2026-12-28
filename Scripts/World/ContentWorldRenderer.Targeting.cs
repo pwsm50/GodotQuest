@@ -9,31 +9,9 @@ public partial class ContentWorldRenderer
 {
     private GameSettings? _markerSettings;
     private CharacterState? _characterState;
-    private int _markerLevel;
+    private int _markerLevel, _markerTargetLevel;
     private bool _markerDirty = true;
     private readonly List<(MeshInstance3D Mesh, uint Layers)> _outlined = new();
-
-    // Distance is in world meters, keeping line width independent of ring radius.
-    private readonly ShaderMaterial _ringShader = new()
-    {
-        Shader = new Shader { Code = """
-            shader_type spatial;
-            render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled;
-            uniform vec4 tint : source_color;
-            uniform float radius;
-            uniform float thickness;
-            uniform float glow;
-            void fragment() {
-                float d = abs((length(UV - vec2(0.5)) * 3.0 - 1.0) * radius);
-                float edge = max(fwidth(d), 0.001);
-                float half_width = thickness * 0.5;
-                float line = 1.0 - smoothstep(half_width - edge, half_width + edge, d);
-                float halo = exp(-max(0.0, d - half_width) * 34.0) * glow;
-                ALBEDO = tint.rgb * (1.0 + glow * line);
-                ALPHA = max(line, halo);
-            }
-            """ }
-    };
 
     // The second camera sees only the selected meshes. Reuse their animation, cutouts
     // and skinning, and dilate the transparent viewport's alpha outside the silhouette.
@@ -262,6 +240,8 @@ public partial class ContentWorldRenderer
         ClearOutline();
         _markerDirty = false;
         _markerLevel = _characterState?.Level ?? 0;
+        _markerTargetLevel = _target?.Def.Level ?? 0;
+        if (_target != null) TintLabel(_target);
         var settings = _markerSettings ??= new GameSettings(false);
         var style = settings.OutlineTargets ? settings.Outline : settings.Ring;
         Color color = style.MatchCon && _target != null
@@ -270,11 +250,7 @@ public partial class ContentWorldRenderer
         if (!settings.OutlineTargets)
         {
             float radius = Mathf.Clamp(height * .42f, .45f, 4f) * settings.RingSize / 100f;
-            _targetRing.Scale = new Vector3(radius,1,radius);
-            _ringShader.SetShaderParameter("radius",radius);
-            _ringShader.SetShaderParameter("tint",color);
-            _ringShader.SetShaderParameter("thickness",style.Thickness / 100f);
-            _ringShader.SetShaderParameter("glow",style.Glow / 100f);
+            _targetRing.Style(radius,color,style.Thickness / 100f,style.Glow / 100f);
             return;
         }
 

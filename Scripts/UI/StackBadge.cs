@@ -14,7 +14,7 @@ internal sealed partial class StackBadge : Label
         ZIndex = 1;
         AddThemeFontOverride("font", Folio.Typeface(false, true, 0));
         // Small pictures need larger digits for their size.
-        AddThemeFontSizeOverride("font_size", Math.Max(21, Mathf.RoundToInt(side * .27f)));
+        AddThemeFontSizeOverride("font_size", Math.Max(19, Mathf.RoundToInt(side * .27f)));
         AddThemeColorOverride("font_color", Colors.White);
         var back = Folio.Style("06080dc8", "00000000", Math.Max(3, side / 16), 0);
         back.ContentMarginLeft = back.ContentMarginRight = side * .06f;

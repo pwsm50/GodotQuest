@@ -107,6 +107,7 @@ public partial class GameplaySession
     /// <summary>False when the server cannot take it now.</summary>
     private bool PutDown(InventoryItem what, Vector3 at)
     {
+        if (IsShared) TellPlace();
         if (IsShared) return GiveAway(Msg.LayDown, w => { WriteAt(w, at); w.WriteText(JsonSerializer.Serialize(what, DroppedFormat)); }, [what]);
         Lay(DroppedThing.Fresh(what, at));
         return true;
@@ -131,7 +132,7 @@ public partial class GameplaySession
         int number = _droppedShown.FirstOrDefault(s => s.Value == shown).Key;
         if (!_dropped.TryGetValue(number, out var thing)) return false;
         _reachedFor = thing.At;
-        if (IsShared) { Online?.Tell(Msg.TakeDropped, w => w.Write(number)); return true; }
+        if (IsShared) { TellPlace(); Online?.Tell(Msg.TakeDropped, w => w.Write(number)); return true; }
         if (HasTwinOf(thing.What)) { ShowMessage(CannotCarry); return true; }
         Unlay(number);
         Take(thing.What);

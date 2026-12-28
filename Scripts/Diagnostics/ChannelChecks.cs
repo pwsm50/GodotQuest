@@ -69,6 +69,128 @@ internal static class ChannelChecks
         await Pick(combat, "Filters", "Close window");
         check(Shows(0, "late-Combat."), "and everything is as before");
         File.Delete(file);
+        await Tidy(game, check, wait, file, Pick, picture);
+        while (chat.WindowCount > start) await Pick(chat.WindowCount - 1, "Filters", "Close window");
+        File.Delete(file);
+    }
+
+    /// <summary>Hiding lines, how much a window shows, repeats and tabs.</summary>
+    private static async Task Tidy(GameplaySession game, Action<bool, string> check, Func<double, Task> wait, string file, Func<int, string, string, Task> pick, Func<Task> picture)
+    {
+        var chat = game.Chat;
+        void Write(UI.ChatKind kind, params string[] lines) { foreach (string line in lines) chat.Write(kind, line, DateTimeOffset.Now); }
+        int Count(int window, string text) => chat.FeedForTest(window).Split(text).Length - 1;
+        // A real click on the line, then the item of the menu that it opens.
+        async Task On(int window, string line, string item)
+        {
+            await wait(.15);
+            var at = chat.SpotForTest(window, line) ?? throw new InvalidOperationException("no line " + line);
+            foreach (bool down in new[] { true, false })
+                game.GetViewport().PushInput(new InputEventMouseButton { ButtonIndex = MouseButton.Right, Pressed = down, Position = at, GlobalPosition = at }, true);
+            await wait(.1);
+            var menu = chat.MenuForTest;
+            int found = Enumerable.Range(0, menu.ItemCount).FirstOrDefault(i => menu.GetItemText(i) == item, -1);
+            if (found < 0) throw new InvalidOperationException($"no \"{item}\" in the menu: {string.Join(", ", Enumerable.Range(0, menu.ItemCount).Select(menu.GetItemText))}");
+            menu.EmitSignal(PopupMenu.SignalName.IdPressed, menu.GetItemId(found));
+            menu.Hide();
+            await wait(.1);
+        }
+        async Task Drag(Vector2 from, Vector2 to)
+        {
+            void Send(InputEventMouse e, Vector2 at) { e.Position = e.GlobalPosition = game.GetViewport().GetFinalTransform() * at; Input.ParseInputEvent(e); Input.FlushBufferedEvents(); }
+            Send(new InputEventMouseMotion(), from);
+            await wait(.1);
+            Send(new InputEventMouseButton { ButtonIndex = MouseButton.Left, ButtonMask = MouseButtonMask.Left, Pressed = true }, from);
+            for (int i = 1; i <= 6; i++)
+            {
+                await wait(.05);
+                Send(new InputEventMouseMotion { ButtonMask = MouseButtonMask.Left }, from.Lerp(to, i / 6f));
+            }
+            await wait(.05);
+            Send(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = false }, to);
+            await wait(.1);
+        }
+        string foe = game.Content.Npcs[0].Name;
+
+        game.ChatInput("/clear");
+        Write(UI.ChatKind.System, "You sit down and rest.", "Auto-attack off.", $"Attacking {foe}!", "A plain line.");
+        Write(UI.ChatKind.Combat, "A guard tries to hit a rat, but misses!", $"Attack missed {foe}.");
+        Write(UI.ChatKind.Say, "Somebody says, 'You sit down and rest.'");
+        string feed = chat.FeedForTest(0);
+        check(Count(0, "You sit down") == 1 && !feed.Contains("Auto-attack") && !feed.Contains("Attacking") && !feed.Contains("but misses") && feed.Contains("A plain line") && feed.Contains("Attack missed"), "routine lines are left out from the start");
+        await pick(0, "Filters", "Everything");
+        feed = chat.FeedForTest(0);
+        check(Count(0, "You sit down") == 2 && feed.Contains("Auto-attack") && feed.Contains("but misses"), "Everything shows them, also the old ones");
+        await pick(0, "Filters", "Quiet");
+        Write(UI.ChatKind.Combat, $"{foe} · Damage -12", "Your target is too far away.", $"{foe} dies! You gain 40 experience.", "Root fades.");
+        feed = chat.FeedForTest(0);
+        check(!feed.Contains("Damage") && !feed.Contains("Attack missed") && !feed.Contains("too far") && feed.Contains("You gain 40") && feed.Contains("Root fades") && feed.Contains("A plain line"), "Quiet leaves out the single blows and what did not work");
+        await pick(0, "Filters", "Normal");
+
+        game.ChatInput("/clear");
+        for (int i = 0; i < 3; i++) Write(UI.ChatKind.Combat, "Your target is too far away, get closer!", $"Attack missed {foe}.");
+        Write(UI.ChatKind.Combat, $"{foe} · Damage -12", $"{foe} · Damage -7", $"{foe} · Damage -12", $"{foe} · Damage -12");
+        Write(UI.ChatKind.Say, "Hello", "Who?", "Hello");
+        feed = chat.FeedForTest(0);
+        check(Count(0, "get closer!") == 1 && feed.Contains("get closer!  (×3)") && feed.Contains($"missed {foe}.  (×3)") && Count(0, "Damage -12") == 2 && feed.Contains("-12  (×2)") && Count(0, "Hello") == 2
+            && feed.TrimEnd().Split('\n').Length == 8, "the same line again counts on, and talk and blows keep their order: " + feed.Replace('\n', '|'));
+
+        game.ChatInput("/clear");
+        Write(UI.ChatKind.System, "Bravely Bold has come online.", "Your Strength is 12 now.", "Something else.");
+        await On(0, "has come online", "Hide lines like this");
+        Write(UI.ChatKind.System, "Kessa has come online.", "Sir Robin has come online.", $"{game.Character.Name} has come online.", "Kessa has gone offline.");
+        feed = chat.FeedForTest(0);
+        check(!feed.Contains("come online") && feed.Contains("gone offline") && feed.Contains("Something else"), "a click on a line hides all like it, whatever the name");
+        await On(0, "Strength is", "Hide lines like this");
+        Write(UI.ChatKind.System, "Your Wisdom is 9 now.");
+        check(!chat.FeedForTest(0).Contains("Wisdom"), "and whatever the number");
+        chat.LoadLayout(file);
+        await wait(.1);
+        check(!chat.FeedForTest(0).Contains("come online"), "hidden lines are saved");
+        await On(0, "Something else", "Hidden lines");
+        await wait(.2);
+        var list = chat.MenuForTest;
+        check(list.ItemCount == 2 && list.GetItemText(0) == "Bravely Bold has come online.", "the list has one of each");
+        foreach (int i in new[] { 0, 1 }) list.EmitSignal(PopupMenu.SignalName.IdPressed, list.GetItemId(i));
+        list.Hide();
+        check(Count(0, "come online") >= 4 && chat.FeedForTest(0).Contains("Wisdom"), "and brings them back");
+
+        int first = chat.WindowCount;
+        Write(UI.ChatKind.Loot, "You loot a stick.");
+        await On(0, "loot a stick", "Move Loot to its own window");
+        Write(UI.ChatKind.Quest, "A task is done.");
+        await On(0, "A task", $"Move Quest to \"Loot\"");
+        check(chat.WindowCount == first + 1 && chat.FeedForTest(first).Contains("a stick") && chat.FeedForTest(first).Contains("A task") && !chat.FeedForTest(0).Contains("a stick") && !chat.FeedForTest(0).Contains("A task"), "a line's kind moves to its own window, or to another one");
+        await On(0, "Something else", "Hide System here");
+        check(!chat.FeedForTest(0).Contains("Something else"), "or goes from this window");
+        await pick(0, "Filters", "System");
+
+        await pick(0, "New", "Combat");
+        int combat = first + 1;
+        chat.DropForTest(first, 0);
+        await Drag(chat.PanelsForTest[combat].GlobalPosition + new Vector2(30, 16), chat.PanelsForTest[first].GetGlobalRect().GetCenter());
+        var panels = chat.PanelsForTest;
+        check(chat.TabsForTest(combat).Split('|').Length == 3 && panels[combat].Visible && !panels[0].Visible && !panels[first].Visible && panels[0].GetRect() == panels[combat].GetRect(), "windows dropped on another are tabs of one place");
+        Write(UI.ChatKind.Loot, "You loot a stone.");
+        check(chat.TabsForTest(combat).Split('|').Count(t => t.EndsWith('*')) == 1, "a tab is marked when something new comes in");
+        await wait(.2);
+        await picture();
+        chat.LoadLayout(file);
+        await wait(.1);
+        panels = chat.PanelsForTest;
+        check(panels.Count(p => p.Visible) == 1 + first - 1 && chat.TabsForTest(combat).Split('|').Length == 3, "tabs are saved");
+        ((Button)panels[combat].FindChildren("*", "Button", true, false).First(b => ((Button)b).Text == "Loot")).EmitSignal(BaseButton.SignalName.Pressed);
+        await wait(.1);
+        check(panels[first].Visible && !panels[combat].Visible && !chat.TabsForTest(first).Contains('*'), "a click brings a tab to the front");
+        var tab = (Button)panels[first].FindChildren("*", "Button", true, false).First(b => ((Button)b).Text == "Combat");
+        var away = game.GetViewport().GetVisibleRect().Size * new Vector2(.6f, .3f);
+        await Drag(tab.GetGlobalRect().GetCenter(), away);
+        check(panels[combat].GetGlobalRect().HasPoint(away), "a tab is pulled out under the pointer");
+        check(panels[combat].Visible && panels[first].Visible && chat.TabsForTest(combat) == "" && chat.TabsForTest(first).Split('|').Length == 2, "and a tab comes out again");
+        await pick(first, "Filters", "Close window");
+        check(chat.PanelsForTest[0].Visible && chat.TabsForTest(0) == "" && chat.FeedForTest(0).Contains("a stone"), "closing the front tab shows the one behind it");
+        await pick(first, "Filters", "Close window");
+        check(chat.WindowCount == first && chat.FeedForTest(0).Contains("Something else"), "and all is in one window again");
     }
 
     internal static async Task Alone(GameplaySession game, WorldSession world, Action<bool, string> Check, Func<double, Task> Wait, Func<string, Task> Picture)

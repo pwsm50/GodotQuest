@@ -15,7 +15,15 @@ Select an NPC or mob and type `/moblog standing below the lift instead of on the
 
 Use + to open a window with ready filters: Combat, Talk, Group and raid, Loot and quests, System, or an empty one. `/newchat Combat` does the same, and any other name gives a window that shows everything. The new window takes its lines out of the one it was made from, unless that one shows nothing else. Closing it gives them back, except what you had switched off in it. The list is `ChatUI.ReadyWindows`.
 
-All of this is on the player's own computer, the same alone and on a server.
+Right-click a line to hide all lines like it, to hide its kind in this window, or to move its kind to a window of its own or to another open one. Two lines are alike when only names and numbers differ (`ChatLines.Sort`). Hidden lines lists one of each sort, and a click brings it back.
+
+Each window shows Everything, Normal or Quiet, set under Filters. This only concerns Combat and System. Normal is where every window starts, and leaves out routine lines such as sitting down. Quiet also leaves out single blows, heals and what did not work. The patterns are in `UI/ChatLines.cs`. **A new line that comes all the time belongs in one of them.**
+
+The same line within 30 seconds counts on, "(×3)", instead of standing there again. Speech and lines with numbers only do so when they follow each other directly.
+
+Drop a window on another and both become tabs. A tab with something new is underlined in the color of that line. Pull a tab away to get its window back.
+
+All of this only changes what is on screen. The log file gets every line, and the kinds of `Say` stay as they are. It is on the player's own computer, the same alone and on a server.
 
 Right-click its background or click Filters for channel routing, timestamps, locking and closing. Each window can display any combination. Keep one window open. Drag the background to move and any corner to resize. Layouts are saved per character in `logs/layout`. Use `/renamechat Battles` in a window to rename it.
 

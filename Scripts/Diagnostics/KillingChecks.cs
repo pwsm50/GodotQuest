@@ -295,8 +295,22 @@ internal static class KillingChecks
             friend.Tell(Msg.RivalTake, w => { w.Write(corpse); w.Write(bound.Id); });
             await Wait(.6);
             Check(gift == "" && body.Pack.AllIds().Contains(bound.Id), "nothing else is handed over");
+            // For a moment that item is all there is, so that taking it empties the corpse.
+            var (gear, coins, pack) = (body.Gear, body.Copper, body.Pack);
+            body.Gear = [];
+            body.Copper = 0;
+            body.Pack = new Inventory();
+            int free1 = Array.FindIndex(pack.Root.Slots, i => i?.Id == free.Id);
+            (body.Pack.Root.Slots[0], pack.Root.Slots[free1]) = (pack.Root.Slots[free1], null);
+            var spot = new Vector3(body.X, body.Y, body.Z);
+            int marked = game.Tombstones.Places.Count(p => p == spot);
+            Check(marked > 0, "a tombstone on the map while something is on the corpse");
             friend.Tell(Msg.RivalTake, w => { w.Write(corpse); w.Write(free.Id); });
             await Until(() => gift.Contains(free.Id), "the item", 5);
+            await Wait(.2);
+            // Earlier corpses may lie on the same spot.
+            Check(body.IsEmpty && game.Tombstones.Places.Count(p => p == spot) == marked - 1, $"which goes when the killer takes the last thing ({marked} there before)");
+            (body.Gear, body.Copper, body.Pack) = (gear, coins, pack);
             Check(body.Pack.AllIds().Count(i => i == free.Id) == 1 && Shown("from your corpse"), "the item leaves the corpse, and the one in the bag stays");
             gift = "";
             friend.Tell(Msg.RivalTake, w => { w.Write(corpse); w.Write(goods.First(g => g != free.Id)); });
