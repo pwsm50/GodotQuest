@@ -167,9 +167,16 @@ internal sealed partial class FireVolumes
             }
     }
 
-    [GeneratedRegex("fire|flame|torch|candle|brazier", RegexOptions.IgnoreCase)]
+    // Every torch, sconce and bonfire of the later zones burns with geng00, or with geng10, which is blue. csmoke is their smoke.
+    [GeneratedRegex(@"\bgeng\d|fire|flame|torch|candle|brazier", RegexOptions.IgnoreCase)]
     private static partial Regex Burning();
 
+    // Glass and bars stand close around these, so their flame stays small.
+    [GeneratedRegex("lamp|lantern|^ftorch30[24]$|^aktorch30[23]$", RegexOptions.IgnoreCase)]
+    private static partial Regex Closed();
+
+    /// <summary>The lamps that <see cref="ReadEmitters"/> lit, and how many of each.</summary>
+    internal Dictionary<string, int> Lit { get; } = new();
     /// <summary>Particles of the zone's objects that are no fire: what they are called, and on how many objects.</summary>
     internal Dictionary<string, int> OtherParticles { get; } = new();
 
@@ -193,14 +200,19 @@ internal sealed partial class FireVolumes
                     OtherParticles[pictures] = OtherParticles.GetValueOrDefault(pictures) + 1;
                     continue;
                 }
-                float[] at = e.GetProperty("at").EnumerateArray().Select(v => v.GetSingle()).ToArray(), tint = e.GetProperty("tint").EnumerateArray().Select(v => v.GetSingle()).ToArray();
+                float[] at = e.GetProperty("at").EnumerateArray().Select(v => v.GetSingle()).ToArray();
                 // Lengths of particles are in EverQuest's own units, ten to one of the zone file.
                 float unit = Number("size") * unitScale * .1f;
-                float wide = Mathf.Clamp((Number("radius") + Number("scale")) * unit, .1f, 1.5f), high = Mathf.Clamp((Number("speed") * Number("life") * .001f + Number("scale")) * unit, .25f, 2.5f);
+                float picture = Number("scale"), wide = Mathf.Clamp(picture * .5f * unit, .07f, 1.5f), high = Mathf.Clamp((Number("speed") * Number("life") * .001f + picture) * unit, .25f, 3f);
                 var foot = new Vector3(at[0], at[1], at[2]) * unitScale;
                 // Several clouds often make one fire.
                 if (Flames.Any(f => f.Base.DistanceTo(foot) < .15f)) continue;
-                Flames.Add(new Flame(foot, 0f, new Vector3(wide, high, wide), HueOf(pictures, tint)));
+                // The pictures rise from their middle, so the fire begins a little below.
+                string on = e.GetProperty("on").GetString() ?? "";
+                if (Closed().IsMatch(on)) (wide, high) = (Math.Min(wide, .09f), Math.Min(high, .3f));
+                foot.Y -= Math.Min(high * .25f, picture * .25f * unit);
+                Lit[on] = Lit.GetValueOrDefault(on) + 1;
+                Flames.Add(new Flame(foot, 0f, new Vector3(wide, high, wide), HueOf(pictures)));
             }
         }
         catch (Exception e) when (e is IOException or JsonException or KeyNotFoundException or InvalidOperationException or IndexOutOfRangeException)
@@ -209,15 +221,12 @@ internal sealed partial class FireVolumes
         }
     }
 
-    private static Color HueOf(string pictures, float[] tint)
+    private static Color HueOf(string pictures)
     {
-        if (pictures.Contains("blue", StringComparison.OrdinalIgnoreCase)) return new Color(.13f, .38f, 1f);
+        if (pictures.Contains("blue", StringComparison.OrdinalIgnoreCase) || pictures.Contains("geng1", StringComparison.OrdinalIgnoreCase)) return new Color(.13f, .38f, 1f);
         if (pictures.Contains("green", StringComparison.OrdinalIgnoreCase)) return new Color(.12f, 1f, .22f);
         if (pictures.Contains("purple", StringComparison.OrdinalIgnoreCase)) return new Color(.6f, .16f, 1f);
-        float most = Math.Max(tint[0], Math.Max(tint[1], tint[2])), least = Math.Min(tint[0], Math.Min(tint[1], tint[2]));
-        // A tint without a color of its own, or a warm one, leaves the picture as it is: an ordinary fire.
-        if (most <= 0 || least > most * .6f || tint[0] >= most) return new Color(1f, .39f, .07f);
-        return new Color(Math.Max(.07f, tint[0] / most), Math.Max(.07f, tint[1] / most), Math.Max(.07f, tint[2] / most));
+        return new Color(1f, .39f, .07f);
     }
 
     /// <summary>Triangles of one material that touch, as one group each.</summary>

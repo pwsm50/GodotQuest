@@ -13,13 +13,13 @@ internal static class FireChecks
         Directory.CreateDirectory(folder);
         try
         {
-            string One(string at, string picture, string tint) => $$"""{"on":"lamp","at":[{{at}}],"pictures":["{{picture}}"],"size":2,"movement":3,"particles":30,"radius":0.5,"angle":10,"life":1000,"speed":2,"direction":[0,0,1],"rate":20,"scale":0.5,"tint":[{{tint}}]}""";
-            File.WriteAllText(Path.Combine(folder, "lampzone_emitters.json"), "[" + string.Join(",", One("1,2,3", "flame1", "255,200,90,255"), One("1,2.01,3", "fire2", "255,255,255,255"), One("5,2,3", "torchflame", "20,40,255,255"), One("7,2,3", "smoke1", "90,90,90,255")) + "]");
+            string One(string at, string picture, string tint) => $$"""{"on":"torch","at":[{{at}}],"pictures":["{{picture}}"],"size":2,"movement":3,"particles":30,"radius":0.5,"angle":10,"life":1000,"speed":2,"direction":[0,0,1],"rate":20,"scale":0.5,"tint":[{{tint}}]}""";
+            File.WriteAllText(Path.Combine(folder, "lampzone_emitters.json"), "[" + string.Join(",", One("1,2,3", "flame1", "255,200,90,255"), One("1,2.01,3", "fire2", "255,255,255,255"), One("5,2,3", "geng10", "0,5,3,0"), One("9,2,3", "geng00", "0,5,3,0").Replace("\"torch\"", "\"poklamp500\""), One("7,2,3", "smoke1", "90,90,90,255")) + "]");
             var fire = new FireVolumes();
             fire.ReadEmitters(root, "lampzone", 3.048f);
             fire.Solve();
             var flames = fire.Flames;
-            bool good = flames.Count == 2 && flames[0].Base.IsEqualApprox(new Vector3(1, 2, 3) * 3.048f) && flames[0].Hue.R > .9f && flames[1].Hue.B > .9f && flames[1].Hue.R < .2f
+            bool good = flames.Count == 3 && flames[0].Base.DistanceTo(new Vector3(1, 2, 3) * 3.048f) < .1f && flames[2].Hue.R > .9f && flames[2].Size.Y <= .3f && flames[0].Hue.R > .9f && flames[1].Hue.B > .9f && flames[1].Hue.R < .2f
                 && MathF.Abs(flames[0].Size.Y - 1.524f) < .001f && fire.OtherParticles.Count == 1;
             return (good, $"particles of lamps became {flames.Count} flames, {string.Join(" and ", flames.Select(f => $"{f.Size} {f.Hue.ToHtml(false)}"))}, and smoke none");
         }
@@ -36,6 +36,7 @@ internal static class FireChecks
             .Count(i => FireVolumes.Classify(node.Mesh.SurfaceGetMaterial(i)?.ResourceName ?? "", zone) == FireVolumes.Kind.Card));
         int painted = world.Meta.Materials.Count(m => FireVolumes.Classify(m.Name, zone) is FireVolumes.Kind.Card or FireVolumes.Kind.Hearth);
         foreach (var kind in fire.Lamps.GroupBy(l => (l.Size.Snapped(.1f), l.Hue.ToHtml(false)))) GD.Print($"FIRE lamp {kind.Key} x{kind.Count()} first {kind.First().Base}");
+        if (fire.Lit.Count > 0) GD.Print($"FIRE lit: {string.Join(", ", fire.Lit.Select(l => $"{l.Key} x{l.Value}"))}");
         foreach (var (pictures, count) in fire.OtherParticles) GD.Print($"FIRE no fire: {pictures} x{count}");
         var (good, text) = FromFile();
         Check(good, text);
