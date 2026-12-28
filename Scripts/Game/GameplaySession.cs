@@ -22,6 +22,7 @@ public partial class GameplaySession : Node
 {
     private readonly Node _host;
     private readonly WorldSession _world;
+    internal WorldSession World => _world;
     private readonly CmdLineOptions _opts;
     private readonly CharacterDraft _draft;
     private readonly StartLocationDef _start;

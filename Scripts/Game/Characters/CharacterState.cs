@@ -483,6 +483,7 @@ public sealed class CharacterState
         _abilitySources.Clear();
         foreach (var (id,source) in save.Abilities)
         {
+            if (Combat.AbilityDatabase.IsRetired(id)) continue;
             _knownAbilities.Add(id);
             _abilitySources[id] = source;
         }

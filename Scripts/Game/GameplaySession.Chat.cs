@@ -222,7 +222,7 @@ public partial class GameplaySession
                     {
                         int diff=n.Def.Level-Character.Level;
                         Info(Consider(n));
-                        Info($"{n.Name} · Level {n.Def.Level} · {(diff==0?"Even match":diff>0?$"{diff} levels higher":$"{-diff} levels lower")} · HP {n.CurrentHp}/{n.MaxHp}");
+                        Info($"{n.Name} · Level {n.Def.Level} · {(diff==0?"Even match":diff>0?$"{diff} levels higher":$"{-diff} levels lower")}");
                     }
                     else Info(TargetingSelf ? $"{Character.Name} · Level {Character.Level}" : "Select a target first.");
                     break;

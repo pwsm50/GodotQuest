@@ -37,6 +37,8 @@ Do not "fix" these.
 - Auto-sell pays half.
 - `/camp` is instant. The 30 seconds of sitting stay out unless there is a real performance reason.
 - Hills and stairs do not slow you.
+- Swinging a weapon does not tire you. That stays out, even if EverQuest had it at some point.
+- Consider tells the level, but no health.
 - What a guard kills gives no experience or loot. Killing a [guard](reference/guards.md) yourself does.
 - Any learned spell, usable item or bag can go on a hotbar. There are no spell gems and no limit on memorized spells.
 - Death costs experience debt instead of experience, so nobody loses a level.
@@ -46,9 +48,6 @@ Do not "fix" these.
 
 | Gap | State | Size | From | Depends on |
 | --- | --- | --- | --- | --- |
-| **Invented abilities.** "Defensive Stance" and "Poison Blade" are not from EverQuest. | stand-in | S | Classic | Paul's choice to keep or drop |
-| **Consider.** It shows the exact level and hit points, where EverQuest only gave a colour and a sentence. Light blue came in November 2001. | stand-in | S | Classic | Paul's taste |
-| **Attack stamina.** The endurance bar exists, but swinging does not tire you. | partial | S | Classic | Food and drink |
 
 ## 2. Classes, spells and pets
 
