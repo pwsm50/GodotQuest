@@ -213,6 +213,8 @@ internal sealed class ArmorTextures
         if (texture == null) return null;
         var material = (BaseMaterial3D)original.Duplicate();
         material.AlbedoTexture = texture;
+        // "body_image" stays the bare body's, so that it can be dressed again.
+        material.SetMeta("worn_image", file);
         material.TextureFilter = BaseMaterial3D.TextureFilterEnum.NearestWithMipmaps;
         return material;
     }

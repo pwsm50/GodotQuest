@@ -205,7 +205,7 @@ public partial class ContentWorldRenderer : Node3D
         .Where(mesh=>mesh.Mesh!=null)
         .SelectMany(mesh=>Enumerable.Range(0,mesh.Mesh.GetSurfaceCount()).Select(mesh.GetActiveMaterial))
         .Where(mat=>mat!=null && mat.HasMeta("body_image"))
-        .Select(mat=>Path.GetFileName(mat.GetMeta("body_image").AsString())).Distinct().ToArray();
+        .Select(mat=>Path.GetFileName(mat.GetMeta(mat.HasMeta("worn_image") ? "worn_image" : "body_image").AsString())).Distinct().ToArray();
 
     internal (Skeleton3D? Rig, AnimationPlayer Player, ClipLayer? Shot) Animation(string id)
         => (_actors[id].Rig, _actors[id].AnimPlayers[0].Player, _actors[id].Shot);
