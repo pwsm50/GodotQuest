@@ -1118,7 +1118,7 @@ internal static class OnlineChecks
             await Wait(.25);
         }
         Check(ended && hitters.Count >= 2 && acted.Count >= 2, $"the player and {hitters.Count} test players kill {prey.Name} of level {prey.Def.Level}, and the friend sees {acted.Count} of them act");
-        await Until(() => game.Character.Experience > learned || mob.Level < 10, "the player's share of the experience", 5);
+        await Until(() => game.Character.Experience > learned || Experience.Con(game.Character.Level, prey.Def.Level) == ConColor.Green, "the player's share of the experience", 5);
         Check(!prey.LootIsOthers, "the loot is their keeper's");
         game.Combat.StopAutoAttack();
         game.SelectTarget(null);
