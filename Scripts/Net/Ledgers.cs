@@ -67,6 +67,6 @@ internal sealed partial class ServerStore
     private void DropLedger(string character)
     {
         _ledgers.Remove(character);
-        CharacterSave.Delete(LedgerFolder, character);
+        if (Directory.Exists(LedgerFolder)) CharacterSave.Delete(LedgerFolder, character);
     }
 }
