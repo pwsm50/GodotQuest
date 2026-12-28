@@ -29,6 +29,6 @@ With `--self-test`:
 
 | Variable | What it does |
 | --- | --- |
-| `CAMP_CHECK_LADDERS=zone,zone` | Climbs every ladder of these converted zones up and down, hangs, lets go and catches it again |
+| `CAMP_CHECK_LADDERS=zone,zone` | Climbs every ladder of these converted zones up and down, then up again with the real W and Space keys: plain, with the debug tools on and levitating. Ladders under water are also climbed from the surface. Then it hangs, lets go and catches it again |
 | `CAMP_CHECK_LADDERS_RACE=Ogre` | Together with it: another body. Gnome, wood elf and ogre were tried |
-| `CAMP_CHECK_ONLINE_ONLY=ladders` | On a server, with a made-up ladder: each of two players sees the other climb |
+| `CAMP_CHECK_ONLINE_ONLY=ladders` | On a server, with a made-up ladder: each of two players sees the other climb, also with the debug tools on |

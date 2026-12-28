@@ -6,7 +6,7 @@ using Godot;
 namespace CampCheck.Diagnostics;
 
 /// <summary>
-/// Climbs every ladder of a zone from its foot and back down from its top, with the same input as the keys give, and tries
+/// Climbs every ladder of a zone from its foot and back down from its top, with the same input as the keys give, then up again with the real keys: plain, with the debug tools on and levitating. It also tries
 /// hanging still, letting go and getting on in the air. CAMP_CHECK_LADDERS lists the zones,
 /// CAMP_CHECK_LADDERS_RACE=Ogre picks another body. CAMP_CHECK_ONLINE_ONLY=ladders
 /// looks at climbing players on a server, on a made-up ladder.
@@ -99,7 +99,63 @@ internal static class LadderChecks
             bool ok = down && safe && player.GlobalPosition.Y > ladder.Foot.Y - 3f && game.Character.Hp >= health;
             Check(ok, $"down {name} in {ticks / 60f:F1} s{(walked ? ", walking" : "")}" + (ok ? "" : $": held {held}, let go {down} at {Text(there)}, then {Text(player.GlobalPosition)}, health {health} to {game.Character.Hp}"));
         }
-        if (failures > 0 || player.Ladders.Count == 0) return false;
+        if (player.Ladders.Count == 0) return false;
+
+        // Again with the real W and Space keys, the way people play: plain, with the debug tools on, and levitating.
+        async Task Press(Key key, bool down) { Input.ParseInputEvent(new InputEventKey { Keycode = key, PhysicalKeycode = key, Pressed = down }); Input.FlushBufferedEvents(); await Tick(); }
+        foreach (string way in new[] { "plain", "debug", "levitating" })
+        {
+            player.SetDebugMovement(way == "debug", false);
+            player.DebugSpeed = 10f;
+            if (way == "levitating") game.Character.AddEffect(new() { Id = "test:levitation", Name = "Levitation", IsLevitating = true });
+            foreach (var ladder in player.Ladders)
+            {
+                await Place(Before(ladder));
+                player.ClearTestInput();
+                player.InputEnabled = true;
+                player.SetFacingYaw(ladder.Yaw);
+                bool swims = player.IsSwimming;
+                if (swims)
+                {
+                    await Press(Key.Space, true);
+                    await Tick(180);
+                    await Press(Key.Space, false);
+                }
+                float from = player.GlobalPosition.Y;
+                // A stump in Povar ends where a swimmer floats.
+                if (ladder.Off == null && ladder.Top.Y - from < .5f) continue;
+                await Press(Key.W, true);
+                bool held = false, up = false;
+                int ticks = 0;
+                for (; ticks < ((ladder.Top.Y - ladder.Foot.Y) / PlayerController.ClimbSpeed + 4f) * 60 && !up; ticks++)
+                {
+                    await Tick();
+                    held |= player.IsClimbing;
+                    up = held && player.GlobalPosition.Y > ladder.Top.Y - (ladder.Off == null ? .05f : .7f) && (ladder.Off == null || !player.IsClimbing);
+                }
+                await Press(Key.W, false);
+                Check(up, $"up with the keys, {way}{(swims ? $", swimming, from {from - ladder.Foot.Y:F1} m above its foot" : "")}, at {Text(ladder.Foot)} in {ticks / 60f:F1} s" + (up ? "" : $": held {held}, at {Text(player.GlobalPosition)}, swims {player.IsSwimming}, facing {player.FacingYaw:F1} of {ladder.Yaw:F1}"));
+            }
+        }
+        // Space twice still flies with the debug tools, also from a ladder, and no ladder holds a flyer.
+        var climbed = player.Ladders.MaxBy(l => l.Top.Y - l.Foot.Y)!;
+        game.Character.RemoveEffect("test:levitation");
+        player.SetDebugMovement(true, false);
+        await Place(climbed.At(climbed.Foot.Y + 2f) - climbed.Toward * .3f);
+        player.ClearTestInput();
+        player.SetFacingYaw(climbed.Yaw);
+        await Press(Key.Space, true);
+        await Press(Key.W, true);
+        await Tick(20);
+        Check(player.IsClimbing, "swimming or jumping up against it catches it");
+        await Press(Key.Space, false);
+        for (int i = 0; i < 2; i++) { await Press(Key.Space, true); await Tick(3); await Press(Key.Space, false); await Tick(3); }
+        await Tick(30);
+        Check(player.Flying && !player.IsClimbing, "two jumps fly away from it with the debug tools");
+        await Press(Key.W, false);
+        player.SetDebugMovement(false, false);
+        await Tick(5);
+        if (failures > 0) return false;
 
         // The longest one: hang, look away, let go, and catch it again.
         var longest = player.Ladders.MaxBy(l => l.Top.Y - l.Foot.Y)!;
@@ -146,21 +202,31 @@ internal static class LadderChecks
         move(theirs, AvatarAnimState.Idle);
         await until(() => other.Pose == null, "the other to stand", 5);
 
-        // The player climbs, and the other one is told of it.
-        var seen = new List<PlayerMove>();
-        void Hear(ushort who, PlayerMove at) { lock (seen) seen.Add(at); }
-        friend.Moved += Hear;
+        // The player climbs with the W key, also with the debug tools that a host may allow, and the other one is told of it.
         var ladder = new Ladder(world.ZoneCode, foot, foot + Vector3.Up * 8f, Vector3.Forward, .5f, null);
         player.Ladders = [ladder];
-        world.CameraRig.AddYaw(-world.CameraRig.Yaw);
-        player.SetTestInput(Vector2.Down);
-        await wait(1.5);
-        player.SetTestInput(Vector2.Zero);
-        await wait(1);
-        friend.Moved -= Hear;
-        var climbing = seen.Where(m => m.State == (byte)AvatarAnimState.Climb).ToList();
-        check(player.IsClimbing && climbing.Count > 5 && climbing.Max(m => m.Y) > foot.Y + 2f, $"the other player hears of the climb: {climbing.Count} of {seen.Count} places, up to {(climbing.Count == 0 ? 0 : climbing.Max(m => m.Y) - foot.Y):F1} m");
-        check(climbing.Count > 0 && MathF.Abs(Mathf.AngleDifference(climbing[^1].Yaw, ladder.Yaw)) < .05f, "facing the ladder");
+        void Press(bool down) { Input.ParseInputEvent(new InputEventKey { Keycode = Key.W, PhysicalKeycode = Key.W, Pressed = down }); Input.FlushBufferedEvents(); }
+        foreach (bool debug in new[] { false, true })
+        {
+            player.TeleportTo(foot);
+            player.SetDebugMovement(debug, false);
+            await wait(.5);
+            var seen = new List<PlayerMove>();
+            void Hear(ushort who, PlayerMove at) { lock (seen) seen.Add(at); }
+            friend.Moved += Hear;
+            player.ClearTestInput();
+            player.SetFacingYaw(ladder.Yaw);
+            Press(true);
+            await wait(1.5);
+            Press(false);
+            await wait(1);
+            friend.Moved -= Hear;
+            string how = debug ? " with the debug tools" : "";
+            var climbing = seen.Where(m => m.State == (byte)AvatarAnimState.Climb).ToList();
+            check(player.IsClimbing && climbing.Count > 5 && climbing.Max(m => m.Y) > foot.Y + 2f, $"the other player hears of the climb{how}: {climbing.Count} of {seen.Count} places, up to {(climbing.Count == 0 ? 0 : climbing.Max(m => m.Y) - foot.Y):F1} m");
+            check(climbing.Count > 0 && MathF.Abs(Mathf.AngleDifference(climbing[^1].Yaw, ladder.Yaw)) < .05f, "facing the ladder" + how);
+        }
+        player.SetDebugMovement(false, false);
         player.Ladders = Ladder.In(world.ZoneCode);
         player.TeleportTo(foot);
     }
