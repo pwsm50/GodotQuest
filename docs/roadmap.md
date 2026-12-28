@@ -98,7 +98,6 @@ Nothing left to build. [Ladders](reference/ladders.md), ships, falls, drowning a
 
 | Gap | State | Size | From | Depends on |
 | --- | --- | --- | --- | --- |
-| **Scripts that change a creature's race or looks.** | missing | S | Classic | None |
 | **Raids playable by one person.** Test players fill a raid, also on a server. How well they beat each boss is not known. | partial | M | Classic | On-screen tests |
 | **Test players for later raids.** Their gear is from before Kunark even at level 65, and a raid holds 24. Raids of the Planes of Power held more, so the later bosses are probably out of reach. | partial | M | Kunark on | None |
 | **Epic weapons.** The scripts and the zones are in. Nobody has done one from start to end. | partial | M | Kunark | On-screen tests |

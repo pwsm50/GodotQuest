@@ -59,6 +59,12 @@ public sealed class SpawnedNpc
     internal string Surname { get; set; } = "";
     /// <summary>What someone does who stands still, such as sitting. Null for just standing.</summary>
     internal World.AvatarAnimState? Pose { get; set; }
+    /// <summary>How it rests by EverQuest's numbers, see <see cref="CreatureLooks"/>. It gets up to walk and to fight.</summary>
+    internal int Rest { get; set; }
+    /// <summary>What there is to see of it: whoever fights has got up.</summary>
+    internal World.AvatarAnimState? Bearing => Pose ?? (Busy ? null : CreatureLooks.Show(Rest));
+    /// <summary>A scripted event took it away, and it only comes back with the whole zone.</summary>
+    internal bool Cleared { get; set; }
     /// <summary>Seconds until it looks around for enemies among the other creatures.</summary>
     internal float QuarrelWait { get; set; }
     internal float HomeY { get; set; }
@@ -536,7 +542,7 @@ public sealed partial class ContentRuntime
     internal bool Impose(SpawnedNpc npc, int type, int level)
     {
         int before = npc.Def.OccupantType, old = npc.Def.Level;
-        bool fought = npc.Def.IsAttackable;
+        bool fought = npc.Def.IsAttackable, reshaped = npc.Def.IsReshaped;
         if (npc.Def.Point is { } point)
         {
             if (!point.Zone.Types.TryGetValue(type, out var kind)) return false;
@@ -548,7 +554,7 @@ public sealed partial class ContentRuntime
         Weigh(npc);
         npc.Errand = null;
         npc.Halted = npc.Runs = npc.Busy = npc.Swimming = false;
-        if (before != npc.Def.OccupantType || old != npc.Def.Level || npc.Def.IsRaidBoss || fought != npc.Def.IsAttackable) OccupantChanged?.Invoke(npc);
+        if (before != npc.Def.OccupantType || old != npc.Def.Level || npc.Def.IsRaidBoss || reshaped || fought != npc.Def.IsAttackable) OccupantChanged?.Invoke(npc);
         return true;
     }
 

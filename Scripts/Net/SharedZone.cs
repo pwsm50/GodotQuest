@@ -24,7 +24,7 @@ internal sealed partial class SharedZone : IZoneEar
     private sealed class Known
     {
         internal SpawnedNpc Npc = null!;
-        internal (int Type, int Level, bool Alive, bool Provoked, float Height, int? Side, bool Bare) Look;
+        internal (int Type, int Level, bool Alive, bool Provoked, float Height, int? Side, bool Bare, CreatureShape Shape, byte Resting) Look;
         internal CreatureVitals Vitals;
         internal long Effects;
         internal Vector3 At;
@@ -53,6 +53,10 @@ internal sealed partial class SharedZone : IZoneEar
     internal Func<ushort, IReadOnlyCollection<ushort>> Allies = id => [id];
     /// <summary>Who of those present gets the loot, by what each did.</summary>
     internal Func<IReadOnlyDictionary<ushort, int>, IReadOnlyCollection<ushort>, ushort> Looter = (damage, here) => damage.Where(d => here.Contains(d.Key)).OrderByDescending(d => d.Value).Select(d => d.Key).FirstOrDefault();
+    /// <summary>Tells another zone that is awake what a script here did to it.</summary>
+    internal Action<string, int, int> Orders = (_, _, _) => { };
+    public void Order(string zone, int condition, int value) => Orders(zone, condition, value);
+    internal void Obey(int condition, int value) => _game.Obey(condition, value);
     /// <summary>Seconds since the last player left.</summary>
     internal double Empty { get; private set; }
     /// <summary>The corpses of other players that lie here.</summary>
@@ -294,7 +298,7 @@ internal sealed partial class SharedZone : IZoneEar
             if (_known.Count >= ushort.MaxValue - 1) break;
             npc.Number = (ushort)(_known.Count + 1);
             // Nothing is known of it yet, so it counts as changed below.
-            _known.Add(new Known { Npc = npc, Look = (-1, 0, false, false, 0, null, false) });
+            _known.Add(new Known { Npc = npc, Look = (-1, 0, false, false, 0, null, false, default, 0) });
         }
         var fresh = new List<Known>();
         var vital = new List<Known>();
@@ -305,7 +309,7 @@ internal sealed partial class SharedZone : IZoneEar
             var k = _known[i];
             var npc = k.Npc;
             if (npc.Number == 0) continue;
-            var look = (npc.Def.OccupantType, npc.Def.Level, npc.IsAlive, npc.Def.Provoked, npc.Def.HeightFeet, npc.Def.Allegiance, npc.LootSeed == SpawnedNpc.NoLoot);
+            var look = (npc.Def.OccupantType, npc.Def.Level, npc.IsAlive, npc.Def.Provoked, npc.Def.HeightFeet, npc.Def.Allegiance, npc.LootSeed == SpawnedNpc.NoLoot, npc.Def.Shape, RestOf(npc));
             var vitals = VitalsOf(npc);
             var at = new Vector3(npc.WorldX, npc.WorldY, npc.WorldZ);
             if (look != k.Look)
@@ -364,12 +368,14 @@ internal sealed partial class SharedZone : IZoneEar
         return 0;
     }
 
+    private static byte RestOf(SpawnedNpc npc) => npc.Busy ? (byte)0 : (byte)npc.Rest;
+
     private CreatureState StateOf(Known k)
     {
         var npc = k.Npc;
         ushort owner = _game.MobOf(npc)?.Owner is { } master && _game.Content.FindNpc(master.DefId) is { } found ? found.Number : (ushort)0;
         return new(npc.Number, npc.Id, npc.Def.OccupantType, (byte)Math.Clamp(npc.Def.Level, 1, 255), npc.IsAlive && npc.Number != 0, npc.Def.Provoked, VitalsOf(npc),
-            npc.WorldX, npc.WorldY, npc.WorldZ, npc.Yaw, _game.PetTypeOf(npc), owner, npc.Def.HeightFeet, npc.Def.Allegiance ?? -1, npc.LootSeed);
+            npc.WorldX, npc.WorldY, npc.WorldZ, npc.Yaw, _game.PetTypeOf(npc), owner, npc.Def.HeightFeet, npc.Def.Allegiance ?? -1, npc.LootSeed, npc.Def.Shape, RestOf(npc));
     }
 
     /// <summary>Tells everyone about a creature's effects when others came, went or were renewed.</summary>

@@ -39,7 +39,7 @@ public partial class GameplaySession
 
     // ------------------------------------------------------------------------------------------------ from the server
 
-    private void HearZone(Msg kind, BinaryReader r)
+    internal void HearZone(Msg kind, BinaryReader r)
     {
         // The windows of a zone the player is leaving go before the zone does.
         if (!IsInstanceValid(Chat)) return;
@@ -218,11 +218,11 @@ public partial class GameplaySession
         npc.KillCredited = true;
         if (state.Side >= 0) ChangeSides(npc, state.Side);
         if (state.Provoked) Provoke(npc);
-        if (state.Height > 0f && MathF.Abs(state.Height - npc.Def.HeightFeet) > .01f)
-        {
-            npc.Def.HeightFeet = state.Height;
-            Actors.ReplaceActor(npc);
-        }
+        npc.Rest = state.Rest;
+        bool grown = state.Height > 0f && MathF.Abs(state.Height - npc.Def.HeightFeet) > .01f, turned = state.Shape != npc.Def.Shape;
+        if (grown) npc.Def.Resize(state.Height);
+        if (turned) npc.Def.Reshape(state.Shape);
+        if (grown || turned) ShowShape(npc);
         track.Spots.Clear();
         Place(npc, new Vector3(state.X, state.Y, state.Z));
         npc.Yaw = state.Yaw;

@@ -66,6 +66,8 @@ internal abstract class QuestWorld
     /// <summary>A point that is off stays empty.</summary>
     public virtual void SwitchPoint(int spawnPoint, bool on) { }
     public virtual void SetCondition(int id, int value) { }
+    /// <summary>The same in another zone, whether anybody is there or not.</summary>
+    public virtual void SetConditionIn(string zone, int id, int value) { }
     public virtual void MoveTo(SpawnedNpc npc, EqPlace to, bool facing, bool stays) { }
     public virtual void Put(SpawnedNpc npc, EqPlace to) { }
     public virtual void SetHome(SpawnedNpc npc, EqPlace to) { }
@@ -75,7 +77,11 @@ internal abstract class QuestWorld
     public virtual void Face(SpawnedNpc npc, EqPlace to) { }
     public virtual void Play(SpawnedNpc npc, int animation) { }
     public virtual void Resize(SpawnedNpc npc, float feet) { }
-    public virtual void TurnInto(SpawnedNpc npc, int race, int gender, int texture) { }
+    /// <summary>Another race, gender or color, until it comes up again.</summary>
+    public virtual void TurnInto(SpawnedNpc npc, CreatureShape shape) { }
+    public virtual int TextureOf(SpawnedNpc npc) => npc.Def.Shape.Skin >= 0 ? npc.Def.Shape.Skin : npc.Def.Creature?.Texture ?? 0;
+    /// <summary>Lets it stand, sit, crouch, lie or kneel, by EverQuest's numbers.</summary>
+    public virtual void Pose(SpawnedNpc npc, int pose) => npc.Rest = pose;
     public virtual void AddLoot(SpawnedNpc npc, int item) { }
     /// <summary>It leaves nothing.</summary>
     public virtual void Strip(SpawnedNpc npc) { }

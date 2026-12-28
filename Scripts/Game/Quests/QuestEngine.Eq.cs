@@ -42,7 +42,9 @@ internal sealed partial class QuestEngine
                 return Nothing;
             case "update_spawn_timer": if (!Rehearses) World.SetPointTimer(a.Int(0), a.Float(1) / 1000f); return Nothing;
             case "spawn_condition":
-                if (!Rehearses && a.Text(0).Equals(World.Zone, StringComparison.OrdinalIgnoreCase)) World.SetCondition(a.Int(1), a.Int(2));
+                if (Rehearses) return Nothing;
+                if (a.Text(0).Equals(World.Zone, StringComparison.OrdinalIgnoreCase)) World.SetCondition(a.Int(1), a.Int(2));
+                else World.SetConditionIn(a.Text(0).ToLowerInvariant(), a.Int(1), a.Int(2));
                 return Nothing;
             case "repop_zone": if (!Rehearses) Later(World.Repop); return Nothing;
 

@@ -1,3 +1,4 @@
+using CampCheck.Game.Content;
 using System.IO.Compression;
 using System.Security.Cryptography;
 using System.Text;
@@ -54,7 +55,7 @@ internal enum Msg : byte
 internal static class Wire
 {
     /// <summary>Raise this whenever a message changes. Game and server have to agree on it.</summary>
-    internal const int Protocol = 43;
+    internal const int Protocol = 44;
     internal const int DefaultPort = 27960;
     internal const uint Magic = 0x43435145;
     /// <summary>The certificate carries this name, whatever the address of the server.</summary>
@@ -274,18 +275,20 @@ internal enum LandsOn : byte { Caster, Creature, Friend, Foe }
 /// <param name="Height">In feet. Quest scripts change it.</param>
 /// <param name="Side">The faction group that a quest script moved it to, or -1.</param>
 /// <param name="LootSeed">Decides what it carries, so that everyone sees the same in its hands.</param>
-internal sealed record CreatureState(ushort Number, string Id, int Type, byte Level, bool Alive, bool Provoked, CreatureVitals Vitals, float X, float Y, float Z, float Yaw, string Pet, ushort Owner, float Height, int Side, int LootSeed)
+/// <param name="Shape">What a quest script made of its looks.</param>
+/// <param name="Rest">Whether it sits, kneels or lies.</param>
+internal sealed record CreatureState(ushort Number, string Id, int Type, byte Level, bool Alive, bool Provoked, CreatureVitals Vitals, float X, float Y, float Z, float Yaw, string Pet, ushort Owner, float Height, int Side, int LootSeed, CreatureShape Shape, byte Rest)
 {
     internal void Write(BinaryWriter w)
     {
         w.Write(Number); w.Write(Id); w.Write(Type); w.Write(Level); w.Write(Alive); w.Write(Provoked);
         Vitals.Write(w);
-        w.Write(X); w.Write(Y); w.Write(Z); w.Write(Yaw); w.Write(Pet); w.Write(Owner); w.Write(Height); w.Write(Side); w.Write(LootSeed);
+        w.Write(X); w.Write(Y); w.Write(Z); w.Write(Yaw); w.Write(Pet); w.Write(Owner); w.Write(Height); w.Write(Side); w.Write(LootSeed); Shape.Write(w); w.Write(Rest);
     }
 
     internal static CreatureState Read(BinaryReader r)
         => new(r.ReadUInt16(), r.ReadShort(200), r.ReadInt32(), r.ReadByte(), r.ReadBoolean(), r.ReadBoolean(), CreatureVitals.Read(r),
-            r.ReadFinite(), r.ReadFinite(), r.ReadFinite(), r.ReadFinite(), r.ReadShort(), r.ReadUInt16(), r.ReadFinite(), r.ReadInt32(), r.ReadInt32());
+            r.ReadFinite(), r.ReadFinite(), r.ReadFinite(), r.ReadFinite(), r.ReadShort(), r.ReadUInt16(), r.ReadFinite(), r.ReadInt32(), r.ReadInt32(), CreatureShape.Read(r), r.ReadByte());
 }
 
 /// <param name="Holder">The player it is after, or 0.</param>

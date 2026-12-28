@@ -945,6 +945,13 @@ public partial class GameplaySession : Node
         WorldChanged?.Invoke();
     }
 
+    /// <summary>A creature changed its looks or size.</summary>
+    private void ShowShape(SpawnedNpc npc)
+    {
+        if (_combatMobs.TryGetValue(npc.Id, out var mob)) mob.BodyRadius = BodyRadius(npc.Def);
+        Actors?.ReplaceActor(npc);
+    }
+
     private void RegisterActor(SpawnedNpc npc)
     {
         PrepareRaidBoss(npc);

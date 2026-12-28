@@ -394,6 +394,20 @@ public abstract partial class CampCheckApp : Node3D
                 catch (Exception e) { GD.Print("BATTLES failed "+e); Leave(1); }
                 return;
             }
+            string shapes = OS.GetEnvironment("CAMP_CHECK_SHAPES_ONLY");
+            if (shapes != "")
+            {
+                try
+                {
+                    ShapeChecks.Prepare(shapes);
+                    await StartWorldAsync(opts,false,CreateDefaultDraft(),shapes,null,"Shape checks");
+                    if (_session?.Gameplay is not {} shapesGame) { Leave(1); return; }
+                    await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
+                    Leave(await ShapeChecks.RunAsync(this,opts,CacheForTest,AssetsForTest,shapesGame,_session) ? 0 : 1);
+                }
+                catch (Exception e) { GD.Print("SHAPES failed "+e); Leave(1); }
+                return;
+            }
             string quests = OS.GetEnvironment("CAMP_CHECK_QUESTS_ONLY");
             if (quests != "")
             {

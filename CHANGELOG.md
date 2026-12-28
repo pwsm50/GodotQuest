@@ -1,5 +1,14 @@
 # EverQuest changelog
 
+## Unreleased — Creatures that change, and a war that Thurgadin can lose
+
+- Quest scripts now change a creature's race, color and size: Quarm loses his heads, Maareq the Prophet grows into a monster, and the islanders of the Plane of Sky have their right shapes.
+- 982 people and creatures in 83 zones sit, kneel or lie where EverQuest has them do so, instead of standing.
+- When the last Coldain ring war is lost, Thurgadin and Icewell Keep lie dead for two hours.
+- Earth elementals walk on land. The game took them for eels.
+- Players and server have to update together.
+- See [quests](docs/reference/quests.md#events-that-reach-another-zone).
+
 ## Unreleased — More rules for player killing
 
 - Pets of players you can attack can be attacked too, and they defend themselves and their owner.
