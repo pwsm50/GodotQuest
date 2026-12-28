@@ -68,7 +68,7 @@ internal sealed partial class GuildWindow
         _editEvent = Btn(_event, "Change", x, 722, (w - 10) / 2, 56, () => Edit(EventNow()), size: 21);
         _dropEvent = Btn(_event, "Cancel event", x + (w + 10) / 2, 722, (w - 10) / 2, 56, () =>
         {
-            if (EventNow() is { } e) Question($"Cancel {e.Title}{(e.Weekly ? " for every week" : "")}?", "Cancel event", () => Ask(GuildAct.DropEvent, "", b => b.Write(e.Id)));
+            if (EventNow() is { } e) AskFirst(Question.CancelEvent, $"Cancel {e.Title}?", e.Weekly ? "It is canceled for every week." : "", "Cancel event", () => Ask(GuildAct.DropEvent, "", b => b.Write(e.Id)));
         }, size: 21);
         BuildEditor(p, x, w);
     }

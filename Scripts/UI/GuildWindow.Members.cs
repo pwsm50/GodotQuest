@@ -69,7 +69,7 @@ internal sealed partial class GuildWindow
         int half = (w - 10) / 2;
         _whisper = Btn(p, "Send a tell", x, 622, half, 56, () => { string to = _member; Close(); Whisper(to); }, size: 21);
         _group = Btn(p, "Invite to group", x + half + 10, 622, half, 56, () => InviteToGroup(_member), size: 21);
-        _lead = Btn(p, "Make leader", x, 716, half, 56, () => { string to = _member; Question($"Hand the guild to {to}? You get the rank below.", "Hand over", () => Ask(GuildAct.Lead, to, null)); }, size: 21);
+        _lead = Btn(p, "Make leader", x, 716, half, 56, () => { string to = _member; AskFirst(Question.HandOverGuild, $"Hand the guild to {to}?", "You get the rank below.", "Hand over", () => Ask(GuildAct.Lead, to, null)); }, size: 21);
         _remove = Btn(p, "Remove", x + half + 10, 716, half, 56, () => AskRemove(_member), size: 21);
     }
 
