@@ -6,6 +6,11 @@
 - Three of them, such as Gesha Mraal in Grieg's End, call a warder that fights beside them.
 - See [creature classes](docs/reference/mob-classes.md#how-they-fight).
 
+## Unreleased — Invented abilities gone
+
+- Defensive Stance and Poison Blade are removed, because EverQuest never had them. Characters who knew them lose them, and their hotbar slots become free.
+- /consider tells a creature's level, but no longer its health.
+
 ## Unreleased — Compact tooltips that compare gear
 
 - Items, spells, songs, abilities and buffs share one smaller tooltip, and it says the same on the hotbar, in the spell book, at merchants and everywhere else. Item effects and scrolls also tell what their spell does.
@@ -85,6 +90,7 @@
 ## Unreleased — Weapons face forward
 
 - The skull on a staff, the edge of an axe and the blade of a scythe look forward instead of back, in both hands, on players, creatures and corpses. This was wrong for the models without bones. The others stay as they were.
+- Claws point forward out of the fist instead of straight up.
 - See [held items](docs/reference/equipment-looks.md#held-items).
 
 ## Unreleased — Stronger pets are bigger
