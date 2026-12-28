@@ -138,6 +138,11 @@ internal static class OnlineChecks
             await Until(() => app.Menu is { Select: null }, "the characters on the server");
             Check(true, "characters of single player are not offered on the server");
             await Picture("2-online", 1);
+            app.OpenLogin();
+            await Until(() => app.LoginPage!.FindChildren("*", "Label", true, false).OfType<Label>().Any(l => l.Text.StartsWith("Paula") && l.Text.Contains(" of 12 playing")), "the count in the list of servers", 5);
+            Check(true, "the list of servers says how many are playing");
+            await Picture("2b-servers", .5);
+            app.LoginPage!.FindChildren("*", "Button", true, false).OfType<Button>().First(b => b.Text == "Back").EmitSignal(BaseButton.SignalName.Pressed);
 
             // The first player's character is made on the server.
             app.Menu!.ShowCreation();
