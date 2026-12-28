@@ -8,6 +8,10 @@
 - Characters stay as they are when an expansion is closed again.
 - See [expansions](docs/reference/expansions.md).
 
+## Unreleased — No freeze at a kill
+
+- A kill no longer stops the game when a lot of loot is unclaimed. The loot window built a row for every waiting item, twice at each kill: 1.3 seconds with 276 corpses. It now builds only the rows in view, which leaves about 4 ms.
+
 ## Unreleased — The host opens the expansions
 
 - A server has a settings page with a checkbox for each expansion. Type `settings` in the server window. The private world has the same under "Expansions" on the first screen.
@@ -21,6 +25,7 @@
 - **Game Files** on the first screen changes the folder later, and can check every file against a list.
 - `package.cmd` makes one setup file with the game and the server, which needs no other program. It can carry a server's address and code.
 - The server can open its port on the router (`internet on`) and keep a DuckDNS name up to date (`duckdns`).
+- **Host a server** is one script. It asks four questions the first time and does the rest: firewall, zones, router, starting with Windows, staying awake, daily backups, and starting again after a crash or an update.
 - Spell effects are read from the EverQuest installation like everything else.
 - See [host a server and play together](docs/hosting.md) and [packaging](docs/reference/packaging.md).
 

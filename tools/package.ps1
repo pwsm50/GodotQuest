@@ -104,8 +104,7 @@ Add-Type -AssemblyName System.IO.Compression.FileSystem
 $zip = [System.IO.Compression.ZipFile]::Open((Join-Path $licenses "quest-scripts.zip"), "Update")
 try { if (-not $zip.GetEntry("LICENSE")) { [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, (Join-Path $root "Quests/LICENSE"), "LICENSE") | Out-Null } } finally { $zip.Dispose() }
 New-Item -ItemType Directory -Path (Join-Path $stage "host") | Out-Null
-Copy-Item -LiteralPath (Join-Path $root "tools/setup/server.cmd") -Destination (Join-Path $stage "host/Start server.cmd")
-Copy-Item -LiteralPath (Join-Path $root "tools/setup/server-files.cmd") -Destination (Join-Path $stage "host/Prepare zones for the server.cmd")
+foreach ($file in "Host a server.cmd", "host.ps1") { Copy-Item -LiteralPath (Join-Path $root "tools/setup/$file") -Destination (Join-Path $stage "host") }
 if ($Address) {
     $lines = "address = $Address", "code = $Code", "name = $ServerName"
     Set-Content -LiteralPath (Join-Path $stage "server.txt") -Value $lines -Encoding ASCII

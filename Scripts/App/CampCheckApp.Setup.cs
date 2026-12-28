@@ -73,11 +73,26 @@ public abstract partial class CampCheckApp
     /// <summary>The same without a window: --prepare "folder;folder".</summary>
     private static async Task<int> PrepareAloneAsync(CmdLineOptions opts)
     {
-        var setup = new EqSetup(EqAssetsIndex.ResolveAssetsRoot(opts.Assets));
-        var folders = opts.Prepare!.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        EqSetup setup;
+        // One folder is chosen as on the first launch, and remembered. host.ps1 does that.
+        bool pick = opts.Assets == null && !opts.Prepare!.Contains(';');
+        var found = pick ? AssetFolder.Look(opts.Prepare!) : null;
+        if (found is { Usable: false })
+        {
+            Console.Error.WriteLine("This folder has neither an EverQuest installation nor files that are ready for this game.");
+            return 1;
+        }
+        if (found?.Ready is { } ready) { AssetFolder.Remember(found.Folder, ready); return 0; }
+        string assets = found != null ? AssetFolder.PlaceFor(found.Installations) : EqAssetsIndex.ResolveAssetsRoot(opts.Assets);
+        setup = new EqSetup(assets);
+        var folders = found?.Installations ?? opts.Prepare!.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         setup.Progress += (what, part) => Console.WriteLine($"{part:P0}  {what}");
-        string? problem = setup.Problem(folders) ?? await setup.RunAsync(folders, opts.PrepareOnly);
-        if (problem == null) return 0;
+        string? problem = !setup.Needed && pick ? null : setup.Problem(folders) ?? await setup.RunAsync(folders, opts.PrepareOnly);
+        if (problem == null)
+        {
+            if (found != null) AssetFolder.Remember(found.Folder, assets);
+            return 0;
+        }
         Console.Error.WriteLine(problem);
         return 1;
     }
