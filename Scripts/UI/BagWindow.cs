@@ -101,6 +101,25 @@ internal partial class BagWindow : CanvasLayer
         _frame.Position=WindowGesture.GridPosition(_root,size,_places.Position(size));
     }
 
+    internal Rect2 Area=>new(_frame.Position,_frame.Size);
+
+    /// <summary>The first time a bag opens it goes beside those that are open, from the lower right corner on.</summary>
+    internal void FindPlace(IEnumerable<Rect2> taken)
+    {
+        var others=taken.Select(r=>r.Grow(Gap)).ToList();
+        var free=_root.Size-_frame.Size;
+        if(free.X<0 || free.Y<0) return;
+        const int Step=20;
+        for(float x=free.X;x>=0;x-=Step)
+            for(float y=free.Y;y>=0;y-=Step)
+            {
+                var spot=new Rect2(x,y,_frame.Size);
+                if(others.Exists(o=>o.Intersects(spot)) || !ScreenPlaces.IsFree(spot)) continue;
+                Place(spot.Position);
+                return;
+            }
+    }
+
     private void Place(Vector2 pos)
     {
         _places.MoveTo(pos,_frame.Size);

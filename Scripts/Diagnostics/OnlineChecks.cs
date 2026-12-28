@@ -2614,6 +2614,14 @@ internal static class OnlineChecks
         friend.Tell(Msg.TradeEnd, w => w.Write(trade));
         await Until(() => !game.Trading.Visible, "the end by the friend", 5);
         Check(Held(plain[0].Id) == first && game.Combat.CoinsCopper == purse - 1700 && pack.Offer == null, "a trade that is called off gives everything back");
+        // A game without that rule offers a bag with a filled bag in it.
+        serial = 0; trade = 0; ends = 0;
+        friend.Tell(Msg.TradeAsk, w => w.Write(me));
+        await Until(() => game.Trading.Visible && trade > 0, "a trade with bags", 5);
+        InventoryItem Sack(params InventoryItem[] inside) => new() { Id = "field_pouch", Slots = [.. inside] };
+        Offer(0, Sack(Sack(new InventoryItem { Id = plain[1].Id })));
+        await Until(() => ends == 1 && !game.Trading.Visible, "the server to end it", 5);
+        Check(why.Contains("filled bag") && pack.Offer == null, "the server refuses a bag with a filled bag in it");
         serial = 0; trade = 0;
         game.ChatInput("/trade");
         await Until(() => game.Trading.Visible && trade > 0, "the third trade", 5);

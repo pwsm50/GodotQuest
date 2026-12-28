@@ -7,7 +7,7 @@ Pick up an item and click the ground, or drag it out of its window onto the worl
 - A question comes first, unless the player has [turned it off](questions.md).
 - Whatever it is, it lies there as the same small bag. Nothing says what is inside, not a name, not a refusal ("You cannot carry what is in that bag"), and on a server not even the messages to the other games. Whoever picks it up finds out. Things that quests put on the ground keep their own look and name.
 - Anybody can pick it up with a click. After 30 minutes it is gone, also while nobody is in the zone. EverQuest's emulator takes 5 minutes. The longer time is a choice, `DroppedThing.Minutes`.
-- No Drop items stay with their owner, and so does a bag that holds one.
+- No Drop items stay with their owner, and so does a bag that holds one, or that holds a [filled bag](item-rules.md#bags-in-bags).
 - Nothing can be dropped on a ship, from the bank, from a trade or from a trader's stall. A swimmer's item sinks to the bottom.
 - A Lore item that the player already has cannot be picked up, also when it is inside a bag.
 

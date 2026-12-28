@@ -9,6 +9,12 @@
 ## Unreleased — Your target on the map
 
 - The creature you target has a red ring on the mini map and the full map, whatever your class, with or without Tracking.
+## Unreleased — All bags at once, and no filled bags inside bags
+
+- B opens every bag in your inventory, and closes them when all are open. If you already use B for something else, it stays there, and you can give the bags another key under Escape, Controls.
+- Only an empty bag goes into another bag. In there it cannot be opened or filled until you take it out.
+- If you already have a filled bag inside another one, nothing in it is lost. Take the inner bag out to open it.
+- A bag opened for the first time goes beside the others instead of on top of them.
 
 ## Unreleased — A key for macros, and a search for keys
 

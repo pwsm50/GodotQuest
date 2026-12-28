@@ -231,6 +231,7 @@ internal static class InventoryChecks
         for(int i=0;i<root.Slots.Length;i++) if(i is not (1 or 2 or 5)) root.Slots[i]=null;
         sheet.Refresh();
 
+        (root.Slots[1]!.Window,root.Slots[2]!.Window)=(new(){X=.5f,Y=.35f},new(){X=.6f,Y=.35f});
         Click(sheet.CellForTest(1),MouseButton.Right);
         Click(sheet.CellForTest(2),MouseButton.Right);
         await Frames();

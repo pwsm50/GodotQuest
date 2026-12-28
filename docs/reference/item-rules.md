@@ -24,6 +24,14 @@ Which items a character may own, wear and keep. The marks come from the same TAK
 - Tradeskill kits and stations ignore sizes, because recipes take their parts from all bags.
 - `Inventory.Takes` is the rule. Test: `SizeChecks.cs`.
 
+## Bags in bags
+
+- Only an empty bag goes into a bag, in the inventory and in the bank. There it cannot be opened, and nothing goes into it, also not by itself when loot or purchases look for a place.
+- A filled bag needs one of the inventory's own slots, or one in the bank or a trade.
+- Saves from before this rule stay as they are. The inner bag comes out with everything in it and opens again. Until then recipes and quests still find what is in it.
+- A bag that still holds a filled one can neither be dropped nor traded. A server hands a dropped one back and ends such a trade, and both players keep their things.
+- `Inventory.Nests`, `IsInner` and `HoldsFilled` are the rule. New code that puts things into bags uses `Store`, `StoreAt` or `Move`. Test: `SizeChecks.cs`.
+
 ## Reagents
 
 - 185 class spells use up their components, such as bone chips for a necromancer's pet, and 10 only need theirs carried or worn, such as a Fire Beetle Eye. The tooltips on the hotbar and in the spell book name them.
@@ -35,7 +43,7 @@ Which items a character may own, wear and keep. The marks come from the same TAK
 
 ## Online
 
-Bags and gear belong to each player's game, so these rules and the reagents run there, the same way on a server and in a private world. A trade is refused before it is accepted when it would bring a second Lore item. The server does not check any of it.
+Bags and gear belong to each player's game, so these rules and the reagents run there, the same way on a server and in a private world. A trade is refused before it is accepted when it would bring a second Lore item. The server does not check any of it, except for a filled bag in a bag that is dropped or traded.
 
 ## Code
 
