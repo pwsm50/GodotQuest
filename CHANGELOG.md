@@ -1,5 +1,12 @@
 # EverQuest changelog
 
+## Unreleased — The layout holds on every screen
+
+- Windows keep their places at the edges and to each other when the game moves to another screen.
+- Each shape of screen has its own layout, so moving windows on a laptop leaves the one of the wide monitor alone.
+- The interface editor (K) no longer pins the hotbars to the size of the screen, or shrinks frames each time it opens.
+- See [window layout](docs/reference/window-layout.md).
+
 ## Unreleased — Pets with bodies and orders
 
 - Pets walk beside you, run to their foe, are struck and die. Creatures go for the pet or for you, whichever they hate more.

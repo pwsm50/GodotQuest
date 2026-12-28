@@ -36,6 +36,8 @@ public sealed class BagWindowSave
     public int Columns {get;set;}=3;
     public int Cell {get;set;}=65;
     public bool Locked {get;set;}
+    /// <summary>For each shape of screen, with the cell as its scale. X, Y, Columns and Cell are from before there were several.</summary>
+    public List<ScreenPlace>? Places {get;set;}
 }
 
 public sealed class InventoryItem

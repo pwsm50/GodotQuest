@@ -688,6 +688,18 @@ public abstract partial class CampCheckApp : Node3D
                 catch (Exception e) { GD.Print("CONTROLS failed "+e); Leave(1); }
                 return;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_LAYOUT_ONLY") == "1")
+            {
+                ScreenLayoutChecks.Prepare();
+                await StartWorldAsync(opts,false,CreateDefaultDraft(),"gfaydark",null,"Layout checks");
+                if (_session?.Gameplay == null) { Leave(1); return; }
+                await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
+                int wrong = 0;
+                try { await ScreenLayoutChecks.Run(_session,(ok,text) => { GD.Print($"LAYOUT {(ok ? "ok  " : "FAIL")} {text}"); if (!ok) wrong++; },name => CaptureAsync(name,.4)); }
+                catch (Exception e) { GD.Print("LAYOUT failed "+e); wrong++; }
+                Leave(wrong == 0 ? 0 : 1);
+                return;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_PARTY_ONLY") == "1")
             {
                 await StartWorldAsync(opts,false,CreateDefaultDraft(),"gfaydark",null,"Party window checks");
