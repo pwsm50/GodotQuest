@@ -44,7 +44,16 @@ internal static class Sailings
         return JsonSerializer.Deserialize<List<Boat>>(stream, new JsonSerializerOptions { PropertyNameCaseInsensitive = true })!;
     });
 
+    private static readonly Lazy<Dictionary<string, float[][]>> SmallData = new(() =>
+    {
+        using var stream = typeof(Sailings).Assembly.GetManifestResourceStream("RowBoats.json") ?? throw new InvalidOperationException("RowBoats.json is not embedded");
+        return JsonSerializer.Deserialize<Dictionary<string, float[][]>>(stream)!;
+    });
+
     internal static IReadOnlyList<Boat> All => Data.Value;
+    /// <summary>Where the small boats of a zone lie that players steer themselves: x, y, z and heading.</summary>
+    internal static float[][] SmallBoats(string zone) => SmallData.Value.GetValueOrDefault(zone) ?? [];
+    internal static IEnumerable<string> SmallBoatZones => SmallData.Value.Keys;
     internal static Boat? Find(string name) => All.FirstOrDefault(b => b.Name == name);
 
     /// <summary>Norrath's clock in seconds.</summary>

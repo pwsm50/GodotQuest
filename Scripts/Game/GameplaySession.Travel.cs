@@ -24,7 +24,7 @@ public partial class GameplaySession
 
     private void CheckZoneLines(Vector3 feet)
     {
-        if (Ferries?.Carrier != null) { (_lineFrom, _lineArmed) = (null, false); return; }
+        if (Ferries?.Carrier is { Small: null }) { (_lineFrom, _lineArmed) = (null, false); return; }
         if (WaitInPortal(feet)) return;
         var regions = _world.Regions;
         if (regions == null && Doors == null) return;

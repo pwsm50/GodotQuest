@@ -44,6 +44,9 @@ internal sealed partial class SharedZone : IZoneEar
     private int _round;
     private bool _striking;
     private readonly DoorBook _doors;
+    private readonly RowBook _rowed = new();
+    /// <summary>The ship or boat that each player is on.</summary>
+    private readonly Dictionary<ushort, byte> _aboard = new();
     private const int MostBodies = 300;
     private readonly Dictionary<string, (ushort Owner, SharedBody Body)> _bodies = new();
 
@@ -68,6 +71,7 @@ internal sealed partial class SharedZone : IZoneEar
         game.Ear = this;
         _doors = new DoorBook(ZoneDoorData.Load(world.ZoneCode));
         _doors.Changed += (id, open) => All(Msg.Doors, w => WriteDoors(w, [(id, open, 0f)]));
+        _rowed.Changed += (boat, but) => All(Msg.Rowed, w => RowBook.Write(w, false, [_rowed.At(boat)]), but: but);
     }
 
     /// <summary>Loads a zone. Main thread, though most of the work happens on others.</summary>
@@ -117,6 +121,7 @@ internal sealed partial class SharedZone : IZoneEar
         var bodies = Graves(id).Concat(_bodies.Values.Select(b => b.Body)).Concat(_game.FreeCorpses.Values.Select(FreeBody)).ToList();
         if (bodies.Count > 0) Send(id, Msg.Bodies, w => WriteBodies(w, bodies));
         if (_doors.Moved.ToArray() is { Length: > 0 } moved) Send(id, Msg.Doors, w => WriteDoors(w, moved));
+        Send(id, Msg.Rowed, w => RowBook.Write(w, true, _rowed.Away.ToArray()));
         if (_game.Things is { Count: > 0 } things) Send(id, Msg.Things, w => WriteThings(w, things));
         if (_game.Dropped.Count > 0) TellDropped(w => Send(id, Msg.Dropped, w), _game.Dropped);
         foreach (var npc in _known.Select(k => k.Npc).Where(n => n.Number != 0 && n.IsAlive))
@@ -141,6 +146,8 @@ internal sealed partial class SharedZone : IZoneEar
         _here.Remove(id);
         _shoppers.Remove(id);
         _bots.Remove(id);
+        _aboard.Remove(id);
+        _rowed.LetGo(id);
         _game.RemoveFighter(id);
         // What was on them goes with their owner.
         foreach (string body in _bodies.Where(b => b.Value.Owner == id).Select(b => b.Key).ToList()) Bury(body);
@@ -148,6 +155,7 @@ internal sealed partial class SharedZone : IZoneEar
 
     internal void Move(ushort id, PlayerMove at)
     {
+        _aboard[id] = at.Boat;
         if (_game.Fighters.TryGetValue(id, out var fighter)) _game.MoveFighter(fighter, new Vector3(at.X, at.Y, at.Z));
     }
 
@@ -178,6 +186,14 @@ internal sealed partial class SharedZone : IZoneEar
             int door = r.ReadInt32();
             if (r.ReadBoolean()) _doors.OpenFor(door);
             else _doors.Use(door);
+            return;
+        }
+        if (kind == Msg.Row)
+        {
+            var (what, boat) = RowBook.ReadDeed(r);
+            if (boat.Boat >= Sailings.SmallBoats(Zone).Length) return;
+            // Whoever is refused hears who has the boat.
+            if (!_rowed.Do(id, what, boat)) Send(id, Msg.Rowed, w => RowBook.Write(w, false, [_rowed.At(boat.Boat)]));
             return;
         }
         if (kind == Msg.LayDown) { _game.LayServed(id, new Vector3(r.ReadFinite(), r.ReadFinite(), r.ReadFinite()), r.ReadText()); return; }
@@ -283,6 +299,7 @@ internal sealed partial class SharedZone : IZoneEar
         if (dt <= 0f) return;
         _game.TickServer(dt);
         _doors.Tick(dt);
+        _rowed.Tick(dt, boat => _aboard.ContainsValue(GameplaySession.NumberOfSmall(boat)));
         _tellIn -= delta;
         if (_tellIn > 0) return;
         _tellIn = TellSeconds;

@@ -12,7 +12,7 @@ namespace CampCheck.Diagnostics;
 /// calls there, sail with it and leave it, in the real zone, and take pictures where there is a display. voyage:Stormbreaker sails
 /// a whole round through every zone of that ship.
 /// </summary>
-internal static class BoatChecks
+internal static partial class BoatChecks
 {
     private static int _failures;
 
@@ -57,6 +57,7 @@ internal static class BoatChecks
             Check(turn < 50, $"{boat.Name} turns at most {turn:0} degrees a second");
             Check(boat.Legs.All(l => l.Stops.Skip(1).Zip(l.Stops, (b, a) => b.Arrive > a.Go && b.Go >= b.Arrive).All(x => x)), $"{boat.Name} arrives before it leaves, {moored / boat.Period:0%} of its time in port");
         }
+        SmallRules();
         foreach (int era in new[] { 0, 1, 2 })
         {
             Expansions.Set(era);
@@ -108,6 +109,7 @@ internal static class BoatChecks
         game.TravelRequested += Listen;
         if (game.Ferries is not { } ships) { Check(false, $"{zone} has ships"); return _failures; }
         var mapper = EqZoneMapper.TryLoad(world.AssetsRoot, zone, world.Meta.UnitScale)!;
+        if (Sailings.SmallBoats(zone).Length > 0) await SmallBoats(game, world, capture, tree);
         var seen = new HashSet<string>();
         bool company = false;
         foreach (var ship in ships.Fleet)

@@ -78,7 +78,6 @@ Nothing left to build. [Ladders](reference/ladders.md), ships, falls, drowning a
 
 | Gap | State | Size | From | Depends on |
 | --- | --- | --- | --- | --- |
-| **Small boats to row, and crews and pirates on the ships.** The [ships](reference/boats.md) themselves sail. | missing | M | Classic | None |
 | **Lifts for creatures.** They ride those of Kelethin and Mistmoore. Paineel, the Acrylia Caverns, Echo Caverns and the Plane of Knowledge have to be measured with their real files, see [doors](reference/doors.md). | partial | S | Classic | Paul's PC |
 | **Eleven zone line volumes** lead nowhere. | partial | S | Classic | A source |
 | **First look on screen** at the zones, raids, mob abilities and quests. They were checked mostly without a display. | partial | L | Classic | Paul's PC |
@@ -156,7 +155,7 @@ Nothing large is left to build.
 
 1. **The combat rules that change fights:** waking from sleep, breaking roots, bane damage and bane-only bosses, sight for spells, and hidden players online.
 2. **Play it.** A first evening on two computers, then zones, raids, quests, crafting and epics on screen. Fix what breaks.
-3. **The medium rows.** The missing objects of the later zones, small boats and crews, and gear and raid size for test players.
+3. **The medium rows.** The missing objects of the later zones, and gear and raid size for test players.
 4. **The small rows** above, in any order.
 
 **Rule for all steps:** follow the rules for new code in [online-play.md](online-play.md), so that a server can run it without a screen.

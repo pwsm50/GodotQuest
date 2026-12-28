@@ -722,6 +722,7 @@ public partial class GameplaySession : Node
         var npc = Actors.PickVisible(_world.CameraRig.Camera, screenPos, out float reach);
         if (Actors.PickCorpse(_world.CameraRig.Camera, screenPos, reach) is { } body) OpenCorpse(body);
         else if (npc != null) OpenShop(npc);
+        else SteerByClick(screenPos);
     }
 
     private void OpenCorpse(string id)
@@ -1265,7 +1266,7 @@ public partial class GameplaySession : Node
         TickPets(step);
         TickDoors(step);
         TickTraps(step);
-        TickShips();
+        TickShips(step);
         // What shines may have come into the pack or left it.
         if (_world.Player is { } bearer) CarriedLight.On(bearer, bearer.IsDead ? 0 : ItemLight.Of(Character), bearer.VisualHeightMeters);
         TickOnline(step);

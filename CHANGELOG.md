@@ -6,8 +6,13 @@
 - Rain spells of creatures, and those from items, strike the same spot three times. Walk away to escape the rest.
 - Bane weapons work against every race they are made for, also grimlings, shissar, sonic wolves and the others of the later expansions.
 - Focus items that extend the range of spells work.
-- Travel spells for the group take your test players along, also on a server.
+- Travel spells for the group take your test players along, also on a server. Players and server have to update together.
 - See [class spells](docs/reference/class-spells.md#rules), [items](docs/reference/item-catalog.md#rules) and [test players](docs/reference/test-players.md).
+
+## Unreleased — Small boats to steer
+
+- 30 small boats lie in the Ocean of Tears, Lake Rathetear, the Oasis of Marr, Qeynos Hills, Toxxulia Forest, Dagnor's Cauldron and Erud's Crossing. Click one or press U to get in, then right-click it or press U to take control. The movement keys steer it, and others can ride along, also on a server.
+- See [ships and ferries](docs/reference/boats.md#small-boats-to-steer-yourself). Game and server have to be updated together.
 
 ## Unreleased — A rare crash while entering a zone
 

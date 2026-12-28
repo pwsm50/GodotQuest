@@ -1,9 +1,10 @@
-// Builds Scripts/Game/Content/Boats.json: every ship's route, stops and timetable, from the TAKP database.
+// Builds Scripts/Game/Content/Boats.json: every ship's route, stops and timetable, and RowBoats.json: where the small boats lie. Both
+// come from the TAKP database.
 // Usage: node tools/build-boats.cjs <TAKP dump .sql>
 // docs/reference/boats.md explains the file. The database sends each ship into its next zone at a set time of day, and its
 // grids say how long a ship waits where. Departures stay as they are there. This game's ships gather way and slow down, so they arrive later.
 const fs = require('fs'), path = require('path');
-const db = require('./takp-dump.cjs')(process.argv[2], ['npc_types', 'grid_entries', 'zone']);
+const db = require('./takp-dump.cjs')(process.argv[2], ['npc_types', 'grid_entries', 'zone', 'spawnentry', 'spawn2']);
 const RAMP = 8, zoneId = new Map(db.zone.map(z => [z.short_name.toLowerCase(), z.zoneidnumber]));
 const grid = (zone, id) => db.grid_entries.filter(e => e.zoneid === zoneId.get(zone) && e.gridid === id).sort((a, b) => a.number - b.number);
 // Units a second. Ships use the running speed, launches the walking speed.
@@ -95,3 +96,9 @@ for (const boat of BOATS) {
   out.push({ name: boat.name, model: boat.model, era: boat.era, speed: r1(v), period, legs });
 }
 fs.writeFileSync(path.join(__dirname, '../Scripts/Game/Content/Boats.json'), '[\n' + out.map(b => JSON.stringify(b)).join(',\n') + '\n]\n');
+
+// ---- the small boats that players steer: x, y, z and heading (512 to a circle)
+const SMALL = 141, small = new Set(db.npc_types.filter(n => n.race === SMALL).map(n => n.id));
+const groups = new Set(db.spawnentry.filter(e => small.has(e.npcID)).map(e => e.spawngroupID)), lie = {};
+for (const s of db.spawn2.filter(s => groups.has(s.spawngroupID)).sort((a, b) => a.zone.localeCompare(b.zone) || a.id - b.id)) (lie[s.zone] ??= []).push([r1(s.x), r1(s.y), r1(s.z), r1(s.heading * 2 % 512)]);
+fs.writeFileSync(path.join(__dirname, '../Scripts/Game/Content/RowBoats.json'), '{\n' + Object.entries(lie).map(([z, all]) => JSON.stringify(z) + ': ' + JSON.stringify(all)).join(',\n') + '\n}\n');

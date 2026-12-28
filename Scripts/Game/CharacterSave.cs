@@ -176,7 +176,8 @@ public sealed class CharacterSave
             var p = player.GlobalPosition;
             Location = [p.X, p.Y, p.Z, player.FacingYaw];
         }
-        Deck = c.IsAlive ? game.AboardNow : null;
+        // A small boat may be somewhere else when the character comes back.
+        Deck = c.IsAlive && game.Ferries?.Carrier is { Small: null } ? game.AboardNow : null;
         if (!c.IsAlive) Location = [];
         CaptureLearned(c);
         Xp = c.Experience;
