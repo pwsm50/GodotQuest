@@ -1,5 +1,11 @@
 # EverQuest changelog
 
+## Unreleased — Pets of other players
+
+- On a server you see the pets of others. They walk beside their owner, fight at their side, and can be targeted. Your own pet still has no body.
+- Game and server have to be updated together.
+- See [online play](docs/reference/online.md).
+
 ## Unreleased — Alternate advancement
 
 - From level 51 a share of your experience can go to points instead of the next level, once Luclin is open. The points buy 210 abilities of EverQuest, from more strength to Divine Arbitration. Planes of Power adds its own.

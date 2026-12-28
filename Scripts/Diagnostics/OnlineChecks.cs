@@ -196,6 +196,11 @@ internal static class OnlineChecks
                 Check(await friend.DeleteAsync(guest.Id) == null && !ServerSaves().Contains(guest.Id) && Directory.GetFiles(Path.Combine(files, "characters"), guest.Id + "*").Length == 0, "the second player's character is deleted on the server, with its copy");
                 Check(friend.Characters().Count == 0 && !friend.NameTaken("Second"), "and its name is free again");
             }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "pets")
+            {
+                await Pets(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until, Wait, Picture);
+                return failures == 0;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "duels")
             {
                 await Duels(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until, Wait, Picture);
@@ -315,6 +320,8 @@ internal static class OnlineChecks
 
             await Duels(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until, Wait, Picture);
 
+            await Pets(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until, Wait, Picture);
+
             // Another zone and back out.
             string far = zone == "butcher" ? "gfaydark" : "butcher";
             await app.TravelAsync(app.World, far, null);
@@ -326,7 +333,7 @@ internal static class OnlineChecks
             Check(await friend.EnterAsync(guest.Id, far, look, Now(app.World.Player!.GlobalPosition, AvatarAnimState.Idle)) == null, "the second follows");
             await Until(() => app.World.Gameplay!.OtherPlayers.Any() && seen == "Firsty", "the two to meet again", 5);
             if (far == "butcher") await SharedCallings(app, friend, Check, Until);
-            Check(app.World.Gameplay!.GuildName == "Fires of Test" && app.World.Gameplay.OtherPlayers.Single().Guild == "Fires of Test", "the guild holds over a change of zone");
+            Check(app.World.Gameplay!.GuildName == "Fires of Test" && app.World.Gameplay.OtherPlayers.Single().Title == "Fires of Test", "the guild holds over a change of zone");
             await Deleting();
             await Until(() => app.World.Gameplay!.Parties.Own == null, "the end of the group", 5);
 
@@ -713,6 +720,8 @@ internal static class OnlineChecks
         (int Hp, int MaxHp) health = default;
         var aid = new List<(AidKind Kind, string Ability)>();
         (bool Credited, bool Loot)? end = null;
+        // Guards kill creatures all the time, so only this one's end counts.
+        ushort hunted = 0;
         var talk = new List<string>();
         friend.Heard += (kind, from, text) => talk.Add($"{kind} {from}: {text}");
         friend.Partied += (kind, r) =>
@@ -722,7 +731,7 @@ internal static class OnlineChecks
             if (kind == Msg.PartyVitals && r.ReadUInt16() == me) health = (r.ReadInt32(), r.ReadInt32());
             if (kind == Msg.Aid) { r.ReadUInt16(); aid.Add(((AidKind)r.ReadByte(), r.ReadString())); }
         };
-        friend.Shared += (kind, r) => { if (kind == Msg.Died) { r.BaseStream.Position = 4; end = (r.ReadBoolean(), r.ReadBoolean()); } };
+        friend.Shared += (kind, r) => { if (kind == Msg.Died) { r.BaseStream.Position = 1; if (r.ReadUInt16() != hunted) return; r.ReadByte(); end = (r.ReadBoolean(), r.ReadBoolean()); } };
         var known = Vector3.Zero;
         friend.Moved += (_, m) => known = new Vector3(m.X, m.Y, m.Z);
         void Ask(PartyAct act, string name = "", string second = "", int number = 0)
@@ -762,6 +771,7 @@ internal static class OnlineChecks
         walk(new Vector3(prey.WorldX - 2, prey.WorldY, prey.WorldZ));
         await Until(() => known.DistanceTo(new Vector3(prey.WorldX, prey.WorldY, prey.WorldZ)) < 40f, "the server to know that the player is near", 10);
         long experience = game.Character.Experience;
+        hunted = prey.Number;
         friend.Tell(Msg.Hit, w => { w.Write(prey.Number); w.Write(1_000_000); w.Write(false); });
         await Until(() => !prey.IsAlive && end != null, "the kill", 5);
         await Wait(.3);
@@ -861,6 +871,7 @@ internal static class OnlineChecks
         await Until(() => game.Parties.Mode == RaidLoot.Leader, "the loot rule", 5);
         end = null;
         var second = game.Content.Npcs.Where(n => n.IsRemote && n.IsAlive && n.Def.Kind == NpcKind.Mob && n.Def.IsAttackable && game.MobOf(n) is { AttacksOnSight: false, Aggroed: false }).MinBy(n => n.Def.Level)!;
+        hunted = second.Number;
         friend.Tell(Msg.Hit, w => { w.Write(second.Number); w.Write(1_000_000); w.Write(false); });
         await Until(() => !second.IsAlive && end != null, "the raid's kill", 5);
         Check(end is { Loot: false } && !second.LootIsOthers, "the raid leader gets the loot, whoever killed it");
@@ -882,6 +893,44 @@ internal static class OnlineChecks
     }
 
     /// <summary>Goods and money change hands only when both accept the same offers, and are never lost.</summary>
+    /// <summary>The pet of one player, as the other sees it.</summary>
+    private static async Task Pets(CampCheckApp app, OnlineClient friend, Action<Vector3> walk, Action<bool, string> Check, Func<Func<bool>, string, double, Task> Until, Func<double, Task> Wait, Func<string, double, Task> Picture)
+    {
+        var game = app.World!.Gameplay!;
+        PetLook? seen = null;
+        friend.PetSeen += (_, look) => seen = look;
+        void Pet(PetLook look) => friend.Tell(Msg.Pet, look.Write);
+        var here = app.World.Player!.GlobalPosition;
+        var post = here + new Vector3(4, 0, 0);
+        walk(post);
+        await Wait(.6);
+        var bones = new PetLook("Skeleton", "ske", 0, 12, 70, "");
+        Pet(bones);
+        await Until(() => game.OtherPets.Any(), "the friend's pet", 5);
+        var pet = game.OtherPets.Single();
+        Vector3 At() => new(pet.WorldX, pet.WorldY, pet.WorldZ);
+        Check(pet is { Name: "Skeleton", CurrentHp: 70, Title: "Second's pet" } && At().DistanceTo(post) < 4f, $"the friend's pet stands beside them, {At().DistanceTo(post):0.0} m away");
+        walk(post += new Vector3(12, 0, 0));
+        await Until(() => At().DistanceTo(post) < 4f, "the pet to follow", 10);
+        // It goes for the player, as in a duel.
+        Pet(bones with { Health = 40, Target = GameplaySession.PeerPrefix + app.Online!.Id });
+        await Until(() => pet.CurrentHp == 40 && At().DistanceTo(app.World.Player.GlobalPosition) < 3f, "the pet to attack", 12);
+        Check(game.OtherPets.Single() == pet, "it follows, and goes for whom it fights, in the same body");
+        await Picture("3n-pet", .3);
+        Pet(PetLook.None);
+        await Until(() => !game.OtherPets.Any(), "the end of the pet", 5);
+
+        // The player's own.
+        game.Character.SetAllAbilities(true);
+        var call = AbilityDatabase.All.First(a => a.Spell?.Name == "Cavorting Bones");
+        for (int i = 0; i < 5 && game.Combat.Pet == null; i++) { game.Combat.TryUseAbility(call.Id); await Wait(call.CastTimeSeconds + 1); }
+        game.Character.SetAllAbilities(false);
+        await Until(() => seen is { Name: not "" }, "the player's pet at the friend's", 5);
+        Check(seen is { Model: "ske", Health: 100 }, $"the friend sees the player's {seen!.Name}");
+        game.Combat.DismissPet();
+        await Until(() => seen is { Name: "" }, "the end of the player's pet", 5);
+    }
+
     /// <summary>A challenge, blows and spells in both directions, and every way a duel ends.</summary>
     private static async Task Duels(CampCheckApp app, OnlineClient friend, Action<Vector3> walk, Action<bool, string> Check, Func<Func<bool>, string, double, Task> Until, Func<double, Task> Wait, Func<string, double, Task> Picture)
     {
@@ -1030,7 +1079,7 @@ internal static class OnlineChecks
         // What a game says about its own guild counts for nothing.
         friend.Look(new PlayerLook("Second", (byte)RaceId.Human, (byte)ClassId.Warrior, (byte)GenderId.Male, 0, 5, "", 0, "Impostors", 2));
         await Wait(.4);
-        Check(game.OtherPlayers.Single().Guild == "", "a game cannot claim a guild for its player");
+        Check(game.OtherPlayers.Single().Title == "", "a game cannot claim a guild for its player");
         game.ChatInput("/guildcreate " + name);
         await Until(() => game.GuildName == name, "the new guild", 5);
         Check(game.GuildRank == GuildRank.Leader && saves().Contains(name), "a guild is founded and kept on the server");
@@ -1047,7 +1096,7 @@ internal static class OnlineChecks
         game.ChatInput("/guildinvite second");
         await Until(() => offered == name, "the second invitation", 5);
         Answer(true);
-        await Until(() => own == name && game.OtherPlayers.Single().Guild == name, "the new member", 5);
+        await Until(() => own == name && game.OtherPlayers.Single().Title == name, "the new member", 5);
         Check(rank == 0 && heard.Any(h => h.Contains("Meet at the lift")), "someone joins, sees the message of the day, and carries the guild's name");
         await Picture("3j-guild", .5);
         game.ChatInput("/gu Well met");

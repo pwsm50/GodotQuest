@@ -46,6 +46,7 @@ public partial class GameplaySession
         Online = net;
         net.Appeared += ShowPeer;
         net.Gone += RemovePeer;
+        net.PetSeen += ShowPet;
         net.Moved += MovePeer;
         net.Gestured += PeerGesture;
         net.Heard += Hear;
@@ -68,6 +69,7 @@ public partial class GameplaySession
         Online = null;
         net.Appeared -= ShowPeer;
         net.Gone -= RemovePeer;
+        net.PetSeen -= ShowPet;
         net.Moved -= MovePeer;
         net.Gestured -= PeerGesture;
         net.Heard -= Hear;
@@ -105,6 +107,7 @@ public partial class GameplaySession
         TickFarParties(dt);
         TickTrade();
         TickDuel(dt);
+        TickFarPets(dt);
         TickGraves();
         _sendIn -= dt;
         _sinceMove += dt;
@@ -120,6 +123,7 @@ public partial class GameplaySession
         var look = LookNow();
         if (_sentLook != null && look != _sentLook) net.Look(look);
         _sentLook = look;
+        TellPet(net);
     }
 
     // ------------------------------------------------------------------------------------------------ the others
@@ -135,7 +139,7 @@ public partial class GameplaySession
             old.Look = look;
             old.Actor.Def.Level = look.Level;
             old.Actor.Gear = new(look.Gear, look.Face);
-            old.Actor.Guild = look.Guild;
+            old.Actor.Title = look.Guild;
             Actors.Dress(old.Actor);
             if (targeted) UpdateTargetFrame();
             return;
@@ -146,7 +150,7 @@ public partial class GameplaySession
         {
             Def = new NpcDef { Id = PeerPrefix + id, Name = look.Name, Kind = NpcKind.Npc, ModelCode = model, HeightFeet = size, Level = look.Level, MaxHp = 100, Face = look.Illusion == 0 ? look.Face : 0,
                 IsAttackable = Combat.Foe?.DefId == PeerPrefix + id },
-            CurrentHp = move.Health, IsPlayer = true, Gear = new(look.Gear, look.Face), Guild = look.Guild,
+            CurrentHp = move.Health, IsPlayer = true, Gear = new(look.Gear, look.Face), Title = look.Guild,
         };
         if (old != null)
         {
@@ -163,6 +167,7 @@ public partial class GameplaySession
     private void RemovePeer(ushort id)
     {
         if (_foeId == id) EndDuel();
+        DropPet(id);
         if (!_peers.Remove(id, out var peer)) return;
         if (Target == peer.Actor) SelectTarget(null);
         Actors.RemoveTestPlayer(peer.Actor.Id);

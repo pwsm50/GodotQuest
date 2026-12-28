@@ -33,12 +33,14 @@ internal enum Msg : byte
     GuildAsk = 130, GuildOffer, GuildAnswer, Guild, GuildList,
     // Duels.
     DuelAsk = 150, DuelOffer, DuelAnswer, DuelBegun, DuelBlow, DuelState, DuelYield, DuelEnd,
+    // The pet of a player, both ways.
+    Pet = 160,
 }
 
 internal static class Wire
 {
     /// <summary>Raise this whenever a message changes. Game and server have to agree on it.</summary>
-    internal const int Protocol = 19;
+    internal const int Protocol = 20;
     internal const int DefaultPort = 27960;
     internal const uint Magic = 0x43435145;
     /// <summary>The certificate carries this name, whatever the address of the server.</summary>
@@ -158,6 +160,20 @@ internal sealed record PlayerLook(string Name, byte Race, byte Class, byte Gende
 
     internal static PlayerLook Read(BinaryReader r)
         => new(r.ReadShort(), r.ReadByte(), r.ReadByte(), r.ReadByte(), r.ReadByte(), r.ReadByte(), r.ReadShort(Player.WornGear.MostLetters), r.ReadInt32(), r.ReadShort(), r.ReadByte());
+}
+
+/// <summary>The pet of a player as others see it. Without a name there is none.</summary>
+/// <param name="Target">The id of the creature or player it fights, or nothing.</param>
+internal sealed record PetLook(string Name, string Model, byte Skin, byte Level, byte Health, string Target)
+{
+    internal static readonly PetLook None = new("", "", 0, 0, 0, "");
+
+    internal void Write(BinaryWriter w)
+    {
+        w.Write(Name); w.Write(Model); w.Write(Skin); w.Write(Level); w.Write(Health); w.Write(Target);
+    }
+
+    internal static PetLook Read(BinaryReader r) => new(r.ReadShort(), r.ReadShort(20), r.ReadByte(), r.ReadByte(), r.ReadByte(), r.ReadShort(200));
 }
 
 /// <summary>Where a player is and what they are doing, several times a second.</summary>
