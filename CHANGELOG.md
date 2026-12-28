@@ -83,6 +83,7 @@
 ## Unreleased — Torchlight and the sounds of each zone
 
 - Torches, campfires and braziers light what is around them, and so does a torch in somebody's hand. By day it hardly shows.
+- Sun and moon light every zone from the right side now. Until now most walls and hills had their light from a wrong direction, so the ground was dull and trees threw no shadows on it.
 - Every zone has EverQuest's own sounds: birds by day, crickets by night, brooks, taverns, caves. Outdoors the wind blows, more in bad weather, and fires crackle close by. "Environment Volume" sets how loud all of that is.
 - See [fire](docs/reference/fire.md) and [sounds of a zone](docs/reference/ambience.md).
 

@@ -23,6 +23,8 @@ internal static class FireChecks
         foreach (var node in NearMobTemplate.FindAll<MeshInstance3D>(world.Zone))
             for (int s = 0; s < node.Mesh.GetSurfaceCount(); s++)
             {
+                // Leaves take their light from above, whichever way they face.
+                if (node.Mesh.SurfaceGetMaterial(s) is StandardMaterial3D { Transparency: BaseMaterial3D.TransparencyEnum.AlphaScissor }) continue;
                 var arrays = node.Mesh.SurfaceGetArrays(s);
                 var (points, normals, order) = (arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array(), arrays[(int)Mesh.ArrayType.Normal].AsVector3Array(), arrays[(int)Mesh.ArrayType.Index].AsInt32Array());
                 for (int i = 0; i + 2 < order.Length; i += 3)

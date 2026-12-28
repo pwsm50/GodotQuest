@@ -11,7 +11,7 @@ namespace CampCheck.World;
 internal sealed partial class FireLights : Node3D
 {
     private const float Together = 3f, FadeFrom = 55f, FadeOver = 25f, Often = 1f / 30f, Appear = .6f;
-    /// <summary>Lights that count at once, the nearest. Mistmoore has 130 fires within reach, and each costs time where it shines.</summary>
+    /// <summary>Lights that count at once, the nearest in view. Mistmoore has 130 fires within reach, and each costs time where it shines.</summary>
     private const int Most = 28;
 
     internal readonly record struct Fire(Vector3 At, Vector3 Size, Color Hue);
@@ -22,6 +22,7 @@ internal sealed partial class FireLights : Node3D
         internal readonly Vector3 At = light.Position;
         internal readonly float Energy = energy, Phase = phase, Reach = light.OmniRange;
         internal float Shown, Away;
+        internal bool InView;
     }
 
     private readonly List<Lamp> _lights = new();
@@ -62,7 +63,7 @@ internal sealed partial class FireLights : Node3D
         return new OmniLight3D
         {
             // What a fire lights is paler than the fire.
-            LightColor = hue.Lerp(new Color(1f, .85f, .64f), .72f), OmniRange = reach, OmniAttenuation = .8f, LightEnergy = 0f, LightSpecular = .25f,
+            LightColor = hue.Lerp(new Color(1f, .85f, .64f), .72f), OmniRange = reach, OmniAttenuation = .65f, LightEnergy = 0f, LightSpecular = .25f,
             DistanceFadeEnabled = true, DistanceFadeBegin = FadeFrom + reach, DistanceFadeLength = FadeOver, ShadowEnabled = false,
         };
     }
@@ -91,15 +92,26 @@ internal sealed partial class FireLights : Node3D
         if (GetViewport()?.GetCamera3D() is not { } camera) return;
         var eye = ToLocal(camera.GlobalPosition);
         var ahead = -camera.GlobalBasis.Z;
-        foreach (var lamp in _lights) lamp.Away = eye.DistanceTo(lamp.At) - lamp.Reach;
-        float last = _lights.Count <= Most ? float.MaxValue : _lights.Select(l => l.Away).Order().ElementAt(Most);
+        // From the middle of the view to its corners.
+        var size = GetViewport().GetVisibleRect().Size;
+        float wide = Mathf.Tan(Mathf.DegToRad(camera.Fov) * .5f) * Mathf.Sqrt(1f + Mathf.Pow(size.X / Math.Max(1f, size.Y), 2f));
+        foreach (var lamp in _lights)
+        {
+            var to = lamp.At - eye;
+            float depth = ahead.Dot(to), aside = (to - ahead * depth).Length();
+            bool seen = depth > -lamp.Reach && aside < Math.Max(0f, depth) * wide + lamp.Reach * Mathf.Sqrt(1f + wide * wide);
+            // One that comes into view with a turn of the camera has been burning all along.
+            if (seen && !lamp.InView) lamp.Shown = 1f;
+            (lamp.InView, lamp.Away) = (seen, to.Length() - lamp.Reach);
+        }
+        float last = _lights.Where(l => l.InView).Select(l => l.Away).Order().Skip(Most).FirstOrDefault(float.MaxValue);
         float step = _first ? 1f : (float)Math.Max(Often, delta) / Appear;
         _first = false;
         foreach (var lamp in _lights)
         {
             lamp.Shown = Mathf.MoveToward(lamp.Shown, lamp.Away < last && lamp.Away < FadeFrom + FadeOver ? 1f : 0f, step);
-            // Hidden lights leave the renderer's lists. What lies behind the camera cannot shine on anything in view.
-            bool seen = lamp.Shown > 0f && ahead.Dot(lamp.At - eye) > -lamp.Reach;
+            // Hidden lights leave the renderer's lists.
+            bool seen = lamp.InView && lamp.Shown > 0f;
             if (lamp.Light.Visible != seen) lamp.Light.Visible = seen;
             if (seen) lamp.Light.LightEnergy = lamp.Energy * lamp.Shown * Strength * Flicker(lamp.Phase);
         }

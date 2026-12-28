@@ -15,9 +15,16 @@ internal static class ZoneNormals
     // A normal may lean away from its triangles as far as EverQuest's smooth hills do, but no farther.
     private const float Agrees = .8f, Crease = .6f;
 
-    internal static void Mend(MeshSurfaceData s)
+    /// <param name="leaves">Leaves and other pictures with holes. A crown is a few flat cards, and lit each by its own side it
+    /// would split into a bright and a dark half. They all take the light of the ground instead.</param>
+    internal static void Mend(MeshSurfaceData s, bool leaves)
     {
         if (s.VertexCount == 0 || s.Normals.Length != s.Positions.Length) return;
+        if (leaves)
+        {
+            MemoryMarshal.Cast<float, Vector3>(s.Normals.AsSpan()).Fill(Vector3.Up);
+            return;
+        }
         var points = MemoryMarshal.Cast<float, Vector3>(s.Positions.AsSpan());
         var normals = MemoryMarshal.Cast<float, Vector3>(s.Normals.AsSpan());
         // What the triangles at each corner face, by area.
