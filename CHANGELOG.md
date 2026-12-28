@@ -1,5 +1,11 @@
 # EverQuest changelog
 
+## Unreleased — Creatures on every lift
+
+- Creatures now take the lifts of Paineel, the Acrylia Caverns, Echo Caverns and the Plane of Knowledge too, after you or on their way home.
+- One of Kelethin's three lifts left them standing below. That is fixed.
+- When you leave upward with a spell, creatures no longer walk up through the air after you.
+
 ## Unreleased — Large raids on a server gather faster
 
 - The server sends the list of a raid once, after all the changes of a moment, instead of again for each person who joins. With 71 test players this flooded the connection, and on a busy computer the raid took twice as long to gather.
