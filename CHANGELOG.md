@@ -1,5 +1,12 @@
 # EverQuest changelog
 
+## Unreleased — Test players on a server
+
+- `/bot`, `/summongroup` and `/summonraid` work on a server. Others see your test players, fight beside them, can heal them and invite them.
+- Loot from creatures that only test players fought goes to whoever summoned them.
+- Server and players have to update together.
+- See [online play](docs/reference/online.md#test-players).
+
 ## Unreleased — Guild window
 
 - **G** opens your guild: members, ranks, events and history. The key can be changed under Escape, Controls.

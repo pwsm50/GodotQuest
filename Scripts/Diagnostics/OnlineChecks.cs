@@ -201,6 +201,11 @@ internal static class OnlineChecks
                 await Pets(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until, Wait, Picture);
                 return failures == 0;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "bots")
+            {
+                await TestPlayers(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until, Wait, Picture);
+                return failures == 0;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "duels")
             {
                 await Duels(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until, Wait, Picture);
@@ -329,6 +334,8 @@ internal static class OnlineChecks
             await Duels(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until, Wait, Picture);
 
             await Pets(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until, Wait, Picture);
+
+            await TestPlayers(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until, Wait, Picture);
 
             // Another zone and back out.
             string far = zone == "butcher" ? "gfaydark" : "butcher";
@@ -569,7 +576,7 @@ internal static class OnlineChecks
         // One in armor or with a color of its own, so that its corpse can lose it.
         int Skin(SpawnedNpc n) => ActorModels.LookOf(app.World!.ZoneCode, n.Def).Skin;
         var fat = mine.Where(n => n.IsAlive && n.Def.Kind == NpcKind.Mob && n.Def.IsAttackable && game.MobOf(n) is { Aggroed: false }).OrderBy(n => Skin(n) == 0).ThenBy(n => game.MobOf(n)!.AttacksOnSight).ThenBy(n => n.Def.Level).First();
-        ((IFarFights)game).Hit(game.MobOf(fat)!, 100000, false);
+        game.Combat.Far!.Hit(game.MobOf(fat)!, 100000, false);
         await Until(() => game.Loot.Pending.Count > 0 && bodies.Count > 0, "a corpse for both", 5);
         game.Loot.Roll = roll;
         var corpse = bodies.Values.Single();
@@ -847,7 +854,7 @@ internal static class OnlineChecks
             if (kind == Msg.PartyOffer) offer = r.ReadString();
             if (kind == Msg.Party) { raid = r.ReadBoolean(); members = r.ReadByte(); }
             if (kind == Msg.PartyVitals && r.ReadUInt16() == me) health = (r.ReadInt32(), r.ReadInt32());
-            if (kind == Msg.Aid) { r.ReadUInt16(); aid.Add(((AidKind)r.ReadByte(), r.ReadString())); }
+            if (kind == Msg.Aid) { r.ReadUInt16(); r.ReadUInt16(); aid.Add(((AidKind)r.ReadByte(), r.ReadString())); }
         };
         friend.Shared += (kind, r) => { if (kind == Msg.Died) { r.BaseStream.Position = 1; if (r.ReadUInt16() != hunted) return; r.ReadByte(); end = (r.ReadBoolean(), r.ReadBoolean()); } };
         var known = Vector3.Zero;
@@ -1047,6 +1054,138 @@ internal static class OnlineChecks
         Check(seen is { Model: "ske", Health: 100 }, $"the friend sees the player's {seen!.Name}");
         game.Combat.DismissPet();
         await Until(() => seen is { Name: "" }, "the end of the player's pet", 5);
+    }
+
+    /// <summary>Test players of both: who sees them, groups with them, a fight at the player's side, help for them, and their end.</summary>
+    private static async Task TestPlayers(CampCheckApp app, OnlineClient friend, Action<Vector3> walk, Action<bool, string> Check, Func<Func<bool>, string, double, Task> Until, Func<double, Task> Wait, Func<string, double, Task> Picture)
+    {
+        var game = app.World!.Gameplay!;
+        var seen = new Dictionary<ushort, PlayerLook>();
+        var moved = new Dictionary<ushort, PlayerMove>();
+        var acted = new HashSet<ushort>();
+        IReadOnlyList<(ushort Id, string Name)>? granted = null;
+        friend.Appeared += (id, look, _) => seen[id] = look;
+        friend.Gone += id => seen.Remove(id);
+        friend.Moved += (id, move) => moved[id] = move;
+        friend.Gestured += (id, _) => acted.Add(id);
+        friend.BotsGranted += (_, all) => granted = all;
+        bool Shown(string text) => game.Chat.Texts.Any(t => t.Contains(text));
+        List<(ushort Id, PlayerLook Look)> Theirs() => seen.Where(p => p.Value.Keeper == "Firsty").Select(p => (p.Key, p.Value)).ToList();
+
+        if (game.Parties.Own != null) game.ChatInput("/leave");
+        await Until(() => game.Parties.Own == null, "the player to be alone", 5);
+        game.Character.SetLevel(20);
+        game.Character.RestoreAll();
+        // Where there is ground and something to hunt.
+        SpawnedNpc prey = null!;
+        await Until(() => game.HasCreatures, "the server's creatures", 60);
+        await Until(() => (prey = game.Content.Npcs.Where(n => n.IsRemote && n.IsAlive && n.Def.Kind == NpcKind.Mob && n.Def.IsAttackable && !n.Def.IsPeacefulGuard && n.Def.Level <= 20 && game.MobOf(n) is { Aggroed: false }).MaxBy(n => n.Def.Level)!) != null, "something to hunt", 60);
+        app.World.Player!.SetDebugMovement(true, true);
+        app.World.Player.TeleportTo(new Vector3(prey.WorldX + 14, prey.WorldY + .1f, prey.WorldZ));
+        walk(new Vector3(prey.WorldX + 17, prey.WorldY, prey.WorldZ));
+        await Wait(.6);
+
+        game.ChatInput("/bot hold");
+        game.ChatInput("/summongroup medium 20 warrior cleric");
+        await Until(() => Theirs().Count == 5 && game.TestPlayers.Count() == 5, "the group of test players", 10);
+        var own = game.TestPlayers.ToList();
+        Check(Theirs().Select(t => t.Look.Name).ToHashSet().SetEquals(own.Select(t => t.State.Name)) && Theirs().All(t => t.Look.Level == 20 && t.Look.Gear != ""), "a friend sees the player's test players, dressed, and whose they are: " + string.Join(", ", Theirs().Select(t => t.Look.Name)));
+        await Until(() => game.Parties.Of(own[0].State)?.Members.Count == 5, "their group on the server", 5);
+        await Until(() => Theirs().All(t => moved.ContainsKey(t.Id)), "their steps", 5);
+        game.ChatInput($"/tell {own[1].State.Name} invite please");
+        await Until(() => game.Invitation.Visible, "their invitation", 5);
+        game.Invitation.JoinForTest.EmitSignal(BaseButton.SignalName.Pressed);
+        await Until(() => game.Parties.Own?.Members.Count == 6, "the player in their group", 5);
+        Check(game.Parties.Own!.Members.Contains(own[0].State) && game.Parties.Own.Leader == own[0].State, "they invite the player into their group, which the server keeps");
+        await Picture("3o-test-players", .5);
+
+        // The player hits, and they join in. Each is somebody of their own to the creature.
+        var mob = game.MobOf(prey)!;
+        game.SelectTarget(prey);
+        ushort fought = prey.Number;
+        bool ended = false;
+        friend.Shared += (kind, r) => { if (kind == Msg.Died) { r.BaseStream.Position = 1; if (r.ReadUInt16() == fought) ended = true; } };
+        acted.Clear();
+        long learned = game.Character.Experience;
+        var hitters = new HashSet<CombatEngine>();
+        for (int i = 0; i < 240 && !ended; i++)
+        {
+            app.World.Player.TeleportTo(new Vector3(prey.WorldX + 2, prey.WorldY + .1f, prey.WorldZ));
+            app.World.Player.SetFacingYaw(-MathF.PI / 2); // Towards it.
+            if (!game.Combat.IsAutoAttacking && prey.IsAlive) { game.SelectTarget(prey); game.ToggleAutoAttack(); }
+            game.Character.RestoreAll();
+            foreach (var engine in mob.Threat.Keys.Where(e => e != game.Combat && own.Any(t => t.State == e.Player))) hitters.Add(engine);
+            await Wait(.25);
+        }
+        Check(ended && hitters.Count >= 2 && acted.Count >= 2, $"the player and {hitters.Count} test players kill {prey.Name} of level {prey.Def.Level}, and the friend sees {acted.Count} of them act");
+        await Until(() => game.Character.Experience > learned || mob.Level < 10, "the player's share of the experience", 5);
+        Check(!prey.LootIsOthers, "the loot is their keeper's");
+        game.Combat.StopAutoAttack();
+        game.SelectTarget(null);
+
+        // Help for one of them goes to the game that plays them.
+        var ward = AbilityDatabase.All.First(a => a.Spell is { IsBeneficial: true, Destination: null } s && a.TargetType == AbilityTarget.SingleAlly && s.Effects.Any(e => e.Kind == 1) && a.Level <= 20);
+        var tank = own[0].State;
+        ushort tankId = Theirs().Single(t => t.Look.Name == tank.Name).Id;
+        walk(app.World.Player.GlobalPosition + new Vector3(3, 0, 0));
+        await Wait(.4);
+        tank.RemoveEffect(ward.Id);
+        friend.Tell(Msg.Aid, w => { w.Write(tankId); w.Write((byte)AidKind.Spell); w.Write(ward.Id); w.Write(1f); w.Write(false); w.Write(0); w.Write(0); });
+        await Until(() => tank.ActiveEffects.Any(e => e.Id == ward.Id) || Shown("did not take hold"), "the friend's ward", 5);
+        Check(tank.ActiveEffects.Any(e => e.Id == ward.Id) && game.Character.ActiveEffects.All(e => e.Id != ward.Id), $"a friend's {ward.Name} lands on a test player and on nobody else");
+        // Nobody can speak for the test players of others.
+        moved.Remove(tankId);
+        friend.Tell(Msg.BotAct, w => { w.Write(tankId); w.Write((byte)Msg.PartyAsk); w.Write((byte)PartyAct.Leave); w.Write(""); w.Write(""); w.Write(0); });
+        friend.Tell(Msg.BotMoves, w => { w.Write((byte)1); w.Write(tankId); new PlayerMove(1, 9999, 0, 9999, 0, 0, 100).Write(w); });
+        await Wait(.6);
+        Check(game.Parties.Own?.Members.Count == 6 && (!moved.TryGetValue(tankId, out var at) || at.X < 9000), "nobody moves or commands the test players of others");
+
+        // The friend brings some too.
+        friend.Tell(Msg.BotAsk, w => { w.Write((ushort)7); w.Write((byte)2); });
+        await Until(() => granted?.Count == 2, "the friend's test players", 5);
+        Check(!granted!.Any(g => own.Any(t => t.State.Name == g.Name)), $"the server gives every name once: {string.Join(", ", granted!.Select(g => g.Name))}");
+        var here = app.World.Player.GlobalPosition;
+        friend.Tell(Msg.BotCome, w =>
+        {
+            w.Write((byte)2);
+            foreach (var (id, _) in granted!)
+            {
+                w.Write(id);
+                new PlayerLook("Emperor", (byte)RaceId.Human, (byte)ClassId.Cleric, (byte)GenderId.Male, 0, 20, "", 0, "Impostors", 3, 0f, "Nobody").Write(w);
+                new PlayerMove((uint)Time.GetTicksMsec(), here.X + 4, here.Y, here.Z + 2, 0, (byte)AvatarAnimState.Idle, 100).Write(w);
+            }
+        });
+        await Until(() => game.OtherPlayers.Count() == 3, "the friend's test players in the player's zone", 5);
+        var theirs = game.OtherPlayers.Where(o => o.Name != "Second").ToList();
+        Check(theirs.Select(o => o.Name).ToHashSet().SetEquals(granted!.Select(g => g.Name)) && theirs.All(o => o.Title == "Second's test player"), "they carry the names that the server chose, and whose they are");
+        game.ChatInput("/leave");
+        await Until(() => game.Parties.Own == null, "the player to leave", 5);
+        game.ChatInput("/invite " + theirs[0].Name);
+        await Until(() => game.Parties.Own?.Members.Count == 2 && game.Parties.Own.Members[1].Name == theirs[0].Name, "the friend's test player in the player's group", 5);
+        Check(!game.TestPlayers.Any(t => t.State == game.Parties.Own!.Members[1]), "a friend's test player accepts at once");
+        await Picture("3p-friends-test-players", .5);
+
+        game.ChatInput("/bot clear");
+        await Until(() => Theirs().Count == 0 && !game.TestPlayers.Any(), "the end of the player's test players", 5);
+        friend.Tell(Msg.BotClear, _ => { });
+        await Until(() => game.OtherPlayers.Count() == 1 && game.Parties.Own == null, "the end of the friend's", 5);
+        Check(true, "they go when they are sent away, and leave their groups");
+        game.ChatInput("/bot 2 basic 5");
+        await Until(() => Theirs().Count == 2, "two more", 5);
+        if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "bots")
+        {
+            string away = app.World.ZoneCode == "butcher" ? "gfaydark" : "butcher";
+            await app.TravelAsync(app.World, away, null);
+            await Until(() => Theirs().Count == 0 && !app.World!.Gameplay!.TestPlayers.Any(), "their end with a change of zone", 10);
+            Check(true, "they stay behind when the player changes zones, and are gone");
+            return;
+        }
+        game.ChatInput("/bot clear");
+        await Until(() => Theirs().Count == 0, "the end of those two", 5);
+        game.ChatInput("/invite second");
+        await Wait(.6);
+        friend.Tell(Msg.PartyAnswer, w => w.Write(true));
+        await Until(() => game.Parties.Own?.Members.Count == 2, "the group of two again", 5);
     }
 
     /// <summary>A challenge, blows and spells in both directions, and every way a duel ends.</summary>
