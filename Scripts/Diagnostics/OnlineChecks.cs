@@ -400,6 +400,16 @@ internal static class OnlineChecks
                 await OnlineRestChecks.Run(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until);
                 return failures == 0;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "sitting")
+            {
+                await OnlineSitChecks.Run(app, friend, (p, state) => friend.Move(Now(p, state)), Check, Until);
+                return failures == 0;
+            }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "fainting")
+            {
+                await OnlineFaintChecks.Run(app, friend, (p, state, health) => friend.Move(Now(p, state) with { Health = health }), moves, Check, Until);
+                return failures == 0;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "banish")
             {
                 await OnlineBanishChecks.Run(app, friend, form with { Account = "third" }, Tell, Check, Until);

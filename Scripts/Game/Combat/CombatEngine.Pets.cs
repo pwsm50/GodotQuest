@@ -74,7 +74,7 @@ public sealed partial class CombatEngine
     /// <summary>The creature goes for whoever it hates most of those who can fight. Without anybody the fight is over.</summary>
     private static void Turn(CombatMob mob)
     {
-        var next = mob.Threat.Where(t => t.Key.Fights(false)).Select(t => (Who: t.Key, Pet: false, Hate: t.Value))
+        var next = mob.Threat.Where(t => t.Key.Fights(false)).Select(t => (Who: t.Key, Pet: false, Hate: t.Key.HateFor(mob, false)))
             .Concat(mob.PetThreat.Where(t => t.Key.Fights(true)).Select(t => (Who: t.Key, Pet: true, Hate: t.Value)))
             .OrderByDescending(t => t.Hate).FirstOrDefault();
         if (next.Who != null) next.Who.Take(mob, next.Pet);

@@ -24,6 +24,14 @@ mob level² x zone modifier, then:
 
 A character alone needs about 38 kills of their own level for level 20 in an outdoor zone, and 100 for level 40.
 
+## Unconscious
+
+At 0 health you fall down unconscious, and only below -10 are you dead. Meanwhile you can do nothing, your spell, song and attack end, and creatures go on hitting you. A friend's heal or bandage brings you back, and without one your health returns slowly by itself, a point every six seconds. Poison goes on as well. Most creatures hit too hard for it to matter, except at low levels and with poison. It is the same for test players. Whoever leaves the game unconscious comes back with one point of health.
+
+On a server your own game decides this. The others see you lie on the ground with a last bit of health, and their heals reach you.
+
+Code: `CharacterState.IsUnconscious`, `CombatEngine.Unconscious.cs`. `Hp` never shows less than 0, `TrueHp` does.
+
 ## Dying
 
 1. Everything worn, carried and all coin stays on a corpse where you fell. If you died in lava, it lies where you last stood safely.
@@ -50,6 +58,7 @@ Click your corpse from within 7 m to take everything back. `/corpse` drags a cor
 
 - Project 1999 wiki: [Experience](https://wiki.project1999.com/Experience), [zone modifiers](https://wiki.project1999.com/Zone_Experience_Modifier), [Consider](https://wiki.project1999.com/Consider), [Corpse](https://wiki.project1999.com/Corpse), [Bind Affinity](https://wiki.project1999.com/Bind_Affinity), [Revive](https://wiki.project1999.com/Revive), [Resuscitate](https://wiki.project1999.com/Resuscitate), [Resurrection](https://wiki.project1999.com/Resurrection), [Resurrection Effects](https://wiki.project1999.com/Resurrection_Effects).
 - The wiki calls its own zone modifiers almost entirely speculative.
+- Unconsciousness: [On Death and Dying](https://paullynch.org/Everquest/Death) says that you lie there from zero until about -11 and recover if you are left alone. A [beginner's guide on the Project 1999 wiki](https://wiki.project1999.com/Dumbledorf's_Norrath_in_a_Nutshell:_A_Beginner's_Guide) says that you slowly bleed to death instead. The game follows the first.
 - It names 50%, 25% or nothing for easy kills without saying which is when. Nothing for green and half for light blue is a reading of that.
 - Levels, mana and casting times are those of the client file of 14 March 2000 (`tools/mob-classes/spells-2000-03-14.json`). It gives only the lowest class level, so 14 for priests with Bind Affinity comes from the wiki, and 9 for shadow knights with Locate Corpse is unconfirmed.
 

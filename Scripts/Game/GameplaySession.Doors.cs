@@ -86,7 +86,7 @@ public partial class GameplaySession
     /// <param name="onFoot">Walked into, as an entrance, instead of clicked.</param>
     internal bool UseDoor(ZoneDoors.Placed door, Vector3 at, bool onFoot = false)
     {
-        if (_world.Player is not { } player || !Character.IsAlive || _reviveTimer > 0f || !door.Def.Usable && !IsQuestDoor) return false;
+        if (_world.Player is not { } player || !Character.IsAlive || Character.IsUnconscious || _reviveTimer > 0f || !door.Def.Usable && !IsQuestDoor) return false;
         if (player.GlobalPosition.DistanceTo(at) > DoorReachMeters) { ShowMessage("You are too far away."); return false; }
         // A script may do something where a click on its own does nothing.
         if (!door.Def.Usable) { AskQuestDoor(door.Def.Id); return false; }

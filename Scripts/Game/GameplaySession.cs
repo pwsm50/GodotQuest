@@ -1208,6 +1208,7 @@ public partial class GameplaySession : Node
     private void ToggleSit()
     {
         if (_world.Player == null || !Character.IsAlive) return;
+        if (Character.IsUnconscious) { ShowMessage("You are unconscious."); return; }
         if (Combat.IsLying) { Combat.StopFeigning(); ShowMessage("You stand up."); return; }
         if (Character.Mount != null) { ShowMessage(InTheSaddle); return; }
         bool sit = !_world.Player.IsSitting;

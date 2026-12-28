@@ -17,7 +17,7 @@ What EverQuest had, what this game has, and what is left to build. Written 2026-
 | Area | Works today | Biggest gap |
 | --- | --- | --- |
 | Zones and creatures | 174 of 176 zones can be reached, 97 later zones have about 25,500 places to spawn | Little of it seen on screen yet. |
-| Mob combat | Classes, spells, fleeing, calling friends, raid bosses of every expansion | Nobody lies unconscious, and sitting draws no attention |
+| Mob combat | Classes, spells, fleeing, calling friends, raid bosses of every expansion | Area spells of creatures reach only one player and their pet |
 | Player combat | Melee, spells, stacking, resists, fizzles, resting | [Melee rules](reference/melee.md), [skills and training](reference/skill-training.md) |
 | Classes | 14 playable races, 15 classes, over 2,100 class spells to level 65 | [Pets](reference/pets.md) with bodies, orders and their own spells, charm, familiars. [Class skills](reference/class-skills.md) and [alternate advancement](reference/alternate-advancement.md) work |
 | Death | Items stay on a corpse, experience debt, bind points, resurrection, consent, falls and drowning | Little |
@@ -49,8 +49,6 @@ Do not "fix" these.
 | Gap | State | Size | From | Depends on |
 | --- | --- | --- | --- | --- |
 | **Area spells of creatures** only hit the player they fight and that player's pet, not everyone who stands there. | partial | M | Classic | None |
-| **Sitting draws attention.** EverQuest's creatures notice somebody who sits from further away and prefer to hit them. Here sitting only makes blows land in full. | missing | S | Classic | None |
-| **Unconsciousness.** At 0 health you die at once. EverQuest let you lie unconscious down to -10, so a heal or bandage could save you. From general knowledge, no source read. | missing | S | Classic | None |
 | **Haste limit.** One flat limit instead of one by level. | stand-in | S | Classic | None |
 
 ## 2. Classes, spells and pets
@@ -143,10 +141,9 @@ Made on 2026-12-27.
 
 Nothing large is left to build.
 
-1. **The combat rules that change fights:** sitting and unconsciousness.
-2. **Play it.** A first evening on two computers, then zones, raids, quests, crafting and epics on screen. Fix what breaks.
-3. **The medium rows.** The missing objects of the later zones, and gear and raid size for test players.
-4. **The small rows** above, in any order.
+1. **Play it.** A first evening on two computers, then zones, raids, quests, crafting and epics on screen. Fix what breaks.
+2. **The medium rows.** The missing objects of the later zones, and gear and raid size for test players.
+3. **The small rows** above, in any order.
 
 **Rule for all steps:** follow the rules for new code in [online-play.md](online-play.md), so that a server can run it without a screen.
 

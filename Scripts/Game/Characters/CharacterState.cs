@@ -323,7 +323,12 @@ public sealed class CharacterState
     public long ExperienceForNextLevel => _level >= MaxLevel ? 0 : Math.Max(0, ClassicLeveling.TotalXpAtEndOfLevel(Race, Class, _level) - _experience);
     public long LastLevelExperienceTotal => ClassicLeveling.TotalXpAtEndOfLevel(Race, Class, _level);
 
-    public int Hp => _hp;
+    public int Hp => Math.Max(0, _hp);
+    /// <summary>Health with the points below zero, which <see cref="Hp"/> leaves out. The dead have one less than the last of them.</summary>
+    internal int TrueHp => _hp;
+    /// <summary>The lowest health with which a character still lives.</summary>
+    internal const int LeastHp = -10;
+    private const int DeadHp = LeastHp - 1;
     public int Mana => _mana;
     public int Endurance => _endurance;
     public int MaxHp => _maxHp;
@@ -335,7 +340,9 @@ public sealed class CharacterState
     internal int AttackBonus => EquipmentStatTotal("ATK") + _effects.Sum(e => e.AttackModifier);
     public float HastePct => _hastePct;
     internal bool DebugUnkillable { get; set; }
-    public bool IsAlive => _hp > 0;
+    public bool IsAlive => _hp > DeadHp;
+    /// <summary>Alive, but without health: lies on the ground and can do nothing.</summary>
+    public bool IsUnconscious => IsAlive && _hp <= 0;
 
     public IReadOnlyDictionary<EquipSlot, string> EquippedItemIds => _equipped;
 
@@ -390,7 +397,7 @@ public sealed class CharacterState
 
     public bool IsRooted => _effects.Any(e => e.IsRoot);
     public bool IsMezzed => _effects.Any(e => e.IsMez);
-    public bool IsStunned => _effects.Any(e => e.IsStun);
+    public bool IsStunned => IsUnconscious || _effects.Any(e => e.IsStun);
     public bool IsSilenced => _effects.Any(e => e.IsSilence);
     public bool IsCharmed => _effects.Any(e => e.IsCharm);
     public bool IsFeared => _effects.Any(e => e.IsFear);
@@ -424,7 +431,7 @@ public sealed class CharacterState
     internal MountDef? Mount => _effects.Find(e => e.MountSpell != 0) is { } riding ? Mounts.Get(riding.MountSpell) : null;
     public int ZoomPercent => _effects.Select(e => e.ZoomPercent).DefaultIfEmpty().Max();
     /// <summary>Held by an effect that leaves no control over the character.</summary>
-    public bool IsHelpless => _effects.Any(e => e.IsStun || e.IsMez || e.IsFear || e.IsCharm);
+    public bool IsHelpless => IsUnconscious || _effects.Any(e => e.IsStun || e.IsMez || e.IsFear || e.IsCharm);
 
     /// <summary>Fired whenever level changes (XP or debug), with the new level. Use this to sync granted abilities.</summary>
     public event Action<int>? LevelChanged;
@@ -954,14 +961,14 @@ public sealed class CharacterState
             bool wasAlive = IsAlive;
             foreach (ActiveEffect effect in _effects)
             {
-                if (effect.HpPerTick != 0 && _hp > 0 && !((DebugUnkillable || IsInvulnerable) && effect.HpPerTick < 0))
+                if (effect.HpPerTick != 0 && IsAlive && !((DebugUnkillable || IsInvulnerable) && effect.HpPerTick < 0))
                 {
                     int previous = _hp;
                     if (effect.HpPerTick < 0) LastWound = (effect.Source ?? "", Environment.TickCount64);
                     // What is left of a duel does not kill.
                     bool spares = effect.Source == Combat.CombatEngine.DuelSource;
                     _spared |= spares && _hp + effect.HpPerTick <= 0;
-                    _hp = Math.Clamp(_hp + effect.HpPerTick, spares ? 1 : 0, _maxHp);
+                    _hp = Math.Clamp(_hp + effect.HpPerTick, spares ? 1 : DeadHp, _maxHp);
                     if (_hp != previous) PeriodicHealth?.Invoke(_hp - previous);
                 }
                 if (effect.ManaPerTick != 0)
@@ -970,7 +977,7 @@ public sealed class CharacterState
                     _endurance = Math.Clamp(_endurance + effect.EndurancePerTick, 0, _maxEndurance);
             }
             changed = true;
-            if (wasAlive && _hp <= 0) Died?.Invoke();
+            if (wasAlive && !IsAlive) Died?.Invoke();
         }
 
         int expired = 0;
@@ -1042,7 +1049,7 @@ public sealed class CharacterState
         _hastePct = EquippedItems().Select(i => i.HastePct).DefaultIfEmpty().Max() + _effects.Select(e => e.HastePct).Where(h => h > 0f).DefaultIfEmpty().Max()
             + _effects.Select(e => e.HastePct).Where(h => h < 0f).DefaultIfEmpty().Min() + _effects.Select(e => e.ExtraHastePct).DefaultIfEmpty().Max();
 
-        _hp = Math.Clamp(_hp, 0, _maxHp);
+        _hp = Math.Clamp(_hp, DeadHp, _maxHp);
         _mana = Math.Clamp(_mana, 0, _maxMana);
         _endurance = Math.Clamp(_endurance, 0, _maxEndurance);
     }
@@ -1113,7 +1120,7 @@ public sealed class CharacterState
     internal void Mirror(int hp, int maxHp, int mana, int maxMana)
     {
         (_maxHp, _maxMana) = (Math.Max(1, maxHp), Math.Max(0, maxMana));
-        (_hp, _mana) = (Math.Clamp(hp, 0, _maxHp), Math.Clamp(mana, 0, _maxMana));
+        (_hp, _mana) = (Math.Clamp(hp, DeadHp, _maxHp), Math.Clamp(mana, 0, _maxMana));
     }
 
     internal void MirrorStamina(int stamina, int most) => (_endurance, _maxEndurance) = (Math.Clamp(stamina, 0, Math.Max(0, most)), Math.Max(0, most));
@@ -1128,19 +1135,22 @@ public sealed class CharacterState
     /// <summary>Sets the hit points of a living character, for quest scripts.</summary>
     internal void SetHp(int hp)
     {
-        if (_hp <= 0) return;
+        if (!IsAlive) return;
         _hp = Math.Clamp(hp, 1, _maxHp);
         NotifyChanged();
     }
 
-    /// <summary>Applies damage. Returns true when the character is dead (HP reached 0 or was already 0).</summary>
+    /// <summary>Takes the character's life, whatever is left of it.</summary>
+    internal void Die() => TakeDamage(Hp - DeadHp);
+
+    /// <summary>Applies damage. Returns true when the character is dead (health fell below <see cref="LeastHp"/>, now or before).</summary>
     public bool TakeDamage(int amount)
     {
         if (amount <= 0 || DebugUnkillable) return !IsAlive;
         bool wasAlive = IsAlive;
-        _hp = Math.Max(0, _hp - amount);
+        _hp = Math.Max(DeadHp, _hp - amount);
         NotifyChanged();
-        bool dead = _hp <= 0;
+        bool dead = !IsAlive;
         if (wasAlive && dead) Died?.Invoke();
         return dead;
     }
@@ -1148,7 +1158,7 @@ public sealed class CharacterState
     public void Heal(int amount)
     {
         if (amount <= 0 || !IsAlive) return;
-        _hp = Math.Clamp(_hp + amount, 0, _maxHp);
+        _hp = Math.Clamp(_hp + amount, DeadHp, _maxHp);
         NotifyChanged();
     }
 
@@ -1247,9 +1257,9 @@ public sealed class CharacterState
         {
             SyncWornEffects();
             Recalculate();
-            if (_hp > 0)
+            if (IsAlive)
             {
-                _hp = Math.Clamp(_hp + Math.Max(0, _maxHp - oldMaxHp), 0, _maxHp);
+                _hp = Math.Clamp(_hp + Math.Max(0, _maxHp - oldMaxHp), DeadHp, _maxHp);
                 _mana = Math.Clamp(_mana + Math.Max(0, _maxMana - oldMaxMana), 0, _maxMana);
                 _endurance = Math.Clamp(_endurance + Math.Max(0, _maxEndurance - oldMaxEndurance), 0, _maxEndurance);
             }

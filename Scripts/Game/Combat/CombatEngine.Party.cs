@@ -121,7 +121,8 @@ public sealed partial class CombatEngine
             mob.Aggroed = true;
             Take(mob, pet);
         }
-        float mine = hate[this] = Math.Max(LeastThreat, hate.GetValueOrDefault(this) + threat);
+        hate[this] = Math.Max(LeastThreat, hate.GetValueOrDefault(this) + threat);
+        float mine = HateFor(mob, pet);
         // Whoever sends a pet has to answer for it once the pet is gone.
         if (pet && CanFight) mob.Threat.TryAdd(this, LeastThreat);
         if (Holds(mob) && mob.AggroPet == pet)
@@ -133,16 +134,42 @@ public sealed partial class CombatEngine
         CombatEngine holder = mob.Holder ?? _world ?? this;
         bool close = pet ? _pet is { Stands: true } own && own.Reaches(mob) : InMeleeRange(mob);
         bool nearer = mob.Profile.Has(MobSpecial.TurnsToNearest) && DistanceToFoe(mob, pet) < holder.DistanceToFoe(mob, mob.AggroPet);
-        float needed = (mob.AggroPet ? mob.PetThreat : mob.Threat).GetValueOrDefault(holder) * (!close ? TurnFar : nearer ? 1f : TurnNear);
+        float needed = holder.HateFor(mob, mob.AggroPet) * (!close ? TurnFar : nearer ? 1f : TurnNear);
         if (!holder.Fights(mob.AggroPet) || !mob.IsRooted && mine > needed) Take(mob, pet);
     }
 
     /// <summary>The strongest hate for anybody who can fight, without this character or without their pet.</summary>
     private float MostHatedBeside(CombatMob mob, bool pet) => Math.Max(
-        mob.Threat.Where(t => (pet || t.Key != this) && t.Key.Fights(false)).Select(t => t.Value).DefaultIfEmpty().Max(),
+        mob.Threat.Where(t => (pet || t.Key != this) && t.Key.Fights(false)).Select(t => t.Key.HateFor(mob, false)).DefaultIfEmpty().Max(),
         mob.PetThreat.Where(t => (!pet || t.Key != this) && t.Key.Fights(true)).Select(t => t.Value).DefaultIfEmpty().Max());
 
     private const float LeastThreat = 1f;
+
+    /// <summary>What a creature's hate counts for right now. It hates whoever sits a third more, and only while they sit.</summary>
+    private float HateFor(CombatMob mob, bool pet)
+        => pet ? mob.PetThreat.GetValueOrDefault(this) : mob.Threat.GetValueOrDefault(this) * (PlayerSitting ? SittingHate : 1f);
+
+    private const float SittingHate = 1.35f;
+
+    /// <summary>Somebody who sits down may draw a creature to them without doing anything else.</summary>
+    internal static void WeighSitters(CombatMob mob, CombatEngine holder)
+    {
+        if (!mob.Aggroed || mob.IsRemote || mob.IsCharmed || mob.IsRooted) return;
+        CombatEngine? most = null;
+        float needed = 0f, best = 0f;
+        foreach (CombatEngine who in mob.Threat.Keys)
+        {
+            if (!who.PlayerSitting || !who.CanFight || who == holder && !mob.AggroPet) continue;
+            if (needed == 0f) needed = holder.HateFor(mob, mob.AggroPet);
+            float hate = who.HateFor(mob, false);
+            if (hate <= best || hate <= needed * (who.InMeleeRange(mob) ? TurnNear : TurnFar)) continue;
+            (most, best) = (who, hate);
+        }
+        most?.Take(mob);
+    }
+
+    /// <summary>How much farther than usual this creature notices the character: less for sneaking, more for sitting.</summary>
+    internal float NoticedFrom(bool keen) => NoticeRange * (PlayerSitting ? keen ? 2f : 1.25f : 1f);
 
     /// <summary>What the creature makes of it. Some spells make their owner more or less offensive, but calming always calms.</summary>
     private float Minded(float threat) => threat <= 0f ? threat : threat * Math.Max(0f, 1f + _player.HatePct / 100f) * _spellHate;
@@ -186,7 +213,7 @@ public sealed partial class CombatEngine
         Message?.Invoke($"You taunt {mob.Name}!");
     }
 
-    private static float MostHate(CombatMob mob) => mob.Threat.Values.Concat(mob.PetThreat.Values).DefaultIfEmpty().Max();
+    private static float MostHate(CombatMob mob) => mob.Threat.Keys.Select(who => who.HateFor(mob, false)).Concat(mob.PetThreat.Values).DefaultIfEmpty().Max();
 
     /// <summary>The mob forgets this character and turns to the next, or the fight is over.</summary>
     internal void Forget(CombatMob mob) => Lose(mob);

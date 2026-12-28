@@ -29,8 +29,53 @@ internal static class DeathChecks
         return at;
     }
 
+    /// <summary>Between life and death: down at 0, dead below -10.</summary>
+    private static void Fainting()
+    {
+        var me = new CharacterState(Cleric());
+        me.SetLevel(20);
+        me.RestoreAll();
+        var engine = new CombatEngine(me, 5);
+        var said = new List<string>();
+        engine.Message += said.Add;
+        int died = 0;
+        engine.PlayerDied += () => died++;
+        Check(!me.TakeDamage(me.Hp + 10) && me is { IsAlive: true, IsUnconscious: true, Hp: 0, TrueHp: -10 }, "down with -10");
+        engine.Tick(.1f);
+        Check(engine.IsLying && me.IsHelpless && said.Contains("You have been knocked unconscious!"), "lies there: " + string.Join(" | ", said));
+        Check(!engine.TryUseAbility("cleric_minor_healing") && !engine.IsCasting, "and casts nothing");
+        for (int i = 0; i < 62; i++) engine.Tick(1);
+        Check(me.IsAlive && me.TrueHp is >= -1 and <= 0, $"recovers slowly, {me.TrueHp} after a minute");
+        for (int i = 0; i < 20; i++) engine.Tick(1);
+        Check(!me.IsUnconscious && !engine.IsLying && said.Contains("You regain consciousness.") && died == 0, "and comes to by themselves");
+        me.TakeDamage(me.Hp + 5);
+        engine.Tick(.1f);
+        engine.HealedBy(new CombatEngine(new CharacterState(Cleric()), engine), AbilityDatabase.Get("cleric_minor_healing")!, 50);
+        engine.Tick(.1f);
+        Check(!me.IsUnconscious && me.Hp is >= 44 and <= 46, $"a heal of 50 at -5 leaves {me.Hp}");
+        Check(me.TakeDamage(me.Hp + 11) && !me.IsAlive && !me.IsUnconscious && me.Hp == 0, "one point more kills");
+        me.Heal(100);
+        Check(!me.IsAlive, "and no healing helps the dead");
+        engine.Tick(.1f);
+        Check(died == 1 && !engine.IsLying, "one death");
+        me.RestoreAll();
+        engine.NotifyPlayerRevived();
+        // Poison goes on below zero.
+        me.TakeDamage(me.Hp - 3);
+        me.AddEffect(new ActiveEffect { Id = "test_poison", Name = "Poison", IsDebuff = true, HpPerTick = -8, DurationSeconds = 60, RemainingSeconds = 60 });
+        for (int i = 0; i < 7; i++) engine.Tick(1);
+        Check(me.IsUnconscious, $"poison knocks out, {me.TrueHp}");
+        for (int i = 0; i < 12 && me.IsAlive; i++) engine.Tick(1);
+        Check(!me.IsAlive && died == 2, "and then kills");
+        me.RestoreAll();
+        engine.NotifyPlayerRevived();
+        engine.GiveLife();
+        Check(!me.IsAlive && died == 3, "whoever gives their life is dead at once");
+    }
+
     internal static bool RunRules()
     {
+        Fainting();
         Check(Experience.Con(10, 13) == ConColor.Red && Experience.Con(10, 11) == ConColor.Yellow && Experience.Con(10, 10) == ConColor.White, "above and even");
         Check(Experience.Con(10, 7) == ConColor.Blue && Experience.Con(10, 6) == ConColor.LightBlue && Experience.Con(10, 4) == ConColor.Green, "below at level 10");
         Check(Experience.Con(50, 37) == ConColor.Blue && Experience.Con(50, 36) == ConColor.Green, "below at level 50");
@@ -140,6 +185,15 @@ internal static class DeathChecks
 
         Vector3 start = StandOnGround(world);
         game.TickForTest(1, 10);
+        // Knocked out, not dead: no corpse, and up again.
+        me.TakeDamage(me.Hp + 3);
+        game.TickForTest(1, 10);
+        var saved = new CharacterSave();
+        saved.Capture(world);
+        Check(player.IsLying && !player.IsDead && game.Graves.All.Count == 0 && game.MoveNow() is { State: (byte)AvatarAnimState.Death, Health: 1 } && saved.Hp == 1, "the unconscious lie on the ground and leave no corpse");
+        me.RestoreAll();
+        game.TickForTest(1, 10);
+        Check(!player.IsLying && player.CurrentState != AvatarAnimState.Death, "and stand up when they come to");
         Vector3 fell = player.GlobalPosition;
         Die();
         PlayerCorpse corpse = game.Graves.All.Single();

@@ -11,7 +11,8 @@ public sealed partial class CombatEngine
     public bool IsSneaking => _player.HasEffect(SneakEffect);
     public bool IsHidden => _player.HasEffect(HideEffect);
     /// <summary>Lies on the ground after feigning death, whether or not anybody was fooled.</summary>
-    internal bool IsLying { get; private set; }
+    internal bool IsLying => _lies || _player.IsUnconscious;
+    private bool _lies;
     /// <summary>What a creature has in its hand, for those who want to knock it out.</summary>
     internal Func<CombatMob, ItemDef?>? WeaponOf { get; set; }
     /// <summary>Whether a creature stands where it belongs.</summary>
@@ -137,7 +138,7 @@ public sealed partial class CombatEngine
 
     private void LieDown()
     {
-        IsLying = true;
+        _lies = true;
         _autoAttack = false;
         if (_casting != null) InterruptCast("");
         _activeSong = null;
@@ -163,22 +164,22 @@ public sealed partial class CombatEngine
     /// <summary>Gets up again. Some of those who were fooled may think better of it a moment later.</summary>
     internal void StopFeigning()
     {
-        if (!IsLying && !_feigned) return;
+        if (!_lies && !_feigned) return;
         // The server has to hear first that there is somebody to fight again.
         if (_feigned && _doubtful.Count > 0) _wakeIn = WakeSeconds;
-        IsLying = _feigned = false;
+        _lies = _feigned = false;
     }
 
     private void ForgetFeigning()
     {
-        IsLying = _feigned = false;
+        _lies = _feigned = false;
         _doubtful.Clear();
         _fooled.Clear();
     }
 
     private void TickClassSkills(float dt)
     {
-        _lainFor = IsLying ? _lainFor + dt : 0f;
+        _lainFor = _lies ? _lainFor + dt : 0f;
         if (IsHidden && PlayerMoving && !MayMoveHidden) StopHiding();
         if (IsBandaging && (PlayerMoving || _autoAttack)) InterruptCast(BandageBroken);
         if (_wakeIn <= 0f || (_wakeIn -= dt) > 0f) return;
@@ -224,7 +225,7 @@ public sealed partial class CombatEngine
         if (WhyNoBandage(whom) is { } why) { Message?.Invoke(why); return; }
         _player.Inventory.Take(Bandage(_player)!);
         ItemSpent?.Invoke();
-        int room = (int)(whom._player.MaxHp * BandageLimit) - whom._player.Hp;
+        int room = (int)(whom._player.MaxHp * BandageLimit) - whom._player.TrueHp;
         int heal = Math.Min(BindHeal(skill) * (100 + _player.Alternate.Value(AaEffect.BindWound)) / 100, Math.Max(1, room));
         if (whom.Aid is { } far) far.Heal(this, AbilityDatabase.Get(BindWoundId)!, heal);
         else heal = whom.ApplyHealing(heal);
@@ -239,7 +240,7 @@ public sealed partial class CombatEngine
     {
         if (!_player.IsAlive || _player.IsInvulnerable) return;
         foreach (string asleep in _player.ActiveEffects.Where(e => e.IsMez).Select(e => e.Id).ToList()) _player.RemoveEffect(asleep);
-        CombatText?.Invoke(null, "Damage", -Math.Min(_player.Hp, damage));
+        CombatText?.Invoke(null, "Damage", -Math.Min(_player.TrueHp - CharacterState.LeastHp + 1, damage));
         Message?.Invoke($"A trap hits {_player.Name} for {damage} points of damage.");
         if (_player.TakeDamage(damage)) OnCharacterDied();
         else OnPlayerDamagedDuringCast();

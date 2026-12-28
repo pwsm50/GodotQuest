@@ -26,7 +26,7 @@ public sealed partial class CombatEngine
         if (_player.IsInvulnerable) return 0;
         int damage = LavaDamage(most, PlayerResist(ResistType.Fire));
         foreach (string asleep in _player.ActiveEffects.Where(e => e.IsMez).Select(e => e.Id).ToList()) _player.RemoveEffect(asleep);
-        CombatText?.Invoke(null, "Damage", -Math.Min(_player.Hp, damage));
+        CombatText?.Invoke(null, "Damage", -Math.Min(_player.TrueHp - CharacterState.LeastHp + 1, damage));
         Message?.Invoke($"The {what} burns {_player.Name} for {damage} points of damage.");
         if (_player.TakeDamage(damage)) OnCharacterDied();
         else OnPlayerDamagedDuringCast();

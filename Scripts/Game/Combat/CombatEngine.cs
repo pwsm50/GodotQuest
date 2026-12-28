@@ -1161,7 +1161,7 @@ public sealed partial class CombatEngine
     internal void GiveLife()
     {
         if (!_player.IsAlive) return;
-        _player.TakeDamage(_player.Hp);
+        _player.Die();
         if (!_player.IsAlive) OnCharacterDied();
     }
 
@@ -1169,6 +1169,7 @@ public sealed partial class CombatEngine
     {
         if (_deathHandled) return;
         _deathHandled = true;
+        _out = false;
         _player.ClearEffects();
         _autoAttack = false;
         _casting = null;
@@ -1258,11 +1259,12 @@ public sealed partial class CombatEngine
         }
         foreach (string asleep in _player.ActiveEffects.Where(e => e.IsMez).Select(e => e.Id).ToList()) _player.RemoveEffect(asleep);
         damage = Spare(mob, damage);
-        CombatText?.Invoke(null,"Damage",-Math.Min(_player.Hp,damage));
+        CombatText?.Invoke(null,"Damage",-Math.Min(_player.TrueHp - CharacterState.LeastHp + 1, damage));
         bool died = _player.TakeDamage(damage);
         DamageReceived?.Invoke(mob, damage);
         if (died) { OnCharacterDied(); return; }
         TryDeathSave();
+        WatchConsciousness();
         OnPlayerDamagedDuringCast();
     }
 
@@ -1430,6 +1432,7 @@ public sealed partial class CombatEngine
         }
 
         TickRecovery(dt);
+        WatchConsciousness();
         WatchFrenzy();
         WatchDiscipline();
 

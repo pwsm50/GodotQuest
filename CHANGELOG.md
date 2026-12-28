@@ -1,5 +1,12 @@
 # EverQuest changelog
 
+## Unreleased — Lying unconscious, and the danger of sitting down
+
+- At 0 health you fall unconscious instead of dying. You are dead below -10. Until then a heal or a bandage saves you, and left alone you slowly recover.
+- Creatures notice you from farther away while you sit, the undead and raid bosses from twice as far. Weak creatures that usually leave you alone attack too. In a fight a creature hates whoever sits a third more, until they stand.
+- Players and server have to update together.
+- See [unconscious](docs/reference/experience-and-death.md#unconscious) and [resting](docs/reference/combat-movement.md#rest).
+
 ## Unreleased — Dragons that pick their fights, bosses that fear one weapon
 
 - Lord Nagafen and Lady Vox send away everyone above level 52 once Kunark is open, also those who fight them from outside the lair.

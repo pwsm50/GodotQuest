@@ -231,6 +231,7 @@ public partial class GameplaySession
         }
         if (mob.Owner != null && FollowOwner(npc, mob, dt)) return;
 
+        CombatEngine.WeighSitters(mob, mob.Holder ?? Combat);
         // Whoever holds the mob's attention: a test player, or the player.
         CombatEngine foe = mob.Holder ?? Combat;
         // Or a pet does.
@@ -313,9 +314,9 @@ public partial class GameplaySession
     {
         float aggro = npc.Def.AggroRangeMeters > 0.1f ? npc.Def.AggroRangeMeters : 8f;
         if (mob.IsCharmed || mob.IsControlled || mob.IsLulled || mob.Aggroed && mob.Threat.ContainsKey(Combat) || Combat.GoesUnnoticedBy(mob)) return;
-        aggro *= Combat.NoticeRange;
-        // Creatures far below the player's level know better. The undead do not, and seasoned townspeople do not care.
-        if (npc.Def.Level - Character.Level < -5 && !npc.Def.IsUndead && !npc.Def.IsBold && (npc.Def.Kind == NpcKind.Mob || npc.Def.Level < 18)) return;
+        aggro *= Combat.NoticedFrom(npc.Def.IsUndead || npc.Def.IsRaidBoss);
+        // Creatures far below the player's level know better, unless the player sits. The undead do not, and seasoned townspeople do not care.
+        if (!Combat.PlayerSitting && npc.Def.Level - Character.Level < -5 && !npc.Def.IsUndead && !npc.Def.IsBold && (npc.Def.Kind == NpcKind.Mob || npc.Def.Level < 18)) return;
         // On land a mob notices what is on its own level. In water it can look up and down as well.
         bool near = IsWet(at) && IsWet(player)
             ? at.DistanceTo(player) <= aggro
@@ -331,12 +332,13 @@ public partial class GameplaySession
     /// <summary>What attacks the player on sight does the same to test players.</summary>
     private void NoticeBots(SpawnedNpc npc, CombatMob mob, Vector3 at)
     {
-        float aggro = npc.Def.AggroRangeMeters > 0.1f ? npc.Def.AggroRangeMeters : 8f;
+        float usual = npc.Def.AggroRangeMeters > 0.1f ? npc.Def.AggroRangeMeters : 8f;
         if (mob.IsCharmed || mob.IsControlled || mob.IsLulled) return;
         foreach (TestPlayer b in _bots)
         {
-            if (!b.Up || mob.Aggroed && mob.Threat.ContainsKey(b.Engine) || b.Engine.IsFeigned || b.Engine.GoesUnnoticedBy(mob) || npc.Def.Level - b.State.Level < -5 && !npc.Def.IsUndead && !npc.Def.IsBold) continue;
+            if (!b.Up || mob.Aggroed && mob.Threat.ContainsKey(b.Engine) || b.Engine.IsFeigned || b.Engine.GoesUnnoticedBy(mob) || !b.Engine.PlayerSitting && npc.Def.Level - b.State.Level < -5 && !npc.Def.IsUndead && !npc.Def.IsBold) continue;
             Vector3 there = At(b.Actor);
+            float aggro = usual * b.Engine.NoticedFrom(npc.Def.IsUndead || npc.Def.IsRaidBoss);
             if (Planar(at, there) > aggro || MathF.Abs(at.Y - there.Y) > AggroVerticalMeters + Planar(at, there) * 0.4f || !HasLineOfSight(npc, there)) continue;
             if (mob.IsRemote) { AskForFight(mob, b.Engine); return; }
             b.Engine.Anger(mob);
