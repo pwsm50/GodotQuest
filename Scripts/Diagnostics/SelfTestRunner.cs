@@ -344,7 +344,7 @@ public static class SelfTestRunner
 
                 Check(player is CharacterBody3D && player.CollisionLayer == 2 && player.CollisionMask == PlayerController.Solids,
                     "player is a CharacterBody3D on layer 2 colliding with the zone (layer 1)");
-                Check(player.VisualHeightMeters > 1.5f && player.VisualHeightMeters < 2.2f,
+                Check(player.VisualHeightMeters > 1.5f && player.VisualHeightMeters < 2.5f,
                     $"player avatar height {player.VisualHeightMeters:0.00} m (model scale {player.ModelScale:0.0000})");
                 Check(player.AnimationPlayerCount > 0,
                     $"player avatar has {player.AnimationPlayerCount} AnimationPlayer(s): idle '{player.IdleClip}', walk '{player.WalkClip}', run '{player.RunClip}'");
@@ -359,7 +359,7 @@ public static class SelfTestRunner
                 await host.ToSignal(host.GetTree(), SceneTree.SignalName.ProcessFrame);
                 Vector3 camTarget = session.CameraRig.Target;
                 float trackError = new Vector2(camTarget.X - player.GlobalPosition.X, camTarget.Z - player.GlobalPosition.Z).Length();
-                float camDistance = session.CameraRig.Camera.GlobalPosition.DistanceTo(player.GlobalPosition + Vector3.Up * 1.55f);
+                float camDistance = session.CameraRig.Camera.GlobalPosition.DistanceTo(player.GlobalPosition + Vector3.Up * PlayerController.PivotHeight);
                 Check(trackError < 0.25f && camDistance > 2f && camDistance < 12f,
                     $"camera follows the player ({camDistance:0.0} m from pivot, track error {trackError:0.00} m)");
 

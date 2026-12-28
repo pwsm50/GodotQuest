@@ -5,9 +5,8 @@ namespace CampCheck.World;
 /// <summary>
 /// Canonical EverQuest model scale used by the runtime and mirror of the converter's table.
 /// Zone geometry: extractor scene unit = 10 EQ units (feet); 1 EQ foot = 0.3048 m, so 1 scene unit = 3.048 m.
-/// Characters/NPCs: 1 EQ foot = 0.36 m, matching the mod-approved look in docs/reference/race-heights.md
-/// (Wood Elf / Fayguard 5 ft = 1.80 m, Human 6 ft = 2.16 m, Barbarian 7 ft = 2.52 m, Troll 8 ft = 2.88 m,
-/// Ogre 9 ft = 3.24 m, Dwarf 4 ft = 1.44 m, Halfling 3.5 ft = 1.26 m, Gnome 3 ft = 1.08 m).
+/// Characters/NPCs: a model unit is as long as a zone unit, which makes a foot of a race's height 0.409 m
+/// (Wood Elf 5 ft = 2.05 m, Human 6 ft = 2.45 m, Ogre 9 ft = 3.68 m, Gnome 3 ft = 1.23 m). See docs/reference/model-sizes.md.
 /// </summary>
 public static class EqRaceHeights
 {
@@ -15,7 +14,7 @@ public static class EqRaceHeights
     public const float ZoneMetersPerSceneUnit = 3.048f;
 
     /// <summary>Meters per EQ foot for character and NPC scale.</summary>
-    public const float CharacterMetersPerFoot = 0.36f;
+    public const float CharacterMetersPerFoot = CampCheck.Game.Characters.ClassicHeights.MetersPerFoot;
 
     public const float DefaultFeet = 6f;
     public const float MinHeightMeters = 0.4f;
@@ -139,7 +138,7 @@ public static class EqRaceHeights
     {
         if (TryGetFeet(code, displayName, out float feet, out string race))
         {
-            source = $"{race} {feet:0.#} ft x {CharacterMetersPerFoot:0.00} m/ft";
+            source = $"{race} {feet:0.#} ft x {CharacterMetersPerFoot:0.000} m/ft";
             return feet * CharacterMetersPerFoot;
         }
         if (measuredMeters > MinHeightMeters && measuredMeters <= MaxHeightMeters)

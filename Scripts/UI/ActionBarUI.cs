@@ -44,7 +44,7 @@ public partial class ActionBarUI : CanvasLayer
         public Vector2 ResizeAnchor, ResizeDirection;
         public Button[] Buttons=new Button[SlotsPerPage];
         public TextureRect?[] Images=new TextureRect?[SlotsPerPage];
-        public Label?[] Counts=new Label?[SlotsPerPage];
+        public StackBadge?[] Counts=new StackBadge?[SlotsPerPage];
     }
     public int TotalKnownCount=>_known.Count;
     public int PageCount=>_bars.Count;

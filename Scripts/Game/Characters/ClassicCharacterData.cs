@@ -207,7 +207,7 @@ public sealed class RaceDef
     /// <summary>EQ head texture variants: faces 0..9 (10 faces per race/gender).</summary>
     public int FaceCount { get; init; } = ClassicCharacterData.DefaultFaceCount;
     public float HeightFeet { get; init; }
-    /// <summary>0.36 m per EQ foot, the approved EverQuest character scale (Wood Elf = 1.80 m).</summary>
+    /// <summary>At EverQuest's own scale, see <see cref="ClassicHeights"/>.</summary>
     public float HeightMeters => HeightFeet * ClassicHeights.MetersPerFoot;
     public string StartingCities { get; init; } = "";
     public float ExperienceMultiplier { get; init; } = 1f;
@@ -692,8 +692,11 @@ public static class ClassicCharacterData
 /// <summary>Classic character height rule shared by the converter, mobs, and player.</summary>
 public static class ClassicHeights
 {
-    /// <summary>0.36 m per EQ foot: Wood Elf (5 ft) = 1.80 m, Human (6 ft) = 2.16 m, Ogre (9 ft) = 3.24 m.</summary>
-    public const float MetersPerFoot = 0.36f;
+    /// <summary>
+    /// One unit of a model is one unit of the zone, 0.3048 m, and a size 5 person is 6.71 units tall. So a foot of a race's
+    /// height is 0.409 m: Wood Elf (5 ft) = 2.05 m, Human (6 ft) = 2.45 m, Ogre (9 ft) = 3.68 m.
+    /// </summary>
+    public const float MetersPerFoot = 0.3048f * 6.71f / 5f;
 
     public static float GetHeightMeters(RaceId race)
         => ClassicCharacterData.GetRace(race).HeightFeet * MetersPerFoot;

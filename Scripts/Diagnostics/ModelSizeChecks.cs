@@ -15,11 +15,11 @@ internal static class ModelSizeChecks
     {
         var errors = new List<string>();
         void Near(string what, float value, float want) { if (MathF.Abs(value - want) > want * .02f) errors.Add($"{what} is {value:0.00} m, not {want:0.00} m"); }
-        Near("Human", EqModelSizes.Height("hum", 6), 2.16f);
-        Near("Wood Elf", EqModelSizes.Height("elm", 5), 1.80f);
-        Near("Lord Nagafen", EqModelSizes.Height("dra", 6), 9.71f);
-        Near("Lord Nagafen's length", EqModelSizes.Length("dra", 6), 21.4f);
-        Near("Hill giant", EqModelSizes.Height("gia", 24), 8.7f);
+        Near("Human", EqModelSizes.Height("hum", 6), 2.45f);
+        Near("Wood Elf", EqModelSizes.Height("elm", 5), 2.05f);
+        Near("Lord Nagafen", EqModelSizes.Height("dra", 6), 11.03f);
+        Near("Lord Nagafen's length", EqModelSizes.Length("dra", 6), 24.3f);
+        Near("Hill giant", EqModelSizes.Height("gia", 24), 9.88f);
         if (EqModelSizes.Height("dra", 6) != EqModelSizes.Height("dra", 30)) errors.Add("A dragon's listed size changes its model.");
         if (EqModelSizes.Length("rat", 2) is < .5f or > 1f) errors.Add("Rat length " + EqModelSizes.Length("rat", 2));
         foreach (RaceId race in Enum.GetValues<RaceId>())

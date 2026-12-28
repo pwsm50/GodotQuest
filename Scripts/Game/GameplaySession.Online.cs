@@ -1,4 +1,5 @@
 using CampCheck.Game.Characters;
+using CampCheck.Game.Combat;
 using CampCheck.Game.Content;
 using CampCheck.Game.Items;
 using CampCheck.Net;
@@ -50,6 +51,8 @@ public partial class GameplaySession
         net.PetsMoved += MoveFarPets;
         net.Moved += MovePeer;
         net.Gestured += PeerGesture;
+        net.Reached += ShowPeerReach;
+        Combat.AreaStruck += TellOwnReach;
         net.Heard += Hear;
         net.Listed += ListPlayers;
         net.SaveRefused += WarnUnsaved;
@@ -79,6 +82,8 @@ public partial class GameplaySession
         net.PetsMoved -= MoveFarPets;
         net.Moved -= MovePeer;
         net.Gestured -= PeerGesture;
+        net.Reached -= ShowPeerReach;
+        Combat.AreaStruck -= TellOwnReach;
         net.Heard -= Hear;
         net.Listed -= ListPlayers;
         net.SaveRefused -= WarnUnsaved;
@@ -248,6 +253,16 @@ public partial class GameplaySession
         actor.Swimming = state == AvatarAnimState.Swim;
         actor.Pose = state is AvatarAnimState.Sit or AvatarAnimState.Crouch or AvatarAnimState.Death or AvatarAnimState.Cast or AvatarAnimState.Jump or AvatarAnimState.Fall
             or AvatarAnimState.InstrumentPercussion or AvatarAnimState.InstrumentStrings or AvatarAnimState.InstrumentBrass ? state : null;
+    }
+
+    /// <summary>Only a picture, so nobody waits for it when it gets lost.</summary>
+    private void TellReach(ushort bot, AbilityDef ability, float meters, bool again)
+        => TellFor(bot, Msg.Reach, w => { w.Write(ability.Id); w.Write(meters); w.Write(again); }, steady: false);
+    private void TellOwnReach(AbilityDef ability, float meters, bool again) => TellReach(0, ability, meters, again);
+
+    private void ShowPeerReach(ushort id, string spell, float meters, bool again)
+    {
+        if (_peers.TryGetValue(id, out var peer) && CastFrom(spell) is { } ability) Feedback.ShowReach(peer.Actor.Id, ability, At(peer.Actor), meters, again);
     }
 
     private void PeerGesture(ushort id, byte state)

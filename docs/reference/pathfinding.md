@@ -32,6 +32,17 @@ With `--self-test`:
 | `CAMP_CHECK_PATHS=zone,zone` | Converted zones, run as a server does: ten minutes of patrols and up to 40 chases. Counts steps through walls |
 | `CAMP_CHECK_NO_PATHS=1` | Together with any other check: switches the path finder off, to compare |
 
+## Ladders
+
+A ladder is one more step between two places, for chases, walks home and pets. Patrols leave ladders alone. Climbing counts about twice as long as walking, so creatures take a near staircase first. On the way down they usually jump, as they do from any ledge.
+
+- `Scripts/Game/Content/Climbers.json` lists the creature models that climb, one per line. Add or take away a line to change it. Pets always climb.
+- `GameplaySession.Climbing.cs` moves a creature along the ladder at the speed of players. Whoever owns the creature does it: the server in a shared zone, the owner's game for a pet.
+- Every game shows the climbing pose by itself for whoever hangs on a ladder, so nothing extra is sent.
+- When a creature dies on a ladder, its body lies at the closer end.
+
+`CAMP_CHECK_PATHS=zone:ladders` sends creatures up and down a made-up ladder and all ladders of a prepared zone.
+
 ## Cost
 
 Searches run on one background thread that gives way to the game. What is known about the ground sits in a few long lists per square instead of an object per spot, because .NET stops every thread while it moves small objects.

@@ -74,6 +74,8 @@ public partial class GameplaySession
             Failures = Stuck = 0;
             CutOff = false;
         }
+        /// <summary>The ladder it is on.</summary>
+        public LadderClimb? Climb;
         /// <summary>The lift it takes because no way leads there on foot, and how long it does without one.</summary>
         public LiftRide? Ride;
         public float NoLift;
@@ -393,6 +395,7 @@ public partial class GameplaySession
     /// <summary>Runs from the player, slower the closer it is to death. A mob that cannot get away turns and fights.</summary>
     private void Flee(SpawnedNpc npc, CombatMob mob, Pursuit p, Vector3 player, float dt)
     {
+        if (p.Climb != null && (dt = ClimbOn(npc, p, dt)) <= 0f) return;
         // Nobody runs off a lift on its way.
         if (p.Ride is { Aboard: true } && TakeLift(npc, p, player, ChaseSpeed, dt)) return;
         p.Ride = null;
@@ -542,6 +545,7 @@ public partial class GameplaySession
 
     private void Chase(SpawnedNpc npc, Pursuit p, Vector3 target, float reach, float speed, float dt, bool followTrail)
     {
+        if (p.Climb != null && (dt = ClimbOn(npc, p, dt)) <= 0f) return;
         float distance = At(npc).DistanceTo(target);
         // Step in to a comfortable distance, then stand still for as long as the target stays in reach.
         if (!p.Falling && distance <= (p.Holding ? reach : reach * 0.7f))
@@ -578,6 +582,7 @@ public partial class GameplaySession
     {
         while (dt > 1e-5f)
         {
+            if (p.Climb != null && (dt = ClimbOn(npc, p, dt)) <= 0f) return;
             float step = MathF.Min(dt, 0.05f);
             dt -= step;
             Vector3 at = At(npc);
@@ -676,7 +681,7 @@ public partial class GameplaySession
         if (p.Asked != null || p.AskTimer > 0f) return;
         bool moved = p.Way == null || goal.DistanceTo(p.Way.Goal) > MathF.Max(1f, remaining * 0.12f);
         if (!moved && !p.CutOff && (p.Step < p.Way!.Steps.Length || remaining < 1f)) return;
-        p.Asked = paths.Chase(at, goal, npc.Def.IsAquatic);
+        p.Asked = paths.Chase(at, goal, npc.Def.IsAquatic, CanClimb(npc));
         p.AskTimer = 0.35f;
     }
 
@@ -686,6 +691,13 @@ public partial class GameplaySession
         while (move > 1e-4f && p.Step < way.Steps.Length)
         {
             Vector3 next = way.Steps[p.Step];
+            if (way.Climbs != null && way.Climbs.TryGetValue(p.Step, out var climb))
+            {
+                Place(npc, at);
+                StartClimb(npc, p, climb.Ladder, climb.Up, next);
+                p.Step++;
+                return;
+            }
             float across = Planar(next, at);
             bool wet = IsWet(at);
             if (across > 0.01f) npc.Yaw = MathF.Atan2(next.X - at.X, next.Z - at.Z);

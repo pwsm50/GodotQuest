@@ -13,6 +13,8 @@ internal sealed class ItemCell(Button button,Label amount,Func<InventoryItem> ba
     private int _used, _count;
     private bool _marked;
     private int _icons;
+    private readonly StackBadge _badge=new(button,Math.Min(120,height));
+    internal StackBadge BadgeForTest=>_badge;
     internal Button Button=>button;
     internal InventoryItem Bag=>bag();
     internal int Index=>index;
@@ -35,6 +37,7 @@ internal sealed class ItemCell(Button button,Label amount,Func<InventoryItem> ba
         amount.Text=stack is {Slots.Length:>0} ? $"{stack.Slots.Count(x=>x!=null)}/{stack.Slots.Length}" : "";
         if(_shown==stack?.Id && _used==(stack?.Used??0) && _count==(stack?.Count??0) && _icons==GameIcons.Version) return;
         _count=stack?.Count??0;
+        _badge.Count(_count);
         _icons=GameIcons.Version;
         _shown=stack?.Id;
         _used=stack?.Used??0;

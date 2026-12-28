@@ -90,6 +90,13 @@ public sealed partial class WorldSession
         Sky?.Under(faces, Map, Zone);
     }
 
+    /// <summary>For checks: more ground than the zone has.</summary>
+    internal void AddFloorForTest(Vector3[] more)
+    {
+        Vector3[] all = [.. _collisionFaces, .. more];
+        SetFloor(all, IndexFloor(all));
+    }
+
     private static Dictionary<(int X, int Z), List<int>> IndexFloor(Vector3[] faces)
     {
         var grid = new Dictionary<(int X, int Z), List<int>>();

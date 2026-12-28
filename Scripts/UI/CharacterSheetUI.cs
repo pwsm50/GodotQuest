@@ -108,7 +108,7 @@ public partial class CharacterSheetUI : CanvasLayer
     private readonly Label _badge, _identity;
     private readonly Dictionary<EquipSlot, Button> _gear = new();
     private readonly Dictionary<EquipSlot, (string? Id, TextureRect Icon)> _worn = new();
-    private readonly Dictionary<EquipSlot, Label> _wornCounts = new();
+    private readonly Dictionary<EquipSlot, StackBadge> _wornCounts = new();
     private readonly Dictionary<string, (Control row, Label value, Label bonus)> _values = new();
     private int _wornIcons;
     private bool _open;
@@ -160,8 +160,7 @@ public partial class CharacterSheetUI : CanvasLayer
             var b = _gear[slot] = Btn(p, "", x, y, 108, 108, () => { });
             _worn[slot] = (null, Icon(b, icon, 0, 0, 108, tone));
             Txt(p, ItemDatabase.SlotDisplayName(slot).ToUpperInvariant(), x - 17, y + 110, 142, 34, 17, Muted, align: Center, space: 2);
-            _wornCounts[slot] = Txt(b, "", 4, 72, 98, 34, 21, Gold, align: Right, bold: true);
-            _wornCounts[slot].ZIndex = 1;
+            _wornCounts[slot] = new StackBadge(b, 108);
             b.MouseEntered += () => ShowItem(_character.GetEquippedItem(slot), used: _character.EquippedUsed(slot));
             b.MouseExited += HideItem;
             FollowRow(b, () => _tip);
@@ -219,7 +218,7 @@ public partial class CharacterSheetUI : CanvasLayer
         foreach (var (slot, b) in _gear)
         {
             var item = c.GetEquippedItem(slot);
-            _wornCounts[slot].Text = c.EquippedCount(slot) is > 1 and var count ? $"×{count}" : "";
+            _wornCounts[slot].Count(c.EquippedCount(slot));
             b.Modulate = item == null || _carriedGear == slot ? new Color(1, 1, 1, .26f) : Colors.White;
             if (_worn[slot].Id == item?.Id && _wornIcons == GameIcons.Version) continue;
             _worn[slot].Icon.QueueFree();

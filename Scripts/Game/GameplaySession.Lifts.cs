@@ -165,14 +165,14 @@ public partial class GameplaySession
         }
     }
 
-    /// <summary>The floor beside the nearer end of the lift that it stands on, or null.</summary>
+    /// <summary>The floor beside the nearer end of the lift or ladder that it is on, or null.</summary>
     private Vector3? OffLift(SpawnedNpc npc)
-        => _pursuits.GetValueOrDefault(npc.Id)?.Ride is { Aboard: true, Lift: { } lift } ? lift.Beside(npc.WorldY - lift.Deck.Y > lift.Rise * .5f) : null;
+        => _pursuits.GetValueOrDefault(npc.Id)?.Climb is { } climb ? climb.Nearest(At(npc)) : _pursuits.GetValueOrDefault(npc.Id)?.Ride is { Aboard: true, Lift: { } lift } ? lift.Beside(npc.WorldY - lift.Deck.Y > lift.Rise * .5f) : null;
 
     /// <summary>Ends the ride at once. Nobody stays behind in the air, dead or alive.</summary>
     private void StepOff(SpawnedNpc npc)
     {
         if (OffLift(npc) is { } floor) Place(npc, floor);
-        if (_pursuits.TryGetValue(npc.Id, out Pursuit? p)) p.Ride = null;
+        if (_pursuits.TryGetValue(npc.Id, out Pursuit? p)) (p.Ride, p.Climb) = (null, null);
     }
 }

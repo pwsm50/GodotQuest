@@ -1278,6 +1278,7 @@ public partial class GameplaySession : Node
         _world.Hud.SetAutoAttack(Combat.IsAutoAttacking);
         player?.SetCombat(Combat.IsAutoAttacking);
         ulong actorStart = Time.GetTicksUsec();
+        ShowClimbers();
         if (Actors != null) Actors.Sync(step, _world.CameraRig.Camera.GlobalPosition);
         ActorSyncMs = (Time.GetTicksUsec() - actorStart) / 1000.0;
         TickTracking(step, pp);
