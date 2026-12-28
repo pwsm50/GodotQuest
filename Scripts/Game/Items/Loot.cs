@@ -329,7 +329,7 @@ internal sealed class LootLedger(CharacterState character, CombatEngine combat, 
     /// <param name="most">Zero for all.</param>
     internal bool TakeTo(string id,InventoryItem bag,int slot,int most=0)
     {
-        if(ItemDatabase.Get(id) is not {} item) return false;
+        if(ItemDatabase.Get(id) is not {} item || !Pending.Concat(Free).Any(c=>c.Drops.Any(d=>d.Id==id))) return false;
         if(most<=0) most=int.MaxValue;
         if(character.Inventory.Refuses(id)) { Message?.Invoke(item.AlreadyOwned); return false; }
         int done=0;

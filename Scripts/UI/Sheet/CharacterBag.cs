@@ -239,8 +239,33 @@ public partial class CharacterSheetUI
 
     private void Drop(DraggedItem item,ItemCell cell,int count)
     {
+        if(PutInside(item,cell.Stack,count,out bool asked)) { AfterMove(); return; }
+        // Loot of a server's corpse arrives later, so nobody asks for it twice.
+        if(asked && item is {Wear:null,Out:null}) return;
         if(item.Slot(cell.Bag,cell.Index,count)) AfterMove();
         else Notice?.Invoke(Refusal(item,cell.Bag));
+    }
+
+    /// <summary>Puts an item into the container it was dropped on: onto stacks of its own kind first, then into free places.
+    /// What does not fit stays where it was. False when nothing went in.</summary>
+    /// <param name="count">How many of a stack. 0 for all.</param>
+    private static bool PutInside(DraggedItem item,InventoryItem? container,int count,out bool asked)
+    {
+        asked=false;
+        if(container is not {Slots:{Length:>0} places}) return false;
+        int Inside()=>places.Where(s=>s?.Id==item.Id).Sum(s=>s!.Count);
+        int limit=ItemDatabase.Get(item.Id)?.StackLimit??1, before=Inside();
+        var own=Enumerable.Range(0,places.Length).Where(i=>limit>1 && places[i] is {} s && s.Id==item.Id && s.Count<limit);
+        var free=Enumerable.Range(0,places.Length).Where(i=>places[i]==null);
+        foreach(int i in own.ToList().Concat(free.ToList()))
+        {
+            int left=count-(Inside()-before);
+            if(count>0 && left<=0) break;
+            asked=true;
+            // A place that is not full means that there is no more.
+            if(!item.Slot(container,i,count>0 ? left : 0) || places[i]?.Count<limit) break;
+        }
+        return Inside()>before;
     }
 
     private void ClickCell(ItemCell cell)

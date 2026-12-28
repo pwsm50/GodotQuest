@@ -5,11 +5,19 @@
 - Health, mana, casting, experience, loading and every other bar come in five new looks: polished glass, gold frame, living liquid, carved stone, and slim and slanted. Choose one under Escape, Graphics, Bars. Gold frame is the first one, and Plain brings the old bars back.
 - Lost health stays pale for a moment before it drains, and health under a quarter pulses.
 
+## Unreleased — Sitting and crouching hold still
+
+- Your character sits, crouches or kneels down once and then stays there, instead of doing it over and over. Other players and creatures do the same.
+- Moving while crouched has steps of its own.
+
 ## Unreleased — A better looking world, with graphics presets
 
 - Bloom, sun rays, contact shading, bounced light, light in the air around fires, water that mirrors the shore, richer colors, smoother edges and farther sun shadows. Each can be turned off in Escape, Settings, Graphics.
 - Presets there: Low, Medium, High and Best. You start with High. What you change by hand stays as your own mix.
 - See [graphics](docs/reference/graphics.md).
+## Unreleased — Items onto a container
+
+- An item dropped on a container's icon goes inside, dragged or clicked, in the inventory and the bank. It changes places with the container only when it cannot go in.
 
 ## Unreleased — Target rings follow the ground
 
