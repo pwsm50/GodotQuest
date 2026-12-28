@@ -66,8 +66,12 @@ public sealed class GameSettings
     /// <summary>A sound for every message that is only for the player.</summary>
     public bool TellSound { get; set; } = true;
     public CorpseView HiddenCorpses { get; set; }
+    /// <summary>The questions that the player does not want to see again.</summary>
+    private readonly HashSet<Question> _neverAsk = [];
+    internal bool Asks(Question kind) => !_neverAsk.Contains(kind);
+    internal void SetAsks(Question kind, bool on) { if (on) _neverAsk.Remove(kind); else _neverAsk.Add(kind); }
     /// <summary>Ask before an item is dropped on the ground.</summary>
-    public bool ConfirmDrop { get; set; } = true;
+    internal bool ConfirmDrop { get => Asks(Question.DropItem); set => SetAsks(Question.DropItem, value); }
     /// <summary>Words such as DOT behind the numbers over heads. Without them the color tells the kind.</summary>
     public bool CombatTextLabels { get; set; }
     /// <summary>The view the player used last.</summary>
@@ -256,7 +260,10 @@ public sealed class GameSettings
             TellSound = config.GetValue(Section, "tell_sound", true).AsBool();
             HiddenCorpses = (CorpseView)Math.Clamp(config.GetValue(Section, "hidden_corpses", 0).AsInt32(), 0, 3);
             MelodyHeardOnce = config.GetValue(Section, "melody_heard_once", true).AsBool();
-            ConfirmDrop = config.GetValue(Section, "confirm_drop", true).AsBool();
+            _neverAsk.Clear();
+            foreach (string name in config.GetValue(Section, "never_ask", "").AsString().Split(',')) if (Enum.TryParse(name, out Question kind)) _neverAsk.Add(kind);
+            // The name of the only switch there was until December 2026.
+            if (!config.GetValue(Section, "confirm_drop", true).AsBool()) ConfirmDrop = false;
             CombatTextLabels = config.GetValue(Section, "combat_text_labels", false).AsBool();
             FirstPerson = config.GetValue(Section, "first_person", false).AsBool();
             TurnRadius = config.GetValue(Section, "turn_radius", CampCheck.Player.PlayerController.DefaultTurnRadius).AsInt32();
@@ -297,7 +304,7 @@ public sealed class GameSettings
             config.SetValue(Section, "melody_heard_once", MelodyHeardOnce);
             config.SetValue(Section, "tell_sound", TellSound);
             config.SetValue(Section, "hidden_corpses", (int)HiddenCorpses);
-            config.SetValue(Section, "confirm_drop", ConfirmDrop);
+            config.SetValue(Section, "never_ask", string.Join(',', _neverAsk));
             config.SetValue(Section, "combat_text_labels", CombatTextLabels);
             config.SetValue(Section, "first_person", FirstPerson);
             config.SetValue(Section, "turn_radius", TurnRadius);

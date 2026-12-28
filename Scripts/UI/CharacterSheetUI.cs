@@ -40,67 +40,6 @@ public partial class CharacterSheetUI : CanvasLayer
     private static readonly Color PanelInset = new(0.03f, 0.045f, 0.065f, 0.72f);
     private static readonly Color PanelInsetBorder = new(0.20f, 0.23f, 0.27f, 0.9f);
 
-    private static readonly Dictionary<string, string> AttributeAliases = new(StringComparer.OrdinalIgnoreCase)
-    {
-        ["str"] = "STR",
-        ["strength"] = "STR",
-        ["sta"] = "STA",
-        ["stamina"] = "STA",
-        ["agi"] = "AGI",
-        ["agility"] = "AGI",
-        ["dex"] = "DEX",
-        ["dexterity"] = "DEX",
-        ["wis"] = "WIS",
-        ["wisdom"] = "WIS",
-        ["int"] = "INT",
-        ["intelligence"] = "INT",
-        ["cha"] = "CHA",
-        ["charisma"] = "CHA",
-        ["runspeed"] = "RUN_SPEED",
-        ["run_speed"] = "RUN_SPEED",
-        ["run speed"] = "RUN_SPEED",
-        ["spd"] = "RUN_SPEED",
-        ["speed"] = "RUN_SPEED",
-        ["movement speed"] = "RUN_SPEED",
-        ["movement"] = "RUN_SPEED",
-        ["hp"] = "HP",
-        ["hit points"] = "HP",
-        ["hitpoints"] = "HP",
-        ["health"] = "HP",
-        ["mana"] = "MANA",
-        ["mp"] = "MANA",
-        ["end"] = "END",
-        ["endurance"] = "END",
-        ["stamina pool"] = "END",
-        ["ac"] = "AC",
-        ["armor class"] = "AC",
-        ["armor"] = "AC",
-        ["atk"] = "ATK",
-        ["attack"] = "ATK",
-        ["attack power"] = "ATK",
-        ["haste"] = "HASTE",
-        ["mr"] = "SV_MAGIC",
-        ["sv_magic"] = "SV_MAGIC",
-        ["magic resist"] = "SV_MAGIC",
-        ["magic"] = "SV_MAGIC",
-        ["fr"] = "SV_FIRE",
-        ["sv_fire"] = "SV_FIRE",
-        ["fire resist"] = "SV_FIRE",
-        ["fire"] = "SV_FIRE",
-        ["cr"] = "SV_COLD",
-        ["sv_cold"] = "SV_COLD",
-        ["cold resist"] = "SV_COLD",
-        ["cold"] = "SV_COLD",
-        ["dr"] = "SV_DISEASE",
-        ["sv_disease"] = "SV_DISEASE",
-        ["disease resist"] = "SV_DISEASE",
-        ["disease"] = "SV_DISEASE",
-        ["pr"] = "SV_POISON",
-        ["sv_poison"] = "SV_POISON",
-        ["poison resist"] = "SV_POISON",
-        ["poison"] = "SV_POISON",
-    };
-
     private readonly CharacterState _character;
     private readonly string? _assetsRoot;
     private readonly Control _root;
@@ -126,6 +65,9 @@ public partial class CharacterSheetUI : CanvasLayer
         return (name, name switch { "MainHand" or "OffHand" or "Range" => 1, "Neck" or "Finger" => 4, "Ear" or "Face" => 3, _ => 2 });
     }
 
+    internal Control RowForTest(string key) => _values[key].row;
+    internal string BonusForTest(string key) => _values[key].bonus.Text;
+    internal IEnumerable<string> RowKeysForTest => _values.Keys;
     internal IEnumerable<Control> RowsForTest => _values.Values.Select(v => v.row);
 
     public CharacterSheetUI(CharacterState character, string? assetsRoot = null)
@@ -137,8 +79,7 @@ public partial class CharacterSheetUI : CanvasLayer
         _root = Root(this, "CharacterSheetRoot");
         var city = StartLocationResolver.Get(character.Draft).CityName;
         var p = Window(_root, 1840, 1600, "CHARACTER", $"{character.Name} · {character.RaceName} {character.ClassName} of {city}",
-            "person", Close, out _badge, out _, "Hover an equipped item for its details    •    Gold numbers show bonuses from gear and bonus points",
-            "");
+            "person", Close, out _badge, out _, "");
         Txt(p, character.Name, 184, 190, 572, 60, 40, Gold, true, Center);
         _identity = Txt(p, "", 184, 248, 572, 40, 23, Muted, align: Center);
         Box(p, 194, 514, 552, 552, "0a0d13", "29231c", 276);
@@ -171,15 +112,17 @@ public partial class CharacterSheetUI : CanvasLayer
         int step = character.Class == ClassId.Bard ? 42 : 58, defense = step == 58 ? 574 : 480;
         Section(p, "Defense", 1378, defense, 374);
         BuildInventory(p);
+        var lines = character.GetAttributeLines();
         void Column(int x, int y, string[] keys, int step = 58)
         {
             foreach (string key in keys)
             {
                 var row = At(p, new Control(), x, y, 374, step - 4);
-                string label = key switch { "HP" => "Health", "END" => "Endurance", "RUN_SPEED" => "Run Speed", "WEIGHT" => "Weight", "FOOD" => "Food", "DRINK" => "Drink", _ => FindLine(key)?.Label.Replace(" Resist", "") ?? key };
+                string label = key switch { "FOOD" => "Food", "DRINK" => "Drink", _ => lines.First(l => l.Key == key).Label.Replace(" Resist", "") };
                 Txt(row, label, 0, 0, 218, step - 4, 25, White, bold: true);
                 _values[key] = (row, Txt(row, "", 206, 0, 168, step - 4, 25, key.StartsWith("SV_") ? Green : "ffffff", align: Right, bold: true),
                     Txt(row, "", 319, 0, 55, step - 4, 22, Gold, align: Right, bold: true));
+                HoverCard.Attach(row, () => Explain(key));
                 y += step;
             }
         }
@@ -204,13 +147,12 @@ public partial class CharacterSheetUI : CanvasLayer
         foreach (var line in c.GetAttributeLines())
         {
             if (!_values.TryGetValue(line.Key, out var ui)) continue;
-            ui.row.TooltipText = line.Tooltip;
-            ui.value.Text = line.Key switch { "HP" => $"{c.Hp} / {c.MaxHp}", "END" => $"{c.Endurance} / {c.MaxEndurance}", "MANA" => c.MaxMana == 0 ? "—" : $"{c.Mana} / {c.MaxMana}", "RUN_SPEED" => $"{100 + c.RunSpeedPercent:0.#}%", _ => line.Value };
-            int bonus = 0;
-            if (line.Key is "STR" or "STA" or "AGI" or "DEX" or "INT" or "WIS" or "CHA"
-                && int.TryParse(line.BaseValue, out int start) && int.TryParse(line.Value, out int total)) bonus = total - start + c.GetCreationBonus(StatIds.All.First(stat => StatIds.Code(stat) == line.Key));
+            ui.value.Text = line.Key switch { "HP" => $"{c.Hp} / {c.MaxHp}", "END" => $"{c.Endurance} / {c.MaxEndurance}", "MANA" => c.MaxMana == 0 ? "—" : $"{c.Mana} / {c.MaxMana}", _ => line.Value };
+            int bonus = line.Key is "STR" or "STA" or "AGI" or "DEX" or "INT" or "WIS" or "CHA" && StatIds.TryParseCode(line.Key, out StatId stat)
+                ? (int)line.Total - c.GetRacialBaseStat(stat) - c.GetClassAdjustment(stat) : 0;
             ui.value.Position = new(bonus != 0 ? 150 : 206, 0);
-            ui.bonus.Text = bonus == 0 ? "" : bonus.ToString("+0;-0");
+            ui.bonus.Text = bonus == 0 ? "" : bonus.ToString("+0;−0");
+            ui.bonus.AddThemeColorOverride("font_color", new Color(bonus < 0 ? Card.Bad : Green));
         }
         ShowNeeds(c);
         foreach (var (slot, b) in _gear)
@@ -231,17 +173,27 @@ public partial class CharacterSheetUI : CanvasLayer
 
     private void ShowNeeds(CharacterState c)
     {
-        void Show(string key, string value, bool bad, string tip)
+        void Show(string key, string value, bool bad)
         {
-            var (row, label, _) = _values[key];
+            var (_, label, _) = _values[key];
             label.Text = value;
-            label.AddThemeColorOverride("font_color", new Color(bad ? "e2705f" : "ffffff"));
-            row.TooltipText = tip;
+            label.AddThemeColorOverride("font_color", new Color(bad ? Card.Bad : "ffffff"));
         }
-        Show("WEIGHT", $"{c.CarriedWeight / 10} / {c.WeightLimit / 10}", c.Overload > 0f,
-            "Pounds carried, and as much as your strength bears.\nMore than that makes you slower and less agile.\nTen coins weigh a pound. A bank keeps what you leave there.");
-        Show("FOOD", Appetite.Describe(c.Appetite.Food, false), c.Appetite.IsHungry, "How long the last meal lasts.\nYou eat by yourself when you have food with you, the first in your bags.");
-        Show("DRINK", Appetite.Describe(c.Appetite.Drink, true), c.Appetite.IsThirsty, "How long the last drink lasts.\nYou drink by yourself when you have water with you, the first in your bags.");
+        Show("WEIGHT", $"{c.CarriedWeight / 10} / {c.WeightLimit / 10}", c.Overload > 0f);
+        Show("FOOD", Appetite.Describe(c.Appetite.Food, false), c.Appetite.IsHungry);
+        Show("DRINK", Appetite.Describe(c.Appetite.Drink, true), c.Appetite.IsThirsty);
+    }
+
+    /// <summary>What a number on the sheet is made of.</summary>
+    private Card[] Explain(string key)
+    {
+        if (key == "FOOD") return [new Card("", 0, "Food", "How long the last meal lasts. You eat by yourself when you have food with you, the first in your bags.", corner: Appetite.Describe(_character.Appetite.Food, false))];
+        if (key == "DRINK") return [new Card("", 0, "Drink", "How long the last drink lasts. You drink by yourself when you have water with you, the first in your bags.", corner: Appetite.Describe(_character.Appetite.Drink, true))];
+        var line = _character.GetAttributeLines().First(l => l.Key == key);
+        var card = new Card("", 0, line.Label, line.Note, corner: line.Value);
+        if (line.Parts.Count > 0) card.Line();
+        foreach (var part in line.Parts) card.Part(part.Source, part.IsStart ? line.Write(part.Amount) : (part.Amount < 0 ? "−" : "+") + line.Write(Math.Abs(part.Amount)), part.Counts);
+        return [card];
     }
 
     internal static string Pounds(int tenths) => FormattableString.Invariant($"{tenths / 10f:0.#}");
@@ -269,33 +221,24 @@ public partial class CharacterSheetUI : CanvasLayer
         _character.Changed -= OnCharacterChanged;
     }
 
-    private static string DescribeEffect(ActiveEffect effect)
-    {
-        string name = string.IsNullOrWhiteSpace(effect.Name) ? effect.Id : effect.Name;
-        string source = string.IsNullOrWhiteSpace(effect.Source) ? "" : $" - {effect.Source}";
-        string duration = effect.DurationSeconds <= 0f ? "Permanent" : $"{Math.Max(0f, effect.RemainingSeconds):0}s left";
-        List<string> parts = EffectEffectParts(effect);
-        string glyph = string.IsNullOrWhiteSpace(effect.IconGlyph) ? "*" : effect.IconGlyph;
-        string changes = parts.Count == 0 ? "no stat change" : string.Join(", ", parts);
-        return $"{glyph} {name}{source}  -  {duration}  -  {changes}";
-    }
-
     internal static List<string> EffectEffectParts(ActiveEffect effect)
     {
         var parts = new List<string>();
         foreach (KeyValuePair<StatId, int> kv in effect.StatModifiers)
-            if (kv.Value != 0) parts.Add($"{StatIds.Code(kv.Key)} {kv.Value:+0;-0}");
+            if (kv.Value != 0) parts.Add($"{StatIds.Code(kv.Key)} {kv.Value:+0;−0}");
         foreach (KeyValuePair<string, int> kv in effect.ResistModifiers)
-            if (kv.Value != 0) parts.Add($"{ResistShortName(kv.Key)} {kv.Value:+0;-0}");
-        if (effect.AcModifier != 0) parts.Add($"AC {effect.AcModifier:+0;-0}");
-        if (effect.HpPerTick != 0) parts.Add($"HP {effect.HpPerTick:+0;-0}/tick");
-        if (effect.ManaPerTick != 0) parts.Add($"Mana {effect.ManaPerTick:+0;-0}/tick");
-        if (effect.EndurancePerTick != 0) parts.Add($"Endurance {effect.EndurancePerTick:+0;-0}/tick");
-        if (effect.RunSpeedPct != 0f) parts.Add($"Run Speed {effect.RunSpeedPct:+0.#;-0.#}%");
-        if (effect.HastePct != 0f) parts.Add($"Haste {effect.HastePct:+0.#;-0.#}%");
-        if (effect.SlowPct != 0f) parts.Add($"Slow {effect.SlowPct:+0.#;-0.#}%");
-        if (effect.AttackModifier != 0) parts.Add($"Attack {effect.AttackModifier:+0;-0}");
-        if (effect.MaxHpModifier != 0) parts.Add($"Max HP {effect.MaxHpModifier:+0;-0}");
+            if (kv.Value != 0) parts.Add($"{ResistShortName(kv.Key)} {kv.Value:+0;−0}");
+        if (effect.AcModifier != 0) parts.Add($"AC {effect.AcModifier:+0;−0}");
+        if (effect.HpPerTick != 0) parts.Add($"HP {effect.HpPerTick:+0;−0}/tick");
+        if (effect.ManaPerTick != 0) parts.Add($"Mana {effect.ManaPerTick:+0;−0}/tick");
+        if (effect.EndurancePerTick != 0) parts.Add($"Endurance {effect.EndurancePerTick:+0;−0}/tick");
+        if (effect.RunSpeedPct != 0f) parts.Add($"Run Speed {effect.RunSpeedPct:+0.#;−0.#}%");
+        if (effect.HastePct != 0f) parts.Add($"Haste {effect.HastePct:+0.#;−0.#}%");
+        if (effect.SlowPct != 0f) parts.Add($"{(effect.OnlySlowsFeet || effect.IsSnare ? "Run Speed" : "Attack Speed")} {-effect.SlowPct:+0.#;−0.#}%");
+        if (effect.ExtraHastePct != 0f) parts.Add($"Extra haste {effect.ExtraHastePct:+0.#;−0.#}%");
+        if (effect.AttackModifier != 0) parts.Add($"Attack {effect.AttackModifier:+0;−0}");
+        if (effect.MaxHpModifier != 0) parts.Add($"Max HP {effect.MaxHpModifier:+0;−0}");
+        if (effect.MaxManaModifier != 0) parts.Add($"Max Mana {effect.MaxManaModifier:+0;−0}");
         if (effect.DamageShield != 0) parts.Add($"Damage shield {effect.DamageShield}");
         if (effect.Rune > 0) parts.Add($"Absorbs {effect.Rune}");
         if (effect.IsInvisible) parts.Add("Invisible");
@@ -308,9 +251,9 @@ public partial class CharacterSheetUI : CanvasLayer
         if (effect.HidesFromAnimals) parts.Add("Unseen by animals");
         if (effect.NightSight != NightSight.None) parts.Add(effect.NightSight.ToString());
         if (effect.SpellRune > 0) parts.Add($"Soaks up {effect.SpellRune} damage from spells");
-        if (effect.ArcheryPct != 0) parts.Add($"{effect.ArcheryPct:+0;-0}% arrow damage");
-        if (effect.CastingSkill != 0) parts.Add($"{effect.CastingSkill:+0;-0} casting skill");
-        if (effect.HatePct != 0) parts.Add($"{effect.HatePct:+0;-0}% threat");
+        if (effect.ArcheryPct != 0) parts.Add($"{effect.ArcheryPct:+0;−0}% arrow damage");
+        if (effect.CastingSkill != 0) parts.Add($"{effect.CastingSkill:+0;−0} casting skill");
+        if (effect.HatePct != 0) parts.Add($"{effect.HatePct:+0;−0}% threat");
         if (effect.HasMagicHands) parts.Add("Weapons count as magic");
         if (effect.SingingSkill != 0) parts.Add("Stronger singing");
         if (effect.DeathSave > 0) parts.Add("May save you from death");
@@ -335,56 +278,6 @@ public partial class CharacterSheetUI : CanvasLayer
         "SV_POISON" => "PR",
         _ => code.ToUpperInvariant(),
     };
-
-    // ----------------------------------------------------------------- attribute queries (fresh, testable)
-
-    private AttributeLine? FindLine(string? keyOrLabel)
-    {
-        if (string.IsNullOrWhiteSpace(keyOrLabel)) return null;
-        string query = keyOrLabel.Trim();
-        IReadOnlyList<AttributeLine> lines = _character.GetAttributeLines();
-        foreach (AttributeLine line in lines)
-        {
-            if (string.Equals(line.Key, query, StringComparison.OrdinalIgnoreCase)) return line;
-            if (string.Equals(line.Label, query, StringComparison.OrdinalIgnoreCase)) return line;
-        }
-        if (AttributeAliases.TryGetValue(query, out string? canonical))
-        {
-            foreach (AttributeLine line in lines)
-                if (string.Equals(line.Key, canonical, StringComparison.OrdinalIgnoreCase)) return line;
-        }
-        string compact = query.Replace(" ", "").Replace("_", "");
-        if (AttributeAliases.TryGetValue(compact, out canonical))
-        {
-            foreach (AttributeLine line in lines)
-                if (string.Equals(line.Key, canonical, StringComparison.OrdinalIgnoreCase)) return line;
-        }
-        foreach (AttributeLine line in lines)
-        {
-            if (string.Equals(line.Key.Replace("_", ""), compact, StringComparison.OrdinalIgnoreCase)) return line;
-            if (string.Equals(line.Label.Replace(" ", ""), compact, StringComparison.OrdinalIgnoreCase)) return line;
-        }
-        return null;
-    }
-
-    /// <summary>Hover tooltip text for an attribute or derived stat, with base and every modifier source.</summary>
-    public string GetAttributeTooltipText(string keyOrLabel)
-    {
-        AttributeLine? line = FindLine(keyOrLabel);
-        return line?.Tooltip ?? "";
-    }
-
-    public bool IsAttributeModified(string keyOrLabel)
-    {
-        AttributeLine? line = FindLine(keyOrLabel);
-        return line?.IsModified ?? false;
-    }
-
-    public string GetDisplayedAttributeValue(string keyOrLabel)
-    {
-        AttributeLine? line = FindLine(keyOrLabel);
-        return line?.Value ?? "";
-    }
 
     // ----------------------------------------------------------------- open/close
 

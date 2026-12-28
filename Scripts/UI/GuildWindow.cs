@@ -21,10 +21,6 @@ internal sealed partial class GuildWindow : CanvasLayer
     private readonly LineEdit _mottoField, _foundField;
     private readonly Button[] _tabs;
     private readonly Control[] _pages;
-    private readonly Panel _question;
-    private readonly Label _questionText;
-    private readonly Button _yes;
-    private Action? _agreed;
     private Action<GuildView>? _waiting;
     private GuildView? _view;
     private GuildTab _tab;
@@ -35,6 +31,8 @@ internal sealed partial class GuildWindow : CanvasLayer
 
     /// <summary>The name of the player's character.</summary>
     internal required Func<string> Me { get; init; }
+    /// <summary>The window that asks whether the player is sure.</summary>
+    internal required Func<ConfirmPrompt> Sure { get; init; }
     internal required Func<bool> IsOnline { get; init; }
     /// <summary>Asks the server for something. The last part writes whatever goes with it.</summary>
     internal required Action<GuildAct, string, Action<BinaryWriter>?> Ask { get; init; }
@@ -44,8 +42,6 @@ internal sealed partial class GuildWindow : CanvasLayer
 
     internal GuildView? ViewForTest => _view;
     internal string WordForTest => _word.Text;
-    internal bool AsksForTest => _question.Visible;
-    internal Button YesForTest => _yes;
     internal LineEdit MottoForTest => _mottoField;
     internal Button EditMottoForTest => _editMotto;
 
@@ -67,8 +63,8 @@ internal sealed partial class GuildWindow : CanvasLayer
 
         _tabs = Enum.GetValues<GuildTab>().Select((t, i) => Btn(_guild, t.ToString(), 48 + i * 178, 274, 170, 56, () => Open(t), size: 22)).ToArray();
         _word = Txt(p, "", 776, 270, 560, 64, 21, White, align: Center, wrap: true);
-        _leave = Btn(_guild, "Leave guild", 1350, 274, 176, 56, () => Question("Leave the guild? Somebody has to invite you again to come back.", "Leave", () => Ask(GuildAct.Remove, "", null)), size: 21);
-        _end = Btn(_guild, "End guild", 1536, 274, 176, 56, () => Question($"End {_guildName} for all {_view?.Members.Count} members? This cannot be undone.", "End guild", () => Ask(GuildAct.Delete, _guildName, null)), size: 21);
+        _leave = Btn(_guild, "Leave guild", 1350, 274, 176, 56, () => AskFirst(Question.LeaveGuild, "Leave the guild?", "Somebody has to invite you again to come back.", "Leave", () => Ask(GuildAct.Remove, "", null)), size: 21);
+        _end = Btn(_guild, "End guild", 1536, 274, 176, 56, () => AskFirst(Question.EndGuild, $"End {_guildName}?", $"It ends for all {_view?.Members.Count} members. This cannot be undone.", "End guild", () => Ask(GuildAct.Delete, _guildName, null)), size: 21);
         _pages = Enum.GetValues<GuildTab>().Select(_ => At(_guild, new Control { MouseFilter = Control.MouseFilterEnum.Ignore }, 0, PageTop, Wide, PageHigh)).ToArray();
         BuildMembers(_pages[0]);
         BuildEvents(_pages[1]);
@@ -83,13 +79,6 @@ internal sealed partial class GuildWindow : CanvasLayer
         _foundField.TextSubmitted += _ => FoundGuild();
         _found = Btn(_alone, "Found guild", 730, 662, 300, 66, FoundGuild, true);
 
-        _question = Box(p, 0, 0, Wide, High, "07080cd8", "433a2c", 28);
-        _question.MouseFilter = Control.MouseFilterEnum.Stop;
-        var ask = Box(_question, 430, 420, 900, 300, "15171f", "806a40", 22);
-        _questionText = Txt(ask, "", 50, 30, 800, 140, 27, White, align: Center, wrap: true);
-        _yes = Btn(ask, "", 120, 196, 320, 70, () => { var agreed = _agreed; CloseQuestion(); agreed?.Invoke(); }, true);
-        Btn(ask, "Cancel", 460, 196, 320, 70, CloseQuestion);
-        _question.Hide();
         Hide();
     }
 
@@ -113,7 +102,6 @@ internal sealed partial class GuildWindow : CanvasLayer
     internal void Close()
     {
         if (!Visible) return;
-        CloseQuestion();
         CloseEditor();
         ShowMottoField(false);
         Hide();
@@ -126,7 +114,6 @@ internal sealed partial class GuildWindow : CanvasLayer
         if (guild != _guildName)
         {
             _view = null;
-            CloseQuestion();
             CloseEditor();
             if (guild != "" && Visible) Ask(GuildAct.List, "", null);
         }
@@ -160,18 +147,17 @@ internal sealed partial class GuildWindow : CanvasLayer
 
     private bool May(GuildMay what) => (_may & what) != 0;
 
-    private void Question(string text, string yes, Action agreed)
+    /// <summary>Asks first. The question goes when the window closes or the player leaves the guild.</summary>
+    private void AskFirst(Question kind, string title, string detail, string yes, Action agreed)
     {
-        (_questionText.Text, _yes.Text, _agreed) = (text, yes, agreed);
-        _question.Show();
+        string guild = _guildName;
+        Sure().Ask(kind, title, detail, yes, "Cancel", agreed, still: () => Visible && _guildName == guild);
     }
-
-    private void CloseQuestion() { _agreed = null; _question.Hide(); }
 
     internal void AskRemove(string name)
     {
         if (!Visible) Open(GuildTab.Members);
-        Question($"Remove {name} from the guild?", "Remove", () => Ask(GuildAct.Remove, name, null));
+        AskFirst(Question.RemoveMember, $"Remove {name} from the guild?", "Somebody has to invite them again to come back.", "Remove", () => Ask(GuildAct.Remove, name, null));
     }
 
     private void FoundGuild() => Ask(GuildAct.Create, _foundField.Text.Trim(), null);
