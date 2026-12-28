@@ -49,13 +49,18 @@ internal sealed partial class QuestEngine
             // ---- timers and signals
             case "set_timer":
             {
-                if (Rehearses || Owner is not { } owner) return Nothing;
+                if (Rehearses || (a.Creature(2) ?? Owner) is not { } owner) return Nothing;
                 _clocks.RemoveAll(c => c.Owner.Equals(owner) && c.Name == a.Text(0));
                 double every = Math.Max(1, a.Number(1)) / 1000.0;
                 _clocks.Add(new Clock { Owner = owner, Name = a.Text(0), Every = every, Due = World.Now + every });
                 return Nothing;
             }
-            case "stop_timer": _clocks.RemoveAll(c => c.Owner.Equals(Owner) && c.Name == a.Text(0)); return Nothing;
+            case "stop_timer":
+            {
+                object? owner = a.Creature(1) ?? Owner;
+                _clocks.RemoveAll(c => c.Owner.Equals(owner) && c.Name == a.Text(0));
+                return Nothing;
+            }
             case "stop_all_timers": _clocks.RemoveAll(c => c.Owner.Equals(Owner)); return Nothing;
             case "pause_timer": if (Find(a) is { Left: null } running) running.Left = Math.Max(0, running.Due - World.Now); return Nothing;
             case "resume_timer":
@@ -67,6 +72,8 @@ internal sealed partial class QuestEngine
                 if (Rehearses) return Nothing;
                 int type = a.Int(0);
                 DynValue what = a.Missing(1) ? DynValue.NewNumber(0) : a[1], data = a[3];
+                if (AtTheDials(type, a.Int(1), a.Text(3))) return Nothing;
+                HearTrial(type, a.Int(1), a.Text(3));
                 _later.Add((World.Now + a.Number(2) / 1000.0, () =>
                 {
                     foreach (var one in OfType(type).ToList()) Signal(one, what, data);
@@ -190,7 +197,7 @@ internal sealed partial class QuestEngine
 
     private DynValue? _everyone;
 
-    internal IEnumerable<SpawnedNpc> OfType(int type) => World.Living.Where(n => World.TypeOf(n) == type);
+    internal IEnumerable<SpawnedNpc> OfType(int type) => type == DialKeeper && _keeper != null ? [_keeper] : World.Living.Where(n => World.TypeOf(n) == type);
 
     private Clock? Find(LuaArgs a)
     {

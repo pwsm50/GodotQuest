@@ -57,6 +57,11 @@ public sealed partial class CombatMob
     public List<ActiveEffect> Effects { get; } = new();
 
     internal bool DebugUnkillable { get; set; }
+    /// <summary>A quest script has decided whether players can hurt it. Without a word from one its own nature counts.</summary>
+    internal bool? Shield { get; set; }
+    /// <summary>It only watches, until a script lets it fight.</summary>
+    internal bool StaysOut => Shield ?? Profile.Has(MobSpecial.PlayerImmune) && Profile.Has(MobSpecial.NeverAttacks);
+    internal bool IsShielded => Shield ?? Profile.Has(MobSpecial.PlayerImmune);
     public bool IsAlive => Hp > 0;
     public bool IsStunned => Effects.Any(e => e.IsStun);
     public bool IsMezzed => Effects.Any(e => e.IsMez);

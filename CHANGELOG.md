@@ -1,5 +1,12 @@
 # EverQuest changelog
 
+## Unreleased — The Plane of Time
+
+- The sundials work. They lead a raid of seven or more through the five trials, the gods and Quarm, with EverQuest's own scripts.
+- On a server, scripts that mean everyone in the zone now reach everyone, not only one player.
+- Creatures walk the routes that their scripts lay out, and timers that a script sets on another creature run.
+- See [the Plane of Time](docs/reference/plane-of-time.md).
+
 ## Unreleased — Guild window
 
 - **G** opens your guild: members, ranks, events and history. The key can be changed under Escape, Controls.

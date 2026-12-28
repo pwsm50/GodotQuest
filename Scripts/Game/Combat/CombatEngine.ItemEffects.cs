@@ -298,7 +298,7 @@ public sealed partial class CombatEngine
     {
         VisualEffect?.Invoke(by?.Ability ?? spell.Look, mob, false);
         if (WrongKind(spell, mob) != null || TooFarForSpells(mob, spell.Name)) return;
-        if (mob.Profile.Has(MobSpecial.MagicImmune) || mob.Profile.Has(MobSpecial.PlayerImmune))
+        if (mob.Profile.Has(MobSpecial.MagicImmune) || mob.IsShielded)
         {
             Anger(mob);
             Message?.Invoke($"{mob.Name} is immune to magic.");

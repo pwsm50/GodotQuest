@@ -77,6 +77,8 @@ public sealed class SpawnedNpc
     internal bool LootIsOthers { get; set; }
     /// <summary>Decides what this one carries, from when it comes up until it dies. The server's number counts online, so everyone sees the same.</summary>
     internal int LootSeed { get; set; } = Random.Shared.Next();
+    /// <summary>The seed of a creature that carries nothing, such as the shadow of a boss who was beaten not long ago.</summary>
+    internal const int NoLoot = -1;
 
     // Whoever comes up next has a new seed, and with it all of their things again.
     private int _robbedSeed, _stolenCopper;

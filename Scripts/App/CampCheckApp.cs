@@ -302,6 +302,12 @@ public abstract partial class CampCheckApp : Node3D
                 catch (Exception e) { GD.Print("FACTION failed "+e); Leave(1); }
                 return;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_TIME_ONLY") != "")
+            {
+                try { Leave(TimeChecks.Run() ? 0 : 1); }
+                catch (Exception e) { GD.Print("TIME failed "+e); Leave(1); }
+                return;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_FLAGS_ONLY") != "")
             {
                 try { Leave(FlagChecks.Run() ? 0 : 1); }

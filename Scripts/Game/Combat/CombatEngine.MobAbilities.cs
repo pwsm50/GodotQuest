@@ -661,7 +661,7 @@ public sealed partial class CombatEngine
     }
 
     private bool IsImmuneToMelee(CombatMob mob, EquipSlot hand = EquipSlot.MainHand)
-        => mob.Profile.Has(MobSpecial.MeleeImmune) || mob.Profile.Has(MobSpecial.PlayerImmune)
+        => mob.Profile.Has(MobSpecial.MeleeImmune) || mob.IsShielded
            || mob.Profile.Has(MobSpecial.MagicWeaponOnly) && !IsMagicalIn(hand);
 
     /// <summary>Takes the parts a mob is immune to out of an effect. False when nothing is left.</summary>
@@ -703,7 +703,7 @@ public sealed partial class CombatEngine
     {
         if (ability.Kind is not (AbilityKind.Spell or AbilityKind.Song)) return 100;
         if (TooFarForSpells(mob, ability.Name)) return 0;
-        if (mob.Profile.Has(MobSpecial.MagicImmune) || mob.Profile.Has(MobSpecial.PlayerImmune))
+        if (mob.Profile.Has(MobSpecial.MagicImmune) || mob.IsShielded)
         {
             Message?.Invoke($"{mob.Name} is immune to magic.");
             return 0;

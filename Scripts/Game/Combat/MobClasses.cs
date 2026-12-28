@@ -21,7 +21,7 @@ public enum MobSpecial
 {
     Summon = 1, Enrage = 2, Rampage = 3, AreaRampage = 4, Flurry = 5, TripleAttack = 6, DualWield = 7, MagicalAttack = 10,
     SlowImmune = 12, MezImmune = 13, CharmImmune = 14, StunImmune = 15, SnareImmune = 16, FearImmune = 17, DispelImmune = 18,
-    MeleeImmune = 19, MagicImmune = 20, NeverFlees = 21, BaneOnly = 22, MagicWeaponOnly = 23, PacifyImmune = 31, PlayerImmune = 35,
+    MeleeImmune = 19, MagicImmune = 20, NeverFlees = 21, BaneOnly = 22, MagicWeaponOnly = 23, NeverAttacks = 24, PacifyImmune = 31, PlayerImmune = 35,
     /// <summary>Spells reach it only from as near as a sword does. The great dragons, whose bellies one has to stand under.</summary>
     NoSpellsFromAfar = 26,
     TauntImmune = 28, AlwaysFlees = 36,
