@@ -201,6 +201,13 @@ internal static class OnlineChecks
                 await Pets(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until, Wait, Picture);
                 return failures == 0;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "experience")
+            {
+                Check(await ExperienceChecks.Run(game, app.World.Hud.Experience, name => Picture(name, .4)), "the experience bar works on a server");
+                long earned = game.Character.ExperienceDebt;
+                await Until(() => ServerSaves().Contains($"\"XpDebt\": {earned}") || ServerSaves().Contains($"\"XpDebt\":{earned}"), "the server's save with the same debt", 45);
+                return failures == 0;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "bazaar")
             {
                 Tell("expansions luclin");
