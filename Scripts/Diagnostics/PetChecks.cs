@@ -228,52 +228,120 @@ internal static class PetChecks
     {
         async Task Frames() { for (int i = 0; i < 3; i++) await game.ToSignal(game.GetTree(), SceneTree.SignalName.ProcessFrame); }
         var bar = game.ActionBar;
-        var view = game.GetViewport();
-        Vector2 at = default;
-        void Motion(Vector2 to, MouseButtonMask held = 0) { view.PushInput(new InputEventMouseMotion { Position = to, GlobalPosition = to, Relative = to - at, ButtonMask = held }, true); at = to; }
-        void Press(bool down, MouseButton button = MouseButton.Left) => view.PushInput(new InputEventMouseButton { Position = at, GlobalPosition = at, ButtonIndex = button, Pressed = down,
-            ButtonMask = !down ? 0 : button == MouseButton.Left ? MouseButtonMask.Left : MouseButtonMask.Right }, true);
-        static Vector2 Center(Control c) => c.GetGlobalRect().GetCenter();
-        void Click(Control c, MouseButton button = MouseButton.Left) { Motion(Center(c)); Press(true, button); Press(false, button); }
-        void Drag(Control from, Control to)
-        {
-            Motion(Center(from));
-            Press(true);
-            Motion(Center(from).MoveToward(Center(to), 20), MouseButtonMask.Left);
-            Motion(Center(to), MouseButtonMask.Left);
-            Press(false);
-        }
+        var hand = new Pointer(game.GetViewport());
         string On(int slot) => bar.Snapshot()[0].Slots[slot];
         var before = bar.Snapshot();
         var empty = bar.Snapshot();
         Array.Fill(empty[0].Slots, "");
         bar.Restore(empty, []);
         await Frames();
-        for (int i = 0; i < PetWindow.Orders.Length; i++) Drag(window.ButtonForTest(PetWindow.Orders[i].Order), bar.SlotButtonForTest(i));
+        for (int i = 0; i < PetWindow.Orders.Length; i++) hand.Drag(window.ButtonForTest(PetWindow.Orders[i].Order), bar.SlotButtonForTest(i));
         Check(Enumerable.Range(0, PetWindow.Orders.Length).All(i => On(i) == "pet:" + PetWindow.Orders[i].Order), "every order can be dragged to the hotbar: " + string.Join(" ", bar.Snapshot()[0].Slots));
         Check(game.Combat.Pet == pet && pet.Order == PetOrder.Follow && pet.Taunts, "dragging gives no order");
         await Frames();
-        Motion(Center(bar.SlotButtonForTest(3)));
+        hand.Over(bar.SlotButtonForTest(3));
         await picture("pets-0-hotbar", .3);
-        Click(bar.SlotButtonForTest(3));
+        hand.Click(bar.SlotButtonForTest(3));
         Check(pet.Order == PetOrder.Guard, "a click on the slot gives the order");
-        view.PushInput(new InputEventKey { PhysicalKeycode = Key.Key5, Keycode = Key.Key5, Pressed = true }, true);
-        view.PushInput(new InputEventKey { PhysicalKeycode = Key.Key5, Keycode = Key.Key5 }, true);
+        hand.Type(Key.Key5);
         Check(pet.Order == PetOrder.Sit, "so does its key");
         game.ChatInput("/cast 3");
         Check(pet.Order == PetOrder.Follow, "and /cast with its number");
-        Click(window.ButtonForTest(PetCommand.Guard));
+        hand.Click(window.ButtonForTest(PetCommand.Guard));
         Check(pet.Order == PetOrder.Guard, "the buttons of the window still work");
         game.Combat.OrderPet(PetCommand.Follow);
-        Drag(bar.SlotButtonForTest(3), bar.SlotButtonForTest(10));
+        hand.Drag(bar.SlotButtonForTest(3), bar.SlotButtonForTest(10));
         Check(On(10) == "pet:Guard" && On(3) == "", "an order moves between slots");
         bar.Restore(bar.Snapshot(), []);
         await Frames();
         Check(On(10) == "pet:Guard", "it is there again after loading");
-        Click(bar.SlotButtonForTest(10), MouseButton.Right);
+        hand.Click(bar.SlotButtonForTest(10), MouseButton.Right);
         Check(On(10) == "", "a right-click clears it");
         bar.Restore(before, []);
         await Frames();
+    }
+
+    /// <summary>The window with what it carries: its key and button, and giving by click and by drag.</summary>
+    /// <returns>Whether all of it went well.</returns>
+    internal static async Task<bool> Carries(GameplaySession game, PetWindow window, PetState pet, Func<string, double, Task> picture)
+    {
+        async Task Frames() { for (int i = 0; i < 3; i++) await game.ToSignal(game.GetTree(), SceneTree.SignalName.ProcessFrame); }
+        int failed = _failures;
+        var (hand, me, items) = (new Pointer(game.GetViewport()), game.Character, game.PetItems);
+        var weapons = ItemDatabase.All.Where(i => i.InWorld && i.IsWeapon && !i.IsNoDrop && !i.IsTwoHanded && PetState.Wields(i)).OrderByDescending(i => i.WeaponDamage).Take(2).ToArray();
+        var armor = ItemDatabase.All.First(i => i.InWorld && i.Slot == EquipSlot.Chest && !i.IsNoDrop && i.Ac > 0);
+        var bound = ItemDatabase.All.First(i => i.InWorld && i.IsNoDrop && i.IsWeapon);
+        Button Cell(ItemDef item) => game.Sheet.CellForTest(Array.FindIndex(me.Inventory.Root.Slots, x => x?.Id == item.Id));
+        bool Has(ItemDef item) => me.Inventory.AllIds().Contains(item.Id);
+
+        hand.Type(Key.P);
+        await Frames();
+        Check(items.Visible && items.NameForTest == pet.Name && !items.ItemsForTest.Any(), $"P shows what {items.NameForTest} carries, nothing yet");
+        hand.Type(Key.P);
+        Check(!items.Visible, "and P closes it");
+        hand.Click(window.ItemsButtonForTest);
+        Check(items.Visible, "so does the button of the pet window");
+
+        var stored = me.Inventory.Root.Slots.ToArray();
+        Array.Clear(me.Inventory.Root.Slots);
+        foreach (var item in new[] { weapons[0], weapons[1], armor, bound }) me.Inventory.Grant(item.Id);
+        game.Sheet.Open();
+        await Frames();
+        int before = pet.HighestBlow(false), ac = pet.Armor;
+        hand.Drag(Cell(weapons[0]), items.CellForTest(0));
+        await Frames();
+        Check(pet.Items.SequenceEqual([weapons[0].Id]) && !Has(weapons[0]) && pet.HighestBlow(false) >= before, $"it takes {weapons[0].Name} by dragging, and hits for up to {pet.HighestBlow(false)} after {before}");
+        hand.Click(Cell(weapons[1]));
+        await Frames();
+        Check(game.Sheet.CarriedId == weapons[1].Id, "an item is picked up");
+        hand.Click(items.CellForTest(5));
+        await Frames();
+        Check(pet.Items.SequenceEqual(weapons.Select(w => w.Id)) && !Has(weapons[1]) && !game.Sheet.IsCarrying, $"and {weapons[1].Name} by clicking");
+        hand.Drag(Cell(armor), items.CellForTest(5));
+        await Frames();
+        Check(pet.Armor > ac && items.ItemsForTest.SequenceEqual(pet.Items) && items.HandForTest(0) == "Main hand" && items.HandForTest(1) == "Off hand" && items.HandForTest(2) == "",
+            "the window shows all three, and what is in which hand: " + string.Join(", ", items.ItemsForTest));
+        hand.Drag(Cell(bound), items.CellForTest(5));
+        await Frames();
+        Check(pet.Items.Count == 3 && Has(bound), "a No Drop item stays with its owner");
+        var saved = System.Text.Json.JsonSerializer.Deserialize<PetState>(System.Text.Json.JsonSerializer.Serialize(game.Combat.KeptPet));
+        Check(saved?.Items.SequenceEqual(pet.Items) == true, "all of it is saved with the pet");
+        hand.Over(items.CellForTest(0));
+        await picture("pets-4-items", .5);
+        hand.Click(items.CellForTest(0));
+        await Frames();
+        Check(!game.Sheet.IsCarrying && pet.Items.Count == 3, "nothing can be taken back");
+        game.Sheet.Close();
+        stored.CopyTo(me.Inventory.Root.Slots, 0);
+        hand.Type(Key.Escape);
+        Check(!items.Visible, "Escape closes it");
+        return _failures == failed;
+    }
+
+    /// <summary>The player's mouse and keyboard.</summary>
+    private sealed class Pointer(Viewport view)
+    {
+        private Vector2 _at;
+        private static Vector2 Center(Control c) => c.GetGlobalRect().GetCenter();
+        private void Motion(Vector2 to, MouseButtonMask held = 0)
+        {
+            view.PushInput(new InputEventMouseMotion { Position = to, GlobalPosition = to, Relative = to - _at, ButtonMask = held }, true);
+            _at = to;
+        }
+        private void Press(bool down, MouseButton button = MouseButton.Left) => view.PushInput(new InputEventMouseButton { Position = _at, GlobalPosition = _at, ButtonIndex = button, Pressed = down,
+            ButtonMask = !down ? 0 : button == MouseButton.Left ? MouseButtonMask.Left : MouseButtonMask.Right }, true);
+
+        internal void Over(Control c) => Motion(Center(c));
+        internal void Click(Control c, MouseButton button = MouseButton.Left) { Over(c); Press(true, button); Press(false, button); }
+        internal void Drag(Control from, Control to)
+        {
+            Over(from);
+            Press(true);
+            Motion(Center(from).MoveToward(Center(to), 20), MouseButtonMask.Left);
+            Motion(Center(to), MouseButtonMask.Left);
+            Press(false);
+        }
+        internal void Type(Key key) { foreach (bool down in new[] { true, false }) view.PushInput(new InputEventKey { PhysicalKeycode = key, Keycode = key, Pressed = down }, true); }
     }
 
     private static AbilityDef Named(string spell, ClassId cls) => AbilityDatabase.ForClass(cls.ToString()).First(a => a.Name == spell);
@@ -381,7 +449,7 @@ internal static class PetChecks
         Check(window.Visible, "its window is open");
         await OnTheHotbar(game, world.Hud.Pet, pet, picture);
 
-        // A friend's sort of spell on it, and a weapon.
+        // A friend's sort of spell on it, and what it carries.
         pet.Hp = 10;
         var heal = AbilityDatabase.Get("cleric_light_healing")!;
         for (int i = 0; i < 4 && pet.Hp == 10; i++) { game.Combat.TryUseAbility(heal.Id); game.TickForTest(heal.CastTimeSeconds + 3, 60); }
@@ -389,14 +457,7 @@ internal static class PetChecks
         var spirit = AbilityDatabase.Get("cleric_courage")!;
         for (int i = 0; i < 4 && !pet.Shown.Any(); i++) { game.Combat.TryUseAbility(spirit.Id); game.TickForTest(spirit.CastTimeSeconds + 3, 60); }
         Check(pet.Shown.Any(e => e.Name == "Courage") && me.ActiveEffects.All(e => e.Name != "Courage"), "and so does a blessing");
-        var sword = ItemDatabase.All.Where(i => i.InWorld && i.IsWeapon && !i.IsNoDrop && !i.IsTwoHanded && i.WeaponSkill != "Throwing").MaxBy(i => i.WeaponDamage)!;
-        int before = pet.HighestBlow(false);
-        me.Inventory.Grant(sword.Id);
-        game.Sheet.Open();
-        game.Sheet.CellForTest(Array.FindIndex(me.Inventory.Root.Slots, x => x?.Id == sword.Id)).EmitSignal(BaseButton.SignalName.Pressed);
-        Check(game.GiveToPet(body) && pet.Items.Contains(sword.Id) && !me.Inventory.AllIds().Contains(sword.Id) && pet.HighestBlow(false) >= before,
-            $"it takes {sword.Name}, and hits for up to {pet.HighestBlow(false)} after {before}");
-        game.Sheet.Close();
+        await Carries(game, window, pet, picture);
         var start = player.GlobalPosition;
         float x = start.X - game.Content.OriginX, z = start.Z - game.Content.OriginZ;
         var victim = game.SpawnForTest(new NpcDef { Id = "test_pet_foe", Name = "Practice opponent", Kind = NpcKind.Mob, ModelCode = "ske", IsAttackable = true, MaxHp = 4000, Level = 15, DamageMin = 1, DamageMax = 4,

@@ -428,19 +428,22 @@ public partial class PlayerController : CharacterBody3D
 
     /// <summary>Whether the body is another race's for now.</summary>
     internal bool InIllusion { get; private set; }
+    /// <summary>In the shape of an animal or a monster, which shows no gear.</summary>
+    internal bool HidesGear { get; private set; }
     /// <summary>Slow falls, and a walk over water.</summary>
     internal bool IsLevitating { get; set; }
 
-    internal void ShowIllusion(NearMobTemplate look, float raceSize)
+    internal void ShowIllusion(NearMobTemplate look, float raceSize, bool hidesGear = false)
     {
         InIllusion = true;
+        HidesGear = hidesGear;
         SwapAvatar(look, raceSize);
     }
 
     internal void EndIllusion()
     {
         if (!InIllusion) return;
-        InIllusion = false;
+        InIllusion = HidesGear = false;
         SwapAvatar(_ownLook, _ownSize);
     }
 

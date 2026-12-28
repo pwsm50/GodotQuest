@@ -54,6 +54,8 @@ public partial class EscapeMenuUI : CanvasLayer
     private HSlider _masterVolumeSlider = null!;
     private HSlider _environmentVolumeSlider = null!;
     private CheckButton _recenter = null!;
+    private CheckButton _confirmDrop = null!;
+    internal CheckButton ConfirmDropForTest => _confirmDrop;
     private HSlider _animationSpeedSlider = null!;
     private HSlider _turnRadiusSlider = null!;
     private Label _optionsStatus = null!;
@@ -537,6 +539,14 @@ public partial class EscapeMenuUI : CanvasLayer
             CommitSettings();
         };
         tab.AddChild(_recenter);
+        _confirmDrop = MakeCheckButton("Ask before dropping items", "Dropped items can be picked up by anybody. Deleting an item always asks.");
+        _confirmDrop.Toggled += on =>
+        {
+            if (_syncing) return;
+            _settings.ConfirmDrop = on;
+            CommitSettings();
+        };
+        tab.AddChild(_confirmDrop);
         _animationSpeedSlider = AddSliderRow(tab, "Animation Speed", "Walk and run animation speed. Clips also scale with the real movement speed.",
             25, 300, 5, v => $"{v / 100.0:0.00}x",
             v => { _settings.AnimationSpeedScale = (float)Math.Round(v / 100.0, 2); CommitSettings(); }, out _);
@@ -624,15 +634,15 @@ public partial class EscapeMenuUI : CanvasLayer
         string savedPath = "";
         try
         {
-            DirAccess.MakeDirRecursiveAbsolute("user://diagnostics");
+            Directory.CreateDirectory(CampCheck.Game.UserFolder.File("diagnostics"));
             string fileName = $"diagnostics-{DateTime.UtcNow:yyyyMMdd-HHmmss}.txt";
-            string userRel = "user://diagnostics/" + fileName;
+            string userRel = CampCheck.Game.UserFolder.File("diagnostics/" + fileName);
             using (Godot.FileAccess? file = Godot.FileAccess.Open(userRel, Godot.FileAccess.ModeFlags.Write))
             {
                 if (file != null)
                 {
                     file.StoreString(text);
-                    savedPath = ProjectSettings.GlobalizePath(userRel);
+                    savedPath = userRel;
                 }
             }
         }
@@ -837,6 +847,7 @@ public partial class EscapeMenuUI : CanvasLayer
         _uiScaleSlider.Value = _settings.UiScalePercent;
         _maxFpsSlider.Value = _settings.MaxFps;
         _recenter.ButtonPressed = _settings.RecenterOnForward;
+        _confirmDrop.ButtonPressed = _settings.ConfirmDrop;
         _turnRadiusSlider.Value = _settings.TurnRadius;
         _animationSpeedSlider.Value = _settings.AnimationSpeedScale * 100.0;
         _masterVolumeSlider.Value = _settings.MasterVolumePercent;

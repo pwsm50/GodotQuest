@@ -186,7 +186,7 @@ public partial class GameplaySession : Node
         SpellBook = new SpellBookUI(Character);
         UiEdit = new UiEditController();
         Escape.DiagnosticsReportProvider = BuildDiagnosticsReport;
-        _logs = new ChatLog(ProjectSettings.GlobalizePath("user://logs"));
+        _logs = new ChatLog(UserFolder.File("logs"));
         Chat = new ChatUI();
         MacroEditor = new MacroWindow(Macros, Character);
         Loot = new LootLedger(Character,Combat,Content.Zone.ZoneCode);
@@ -266,6 +266,7 @@ public partial class GameplaySession : Node
             WorldChanged?.Invoke();
         };
         Sheet.Notice+=text=>ShowMessage(text);
+        WireDropping();
         bool hudVisible = true, barVisible = true, covered = false;
         void UpdateOverlays()
         {
@@ -307,6 +308,8 @@ public partial class GameplaySession : Node
         yield return "events";
         RegisterEditablePanels();
         _world.Hud.EnableWindowHandles();
+        AddChild(PetItems = new UI.PetInventoryWindow(Sheet, () => Combat.Pet, GiveToPet));
+        _world.Hud.Pet.ItemsAsked += PetItems.Toggle;
         _world.Hud.Pet.Ordered += order => Combat.OrderPet(order);
         _world.Hud.PetPicked += () => { if (Combat.Pet is { } pet && BodyOf(pet) is { } body) SelectTarget(body); };
         _world.Hud.ExtendedTargetSelected += id =>
@@ -703,6 +706,7 @@ public partial class GameplaySession : Node
             if (Sheet.IsCarrying && TradeWith(npc) || GiveToPet(npc) || HandOver(npc)) return;
             SelectTarget(npc);
         }
+        else if (Sheet.DropOnGround()) return;
         else if (!ClickCorpse(screenPos) && !ClickGround(screenPos) && !ClickDoor(screenPos) && !ClickBoat(screenPos)) ClickPlatform(screenPos);
     }
 
@@ -760,6 +764,7 @@ public partial class GameplaySession : Node
             case GameAction.Advancement: Alternate.Toggle(); return true;
             case GameAction.Guild: GuildPanel.Toggle(); return true;
             case GameAction.Friends: FriendPanel.Toggle(); return true;
+            case GameAction.PetInventory: PetItems.Toggle(); return true;
         }
         if (!CanUseWorldInput()) return false;
         switch (action)
@@ -1037,6 +1042,7 @@ public partial class GameplaySession : Node
                 (Alternate.Visible,Alternate.Layer,Alternate.Close),
                 (GuildPanel.Visible,GuildPanel.Layer,GuildPanel.Close),
                 (FriendPanel.Visible,FriendPanel.Layer,FriendPanel.Close),
+                (PetItems.Visible,PetItems.Layer,PetItems.Hide),
                 (InspectPanel.Visible,InspectPanel.Layer,InspectPanel.Hide),
                 (Reading.Visible,Reading.Layer,Reading.Hide),
                 (Trading?.Visible==true,25,LeaveTrade),
@@ -1184,6 +1190,7 @@ public partial class GameplaySession : Node
         Content.Tick(step);
         TickShared(step);
         TickQuests(step);
+        TickDropped(step);
         if (Character.IsAlive) Macros.Tick(delta,Combat.IsCasting);
         else Macros.Stop();
 

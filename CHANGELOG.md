@@ -1,5 +1,24 @@
 # EverQuest changelog
 
+## Unreleased — Checks leave the player's files alone
+
+- Every check plays in an empty folder of its own: characters, worlds, settings, window places, icon choices and logs. Until now, checks could change `settings.cfg` and wrote into the logs of a running game.
+- Where somebody plays, a check without a log of its own (`--log-file`) refuses to start.
+- Someone in the shape of a wolf, bear, imp or the like no longer shows robes and staffs.
+
+## Unreleased — See what your pet carries
+
+- P, or Items in the pet window, shows the eight things your pet can carry. Drop an item there to give it away for good.
+- A pet no longer takes a bag, which used to lose what was in it.
+- See [pets](docs/reference/pets.md#in-a-fight).
+## Unreleased — Drop and delete items
+
+- Pick up an item and click the ground, or drag it out of the window, to drop it. Anybody can pick it up, and after 30 minutes it is gone.
+- Options, Gameplay has a switch for the question before dropping.
+- The character window has a Delete button, which also takes No Drop items. It always asks.
+- Server and players have to update together.
+- See [items on the ground](docs/reference/ground-items.md).
+
 ## Unreleased — Creatures ride lifts
 
 - On the lifts of Kelethin and Mistmoore, creatures and guards that find no other way call the lift and ride it after you, or on their way home.

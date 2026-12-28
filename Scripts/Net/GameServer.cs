@@ -255,7 +255,7 @@ internal sealed partial class GameServer : Node
                     foreach (var g in all.Take(255)) { g.Look!.Plain.Write(w); w.Write(g.Zone); }
                 });
                 break;
-            case >= Msg.Hit and <= Msg.Uncharm or >= Msg.ShopOpen and <= Msg.ShopGive:
+            case >= Msg.Hit and <= Msg.TakeDropped or >= Msg.ShopOpen and <= Msg.ShopGive:
                 if (guest.Look != null && _zones.TryGetValue(guest.Zone, out var zone)) zone.Handle(guest.Id, kind, r);
                 break;
             case Msg.RainEnds:
@@ -737,7 +737,7 @@ internal sealed partial class GameServer : Node
     /// <summary>The first start of the program as a server.</summary>
     internal static GameServer? Start(Node host, CmdLineOptions opts, Action<int> leave)
     {
-        string folder = opts.ServerData ?? ProjectSettings.GlobalizePath("user://server");
+        string folder = opts.ServerData ?? CampCheck.Game.UserFolder.File("server");
         try
         {
             Directory.CreateDirectory(folder);

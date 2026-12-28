@@ -48,7 +48,7 @@ internal static class Expansions
 
     // ------------------------------------------------------------------------------------------------ the private world
 
-    private static string Folder => CharacterSave.TestFolder ?? ProjectSettings.GlobalizePath("user://");
+    private static string Folder => CharacterSave.TestFolder ?? UserFolder.Root;
 
     /// <summary>What the player chose for the private world of this computer.</summary>
     internal static int Private

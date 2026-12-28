@@ -1,0 +1,256 @@
+using System.Text.Json;
+using CampCheck.Game.Content;
+using CampCheck.Game.Items;
+using CampCheck.Game.Quests;
+using CampCheck.Net;
+using CampCheck.UI;
+using Godot;
+
+namespace CampCheck;
+
+// What players put on the ground, and what they throw away for good. In a zone that a server runs, the things lie on the
+// server and the first to reach for one gets it. docs/reference/ground-items.md
+public partial class GameplaySession
+{
+    private const float DropAhead = .9f, DropApart = .5f, DropReach = 3f, FallMeters = 200f, ServedReach = 15f;
+    private static readonly JsonSerializerOptions DroppedFormat = new() { DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull };
+
+    /// <summary>What lies here, by number. In a shared zone a game knows only name and amount, not what is in a bag.</summary>
+    private readonly Dictionary<int, DroppedThing> _dropped = new();
+    private readonly Dictionary<int, GroundThing> _droppedShown = new();
+    private ConfirmPrompt _sure = null!;
+    private int _droppedNumber;
+    private double _droppedCheck;
+
+    internal IReadOnlyDictionary<int, DroppedThing> Dropped => _dropped;
+    internal Vector3 PlayerForTest => _world.Player!.GlobalPosition;
+    internal ConfirmPrompt SureForTest => _sure;
+    internal GroundThing DroppedThingForTest(int number) => _droppedShown[number];
+
+    private void WireDropping()
+    {
+        AddChild(_sure = new ConfirmPrompt());
+        Sheet.PutDown += AskToDrop;
+        Sheet.ThrownAway += AskToDelete;
+    }
+
+    // ------------------------------------------------------------------------------------------------ the player's side
+
+    private void AskToDrop(DraggedItem held, int count)
+    {
+        if (WhyNotDrop(held, count) is { } why) { ShowMessage(why); return; }
+        if (!Settings.ConfirmDrop) { DropNow(held, count); return; }
+        _sure.Ask($"Drop {DroppedThing.NameOf(held.Out!(count, false)!)}?", $"Anybody can pick it up. After {DroppedThing.Minutes} minutes it is gone.\nOptions, Gameplay turns this question off.",
+            "Drop", () => DropNow(held, count), () => Sheet.PutBack());
+    }
+
+    private string? WhyNotDrop(DraggedItem held, int count)
+    {
+        if (held.Out?.Invoke(count, false) is not { } what) return CharacterSheetUI.OutOfReach;
+        if (!Character.IsAlive) return "The dead cannot do that.";
+        if (Inventory.IsBound(what)) return what.Contents().Any() ? "Something in it is No Drop. Take that out first." : $"{DroppedThing.NameOf(what)} is No Drop. You can only delete it, in the character window.";
+        if (Online != null && (!_zoneKnown || IsShared && !HasCreatures)) return "The zone is still waking up. Try again in a moment.";
+        if (_dropped.Count >= DroppedThing.Most) return "Too much lies on the ground here already.";
+        return AboardNow != null ? "It would fall off the ship." : DropPlace() == null ? "There is no ground here to put it on." : null;
+    }
+
+    /// <summary>A step ahead of the player, or around them when something lies or stands there.</summary>
+    private Vector3? DropPlace()
+    {
+        if (_world.Player is not { } player) return null;
+        Vector3 feet = player.GlobalPosition, chest = feet + Vector3.Up;
+        Vector3? taken = null;
+        foreach (float away in (ReadOnlySpan<float>)[DropAhead, DropAhead * 1.7f])
+            foreach (float turn in (ReadOnlySpan<float>)[0f, .7f, -.7f, 1.4f, -1.4f, 2.1f, -2.1f, MathF.PI])
+            {
+                Vector3 there = feet + new Vector3(MathF.Sin(player.FacingYaw + turn), 0f, MathF.Cos(player.FacingYaw + turn)) * away;
+                if (Hits(chest, there + Vector3.Up) || Floor(there) is not { } spot) continue;
+                if (!_dropped.Values.Any(d => d.At.DistanceTo(spot) < DropApart)) return spot;
+                taken ??= spot;
+            }
+        if ((taken ?? Floor(feet)) is { } own) return own;
+        // Swimmers and those who float let it sink.
+        if (player.IsGrounded) return null;
+        float floor = _world.HighestFloor(feet.X, feet.Z, feet.Y, FallMeters, .5f);
+        return float.IsNaN(floor) ? null : feet with { Y = floor };
+
+        Vector3? Floor(Vector3 at) => _world.ClosestFloor(at.X, at.Z, at.Y, DropReach, float.NaN) is var y && float.IsNaN(y) ? null : at with { Y = y };
+        bool Hits(Vector3 from, Vector3 to)
+        {
+            using var query = PhysicsRayQueryParameters3D.Create(from, to, 1);
+            return player.GetWorld3D().DirectSpaceState.IntersectRay(query).Count != 0;
+        }
+    }
+
+    private void DropNow(DraggedItem held, int count)
+    {
+        // Something may have changed while the question was open.
+        if (WhyNotDrop(held, count) is { } why) { Sheet.PutBack(); ShowMessage(why); return; }
+        var at = DropPlace()!.Value;
+        var what = held.Out!(count, true)!;
+        Say(ChatKind.Loot, $"You drop {DroppedThing.NameOf(what)}.");
+        PutDown(what, at);
+        Sheet.Removed();
+    }
+
+    /// <summary>The server hears of it before it gets the character without the item.</summary>
+    private void PutDown(InventoryItem what, Vector3 at)
+    {
+        if (IsShared) Online?.Tell(Msg.LayDown, w => { WriteAt(w, at); w.WriteText(JsonSerializer.Serialize(what, DroppedFormat)); });
+        else Lay(DroppedThing.Fresh(what, at));
+    }
+
+    private void AskToDelete(DraggedItem held, int count)
+    {
+        if (held.Out?.Invoke(count, false) is not { } what) { ShowMessage(CharacterSheetUI.OutOfReach); return; }
+        var inside = what.Contents().ToList();
+        string also = inside.Count == 0 ? "" : inside.Count > 3 ? $"The {inside.Count} things in it go too.\n" : $"{string.Join(", ", inside.Select(DroppedThing.NameOf))} in it {(inside.Count == 1 && inside[0].Count == 1 ? "goes" : "go")} too.\n";
+        _sure.Ask($"Delete {DroppedThing.NameOf(what)}?", also + "You cannot get it back.", "Delete", () =>
+        {
+            if (held.Out!(count, true) is not { } gone) { Sheet.PutBack(); ShowMessage(CharacterSheetUI.OutOfReach); return; }
+            Say(ChatKind.Loot, $"You delete {DroppedThing.NameOf(gone)}.");
+            Sheet.Removed();
+        }, () => Sheet.PutBack());
+    }
+
+    /// <summary>The player reaches for something that another player, or they themselves, put down.</summary>
+    private bool TakeDropped(GroundThing shown)
+    {
+        int number = _droppedShown.FirstOrDefault(s => s.Value == shown).Key;
+        if (!_dropped.TryGetValue(number, out var thing)) return false;
+        if (WhyNotTake(thing.What) is { } why) { ShowMessage(why); return true; }
+        if (IsShared) { Online?.Tell(Msg.TakeDropped, w => w.Write(number)); return true; }
+        Unlay(number);
+        Take(thing.What);
+        return true;
+    }
+
+    private string? WhyNotTake(InventoryItem what)
+    {
+        var pack = Character.Inventory;
+        if (what.Contents().Prepend(what).FirstOrDefault(i => pack.Refuses(i.Id)) is { } twin) return ItemDatabase.Get(twin.Id)!.AlreadyOwned;
+        int limit = ItemDatabase.Get(what.Id)?.StackLimit ?? 1;
+        bool fits = pack.HasRoom(1) || limit > 1 && pack.Root.Contents().Where(i => i.Id == what.Id).Sum(i => limit - i.Count) >= what.Count;
+        return fits ? null : "Your inventory is full.";
+    }
+
+    private void Take(InventoryItem what)
+    {
+        Say(ChatKind.Loot, $"You pick up {DroppedThing.NameOf(what)}.");
+        Character.Inventory.Receive(what);
+        Sheet.UpdateBag();
+        Journal.Refresh();
+        WorldChanged?.Invoke();
+    }
+
+    // ------------------------------------------------------------------------------------------------ what lies here
+
+    private int Lay(DroppedThing thing)
+    {
+        Show(++_droppedNumber, thing);
+        Ear?.Dropped(_droppedNumber, thing);
+        return _droppedNumber;
+    }
+
+    private void Show(int number, DroppedThing thing)
+    {
+        Hide(number);
+        _dropped[number] = thing;
+        if (IsServer) return;
+        var shown = _droppedShown[number] = new GroundThing { Item = DroppedItems.NumberOf(thing.What.Id) ?? 0 };
+        _ground.Show(shown, thing.Name, thing.At, Actors?.HeldModel(CreatureGear.OnGround(shown.Item)));
+    }
+
+    private void Hide(int number)
+    {
+        _dropped.Remove(number);
+        if (_droppedShown.Remove(number, out var shown)) { shown.Taken = true; _ground.Hide(shown); }
+    }
+
+    private void Unlay(int number)
+    {
+        Hide(number);
+        Ear?.Undropped(number);
+    }
+
+    private void ForgetDropped()
+    {
+        foreach (int number in _dropped.Keys.ToList()) Hide(number);
+    }
+
+    private void TickDropped(float dt)
+    {
+        if (IsShared || (_droppedCheck -= dt) > 0) return;
+        _droppedCheck = 1;
+        long now = DroppedThing.Now;
+        foreach (var (number, thing) in _dropped.ToList()) if (thing.UntilMs <= now) Unlay(number);
+    }
+
+    private List<DroppedThing>? CaptureDropped() => IsShared || _dropped.Count == 0 ? null : _dropped.Values.ToList();
+
+    private void RestoreDropped(List<DroppedThing>? saved)
+    {
+        foreach (var thing in saved ?? [])
+            if (thing.UntilMs > DroppedThing.Now && float.IsFinite(thing.X + thing.Y + thing.Z) && Inventory.Sound(thing.What) is { } what) { thing.What = what; Lay(thing); }
+    }
+
+    // ------------------------------------------------------------------------------------------------ over the server
+
+    /// <summary>On the server: a player puts something down. What cannot lie here goes back to them.</summary>
+    internal void LayServed(ushort id, Vector3 at, string text)
+    {
+        if (!_fighters.TryGetValue(id, out var fighter) || ReadDropped(text) is not { } what) return;
+        if (_dropped.Count >= DroppedThing.Most) { Ear?.HandDropped(id, what); return; }
+        Vector3 off = at - fighter.At;
+        // Only somebody who floats high up lets things fall far.
+        bool near = new Vector2(off.X, off.Z).Length() <= ServedReach && off.Y is <= ServedReach and >= -FallMeters - ServedReach;
+        Lay(DroppedThing.Fresh(what, near ? at : fighter.At));
+    }
+
+    internal void TakeServed(ushort id, int number)
+    {
+        if (!_fighters.TryGetValue(id, out var fighter) || !_dropped.TryGetValue(number, out var thing) || fighter.At.DistanceTo(thing.At) > ServedReach) return;
+        Unlay(number);
+        Ear?.HandDropped(id, thing.What);
+    }
+
+    internal static InventoryItem? ReadDropped(string text)
+    {
+        try { return Inventory.Sound(JsonSerializer.Deserialize<InventoryItem>(text)); }
+        catch (JsonException) { return null; }
+    }
+
+    internal static void WriteDropped(BinaryWriter w, InventoryItem what) => w.WriteText(JsonSerializer.Serialize(what, DroppedFormat));
+    private static void WriteAt(BinaryWriter w, Vector3 at) { w.Write(at.X); w.Write(at.Y); w.Write(at.Z); }
+
+    internal static void WriteDropped(BinaryWriter w, IReadOnlyCollection<KeyValuePair<int, DroppedThing>> things)
+    {
+        w.Write((ushort)things.Count);
+        foreach (var (number, thing) in things) { w.Write(number); w.Write(thing.What.Id); w.Write(thing.What.Count); WriteAt(w, thing.At); }
+    }
+
+    private void HearDropped(BinaryReader r)
+    {
+        switch ((DropNews)r.ReadByte())
+        {
+            case DropNews.Lies:
+                for (int n = r.ReadUInt16(); n > 0; n--)
+                {
+                    int number = r.ReadInt32();
+                    var what = new InventoryItem { Id = r.ReadShort(100), Count = r.ReadInt32() };
+                    Show(number, new DroppedThing { What = what, X = r.ReadFinite(), Y = r.ReadFinite(), Z = r.ReadFinite() });
+                }
+                break;
+            case DropNews.Gone: Hide(r.ReadInt32()); break;
+            case DropNews.Yours:
+                if (ReadDropped(r.ReadText()) is not { } mine) break;
+                // A second Lore item may have been in the bag, or come in since the player reached for this one.
+                if (WhyNotTake(mine) is { } why && why != "Your inventory is full." && DropPlace() is { } at) { ShowMessage(why); PutDown(mine, at); }
+                else Take(mine);
+                break;
+        }
+    }
+}
+
+/// <summary>What the server says about things that players put down.</summary>
+internal enum DropNews : byte { Lies, Gone, Yours }
