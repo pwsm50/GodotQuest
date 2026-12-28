@@ -102,7 +102,6 @@ Nothing left to build. [Ladders](reference/ladders.md), ships, falls, drowning a
 | **Volume of music and combat.** The Audio tab only has master and environment, with a note that the others come later. | missing | S | None | None |
 | **Brightness and chat text size** cannot be set. | missing | S | None | None |
 | **Target keys.** Nothing targets a group member (F2 to F6), the nearest person or the last target. | missing | S | Classic | None |
-| **Chat.** Own chat channels, item links, a sound for tells and `/hidecorpses` are missing. | missing | S | Classic on | None |
 | **First steps.** Only `/help` explains the game. There is no help window and no random name button. | missing | S | Classic | None |
 | **Marks over names** for guild, away and looking for a group. | missing | S | Classic on | None |
 

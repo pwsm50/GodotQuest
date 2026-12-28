@@ -1288,6 +1288,7 @@ public partial class GameplaySession : Node
         if (_world.Player is { } bearer) CarriedLight.On(bearer, bearer.IsDead ? 0 : ItemLight.Of(Character), bearer.VisualHeightMeters);
         TickOnline(step);
         TickFollowing(step);
+        TickCorpseView(step);
         TickSocial(step);
         TickPersona(step);
         TickWorldSpells(step);

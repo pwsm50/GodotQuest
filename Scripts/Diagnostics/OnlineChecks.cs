@@ -351,6 +351,11 @@ internal static class OnlineChecks
                 await TestPlayers(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until, Wait, Picture);
                 return failures == 0;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "chat")
+            {
+                await ChannelChecks.Online(app, friend, Check, Until, Wait, Picture);
+                return failures == 0;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "fellows")
             {
                 await Fellows(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until);

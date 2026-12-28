@@ -1,5 +1,13 @@
 # EverQuest changelog
 
+## Unreleased — Chat channels and item links
+
+- `/join name` opens a chat channel or enters one, across all zones and with a password if you like. `/1 hello` talks there. `/list`, `/leave 1` and `/chat` do the rest.
+- Alt-click an item in any window to link it in chat. Point at a link to read about the item.
+- A tell plays two soft notes. `/tellsound off` ends that.
+- `/hidecorpses all`, `allbutgroup`, `looted` or `none` chooses which corpses you see.
+- Server and players have to update together. See [social](docs/reference/social.md).
+
 ## Unreleased — Players change their own password
 
 - On a server, **Change Password** stands above the list of your characters. It asks for the old password.

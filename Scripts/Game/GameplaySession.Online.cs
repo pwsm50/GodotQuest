@@ -71,6 +71,7 @@ public partial class GameplaySession
         ShareBots(net);
         ShareSocial(net);
         ShareKilling(net);
+        ShareRooms(net);
         if (_world.Player != null) _world.Player.Gestured += SendGesture;
         TreeExiting += GoOffline;
     }
@@ -330,7 +331,11 @@ public partial class GameplaySession
     {
         if (kind != ChatKind.System && Social.Ignores(from)) return;
         if (kind == ChatKind.Yell) { HearYell(from); return; }
-        if (kind == ChatKind.Tell) _toldBy = from;
+        if (kind == ChatKind.Tell)
+        {
+            _toldBy = from;
+            if (Settings.TellSound) _chime.Ring();
+        }
         Say(kind, kind == ChatKind.System ? text : Spoken(kind, from, Languages.Heard(text, tongue.Skill, Character.Speaks(tongue.Language)), InTongue(tongue.Language)));
         if (kind == ChatKind.Group) LearnByHearing(tongue);
         if (kind == ChatKind.Tell) AnswerWhileAway(from, text);

@@ -286,6 +286,7 @@ internal sealed partial class GameServer : Node
                 break;
             case >= Msg.BotAsk and <= Msg.BotClear: HandleBots(guest, kind, r); break;
             case >= Msg.DuelAsk and <= Msg.DuelEnd: HandleDuel(guest, kind, r); break;
+            case >= Msg.RoomJoin and <= Msg.RoomInvite: HandleRoom(guest, kind, r); break;
             case >= Msg.Split and <= Msg.Inspected: HandleSocial(guest, kind, r); break;
             case >= Msg.Rivals and <= Msg.RivalGift: HandleKilling(guest, kind, r); break;
             case >= Msg.GuildAsk and <= Msg.GuildWord: HandleGuild(guest, kind, r); break;
@@ -587,13 +588,20 @@ internal sealed partial class GameServer : Node
 
     private static string Plainly(string text) => new(text.Select(c => char.IsControl(c) ? ' ' : c).ToArray());
 
+    /// <summary>Eight lines at once, then two a second.</summary>
+    private bool MayTalk(Guest from)
+    {
+        from.Talked = Math.Max(from.Talked, Now - 4) + .5;
+        if (from.Talked <= Now) return true;
+        Tell([from], "You are talking too fast. That was not sent.");
+        return false;
+    }
+
     private void Talk(Guest from, byte channel, string to, string text, Tongue tongue)
     {
         if (from.Look == null || !Enum.IsDefined((UI.ChatKind)channel) || string.IsNullOrWhiteSpace(text)) return;
         var kind = (UI.ChatKind)channel;
-        // Eight lines at once, then two a second.
-        from.Talked = Math.Max(from.Talked, Now - 4) + .5;
-        if (from.Talked > Now) { Tell([from], "You are talking too fast. That was not sent."); return; }
+        if (!MayTalk(from)) return;
         text = Plainly(text);
         IEnumerable<Guest> hear;
         string speaker = from.Look.Name;
@@ -659,6 +667,7 @@ internal sealed partial class GameServer : Node
 
     private void Sweep(double now)
     {
+        SweepRooms();
         foreach (var guest in _guests.Values.ToList())
             if (guest.Account == null && !guest.Closing && !guest.Checking && now - guest.Since > LoginSeconds) CloseSoon(guest);
         foreach (var (address, failed) in _failures.ToList())

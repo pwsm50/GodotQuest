@@ -136,6 +136,7 @@ internal sealed partial class OnlineClient : Node
     /// <summary>The server lets the player have test players. How they were asked for, and the id and name of each.</summary>
     internal event Action<ushort, IReadOnlyList<(ushort Id, string Name)>>? BotsGranted;
     internal event Action<Msg, BinaryReader>? Socialized;
+    internal event Action<Msg, BinaryReader>? Roomed;
     internal event Action<Msg, BinaryReader>? Quarrelled;
     /// <summary>Something about the player's corpses.</summary>
     internal event Action<Msg, BinaryReader>? Rescued;
@@ -357,6 +358,7 @@ internal sealed partial class OnlineClient : Node
             case >= Msg.StallOpen and <= Msg.StallSold: Stalled?.Invoke(kind, r); break;
             case Msg.ShopShelf or Msg.ShopTaken: Shopped?.Invoke(kind, r); break;
             case >= Msg.DuelAsk and <= Msg.DuelEnd: Dueled?.Invoke(kind, r); break;
+            case >= Msg.RoomJoin and <= Msg.RoomInvite: Roomed?.Invoke(kind, r); break;
             case >= Msg.Split and <= Msg.Inspected: Socialized?.Invoke(kind, r); break;
             // On the way between two zones nobody listens, and an item or a death must not get lost.
             case >= Msg.RivalFall and <= Msg.RivalGift when Quarrelled == null: _unheard.Add(data); break;

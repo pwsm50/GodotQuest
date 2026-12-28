@@ -52,12 +52,14 @@ internal enum Msg : byte
     Rivals = 210, RivalState, RivalBlow, RivalFall, RivalAbsence, RivalTake, RivalGift,
     // The small boats that players steer: what a player does with one, and from the server where they are.
     Row = 220, Rowed,
+    // Chat channels that players name themselves.
+    RoomJoin = 230, RoomLeave, RoomSay, RoomList, RoomRule, RoomInvite,
 }
 
 internal static class Wire
 {
     /// <summary>Raise this whenever a message changes. Game and server have to agree on it.</summary>
-    internal const int Protocol = 49;
+    internal const int Protocol = 50;
     internal const int DefaultPort = 27960;
     internal const uint Magic = 0x43435145;
     /// <summary>The certificate carries this name, whatever the address of the server.</summary>
