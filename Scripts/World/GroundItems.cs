@@ -37,8 +37,9 @@ public partial class GroundItems : Node3D
     /// <summary>Puts a model flat on the ground, turned some way that stays the same for the place.</summary>
     private static Node3D Laid(Node3D model, Vector3 at)
     {
-        // Nobody holds this torch, so it is out.
-        if (model.GetNodeOrNull("Flame") is { } flame) { model.RemoveChild(flame); flame.QueueFree(); }
+        // Nobody holds this torch, so it is out, and an epic weapon sleeps.
+        foreach (string part in new[] { "Flame", "Effect" })
+            if (model.GetNodeOrNull(part) is { } glow) { model.RemoveChild(glow); glow.QueueFree(); }
         var turned = new Node3D { Name = "Laid" };
         turned.AddChild(model);
         var bounds = EqWeaponModels.MeasureBounds(model);

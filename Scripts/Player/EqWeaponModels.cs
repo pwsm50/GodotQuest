@@ -129,6 +129,8 @@ public static class EqWeaponModels
         if (resolvedCode.Equals(Torch, StringComparison.OrdinalIgnoreCase) && bones is { } rig && rig.GetBoneCount() > 0 && rig.GetBoneRest(0).Basis.Scale.X is > 0 and < .99f and var shrink)
             wrapper.Scale = Vector3.One / shrink;
         wrapper.AddChild(scene);
+        string look = WeaponLooks.NameOf(resolvedCode, visual?.ModelKey ?? "");
+        if (WeaponLooks.Get(look) != null) wrapper.AddChild(new WeaponEffect { Name = "Effect", Look = look });
         if (Burning.TryGetValue(resolvedCode, out var burning))
             wrapper.AddChild(new HeldFlame { Name = "Flame", AlongBlade = true, Size = new Vector2(burning.Wide, burning.To - burning.From), Position = new Vector3(burning.From, 0, 0) });
         if (resolvedCode.Equals(Torch, StringComparison.OrdinalIgnoreCase))

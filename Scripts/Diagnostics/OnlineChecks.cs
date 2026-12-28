@@ -287,6 +287,11 @@ internal static class OnlineChecks
                 await Looks(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until, Wait, Picture);
                 return failures == 0;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "epics")
+            {
+                Check(await EpicChecks.World(game, app.World, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), DisplayServer.GetName() == "headless" ? null : Picture), "epic weapons on a server");
+                return failures == 0;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "shops")
             {
                 await ShopChecks.Online(game, app.World, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until);

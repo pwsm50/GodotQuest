@@ -64,7 +64,7 @@ These hand-written items are not in the database. They keep a guessed look:
 Also unknown or missing:
 
 - The exact brightness of tinted armor in the 2000 client.
-- Glowing weapons have no particles, and only torches and burning weapons light their surroundings.
+- Of the glowing weapons, only the [epic ones](epic-weapons.md) have an effect. Only those, torches and burning weapons light their surroundings.
 
 ## Corpses
 

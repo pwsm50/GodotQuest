@@ -58,3 +58,7 @@ In debug mode: `/time 9 pm`, `/weather rain 3`, `/weather snow`, `/weather clear
 - Only the player at this computer sees it. Fires go by the hour and not by the eyes.
 - Who has which sight comes from the EverQuest Legends wiki and Allakhazam. How much brighter each one is, is an estimate.
 - `CAMP_CHECK_FEEL_ONLY=looks` checks it and takes the same picture with each kind of eyes.
+
+## Shadows
+
+The sun and the moon share one light with shadows (`EnvironmentBuilder`). Its `ShadowBias` of 0.1 and `ShadowNormalBias` of 4 keep flat ground from shading itself in stripes. Down to 0.04 and 1.2 the stripes come back, most of all under a low sun or moon. From 0.2 on, shadows start to come off the feet. Compare on Vulkan: the OpenGL fallback hides most of the stripes. Only the player's own computer draws shadows, so a server is not involved.

@@ -254,6 +254,7 @@ internal static class SurvivalChecks
         check(!game.Bank.Visible && game.Sheet.BagWindows.Count == 0 && pack.Vault == null, "walking away closes the bank and the bags in it");
         game.Sheet.Close();
         game.SpotForTest = home;
+        await LeaveChecks.Run(game, check);
     }
 
     private static void Rules(Action<bool, string> check)
