@@ -55,3 +55,4 @@ Each also brings its portal spells for druids and wizards. With everything open 
 - `ZoneExits.IsOpen` closes the ways, `DoorDef.Present` hides what an expansion adds to an older zone, and `AbilityDef.IsOpen` holds back spells.
 - `tools/spell-eras.cjs` dates spells by the client's own spell files of 2000 and 2001.
 - `CAMP_CHECK_EXPANSIONS_ONLY=1` with `--self-test` checks which zones can be reached with each expansion, the window and the page. `pictures` instead of `1` saves pictures too.
+- `CAMP_CHECK_PASSAGES=oasis,nexus` with `--self-test` visits the boats, spires and books of those zones with everything open, and every exit and arrival. It needs the real zones. With a display it saves a picture of each. It does not notice a hull that overlaps its pier, so look at the pictures after moving a boat. A boat turns to face its dock point.
