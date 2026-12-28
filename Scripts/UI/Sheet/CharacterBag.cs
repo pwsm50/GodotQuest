@@ -27,6 +27,7 @@ internal sealed class ItemCell(Button button,Label amount,Func<InventoryItem> ba
         if(marked!=_marked) Mark(button,_marked=marked);
         ShowItem();
         if(_tile!=null) _tile.Modulate=new Color(1,1,1,marked?.3f:1);
+        if(Place!=null) button.Modulate=Stack==null ? CharacterSheetUI.Dim : Colors.White;
     }
 
     private void ShowItem()

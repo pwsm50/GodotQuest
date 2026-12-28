@@ -16,6 +16,7 @@ internal static class ItemDrag
     internal const string SourceMeta="item_drag";
     private const string Payload="item";
     private static DraggedItem? _held;
+    internal static DraggedItem? Held=>_held;
 
     /// <summary>The item that is being dragged, when that is what comes over a button.</summary>
     internal static DraggedItem? Read(Variant data)=>data.VariantType==Variant.Type.String && data.AsString()==Payload ? _held : null;

@@ -54,7 +54,7 @@ internal sealed partial class MiniMap : Control, ILook
         var config = new ConfigFile();
         bool stored = !FloatingPanel.InTest && config.Load(FloatingPanel.FileName) == Error.Ok;
         SetRound(!stored || config.GetValue(Section, "round", true).AsBool());
-        SetZoom(stored ? MapChrome.Step((float)config.GetValue(Section, "zoom", 2f).AsDouble(), 0) : 2);
+        SetZoom(stored ? MapChrome.Step(MapChrome.MiniZooms, (float)config.GetValue(Section, "zoom", 2f).AsDouble(), 0) : 2);
     }
 
     internal void SetRound(bool round, bool save = false)
@@ -74,7 +74,7 @@ internal sealed partial class MiniMap : Control, ILook
 
     private void ZoomBy(int way)
     {
-        SetZoom(MapChrome.Step(View.Zoom, way));
+        SetZoom(MapChrome.Step(MapChrome.MiniZooms, View.Zoom, way));
         Store();
     }
 
@@ -82,8 +82,8 @@ internal sealed partial class MiniMap : Control, ILook
     {
         View.Zoom = zoom;
         _zoom.Text = MapChrome.Text(zoom);
-        _in.Disabled = zoom >= MapChrome.Zooms[^1];
-        _out.Disabled = zoom <= MapChrome.Zooms[0];
+        _in.Disabled = zoom >= MapChrome.MiniZooms[^1];
+        _out.Disabled = zoom <= MapChrome.MiniZooms[0];
     }
 
     private void Store()
@@ -123,6 +123,9 @@ internal sealed partial class MiniMap : Control, ILook
     /// <summary>Which way a grip at this spot pulls, or zero away from the rim.</summary>
     internal Vector2 Grip(Vector2 at)
     {
+        // The rim of the circle runs through the button that zooms in. A press there is meant for the button.
+        foreach (var button in new[] { _in, _out, _shape, _track })
+            if (button.Visible && new Rect2(button.Position, button.Size).HasPoint(at)) return Vector2.Zero;
         var from = at - Vector2.One * Side / 2;
         float reach = 9 / Scale.X;
         if (View.Round)

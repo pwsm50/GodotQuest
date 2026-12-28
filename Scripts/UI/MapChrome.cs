@@ -6,6 +6,8 @@ namespace CampCheck.UI;
 internal static class MapChrome
 {
     internal static readonly float[] Zooms = [1, 1.5f, 2, 3, 4, 6, 8];
+    /// <summary>The mini map goes further out: 1x is 300 m across, 0.25x is 1200 m.</summary>
+    internal static readonly float[] MiniZooms = [.25f, .5f, .75f, .. Zooms];
 
     internal static StyleBoxFlat Pill(string edge, int radius) => Folio.Style("0e1118e6", edge, radius);
 
@@ -65,13 +67,13 @@ internal static class MapChrome
         if (config.Save(FloatingPanel.FileName) != Error.Ok) GD.PushWarning("Could not save the choice for the maps.");
     }
 
-    internal static string Text(float zoom) => zoom.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture) + "x";
+    internal static string Text(float zoom) => zoom.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) + "x";
 
     /// <summary>The next step in or out from a zoom.</summary>
-    internal static float Step(float zoom, int way)
+    internal static float Step(float[] zooms, float zoom, int way)
     {
-        int at = Array.FindIndex(Zooms, z => z >= zoom - .01f);
-        return Zooms[Math.Clamp((at < 0 ? Zooms.Length - 1 : at) + way, 0, Zooms.Length - 1)];
+        int at = Array.FindIndex(zooms, z => z >= zoom - .01f);
+        return zooms[Math.Clamp((at < 0 ? zooms.Length - 1 : at) + way, 0, zooms.Length - 1)];
     }
 
     private static readonly string[] Points = ["W", "SW", "S", "SE", "E", "NE", "N", "NW"];

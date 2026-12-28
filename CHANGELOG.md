@@ -6,6 +6,11 @@
 - A mini map that was already pushed as far into the corner as it went is in the corner now. The other windows stay where they were.
 - In the interface editor (K), the frames, the mini map and the compass keep their shape when resized. They could get an empty rim before.
 
+## Unreleased — The mini map zooms out further
+
+- The mini map has three more steps out: 0.75x, 0.5x and 0.25x. The last shows four times as far as before. Tracking still reaches only as far as your skill allows.
+- On the round mini map, a click in the middle of the + button zooms in. Before, it took hold of the map's edge instead.
+
 ## Unreleased — An options button
 
 - A gear in the bottom right corner opens the same menu as Escape, without closing windows or clearing your target. Drag it anywhere you like.
@@ -177,6 +182,7 @@
 
 ## Unreleased — Empty equipment slots
 
+- Empty slots are at half opacity. While you move an item, the slots it can go to light up.
 - Empty slots in the character window show a grey picture of what goes there, from EverQuest's own item icons: cloth armor, plain jewelry, a sword, a shield, a bow and an arrow. The slot's name is inside the slot and makes room for a worn item. The window with another player's gear looks the same.
 
 ## Unreleased — Fewer hints

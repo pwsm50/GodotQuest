@@ -48,15 +48,17 @@ internal static class MapChecks
             var whole = Folio.At(back, new ZoneMapView(true), 40, 40, 1700, 1360);
             var close = Folio.At(back, new ZoneMapView(false), 1800, 40, 1000, 1000);
             var round = Folio.At(back, new ZoneMapView(false) { Round = true }, 2860, 40, 540, 540);
-            foreach (var view in new[] { whole, close, round })
+            var far = Folio.At(back, new ZoneMapView(false) { Round = true }, 2860, 620, 400, 400);
+            var half = Folio.At(back, new ZoneMapView(false) { Round = true }, 2860, 1030, 400, 400);
+            foreach (var view in new[] { whole, close, round, far, half })
             {
                 view.SetMap(map, []);
                 view.Roof = roof;
-                view.Zoom = view == whole ? 1 : view == close ? 1 : 4;
+                view.Zoom = view == whole || view == close ? 1 : view == far ? MapChrome.MiniZooms[0] : view == half ? .5f : 4;
                 view.Follow(new Vector3(meta.Focus.X, y, meta.Focus.Z), 2.3f);
             }
             await capture("map-" + entry.Replace('@', '_').Replace("-", "m").Replace("!", "-roof"), .3);
-            foreach (var view in new[] { whole, close, round }) view.QueueFree();
+            foreach (var view in new[] { whole, close, round, far, half }) view.QueueFree();
         }
         layer.QueueFree();
         return _passed;
@@ -241,6 +243,8 @@ internal static class MapChecks
     /// <summary>The maps, the list, the trail and the debug window in the loaded world.</summary>
     internal static async Task<bool> World(GameplaySession game, WorldSession world, bool tracks, Func<string, double, Task> capture)
     {
+        // Without a display everything but the pictures still runs.
+        if (DisplayServer.GetName() == "headless") capture = (_, _) => Task.CompletedTask;
         _passed = true;
         var hud = world.Hud;
         var mini = hud.Minimap;
@@ -327,6 +331,18 @@ internal static class MapChecks
             }
         }
         await capture($"play-{who}-mini-after", .1);
+
+        float start = mini.View.Zoom;
+        int steps = 0;
+        for (; !mini.ZoomOut.Disabled && steps < 20; steps++) await Click(mini.ZoomOut.GetGlobalRect().GetCenter());
+        await Seconds(.5);
+        Check(mini.View.Zoom == MapChrome.MiniZooms[0] && MapChrome.MiniZooms[0] <= .5f, $"{steps} clicks take the mini map out from {start}x to {mini.View.Zoom}x");
+        var self = world.Player!.GlobalPosition;
+        // A creature may walk on a little between two looks of the tracker.
+        Check(game.Tracker.Contacts.All(c => new Vector2(c.X - self.X, c.Z - self.Z).Length() <= game.Tracker.Range + 5), $"zoomed out, all {game.Tracker.Contacts.Count} creatures shown are within {game.Tracker.Range:0} m");
+        await capture($"play-{who}-mini-far", .1);
+        for (int i = 0; i < 20 && mini.View.Zoom < start; i++) await Click(mini.ZoomIn.GetGlobalRect().GetCenter());
+        Check(mini.View.Zoom == start, $"and back in to {mini.View.Zoom}x");
 
         hud.ToggleWorldMap();
         await Seconds(.5);
