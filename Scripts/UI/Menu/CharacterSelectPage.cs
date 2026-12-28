@@ -17,7 +17,7 @@ internal sealed partial class CharacterSelectPage : ScenePage
     private readonly IReadOnlyList<CharacterSave> _saves;
     private readonly List<(Button Row, Control Mark, Label Name)> _rows = new();
     private readonly Control _left = new(), _right = new(), _bottom = new();
-    private readonly Label _name, _details, _zone, _status, _hint;
+    private readonly Label _name, _details, _zone, _status;
     private readonly ScrollContainer _scroll;
     private readonly Button _enter;
     private Tween? _tween;
@@ -74,9 +74,7 @@ internal sealed partial class CharacterSelectPage : ScenePage
 
         _enter = Main(_bottom, "Enter World", -250, -214, 500, 100, Enter);
         _enter.Name = "EnterWorld";
-        _hint = Txt(_bottom, "Drag to look around   ·   Scroll to zoom", -500, -96, 1000, 40, 21, "a79e8f", align: Center);
         _status = Txt(_bottom, "", -900, -274, 1800, 46, 25, "e8cf97", align: Center);
-        Outline(_hint);
         Outline(_status);
         var leave = Plain(_left, "Quit", Margin - 24, 0, 170, 64, quit, 25);
         leave.Alignment = HorizontalAlignment.Left;
