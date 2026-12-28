@@ -21,7 +21,7 @@ Platforms in the quest room and on the last island lead back to the fairies' isl
 
 ## Sirran
 
-The death of each island's boss brings a different Sirran, who takes only that island's items and leaves after 20 minutes. Hail him and click the trade, or pick the item up and click it onto him. He does not take an item when you already hold its key. The Sirran of the bees ignores a hail, so click him with the scale in your inventory or hand it to him. His riddle is under [conversations](raid-bosses.md#conversations). Typing "go away" to the others starts a fight.
+The death of each island's boss brings a different Sirran, who takes only that island's items and leaves after 20 minutes. Hail him and click the trade, or pick the item up, click it onto him and press Give. He does not take an item when you already hold its key. The Sirran of the bees ignores a hail, so click him with the scale in your inventory or hand it to him. His riddle is under [conversations](raid-bosses.md#conversations). Typing "go away" to the others starts a fight.
 
 The Key Master on the first island asks 420 platinum for the Key of Swords, 200 for the Key of the Misplaced and 1 copper for Efreeti's Key, at 75 charisma.
 

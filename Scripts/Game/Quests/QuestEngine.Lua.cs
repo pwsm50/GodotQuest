@@ -156,45 +156,115 @@ internal sealed partial class QuestEngine
     internal DynValue ById(int id) => id == ClientThing.PlayerId ? _player : Wrap(_byId.GetValueOrDefault(id));
 
     /// <summary>Counts what scripts take and give back, so nothing a player hands over is lost.</summary>
-    /// <summary>What still lies on the table of a trade.</summary>
-    private static List<int> Laid(Table? trade)
-        => trade == null ? [] : Enumerable.Range(1, 4).Select(i => trade.Get("item" + i).UserData?.Object as ItemThing).Where(i => i is { Exists: true }).Select(i => i!.Item).ToList();
-
     private void WatchTrades()
     {
+        // The two checks of the emulator's library, "items.lua", are done here. Theirs lose pieces when more than one set or a piece too
+        // many is handed over, and keep everything that looks right, also what the set has already.
         var items = Require("items").Table;
         foreach (string check in new[] { "check_turn_in", "count_handed_item" })
         {
-            var original = items.Get(check);
-            items[check] = Command((context, a) =>
+            items[check] = Command((_, a) =>
             {
                 _checks++;
                 if (Rehearses) return Rehearsed(check, a);
-                // The original sets items aside even when the set is not complete, and several tries in a row
-                // would set the same item aside again.
-                var kept = a.Creature(0)?.Kept;
-                int before = kept?.Count ?? 0;
-                var laid = check == "count_handed_item" ? Laid(a.Table(1)) : [];
-                var result = context.Call(original, Rest(a));
-                if (laid.Count > 0)
-                {
-                    var left = laid.ToList();
-                    foreach (int item in Laid(a.Table(1)).Concat(kept?.Skip(before) ?? [])) left.Remove(item);
-                    _counted.AddRange(left);
-                }
-                if (kept != null && check == "check_turn_in" && !result.CastToBool() && kept.Count > before) kept.RemoveRange(before, kept.Count - before);
-                if (check == "check_turn_in" && result.CastToBool()) _accepted = true;
-                return result;
+                if (a.Creature(0) is not { } life || a.Table(1) is not { } trade) return check == "check_turn_in" ? DynValue.False : DynValue.NewNumber(0);
+                return check == "check_turn_in" ? DynValue.NewBoolean(TurnIn(life.Npc, trade, a)) : DynValue.NewNumber(CountIn(life.Npc, trade, a));
             });
         }
         var give = items.Get("return_items");
         items["return_items"] = Command((context, a) =>
         {
+            // Whatever is still on the table after this goes back to the player.
+            if (a.Creature(0) is { } life) SetAside(life.Npc, a.Table(2));
             var result = context.Call(give, Rest(a));
             _returned = true;
             _refused |= result.CastToBool();
             return result;
         });
+    }
+
+    private static ItemThing? OnTable(Table trade, int slot) => trade.Get("item" + slot).UserData?.Object is ItemThing { Exists: true } item ? item : null;
+
+    private void TakeFrom(Table trade, int slot) => trade["item" + slot] = DynValue.Nil;
+
+    /// <summary>What the creature says for each piece while more are missing.</summary>
+    private void Urge(SpawnedNpc npc, LuaArgs a, int text)
+    {
+        if (!a.Missing(text)) World.Speak(npc, a.Text(text), Speech.Say);
+        else if (!a.Missing(text + 1)) World.Speak(npc, a.Text(text + 1), Speech.Emote);
+        else return;
+        Answered = true;
+    }
+
+    /// <summary>
+    /// "check_turn_in": whether the set is complete, together with what the creature holds. Then it is used up.
+    /// Otherwise the pieces stay on the table, and <see cref="SetAside"/> keeps them if nothing else wants them.
+    /// </summary>
+    private bool TurnIn(SpawnedNpc npc, Table trade, LuaArgs a)
+    {
+        if (a.Table(2) is not { } set) return false;
+        // A script can say that a set has to come from one hand.
+        bool pools = a.Int(3, 1) != 0;
+        var wants = Enumerable.Range(1, 4).Select(i => (int)(set.Get("item" + i).CastToNumber() ?? 0)).Where(i => i > 0).GroupBy(i => i).ToDictionary(g => g.Key, g => g.Count());
+        int price = Coins(set), paid = Coins(trade);
+        var fits = Enumerable.Range(1, 4).Where(i => OnTable(trade, i) is { } item && wants.ContainsKey(item.Item)).ToList();
+        if (fits.Count == 0 && price == 0) return false;
+
+        int Held(int item) => pools && !_alone ? npc.Holding.Count(i => i == item) : 0;
+        int missing = wants.Sum(w => Math.Max(0, w.Value - Held(w.Key)));
+        for (int i = 0; i < fits.Count; i++) if (--missing != 0) Urge(npc, a, 4);
+        var use = wants.ToDictionary(w => w.Key, w => Math.Max(0, w.Value - Held(w.Key)));
+        if (use.Any(u => fits.Count(i => OnTable(trade, i)!.Item == u.Key) < u.Value) || paid < price)
+        {
+            if (pools) foreach (var (item, count) in wants) _wanted[item] = Math.Max(count, _wanted.GetValueOrDefault(item));
+            return false;
+        }
+        foreach (int i in fits)
+        {
+            int item = OnTable(trade, i)!.Item;
+            if (use[item] <= 0) continue;
+            use[item]--;
+            TakeFrom(trade, i);
+        }
+        if (pools && !_alone) foreach (var (item, count) in wants) for (int n = Math.Min(count, Held(item)); n > 0; n--) npc.Holding.Remove(item);
+        (trade["platinum"], trade["gold"], trade["silver"], trade["copper"]) = ((paid - price) / 1000, (paid - price) / 100 % 10, (paid - price) / 10 % 10, (paid - price) % 10);
+        return _accepted = true;
+    }
+
+    /// <summary>"count_handed_item": how many sets of so many pieces, of any of these kinds, are there with what the creature holds. They are used up.</summary>
+    private int CountIn(SpawnedNpc npc, Table trade, LuaArgs a)
+    {
+        var kinds = a.Table(2)?.Values.Select(v => (int)(v.CastToNumber() ?? 0)).Where(i => i > 0).ToHashSet() ?? [];
+        int pieces = Math.Max(1, a.Int(3, 1));
+        var fits = Enumerable.Range(1, 4).Where(i => OnTable(trade, i) is { } item && kinds.Contains(item.Item)).ToList();
+        if (fits.Count == 0) return 0;
+        var held = pieces > 1 && !_alone ? npc.Holding.Where(kinds.Contains).Take(pieces - 1).ToList() : [];
+        if (pieces > 1) for (int i = 1; i <= fits.Count; i++) if (held.Count + i < pieces) Urge(npc, a, 4);
+        int sets = (held.Count + fits.Count) / pieces;
+        // An incomplete set is kept, and what is too many for whole ones stays on the table.
+        int take = sets == 0 ? fits.Count : sets * pieces - held.Count;
+        foreach (int i in fits.Take(take))
+        {
+            int item = OnTable(trade, i)!.Item;
+            TakeFrom(trade, i);
+            (sets == 0 ? npc.Holding : _counted).Add(item);
+            if (sets == 0) _kept.Add(item);
+        }
+        if (sets > 0) foreach (int item in held) npc.Holding.Remove(item);
+        return sets;
+    }
+
+    /// <summary>Keeps what is on the table and still missing in a set that the script looked for. Not after a trade was made: then the rest goes back.</summary>
+    private void SetAside(SpawnedNpc npc, Table? trade)
+    {
+        if (trade == null || _accepted || _gifts > 0 || _counted.Count > 0) return;
+        for (int i = 1; i <= 4; i++)
+        {
+            if (OnTable(trade, i) is not { } thing || npc.Holding.Count(h => h == thing.Item) >= _wanted.GetValueOrDefault(thing.Item)) continue;
+            npc.Holding.Add(thing.Item);
+            _kept.Add(thing.Item);
+            TakeFrom(trade, i);
+        }
     }
 
     private static DynValue[] Rest(LuaArgs a) => Enumerable.Range(0, a.Count).Select(i => a[i]).ToArray();

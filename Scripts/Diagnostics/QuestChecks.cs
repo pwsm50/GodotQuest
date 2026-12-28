@@ -272,12 +272,14 @@ internal static class QuestChecks
         priestEngine.Trade(priest, [18700], 0);
         Check(priestStage.Discord == true, "the Priest of Discord takes the tome");
 
-        // Two bandit sashes for Dill Fireshine: one is not enough and comes back.
+        // Two bandit sashes for Dill Fireshine: of one alone he waits for the other, which anybody can bring.
         var (faydark, dillEngine, dill) = Meet("gfaydark", "Dill Fireshine");
         dillEngine.Trade(dill, [12108], 0);
-        Check(faydark.Pack.SequenceEqual([12108]) && faydark.Xp == 0, "one sash was not returned");
-        faydark.Pack.Clear();
-        bool taken = dillEngine.Trade(dill, [12108, 12108], 0);
+        Check(faydark.Pack.Count == 0 && dill.Holding.SequenceEqual([12108]) && faydark.Xp == 0, "one sash was not kept");
+        bool taken = dillEngine.Trade(dill, [12108, 12108], 0, alone: true);
+        Check(dill.Holding.SequenceEqual([12108]), "two sashes used up the one from before");
+        dillEngine.Trade(dill, [12108], 0);
+        Check(dill.Holding.Count == 0, "the second sash did not complete the set");
         Check(taken && !faydark.Pack.Contains(12108) && faydark.Xp > 0, $"two sashes gave {faydark.Xp} experience");
         Check(faydark.Moved.Count > 0, "no faction moved");
 
@@ -289,10 +291,10 @@ internal static class QuestChecks
         // The Journeyman's Boots, and the wrong amount of money.
         var (rathe, hastenEngine, hasten) = Meet("rathemtn", "Hasten Bootstrutter");
         hastenEngine.Trade(hasten, [12268, 7100], 1000);
-        Check(rathe.Pack.Order().SequenceEqual([7100, 12268]) && rathe.Copper == 1000, "too little money for the boots was not returned");
-        rathe.Pack.Clear();
+        Check(rathe.Pack.Count == 0 && hasten.Holding.Order().SequenceEqual([7100, 12268]) && rathe.Copper == 1000, "too little money for the boots was not returned, or the rest not kept");
         rathe.Copper = 0;
-        hastenEngine.Trade(hasten, [12268, 7100], 325000);
+        hastenEngine.Trade(hasten, [], 325000);
+        Check(hasten.Holding.Count == 0, "the boots left something with Hasten");
         Check(rathe.Pack.SequenceEqual([2300]) && rathe.Copper == 0, $"the boots: {string.Join(",", rathe.Pack)} and {rathe.Copper} copper");
 
         // Everyone's note is for someone in or beside the city where they begin.

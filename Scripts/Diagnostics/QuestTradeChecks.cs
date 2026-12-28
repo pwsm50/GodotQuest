@@ -47,14 +47,16 @@ internal static class QuestTradeChecks
             var errors = new ConcurrentBag<string>();
             var rows = new ConcurrentBag<Row>();
             var zones = ZonePopulation.Codes.Append("gfaydark").Distinct().Where(z => ZoneExits.Era(z) <= Expansions.Open).ToList();
+            shared = 0;
             Parallel.ForEach(zones, zone => TryZone(zone, rows, errors));
             if (parts.Length > 1) File.WriteAllLines(parts[1], rows.OrderBy(r => r.Zone, StringComparer.Ordinal).ThenBy(r => r.Type).Select(r => JsonSerializer.Serialize(r)));
-            GD.Print($"QUESTS {rows.Count(r => r.Wants.Length + r.Copper > 0)} trades made in {zones.Count} zones, {rows.Count(r => r.Wants.Length + r.Copper == 0)} gifts for mere words");
+            GD.Print($"QUESTS {rows.Count(r => r.Wants.Length + r.Copper > 0)} trades made in {zones.Count} zones, {rows.Count(r => r.Wants.Length + r.Copper == 0)} gifts for mere words, {shared} sets brought by two players");
             return QuestChecks.Report("trades", errors.Where(e => !Harmless.Any(e.StartsWith)).Order().ToList()) == 0;
         }
         finally { Expansions.Set(before); }
     }
 
+    private static int shared;
     private const int Mint = 20000;
 
     /// <summary>
@@ -197,7 +199,7 @@ internal static class QuestTradeChecks
                     errors.Add($"{name} gives {List([item])} back with the reward {List(gives)}");
                 if (offer.Rewards && offer.Gives.Count > 0 && gives.Count == 0 && coin == 0) errors.Add($"{name} should give {List(promised)} for {List(whole)} and gives nothing");
 
-                // One piece short, or a copper short: all of it comes back, and nothing else.
+                // One piece short, or a copper short: the creature keeps what the set needs, all else comes back, and nothing is given for it.
                 if (whole.Length > 1)
                     foreach (int skip in whole.Distinct())
                     {
@@ -205,6 +207,20 @@ internal static class QuestTradeChecks
                         part.Remove(skip);
                         Try(who, part, offer.Copper);
                         Fair(part, offer.Copper, $"{name} without {List([skip])}");
+                        if (stage.Copper != offer.Copper || asked.Values.Any(o => Fits(o.Offer, part))) continue;
+                        if (!offer.Pools && offer.Wants.Length > 1 && npc.Holding.Count > 0 && !asked.Values.Any(o => o.Offer.Pools)) errors.Add($"{name} wants it from one hand and keeps {List(npc.Holding)}");
+                        if (npc.Holding.Count == 0) continue;
+                        Interlocked.Increment(ref shared);
+                        // Somebody else brings the last piece, and gets what one player gets for all of it.
+                        stage.Pack.Clear(); stage.Said.Clear(); stage.Moved.Clear(); stage.Spells.Clear(); stage.Bound.Clear();
+                        (stage.Copper, stage.Xp, stage.Went, stage.Percent) = (0, 0, 0, 0);
+                        stage.Memory.Marks.Clear(); stage.Memory.Zones.Clear(); stage.Memory.Keys.Clear();
+                        var held = npc.Holding.ToList();
+                        var rest = whole.ToList();
+                        foreach (int item in held) rest.Remove(item);
+                        engine.Trade(npc, rest, offer.Copper);
+                        if (!stage.Pack.Order().SequenceEqual(gives.Order()) || stage.Copper != coin || npc.Holding.Count > 0)
+                            errors.Add($"{name}: one brings {List(held)}, another {List(rest)}: gives {List(stage.Pack)} and {stage.Copper} copper instead of {List(gives)} and {coin}, holds {List(npc.Holding)}");
                     }
                 if (offer.Copper > 0 && whole.Length > 0) { Try(who, whole, offer.Copper - 1); Fair(whole, offer.Copper - 1, $"{name} with a copper too little"); }
                 // Something it has no use for on top.
@@ -220,8 +236,8 @@ internal static class QuestTradeChecks
                 {
                     var many = Enumerable.Range(0, n).Select(i => whole[i % whole.Length]).ToList();
                     Try(who, many, offer.Copper);
-                    int sets = 0, spare = stage.Pack.Count(i => whole.Contains(i) && !promised.Contains(i));
-                    if (gives.Count > 0) sets = (stage.Pack.Count - spare) / gives.Count;
+                    int sets = 0, spare = stage.Pack.Count(i => whole.Contains(i) && !promised.Contains(i)) + npc.Holding.Count;
+                    if (gives.Count > 0) sets = (stage.Pack.Count - spare + npc.Holding.Count) / gives.Count;
                     else if (coin > 0) sets = stage.Copper / coin;
                     else sets = (n - spare) / whole.Length;
                     if (promised.Overlaps(whole)) continue;
@@ -231,10 +247,10 @@ internal static class QuestTradeChecks
 
                 void Fair(IReadOnlyList<int> gave, int paid, string what)
                 {
-                    var (back, had) = (stage.Pack.Order().ToList(), gave.Order().ToList());
+                    var (back, had) = (stage.Pack.Concat(npc.Holding).Order().ToList(), gave.Order().ToList());
                     // Part of one trade can be the whole of another.
                     if (asked.Values.Any(o => Fits(o.Offer, gave))) return;
-                    if (!back.SequenceEqual(had)) errors.Add($"{what}: got {List(gave)}, gave {List(back)}");
+                    if (!back.SequenceEqual(had)) errors.Add($"{what}: got {List(gave)}, gave back or kept {List(back)}");
                     if (stage.Copper != paid) errors.Add($"{what}: got {paid} copper, gave {stage.Copper}");
                     if (stage.Xp > 0) errors.Add($"{what}: gave {stage.Xp} experience");
                 }

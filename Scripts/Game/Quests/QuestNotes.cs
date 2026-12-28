@@ -39,10 +39,12 @@ public sealed class QuestRecord
 
     internal static string NameOf(int item) => DroppedItems.FindId(item) is { } id && ItemDatabase.Get(id) is { } def ? def.Name : "Item " + item;
 
-    internal static string List(Exchange e)
+    internal static string List(Exchange e) => List(e, []);
+    /// <summary>What it takes, without what the creature holds already.</summary>
+    internal static string List(Exchange e, IReadOnlyList<int> holding)
     {
         var parts = e.AnyOf ? [string.Join(" or ", e.Wants.Select(NameOf).Distinct())]
-            : e.Wants.GroupBy(NameOf).Select(g => g.Count() > 1 ? $"{g.Count()} {g.Key}" : g.Key).ToList();
+            : e.Missing(holding).GroupBy(NameOf).Select(g => g.Count() > 1 ? $"{g.Count()} {g.Key}" : g.Key).ToList();
         if (e.Copper > 0) parts.Add(Currency.Format(e.Copper));
         return string.Join(", ", parts);
     }

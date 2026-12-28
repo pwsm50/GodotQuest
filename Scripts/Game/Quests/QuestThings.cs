@@ -204,12 +204,13 @@ internal sealed class NpcThing(QuestEngine engine, Life life) : BodyThing(engine
             case "RemoveItem" or "SetNoQuestPause" or "NukeItem" or "MerchantOpenShop" or "MerchantCloseShop": return Done;
             case "ClearItemList": if (acts) World.Strip(Npc); return Done;
             case "CountLoot" or "GetItemIDAt": return Of(0);
-            case "AddQuestLoot": life.Kept.Add(a.Int(0)); return Done;
-            case "GetQuestLoot": return Of(life.Kept.Contains(a.Int(0)));
-            case "QuestLootCount": return Of(a.Int(0) == 0 ? 0 : life.Kept.Count(i => i == a.Int(0)));
+            case "AddQuestLoot": if (acts) Npc.Holding.Add(a.Int(0)); return Done;
+            // Only "return_items" asks, after everything that is kept has left the table.
+            case "GetQuestLoot": return Of(false);
+            case "QuestLootCount": return Of(a.Int(0) == 0 ? 0 : Npc.Holding.Count(i => i == a.Int(0)));
             case "HasRequiredQuestLoot":
-                return Of(Enumerable.Range(0, a.Count).Select(i => a.Int(i)).Where(i => i > 0).GroupBy(i => i).All(g => life.Kept.Count(k => k == g.Key) >= g.Count()));
-            case "DeleteQuestLoot": for (int i = 0; i < a.Count; i++) life.Kept.Remove(a.Int(i)); return Done;
+                return Of(Enumerable.Range(0, a.Count).Select(i => a.Int(i)).Where(i => i > 0).GroupBy(i => i).All(g => Npc.Holding.Count(k => k == g.Key) >= g.Count()));
+            case "DeleteQuestLoot": if (acts) for (int i = 0; i < a.Count; i++) Npc.Holding.Remove(a.Int(i)); return Done;
             case "GetPetLoot": return Of(false);
             case "AddPetLoot": return Done;
 

@@ -55,4 +55,6 @@ internal enum Deed : byte
     Done,
     /// <summary>They turn to Discord or back to Order.</summary>
     FollowDiscord,
+    /// <summary>The creature keeps these until somebody brings the rest.</summary>
+    Keep,
 }

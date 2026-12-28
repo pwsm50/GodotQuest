@@ -37,17 +37,10 @@ public partial class GameplaySession
         _world.WorldRoot.AddChild(Platforms);
     }
 
-    /// <summary>Gives the item under the pointer to a creature that trades for it, as in EverQuest.</summary>
+    /// <summary>The item under the pointer goes into the window for giving things to this creature.</summary>
     internal bool HandOver(SpawnedNpc npc)
     {
-        if (Sheet.CarriedId is not { } carried || !npc.IsAlive) return false;
-        DialogOptionDef? trade = SkyPlatforms.Tokens.Where(t => ItemId(t) == carried).Select(t => Content.TradeFor(npc, t)).FirstOrDefault(t => t != null);
-        if (trade == null) return HandCarried(npc, carried);
-        SelectTarget(npc);
-        if (!InTalkRange(npc)) ShowMessage($"Move closer to {npc.Name} first.");
-        else if (_combatMobs.TryGetValue(npc.Def.Id, out var mob) && mob.Aggroed) ShowMessage($"{npc.Name} is fighting.");
-        else if (!Content.Trade(npc, trade)) ShowMessage($"You already have {ItemDatabase.Get(ItemId(trade.Gives))!.Name}.");
-        return true;
+        return Sheet.IsCarrying && OpenGive(npc);
     }
 
     private void ClickPlatform(Vector2 screen)
