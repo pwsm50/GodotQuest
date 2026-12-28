@@ -24,7 +24,7 @@ internal static class GearSlotChecks
         float haste=warrior.HastePct;
         check(warrior.Equip(shield.Id) && warrior.GetEquippedItem(EquipSlot.OffHand)==shield && warrior.ArmorClass==ac+shield.Ac && shield.Ac>0,"a shield goes in the off hand and adds its armor");
         check(warrior.Equip(cloak.Id) && warrior.ArmorClass>=ac+shield.Ac+cloak.Ac && cloak.Ac>0 && warrior.HastePct>haste,"a cloak goes on the back and adds armor and haste");
-        check(warrior.GetAttributeLines().First(l=>l.Key=="AC").Tooltip.Contains(cloak.Name),"the armor tooltip names the cloak");
+        check(warrior.GetAttributeLines().First(l=>l.Key=="AC").Parts.Any(p=>p.Source==cloak.Name),"the armor tooltip names the cloak");
         warrior.Unequip(EquipSlot.Back);
         check(warrior.ArmorClass==ac+shield.Ac && warrior.HastePct==haste,"taking it off removes them");
         check(!warrior.Equip(greatsword.Id),"a two-handed weapon needs an empty off hand");
