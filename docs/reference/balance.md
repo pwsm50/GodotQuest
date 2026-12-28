@@ -85,7 +85,12 @@ Test raids of 23 in best gear beat Lord Nagafen, Cazic Thule and Trakanon, and 4
 
 Tried with those formulas, solo fights below full level get safer from 50 on, casters below 20 have to rest, and groups win a little more at 60 and 65. Group A still loses everything at 50 in medium gear, and equal fights alone stay lost from 50 on. Player armor absorbs more than in EverQuest on purpose, so fighters would then last longer than they did there.
 
-**Creatures below the player's level.** Their chance to hit falls by 3 points for each level, down to 20%. A level 45 creature does about 2 damage a second to a level 60 warrior. In EverQuest the chance falls much more slowly. That is from memory, not from a source.
+**Creatures below the player's level.** Their chance to hit is 58% at the player's level and falls by 3 points for each level below it, down to 20%. A level 45 creature does about 2 damage a second to a level 60 warrior. This is a guess of the prototype, and it is probably too low:
+
+- A level 66 druid [measured in December 2004](https://thedruidsgrove.org/archive/eq/t-2612.html) that a mist panther, level 60 according to the same thread, hit with 54% of 770 claws, with all ranks of Combat Agility and Lightning Reflexes and one of a later ability. The game gives such a creature about 32%.
+- In EverQuest the level does not count by itself. The attacker's accuracy meets the defender's avoidance, `Defense*400/225` plus a part from agility ([one description](https://rexaraven.com/everquest/how-stuff-works-armor-class/)). So the fall should be slower.
+
+It stays as it is until the other half is known: a creature's accuracy at each level, and how the two decide a hit. The Al'Kabor Project wiki has a page named Calculating NPC Offense and To-Hit, but it turns automated readers away. Whoever opens it in a browser can settle this.
 
 ## Run it again
 
