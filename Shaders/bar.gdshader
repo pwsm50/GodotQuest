@@ -40,6 +40,8 @@ float noise(vec2 p) {
 }
 
 float cloud(vec2 p) {
+	// Bent by a second noise, or the squares behind it show on tall bars.
+	p += 1.3 * vec2(noise(p * 0.8 + 11.7), noise(p * 0.8 + 37.1));
 	float n = noise(p) * 0.68 + noise(p * 2.1 + 7.3) * 0.32;
 	return clamp((n - 0.5) * 2.4 + 0.5, 0.0, 1.0);
 }
