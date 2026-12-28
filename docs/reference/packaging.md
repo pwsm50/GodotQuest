@@ -49,3 +49,5 @@
 `CAMP_CHECK_FOLDER_ONLY=1` with `--self-test`.
 
 To try the server of an installed game without a question from the Windows firewall, set `CAMP_CHECK_LOCAL_SERVER=1`. Then only this computer reaches it.
+
+`CAMP_CHECK_FIRST_LAUNCH=<folder with prepared files>` plays the first launch in an installed game and ends with 0 when the menu came up. Set `APPDATA` and `CAMPCHECK_EQ_ASSETS` to empty folders with it, so that nobody's settings are touched.
