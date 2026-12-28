@@ -1056,7 +1056,7 @@ public sealed partial class CombatEngine
 
     // ------------------------------------------------------------------------------------------------ damage / death
 
-    private void DamageMob(CombatMob mob, int amount, string source, string kind = "Damage", bool melee = false)
+    internal void DamageMob(CombatMob mob, int amount, string source, string kind = "Damage", bool melee = false)
     {
         if (mob == null || !mob.IsAlive || amount <= 0) return;
         mob.HitsWhileCasting++;

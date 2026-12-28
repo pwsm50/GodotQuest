@@ -98,6 +98,7 @@ Run with `--self-test`. The `CAMP_CHECK_FEEL_ONLY` variable selects the part, so
 | `swim` | 3D chase, surface limit, shore (`--zone butcher`, needs a current bake) |
 | `fall` | Two long falls: speed, shaking on screen, and the falling clip of every playable race. Take the shaking with a display |
 | `click` | How long a click on each kind of creature holds the game up, in the `--zone` given. Take the times with a display and `CAMP_CHECK_OFFSCREEN=full` |
+| `kill` | How long a kill holds the game up, by `/kill` and by a blow, with and without a lot of unclaimed loot, in the `--zone` given. Take the times with a display and `CAMP_CHECK_OFFSCREEN=full` |
 | `fx` | Saves a picture for each kind of particle sheet. Needs a display |
 
 Range, facing and guard credit also run in `CAMP_CHECK_COMBAT_ONLY`.
