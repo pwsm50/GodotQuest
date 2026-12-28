@@ -14,8 +14,8 @@ internal sealed partial class AlternateWindow : CanvasLayer
 
     private readonly CharacterState _actor;
     private readonly Func<bool> _debug;
-    private readonly Label _badge, _share, _progress, _name, _info, _why;
-    private readonly ColorRect _bar;
+    private readonly Label _badge, _share, _name, _info, _why;
+    private readonly Gauge _bar;
     private readonly VBoxContainer _list, _facts;
     private readonly ScrollContainer _scroll;
     private readonly Button _buy;
@@ -24,7 +24,6 @@ internal sealed partial class AlternateWindow : CanvasLayer
     private AaTab _tab = AaTab.General;
     private int _chosen;
     private string _shown = "";
-    private const int BarWidth = 700;
 
     internal Button BuyForTest => _buy;
 
@@ -38,9 +37,7 @@ internal sealed partial class AlternateWindow : CanvasLayer
         Btn(p, "−", 354, 180, 56, 52, () => Share(-1), size: 28);
         _share = Txt(p, "", 414, 180, 100, 52, 25, Gold, align: Center, bold: true);
         Btn(p, "+", 518, 180, 56, 52, () => Share(1), size: 28);
-        Box(p, 622, 192, BarWidth + 8, 28, "0a0c12", "302a22", 10);
-        _bar = At(p, new ColorRect { Color = new Color("8a6a2c"), MouseFilter = Control.MouseFilterEnum.Ignore }, 626, 196, 0, 20);
-        _progress = Txt(p, "", 626, 190, BarWidth, 32, 20, White, align: Center);
+        _bar = At(p, new Gauge(GaugeKind.Points, 20), 622, 190, 708, 32);
         _tabs = Tabs.Select((t, i) => Btn(p, t.Name, 48 + i * 266, 250, 256, 56, () => Open(t.Tab), size: 22)).ToArray();
         Box(p, 48, 322, 660, 642);
         _scroll = Scroll(p, 62, 336, 632, 614, out _list, 4);
@@ -91,9 +88,9 @@ internal sealed partial class AlternateWindow : CanvasLayer
         _badge.Text = $"{alternate.Unspent} to spend   •   {alternate.Spent} spent";
         _share.Text = $"{alternate.Percent}%";
         float part = (float)alternate.Xp / AlternateAdvancement.XpPerPoint;
-        _bar.Size = new Vector2(BarWidth * part, 20);
-        _progress.Text = !alternate.IsOpen ? $"Needs {Expansions.Names[Expansions.Luclin]}" : _actor.Level < AlternateAdvancement.FirstLevel ? $"From level {AlternateAdvancement.FirstLevel}"
-            : alternate.Unspent >= AlternateAdvancement.MostUnspent ? $"{AlternateAdvancement.MostUnspent} points are the most you can keep" : $"{part * 100f:0.0}% of the next point";
+        _bar.Value = part;
+        _bar.Write(middle: !alternate.IsOpen ? $"Needs {Expansions.Names[Expansions.Luclin]}" : _actor.Level < AlternateAdvancement.FirstLevel ? $"From level {AlternateAdvancement.FirstLevel}"
+            : alternate.Unspent >= AlternateAdvancement.MostUnspent ? $"{AlternateAdvancement.MostUnspent} points are the most you can keep" : $"{part * 100f:0.0}% of the next point");
         for (int i = 0; i < Tabs.Length; i++)
         {
             Mark(_tabs[i], Tabs[i].Tab == _tab);

@@ -498,6 +498,7 @@ public partial class EscapeMenuUI : CanvasLayer
         tab.AddChild(_shadowsToggle);
 
         AddTextureRow(tab);
+        AddBarRow(tab);
 
         _lightShadowsSlider = AddSliderRow(tab, "Light Shadows", "How many fires, lamps, torches and lightstones throw shadows at once, the nearest first. Lower is faster.",
             0, GameSettings.MaxLightShadows, 1, v => v < 1 ? "Off" : $"{v:0}", v => { _settings.LightShadows = (int)Math.Round(v); CommitSettings(); }, out _);
@@ -662,6 +663,40 @@ public partial class EscapeMenuUI : CanvasLayer
             if (_syncing) return;
             _settings.TextureLook = (CampCheck.World.TextureLook)(int)index;
             _texturesNote.Text = TextureNotes[(int)index].Note;
+            CommitSettings();
+        };
+    }
+
+    private OptionButton _barLooks = null!;
+    internal OptionButton BarLooksForTest => _barLooks;
+
+    // In the order of GaugeLook.
+    private static readonly string[] BarLookNames = ["Polished glass", "Gold frame", "Living liquid", "Carved stone", "Slim and slanted", "Plain"];
+
+    private void AddBarRow(VBoxContainer tab)
+    {
+        var row = new HBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+        row.AddThemeConstantOverride("separation", 14);
+        var name = UiKit.Label("Bars", 21, UiKit.Text, false);
+        name.CustomMinimumSize = new Vector2(250, 0);
+        row.AddChild(name);
+        _barLooks = new OptionButton { CustomMinimumSize = new Vector2(260, 46), FocusMode = Control.FocusModeEnum.None, TooltipText = "How health, mana, experience, casting and every other bar is drawn." };
+        foreach (string look in BarLookNames) _barLooks.AddItem(look);
+        row.AddChild(_barLooks);
+        // Samples, because the menu may hide the real bars.
+        foreach (var (kind, part, text) in new[] { (GaugeKind.Health, .7, "HP"), (GaugeKind.Mana, .45, "Mana") })
+        {
+            var sample = UiKit.Progress(kind, 20, 280);
+            sample.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
+            sample.Value = part * 100;
+            sample.Write(text, right: $"{part * 1000:0} / 1000");
+            row.AddChild(sample);
+        }
+        tab.AddChild(row);
+        _barLooks.ItemSelected += index =>
+        {
+            if (_syncing) return;
+            _settings.BarLook = (GaugeLook)(int)index;
             CommitSettings();
         };
     }
@@ -929,6 +964,7 @@ public partial class EscapeMenuUI : CanvasLayer
         _shadowsToggle.ButtonPressed = _settings.Shadows;
         _textures.Select((int)_settings.TextureLook);
         _texturesNote.Text = TextureNotes[(int)_settings.TextureLook].Note;
+        _barLooks.Select((int)_settings.BarLook);
         _showFpsToggle.ButtonPressed = _settings.ShowFps;
         _renderScaleSlider.Value = _settings.RenderScalePercent;
         _fovSlider.Value = _settings.FovDegrees;

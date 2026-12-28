@@ -75,6 +75,8 @@ public sealed class GameSettings
     internal void SetAsks(Question kind, bool on) { if (on) _neverAsk.Remove(kind); else _neverAsk.Add(kind); }
     /// <summary>How the pictures on bodies, gear and the world are drawn.</summary>
     public TextureLook TextureLook { get; set; } = TextureLook.Redrawn;
+    /// <summary>How health, mana, experience and every other bar is drawn.</summary>
+    public GaugeLook BarLook { get; set; } = Gauge.DefaultLook;
     /// <summary>Ask before an item is dropped on the ground.</summary>
     internal bool ConfirmDrop { get => Asks(Question.DropItem); set => SetAsks(Question.DropItem, value); }
     /// <summary>Words such as DOT behind the numbers over heads. Without them the color tells the kind.</summary>
@@ -279,6 +281,7 @@ public sealed class GameSettings
             // The name of the only switch there was until December 2026.
             if (!config.GetValue(Section, "confirm_drop", true).AsBool()) ConfirmDrop = false;
             TextureLook = (TextureLook)Math.Clamp(config.GetValue(Section, "texture_look", 0).AsInt32(), 0, 4);
+            BarLook = (GaugeLook)Math.Clamp(config.GetValue(Section, "bar_look", (int)Gauge.DefaultLook).AsInt32(), 0, (int)GaugeLook.Plain);
             CombatTextLabels = config.GetValue(Section, "combat_text_labels", false).AsBool();
             FirstPerson = config.GetValue(Section, "first_person", false).AsBool();
             TurnRadius = config.GetValue(Section, "turn_radius", CampCheck.Player.PlayerController.DefaultTurnRadius).AsInt32();
@@ -323,6 +326,7 @@ public sealed class GameSettings
             config.SetValue(Section, "hidden_corpses", (int)HiddenCorpses);
             config.SetValue(Section, "never_ask", string.Join(',', _neverAsk));
             config.SetValue(Section, "texture_look", (int)TextureLook);
+            config.SetValue(Section, "bar_look", (int)BarLook);
             config.SetValue(Section, "combat_text_labels", CombatTextLabels);
             config.SetValue(Section, "first_person", FirstPerson);
             config.SetValue(Section, "turn_radius", TurnRadius);
@@ -359,6 +363,7 @@ public sealed class GameSettings
         try
         {
             WorldTextures.Look = TextureLook;
+            Gauge.Look = BarLook;
             Engine.MaxFps = MaxFps;
             if (Engine.GetMainLoop() is SceneTree tree && tree.Root != null)
             {
@@ -416,6 +421,7 @@ public sealed class GameSettings
         ViewDistanceMeters = DefaultViewDistanceMeters;
         BrightnessPercent = DefaultBrightnessPercent;
         TextureLook = TextureLook.Redrawn;
+        BarLook = Gauge.DefaultLook;
         UiScalePercent = DefaultUiScalePercent;
         ChatTextSize = DefaultChatTextSize;
         ShowFps = DefaultShowFps;

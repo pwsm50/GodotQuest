@@ -1,5 +1,10 @@
 # EverQuest changelog
 
+## Unreleased — Five new looks for the bars
+
+- Health, mana, casting, experience, loading and every other bar come in five new looks: polished glass, gold frame, living liquid, carved stone, and slim and slanted. Choose one under Escape, Graphics, Bars. Gold frame is the first one, and Plain brings the old bars back.
+- Lost health stays pale for a moment before it drains, and health under a quarter pulses.
+
 ## Unreleased — No more frozen others after a stall
 
 - When a player's game stood still for a moment on a server, for example while a zone loaded, the server took the connection for a slow one. For a while it then sent that player no movement of creatures or other players. It no longer does.
