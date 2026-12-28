@@ -25,6 +25,7 @@ internal sealed class IconChoices
     internal IReadOnlyDictionary<string,IconChoice> Items=>_items;
 
     internal static string DefaultPath=>System.Environment.GetEnvironmentVariable("CAMPCHECK_ICON_CHOICES") is {Length:>0} path ? path :
+        CampCheck.Game.UserFolder.Test!=null ? CampCheck.Game.UserFolder.File("icon-choices.json") :
         Path.Combine(System.Environment.GetFolderPath(System.Environment.SpecialFolder.ApplicationData),"CampCheck","icon-choices.json");
 
     internal IconChoices(string path)

@@ -274,8 +274,9 @@ public sealed class CharacterSave
     }
 
     /// <summary>Checks keep their characters and worlds here, away from the player's own.</summary>
-    internal static string? TestFolder { get; set; }
-    public static string DirectoryPath => TestFolder is { } test ? Path.Combine(test, "characters") : ProjectSettings.GlobalizePath("user://characters");
+    internal static string? TestFolder { get => _testFolder ?? UserFolder.Test; set => _testFolder = value; }
+    private static string? _testFolder;
+    public static string DirectoryPath => TestFolder is { } test ? Path.Combine(test, "characters") : UserFolder.File("characters");
     /// <summary>A separate copy. Restoring a character shares its bags with the save.</summary>
     internal CharacterSave Copy() => JsonSerializer.Deserialize<CharacterSave>(JsonSerializer.Serialize(this))!;
 

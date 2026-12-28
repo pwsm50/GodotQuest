@@ -290,10 +290,12 @@ Use the defaults above for an official result; keep the 20 s sample. VSync-on ru
 ### Headless self-test (no GPU needed)
 
 ```powershell
-& $godot --headless --path . -- --self-test --mobs 500
+& $godot --headless --log-file "$env:TEMP\my-check.log" --path . -- --self-test --mobs 500
 ```
 
 It loads the last baked zone (or pass `--zone`, `--cache`, `--assets`) and checks: cache format and metadata, canonical zone scale, cell count, LOD nodes and triangle totals, stitched cell borders across LOD tiers, open-edge LOD outline retention, collision face count, map grid + uploaded map texture, texture decode count (0 fallbacks), mob count, far `MultiMesh` preallocation, near/far split, near `AnimationPlayer` playback, a deterministic 180-tick simulation comparison, live simulation ticking, HUD minimap/world-map toggle, the player controller (spawn settles on collision, WASD run, facing matches run direction, jump/land, 0.30 m step-up, fall rescue, Shift walk, camera follow and map marker), and a few pumped frames through `session.Process`. It then runs the character/item/combat/world-content self-checks and a full headless gameplay session with a Human Cleric draft: main menu draft, guild-hall spawn, 12 registered UI edit panels, Tab targeting + ring, H dialog + options-left, quest accept/kill/turn-in rewards, journal, character sheet, Escape options/debug level/gear, action bar, and a vendor scroll purchase.
+
+Checks have a folder of their own for everything that belongs to a player, in `%TEMP%\camp-check-runs`, and remove it at the end (`Scripts/Game/UserFolder.cs`). New code must take such paths from `UserFolder`, never from `user://`. The engine's log is opened before our code runs, so give every check one of its own: `--log-file "$env:TEMP\my-check.log"` before the `--`. On a computer where somebody plays, a check without it stops at once. Never run a check while somebody plays.
 
 Checks make no sound: `--self-test`, `--visual-test` and every run with a `CAMP_CHECK_` variable are silent, because somebody may be using the computer. `CAMP_CHECK_SOUND=1` brings the sound back.
 
@@ -321,7 +323,7 @@ Synthetic geometry only, no EverQuest data. Useful for CI or before your extract
 ```powershell
 python tools/dev/make_test_fixture.py "$env:TEMP\campcheck-fixture\assets"
 dotnet run --project tools/CampCheck.Converter -c Release -- --assets "$env:TEMP\campcheck-fixture\assets" --cache "$env:TEMP\campcheck-fixture\cache" --zone testzone --mob hum
-& $godot --headless --path . -- --self-test --zone testzone --cache "$env:TEMP\campcheck-fixture\cache" --assets "$env:TEMP\campcheck-fixture\assets" --mobs 500
+& $godot --headless --log-file "$env:TEMP\my-check.log" --path . -- --self-test --zone testzone --cache "$env:TEMP\campcheck-fixture\cache" --assets "$env:TEMP\campcheck-fixture\assets" --mobs 500
 ```
 
 ---

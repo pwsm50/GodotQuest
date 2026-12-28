@@ -130,7 +130,7 @@ public partial class GameplaySession
         _shownRace = race;
         _spellSize = 0f;
         if (race == 0) player.EndIllusion();
-        else if (IllusionLook(race) is var (look, size)) player.ShowIllusion(look, size);
+        else if (IllusionLook(race) is var (look, size)) player.ShowIllusion(look, size, ActorModels.HidesGear(IllusionBody(race, _draft.Gender)!.Value.Code));
         Equipment?.Refresh(Character);
         Actors.InvalidateMarker();
 

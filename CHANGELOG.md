@@ -1,5 +1,11 @@
 # EverQuest changelog
 
+## Unreleased — Checks leave the player's files alone
+
+- Every check plays in an empty folder of its own: characters, worlds, settings, window places, icon choices and logs. Until now, checks could change `settings.cfg` and wrote into the logs of a running game.
+- Where somebody plays, a check without a log of its own (`--log-file`) refuses to start.
+- Someone in the shape of a wolf, bear, imp or the like no longer shows robes and staffs.
+
 ## Unreleased — More shields and shapes are seen
 
 - Shields that also fit the back, such as the Shield of the Pack Slayer, are drawn in the hand, count as shields for Bash, and go to the hand first.

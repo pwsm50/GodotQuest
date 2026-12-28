@@ -624,15 +624,15 @@ public partial class EscapeMenuUI : CanvasLayer
         string savedPath = "";
         try
         {
-            DirAccess.MakeDirRecursiveAbsolute("user://diagnostics");
+            Directory.CreateDirectory(CampCheck.Game.UserFolder.File("diagnostics"));
             string fileName = $"diagnostics-{DateTime.UtcNow:yyyyMMdd-HHmmss}.txt";
-            string userRel = "user://diagnostics/" + fileName;
+            string userRel = CampCheck.Game.UserFolder.File("diagnostics/" + fileName);
             using (Godot.FileAccess? file = Godot.FileAccess.Open(userRel, Godot.FileAccess.ModeFlags.Write))
             {
                 if (file != null)
                 {
                     file.StoreString(text);
-                    savedPath = ProjectSettings.GlobalizePath(userRel);
+                    savedPath = userRel;
                 }
             }
         }

@@ -15,7 +15,7 @@ internal sealed class WorldSave
     public int PopulationRevision { get; set; }
     /// <summary>Set while the player is on a server, so that its zones stay apart from single player.</summary>
     internal static string? OnlineFolder { get; set; }
-    internal static string DirectoryPath => OnlineFolder ?? (CampCheck.Game.CharacterSave.TestFolder is { } test ? Path.Combine(test, "world") : ProjectSettings.GlobalizePath("user://world/zones"));
+    internal static string DirectoryPath => OnlineFolder ?? (CampCheck.Game.CharacterSave.TestFolder is { } test ? Path.Combine(test, "world") : CampCheck.Game.UserFolder.File("world/zones"));
     private static readonly JsonSerializerOptions Options = new()
     {
         DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingDefault,

@@ -9,7 +9,7 @@ namespace CampCheck.UI;
 /// </summary>
 public sealed class GameSettings
 {
-    public const string ConfigPath = "user://settings.cfg";
+    public static string ConfigPath => CampCheck.Game.UserFolder.File("settings.cfg");
     private const string Section = "settings";
 
     public const bool DefaultFullscreen = false;

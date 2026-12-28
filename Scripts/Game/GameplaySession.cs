@@ -186,7 +186,7 @@ public partial class GameplaySession : Node
         SpellBook = new SpellBookUI(Character);
         UiEdit = new UiEditController();
         Escape.DiagnosticsReportProvider = BuildDiagnosticsReport;
-        _logs = new ChatLog(ProjectSettings.GlobalizePath("user://logs"));
+        _logs = new ChatLog(UserFolder.File("logs"));
         Chat = new ChatUI();
         MacroEditor = new MacroWindow(Macros, Character);
         Loot = new LootLedger(Character,Combat,Content.Zone.ZoneCode);

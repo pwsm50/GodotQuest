@@ -85,11 +85,10 @@ public abstract partial class CampCheckApp
     /// <summary>A check plays in a temporary folder and takes it away again. CAMP_CHECK_KEEP=1 leaves it to look at.</summary>
     private static void ClearTestFolder()
     {
-        if (CharacterSave.TestFolder is not { } folder || System.Environment.GetEnvironmentVariable("CAMP_CHECK_KEEP") == "1") return;
-        string temp = Path.GetFullPath(Path.GetTempPath()), full = Path.GetFullPath(folder);
-        if (full.Length <= temp.Length || !full.StartsWith(temp, StringComparison.OrdinalIgnoreCase)) return;
-        try { if (Directory.Exists(full)) Directory.Delete(full, true); }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { GD.Print($"The test folder {full} could not be removed: {ex.Message}"); }
+        if (System.Environment.GetEnvironmentVariable("CAMP_CHECK_KEEP") == "1") return;
+        string temp = Path.GetFullPath(Path.GetTempPath());
+        foreach (string? folder in new[] { CharacterSave.TestFolder, UserFolder.Made })
+            if (folder != null && Path.GetFullPath(folder) is var full && full.Length > temp.Length && full.StartsWith(temp, StringComparison.OrdinalIgnoreCase)) UserFolder.Remove(full);
     }
 
     private bool _ending, _welcomed;
