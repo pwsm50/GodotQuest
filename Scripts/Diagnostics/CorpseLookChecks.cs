@@ -1,14 +1,17 @@
 using CampCheck.Game;
+using CampCheck.Game.Characters;
 using CampCheck.Game.Content;
 using CampCheck.Game.Items;
 using CampCheck.Net;
+using CampCheck.Player;
 using CampCheck.World;
 using Godot;
 
 namespace CampCheck.Diagnostics;
 
 /// <summary>
-/// Whether a corpse looks like the creature that died: armor of people, colors of bears and all others, and heads.
+/// Whether a corpse looks like the creature that died: armor of people, colors of bears and all others, and heads. The same for
+/// players and all they wear and hold.
 /// CAMP_CHECK_FEEL_ONLY=corpse with --zone. With a display it takes pictures of real kills instead of going
 /// through every look. CAMP_CHECK_CORPSE_PART=1/3 goes through a third of them.
 /// </summary>
@@ -87,6 +90,7 @@ internal static class CorpseLookChecks
             ("beasts", [("bea", 0), ("bea", 1), ("bea", 2), ("wol", 1), ("wol", 2), ("ske", 1), ("lim", 1)]),
         };
         Camera3D? camera = null;
+        if (capture != null) GameClock.SkipTo(12.5);
         if (capture != null)
         {
             foreach (var window in game.FindChildren("*", "CanvasLayer", true, false).OfType<CanvasLayer>()) window.Hide();
@@ -100,6 +104,8 @@ internal static class CorpseLookChecks
             camera.MakeCurrent();
         }
         game.Loot.Roll = _ => new(0, [new InventoryItem { Id = "silk_thread", Count = 1 }]);
+        // First, while nothing else lies there.
+        foreach (var (name, who) in Outfits()) await Players(name, who);
         foreach (var (name, who) in rows)
         {
             var there = who.Select(w => Of(w.Item1, w.Item2)).OfType<CreatureType>().ToArray();
@@ -136,7 +142,109 @@ internal static class CorpseLookChecks
             foreach (var npc in npcs) { game.Content.Vanish(npc); game.Actors.RemoveActor(npc.Id); }
             await Frames(3);
         }
+        await OwnDeath();
         camera?.QueueFree();
         return ok;
+
+        static string Hands(Node body) => string.Join(" ", NearMobTemplate.FindAll<BoneAttachment3D>(body)
+            .Where(a => a.GetChildCount() > 0 && a.GetChild(0).HasMeta("eq_code")).Select(a => $"{a.BoneName}:{a.GetChild(0).GetMeta("eq_code").AsString()}").Order());
+
+        // Players as others see them, standing and as the corpse that the server tells of.
+        async Task Players(string name, (RaceId Race, GenderId Gender, Dictionary<EquipSlot, ItemDef> Gear)[] who)
+        {
+            var standing = new List<SpawnedNpc>();
+            var graves = new List<PlayerCorpse>();
+            foreach (var (race, gender, gear) in who)
+            {
+                var at = spot + side * ((standing.Count - (who.Length - 1) / 2f) * 2.1f);
+                at = ground(at) ?? at;
+                var def = ClassicCharacterData.GetRace(race);
+                var grave = new PlayerCorpse
+                {
+                    Owner = "Somebody", Zone = world.ZoneCode, Model = def.ModelCode(gender), Height = def.HeightFeet, Face = 2, X = at.X, Y = at.Y, Z = at.Z, Yaw = MathF.Atan2(-way.X, -way.Z),
+                    Gear = gear.ToDictionary(g => g.Key, g => new InventoryItem { Id = g.Value.Id, Count = 1 }),
+                };
+                var npc = new SpawnedNpc
+                {
+                    Def = new NpcDef { Id = $"player_corpse_{made++}", Name = "Somebody", Kind = NpcKind.Npc, ModelCode = grave.Model, HeightFeet = grave.Height, MaxHp = 100, Face = 2 },
+                    CurrentHp = 100, IsPlayer = true, Gear = WornGear.Of(grave), WorldX = at.X, WorldY = at.Y, WorldZ = at.Z, Yaw = grave.Yaw,
+                };
+                game.Actors.SpawnActor(npc);
+                standing.Add(npc);
+                graves.Add(grave);
+            }
+            await Frames(3);
+            if (capture != null) await capture($"corpse-{name}-1-alive", .3);
+            for (int i = 0; i < standing.Count; i++)
+            {
+                var alive = game.Actors.BodyOf(standing[i].Id)!;
+                string look = Look(alive), hands = Hands(alive), armor = game.Actors.WornMeshes(standing[i].Id);
+                game.Actors.RemoveTestPlayer(standing[i].Id);
+                var c = graves[i];
+                using var wire = new MemoryStream();
+                new Grave(c.Id, c.Zone, c.Name, c.Model, c.Height, new(c.X, c.Y, c.Z), c.Yaw, true, WornGear.Of(c).Items, c.Face).Write(new BinaryWriter(wire));
+                wire.Position = 0;
+                var told = Grave.Read(new BinaryReader(wire)).Body;
+                wire.SetLength(0);
+                told.Write(new BinaryWriter(wire));
+                wire.Position = 0;
+                game.Actors.ShowBody(SharedBody.Read(new BinaryReader(wire)).What, true, "");
+                var body = game.Actors.CorpseOf(c.Id)!;
+                int held = c.Gear.Keys.Count(s => s is EquipSlot.MainHand or EquipSlot.OffHand);
+                Check(Look(body) == look && Hands(body) == hands && hands.Split(' ', StringSplitOptions.RemoveEmptyEntries).Length == held, $"another player's corpse, {c.Model}, shows all it wore: {armor}; {hands}");
+                if (capture != null) continue;
+                // One's own, and bare once everything is taken.
+                game.Actors.RemoveCorpse(c.Id);
+                game.Actors.ShowCorpse(c, true);
+                Check(Look(game.Actors.CorpseOf(c.Id)!) == look && Hands(game.Actors.CorpseOf(c.Id)!) == hands, $"and so does one's own, {c.Model}");
+                game.Actors.RemoveCorpse(c.Id);
+                c.Gear.Clear();
+                game.Actors.ShowCorpse(c, true);
+                Check(Look(game.Actors.CorpseOf(c.Id)!) != look && Hands(game.Actors.CorpseOf(c.Id)!) == "", $"an emptied one is bare, {c.Model}");
+            }
+            if (capture != null) await capture($"corpse-{name}-3-dead", .5);
+            foreach (var c in graves) game.Actors.RemoveCorpse(c.Id);
+            await Frames(3);
+        }
+
+        // The whole way: the player dies, takes some of it back, and the corpse shows the rest.
+        async Task OwnDeath()
+        {
+            var hero = game.Character;
+            hero.SetEquipmentSet(GearTier.Starter);
+            string worn = WornGear.Of(hero).Items;
+            hero.DebugUnkillable = false;
+            hero.TakeDamage(1_000_000);
+            for (int i = 0; i < 600 && game.Graves.All.Count == 0; i++) await Frames(1);
+            var grave = game.Graves.All.Single();
+            Check(worn.Any(char.IsLetter) && WornGear.Of(grave).Items == worn && Hands(game.Actors.CorpseOf(grave.Id)!) != "", $"the player's corpse has on what they died in: {worn}");
+            var read = System.Text.Json.JsonSerializer.Deserialize<PlayerCorpse>(System.Text.Json.JsonSerializer.Serialize(grave))!;
+            Check(WornGear.Of(read) == WornGear.Of(grave), "also after loading");
+            string before = Look(game.Actors.CorpseOf(grave.Id)!);
+            // Only the weapon is taken, as when the bags are full.
+            grave.Gear.Remove(EquipSlot.MainHand);
+            game.Graves.Move(grave, grave.X, grave.Y, grave.Z);
+            Check(Hands(game.Actors.CorpseOf(grave.Id)!) == "" && Look(game.Actors.CorpseOf(grave.Id)!) != before, "what is taken no longer shows");
+        }
+    }
+
+    /// <summary>Races in leather, chain, plate, robes and Velious armor, with helmets, weapons and shields.</summary>
+    private static IEnumerable<(string, (RaceId, GenderId, Dictionary<EquipSlot, ItemDef>)[])> Outfits()
+    {
+        static Dictionary<EquipSlot, ItemDef> Wear(int look, int robe, int weapon, bool shield)
+        {
+            var gear = new Dictionary<EquipSlot, ItemDef>();
+            void Put(EquipSlot slot, ItemDef? item) { if (item != null) gear[slot] = item; }
+            foreach (var slot in new[] { EquipSlot.Head, EquipSlot.Chest, EquipSlot.Arms, EquipSlot.Wrist1, EquipSlot.Hands, EquipSlot.Legs, EquipSlot.Feet })
+                Put(slot, ItemDatabase.All.FirstOrDefault(i => i.HasSourcedLook && i.Slot == slot && i.ArmorVisual?.Look == (slot == EquipSlot.Chest && robe > 0 ? robe : look)));
+            var arms = ItemDatabase.All.Where(i => i.HasSourcedLook && i.WeaponVisual?.EqModelCode is { Length: > 0 }).ToList();
+            Put(EquipSlot.MainHand, arms.Where(i => i.Slot == EquipSlot.MainHand && i.Kind != ItemKind.Shield).DistinctBy(i => i.WeaponVisual!.EqModelCode).ElementAtOrDefault(weapon));
+            if (shield) Put(EquipSlot.OffHand, arms.Where(i => i.Kind == ItemKind.Shield).DistinctBy(i => i.WeaponVisual!.EqModelCode).ElementAtOrDefault(weapon % 3));
+            return gear;
+        }
+        yield return ("players", [(RaceId.Human, GenderId.Male, Wear(3, 0, 1, true)), (RaceId.Barbarian, GenderId.Female, Wear(2, 0, 2, true)), (RaceId.Dwarf, GenderId.Male, Wear(3, 0, 3, true)),
+            (RaceId.Erudite, GenderId.Male, Wear(1, 12, 4, false)), (RaceId.HighElf, GenderId.Female, Wear(1, 14, 5, false)), (RaceId.WoodElf, GenderId.Male, Wear(1, 0, 6, true))]);
+        yield return ("players2", [(RaceId.DarkElf, GenderId.Female, Wear(2, 0, 7, true)), (RaceId.Gnome, GenderId.Male, Wear(1, 16, 8, false)), (RaceId.Halfling, GenderId.Female, Wear(1, 0, 9, true)),
+            (RaceId.Human, GenderId.Female, Wear(21, 0, 10, true)), (RaceId.Troll, GenderId.Male, Wear(2, 0, 11, true)), (RaceId.Ogre, GenderId.Male, Wear(3, 0, 12, true))]);
     }
 }

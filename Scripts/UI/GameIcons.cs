@@ -40,6 +40,14 @@ internal static class GameIcons
         var spells=new Dictionary<string,IconEntry>(Table.Value["spells"]);
         foreach(var row in Game.Combat.AbilityDatabase.All)
             if(row.Spell is {} spell && Game.Combat.ClassSpells.Get(spell.Id) is {} own) spells.TryAdd(row.Id,new(own.Icon,IconMatch.Exact,row.Name));
+        foreach(var a in Game.Characters.AlternateAbilities.All)
+            foreach(int spell in a.Use?.Spells ?? [])
+                if(Game.Characters.AlternateAbilities.IconOf(spell) is var icon and >0)
+                {
+                    string id=Game.Characters.AlternateAbilities.Prefix+a.Id;
+                    spells.TryAdd(id,new(icon,IconMatch.Exact,a.Name));
+                    spells.TryAdd($"{id}_{spell}",new(icon,IconMatch.Exact,a.Name));
+                }
         return spells;
     });
     internal static IReadOnlyDictionary<string,IconEntry> ItemTable=>Items.Value;

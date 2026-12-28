@@ -227,6 +227,7 @@ public partial class GameplaySession
             Announce(npc, mob, $"{npc.Name} loses interest and returns home.");
         }
 
+        if (mob.Aggroed && npc.Def.IsPeacefulGuard) Provoke(npc);
         // Townspeople at peace with the player are moved by TickGuards.
         if (npc.Def.Kind != NpcKind.Mob && !mob.Aggroed) return;
         if (!mob.Aggroed && p is not { Foe: not null } && p?.ReturningAfterExit != true && LookForQuarrel(npc, dt) is { } enemy) { StartQuarrel(npc, enemy); return; }
@@ -394,8 +395,8 @@ public partial class GameplaySession
             if (guard.Def.Kind == NpcKind.Mob || !guard.IsAlive || guard.IsRemote) continue;
             bool onDuty = guard.Def.Kind == NpcKind.Guard;
             if (!onDuty && !guard.Busy && !guard.Def.Quarrels) continue;
-            // Busy with the player: TickPursuit moves it.
-            if (guard.Def.IsAttackable && _combatMobs.GetValueOrDefault(guard.Id) is { Aggroed: true }) continue;
+            // Busy with the player, or under a spell: TickPursuit moves it.
+            if (_combatMobs.GetValueOrDefault(guard.Id) is { } self && (self.Aggroed || self.Owner != null || self.IsControlled || !self.CanMove)) continue;
             _pursuits.TryGetValue(guard.Id, out Pursuit? p);
             if (p?.Foe != null)
             {

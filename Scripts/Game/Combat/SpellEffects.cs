@@ -8,6 +8,9 @@ namespace CampCheck.Game.Combat;
 /// <summary>Turns the lasting part of an EverQuest spell into an effect on a creature or a player.</summary>
 internal static class SpellEffects
 {
+    internal const int Growing = 122;
+    private const int GrowthPerTick = 12, FirstFocus = 124, LastFocus = 132;
+
     internal static StatId StatOf(int kind) => kind switch
     {
         4 => StatId.Strength, 5 => StatId.Dexterity, 6 => StatId.Agility, 7 => StatId.Stamina, 8 => StatId.Intelligence, 9 => StatId.Wisdom, _ => StatId.Charisma,
@@ -36,11 +39,13 @@ internal static class SpellEffects
             // An empty effect only fills a slot, and harmful spells that wound or weaken armor work side by side.
             if (slot >= 0 && value != 0 && !(fx.Kind is 0 or 1 && value < 0) && SpellStacking.Competes(fx.Kind)) lines.Add([slot, fx.Kind, fx.Kind is 11 or 98 ? Math.Abs(value - 100) : Math.Abs(value)]);
             bool lasts = seconds != 0f, used = true;
-            if (fx.HasLevelLimit && fx.Max > 0 && targetLevel > fx.Max) continue;
+            if (!onPlayer && fx.HasLevelLimit && targetLevel > fx.LevelLimit) continue;
             if (fx.Kind is 21 or 64) { effect.IsStun = true; held = Math.Max(held, Math.Clamp(value / 1000f, 0.5f, 12f)); any = true; continue; }
             if (!lasts) continue;
             switch (fx.Kind)
             {
+                // Splurt hurts more with every tick.
+                case 0 when fx.Formula == Growing: effect.HpPerTick -= GrowthPerTick - value; effect.HpPerTickGrowth -= GrowthPerTick; break;
                 case 0 or 100: effect.HpPerTick += value; break;
                 case 1: effect.AcModifier += value / 3; break;
                 case 2: effect.AttackModifier += value; break;
@@ -53,9 +58,22 @@ internal static class SpellEffects
                 case 119: effect.ExtraHastePct = value; break;
                 case 15: effect.ManaPerTick += value; break;
                 case 12 when onPlayer: effect.IsInvisible = true; break;
+                case 13 when onPlayer: effect.SeesInvisible = true; break;
                 case 14 when onPlayer: effect.BreathesWater = true; break;
-                // Seeing the invisible and night vision show as a buff. The game has nothing they would change.
-                case 13 or 65 or 66 when onPlayer: break;
+                // EverQuest counts fatigue, so less of it is more endurance.
+                case 24 when onPlayer: effect.EndurancePerTick -= value; break;
+                case 115 when onPlayer: effect.IsNourished = true; break;
+                case 65 or 66 when onPlayer: effect.SeesInDark = true; break;
+                case 29 when onPlayer: effect.HidesFromAnimals = true; break;
+                case 78 when onPlayer: effect.SpellRune += value; break;
+                case 110 when onPlayer: effect.ArcheryPct += value; break;
+                case 112 when onPlayer: effect.CastingSkill += value; break;
+                case 114 when onPlayer: effect.HatePct += value; break;
+                case 117 when onPlayer: effect.HasMagicHands = true; break;
+                case 118 when onPlayer: effect.SingingSkill += value; break;
+                case 121 when !onPlayer: effect.RecoilDamage += Math.Abs(value); break;
+                case >= FirstFocus and <= LastFocus when onPlayer: effect.FocusSpell = spell.Id; break;
+                case 150 when onPlayer: effect.DeathSave = Math.Max(effect.DeathSave, value); break;
                 case 18 or 30 or 86 when !onPlayer: effect.IsLull = true; break;
                 case 20: effect.IsBlind = true; break;
                 case 22: effect.IsCharm = true; break;
@@ -65,6 +83,7 @@ internal static class SpellEffects
                 // Not worth a place among the effects by themselves, but cures count them down.
                 case 35: effect.DiseaseCounters += value; used = false; break;
                 case 36: effect.PoisonCounters += value; used = false; break;
+                case 116: effect.CurseCounters += value; used = false; break;
                 case 40 when onPlayer: effect.IsInvulnerable = true; break;
                 case >= 46 and <= 50: AddResist(ResistOf(fx.Kind), value); break;
                 case 111: foreach (ResistType type in Enum.GetValues<ResistType>()) if (type != ResistType.None) AddResist(type, value); break;

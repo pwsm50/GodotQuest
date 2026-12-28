@@ -1,6 +1,6 @@
 # Falls, breath, weight, food and drink
 
-Code: `Scripts/Game/GameplaySession.Survival.cs` (ties it together), `Combat/CombatEngine.Survival.cs` (damage, meals, alcohol), `Characters/Load.cs` (weight), `Characters/Appetite.cs` (hunger), `PlayerController.WatchFall`. Test: `CAMP_CHECK_SURVIVAL_ONLY=1` with `--self-test`.
+Code: `Scripts/Game/GameplaySession.Survival.cs` (ties it together), `Combat/CombatEngine.Survival.cs` (damage, meals, alcohol), `Characters/Load.cs` (weight), `Characters/Appetite.cs` (hunger), `PlayerController.WatchFall`. Test: `CAMP_CHECK_SURVIVAL_ONLY=1` with `--self-test`, or a list of zones such as `gfaydark,qeynos` to try their bankers, water and a fall in the real files.
 
 All of it belongs to the character, so each player's own game works it out, online too. The server knows nothing of it and the protocol is unchanged. Numbers marked 🔸 are estimates, because no source gives one.
 

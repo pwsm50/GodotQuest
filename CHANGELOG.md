@@ -1,5 +1,62 @@
 # EverQuest changelog
 
+## Unreleased — Alternate advancement
+
+- From level 51 a share of your experience can go to points instead of the next level, once Luclin is open. The points buy 210 abilities of EverQuest, from more strength to Divine Arbitration. Planes of Power adds its own.
+- N or /aa opens the window. In Debug Mode it also hands out points.
+- Attributes stop at 255, unless Planar Power raises that.
+- See [alternate advancement](docs/reference/alternate-advancement.md).
+
+## Unreleased — Corpses of players show their gear
+
+- Your corpse wears and holds what you died in: armor, helmet, robe, weapon and shield. What you take back no longer shows. Corpses that lie there already are dressed too.
+- On a server everyone sees it. Game and server have to be updated together.
+
+## Unreleased — Spells that do more than damage
+
+- New for every class that had them: Banishment and Disintegrate, Remove Curse, Death Pact and Divine Intervention, Spellshield and Manasink, the voices and visages that change how much creatures mind you, focus spells such as Blessing of Faith, Hawk Eye, Amplification, Invisibility versus Animals, Splurt, Defoliate, Convergence and others.
+- Night vision brightens the dark, and absorbing spell damage works.
+- Concussion and Cinder Jolt now really lower a creature's anger.
+- Server and players have to update together.
+- See [class spells](docs/reference/class-spells.md).
+
+## Unreleased — Banks, weight, food, falls and drowning
+
+- Right-click or hail a banker to open your bank: eight places, your coins, and two places shared by your characters once Luclin is open. There are 56 bankers from Qeynos to the Plane of Knowledge. See [bank](docs/reference/bank.md).
+- Items and coins have weight. Your strength is the limit in pounds, and more makes you slower and less agile. Ten coins weigh a pound, so carry a fortune to the bank. Monks have more armor class with a light load.
+- You eat and drink from your bags by yourself, or by right-click. After hours without, mana and endurance stop returning. New characters start with bread and milk.
+- Falls from more than 5 m hurt, and long dives drown. Safe Fall, Swimming and Enduring Breath now matter. Alcohol makes you strong, dull and unsteady.
+- The character sheet shows weight, food and drink. See [falls, breath, weight and food](docs/reference/survival.md).
+- Game and server have to be updated together.
+
+## Unreleased — City guards can be fought
+
+- Guards of every city can be attacked with one press or any spell, and give experience, loot and faction changes. Their friends help them.
+- While only the classic game is open, guards at the gates have their strength of early 2000. From Kunark on they are level 50 with about 32,000 hit points, as after the patch of May 2000.
+- 571 more people are now guards, such as the bashers of Grobb, the bouncers of Oggok, the troopers of Cabilis and the clockworks of Ak'Anon.
+- See [guards](docs/reference/guards.md).
+
+## Unreleased — Guilds, duels, and what others wear
+
+- Players on a server can found a guild with `/guildcreate`, invite others, make officers, and set a message of the day. The guild shows under the name and in `/who`, and `/gu` reaches it in every zone.
+- Other players show with their armor, weapons, face and illusion instead of a plain body.
+- Players can duel: `/duel` or the menu of the target frame. The loser is left with one point of health and loses nothing.
+- Server and players have to update together.
+- See [guilds](docs/reference/online.md#guilds) and [duels](docs/reference/online.md#duels).
+
+## Unreleased — EverQuest's own numbers for every spell
+
+- The last 118 invented spells and songs, most of them up to level 20, are gone. The real ones took their place, with their own levels, mana, cast times and strengths. A character keeps what it learned.
+- Every spell has its own range instead of 40 m. Most harmful spells reach 61 m and most helpful ones 30 m.
+- Eight spells that were missing by mistake are in, such as Cannibalize II, Concussion and Scale of Wolf.
+- Sleep has its real level limit, stuns end at level 55 creatures and fear at 52.
+- See [class spells](docs/reference/class-spells.md).
+
+## Unreleased — Deleting a character
+
+- Character select has Delete Character at the lower right. It asks you to type the character's name first, because a deleted character cannot be brought back. It works for your own world and on a server, where the name becomes free again.
+- Game and server have to be updated together.
+
 ## Unreleased — Choose your keys, and first-person view
 
 - Every key can be changed under Escape, Controls, also to combinations such as Ctrl+E and to extra mouse buttons. Strafing left and right have actions of their own now, without a key at first.

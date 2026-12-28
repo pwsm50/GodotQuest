@@ -203,7 +203,7 @@ public partial class GameplaySession : IFarFights
         }
         bool returns = !npc.IsAlive;
         // A pet is what it was made as. Everything else follows from its type.
-        if (state.Pet == "" && (returns || npc.Def.OccupantType != state.Type || npc.Def.Point != null && npc.Def.Level != state.Level)
+        if (state.Pet == "" && (returns || npc.Def.OccupantType != state.Type || npc.Def.Level != state.Level && (npc.Def.Point != null || npc.Def.Kind == NpcKind.Guard))
             && !Content.Impose(npc, state.Type, state.Level))
         {
             if (npc.IsAlive) Content.Vanish(npc);
@@ -244,7 +244,7 @@ public partial class GameplaySession : IFarFights
     {
         npc.CurrentHp = v.Hp;
         // Whoever fights somebody else may still look peaceful from here.
-        if (v.Holder != 0 && !npc.Def.IsAttackable) Provoke(npc);
+        if (v.Holder != 0) Provoke(npc);
         if (!_combatMobs.TryGetValue(npc.Id, out var mob)) return;
         mob.IsRemote = true;
         (mob.Hp, mob.MaxHp) = (Math.Max(1, v.Hp), Math.Max(1, v.MaxHp));
@@ -395,14 +395,27 @@ public partial class GameplaySession : IFarFights
         net.Tell(kind, w => { w.Write(npc.Number); body?.Invoke(w); });
     }
 
-    void IFarFights.Hit(CombatMob mob, int amount, bool melee) => Tell(Msg.Hit, mob, w => { w.Write(amount); w.Write(melee); });
+    void IFarFights.Hit(CombatMob mob, int amount, bool melee)
+    {
+        if (!TellFoe(mob, DuelBlow.Hit, w => { w.Write(amount); w.Write(melee); })) Tell(Msg.Hit, mob, w => { w.Write(amount); w.Write(melee); });
+    }
     void IFarFights.Anger(CombatMob mob, float threat) => Tell(Msg.Anger, mob, w => w.Write(threat));
     void IFarFights.Taunt(CombatMob mob) => Tell(Msg.Taunt, mob);
     void IFarFights.Evade(CombatMob mob, float less) => Tell(Msg.Evade, mob, w => w.Write(less));
     void IFarFights.Forget(CombatMob mob) => Tell(Msg.Forget, mob);
-    void IFarFights.Enchant(CombatMob mob, ActiveEffect effect, bool own) => Tell(Msg.Enchant, mob, w => { w.Write(own); SharedZone.WriteEffect(w, effect); });
-    void IFarFights.Dispel(CombatMob mob, ActiveEffect effect) => Tell(Msg.Dispel, mob, w => w.Write(effect.Id));
-    void IFarFights.Heal(CombatMob mob, int amount) => Tell(Msg.Heal, mob, w => w.Write(amount));
+    void IFarFights.Banish(CombatMob mob) => Tell(Msg.Banish, mob);
+    void IFarFights.Enchant(CombatMob mob, ActiveEffect effect, bool own)
+    {
+        if (!TellFoe(mob, DuelBlow.Enchant, w => SharedZone.WriteEffect(w, effect))) Tell(Msg.Enchant, mob, w => { w.Write(own); SharedZone.WriteEffect(w, effect); });
+    }
+    void IFarFights.Dispel(CombatMob mob, ActiveEffect effect)
+    {
+        if (!TellFoe(mob, DuelBlow.Dispel, w => w.Write(effect.Id))) Tell(Msg.Dispel, mob, w => w.Write(effect.Id));
+    }
+    void IFarFights.Heal(CombatMob mob, int amount)
+    {
+        if (!TellFoe(mob, DuelBlow.Heal, w => w.Write(amount))) Tell(Msg.Heal, mob, w => w.Write(amount));
+    }
 
     private void ReportSwing(CombatMob mob) { if (mob.IsRemote) Tell(Msg.Swing, mob); }
     private void ReportPet(CombatMob mob, MobPetTemplate pet) => Tell(Msg.CallPet, mob, w => w.Write(pet.Type));

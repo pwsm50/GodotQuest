@@ -28,6 +28,7 @@ internal sealed class SharedBody
         catch (JsonException ex) { throw new InvalidDataException("A corpse makes no sense: " + ex.Message); }
         if (body?.What is not { Id.Length: > 0 and <= 64, Name.Length: <= 64, Model.Length: <= 64, Copper: >= 0, Drops: { Count: <= MostDrops } drops } what || body.Source is not { Length: <= 200 }
             || what.Held is { } held && (held.Length > 2 || held.Any(h => h is not { Length: <= 64 }))
+            || what.Worn?.Length > Player.WornGear.MostLetters
             || !float.IsFinite(what.X + what.Y + what.Z + what.Yaw + what.Height) || drops.Any(d => d is not { Id.Length: > 0, Count: > 0 })) throw new InvalidDataException("A corpse makes no sense.");
         return body;
     }

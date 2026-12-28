@@ -42,7 +42,7 @@ public partial class GameplaySession
         Online?.Tell(Msg.Graves, w =>
         {
             w.Write((byte)all.Count);
-            foreach (var c in all) new Grave(c.Id, EqAssetsIndex.CleanKey(c.Zone), c.Name, c.Model, c.Height, At(c), c.Yaw, c.CanRaise).Write(w);
+            foreach (var c in all) new Grave(c.Id, EqAssetsIndex.CleanKey(c.Zone), c.Name, c.Model, c.Height, At(c), c.Yaw, c.CanRaise, Player.WornGear.Of(c).Items, c.Face).Write(w);
         });
     }
 

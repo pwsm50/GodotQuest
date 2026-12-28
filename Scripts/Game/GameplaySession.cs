@@ -57,6 +57,7 @@ public partial class GameplaySession : Node
     public ActionBarUI ActionBar { get; private set; } = null!;
     public DialogOverlay Dialog { get; private set; } = null!;
     public QuestJournalUI Journal { get; private set; } = null!;
+    internal AlternateWindow Alternate { get; private set; } = null!;
     internal LootLedger Loot {get;private set;}=null!;
     internal LootWindow LootPanel {get;private set;}=null!;
     public SpellVendorUI Vendor { get; private set; } = null!;
@@ -248,6 +249,7 @@ public partial class GameplaySession : Node
             LootPanel.OpenForKill();
         };
         SetupCrafting();
+        AddChild(Alternate = new AlternateWindow(Character, () => Escape.DebugEnabled));
         SetupGathering();
         WireClassSkills();
         Sheet.OpenLoot+=()=>LootPanel.Open();
@@ -409,6 +411,7 @@ public partial class GameplaySession : Node
         WireRaids();
         WireItemEffects();
         WireSurvival();
+        WireBank();
         WireFactions();
         WireSkyTravel();
         WireFerries();
@@ -509,7 +512,13 @@ public partial class GameplaySession : Node
     }
 
     /// <summary>The host has opened or closed an expansion. Spells and the level cap follow at once, boats and doors in the next zone.</summary>
-    private void OnExpansionsChanged() => OnLevelChanged(Character.Level);
+    private void OnExpansionsChanged()
+    {
+        bool IsFighting(SpawnedNpc npc) => npc.Busy || _combatMobs.TryGetValue(npc.Id, out var mob) && (mob.Aggroed || mob.IsCharmed);
+        foreach (var guard in Content.RenewGuards(IsFighting))
+            if (_combatMobs.TryGetValue(guard.Id, out var mob)) mob.Hp = guard.CurrentHp;
+        OnLevelChanged(Character.Level);
+    }
 
     private void OnDebugLevelChanged(int level)
     {
@@ -593,6 +602,8 @@ public partial class GameplaySession : Node
 
     private void OnVendorRequested(SpawnedNpc npc)
     {
+        // A banker serves everyone, whatever they think of them.
+        if (npc.Def.IsBanker && !npc.Def.IsMerchant) { OpenBank(npc); return; }
         if (RefusesTrade(npc)) return;
         string cls = npc.Def.SellsSpells ?? "";
         var stock = MerchantStock.For(DataZone(npc.Def), npc.Def);
@@ -622,7 +633,7 @@ public partial class GameplaySession : Node
         TargetingSelf = self;
         Combat.AllyTarget = _bots.FirstOrDefault(b => b.Actor == npc)?.Engine ?? (PersonAt(npc) is { } person ? FriendOf(person) : null);
         if (Actors != null) Actors.SetTarget(npc, self ? _world.Player : null);
-        if (npc != null && npc.Def.IsAttackable && _combatMobs.TryGetValue(npc.Def.Id, out CombatMob? mob) && mob.IsAlive)
+        if (npc != null && npc.Def.IsAttackable && MobAt(npc) is { IsAlive: true } mob)
         {
             Combat.SetTarget(mob);
         }
@@ -651,7 +662,7 @@ public partial class GameplaySession : Node
             candidates.Add(new TargetCandidate
             {
                 Id = id, Name = npc.Name, X = npc.WorldX, Y = npc.WorldY, Z = npc.WorldZ,
-                IsAlive = true, IsAttackable = npc.Def.IsAttackable, IsNpc = !npc.Def.IsAttackable, InCombat = inCombat,
+                IsAlive = true, IsAttackable = npc.Def.IsAttackable, IsNpc = !npc.Def.IsAttackable || npc.Def.IsPeacefulGuard && !inCombat, InCombat = inCombat,
             });
         }
         int currentId = -1;
@@ -680,7 +691,7 @@ public partial class GameplaySession : Node
     /// <summary>A right-click on a merchant goes straight to the shop, past any conversation.</summary>
     private void OpenShopByClick(Vector2 screenPos)
     {
-        if (!_initialized || !CanUseWorldInput() || Actors.PickVisible(_world.CameraRig.Camera, screenPos) is not { } npc || !npc.Def.IsMerchant) return;
+        if (!_initialized || !CanUseWorldInput() || Actors.PickVisible(_world.CameraRig.Camera, screenPos) is not { } npc || !npc.Def.IsMerchant && !npc.Def.IsBanker) return;
         SelectTarget(npc);
         if (InTalkRange(npc)) OnVendorRequested(npc);
         else ShowMessage($"Move closer to {npc.Name} to trade.");
@@ -688,8 +699,7 @@ public partial class GameplaySession : Node
 
     private void UpdateTargetFrame()
     {
-        CombatMob? mob = null;
-        if (Target is { IsAlive:true }) _combatMobs.TryGetValue(Target.Id,out mob);
+        CombatMob? mob = Target is { IsAlive:true } ? MobAt(Target) : null;
         var bot=_bots.FirstOrDefault(b=>b.Actor==Target);
         _world.Hud.UpdateTargets(Target,mob,Combat,Actors,TargetingSelf,bot?.State);
     }
@@ -725,6 +735,7 @@ public partial class GameplaySession : Node
             case GameAction.CharacterSheet: Sheet.Toggle(); return true;
             case GameAction.SpellBook: SpellBook.Toggle(); return true;
             case GameAction.Journal: Journal.Toggle(); return true;
+            case GameAction.Advancement: Alternate.Toggle(); return true;
         }
         if (!CanUseWorldInput()) return false;
         switch (action)
@@ -997,7 +1008,9 @@ public partial class GameplaySession : Node
         {
             var windows = new (bool Open,int Layer,Action Close)[] {
                 (_craft.Visible,_craft.Layer,_craft.Close),
+                (Alternate.Visible,Alternate.Layer,Alternate.Close),
                 (Trading?.Visible==true,25,LeaveTrade),
+                (Bank.Visible,Bank.Layer,CloseBank),
                 (LootPanel.Visible,LootPanel.Layer,LootPanel.Close),
                 (MacroEditor.Visible,MacroEditor.Layer,MacroEditor.Close),
                 (IconPicker?.Visible == true, IconPickerUI.WindowLayer, () => IconPicker?.Close()),
@@ -1033,7 +1046,7 @@ public partial class GameplaySession : Node
             return;
         }
         if (!Target.Def.IsAttackable && !TurnOn(Target)) return;
-        if (!_combatMobs.TryGetValue(Target.Def.Id, out CombatMob? mob) || !mob.IsAlive)
+        if (MobAt(Target) is not { IsAlive: true } mob)
         {
             ShowMessage("Your target is already dead.");
             return;
@@ -1065,11 +1078,11 @@ public partial class GameplaySession : Node
     private void Greet()
     {
         if (Target == null) return;
-        if (Target.Def.IsAttackable && (Target.Def.DialogId == null && Target.Def.Kind == NpcKind.Mob || _combatMobs.TryGetValue(Target.Def.Id, out var foe) && foe.Aggroed)) { ShowMessage("You cannot talk to a hostile mob."); return; }
+        if (Target.Def.IsAttackable && (Target.Def.DialogId == null && Target.Def.Kind == NpcKind.Mob && !Target.Def.IsBanker || _combatMobs.TryGetValue(Target.Def.Id, out var foe) && foe.Aggroed)) { ShowMessage("You cannot talk to a hostile mob."); return; }
         bool silent = string.IsNullOrWhiteSpace(Target.Def.DialogId);
-        if (silent && !Target.Def.IsMerchant) { ShowMessage($"{Target.Name} has nothing to say."); return; }
+        if (silent && !Target.Def.IsMerchant && !Target.Def.IsBanker) { ShowMessage($"{Target.Name} has nothing to say."); return; }
         if (!InTalkRange(Target)) { ShowMessage($"Move closer to {Target.Name} to talk."); return; }
-        // Most merchants have no lines of their own and go straight to their wares.
+        // Most merchants and bankers have no lines of their own and go straight to business.
         if (silent) { OnVendorRequested(Target); return; }
         IReadOnlyList<DialogOptionView>? options = Content.StartDialog(Target.Def.Id);
         if (options == null) ShowMessage($"{Target.Name} has nothing to say.");
@@ -1172,6 +1185,7 @@ public partial class GameplaySession : Node
             }
             Graves.Tick(step);
             TickSurvival(player, step);
+            TickBank();
             NoteGround();
             Combat.Tick(step);
             WatchPorts();

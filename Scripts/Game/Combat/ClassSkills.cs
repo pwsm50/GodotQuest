@@ -67,6 +67,12 @@ internal static class ClassSkills
     /// <summary>Abilities that wait for each other.</summary>
     internal static string TimerOf(string ability) => ability switch { EvadeId => "rogue_hide", "rogue_pick_pocket" => BeggingId, _ => ability };
 
+    /// <summary>EverQuest's number of a skill, for the alternate advancement that makes it ready sooner.</summary>
+    internal static int NumberOf(string? skill) => skill switch
+    {
+        SkillDatabase.DisarmTraps => 17, SkillDatabase.FeignDeath => 25, SkillDatabase.Hide => 29, SkillDatabase.SenseTraps => 62, _ => -1,
+    };
+
     // ------------------------------------------------------------------------------------------------ how often they work
 
     // Marked in the document as remembered from the EQEmu server, or as estimates.

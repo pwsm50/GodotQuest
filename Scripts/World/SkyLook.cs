@@ -131,6 +131,12 @@ internal readonly record struct SkyLook
         }
     }
 
+    /// <summary>The same for eyes that a spell has made keen in the dark. By day it changes next to nothing.</summary>
+    internal SkyLook ForKeenEyes() => this with
+    {
+        Ambient = Ambient.Lerp(Colors.White, .6f), AmbientEnergy = Mathf.Max(AmbientEnergy * 1.25f, .95f), Light = Light.Lerp(Colors.White, .4f),
+    };
+
     /// <summary>No sky, no sun, no hours. Cities are lit, and a dungeon takes on the color of its air.</summary>
     private static SkyLook Inside(ZoneMood mood, Color fog, float density)
     {

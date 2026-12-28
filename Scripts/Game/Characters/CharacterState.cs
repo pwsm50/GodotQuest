@@ -33,6 +33,7 @@ public sealed class ActiveEffect
     public int AcModifier { get; set; }
     public int HpPerTick { get; set; }
     public int ManaPerTick { get; set; }
+    public int EndurancePerTick { get; set; }
     public float RunSpeedPct { get; set; }
     public float HastePct { get; set; }
     /// <summary>Haste that adds to the best of the ordinary kind.</summary>
@@ -66,7 +67,34 @@ public sealed class ActiveEffect
     /// <summary>Nothing hurts the character, who cannot attack or cast either.</summary>
     public bool IsInvulnerable { get; set; }
     public bool IsLevitating { get; set; }
+    public bool SeesInvisible { get; set; }
+    /// <summary>Animals do not notice the character.</summary>
+    public bool HidesFromAnimals { get; set; }
+    /// <summary>Night vision.</summary>
+    public bool SeesInDark { get; set; }
+    /// <summary>Damage from spells this still soaks up before it breaks.</summary>
+    public int SpellRune { get; set; }
+    public int CurseCounters { get; set; }
+    /// <summary>Extra damage of arrows, in percent.</summary>
+    public int ArcheryPct { get; set; }
+    /// <summary>Extra casting skill against fizzles.</summary>
+    public int CastingSkill { get; set; }
+    /// <summary>How much more creatures mind what the character does, in percent.</summary>
+    public int HatePct { get; set; }
+    /// <summary>Tenths that songs without an instrument gain.</summary>
+    public int SingingSkill { get; set; }
+    /// <summary>Every weapon counts as magic.</summary>
+    public bool HasMagicHands { get; set; }
+    /// <summary>Damage the creature does to itself with every hit.</summary>
+    public int RecoilDamage { get; set; }
+    /// <summary>What each tick adds to the damage of the next.</summary>
+    public int HpPerTickGrowth { get; set; }
+    /// <summary>The spell whose limits and percentages help the character's other spells, or 0.</summary>
+    public int FocusSpell { get; set; }
+    /// <summary>What brings the character back from the edge of death: 1 for a little health, 2 for a lot.</summary>
+    public int DeathSave { get; set; }
     public bool BreathesWater { get; set; }
+    /// <summary>The character needs no food or drink.</summary>
     public bool IsNourished { get; set; }
     /// <summary>EverQuest's number of the race the character looks like, or 0.</summary>
     public int IllusionRace { get; set; }
@@ -75,6 +103,8 @@ public sealed class ActiveEffect
     public int DiseaseCounters { get; set; }
     /// <summary>The snare holds back the feet and leaves attacks as fast as they were.</summary>
     public bool OnlySlowsFeet { get; set; }
+    /// <summary>Nothing frightens the character.</summary>
+    public bool IsFearless { get; set; }
     /// <summary>Slot, kind and strength of everything another spell could compete with, see SpellStacking.</summary>
     public int[][] Lines { get; set; } = [];
     /// <summary>Whose spell it is, when it works on a mob.</summary>
@@ -98,6 +128,7 @@ public sealed class ActiveEffect
         AcModifier = AcModifier,
         HpPerTick = HpPerTick,
         ManaPerTick = ManaPerTick,
+        EndurancePerTick = EndurancePerTick,
         RunSpeedPct = RunSpeedPct,
         HastePct = HastePct,
         ExtraHastePct = ExtraHastePct,
@@ -122,6 +153,20 @@ public sealed class ActiveEffect
         HidesFromUndead = HidesFromUndead,
         IsInvulnerable = IsInvulnerable,
         IsLevitating = IsLevitating,
+        SeesInvisible = SeesInvisible,
+        HidesFromAnimals = HidesFromAnimals,
+        SeesInDark = SeesInDark,
+        SpellRune = SpellRune,
+        CurseCounters = CurseCounters,
+        ArcheryPct = ArcheryPct,
+        CastingSkill = CastingSkill,
+        HatePct = HatePct,
+        SingingSkill = SingingSkill,
+        HasMagicHands = HasMagicHands,
+        RecoilDamage = RecoilDamage,
+        HpPerTickGrowth = HpPerTickGrowth,
+        FocusSpell = FocusSpell,
+        DeathSave = DeathSave,
         BreathesWater = BreathesWater,
         IsNourished = IsNourished,
         IllusionRace = IllusionRace,
@@ -129,6 +174,7 @@ public sealed class ActiveEffect
         PoisonCounters = PoisonCounters,
         DiseaseCounters = DiseaseCounters,
         OnlySlowsFeet = OnlySlowsFeet,
+        IsFearless = IsFearless,
         Lines = Lines,
     };
 }
@@ -223,6 +269,9 @@ public sealed class CharacterState
     private float _effectTickAccum;
     internal float EffectTimer => _effectTickAccum;
 
+    /// <summary>Alternate advancement: points, what they bought and what that adds.</summary>
+    public AlternateAdvancement Alternate { get; }
+
     public CharacterDraft Draft { get; }
     public string Name { get; }
     public RaceId Race { get; }
@@ -311,6 +360,15 @@ public sealed class CharacterState
     public bool HidesFromUndead => _effects.Any(e => e.HidesFromUndead);
     public bool IsInvulnerable => _effects.Any(e => e.IsInvulnerable);
     public bool IsLevitating => _effects.Any(e => e.IsLevitating);
+    public bool SeesInvisible => _effects.Any(e => e.SeesInvisible);
+    public bool HidesFromAnimals => _effects.Any(e => e.HidesFromAnimals);
+    public bool SeesInDark => _effects.Any(e => e.SeesInDark);
+    /// <summary>Extra damage of arrows from spells, in percent.</summary>
+    public int ArcheryPct => _effects.Sum(e => e.ArcheryPct);
+    public int CastingSkillBonus => _effects.Sum(e => e.CastingSkill);
+    public int HatePct => _effects.Sum(e => e.HatePct);
+    public int SingingSkill => _effects.Sum(e => e.SingingSkill);
+    public bool HasMagicHands => _effects.Any(e => e.HasMagicHands);
     public int IllusionRace => _effects.LastOrDefault(e => e.IllusionRace != 0)?.IllusionRace ?? 0;
     public int ZoomPercent => _effects.Select(e => e.ZoomPercent).DefaultIfEmpty().Max();
     /// <summary>Held by an effect that leaves no control over the character.</summary>
@@ -327,6 +385,7 @@ public sealed class CharacterState
     public CharacterState(CharacterDraft draft)
     {
         CharacterCreationRules.ValidateOrThrow(draft);
+        Alternate = new AlternateAdvancement(this);
         Draft = draft.Clone();
         Name = draft.Name.Trim();
         Race = draft.Race;
@@ -350,6 +409,7 @@ public sealed class CharacterState
         _experience = Math.Max(0, save.Xp);
         ExperienceDebt = Math.Max(0, save.XpDebt ?? 0);
         Inventory=save.Pack??new();
+        Vault = (save.Bank ?? new()).Settle();
         if(save.Pack==null) foreach(var id in save.Bag) Inventory.Grant(id);
         _equipped.Clear();
         _equippedCounts.Clear();
@@ -382,6 +442,7 @@ public sealed class CharacterState
             _knownAbilities.Add(id);
             _abilitySources[id] = source;
         }
+        Alternate.Restore(save.Alternate);
         _activeQuests.UnionWith(save.Quests.Keys);
         _completedQuests.UnionWith(save.Completed);
         _effects.Clear();
@@ -398,6 +459,13 @@ public sealed class CharacterState
     }
 
     public void NotifyChanged() => Changed?.Invoke();
+
+    /// <summary>Another rank was bought or taken back.</summary>
+    internal void AlternateChanged()
+    {
+        Recalculate();
+        NotifyChanged();
+    }
 
     // ----------------------------------------------------------------- attributes and modifiers
 
@@ -426,6 +494,9 @@ public sealed class CharacterState
         int bonus = GetCreationBonus(stat);
         if (bonus != 0)
             mods.Add(new StatModifier { Source = "Creation bonus", SourceType = ModifierSourceType.BonusPoint, Amount = bonus });
+
+        int learned = Alternate.Value(StatEffect(stat));
+        if (learned != 0) mods.Add(new StatModifier { Source = "Alternate advancement", SourceType = ModifierSourceType.Other, Amount = learned });
 
         foreach (ItemDef item in EquippedItems())
         {
@@ -457,8 +528,14 @@ public sealed class CharacterState
     {
         int value = 0;
         foreach (StatModifier mod in GetStatModifiers(stat)) value += mod.Amount;
-        return value;
+        return Math.Min(value, Alternate.StatLimit(stat));
     }
+
+    /// <summary>EverQuest's number for more of an attribute, among the effects of spells and abilities.</summary>
+    private static AaEffect StatEffect(StatId stat) => (AaEffect)(stat switch
+    {
+        StatId.Strength => 4, StatId.Dexterity => 5, StatId.Agility => 6, StatId.Stamina => 7, StatId.Intelligence => 8, StatId.Wisdom => 9, _ => 10,
+    });
 
     // ----------------------------------------------------------------- equipment
 
@@ -476,6 +553,7 @@ public sealed class CharacterState
 
     public event Action<int>? PeriodicHealth;
     public Inventory Inventory {get;private set;}=new();
+    public Vault Vault { get; private set; } = new Vault().Settle();
     public event Action? EquipmentChanged;
 
     /// <summary>How many of a worn stack there are, such as arrows. 1 for ordinary gear and 0 for an empty slot.</summary>
@@ -674,6 +752,7 @@ public sealed class CharacterState
     {
         // The rest of the spell that killed must not follow the character back to life.
         if (effect == null || string.IsNullOrWhiteSpace(effect.Id) || !IsAlive) return false;
+        if (effect.IsFear && (_effects.Any(e => e.IsFearless) || Shrugs(AaEffect.FearResist)) || effect.IsStun && effect.IsDebuff && Shrugs(AaEffect.StunResist)) return false;
         if (effect.DurationSeconds > 0f && effect.RemainingSeconds <= 0f)
             effect.RemainingSeconds = effect.DurationSeconds;
         if (!SpellStacking.Place(_effects, effect)) return false;
@@ -681,6 +760,8 @@ public sealed class CharacterState
         NotifyChanged();
         return true;
     }
+
+    private bool Shrugs(AaEffect resist) => Alternate.Most(resist) is var chance and > 0 && Random.Shared.Next(100) < chance;
 
     public bool RemoveEffect(string id)
     {
@@ -727,6 +808,15 @@ public sealed class CharacterState
         _effects.AddRange(worn.Values);
     }
 
+    private bool _spared;
+    /// <summary>Whether a foe's spell in a duel would have killed them since this was last asked.</summary>
+    internal bool TakeSpared()
+    {
+        bool was = _spared;
+        _spared = false;
+        return was;
+    }
+
     /// <summary>
     /// Advances effect timers and applies HpPerTick/ManaPerTick once per EQ tick (6 seconds).
     /// DoTs can bring HP to 0 and raise Died; HoTs never exceed the maximum.
@@ -747,11 +837,16 @@ public sealed class CharacterState
                 if (effect.HpPerTick != 0 && _hp > 0 && !((DebugUnkillable || IsInvulnerable) && effect.HpPerTick < 0))
                 {
                     int previous = _hp;
-                    _hp = Math.Clamp(_hp + effect.HpPerTick, 0, _maxHp);
+                    // What is left of a duel does not kill.
+                    bool spares = effect.Source == Combat.CombatEngine.DuelSource;
+                    _spared |= spares && _hp + effect.HpPerTick <= 0;
+                    _hp = Math.Clamp(_hp + effect.HpPerTick, spares ? 1 : 0, _maxHp);
                     if (_hp != previous) PeriodicHealth?.Invoke(_hp - previous);
                 }
                 if (effect.ManaPerTick != 0)
                     _mana = Math.Clamp(_mana + effect.ManaPerTick, 0, _maxMana);
+                if (effect.EndurancePerTick != 0)
+                    _endurance = Math.Clamp(_endurance + effect.EndurancePerTick, 0, _maxEndurance);
             }
             changed = true;
             if (wasAlive && _hp <= 0) Died?.Invoke();
@@ -813,6 +908,7 @@ public sealed class CharacterState
         int strength = GetStat(StatId.Strength);
 
         _maxHp = Math.Max(1, HpContribution(stamina) + EquipmentStatTotal("HP") + _effects.Sum(e => e.MaxHpModifier));
+        _maxHp += (int)(_maxHp * Alternate.HealthPercent / 100f);
         if (cls.ManaStat.HasValue)
             _maxMana = Math.Max(0, ManaContribution(GetStat(cls.ManaStat.Value)) + EquipmentStatTotal("MANA") + _effects.Sum(e => e.MaxManaModifier));
         else
@@ -867,7 +963,7 @@ public sealed class CharacterState
     {
         get
         {
-            float best = 0f;
+            float best = Alternate.Value(AaEffect.RunSpeed);
             foreach (ItemDef item in EquippedItems())
                 if (item.RunSpeedPct > best) best = item.RunSpeedPct;
             foreach (ActiveEffect effect in _effects)
@@ -883,7 +979,7 @@ public sealed class CharacterState
 
     public int GetResist(string code)
     {
-        int total = EquipmentStatTotal(code);
+        int total = EquipmentStatTotal(code) + Alternate.Value((AaEffect)(code switch { "SV_FIRE" => 46, "SV_COLD" => 47, "SV_POISON" => 48, "SV_DISEASE" => 49, "SV_MAGIC" => 50, _ => -1 }));
         foreach (ActiveEffect effect in _effects)
             if (effect.ResistModifiers.TryGetValue(code, out int amount)) total += amount;
         return total;
@@ -1000,7 +1096,15 @@ public sealed class CharacterState
     /// <returns>What counted. Half of what is learned is lost until the debt is worked off.</returns>
     public long AddExperience(long amount)
     {
-        if (amount <= 0 || _level >= MaxLevel) return 0;
+        if (amount <= 0) return 0;
+        long forPoints = amount;
+        amount = Alternate.Take(amount);
+        forPoints -= amount;
+        if (amount <= 0 || _level >= MaxLevel)
+        {
+            if (forPoints > 0) NotifyChanged();
+            return forPoints;
+        }
         if (ExperienceDebt > 0)
         {
             long halved = Math.Min(Math.Max(1, amount / 2), ExperienceDebt);
@@ -1035,7 +1139,7 @@ public sealed class CharacterState
         {
             NotifyChanged();
         }
-        return amount;
+        return amount + forPoints;
     }
 
     /// <summary>Debug/setup helper. Sets the level, also one that the opened expansions do not reach, places XP at the start of that level, and restores resources.</summary>

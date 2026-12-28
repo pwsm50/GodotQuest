@@ -1,7 +1,9 @@
 using CampCheck.Game;
 using CampCheck.Game.Characters;
 using CampCheck.Game.Combat;
+using CampCheck.Game.Content;
 using CampCheck.Game.Items;
+using CampCheck.Player;
 using CampCheck.World;
 using Godot;
 
@@ -20,6 +22,7 @@ internal static class SurvivalChecks
         async Task Wait(double seconds) => await game.ToSignal(game.GetTree().CreateTimer(seconds), SceneTreeTimer.SignalName.Timeout);
         Rules(Check);
         Meals(Check);
+        BankRules(Check);
 
         // A real fall, and one that a teleport caused.
         var (player, c) = (world.Player!, game.Character);
@@ -61,7 +64,180 @@ internal static class SurvivalChecks
         Check(game.Combat.Breath is > .9f and < 1f, "under water the breath runs out slowly");
         await capture("breath");
         game.UnderWaterForTest = false;
+        await BankByHand(game, Check, capture);
         GD.Print("SURVIVAL passed");
+    }
+
+    /// <summary>Every banker of a real zone, a dive in its water and a fall. CAMP_CHECK_SURVIVAL_ONLY=a zone.</summary>
+    internal static async Task<bool> RunZone(GameplaySession game, WorldSession world, Func<string, Task> capture)
+    {
+        bool passed = true;
+        void Check(bool ok, string message) { GD.Print($"SURVIVAL {(ok ? "ok  " : "FAIL")} {world.ZoneCode}: {message}"); passed &= ok; }
+        async Task Wait(double seconds) => await game.ToSignal(game.GetTree().CreateTimer(seconds), SceneTreeTimer.SignalName.Timeout);
+        var (player, c) = (world.Player!, game.Character);
+        c.SetLevel(30);
+        c.RestoreAll();
+        var start = player.GlobalPosition;
+        player.SetTestInput(Vector2.Zero);
+        await Wait(1);
+
+        player.Launch(Vector3.Up * MathF.Sqrt(2f * PlayerController.Gravity * 12f));
+        await Wait(3);
+        Check(player.IsGrounded, $"thrown 12 m up at the start, landed with {c.MaxHp - c.Hp} damage");
+        c.RestoreAll();
+
+        foreach (SpawnedNpc banker in game.Content.Npcs.Where(n => n.Def.IsBanker))
+        {
+            float floor = world.ClosestFloor(banker.WorldX, banker.WorldZ, banker.WorldY, 3f, float.NaN);
+            player.TeleportTo(new Vector3(banker.WorldX + MathF.Sin(banker.Yaw) * 1.5f, banker.WorldY + .3f, banker.WorldZ + MathF.Cos(banker.Yaw) * 1.5f));
+            await Wait(.7);
+            game.SelectTarget(banker);
+            game.TryTalkForTest();
+            await Wait(.1);
+            if (game.Dialog.IsShowing) game.Dialog.CloseDialog();
+            if (!game.Bank.Visible) game.OpenBank(banker);
+            await Wait(.2);
+            Check(banker.IsAlive && MathF.Abs(banker.WorldY - floor) < .6f && game.Bank.Visible,
+                $"{banker.Name} at {banker.WorldX:0}, {banker.WorldY:0}, {banker.WorldZ:0} opens the bank, feet {banker.WorldY - floor:0.0} m from the floor");
+            await capture($"bank-{world.ZoneCode}-{banker.Def.NpcTypeId}");
+            game.CloseBank();
+            game.Sheet.Close();
+        }
+
+        if (world.Water != null)
+        {
+            var (bed, surface) = CombatFeelChecks.DeepWater(world);
+            GD.Print($"SURVIVAL {world.ZoneCode}: water {surface - bed.Y:0.0} m deep at {bed.X:0}, {bed.Z:0}");
+            if (surface - bed.Y > 3.5f)
+            {
+                player.TeleportTo(bed + Vector3.Up * .2f);
+                await Wait(4);
+                Check(player.IsUnderWater && game.Combat.Breath is > .8f and < .99f, $"the breath runs under water ({game.Combat.Breath:P0})");
+                await capture($"breath-{world.ZoneCode}");
+                player.SetTestInput(Vector2.Zero, jumpHeld: true);
+                for (int i = 0; i < 100 && player.IsUnderWater; i++) await Wait(.1);
+                await Wait(1);
+                Check(!player.IsUnderWater && game.Combat.Breath == 1f, "and is back at the surface");
+                player.SetTestInput(new Vector2(0, 1));
+                await Wait(3);
+                Check(!player.IsSwimming || !player.IsUnderWater, "swimming along the surface needs no air");
+                player.SetTestInput(Vector2.Zero);
+                player.TeleportTo(bed + Vector3.Up * MathF.Min(surface - bed.Y + 20f, 40f));
+                int hp = c.Hp;
+                await Wait(3);
+                Check(c.Hp >= hp, "a fall into it does not hurt");
+            }
+        }
+        player.TeleportTo(start);
+        GD.Print($"SURVIVAL {world.ZoneCode} {(passed ? "passed" : "failed")}");
+        return passed;
+    }
+
+    private static void BankRules(Action<bool, string> check)
+    {
+        var here = new HashSet<int>();
+        foreach (string zone in ZonePopulation.Codes.Append("gfaydark"))
+            foreach (NpcDef npc in ZonePopulation.Merge(zone, zone, ClassicZoneContentDatabase.GetZone(zone)).Npcs)
+            {
+                here.Add(npc.NpcTypeId);
+                foreach (int type in npc.Point?.Group.Entries.Select(e => e.Type) ?? []) here.Add(type);
+            }
+        var missing = Bankers.All.Where(b => !here.Contains(b)).ToList();
+        check(missing.Count == 0, $"all {Bankers.All.Count()} bankers stand somewhere{(missing.Count > 0 ? ": not " + string.Join(", ", missing) : "")}");
+
+        var pack = new Inventory();
+        var vault = new Vault().Settle();
+        ItemDef bound = ItemDatabase.All.First(i => i.IsNoDrop && i.Kind == ItemKind.Other && i.BagSlots == 0 && i.StackLimit <= 1);
+        pack.StoreAt(pack.Root, 0, bound.Id);
+        pack.StoreAt(pack.Root, 1, "bone_chip", 5);
+        pack.StoreAt(pack.Root, 2, "field_pouch");
+        check(!pack.Move(pack.Root, 1, vault.Own, 0), "a closed bank takes nothing");
+        pack.Vault = vault;
+        check(pack.Move(pack.Root, 0, vault.Own, 0) && !pack.Move(vault.Own, 0, vault.Shared, 0), "No Drop items go into the bank, but not into the shared places");
+        InventoryItem pouch = pack.Root.Slots[2]!;
+        check(pack.Split(pack.Root, 1, vault.Shared, 0, 2) && pack.Move(pack.Root, 2, vault.Shared, 1) && !pack.Move(vault.Own, 0, pouch, 0), "nor into a bag there");
+        check(pack.Holds(pouch) && !pack.AllIds().Contains("field_pouch"), "what is there is no longer carried");
+        pack.Vault = null;
+        check(!pack.Holds(pouch), "and out of reach without a banker");
+
+        // Two characters of one player.
+        CharacterSave Save(string world, Vault? bank) => new() { World = world, Bank = bank };
+        vault.Stamped();
+        var first = Save("", vault);
+        var second = Save("", null);
+        var copy = System.Text.Json.JsonSerializer.Deserialize<CharacterSave>(System.Text.Json.JsonSerializer.Serialize(first))!;
+        check(vault.SharedStamp == 1 && copy.Bank!.Shared.Slots[0]!.Count == 2 && copy.Bank.Own.Slots[0]!.Id == bound.Id, "a save keeps the bank");
+        var other = new Vault().Settle();
+        other.Share([copy.Bank, null]);
+        check(other.Shared.Slots[0]!.Count == 2 && other.IsEmpty, "another character finds the shared things and not the rest");
+        other.Shared.Slots[0] = null;
+        other.Stamped();
+        vault.Share([other]);
+        check(other.SharedStamp == 2 && vault.Shared.Slots[0] == null && vault.Own.Slots[0] != null, "and what one takes is gone for both");
+        check(Vault.HandOver(first, [first, second, Save("elsewhere", null)]) == second && second.Bank!.Shared.Slots[1]?.Id == "field_pouch" && Vault.HandOver(first, [first, second]) == null,
+            "a deleted character leaves the shared things to another");
+        check(new Vault { Own = new() { Slots = [] }, Copper = -5 }.Settle() is { Copper: 0, Own.Slots.Length: Vault.OwnPlaces }, "a damaged bank is mended");
+    }
+
+    private static async Task BankByHand(GameplaySession game, Action<bool, string> check, Func<string, Task> capture)
+    {
+        async Task Frames() { for (int i = 0; i < 4; i++) await game.ToSignal(game.GetTree(), SceneTree.SignalName.ProcessFrame); }
+        void Click(Button b, Key key = Key.None)
+        {
+            void Hold(bool down)
+            {
+                if (key == Key.None) return;
+                Input.ParseInputEvent(new InputEventKey { Keycode = key, PhysicalKeycode = key, Pressed = down });
+                Input.FlushBufferedEvents();
+            }
+            var at = b.GetGlobalRect().GetCenter();
+            Hold(true);
+            foreach (var e in new InputEvent[] { new InputEventMouseMotion { Position = at, GlobalPosition = at },
+                new InputEventMouseButton { Position = at, GlobalPosition = at, ButtonIndex = MouseButton.Left, Pressed = true, ButtonMask = MouseButtonMask.Left },
+                new InputEventMouseButton { Position = at, GlobalPosition = at, ButtonIndex = MouseButton.Left } }) game.GetViewport().PushInput(e, true);
+            Hold(false);
+        }
+        var (pack, vault, player) = (game.Character.Inventory, game.Character.Vault, game.GetViewport());
+        Array.Clear(pack.Root.Slots);
+        pack.StoreAt(pack.Root, 0, "bone_chip", 7);
+        pack.StoreAt(pack.Root, 1, "field_pouch");
+        pack.Root.Slots[1]!.Slots[0] = new InventoryItem { Id = "silk_thread", Count = 3 };
+        SpawnedNpc banker = game.Content.Npcs.First(n => n.Def.IsBanker);
+        check(banker.Name == "Banker Willaen", $"{banker.Name} keeps the bank of Greater Faydark");
+        CampCheck.Game.Content.Expansions.Set(CampCheck.Game.Content.Expansions.Luclin);
+        var home = game.SpotForTest;
+        game.SpotForTest = new Vector3(banker.WorldX, banker.WorldY + .2f, banker.WorldZ + 2f);
+        game.SelectTarget(banker);
+        game.TryTalkForTest();
+        await Frames();
+        check(game.Bank.Visible && game.Sheet.IsOpen, "hailing a banker opens the bank next to the inventory");
+        Click(game.Sheet.CellForTest(0));
+        Click(game.Bank.OwnForTest(3));
+        check(vault.Own.Slots[3]?.Count == 7 && pack.Root.Slots[0] == null, "one click picks up, the next puts it into the bank");
+        Click(game.Sheet.CellForTest(1));
+        Click(game.Bank.OwnForTest(3));
+        check(vault.Own.Slots[3]?.Id == "field_pouch" && pack.Root.Slots[1]?.Id == "bone_chip", "an occupied place trades");
+        Click(game.Sheet.CellForTest(1), Key.Ctrl);
+        game.Sheet.PromptForTest.FieldForTest.Text = "2";
+        game.Sheet.PromptForTest.FieldForTest.EmitSignal(LineEdit.SignalName.TextSubmitted, "2");
+        Click(game.Bank.SharedForTest(1));
+        check(vault.Shared.Slots[1]?.Count == 2 && pack.Root.Slots[1]?.Count == 5, "Ctrl-click puts a part into the shared places");
+        game.Combat.AddCoins(1234 - game.Combat.CoinsCopper);
+        game.Bank.CoinForTest(0).Text = "1";
+        Click(game.Bank.DepositForTest);
+        check(vault.Copper == 1000 && game.Combat.CoinsCopper == 234, "coins go into the bank");
+        await Frames();
+        await capture("bank");
+        game.Sheet.ToggleBag(vault.Own.Slots[3]!);
+        await Frames();
+        check(game.Sheet.BagWindows.Count == 1, "a bag opens in the bank");
+        Click(game.Bank.WithdrawForTest);
+        check(vault.Copper == 0 && game.Combat.CoinsCopper == 1234, "and out again, all of them without an amount");
+        game.SpotForTest += new Vector3(30f, 0f, 0f);
+        for (int i = 0; i < 4; i++) await Frames();
+        check(!game.Bank.Visible && game.Sheet.BagWindows.Count == 0 && pack.Vault == null, "walking away closes the bank and the bags in it");
+        game.Sheet.Close();
+        game.SpotForTest = home;
     }
 
     private static void Rules(Action<bool, string> check)

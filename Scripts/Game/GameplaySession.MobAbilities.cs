@@ -48,6 +48,7 @@ public partial class GameplaySession
     private void SetMobClass(CombatMob mob, NpcDef def)
     {
         mob.Profile = MobClassDatabase.Find(def.NpcTypeId, DataZone(def), def.Name, mob.Level, def.GuildClass);
+        if (GuardBook.Find(def.NpcTypeId)?.At(def.Level) is { } guard) mob.Profile = guard.Adjust(mob.Profile);
         mob.SetRaid(RaidMobs.Find(def.NpcTypeId));
     }
 

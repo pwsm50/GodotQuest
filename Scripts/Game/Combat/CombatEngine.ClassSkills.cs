@@ -28,7 +28,7 @@ public sealed partial class CombatEngine
 
     /// <summary>The creature does not notice the character, because of magic, hiding or quiet feet.</summary>
     internal bool GoesUnnoticedBy(CombatMob mob)
-        => mob.Overlooks(_player) || Unseen(mob.X, mob.Z, mob.Yaw, SeesHiding(mob) || mob.Profile.SeesInvisible && _player.Class != ClassId.Rogue);
+        => mob.Overlooks(_player) || Unseen(mob.X, mob.Z, mob.Yaw, SeesHiding(mob) && _player.Alternate.Rank(Aa.ShroudOfStealth) == 0 || mob.Profile.SeesInvisible && _player.Class != ClassId.Rogue);
 
     internal bool Unseen(float x, float z, float yaw, bool seesHiding = false)
         => IsHidden && !seesHiding || IsSneaking && !InFront(yaw, _playerX - x, _playerZ - z);
@@ -58,7 +58,12 @@ public sealed partial class CombatEngine
         return null;
     }
 
-    private bool MayMoveHidden => _player.Class == ClassId.Rogue && IsSneaking;
+    private bool MayMoveHidden => _player.Class == ClassId.Rogue && IsSneaking || NimblePercent > 0;
+    /// <summary>Nimble Evasion hides those who run, without sneaking, this often.</summary>
+    private int NimblePercent => _player.Alternate.Value(AaEffect.HideMoving);
+    private double HideChanceNow(int skill) => HideChance(skill) * (PlayerMoving && !IsSneaking ? NimblePercent / 100.0 : 1);
+    /// <summary>First Aid lets bandages heal closer to full health.</summary>
+    private float BandageLimit => Math.Min(1f, BindLimit(_player.GetSkill(SkillDatabase.BindWound)) + _player.Alternate.Value(AaEffect.BindWoundLimit) / 100f);
 
     /// <summary>Takes care of a class skill. False for any other ability.</summary>
     private bool UseClassSkill(AbilityDef ability, CombatMob? target)
@@ -89,7 +94,7 @@ public sealed partial class CombatEngine
     private void Hide(int skill)
     {
         if (IsHidden) { StopHiding(); return; }
-        if (PlayerMoving && !MayMoveHidden || _rng.NextDouble() >= HideChance(skill)) { Message?.Invoke("You failed to hide yourself."); return; }
+        if (PlayerMoving && !MayMoveHidden || _rng.NextDouble() >= HideChanceNow(skill)) { Message?.Invoke("You failed to hide yourself."); return; }
         _player.AddEffect(new ActiveEffect { Id = HideEffect, Name = "Hidden", Source = "Skill" });
         Message?.Invoke("You have hidden yourself from view.");
     }
@@ -210,7 +215,7 @@ public sealed partial class CombatEngine
         if (PlayerMoving) return "You must stand still to bandage.";
         if (_autoAttack) return "You cannot bandage while attacking.";
         if (whom != this && DistanceTo(whom) > MeleeReachMeters) return "Your target is too far away.";
-        float most = BindLimit(_player.GetSkill(SkillDatabase.BindWound));
+        float most = BandageLimit;
         return whom._player.Hp >= whom._player.MaxHp * most ? $"Bandages only help below {most * 100:0}% health." : null;
     }
 
@@ -219,7 +224,8 @@ public sealed partial class CombatEngine
         if (WhyNoBandage(whom) is { } why) { Message?.Invoke(why); return; }
         _player.Inventory.Take(Bandage(_player)!);
         ItemSpent?.Invoke();
-        int room = (int)(whom._player.MaxHp * BindLimit(skill)) - whom._player.Hp, heal = Math.Min(BindHeal(skill), Math.Max(1, room));
+        int room = (int)(whom._player.MaxHp * BandageLimit) - whom._player.Hp;
+        int heal = Math.Min(BindHeal(skill) * (100 + _player.Alternate.Value(AaEffect.BindWound)) / 100, Math.Max(1, room));
         if (whom.Aid is { } far) far.Heal(AbilityDatabase.Get(BindWoundId)!, heal);
         else heal = whom.ApplyHealing(heal);
         if (whom == this) { Message?.Invoke($"You bandage yourself for {heal}."); return; }

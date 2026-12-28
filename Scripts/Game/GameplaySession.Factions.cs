@@ -106,16 +106,16 @@ public partial class GameplaySession
         if (Target == npc) Combat.SetTarget(mob);
     }
 
-    /// <summary>A peaceful character becomes someone to fight.</summary>
+    /// <summary>A peaceful character becomes someone to fight, and a guard an enemy.</summary>
     internal void Provoke(SpawnedNpc npc)
     {
-        if (npc.Def.IsAttackable) return;
+        if (npc.Def.IsAttackable && !npc.Def.IsPeacefulGuard) return;
         npc.Def.Provoked = true;
         SyncFighter(npc);
         Actors?.RefreshLabel(npc);
     }
 
-    /// <summary>Attacking someone peaceful takes a second press, so nobody loses their home city to a stray key.</summary>
+    /// <summary>Attacking someone peaceful who is no guard takes a second press, so nobody loses their home city to a stray key.</summary>
     private bool TurnOn(SpawnedNpc npc)
     {
         // Only researched characters have the hit points and factions for it.

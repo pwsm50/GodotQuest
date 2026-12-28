@@ -119,6 +119,10 @@ internal sealed partial class OnlineClient : Node
     /// <summary>Something about groups, raids or help from another player.</summary>
     internal event Action<Msg, BinaryReader>? Partied;
     internal event Action<Msg, BinaryReader>? Traded;
+    /// <summary>Whether another character of the account is in the world, and the newest of the bank's shared places.</summary>
+    internal event Action<bool, long, string>? Banked;
+    internal event Action<Msg, BinaryReader>? Guilded;
+    internal event Action<Msg, BinaryReader>? Dueled;
     /// <summary>Something about the player's corpses.</summary>
     internal event Action<Msg, BinaryReader>? Rescued;
 
@@ -311,7 +315,10 @@ internal sealed partial class OnlineClient : Node
                 break;
             case >= Msg.Zone and <= Msg.Stolen: Shared?.Invoke(kind, r); break;
             case Msg.RaiseOffer or Msg.GraveMoved: Rescued?.Invoke(kind, r); break;
+            case Msg.Bank: Banked?.Invoke(r.ReadBoolean(), r.ReadInt64(), r.ReadText()); break;
             case Msg.TradeState or Msg.TradeEnd: Traded?.Invoke(kind, r); break;
+            case >= Msg.DuelAsk and <= Msg.DuelEnd: Dueled?.Invoke(kind, r); break;
+            case >= Msg.GuildAsk and <= Msg.GuildList: Guilded?.Invoke(kind, r); break;
             case >= Msg.Party and <= Msg.Aid: Partied?.Invoke(kind, r); break;
         }
     }
@@ -375,6 +382,26 @@ internal sealed partial class OnlineClient : Node
             }
             _toSave.Enqueue((id, text));
         };
+    }
+
+    /// <summary>Has the server delete a character of this account for good. Returns why not, or null.</summary>
+    internal async Task<string?> DeleteAsync(string character)
+    {
+        // The save of a character who just left goes first.
+        SendSaves();
+        try
+        {
+            var answer = Await(Msg.Deleted);
+            Send(Msg.Delete, w => w.Write(character));
+            using var r = Wire.Open(await answer);
+            r.ReadByte();
+            if (r.ReadString() is { Length: > 0 } problem) return problem;
+        }
+        catch (OnlineException ex) { return ex.Message; }
+        string? name = Characters().Find(c => c.Id == character)?.Draft.Name;
+        lock (_keeping) _characters.RemoveAll(c => c.Id == character);
+        if (name != null) _names.Remove(name);
+        return null;
     }
 
     private void SendSaves()

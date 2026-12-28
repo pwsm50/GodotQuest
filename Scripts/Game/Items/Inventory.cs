@@ -51,11 +51,17 @@ public sealed class Inventory
     public int OfferCopper {get;set;}
     /// <summary>The player has accepted the trade, so nothing goes in or out.</summary>
     internal bool Sealed;
+    /// <summary>The bank while its window is open. Null otherwise, so nothing reaches in from elsewhere.</summary>
+    internal Vault? Vault;
     internal IEnumerable<string> AllIds()=>Root.Contents().SelectMany(x=>Enumerable.Repeat(x.Id,x.Count)).Concat(Overflow);
 
     internal void OpenOffer(int places) => (Offer,OfferCopper,Sealed)=(new(){Slots=new InventoryItem?[places]},0,false);
     internal void CloseOffer() => (Offer,OfferCopper,Sealed)=(null,0,false);
     internal bool InOffer(InventoryItem container)=>Offer!=null && Depth(Offer,container)>=0;
+    internal bool InVault(InventoryItem container)=>Vault!=null && (Depth(Vault.Own,container)>=0 || InSharedVault(container));
+    internal bool InSharedVault(InventoryItem container)=>Vault!=null && Depth(Vault.Shared,container)>=0;
+    /// <summary>Whoever gets the things in there may be somebody else, so No Drop items stay out.</summary>
+    internal bool LeavesOwner(InventoryItem container)=>InOffer(container) || InSharedVault(container);
 
     /// <summary>Takes back what was offered. The result is the coins, which are not kept here.</summary>
     internal int ReturnOffer()
@@ -84,7 +90,12 @@ public sealed class Inventory
     /// <summary>No Drop items stay with their owner, also inside a bag.</summary>
     internal static bool IsBound(InventoryItem item)=>item.Contents().Append(item).Any(x=>ItemDatabase.Get(x.Id)?.IsNoDrop==true);
 
-    private int Level(InventoryItem container)=>Offer!=null && Depth(Offer,container) is >=0 and var d ? d : Depth(Root,container);
+    private int Level(InventoryItem container)
+    {
+        foreach(var place in new[]{Offer,Vault?.Own,Vault?.Shared})
+            if(place!=null && Depth(place,container) is >=0 and var d) return d;
+        return Depth(Root,container);
+    }
 
     internal int Store(string id,int quantity=1,int used=0)
     {
@@ -115,7 +126,7 @@ public sealed class Inventory
     internal int StoreAt(InventoryItem to,int dest,string id,int quantity=1,int used=0)
     {
         int limit=Math.Max(1,ItemDatabase.Get(id)?.StackLimit??1), depth=Level(to);
-        if(depth is <0 or >=10 || InOffer(to) && (Sealed || ItemDatabase.Get(id)?.IsNoDrop==true)) return quantity;
+        if(depth is <0 or >=10 || InOffer(to) && Sealed || LeavesOwner(to) && ItemDatabase.Get(id)?.IsNoDrop==true) return quantity;
         var held=to.Slots[dest];
         if(held!=null && held.Id!=id) return quantity;
         int add=Math.Min(quantity,limit-(held?.Count??0));
@@ -176,7 +187,8 @@ public sealed class Inventory
         var b=to.Slots[dest];
         if(a==null || a==b || a==to || a.Contents().Contains(to) ||
             b!=null && (b==from || b.Contents().Contains(from))) return false;
-        if(Sealed && (InOffer(from) || InOffer(to)) || InOffer(to) && IsBound(a) || b!=null && InOffer(from) && IsBound(b)) return false;
+        if(Sealed && (InOffer(from) || InOffer(to)) || LeavesOwner(to) && IsBound(a) || b!=null && LeavesOwner(from) && IsBound(b)) return false;
+        if(Level(from)<0 || Level(to)<0) return false;
         if(Level(to)+Height(a)>10 || b!=null && Level(from)+Height(b)>10) return false;
         if(b?.Id==a.Id && ItemDatabase.Get(a.Id) is {StackLimit:>1} def)
         {

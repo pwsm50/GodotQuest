@@ -32,6 +32,10 @@ internal static class ClassSkillChecks
         Feigning();
         Disarming();
         Bandaging();
+        int open = Expansions.Open;
+        Expansions.Set(Expansions.PlanesOfPower);
+        try { Advancing(); }
+        finally { Expansions.Set(open); }
         Numbers();
         GD.Print($"SKILLS rules: {_failures} failures");
         return _failures == 0;
@@ -271,6 +275,45 @@ internal static class ClassSkillChecks
         for (int i = 0; i < 105; i++) engine.Tick(.1f);
         Check(friend.Player.Hp > theirs && Bandages() == 3, $"one close by is healed for {friend.Player.Hp - theirs}");
         Check(ClassSkills.BindHeal(200) == 50 && ClassSkills.BindHeal(210) == 84 && ClassSkills.BindLimit(200) == .5f && ClassSkills.BindLimit(201) == .7f, "50 at a skill of 200 up to half health, 84 at 210 up to 70%");
+    }
+
+    /// <summary>What alternate advancement does for these skills.</summary>
+    private static void Advancing()
+    {
+        static void Give(CharacterState who, params (int Id, int Rank)[] ranks)
+            => who.Alternate.Restore(new AlternateSave { Ranks = ranks.ToDictionary(r => r.Id, r => r.Rank) });
+        const int firstAid = 74, rapidFeign = 237, bandageWound = 263, trapNegotiation = 280, nimbleEvasion = 606, hastenedStealth = 622;
+
+        var (monk, feigner) = Fighter(ClassId.Monk, 65);
+        feigner.TryUseAbility("monk_feign_death");
+        float before = feigner.GetCooldownRemaining("monk_feign_death");
+        for (int i = 0; i < 200; i++) feigner.Tick(.1f);
+        Give(monk, (rapidFeign, 3));
+        feigner.TryUseAbility("monk_feign_death");
+        Check(before > 5f && Math.Abs(before - 5f - feigner.GetCooldownRemaining("monk_feign_death")) < .01f, "Rapid Feign makes Feign Death ready 5 seconds sooner");
+
+        var (warrior, medic) = Fighter(ClassId.Warrior, 65);
+        warrior.Inventory.Store("bandages", 2);
+        warrior.TakeDamage(warrior.Hp - warrior.MaxHp * 72 / 100);
+        Check(!medic.TryUseAbility(ClassSkills.BindWoundId), "a bandage does nothing for a warrior at 72% health");
+        Give(warrior, (firstAid, 3), (bandageWound, 3));
+        int hp = warrior.Hp, heals = 0;
+        medic.Message += text => { if (text.StartsWith("You bandage yourself for ")) heals = int.Parse(text["You bandage yourself for ".Length..^1]); };
+        Check(medic.TryUseAbility(ClassSkills.BindWoundId), "with First Aid it does");
+        for (int i = 0; i < 105; i++) medic.Tick(.1f);
+        int skill = warrior.GetSkill(SkillDatabase.BindWound);
+        Check(warrior.Hp > hp && heals == ClassSkills.BindHeal(skill) * 150 / 100, $"and heals half as much again with Bandage Wound ({heals})");
+
+        var (rogue, thief) = Fighter(ClassId.Rogue, 65);
+        thief.PlayerMoving = true;
+        Check(!thief.TryUseAbility("rogue_hide"), "a rogue who runs cannot hide");
+        Give(rogue, (nimbleEvasion, 5), (Aa.ShroudOfStealth, 1), (hastenedStealth, 3), (trapNegotiation, 3));
+        Check(Until(thief, "rogue_hide", () => thief.IsHidden) && !thief.IsSneaking, "with Nimble Evasion they can");
+        Check(Math.Abs(thief.GetCooldownRemaining("rogue_hide") - (AbilityDatabase.Get("rogue_hide")!.RecastSeconds - 3f)) < .01f, "Hastened Stealth makes it ready 3 seconds sooner");
+        thief.Tick(.1f);
+        CombatMob guard = Custom(thief, ClassId.Warrior, 60);
+        guard.Name = "a Royal Guard";
+        Check(thief.IsHidden && thief.GoesUnnoticedBy(guard), "with Shroud of Stealth not even a Royal Guard sees them");
     }
 
     private static void Numbers()

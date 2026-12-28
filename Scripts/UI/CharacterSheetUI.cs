@@ -346,6 +346,7 @@ public partial class CharacterSheetUI : CanvasLayer
         if (effect.AcModifier != 0) parts.Add($"AC {effect.AcModifier:+0;-0}");
         if (effect.HpPerTick != 0) parts.Add($"HP {effect.HpPerTick:+0;-0}/tick");
         if (effect.ManaPerTick != 0) parts.Add($"Mana {effect.ManaPerTick:+0;-0}/tick");
+        if (effect.EndurancePerTick != 0) parts.Add($"Endurance {effect.EndurancePerTick:+0;-0}/tick");
         if (effect.RunSpeedPct != 0f) parts.Add($"Run Speed {effect.RunSpeedPct:+0.#;-0.#}%");
         if (effect.HastePct != 0f) parts.Add($"Haste {effect.HastePct:+0.#;-0.#}%");
         if (effect.SlowPct != 0f) parts.Add($"Slow {effect.SlowPct:+0.#;-0.#}%");
@@ -357,6 +358,18 @@ public partial class CharacterSheetUI : CanvasLayer
         if (effect.HidesFromUndead) parts.Add("Hidden from the undead");
         if (effect.IsInvulnerable) parts.Add("Invulnerable");
         if (effect.IsLevitating) parts.Add("Levitating");
+        if (effect.SeesInvisible) parts.Add("Sees the invisible");
+        if (effect.HidesFromAnimals) parts.Add("Unseen by animals");
+        if (effect.SeesInDark) parts.Add("Sees in the dark");
+        if (effect.SpellRune > 0) parts.Add($"Soaks up {effect.SpellRune} damage from spells");
+        if (effect.ArcheryPct != 0) parts.Add($"{effect.ArcheryPct:+0;-0}% arrow damage");
+        if (effect.CastingSkill != 0) parts.Add($"{effect.CastingSkill:+0;-0} casting skill");
+        if (effect.HatePct != 0) parts.Add($"{effect.HatePct:+0;-0}% threat");
+        if (effect.HasMagicHands) parts.Add("Weapons count as magic");
+        if (effect.SingingSkill != 0) parts.Add("Stronger singing");
+        if (effect.DeathSave > 0) parts.Add("May save you from death");
+        if (effect.BreathesWater) parts.Add("Breathes under water");
+        if (effect.IsNourished) parts.Add("Needs no food or drink");
         if (effect.IllusionRace != 0) parts.Add("Illusion");
         if (effect.IsRoot) parts.Add("Rooted");
         if (effect.IsMez) parts.Add("Mezzed");

@@ -385,7 +385,7 @@ public partial class GameplaySession
         float lowest=1f,missing=0f;
         foreach(var ally in Allies(band))
         {
-            if(ally!=b.Engine && Between(ally,b.Engine)>CombatEngine.SpellRangeMeters-1f) continue;
+            if(ally!=b.Engine && Between(ally,b.Engine)>CombatEngine.SongRangeMeters-1f) continue;
             // Count what is already on its way, so that a raid's healers spread out.
             float coming=band.Members.Where(o=>o!=b && o.Engine.CastAlly==ally).Sum(o=>o.Engine.ActiveCast is {} cast ? HealFor(o,cast,ally.Player) : 0f);
             float hp=(ally.Player.Hp+coming)/ally.Player.MaxHp;
@@ -404,7 +404,7 @@ public partial class GameplaySession
         if(!band.Fighting) return false;
         // A slow heal for whoever takes the blows.
         var slow=b.Abilities.LastOrDefault(a=>a.IsSpell && a.TargetType==AbilityTarget.SingleAlly && a.HpPerTick>0 && a.Spell?.IsLifetap!=true && Affords(b,a,.4f));
-        var tank=slow==null ? null : Allies(band).FirstOrDefault(e=>band.Foes.Any(m=>(m.Holder??Combat)==e) && e.Player.Hp<e.Player.MaxHp*.95f && !Buffed(b,e.Player,slow) && Between(e,b.Engine)<38f);
+        var tank=slow==null ? null : Allies(band).FirstOrDefault(e=>band.Foes.Any(m=>(m.Holder??Combat)==e) && e.Player.Hp<e.Player.MaxHp*.95f && !Buffed(b,e.Player,slow) && Between(e,b.Engine)<CombatEngine.ReachOf(slow));
         return tank!=null && b.Engine.TryCast(slow!.Id,tank);
     }
 
@@ -420,7 +420,7 @@ public partial class GameplaySession
         }
         var stray=(band.Tank==b && band.Focus is {} focus && Loose(focus) ? focus : null) ?? band.Foes.Where(Loose).MinBy(m=>Away(b,m));
         if(stray==null) return false;
-        if(b.Abilities.FirstOrDefault(a=>a.HasFlag("taunt") && Affords(b,a)) is {} taunt && Away(b,stray)<CombatEngine.SpellRangeMeters) Use(b,taunt,stray);
+        if(b.Abilities.FirstOrDefault(a=>a.HasFlag("taunt") && Affords(b,a)) is {} taunt && Away(b,stray)<CombatEngine.ReachOf(taunt)) Use(b,taunt,stray);
         else if(band.Tank!=b) b.Engine.SetTarget(stray);
         return false;
     }
@@ -478,7 +478,8 @@ public partial class GameplaySession
         {
             float reach=a.Spell?.AreaMeters??CombatEngine.PbaERadiusMeters;
             var near=band.Foes.Where(m=>(Blast(a) ? m.DistanceTo(foe.X,foe.Y,foe.Z) : Away(b,m))<=reach).ToList();
-            return near.Count>=3 && !near.Any(m=>m.IsMezzed);
+            return near.Count>=3 && !near.Any(m=>m.IsMezzed)
+                && !_combatMobs.Values.Any(m=>m.IsAlive && !m.Aggroed && (Blast(a) ? m.DistanceTo(foe.X,foe.Y,foe.Z) : Away(b,m))<=reach && Content.FindNpc(m.DefId)?.Def.IsPeacefulGuard==true);
         }
         int level=b.State.Level;
         AbilityDef? pick=
@@ -566,12 +567,12 @@ public partial class GameplaySession
         if(buffs.Count==0) return false;
         // The own group first, then the rest of the raid.
         var group=Parties.Of(b.State);
-        var allies=Allies(band).Where(e=>Between(e,b.Engine)<38f).OrderBy(e=>e!=Combat).ThenBy(e=>e!=b.Engine).ThenBy(e=>group==null || !group.Members.Contains(e.Player)).ToList();
+        var allies=Allies(band).OrderBy(e=>e!=Combat).ThenBy(e=>e!=b.Engine).ThenBy(e=>group==null || !group.Members.Contains(e.Player)).ToList();
         foreach(var buff in buffs)
         {
             if(buff.TargetType==AbilityTarget.Self) { if(Wants(b.State,buff) && !Buffed(b,b.State,buff)) return Use(b,buff); continue; }
-            if(allies.FirstOrDefault(e=>Wants(e.Player,buff) && !Buffed(b,e.Player,buff) &&
-                (buff.TargetType!=AbilityTarget.Group || e==b.Engine || group!=null && group.Members.Contains(e.Player) && Between(e,b.Engine)<CombatEngine.SongRangeMeters-1f) &&
+            if(allies.FirstOrDefault(e=>Between(e,b.Engine)<CombatEngine.ReachOf(buff) && Wants(e.Player,buff) && !Buffed(b,e.Player,buff) &&
+                (buff.TargetType!=AbilityTarget.Group || e==b.Engine || group!=null && group.Members.Contains(e.Player)) &&
                 !band.Members.Any(o=>o!=b && o.Engine.CastAlly==e && o.Engine.ActiveCast?.Name==buff.Name)) is {} ally) return b.Engine.TryCast(buff.Id,ally);
         }
         return false;

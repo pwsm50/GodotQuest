@@ -27,6 +27,23 @@ Everyone sees corpses with something on them, and the corpses of players. A crea
 - Whoever is in the group and within 100 m of a kill shares its experience. The loot goes to the group that did the most damage, and in it to whoever did the most. In a raid the loot rule decides instead.
 - Target a player to heal or strengthen them. Group spells and songs reach the group in the same zone. Anybody can be helped, as in EverQuest.
 
+## Duels
+
+- Target a player and choose **Duel** in the menu, or type `/duel`. They get a window and have a minute. `/duel` at your challenger accepts. You must be within 30 m of each other.
+- Weapons, spells, effects and damage shields work on each other until the duel ends. Your armor and resistances count, and a riposte or dodge follows your class and level. Charm and calming spells do nothing.
+- Nobody dies. A duel ends when one would fall: they keep one point of health, everything they wear, and no debt. In EverQuest the loser died. What the other cast is gone at the end.
+- `/surrender` gives up. Going more than 100 m apart, changing zones or logging out ends it without a winner. If something else kills one of the two, the other has won.
+- Players within 60 m read who begins and who wins. Nobody can hurt a player outside a duel.
+
+## Guilds
+
+- `/guildcreate` and a name found a guild. EverQuest asked a game master and ten players for that; here one player is enough.
+- `/guildinvite`, or **Invite to guild** in the menu of the target frame, asks somebody. They get a Join/Deny window and have a minute. Officers and the leader can invite.
+- The guild shows as `<Name>` under a player's name and in `/who`. `/guild` lists the members with rank, level and zone, also those who are offline. `/gu` reaches the guild in every zone.
+- `/guildpromote` and `/guilddemote` make officers and members, `/guildleader` hands the guild to somebody, `/guildremove` takes somebody out, and `/guildleave` is for yourself. A name can be of somebody who is offline. Without a name the target is meant.
+- `/guildmotd` sets the message of the day, which everyone sees when they log in. `/guildstatus` says which guild somebody is in. `/guilddelete` with the guild's name ends it.
+- A character is in one guild at most. Each server has guilds of its own, and there are none in the private world.
+
 ## Trading
 
 - Click a player and choose Trade in the menu of the target frame, type `/trade`, or pick up an item and click the player with it. They must be within 10 m.
@@ -36,6 +53,7 @@ Everyone sees corpses with something on them, and the corpses of players. A crea
 
 ## Corpses of players
 
+- Everyone sees the armor, helmet, robe, weapon and shield that are still on a corpse.
 - A resurrection cast near another player's corpse asks its owner, in whatever zone they are. **Return** brings them back to the corpse. They have a minute to answer, and somebody who has just died waits at the corpse while the question is open.
 - `/corpse` near another player's corpse drags it to your feet. That works in the same group or raid, or after its owner typed `/consent` and your name. The leave lasts until the owner logs out.
 - The owner has to be online for both. Only the owner can take what is on a corpse.
@@ -63,6 +81,7 @@ They are in `%APPDATA%\Godot\app_userdata\Camp Check\server`, or where `--server
 | --- | --- |
 | `server.json` | Name, port, most players, world id and the secret part of the server code. Change it while the server is stopped. |
 | `accounts.json` | Accounts with salted password hashes, and which characters are theirs |
+| `guilds.json` | Guilds with their members, ranks and message of the day |
 | `characters` | One file per character, with a `.bak` of the one before |
 | `zones` | The creatures of each zone as they were last, saved every 2 minutes and when the server stops |
 | `world` | The zone files copied from a computer with the game |
@@ -77,18 +96,22 @@ A player's computer keeps `online.json` (addresses, account names and certificat
 - `CampCheckApp.Online.cs` logs in and out. While online, characters are saved through `OnlineClient.Writer`, and `WorldSave.OnlineFolder` moves the zones away from the private world.
 - `GameplaySession.Online.cs` shows the other players and sends where the player is, ten times a second. Others are shown 0.2 seconds late, so their steps are smooth.
 - The first visit fetches the certificate over a connection that proves nothing, compares it with the server code, and only then connects again and sends the password.
+- A player deletes a character at character select (`Msg.Delete`). The server only takes one of that account that nobody is playing. It deletes the file and its copy, frees the name and removes the corpses.
 - `GameServer.Zones.cs` wakes and stops zones. `SharedZone.cs` is one zone on the server: it compares every creature with what it last told, ten times a second, and sends the difference.
 - `WorldSession.Server.cs` loads a zone without pictures. `GameplaySession.Server.cs` runs its creatures, with one `Fighter` for each player.
 - `GameplaySession.Shared.cs` is the game's side: it shows the server's creatures and runs the swings and spells of those that are after its own player. `CombatEngine.Shared.cs` has what both need of combat.
 - `GameplaySession.Bodies.cs` tells the server about corpses and free loot. What is on a corpse belongs to one game, or to the server once it is free, and never to two.
 - `GameServer.Parties.cs` keeps groups, the raid and invitations with the same `PartyRoster` the game uses for test players. `GameplaySession.FarParties.cs` shows them in a game: `PartyRoster.Far` sends every change to the server, and `Mirror` takes over the answer.
 - A spell on another player goes to their game (`IFarAid`), which works out what it does with its own `LandOnPlayer`.
+- `GameServer.Guilds.cs` and `Guilds.cs` keep the guilds. The server writes guild and rank into the `PlayerLook` that others get, whatever a game claims. `WornGear` in the same message is what somebody wears and holds.
+- In a duel the foe is a `CombatMob` with `IsDuelist`, outside the list of the zone's creatures (`GameplaySession.MobAt`). Each game rolls its own player's blows and spells against the armor and resists that the other's game sends (`Msg.DuelState`), and sends the result (`Msg.DuelBlow`). The other's game applies it to its own player. `GameServer.Duels.cs` pairs the two and passes this on only while a duel runs.
 - An offered item lies in `Inventory.Offer`, which is saved with the character and given back when it loads. `GameServer.Trades.cs` only passes offers on. It counts their changes, so that nobody accepts an offer they have not seen.
 - `GameServer.Graves.cs` knows where every player's corpses lie, from what their games tell it. What is on them never leaves the owner's game. A corpse that its owner is called to keeps the spell (`PlayerCorpse.CalledWith`) until they arrive in its zone.
+- `GameServer.Bank.cs` answers a game that opens the [bank](bank.md) with the places that the account's characters share.
 - `DoorBook.cs` knows which doors are open. The private world and the server use the same class. Online, a game asks the server to move a door and shows what it answers.
 - `ServerFiles.cs` gathers the zone files (`--server-files <folder>`).
 - The time of day follows the server's clock.
 
 ## Checks
 
-`CAMP_CHECK_ONLINE_ONLY=1` with `--self-test` starts a server of its own and plays through all of the above with a second player, in temporary folders. `CAMP_CHECK_ONLINE_PICTURES=1` also saves pictures.
+`CAMP_CHECK_ONLINE_ONLY=1` with `--self-test` starts a server of its own and plays through all of the above with a second player, in temporary folders. `CAMP_CHECK_ONLINE_PICTURES=1` also saves pictures. `delete` instead of `1` stops after deleting a character, and needs no creatures.

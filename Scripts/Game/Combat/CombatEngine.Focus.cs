@@ -12,10 +12,10 @@ public sealed partial class CombatEngine
     // EverQuest's numbers for what a focus effect improves.
     private const int MoreDamage = 124, MoreHealing = 125, FasterCast = 127, LongerSpell = 128, LessMana = 132;
 
-    /// <summary>The percentage that the best worn focus item adds. Items do not add up, and songs have no focus.</summary>
+    /// <summary>The percentage that the best worn focus item adds, and the best focus spell on top of it. Songs have no focus.</summary>
     private int Focus(int kind, AbilityDef ability)
     {
-        if (ability.Kind != AbilityKind.Spell) return 0;
+        if (ability.Kind != AbilityKind.Spell || ability.IsAlternate) return 0;
         if (Aid != null) return kind == MoreHealing ? _aidFocus.Healing : kind == LongerSpell ? _aidFocus.Longer : 0;
         int best = 0;
         foreach (EquipSlot slot in Enum.GetValues<EquipSlot>())
@@ -24,8 +24,13 @@ public sealed partial class CombatEngine
             int strength = focus.Effects.Where(e => e.Kind == kind).Select(e => e.Base).FirstOrDefault();
             if (strength > best && Allows(focus, ability)) best = strength;
         }
+        int lent = 0;
+        foreach (ActiveEffect effect in _player.ActiveEffects)
+            if (effect.FocusSpell != 0 && (ClassSpells.Get(effect.FocusSpell)?.Spell ?? ItemSpells.Get(effect.FocusSpell)) is { } focus && Allows(focus, ability))
+                lent = Math.Max(lent, focus.Effects.Where(e => e.Kind == kind).Select(e => e.Base).FirstOrDefault());
         // Better damage, healing and mana cost vary from cast to cast.
-        return best > 0 && kind is MoreDamage or MoreHealing or LessMana ? _rng.Next(1, best + 1) : best;
+        int Rolled(int most) => most > 0 && kind is MoreDamage or MoreHealing or LessMana ? _rng.Next(1, most + 1) : most;
+        return WithAbilities(kind, ability, Rolled(best) + Rolled(lent));
     }
 
     internal static bool Allows(MobSpell focus, AbilityDef ability)

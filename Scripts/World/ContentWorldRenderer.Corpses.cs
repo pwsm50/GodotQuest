@@ -16,7 +16,8 @@ public partial class ContentWorldRenderer
     internal Node3D? UnclaimedCorpseOf(string npc)=>_fading.TryGetValue(npc,out var lying) ? CorpseOf(lying.Id) : null;
 
     internal void ShowCorpse(PlayerCorpse corpse,bool restored)
-        =>ShowCorpse(new Remains {Id=corpse.Id,Name=corpse.Name,Model=corpse.Model,Height=corpse.Height,X=corpse.X,Y=corpse.Y,Z=corpse.Z,Yaw=corpse.Yaw},restored,named:true);
+        =>ShowCorpse(new Remains {Id=corpse.Id,Name=corpse.Name,Model=corpse.Model,Height=corpse.Height,X=corpse.X,Y=corpse.Y,Z=corpse.Z,Yaw=corpse.Yaw,
+            Worn=WornGear.Of(corpse).Items,Face=corpse.Face},restored,named:true);
 
     /// <summary>Bodies that would fade by themselves, by the creature they were.</summary>
     private readonly Dictionary<string,(string Id,Tween Fade)> _fading=new();
@@ -41,8 +42,9 @@ public partial class ContentWorldRenderer
         (int,int)? look=record.Skin is {} skin ? (skin,record.Head)
             : _runtime.Npcs.FirstOrDefault(n=>n.Name==record.Name && n.Def.ModelCode==record.Model) is {} alike ? ActorModels.LookOf(_models.Zone,alike.Def) : null;
         var actor=BuildActor(new SpawnedNpc {
-            Def=new NpcDef { Id=record.Id,Name=record.Name,ModelCode=record.Model,HeightFeet=record.Height,Look=look },
+            Def=new NpcDef { Id=record.Id,Name=record.Name,ModelCode=record.Model,HeightFeet=record.Height,Look=look,Face=record.Face },
             WorldX=record.X,WorldY=record.Y,WorldZ=record.Z,Yaw=record.Yaw,IsAlive=false },record.Held ?? []);
+        if(record.Worn is {} worn) Dress(actor,new(worn,record.Face));
         actor.Label.Visible=named;
         if(named) { actor.Label.Text=record.Name; actor.Label.Position=Vector3.Up*1.2f; }
         var holder=actor.Holder;

@@ -5,17 +5,18 @@ using Godot;
 namespace CampCheck.Net;
 
 /// <summary>The corpse of a player, as the server knows it. What is on it stays with its owner.</summary>
-internal sealed record Grave(string Id, string Zone, string Name, string Model, float Height, Vector3 At, float Yaw, bool CanRaise)
+internal sealed record Grave(string Id, string Zone, string Name, string Model, float Height, Vector3 At, float Yaw, bool CanRaise, string Gear = "", byte Face = 0)
 {
     internal void Write(BinaryWriter w)
     {
-        w.Write(Id); w.Write(Zone); w.Write(Name); w.Write(Model); w.Write(Height); w.Write(At.X); w.Write(At.Y); w.Write(At.Z); w.Write(Yaw); w.Write(CanRaise);
+        w.Write(Id); w.Write(Zone); w.Write(Name); w.Write(Model); w.Write(Height); w.Write(At.X); w.Write(At.Y); w.Write(At.Z); w.Write(Yaw); w.Write(CanRaise); w.Write(Gear); w.Write(Face);
     }
 
     internal static Grave Read(BinaryReader r)
-        => new(r.ReadShort(), r.ReadShort(), r.ReadShort(), r.ReadShort(), r.ReadFinite(), new Vector3(r.ReadFinite(), r.ReadFinite(), r.ReadFinite()), r.ReadFinite(), r.ReadBoolean());
+        => new(r.ReadShort(), r.ReadShort(), r.ReadShort(), r.ReadShort(), r.ReadFinite(), new Vector3(r.ReadFinite(), r.ReadFinite(), r.ReadFinite()), r.ReadFinite(), r.ReadBoolean(),
+            r.ReadShort(Player.WornGear.MostLetters), r.ReadByte());
 
-    internal SharedBody Body => new() { Named = true, What = new Remains { Id = Id, Name = Name, Model = Model, Height = Height, X = At.X, Y = At.Y, Z = At.Z, Yaw = Yaw } };
+    internal SharedBody Body => new() { Named = true, What = new Remains { Id = Id, Name = Name, Model = Model, Height = Height, X = At.X, Y = At.Y, Z = At.Z, Yaw = Yaw, Worn = Gear, Face = Face } };
 }
 
 // Corpses of players in every zone. They stay when their owner goes, until the server stops. Others can call the owner back
@@ -127,6 +128,13 @@ internal sealed partial class GameServer
         Send(owner, Msg.GraveMoved, w => { w.Write(corpse); w.Write(at.X); w.Write(at.Y); w.Write(at.Z); });
         Tell([owner], $"{guest.Look!.Name} drags your corpse.");
         Tell([guest], $"You drag {found.Owner}'s corpse to your feet.");
+    }
+
+    /// <summary>Whoever takes the name next has nothing to do with these corpses.</summary>
+    private void ForgetGraves(string owner)
+    {
+        if (!_graves.Remove(owner, out var all)) return;
+        foreach (var grave in all) ShowGrave(owner, grave.Zone, null, grave.Id);
     }
 
     private void ForgetCalls(ushort id)

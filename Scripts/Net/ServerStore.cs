@@ -36,7 +36,7 @@ internal sealed class Account
 }
 
 /// <summary>Everything the server keeps on its disk: settings, accounts and characters.</summary>
-internal sealed class ServerStore
+internal sealed partial class ServerStore
 {
     private const int Rounds = 210_000;
     private const int CharactersEach = 12;
@@ -58,6 +58,7 @@ internal sealed class ServerStore
         if (Settings.Secret.Length != Wire.SecretLetters) NewSecret();
         else Put("server", Settings);
         foreach (var account in Load<List<Account>>("accounts") ?? []) _accounts[account.Name] = account;
+        _guilds = Load<List<Guild>>("guilds") ?? [];
         foreach (var save in CharacterSave.Read(CharacterFolder).Where(s => s.World == Settings.World)) _characters[save.Id] = save;
     }
 
@@ -144,10 +145,27 @@ internal sealed class ServerStore
 
     private bool NameTaken(string name, string id) => _characters.Values.Any(c => c.Id != id && c.Draft.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
 
+    /// <summary>Deletes a character for good and frees its name. Returns why not, or null.</summary>
+    internal string? Delete(Account account, string id)
+    {
+        if (!account.Characters.Contains(id)) return "That character is not yours.";
+        try
+        {
+            if (_characters.TryGetValue(id, out var gone) && Vault.HandOver(gone, Of(account)) is { } heir) heir.Write(CharacterFolder);
+            CharacterSave.Delete(CharacterFolder, id);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return "The server could not delete the character: " + ex.Message; }
+        account.Characters.Remove(id);
+        _characters.Remove(id);
+        LeaveGuild(id);
+        PutAccounts();
+        return null;
+    }
+
     /// <summary>Everyone begins at level 1 with nothing earned.</summary>
     private static bool IsNew(CharacterSave save)
     {
-        if (save.Level != 1 || save.Xp != 0 || save.Copper != 0 || save.Completed.Length > 0 || save.ClassLoadouts is not { Count: 0 }) return false;
+        if (save.Level != 1 || save.Xp != 0 || save.Copper != 0 || save.Completed.Length > 0 || save.ClassLoadouts is not { Count: 0 } || save.Bank is { IsEmpty: false }) return false;
         var fresh = new CharacterState(save.Draft);
         fresh.SetEquipmentSet(GearTier.Starter);
         return save.Gear.All(g => fresh.EquippedItemIds.GetValueOrDefault(g.Key) == g.Value);

@@ -34,6 +34,7 @@ internal static class ClassSpellChecks
         Stacking();
         Pets();
         Expansions.Set(Expansions.PlanesOfPower);
+        LesserEffects();
         Everything();
         Expansions.Set(before);
         GD.Print($"SPELLS rules: {_failures} failures");
@@ -166,6 +167,70 @@ internal static class ClassSpellChecks
         Check(dark.Pet is { Level: 41, IsUndead: true }, "Invoke Death calls a level 41 skeleton");
     }
 
+    /// <summary>What spells do beyond damage, healing and numbers: destroying, curses, threat, focus and the rest.</summary>
+    private static void LesserEffects()
+    {
+        var (_, wizard) = Caster(ClassId.Wizard, 65);
+        CombatMob low = Custom(wizard, ClassId.Warrior, 50), high = Custom(wizard, ClassId.Warrior, 55);
+        Cast(wizard, "wizard_disintegrate", low);
+        wizard.Tick(130f);
+        Cast(wizard, "wizard_disintegrate", high);
+        Check(!low.IsAlive && !low.KillCredited && high.IsAlive, "Disintegrate ends a creature of level 50 without a reward and leaves one of level 55 alone");
+
+        var (cleric, mend) = Caster(ClassId.Cleric, 65);
+        ActiveEffect curse = new() { Id = "curse", Name = "Curse", IsDebuff = true, DurationSeconds = 600, RemainingSeconds = 600, CurseCounters = 9, HpPerTick = -1 };
+        cleric.AddEffect(curse);
+        Cast(mend, "cleric_remove_curse");
+        int left = curse.CurseCounters;
+        Cast(mend, "cleric_remove_greater_curse");
+        Check(left == 1 && !cleric.ActiveEffects.Contains(curse), $"Remove Curse leaves {left} of 9 counters and Remove Greater Curse none");
+        cleric.ClearEffects();
+        Cast(mend, "cleric_blessing_of_reverence");
+        float slow = Of("cleric_superior_healing").CastTimeSeconds;
+        mend.TryUseAbility("cleric_superior_healing");
+        Check(mend.CastTotal < slow, $"Blessing of Reverence: Superior Healing takes {mend.CastTotal:0.##} seconds instead of {slow}");
+
+        var (druid, calm) = Caster(ClassId.Druid, 65);
+        CombatMob plant = Custom(calm, ClassId.Warrior, 20);
+        bool any = Cast(calm, "necromancer_defoliate", plant);
+        plant.Profile = plant.Profile with { BodyType = 25 };
+        Check(!any && Cast(calm, "necromancer_defoliate", plant) && plant.Hp < plant.MaxHp, "Defoliate only works on plants");
+        CombatMob animal = Custom(calm, ClassId.Warrior, 20);
+        animal.Profile = animal.Profile with { BodyType = 21 };
+        Cast(calm, "druid_invisibility_versus_animals");
+        Check(animal.Overlooks(druid) && !plant.Overlooks(druid), "Invisibility versus Animals hides from animals only");
+
+        var (dark, voice) = Caster(ClassId.ShadowKnight, 65);
+        CombatMob foe = Custom(voice, ClassId.Warrior, 60);
+        voice.Anger(foe, 100f);
+        float plain = foe.Threat[voice];
+        Cast(voice, "shadowknight_voice_of_thule");
+        voice.Anger(foe, 100f);
+        Check(Math.Abs(foe.Threat[voice] - plain - 112f) < .01f, $"Voice of Thule: 100 threat counts as {foe.Threat[voice] - plain:0}");
+        var (_, quiet) = Caster(ClassId.Wizard, 65);
+        CombatMob angry = Custom(quiet, ClassId.Warrior, 60);
+        quiet.Anger(angry, 1000f);
+        Cast(quiet, "wizard_concussion", angry);
+        Check(angry.Threat[quiet] is >= 1f and < 1000f, $"Concussion lowers a threat of 1000 to {angry.Threat[quiet]:0}");
+
+        var (bard, song) = Caster(ClassId.Bard, 65);
+        float voiceless = SkillDatabase.SongPowerMultiplier(BardInstrument.Singing, bard);
+        song.TryUseAbility("bard_amplification");
+        for (int i = 0; i < 100 && bard.SingingSkill == 0; i++) song.Tick(.1f);
+        Check(SkillDatabase.SongPowerMultiplier(BardInstrument.Singing, bard) > voiceless, $"Amplification: singing goes from {voiceless:0.#} to {SkillDatabase.SongPowerMultiplier(BardInstrument.Singing, bard):0.#}");
+
+        var (_, necro) = Caster(ClassId.Necromancer, 65);
+        CombatMob victim = Custom(necro, ClassId.Warrior, 40);
+        victim.MaxHp = victim.Hp = 50000;
+        Cast(necro, "necromancer_splurt", victim);
+        int was = victim.Hp;
+        necro.Tick(6f);
+        int one = was - victim.Hp;
+        was = victim.Hp;
+        necro.Tick(6f);
+        Check(one > 0 && was - victim.Hp == one + 12, $"Splurt does {one}, then {was - victim.Hp}");
+    }
+
     /// <summary>Every spell is cast once on something it works on and has to leave a mark.</summary>
     private static void Everything()
     {
@@ -181,12 +246,13 @@ internal static class ClassSpellChecks
             bool marked = false;
             CombatMob mob = Custom(engine, ClassId.Warrior, 20);
             mob.Hp = mob.MaxHp - 1;
-            string kind = spell.TargetType switch { 9 => "an animal", 10 => "undead", 11 => "summoned", _ => "" };
-            if (kind != "") mob.Profile = mob.Profile with { BodyType = spell.TargetType switch { 9 => 21, 10 => 3, _ => 28 } };
+            string kind = spell.TargetType switch { 9 => "an animal", 10 => "undead", 11 => "summoned", 16 => "a plant", 17 => "a giant", 18 => "a dragon", _ => "" };
+            if (kind != "") mob.Profile = mob.Profile with { BodyType = spell.TargetType switch { 9 => 21, 10 => 3, 16 => 25, 17 => 4, 18 => 30, _ => 28 } };
             if (ability.TargetType == AbilityTarget.Pet) { engine.TryUseAbility("necromancer_cavorting_bones"); engine.Tick(9f); if (engine.Pet is { } own) own.Hp = 1; }
             caster.SetHp(caster.MaxHp / 2);
             caster.SpendMana(caster.Mana / 2);
             engine.PlayerShadowStepped += () => marked = true;
+            engine.CorpseSought += () => marked = true;
             engine.ItemSummoned += _ => marked = true;
             engine.CombatText += (_, _, _) => marked = true;
             engine.Message += text => marked |= text.Contains("returns to where") || text.Contains("feigns") || text.Contains("forgets") || text.Contains("resisted") || text.Contains("answers your call");
@@ -195,7 +261,7 @@ internal static class ClassSpellChecks
             int mana = caster.Mana, petHp = engine.Pet?.Hp ?? 0;
             bool began = engine.TryUseAbility(ability.Id, mob);
             for (int i = 0; i < 400 && engine.IsCasting; i++) engine.Tick(.1f);
-            marked |= caster.ActiveEffects.Any() || mob.Effects.Count > 0 || caster.Mana > mana || engine.Pet?.Effects.Count > 0 || engine.Pet?.Hp > petHp;
+            marked |= caster.ActiveEffects.Any() || mob.Effects.Count > 0 || caster.Mana > mana || !mob.IsAlive || engine.Pet?.Effects.Count > 0 || engine.Pet?.Hp > petHp;
             // Nothing here is poisoned, sick, blind, enchanted or tired.
             marked |= spell.Effects.All(e => e.Kind is 20 or 24 or 27 or 35 or 36 or 116 or 10);
             if (!began || !marked) idle.Add($"{ability.Id} ({said})");

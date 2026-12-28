@@ -85,11 +85,11 @@ else for (const z of [...zones].sort((a, b) => a.expansion - b.expansion || a.sh
 // At Erudin the ship waited off the shore and a small boat, Sabrina, went between. Here the ship itself lies at the pier.
 // The ships of Kunark and Velious waited farther out, and small boats went between. Here they lie at the shore or the pier too.
 const PIERS = {
-  freporte: [-1080, -5, -77, -1008, -5, -58], ootWest: [-9185, 225, -20, -9196, 288, -2], ootEast: [7486, -2095, -20, 7549, -2084, -2], butcher: [3300, 1344, -15, 3237, 1355, 5.9],
+  freporte: [-1080, -5, -77, -1008, -5, -58], ootWest: [-9185, 225, -20, -9196, 288, -2], ootEast: [7486, -2095, -20, 7549, -2084, -2], butcher: [3306, 1343, -15, 3237, 1355, 5.9],
   qeynos: [277, 3, -22, 217, 25, -2], erudsxing: [621, -1780, -22, 684, -1769, -2], erudnext: [-350, 24, -2, -350, 85, 18],
   oasis: [-880, 870, -4, -760, 868, 3], timorousNorth: [3400, 7090, -4, 3290, 6960, 6], timorousEast: [3770, 6040, -4, 3770, 6158, 10], overthere: [2732, 3510, -181, 2732, 3440, -159.7],
-  butcherSouth: [3090, 915, -13, 3090, 860, 9.9], timorousWest: [-3365, -4700, -4, -3300, -4700, 17.7], timorousSouth: [-3188, -4700, -4, -3250, -4700, 17.7], firiona: [1400, -4466, -126, 1400, -4405, -104.7],
-  nro: [-930, 800, -5, -810, 800, 1], icecladIsle: [-20405, 3940, -40, -20320, 3945, -27], icecladWest: [-19165, 4100, -40, -19230, 4100, -18], icecladEast: [285, 5320, -40, 345, 5320, -18],
+  butcherSouth: [3129, 915, -13, 3129, 860, 9.9], timorousWest: [-3365, -4700, -4, -3300, -4700, 17.7], timorousSouth: [-3188, -4700, -4, -3250, -4700, 17.7], firiona: [1400, -4466, -126, 1400, -4405, -104.7],
+  nro: [-930, 800, -5, -810, 800, 1], icecladIsle: [-20405, 3940, -40, -20320, 3945, -27], icecladWest: [-19099, 4100, -40, -19165, 4100, -18], icecladEast: [285, 5320, -40, 345, 5320, -18],
 };
 const SAILS = [['freporte', 'ootWest', "Siren's Bane"], ['ootWest', 'butcher', "Siren's Bane"], ['butcher', 'ootEast', 'Stormbreaker'], ['ootEast', 'freporte', 'Stormbreaker'], ['qeynos', 'erudsxing', 'Sea King'], ['erudsxing', 'erudnext', 'Sea King'], ['erudnext', 'qeynos', 'Golden Maiden'],
   ['oasis', 'timorousNorth', 'Barrel Barge'], ['timorousNorth', 'oasis', 'Barrel Barge'], ['timorousEast', 'overthere', 'Bloated Belly'], ['overthere', 'timorousEast', 'Bloated Belly'],

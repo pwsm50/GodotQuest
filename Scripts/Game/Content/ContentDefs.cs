@@ -84,7 +84,7 @@ public sealed class NpcDef
     /// <summary>The group a quest script moved it to. Zero means none. Lasts until it comes up again.</summary>
     internal int? Allegiance { get; set; }
     /// <summary>Attacks other creatures whose faction its group hates. Those who offer a service never leave their spot for it.</summary>
-    internal bool Quarrels => !IsMerchant && !IsGuildMaster && !IsRaidBoss && (Creature != null ? FactionTable.Quarrels(NpcTypeId) : FactionTable.FaydarkQuarrels(NpcTypeId));
+    internal bool Quarrels => !IsMerchant && !IsGuildMaster && !IsBanker && !IsRaidBoss && (Creature != null ? FactionTable.Quarrels(NpcTypeId) : FactionTable.FaydarkQuarrels(NpcTypeId));
     internal bool IsBold => Creature != null && FactionTable.IsBold(NpcTypeId);
     internal float HearingMeters => Creature != null ? FactionTable.HearingMeters(NpcTypeId) : 0f;
     internal NpcDef Copy() => (NpcDef)MemberwiseClone();
@@ -127,6 +127,7 @@ public sealed class NpcDef
         result.DamageMin = Math.Max(1, type.DamageMin);
         result.DamageMax = Math.Max(1, (int)(type.DamageMax * growth));
         result.AttackDelaySeconds = type.AttackDelay;
+        if (GuardBook.Find(type.Id)?.At(level) is { } guard) result.Fit(guard);
         result.AggroRangeMeters = type.AggroMeters;
         result.IsRaidBoss = type.Raid;
         result.Hostile = false;
@@ -141,6 +142,26 @@ public sealed class NpcDef
         return result;
     }
 
+    /// <summary>Takes a guard's numbers at the level it has.</summary>
+    private void Fit(GuardVersion guard)
+    {
+        float growth = (float)Level / guard.Level;
+        MaxHp = Math.Max(1, (int)(guard.Hp * growth));
+        DamageMin = Math.Max(1, guard.DamageMin);
+        DamageMax = Math.Max(1, (int)(guard.DamageMax * growth));
+        AttackDelaySeconds = guard.AttackDelay;
+    }
+
+    /// <summary>A guard of Greater Faydark at a level it can have today, or at the one the server says.</summary>
+    private NpcDef AsGuard(Random rng, int? level)
+    {
+        if (Point != null || GuardBook.Find(NpcTypeId) is not { } book || (level is { } known ? book.At(known) : book.Now) is not { } guard) return this;
+        var result = Copy();
+        result.Level = level ?? guard.Roll(rng);
+        result.Fit(guard);
+        return result;
+    }
+
     /// <summary>This character, with its dialogs and services, standing in for a researched spawn.</summary>
     internal NpcDef TakePlaceOf(NpcDef point)
     {
@@ -152,7 +173,7 @@ public sealed class NpcDef
         (result.EqX, result.EqY, result.EqZ, result.SpawnYaw) = (point.EqX, point.EqY, point.EqZ, point.SpawnYaw);
         result.RespawnSeconds = point.RespawnSeconds;
         // Those who offer a service stay on their spot.
-        result.RoamPathId = IsGuildMaster || IsMerchant ? null : point.RoamPathId;
+        result.RoamPathId = IsGuildMaster || IsMerchant || point.IsBanker ? null : point.RoamPathId;
         return result.As(point.Creature!, point.Level);
     }
     /// <summary>
@@ -162,9 +183,9 @@ public sealed class NpcDef
     internal int NpcTypeId => OccupantType != 0 ? OccupantType : SourceType ?? 0;
 
     // Copy only scalar occupant fields. Placement, services and route belong to the point.
-    internal NpcDef SelectOccupant(Random rng, int? savedType, bool epic)
+    internal NpcDef SelectOccupant(Random rng, int? savedType, bool epic, int? level = null)
     {
-        if (Choices == null) return this;
+        if (Choices == null) return AsGuard(rng, level);
         SpawnChoice? pick = null;
         if (savedType.HasValue)
         {
@@ -194,7 +215,7 @@ public sealed class NpcDef
         result.AttackDelaySeconds = pick.Delay * .1f;
         result.KillCreditId = pick.Credit;
         if (Choices.Any(c=>c.VariantRoute!=null)) result.RoamPathId=pick.VariantRoute;
-        return result;
+        return result.AsGuard(rng, level);
     }
     public string Id { get; set; } = "";
     public string Name { get; set; } = "";
@@ -207,12 +228,14 @@ public sealed class NpcDef
     /// <summary>EQ model/race code used for looking up a local model, e.g. hum, elf, gfm, orc, wolf.</summary>
     public string ModelCode { get; set; } = "hum";
     public float HeightFeet { get; set; } = 5.0f;
-    /// <summary>Townspeople can only be fought while they hate the player or have been attacked.</summary>
+    /// <summary>Guards can always be fought, other townspeople only while they hate the player or have been attacked.</summary>
     public bool IsAttackable
     {
-        get => _attackable || Provoked || Kind != NpcKind.Mob && (Hostile == true || Wary);
+        get => _attackable || Provoked || Kind == NpcKind.Guard && FactionGroup != 0 || Kind != NpcKind.Mob && (Hostile == true || Wary);
         set => _attackable = value;
     }
+    /// <summary>A guard who has nothing against the player and whom nobody has attacked.</summary>
+    internal bool IsPeacefulGuard => Kind == NpcKind.Guard && !_attackable && !Provoked && Hostile != true && !Wary;
     public float AggroRangeMeters { get; set; }
     /// <summary>Raid bosses are the only mobs that give up a chase. They go home and heal.</summary>
     public bool IsRaidBoss { get; set; }
@@ -243,6 +266,7 @@ public sealed class NpcDef
     public string Notes { get; set; } = "";
 
     public bool IsMerchant => Kind == NpcKind.Merchant || SellsItems.Count > 0 || !string.IsNullOrEmpty(SellsSpells);
+    internal bool IsBanker => Bankers.Has(NpcTypeId);
     /// <summary>Everything except orcs leaves strangers alone here, as in classic Greater Faydark.</summary>
     public bool OnlyOrcsAttack { get; set; }
 

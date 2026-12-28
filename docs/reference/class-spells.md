@@ -11,21 +11,20 @@ All twelve classes that cast have their spells and songs up to level 65, each wi
 
 | Class | Spells | Class | Spells |
 | --- | --- | --- | --- |
-| Bard | 103 | Necromancer | 194 |
-| Beastlord | 124 | Paladin | 99 |
+| Bard | 105 | Necromancer | 194 |
+| Beastlord | 124 | Paladin | 100 |
 | Cleric | 193 | Ranger | 108 |
-| Druid | 206 | Shadow Knight | 106 |
-| Enchanter | 250 | Shaman | 220 |
-| Magician | 238 | Wizard | 155 |
+| Druid | 207 | Shadow Knight | 106 |
+| Enchanter | 252 | Shaman | 222 |
+| Magician | 238 | Wizard | 156 |
 
 Gate, rings, circles and portals are not in these numbers. They come from the [zone lines](zone-lines.md#travel-spells).
 
 ## What became of the older spells
 
-- The hand-written spells above level 20 are gone. EverQuest's own took their place, or nothing where EverQuest had no such spell for the class, such as the druid's Superior Healing.
-- 22 hand-written spells of level 20 and below were really learned later. They moved to that level. Examples: cleric Greater Healing is level 24, enchanter Clarity 29, druid Regeneration 34, magician Blaze 34.
-- The other hand-written spells up to level 20 and all hand-written bard songs stay as they were, at their own levels and strengths. Real spells and songs with other names were added beside them.
-- A character who learned a moved spell keeps it, and can cast it again at its real level. Hotbars skip spells that no longer exist.
+- All spells and songs with invented numbers are gone, also those up to level 20. EverQuest's own took their place, at their real levels, or nothing where the class had no such spell, such as the druid's Superior Healing.
+- Only the spells that raise a faction's favor are still written by hand, in `Abilities.cs`.
+- A character who learned a spell that moved to a later level keeps it, and can cast it again at its real level. Hotbars skip spells that no longer exist.
 
 ## Rules
 
@@ -33,11 +32,12 @@ Gate, rings, circles and portals are not in these numbers. They come from the [z
 - Damage and healing grow with the caster's level by the spell's own formula, up to its limit. The spell window shows the range from the level where the spell is learned to the highest level of its expansion.
 - **Stacking** goes slot by slot, as in EverQuest. If two helpful spells change the same thing in the same slot, the stronger one stays, and a weaker one "did not take hold". The same holds for slows and lost resistance on a mob. Harmful spells that wound over time all work side by side. Of all haste from spells and songs only the best counts, plus the best worn haste. Songs such as Warsong of the Vah Shir add to it. Slows no longer add up, and a snare slows only the feet.
 - Rains fall three times, 2.5 seconds apart, on up to four enemies. Other spells aimed at an area also hit up to four, and those around the caster hit everyone in reach.
-- Spells for animals, the undead or summoned creatures refuse anything else. Charm, fear, stun and sleep do nothing to targets above their level limit.
+- Spells for animals, the undead or summoned creatures refuse anything else.
 - Lifetaps give the caster what they take, at once or over time. Shadow Knights and necromancers can also give their own health or strength away.
 - Pets have the level, health and damage of their TAKP counterparts. Haste, strength, armor and healing spells work on them.
 - Better instruments strengthen a song's damage, healing, armor, attributes and resistances, but not haste, slows or mana.
-- Spells reach 40 m whatever their range in EverQuest, and need no reagents.
+- Every spell has its own range, usually 200 EverQuest units (61 m) for harm and 100 (30 m) for help. Group spells reach as far as their area. Spells need no reagents.
+- Sleep, charm, fear and stuns do nothing above the level limit of the spell. Without one of its own, a stun works up to level 55. Nothing above level 52 can be frightened.
 
 ## Not in the game
 
@@ -47,7 +47,7 @@ Of the later spells these are missing too: cures for curses, spells that change 
 
 Bind Affinity, Locate Corpse, Revive, Resuscitate and Resurrection are described in [experience and death](experience-and-death.md).
 
-Some spells do only part of what they should. Gravity Flux hurts but does not throw anyone up, absorbing magic damage does nothing, and night vision, seeing the invisible and breathing water only show as a buff.
+Some spells do only part of what they should. Gravity Flux hurts but does not throw anyone up, absorbing magic damage does nothing, and night vision and seeing the invisible only show as a buff.
 
 ## Code and checks
 

@@ -46,8 +46,14 @@ public partial class ContentWorldRenderer
     internal void Dress(SpawnedNpc npc)
     {
         if (!_actors.TryGetValue(npc.Id, out var actor)) return;
-        actor.Label.Text = BuildLabelText(npc);
+        Write(actor.Label, npc);
         if (npc.Gear is not { } gear || actor.Wears == gear) return;
+        Dress(actor, gear);
+        if (_target == npc) InvalidateMarker();
+    }
+
+    private void Dress(Actor actor, WornGear gear)
+    {
         actor.Wears = gear;
         (actor.Armor ??= new ArmorTextures()).Apply(actor.Model, gear.At, gear.Face);
         EmptyHands(actor);
@@ -59,7 +65,6 @@ public partial class ContentWorldRenderer
             part.VisibilityRangeEnd = MathF.Max(120f, actor.HeightMeters * SeenHeights);
             if (part.Mesh != null) actor.Template.ShapeOf(part.Mesh);
         }
-        if (_target == npc) InvalidateMarker();
 
         void Hold(ItemDef? item, string bone)
         {

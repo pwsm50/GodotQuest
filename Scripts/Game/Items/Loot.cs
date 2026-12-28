@@ -23,6 +23,9 @@ public sealed class Remains
     /// <summary>The body texture, which is the armor of a person, and the head. Missing in older saves.</summary>
     public byte? Skin {get;set;}
     public byte Head {get;set;}
+    /// <summary>What a player's corpse wears and holds, see <see cref="Player.WornGear"/>. Null for creatures.</summary>
+    public string? Worn {get;set;}
+    public byte Face {get;set;}
     /// <summary>The id of the creature that it was, while the game runs.</summary>
     [System.Text.Json.Serialization.JsonIgnore] internal string Source="";
 
@@ -35,7 +38,7 @@ public sealed class Remains
     }
 
     /// <summary>The same body without what is on it, for those who may not take it.</summary>
-    internal Remains Bare() => new() {Id=Id,Name=Name,Model=Model,Height=Height,X=X,Y=Y,Z=Z,Yaw=Yaw,Held=Held,Skin=Skin,Head=Head};
+    internal Remains Bare() => new() {Id=Id,Name=Name,Model=Model,Height=Height,X=X,Y=Y,Z=Z,Yaw=Yaw,Held=Held,Skin=Skin,Head=Head,Worn=Worn,Face=Face};
 }
 
 internal sealed class LootLedger(CharacterState character, CombatEngine combat, string zone)

@@ -22,15 +22,13 @@ const pets = [33, 71, 106];
 // Gate, rings, portals and evacuations are in ZoneLines.json, and spells for a faction's favor in Abilities.cs.
 const elsewhere = [19, 26, 83, 88, 104, 145];
 // Spells that only do things this game does not have. The document lists them.
-const useless = new Set([25, 29, 52, 53, 54, 56, 61, 67, 73, 75, 76, 77, 81, 89, 91,
-    41, 78, 82, 84, 93, 94, 95, 102, 103, 110, 112, 114, 115, 116, 117, 118, 121, 124, 127, 134, 135, 136, 137, 138, 139, 141, 142, 143, 148, 149, 150]);
+const useless = new Set([25, 52, 53, 54, 56, 61, 67, 73, 75, 76, 81, 89, 91,
+    82, 84, 93, 94, 95, 102, 103, 134, 135, 136, 137, 138, 139, 141, 142, 143, 148, 149]);
 const endurance = 24;
 // Not spells of a player: a copy of Fear for creatures, the skills Lay on Hands and Harm Touch, and what Vampiric Embrace sets off.
 const notSpells = name => /Fear2$|^VampEmbrace|^Lay on Hands$|^Harm Touch$/.test(name);
-// Pets that only draw or deal damage for a moment, and a spell that grows stronger with every tick.
-const unlike = new Set(['SumDecoy', 'Burnout']), growing = 122;
-// Plants, giants and dragons only.
-const rareTargets = [16, 17, 18];
+// Pets that only draw or deal damage for a moment.
+const unlike = new Set(['SumDecoy', 'Burnout']);
 
 function readClient(file) {
     const data = fs.readFileSync(file), spells = [];
@@ -58,6 +56,9 @@ const isBlank = ([kind, base]) => kind === blank || kind === charisma && !base;
 
 const spells = {}, summoned = {}, left = [];
 const listed = readClient(client), weaponSpell = 85;
+// The disc is a month older than the last classic spell file, so a few classic spells are not on it.
+const kunarkOnly = new Set([243]); // Illusion: Iksar
+const onDisc = new Set(listed.flatMap(spell => Object.keys(spell.classes).map(name => spell.id + ' ' + name)));
 const castable = listed.filter(spell => Object.keys(spell.classes).length && !notSpells(spell.name));
 // What a blessed weapon casts belongs to no class.
 const procs = new Set(castable.flatMap(spell => spell.effects.filter(effect => effect[0] === weaponSpell).map(effect => effect[1])));
@@ -70,7 +71,7 @@ for (const spell of [...castable, ...listed.filter(spell => procs.has(spell.id))
     const effects = spell.effects.map(([kind, base, max, formula], slot) => {
         if (kind === move && base === noSpeed) return [root, base, max, 100, 0, slot];
         // The client file leaves some limits out. The later one is only used where the rest of the effect is the same.
-        const twin = Array.from({length: 12}, (_, i) => i + 1).find(i => now['effectid' + i] === kind && now['effect_base_value' + i] === base);
+        const twin = Array.from({length: 12}, (_, i) => i + 1).find(i => now['effectid' + i] === kind && (levelLimited.includes(kind) || now['effect_base_value' + i] === base));
         if (!max && twin && (levelLimited.includes(kind) || now['formula' + twin] === formula)) max = now['max' + twin];
         return [kind, base, max, formula, 0, slot];
     }).filter(effect => !isBlank(effect));
@@ -95,9 +96,9 @@ for (const now of db.spells_new) {
     classes.forEach((name, i) => {
         const level = now['classes' + (i + 1)];
         if (!(level > 0 && level <= lastLevel) || spells[now.id]?.classes[name]) return;
-        const era = eraOf(now.id, i + 1, level);
+        const era = Math.max(eraOf(now.id, i + 1, level), kunarkOnly.has(now.id) ? 1 : 0);
         // What the client file has for the class and is not in the list was left out above. Abilities bought with experience stand at level 1.
-        if (era === 0 || era >= 3 && level === 1) return;
+        if (onDisc.has(now.id + ' ' + name) || era >= 3 && level === 1) return;
         learned[name] = level;
         eras[name] = era;
     });
@@ -123,7 +124,7 @@ function laterSpell(now) {
         .filter(effect => !isBlank(effect)).map(effect => effect[0] === move && effect[1] === noSpeed ? [root, noSpeed, effect[2], 100, 0, effect[5]] : effect[0] === 109 ? [32, ...effect.slice(1)] : effect);
     const kinds = effects.map(effect => effect[0]);
     if (kinds.some(kind => elsewhere.includes(kind))) return '';
-    if (rareTargets.includes(now.targettype) || effects.some(effect => effect[3] === growing) || kinds.every(kind => useless.has(kind) || kind === endurance && kinds.length > 1)) return name;
+    if (kinds.every(kind => useless.has(kind) || kind === endurance && kinds.length > 1)) return name;
     const isPet = kinds.some(kind => pets.includes(kind));
     if (isPet) {
         const npc = npcs.get(db.pets.find(pet => pet.type === now.teleport_zone && pet.petpower <= 0)?.npcID);

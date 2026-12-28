@@ -41,6 +41,7 @@ public sealed partial class CombatEngine
     /// <summary>What keeps a class spell from being cast at all, or null.</summary>
     private string? WhyNoSpell(AbilityDef ability, CombatMob? target)
     {
+        if (WhyNoAlternate(ability) is { } why) return why;
         if (ability.Spell is not { } spell) return null;
         if (ability.TargetType == AbilityTarget.Pet)
         {
@@ -62,7 +63,7 @@ public sealed partial class CombatEngine
 
     /// <summary>Whether the spell can do its work on this creature: the right kind, and not too powerful for it.</summary>
     internal static bool Suits(AbilityDef ability, CombatMob mob) => ability.Spell is not { } spell
-        || WrongKind(spell, mob) == null && !spell.Effects.Any(e => e.HasLevelLimit && e.Max > 0 && mob.Level > e.Max);
+        || WrongKind(spell, mob) == null && (ability.DamageMax > 0f || !spell.Effects.Any(e => e.HasLevelLimit && mob.Level > e.LevelLimit));
 
     private void CastClassSpell(AbilityDef ability, CombatMob? target, float power, bool pulse)
     {
@@ -144,7 +145,8 @@ public sealed partial class CombatEngine
     private ActiveEffect? LastingPart(ClassCast by, int targetLevel, bool onPlayer)
     {
         MobSpell spell = by.Ability.Spell!;
-        if (SpellEffects.Build(spell, _player.Level, targetLevel, onPlayer, _rng) is not { } effect) return null;
+        if (SpellEffects.Build(spell, CasterLevel(by.Ability), targetLevel, onPlayer, _rng) is not { } effect) return null;
+        if (by.Ability.IsSong && effect.RunSpeedPct > 0f) effect.RunSpeedPct += _player.Alternate.Value(AaEffect.SongRunSpeed);
         effect.Id = by.EffectId;
         effect.Source = by.Ability.IsSong ? "Bard song" : "Spell";
         if (by.Ability.IsSong && !effect.IsStun) effect.DurationSeconds = effect.RemainingSeconds = SongDurationSeconds;

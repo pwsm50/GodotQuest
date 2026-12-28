@@ -200,6 +200,12 @@ public abstract partial class CampCheckApp : Node3D
                 catch (Exception e) { GD.Print("EXPANSIONS failed " + e); Leave(1); }
                 return;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_ALTERNATE_ONLY") != "")
+            {
+                try { Leave(await AlternateChecks.RunAsync(this, CaptureAsync) ? 0 : 1); }
+                catch (Exception e) { GD.Print("ALTERNATE failed " + e); Leave(1); }
+                return;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_FOLDER_ONLY") == "1")
             {
                 Leave(await FolderChecks.RunAsync(this, EqAssetsIndex.ResolveAssetsRoot(opts.Assets)) ? 0 : 1);
@@ -451,7 +457,31 @@ public abstract partial class CampCheckApp : Node3D
                 catch (Exception e) { GD.Print("DOORS failed "+e); Leave(1); }
                 return;
             }
-            if (OS.GetEnvironment("CAMP_CHECK_SURVIVAL_ONLY") == "1")
+            string hardZone = OS.GetEnvironment("CAMP_CHECK_SURVIVAL_ONLY");
+            if (hardZone is not ("" or "1"))
+            {
+                bool allWell = true;
+                CampCheck.Game.Content.Expansions.Set(CampCheck.Game.Content.Expansions.PlanesOfPower);
+                foreach (string code in hardZone.Split(','))
+                {
+                    try
+                    {
+                        await StartWorldAsync(opts,false,PassageChecks.Traveler(code),code,null,"Survival checks");
+                        if (_session?.Gameplay is not {} there || _session.ZoneCode != code) { GD.Print($"SURVIVAL FAIL {code} did not load"); allWell = false; continue; }
+                        _changingZone = true;
+                        bool visible = !DisplayServer.GetName().Equals("headless",StringComparison.OrdinalIgnoreCase);
+                        allWell &= await SurvivalChecks.RunZone(there,_session,name => visible ? CaptureAsync(name) : Task.CompletedTask);
+                    }
+                    catch (Exception e) { GD.Print($"SURVIVAL FAIL {code} "+e); allWell = false; }
+                    _changingZone = false;
+                    _session?.DisposeWorld();
+                    _session = null;
+                    await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
+                }
+                Leave(allWell ? 0 : 1);
+                return;
+            }
+            if (hardZone == "1")
             {
                 await StartWorldAsync(opts,false,CreateDefaultDraft(),"gfaydark",null,"Survival checks");
                 if (_session?.Gameplay is not {} hardGame) { Leave(1); return; }
