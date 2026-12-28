@@ -135,7 +135,10 @@ public partial class GameplaySession
     {
         RaceDef? def = Game.FactionBook.RaceOf(race) is { } playable ? ClassicCharacterData.GetRace(playable) : null;
         // Trees are not creatures in the EverQuest files. A treant is the nearest.
-        string code = def?.ModelCode(gender) ?? race switch { 60 => "ske", 75 => "ele", 143 => "tre", _ => "" };
+        string code = def?.ModelCode(gender) ?? race switch
+        {
+            14 => "wer", 27 => "fmt.frog", 42 or 120 => "wol", 43 => "bea", 46 => "imp", 60 => "ske", 75 => "ele", 82 => "sca", 85 => "spe", 143 => "tre", _ => "",
+        };
         return code == "" ? null : (code, def?.HeightFeet ?? (EqRaceHeights.TryGetFeet(code, null, out float feet, out _) ? feet : 6f));
     }
 

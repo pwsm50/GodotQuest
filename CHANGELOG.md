@@ -1,5 +1,10 @@
 # EverQuest changelog
 
+## Unreleased — More shields and shapes are seen
+
+- Shields that also fit the back, such as the Shield of the Pack Slayer, are drawn in the hand, count as shields for Bash, and go to the hand first.
+- Spells that turn someone into a wolf, werewolf, bear, froglok, imp, scarecrow or spectre change the body. Before, only the buff showed.
+
 ## Unreleased — Reconnecting, bans and several raids
 
 - When the connection to a server breaks off, the game finds its way back by itself. You are where you were, and your group and raid have waited.
