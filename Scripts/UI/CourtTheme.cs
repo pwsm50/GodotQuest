@@ -9,7 +9,7 @@ internal static class CourtTheme
     public static readonly Color Brass = new("ad8955");
     public static readonly Color Ivory = new("f8e9cc");
     public static readonly Color Violet = new("cba9ff");
-    public static Font Serif() => new SystemFont { FontNames = ["Georgia", "Cambria", "DejaVu Serif", "serif"] };
+    public static Font Serif() => Coins.Teach(new SystemFont { FontNames = ["Georgia", "Cambria", "DejaVu Serif", "serif"] });
 
     public static Label Heading(string text, int size)
     {

@@ -669,7 +669,7 @@ internal partial class ChatUI : CanvasLayer
         p.Feed.AddText($"[{line.Kind}] ");
         foreach (var (text,id) in ItemLinks.Pieces(line.Text))
         {
-            if (id==null) { p.Feed.AddText(text); continue; }
+            if (id==null) { p.Feed.AddText(Coins.In(text)); continue; }
             p.Feed.PushMeta(id);
             p.Feed.PushColor(new Color(LinkColor));
             p.Feed.AddText(text);

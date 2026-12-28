@@ -90,7 +90,7 @@ internal static class BazaarChecks
             field.EmitSignal(Control.SignalName.FocusExited);
         }
         Price(arrow, "nonsense");
-        Check(market.PriceForTest(arrow)!.Text == "" && market.StatusForTest.Contains("12p 5g"), "a price that makes no sense is refused");
+        Check(market.PriceForTest(arrow)!.Text == "" && CampCheck.UI.Coins.Without(market.StatusForTest).Contains("12p 5g"), "a price that makes no sense is refused");
         Price(arrow, "2s 5c");
         Price(sword, "12");
         Check(pack.Prices is { } prices && prices[arrow] == 25 && prices[sword] == 12000, "prices are kept with the inventory");

@@ -19,7 +19,7 @@ internal static class Folio
                 FontNames = serif ? ["Georgia", "Cambria", "DejaVu Serif"] : ["Segoe UI", "DejaVu Sans"],
                 FontWeight = bold || serif ? 700 : 400
             };
-            font = new FontVariation { BaseFont = face, SpacingGlyph = spacing };
+            font = Coins.Teach(new FontVariation { BaseFont = face, SpacingGlyph = spacing });
             Fonts[key] = font;
         }
         return font;

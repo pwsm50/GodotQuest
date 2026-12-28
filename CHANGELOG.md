@@ -1,5 +1,9 @@
 # EverQuest changelog
 
+## Unreleased — Coins beside money
+
+- Every amount of money has a small copper, silver, gold or platinum coin beside it: in all windows, prices, tooltips, quests and chat, also in what players and creatures say.
+
 ## Unreleased — A chat that is easier to tidy
 
 - Right-click a line in the chat to hide all lines like it, hide its kind, or move its kind to a window of its own or another one. Hidden lines brings them back.

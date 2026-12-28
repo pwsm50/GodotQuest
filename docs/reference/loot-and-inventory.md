@@ -52,6 +52,14 @@ The planning checkpoint was pushed as 1e334b7. The implementation below is in th
 - CharacterSave.Pack and ClassLoadout.Pack store the tree. Bag is a flattened migration field. Old saves with only Bag are packed on load. Guaranteed rewards or old items beyond capacity wait in Overflow and recover when space opens. Debug class changes retain separate loadouts.
 - Currency.Format displays c, s, g, p in ascending order. Wallet shows all four. Other prices omit zero units. Conversions use the existing copper balance, including the vendor and journal.
 
+### Coins
+
+- Every amount of money on the screen has a small coin in the color of its metal before it, also in chat, on buttons and in quest texts. `Scripts/UI/Coins.cs` puts it there: `Coins.Of(copper)` for an amount, `Coins.In(text)` for a text that may hold some. Chat and descriptions beside the pointer already go through `Coins.In`.
+- The coins are four characters of a small colored font, `Textures/coins.ttf`, drawn by `python3 tools/build-coins.py`. Every font of the game falls back to it, so a new font has to go through `Coins.Teach`.
+- Saves, messages to the server and log files keep the plain text of `Currency.Format`. Put coins in only where a text goes on the screen, and take them out of input fields with `Coins.Without`.
+- `Coins.In` also finds what players and creatures write, such as "75pp" or "20 gold pieces". A lone "5s" counts as silver unless it follows "in", "every", "after" or "lasts".
+- `CAMP_CHECK_INVENTORY_ONLY=coins` with `--self-test` checks this. With a display it saves pictures of the windows.
+
 ### Gear slots
 
 There are 21 slots. Shoulders, Back, OffHand, Range and Ammo came last, and saves store slots by name.
