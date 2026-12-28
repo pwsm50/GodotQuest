@@ -103,6 +103,8 @@ internal static class ControlChecks
         await Turning(game, world, Send, Check);
         await SocialChecks.Alone(game, world, key => Tap(key), async key => { world.Player!.InputEnabled = true; await Send(key, true); for (int i = 0; i < 12; i++) await tree.ToSignal(tree, SceneTree.SignalName.PhysicsFrame); await Send(key, false); }, Check, picture);
         KeyBindings.Reset();
+        await InterfaceChecks.Alone(game, world, key => Tap(key), Check, picture);
+        KeyBindings.Reset();
 
         // First person
         var rig = world.CameraRig;

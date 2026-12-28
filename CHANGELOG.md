@@ -1,5 +1,13 @@
 # EverQuest changelog
 
+## Unreleased — Volumes, brightness, chat text size, target keys and a help window
+
+- Music and combat have their own volumes under Escape, Settings, Audio. Music starts as loud as Environment was.
+- Brightness and Chat Text Size are under Graphics.
+- F2 to F6 target the others in your group, F7 the nearest player, F10 the nearest merchant, guard or other villager, and T goes back to your last target. All can be changed under Controls.
+- F11, `/help` or Escape, Help opens a window with the first steps, all keys and all chat commands.
+- See [keys and views](docs/reference/controls.md#targets).
+
 ## Unreleased — Fifteen buffs, rains and bane weapons
 
 - You can be under fifteen spells and songs at once, good and bad together, as in EverQuest. When they are all taken, a new buff does not take hold, and a harmful spell pushes out your first buff.

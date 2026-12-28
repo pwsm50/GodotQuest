@@ -104,12 +104,7 @@ Nothing left to build. [Ladders](reference/ladders.md), ships, falls, drowning a
 | Gap | State | Size | From | Depends on |
 | --- | --- | --- | --- | --- |
 | **Lamps of the later zones.** The extractor no longer leaves out about 5,900 lamps, torches and braziers of Luclin and the Planes of Power, and they burn. Zones extracted before 2026-12-28 have to be extracted once more. See [fire](reference/fire.md). | partial | S | Luclin on | A run on the computer with the EverQuest files |
-| **Volume of music and combat.** The Audio tab only has master and environment, with a note that the others come later. | missing | S | None | None |
-| **Brightness and chat text size** cannot be set. | missing | S | None | None |
-| **Target keys.** Nothing targets a group member (F2 to F6), the nearest person or the last target. | missing | S | Classic | None |
 | **Chat.** Own chat channels, item links, a sound for tells and `/hidecorpses` are missing. | missing | S | Classic on | None |
-| **First steps.** Only `/help` explains the game. There is no help window and no random name button. | missing | S | Classic | None |
-| **Marks over names** for guild, away and looking for a group. | missing | S | Classic on | None |
 
 ## 8. Online play
 

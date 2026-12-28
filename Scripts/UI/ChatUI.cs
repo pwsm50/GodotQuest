@@ -53,6 +53,25 @@ internal partial class ChatUI : CanvasLayer
     private string? _file;
     private Action<int>? _choose;
     internal event Action<string,ChatKind>? Submitted;
+    private int _textSize = GameSettings.DefaultChatTextSize;
+    /// <summary>The line to type in grows with the text.</summary>
+    private int LineHigh => Math.Max(29,_textSize+15);
+    /// <summary>For the text of all chat windows, from the settings.</summary>
+    internal int TextSize
+    {
+        get => _textSize;
+        set
+        {
+            if (_textSize==value) return;
+            _textSize=value;
+            foreach (var p in _panes) { Letter(p); Fit(p); }
+        }
+    }
+    private void Letter(Pane p)
+    {
+        p.Feed.AddThemeFontSizeOverride("normal_font_size",_textSize);
+        p.Input.AddThemeFontSizeOverride("font_size",_textSize);
+    }
     internal int WindowCount => _panes.Count;
     internal IReadOnlyList<Panel> PanelsForTest => _panes.Select(p=>p.Panel).ToArray();
 
@@ -138,11 +157,11 @@ internal partial class ChatUI : CanvasLayer
         options.TooltipText = "Channels and window settings";
         p.Feed = At(panel,new RichTextLabel { ScrollFollowing=true, SelectionEnabled=true,
             BbcodeEnabled=false, ContextMenuEnabled=false, MouseFilter=Control.MouseFilterEnum.Pass },10,33,420,140);
-        p.Feed.AddThemeFontSizeOverride("normal_font_size",14);
         p.Feed.AddThemeConstantOverride("line_separation",2);
         p.Channel = Btn(panel,d.Send.ToString(),10,0,68,29,()=>Menu(p,true),true,13);
         p.Input = At(panel,new LineEdit { MaxLength=500, PlaceholderText=$"{KeyBindings.Name(GameAction.Chat)} to chat  ·  /help" },84,0,300,29);
-        Field(p.Input,14);
+        Field(p.Input);
+        Letter(p);
         p.Input.FocusEntered += () => { Activate(p); p.History=_history.Count; };
         p.Input.TextChanged += Suggest;
         p.Input.FocusExited += () => _suggest.Hide();
@@ -170,10 +189,11 @@ internal partial class ChatUI : CanvasLayer
             add.Position=new(w-108,4);
             options.Position=new(w-75,4);
             p.Heading.Size=new(w-128,29);
-            p.Feed.Size=new(w-20,h-78);
-            p.Channel.Position=new(10,h-38);
-            p.Input.Position=new(84,h-38);
-            p.Input.Size=new(w-94,29);
+            p.Feed.Size=new(w-20,h-49-LineHigh);
+            p.Channel.Position=new(10,h-9-LineHigh);
+            p.Channel.Size=new(68,LineHigh);
+            p.Input.Position=new(84,h-9-LineHigh);
+            p.Input.Size=new(w-94,LineHigh);
         }
         var drag = new WindowGesture { Locked=()=>d.Locked, Changed=(pos,_)=>Place(pos,panel.Size),
             Reflow=(corner,dir,start,delta)=>{

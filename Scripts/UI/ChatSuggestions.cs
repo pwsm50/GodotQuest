@@ -14,6 +14,10 @@ internal partial class ChatUI
         "newchat renamechat clear tar target con consider faction factions assist ass attack autoattack cast doability melody stopsong " +
         "sit stand duck book inventory map journal loc location who w time weather random ran roll camp " +
         "1 2 3 4 5 6 7 8 9 10 11 12").Split(' ').Concat(CampCheck.Game.Social.Emotes.Names).Select(c=>"/"+c).ToArray();
+    /// <summary>For the help window. Short forms and gestures are left out.</summary>
+    internal static IEnumerable<(string Command,string Hint)> CommandList=>Commands
+        .Where(c=>char.IsLetter(c[1]) && CampCheck.Game.Social.Emotes.Find(c[1..])==null && Hint(c)!="")
+        .GroupBy(Hint).Select(same=>(string.Join("  ",same),same.Key)).OrderBy(c=>c.Item1);
     // Commands that take a name out of a long list.
     private static readonly (string Command,Func<INameSearch> List)[] Named=[("/give ",()=>ItemSearch.Catalog),("/summonmob ",()=>MobCatalog.Catalog)];
     private static (string Command,INameSearch List,string Name)? Lookup(string text)
@@ -78,12 +82,47 @@ internal partial class ChatUI
         "/leave"=>"leave group or raid",
         "/moblog" or "/logmob"=>"[note] · report target",
         "/moblogclear" or "/clearmoblog"=>"archive reports",
-        "/cast" or "/doability"=>"name or slot",
-        "/tar" or "/target"=>"name",
-        "/attack"=>"on / off",
+        "/cast" or "/doability"=>"name or slot · use a spell or ability",
+        "/tar" or "/target"=>"name · or self",
+        "/attack"=>"on / off · auto-attack",
         "/pet"=>"attack / back off / follow / guard / sit",
         "/tell" or "/t"=>"name message · invite please",
-        "/help"=>"list commands",
+        "/help"=>"first steps, keys and commands",
+        "/invite"=>"[name] · to your group",
+        "/kick"=>"[name] · out of your group",
+        "/groupcreate"=>"start a group",
+        "/groupleader"=>"[name] · hand the group over",
+        "/raidcreate"=>"start a raid",
+        "/raidinvite"=>"[name] · to your raid",
+        "/raidkick"=>"[name] · out of your raid",
+        "/raiddisband"=>"end the raid",
+        "/raidloot"=>"free / leader / roundrobin / random / roll 100",
+        "/loot"=>"loot that waits for you",
+        "/lootrules"=>"what to do with each item by itself",
+        "/logs"=>"where reports and chat logs are",
+        "/say" or "/s"=>"message · to those nearby · %t is your target",
+        "/em" or "/me" or "/emote"=>"what you do · to those nearby",
+        "/shout" or "/sh"=>"message · to everybody in the zone",
+        "/ooc"=>"message · out of character",
+        "/auction" or "/auc"=>"message · for buying and selling",
+        "/gsay" or "/g" or "/group"=>"message · to your group",
+        "/gu" or "/guildsay"=>"message · to your guild",
+        "/hail" or "/h"=>"greet your target",
+        "/renamechat"=>"name · of this chat window",
+        "/clear"=>"empty this chat window",
+        "/con" or "/consider"=>"how your target regards you and how strong it is",
+        "/faction" or "/factions"=>"[name] · how others regard you",
+        "/assist" or "/ass"=>"target what your target fights",
+        "/melody"=>"play your Melody, on or off · bards",
+        "/stopsong"=>"end your song",
+        "/sit" or "/stand" or "/duck"=>"change your posture",
+        "/book"=>"spell book",
+        "/inventory"=>"character sheet and bags",
+        "/map"=>"map of the zone",
+        "/journal"=>"quests",
+        "/skills"=>"your skills",
+        "/language"=>"[name] · which language you speak",
+        "/loc" or "/location"=>"where you stand",
         "/newchat"=>"[window name]",
         "/random" or "/roll"=>"[min] [max]",
         "/camp"=>"return to roster",
