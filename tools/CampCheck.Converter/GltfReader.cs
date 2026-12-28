@@ -12,14 +12,15 @@ namespace CampCheck.Converter;
 /// </summary>
 internal static class GltfReader
 {
-    public static GltfContent Read(string path)
+    /// <param name="placed">What stands where in a zone. Objects placed too often go to <see cref="GltfContent.Doubled"/>.</param>
+    public static GltfContent Read(string path, List<DoubledObjects.Placed>? placed = null)
     {
         byte[] fileBytes = File.ReadAllBytes(path);
         string gltfDir = Path.GetDirectoryName(Path.GetFullPath(path)) ?? ".";
         using var doc = ParseDocument(fileBytes, out byte[]? glbBin, out string jsonText);
         _ = jsonText;
         var reader = new Reader(doc.RootElement, gltfDir, glbBin, fileBytes.Length);
-        return reader.ReadAll();
+        return reader.ReadAll(placed);
     }
 
     private static JsonDocument ParseDocument(byte[] bytes, out byte[]? glbBin, out string jsonText)
@@ -74,7 +75,9 @@ internal static class GltfReader
             _ = fileLength;
         }
 
-        public GltfContent ReadAll()
+        private HashSet<int> _extras = new();
+
+        public GltfContent ReadAll(List<DoubledObjects.Placed>? placed)
         {
             LoadBuffers();
             LoadArrays();
@@ -102,6 +105,8 @@ internal static class GltfReader
                 for (int i = 0; i < _nodes.Count; i++) if (!children.Contains(i)) roots.Add(i);
             }
 
+            if (placed is { Count: > 0 }) _extras = FindExtras(placed, roots);
+            result.DoubledObjects = _extras.Count;
             foreach (int rootIdx in roots)
                 TraverseNode(rootIdx, Matrix4x4.Identity, visited, result, 0);
 
@@ -109,7 +114,7 @@ internal static class GltfReader
             {
                 // Some exporters omit scenes/nodes and put one mesh at the root.
                 for (int meshIdx = 0; meshIdx < _meshes.Count; meshIdx++)
-                    ReadMesh(meshIdx, Matrix4x4.Identity, result);
+                    ReadMesh(meshIdx, Matrix4x4.Identity, result, result.Primitives);
             }
             // EnsureDefaultMaterial appends after result.Materials was copied; keep the indices aligned.
             for (int i = result.Materials.Count; i < _materials.Count; i++) result.Materials.Add(_materials[i]);
@@ -260,6 +265,21 @@ internal static class GltfReader
             return _defaultMaterial;
         }
 
+        /// <summary>The objects of a zone all hang on its scene directly. A mesh has the name of its model.</summary>
+        private HashSet<int> FindExtras(List<DoubledObjects.Placed> placed, List<int> roots)
+        {
+            var objects = new List<(int Node, string Name, Vector3 Position)>();
+            foreach (int root in roots)
+            {
+                if (root < 0 || root >= _nodes.Count) continue;
+                int mesh = GetInt(_nodes[root], "mesh", -1);
+                if (mesh < 0 || mesh >= _meshes.Count) continue;
+                string name = GetString(_meshes[mesh], "name") ?? GetString(_nodes[root], "name") ?? "";
+                objects.Add((root, DoubledObjects.ModelName(name), LocalMatrix(_nodes[root]).Translation));
+            }
+            return DoubledObjects.Extras(placed, objects);
+        }
+
         private void TraverseNode(int nodeIndex, Matrix4x4 parentWorld, HashSet<int> visited, GltfContent output, int depth)
         {
             if (nodeIndex < 0 || nodeIndex >= _nodes.Count || depth > 256) return;
@@ -272,7 +292,7 @@ internal static class GltfReader
             {
                 int meshIndex = meshProp.GetInt32();
                 // Per glTF, a skinned mesh's node/ancestor transform is ignored; skinning matrices position it.
-                ReadMesh(meshIndex, hasSkin ? Matrix4x4.Identity : world, output);
+                ReadMesh(meshIndex, hasSkin ? Matrix4x4.Identity : world, output, _extras.Contains(nodeIndex) ? output.Doubled : output.Primitives);
             }
             if (node.TryGetProperty("children", out var children) && children.ValueKind == JsonValueKind.Array)
             {
@@ -281,7 +301,7 @@ internal static class GltfReader
             }
         }
 
-        private void ReadMesh(int meshIndex, Matrix4x4 world, GltfContent output)
+        private void ReadMesh(int meshIndex, Matrix4x4 world, GltfContent output, List<RawPrimitive> into)
         {
             if (meshIndex < 0 || meshIndex >= _meshes.Count) return;
             JsonElement mesh = _meshes[meshIndex];
@@ -381,7 +401,7 @@ internal static class GltfReader
                     Uvs = uvs ?? Array.Empty<float>(),
                     Indices = indices,
                 };
-                output.Primitives.Add(raw);
+                into.Add(raw);
                 GltfBounds bounds = output.Bounds;
                 for (int i = 0; i < vertexCount; i++)
                 {

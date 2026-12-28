@@ -4,7 +4,8 @@ namespace CampCheck.Shared;
 public static class CacheFormat
 {
     // 3: LOD tiers pin shared cell borders and open mesh edges (zone rim and outside walls) at tier-0 positions.
-    public const int Version = 3;
+    // 4: objects that the first extraction placed twice are left out (DoubledObjects.cs).
+    public const int Version = 4;
     public const string ZoneMetaFileName = "zone.json";
     public const string LastZoneFileName = "last_zone.txt";
     public const string BenchmarkFileName = "benchmark.json";

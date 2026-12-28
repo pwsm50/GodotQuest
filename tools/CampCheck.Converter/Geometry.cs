@@ -45,6 +45,9 @@ internal sealed class GltfBounds
 internal sealed class GltfContent
 {
     public List<RawPrimitive> Primitives { get; } = new();
+    /// <summary>Objects that were placed too often. They are left out of the zone.</summary>
+    public List<RawPrimitive> Doubled { get; } = new();
+    public int DoubledObjects { get; set; }
     public List<SourceMaterial> Materials { get; } = new();
     public GltfBounds Bounds { get; } = new();
     public List<string> Warnings { get; } = new();

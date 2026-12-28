@@ -37,6 +37,14 @@ The first run with a new `--into` keeps the old list as `manifest.json.before-<n
 
 The classic and Kunark zones were extracted before these changes and have not been done again.
 
+### Objects placed twice
+
+In 84 of those older zones 3,822 objects stood where another one belongs, because of the third point above. In Crushbone four green banners (`orcflag`) each had a red `orcflag2` in the same spot, and the two flickered through each other. Players also bumped into the extras.
+
+The converter leaves them out, from the picture and from the walls (`DoubledObjects.cs`). EverQuest's own list, `object_instances.txt`, says what stands where. An object is an extra only if the list doesn't have it there, but does have one there whose name is the start of its own, and that one stands there too. Zones prepared earlier count as out of date (cache version 4), so each is prepared again the first time somebody goes there. A server does it when it is updated.
+
+One red banner in Crushbone stays, at its own spot: EverQuest has it there.
+
 ## Movements of the player races
 
 A human, a dwarf woman or a troll has only a few movements of its own. EverQuest plays those of another race for the rest, and its files do not say which. `Scan.Races` has the pairs, such as `hum,elm`. On 2026-12-27 all 28 player models were compared with the older set in `lantern`: every movement is the same.

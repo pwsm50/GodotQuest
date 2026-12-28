@@ -1,5 +1,11 @@
 # EverQuest changelog
 
+## Unreleased — No more doubled banners
+
+- The green banners in Crushbone no longer flicker with red ones. In 84 classic and Kunark zones 3,822 objects had a second, wrong one in the same spot. They are gone, and nobody bumps into them anymore.
+- Each zone is prepared again the first time you enter it, which makes that one loading screen longer.
+- See [the extractor](docs/reference/eq-extractor.md#objects-placed-twice).
+
 ## Unreleased — No more stripes on the ground
 
 - Open ground no longer shows faint, evenly spaced stripes under the sun or moon. They were the ground's own shadow on itself, in every outdoor zone.
