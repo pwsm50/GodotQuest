@@ -18,15 +18,23 @@ internal sealed class GuideFinder
 
     /// <summary>Whether the last way led all the way to its goal.</summary>
     internal bool Arrived { get; private set; }
+    /// <summary>Whether the last search was given up because the way is too long. The way found is then only its beginning.</summary>
+    internal bool GaveUp { get; private set; }
+    /// <summary>Where the last way ends when it arrived: the goal, or another floor there.</summary>
+    internal Vector3 End { get; private set; }
 
     /// <param name="floor">The exact ground at a spot near a height, or the height itself where there is none.</param>
-    internal Vector3[] Find(ZoneMap map, Vector3 start, Vector3 goal, Func<float, float, float, float> floor, CancellationToken stop)
+    /// <param name="floors">Other heights that will do when no way leads to the goal itself.</param>
+    /// <param name="everywhere">Looks through the whole zone for a way, and not only around the two.</param>
+    internal Vector3[] Find(ZoneMap map, Vector3 start, Vector3 goal, Func<float, float, float, float> floor, CancellationToken stop, IReadOnlyList<float>? floors = null, bool everywhere = false)
     {
-        Arrived = false;
+        Arrived = GaveUp = false;
+        End = goal;
         float distance = new Vector2(goal.X - start.X, goal.Z - start.Z).Length();
         float room = MathF.Max(70, distance * .6f);
         // Indoors the way round can be much longer than the way straight.
         if (map.Indoors) room = MathF.Max(room, 220);
+        if (everywhere) room = MathF.Max(map.Width, map.Height) * map.PerPixel;
         var (x0, z0) = map.Pixel(MathF.Min(start.X, goal.X) - room, MathF.Min(start.Z, goal.Z) - room);
         var (x1, z1) = map.Pixel(MathF.Max(start.X, goal.X) + room, MathF.Max(start.Z, goal.Z) + room);
         (x0, z0, x1, z1) = (Math.Max(0, x0), Math.Max(0, z0), Math.Min(map.Width - 1, x1), Math.Min(map.Height - 1, z1));
@@ -72,7 +80,7 @@ internal sealed class GuideFinder
         {
             if (node == last) { nearest = last; Arrived = true; break; }
             if ((++steps & 4095) == 0 && stop.IsCancellationRequested) return [];
-            if (steps > MostSteps) break;
+            if (steps > MostSteps) { GaveUp = true; break; }
             int spot = node / ZoneMap.Floors, x = spot % wide, z = spot / wide;
             float togo = Ahead(x, z);
             // A node can wait in the queue twice. The dearer copy is out of date.
@@ -107,6 +115,15 @@ internal sealed class GuideFinder
                     }
                 }
         }
+
+        if (!Arrived && floors != null)
+            foreach (float y in floors.OrderBy(y => MathF.Abs(y - goal.Y)))
+                if (Node(goal with { Y = y }) is >= 0 and var other && _seen[other] == _round)
+                {
+                    (nearest, Arrived, GaveUp) = (other, true, false);
+                    End = goal = goal with { Y = y };
+                    break;
+                }
 
         var way = new List<Vector3>();
         for (int node = nearest; node >= 0; node = _from[node])

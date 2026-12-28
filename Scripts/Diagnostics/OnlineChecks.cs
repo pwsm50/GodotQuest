@@ -222,6 +222,20 @@ internal static class OnlineChecks
                 Check(await CastBarChecks.Run(app.World, name => Picture(name, .2)), "the cast bar works on a server");
                 return failures == 0;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "waypoint")
+            {
+                await WaypointChecks.World(game, app.World, Check, name => Picture(name, .4));
+                // It outlasts a lost connection, after which the world is loaded anew.
+                var spot = new Game.Tracking.WaypointPlace(app.World.Player!.GlobalPosition + new Vector3(40, 0, 0), [app.World.Player.GlobalPosition.Y]);
+                game.SetWaypoint(spot);
+                var old = app.World;
+                app.Online!.CutForTest();
+                await Until(() => app.World != old && app.World?.Gameplay != null && !app.Entering, "the way back", 60);
+                await Until(() => app.World!.Gameplay!.Waypoint.Place == spot, "the waypoint after a lost connection", 10);
+                await Until(() => app.World!.Gameplay!.Trail!.Glowing, "the wisp after a lost connection", 60);
+                Check(true, "after a lost connection the waypoint and the wisp are back");
+                return failures == 0;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "experience")
             {
                 Check(await ExperienceChecks.Run(game, app.World.Hud.Experience, name => Picture(name, .4)), "the experience bar works on a server");
@@ -251,6 +265,11 @@ internal static class OnlineChecks
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "shops")
             {
                 await ShopChecks.Online(game, app.World, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until);
+                return failures == 0;
+            }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "drops")
+            {
+                await DropChecks.Online(game, app.World, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until);
                 return failures == 0;
             }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "bots")
@@ -396,6 +415,7 @@ internal static class OnlineChecks
             string prey = await SharedCreatures(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until, Wait, Picture);
             await SharedSkills(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until, Wait);
             if (zone == "gfaydark") await ShopChecks.Online(game, app.World, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until);
+            await DropChecks.Online(game, app.World, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until);
             if (zone == "gfaydark") await SharedQuests(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until, Wait);
 
             await Rescues(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until, Wait, Picture);

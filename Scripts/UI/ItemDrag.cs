@@ -7,8 +7,9 @@ namespace CampCheck.UI;
 /// One item under the pointer, dragged or picked up. It stays in its place until it is dropped. Slot puts it in a
 /// container slot, where the last argument is how many of a stack to move and 0 means all. Wear puts that
 /// many in a gear slot and returns why not, or null when done. It is missing when the item has to be in the inventory first.
+/// Out takes that many away from the player and returns them. With false it only tells what that would be. Null when that cannot be done.
 /// </summary>
-internal sealed record DraggedItem(string Id,Func<InventoryItem,int,int,bool> Slot,Func<EquipSlot,int,string?>? Wear=null);
+internal sealed record DraggedItem(string Id,Func<InventoryItem,int,int,bool> Slot,Func<EquipSlot,int,string?>? Wear=null,Func<int,bool,InventoryItem?>? Out=null);
 
 internal static class ItemDrag
 {
@@ -18,6 +19,14 @@ internal static class ItemDrag
 
     /// <summary>The item that is being dragged, when that is what comes over a button.</summary>
     internal static DraggedItem? Read(Variant data)=>data.VariantType==Variant.Type.String && data.AsString()==Payload ? _held : null;
+
+    /// <summary>A drag is over. Returns the item when nothing took it.</summary>
+    internal static DraggedItem? End()
+    {
+        var left=_held;
+        _held=null;
+        return left;
+    }
 
     /// <summary>Lets a button hand out items, and take them when drop is given.</summary>
     internal static void Source(Button button,Func<DraggedItem?> pick,Action<DraggedItem>? drop=null,Func<DraggedItem,bool>? accepts=null)

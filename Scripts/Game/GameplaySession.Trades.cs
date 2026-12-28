@@ -178,16 +178,6 @@ public partial class GameplaySession
         InventoryItem?[] all;
         try { all = JsonSerializer.Deserialize<InventoryItem?[]>(text) ?? []; }
         catch (JsonException) { return []; }
-        return all.Take(TradeWindow.Places).Select(i => Known(i, 0)).OfType<InventoryItem>().ToList();
-
-        static InventoryItem? Known(InventoryItem? item, int depth)
-        {
-            if (item == null || depth > 9 || ItemDatabase.Get(item.Id) is not { IsNoDrop: false } def) return null;
-            return new InventoryItem
-            {
-                Id = item.Id, Count = Math.Clamp(item.Count, 1, Math.Max(1, def.StackLimit)), Used = Math.Max(0, item.Used), Window = item.Window,
-                Slots = Enumerable.Range(0, def.BagSlots).Select(i => Known(item.Slots?.ElementAtOrDefault(i), depth + 1)).ToArray(),
-            };
-        }
+        return all.Take(TradeWindow.Places).Select(i => Inventory.Sound(i)).OfType<InventoryItem>().ToList();
     }
 }
