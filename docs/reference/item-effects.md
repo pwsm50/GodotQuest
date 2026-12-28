@@ -10,7 +10,7 @@ Items cast their spell when used, weapons proc in combat, and worn effects last 
 - **Casting:** an item without a cast time works at once, at most four times a second. That is how the Manastone can be used quickly. Other casts can be interrupted, and cost no mana.
 - **Target:** harmful spells need a target in range. Helpful ones land on the player. Nullify Magic strips the target, or the player when there is no target.
 - **Procs:** each swing rolls once per hand, hit or miss. The chance is `(0.0004166667 + 0.000011437908 x dexterity, at most 255) x weapon delay`. The level on the item is required. With average dexterity that is about one proc every two minutes.
-- **Poison:** rogues only. It coats the main-hand weapon for its next proc.
+- **Poison:** rogues from level 18 who have learned Apply Poison, on a piercing weapon in the main hand. It sticks with a chance of (skill + level) / 200, at most 95%, and always with Poison Mastery. The vial is used up either way. The first blow of that hand that hurts delivers it. These are the TAKP server's rules, whose author calls the chance a guess.
 - **Worn effects:** they never time out, are not shown as buffs, and do not add up when two items have the same one. The level on the item sets the strength and is no requirement.
 - **Buffs:** double-click a buff to remove it, for example to end an illusion.
 
@@ -60,7 +60,6 @@ Code: `Scripts/UI/ActionBarUI.Items.cs`.
 
 ## Known gaps
 
-- See Invisible only shows as a buff, because the game has no invisible creatures.
 - The tree illusion uses the treant, because trees are not creature models. An illusion whose model is missing keeps the old body. Wolves, bears, werewolves, frogloks, imps, scarecrows, spectres, elementals and trees show nothing of the gear. Skeletons show their weapons.
 
 ## Checks

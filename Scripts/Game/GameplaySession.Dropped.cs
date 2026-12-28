@@ -128,11 +128,14 @@ public partial class GameplaySession
     private string? WhyNotTake(InventoryItem what)
     {
         var pack = Character.Inventory;
-        if (what.Contents().Prepend(what).FirstOrDefault(i => pack.Refuses(i.Id)) is { } twin) return ItemDatabase.Get(twin.Id)!.AlreadyOwned;
+        if (TwinIn(what) is { } twin) return twin;
         int limit = ItemDatabase.Get(what.Id)?.StackLimit ?? 1;
-        bool fits = pack.HasRoom(1) || limit > 1 && pack.Root.Contents().Where(i => i.Id == what.Id).Sum(i => limit - i.Count) >= what.Count;
-        return fits ? null : "Your inventory is full.";
+        bool fits = pack.HasRoom(what.Id) || limit > 1 && pack.Root.Contents().Where(i => i.Id == what.Id).Sum(i => limit - i.Count) >= what.Count;
+        return fits ? null : pack.NoRoomFor(what.Id);
     }
+
+    private string? TwinIn(InventoryItem what)
+        => what.Contents().Prepend(what).FirstOrDefault(i => Character.Inventory.Refuses(i.Id)) is { } twin ? ItemDatabase.Get(twin.Id)!.AlreadyOwned : null;
 
     private void Take(InventoryItem what)
     {
@@ -245,7 +248,7 @@ public partial class GameplaySession
             case DropNews.Yours:
                 if (ReadDropped(r.ReadText()) is not { } mine) break;
                 // A second Lore item may have been in the bag, or come in since the player reached for this one.
-                if (WhyNotTake(mine) is { } why && why != "Your inventory is full." && DropPlace() is { } at) { ShowMessage(why); PutDown(mine, at); }
+                if (TwinIn(mine) is { } why && DropPlace() is { } at) { ShowMessage(why); PutDown(mine, at); }
                 else Take(mine);
                 break;
         }

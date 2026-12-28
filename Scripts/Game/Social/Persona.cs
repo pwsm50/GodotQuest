@@ -18,6 +18,8 @@ public sealed partial record Persona
     public string Surname { get; set; } = "";
     public PlayerMarks Marks { get; set; }
     public string AwayText { get; set; } = "";
+    /// <summary>The chat channels they are in, by number. See <see cref="ChatRooms"/>.</summary>
+    public string[] Rooms { get; set; } = [];
     /// <summary>Seconds in the world: altogether, and since the character was last chosen.</summary>
     public double Played { get; set; }
     public double Session { get; set; }

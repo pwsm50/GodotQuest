@@ -231,6 +231,7 @@ internal sealed partial class GameServer : Node
                 Send(guest, Msg.Saved, w => { w.Write(number); w.Write(problem ?? ""); });
                 break;
             case Msg.Delete: Delete(guest, r.ReadShort()); break;
+            case Msg.Password: ChangePassword(guest, r.ReadShort(100), r.ReadShort(100)); break;
             case Msg.Move:
                 if (guest.Look == null) break;
                 guest.Move = PlayerMove.Read(r);
@@ -286,6 +287,7 @@ internal sealed partial class GameServer : Node
                 break;
             case >= Msg.BotAsk and <= Msg.BotClear: HandleBots(guest, kind, r); break;
             case >= Msg.DuelAsk and <= Msg.DuelEnd: HandleDuel(guest, kind, r); break;
+            case >= Msg.RoomJoin and <= Msg.RoomInvite: HandleRoom(guest, kind, r); break;
             case >= Msg.Split and <= Msg.Inspected: HandleSocial(guest, kind, r); break;
             case >= Msg.Rivals and <= Msg.RivalGift: HandleKilling(guest, kind, r); break;
             case >= Msg.GuildAsk and <= Msg.GuildWord: HandleGuild(guest, kind, r); break;
@@ -346,14 +348,49 @@ internal sealed partial class GameServer : Node
         return _lastId;
     }
 
+    /// <summary>A player changes their own password. Nobody else is logged in with the old one, because an account is only here once.</summary>
+    private void ChangePassword(Guest guest, string old, string wanted)
+    {
+        if (guest.Checking || guest.Account is not { } account) return;
+        void Answer(string problem, string key = "") => Send(guest, Msg.PasswordSet, w => { w.Write(problem); w.Write(key); });
+        if (_failures.TryGetValue(guest.Address, out var failed) && failed.Until > Now) { Answer($"Too many wrong tries. Wait {Math.Ceiling(failed.Until - Now)} seconds."); return; }
+        if (ServerStore.WhyNotPassword(wanted) is { } wrong) { Answer(wrong); return; }
+        guest.Checking = true;
+        Task.Run(async () =>
+        {
+            await _hashing.WaitAsync();
+            try
+            {
+                bool right = ServerStore.Matches(account, old);
+                var fresh = right ? ServerStore.Make(account.Name, wanted) : null;
+                _due.Enqueue(() =>
+                {
+                    guest.Checking = false;
+                    if (guest.Closing || guest.Account != account || !_guests.ContainsValue(guest)) return;
+                    if (fresh == null) { NoteFailure(guest, "The old password is not right."); Answer("The old password is not right."); return; }
+                    _failures.Remove(guest.Address);
+                    _store.ChangePassword(account, fresh);
+                    Log($"{account.Name} has changed their password.");
+                    Answer("", _store.Begin(account, guest.Address));
+                });
+            }
+            finally { _hashing.Release(); }
+        });
+    }
+
     private void Fail(Guest guest, string why)
+    {
+        NoteFailure(guest, why);
+        Send(guest, Msg.Refused, w => w.Write(why));
+    }
+
+    private void NoteFailure(Guest guest, string why)
     {
         int times = _failures.GetValueOrDefault(guest.Address).Times + 1;
         // Three tries are free. After that the wait doubles, up to five minutes.
         double wait = times < 3 ? 0 : Math.Min(300, 5 * Math.Pow(2, times - 3));
         _failures[guest.Address] = (times, Now + wait);
         Log($"A login from {guest.Address} failed: {why}");
-        Send(guest, Msg.Refused, w => w.Write(why));
     }
 
     private void Accept(Guest guest, Account account, bool resumes = false)
@@ -552,13 +589,20 @@ internal sealed partial class GameServer : Node
 
     private static string Plainly(string text) => new(text.Select(c => char.IsControl(c) ? ' ' : c).ToArray());
 
+    /// <summary>Eight lines at once, then two a second.</summary>
+    private bool MayTalk(Guest from)
+    {
+        from.Talked = Math.Max(from.Talked, Now - 4) + .5;
+        if (from.Talked <= Now) return true;
+        Tell([from], "You are talking too fast. That was not sent.");
+        return false;
+    }
+
     private void Talk(Guest from, byte channel, string to, string text, Tongue tongue)
     {
         if (from.Look == null || !Enum.IsDefined((UI.ChatKind)channel) || string.IsNullOrWhiteSpace(text)) return;
         var kind = (UI.ChatKind)channel;
-        // Eight lines at once, then two a second.
-        from.Talked = Math.Max(from.Talked, Now - 4) + .5;
-        if (from.Talked > Now) { Tell([from], "You are talking too fast. That was not sent."); return; }
+        if (!MayTalk(from)) return;
         text = Plainly(text);
         IEnumerable<Guest> hear;
         string speaker = from.Look.Name;
@@ -624,6 +668,7 @@ internal sealed partial class GameServer : Node
 
     private void Sweep(double now)
     {
+        SweepRooms();
         foreach (var guest in _guests.Values.ToList())
             if (guest.Account == null && !guest.Closing && !guest.Checking && now - guest.Since > LoginSeconds) CloseSoon(guest);
         foreach (var (address, failed) in _failures.ToList())

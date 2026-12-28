@@ -24,7 +24,7 @@ internal static class OnlineRestChecks
             .MaxBy(n => game.MobOf(n)!.MaxHp)!;
         var mob = game.MobOf(npc)!;
         void Ask(Msg kind, Action<BinaryWriter> body) => friend.Tell(kind, w => { w.Write(npc.Number); body(w); });
-        void Hit(int amount) => Ask(Msg.Hit, w => { w.Write(amount); w.Write(false); w.Write(false); });
+        void Hit(int amount) => Ask(Msg.Hit, w => { w.Write(amount); w.Write(false); w.Write(false); w.Write(false); });
 
         walk(At(npc) + new Vector3(3, 0, 0));
         player.TeleportTo(At(npc) + new Vector3(-4, .1f, 0));
@@ -61,7 +61,7 @@ internal static class OnlineRestChecks
         SpawnedNpc? Warder() => game.Content.Npcs.FirstOrDefault(n => n.IsRemote && n.IsAlive && n.Name == npc.Name + "'s warder");
         await Until(() => { if (mob.Casting == null && Warder() == null) game.Combat.MobBeginCast(mob, call, mob); return Warder() != null; }, "its warder", 60);
         Check(Warder() is { Def: { ModelCode: "wol", Level: 22 } }, "it calls a warder, which the server shows as a wolf");
-        friend.Tell(Msg.Hit, w => { w.Write(Warder()!.Number); w.Write(100_000); w.Write(false); w.Write(false); });
+        friend.Tell(Msg.Hit, w => { w.Write(Warder()!.Number); w.Write(100_000); w.Write(false); w.Write(false); w.Write(false); });
         await Until(() => Warder() == null, "the warder's death", 5);
 
         // Nobody is left to fight. Its friends may have made it whole by now, and would do so again while they are after the player.

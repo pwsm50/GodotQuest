@@ -232,7 +232,7 @@ internal sealed partial class SharedZone : IZoneEar
         {
             case Msg.Hit:
                 _striking = true;
-                engine.Struck(mob, Math.Clamp(r.ReadInt32(), 0, 1_000_000), r.ReadBoolean(), r.ReadBoolean());
+                engine.Struck(mob, Math.Clamp(r.ReadInt32(), 0, 1_000_000), r.ReadBoolean(), r.ReadBoolean(), r.ReadBoolean());
                 _striking = false;
                 break;
             case Msg.Anger: engine.Angered(mob, Math.Clamp(r.ReadFinite(), -100_000, 100_000), r.ReadBoolean()); break;

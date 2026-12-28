@@ -456,7 +456,7 @@ public partial class GameplaySession
         if (TakeDropped(thing)) return true;
         if (Character.Inventory.Refuses(ItemId(thing.Item))) { ShowMessage(ItemDatabase.Get(ItemId(thing.Item))!.AlreadyOwned); return true; }
         if (IsShared) { ReachFor(thing); return true; }
-        if (Character.Inventory.Gain(ItemId(thing.Item)) > 0) { ShowMessage("Your inventory is full."); return true; }
+        if (Character.Inventory.Gain(ItemId(thing.Item)) > 0) { ShowMessage(Character.Inventory.NoRoomFor(ItemId(thing.Item))); return true; }
         Say(ChatKind.Loot, $"You pick up {QuestRecord.NameOf(thing.Item)}.");
         _questWorld.Lift(thing);
         Sheet.UpdateBag();

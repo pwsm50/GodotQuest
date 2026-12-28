@@ -26,7 +26,7 @@ internal sealed partial class CharacterSelectPage : ScenePage
     internal event Action? EnterPressed;
     internal int Index { get; private set; } = -1;
 
-    internal CharacterSelectPage(IReadOnlyList<CharacterSave> saves, Action create, Action quit, Action online, Action files, Action expansions, Action delete, string? server)
+    internal CharacterSelectPage(IReadOnlyList<CharacterSave> saves, Action create, Action quit, Action online, Action files, Action expansions, Action delete, Action password, string? server)
     {
         Name = "CharacterSelect";
         _saves = saves;
@@ -40,7 +40,13 @@ internal sealed partial class CharacterSelectPage : ScenePage
         }
 
         Txt(_left, "EverQuest", Margin, 64, 900, 112, 78, Gold, true, space: 4);
-        Txt(_left, (server ?? "This computer").ToUpperInvariant(), Margin + 4, 176, 700, 40, 22, "c9a662", bold: true, space: 6);
+        Txt(_left, (server ?? "This computer").ToUpperInvariant(), Margin + 4, 176, RowWidth - 250, 40, 22, "c9a662", bold: true, space: 6).ClipText = true;
+        if (server != null)
+        {
+            var change = Plain(_left, "Change Password", Margin + RowWidth - 240, 170, 240, 50, password, 21);
+            change.Name = "ChangePassword";
+            change.Alignment = HorizontalAlignment.Right;
+        }
         _scroll = Scroll(_left, Margin - 24, 262, RowWidth + 24, 100, out var list, 8);
         foreach (var save in saves)
         {

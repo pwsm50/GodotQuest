@@ -42,6 +42,15 @@ Everyone sees the [pets](pets.md) of all players walk and fight.
 - `/surrender` gives up. Going more than 100 m apart, changing zones or logging out ends it without a winner. If something else kills one of the two, the other has won.
 - Players within 60 m read who begins and who wins. Outside a duel only [player killing](player-killing.md) lets players hurt each other, and only those who chose it.
 
+## Invisible and hidden players
+
+- Whoever is invisible, or hides, cannot be seen, clicked, found with `/target` or followed. That goes for their own group too. The group window still targets them, so that they can be healed.
+- Whoever sees the invisible sees them all, with the name in parentheses. Spells that only hide from the undead or from animals change nothing for players.
+- Each player sees their own test players at all times.
+- Every game tells where its player is and whether they are veiled (`PlayerMove.Veiled`), and each game decides what its own player sees (`GameplaySession.Veil`). Like the rest, that trusts the games.
+
+Sources: the [Project 1999 wiki](https://wiki.project1999.com/Invisibility), and players' memories in the [Pantheon forum](https://seforums.pantheonmmo.com/content/forums/topic/12786/what-about-invisibility/view/post_id/248238?mobile=0). They agree that groups saw no exception at first. When a later patch changed that is not known.
+
 Following, sharing coin, inspecting, friends and ignored players: [social](social.md).
 
 ## Test players
@@ -137,6 +146,7 @@ A player's computer keeps `online.json` (addresses, account names and certificat
 - In a duel the foe is a `CombatMob` with `IsDuelist`, outside the list of the zone's creatures (`GameplaySession.MobAt`). Each game rolls its own player's blows and spells against the armor and resists that the other's game sends (`Msg.DuelState`), and sends the result (`Msg.DuelBlow`). The other's game applies it to its own player. `GameServer.Duels.cs` pairs the two and passes this on only while a duel runs.
 - Stealing, evading and disarming: see [class skills](class-skills.md).
 - An offered item lies in `Inventory.Offer`, which is saved with the character and given back when it loads. `GameServer.Trades.cs` only passes offers on. It counts their changes, so that nobody accepts an offer they have not seen.
+- `Msg.Password` changes the password of the account that is logged in (`PasswordPage`). It takes the old one, wrong tries count like failed logins, and the game gets a new key.
 - `GameServer.Graves.cs` knows where every player's corpses lie, from what their games tell it. What is on them never leaves the owner's game. A corpse that its owner is called to keeps the spell (`PlayerCorpse.CalledWith`) until they arrive in its zone.
 - `SharedZone.Shops.cs` keeps the [shelves of merchants](merchants.md#shelves), which everyone in a zone shares.
 - `GameServer.Bank.cs` answers a game that opens the [bank](bank.md) with the places that the account's characters share.

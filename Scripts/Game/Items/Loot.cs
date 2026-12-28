@@ -30,6 +30,8 @@ public sealed class Remains
     public byte Face {get;set;}
     /// <summary>The id of the creature that it was, while the game runs.</summary>
     [System.Text.Json.Serialization.JsonIgnore] internal string Source="";
+    /// <summary>The player has taken something from it.</summary>
+    internal bool Touched;
 
     /// <summary>The body of a creature that has just died, with nothing to take.</summary>
     internal static Remains Of(string zone,SpawnedNpc npc)
@@ -278,6 +280,7 @@ internal sealed class LootLedger(CharacterState character, CombatEngine combat, 
     /// <summary>Takes up to that many off a corpse. Returns how many went, and what they were sold for.</summary>
     private (int Count,long Paid) Move(Remains corpse,InventoryItem drop,ItemDef item,LootRule rule,int most)
     {
+        corpse.Touched=true;
         int count=most;
         long paid=0;
         if(rule==LootRule.Loot) count-=character.Inventory.Gain(drop.Id,most);

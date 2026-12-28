@@ -134,7 +134,7 @@ public sealed partial class CombatEngine
         bool close = pet ? _pet is { Stands: true } own && own.Reaches(mob) : InMeleeRange(mob);
         bool nearer = mob.Profile.Has(MobSpecial.TurnsToNearest) && DistanceToFoe(mob, pet) < holder.DistanceToFoe(mob, mob.AggroPet);
         float needed = (mob.AggroPet ? mob.PetThreat : mob.Threat).GetValueOrDefault(holder) * (!close ? TurnFar : nearer ? 1f : TurnNear);
-        if (!holder.Fights(mob.AggroPet) || mine > needed) Take(mob, pet);
+        if (!holder.Fights(mob.AggroPet) || !mob.IsRooted && mine > needed) Take(mob, pet);
     }
 
     /// <summary>The strongest hate for anybody who can fight, without this character or without their pet.</summary>

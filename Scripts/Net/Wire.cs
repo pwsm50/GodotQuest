@@ -11,7 +11,7 @@ internal enum Msg : byte
     // Both ways, or the opening.
     Hello = 1, Welcome, Login, LoggedIn, Refused, Resume,
     // Characters.
-    Enter = 10, Entered, Leave, Save, Saved, Kicked, Delete, Deleted,
+    Enter = 10, Entered, Leave, Save, Saved, Kicked, Delete, Deleted, Password, PasswordSet,
     // Other players.
     Move = 20, Moves, Appeared, Gone, Gesture, Reach, Landed,
     // Talk.
@@ -52,12 +52,14 @@ internal enum Msg : byte
     Rivals = 210, RivalState, RivalBlow, RivalFall, RivalAbsence, RivalTake, RivalGift,
     // The small boats that players steer: what a player does with one, and from the server where they are.
     Row = 220, Rowed,
+    // Chat channels that players name themselves.
+    RoomJoin = 230, RoomLeave, RoomSay, RoomList, RoomRule, RoomInvite,
 }
 
 internal static class Wire
 {
     /// <summary>Raise this whenever a message changes. Game and server have to agree on it.</summary>
-    internal const int Protocol = 46;
+    internal const int Protocol = 50;
     internal const int DefaultPort = 27960;
     internal const uint Magic = 0x43435145;
     /// <summary>The certificate carries this name, whatever the address of the server.</summary>
@@ -247,18 +249,19 @@ internal readonly record struct PetMove(byte Slot, float X, float Y, float Z, fl
 /// <summary>Where a player is and what they are doing, several times a second.</summary>
 /// <param name="Boat">Counts from 1 in the list of ships, or 0 for someone on land. The place on its deck follows from Aboard.</param>
 /// <param name="Spell">The id of the spell or song they are casting, or nothing.</param>
-internal readonly record struct PlayerMove(uint Time, float X, float Y, float Z, float Yaw, byte State, byte Health, byte Boat = 0, float DeckX = 0, float DeckY = 0, float DeckZ = 0, float DeckYaw = 0, string Spell = "")
+/// <param name="Veiled">Invisible or hidden. Each game decides whether its own player sees them.</param>
+internal readonly record struct PlayerMove(uint Time, float X, float Y, float Z, float Yaw, byte State, byte Health, byte Boat = 0, float DeckX = 0, float DeckY = 0, float DeckZ = 0, float DeckYaw = 0, string Spell = "", bool Veiled = false)
 {
     internal void Write(BinaryWriter w)
     {
-        w.Write(Time); w.Write(X); w.Write(Y); w.Write(Z); w.Write(Yaw); w.Write(State); w.Write(Health); w.Write(Spell); w.Write(Boat);
+        w.Write(Time); w.Write(X); w.Write(Y); w.Write(Z); w.Write(Yaw); w.Write(State); w.Write(Health); w.Write(Spell); w.Write(Veiled); w.Write(Boat);
         if (Boat == 0) return;
         w.Write(DeckX); w.Write(DeckY); w.Write(DeckZ); w.Write(DeckYaw);
     }
 
     internal static PlayerMove Read(BinaryReader r)
     {
-        var move = new PlayerMove(r.ReadUInt32(), r.ReadFinite(), r.ReadFinite(), r.ReadFinite(), r.ReadFinite(), r.ReadByte(), r.ReadByte(), Spell: r.ReadShort()) with { Boat = r.ReadByte() };
+        var move = new PlayerMove(r.ReadUInt32(), r.ReadFinite(), r.ReadFinite(), r.ReadFinite(), r.ReadFinite(), r.ReadByte(), r.ReadByte(), Spell: r.ReadShort(), Veiled: r.ReadBoolean()) with { Boat = r.ReadByte() };
         return move.Boat == 0 ? move : move with { DeckX = r.ReadFinite(), DeckY = r.ReadFinite(), DeckZ = r.ReadFinite(), DeckYaw = r.ReadFinite() };
     }
 }

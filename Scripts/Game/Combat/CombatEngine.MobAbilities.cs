@@ -437,6 +437,16 @@ public sealed partial class CombatEngine
     internal int SpellStrength(ResistType type, int resist, int casterLevel, int targetLevel, int adjust, bool canBePartial, bool targetIsPlayer, bool lifetap = false)
     {
         if (type == ResistType.None) return 100;
+        int chance = ResistChance(resist, casterLevel, targetLevel, adjust, canBePartial, targetIsPlayer, lifetap);
+        int roll = _rng.Next(0, 201);
+        if (roll > chance) return 100;
+        if (!canBePartial || chance <= 0) return 0;
+        return Math.Clamp(100 - 150 * (chance - roll) / chance, 0, 100);
+    }
+
+    /// <summary>Out of 200, how likely the target is to resist.</summary>
+    private static int ResistChance(int resist, int casterLevel, int targetLevel, int adjust, bool canBePartial, bool targetIsPlayer, bool lifetap)
+    {
         int above = targetLevel - casterLevel;
         int levels = targetIsPlayer ? targetLevel >= 21 ? Math.Min(above, 15) : above : Math.Max(above, -9);
         int chance = resist + Math.Sign(levels) * levels * levels / 2;
@@ -455,11 +465,7 @@ public sealed partial class CombatEngine
             else if (casterLevel >= 50 && above >= 13) chance = resist + casterLevel * 5;
             if (canBePartial && above > 0 && targetLevel >= 17) chance += 2 * above;
         }
-        chance += adjust;
-        int roll = _rng.Next(0, 201);
-        if (roll > chance) return 100;
-        if (!canBePartial || chance <= 0) return 0;
-        return Math.Clamp(100 - 150 * (chance - roll) / chance, 0, 100);
+        return chance + adjust;
     }
 
     private void ApplyToPlayer(CombatMob mob, MobSpell spell, int strength)
@@ -486,6 +492,7 @@ public sealed partial class CombatEngine
         }
         if (damage <= 0) return;
         DamagePlayerSide(mob, damage, magic: true);
+        if (lasting?.IsRoot != true) TearOwnRoots(mob.Level);
         // A lifetap gives the caster what it takes.
         if (spell.IsLifetap && mob.IsAlive) HealMob(mob, damage);
     }
