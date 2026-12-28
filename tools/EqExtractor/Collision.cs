@@ -6,6 +6,7 @@ using LanternExtractor;
 using LanternExtractor.EQ.Archive;
 using LanternExtractor.EQ.Wld;
 using LanternExtractor.EQ.Wld.Fragments;
+using LanternExtractor.EQ.Wld.Helpers;
 using LanternExtractor.Infrastructure.Logger;
 
 // Builds a merged collision mesh (zone + placed objects, solid polygons only) in the
@@ -14,16 +15,16 @@ static class Collision
 {
     static string Key(string n) => n.ToLowerInvariant().Replace("_dmspritedef", "").Replace("_actordef", "");
 
-    static List<Mesh> LoadMeshes(string archivePath, string wldName, WldType type, ILogger log, Settings s)
+    static WldFileZone Load(string archivePath, string wldName, WldType type, ILogger log, Settings s)
     {
-        if (!File.Exists(archivePath)) return new();
+        if (!File.Exists(archivePath)) return null;
         var arc = ArchiveFactory.GetArchive(archivePath, log);
-        if (arc == null || !arc.Initialize()) return new();
+        if (arc == null || !arc.Initialize()) return null;
         var f = arc.GetFile(wldName);
-        if (f == null) return new();
+        if (f == null) return null;
         var wld = new WldFileZone(f, Path.GetFileNameWithoutExtension(wldName), type, log, s, null);
         wld.Initialize(Path.GetTempPath(), false);
-        return wld.GetFragmentsOfType<Mesh>();
+        return wld;
     }
 
     // glTF mesh-local position from a WLD vertex (Lantern swaps Y/Z and adds the mesh center).
@@ -35,12 +36,26 @@ static class Collision
 
     public static (int tris, float[] min, float[] max) Build(string eqDir, string zone, string gltfPath, string objOut, ILogger log, Settings s, bool verbose)
     {
-        var zoneMeshes = LoadMeshes(Path.Combine(eqDir, zone + ".s3d"), zone + ".wld", WldType.Zone, log, s);
+        var zoneMeshes = Load(Path.Combine(eqDir, zone + ".s3d"), zone + ".wld", WldType.Zone, log, s)?.GetFragmentsOfType<Mesh>() ?? new();
         var objMeshes = new Dictionary<string, Mesh>();
-        foreach (var m in LoadMeshes(Path.Combine(eqDir, zone + "_obj.s3d"), zone + "_obj.wld", WldType.Objects, log, s))
-            objMeshes[Key(m.Name)] = m;
-        foreach (var m in LoadMeshes(Path.Combine(eqDir, zone + "_2_obj.s3d"), zone + "_2_obj.wld", WldType.Objects, log, s))
-            objMeshes.TryAdd(Key(m.Name), m);
+        // Objects with bones, by the name they have in the glTF: the solid corners of all their meshes in the resting pose.
+        var jointed = new Dictionary<string, List<Vector3>>(StringComparer.OrdinalIgnoreCase);
+        foreach (var part in new[] { "_obj", "_2_obj" })
+        {
+            if (Load(Path.Combine(eqDir, zone + part + ".s3d"), zone + part + ".wld", WldType.Objects, log, s) is not { } wld) continue;
+            foreach (var m in wld.GetFragmentsOfType<Mesh>())
+                if (part == "_obj") objMeshes[Key(m.Name)] = m;
+                else objMeshes.TryAdd(Key(m.Name), m);
+            foreach (var skeleton in wld.GetFragmentsOfType<SkeletonHierarchy>())
+            {
+                var corners = new List<Vector3>();
+                MeshExportHelper.InPose(skeleton, (m, _) =>
+                {
+                    foreach (var p in m.Indices.Where(p => p.IsSolid)) corners.AddRange(new[] { Local(m, p.Vertex1), Local(m, p.Vertex2), Local(m, p.Vertex3) });
+                });
+                jointed.TryAdd(FragmentNameCleaner.CleanName(skeleton), corners);
+            }
+        }
 
         using var doc = JsonDocument.Parse(File.ReadAllBytes(gltfPath));
         var root = doc.RootElement;
@@ -58,20 +73,22 @@ static class Collision
         void Emit(IEnumerable<Mesh> meshes, Matrix4x4 mat)
         {
             foreach (var m in meshes)
+                Corners(m.Indices.Where(p => p.IsSolid).SelectMany(p => new[] { Local(m, p.Vertex1), Local(m, p.Vertex2), Local(m, p.Vertex3) }), mat);
+        }
+
+        void Corners(IEnumerable<Vector3> all, Matrix4x4 mat)
+        {
+            foreach (var corners in all.Chunk(3))
             {
-                foreach (var p in m.Indices)
+                foreach (var corner in corners)
                 {
-                    if (!p.IsSolid) continue;
-                    foreach (var idx in new[] { p.Vertex1, p.Vertex2, p.Vertex3 })
-                    {
-                        var w = Vector3.Transform(Local(m, idx), mat);
-                        sb.Append("v ").Append(w.X.ToString("0.####", ci)).Append(' ').Append(w.Y.ToString("0.####", ci)).Append(' ').Append(w.Z.ToString("0.####", ci)).Append('\n');
-                        min[0] = Math.Min(min[0], w.X); min[1] = Math.Min(min[1], w.Y); min[2] = Math.Min(min[2], w.Z);
-                        max[0] = Math.Max(max[0], w.X); max[1] = Math.Max(max[1], w.Y); max[2] = Math.Max(max[2], w.Z);
-                    }
-                    sb.Append("f ").Append(vbase).Append(' ').Append(vbase + 1).Append(' ').Append(vbase + 2).Append('\n');
-                    vbase += 3; tris++;
+                    var w = Vector3.Transform(corner, mat);
+                    sb.Append("v ").Append(w.X.ToString("0.####", ci)).Append(' ').Append(w.Y.ToString("0.####", ci)).Append(' ').Append(w.Z.ToString("0.####", ci)).Append('\n');
+                    min[0] = Math.Min(min[0], w.X); min[1] = Math.Min(min[1], w.Y); min[2] = Math.Min(min[2], w.Z);
+                    max[0] = Math.Max(max[0], w.X); max[1] = Math.Max(max[1], w.Y); max[2] = Math.Max(max[2], w.Z);
                 }
+                sb.Append("f ").Append(vbase).Append(' ').Append(vbase + 1).Append(' ').Append(vbase + 2).Append('\n');
+                vbase += 3; tris++;
             }
         }
 
@@ -88,6 +105,8 @@ static class Collision
             var name = meshNames[mi.GetInt32()] ?? "";
             if (name == zone) { Emit(zoneMeshes, mat); continue; }
             var baseName = name.Contains('.') ? name[..name.LastIndexOf('.')] : name;
+            // A mesh often has the name of the skeleton it hangs on, and lies elsewhere without it.
+            if (jointed.TryGetValue(baseName, out var solid)) { Corners(solid, mat); continue; }
             if (objMeshes.TryGetValue(Key(baseName), out var om))
             {
                 if (verbose && checkedNames.Add(baseName))

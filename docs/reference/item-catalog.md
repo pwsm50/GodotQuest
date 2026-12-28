@@ -31,7 +31,7 @@ The focus and weapon rules follow the TAKP server code. The focus part was read 
 
 - Bane damage against the later races (grimlings, shissar and so on) does nothing, because those creatures are not here.
 - Focus effects for range and resistance do nothing.
-- Skill bonuses and light are not in the data.
+- Skill bonuses are not in the data. Light is in a file of its own, see [carried light](fire.md#carried-light).
 - Hit points and damage of four summoned pets (Golin, the cleric's hammer, the wizard's sword, the epic elemental) are estimates.
 - Seven held items without a local model use the most common model of their type.
 

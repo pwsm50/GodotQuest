@@ -9,8 +9,8 @@ namespace CampCheck.UI;
 internal partial class ChatUI
 {
     private static readonly string[] Commands = (
-        "help ? kill give bot summonmob summongroup summonraid invite kick leave groupcreate raidcreate raidinvite raidkick groupleader raiddisband raidloot trade trader bazaar duel follow split inspect friend ignore reply r autorun turnradius surrender pvp consent guild guildlist guildevents guildrank guildcreate guildinvite guildremove guildleave guildpromote guilddemote guildleader guildmotd guildstatus guilddelete raid rs loot lootrules macros macro stopmacro moblog logmob moblogclear clearmoblog logs log " +
-        "say s em me emote sh shout ooc auc auction g gsay group gu guildsay t tell hail h " +
+        "help ? kill give bot summonmob summongroup summonraid invite kick leave groupcreate raidcreate raidinvite raidkick groupleader raiddisband raidloot trade trader bazaar duel follow split inspect friend ignore reply r afk anonymous roleplay lfg played surname autorun turnradius surrender pvp consent guild guildlist guildevents guildrank guildcreate guildinvite guildremove guildleave guildpromote guilddemote guildleader guildmotd guildstatus guilddelete raid rs loot lootrules macros macro stopmacro moblog logmob moblogclear clearmoblog logs log " +
+        "say s em me emote sh shout ooc auc auction general yell y g gsay group gu guildsay t tell hail h " +
         "newchat renamechat clear tar target con consider faction factions assist ass attack autoattack cast doability melody stopsong " +
         "sit stand duck book inventory map journal loc location who w time weather random ran roll camp " +
         "1 2 3 4 5 6 7 8 9 10 11 12").Split(' ').Concat(CampCheck.Game.Social.Emotes.Names).Select(c=>"/"+c).ToArray();
@@ -99,6 +99,15 @@ internal partial class ChatUI
         "/friend"=>"[name] · add, remove or list friends",
         "/ignore"=>"[name] · hear nothing from somebody, again to undo",
         "/reply" or "/r"=>"message · to whoever sent you the last tell",
+        "/afk"=>"[message] · tells are answered by themselves",
+        "/anonymous"=>"/who shows only your name",
+        "/roleplay"=>"/who shows only your name and guild",
+        "/lfg"=>"look for a group, on or off",
+        "/played"=>"how long you have played",
+        "/surname"=>"name · once, from level 20",
+        "/yell" or "/y"=>"call for help to everybody nearby",
+        "/general"=>"message · to everybody in the zone",
+        "/who" or "/w"=>"friends / lfg / level [to level] / any word",
         "/autorun"=>"run on by yourself, on or off",
         "/turnradius"=>"1 to 100 · how wide a circle the turn keys make",
         "/pvp"=>"who can attack you",

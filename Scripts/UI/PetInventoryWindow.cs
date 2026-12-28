@@ -46,7 +46,7 @@ internal sealed partial class PetInventoryWindow : CanvasLayer
             ItemDrag.Source(button, () => null, item => give(item.Id));
         }
         Rule(p, 24, High - 72, Wide - 48);
-        _hint = Txt(p, "", 28, High - 66, Wide - 56, 56, 20, Muted);
+        _hint = Txt(p, "", 28, High - 68, Wide - 56, 60, 18, Muted);
         Hide();
     }
 
@@ -68,13 +68,13 @@ internal sealed partial class PetInventoryWindow : CanvasLayer
         _shown = shown;
         _name.Text = pet?.Name ?? "Pet inventory";
         _about.Text = pet == null ? "You do not have a pet." : $"Level {pet.Level}   ·   Hits for up to {pet.HighestBlow(false)}   ·   {pet.Items.Count} of {_cells.Length} items";
-        _hint.Text = pet == null ? "" : pet.Creature != null ? "A charmed creature takes no items." : "Drop an item here to give it away for good.";
+        _hint.Text = pet == null ? "" : pet.Creature != null ? "Drop an item here to give it.\nTo get it back, kill the creature after the charm ends." : "Drop an item here to give it away for good.";
         int hand = 0;
         for (int i = 0; i < _cells.Length; i++)
         {
             var item = pet != null && i < pet.Items.Count ? ItemDatabase.Get(pet.Items[i]) : null;
             _carried.Slots[i] = item == null ? null : new InventoryItem { Id = item.Id, Count = 1 };
-            _hands[i].Text = item == null || !PetState.Wields(item) ? "" : hand++ switch { 0 => "Main hand", 1 => "Off hand", _ => "" };
+            _hands[i].Text = item == null || !CarriedGear.Wields(item) ? "" : hand++ switch { 0 => "Main hand", 1 when CarriedGear.InHand(pet!.Items, off: true) != null => "Off hand", _ => "" };
             _cells[i].Update(false);
         }
     }

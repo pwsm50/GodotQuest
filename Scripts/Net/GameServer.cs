@@ -44,8 +44,10 @@ internal sealed partial class GameServer : Node
         internal bool Discord;
         /// <summary>Whom they may attack, what they were told of the rule, and how their game says they are.</summary>
         internal ushort[] Rivals = [];
-        internal (PlayerKilling Rule, bool Red)? KillingTold;
+        internal (PlayerKilling Rule, TeamRule Teams, bool Items, bool Red)? KillingTold;
         internal byte[]? Condition;
+        /// <summary>Their game is gone, and only a body is left. Null for everybody else.</summary>
+        internal Fugitive? Body;
         internal bool Playing => Look != null && !Closing;
     }
 
@@ -64,7 +66,7 @@ internal sealed partial class GameServer : Node
     internal event Action<int>? Stopped;
     internal ServerStore Store => _store;
     internal string Code => _store.Settings.Secret + Wire.Fingerprint(_certificate);
-    internal int Playing => _guests.Values.Count(g => g.Playing);
+    internal int Playing => _guests.Values.Count(g => g is { Playing: true, Body: null });
     private double Now => _clock.Elapsed.TotalSeconds;
 
     internal GameServer(ServerStore store, CmdLineOptions opts)
@@ -134,6 +136,7 @@ internal sealed partial class GameServer : Node
             SweepCalls();
             SweepGuilds();
             SweepDuels();
+            SweepBodies();
             SweepRivals();
             Sweep(now);
             if (now >= _nextName) UpdateName();
@@ -170,6 +173,7 @@ internal sealed partial class GameServer : Node
                     _guests[id] = new Guest(peer, from, Now);
                     break;
                 case ENetConnection.EventType.Disconnect:
+                    if (_guests.TryGetValue(id, out var fighter) && StaysBehind(fighter, (int)got[2])) break;
                     if (_guests.Remove(id, out var left) && !HoldPlace(left, (int)got[2])) Depart(left);
                     break;
                 case ENetConnection.EventType.Receive:
@@ -236,6 +240,7 @@ internal sealed partial class GameServer : Node
                 if (guest.Look != null) ShowGesture(guest, gesture);
                 break;
             case Msg.Reach: ShowReach(guest, r); break;
+            case Msg.Landed: ShowLanding(guest, r); break;
             case Msg.Appeared:
                 var look = PlayerLook.Read(r);
                 if (guest.Look == null) break;
@@ -253,10 +258,10 @@ internal sealed partial class GameServer : Node
                 {
                     var all = _guests.Values.Where(g => g.Playing).ToList();
                     w.Write((byte)Math.Min(255, all.Count));
-                    foreach (var g in all.Take(255)) { g.Look!.Plain.Write(w); w.Write(g.Zone); }
+                    foreach (var g in all.Take(255)) { g.Look!.Listed.Write(w); w.Write(g.Look.Hides ? "" : g.Zone); }
                 });
                 break;
-            case >= Msg.Hit and <= Msg.TakeDropped or >= Msg.ShopOpen and <= Msg.ShopGive or Msg.Row:
+            case >= Msg.Hit and <= Msg.TakeDropped or >= Msg.ShopOpen and <= Msg.ShopGive or Msg.PetGift or Msg.Row:
                 if (guest.Look != null && _zones.TryGetValue(guest.Zone, out var zone)) zone.Handle(guest.Id, kind, r);
                 break;
             case Msg.RainEnds:
@@ -279,7 +284,7 @@ internal sealed partial class GameServer : Node
             case >= Msg.BotAsk and <= Msg.BotClear: HandleBots(guest, kind, r); break;
             case >= Msg.DuelAsk and <= Msg.DuelEnd: HandleDuel(guest, kind, r); break;
             case >= Msg.Split and <= Msg.Inspected: HandleSocial(guest, kind, r); break;
-            case >= Msg.Rivals and <= Msg.RivalFall: HandleKilling(guest, kind, r); break;
+            case >= Msg.Rivals and <= Msg.RivalGift: HandleKilling(guest, kind, r); break;
             case >= Msg.GuildAsk and <= Msg.GuildWord: HandleGuild(guest, kind, r); break;
             default: throw new InvalidDataException($"Its kind {(byte)kind} is unknown.");
         }
@@ -351,6 +356,7 @@ internal sealed partial class GameServer : Node
     private void Accept(Guest guest, Account account, bool resumes = false)
     {
         _failures.Remove(guest.Address);
+        TakeAwayBodies(account);
         if (resumes) TakeOver(guest, account);
         foreach (var old in _guests.Values.Where(g => g.Account == account).ToList())
         {
@@ -428,6 +434,7 @@ internal sealed partial class GameServer : Node
         if (problem == null)
         {
             ForgetGraves(name!);
+            if (_store.Feuds.Slain.Remove(character) | _store.Feuds.Owed.Remove(character)) _store.SaveFeuds();
             // Somebody else may lead it now.
             if (guild != null)
             {
@@ -452,6 +459,15 @@ internal sealed partial class GameServer : Node
         bool again = r.ReadBoolean();
         if (who.Look == null) return;
         byte[] news = Wire.Pack(Msg.Reach, w => { w.Write(who.Id); w.Write(spell); w.Write(meters); w.Write(again); });
+        foreach (var other in Near(who)) Send(other, news, steady: false);
+    }
+
+    /// <summary>The effect of a spell where it takes hold.</summary>
+    private void ShowLanding(Guest who, BinaryReader r)
+    {
+        var (spell, on, number) = (r.ReadShort(), r.ReadByte(), r.ReadUInt16());
+        if (who.Look == null || !Enum.IsDefined((LandsOn)on)) return;
+        byte[] news = Wire.Pack(Msg.Landed, w => { w.Write(who.Id); w.Write(spell); w.Write(on); w.Write(number); });
         foreach (var other in Near(who)) Send(other, news, steady: false);
     }
 
@@ -550,8 +566,8 @@ internal sealed partial class GameServer : Node
                 speaker = pet.Name;
                 hear = Near(from).Where(g => g.Move is { } m && new Vector3(m.X, m.Y, m.Z).DistanceTo(pet.At) <= SayMeters);
                 break;
-            case UI.ChatKind.Say or UI.ChatKind.Emote: hear = Near(from).Where(g => Apart(g, from) <= SayMeters); break;
-            case UI.ChatKind.Shout or UI.ChatKind.Ooc or UI.ChatKind.Auction: hear = Near(from); break;
+            case UI.ChatKind.Say or UI.ChatKind.Emote or UI.ChatKind.Yell: hear = Near(from).Where(g => Apart(g, from) <= SayMeters); break;
+            case UI.ChatKind.Shout or UI.ChatKind.Ooc or UI.ChatKind.Auction or UI.ChatKind.General: hear = Near(from); break;
             case UI.ChatKind.Tell:
                 var target = _guests.Values.FirstOrDefault(g => g.Playing && g.Look!.Name.Equals(to, StringComparison.OrdinalIgnoreCase));
                 if (target == null) { Tell([from], $"{to} is not online."); return; }

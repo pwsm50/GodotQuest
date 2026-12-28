@@ -11,6 +11,9 @@ namespace LanternExtractor.EQ.Wld.Fragments
     public class ParticleSprite : WldFragment
     {
         private BitmapInfoReference _bitmapReference;
+
+        /// <summary>Camp Check patch: the pictures of the particles, without their file endings.</summary>
+        public List<string> Pictures => _bitmapReference?.BitmapInfo?.BitmapNames?.ConvertAll(b => b.GetFilenameWithoutExtension()) ?? new List<string>();
         
         public override void Initialize(int index, int size, byte[] data, List<WldFragment> fragments, Dictionary<int, string> stringHash,
             bool isNewWldFormat, ILogger logger)

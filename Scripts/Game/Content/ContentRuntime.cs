@@ -42,6 +42,8 @@ public sealed class SpawnedNpc
     internal bool IsPlayer { get; init; }
     /// <summary>What such a player wears.</summary>
     internal Player.WornGear? Gear { get; set; }
+    /// <summary>The number of the light such a player carries, see <see cref="Items.ItemLight"/>.</summary>
+    internal int Light { get; set; }
     /// <summary>What another player or their pet is casting, or null. Creatures have theirs in CombatMob.</summary>
     internal Combat.AbilityDef? Casting { get; set; }
     /// <summary>What a player rides, or null.</summary>
@@ -52,8 +54,17 @@ public sealed class SpawnedNpc
     internal bool Trades { get; set; }
     /// <summary>A player whom others may attack. Their name is red.</summary>
     internal bool IsRed { get; set; }
+    /// <summary>What another player says about themselves, and their last name.</summary>
+    internal Social.PlayerMarks Marks { get; set; }
+    internal string Surname { get; set; } = "";
     /// <summary>What someone does who stands still, such as sitting. Null for just standing.</summary>
     internal World.AvatarAnimState? Pose { get; set; }
+    /// <summary>How it rests by EverQuest's numbers, see <see cref="CreatureLooks"/>. It gets up to walk and to fight.</summary>
+    internal int Rest { get; set; }
+    /// <summary>What there is to see of it: whoever fights has got up.</summary>
+    internal World.AvatarAnimState? Bearing => Pose ?? (Busy ? null : CreatureLooks.Show(Rest));
+    /// <summary>A scripted event took it away, and it only comes back with the whole zone.</summary>
+    internal bool Cleared { get; set; }
     /// <summary>Seconds until it looks around for enemies among the other creatures.</summary>
     internal float QuarrelWait { get; set; }
     internal float HomeY { get; set; }
@@ -90,7 +101,18 @@ public sealed class SpawnedNpc
     /// <summary>Somebody else did most to kill it and gets what it carried.</summary>
     internal bool LootIsOthers { get; set; }
     /// <summary>Decides what this one carries, from when it comes up until it dies. The server's number counts online, so everyone sees the same.</summary>
-    internal int LootSeed { get; set; } = Random.Shared.Next();
+    internal int LootSeed
+    {
+        get => _lootSeed;
+        set
+        {
+            if (value != _lootSeed) Gifts.Clear();
+            _lootSeed = value;
+        }
+    }
+    private int _lootSeed = Random.Shared.Next();
+    /// <summary>What players gave it while it was charmed. Whoever kills it finds that on its corpse.</summary>
+    internal List<string> Gifts { get; } = new();
     /// <summary>The seed of a creature that carries nothing, such as the shadow of a boss who was beaten not long ago.</summary>
     internal const int NoLoot = -1;
 
@@ -108,7 +130,7 @@ public sealed class SpawnedNpc
     {
         if (_robbedSeed != LootSeed) { (_robbedSeed, _stolenCopper) = (LootSeed, 0); _stolen.Clear(); }
         _stolenCopper += copper;
-        if (item != "") _stolen.Add(item);
+        if (item != "" && !Gifts.Remove(item)) _stolen.Add(item);
     }
 
     /// <summary>Takes something from it, as far as it is still there. Returns what the thief gets.</summary>
@@ -520,7 +542,7 @@ public sealed partial class ContentRuntime
     internal bool Impose(SpawnedNpc npc, int type, int level)
     {
         int before = npc.Def.OccupantType, old = npc.Def.Level;
-        bool fought = npc.Def.IsAttackable;
+        bool fought = npc.Def.IsAttackable, reshaped = npc.Def.IsReshaped;
         if (npc.Def.Point is { } point)
         {
             if (!point.Zone.Types.TryGetValue(type, out var kind)) return false;
@@ -532,7 +554,7 @@ public sealed partial class ContentRuntime
         Weigh(npc);
         npc.Errand = null;
         npc.Halted = npc.Runs = npc.Busy = npc.Swimming = false;
-        if (before != npc.Def.OccupantType || old != npc.Def.Level || npc.Def.IsRaidBoss || fought != npc.Def.IsAttackable) OccupantChanged?.Invoke(npc);
+        if (before != npc.Def.OccupantType || old != npc.Def.Level || npc.Def.IsRaidBoss || reshaped || fought != npc.Def.IsAttackable) OccupantChanged?.Invoke(npc);
         return true;
     }
 

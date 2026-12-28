@@ -24,7 +24,7 @@ internal sealed partial class SharedZone : IZoneEar
     private sealed class Known
     {
         internal SpawnedNpc Npc = null!;
-        internal (int Type, int Level, bool Alive, bool Provoked, float Height, int? Side, bool Bare) Look;
+        internal (int Type, int Level, bool Alive, bool Provoked, float Height, int? Side, bool Bare, CreatureShape Shape, byte Resting) Look;
         internal CreatureVitals Vitals;
         internal long Effects;
         internal Vector3 At;
@@ -56,6 +56,10 @@ internal sealed partial class SharedZone : IZoneEar
     internal Func<ushort, IReadOnlyCollection<ushort>> Allies = id => [id];
     /// <summary>Who of those present gets the loot, by what each did.</summary>
     internal Func<IReadOnlyDictionary<ushort, int>, IReadOnlyCollection<ushort>, ushort> Looter = (damage, here) => damage.Where(d => here.Contains(d.Key)).OrderByDescending(d => d.Value).Select(d => d.Key).FirstOrDefault();
+    /// <summary>Tells another zone that is awake what a script here did to it.</summary>
+    internal Action<string, int, int> Orders = (_, _, _) => { };
+    public void Order(string zone, int condition, int value) => Orders(zone, condition, value);
+    internal void Obey(int condition, int value) => _game.Obey(condition, value);
     /// <summary>Seconds since the last player left.</summary>
     internal double Empty { get; private set; }
     /// <summary>The corpses of other players that lie here.</summary>
@@ -125,6 +129,7 @@ internal sealed partial class SharedZone : IZoneEar
             var (copper, items) = npc.Stolen;
             if (copper > 0) Send(id, Msg.Stolen, w => WriteTheft(w, npc, 0, copper, ""));
             foreach (string item in items) Send(id, Msg.Stolen, w => WriteTheft(w, npc, 0, 0, item));
+            if (npc.Gifts.Count > 0) Send(id, Msg.PetGift, w => WriteGift(w, npc.Number, 0, "", npc.Gifts));
         }
         foreach (var k in _known.Where(k => k.Effects != 0)) Send(id, Msg.Effects, w => WriteEffects(w, k));
     }
@@ -197,6 +202,16 @@ internal sealed partial class SharedZone : IZoneEar
         if (number == 0 || number > _known.Count) return;
         var npc = _known[number - 1].Npc;
         if (kind is >= Msg.ShopOpen and <= Msg.ShopGive) { HandleShop(id, npc, fighter.At, kind, r); return; }
+        if (kind == Msg.PetGift)
+        {
+            // The charm may have ended on the way here.
+            string gift = r.ReadShort(100);
+            if (ItemDatabase.Get(gift) is not { } item) return;
+            if (_game.MobOf(npc) is not { } servant || !engine.HasCharmed(servant) || engine.WhyNotGive(item) != null) { Send(id, Msg.PetGift, w => WriteGift(w, 0, id, gift, [])); return; }
+            npc.Gifts.Add(gift);
+            All(Msg.PetGift, w => WriteGift(w, number, id, gift, npc.Gifts));
+            return;
+        }
         if (kind == Msg.Steal)
         {
             // Taking a purse is no attack, so it does not make a peaceful person fight.
@@ -251,6 +266,15 @@ internal sealed partial class SharedZone : IZoneEar
         }
     }
 
+    /// <param name="number">The creature that has it now, or 0 when it goes back to the giver.</param>
+    /// <param name="by">Who gave it, or 0 for somebody earlier.</param>
+    /// <param name="all">Everything the creature was given.</param>
+    private static void WriteGift(BinaryWriter w, ushort number, ushort by, string item, List<string> all)
+    {
+        w.Write(number); w.Write(by); w.Write(item); w.Write((byte)all.Count);
+        foreach (string one in all) w.Write(one);
+    }
+
     private static void WriteTheft(BinaryWriter w, SpawnedNpc npc, ushort by, int copper, string item)
     {
         w.Write(npc.Number); w.Write(by); w.Write(copper); w.Write(item);
@@ -291,7 +315,7 @@ internal sealed partial class SharedZone : IZoneEar
             if (_known.Count >= ushort.MaxValue - 1) break;
             npc.Number = (ushort)(_known.Count + 1);
             // Nothing is known of it yet, so it counts as changed below.
-            _known.Add(new Known { Npc = npc, Look = (-1, 0, false, false, 0, null, false) });
+            _known.Add(new Known { Npc = npc, Look = (-1, 0, false, false, 0, null, false, default, 0) });
         }
         var fresh = new List<Known>();
         var vital = new List<Known>();
@@ -302,7 +326,7 @@ internal sealed partial class SharedZone : IZoneEar
             var k = _known[i];
             var npc = k.Npc;
             if (npc.Number == 0) continue;
-            var look = (npc.Def.OccupantType, npc.Def.Level, npc.IsAlive, npc.Def.Provoked, npc.Def.HeightFeet, npc.Def.Allegiance, npc.LootSeed == SpawnedNpc.NoLoot);
+            var look = (npc.Def.OccupantType, npc.Def.Level, npc.IsAlive, npc.Def.Provoked, npc.Def.HeightFeet, npc.Def.Allegiance, npc.LootSeed == SpawnedNpc.NoLoot, npc.Def.Shape, RestOf(npc));
             var vitals = VitalsOf(npc);
             var at = new Vector3(npc.WorldX, npc.WorldY, npc.WorldZ);
             if (look != k.Look)
@@ -361,12 +385,14 @@ internal sealed partial class SharedZone : IZoneEar
         return 0;
     }
 
+    private static byte RestOf(SpawnedNpc npc) => npc.Busy ? (byte)0 : (byte)npc.Rest;
+
     private CreatureState StateOf(Known k)
     {
         var npc = k.Npc;
         ushort owner = _game.MobOf(npc)?.Owner is { } master && _game.Content.FindNpc(master.DefId) is { } found ? found.Number : (ushort)0;
         return new(npc.Number, npc.Id, npc.Def.OccupantType, (byte)Math.Clamp(npc.Def.Level, 1, 255), npc.IsAlive && npc.Number != 0, npc.Def.Provoked, VitalsOf(npc),
-            npc.WorldX, npc.WorldY, npc.WorldZ, npc.Yaw, _game.PetTypeOf(npc), owner, npc.Def.HeightFeet, npc.Def.Allegiance ?? -1, npc.LootSeed);
+            npc.WorldX, npc.WorldY, npc.WorldZ, npc.Yaw, _game.PetTypeOf(npc), owner, npc.Def.HeightFeet, npc.Def.Allegiance ?? -1, npc.LootSeed, npc.Def.Shape, RestOf(npc));
     }
 
     /// <summary>Tells everyone about a creature's effects when others came, went or were renewed.</summary>
@@ -539,6 +565,11 @@ internal sealed partial class SharedZone : IZoneEar
     public void Cast(SpawnedNpc npc, int spell, CastPhase phase)
     {
         if (npc.Number != 0) All(Msg.Cast, w => { w.Write(npc.Number); w.Write(spell); w.Write((byte)phase); });
+    }
+
+    public void Landed(SpawnedNpc npc, string spell)
+    {
+        if (npc.Number != 0) All(Msg.Landed, w => { w.Write((ushort)0); w.Write(spell); w.Write((byte)LandsOn.Creature); w.Write(npc.Number); }, steady: false);
     }
 
     public void Died(SpawnedNpc npc, IReadOnlyDictionary<ushort, int> damage)

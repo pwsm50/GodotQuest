@@ -1,3 +1,4 @@
+using CampCheck.Game.Social;
 using CampCheck.Game.Content;
 using CampCheck.Game.Items;
 using CampCheck.Player;
@@ -51,7 +52,7 @@ public partial class ContentWorldRenderer : Node3D
         public float LastY;
         public float LastZ;
         public bool HasLastPosition;
-        public int LootSeed;
+        public int LootSeed, Gifts;
         public bool Disarmed;
         public readonly List<BoneAttachment3D> InHands = new();
         /// <summary>For players, what they were last dressed in.</summary>
@@ -149,10 +150,11 @@ public partial class ContentWorldRenderer : Node3D
 
     public override void _ExitTree() => _models.Free();
 
-    private static Color LabelColor(NpcKind kind, bool attackable)
+    private static Color LabelColor(SpawnedNpc npc)
     {
-        if (attackable) return new Color(1.0f, 0.42f, 0.34f);
-        return kind switch
+        if (npc.Def.IsAttackable && !npc.Def.IsPeacefulGuard || npc.IsRed) return new Color(1.0f, 0.42f, 0.34f);
+        if ((npc.Marks & (PlayerMarks.Anonymous | PlayerMarks.Roleplaying)) != 0) return new Color(0.78f, 0.55f, 1.0f);
+        return npc.Def.Kind switch
         {
             NpcKind.GuildMaster => new Color(1.0f, 0.84f, 0.36f),
             NpcKind.Merchant => new Color(0.45f, 0.86f, 1.0f),
@@ -173,7 +175,8 @@ public partial class ContentWorldRenderer : Node3D
 
     private static string BuildLabelText(SpawnedNpc npc)
     {
-        if (npc.IsPlayer) return npc.Name + (npc.Trades ? "  (Trader)" : "") + (npc.Title == "" ? "" : $"\n<{npc.Title}>");
+        if (npc.IsPlayer) return (npc.Marks.HasFlag(PlayerMarks.Away) ? "AFK " : "") + npc.Name + (npc.Surname == "" ? "" : " " + npc.Surname) + (npc.Marks.HasFlag(PlayerMarks.Seeking) ? "  LFG" : "")
+            + (npc.Trades ? "  (Trader)" : "") + (npc.Title == "" ? "" : $"\n<{npc.Title}>");
         if (npc.Def.IsAttackable)
             return $"{(npc.LootSeed == SpawnedNpc.NoLoot ? "Shadow of " : "")}{npc.Name}  [Lv {npc.Def.Level}]  {Math.Max(0, npc.CurrentHp)}/{npc.MaxHp}";
         string role = npc.Def.Kind switch
@@ -224,12 +227,15 @@ public partial class ContentWorldRenderer : Node3D
         if (_target == npc) InvalidateMarker();
     }
 
+    /// <summary>For the checks: what a creature's body does, or null when it has none.</summary>
+    internal AvatarAnimState? ActOf(string npcId) => _actors.TryGetValue(npcId, out var actor) ? actor.AnimState : null;
+
     /// <summary>The name changes color when a character turns hostile or calms down.</summary>
     internal void RefreshLabel(SpawnedNpc npc)
     {
         if (!_actors.TryGetValue(npc.Id, out var actor)) return;
         Write(actor.Label, npc);
-        actor.Label.Modulate = LabelColor(npc.Def.Kind, npc.Def.IsAttackable && !npc.Def.IsPeacefulGuard || npc.IsRed);
+        actor.Label.Modulate = LabelColor(npc);
     }
 
     internal void RemoveActor(string npcId)
@@ -310,7 +316,7 @@ public partial class ContentWorldRenderer : Node3D
             FontSize = LabelFont,
             PixelSize = 0.0026f,
             OutlineSize = 10,
-            Modulate = LabelColor(npc.Def.Kind, npc.Def.IsAttackable && !npc.Def.IsPeacefulGuard || npc.IsRed),
+            Modulate = LabelColor(npc),
             Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
             Position = new Vector3(0f, height + 0.28f, 0f),
             NoDepthTest = false,
@@ -337,7 +343,7 @@ public partial class ContentWorldRenderer : Node3D
         {
             Npc = npc, Holder = holder, Label = label, HeightMeters = height, Model = modelRoot, Rest = modelRoot.Position, Swing = swing,
             Rig = NearMobTemplate.FindFirst<Skeleton3D>(instance), Template = template, AnimPlayers = animPlayers, LastX = npc.WorldX, LastY = npc.WorldY, LastZ = npc.WorldZ, HasLastPosition = true,
-            CenterY = height * .58f, Span = height, LootSeed = npc.LootSeed
+            CenterY = height * .58f, Span = height, LootSeed = npc.LootSeed, Gifts = npc.Gifts.Count
         };
         FillHands(actor, held ?? LootTables.InHands(_models.Zone, npc));
 
@@ -605,10 +611,10 @@ public partial class ContentWorldRenderer : Node3D
                 a.HasLastPosition = false;
                 continue;
             }
-            if (a.LootSeed != npc.LootSeed || a.Disarmed != npc.Disarmed)
+            if (a.LootSeed != npc.LootSeed || a.Disarmed != npc.Disarmed || a.Gifts != npc.Gifts.Count)
             {
-                // The same kind came up again, with other things in its hands, or it has lost them.
-                (a.LootSeed, a.Disarmed) = (npc.LootSeed, npc.Disarmed);
+                // The same kind came up again, with other things in its hands, or it has lost them or was given some.
+                (a.LootSeed, a.Disarmed, a.Gifts) = (npc.LootSeed, npc.Disarmed, npc.Gifts.Count);
                 if (npc.Gear == null) FillHands(a, LootTables.InHands(_models.Zone, npc));
             }
             if (a.Holder.Position != position) a.Holder.Position = position;
@@ -669,7 +675,7 @@ public partial class ContentWorldRenderer : Node3D
                     : speed <= PlayerController.WalkSpeed + 0.2f ? AvatarAnimState.Walk
                     : AvatarAnimState.Run;
                 // Fish have an idle animation of their own, and players one for treading water. Everyone else swims slowly on the spot.
-                bool treads = npc.Swimming && !npc.IsPlayer && want == AvatarAnimState.Idle && !ContentRuntime.IsFish(npc);
+                bool treads = npc.Swimming && npc.Bearing == null && !npc.IsPlayer && want == AvatarAnimState.Idle && !ContentRuntime.IsFish(npc);
                 if (npc.Swimming && (treads || want != AvatarAnimState.Idle) && a.AnimPlayers.Any(ap => ap.Clips.ContainsKey(AvatarAnimState.Swim)))
                     want = AvatarAnimState.Swim;
                 else if (npc.Swimming && npc.IsPlayer && want == AvatarAnimState.Idle && npc.Pose == null) want = AvatarAnimState.SwimIdle;
@@ -683,13 +689,16 @@ public partial class ContentWorldRenderer : Node3D
                 a.Still = still ? a.Still + delta : 0f;
                 if (still && a.Still < .08f && (a.AnimState is AvatarAnimState.Walk or AvatarAnimState.Run or AvatarAnimState.Swim)) continue;
                 // Someone in the air or on a ladder does not run there.
-                if (npc.Pose is { } pose && (want == AvatarAnimState.Idle || want != AvatarAnimState.Ride && pose is AvatarAnimState.Jump or AvatarAnimState.Fall or AvatarAnimState.Climb))
+                if (npc.Bearing is { } pose && (want == AvatarAnimState.Idle || want != AvatarAnimState.Ride && pose is AvatarAnimState.Jump or AvatarAnimState.Fall or AvatarAnimState.Climb))
                 {
                     scale = pose == AvatarAnimState.Climb && delta > 1e-4f ? moved.Y / delta / PlayerController.ClimbClipSpeed : 1f;
                     foreach (var ap in a.AnimPlayers) ShotClip(ap, pose);
                     want = pose;
                 }
+                bool lies = want == AvatarAnimState.Death && !known && a.AnimState != want;
                 SetActorState(a, want, scale);
+                // Whoever lies there already has not just fallen.
+                if (lies) foreach (var ap in a.AnimPlayers) if (ap.CurrentClip is { } fall && ap.Player.GetAnimation(fall) is { } clip) ap.Player.Seek(clip.Length, true);
                 if (a.Shot != null) a.Shot.FullBody = want == AvatarAnimState.Idle && a.Mount == null;
             }
         }

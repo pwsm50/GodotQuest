@@ -6,6 +6,26 @@ namespace CampCheck.Diagnostics;
 /// <summary>Volumetric fire in whichever zone is loaded: nothing painted left, pictures, and what it costs. CAMP_CHECK_FEEL_ONLY=fire.</summary>
 internal static class FireChecks
 {
+    /// <summary>The flames of the later zones, from a file such as the extractor writes.</summary>
+    private static (bool Good, string Text) FromFile()
+    {
+        string root = Path.Combine(Path.GetTempPath(), "campcheck-emitters-" + Guid.NewGuid().ToString("N")), folder = Path.Combine(root, "quarm", "lampzone", "Zone");
+        Directory.CreateDirectory(folder);
+        try
+        {
+            string One(string at, string picture, string tint) => $$"""{"on":"lamp","at":[{{at}}],"pictures":["{{picture}}"],"size":2,"movement":3,"particles":30,"radius":0.5,"angle":10,"life":1000,"speed":2,"direction":[0,0,1],"rate":20,"scale":0.5,"tint":[{{tint}}]}""";
+            File.WriteAllText(Path.Combine(folder, "lampzone_emitters.json"), "[" + string.Join(",", One("1,2,3", "flame1", "255,200,90,255"), One("1,2.01,3", "fire2", "255,255,255,255"), One("5,2,3", "torchflame", "20,40,255,255"), One("7,2,3", "smoke1", "90,90,90,255")) + "]");
+            var fire = new FireVolumes();
+            fire.ReadEmitters(root, "lampzone", 3.048f);
+            fire.Solve();
+            var flames = fire.Flames;
+            bool good = flames.Count == 2 && flames[0].Base.IsEqualApprox(new Vector3(1, 2, 3) * 3.048f) && flames[0].Hue.R > .9f && flames[1].Hue.B > .9f && flames[1].Hue.R < .2f
+                && MathF.Abs(flames[0].Size.Y - 1.524f) < .001f && fire.OtherParticles.Count == 1;
+            return (good, $"particles of lamps became {flames.Count} flames, {string.Join(" and ", flames.Select(f => $"{f.Size} {f.Hue.ToHtml(false)}"))}, and smoke none");
+        }
+        finally { Directory.Delete(root, true); }
+    }
+
     internal static async Task<bool> Run(GameplaySession game, WorldSession world, Func<string,double,Task> capture)
     {
         bool ok = true;
@@ -16,6 +36,9 @@ internal static class FireChecks
             .Count(i => FireVolumes.Classify(node.Mesh.SurfaceGetMaterial(i)?.ResourceName ?? "", zone) == FireVolumes.Kind.Card));
         int painted = world.Meta.Materials.Count(m => FireVolumes.Classify(m.Name, zone) is FireVolumes.Kind.Card or FireVolumes.Kind.Hearth);
         foreach (var kind in fire.Lamps.GroupBy(l => (l.Size.Snapped(.1f), l.Hue.ToHtml(false)))) GD.Print($"FIRE lamp {kind.Key} x{kind.Count()} first {kind.First().Base}");
+        foreach (var (pictures, count) in fire.OtherParticles) GD.Print($"FIRE no fire: {pictures} x{count}");
+        var (good, text) = FromFile();
+        Check(good, text);
         Check(left == 0, $"{zone}: no fire cards drawn, {fire.CardTriangles} triangles replaced");
         Check(painted == 0 || fire.Flames.Count + fire.Rings.Count > 0, $"{painted} fire materials became {fire.Flames.Count} flames and {fire.Rings.Count} rings");
         Check(fire.Flames.All(f => f.Size.Y is > .02f and < 30 && f.Size.X < 30), "every flame has a sensible size");

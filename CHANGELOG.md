@@ -5,6 +5,59 @@
 - 30 small boats lie in the Ocean of Tears, Lake Rathetear, the Oasis of Marr, Qeynos Hills, Toxxulia Forest, Dagnor's Cauldron and Erud's Crossing. Click one or press U to get in, then right-click it or press U to take control. The movement keys steer it, and others can ride along, also on a server.
 - See [ships and ferries](docs/reference/boats.md#small-boats-to-steer-yourself). Game and server have to be updated together.
 
+## Unreleased — Creatures that change, and a war that Thurgadin can lose
+
+- Quest scripts now change a creature's race, color and size: Quarm loses his heads, Maareq the Prophet grows into a monster, and the islanders of the Plane of Sky have their right shapes.
+- 982 people and creatures in 83 zones sit, kneel or lie where EverQuest has them do so, instead of standing.
+- When the last Coldain ring war is lost, Thurgadin and Icewell Keep lie dead for two hours.
+- Earth elementals walk on land. The game took them for eels.
+- Players and server have to update together.
+- See [quests](docs/reference/quests.md#events-that-reach-another-zone).
+
+## Unreleased — More rules for player killing
+
+- Pets of players you can attack can be attacked too, and they defend themselves and their owner.
+- Nobody camps out of a fight with another player. Whoever quits in one leaves a body behind for a minute, and it can be killed.
+- Hosts can switch on teams by race or deity (`killing teams race`, `killing teams deity`) and let the killer take one item (`killing items on`). Both are off by default.
+- See [player killing](docs/reference/player-killing.md).
+
+## Unreleased — See where others' spells land
+
+- On a server, the spells of other players, their pets and their test players show their effect on whoever they hit or help. A creature's spell now shows on its target instead of on the creature that cast it.
+- A creature that another player has charmed shows its casting effects.
+- A spell you cast on a friend shows on them alone, no longer on you as well. Healing another player shows on them too.
+- Server and players have to update together.
+
+## Unreleased — Lightstones shine
+
+- Lightstones, lanterns, fire beetle eyes and some 600 items in all light up what is around you, by EverQuest's rules: what you wear shines, a few also from the pack, and only the strongest counts. On a server the others see your light too.
+- Players and server have to update together.
+- The lamps, torches and braziers missing from Luclin and the Planes of Power can now be prepared, with their flames. They appear once those zones have been extracted again.
+- See [fire and light](docs/reference/fire.md#carried-light).
+
+## Unreleased — Weapons for charmed creatures
+
+- A charmed creature takes weapons and other items, like any pet. It keeps them when the charm breaks, and leaves them on its corpse. If it dies while charmed, they are gone.
+- Server and players have to update together.
+- See [pets](docs/reference/pets.md#charm).
+
+## Unreleased — Beastlords fight as beastlords
+
+- The 30 beastlords among the creatures and guild masters no longer fight as shamans. They punch with both fists, kick, block and riposte, and cast beastlord spells.
+- Three of them, such as Gesha Mraal in Grieg's End, call a warder that fights beside them.
+- See [creature classes](docs/reference/mob-classes.md#how-they-fight).
+
+## Unreleased — More chat commands
+
+- `/afk`, `/lfg`, `/anonymous`, `/roleplay`, `/surname` (from level 20, once), `/played`, `/yell` for help nearby, and `/general` for the whole zone.
+- `/who lfg` lists everybody who is looking for a group, and `/who 10 20` everybody of those levels.
+- See [social](docs/reference/social.md).
+
+## Unreleased — Invented abilities gone
+
+- Defensive Stance and Poison Blade are removed, because EverQuest never had them. Characters who knew them lose them, and their hotbar slots become free.
+- /consider tells a creature's level, but no longer its health.
+
 ## Unreleased — Compact tooltips that compare gear
 
 - Items, spells, songs, abilities and buffs share one smaller tooltip, and it says the same on the hotbar, in the spell book, at merchants and everywhere else. Item effects and scrolls also tell what their spell does.
@@ -84,6 +137,7 @@
 ## Unreleased — Weapons face forward
 
 - The skull on a staff, the edge of an axe and the blade of a scythe look forward instead of back, in both hands, on players, creatures and corpses. This was wrong for the models without bones. The others stay as they were.
+- Claws point forward out of the fist instead of straight up.
 - See [held items](docs/reference/equipment-looks.md#held-items).
 
 ## Unreleased — Stronger pets are bigger

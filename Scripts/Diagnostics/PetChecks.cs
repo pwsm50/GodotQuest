@@ -198,6 +198,20 @@ internal static class PetChecks
         engine.Enchanted(slave, new ActiveEffect { Id = "test_charm", Name = "Charm", IsCharm = true, IsDebuff = true, DurationSeconds = 600, RemainingSeconds = 600 }, false);
         Check(engine.Pet?.Creature == slave && !slave.Aggroed && engine.Pet.Hp == 30000, "a charmed creature is the caster's pet and forgets its anger");
         Check(engine.KeptPet == null, "and is not saved with the character");
+        // Gifts: two weapons, haste, armor and a curse against magic resistance.
+        var all = ItemDatabase.All.Where(i => !i.IsNoDrop && i.BagSlots == 0 && i.Click == null).ToList();
+        var blades = all.Where(i => CarriedGear.Wields(i) && !i.IsTwoHanded && i.Proc == null).OrderByDescending(i => i.WeaponDamage).Take(2).ToArray();
+        string magic = CombatEngine.ResistCode(ResistType.Magic);
+        var belt = all.Where(i => i.HastePct > 0 && !CarriedGear.Wields(i)).MaxBy(i => i.HastePct)!;
+        var curse = all.Where(i => !CarriedGear.Wields(i)).MinBy(i => i.Stat(magic))!;
+        var (blow, armor, resists, haste) = (engine.Pet.HighestBlow(false), slave.Mitigation, slave.Resist(ResistType.Magic), engine.Pet.HastePct);
+        foreach (var item in new[] { blades[0], blades[1], belt, curse }) engine.GivePet(item);
+        Check(slave.Gifts.Count == 4 && engine.Pet.InHand(false) == blades[0] && engine.Pet.InHand(true) == blades[1] && engine.Pet.HighestBlow(false) == Math.Max(blow, blades[0].WeaponDamage * 2),
+            $"it takes {blades[0].Name} and {blades[1].Name}, and hits for up to {engine.Pet.HighestBlow(false)} after {blow}");
+        Check(engine.Pet.HastePct == haste + belt.HastePct && slave.Mitigation == armor + slave.Gifts.Sum(g => ItemDatabase.Get(g)!.Ac), $"{belt.Name} makes it {engine.Pet.HastePct}% faster, armor {armor} to {slave.Mitigation}");
+        Check(curse.Stat(magic) < 0 && slave.Resist(ResistType.Magic) == resists + slave.Gifts.Sum(g => ItemDatabase.Get(g)!.Stat(magic)), $"{curse.Name} weakens it against the next charm, {resists} to {slave.Resist(ResistType.Magic)}");
+        Check(engine.WhyNotGive(ItemDatabase.All.First(i => i.Click is { Charges: > 0 } && !i.IsNoDrop && i.BagSlots == 0)) != null, "it takes nothing with charges");
+        Check(CarriedGear.InHand([all.First(i => CarriedGear.Wields(i) && i.IsTwoHanded).Id, blades[0].Id], off: true) == null, "a weapon for two hands leaves none for another");
         engine.OrderPet(PetCommand.Attack, foe);
         for (int i = 0; i < 10 && engine.Pet != null; i++) engine.Tick(1);
         Check(foe.Hp < foe.MaxHp && foe.AggroPet, "it fights for them");
@@ -205,6 +219,28 @@ internal static class PetChecks
         int seconds = 10;
         for (; seconds < 600 && engine.Pet != null; seconds++) engine.Tick(1);
         Check(engine.Pet == null && !slave.IsCharmed && slave.Aggroed && !slave.AggroPet && engine.Holds(slave), $"after {seconds} s it broke free and hates them");
+        engine.SetPlayerPosition(slave.X - 1, slave.Y, slave.Z);
+        int worst = 0;
+        engine.DamageReceived += (by, damage) => { if (by == slave) worst = Math.Max(worst, damage); };
+        void Fight(int rounds)
+        {
+            worst = 0;
+            for (int i = 0; i < rounds; i++) { engine.Player.RestoreAll(); engine.Anger(slave, 100); engine.Tick(1); }
+        }
+        Fight(200);
+        int armed = worst;
+        slave.Gifts.Clear();
+        Fight(200);
+        Check(armed > worst && worst > 0, $"it strikes them with what they gave it, for up to {armed}, and {worst} without");
+
+        // What the creature's body knows of it.
+        var npc = new SpawnedNpc { Def = new NpcDef { Id = "test_slave", Name = "a slave", ModelCode = "orc" }, LootSeed = 5 };
+        npc.Gifts.AddRange([blades[0].Id, belt.Id]);
+        Check(LootTables.Left("gfaydark", npc).Drops.Count(d => d.Id == blades[0].Id || d.Id == belt.Id) == 2 && LootTables.InHands("gfaydark", npc) != null, "it holds the weapon, and all of it lies on the corpse");
+        npc.NoteTheft(0, belt.Id);
+        Check(npc.Gifts.SequenceEqual([blades[0].Id]) && LootTables.Left("gfaydark", npc).Drops.All(d => d.Id != belt.Id), "a thief can take a gift");
+        npc.LootSeed = 6;
+        Check(npc.Gifts.Count == 0, "the next one that comes up has none");
     }
 
     private static void Blows()
@@ -262,6 +298,56 @@ internal static class PetChecks
         await Frames();
     }
 
+    /// <summary>A charmed creature of the zone gets a weapon, keeps it when the charm ends, and leaves it on its corpse.</summary>
+    private static async Task Slave(GameplaySession game, Player.PlayerController player, Func<SpawnedNpc, Vector3> At, Func<string, double, Task> picture)
+    {
+        var me = game.Character;
+        var here = player.GlobalPosition;
+        var npc = game.SpawnForTest(new NpcDef { Id = "test_slave", Name = "a willing orc", Kind = NpcKind.Mob, ModelCode = "orc", IsAttackable = true, MaxHp = 4000, Level = 15, DamageMin = 1, DamageMax = 4,
+            OffsetX = here.X - game.Content.OriginX + 3, OffsetZ = here.Z - game.Content.OriginZ, GroundHintY = here.Y });
+        var mob = game.MobOf(npc)!;
+        void Bind() => game.Combat.Enchanted(mob, new ActiveEffect { Id = "test_charm", Name = "Charm", IsCharm = true, IsDebuff = true, DurationSeconds = 600, RemainingSeconds = 600, Caster = game.Combat }, false);
+        Bind();
+        game.TickForTest(.2f, 2);
+        Check(game.Combat.Pet?.Creature == mob, "a creature is charmed");
+        var sword = ItemDatabase.All.Where(i => i.InWorld && !i.IsNoDrop && !i.IsTwoHanded && CarriedGear.Wields(i) && i.WeaponVisual?.EqModelCode is { Length: > 0 } && i.Slot == EquipSlot.MainHand).MaxBy(i => i.WeaponDamage)!;
+        me.Inventory.Grant(sword.Id);
+        int cell = Array.FindIndex(me.Inventory.Root.Slots, x => x?.Id == sword.Id);
+        game.Sheet.Open();
+        var hand = new Pointer(game.GetViewport());
+        if (!game.PetItems.Visible) hand.Type(Key.P);
+        for (int i = 0; i < 3; i++) await game.ToSignal(game.GetTree(), SceneTree.SignalName.ProcessFrame);
+        hand.Drag(game.Sheet.CellForTest(cell), game.PetItems.CellForTest(0));
+        for (int i = 0; i < 3; i++) await game.ToSignal(game.GetTree(), SceneTree.SignalName.ProcessFrame);
+        Check(npc.Gifts.SequenceEqual([sword.Id]) && !me.Inventory.AllIds().Contains(sword.Id) && game.PetItems.ItemsForTest.Contains(sword.Id) && game.PetItems.HandForTest(0) == "Main hand", $"it takes {sword.Name} from the window");
+        Check(LootTables.InHands("gfaydark", npc)?[0] == sword.WeaponVisual!.EqModelCode, "and holds it in its hand");
+        await picture("pets-6-charmed", .5);
+        game.Sheet.Close();
+        hand.Type(Key.P);
+
+        var folder = System.IO.Directory.CreateTempSubdirectory("pets");
+        try
+        {
+            game.CaptureWorld("test").Write(folder.FullName);
+            npc.Gifts.Clear();
+            game.RestoreWorld(folder.FullName, "test");
+            Check(npc.Gifts.SequenceEqual([sword.Id]) && mob.Gifts == npc.Gifts, "it still has it after loading");
+        }
+        finally { folder.Delete(true); }
+
+        game.ChatInput("/pet get lost");
+        game.TickForTest(.2f, 2);
+        Check(!mob.IsCharmed && mob.Gifts.Count == 1, "it keeps the weapon when it is let go");
+        Remains? body = null;
+        void Note(Remains corpse, bool old) => body = corpse;
+        game.Loot.Created += Note;
+        game.Combat.HandleMobDeath(mob, "");
+        game.Loot.Created -= Note;
+        // A rule of the player may have collected it at once.
+        Check(!npc.IsAlive && body != null && (body.Drops.Any(d => d.Id == sword.Id) || me.Inventory.AllIds().Contains(sword.Id)), "whoever kills it finds the weapon on its corpse");
+        Check(npc.Gifts.Count == 0, "and its place in the zone is empty of gifts");
+    }
+
     /// <summary>The window with what it carries: its key and button, and giving by click and by drag.</summary>
     /// <returns>Whether all of it went well.</returns>
     internal static async Task<bool> Carries(GameplaySession game, PetWindow window, PetState pet, Func<string, double, Task> picture)
@@ -269,7 +355,7 @@ internal static class PetChecks
         async Task Frames() { for (int i = 0; i < 3; i++) await game.ToSignal(game.GetTree(), SceneTree.SignalName.ProcessFrame); }
         int failed = _failures;
         var (hand, me, items) = (new Pointer(game.GetViewport()), game.Character, game.PetItems);
-        var weapons = ItemDatabase.All.Where(i => i.InWorld && i.IsWeapon && !i.IsNoDrop && !i.IsTwoHanded && PetState.Wields(i)).OrderByDescending(i => i.WeaponDamage).Take(2).ToArray();
+        var weapons = ItemDatabase.All.Where(i => i.InWorld && i.IsWeapon && !i.IsNoDrop && !i.IsTwoHanded && CarriedGear.Wields(i)).OrderByDescending(i => i.WeaponDamage).Take(2).ToArray();
         var armor = ItemDatabase.All.First(i => i.InWorld && i.Slot == EquipSlot.Chest && !i.IsNoDrop && i.Ac > 0);
         var bound = ItemDatabase.All.First(i => i.InWorld && i.IsNoDrop && i.IsWeapon);
         Button Cell(ItemDef item) => game.Sheet.CellForTest(Array.FindIndex(me.Inventory.Root.Slots, x => x?.Id == item.Id));
@@ -585,6 +671,7 @@ internal static class PetChecks
         foreach (var e in me.ActiveEffects.Where(e => e.CallsFamiliar).ToList()) me.RemoveEffect(e.Id);
         game.TickForTest(.2f, 2);
         Check(!game.OwnPets.Any(), "and goes with its spell");
+        await Slave(game, player, At, picture);
         GD.Print($"PETS world: {_failures} failures");
         me.SetAllAbilities(false);
         return _failures == 0;

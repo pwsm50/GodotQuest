@@ -57,6 +57,25 @@ namespace LanternExtractor.EQ.Wld.Helpers
             return originalVertices;
         }
 
+        /// <summary>
+        /// Camp Check patch: calls back with every mesh of a placed object in its resting pose, with the bone it hangs on, or -1 for
+        /// one that hangs on the whole skeleton. The lamps of Luclin and the Planes of Power are of the second kind.
+        /// </summary>
+        public static void InPose(SkeletonHierarchy skeleton, System.Action<Mesh, int> use)
+        {
+            void One(Mesh mesh, int bone)
+            {
+                var before = new List<vec3>(mesh.Vertices);
+                ShiftMeshVertices(mesh, skeleton, false, "pos", 0, bone);
+                use(mesh, bone);
+                mesh.Vertices = before;
+            }
+
+            for (int i = 0; i < skeleton.Skeleton.Count; i++)
+                if (skeleton.Skeleton[i].MeshReference?.Mesh is { } mesh) One(mesh, i);
+            foreach (var mesh in skeleton.Meshes) One(mesh, -1);
+        }
+
         private static List<vec3> ShiftMeshVerticesWithIndices(int start, int end, Mesh mesh, mat4 boneMatrix, bool isCharacterAnimation)
         {
             // Camp Check patch: the writer adds the center of the mesh afterward, but the bone has to move that too.

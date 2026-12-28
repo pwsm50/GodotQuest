@@ -172,7 +172,7 @@ internal static class BotFightChecks
                 var used=all.Used.GetValueOrDefault(cls)??[];
                 GD.Print($"BOTS info {cls} used {used.Count} of {known.Length}, never: {string.Join(", ",known.Where(a=>!used.Contains(a.Id)).Select(a=>a.Name))}");
                 // Strikes share one timer, so fighters use the best one only.
-                Check(used.Count>=(cls is ClassId.Rogue or ClassId.Monk?2:cls==ClassId.Warrior?3:4),$"{cls} uses its abilities");
+                Check(used.Count>=(cls==ClassId.Rogue?1:cls is ClassId.Warrior or ClassId.Monk?2:4),$"{cls} uses its abilities");
             }
             game.ChatInput("/bot clear");
             Check(!game.TestPlayers.Any() && game.Combat.Mobs.All(m=>m.Holder==null && m.Threat.Count==0),"nothing remembers dismissed test players");

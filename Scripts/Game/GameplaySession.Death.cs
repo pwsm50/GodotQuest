@@ -63,7 +63,9 @@ public partial class GameplaySession
     private void LeaveCorpse()
     {
         // The coin goes to a player who struck the last blow, and only creatures and accidents cost experience.
-        bool fell = FellToRival();
+        bool fell = FellToRival(out ushort? slayer);
+        int prize = slayer != null ? Combat.CoinsCopper : 0;
+        Combat.TrySpendCoins(prize);
         Vector3 at = RestingPlace();
         RaceDef race = ClassicCharacterData.GetRace(_draft.Race);
         var corpse = new PlayerCorpse
@@ -74,6 +76,7 @@ public partial class GameplaySession
         Combat.TrySpendCoins(corpse.Copper);
         Character.LeaveBelongings(corpse);
         Graves.Add(corpse);
+        if (slayer is { } winner) TellFall(winner, prize, corpse);
         _fresh = corpse;
         (_waited, _raising, _released) = (0f, 0f, false);
         _raiser = null;
@@ -231,15 +234,8 @@ public partial class GameplaySession
         if (Nearest() is { } here)
         {
             Vector3 way = At(here) - (_world.Player?.GlobalPosition ?? Vector3.Zero);
-            string[] points = ["north", "northeast", "east", "southeast", "south", "southwest", "west", "northwest"];
-            string where = "";
-            if (_mapper is { } mapper && _world.Player is { } player)
-            {
-                // The server's x grows to the west and its y to the north.
-                Vector3 to = mapper.ToEq(At(here)) - mapper.ToEq(player.GlobalPosition);
-                where = " to the " + points[Mathf.PosMod(Mathf.RoundToInt(MathF.Atan2(-to.X, to.Y) / (MathF.Tau / 8f)), 8)];
-            }
-            return $"Your corpse lies {way.Length():F0} m away{where}.";
+            string where = Direction(At(here));
+            return $"Your corpse lies {way.Length():F0} m away{(where == "" ? "" : " to the " + where)}.";
         }
         return Graves.All.LastOrDefault() is { } other ? $"Your corpse lies in {ZoneExits.NameOf(EqAssetsIndex.CleanKey(other.Zone))}." : "You have no corpse.";
     }

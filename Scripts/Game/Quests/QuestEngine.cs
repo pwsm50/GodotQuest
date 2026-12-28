@@ -138,6 +138,15 @@ internal sealed partial class QuestEngine
         return any;
     }
 
+    /// <summary>For the checks: lets a creature do a line of script.</summary>
+    internal void Run(SpawnedNpc npc, string lua)
+    {
+        var life = LifeOf(npc);
+        var e = new Table(_lua);
+        e["self"] = Wrap(life);
+        Call(_lua.DoString($"return function(e) {lua} end"), e, life, lua);
+    }
+
     /// <summary>For scripts that belong to the player in this zone.</summary>
     internal bool FirePlayer(string happening, Action<Table>? details = null)
     {

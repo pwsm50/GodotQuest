@@ -33,9 +33,11 @@
     <EmbeddedResource Include="Scripts\Game\Content\CreatureWords.json" LogicalName="CreatureWords.json" />
     <EmbeddedResource Include="Scripts\Game\Content\ItemSpells.json" LogicalName="ItemSpells.json" />
     <EmbeddedResource Include="Scripts\Game\Content\Items.json" LogicalName="Items.json" />
+    <EmbeddedResource Include="Scripts\Game\Content\ItemLights.json" LogicalName="ItemLights.json" />
     <EmbeddedResource Include="Scripts\Game\Content\Loot.items.json" LogicalName="Loot.items.json" />
     <EmbeddedResource Include="Scripts\Game\Content\Loot.tables.json" LogicalName="Loot.tables.json" />
     <EmbeddedResource Include="Scripts\Game\Content\QuestSupply.json" LogicalName="QuestSupply.json" />
+    <EmbeddedResource Include="Scripts\Game\Content\CreatureLooks.json" LogicalName="CreatureLooks.json" />
     <EmbeddedResource Include="Scripts\Game\Content\ZoneLines.json" LogicalName="ZoneLines.json" />
     <EmbeddedResource Include="Scripts\Game\Content\Boats.json" LogicalName="Boats.json" />
     <EmbeddedResource Include="Scripts\Game\Content\RowBoats.json" LogicalName="RowBoats.json" />

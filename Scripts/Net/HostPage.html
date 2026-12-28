@@ -28,6 +28,10 @@
   <h2>Player killing</h2>
   <p>Whom players can attack without a duel.</p>
   <form id="killing"></form>
+  <h3>Teams</h3>
+  <form id="teams"></form>
+  <h3>Belongings</h3>
+  <form id="items"></form>
   <div id="said" role="status"></div>
 </main>
 <script>
@@ -49,18 +53,23 @@ function show(state) {
   });
   list.querySelectorAll('input').forEach((box, i) => { box.checked = i <= state.open; });
   if (!state.killing) return;
-  if (!killing.childElementCount) state.killing.choices.forEach((e, i) => {
+  radios(killing, state.killing, '/killing');
+  radios(document.getElementById('teams'), state.killing.teams, '/teams');
+  radios(document.getElementById('items'), state.killing.items, '/items');
+}
+function radios(form, rule, path) {
+  if (!form.childElementCount) rule.choices.forEach((e, i) => {
     const row = document.createElement('label'), box = document.createElement('input'), text = document.createElement('span'), title = document.createElement('b'), about = document.createElement('small');
     box.type = 'radio';
-    box.name = 'rule';
-    box.addEventListener('change', () => allow(i));
+    box.name = path;
+    box.addEventListener('change', () => allow(path, i));
     title.textContent = e.name;
     about.textContent = e.about;
     text.append(title, about);
     row.append(box, text);
-    killing.append(row);
+    form.append(row);
   });
-  killing.querySelectorAll('input').forEach((box, i) => { box.checked = i === state.killing.open; });
+  form.querySelectorAll('input').forEach((box, i) => { box.checked = i === rule.open; });
 }
 async function ask(path, options) {
   const answer = await fetch(path, options);
@@ -71,8 +80,8 @@ async function choose(open) {
   try { const state = await ask('/open', { method: 'POST', body: JSON.stringify(open) }); show(state); say('Saved. The server now has ' + state.says + '.'); }
   catch (e) { say(e instanceof TypeError ? 'The server does not answer. Is it still running?' : e.message, true); refresh(true); }
 }
-async function allow(rule) {
-  try { show(await ask('/killing', { method: 'POST', body: JSON.stringify(rule) })); say('Saved.'); }
+async function allow(path, rule) {
+  try { show(await ask(path, { method: 'POST', body: JSON.stringify(rule) })); say('Saved.'); }
   catch (e) { say(e instanceof TypeError ? 'The server does not answer. Is it still running?' : e.message, true); refresh(true); }
 }
 async function refresh(quiet) {

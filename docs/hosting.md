@@ -99,6 +99,8 @@ Type these in the server window:
 | `settings` | Opens the page with the expansions and the rule for player killing |
 | `expansions kunark` | The same without the page. `expansions` alone shows what is open |
 | `killing off`, `killing choice` or `killing everyone` | Whom players can attack without a duel, see [player killing](reference/player-killing.md). The page has it too |
+| `killing teams race`, `killing teams deity`, `killing teams off` | Teams, off by default. The page has it too |
+| `killing items on`, `killing items off` | Whether the killer may take one item, off by default. The page has it too |
 | `setup` | Stops the server, asks the four questions again and starts it |
 | `backup` | Makes a backup now |
 | `ban name reason` | Sends a player away for good. The name of the account or of a character; the reason may be left out |

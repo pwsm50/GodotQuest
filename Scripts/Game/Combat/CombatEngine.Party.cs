@@ -72,6 +72,8 @@ public sealed partial class CombatEngine
     internal bool AllyPet { get; set; }
     private bool _castOnPet;
     /// <summary>The friend a spell is being cast on.</summary>
+    /// <summary>The spell taking hold now goes to a friend alone, and leaves the caster out.</summary>
+    internal bool HelpsAnother(AbilityDef ability) => ability.TargetType == AbilityTarget.SingleAlly && !_castOnPet && !Friends(ability).Contains(this);
     internal CombatEngine? CastAlly => _casting != null ? _castAlly : null;
     /// <summary>A helpful spell reached somebody else.</summary>
     internal event Action<AbilityDef, CombatEngine>? AllyReached;

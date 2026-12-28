@@ -152,6 +152,7 @@ internal sealed partial class GameServer
             target == null ? $"{name} is not online."
             : SomeoneOf(IdOf(target)) == null ? $"{target.Name} has lost the connection."
             : target == me ? "You cannot invite yourself."
+            : (guest.Keeper ?? guest).Look is { } asks && GuestOf(IdOf(target))?.Look is { } asked && PlayerTeams.AreApart(Teams, asks, asked) ? $"{target.Name} belongs to another team."
             : raid && parties.RaidLeader != null && parties.RaidLeader != me ? "Only the raid leader can invite to the raid."
             : InRaid(target) && (raid || !InRaid(me) || RosterOf(target) != parties) ? $"{target.Name} is already in a raid."
             : !raid && theirs != null ? $"{target.Name} is already in a group."

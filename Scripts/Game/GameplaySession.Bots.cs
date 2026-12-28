@@ -184,7 +184,7 @@ public partial class GameplaySession
         state.RestoreAll();
         var actor=new SpawnedNpc {Def=new NpcDef {Id="test_player_"+index,Name=name+" [Bot]",
             ModelCode=state.RaceDef.ModelCode(draft.Gender),HeightFeet=ClassicHeights.GetHeightFeet(race),Level=level,MaxHp=state.MaxHp},
-            CurrentHp=state.Hp,IsPlayer=true,Gear=Player.WornGear.Of(state)};
+            CurrentHp=state.Hp,IsPlayer=true,Gear=Player.WornGear.Of(state),Light=ItemLight.Of(state)};
         Place(actor,home);
         var engine=new CombatEngine(state,Combat);
         var bot=new TestPlayer(actor,state,engine,gear,home,who.Id);
@@ -208,14 +208,16 @@ public partial class GameplaySession
         engine.DamageReceived+=(_,_)=>Play(bot,AvatarAnimState.Damage);
         engine.VisualEffect+=(spell,mob,cast)=>{
             if(cast && spell.Kind!=AbilityKind.Ability) Play(bot,AvatarAnimState.Cast);
-            if(mob==null && !cast && spell.TargetType==AbilityTarget.SingleAlly && engine.CastAlly!=null) return;
+            if(mob==null && !cast && engine.HelpsAnother(spell)) return;
             Feedback.Play(spell,mob??Stand(bot),cast);
+            if(!cast && bot.Id!=0) TellLanding(bot.Id,spell,mob);
         };
         engine.AreaStruck+=(ability,meters,again)=>{
             Feedback.ShowReach(actor.Id,ability,At(actor),meters,again);
             if(bot.Id!=0) TellReach(bot.Id,ability,meters,again);
         };
         engine.AllyReached+=ShowAlly;
+        engine.AllyReached+=(ability,friend)=>{ if(bot.Id!=0) TellHelp(bot.Id,ability,friend); };
         engine.AbilityCast+=ability=>{
             if(ability.IsAttack || ability.IsShot) Play(bot,ability.IsShot?AvatarAnimState.Ranged:AvatarAnimState.Attack);
             if(Notable(bot,null)) Nearby(actor,ChatKind.Combat,$"{actor.Name} {(ability.IsSong?"sings":ability.IsSpell?"casts":"uses")} {ability.Name}."); };

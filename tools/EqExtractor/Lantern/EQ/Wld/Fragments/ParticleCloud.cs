@@ -12,6 +12,20 @@ namespace LanternExtractor.EQ.Wld.Fragments
     {
         private ParticleSprite _particleSprite;
 
+        // Camp Check patch: what a fire needs to know. The names follow what others found out about the format.
+        public List<string> Pictures => _particleSprite?.Pictures ?? new List<string>();
+        /// <summary>1 around the source, 3 a stream, 4 stays at the source.</summary>
+        public int Movement { get; private set; }
+        public int Particles { get; private set; }
+        public float Radius { get; private set; }
+        public float Angle { get; private set; }
+        public int LifeMs { get; private set; }
+        public float Speed { get; private set; }
+        public float[] Direction { get; private set; }
+        public int Rate { get; private set; }
+        public float Scale { get; private set; }
+        public byte[] Tint { get; private set; }
+
         public override void Initialize(int index, int size, byte[] data, List<WldFragment> fragments,
             Dictionary<int, string> stringHash,
             bool isNewWldFormat, ILogger logger)
@@ -44,6 +58,8 @@ namespace LanternExtractor.EQ.Wld.Fragments
             int value72 = Reader.ReadInt32(); // probably int 13, 15, 20, 600, 83? or bytes
             float value76 = Reader.ReadSingle(); // confirmed float 0.4, 0.5, 1.5, 0.1
             float value80 = Reader.ReadSingle(); // float 0.4, 1.9
+            Movement = value12; Particles = value20; Radius = value44; Angle = value48; LifeMs = value52; Speed = value56;
+            Direction = new[] { value60, value64, value68 }; Rate = value72; Scale = value76; Tint = new[] { value16, value17, value18, value19 };
             _particleSprite = fragments[Reader.ReadInt32() - 1] as ParticleSprite;
         }
     }

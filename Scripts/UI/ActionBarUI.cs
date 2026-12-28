@@ -123,6 +123,7 @@ public partial class ActionBarUI : CanvasLayer
             if(data?.Slots==null)continue;
             var slots=new string[SlotsPerPage];
             Array.Copy(data.Slots,slots,Math.Min(slots.Length,data.Slots.Length));
+            for(int i=0;i<slots.Length;i++)if(AbilityDatabase.IsRetired(slots[i]))slots[i]="";
             data.Slots=slots;
             AddBar(data);
         }

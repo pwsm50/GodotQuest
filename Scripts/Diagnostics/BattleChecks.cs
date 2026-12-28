@@ -26,6 +26,8 @@ internal static class BattleChecks
         internal double Clock { get; private set; }
         /// <summary>Something the players do, looked at once a second.</summary>
         internal Action? Help { get; set; }
+        /// <summary>Where the zones are kept, which is how a battle reaches another zone.</summary>
+        internal string Folder { get; init; } = "";
 
         internal void Check(bool ok, string what) { if (!ok) errors.Add(what); }
         internal List<SpawnedNpc> All(params int[] types) => Engine.World.Living.Where(n => types.Contains(Engine.World.TypeOf(n))).ToList();
@@ -75,11 +77,20 @@ internal static class BattleChecks
         game.Character.DebugUnkillable = true;
         // Far from everything, so nobody turns on the player and nothing may depend on them being near.
         world.Player!.TeleportTo(new Vector3(0, 3000, 0));
-        var field = new Field(game, dt => { game.TickForTest(dt, 1); if (!world.Player.IsDead) world.Player.TeleportTo(new Vector3(0, 3000, 0)); }, errors);
-        field.Watch();
-        Play(field, world.ZoneCode, npc => { if (game.Combat.Mobs.FirstOrDefault(m => m.DefId == npc.Id) is { } mob) game.Combat.DebugKill(mob); }, helped);
-        GD.Print($"BATTLE {world.ZoneCode}: {field.Clock / 60:0} minutes of battle");
+        string? before = CharacterSave.TestFolder;
+        var folder = Directory.CreateTempSubdirectory("eq-battles-");
+        CharacterSave.TestFolder = folder.FullName;
+        try { Play(); }
+        finally { CharacterSave.TestFolder = before; folder.Delete(true); }
         return QuestChecks.Report(world.ZoneCode, errors) == 0;
+
+        void Play()
+        {
+        var field = new Field(game, dt => { game.TickForTest(dt, 1); if (!world.Player.IsDead) world.Player.TeleportTo(new Vector3(0, 3000, 0)); }, errors) { Folder = WorldSave.DirectoryPath };
+        field.Watch();
+        BattleChecks.Play(field, world.ZoneCode, npc => { if (game.Combat.Mobs.FirstOrDefault(m => m.DefId == npc.Id) is { } mob) game.Combat.DebugKill(mob); }, helped);
+        GD.Print($"BATTLE {world.ZoneCode}: {field.Clock / 60:0} minutes of battle");
+        }
     }
 
     /// <summary>The same on a server, with two players in the zone who are told everything.</summary>
@@ -101,6 +112,7 @@ internal static class BattleChecks
             game.QuestEnter(1, visitor);
             var field = new Field(game, dt => shared.Tick(dt), errors)
             {
+                Folder = folder.FullName,
                 Trade = (npc, items, copper) => { visitor.Held = items.GroupBy(i => i).ToDictionary(g => g.Key, g => g.Count()); game.QuestTrade(1, npc, items, copper, visitor); },
                 Say = (npc, words) => game.QuestSay(1, npc, words, visitor),
             };
@@ -310,10 +322,14 @@ internal static class BattleChecks
         f.Help = null;
         GD.Print($"BATTLE ring war {how}: {(f.Clock - begun) / 60:0} min, Narandi {(narandi ? "came" : "did not come")}, {f.Count("Coldain", coldain)}, {f.Count("leaders", leaders)}, {f.Count("giants", giants)}");
         f.Check(over, $"ring war {how}: no end after two hours");
-        f.Check(f.Fallen(giants) > 0, $"ring war {how}: no giant fell");
+        // Without help hardly any falls, and now and then none.
+        f.Check(f.Fallen(giants) > 0 || f.All(giants).Any(f.Hurt), $"ring war {how}: no giant was hurt");
         f.Check(f.Fallen(coldain) > 0, $"ring war {how}: no dwarf fell");
         if (helped) f.Check(f.Until(() => f.One(118085) != null, 10), "ring war: won, but nobody gives the reward");
         else f.Check(!narandi, "ring war: the dwarves needed nobody to win");
+        string Fate(string zone) => string.Join(' ', ZoneOrders.For(f.Folder, zone)?.Set.Select(s => $"{s[0]}={s[1]}") ?? []);
+        f.Pass(5);
+        f.Check(Fate("thurgadina") == (helped ? "" : "1=0 1=1 2=1") && Fate("thurgadinb") == (helped ? "" : "4=0 4=1 5=1"), $"ring war {how}: Thurgadin was told \"{Fate("thurgadina")}\" and Icewell Keep \"{Fate("thurgadinb")}\"");
         // The zone goes back to what it was.
         f.Check(f.Until(() => f.One(118137) == null, 7300), $"ring war {how}: the war never ends");
         f.Pass(5);

@@ -12,7 +12,13 @@ internal sealed partial class GameServer
     /// <summary>The page with the checkboxes, on the port after the game's.</summary>
     internal void OpenPage()
     {
-        var page = new HostPage(PageState, open => _due.Enqueue(() => Unlock(open)), rule => _due.Enqueue(() => AllowKilling(rule)));
+        var page = new HostPage(PageState, new()
+        {
+            ["/open"] = (n => n == Expansions.Clean(n), "There is no such expansion.", open => _due.Enqueue(() => Unlock(open))),
+            ["/killing"] = (n => n >= 0 && n < KillingWords.Length, "There is no such rule.", rule => _due.Enqueue(() => AllowKilling(rule))),
+            ["/teams"] = (n => n >= 0 && n < TeamWords.Length, "There are no such teams.", rule => _due.Enqueue(() => DivideTeams(rule))),
+            ["/items"] = (n => n is 0 or 1, "That is neither yes nor no.", yes => _due.Enqueue(() => AllowTaking(yes == 1))),
+        });
         if (!page.Start(_store.Settings.Port + 1)) { GD.Print("The settings page could not be opened, because its ports are taken."); return; }
         _page = page;
         GD.Print($"Settings page, on this computer only: {page.Address}");
