@@ -53,6 +53,8 @@ public sealed class Inventory
     internal bool Sealed;
     /// <summary>The bank while its window is open. Null otherwise, so nothing reaches in from elsewhere.</summary>
     internal Vault? Vault;
+    /// <summary>What the owner has besides this, which counts for Lore items: worn and in the bank.</summary>
+    internal Func<IEnumerable<string>>? Elsewhere;
     internal IEnumerable<string> AllIds()=>Root.Contents().SelectMany(x=>Enumerable.Repeat(x.Id,x.Count)).Concat(Overflow);
 
     internal void OpenOffer(int places) => (Offer,OfferCopper,Sealed)=(new(){Slots=new InventoryItem?[places]},0,false);
@@ -95,6 +97,49 @@ public sealed class Inventory
         foreach(var place in new[]{Offer,Vault?.Own,Vault?.Shared})
             if(place!=null && Depth(place,container) is >=0 and var d) return d;
         return Depth(Root,container);
+    }
+
+    /// <summary>A Lore item that the owner has already, so that no other one can come in.</summary>
+    internal bool Refuses(string id)=>ItemDatabase.Get(id) is {IsLore:true} item && Owns(item);
+    private bool Owns(ItemDef item)=>AllIds().Concat(Offer?.Contents().Select(x=>x.Id)??[]).Concat(Elsewhere?.Invoke()??[])
+        .Any(id=>ItemDatabase.Get(id) is {} held && held.IsSameAs(item));
+    /// <summary>Of a Lore item only one can come in, and none when the owner has it already.</summary>
+    private int Allowed(string id,int quantity)=>ItemDatabase.Get(id) is not {IsLore:true} item ? quantity : Owns(item) ? 0 : Math.Min(1,quantity);
+
+    /// <summary>Stores new items and returns how many did not come in. <see cref="Store"/> is for things that the owner had before.</summary>
+    internal int Gain(string id,int quantity=1,int used=0)
+    {
+        int allowed=Allowed(id,quantity);
+        return allowed<=0 ? quantity : quantity-allowed+Store(id,allowed,used);
+    }
+
+    /// <summary>Like <see cref="Gain"/>, into one chosen slot.</summary>
+    internal int GainAt(InventoryItem to,int dest,string id,int quantity=1,int used=0)
+    {
+        int allowed=Allowed(id,quantity);
+        return allowed<=0 ? quantity : quantity-allowed+StoreAt(to,dest,id,allowed,used);
+    }
+
+    /// <summary>Clears out what does not last. What was in a bag of that kind stays.</summary>
+    internal void Expire()
+    {
+        var left=new List<InventoryItem>();
+        Clear(Root,left);
+        foreach(var item in left) Receive(item);
+        Overflow.RemoveAll(IsFleeting);
+    }
+
+    internal static bool IsFleeting(string id)=>ItemDatabase.Get(id)?.IsNoRent==true;
+    internal static void Clear(InventoryItem container,List<InventoryItem> left)
+    {
+        for(int i=0;i<container.Slots.Length;i++)
+        {
+            if(container.Slots[i] is not {} item) continue;
+            Clear(item,left);
+            if(!IsFleeting(item.Id)) continue;
+            left.AddRange(item.Slots.OfType<InventoryItem>());
+            container.Slots[i]=null;
+        }
     }
 
     internal int Store(string id,int quantity=1,int used=0)
@@ -169,7 +214,15 @@ public sealed class Inventory
         return Overflow.Remove(id);
     }
 
-    internal void Grant(string id) { if(Store(id)>0) Overflow.Add(id); }
+    /// <summary>A new item, which waits for a free slot when there is none. False when it is a Lore item that the owner has.</summary>
+    internal bool Grant(string id)
+    {
+        if(Refuses(id)) return false;
+        Keep(id);
+        return true;
+    }
+    /// <summary>Gives back something that the owner had before.</summary>
+    internal void Keep(string id) { if(Store(id)>0) Overflow.Add(id); }
     internal void Recover() => Overflow.RemoveAll(id=>Store(id)==0);
 
     private static int Height(InventoryItem item)=>1+item.Slots.OfType<InventoryItem>().Select(Height).DefaultIfEmpty().Max();

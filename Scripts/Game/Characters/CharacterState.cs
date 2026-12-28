@@ -395,6 +395,7 @@ public sealed class CharacterState
     {
         CharacterCreationRules.ValidateOrThrow(draft);
         Alternate = new AlternateAdvancement(this);
+        Inventory = new();
         Draft = draft.Clone();
         Name = draft.Name.Trim();
         Race = draft.Race;
@@ -419,7 +420,7 @@ public sealed class CharacterState
         ExperienceDebt = Math.Max(0, save.XpDebt ?? 0);
         Inventory=save.Pack??new();
         Vault = (save.Bank ?? new()).Settle();
-        if(save.Pack==null) foreach(var id in save.Bag) Inventory.Grant(id);
+        if(save.Pack==null) foreach(var id in save.Bag) Inventory.Keep(id);
         _equipped.Clear();
         _equippedCounts.Clear();
         _equippedUsed.Clear();
@@ -434,7 +435,7 @@ public sealed class CharacterState
         foreach (ItemDef item in moved)
         {
             if (OpenSlot(item) is { } open) Wear(item, open, 1);
-            else Inventory.Grant(item.Id);
+            else Inventory.Keep(item.Id);
         }
         _skills.Clear();
         _ownSkills.Clear();
@@ -561,7 +562,12 @@ public sealed class CharacterState
     }
 
     public event Action<int>? PeriodicHealth;
-    public Inventory Inventory {get;private set;}=new();
+    public Inventory Inventory
+    {
+        get => _inventory;
+        private set => (_inventory = value).Elsewhere = () => _equipped.Values.Concat(Vault.Own.Contents().Select(i => i.Id));
+    }
+    private Inventory _inventory = null!;
     public Vault Vault { get; private set; } = new Vault().Settle();
     public event Action? EquipmentChanged;
 
@@ -587,8 +593,22 @@ public sealed class CharacterState
     internal string? CannotEquip(ItemDef item, EquipSlot slot)
     {
         if (!item.Fits(slot)) return "That item cannot go there.";
+        return NotFor(item) ?? NoPlaceFor(item, slot);
+    }
+
+    /// <summary>Why this character may not wear the item at all.</summary>
+    private string? NotFor(ItemDef item)
+    {
         if (!item.AllowsClass(Class.ToString())) return "Your class cannot equip that item.";
-        if (Level < NeededLevel(item)) return $"You must be level {NeededLevel(item)} to wear that.";
+        if (item.Races?.Contains(Race) == false) return "Your race cannot equip that item.";
+        if (item.Deities != 0 && (item.Deities & FactionTable.DeityBit(Deity)) == 0) return "Your deity does not allow that item.";
+        return Level < NeededLevel(item) ? $"You must be level {NeededLevel(item)} to wear that." : null;
+    }
+
+    /// <summary>What else is worn and stands in the way.</summary>
+    private string? NoPlaceFor(ItemDef item, EquipSlot slot)
+    {
+        if (item.IsLore && _equipped.Any(e => e.Key != slot && ItemDatabase.Get(e.Value)?.IsSameAs(item) == true)) return $"You are wearing {item.Name} already.";
         if (slot == EquipSlot.OffHand && item.IsWeapon && !SkillDatabase.IsUsable(this, SkillDatabase.DualWield))
             return "You cannot fight with a weapon in your off hand.";
         if (slot == EquipSlot.OffHand && GetEquippedItem(EquipSlot.MainHand)?.IsTwoHanded == true)
@@ -669,6 +689,26 @@ public sealed class CharacterState
         _equippedUsed.Remove(slot);
     }
 
+    /// <summary>Changes how many of a worn stack there are.</summary>
+    internal void SetWornCount(EquipSlot slot, int count)
+    {
+        if (count <= 0) { Unequip(slot); return; }
+        if (GetEquippedItem(slot) is not { } item) return;
+        Wear(item, slot, count, EquippedUsed(slot));
+        GearChanged();
+    }
+
+    /// <summary>Takes away what does not last: worn, carried and in the character's own bank. For after a long absence.</summary>
+    internal void Expire()
+    {
+        foreach (EquipSlot slot in _equipped.Where(e => Inventory.IsFleeting(e.Value)).Select(e => e.Key).ToArray()) TakeOff(slot);
+        var left = new List<InventoryItem>();
+        Inventory.Clear(Vault.Own, left);
+        Inventory.Expire();
+        foreach (InventoryItem item in left) Inventory.Receive(item);
+        GearChanged();
+    }
+
     /// <summary>Everything worn and carried goes from the character to their corpse.</summary>
     internal void LeaveBelongings(PlayerCorpse corpse)
     {
@@ -698,7 +738,8 @@ public sealed class CharacterState
         foreach (EquipSlot slot in corpse.Gear.Keys.ToArray())
         {
             InventoryItem item = corpse.Gear[slot];
-            if (ItemDatabase.Get(item.Id) is { } def && !_equipped.ContainsKey(slot) && CannotEquip(def, slot) == null) Wear(def, slot, item.Count, item.Used);
+            // They wore it when they died, so they may wear it.
+            if (ItemDatabase.Get(item.Id) is { } def && def.Fits(slot) && !_equipped.ContainsKey(slot) && NoPlaceFor(def, slot) == null) Wear(def, slot, item.Count, item.Used);
             else if ((item.Count = Inventory.Store(item.Id, item.Count, item.Used)) > 0) continue;
             corpse.Gear.Remove(slot);
         }
@@ -738,7 +779,9 @@ public sealed class CharacterState
             ItemDef? item = ItemDatabase.Get(id);
             if (item == null) continue;
             if (!item.AllowsClass(Class.ToString())) continue;
-            _equipped[item.Slot] = item.Id;
+            item = ItemDatabase.InSizeOf(item, Race);
+            // The sets name both rings and both earrings, but nobody has two of a Lore item.
+            if (NoPlaceFor(item, item.Slot) == null) _equipped[item.Slot] = item.Id;
         }
         SyncWornEffects();
         Recalculate();

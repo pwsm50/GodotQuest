@@ -76,6 +76,10 @@ internal static class FactionTable
         DeityId.SolusekRo => 213, DeityId.TheTribunal => 214, DeityId.Tunare => 215, DeityId.Veeshan => 216, _ => 140,
     };
 
+    /// <summary>The bit that stands for the followers of a god in item data.</summary>
+    internal static int DeityBit(DeityId deity) => DeityNumber(deity) is var n and > 200 ? 1 << (n - 200) : 1;
+    internal static string DeityNames(int bits) => string.Join(", ", Enum.GetValues<DeityId>().Where(d => (bits & DeityBit(d)) != 0).Select(d => ClassicCharacterData.GetDeity(d).Name).Distinct());
+
     /// <summary>What a faction thinks of a race, class and deity before any deeds.</summary>
     /// <param name="race">The race it sees, as EverQuest numbers races.</param>
     /// <param name="trueRace">The race below any illusion. Some factions see through the shapes nobody is born with.</param>

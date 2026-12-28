@@ -106,8 +106,7 @@ internal static class Gathering
         };
         if(result.Item is int n && DroppedItems.FindId(n) is {} id)
         {
-            pack.Grant(id);
-            text=(fishing?"You caught ":"You found ")+ItemDatabase.Get(id)!.Name+".";
+            text=pack.Grant(id) ? (fishing?"You caught ":"You found ")+ItemDatabase.Get(id)!.Name+"." : ItemDatabase.Get(id)!.AlreadyOwned;
         }
         if(value<cap && rng.NextDouble()*100<SkillDatabase.SkillUpChance(value,actor.GetStat(StatId.Wisdom),actor.Level))
         {
