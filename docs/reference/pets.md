@@ -45,6 +45,7 @@ The creatures of Call of Xuzl, Servant of Ro, Host of the Elements, Wake the Dea
 - Every creature keeps two lists of hate, one for the characters and one for their pets, and goes for whoever is highest. Pets taunt every six seconds.
 - When a pet dies, its foe turns to the owner. When the owner feigns death, the creature goes on with the pet.
 - Pets have the class, skills and spells of their counterparts in the TAKP data. Water pets backstab, fire pets cast, earth pets root, monk skeletons kick. Second blows, off-hand blows and bashes follow the rules for creatures.
+- What happens to your pet is shown over its head, not over yours, and only the pet flinches.
 - Pets heal 6 health every six seconds, and 30 from level 39. Below that level, sitting adds half.
 - Helpful spells reach a pet that is your target, your own or a friend's.
 - Pick up an item and click the pet to give it away. A weapon raises its hardest blow to twice the weapon's damage, at most 21 below level 10, and its proc works. A second weapon goes into the other hand. A pet takes eight items. They are lost with it.

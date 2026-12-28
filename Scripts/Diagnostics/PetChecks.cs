@@ -408,6 +408,23 @@ internal static class PetChecks
         Check(pet.Target == mob && At(body).DistanceTo(At(victim)) < 4f, $"it runs to its foe, {At(body).DistanceTo(At(victim)):0.0} m away");
         Check(mob.Hp < mob.MaxHp && mob.AggroPet, $"and fights it: {mob.MaxHp - mob.Hp} damage");
         await picture("pets-2-fight", .3);
+
+        // What happens to the pet is shown over the pet, and its owner does not flinch.
+        var texts = new List<string>();
+        int others = 0, felt = 0;
+        bool over = true;
+        game.Combat.PetText += (_, kind, value) =>
+        {
+            texts.Add($"{kind} {value}");
+            over &= game.Feedback.LatestForTest is { } last && last.At.DistanceTo(At(body)) < 3.5f && last.At.DistanceTo(player.GlobalPosition) > last.At.DistanceTo(At(body));
+        };
+        game.Combat.CombatText += (on, _, _) => { if (on == null) others++; };
+        game.Combat.DamageReceived += (_, _) => felt++;
+        pet.DamageMin = pet.DamageMax = 1;
+        for (int i = 0; i < 40 && !(texts.Any(t => t.StartsWith("Damage")) && texts.Any(t => t.StartsWith("Miss"))); i++) { game.TickForTest(1, 10); await game.ToSignal(game.GetTree(), SceneTree.SignalName.ProcessFrame); }
+        Check(texts.Any(t => t.StartsWith("Damage")) && texts.Any(t => t.StartsWith("Miss")) && over, $"blows and misses show over the pet: {string.Join(", ", texts.Take(6))}");
+        Check(others == 0 && felt == 0 && game.Chat.Texts.Any(t => t.Contains($"Attack missed {pet.Name}.")), "and nothing over its owner");
+        await picture("pets-2-text", .2);
         game.ChatInput("/pet back off");
         mob.Hp = 0;
         victim.IsAlive = false;
