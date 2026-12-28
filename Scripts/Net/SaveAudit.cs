@@ -201,7 +201,7 @@ internal static class SaveAudit
         var wrong = new List<string>();
         if (save.Xp < ClassicLeveling.XpAtStartOfLevel(who.Race, who.Class, save.Level)) wrong.Add($"level {save.Level} with only {save.Xp:N0} experience, where {ClassicLeveling.XpAtStartOfLevel(who.Race, who.Class, save.Level):N0} is the least");
         foreach (var (skill, value) in save.Skills)
-            if (value > 0 && SkillDatabase.Get(skill) is { } known && value > Math.Max(SkillDatabase.GetCap(who, skill), SkillDatabase.StartingSwimming(who.Race)) && skill != SkillDatabase.Swimming) wrong.Add($"{known.Name} at {value}, where {SkillDatabase.GetCap(who, skill)} is the most");
+            if (value > 0 && SkillDatabase.Get(skill) is { } known && value > SkillDatabase.MostOf(who, skill)) wrong.Add($"{known.Name} at {value}, where {SkillDatabase.MostOf(who, skill)} is the most");
         if (save.Alternate is { Unspent: > AlternateAdvancement.MostUnspent }) wrong.Add($"{save.Alternate.Unspent} unspent advancement points, where {AlternateAdvancement.MostUnspent} is the most");
         return new(save, text, who, things, coins, learned, Fastest(who, things.Keys), FightLimits.Melee(who, things.Keys), FightLimits.Magic(save.Level, things.Keys), wrong);
     }

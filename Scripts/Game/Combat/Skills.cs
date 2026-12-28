@@ -150,7 +150,7 @@ public static class SkillDatabase
         Add(AlcoholTolerance, "Alcohol Tolerance", SkillCategory.Utility, "STA", "Sober up sooner after a drink.");
         Add(SenseHeading, "Sense Heading", SkillCategory.Utility, "WIS", "Sense the compass direction.");
         Add(BindWound, "Bind Wound", SkillCategory.Defense, "WIS", "Bandage wounds with a delay.");
-        Add(Meditate, "Meditate", SkillCategory.Defense, "INT", "Sit and recover mana faster.");
+        Add(Meditate, "Meditate", SkillCategory.Defense, "INT", "Recover mana faster, sitting or not.");
         Add(Channeling, "Channeling", SkillCategory.Defense, "CON", "Keep a spell cast when struck.");
         Add(Backstab, "Backstab", SkillCategory.Weapon, "DEX", "Rogue backstab.");
         Add(Sneak, "Sneak", SkillCategory.Utility, "AGI", "Move quietly.");
@@ -407,6 +407,10 @@ public static class SkillDatabase
         if (IsSpecialization(id)) return Math.Min(cap, Training.SpecializeLimit);
         return ch.Level == 1 && cap > 0 && id != Offense ? Math.Max(SetupCap(ch.Class.ToString(), ch.Level, id), Training.Inborn(ch.Race, id)) : cap;
     }
+
+    /// <summary>The most that a character can have by their level, counting what some begin with.</summary>
+    internal static int MostOf(CharacterState ch, string id)
+        => id == Swimming ? Math.Max(GetCap(ch, id), StartingSwimming(ch.Race)) : Math.Max(GetCap(ch, id), Math.Max(SetupCap(ch.Class.ToString(), 1, id), Training.Inborn(ch.Race, id)));
 
     // Preserve level-one setup values for available skills.
     private static int SetupCap(string className, int level, string skillId)

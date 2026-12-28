@@ -145,10 +145,20 @@ internal static class MeleeChecks
         }
     }
 
+    /// <summary>Health and mana against numbers worked out from EverQuest's tables. docs/reference/balance.md.</summary>
+    private static void Pools()
+    {
+        foreach (var (cls, level, stamina, health) in new[] { (ClassId.Warrior, 1, 75, 32), (ClassId.Warrior, 50, 200, 2255), (ClassId.Paladin, 60, 100, 2085), (ClassId.Ranger, 50, 100, 1338), (ClassId.Cleric, 60, 255, 1670), (ClassId.Wizard, 50, 100, 805), (ClassId.Warrior, 65, 305, 3775) })
+            Check(LifePools.Health(cls, level, stamina) == health, $"a level {level} {cls} with {stamina} stamina has {LifePools.Health(cls, level, stamina)} health");
+        Check(LifePools.Mana(50, 200, false) == 1882 && LifePools.Mana(60, 255, false) == 2568 && LifePools.Mana(8, 200, true) == 0 && LifePools.Mana(9, 100, true) == 169,
+            $"mana: {LifePools.Mana(50, 200, false)} at 50, {LifePools.Mana(60, 255, false)} at 60, {LifePools.Mana(9, 100, true)} for a hybrid of 9");
+    }
+
     internal static bool RunRules()
     {
         _failures = 0;
         HitChances();
+        Pools();
         int open = Expansions.Open;
         try
         {

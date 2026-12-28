@@ -10,41 +10,41 @@ Wins out of six against a creature of the same level. `-` means not tried.
 
 | Class | 1 | 5 | 10 | 20 | 30 | 40 | 50 to 65 |
 |---|---|---|---|---|---|---|---|
-| Bard | 6 | 6 | 5 | 2 | 0 | 0 | 0 |
-| Beastlord | 6 | 6 | 6 | 6 | 5 of 5 | 2 | 0 |
-| Cleric | 6 | 6 | 5 | 0 | 1 | 0 | 0 |
+| Bard | 6 | 6 | 6 | 4 | 0 | 0 | 0 |
+| Beastlord | 6 | 6 | 5 | 6 | 5 | 3 | 0 |
+| Cleric | 6 | 6 | 4 | 1 | 0 | 0 | 0 |
 | Druid | 6 | 6 | 5 | 2 | 0 | 0 | 0 |
-| Enchanter | 6 | 6 | 6 | 5 | 1 of 5 | 3 | 0 |
-| Magician | 6 | 6 | 6 | 4 | 5 | 1 | 0 |
-| Monk | 6 | 6 | 6 | 4 | 5 | 0 | 0 |
-| Necromancer | 6 | 6 | 6 | 6 | 3 | 1 | 1, then 0 |
-| Paladin | 6 | 6 | 6 | 5 | 2 | 0 | 0 |
-| Ranger | 6 | 6 | 5 | 4 | 0 | 0 | 0 |
+| Enchanter | 6 | 6 | 5 | 6 | 4 | 4 | 1, then 0 |
+| Magician | 6 | 6 | 6 | 6 | 5 | 3 | 1, then 0 |
+| Monk | 6 | 6 | 6 | 6 | 3 | 1 | 0 |
+| Necromancer | 6 | 6 | 6 | 6 | 5 | 5 | 1, then 0 |
+| Paladin | 6 | 6 | 6 | 6 | 1 | 1 | 0 |
+| Ranger | 6 | 6 | 5 | 5 | 4 of 5 | 0 | 0 |
 | Rogue | 6 | 6 | 5 | 4 | 1 | 0 | 0 |
 | Shadow Knight | 6 | 6 | 6 | 6 | 5 | 0 | 0 |
-| Shaman | 6 | 6 | 6 | 0 | 0 | 0 | 0 |
-| Warrior | 6 | 6 | 5 | 3 | 1 | 0 | 0 |
-| Wizard | 6 | 6 | 6 | 1 | 1 | 0 | 0 |
+| Shaman | 6 | 6 | 6 | 1 | 0 | 1 | 0 |
+| Warrior | 6 | 6 | 5 | 4 | 3 | 0 | 0 |
+| Wizard | 6 | 6 | 5 | 2 | 0 | 0 | 0 |
 
 Against the lowest creature that still gives full experience:
 
 | Class | 5 | 10 | 20 | 30 | 40 | 50 | 55 | 60 | 65 |
 |---|---|---|---|---|---|---|---|---|---|
-| Bard | 6 | 6 | 6 | 3 | 3 | 5 | 5 | 6 | 5 |
+| Bard | 6 | 6 | 6 | 5 | 4 | 5 | 6 | 6 | 5 |
 | Beastlord | 6 | 6 | 6 | 6 | 6 | 6 | 6 | 6 | 6 |
-| Cleric | 6 | 6 | 5 | 4 | 1 | 0 | 0 | 0 | 0 |
-| Druid | 6 | 6 | 6 | 6 | 3 | 1 | 0 | 1 | 0 |
-| Enchanter | 6 | 6 | 6 | 6 | 5 | 6 | 5 | 6 | 0 |
-| Magician | 6 | 6 | 6 | 6 | 6 | 5 | 6 | 3 | 2 |
-| Monk | 6 | 6 | 6 | 6 | 6 | 5 | 6 | 6 | 0 |
-| Necromancer | 6 | 6 | 6 | 6 | 6 | 6 | 6 | 6 | 4 |
-| Paladin | 6 | 6 | 6 | 6 | 6 | 3 | 6 | 5 | 5 |
-| Ranger | 6 | 6 | 6 | 6 | 6 | 3 | 6 | 5 | 5 |
-| Rogue | 6 | 6 | 5 | 5 | 6 | 2 | 6 | 4 | 2 |
-| Shadow Knight | 6 | 6 | 6 | 6 | 6 | 4 | 6 | 3 | 6 |
-| Shaman | 6 | 6 | 6 | 1 | 6 | 6 | 6 | 2 | 2 |
-| Warrior | 6 | 6 | 6 | 6 | 5 | 3 | 6 | 4 | 3 |
-| Wizard | 6 | 6 | 6 | 4 | 4 | 1 | 1 | 0 | 0 |
+| Cleric | 6 | 6 | 5 | 4 | 3 | 2 | 6 | 2 | 0 |
+| Druid | 6 | 6 | 6 | 6 | 6 | 3 | 5 | 3 | 0 |
+| Enchanter | 6 | 6 | 6 | 6 | 6 | 4 | 2 | 6 | 1 |
+| Magician | 6 | 6 | 6 | 6 | 6 | 6 | 6 | 6 | 4 |
+| Monk | 6 | 6 | 6 | 6 | 6 | 6 | 6 | 6 | 0 |
+| Necromancer | 6 | 6 | 6 | 6 | 6 | 3 | 4 | 6 | 4 |
+| Paladin | 6 | 6 | 6 | 6 | 6 | 6 | 6 | 6 | 6 |
+| Ranger | 6 | 6 | 6 | 6 | 6 | 6 | 6 | 6 | 5 |
+| Rogue | 6 | 6 | 6 | 6 | 6 | 5 | 6 | 4 | 2 |
+| Shadow Knight | 6 | 6 | 6 | 6 | 6 | 6 | 6 | 6 | 6 |
+| Shaman | 6 | 6 | 6 | 5 | 6 | 6 | 6 | 5 | 6 |
+| Warrior | 6 | 6 | 6 | 6 | 6 | 4 | 6 | 5 | 5 |
+| Wizard | 6 | 6 | 6 | 5 | 3 | 1 | 3 | 4 | 0 |
 
 Many of the fights that clerics, shamans, druids and wizards do not win end with the creature running away and healing, not with a death.
 
@@ -54,36 +54,37 @@ Wins out of three, against one creature two levels higher, two of the same level
 
 | Group, gear | 10 | 20 | 30 | 40 | 50 | 55 | 60 | 65 |
 |---|---|---|---|---|---|---|---|---|
-| A, medium | 3 3 3 | 3 3 3 | 3 3 3 | 2 3 2 | 0 0 0 | 3 2 2 | 1 1 1 | 2 1 0 |
-| B, medium | 3 3 3 | - | 3 3 3 | - | 2 2 1 | - | - | 3 2 1 |
-| C, medium | 3 3 3 | - | 3 3 3 | - | 1 1 0 | - | - | 3 2 0 |
-| A, best | 3 3 3 | 3 3 3 | 3 3 3 | 3 3 3 | 2 3 3 | 3 2 3 | 2 2 1 | 3 3 3 |
+| A, medium | 3 3 3 | 3 3 3 | 3 3 3 | 3 3 3 | 1 2 1 | 3 3 3 | 1 1 1 | 3 2 1 |
+| B, medium | 3 3 3 | - | 3 3 3 | - | 2 3 3 | - | - | 3 3 2 |
+| C, medium | 3 3 3 | - | 3 3 3 | - | 2 2 1 | - | - | 3 1 1 |
+| A, best | 3 3 3 | 3 3 3 | 3 3 3 | 3 3 3 | 2 3 3 | 3 3 3 | 2 3 2 | 3 3 2 |
 | B, best | 3 3 3 | - | 3 3 3 | - | 3 3 3 | - | - | 3 3 3 |
-| C, best | 3 3 3 | - | 3 3 3 | - | 3 3 3 | - | - | 3 3 2 |
+| C, best | 3 3 3 | - | 3 3 3 | - | 3 3 3 | - | - | 3 3 1 |
 
 The dip at 50 in medium gear has two causes. Medium gear up to 50 is Fine Steel and drops of creatures up to level 35, so the weapons fall behind: a warrior does 9 damage a second at 50 and 32 at 55. And four of the six creatures picked for level 50 live in the Planes of Fear and Sky, which were raid zones.
 
 ## Raids
 
-Test raids of 23 in best gear beat Lord Nagafen, Cazic Thule and Trakanon, and 47 beat Lord Yelinak. See [test players](test-players.md#raids-against-later-bosses).
+Test raids of 23 in best gear beat Lord Nagafen (8 of 8 fights with these rules), Cazic Thule and Trakanon, and 47 beat Lord Yelinak. See [test players](test-players.md#raids-against-later-bosses).
 
-## Where the rules differ from EverQuest
+## Health and mana
 
-**Health and mana.** The formulas are guesses from the first prototype. Creatures and spells use EverQuest's numbers. EverQuest's formulas:
+EverQuest's formulas since 2026-12-28, chosen by Paul. Before, both were guesses from the first prototype. Code: `LifePools.cs`. Equipment, spells and alternate abilities come on top.
 
-- Health: `5 + L*m/10 + (L*m/10) * min(255, STA) / 300`, where L is the level and m depends on class and level: warrior 220 rising to 300, paladin and shadow knight 210 to 260, ranger 200 to 210, monk, bard, rogue and beastlord 180 to 200, priests 150, the other casters 120. The part from stamina matches the [Project 1999 wiki](https://wiki.project1999.com/Game_Mechanics) at 50 and 60. The rest matches the TAKP server ([`GetClassLevelFactor` and `CalcBaseHP`](https://github.com/EQMacEmu/server/blob/c905527b09e5681e77b209fadaf12531e13e7cde/zone/client_mods.cpp#L289)), where stamina above 255 also counts by half.
-- Mana: `80*L*min(200, stat)/425 + 40*L*max(0, stat-200)/425`, from the [Project 1999 wiki](https://wiki.project1999.com/Statistics).
+- Health: `5 + L*m + L*m * stamina / 300`, where L is the level and m depends on class and level: warrior 22 rising to 30, paladin and shadow knight 21 to 26, ranger 20 to 21, monk, bard, rogue and beastlord 18 to 20, priests 15, the other casters 12. Stamina above 255 counts by half. From the TAKP server ([`GetClassLevelFactor` and `CalcBaseHP`](https://github.com/EQMacEmu/server/blob/c905527b09e5681e77b209fadaf12531e13e7cde/zone/client_mods.cpp#L289)). The part from stamina matches the [Project 1999 wiki](https://wiki.project1999.com/Game_Mechanics).
+- Mana: `80*L*min(200, stat)/425 + 40*L*max(0, stat-200)/425`, from the [Project 1999 wiki](https://wiki.project1999.com/Statistics). Hybrids have none before level 9. TAKP's own formula gives about 10 to 20% more.
+- Bards have no mana here, because their songs cost none.
 
-| Medium gear | Now | EverQuest |
+| Medium gear | Before | Now |
 |---|---|---|
-| Warrior 50, health | about 1,060 | about 1,900 |
-| Wizard 50, health | about 450 | about 840 |
-| Warrior 65, health | about 2,960 | about 4,400 |
-| Wizard 65, mana | about 2,500 | about 3,700 |
-| Wizard 10, mana | about 610 | about 340 |
-| Casters at 1, mana | about 450 to 525 | about 100 |
+| Warrior 50, health | 1,059 | 1,919 |
+| Wizard 50, health | 451 | 839 |
+| Warrior 65, health | 3,024 | 4,413 |
+| Wizard 65, mana | 2,490 | 3,728 |
+| Wizard 10, mana | 612 | 364 |
+| Wizard 1, mana | about 450 | 97, and about 20 without gear |
 
-Tried with those formulas before creatures hit by the rule below, solo fights below full level get safer from 50 on, casters below 20 have to rest, and groups win a little more at 60 and 65. Group A still loses everything at 50 in medium gear, and equal fights alone stay lost from 50 on. Player armor absorbs more than in EverQuest on purpose, so fighters would then last longer than they did there.
+Low casters now have to rest between fights. The tables above also have the [full mana rate while standing](combat-movement.md#rest), without which clerics, druids and shamans lost most equal fights at level 10. Groups win a little more at 50. Player armor absorbs more than in EverQuest on purpose, so fighters last longer than they did there.
 
 ## How often creatures hit
 

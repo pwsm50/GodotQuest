@@ -118,7 +118,7 @@ They are in `%APPDATA%\Godot\app_userdata\Camp Check\server`, or where `--server
 
 | File | Content |
 | --- | --- |
-| `server.json` | Name, port, most players, world id and the secret part of the server code. Change it while the server is stopped. |
+| `server.json` | Name, port, most players, world id and the server password, if there is one (`JoinPassword`). Change it while the server is stopped. |
 | `accounts.json` | Accounts with salted password hashes, which characters are theirs, bans, and the address of the last login |
 | `guilds.json` | Guilds with their members, ranks, permissions, events, wars and history |
 | `characters` | One file per character, with a `.bak` of the one before |
@@ -134,7 +134,8 @@ A player's computer keeps `online.json` (addresses, account names and certificat
 - `GameServer.cs` is the server, `ServerStore.cs` its files, `OnlineClient.cs` the game's side of the connection.
 - `CampCheckApp.Online.cs` logs in and out. While online, characters are saved through `OnlineClient.Writer`, and `WorldSave.OnlineFolder` moves the zones away from the private world.
 - `GameplaySession.Online.cs` shows the other players and sends where the player is, ten times a second. Others are shown 0.2 seconds late, so their steps are smooth.
-- The first visit fetches the certificate over a connection that proves nothing, compares it with the server code, and only then connects again and sends the password.
+- The first visit fetches the certificate over a connection that proves nothing, keeps it, and connects again to send the password. When a remembered server does not answer, the game looks whether another certificate is there. Then the player decides (`LoginForm.Trust`).
+- `Msg.Welcome` says whether new players need the server password. Only then the login page asks for it.
 - A player deletes a character at character select (`Msg.Delete`). The server only takes one of that account that nobody is playing. It deletes the file and its copy, frees the name and removes the corpses.
 - `GameServer.Zones.cs` wakes and stops zones. `SharedZone.cs` is one zone on the server: it compares every creature with what it last told, ten times a second, and sends the difference.
 - `WorldSession.Server.cs` loads a zone without pictures. `GameplaySession.Server.cs` runs its creatures, with one `Fighter` for each player.
@@ -162,7 +163,7 @@ A player's computer keeps `online.json` (addresses, account names and certificat
 
 ## Checks
 
-`CAMP_CHECK_ONLINE_ONLY=1` with `--self-test` starts a server of its own and plays through all of the above with a second player, in temporary folders. `CAMP_CHECK_ONLINE_PICTURES=1` also saves pictures. `guilds`, `duels`, `social`, `killing`, `pets`, `boats` (waits for a real sailing, up to 20 minutes), `rowing` (two players and a small boat), `bots`, `bazaar` ([stalls](bazaar.md)), `epics` ([weapons](epic-weapons.md)), `spells`, `banish` (Nagafen, needs his lair), `sitting`, `fainting` or `delete` instead of `1` runs only that part, and several may run at the same time.
+`CAMP_CHECK_ONLINE_ONLY=1` with `--self-test` starts a server of its own and plays through all of the above with a second player, in temporary folders. `CAMP_CHECK_ONLINE_PICTURES=1` also saves pictures. `guilds`, `duels`, `social`, `killing`, `pets`, `boats` (waits for a real sailing, up to 20 minutes), `rowing` (two players and a small boat), `bots`, `bazaar` ([stalls](bazaar.md)), `epics` ([weapons](epic-weapons.md)), `spells`, `banish` (Nagafen, needs his lair), `sitting`, `recovery`, `fainting` or `delete` instead of `1` runs only that part, and several may run at the same time.
 
 `tools/dev/stress.py` lets a server and several real games play for hours. The players fight, trade, drop, loot, bank, cast, group, travel and lose their connection at random (`Scripts/Diagnostics/StressPlayer.cs`). Now and then the server or a game is killed, as in a power cut. After every round it compares each character on the server with what the game had, and counts items that are only ever handed on, so none may vanish or double. `load.csv` shows memory, processor time and the longest pause for every minute. Plan about 1.5 GB of memory for each player. `--net 60,2` plays over a poor connection: 60 ms each way, and 2 of 100 packets lost.
 

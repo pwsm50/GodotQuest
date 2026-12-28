@@ -69,7 +69,7 @@ internal static class CheatChecks
 
         // Somebody whose game keeps quiet about itself. Time passes meanwhile.
         OnlineClient.SilentForTest = true;
-        var quiet = await OnlineClient.LogInAsync(app, form with { Account = "quiet", Create = true });
+        var quiet = await OnlineClient.LogInAsync(app, form with { Account = "quiet", JoinPassword = "open sesame", Create = true });
         var third = new CharacterSave { Draft = guest.Draft.Clone(), Level = 1, Zone = zone, World = friend.World };
         third.Draft.Name = "Quiet";
         await quiet.EnterAsync(third.Id, zone, look with { Name = "Quiet", Level = 1 }, Stand(place));
@@ -201,13 +201,13 @@ internal static class CheatChecks
         await Until(() => gone != "" && !Stored().Contains(rare.Id), "the older character", 5);
         Check(CharacterSave.Parse(Stored(), guest.Id) is { Level: 1 }, "undo brings the character back as it was before: " + gone);
         await Wait(4);
-        friend = await OnlineClient.LogInAsync(app, form with { Code = "", Create = false });
+        friend = await OnlineClient.LogInAsync(app, form with { Create = false });
         Check(friend.Characters().Single().Gear.GetValueOrDefault(EquipSlot.MainHand) != rare.Id, "and the player can go on with it");
         int before = Cases().Length;
         server($"reports {Find(CheatKind.Coins, other)!.Number} ban");
         await Wait(4);
         string refused = "";
-        try { (await OnlineClient.LogInAsync(app, form with { Code = "", Create = false })).Close(); }
+        try { (await OnlineClient.LogInAsync(app, form with { Create = false })).Close(); }
         catch (OnlineException ex) { refused = ex.Message; }
         Check(refused.Contains("banned"), "a banned player stays out: " + refused);
 

@@ -38,7 +38,9 @@ static class Collision
     {
         var zoneMeshes = Load(Path.Combine(eqDir, zone + ".s3d"), zone + ".wld", WldType.Zone, log, s)?.GetFragmentsOfType<Mesh>() ?? new();
         var objMeshes = new Dictionary<string, Mesh>();
-        // Objects with bones, by the name they have in the glTF: the solid corners of all their meshes in the resting pose.
+        // Objects whose meshes hang on a whole skeleton, such as lamps, by the name they have in the glTF: the solid corners in the
+        // resting pose. Those with a mesh on a single bone, mostly trees and grass that sway, stay as they always were: with
+        // them the Wakening Land would have nine times the walls, grass among them.
         var jointed = new Dictionary<string, List<Vector3>>(StringComparer.OrdinalIgnoreCase);
         foreach (var part in new[] { "_obj", "_2_obj" })
         {
@@ -48,6 +50,7 @@ static class Collision
                 else objMeshes.TryAdd(Key(m.Name), m);
             foreach (var skeleton in wld.GetFragmentsOfType<SkeletonHierarchy>())
             {
+                if (skeleton.Meshes is not { Count: > 0 }) continue;
                 var corners = new List<Vector3>();
                 MeshExportHelper.InPose(skeleton, (m, _) =>
                 {

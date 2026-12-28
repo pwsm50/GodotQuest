@@ -167,12 +167,12 @@ internal sealed partial class FireVolumes
             }
     }
 
-    // Every torch, sconce and bonfire of the later zones burns with geng00, or with geng10, which is blue. csmoke is their smoke.
-    [GeneratedRegex(@"\bgeng\d|fire|flame|torch|candle|brazier", RegexOptions.IgnoreCase)]
+    // The later zones burn with geng00 (red-orange), geng10 (blue), geng501, genpop00 (yellower) and genpop01 (green). csmoke and popsmoke are smoke.
+    [GeneratedRegex(@"\b(geng|genpop)\d|fire|flame|torch|candle|brazier", RegexOptions.IgnoreCase)]
     private static partial Regex Burning();
 
     // Glass and bars stand close around these, so their flame stays small.
-    [GeneratedRegex("lamp|lantern|^ftorch30[24]$|^aktorch30[23]$", RegexOptions.IgnoreCase)]
+    [GeneratedRegex("^(?!katslamp302$).*(lamp|lantern)|^ftorch30[24]$|^aktorch30[1-3]$|^havstlight|^havtorch301$|^pojstake501$", RegexOptions.IgnoreCase)]
     private static partial Regex Closed();
 
     /// <summary>The lamps that <see cref="ReadEmitters"/> lit, and how many of each.</summary>
@@ -224,9 +224,9 @@ internal sealed partial class FireVolumes
     private static Color HueOf(string pictures)
     {
         if (pictures.Contains("blue", StringComparison.OrdinalIgnoreCase) || pictures.Contains("geng1", StringComparison.OrdinalIgnoreCase)) return new Color(.13f, .38f, 1f);
-        if (pictures.Contains("green", StringComparison.OrdinalIgnoreCase)) return new Color(.12f, 1f, .22f);
+        if (pictures.Contains("green", StringComparison.OrdinalIgnoreCase) || pictures.Contains("genpop01", StringComparison.OrdinalIgnoreCase)) return new Color(.12f, 1f, .22f);
         if (pictures.Contains("purple", StringComparison.OrdinalIgnoreCase)) return new Color(.6f, .16f, 1f);
-        return new Color(1f, .39f, .07f);
+        return pictures.Contains("genpop", StringComparison.OrdinalIgnoreCase) ? new Color(1f, .5f, .11f) : new Color(1f, .39f, .07f);
     }
 
     /// <summary>Triangles of one material that touch, as one group each.</summary>

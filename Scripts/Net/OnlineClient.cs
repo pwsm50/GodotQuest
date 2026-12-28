@@ -14,7 +14,7 @@ internal sealed class KnownServer
     public string Address { get; set; } = "";
     public int Port { get; set; } = Wire.DefaultPort;
     public string Account { get; set; } = "";
-    /// <summary>Checked against the server code on the first visit. Another server cannot pretend to be this one.</summary>
+    /// <summary>From the first visit. After that no other server can pretend to be this one.</summary>
     public string Certificate { get; set; } = "";
 
     internal string Where => Port == Wire.DefaultPort ? Address : $"{Address}:{Port}";
@@ -56,7 +56,7 @@ internal sealed class KnownServer
 /// The server that the setup file came with: server.txt beside the game, written by whoever made the setup. Players then only
 /// choose an account name and a password. docs/reference/packaging.md.
 /// </summary>
-internal sealed record HandedServer(string Where, string Code, string Name)
+internal sealed record HandedServer(string Where, string JoinPassword, string Name)
 {
     internal static HandedServer? Read()
     {
@@ -68,14 +68,16 @@ internal sealed record HandedServer(string Where, string Code, string Name)
                 .GroupBy(l => l[0].ToLowerInvariant()).ToDictionary(g => g.Key, g => g.Last()[1]);
             string where = lines.GetValueOrDefault("address", "");
             if (KnownServer.Split(where) == null) return null;
-            return new(where, lines.GetValueOrDefault("code", ""), lines.GetValueOrDefault("name", "") is { Length: > 0 } name ? name : where);
+            return new(where, lines.GetValueOrDefault("password", ""), lines.GetValueOrDefault("name", "") is { Length: > 0 } name ? name : where);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return null; }
     }
 }
 
 /// <summary>What the player typed to log in.</summary>
-internal sealed record LoginForm(string Address, int Port, string Account, string Password, string Code, bool Create);
+/// <param name="JoinPassword">For a new account on a server whose host has set one.</param>
+/// <param name="Trust">The player believes that another server than before is the right one.</param>
+internal sealed record LoginForm(string Address, int Port, string Account, string Password, string JoinPassword, bool Create, bool Trust = false);
 
 /// <summary>The game's side of the connection. Lives as long as the player is logged in to a server. Main thread only, except where it says otherwise.</summary>
 internal sealed partial class OnlineClient : Node
@@ -101,6 +103,9 @@ internal sealed partial class OnlineClient : Node
     internal double ClockAhead { get; private set; }
     /// <summary>The last expansion that the host has opened.</summary>
     internal int Expansion { get; private set; }
+    /// <summary>How fast the host lets health and mana come back.</summary>
+    internal RecoveryRates Recovery { get; private set; } = new();
+    internal event Action<RecoveryRates>? RecoveryChanged;
     internal event Action<int>? Unlocked;
     /// <summary>The host lets this account use the debug tools.</summary>
     internal bool MayDebug { get; private set; }
@@ -168,33 +173,24 @@ internal sealed partial class OnlineClient : Node
     /// <summary>Connects and logs in. The node is in the scene afterwards. Failure is an exception whose message is for the player.</summary>
     internal static async Task<OnlineClient> LogInAsync(Node parent, LoginForm form)
     {
-        string code = Wire.CleanCode(form.Code);
         var known = KnownServer.Read().Find(s => s.Address.Equals(form.Address, StringComparison.OrdinalIgnoreCase) && s.Port == form.Port);
-        var server = new KnownServer { Address = form.Address, Port = form.Port, Account = form.Account, Certificate = known?.Certificate ?? "" };
-        if (code != "" && code.Length != Wire.SecretLetters + Wire.FingerprintLetters) throw new OnlineException("The server code has 20 letters and digits. Check for a missing one.");
-        // A new code comes from a server with a new certificate, or this is the first visit.
-        if (server.Certificate != "" && code != "" && Wire.Fingerprint(server.Certificate) != code[Wire.SecretLetters..]) server.Certificate = "";
-        if (server.Certificate == "")
-        {
-            if (code == "") throw new OnlineException("Enter the server code. This computer needs it the first time.");
-            // First only fetch the certificate, over a connection that proves nothing. Nothing secret is sent on it.
-            var scout = new OnlineClient(server);
-            parent.AddChild(scout);
-            try
-            {
-                string certificate = await scout.GreetAsync(trusted: false);
-                if (Wire.Fingerprint(certificate) != code[Wire.SecretLetters..]) throw new OnlineException("The server code does not belong to this server.");
-                server.Certificate = certificate;
-            }
-            finally { scout.Close(); }
-        }
+        var server = new KnownServer { Address = form.Address, Port = form.Port, Account = form.Account, Certificate = form.Trust ? "" : known?.Certificate ?? "" };
+        // The first visit believes that this is the server. After that nobody else can pose as it.
+        if (server.Certificate == "") server.Certificate = await CertificateAsync(parent, server);
         var client = new OnlineClient(server);
         parent.AddChild(client);
         try
         {
-            await client.GreetAsync(trusted: true);
+            try { await client.GreetAsync(trusted: true); }
+            catch (OnlineException ex) when (!ex.Final)
+            {
+                if (await IsAnotherAsync(parent, server))
+                    throw new OnlineException("Another server answers at this address than before. Go on only if the host says that the server was set up anew.", final: true) { Another = true };
+                throw;
+            }
+            if (form.Create && client.Locked && form.JoinPassword == "") throw new OnlineException("New players need this server's password. Ask the host for it.", final: true) { AsksPassword = true };
             var answer = client.Await(Msg.LoggedIn);
-            client.Send(Msg.Login, w => { w.Write(form.Account); w.Write(form.Password); w.Write(form.Create ? code : ""); w.Write(form.Create); });
+            client.Send(Msg.Login, w => { w.Write(form.Account); w.Write(form.Password); w.Write(form.Create ? form.JoinPassword : ""); w.Write(form.Create); });
             client.ReadLogin(await answer);
             server.Remember();
             return client;
@@ -206,6 +202,22 @@ internal sealed partial class OnlineClient : Node
         }
     }
 
+    /// <summary>What the server at that address proves itself with, over a connection that proves nothing. Nothing secret is sent on it.</summary>
+    private static async Task<string> CertificateAsync(Node parent, KnownServer server)
+    {
+        var scout = new OnlineClient(new KnownServer { Address = server.Address, Port = server.Port });
+        parent.AddChild(scout);
+        try { return await scout.GreetAsync(trusted: false); }
+        finally { scout.Close(); }
+    }
+
+    /// <summary>The remembered server did not answer. Whether a different one is there.</summary>
+    private static async Task<bool> IsAnotherAsync(Node parent, KnownServer server)
+    {
+        try { return await CertificateAsync(parent, server) != server.Certificate; }
+        catch (OnlineException) { return false; }
+    }
+
     private async Task<string> GreetAsync(bool trusted)
     {
         string? address = Resolve(Server.Address) ?? await Task.Run(() => Resolve(Server.Address, ask: true));
@@ -215,7 +227,7 @@ internal sealed partial class OnlineClient : Node
         if (trusted)
         {
             var certificate = new X509Certificate();
-            if (certificate.LoadFromString(Server.Certificate) != Error.Ok) throw new OnlineException("The remembered certificate of this server is damaged. Enter the server code again.");
+            if (certificate.LoadFromString(Server.Certificate) != Error.Ok) throw new OnlineException("The remembered certificate of this server is damaged. Delete online.json in the game's folder of saves, and log in again.");
             options = TlsOptions.Client(certificate, Wire.CertificateName);
         }
         else options = TlsOptions.ClientUnsafe();
@@ -229,7 +241,7 @@ internal sealed partial class OnlineClient : Node
         int protocol = r.ReadInt32();
         Server.Name = r.ReadShort(200);
         string sent = r.ReadString();
-        if (protocol == Wire.Protocol) (Players, Room) = (r.ReadInt32(), r.ReadInt32());
+        if (protocol == Wire.Protocol) (Players, Room, Locked) = (r.ReadInt32(), r.ReadInt32(), r.ReadBoolean());
         else
             throw new OnlineException(protocol > Wire.Protocol ? "This game is older than the server. " + (EqTools.Packaged ? "Ask the host for the newest zip." : "Close it and start it with play.cmd to update.")
                 : "The server is older than this game. " + (EqTools.Packaged ? "The host has to update it with the newest zip." : "It has to be restarted with server.cmd to update."), final: true);
@@ -254,6 +266,7 @@ internal sealed partial class OnlineClient : Node
         // The day passes on the server's clock, however wrong this computer's is.
         ClockAhead = r.ReadDouble() - (GameClock.Exact - GameClock.Ahead);
         Expansion = r.ReadByte();
+        Recovery = RecoveryRates.Read(r);
         MayDebug = r.ReadBoolean();
         if (r.ReadShort(100) is { Length: > 0 } key) _key = key;
         _vouched = false;
@@ -362,6 +375,10 @@ internal sealed partial class OnlineClient : Node
                 var (dry, ended) = (r.ReadShort(), r.ReadDouble());
                 Game.Content.Weather.End(dry, ended);
                 RainEnded?.Invoke(dry, ended);
+                break;
+            case Msg.Recovery:
+                Recovery = RecoveryRates.Read(r);
+                RecoveryChanged?.Invoke(Recovery);
                 break;
             case Msg.Unlocked:
                 Expansion = r.ReadByte();
@@ -589,4 +606,8 @@ internal sealed class OnlineException(string message, bool final = false) : Exce
 {
     /// <summary>The server has said no, so trying again does not help.</summary>
     internal bool Final => final;
+    /// <summary>A server with another certificate than the remembered one.</summary>
+    internal bool Another { get; init; }
+    /// <summary>The server lets nobody make an account without its password.</summary>
+    internal bool AsksPassword { get; init; }
 }

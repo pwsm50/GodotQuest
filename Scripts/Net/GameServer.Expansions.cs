@@ -15,7 +15,7 @@ internal sealed partial class GameServer
     {
         bool IsCase(int n) => _cases.Any(c => c.Number == n);
         const string NoCase = "Somebody has already decided about that report.";
-        var page = new HostPage(PageState, new()
+        var choices = new Dictionary<string, (Func<int, bool>, string, Action<int>)>
         {
             ["/open"] = (n => n == Expansions.Clean(n), "There is no such expansion.", open => _due.Enqueue(() => Unlock(open))),
             ["/killing"] = (n => n >= 0 && n < KillingWords.Length, "There is no such rule.", rule => _due.Enqueue(() => AllowKilling(rule))),
@@ -24,7 +24,13 @@ internal sealed partial class GameServer
             ["/dismiss"] = (IsCase, NoCase, Decides("dismiss")), ["/warn"] = (IsCase, NoCase, Decides("warn")), ["/kick"] = (IsCase, NoCase, Decides("kick")),
             ["/undo"] = (n => _cases.Any(c => c.Number == n && c.CanUndo), NoCase, Decides("undo")), ["/ban"] = (IsCase, NoCase, Decides("ban")),
             ["/items"] = (n => n is 0 or 1, "That is neither yes nor no.", yes => _due.Enqueue(() => AllowTaking(yes == 1))),
-        }, ReportText);
+        };
+        for (int i = 0; i < RecoveryRates.Names.Length; i++)
+        {
+            int which = i;
+            choices["/recovery" + i] = (RecoveryRates.IsRate, $"Enter a whole number from {RecoveryRates.Least} to {RecoveryRates.Most}.", percent => _due.Enqueue(() => ChangeRecovery(RecoveryRates.Current.With(which, percent))));
+        }
+        var page = new HostPage(PageState, choices, new() { ["/password"] = (ServerStore.WhyNotJoinPassword, password => _due.Enqueue(() => AskNewPlayers(password))) }, ReportText);
         if (!page.Start(_store.Settings.Port + 1)) { GD.Print("The settings page could not be opened, because its ports are taken."); return; }
         _page = page;
         GD.Print($"Settings page, on this computer only: {page.Address}");
@@ -43,7 +49,8 @@ internal sealed partial class GameServer
             done.Wait(2000);
         }
         int open = Expansions.Open;
-        return JsonSerializer.Serialize(new { name = _store.Settings.Name, open, says = Expansions.Describe(open), expansions = Expansions.Names.Select((n, i) => new { name = n, about = Expansions.Brings[i] }), killing = KillingState(), cheating = CheatState() });
+        return JsonSerializer.Serialize(new { name = _store.Settings.Name, password = _store.Settings.JoinPassword, open, says = Expansions.Describe(open), expansions = Expansions.Names.Select((n, i) => new { name = n, about = Expansions.Brings[i] }), killing = KillingState(), cheating = CheatState(),
+            recovery = RecoveryRates.Names.Select((n, i) => new { name = n, percent = RecoveryRates.Current.At(i) }) });
     }
 
     private void SetExpansion(string arg)

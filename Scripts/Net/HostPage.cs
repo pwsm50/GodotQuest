@@ -12,7 +12,9 @@ namespace CampCheck.Net;
 /// </summary>
 /// <param name="report">The text of a report about cheating.</param>
 /// <param name="choices">What can be set, by the path of the request: which numbers there are, what to say to others, and what to do.</param>
-internal sealed class HostPage(Func<string> state, Dictionary<string, (Func<int, bool> Exists, string Problem, Action<int> Choose)> choices, Func<int, string?>? report = null) : IDisposable
+/// <param name="texts">What can be written, with what is wrong with it.</param>
+internal sealed class HostPage(Func<string> state, Dictionary<string, (Func<int, bool> Exists, string Problem, Action<int> Choose)> choices,
+    Dictionary<string, (Func<string, string?> Problem, Action<string> Write)>? texts = null, Func<int, string?>? report = null) : IDisposable
 {
     private const int MostTries = 20, MostBytes = 16384, Seconds = 5;
     private readonly CancellationTokenSource _end = new();
@@ -104,6 +106,14 @@ internal sealed class HostPage(Func<string> state, Dictionary<string, (Func<int,
                 catch (JsonException) { return ("400 Bad Request", plain, "That is not a number."); }
                 if (!choice.Exists(chosen)) return ("400 Bad Request", plain, choice.Problem);
                 choice.Choose(chosen);
+                return ("200 OK", "application/json", state());
+            case ["POST", var path, _] when texts != null && texts.TryGetValue(path, out var text):
+                if (!origin.Equals("http://" + host, StringComparison.OrdinalIgnoreCase)) return ("403 Forbidden", plain, "Use the page itself.");
+                string written;
+                try { written = (JsonSerializer.Deserialize<string>(body) ?? "").Trim(); }
+                catch (JsonException) { return ("400 Bad Request", plain, "That is not text."); }
+                if (text.Problem(written) is { } problem) return ("400 Bad Request", plain, problem);
+                text.Write(written);
                 return ("200 OK", "application/json", state());
             default: return ("404 Not Found", plain, "There is nothing here.");
         }

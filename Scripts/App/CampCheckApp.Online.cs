@@ -50,7 +50,7 @@ public abstract partial class CampCheckApp
         try { client = await OnlineClient.LogInAsync(this, form); }
         catch (OnlineException ex)
         {
-            if (page == _loginPage) page.Fail(ex.Message);
+            if (page == _loginPage) page.Fail(ex.Message, ex.Another, ex.AsksPassword);
             return;
         }
         catch (Exception ex)
@@ -67,6 +67,8 @@ public abstract partial class CampCheckApp
         GameClock.Ahead = client.ClockAhead;
         Expansions.Set(client.Expansion);
         client.Unlocked += Expansions.Set;
+        RecoveryRates.Set(client.Recovery);
+        client.RecoveryChanged += RecoveryRates.Set;
         client.Till = null;
         client.Lost += why => _lost = why;
         client.Ending += _ => { if (_session?.Gameplay != null && !_changingZone && !Entering) SaveNow(); };
@@ -91,6 +93,7 @@ public abstract partial class CampCheckApp
         GameClock.Ahead = 0;
         Weather.Forget();
         Expansions.Set(Expansions.Private);
+        RecoveryRates.Set(RecoveryRates.Private);
     }
 
     /// <summary>Tells the server that the character is in this zone now. The world is complete by then.</summary>

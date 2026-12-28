@@ -308,7 +308,7 @@ internal sealed partial class GameServer
             if (others.Count > 0) about.Add("Other reports about this account: " + string.Join(", ", others.TakeLast(20).Select(o => $"{o.Number} ({CaseBook.Title(o.Kind)}{(o.IsOpen ? "" : ", " + o.Outcome)})")));
             if (record is { Events.Count: > 0 }) { about.Add("What came before:"); about.AddRange(record.Events.Select(e => "  " + e)); }
         }, before, after);
-        if (record != null) Remember(guest, $"report {one.Number}: {CaseBook.Title(kind)}");
+        if (record != null && news) Remember(guest, $"report {one.Number}: {CaseBook.Title(kind)}");
         ShowCases();
         // The same thing over and over is counted on the report, but the host does not hear of it each time.
         if (!news && _told.TryGetValue(one.Number, out double last) && Now - last < NewsSeconds) return;

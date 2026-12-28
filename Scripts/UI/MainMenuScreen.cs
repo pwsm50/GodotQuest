@@ -92,7 +92,7 @@ public partial class MainMenuScreen : CanvasLayer
         if (_server != null) Txt(page, _server, 0, 306, 900, 44, 25, "d9b468", align: Center, bold: true);
         Btn(page, "Create Character", 230, 362, 440, 82, ShowCreation, true, 30);
         Btn(page, "Change Server", 120, 462, 210, 60, () => OnlineRequested?.Invoke(), size: 24);
-        Btn(page, "Expansions", 570, 462, 210, 60, () => ExpansionsRequested?.Invoke(), size: 24).Name = "Expansions";
+        Btn(page, "World Settings", 570, 462, 210, 60, () => ExpansionsRequested?.Invoke(), size: 24).Name = "Expansions";
         Btn(page, "Game Files", 345, 462, 210, 60, () => FilesRequested?.Invoke(), size: 24).Name = "GameFiles";
         return page;
     }

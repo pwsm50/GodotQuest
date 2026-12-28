@@ -2,9 +2,9 @@
 # Started by package.cmd, or: run.cmd package. docs/reference/packaging.md
 param(
     [Parameter(Mandatory)] [string]$Godot,
-    # Where players find the server, and the code that lets them make an account. Asked for when left out.
+    # Where players find the server, and its password if the host has set one. Asked for when left out.
     [string]$Address,
-    [string]$Code,
+    [string]$ServerPassword,
     [string]$ServerName,
     [string]$Output = "",
     [string]$MakeNsis = "",
@@ -30,15 +30,15 @@ function Fetch([string]$url, [string]$file) {
 $config = if ($onWindows) { Join-Path $env:APPDATA "CampCheck\server.txt" } else { Join-Path $Output "server.txt" }
 if (-not $PSBoundParameters.ContainsKey("Address")) {
     $known = @{}
-    if (Test-Path -LiteralPath $config) { Get-Content -LiteralPath $config | ForEach-Object { $a, $b = $_ -split '=', 2; if ($b) { $known[$a.Trim()] = $b.Trim() } } }
+    if (Test-Path -LiteralPath $config) { Get-Content -LiteralPath $config -Encoding UTF8 | ForEach-Object { $a, $b = $_ -split '=', 2; if ($b) { $known[$a.Trim()] = $b.Trim() } } }
     Write-Host "Players find your server without typing anything when you fill this in. Press Enter to keep what is in brackets."
     $Address = Read-Host "Address of your server, such as my-name.duckdns.org [$($known['address'])]"
     if (-not $Address) { $Address = $known['address'] }
     if ($Address) {
-        $Code = Read-Host "Server code, from the server's window [$($known['code'])]"
-        if (-not $Code) { $Code = $known['code'] }
         $ServerName = Read-Host "Name of the server [$($known['name'])]"
         if (-not $ServerName) { $ServerName = $known['name'] }
+        $ServerPassword = Read-Host "Server password. Only if you have set one; a - removes it [$($known['password'])]"
+        if ($ServerPassword -eq "-") { $ServerPassword = "" } elseif (-not $ServerPassword) { $ServerPassword = $known['password'] }
     }
 }
 
@@ -106,11 +106,12 @@ try { if (-not $zip.GetEntry("LICENSE")) { [System.IO.Compression.ZipFileExtensi
 New-Item -ItemType Directory -Path (Join-Path $stage "host") | Out-Null
 foreach ($file in "Host a server.cmd", "host.ps1") { Copy-Item -LiteralPath (Join-Path $root "tools/setup/$file") -Destination (Join-Path $stage "host") }
 if ($Address) {
-    $lines = "address = $Address", "code = $Code", "name = $ServerName"
-    Set-Content -LiteralPath (Join-Path $stage "server.txt") -Value $lines -Encoding ASCII
+    $lines = "address = $Address", "name = $ServerName"
+    if ($ServerPassword) { $lines += "password = $ServerPassword" }
+    Set-Content -LiteralPath (Join-Path $stage "server.txt") -Value $lines -Encoding UTF8
     # Kept outside the project, so that it can never reach GitHub.
     New-Item -ItemType Directory -Force -Path (Split-Path -Parent $config) | Out-Null
-    Set-Content -LiteralPath $config -Value $lines -Encoding ASCII
+    Set-Content -LiteralPath $config -Value $lines -Encoding UTF8
 }
 $commit = & git -C $root rev-parse --short HEAD
 $day = Get-Date -Format "yyyy-MM-dd-HHmm"
@@ -129,4 +130,4 @@ if (-not $KeepFolder) { Remove-Item -LiteralPath $stage -Recurse -Force }
 Get-ChildItem -LiteralPath $Output -Filter "EverQuest-Setup-*.exe" | Where-Object { $_.FullName -ne $setup } | Remove-Item -Force
 Write-Host ""
 Write-Host ("Done: {0} ({1:0} MB)" -f $setup, ((Get-Item -LiteralPath $setup).Length / 1MB)) -ForegroundColor Green
-if ($Address) { Write-Host "It knows your server $Address and its code, so give it only to people you want there." }
+if ($Address) { Write-Host "It knows your server $Address$(if ($ServerPassword) { " and its password" }), so give it only to people you want there." }

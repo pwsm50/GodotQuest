@@ -20,7 +20,7 @@ Horses came with Luclin. Whoever has a bridle clicks it in the pack and rides af
 
 - A mount runs at its own speed. Spirit of Wolf, bard songs, run speed abilities and snares do not change it. Roots and weight do.
 - It stays until it is sent away: click its icon among your effects.
-- Standing still and not attacking, a rider rests as if sitting, meditation included. Creatures do not take a rider for somebody sitting.
+- Standing still and not attacking, a rider gets health back as if sitting. Creatures do not take a rider for somebody sitting.
 - Food and drink last a third as long.
 - Mounts are for the outdoors, so not in dungeons, and not in Sanctus Seru. They leave at the zone line. In the Bazaar they are allowed.
 - They do not swim, and leave as soon as the rider would have to. Feign death and death end the ride too.

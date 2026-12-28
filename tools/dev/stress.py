@@ -128,7 +128,7 @@ class Test:
             probe.bind(("127.0.0.1", 0))
             self.port = probe.getsockname()[1]
         self.door = Relay(self.port, *map(float, args.net.split(","))).port if args.net else self.port
-        self.names, self.games, self.server, self.code = NAMES[:args.players], {}, None, ""
+        self.names, self.games, self.server = NAMES[:args.players], {}, None
         self.tokens, self.expected, self.problems = None, None, 0
         self.load = open(self.out / "load.csv", "w")
         self.load.write("minute,memory,cpu_percent,players_connected,longest_ms,round_ms,objects_mb,nodes\n")
@@ -152,10 +152,9 @@ class Test:
     def start_server(self):
         self.server = Program(self.godot("server") + ["--server", "--server-data", str(self.files), "--port", str(self.port), "--cache", self.args.cache, "--assets", self.args.assets],
             self.env(CAMPCHECK_USER_FOLDER=str(self.out / "server-user"), CAMP_CHECK_LOCAL_SERVER="1"), self.out / "server.log")
-        line = self.server.wait_for("Server code:", 60)
+        line = self.server.wait_for("Type help for commands", 60)
         if not line:
             raise SystemExit("The server did not start.")
-        self.code = line.split(":", 1)[1].strip()
 
     def start_game(self, name):
         folder = self.out / name
@@ -163,7 +162,7 @@ class Test:
         for order in ("pause", "quit", "report.json"):
             (folder / order).unlink(missing_ok=True)
         self.games[name] = Program(self.godot(name) + ["--self-test", "--cache", self.args.cache, "--assets", self.args.assets],
-            self.env(CAMP_CHECK_STRESS=f"{name};{folder};{self.door};{self.code};{self.args.zones}", CAMPCHECK_USER_FOLDER=str(self.out / (name + "-user"))), self.out / f"{name}.log")
+            self.env(CAMP_CHECK_STRESS=f"{name};{folder};{self.door};{self.args.zones}", CAMPCHECK_USER_FOLDER=str(self.out / (name + "-user"))), self.out / f"{name}.log")
 
     def order(self, what, on=True):
         for name in self.names:
