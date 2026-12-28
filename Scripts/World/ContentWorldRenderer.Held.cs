@@ -46,7 +46,7 @@ public partial class ContentWorldRenderer
     internal void Dress(SpawnedNpc npc)
     {
         if (!_actors.TryGetValue(npc.Id, out var actor)) return;
-        actor.Label.Text = BuildLabelText(npc);
+        Write(actor.Label, npc);
         if (npc.Gear is not { } gear || actor.Wears == gear) return;
         actor.Wears = gear;
         (actor.Armor ??= new ArmorTextures()).Apply(actor.Model, gear.At, gear.Face);

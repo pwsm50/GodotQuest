@@ -36,7 +36,7 @@ internal sealed class Account
 }
 
 /// <summary>Everything the server keeps on its disk: settings, accounts and characters.</summary>
-internal sealed class ServerStore
+internal sealed partial class ServerStore
 {
     private const int Rounds = 210_000;
     private const int CharactersEach = 12;
@@ -58,6 +58,7 @@ internal sealed class ServerStore
         if (Settings.Secret.Length != Wire.SecretLetters) NewSecret();
         else Put("server", Settings);
         foreach (var account in Load<List<Account>>("accounts") ?? []) _accounts[account.Name] = account;
+        _guilds = Load<List<Guild>>("guilds") ?? [];
         foreach (var save in CharacterSave.Read(CharacterFolder).Where(s => s.World == Settings.World)) _characters[save.Id] = save;
     }
 
@@ -152,6 +153,7 @@ internal sealed class ServerStore
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return "The server could not delete the character: " + ex.Message; }
         account.Characters.Remove(id);
         _characters.Remove(id);
+        LeaveGuild(id);
         PutAccounts();
         return null;
     }
