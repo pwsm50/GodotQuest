@@ -173,7 +173,7 @@ public partial class ContentWorldRenderer : Node3D
 
     private static string BuildLabelText(SpawnedNpc npc)
     {
-        if (npc.IsPlayer) return npc.Title == "" ? npc.Name : $"{npc.Name}\n<{npc.Title}>";
+        if (npc.IsPlayer) return npc.Name + (npc.Trades ? "  (Trader)" : "") + (npc.Title == "" ? "" : $"\n<{npc.Title}>");
         if (npc.Def.IsAttackable)
             return $"{(npc.LootSeed == SpawnedNpc.NoLoot ? "Shadow of " : "")}{npc.Name}  [Lv {npc.Def.Level}]  {Math.Max(0, npc.CurrentHp)}/{npc.MaxHp}";
         string role = npc.Def.Kind switch

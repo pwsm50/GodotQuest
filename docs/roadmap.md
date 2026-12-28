@@ -21,10 +21,10 @@ What EverQuest had, what this game has, and what is left to build. Written 2026-
 | Player combat | Melee, spells, stacking, resists, fizzles, resting | Skills start at their cap, no training. [Melee rules](reference/melee.md) |
 | Classes | 14 playable races, 15 classes, over 2,100 class spells to level 65 | Pets get bodies and orders now. [Class skills](reference/class-skills.md) and [alternate advancement](reference/alternate-advancement.md) work |
 | Death | Items stay on a corpse, experience debt, bind points, resurrection, consent, falls and drowning | Little |
-| Items | About 26,900 items, loot, merchants, effects, bags | Few item rules enforced |
+| Items | About 26,900 items, loot, merchants, effects, bags | Some clicks do nothing |
 | Quests and factions | 5,548 quest scripts and 508 factions through Planes of Power | Nobody has played the scripted battles |
 | Tradeskills | Crafting window, stations, kits, foraging and fishing | Not played on screen |
-| Other people | Shared creatures, doors, quests, loot, groups, one raid, guilds, duels, trading, resurrection, gear and pets of others | Not tried on two computers |
+| Other people | Shared creatures, doors, quests, loot, groups, one raid, guilds, duels, trading, resurrection, gear and pets of others, test players | Not tried on two computers |
 | World feel | Day and night, weather, zone moods, water, lava, fires that light the dark, zone music and ambience | Some lamps of the later zones are missing |
 
 ## Not gaps: Paul's choices
@@ -73,7 +73,6 @@ Do not "fix" these.
 | --- | --- | --- | --- | --- |
 | **Resurrection sickness.** See [experience and death](reference/experience-and-death.md). | missing | S | Classic | None |
 | **Camping out.** `/camp` is instant. EverQuest made you sit for 30 seconds. | stand-in | S | Classic | None |
-| **Autorun and `/follow`.** | missing | S | Classic | None |
 
 ## 4. Creatures and zones
 
@@ -91,7 +90,6 @@ Do not "fix" these.
 
 | Gap | State | Size | From | Depends on |
 | --- | --- | --- | --- | --- |
-| **Item rules.** Lore, No Rent, race and deity limits are not enforced. | missing | S | Classic | None |
 | **Merchants that keep what you sell** and run out of limited goods. | missing | S | Classic | None |
 | **Books and notes** cannot be read. | missing | S | Classic | The texts |
 | **Bane damage and focus effects** of range, reagents and resistance do nothing. | missing | S | Velious on | None |
@@ -104,7 +102,7 @@ Do not "fix" these.
 | **Quests that need crafted, foraged or fished items.** Crafting works now. Check again which turn-ins are still blocked. | partial | S | Classic | None |
 | **Scripted battles.** Nobody joins, so larger events may stall. See [quests](reference/quests.md#known-gaps). | partial | M | Classic | None |
 | **Scripts that change a creature's race or looks.** | missing | S | Classic | None |
-| **Raids playable by one person.** Test players fill a raid, but not on a server. How well they beat each boss is not known. | partial | M | Classic | On-screen tests |
+| **Raids playable by one person.** Test players fill a raid, also on a server. How well they beat each boss is not known. | partial | M | Classic | On-screen tests |
 | **Epic weapons.** The scripts and the zones are in. Nobody has done one from start to end. | partial | M | Kunark | On-screen tests |
 | **The wars of Velious** come only from scripts that nobody has tested. The [Plane of Time](reference/plane-of-time.md) passes its check, but nobody has fought it. | partial | M | Velious on | On-screen tests |
 
@@ -114,7 +112,7 @@ Do not "fix" these.
 | --- | --- | --- | --- | --- |
 | **Missing objects in later zones.** About 5,900 lamps, torches and braziers of Luclin and the Planes of Power, and some other objects, are left out when the zones are prepared. See [fire](reference/fire.md). | partial | M | Luclin on | The extractor |
 | **Carried light.** Lightstones and similar items give no light. Torches do. | missing | S | Classic | None |
-| **Everyday commands.** `/pet`, `/follow`, `/split`, `/inspect`, `/played`, `/surname`, `/yell` and social emotes such as `/wave`. | missing | M | Classic | Pets for `/pet` |
+| **Everyday commands.** `/split`, `/inspect` and social emotes work, see [social](reference/social.md). `/played`, `/surname` and `/yell` are missing. | partial | S | Classic | Pets for `/pet` |
 
 ## 8. Online play
 
@@ -125,9 +123,8 @@ Done: the headless server, accounts, the server list, shared creatures, doors, c
 | Gap | State | Size | Depends on |
 | --- | --- | --- | --- |
 | **A first evening on two computers.** The setup file and the hosting script were tried on one PC. Joining from another computer, the router, the firewall rule and starting with Windows were not. | in progress | S | Paul's laptop |
-| **Test players on a server.** They only work in the private world. | in progress | L | None |
 | **More than one raid at a time.** | missing | S | None |
-| **Friends, ignore, away, looking for group and zone chat.** | missing | S | None |
+| **Away, looking for group and zone chat.** Friends and ignoring work. | partial | S | None |
 | **Player killing** through the Priest of Discord. Duels work. | missing | M | None |
 | **Languages.** Everyone understands everything. | missing | S | None |
 | **Server list with status**, reconnecting after a drop, ban. | missing | S | None |
@@ -139,7 +136,7 @@ Zones, travel, races, levels, spells, recipes, merchants, creatures, loot and qu
 | Expansion | Still missing | Size |
 | --- | --- | --- |
 | Kunark | The ships of the later zones are being built. Veksar has no creatures in any source | S |
-| Luclin | Player traders in the Bazaar are in progress. Beastlord creatures fight as shamans, and Vah Shir show no armor | L |
+| Luclin | Beastlord creatures fight as shamans, and Vah Shir show no armor | S |
 | Planes of Power | The Plane of War never opened and has no creatures | S |
 
 ## Paul's decisions
@@ -155,14 +152,15 @@ Made on 2026-12-27.
 
 ## Order to v1
 
-Being built now: pets and charm, pathfinding, sailing ships, Bazaar traders, and test players on a server. What nobody has started follows in the order Claude proposes. Paul has not ranked it.
+Being built now: pets and charm, pathfinding and sailing ships. What nobody has started follows in the order Claude proposes. Paul has not ranked it.
 
 1. **Play it.** A first evening on two computers, then zones, raids, quests, crafting and epics on screen. Fix what breaks.
 2. **Skills and spells to learn.** Skills that start low and rise, training with guild masters, specialization, scribing scrolls, reagents.
-3. **Items with rules.** Lore, No Rent, race and deity, items on hotbars, merchants that keep goods, books.
+3. **Items with rules.** Items on hotbars, merchants that keep goods, books.
 4. **Living creatures.** Healing after a fight, bard songs, gating and invisibility, riding lifts, scripted battles with everyone taking part.
 5. **Everyday comfort.** Commands, social emotes, friends and ignore, autorun and follow, server status and reconnecting.
 6. **The rest.** Player killing, languages, several raids, resurrection sickness and the small rows above.
+5. **Everyday comfort.** The remaining commands, button sounds, server status and reconnecting.
 
 **Rule for all steps:** follow the rules for new code in [online-play.md](online-play.md), so that a server can run it without a screen.
 

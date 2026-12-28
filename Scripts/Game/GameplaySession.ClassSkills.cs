@@ -125,7 +125,7 @@ public partial class GameplaySession
     {
         if (copper <= 0 && item == "") { ShowMessage($"{npc.Name} has nothing worth taking."); return; }
         if (copper > 0) Combat.AddCoins(copper);
-        if (item != "") Character.Inventory.Grant(item);
+        if (item != "" && !Character.Inventory.Grant(item)) { ShowMessage(ItemDatabase.Get(item)!.AlreadyOwned); return; }
         ShowMessage($"You steal {(item != "" ? ItemDatabase.Get(item)?.Name ?? item : Currency.Format(copper))} from {npc.Name}.");
         Sheet.UpdateBag();
         WorldChanged?.Invoke();

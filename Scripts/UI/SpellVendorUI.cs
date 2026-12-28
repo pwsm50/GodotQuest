@@ -344,7 +344,7 @@ public partial class SpellVendorUI : CanvasLayer
     /// <summary>Why a scroll among the goods cannot be bought, or null for everything that can.</summary>
     private string? Refusal(Offer offer)
     {
-        if (!offer.IsScroll) return null;
+        if (!offer.IsScroll) return _character.Inventory.Refuses(offer.Item.Id) ? "You have one" : null;
         if (offer.Teaches.Count == 0) return "Not in the game yet";
         string own = AbilityDatabase.NormalizeClass(_character.Class.ToString());
         return offer.Teaches.FirstOrDefault(a => a.ClassName == own) is { } known
@@ -433,7 +433,7 @@ public partial class SpellVendorUI : CanvasLayer
             SetFeedback($"You cannot afford {(count > 1 ? count + " " : "")}{offer.Item.Name} ({FormatCoins((int)Math.Min(int.MaxValue, (long)price * count))}).");
             return false;
         }
-        int bought = count - _character.Inventory.Store(offer.Item.Id, count);
+        int bought = count - _character.Inventory.Gain(offer.Item.Id, count);
         if (bought == 0)
         {
             SetFeedback("Your inventory is full.");

@@ -49,7 +49,6 @@ Items cast their spell when used, weapons proc in combat, and worn effects last 
 - See Invisible only shows as a buff, because the game has no invisible creatures.
 - The tree illusion uses the treant, because trees are not creature models. An illusion whose model is missing keeps the old body. Skeletons and elementals show no armor.
 - Items cannot be put on the hotbar.
-- Race limits are shown and not enforced.
 
 ## Checks
 

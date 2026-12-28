@@ -9,6 +9,23 @@ public static class Currency
         int[] values=[n%10,n/10%10,n/100%10,n/1000];
         return string.Join("  ",values.Select((v,i)=>wallet || v>0 || (n==0 && i==0) ? $"{v:N0}{units[i]}" : "").Where(s=>s.Length>0));
     }
+
+    /// <summary>Reads coins as people type them: "12p 5s", or "12" for platinum. Null when it is no amount.</summary>
+    internal static int? Read(string text)
+    {
+        long sum=0,number=-1;
+        foreach(char c in text.Trim().ToLowerInvariant()+" ")
+        {
+            if(char.IsAsciiDigit(c)) { number=Math.Max(0,number)*10+(c-'0'); if(number>int.MaxValue) return null; continue; }
+            if(c is ' ' or ',') continue;
+            int worth=c switch { 'p'=>1000,'g'=>100,'s'=>10,'c'=>1,_=>0 };
+            if(worth==0 || number<0) return null;
+            sum+=number*worth;
+            number=-1;
+        }
+        if(number>=0) sum+=number*1000;
+        return sum<=int.MaxValue ? (int)sum : null;
+    }
 }
 
 /// <summary>Where a container's own window sits. Travels with the container and its save record.</summary>
@@ -41,7 +58,7 @@ public sealed class InventoryItem
     }
 }
 
-public sealed class Inventory
+public sealed partial class Inventory
 {
     public InventoryItem Root {get;set;}=new(){Slots=new InventoryItem?[12]};
     // Legacy saves and guaranteed quest rewards may exceed the available space.
@@ -53,6 +70,8 @@ public sealed class Inventory
     internal bool Sealed;
     /// <summary>The bank while its window is open. Null otherwise, so nothing reaches in from elsewhere.</summary>
     internal Vault? Vault;
+    /// <summary>What the owner has besides this, which counts for Lore items: worn and in the bank.</summary>
+    internal Func<IEnumerable<string>>? Elsewhere;
     internal IEnumerable<string> AllIds()=>Root.Contents().SelectMany(x=>Enumerable.Repeat(x.Id,x.Count)).Concat(Overflow);
 
     internal void OpenOffer(int places) => (Offer,OfferCopper,Sealed)=(new(){Slots=new InventoryItem?[places]},0,false);
@@ -97,6 +116,49 @@ public sealed class Inventory
         return Depth(Root,container);
     }
 
+    /// <summary>A Lore item that the owner has already, so that no other one can come in.</summary>
+    internal bool Refuses(string id)=>ItemDatabase.Get(id) is {IsLore:true} item && Owns(item);
+    private bool Owns(ItemDef item)=>AllIds().Concat(Offer?.Contents().Select(x=>x.Id)??[]).Concat(Elsewhere?.Invoke()??[])
+        .Any(id=>ItemDatabase.Get(id) is {} held && held.IsSameAs(item));
+    /// <summary>Of a Lore item only one can come in, and none when the owner has it already.</summary>
+    private int Allowed(string id,int quantity)=>ItemDatabase.Get(id) is not {IsLore:true} item ? quantity : Owns(item) ? 0 : Math.Min(1,quantity);
+
+    /// <summary>Stores new items and returns how many did not come in. <see cref="Store"/> is for things that the owner had before.</summary>
+    internal int Gain(string id,int quantity=1,int used=0)
+    {
+        int allowed=Allowed(id,quantity);
+        return allowed<=0 ? quantity : quantity-allowed+Store(id,allowed,used);
+    }
+
+    /// <summary>Like <see cref="Gain"/>, into one chosen slot.</summary>
+    internal int GainAt(InventoryItem to,int dest,string id,int quantity=1,int used=0)
+    {
+        int allowed=Allowed(id,quantity);
+        return allowed<=0 ? quantity : quantity-allowed+StoreAt(to,dest,id,allowed,used);
+    }
+
+    /// <summary>Clears out what does not last. What was in a bag of that kind stays.</summary>
+    internal void Expire()
+    {
+        var left=new List<InventoryItem>();
+        Clear(Root,left);
+        foreach(var item in left) Receive(item);
+        Overflow.RemoveAll(IsFleeting);
+    }
+
+    internal static bool IsFleeting(string id)=>ItemDatabase.Get(id)?.IsNoRent==true;
+    internal static void Clear(InventoryItem container,List<InventoryItem> left)
+    {
+        for(int i=0;i<container.Slots.Length;i++)
+        {
+            if(container.Slots[i] is not {} item) continue;
+            Clear(item,left);
+            if(!IsFleeting(item.Id)) continue;
+            left.AddRange(item.Slots.OfType<InventoryItem>());
+            container.Slots[i]=null;
+        }
+    }
+
     internal int Store(string id,int quantity=1,int used=0)
     {
         var def=ItemDatabase.Get(id);
@@ -139,7 +201,7 @@ public sealed class Inventory
     /// <summary>Moves part of a stack into an empty slot, or onto a stack of the same item.</summary>
     internal bool Split(InventoryItem from,int index,InventoryItem to,int dest,int count)
     {
-        if(from.Slots[index] is not {} stack || count<1 || count>=stack.Count || to.Slots[dest]==stack || Sealed && InOffer(from)) return false;
+        if(from.Slots[index] is not {} stack || count<1 || count>=stack.Count || to.Slots[dest]==stack || Sealed && InOffer(from) || IsLocked(from,index)) return false;
         int moved=count-StoreAt(to,dest,stack.Id,count);
         stack.Count-=moved;
         return moved>0;
@@ -162,14 +224,22 @@ public sealed class Inventory
         foreach(var bag in Containers(Root,0))
             for(int i=0;i<bag.Slots.Length;i++)
             {
-                if(bag.Slots[i] is not {} stack || stack.Id!=id) continue;
+                if(bag.Slots[i] is not {} stack || stack.Id!=id || IsLocked(bag,i)) continue;
                 if(--stack.Count<=0) bag.Slots[i]=null;
                 return true;
             }
         return Overflow.Remove(id);
     }
 
-    internal void Grant(string id) { if(Store(id)>0) Overflow.Add(id); }
+    /// <summary>A new item, which waits for a free slot when there is none. False when it is a Lore item that the owner has.</summary>
+    internal bool Grant(string id)
+    {
+        if(Refuses(id)) return false;
+        Keep(id);
+        return true;
+    }
+    /// <summary>Gives back something that the owner had before.</summary>
+    internal void Keep(string id) { if(Store(id)>0) Overflow.Add(id); }
     internal void Recover() => Overflow.RemoveAll(id=>Store(id)==0);
 
     private static int Height(InventoryItem item)=>1+item.Slots.OfType<InventoryItem>().Select(Height).DefaultIfEmpty().Max();
@@ -188,6 +258,7 @@ public sealed class Inventory
         if(a==null || a==b || a==to || a.Contents().Contains(to) ||
             b!=null && (b==from || b.Contents().Contains(from))) return false;
         if(Sealed && (InOffer(from) || InOffer(to)) || LeavesOwner(to) && IsBound(a) || b!=null && LeavesOwner(from) && IsBound(b)) return false;
+        if(IsLocked(from,index) || IsLocked(to,dest)) return false;
         if(Level(from)<0 || Level(to)<0) return false;
         if(Level(to)+Height(a)>10 || b!=null && Level(from)+Height(b)>10) return false;
         if(b?.Id==a.Id && ItemDatabase.Get(a.Id) is {StackLimit:>1} def)

@@ -65,7 +65,7 @@ public partial class GameplaySession
     {
         if (_talk is { } talk)
         {
-            foreach (int item in talk.Items ?? []) Character.Inventory.Grant(ItemId(item));
+            foreach (int item in talk.Items ?? []) Character.Inventory.Keep(ItemId(item));
             if (talk.Copper > 0) Combat.AddCoins(talk.Copper);
         }
         _talk = null;
@@ -129,8 +129,8 @@ public partial class GameplaySession
             case Deed.Memory: if (JsonSerializer.Deserialize<QuestMemory>(r.ReadString()) is { } memory) QuestRecord.Memory = memory; break;
             case Deed.Found:
                 int item = r.ReadInt32();
-                Character.Inventory.Grant(ItemId(item));
-                Say(ChatKind.Loot, $"You pick up {QuestRecord.NameOf(item)}.");
+                bool isNew = Character.Inventory.Grant(ItemId(item));
+                Say(ChatKind.Loot, isNew ? $"You pick up {QuestRecord.NameOf(item)}." : ItemDatabase.Get(ItemId(item))!.AlreadyOwned);
                 Sheet.UpdateBag();
                 Journal.Refresh();
                 WorldChanged?.Invoke();

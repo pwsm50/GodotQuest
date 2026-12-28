@@ -118,8 +118,13 @@ public sealed class CharacterSave
     public Dictionary<string,float> Cooldowns { get; set; } = new();
     /// <summary>When the cooldowns were noted, in seconds since 1970. They go on while nobody plays. Missing in older saves.</summary>
     public long? CooldownsAt { get; set; }
+    /// <summary>No Rent items are gone when their owner has been away for longer than this, as in EverQuest.</summary>
+    internal const int NoRentSeconds = 30 * 60;
     /// <summary>Alternate advancement. Missing in older saves.</summary>
     public AlternateSave? Alternate { get; set; }
+    /// <summary>Names of other players. Missing in older saves.</summary>
+    public string[]? Friends { get; set; }
+    public string[]? Ignored { get; set; }
     /// <summary>A pet that was sent away for a while. Missing in older saves.</summary>
     public PetState? Suspended { get; set; }
 
@@ -155,6 +160,7 @@ public sealed class CharacterSave
         CooldownsAt = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
         Alternate = c.Alternate.Snapshot();
         Suspended = game.Combat.SuspendedPet;
+        (Friends, Ignored) = (game.Social.Friends.ToArray(), game.Social.Ignored.ToArray());
         Pack = c.Inventory;
         Bag = Pack.AllIds().ToArray();
         Bank = c.Vault.Stamped();
@@ -196,13 +202,16 @@ public sealed class CharacterSave
         (g.OtherHotbars,g.OtherMelody) = (OtherHotbars ?? [],OtherMelody ?? []);
         g.Factions.Restore(Factions);
         g.RestoreQuests(QuestRecord);
+        g.Social.Restore(Friends, Ignored);
         g.Combat.AddCoins(Copper);
         g.Combat.AddCoins(g.Character.Inventory.ReturnOffer());
+        g.Combat.AddCoins(g.Character.Inventory.ReturnPledge());
         yield return "quests";
         g.Loot.Restore(ZoneLoot.GetValueOrDefault(world.ZoneCode)??[],LootRules);
         g.Graves.Restore(Corpses);
         yield return "corpses";
         long passed = CooldownsAt is { } noted ? Math.Max(0, DateTimeOffset.UtcNow.ToUnixTimeSeconds() - noted) : 0;
+        if (passed > NoRentSeconds) g.Character.Expire();
         g.Combat.RestoreCompanionAndCooldowns(Pet,Cooldowns.ToDictionary(c=>c.Key,c=>c.Value - passed));
         g.Combat.SuspendedPet = Suspended;
         g.Content.Quests.Restore(g.Content.Zone, this);
