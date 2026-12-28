@@ -31,6 +31,12 @@ internal sealed class Account
     public string Salt { get; set; } = "";
     public string Hash { get; set; } = "";
     public int Rounds { get; set; }
+    /// <summary>The digest of the key that lets the game of the last login come back after a lost connection.</summary>
+    public string Session { get; set; } = "";
+    public bool Banned { get; set; }
+    public string BanReason { get; set; } = "";
+    /// <summary>Where the last login came from. Whoever is banned makes no new account from there.</summary>
+    public string Address { get; set; } = "";
     /// <summary>Ids of their characters.</summary>
     public List<string> Characters { get; set; } = [];
 }
@@ -122,9 +128,38 @@ internal sealed partial class ServerStore
     internal void ChangePassword(Account account, string password)
     {
         var fresh = Make(account.Name, password);
-        (account.Salt, account.Hash, account.Rounds) = (fresh.Salt, fresh.Hash, fresh.Rounds);
+        (account.Salt, account.Hash, account.Rounds, account.Session) = (fresh.Salt, fresh.Hash, fresh.Rounds, "");
         PutAccounts();
     }
+
+    private static string DigestOf(string key) => Convert.ToHexString(SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(key)));
+
+    /// <summary>A login. Returns the key with which the same game may come back without the password, until somebody logs in again.</summary>
+    internal string Begin(Account account, string address)
+    {
+        string key = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
+        (account.Session, account.Address) = (DigestOf(key), address);
+        PutAccounts();
+        return key;
+    }
+
+    internal Account? ByKey(string key)
+    {
+        string digest = DigestOf(key);
+        return _accounts.Values.FirstOrDefault(a => a.Session.Length > 0 && CryptographicOperations.FixedTimeEquals(System.Text.Encoding.ASCII.GetBytes(a.Session), System.Text.Encoding.ASCII.GetBytes(digest)));
+    }
+
+    internal void Ban(Account account, bool banned, string reason = "")
+    {
+        (account.Banned, account.BanReason, account.Session) = (banned, reason, "");
+        PutAccounts();
+    }
+
+    /// <summary>A home network looks like one address, and so does everybody behind a provider that shares them.</summary>
+    internal bool IsBanned(string address) => !FrontDoor.IsShared(address) && _accounts.Values.Any(a => a.Banned && a.Address == address);
+
+    /// <summary>The account of that name, or of the character of that name.</summary>
+    internal Account? Owner(string name) => Find(name) ?? _accounts.Values.FirstOrDefault(a => Of(a).Any(c => c.Draft.Name.Equals(name, StringComparison.OrdinalIgnoreCase)));
 
     private void PutAccounts() => Put("accounts", _accounts.Values.ToList());
 

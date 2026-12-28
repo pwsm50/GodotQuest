@@ -1,5 +1,12 @@
 # EverQuest changelog
 
+## Unreleased — Reconnecting, bans and several raids
+
+- When the connection to a server breaks off, the game finds its way back by itself. You are where you were, and your group and raid have waited.
+- The server list shows how many are playing, or that a server is offline.
+- The host can ban players (`ban`, `unban`, `bans`).
+- Several raids can run on one server at the same time.
+
 ## Unreleased — Quicker landing from a fall
 
 - The falling pose fades out in 0.12 s after touching down, instead of 0.25 s. Landing from a jump is unchanged.

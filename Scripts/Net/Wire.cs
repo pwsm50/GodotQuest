@@ -8,7 +8,7 @@ namespace CampCheck.Net;
 internal enum Msg : byte
 {
     // Both ways, or the opening.
-    Hello = 1, Welcome, Login, LoggedIn, Refused,
+    Hello = 1, Welcome, Login, LoggedIn, Refused, Resume,
     // Characters.
     Enter = 10, Entered, Leave, Save, Saved, Kicked, Delete, Deleted,
     // Other players.
@@ -42,7 +42,7 @@ internal enum Msg : byte
 internal static class Wire
 {
     /// <summary>Raise this whenever a message changes. Game and server have to agree on it.</summary>
-    internal const int Protocol = 24;
+    internal const int Protocol = 25;
     internal const int DefaultPort = 27960;
     internal const uint Magic = 0x43435145;
     /// <summary>The certificate carries this name, whatever the address of the server.</summary>
@@ -54,6 +54,8 @@ internal static class Wire
     /// <summary>The largest character, unpacked.</summary>
     internal const int MaxText = 16 * 1024 * 1024;
     internal const int MaxChat = 400;
+    /// <summary>Goes with the end of a connection that the player wanted. Without it the server waits for them to come back.</summary>
+    internal const int Goodbye = 1;
 
     internal static byte[] Pack(Msg kind, Action<BinaryWriter>? body = null)
     {
