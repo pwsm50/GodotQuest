@@ -7,6 +7,10 @@
 - 27 merchants who had no shop have one. 12 of 3,274 quest trades still want something without a source, 21 before.
 - Handing in several equal scrolls where a quest wants different ones no longer loses them.
 - See [quests](docs/reference/quests.md#copies-and-profit).
+## Unreleased — Test players and a hammer that stops them
+
+- Test paladins and clerics no longer pick the Divine Hammer of Consternation, which makes its wearer invulnerable and unable to fight. A test paladin in the best gear of level 60 now does six times the damage.
+- Every class was measured alone and in groups from level 1 to 65. See [class and fight balance](docs/reference/balance.md).
 
 ## Unreleased — High spells in the book, weather and night sounds
 

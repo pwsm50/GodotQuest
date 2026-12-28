@@ -878,6 +878,19 @@ public abstract partial class CampCheckApp : Node3D
                 catch (Exception e) { GD.Print("BOTS failed "+e); Leave(1); }
                 return;
             }
+            string balance = OS.GetEnvironment("CAMP_CHECK_BALANCE_ONLY");
+            if (balance != "")
+            {
+                await StartWorldAsync(opts,false,CreateDefaultDraft(),"gfaydark",null,"Balance checks");
+                if (_session?.Gameplay is not {} balanceGame) { Leave(1); return; }
+                await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
+                DeathChecks.StandOnGround(_session);
+                BotFightChecks.StandInTheOpen(_session);
+                balanceGame.TickForTest(1,10);
+                try { Leave(BalanceChecks.Run(balanceGame,balance) ? 0 : 1); }
+                catch (Exception e) { GD.Print("BALANCE failed "+e); Leave(1); }
+                return;
+            }
             string services = OS.GetEnvironment("CAMP_CHECK_SERVICES");
             if (services != "")
             {

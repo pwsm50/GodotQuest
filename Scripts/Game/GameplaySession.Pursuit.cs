@@ -116,7 +116,7 @@ public partial class GameplaySession
     private static Vector3 At(SpawnedNpc npc) => new(npc.WorldX, npc.WorldY, npc.WorldZ);
     private static float Planar(Vector3 a, Vector3 b) => new Vector2(a.X - b.X, a.Z - b.Z).Length();
 
-    private void Place(SpawnedNpc npc, Vector3 p)
+    internal void Place(SpawnedNpc npc, Vector3 p)
     {
         npc.WorldX = p.X; npc.WorldY = p.Y; npc.WorldZ = p.Z;
         npc.OffsetX = p.X - Content.OriginX;
