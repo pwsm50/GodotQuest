@@ -10,7 +10,7 @@ namespace CampCheck.World;
 /// </summary>
 internal sealed partial class FireLights : Node3D
 {
-    private const float Together = 3f, FadeFrom = 55f, FadeOver = 25f, Often = 1f / 30f, Appear = .6f, Behind = 30f;
+    private const float Together = 1f, FadeFrom = 55f, FadeOver = 25f, Often = 1f / 30f, Appear = .6f, Behind = 30f;
     /// <summary>Lights that count at once, the nearest in view. Mistmoore has 130 fires within reach, and each costs time where it shines.</summary>
     private const int Most = 28;
 
@@ -22,7 +22,7 @@ internal sealed partial class FireLights : Node3D
         internal readonly Vector3 At = light.Position;
         internal readonly float Energy = energy, Phase = phase, Reach = light.OmniRange;
         internal float Shown, Away;
-        internal bool InView, Hidden;
+        internal bool InView, Enters, Hidden;
     }
 
     private readonly List<Lamp> _lights = new();
@@ -115,8 +115,7 @@ internal sealed partial class FireLights : Node3D
             var to = lamp.At - eye;
             float depth = ahead.Dot(to), aside = (to - ahead * depth).Length();
             bool seen = depth > -lamp.Reach && aside < Math.Max(0f, depth) * wide + lamp.Reach * Mathf.Sqrt(1f + wide * wide);
-            // One that comes into view with a turn of the camera has been burning all along.
-            if (seen && !lamp.InView) lamp.Shown = 1f;
+            lamp.Enters = seen && !lamp.InView;
             // A fire behind a wall gives way to those in the same room, but can still light a doorway.
             (lamp.InView, lamp.Away) = (seen, to.Length() - (lamp.Hidden ? 0f : Behind));
         }
@@ -126,7 +125,9 @@ internal sealed partial class FireLights : Node3D
         _first = false;
         foreach (var lamp in _lights)
         {
-            lamp.Shown = Mathf.MoveToward(lamp.Shown, lamp.Away < last && lamp.Away < FadeFrom + FadeOver ? 1f : 0f, step);
+            float goal = lamp.Away < last && lamp.Away < FadeFrom + FadeOver ? 1f : 0f;
+            // One that comes into view with a turn of the camera has been burning all along.
+            lamp.Shown = lamp.Enters ? goal : Mathf.MoveToward(lamp.Shown, goal, step);
             // Hidden lights leave the renderer's lists.
             bool seen = lamp.InView && lamp.Shown > 0f;
             if (lamp.Light.Visible != seen) lamp.Light.Visible = seen;
