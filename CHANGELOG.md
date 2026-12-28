@@ -1,5 +1,12 @@
 # EverQuest changelog
 
+## Unreleased — Faster race switching
+
+- Another race on the create screen appears much sooner. All races are made ready in the background while you are at character select, and stay ready while you create a character.
+- A race you click before it is ready goes to the front of the line.
+- The area around a new character is smaller, with the mist closing at 46 m instead of 60 m. The game keeps these areas on disk, so only the first visit ever to a zone has to cut them.
+- Entering the world lets go of all of this again. Quitting while races load does not wait for them.
+
 ## Unreleased — Free spells and songs up to level 20
 
 - Every class learns its spells and songs by itself up to and including level 20. From level 21 on they come from scrolls, as before.

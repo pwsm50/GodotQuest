@@ -23,7 +23,7 @@ public abstract partial class CampCheckApp
     private const float SwingSeconds = 2.4f;
 
     // Clicking through the races quickly loads only the zone of the last one.
-    private const double ChoiceSettles = .14;
+    private const double ChoiceSettles = .04;
 
     /// <summary>Who stands on the stage: a saved character, or one who is being made.</summary>
     private sealed class Role(CharacterSave? save, CharacterDraft draft, Outfit outfit = Outfit.Newcomer)
@@ -50,6 +50,7 @@ public abstract partial class CampCheckApp
     internal CharacterShot? Shot => _shot;
     internal WorldSession? World => _session;
     internal WorldSession? Stage => _stage;
+    internal StageLibrary? Library => _library;
     internal IReadOnlyList<WorldSession> Stages => _stages;
 
     internal void StopSaving()
@@ -74,6 +75,8 @@ public abstract partial class CampCheckApp
             foreach (var stage in _stages) stage.StopWarming();
             _stage?.StopWarming();
             EngineWork.Stop();
+            // The window keeps its last picture. What is drawn no longer matters, and the loading ends sooner without it.
+            RenderingServer.RenderLoopEnabled = false;
             var clock = Stopwatch.StartNew();
             // One piece of loading may start the next in the frame after.
             for (int quiet = 0; quiet < 4 && clock.Elapsed.TotalSeconds < 15; quiet++)
@@ -81,6 +84,7 @@ public abstract partial class CampCheckApp
                 await Frame();
                 if (!EngineWork.Idle || !_writing.IsCompleted) quiet = -1;
             }
+            if (WindowSetup.IsCheck) GD.Print($"QUIT waited {clock.ElapsedMilliseconds} ms for loading, {(EngineWork.Idle ? "all of it over" : "some still going")}");
             ClearTestFolder();
         }
         catch (Exception ex) { GD.PushError("Ending the game went wrong: " + ex); }
@@ -145,7 +149,7 @@ public abstract partial class CampCheckApp
         if (saves.Count > 0)
         {
             menu.OverWorld = true;
-            menu.CharacterSelected += save => Want(new Role(save, save.Draft));
+            menu.CharacterSelected += save => { Want(new Role(save, save.Draft)); _ = PrepareRacesAsync(opts); };
             menu.Select!.Modulate = Colors.Transparent;
         }
         menu.Making += draft =>
@@ -180,12 +184,14 @@ public abstract partial class CampCheckApp
             loading?.Dissolve(1.1);
             if (loading != null) await Wait(.5);
             menu.Select!.Slide(true, .7);
+            _ = PrepareRacesAsync(opts);
         }
 
         var draft = await choice.Task;
         _startingZones?.Cancel();
         _reselect = null;
         CloseLogin();
+        if (_library != null) _library.Paused = true;
         if (elsewhere)
         {
             if (_staging != null) await _staging;
@@ -237,6 +243,37 @@ public abstract partial class CampCheckApp
         }
     }
 
+    private int _racesAhead;
+
+    /// <summary>
+    /// Makes the races of the create screen ready while a saved character is on screen. The creatures of that
+    /// one's own zone get a head start, because entering the game comes first. <see cref="ClearStages"/> frees all of it.
+    /// </summary>
+    private async Task PrepareRacesAsync(CmdLineOptions opts)
+    {
+        int mine = ++_racesAhead;
+        if (_library != null) _library.Paused = true;
+        var menu = _menu;
+        bool Over() => mine != _racesAhead || _menu != menu || menu == null || Entering || _ending || _wanted is not { Save: not null };
+        await Wait(.6);
+        while (!Over() && !SelectReady) await Wait(.1);
+        for (int i = 0; i < 40 && !Over() && _stage is not { Warmed: true }; i++) await Wait(.1);
+        if (Over()) return;
+        if (_stage != null) WorldTextures.Prefer(_stage.WorldRoot);
+        PrepareStartingZones(opts);
+        var library = OpenLibrary(opts);
+        library.Paused = false;
+        library.Focus(menu!.Creation.Draft, menu.Creation.Outfit, aside: true);
+        while (!Over() && library.Waiting > 0) await Wait(.5);
+        if (!Over()) _ = menu!.Creation.PrepareFacesAsync();
+    }
+
+    private StageLibrary OpenLibrary(CmdLineOptions opts)
+    {
+        if (_library == null) (_library, _settings) = (new StageLibrary(this, opts), new GameSettings());
+        return _library;
+    }
+
     private CancellationTokenSource? _startingZones;
     private readonly SemaphoreSlim _converting = new(1, 1);
 
@@ -252,7 +289,9 @@ public abstract partial class CampCheckApp
             foreach (string code in StartLocationResolver.Everywhere.Select(s => s.ZoneCode).Distinct())
             {
                 if (stop.IsCancellationRequested) return;
-                if (zones.TryGetValue(code, out var zone)) await PrepareAsync(assets, cache, zone);
+                if (!zones.TryGetValue(code, out var zone) || CacheLayout.IsCacheCurrent(cache, code)) continue;
+                await PrepareAsync(assets, cache, zone);
+                Callable.From(() => _library?.Continue()).CallDeferred();
             }
         });
     }
@@ -372,8 +411,8 @@ public abstract partial class CampCheckApp
         {
             // Behind the first page there is nothing yet.
             if (_stage == null) await _curtain!.Fade(1f, 0);
-            if (_library == null) (_library, _settings) = (new StageLibrary(this, opts), new GameSettings());
-            var library = _library;
+            var library = OpenLibrary(opts);
+            library.Paused = false;
             bool converted = library.Converted(role.Draft);
             var cast = library.Ready(role.Draft, role.Outfit);
             if (cast == null)
@@ -399,6 +438,7 @@ public abstract partial class CampCheckApp
                 _ = LoadRestLater(cast.World);
                 return true;
             }
+            if (_ending) return false;
             // Without a set, the whole zone does as well.
         }
         var known = _stages.Find(s => s.ZoneCode == code);
@@ -477,6 +517,7 @@ public abstract partial class CampCheckApp
         before?.QueueFree();
         world.WorldRoot.AddChild(_shot = new CharacterShot(world, before, cast.Front));
         _stage = world;
+        WorldTextures.Prefer(world.WorldRoot);
         await Frame();
         _ = _curtain!.Fade(0f, .2);
     }
@@ -487,6 +528,8 @@ public abstract partial class CampCheckApp
     private async Task LoadRestLater(WorldSession world)
     {
         await Wait(2.5);
+        // The other races come first. Somebody who enters now gets the rest at once anyway.
+        while (_stage == world && _library?.Busy == true) await Wait(.2);
         if (_stage != world || !world.IsSet || Entering || _menu == null || _ending) return;
         try { await world.LoadRestAsync(); }
         // Entering tries again and shows what is wrong.

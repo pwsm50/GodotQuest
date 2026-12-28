@@ -137,6 +137,7 @@ public static class TextureFactory
         var textures = new Dictionary<string, Texture2D>(StringComparer.Ordinal);
         foreach (var kv in loaded.Images)
         {
+            EngineWork.StopIfClosing();
             var tex = ImageTexture.CreateFromImage(kv.Value);
             textures[kv.Key] = tex;
             if (loaded.Jobs.TryGetValue(kv.Key, out var job)) WorldTextures.Note(tex, job);
