@@ -40,7 +40,7 @@ Choose **Compact** for touching icons, **Default** for narrow gaps or **Comforta
 
 Drag the background of a window or hotbar to move it and drag any corner to resize. Both position and size snap to the five-unit edit grid. Empty slots also work for moving a bar. The character sheet, spell book, journal and map can stay open together. Click a window to bring it forward. Window placements are shared across characters. Movement continues while windows are open. Click outside a text field to return keyboard input to the game.
 
-Right-click gear on the character sheet to put it in the bag, or right-click an item in the bag to equip it.
+Shift-click gear on the character sheet to put it in the bag, or an item in the bag to equip it. Right-click an item to open it in its own window.
 
 In character creation and on the **E** character sheet, drag the doll to rotate it and scroll over it to zoom to the face. Hover over equipment or spellbook rows for details. Press **J** to search the journal by quest, giver or zone. Tracked quests are listed below the minimap with what each still needs. Copy details puts the selected quest on the clipboard.
 
@@ -192,6 +192,7 @@ dotnet run --project tools/CampCheck.Converter -c Release -- --zone gfaydark --m
 - `--icons` copies the spell and item icons from the EverQuest install (`--eq <folder>` to point at another one) into `<assets>\icons` and stops. `run.ps1` does this when they are missing. See `docs/reference/icons.md`.
 - `--loading-art` puts the painting behind the loading screen together from the EverQuest login screen files and writes `<assets>\screens\loading.png`. `run.ps1` does this when it is missing. Without it the loading screen has a plain background.
 - `--class-art` copies the moving class images from the EverQuest install into `<assets>\classes`. `run.ps1` does this when they are missing.
+- `--fur-armor` copies the armor of the Vah Shir next to their fur textures. `run.ps1` does this when it is missing.
 
 ### Play the interactive slice
 

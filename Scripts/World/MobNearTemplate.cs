@@ -240,6 +240,8 @@ public sealed class NearMobTemplate
         string version = faceCode == null ? "v3" : "v4";
         string stamp = $"{version}_{EqAssetsIndex.CleanKey(mob.Code)}_{mob.SourceSize}_{mob.SourceMtimeUtcTicks}" + (faceIndex > 0 ? $"_f{faceIndex}" : "");
         if (bodySkin > 0) stamp += $"_skin{bodySkin:00}";
+        // Scenes from before the Vah Shir had armor show fur.
+        if (bodySkin > 0 && EqGltfLoader.HasFurArmor(sourcePath)) stamp += "_armor";
         if (motionFile != null) stamp += $"_moves1_{EqAssetsIndex.CleanKey(Path.GetFileNameWithoutExtension(motionFile))}";
         string userDir = "user://mob_near_cache";
         string userRel = $"{userDir}/{stamp}.scn";
@@ -269,13 +271,13 @@ public sealed class NearMobTemplate
         if (template == null)
         {
             // Repair texture/buffer URIs with the extractor lookup rule and swap the face head texture.
-            template = EqGltfLoader.LoadScene(sourcePath, faceIndex, faceCode, log, out string loadError, bodySkin);
+            template = EqGltfLoader.LoadScene(sourcePath, faceIndex, faceCode, log, out string loadError, bodySkin, follow: false);
             if (template == null)
                 template = LoadDirect(sourcePath);
             if (template == null)
                 throw new InvalidOperationException($"Godot's glTF importer failed for mob '{mob.Code}': {loadError} ({sourcePath})");
 
-            if (motionFile != null && EqGltfLoader.LoadScene(motionFile, 0, null, log, out _, 0) is { } teacher)
+            if (motionFile != null && EqGltfLoader.LoadScene(motionFile, 0, null, log, out _, 0, follow: false) is { } teacher)
             {
                 BorrowMotions(template, teacher);
                 teacher.Free();
@@ -298,6 +300,7 @@ public sealed class NearMobTemplate
             }
         }
 
+        WorldTextures.FollowModel(template);
         var templateInfo = new NearMobTemplate
         {
             Template = template,

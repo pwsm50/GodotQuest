@@ -1,6 +1,6 @@
 # Books and notes
 
-Right-click a book, a note or a letter to read it, or click it on a hotbar. The arrows and the mouse wheel turn the pages, and Escape closes it. Reading does not use the item up. The window moves and resizes like the others.
+Right-click a book, a note or a letter and press Read, or click it on a hotbar. The arrows and the mouse wheel turn the pages, and Escape closes it. Reading does not use the item up. The window moves and resizes like the others.
 
 - The texts are in `Scripts/Game/Content/Books.json`, 693 of them for 788 items. `ItemDef.Text` holds the name of an item's text, `Books.In` finds it, and `Scripts/UI/BookWindow.cs` shows it. The line breaks are those of the source.
 - `node tools/import-books.cjs <takp.sql>` writes the file from the table `books` of the TAKP dump. Run it after `import-loot.cjs` and `import-items.cjs`, which say which text belongs to which item.

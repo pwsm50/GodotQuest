@@ -71,7 +71,7 @@ internal static class ItemCards
         if (item.MealSeconds > 0) facts.Add(("Lasts", $"{item.MealSeconds / 60f:0} min"));
         if (item.EqNumber != 0) facts.Add(("Size", item.Size.ToString()));
         if (item.BagSlots > 0) facts.Add(("Holds", item.BagFits == ItemSize.Giant ? "Items of any size" : item.BagFits == ItemSize.Tiny ? "Tiny items" : $"Up to {item.BagFits.ToString().ToLowerInvariant()} items"));
-        if (item.Lighter > 0) facts.Add(("Contents weigh", $"{item.Lighter}% less"));
+        if (item.Lighter > 0) facts.Add(("Contents", $"{item.Lighter}% lighter"));
         card.Facts(facts);
         if (stack != null && stack.Slots.OfType<InventoryItem>().ToList() is { Count: > 0 } held)
             card.Text("Holds " + string.Join(", ", held.Select(s => (ItemDatabase.Get(s.Id)?.Name ?? s.Id) + (s.Count > 1 ? $" ×{s.Count}" : ""))));

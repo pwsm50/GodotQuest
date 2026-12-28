@@ -47,12 +47,14 @@ internal static class HelmetChecks
         var helmet = Helmet(who);
         Check(who.Equip(helmet.Id, EquipSlot.Head), $"{helmet.Name} goes on");
         sheet.Refresh();
+        await capture("helmet-worn-lit");
+        // Its weight counts from the next frame on.
+        await frames();
         string numbers = Numbers(who);
         int used = who.EquippedUsed(EquipSlot.Head);
         int saves = 0;
         void Saved() => saves++;
         game.WorldChanged += Saved;
-        await capture("helmet-worn-lit");
         click(light, MouseButton.Left);
         game.WorldChanged -= Saved;
         for (int i = 0; i < 4; i++) game.Combat.Tick(.1f);

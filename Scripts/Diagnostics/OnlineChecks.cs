@@ -1544,7 +1544,8 @@ internal static class OnlineChecks
                 (RaceId.Human, ClassId.Monk, GenderId.Male, GearTier.BestInSlot, 0), (RaceId.WoodElf, ClassId.Ranger, GenderId.Female, GearTier.Medium, 0),
                 (RaceId.HighElf, ClassId.Wizard, GenderId.Male, GearTier.BestInSlot, 0), (RaceId.Erudite, ClassId.Enchanter, GenderId.Female, GearTier.Medium, 0),
                 (RaceId.Dwarf, ClassId.Cleric, GenderId.Male, GearTier.BestInSlot, 0), (RaceId.Ogre, ClassId.Warrior, GenderId.Male, GearTier.BestInSlot, 0),
-                (RaceId.Iksar, ClassId.ShadowKnight, GenderId.Male, GearTier.Medium, 0), (RaceId.Human, ClassId.Enchanter, GenderId.Female, GearTier.Medium, 42), (RaceId.Human, ClassId.Enchanter, GenderId.Female, GearTier.Medium, 14),
+                (RaceId.Iksar, ClassId.ShadowKnight, GenderId.Male, GearTier.Medium, 0),
+                (RaceId.VahShir, ClassId.Warrior, GenderId.Male, GearTier.Medium, 0), (RaceId.VahShir, ClassId.Beastlord, GenderId.Female, GearTier.Starter, 0), (RaceId.Human, ClassId.Enchanter, GenderId.Female, GearTier.Medium, 42), (RaceId.Human, ClassId.Enchanter, GenderId.Female, GearTier.Medium, 14),
                 (RaceId.Human, ClassId.Enchanter, GenderId.Female, GearTier.Medium, 27), (RaceId.Human, ClassId.Enchanter, GenderId.Female, GearTier.Medium, 43),
                 (RaceId.Human, ClassId.Enchanter, GenderId.Female, GearTier.Medium, 46), (RaceId.Human, ClassId.Enchanter, GenderId.Female, GearTier.Medium, 82),
                 (RaceId.Human, ClassId.Enchanter, GenderId.Female, GearTier.Medium, 85),
@@ -2300,8 +2301,8 @@ internal static class OnlineChecks
         await Until(() => rank == 5 && window.ViewForTest!.Ranks.Count == 6 && window.ViewForTest.Ranks[4].Name == "New Rank", "the new rank", 5);
         window.ChooseRank(recruit);
         Press(window.DropRankForTest);
-        Check(window.AsksForTest, "removing a rank asks first");
-        Press(window.YesForTest);
+        Check(game.SureForTest.Visible, "removing a rank asks first");
+        Press(game.SureForTest.YesForTest);
         await Until(() => rank == 4 && rankName == "New Rank" && window.ViewForTest!.Ranks.Count == 5, "the lost rank", 5);
 
         // An officer: may do much, but only below, and only what the leader allows.
@@ -2353,7 +2354,7 @@ internal static class OnlineChecks
         window.Open(GuildTab.Events);
         window.ChooseDay(DateTime.Today.AddDays(1));
         Press(window.DropEventForTest);
-        Press(window.YesForTest);
+        Press(game.SureForTest.YesForTest);
         await Until(() => seen!.Events.Count == 1, "the cancelled event", 5);
         Check(true, "events are answered, announced and cancelled");
 
@@ -2363,7 +2364,7 @@ internal static class OnlineChecks
         window.Open(GuildTab.Members);
         window.ChooseMember("Second");
         Press(window.LeadForTest);
-        Press(window.YesForTest);
+        Press(game.SureForTest.YesForTest);
         await Until(() => rank == 0 && game.GuildRank == 1, "the new leader", 5);
         await Wait(.6);
         Check(!window.PromoteForTest.Visible && !window.RemoveForTest.Visible && !window.LeadForTest.Visible && !window.EditMottoForTest.Visible && window.InviteForTest.Visible, "the window takes away what the new rank may not do");

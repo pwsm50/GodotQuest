@@ -16,12 +16,15 @@ internal partial class MacroWindow : CanvasLayer
     private readonly Button _delete;
     private readonly OptionButton _ability;
     private string? _id;
-    private bool _confirm;
+    private readonly Func<ConfirmPrompt> _sure;
+    internal Button DeleteForTest=>_delete;
+    internal void EditForTest(GameMacro macro)=>Edit(macro);
 
-    internal MacroWindow(MacroBook book,CharacterState character)
+    internal MacroWindow(MacroBook book,CharacterState character,Func<ConfirmPrompt> sure)
     {
         _book=book;
         _character=character;
+        _sure=sure;
         Layer=19;
         var root=Root(this,"MacroRoot");
         var p=Window(root,1480,1000,"MACROS","One game action per line","book",Close,
@@ -86,8 +89,6 @@ internal partial class MacroWindow : CanvasLayer
         _id=item?.Id;
         _name.Text=item?.Name ?? "";
         _script.Text=item?.Script ?? "";
-        _confirm=false;
-        _delete.Text="Delete";
         _delete.Disabled=item==null;
         _info.Text="Use /cast with a learned name or first-bar slot. %t inserts your target.";
         ListEntries();
@@ -124,10 +125,11 @@ internal partial class MacroWindow : CanvasLayer
 
     private void Delete()
     {
-        if(_id==null)return;
-        if(!_confirm) { _delete.Text="Confirm"; _confirm=true; return; }
-        try { _book.Delete(_id); Edit(null); }
-        catch(Exception e) { _info.Text=e.Message; }
+        if(_id is not {} id || _book.Items.FirstOrDefault(m=>m.Id==id) is not {} macro) return;
+        _sure().Ask(Question.DeleteMacro,$"Delete the macro {macro.Name}?","You cannot get it back.","Delete","Keep it",()=>{
+            try { _book.Delete(id); Edit(null); }
+            catch(Exception e) { _info.Text=e.Message; }
+        },still:()=>Visible);
     }
 
     public override void _Process(double delta)
