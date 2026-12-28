@@ -525,6 +525,7 @@ public abstract partial class CampCheckApp : Node3D
                     {
                         await StartWorldAsync(opts,false,CreateDefaultDraft(),doors.Split(':')[0],null,"Door checks");
                         if (_session?.Gameplay is not {} doorGame) { Leave(1); return; }
+                        if (_session.ZoneCode != doors.Split(':')[0]) { GD.Print($"DOORS FAIL {doors.Split(':')[0]} is not prepared, {_session.ZoneCode} opened instead"); Leave(1); return; }
                         await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
                         bool shown = DisplayServer.GetName() != "headless";
                         passed &= await DoorChecks.RunZone(doorGame,_session,name => shown ? CaptureAsync(name) : Task.CompletedTask,

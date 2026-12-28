@@ -223,11 +223,14 @@ internal static class DoorChecks
                     if (Standing(lift, near) is not { } deck) { Check(false, $"{lift.Def.Id} has nowhere to stand"); break; }
                     ends.Add((deck, Exit(deck)));
                     if (i == 1) break;
-                    doors.Use(lift);
+                    // Some move only by their levers.
+                    doors.Force(lift.Def.Id, !lift.Open);
                     await Tick(lift.Seconds + .5f);
                 }
                 if (ends.Count < 2) continue;
                 ends.Sort((a, b) => a.Deck.Y.CompareTo(b.Deck.Y));
+                float rise = ends[1].Deck.Y - ends[0].Deck.Y;
+                Check(MathF.Abs(rise - lift.Def.Travel * .3048f) < .2f, $"lift {lift.Def.Id} rose {rise:0.0} m");
                 Check(ends.All(e => e.Beside != Vector3.Zero) && Flat(ends[0].Deck - ends[1].Deck) < .6f, $"lift {lift.Def.Id} has a floor beside it at both ends");
                 GD.Print($"SPOT {{\"zone\":\"{world.ZoneCode}\",\"id\":{lift.Def.Id},\"deck\":{Eq(ends[0].Deck)},\"low\":{Eq(ends[0].Beside)},\"top\":{Eq(ends[1].Deck)},\"high\":{Eq(ends[1].Beside)}}}");
             }
