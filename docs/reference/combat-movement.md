@@ -26,6 +26,14 @@ Code: `GameplaySession.Pursuit.cs` (chasing, guards, going home), `CombatEngine.
 - Mobs following the player's trail measure their steps the same way.
 - `CAMP_CHECK_STAIRS=freportw,neriakb` with `--self-test` finds real stairs and ramps in those zones, runs them both ways, and has a mob chase the player along the longest ones. Add `--headless --fixed-fps 60` before the `--`.
 
+## Jumping
+
+- A jump rises 1.6 m, for every race. That is EverQuest's own height: its client adds 2.23 units of speed and takes 0.4 off for each twentieth of a second, which peaks at 5.0 to 5.3 units depending on the frame rate.
+- At the top of a jump against a wall, `PlayerController.LookForLedge` looks for ground up to 0.6 m above the feet. If the body fits there, it rises the rest of the way. So a ledge of 2.2 m is within reach. In EverQuest the body, a ball that hangs 1.5 units above the feet, slides over such an edge. The 0.6 m is an estimate from that.
+- That is what the wall at the foot of Crushbone's Trainer Hill needs. It is 7 units high, 2.13 m.
+- Each player's own game moves its character, so the server needs nothing for this.
+- `CAMP_CHECK_FEEL_ONLY=jump` with `--self-test` jumps at ledges of eight heights. With `--zone crushbone` it also tries the wall and runs up to the path on Trainer Hill.
+
 ## Falling
 
 - A fall speeds up at 24 m/s² to at most 30 m/s, reached after about 19 m (`PlayerController.MaxFallSpeed`). Creatures that drop after the player have the same limit. The number is set by feel, and there was no limit before 2026-12-27.

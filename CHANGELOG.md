@@ -1,5 +1,11 @@
 # EverQuest changelog
 
+## Unreleased — EverQuest's own size, and higher jumps
+
+- Everybody is 13.6% bigger, players and creatures alike, which is their true size against EverQuest's walls and doors. A human man now stands 2.45 m tall, and the camera sits a little higher.
+- You jump 1.6 m instead of 1.2 m, as high as in EverQuest, and get onto a ledge up to about 2.2 m if you keep moving into it. The wall below Trainer Hill in Crushbone is one of them.
+- See [model sizes](docs/reference/model-sizes.md) and [jumping](docs/reference/combat-movement.md#jumping).
+
 ## Unreleased — See-through pictures
 
 - The ropes over Crushbone's cooking pots no longer stand on an orange sheet. The same fault is mended on ladders, rugs, flags, chairs and bones in other zones.

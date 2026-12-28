@@ -79,7 +79,7 @@ public partial class MobManager : Node3D
         _bobAmplitude = new float[sim.Count];
 
         // Normalize the near template from its imported rest-pose bounds to the EQ race height in meters.
-        // Never force every mob to 1.8 m: Human is 2.16 m, Wood Elf 1.80 m, Ogre 3.24 m, Gnome 1.08 m.
+        // Never force every mob to 1.8 m: Human is 2.45 m, Wood Elf 2.05 m, Ogre 3.68 m, Gnome 1.23 m.
         // Known races ignore a stale cached HeightMeters; the converter bakes the far LOD with the same table.
         NearTargetHeightMeters = EqRaceHeights.ResolveHeightMeters(_mobMeta.Code, _mobMeta.Name, _mobMeta.HeightMeters, out string heightSource);
         _nearScale = _template.RestHeight > 1e-3f ? NearTargetHeightMeters / _template.RestHeight : EqRaceHeights.CharacterMetersPerFoot;

@@ -132,7 +132,7 @@ public partial class GameplaySession
         Def = new NpcDef
         {
             Id = id, Name = name, Kind = NpcKind.Npc, ModelCode = model, Level = level, MaxHp = health,
-            HeightFeet = height > 0f ? height : EqRaceHeights.HeightMetersForRace(model, name) / .3048f, Look = (skin, 0),
+            HeightFeet = height > 0f ? height : EqRaceHeights.HeightMetersForRace(model, name) / EqRaceHeights.CharacterMetersPerFoot, Look = (skin, 0),
         },
         CurrentHp = health, IsPlayer = true, Title = $"{owner}'s pet",
     };
@@ -151,7 +151,7 @@ public partial class GameplaySession
     private void ResizePet(PetState pet, int percent)
     {
         if (pet.Creature != null || BodyOf(pet) is not { } npc) { ShowMessage("Your spell did not take hold."); return; }
-        float usual = PetState.Kin(pet.Type)?.Size is > 0f and var size ? size : EqRaceHeights.HeightMetersForRace(npc.Def.ModelCode, npc.Def.Name) / .3048f, part = percent / 100f, most = part * part;
+        float usual = PetState.Kin(pet.Type)?.Size is > 0f and var size ? size : EqRaceHeights.HeightMetersForRace(npc.Def.ModelCode, npc.Def.Name) / EqRaceHeights.CharacterMetersPerFoot, part = percent / 100f, most = part * part;
         float next = npc.Def.HeightFeet * part, last = usual * most;
         next = part < 1f ? Math.Max(next, last) : Math.Min(next, last);
         if (Math.Abs(next - npc.Def.HeightFeet) < .01f) { ShowMessage($"{pet.Name} cannot get any {(part < 1f ? "smaller" : "bigger")}."); return; }

@@ -6,27 +6,32 @@ How big each creature and player is drawn. The code is in `Scripts/World/Animati
 
 EverQuest draws a model at **its own geometry × size / 5**. A creature's size is not its height: a size 6 human is 6 feet tall, and a size 6 rat with the same number is knee high because the rat's model is small.
 
-Here one model unit at size 5 is **0.2683 m**. That keeps the rule Paul approved, 1 EverQuest foot = 0.36 m: a standing human man (6.71 units, size 6) is 2.16 m and a wood elf man (size 5) is 1.80 m.
+One model unit at size 5 is as long as one unit of the zone, **0.3048 m**. A standing human man (6.71 units, size 6) is 2.45 m and a wood elf man (size 5) is 2.05 m, against walls and doors of the same scale. Paul chose this on 2026-12-28. Until then everybody was 12% smaller, from the earlier rule of 0.36 m a foot.
 
 | Model | Size | Height | Longest side |
 | --- | --- | --- | --- |
-| Lord Nagafen, Lady Vox | fixed | 9.7 m | 21.4 m |
-| Hill giant | 24 | 8.7 m | |
-| Cazic Thule | 40 | 15.4 m | |
-| Treant | 20 | 8 to 9 m | |
-| Alligator | 6 | 0.2 m | 2.1 m |
-| Wolf | 4 | 0.6 m | 1.5 m |
-| Rat | 2 | 0.2 m | 0.7 m |
+| Lord Nagafen, Lady Vox | fixed | 11.0 m | 24.3 m |
+| Hill giant | 24 | 9.9 m | |
+| Cazic Thule | 40 | 17.5 m | |
+| Treant | 20 | 9 to 10 m | |
+| Alligator | 6 | 0.2 m | 2.4 m |
+| Wolf | 4 | 0.7 m | 1.7 m |
+| Rat | 2 | 0.2 m | 0.8 m |
 
-- **Old dragons ignore their size.** Nagafen, Vox and wurms are always drawn at their full geometry. The size 6 in the creature data is a placeholder, and reading it as 6 feet is what made both dragons 2.16 m tall.
+- **Old dragons ignore their size.** Nagafen, Vox and wurms are always drawn at their full geometry. The size 6 in the creature data is a placeholder, and reading it as 6 feet is what once made both dragons as tall as a person.
 - **The tiger and the genderless wolf** are drawn at 0.45 of what their size says.
 - **Women of most races are about 9% shorter than men**, because their models are. Halflings, gnomes and dwarves hardly differ, and ogre women are taller.
 - **Flyers hang in the air.** Every model has its feet about 3.1 units below its origin. One whose idle pose stays above that, such as a bat, wisp or drake, keeps that distance and hovers. Models that stand are placed on the ground by their lowest point.
-- Characters are about 12% smaller against the zone than in EverQuest, because zones use 0.3048 m a foot and one model unit is 0.2683 m. That follows from the 0.36 m rule.
+- **The player's body is lower than the model.** `PlayerController.BodyShare` is 0.88, so walls and ceilings stop the same body as before the change, and a tall head may brush a lintel. EverQuest's body is lower still, about three quarters of the model.
+- The converter's table still says 0.36 m. Only the crowd of the benchmark uses it, and a change there prepares every zone anew.
 
 ## Sources
 
-The rule is read from an emulator's server code (EQMacEmu `zone/mob.cpp`: `CalcZOffset`, `CalcModelSize`), which copies the 2002 client: feet at `size / 5 × 3.125`, 20 units for the old dragons whatever their size, and 0.45 for the tiger and wolf. The models confirm it: nearly all of them have their feet at -3.0 to -3.3 units, and the dragon at -19.8. Creature sizes come from the same later database as the [zone populations](zone-populations.md). None of this is a source from 2000, and no measurement from that time was found.
+The rule is read from an emulator's server code (EQMacEmu `zone/mob.cpp`: `CalcZOffset`, `CalcModelSize`), which copies the 2002 client: feet at `size / 5 × 3.125`, 20 units for the old dragons whatever their size, and 0.45 for the tiger and wolf. The models confirm it: nearly all of them have their feet at -3.0 to -3.3 units, and the dragon at -19.8. Creature sizes come from the same later database as the [zone populations](zone-populations.md). None of this is a source from 2000.
+
+The client itself (`eqgame.exe` of 2002) agrees: it scales a model by size × 0.2 and keeps the origin 3.125 units times that above the ground, in the zone's own units.
+
+A screenshot confirms it. [Emperor Crush's tower](https://everquest.allakhazam.com/scenery/crushbone-emperor.jpg) was drawn again with the real map and models. The camera was worked out from 11 corners of the walls alone, to within 3 pixels. Ambassador DVinn, size 5, is 223 pixels tall in the original, 197 at the old scale and 223 at this one.
 
 ## The size table
 

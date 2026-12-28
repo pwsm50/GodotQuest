@@ -1751,12 +1751,12 @@ public sealed class CharacterState
             Expect(race.PlayableClasses.Count > 0, $"{race.Name} has no classes");
             Expect(StartLocationResolver.TryGet(race.Id, race.PlayableClasses[0], out StartLocationDef? loc) && loc != null && loc.ZoneCode.Length > 0,
                 $"{race.Name} has no start location");
-            Expect(race.HeightMeters > 1.0f && race.HeightMeters < 3.5f, $"{race.Name} height out of range");
+            Expect(race.HeightMeters > 1.0f && race.HeightMeters < 3.8f, $"{race.Name} height out of range");
             foreach (ClassId cls in race.PlayableClasses)
                 Expect(ClassicCharacterData.GetDeities(race.Id, cls).Count > 0, $"{race.Name} {cls} has no deities");
         }
-        Expect(MathF.Abs(ClassicCharacterData.GetRace(RaceId.WoodElf).HeightMeters - 1.80f) < 0.001f, "Wood Elf height must be 1.80 m");
-        Expect(MathF.Abs(ClassicCharacterData.GetRace(RaceId.Human).HeightMeters - 2.16f) < 0.001f, "Human height must be 2.16 m");
+        Expect(MathF.Abs(ClassicCharacterData.GetRace(RaceId.WoodElf).HeightMeters - 2.045f) < 0.001f, "Wood Elf height must be 2.05 m");
+        Expect(MathF.Abs(ClassicCharacterData.GetRace(RaceId.Human).HeightMeters - 2.454f) < 0.001f, "Human height must be 2.45 m");
 
         CharacterDraft draft = CharacterCreationRules.CreateDefault();
         Expect(draft.TotalBonusPoints == 0 && CharacterCreationRules.BonusAttributePoints == 20, "new drafts must have 20 unspent attribute points");
