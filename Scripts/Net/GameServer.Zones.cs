@@ -27,8 +27,11 @@ internal sealed partial class GameServer
     private void CountZones()
     {
         int count = CacheLayout.ListConvertedZones(_cache).Count;
-        GD.Print(count > 0 ? $"{count} zones have shared creatures."
+        // Where this computer has the game's files, the start script has just made them again. Copied ones have to be copied again.
+        int old = Directory.Exists(_cache) ? Directory.GetDirectories(_cache).Count(d => File.Exists(Path.Combine(d, CacheFormat.ZoneMetaFileName))) - count : 0;
+        if (count > 0 || old == 0) GD.Print(count > 0 ? $"{count} zones have shared creatures."
             : "No zones are here, so players do not share creatures yet. docs/reference/online.md says how to copy them.");
+        if (old > 0) GD.Print($"{old} zones are from an older version, so players do not share creatures there. Prepare them again with server-files.cmd on the computer that has the game's files, and copy the folder \"{WorldFolder}\" here once more.");
     }
 
     /// <summary>Lets the player have the zone's creatures, as soon as it is awake.</summary>

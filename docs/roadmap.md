@@ -1,6 +1,6 @@
 # Roadmap: EverQuest compared with this game
 
-What EverQuest had, what this game has, and what is left to build. Written 2026-12-27 for Paul and for any assistant picking up work, last compared with `main` at `fbc5c09c` that night, 9 PM Eastern. The goal is everything up to and including Planes of Power. [Paul's decisions](#pauls-decisions) are recorded below. The sizes and the detailed order of work are Claude's proposals.
+What EverQuest had, what this game has, and what is left to build. Written 2026-12-27 for Paul and for any assistant picking up work, last compared with `main` at `4f49b45f` that night, 11:45 PM Eastern. The goal is everything up to and including Planes of Power. [Paul's decisions](#pauls-decisions) are recorded below. The sizes and the detailed order of work are Claude's proposals.
 
 **How it was judged.** By reading the code, data and docs on `main`. The game was not played for it. What EverQuest did comes from the pages under [Sources](#sources) where a link is given, and otherwise from general knowledge of the game, so check a number before you build on it. Project 1999 is itself a recreation of the 1999 to 2001 game.
 
@@ -21,7 +21,7 @@ What EverQuest had, what this game has, and what is left to build. Written 2026-
 | Player combat | Melee, spells, stacking, resists, fizzles, resting | [Melee rules](reference/melee.md), [skills and training](reference/skill-training.md) |
 | Classes | 14 playable races, 15 classes, over 2,100 class spells to level 65 | [Pets](reference/pets.md) with bodies, orders and their own spells, charm, familiars. [Class skills](reference/class-skills.md) and [alternate advancement](reference/alternate-advancement.md) work |
 | Death | Items stay on a corpse, experience debt, bind points, resurrection, consent, falls and drowning | Little |
-| Items | About 26,900 items, loot, merchants, effects, bags | Some clicks do nothing |
+| Items | About 26,900 items, loot, merchants, effects, bags, [rules](reference/item-rules.md), [books](reference/books.md) | Little |
 | Quests and factions | 5,548 quest scripts and 508 factions through Planes of Power | Nobody has played the scripted battles |
 | Tradeskills | Crafting window, stations, kits, foraging and fishing | Not played on screen |
 | Other people | Shared creatures, doors, quests, loot, groups, raids, guilds, duels, trading, resurrection, gear and pets of others, test players | Not tried on two computers |
@@ -35,6 +35,7 @@ Do not "fix" these.
 - Player armor absorbs more than it did in classic.
 - Removed classic items such as the Manastone keep dropping.
 - Auto-sell pays half.
+- `/camp` is instant. The 30 seconds of sitting stay out unless there is a real performance reason.
 - Hills and stairs do not slow you.
 - What a guard kills gives no experience or loot. Killing a [guard](reference/guards.md) yourself does.
 - Any learned spell, usable item or bag can go on a hotbar. There are no spell gems and no limit on memorized spells.
@@ -56,19 +57,19 @@ Do not "fix" these.
 | **Weapons for charmed creatures.** They keep what they have. | missing | S | Classic | None |
 | **Spells of others landing, online.** Other players show their casting effects, but not the effect where most of their spells land. A creature that somebody charmed shows no casting effects to others. | partial | S | Classic | None |
 | **Buff limit.** Any number can be active. EverQuest allowed 15. | missing | S | Classic | Paul's taste |
+| **Rain spells of creatures** hit once instead of three times. Those of players fall in waves. | partial | S | Classic | None |
 | **Group travel spells** take real players along, but not test players. | partial | S | Classic | None |
 
 ## 3. Movement, death and survival
 
-| Gap | State | Size | From | Depends on |
-| --- | --- | --- | --- | --- |
-| **Camping out.** `/camp` is instant. EverQuest made you sit for 30 seconds. | stand-in | S | Classic | None |
+Nothing left to build. [Ladders](reference/ladders.md), ships, falls, drowning and food are in.
 
 ## 4. Creatures and zones
 
 | Gap | State | Size | From | Depends on |
 | --- | --- | --- | --- | --- |
 | **Small boats to row, and crews and pirates on the ships.** The [ships](reference/boats.md) themselves sail. | missing | M | Classic | None |
+| **Lifts for creatures.** They ride those of Kelethin and Mistmoore. Paineel, the Acrylia Caverns, Echo Caverns and the Plane of Knowledge have to be measured with their real files, see [doors](reference/doors.md). | partial | S | Classic | Paul's PC |
 | **Eleven zone line volumes** lead nowhere. | partial | S | Classic | A source |
 | **First look on screen** at the zones, raids, mob abilities and quests. They were checked mostly without a display. | partial | L | Classic | Paul's PC |
 
@@ -77,7 +78,7 @@ Do not "fix" these.
 | Gap | State | Size | From | Depends on |
 | --- | --- | --- | --- | --- |
 | **Some books and notes** (87 of 788) have no text in the source. The others can be read, see [books](reference/books.md). | partial | S | Classic | The texts |
-| **Bane damage and focus effects** of range and resistance do nothing. | missing | S | Velious on | None |
+| **Bane damage** against the later races and **focus effects** of range and resistance do nothing. | missing | S | Velious on | None |
 
 ## 6. Quests, epics and raids
 
@@ -94,7 +95,7 @@ Do not "fix" these.
 | --- | --- | --- | --- | --- |
 | **Missing objects in later zones.** About 5,900 lamps, torches and braziers of Luclin and the Planes of Power, and some other objects, are left out when the zones are prepared. See [fire](reference/fire.md). | partial | M | Luclin on | The extractor |
 | **Carried light.** Lightstones and similar items give no light. Torches do. | missing | S | Classic | None |
-| **Everyday commands.** `/split`, `/inspect` and social emotes work, see [social](reference/social.md). `/played`, `/surname` and `/yell` are missing. | partial | S | Classic | None |
+| **Everyday commands.** `/split`, `/inspect` and social emotes work, see [social](reference/social.md). `/afk`, `/anon`, `/lfg`, `/played`, `/surname`, `/yell` and zone chat are missing. | partial | S | Classic | None |
 
 ## 8. Online play
 
@@ -105,8 +106,7 @@ Done: the headless server, accounts, bans, the server list with player counts, r
 | Gap | State | Size | Depends on |
 | --- | --- | --- | --- |
 | **A first evening on two computers.** The setup file and the hosting script were tried on one PC. Joining from another computer, the router, the firewall rule and starting with Windows were not. | in progress | S | Paul's laptop |
-| **Away, looking for group and zone chat.** Friends and ignoring work. | partial | S | None |
-| **Player killing** works through the Priest of Discord or for a whole server, see [player killing](reference/player-killing.md). Teams, taking an item and pets as targets are missing. | partial | S | None |
+| **Player killing** works through the Priest of Discord or for a whole server, see [player killing](reference/player-killing.md). Teams, taking an item, pets as targets and a rule against logging out in a fight are missing. | partial | S | None |
 
 ## 9. Later expansions
 
@@ -114,7 +114,7 @@ Zones, travel, races, levels, spells, recipes, merchants, creatures, loot and qu
 
 | Expansion | Still missing | Size |
 | --- | --- | --- |
-| Kunark | The ships of the later zones are being built. Veksar has no creatures in any source | S |
+| Kunark | Veksar has no creatures in any source | S |
 | Luclin | Beastlord creatures fight as shamans, and Vah Shir show no armor | S |
 | Planes of Power | The Plane of War never opened and has no creatures | S |
 
@@ -131,13 +131,11 @@ Made on 2026-12-27.
 
 ## Order to v1
 
+Nothing large is left to build.
 
 1. **Play it.** A first evening on two computers, then zones, raids, quests, crafting and epics on screen. Fix what breaks.
-2. **Skills and spells to learn.** Done, see [skills and training](reference/skill-training.md).
-3. **Items with rules.** Done, see [item rules](reference/item-rules.md), [item effects](reference/item-effects.md), [merchants](reference/merchants.md) and [books](reference/books.md).
-4. **Living creatures.** Riding the four lifts that are not measured yet, see [doors](reference/doors.md).
-5. **Everyday comfort.** The remaining commands, button sounds.
-6. **The rest.** Player killing and the small rows above.
+2. **The two medium rows.** The missing objects of the later zones, then small boats and crews.
+3. **The small rows** above, in any order.
 
 **Rule for all steps:** follow the rules for new code in [online-play.md](online-play.md), so that a server can run it without a screen.
 

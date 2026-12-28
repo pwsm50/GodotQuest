@@ -28,7 +28,7 @@ The rest happens by itself. The window ends with the **server code**, 20 letters
 - makes a backup every day, and keeps the last seven
 - starts the server again if it crashes
 
-**A laptop without EverQuest** only needs the ground of the zones, 2.3 GB instead of about 19. On the computer that has the project and the game's files, double-click `server-files.cmd`. It opens a folder with `world` in it. Copy `world` to a USB stick and choose it in step 5. These files come from EverQuest, so do not put them on GitHub or anywhere public.
+**A laptop without EverQuest** only needs the ground of the zones, 2.3 GB instead of about 19. On the computer that has the project and the game's files, double-click `server-files.cmd`. It opens a folder with `world` in it. Copy `world` to a USB stick and choose it in step 5. These files come from EverQuest, so do not put them on GitHub or anywhere public. When an update changes the zones, the server window says so at the start. Then make and copy `world` again. A computer with the game's files of its own does this by itself.
 
 ### What no script can do 🔸
 
