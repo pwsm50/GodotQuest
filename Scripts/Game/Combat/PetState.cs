@@ -30,6 +30,8 @@ public sealed class PetState
     public float AttackTimer { get; set; } = 0.6f;
     /// <summary>In feet, or 0 for the usual size of its body.</summary>
     public float Height { get; set; }
+    /// <summary>Seconds until it goes by itself, or 0 for one that stays.</summary>
+    [JsonIgnore] internal float Left { get; set; }
     [JsonIgnore] public CombatMob? Target { get; set; }
     public bool IsUndead { get; set; }
     /// <summary>Spells on the pet.</summary>
@@ -110,7 +112,7 @@ public sealed class PetState
         => InHand(off) is { WeaponDamage: > 0 } weapon ? Math.Max(DamageMax, Level < WeakestLevels ? Math.Min(WeakestMost, weapon.WeaponDamage * 2) : weapon.WeaponDamage * 2) : DamageMax;
 
     // Everything below lasts only as long as a fight.
-    internal float TickIn = CombatEngine.EffectTickSeconds, StrikeIn, TauntIn, ClassAttackIn, SpellIn = 2f, CastLeft, Uncharmed;
+    internal float TickIn = CombatEngine.EffectTickSeconds, NoiseIn, StrikeIn, TauntIn, ClassAttackIn, SpellIn = 2f, CastLeft, Uncharmed;
     internal MobSpell? Casting;
     internal readonly Dictionary<int, double> SpellReady = new();
 

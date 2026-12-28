@@ -11,7 +11,8 @@ namespace CampCheck.Game.Combat;
 public sealed partial class CombatEngine
 {
     internal const int AreaAroundTarget = 8;
-    private const int PetTarget = 14, AreaTargets = 4;
+    internal const int PetTarget = 14;
+    private const int AreaTargets = 4;
     /// <summary>Healing by a share of all health.</summary>
     internal const int HealShare = 147;
     private const float WaveSeconds = 2.5f;
@@ -45,6 +46,7 @@ public sealed partial class CombatEngine
         if (ability.Spell is not { } spell) return null;
         if (WhyNoMount(spell) is { } unhorsed) return unhorsed;
         if (WhyNoSummon(spell) is { } owned) return owned;
+        if (WhyNoPet(ability, spell, target) is { } alone) return alone;
         if (ability.TargetType == AbilityTarget.Pet)
         {
             if (_pet is not { IsAlive: true } pet) return "You do not have a pet.";
@@ -74,6 +76,12 @@ public sealed partial class CombatEngine
         var by = new ClassCast(this, ability, power, pulse);
         bool hostile = ability.TargetsEnemy && (ability.TargetType == AbilityTarget.PBAE || NeedsEnemy(ability, target));
         if (!pulse && ability.IsInstant) VisualEffect?.Invoke(ability, null, true);
+        if (spell.Has(Swarm))
+        {
+            VisualEffect?.Invoke(ability, null, false);
+            if (ClassSpells.Pet(ClassSpells.PetPrefix + spell.PetType) is { } made) CallServants(ClassSpells.PetPrefix + spell.PetType, spell, spell.PetType, made, target);
+            return;
+        }
         if (ability.IsPetSummon)
         {
             VisualEffect?.Invoke(ability, null, false);
@@ -209,6 +217,7 @@ public sealed partial class CombatEngine
         var (name, model) = pet.Race switch
         {
             60 => ("Skeleton", "skeleton"),
+            75 when type == Decoy => ("Deafening Decoy", "elemental_fire"),
             75 when type.Contains("Earth", StringComparison.Ordinal) => ("Earth Elemental", "elemental_earth"),
             75 when type.Contains("Water", StringComparison.Ordinal) => ("Water Elemental", "elemental_water"),
             75 when type.Contains("Air", StringComparison.Ordinal) => ("Air Elemental", "elemental_air"),
@@ -235,7 +244,7 @@ public sealed partial class CombatEngine
         _pet = new PetState
         {
             TemplateId = templateId, Level = pet.Level, Hp = pet.Hp, MaxHp = pet.Hp, DamageMin = pet.DamageMin, DamageMax = pet.DamageMax,
-            AttackDelaySeconds = pet.Delay / 10f, Name = PetNames(type, name), ModelCode = model, IsUndead = pet.Race is 60 or 85, Height = kin?.Size ?? 0f,
+            AttackDelaySeconds = pet.Delay / 10f, Name = PetNames(type, name), ModelCode = model, IsUndead = pet.Race is 60 or 85, Height = kin?.Size ?? 0f, Left = type == Decoy ? DecoySeconds : 0f,
         };
         Message?.Invoke($"{_pet.Name} answers your call.");
     }
@@ -262,6 +271,9 @@ public sealed partial class CombatEngine
         if (_pet is not { IsAlive: true } pet) return;
         MobSpell spell = by.Ability.Spell!;
         if (spell.Has(68)) { ReclaimPet(); return; }
+        // Its owner sees through its eyes.
+        if (spell.Has(BindSight)) { LandOnPlayer(spell, by); return; }
+        foreach (MobSpellEffect fx in spell.Effects.Where(e => e.Kind == ChangeSize)) PetResized?.Invoke(pet, fx.Base);
         int healing = ClassSpells.Direct(spell, _player.Level).Healing;
         if (healing > 0)
         {

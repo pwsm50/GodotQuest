@@ -1182,8 +1182,26 @@ internal static class OnlineChecks
         friend.Tell(Msg.Aid, w => { w.Write(app.Online!.Id); w.Write((byte)AidKind.PetSpell); w.Write(blessing.Id); w.Write(1f); w.Write(false); w.Write(0); w.Write(0); });
         await Until(() => game.Combat.Pet is { } mine && mine.Shown.Any(e => e.Name == blessing.Name), "the friend's spell on the player's pet", 5);
         Check(game.Character.ActiveEffects.All(e => e.Name != blessing.Name), "a friend's spell reaches the player's pet, and only that");
+        // It speaks for its owner, who stands too far away to be heard.
+        var talk = new List<string>();
+        void Note(UI.ChatKind kind, string from, string text) => talk.Add($"{from}: {text}");
+        friend.Heard += Note;
+        string voice = game.Combat.Pet!.Name;
+        game.Combat.Pet.Effects.Add(new ActiveEffect { Id = "test_voice", Name = "Voice Graft", LendsVoice = true, DurationSeconds = 60, RemainingSeconds = 60 });
+        game.ChatInput("I am over here");
+        await Until(() => talk.Count > 0, "the voice of the pet", 5);
+        Check(talk.Contains($"{voice}: I am over here"), "what the player says through their pet comes from it: " + string.Join(" | ", talk));
+        friend.Heard -= Note;
         game.Combat.DismissPet();
         await Until(() => seen is { Name: "" }, "the end of the player's pet", 5);
+
+        // A familiar is seen by the others, and is nothing that a creature can go for.
+        var brings = new ActiveEffect { Id = "test_familiar", Name = "Familiar", CallsFamiliar = true, DurationSeconds = 60, RemainingSeconds = 60 };
+        game.Character.AddEffect(brings);
+        await Until(() => seen is { Model: "imp" }, "the player's familiar at the friend's", 5);
+        Check(seen is { Model: "imp" } && game.Combat.Pet == null, $"the friend sees {seen?.Name}");
+        game.Character.RemoveEffect(brings.Id);
+        await Until(() => seen is { Name: "" }, "the end of the familiar", 5);
 
         // Against the server's creatures.
         await Until(() => game.HasCreatures, "the server's creatures", 30);
@@ -1230,6 +1248,8 @@ internal static class OnlineChecks
         call = AbilityDatabase.All.First(a => a.PetTemplateId == "spell:SumEarthR3");
         for (int i = 0; i < 5 && game.Combat.Pet == null; i++) { game.Combat.TryUseAbility(call.Id); await Wait(call.CastTimeSeconds + 1); }
         var own = game.Combat.Pet!;
+        // Weak, so that its foe lives long enough to strike back.
+        own.DamageMin = own.DamageMax = 1;
         int full = prey.Hp, at = own.Hp;
         game.SelectTarget(second);
         game.ChatInput("/pet attack");

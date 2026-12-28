@@ -821,9 +821,8 @@ public sealed partial class CombatEngine
     private void SummonPet(AbilityDef ability)
     {
         if (ClassSpells.Pet(ability.PetTemplateId) is not { } creature) return;
-        if (_pet != null) Message?.Invoke($"{_pet.Name} is dismissed.");
-        LosePet();
-        SummonCreature(ability.PetTemplateId, ability.PetTemplateId, creature);
+        if (_pet is { IsAlive: true }) { Message?.Invoke(OnePet); return; }
+        SummonCreature(ability.PetTemplateId, ability.PetTemplateId[ClassSpells.PetPrefix.Length..], creature);
     }
 
     // ------------------------------------------------------------------------------------------------ auto attack + melee
@@ -1454,6 +1453,7 @@ public sealed partial class CombatEngine
         // Pet.
         TickPet(dt);
         TickServants(dt);
+        KeepFamiliar();
 
         // Mobs: effects then attacks.
         for (int i = 0; i < _mobs.Count; i++)
@@ -1965,11 +1965,9 @@ public sealed partial class CombatEngine
         for (int attempt = 0; attempt < 20 && !petSummoned; attempt++)
         {
             if (mageEngine.TryUseAbility("magician_elementaling_fire"))
-            {
                 mageEngine.Tick(6.2f);
-                petSummoned = mageEngine.Pet != null && mageEngine.Pet.IsAlive;
-            }
             else mageEngine.Tick(1.3f);
+            petSummoned = mageEngine.Pet is { IsAlive: true };
         }
         Check(petSummoned, "Magician pet was not summoned");
         if (mageEngine.Pet != null)
