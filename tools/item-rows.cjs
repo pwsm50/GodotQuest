@@ -6,6 +6,8 @@ const STATS={ac:'AC',hp:'HP',mana:'MANA',astr:'STR',asta:'STA',aagi:'AGI',adex:'
   mr:'SV_MAGIC',fr:'SV_FIRE',cr:'SV_COLD',dr:'SV_DISEASE',pr:'SV_POISON'};
 // The classes and races of March 2000. An item for all of them is for everybody, and what only later ones may use names them.
 const CLASSIC_CLASSES=0x3fff, CLASSIC_RACES=0xfff;
+// Bows, arrows, and the two kinds of throwing weapons.
+const BOW=5,THROWN=[7,19],ARROW=27,FLIES=[BOW,ARROW,...THROWN];
 const WORN=2,EXPENDABLE=3,POTION=21,FOOD=14,DRINK=15,BOOK=2,HASTE=998;
 
 const slug=s=>s.toLowerCase().replace(/[`']/g,'').replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'');
@@ -38,6 +40,9 @@ function itemRow(i,id,known){
   const stats={}; for(const k in STATS) if(i[k]) stats[STATS[k]]=i[k];
   if(Object.keys(stats).length) o.stats=stats;
   if(i.damage>0&&i.delay>0) { o.damage=i.damage; o.delay=i.delay; }
+  // An arrow has no delay of its own. Its damage and reach add to the bow's.
+  if(i.itemtype===ARROW) set('damage',i.damage);
+  if(FLIES.includes(i.itemtype)) set('range',i.range);
   if(i.idfile&&/^IT\d+$/i.test(i.idfile)&&i.idfile!=='IT63') o.model=i.idfile.toLowerCase();
   set('material',i.material); if(i.color&0xffffff) o.color=(i.color&0xffffff).toString(16).padStart(6,'0');
   if(stacks(i)) o.stack=i.stacksize;

@@ -374,7 +374,7 @@ public sealed partial class CombatEngine
     /// <summary>Takes the first timed effect, good or bad.</summary>
     private void DispelSelf(int strength)
     {
-        if (_player.ActiveEffects.FirstOrDefault(e => !e.IsPermanent) is not { } effect || !Roll(50 + strength * 5)) return;
+        if (_player.ActiveEffects.FirstOrDefault(e => !e.IsPermanent && Discipline.Of(e.Id) == null) is not { } effect || !Roll(50 + strength * 5)) return;
         _player.RemoveEffect(effect.Id);
         Message?.Invoke($"{effect.Name} fades.");
     }

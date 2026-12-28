@@ -100,7 +100,7 @@ internal static class CourtTheme
     private static readonly System.Collections.Concurrent.ConcurrentDictionary<(int,int),Texture2D> Sigils = new();
     public static Texture2D Sigil(AbilityDef a)
     {
-        int family = a.HealMax>0 || a.HpPerTick>0 ? 1 :
+        int family = a.HealMax>0 || a.HpPerTick>0 || a.HasFlag(CombatEngine.HealingFlag) ? 1 :
             a.HpPerTick<0 ? 2 : a.DamageMax>0 ? 3 : a.RunSpeedPct > 0 || a.HastePct > 0 ? 6 :
             a.Flags.Any(f => f is "mez" or "lull" or "utility") || a.SlowPct > 0 ? 7 :
             a.ResistModifiers.Count > 0 || a.AcModifier > 0 ? 4 : a.Kind == AbilityKind.Song ? 0 : a.Kind == AbilityKind.Spell ? 4 : 5;

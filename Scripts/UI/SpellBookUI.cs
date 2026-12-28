@@ -79,8 +79,8 @@ public partial class SpellBookUI : CanvasLayer
         bool crowdControl = hasFlag("stun", "mez", "root", "fear", "charm", "lull") || a.SlowPct > 0f;
         bool dot = a.HpPerTick < 0;
         bool hot = a.HpPerTick > 0;
-        bool directDamage = a.DamageMax > 0f || a.DamageMin > 0f;
-        bool heal = a.HealMax > 0f || a.HealMin > 0f;
+        bool directDamage = a.DamageMax > 0f || a.DamageMin > 0f || a.IsAttack || a.IsShot;
+        bool heal = a.HealMax > 0f || a.HealMin > 0f || hasFlag(CombatEngine.HealingFlag);
         bool pet = !string.IsNullOrWhiteSpace(a.PetTemplateId);
         bool debuff = a.SlowPct > 0f || crowdControl || hasFlag("debuff", "dispel", "slow") ||
                       (a.IsDebuff && !directDamage && !dot && !heal && !hot);
@@ -257,10 +257,12 @@ public partial class SpellBookUI : CanvasLayer
         "bard_tuyens_frost"=>("star",1),
         "bard_selos_cessation"=>("wind",5),
         "bard_verses_of_victory"=>("crown",4),
-        _ when a.HealMax>0=>("cross",6),
+        _ when a.HealMax>0 || a.HasFlag(CombatEngine.HealingFlag)=>("cross",6),
         _ when a.HpPerTick>0=>("leaf",6),
         _ when a.HpPerTick<0=>("flame",5),
-        _ when a.DamageMax>0=>("bolt",2),
+        _ when a.IsShot=>("Range",4),
+        _ when Discipline.Of(a.Id)!=null=>("crown",2),
+        _ when a.DamageMax>0 || a.IsAttack=>("bolt",2),
         _ when a.AcModifier>0=>("shield",4),
         _ when a.RunSpeedPct>0=>("wind",6),
         _ when a.SlowPct>0=>("Neck",5),
