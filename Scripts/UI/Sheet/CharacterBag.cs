@@ -16,6 +16,8 @@ internal sealed class ItemCell(Button button,Label amount,Func<InventoryItem> ba
     private readonly StackBadge _badge=new(button,Math.Min(120,height));
     internal StackBadge BadgeForTest=>_badge;
     internal Button Button=>button;
+    /// <summary>The equipment slot whose picture this cell shows while it is empty.</summary>
+    internal EquipSlot? Place { get; init; }
     internal InventoryItem Bag=>bag();
     internal int Index=>index;
     internal InventoryItem? Stack=>Bag.Slots.ElementAtOrDefault(index);
@@ -24,7 +26,7 @@ internal sealed class ItemCell(Button button,Label amount,Func<InventoryItem> ba
     {
         if(marked!=_marked) Mark(button,_marked=marked);
         ShowItem();
-        if(_tile!=null) _tile.Modulate=new Color(1,1,1,marked?.3f:1);
+        if(_tile!=null) _tile.Modulate=Stack==null && Place is {} place ? CharacterSheetUI.EmptySymbol(place).Shade : new Color(1,1,1,marked?.3f:1);
     }
 
     private void ShowItem()
@@ -42,8 +44,11 @@ internal sealed class ItemCell(Button button,Label amount,Func<InventoryItem> ba
         _tile=null;
         button.Text="";
         button.TooltipText=stack==null ? "Empty slot" : item==null ? stack.Id : "";
-        if(item==null) return;
-        var (symbol,tone)=CharacterSheetUI.ItemSymbol(item);
+        string symbol;
+        int tone;
+        if(item!=null) (symbol,tone)=CharacterSheetUI.ItemSymbol(item);
+        else if(stack==null && Place is {} place) (symbol,tone,_)=CharacterSheetUI.EmptySymbol(place);
+        else return;
         int side=Math.Min(120,height)-8;
         _tile=Icon(button,symbol,(120-side)/2,(height-side)/2,side,tone);
     }
@@ -124,12 +129,12 @@ public partial class CharacterSheetUI
     private Card[] Describe(ItemCell cell)=>!IsCarrying && cell.Stack is {} stack && ItemDatabase.Get(stack.Id) is {} item ? ItemCards.For(_character,item,stack) : [];
 
     /// <summary>A slot that only shows something, with the same description as the player's own.</summary>
-    internal ItemCell MakeView(Control parent,int x,int y,int height,Func<InventoryItem> bag,int i)
+    internal ItemCell MakeView(Control parent,int x,int y,int height,Func<InventoryItem> bag,int i,EquipSlot? place=null)
     {
         var button=Btn(parent,"",x,y,120,height,()=>{},size:21);
         var amount=Txt(button,"",4,height-40,112,34,21,Gold,align:Center,bold:true);
         amount.ZIndex=1;
-        var cell=new ItemCell(button,amount,bag,i,height);
+        var cell=new ItemCell(button,amount,bag,i,height){Place=place};
         HoverCard.Attach(button,()=>Describe(cell));
         return cell;
     }

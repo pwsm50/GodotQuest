@@ -1,5 +1,9 @@
 # EverQuest changelog
 
+## Unreleased — Empty equipment slots
+
+- Empty slots in the character window show EverQuest's own carved stone pictures, also when looking at what another player wears. The next start copies them from the older EverQuest client. Without that client the drawn symbols stay.
+
 ## Unreleased — Vah Shir
 
 - Vah Shir wear their armor: cloth, leather, chain and plate, on players, townspeople and others online. EverQuest has no robes or helmets for them.

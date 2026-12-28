@@ -88,6 +88,11 @@ internal static class GameIcons
     internal static string? Spell(string abilityId)=>Find(IconSheets.Spells,SpellTable,Choices.Spells,abilityId);
     internal static string? Item(string itemId)=>Find(IconSheets.Items,ItemTable,Choices.Items,itemId);
 
+    private const string SlotKind="slots/";
+    /// <summary>The picture of an empty equipment slot by its name without a number, or null when the older client's pictures are missing.</summary>
+    internal static string? Slot(string name)=>SlotStrip!=null && Array.Exists(SlotArt.Names,n=>n.Slot==name) ? SlotKind+name : null;
+    private static Image? SlotStrip=>Load(SlotArt.FileName);
+
     private static string? Find(IconSet set,IReadOnlyDictionary<string,IconEntry> table,IReadOnlyDictionary<string,IconChoice> choices,string id)
     {
         if(choices.TryGetValue(id,out var choice) && Known(choice.Icon) is {} chosen) return chosen;
@@ -106,7 +111,11 @@ internal static class GameIcons
     /// <summary>A whole sheet for the icon picker, or null past the last one.</summary>
     internal static Image? Sheet(IconSet set,int number)
     {
-        string file=set.FileName(number);
+        return Load(set.FileName(number));
+    }
+
+    private static Image? Load(string file)
+    {
         if(Sheets.TryGetValue(file,out var sheet)) return sheet;
         string path=Path.Combine(AssetsRoot,IconSheets.Folder,file);
         sheet=File.Exists(path) ? Image.LoadFromFile(path) : null;
@@ -117,6 +126,8 @@ internal static class GameIcons
     internal static Image Cut(string kind)
     {
         var parts=kind.Split('/');
+        if(kind.StartsWith(SlotKind))
+            return SlotStrip!.GetRegion(new Rect2I(Array.FindIndex(SlotArt.Names,n=>n.Slot==parts[1])*SlotArt.Side,0,SlotArt.Side,SlotArt.Side));
         var set=IconSheets.All.First(s=>s.Name==parts[0]);
         var (number,x,y)=set.Locate(int.Parse(parts[1]));
         return Sheet(set,number)!.GetRegion(new Rect2I(x,y,set.Cell,set.Cell));
@@ -128,6 +139,8 @@ internal static class GameIcons
         bool item=kind.StartsWith(IconSheets.Items.Name+"/");
         var icon=Cut(kind);
         icon.Convert(Image.Format.Rgba8);
+        // The carved pictures are nearly black, and small slots hide what they show.
+        if(kind.StartsWith(SlotKind)) icon.AdjustBcs(1.7f,1,1);
         int scale=Side*2, inset=item ? 14 : 0;
         // Bilinear keeps the drop from 40 pixels up soft. Sharper filters ring around the cut-outs.
         icon.Resize(scale-inset*2,scale-inset*2,Image.Interpolation.Bilinear);
