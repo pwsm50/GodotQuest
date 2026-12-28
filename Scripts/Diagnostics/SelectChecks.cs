@@ -48,6 +48,11 @@ internal static class SelectChecks
                 await NewCharacter();
                 return failures == 0;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_SELECT_ONLY") == "delete")
+            {
+                await Delete();
+                return failures == 0;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_SELECT_ONLY") == "switch")
             {
                 await Switch();
@@ -345,6 +350,61 @@ internal static class SelectChecks
         }
 
         // No characters yet, then a new one, a death, and a way back.
+        async Task Delete()
+        {
+            string zone = OS.GetEnvironment("CAMP_CHECK_SELECT_ZONE") is { Length: > 0 } named ? named : "gfaydark";
+            var first = Make("Thessaly", RaceId.WoodElf, ClassId.Ranger, GenderId.Female, 24, zone);
+            var second = Make("Aldric", RaceId.WoodElf, ClassId.Bard, GenderId.Male, 50, zone);
+            // Written twice, so that each has the copy of the save before.
+            for (int i = 0; i < 2; i++) { second.Write(CharacterSave.DirectoryPath); first.Write(CharacterSave.DirectoryPath); }
+            File.SetLastWriteTimeUtc(Path.Combine(CharacterSave.DirectoryPath, second.Id + ".json"), DateTime.UtcNow.AddMinutes(-5));
+            int Files(CharacterSave save) => Directory.GetFiles(CharacterSave.DirectoryPath, save.Id + "*").Length;
+            Button Button(string name) => (Button)app.Menu!.FindChild(name, true, false);
+            UI.DeleteCharacterPage? Page() => app.Menu?.FindChild("DeleteCharacterPage", true, false) as UI.DeleteCharacterPage;
+            async Task Type(string text)
+            {
+                foreach (char c in text)
+                    foreach (bool down in new[] { true, false }) app.GetViewport().PushInput(new InputEventKey { Unicode = down ? c : 0, Keycode = (Key)char.ToUpperInvariant(c), Pressed = down });
+                await Wait(.1);
+            }
+            async Task Hit(Key key)
+            {
+                foreach (bool down in new[] { true, false }) app.GetViewport().PushInput(new InputEventKey { Keycode = key, PhysicalKeycode = key, Pressed = down });
+                await Wait(.2);
+            }
+            _ = select();
+            await Until(() => app.Menu?.Select != null && app.SelectReady, "character select");
+            await Wait(1);
+            Check(Files(first) == 2 && Files(second) == 2, "both have a file and a copy");
+            await Picture("delete-1-select", .3);
+            Press("DeleteCharacter");
+            await Wait(.2);
+            Check(Page()?.Save.Id == first.Id && Button("DeleteForever").Disabled, "it asks first, and the button waits for the name");
+            await Hit(Key.Down);
+            Check(app.Menu!.Select!.Index == 0, "keys do not reach the characters behind the question");
+            await Type("Thessa");
+            await Hit(Key.Enter);
+            Check(Button("DeleteForever").Disabled && Files(first) == 2, "half of the name deletes nothing");
+            await Hit(Key.Escape);
+            Check(Page() == null && Files(first) == 2, "Escape keeps the character");
+            Press("DeleteCharacter");
+            await Wait(.2);
+            await Type("thessaly");
+            Check(!Button("DeleteForever").Disabled, "the whole name frees the button");
+            await Picture("delete-2-question", .3);
+            Press("DeleteForever");
+            await Until(() => app.SelectReady && app.Stage?.Draft?.Name == "Aldric", "the other character");
+            Check(Files(first) == 0 && Files(second) == 2, "the character and its copy are gone, the other one is untouched");
+            await Wait(1);
+            Press("DeleteCharacter");
+            await Wait(.2);
+            await Type("Aldric");
+            await Hit(Key.Enter);
+            await Until(() => app.Menu is { Select: null }, "the welcome page");
+            Check(Files(second) == 0, "after the last one comes the welcome page");
+            await Picture("delete-3-none", .5);
+        }
+
         async Task NewCharacter()
         {
             _ = select();

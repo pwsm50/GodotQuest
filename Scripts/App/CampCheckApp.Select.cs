@@ -143,6 +143,7 @@ public abstract partial class CampCheckApp
         AddChild(menu);
         menu.OnlineRequested += () => OpenLogin();
         menu.ExpansionsRequested += OpenExpansions;
+        menu.DeleteRequested += OpenDelete;
         menu.FilesRequested += () => _ = ChangeFolderAsync();
         bool elsewhere = false;
         _reselect = () => { elsewhere = true; choice.TrySetResult(null); };
@@ -256,6 +257,34 @@ public abstract partial class CampCheckApp
         // The swing back ends on this one, whatever the order of the files.
         if (playing != null) saves = saves.OrderByDescending(s => s.Id == playing.Id).ToList();
         return (saves, new MainMenuScreen(EqAssetsIndex.ResolveAssetsRoot(opts.Assets), saves, net?.Server.Name, net == null ? null : net.NameTaken));
+    }
+
+    private void OpenDelete(CharacterSave save)
+    {
+        if (_menu == null || _reselect == null || _menu.FindChild("DeleteCharacterPage", true, false) != null) return;
+        var page = new DeleteCharacterPage(save, _online?.Server.Name);
+        page.Closed += page.QueueFree;
+        page.Confirmed += () => _ = DeleteAsync(page);
+        _menu.AddChild(page);
+    }
+
+    private async Task DeleteAsync(DeleteCharacterPage page)
+    {
+        var save = page.Save;
+        string? problem;
+        try
+        {
+            // A save still on its way to the disk would bring the character back.
+            await _writing;
+            problem = _online != null ? await _online.DeleteAsync(save.Id) : null;
+            if (problem == null && _online == null) CharacterSave.Delete(CharacterSave.DirectoryPath, save.Id);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { problem = "The file could not be deleted: " + ex.Message; }
+        if (!IsInstanceValid(page) || !page.IsInsideTree()) return;
+        if (problem != null) { page.Fail(problem); return; }
+        GD.Print($"EverQuest: {save.Draft.Name} was deleted");
+        page.QueueFree();
+        _reselect?.Invoke();
     }
 
     private void CloseMenu()
