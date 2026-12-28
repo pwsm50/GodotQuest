@@ -244,6 +244,12 @@ internal static class OnlineChecks
                 await SharedSkills(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until, Wait);
                 return failures == 0;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "quests")
+            {
+                if (zone != "gfaydark") { Check(false, "the quest part needs gfaydark"); return false; }
+                await SharedQuests(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until, Wait, Tell);
+                return failures == 0;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "casts")
             {
                 await CastEffectChecks.Online(app, friend, Check, Until, Wait, Picture);
@@ -561,7 +567,7 @@ internal static class OnlineChecks
             await SharedSkills(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until, Wait);
             if (zone == "gfaydark") await ShopChecks.Online(game, app.World, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until);
             await DropChecks.Online(game, app.World, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until);
-            if (zone == "gfaydark") await SharedQuests(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until, Wait);
+            if (zone == "gfaydark") await SharedQuests(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until, Wait, Tell);
 
             await Rescues(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until, Wait, Picture);
             game = app.World!.Gameplay!;
@@ -1095,7 +1101,7 @@ internal static class OnlineChecks
     };
 
     /// <summary>Talk, trades and things on the ground, which the scripts on the server decide for both players.</summary>
-    private static async Task SharedQuests(CampCheckApp app, OnlineClient friend, Action<Vector3> walk, Action<bool, string> Check, Func<Func<bool>, string, double, Task> Until, Func<double, Task> Wait)
+    private static async Task SharedQuests(CampCheckApp app, OnlineClient friend, Action<Vector3> walk, Action<bool, string> Check, Func<Func<bool>, string, double, Task> Until, Func<double, Task> Wait, Action<string> Tell)
     {
         const int SharkPack = 17953, SharkMeat = 12121, Hatchet = 12108;
         var game = app.World!.Gameplay!;
@@ -1123,7 +1129,8 @@ internal static class OnlineChecks
         walk(new Vector3(gallin.WorldX - 2, gallin.WorldY, gallin.WorldZ));
         await Wait(.5);
         game.SelectTarget(gallin);
-        Check(game.SpeakToTarget("Hail, Gallin"), "a quest character listens");
+        // Right after the start the scripts may still be on their way.
+        await Until(() => game.SpeakToTarget("Hail, Gallin"), "a quest character who listens", 20);
         await Until(() => game.Chat.Texts.Any(t => t.Contains("hunt for meat")) && told.Any(t => t.Contains("hunt for meat")), "the answer to both", 5);
         await Until(() => game.Content.DialogNpc == gallin, "its window", 5);
         Check(true, "the server answers, the speaker gets the window and the friend hears it");
@@ -1163,7 +1170,10 @@ internal static class OnlineChecks
         Check(done == true && given.Count == 1 && standings.Count >= 4 && game.Character.Experience == experience, $"the second player's trade pays them alone: item {string.Join(", ", given)}, {standings.Count} factions");
 
         // What lies about is there once.
-        Check(game.FarThings.Count > 1, $"{game.FarThings.Count} things lie on the ground");
+        Check(game.FarThings.Count == 0, "what a later expansion lays on the ground is not there yet");
+        Tell("expansions kunark");
+        await Until(() => game.FarThings.Count > 1, "the things of the opened expansion", 40);
+        Check(true, $"{game.FarThings.Count} things lie on the ground once it is open");
         var (number, thing) = game.FarThings.First();
         int had = Have(thing.Item);
         app.World.Player.TeleportTo(game.PlaceForTest(thing) + new Vector3(1, .1f, 0));
@@ -1187,6 +1197,9 @@ internal static class OnlineChecks
         friend.Tell(Msg.QuestDoor, w => { w.Write(1); Friendly().Write(w); });
         await Wait(.5);
         Check(second.Taken, "the friend picks one up too");
+        Tell("expansions classic");
+        await Until(() => game.FarThings.Count == 0, "the things of the closed expansion to go", 40);
+        Check(true, "they go when it is closed again");
     }
 
     /// <summary>A script brings a creature, and both players see it.</summary>
