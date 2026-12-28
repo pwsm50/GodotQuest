@@ -35,7 +35,7 @@ internal static class Gathering
     {
         foreach(var a in Available(actor))
             if(actor.LearnAbility(a.Id)) learned.Add(a.Id);
-        if(actor.HasLearned(ForageId) && actor.GetSkill("Forage")==0)
+        if(!actor.LearnsByDoing && actor.HasLearned(ForageId) && actor.GetSkill("Forage")==0)
             actor.SetSkill("Forage",actor.Race is RaceId.WoodElf or RaceId.Iksar ? 50 : 1);
     }
 
@@ -69,6 +69,7 @@ internal static class Gathering
     {
         if(!actor.IsAlive) return "You cannot gather while dead.";
         if(Cap(actor,fishing)==0) return "This skill is unavailable at your level.";
+        if(Training.Untaught(actor,fishing?SkillDatabase.Fishing:SkillDatabase.Forage) is {} untaught) return untaught;
         if(!fishing) return null;
         if((Equipped(actor,Poles)??Carried(actor,Poles))==null) return "You need a fishing pole.";
         if(Carried(actor,Bait)==null) return "You need fishing bait in your pack.";
@@ -108,7 +109,7 @@ internal static class Gathering
         {
             text=pack.Grant(id) ? (fishing?"You caught ":"You found ")+ItemDatabase.Get(id)!.Name+"." : ItemDatabase.Get(id)!.AlreadyOwned;
         }
-        if(value<cap && rng.NextDouble()*100<SkillDatabase.SkillUpChance(value,actor.GetStat(StatId.Wisdom),actor.Level))
+        if(value<cap && rng.NextDouble()<Training.Chance(actor,skill,value,result.Item!=null))
         {
             actor.SetSkill(skill,value+1);
             text+=$" {skill} increased to {value+1}.";

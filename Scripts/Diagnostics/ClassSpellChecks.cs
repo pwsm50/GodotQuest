@@ -71,7 +71,7 @@ internal static class ClassSpellChecks
         int fromMerchants = AbilityDatabase.All.Count(a => a.Level is > 20 and <= 50 && MerchantStock.ScrollPrice(a) != null);
         GD.Print($"SPELLS info {fromMerchants} of the scrolls above level 20 are on a merchant's own list");
         Check(sold > 500, $"{sold} scrolls above level 20 for guild merchants");
-        Check(MerchantSpellCatalog.TryBuyScroll(cleric, "cleric_complete_healing", out int price) && price > 0 && cleric.HasLearned("cleric_complete_healing"), $"Complete Healing can be bought at level 39 for {price} copper");
+        Check(MerchantSpellCatalog.TryBuyScroll(cleric, "cleric_complete_healing", out int price) && price > 0 && cleric.Inventory.AllIds().Contains(Game.Items.Scrolls.For(AbilityDatabase.Get("cleric_complete_healing")!).Id), $"Complete Healing can be bought at level 39 for {price} copper");
     }
 
     /// <summary>A caster who knows everything of the class and never runs dry or fizzles.</summary>
@@ -143,6 +143,7 @@ internal static class ClassSpellChecks
         Cast(engine, "enchanter_alacrity");
         Check(enchanter.HastePct == fast && !enchanter.ActiveEffects.Any(e => e.Name == "Alacrity"), $"Alacrity does not take hold over {fast}% haste");
         enchanter.ClearEffects();
+        engine.Tick(3);
         Cast(engine, "enchanter_alacrity");
         float slow = enchanter.HastePct;
         Cast(engine, "enchanter_swift_like_the_wind");
@@ -247,6 +248,7 @@ internal static class ClassSpellChecks
         {
             MobSpell spell = ability.Spell!;
             caster.ClearEffects();
+            Array.Clear(caster.Inventory.Root.Slots);
             CombatEngine engine = Engine(caster);
             bool marked = false;
             CombatMob mob = Custom(engine, ClassId.Warrior, 20);

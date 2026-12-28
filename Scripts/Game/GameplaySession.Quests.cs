@@ -282,6 +282,8 @@ public partial class GameplaySession
         if (npc.Def.IsMerchant && node.Options.All(o => o.Action != DialogAction.OpenVendor))
             node.Options.Add(new DialogOptionDef { Text = "Show me your wares.", Action = DialogAction.OpenVendor });
         else if (npc.Def.IsBanker) node.Options.Add(new DialogOptionDef { Text = "I would like to see my things.", Action = DialogAction.OpenVendor });
+        if (Training.ClassTaughtBy(npc.Def) != null && node.Options.All(o => o.Action != DialogAction.Train))
+            node.Options.Add(new DialogOptionDef { Text = "I seek training.", Action = DialogAction.Train });
         node.Options.Add(new DialogOptionDef { Text = "Farewell.", Action = DialogAction.End });
         Content.ShowScripted(npc, node);
     }
@@ -451,6 +453,12 @@ public partial class GameplaySession
         CalmForTest();
         Factions.Add(FactionTable.Primary(npc.Def.FactionGroup), 2000);
     }
+    private void ShowOnGround(GroundThing thing, Vector3 at)
+        => _ground.Show(thing, QuestRecord.NameOf(thing.Item), at, Actors?.HeldModel(CreatureGear.OnGround(thing.Item)));
+    internal void ShowOnGroundForTest(GroundThing thing, Vector3 at) => ShowOnGround(thing, at);
+    internal Aabb GroundBoxForTest(GroundThing thing) => _ground.BoxOf(thing);
+    internal string? GroundModelForTest(GroundThing thing) => _ground.ModelOf(thing);
+
     internal List<GroundThing> GroundForTest => _questWorld.Ground.ToList();
     internal Vector3 PlaceForTest(GroundThing thing) => _ground.PlaceOf(thing) ?? Vector3.Zero;
 
@@ -889,7 +897,7 @@ public partial class GameplaySession
             Show(thing, Floor(thing.At with { Z = thing.At.Z + ZonePopulation.StandingUnits }));
         }
 
-        protected virtual void Show(GroundThing thing, Vector3 at) => _game._ground.Show(thing, QuestRecord.NameOf(thing.Item), at);
+        protected virtual void Show(GroundThing thing, Vector3 at) => _game.ShowOnGround(thing, at);
         protected virtual void Hide(GroundThing thing) => _game._ground.Hide(thing);
 
         public override void Drop(int item, EqPlace at, float seconds)

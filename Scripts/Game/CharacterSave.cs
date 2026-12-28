@@ -94,6 +94,11 @@ public sealed class CharacterSave
     public Dictionary<string,int> Skills { get; set; } = new();
     /// <summary>Skills set with the debug buttons, for this class only. Missing in older saves.</summary>
     public Dictionary<string,int>? DebugSkills { get; set; }
+    /// <summary>Lessons still to be had from guild masters, and the highest level that gave any. Missing in saves from before there was training.</summary>
+    public int? PracticePoints { get; set; }
+    public int? PracticedLevel { get; set; }
+    /// <summary>Skill in each language, by EverQuest's numbers. Missing in older saves.</summary>
+    public Dictionary<int,int>? Languages { get; set; }
     public Dictionary<string,string> Abilities { get; set; } = new();
     public string[] Bag { get; set; } = [];
     public Inventory? Pack {get;set;}
@@ -123,11 +128,25 @@ public sealed class CharacterSave
     internal const int NoRentSeconds = 30 * 60;
     /// <summary>Alternate advancement. Missing in older saves.</summary>
     public AlternateSave? Alternate { get; set; }
+    /// <summary>Names of other players. Missing in older saves.</summary>
+    public string[]? Friends { get; set; }
+    public string[]? Ignored { get; set; }
     /// <summary>A pet that was sent away for a while. Missing in older saves.</summary>
     public PetState? Suspended { get; set; }
 
     /// <summary>The ship they were on, and where on its deck. Missing on land and in older saves.</summary>
     public Aboard? Deck { get; set; }
+
+    /// <summary>What the character has learned.</summary>
+    internal void CaptureLearned(CharacterState c)
+    {
+        Level = c.Level;
+        Skills = c.OwnSkills();
+        DebugSkills = c.DebugSkills.Count > 0 ? new(c.DebugSkills) : null;
+        if (c.LearnsByDoing) (PracticePoints, PracticedLevel) = (c.PracticePoints, c.PracticedLevel);
+        Languages = new(c.Tongues);
+        Abilities = new(c.KnownAbilitySources);
+    }
 
     public void Capture(WorldSession world)
     {
@@ -147,7 +166,7 @@ public sealed class CharacterSave
         }
         Deck = c.IsAlive ? game.AboardNow : null;
         if (!c.IsAlive) Location = [];
-        Level = c.Level;
+        CaptureLearned(c);
         Xp = c.Experience;
         XpDebt = c.ExperienceDebt;
         Hp = c.Hp;
@@ -157,11 +176,12 @@ public sealed class CharacterSave
         (Food, Drink) = (c.Appetite.Food, c.Appetite.Drink);
         Effects = c.IsAlive ? c.ActiveEffects.Select(e=>e.Clone()).ToArray() : [];
         EffectTimer = c.EffectTimer;
-        Pet = game.Combat.Pet is { IsAlive:true } pet ? pet : null;
+        Pet = game.Combat.KeptPet is { IsAlive:true } pet ? pet : null;
         Cooldowns = game.Combat.SnapshotCooldowns();
         CooldownsAt = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
         Alternate = c.Alternate.Snapshot();
         Suspended = game.Combat.SuspendedPet;
+        (Friends, Ignored) = (game.Social.Friends.ToArray(), game.Social.Ignored.ToArray());
         Pack = c.Inventory;
         Bag = Pack.AllIds().ToArray();
         Bank = c.Vault.Stamped();
@@ -171,9 +191,6 @@ public sealed class CharacterSave
         Gear = new(c.EquippedItemIds);
         GearCounts = new(c.EquippedCounts);
         GearUsed = new(c.SpentCharges);
-        Skills = c.OwnSkills();
-        DebugSkills = c.DebugSkills.Count > 0 ? new(c.DebugSkills) : null;
-        Abilities = new(c.KnownAbilitySources);
         Factions = game.Factions.Snapshot();
         QuestRecord = game.QuestRecord;
         Hotbars = game.ActionBar.Snapshot();
@@ -203,6 +220,7 @@ public sealed class CharacterSave
         (g.OtherHotbars,g.OtherMelody) = (OtherHotbars ?? [],OtherMelody ?? []);
         g.Factions.Restore(Factions);
         g.RestoreQuests(QuestRecord);
+        g.Social.Restore(Friends, Ignored);
         g.Combat.AddCoins(Copper);
         g.Combat.AddCoins(g.Character.Inventory.ReturnOffer());
         g.Combat.AddCoins(g.Character.Inventory.ReturnPledge());

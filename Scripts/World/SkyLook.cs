@@ -1,3 +1,4 @@
+using CampCheck.Game.Characters;
 using CampCheck.Game.Content;
 using Godot;
 
@@ -131,11 +132,25 @@ internal readonly record struct SkyLook
         }
     }
 
-    /// <summary>The same for eyes that a spell has made keen in the dark. By day it changes next to nothing.</summary>
-    internal SkyLook ForKeenEyes() => this with
+    /// <summary>
+    /// The same for eyes that see in the dark. EverQuest gives infravision a slightly red tint and ultravision, which is far
+    /// better, a slightly purple one. The darker it is, the more they help. In full daylight nothing changes.
+    /// </summary>
+    internal SkyLook For(NightSight eyes)
     {
-        Ambient = Ambient.Lerp(Colors.White, .6f), AmbientEnergy = Mathf.Max(AmbientEnergy * 1.25f, .95f), Light = Light.Lerp(Colors.White, .4f),
-    };
+        float dark = Mathf.Clamp(1f - Gray(Light) * 1.15f, 0f, 1f);
+        if (eyes == NightSight.None || dark <= 0f) return this;
+        bool ultra = eyes == NightSight.Ultravision;
+        var tint = ultra ? new Color(.86f, .78f, 1f) : new Color(1f, .77f, .69f);
+        float lift = dark * (ultra ? 1.3f : .55f), hue = dark * (ultra ? .8f : .6f);
+        Color Seen(Color c, float much) => Times(c.Lerp(Times(tint, Mathf.Max(c.R, Mathf.Max(c.G, c.B))), hue), 1f + lift * much);
+        return this with
+        {
+            Ambient = Ambient.Lerp(tint, hue), AmbientEnergy = AmbientEnergy * (1f + lift), AmbientSky = AmbientSky * (1f - .8f * hue),
+            // The air brightens less than what stands in it, or far things would drown in it.
+            Fog = Seen(Fog, .45f), Light = Seen(Light, 1f),
+        };
+    }
 
     /// <summary>No sky, no sun, no hours. Cities are lit, and a dungeon takes on the color of its air.</summary>
     private static SkyLook Inside(ZoneMood mood, Color fog, float density)

@@ -28,7 +28,7 @@ Gate, rings, circles and portals are not in these numbers. They come from the [z
 
 ## Rules
 
-- Levels 1 to 20 are learned for free, as before. Above that a scroll teaches the spell. See [merchants](merchants.md#scrolls).
+- Every spell is learned from a scroll. See [skills, guild masters and scrolls](skill-training.md#scrolls).
 - Damage and healing grow with the caster's level by the spell's own formula, up to its limit. The spell window shows the range from the level where the spell is learned to the highest level of its expansion.
 - **Stacking** goes slot by slot, as in EverQuest. If two helpful spells change the same thing in the same slot, the stronger one stays, and a weaker one "did not take hold". The same holds for slows and lost resistance on a mob. Harmful spells that wound over time all work side by side. Of all haste from spells and songs only the best counts, plus the best worn haste. Songs such as Warsong of the Vah Shir add to it. Slows no longer add up, and a snare slows only the feet.
 - Rains fall three times, 2.5 seconds apart, on up to four enemies. Other spells aimed at an area also hit up to four, and those around the caster hit everyone in reach.
@@ -36,7 +36,7 @@ Gate, rings, circles and portals are not in these numbers. They come from the [z
 - Lifetaps give the caster what they take, at once or over time. Shadow Knights and necromancers can also give their own health or strength away.
 - Pets have the level, health and damage of their TAKP counterparts. Haste, strength, armor and healing spells work on them.
 - Better instruments strengthen a song's damage, healing, armor, attributes and resistances, but not haste, slows or mana.
-- Every spell has its own range, usually 200 EverQuest units (61 m) for harm and 100 (30 m) for help. Group spells reach as far as their area. Spells need no reagents.
+- Every spell has its own range, usually 200 EverQuest units (61 m) for harm and 100 (30 m) for help. Group spells reach as far as their area. What spells use up is in [item rules](item-rules.md#reagents).
 - Sleep, charm, fear and stuns do nothing above the level limit of the spell. Without one of its own, a stun works up to level 55. Nothing above level 52 can be frightened.
 
 ## Spells that move or change someone in the world

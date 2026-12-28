@@ -123,8 +123,7 @@ public sealed partial class CombatEngine
         if (!mob.Aggroed || !TakesPart(mob)) return;
         float left = mob.Threat[this] = Math.Max(1f, mob.Threat.GetValueOrDefault(this) - less);
         if (!Holds(mob)) return;
-        var next = mob.Threat.Where(t => t.Key != this && t.Key.CanFight && t.Value > left).OrderByDescending(t => t.Value).Select(t => t.Key).FirstOrDefault();
-        next?.Take(mob);
+        if (!mob.AggroPet && MostHatedBeside(mob, pet: false) > left) Turn(mob);
     }
 
     // ------------------------------------------------------------------------------------------------ feigning death

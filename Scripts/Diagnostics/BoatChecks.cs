@@ -109,6 +109,7 @@ internal static class BoatChecks
         if (game.Ferries is not { } ships) { Check(false, $"{zone} has ships"); return _failures; }
         var mapper = EqZoneMapper.TryLoad(world.AssetsRoot, zone, world.Meta.UnitScale)!;
         var seen = new HashSet<string>();
+        bool company = false;
         foreach (var ship in ships.Fleet)
         {
             var stop = ship.Leg.Stops.FirstOrDefault(s => s.Pier != null) ?? ship.Leg.Stops.FirstOrDefault(s => s.Name != null);
@@ -192,6 +193,7 @@ internal static class BoatChecks
             }
             Check(ships.Carrier == ship && !ship.IsStill && player.GlobalPosition.DistanceTo(from) > ship.Def.Speed * .5f, $"{name}: sails {player.GlobalPosition.DistanceTo(from):0} m away with the player");
             Check(drift < .1f && shake < .05f && air == 0, $"{name}: a player who stands still keeps their place ({drift * 100:0.0} cm off, {shake * 100:0.0} cm between two frames, {air} times in the air)");
+            if (!company) { company = true; await Company(game, world, ship, name, tree); }
             // Walks around and jumps while it sails. The deck of a small launch is short.
             int run = ship.Def.Model == "launchm" ? 14 : 60;
             for (int i = 0; i < run; i++) { Run(world, ship.Place.Basis.X, i is > 4 and < 8); await Steps(tree, 1); }
@@ -272,6 +274,25 @@ internal static class BoatChecks
         camera.QueueFree();
     }
 
+    /// <summary>A pet and test players beside the player under way, and back on the ground without them.</summary>
+    private static async Task Company(GameplaySession game, WorldSession world, Ferries.Ship ship, string name, SceneTree tree)
+    {
+        PetChecks.Pet(game.Combat, "Skeleton223");
+        game.ChatInput("/bot hold");
+        game.ChatInput("/summongroup medium 20 warrior cleric");
+        await Steps(tree, 90);
+        var all = game.OwnPets.Concat(game.TestPlayers.Select(t => t.Actor)).ToList();
+        Vector3 On(SpawnedNpc npc) => ship.Place.AffineInverse() * new Vector3(npc.WorldX, npc.WorldY, npc.WorldZ);
+        var places = all.ToDictionary(a => a, On);
+        await Steps(tree, 120);
+        float worst = all.Max(a => On(a).DistanceTo(places[a])), away = all.Max(a => On(a).DistanceTo(ship.Place.AffineInverse() * world.Player!.GlobalPosition));
+        // The ship is up to one frame ahead of what is drawn.
+        Check(game.OwnPets.Any() && all.Count > 3 && worst < .8f && away < 8f, $"{name}: a pet and {all.Count - 1} test players sail along ({worst * 100:0} cm off, at most {away:0.0} m from the player)");
+        game.Combat.DismissPet();
+        game.ChatInput("/bot clear");
+        await Steps(tree, 5);
+    }
+
     // ------------------------------------------------------------------------------------------------ on a server
 
     /// <summary>Two players on the ship that crosses into its next zone the soonest. The clock is the server's, so nothing can be skipped.</summary>
@@ -294,20 +315,25 @@ internal static class BoatChecks
         }
         async Task Share(float along, string where)
         {
-            double worst = 0;
+            double worst = 0, pet = 0;
+            friend.Tell(Msg.Pet, w => { w.Write((byte)0); new PetLook("Skeleton", "ske", 0, 12, 70, 5, false, 0).Write(w); });
             float went = 0f;
             Vector3 before = app.World.Player!.GlobalPosition;
             for (int i = 0; i < 40; i++)
             {
                 friend.Move(Beside(along));
+                Vector3 near = app.World.Player!.GlobalPosition + Vector3.Up * .1f;
+                friend.Tell(Msg.PetMoves, w => PetMove.WriteAll(w, (uint)Time.GetTicksMsec(), [new(0, near.X, near.Y, near.Z, 0, false, 0)]), steady: false);
                 await wait(.1);
                 if (i < 15 || game.OtherPlayers.FirstOrDefault() is not { } other || game.AboardNow is not { } me) continue;
                 var ship = game.Ferries!.Carrier!;
                 Vector3 there = ship.Drawn.AffineInverse() * new Vector3(other.WorldX, other.WorldY, other.WorldZ);
                 worst = Math.Max(worst, there.DistanceTo(new Vector3(me.X + along, me.Y, me.Z)));
+                pet = Math.Max(pet, game.OtherPets.FirstOrDefault() is { } beast ? there.DistanceTo(ship.Drawn.AffineInverse() * new Vector3(beast.WorldX, beast.WorldY, beast.WorldZ)) : 99);
             }
             went = before.DistanceTo(app.World.Player!.GlobalPosition);
             check(game.OtherPlayers.Any() && worst < .15, $"the friend stands still on deck beside the player, {where} ({worst * 100:0} cm off at most, the ship moved {went:0} m)");
+            check(pet < 4, $"their pet stays beside them on deck, at most {pet:0.0} m away");
             check(heard.Boat > 0 && Sailings.All[heard.Boat - 1] == boat && game.AboardNow is { } deck && MathF.Abs(heard.DeckX - deck.X) < .1f, "and hears that the player is aboard, and where");
         }
         await until(() => game.Ferries!.All.Any(s => s.Def == boat && s.Here), "the ship", 10);

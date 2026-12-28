@@ -40,6 +40,7 @@ public partial class GameplaySession
         internal Vector3 At;
         internal Vector3? LastGround;
         internal readonly object Walk = new Walk();
+        internal byte? PetSwings;
     }
 
     private readonly Dictionary<ushort, Fighter> _fighters = new();
@@ -132,6 +133,34 @@ public partial class GameplaySession
         _walk = before;
     }
 
+    /// <summary>The pet of a player, as their game describes it.</summary>
+    internal void ShowFighterPet(Fighter fighter, PetLook look)
+    {
+        var engine = fighter.Engine;
+        if (look.Creature != 0) return; // The charm itself has told already.
+        if (look.Name == "" || look.Health == 0) { engine.ShowPet(null); return; }
+        if (engine.Pet is not { Creature: null } pet || pet.Name != look.Name || pet.Level != look.Level)
+        {
+            engine.ShowPet(pet = new PetState { Name = look.Name, Level = look.Level, MaxHp = 100 });
+            pet.Stand(fighter.At.X, fighter.At.Y, fighter.At.Z);
+        }
+        pet.Hp = look.Health;
+    }
+
+    internal void MoveFighterPet(Fighter fighter, PetMove move)
+    {
+        if (fighter.Engine.Pet is not { } pet) return;
+        pet.Stand(move.X, move.Y, move.Z);
+        bool struck = fighter.PetSwings is { } before && before != move.Swings;
+        fighter.PetSwings = move.Swings;
+        // Everybody sees a charmed creature through the server, so it goes where its master's game has it.
+        if (pet.Creature is not { } creature || Content.FindNpc(creature.DefId) is not { IsAlive: true } npc) return;
+        npc.Yaw = move.Yaw;
+        npc.Swimming = move.Swims;
+        Place(npc, new Vector3(move.X, move.Y, move.Z));
+        if (struck) Act(npc.Id, AvatarAnimState.Attack);
+    }
+
     /// <summary>Whether a creature can follow its foe's steps. If so they are the trail from here on.</summary>
     private bool FollowWalk(Pursuit p, CombatEngine foe)
     {
@@ -166,6 +195,7 @@ public partial class GameplaySession
         TickMobPets(dt);
         Combat.Tick(dt);
         Combat.TickHeld(dt);
+        foreach (var fighter in _fighters.Values) fighter.Engine.WatchCharm();
         TickQuests(dt);
     }
 

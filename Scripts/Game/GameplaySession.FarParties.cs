@@ -130,6 +130,7 @@ public partial class GameplaySession
                     break;
                 }
                 _farOffer = true;
+                if (Social.Ignores(from)) { AnswerFar(false); break; }
                 Invitation.Ask(from, raid, detail);
                 break;
             case Msg.Aid: ReceiveAid(r); break;
@@ -205,8 +206,8 @@ public partial class GameplaySession
 
         void IFarAid.Heal(CombatEngine by, AbilityDef ability, int amount) => Send(by, AidKind.Heal, ability, w => w.Write(amount));
         void IFarAid.Strengthen(CombatEngine by, AbilityDef ability, ActiveEffect effect) => Send(by, AidKind.Effect, ability, w => SharedZone.WriteEffect(w, effect));
-        void IFarAid.Land(CombatEngine by, AbilityDef ability, float power, bool pulse, int healing, int longer)
-            => Send(by, AidKind.Spell, ability, w => { w.Write(power); w.Write(pulse); w.Write(healing); w.Write(longer); });
+        void IFarAid.Land(CombatEngine by, AbilityDef ability, float power, bool pulse, int healing, int longer, bool pet)
+            => Send(by, pet ? AidKind.PetSpell : AidKind.Spell, ability, w => { w.Write(power); w.Write(pulse); w.Write(healing); w.Write(longer); });
 
         /// <summary>A teleport that takes them along, see GameplaySession.Wormhole.cs.</summary>
         internal void Port(AidKind kind, AbilityDef ability, float seconds) => Send(game.Combat, kind, ability, w => w.Write(seconds));
@@ -232,10 +233,17 @@ public partial class GameplaySession
         {
             case AidKind.Heal: helped.HealedBy(friend, ability, Math.Clamp(r.ReadInt32(), -100_000, 100_000)); break;
             case AidKind.Effect: friend.StrengthenFriend(helped, ability, SharedZone.ReadEffect(r)); break;
+            case AidKind.PetSpell:
             case AidKind.Spell:
                 float power = Math.Clamp(r.ReadFinite(), 0f, 10f);
                 pulse = r.ReadBoolean();
-                helped.LandFrom(friend, ability, power, pulse, Math.Clamp(r.ReadInt32(), 0, 400), Math.Clamp(r.ReadInt32(), 0, 200));
+                var (healing, longer) = (Math.Clamp(r.ReadInt32(), 0, 400), Math.Clamp(r.ReadInt32(), 0, 200));
+                if (kind == AidKind.PetSpell)
+                {
+                    helped.LandOnPetFrom(friend, ability, power, healing, longer);
+                    return;
+                }
+                helped.LandFrom(friend, ability, power, pulse, healing, longer);
                 break;
         }
         if (!pulse) ShowAlly(ability, helped);

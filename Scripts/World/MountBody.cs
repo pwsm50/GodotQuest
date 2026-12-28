@@ -77,7 +77,13 @@ internal sealed partial class MountBody : Node3D
         return bone < 0 ? Vector3.Zero : model.Scale * (model.GlobalTransform.AffineInverse() * rig.GlobalTransform * rig.GetBoneGlobalPose(bone).Origin);
     }
 
-    /// <summary>How far the rider's body goes up from where it stands on the ground.</summary>
-    /// <param name="lift">How high the origin of the body is above the ground on foot.</param>
-    internal float Lift(Node3D rider, float lift) => SeatHeight - lift - Reach(NearMobTemplate.FindFirst<Skeleton3D>(rider), rider, Hips).Y;
+    /// <summary>How far the rider's body goes forward (X) and up (Y) from where it stands on the ground, so that its hips are in the saddle.</summary>
+    /// <param name="rest">Where the origin of the body is on foot, seen from the point on the ground.</param>
+    internal Vector3 Seat(Node3D rider, Vector3 rest)
+    {
+        var hips = Reach(NearMobTemplate.FindFirst<Skeleton3D>(rider), rider, Hips);
+        // An Iksar's sit far ahead of the origin.
+        float forward = hips == Vector3.Zero ? 0f : _model.Position.X + Reach(_rig, _model, SaddleBone).X - rest.X - hips.X;
+        return new Vector3(forward, SeatHeight - rest.Y - hips.Y, 0f);
+    }
 }

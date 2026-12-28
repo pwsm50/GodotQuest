@@ -79,11 +79,13 @@ public partial class SpellVendorUI
             return false;
         }
         _engine.AddCoins((int)value);
+        int used = stack.Used;
         if ((stack.Count -= count) <= 0) bag.Slots[slot] = null;
         _character.Inventory.Recover();
         _feedback = $"You sold {item.Name}{(count > 1 ? $" x{count}" : "")} for {FormatCoins((int)value)}.";
         Refresh();
         Message?.Invoke(_feedback);
+        Stocked?.Invoke(item.Id, count, used);
         ItemSold?.Invoke();
         return true;
     }

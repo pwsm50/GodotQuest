@@ -110,9 +110,6 @@ public partial class CharacterSheetUI : CanvasLayer
     private readonly Dictionary<EquipSlot, (string? Id, TextureRect Icon)> _worn = new();
     private readonly Dictionary<EquipSlot, Label> _wornCounts = new();
     private readonly Dictionary<string, (Control row, Label value, Label bonus)> _values = new();
-    private readonly Label _xpLabel;
-    private readonly Control _xpFill;
-    private const int XpWidth = 784;
     private int _wornIcons;
     private bool _open;
     private double _refreshAccum;
@@ -171,10 +168,6 @@ public partial class CharacterSheetUI : CanvasLayer
         Box(p, 930, 196, 856, 1298);
         Section(p, "Vitals", 964, 220, 374); Section(p, "Resists", 1378, 220, 374);
         Section(p, "Attributes", 964, 516, 374); Section(p, "Defense", 1378, 574, 374);
-        Txt(p, "Experience", 964, 970, 210, 40, 22, Muted);
-        _xpLabel = Txt(p, "", 1180, 970, 572, 40, 22, "d0c6b5", align: Right, bold: true);
-        Box(p, 964, 1012, XpWidth + 4, 12, "06080c", Line, 6);
-        _xpFill = Box(p, 966, 1014, XpWidth, 8, "7fd48e", "7fd48e", 4);
         BuildInventory(p);
         void Column(int x, int y, string[] keys)
         {
@@ -192,6 +185,7 @@ public partial class CharacterSheetUI : CanvasLayer
         Column(964, 564, ["STR", "STA", "AGI", "DEX", "WIS", "INT", "CHA"]);
         Column(1378, 266, ["SV_MAGIC", "SV_FIRE", "SV_COLD", "SV_DISEASE", "SV_POISON"]);
         Column(1378, 622, ["AC", "ATK", "HASTE", "WEIGHT", "FOOD", "DRINK"]);
+        Btn(p, "Skills", 1362, 1528, 112, 56, () => OpenSkills?.Invoke(), size: 21);
         Btn(p, "Loot", 1486, 1528, 112, 56, () => OpenLoot?.Invoke(), size: 21);
         Btn(p, "Book", 1610, 1528, 100, 56, () => OpenBook?.Invoke(), size: 21);
         Btn(p, "J", 1722, 1528, 62, 56, () => OpenJournal?.Invoke(), size: 21).TooltipText = "Quest Journal";
@@ -203,12 +197,7 @@ public partial class CharacterSheetUI : CanvasLayer
     public void Refresh()
     {
         var c = _character;
-        string progressed = $"{c.ExperienceIntoLevel:N0} / {c.ExperienceSpanForLevel:N0}";
-        _xpLabel.Text = c.ExperienceDebt > 0 ? $"{progressed}   •   {c.ExperienceDebt:N0} debt" : progressed;
-        float progress = Math.Clamp((float)c.ExperienceIntoLevel / Math.Max(1, c.ExperienceSpanForLevel), 0, 1);
-        _xpFill.Size = new Vector2(XpWidth * progress, 8);
-        _xpFill.Visible = progress > 0;
-        _badge.Text = $"Level {c.Level}   •   {progressed} XP";
+        _badge.Text = $"Level {c.Level}";
         _identity.Text = $"{c.RaceName}  ·  {c.ClassName}  ·  Level {c.Level}";
         foreach (var line in c.GetAttributeLines())
         {
@@ -367,7 +356,7 @@ public partial class CharacterSheetUI : CanvasLayer
         if (effect.SeesInvisible) parts.Add("Sees the invisible");
         if (effect.SharesSight) parts.Add("Sees through other eyes");
         if (effect.HidesFromAnimals) parts.Add("Unseen by animals");
-        if (effect.SeesInDark) parts.Add("Sees in the dark");
+        if (effect.NightSight != NightSight.None) parts.Add(effect.NightSight.ToString());
         if (effect.SpellRune > 0) parts.Add($"Soaks up {effect.SpellRune} damage from spells");
         if (effect.ArcheryPct != 0) parts.Add($"{effect.ArcheryPct:+0;-0}% arrow damage");
         if (effect.CastingSkill != 0) parts.Add($"{effect.CastingSkill:+0;-0} casting skill");

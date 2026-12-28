@@ -8,12 +8,68 @@
 - Server and players have to update together.
 - See [ships and ferries](docs/reference/boats.md).
 
+## Unreleased — Experience bar in its own window
+
+- The experience bar left the character sheet. Drag it anywhere, and pull its edges or corners to any width and height.
+- Debt is the red part after your progress. While you put experience into advancement points, a second bar shows the next point.
+- Point at it for the exact numbers.
+
+## Unreleased — Armor on every body
+
+- Bodies that the game had saved before December 21, 2026, at 21:21 Eastern, such as the human male, did not show armor. The game makes them anew when it first needs them.
+- Summoning test players without ground nearby no longer uses up their places on a server.
+## Unreleased — Items on hotbars
+
+- Drag a usable item or a bag to a hotbar, or pick it up and click a slot. It stays in its place, and the slot shows how many or how many charges are left.
+- See [item effects](docs/reference/item-effects.md#hotbars).
+
+## Unreleased — Pets with bodies and orders
+
+- Pets walk beside you, run to their foe, are struck and die. Creatures go for the pet or for you, whichever they hate more.
+- A pet window with a button for every order, and `/pet` in chat and macros.
+- Charmed creatures fight for you, and turn on you when the charm breaks.
+- Click a pet with an item to give it a weapon. Helpful spells reach pets, also those of friends.
+- Everybody on a server sees all pets move and fight. Server and players have to update together.
+- See [pets](docs/reference/pets.md).
+
+## Unreleased — Night vision and missing visuals
+
+- Races see differently in the dark. Dark elves see best, with a purple tint. Most others have infravision, slightly red. Humans, barbarians and erudites see the night as it was. Spells, items and illusions give sight too.
+- Townspeople and creatures wear their robes and colors, and hold their weapons and shields. A corpse keeps them.
+- Items on the ground have their own models.
+- Lamps without a flame shine.
+- Buttons click.
+- The 18 skills without an icon have one, and so do Slam, Intimidation, Dragon Punch, Ranged Attack, resurrection, Bind Affinity and 50 travel spells.
+
+## Unreleased — Merchants keep what you sell
+
+- What you sell to a merchant stands on their shelf until somebody buys it. On a server everyone shares the shelves.
+- A few goods run out, such as 20 peridots at one jeweller, and come back after 72 minutes.
+- Server and players have to update together.
+- See [merchants](docs/reference/merchants.md#shelves).
+
+## Unreleased — Following, sharing, emotes and friends
+
+- Num Lock runs on by itself. `/follow` follows another player or a test player.
+- `/split` shares coin with your group. `/inspect` shows what somebody wears.
+- About 85 emotes such as `/wave` and `/bow`, with a gesture where EverQuest had one.
+- O opens a list of friends with where they are, and of players you ignore. Both are saved with the character.
+- Server and players have to update together.
+- See [social](docs/reference/social.md).
+
 ## Unreleased — Player traders in the Bazaar
 
 - On a server, players sell from trader's satchels in the Bazaar: `/trader` sets the prices and opens the stall, `/bazaar` searches what everyone sells.
 - Right-click a trader to see their goods. A step ends the stall.
 - Server and players have to update together.
 - See [the Bazaar](docs/reference/bazaar.md).
+
+## Unreleased — Reagents
+
+- Spells use up their components: bone chips, malachite, peridots, bat wings and so on. Merchants sell most of them.
+- The tooltips on the hotbar and in the spell book say what a spell needs.
+- A fizzle or a broken cast costs nothing. Test players need none.
+- See [item rules](docs/reference/item-rules.md#reagents).
 
 ## Unreleased — Test players on a server
 

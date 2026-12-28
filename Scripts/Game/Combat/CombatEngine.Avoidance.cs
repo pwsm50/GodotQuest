@@ -22,7 +22,7 @@ public sealed partial class CombatEngine
         bool Works(string skillId, int chance, bool always)
         {
             if (chance <= 0) return false;
-            RollSkillUp(skillId);
+            RollSkillUp(skillId, mob);
             return always || Roll(chance);
         }
 
@@ -44,7 +44,7 @@ public sealed partial class CombatEngine
 
     /// <summary>Percent. Zero for a class or level without the skill.</summary>
     private int AvoidChance(string skillId, int divisor)
-        => _player.GetSkill(skillId) is > 0 and int skill && SkillDatabase.IsUsable(_player, skillId) ? (skill + 100) / divisor : 0;
+        => _player.KnowsSkill(skillId) && SkillDatabase.IsUsable(_player, skillId) ? (_player.GetSkill(skillId) + 100) / divisor : 0;
 
     private void Riposte(CombatMob mob)
     {

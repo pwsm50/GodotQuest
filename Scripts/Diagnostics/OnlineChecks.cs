@@ -201,6 +201,13 @@ internal static class OnlineChecks
                 await Pets(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until, Wait, Picture);
                 return failures == 0;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "experience")
+            {
+                Check(await ExperienceChecks.Run(game, app.World.Hud.Experience, name => Picture(name, .4)), "the experience bar works on a server");
+                long earned = game.Character.ExperienceDebt;
+                await Until(() => ServerSaves().Contains($"\"XpDebt\": {earned}") || ServerSaves().Contains($"\"XpDebt\":{earned}"), "the server's save with the same debt", 45);
+                return failures == 0;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "bazaar")
             {
                 Tell("expansions luclin");
@@ -215,6 +222,16 @@ internal static class OnlineChecks
                 await BoatChecks.Online(app, friend, guest.Id, look, Check, Until, Wait);
                 return failures == 0;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "looks")
+            {
+                await Looks(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until, Wait, Picture);
+                return failures == 0;
+            }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "shops")
+            {
+                await ShopChecks.Online(game, app.World, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until);
+                return failures == 0;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "bots")
             {
                 await TestPlayers(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until, Wait, Picture);
@@ -223,6 +240,11 @@ internal static class OnlineChecks
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "duels")
             {
                 await Duels(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until, Wait, Picture);
+                return failures == 0;
+            }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "social")
+            {
+                await SocialChecks.Online(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until, Wait, Picture);
                 return failures == 0;
             }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "guilds")
@@ -337,6 +359,7 @@ internal static class OnlineChecks
 
             string prey = await SharedCreatures(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until, Wait, Picture);
             await SharedSkills(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until, Wait);
+            if (zone == "gfaydark") await ShopChecks.Online(game, app.World, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until);
             if (zone == "gfaydark") await SharedQuests(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until, Wait);
 
             await Rescues(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until, Wait, Picture);
@@ -505,7 +528,7 @@ internal static class OnlineChecks
         await Wait(1);
         int full = mob.Hp;
         GD.Print($"ONLINE      fighting {prey.Name}, level {prey.Def.Level}, {full} health, {prey.WorldX:0} {prey.WorldY:0} {prey.WorldZ:0}");
-        Ask(Msg.Hit, prey, w => { w.Write(5); w.Write(true); });
+        Ask(Msg.Hit, prey, w => { w.Write(5); w.Write(true); w.Write(false); });
         await Until(() => mob.Hp < full && mob.Aggroed && vitals.GetValueOrDefault(prey.Number).Hp < full, "the friend's blow", 5);
         Check(mob.Hp == full - 5 && mob.Holder != null && vitals.GetValueOrDefault(prey.Number).Hp == full - 5, "the second player's blow is seen by both, and the creature turns on them");
         await Wait(1);
@@ -537,7 +560,7 @@ internal static class OnlineChecks
         await Until(() => { if (!game.Combat.IsAutoAttacking) game.ToggleAutoAttack(); return game.Combat.IsAutoAttacking; }, "the attack", 10);
         await Until(() => mob.PlayerDamage > 0 && mob.Hp < before2, "the first player's blow", 30);
         Check(mob.PlayerDamage > 0, $"the first player hits for {mob.PlayerDamage}");
-        Ask(Msg.Hit, prey, w => { w.Write(100000); w.Write(true); });
+        Ask(Msg.Hit, prey, w => { w.Write(100000); w.Write(true); w.Write(false); });
         await Until(() => !prey.IsAlive, "its death", 5);
         await Wait(.5);
         Check(end is { Sharers: 2, Credited: true, Loot: true }, $"the second did more and gets its loot: {end}");
@@ -569,7 +592,7 @@ internal static class OnlineChecks
             await Until(() => casts > 0 || !game.Character.IsAlive, "a spell", 60);
             Check(casts > 0, $"{mage.Name}, level {mage.Def.Level}, casts at the first player and the second sees it");
             GD.Print("ONLINE      " + string.Join(" | ", game.Chat.Texts.TakeLast(8)));
-            Ask(Msg.Hit, mage, w => { w.Write(100000); w.Write(false); });
+            Ask(Msg.Hit, mage, w => { w.Write(100000); w.Write(false); w.Write(false); });
             await Until(() => !mage.IsAlive, "the caster's death", 5);
         }
 
@@ -681,7 +704,7 @@ internal static class OnlineChecks
         await Wait(1);
         void Both(float mine)
         {
-            friend.Tell(Msg.Anger, w => { w.Write(prey.Number); w.Write(100f); });
+            friend.Tell(Msg.Anger, w => { w.Write(prey.Number); w.Write(100f); w.Write(false); });
             game.Combat.Anger(mob, mine);
         }
         Both(500);
@@ -715,7 +738,7 @@ internal static class OnlineChecks
         await Wait(.5);
         // The server sends its own list of effects, so it is on the creature there too.
         Check(mob.Effects.Any(e => e.Id == ClassSkills.DisarmEffect && e.Caster == game.Combat), "a disarmed creature stays disarmed on the server");
-        friend.Tell(Msg.Hit, w => { w.Write(prey.Number); w.Write(1_000_000); w.Write(false); });
+        friend.Tell(Msg.Hit, w => { w.Write(prey.Number); w.Write(1_000_000); w.Write(false); w.Write(false); });
         await Until(() => !prey.IsAlive, "its death", 5);
         game.Character.DebugUnkillable = false;
         game.Character.SetAllAbilities(false);
@@ -839,11 +862,11 @@ internal static class OnlineChecks
             for (int n = r.ReadUInt16(); n > 0; n--) if (CreatureState.Read(r) is var c && c.Id.StartsWith(ContentRuntime.QuestPrefix)) called[c.Id] = c.Number;
         };
         if (game.Content.Npcs.FirstOrDefault(n => n.IsAlive && n.Number != 0 && n.Name.Replace('_', ' ').Contains("Peg Leg")) is not { } peg) { GD.Print("ONLINE      Peg Leg is not here"); return; }
-        friend.Tell(Msg.Hit, w => { w.Write(peg.Number); w.Write(1_000_000); w.Write(false); });
+        friend.Tell(Msg.Hit, w => { w.Write(peg.Number); w.Write(1_000_000); w.Write(false); w.Write(false); });
         await Until(() => called.Count > 0 && game.Content.FindNpc(called.Keys.First()) is { IsAlive: true }, "whom the script calls", 8);
         var spirit = game.Content.FindNpc(called.Keys.First())!;
         Check(spirit.IsRemote && spirit.Number == called[spirit.Id], $"{spirit.Name} rises for both when {peg.Name} dies");
-        friend.Tell(Msg.Hit, w => { w.Write(spirit.Number); w.Write(1_000_000); w.Write(false); });
+        friend.Tell(Msg.Hit, w => { w.Write(spirit.Number); w.Write(1_000_000); w.Write(false); w.Write(false); });
         await Until(() => game.Content.FindNpc(spirit.Id) == null && removed.Contains(called[spirit.Id]), "its end", 15);
         Check(true, "and is gone for both after its death");
     }
@@ -911,7 +934,7 @@ internal static class OnlineChecks
         await Until(() => known.DistanceTo(new Vector3(prey.WorldX, prey.WorldY, prey.WorldZ)) < 40f, "the server to know that the player is near", 10);
         long experience = game.Character.Experience;
         hunted = prey.Number;
-        friend.Tell(Msg.Hit, w => { w.Write(prey.Number); w.Write(1_000_000); w.Write(false); });
+        friend.Tell(Msg.Hit, w => { w.Write(prey.Number); w.Write(1_000_000); w.Write(false); w.Write(false); });
         await Until(() => !prey.IsAlive && end != null, "the kill", 5);
         await Wait(.3);
         Check(game.Character.Experience > experience && prey.LootIsOthers && end is { Credited: true, Loot: true }, $"a friend's kill nearby teaches both ({game.Character.Experience - experience}, {prey.Name} of level {prey.Def.Level}), and the loot is the friend's");
@@ -940,10 +963,10 @@ internal static class OnlineChecks
             walk(new Vector3(guard.WorldX - 2, guard.WorldY, guard.WorldZ));
             await Wait(.6);
             long learned = game.Character.Experience;
-            friend.Tell(Msg.Hit, w => { w.Write(guard.Number); w.Write(1_000_000); w.Write(false); });
+            friend.Tell(Msg.Hit, w => { w.Write(guard.Number); w.Write(1_000_000); w.Write(false); w.Write(false); });
             await Until(() => !guard.IsAlive, "the guard's end", 5);
             await Wait(.3);
-            Check(game.Character.Experience > learned, $"{guard.Name} gives experience like any other creature ({game.Character.Experience - learned})");
+            Check(game.Character.Experience > learned || Experience.Con(game.Character.Level, guard.Def.Level) == ConColor.Green, $"{guard.Name} gives experience like any other creature ({game.Character.Experience - learned})");
             game.SelectTarget(null);
             game.Character.SetLevel(8);
             game.Character.RestoreAll();
@@ -1011,7 +1034,7 @@ internal static class OnlineChecks
         end = null;
         var second = game.Content.Npcs.Where(n => n.IsRemote && n.IsAlive && n.Def.Kind == NpcKind.Mob && n.Def.IsAttackable && game.MobOf(n) is { AttacksOnSight: false, Aggroed: false }).MinBy(n => n.Def.Level)!;
         hunted = second.Number;
-        friend.Tell(Msg.Hit, w => { w.Write(second.Number); w.Write(1_000_000); w.Write(false); });
+        friend.Tell(Msg.Hit, w => { w.Write(second.Number); w.Write(1_000_000); w.Write(false); w.Write(false); });
         await Until(() => !second.IsAlive && end != null, "the raid's kill", 5);
         Check(end is { Loot: false } && !second.LootIsOthers, "the raid leader gets the loot, whoever killed it");
         game.ChatInput("/raiddisband");
@@ -1032,30 +1055,117 @@ internal static class OnlineChecks
     }
 
     /// <summary>Goods and money change hands only when both accept the same offers, and are never lost.</summary>
+    /// <summary>A direction from there with ground and nothing in the way, over the first of the distances that has one.</summary>
+    private static (Vector3 Way, float Room)? Room(CampCheckApp app, Vector3 from, params float[] distances)
+    {
+        var space = app.World!.WorldRoot.GetWorld3D().DirectSpaceState;
+        foreach (float distance in distances)
+            for (int i = 0; i < 16; i++)
+            {
+                var way = Vector3.Right.Rotated(Vector3.Up, i * MathF.Tau / 16);
+                bool ground = Enumerable.Range(1, 4).All(n => from + way * distance * n / 4 is var at && float.IsFinite(app.World.ClosestFloor(at.X, at.Z, from.Y, 1.2f, float.NaN)));
+                if (!ground) continue;
+                using var ray = PhysicsRayQueryParameters3D.Create(from + Vector3.Up * 1.4f, from + Vector3.Up * 1.4f + way * (distance + 1), 1);
+                if (space.IntersectRay(ray).Count == 0) return (way, distance);
+            }
+        return null;
+    }
+
+    /// <summary>The friend in clothes of many kinds, each seen from the front.</summary>
+    private static async Task Looks(CampCheckApp app, OnlineClient friend, Action<Vector3> walk, Action<bool, string> Check, Func<Func<bool>, string, double, Task> Until, Func<double, Task> Wait, Func<string, double, Task> Picture)
+    {
+        var game = app.World!.Gameplay!;
+        var here = app.World.Player!.GlobalPosition;
+        var way = Room(app, here, 9, 6)?.Way ?? Vector3.Right;
+        var at = here + way * 2.5f;
+        var bodies = new List<(string Kind, string Worn)>();
+        var camera = new Camera3D { Fov = 40 };
+        app.World.WorldRoot.AddChild(camera);
+        try
+        {
+            foreach (var (race, cls, gender, tier, illusion) in new[]
+            {
+                (RaceId.Human, ClassId.Warrior, GenderId.Male, GearTier.Starter, 0), (RaceId.Human, ClassId.Paladin, GenderId.Male, GearTier.Medium, 0),
+                (RaceId.Human, ClassId.Monk, GenderId.Male, GearTier.BestInSlot, 0), (RaceId.WoodElf, ClassId.Ranger, GenderId.Female, GearTier.Medium, 0),
+                (RaceId.HighElf, ClassId.Wizard, GenderId.Male, GearTier.BestInSlot, 0), (RaceId.Erudite, ClassId.Enchanter, GenderId.Female, GearTier.Medium, 0),
+                (RaceId.Dwarf, ClassId.Cleric, GenderId.Male, GearTier.BestInSlot, 0), (RaceId.Ogre, ClassId.Warrior, GenderId.Male, GearTier.BestInSlot, 0),
+                (RaceId.Iksar, ClassId.ShadowKnight, GenderId.Male, GearTier.Medium, 0), (RaceId.Human, ClassId.Enchanter, GenderId.Female, GearTier.Medium, 42),
+            })
+            {
+                var dressed = GameplaySession.StandIn(new PlayerLook("Second", (byte)race, (byte)cls, (byte)gender, 0, 50));
+                SummonGear.Dress(dressed, tier);
+                if (cls is ClassId.Wizard or ClassId.Enchanter && ItemDatabase.All.FirstOrDefault(i => i.Name.Contains("Robe") && dressed.CannotEquip(i, EquipSlot.Chest) == null) is { } robe) dressed.Equip(robe.Id, EquipSlot.Chest);
+                string gear = CampCheck.Player.WornGear.Of(dressed).Items;
+                friend.Look(new PlayerLook("Second", (byte)race, (byte)cls, (byte)gender, 0, 50, gear, illusion));
+                walk(at);
+                string kind = $"{race} {cls} {gender} {tier}{(illusion > 0 ? " as " + illusion : "")}";
+                await Until(() => game.OtherPlayers.FirstOrDefault() is { } o && o.Gear?.Items == gear && o.Def.Level == 50, kind, 10);
+                await Wait(.8);
+                var other = game.OtherPlayers.Single();
+                var stands = new Vector3(other.WorldX, other.WorldY, other.WorldZ);
+                float height = EqModelSizes.Height(other.Def.ModelCode, other.Def.HeightFeet);
+                var front = new Vector3(MathF.Sin(other.Yaw), 0, MathF.Cos(other.Yaw));
+                camera.GlobalPosition = stands + front * (height * 1.7f) + Vector3.Up * height * .7f;
+                camera.LookAt(stands + Vector3.Up * height * .5f);
+                camera.Current = true;
+                string worn = game.Actors.WornMeshes(other.Id);
+                GD.Print($"ONLINE      {kind}: {worn}; {string.Join(", ", dressed.EquippedItemIds.Select(e => $"{e.Key} {e.Value}"))}; hands {string.Join(", ", game.Actors.InHands(other.Id))}");
+                if (illusion == 0) bodies.Add((kind, worn));
+                await Picture("look-" + kind.Replace(' ', '-').ToLowerInvariant(), .3);
+            }
+        }
+        finally
+        {
+            // The bodies of the stand-in files have nothing to dress.
+            if (bodies.Any(b => !b.Worn.StartsWith("0 surfaces")))
+                foreach (var (kind, worn) in bodies) Check(!worn.StartsWith("0 surfaces") && worn.Contains(" 0 missing"), $"{kind} wears it on the body ({worn})");
+            camera.QueueFree();
+            app.World.CameraRig.Camera.Current = true;
+        }
+    }
+
     /// <summary>The pet of one player, as the other sees it.</summary>
     private static async Task Pets(CampCheckApp app, OnlineClient friend, Action<Vector3> walk, Action<bool, string> Check, Func<Func<bool>, string, double, Task> Until, Func<double, Task> Wait, Func<string, double, Task> Picture)
     {
         var game = app.World!.Gameplay!;
         PetLook? seen = null;
-        friend.PetSeen += (_, look) => seen = look;
-        void Pet(PetLook look) => friend.Tell(Msg.Pet, look.Write);
+        friend.PetSeen += (_, _, look) => seen = look;
+        void Pet(PetLook look) => friend.Tell(Msg.Pet, w => { w.Write((byte)0); look.Write(w); });
+        byte swings = 0;
+        void Goes(Vector3 to) => friend.Tell(Msg.PetMoves, w => PetMove.WriteAll(w, (uint)Time.GetTicksMsec(), [new(0, to.X, to.Y, to.Z, 0, false, swings)]), steady: false);
         var here = app.World.Player!.GlobalPosition;
-        var post = here + new Vector3(4, 0, 0);
+        // Some rooms are small.
+        var way = Room(app, here, 10)?.Way ?? Vector3.Right;
+        var post = here + way * 4;
         walk(post);
         await Wait(.6);
-        var bones = new PetLook("Skeleton", "ske", 0, 12, 70, "");
+        var bones = new PetLook("Skeleton", "ske", 0, 12, 70, 5, false, 0);
         Pet(bones);
         await Until(() => game.OtherPets.Any(), "the friend's pet", 5);
         var pet = game.OtherPets.Single();
         Vector3 At() => new(pet.WorldX, pet.WorldY, pet.WorldZ);
         Check(pet is { Name: "Skeleton", CurrentHp: 70, Title: "Second's pet" } && At().DistanceTo(post) < 4f, $"the friend's pet stands beside them, {At().DistanceTo(post):0.0} m away");
-        walk(post += new Vector3(12, 0, 0));
-        await Until(() => At().DistanceTo(post) < 4f, "the pet to follow", 10);
-        // It goes for the player, as in a duel.
-        Pet(bones with { Health = 40, Target = GameplaySession.PeerPrefix + app.Online!.Id });
-        await Until(() => pet.CurrentHp == 40 && At().DistanceTo(app.World.Player.GlobalPosition) < 3f, "the pet to attack", 12);
-        Check(game.OtherPets.Single() == pet, "it follows, and goes for whom it fights, in the same body");
+        post += way * 6;
+        for (int i = 0; i < 12; i++) { Goes(post + way * (i * .5f - 6)); await Wait(.1); }
+        Pet(bones with { Health = 40 });
+        await Until(() => pet.CurrentHp == 40 && At().DistanceTo(post) < 1.5f, "the pet to walk", 8);
+        Check(game.OtherPets.Single() == pet, "it walks where its owner's game has it, in the same body");
         await Picture("3n-pet", .3);
+
+        // A blessing for the friend's pet.
+        var blessing = AbilityDatabase.Get("cleric_courage")!;
+        var aid = new List<(AidKind Kind, string Ability)>();
+        friend.Partied += (kind, r) => { if (kind == Msg.Aid) { r.BaseStream.Position = 5; aid.Add(((AidKind)r.ReadByte(), r.ReadString())); } };
+        game.Character.SetAllAbilities(true);
+        app.World.Player!.TeleportTo(At() + new Vector3(1, .1f, 0));
+        await Wait(.3);
+        game.SelectTarget(pet);
+        for (int i = 0; i < 4 && !aid.Contains((AidKind.PetSpell, blessing.Id)); i++) { game.Combat.TryUseAbility(blessing.Id); await Wait(blessing.CastTimeSeconds + 2); }
+        Check(aid.Contains((AidKind.PetSpell, blessing.Id)), "a spell on the friend's pet goes to the friend's game: " + string.Join(" | ", game.Chat.Texts.TakeLast(4)));
+        game.SelectTarget(null);
+        game.Character.SetAllAbilities(false);
+        Pet(bones with { Health = 0 });
+        await Until(() => pet.Pose == AvatarAnimState.Death, "the death of the pet", 5);
         Pet(PetLook.None);
         await Until(() => !game.OtherPets.Any(), "the end of the pet", 5);
 
@@ -1066,8 +1176,91 @@ internal static class OnlineChecks
         game.Character.SetAllAbilities(false);
         await Until(() => seen is { Name: not "" }, "the player's pet at the friend's", 5);
         Check(seen is { Model: "ske", Health: 100 }, $"the friend sees the player's {seen!.Name}");
+        friend.Tell(Msg.Aid, w => { w.Write(app.Online!.Id); w.Write((byte)AidKind.PetSpell); w.Write(blessing.Id); w.Write(1f); w.Write(false); w.Write(0); w.Write(0); });
+        await Until(() => game.Combat.Pet is { } mine && mine.Shown.Any(e => e.Name == blessing.Name), "the friend's spell on the player's pet", 5);
+        Check(game.Character.ActiveEffects.All(e => e.Name != blessing.Name), "a friend's spell reaches the player's pet, and only that");
         game.Combat.DismissPet();
         await Until(() => seen is { Name: "" }, "the end of the player's pet", 5);
+
+        // Against the server's creatures.
+        await Until(() => game.HasCreatures, "the server's creatures", 30);
+        var vitals = new Dictionary<ushort, CreatureVitals>();
+        int moves = 0;
+        friend.Shared += (kind, r) =>
+        {
+            if (kind == Msg.Vitals) for (int n = r.ReadUInt16(); n > 0; n--) vitals[r.ReadUInt16()] = CreatureVitals.Read(r);
+        };
+        friend.PetsMoved += (_, _, all) => moves += all.Count;
+        var calm = game.Content.Npcs.Where(n => n.IsRemote && n.IsAlive && n.Def.Kind == NpcKind.Mob && n.Def.IsAttackable && n.Def.Level is >= 3 and <= 12 && game.MobOf(n) is { AttacksOnSight: false, Aggroed: false })
+            .OrderByDescending(n => game.Content.Npcs.Where(o => o != n && o.IsAlive).Min(o => System.Numerics.Vector3.Distance(o.WorldPosition, n.WorldPosition))).Take(3).ToList();
+        void Beside(SpawnedNpc npc, float away) => app.World!.Player!.TeleportTo(new Vector3(npc.WorldX + away, npc.WorldY + .1f, npc.WorldZ));
+        void Ask(Msg kind, SpawnedNpc npc, Action<BinaryWriter> body) => friend.Tell(kind, w => { w.Write(npc.Number); body(w); });
+
+        // The friend's pet strikes first, and the creature goes for it and not for its owner.
+        var first = calm[0];
+        Beside(first, 14);
+        walk(new Vector3(first.WorldX - 14, first.WorldY, first.WorldZ));
+        Vector3 Near(SpawnedNpc n, float away) => new(n.WorldX + away, n.WorldY, n.WorldZ);
+        await Wait(.5);
+        Pet(bones);
+        for (int i = 0; i < 3; i++) { Goes(Near(first, 1.5f)); await Wait(.1); }
+        Ask(Msg.Hit, first, w => { w.Write(1); w.Write(true); w.Write(true); });
+        await Until(() => vitals.GetValueOrDefault(first.Number) is { OnPet: true }, "the creature to turn on the pet", 5);
+        var spot = Near(first, 7);
+        for (int i = 0; i < 40; i++) { Goes(spot); await Wait(.1); }
+        Check(new Vector3(first.WorldX, first.WorldY, first.WorldZ).DistanceTo(spot) < 4f, $"the creature follows the friend's pet, {new Vector3(first.WorldX, first.WorldY, first.WorldZ).DistanceTo(spot):0.0} m away");
+        Pet(bones with { Health = 0 });
+        Pet(PetLook.None);
+        await Until(() => vitals[first.Number] is { OnPet: false }, "it to turn to the owner", 5);
+        Check(vitals[first.Number].Holder == friend.Id, "without the pet it is after its owner");
+        Ask(Msg.Hit, first, w => { w.Write(100000); w.Write(true); w.Write(false); });
+        await Until(() => !first.IsAlive, "its end", 5);
+
+        // The player's pet on a creature of the server.
+        var second = calm[1];
+        var prey = game.MobOf(second)!;
+        Beside(second, 8);
+        await Wait(.5);
+        game.Character.SetLevel(30);
+        game.Character.SetAllAbilities(true);
+        game.Character.RestoreAll();
+        call = AbilityDatabase.All.First(a => a.PetTemplateId == "spell:SumEarthR3");
+        for (int i = 0; i < 5 && game.Combat.Pet == null; i++) { game.Combat.TryUseAbility(call.Id); await Wait(call.CastTimeSeconds + 1); }
+        var own = game.Combat.Pet!;
+        int full = prey.Hp, at = own.Hp;
+        game.SelectTarget(second);
+        game.ChatInput("/pet attack");
+        await Until(() => prey.Hp < full, "the pet's first blow", 15);
+        await Until(() => vitals.GetValueOrDefault(second.Number) is { OnPet: true } now && now.Holder == app.Online!.Id, "the creature to turn on it", 5);
+        Check(true, "the player's pet strikes a creature of the server, and both know whom that is after");
+        await Until(() => own.Hp < at || !prey.IsAlive, "a blow at the pet", 30);
+        Check(own.Hp < at && moves > 0, $"the pet is hurt, {own.Hp} of {at}, and the friend sees it move");
+        await Picture("3n-pet-fight", .2);
+        await Until(() => !prey.IsAlive, "the pet to win", 60);
+        Check(second.KillCredited || !second.LootIsOthers, "and the kill is its owner's");
+        game.Combat.DismissPet();
+
+        // Charm, here and at the friend's.
+        var third = calm[2];
+        var slave = game.MobOf(third)!;
+        Beside(third, 8);
+        game.Character.RestoreAll();
+        game.SelectTarget(third);
+        await Wait(.5);
+        call = AbilityDatabase.All.First(a => a.Id == "enchanter_charm");
+        for (int i = 0; i < 6 && game.Combat.Pet == null; i++) { game.Character.RestoreAll(); game.Combat.TryUseAbility(call.Id, slave); await Wait(call.CastTimeSeconds + 2); }
+        Check(game.Combat.Pet?.Creature == slave, "a creature of the server is charmed");
+        Beside(third, 12);
+        var home = app.World!.Player!.GlobalPosition;
+        await Until(() => new Vector3(third.WorldX, third.WorldY, third.WorldZ).DistanceTo(home) < 6f, "it to follow", 15);
+        Check(moves > 0, "it follows its new master");
+        game.ChatInput("/pet get lost");
+        await Until(() => !slave.IsCharmed && vitals.GetValueOrDefault(third.Number).Holder == app.Online!.Id, "it to turn on the player", 5);
+        Check(true, "and turns on them when it is let go");
+        Ask(Msg.Hit, third, w => { w.Write(100000); w.Write(true); w.Write(false); });
+        await Until(() => !third.IsAlive, "the end of it", 5);
+        game.Character.SetAllAbilities(false);
+        game.Character.RestoreAll();
     }
 
     /// <summary>Test players of both: who sees them, groups with them, a fight at the player's side, help for them, and their end.</summary>
@@ -1083,6 +1276,10 @@ internal static class OnlineChecks
         friend.Moved += (id, move) => moved[id] = move;
         friend.Gestured += (id, _) => acted.Add(id);
         friend.BotsGranted += (_, all) => granted = all;
+        var withPets = new HashSet<ushort>();
+        int petSteps = 0;
+        friend.PetSeen += (id, _, look) => { if (look.Name != "") withPets.Add(id); };
+        friend.PetsMoved += (id, _, _) => { if (withPets.Contains(id)) petSteps++; };
         bool Shown(string text) => game.Chat.Texts.Any(t => t.Contains(text));
         List<(ushort Id, PlayerLook Look)> Theirs() => seen.Where(p => p.Value.Keeper == "Firsty").Select(p => (p.Key, p.Value)).ToList();
 
@@ -1093,14 +1290,15 @@ internal static class OnlineChecks
         // Where there is ground and something to hunt.
         SpawnedNpc prey = null!;
         await Until(() => game.HasCreatures, "the server's creatures", 60);
-        await Until(() => (prey = game.Content.Npcs.Where(n => n.IsRemote && n.IsAlive && n.Def.Kind == NpcKind.Mob && n.Def.IsAttackable && !n.Def.IsPeacefulGuard && n.Def.Level <= 20 && game.MobOf(n) is { Aggroed: false }).MaxBy(n => n.Def.Level)!) != null, "something to hunt", 60);
+        await Until(() => (prey = game.Content.Npcs.Where(n => n.IsRemote && n.IsAlive && n.Def.Kind == NpcKind.Mob && n.Def.IsAttackable && !n.Def.IsPeacefulGuard && n.Def.Level <= 20 && game.MobOf(n) is { Aggroed: false }).OrderByDescending(n => Room(app, new Vector3(n.WorldX, n.WorldY, n.WorldZ), 14) != null).ThenByDescending(n => n.Def.Level).FirstOrDefault()!) != null, "something to hunt", 60);
+        var open = Room(app, new Vector3(prey.WorldX, prey.WorldY, prey.WorldZ), 14)?.Way ?? Vector3.Right;
         app.World.Player!.SetDebugMovement(true, true);
-        app.World.Player.TeleportTo(new Vector3(prey.WorldX + 14, prey.WorldY + .1f, prey.WorldZ));
-        walk(new Vector3(prey.WorldX + 17, prey.WorldY, prey.WorldZ));
+        app.World.Player.TeleportTo(new Vector3(prey.WorldX, prey.WorldY + .1f, prey.WorldZ) + open * 14);
+        walk(new Vector3(prey.WorldX, prey.WorldY, prey.WorldZ) + open * 11);
         await Wait(.6);
 
         game.ChatInput("/bot hold");
-        game.ChatInput("/summongroup medium 20 warrior cleric");
+        game.ChatInput("/summongroup medium 20 warrior cleric magician");
         await Until(() => Theirs().Count == 5 && game.TestPlayers.Count() == 5, "the group of test players", 10);
         var own = game.TestPlayers.ToList();
         Check(Theirs().Select(t => t.Look.Name).ToHashSet().SetEquals(own.Select(t => t.State.Name)) && Theirs().All(t => t.Look.Level == 20 && t.Look.Gear != ""), "a friend sees the player's test players, dressed, and whose they are: " + string.Join(", ", Theirs().Select(t => t.Look.Name)));
@@ -1137,6 +1335,9 @@ internal static class OnlineChecks
         game.Combat.StopAutoAttack();
         game.SelectTarget(null);
 
+        await Until(() => withPets.Count > 0 && petSteps > 0, "a test player's pet", 40);
+        Check(withPets.All(id => Theirs().Any(t => t.Id == id)), $"the friend sees the pets of {withPets.Count} test players walk");
+
         // Help for one of them goes to the game that plays them.
         var ward = AbilityDatabase.All.First(a => a.Spell is { IsBeneficial: true, Destination: null } s && a.TargetType == AbilityTarget.SingleAlly && s.Effects.Any(e => e.Kind == 1) && a.Level <= 20);
         var tank = own[0].State;
@@ -1165,7 +1366,7 @@ internal static class OnlineChecks
             foreach (var (id, _) in granted!)
             {
                 w.Write(id);
-                new PlayerLook("Emperor", (byte)RaceId.Human, (byte)ClassId.Cleric, (byte)GenderId.Male, 0, 20, "", 0, "Impostors", 3, 0f, Keeper: "Nobody").Write(w);
+                new PlayerLook("Emperor", (byte)RaceId.Human, (byte)ClassId.Cleric, (byte)GenderId.Male, 0, 20, game.OtherPlayers.First(o => o.Name == "Second").Gear?.Items ?? "", 0, "Impostors", 3, 0f, Keeper: "Nobody").Write(w);
                 new PlayerMove((uint)Time.GetTicksMsec(), here.X + 4, here.Y, here.Z + 2, 0, (byte)AvatarAnimState.Idle, 100).Write(w);
             }
         });
@@ -1305,8 +1506,10 @@ internal static class OnlineChecks
         }
         await Again();
         Hit(90_000);
-        await Until(() => ended == 2 && game.Combat.Foe == null, "the end by a blow", 5);
-        Check(me is { Hp: 1, IsAlive: true }, "a deadly blow leaves one point of health");
+        // Health comes back right after the duel.
+        int least = int.MaxValue;
+        await Until(() => { least = Math.Min(least, me.Hp); return ended == 2 && game.Combat.Foe == null; }, "the end by a blow", 5);
+        Check(least == 1 && me.IsAlive, $"a deadly blow leaves one point of health ({least}, then {me.Hp})");
         await Again();
         friend.Tell(Msg.DuelYield, _ => { });
         await Until(() => ended == 3 && game.Combat.Foe == null && Shown("Firsty has defeated Second"), "the friend's surrender", 5);
@@ -1366,7 +1569,7 @@ internal static class OnlineChecks
         game.ChatInput("/guildcreate X2");
         await Until(() => Shown("You are not in a guild.") && Shown("3 to 30 letters"), "the refusals of the server", 5);
         // What a game says about its own guild counts for nothing.
-        friend.Look(new PlayerLook("Second", (byte)RaceId.Human, (byte)ClassId.Warrior, (byte)GenderId.Male, 0, 5, "", 0, "Impostors", 2));
+        friend.Look(new PlayerLook("Second", (byte)RaceId.Human, (byte)ClassId.Warrior, (byte)GenderId.Male, 0, 5, game.OtherPlayers.Single().Gear?.Items ?? "", 0, "Impostors", 2));
         await Wait(.4);
         Check(game.OtherPlayers.Single().Title == "", "a game cannot claim a guild for its player");
         window.Open(GuildTab.Members);

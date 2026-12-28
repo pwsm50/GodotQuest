@@ -13,6 +13,7 @@ namespace CampCheck;
 // Boarding ships, riding them and crossing into the next zone aboard. See docs/reference/boats.md.
 public partial class GameplaySession
 {
+    private const float PetAboardMeters = 40f;
     private const float BoardingMeters = 60f;
     /// <summary>In EverQuest units a second. Whoever is faster than this has left the pier behind.</summary>
     private const float CastOffSpeed = 30f;
@@ -259,6 +260,10 @@ public partial class GameplaySession
         => _decks.TryGetValue(actor, out var deck) && Ferries?.Carrier == deck.Ship
             ? move with { Boat = NumberOf(deck.Ship.Def), DeckX = deck.At.X, DeckY = deck.At.Y, DeckZ = deck.At.Z, DeckYaw = Mathf.Wrap(actor.Yaw - deck.Ship.Yaw, -MathF.PI, MathF.PI) } : move;
 
+    /// <summary>Whether they are the player on a ship, or a test player beside them there.</summary>
+    private bool IsAboard(CombatEngine person)
+        => Ferries?.Carrier != null && (person == Combat || _bots.Find(b => b.Engine == person) is { } bot && _decks.ContainsKey(bot.Actor));
+
     /// <summary>The player has left the ship, and their company with them.</summary>
     private void DisbandCrew(Vector3 to)
     {
@@ -266,6 +271,11 @@ public partial class GameplaySession
         {
             Place(bot.Actor, to);
             _decks.Remove(bot.Actor);
+        }
+        foreach (var pet in _pets.Where(p => _decks.ContainsKey(p.Npc)))
+        {
+            Place(pet.Npc, to);
+            _decks.Remove(pet.Npc);
         }
     }
 

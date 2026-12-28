@@ -679,8 +679,8 @@ public static class SelfTestRunner
                         int coinsNow = gs.Combat.CoinsCopper;
                         AbilityDef first = gs.Vendor.Items[0];
                         scrollBought = gs.Vendor.Buy(0);
-                        Check(scrollBought && gs.Character.KnowsAbility(first.Id) && gs.Combat.CoinsCopper == coinsNow - gs.Vendor.LastPurchasePriceCopper,
-                            $"vendor scroll purchase ({first.Name}, {gs.Vendor.LastPurchasePriceCopper}c) teaches the ability and spends coin");
+                        Check(scrollBought && gs.Character.Inventory.AllIds().Contains(Scrolls.For(first).Id) && gs.Combat.CoinsCopper == coinsNow - gs.Vendor.LastPurchasePriceCopper,
+                            $"vendor scroll purchase ({first.Name}, {gs.Vendor.LastPurchasePriceCopper}c) puts the scroll in the bags and spends coin");
                         gs.Vendor.Close();
                         if (gs.Dialog.IsShowing) gs.Dialog.CloseDialog();
                     }

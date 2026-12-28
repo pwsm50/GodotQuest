@@ -13,7 +13,7 @@ namespace CampCheck.Net;
 /// One zone that lives on the server. It runs the creatures and tells every player in the zone what changes, ten times a
 /// second. docs/online-play.md.
 /// </summary>
-internal sealed class SharedZone : IZoneEar
+internal sealed partial class SharedZone : IZoneEar
 {
     private const double TellSeconds = .1;
     private const float HearMeters = 60f;
@@ -130,6 +130,7 @@ internal sealed class SharedZone : IZoneEar
     internal void Part(ushort id)
     {
         _here.Remove(id);
+        _shoppers.Remove(id);
         _bots.Remove(id);
         _game.RemoveFighter(id);
         // What was on them goes with their owner.
@@ -139,6 +140,19 @@ internal sealed class SharedZone : IZoneEar
     internal void Move(ushort id, PlayerMove at)
     {
         if (_game.Fighters.TryGetValue(id, out var fighter)) _game.MoveFighter(fighter, new Vector3(at.X, at.Y, at.Z));
+    }
+
+    /// <summary>Their pet, so that creatures can go for it. Servants only strike, and nothing strikes back at them.</summary>
+    internal void ShowPet(ushort id, byte slot, PetLook look)
+    {
+        if (slot != 0 || !_game.Fighters.TryGetValue(id, out var fighter)) return;
+        _game.ShowFighterPet(fighter, look);
+    }
+
+    internal void MovePets(ushort id, IReadOnlyList<PetMove> moves)
+    {
+        if (!_game.Fighters.TryGetValue(id, out var fighter)) return;
+        foreach (var move in moves) if (move.Slot == 0) _game.MoveFighterPet(fighter, move);
     }
 
     internal void Handle(ushort id, Msg kind, BinaryReader r)
@@ -158,6 +172,7 @@ internal sealed class SharedZone : IZoneEar
         ushort number = r.ReadUInt16();
         if (number == 0 || number > _known.Count) return;
         var npc = _known[number - 1].Npc;
+        if (kind is >= Msg.ShopOpen and <= Msg.ShopGive) { HandleShop(id, npc, fighter.At, kind, r); return; }
         if (kind == Msg.Steal)
         {
             // Taking a purse is no attack, so it does not make a peaceful person fight.
@@ -172,13 +187,20 @@ internal sealed class SharedZone : IZoneEar
         {
             case Msg.Hit:
                 _striking = true;
-                engine.Struck(mob, Math.Clamp(r.ReadInt32(), 0, 1_000_000), r.ReadBoolean());
+                engine.Struck(mob, Math.Clamp(r.ReadInt32(), 0, 1_000_000), r.ReadBoolean(), r.ReadBoolean());
                 _striking = false;
                 break;
-            case Msg.Anger: engine.Anger(mob, Math.Clamp(r.ReadFinite(), -100_000, 100_000)); break;
-            case Msg.Taunt: engine.Taunted(mob); break;
+            case Msg.Anger: engine.Angered(mob, Math.Clamp(r.ReadFinite(), -100_000, 100_000), r.ReadBoolean()); break;
+            case Msg.Taunt: engine.Taunted(mob, r.ReadBoolean()); break;
             case Msg.Evade: engine.Evaded(mob, Math.Clamp(r.ReadFinite(), 0, 100_000)); break;
-            case Msg.Forget: engine.Forget(mob); break;
+            case Msg.Forget:
+                if (r.ReadBoolean()) engine.LosePetHate(mob);
+                else engine.Forget(mob);
+                break;
+            case Msg.Wound: engine.Wounded(mob, r.ReadInt32()); break;
+            case Msg.Uncharm:
+                if (engine.HasCharmed(mob)) engine.Uncharm(mob);
+                break;
             case Msg.Enchant:
                 bool own = r.ReadBoolean();
                 if (own && !holds) break;
@@ -303,7 +325,7 @@ internal sealed class SharedZone : IZoneEar
     {
         if (!npc.IsAlive) return default;
         if (_game.MobOf(npc) is not { } mob) return new(npc.CurrentHp, npc.MaxHp, 0, false, false, false);
-        return new(Math.Max(1, mob.Hp), mob.MaxHp, mob.Aggroed ? IdOf(mob.Holder) : (ushort)0, mob.Fleeing, mob.Cornered, mob.IsShielded);
+        return new(Math.Max(1, mob.Hp), mob.MaxHp, mob.Aggroed ? IdOf(mob.Holder) : (ushort)0, mob.Fleeing, mob.Cornered, mob.IsShielded, mob.Aggroed && mob.AggroPet);
     }
 
     private ushort IdOf(CombatEngine? engine)

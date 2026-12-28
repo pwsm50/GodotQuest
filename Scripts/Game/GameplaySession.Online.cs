@@ -47,6 +47,7 @@ public partial class GameplaySession
         net.Appeared += ShowPeer;
         net.Gone += RemovePeer;
         net.PetSeen += ShowPet;
+        net.PetsMoved += MoveFarPets;
         net.Moved += MovePeer;
         net.Gestured += PeerGesture;
         net.Heard += Hear;
@@ -57,10 +58,12 @@ public partial class GameplaySession
         ShareParties(net);
         ShareTrades(net);
         ShareStalls(net);
+        ShareShops(net);
         ShareGraves(net);
         ShareGuilds(net);
         ShareDuels(net);
         ShareBots(net);
+        ShareSocial(net);
         if (_world.Player != null) _world.Player.Gestured += SendGesture;
         TreeExiting += GoOffline;
     }
@@ -72,6 +75,7 @@ public partial class GameplaySession
         net.Appeared -= ShowPeer;
         net.Gone -= RemovePeer;
         net.PetSeen -= ShowPet;
+        net.PetsMoved -= MoveFarPets;
         net.Moved -= MovePeer;
         net.Gestured -= PeerGesture;
         net.Heard -= Hear;
@@ -112,7 +116,7 @@ public partial class GameplaySession
         TickTrade();
         TickStall(dt);
         TickDuel(dt);
-        TickFarPets(dt);
+        TickFarPets();
         TickGraves();
         _sendIn -= dt;
         _sinceMove += dt;
@@ -128,7 +132,7 @@ public partial class GameplaySession
         var look = LookNow();
         if (_sentLook != null && look != _sentLook) net.Look(look);
         _sentLook = look;
-        if (TellPet(0, Combat, _petTold) is { } pet) _petTold = pet;
+        TellPets(net);
         TellBots(net);
     }
 
@@ -178,7 +182,7 @@ public partial class GameplaySession
     private void RemovePeer(ushort id)
     {
         if (_foeId == id) EndDuel();
-        DropPet(id);
+        DropPets(id);
         if (!_peers.Remove(id, out var peer)) return;
         if (Target == peer.Actor) SelectTarget(null);
         Actors.RemoveTestPlayer(peer.Actor.Id);
@@ -269,10 +273,16 @@ public partial class GameplaySession
         return true;
     }
 
-    private void Hear(ChatKind kind, string from, string text) => Say(kind, kind == ChatKind.System ? text : Spoken(kind, from, text));
+    private void Hear(ChatKind kind, string from, string text)
+    {
+        if (kind != ChatKind.System && Social.Ignores(from)) return;
+        if (kind == ChatKind.Tell) _toldBy = from;
+        Say(kind, kind == ChatKind.System ? text : Spoken(kind, from, text));
+    }
 
     private void ListPlayers(IReadOnlyList<(PlayerLook Look, string Zone)> all)
     {
+        if (_whoFor.TryDequeue(out var wanted) && wanted != null) { wanted(all); return; }
         Say(ChatKind.System, $"{all.Count} {(all.Count == 1 ? "player" : "players")} on {Online?.Server.Name}:");
         foreach (var (look, zone) in all.OrderBy(p => p.Look.Name))
             Say(ChatKind.System, $"{look.Name} · {look.Level} {ClassicCharacterData.GetRace((RaceId)look.Race).Name} {ClassicCharacterData.GetClass((ClassId)look.Class).Name} · {ZoneNames.Of(zone)}{(look.Guild == "" ? "" : $" · <{look.Guild}>")}");

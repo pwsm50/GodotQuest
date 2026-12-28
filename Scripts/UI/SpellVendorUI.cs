@@ -10,10 +10,9 @@ using Godot;
 namespace CampCheck.UI;
 
 /// <summary>
-/// Guild-hall spell/song scroll merchant window. Lists the class's level 21-50 scrolls that are usable at
-/// the character's current level (auto-granted level 1-20 abilities are never sold) and teaches a scroll
-/// through MerchantSpellCatalog.TryBuyScroll when bought. OpenShop adds a merchant's researched stock: goods go
-/// to the inventory, and scrolls teach their spell like the guild's own. Every merchant buys (SpellVendorUI.Sell.cs).
+/// Guild-hall spell/song scroll merchant window. Lists the scrolls of a class up to a few levels above the character's.
+/// What is bought goes to the inventory, and a right-click there scribes a scroll. OpenShop adds a merchant's
+/// researched stock. Every merchant buys (SpellVendorUI.Sell.cs).
 ///
 /// Currency note: CharacterState has no coin field and CombatEngine.CoinsCopper has a private setter, so
 /// this window cannot deduct from a wallet by itself. The lead can set PayCoins to a callback that checks
@@ -65,6 +64,12 @@ public partial class SpellVendorUI : CanvasLayer
     public event Action<string>? Message;
     public event Action<string>? ScrollPurchased;
     internal event Action<string, int>? ItemPurchased;
+    /// <summary>Asks for goods that there are only so many of, and says how many the buyer gets. On a server that takes a moment.</summary>
+    internal Action<Offer, int, Action<int>>? Reserve { get; set; }
+    /// <summary>The merchant got something: item, how many, and its spent charges.</summary>
+    internal event Action<string, int, int>? Stocked;
+    internal event Action? Closed;
+    private bool _waiting;
 
     public SpellVendorUI(CharacterState character, CombatEngine engine)
     {
@@ -208,8 +213,16 @@ public partial class SpellVendorUI : CanvasLayer
         Show(className, merchantName, stock, greed, !string.IsNullOrWhiteSpace(className));
     }
 
+    /// <summary>The shelf has changed while the window is open.</summary>
+    internal void Restock(IReadOnlyList<Offer> stock)
+    {
+        _stock = stock;
+        if (_isOpen) Refresh();
+    }
+
     private void Show(string className, string merchantName, IReadOnlyList<Offer> stock, int greed, bool guild)
     {
+        _waiting = false;
         (_stock, _greed, _guild) = (stock, greed, guild);
         _className = string.IsNullOrWhiteSpace(className)
             ? AbilityDatabase.NormalizeClass(_character.Class.ToString())
@@ -227,6 +240,7 @@ public partial class SpellVendorUI : CanvasLayer
 
     public void Close()
     {
+        if (_isOpen) Closed?.Invoke();
         _isOpen = false;
         Visible = false;
         _feedback = "";
@@ -263,17 +277,19 @@ public partial class SpellVendorUI : CanvasLayer
         _goods.Clear();
         if (_guild && !string.IsNullOrEmpty(_className))
         {
-            foreach (AbilityDef ability in MerchantSpellCatalog.GetScrollsForSale(_className, _character.Level))
+            foreach (AbilityDef ability in MerchantSpellCatalog.GetScrollsForSale(_className, _character.Level + LevelsAhead))
                 _items.Add(ability);
         }
         foreach (Offer offer in _stock)
         {
-            if (Lesson(offer) is not { } lesson) _goods.Add(offer);
+            if (offer.IsSecondHand || Lesson(offer) is not { } lesson) _goods.Add(offer);
             else if (!_items.Contains(lesson)) _items.Add(lesson);
         }
-        _items.Sort((a, b) => a.Level != b.Level ? a.Level.CompareTo(b.Level) : string.Compare(a.Name, b.Name, StringComparison.OrdinalIgnoreCase));
-        // Goods first, then scrolls that teach the buyer nothing.
-        var ordered = _goods.OrderBy(o => o.IsScroll).ThenBy(o => o.IsScroll && o.Teaches.Count == 0).ToList();
+        // What the buyer can scribe now, then what comes next, then what is known already.
+        int Rank(AbilityDef a) => _character.HasLearned(a.Id) || Holds(a) ? 2 : a.Level > _character.Level ? 1 : 0;
+        _items.Sort((a, b) => Rank(a) != Rank(b) ? Rank(a).CompareTo(Rank(b)) : a.Level != b.Level ? a.Level.CompareTo(b.Level) : string.Compare(a.Name, b.Name, StringComparison.OrdinalIgnoreCase));
+        // Goods first, then what players sold, then scrolls that teach the buyer nothing.
+        var ordered = _goods.OrderBy(o => o.IsScroll && !o.IsSecondHand).ThenBy(o => o.IsSecondHand).ThenBy(o => o.IsScroll && o.Teaches.Count == 0).ToList();
         _goods.Clear();
         _goods.AddRange(ordered);
 
@@ -284,7 +300,7 @@ public partial class SpellVendorUI : CanvasLayer
         _titleLabel.Text = _guild ? $"{_merchantName}  -  {DisplayClass(_className)} Scrolls" : _merchantName;
         _subtitleLabel.Text = $"{_character.Name}, Level {_character.Level} {DisplayClass(_character.Class.ToString())}  |  You have {FormatCoins(_engine.CoinsCopper)}";
         _hintLabel.Text = _selling ? "Merchants pay less than an item is worth. Charisma and their regard for you raise the price." : _guild || _stock.Any(o => o.IsScroll)
-            ? "Level 1-20 spells and songs are learned automatically. Scrolls of level 21+ are sold here for your class." : "Charisma lowers prices.";
+            ? "Right-click a scroll in your bags to scribe it into your spell book." : "Charisma lowers prices.";
         _feedbackLabel.Text = _feedback;
 
         foreach (Node child in _listBox.GetChildren())
@@ -310,13 +326,11 @@ public partial class SpellVendorUI : CanvasLayer
 
         if (_items.Count == 0 && _goods.Count == 0)
         {
-            bool anyVendorSpells = AbilityDatabase.GetVendorSpells(_className, MerchantSpellCatalog.VendorMinLevelExclusive, ClassicLeveling.MaxLevel).Count > 0;
+            bool anyVendorSpells = AbilityDatabase.GetVendorSpells(_className, 0, ClassicLeveling.MaxLevel).Count > 0;
             if (!_guild)
                 _emptyLabel.Text = $"{_merchantName} has nothing to sell.";
             else if (!anyVendorSpells)
-                _emptyLabel.Text = $"{DisplayClass(_className)} abilities are all learned automatically as you level. There are no level 21+ scrolls for sale.";
-            else if (_character.Level <= MerchantSpellCatalog.VendorMinLevelExclusive)
-                _emptyLabel.Text = $"Guild merchants sell level {MerchantSpellCatalog.VendorMinLevelExclusive + 1}+ scrolls for {DisplayClass(_className)}. Reach level {MerchantSpellCatalog.VendorMinLevelExclusive + 1} to buy them.";
+                _emptyLabel.Text = $"{DisplayClass(_className)} abilities come with your level and your training. There are no scrolls for them.";
             else
                 _emptyLabel.Text = $"No new {DisplayClass(_className)} scrolls are for sale at level {_character.Level} yet.";
             _emptyBox.Visible = true;
@@ -334,21 +348,23 @@ public partial class SpellVendorUI : CanvasLayer
     private int Asking(AbilityDef ability) => MerchantStock.Asking(MerchantSpellCatalog.GetScrollPriceCopper(ability), Markup);
     internal int Asking(Offer offer) => MerchantStock.Asking(offer.Price, Markup);
 
-    /// <summary>The ability this scroll would teach the buyer, if it is one that has to be bought.</summary>
+    /// <summary>How far above the buyer's level a guild merchant shows scrolls.</summary>
+    private const int LevelsAhead = 4;
+    private bool Holds(AbilityDef ability) => _character.Inventory.AllIds().Contains(Scrolls.For(ability).Id);
+
+    /// <summary>The ability this scroll would teach the buyer.</summary>
     private AbilityDef? Lesson(Offer offer)
     {
         string own = AbilityDatabase.NormalizeClass(_character.Class.ToString());
-        return offer.Teaches.FirstOrDefault(a => a.ClassName == own && a.Level > MerchantSpellCatalog.VendorMinLevelExclusive);
+        return offer.Teaches.FirstOrDefault(a => a.ClassName == own);
     }
 
     /// <summary>Why a scroll among the goods cannot be bought, or null for everything that can.</summary>
     private string? Refusal(Offer offer)
     {
-        if (!offer.IsScroll) return _character.Inventory.Refuses(offer.Item.Id) ? "You have one" : null;
-        if (offer.Teaches.Count == 0) return "Not in the game yet";
-        string own = AbilityDatabase.NormalizeClass(_character.Class.ToString());
-        return offer.Teaches.FirstOrDefault(a => a.ClassName == own) is { } known
-            ? _character.HasLearned(known.Id) ? "Known" : $"Free at level {known.Level}" : "Other class";
+        if (!offer.IsScroll || offer.IsSecondHand) return _character.Inventory.Refuses(offer.Item.Id) ? "You have one" : null;
+        // Scrolls of other classes are for friends and other characters.
+        return offer.Teaches.Count == 0 ? "Not in the game yet" : null;
     }
 
     private static string GoodsLine(ItemDef item)
@@ -364,11 +380,16 @@ public partial class SpellVendorUI : CanvasLayer
     private Control BuildGoodsRow(int index, Offer offer)
     {
         string? refusal = Refusal(offer);
+        string name = offer.IsSecondHand && offer.Left > 1 ? $"{offer.Item.Name} x{offer.Left}" : offer.Item.Name;
+        string few = offer.Left is not { } left ? "" : offer.IsSecondHand ? Spent(offer) : $"{left} left";
         string detail = offer.IsScroll && offer.Teaches.Count > 0
             ? string.Join(", ", offer.Teaches.Select(a => $"{DisplayClass(a.ClassName)} {a.Level}")) : GoodsLine(offer.Item);
-        return BuildItemRow(offer.Item, offer.Item.Name, [detail, offer.IsScroll ? "" : offer.Item.Description], Asking(offer), "Buy", refusal,
-            offer.Item.StackLimit, count => BuyGoods(index, count));
+        return BuildItemRow(offer.Item, name, [detail, offer.IsScroll ? "" : offer.Item.Description, few], Asking(offer), "Buy", refusal,
+            Math.Min(offer.Item.StackLimit, offer.Left ?? int.MaxValue), count => BuyGoods(index, count));
     }
+
+    private static string Spent(Offer offer)
+        => offer.Used > 0 && offer.Item.ChargesLeft(offer.Used) is >= 0 and var charges ? $"Sold by a player, {charges} charges left" : "Sold by a player";
 
     /// <summary>An item with its price and a button for one, and for a stack when it has more than one.</summary>
     private static Control BuildItemRow(ItemDef item, string name, string[] details, int price, string verb, string? refusal, int stack, Action<int> trade)
@@ -433,8 +454,27 @@ public partial class SpellVendorUI : CanvasLayer
             SetFeedback($"You cannot afford {(count > 1 ? count + " " : "")}{offer.Item.Name} ({FormatCoins((int)Math.Min(int.MaxValue, (long)price * count))}).");
             return false;
         }
-        int bought = count - _character.Inventory.Gain(offer.Item.Id, count);
-        if (bought == 0)
+        if (offer.Left == null) return Deliver(offer, count, count);
+        if (Reserve == null || _waiting) return false;
+        _waiting = true;
+        bool done = false;
+        Reserve(offer, Math.Min(count, offer.Left.Value), got =>
+        {
+            _waiting = false;
+            if (got > 0) done = Deliver(offer, count, got);
+            else SetFeedback($"{offer.Item.Name} has just been sold.");
+        });
+        return done || _waiting;
+    }
+
+    /// <summary>Hands over what there is, and takes the coin for what fits in the bags.</summary>
+    private bool Deliver(Offer offer, int count, int there)
+    {
+        int price = Asking(offer), bought = (int)Math.Min(there, _engine.CoinsCopper / price);
+        bought -= _character.Inventory.Gain(offer.Item.Id, bought, offer.Used);
+        // The rest goes back on the shelf.
+        if (offer.Left != null && bought < there) Stocked?.Invoke(offer.Item.Id, there - bought, offer.Used);
+        if (bought <= 0)
         {
             SetFeedback("Your inventory is full.");
             return false;
@@ -443,7 +483,7 @@ public partial class SpellVendorUI : CanvasLayer
         _engine.TrySpendCoins(LastPurchasePriceCopper);
         _totalSpentCopper += LastPurchasePriceCopper;
         _feedback = $"You bought {offer.Item.Name}{(bought > 1 ? $" x{bought}" : "")} for {FormatCoins(LastPurchasePriceCopper)}." +
-            (bought < count ? " The rest did not fit." : "");
+            (bought < there ? " The rest did not fit." : bought < count ? " There were no more." : "");
         Refresh();
         Message?.Invoke(_feedback);
         ItemPurchased?.Invoke(offer.Item.Id, bought);
@@ -497,14 +537,14 @@ public partial class SpellVendorUI : CanvasLayer
         priceLabel.HorizontalAlignment = HorizontalAlignment.Center;
         right.AddChild(priceLabel);
 
-        string buttonText = known ? "Known" : !levelOk ? $"Requires L{ability.Level}" : "Buy Scroll";
+        string buttonText = known ? "Known" : Holds(ability) ? "In your bags" : "Buy Scroll";
         Button buy = MakeButton(buttonText, 15);
         buy.CustomMinimumSize = new Vector2(160, 38);
-        buy.Disabled = known || !levelOk;
+        buy.Disabled = known || Holds(ability);
         buy.TooltipText = known
             ? $"{ability.Name} is already known."
             : !levelOk
-                ? $"You must be level {ability.Level} to use this scroll."
+                ? $"Buy it now and scribe it at level {ability.Level}."
                 : $"Buy the scroll of {ability.Name} for {FormatCoins(price)}.";
         int rowIndex = index;
         buy.Pressed += () => Buy(rowIndex);
@@ -514,7 +554,7 @@ public partial class SpellVendorUI : CanvasLayer
         return row;
     }
 
-    /// <summary>Buys the scroll at index from the current list. Returns true when the scroll was learned.</summary>
+    /// <summary>Buys the scroll at index from the current list. Returns true when it is in the bags.</summary>
     public bool Buy(int index)
     {
         if (index < 0 || index >= _items.Count)
@@ -528,9 +568,9 @@ public partial class SpellVendorUI : CanvasLayer
             SetFeedback($"{ability.Name} is already known.");
             return false;
         }
-        if (ability.Level > _character.Level)
+        if (!_character.Inventory.HasRoom(1))
         {
-            SetFeedback($"You must reach level {ability.Level} to use {ability.Name}.");
+            SetFeedback("Your inventory is full.");
             return false;
         }
 
@@ -546,7 +586,7 @@ public partial class SpellVendorUI : CanvasLayer
 
         LastPurchasePriceCopper = price;
         _totalSpentCopper += price;
-        _feedback = $"You purchased the scroll of {ability.Name} for {FormatCoins(price)}. It is now on your action bar.";
+        _feedback = $"You purchased the scroll of {ability.Name} for {FormatCoins(price)}. Right-click it in your bags to scribe it.";
         Refresh();
         Message?.Invoke(_feedback);
         ScrollPurchased?.Invoke(ability.Id);
@@ -559,7 +599,7 @@ public partial class SpellVendorUI : CanvasLayer
         if (_feedbackLabel != null) _feedbackLabel.Text = _feedback;
     }
 
-    /// <summary>True when the class has vendor scrolls at any level 21-50.</summary>
+    /// <summary>True when the class has any scrolls at all.</summary>
     public static bool ClassHasVendorScrolls(string className)
-        => AbilityDatabase.GetVendorSpells(AbilityDatabase.NormalizeClass(className), MerchantSpellCatalog.VendorMinLevelExclusive, ClassicLeveling.MaxLevel).Count > 0;
+        => AbilityDatabase.GetVendorSpells(AbilityDatabase.NormalizeClass(className), 0, ClassicLeveling.MaxLevel).Count > 0;
 }

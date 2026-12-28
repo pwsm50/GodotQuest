@@ -44,6 +44,7 @@ public partial class ActionBarUI : CanvasLayer
         public Vector2 ResizeAnchor, ResizeDirection;
         public Button[] Buttons=new Button[SlotsPerPage];
         public TextureRect?[] Images=new TextureRect?[SlotsPerPage];
+        public Label?[] Counts=new Label?[SlotsPerPage];
     }
     public int TotalKnownCount=>_known.Count;
     public int PageCount=>_bars.Count;
@@ -52,6 +53,8 @@ public partial class ActionBarUI : CanvasLayer
     internal Rect2? TooltipBounds=>_tip?.GetGlobalRect();
     internal bool ShowingExtension(int bar)=>_bars[bar].Extension.Visible;
     internal Control MenuForTest=>_menu;
+    private const string SlotGroup="ActionSlots";
+    internal static bool IsSlot(Control control)=>control.IsInGroup(SlotGroup);
     internal Button SlotButtonForTest(int index,int bar=0)=>_bars[bar].Buttons[index];
     public ActionBarUI(CharacterState character,CombatEngine engine)
     {
@@ -101,6 +104,15 @@ public partial class ActionBarUI : CanvasLayer
             AddBar(initial);
         }
         foreach(var b in _bars)Render(b);
+    }
+
+    /// <summary>Puts something newly learned on the first free slot of the first bar, if there is one.</summary>
+    internal void Place(string id)
+    {
+        if(_bars.Count==0 || _bars.Any(b=>b.Data.Slots.Contains(id))) return;
+        var slots=_bars[0].Data.Slots;
+        int free=Array.FindIndex(slots,0,Math.Min(SlotsPerPage,slots.Length),string.IsNullOrEmpty);
+        if(free>=0) slots[free]=id;
     }
 
     internal HotbarSave[] Snapshot()=>_bars.Select(b=>new HotbarSave{ X=b.Data.X,Y=b.Data.Y,Scale=b.Data.Scale,Columns=b.Data.Columns,Locked=b.Data.Locked,View=b.Data.View,Slots=b.Data.Slots.ToArray() }).ToArray();
@@ -244,7 +256,7 @@ public partial class ActionBarUI : CanvasLayer
             },
             SidePadding=()=>extension.Visible?Wing*frame.Scale.X:0,
             Locked=()=>b.Data.Locked,
-            EmptySlot=hit=>hit is Button btn && Array.IndexOf(b.Buttons,btn) is int i && i>=0 && string.IsNullOrEmpty(b.Data.Slots[i]),
+            EmptySlot=hit=>PickedUp?.Invoke()==null && hit is Button btn && Array.IndexOf(b.Buttons,btn) is int i && i>=0 && string.IsNullOrEmpty(b.Data.Slots[i]),
             Changed=(pos,_)=>PlaceBar(b,pos)
         };
         b.Gesture.Bind(frame);
@@ -253,7 +265,8 @@ public partial class ActionBarUI : CanvasLayer
         for(int i=0;i<SlotsPerPage;i++)
         {
             int slot=i;
-            var button=b.Buttons[i]=Btn(frame,"",0,0,Cell,Cell,()=>Activate(b,slot));
+            var button=b.Buttons[i]=Btn(frame,"",0,0,Cell,Cell,()=>{ if(!TakePickedUp(b,slot)) Activate(b,slot); });
+            button.AddToGroup(SlotGroup);
             button.MouseEntered+=()=>ShowTip(b,slot);
             button.MouseExited+=HideTip;
             FollowRow(button,()=>_tip);
@@ -267,9 +280,7 @@ public partial class ActionBarUI : CanvasLayer
                         if(source!=b)Render(source);
                         _source=null;
                     }
-                    b.Data.Slots[slot]=id;
-                    HideTip();
-                    Render(b);
+                    Assign(b,slot,id);
                 }));
         }
         SetView(b,data.View);
@@ -278,8 +289,9 @@ public partial class ActionBarUI : CanvasLayer
     private string? ReadDrop(Variant data)
     {
         if(data.VariantType!=Variant.Type.String)return null;
+        if(DroppedItem(data) is {} item)return item;
         string value=data.AsString();
-        if(Macros?.Find(value)!=null) return value;
+        if(Macros?.Find(value)!=null || ItemOn(value)!=null) return value;
         return value.StartsWith("spell:",StringComparison.Ordinal) && Available(value[6..]) ? value[6..]:null;
     }
     private Variant BeginDrag(Bar bar,int slot)
@@ -288,16 +300,17 @@ public partial class ActionBarUI : CanvasLayer
         if(string.IsNullOrEmpty(id))return default;
         bool macro=Macros?.Find(id)!=null;
         var ability=AbilityDatabase.Get(id);
-        if(!macro && ability==null)return default;
+        var item=ItemOn(id);
+        if(!macro && ability==null && item==null)return default;
         HideTip();
         _source=bar;
         _sourceIndex=slot;
         _releasedOutside=false;
-        var (symbol,tone)=macro ? ("book",5) : SpellBookUI.Symbol(ability!);
+        var (symbol,tone)=macro ? ("book",5) : item!=null ? CharacterSheetUI.ItemSymbol(item) : SpellBookUI.Symbol(ability!);
         var preview=new Control {MouseFilter=Control.MouseFilterEnum.Ignore};
         Icon(preview,symbol,-32,-32,64,tone);
         bar.Buttons[slot].SetDragPreview(preview);
-        return macro ? id : "spell:"+id;
+        return macro || item!=null ? id : "spell:"+id;
     }
     public override void _Input(InputEvent input)
     {
@@ -365,7 +378,9 @@ public partial class ActionBarUI : CanvasLayer
         {
             var button=b.Buttons[i];
             if(b.Images[i] is {} old){old.Hide();old.QueueFree();b.Images[i]=null;}
+            b.Counts[i]=null;
             string id=b.Data.Slots[i];
+            if(ItemOn(id) is {} item) { RenderItem(b,i,item); continue; }
             if(Macros?.Find(id) is {} macro)
             {
                 b.Images[i]=Icon(button,"book",0,0,Cell,5);
@@ -383,6 +398,7 @@ public partial class ActionBarUI : CanvasLayer
         HideTip();
         if(_dismiss.Visible || GetViewport().GuiIsDragging())return;
         var id=b.Data.Slots[index];
+        if(ItemOn(id) is {} item) { ShowItemTip(b,index,item); return; }
         if(Macros?.Find(id) is {} macro)
         {
             _tip=Tip(_top,560,"book",5,macro.Name,"Macro");
@@ -402,6 +418,7 @@ public partial class ActionBarUI : CanvasLayer
     private void Activate(Bar bar,int i)
     {
         string id=bar.Data.Slots[i];
+        if(HotkeysEnabled && ItemOn(id) is {} item) { ItemPressed?.Invoke(item.Id); return; }
         if(HotkeysEnabled && Macros?.Find(id)!=null) { Macros.Start(id); return; }
         if(HotkeysEnabled && Available(id))_engine.TryUseAbility(id);
     }
@@ -415,11 +432,13 @@ public partial class ActionBarUI : CanvasLayer
                 (b.Gesture.Held || hover==b.Frame || (hover!=null && b.Frame.IsAncestorOf(hover)));
             if(b.Extension.Visible!=extend)b.Extension.Visible=extend;
         }
+        UpdateItems(delta);
         foreach(var b in _bars)
         for(int i=0;i<SlotsPerPage;i++)
         {
             string id=b.Data.Slots[i];
             if(b.Images[i] is not {} image)continue;
+            if(ItemOn(id) is {} item) { image.Modulate=ItemTint(item,b.Counts[i]); continue; }
             if(id.StartsWith("macro:"))continue;
             image.Modulate=!_character.KnowsAbility(id)||_engine.GetCooldownRemaining(id)>.05f ? new Color(.44f,.44f,.48f)
                 :_engine.ActiveSong?.Id==id ? new Color(1.1f,1f,.6f)
@@ -449,6 +468,7 @@ public partial class ActionBarUI : CanvasLayer
             $"{ability.Name}  (L{ability.Level} {ability.Kind})",
         };
         if (ability.ManaCost > 0f) lines.Add($"Mana: {ability.ManaCost:0}");
+        if (SpellReagents.Line(ability) is { } reagents) lines.Add(reagents + ".");
         if (ability.CastTimeSeconds > 0.001f) lines.Add($"Cast time: {ability.CastTimeSeconds:0.#}s");
         else lines.Add("Instant");
         if (ability.RecastSeconds > 0.001f) lines.Add($"Recast: {ability.RecastSeconds:0.#}s");
