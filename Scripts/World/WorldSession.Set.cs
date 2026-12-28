@@ -165,7 +165,7 @@ public sealed partial class WorldSession
         player.SetRaceSize(ClassicCharacterData.GetRace(draft.Race).HeightFeet);
         var wearer = new CharacterState(draft);
         wearer.SetEquipmentSet(Game.Items.GearTier.Starter);
-        var equipment = new PlayerEquipmentVisuals(player, AssetsRoot);
+        var equipment = new PlayerEquipmentVisuals(player, AssetsRoot) { Bareheaded = true };
         equipment.Refresh(wearer);
         var front = _fronts.GetOrAdd((place, player.VisualHeightMeters), _ => CharacterShot.Front(this, place, yaw, player.VisualHeightMeters));
         return new Cast(draft, this, body, player, equipment, yaw, front);

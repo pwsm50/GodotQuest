@@ -1,5 +1,9 @@
 # EverQuest changelog
 
+## Unreleased — Faces on the create screen
+
+- Nobody wears a helmet while being made, so the face can be seen. The helmet is on in the game and at character select.
+
 ## Unreleased — Epic weapons, touched up
 
 - The mist of the beastlord's claw follows its blades, and the magician's sparks stay at the gems of the Orb of Mastery. Orbs and smoke are smoother from up close.

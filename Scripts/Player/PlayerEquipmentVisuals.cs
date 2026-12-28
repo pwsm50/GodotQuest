@@ -51,6 +51,9 @@ public sealed class PlayerEquipmentVisuals
     {
     }
 
+    /// <summary>Leaves the helmet off, so that the face of somebody who is being made can be seen.</summary>
+    internal bool Bareheaded { get; set; }
+
     public void Refresh(CharacterState character)
     {
         if (character == null) return;
@@ -75,7 +78,7 @@ public sealed class PlayerEquipmentVisuals
         ArmorVisualDef visual = EquipmentVisualResolver.ResolveArmorVisual(EquipSlot.Chest, chest);
         _armorTintHex = visual.TintHex;
         _armorTextureKey = visual.TextureKey;
-        _armor.Apply(_player.ModelRoot, character);
+        _armor.Apply(_player.ModelRoot, slot => Bareheaded && slot == EquipSlot.Head ? null : character.GetEquippedItem(slot), character.FaceIndex);
     }
 
     private static StandardMaterial3D Mat(Color color, float metallic = 0.35f, float roughness = 0.55f)
