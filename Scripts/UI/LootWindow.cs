@@ -83,7 +83,7 @@ internal partial class LootWindow : CanvasLayer
         _all.Visible=!rules;
         _filters.Visible=rules;
         _scroll.Position=new Vector2(24,rules?202:116);
-        _scroll.Size=new Vector2(824,rules?506:592);
+        _scroll.Size=new Vector2(824+BarWide,rules?506:592);
         RefreshList();
         Show();
     }
@@ -140,7 +140,7 @@ internal partial class LootWindow : CanvasLayer
             var row=new Control{CustomMinimumSize=new Vector2(0,76)};
             Txt(row,corpse.Name,8,0,520,42,25,Gold,true);
             Txt(row,contents,8,40,520,32,19,Muted);
-            var select=At(row,new OptionButton(),544,8,244,60);
+            var select=At(row,new Dropdown(),544,8,244,60);
             Field(select,20);
             select.AddItem("Assign loot…");
             foreach(var member in members) select.AddItem(member.Name);
@@ -193,7 +193,7 @@ internal partial class LootWindow : CanvasLayer
             if(count==0) b.Disabled=true;
             else ItemDrag.Source(b,()=>new(item.Id,(bag,slot,most)=>_loot.TakeTo(item.Id,bag,slot,most)));
         }
-        var options=At(row,new OptionButton{AllowReselect=true},544,0,244,68);
+        var options=At(row,new Dropdown {AllowReselect=true},544,0,244,68);
         Field(options,22);
         foreach(var label in new[]{"Manual","Auto-loot","Auto-sell","Auto-destroy"}) options.AddItem(label);
         options.SetItemDisabled(2,LootLedger.AutoPrice(item)<=0);

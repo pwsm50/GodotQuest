@@ -117,7 +117,7 @@ internal partial class LootWindow
             _sourceRows.Add((button,corpse,away));
         }
         int high=Math.Min(MostSources,_sourceRows.Count)*SourceRow;
-        _sourceScroll.Size=new Vector2(SourcesWidth-28,high);
+        _sourceScroll.Size=new Vector2(SourcesWidth-28+BarWide,high);
         _sources.Size=new Vector2(SourcesWidth,104+high);
     }
 }

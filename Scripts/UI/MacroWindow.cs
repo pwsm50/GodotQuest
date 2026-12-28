@@ -38,7 +38,7 @@ internal partial class MacroWindow : CanvasLayer
         Field(_name,26);
         _delete=Btn(p,"Delete",1098,194,160,66,Delete,size:22);
         Btn(p,"Save",1274,194,166,66,()=>SaveEntry(),true);
-        _ability=At(p,new OptionButton(),460,280,482,62);
+        _ability=At(p,new Dropdown(),460,280,482,62);
         Field(_ability,22);
         _ability.ItemSelected+=index=>{
             if(index==0) return;

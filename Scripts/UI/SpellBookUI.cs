@@ -130,7 +130,7 @@ public partial class SpellBookUI : CanvasLayer
         _sort = Options(1372, 236, ["Level", "Name", "Type"]);
         OptionButton Options(int left, int width, string[] values)
         {
-            var o = At(p, new OptionButton { FitToLongestItem = false, ClipText = true }, left, 192, width, 72);
+            var o = At(p, new Dropdown { FitToLongestItem = false, ClipText = true }, left, 192, width, 72);
             Field(o, 23);
             foreach (var value in values) o.AddItem(value);
             o.ItemSelected += _ => ApplyFilters();

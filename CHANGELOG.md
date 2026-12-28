@@ -1,5 +1,10 @@
 # EverQuest changelog
 
+## Unreleased — Dropdowns, toggles and sliders in the game's own look
+
+- Every dropdown, toggle, check box, slider, scroll bar and number field now has the dark and gold look of the windows, and so do the menus of the chat and of text fields. The text in an open dropdown is as large as in its field.
+- Long lists in windows show a scroll bar beside them.
+
 ## Unreleased — A key for macros, and a search for keys
 
 - L opens and closes the macros. If you already use L for something else, it stays there, and you can give Macros another key under Escape, Controls.

@@ -125,7 +125,7 @@ internal partial class ExtendedTargets : Panel, ILook
         _count.Text=_rows.Count.ToString();
         Visible = _rows.Count > 0;
         _scroll.Visible=Visible;
-        _scroll.Size=new(300,Math.Max(1,Math.Min(5,_rows.Count)*56-4));
+        _scroll.Size=new(300+BarWide,Math.Max(1,Math.Min(5,_rows.Count)*56-4));
         Size=new(320,_rows.Count==0 ? 36 : 44+_scroll.Size.Y);
     }
 }

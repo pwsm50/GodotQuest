@@ -85,7 +85,7 @@ internal partial class DebugWindow : CanvasLayer
         OptionButton Choice(string label,int y)
         {
             Txt(p,label,64,y,116,58,22,White);
-            var option=At(p,new OptionButton {FitToLongestItem=false,FocusMode=Control.FocusModeEnum.None},180,y,326,58);
+            var option=At(p,new Dropdown {FitToLongestItem=false},180,y,326,58);
             Field(option,22);
             return option;
         }

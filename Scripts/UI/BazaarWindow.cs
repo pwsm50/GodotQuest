@@ -69,7 +69,7 @@ internal sealed partial class BazaarWindow : CanvasLayer
         _search = At(_filters, new LineEdit { PlaceholderText = "Search by item or trader", ClearButtonEnabled = true }, 0, 0, 440, 62);
         Field(_search, 22);
         _search.TextChanged += _ => Display();
-        _kind = At(_filters, new OptionButton { FitToLongestItem = false, FocusMode = Control.FocusModeEnum.None }, 450, 0, 210, 62);
+        _kind = At(_filters, new Dropdown { FitToLongestItem = false }, 450, 0, 210, 62);
         Field(_kind, 22);
         foreach (var (name, _) in Kinds) _kind.AddItem(name);
         _kind.ItemSelected += _ => Display();

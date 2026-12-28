@@ -32,7 +32,7 @@ internal sealed partial class CraftWindow : CanvasLayer
         var root=Root(this,"CraftWindow");
         var p=Window(root,1420,1000,"CRAFTING","Carried kits and nearby stations","book",Close,
             out _badge,out _);
-        _select=At(p,new OptionButton(),48,186,602,66);
+        _select=At(p,new Dropdown(),48,186,602,66);
         Field(_select);
         _select.ItemSelected+=i=>{ _key=_benches[i].Key; ResetList(); };
         _search=At(p,new LineEdit { PlaceholderText="Search recipes or ingredients…" },678,186,694,66);

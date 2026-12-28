@@ -134,7 +134,7 @@ public partial class EscapeMenuUI
     {
         var row = Row();
         row.AddChild(RowName(name));
-        var list = new OptionButton { CustomMinimumSize = new Vector2(260, 46), FocusMode = Control.FocusModeEnum.None };
+        var list = new Dropdown { CustomMinimumSize = new Vector2(260, 46) };
         foreach (var choice in choices) list.AddItem(choice.Name);
         row.AddChild(list);
         var about = note = RowNote();
