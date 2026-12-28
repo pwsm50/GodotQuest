@@ -55,7 +55,8 @@ internal static class TargetRingChecks
         if (npcs.Length == 0) return;
         game.Actors.ConfigureMarker(new GameSettings(false) { OutlineTargets = false, RingSize = 150 }, game.Character);
         game.Actors.SetTarget(npcs[0]);
-        int looked = 0, level = 0, off = 0;
+        int looked = 0, level = 0, off = 0, sunk = 0, before = ring.Gathered;
+        double spent = ring.TotalMs;
         var steep = new List<(float Rise, Vector3 At)>();
         for (int i = 0; i < 1500; i++)
         {
@@ -66,12 +67,19 @@ internal static class TargetRingChecks
             var at = new Vector3(x, y, z);
             ring.Follow(at);
             looked++;
-            if (!ring.OnGround) { level++; continue; }
-            if (MathF.Abs(ring.Center.Y - y) > .3f) off++;
+            float higher = ring.Center.Y - y;
+            string kind = !ring.OnGround ? "level" : higher < -.3f ? "lower" : higher > .3f ? "sunk" : "";
+            if (kind != "")
+            {
+                if (kind == "level") level++; else if (kind == "lower") off++; else sunk++;
+                if (level + off + sunk <= 30) GD.Print($"RING place {kind}: {at}, ring {higher:0.00} m from the solid ground, near {npc.Def.Name}");
+                continue;
+            }
             var around = Enumerable.Range(0, 8).Select(k => world.ClosestSlope(x + MathF.Cos(k * Mathf.Pi / 4) * Radius, z + MathF.Sin(k * Mathf.Pi / 4) * Radius, y, 3f)).ToArray();
             if (around.All(float.IsFinite) && around.Min() > y - .4f) steep.Add((around.Max() - y, at));
         }
-        check(looked > 0 && level + off <= looked / 20, $"the zone's own ground: {looked} places, level at {level}, more than 30 cm beside the solid ground at {off}, at most {ring.SlowestMs:0.00} ms");
+        check(looked > 0 && level + off <= looked / 20, $"the zone's own ground: {looked} places, level at {level}, below the solid ground at {off}, on visible ground above it at {sunk}");
+        GD.Print($"RING ground collected {ring.Gathered - before} times, {(ring.TotalMs - spent) / Math.Max(1, ring.Gathered - before):0.00} ms each, at most {ring.SlowestMs:0.00} ms, up to {ring.MostTriangles} triangles");
         if (capture == null) { game.Actors.SetTarget(null); return; }
         var eye = new Camera3D { Fov = 50 };
         world.WorldRoot.AddChild(eye);

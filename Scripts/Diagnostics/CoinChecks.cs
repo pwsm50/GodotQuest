@@ -14,7 +14,7 @@ internal static class CoinChecks
         static string Seen(string text) => Coins.In(text).Replace(Coins.Copper, "(c)").Replace(Coins.Silver, "(s)").Replace(Coins.Gold, "(g)").Replace(Coins.Platinum, "(p)");
         foreach (var (text, seen) in new[]
         {
-            ("You receive 4c  3s  2g  1,234p.", "You receive (c)4c  (s)3s  (g)2g  (p)1,234p."),
+            ("You receive 1,234p  2g  3s  4c.", "You receive (p)1,234p  (g)2g  (s)3s  (c)4c."),
             ("You loot 5s.", "You loot (s)5s."),
             ("Quest complete: Rats — +120 XP, +5g.", "Quest complete: Rats — +120 XP, +(g)5g."),
             ("[Dana] selling bone chips 75pp a stack, 2g each", "[Dana] selling bone chips (p)75pp a stack, (g)2g each"),
@@ -23,6 +23,9 @@ internal static class CoinChecks
             ("Reuse in 5s. It lasts 30s or 2.5s, 5s timer started", "Reuse in 5s. It lasts 30s or 2.5s, 5s timer started"),
             ("You loot 2 gold rings, a Gold Coin and 3 potions at 12 mana", "You loot 2 gold rings, a Gold Coin and 3 potions at 12 mana"),
         }) Check(Seen(text) == seen, $"\"{text}\" shows as \"{Seen(text)}\"");
+        Check(Currency.Format(1_234_056) == "1,234p  5s  6c" && Currency.Format(0) == "0c" && Currency.Format(5, true) == "0p  0g  0s  5c", "platinum comes first and copper last");
+        var fee = new Game.Quests.Exchange { Wants = [], Copper = 1234 };
+        Check(Game.Quests.QuestRecord.IdOf(7, "qeynos", fee) == "qeynos|7|4c  3s  2g  1p", "notes of quests in older saves are still found");
         string wallet = Coins.Of(1234, true);
         Check(Coins.In(wallet) == wallet && Coins.Without(wallet) == Currency.Format(1234, true), "an amount never gets its coins twice, and loses them again");
 
