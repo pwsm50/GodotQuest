@@ -334,11 +334,24 @@ public sealed class CharacterSave
         File.Delete(path);
     }
 
+    /// <summary>The server sends players the file itself, so the copy takes its place. The damaged one keeps another name.</summary>
+    private static void Restore(string copy, string path)
+    {
+        try
+        {
+            if (File.Exists(path)) File.Move(path, path + ".damaged", true);
+            File.Copy(copy, path);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { GD.PushWarning($"{path} could not be restored: {ex.Message}"); }
+    }
+
     public static List<CharacterSave> Read(string folder)
     {
         var saves = new List<CharacterSave>();
         if (!Directory.Exists(folder)) return saves;
-        foreach (var path in Directory.GetFiles(folder, "*.json").OrderByDescending(File.GetLastWriteTimeUtc))
+        // A copy without its file is left when the computer goes off between two steps of replacing it.
+        var paths = Directory.GetFiles(folder, "*.json").Concat(Directory.GetFiles(folder, "*.json.bak").Select(b => b[..^4])).Distinct();
+        foreach (var path in paths.OrderByDescending(File.GetLastWriteTimeUtc))
         {
             foreach (var candidate in new[] { path, path + ".bak" })
             {
@@ -347,6 +360,7 @@ public sealed class CharacterSave
                 {
                     var save = Parse(File.ReadAllText(candidate), Path.GetFileNameWithoutExtension(path));
                     saves.Add(save);
+                    if (candidate != path) Restore(candidate, path);
                     break;
                 }
                 catch (Exception ex) { GD.PushWarning($"Unable to load {candidate}: {ex.Message}"); }

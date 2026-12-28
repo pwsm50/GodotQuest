@@ -84,14 +84,42 @@ internal sealed class WorldSave
     }
 
     /// <summary>Replaces a save in one step and keeps the one before it.</summary>
-    internal static void Store(string directory, string name, string text)
+    /// <param name="flush">Waits until the disk really has it, so that a power cut cannot leave an empty file. For what has no second copy worth having.</param>
+    internal static void Store(string directory, string name, string text, bool flush = false)
     {
         Directory.CreateDirectory(directory);
         string path = Path.Combine(directory, name + ".json");
         string temp = path + ".tmp";
-        File.WriteAllText(temp, text);
-        if (File.Exists(path)) File.Replace(temp, path, path + ".bak");
-        else File.Move(temp, path);
+        for (int left = StoreTries; ; left--)
+        {
+            try
+            {
+                using (var file = new FileStream(temp, FileMode.Create))
+                {
+                    file.Write(System.Text.Encoding.UTF8.GetBytes(text));
+                    file.Flush(flush);
+                }
+                if (File.Exists(path)) File.Replace(temp, path, path + ".bak");
+                else File.Move(temp, path);
+                return;
+            }
+            // On Windows a virus scanner or a backup can hold the file for a moment.
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException && left > 1) { Thread.Sleep(StoreWaitMs); }
+        }
+    }
+
+    private const int StoreTries = 4, StoreWaitMs = 25;
+
+    /// <summary>Gives damaged files another name. False if that does not work.</summary>
+    internal static bool SetAside(string directory, string zone)
+    {
+        try
+        {
+            foreach (string path in new[] { Path.Combine(directory, zone + ".json"), Path.Combine(directory, zone + ".json.bak") })
+                if (File.Exists(path)) File.Move(path, path + ".damaged", true);
+            return true;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return false; }
     }
 
     internal static WorldSave? Read(string directory, string zone)
@@ -137,6 +165,12 @@ public partial class GameplaySession
         try { return WorldSave.Read(directory, _world.ZoneCode); }
         catch (Exception ex)
         {
+            if (IsServer && WorldSave.SetAside(directory, _world.ZoneCode))
+            {
+                // Otherwise nothing that is put down here would ever be kept again.
+                GD.PushError($"{ex.Message} The damaged files now end in .damaged, and the zone starts afresh.");
+                return null;
+            }
             WorldSaveBlocked = true;
             GD.PushError(ex.Message);
             return null;

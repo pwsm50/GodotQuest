@@ -14,7 +14,6 @@ internal sealed partial class GameServer
     private readonly string _cache, _assets;
     private readonly Dictionary<string, SharedZone> _zones = new(StringComparer.Ordinal);
     private readonly HashSet<string> _waking = new(StringComparer.Ordinal);
-    private double _nextZoneSave = SaveSeconds;
 
     /// <summary>A copied world folder goes first, then whatever this computer has converted for its own game.</summary>
     private static (string Cache, string Assets) ZoneFolders(string folder, CmdLineOptions opts)
@@ -51,9 +50,10 @@ internal sealed partial class GameServer
         try { awake = await SharedZone.OpenAsync(this, _opts, _cache, _assets, zone, Path.Combine(_store.Folder, "zones"), SendZone); }
         catch (Exception ex) { GD.PushError($"The zone {zone} cannot be shared: {ex}"); }
         _waking.Remove(zone);
+        _woke = true;
         if (awake != null)
         {
-            if (!IsProcessing()) { awake.Close(); return; }
+            if (!IsProcessing()) { CloseZone(awake); return; }
             _zones[zone] = awake;
             awake.MayDebug = id => _guests.Values.Any(g => g.Id == id && g.Account?.Debug == true);
             (awake.Allies, awake.Looter, awake.Graves) = (AlliesOf, LooterOf, id => GravesFor(id, zone));
@@ -92,24 +92,25 @@ internal sealed partial class GameServer
             }
             if (zone.Empty < SleepSeconds) continue;
             _zones.Remove(zone.Zone);
-            zone.Close();
+            CloseZone(zone);
             Log($"{ZoneName(zone.Zone)} sleeps.");
         }
         // What somebody has put down, taken or sold is on the disk before their game says so, or soon after.
         foreach (var zone in _zones.Values) zone.SaveChanged(delta);
-        if (Now < _nextZoneSave) return;
-        _nextZoneSave = Now + SaveSeconds;
-        foreach (var zone in _zones.Values) zone.Save();
+        // One in each round, so that several zones do not hold up the server together.
+        if (_zones.Values.MaxBy(z => z.Unsaved) is { } oldest && oldest.Unsaved >= SaveSeconds) oldest.Save();
+    }
+
+    private void CloseZone(SharedZone zone)
+    {
+        // The others are still saved.
+        try { zone.Close(); }
+        catch (Exception ex) { GD.PushError($"{ZoneName(zone.Zone)} could not be closed: {ex}"); }
     }
 
     private void CloseZones()
     {
-        foreach (var zone in _zones.Values)
-        {
-            // The others are still saved.
-            try { zone.Close(); }
-            catch (Exception ex) { GD.PushError($"{ZoneName(zone.Zone)} could not be closed: {ex}"); }
-        }
+        foreach (var zone in _zones.Values) CloseZone(zone);
         _zones.Clear();
     }
 

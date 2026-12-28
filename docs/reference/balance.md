@@ -71,7 +71,7 @@ Test raids of 23 in best gear beat Lord Nagafen, Cazic Thule and Trakanon, and 4
 
 **Health and mana.** The formulas are guesses from the first prototype. Creatures and spells use EverQuest's numbers. EverQuest's formulas:
 
-- Health: `5 + L*m/10 + (L*m/10) * min(255, STA) / 300`, where L is the level and m depends on class and level: warrior 220 rising to 300, paladin and shadow knight 210 to 260, ranger 200 to 210, monk, bard, rogue and beastlord 180 to 200, priests 150, the other casters 120. The part from stamina matches the [Project 1999 wiki](https://wiki.project1999.com/Game_Mechanics) at 50 and 60. The base part and the levels where m rises are from memory of server emulators and need a source.
+- Health: `5 + L*m/10 + (L*m/10) * min(255, STA) / 300`, where L is the level and m depends on class and level: warrior 220 rising to 300, paladin and shadow knight 210 to 260, ranger 200 to 210, monk, bard, rogue and beastlord 180 to 200, priests 150, the other casters 120. The part from stamina matches the [Project 1999 wiki](https://wiki.project1999.com/Game_Mechanics) at 50 and 60. The rest matches the TAKP server ([`GetClassLevelFactor` and `CalcBaseHP`](https://github.com/EQMacEmu/server/blob/c905527b09e5681e77b209fadaf12531e13e7cde/zone/client_mods.cpp#L289)), where stamina above 255 also counts by half.
 - Mana: `80*L*min(200, stat)/425 + 40*L*max(0, stat-200)/425`, from the [Project 1999 wiki](https://wiki.project1999.com/Statistics).
 
 | Medium gear | Now | EverQuest |
@@ -83,7 +83,7 @@ Test raids of 23 in best gear beat Lord Nagafen, Cazic Thule and Trakanon, and 4
 | Wizard 10, mana | about 610 | about 340 |
 | Casters at 1, mana | about 450 to 525 | about 100 |
 
-Tried with those formulas, solo fights below full level get safer from 50 on, casters below 20 have to rest, and groups win a little more at 60 and 65. Group A still loses everything at 50 in medium gear, and equal fights alone stay lost from 50 on. Player armor absorbs more than in EverQuest on purpose, so fighters would then last longer than they did there.
+Tried with those formulas before creatures hit by the rule below, solo fights below full level get safer from 50 on, casters below 20 have to rest, and groups win a little more at 60 and 65. Group A still loses everything at 50 in medium gear, and equal fights alone stay lost from 50 on. Player armor absorbs more than in EverQuest on purpose, so fighters would then last longer than they did there.
 
 ## How often creatures hit
 
