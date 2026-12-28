@@ -8,6 +8,7 @@
 ## Unreleased — Quieter chat
 
 - Using an ability, spell or `/shield` before it is ready no longer writes a line in the chat. The hotbar still shows the time left.
+- Boss shouts, what a ship tells its passengers and the refusal of Debug Mode are written once instead of twice.
 
 ## Unreleased — Shorter merchant lists
 

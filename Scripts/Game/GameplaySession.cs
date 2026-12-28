@@ -432,7 +432,7 @@ public partial class GameplaySession : Node
         Escape.SettingsChanged += () => RefreshHudNow();
         Escape.DebugModeChanged += SetDebugMode;
         Escape.WhyNoDebug = () => Online is { MayDebug: false } ? "The host of this server has not given you the debug tools." : null;
-        Escape.DebugRefused += why => { ShowMessage(why, 4.0); Say(ChatKind.System, why); };
+        Escape.DebugRefused += why => ShowMessage(why, 4.0);
         Escape.VisibilityChanged += () =>
         {
             if (DebugTools == null) return;

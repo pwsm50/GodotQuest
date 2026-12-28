@@ -11,9 +11,23 @@ namespace CampCheck.Diagnostics;
 /// <summary>Chat channels, links to items, the sound of a tell and hidden corpses: with CAMP_CHECK_CONTROLS_ONLY=1 alone, CAMP_CHECK_ONLINE_ONLY=chat with somebody else.</summary>
 internal static class ChannelChecks
 {
+    /// <summary>What a boss shouts and why Debug Mode is refused stand in the chat once.</summary>
+    private static void Once(GameplaySession game, Action<bool, string> check)
+    {
+        int Times(string text) => game.Chat.Texts.Count(t => t.Contains(text));
+        game.ShowRaidShout(new Game.Combat.CombatMob { Name = "Shouter" }, "only once");
+        var (rule, debug) = (game.Escape.WhyNoDebug, game.Escape.DebugEnabled);
+        game.Escape.WhyNoDebug = () => "Refused by the check.";
+        game.Escape.SetDebugEnabled(true);
+        game.Escape.WhyNoDebug = rule;
+        game.Escape.SetDebugEnabled(debug);
+        check(Times("only once") == 1 && Times("Refused by the check.") == 1, $"a boss shout is written {Times("only once")} time, a refused Debug Mode {Times("Refused by the check.")} time");
+    }
+
     internal static async Task Alone(GameplaySession game, WorldSession world, Action<bool, string> Check, Func<double, Task> Wait, Func<string, Task> Picture)
     {
         bool Said(string text) => game.Chat.Texts.Any(t => t.Contains(text));
+        Once(game, Check);
         game.ChatInput("/join friends");
         game.ChatInput("/1 hello");
         Check(Said("Channels need a server"), "channels say that they need a server");
@@ -64,6 +78,7 @@ internal static class ChannelChecks
     internal static async Task Online(CampCheckApp app, OnlineClient friend, Action<bool, string> Check, Func<Func<bool>, string, double, Task> Until, Func<double, Task> Wait, Func<string, double, Task> Picture)
     {
         var game = app.World!.Gameplay!;
+        Once(game, Check);
         bool Said(string text) => app.World!.Gameplay!.Chat.Texts.Any(t => t.Contains(text));
         var heard = new List<string>();
         string joined = "", left = "", invited = "";
