@@ -210,16 +210,23 @@ public partial class CombatFeedback : Node3D
     private Vector3 Foot(CombatMob? mob) => mob == null ? _world.Player!.VisualPosition : new(mob.X,mob.Y,mob.Z);
     public void Float(CombatMob? mob, string kind, int amount) => Float(mob,kind,amount,null);
 
+    /// <summary>What a number says and its color. Without labels the color alone tells the kind. Words without a number always show.</summary>
+    internal static (string Text, Color Color) Look(string kind, int amount, bool onCreature, bool labels)
+    {
+        if (amount == 0) return (kind.ToUpperInvariant(),new Color("f1eff8"));
+        var color = new Color(kind switch
+        {
+            "DoT" => "d98cff", "Pet" => "6fa8ff", "Heal" => "5fee6c", "HoT" => "4fe9e0",
+            _ => onCreature ? "ffdf8a" : "ff5f4d"
+        });
+        return (amount.ToString("+0;-0;0") + (labels && kind is ("DoT" or "HoT" or "Pet") ? "  " + kind.ToUpperInvariant() : ""),color);
+    }
+
     private void Float(CombatMob? mob, string kind, int amount, SpawnedNpc? pet)
     {
         if (_numbers.Count >= 32 || mob!=null && !_game.Combat.ShowsText(mob)) return;
-        var color = kind switch
-        {
-            "Miss" or "Resist" or "Absorbed" or "Block" or "Parry" or "Riposte" or "Dodge" => new Color("e4e2ef"), "DoT" => new Color("e699ff"),
-            "Heal" or "HoT" => new Color("66ffb3"), _ => mob == null ? new Color("ff7362") : new Color("ffdf8a")
-        };
-        string suffix = kind is "DoT" or "HoT" or "Pet" ? "  "+kind : "";
-        var label = UiKit.Label(amount == 0 ? kind : amount.ToString("+0;-0;0")+suffix, 38, color);
+        var (says,color) = Look(kind,amount,mob != null,_game.Settings.CombatTextLabels);
+        var label = UiKit.Label(says, 38, color);
         label.AddThemeConstantOverride("outline_size", 7);
         label.HorizontalAlignment = HorizontalAlignment.Center;
         label.VerticalAlignment = VerticalAlignment.Center;
