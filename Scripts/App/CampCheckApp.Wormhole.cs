@@ -241,6 +241,7 @@ public abstract partial class CampCheckApp
             }
             _changingZone = true;
             var clock = Stopwatch.StartNew();
+            if (_online != null) _online.Till = null;
             var snapshot = Worn(old);
             SaveSoon();
             bool debug = before.Escape.DebugEnabled, protectPlayer = before.Character.DebugUnkillable, protectSpawns = before.DebugTools?.ProtectSpawns == true;
@@ -303,7 +304,7 @@ public abstract partial class CampCheckApp
             entrance.Panels(1f);
             _wormhole = null;
             await JoinAsync();
-            SaveSoon();
+            if (_lost == null) SaveSoon();
             PortTimed("arrived", clock);
             await leaving;
 
@@ -339,6 +340,7 @@ public abstract partial class CampCheckApp
                 _wormhole = null;
                 DropDestination();
                 (_passing, _changingZone, _still) = (false, false, false);
+                if (_online != null) _online.Till = before.Till;
                 await ChangeZoneAsync(port.Zone, ZoneNames.Of(port.Zone), arrival: port.Place, toHome: port.Place == null && !middle);
                 return;
             }

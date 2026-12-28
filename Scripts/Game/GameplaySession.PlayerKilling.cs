@@ -228,6 +228,7 @@ public partial class GameplaySession
     private void TellFall(ushort slayer, int copper, PlayerCorpse corpse)
     {
         var goods = _killing is { Items: true } ? corpse.Spoils().Take(200).ToList() : [];
+        SaveFirst?.Invoke();
         Online?.Tell(Msg.RivalFall, w =>
         {
             w.Write(slayer); w.Write(copper); w.Write(corpse.Id); w.Write((byte)goods.Count);
@@ -259,8 +260,9 @@ public partial class GameplaySession
     private void GiveUpItem(ushort to, string corpseId, string id)
     {
         var item = _killing is { Items: true } ? Graves.All.Find(c => c.Id == corpseId)?.TakeSpoil(id) : null;
-        Online?.Tell(Msg.RivalGift, w => { w.Write(to); w.Write(corpseId); w.WriteText(item == null ? "" : JsonSerializer.Serialize(new[] { item })); });
-        if (item == null) return;
+        void Body(BinaryWriter w) { w.Write(to); w.Write(corpseId); w.WriteText(item == null ? "" : JsonSerializer.Serialize(new[] { item })); }
+        if (item == null) { Online?.Tell(Msg.RivalGift, Body); return; }
+        if (!GiveAway(Msg.RivalGift, Body, [item])) { Character.Inventory.Receive(item); return; }
         Say(ChatKind.Loot, $"{(_peers.TryGetValue(to, out var peer) ? peer.Look.Name : "Your slayer")} takes {ItemDatabase.Get(id)?.Name ?? "an item"} from your corpse.");
         _gravesChanged = true;
         WorldChanged?.Invoke();

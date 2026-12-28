@@ -309,6 +309,17 @@ internal static class OnlineChecks
                 await BazaarChecks.Online(app, friend, guest.Id, look, Tell, Check, Until, Wait, Picture);
                 return failures == 0;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "dupes")
+            {
+                async Task Crash()
+                {
+                    server!.Kill();
+                    await server.WaitForExitAsync();
+                    await StartServer();
+                }
+                await DupeChecks.Online(app, friend, guest.Id, look, Path.Combine(files, "characters"), Tell, Crash, Check, Until, Wait);
+                return failures == 0;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "boats")
             {
                 Tell("expansions velious");
@@ -669,9 +680,10 @@ internal static class OnlineChecks
         finally
         {
             GD.Print($"ONLINE {failures} failures");
+            // First, so that nothing below can leave it running.
+            if (server is { HasExited: false }) server.Kill();
             friend?.Close();
             app.StopSaving();
-            if (server is { HasExited: false }) server.Kill();
             CharacterSave.TestFolder = null;
             folder.Delete(true);
         }
@@ -856,7 +868,9 @@ internal static class OnlineChecks
         await Until(() => mob.Aggroed && mob.Holder == null, "the creature to turn", 5);
         await Until(() => vitals[prey.Number].Holder == app.Online!.Id, "word of it to the second", 5);
         Check(true, "both know whom it is after");
-        Stand(9);
+        // Where there is ground, or the player falls out of its reach.
+        var off = Room(app, new Vector3(prey.WorldX, prey.WorldY, prey.WorldZ), 9, 6) ?? (Vector3.Right, 9f);
+        player.TeleportTo(new Vector3(prey.WorldX, prey.WorldY + .1f, prey.WorldZ) + off.Way * off.Room);
         int health = game.Character.Hp;
         // Some spit or breathe from afar first.
         await Until(() => game.Character.Hp < health && prey.WorldPosition is var p && new Vector3(p.X, p.Y, p.Z).DistanceTo(player.GlobalPosition) < 5, "its first blow", 20);
@@ -1134,7 +1148,7 @@ internal static class OnlineChecks
         {
             w.Write(gallin.Number);
             w.Write((byte)items.Length);
-            foreach (int item in items) w.Write(item);
+            foreach (int item in items) { w.Write(item); w.Write(0); }
             w.Write(0);
             Friendly().Write(w);
         });
@@ -1153,10 +1167,19 @@ internal static class OnlineChecks
         var (number, thing) = game.FarThings.First();
         int had = Have(thing.Item);
         app.World.Player.TeleportTo(game.PlaceForTest(thing) + new Vector3(1, .1f, 0));
+        // The server lets nobody reach further than they can.
+        await Wait(.5);
         Check(game.PickUp(thing), "the first player reaches for one");
         await Until(() => Have(thing.Item) > had && gone.Contains(number), "the thing", 5);
         Check(!game.FarThings.ContainsKey(number), "who picks it up has it, and it is gone for both");
         var (other, second) = game.FarThings.First();
+        walk(game.PlaceForTest(second) + new Vector3(40, 0, 0));
+        await Wait(.3);
+        friend.Tell(Msg.PickThing, w => w.Write(other));
+        await Wait(.5);
+        Check(found == 0 && game.FarThings.ContainsKey(other), "a changed game does not reach things from afar");
+        walk(game.PlaceForTest(second) + new Vector3(1, .1f, 0));
+        await Wait(.3);
         friend.Tell(Msg.PickThing, w => w.Write(other));
         await Until(() => found == second.Item && !game.FarThings.ContainsKey(other), "the friend's thing", 5);
         friend.Tell(Msg.PickThing, w => w.Write(other));
@@ -1833,18 +1856,34 @@ internal static class OnlineChecks
         Check(game.Parties.Raiders.Count() == PartyRoster.MostRaiders && game.Parties.Groups.All(g => g.Members.Count == PartyRoster.GroupSize) && full.All(game.Parties.InRaid), "the server keeps a raid of twelve full groups");
         await Until(() => Theirs().Count(t => moved.ContainsKey(t.Id)) >= GameplaySession.MostBots / 2, "the steps of a raid", 15);
         await Picture("3q-full-raid", .5);
+        // The raid's camp follows the player only on the ground, so land where there is something to hunt, and go on if nothing comes of it.
         int fell = 0;
+        bool followed = false;
         friend.Shared += (kind, _) => { if (kind == Msg.Died) fell++; };
-        game.ChatInput("/bot hunt");
-        // The camp follows the player, so go where there is something to hunt, and on if nothing comes of it.
-        for (int i = 0; i < 4 && fell == 0; i++)
+        app.World.Player.SetDebugMovement(true, false);
+        var tried = new HashSet<ushort>();
+        for (int i = 0; i < 6 && !(followed && fell > 0); i++)
         {
-            var near = game.Content.Npcs.Where(n => n.IsRemote && n.IsAlive && n.Def.Kind == NpcKind.Mob && n.Def.IsAttackable && !n.Def.IsPeacefulGuard && n.Def.Level <= 20 && game.MobOf(n) is { Aggroed: false })
-                .Select(n => (Npc: n, Way: Room(app, new Vector3(n.WorldX, n.WorldY, n.WorldZ), 14)?.Way)).Where(n => n.Way != null).Skip(i).FirstOrDefault();
-            if (near.Npc != null) app.World.Player.TeleportTo(new Vector3(near.Npc.WorldX, near.Npc.WorldY + .1f, near.Npc.WorldZ) + near.Way!.Value * 10);
-            for (int wait = 0; wait < 100 && fell == 0; wait++) await Wait(.25);
+            var near = game.Content.Npcs.Where(n => n.IsRemote && n.IsAlive && !tried.Contains(n.Number) && n.Def.Kind == NpcKind.Mob && n.Def.IsAttackable && !n.Def.IsPeacefulGuard && n.Def.Level <= 20 && game.MobOf(n) is { Aggroed: false })
+                .Select(n => (Npc: n, Way: Room(app, new Vector3(n.WorldX, n.WorldY, n.WorldZ), 14)?.Way)).FirstOrDefault(n => n.Way != null);
+            if (near.Npc == null) break;
+            tried.Add(near.Npc.Number);
+            game.ChatInput("/bot hold");
+            app.World.Player.TeleportTo(new Vector3(near.Npc.WorldX, near.Npc.WorldY + .1f, near.Npc.WorldZ) + near.Way!.Value * 10);
+            for (int wait = 0; wait < 12 && !app.World.Player.IsGrounded; wait++) await Wait(.25);
+            if (!app.World.Player.IsGrounded) continue;
+            bool Followed() => game.TestPlayers.Count(t => new Vector3(t.Actor.WorldX, t.Actor.WorldY, t.Actor.WorldZ).DistanceTo(app.World!.Player!.GlobalPosition) < 30) > GameplaySession.MostBots / 2;
+            for (int wait = 0; wait < 80 && !Followed(); wait++) await Wait(.25);
+            if (!Followed()) continue;
+            followed = true;
+            fell = 0;
+            game.ChatInput("/bot hunt");
+            // A raid that has just come casts buffs for up to 45 seconds before it pulls.
+            for (int wait = 0; wait < 240 && fell == 0; wait++) await Wait(.25);
         }
+        Check(followed, "the raid follows the player to a new place");
         await Until(() => fell > 0, "a creature that the raid kills", 5);
+        app.World.Player.SetDebugMovement(true, true);
         await Wait(3);
         Check(Theirs().Count == GameplaySession.MostBots && game.Parties.Raiders.Count() == PartyRoster.MostRaiders && friend.Connected && app.Online!.Connected, "the raid hunts, the friend sees the kill, and nobody loses the connection");
         game.ChatInput("/bot hold");

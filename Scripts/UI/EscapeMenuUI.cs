@@ -186,8 +186,17 @@ public partial class EscapeMenuUI : CanvasLayer
             StyleTab(pair.Value, string.Equals(pair.Key, id, StringComparison.OrdinalIgnoreCase));
     }
 
+    /// <summary>Why the player may not have the debug tools, or null. On a server the host decides.</summary>
+    internal Func<string?>? WhyNoDebug;
+    internal event Action<string>? DebugRefused;
+
     public void SetDebugEnabled(bool enabled)
     {
+        if (enabled && WhyNoDebug?.Invoke() is { } why)
+        {
+            enabled = false;
+            DebugRefused?.Invoke(why);
+        }
         DebugEnabled = enabled;
         _debugToggle.Text = DebugTitle;
         _debugPanel.Visible = enabled;

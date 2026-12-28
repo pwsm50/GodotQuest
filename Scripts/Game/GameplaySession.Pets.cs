@@ -258,13 +258,20 @@ public partial class GameplaySession
         if (Combat.WhyNotGive(item) is { } why) { ShowMessage(why); return; }
         if (BodyOf(Combat.Pet!) is not { } body || !InTalkRange(body)) { ShowMessage($"Move closer to {Combat.Pet!.Name} first."); return; }
         Sheet.PutBack();
-        if (!Character.Inventory.Take(id)) { ShowMessage($"Put {item.Name} in your inventory first."); return; }
+        if (!Character.Inventory.Take(id, out int used)) { ShowMessage($"Put {item.Name} in your inventory first."); return; }
         // The server has the creature, and says whether it was still charmed.
-        if (Combat.Pet!.Creature is { IsRemote: true }) Online?.Tell(Msg.PetGift, w => { w.Write(body.Number); w.Write(id); });
+        if (Combat.Pet!.Creature is { IsRemote: true })
+        {
+            _petGiftUsed = used;
+            if (!GiveAway(Msg.PetGift, w => { w.Write(body.Number); w.Write(id); }, [new InventoryItem { Id = id, Used = used }])) Character.Inventory.Keep(id, used);
+        }
         else Combat.GivePet(item);
         Sheet.UpdateBag();
         WorldChanged?.Invoke();
     }
+
+    /// <summary>The charges that the last gift had spent.</summary>
+    private int _petGiftUsed;
 
     /// <summary>A creature of the server has got something, or could not take it any more.</summary>
     private void HearGift(BinaryReader r)
@@ -277,7 +284,7 @@ public partial class GameplaySession
         if (number == 0)
         {
             if (!mine) return;
-            Character.Inventory.Grant(item!.Id);
+            Character.Inventory.Grant(item!.Id, _petGiftUsed);
             ShowMessage($"It is too late for that. You keep {item.Name}.");
             Sheet.UpdateBag();
             WorldChanged?.Invoke();

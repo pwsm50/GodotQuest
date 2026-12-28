@@ -431,7 +431,7 @@ public partial class CharacterSheetUI
         // Another class loadout or a sale elsewhere can take the carried item away.
         if(_carriedStack!=null && (_source!.Slots[_index]!=_carriedStack || !_character.Inventory.Holds(_source)) ||
             _carriedGear is {} slot && _character.GetEquippedItem(slot)?.Id!=_carried?.Id) LetGo();
-        int extra=_character.Inventory.Overflow.Count;
+        int extra=_character.Inventory.Waiting;
         _inventoryHint.Text=extra>0 ? $"{extra} items waiting for space" :
             IsCarrying ? "Click a slot to put it there, or the ground to drop it  ·  Esc puts it back" : "Click or drag to move  ·  Shift-click equips  ·  Ctrl-click splits  ·  Right-click uses";
         foreach(var cell in _cells) cell.Update(IsCarried(cell));

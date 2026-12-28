@@ -57,6 +57,24 @@ public abstract partial class CampCheckApp : Node3D
         });
     }
 
+    /// <summary>The server gets the character as it is now before it hears what comes next, so that nothing is there twice.</summary>
+    private bool SaveFirst(WorldSession world)
+    {
+        if (_online == null || _changingZone || world != _session || !Save(out var files)) return false;
+        try
+        {
+            _writing.Wait();
+            files();
+            _online.SendSaves();
+            return true;
+        }
+        catch (Exception ex)
+        {
+            GD.PushError("Character or world save failed: " + ex.Message);
+            return false;
+        }
+    }
+
     private bool Save(out Action files)
     {
         files = () => { };
@@ -90,7 +108,18 @@ public abstract partial class CampCheckApp : Node3D
     {
         // Closing the window saves and then ends the loading, see Leave.
         GetTree().AutoAcceptQuit = false;
-        _ = BootAsync();
+        _ = Boot();
+    }
+
+    /// <summary>What goes wrong here would otherwise go unheard, and a check would never end.</summary>
+    private async Task Boot()
+    {
+        try { await BootAsync(); }
+        catch (Exception ex)
+        {
+            GD.PushError("Starting failed: " + ex);
+            if (WindowSetup.IsCheck || _opts is { SelfTest: true }) Leave(1);
+        }
     }
 
     private async Task BootAsync()
@@ -2149,6 +2178,7 @@ public abstract partial class CampCheckApp : Node3D
         _session.Gameplay.Escape.ExitRequested += () => { if (SaveNow()) Leave(0); };
         var world = _session;
         world.Gameplay.WorldChanged += () => _worldChanged = true;
+        world.Gameplay.SaveFirst = () => SaveFirst(world);
         world.Gameplay.DebugTravelRequested += zone => _ = DebugTravelAsync(world, zone);
         world.Gameplay.TravelRequested += (zone, place) => _ = TravelAsync(world, zone, place);
         world.Gameplay.ZoneAhead += zone => _ = PrepareAheadAsync(world, zone);
@@ -2238,8 +2268,11 @@ public abstract partial class CampCheckApp : Node3D
         while (Entering) await Frame();
         CloseWormhole();
         DropDestination();
+        // What the server still sends to this zone would come after the save. It sends it again in the next one.
+        if (_online != null) _online.Till = null;
         if (_session == null || !SaveNow())
         {
+            if (_online != null) _online.Till = _session?.Gameplay?.Till;
             _changingZone = false;
             return;
         }
@@ -2285,12 +2318,13 @@ public abstract partial class CampCheckApp : Node3D
                 _session.Gameplay!.BindChat(_save.Id);
                 _session.Gameplay.RestoreWorld(WorldSave.DirectoryPath, _save.Id);
             }
-            if (debug && _session.Gameplay is { } game)
+            if (debug && _session.Gameplay is { Escape.DebugEnabled: true } game)
             {
                 game.DebugTools!.SetProtection(protectPlayer, protectSpawns);
             }
             await JoinAsync();
-            SaveNow();
+            // Whom the server does not let in there has not arrived.
+            if (_lost == null) SaveNow();
         }
         catch (Exception ex)
         {

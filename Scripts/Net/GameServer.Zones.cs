@@ -55,6 +55,7 @@ internal sealed partial class GameServer
         {
             if (!IsProcessing()) { awake.Close(); return; }
             _zones[zone] = awake;
+            awake.MayDebug = id => _guests.Values.Any(g => g.Id == id && g.Account?.Debug == true);
             (awake.Allies, awake.Looter, awake.Graves) = (AlliesOf, LooterOf, id => GravesFor(id, zone));
             awake.Orders = (other, condition, value) => _zones.GetValueOrDefault(other)?.Obey(condition, value);
             Log($"{ZoneName(zone)} is awake with {awake.Creatures} creatures.");
@@ -69,7 +70,8 @@ internal sealed partial class GameServer
         foreach (var guest in _guests.Values)
         {
             if (guest.Id != to || !guest.Playing) continue;
-            Send(guest, data, steady);
+            if (steady && Brings(data)) Owe(guest, data);
+            else Send(guest, data, steady);
             return;
         }
     }
@@ -93,6 +95,8 @@ internal sealed partial class GameServer
             zone.Close();
             Log($"{ZoneName(zone.Zone)} sleeps.");
         }
+        // What somebody has put down, taken or sold is on the disk before their game says so, or soon after.
+        foreach (var zone in _zones.Values) zone.SaveChanged(delta);
         if (Now < _nextZoneSave) return;
         _nextZoneSave = Now + SaveSeconds;
         foreach (var zone in _zones.Values) zone.Save();
@@ -100,7 +104,12 @@ internal sealed partial class GameServer
 
     private void CloseZones()
     {
-        foreach (var zone in _zones.Values) zone.Close();
+        foreach (var zone in _zones.Values)
+        {
+            // The others are still saved.
+            try { zone.Close(); }
+            catch (Exception ex) { GD.PushError($"{ZoneName(zone.Zone)} could not be closed: {ex}"); }
+        }
         _zones.Clear();
     }
 

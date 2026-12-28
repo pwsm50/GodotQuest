@@ -100,7 +100,7 @@ public partial class GameplaySession
     internal bool Travel(SpellDestination place, bool onFoot = false)
     {
         string zone = EqAssetsIndex.CleanKey(place.Zone), here = EqAssetsIndex.CleanKey(_world.ZoneCode);
-        if (!ZoneExits.IsOpen(here, zone)) { ShowMessage($"The way to {ZoneExits.NameOf(zone)} is not open yet.", 4.0); return false; }
+        if (WhyNotGo(zone) is { } why) { ShowMessage(why, 4.0); return false; }
         if (zone == here) return onFoot ? Arrive(place) : JumpTo(place);
         if (onFoot) TravelRequested?.Invoke(zone, place);
         else TakePort(zone, place);

@@ -6,6 +6,19 @@
 - Weather set with `/weather` in one world no longer comes along to a server or back.
 - Where a sound that never pauses by day gives way to calls at night, it now fades out, and the night is heard.
 
+## Unreleased — No doubled items, no early expansions
+
+- Trades, stalls, dropped things, corpses, quest hand-ins and shared coin come out exactly once on a server, also when a connection breaks, somebody changes zones or the server crashes in the middle. See [items and coins exist once](docs/reference/duplication.md).
+- Spent charges stay spent when an item is sold and bought back, returned, or waits for room in the bags.
+- Portal spells, item clicks, bind points, summoned corpses and wormholes no longer lead into a closed expansion. A server also refuses a changed game.
+- On a server only players to whom the host types `debug name` can use the debug tools.
+- A creature that died shortly before a server crash stays dead.
+- Server and players have to update together.
+
+## Unreleased — The game and the server always end
+
+- An error while closing no longer keeps the game or the server open. The checks for player killing end by themselves again.
+
 ## Unreleased — Lying unconscious, and the danger of sitting down
 
 - At 0 health you fall unconscious instead of dying. You are dead below -10. Until then a heal or a bandage saves you, and left alone you slowly recover.
@@ -45,7 +58,6 @@
 - Two guild leaders can put their guilds at war for 1 to 14 days with `/guildwar days guild`. Their members can then attack each other, whatever their level. `/guildpeace` from both ends it early. See [player killing](docs/reference/player-killing.md).
 - The guild window shows whom you are at war with.
 - Server and players have to update together.
-
 
 ## Unreleased — Strikes beside a spell
 
