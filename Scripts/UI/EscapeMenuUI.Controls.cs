@@ -6,24 +6,39 @@ namespace CampCheck.UI;
 public partial class EscapeMenuUI
 {
     private readonly List<(GameAction Action, int Choice, Button Button)> _keyButtons = new();
+    /// <summary>What the search can hide: each heading with its lines and what decides about each line.</summary>
+    private readonly List<(Control[] Heading, List<(Control[] Line, Func<string, bool> Fits)> Lines)> _controlGroups = new();
     private (GameAction Action, int Choice)? _listening;
+    private LineEdit _keySearch = null!;
+    private Label _noKeys = null!;
 
     internal HSlider TurnRadiusForTest => _turnRadiusSlider;
     internal HSlider MusicVolumeForTest => _musicVolumeSlider;
     internal HSlider CombatVolumeForTest => _combatVolumeSlider;
     internal HSlider BrightnessForTest => _brightnessSlider;
     internal HSlider ChatTextForTest => _chatTextSlider;
+    internal LineEdit KeySearchForTest => _keySearch;
+    internal IEnumerable<GameAction> ActionsShownForTest => _keyButtons.Where(k => k.Choice == 0 && k.Button.IsVisibleInTree()).Select(k => k.Action);
     internal bool IsListening => _listening != null;
     internal Button KeyButtonForTest(GameAction action, int choice) => _keyButtons.First(k => k.Action == action && k.Choice == choice).Button;
 
     private VBoxContainer BuildControlsTab()
     {
         var tab = MakeTabContent();
-        tab.AddChild(SectionTitle("TURNING"));
+        _keySearch = new LineEdit { PlaceholderText = "Search by key or action", ClearButtonEnabled = true, CustomMinimumSize = new Vector2(0, 66), SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+        Folio.Field(_keySearch, 21);
+        _keySearch.TextChanged += FilterControls;
+        tab.AddChild(_keySearch);
+        _noKeys = UiKit.Label("Nothing found.", 20, UiKit.Muted, false);
+        _noKeys.Visible = false;
+        tab.AddChild(_noKeys);
+        var turning = SectionTitle("TURNING");
+        tab.AddChild(turning);
         _turnRadiusSlider = AddSliderRow(tab, "Turn Radius", "How wide a circle you run while you hold a turn key. 1 spins almost on the spot, 100 leads around a large part of a zone.",
             Player.PlayerController.MinTurnRadius, Player.PlayerController.MaxTurnRadius, 1,
             v => Player.PlayerController.TurnRadiusText((int)v),
             v => { _settings.TurnRadius = (int)v; CommitSettings(); }, out _);
+        _controlGroups.Add(([turning], [([_turnRadiusSlider.GetParent<Control>()], s => KeyBindings.Matches(s, "Turning", "Turn Radius"))]));
         var top = new HBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         top.AddChild(UiKit.Label("Click a key, then press the new one. Right-click removes it. Ctrl, Alt and Shift combinations and extra mouse buttons work too.", 18, UiKit.Muted, false));
         top.AddChild(UiKit.Spacer());
@@ -31,7 +46,10 @@ public partial class EscapeMenuUI
         tab.AddChild(top);
         foreach (var group in KeyBindings.All.GroupBy(e => e.Group))
         {
-            tab.AddChild(SectionTitle(group.Key.ToUpperInvariant()));
+            var heading = SectionTitle(group.Key.ToUpperInvariant());
+            tab.AddChild(heading);
+            var lines = new List<(Control[], Func<string, bool>)>();
+            _controlGroups.Add(([heading], lines));
             foreach (var entry in group)
             {
                 var row = new HBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
@@ -55,9 +73,12 @@ public partial class EscapeMenuUI
                     _keyButtons.Add((entry.Action, choice, button));
                 }
                 tab.AddChild(row);
+                lines.Add(([row], s => KeyBindings.Matches(s, entry.Action)));
             }
         }
-        tab.AddChild(SectionTitle("ALWAYS THE SAME"));
+        var fixedHeading = SectionTitle("ALWAYS THE SAME");
+        tab.AddChild(fixedHeading);
+        var fixedLines = new List<(Control[], Func<string, bool>)>();
         var grid = new GridContainer { Columns = 2, MouseFilter = Control.MouseFilterEnum.Ignore, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         grid.AddThemeConstantOverride("h_separation", 32);
         grid.AddThemeConstantOverride("v_separation", 7);
@@ -78,11 +99,43 @@ public partial class EscapeMenuUI
             Label keyLabel = UiKit.Label(key, 19, UiKit.Gold, false);
             keyLabel.CustomMinimumSize = new Vector2(330, 0);
             grid.AddChild(keyLabel);
-            grid.AddChild(UiKit.Label(action, 19, UiKit.Text, false));
+            Label actionLabel = UiKit.Label(action, 19, UiKit.Text, false);
+            grid.AddChild(actionLabel);
+            // These keys are described in words, so the search reads them like the action.
+            fixedLines.Add(([keyLabel, actionLabel], s => KeyBindings.Matches(s, "", key + " " + action, key)));
         }
         tab.AddChild(grid);
+        _controlGroups.Add(([fixedHeading, grid], fixedLines));
         ShowKeys();
         return tab;
+    }
+
+    /// <summary>Shows only what fits the search. A key changed meanwhile stays in view until something else is typed.</summary>
+    private void FilterControls(string search)
+    {
+        StopListening();
+        bool any = false;
+        foreach (var (heading, lines) in _controlGroups)
+        {
+            bool some = false;
+            foreach (var (line, fits) in lines)
+            {
+                bool show = fits(search);
+                some |= show;
+                foreach (var part in line) part.Visible = show;
+            }
+            foreach (var part in heading) part.Visible = some;
+            any |= some;
+        }
+        _noKeys.Visible = !any;
+    }
+
+    private void ClearKeySearch()
+    {
+        _keySearch.ReleaseFocus();
+        if (_keySearch.Text == "") return;
+        _keySearch.Text = "";
+        FilterControls("");
     }
 
     private void ShowKeys()
@@ -126,7 +179,15 @@ public partial class EscapeMenuUI
 
     public override void _Input(InputEvent @event)
     {
-        if (_listening is not { } wanted || !IsVisibleInTree()) return;
+        if (!IsVisibleInTree()) return;
+        if (_listening is not { } wanted)
+        {
+            // Escape leaves the search first and the menu only after that.
+            if (!_keySearch.HasFocus() || @event is not InputEventKey { Pressed: true } esc || (esc.PhysicalKeycode != Key.Escape && esc.Keycode != Key.Escape)) return;
+            GetViewport().SetInputAsHandled();
+            ClearKeySearch();
+            return;
+        }
         if (@event is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left or MouseButton.Right })
         {
             // A click elsewhere ends the wait, and does what it would do anyway.
