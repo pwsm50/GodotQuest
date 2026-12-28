@@ -128,7 +128,7 @@ public partial class CombatFeedback : Node3D
         if (_numbers.Count >= 32 || mob!=null && !_game.Combat.ShowsText(mob)) return;
         var color = kind switch
         {
-            "Miss" or "Resist" or "Absorbed" => new Color("e4e2ef"), "DoT" => new Color("e699ff"),
+            "Miss" or "Resist" or "Absorbed" or "Block" or "Parry" or "Riposte" or "Dodge" => new Color("e4e2ef"), "DoT" => new Color("e699ff"),
             "Heal" or "HoT" => new Color("66ffb3"), _ => mob == null ? new Color("ff7362") : new Color("ffdf8a")
         };
         string suffix = kind is "DoT" or "HoT" or "Pet" ? "  "+kind : "";

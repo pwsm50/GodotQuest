@@ -114,6 +114,10 @@ public sealed class ItemDef
     public bool IsNoDrop { get; set; }
     public int WeaponDelay { get; set; }
     public string WeaponSkill { get; set; } = "";
+    /// <summary>How far a bow, an arrow or a thrown weapon carries, in EverQuest's units.</summary>
+    public int Range { get; set; }
+    /// <summary>It flies from a bow. Its damage adds to the bow's.</summary>
+    public bool IsArrow => ItemType == "Arrow" && WeaponDamage > 0;
     public WeaponVisualDef? WeaponVisual { get; set; }
     public ArmorVisualDef? ArmorVisual { get; set; }
     /// <summary>Whether the item's look comes from EverQuest's item data and is not a guess.</summary>

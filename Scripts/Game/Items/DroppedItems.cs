@@ -11,7 +11,7 @@ namespace CampCheck.Game.Items;
 internal static class DroppedItems
 {
     private sealed record Row(int Eq, string Id = "", string Name = "", int Icon = 0, int Price = 0, int Type = 0, int Slots = 0,
-        Dictionary<string, int>? Stats = null, int Damage = 0, int Delay = 0, string? Model = null, int Material = 0,
+        Dictionary<string, int>? Stats = null, int Damage = 0, int Delay = 0, int Range = 0, string? Model = null, int Material = 0,
         string? Color = null, int Stack = 1, int Bag = 0, int Book = 0, string? Classes = null, string? Races = null,
         int Haste = 0, int[]? Worn = null, int[]? Click = null, int[]? Proc = null, string? Flags = null,
         int Level = 0, int Best = 0, int[]? Element = null, int[]? Bane = null, int Focus = 0,
@@ -122,6 +122,7 @@ internal static class DroppedItems
         known.IsNoDrop = source.IsNoDrop;
         known.WeaponDelay = source.WeaponDelay;
         known.WeaponSkill = source.WeaponSkill;
+        known.Range = source.Range;
         known.HastePct = source.HastePct;
         known.RunSpeedPct = 0;
         known.AllowedClasses = source.AllowedClasses;
@@ -144,7 +145,7 @@ internal static class DroppedItems
         string skill = row.Type switch
         {
             0 => "1H Slash", 1 => "2H Slash", 2 => "1H Piercing", 3 => "1H Blunt", 4 => "2H Blunt",
-            5 => "Archery", 19 => "Throwing", 35 => "2H Piercing", 45 => "Hand to Hand", _ => "",
+            5 => "Archery", 7 or 19 => "Throwing", 35 => "2H Piercing", 45 => "Hand to Hand", _ => "",
         };
         bool Held(EquipSlot s) => s is EquipSlot.MainHand or EquipSlot.OffHand or EquipSlot.Range or EquipSlot.Ammo;
         // A container stays a container, because worn gear cannot hold items.
@@ -176,12 +177,13 @@ internal static class DroppedItems
             HastePct = row.Haste,
             IsMagic = row.Flags?.Split(", ").Contains("Magic") == true,
             IsNoDrop = row.Flags?.Split(", ").Contains("No Drop") == true,
-            WeaponDamage = weapon ? row.Damage : 0,
+            WeaponDamage = weapon || row.Type == 27 ? row.Damage : 0,
+            Range = row.Range,
             WeaponDelay = weapon ? row.Delay : 0,
             WeaponSkill = weapon ? skill : "",
             ValueCopper = row.Price,
             // The source also stacks some bows and trinkets, which never made sense for gear.
-            StackLimit = slot is null or EquipSlot.Ammo || row.Type == 19 ? row.Stack : 1,
+            StackLimit = slot is null or EquipSlot.Ammo || row.Type is 7 or 19 ? row.Stack : 1,
             BagSlots = row.Bag,
             Weight = row.Weight,
             Lighter = row.Lighter,
@@ -228,7 +230,7 @@ internal static class DroppedItems
             4 => Named("hammer") ? "hammer" : "staff",
             5 => "bow",
             8 => "shield",
-            19 => "thrown",
+            7 or 19 => "thrown",
             27 => "arrow",
             45 => "fist",
             _ => "held",
@@ -240,7 +242,7 @@ internal static class DroppedItems
         if (row.Bag > 0) return "Bag";
         if (row.Book > 0) return "Book";
         if (row.Type == 5) return "Bow";
-        if (row.Type == 19) return "Thrown";
+        if (row.Type is 7 or 19) return "Thrown";
         if (row.Type == 8) return "Shield";
         if (weapon) return row.Type is 1 or 4 or 35 ? "2H Weapon" : "1H Weapon";
         if (instrument) return "Instrument";

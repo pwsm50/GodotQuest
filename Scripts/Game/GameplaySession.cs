@@ -291,6 +291,7 @@ public partial class GameplaySession : Node
         Feedback = new CombatFeedback(_world,this);
         AddChild(Feedback);
         AddChild(Sounds = new CombatSounds(_world, this));
+        AddChild(new Missiles(_world, this));
         yield return "sounds";
         WireEvents();
         WireTracking();
@@ -392,8 +393,8 @@ public partial class GameplaySession : Node
         {
             if(mob!=null && !Combat.ShowsText(mob)) return;
             string subject=mob?.Name ?? (kind=="Pet" ? "Your pet" : Character.Name);
-            // A resisted spell has its own message.
-            if (kind=="Resist") return;
+            // A resisted spell has its own message, and so has a blow turned aside.
+            if (kind=="Resist" || CombatEngine.IsAvoidance(kind)) return;
             Say(ChatKind.Combat,kind=="Miss" ? $"Attack missed {subject}." : kind=="Absorbed" ? $"A rune protects {subject}." : $"{subject} · {kind} {value:+#;-#;0}");
         };
         Content.DialogChanged += () =>
@@ -422,7 +423,7 @@ public partial class GameplaySession : Node
         Combat.PlayerSwung += _ => _world.Player?.PlayOneShot(AvatarAnimState.Attack);
         Combat.AbilityCast += ability =>
         {
-            if (ability.Kind == AbilityKind.Ability && ability.DamageMax > 0f) _world.Player?.PlayOneShot(AvatarAnimState.Attack);
+            if (ability.IsAttack || ability.IsShot) _world.Player?.PlayOneShot(ability.IsShot ? AvatarAnimState.Ranged : AvatarAnimState.Attack);
         };
         Combat.CombatText += (mob, kind, value) =>
         {

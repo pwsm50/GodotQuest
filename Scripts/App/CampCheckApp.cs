@@ -361,6 +361,12 @@ public abstract partial class CampCheckApp : Node3D
                 catch (Exception e) { GD.Print("SPELLS failed "+e); Leave(1); }
                 return;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_MELEE_ONLY") != "")
+            {
+                try { Leave(MeleeChecks.RunRules() ? 0 : 1); }
+                catch (Exception e) { GD.Print("MELEE failed "+e); Leave(1); }
+                return;
+            }
             string maps = OS.GetEnvironment("CAMP_CHECK_MAP_ONLY");
             if (maps == "rules")
             {
@@ -736,6 +742,16 @@ public abstract partial class CampCheckApp : Node3D
                 if (_session?.Gameplay is not {} mapGame) { Leave(1); return; }
                 try { Leave(await (feel=="maptime" ? MapChecks.Timings(mapGame,_session) : MapChecks.World(mapGame,_session,feel=="map",CaptureAsync)) ? 0 : 1); }
                 catch (Exception e) { GD.Print("MAP failed "+e); Leave(1); }
+                return;
+            }
+            if (feel == "shots")
+            {
+                CharacterSave.TestFolder ??= Path.Combine(Path.GetTempPath(), "camp-check-shots", Guid.NewGuid().ToString("N"));
+                await StartWorldAsync(opts,false,CreateDefaultDraft(ClassId.Ranger),opts.Zone ?? "gfaydark",null,"Shots");
+                if (_session?.Gameplay is not {} shotGame) { Leave(1); return; }
+                await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
+                try { Leave(await MeleeChecks.Shots(shotGame,_session,DisplayServer.GetName()=="headless" ? null : CaptureAsync) ? 0 : 1); }
+                catch (Exception e) { GD.Print("SHOTS failed "+e); Leave(1); }
                 return;
             }
             if (feel == "corpse")
