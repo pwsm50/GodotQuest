@@ -18,7 +18,6 @@ public sealed class GameSettings
 
     public const bool DefaultFullscreen = false;
     public const bool DefaultVSync = true;
-    public const bool DefaultShadows = true;
     public const int DefaultLightShadows = 4;
     public const int MaxLightShadows = 8;
     public const int DefaultRenderScalePercent = 100;
@@ -75,6 +74,8 @@ public sealed class GameSettings
     internal void SetAsks(Question kind, bool on) { if (on) _neverAsk.Remove(kind); else _neverAsk.Add(kind); }
     /// <summary>How the pictures on bodies, gear and the world are drawn.</summary>
     public TextureLook TextureLook { get; set; } = TextureLook.Redrawn;
+    /// <summary>How health, mana, experience and every other bar is drawn.</summary>
+    public GaugeLook BarLook { get; set; } = Gauge.DefaultLook;
     /// <summary>Ask before an item is dropped on the ground.</summary>
     internal bool ConfirmDrop { get => Asks(Question.DropItem); set => SetAsks(Question.DropItem, value); }
     /// <summary>Words such as DOT behind the numbers over heads. Without them the color tells the kind.</summary>
@@ -112,7 +113,6 @@ public sealed class GameSettings
 
     private bool _fullscreen = DefaultFullscreen;
     private bool _vsync = DefaultVSync;
-    private bool _shadows = DefaultShadows;
     private int _lightShadows = DefaultLightShadows;
     private int _renderScalePercent = DefaultRenderScalePercent;
     private float _fovDegrees = DefaultFovDegrees;
@@ -148,11 +148,11 @@ public sealed class GameSettings
         set => _vsync = value;
     }
 
-    public bool Shadows
-    {
-        get => _shadows;
-        set => _shadows = value;
-    }
+    /// <summary>The shadows of the sun and the moon.</summary>
+    public SunShadows SunShadows { get; set; } = GraphicsPreset.Usual.SunShadows;
+    public EdgeSmoothing EdgeSmoothing { get; set; } = GraphicsPreset.Usual.EdgeSmoothing;
+    /// <summary>Bloom, sun rays and the like.</summary>
+    public WorldEffects Effects { get; set; } = GraphicsPreset.Usual.Effects;
 
     /// <summary>How many fires, lamps and carried lights throw shadows at once, 0 for none.</summary>
     public int LightShadows
@@ -251,7 +251,20 @@ public sealed class GameSettings
             if (config.Load(ConfigPath) != Error.Ok) return;
             Fullscreen = config.GetValue(Section, "fullscreen", DefaultFullscreen).AsBool();
             VSync = config.GetValue(Section, "vsync", DefaultVSync).AsBool();
-            Shadows = config.GetValue(Section, "shadows", DefaultShadows).AsBool();
+            var usual = GraphicsPreset.Usual;
+            // Until December 2026 there was only a switch.
+            SunShadows = !config.GetValue(Section, "shadows", true).AsBool() ? SunShadows.Off : (SunShadows)Math.Clamp(config.GetValue(Section, "sun_shadows", (int)usual.SunShadows).AsInt32(), 1, 3);
+            EdgeSmoothing = (EdgeSmoothing)Math.Clamp(config.GetValue(Section, "edge_smoothing", (int)usual.EdgeSmoothing).AsInt32(), 0, 3);
+            Effects = new WorldEffects
+            {
+                Bloom = Math.Clamp(config.GetValue(Section, "bloom", usual.Effects.Bloom).AsInt32(), 0, 100),
+                SunRays = Math.Clamp(config.GetValue(Section, "sun_rays", usual.Effects.SunRays).AsInt32(), 0, 100),
+                ContactShading = config.GetValue(Section, "contact_shading", usual.Effects.ContactShading).AsBool(),
+                BouncedLight = config.GetValue(Section, "bounced_light", usual.Effects.BouncedLight).AsBool(),
+                LitAir = config.GetValue(Section, "lit_air", usual.Effects.LitAir).AsBool(),
+                WaterReflections = config.GetValue(Section, "water_reflections", usual.Effects.WaterReflections).AsBool(),
+                RichColors = config.GetValue(Section, "rich_colors", usual.Effects.RichColors).AsBool(),
+            };
             LightShadows = config.GetValue(Section, "light_shadows", DefaultLightShadows).AsInt32();
             RenderScalePercent = config.GetValue(Section, "render_scale_percent", DefaultRenderScalePercent).AsInt32();
             FovDegrees = (float)config.GetValue(Section, "fov_degrees", DefaultFovDegrees).AsDouble();
@@ -279,6 +292,7 @@ public sealed class GameSettings
             // The name of the only switch there was until December 2026.
             if (!config.GetValue(Section, "confirm_drop", true).AsBool()) ConfirmDrop = false;
             TextureLook = (TextureLook)Math.Clamp(config.GetValue(Section, "texture_look", 0).AsInt32(), 0, 4);
+            BarLook = (GaugeLook)Math.Clamp(config.GetValue(Section, "bar_look", (int)Gauge.DefaultLook).AsInt32(), 0, (int)GaugeLook.Plain);
             CombatTextLabels = config.GetValue(Section, "combat_text_labels", false).AsBool();
             FirstPerson = config.GetValue(Section, "first_person", false).AsBool();
             TurnRadius = config.GetValue(Section, "turn_radius", CampCheck.Player.PlayerController.DefaultTurnRadius).AsInt32();
@@ -298,9 +312,20 @@ public sealed class GameSettings
             var config = new ConfigFile();
             config.SetValue(Section, "fullscreen", Fullscreen);
             config.SetValue(Section, "vsync", VSync);
-            config.SetValue(Section, "shadows", Shadows);
+            config.SetValue(Section, "shadows", SunShadows != SunShadows.Off);
             // Left out while nobody chose it, so that a better default reaches everybody.
             if (LightShadows != DefaultLightShadows) config.SetValue(Section, "light_shadows", LightShadows);
+            var usual = GraphicsPreset.Usual;
+            Chosen("sun_shadows", (int)SunShadows, SunShadows == usual.SunShadows || SunShadows == SunShadows.Off);
+            Chosen("edge_smoothing", (int)EdgeSmoothing, EdgeSmoothing == usual.EdgeSmoothing);
+            Chosen("bloom", Effects.Bloom, Effects.Bloom == usual.Effects.Bloom);
+            Chosen("sun_rays", Effects.SunRays, Effects.SunRays == usual.Effects.SunRays);
+            Chosen("contact_shading", Effects.ContactShading, Effects.ContactShading == usual.Effects.ContactShading);
+            Chosen("bounced_light", Effects.BouncedLight, Effects.BouncedLight == usual.Effects.BouncedLight);
+            Chosen("lit_air", Effects.LitAir, Effects.LitAir == usual.Effects.LitAir);
+            Chosen("water_reflections", Effects.WaterReflections, Effects.WaterReflections == usual.Effects.WaterReflections);
+            Chosen("rich_colors", Effects.RichColors, Effects.RichColors == usual.Effects.RichColors);
+            void Chosen(string name, Variant value, bool untouched) { if (!untouched) config.SetValue(Section, name, value); }
             config.SetValue(Section, "render_scale_percent", RenderScalePercent);
             config.SetValue(Section, "fov_degrees", FovDegrees);
             config.SetValue(Section, "view_distance_meters", ViewDistanceMeters);
@@ -323,6 +348,7 @@ public sealed class GameSettings
             config.SetValue(Section, "hidden_corpses", (int)HiddenCorpses);
             config.SetValue(Section, "never_ask", string.Join(',', _neverAsk));
             config.SetValue(Section, "texture_look", (int)TextureLook);
+            config.SetValue(Section, "bar_look", (int)BarLook);
             config.SetValue(Section, "combat_text_labels", CombatTextLabels);
             config.SetValue(Section, "first_person", FirstPerson);
             config.SetValue(Section, "turn_radius", TurnRadius);
@@ -356,22 +382,16 @@ public sealed class GameSettings
             GD.PushWarning("EverQuest settings: window apply warning: " + ex.Message);
         }
 
+        ApplyLook();
+
         try
         {
-            WorldTextures.Look = TextureLook;
+            Gauge.Look = BarLook;
             Engine.MaxFps = MaxFps;
-            if (Engine.GetMainLoop() is SceneTree tree && tree.Root != null)
-            {
-                float scale = RenderScalePercent / 100f;
-                tree.Root.Scaling3DScale = scale;
-                World.LightShadows.Most = LightShadows;
-                if (LightShadows > 0) World.LightShadows.MakeRoom(tree.Root);
-                RenderingServer.ViewportSetScaling3DScale(tree.Root.GetViewportRid(), scale);
-            }
         }
         catch (Exception ex)
         {
-            GD.PushWarning("EverQuest settings: render apply warning: " + ex.Message);
+            GD.PushWarning("EverQuest settings: frame rate apply warning: " + ex.Message);
         }
 
         try
@@ -396,6 +416,28 @@ public sealed class GameSettings
         Changed?.Invoke();
     }
 
+    /// <summary>How the world is drawn, in the game and behind character select.</summary>
+    public void ApplyLook()
+    {
+        try
+        {
+            WorldTextures.Look = TextureLook;
+            WorldEffects.Use(Effects);
+            WorldEffects.MakeRoom(SunShadows);
+            World.LightShadows.Most = LightShadows;
+            if (Engine.GetMainLoop() is not SceneTree { Root: { } root }) return;
+            float scale = RenderScalePercent / 100f;
+            root.Scaling3DScale = scale;
+            WorldEffects.Smooth(root, EdgeSmoothing);
+            if (LightShadows > 0) World.LightShadows.MakeRoom(root);
+            RenderingServer.ViewportSetScaling3DScale(root.GetViewportRid(), scale);
+        }
+        catch (Exception ex)
+        {
+            GD.PushWarning("EverQuest settings: render apply warning: " + ex.Message);
+        }
+    }
+
     private static void SetVolume(string name, int percent)
     {
         int bus = AudioServer.GetBusIndex(name);
@@ -409,13 +451,10 @@ public sealed class GameSettings
     {
         Fullscreen = DefaultFullscreen;
         VSync = DefaultVSync;
-        Shadows = DefaultShadows;
-        LightShadows = DefaultLightShadows;
-        RenderScalePercent = DefaultRenderScalePercent;
+        GraphicsPreset.Usual.ApplyTo(this);
         FovDegrees = DefaultFovDegrees;
-        ViewDistanceMeters = DefaultViewDistanceMeters;
         BrightnessPercent = DefaultBrightnessPercent;
-        TextureLook = TextureLook.Redrawn;
+        BarLook = Gauge.DefaultLook;
         UiScalePercent = DefaultUiScalePercent;
         ChatTextSize = DefaultChatTextSize;
         ShowFps = DefaultShowFps;

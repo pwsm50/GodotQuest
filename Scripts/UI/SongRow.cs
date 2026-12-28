@@ -20,7 +20,7 @@ internal partial class SongRow : Control
     private static readonly Color Fading = new("ff8d82"), Dim = new(.5f,.5f,.5f,.75f);
 
     /// <summary>A song with everything that changes while it plays.</summary>
-    private sealed record Shown(AbilityDef Song,TextureRect Icon,Panel Outline,Label Timer,Panel Fill);
+    private sealed record Shown(AbilityDef Song,TextureRect Icon,Panel Outline,Label Timer,Gauge Fill);
     private readonly Button[] _slots = new Button[CombatEngine.MelodySlotCount];
     private readonly Shown?[] _inSlots = new Shown?[CombatEngine.MelodySlotCount];
     private readonly List<Shown> _others = new();
@@ -152,9 +152,8 @@ internal partial class SongRow : Control
         bool fading = left<=FadingSeconds && !current;
         shown.Timer.SelfModulate = fading ? Fading : Colors.White;
         float share = Math.Clamp(left/CombatEngine.SongDurationSeconds,0,1);
-        shown.Fill.Visible = share>0;
-        shown.Fill.Size = new Vector2(Math.Max(4,(Cell-2)*share),6);
-        shown.Fill.SelfModulate = fading ? new Color("e0584c") : new Color("d3ac5c");
+        shown.Fill.Value = share;
+        shown.Fill.Kind = fading ? GaugeKind.FadingSong : GaugeKind.Song;
     }
 
     private void DrawOthers(List<SongStatus> songs)
@@ -188,12 +187,7 @@ internal partial class SongRow : Control
         outline.MouseFilter = MouseFilterEnum.Ignore;
         var timer = Txt(root,"",4,Cell-25,Cell-9,24,17,White,align:Right,bold:true);
         Outlined(timer);
-        var track = Box(root,0,BarTop,Cell,8,"0a0c12","302a22",4);
-        track.AddThemeStyleboxOverride("panel",Style("0a0c12","302a22",4,1));
-        track.MouseFilter = MouseFilterEnum.Ignore;
-        var fill = Box(root,1,BarTop+1,Cell-2,6);
-        fill.AddThemeStyleboxOverride("panel",Style("ffffff","ffffff",3,0));
-        fill.MouseFilter = MouseFilterEnum.Ignore;
+        var fill = At(root,new Gauge(GaugeKind.Song),0,BarTop,Cell,8);
         return new Shown(song,icon,outline,timer,fill);
     }
 

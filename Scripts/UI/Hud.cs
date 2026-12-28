@@ -38,7 +38,7 @@ public partial class Hud : CanvasLayer, ILook
     private Label _benchStatus = null!;
     private Label _benchStats = null!;
     private Label _benchVerdict = null!;
-    private ProgressBar _benchBar = null!;
+    private Gauge _benchBar = null!;
     private PanelContainer _perfPanel = null!;
     private PanelContainer _benchPanel = null!;
 
@@ -132,9 +132,9 @@ public partial class Hud : CanvasLayer, ILook
         nameRow.AddChild(UiKit.Spacer());
         nameRow.AddChild(UiKit.Label("HUMAN  •  LV 5", 18, UiKit.Muted));
         box.AddChild(nameRow);
-        box.AddChild(UiKit.Bar(UiKit.HpRed, 24, 0, out _, "Health  100 / 100"));
-        box.AddChild(UiKit.Bar(UiKit.ManaBlue, 20, 0, out _, "Mana  100 / 100"));
-        box.AddChild(UiKit.Bar(UiKit.StaminaGold, 18, 0, out _, "Endurance  100 / 100"));
+        box.AddChild(UiKit.Bar(GaugeKind.Health, 24, 0, "Health  100 / 100"));
+        box.AddChild(UiKit.Bar(GaugeKind.Mana, 20, 0, "Mana  100 / 100"));
+        box.AddChild(UiKit.Bar(GaugeKind.Stamina, 18, 0, "Endurance  100 / 100"));
         _playerPanel = UiKit.Panel(box);
         _playerPanel.AddThemeStyleboxOverride("panel", CourtTheme.Heraldry(false));
         _root.AddChild(_playerPanel);
@@ -183,7 +183,7 @@ public partial class Hud : CanvasLayer, ILook
         _benchStats.HorizontalAlignment = HorizontalAlignment.Center;
         box.AddChild(_benchStats);
 
-        _benchBar = UiKit.Progress(UiKit.Gold, 14, 1440);
+        _benchBar = UiKit.Progress(GaugeKind.Progress, 14, 1440);
         _benchBar.SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter;
         _benchBar.Value = 0;
         box.AddChild(_benchBar);
@@ -225,7 +225,7 @@ public partial class Hud : CanvasLayer, ILook
             var box=UiKit.VBox(6);
             box.AddChild(UiKit.Label("TARGET",17,UiKit.Muted,false));
             box.AddChild(UiKit.Label($"{_meta.Mob.Name}  •  Camp mob",24,UiKit.Gold));
-            box.AddChild(UiKit.Bar(UiKit.TargetRed,24,428,out _,"Health  100 / 100"));
+            box.AddChild(UiKit.Bar(GaugeKind.Health,24,428,"Health  100 / 100"));
             _targetPanel=UiKit.Panel(box,UiKit.PanelStyle(new Color("090810e8"),CourtTheme.Brass,2,1,10));
             _root.AddChild(_targetPanel);
             UiKit.Place(_targetPanel,Control.LayoutPreset.BottomRight,-486,-150,-28,-28);
@@ -412,7 +412,7 @@ public partial class Hud : CanvasLayer, ILook
         _root.PivotOffset = Vector2.Zero;
     }
 
-    private ProgressBar? _breath;
+    private Gauge? _breath;
 
     /// <summary>What is left of the breath under water, from one to nothing. Null above it.</summary>
     internal void SetBreath(float? left)
@@ -420,7 +420,7 @@ public partial class Hud : CanvasLayer, ILook
         if (_breath == null)
         {
             if (left == null) return;
-            _breath = UiKit.Bar(new Color("5aa9e6"), 22, 360, out _, "Breath");
+            _breath = UiKit.Bar(GaugeKind.Breath, 22, 360, "Breath");
             _breath.Name = "Breath";
             _breath.MaxValue = 1;
             _root.AddChild(_breath);
@@ -461,18 +461,18 @@ public partial class Hud : CanvasLayer, ILook
             _target.ShowUnit(bot.Name,bot.Hp,bot.MaxHp,effects:bot.ActiveEffects,player:bot,assets:_assets,level:bot.Level,levelColor:Con(bot.Level));
         else if (npc is {IsAlive:true})
             _target.ShowUnit(npc.Name,mob?.Hp??npc.CurrentHp,mob?.MaxHp??npc.MaxHp,actors.PortraitModel(npc.Id),mob?.Effects??targetPet?.Shown.ToList(),
-                level:npc.Def.Level,levelColor:Con(npc.Def.Level),nameColor:npc.IsPlayer ? null : Con(npc.Def.Level));
+                level:npc.Def.Level,levelColor:Con(npc.Def.Level),nameColor:npc.IsPlayer ? null : Con(npc.Def.Level),who:npc);
         else _target.ShowUnit("No target",0,0);
 
         if (mob?.Holder is {} other && ExtendedTargets.Engaged(mob))
         {
-            if (mob.AggroPet && other.Pet is {IsAlive:true} pet) _targetOfTarget.ShowUnit(pet.Name,pet.Hp,pet.MaxHp);
+            if (mob.AggroPet && other.Pet is {IsAlive:true} pet) _targetOfTarget.ShowUnit(pet.Name,pet.Hp,pet.MaxHp,who:pet);
             else _targetOfTarget.ShowUnit(other.Player.Name,other.Player.Hp,other.Player.MaxHp,player:other.Player,assets:_assets);
         }
         else if (mob!=null && ExtendedTargets.Engaged(mob) && combat.Player.IsAlive)
         {
             if (mob.AggroPet && combat.Pet is {IsAlive:true} pet)
-                _targetOfTarget.ShowUnit(pet.Name,pet.Hp,pet.MaxHp);
+                _targetOfTarget.ShowUnit(pet.Name,pet.Hp,pet.MaxHp,who:pet);
             else
                 _targetOfTarget.ShowUnit(combat.Player.Name,combat.Player.Hp,combat.Player.MaxHp,player:combat.Player,assets:_assets);
         }

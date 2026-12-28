@@ -298,7 +298,7 @@ It loads the last baked zone (or pass `--zone`, `--cache`, `--assets`) and check
 
 Checks have a folder of their own for everything that belongs to a player, in `%TEMP%\camp-check-runs`, and remove it at the end (`Scripts/Game/UserFolder.cs`). New code must take such paths from `UserFolder`, never from `user://`. The engine's log is opened before our code runs, so give every check one of its own: `--log-file "$env:TEMP\my-check.log"` before the `--`. On a computer where somebody plays, a check without it stops at once. Never run a check while somebody plays.
 
-Checks make no sound: `--self-test`, `--visual-test` and every run with a `CAMP_CHECK_` variable are silent, because somebody may be using the computer. `CAMP_CHECK_SOUND=1` brings the sound back.
+Checks make no sound: `--self-test`, `--visual-test` and every run with a `CAMP_CHECK_` variable are silent, because somebody may be using the computer. `CAMP_CHECK_SOUND=1` brings the sound back. On Windows they also run at low priority, except the benchmark and `CAMP_CHECK_OFFSCREEN=full`, which take times.
 
 It prints `SELF_TEST_OK checks=N` and exits `0`, or `SELF_TEST_FAILED` and exits `1`. It does **not** measure real FPS or load time.
 

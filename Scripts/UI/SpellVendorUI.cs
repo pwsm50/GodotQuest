@@ -185,7 +185,7 @@ public partial class SpellVendorUI : CanvasLayer
         column.AddChild(_feedbackLabel);
     }
 
-    public static string FormatCoins(int copper) => CampCheck.Game.Items.Currency.Format(copper);
+    public static string FormatCoins(int copper) => Coins.Of(copper);
 
     /// <summary>Opens the merchant window for a class (any spelling: Shadow Knight, SHADOWKNIGHT, ...).</summary>
     public void Open(string className, string merchantName) => Show(className, merchantName, [], 0, true);

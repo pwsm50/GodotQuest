@@ -224,14 +224,13 @@ internal partial class PartyWindows
         bool leader=_roster.Of(member)?.Leader==member;
         Icon(row,Icons[Array.IndexOf(Enum.GetValues<ClassId>(),member.Class)],5,7,18,leader?4:1);
         var name=Txt(row,"",left,0,width,20,14,leader?Gold:White,bold:true);
-        var hp=Box(row,left,21,width,5,"b84544","b84544",2);
-        var mana=Box(row,left,28,width,3,"427ebf","427ebf",1);
+        var hp=At(row,new Gauge(GaugeKind.Health),left,20,width,6);
+        var mana=At(row,new Gauge(GaugeKind.Mana),left,27,width,4);
         _refresh.Add(()=>{
             name.Text=$"{(_roster.RaidLeader==member?"◆ ":"")}{(leader?"★ ":"")}{member.Name}  ·  {member.Level}";
-            hp.Size=new((float)width*Math.Clamp(member.Hp,0,member.MaxHp)/Math.Max(1,member.MaxHp),5);
-            mana.Size=new((float)width*Math.Clamp(member.Mana,0,member.MaxMana)/Math.Max(1,member.MaxMana),3);
-            hp.Visible=hp.Size.X>=1;
-            mana.Visible=mana.Size.X>=1;
+            (hp.MaxValue,hp.Value)=(Math.Max(1,member.MaxHp),member.Hp);
+            (mana.MaxValue,mana.Value)=(Math.Max(1,member.MaxMana),member.Mana);
+            mana.Visible=member.MaxMana>0;
             row.TooltipText=$"{member.Name}   ·   {member.Level} {member.ClassName}\nHP {member.Hp}/{member.MaxHp}   ·   Mana {member.Mana}/{member.MaxMana}";
         });
         row.GuiInput+=e=>RaidContext(e,member);

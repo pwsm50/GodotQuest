@@ -470,7 +470,7 @@ public abstract partial class CampCheckApp
         var before = stays ? _shot : null;
         if (!stays) Park();
         world.Show(cast);
-        world.Sun.ShadowEnabled = _settings.Shadows;
+        WorldEffects.Shade(world.Sun, _settings.SunShadows);
         world.CameraRig.Camera.Far = _settings.ViewDistanceMeters;
         world.Player!.AnimationSpeedMultiplier = _settings.AnimationSpeedScale;
         world.Parked = false;
@@ -517,7 +517,8 @@ public abstract partial class CampCheckApp
         var save = role.Save;
         var player = world.Player!;
         var settings = new GameSettings();
-        world.Sun.ShadowEnabled = settings.Shadows;
+        settings.ApplyLook();
+        WorldEffects.Shade(world.Sun, settings.SunShadows);
         world.CameraRig.Camera.Far = settings.ViewDistanceMeters;
         player.AnimationSpeedMultiplier = settings.AnimationSpeedScale;
         player.InputEnabled = false;

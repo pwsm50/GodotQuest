@@ -45,7 +45,7 @@ internal sealed partial class QuestTracker : CanvasLayer
             var row = At(_panel, new Control { MouseFilter = Control.MouseFilterEnum.Pass, MouseDefaultCursorShape = Control.CursorShape.PointingHand }, 0, y, Width, 60);
             var title = Txt(row, line.Title, Pad, 0, Width - 2 * Pad, 30, 22, Gold, true);
             title.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
-            var need = Txt(row, line.Need, Pad, 31, Width - 2 * Pad, 26, 18, line.Ready ? Green : "cfc6b6", wrap: true);
+            var need = Txt(row, Coins.In(line.Need), Pad, 31, Width - 2 * Pad, 26, 18, line.Ready ? Green : "cfc6b6", wrap: true);
             need.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
             need.MaxLinesVisible = 2;
             int height = 31 + (need.GetLineCount() > 1 ? 52 : 26);

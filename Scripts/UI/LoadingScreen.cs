@@ -15,7 +15,7 @@ public sealed partial class LoadingScreen : CanvasLayer
     private readonly Label _title;
     private readonly Label _status;
     private readonly Label _detail;
-    private readonly ProgressBar _progress;
+    private readonly Gauge _progress;
     private Control _card;
 
     /// <summary>False when the local painting is missing or unreadable.</summary>
@@ -35,7 +35,7 @@ public sealed partial class LoadingScreen : CanvasLayer
         _title = Txt(_card, "EverQuest", 60, 16, CardWidth - 120, 102, 78, Gold, true, Center, space: 6);
         Txt(_card, subtitle.ToUpperInvariant(), 60, 116, CardWidth - 120, 42, 25, "d3ac5c", align: Center, bold: true, space: 5);
         Box(_card, 86, 206, CardWidth - 172, 32, "080b10", "4a3d28", 8);
-        _progress = At(_card, UiKit.Progress(UiKit.Gold, 24), 90, 210, CardWidth - 180, 24);
+        _progress = At(_card, UiKit.Progress(GaugeKind.Progress, 24), 90, 210, CardWidth - 180, 24);
         _progress.Value = 3;
         _status = Txt(_card, "Starting...", 60, 246, CardWidth - 120, 44, 27, align: Center);
         _detail = Txt(_card, "", 60, 288, CardWidth - 120, 34, 21, Muted, align: Center);

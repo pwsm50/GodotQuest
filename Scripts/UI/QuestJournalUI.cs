@@ -245,7 +245,7 @@ public partial class QuestJournalUI : CanvasLayer
         Fact("Location", chosen.Zone.ZoneName);
         if (q.MinLevel > 0) Fact("Suggested Level", q.MinLevel.ToString());
         Heading("Description");
-        var description = Txt(canvas, q.Summary, 0, y, 826, 78, 26, "d6cfc2", wrap: true);
+        var description = Txt(canvas, Coins.In(q.Summary), 0, y, 826, 78, 26, "d6cfc2", wrap: true);
         y += Math.Max(88, (int)description.GetMinimumSize().Y) + 14;
         Heading("Objectives");
         for (int i = 0; i < q.Steps.Count; i++)
@@ -254,7 +254,7 @@ public partial class QuestJournalUI : CanvasLayer
             int current = chosen.Active?.Steps[i].Current ?? step.Count;
             bool done = current >= step.Count;
             Txt(canvas, done ? "✓" : "□", 0, y, 44, 60, 28, done ? Green : Muted);
-            Txt(canvas, StepDescription(step), 54, y, 655, 70, 24, "d0c6b4", bold: true, wrap: true);
+            Txt(canvas, Coins.In(StepDescription(step)), 54, y, 655, 70, 24, "d0c6b4", bold: true, wrap: true);
             Txt(canvas, $"{current} / {step.Count}", 712, y, 116, 62, 24, done ? Green : Gold, align: Right);
             y += 78;
         }
@@ -347,7 +347,7 @@ public partial class QuestJournalUI : CanvasLayer
         return item?.Name ?? itemId;
     }
 
-    private static string FormatCopper(int copper) => CampCheck.Game.Items.Currency.Format(copper);
+    private static string FormatCopper(int copper) => Coins.Of(copper);
 
     public string GetJournalText()
     {

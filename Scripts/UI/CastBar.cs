@@ -15,8 +15,7 @@ internal partial class CastBar : Control
     private static readonly Vector2 Smallest = new(100, 25), Largest = new(4000, 160);
 
     private readonly Label _name;
-    private readonly Panel _back;
-    private readonly ColorRect _fill;
+    private readonly Gauge _back;
     private CombatEngine? _engine;
     private Func<bool>? _editing;
     private float _part;
@@ -33,9 +32,7 @@ internal partial class CastBar : Control
         _name.AddThemeColorOverride("font_outline_color", Colors.Black);
         _name.AddThemeConstantOverride("outline_size", 5);
         _name.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
-        _back = Box(this, 0, 0, 10, 10, "06080c", Line, 4);
-        _back.ClipContents = true;
-        _fill = At(_back, new ColorRect { Color = new Color("bd8ad7"), MouseFilter = MouseFilterEnum.Ignore }, 0, 0, 0, 0);
+        _back = At(this, new Gauge(GaugeKind.Cast), 0, 0, 10, 10);
         Resized += Arrange;
         Hide();
     }
@@ -59,16 +56,9 @@ internal partial class CastBar : Control
     {
         bool renamed = _name.Text != name;
         _name.Text = name;
-        _part = part;
+        _back.Value = _part = part;
         if (renamed) Arrange();
-        else Fill();
         if (!Visible) Show();
-    }
-
-    private void Fill()
-    {
-        var room = (_back.Size - Vector2.One * 2).Max(Vector2.Zero);
-        (_fill.Position, _fill.Size) = (Vector2.One, new(room.X * _part, room.Y));
     }
 
     private void Arrange()
@@ -82,6 +72,5 @@ internal partial class CastBar : Control
         _name.AddThemeFontSizeOverride("font_size", font);
         _name.Size = new(Size.X, label);
         _name.Position = new(0, (label - _name.Size.Y) / 2);
-        Fill();
     }
 }

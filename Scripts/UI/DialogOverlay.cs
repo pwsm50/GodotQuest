@@ -215,7 +215,7 @@ public partial class DialogOverlay : CanvasLayer
             int visibleIndex = _optionTexts.Count;
             _optionTexts.Add(option.Text ?? "");
             string label = $"{number}. {option.Text}";
-            Button button = MakeOptionButton(label, visibleIndex, option.Text ?? "");
+            Button button = MakeOptionButton(Coins.In(label), visibleIndex, Coins.In(option.Text ?? ""));
             _optionsList.AddChild(button);
             number++;
         }
@@ -258,7 +258,7 @@ public partial class DialogOverlay : CanvasLayer
         }
 
         _npcNameLabel.Text = _runtime.DialogNpc?.Name ?? "";
-        _npcTextLabel.Text = _runtime.DialogText;
+        _npcTextLabel.Text = Coins.In(_runtime.DialogText);
         RebuildOptions();
         _textScroll.ScrollVertical = _optionsScroll.ScrollVertical = 0;
         _root.Visible = true;
@@ -282,7 +282,7 @@ public partial class DialogOverlay : CanvasLayer
 
     private void OnMessage(string message)
     {
-        _messageLabel.Text = message ?? "";
+        _messageLabel.Text = Coins.In(message ?? "");
         _messageLabel.Visible = !string.IsNullOrWhiteSpace(_messageLabel.Text);
         _messageRemaining = 4.0;
     }

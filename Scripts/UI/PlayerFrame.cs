@@ -8,13 +8,14 @@ namespace CampCheck.UI;
 internal partial class PlayerFrame : PanelContainer, ILook
 {
     private static string FileName => UiLooks.FrameFile;
-    private const int BarHeight = 18, BarStep = 21, FirstBar = 40, PortraitSize = 92, LevelSize = 20;
+    private const int BarHeight = 18, BarStep = 21, FirstBar = 40, PortraitSize = 92, LevelSize = 20, TextSize = 16;
+    private static readonly string[] Titles = ["HP", "Mana", "Stamina"];
     private float _rowWidth = 420;
     private readonly Control _body, _dismiss;
     private readonly Panel _menu;
     private readonly Label _name, _level;
-    private readonly ProgressBar[] _bars = new ProgressBar[3];
-    private readonly Label[] _values = new Label[3];
+    private readonly Gauge[] _bars = new Gauge[3];
+    private object? _who;
     private readonly StyleBoxFlat _skin = Style("101219ed", "78613b", 16);
     private CharacterState? _character;
     private string? _assets;
@@ -100,24 +101,10 @@ internal partial class PlayerFrame : PanelContainer, ILook
         AddChild(_body);
         _name = Txt(_body, "", 18, 3, 420, 34, 26, Gold, true);
         _level = Txt(_body, "", 438, 3, 0, 34, LevelSize, White, align:Right, bold:true);
-        string[] titles = ["HP", "Mana", "Stamina"];
-        string[] fills = ["b84544", "427ebf", "b88b3c"];
-        for (int i = 0; i < titles.Length; i++)
+        GaugeKind[] kinds = [GaugeKind.Health, GaugeKind.Mana, GaugeKind.Stamina];
+        for (int i = 0; i < kinds.Length; i++)
         {
-            int y = FirstBar + BarStep*i;
-            var bar = _bars[i] = At(_body, new ProgressBar {
-                ShowPercentage=false, MouseFilter=MouseFilterEnum.Ignore
-            }, 18, y, 420, BarHeight);
-            bar.AddThemeStyleboxOverride("background", Style("090b11cf", "383234", 4, 1));
-            bar.AddThemeStyleboxOverride("fill", Style(fills[i], fills[i], 4, 0));
-            // Give the font room for ascenders and descenders around the slim track.
-            var title = Txt(bar, titles[i], 9, -6, 96, BarHeight+10, 17, White, bold:true);
-            var value = _values[i] = Txt(bar, "", 106, -6, 304, BarHeight+10, 17, White, align:Right, bold:true);
-            foreach (var label in new[] { title, value })
-            {
-                label.AddThemeConstantOverride("outline_size", 3);
-                label.AddThemeColorOverride("font_outline_color", new Color("090b11aa"));
-            }
+            _bars[i] = At(_body, new Gauge(kinds[i], TextSize), 18, FirstBar + BarStep*i, 420, BarHeight);
         }
         if (key=="target" || _member)
         {
@@ -276,7 +263,6 @@ internal partial class PlayerFrame : PanelContainer, ILook
             _bars[i].Visible = i<_rows;
             _bars[i].Position = new(x,FirstBar+BarStep*i);
             _bars[i].Size = new(width,BarHeight);
-            _values[i].Size = new(width-116,BarHeight+10);
         }
         PlaceEffects();
         if (portrait)
@@ -333,8 +319,15 @@ internal partial class PlayerFrame : PanelContainer, ILook
     }
 
     public void ShowUnit(string title,int hp,int max, NearMobTemplate? model=null,
-        IReadOnlyList<ActiveEffect>? effects=null,CharacterState? player=null,string? assets=null,int level=0,Color? levelColor=null,Color? nameColor=null)
+        IReadOnlyList<ActiveEffect>? effects=null,CharacterState? player=null,string? assets=null,int level=0,Color? levelColor=null,Color? nameColor=null,object? who=null)
     {
+        who ??= player;
+        if (!ReferenceEquals(_who,who))
+        {
+            // Somebody else with less health has not lost any.
+            _who=who;
+            foreach (var bar in _bars) bar.Forget();
+        }
         int rows=player!=null ? 3 : max>0 ? 1 : 0;
         Visible = rows > 0;
         if (_rows!=rows || _model!=model || _character!=player)
@@ -348,7 +341,11 @@ internal partial class PlayerFrame : PanelContainer, ILook
             LayoutFrame();
         }
         if (player!=null) Refresh();
-        else if (rows>0) SetBar(0,hp,max);
+        else if (rows>0)
+        {
+            _bars[0].Reserve(Titles[0],Full(max));
+            SetBar(0,hp,max);
+        }
         string rank=level>0 ? $"Level {level}" : "";
         if(_name.Text!=title || _level.Text!=rank) { _name.Text=title; _level.Text=rank; FitName(); }
         var ink=nameColor??new Color(Gold);
@@ -362,6 +359,9 @@ internal partial class PlayerFrame : PanelContainer, ILook
     {
         if (_character is not {} c) return;
         _name.Text = c.Name;
+        // The bars of one character line up, also where the numbers stand beside them.
+        string widest = new[] { c.MaxHp, c.MaxMana, c.MaxEndurance }.Select(Full).MaxBy(t => t.Length)!;
+        foreach (var bar in _bars) bar.Reserve(Titles[2],widest);
         SetBar(0,c.Hp,c.MaxHp);
         SetBar(1,c.Mana,c.MaxMana);
         SetBar(2,c.Endurance,c.MaxEndurance);
@@ -371,8 +371,10 @@ internal partial class PlayerFrame : PanelContainer, ILook
     {
         _bars[index].MaxValue = Math.Max(1,max);
         _bars[index].Value = Math.Clamp(current,0,max);
-        _values[index].Text = $"{current} / {max}";
+        _bars[index].Write(Titles[index],right:$"{current} / {max}");
     }
+
+    private static string Full(int max) => $"{max} / {max}";
 
     public void SetAutoAttack(bool enabled)
     {

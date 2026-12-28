@@ -1,0 +1,69 @@
+using CampCheck.Game;
+using CampCheck.Game.Items;
+using CampCheck.UI;
+using Godot;
+
+namespace CampCheck.Diagnostics;
+
+/// <summary>Coin pictures beside money. Part of CAMP_CHECK_INVENTORY_ONLY=1, alone with =coins.</summary>
+internal static class CoinChecks
+{
+    internal static async Task Run(GameplaySession game, Action<bool, string> Check, Func<string, Task> capture)
+    {
+        // As it is shown, with the first letter of the metal in brackets for each coin.
+        static string Seen(string text) => Coins.In(text).Replace(Coins.Copper, "(c)").Replace(Coins.Silver, "(s)").Replace(Coins.Gold, "(g)").Replace(Coins.Platinum, "(p)");
+        foreach (var (text, seen) in new[]
+        {
+            ("You receive 4c  3s  2g  1,234p.", "You receive (c)4c  (s)3s  (g)2g  (p)1,234p."),
+            ("You loot 5s.", "You loot (s)5s."),
+            ("Quest complete: Rats — +120 XP, +5g.", "Quest complete: Rats — +120 XP, +(g)5g."),
+            ("[Dana] selling bone chips 75pp a stack, 2g each", "[Dana] selling bone chips (p)75pp a stack, (g)2g each"),
+            ("Bring me 20 gold pieces and 5 platinum.", "Bring me (g)20 gold pieces and (p)5 platinum."),
+            ("one gold piece", "one (g)gold piece"),
+            ("Reuse in 5s. It lasts 30s or 2.5s, 5s timer started", "Reuse in 5s. It lasts 30s or 2.5s, 5s timer started"),
+            ("You loot 2 gold rings, a Gold Coin and 3 potions at 12 mana", "You loot 2 gold rings, a Gold Coin and 3 potions at 12 mana"),
+        }) Check(Seen(text) == seen, $"\"{text}\" shows as \"{Seen(text)}\"");
+        string wallet = Coins.Of(1234, true);
+        Check(Coins.In(wallet) == wallet && Coins.Without(wallet) == Currency.Format(1234, true), "an amount never gets its coins twice, and loses them again");
+
+        foreach (var (name, font) in new[] { ("plain", Folio.Typeface(false, false, 0)), ("bold", Folio.Typeface(false, true, 0)), ("serif", Folio.Typeface(true, false, 0)), ("heading", CourtTheme.Serif()), ("chat", ThemeDB.FallbackFont) })
+            Check(new[] { Coins.Copper, Coins.Silver, Coins.Gold, Coins.Platinum }.All(c => MathF.Abs(font.GetStringSize(c, fontSize: 100).X - 85) < 6)
+                && MathF.Abs(font.GetStringSize("5g", fontSize: 40).Y - font.GetStringSize(Coins.In("5g"), fontSize: 40).Y) < .5f, $"the {name} font has the four coins, and no line gets higher");
+
+        game.Combat.AddCoins(1_234_321);
+        var pack = game.Character.Inventory;
+        game.ChatInput("/say WTS bone chips 75pp a stack or 3g 5s each");
+        game.Chat.Write(ChatKind.Loot, $"You receive {Currency.Format(4321)}.", DateTimeOffset.Now);
+        game.Chat.Write(ChatKind.System, "Reuse in 5s.", DateTimeOffset.Now);
+        var feed = game.Chat.PanelsForTest[0].GetChildren().OfType<RichTextLabel>().First();
+        string shown = feed.GetParsedText();
+        Check(shown.Contains($"You receive {Coins.Of(4321)}.") && shown.Contains("Reuse in 5s."), "chat shows the coins");
+        Check(game.Chat.Texts.Any(t => t.Contains($"You receive {Currency.Format(4321)}.")) && game.Chat.Texts.All(t => Coins.Without(t) == t), "and keeps the plain text");
+
+        game.Sheet.Open();
+        await capture("coins-sheet");
+        game.Sheet.Close();
+        game.Bank.Open(game.Character.Vault, "Banker", true);
+        await capture("coins-bank");
+        game.Bank.Hide();
+        game.Giving.Open("Guard");
+        await capture("coins-give");
+        game.Giving.Hide();
+        // The game only has this one on a server.
+        var trade = new TradeWindow(game.Sheet, pack, () => game.Combat.CoinsCopper);
+        game.AddChild(trade);
+        trade.Open(pack, 1, "Friend");
+        trade.Show([], 54321, false);
+        await capture("coins-trade");
+        trade.QueueFree();
+        game.Skills.Teach("Trainer", 1);
+        await capture("coins-skills");
+        game.Skills.Hide();
+        game.Vendor.Open("CLERIC", "Merchant");
+        await capture("coins-shop");
+        game.Vendor.Close();
+        HoverCard.Show(game.Chat.PanelsForTest[0], ItemCards.For(game.Character, ItemDatabase.All.First(i => i.ValueCopper > 1000 && i.IsWeapon)));
+        await capture("coins-tooltip");
+        HoverCard.Hide(game.Chat.PanelsForTest[0]);
+    }
+}

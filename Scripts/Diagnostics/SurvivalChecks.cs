@@ -247,6 +247,9 @@ internal static class SurvivalChecks
         game.Sheet.ToggleBag(vault.Own.Slots[3]!);
         await Frames();
         check(game.Sheet.BagWindows.Count == 1, "a bag opens in the bank");
+        Click(game.Sheet.CellForTest(1));
+        Click(game.Bank.OwnForTest(3));
+        check(vault.Own.Slots[3]?.Id == "field_pouch" && pack.Root.Slots[1] == null && vault.Own.Slots[3]!.Contents().Any(i => i.Id == "bone_chip" && i.Count == 5), "and takes what is put on its icon");
         Click(game.Bank.WithdrawForTest);
         check(vault.Copper == 0 && game.Combat.CoinsCopper == 1234, "and out again, all of them without an amount");
         game.SpotForTest += new Vector3(30f, 0f, 0f);
