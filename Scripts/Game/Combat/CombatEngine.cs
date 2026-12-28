@@ -394,7 +394,7 @@ public sealed partial class CombatEngine
             return false;
         }
 
-        if ((WhyNoSkill(ability, ally) ?? Hindrance?.Invoke(ability)) is { } obstacle) { Message?.Invoke(obstacle); return false; }
+        if ((WhyUntaught(ability) ?? WhyNoSkill(ability, ally) ?? Hindrance?.Invoke(ability)) is { } obstacle) { Message?.Invoke(obstacle); return false; }
 
         int manaCost = ability.ManaCost > 0f && !_player.AllAbilities ? (int)MathF.Ceiling(ability.ManaCost) : 0;
         if (manaCost > 0 && _player.Mana < manaCost)
@@ -421,7 +421,7 @@ public sealed partial class CombatEngine
         // bard songs simply miss a note and cost nothing.
         if (ability.Kind is AbilityKind.Spell or AbilityKind.Song && !_player.AllAbilities && !NeverFizzles(ability))
         {
-            string castingSkill = SkillDatabase.CastingSkillFor(ability);
+            string castingSkill = SkillDatabase.CastingSkillFor(ability, _player);
             float fizzle = SkillDatabase.FizzleChance(castingSkill, _player, ability.Level);
             if (_rng.NextDouble() < fizzle)
             {
@@ -432,7 +432,7 @@ public sealed partial class CombatEngine
                         _player.SpendMana(manaCost);
                         _player.RestoreMana(manaCost / 2);
                     }
-                    Message?.Invoke($"{ability.Name} fizzles!");
+                    Message?.Invoke($"{ability.Name} fizzles!{(Training.Untaught(_player, castingSkill) is { } hint ? " " + hint : "")}");
                 }
                 else
                 {
@@ -444,6 +444,7 @@ public sealed partial class CombatEngine
         }
 
         if (manaCost > 0) manaCost = Math.Max(1, manaCost - manaCost * Focus(LessMana, ability) / 100);
+        if (manaCost > 0) manaCost = Math.Max(1, manaCost - manaCost * SkillDatabase.ManaSaved(_player, ability) / 100);
         if (_massBuff && IsGroupBuff(ability)) manaCost *= 2;
         if (manaCost > 0 && !_player.SpendMana(manaCost))
         {
@@ -772,6 +773,7 @@ public sealed partial class CombatEngine
         float keep = SkillDatabase.ChannelingKeepChance(_player) * (1f + _player.Alternate.Value(AaEffect.Channeling) / 100f);
         if (_rng.NextDouble() < keep)
         {
+            _regained = true;
             Message?.Invoke($"{_player.Name} keeps concentration.");
             return;
         }
@@ -782,19 +784,35 @@ public sealed partial class CombatEngine
     {
         // Strikes and shots practice their skill with the blow itself.
         if (_player.AllAbilities || ability.IsAlternate || ability.HasFlag(ClassSkills.ZoneFlag) || ability.HasFlag(StrikeFlag) || ability.HasFlag(RangedFlag) || ability.HasFlag(HealingFlag)) return;
-        if (ability.Kind is AbilityKind.Spell or AbilityKind.Song)
-            RollSkillUp(SkillDatabase.CastingSkillFor(ability));
+        if (ability.Kind == AbilityKind.Song) RollSkillUp(SkillDatabase.CastingSkillFor(ability, _player));
+        else if (ability.Kind == AbilityKind.Spell)
+        {
+            string school = SkillDatabase.CastingSkillFor(ability);
+            RollSkillUp(school);
+            if (SkillDatabase.SpecializationFor(school) is { } special) RollSkillUp(special);
+            // Those who keep a spell together under blows learn the most from it.
+            RollSkillUp(SkillDatabase.Channeling, success: _regained, harder: _regained ? 0 : 2);
+            _regained = false;
+        }
         else if (!string.IsNullOrWhiteSpace(ability.SkillId) && SkillDatabase.IsKnownSkill(ability.SkillId))
             RollSkillUp(ability.SkillId);
     }
 
     /// <summary>One chance to get better at something done outside of a fight.</summary>
-    internal void Practice(string skillId) => RollSkillUp(skillId);
+    internal void Practice(string skillId, bool success = true) => RollSkillUp(skillId, success: success);
 
-    private void RollSkillUp(string skillId)
+    /// <summary>The spell being cast survived a blow.</summary>
+    private bool _regained;
+
+    /// <summary>A skill of the body that nobody has taught this character yet. Spells of an untaught school still work, badly.</summary>
+    private string? WhyUntaught(AbilityDef ability)
+        => ability.Kind == AbilityKind.Ability && !ability.IsAlternate ? Training.Untaught(_player, ability.SkillId) : null;
+
+    /// <param name="against">Weaklings and other players teach nothing.</param>
+    private void RollSkillUp(string skillId, CombatMob? against = null, bool success = true, int harder = 0)
     {
-        if (string.IsNullOrWhiteSpace(skillId) || SkillDatabase.GetCap(_player, skillId) <= 0) return;
-        if (SkillDatabase.TrySkillUp(_player, skillId, _rng))
+        if (against != null && (against.IsDuelist || Experience.Con(_player.Level, against.Level) == ConColor.Green)) return;
+        if (SkillDatabase.TrySkillUp(_player, skillId, _rng, success, harder))
             SkillRaised?.Invoke(skillId, _player.GetSkill(skillId));
     }
 
@@ -947,7 +965,7 @@ public sealed partial class CombatEngine
         _offSwingTimer -= dt;
         if (_offSwingTimer > 0f) return;
         _offSwingTimer = GetWeaponDelaySeconds(EquipSlot.OffHand);
-        RollSkillUp(SkillDatabase.DualWield);
+        RollSkillUp(SkillDatabase.DualWield, target);
         if (_rng.Next(400) >= DualWieldChance) return;
         BreakInvisibility();
         Anger(target);
@@ -1161,7 +1179,12 @@ public sealed partial class CombatEngine
         bool sitting = pet == null && PlayerSitting;
         if (pet == null && !sitting && PlayerAvoids(mob)) return false;
         float hitChance = pet == null ? MobHitChance(mob) : Math.Clamp(0.58f + (mob.Level - pet.Level) * 0.03f, 0.2f, 0.92f);
-        if (!sitting && _rng.NextDouble() >= hitChance) { CombatText?.Invoke(null,"Miss",0); return false; }
+        if (!sitting && _rng.NextDouble() >= hitChance)
+        {
+            if (pet == null) RollSkillUp(SkillDatabase.Defense, mob);
+            CombatText?.Invoke(null,"Miss",0);
+            return false;
+        }
 
         if (verb == null) { min = mob.DamageMin; max = mob.DamageMax; }
         float raw = (sitting ? Math.Max(Math.Max(1, min), max) : _rng.Next(Math.Max(1, min), Math.Max(Math.Max(1, min), max) + 1)) + mob.Level / 2;
@@ -1171,7 +1194,6 @@ public sealed partial class CombatEngine
         int damage = Math.Max(1, (int)MathF.Round(raw * 100f / (100f + Math.Max(0, targetAc))));
         if (pet == null) damage = SoftenBlow(damage);
         if (verb != null) Message?.Invoke($"{mob.Name} {verb} {pet?.Name ?? _player.Name} for {damage} points of damage.");
-        if (pet == null) RollSkillUp(SkillDatabase.Defense);
         DamagePlayerSide(mob, damage, melee: true);
         if (mob.Effects.Sum(e => e.RecoilDamage) is var recoil and > 0) DamageMob(mob, recoil, "recoil");
         if (_player.IsAlive && mob.IsAlive) TryMobProc(mob);
@@ -1984,8 +2006,8 @@ public sealed partial class CombatEngine
         Check(MerchantSpellCatalog.GetScrollsForSale("CLERIC", 24).Any(a => a.Id == "cleric_greater_healing"), "Greater Healing missing from level 24 cleric vendor list");
         Check(!buyer.KnowsAbility("cleric_greater_healing"), "level 24 spell should not be auto-known at level 24");
         bool bought = MerchantSpellCatalog.TryBuyScroll(buyer, "cleric_greater_healing", out int price);
-        Check(bought && price > 0 && buyer.KnowsAbility("cleric_greater_healing"), "merchant scroll purchase did not teach the spell");
-        Check(!MerchantSpellCatalog.TryBuyScroll(buyer, "cleric_strike", out _), "level 1 spell should not be sold as a level 21+ scroll");
+        Check(bought && price > 0 && buyer.Inventory.AllIds().Any(id => ItemDatabase.Get(id) is { IsScroll: true } scroll && Scrolls.LessonFor(buyer, scroll)?.Id == "cleric_greater_healing"), "merchant scroll purchase put no scroll in the bags");
+        Check(!buyer.KnowsAbility("cleric_greater_healing"), "a scroll should teach only when it is scribed");
 
         // 7) Tab targeting and screen-ray click selection.
         var candidates = new List<TargetCandidate>

@@ -28,6 +28,8 @@ internal static class ClassSkills
         Add(EvadeId, "ROGUE", "Evade", FirstLevel("ROGUE", SkillDatabase.Hide), SkillDatabase.Hide, 10, "Hide in the middle of a fight, so that your enemies turn to somebody else. Stop attacking first.", EvadeFlag, Quiet);
         Add(BindWoundId, "ALL", "Bind Wound", 1, SkillDatabase.BindWound, 0, "Bandage yourself or a friend for 10 seconds. Works up to half of their health, or 70% with great skill.", BindFlag);
         Add(SenseHeadingId, "ALL", "Sense Heading", 1, SkillDatabase.SenseHeading, 3, "Find out which way you are facing.", HeadingFlag, Quiet);
+        Add("race_hide", "ALL", "Hide", 1, SkillDatabase.Hide, 10, "Hide in the shadows while you stand still.", HideFlag, Quiet, InbornFlag);
+        Add("race_sneak", "ALL", "Sneak", 1, SkillDatabase.Sneak, 10, "Move quietly and slowly. Creatures you are not in front of do not notice you. Use it again to walk normally.", SneakFlag, Quiet, InbornFlag);
         Add(BeggingId, "ALL", "Beg", 1, SkillDatabase.Begging, 10, "Ask a person for a few coins. Some take it badly.", BegFlag, ZoneFlag);
     }
 
@@ -57,8 +59,14 @@ internal static class ClassSkills
     }
 
     /// <summary>What everyone can do, whatever their class.</summary>
-    internal static IReadOnlyList<AbilityDef> ForAll => _forAll ??= AbilityDatabase.All.Where(a => a.IsClassSkill && a.ClassName == "ALL").ToArray();
+    internal static IReadOnlyList<AbilityDef> ForAll => _forAll ??= AbilityDatabase.All.Where(a => a.IsClassSkill && a.ClassName == "ALL" && !a.HasFlag(InbornFlag)).ToArray();
     private static AbilityDef[]? _forAll;
+
+    private const string InbornFlag = "inborn";
+    /// <summary>What a race does from birth, for classes that do not have it at this level.</summary>
+    internal static IEnumerable<AbilityDef> Inborn(CharacterState who)
+        => AbilityDatabase.All.Where(a => a.HasFlag(InbornFlag) && Training.Inborn(who.Race, a.SkillId) > 0
+            && SkillDatabase.GetCap(who.Class.ToString(), who.Level, a.SkillId) == 0);
 
     /// <summary>Abilities that wait for each other.</summary>
     internal static string TimerOf(string ability) => ability switch { EvadeId => "rogue_hide", "rogue_pick_pocket" => BeggingId, _ => ability };

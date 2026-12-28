@@ -34,6 +34,8 @@ public enum DialogAction
     Ask,
     /// <summary>The player hands over everything an exchange asks for.</summary>
     Hand,
+    /// <summary>A guild master opens the list of lessons.</summary>
+    Train,
 }
 
 public enum QuestStepKind
