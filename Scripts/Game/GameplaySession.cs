@@ -330,6 +330,13 @@ public partial class GameplaySession : Node
         AddChild(PetItems = new UI.PetInventoryWindow(Sheet, () => Combat.Pet, GiveToPet));
         _world.Hud.Pet.ItemsAsked += PetItems.Toggle;
         _world.Hud.Pet.Ordered += order => Combat.OrderPet(order);
+        _world.Hud.Options.Pressed += () =>
+        {
+            if (UiEdit.IsEditing || Escape.IsOpen) return;
+            // An item on the pointer goes back first, as with the Escape key.
+            Sheet.PutBack();
+            Escape.Open();
+        };
         _world.Hud.PetPicked += () => { if (Combat.Pet is { } pet && BodyOf(pet) is { } body) SelectTarget(body); };
         _world.Hud.ExtendedTargetSelected += id =>
         {
@@ -821,6 +828,7 @@ public partial class GameplaySession : Node
             case GameAction.DebugWindow when Escape.DebugEnabled && !Escape.Visible && DebugTools != null: DebugTools.Visible = !DebugTools.Visible; return true;
             case GameAction.WorldMap: _world.Hud.ToggleWorldMap(); return true;
             case GameAction.CharacterSheet: Sheet.Toggle(); return true;
+            case GameAction.Bags: Sheet.ToggleAllBags(); return true;
             case GameAction.SpellBook: SpellBook.Toggle(); return true;
             case GameAction.Journal: Journal.Toggle(); return true;
             case GameAction.Advancement: Alternate.Toggle(); return true;

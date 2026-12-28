@@ -87,7 +87,7 @@ Following, sharing coin, inspecting, friends and ignored players: [social](socia
 ## Trading
 
 - Click a player and choose Trade in the menu of the target frame, type `/trade`, or pick up an item and click the player with it. They must be within 10 m.
-- Up to eight things and money. A bag goes with everything in it. No Drop items stay.
+- Up to eight things and money. A bag goes with everything in it, unless that is a filled bag. No Drop items stay.
 - It is done when both have accepted what lies there. Any change means that both have to accept again.
 - Closing the window, walking away, logging out or dying ends the trade, and everybody keeps what they had.
 

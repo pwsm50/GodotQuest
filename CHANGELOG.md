@@ -6,6 +6,10 @@
 - A mini map that was already pushed as far into the corner as it went is in the corner now. The other windows stay where they were.
 - In the interface editor (K), the frames, the mini map and the compass keep their shape when resized. They could get an empty rim before.
 
+## Unreleased — An options button
+
+- A gear in the bottom right corner opens the same menu as Escape, without closing windows or clearing your target. Drag it anywhere you like.
+
 ## Unreleased — Icons for macros
 
 - Click the picture beside a macro's name to choose its icon from everything there is: all spell and item icons, portraits of creatures, races and classes, places, guild crests, signs and symbols. The list has groups and a search.
@@ -15,6 +19,12 @@
 ## Unreleased — Your target on the map
 
 - The creature you target has a red ring on the mini map and the full map, whatever your class, with or without Tracking.
+## Unreleased — All bags at once, and no filled bags inside bags
+
+- B opens every bag in your inventory, and closes them when all are open. If you already use B for something else, it stays there, and you can give the bags another key under Escape, Controls.
+- Only an empty bag goes into another bag. In there it cannot be opened or filled until you take it out.
+- If you already have a filled bag inside another one, nothing in it is lost. Take the inner bag out to open it.
+- A bag opened for the first time goes beside the others instead of on top of them.
 
 ## Unreleased — A key for macros, and a search for keys
 

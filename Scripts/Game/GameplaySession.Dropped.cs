@@ -52,6 +52,7 @@ public partial class GameplaySession
         if (held.Out?.Invoke(count, false) is not { } what) return CharacterSheetUI.OutOfReach;
         if (!Character.IsAlive) return "The dead cannot do that.";
         if (Inventory.IsBound(what)) return what.Contents().Any() ? "Something in it is No Drop. Take that out first." : $"{DroppedThing.NameOf(what)} is No Drop. You can only destroy it, in the character window.";
+        if (Inventory.HoldsFilled(what)) return $"The {DroppedThing.NameOf(what)} has a filled bag in it. Take that one out first.";
         if (Online != null && (!_zoneKnown || IsShared && !HasCreatures)) return "The zone is still waking up. Try again in a moment.";
         // The character is on the server and the ground would be on this computer, and the two do not always agree afterwards.
         if (Online != null && !IsShared) return "Nothing can be put down here, because the server does not run this zone.";
@@ -215,7 +216,7 @@ public partial class GameplaySession
     internal void LayServed(ushort id, Vector3 at, string text)
     {
         if (!_fighters.TryGetValue(id, out var fighter) || ReadDropped(text) is not { } what) return;
-        if (_dropped.Count >= DroppedThing.Most) { Ear?.HandDropped(id, what); return; }
+        if (_dropped.Count >= DroppedThing.Most || Inventory.HoldsFilled(what)) { Ear?.HandDropped(id, what); return; }
         Vector3 off = at - fighter.At;
         // Only somebody who floats high up lets things fall far.
         bool near = new Vector2(off.X, off.Z).Length() <= ServedReach && off.Y is <= ServedReach and >= -FallMeters - ServedReach;
