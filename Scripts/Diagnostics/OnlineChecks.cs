@@ -288,6 +288,12 @@ internal static class OnlineChecks
                 await DropChecks.Online(game, app.World, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until);
                 return failures == 0;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "loot")
+            {
+                await LootWindowChecks.Run(game, app.World, Check, name => Picture(name, .4));
+                await LootWindowChecks.Online(game, app.World, friend, Check, Until);
+                return failures == 0;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "bots")
             {
                 await TestPlayers(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until, Wait, Picture);
@@ -820,7 +826,7 @@ internal static class OnlineChecks
         Check(game.Bodies.Single().What.Skin == Skin(fat), "it keeps its look when someone gets it");
         friend.Tell(Msg.Body, new SharedBody { What = granted.What, Free = true }.Write);
         await Until(() => game.Loot.Free.Count == 1, "it to be free again", 5);
-        game.Loot.Take(game.Loot.Free[0], game.Loot.Free[0].Drops[0]);
+        game.Loot.Take(thing);
         await Until(() => Have() > had, "the item", 5);
         await Until(() => bodies.Count == 0, "the empty corpse to go", 5);
         // Corpses without loot fade by themselves.

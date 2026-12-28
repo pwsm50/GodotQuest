@@ -1,5 +1,12 @@
 # EverQuest changelog
 
+## Unreleased — Loot window by item
+
+- The loot window shows each item once, with how many there are, instead of one corpse after the other. A click takes them all, Ctrl-click asks how many.
+- With the mouse on an item, a list beside the window shows which creatures dropped it. A click on a name lights up that corpse in the world for a minute.
+- Right-click a corpse to open the loot window again.
+- Auto-loot, auto-sell and auto-destroy now apply at once to everything of that item in the loot window, and not only to future drops.
+
 ## Unreleased — Ladders can be climbed
 
 - Walk or swim into a ladder and keep going to climb it, move back to climb down, and jump to let go. At the top you step off by yourself. This works for all 118 upright ladders in 30 zones, among them the ones out of Crushbone's moat.
