@@ -2,12 +2,13 @@ namespace CampCheck.Game.Items;
 
 public static class Currency
 {
+    /// <summary>"1p  2g  3s  4c", without what is zero unless it is a wallet.</summary>
     public static string Format(int copper, bool wallet=false)
     {
         int n=Math.Max(0,copper);
-        string[] units=["c","s","g","p"];
-        int[] values=[n%10,n/10%10,n/100%10,n/1000];
-        return string.Join("  ",values.Select((v,i)=>wallet || v>0 || (n==0 && i==0) ? $"{v:N0}{units[i]}" : "").Where(s=>s.Length>0));
+        string[] units=["p","g","s","c"];
+        int[] values=[n/1000,n/100%10,n/10%10,n%10];
+        return string.Join("  ",values.Select((v,i)=>wallet || v>0 || (n==0 && i==3) ? $"{v:N0}{units[i]}" : "").Where(s=>s.Length>0));
     }
 
     /// <summary>Reads coins as people type them: "12p 5s", or "12" for platinum. Null when it is no amount.</summary>

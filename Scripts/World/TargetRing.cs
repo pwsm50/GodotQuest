@@ -13,6 +13,8 @@ internal sealed partial class TargetRing : MeshInstance3D
     private const float Spare = 1.5f;
     /// <summary>Feet this close to the ground stand on it.</summary>
     private const float Stands = .6f;
+    /// <summary>Some visible ground lies higher than the solid one, and whoever stands there sinks in this far at most.</summary>
+    private const float Sinks = 1.2f;
     /// <summary>How far down the ground is looked for below somebody in the air.</summary>
     private const float Below = 5f;
     private const float Lift = .07f;
@@ -75,6 +77,8 @@ internal sealed partial class TargetRing : MeshInstance3D
     internal Vector3 Center { get; private set; }
     internal int Gathered { get; private set; }
     internal double SlowestMs { get; private set; }
+    internal double TotalMs { get; private set; }
+    internal int MostTriangles { get; private set; }
     internal IReadOnlyList<Vector3> Corners => _corners;
 
     internal TargetRing()
@@ -100,8 +104,10 @@ internal sealed partial class TargetRing : MeshInstance3D
     internal void Follow(Vector3 feet)
     {
         if (!Visible || !IsInsideTree()) return;
-        float ground = Carried(feet) ? float.NaN : GroundUnder(feet);
-        if (feet.Y - ground > Stands && Water?.Invoke()?.Contains(feet + Vector3.Up * .1f) == true) ground = float.NaN;
+        var (solid, carried) = SolidUnder(feet);
+        float ground = carried ? float.NaN : GroundUnder(feet);
+        // On a floor that is no part of the visible opaque surfaces, such as a grate, or afloat.
+        if (feet.Y - ground > Stands && (feet.Y - solid < Stands || Water?.Invoke()?.Contains(feet + Vector3.Up * .1f) == true)) ground = float.NaN;
         OnGround = float.IsFinite(ground);
         Center = OnGround ? new(feet.X, ground, feet.Z) : feet + Vector3.Up * Lift;
         _look.SetShaderParameter("center", Center);
@@ -110,15 +116,15 @@ internal sealed partial class TargetRing : MeshInstance3D
         GlobalTransform = new Transform3D(Basis.Identity, OnGround ? Vector3.Zero : Center);
     }
 
-    /// <summary>On a door, a lift or a ship. These move and are no part of the zone.</summary>
-    private bool Carried(Vector3 feet)
+    /// <summary>The height of what is solid below the feet, NaN when there is nothing, and whether it is a door, a lift or a ship. These move and are no part of the zone.</summary>
+    private (float Height, bool Moves) SolidUnder(Vector3 feet)
     {
         using var query = PhysicsRayQueryParameters3D.Create(feet + Vector3.Up * .5f, feet + Vector3.Down * Below, 1 | ZoneDoors.SolidLayer | Ferries.HullLayer);
-        return GetWorld3D().DirectSpaceState.IntersectRay(query) is { Count: > 0 } hit
-            && hit["collider"].AsGodotObject() is CollisionObject3D body && (body.CollisionLayer & 1) == 0;
+        if (GetWorld3D().DirectSpaceState.IntersectRay(query) is not { Count: > 0 } hit) return (float.NaN, false);
+        return (((Vector3)hit["position"]).Y, hit["collider"].AsGodotObject() is CollisionObject3D body && (body.CollisionLayer & 1) == 0);
     }
 
-    /// <summary>The height of the visible ground at the feet or a little below them. NaN when there is none.</summary>
+    /// <summary>The height of the visible ground at the feet, the topmost if they sink into it, or else the closest below them. NaN when there is none.</summary>
     private float GroundUnder(Vector3 feet)
     {
         Gather(feet);
@@ -132,8 +138,8 @@ internal sealed partial class TargetRing : MeshInstance3D
             float v = ((c.Z - a.Z) * (feet.X - c.X) + (a.X - c.X) * (feet.Z - c.Z)) / all;
             if (u < -.001f || v < -.001f || u + v > 1.001f) continue;
             float y = u * a.Y + v * b.Y + (1f - u - v) * c.Y;
-            if (y > feet.Y + Stands || y < feet.Y - Below) continue;
-            if (float.IsNaN(best) || MathF.Abs(y - feet.Y) < MathF.Abs(best - feet.Y)) best = y;
+            if (y > feet.Y + Sinks || y < feet.Y - Below) continue;
+            if (float.IsNaN(best) || y > best) best = y;
         }
         return best;
     }
@@ -163,6 +169,7 @@ internal sealed partial class TargetRing : MeshInstance3D
             _ground.AddSurfaceFromArrays(Godot.Mesh.PrimitiveType.Triangles, arrays);
         }
         Gathered++;
-        SlowestMs = Math.Max(SlowestMs, (Time.GetTicksUsec() - start) / 1000.0);
+        double ms = (Time.GetTicksUsec() - start) / 1000.0;
+        (SlowestMs, TotalMs, MostTriangles) = (Math.Max(SlowestMs, ms), TotalMs + ms, Math.Max(MostTriangles, _corners.Count / 3));
     }
 }

@@ -10,7 +10,47 @@ namespace CampCheck.World;
 /// </summary>
 internal sealed class ZoneWalls
 {
-    private readonly record struct Piece(Vector3[] Points, int[] Corners, Aabb Box);
+    private readonly record struct Piece(Vector3[] Points, int[] Corners, Aabb Box, Tiles Tiles);
+
+    /// <summary>Which triangles touch which tile of a piece, seen from above. Tile t has List[First[t]] up to List[First[t + 1]].</summary>
+    private sealed record Tiles(int[] First, int[] List)
+    {
+        internal const int Side = 16;
+
+        internal static Tiles Sort(Vector3[] points, int[] corners, Aabb box)
+        {
+            var first = new int[Side * Side + 1];
+            int[] list = [];
+            // Counted first, then filled in.
+            for (int round = 0; round < 2; round++)
+            {
+                for (int i = 0; i + 2 < corners.Length; i += 3)
+                {
+                    Vector3 a = points[corners[i]], b = points[corners[i + 1]], c = points[corners[i + 2]];
+                    var (left, top, right, bottom) = Span(box, a.Min(b).Min(c), a.Max(b).Max(c));
+                    for (int z = top; z <= bottom; z++)
+                        for (int x = left; x <= right; x++)
+                            if (round == 0) first[z * Side + x + 1]++;
+                            else list[first[z * Side + x]++] = i;
+                }
+                if (round == 0)
+                {
+                    for (int t = 0; t < Side * Side; t++) first[t + 1] += first[t];
+                    list = new int[first[^1]];
+                }
+            }
+            // Filling moved every start to the next one.
+            Array.Copy(first, 0, first, 1, Side * Side);
+            first[0] = 0;
+            return new Tiles(first, list);
+        }
+
+        internal static (int Left, int Top, int Right, int Bottom) Span(Aabb box, Vector3 low, Vector3 high)
+        {
+            static int At(float p, float from, float size) => size <= 0f ? 0 : Math.Clamp((int)((p - from) / size * Side), 0, Side - 1);
+            return (At(low.X, box.Position.X, box.Size.X), At(low.Z, box.Position.Z, box.Size.Z), At(high.X, box.Position.X, box.Size.X), At(high.Z, box.Position.Z, box.Size.Z));
+        }
+    }
     /// <summary>What stands this close around a fire belongs to it, or is too close for a shadow that anybody could read.</summary>
     private const float Fixture = .6f;
     /// <summary>How near a light the walls are looked at that might hold it.</summary>
@@ -41,7 +81,8 @@ internal sealed class ZoneWalls
             }
             Vector3 low = points[0], high = points[0];
             foreach (var p in points) (low, high) = (low.Min(p), high.Max(p));
-            pieces[c] = new Piece(points, corners, new Aabb(low, high - low));
+            var box = new Aabb(low, high - low);
+            pieces[c] = new Piece(points, corners, box, Tiles.Sort(points, corners, box));
         });
         _pieces = pieces.OfType<Piece>().ToArray();
     }
@@ -68,12 +109,16 @@ internal sealed class ZoneWalls
     {
         Vector3 from = around.Position, to = around.End;
         var known = new HashSet<(Vector3, Vector3)>();
-        foreach (var (points, corners, box) in _pieces)
+        foreach (var (points, corners, box, tiles) in _pieces)
         {
             Vector3 most = box.End;
             if (box.Position.X > to.X || box.Position.Y > to.Y || box.Position.Z > to.Z || most.X < from.X || most.Y < from.Y || most.Z < from.Z) continue;
-            for (int i = 0; i + 2 < corners.Length; i += 3)
+            var (left, top, right, bottom) = Tiles.Span(box, from, to);
+            for (int z = top; z <= bottom; z++)
+            for (int x = left; x <= right; x++)
+            for (int k = tiles.First[z * Tiles.Side + x]; k < tiles.First[z * Tiles.Side + x + 1]; k++)
             {
+                int i = tiles.List[k];
                 Vector3 a = points[corners[i]], b = points[corners[i + 1]], c = points[corners[i + 2]];
                 if (a.X > to.X && b.X > to.X && c.X > to.X || a.X < from.X && b.X < from.X && c.X < from.X) continue;
                 if (a.Z > to.Z && b.Z > to.Z && c.Z > to.Z || a.Z < from.Z && b.Z < from.Z && c.Z < from.Z) continue;
@@ -81,7 +126,7 @@ internal sealed class ZoneWalls
                 var way = (b - a).Cross(c - a);
                 float size = way.Length();
                 if (size < 1e-9f || way.Y < -.3f * size) continue;
-                // Some surfaces are there twice.
+                // Some surfaces are there twice, and large ones touch several tiles.
                 if (!known.Add((a + b + c, way))) continue;
                 into.Add(a);
                 into.Add(b);
@@ -95,13 +140,14 @@ internal sealed class ZoneWalls
     {
         var box = new Aabb(corners[0], Vector3.Zero);
         foreach (var p in corners) box = box.Expand(p);
-        _pieces = [.. _pieces, new Piece(corners, Enumerable.Range(0, corners.Length).ToArray(), box)];
+        int[] order = Enumerable.Range(0, corners.Length).ToArray();
+        _pieces = [.. _pieces, new Piece(corners, order, box, Tiles.Sort(corners, order, box))];
     }
 
     /// <summary>One piece as a mesh. May run on any thread. Null when nothing is left of it.</summary>
     internal ArrayMesh? Mesh(int piece)
     {
-        var (points, corners, box) = _pieces[piece];
+        var (points, corners, box, _) = _pieces[piece];
         var fires = FiresIn(box);
         var kept = new List<int>(corners.Length);
         for (int i = 0; i + 2 < corners.Length; i += 3)
@@ -124,7 +170,7 @@ internal sealed class ZoneWalls
     {
         var near = new List<(Vector3 A, Vector3 B, Vector3 C)>();
         var around = new Aabb(light - Vector3.One * Close, Vector3.One * Close * 2f);
-        foreach (var (points, corners, box) in _pieces)
+        foreach (var (points, corners, box, _) in _pieces)
         {
             if (!box.Intersects(around)) continue;
             var fires = FiresIn(box);

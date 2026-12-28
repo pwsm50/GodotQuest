@@ -50,7 +50,13 @@ public sealed class QuestRecord
     }
 
     /// <summary>EverQuest has several items of one name, and creatures often take any of them. Those trades share a note.</summary>
-    internal static string IdOf(int type, string zone, Exchange e) => $"{zone}|{type}|{List(e)}";
+    internal static string IdOf(int type, string zone, Exchange e)
+    {
+        string list = List(e);
+        // Saved notes have their coins from copper to platinum, as amounts were once written.
+        if (e.Copper > 0 && Currency.Format(e.Copper) is var coins) list = list[..^coins.Length] + string.Join("  ", coins.Split("  ").Reverse());
+        return $"{zone}|{type}|{list}";
+    }
 
     internal QuestNote? Find(string id) => Notes.Find(n => n.Id == id);
 

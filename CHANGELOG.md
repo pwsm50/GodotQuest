@@ -1,5 +1,10 @@
 # EverQuest changelog
 
+## Unreleased — A key for macros, and a search for keys
+
+- L opens and closes the macros. If you already use L for something else, it stays there, and you can give Macros another key under Escape, Controls.
+- Escape, Controls has a search at the top. Type a key, such as F7, or what it does, such as target.
+
 ## Unreleased — A faster start
 
 - Levels 1 to 10 take half as long as before, and levels 11 to 20 a quarter less. From level 21 on nothing changes. Kills and quests both count, and your characters keep their level and progress.
@@ -19,6 +24,7 @@
 ## Unreleased — Coins beside money
 
 - Every amount of money has a small copper, silver, gold or platinum coin beside it: in all windows, prices, tooltips, quests and chat, also in what players and creatures say.
+- Amounts go from platinum to copper, such as 1p 2g 3s 4c.
 
 ## Unreleased — Five new looks for the bars
 
