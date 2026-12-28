@@ -141,6 +141,9 @@ internal sealed partial class MiniMap : Control
         if (View.Pointed is { } c) Picked?.Invoke(c.Id == _tracker?.FollowedId ? null : c.Id);
     }
 
+    /// <summary>The waypoint was right-clicked. Setting one is left to the full map.</summary>
+    internal event Action? WaypointCleared;
+
     public override void _Ready() => MouseExited += () => PointAt(null);
 
     private void PointAt(Vector2? at)
@@ -154,6 +157,12 @@ internal sealed partial class MiniMap : Control
     public override void _GuiInput(InputEvent input)
     {
         if (input is InputEventMouseMotion motion) PointAt(motion.Position);
+        if (input is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Right } right && right.Position.Y <= Side && View.OnWaypoint(right.Position))
+        {
+            WaypointCleared?.Invoke();
+            AcceptEvent();
+            return;
+        }
         if (input is not InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.WheelUp or MouseButton.WheelDown } wheel) return;
         ZoomBy(wheel.ButtonIndex == MouseButton.WheelUp ? 1 : -1);
         AcceptEvent();

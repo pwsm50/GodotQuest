@@ -21,6 +21,9 @@ internal sealed class FloatingPanel
     private static readonly ConditionalWeakTable<Control,FloatingPanel> Panels=new();
     /// <summary>The handle of this control, if it is a window that the player moves by itself.</summary>
     internal static FloatingPanel? Of(Control panel)=>Panels.TryGetValue(panel,out var found) ? found : null;
+    private readonly WindowGesture _gesture;
+    /// <summary>The player is moving or resizing it right now.</summary>
+    internal bool Held=>_gesture.Held;
     internal ScreenPlaces PlacesForTest=>_places;
     /// <summary>The player has moved it at some time.</summary>
     internal bool Placed {get;private set;}
@@ -53,7 +56,7 @@ internal sealed class FloatingPanel
         Panels.AddOrUpdate(panel,this);
         panel.MouseFilter=Control.MouseFilterEnum.Stop;
         panel.MouseForcePassScrollEvents=false;
-        new WindowGesture
+        _gesture=new WindowGesture
         {
             Grip=grip,
             MinScale=scale*.65f, MaxScale=scale*2,
@@ -69,7 +72,8 @@ internal sealed class FloatingPanel
             // With a click handler the whole panel is a handle, frames included.
             EmptySlot=_=>clicked!=null && !ownButtons,
             Clicked=clicked
-        }.Bind(panel,stack);
+        };
+        _gesture.Bind(panel,stack);
         root.Resized+=Layout;
         if(stretch==null) panel.Resized+=Layout;
         Layout();

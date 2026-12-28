@@ -15,6 +15,8 @@ internal sealed partial class ZoneMapView : Control
     private static readonly Lazy<Texture2D> Glow = new(() => Spot(false)), Paper = new(Cloud);
     private static readonly Color[] Tones = [new("f0b93c"), new("a9c6ff"), new("ef7d61"), new("9fc79a")];
     internal static Color ToneOf(ContactKind kind) => Tones[(int)kind];
+    /// <summary>The color of the wisp, for the line to where it leads and for the waypoint.</summary>
+    internal static readonly Color Wisp = new("8fe3e8");
     internal static Texture2D Dot => Glow.Value;
 
     private readonly ShaderMaterial _paint = new() { Shader = GD.Load<Shader>("res://Shaders/zone_map.gdshader") };
@@ -26,8 +28,10 @@ internal sealed partial class ZoneMapView : Control
     private ZoneMap? _map;
     private IReadOnlyList<Place> _places = [];
     private Tracker? _tracker;
+    private Waypoint? _waypoint;
+    private int _drawnWaypoint, _exit = -1;
     private Vector2 _center, _drawnCenter, _player; // As ZoneMap.Flat has them.
-    private float _yaw, _across = 300, _ring = -1;
+    private float _yaw, _height, _across = 300, _ring = -1;
     private int _drawnVersion = -1;
     private bool _stale = true, _round;
     private ulong _drawnAt;
@@ -96,6 +100,8 @@ internal sealed partial class ZoneMapView : Control
 
     internal void SetTracker(Tracker tracker) => _tracker = tracker;
 
+    internal void SetWaypoint(Waypoint waypoint) => _waypoint = waypoint;
+
     private void Arrange()
     {
         _ground.Size = Size;
@@ -116,6 +122,7 @@ internal sealed partial class ZoneMapView : Control
         HasPlayer = true;
         _player = ZoneMap.Flat(feet.X, feet.Z);
         _yaw = yaw;
+        _height = feet.Y;
         if (Size.X < 1 || Size.Y < 1) return;
         float before = _across;
         // The player has dragged the map. It stays where they left it.
@@ -152,11 +159,12 @@ internal sealed partial class ZoneMapView : Control
         _you.Rotation = -yaw - MathF.PI / 2;
 
         ulong now = Time.GetTicksMsec();
-        bool moved = _drawnCenter.DistanceSquaredTo(_center) > .01f || _tracker?.FollowedId != null;
-        if (_stale || before != _across || _tracker != null && _tracker.Version != _drawnVersion || moved && now - _drawnAt > 100)
+        bool moved = _drawnCenter.DistanceSquaredTo(_center) > .01f || _tracker?.FollowedId != null || _waypoint?.Place != null;
+        if (_stale || before != _across || _waypoint != null && _waypoint.Version != _drawnWaypoint || _tracker != null && _tracker.Version != _drawnVersion || moved && now - _drawnAt > 100)
         {
             _stale = false;
             _drawnVersion = _tracker?.Version ?? -1;
+            _drawnWaypoint = _waypoint?.Version ?? 0;
             _drawnCenter = _center;
             _drawnAt = now;
             _marks.QueueRedraw();
@@ -197,8 +205,10 @@ internal sealed partial class ZoneMapView : Control
     // Creatures move under a pointer that rests, so this is done on every frame while one is there.
     private void PointAgain()
     {
-        if (_pointer == null && _under.Count == 0) return;
+        if (_pointer == null && _under.Count == 0 && _exit < 0) return;
         _under.Clear();
+        int exit = _pointer is { } on ? ExitAt(on) : -1;
+        if (exit != _exit) (_exit, _stale) = (exit, true);
         if (_pointer is { } at && _tracker is { CanTrack: true } tracker && Shows(at, 0))
         {
             float reach = 15 * _bold;
@@ -214,6 +224,59 @@ internal sealed partial class ZoneMapView : Control
         if (told == _told) return;
         _told = told;
         _tip.QueueRedraw();
+    }
+
+    /// <summary>The way to another zone whose label or mark is under the pointer.</summary>
+    internal ZoneMap.Exit? PointedExit => _exit >= 0 && _under.Count == 0 && _map is { } map && _exit < map.Exits.Count ? map.Exits[_exit] : null;
+    /// <summary>The middle of the label of a way to another zone, or null where it is not on the map. For the checks.</summary>
+    internal Vector2? LabelSpot(int exit) => LabelOf(_map!.Exits[exit]) is { } label ? label.Around.GetCenter() : null;
+    internal Vector2? WaypointSpot => _waypoint?.Place is { } place ? OnMap(ZoneMap.Flat(place.At.X, place.At.Z)) : null;
+
+    /// <summary>Whether a spot on this control is on the waypoint, or on the label of the zone line it stands at.</summary>
+    internal bool OnWaypoint(Vector2 at)
+    {
+        if (WaypointSpot is not { } spot || !Shows(spot, 9 * _bold)) return false;
+        if (new Rect2(spot - new Vector2(16, 46) * _bold, new Vector2(32, 56) * _bold).HasPoint(at)) return true;
+        return ExitAt(at) is >= 0 and var exit && IsWaypoint(_map!.Exits[exit]);
+    }
+
+    /// <summary>Whether the waypoint stands at this zone line.</summary>
+    internal bool IsWaypoint(ZoneMap.Exit exit) => _waypoint?.Place is { } place && place.At == exit.At;
+
+    /// <summary>The waypoint for a spot on this control: the floor the map shows there, or the nearest ground. Null when there is none near.</summary>
+    internal WaypointPlace? PlaceAt(Vector2 at)
+    {
+        if (_map is not { } map || Size.X < 1) return null;
+        var flat = (at - Size / 2) * (_across / Size.X) + _center;
+        if (map.GroundNear(flat.Y, -flat.X, MathF.Max(4, 24 * _bold * _across / Size.X)) is not { } ground) return null;
+        // From the sky the highest floor is seen, and under a roof the one nearest to the player.
+        float y = _roof > .5f ? ground.Floors.MinBy(f => MathF.Abs(f - _height)) : ground.Floors.Max();
+        return new WaypointPlace(new Vector3(ground.At.X, y, ground.At.Y), ground.Floors);
+    }
+
+    internal WaypointPlace PlaceOf(ZoneMap.Exit exit) =>
+        new(exit.At, _map!.GroundNear(exit.At.X, exit.At.Z, 4)?.Floors ?? [exit.At.Y], Game.Content.ZoneExits.NameOf(exit.To));
+
+    /// <summary>The label goes to the side that has room.</summary>
+    private (string Text, Vector2 At, int Size, Rect2 Around)? LabelOf(ZoneMap.Exit exit)
+    {
+        var at = OnMap(ZoneMap.Flat(exit.At.X, exit.At.Z));
+        if (!_whole || !Shows(at, 12 * _bold)) return null;
+        string text = "To " + Game.Content.ZoneExits.NameOf(exit.To);
+        int size = (int)(23 * _bold);
+        float wide = Folio.Typeface(true, true, 0).GetStringSize(text, fontSize: size).X;
+        var start = new Vector2(at.X > Size.X * .62f ? at.X - wide - 20 * _bold : at.X + 20 * _bold, at.Y + 8 * _bold);
+        var box = new Rect2(start.X, at.Y - 17 * _bold, wide, 34 * _bold).Merge(new Rect2(at - Vector2.One * 15 * _bold, Vector2.One * 30 * _bold));
+        return (text, start, size, box);
+    }
+
+    private int ExitAt(Vector2 at)
+    {
+        if (!_whole || _map == null || !Shows(at, 0)) return -1;
+        // The last label drawn lies on top.
+        for (int i = _map.Exits.Count - 1; i >= 0; i--)
+            if (LabelOf(_map.Exits[i]) is { } label && label.Around.HasPoint(at)) return i;
+        return -1;
     }
 
     /// <summary>The names under the pointer. The first is the one a click takes.</summary>
@@ -250,17 +313,13 @@ internal sealed partial class ZoneMapView : Control
         var serif = Folio.Typeface(true, true, 0);
         if (_map != null)
         {
-            foreach (var exit in _map.Exits)
+            for (int i = 0; i < _map.Exits.Count; i++)
             {
+                var exit = _map.Exits[i];
                 var at = OnMap(ZoneMap.Flat(exit.At.X, exit.At.Z));
                 if (!Shows(at, 12 * _bold)) continue;
                 Diamond(on, at, 11 * _bold);
-                if (!_whole) continue;
-                string text = "To " + Game.Content.ZoneExits.NameOf(exit.To);
-                int size = (int)(23 * _bold);
-                float wide = serif.GetStringSize(text, fontSize: size).X;
-                // The label goes to the side that has room.
-                Write(on, serif, text, new(at.X > Size.X * .62f ? at.X - wide - 20 * _bold : at.X + 20 * _bold, at.Y + 8 * _bold), size, new Color("dcd2bd"));
+                if (LabelOf(exit) is { } label) Write(on, serif, label.Text, label.At, label.Size, IsWaypoint(exit) ? Wisp : new Color(i == _exit ? "ffe9ad" : "dcd2bd"));
             }
             if (_whole)
                 foreach (var place in _places)
@@ -272,7 +331,29 @@ internal sealed partial class ZoneMapView : Control
                     if (Shows(at, 0)) Write(on, font, text, at + new Vector2(-font.GetStringSize(text, fontSize: size).X / 2, 62 * _bold), size, new Color(Folio.Gold));
                 }
         }
-        if (_tracker is not { CanTrack: true } tracker) return;
+        var goal = WaypointSpot;
+        if (goal is { } there && _tracker?.Followed == null) DrawLead(on, OnMap(_player), there);
+        if (_tracker is { CanTrack: true } tracker) DrawContacts(on, tracker, serif);
+        if (goal is { } pin && Shows(pin, 9 * _bold)) DrawPin(on, pin);
+    }
+
+    /// <summary>The waypoint, a pin whose tip is on the place.</summary>
+    private void DrawPin(Sheet on, Vector2 tip)
+    {
+        void Shape(float grow, Color color)
+        {
+            var head = tip + new Vector2(0, -30) * _bold;
+            float r = 13 * _bold + grow;
+            on.DrawColoredPolygon([head + new Vector2(-r * .92f, r * .4f), head + new Vector2(r * .92f, r * .4f), tip + new Vector2(0, grow * 1.6f)], color);
+            on.DrawCircle(head, r, color, true, -1, true);
+        }
+        Shape(3 * _bold, new Color("071418e6"));
+        Shape(0, Wisp);
+        on.DrawCircle(tip + new Vector2(0, -30) * _bold, 5.5f * _bold, new Color("0d2a30"), true, -1, true);
+    }
+
+    private void DrawContacts(Sheet on, Tracker tracker, Font serif)
+    {
         if (tracker.Followed is { } followed) DrawLead(on, OnMap(_player), OnMap(ZoneMap.Flat(followed.X, followed.Z)));
         float dot = 40 * _bold;
         var contacts = tracker.Contacts;
@@ -290,7 +371,7 @@ internal sealed partial class ZoneMapView : Control
         if (_whole) Write(on, serif, chosen.Name, spot + new Vector2(24 * _bold, 8 * _bold), (int)(23 * _bold), new Color("fff3cf"));
     }
 
-    /// <summary>The line from the player to the creature they follow. It ends at the rim when the creature is beyond it.</summary>
+    /// <summary>The line from the player to the creature they follow or to their waypoint. It ends at the rim when that is beyond it.</summary>
     private void DrawLead(Sheet on, Vector2 from, Vector2 to)
     {
         var way = to - from;
@@ -309,10 +390,10 @@ internal sealed partial class ZoneMapView : Control
         }
         var tip = from + way * end;
         on.DrawLine(from, tip, new Color(0, 0, 0, .45f), 6 * _bold, true);
-        on.DrawLine(from, tip, new Color("8fe3e8"), 2.6f * _bold, true);
+        on.DrawLine(from, tip, Wisp, 2.6f * _bold, true);
         if (end >= length) return;
         var side = way.Orthogonal() * 7 * _bold;
-        on.DrawColoredPolygon([tip, tip - way * 14 * _bold + side, tip - way * 14 * _bold - side], new Color("8fe3e8"));
+        on.DrawColoredPolygon([tip, tip - way * 14 * _bold + side, tip - way * 14 * _bold - side], Wisp);
     }
 
     private static void Diamond(Sheet on, Vector2 at, float r)

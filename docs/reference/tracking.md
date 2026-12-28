@@ -26,6 +26,19 @@ A first guess, set in `TrackingRules`. Paul wants everything open by 100, so tha
 
 Within 10 m of the followed creature, height included, the trail ends by itself. Tracking goes on.
 
+## Waypoints
+
+Everyone has one waypoint, with or without Tracking.
+
+- **Set:** right-click the full map, then "Set Waypoint". Or click the label or mark of a zone line, which leads to that line.
+- **Clear:** right-click the waypoint, on the full map or the mini map, or its zone label. A second click on the label clears it too.
+- **End:** it goes when the player comes within 4 m, height included, or leaves the zone. One at a zone line stays until the line is crossed.
+- **With tracking:** the newest choice leads. Setting a waypoint lets go of a followed creature. Following a creature after that keeps the waypoint, and the wisp turns back to it once the creature is found, lost or let go.
+- **Floors:** the waypoint stands on the floor that the map shows: the highest under the open sky, the player's own under a roof. When no way leads up there, the wisp leads to another floor at that spot, such as the room under a roof. The wisp does not know lifts, so from the ground a platform of Kelethin leads to the spot below it.
+- **Online:** the waypoint is only in the player's own game. The server and other players know nothing of it. It comes back after a lost connection, but not after logging out.
+
+`Waypoint` holds it, `GameplaySession.Tracking.cs` has the rules, and `ZoneMapView.PlaceAt` turns a click into a place. `GuideFinder` looks for a way near the two ends first and then in the whole zone. It is not the creatures' path finder ([pathfinding](pathfinding.md)).
+
 ## The windows
 
 - The footprints on the mini map and above the list turn tracking off and on: dots, ring, line, trail and the dot on the compass. The Track ability turns it on again.
@@ -46,6 +59,6 @@ Within 10 m of the followed creature, height included, the trail ends by itself.
 ## Checks
 
 - `CAMP_CHECK_MAP_ONLY=rules` with `-- --self-test` checks the rules without a world. A list of zones, such as `gfaydark,soldungb`, saves pictures of their maps, and `zone@height` shows another floor.
-- `CAMP_CHECK_FEEL_ONLY=map` plays a Ranger, `mapplain` a Warrior and `maptime` measures. Add `--zone code` for another zone.
+- `CAMP_CHECK_FEEL_ONLY=map` plays a Ranger, `mapplain` a Warrior, `mapwaypoint` sets and clears waypoints and `maptime` measures. `CAMP_CHECK_ONLINE_ONLY=waypoint` does the waypoints on a server. Add `--zone code` for another zone.
 
 Measured 2026-12-27 in Greater Faydark at 3440 x 1440, with 272 of 382 creatures in reach: 14.3 to 15.0 ms a frame without tracking and 13.5 to 14.1 ms with it, which is noise. The tracker's own work is 0.005 ms a frame. The graphics card needs about 0.6 ms more for the trail and 1 to 2 ms more for the full map with everything on it.

@@ -753,6 +753,16 @@ public abstract partial class CampCheckApp : Node3D
                 Leave(wrong == 0 ? 0 : 1);
                 return;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_CAST_ONLY") is { Length: > 0 } caster)
+            {
+                await StartWorldAsync(opts,false,CreateDefaultDraft(Enum.TryParse(caster,true,out ClassId chosen) && Enum.IsDefined(chosen) && caster != "1" ? chosen : ClassId.Bard),opts.Zone ?? "gfaydark",null,"Cast bar checks");
+                if (_session?.Gameplay == null) { Leave(1); return; }
+                await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
+                bool seen = DisplayServer.GetName() != "headless";
+                try { Leave(await CastBarChecks.Run(_session,name => seen ? CaptureAsync(name,.2) : Task.CompletedTask) ? 0 : 1); }
+                catch (Exception e) { GD.Print("CAST failed "+e); Leave(1); }
+                return;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_EXPERIENCE_ONLY") == "1")
             {
                 await StartWorldAsync(opts,false,CreateDefaultDraft(),opts.Zone ?? "gfaydark",null,"Experience bar checks");
@@ -921,10 +931,17 @@ public abstract partial class CampCheckApp : Node3D
             string feel = OS.GetEnvironment("CAMP_CHECK_FEEL_ONLY");
             if (feel.StartsWith("map"))
             {
-                // map plays a Ranger, mapplain a Warrior, maptime measures.
+                // map plays a Ranger, mapplain a Warrior, mapwaypoint sets waypoints, maptime measures.
                 CharacterSave.TestFolder ??= Path.Combine(Path.GetTempPath(), "camp-check-maps", Guid.NewGuid().ToString("N"));
                 await StartWorldAsync(opts,false,CreateDefaultDraft(feel=="mapplain" ? ClassId.Warrior : ClassId.Ranger),opts.Zone ?? "gfaydark",null,"Map checks");
                 if (_session?.Gameplay is not {} mapGame) { Leave(1); return; }
+                if (feel=="mapwaypoint")
+                {
+                    int wrongs=0;
+                    try { await WaypointChecks.World(mapGame,_session,(ok,what)=>{ GD.Print($"WAYPOINT {(ok ? "ok  " : "FAIL")} {what}"); if(!ok) wrongs++; },name=>DisplayServer.GetName()=="headless" ? Task.CompletedTask : CaptureAsync(name,.3)); Leave(wrongs==0 ? 0 : 1); }
+                    catch (Exception e) { GD.Print("WAYPOINT failed "+e); Leave(1); }
+                    return;
+                }
                 try { Leave(await (feel=="maptime" ? MapChecks.Timings(mapGame,_session) : MapChecks.World(mapGame,_session,feel=="map",CaptureAsync)) ? 0 : 1); }
                 catch (Exception e) { GD.Print("MAP failed "+e); Leave(1); }
                 return;
@@ -2214,6 +2231,7 @@ public abstract partial class CampCheckApp : Node3D
 
     public override void _Process(double delta)
     {
+        ShortPauses.Tick();
         LeaveLostServer();
         // Between two zones the old one stands still. The new one starts once it is complete.
         if (!_still && _reconnect == null) _session?.Process(delta);

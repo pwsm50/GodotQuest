@@ -6,6 +6,20 @@
 - It is the same for the player, creatures, pets and test players. On a server, other players and their pets show their casting effects too, which were missing.
 - Server and players have to update together.
 
+## Unreleased — Cast bar that moves
+
+- The cast bar has the name of the spell or song over it. Drag it anywhere, and pull its edges or corners to any width and height.
+- It starts higher than before, clear of the hotbars. It shows only while you cast, so the interface editor (K) shows it at any time to place it.
+- Songs that Melody plays no longer use it. A song you start yourself does.
+- Only Bards have Melody, also while debug mode allows every ability. The slots no longer cover Weight, Food and Drink on the character sheet.
+
+## Unreleased — Waypoints on the map
+
+- Right-click the full map and choose "Set Waypoint". The wisp leads you there, with a pin and a line on both maps and a dot on the compass. Every class can do it.
+- Click the name of a neighbouring zone on the map to be led to its zone line.
+- Right-click the waypoint to clear it, on either map. It also goes when you reach it or leave the zone.
+- It works the same on a server, and only you see it. See [waypoints](docs/reference/tracking.md#waypoints).
+
 ## Unreleased — Checks leave the player's files alone
 
 - Every check plays in an empty folder of its own: characters, worlds, settings, window places, icon choices and logs. Until now, checks could change `settings.cfg` and wrote into the logs of a running game.
@@ -51,6 +65,7 @@
 
 - Creatures walk around walls, trees and fences, through doorways, up stairs and over bridges, instead of pushing against them and then walking through. This goes for chases, guards, the walk home, patrols and test players, in every zone.
 - Patrols keep to EverQuest's routes and leave them only where a route leads through something solid.
+- The game and the server no longer freeze for a quarter second now and then, mostly just after entering a zone.
 - It works the same on a server. Zones need no new files. See [pathfinding](docs/reference/pathfinding.md).
 
 ## Unreleased — Ships that sail

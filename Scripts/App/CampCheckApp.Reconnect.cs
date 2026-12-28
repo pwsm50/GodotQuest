@@ -49,7 +49,9 @@ public abstract partial class CampCheckApp
             _lost = net.Connected ? null : why;
             _reconnect = null;
             GD.Print("EverQuest: connected again.");
+            var waypoint = world.Gameplay?.Waypoint.Place;
             await ChangeZoneAsync(world.ZoneCode, world.Meta.ZoneName, again: true);
+            if (_session is { } now && now != world && now.ZoneCode == world.ZoneCode) now.Gameplay?.Waypoint.Set(waypoint);
             return;
         }
         // Without a key there is no second try.

@@ -29,6 +29,12 @@ The layout belongs to the player's own computer, or to the character for hotbars
 
 Older saves have no screen. They count as made on a maximized window of a 3440x1440 monitor (`ScreenPlaces.Usual`).
 
+## The cast bar
+
+`UI/CastBar.cs` shows the player's own cast from `CombatEngine`, so it is the same alone and on a server. It hides for the songs that Melody plays, and stays while the player holds it even if the cast ends. The interface editor shows a sample. It takes any size from 100 by 25 up.
+
+`CAMP_CHECK_CAST_ONLY=1` with `--self-test` checks it as a bard, a class name instead of 1 as another class. `CAMP_CHECK_ONLINE_ONLY=cast` does it on a server.
+
 ## Check
 
 `CAMP_CHECK_LAYOUT_ONLY=1` with `--self-test` takes a layout to seven screen sizes and back. `CAMP_CHECK_ONLINE_ONLY=layout` does it on a server. Both need a display, because they resize the game's window.

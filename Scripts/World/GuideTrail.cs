@@ -4,7 +4,7 @@ using Godot;
 namespace CampCheck.World;
 
 /// <summary>
-/// The wisp of light that leads to the creature the player follows. The way is found and its mesh built on another thread, and only when
+/// The wisp of light that leads to the creature the player follows, or else to their waypoint. The way is found and its mesh built on another thread, and only when
 /// one of the two has moved enough. In between the graphics card animates it.
 /// </summary>
 internal sealed partial class GuideTrail : Node3D
@@ -25,11 +25,18 @@ internal sealed partial class GuideTrail : Node3D
     private float _offset, _progress, _strength, _wait, _look;
     private double _clock;
     private int _at;
+    private bool _short;
 
-    private sealed record Found(Vector3[] Way, ArrayMesh? Mesh, float Offset, double Milliseconds, bool Arrived);
+    private sealed record Found(Vector3[] Way, ArrayMesh? Mesh, float Offset, double Milliseconds, bool Arrived, bool Short, Vector3 End);
+    /// <summary>Where to lead. A new id is a new way.</summary>
+    /// <param name="Floors">Other heights there that will do, for a place on the map.</param>
+    internal readonly record struct Goal(string Id, Vector3 At, IReadOnlyList<float>? Floors = null);
 
     internal IReadOnlyList<Vector3> WayForTest => _way;
     internal bool Arrived { get; private set; }
+    /// <summary>What the way shown leads to, and the exact end of a way that arrives.</summary>
+    internal string? GoalId => _id;
+    internal Vector3 End { get; private set; }
     internal double SearchMs { get; private set; }
     internal bool Glowing => _ribbon.Visible;
     internal int Searches { get; private set; }
@@ -46,9 +53,9 @@ internal sealed partial class GuideTrail : Node3D
         AddChild(_lamp);
     }
 
-    internal void Tick(float seconds, Tracker tracker, Vector3 feet)
+    internal void Tick(float seconds, Goal? target, Vector3 feet)
     {
-        string? id = tracker.FollowedId;
+        string? id = target?.Id;
         if (id == null && !_ribbon.Visible && _search == null) return;
         _clock += seconds;
         _wait -= seconds;
@@ -58,10 +65,10 @@ internal sealed partial class GuideTrail : Node3D
             if (done.IsCompletedSuccessfully && done.Result.Mesh is { } mesh && _sought == id) Take(done.Result, mesh);
             else if (done.IsFaulted) GD.PushWarning("EverQuest: no guide path: " + done.Exception!.InnerException?.Message);
         }
-        if (tracker.Followed is { } mob && _search == null && _wait <= 0 && _world.MapTask is { IsCompletedSuccessfully: true } map)
+        if (target is { } to && _search == null && _wait <= 0 && _world.MapTask is { IsCompletedSuccessfully: true } map)
         {
-            var goal = new Vector3(mob.X, mob.Y, mob.Z);
-            if (_id != id || _way.Length == 0 || goal.DistanceTo(_end) > 4 || Astray(feet) > 6) Search(map.Result, id!, feet, goal);
+            // The beginning of a way that is too long leads on once the player has come near its end.
+            if (_id != id || _way.Length == 0 || to.At.DistanceTo(_end) > 4 || Astray(feet) > 6 || _short && _way.Length - _at < 60) Search(map.Result, to, feet);
         }
         bool wanted = id != null && _id == id && _way.Length > 1;
         _strength = Mathf.MoveToward(_strength, wanted ? 1 : 0, seconds * 1.6f);
@@ -89,13 +96,14 @@ internal sealed partial class GuideTrail : Node3D
     {
         _ribbon.Mesh = mesh;
         if (_id != _sought) _strength = 0;
-        (_way, _offset, _id, _at, _progress, SearchMs, Arrived) = (found.Way, found.Offset, _sought, 0, 0, found.Milliseconds, found.Arrived);
+        (_way, _offset, _id, _at, _progress, SearchMs, Arrived, _short, End) = (found.Way, found.Offset, _sought, 0, 0, found.Milliseconds, found.Arrived, found.Short, found.End);
         _light.SetShaderParameter("finish", _offset + (_way.Length - 1) * .7f);
         _light.SetShaderParameter("progress", _offset);
     }
 
-    private void Search(ZoneMap map, string id, Vector3 feet, Vector3 goal)
+    private void Search(ZoneMap map, Goal to, Vector3 feet)
     {
+        var (id, goal, floors) = to;
         (_sought, _end, _wait) = (id, goal, WaitSeconds);
         Searches++;
         // The numbers run on from the way before, so the waves do not jump.
@@ -104,8 +112,10 @@ internal sealed partial class GuideTrail : Node3D
         _search = EngineWork.Run(() =>
         {
             var clock = System.Diagnostics.Stopwatch.StartNew();
-            var way = _finder.Find(map, feet, goal, (x, z, y) => _world.ClosestFloor(x, z, y, 2.5f), stop);
-            return new Found(way, way.Length < 2 ? null : Weave(way, offset), offset, clock.Elapsed.TotalMilliseconds, _finder.Arrived);
+            var way = _finder.Find(map, feet, goal, (x, z, y) => _world.ClosestFloor(x, z, y, 2.5f), stop, floors);
+            // A place on the map can be far off, with a way that first leads somewhere else.
+            if (floors != null && !_finder.Arrived && !_finder.GaveUp) way = _finder.Find(map, feet, goal, (x, z, y) => _world.ClosestFloor(x, z, y, 2.5f), stop, floors, everywhere: true);
+            return new Found(way, way.Length < 2 ? null : Weave(way, offset), offset, clock.Elapsed.TotalMilliseconds, _finder.Arrived, floors != null && _finder.GaveUp, _finder.End);
         });
     }
 

@@ -36,6 +36,7 @@ internal static class MelodyChecks
         sheet.Open();
         await Frames();
         Check(slots.All(id=>id=="") && sheet.MelodyPlayForTest.Disabled,"five empty slots");
+        Check(sheet.MelodyClearForTest,"the slots cover none of the numbers");
 
         async Task Assign(int slot,string id)
         {
