@@ -36,7 +36,7 @@ public sealed partial class CombatEngine
     internal event Action<CombatMob, PetState>? PetSummoned;
 
     /// <summary>The pet that goes into the save. A charmed creature stays behind.</summary>
-    internal PetState? KeptPet => _pet is { Creature: null } ? _pet : null;
+    internal PetState? KeptPet => _pet is { Creature: null, Left: <= 0f } ? _pet : null;
 
     /// <summary>On a server: the pet as its owner's game describes it.</summary>
     internal void ShowPet(PetState? pet)
@@ -263,7 +263,7 @@ public sealed partial class CombatEngine
     {
         if (_pet is not { IsAlive: true } pet) return;
         if (pet.Creature is { } creature) { if (!TickCharm(pet, creature, dt)) return; }
-        else if (!TickPetEffects(pet, dt)) return;
+        else if (!TickPetEffects(pet, dt) || !TickDecoy(pet, dt)) return;
         if (pet.Target is { } old && (!old.IsAlive || old.IsCharmed || !AllMobs.Contains(old))) EndPetFight(pet);
         if (pet.Target == null && !pet.Holds && !pet.Calmed) pet.Target = Attacker(pet);
         TickPetBlows(pet, pet.Target, dt);
@@ -469,7 +469,7 @@ public sealed partial class CombatEngine
     }
 
     private bool PlaceOnPet(PetState pet, ActiveEffect effect)
-        => pet.Creature is { } creature ? PlaceOn(creature, effect) : SpellStacking.Place(pet.Effects, effect);
+        => !(effect.IsFear && pet.Shown.Any(e => e.IsFearless)) && (pet.Creature is { } creature ? PlaceOn(creature, effect) : SpellStacking.Place(pet.Effects, effect));
 
     // ------------------------------------------------------------------------------------------------ being hurt
 

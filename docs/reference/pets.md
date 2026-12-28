@@ -19,6 +19,24 @@ The pet window opens with the pet. It shows health, effects and foe, and has a b
 
 An enchanter's animations take no orders except the last, until Animation Empathy teaches them: rank 1 follow and guard, rank 2 attack, rank 3 the rest.
 
+## Spells for pets
+
+| Spell | Who | What it does |
+| --- | --- | --- |
+| Summon Companion | Magician 39, Enchanter, Necromancer and Shaman 44, Shadow Knight 52 | Brings the pet to you and ends its fight. What fought it still hates it. Not for charmed creatures |
+| Tiny Companion | Shaman 16, Druid 17, Beastlord, Enchanter, Magician, Necromancer and Shadow Knight 19 | Half its size, down to a quarter of the usual one. Not for charmed creatures |
+| Valiant Companion | Magician 59 | Nothing frightens the pet for 3.5 minutes |
+| Sight Graft | Necromancer 12 | You look through its eyes until you take a step |
+| Voice Graft | Necromancer 16 | What you `/say` comes from the pet, and is heard around it |
+| Rage of Zomm | Magician 55 | A fragile elemental fights your target for 18 seconds, beside your pet |
+| Dyzil's Deafening Decoy | Magician 56 | A pet for 30 seconds. Its noise hurts and angers what you fight, within 12 m, every three seconds. Uses up a malachite |
+
+You cannot have more than one pet at a time. To call or charm another, send the first one away. Rage of Zomm, servants and familiars do not count.
+
+## Servants and familiars
+
+The creatures of Call of Xuzl, Servant of Ro, Host of the Elements, Wake the Dead and Spirit Call have bodies and run to their foe. Nothing can hurt them. A wizard's familiar walks along while its spell lasts. It neither fights nor can be hurt. Others on a server see all of them.
+
 ## In a fight
 
 - A pet defends its owner by itself within 60 m. It has to reach its foe to strike it.
@@ -41,7 +59,8 @@ A charmed creature stays a creature of the server. Its health and effects are th
 
 ## Code
 
-- `PetState.cs`: one pet. `CombatEngine.Pets.cs`: hate, orders, blows, spells, charm, gifts.
+- `PetState.cs`: one pet. `CombatEngine.Pets.cs`: hate, orders, blows, spells, charm, gifts. `CombatEngine.PetSpells.cs`: the spells above, decoy and familiar.
+- `PetSpells.json`: the seven spells above and the creatures of two of them, written by hand.
 - `GameplaySession.Pets.cs`: bodies and steps of this game's pets, `/pet`, and what others are told. `GameplaySession.FarPets.cs`: the pets of others.
 - `PetWindow.cs`: the window.
 - Tests: `CAMP_CHECK_PETS_ONLY=rules`, `world` or `1` for both, and `CAMP_CHECK_ONLINE_ONLY=pets`.
@@ -52,5 +71,8 @@ A charmed creature stays a creature of the server. Its health and effects are th
 - The names are put together from syllables written down from memory.
 - EverQuest took half the experience when a pet did most of the damage. Here it does not.
 - Charmed creatures take no weapons yet.
+- Health and blows of the decoy, the health of Zomm's elemental, and how often and how far the decoy is heard are estimates. The decoy's damage shield is missing, because no source gives its strength. It only angers creatures that are in the fight already.
+- Every familiar looks like an imp. That is what a source says of the first one, and none was found for the others.
+- Summon Warder is left out, because the beastlord's own line of spells replaced it.
 
-Sources: [Pets](https://wiki.project1999.com/Pets), [Pet Guide](https://wiki.project1999.com/Pet_Guide) and [Aggro](https://wiki.project1999.com/Aggro) on the Project 1999 wiki, [Animation Empathy](https://everquest.allakhazam.com/wiki/EQ:Animation_Empathy) and [Pet Discipline](https://everquest.allakhazam.com/wiki/EQ:Pet_Discipline) on Allakhazam.
+Sources: spell pages of the Project 1999 wiki, [Allakhazam](https://everquest.allakhazam.com/db/rawspell.html?spell=1284) and [eqlwiki](https://eqlwiki.com/Minor_Familiar), [Pets](https://wiki.project1999.com/Pets), [Pet Guide](https://wiki.project1999.com/Pet_Guide) and [Aggro](https://wiki.project1999.com/Aggro) on the Project 1999 wiki, [Animation Empathy](https://everquest.allakhazam.com/wiki/EQ:Animation_Empathy) and [Pet Discipline](https://everquest.allakhazam.com/wiki/EQ:Pet_Discipline) on Allakhazam.

@@ -202,7 +202,9 @@ public partial class GameplaySession
     private sealed class FarAid(GameplaySession game, ushort to) : IFarAid
     {
         private void Send(CombatEngine by, AidKind kind, AbilityDef ability, Action<BinaryWriter> body)
-            => game.TellFor(game.BotIdOf(by), Msg.Aid, w => { w.Write(to); w.Write((byte)kind); w.Write(ability.Id); body(w); });
+        {
+            if (game.MayHelp(to)) game.TellFor(game.BotIdOf(by), Msg.Aid, w => { w.Write(to); w.Write((byte)kind); w.Write(ability.Id); body(w); });
+        }
 
         void IFarAid.Heal(CombatEngine by, AbilityDef ability, int amount) => Send(by, AidKind.Heal, ability, w => w.Write(amount));
         void IFarAid.Strengthen(CombatEngine by, AbilityDef ability, ActiveEffect effect) => Send(by, AidKind.Effect, ability, w => SharedZone.WriteEffect(w, effect));

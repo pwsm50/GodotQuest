@@ -18,6 +18,25 @@ For new code:
 - An entry marked `Alone` does not react while Ctrl or Alt is down. The others do, because Ctrl and Shift are held to strafe and walk.
 - Do not rename an action. Its name is in the saved settings.
 
+## Turn radius
+
+Escape, Controls, Turn Radius: how wide a circle the turn keys make while running, from 1 to 100. The start is 11. Code: `PlayerController.TurnRadiusMeters` and `TurnRate`.
+
+| Setting | Circle at normal running speed | Full turn |
+| --- | --- | --- |
+| 1 | 0.25 m | 0.3 s |
+| 11 | 0.5 m | 0.6 s |
+| 31 | 2 m, as it was before the setting | 2.3 s |
+| 60 | 15 m | 17 s |
+| 100 | 250 m | 4.7 min |
+
+- Every 10 steps double the circle, so the whole slider is of use.
+- The setting fixes how fast the keys turn, not the metres. A key press turns as far on foot, in the water and on a mount. The circle grows with the speed: wider with haste or on a mount, smaller while walking or swimming.
+- On the spot, the keys turn at the same rate, but never slower than 2.8 rad/s (2.2 s for a full turn), so that a high setting does not leave anyone stuck facing one way.
+- The mouse, `/follow`, fear and the flying eye do not use it.
+- It is saved in `settings.cfg` as `turn_radius`, for all characters of the computer.
+- Online it belongs to each player's game. The server passes on where a player faces, ten times a second. At 1 to 4 a lost message can make the spin look uneven to others.
+
 ## First person
 
 - F9, or zooming in all the way. F9 or zooming out leads back. The game remembers the view.
@@ -28,4 +47,4 @@ For new code:
 
 ## Check
 
-`CAMP_CHECK_CONTROLS_ONLY=1` with `--self-test` changes keys with real key events and tries both views. With a display it also takes pictures.
+`CAMP_CHECK_CONTROLS_ONLY=1` with `--self-test` changes keys with real key events, measures the circles of the turn radius and tries both views. `CAMP_CHECK_ONLINE_ONLY=social` checks that another player sees the turn. With a display it also takes pictures.

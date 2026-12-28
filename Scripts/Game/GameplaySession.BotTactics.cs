@@ -160,7 +160,7 @@ public partial class GameplaySession
             float away=at.DistanceTo(band.Camp);
             if(away>(npc.Def.IsRaidBoss ? BossReach : BotRadius) || Math.Abs(at.Y-band.Camp.Y)>5f || band.Avoid.GetValueOrDefault(npc.Id)>_botClock) continue;
             if(!band.WithPlayer && npc==Target || !_combatMobs.TryGetValue(npc.Id,out var mob) || mob.Owner!=null || !mob.IsAlive ||
-                mob.Aggroed || mob.IsCharmed || mob.DebugUnkillable || mob.PlayerDamage>0) continue;
+                mob.Aggroed || mob.IsInvisible || mob.IsCharmed || mob.DebugUnkillable || mob.PlayerDamage>0) continue;
             if(_bands.Any(other=>other!=band && other.Prey==npc)) continue;
             float score=away-npc.Def.Level*.5f;
             if(score>=bestScore || !HasLineOfSight(npc,band.Camp) && (band.Members[0].Up==false || !HasLineOfSight(npc,At(band.Members[0].Actor)))) continue;
@@ -577,8 +577,8 @@ public partial class GameplaySession
     {
         // Buffs leave enough for the next fight.
         float keep=IsHealer(b.Class) ? .65f : .5f;
-        if(b.Engine.Pet is not {IsAlive:true} && b.Abilities.LastOrDefault(a=>a.IsPetSummon && Affords(b,a)) is {} pet) return Use(b,pet);
-        if(b.Engine.Pet is {IsAlive:true} own && b.Abilities.LastOrDefault(a=>a.TargetType==AbilityTarget.Pet && a.DurationSeconds>=60f && Affords(b,a,keep)) is {} spur &&
+        if(b.Engine.Pet is not {IsAlive:true} && b.Abilities.LastOrDefault(a=>a.IsPetSummon && a.PetTemplateId!=ClassSpells.PetPrefix+CombatEngine.Decoy && Affords(b,a)) is {} pet) return Use(b,pet);
+        if(b.Engine.Pet is {IsAlive:true} own && b.Abilities.LastOrDefault(a=>a.TargetType==AbilityTarget.Pet && a.DurationSeconds>=60f && (a.HastePct>0f || a.AcModifier>0 || a.StatModifiers.Count>0) && Affords(b,a,keep)) is {} spur &&
             !Covered(own.Effects,spur,b.State.Level) && Use(b,spur)) return true;
         var buffs=b.Abilities.Where(a=>a.IsSpell && !a.TargetsEnemy && a.TargetType!=AbilityTarget.Pet && !a.IsPetSummon && (a.HealMax<=0f || a.Spell!=null) &&
                 a.DurationSeconds>=(a.Spell==null ? 60f : 300f) && !a.HasFlag("feign") && Worthwhile(a))

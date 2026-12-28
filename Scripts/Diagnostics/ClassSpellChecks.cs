@@ -255,11 +255,13 @@ internal static class ClassSpellChecks
             mob.Hp = mob.MaxHp - 1;
             string kind = spell.TargetType switch { 9 => "an animal", 10 => "undead", 11 => "summoned", 16 => "a plant", 17 => "a giant", 18 => "a dragon", _ => "" };
             if (kind != "") mob.Profile = mob.Profile with { BodyType = spell.TargetType switch { 9 => 21, 10 => 3, 16 => 25, 17 => 4, 18 => 30, _ => 28 } };
-            if (ability.TargetType == AbilityTarget.Pet) { engine.TryUseAbility("necromancer_cavorting_bones"); engine.Tick(9f); if (engine.Pet is { } own) own.Hp = 1; }
+            if (ability.TargetType == AbilityTarget.Pet || spell.Has(CombatEngine.CallCompanion)) { engine.TryUseAbility("necromancer_cavorting_bones"); engine.Tick(9f); if (engine.Pet is { } own) own.Hp = 1; }
             caster.SetHp(caster.MaxHp / 2);
             caster.SpendMana(caster.Mana / 2);
             engine.PlayerShadowStepped += () => marked = true;
             engine.CorpseSought += () => marked = true;
+            engine.PetCalled += _ => marked = true;
+            engine.PetResized += (_, _) => marked = true;
             engine.WorldTouched += _ => marked = true;
             if (CombatEngine.NeedsSomebodyElse(ability)) (engine.AllyTarget = Engine(MobClassChecks.Player(ClassId.Cleric, 50))).WorldTouched += _ => marked = true;
             engine.ItemSummoned += _ => marked = true;

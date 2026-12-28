@@ -57,6 +57,12 @@ public sealed partial class CombatMob
     public bool Overlooks(CharacterState player)
         => player.IsInvisible && !Profile.SeesInvisible || player.HidesFromUndead && IsUndead && !Profile.SeesHiddenFromUndead || player.HidesFromAnimals && IsAnimal;
     public bool IsEnraged => EnrageRemaining > 0f;
+    /// <summary>Only characters who see the invisible can see it. Its first blow or harmful spell gives it away, and so does any wound.</summary>
+    public bool IsInvisible => Effects.Any(e => e.IsInvisible);
+    /// <summary>Busy with another creature, so it neither heals nor hides.</summary>
+    [JsonIgnore] internal bool IsQuarreling { get; set; }
+    /// <summary>Far enough from its post that gating there would get it away.</summary>
+    [JsonIgnore] internal bool Astray { get; set; }
 
     internal float EnrageRemaining, EnrageWait, SummonWait, NextLook, ClassAttackWait, RegenWait;
     internal bool KnightAbilityUsed;
@@ -102,6 +108,12 @@ public sealed partial class CombatEngine
     private const int BaseResist = 25;
     private const int HarmTouchId = 88, LayOnHandsId = 87, CompleteHealId = 13;
     private const int SpecialAttackStamina = 10;
+    internal const int GateEffect = 26;
+    /// <summary>A creature gates from this share of its health down, and has gained this much when it arrives.</summary>
+    private const int GatePercent = 20;
+    internal const int GateHealPercent = 25;
+    /// <summary>Percent of its health and mana that a resting creature gets back every six seconds. An estimate.</summary>
+    internal const int RestPercent = 5;
 
     private double _clock;
 
@@ -135,6 +147,7 @@ public sealed partial class CombatEngine
     public bool MobBeginCast(CombatMob mob, MobSpell spell, CombatMob? target = null, int? mana = null, int resistAdjust = 0)
     {
         if (!mob.IsAlive || mob.Casting != null || mob.IsControlled || mob.IsCharmed || mob.Effects.Any(e => e.IsSilence)) return false;
+        if (target == null && !spell.IsBeneficial && !spell.IsSelfOnly) Reveal(mob);
         mob.Casting = spell;
         mob.CastTarget = target;
         mob.CastMana = mana ?? spell.Mana;
@@ -152,6 +165,7 @@ public sealed partial class CombatEngine
     public void MobCastNow(CombatMob mob, MobSpell spell, CombatMob? target = null, int resistAdjust = 0)
     {
         if (!mob.IsAlive) return;
+        if (target == null && !spell.IsBeneficial && !spell.IsSelfOnly) Reveal(mob);
         bool landed = LandMobSpell(mob, spell, target, resistAdjust);
         MobCastFinished?.Invoke(mob, spell, target, landed);
     }
@@ -213,7 +227,10 @@ public sealed partial class CombatEngine
         if (fighting) TickMobSpecials(mob, dt);
         if (!_player.IsAlive) return;
         mob.NextLook -= dt;
-        if (mob.NextLook > 0f || mob.IsControlled || mob.IsCharmed || mob.Fleeing && !mob.Cornered) return;
+        if (mob.NextLook > 0f || mob.IsControlled || mob.IsCharmed) return;
+        // It stops running for this one.
+        if (fighting && MayGate(mob) && (TryList(mob, MobSpellUse.Escape, mob, true) || TryList(mob, MobSpellUse.Escape, mob, false))) { mob.NextLook = 1f; return; }
+        if (mob.Fleeing && !mob.Cornered) return;
         if (!fighting)
         {
             mob.NextLook = 1.5f + _rng.NextSingle() * 4.5f;
@@ -247,6 +264,16 @@ public sealed partial class CombatEngine
         int chance = list.HarmfulChance > 0 ? list.HarmfulChance
             : mob.Profile.Class is ClassId.Ranger or ClassId.Paladin or ClassId.ShadowKnight or ClassId.Bard ? 3 : 25;
         if (Roll(chance)) TryList(mob, MobSpellUse.Harmful, null, false);
+    }
+
+    /// <summary>Creatures gate since the first expansion. Bosses follow their own rules, and a pet stays with its owner.</summary>
+    private static bool MayGate(CombatMob mob)
+        => mob.Astray && mob.CastsFromList && mob.Raid == null && mob.Owner == null && mob.Hp * 100L <= mob.MaxHp * (long)GatePercent && Content.Expansions.Has(Content.Expansions.Kunark);
+
+    /// <summary>What nobody saw stands in the open again.</summary>
+    internal void Reveal(CombatMob mob)
+    {
+        if (mob.Effects.RemoveAll(e => e.IsInvisible) > 0) Near(mob, $"{mob.Name} appears.");
     }
 
     private static bool IsFriend(CombatMob a, CombatMob b)
@@ -291,11 +318,11 @@ public sealed partial class CombatEngine
         switch (entry.Use)
         {
             case MobSpellUse.Heal: return target != null && target.Hp * 2 <= target.MaxHp;
-            case MobSpellUse.Buff: return Fresh();
+            // Nobody vanishes in the middle of a fight.
+            case MobSpellUse.Buff: return Fresh() && !(spell.Has(12) && (mob.Aggroed || mob.IsQuarreling));
             case MobSpellUse.CombatBuff: return Fresh() && Chance(50);
             case MobSpellUse.Pet: return mob.Pet is not { IsAlive: true } && mob.Owner == null && MobClassDatabase.Pet(spell.PetType) != null && Chance(mob.Aggroed ? 25 : 100);
-            // Creatures only gate from the first expansion on.
-            case MobSpellUse.Escape: return false;
+            case MobSpellUse.Escape: return spell.Has(GateEffect) && Chance(100);
             case MobSpellUse.Root: return !Rooted() && Chance(40);
             case MobSpellUse.Snare: return !Rooted() && Fresh() && Chance(30);
             case MobSpellUse.Slow: return (pet?.Profile.Class ?? _player.Class) is ClassId.Warrior or ClassId.Paladin or ClassId.Ranger or ClassId.ShadowKnight
@@ -474,8 +501,14 @@ public sealed partial class CombatEngine
         if (mob.RegenWait > 0f) return;
         mob.RegenWait = EffectTickSeconds;
         if (mob.Mana < mob.MaxMana)
-            mob.Mana = Math.Min(mob.MaxMana, mob.Mana + (mob.Aggroed ? mob.Level / 10 + 4 : Math.Max(mob.Level / 10 + 4, mob.MaxMana / 20)));
+            mob.Mana = Math.Min(mob.MaxMana, mob.Mana + (mob.Aggroed ? mob.Level / 10 + 4 : Math.Max(mob.Level / 10 + 4, mob.MaxMana * RestPercent / 100)));
         mob.Mana = Math.Clamp(mob.Mana + mob.Effects.Sum(e => e.ManaPerTick), 0, mob.MaxMana);
+        if (mob.Hp < mob.MaxHp && !mob.Aggroed && !mob.IsQuarreling && !mob.IsCharmed && !mob.IsRemote)
+        {
+            mob.Hp = Math.Min(mob.MaxHp, mob.Hp + Math.Max(1, mob.MaxHp * RestPercent / 100));
+            // Whoever hurt it before has no part in its next fight.
+            if (mob.Hp == mob.MaxHp) mob.PlayerDamage = 0;
+        }
         if (mob.Stamina < mob.MaxStamina) mob.Stamina = Math.Min(mob.MaxStamina, mob.Stamina + 2 + (mob.Aggroed ? mob.Level / 10 : mob.MaxStamina / 10));
     }
 

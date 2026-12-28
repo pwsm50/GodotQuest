@@ -6,11 +6,11 @@ using System.Text.Json;
 namespace CampCheck.Net;
 
 /// <summary>
-/// The page where the host opens and closes expansions, in a browser on the server's own computer. It listens on the loopback address
+/// The page where the host opens and closes expansions and decides about player killing, in a browser on the server's own computer. It listens on the loopback address
 /// only, so nobody else in the network can reach it. A page of another site that the host has open cannot use it either: requests must
 /// be addressed to this computer, and changes must come from the page itself.
 /// </summary>
-internal sealed class HostPage(Func<string> state, Action<int> choose) : IDisposable
+internal sealed class HostPage(Func<string> state, Action<int> choose, Action<int>? allow = null) : IDisposable
 {
     private const int MostTries = 20, MostBytes = 16384, Seconds = 5;
     private readonly CancellationTokenSource _end = new();
@@ -94,11 +94,17 @@ internal sealed class HostPage(Func<string> state, Action<int> choose) : IDispos
         {
             case ["GET", "/", _]: return ("200 OK", "text/html", Page.Value);
             case ["GET", "/state", _]: return ("200 OK", "application/json", state());
-            case ["POST", "/open", _]:
+            case ["POST", "/open" or "/killing", _]:
                 if (!origin.Equals("http://" + host, StringComparison.OrdinalIgnoreCase)) return ("403 Forbidden", plain, "Use the page itself.");
                 int open;
                 try { open = JsonSerializer.Deserialize<int>(body); }
                 catch (JsonException) { return ("400 Bad Request", plain, "That is not a number."); }
+                if (request.Contains(" /killing "))
+                {
+                    if (allow == null || open < 0 || open >= GameServer.KillingWords.Length) return ("400 Bad Request", plain, "There is no such rule.");
+                    allow(open);
+                    return ("200 OK", "application/json", state());
+                }
                 if (open != Game.Content.Expansions.Clean(open)) return ("400 Bad Request", plain, "There is no such expansion.");
                 choose(open);
                 return ("200 OK", "application/json", state());

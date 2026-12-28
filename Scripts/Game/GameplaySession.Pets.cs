@@ -73,6 +73,15 @@ public partial class GameplaySession
             body.Npc.Pose = AvatarAnimState.Death;
             if (Target == body.Npc) SelectTarget(null);
         };
+        engine.PetCalled += pet =>
+        {
+            if (_pets.FirstOrDefault(p => p.Pet == pet) is not { } body) return;
+            Place(body.Npc, OnGround(PetPost(engine, body.Slot)));
+            Stand(pet, body.Npc);
+            body.Post = null;
+            (body.Steering.Holding, body.Steering.Falling, body.Steering.Crumb) = (false, false, -1);
+        };
+        engine.PetResized += ResizePet;
         engine.PetSummoned += (mob, pet) => { if (BodyOf(pet) is { } npc) { Place(npc, new Vector3(mob.X, mob.Y, mob.Z)); Stand(pet, npc); } };
     }
 
@@ -84,7 +93,7 @@ public partial class GameplaySession
         for (int i = _pets.Count - 1; i >= 0; i--)
         {
             var body = _pets[i];
-            if (body.Killed ? (body.Lies -= dt) > 0f : body.Owner.Pet == body.Pet || body.Owner.Servants.Contains(body.Pet)) continue;
+            if (body.Killed ? (body.Lies -= dt) > 0f : body.Owner.Pet == body.Pet || body.Owner.Familiar == body.Pet || body.Owner.Servants.Contains(body.Pet)) continue;
             _pets.RemoveAt(i);
             Dismiss(body);
         }
@@ -96,7 +105,7 @@ public partial class GameplaySession
     {
         if (!owner.Player.IsAlive) return;
         if (owner.Pet is { IsAlive: true } main && BodyOf(main) == null) Embody(main, owner, MainPet);
-        foreach (var servant in owner.Servants)
+        foreach (var servant in owner.Familiar is { } familiar ? owner.Servants.Append(familiar) : owner.Servants)
             if (BodyOf(servant) == null) Embody(servant, owner, (byte)Enumerable.Range(1, 254).First(n => _pets.All(p => p.Owner != owner || p.Slot != n)));
     }
 
@@ -135,6 +144,19 @@ public partial class GameplaySession
         if (body.Pet.Creature != null) return;
         if (Target == body.Npc) SelectTarget(null);
         Actors.RemoveTestPlayer(body.Npc.Id);
+    }
+
+    /// <summary>Twice smaller or bigger than usual at most, as EverQuest had it.</summary>
+    private void ResizePet(PetState pet, int percent)
+    {
+        if (pet.Creature != null || BodyOf(pet) is not { } npc) { ShowMessage("Your spell did not take hold."); return; }
+        float usual = PetState.Kin(pet.Type)?.Size is > 0f and var size ? size : EqRaceHeights.HeightMetersForRace(npc.Def.ModelCode, npc.Def.Name) / .3048f, part = percent / 100f, most = part * part;
+        float next = npc.Def.HeightFeet * part, last = usual * most;
+        next = part < 1f ? Math.Max(next, last) : Math.Min(next, last);
+        if (Math.Abs(next - npc.Def.HeightFeet) < .01f) { ShowMessage($"{pet.Name} cannot get any {(part < 1f ? "smaller" : "bigger")}."); return; }
+        pet.Height = npc.Def.HeightFeet = next;
+        pet.BodyRadius = BodyRadius(npc.Def);
+        Actors.ReplaceActor(npc);
     }
 
     private static void Stand(PetState pet, SpawnedNpc npc) => pet.Stand(npc.WorldX, npc.WorldY, npc.WorldZ);
@@ -189,18 +211,22 @@ public partial class GameplaySession
     /// <summary>Whether this game moves the creature, because somebody here holds it by a charm.</summary>
     private bool ServesHere(SpawnedNpc npc) => _pets.Count > 0 && _pets.Any(p => p.Npc == npc);
 
+    /// <summary>The pet that speaks for the player, because Voice Graft lends it their voice.</summary>
+    private PetState? VoicePet => Combat.Pet is { IsAlive: true } pet && pet.Shown.Any(e => e.LendsVoice) ? pet : null;
+    private string SpeakerName => VoicePet?.Name ?? Character.Name;
+
     // ------------------------------------------------------------------------------------------------ orders
 
     private const string PetHelp = "Use /pet attack, kill <name>, back off, follow, guard, sit, taunt [on|off], hold [on|off], feign, health, target, leader or get lost.";
 
     /// <summary>Whose pet this is, for the spells that friends cast on it.</summary>
     private CombatEngine? MasterOf(SpawnedNpc? npc)
-        => PetAt(npc) is { } known ? known.Owner : OwnerOfFar(npc) is var far and not 0 && _peers.TryGetValue(far, out var peer) ? FriendOf(far, peer) : null;
+        => PetAt(npc) is { } known ? known.Owner.Pet == known.Pet ? known.Owner : null : OwnerOfFar(npc) is var far and not 0 && _peers.TryGetValue(far, out var peer) ? FriendOf(far, peer) : null;
 
     /// <summary>Hands what is under the pointer to the player's own pet.</summary>
     internal bool GiveToPet(SpawnedNpc npc)
     {
-        if (Sheet.CarriedId is not { } carried || PetAt(npc) is not { } known || known.Owner != Combat || ItemDatabase.Get(carried) is not { } item) return false;
+        if (Sheet.CarriedId is not { } carried || PetAt(npc) is not { } known || known.Pet != Combat.Pet || ItemDatabase.Get(carried) is not { } item) return false;
         if (!InTalkRange(npc)) ShowMessage($"Move closer to {npc.Name} first.");
         else if (Combat.WhyNotGive(item) is { } why) ShowMessage(why);
         else

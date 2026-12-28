@@ -9,7 +9,7 @@ namespace CampCheck.UI;
 internal partial class ChatUI
 {
     private static readonly string[] Commands = (
-        "help ? kill give bot summonmob summongroup summonraid invite kick leave groupcreate raidcreate raidinvite raidkick groupleader raiddisband raidloot trade trader bazaar duel follow split inspect friend ignore reply r autorun surrender consent guild guildlist guildevents guildrank guildcreate guildinvite guildremove guildleave guildpromote guilddemote guildleader guildmotd guildstatus guilddelete raid rs loot lootrules macros macro stopmacro moblog logmob moblogclear clearmoblog logs log " +
+        "help ? kill give bot summonmob summongroup summonraid invite kick leave groupcreate raidcreate raidinvite raidkick groupleader raiddisband raidloot trade trader bazaar duel follow split inspect friend ignore reply r autorun surrender pvp consent guild guildlist guildevents guildrank guildcreate guildinvite guildremove guildleave guildpromote guilddemote guildleader guildmotd guildstatus guilddelete raid rs loot lootrules macros macro stopmacro moblog logmob moblogclear clearmoblog logs log " +
         "say s em me emote sh shout ooc auc auction g gsay group gu guildsay t tell hail h " +
         "newchat renamechat clear tar target con consider faction factions assist ass attack autoattack cast doability melody stopsong " +
         "sit stand duck book inventory map journal loc location who w time weather random ran roll camp " +
@@ -100,6 +100,7 @@ internal partial class ChatUI
         "/ignore"=>"[name] · hear nothing from somebody, again to undo",
         "/reply" or "/r"=>"message · to whoever sent you the last tell",
         "/autorun"=>"run on by yourself, on or off",
+        "/pvp"=>"who can attack you",
         "/surrender"=>"give up a duel",
         "/guild"=>"open the guild window",
         "/guildlist"=>"list the members of your guild",

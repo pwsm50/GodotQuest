@@ -123,7 +123,7 @@ public sealed partial class CombatEngine
             return $"You must be level {click.Level} to use {use.Item.Name}.";
         if (!spell.Effects.Any(e => e.Kind == 83 ? spell.Destination != null : Works.Contains(e.Kind))) return $"{spell.Name} does nothing in this game yet.";
         if ((WhyNoMount(spell) ?? WhyNoSummon(spell)) is { } hindrance) return hindrance;
-        if (spell.PetType != "" && _pet is { IsAlive: true }) return "You cannot have more than one pet at a time.";
+        if (spell.PetType != "" && _pet is { IsAlive: true }) return OnePet;
         if (spell.Has(68) && _pet is not { IsAlive: true }) return "You do not have a pet.";
         // The Manastone would rather not work than kill its owner.
         int cost = spell.DurationFormula == 0 && spell.IsSelfOnly ? spell.Effects.Where(e => e.Kind == 0).Sum(e => -e.Base) : 0;
@@ -135,11 +135,13 @@ public sealed partial class CombatEngine
     {
         0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 18, GoodwillEffect, Mounts.Summons, 20, 21, 22, 23, 24, 26, 27, 28, 29, 30, 31, 32, 33, 35, 36, 40, Destroys, 42, 46, 47, 48, 49, 50, 55, 57, 58, 59,
         63, 64, 65, 66, 68, 69, 71, 74, 77, 79, 78, 83, 85, 86, 87, 96, 97, 99, 100, 101, 110, 111, 112, 114, 115, 116, 117, 118, 121, 124, 125, 126, 127, 128, 129, 130, 131, 132, 150, 154,
-        SenseUndead, SenseSummoned, SenseAnimals, TrueNorth, FlyingEye, BindSight, Sentinel, Evacuate, ChangeSize, SummonCorpse, EndRain,
+        SenseUndead, SenseSummoned, SenseAnimals, TrueNorth, FlyingEye, BindSight, Sentinel, Evacuate, ChangeSize, SummonCorpse, EndRain, CallCompanion, LendVoice, ShowFamiliar, Fearless,
     };
 
     internal const int SenseUndead = 52, SenseSummoned = 53, SenseAnimals = 54, TrueNorth = 56, FlyingEye = 67, BindSight = 73, Sentinel = 76, CallHero = 82, Evacuate = 88,
         ChangeSize = 89, SummonCorpse = 91, EndRain = 93, Sacrifice = 95, Translocate = 104;
+    /// <summary>The effects of spells for pets, see CombatEngine.PetSpells.cs.</summary>
+    internal const int LendVoice = 75, CallCompanion = 103, ShowFamiliar = 108, Swarm = 152, Fearless = 181;
 
     /// <summary>What a spell does to the world around the character it lands on. The session sees to it.</summary>
     /// <param name="Caster">May play on another computer.</param>
@@ -283,6 +285,7 @@ public sealed partial class CombatEngine
                 case 116 when value < 0: Cure(e => e.CurseCounters > 0 && (e.CurseCounters += value) <= 0); break;
                 case 42: PlayerShadowStepped?.Invoke(); break;
                 case 68: ReclaimPet(); break;
+                case CallCompanion: CallPet(); break;
                 case 74: DoFeignDeath(); break;
                 case 101: ApplyHealing(_player.MaxHp); break;
                 case 77: CorpseSought?.Invoke(); break;

@@ -18,6 +18,8 @@ internal sealed class ServerSettings
     public bool Internet { get; set; }
     /// <summary>The last expansion that is open: 0 classic, 1 Kunark, 2 Velious, 3 Luclin, 4 Planes of Power. The host changes it on the page.</summary>
     public int Expansions { get; set; }
+    /// <summary>Whom players may attack without a duel: 0 nobody, 1 those who chose it, 2 everyone.</summary>
+    public int PlayerKilling { get; set; } = 1;
     /// <summary>A name of duckdns.org that follows the address of this home, and the password for it.</summary>
     public string DuckName { get; set; } = "";
     public string DuckToken { get; set; } = "";

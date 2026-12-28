@@ -132,6 +132,7 @@ internal sealed partial class OnlineClient : Node
     /// <summary>The server lets the player have test players. How they were asked for, and the id and name of each.</summary>
     internal event Action<ushort, IReadOnlyList<(ushort Id, string Name)>>? BotsGranted;
     internal event Action<Msg, BinaryReader>? Socialized;
+    internal event Action<Msg, BinaryReader>? Quarrelled;
     /// <summary>Something about the player's corpses.</summary>
     internal event Action<Msg, BinaryReader>? Rescued;
     /// <summary>A zone and the hour its rain ended.</summary>
@@ -347,6 +348,7 @@ internal sealed partial class OnlineClient : Node
             case Msg.ShopShelf or Msg.ShopTaken: Shopped?.Invoke(kind, r); break;
             case >= Msg.DuelAsk and <= Msg.DuelEnd: Dueled?.Invoke(kind, r); break;
             case >= Msg.Split and <= Msg.Inspected: Socialized?.Invoke(kind, r); break;
+            case >= Msg.Rivals and <= Msg.RivalFall: Quarrelled?.Invoke(kind, r); break;
             case >= Msg.GuildAsk and <= Msg.GuildWord: Guilded?.Invoke(kind, r); break;
             case >= Msg.Party and <= Msg.Aid: Partied?.Invoke(kind, r); break;
         }

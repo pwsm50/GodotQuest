@@ -83,7 +83,7 @@ public partial class GameplaySession
             case CombatEngine.Sentinel: PlaceSentinel(touch.Spell.AreaMeters); break;
             case CombatEngine.SummonCorpse: SummonCorpse(touch.Value); break;
             case CombatEngine.EndRain: EndRain(); break;
-            case CombatEngine.BindSight: LookThrough(Target); break;
+            case CombatEngine.BindSight: LookThrough(touch.Spell.TargetType == CombatEngine.PetTarget ? Combat.Pet is { } pet ? BodyOf(pet) : null : Target); break;
             case CombatEngine.FlyingEye: SendEye(); break;
         }
     }
@@ -290,7 +290,7 @@ public partial class GameplaySession
         if (_fliesEye) _world.CameraRig.Elsewhere = (_eye, true);
     }
 
-    private bool StillHere(SpawnedNpc npc) => Content.FindNpc(npc.Id) == npc || _peers.Values.Any(p => p.Actor == npc) || _bots.Any(b => b.Actor == npc);
+    private bool StillHere(SpawnedNpc npc) => Content.FindNpc(npc.Id) == npc || _peers.Values.Any(p => p.Actor == npc) || _bots.Any(b => b.Actor == npc) || PetAt(npc) != null;
 
     private void FlyEye(float dt)
     {

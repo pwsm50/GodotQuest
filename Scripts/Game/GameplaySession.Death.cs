@@ -62,12 +62,14 @@ public partial class GameplaySession
 
     private void LeaveCorpse()
     {
+        // The coin goes to a player who struck the last blow, and only creatures and accidents cost experience.
+        bool fell = FellToRival();
         Vector3 at = RestingPlace();
         RaceDef race = ClassicCharacterData.GetRace(_draft.Race);
         var corpse = new PlayerCorpse
         {
             Owner = Character.Name, Zone = _world.ZoneCode, Model = race.ModelCode(_draft.Gender), Height = race.HeightFeet, Face = (byte)_draft.FaceIndex,
-            X = at.X, Y = at.Y, Z = at.Z, Yaw = _world.Player?.FacingYaw ?? 0f, Debt = Character.OweForDeath(), Copper = Combat.CoinsCopper,
+            X = at.X, Y = at.Y, Z = at.Z, Yaw = _world.Player?.FacingYaw ?? 0f, Debt = fell ? 0 : Character.OweForDeath(), Copper = Combat.CoinsCopper,
         };
         Combat.TrySpendCoins(corpse.Copper);
         Character.LeaveBelongings(corpse);
