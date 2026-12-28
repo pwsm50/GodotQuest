@@ -34,6 +34,8 @@ internal sealed class SpawnSet
     /// <summary>What else decides whether it comes, one sentence each.</summary>
     public List<string> Rules { get; } = [];
     public SpawnEvent? Event { get; init; }
+    /// <summary>A script brings it here, so there is no respawn time and nobody takes its place.</summary>
+    public bool Scripted { get; init; }
 }
 
 /// <summary>Everything the game knows about one creature, gathered from the data that the zones are made of.</summary>
@@ -46,6 +48,8 @@ internal sealed class BestiaryPage
     public MobProfile Profile { get; init; } = null!;
     public RaidRules? Raid { get; init; }
     public List<SpawnSet> Sets { get; } = [];
+    /// <summary>Why it has no place at all, or empty.</summary>
+    public string Unplaced { get; set; } = "";
     /// <summary>What its death or its words bring.</summary>
     public List<string> Follows { get; } = [];
     public List<DropOdds> Drops { get; init; } = [];
@@ -67,7 +71,11 @@ internal static class Bestiary
     /// <summary>What the list can be narrowed by.</summary>
     internal sealed record Traits(ClassId Class, bool IsNamed, bool IsRare, bool IsRaid, bool HasQuest, bool IsMerchant, bool IsTrainer, bool IsBanker, string Loot);
 
-    private static readonly Lazy<Dictionary<string, Traits>> Known = new(() => MobCatalog.Catalog.Mobs.AsParallel().ToDictionary(m => m.Key, TraitsOf));
+    private static readonly Lazy<Dictionary<string, Traits>> Known = new(() =>
+    {
+        ScriptArrivals.ReadAll();
+        return MobCatalog.Catalog.Mobs.AsParallel().ToDictionary(m => m.Key, TraitsOf);
+    });
     internal static bool IsReady => Known.IsValueCreated;
     /// <summary>Reads all of it, which takes a moment. Not for the main thread.</summary>
     internal static void Read() => _ = Known.Value;
@@ -127,8 +135,42 @@ internal static class Bestiary
             Sells = low.IsMerchant ? MerchantStock.For(mob.Zone, low) : [], Script = QuestScripts.Find(mob.Zone, MobCatalog.Catalog.ScriptType(low), mob.Name),
         };
         page.Sets.AddRange(SetsOf(mob));
+        Scripts(page);
         Follow(page);
         return page;
+    }
+
+    // The source has places for these only in a later version of the zone than ours. docs/reference/bestiary.md
+    private static readonly HashSet<string> Later =
+    [
+        "cazicthule/48041", "eastkarana/15042", "fearplane/72000", "fearplane/72002", "fearplane/72004", "fearplane/72012", "fearplane/72090", "hateplane/76021", "hateplane/76026", "hateplane/76087",
+        "hateplane/76215", "hateplane/76346", "hateplane/76383", "highpass/5107", "oggok/49022", "qeynos2/2052", "rivervale/19052", "rivervale/19062", "steamfont/56105",
+    ];
+    private static readonly HashSet<string> Boats = ["erudnext/24056", "timorous/96075"];
+
+    /// <summary>Adds what the zone's scripts do with it, and otherwise says why it has no place.</summary>
+    private static void Scripts(BestiaryPage page)
+    {
+        var mob = page.Mob;
+        // Greater Faydark numbers its own creatures in another way than the scripts.
+        if (mob.Type is { } type && !Later.Contains(mob.Key) && !Boats.Contains(mob.Key) && ScriptArrivals.Of(mob.Zone, type.Id) is { } arrival && (arrival.Certain || page.Sets.Count == 0))
+        {
+            var self = new Occupant(mob, mob.Name, 100, 100, "");
+            var set = new SpawnSet { Scripted = true, Self = self, Occupants = [self] };
+            foreach (var (x, y, z) in arrival.Spots)
+            {
+                var def = mob.Make(new Random(1), mob.Level);
+                (def.EqX, def.EqY, def.EqZ, def.HasEqCoords) = (x, y, z, true);
+                set.Spots.Add(new(def, true, null));
+            }
+            set.Rules.AddRange(arrival.Causes.Count > 0 ? arrival.Causes : ["Part of an event in the zone."]);
+            page.Sets.Add(set);
+        }
+        if (page.Sets.Count > 0) return;
+        page.Unplaced = Later.Contains(mob.Key) ? "It has places only in a later version of this zone than the one in the game."
+            : Boats.Contains(mob.Key) ? "A boat. It has a route instead of a place."
+            : mob is { Zone: "airplane", Type.Id: < 1000 } ? "A pet that a spell summons."
+            : "Neither a place nor a script brings it. The source only has its data.";
     }
 
     /// <summary>All places of a zone, for the background of a map.</summary>
