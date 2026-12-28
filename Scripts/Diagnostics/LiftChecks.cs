@@ -173,6 +173,8 @@ internal static class LiftChecks
             var npc = game.Content.Npcs.Where(n => n.IsAlive && n.Def.Kind == NpcKind.Mob && !n.Def.IsAquatic && !n.Def.RunsWhenHurt && game.MobOf(n) is { } m && m.Owner == null && m.Raid == null)
                 .MinBy(n => At(n).DistanceSquaredTo(lift.Low))!;
             Vector3 home = At(npc);
+            // Guards leave it alone, and nothing else ends the ride early.
+            if (game.MobOf(npc) is { } hunter) hunter.DebugUnkillable = true;
             GD.Print($"LIFT      {world.ZoneCode} {lift.Id}: from {low} by {lift.Low}, {lift.Deck}, {lift.Top}, {lift.High} to {high}");
             Survey(world, lift, low);
             game.StopForTest(npc, low);
@@ -191,6 +193,8 @@ internal static class LiftChecks
             Check(rode && At(npc).DistanceTo(player.GlobalPosition) <= 4f, $"{world.ZoneCode} {lift.Id}: {npc.Name} follows the player up {lift.Rise:0.0} m in {time:0} s, {At(npc).DistanceTo(player.GlobalPosition):0.0} m away");
             // The lift moves after the creatures in a tick, so one tick of its way is right.
             Check(worst < .15f, $"{world.ZoneCode} {lift.Id}: at most {worst * 100f:0} cm off the lift's floor");
+            Check(npc.IsAlive, $"{world.ZoneCode} {lift.Id}: {npc.Name} is still alive");
+            game.MobOf(npc)!.DebugUnkillable = false;
             game.Combat.Forget(game.MobOf(npc)!);
             game.StopForTest(npc, home);
             await wait(.5f);

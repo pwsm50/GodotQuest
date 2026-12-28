@@ -827,6 +827,12 @@ public partial class GameplaySession
     internal void DropCrumb(Vector3 at)
     {
         if (_trail.Count > 0 && _trail[^1].DistanceTo(at) < TrailSpacing) return;
+        // Nobody walked up there. After a spell, for example, the old steps lead nowhere.
+        if (_trail.Count > 0 && at.Y - _trail[^1].Y > 3f && Planar(at, _trail[^1]) > 3f)
+        {
+            _trailStart += _trail.Count;
+            _trail.Clear();
+        }
         _trail.Add(at);
         if (_trail.Count <= TrailLimit) return;
         _trail.RemoveRange(0, TrailLimit / 4);
