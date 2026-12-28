@@ -1,0 +1,79 @@
+using CampCheck.Game.Content;
+using CampCheck.UI;
+using CampCheck.World;
+using Godot;
+
+namespace CampCheck.Diagnostics;
+
+/// <summary>The mark of the target on both maps. CAMP_CHECK_FEEL_ONLY=maptarget plays a Warrior and maptargetranger a Ranger in a private world, CAMP_CHECK_ONLINE_ONLY=maptarget does the same on a server.</summary>
+internal static class MapTargetChecks
+{
+    internal static async Task World(GameplaySession game, WorldSession world, Action<bool, string> check, Func<string, Task> capture)
+    {
+        var (hud, tracker, player) = (world.Hud, game.Tracker, world.Player!);
+        var (big, mini) = (hud.WorldMap.View, hud.Minimap.View);
+        async Task Frames(int n) { for (int i = 0; i < n; i++) await game.ToSignal(game.GetTree(), SceneTree.SignalName.ProcessFrame); }
+        async Task<bool> Until(Func<bool> done, double seconds = 20)
+        {
+            for (var clock = System.Diagnostics.Stopwatch.StartNew(); !done(); await Frames(1)) if (clock.Elapsed.TotalSeconds > seconds) return false;
+            return true;
+        }
+        Vector2 Spot(ZoneMapView view, SpawnedNpc npc) => view.SpotOf(new("", "", 0, default, npc.WorldX, npc.WorldY, npc.WorldZ, 0));
+
+        player.InputEnabled = false;
+        game.Character.DebugUnkillable = true;
+        check(await Until(() => big.HasMap && mini.HasMap, 60), "the maps are drawn");
+        if (!hud.WorldMapVisible) hud.ToggleWorldMap();
+        game.SelectTarget(null);
+        await Frames(5);
+        check(big.AimSpot == null && mini.AimSpot == null, "nothing is marked without a target");
+
+        // Beside a creature that walks if there is one, but not on it, so that the arrow does not cover the mark.
+        var living = game.Content.Npcs.Where(n => n is { IsAlive: true, IsPlayer: false, Unseen: false }).ToArray();
+        var from = living.ToDictionary(n => n, n => new Vector2(n.WorldX, n.WorldZ));
+        await Frames(90);
+        var mob = living.Where(n => n.IsAlive).MaxBy(n => new Vector2(n.WorldX, n.WorldZ).DistanceSquaredTo(from[n]) is > .01f and < 100 ? 1 : 0)!;
+        float x = mob.WorldX + 25, z = mob.WorldZ;
+        player.TeleportTo(new Vector3(x, world.ClosestFloor(x, z, mob.WorldY, 1e5f, mob.WorldY) + .05f, z));
+        await Frames(20);
+        bool tracks = tracker.Able;
+        if (tracks) tracker.Turn(false);
+        await Frames(20);
+        check(!tracker.CanTrack && tracker.Contacts.Count == 0, tracks ? "tracking is turned off" : "this character cannot track");
+        game.SelectTarget(mob);
+        check(await Until(() => big.AimSpot != null && mini.AimSpot != null, 5), $"{mob.Name} is marked on both maps as the target");
+        int off = 0, looked = 0;
+        var start = new Vector2(mob.WorldX, mob.WorldZ);
+        for (int i = 0; i < 180 && mob.IsAlive; i++)
+        {
+            await Frames(1);
+            foreach (var view in new[] { big, mini })
+                if (view.AimSpot is { } at) { looked++; if (at.DistanceTo(Spot(view, mob)) > 3) off++; }
+        }
+        check(looked > 100 && off == 0, $"the mark stays with it ({off} of {looked} looks beside it, {start.DistanceTo(new(mob.WorldX, mob.WorldZ)):0.0} m walked)");
+        check(!hud.WorldMap.List.IsVisibleInTree() && tracker.Contacts.Count == 0, "and nothing else is told without tracking");
+        await capture("map-target-full");
+        hud.ToggleWorldMap();
+        await Frames(5);
+        await capture("map-target-mini");
+
+        if (living.FirstOrDefault(n => n.IsAlive && n != mob && new Vector2(n.WorldX, n.WorldZ).DistanceTo(new(mob.WorldX, mob.WorldZ)) is > 5 and < 40) is { } other)
+        {
+            game.SelectTarget(other);
+            await Frames(2);
+            check(mini.AimSpot is { } at && at.DistanceTo(Spot(mini, other)) < 3, "the mark goes to the next target");
+        }
+        if (tracks)
+        {
+            tracker.Turn(true);
+            game.SelectTarget(mob);
+            check(await Until(() => tracker.Contacts.Any(c => c.Id == mob.Id), 5) && mini.AimSpot != null, "with tracking the target is marked too");
+            await Frames(10);
+            await capture("map-target-tracking");
+        }
+        game.SelectTarget(null);
+        await Frames(2);
+        check(mini.AimSpot == null, "letting go of the target takes the mark away");
+        player.InputEnabled = true;
+    }
+}

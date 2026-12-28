@@ -303,20 +303,20 @@ public partial class ActionBarUI : CanvasLayer
     {
         var id=bar.Data.Slots[slot];
         if(string.IsNullOrEmpty(id))return default;
-        bool macro=Macros?.Find(id)!=null;
+        var macro=Macros?.Find(id);
         var ability=AbilityDatabase.Get(id);
         var item=ItemOn(id);
         var order=OrderOn(id);
-        if(!macro && ability==null && item==null && order==null)return default;
+        if(macro==null && ability==null && item==null && order==null)return default;
         HideTip();
         _source=bar;
         _sourceIndex=slot;
         _releasedOutside=false;
-        var (symbol,tone)=macro ? ("book",5) : order!=null ? (order.Symbol,order.Tone) : item!=null ? CharacterSheetUI.ItemSymbol(item) : SpellBookUI.Symbol(ability!);
+        var (symbol,tone)=macro!=null ? MacroWindow.Symbol(macro) : order!=null ? (order.Symbol,order.Tone) : item!=null ? CharacterSheetUI.ItemSymbol(item) : SpellBookUI.Symbol(ability!);
         var preview=new Control {MouseFilter=Control.MouseFilterEnum.Ignore};
         Icon(preview,symbol,-32,-32,64,tone);
         bar.Buttons[slot].SetDragPreview(preview);
-        return macro || item!=null || order!=null ? id : "spell:"+id;
+        return macro!=null || item!=null || order!=null ? id : "spell:"+id;
     }
     public override void _Input(InputEvent input)
     {
@@ -391,8 +391,10 @@ public partial class ActionBarUI : CanvasLayer
             if(OrderOn(id) is {} order) { RenderOrder(b,i,order); continue; }
             if(Macros?.Find(id) is {} macro)
             {
-                b.Images[i]=Icon(button,"book",0,0,Cell,5);
-                Txt(b.Images[i]!,macro.Name[..Math.Min(3,macro.Name.Length)].ToUpperInvariant(),0,41,Cell,23,17,Gold,true,Center);
+                var (picture,color)=MacroWindow.Symbol(macro);
+                b.Images[i]=Icon(button,picture,0,0,Cell,color);
+                // Books all look the same, a picked icon speaks for itself.
+                if(GameIcons.Picked(macro.Icon)==null) Txt(b.Images[i]!,macro.Name[..Math.Min(3,macro.Name.Length)].ToUpperInvariant(),0,41,Cell,23,17,Gold,true,Center);
                 continue;
             }
             if(string.IsNullOrEmpty(id) || AbilityDatabase.Get(id) is not {} a)continue;
@@ -409,7 +411,7 @@ public partial class ActionBarUI : CanvasLayer
         string key=b==_active ? KeyBindings.Name(GameAction.Slot1+index) : "";
         if(ItemOn(id) is {} item) return DescribeItem(item,key);
         if(OrderOn(id) is {} order) return DescribeOrder(order,key);
-        if(Macros?.Find(id) is {} macro) return [new Card("book",5,macro.Name,"Macro",corner:key).Text(string.Join("\n",macro.Script.Split('\n').Take(8)))];
+        if(Macros?.Find(id) is {} macro) return [new Card(MacroWindow.Symbol(macro).Item1,MacroWindow.Symbol(macro).Item2,macro.Name,"Macro",corner:key).Text(string.Join("\n",macro.Script.Split('\n').Take(8)))];
         return !string.IsNullOrEmpty(id) && AbilityDatabase.Get(id) is {} a ? AbilityCards.For(_character,a,key) : [];
     }
     private void Activate(Bar bar,int i)

@@ -10,7 +10,7 @@ namespace CampCheck.Converter;
 /// Copies the spell, spell gem and item icon sheets out of an EverQuest install as PNG files.
 /// The install is only read. Like every other EverQuest asset the result stays on this computer.
 /// </summary>
-internal static class IconExtractor
+internal static partial class IconExtractor
 {
     private const string DefaultFolder = @"C:\Users\Public\Daybreak Game Company\Installed Games\EverQuest Legends";
 
@@ -25,6 +25,7 @@ internal static class IconExtractor
         File.Delete(index);
 
         var counts = new Dictionary<string, int>();
+        var found = new List<string>();
         foreach (var set in IconSheets.All)
         {
             var sheets = Directory.EnumerateFiles(ui)
@@ -40,9 +41,11 @@ internal static class IconExtractor
                 File.WriteAllBytes(Path.Combine(target, set.FileName(sheet.number)), EncodePng(width, height, rgba));
             });
             counts[set.Name] = sheets.Count;
+            found.AddRange(sheets.Select(s => s.path));
             Console.WriteLine($"  {set.Name}: {sheets.Count} sheets, {sheets.Count * set.PerSheet} icon cells of {set.Cell}x{set.Cell}");
             if (sheets.Count == 0) throw new InvalidDataException($"No {set.Source} sheets in {ui}.");
         }
+        MoreIcons(ui, target, found);
         File.WriteAllText(index, JsonSerializer.Serialize(new { source = ui, sheets = counts }, new JsonSerializerOptions { WriteIndented = true }));
         Console.WriteLine($"Icons written to {target}");
         return 0;

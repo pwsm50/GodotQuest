@@ -355,6 +355,12 @@ internal static class OnlineChecks
                 Check(true, "after a lost connection the tombstone is back");
                 return failures == 0;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "maptarget")
+            {
+                await Until(() => game.HasCreatures, "the server's creatures", 30);
+                await MapTargetChecks.World(game, app.World!, Check, name => Picture(name, .4));
+                return failures == 0;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "waypoint")
             {
                 await WaypointChecks.World(game, app.World, Check, name => Picture(name, .4));
@@ -482,6 +488,11 @@ internal static class OnlineChecks
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "chat")
             {
                 await ChannelChecks.Online(app, friend, Check, Until, Wait, Picture);
+                return failures == 0;
+            }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "macros")
+            {
+                await MacroIconChecks.Run(game, Check, Wait, name => Picture(name, .3));
                 return failures == 0;
             }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "fellows")
