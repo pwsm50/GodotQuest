@@ -169,7 +169,13 @@ public partial class CharacterSheetUI
     private string Refusal(DraggedItem item,InventoryItem to)=>
         _character.Inventory.LeavesOwner(to) && ItemDatabase.Get(item.Id) is {IsNoDrop:true} bound ?
             $"{bound.Name} is No Drop and cannot be {(_character.Inventory.InOffer(to) ? "traded" : "shared")}."
-        : !Inventory.Takes(to,item.Id) ? $"{ItemDatabase.Get(item.Id)!.Name} is too large for {ItemDatabase.Get(to.Id)!.Name}." : NotThere;
+        : _character.Inventory.IsInner(to) ? InnerBag
+        : !Inventory.Takes(to,item.Id) ? $"{ItemDatabase.Get(item.Id)!.Name} is too large for {ItemDatabase.Get(to.Id)!.Name}."
+        : ItemDatabase.Get(item.Id) is {BagSlots:>0} bag && (to.Id!="" || _character.Inventory.InOffer(to)) ?
+            to.Id!="" ? $"Only an empty bag goes into another one. Empty the {bag.Name} first." : $"The {bag.Name} has a filled bag in it. Take that one out first."
+        : NotThere;
+
+    private const string InnerBag="A bag inside another bag stays closed. Take it out first.";
 
     /// <summary>A right-click opens a bag, or the window of an item.</summary>
     internal static bool TakesRightClick(ItemCell cell)=>
@@ -189,7 +195,7 @@ public partial class CharacterSheetUI
         if(ItemDatabase.Get(id) is not {} item) return;
         if(item.BagSlots>0)
         {
-            if(_character.Inventory.Root.Contents().FirstOrDefault(s=>s.Id==id) is {} bag) ToggleBag(bag);
+            if((_character.Inventory.Root.Slots.OfType<InventoryItem>().Concat(_character.Inventory.Root.Contents())).FirstOrDefault(s=>s.Id==id) is {} bag) ToggleBag(bag);
             else Notice?.Invoke($"You have no {item.Name}.");
         }
         else if(ItemUse.Find(_character,id) is {} use) Use(use);
@@ -503,6 +509,8 @@ public partial class CharacterSheetUI
     {
         HideItem();
         if(_bags.Find(b=>b.Container==container) is {} open) { open.Close(); return; }
+        if(_character.Inventory.IsInner(container)) { Notice?.Invoke(InnerBag); return; }
+        bool isNew=container.Window==null;
         container.Window??=new(){X=Math.Min(.5f+_bags.Count%4*.1f,1),Y=.35f+_bags.Count/4%3*.2f};
         var window=new BagWindow(this,container);
         window.Closed+=()=>{
@@ -513,7 +521,17 @@ public partial class CharacterSheetUI
         _bags.Add(window);
         // A sibling, so that closing the character sheet leaves it open.
         GetParent().AddChild(window);
+        if(isNew) window.FindPlace(_bags.Where(b=>b!=window).Select(b=>b.Area));
         UpdateBag();
+    }
+
+    /// <summary>Opens every bag in the inventory, or closes them when all are open. Those of the bank are left alone.</summary>
+    internal void ToggleAllBags()
+    {
+        var all=_character.Inventory.Root.Slots.OfType<InventoryItem>().Where(b=>b.Slots.Length>0).ToList();
+        if(all.Count==0) { Notice?.Invoke("You have no bags."); return; }
+        var closed=all.Where(b=>!_bags.Exists(w=>w.Container==b)).ToList();
+        foreach(var bag in closed.Count>0 ? closed : all) ToggleBag(bag);
     }
 
     internal bool IsCarried(ItemCell cell)=>_source==cell.Bag && _index==cell.Index;
@@ -529,7 +547,7 @@ public partial class CharacterSheetUI
         _waiting.Text=extra>0 ? $"{extra} items waiting for space" : "";
         foreach(var cell in _cells) cell.Update(IsCarried(cell));
         foreach(var window in _bags.ToArray())
-            if(_character.Inventory.Holds(window.Container)) window.UpdateCells();
+            if(_character.Inventory.Holds(window.Container) && !_character.Inventory.IsInner(window.Container)) window.UpdateCells();
             else window.Close();
     }
 }

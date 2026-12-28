@@ -58,6 +58,8 @@ internal sealed class ZoneWalls
 
     private Piece[] _pieces;
     private Vector4[] _fires = [];
+    /// <summary>Kept between calls of <see cref="Near"/>, which only the main thread makes, so that they leave nothing to clean up.</summary>
+    private readonly HashSet<(Vector3, Vector3)> _known = new();
 
     internal int Count => _pieces.Length;
     internal Aabb BoxOf(int piece) => _pieces[piece].Box;
@@ -108,7 +110,7 @@ internal sealed class ZoneWalls
     internal void Near(Aabb around, List<Vector3> into)
     {
         Vector3 from = around.Position, to = around.End;
-        var known = new HashSet<(Vector3, Vector3)>();
+        _known.Clear();
         foreach (var (points, corners, box, tiles) in _pieces)
         {
             Vector3 most = box.End;
@@ -127,7 +129,7 @@ internal sealed class ZoneWalls
                 float size = way.Length();
                 if (size < 1e-9f || way.Y < -.3f * size) continue;
                 // Some surfaces are there twice, and large ones touch several tiles.
-                if (!known.Add((a + b + c, way))) continue;
+                if (!_known.Add((a + b + c, way))) continue;
                 into.Add(a);
                 into.Add(b);
                 into.Add(c);

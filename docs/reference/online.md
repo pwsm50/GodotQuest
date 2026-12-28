@@ -87,7 +87,7 @@ Following, sharing coin, inspecting, friends and ignored players: [social](socia
 ## Trading
 
 - Click a player and choose Trade in the menu of the target frame, type `/trade`, or pick up an item and click the player with it. They must be within 10 m.
-- Up to eight things and money. A bag goes with everything in it. No Drop items stay.
+- Up to eight things and money. A bag goes with everything in it, unless that is a filled bag. No Drop items stay.
 - It is done when both have accepted what lies there. Any change means that both have to accept again.
 - Closing the window, walking away, logging out or dying ends the trade, and everybody keeps what they had.
 
@@ -167,7 +167,7 @@ A player's computer keeps `online.json` (addresses, account names and certificat
 
 ## Checks
 
-`CAMP_CHECK_ONLINE_ONLY=1` with `--self-test` starts a server of its own and plays through all of the above with a second player, in temporary folders. `CAMP_CHECK_ONLINE_PICTURES=1` also saves pictures. `guilds`, `duels`, `social`, `killing`, `pets`, `boats` (waits for a real sailing, up to 20 minutes), `rowing` (two players and a small boat), `bots`, `bazaar` ([stalls](bazaar.md)), `epics` ([weapons](epic-weapons.md)), `spells`, `banish` (Nagafen, needs his lair), `sitting`, `recovery`, `fainting`, `helmet` or `delete` instead of `1` runs only that part, and several may run at the same time.
+`CAMP_CHECK_ONLINE_ONLY=1` with `--self-test` starts a server of its own and plays through all of the above with a second player, in temporary folders. `CAMP_CHECK_ONLINE_PICTURES=1` also saves pictures. `guilds`, `duels`, `social`, `killing`, `pets`, `boats` (waits for a real sailing, up to 20 minutes), `rowing` (two players and a small boat), `bots`, `bazaar` ([stalls](bazaar.md)), `epics` ([weapons](epic-weapons.md)), `spells`, `banish` (Nagafen, needs his lair), `sitting`, `recovery`, `fainting`, `helmet`, `macros` or `delete` instead of `1` runs only that part, and several may run at the same time.
 
 `tools/dev/stress.py` lets a server and several real games play for hours. The players fight, trade, drop, loot, bank, cast, group, travel and lose their connection at random (`Scripts/Diagnostics/StressPlayer.cs`). Now and then the server or a game is killed, as in a power cut. After every round it compares each character on the server with what the game had, and counts items that are only ever handed on, so none may vanish or double. `load.csv` shows memory, processor time and the longest pause for every minute. Plan about 1.5 GB of memory for each player. `--net 60,2` plays over a poor connection: 60 ms each way, and 2 of 100 packets lost.
 

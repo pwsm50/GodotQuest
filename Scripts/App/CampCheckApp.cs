@@ -745,6 +745,18 @@ public abstract partial class CampCheckApp : Node3D
                 catch (Exception e) { GD.Print("ICONS failed "+e); Leave(1); }
                 return;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_MACROICONS_ONLY") == "1")
+            {
+                await StartWorldAsync(opts,false,CreateDefaultDraft(ClassId.Bard),"gfaydark",null,"Macro icon checks");
+                if (_session?.Gameplay is not {} macroGame) { Leave(1); return; }
+                bool shown = !DisplayServer.GetName().Equals("headless",StringComparison.OrdinalIgnoreCase);
+                int wrong = 0;
+                void Check(bool ok,string what) { GD.Print($"MACRO ICONS {(ok ? "ok" : "FAILED")}: {what}"); if (!ok) wrong++; }
+                async Task Wait(double seconds) => await ToSignal(GetTree().CreateTimer(seconds),SceneTreeTimer.SignalName.Timeout);
+                try { await MacroIconChecks.Run(macroGame,Check,Wait,name => shown ? CaptureAsync(name) : Task.CompletedTask); GD.Print($"MACRO ICONS done, {wrong} failures"); Leave(wrong==0 ? 0 : 1); }
+                catch (Exception e) { GD.Print("MACRO ICONS failed "+e); Leave(1); }
+                return;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_MELODY_ONLY") == "1")
             {
                 await StartWorldAsync(opts,false,CreateDefaultDraft(ClassId.Bard),"gfaydark",null,"Melody checks");
@@ -1054,15 +1066,22 @@ public abstract partial class CampCheckApp : Node3D
             string feel = OS.GetEnvironment("CAMP_CHECK_FEEL_ONLY");
             if (feel.StartsWith("map"))
             {
-                // map plays a Ranger, mapplain a Warrior, mapwaypoint sets waypoints, maptime measures.
+                // map plays a Ranger, mapplain a Warrior, mapwaypoint sets waypoints, maptarget targets creatures as a Warrior and maptargetranger as a Ranger, maptime measures.
                 CharacterSave.TestFolder ??= Path.Combine(Path.GetTempPath(), "camp-check-maps", Guid.NewGuid().ToString("N"));
-                await StartWorldAsync(opts,false,CreateDefaultDraft(feel=="mapplain" ? ClassId.Warrior : ClassId.Ranger),opts.Zone ?? "gfaydark",null,"Map checks");
+                await StartWorldAsync(opts,false,CreateDefaultDraft(feel is "mapplain" or "maptarget" ? ClassId.Warrior : ClassId.Ranger),opts.Zone ?? "gfaydark",null,"Map checks");
                 if (_session?.Gameplay is not {} mapGame) { Leave(1); return; }
                 if (feel=="maptombstone")
                 {
                     int wrongs=0;
                     try { await TombstoneChecks.World(mapGame,_session,(ok,what)=>{ GD.Print($"TOMBSTONE {(ok ? "ok  " : "FAIL")} {what}"); if(!ok) wrongs++; },name=>DisplayServer.GetName()=="headless" ? Task.CompletedTask : CaptureAsync(name,.3)); Leave(wrongs==0 ? 0 : 1); }
                     catch (Exception e) { GD.Print("TOMBSTONE failed "+e); Leave(1); }
+                    return;
+                }
+                if (feel is "maptarget" or "maptargetranger")
+                {
+                    int wrongs=0;
+                    try { await MapTargetChecks.World(mapGame,_session,(ok,what)=>{ GD.Print($"MAPTARGET {(ok ? "ok  " : "FAIL")} {what}"); if(!ok) wrongs++; },name=>DisplayServer.GetName()=="headless" ? Task.CompletedTask : CaptureAsync(name,.3)); Leave(wrongs==0 ? 0 : 1); }
+                    catch (Exception e) { GD.Print("MAPTARGET failed "+e); Leave(1); }
                     return;
                 }
                 if (feel=="mapwaypoint")

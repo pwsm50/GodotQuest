@@ -31,6 +31,7 @@ public partial class GameplaySession
         _world.Hud.SetTracker(_tracker);
         _world.Hud.SetWaypoint(_waypoint);
         _world.Hud.SetTombstones(Tombstones);
+        _world.Hud.SetTarget(() => Target);
         Graves.Appeared += (_, _) => _tombstonesStale = true;
         Graves.Vanished += _ => _tombstonesStale = true;
         _world.Hud.WaypointPicked += SetWaypoint;

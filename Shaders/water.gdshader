@@ -33,9 +33,20 @@ float scene_distance(vec2 uv, mat4 inv_projection) {
 	return length(p.xyz / p.w);
 }
 
+vec4 beyond(vec2 border, float away, mat4 inv_projection) {
+	float solid = 0.0;
+	for (int i = -2; i <= 2; i++) {
+		vec2 uv = clamp(border + vec2(float(i)) * vec2(0.03, 0.05) * (abs(border - 0.5).x > 0.499 ? vec2(0.0, 1.0) : vec2(1.0, 0.0)), vec2(0.001), vec2(0.999));
+		// Only what stands farther than the ray has come. Anything nearer lies in front of it.
+		solid += textureLod(depth_tex, uv, 0.0).r > 0.0 && scene_distance(uv, inv_projection) > away * 0.7 ? 0.2 : 0.0;
+	}
+	return vec4(textureLod(screen_tex, clamp(border, vec2(0.02), vec2(0.98)), 4.0).rgb, solid);
+}
+
 // What the picture shows where a ray from the surface meets something, and how sure that is. Only what is on the screen can be mirrored.
 vec4 mirrored(vec3 from, vec3 way, mat4 projection, mat4 inv_projection, float start) {
 	if (way.z > 0.2) return vec4(0.0);
+	float ahead = 1.0 - smoothstep(-0.2, 0.2, way.z);
 	float reach = 0.0;
 	float stride = 0.35 + length(from) * 0.012;
 	float last = 0.0;
@@ -47,7 +58,8 @@ vec4 mirrored(vec3 from, vec3 way, mat4 projection, mat4 inv_projection, float s
 		vec4 clip = projection * vec4(at, 1.0);
 		if (clip.w <= 0.0) return vec4(0.0);
 		vec2 uv = clip.xy / clip.w * 0.5 + 0.5;
-		if (any(lessThan(uv, vec2(0.0))) || any(greaterThan(uv, vec2(1.0)))) return vec4(0.0);
+		// Out of the picture: what is at its border goes on beyond it, blurred, unless that is the sky.
+		if (any(lessThan(uv, vec2(0.0))) || any(greaterThan(uv, vec2(1.0)))) return beyond(clamp(uv, vec2(0.0), vec2(1.0)), length(at), inv_projection) * vec4(vec3(1.0), ahead);
 		float behind = length(at) - scene_distance(uv, inv_projection);
 		if (behind <= 0.0) continue;
 		// Passed behind something thin in the foreground, not into it.
@@ -60,8 +72,8 @@ vec4 mirrored(vec3 from, vec3 way, mat4 projection, mat4 inv_projection, float s
 			uv = clip.xy / clip.w * 0.5 + 0.5;
 			if (length(at) > scene_distance(uv, inv_projection)) high = middle; else low = middle;
 		}
-		vec2 rim = smoothstep(vec2(0.0), vec2(0.10), uv) * smoothstep(vec2(0.0), vec2(0.10), 1.0 - uv);
-		return vec4(textureLod(screen_tex, uv, 0.0).rgb, rim.x * rim.y * (1.0 - smoothstep(-0.2, 0.2, way.z)));
+		vec2 rim = smoothstep(vec2(0.0), vec2(0.12), uv) * smoothstep(vec2(0.0), vec2(0.12), 1.0 - uv);
+		return vec4(textureLod(screen_tex, uv, mix(4.0, 0.0, rim.x * rim.y)).rgb, ahead);
 	}
 	return vec4(0.0);
 }

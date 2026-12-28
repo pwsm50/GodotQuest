@@ -298,6 +298,13 @@ internal static class DropChecks
         await Until(() => game.Dropped.Count == 2, "the second player's things", 5);
         var (chips, thread) = (game.Dropped.MinBy(d => d.Key), game.Dropped.MaxBy(d => d.Key));
         Check(thread.Value.At.DistanceTo(spot) < 10, "nonsense is not kept, and nothing lands far from who drops it");
+        // A game without that rule lays down a bag with a filled bag in it.
+        got = null;
+        var nest = new InventoryItem { Id = pouch.Id, Slots = new InventoryItem?[pouch.Slots.Length] };
+        nest.Slots[0] = pouch;
+        Lay(System.Text.Json.JsonSerializer.Serialize(nest), spot);
+        await Until(() => got != null, "the bags to come back", 5);
+        Check(game.Dropped.Count == 2 && got!.Slots[0]?.Slots[1]?.Count == 7, "a bag with a filled bag in it goes back to its owner, whole");
         // The first player has one of these already: the server hands it out, and the game puts it back.
         var lone = ItemDatabase.All.First(i => i.IsLore && !i.IsNoDrop && i.BagSlots == 0);
         friend.Tell(Msg.TakeDropped, w => w.Write(chips.Key));

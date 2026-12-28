@@ -24,7 +24,7 @@ void vertex() {
 	// How far the sun is outside the picture.
 	float outside = length(max(abs(source - 0.5) - 0.5, vec2(0.0)));
 	power = clip.w > 0.0 ? strength * (1.0 - smoothstep(0.05, 0.45, outside)) * smoothstep(-0.02, 0.06, from_dir.y) : 0.0;
-	if (power > 0.0) power *= 1.0 - 0.85 * cloud_solid(cloud_at(noise_tex, from_dir, stretch, TIME), cloud_edge(cover), from_dir.y);
+	if (power > 0.0) power *= 1.0 - 0.6 * cloud_solid(cloud_at(noise_tex, from_dir, stretch, TIME), cloud_edge(cover), from_dir.y);
 	POSITION = power > 0.001 ? vec4(VERTEX.xy * 2.0, 0.5, 1.0) : vec4(2.0, 2.0, 0.5, 1.0);
 }
 
@@ -41,8 +41,17 @@ void fragment() {
 		float part = (float(i) + start) / float(STEPS);
 		float open = step(textureLod(depth_tex, SCREEN_UV + way * part, 0.0).r, 0.0);
 		// Sky near the sun gives the most.
-		light += open * exp(-14.0 * pow(apart * (1.0 - part), 2.0)) * (0.35 + 0.65 * part);
+		light += open * exp(-20.0 * pow(apart * (1.0 - part), 2.0)) * (0.35 + 0.65 * part);
 	}
 	light /= float(STEPS);
-	ALBEDO = tint * light * near * near * power * 0.8;
+	// Lit air lies between the eye and far things only. Something close by has none before it, and the open sky is bright already.
+	float here = textureLod(depth_tex, SCREEN_UV, 0.0).r;
+	float air = 0.55;
+	if (here > 0.0) {
+		vec4 at = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, here, 1.0);
+		air = 1.0 - exp(length(at.xyz / at.w) / -35.0);
+	}
+	// Where little of the way is open the light falls off faster, which sets the rays apart from the haze around them.
+	light *= smoothstep(0.0, 0.42, light) * 2.1;
+	ALBEDO = tint * light * near * near * power * air;
 }

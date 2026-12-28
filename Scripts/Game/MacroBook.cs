@@ -3,7 +3,8 @@ using System.Text.Json;
 
 namespace CampCheck;
 
-internal sealed record GameMacro(string Id,string Name,string Script);
+/// <param name="Icon">The picture that the player picked, as GameIcons.Picked reads it. Null for the book.</param>
+internal sealed record GameMacro(string Id,string Name,string Script,string? Icon=null);
 
 // Deliberately a finite sequence of game commands. No input events, scripting or recursion.
 internal sealed class MacroBook
@@ -59,19 +60,29 @@ internal sealed class MacroBook
         Changed?.Invoke();
     }
 
-    internal GameMacro Save(string? id,string name,string script)
+    internal GameMacro Save(string? id,string name,string script,string? icon=null)
     {
         name=name.Trim();
         if(name.Length==0 || name.StartsWith('/')) throw new ArgumentException("Enter a name without a leading slash.");
         if(_items.Any(m=>m.Id!=id && m.Name.Equals(name,StringComparison.OrdinalIgnoreCase)))
             throw new ArgumentException("That name is already in use.");
         Validate(script);
-        var entry=new GameMacro(id ?? "macro:"+Guid.NewGuid().ToString("N"),name,script.Trim());
+        var entry=new GameMacro(id ?? "macro:"+Guid.NewGuid().ToString("N"),name,script.Trim(),icon);
         var items=_items.ToList();
         int index=items.FindIndex(m=>m.Id==id);
         if(index<0) items.Add(entry); else items[index]=entry;
         Commit(items);
         return entry;
+    }
+
+    /// <summary>Changes only the picture, whatever else is being edited.</summary>
+    internal void SetIcon(string id,string? icon)
+    {
+        int index=_items.FindIndex(m=>m.Id==id);
+        if(index<0 || _items[index].Icon==icon) return;
+        var items=_items.ToList();
+        items[index]=items[index] with { Icon=icon };
+        Commit(items);
     }
 
     internal void Delete(string id)

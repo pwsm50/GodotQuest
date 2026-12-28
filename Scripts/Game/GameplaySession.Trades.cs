@@ -89,8 +89,8 @@ public partial class GameplaySession
             if (_trade == number || !_reckoned) pack.CloseOffer();
             string partner = Trading.PartnerName is { Length: > 0 } known ? known : "The other player";
             Sheet.PutBack();
-            // The large ones first, while there is still room for them.
-            foreach (var item in got.OrderByDescending(i => ItemDatabase.Get(i.Id)!.Size))
+            // Filled bags need a slot of the inventory itself. Then the large ones, while there is still room for them.
+            foreach (var item in got.OrderByDescending(i => i.Contents().Any()).ThenByDescending(i => ItemDatabase.Get(i.Id)!.Size))
             {
                 Say(ChatKind.Loot, $"{partner} gives you {(item.Count > 1 ? item.Count + " " : "")}{ItemDatabase.Get(item.Id)!.Name}.");
                 pack.Receive(item);
@@ -166,7 +166,7 @@ public partial class GameplaySession
         {
             Sheet.PutBack();
             if (Trading.Theirs.SelectMany(i => i.Contents().Prepend(i)).FirstOrDefault(i => pack.Refuses(i.Id)) is { } twin) { ShowMessage(ItemDatabase.Get(twin.Id)!.AlreadyOwned); return; }
-            if (!pack.HasRoom(Trading.Theirs.Select(i => i.Id))) { ShowMessage("You have no room for what you would get."); return; }
+            if (!pack.HasRoom(Trading.Theirs.ToList())) { ShowMessage("You have no room for what you would get."); return; }
             pack.Sealed = true;
             // The other one may accept in the same moment, so the server first gets the character with these things set aside.
             if (SaveFirst?.Invoke() != true) { pack.Sealed = false; return; }

@@ -71,6 +71,35 @@ internal static class GameIcons
         _root=assetsRoot;
         Sheets.Clear();
         Kinds.Clear();
+        _more=null;
+    }
+
+    private static MoreIconSet? _more;
+    /// <summary>The pictures beside the sheets and which cells of the sheets are worth showing. Empty when they were not extracted yet.</summary>
+    internal static MoreIconSet More
+    {
+        get
+        {
+            if(_more!=null) return _more;
+            try { _more=JsonSerializer.Deserialize<MoreIconSet>(File.ReadAllText(Path.Combine(MoreRoot,MoreIconSet.IndexFile))); }
+            catch(Exception e) when(e is IOException or JsonException or UnauthorizedAccessException) { }
+            return _more??=new();
+        }
+    }
+    private static string MoreRoot=>Path.Combine(AssetsRoot,IconSheets.Folder,MoreIconSet.Folder);
+    private static bool IsMore(string group)=>Array.IndexOf(MoreIconSet.Groups,group)>=0;
+
+    internal const string DrawnKind="drawn/";
+    /// <summary>
+    /// What Folio.Icon needs for an icon that a player picked: "spells/12", "items/590", "creatures/emperor_crush", or
+    /// "drawn/flame/2" with its color. Null when there is none, or when this computer doesn't have the picture.
+    /// </summary>
+    internal static (string Symbol,int Tone)? Picked(string? icon)
+    {
+        if(string.IsNullOrEmpty(icon)) return null;
+        if(!icon.StartsWith(DrawnKind,StringComparison.Ordinal)) return Known(icon) is {} kind ? (kind,0) : null;
+        var parts=icon.Split('/');
+        return parts.Length==3 && Folio.Drawings.ContainsKey(parts[1]) && int.TryParse(parts[2],out int tone) && tone is >=0 and <Folio.Tones ? (parts[1],tone) : null;
     }
 
     /// <summary>Icons picked by hand in debug mode. They win over the table.</summary>
@@ -108,6 +137,8 @@ internal static class GameIcons
     {
         if(Kinds.TryGetValue(kind,out var found)) return found;
         var parts=kind.Split('/');
+        if(parts.Length==2 && IsMore(parts[0]))
+            return Kinds[kind]=parts[1].Length>0 && parts[1].All(c=>char.IsAsciiLetterOrDigit(c) || c=='_') && File.Exists(Path.Combine(MoreRoot,parts[0],parts[1]+".png")) ? kind : null;
         var set=parts.Length==2 ? IconSheets.All.FirstOrDefault(s=>s.Name==parts[0]) : null;
         bool shown=set!=null && int.TryParse(parts[1],out int icon) && icon>=set.First && Sheet(set,set.Locate(icon).Sheet)!=null;
         return Kinds[kind]=shown ? kind : null;
@@ -118,15 +149,31 @@ internal static class GameIcons
     {
         string file=set.FileName(number);
         if(Sheets.TryGetValue(file,out var sheet)) return sheet;
-        string path=Path.Combine(AssetsRoot,IconSheets.Folder,file);
-        sheet=File.Exists(path) ? Image.LoadFromFile(path) : null;
-        return Sheets[file]=sheet==null || sheet.IsEmpty() ? null : sheet;
+        return Sheets[file]=Load(Path.Combine(AssetsRoot,IconSheets.Folder,file));
     }
+
+    /// <summary>How many sheets of a family were extracted.</summary>
+    internal static int SheetCount(IconSet set)
+    {
+        int count=0;
+        while(File.Exists(Path.Combine(AssetsRoot,IconSheets.Folder,set.FileName(count+1)))) count++;
+        return count;
+    }
+
+    private static Image? Load(string path)
+    {
+        var image=File.Exists(path) ? Image.LoadFromFile(path) : null;
+        return image==null || image.IsEmpty() ? null : image;
+    }
+    /// <summary>The same without keeping it, for looking through all of them. Any thread may call this.</summary>
+    internal static Image? LoadSheet(IconSet set,int number)=>Load(Path.Combine(AssetsRoot,IconSheets.Folder,set.FileName(number)));
+    internal static Image? LoadMore(string group,string name)=>Load(Path.Combine(MoreRoot,group,name+".png"));
 
     /// <summary>The bare icon at its original size.</summary>
     internal static Image Cut(string kind)
     {
         var parts=kind.Split('/');
+        if(IsMore(parts[0])) return LoadMore(parts[0],parts[1]) ?? Image.CreateEmpty(8,8,false,Image.Format.Rgba8);
         var set=kind.StartsWith(SlotKind) ? IconSheets.Items : IconSheets.All.First(s=>s.Name==parts[0]);
         var (number,x,y)=set.Locate(int.Parse(parts[1]));
         return Sheet(set,number)!.GetRegion(new Rect2I(x,y,set.Cell,set.Cell));
@@ -135,7 +182,7 @@ internal static class GameIcons
     /// <summary>A spell fills its rounded tile. An item is a cut-out and lies on a dark one.</summary>
     internal static Texture2D Texture(string kind)
     {
-        bool empty=kind.StartsWith(SlotKind), item=empty || kind.StartsWith(IconSheets.Items.Name+"/");
+        bool empty=kind.StartsWith(SlotKind), item=empty || kind.StartsWith(IconSheets.Items.Name+"/") || kind.StartsWith("crests/") || kind.StartsWith("symbols/");
         var icon=Cut(kind);
         icon.Convert(Image.Format.Rgba8);
         if(empty) Grey(icon);
@@ -144,6 +191,14 @@ internal static class GameIcons
         icon.Resize(scale-inset*2,scale-inset*2,Image.Interpolation.Bilinear);
         var tile=Shape($"""<rect x="1" y="1" width="106" height="106" rx="21" fill="{(empty ? "#1f252c" : "url(#back)")}"/>""");
         if(item) tile.BlendRect(icon,new Rect2I(0,0,icon.GetWidth(),icon.GetHeight()),new Vector2I(inset,inset));
+        else if(IsMore(kind.Split('/')[0]))
+        {
+            // Its corners may be see-through, and the tile shows there.
+            using var full=Image.CreateEmpty(scale,scale,false,Image.Format.Rgba8);
+            full.Fill(new Color("0c0d13"));
+            full.BlendRect(icon,new Rect2I(0,0,scale,scale),Vector2I.Zero);
+            tile.BlitRectMask(full,tile,new Rect2I(0,0,scale,scale),Vector2I.Zero);
+        }
         else tile.BlitRectMask(icon,tile,new Rect2I(0,0,scale,scale),Vector2I.Zero);
         var edge=Shape($"""<rect x="1.5" y="1.5" width="105" height="105" rx="20.5" fill="none" stroke="#{(empty ? "3a434d" : item ? "6d6047" : "3a2f1f")}" stroke-width="3"/>""");
         tile.BlendRect(edge,new Rect2I(0,0,scale,scale),Vector2I.Zero);

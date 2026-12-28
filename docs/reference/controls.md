@@ -60,6 +60,10 @@ A spell, song, skill, discipline or bought ability that has to wait is covered b
 - Code: `Scripts/UI/CooldownShade.cs`, `CombatEngine.GetCooldownShare`. Start a wait only through `CombatEngine.BeginCooldown`.
 - Test: `CAMP_CHECK_INVENTORY_ONLY=1` with `--self-test`, `CAMP_CHECK_ONLINE_ONLY=waits` on a server.
 
+## Options button
+
+The gear on the screen (`Scripts/UI/OptionsButton.cs`) opens the Escape menu at once. Target and open windows stay as they are, and an item on the pointer goes back first. It is moved, resized and hidden like the rest of the HUD. The menu never pauses the game, alone or on a server.
+
 ## Turn radius
 
 Escape, Controls, Turn Radius: how wide a circle the turn keys make while running, from 1 to 100. The start is 11. Code: `PlayerController.TurnRadiusMeters` and `TurnRate`.

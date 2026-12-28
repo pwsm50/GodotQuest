@@ -3,7 +3,7 @@
 Code: `IconExtractor.cs` (converter), `Shared/IconSheets.cs` (sheet layout), `Scripts/UI/GameIcons.cs` (game), `Scripts/Game/Content/Icons.json` (which icon belongs to what).
 
 - The converter's `--icons` reads `uifiles/default` in the EverQuest Legends install and writes PNG sheets to `<assets>\icons`. The install is only read, and no icon is stored in git.
-- `SpellsNN.tga` holds the spell icons, 6 by 6, 40 px, counted along the rows from 0. `dragitemN.dds` holds the item icons, 6 by 6, 40 px, counted down the columns from 500. `gemiconsNN.tga` holds 24 px gem icons, which are extracted but not used yet.
+- `SpellsNN.tga` holds the spell icons, 6 by 6, 40 px, counted along the rows from 0. `dragitemN.dds` holds the item icons, 6 by 6, 40 px, counted down the columns from 500. `gemiconsNN.tga` holds 24 px gem icons, which are extracted for macros only.
 - Spell icon numbers come from `spells_us.txt` in the install. The install has no item list, so item icon numbers come from the EverQuest Legends wiki.
 - `Icons.json` stores the number, the EverQuest name it came from, and how it matched: `exact` (same name), `renamed` (same thing, other wording) or `similar` (borrowed from something close).
 - [Class spells](class-spells.md) and items from the [loot tables](loot-tables.md) bring their own icon number and are not in `Icons.json`.
@@ -18,6 +18,16 @@ Code: `IconExtractor.cs` (converter), `Shared/IconSheets.cs` (sheet layout), `Sc
 - The character window and the window with another player's gear use `CharacterSheetUI.EmptySlot`. A worn item takes the place of both picture and name. Without the item sheets the slot shows the faint drawn symbol with the name.
 - They are only looks of the player's own game, so nothing about them goes over the network.
 - `CAMP_CHECK_INVENTORY_ONLY=slots` checks them, with stand-in sheets where there are none.
+
+## Icons for macros
+
+- The button beside a macro's name opens every icon of this computer (`MacroIconPicker.cs`). It shows on the hotbar, while dragging, in the tooltip and in the list. A macro without one keeps the book and its first letters. A saved macro changes at once, a new one with Save.
+- What it offers: all spell, item and gem sheets, the drawn symbols in their eight colors, and the other pictures of EverQuest's windows. `MoreIconExtractor.cs` cuts those out with `--icons` and writes one file each to `<assets>\icons\more`: portraits of creatures and pictures of places from `overseer`, races and classes, guild crests, and the signs on buttons and markers.
+- `icons\more\index.json` lists them, and which cells of the sheets hold a picture. Empty cells and exact repetitions are left out. `play.cmd` runs the converter again when this file is missing. Until then the picker shows what is there.
+- `GameMacro.Icon` keeps the choice as `spells/12`, `creatures/emperor_crush` or `drawn/flame/2` (with its color). So the names of groups, files and symbols must not change. `GameIcons.Picked` reads it, and gives nothing for an icon that this computer doesn't have.
+- The search looks through the names of what uses an icon, or the name of the picture. EverQuest's numbered icons without a use have no name.
+- Macros belong to the player's own computer, also on a server, so nothing about their icons goes over the network.
+- `CAMP_CHECK_MACROICONS_ONLY=1` with `--self-test` checks this alone, `CAMP_CHECK_ONLINE_ONLY=macros` on a server.
 
 ## Picking icons by hand
 
