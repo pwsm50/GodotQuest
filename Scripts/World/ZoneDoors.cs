@@ -17,6 +17,7 @@ public partial class ZoneDoors : Node3D
     // EverQuest's client decides these and nobody wrote them down, so they are estimates.
     private const float SpinTurnsPerSecond = .1f;
     private const float PendulumSeconds = 3f;
+    private const float FallSeconds = .25f, LieSeconds = 2f, RiseSeconds = 3f;
     private const float ViewMeters = 450f;
 
     internal sealed class Placed
@@ -33,6 +34,8 @@ public partial class ZoneDoors : Node3D
         internal bool IsMoving => Moved != (Open ? 1f : 0f);
         internal bool WaitsToBeSolid { get; set; }
         internal Aabb Bounds => Body.GlobalTransform * Model.Bounds;
+        /// <summary>A block that hangs under the ceiling and comes down on whoever walks below.</summary>
+        internal bool Falls => Def.Type == 140;
     }
 
     /// <summary>A door starts or ends its movement: sound name, the door, and whether to repeat it until the end.</summary>
@@ -46,6 +49,7 @@ public partial class ZoneDoors : Node3D
     private readonly HashSet<Placed> _busy = new();
     private readonly List<Placed> _spinning = new();
     private readonly List<Placed> _byTouch = new();
+    private readonly Dictionary<Placed, (float Depth, float Since)> _falling = new();
     private readonly float _meters;
     private CharacterBody3D? _player;
     private double _clock;
@@ -141,6 +145,28 @@ public partial class ZoneDoors : Node3D
         return door.Rest * new Transform3D(new Basis(door.Def.Type <= 102 ? Vector3.Up : Vector3.Back, turn), Vector3.Zero);
     }
 
+    internal bool IsFalling(Placed block) => _falling.ContainsKey(block);
+
+    /// <summary>The block comes down, lies there for a moment and goes up again. It passes through the player meanwhile.</summary>
+    internal void Fall(Placed block, float depth)
+    {
+        if (_falling.TryAdd(block, (depth, 0f))) block.Body.CollisionLayer = Layer(block, false);
+    }
+
+    private void MoveFalling(float dt)
+    {
+        foreach (var (block, (depth, since)) in _falling.ToArray())
+        {
+            float now = since + dt, up = now - FallSeconds - LieSeconds;
+            float down = up > 0f ? 1f - up / RiseSeconds : MathF.Min(1f, now / FallSeconds);
+            Transform3D rest = At(block, 0f);
+            block.Body.GlobalTransform = rest with { Origin = rest.Origin + Vector3.Down * depth * MathF.Max(0f, down) };
+            if (down > 0f) { _falling[block] = (depth, now); continue; }
+            _falling.Remove(block);
+            block.Body.CollisionLayer = Layer(block, true);
+        }
+    }
+
     // ---------------------------------------------------------------- opening
 
     private DoorBook Fresh()
@@ -166,6 +192,9 @@ public partial class ZoneDoors : Node3D
         Ask(door.Def.Id, false);
         return true;
     }
+
+    /// <summary>A script moves the door.</summary>
+    internal void Force(int id, bool open) => _book.Force(id, open);
 
     /// <summary>A creature walks up to the door.</summary>
     internal void OpenFor(Placed door)
@@ -217,6 +246,7 @@ public partial class ZoneDoors : Node3D
         if (_player != null && !IsInstanceValid(_player)) _player = null;
         foreach (Placed door in _spinning)
             if (_player == null || door.Rest.Origin.DistanceSquaredTo(_player.GlobalPosition) < ViewMeters * ViewMeters) door.Body.GlobalTransform = Spun(door);
+        MoveFalling(dt);
         if (Ask == null) _book.Tick(dt);
         if (_busy.Count == 0) return;
         foreach (Placed door in _busy.ToArray())

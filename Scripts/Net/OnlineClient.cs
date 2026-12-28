@@ -333,7 +333,7 @@ internal sealed partial class OnlineClient : Node
             case Msg.Bank: Banked?.Invoke(r.ReadBoolean(), r.ReadInt64(), r.ReadText()); break;
             case Msg.TradeState or Msg.TradeEnd: Traded?.Invoke(kind, r); break;
             case >= Msg.DuelAsk and <= Msg.DuelEnd: Dueled?.Invoke(kind, r); break;
-            case >= Msg.GuildAsk and <= Msg.GuildList: Guilded?.Invoke(kind, r); break;
+            case >= Msg.GuildAsk and <= Msg.GuildWord: Guilded?.Invoke(kind, r); break;
             case >= Msg.Party and <= Msg.Aid: Partied?.Invoke(kind, r); break;
         }
     }

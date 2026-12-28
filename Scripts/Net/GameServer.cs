@@ -33,6 +33,8 @@ internal sealed partial class GameServer : Node
         internal PlayerMove? Move;
         internal bool Moved;
         internal double Talked;
+        /// <summary>Their guild window is open.</summary>
+        internal bool WatchesGuild;
         internal bool Playing => Look != null && !Closing;
     }
 
@@ -105,6 +107,7 @@ internal sealed partial class GameServer : Node
         Receive();
         double now = Now;
         TickZones(delta);
+        SendGuildNews(now);
         if (now >= _nextMoves)
         {
             _nextMoves = now + MoveSeconds;
@@ -116,7 +119,7 @@ internal sealed partial class GameServer : Node
             SweepOffers();
             SweepTrades();
             SweepCalls();
-            SweepGuildOffers();
+            SweepGuilds();
             SweepDuels();
             Sweep(now);
             if (now >= _nextName) UpdateName();
@@ -264,7 +267,7 @@ internal sealed partial class GameServer : Node
                 foreach (var other in Near(guest)) Send(other, Wire.Pack(Msg.PetMoves, w => { w.Write(guest.Id); PetMove.WriteAll(w, time, moves); }), steady: false);
                 break;
             case >= Msg.DuelAsk and <= Msg.DuelEnd: HandleDuel(guest, kind, r); break;
-            case >= Msg.GuildAsk and <= Msg.GuildList: HandleGuild(guest, kind, r); break;
+            case >= Msg.GuildAsk and <= Msg.GuildWord: HandleGuild(guest, kind, r); break;
             default: throw new InvalidDataException($"Its kind {(byte)kind} is unknown.");
         }
     }
@@ -402,7 +405,11 @@ internal sealed partial class GameServer : Node
         {
             ForgetGraves(name!);
             // Somebody else may lead it now.
-            if (guild != null) Retitle(guild.Members.Select(m => m.Character));
+            if (guild != null)
+            {
+                _guildNews.Add(guild);
+                Retitle(guild.Members.Select(m => m.Character));
+            }
             Log($"{Describe(guest)} deleted the character {name}.");
         }
         Send(guest, Msg.Deleted, w => w.Write(problem ?? ""));
@@ -426,6 +433,8 @@ internal sealed partial class GameServer : Node
         (guest.Look, guest.Move) = (null, null);
         guest.Pets.Clear();
         if (quiet) return;
+        guest.WatchesGuild = false;
+        PartGuild(guest.Character);
         LeaveParties(guest.Id);
         ForgetCalls(guest.Id);
         Log($"{name} has left.");
@@ -486,7 +495,8 @@ internal sealed partial class GameServer : Node
                 break;
             case UI.ChatKind.Guild:
                 if (_store.GuildOf(from.Character) is not { } guild) { Tell([from], "You are not in a guild."); return; }
-                hear = Present(guild).Where(g => g != from);
+                if (!MayOf(guild, from.Character).HasFlag(GuildMay.Speak)) { Tell([from], "Your rank may not talk in the guild. That was not sent."); return; }
+                hear = Present(guild).Where(g => g != from && MayOf(guild, g.Character).HasFlag(GuildMay.Hear));
                 break;
             default: return;
         }

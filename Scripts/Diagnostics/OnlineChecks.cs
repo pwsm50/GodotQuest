@@ -210,7 +210,7 @@ internal static class OnlineChecks
             {
                 await Guilds(app, friend, ServerSaves, Check, Until, Wait, Picture);
                 await Deleting();
-                await Until(() => game.GuildRank == GuildRank.Leader, "the next leader", 5);
+                await Until(() => game.GuildRank == 0 && game.GuildMay == GuildMay.All, "the next leader", 5);
                 Check(!File.ReadAllText(Path.Combine(files, "guilds.json")).Contains(guest.Id), "a deleted character is out of the guild, and the next one leads it");
                 return failures == 0;
             }
@@ -1050,6 +1050,86 @@ internal static class OnlineChecks
         Check(seen is { Model: "ske", Health: 100 }, $"the friend sees the player's {seen!.Name}");
         game.Combat.DismissPet();
         await Until(() => seen is { Name: "" }, "the end of the player's pet", 5);
+
+        // Against the server's creatures.
+        await Until(() => game.HasCreatures, "the server's creatures", 30);
+        var vitals = new Dictionary<ushort, CreatureVitals>();
+        int moves = 0;
+        friend.Shared += (kind, r) =>
+        {
+            if (kind == Msg.Vitals) for (int n = r.ReadUInt16(); n > 0; n--) vitals[r.ReadUInt16()] = CreatureVitals.Read(r);
+        };
+        friend.PetsMoved += (_, _, all) => moves += all.Count;
+        var calm = game.Content.Npcs.Where(n => n.IsRemote && n.IsAlive && n.Def.Kind == NpcKind.Mob && n.Def.IsAttackable && n.Def.Level is >= 3 and <= 12 && game.MobOf(n) is { AttacksOnSight: false, Aggroed: false })
+            .OrderByDescending(n => game.Content.Npcs.Where(o => o != n && o.IsAlive).Min(o => System.Numerics.Vector3.Distance(o.WorldPosition, n.WorldPosition))).Take(3).ToList();
+        void Beside(SpawnedNpc npc, float away) => app.World!.Player!.TeleportTo(new Vector3(npc.WorldX + away, npc.WorldY + .1f, npc.WorldZ));
+        void Ask(Msg kind, SpawnedNpc npc, Action<BinaryWriter> body) => friend.Tell(kind, w => { w.Write(npc.Number); body(w); });
+
+        // The friend's pet strikes first, and the creature goes for it and not for its owner.
+        var first = calm[0];
+        Beside(first, 14);
+        walk(new Vector3(first.WorldX - 14, first.WorldY, first.WorldZ));
+        Vector3 Near(SpawnedNpc n, float away) => new(n.WorldX + away, n.WorldY, n.WorldZ);
+        await Wait(.5);
+        Pet(bones);
+        for (int i = 0; i < 3; i++) { Goes(Near(first, 1.5f)); await Wait(.1); }
+        Ask(Msg.Hit, first, w => { w.Write(1); w.Write(true); w.Write(true); });
+        await Until(() => vitals.GetValueOrDefault(first.Number) is { OnPet: true }, "the creature to turn on the pet", 5);
+        var spot = Near(first, 7);
+        for (int i = 0; i < 40; i++) { Goes(spot); await Wait(.1); }
+        Check(new Vector3(first.WorldX, first.WorldY, first.WorldZ).DistanceTo(spot) < 4f, $"the creature follows the friend's pet, {new Vector3(first.WorldX, first.WorldY, first.WorldZ).DistanceTo(spot):0.0} m away");
+        Pet(bones with { Health = 0 });
+        Pet(PetLook.None);
+        await Until(() => vitals[first.Number] is { OnPet: false }, "it to turn to the owner", 5);
+        Check(vitals[first.Number].Holder == friend.Id, "without the pet it is after its owner");
+        Ask(Msg.Hit, first, w => { w.Write(100000); w.Write(true); w.Write(false); });
+        await Until(() => !first.IsAlive, "its end", 5);
+
+        // The player's pet on a creature of the server.
+        var second = calm[1];
+        var prey = game.MobOf(second)!;
+        Beside(second, 8);
+        await Wait(.5);
+        game.Character.SetLevel(30);
+        game.Character.SetAllAbilities(true);
+        game.Character.RestoreAll();
+        call = AbilityDatabase.All.First(a => a.PetTemplateId == "spell:SumEarthR3");
+        for (int i = 0; i < 5 && game.Combat.Pet == null; i++) { game.Combat.TryUseAbility(call.Id); await Wait(call.CastTimeSeconds + 1); }
+        var own = game.Combat.Pet!;
+        int full = prey.Hp, at = own.Hp;
+        game.SelectTarget(second);
+        game.ChatInput("/pet attack");
+        await Until(() => prey.Hp < full, "the pet's first blow", 15);
+        await Until(() => vitals.GetValueOrDefault(second.Number) is { OnPet: true } now && now.Holder == app.Online!.Id, "the creature to turn on it", 5);
+        Check(true, "the player's pet strikes a creature of the server, and both know whom that is after");
+        await Until(() => own.Hp < at || !prey.IsAlive, "a blow at the pet", 30);
+        Check(own.Hp < at && moves > 0, $"the pet is hurt, {own.Hp} of {at}, and the friend sees it move");
+        await Picture("3n-pet-fight", .2);
+        await Until(() => !prey.IsAlive, "the pet to win", 60);
+        Check(second.KillCredited || !second.LootIsOthers, "and the kill is its owner's");
+        game.Combat.DismissPet();
+
+        // Charm, here and at the friend's.
+        var third = calm[2];
+        var slave = game.MobOf(third)!;
+        Beside(third, 8);
+        game.Character.RestoreAll();
+        game.SelectTarget(third);
+        await Wait(.5);
+        call = AbilityDatabase.All.First(a => a.Id == "enchanter_charm");
+        for (int i = 0; i < 6 && game.Combat.Pet == null; i++) { game.Character.RestoreAll(); game.Combat.TryUseAbility(call.Id, slave); await Wait(call.CastTimeSeconds + 2); }
+        Check(game.Combat.Pet?.Creature == slave, "a creature of the server is charmed");
+        Beside(third, 12);
+        var home = app.World!.Player!.GlobalPosition;
+        await Until(() => new Vector3(third.WorldX, third.WorldY, third.WorldZ).DistanceTo(home) < 6f, "it to follow", 15);
+        Check(moves > 0, "it follows its new master");
+        game.ChatInput("/pet get lost");
+        await Until(() => !slave.IsCharmed && vitals.GetValueOrDefault(third.Number).Holder == app.Online!.Id, "it to turn on the player", 5);
+        Check(true, "and turns on them when it is let go");
+        Ask(Msg.Hit, third, w => { w.Write(100000); w.Write(true); w.Write(false); });
+        await Until(() => !third.IsAlive, "the end of it", 5);
+        game.Character.SetAllAbilities(false);
+        game.Character.RestoreAll();
     }
 
     /// <summary>A challenge, blows and spells in both directions, and every way a duel ends.</summary>
@@ -1174,68 +1254,217 @@ internal static class OnlineChecks
         game.SelectTarget(null);
     }
 
-    /// <summary>Founding a guild, inviting, ranks, talk and the message of the day.</summary>
+    /// <summary>Founding a guild, inviting, talk, and what each rank may and may not do, typed, clicked or sent by a changed game.</summary>
     private static async Task Guilds(CampCheckApp app, OnlineClient friend, Func<string> saves, Action<bool, string> Check, Func<Func<bool>, string, double, Task> Until, Func<double, Task> Wait, Func<string, double, Task> Picture)
     {
         const string name = "Fires of Test";
         var game = app.World!.Gameplay!;
-        string offered = "", own = "";
+        var window = game.GuildPanel;
+        string offered = "", own = "", rankName = "";
         byte rank = 0;
-        int listed = 0;
+        var may = GuildMay.None;
+        GuildView? seen = null;
+        var heard = new List<string>();
+        var soon = new List<string>();
         friend.Guilded += (kind, r) =>
         {
-            if (kind == Msg.Guild) (own, rank) = (r.ReadString(), r.ReadByte());
+            if (kind == Msg.Guild) (own, rank, rankName, may) = (r.ReadString(), r.ReadByte(), r.ReadString(), (GuildMay)r.ReadUInt32());
             else if (kind == Msg.GuildOffer) { r.ReadString(); offered = r.ReadString(); }
-            else if (kind == Msg.GuildList) { r.ReadString(); r.ReadString(); listed = r.ReadUInt16(); }
+            else if (kind == Msg.GuildList) seen = GuildView.Read(r);
+            else if (kind == Msg.GuildWord) heard.Add(r.ReadString());
+            else if (kind == Msg.GuildSoon) soon.Add(r.ReadString());
         };
-        var heard = new List<string>();
         friend.Heard += (kind, from, text) => heard.Add($"{kind} {from}: {text}");
-        void Ask(GuildAct act, string text) => friend.Tell(Msg.GuildAsk, w => { w.Write((byte)act); w.Write(text); });
+        void Ask(GuildAct act, string text, Action<BinaryWriter>? more = null) => friend.Tell(Msg.GuildAsk, w => { w.Write((byte)act); w.Write(text); more?.Invoke(w); });
         bool Shown(string text) => game.Chat.Texts.Any(t => t.Contains(text));
         void Answer(bool yes) => friend.Tell(Msg.GuildAnswer, w => w.Write(yes));
+        void Press(BaseButton button) => button.EmitSignal(BaseButton.SignalName.Pressed);
+        bool Usable(Button button) => button.IsVisibleInTree() && !button.Disabled;
+        // What the friend is not allowed, sent as a changed game would, whatever its window shows.
+        async Task Refused(string what, string why, Action ask)
+        {
+            heard.Clear();
+            ask();
+            await Until(() => heard.Any(h => h.Contains(why)), "the refusal: " + what, 5);
+        }
 
-        game.ChatInput("/guild");
+        // A guild from before ranks could be changed: 0 was a member, 1 an officer and 2 the leader.
+        var old = System.Text.Json.JsonSerializer.Deserialize<Guild>("""{"Name":"Old","Motto":"Hi","Members":[{"Name":"A","Rank":2},{"Name":"B","Rank":1},{"Name":"C","Rank":0}]}""")!;
+        old.Complete();
+        Check(string.Join(", ", old.Members.Select(m => old.Ranks[m.Rank].Name)) == "Leader, Officer, Member", "the ranks of an older guild carry over");
+        game.ChatInput("/guildlist");
         game.ChatInput("/guildcreate X2");
         await Until(() => Shown("You are not in a guild.") && Shown("3 to 30 letters"), "the refusals of the server", 5);
         // What a game says about its own guild counts for nothing.
         friend.Look(new PlayerLook("Second", (byte)RaceId.Human, (byte)ClassId.Warrior, (byte)GenderId.Male, 0, 5, "", 0, "Impostors", 2));
         await Wait(.4);
         Check(game.OtherPlayers.Single().Title == "", "a game cannot claim a guild for its player");
+        window.Open(GuildTab.Members);
+        await Picture("3g-no-guild", .3);
         game.ChatInput("/guildcreate " + name);
-        await Until(() => game.GuildName == name, "the new guild", 5);
-        Check(game.GuildRank == GuildRank.Leader && saves().Contains(name), "a guild is founded and kept on the server");
+        await Until(() => game.GuildName == name && window.ViewForTest != null, "the new guild", 5);
+        Check(game.GuildRank == 0 && game.GuildMay == GuildMay.All && saves().Contains(name), "a guild is founded and kept on the server");
         Ask(GuildAct.Create, name.ToUpperInvariant());
         await Until(() => heard.Any(h => h.Contains("a guild of that name")), "the refusal of the same name", 5);
-        game.ChatInput("/guildmotd Meet at the lift");
 
-        game.SelectTarget(game.OtherPlayers.Single());
-        game.ChatInput("/guildinvite");
+        // Inviting.
+        window.EditMottoForTest.EmitSignal(BaseButton.SignalName.Pressed);
+        window.MottoForTest.Text = "Meet at the lift";
+        Press(window.EditMottoForTest);
+        window.InviteFieldForTest.Text = "second";
+        Press(window.InviteForTest);
         await Until(() => offered == name, "the invitation", 5);
         Answer(false);
         await Until(() => Shown("Second declined"), "the no", 5);
+        window.Close();
         offered = "";
-        game.ChatInput("/guildinvite second");
+        game.SelectTarget(game.OtherPlayers.Single());
+        game.ChatInput("/guildinvite");
         await Until(() => offered == name, "the second invitation", 5);
         Answer(true);
         await Until(() => own == name && game.OtherPlayers.Single().Title == name, "the new member", 5);
-        Check(rank == 0 && heard.Any(h => h.Contains("Meet at the lift")), "someone joins, sees the message of the day, and carries the guild's name");
+        Check(rankName == "Recruit" && rank == 4 && heard.Any(h => h.Contains("Meet at the lift")), "someone joins with the lowest rank, sees the message of the day, and carries the guild's name");
         await Picture("3j-guild", .5);
         game.ChatInput("/gu Well met");
         friend.Say(ChatKind.Guild, "", "Thanks");
-        Ask(GuildAct.Remove, "Firsty");
-        Ask(GuildAct.Lead, "Second");
-        await Until(() => heard.Contains("Guild Firsty: Well met") && Shown("Second says to the guild, “Thanks”") && heard.Any(h => h.Contains("cannot remove Firsty")) && heard.Any(h => h.Contains("Only the leader can hand")), "talk in the guild and the limits of a member", 5);
-        game.ChatInput("/guildpromote Second");
-        await Until(() => rank == 1, "the promotion", 5);
-        game.ChatInput("/guild");
-        Ask(GuildAct.List, "");
-        await Until(() => listed == 2 && Shown("2 members, 2 online") && Shown("Second · Officer · 5 Warrior"), "the list of members", 5);
+        await Until(() => heard.Contains("Guild Firsty: Well met") && Shown("Second says to the guild, “Thanks”"), "talk in the guild", 5);
+
+        // The lowest rank may do nothing but talk.
+        Ask(GuildAct.Watch, "1");
+        await Until(() => seen is { Members.Count: 2, Ranks.Count: 5 }, "the friend's window", 5);
+        int recruit = seen!.Ranks[4].Id, member = seen.Ranks[3].Id;
+        long night = new DateTimeOffset(DateTime.Today.AddDays(1).AddHours(20)).ToUnixTimeSeconds();
+        void Plan(int id, string title, long at) => Ask(GuildAct.Event, title, w => { w.Write(id); w.Write("Blackburrow"); w.Write("Bring food"); w.Write(at); w.Write((ushort)120); w.Write(true); });
+        await Refused("inviting", "may not invite", () => Ask(GuildAct.Invite, "Firsty"));
+        await Refused("removing", "may not remove", () => Ask(GuildAct.Remove, "Firsty"));
+        await Refused("promoting", "may not change the ranks", () => Ask(GuildAct.Promote, "Second"));
+        await Refused("a chosen rank", "may not change the ranks", () => Ask(GuildAct.SetRank, "Second", w => w.Write(member)));
+        await Refused("the message of the day", "may not change the message", () => Ask(GuildAct.Motto, "Mine now"));
+        await Refused("another's note", "only write its own note", () => Ask(GuildAct.Note, "Firsty", w => { w.Write(false); w.Write("Silly"); }));
+        await Refused("an officer note", "may not write officer notes", () => Ask(GuildAct.Note, "Second", w => { w.Write(true); w.Write("Sly"); }));
+        await Refused("changing a rank", "may not change ranks", () => Ask(GuildAct.EditRank, "Recruit", w => { w.Write(recruit); w.Write((uint)GuildMay.All); }));
+        await Refused("adding a rank", "may not change ranks", () => Ask(GuildAct.AddRank, "Kings", w => w.Write(seen.Ranks[0].Id)));
+        await Refused("removing a rank", "may not change ranks", () => Ask(GuildAct.DropRank, "", w => w.Write(member)));
+        await Refused("an event", "may not add events", () => Plan(0, "Party", night));
+        await Refused("taking the guild", "Only the leader can hand", () => Ask(GuildAct.Lead, "Second"));
+        await Refused("ending the guild", "Only the leader can end", () => Ask(GuildAct.Delete, name));
+        Check(rank == 4 && game.GuildRank == 0 && seen is { Motto: "Meet at the lift", Ranks.Count: 5, Events.Count: 0 }, "the server refuses a recruit everything that needs a permission");
+        Ask(GuildAct.Note, "Second", w => { w.Write(false); w.Write("Tank"); });
+        game.ChatInput("/guildlist");
+        await Until(() => seen!.Members.Any(m => m.Note == "Tank") && Shown("2 members, 2 online") && Shown("Second · Recruit · 5 Warrior"), "the note and the list in the chat", 5);
+
+        // The leader's window: officer notes, ranks and what they may do.
+        window.Open(GuildTab.Members);
+        await Until(() => window.ViewForTest != null, "the player's window", 5);
+        window.ChooseMember("Second");
+        Check(Usable(window.PromoteForTest) && window.DemoteForTest.Disabled && Usable(window.RemoveForTest) && Usable(window.LeadForTest), "the leader's window offers everything but a rank below the lowest");
+        game.Online!.Tell(Msg.GuildAsk, w => { w.Write((byte)GuildAct.Note); w.Write("Second"); w.Write(true); w.Write("Keeps his word"); });
+        await Until(() => window.ViewForTest!.Members.Any(m => m.OfficerNote != ""), "the officer note", 5);
+        await Wait(.6);
+        Check(seen!.Members.All(m => m.OfficerNote == ""), "officer notes never reach a game whose rank may not read them");
+        await Picture("3h-guild-members", .3);
+        window.Open(GuildTab.Ranks);
+        window.ChooseRank(recruit);
+        Press(window.PermissionForTest(GuildMay.Speak));
+        window.RankNameForTest.Text = "Squire";
+        Press(window.SaveRankForTest);
+        await Until(() => rankName == "Squire" && !may.HasFlag(GuildMay.Speak) && window.ViewForTest!.Ranks[4].Name == "Squire", "the changed rank", 5);
+        heard.Clear();
+        friend.Say(ChatKind.Guild, "", "Am I muted");
+        await Until(() => heard.Any(h => h.Contains("may not talk in the guild")), "the refusal to talk", 5);
+        Check(!Shown("Am I muted"), "a rank can be renamed, and loses the guild's chat at once");
+        Press(window.PermissionForTest(GuildMay.Speak));
+        Press(window.PermissionForTest(GuildMay.Hear));
+        Press(window.SaveRankForTest);
+        await Until(() => may == GuildMay.Speak, "the next change", 5);
+        heard.Clear();
+        game.ChatInput("/gu A secret");
+        await Wait(.5);
+        Check(!heard.Any(h => h.Contains("A secret")), "a rank that may not read the guild's chat gets none of it");
+        await Picture("3i-guild-ranks", .3);
+        // A rank in between, then one gone.
+        window.ChooseRank(member);
+        Press(window.AddRankForTest);
+        await Until(() => rank == 5 && window.ViewForTest!.Ranks.Count == 6 && window.ViewForTest.Ranks[4].Name == "New Rank", "the new rank", 5);
+        window.ChooseRank(recruit);
+        Press(window.DropRankForTest);
+        Check(window.AsksForTest, "removing a rank asks first");
+        Press(window.YesForTest);
+        await Until(() => rank == 4 && rankName == "New Rank" && window.ViewForTest!.Ranks.Count == 5, "the lost rank", 5);
+
+        // An officer: may do much, but only below, and only what the leader allows.
+        game.ChatInput("/guildrank Second Senior Officer");
+        await Until(() => rank == 1 && rankName == "Senior Officer", "the chosen rank", 5);
+        await Until(() => seen!.Members.Any(m => m.OfficerNote != ""), "the officer note for an officer", 5);
+        window.ChooseRank(seen!.Ranks[1].Id);
+        foreach (var gone in new[] { GuildMay.Remove, GuildMay.AllEvents, GuildMay.Motto }) Press(window.PermissionForTest(gone));
+        Press(window.SaveRankForTest);
+        await Until(() => may == (GuildMay.All & ~(GuildMay.Remove | GuildMay.AllEvents | GuildMay.Motto)), "the officer's permissions", 5);
+        await Refused("removing without the permission", "may not remove", () => Ask(GuildAct.Remove, "Firsty"));
+        await Refused("the message without the permission", "may not change the message", () => Ask(GuildAct.Motto, "Mine now"));
+        await Refused("demoting the leader", "not below yours", () => Ask(GuildAct.Demote, "Firsty"));
+        await Refused("promoting oneself", "cannot change your own rank", () => Ask(GuildAct.Promote, "Second"));
+        await Refused("their own rank", "only change ranks below your own", () => Ask(GuildAct.EditRank, "Senior Officer", w => { w.Write(seen.Ranks[1].Id); w.Write((uint)GuildMay.All); }));
+        await Refused("the leader's rank", "only change ranks below your own", () => Ask(GuildAct.DropRank, "", w => w.Write(seen.Ranks[0].Id)));
+        await Refused("a permission they lack", "that you do not have", () => Ask(GuildAct.EditRank, "Officer", w => { w.Write(seen.Ranks[2].Id); w.Write((uint)(seen.Ranks[2].May & ~GuildMay.Remove)); }));
+        Ask(GuildAct.EditRank, "Captain", w => { w.Write(seen.Ranks[2].Id); w.Write((uint)(seen.Ranks[2].May & ~GuildMay.Invite)); });
+        await Until(() => window.ViewForTest!.Ranks[2] is { Name: "Captain" } k && !k.May.HasFlag(GuildMay.Invite), "the rank that the officer changed", 5);
+        Check(true, "an officer changes only lower ranks, and only what they may do themselves");
+
+        // The calendar.
+        window.Open(GuildTab.Events);
+        window.ChooseDay(DateTime.Today.AddDays(1));
+        Press(window.NewEventForTest);
+        window.EditorForTest.Title.Text = "Befallen crawl";
+        window.EditorForTest.Place.Text = "Befallen entrance";
+        window.EditorForTest.Details.Text = "Levels 10 to 15.\nBring light.";
+        await Picture("3l-guild-new-event", .3);
+        Press(window.SaveEventForTest);
+        await Until(() => seen!.Events.Count == 1 && soon.Contains("Befallen crawl") && Shown("Guild event: Befallen crawl, tomorrow at 8:00 PM, Befallen entrance."), "the event", 5);
+        var crawl = seen!.Events[0];
+        Check(crawl.Start == night && crawl is { By: "Firsty", Minutes: 120, Weekly: false } && crawl.Details.Contains('\n') && crawl.ReplyOf("Firsty") == GuildReply.Going, "an event reaches everyone, at the time that was picked");
+        await Refused("another's event", "may not change the events of others", () => Ask(GuildAct.DropEvent, "", w => w.Write(crawl.Id)));
+        await Refused("changing another's event", "may not change the events of others", () => Plan(crawl.Id, "Mine", night));
+        await Refused("the past", "has passed already", () => Plan(0, "Yesterday", night - 5 * 24 * 3600));
+        Ask(GuildAct.Reply, "", w => { w.Write(crawl.Id); w.Write((byte)GuildReply.Maybe); });
+        Plan(0, "Gnoll night", night + 3600);
+        await Until(() => window.ViewForTest!.Events.Count == 2 && window.ViewForTest.Events[0].ReplyOf("Second") == GuildReply.Maybe, "the friend's answer and event", 5);
+        Press(window.AnswerForTest(GuildReply.No));
+        await Until(() => seen!.Events[0].ReplyOf("Firsty") == GuildReply.No, "the player's answer", 5);
+        await Picture("3m-guild-events", .3);
+        window.Open(GuildTab.History);
+        await Picture("3n-guild-history", .3);
+        // About to begin: everyone who did not say no is told.
+        heard.Clear();
+        Plan(seen!.Events[1].Id, "Gnoll night", DateTimeOffset.UtcNow.ToUnixTimeSeconds() + 5 * 60);
+        await Until(() => heard.Any(h => h.Contains("Gnoll night begins in 5 minutes")), "the reminder", 5);
+        window.Open(GuildTab.Events);
+        window.ChooseDay(DateTime.Today.AddDays(1));
+        Press(window.DropEventForTest);
+        Press(window.YesForTest);
+        await Until(() => seen!.Events.Count == 1, "the cancelled event", 5);
+        Check(true, "events are answered, announced and cancelled");
+
+        // The leader hands the guild over, and is then the one with limits.
         game.ChatInput("/guildleave");
         await Until(() => Shown("Hand the guild to somebody first"), "the refusal to leave", 5);
-        game.ChatInput("/guildleader Second");
-        await Until(() => rank == 2 && game.GuildRank == GuildRank.Officer, "the new leader", 5);
+        window.Open(GuildTab.Members);
+        window.ChooseMember("Second");
+        Press(window.LeadForTest);
+        Press(window.YesForTest);
+        await Until(() => rank == 0 && game.GuildRank == 1, "the new leader", 5);
+        await Wait(.6);
+        Check(!window.PromoteForTest.Visible && !window.RemoveForTest.Visible && !window.LeadForTest.Visible && !window.EditMottoForTest.Visible && window.InviteForTest.Visible, "the window takes away what the new rank may not do");
+        game.ChatInput("/guildremove Second");
+        game.ChatInput("/guildmotd Mine again");
+        await Until(() => Shown("Your rank may not remove members.") && Shown("Your rank may not change the message of the day."), "the same limits for typed commands", 5);
+        Ask(GuildAct.EditRank, "Senior Officer", w => { w.Write(seen!.Ranks[1].Id); w.Write((uint)GuildMay.All); });
+        await Until(() => game.GuildMay == GuildMay.All, "all permissions again", 5);
+        game.ChatInput("/guildremove Second");
+        await Until(() => Shown("You cannot remove Second."), "the limit of a rank", 5);
         Ask(GuildAct.Remove, "Firsty");
-        await Until(() => game.GuildName == "", "the removal", 5);
+        await Until(() => game.GuildName == "" && window.ViewForTest == null, "the removal", 5);
+        window.Close();
         Ask(GuildAct.Invite, "Firsty");
         await Until(() => game.GuildPrompt.Visible, "the invitation of the player", 5);
         Check(game.GuildPrompt.TitleForTest.Contains("Second invites you"), "the player is asked in a window");
@@ -1244,7 +1473,17 @@ internal static class OnlineChecks
         await Until(() => game.GuildName == name, "the player's own joining", 5);
         Ask(GuildAct.Delete, "");
         await Until(() => heard.Any(h => h.Contains("/guilddelete " + name)), "the question before the end", 5);
-        Check(!game.GuildPrompt.Visible && game.GuildRank == GuildRank.Member, "ranks, removal and the leader's place work");
+        Check(!game.GuildPrompt.Visible && game.GuildRankName == "New Rank", "removal, joining again and the leader's place work");
+        window.Open(GuildTab.Members);
+        await Until(() => window.ViewForTest != null, "the window of the lowest rank", 5);
+        window.ChooseMember("Second");
+        Check(!window.InviteForTest.Visible && !window.RemoveForTest.Visible && !window.PromoteForTest.Visible && !window.OfficerNoteShownForTest && !window.EditMottoForTest.Visible, "the lowest rank gets none of those buttons");
+        window.Open(GuildTab.Ranks);
+        Check(!window.SaveRankForTest.Visible && !window.AddRankForTest.Visible && !window.DropRankForTest.Visible && window.PermissionForTest(GuildMay.Speak).Disabled, "and can only look at the ranks");
+        window.Open(GuildTab.Events);
+        Check(!window.NewEventForTest.Visible && !window.EditEventForTest.IsVisibleInTree(), "and cannot plan events");
+        window.Open(GuildTab.Members);
+        window.Close();
         game.SelectTarget(null);
     }
 

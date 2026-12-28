@@ -57,6 +57,11 @@ public sealed partial class CombatMob
     public List<ActiveEffect> Effects { get; } = new();
 
     internal bool DebugUnkillable { get; set; }
+    /// <summary>A quest script has decided whether players can hurt it. Without a word from one its own nature counts.</summary>
+    internal bool? Shield { get; set; }
+    /// <summary>It only watches, until a script lets it fight.</summary>
+    internal bool StaysOut => Shield ?? Profile.Has(MobSpecial.PlayerImmune) && Profile.Has(MobSpecial.NeverAttacks);
+    internal bool IsShielded => Shield ?? Profile.Has(MobSpecial.PlayerImmune);
     public bool IsAlive => Hp > 0;
     public bool IsStunned => Effects.Any(e => e.IsStun);
     public bool IsMezzed => Effects.Any(e => e.IsMez);
@@ -1166,10 +1171,17 @@ public sealed partial class CombatEngine
         return true;
     }
 
+    private const long SlayerMilliseconds = 10000;
+    private CombatMob? _hurtBy;
+    private long _hurtAt;
+    /// <summary>In death, the creature that killed the player: the last one to hurt them, unless that was a while ago.</summary>
+    internal CombatMob? Slayer => Environment.TickCount64 - _hurtAt < SlayerMilliseconds ? _hurtBy : null;
+
     /// <summary>Damage from a mob to the player, or to the pet that holds its attention.</summary>
     private void DamagePlayerSide(CombatMob mob, int damage, bool melee = false, bool magic = false)
     {
         if (damage <= 0 || !_player.IsAlive) return;
+        (_hurtBy, _hurtAt) = (mob, Environment.TickCount64);
         if (PetGuards(mob) is { } pet)
         {
             HurtPet(pet, mob, damage, melee);

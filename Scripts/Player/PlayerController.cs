@@ -750,7 +750,9 @@ public partial class PlayerController : CharacterBody3D
 
         // Animate at the distance covered along the hill, excluding vertical stair snaps.
         float strideSpeed = runningOnGround && IsOnFloor()
-            ? Math.Min(actualDelta.Length() / dt, horizontalBefore.Length()) : planarSpeed;
+            ? Math.Min(actualDelta.Length() / dt, horizontalBefore.Length())
+            // Touching down on a slope slides for one step, which is no reason to start a run.
+            : IsGrounded ? Math.Min(planarSpeed, speed) : planarSpeed;
         if (_swimming) _touchingDown = true;
         else if (IsGrounded || jumpPressed || Flying || IsLevitating || Velocity.Y > .1f) _touchingDown = false;
         if (!_swimming && _touchingDown) _swum = new Vector3(actualDelta.X, 0f, actualDelta.Z) / dt;
@@ -1016,8 +1018,10 @@ public partial class PlayerController : CharacterBody3D
         if (to is AvatarAnimState.Jump) return .12f;
         // The jump ends in another posture than the fall begins in.
         if (to is AvatarAnimState.Fall) return .25f;
-        // Landing swings the arms a long way, so it needs longer than other steps.
-        if (from is AvatarAnimState.Jump or AvatarAnimState.Fall) return .25f;
+        // Hanging in the air after touching down looks wrong, so a fall ends quickly.
+        if (from is AvatarAnimState.Fall) return .12f;
+        // Landing a jump swings the arms a long way, so it needs longer than other steps.
+        if (from is AvatarAnimState.Jump) return .25f;
         if (Swims(from) || Swims(to)) return .3f;
         if (Posture(from) || Posture(to)) return .22f;
         return to is AvatarAnimState.Idle or AvatarAnimState.Cast ? .16f : .12f;

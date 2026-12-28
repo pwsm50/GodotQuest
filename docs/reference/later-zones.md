@@ -7,7 +7,7 @@
 | Kunark | 26 | 6,540 | Veksar |
 | Velious | 21 | 4,777 | |
 | Luclin | 29 | 8,703 | |
-| Planes of Power | 21 | 5,479 | Plane of War, both Planes of Time |
+| Planes of Power | 21 | 5,479 | Plane of War. The [Plane of Time](plane-of-time.md) is filled by its scripts |
 
 ## The time of each zone
 
@@ -32,7 +32,6 @@ Which zones can be entered is set in [zone lines](zone-lines.md), not here.
 | Zone | Gap |
 | --- | --- |
 | Veksar, Plane of War | No spawns in the database. They stay empty |
-| Plane of Time A and B | Only quest scripts bring creatures. Nobody has tested them |
 | Kael, Thurgadin, Icewell Keep | The war between giants and dwarves starts only through its scripts, untested |
 | Hollowshade Moor | The war of owlbears, wolves and grimlings runs from its script. The start is checked, the course is not |
 | Bazaar | Only the zone's own merchants, no player traders |
@@ -46,39 +45,7 @@ Which zones can be entered is set in [zone lines](zone-lines.md), not here.
 ### Everywhere
 
 - **Beastlords** fight as shamans.
-- **Boss mechanics.** Bosses have their level, health, hits, spells, immunities and summoning. Special parts of their fights exist only where a script brings them. These have no script:
-
-  - akheva: The Va`Dyn
-  - chardok: Overking Bathezid
-  - cobaltscar: Kelorek`Dar
-  - dreadlands: Gorenaire
-  - emeraldjungle: Severilous
-  - griegsend: Grieg Veneficus
-  - growthplane: Guardian of Tunare, Guardian of Takish
-  - hohonorb: Ralthazor, Champion of Marr
-  - necropolis: Jaled Dar`s shade, Zlandicar
-  - podisease: Grummus
-  - pofire: Blazzax the Omnifiend, Babnoxis the Spider Queen, Arch Mage Yozanni, General Reparm, General Druav Flamesinger, Jaxoliz Dawneyes, Criare Sunmane, Quavonis Firetail, Magmaton, Pyronis
-  - povalor: Aerin`Dar
-  - powater: Ofossaa the Enlightened, Krziik the Mighty, Grioihin the Wise, Hydrotha
-  - sharvahl: King Raja Kerrath
-  - skyfire: Talendor
-  - skyshrine: The Seer, Lord Yelinak
-  - sleeper: Master of the Guard, The Progenitor, The Final Arbiter
-  - solrotower: Zrexul, Naelizar, Instadis, Grezou
-  - sseru: Praesertum Matpa, Praesertum Bikun, Praesertum Rhugol, Praesertum Vantorus
-  - ssratemple: Advisor Zekuzh, Arbiter Korazhk, General Kizuhx, Rhag`Zhezum, Xerkizh The Creator
-  - swampofnohope: Ulump Pujluk
-  - templeveeshan: Ikatiar the Venom, Dozekar the Cursed, Sevalak, Quellod Earthspirit, Yrrindor Emerald Claw, Malteor Flamecaller, Aaryonar, Dagarn the Destroyer, Eashen of the Sky, Cyndor Lightningfang, Lendiniara the Keeper, Lepethida, Essedera, Midayor, Krigara, Grozzmel, Ymmeln, Casalen, Tavekalem, Zyerek Onyxblood, Cekenar, Jorlleag, Zlexak, Lady Nevederia, Lord Koi`Doken, Telkorenar, Gozzrem, Vyldin Flamereaver, Kalkar of the Maelstrom, Beldion Icewind
-  - thedeep: Thought Horror Overfiend
-  - timorous: Faydedar
-  - trakanon: Emperor Ganak
-  - umbral: Zelnithak
-  - veeshan: Silverwing, Phara Dar, Xygoz, Druushk, Nexona, Hoshkar
-  - velketor: Velketor the Sorcerer
-  - vexthal: Va Dyn Khar, Diabo Xi Va
-  - westwastes: Sontalak, Klandicar
-
+- **Boss mechanics.** Bosses fight with their level, health, hits, spells, [special abilities](mob-classes.md#how-they-fight) and battle cries. About 25 have a script on top. The emulator has nothing more for the rest, so whatever else those fights did in 2000 to 2002 is not in the game.
 - Scripted fights were loaded and run without errors, but nobody has fought them.
 - Three quest items (28079, 48037 and 48039) are missing from the database.
 

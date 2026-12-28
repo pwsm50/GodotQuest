@@ -119,6 +119,6 @@ The AnimationPlayer plays the base clip (stand, walk, run, jump, sit, cast, swim
 
 Mobs get a Shot layer at their first swing if they stand on two legs (`ClipLayer.UpperBody` compares the rest height of the hands with the feet). Wolves, bears and other creatures without one swing with the whole body as before. Mobs crossfade between walk and run in step instead of mixing by speed.
 
-Other changes of base clip fade over 0.1 to 0.25 s (`PlayerController.BlendSeconds`, 0.15 s for mobs). Landing gets the longest, and picks up the walk or run at the stride closest to the landing pose. Godot runs a fade at the speed of the new clip, so the length is multiplied by that speed first. A death starts from the last clip and fades over 0.1 s. Clips leave out bones that equal the rest pose, so every AnimationPlayer is `Deterministic`.
+Other changes of base clip fade over 0.1 to 0.25 s (`PlayerController.BlendSeconds`, 0.15 s for mobs). Landing a jump gets the longest, a fall only 0.12 s so the falling pose does not linger on the ground. Both pick up the walk or run at the stride closest to the landing pose. Godot runs a fade at the speed of the new clip, so the length is multiplied by that speed first. A death starts from the last clip and fades over 0.1 s. Clips leave out bones that equal the rest pose, so every AnimationPlayer is `Deterministic`.
 
 `CAMP_CHECK_BLEND_ONLY=1` goes through each change on the player and four mobs, and fails if any bone jumps between two frames.

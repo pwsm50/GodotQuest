@@ -223,7 +223,7 @@ public partial class GameplaySession
         else if (!mob.Aggroed)
         {
             // A boss that has given up ignores the player until it is home.
-            bool retreating = p?.ReturningAfterExit==true || npc.Def.IsRaidBoss && npc.Busy;
+            bool retreating = p?.ReturningAfterExit==true || npc.Def.IsRaidBoss && npc.Busy || mob.StaysOut;
             if (!retreating && (mob.AttacksOnSight || mob.Wary)) TryAggro(npc, mob, at, player);
             if (!retreating && !mob.Aggroed && mob.AttacksOnSight && _bots.Count > 0) NoticeBots(npc, mob, at);
         }
@@ -236,6 +236,12 @@ public partial class GameplaySession
             mob.ResetAbilities();
             if (mob.Pet != null) mob.Pet.Aggroed = false;
             Announce(npc, mob, $"{npc.Name} loses interest and returns home.");
+        }
+        else if (mob.AttacksOnSight && mob.Profile.Has(MobSpecial.TurnsToNearest))
+        {
+            // Whoever comes near is in the fight as well.
+            if (_bots.Count > 0) NoticeBots(npc, mob, at);
+            if (mob.Holder != null && Combat.CanFight && _reviveTimer <= 0f && !IsServer) TryAggro(npc, mob, at, new Vector3(Combat.PlayerX, Combat.PlayerY, Combat.PlayerZ));
         }
 
         if (mob.Aggroed && npc.Def.IsPeacefulGuard) Provoke(npc);
@@ -282,7 +288,7 @@ public partial class GameplaySession
     private void TryAggro(SpawnedNpc npc, CombatMob mob, Vector3 at, Vector3 player)
     {
         float aggro = npc.Def.AggroRangeMeters > 0.1f ? npc.Def.AggroRangeMeters : 8f;
-        if (mob.IsCharmed || mob.IsControlled || mob.IsLulled || Combat.GoesUnnoticedBy(mob)) return;
+        if (mob.IsCharmed || mob.IsControlled || mob.IsLulled || mob.Aggroed && mob.Threat.ContainsKey(Combat) || Combat.GoesUnnoticedBy(mob)) return;
         aggro *= Combat.NoticeRange;
         // Creatures far below the player's level know better. The undead do not, and seasoned townspeople do not care.
         if (npc.Def.Level - Character.Level < -5 && !npc.Def.IsUndead && !npc.Def.IsBold && (npc.Def.Kind == NpcKind.Mob || npc.Def.Level < 18)) return;
@@ -292,6 +298,7 @@ public partial class GameplaySession
             : Planar(at, player) <= aggro && MathF.Abs(at.Y - player.Y) <= AggroVerticalMeters + Planar(at, player) * 0.4f;
         if (!near || !mob.AttacksOnSight && !LosesPatience(mob) || !HasLineOfSight(npc, player)) return;
         if (mob.IsRemote) { AskForFight(mob); return; }
+        if (mob.Aggroed) { Combat.Anger(mob); return; }
         mob.Aggroed = true;
         mob.AttackTimer = MathF.Max(mob.AttackTimer, 1.0f);
         ShowMessage($"{npc.Name} attacks you!", 4.0);
@@ -304,7 +311,7 @@ public partial class GameplaySession
         if (mob.IsCharmed || mob.IsControlled || mob.IsLulled) return;
         foreach (TestPlayer b in _bots)
         {
-            if (!b.Up || b.Engine.IsFeigned || b.Engine.GoesUnnoticedBy(mob) || npc.Def.Level - b.State.Level < -5 && !npc.Def.IsUndead && !npc.Def.IsBold) continue;
+            if (!b.Up || mob.Aggroed && mob.Threat.ContainsKey(b.Engine) || b.Engine.IsFeigned || b.Engine.GoesUnnoticedBy(mob) || npc.Def.Level - b.State.Level < -5 && !npc.Def.IsUndead && !npc.Def.IsBold) continue;
             Vector3 there = At(b.Actor);
             if (Planar(at, there) > aggro || MathF.Abs(at.Y - there.Y) > AggroVerticalMeters + Planar(at, there) * 0.4f || !HasLineOfSight(npc, there)) continue;
             b.Engine.Anger(mob);
@@ -316,10 +323,12 @@ public partial class GameplaySession
     /// <summary>A hurt mob runs once nobody of its own kind is fighting beside it.</summary>
     private bool WantsToRun(SpawnedNpc npc, CombatMob mob, Vector3 at)
     {
-        if (!npc.Def.RunsWhenHurt || mob.DebugUnkillable || mob.Owner != null || mob.Profile.Has(MobSpecial.NeverFlees)) return false;
+        int own = mob.Profile.Setting(MobSpecial.FleesAt, 0, 0);
+        if (!npc.Def.RunsWhenHurt && own == 0 || mob.DebugUnkillable || mob.Owner != null || mob.Profile.Has(MobSpecial.NeverFlees)) return false;
+        float from = own > 0 ? own / 100f : FleeHealth;
         float health = (float)mob.Hp / Math.Max(1, mob.MaxHp);
-        if (mob.Fleeing) return health <= FleeHealth + 0.1f;
-        return health <= FleeHealth && !Friends(npc, at, AllyMeters).Any(f => f.Mob.Aggroed && !f.Mob.Fleeing);
+        if (mob.Fleeing) return health <= from + 0.1f;
+        return health <= from && (mob.Profile.Has(MobSpecial.AlwaysFlees) || !Friends(npc, at, AllyMeters).Any(f => f.Mob.Aggroed && !f.Mob.Fleeing));
     }
 
     /// <param name="called">Whether they answer a call, which some hear from farther away.</param>

@@ -21,7 +21,18 @@ public enum MobSpecial
 {
     Summon = 1, Enrage = 2, Rampage = 3, AreaRampage = 4, Flurry = 5, TripleAttack = 6, DualWield = 7, MagicalAttack = 10,
     SlowImmune = 12, MezImmune = 13, CharmImmune = 14, StunImmune = 15, SnareImmune = 16, FearImmune = 17, DispelImmune = 18,
-    MeleeImmune = 19, MagicImmune = 20, NeverFlees = 21, BaneOnly = 22, MagicWeaponOnly = 23, PacifyImmune = 31, PlayerImmune = 35,
+    MeleeImmune = 19, MagicImmune = 20, NeverFlees = 21, BaneOnly = 22, MagicWeaponOnly = 23, NeverAttacks = 24, PacifyImmune = 31, PlayerImmune = 35,
+    /// <summary>Spells reach it only from as near as a sword does. The great dragons, whose bellies one has to stand under.</summary>
+    NoSpellsFromAfar = 26,
+    TauntImmune = 28, AlwaysFlees = 36,
+    /// <summary>Runs at the given percent of its health, also when it is a boss.</summary>
+    FleesAt = 37,
+    /// <summary>Goes for whoever is nearest, and lets others who come close into the fight.</summary>
+    TurnsToNearest = 42,
+    /// <summary>Parries and ripostes whatever its class.</summary>
+    WarriorSkills = 44,
+    /// <summary>What should slow its blows quickens them.</summary>
+    SlowQuickens = 50,
 }
 
 /// <summary>One effect of a spell. Kind is EverQuest's effect number.</summary>
@@ -361,7 +372,7 @@ public static class MobClassDatabase
         foreach (string part in text.Split('^', StringSplitOptions.RemoveEmptyEntries))
         {
             int[] values = part.Split(',').Select(v => int.TryParse(v, out int n) ? n : 0).ToArray();
-            if (values.Length < 2 || values[1] != 0) result[(MobSpecial)values[0]] = values.Skip(2).ToArray();
+            if (values.Length < 2 || values[1] != 0) result[(MobSpecial)values[0]] = values.Skip((MobSpecial)values[0] == MobSpecial.FleesAt && values.Length == 2 ? 1 : 2).ToArray();
         }
         return result;
     }

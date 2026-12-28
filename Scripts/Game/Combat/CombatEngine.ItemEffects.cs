@@ -297,8 +297,8 @@ public sealed partial class CombatEngine
     private void LandOnMob(MobSpell spell, CombatMob mob, ClassCast? by = null)
     {
         VisualEffect?.Invoke(by?.Ability ?? spell.Look, mob, false);
-        if (WrongKind(spell, mob) != null) return;
-        if (mob.Profile.Has(MobSpecial.MagicImmune) || mob.Profile.Has(MobSpecial.PlayerImmune))
+        if (WrongKind(spell, mob) != null || TooFarForSpells(mob, spell.Name)) return;
+        if (mob.Profile.Has(MobSpecial.MagicImmune) || mob.IsShielded)
         {
             Anger(mob);
             Message?.Invoke($"{mob.Name} is immune to magic.");

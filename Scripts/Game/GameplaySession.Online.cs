@@ -251,6 +251,7 @@ public partial class GameplaySession
             return true;
         }
         if (kind is not (ChatKind.Say or ChatKind.Emote or ChatKind.Shout or ChatKind.Ooc or ChatKind.Auction or ChatKind.Group or ChatKind.Guild or ChatKind.Raid)) return false;
+        if (kind == ChatKind.Guild && GuildName != "" && !GuildMay.HasFlag(GuildMay.Speak)) { Say(ChatKind.System, "Your rank may not talk in the guild."); return true; }
         Online!.Say(kind, "", text);
         Say(kind, Spoken(kind, Character.Name, text));
         return true;

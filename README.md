@@ -234,6 +234,7 @@ Controls (Escape, Controls changes any key, see [keys and views](docs/reference/
 | **V** | Scrollable class spellbook with drag-to-hotbar assignment, optional locked entries, sorting and filters for name, type, level range and category (Buffs, Direct Damage, DoT, HoT, Heal, Debuff, Crowd Control, Pet, Utility, Song) |
 | **U** | Use the nearest door or lever |
 | **J** | Quest journal |
+| **G** | Guild window, on a server |
 | **M** | World map (Esc closes) |
 | **K** | Toggle UI edit mode (move/resize on a 5 unit grid, lock, hide, reset; saved to `user://ui_layout.cfg`) |
 | **Escape** | Close the front window, then clear the selected target, then open the Escape menu on successive presses |

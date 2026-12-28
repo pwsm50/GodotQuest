@@ -248,7 +248,7 @@ public partial class GameplaySession : IFarFights
         if (!_combatMobs.TryGetValue(npc.Id, out var mob)) return;
         mob.IsRemote = true;
         (mob.Hp, mob.MaxHp) = (Math.Max(1, v.Hp), Math.Max(1, v.MaxHp));
-        (mob.Fleeing, mob.Cornered) = (v.Flees, v.Cornered);
+        (mob.Fleeing, mob.Cornered, mob.Shield) = (v.Flees, v.Cornered, v.Shielded);
         bool own = v.Holder != 0 && v.Holder == Online?.Id, before = mob.Aggroed && mob.Holder == null;
         CombatEngine.Follow(mob, v.Holder == 0 ? null : own ? Combat : EngineOf(v.Holder), own, v.OnPet);
         if (own && !v.OnPet && !before && mob.LocalDamage <= 0) ShowMessage($"{npc.Name} attacks you!", 4.0);
@@ -373,7 +373,7 @@ public partial class GameplaySession : IFarFights
     private void TickRemote(SpawnedNpc npc, CombatMob mob, float dt)
     {
         CombatEngine.FadeEffects(mob, dt);
-        if (!HasCreatures || !npc.IsAlive || !mob.IsAlive || mob.Aggroed || !mob.AttacksOnSight && !mob.Wary || !Combat.CanFight || _reviveTimer > 0f) return;
+        if (!HasCreatures || !npc.IsAlive || !mob.IsAlive || mob.Aggroed && !(mob.Holder != null && mob.Profile.Has(MobSpecial.TurnsToNearest)) || !mob.AttacksOnSight && !mob.Wary || !Combat.CanFight || _reviveTimer > 0f) return;
         TryAggro(npc, mob, At(npc), new Vector3(Combat.PlayerX, Combat.PlayerY, Combat.PlayerZ));
     }
 

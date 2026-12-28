@@ -53,7 +53,8 @@ public sealed partial class CombatEngine
 
     /// <summary>Whether the creature reaches whom it fights, the pet or the player.</summary>
     private bool Reaches(CombatMob mob) => PetGuards(mob) is { Stands: true } pet ? pet.Reaches(mob) : InMeleeRange(mob);
-    private float DistanceToFoe(CombatMob mob) => PetGuards(mob) is { Stands: true } pet ? pet.DistanceTo(mob) : DistanceToPlayer(mob);
+    private float DistanceToFoe(CombatMob mob) => DistanceToFoe(mob, PetGuards(mob) != null);
+    private float DistanceToFoe(CombatMob mob, bool pet) => pet && _pet is { Stands: true } own ? own.DistanceTo(mob) : DistanceToPlayer(mob);
     private IEnumerable<ActiveEffect> OnFoe(CombatMob mob) => PetGuards(mob)?.Shown ?? _player.ActiveEffects;
 
     // ------------------------------------------------------------------------------------------------ hate
@@ -223,6 +224,8 @@ public sealed partial class CombatEngine
             case PetCommand.GetLost:
                 PetSays("As you wish, oh great one.");
                 DismissPet();
+                // A creature that was forced to serve is not grateful.
+                if (pet.Creature is { IsAlive: true } freed && CanFight) Anger(freed, _player.Level);
                 break;
         }
     }
@@ -327,7 +330,7 @@ public sealed partial class CombatEngine
 
     private void PetTaunts(PetState pet, CombatMob mob)
     {
-        if (!Roll(Math.Clamp(60 + (pet.Level - mob.Level) * 5, 10, 95))) return;
+        if (mob.Profile.Has(MobSpecial.TauntImmune) || !Roll(Math.Clamp(60 + (pet.Level - mob.Level) * 5, 10, 95))) return;
         if (mob.IsRemote) { Far?.Taunt(mob, pet: true); return; }
         AngerAtPet(mob, 1f);
         mob.PetThreat[this] = MostHate(mob) + 1f;
@@ -347,8 +350,10 @@ public sealed partial class CombatEngine
 
     private bool PetHits(PetState pet, CombatMob mob)
     {
-        if (_rng.NextSingle() < Math.Clamp(.82f + (pet.Level - mob.Level) * .02f, .35f, .95f)) return true;
-        CombatText?.Invoke(mob, "Miss", 0);
+        // What a spell has called up hits as magic does, so only full immunity stops it.
+        bool immune = mob.Profile.Has(MobSpecial.MeleeImmune) || mob.IsShielded;
+        if (!immune && _rng.NextSingle() < Math.Clamp(.82f + (pet.Level - mob.Level) * .02f, .35f, .95f)) return true;
+        CombatText?.Invoke(mob, immune ? "Immune" : "Miss", 0);
         // Being struck at is enough to start a fight.
         HatePetFor(pet, mob, LeastThreat);
         return false;

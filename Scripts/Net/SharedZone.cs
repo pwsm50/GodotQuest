@@ -24,7 +24,7 @@ internal sealed class SharedZone : IZoneEar
     private sealed class Known
     {
         internal SpawnedNpc Npc = null!;
-        internal (int Type, int Level, bool Alive, bool Provoked, float Height, int? Side) Look;
+        internal (int Type, int Level, bool Alive, bool Provoked, float Height, int? Side, bool Bare) Look;
         internal CreatureVitals Vitals;
         internal long Effects;
         internal Vector3 At;
@@ -252,7 +252,7 @@ internal sealed class SharedZone : IZoneEar
             if (_known.Count >= ushort.MaxValue - 1) break;
             npc.Number = (ushort)(_known.Count + 1);
             // Nothing is known of it yet, so it counts as changed below.
-            _known.Add(new Known { Npc = npc, Look = (-1, 0, false, false, 0, null) });
+            _known.Add(new Known { Npc = npc, Look = (-1, 0, false, false, 0, null, false) });
         }
         var fresh = new List<Known>();
         var vital = new List<Known>();
@@ -263,7 +263,7 @@ internal sealed class SharedZone : IZoneEar
             var k = _known[i];
             var npc = k.Npc;
             if (npc.Number == 0) continue;
-            var look = (npc.Def.OccupantType, npc.Def.Level, npc.IsAlive, npc.Def.Provoked, npc.Def.HeightFeet, npc.Def.Allegiance);
+            var look = (npc.Def.OccupantType, npc.Def.Level, npc.IsAlive, npc.Def.Provoked, npc.Def.HeightFeet, npc.Def.Allegiance, npc.LootSeed == SpawnedNpc.NoLoot);
             var vitals = VitalsOf(npc);
             var at = new Vector3(npc.WorldX, npc.WorldY, npc.WorldZ);
             if (look != k.Look)
@@ -312,8 +312,8 @@ internal sealed class SharedZone : IZoneEar
     private CreatureVitals VitalsOf(SpawnedNpc npc)
     {
         if (!npc.IsAlive) return default;
-        if (_game.MobOf(npc) is not { } mob) return new(npc.CurrentHp, npc.MaxHp, 0, false, false);
-        return new(Math.Max(1, mob.Hp), mob.MaxHp, mob.Aggroed ? IdOf(mob.Holder) : (ushort)0, mob.Fleeing, mob.Cornered, mob.Aggroed && mob.AggroPet);
+        if (_game.MobOf(npc) is not { } mob) return new(npc.CurrentHp, npc.MaxHp, 0, false, false, false);
+        return new(Math.Max(1, mob.Hp), mob.MaxHp, mob.Aggroed ? IdOf(mob.Holder) : (ushort)0, mob.Fleeing, mob.Cornered, mob.IsShielded, mob.Aggroed && mob.AggroPet);
     }
 
     private ushort IdOf(CombatEngine? engine)
@@ -433,6 +433,7 @@ internal sealed class SharedZone : IZoneEar
                 break;
             case Msg.QuestDoor: _game.QuestDoor(id, r.ReadInt32(), QuestVisitor.Read(r)); break;
             case Msg.QuestLeave: _game.QuestLeave(id, r.ReadInt32(), QuestVisitor.Read(r)); break;
+            case Msg.QuestSlain: _game.QuestSlain(id, Npc(), QuestVisitor.Read(r)); break;
             case Msg.QuestHear: _game.QuestHear(id, r.ReadShort(Wire.MaxChat), QuestVisitor.Read(r)); break;
             case Msg.PickThing: _game.PickThing(id, r.ReadInt32()); break;
         }
@@ -454,7 +455,7 @@ internal sealed class SharedZone : IZoneEar
 
     public void UseDoor(int id, bool open)
     {
-        if (_doors.Moved.Any(d => d.Id == id && d.Open) != open) _doors.Use(id);
+        _doors.Force(id, open);
     }
 
     // ------------------------------------------------------------------------------------------------ what the creatures do

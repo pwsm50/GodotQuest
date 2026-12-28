@@ -1,5 +1,35 @@
 # EverQuest changelog
 
+## Unreleased — Quicker landing from a fall
+
+- The falling pose fades out in 0.12 s after touching down, instead of 0.25 s. Landing from a jump is unchanged.
+- Landing on a slope while walking no longer starts a stride of the run first.
+
+## Unreleased — The Plane of Time
+
+- The sundials work. They lead a raid of seven or more through the five trials, the gods and Quarm, with EverQuest's own scripts.
+- On a server, scripts that mean everyone in the zone now reach everyone, not only one player.
+- Creatures walk the routes that their scripts lay out, and timers that a script sets on another creature run.
+- See [the Plane of Time](docs/reference/plane-of-time.md).
+
+## Unreleased — Guild window
+
+- **G** opens your guild: members, ranks, events and history. The key can be changed under Escape, Controls.
+- Ranks have names and permissions of the guild's own. The server checks them for every button and command.
+- A calendar holds the guild's events, once or every week. Members answer whether they come, and get a reminder.
+- Members have notes, and officers have notes of their own.
+- `/guild` opens the window now. `/guildlist` lists the members in the chat.
+- Server and players have to update together. Older guilds keep their members, officers and leader.
+- See [online play](docs/reference/online.md).
+
+## Unreleased — Bosses of the later zones
+
+- Almost 7,000 creatures have their EverQuest lines: battle cries, last words, taunts over a slain player.
+- Bosses use more of their abilities. Great dragons shrug off spells cast from afar, some cannot be taunted, some run at low health, and slowing Magmaton makes him faster.
+- Scripts notice when a creature kills a player. The ring in the Temple of Veeshan and the Sleeper depend on it.
+- Server and players have to update together.
+- See [creatures](docs/reference/mob-classes.md#how-they-fight).
+
 ## Unreleased — Alternate abilities in melee
 
 - Combat Fury, Finishing Blow, Double Riposte, Return Kick, Flurry, Ambidexterity, Archery Mastery, Headshot, Slay Undead, Chaotic Stab, 2 Hand Bash, Technique of Master Wu and the others for fighters now work. So do those for Harm Touch, Lay on Hands, Mend and Feign Death.
