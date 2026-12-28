@@ -518,7 +518,7 @@ public abstract partial class CampCheckApp : Node3D
                         await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
                         bool shown = DisplayServer.GetName() != "headless";
                         passed &= await DoorChecks.RunZone(doorGame,_session,name => shown ? CaptureAsync(name) : Task.CompletedTask,
-                            doors.Contains(':') ? int.Parse(doors.Split(':')[1]) : 0);
+                            doors.Contains(':') && int.TryParse(doors.Split(':')[1], out int one) ? one : 0, doors.EndsWith(":spots"));
                     }
                     Leave(passed ? 0 : 1);
                 }
