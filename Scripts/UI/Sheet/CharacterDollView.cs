@@ -425,6 +425,7 @@ public partial class CharacterDollView : SubViewportContainer
         foreach (KeyValuePair<EquipSlot, string> pair in character.EquippedItemIds.OrderBy(p => p.Key))
             signatureBuilder.Append(pair.Key).Append('=').Append(pair.Value).Append(';');
         signatureBuilder.Append(look.BaseMaterial).Append('|').Append(look.BaseTexture).Append('|').Append(look.BaseTint).Append('|').Append(look.WeaponModelKey);
+        if (character.HidesHelmet) signatureBuilder.Append("|bareheaded");
         string appearanceSignature = signatureBuilder.ToString();
         if (appearanceSignature == _appearanceSignature) return;
         _appearanceSignature = appearanceSignature;
@@ -440,7 +441,7 @@ public partial class CharacterDollView : SubViewportContainer
             {
                 if (part.Slot == null) continue;
                 EquipSlot slot = part.Slot.Value;
-                ItemDef? item = character.GetEquippedItem(slot);
+                ItemDef? item = character.ShownItem(slot);
                 if (item == null)
                 {
                     part.Material.AlbedoColor = part.FallbackMaterial == "skin" ? SkinTone(character) : new Color(0.42f, 0.38f, 0.32f);

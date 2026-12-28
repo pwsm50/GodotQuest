@@ -39,7 +39,7 @@ internal sealed class ArmorTextures
     /// <summary>The extra mesh in use, such as "hum_00" for a robe.</summary>
     public string Meshes { get; private set; } = "";
 
-    public void Apply(Node root, CharacterState character) => Apply(root, character.GetEquippedItem, character.FaceIndex);
+    public void Apply(Node root, CharacterState character) => Apply(root, character.ShownItem, character.FaceIndex);
 
     /// <param name="worn">What is in each slot.</param>
     internal void Apply(Node root, Func<EquipSlot, ItemDef?> worn, int face)

@@ -156,12 +156,16 @@ public partial class GameplaySession
         }
     }
 
-    /// <summary>Whether the player's trail begins near here and leads past the lift.</summary>
+    /// <summary>Whether the player walked from near here to where they are without passing the lift. A trail with a gap, after a spell for example, leads nowhere.</summary>
     private bool WentAnotherWay(Vector3 at, Lift lift)
     {
         int first = FindTrail(at) - _trailStart;
         if (first < 0) return false;
-        for (int i = first; i < _trail.Count; i++) if (Planar(_trail[i], lift.Deck) < 4f) return false;
+        for (int i = first; i < _trail.Count; i++)
+        {
+            if (Planar(_trail[i], lift.Deck) < 4f) return false;
+            if (i > first && (Planar(_trail[i], _trail[i - 1]) > 5f || _trail[i].Y - _trail[i - 1].Y > 3f)) return false;
+        }
         return true;
     }
 
