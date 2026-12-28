@@ -483,7 +483,8 @@ public partial class ContentWorldRenderer : Node3D
                         rate*=PlayerController.WalkSpeed/PlayerController.RunSpeed;
                 }
                 else if (state==AvatarAnimState.Run && ap.Clips.TryGetValue(AvatarAnimState.Walk,out clip))
-                    rate*=PlayerController.RunSpeed/PlayerController.WalkSpeed;
+                    // One stride of the old dragons covers so much ground that their walk keeps up as it is.
+                    rate*=EqModelSizes.IsFixedSize(actor.Npc.Def.ModelCode) ? 1f : PlayerController.RunSpeed/PlayerController.WalkSpeed;
                 else if (!ap.Clips.TryGetValue(AvatarAnimState.Idle, out clip)) continue;
             }
             if (clip == null) continue;

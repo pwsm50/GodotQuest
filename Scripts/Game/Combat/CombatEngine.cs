@@ -105,6 +105,15 @@ public sealed partial class CombatEngine
     public const float MeleeReachMeters = 3.0f;
     /// <summary>Half of the arc in front of the player in which melee attacks can land.</summary>
     public const float MeleeFacingDegrees = 60f;
+    /// <summary>Auto attack is more forgiving than strikes, by feel: a wider arc, farther at creatures on the move, and a swing still starts shortly after losing either.</summary>
+    private const float SwingFacingDegrees = 85f;
+    private const float ChaseReachMeters = 1.5f;
+    private const float SwingGraceSeconds = 0.4f;
+    private const float SwingGraceMeters = 1.5f;
+    private const float MovingMetersPerSecond = 0.5f;
+    // The places of creatures do not change with every step.
+    private const float MovingHoldSeconds = 0.3f;
+    private const float OffHandLagSeconds = 0.35f;
     /// <summary>Time from the start of a swing until it lands, matched to the attack animations.</summary>
     public const float ImpactSeconds = 0.3f;
     /// <summary>For abilities that no spell stands behind.</summary>
@@ -132,6 +141,9 @@ public sealed partial class CombatEngine
     private float _offSwingTimer;
     private CombatMob? _offStrikeTarget;
     private float _offStrikeTimer;
+    private float _swingGrace;
+    private CombatMob? _watched;
+    private float _watchedX, _watchedY, _watchedZ, _watchedMoving;
     private bool _engagedSinceArmed;
     private float _rangeWarning;
     private AbilityDef? _casting;
@@ -869,14 +881,14 @@ public sealed partial class CombatEngine
         _autoAttack = true;
         _engagedSinceArmed = false;
         _rangeWarning = 3f;
-        if (!InMeleeRange(Target)) Message?.Invoke("Your target is too far away, get closer!");
-        if (_swingTimer <= 0f) _swingTimer = 0.35f;
+        if (!InSwingRange(Target)) Message?.Invoke("Your target is too far away, get closer!");
         return true;
     }
 
     public void StopAutoAttack()
     {
         _autoAttack = false;
+        _swingGrace = 0f;
         _strikeTarget = _offStrikeTarget = null;
     }
 
@@ -886,14 +898,16 @@ public sealed partial class CombatEngine
 
     private bool InMeleeRange(CombatMob mob) => mob.DistanceTo(_playerX, _playerY, _playerZ) <= MeleeRange(mob);
 
-    public bool IsFacing(CombatMob mob)
+    public bool IsFacing(CombatMob mob) => IsFacing(mob, MeleeFacingDegrees);
+
+    private bool IsFacing(CombatMob mob, float degrees)
     {
         if (_playerYaw is not { } yaw) return true;
         float dx = mob.X - _playerX, dz = mob.Z - _playerZ;
         float distance = MathF.Sqrt(dx * dx + dz * dz);
         // Standing on top of each other there is no meaningful direction.
         if (distance < 0.35f) return true;
-        return (dx * MathF.Sin(yaw) + dz * MathF.Cos(yaw)) / distance >= MathF.Cos(MeleeFacingDegrees * MathF.PI / 180f);
+        return (dx * MathF.Sin(yaw) + dz * MathF.Cos(yaw)) / distance >= MathF.Cos(degrees * MathF.PI / 180f);
     }
 
     /// <summary>Kicks, bashes, backstabs and other weapon skills. Taunt and spells reach farther.</summary>
@@ -917,8 +931,37 @@ public sealed partial class CombatEngine
         return false;
     }
 
+    // Against other players and their pets the plain rules hold.
+    private static bool IsPlayers(CombatMob mob) => mob.IsDuelist || mob.IsRival;
+
+    /// <summary>How far auto attack reaches: farther at creatures on the move, so that a chase does not cost swings.</summary>
+    private float SwingRange(CombatMob mob)
+        => MeleeRange(mob) + (mob == _watched && _watchedMoving > 0f && !IsPlayers(mob) ? ChaseReachMeters : 0f);
+
+    private bool InSwingRange(CombatMob mob) => DistanceToPlayer(mob) <= SwingRange(mob);
+
+    /// <summary>Notices whether the target is on the move, from the places it is shown at. That also works for the creatures of a server.</summary>
+    private void WatchTarget(float dt)
+    {
+        if (Target != _watched)
+        {
+            _watched = Target;
+            _watchedMoving = _swingGrace = 0f;
+        }
+        else if (Target != null)
+        {
+            _watchedMoving -= dt;
+            if (Target.DistanceTo(_watchedX, _watchedY, _watchedZ) > MovingMetersPerSecond * dt) _watchedMoving = MovingHoldSeconds;
+        }
+        if (Target != null) (_watchedX, _watchedY, _watchedZ) = (Target.X, Target.Y, Target.Z);
+    }
+
     private void TickAutoAttack(float dt)
     {
+        // Weapons get ready again at all times, also between fights and out of range.
+        _swingTimer = MathF.Max(0f, _swingTimer - dt);
+        _offSwingTimer = MathF.Max(0f, _offSwingTimer - dt);
+        WatchTarget(dt);
         if (!_autoAttack) return;
         bool engaged = HasEngagedEnemy();
         _engagedSinceArmed |= engaged;
@@ -959,20 +1002,25 @@ public sealed partial class CombatEngine
         // Stay armed while engaged, but never pick a replacement target for the player.
         if (Target == null || !Target.IsAlive || Target.IsCharmed) return;
         if (!_player.IsAlive || _player.IsHelpless || _player.IsInvulnerable || _feigned) return;
-        if (!InMeleeRange(Target))
+        // A short lapse of range or facing does not cost the swing.
+        bool inRange = InSwingRange(Target), ready = inRange && IsFacing(Target, IsPlayers(Target) ? MeleeFacingDegrees : SwingFacingDegrees);
+        _swingGrace = !ready ? _swingGrace - dt : IsPlayers(Target) ? 0f : SwingGraceSeconds;
+        bool forgiven = !ready && _swingGrace > 0f && DistanceToPlayer(Target) <= SwingRange(Target) + SwingGraceMeters;
+        if (!inRange && !forgiven)
         {
             _rangeWarning -= dt;
             if (_rangeWarning <= 0f) { _rangeWarning = 5f; Message?.Invoke("Your target is too far away, get closer!"); }
             return;
         }
         _facingWarning -= dt;
-        if (!IsFacing(Target))
+        if (!ready && !forgiven)
         {
             if (_facingWarning <= 0f) { _facingWarning = 3f; Message?.Invoke(FacingMessage); }
             return;
         }
-        TickOffHand(Target, dt);
-        _swingTimer -= dt;
+        // When both hands have waited, the second follows the first.
+        if (_swingTimer <= 0f && _offSwingTimer <= 0f) _offSwingTimer = OffHandLagSeconds;
+        TickOffHand(Target);
         if (_swingTimer > 0f) return;
         _swingTimer = GetWeaponDelaySeconds();
         BreakInvisibility();
@@ -989,11 +1037,9 @@ public sealed partial class CombatEngine
                : _player.Class == ClassId.Monk && _player.GetEquippedItem(EquipSlot.MainHand)?.IsTwoHanded != true);
 
     /// <summary>Each time the off hand is ready, Dual Wield decides whether it strikes: (skill + level) / 400.</summary>
-    private void TickOffHand(CombatMob target, float dt)
+    private void TickOffHand(CombatMob target)
     {
-        if (!OffHandStrikes) { _offSwingTimer = 0f; return; }
-        _offSwingTimer -= dt;
-        if (_offSwingTimer > 0f) return;
+        if (!OffHandStrikes || _offSwingTimer > 0f) return;
         _offSwingTimer = GetWeaponDelaySeconds(EquipSlot.OffHand);
         RollSkillUp(SkillDatabase.DualWield, target);
         if (_rng.Next(400) >= DualWieldChance) return;
@@ -1802,7 +1848,7 @@ public sealed partial class CombatEngine
             int thrown = 0;
             bout.PlayerSwung += _ => thrown++;
             var bag = new CombatMob { Id = 11, Name = "Bag", Level = 50, Hp = 1000000, MaxHp = 1000000, Ac = 190 };
-            for (int i = 0; i < 1000; i++) bout.TickOffHand(bag, 10f);
+            for (int i = 0; i < 1000; i++) { bout._offSwingTimer = 0f; bout.TickOffHand(bag); }
             return thrown;
         }
         int bare = Punches(ClassId.Monk, "");
