@@ -120,6 +120,7 @@ internal sealed partial class SharedZone : IZoneEar
             var (copper, items) = npc.Stolen;
             if (copper > 0) Send(id, Msg.Stolen, w => WriteTheft(w, npc, 0, copper, ""));
             foreach (string item in items) Send(id, Msg.Stolen, w => WriteTheft(w, npc, 0, 0, item));
+            if (npc.Gifts.Count > 0) Send(id, Msg.PetGift, w => WriteGift(w, npc.Number, 0, "", npc.Gifts));
         }
         foreach (var k in _known.Where(k => k.Effects != 0)) Send(id, Msg.Effects, w => WriteEffects(w, k));
     }
@@ -181,6 +182,16 @@ internal sealed partial class SharedZone : IZoneEar
         if (number == 0 || number > _known.Count) return;
         var npc = _known[number - 1].Npc;
         if (kind is >= Msg.ShopOpen and <= Msg.ShopGive) { HandleShop(id, npc, fighter.At, kind, r); return; }
+        if (kind == Msg.PetGift)
+        {
+            // The charm may have ended on the way here.
+            string gift = r.ReadShort(100);
+            if (ItemDatabase.Get(gift) is not { } item) return;
+            if (_game.MobOf(npc) is not { } servant || !engine.HasCharmed(servant) || engine.WhyNotGive(item) != null) { Send(id, Msg.PetGift, w => WriteGift(w, 0, id, gift, [])); return; }
+            npc.Gifts.Add(gift);
+            All(Msg.PetGift, w => WriteGift(w, number, id, gift, npc.Gifts));
+            return;
+        }
         if (kind == Msg.Steal)
         {
             // Taking a purse is no attack, so it does not make a peaceful person fight.
@@ -233,6 +244,15 @@ internal sealed partial class SharedZone : IZoneEar
                 if (holds) _game.ServePet(mob, r.ReadShort());
                 break;
         }
+    }
+
+    /// <param name="number">The creature that has it now, or 0 when it goes back to the giver.</param>
+    /// <param name="by">Who gave it, or 0 for somebody earlier.</param>
+    /// <param name="all">Everything the creature was given.</param>
+    private static void WriteGift(BinaryWriter w, ushort number, ushort by, string item, List<string> all)
+    {
+        w.Write(number); w.Write(by); w.Write(item); w.Write((byte)all.Count);
+        foreach (string one in all) w.Write(one);
     }
 
     private static void WriteTheft(BinaryWriter w, SpawnedNpc npc, ushort by, int copper, string item)

@@ -51,7 +51,7 @@ public partial class ContentWorldRenderer : Node3D
         public float LastY;
         public float LastZ;
         public bool HasLastPosition;
-        public int LootSeed;
+        public int LootSeed, Gifts;
         public bool Disarmed;
         public readonly List<BoneAttachment3D> InHands = new();
         /// <summary>For players, what they were last dressed in.</summary>
@@ -337,7 +337,7 @@ public partial class ContentWorldRenderer : Node3D
         {
             Npc = npc, Holder = holder, Label = label, HeightMeters = height, Model = modelRoot, Rest = modelRoot.Position, Swing = swing,
             Rig = NearMobTemplate.FindFirst<Skeleton3D>(instance), Template = template, AnimPlayers = animPlayers, LastX = npc.WorldX, LastY = npc.WorldY, LastZ = npc.WorldZ, HasLastPosition = true,
-            CenterY = height * .58f, Span = height, LootSeed = npc.LootSeed
+            CenterY = height * .58f, Span = height, LootSeed = npc.LootSeed, Gifts = npc.Gifts.Count
         };
         FillHands(actor, held ?? LootTables.InHands(_models.Zone, npc));
 
@@ -605,10 +605,10 @@ public partial class ContentWorldRenderer : Node3D
                 a.HasLastPosition = false;
                 continue;
             }
-            if (a.LootSeed != npc.LootSeed || a.Disarmed != npc.Disarmed)
+            if (a.LootSeed != npc.LootSeed || a.Disarmed != npc.Disarmed || a.Gifts != npc.Gifts.Count)
             {
-                // The same kind came up again, with other things in its hands, or it has lost them.
-                (a.LootSeed, a.Disarmed) = (npc.LootSeed, npc.Disarmed);
+                // The same kind came up again, with other things in its hands, or it has lost them or was given some.
+                (a.LootSeed, a.Disarmed, a.Gifts) = (npc.LootSeed, npc.Disarmed, npc.Gifts.Count);
                 if (npc.Gear == null) FillHands(a, LootTables.InHands(_models.Zone, npc));
             }
             if (a.Holder.Position != position) a.Holder.Position = position;

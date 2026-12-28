@@ -90,7 +90,18 @@ public sealed class SpawnedNpc
     /// <summary>Somebody else did most to kill it and gets what it carried.</summary>
     internal bool LootIsOthers { get; set; }
     /// <summary>Decides what this one carries, from when it comes up until it dies. The server's number counts online, so everyone sees the same.</summary>
-    internal int LootSeed { get; set; } = Random.Shared.Next();
+    internal int LootSeed
+    {
+        get => _lootSeed;
+        set
+        {
+            if (value != _lootSeed) Gifts.Clear();
+            _lootSeed = value;
+        }
+    }
+    private int _lootSeed = Random.Shared.Next();
+    /// <summary>What players gave it while it was charmed. Whoever kills it finds that on its corpse.</summary>
+    internal List<string> Gifts { get; } = new();
     /// <summary>The seed of a creature that carries nothing, such as the shadow of a boss who was beaten not long ago.</summary>
     internal const int NoLoot = -1;
 
@@ -108,7 +119,7 @@ public sealed class SpawnedNpc
     {
         if (_robbedSeed != LootSeed) { (_robbedSeed, _stolenCopper) = (LootSeed, 0); _stolen.Clear(); }
         _stolenCopper += copper;
-        if (item != "") _stolen.Add(item);
+        if (item != "" && !Gifts.Remove(item)) _stolen.Add(item);
     }
 
     /// <summary>Takes something from it, as far as it is still there. Returns what the thief gets.</summary>

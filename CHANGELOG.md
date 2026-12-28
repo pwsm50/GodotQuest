@@ -1,5 +1,11 @@
 # EverQuest changelog
 
+## Unreleased — Weapons for charmed creatures
+
+- A charmed creature takes weapons and other items, like any pet. It keeps them when the charm breaks, and leaves them on its corpse. If it dies while charmed, they are gone.
+- Server and players have to update together.
+- See [pets](docs/reference/pets.md#charm).
+
 ## Unreleased — Compact tooltips that compare gear
 
 - Items, spells, songs, abilities and buffs share one smaller tooltip, and it says the same on the hotbar, in the spell book, at merchants and everywhere else. Item effects and scrolls also tell what their spell does.
