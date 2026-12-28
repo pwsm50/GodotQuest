@@ -1,5 +1,11 @@
 # EverQuest changelog
 
+## Unreleased — Levitation floats
+
+- Levitation keeps you about a meter above the ground or the water, with a slow sway. It evens out stairs and slopes, and you drop lower to fit under a door.
+- You glide into motion and glide on for about a meter after you let go of the key. Jumps are as high as before but slower, and off a ledge you drift down until you float again.
+- On a server the others see you float. Servers and games need to be updated together.
+
 ## Unreleased — Free spells and songs up to level 20
 
 - Every class learns its spells and songs by itself up to and including level 20. From level 21 on they come from scrolls, as before.

@@ -1,0 +1,194 @@
+using CampCheck.Game.Characters;
+using CampCheck.Net;
+using CampCheck.World;
+using Godot;
+
+namespace CampCheck.Diagnostics;
+
+/// <summary>
+/// Levitation over made-up ground: flat, stairs, a ledge and a doorway. CAMP_CHECK_FEEL_ONLY=levitate, and
+/// CAMP_CHECK_ONLINE_ONLY=levitate for how two players see each other.
+/// </summary>
+internal static class LevitateChecks
+{
+    private const string Effect = "check_levitation";
+    private static void Lift(WorldSession world, bool on)
+    {
+        var who = world.Gameplay!.Character;
+        if (on) who.AddEffect(new ActiveEffect { Id = Effect, Name = "Levitation", IsLevitating = true });
+        else who.RemoveEffect(Effect);
+    }
+
+    internal static async Task<bool> Run(Node host, WorldSession world, Func<string, double, Task>? capture)
+    {
+        bool passed = true;
+        void Check(bool ok, string message)
+        {
+            GD.Print($"LEVITATE {(ok ? "ok" : "FAIL")}: {message}");
+            passed &= ok;
+        }
+        var tree = host.GetTree();
+        var player = world.Player!;
+        world.Gameplay!.Character.DebugUnkillable = true;
+        var stage = new Node3D();
+        world.WorldRoot.AddChild(stage);
+        var o = player.GlobalPosition + Vector3.Up * 400f;
+        void Box(Vector3 middle, Vector3 size)
+        {
+            var body = new StaticBody3D { CollisionLayer = 1, CollisionMask = 1 };
+            body.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = size } });
+            body.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = size } });
+            stage.AddChild(body);
+            body.GlobalPosition = o + middle;
+        }
+        // Along +X: 10 m flat, twelve steps up to 3 m, 6 m flat, a drop of 3 m, and a door that is little higher than the player at x = 30.
+        float tall = player.VisualHeightMeters, door = tall + .3f;
+        Box(new(16, -.5f, 0), new(60, 1, 12));
+        for (int i = 0; i < 12; i++) Box(new(10 + i * .4f + .2f, (i + 1) * .125f, 0), new(.4f, (i + 1) * .25f, 12));
+        Box(new(17.8f, 1.5f, 0), new(6, 3, 12));
+        Box(new(32, door + 1f, 0), new(1, 2, 12));
+
+        float low = 9, high = 0, fastest = 0, last = 0, lastSpeed = 0, jolt = 0;
+        float Feet() => player.VisualPosition.Y - o.Y;
+        float Above() => player.HoverMeters + player.Sway;
+        float X() => player.GlobalPosition.X - o.X;
+        void Fresh() => (low, high, fastest, jolt, last, lastSpeed) = (9, 0, 0, 0, Feet(), float.NaN);
+        async Task Frame()
+        {
+            await host.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
+            float dt = (float)host.GetProcessDeltaTime();
+            float speed = (Feet() - last) / dt;
+            if (!float.IsNaN(lastSpeed) && dt < .025f) jolt = MathF.Max(jolt, MathF.Abs(speed - lastSpeed));
+            (last, lastSpeed) = (Feet(), speed);
+            (low, high, fastest) = (MathF.Min(low, Above()), MathF.Max(high, Above()), MathF.Max(fastest, MathF.Abs(speed)));
+        }
+        async Task For(double seconds) { for (double t = 0; t < seconds; t += host.GetProcessDeltaTime()) await Frame(); }
+        async Task Until(Func<bool> done, double most) { for (double t = 0; t < most && !done(); t += host.GetProcessDeltaTime()) await Frame(); }
+        async Task Picture(string name) { if (capture != null) await capture("levitate-" + name, .1); }
+
+        player.TeleportTo(o + Vector3.Up * .1f);
+        world.CameraRig.AddYaw(-world.CameraRig.Yaw);
+        await For(1);
+        Check(Above() == 0f && player.IsGrounded, "without the spell the feet are on the ground");
+        Lift(world, true);
+        Fresh();
+        await For(2);
+        Check(Above() is > .85f and < 1.15f, $"the spell lifts them {Above():0.00} m");
+        Check(high < 1.35f, $"they come up gently, to {high:0.00} m at most");
+        Fresh();
+        await For(12);
+        Check(low > .88f && high < 1.12f && high - low > .04f, $"they stay there for 12 seconds and sway between {low:0.00} and {high:0.00} m");
+        await Picture("standing");
+
+        // Gliding.
+        var right = new Vector2(1, 0);
+        float from = X();
+        player.SetTestInput(right);
+        await For(.1);
+        float slow = new Vector2(player.Velocity.X, player.Velocity.Z).Length();
+        await For(.9);
+        float full = new Vector2(player.Velocity.X, player.Velocity.Z).Length();
+        player.SetTestInput(Vector2.Zero);
+        float let = X();
+        await For(1.5);
+        Check(slow < full * .7f && full > player.MoveSpeedMetersPerSecond * .97f, $"they glide off: {slow:0.0} m/s after a tenth of a second, {full:0.0} after one");
+        Check(X() - let is > .5f and < 1.3f && player.Velocity.Length() < .1f, $"and glide on for {X() - let:0.00} m after the key is let go");
+
+        // Up the stairs.
+        Fresh();
+        player.SetTestInput(right);
+        await Until(() => X() > 16.5f, 6);
+        player.SetTestInput(Vector2.Zero);
+        Check(X() > 16f && MathF.Abs(player.GlobalPosition.Y - o.Y - 3f) < .1f, $"they float up stairs, now {player.GlobalPosition.Y - o.Y:0.00} m up");
+        Check(low > .4f && high < 1.7f, $"between {low:0.00} and {high:0.00} m above the steps");
+        Check(jolt < 1.5f, $"without jerks: the speed up or down never changes by more than {jolt:0.00} m/s in a frame");
+        await For(1.5);
+        Check(Above() is > .85f and < 1.15f, "and a meter above the top");
+
+        // Off the ledge.
+        Fresh();
+        player.SetTestInput(right);
+        await Until(() => X() > 21.6f, 3);
+        player.SetTestInput(Vector2.Zero);
+        double fell = 0;
+        while (!player.IsGrounded && fell < 5) { await Frame(); fell += host.GetProcessDeltaTime(); }
+        await For(1.5);
+        Check(fell > .8 && MathF.Abs(player.GlobalPosition.Y - o.Y) < .1f, $"off a ledge of 3 m they drift down for {fell:0.0} seconds");
+        Check(low > .4f && fastest < 3.4f && Above() is > .85f and < 1.15f, $"never lower than {low:0.00} m above the floor and no faster than {fastest:0.0} m/s, and end {Above():0.00} m above it");
+
+        // Under the lintel.
+        Fresh();
+        float poke = -9;
+        player.SetTestInput(right);
+        for (double t = 0; t < 5 && X() < 35f; t += host.GetProcessDeltaTime())
+        {
+            await Frame();
+            if (MathF.Abs(X() - 32f) < .5f) poke = MathF.Max(poke, Feet() + tall - door);
+        }
+        player.SetTestInput(Vector2.Zero);
+        Check(X() >= 34.9f, $"they fit through a door {door:0.00} m high");
+        Check(poke < .05f, $"with the head {-poke:0.00} m below the lintel");
+        await For(2);
+        Check(Above() is > .85f and < 1.15f, "and rise again behind it");
+
+        // A jump.
+        Fresh();
+        float top = 0, stood = player.GlobalPosition.Y;
+        double air = 0;
+        player.SetTestInput(Vector2.Zero, jumpHeld: true, walk: false);
+        await For(.1);
+        player.SetTestInput(Vector2.Zero);
+        while (!player.IsGrounded && air < 5) { await Frame(); air += host.GetProcessDeltaTime(); top = MathF.Max(top, player.GlobalPosition.Y - stood); }
+        Check(top is > 1.45f and < 1.7f && air > 1, $"a jump is {top:0.00} m high and lasts {air:0.0} seconds");
+        await For(1);
+
+        // Saved places and posture.
+        player.SetSitting(true);
+        await For(1.5);
+        Check(Above() > .85f, "they can sit in the air");
+        await Picture("sitting");
+        player.SetSitting(false);
+        Lift(world, false);
+        Fresh();
+        await For(2);
+        Check(Above() == 0f && fastest < 3f, $"when it ends they sink to the ground at up to {fastest:0.0} m/s");
+        player.TeleportTo(o + new Vector3(0, 40, 0));
+        await For(.9);
+        float falling = player.Velocity.Y;
+        Lift(world, true);
+        await For(.6);
+        Check(falling < -15f && player.Velocity.Y is >= -2.6f and < -2f, $"the spell catches somebody who falls ({falling:0.0}, then {player.Velocity.Y:0.0} m/s)");
+        Lift(world, false);
+        stage.QueueFree();
+        player.TeleportTo(o + Vector3.Down * 399.9f);
+        return passed;
+    }
+
+    /// <summary>What the other player's game hears, and how this one shows somebody who floats.</summary>
+    internal static async Task Online(WorldSession world, OnlineClient friend, Func<Vector3, PlayerMove> now, Action<bool, string> check, Func<double, Task> wait)
+    {
+        var game = world.Gameplay!;
+        var player = world.Player!;
+        var other = game.OtherPlayers.Single();
+        var spot = player.GlobalPosition + new Vector3(3, 0, 0);
+        PlayerMove? heard = null;
+        void Hear(ushort _, PlayerMove at) => heard = at;
+        friend.Moved += Hear;
+        async Task Tell(byte hover, int times) { for (int i = 0; i < times; i++) { friend.Move(now(spot) with { Hover = hover }); await wait(.1); } }
+        await Tell(0, 10);
+        float stood = game.Actors.GetActorCenter(other).Y;
+        check(other.Hover == 0f, "the other player stands on the ground");
+        await Tell(100, 10);
+        float lifted = game.Actors.GetActorCenter(other).Y - stood;
+        check(lifted is > .88f and < 1.12f && MathF.Abs(other.WorldY - spot.Y) < .05f, $"another player who levitates is drawn {lifted:0.00} m higher, and is still at the same place for the rules");
+        await Tell(0, 10);
+        check(MathF.Abs(game.Actors.GetActorCenter(other).Y - stood) < .02f, "and comes down again");
+        Lift(world, true);
+        await wait(3);
+        check(heard is { Hover: > 85 and < 115 } at && MathF.Abs(at.Y - player.GlobalPosition.Y) < .1f, $"the other game hears that the player floats {heard?.HoverMeters:0.00} m up");
+        Lift(world, false);
+        await wait(3);
+        check(heard is { Hover: 0 }, "and that it is over");
+        friend.Moved -= Hear;
+    }
+}

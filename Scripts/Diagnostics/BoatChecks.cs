@@ -66,7 +66,7 @@ internal static partial class BoatChecks
         Expansions.Set(open);
         Check(Sailings.All.Any(b => b.Legs.Any(l => l.Zone == "freporte")) && Sailings.LegAt(Sailings.Find("Stormbreaker")!, 543 + 100).Zone == "freporte", "Stormbreaker lies in Freeport when the timetable says so");
 
-        foreach (var move in new[] { new PlayerMove(7, 1, 2, 3, .5f, 1, 80), new PlayerMove(7, 1, 2, 3, .5f, 1, 80, 3, 4, 5, 6, .25f) })
+        foreach (var move in new[] { new PlayerMove(7, 1, 2, 3, .5f, 1, 80), new PlayerMove(7, 1, 2, 3, .5f, 1, 80, 3, 4, 5, 6, .25f, Hover: 97) })
         {
             using var buffer = new MemoryStream();
             move.Write(new BinaryWriter(buffer));

@@ -148,7 +148,7 @@ public partial class GameplaySession
         var state = player.IsDead || player.IsLying ? AvatarAnimState.Death : player.IsClimbing ? AvatarAnimState.Climb : player.IsSitting ? AvatarAnimState.Sit : player.CurrentState == AvatarAnimState.SwimIdle || player.InOneShot && player.IsSwimming ? AvatarAnimState.Swim // Others see from the movement which of the two it is.
             : player.IsCrouching && (player.InOneShot || player.CurrentState == AvatarAnimState.CrouchWalk) ? AvatarAnimState.Crouch
             : player.InOneShot ? AvatarAnimState.Idle : player.CurrentState;
-        var move = new PlayerMove(Clock, at.X, at.Y, at.Z, player.BodyYaw, (byte)state, (byte)Math.Clamp(100 * Character.Hp / Math.Max(1, Character.MaxHp), Character.IsAlive ? 1 : 0, 100), Spell: CastIdOf(Combat), Veiled: Character.IsInvisible || Combat.IsHidden);
+        var move = new PlayerMove(Clock, at.X, at.Y, at.Z, player.BodyYaw, (byte)state, (byte)Math.Clamp(100 * Character.Hp / Math.Max(1, Character.MaxHp), Character.IsAlive ? 1 : 0, 100), Spell: CastIdOf(Combat), Veiled: Character.IsInvisible || Combat.IsHidden, Hover: PlayerMove.HoverFrom(player.HoverMeters));
         if (AboardNow is not { } deck) return move;
         return move with { Boat = NumberOf(Ferries!.Carrier!), DeckX = deck.X, DeckY = deck.Y, DeckZ = deck.Z, DeckYaw = deck.Yaw };
     }
@@ -277,7 +277,7 @@ public partial class GameplaySession
         double start = Math.Max(past.Time, to.Time - SendSeconds * 2000);
         float part = a.DistanceTo(b) > PeerJumpMeters ? 0f : (float)Math.Clamp((then - start) / Math.Max(1, to.Time - start), 0, 1);
         var at = a.Lerp(b, part);
-        Pose(peer.Actor, past with { X = at.X, Y = at.Y, Z = at.Z, Yaw = past.Yaw + TurnBetween(past, to) * part });
+        Pose(peer.Actor, past with { X = at.X, Y = at.Y, Z = at.Z, Yaw = past.Yaw + TurnBetween(past, to) * part, Hover = (byte)Mathf.Lerp(past.Hover, to.Hover, part) });
         BringAlong(peer.Actor, boat);
     }
 
@@ -305,6 +305,7 @@ public partial class GameplaySession
     private void Pose(SpawnedNpc actor, PlayerMove move)
     {
         actor.Veiled = move.Veiled;
+        actor.Hover = move.HoverMeters;
         Place(actor, new Vector3(move.X, move.Y, move.Z));
         actor.Yaw = move.Yaw;
         actor.CurrentHp = move.Health;

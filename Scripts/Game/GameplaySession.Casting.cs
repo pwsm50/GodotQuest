@@ -31,9 +31,9 @@ public partial class GameplaySession
     {
         if (_world.Player is { } player && CastOf(Combat) is { } own) yield return new("", own, player.VisualPosition, player.FacingYaw);
         foreach (var bot in _bots)
-            if (bot.Up && CastOf(bot.Engine) is { } spell) yield return new(bot.Actor.Id, spell, At(bot.Actor), bot.Actor.Yaw);
+            if (bot.Up && CastOf(bot.Engine) is { } spell) yield return new(bot.Actor.Id, spell, At(bot.Actor) + Vector3.Up * bot.Actor.Hover, bot.Actor.Yaw);
         foreach (var peer in _peers.Values)
-            if (peer.Actor is { CurrentHp: > 0, Casting: { } spell }) yield return new(peer.Actor.Id, spell, At(peer.Actor), peer.Actor.Yaw);
+            if (peer.Actor is { CurrentHp: > 0, Casting: { } spell }) yield return new(peer.Actor.Id, spell, At(peer.Actor) + Vector3.Up * peer.Actor.Hover, peer.Actor.Yaw);
         foreach (var body in _pets)
             if (!body.Killed && body.Pet.Casting is { } spell) yield return new(body.Npc.Id, spell.Look, At(body.Npc), body.Npc.Yaw);
         foreach (var pet in _farPets.Values)

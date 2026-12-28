@@ -26,6 +26,12 @@ public partial class PlayerController : CharacterBody3D
     /// <summary>How fast a levitating player sinks. No source gives a number, so it is set by feel.</summary>
     private const float LevitateSinkSpeed = 2.5f;
     private const float LevitateRiseSpeed = 2f;
+    /// <summary>They jump as high as ever, but take their time about it.</summary>
+    private const float LevitateGravity = 8f;
+    /// <summary>How fast levitation catches somebody who was already falling.</summary>
+    private const float LevitateCatch = 60f;
+    /// <summary>The share of the way to the wanted speed each second. They glide off and glide on for about a meter after the key is let go.</summary>
+    private const float LevitateGlide = 6f;
     /// <summary>EverQuest's own height, 5.25 units, whatever the race.</summary>
     public const float JumpHeightMeters = 1.6f;
     /// <summary>How far above the feet a ledge can be at the top of a jump and still be reached.</summary>
@@ -116,6 +122,7 @@ public partial class PlayerController : CharacterBody3D
     }
 
     public static readonly float JumpSpeed = MathF.Sqrt(2f * Gravity * JumpHeightMeters);
+    private static readonly float LevitateJumpSpeed = MathF.Sqrt(2f * LevitateGravity * JumpHeightMeters);
 
     private readonly float _lowestCollisionY;
     private readonly CameraRig _camera;
@@ -200,6 +207,19 @@ public partial class PlayerController : CharacterBody3D
     {
         get
         {
+            var floor = FloorPosition;
+            if (_hover.Offset <= 0f) return floor;
+            // The height they float at changes once a frame. Whoever asks before that must not see the jump of a step below them.
+            float under = MathF.Abs(floor.Y - _hoverFloor) < 1.5f ? _hoverFloor : floor.Y;
+            return floor with { Y = under + _hover.Offset + Sway };
+        }
+    }
+
+    /// <summary>The same without levitation: the place on the ground or the water that they float above.</summary>
+    internal Vector3 FloorPosition
+    {
+        get
+        {
             var at = GlobalPosition;
             // Put somewhere else since the last step, or no longer stepping.
             if (at != _stepTo || Engine.GetPhysicsFrames() - _stepFrame > 1) return at;
@@ -207,8 +227,39 @@ public partial class PlayerController : CharacterBody3D
         }
     }
 
+    private readonly Hover _hover = new();
+    private double _swayTime;
+    private float _hoverRoom, _hoverFloor;
+    /// <summary>How far above the floor levitation holds them now, without the sway.</summary>
+    internal float HoverMeters => _hover.Offset;
+    internal float Sway => Hover.Sway(_swayTime, _hover.Offset);
+
+    /// <summary>How high they can float here and a few steps ahead, so that nobody puts their head through a lintel.</summary>
+    private float HoverRoom()
+    {
+        if (!IsLevitating || _dead || _lying || _swimming || _ladder != null || Flying) return 0f;
+        // The head is above the part of the body that bumps into things.
+        float head = MathF.Max(0f, _visualHeight - _capsuleHeightMeters), reach = Hover.Height + head;
+        var from = GlobalTransform;
+        float Above() => Math.Clamp((TestMove(from, Vector3.Up * reach, _roof) ? _roof.GetTravel().Y : reach) - head, 0f, Hover.Height);
+        float room = Above();
+        var ahead = new Vector3(Velocity.X, 0f, Velocity.Z) * .6f;
+        if (ahead.LengthSquared() < .01f) return room;
+        // Whether something hangs in the way of the head, and what room there is below it.
+        if (!TestMove(from.Translated(Vector3.Up * (room + head)), ahead, _roof)) return room;
+        ahead = _roof.GetTravel() + ahead.Normalized() * .4f;
+        from.Origin += Vector3.Up * .05f;
+        from.Origin += TestMove(from, ahead, _roof) ? _roof.GetTravel() * .9f : ahead;
+        return MathF.Min(room, Above());
+    }
+
+    private readonly KinematicCollision3D _roof = new();
+
     public override void _Process(double delta)
     {
+        _swayTime += delta;
+        _hoverFloor = FloorPosition.Y;
+        _hover.Step(_hoverFloor, _hoverRoom, (float)delta);
         bool swims = _baseState is AvatarAnimState.Swim or AvatarAnimState.SwimIdle;
         _eyes = Mathf.MoveToward(_eyes, _sitting ? .5f : _crouching ? .62f : .9f, (float)delta * 1.4f);
         _tilt.Step(swims ? _swimShape : null, _swum, _atSurface, _onBed, (float)delta);
@@ -440,7 +491,7 @@ public partial class PlayerController : CharacterBody3D
     internal bool InIllusion { get; private set; }
     /// <summary>In the shape of an animal or a monster, which shows no gear.</summary>
     internal bool HidesGear { get; private set; }
-    /// <summary>Slow falls, and a walk over water.</summary>
+    /// <summary>They float a meter above the ground or the water, and fall slowly. Only what is drawn is up there, see <see cref="Hover"/>.</summary>
     internal bool IsLevitating { get; set; }
 
     internal void ShowIllusion(NearMobTemplate look, float raceSize, bool hidesGear = false)
@@ -767,7 +818,7 @@ public partial class PlayerController : CharacterBody3D
         }
         else if (grounded)
         {
-            horizontalBefore = wishDir * speed;
+            horizontalBefore = IsLevitating && !_dead && !DebugMovement ? Glide(wishDir * speed, dt) : wishDir * speed;
             if (legacyCameraRelative && wishDir.LengthSquared() > 1e-6f)
             {
                 float targetYaw = Mathf.Atan2(wishDir.X, wishDir.Z);
@@ -784,7 +835,7 @@ public partial class PlayerController : CharacterBody3D
             Vector3 horizontal = new(Velocity.X, 0f, Velocity.Z);
             if (wishDir.LengthSquared() > 1e-6f)
                 horizontal = horizontal.MoveToward(wishDir * speed, AirSteerAcceleration * dt);
-            if (IsLevitating && !_dead) horizontal = wishDir * speed;
+            if (IsLevitating && !_dead) horizontal = DebugMovement ? wishDir * speed : Glide(wishDir * speed, dt);
             horizontalBefore = horizontal;
             if (legacyCameraRelative && horizontal.LengthSquared() > 0.09f)
             {
@@ -796,13 +847,14 @@ public partial class PlayerController : CharacterBody3D
 
         if (!Flying && jumpPressed && grounded && !_dead && !_sitting && !_lying)
         {
-            Velocity = new Vector3(Velocity.X, JumpSpeed, Velocity.Z);
+            Velocity = new Vector3(Velocity.X, IsLevitating ? LevitateJumpSpeed : JumpSpeed, Velocity.Z);
             grounded = false;
         }
         if (climbs) { }
         else if (IsLevitating && !Flying && !_dead && !grounded)
             Velocity = new Vector3(Velocity.X, Submerged(.05f) ? LevitateRiseSpeed : Submerged(-.02f) && Velocity.Y <= LevitateRiseSpeed ? 0f
-                : MathF.Max(Velocity.Y - Gravity * dt, -LevitateSinkSpeed), Velocity.Z);
+                : Velocity.Y < -LevitateSinkSpeed ? MathF.Min(Velocity.Y + LevitateCatch * dt, -LevitateSinkSpeed)
+                : MathF.Max(Velocity.Y - LevitateGravity * dt, -LevitateSinkSpeed), Velocity.Z);
         else if ((!Flying || _dead) && !grounded && !_swimming)
             Velocity = new Vector3(Velocity.X, MathF.Max(Velocity.Y - Gravity * dt, -MaxFallSpeed), Velocity.Z);
         else if (!Flying && !_swimming && Velocity.Y < 0f)
@@ -832,6 +884,7 @@ public partial class PlayerController : CharacterBody3D
             if (!climbing && !IsOnFloor() && !Flying && !_swimming && !_dead && !IsLevitating) LookForLedge(wishDir);
         }
 
+        _hoverRoom = HoverRoom();
         Vector3 actualDelta = GlobalPosition - before;
         float planarSpeed = new Vector2(actualDelta.X, actualDelta.Z).Length() / dt;
         // Legacy camera-relative input follows the real displacement (wall slides, step-ups) so the test
@@ -919,6 +972,14 @@ public partial class PlayerController : CharacterBody3D
         }
         (_stepFrom, _stepTo, _stepFrame) = (rescued ? GlobalPosition : _carriedFrom ?? before, GlobalPosition, Engine.GetPhysicsFrames());
         _carriedFrom = null;
+    }
+
+    /// <summary>Without a foot on the ground nobody starts, stops or turns at once.</summary>
+    private Vector3 Glide(Vector3 wanted, float dt)
+    {
+        var now = new Vector3(Velocity.X, 0f, Velocity.Z);
+        now = now.Lerp(wanted, 1f - MathF.Exp(-LevitateGlide * dt));
+        return wanted == Vector3.Zero && now.LengthSquared() < .0025f ? Vector3.Zero : now;
     }
 
     private Vector3? _carriedFrom;
