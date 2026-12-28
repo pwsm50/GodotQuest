@@ -352,6 +352,74 @@ internal static class DupeChecks
         await Wait(.05);
         await CrashNow();
         Check(Lying() == ground - 1 && Has(plain[2]) == 1, $"what was picked up before a crash is in the bags and not on the ground ({Lying()}, {Has(plain[2])})");
+
+        // ---- part of a set that a creature keeps for somebody else
+        if (zone == "gfaydark")
+        {
+            string who = GiveChecks.Collector(Game()).Npc.Id;
+            SpawnedNpc Keeper() => Game().Content.Npcs.First(n => n.Id == who);
+            int[] wants = GiveChecks.Collector(Game()).Offer.Wants;
+            string part = GiveChecks.IdOf(wants[0]);
+            string There() => $"{Keeper().Holding.Count(h => h == wants[0])} with the creature, {Has(part)} in the bags";
+            async Task Lay()
+            {
+                Game().TrustForTest(Keeper());
+                app.World!.Player!.TeleportTo(new Vector3(Keeper().WorldX + 2, Keeper().WorldY + .1f, Keeper().WorldZ));
+                Array.Clear(Pack().Root.Slots);
+                Pack().Root.Slots[0] = new() { Id = part };
+                Game().Sheet.Open();
+                Game().Sheet.UpdateBag();
+                await Wait(.5);
+                Game().Sheet.CellForTest(0).EmitSignal(BaseButton.SignalName.Pressed);
+                if (!Game().HandOver(Keeper()) || Has(part) != 0) throw new InvalidOperationException("the window did not take the item");
+            }
+            void Give() => Game().Giving.GiveForTest.EmitSignal(BaseButton.SignalName.Pressed);
+            // The rest, from the friend, so that the creature is empty again.
+            async Task Rest()
+            {
+                friend.Move(Beside());
+                await Wait(.3);
+                friend.Tell(Msg.QuestTrade, w =>
+                {
+                    w.Write(Keeper().Number);
+                    w.Write((byte)(wants.Length - 1));
+                    foreach (int item in wants[1..]) { w.Write(item); w.Write(0); }
+                    w.Write(0);
+                    new QuestVisitor { Level = 20, Hp = 100, MaxHp = 100, Standings = FactionTable.Ids.ToDictionary(f => f, _ => 500) }.Write(w);
+                });
+                await Until(() => Keeper().Holding.Count == 0, "the end of the set", 5);
+            }
+
+            await Lay();
+            app.Online!.CutForTest();
+            await Back();
+            Check(Keeper().Holding.Count == 0 && Has(part) == 1, $"with the cable pulled while the window is open the item is back in the bags ({There()})");
+            await Lay();
+            Give();
+            app.Online!.CutForTest();
+            await Back();
+            Check(Keeper().Holding.Count(h => h == wants[0]) + Has(part) == 1, $"given while the cable is pulled, it is there once ({There()})");
+            if (Keeper().Holding.Count > 0) await Rest();
+            await Lay();
+            Give();
+            await app.Online!.CutAnswersForTest();
+            await Back();
+            Check(Keeper().Holding.SequenceEqual([wants[0]]) && Has(part) == 0, $"given while the answer gets lost, the creature has it once ({There()})");
+            await Rest();
+            await Lay();
+            Give();
+            await Until(() => Keeper().Holding.Count == 1, "the creature to keep it", 5);
+            await Wait(.05);
+            await CrashNow();
+            Check(Keeper().Holding.SequenceEqual([wants[0]]) && Has(part) == 0, $"what a creature held when the server crashed it still holds ({There()})");
+            // The set is used up once, however the server ends.
+            await Rest();
+            await Wait(.05);
+            await CrashNow();
+            Check(Keeper().Holding.Count == 0 && Has(part) == 0, $"a set that was complete before a crash is not there again ({There()})");
+            Game().Sheet.Close();
+        }
+
         if (Game().Content.Npcs.FirstOrDefault(n => n.IsAlive && n is { IsRemote: true, Number: > 0 } && n.Def.IsAttackable && n.Def.Point is not { RespawnSeconds: < 300 }) is { } prey)
         {
             string slain = prey.Id;

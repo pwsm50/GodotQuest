@@ -44,7 +44,7 @@ public partial class GameplaySession
         if (Quests != null && npc is { IsAlive: true })
         {
             Served.Met(id, visitor);
-            Served.With(id, npc, () => taken = Quests.Trade(npc, items, copper));
+            Served.With(id, npc, () => taken = Quests.Trade(npc, items, copper, IsWhole(npc, items, copper)));
         }
         else
         {
@@ -300,6 +300,13 @@ public partial class GameplaySession
         }
         public override void BindHere(int zone, EqPlace to) => Do(Deed.Bind, w => WritePlace(w, zone, to));
         public override void Rewarded(QuestGift gift) { }
+        public override void Keep(SpawnedNpc npc, int[] items) => Do(Deed.Keep, w => { w.Write((byte)items.Length); foreach (int item in items) w.Write(item); });
+        public override void HoldingChanged(SpawnedNpc npc)
+        {
+            // What a player gave has left their character, so the zone is kept in the same moment.
+            _game.Changed = true;
+            _game.Ear?.Holds(npc);
+        }
 
         private static void WritePlace(BinaryWriter w, int zone, EqPlace to) { w.Write(zone); w.Write(to.X); w.Write(to.Y); w.Write(to.Z); w.Write(to.Heading); }
 

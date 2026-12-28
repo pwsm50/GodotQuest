@@ -166,7 +166,7 @@ internal static class SaveAudit
         {
             if (pack == null) return;
             foreach (string one in pack.AllIds()) Add(one, 1);
-            foreach (var one in pack.Offer?.Contents() ?? []) Add(one.Id, one.Count);
+            foreach (var one in (pack.Offer?.Contents() ?? []).Concat(pack.Handing?.Contents() ?? [])) Add(one.Id, one.Count);
             coins += (long)Math.Max(0, pack.OfferCopper) + Math.Max(0, pack.Pledge);
         }
         foreach (var (slot, item) in save.Gear) Add(item, Math.Max(1, save.GearCounts?.GetValueOrDefault(slot) ?? 1));

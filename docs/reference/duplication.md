@@ -29,6 +29,7 @@ A zone is saved in the same frame in which something is dropped, picked up or ta
 ## Smaller rules
 
 - Spent charges stay spent: when an item does not fit into the bags, is sold and bought back, or is handed to somebody who returns it. A merchant keeps a used item apart from new ones.
+- What lies in the window for giving things to a creature is still the player's. It is in the save and comes back after a lost connection. What the creature then keeps for a quest is saved with the zone in the same frame.
 - An item click needs the item in the bags at its start and at its end. The bank, an open trade and a satchel on sale do not count.
 - Coin stops at 2,147,483,647 copper and does not wrap around.
 - In a zone that the server has no files for, nothing can be dropped, and merchants do not keep what players sell.

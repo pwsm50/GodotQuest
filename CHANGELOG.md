@@ -1,5 +1,17 @@
 # EverQuest changelog
 
+## Unreleased — Quitting
+
+- Quit no longer hangs with endless "Leaked instance dependency" lines after you looked at characters in several zones. The zones kept ready behind character select are deleted first.
+- Should the engine still not end within 8 seconds of saving, the game closes itself.
+
+## Unreleased — Give anything to anyone, and multiquesting
+
+- Click any creature with an item, also a No Drop one: a window with four places, coins, Give and Cancel opens. What the creature has no use for goes straight back into your inventory.
+- A creature keeps what one of its quests still needs. Anyone can bring the rest, and whoever completes the set gets the reward.
+- Small pictures under a creature's name show what it holds.
+- Game and server have to update together. See [quests](docs/reference/quests.md#giving-and-multiquesting).
+
 ## Unreleased — Items in their own windows
 
 - Right-click an item anywhere, also a link in the chat, to open a window with all about it. Open as many as you like.

@@ -269,7 +269,7 @@ public partial class GameplaySession
         if (text.Length == 0 && _received.Count == 0)
         {
             // Someone with nothing to say still takes what they wait for.
-            if (!hail || !npc.IsAlive || !offers.Any(CanHand)) return false;
+            if (!hail || !npc.IsAlive || !offers.Any(o => CanHand(npc, o))) return false;
             text = $"{npc.Name} looks at what you carry.";
         }
         Learn(npc, offers, text, hail);
@@ -286,6 +286,7 @@ public partial class GameplaySession
         _heard.Clear();
         _received.Clear();
         _wasRewarded = false;
+        _kept.Clear();
     }
 
     private void Present(SpawnedNpc npc, string text, bool fresh)
@@ -301,8 +302,8 @@ public partial class GameplaySession
         if (_topics.Count > MostTopics) _topics.RemoveRange(MostTopics, _topics.Count - MostTopics);
 
         var node = new DialogNodeDef { Id = "quest", NpcText = text, Heard = true };
-        foreach (var offer in _questTrial.Exchanges(npc, _questStage).Where(CanHand).DistinctBy(QuestRecord.List))
-            node.Options.Add(new DialogOptionDef { Text = $"Give {QuestRecord.List(offer)}.", Action = DialogAction.Hand, Offer = offer });
+        foreach (var offer in _questTrial.Exchanges(npc, _questStage).Where(o => CanHand(npc, o)).DistinctBy(QuestRecord.List))
+            node.Options.Add(new DialogOptionDef { Text = $"Give {QuestRecord.List(offer, npc.Holding)}.", Action = DialogAction.Hand, Offer = offer });
         foreach (var (shown, words) in _topics)
             node.Options.Add(new DialogOptionDef { Text = char.ToUpperInvariant(shown[0]) + shown[1..], Action = DialogAction.Ask, Words = words });
         // The game's own errands and services stay, next to what EverQuest had.
@@ -313,6 +314,7 @@ public partial class GameplaySession
         else if (npc.Def.IsBanker) node.Options.Add(new DialogOptionDef { Text = "I would like to see my things.", Action = DialogAction.OpenVendor });
         if (Training.ClassTaughtBy(npc.Def) != null && node.Options.All(o => o.Action != DialogAction.Train))
             node.Options.Add(new DialogOptionDef { Text = "I seek training.", Action = DialogAction.Train });
+        if (Quests!.Handles(npc, "trade")) node.Options.Add(new DialogOptionDef { Text = "I have something for you.", Action = DialogAction.Hand });
         node.Options.Add(new DialogOptionDef { Text = "Farewell.", Action = DialogAction.End });
         Content.ShowScripted(npc, node);
     }
@@ -321,6 +323,7 @@ public partial class GameplaySession
     {
         if (!InTalkRange(npc)) { ShowMessage($"Move closer to {npc.Name} first."); return; }
         if (option.Offer is { } offer) { Hand(npc, offer); return; }
+        if (option.Action == DialogAction.Hand) { OpenGive(npc); return; }
         Say(ChatKind.Say, $"{Character.Name} says, “{option.Text}”");
         _topics.RemoveAll(t => t.Words == option.Words);
         void Nothing() => Present(npc, $"{npc.Name} has nothing more to say about that.", fresh: false);
@@ -329,13 +332,15 @@ public partial class GameplaySession
 
     // ------------------------------------------------------------------------------------------------ trades
 
-    private bool CanHand(Exchange e)
-        => Combat.CoinsCopper >= e.Copper && (e.AnyOf ? e.Wants.Any(i => HeldOf(i) > 0) : e.Wants.GroupBy(i => i).All(g => HeldOf(g.Key) >= g.Count()));
+    /// <summary>The player has what is missing, next to what the creature holds already.</summary>
+    private bool CanHand(SpawnedNpc npc, Exchange e)
+        => Combat.CoinsCopper >= e.Copper && (e.AnyOf ? e.Wants.Any(i => HeldOf(i) > 0)
+            : e.Missing(npc.Holding) is var missing && missing.Count + e.Copper > 0 && missing.GroupBy(i => i).All(g => HeldOf(g.Key) >= g.Count()));
 
     internal bool Hand(SpawnedNpc npc, Exchange e)
     {
-        if (!CanHand(e)) { ShowMessage("You no longer have everything for that."); return false; }
-        var items = e.AnyOf ? e.Wants.SelectMany(i => Enumerable.Repeat(i, HeldOf(i))).Take(4).ToList() : e.Wants.ToList();
+        if (!CanHand(npc, e)) { ShowMessage("You no longer have everything for that."); return false; }
+        var items = e.AnyOf ? e.Wants.SelectMany(i => Enumerable.Repeat(i, HeldOf(i))).Take(4).ToList() : e.Missing(npc.Holding);
         return HandItems(npc, items, e.Copper, e);
     }
 
@@ -352,12 +357,21 @@ public partial class GameplaySession
             _handed.Clear();
             return false;
         }
+        return SendItems(npc, _handed.ToList(), copper, known);
+    }
+
+    /// <summary>These things have left the inventory. Whatever the creature does not take or keep comes back.</summary>
+    private bool SendItems(SpawnedNpc npc, List<(int Item, int Used)> handed, int copper, Exchange? known)
+    {
+        var items = handed.Select(h => h.Item).ToList();
+        _handed.Clear();
+        _handed.AddRange(handed);
         if (copper > 0) Combat.TrySpendCoins(copper);
         string given = string.Join(", ", items.GroupBy(i => i).Select(g => (g.Count() > 1 ? g.Count() + " " : "") + QuestRecord.NameOf(g.Key)).Append(copper > 0 ? Currency.Format(copper) : "").Where(s => s.Length > 0));
         Say(ChatKind.Loot, $"You hand {given} to {npc.Name}.");
         if (IsShared)
         {
-            var spent = _handed.ToList();
+            var spent = handed;
             var talk = new Talk(npc, [], false, null) { Items = items, Copper = copper, Known = known };
             if (GiveAway(Msg.QuestTrade, w =>
             {
@@ -380,7 +394,7 @@ public partial class GameplaySession
         }
         Listen(npc);
         bool taken;
-        try { taken = Quests.Trade(npc, items, copper); }
+        try { taken = Quests!.Trade(npc, items, copper, IsWhole(npc, items, copper)); }
         finally { _listening = null; }
         return EndTrade(npc, items, known, taken);
     }
@@ -415,6 +429,8 @@ public partial class GameplaySession
         }
         else if (QuestRecord.Notes.Find(n => !n.Done && n.Errand && items.Contains(n.Wants[0]) && !n.Title.StartsWith("Deliver ") && !IsCalled(npc.Name, n.Npc)) is { } meant)
             ShowMessage($"{meant.Title} is for {meant.Npc} in {meant.ZoneName}.", 6.0);
+        else if (_kept.Count > 0) TellKept(npc);
+        else if (text.Length == 0) ShowMessage($"{npc.Name} has no use for that and gives it back.", 5.0);
         Sheet.Refresh();
         ActionBar.Refresh();
         Journal.Refresh();
@@ -423,26 +439,6 @@ public partial class GameplaySession
         if (StaysWith(npc) && !Aggressive(npc) && text.Length > 0) Present(npc, text, fresh: false);
         else Content.EndDialog();
         return taken;
-    }
-
-    /// <summary>The item on the pointer goes to a creature, together with the rest of what it wants for it.</summary>
-    private bool HandCarried(SpawnedNpc npc, string carried)
-    {
-        if (Quests == null || !Quests.Handles(npc, "trade") || DroppedItems.NumberOf(carried) is not { } number) return false;
-        SelectTarget(npc);
-        if (!InTalkRange(npc)) { ShowMessage($"Move closer to {npc.Name} first."); return true; }
-        if (Aggressive(npc)) { ShowMessage($"{npc.Name} is fighting."); return true; }
-        var fits = _questTrial.Exchanges(npc, _questStage).Where(e => e.Wants.Contains(number)).ToList();
-        if (fits.Where(CanHand).OrderByDescending(e => e.Wants.Length).FirstOrDefault() is { } whole) { Hand(npc, whole); return true; }
-        if (fits.FirstOrDefault() is { } part)
-        {
-            Learn(npc, [part], QuestRecord.NameOf(number), hail: false);
-            ShowMessage($"{npc.Name} wants all of it at once: {QuestRecord.List(part)}.", 5.0);
-            return true;
-        }
-        // The creature says itself that it has no use for this, and gives it back.
-        HandItems(npc, [number], 0, null);
-        return true;
     }
 
     // ------------------------------------------------------------------------------------------------ journal
@@ -938,6 +934,7 @@ public partial class GameplaySession
             _game.Say(ChatKind.Loot, $"You receive {QuestRecord.NameOf(item)}{(count > 1 ? $" ×{count}" : "")}.");
             _game.Sheet.UpdateBag();
         }
+        public override void Keep(SpawnedNpc npc, int[] items) { if (npc == _game._listening) _game._kept.AddRange(items); }
         public override bool Take(int item) => DroppedItems.FindId(item) is { } id && Player.Inventory.Take(id);
         public override void AddCopper(int copper)
         {

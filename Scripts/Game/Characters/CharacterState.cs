@@ -751,6 +751,7 @@ public sealed partial class CharacterState
         foreach (var (slot, id) in _equipped)
             corpse.Gear[slot] = new InventoryItem { Id = id, Count = EquippedCount(slot), Used = EquippedUsed(slot) };
         Inventory.EmptyHand();
+        Inventory.ReturnHanding();
         corpse.Pack = Inventory;
         Inventory = new();
         // A trade that is still open does not go to the corpse. It is returned.

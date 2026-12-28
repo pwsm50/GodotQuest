@@ -460,10 +460,10 @@ public abstract partial class CampCheckApp : Node3D
                     }
                     else
                     {
-                        await StartWorldAsync(opts,false,CreateDefaultDraft(),quests,null,"Quest checks");
+                        await StartWorldAsync(opts,false,CreateDefaultDraft(),quests == "give" ? "gfaydark" : quests,null,"Quest checks");
                         if (_session?.Gameplay is not {} questGame) { Leave(1); return; }
                         await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
-                        passed = QuestChecks.RunZone(questGame,_session);
+                        passed = quests == "give" ? await GiveChecks.RunAsync(this,questGame,_session) : QuestChecks.RunZone(questGame,_session);
                     }
                     Leave(passed ? 0 : 1);
                 }

@@ -147,6 +147,9 @@ public partial class GameplaySession
                 Say(ChatKind.Loot, $"You pick up {QuestRecord.NameOf(item)}.");
                 LiftUp(Inventory.Create(ItemId(item)));
                 break;
+            case Deed.Keep:
+                for (int n = r.ReadByte(); n > 0; n--) _kept.Add(r.ReadInt32());
+                break;
             case Deed.Done: EndTalk(r.ReadBoolean()); break;
         }
     }

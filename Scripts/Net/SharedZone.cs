@@ -183,6 +183,7 @@ internal sealed partial class SharedZone : IZoneEar
             if (copper > 0) Send(id, Msg.Stolen, w => WriteTheft(w, npc, 0, copper, ""));
             foreach (string item in items) Send(id, Msg.Stolen, w => WriteTheft(w, npc, 0, 0, item));
             if (npc.Gifts.Count > 0) Send(id, Msg.PetGift, w => WriteGift(w, npc.Number, 0, "", npc.Gifts));
+            if (npc.Holding.Count > 0) Send(id, Msg.Holding, w => WriteHolding(w, npc));
         }
         foreach (var k in _known.Where(k => k.Effects != 0)) Send(id, Msg.Effects, w => WriteEffects(w, k));
     }
@@ -613,6 +614,15 @@ internal sealed partial class SharedZone : IZoneEar
     public void Dropped(int number, DroppedThing thing) => TellDropped(w => All(Msg.Dropped, w), [new(number, thing)]);
     public void Undropped(int number) => All(Msg.Dropped, w => { w.Write((byte)DropNews.Gone); w.Write(number); });
     public void HandDropped(ushort to, InventoryItem what) => Send(to, Msg.Dropped, w => { w.Write((byte)DropNews.Yours); GameplaySession.WriteDropped(w, what); });
+
+    public void Holds(SpawnedNpc npc) { if (npc.Number != 0) All(Msg.Holding, w => WriteHolding(w, npc)); }
+    private static void WriteHolding(BinaryWriter w, SpawnedNpc npc)
+    {
+        var items = npc.Holding.Take(byte.MaxValue).ToList();
+        w.Write(npc.Number);
+        w.Write((byte)items.Count);
+        foreach (int item in items) w.Write(item);
+    }
 
     public void Laid(int number, int item, Vector3 at) => All(Msg.Things, w => WriteThings(w, [(number, item, at)]));
     public void Lifted(int number) => All(Msg.ThingGone, w => w.Write(number));

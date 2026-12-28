@@ -1239,6 +1239,8 @@ internal static class OnlineChecks
         await Until(() => done != null, "the second reward", 5);
         Check(done == true && given.Count == 1 && standings.Count >= 4 && game.Character.Experience == experience, $"the second player's trade pays them alone: item {string.Join(", ", given)}, {standings.Count} factions");
 
+        await GiveChecks.Online(app, friend, walk, () => Friendly(), Check, Until, Wait);
+
         // What lies about is there once.
         Check(game.FarThings.Count == 0, "what a later expansion lays on the ground is not there yet");
         Tell("expansions kunark");
