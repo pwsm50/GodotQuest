@@ -620,6 +620,12 @@ internal static class OnlineChecks
         await Until(() => app.World!.Gameplay!.Parties.RaidLeader == null, "the end of the raid when the other one leaves", 5);
     }
 
+    /// <summary>Ends whatever a creature did to keep the player from acting.</summary>
+    private static void WakeUp(GameplaySession game)
+    {
+        foreach (var effect in game.Character.ActiveEffects.Where(e => e.IsStun || e.IsMez || e.IsFear).ToList()) game.Character.RemoveEffect(effect.Id);
+    }
+
     /// <summary>The creatures both players see are the server's, and they fight them together.</summary>
     private static async Task<string> SharedCreatures(CampCheckApp app, OnlineClient friend, Action<Vector3> walk, Action<bool, string> Check, Func<Func<bool>, string, double, Task> Until, Func<double, Task> Wait, Func<string, double, Task> Picture)
     {
@@ -700,7 +706,7 @@ internal static class OnlineChecks
         int before2 = mob.Hp;
         Stand(1);
         // It may have stunned the player.
-        await Until(() => { if (!game.Combat.IsAutoAttacking) game.ToggleAutoAttack(); return game.Combat.IsAutoAttacking; }, "the attack", 10);
+        await Until(() => { WakeUp(game); if (!game.Combat.IsAutoAttacking) game.ToggleAutoAttack(); return game.Combat.IsAutoAttacking; }, "the attack", 10);
         await Until(() => mob.PlayerDamage > 0 && mob.Hp < before2, "the first player's blow", 30);
         Check(mob.PlayerDamage > 0, $"the first player hits for {mob.PlayerDamage}");
         Ask(Msg.Hit, prey, w => { w.Write(100000); w.Write(true); w.Write(false); });
@@ -1132,6 +1138,8 @@ internal static class OnlineChecks
             await Until(() => !guard.IsAlive, "the guard's end", 5);
             await Wait(.3);
             Check(game.Character.Experience > learned || Experience.Con(game.Character.Level, guard.Def.Level) == ConColor.Green, $"{guard.Name} gives experience like any other creature ({game.Character.Experience - learned})");
+            // Another guard may stand close enough to avenge this one while the spells are tried.
+            game.Character.DebugUnkillable = true;
             game.SelectTarget(null);
             game.Character.SetLevel(8);
             game.Character.RestoreAll();
@@ -1179,11 +1187,14 @@ internal static class OnlineChecks
         game.Character.SetAllAbilities(true);
         game.Character.RestoreAll();
         game.Combat.RestoreCompanionAndCooldowns(null, []);
+        // The guard may have bashed the player just before its end.
+        WakeUp(game);
         Check(game.TryCastForTest(way.Id), $"the player casts {way.Name}");
         await Until(() => aid.Contains((AidKind.PortOpened, way.Id)), "word of it for the friend", 5);
         game.Combat.CancelCast();
         await Until(() => aid.Contains((AidKind.PortClosed, way.Id)), "word that it was broken off", 5);
         Check(!aid.Contains((AidKind.PortTaken, way.Id)), "the friend sees it open and close, and stays");
+        game.Character.DebugUnkillable = false;
         game.Character.SetAllAbilities(false);
         game.Character.SetLevel(8);
         game.SelectTarget(null);

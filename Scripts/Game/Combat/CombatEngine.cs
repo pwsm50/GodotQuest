@@ -1177,7 +1177,8 @@ public sealed partial class CombatEngine
         float hitChance = pet == null ? MobHitChance(mob) : Math.Clamp(0.58f + (mob.Level - pet.Level) * 0.03f, 0.2f, 0.92f);
         if (!sitting && _rng.NextDouble() >= hitChance)
         {
-            if (pet == null) RollSkillUp(SkillDatabase.Defense, mob);
+            if (pet != null) { PetText?.Invoke(pet, "Miss", 0); return false; }
+            RollSkillUp(SkillDatabase.Defense, mob);
             CombatText?.Invoke(null,"Miss",0);
             return false;
         }
