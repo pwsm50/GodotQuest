@@ -16,6 +16,7 @@ Code: `IconExtractor.cs` (converter), `Shared/IconSheets.cs` (sheet layout), `Sc
 - An empty slot shows an ordinary item in muted grey on dark slate, with a light label of the slot's name in the middle: the cloth set, plain jewelry, a long sword, a shield, a bow and an arrow. The icon numbers are in `GameIcons.SlotIcons`, and the pictures come from the item sheets above.
 - `GameIcons.Grey` stretches every icon to the same greys, because some are nearly black and others nearly white.
 - The character window and the window with another player's gear use `CharacterSheetUI.EmptySlot`. A worn item takes the place of both picture and name. Without the item sheets the slot shows the faint drawn symbol with the name.
+- Everything in an empty slot is at half opacity (`CharacterSheetUI.Dim`). While an item is carried or dragged, the empty slots that it can go to are at full opacity (`ShadeSlots`).
 - They are only looks of the player's own game, so nothing about them goes over the network.
 - `CAMP_CHECK_INVENTORY_ONLY=slots` checks them, with stand-in sheets where there are none.
 

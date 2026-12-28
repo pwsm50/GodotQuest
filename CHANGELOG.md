@@ -171,6 +171,7 @@
 
 ## Unreleased — Empty equipment slots
 
+- Empty slots are at half opacity. While you move an item, the slots it can go to light up.
 - Empty slots in the character window show a grey picture of what goes there, from EverQuest's own item icons: cloth armor, plain jewelry, a sword, a shield, a bow and an arrow. The slot's name is inside the slot and makes room for a worn item. The window with another player's gear looks the same.
 
 ## Unreleased — Fewer hints
