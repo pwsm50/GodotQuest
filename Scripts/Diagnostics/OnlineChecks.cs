@@ -303,6 +303,11 @@ internal static class OnlineChecks
                 await KillingChecks.Online(app, friend, look, p => friend.Move(Now(p, AvatarAnimState.Idle)), Tell, Check, Until, Wait, Picture);
                 return failures == 0;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "ladders")
+            {
+                await LadderChecks.Online(app.World, friend, (p, state) => friend.Move(Now(p, state)), Check, Until, Wait);
+                return failures == 0;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "social")
             {
                 await SocialChecks.Online(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until, Wait, Picture);

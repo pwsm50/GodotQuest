@@ -1,5 +1,11 @@
 # EverQuest changelog
 
+## Unreleased — Ladders can be climbed
+
+- Walk or swim into a ladder and keep going to climb it, move back to climb down, and jump to let go. At the top you step off by yourself. This works for all 118 upright ladders in 30 zones, among them the ones out of Crushbone's moat.
+- Other players on a server see you climb.
+- See [ladders](docs/reference/ladders.md).
+
 ## Unreleased — EverQuest's own size, and higher jumps
 
 - Everybody is 13.6% bigger, players and creatures alike, which is their true size against EverQuest's walls and doors. A human man now stands 2.45 m tall, and the camera sits a little higher.
