@@ -159,7 +159,26 @@ internal static class LevitateChecks
         await For(.6);
         Check(falling < -15f && player.Velocity.Y is >= -2.6f and < -2f, $"the spell catches somebody who falls ({falling:0.0}, then {player.Velocity.Y:0.0} m/s)");
         Lift(world, false);
-        stage.QueueFree();
+        // Over water, if there is some below the stage that is wide enough.
+        float Surface() { for (float y = o.Y; y > o.Y - 400f; y -= .1f) if (player.Water!.Contains(o with { Y = y })) return y; return float.NaN; }
+        if (player.Water != null && Surface() is var surface && Enumerable.Range(0, 30).All(i => player.Water.Contains(o + new Vector3(i, surface - o.Y - 1f, 0))))
+        {
+            stage.QueueFree();
+            Lift(world, true);
+            player.TeleportTo(o with { Y = surface + 1.5f });
+            await For(3);
+            Fresh();
+            float set = X();
+            player.SetTestInput(right);
+            await For(4);
+            player.SetTestInput(Vector2.Zero);
+            Check(!player.IsSwimming && X() - set > 18f, $"they run {X() - set:0} m over water");
+            Check(MathF.Abs(player.GlobalPosition.Y - surface) < .25f && low > .85f && high < 1.15f, $"between {low:0.00} and {high:0.00} m above it");
+            Lift(world, false);
+            await For(2);
+            Check(player.IsSwimming, "and fall in when it ends");
+        }
+        if (GodotObject.IsInstanceValid(stage)) stage.QueueFree();
         player.TeleportTo(o + Vector3.Down * 399.9f);
         return passed;
     }

@@ -9,7 +9,7 @@ internal readonly record struct LootRoll(int Copper, List<InventoryItem> Drops);
 /// What each classic creature carries, from Loot.tables.json (written by tools/import-loot.cjs).
 /// Sources, era and the meaning of every number are in docs/reference/loot-tables.md.
 /// </summary>
-internal static class LootTables
+internal static partial class LootTables
 {
     /// <summary>One creature type. Extra holds zone-wide tables that it rolls as well.</summary>
     internal sealed record Creature(int Type, string Name, int MinLevel, int MaxLevel, int Table, int[] Extra);

@@ -16,6 +16,8 @@ See [time, weather and zone moods](docs/reference/sky-and-weather.md) for the cl
 
 See [experience and death](docs/reference/experience-and-death.md) for how fast you level, what a death costs and how to get your things back.
 
+See the [bestiary](docs/reference/bestiary.md) for the book of all creatures: where they come up, who takes their place, what they drop.
+
 See [factions](docs/reference/factions.md) for how guards, merchants and creatures judge you, and [guards](docs/reference/guards.md) for fighting the city guards.
 
 See [zone populations](docs/reference/zone-populations.md) for the spawns, timers and routes of the launch zones.
@@ -235,6 +237,7 @@ Controls (Escape, Controls changes any key, see [keys and views](docs/reference/
 | **B** | Open or close every bag in the inventory |
 | **V** | Scrollable class spellbook with drag-to-hotbar assignment, optional locked entries, sorting and filters for name, type, level range and category (Buffs, Direct Damage, DoT, HoT, Heal, Debuff, Crowd Control, Pet, Utility, Song) |
 | **U** | Use the nearest door or lever |
+| **Y** | Bestiary: every creature of every zone. `/bestiary` opens it at your target, `/bestiary name` searches |
 | **J** | Quest journal |
 | **G** | Guild window, on a server |
 | **M** | World map (Esc closes) |

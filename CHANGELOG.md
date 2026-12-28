@@ -6,6 +6,13 @@
 - You glide into motion and glide on for about a meter after you let go of the key. Jumps are as high as before but slower, and off a ledge you drift down until you float again.
 - On a server the others see you float. Servers and games need to be updated together.
 
+## Unreleased — Bestiary
+
+- Press **Y** for a book of every creature in every zone, open from the start. Search by name or by what they drop and sell, and filter by zone, expansion, kind, class and level.
+- Each creature shows its model, its spawn places on a map with coordinates, its respawn time, its placeholders with their chances, its loot with drop chances, its spells and abilities, its faction, its quests and what it sells.
+- A click on a place centers the map there. In the zone where you are, Set waypoint leads you to it.
+- `/bestiary` opens it at your target, `/bestiary name` searches.
+
 ## Unreleased — Free spells and songs up to level 20
 
 - Every class learns its spells and songs by itself up to and including level 20. From level 21 on they come from scrolls, as before.

@@ -54,12 +54,15 @@ internal sealed class MobCatalog : NameSearch<CatalogMob>
 
     private readonly Dictionary<string, ZonePopulation> _zones;
     private readonly Dictionary<string, CatalogMob> _byKey;
-    private readonly Dictionary<string, int> _scriptTypes = new();
+    private readonly Dictionary<string, List<NpcDef>> _people;
+    // Asked from several threads at once.
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<string, int> _scriptTypes = new();
     internal IReadOnlyCollection<CatalogMob> Mobs => _byKey.Values;
 
-    private MobCatalog(List<CatalogMob> mobs, Dictionary<string, ZonePopulation> zones) : base(Sources(mobs), MaxCount, m => $"{m.ZoneName} · {m.Levels}")
+    private MobCatalog(List<CatalogMob> mobs, Dictionary<string, ZonePopulation> zones, Dictionary<string, List<NpcDef>> people) : base(Sources(mobs), MaxCount, m => $"{m.ZoneName} · {m.Levels}")
     {
         _zones = zones;
+        _people = people;
         _byKey = mobs.ToDictionary(m => m.Key);
         Prefer = m => m.Zone == Here;
     }
@@ -73,6 +76,8 @@ internal sealed class MobCatalog : NameSearch<CatalogMob>
         if (_scriptTypes.TryGetValue(def.SummonedAs!, out int known)) return known;
         return _scriptTypes[def.SummonedAs!] = zone.Types.Values.Where(t => t.Name.Equals(def.Name, StringComparison.OrdinalIgnoreCase)).OrderBy(t => Quests.QuestScripts.Find(home, t.Id, t.Name) == null).FirstOrDefault()?.Id ?? 0;
     }
+    /// <summary>The data of a zone, and everyone with a place there.</summary>
+    internal (ZonePopulation Data, IReadOnlyList<NpcDef> Npcs)? Zone(string zone) => _zones.TryGetValue(zone, out var z) ? (z, _people[zone]) : null;
     internal IReadOnlyList<SpawnEvent> Events(string zone) => _zones.TryGetValue(zone, out var z) ? z.Events : [];
 
     private static IEnumerable<Source> Sources(List<CatalogMob> mobs)
@@ -88,10 +93,12 @@ internal sealed class MobCatalog : NameSearch<CatalogMob>
     {
         var mobs = new Dictionary<string, CatalogMob>();
         var zones = new Dictionary<string, ZonePopulation>();
+        var people = new Dictionary<string, List<NpcDef>>();
         foreach (string code in ZonePopulation.Codes.Union(ClassicZoneContentDatabase.Zones.Keys).Order())
         {
             var (population, npcs) = ZonePopulation.Census(code);
             zones[code] = population;
+            people[code] = npcs;
             var spawns = population.Points.Concat(npcs).Select(n => n.Point).OfType<SpawnPoint>().Distinct();
             var standing = spawns.Where(p => p.Event is not { Attacks: true }).SelectMany(p => p.Group.Entries).Select(e => e.Type).ToHashSet();
             var ambushers = population.Events.Where(e => e.Attacks).SelectMany(e => e.Spawn).Where(t => !standing.Contains(t)).ToHashSet();
@@ -123,6 +130,6 @@ internal sealed class MobCatalog : NameSearch<CatalogMob>
                     mobs.TryAdd(key, new CatalogMob { Key = key, Zone = code, Name = name, Kind = npc.Kind, Level = level, MaxLevel = level, Character = npc, ChoiceType = type });
                 }
         }
-        return new(mobs.Values.ToList(), zones);
+        return new(mobs.Values.ToList(), zones, people);
     }
 }

@@ -113,16 +113,16 @@ internal static class InterfaceChecks
         await Finds("zoom");
         await picture("controls-search-mouse");
         await Finds("b", GameAction.Bags);
-        await Finds("y");
+        await Finds("r");
         await picture("controls-search-none");
         KeyBindings.Bind(GameAction.CharacterSheet, 1, new KeyChord(Key.E, Ctrl: true));
         await Finds("ctrl", GameAction.CharacterSheet, GameAction.StrafeHold);
         await Finds("ctrl e", GameAction.CharacterSheet);
         await Finds("journal", GameAction.Journal);
         menu.KeyButtonForTest(GameAction.Journal, 0).EmitSignal(BaseButton.SignalName.Pressed);
-        await tap(Key.Y);
-        Check(KeyBindings.Get(GameAction.Journal, 0).Key == Key.Y && menu.ActionsShownForTest.SequenceEqual([GameAction.Journal]), "a key found by a search can be changed there");
-        await Finds("y", GameAction.Journal);
+        await tap(Key.R);
+        Check(KeyBindings.Get(GameAction.Journal, 0).Key == Key.R && menu.ActionsShownForTest.SequenceEqual([GameAction.Journal]), "a key found by a search can be changed there");
+        await Finds("r", GameAction.Journal);
         KeyBindings.Reset();
         // Typed with real keys.
         await Find("");

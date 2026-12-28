@@ -14,6 +14,7 @@ internal sealed partial class ZoneMapView : Control
     internal readonly record struct Place(string Name, Vector2 At);
 
     private static readonly Lazy<Texture2D> Glow = new(() => Spot(false)), Paper = new(Cloud);
+    internal static Texture2D Grain => Paper.Value;
     private static readonly Color[] Tones = [new("f0b93c"), new("a9c6ff"), new("ef7d61"), new("9fc79a")];
     internal static Color ToneOf(ContactKind kind) => Tones[(int)kind];
     /// <summary>The color of the wisp, for the line to where it leads and for the waypoint.</summary>
@@ -91,22 +92,28 @@ internal sealed partial class ZoneMapView : Control
     {
         _map = map;
         _places = places;
-        _paint.SetShaderParameter("heights", map.HeightTexture);
-        _paint.SetShaderParameter("ground", map.GroundTexture);
-        _paint.SetShaderParameter("trees", map.TreeTexture);
-        _paint.SetShaderParameter("origin", new Vector2(map.MinX, map.MinZ));
-        _paint.SetShaderParameter("per_pixel", map.PerPixel);
-        _paint.SetShaderParameter("base_height", map.Base);
-        _paint.SetShaderParameter("indoors", map.Indoors);
-        _paint.SetShaderParameter("smooth_land", map.SoftTexture != null);
+        Paint(_paint, map);
+        _stale = true;
+    }
+
+    /// <summary>Gives the terrain to a material with the map's shader.</summary>
+    internal static void Paint(ShaderMaterial on, ZoneMap map)
+    {
+        on.SetShaderParameter("heights", map.HeightTexture);
+        on.SetShaderParameter("ground", map.GroundTexture);
+        on.SetShaderParameter("trees", map.TreeTexture);
+        on.SetShaderParameter("origin", new Vector2(map.MinX, map.MinZ));
+        on.SetShaderParameter("per_pixel", map.PerPixel);
+        on.SetShaderParameter("base_height", map.Base);
+        on.SetShaderParameter("indoors", map.Indoors);
+        on.SetShaderParameter("smooth_land", map.SoftTexture != null);
         if (map.SoftTexture != null)
         {
-            _paint.SetShaderParameter("soft", map.SoftTexture);
-            _paint.SetShaderParameter("shape", map.ShapeTexture!);
-            _paint.SetShaderParameter("liquid", (int)map.Liquid);
+            on.SetShaderParameter("soft", map.SoftTexture);
+            on.SetShaderParameter("shape", map.ShapeTexture!);
+            on.SetShaderParameter("liquid", (int)map.Liquid);
         }
-        _paint.SetShaderParameter("ready", true);
-        _stale = true;
+        on.SetShaderParameter("ready", true);
     }
 
     internal void SetTracker(Tracker tracker) => _tracker = tracker;
