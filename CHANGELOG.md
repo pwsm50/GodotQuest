@@ -5,6 +5,15 @@
 - A new level shows near the top of the screen how your health, mana and other stats grew, and which abilities, skills, spells and songs are new. Point at one for its description.
 - It fades after 5 seconds, but stays while the pointer is on it. A click closes it at once. Drag it anywhere you like.
 
+## Unreleased — Coins beside money
+
+- Every amount of money has a small copper, silver, gold or platinum coin beside it: in all windows, prices, tooltips, quests and chat, also in what players and creatures say.
+
+## Unreleased — Five new looks for the bars
+
+- Health, mana, casting, experience, loading and every other bar come in five new looks: polished glass, gold frame, living liquid, carved stone, and slim and slanted. Choose one under Escape, Graphics, Bars. Gold frame is the first one, and Plain brings the old bars back.
+- Lost health stays pale for a moment before it drains, and health under a quarter pulses.
+
 ## Unreleased — Sitting and crouching hold still
 
 - Your character sits, crouches or kneels down once and then stays there, instead of doing it over and over. Other players and creatures do the same.

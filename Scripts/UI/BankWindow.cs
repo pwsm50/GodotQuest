@@ -50,7 +50,7 @@ internal partial class BankWindow : CanvasLayer
         {
             _coins[i]=At(_panel,new LineEdit{MaxLength=7,PlaceholderText="0"},Left+i*Pitch,478,92,50);
             Field(_coins[i],22);
-            Txt(_panel,Units[i].Name,Left+i*Pitch+97,478,26,50,23,Gold);
+            Txt(_panel,Coins.For(Units[i].Name)+Units[i].Name,Left+i*Pitch+94,478,28,50,16,Gold);
         }
         DepositForTest=Btn(_panel,"Deposit",Left,544,248,54,()=>MoveCoins(true),size:22);
         WithdrawForTest=Btn(_panel,"Withdraw",Left+256,544,248,54,()=>MoveCoins(false),size:22);
@@ -79,8 +79,8 @@ internal partial class BankWindow : CanvasLayer
     {
         if(!Visible) return;
         foreach(var cell in _own.Concat(_shared)) cell.Update(_sheet.IsCarried(cell));
-        _kept.Text=Currency.Format(_vault.Copper,true);
-        _carried.Text=Currency.Format(_purse(),true);
+        _kept.Text=Coins.Of(_vault.Copper,true);
+        _carried.Text=Coins.Of(_purse(),true);
     }
 
     private void MoveCoins(bool deposit)

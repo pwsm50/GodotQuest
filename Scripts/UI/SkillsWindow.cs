@@ -104,7 +104,7 @@ internal sealed partial class SkillsWindow : CanvasLayer
             string? why = line.WhyNot();
             line.Train.Disabled = why != null;
             line.Train.TooltipText = why ?? "";
-            line.Train.Text = line.Price() is > 0 and var price ? "Train · " + Currency.Format(price) : "Train";
+            line.Train.Text = line.Price() is > 0 and var price ? "Train · " + Coins.Of(price) : "Train";
         }
     }
 

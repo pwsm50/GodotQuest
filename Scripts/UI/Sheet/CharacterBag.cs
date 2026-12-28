@@ -91,7 +91,7 @@ public partial class CharacterSheetUI
         AddChild(_prompt);
         Txt(p,"INVENTORY",964,928,340,56,30,Gold,true);
         _money=Txt(p,"",1306,928,442,56,25,Gold,align:Right);
-        _money.TooltipText="Copper  ·  Silver  ·  Gold  ·  Platinum";
+        _money.TooltipText=$"{CampCheck.UI.Coins.Copper} Copper  ·  {CampCheck.UI.Coins.Silver} Silver  ·  {CampCheck.UI.Coins.Gold} Gold  ·  {CampCheck.UI.Coins.Platinum} Platinum";
         Rule(p,964,988,788);
         _delete=Btn(p,"Destroy",1632,998,112,56,DeleteCarried,size:21);
         ItemDrag.Source(_delete,()=>null,item=>ThrownAway?.Invoke(item,Input.IsKeyPressed(Key.Shift) ? 1 : 0));
@@ -520,7 +520,7 @@ public partial class CharacterSheetUI
 
     internal void UpdateBag()
     {
-        _money.Text=Currency.Format(Coins?.Invoke()??0,true);
+        _money.Text=CampCheck.UI.Coins.Of(Coins?.Invoke()??0,true);
         // Another class loadout or a sale elsewhere can take the carried item away.
         if(_carriedStack!=null && (_source!.Slots[_index]!=_carriedStack || !_character.Inventory.Holds(_source)) ||
             _carriedGear is {} slot && _character.GetEquippedItem(slot)?.Id!=_carried?.Id || InHand && _carriedStack!.Count!=_pictured) LetGo();

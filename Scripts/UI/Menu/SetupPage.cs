@@ -13,7 +13,7 @@ internal sealed partial class SetupPage : Control
     private const string Shop = "https://www.everquestlegends.com/";
     private readonly LineEdit _folder;
     private readonly Label _has, _missing, _status;
-    private readonly ProgressBar _bar;
+    private readonly Gauge _bar;
     private readonly Button _start, _browse, _compare, _report;
     private readonly Button? _get;
     private readonly TaskCompletionSource<(string Folder, string Assets)?> _finished = new();
@@ -51,7 +51,7 @@ internal sealed partial class SetupPage : Control
         _has = Txt(box, "", 60, 386, W - 120, 96, 23, "b9d59a", wrap: true);
         _missing = Txt(box, "", 60, 484, W - 120, 72, 23, "e8a27a", wrap: true);
         _status = Txt(box, "", 60, 566, W - 120, 104, 23, "e8cf97", align: Center, wrap: true);
-        _bar = At(box, UiKit.Progress(UiKit.Gold, 24), 60, 686, W - 120, 24);
+        _bar = At(box, UiKit.Progress(GaugeKind.Progress, 24), 60, 686, W - 120, 24);
         _bar.Visible = false;
         _start = Btn(box, "Use This Folder", 60, H - 116, 330, 72, () => _ = BeginAsync(), true, 28);
         _start.Name = "UseFolder";

@@ -265,7 +265,7 @@ internal sealed partial class Card : Panel
     internal Card Text(string? text, string color = "d6cebf")
     {
         if (string.IsNullOrWhiteSpace(text)) return this;
-        text = text.Trim();
+        text = Coins.In(text.Trim());
         _y += (Gain().Matches(text) is { Count: > 0 } gains ? Tinted(text, gains, color) : Wrapped(text, Side, _y, Inner, Body, color)) + 4;
         Fit();
         return this;

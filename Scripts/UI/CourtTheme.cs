@@ -9,7 +9,7 @@ internal static class CourtTheme
     public static readonly Color Brass = new("ad8955");
     public static readonly Color Ivory = new("f8e9cc");
     public static readonly Color Violet = new("cba9ff");
-    public static Font Serif() => new SystemFont { FontNames = ["Georgia", "Cambria", "DejaVu Serif", "serif"] };
+    public static Font Serif() => Coins.Teach(new SystemFont { FontNames = ["Georgia", "Cambria", "DejaVu Serif", "serif"] });
 
     public static Label Heading(string text, int size)
     {
@@ -87,15 +87,6 @@ internal static class CourtTheme
               """)
         };
     }
-
-    public static StyleBoxTexture Gauge(Color color) => new() {
-        Texture = Vector(128,20,$"""
-          <rect width="128" height="20" fill="#{color.ToHtml(false)}"/>
-          <path fill="#fff" opacity=".22" d="M0 1H128V6H0Z"/>
-          <path fill="#000" opacity=".32" d="M0 15H128V20H0Z"/>
-          <path stroke="#ffda92" opacity=".6" d="M0 1H128M0 19H128"/>
-          """)
-    };
 
     private static readonly System.Collections.Concurrent.ConcurrentDictionary<(int,int),Texture2D> Sigils = new();
     public static Texture2D Sigil(AbilityDef a)
