@@ -100,7 +100,7 @@ public partial class GameplaySession
         { SelectTarget(null,self:true); return; }
         name=name.Replace('_',' ');
         var position=_world.Player?.GlobalPosition ?? Vector3.Zero;
-        var match=Content.Npcs.Concat(_bots.Select(b=>b.Actor)).Concat(_peers.Values.Select(p=>p.Actor)).Where(n=>n.IsAlive && n.Name.Contains(name,StringComparison.OrdinalIgnoreCase))
+        var match=Content.Npcs.Concat(_bots.Select(b=>b.Actor)).Concat(_peers.Values.Select(p=>p.Actor)).Where(n=>n.IsAlive && !n.Unseen && n.Name.Contains(name,StringComparison.OrdinalIgnoreCase))
             .OrderByDescending(n=>n.Name.Equals(name,StringComparison.OrdinalIgnoreCase))
             .ThenBy(n=>position.DistanceSquaredTo(new Vector3(n.WorldX,n.WorldY,n.WorldZ))).FirstOrDefault();
         if (match!=null) SelectTarget(match);

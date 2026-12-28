@@ -156,10 +156,28 @@ public sealed partial class CombatEngine
             LosePet();
             return false;
         }
+        BreakCharm(mob);
+        return false;
+    }
+
+    private void BreakCharm(CombatMob mob)
+    {
         Message?.Invoke("Your charm spell has worn off.");
         LosePet();
         if (CanFight) Anger(mob, _player.Level);
-        return false;
+    }
+
+    /// <summary>Nobody keeps a pet while magic makes them invisible, of whatever kind. Hiding in the shadows is no magic.</summary>
+    private bool ShunsPet(PetState pet)
+    {
+        if (!_player.IsInvisible && !_player.HidesFromUndead && !_player.HidesFromAnimals) return false;
+        if (pet.Creature is { } creature) BreakCharm(creature);
+        else
+        {
+            Message?.Invoke($"{pet.Name} cannot follow an invisible master and is gone.");
+            LosePet();
+        }
+        return true;
     }
 
     /// <summary>On the server: a creature whose charm has run out serves nobody. The game of its master tells whom it hates.</summary>
@@ -263,7 +281,7 @@ public sealed partial class CombatEngine
 
     private void TickPet(float dt)
     {
-        if (_pet is not { IsAlive: true } pet) return;
+        if (_pet is not { IsAlive: true } pet || ShunsPet(pet)) return;
         if (pet.Creature is { } creature) { if (!TickCharm(pet, creature, dt)) return; }
         else if (!TickPetEffects(pet, dt) || !TickDecoy(pet, dt)) return;
         if (pet.Target is { } old && (!old.IsAlive || old.IsCharmed || !AllMobs.Contains(old))) EndPetFight(pet);

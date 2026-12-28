@@ -65,6 +65,7 @@ internal static class PetChecks
             Hate();
             Orders();
             Charm();
+            Unseen();
             Blows();
             Spells();
             Sizes();
@@ -185,6 +186,28 @@ internal static class PetChecks
         engine.Player.Alternate.BuyAll();
         engine.OrderPet(PetCommand.BackOff);
         Check(pet.Target == null, "Animation Empathy teaches it");
+    }
+
+    private static void Unseen()
+    {
+        var owner = Who(ClassId.Magician, 60);
+        var engine = new CombatEngine(owner, 21);
+        Pet(engine, "SumEarthR2");
+        owner.AddEffect(new ActiveEffect { Id = ClassSkills.HideEffect, Name = "Hidden", DurationSeconds = 60 });
+        engine.Tick(.1f);
+        Check(engine.Pet != null, "a pet stays with an owner who hides");
+        owner.AddEffect(new ActiveEffect { Id = "test:unseen", Name = "Invisibility", IsInvisible = true, DurationSeconds = 60 });
+        engine.Tick(.1f);
+        Check(engine.Pet == null, "but leaves one whom magic makes invisible");
+        owner.RemoveEffect("test:unseen");
+        owner.RemoveEffect(ClassSkills.HideEffect);
+        var slave = Mob(engine, 50, 5);
+        slave.Effects.Add(new ActiveEffect { Id = "test_charm", Name = "Charm", IsCharm = true, IsDebuff = true, DurationSeconds = 600, RemainingSeconds = 600, Caster = engine });
+        engine.Enchanted(slave, new ActiveEffect { Id = "test_charm", Name = "Charm", IsCharm = true, IsDebuff = true, DurationSeconds = 600, RemainingSeconds = 600 }, false);
+        bool held = engine.Pet?.Creature == slave;
+        owner.AddEffect(new ActiveEffect { Id = "test:undead", Name = "Invisibility versus Undead", HidesFromUndead = true, DurationSeconds = 60 });
+        engine.Tick(.1f);
+        Check(held && engine.Pet == null && slave.Aggroed && !slave.IsCharmed, "and a charm breaks");
     }
 
     private static void Charm()

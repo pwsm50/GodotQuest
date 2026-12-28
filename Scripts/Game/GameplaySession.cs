@@ -647,7 +647,7 @@ public partial class GameplaySession : Node
 
     internal void SelectTarget(SpawnedNpc? npc, bool self = false)
     {
-        if (npc != null && (!npc.IsAlive || npc.Unseen)) npc = null;
+        if (npc != null && (!npc.IsAlive || npc.Unseen && !IsGroupMate(npc))) npc = null;
         if (ReferenceEquals(Target, npc) && TargetingSelf == self)
         {
             UpdateTargetFrame();

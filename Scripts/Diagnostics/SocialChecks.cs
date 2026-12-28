@@ -178,11 +178,12 @@ internal static class SocialChecks
         me.Persona = new();
     }
 
-    internal static async Task Online(CampCheckApp app, OnlineClient friend, PlayerLook look, Action<Vector3> walk, Action<bool, string> Check, Func<Func<bool>, string, double, Task> Until, Func<double, Task> Wait, Func<string, double, Task> Picture)
+    internal static async Task Online(CampCheckApp app, OnlineClient friend, PlayerLook look, Action<Vector3, bool> move, Action<bool, string> Check, Func<Func<bool>, string, double, Task> Until, Func<double, Task> Wait, Func<string, double, Task> Picture)
     {
         var game = app.World!.Gameplay!;
         var player = app.World.Player!;
         ushort id = app.Online!.Id;
+        void walk(Vector3 p) => move(p, false);
         var heard = new List<string>();
         var got = new List<(string From, int Copper)>();
         string gear = "";
@@ -250,6 +251,53 @@ internal static class SocialChecks
         Check(game.IsFollowing(other) && Apart() is > 1f and < 6f, $"and stops {Apart():F1} m away");
         game.ChatInput("/follow");
         Check(!game.IsFollowing(other), "a second /follow ends it");
+
+        // Invisible, on both sides.
+        var me = game.Character;
+        var there = player.GlobalPosition + new Vector3(2, 0, 0);
+        game.SelectTarget(other);
+        game.ChatInput("/follow");
+        move(there, true);
+        await Until(() => other.Unseen && game.Target == null, "the friend to vanish", 5);
+        await Wait(.3);
+        Check(game.Actors.IsShownForTest(other.Id) == false && !game.IsFollowing(other), "an invisible player cannot be seen, targeted or followed");
+        game.ChatInput("/target Second");
+        Check(game.Target == null, "nor found by name");
+        await Picture("3x-unseen", .3);
+        me.AddEffect(new ActiveEffect { Id = "test:sight", Name = "See Invisible", SeesInvisible = true, DurationSeconds = 60 });
+        await Until(() => !other.Unseen, "the friend to appear", 5);
+        await Wait(.3);
+        game.SelectTarget(other);
+        Check(game.Actors.IsShownForTest(other.Id) == true && game.Target == other && game.Actors.NameForTest(other.Id).Contains("(Second)"), "whoever sees the invisible sees them, with the name in parentheses");
+        await Picture("3y-seen", .3);
+        me.RemoveEffect("test:sight");
+        await Until(() => other.Unseen, "the friend to vanish again", 5);
+        game.ChatInput("/invite Second");
+        await Wait(.4);
+        friend.Tell(Msg.PartyAnswer, w => w.Write(true));
+        await Until(() => game.Parties.Own?.Members.Count == 2, "the group with somebody unseen", 5);
+        game.SelectTarget(other);
+        await Wait(.3);
+        Check(other.Unseen && game.Target == other, "the group stays unseen too, but can be targeted to be helped");
+        game.ChatInput("/leave");
+        await Until(() => game.Target == null, "the target to go with the group", 5);
+        walk(there);
+        await Until(() => !other.Unseen, "the friend back in sight", 5);
+        await Wait(.3);
+        Check(game.Actors.NameForTest(other.Id).StartsWith("Second"), "and they are back as before");
+        bool veiled = false;
+        void Veils(ushort _, PlayerMove m) => veiled = m.Veiled;
+        friend.Moved += Veils;
+        me.AddEffect(new ActiveEffect { Id = "test:unseen", Name = "Invisibility", IsInvisible = true, DurationSeconds = 60 });
+        await Until(() => veiled, "word of the invisible player", 5);
+        me.RemoveEffect("test:unseen");
+        await Until(() => !veiled, "word of their return", 5);
+        me.AddEffect(new ActiveEffect { Id = Game.Combat.ClassSkills.HideEffect, Name = "Hidden", DurationSeconds = 60 });
+        await Until(() => veiled, "word of the hidden player", 5);
+        me.RemoveEffect(Game.Combat.ClassSkills.HideEffect);
+        friend.Moved -= Veils;
+        Check(true, "others learn when the player turns invisible, hides and comes back");
+        game.SelectTarget(other);
 
         // Equipment.
         game.ChatInput("/inspect");

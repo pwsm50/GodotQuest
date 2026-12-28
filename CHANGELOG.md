@@ -1,5 +1,11 @@
 # EverQuest changelog
 
+## Unreleased — Invisible players are invisible
+
+- On a server, invisible and hidden players can only be seen by those who see the invisible, with the name in parentheses. Your own group is no exception, but the group window still targets them.
+- Invisibility sends your pet away and breaks a charm, as in EverQuest. The Hide skill does not.
+- Server and players have to update together.
+
 ## Unreleased — Fifteen buffs, rains and bane weapons
 
 - You can be under fifteen spells and songs at once, good and bad together, as in EverQuest. When they are all taken, a new buff does not take hold, and a harmful spell pushes out your first buff.
