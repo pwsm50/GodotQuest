@@ -1,5 +1,9 @@
 # EverQuest changelog
 
+## Unreleased — Combat numbers stay with windows open
+
+- Numbers over heads no longer disappear while the character sheet or the spell book is open.
+
 ## Unreleased — Colors instead of labels on combat numbers
 
 - Each kind of number over a head has its own color, and DoT, HoT and Pet are no longer written behind it. "Labels on combat numbers" in Options, Gameplay brings them back, in capitals.

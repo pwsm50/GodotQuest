@@ -139,4 +139,6 @@ Other changes of base clip fade over 0.1 to 0.25 s (`PlayerController.BlendSecon
 
 Labels are off until "Labels on combat numbers" is turned on in Options, Gameplay (`GameSettings.CombatTextLabels`). `CombatFeedback.Look` picks words and colors.
 
+They stay while windows are open, and a window covers those behind it. Only the Escape menu hides them, as it does names and the HUD.
+
 Every game draws its own numbers, so nothing about their movement goes over the network. `CAMP_CHECK_FEEL_ONLY=numbers` checks them, and with a display it saves the frames of a clip.

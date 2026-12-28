@@ -105,6 +105,8 @@ public partial class CombatFeedback : Node3D
         .Select(e => Path.GetFileNameWithoutExtension(e.Image)+":"+e.Frames).Distinct().ToArray();
     public int ParticlesStarted { get; private set; }
     public int TextCount => _numbers.Count;
+    /// <summary>Numbers that can be seen now, and the layer they are on.</summary>
+    internal (int Count, int Layer) SeenForTest => (_layer.Visible ? _numbers.Count(n => n.Text.Visible) : 0,_layer.Layer);
     public CombatFeedback(WorldSession world, GameplaySession game)
     {
         _world = world;
@@ -252,7 +254,8 @@ public partial class CombatFeedback : Node3D
         ShowCasts((float)delta);
         var camera = GetViewport().GetCamera3D();
         if (camera == null) return;
-        _layer.Visible = !_game.Sheet.Visible && !_game.Escape.Visible && !_game.SpellBook.Visible;
+        // Every window is on a higher layer and covers them. The Escape menu clears the screen of names and the HUD too.
+        _layer.Visible = !_game.Escape.Visible;
         for (int i = _numbers.Count-1; i >= 0; i--)
         {
             var entry = _numbers[i];
