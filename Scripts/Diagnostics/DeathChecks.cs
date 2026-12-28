@@ -85,16 +85,41 @@ internal static class DeathChecks
         Check(Experience.ZoneModifier("gfaydark") == 75 && Experience.ZoneModifier("crushbone") == 160 && Experience.ZoneModifier("freportn") == 100, "zone modifiers");
 
         var hero = new CharacterState(Cleric());
-        foreach (var (level, kills) in new[] { (1, 14), (10, 37), (20, 39), (30, 79), (40, 101), (49, 55) })
+        foreach (var (level, kills) in new[] { (1, 7), (10, 19), (11, 28), (20, 29), (21, 39), (30, 79), (40, 101), (49, 55) })
         {
             hero.SetLevel(level);
             int each = Experience.ForKill(hero, level, 75, 1);
             Check((hero.ExperienceSpanForLevel + each - 1) / each == kills, $"{(hero.ExperienceSpanForLevel + each - 1) / each} kills for level {level}, expected {kills}");
         }
         hero.SetLevel(10);
-        Check(Experience.ForKill(hero, 10, 75, 1) == 7500 && Experience.ForKill(hero, 6, 75, 1) == 1350 && Experience.ForKill(hero, 4, 75, 1) == 0, "full, half and nothing");
-        Check(Experience.ForKill(hero, 10, 75, 6) == 1375, "a group of six");
-        Check(Experience.ForKill(hero, 40, 75, 1) == hero.ExperienceSpanForLevel * 11 / 100, "no more than 11% of a level");
+        Check(Experience.ForKill(hero, 10, 75, 1) == 15000 && Experience.ForKill(hero, 6, 75, 1) == 2700 && Experience.ForKill(hero, 4, 75, 1) == 0, "full, half and nothing");
+        Check(Experience.ForKill(hero, 10, 75, 6) == 2750, "a group of six");
+        Check(Experience.ForKill(hero, 40, 75, 1) == hero.ExperienceSpanForLevel * 22 / 100, "no more than 22% of a level up to level 10");
+        hero.SetLevel(21);
+        Check(Experience.ForKill(hero, 60, 75, 1) == hero.ExperienceSpanForLevel * 11 / 100, "no more than 11% of a level from 21 on");
+        Check(Experience.Paced(10, 300) == 600 && Experience.Paced(11, 300) == 400 && Experience.Paced(20, 300) == 400 && Experience.Paced(21, 300) == 300, "rewards of quests follow the pace");
+        // The server expects just as much from a quest as the player's game gives, and does not take the faster start for cheating.
+        foreach (var (level, worth) in new[] { (10, 600), (20, 400), (21, 300) })
+        {
+            hero.SetLevel(level);
+            var earned = new Net.Earnings();
+            earned.Hear(0, Net.Wire.Pack(Net.Msg.Deed, w => { w.Write((byte)Net.Deed.Experience); w.Write(300); }), hero);
+            Check(earned.UseXp(worth) == 0 && earned.UseXp(1) == 1, $"the server counts {worth} for a quest at level {level}");
+        }
+        // Kill after kill, the way there takes half as long to level 11, and a quarter less to 21.
+        foreach (var (from, to, part) in new[] { (1, 11, .5), (11, 21, .75), (21, 26, 1.0) })
+        {
+            double now = 0, usual = 0;
+            for (int level = from; level < to; level++)
+            {
+                hero.SetLevel(level);
+                double span = hero.ExperienceSpanForLevel;
+                now += span / Experience.ForKill(hero, level, 75, 1);
+                usual += span / Math.Min(level * level * 75, span * .11);
+            }
+            Check(Math.Abs(now / usual - part) < .005, $"from {from} to {to} in {now / usual:F3} of the usual kills, expected {part}");
+        }
+        hero.SetLevel(10);
 
         // Debt: the next tenth of a level at half the rate, and never a lost level.
         long before = hero.Experience, tenth = hero.ExperienceSpanForLevel / 10;

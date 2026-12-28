@@ -1,5 +1,10 @@
 # EverQuest changelog
 
+## Unreleased — A faster start
+
+- Levels 1 to 10 take half as long as before, and levels 11 to 20 a quarter less. From level 21 on nothing changes. Kills and quests both count, and your characters keep their level and progress.
+- Update the game and the server together: older ones no longer connect with each other.
+
 ## Unreleased — A better looking world, with graphics presets
 
 - Bloom, sun rays, contact shading, bounced light, light in the air around fires, water that mirrors the shore, richer colors, smoother edges and farther sun shadows. Each can be turned off in Escape, Settings, Graphics.
