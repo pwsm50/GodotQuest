@@ -42,7 +42,7 @@ Nothing new is sent. Each game draws the effects from the gear that it already k
 
 ## Cost
 
-The graphics card moves everything. Volumes show up to 60 m and motes up to 35 m, and the farther away, the fewer steps. Only the eight weapons nearest to the camera light their surroundings. A crowd of 40 costs about 0.9 ms of graphics card time per frame on an RTX 3070 laptop at 3440x1440 (28 December 2026).
+The graphics card moves everything. Volumes show up to 60 m and motes up to 35 m, and the farther away, the fewer steps. Only the eight weapons nearest to the camera light their surroundings. A crowd of 40 costs about 1 ms of graphics card time per frame on an RTX 3070 laptop at 3440x1440 (28 December 2026).
 
 ## Checks
 
