@@ -65,6 +65,8 @@ public sealed partial class Inventory
     public InventoryItem Root {get;set;}=new(){Slots=new InventoryItem?[12]};
     // Legacy saves and guaranteed quest rewards may exceed the available space.
     public List<string> Overflow {get;set;}=[];
+    /// <summary>The same for things with spent charges, which would come back full from <see cref="Overflow"/>. Null without any.</summary>
+    public List<InventoryItem>? Worn {get;set;}
     /// <summary>What lies in the window of a trade with another player. Null without one. A save keeps it, and loading gives it back.</summary>
     public InventoryItem? Offer {get;set;}
     public int OfferCopper {get;set;}
@@ -74,7 +76,8 @@ public sealed partial class Inventory
     internal Vault? Vault;
     /// <summary>What the owner has besides this, which counts for Lore items: worn and in the bank.</summary>
     internal Func<IEnumerable<string>>? Elsewhere;
-    internal IEnumerable<string> AllIds()=>Root.Contents().SelectMany(x=>Enumerable.Repeat(x.Id,x.Count)).Concat(Overflow);
+    internal IEnumerable<string> AllIds()=>Root.Contents().SelectMany(x=>Enumerable.Repeat(x.Id,x.Count)).Concat(Overflow).Concat(Worn?.Select(x=>x.Id)??[]);
+    internal int Waiting=>Overflow.Count+(Worn?.Count??0);
 
     internal int CountOf(string id)=>Root.Contents().Where(x=>x.Id==id).Sum(x=>x.Count);
 
@@ -129,12 +132,19 @@ public sealed partial class Inventory
     {
         if(!item.Contents().Any())
         {
-            Overflow.AddRange(Enumerable.Repeat(item.Id,Store(item.Id,item.Count,item.Used)));
+            Await(item.Id,Store(item.Id,item.Count,item.Used),item.Used);
             return;
         }
         foreach(var bag in Containers(Root,0).Where(b=>Takes(b,item.Id)))
             if(Array.IndexOf(bag.Slots,null) is >=0 and var free && Depth(Root,bag)+Height(item)<=10) { bag.Slots[free]=item; return; }
-        Overflow.AddRange(item.Contents().Append(item).SelectMany(x=>Enumerable.Repeat(x.Id,x.Count)));
+        foreach(var x in item.Contents().Append(item).ToList()) Await(x.Id,x.Count,x.Used);
+    }
+
+    /// <summary>Things without a free slot wait for one.</summary>
+    private void Await(string id,int count,int used)
+    {
+        if(used<=0) Overflow.AddRange(Enumerable.Repeat(id,count));
+        else for(;count>0;count--) (Worn??=[]).Add(new(){Id=id,Used=used});
     }
 
     /// <summary>No Drop items stay with their owner, also inside a bag.</summary>
@@ -175,6 +185,7 @@ public sealed partial class Inventory
         Clear(Root,left);
         foreach(var item in left) Receive(item);
         Overflow.RemoveAll(IsFleeting);
+        Worn?.RemoveAll(x=>IsFleeting(x.Id));
     }
 
     internal static bool IsFleeting(string id)=>ItemDatabase.Get(id)?.IsNoRent==true;
@@ -254,28 +265,43 @@ public sealed partial class Inventory
     }
 
     /// <summary>Removes one of these, wherever it is. False when there is none.</summary>
-    internal bool Take(string id)
+    internal bool Take(string id)=>Take(id,out _);
+    /// <param name="used">The charges that it had spent.</param>
+    internal bool Take(string id,out int used)
     {
-        foreach(var bag in Containers(Root,0))
-            for(int i=0;i<bag.Slots.Length;i++)
-            {
-                if(bag.Slots[i] is not {} stack || stack.Id!=id || IsLocked(bag,i)) continue;
-                if(--stack.Count<=0) bag.Slots[i]=null;
-                return true;
-            }
-        return Overflow.Remove(id);
+        used=0;
+        // A bag goes empty if there is one, so that nothing is lost with it.
+        foreach(bool full in (ReadOnlySpan<bool>)[false,true])
+            foreach(var bag in Containers(Root,0))
+                for(int i=0;i<bag.Slots.Length;i++)
+                {
+                    if(bag.Slots[i] is not {} stack || stack.Id!=id || IsLocked(bag,i) || stack.Contents().Any()!=full) continue;
+                    used=stack.Used;
+                    if(--stack.Count<=0) bag.Slots[i]=null;
+                    if(full) foreach(var item in stack.Slots.OfType<InventoryItem>()) Receive(item);
+                    return true;
+                }
+        if(Overflow.Remove(id)) return true;
+        if(Worn?.Find(x=>x.Id==id) is not {} waiting) return false;
+        used=waiting.Used;
+        return Worn.Remove(waiting);
     }
 
     /// <summary>A new item, which waits for a free slot when there is none. False when it is a Lore item that the owner has.</summary>
-    internal bool Grant(string id)
+    internal bool Grant(string id,int used=0)
     {
         if(Refuses(id)) return false;
-        Keep(id);
+        Keep(id,used);
         return true;
     }
     /// <summary>Gives back something that the owner had before.</summary>
-    internal void Keep(string id) { if(Store(id)>0) Overflow.Add(id); }
-    internal void Recover() => Overflow.RemoveAll(id=>Store(id)==0);
+    internal void Keep(string id,int used=0)=>Await(id,Store(id,1,used),used);
+    internal void Recover()
+    {
+        Overflow.RemoveAll(id=>Store(id)==0);
+        Worn?.RemoveAll(x=>Store(x.Id,1,x.Used)==0);
+        if(Worn?.Count==0) Worn=null;
+    }
 
     private static int Height(InventoryItem item)=>1+item.Slots.OfType<InventoryItem>().Select(Height).DefaultIfEmpty().Max();
     private static int Depth(InventoryItem root,InventoryItem target)

@@ -190,7 +190,7 @@ public sealed partial class CombatEngine
     /// <summary>Adds coin (quest rewards, loot, debug).</summary>
     public void AddCoins(int copper)
     {
-        if (copper > 0) CoinsCopper += copper;
+        if (copper > 0) CoinsCopper = (int)Math.Min(int.MaxValue, (long)CoinsCopper + copper);
     }
 
     /// <summary>Spends coin if the player has enough (used by guild spell merchants).</summary>

@@ -50,6 +50,8 @@ public partial class GameplaySession
         if (!Character.IsAlive) return "The dead cannot do that.";
         if (Inventory.IsBound(what)) return what.Contents().Any() ? "Something in it is No Drop. Take that out first." : $"{DroppedThing.NameOf(what)} is No Drop. You can only delete it, in the character window.";
         if (Online != null && (!_zoneKnown || IsShared && !HasCreatures)) return "The zone is still waking up. Try again in a moment.";
+        // The character is on the server and the ground would be on this computer, and the two do not always agree afterwards.
+        if (Online != null && !IsShared) return "Nothing can be put down here, because the server does not run this zone.";
         if (_dropped.Count >= DroppedThing.Most) return "Too much lies on the ground here already.";
         return AboardNow != null ? "It would fall off the ship." : DropPlace() == null ? "There is no ground here to put it on." : null;
     }
@@ -89,15 +91,16 @@ public partial class GameplaySession
         var at = DropPlace()!.Value;
         var what = held.Out!(count, true)!;
         Say(ChatKind.Loot, $"You drop {DroppedThing.NameOf(what)}.");
-        PutDown(what, at);
+        if (!PutDown(what, at)) { Character.Inventory.Receive(what); ShowMessage("The server is not listening. Try again in a moment."); }
         Sheet.Removed();
     }
 
-    /// <summary>The server hears of it before it gets the character without the item.</summary>
-    private void PutDown(InventoryItem what, Vector3 at)
+    /// <summary>False when the server cannot take it now.</summary>
+    private bool PutDown(InventoryItem what, Vector3 at)
     {
-        if (IsShared) Online?.Tell(Msg.LayDown, w => { WriteAt(w, at); w.WriteText(JsonSerializer.Serialize(what, DroppedFormat)); });
-        else Lay(DroppedThing.Fresh(what, at));
+        if (IsShared) return GiveAway(Msg.LayDown, w => { WriteAt(w, at); w.WriteText(JsonSerializer.Serialize(what, DroppedFormat)); }, [what]);
+        Lay(DroppedThing.Fresh(what, at));
+        return true;
     }
 
     private void AskToDelete(DraggedItem held, int count)
@@ -157,6 +160,7 @@ public partial class GameplaySession
 
     private void Show(int number, DroppedThing thing)
     {
+        Changed = true;
         Hide(number);
         _dropped[number] = thing;
         if (IsServer) return;
@@ -166,7 +170,7 @@ public partial class GameplaySession
 
     private void Hide(int number)
     {
-        _dropped.Remove(number);
+        Changed |= _dropped.Remove(number);
         if (_droppedShown.Remove(number, out var shown)) { shown.Taken = true; _ground.Hide(shown); }
     }
 
@@ -189,7 +193,7 @@ public partial class GameplaySession
         foreach (var (number, thing) in _dropped.ToList()) if (thing.UntilMs <= now) Unlay(number);
     }
 
-    private List<DroppedThing>? CaptureDropped() => IsShared || _dropped.Count == 0 ? null : _dropped.Values.ToList();
+    private List<DroppedThing>? CaptureDropped() => IsShared || Online != null || _dropped.Count == 0 ? null : _dropped.Values.ToList();
 
     private void RestoreDropped(List<DroppedThing>? saved)
     {
@@ -248,8 +252,9 @@ public partial class GameplaySession
             case DropNews.Yours:
                 if (ReadDropped(r.ReadText()) is not { } mine) break;
                 // A second Lore item may have been in the bag, or come in since the player reached for this one.
-                if (TwinIn(mine) is { } why && DropPlace() is { } at) { ShowMessage(why); PutDown(mine, at); }
-                else Take(mine);
+                if (TwinIn(mine) is { } why && DropPlace() is { } at) ShowMessage(why);
+                else { Take(mine); break; }
+                if (!PutDown(mine, at)) Take(mine);
                 break;
         }
     }

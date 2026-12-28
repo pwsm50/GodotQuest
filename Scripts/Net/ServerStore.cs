@@ -53,6 +53,8 @@ internal sealed class Account
     public string Session { get; set; } = "";
     public bool Banned { get; set; }
     public string BanReason { get; set; } = "";
+    /// <summary>The host lets them use the debug tools, which give anything and open every zone.</summary>
+    public bool Debug { get; set; }
     /// <summary>Where the last login came from. Whoever is banned makes no new account from there.</summary>
     public string Address { get; set; } = "";
     /// <summary>Ids of their characters.</summary>
@@ -179,6 +181,12 @@ internal sealed partial class ServerStore
         PutAccounts();
     }
 
+    internal void LetDebug(Account account, bool may)
+    {
+        account.Debug = may;
+        PutAccounts();
+    }
+
     /// <summary>A home network looks like one address, and so does everybody behind a provider that shares them.</summary>
     internal bool IsBanned(string address) => !FrontDoor.IsShared(address) && _accounts.Values.Any(a => a.Banned && a.Address == address);
 
@@ -217,6 +225,7 @@ internal sealed partial class ServerStore
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return "The server could not delete the character: " + ex.Message; }
         account.Characters.Remove(id);
         _characters.Remove(id);
+        DropLedger(id);
         LeaveGuild(id);
         PutAccounts();
         return null;
@@ -232,13 +241,15 @@ internal sealed partial class ServerStore
     }
 
     /// <summary>Keeps a character as their game sent it. Returns what is wrong with it, or null.</summary>
-    internal string? Keep(Account account, string id, string text)
+    /// <param name="whyNotThere">Why they cannot be in the zone that it says, or null.</param>
+    internal string? Keep(Account account, string id, string text, Func<string, string?> whyNotThere)
     {
         CharacterSave save;
         try
         {
             save = CharacterSave.Parse(text, id);
             if (WhyNotCharacter(account, id, save.Draft.Name) is { } problem) return problem;
+            if (whyNotThere(save.Zone) is { } closedZone) return closedZone;
             if (save.World != Settings.World) return "It was made on another server.";
             if (!account.Characters.Contains(id))
             {
@@ -253,6 +264,7 @@ internal sealed partial class ServerStore
         }
         WorldSave.Store(CharacterFolder, id, text);
         _characters[id] = save;
+        Settle(id, save.Settled);
         if (account.Characters.Contains(id)) return null;
         account.Characters.Add(id);
         PutAccounts();

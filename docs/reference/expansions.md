@@ -10,6 +10,12 @@ The host of a server decides which expansions are open. A new server, and the pr
 - A change works at once for everybody and is kept. Doors and boats that an expansion adds to a zone appear the next time somebody enters it.
 - Nobody is thrown out when an expansion closes. Those who are there can move around in it and leave.
 
+## How it stays closed
+
+- Zone lines, ships, spires, books, portal and group travel spells, item clicks, quest teleports, Gate, death, summoned corpses and the wormhole all ask the same question before anybody goes (`GameplaySession.WhyNotGo`). Spells into the Planes of Power also ask for [flags](planar-flags.md).
+- Whoever is bound in a zone that has been closed again wakes up in their starting city. The bind point stays for when it opens.
+- A server checks it again (`GameServer.WhyClosed`). It lets nobody into a closed zone, and keeps no save of a character who claims to be in one, unless they were there already.
+
 ## What each one opens
 
 | Expansion | Ways in |

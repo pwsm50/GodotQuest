@@ -42,9 +42,22 @@ public partial class GameplaySession
     internal IEnumerable<SpawnedNpc> OtherPlayers => _peers.Values.Select(p => p.Actor);
 
     /// <summary>Listens to the server from here on. The app then tells the server that the player is here.</summary>
+    /// <summary>On a server nobody has the debug tools without the host's word, also not a character who saved with them.</summary>
+    private void HeedHost()
+    {
+        if (Online is not { MayDebug: false }) return;
+        if (Escape.DebugEnabled) Escape.SetDebugEnabled(false);
+        SetAllAbilities(false);
+        Character.DebugUnkillable = false;
+        _world.Player?.SetDebugMovement(false, false);
+    }
+
     internal void GoOnline(OnlineClient net)
     {
         Online = net;
+        HeedHost();
+        ShareLedger(net);
+        net.DebugChanged += HeedHost;
         net.Appeared += ShowPeer;
         net.Gone += RemovePeer;
         net.PetSeen += ShowPet;
@@ -129,6 +142,7 @@ public partial class GameplaySession
         TickFarParties(dt);
         TickTrade();
         TickStall(dt);
+        TellShelved();
         TickDuel(dt);
         TickRivals(dt);
         TickFarPets();

@@ -128,9 +128,9 @@ public partial class GameplaySession
         if (FollowCall()) return;
         // A bind point that cannot be reached leaves the player here.
         MovePlayer(_spawnPosition);
-        string home = QuestRecord.Bind?.Zone ?? _start.ZoneCode;
+        var (home, bind) = Home;
         ShowMessage($"You return to {ZoneExits.NameOf(home)}. Type /corpse to learn where your belongings are.", 6.0);
-        TravelBySpell(home, QuestRecord.Bind, quietly: true);
+        TravelBySpell(home, bind, quietly: true);
     }
 
     // ------------------------------------------------------------------------------------------------ resurrection and binding

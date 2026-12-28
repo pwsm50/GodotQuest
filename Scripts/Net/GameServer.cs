@@ -151,9 +151,14 @@ internal sealed partial class GameServer : Node
         if (!_door.IsCompleted && now < _stopAt + 6) return;
         _stopAt = null;
         SetProcess(false);
-        CloseZones();
-        _page?.Dispose();
-        _host.Destroy();
+        // A file that cannot be written must not keep the server from ending.
+        try
+        {
+            CloseZones();
+            _page?.Dispose();
+            _host.Destroy();
+        }
+        catch (Exception ex) { GD.PushError("Stopping went wrong: " + ex); }
         Log("The server has stopped.");
         Stopped?.Invoke(_ending);
     }
@@ -227,7 +232,8 @@ internal sealed partial class GameServer : Node
             case Msg.Save:
                 string character = r.ReadShort();
                 uint number = r.ReadUInt32();
-                string? problem = character == guest.Character ? _store.Keep(guest.Account!, character, r.ReadText()) : "That character is not in the world.";
+                string? problem = character != guest.Character ? "That character is not in the world."
+                    : _store.Keep(guest.Account!, character, r.ReadText(), at => WhyClosed(guest, guest.Zone, at));
                 if (problem != null) Log($"A save of {Describe(guest)} was refused: {problem}");
                 Send(guest, Msg.Saved, w => { w.Write(number); w.Write(problem ?? ""); });
                 break;
@@ -258,6 +264,7 @@ internal sealed partial class GameServer : Node
                 break;
             case Msg.Chat: Talk(guest, r.ReadByte(), r.ReadShort(), r.ReadShort(Wire.MaxChat), Tongue.Read(r)); break;
             case Msg.Bank: TellBank(guest); break;
+            case Msg.Give: TakeGift(guest, r.ReadInt32(), r.ReadBlock()); break;
             case Msg.Who:
                 Send(guest, Msg.Who, w =>
                 {
@@ -416,6 +423,7 @@ internal sealed partial class GameServer : Node
             w.Write(_store.Settings.World);
             w.Write(GameClock.Exact);
             w.Write((byte)Expansions.Open);
+            w.Write(account.Debug);
             w.Write(key);
             w.Write(own.Count);
             foreach (var save in own)
@@ -437,6 +445,7 @@ internal sealed partial class GameServer : Node
             ?? (CharacterCreationRules.ValidateName(look.Name) is { Length: > 0 } wrong ? wrong : null);
         if (!Enum.IsDefined((RaceId)look.Race) || !Enum.IsDefined((ClassId)look.Class) || !Enum.IsDefined((GenderId)look.Gender)) problem ??= "This server does not know such a character.";
         problem ??= _guests.Values.Any(g => g != guest && g.Playing && g.Look!.Name.Equals(look.Name, StringComparison.OrdinalIgnoreCase)) || _bots.Values.Any(b => b.Called.Equals(look.Name, StringComparison.OrdinalIgnoreCase)) ? "That name is already in use on this server." : null;
+        problem ??= WhyClosed(guest, guest.Zone != "" && guest.Character == character ? guest.Zone : _store.Of(guest.Account!).FirstOrDefault(c => c.Id == character)?.Zone ?? "", zone);
         Send(guest, Msg.Entered, w => w.Write(problem ?? ""));
         if (problem != null) { Log($"{Describe(guest)} may not enter: {problem}"); return; }
         bool arrives = guest.Look == null, back = _held.Remove(guest.Account!.Name, out var place) && place.Name == look.Name;
@@ -450,6 +459,7 @@ internal sealed partial class GameServer : Node
         }
         foreach (var bot in _bots.Values.Where(b => b.Playing && b.Zone == zone)) Show(guest, bot);
         JoinParties(guest);
+        SendDues(guest);
         OfferRaise(guest);
         TellRain(guest);
         JoinGuild(guest, arrives);
@@ -706,7 +716,7 @@ internal sealed partial class GameServer : Node
         switch (parts[0].ToLowerInvariant())
         {
             case "help":
-                GD.Print("who                      Who is playing\ncode                     Show the server code\nnewcode                  Make a new server code. Accounts keep working\naccounts                 List the accounts\npassword <name> <new>    Give an account a new password\nkick <name>              Send a player away\nban <name> [reason]      Send a player away for good. The name of the account or a character\nunban <name>             Let them play again\nbans                     List who is banned\nsay <text>               Tell everyone something\nzones                    Show the zones that are awake\nexpansions [name]        Show or change which expansions are open\nsettings                 Open the page with the checkboxes\ninternet on|off          Let players in from outside your home, or not\nduckdns <name> <token>   Keep a free name of duckdns.org on this home's address\nbackup                   Make a backup now. One is made every day\nsetup                    Ask the questions of the first start again\nstop                     Save and stop the server");
+                GD.Print("who                      Who is playing\ncode                     Show the server code\nnewcode                  Make a new server code. Accounts keep working\naccounts                 List the accounts\npassword <name> <new>    Give an account a new password\nkick <name>              Send a player away\nban <name> [reason]      Send a player away for good. The name of the account or a character\nunban <name>             Let them play again\ndebug <name>             Give a player the debug tools, or take them away. Without a name: who has them\nbans                     List who is banned\nsay <text>               Tell everyone something\nzones                    Show the zones that are awake\nexpansions [name]        Show or change which expansions are open\nsettings                 Open the page with the checkboxes\ninternet on|off          Let players in from outside your home, or not\nduckdns <name> <token>   Keep a free name of duckdns.org on this home's address\nbackup                   Make a backup now. One is made every day\nsetup                    Ask the questions of the first start again\nstop                     Save and stop the server");
                 break;
             case "who":
                 GD.Print($"{Playing} playing.");
@@ -734,6 +744,7 @@ internal sealed partial class GameServer : Node
                 if (_store.Owner(arg) is not { Banned: true } free) GD.Print("Nobody of that name is banned.");
                 else { _store.Ban(free, false); GD.Print($"{free.Name} may play here again."); }
                 break;
+            case "debug": LetDebug(arg); break;
             case "bans":
                 foreach (var a in _store.Accounts.Where(a => a.Banned)) GD.Print($"  {a.Name}{(a.BanReason == "" ? "" : ": " + a.BanReason)}");
                 if (!_store.Accounts.Any(a => a.Banned)) GD.Print("Nobody is banned.");

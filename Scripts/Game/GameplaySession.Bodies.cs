@@ -66,16 +66,18 @@ public partial class GameplaySession
     {
         if ((_bodyCheck -= dt) > 0) return;
         _bodyCheck = 1;
-        if (_peers.Count == 0) return;
+        if (_peers.Count == 0 || !_reckoned) return;
         double now = Clock / 1000.0;
         var left = _lyingSince.Where(c => now - c.Value >= FreeAfter).Select(c => c.Key).ToList();
         if (left.Count == 0) return;
         foreach (var corpse in left)
         {
             _lyingSince.Remove(corpse);
-            TellBody(new SharedBody { What = corpse, Free = true });
             Loot.LetGo(corpse);
         }
+        // First the character without them, so that nobody has them twice.
+        if (SaveFirst?.Invoke() != true) { foreach (var corpse in left) Loot.Adopt(corpse); return; }
+        foreach (var corpse in left) TellBody(new SharedBody { What = corpse, Free = true });
         WorldChanged?.Invoke();
     }
 
