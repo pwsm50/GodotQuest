@@ -58,6 +58,9 @@ const isBlank = ([kind, base]) => kind === blank || kind === charisma && !base;
 
 const spells = {}, summoned = {}, left = [];
 const listed = readClient(client), weaponSpell = 85;
+// The disc is a month older than the last classic spell file, so a few classic spells are not on it.
+const kunarkOnly = new Set([243]); // Illusion: Iksar
+const onDisc = new Set(listed.flatMap(spell => Object.keys(spell.classes).map(name => spell.id + ' ' + name)));
 const castable = listed.filter(spell => Object.keys(spell.classes).length && !notSpells(spell.name));
 // What a blessed weapon casts belongs to no class.
 const procs = new Set(castable.flatMap(spell => spell.effects.filter(effect => effect[0] === weaponSpell).map(effect => effect[1])));
@@ -70,7 +73,7 @@ for (const spell of [...castable, ...listed.filter(spell => procs.has(spell.id))
     const effects = spell.effects.map(([kind, base, max, formula], slot) => {
         if (kind === move && base === noSpeed) return [root, base, max, 100, 0, slot];
         // The client file leaves some limits out. The later one is only used where the rest of the effect is the same.
-        const twin = Array.from({length: 12}, (_, i) => i + 1).find(i => now['effectid' + i] === kind && now['effect_base_value' + i] === base);
+        const twin = Array.from({length: 12}, (_, i) => i + 1).find(i => now['effectid' + i] === kind && (levelLimited.includes(kind) || now['effect_base_value' + i] === base));
         if (!max && twin && (levelLimited.includes(kind) || now['formula' + twin] === formula)) max = now['max' + twin];
         return [kind, base, max, formula, 0, slot];
     }).filter(effect => !isBlank(effect));
@@ -95,9 +98,9 @@ for (const now of db.spells_new) {
     classes.forEach((name, i) => {
         const level = now['classes' + (i + 1)];
         if (!(level > 0 && level <= lastLevel) || spells[now.id]?.classes[name]) return;
-        const era = eraOf(now.id, i + 1, level);
+        const era = Math.max(eraOf(now.id, i + 1, level), kunarkOnly.has(now.id) ? 1 : 0);
         // What the client file has for the class and is not in the list was left out above. Abilities bought with experience stand at level 1.
-        if (era === 0 || era >= 3 && level === 1) return;
+        if (onDisc.has(now.id + ' ' + name) || era >= 3 && level === 1) return;
         learned[name] = level;
         eras[name] = era;
     });

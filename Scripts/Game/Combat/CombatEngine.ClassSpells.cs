@@ -62,7 +62,7 @@ public sealed partial class CombatEngine
 
     /// <summary>Whether the spell can do its work on this creature: the right kind, and not too powerful for it.</summary>
     internal static bool Suits(AbilityDef ability, CombatMob mob) => ability.Spell is not { } spell
-        || WrongKind(spell, mob) == null && !spell.Effects.Any(e => e.HasLevelLimit && e.Max > 0 && mob.Level > e.Max);
+        || WrongKind(spell, mob) == null && (ability.DamageMax > 0f || !spell.Effects.Any(e => e.HasLevelLimit && mob.Level > e.LevelLimit));
 
     private void CastClassSpell(AbilityDef ability, CombatMob? target, float power, bool pulse)
     {

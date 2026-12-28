@@ -130,6 +130,13 @@ internal sealed partial class GameServer
         Tell([guest], $"You drag {found.Owner}'s corpse to your feet.");
     }
 
+    /// <summary>Whoever takes the name next has nothing to do with these corpses.</summary>
+    private void ForgetGraves(string owner)
+    {
+        if (!_graves.Remove(owner, out var all)) return;
+        foreach (var grave in all) ShowGrave(owner, grave.Zone, null, grave.Id);
+    }
+
     private void ForgetCalls(ushort id)
     {
         _leave.Remove(id);

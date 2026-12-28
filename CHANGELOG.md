@@ -5,6 +5,19 @@
 - Your corpse wears and holds what you died in: armor, helmet, robe, weapon and shield. What you take back no longer shows. Corpses that lie there already are dressed too.
 - On a server everyone sees it. Game and server have to be updated together.
 
+## Unreleased — EverQuest's own numbers for every spell
+
+- The last 118 invented spells and songs, most of them up to level 20, are gone. The real ones took their place, with their own levels, mana, cast times and strengths. A character keeps what it learned.
+- Every spell has its own range instead of 40 m. Most harmful spells reach 61 m and most helpful ones 30 m.
+- Eight spells that were missing by mistake are in, such as Cannibalize II, Concussion and Scale of Wolf.
+- Sleep has its real level limit, stuns end at level 55 creatures and fear at 52.
+- See [class spells](docs/reference/class-spells.md).
+
+## Unreleased — Deleting a character
+
+- Character select has Delete Character at the lower right. It asks you to type the character's name first, because a deleted character cannot be brought back. It works for your own world and on a server, where the name becomes free again.
+- Game and server have to be updated together.
+
 ## Unreleased — Choose your keys, and first-person view
 
 - Every key can be changed under Escape, Controls, also to combinations such as Ctrl+E and to extra mouse buttons. Strafing left and right have actions of their own now, without a key at first.

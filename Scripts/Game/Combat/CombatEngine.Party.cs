@@ -204,7 +204,7 @@ public sealed partial class CombatEngine
     {
         if (ability.TargetType == AbilityTarget.SingleAlly) return [_castAlly is { _player.IsAlive: true } ally ? ally : this];
         if (ability.TargetType != AbilityTarget.Group || Group == null) return [this];
-        return Group().Append(this).Distinct().Where(e => e._player.IsAlive && DistanceTo(e) <= SongRangeMeters).ToList();
+        return Group().Append(this).Distinct().Where(e => e._player.IsAlive && DistanceTo(e) <= ReachOf(ability)).ToList();
     }
 
     /// <summary>The others whom a group spell reaches now.</summary>

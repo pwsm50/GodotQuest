@@ -17,6 +17,16 @@ internal static class ClassSpells
         internal int Era(string className) => Eras.GetValueOrDefault(className);
     }
 
+    /// <summary>What these were called before. Characters, hotbars and chosen icons still use it.</summary>
+    private static readonly Dictionary<string, string> ShortIds = new()
+    {
+        ["bard_jaxans_jig_o_vigor"] = "bard_jaxans_jig", ["bard_lyssas_locating_lyric"] = "bard_lyssas_lyric", ["bard_jonthans_whistling_warsong"] = "bard_jonthans_warsong",
+        ["bard_kelins_lugubrious_lament"] = "bard_kelins_lament", ["bard_bruscos_boastful_bellow"] = "bard_bruscos_bellow", ["bard_kelins_lucid_lullaby"] = "bard_kelins_lullaby",
+        ["bard_denons_disruptive_discord"] = "bard_denons_discord", ["bard_largos_melodic_binding"] = "bard_largos_binding", ["bard_tuyens_chant_of_flame"] = "bard_tuyens_flame",
+        ["bard_mcvaxius_berserker_crescendo"] = "bard_mcvaxius_crescendo", ["bard_tuyens_chant_of_frost"] = "bard_tuyens_frost", ["bard_selos_chords_of_cessation"] = "bard_selos_cessation",
+        ["enchanter_whirl_till_you_hurl"] = "enchanter_whirl",
+    };
+
     internal const string PetPrefix = "spell:";
     private const int SelfTarget = 6, GroupTarget = 3, AroundCaster = 4, PetTarget = 14;
 
@@ -88,7 +98,7 @@ internal static class ClassSpells
         string id = className.ToLowerInvariant() + "_" + string.Concat(spell.Name.ToLowerInvariant().Replace(' ', '_').Where(c => c == '_' || char.IsLetterOrDigit(c)));
         return new AbilityDef
         {
-            Id = taken(id) ? id + "_spell" : id,
+            Id = taken(id) ? id + "_spell" : ShortIds.GetValueOrDefault(id, id),
             Name = spell.Name, ClassName = className, Level = level, Era = row.Era(className), Kind = song ? AbilityKind.Song : AbilityKind.Spell, Spell = spell,
             TargetType = spell.TargetType switch
             {
