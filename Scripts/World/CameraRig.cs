@@ -300,6 +300,10 @@ public partial class CameraRig : Node3D
         if(what==NotificationApplicationFocusOut && _mouseCaptured) ReleaseDrag();
     }
 
+    // Whoever runs over a zone line often holds a mouse button. The next zone's camera knows nothing of this drag,
+    // so the cursor would stay hidden until the next click.
+    public override void _ExitTree() => ReleaseDrag();
+
     public override void _UnhandledInput(InputEvent @event)
     {
         if (_benchmarkMode) return;

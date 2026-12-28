@@ -325,6 +325,25 @@ internal static class OnlineChecks
                 Check(await CastBarChecks.Run(app.World, name => Picture(name, .2)), "the cast bar works on a server");
                 return failures == 0;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "tombstone")
+            {
+                await TombstoneChecks.World(game, app.World, Check, name => Picture(name, .4));
+                // The friend's corpse is theirs, and the player's own is back after a lost connection.
+                friend.Tell(Msg.Graves, w => { w.Write((byte)1); new Grave("friends", zone, "x", "hum", 6, app.World.Player!.GlobalPosition, 0, true).Write(w); });
+                await Until(() => game.Bodies.Any(b => b.Named), "the friend's corpse", 5);
+                await Wait(.3);
+                Check(game.Tombstones.Places.Count == 0, "another player's corpse has no tombstone");
+                game.Character.Inventory.Grant("bone_chip");
+                game.Character.TakeDamage(1_000_000);
+                await Until(() => game.Character.IsAlive && game.Tombstones.Places.Count == 1, "the player's tombstone", 20);
+                var marked = game.Tombstones.Places[0];
+                var old = app.World;
+                app.Online!.CutForTest();
+                await Until(() => app.World != old && app.World?.Gameplay != null && !app.Entering, "the way back", 60);
+                await Until(() => app.World!.Gameplay!.Tombstones.Places.SequenceEqual([marked]), "the tombstone after a lost connection", 10);
+                Check(true, "after a lost connection the tombstone is back");
+                return failures == 0;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "waypoint")
             {
                 await WaypointChecks.World(game, app.World, Check, name => Picture(name, .4));
@@ -767,6 +786,8 @@ internal static class OnlineChecks
             GD.Print($"ONLINE {failures} failures");
             // First, so that nothing below can leave it running.
             if (server is { HasExited: false }) server.Kill();
+            // Its log stays open until it is really gone.
+            server?.WaitForExit(5000);
             friend?.Close();
             app.StopSaving();
             CharacterSave.TestFolder = null;
@@ -961,6 +982,8 @@ internal static class OnlineChecks
             Rank(usual + 3);
             await Wait(.5);
             Check(shown.LevelText == $"Level {usual + 3}", $"a changed level of {fixedOne.Name} from the server is shown: {shown.LevelText}");
+            var tint = ContentWorldRenderer.ColorOf(Experience.Con(game.Character.Level, usual + 3));
+            Check(shown.NameColor == tint && game.Actors.NameColorForTest(fixedOne.Id) == tint, "both of its names have the color of that level");
             Rank(usual);
             game.SelectTarget(prey);
             await Wait(.5);
@@ -969,6 +992,7 @@ internal static class OnlineChecks
         else Check(false, "a creature without a spawn point");
         game.SelectTarget(game.OtherPlayers.Single());
         Check(game.TargetFrameForTest.LevelText == $"Level {game.OtherPlayers.Single().Def.Level}", "the target window shows another player's level");
+        Check(shown.NameColor == new Color(Folio.Gold), "another player's name keeps its color");
         game.SelectTarget(prey);
 
         // The first one joins in and takes it over.
@@ -2039,7 +2063,9 @@ internal static class OnlineChecks
         if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "bots")
         {
             string away = app.World.ZoneCode == "butcher" ? "gfaydark" : "butcher";
+            bool held = ZoneLineChecks.HoldMouse(app.World);
             await app.TravelAsync(app.World, away, null);
+            Check(Input.MouseMode == Input.MouseModeEnum.Visible && (held || DisplayServer.GetName() == "headless"), "the cursor is back after a zone line crossed with a mouse button down");
             await Until(() => Theirs().Count == 0 && !app.World!.Gameplay!.TestPlayers.Any(), "their end with a change of zone", 10);
             Check(true, "they stay behind when the player changes zones, and are gone");
             return;
