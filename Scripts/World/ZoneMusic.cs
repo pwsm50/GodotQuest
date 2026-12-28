@@ -23,7 +23,7 @@ internal sealed partial class ZoneMusic(string assets, string zone) : Node
         _player = root.GetNodeOrNull<ZonePlayer>("ZonePlayer");
         if (_player == null)
         {
-            _player = new ZonePlayer { Name = "ZonePlayer", Bus = GameSettings.EnvironmentBus };
+            _player = new ZonePlayer { Name = "ZonePlayer", Bus = GameSettings.MusicBus };
             root.AddChild(_player);
         }
         _player.Request(this, assets, zone);

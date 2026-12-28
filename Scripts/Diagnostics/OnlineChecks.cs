@@ -1302,6 +1302,9 @@ internal static class OnlineChecks
         await Wait(.6);
         game.SelectTarget(game.OtherPlayers.Single());
         Check(game.Combat.AllyTarget != null, "a player can be the target of helpful spells");
+        var strong = AbilityDatabase.Get("cleric_aegolism")!;
+        int low = game.OtherPlayers.Single().Def.Level;
+        Check(game.Combat.AllyTarget!.Player.Level == low && CombatEngine.Overpowers(strong, low) == low < 45, $"their level {low} decides whether strong buffs take hold");
         game.Combat.HealFriend(game.Combat.AllyTarget!, heal, 10);
         await Until(() => aid.Contains((AidKind.Heal, heal.Id)), "the heal for the friend", 5);
         Check(true, "a heal on them goes to their game");

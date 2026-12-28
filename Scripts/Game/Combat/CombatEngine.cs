@@ -267,6 +267,8 @@ public sealed partial class CombatEngine
         if (ReferenceEquals(Target, mob)) SetTarget(null);
         if (ReferenceEquals(_pet?.Target, mob) && _pet != null) _pet.Target = null;
         if (ReferenceEquals(_castTarget, mob)) _castTarget = null;
+        if (ReferenceEquals(_strikeTarget, mob)) _strikeTarget = null;
+        if (ReferenceEquals(_offStrikeTarget, mob)) _offStrikeTarget = null;
         _mobs.RemoveAt(index);
         return true;
     }
@@ -402,6 +404,7 @@ public sealed partial class CombatEngine
         if (ability.LendsGoodwill && FriendTarget?.Invoke(ability.IsSong ? 100f : 200f) is { } unfriendly) { Message?.Invoke(unfriendly); return false; }
         if (ability.TargetType != AbilityTarget.SingleAlly || ally is not { _player.IsAlive: true }) ally = null;
         else if (DistanceTo(ally) is var far && far > ReachOf(ability) && far > Farther(ability, ReachOf(ability))) { Message?.Invoke("Your target is too far away."); return false; }
+        else if (ally != this && !(AllyPet && ally == AllyTarget) && Overpowers(ability, ally._player.Level)) { Message?.Invoke("Your spell is too powerful for your intended target."); return false; }
 
         if (GetCooldownRemaining(ability.Id) > 0f)
         {
@@ -481,6 +484,8 @@ public sealed partial class CombatEngine
             _songPulseTimer = 0f;
         }
 
+        // A kick or a taunt goes off beside a spell that is still being cast, and leaves that spell its own target.
+        var running = (Ally: _castAlly, OnPet: _castOnPet);
         _castAlly = ally;
         _castOnPet = AllyPet && ally != null && ally == AllyTarget;
         if (ability.CastTimeSeconds > 0.001f && (ability.Kind != AbilityKind.Ability || ability.IsClassSkill))
@@ -494,11 +499,12 @@ public sealed partial class CombatEngine
 
         // Instant ability / spell.
         UseReagents(ability);
-        ExecuteAbility(ability, _castTarget ?? target ?? Target, pulse: false);
+        ExecuteAbility(ability, target ?? Target, pulse: false);
         StartCooldown(ability);
         AbilityCast?.Invoke(ability);
         RollAbilitySkillUp(ability);
         if (_casting == null) _castTarget = null;
+        else (_castAlly, _castOnPet) = running;
         return true;
     }
 
@@ -870,7 +876,7 @@ public sealed partial class CombatEngine
     public void StopAutoAttack()
     {
         _autoAttack = false;
-        _strikeTarget = null;
+        _strikeTarget = _offStrikeTarget = null;
     }
 
     private const string FacingMessage = "You cannot see your target.";
@@ -1170,7 +1176,7 @@ public sealed partial class CombatEngine
         if (_deathHandled) return;
         _deathHandled = true;
         _player.ClearEffects();
-        _autoAttack = false;
+        StopAutoAttack();
         _casting = null;
         _castTarget = null;
         _castRemaining = 0f;
@@ -1597,7 +1603,7 @@ public sealed partial class CombatEngine
     {
         _deathHandled = false;
         ForgetFeigning();
-        _autoAttack = false;
+        StopAutoAttack();
         _casting = null;
         _castTarget = null;
         _activeSong = null;

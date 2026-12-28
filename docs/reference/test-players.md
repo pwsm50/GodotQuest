@@ -70,13 +70,18 @@ Measured on 2026-12-28 with `CAMP_CHECK_BOTS_ONLY=laterraid`, one boss at a time
 
 | Boss | Raid | Time | Deaths |
 | --- | --- | --- | --- |
-| Trakanon (32,000 health) | 23, medium, level 60 | 108 s | 5 |
-| Trakanon | 23, best, level 60 | 72 s | 1 |
-| Lord Yelinak (500,000) | 47, best, level 60 | 349 s | 0 |
-| Vulak\`Aerr (900,000) | 71, best, level 60 | 443 s | 0 |
-| Lord Inquisitor Seru (1,025,000) | 71, best, level 60 | 324 s | 0 |
-| Rallos Zek (750,000) | 71, best, level 65 | 121 s | 0 |
-| Quarm (1,700,000) | 71, best, level 65 | 384 s | 0 |
+| Trakanon (32,000 health) | 23, medium, level 60 | 244 s | 24 |
+| Trakanon | 23, best, level 60 | 53 s | 1 |
+| Lord Yelinak (500,000) | 47, best, level 60 | 295 s | 0 |
+| Vulak\`Aerr (900,000) | 71, best, level 60 | 494 s | 0 |
+| Lord Inquisitor Seru (1,025,000) | 71, best, level 60 | 340 and 387 s | 71 and 134 |
+| Lord Inquisitor Seru | 71, medium, level 60 | Not killed in 600 s | 335 |
+| Rallos Zek (750,000) | 71, best, level 65 | 122 s | 0 |
+| Quarm (1,700,000) | 71, best, level 65 | 395 s | 0 |
+
+Those who fall get up again ten seconds later, once nothing fights the raid. A raid that is wiped out therefore comes back, which is why there can be more deaths than members. The boss kept its wounds in between, so against Seru they won only on a second or third try.
+
+Seru feels only bane weapons. Fighters in medium and best gear take the best ones of the open expansions against such a creature and their own again after the fight. The look in their hands does not change.
 
 A full raid in a fight takes 6 to 8 ms of each frame on the test computer, without drawing it. 23 take 2 to 3 ms.
 

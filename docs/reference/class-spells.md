@@ -40,6 +40,7 @@ Gate, rings, circles and portals are not in these numbers. They come from the [z
 - Lifetaps give the caster what they take, at once or over time. Shadow Knights and necromancers can also give their own health or strength away.
 - Pets have the level, health and damage of their TAKP counterparts. Haste, strength, armor and healing spells work on them. The spells made for [pets](pets.md#spells-for-pets) are in `PetSpells.json`, written by hand from the Project 1999 wiki and Allakhazam.
 - Better instruments strengthen a song's damage, healing, armor, attributes and resistances, but not haste, slows or mana.
+- Buffs learned after level 50 are too powerful for low friends: whoever they are cast on needs half the level of the spell plus 15, so 45 for Aegolism (60). Songs, spells for a whole group, pets and your own buffs on yourself have no such limit. The rule is that of the TAKP server.
 - Every spell has its own range, usually 200 EverQuest units (61 m) for harm and 100 (30 m) for help. Group spells reach as far as their area. What spells use up is in [item rules](item-rules.md#reagents).
 - Sleep, charm, fear and stuns do nothing above the level limit of the spell. Without one of its own, a stun works up to level 55. Nothing above level 52 can be frightened.
 

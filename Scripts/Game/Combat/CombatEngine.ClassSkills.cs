@@ -138,7 +138,7 @@ public sealed partial class CombatEngine
     private void LieDown()
     {
         IsLying = true;
-        _autoAttack = false;
+        StopAutoAttack();
         if (_casting != null) InterruptCast("");
         _activeSong = null;
         _melodyEnabled = false;

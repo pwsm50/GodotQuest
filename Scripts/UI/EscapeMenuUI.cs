@@ -52,7 +52,11 @@ public partial class EscapeMenuUI : CanvasLayer
     private HSlider _uiScaleSlider = null!;
     private HSlider _maxFpsSlider = null!;
     private HSlider _masterVolumeSlider = null!;
+    private HSlider _musicVolumeSlider = null!;
+    private HSlider _combatVolumeSlider = null!;
     private HSlider _environmentVolumeSlider = null!;
+    private HSlider _brightnessSlider = null!;
+    private HSlider _chatTextSlider = null!;
     private CheckButton _recenter = null!;
     private CheckButton _confirmDrop = null!;
     private CheckButton _combatLabels = null!;
@@ -90,6 +94,7 @@ public partial class EscapeMenuUI : CanvasLayer
     public event Action? ExitRequested;
     public event Action? ResumeRequested;
     public event Action? SettingsChanged;
+    public event Action? HelpRequested;
     public event Action<int>? DebugLevelChanged;
     public event Action<GearTier>? DebugGearChanged;
 
@@ -322,6 +327,7 @@ public partial class EscapeMenuUI : CanvasLayer
         Entry("Settings", "M4 11H12M20 11H36M4 29H21M29 29H36M12 6H20V16H12ZM21 24H29V34H21Z", OpenOptions);
         Entry("Controls", "M3 8H37V32H3ZM9 15H10M16 15H17M23 15H24M30 15H31M9 21H10M16 21H17M23 21H24M30 21H31M14 27H26",
             () => { OpenOptions(); SelectTab("controls"); });
+        Entry("Help", "M20 4A16 16 0 1 0 20.1 4M15 16Q15 11 20 11T25 16Q25 19 20 21V24M20 28V29", () => { Close(); HelpRequested?.Invoke(); });
         Entry("Copy Diagnostics", "M11 8H5V36H32V8H26M13 5H25V12H13ZM10 24H15L18 18L22 29L25 24H28", OnDiagnosticsPressed)
             .TooltipText = "Copy performance and animation details and save a report.";
         _debugToggle = Entry("Debug mode", "M6 35L27 14Q27 2 36 4L31 10L35 14Q32 20 26 19L11 36ZM6 5L14 7L17 13L13 17L7 14ZM25 26L34 35", () => SetDebugEnabled(!DebugEnabled));
@@ -490,8 +496,14 @@ public partial class EscapeMenuUI : CanvasLayer
         _viewDistanceSlider = AddSliderRow(tab, "View Distance", "Far clip distance in meters. Lower shows less of the zone.",
             300, 1800, 50, v => $"{v:0} m", v => { _settings.ViewDistanceMeters = (float)v; CommitSettings(); }, out _);
 
+        _brightnessSlider = AddSliderRow(tab, "Brightness", "How light the world is drawn. Windows and texts stay as they are.",
+            GameSettings.MinBrightnessPercent, GameSettings.MaxBrightnessPercent, 5, v => $"{v:0}%", v => { _settings.BrightnessPercent = (int)Math.Round(v); CommitSettings(); }, out _);
+
         _uiScaleSlider = AddSliderRow(tab, "UI Scale", "Scale of all HUD and menu panels.",
             75, 150, 5, v => $"{v:0}%", v => { _settings.UiScalePercent = (int)Math.Round(v); CommitSettings(); }, out _);
+
+        _chatTextSlider = AddSliderRow(tab, "Chat Text Size", "Size of the text in all chat windows.",
+            GameSettings.MinChatTextSize, GameSettings.MaxChatTextSize, 1, v => $"{v:0}", v => { _settings.ChatTextSize = (int)Math.Round(v); CommitSettings(); }, out _);
 
         _showFpsToggle = MakeCheckButton("Show FPS", "Show the live performance strip in the HUD.");
         _showFpsToggle.Toggled += on =>
@@ -521,9 +533,13 @@ public partial class EscapeMenuUI : CanvasLayer
     {
         var tab = MakeTabContent();
         tab.AddChild(SectionTitle("AUDIO"));
-        _masterVolumeSlider = AddSliderRow(tab, "Master Volume", "Volume of the Master audio bus.",
+        _masterVolumeSlider = AddSliderRow(tab, "Master Volume", "Everything together. The volumes below come on top.",
             0, 100, 5, v => $"{v:0}%", v => { _settings.MasterVolumePercent = (int)Math.Round(v); CommitSettings(); }, out _);
-        _environmentVolumeSlider = AddSliderRow(tab, "Environment Volume", "Music, wind, birds, water and other sounds of the world.",
+        _musicVolumeSlider = AddSliderRow(tab, "Music Volume", "The music of each zone.",
+            0, 100, 5, v => $"{v:0}%", v => { _settings.MusicVolumePercent = (int)Math.Round(v); CommitSettings(); }, out _);
+        _combatVolumeSlider = AddSliderRow(tab, "Combat Volume", "Swings, hits, cries, spells and songs.",
+            0, 100, 5, v => $"{v:0}%", v => { _settings.CombatVolumePercent = (int)Math.Round(v); CommitSettings(); }, out _);
+        _environmentVolumeSlider = AddSliderRow(tab, "Environment Volume", "Footsteps, doors, wind, birds, water and other sounds of the world.",
             0, 100, 5, v => $"{v:0}%", v => { _settings.EnvironmentVolumePercent = (int)Math.Round(v); CommitSettings(); }, out _);
         _melodyOnce = MakeCheckButton("Hear each Melody song only once", "Melody plays each song aloud the first time and goes on silently. Stop and start it to hear the songs again.");
         _melodyOnce.Toggled += on =>
@@ -533,9 +549,6 @@ public partial class EscapeMenuUI : CanvasLayer
             CommitSettings();
         };
         tab.AddChild(_melodyOnce);
-        var note = UiKit.Label("Music and combat volume controls will be added to this tab later.", 18, UiKit.Muted, false);
-        note.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        tab.AddChild(note);
         return tab;
     }
 
@@ -873,6 +886,10 @@ public partial class EscapeMenuUI : CanvasLayer
         _turnRadiusSlider.Value = _settings.TurnRadius;
         _animationSpeedSlider.Value = _settings.AnimationSpeedScale * 100.0;
         _masterVolumeSlider.Value = _settings.MasterVolumePercent;
+        _musicVolumeSlider.Value = _settings.MusicVolumePercent;
+        _combatVolumeSlider.Value = _settings.CombatVolumePercent;
+        _brightnessSlider.Value = _settings.BrightnessPercent;
+        _chatTextSlider.Value = _settings.ChatTextSize;
         _environmentVolumeSlider.Value = _settings.EnvironmentVolumePercent;
         _syncing = false;
     }

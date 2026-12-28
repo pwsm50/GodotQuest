@@ -36,6 +36,7 @@ internal static class ClassSpellChecks
         Range();
         Breaking();
         Walls();
+        Strong();
         Pets();
         Expansions.Set(Expansions.PlanesOfPower);
         LesserEffects();
@@ -207,6 +208,32 @@ internal static class ClassSpellChecks
     }
 
     /// <summary>Sleep ends with any damage, roots with some of the spells that hurt or by themselves.</summary>
+    /// <summary>Spells from above level 50 are too strong for low friends.</summary>
+    private static void Strong()
+    {
+        int before = Expansions.Open;
+        Expansions.Set(Expansions.PlanesOfPower);
+        var (_, engine) = Caster(ClassId.Cleric, 65);
+        var said = new List<string>();
+        engine.Message += said.Add;
+        bool Takes(string id, int level)
+        {
+            CharacterState friend = MobClassChecks.Player(ClassId.Warrior, level);
+            CombatEngine other = Engine(friend);
+            engine.RestoreCompanionAndCooldowns(null, []);
+            engine.TryCast(id, other);
+            for (int i = 0; i < 600 && engine.IsCasting; i++) engine.Tick(.1f);
+            return friend.ActiveEffects.Any(e => e.Id == id);
+        }
+        Check(!Takes("cleric_aegolism", 44) && said.Contains("Your spell is too powerful for your intended target.") && Takes("cleric_aegolism", 45), "Aegolism, a spell of level 60, needs a friend of level 45");
+        Check(Takes("cleric_symbol_of_naltron", 1), "spells up to level 50 take hold of everyone");
+        AbilityDef group = Of("cleric_blessing_of_aegolism");
+        Check(!CombatEngine.Overpowers(group, 1), $"so does {group.Name}, for a whole group");
+        engine.Player.ClearEffects();
+        Check(Cast(engine, "cleric_aegolism") && engine.Player.ActiveEffects.Count > 0, "the caster takes their own");
+        Expansions.Set(before);
+    }
+
     private static void Breaking()
     {
         const int tries = 2000;
@@ -293,6 +320,10 @@ internal static class ClassSpellChecks
         AbilityDef blast = AbilityDatabase.All.First(a => a.ClassName == "WIZARD" && a.TargetType == AbilityTarget.PBAE && a.Level <= 50 && a.DamageMax > 0);
         for (int i = 0; i < 5 && near.Hp == near.MaxHp; i++) { Cast(wizard, blast.Id); wizard.Tick(60f); }
         Check(near.Hp < near.MaxHp && hidden.Hp == hidden.MaxHp, $"{blast.Name} spares who stands behind a wall");
+        ItemDef burst = ItemDatabase.All.First(i => i.InWorld && i.Click is { Rule: ItemClickRule.Anywhere } click && ItemSpells.Get(click.SpellId) is { IsBeneficial: false, IsAroundCaster: true, IsDirectDamage: true, OnlyKind: 0 });
+        near.Hp = near.MaxHp;
+        for (int i = 0; i < 10 && near.Hp == near.MaxHp; i++) { wizard.TryUseItem(new ItemUse(burst, false, () => 5, () => { })); wizard.Tick(20f); }
+        Check(near.Hp < near.MaxHp && hidden.Hp == hidden.MaxHp, $"so does the spell in {burst.Name}");
     }
 
     private static void Pets()

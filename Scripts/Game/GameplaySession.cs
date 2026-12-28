@@ -345,6 +345,7 @@ public partial class GameplaySession : Node
         if (_startFallback)
             GD.PushWarning("EverQuest: " + notice);
         ShowMessage($"Welcome to {_world.Meta.ZoneName}, {Character.Name}. Press {KeyBindings.Name(GameAction.Talk)} at your guild master, {KeyBindings.Name(GameAction.NextTarget)} to target, {KeyBindings.Name(GameAction.Attack)} to attack.");
+        if (_isNew) ShowMessage($"New here? {KeyBindings.Name(GameAction.Help)} or /help explains the first steps, the keys and the commands.");
         if (_isNew && Character.LearnsByDoing && Training.StartingScrolls(Character.Class).Count > 0)
             ShowMessage($"Your first scrolls are in your bags ({KeyBindings.Name(GameAction.CharacterSheet)}). Right-click them to scribe the spells.");
     }
@@ -677,6 +678,7 @@ public partial class GameplaySession : Node
             UpdateTargetFrame();
             return;
         }
+        RememberTarget();
         Target = npc;
         TargetingSelf = self;
         CombatEngine? master = MasterOf(npc);
@@ -809,6 +811,7 @@ public partial class GameplaySession : Node
             case GameAction.Advancement: Alternate.Toggle(); return true;
             case GameAction.Guild: GuildPanel.Toggle(); return true;
             case GameAction.Friends: FriendPanel.Toggle(); return true;
+            case GameAction.Help: HelpPanel.Toggle(); return true;
             case GameAction.PetInventory: PetItems.Toggle(); return true;
         }
         if (!CanUseWorldInput()) return false;
@@ -821,6 +824,10 @@ public partial class GameplaySession : Node
             case GameAction.Crafting: _craft.Toggle(); return true;
             case GameAction.TargetSelf: SelectTarget(null, self: true); return true;
             case GameAction.NextTarget: return CycleTarget();
+            case >= GameAction.TargetGroup1 and <= GameAction.TargetGroup5: return TargetGroup(action - GameAction.TargetGroup1);
+            case GameAction.NearestPlayer: return TargetNearestPlayer();
+            case GameAction.NearestVillager: return TargetNearestVillager();
+            case GameAction.LastTarget: return TargetLast();
             case GameAction.Talk: TryTalkToTarget(); return true;
             case GameAction.Attack: ToggleAutoAttack(); return true;
             case GameAction.UseDoor: UseNearestDoor(); return true;
@@ -1095,6 +1102,7 @@ public partial class GameplaySession : Node
                 (Alternate.Visible,Alternate.Layer,Alternate.Close),
                 (GuildPanel.Visible,GuildPanel.Layer,GuildPanel.Close),
                 (FriendPanel.Visible,FriendPanel.Layer,FriendPanel.Close),
+                (HelpPanel.Visible,HelpPanel.Layer,HelpPanel.Hide),
                 (PetItems.Visible,PetItems.Layer,PetItems.Hide),
                 (InspectPanel.Visible,InspectPanel.Layer,InspectPanel.Hide),
                 (Reading.Visible,Reading.Layer,Reading.Hide),
@@ -1484,6 +1492,8 @@ public partial class GameplaySession : Node
         _world.Sun.ShadowEnabled = Settings.Shadows;
         Camera3D cam = _world.CameraRig.Camera;
         cam.Far = Settings.ViewDistanceMeters;
+        _world.Sky.Brightness = Settings.BrightnessPercent;
+        if (Chat != null) Chat.TextSize = Settings.ChatTextSize;
         _world.Hud.SetShowFps(Settings.ShowFps);
         _world.Hud.SetUiScale(Settings.UiScalePercent);
         if (_world.Player != null) (_world.Player.AnimationSpeedMultiplier, _world.Player.TurnRadius) = (Settings.AnimationSpeedScale, Settings.TurnRadius);

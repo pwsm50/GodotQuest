@@ -57,7 +57,6 @@ Do not "fix" these.
 | Gap | State | Size | From | Depends on |
 | --- | --- | --- | --- | --- |
 | **Alternate abilities without effect.** Living Shield, Permanent Illusion, Elemental Pact, Scribble Notes, Soul Abrasion, Unfailing Divinity and Dragon Punch can be bought and do nothing, see [alternate advancement](reference/alternate-advancement.md). The warriors' `/shield` is missing too. | partial | S | Luclin on | None |
-| **Lowest level for strong buffs.** Spells above level 50 land on anyone. EverQuest needed level 40 to 45, depending on the spell. | missing | S | Kunark | None |
 | **Resisted calming spells** always anger the creature. EverQuest first checked charisma, which also helped charm and memory blur. | partial | S | Classic | None |
 | **Damage over time** is not cut to two thirds on a moving creature. | missing | S | Classic | None |
 | **Bind Affinity works anywhere.** Casters could bind themselves almost everywhere, others only in cities, and nobody in the upper planes. | partial | S | Classic | None |
@@ -95,11 +94,6 @@ Nothing left to build. [Ladders](reference/ladders.md), ships, falls, drowning a
 | Gap | State | Size | From | Depends on |
 | --- | --- | --- | --- | --- |
 | **Lamps of the later zones.** The extractor no longer leaves out about 5,900 lamps, torches and braziers of Luclin and the Planes of Power, and they burn. Zones extracted before 2026-12-28 have to be extracted once more. See [fire](reference/fire.md). | partial | S | Luclin on | A run on the computer with the EverQuest files |
-| **Volume of music and combat.** The Audio tab only has master and environment, with a note that the others come later. | missing | S | None | None |
-| **Brightness and chat text size** cannot be set. | missing | S | None | None |
-| **Target keys.** Nothing targets a group member (F2 to F6), the nearest person or the last target. | missing | S | Classic | None |
-| **First steps.** Only `/help` explains the game. There is no help window and no random name button. | missing | S | Classic | None |
-| **Marks over names** for guild, away and looking for a group. | missing | S | Classic on | None |
 
 ## 8. Online play
 

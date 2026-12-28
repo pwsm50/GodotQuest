@@ -323,6 +323,7 @@ internal static class QuestChecks
                     seen.Add(note.Item);
                     string who = $"{race} {cls} of {deity}, {QuestRecord.NameOf(note.Item)} {note.Item} for {note.To}";
                     game.BecomeForTest(draft);
+                    var kept = game.Character.Inventory.AllIds().ToList();
                     game.GiveStartingNote();
                     var journal = game.QuestRecord.Notes[^1];
                     var master = game.Content.Npcs.FirstOrDefault(n => n.IsAlive && GameplaySession.IsCalled(n.Name, note.To));
@@ -339,6 +340,8 @@ internal static class QuestChecks
                     game.Content.ChooseDialogOption(give);
                     check(journal.Done && !game.Character.Inventory.Take(DroppedItems.IdOf(note.Item)), who + ": not taken");
                     check(game.Character.Inventory.AllIds().Count() >= pack, who + ": no gift");
+                    // The next one may get the same thing, and nobody takes a second Lore item.
+                    foreach (string gift in game.Character.Inventory.AllIds().ToList()) if (!kept.Remove(gift)) game.Character.Inventory.Take(gift);
                 }
         game.BecomeForTest(own);
         game.RestoreQuests(before);
