@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using CampCheck.Game.Content;
 
 namespace CampCheck.Game.Characters;
 
@@ -54,8 +55,22 @@ public static class CharacterCreationRules
     public const int MinNameLength = 2;
     public const int MaxNameLength = 15;
 
+    /// <summary>The races of the opened expansions.</summary>
+    public static IReadOnlyList<RaceId> GetAvailableRaces() => Enum.GetValues<RaceId>().Where(r => Expansions.Has(ClassicCharacterData.Era(r))).ToArray();
+
+    /// <summary>What a race can be with the opened expansions. Nothing for a race that is not open itself.</summary>
     public static IReadOnlyList<ClassId> GetAvailableClasses(RaceId race)
-        => ClassicCharacterData.GetPlayableClasses(race);
+        => ClassicCharacterData.GetPlayableClasses(race).Where(c => Expansions.Has(ClassicCharacterData.Era(race, c))).ToArray();
+
+    /// <summary>
+    /// Why nobody can begin as this now, or null. Not part of <see cref="Validate"/>, because characters stay when their
+    /// expansion is closed again.
+    /// </summary>
+    public static string? WhyClosed(RaceId race, ClassId cls)
+    {
+        int era = ClassicCharacterData.Era(race, cls);
+        return Expansions.Has(era) ? null : $"{ClassicCharacterData.GetRace(race).Name} {ClassicCharacterData.GetClass(cls).Name} comes with {Expansions.Names[era]}, which is not open.";
+    }
 
     public static IReadOnlyList<DeityId> GetAvailableDeities(RaceId race, ClassId cls)
         => ClassicCharacterData.GetDeities(race, cls);
@@ -81,7 +96,9 @@ public static class CharacterCreationRules
         RaceId.Troll => ClassId.ShadowKnight,
         RaceId.Halfling => ClassId.Druid,
         RaceId.Gnome => ClassId.Magician,
-        _ => GetAvailableClasses(race)[0],
+        RaceId.Iksar => ClassId.Monk,
+        RaceId.VahShir => ClassId.Bard,
+        _ => ClassId.Warrior,
     };
 
     public static IReadOnlyList<GenderId> GetGenders() => new[] { GenderId.Male, GenderId.Female };
@@ -206,6 +223,8 @@ public static class CharacterCreationRules
         [RaceId.Troll] = new[] { "Grokk", "Zulga", "Morg", "Ushka", "Krag", "Vexa" },
         [RaceId.Ogre] = new[] { "Brugg", "Ogga", "Thokk", "Morga", "Grok", "Ugra" },
         [RaceId.Halfling] = new[] { "Pippin", "Daisy", "Merric", "Rosie", "Tolman", "Bree" },
+        [RaceId.Iksar] = new[] { "Vekis", "Ssarna", "Kazzik", "Xilith", "Rilsek", "Tsiraka" },
+        [RaceId.VahShir] = new[] { "Rahjin", "Khala", "Jharin", "Sahra", "Animist", "Merrit" },
         [RaceId.Gnome] = new[] { "Zeb", "Tink", "Fizzle", "Gizmo", "Nyx", "Wrench" },
     };
 

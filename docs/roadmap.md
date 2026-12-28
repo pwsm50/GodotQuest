@@ -19,7 +19,7 @@ What EverQuest had, what this game has, and what is left to build. Written 2026-
 | Zones and creatures | 74 launch zones with models, spawns, timers, routes and factions | No pathfinding; little of it seen on screen yet |
 | Mob combat | Classes, spells, fleeing, calling friends, 22 raid bosses | Bards have no songs, nobody gates away |
 | Player combat | Melee, spells, stacking, resists, fizzles, resting | No defensive skills, melee abilities do not grow, no ranged attacks |
-| Classes | 14 classes, 962 class spells to level 50 | Pets have no body or orders; several class skills do nothing |
+| Classes | 15 classes, 1,482 class spells to level 65 | Pets have no body or orders; several class skills do nothing |
 | Death | Items stay on a corpse, experience debt, bind points, resurrection | No Summon Corpse or consent, no falling damage or drowning |
 | Items | About 26,900 items, loot, merchants, effects, bags | No bank, no weight, few item rules enforced |
 | Quests and factions | 5,548 quest scripts and 508 factions through Planes of Power | Quests that need tradeskills cannot be finished |
@@ -166,9 +166,9 @@ Their zones, zone lines, doors, items, quest scripts and factions are largely in
 
 | Expansion | Zones | Also needs | Size |
 | --- | ---: | --- | --- |
-| Kunark | 27 | Iksar, levels 51 to 60 with their spells, disciplines, epics, its boats | XL |
+| Kunark | 27 | Disciplines, epics, its boats | XL |
 | Velious | 21 | Its armor quests and faction raids, its boats | XL |
-| Luclin | 29 | Vah Shir, Beastlord, Alternate Advancement, mounts, the Bazaar, new player models | XL |
+| Luclin | 29 | Alternate Advancement, mounts, the Bazaar, new player models | XL |
 | Planes of Power | 24 | Levels 61 to 65, planar progression flags, large scripted raids | XL |
 
 The zone counts are from `ZoneLines.json`.

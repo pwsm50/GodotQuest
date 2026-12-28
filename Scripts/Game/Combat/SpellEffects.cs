@@ -34,7 +34,7 @@ internal static class SpellEffects
             // Lists made for creatures and items do not say which slot an effect is in, but the class spell does.
             int slot = fx.Slot >= 0 ? fx.Slot : ClassSpells.Get(spell.Id)?.Spell.Effects.Where(e => e.Kind == fx.Kind).Select(e => e.Slot).DefaultIfEmpty(-1).First() ?? -1;
             // An empty effect only fills a slot, and harmful spells that wound or weaken armor work side by side.
-            if (slot >= 0 && value != 0 && !(fx.Kind is 0 or 1 && value < 0) && SpellStacking.Competes(fx.Kind)) lines.Add([slot, fx.Kind, fx.Kind == 11 ? Math.Abs(value - 100) : Math.Abs(value)]);
+            if (slot >= 0 && value != 0 && !(fx.Kind is 0 or 1 && value < 0) && SpellStacking.Competes(fx.Kind)) lines.Add([slot, fx.Kind, fx.Kind is 11 or 98 ? Math.Abs(value - 100) : Math.Abs(value)]);
             bool lasts = seconds != 0f, used = true;
             if (fx.HasLevelLimit && fx.Max > 0 && targetLevel > fx.Max) continue;
             if (fx.Kind is 21 or 64) { effect.IsStun = true; held = Math.Max(held, Math.Clamp(value / 1000f, 0.5f, 12f)); any = true; continue; }
@@ -48,6 +48,9 @@ internal static class SpellEffects
                 case >= 4 and <= 10: AddStat(StatOf(fx.Kind), value); break;
                 // Percent of normal attack speed.
                 case 11: if (value >= 100) effect.HastePct = value - 100; else if (onPlayer) effect.HastePct = value - 100; else { effect.SlowPct = Math.Max(effect.SlowPct, 100 - value); slowsHands = true; } break;
+                // Haste that adds to the best of the ordinary kind.
+                case 98: effect.ExtraHastePct = value - 100; break;
+                case 119: effect.ExtraHastePct = value; break;
                 case 15: effect.ManaPerTick += value; break;
                 case 12 when onPlayer: effect.IsInvisible = true; break;
                 // Seeing the invisible, breathing water and night vision show as a buff. The game has nothing they would change.

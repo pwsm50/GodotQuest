@@ -15,11 +15,12 @@ public static class Experience
     private const decimal MostOfALevel = .11m;
     private const int BonusPerFriend = 2, LargestGroup = 6;
 
-    /// <summary>The lowest level that is still blue, by the player's level from 1 to 50.</summary>
+    /// <summary>The lowest level that is still blue, by the player's level. From 51 on: GetLevelCon of the EQMacEmu server.</summary>
     private static readonly int[] LowestBlue =
     {
         1, 1, 1, 1, 2, 3, 4, 5, 6, 7, 8, 9, 9, 10, 11, 12, 13, 13, 14, 15, 16, 16, 17, 18, 19,
         19, 20, 21, 22, 22, 23, 24, 25, 25, 26, 27, 28, 28, 29, 30, 31, 31, 32, 33, 34, 34, 35, 36, 37, 37,
+        38, 39, 39, 40, 41, 42, 42, 43, 44, 45, 48, 51, 53, 54, 55,
     };
 
     /// <summary>The lowest light blue level, at the player levels that have any.</summary>
@@ -27,6 +28,7 @@ public static class Experience
     {
         [5] = 1, [6] = 1, [7] = 1, [8] = 1, [9] = 4, [10] = 5, [11] = 6, [22] = 15, [23] = 16, [27] = 19, [28] = 20, [29] = 20, [30] = 21,
         [31] = 22, [32] = 23, [36] = 26, [37] = 26, [38] = 27, [39] = 28, [40] = 29, [41] = 29, [42] = 30, [43] = 31, [44] = 32, [45] = 32,
+        [51] = 34, [52] = 35, [53] = 35, [54] = 36, [55] = 36, [56] = 37, [57] = 37, [58] = 38, [59] = 39, [60] = 40, [61] = 43, [62] = 46, [63] = 48, [64] = 49, [65] = 50,
     };
 
     /// <summary>Zones that teach more or less than the usual. Those without a known number are in <see cref="Unlisted"/>.</summary>

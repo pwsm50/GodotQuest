@@ -215,7 +215,7 @@ internal sealed partial class GameServer : Node
                 if (guest.Look == null) break;
                 guest.Look = look with { Name = guest.Look.Name };
                 foreach (var other in Near(guest)) Show(other, guest);
-                if (_people.TryGetValue(guest.Id, out var person)) person.SetLevel(Math.Clamp((int)look.Level, 1, CharacterState.MaxLevel));
+                if (_people.TryGetValue(guest.Id, out var person)) person.SetLevel(Math.Clamp((int)look.Level, 1, ClassicLeveling.LastLevel));
                 TellParties();
                 break;
             case Msg.Chat: Talk(guest, r.ReadByte(), r.ReadShort(), r.ReadShort(Wire.MaxChat)); break;

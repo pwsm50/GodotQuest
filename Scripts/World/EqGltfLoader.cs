@@ -16,6 +16,8 @@ namespace CampCheck.World;
 public static class EqGltfLoader
 {
     private static readonly Regex FacePattern = new(@"^([a-z]{3})he00(\d)(\d)(.*)$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+    // A Vah Shir's face comes with fur of its own on the whole body: kem<part>sk<face><piece>.
+    private static readonly Regex FurPattern = new(@"^(ke[mf])(he|ch|ua|fa|hn|lg|ft|ta)sk(\d)(\d)(.*)$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
     private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, Dictionary<string, string>> IndexCache = new(StringComparer.OrdinalIgnoreCase);
     private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, bool> LoggedMissing = new(StringComparer.OrdinalIgnoreCase);
 
@@ -251,9 +253,11 @@ public static class EqGltfLoader
         }
     }
 
-    /// <summary>Returns the face-swapped texture file name (&lt;code&gt;he00FS suffix), or "" if the name is not a head texture.</summary>
+    /// <summary>Returns the face-swapped texture file name (&lt;code&gt;he00FS suffix), or "" if the name does not change with the face.</summary>
     public static string EqFaceSwapName(string fileName, string? code, int faceIndex)
     {
+        if (faceIndex is >= 0 and <= 9 && FurPattern.Match(fileName) is { Success: true } fur)
+            return $"{fur.Groups[1].Value}{fur.Groups[2].Value}sk{faceIndex}{fur.Groups[4].Value}{fur.Groups[5].Value}";
         Match match = FacePattern.Match(fileName);
         if (!match.Success) return "";
         if (!string.IsNullOrWhiteSpace(code) && !match.Groups[1].Value.Equals(code, StringComparison.OrdinalIgnoreCase)) return "";
@@ -261,7 +265,7 @@ public static class EqGltfLoader
         return $"{match.Groups[1].Value}he00{faceIndex}{match.Groups[3].Value}{match.Groups[4].Value}";
     }
 
-    public static bool IsHeadTexture(string fileName) => FacePattern.IsMatch(fileName);
+    public static bool IsHeadTexture(string fileName) => FacePattern.IsMatch(fileName) || FurPattern.Match(fileName) is { Success: true } fur && fur.Groups[2].Value.Equals("he", StringComparison.OrdinalIgnoreCase);
 
     private static string MakeRelativeUri(string modelDir, string resolved)
     {

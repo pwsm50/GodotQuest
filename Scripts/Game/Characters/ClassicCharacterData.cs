@@ -1,10 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using CampCheck.Game.Content;
 
 namespace CampCheck.Game.Characters;
 
-/// <summary>The twelve playable races from original EverQuest (1999), before Kunark added Iksar.</summary>
+/// <summary>The playable races through Planes of Power. The number is saved and sent, so new ones go at the end.</summary>
 public enum RaceId
 {
     Human,
@@ -19,9 +20,11 @@ public enum RaceId
     Ogre,
     Halfling,
     Gnome,
+    Iksar,
+    VahShir,
 }
 
-/// <summary>The fourteen playable classes from original EverQuest.</summary>
+/// <summary>The playable classes in EverQuest's own order. Beastlords came with Luclin.</summary>
 public enum ClassId
 {
     Warrior,
@@ -38,6 +41,7 @@ public enum ClassId
     Wizard,
     Magician,
     Enchanter,
+    Beastlord,
 }
 
 /// <summary>Classic EverQuest only had two body/gender models per race.</summary>
@@ -293,6 +297,15 @@ public static class ClassicCharacterData
     public static ClassDef GetClass(ClassId id) => _classes[id];
     public static DeityDef GetDeity(DeityId id) => _deities[id];
 
+    /// <summary>The expansion a race came with, 0 for the original game.</summary>
+    public static int Era(RaceId race) => race switch { RaceId.Iksar => Expansions.Kunark, RaceId.VahShir => Expansions.Luclin, _ => Expansions.Classic };
+
+    public static int Era(ClassId cls) => cls == ClassId.Beastlord ? Expansions.Luclin : Expansions.Classic;
+
+    /// <summary>The expansion from which a race can be a class. Luclin also gave halflings and gnomes new classes.</summary>
+    public static int Era(RaceId race, ClassId cls) => (race, cls) is (RaceId.Halfling, ClassId.Paladin or ClassId.Ranger) or (RaceId.Gnome, ClassId.Paladin or ClassId.ShadowKnight)
+        ? Expansions.Luclin : Math.Max(Era(race), Era(cls));
+
     public static bool IsValidCombo(RaceId race, ClassId cls)
         => _races.TryGetValue(race, out RaceDef? r) && r.PlayableClasses.Contains(cls);
 
@@ -339,7 +352,7 @@ public static class ClassicCharacterData
             new[] { ClassId.Bard, ClassId.Cleric, ClassId.Druid, ClassId.Enchanter, ClassId.Magician, ClassId.Monk, ClassId.Necromancer, ClassId.Paladin, ClassId.Ranger, ClassId.Rogue, ClassId.ShadowKnight, ClassId.Warrior, ClassId.Wizard },
             "The youngest people of Antonica, and the most restless. Their banners fly over Qeynos and Freeport, and no road in Norrath is without their footprints.");
         yield return Race("Barbarian", "ba", 103, 95, 82, 70, 70, 60, 55, 7.0f, 1.05f, "Halas",
-            new[] { ClassId.Rogue, ClassId.Shaman, ClassId.Warrior },
+            new[] { ClassId.Rogue, ClassId.Shaman, ClassId.Warrior, ClassId.Beastlord },
             "Children of the frozen north, raised in Halas on ice, ale and honor. They fear little, and flee from even less.");
         yield return Race("Erudite", "er", 60, 70, 70, 70, 83, 107, 70, 6.0f, 1.0f, "Erudin, Paineel",
             new[] { ClassId.Cleric, ClassId.Enchanter, ClassId.Magician, ClassId.Necromancer, ClassId.Paladin, ClassId.ShadowKnight, ClassId.Wizard },
@@ -360,17 +373,24 @@ public static class ClassicCharacterData
             new[] { ClassId.Cleric, ClassId.Paladin, ClassId.Rogue, ClassId.Warrior },
             "Brell's own, hewn from the roots of the Butcherblocks. In the halls of Kaladim a dwarf's word is as sound as the stone it is sworn upon.");
         yield return Race("Troll", "tr", 108, 109, 83, 75, 60, 52, 40, 8.0f, 1.2f, "Grobb",
-            new[] { ClassId.ShadowKnight, ClassId.Shaman, ClassId.Warrior },
+            new[] { ClassId.ShadowKnight, ClassId.Shaman, ClassId.Warrior, ClassId.Beastlord },
             "Out of the muck of Grobb they come, always hungry. Cut a troll and the wound closes. Offend one and the pot is already boiling.");
         yield return Race("Ogre", "og", 130, 122, 70, 70, 67, 60, 37, 9.0f, 1.15f, "Oggok",
-            new[] { ClassId.ShadowKnight, ClassId.Shaman, ClassId.Warrior },
+            new[] { ClassId.ShadowKnight, ClassId.Shaman, ClassId.Warrior, ClassId.Beastlord },
             "Once they marched on the gods themselves, and for that their wits were taken. Their strength was not. All of Oggok shakes when they walk.");
         yield return Race("Halfling", "ho", 70, 75, 95, 90, 80, 67, 50, 3.5f, 0.95f, "Rivervale",
-            new[] { ClassId.Cleric, ClassId.Druid, ClassId.Rogue, ClassId.Warrior },
+            new[] { ClassId.Cleric, ClassId.Druid, ClassId.Rogue, ClassId.Warrior, ClassId.Paladin, ClassId.Ranger },
             "Merry folk of Rivervale, fond of jumjum, ale and other people's pockets. Danger seldom notices them until it is far too late.");
         yield return Race("Gnome", "gn", 60, 70, 85, 85, 67, 98, 60, 3.0f, 1.0f, "Ak'Anon",
-            new[] { ClassId.Cleric, ClassId.Enchanter, ClassId.Magician, ClassId.Necromancer, ClassId.Rogue, ClassId.Warrior, ClassId.Wizard },
+            new[] { ClassId.Cleric, ClassId.Enchanter, ClassId.Magician, ClassId.Necromancer, ClassId.Rogue, ClassId.Warrior, ClassId.Wizard, ClassId.Paladin, ClassId.ShadowKnight },
             "Tinkers of clockwork Ak'Anon, where every gear asks a question. If it whirs, a gnome built it. If it explodes, a gnome is taking notes.");
+        // Kunark and Luclin. Attributes: char_create_point_allocations of the TAKP database of November 2026, less the class adjustments.
+        yield return Race("Iksar", "ik", 70, 70, 90, 85, 80, 75, 55, 6.0f, 1.2f, "Cabilis",
+            new[] { ClassId.Monk, ClassId.Necromancer, ClassId.ShadowKnight, ClassId.Shaman, ClassId.Warrior, ClassId.Beastlord },
+            "Scaled heirs of a fallen empire. In Cabilis they serve Cazic-Thule and remember that all of Kunark was once theirs. The warm-bloods have forgotten it.");
+        yield return Race("Vah Shir", "ke", 90, 75, 90, 70, 70, 65, 65, 7.0f, 1.0f, "Shar Vahl",
+            new[] { ClassId.Bard, ClassId.Rogue, ClassId.Shaman, ClassId.Warrior, ClassId.Beastlord },
+            "Great cats, torn from Odus to the moon with the ground beneath them. Out of dust they built Shar Vahl, and forgot nothing.");
     }
 
     private static RaceDef Race(string name, string prefix, int str, int sta, int agi, int dex, int wis, int intel, int cha,
@@ -393,7 +413,6 @@ public static class ClassicCharacterData
                 [StatId.Charisma] = cha,
             },
             PlayableClasses = classes,
-            FaceCount = DefaultFaceCount,
             HeightFeet = heightFeet,
             StartingCities = cities,
             ExperienceMultiplier = xpMod,
@@ -461,6 +480,10 @@ public static class ClassicCharacterData
             Adjust(StatId.Intelligence, 10, StatId.Charisma, 10),
             classicBonus: 30, xp: 1.1f, manaStat: StatId.Intelligence, hybrid: false, baseHp: 18, hpPerLevel: 7,
             primary: "Intelligence, Charisma, Stamina");
+        yield return Class(ClassId.Beastlord, "BST", "Hybrid", "Half of every beastlord walks on four legs. They fight with bare hands beside a companion bound to them for life, and the spirits of the wild answer to both.",
+            Adjust(StatId.Stamina, 10, StatId.Agility, 5, StatId.Wisdom, 10, StatId.Charisma, 5),
+            classicBonus: 20, xp: 1.0f, manaStat: StatId.Wisdom, hybrid: true, baseHp: 24, hpPerLevel: 14,
+            manaPerLevel: 7f, manaPerStat: 2f, primary: "Strength, Stamina, Dexterity, Wisdom");
     }
 
     private static IReadOnlyDictionary<StatId, int> Adjust(StatId s1, int a1)
@@ -518,9 +541,19 @@ public static class ClassicCharacterData
             }
         }
 
-        // Compiled from the classic deity eligibility list (Altar of Gaming / Project 1999 Wiki), filtered to
-        // the 12 classic races and 14 classic classes. Later classes/races (Berserker, Beastlord, Froglok,
-        // Vah Shir, Drakkin, Iksar) and non-classic combos are intentionally excluded.
+        // Compiled from the classic deity eligibility list (Altar of Gaming / Project 1999 Wiki). What came with
+        // Kunark and Luclin is from char_create_combinations of the TAKP database.
+        Add(DeityId.CazicThule, RaceId.Iksar, ClassId.Monk, ClassId.Necromancer, ClassId.ShadowKnight, ClassId.Shaman, ClassId.Warrior, ClassId.Beastlord);
+        Add(DeityId.Agnostic, RaceId.VahShir, ClassId.Bard, ClassId.Rogue, ClassId.Shaman, ClassId.Warrior, ClassId.Beastlord);
+        Add(DeityId.MithanielMarr, RaceId.Barbarian, ClassId.Beastlord);
+        Add(DeityId.TheTribunal, RaceId.Barbarian, ClassId.Beastlord);
+        Add(DeityId.CazicThule, RaceId.Troll, ClassId.Beastlord);
+        Add(DeityId.Innoruuk, RaceId.Troll, ClassId.Beastlord);
+        Add(DeityId.RallosZek, RaceId.Ogre, ClassId.Beastlord);
+        Add(DeityId.Karana, RaceId.Halfling, ClassId.Paladin, ClassId.Ranger);
+        Add(DeityId.BrellSerilis, RaceId.Gnome, ClassId.Paladin);
+        Add(DeityId.Bertoxxulous, RaceId.Gnome, ClassId.ShadowKnight);
+
         Add(DeityId.Agnostic, RaceId.Human, ClassId.Bard, ClassId.Enchanter, ClassId.Magician, ClassId.Monk, ClassId.Rogue, ClassId.Warrior, ClassId.Wizard);
         Add(DeityId.Agnostic, RaceId.Barbarian, ClassId.Rogue, ClassId.Warrior);
         Add(DeityId.Agnostic, RaceId.DarkElf, ClassId.Enchanter, ClassId.Magician, ClassId.Rogue, ClassId.Warrior, ClassId.Wizard);
@@ -660,7 +693,11 @@ public static class ClassicHeights
 /// </summary>
 public static class ClassicLeveling
 {
-    public const int MaxLevel = 50;
+    /// <summary>The highest level of the last expansion.</summary>
+    public const int LastLevel = 65;
+    /// <summary>How far the opened expansions let anyone get: 50, 60 from Kunark and 65 from Planes of Power.</summary>
+    public static int MaxLevel => MaxLevelOf(Expansions.Open);
+    public static int MaxLevelOf(int expansion) => expansion >= Expansions.PlanesOfPower ? LastLevel : expansion >= Expansions.Kunark ? 60 : 50;
     public const int AutoGrantMaxLevel = 20;
     public const long XpPerLevelCubeUnit = 1000;
 
@@ -670,21 +707,25 @@ public static class ClassicLeveling
     public static float RaceMultiplier(RaceId race)
         => ClassicCharacterData.GetRace(race).ExperienceMultiplier;
 
-    /// <summary>Hell level modifiers from Project 1999: 30-34 1.1, 35-39 1.2, 40-44 1.3, 45-50 1.4.</summary>
+    /// <summary>Hell level modifiers: 30-34 1.1, 35-39 1.2, 40-44 1.3, 45-50 1.4, then GetEXPForLevel of the EQMacEmu server.</summary>
     public static float HellMultiplier(int level) => level switch
     {
         < 30 => 1.0f,
         <= 34 => 1.1f,
         <= 39 => 1.2f,
         <= 44 => 1.3f,
-        _ => 1.4f,
+        <= 50 => 1.4f,
+        51 => 1.5f, 52 => 1.6f, 53 => 1.7f, 54 => 1.9f, 55 => 2.1f, 56 => 2.3f, 57 => 2.5f, 58 => 2.7f,
+        59 or 60 => 3f, 61 => 3.225f, 62 => 3.45f, 63 => 3.675f, 64 => 3.9f,
+        _ => 4.125f,
     };
 
     /// <summary>Total cumulative XP at which a character finishes the given level.</summary>
     public static long TotalXpAtEndOfLevel(RaceId race, ClassId cls, int level)
     {
         if (level <= 0) return 0;
-        decimal l = Math.Min(level, MaxLevel);
+        level = Math.Min(level, LastLevel);
+        decimal l = level;
         // Decimal keeps the classic multipliers exact (float 1.4 is 1.3999999...); Human Cleric 50 = 175,000,000.
         decimal xp = l * l * l * (decimal)ClassMultiplier(cls) * (decimal)RaceMultiplier(race) * XpPerLevelCubeUnit * (decimal)HellMultiplier(level);
         return (long)decimal.Round(xp, 0, MidpointRounding.AwayFromZero);
@@ -693,7 +734,7 @@ public static class ClassicLeveling
     /// <summary>XP needed to move from the start of <paramref name="level"/> to the next level.</summary>
     public static long XpForLevel(RaceId race, ClassId cls, int level)
     {
-        if (level < 1 || level >= MaxLevel) return 0;
+        if (level < 1 || level >= LastLevel) return 0;
         return TotalXpAtEndOfLevel(race, cls, level) - TotalXpAtEndOfLevel(race, cls, level - 1);
     }
 
@@ -701,6 +742,6 @@ public static class ClassicLeveling
     public static long XpAtStartOfLevel(RaceId race, ClassId cls, int level)
     {
         if (level <= 1) return 0;
-        return TotalXpAtEndOfLevel(race, cls, Math.Min(level, MaxLevel) - 1);
+        return TotalXpAtEndOfLevel(race, cls, Math.Min(level, LastLevel) - 1);
     }
 }

@@ -17,10 +17,10 @@ internal static class Expansions
     internal static readonly string[] Brings =
     [
         "",
-        "The continent of Kunark by ship from the Oasis of Marr and Butcherblock",
-        "The continent of Velious by ship from North Ro",
-        "The moon Luclin through the spires and the Nexus",
-        "The Plane of Knowledge and its books, and the planes beyond",
+        "The continent of Kunark by ship, the Iksar, and levels 51 to 60 with their spells",
+        "The continent of Velious by ship from North Ro, and more spells",
+        "The moon Luclin through the spires, the Vah Shir, and beastlords",
+        "The Plane of Knowledge and its books, the planes beyond, and levels 61 to 65",
     ];
 
     private sealed record Choice(int Open);

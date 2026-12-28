@@ -18,7 +18,7 @@ public partial class GameplaySession
     private readonly Dictionary<string, NearMobTemplate?> _illusionLooks = new();
 
     /// <summary>The race others see, as EverQuest numbers races.</summary>
-    private int SeenRace => _shownRace != 0 ? _shownRace : (int)_draft.Race + 1;
+    private int SeenRace => _shownRace != 0 ? _shownRace : Game.FactionBook.NumberOf(_draft.Race);
 
     private void WireItemEffects()
     {
@@ -103,8 +103,7 @@ public partial class GameplaySession
 
     private (NearMobTemplate Look, float Size)? IllusionLook(int race)
     {
-        bool playable = race <= Enum.GetValues<RaceId>().Length;
-        RaceDef? def = playable ? ClassicCharacterData.GetRace((RaceId)(race - 1)) : null;
+        RaceDef? def = Game.FactionBook.RaceOf(race) is { } playable ? ClassicCharacterData.GetRace(playable) : null;
         // Trees are not creatures in the EverQuest files. A treant is the nearest.
         string code = def?.ModelCode(_draft.Gender) ?? race switch { 60 => "ske", 75 => "ele", 143 => "tre", _ => "" };
         if (code == "") return null;

@@ -1,29 +1,36 @@
-// Writes Scripts/Game/Content/ClassSpells.json: what every class can cast up to level 50, and the pets they summon.
-//   node --max-old-space-size=8000 tools/import-class-spells.cjs <spdat.eff of 14 March 2000> <TAKP database dump .sql>
-// The spells come from the client file of the time. The dump fills what that file leaves to the server: how much magic a
-// spell cuts through, limits, icons and pets. Sources and rules: docs/reference/class-spells.md
+// Writes Scripts/Game/Content/ClassSpells.json: what every class can cast up to level 65, and the pets they summon.
+//   node --max-old-space-size=8000 tools/import-class-spells.cjs <spdat.eff of 14 March 2000> <TAKP database dump .sql> <folder of dated spdat files>
+// The spells up to level 50 of before Kunark come from the client file of the time. The dump fills what that file leaves to
+// the server: how much magic a spell cuts through, limits, icons and pets. What a class got later comes from the dump as a
+// whole, and the dated files say with which expansion. Sources and rules: docs/reference/class-spells.md
 const fs = require('node:fs');
 const path = require('node:path');
 const readTables = require('./takp-dump.cjs');
 const {spellKey} = require('./eq-spells.cjs');
 
-const [client, dump] = process.argv.slice(2);
-if (!dump) throw Error('Usage: import-class-spells.cjs <spdat.eff> <dump.sql>');
+const [client, dump, dated] = process.argv.slice(2);
+if (!dated) throw Error('Usage: import-class-spells.cjs <spdat.eff> <dump.sql> <folder of dated spdat files>');
+const eraOf = require('./spell-eras.cjs')(dated);
 const content = path.join(__dirname, '../Scripts/Game/Content');
 
-const maxLevel = 50, recordSize = 560, blank = 254, charisma = 10, noClass = 61;
-const classes = ['WARRIOR', 'CLERIC', 'PALADIN', 'RANGER', 'SHADOWKNIGHT', 'DRUID', 'MONK', 'BARD', 'ROGUE', 'SHAMAN', 'NECROMANCER', 'WIZARD', 'MAGICIAN', 'ENCHANTER'];
+const maxLevel = 50, lastLevel = 65, recordSize = 560, blank = 254, charisma = 10, noClass = 61;
+const classes = ['WARRIOR', 'CLERIC', 'PALADIN', 'RANGER', 'SHADOWKNIGHT', 'DRUID', 'MONK', 'BARD', 'ROGUE', 'SHAMAN', 'NECROMANCER', 'WIZARD', 'MAGICIAN', 'ENCHANTER', 'BEASTLORD'];
 const move = 3, root = 99, noSpeed = -10000;
 // The highest level of target these work on is known to the server only.
 const levelLimited = [21, 22, 23, 31];
-const pets = [33, 71];
+const pets = [33, 71, 106];
 // Gate, rings, portals and evacuations are in ZoneLines.json, and spells for a faction's favor in Abilities.cs.
-const elsewhere = [19, 26, 83, 88];
+const elsewhere = [19, 26, 83, 88, 104, 145];
 // Spells that only do things this game does not have. The document lists them.
-const useless = new Set([25, 29, 52, 53, 54, 56, 61, 67, 73, 75, 76, 77, 81, 89, 91]);
+const useless = new Set([25, 29, 52, 53, 54, 56, 61, 67, 73, 75, 76, 77, 81, 89, 91,
+    41, 78, 82, 84, 93, 94, 95, 102, 103, 110, 112, 114, 115, 116, 117, 118, 121, 124, 127, 134, 135, 136, 137, 138, 139, 141, 142, 143, 148, 149, 150]);
 const endurance = 24;
 // Not spells of a player: a copy of Fear for creatures, the skills Lay on Hands and Harm Touch, and what Vampiric Embrace sets off.
 const notSpells = name => /Fear2$|^VampEmbrace|^Lay on Hands$|^Harm Touch$/.test(name);
+// Pets that only draw or deal damage for a moment, and a spell that grows stronger with every tick.
+const unlike = new Set(['SumDecoy', 'Burnout']), growing = 122;
+// Plants, giants and dragons only.
+const rareTargets = [16, 17, 18];
 
 function readClient(file) {
     const data = fs.readFileSync(file), spells = [];
@@ -38,7 +45,7 @@ function readClient(file) {
             durationFormula: int(444), duration: int(448), areaDuration: int(452), mana: data.readUInt16LE(at + 456),
             effects: [0, 1, 2, 3].map(i => [byte(506 + i), short(458 + i * 2), short(466 + i * 2), byte(498 + i)]),
             good: byte(503), resist: byte(505), target: byte(510), skill: byte(512),
-            classes: Object.fromEntries(classes.map((name, i) => [name, byte(517 + i)]).filter(([, level]) => level > 0 && level < noClass && level <= maxLevel)),
+            classes: Object.fromEntries(classes.slice(0, 14).map((name, i) => [name, byte(517 + i)]).filter(([, level]) => level > 0 && level < noClass && level <= maxLevel)),
         });
     }
     return spells;
@@ -81,9 +88,64 @@ for (const spell of [...castable, ...listed.filter(spell => procs.has(spell.id))
     summoned[spell.pet] = [npc.race, npc.level, npc.hp, npc.mindmg, npc.maxdmg, npc.attack_delay];
 }
 
+// ---------------------------------------------------------------------------------- what came after
+for (const now of db.spells_new) {
+    if (now.not_player_spell || now.IsDiscipline) continue;
+    const eras = {}, learned = {};
+    classes.forEach((name, i) => {
+        const level = now['classes' + (i + 1)];
+        if (!(level > 0 && level <= lastLevel) || spells[now.id]?.classes[name]) return;
+        const era = eraOf(now.id, i + 1, level);
+        // What the client file has for the class and is not in the list was left out above. Abilities bought with experience stand at level 1.
+        if (era === 0 || era >= 3 && level === 1) return;
+        learned[name] = level;
+        eras[name] = era;
+    });
+    if (!Object.keys(learned).length) continue;
+    const known = spells[now.id];
+    if (known) {
+        known.classes = {...known.classes, ...learned};
+        known.eras = {...known.eras, ...eras};
+        continue;
+    }
+    const made = laterSpell(now);
+    if (typeof made === 'string') { if (made) left.push(made); continue; }
+    spells[now.id] = {...made, classes: learned, eras};
+}
+for (const spell of Object.values(spells))
+    for (const [kind, id] of spell.effects)
+        if (kind === weaponSpell && !spells[id] && later.has(id) && typeof laterSpell(later.get(id)) === 'object') spells[id] = {...laterSpell(later.get(id)), classes: {}};
+
+/** A spell in the numbers of the dump, or the name of one that does nothing here. */
+function laterSpell(now) {
+    const name = now.name.replaceAll('`', "'").trim(), text = value => (value ?? '').replaceAll('`', "'");
+    const effects = Array.from({length: 12}, (_, i) => [now['effectid' + (i + 1)], now['effect_base_value' + (i + 1)], now['max' + (i + 1)], now['formula' + (i + 1)], 0, i])
+        .filter(effect => !isBlank(effect)).map(effect => effect[0] === move && effect[1] === noSpeed ? [root, noSpeed, effect[2], 100, 0, effect[5]] : effect[0] === 109 ? [32, ...effect.slice(1)] : effect);
+    const kinds = effects.map(effect => effect[0]);
+    if (kinds.some(kind => elsewhere.includes(kind))) return '';
+    if (rareTargets.includes(now.targettype) || effects.some(effect => effect[3] === growing) || kinds.every(kind => useless.has(kind) || kind === endurance && kinds.length > 1)) return name;
+    const isPet = kinds.some(kind => pets.includes(kind));
+    if (isPet) {
+        const npc = npcs.get(db.pets.find(pet => pet.type === now.teleport_zone && pet.petpower <= 0)?.npcID);
+        if (!npc || unlike.has(now.teleport_zone)) return name;
+        summoned[now.teleport_zone] ??= [npc.race, npc.level, npc.hp, npc.mindmg, npc.maxdmg, npc.attack_delay];
+    }
+    // The later numbers for a group and for everyone near the singer, in the older ones.
+    const target = now.targettype === 41 ? 3 : now.targettype === 40 ? now.goodEffect ? 3 : 4 : now.targettype;
+    return {
+        name, classes: {}, skill: now.skill, icon: now.new_icon, cast: now.cast_time, recovery: now.recovery_time, recast: now.recast_time, mana: now.mana,
+        range: now.range, area: now.aoerange, areaDuration: now.AEDuration, target,
+        // Chromatic and prismatic resistance are new kinds, which count as magic here.
+        resist: now.resisttype > 5 ? 1 : now.resisttype, resistDiff: now.ResistDiff, good: now.goodEffect ? 1 : 0,
+        durationFormula: now.buffdurationformula, duration: now.buffduration, push: now.pushback,
+        onYou: text(now.cast_on_you), onOther: text(now.cast_on_other), fades: text(now.spell_fades), pet: isPet ? now.teleport_zone : '', recourse: 0,
+        effects: effects.filter(effect => effect[0] !== 148 && effect[0] !== 149),
+    };
+}
+
 const lines = rows => `{\n${Object.entries(rows).map(([key, row]) => `${JSON.stringify(key)}:${JSON.stringify(row)}`).join(',\n')}\n}`;
 fs.writeFileSync(path.join(content, 'ClassSpells.json'),
-    `{"source":${JSON.stringify([path.basename(client), path.basename(dump)])},\n"spells":${lines(spells)},\n"pets":${lines(summoned)}}\n`);
+    `{"source":${JSON.stringify([path.basename(client), path.basename(dump), path.basename(dated)])},\n"spells":${lines(spells)},\n"pets":${lines(summoned)}}\n`);
 
 const count = Object.fromEntries(classes.map(name => [name, Object.values(spells).filter(spell => spell.classes[name]).length]));
 console.log(`${Object.keys(spells).length} spells`, count, `${Object.keys(summoned).length} pets`);

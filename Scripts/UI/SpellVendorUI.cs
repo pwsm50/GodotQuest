@@ -251,6 +251,7 @@ public partial class SpellVendorUI : CanvasLayer
             "ROGUE" => "Rogue",
             "SHAMAN" => "Shaman",
             "WIZARD" => "Wizard",
+            "BEASTLORD" => "Beastlord",
             _ => className,
         };
     }

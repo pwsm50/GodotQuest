@@ -58,5 +58,5 @@ internal static class SummonGear
     }
 
     internal static bool Fights(ClassId cls) => cls is ClassId.Warrior or ClassId.Paladin or ClassId.ShadowKnight or ClassId.Ranger
-        or ClassId.Monk or ClassId.Rogue or ClassId.Bard;
+        or ClassId.Monk or ClassId.Rogue or ClassId.Bard or ClassId.Beastlord;
 }

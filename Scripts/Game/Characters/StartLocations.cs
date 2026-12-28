@@ -230,6 +230,26 @@ public static class StartLocationResolver
             Add(map, RaceId.Gnome, ClassId.Warrior, "akanon", -442, 854, -30.12f, 96, "Ak'Anon.");
             Add(map, RaceId.Gnome, ClassId.Wizard, "akanon", -992, 1065, 29.88f, 128, "Ak'Anon.");
 
+            // Kunark and Luclin, from start_zones of the TAKP database of November 2026.
+            Add(map, RaceId.Iksar, ClassId.Warrior, "cabeast", 16, -477, 59.72f, 0, "East Cabilis.");
+            Add(map, RaceId.Iksar, ClassId.ShadowKnight, "cabeast", -189, 1027, 73.72f, 0, "East Cabilis.");
+            Add(map, RaceId.Iksar, ClassId.Monk, "cabeast", -50, 421, 6.75f, 0, "East Cabilis.");
+            Add(map, RaceId.Iksar, ClassId.Shaman, "cabeast", -189, 1017, 18.75f, 0, "East Cabilis.");
+            Add(map, RaceId.Iksar, ClassId.Necromancer, "cabwest", 767, 311, 46.03f, 0, "West Cabilis.");
+            Add(map, RaceId.Iksar, ClassId.Beastlord, "cabeast", -204, 1040, 45.72f, 0, "East Cabilis.");
+            Add(map, RaceId.VahShir, ClassId.Warrior, "sharvahl", -535, -143, -259, 0, "Shar Vahl.");
+            Add(map, RaceId.VahShir, ClassId.Bard, "sharvahl", 550, 0, -103.43f, 0, "Shar Vahl.");
+            Add(map, RaceId.VahShir, ClassId.Rogue, "sharvahl", -300, 190, -247.5f, 0, "Shar Vahl.");
+            Add(map, RaceId.VahShir, ClassId.Shaman, "sharvahl", 100, 55, -259.5f, 0, "Shar Vahl.");
+            Add(map, RaceId.VahShir, ClassId.Beastlord, "sharvahl", 90, 275, -259.52f, 0, "Shar Vahl.");
+            Add(map, RaceId.Barbarian, ClassId.Beastlord, "halas", 208, 585, 4.38f, 0, "Halas.");
+            Add(map, RaceId.Troll, ClassId.Beastlord, "grobb", -454, -49, 74.86f, 0, "Grobb.");
+            Add(map, RaceId.Ogre, ClassId.Beastlord, "oggok", 1074, 288, 81.7f, 0, "Oggok.");
+            Add(map, RaceId.Halfling, ClassId.Paladin, "rivervale", -309, -228, -9, 0, "Rivervale.");
+            Add(map, RaceId.Halfling, ClassId.Ranger, "rivervale", -320, -125, -5, 0, "Rivervale.");
+            Add(map, RaceId.Gnome, ClassId.Paladin, "akanon", -559, 1281, -40.09f, 0, "Ak'Anon.");
+            Add(map, RaceId.Gnome, ClassId.ShadowKnight, "akanon", -588, 2060, -182.06f, 0, "Ak'Anon.");
+
             return map;
         }
     }
@@ -240,7 +260,7 @@ public static class StartLocationResolver
         (string zoneName, string cityName) = ZoneNames(zoneCode);
         string className = ClassDisplayName(cls);
         int classIndex = (int)cls;
-        double angle = (Math.PI * 2.0 * classIndex / 14.0) - (Math.PI / 2.0);
+        double angle = (Math.PI * 2.0 * classIndex / 15.0) - (Math.PI / 2.0);
         float ox = (float)Math.Cos(angle) * GuildHallRingRadiusMeters;
         float oz = (float)Math.Sin(angle) * GuildHallRingRadiusMeters;
         map[(race, cls)] = new StartLocationDef
@@ -289,6 +309,9 @@ public static class StartLocationResolver
         "oggok" => ("Oggok", "Oggok"),
         "rivervale" => ("Rivervale", "Rivervale"),
         "akanon" => ("Ak'Anon", "Ak'Anon"),
+        "cabeast" => ("East Cabilis", "Cabilis"),
+        "cabwest" => ("West Cabilis", "Cabilis"),
+        "sharvahl" => ("Shar Vahl", "Shar Vahl"),
         _ => (zoneCode, zoneCode),
     };
 }

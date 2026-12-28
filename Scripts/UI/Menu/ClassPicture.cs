@@ -14,7 +14,7 @@ internal sealed partial class ClassPicture : TextureRect
 {
     private sealed record Strip(Texture2D Picture, int[] Times);
     private static readonly ConcurrentDictionary<(string Root, ClassId Class), Strip?> Strips = new();
-    private static readonly string[] Symbols = ["sword", "cross", "shield", "bow", "Face", "leaf", "Hands", "note", "sword", "book", "moon", "star", "Finger", "eye"];
+    private static readonly string[] Symbols = ["sword", "cross", "shield", "bow", "Face", "leaf", "Hands", "note", "sword", "book", "moon", "star", "Finger", "eye", "paw"];
 
     private readonly AtlasTexture? _frame;
     private readonly int[] _times = [];

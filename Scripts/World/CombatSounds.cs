@@ -61,7 +61,7 @@ internal sealed partial class CombatSounds : Node3D
     private string Voice(string stem)
         => stem + (_game.Character.Gender == GenderId.Female ? "f" : "m") + _game.Character.Race switch
         {
-            RaceId.Barbarian or RaceId.Ogre or RaceId.Troll => "b",
+            RaceId.Barbarian or RaceId.Ogre or RaceId.Troll or RaceId.VahShir => "b",
             RaceId.Dwarf or RaceId.Gnome or RaceId.Halfling => "l",
             _ => "",
         };

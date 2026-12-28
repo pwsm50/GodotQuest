@@ -1622,7 +1622,7 @@ public sealed partial class CombatEngine
         }
 
         // Catalogue coverage.
-        foreach (ClassId cls in ClassicCharacterData.Classes.Keys)
+        foreach (ClassId cls in ClassicCharacterData.Classes.Keys.Where(c => ClassicCharacterData.Era(c) <= Content.Expansions.Open))
         {
             string name = cls.ToString();
             IReadOnlyList<AbilityDef> auto = AbilityDatabase.GetAutoLearned(name, ClassicLeveling.AutoGrantMaxLevel);

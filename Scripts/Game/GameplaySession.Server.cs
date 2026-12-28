@@ -98,7 +98,7 @@ public partial class GameplaySession
     internal static CharacterState StandIn(PlayerLook look)
     {
         var state = new CharacterState(Sketch(look.Name, (RaceId)look.Race, (ClassId)look.Class, (GenderId)look.Gender));
-        state.SetLevel(Math.Clamp((int)look.Level, 1, CharacterState.MaxLevel));
+        state.SetLevel(Math.Clamp((int)look.Level, 1, ClassicLeveling.LastLevel));
         return state;
     }
 

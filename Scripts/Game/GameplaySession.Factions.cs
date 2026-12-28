@@ -191,12 +191,12 @@ public partial class GameplaySession
                 lines = [$"It's {kind} like you that are ruining the continent...get OUT!", $"Isn't there some kind of ordinance against {kind} crawling out from under their rocks?",
                     $"{kind} like you don't have any place in my shop..now make way for welcome customers.", $"I thought scumbag {kind} like you just stole whatever they need.  Now GET OUT!"];
             }
-            else if (SeenRace > 12)
+            else if (SeenRace > 12 && SeenRace is not (128 or 130))
                 lines = ["I don't have anything to do with your little gang..move along.", "Members of your little \"club\" have ruined things around here..get lost!", "I don't have anything to do with your damned club..move along."];
             else
             {
                 string kind = SeenRace switch { 1 => "Humans", 2 => "Barbarians", 3 => "Erudites", 4 => "Wood Elves", 5 => "High Elves", 6 => "Dark Elves",
-                    7 => "Half Elves", 8 => "Dwarves", 9 => "Trolls", 10 => "Ogres", 11 => "Halflings", _ => "Gnomes" };
+                    7 => "Half Elves", 8 => "Dwarves", 9 => "Trolls", 10 => "Ogres", 11 => "Halflings", 128 => "Iksar", 130 => "Vah Shir", _ => "Gnomes" };
                 lines = [$"I don't like to speak to {kind} much less sell to them!", $"It's not enough that you {kind} have ruined your own land. Now get lost!",
                     $"I have something here that {kind} use..let me see...it's the EXIT, now get LOST!", $"Don't you {kind} have your own merchants?  Whatever, I'm not selling anything to you!",
                     $"I don't have anything to do with {kind}..move along."];

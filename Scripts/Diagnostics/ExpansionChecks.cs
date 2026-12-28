@@ -5,7 +5,9 @@ using CampCheck.Game.Characters;
 using CampCheck.Game.Combat;
 using CampCheck.Game.Content;
 using CampCheck.Net;
+using CampCheck.Shared;
 using CampCheck.UI;
+using CampCheck.World;
 using Godot;
 
 namespace CampCheck.Diagnostics;
@@ -39,7 +41,11 @@ internal static class ExpansionChecks
             {
                 Expansions.Set(open);
                 CheckTravel(Check, open);
+                CheckPeople(Check, open);
+                CheckLearning(Check, open);
             }
+            await CheckCreationAsync(app, capture, Check);
+            await CheckBodiesAsync(app, capture, Check);
             await CheckPageAsync(Check);
         }
         finally
@@ -84,6 +90,128 @@ internal static class ExpansionChecks
         }
         if (pictures) await capture("expansions-select", .5);
         menu.QueueFree();
+    }
+
+    private static void CheckPeople(Action<bool, string> check, int open)
+    {
+        var races = CharacterCreationRules.GetAvailableRaces();
+        check(races.Contains(RaceId.Iksar) == open >= Expansions.Kunark && races.Contains(RaceId.VahShir) == open >= Expansions.Luclin, $"{Expansions.Describe(open)}: {races.Count} races");
+        check(races.Any(r => CharacterCreationRules.GetAvailableClasses(r).Contains(ClassId.Beastlord)) == open >= Expansions.Luclin
+            && CharacterCreationRules.GetAvailableClasses(RaceId.Gnome).Contains(ClassId.Paladin) == open >= Expansions.Luclin, "beastlords and gnome paladins from Luclin");
+        check(races.All(r => CharacterCreationRules.GetAvailableClasses(r).Contains(CharacterCreationRules.GetDefaultClass(r))), "every race has its usual class");
+        var homes = races.SelectMany(r => CharacterCreationRules.GetAvailableClasses(r).Select(c => StartLocationResolver.Get(r, c))).ToList();
+        check(homes.All(h => ZoneExits.Knows(h.ZoneCode) && ZoneExits.Era(h.ZoneCode) <= open && h.IsClassicStart), $"{homes.Count} homes in open zones");
+        check(ClassicLeveling.MaxLevel == (open >= Expansions.PlanesOfPower ? 65 : open >= Expansions.Kunark ? 60 : 50), $"level {ClassicLeveling.MaxLevel} is the highest");
+        // Characters stay when their expansion is closed again.
+        var draft = new CharacterDraft { Name = "Somebody", Race = RaceId.Iksar, Class = ClassId.Beastlord, Deity = DeityId.CazicThule, DeityHome = true };
+        draft.SetBonus(StatId.Stamina, CharacterCreationRules.BonusAttributePoints);
+        var iksar = new CharacterState(draft);
+        iksar.SetLevel(65);
+        long before = iksar.Experience;
+        check(iksar.Level == 65 && iksar.AddExperience(1000) == 0 && iksar.Experience == before, "a character above the highest level keeps it and learns nothing more");
+        check(CharacterCreationRules.WhyClosed(RaceId.Iksar, ClassId.Beastlord) is null == open >= Expansions.Luclin, "an Iksar beastlord can begin only from Luclin");
+        iksar.SetLevel(ClassicLeveling.MaxLevel - 1);
+        iksar.AddExperience(long.MaxValue / 4);
+        check(iksar.Level == ClassicLeveling.MaxLevel, "learning ends at the highest level");
+    }
+
+    /// <summary>Skills and spells up to the highest level.</summary>
+    private static void CheckLearning(Action<bool, string> check, int open)
+    {
+        string[] casters = Enum.GetValues<ClassId>().Where(c => ClassicCharacterData.Era(c) <= open).Select(c => c.ToString().ToUpperInvariant())
+            .Where(c => c is not ("WARRIOR" or "MONK" or "ROGUE")).ToArray();
+        int top = ClassicLeveling.MaxLevel;
+        var last = casters.ToDictionary(c => c, c => AbilityDatabase.ForClass(c).Where(a => a.IsSpell || a.IsSong).Max(a => a.Level));
+        check(last.Values.All(l => l <= top && l >= top - 5), $"{casters.Length} classes learn {casters.Sum(c => AbilityDatabase.ForClass(c).Count(a => a.IsSpell || a.IsSong))} spells and songs, the last at " + string.Join(", ", last.Select(l => l.Key[..3] + " " + l.Value)));
+        check(casters.All(c => AbilityDatabase.GetAutoLearned(c, top).Count >= 4 && AbilityDatabase.GetVendorSpells(c, 20, top).Count > 10), "each has spells of its own at the start and scrolls to buy later");
+        check(Enum.GetNames<ClassId>().All(c => SkillDatabase.All.All(s => SkillDatabase.GetCap(c, top, s.Id) >= SkillDatabase.GetCap(c, 50, s.Id)))
+            && SkillDatabase.GetCap("WARRIOR", 60, SkillDatabase.OneHandSlash) > SkillDatabase.GetCap("WARRIOR", 50, SkillDatabase.OneHandSlash), "skills grow on above level 50");
+        if (open < Expansions.Luclin) return;
+        foreach (var (race, model) in new[] { (RaceId.VahShir, "tig"), (RaceId.Iksar, "wolf"), (RaceId.Barbarian, "wolf"), (RaceId.Troll, "all"), (RaceId.Ogre, "bea") })
+        {
+            var draft = new CharacterDraft { Name = "Somebody", Race = race, Class = ClassId.Beastlord, Deity = CharacterCreationRules.GetAvailableDeities(race, ClassId.Beastlord)[0], DeityHome = true };
+            draft.SetBonus(StatId.Stamina, CharacterCreationRules.BonusAttributePoints);
+            var state = new CharacterState(draft);
+            state.SetLevel(9);
+            state.SetAllAbilities(true);
+            SkillDatabase.SetAllSkillsToCap(state);
+            state.RestoreAll();
+            var engine = MobClassChecks.Engine(state);
+            for (int tries = 0; tries < 20 && engine.Pet == null; tries++)
+            {
+                engine.TryUseAbility("beastlord_spirit_of_sharik", null);
+                for (int i = 0; i < 300 && (engine.IsCasting || i < 60); i++) engine.Tick(.1f);
+                state.RestoreAll();
+            }
+            check(engine.Pet is { Level: 9 } pet && pet.ModelCode == model, $"a {race} beastlord calls a companion at level 9: {engine.Pet?.Name} {engine.Pet?.ModelCode}");
+        }
+    }
+
+    private static async Task CheckCreationAsync(Node app, Func<string, double, Task> capture, Action<bool, string> check)
+    {
+        bool pictures = OS.GetEnvironment("CAMP_CHECK_EXPANSIONS_ONLY") == "pictures";
+        Expansions.Set(Expansions.Classic);
+        var menu = new MainMenuScreen(null, []);
+        app.AddChild(menu);
+        menu.ShowCreation();
+        var page = menu.Creation;
+        Button Row(RaceId race) => (Button)page.FindChild("Race" + race, true, false);
+        page.Pick(RaceId.Iksar);
+        check(page.Draft.Race != RaceId.Iksar && Row(RaceId.Iksar).Disabled, "Iksar cannot be picked in the classic game");
+        if (pictures) await capture("expansions-create-classic", 1.5);
+        Expansions.Set(Expansions.Luclin);
+        page.Pick(RaceId.VahShir);
+        page.Pick(ClassId.Beastlord);
+        check(page.Draft is { Race: RaceId.VahShir, Class: ClassId.Beastlord, Deity: DeityId.Agnostic } && !Row(RaceId.VahShir).Disabled, "a Vah Shir beastlord can be made with Luclin");
+        if (pictures) await capture("expansions-create-luclin", 1.5);
+        Expansions.Set(Expansions.Kunark);
+        check(page.Draft.Race == RaceId.WoodElf, "closing Luclin takes the Vah Shir away from the page");
+        menu.QueueFree();
+    }
+
+    /// <summary>With the EverQuest files at hand: the bodies of the new races can do whatever a human can.</summary>
+    private static async Task CheckBodiesAsync(Node app, Func<string, double, Task> capture, Action<bool, string> check)
+    {
+        string root = GameIcons.AssetsRoot;
+        if (EqRaceModels.Resolve(root, "kem") == null || EqRaceModels.Resolve(root, "hum") is not { } human) { GD.Print("EXPANSIONS skipped: no models of the new races here"); return; }
+        var man = NearMobTemplate.LoadRace(human, "Human", 2.16f, root, 0, _ => { });
+        var woman = EqRaceModels.Resolve(root, "huf") is { } female ? NearMobTemplate.LoadRace(female, "Human", 2.16f, root, 0, _ => { }) : man;
+        var bodies = new List<(NearMobTemplate Look, float Scale)> { (man, EqModelSizes.Scale("hum", 6)) };
+        foreach (RaceId race in new[] { RaceId.Iksar, RaceId.VahShir })
+            foreach (GenderId gender in CharacterCreationRules.GetGenders())
+            {
+                var def = ClassicCharacterData.GetRace(race);
+                string code = def.ModelCode(gender);
+                if (EqRaceModels.Resolve(root, code) is not { } body) { check(false, $"there is a model {code}"); continue; }
+                var look = NearMobTemplate.LoadRace(body, code, 2.16f, root, race == RaceId.VahShir ? 3 : 0, _ => { });
+                var wanted = (gender == GenderId.Male ? man : woman).Animations;
+                // The Vah Shir have no blows of monks and no stroke with the arms under water; each has others that stand in.
+                var missing = wanted.Except(look.Animations).Except(race == RaceId.VahShir ? ["c10", "c11", "t07", "t08", "t09"] : []).ToList();
+                check(missing.Count == 0, $"{code} has the movements of a human{(missing.Count > 0 ? ", not " + string.Join(" ", missing) : "")}");
+                bodies.Add((look, EqModelSizes.Scale(code, def.HeightFeet)));
+            }
+        if (OS.GetEnvironment("CAMP_CHECK_EXPANSIONS_ONLY") != "pictures") return;
+        var stage = new Node3D();
+        app.AddChild(stage);
+        stage.AddChild(new WorldEnvironment { Environment = new Godot.Environment { BackgroundMode = Godot.Environment.BGMode.Color, BackgroundColor = new Color("33405a"), AmbientLightSource = Godot.Environment.AmbientSource.Color, AmbientLightColor = Colors.White, AmbientLightEnergy = 1f } });
+        var camera = new Camera3D { Fov = 40f, Current = true };
+        stage.AddChild(camera);
+        camera.LookAtFromPosition(new Vector3(9f, 1.6f, 0f), new Vector3(0f, 1.1f, 0f), Vector3.Up);
+        var actors = bodies.Select((b, i) =>
+        {
+            var actor = (Node3D)b.Look.Copy();
+            stage.AddChild(actor);
+            actor.Scale = Vector3.One * b.Scale;
+            actor.Position = new Vector3(0f, 3.12f * b.Scale, (i - 2) * 1.8f);
+            return actor;
+        }).ToList();
+        foreach (string clip in new[] { "p01", "l02", "c05", "t04" })
+        {
+            foreach (var player in actors.SelectMany(a => NearMobTemplate.FindAll<AnimationPlayer>(a)))
+                if (player.HasAnimation(clip)) { player.Play(clip); player.Seek(.2, true); }
+            await capture("expansions-bodies-" + clip, .15);
+        }
+        stage.QueueFree();
     }
 
     /// <summary>Sunset Home belonged to EverQuest's own staff, and the Plane of War never opened.</summary>

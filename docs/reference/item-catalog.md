@@ -18,7 +18,7 @@ Left out: 249 items that only Project Quarm has (its own tokens and event items)
 
 | What | How it works here |
 | --- | --- |
-| Required level | Enforced, but level 50 is always enough, because nobody gets higher here. |
+| Required level | Enforced, but the highest level of the [open expansions](expansions.md) is always enough. |
 | Recommended level | Below it, the item gives level / recommended level of its numbers. |
 | Elemental damage | Added to the weapon's damage. The target may resist part or all of it. |
 | Bane damage | Added against the right kind of creature. Creatures have no race number here, so gnolls, skeletons and lizard men are told by name. |

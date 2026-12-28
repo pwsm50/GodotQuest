@@ -27,7 +27,7 @@ internal static class Gathering
     internal static IEnumerable<AbilityDef> Available(CharacterState actor)
     {
         yield return AbilityDatabase.Get(FishingId)!;
-        if(actor.Race==RaceId.WoodElf || Workshop.Cap(actor,"Forage")>0)
+        if(actor.Race is RaceId.WoodElf or RaceId.Iksar || Workshop.Cap(actor,"Forage")>0)
             yield return AbilityDatabase.Get(ForageId)!;
     }
 
@@ -36,7 +36,7 @@ internal static class Gathering
         foreach(var a in Available(actor))
             if(actor.LearnAbility(a.Id)) learned.Add(a.Id);
         if(actor.HasLearned(ForageId) && actor.GetSkill("Forage")==0)
-            actor.SetSkill("Forage",actor.Race==RaceId.WoodElf ? 50 : 1);
+            actor.SetSkill("Forage",actor.Race is RaceId.WoodElf or RaceId.Iksar ? 50 : 1);
     }
 
     internal static void WatchLoadout(CharacterState actor)
@@ -44,7 +44,7 @@ internal static class Gathering
         actor.EquipmentChanged+=()=>
         {
             if(!actor.HasLearned(FishingId) || !actor.HasLearned(ForageId) &&
-                (actor.Race==RaceId.WoodElf || Workshop.Cap(actor,"Forage")>0))
+                (actor.Race is RaceId.WoodElf or RaceId.Iksar || Workshop.Cap(actor,"Forage")>0))
                 Learn(actor,[]);
         };
     }
@@ -55,7 +55,7 @@ internal static class Gathering
     private static int Cap(CharacterState actor,bool fishing)
     {
         int cap=Workshop.Cap(actor,fishing?"Fishing":"Forage");
-        return !fishing && actor.Race==RaceId.WoodElf ? Math.Max(50,cap) : cap;
+        return !fishing && actor.Race is RaceId.WoodElf or RaceId.Iksar ? Math.Max(50,cap) : cap;
     }
 
     private static string? Equipped(CharacterState actor,HashSet<int> types) =>

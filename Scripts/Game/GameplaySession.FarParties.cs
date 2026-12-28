@@ -48,7 +48,7 @@ public partial class GameplaySession
         if (id == Online?.Id) return Character;
         if (_persons.TryGetValue(id, out var known) && known.Name == look.Name)
         {
-            if (known.Level != look.Level) known.SetLevel(Math.Clamp((int)look.Level, 1, CharacterState.MaxLevel));
+            if (known.Level != look.Level) known.SetLevel(Math.Clamp((int)look.Level, 1, ClassicLeveling.LastLevel));
             return known;
         }
         return _persons[id] = StandIn(look);

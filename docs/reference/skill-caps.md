@@ -1,6 +1,6 @@
 # Class and level skill ceilings
 
-Imported 22,424 TAKP cap rows for the fourteen classic classes through level 50. Bards no longer qualify for Feign Death.
+Imported 31,904 TAKP cap rows for the fifteen classes through level 65. Bards no longer qualify for Feign Death.
 
 Run node tools/import-skill-caps.cjs path/to/alkabor.sql from the project root. The [TAKP snapshot](../research/zone-populations/tools/sources.json) is a later Mac reconstruction. skill_difficulty names the IDs in skill_caps. The generator maps classic names and both piercing labels. Missing rows mean unavailable. Ship Scripts/Game/Content/SkillCaps.json alongside the server and client.
 

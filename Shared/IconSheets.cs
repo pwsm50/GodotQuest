@@ -30,8 +30,8 @@ public static class LoadingArt
 public static class ClassArt
 {
     public const string Folder = "classes", IndexFile = "classes.json";
-    public const int FrameWidth = 64, FrameHeight = 128, Count = 14;
-    /// <param name="id">The class number of EverQuest, from 1 for warrior to 14 for enchanter.</param>
+    public const int FrameWidth = 64, FrameHeight = 128, Count = 15;
+    /// <param name="id">The class number of EverQuest, from 1 for warrior to 15 for beastlord.</param>
     public static string FileName(int id) => $"class{id:00}.png";
 }
 

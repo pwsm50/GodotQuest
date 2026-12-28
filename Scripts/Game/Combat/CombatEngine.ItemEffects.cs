@@ -239,6 +239,11 @@ public sealed partial class CombatEngine
                     else if (value > 0) ApplyHealing(value);
                     else if (value < 0) { CombatText?.Invoke(null, "Damage", -Math.Min(_player.Hp, -value)); _player.TakeDamage(-value); }
                     break;
+                case HealShare:
+                    int share = Math.Min(fx.Max, _player.MaxHp * fx.Base / 100);
+                    if (by != null) by.Caster.HealFriend(this, by.Ability, share);
+                    else ApplyHealing(share);
+                    break;
                 case 15 when instant: _player.RestoreMana(value); break;
                 case 20 when instant: Cure(e => e.IsBlind); break;
                 // EverQuest counts fatigue, so less of it is more endurance.
@@ -286,6 +291,7 @@ public sealed partial class CombatEngine
 
         int damage = 0;
         bool forgets = false;
+        int hate = 0;
         foreach (MobSpellEffect fx in spell.Effects)
         {
             int value = fx.Value(level, _rng);
@@ -294,6 +300,7 @@ public sealed partial class CombatEngine
             else if (fx.Kind == 0 && value > 0 && spell.DurationFormula == 0) HealMob(mob, value);
             else if (fx.Kind == 15 && spell.DurationFormula == 0 && value < 0) mob.Mana = Math.Max(0, mob.Mana + value);
             else if (fx.Kind == 27) DispelMob(mob, value);
+            else if (fx.Kind == 92) hate += value;
             else if (fx.HasLevelLimit && fx.Max > 0 && mob.Level > fx.Max) Message?.Invoke($"{mob.Name} is too powerful for {spell.Name}.");
         }
         if (by != null) damage = by.Scaled(damage + damage * Focus(MoreDamage, by.Ability) / 100);
@@ -309,7 +316,7 @@ public sealed partial class CombatEngine
             if (mob.IsControlled && mob.Casting != null) InterruptMobCast(mob);
         }
         if (forgets) { Lose(mob); Message?.Invoke($"{mob.Name} forgets you."); return; }
-        if (lasting?.IsLull != true) Anger(mob, lasting == null ? 1f : EffectThreat(lasting));
+        if (lasting?.IsLull != true) Anger(mob, Math.Max(1f, hate + (lasting == null ? 1f : EffectThreat(lasting))));
         if (damage <= 0) return;
         int taken = Math.Min(damage, mob.Hp);
         DamageMob(mob, damage, spell.Name);

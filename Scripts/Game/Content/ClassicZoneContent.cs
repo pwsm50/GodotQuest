@@ -71,6 +71,7 @@ public static partial class ClassicZoneContentDatabase
             "WIZ" => "WIZARD",
             "MAG" => "MAGICIAN",
             "ENC" => "ENCHANTER",
+            "BST" => "BEASTLORD",
             "CLR" => "CLERIC",
             "PAL" => "PALADIN",
             "RNG" => "RANGER",

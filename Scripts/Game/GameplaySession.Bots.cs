@@ -21,7 +21,7 @@ public partial class GameplaySession
 
     private static readonly HashSet<string> Women=["Kessa","Miriel","Lysa","Vella","Cerys","Delia","Enid","Greta","Iris","Juno","Kira","Mara"];
     private const float ReviveSeconds=10f;
-    private const string SummonHelp="basic, medium or best · level 1 to 50 · class names";
+    private static string SummonHelp=>$"basic, medium or best · level 1 to {CharacterState.MaxLevel} · class names";
 
     // Bots are session actors only. They never enter the roster, spawn pool or world save.
     private sealed class TestPlayer(SpawnedNpc actor,CharacterState state,CombatEngine engine,GearTier gear,Vector3 home)
@@ -62,7 +62,7 @@ public partial class GameplaySession
             if(int.TryParse(word,out int n))
             {
                 if(counted) { count=n; counted=false; }
-                else if(n is >=1 and <=CharacterState.MaxLevel) level=n;
+                else if(n>=1 && n<=CharacterState.MaxLevel) level=n;
                 else return null;
                 if(count<1) return null;
             }
@@ -96,10 +96,11 @@ public partial class GameplaySession
             Info($"Use /bot [count] [{SummonHelp}], /bot list, /bot hold, /bot hunt or /bot clear. Up to 23 local test players.");
             return;
         }
-        var classes=order.Classes.Concat(Shuffled(Enum.GetValues<ClassId>())).Concat(Shuffled(Enum.GetValues<ClassId>())).Take(order.Count).ToArray();
+        var classes=order.Classes.Concat(Shuffled(OpenClasses())).Concat(Shuffled(OpenClasses())).Take(order.Count).ToArray();
         if(SummonBots(order,classes)) Info("Local test players hunt within 60 m. Their kills affect the zone. Use /bot clear to dismiss them.");
     }
 
+    private static ClassId[] OpenClasses()=>Enum.GetValues<ClassId>().Where(c=>Expansions.Has(ClassicCharacterData.Era(c))).ToArray();
     private T[] Shuffled<T>(T[] all) { _botRandom.Shuffle(all); return all; }
     private T Any<T>(params T[] choices)=>choices[_botRandom.Next(choices.Length)];
 
@@ -136,7 +137,7 @@ public partial class GameplaySession
         int index=_bots.Count;
         string name=BotNames[index];
         var def=ClassicCharacterData.GetClass(cls);
-        var race=def.PlayableRaces[_botRandom.Next(def.PlayableRaces.Count)];
+        var race=Any(def.PlayableRaces.Where(r=>Expansions.Has(ClassicCharacterData.Era(r,cls))).DefaultIfEmpty(def.PlayableRaces[0]).ToArray());
         var draft=new CharacterDraft {Name=name,Race=race,Class=cls,Gender=Women.Contains(name)?GenderId.Female:GenderId.Male,
             Deity=CharacterCreationRules.GetAvailableDeities(race,cls)[0]};
         draft.SetBonus(SummonGear.Fights(cls)?StatId.Stamina:def.ManaStat??StatId.Stamina,CharacterCreationRules.BonusAttributePoints);
