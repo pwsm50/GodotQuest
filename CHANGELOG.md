@@ -1,5 +1,9 @@
 # EverQuest changelog
 
+## Unreleased — The cursor stays when you zone
+
+- Crossing a zone line with a mouse button held down no longer hides the cursor until the next click.
+
 ## Unreleased — Level in the target window
 
 - The target window shows the level of your target, in the color of how hard it is for you: green, light blue, blue, white, yellow or red.

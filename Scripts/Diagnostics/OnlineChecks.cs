@@ -2039,7 +2039,9 @@ internal static class OnlineChecks
         if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "bots")
         {
             string away = app.World.ZoneCode == "butcher" ? "gfaydark" : "butcher";
+            bool held = ZoneLineChecks.HoldMouse(app.World);
             await app.TravelAsync(app.World, away, null);
+            Check(Input.MouseMode == Input.MouseModeEnum.Visible && (held || DisplayServer.GetName() == "headless"), "the cursor is back after a zone line crossed with a mouse button down");
             await Until(() => Theirs().Count == 0 && !app.World!.Gameplay!.TestPlayers.Any(), "their end with a change of zone", 10);
             Check(true, "they stay behind when the player changes zones, and are gone");
             return;
