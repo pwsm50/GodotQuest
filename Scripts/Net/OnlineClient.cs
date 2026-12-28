@@ -126,6 +126,8 @@ internal sealed partial class OnlineClient : Node
     internal event Action<Msg, BinaryReader>? Dueled;
     /// <summary>Something about the player's corpses.</summary>
     internal event Action<Msg, BinaryReader>? Rescued;
+    /// <summary>A zone and the hour its rain ended.</summary>
+    internal event Action<string, double>? RainEnded;
 
     private OnlineClient(KnownServer server)
     {
@@ -310,6 +312,11 @@ internal sealed partial class OnlineClient : Node
                 var all = new List<(PlayerLook, string)>();
                 for (int n = r.ReadByte(); n > 0; n--) all.Add((PlayerLook.Read(r), r.ReadString()));
                 Listed?.Invoke(all);
+                break;
+            case Msg.RainEnds:
+                var (dry, ended) = (r.ReadShort(), r.ReadDouble());
+                Game.Content.Weather.End(dry, ended);
+                RainEnded?.Invoke(dry, ended);
                 break;
             case Msg.Unlocked:
                 Expansion = r.ReadByte();

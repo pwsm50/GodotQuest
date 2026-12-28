@@ -240,6 +240,11 @@ internal sealed partial class GameServer : Node
             case >= Msg.Hit and <= Msg.Banish:
                 if (guest.Look != null && _zones.TryGetValue(guest.Zone, out var zone)) zone.Handle(guest.Id, kind, r);
                 break;
+            case Msg.RainEnds:
+                if (guest.Look == null) break;
+                Weather.End(guest.Zone, _rainEnds[guest.Zone] = GameClock.Exact);
+                foreach (var near in _guests.Values.Where(g => g.Playing && g.Zone == guest.Zone)) TellRain(near);
+                break;
             case >= Msg.Party and <= Msg.Aid: HandleParty(guest, kind, r); break;
             case >= Msg.Graves and <= Msg.Consent: HandleGrave(guest, kind, r); break;
             case >= Msg.TradeAsk and <= Msg.TradeEnd: HandleTrade(guest, kind, r); break;
@@ -363,10 +368,19 @@ internal sealed partial class GameServer : Node
         }
         JoinParties(guest);
         OfferRaise(guest);
+        TellRain(guest);
         JoinGuild(guest, arrives);
         ShareZone(guest);
         Log(arrives ? $"{look.Name} enters the world in {zone}." : $"{look.Name} is now in {zone}.");
         if (arrives) Tell(_guests.Values.Where(g => g != guest && g.Playing), $"{look.Name} has come online.");
+    }
+
+    /// <summary>When a spell last ended the rain, for each zone where one has.</summary>
+    private readonly Dictionary<string, double> _rainEnds = new();
+
+    private void TellRain(Guest guest)
+    {
+        if (_rainEnds.TryGetValue(guest.Zone, out double at)) Send(guest, Msg.RainEnds, w => { w.Write(guest.Zone); w.Write(at); });
     }
 
     private void Delete(Guest guest, string character)

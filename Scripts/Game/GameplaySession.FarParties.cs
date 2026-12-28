@@ -200,6 +200,7 @@ public partial class GameplaySession
         ushort from = r.ReadUInt16();
         var kind = (AidKind)r.ReadByte();
         if (AbilityDatabase.Get(r.ReadShort(100)) is not { TargetsSelfOrGroup: true } ability || !_peers.TryGetValue(from, out var peer) || !Character.IsAlive || _reviveTimer > 0f) return;
+        if (kind == AidKind.Sacrificed) { TakeSacrifice(from, peer); return; }
         if (kind >= AidKind.PortOpened) { ReceivePort(from, peer, kind, ability, r.ReadFinite()); return; }
         var friend = FriendOf(from, peer);
         bool pulse = false;

@@ -410,6 +410,7 @@ public partial class GameplaySession : Node
         WireMobAbilities();
         WireRaids();
         WireItemEffects();
+        WireWorldSpells();
         WireSurvival();
         WireBank();
         WireFactions();
@@ -1171,6 +1172,7 @@ public partial class GameplaySession : Node
         TickMobPets(step);
         TickDoors(step);
         TickOnline(step);
+        TickWorldSpells(step);
         ShowBlindness();
 
         if (Character.IsAlive && _reviveTimer <= 0f)
@@ -1329,9 +1331,9 @@ public partial class GameplaySession : Node
         if (_world.Player != null)
         {
             bool canMove = !Entering && !typing && Character.IsAlive && _reviveTimer <= 0f &&
-                           !Character.IsHelpless && !Character.IsRooted;
+                           !Character.IsHelpless && !Character.IsRooted && !_fliesEye;
             _world.Player.InputEnabled = canMove;
-            if (!canMove && !typing) _world.CameraRig.ReleaseDrag();
+            if (!canMove && !typing && !_fliesEye) _world.CameraRig.ReleaseDrag();
             RunInFear();
         }
         if (ActionBar != null) ActionBar.HotkeysEnabled = !typing && !Escape.IsOpen && !UiEdit.IsEditing && !Dialog.IsShowing && Character.IsAlive && _reviveTimer <= 0f;

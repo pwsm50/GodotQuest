@@ -85,7 +85,7 @@ public partial class GameplaySession
     private void WarnUnsaved(string why) => Say(ChatKind.System, "The server did not save your character. " + why);
 
     internal PlayerLook LookNow() => new(Character.Name, (byte)Character.Draft.Race, (byte)Character.Draft.Class, (byte)Character.Draft.Gender,
-        (byte)Character.Draft.FaceIndex, (byte)Character.Level, WornGear.Of(Character).Items, Character.IllusionRace);
+        (byte)Character.Draft.FaceIndex, (byte)Character.Level, WornGear.Of(Character).Items, Character.IllusionRace, Size: _spellSize);
 
     internal PlayerMove MoveNow()
     {
@@ -146,6 +146,7 @@ public partial class GameplaySession
         }
         var race = ClassicCharacterData.GetRace((RaceId)look.Race);
         var (model, size) = IllusionBody(look.Illusion, (GenderId)look.Gender) ?? (race.ModelCode((GenderId)look.Gender), ClassicHeights.GetHeightFeet((RaceId)look.Race));
+        if (look.Size > 0f) size = look.Size;
         var actor = new SpawnedNpc
         {
             Def = new NpcDef { Id = PeerPrefix + id, Name = look.Name, Kind = NpcKind.Npc, ModelCode = model, HeightFeet = size, Level = look.Level, MaxHp = 100, Face = look.Illusion == 0 ? look.Face : 0,

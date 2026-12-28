@@ -418,6 +418,13 @@ public partial class PlayerController : CharacterBody3D
         ApplyRaceSize();
     }
 
+    /// <summary>Another size until the look changes, as a spell gives it.</summary>
+    internal void Resize(float size)
+    {
+        _raceSize = size;
+        ApplyRaceSize();
+    }
+
     private void CollectClips(Node avatar)
     {
         var players = NearMobTemplate.FindAll<AnimationPlayer>(avatar);

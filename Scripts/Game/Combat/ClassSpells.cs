@@ -107,6 +107,8 @@ internal static class ClassSpells
                 GroupTarget => AbilityTarget.Group,
                 AroundCaster => AbilityTarget.PBAE,
                 PetTarget => AbilityTarget.Pet,
+                // Nothing lands on whoever the caster looks through, or whom the sentinel watches.
+                _ when spell.Has(CombatEngine.BindSight) || spell.Has(CombatEngine.Sentinel) => AbilityTarget.Self,
                 // A necromancer mends their own skeleton. Calming and stripping magic are kind only by the book.
                 10 when healHigh > 0 && spell.IsBeneficial => AbilityTarget.Pet,
                 _ => spell.IsBeneficial && !spell.Has(18, 27, 30, 63, 86) ? AbilityTarget.SingleAlly : AbilityTarget.SingleEnemy,
@@ -157,6 +159,12 @@ internal static class ClassSpells
                 8 => $"{size} {more} intelligence", 9 => $"{size} {more} wisdom", 10 => $"{size} {more} charisma",
                 11 => high >= 100 ? $"attacks {Span(v => v - 100)}% faster" : $"attacks {Span(v => 100 - v)}% slower",
                 12 => "invisible to most creatures", 13 => "sees the invisible", 14 => "breathes under water", 28 => "unseen by the undead", 29 => "unseen by animals", 41 => "destroys a creature up to level 52 without a reward", 77 => "tells where your corpse lies", 115 => "needs no food or drink",
+                CombatEngine.SenseUndead => "turns the caster to the nearest undead", CombatEngine.SenseSummoned => "turns the caster to the nearest summoned creature", CombatEngine.SenseAnimals => "turns the caster to the nearest animal",
+                CombatEngine.TrueNorth => "turns the caster north", CombatEngine.FlyingEye => "sends out a flying eye to look through", CombatEngine.BindSight => "looks through the target's eyes until the caster moves",
+                CombatEngine.Sentinel => "tells when a creature comes to this place", CombatEngine.CallHero => "brings a group member of the zone to the caster", CombatEngine.Evacuate => "takes the target to the safe place of the zone",
+                CombatEngine.ChangeSize => $"makes the target {(high < 100 ? "smaller" : "bigger")} until they change zones", CombatEngine.SummonCorpse => $"brings the corpse of the caster or of a targeted group member up to level {fx.Base} from anywhere in the zone",
+                CombatEngine.EndRain => "ends rain and snow", CombatEngine.Sacrifice => "kills a willing player of level 46 to 60 and leaves an Essence Emerald",
+                CombatEngine.Translocate => spell.Destination is { } to_ ? $"sends a willing player to {Content.ZoneExits.NameOf(to_.Zone)}" : "sends a willing player home",
                 78 => $"soaks up {size} damage from spells", 110 => $"arrows do {size}% more damage", 112 => $"{size} {more} skill at casting", 114 => $"creatures mind {size}% {more} what the target does",
                 117 => "every weapon and fist counts as magic", 118 => "songs without an instrument are stronger", 121 => $"does {size} damage to the creature with each of its hits",
                 124 => $"spells do up to {fx.Base}% more damage", 125 => $"spells heal up to {fx.Base}% more", 127 => $"casts {fx.Base}% faster", 128 => $"spells last {fx.Base}% longer", 132 => $"spells cost up to {fx.Base}% less mana",

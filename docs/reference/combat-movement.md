@@ -8,6 +8,7 @@ Code: `GameplaySession.Pursuit.cs` (chasing, guards, going home), `CombatEngine.
 
 - Chase speed is 96% of the default run speed: 5.38 m/s against 5.6. Snares reduce it. Idle patrol speed is separate and unchanged.
 - Melee range is 3.0 m plus the target's body radius, the same for player and mob. A mob stops at 70% of that range and stands still until the player leaves range.
+- Kick, Bash and other strikes follow the same rules as weapon blows, see [melee](melee.md).
 - Player melee needs the target within range and within 60 degrees of straight ahead. Attack no longer turns the player around. Taunt and spells ignore facing.
 - Mobs never give up. A blocked mob steers around the obstacle, then follows the player's own trail (up lifts and ramps, down drops), and as a last resort walks through the obstacle.
 - `NpcDef.IsRaidBoss` is the only way to leash: 60 m from home, then it returns and heals. No current spawn sets it.
@@ -48,6 +49,8 @@ Code: `GameplaySession.Pursuit.cs` (chasing, guards, going home), `CombatEngine.
 - `ClassicSounds` reads `snd*.pfs` from the client named in the asset manifest. Nothing is copied, and without a client the game is silent.
 
 ## Blows and armor
+
+Avoiding blows, strikes, critical hits, bows and disciplines have [a page of their own](melee.md).
 
 Code: `CombatEngine.Melee.cs`. The rules are those of the [EQMacEmu (TAKP) server](https://github.com/EQMacEmu/Server) (`zone/attack.cpp`), which took them from logged fights and the client. No source from March 2000 gives them, so they count as later.
 
