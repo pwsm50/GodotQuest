@@ -1132,6 +1132,7 @@ public partial class GameplaySession : Node
                 (Market?.Visible==true,24,()=>Market?.Close()),
                 (Bank.Visible,Bank.Layer,CloseBank),
                 (LootPanel.Visible,LootPanel.Layer,LootPanel.Close),
+                (MacroEditor.Picker?.Visible==true,MacroIconPicker.WindowLayer,()=>MacroEditor.Picker?.Close()),
                 (MacroEditor.Visible,MacroEditor.Layer,MacroEditor.Close),
                 (IconPicker?.Visible == true, IconPickerUI.WindowLayer, () => IconPicker?.Close()),
                 (SkillTuner?.Visible == true, SkillTunerUI.WindowLayer, () => SkillTuner?.Hide()),

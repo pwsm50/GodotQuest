@@ -1,5 +1,11 @@
 # EverQuest changelog
 
+## Unreleased — Icons for macros
+
+- Click the picture beside a macro's name to choose its icon from everything there is: all spell and item icons, portraits of creatures, races and classes, places, guild crests, signs and symbols. The list has groups and a search.
+- The icon shows on the hotbar, in the tooltip and in the list of macros.
+- The first start with `play.cmd` copies the new pictures from your EverQuest installation once.
+
 ## Unreleased — A key for macros, and a search for keys
 
 - L opens and closes the macros. If you already use L for something else, it stays there, and you can give Macros another key under Escape, Controls.

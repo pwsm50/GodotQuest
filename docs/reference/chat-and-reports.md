@@ -42,6 +42,8 @@ With Debug Mode on, /give followed by part of an item name searches every item. 
 
 Press L or type /macros. Choose New macro, enter a name and add one action per line. The dropdown lists learned abilities, spells and songs. Save, then drag the saved name onto any hotbar. Run via the hotbar, Save & run or /macro followed by the name. /stopmacro cancels remaining steps. One sequence runs at a time. Starting another replaces it. Death stops the sequence and zone changes discard running steps and timers.
 
+The picture beside the name opens all icons to choose from: spells, items, creatures, races and classes, places, guild crests, signs and symbols, with a search. See [icons](icons.md#icons-for-macros).
+
 Example using the first ability on the first hotbar
 
 ```text

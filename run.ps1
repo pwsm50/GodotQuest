@@ -198,8 +198,8 @@ if (-not $needBake) {
 }
 
 # The icons come straight from the EverQuest install. Without it the game draws its own symbols.
-if (($Mode -in @("game", "visual", "bake")) -and -not (Test-Path -LiteralPath (Join-Path $Assets "icons\icons.json") -PathType Leaf)) {
-    Write-Step "Copying spell and item icons from the EverQuest install"
+if (($Mode -in @("game", "visual", "bake")) -and -not (Test-Path -LiteralPath (Join-Path $Assets "icons\more\index.json") -PathType Leaf)) {
+    Write-Step "Copying the icons from the EverQuest install"
     & dotnet run --project $convProj -c Release --no-build -- --icons --assets $Assets
     if ($LASTEXITCODE -ne 0) { Write-Host "WARNING: no EverQuest icons. The game will use its drawn symbols." -ForegroundColor Yellow }
 }
