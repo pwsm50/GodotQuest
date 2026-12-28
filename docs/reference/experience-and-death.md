@@ -55,7 +55,6 @@ Click your corpse from within 7 m to take everything back. `/corpse` drags a cor
 
 ## Known gaps
 
-- Summon Corpse is missing.
 - Test players leave no corpse and get up again after the fight.
 
 ## Checks

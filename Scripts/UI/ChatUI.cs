@@ -5,11 +5,11 @@ using static CampCheck.UI.Folio;
 
 namespace CampCheck.UI;
 
-internal enum ChatKind { Say, Emote, Shout, Ooc, Auction, Group, Guild, Tell, Combat, Loot, Quest, System, Reports, Raid }
+internal enum ChatKind { Say, Emote, Shout, Ooc, Auction, Group, Guild, Tell, Combat, Loot, Quest, System, Reports, Raid, General, Yell }
 
 internal partial class ChatUI : CanvasLayer
 {
-    private static readonly string[] ColorsByKind = ["eee8da","e3b9ee","ff9382","99d7fc","fdc16c","85e3da","95db86","eda5ff","e7ad98","ffe098","b1d995","b9c6db","ffe398","caa3ff"];
+    private static readonly string[] ColorsByKind = ["eee8da","e3b9ee","ff9382","99d7fc","fdc16c","85e3da","95db86","eda5ff","e7ad98","ffe098","b1d995","b9c6db","ffe398","caa3ff","a8e0c8","ff6f5e"];
     private static readonly ChatKind[] Kinds = Enum.GetValues<ChatKind>();
     private sealed class Layout
     {
@@ -20,6 +20,8 @@ internal partial class ChatUI : CanvasLayer
         public int H { get; set; } = 220;
         public int Mask { get; set; } = (1 << Kinds.Length)-1;
         public ChatKind Send { get; set; }
+        /// <summary>How many kinds of chat there were when this was written. Newer ones join in where shouts are shown.</summary>
+        public int Known { get; set; }
         public bool Locked { get; set; }
         public bool Times { get; set; } = true;
         /// <summary>For each shape of screen. X, Y, W and H are from before there were several.</summary>
@@ -75,10 +77,14 @@ internal partial class ChatUI : CanvasLayer
         try
         {
             var layouts = JsonSerializer.Deserialize<List<Layout>>(File.ReadAllText(path));
-            if (layouts == null || layouts.Count == 0 || layouts.Any(d => d == null || d.Send < ChatKind.Say || d.Send > ChatKind.Tell && d.Send!=ChatKind.Raid)) return;
+            if (layouts == null || layouts.Count == 0 || layouts.Any(d => d == null || d.Send < ChatKind.Say || !MaySend(d.Send))) return;
             foreach (var p in _panes) { p.Panel.Hide(); p.Panel.QueueFree(); }
             _panes.Clear();
-            foreach (var d in layouts) { if(d.Mask==(1<<(int)ChatKind.Raid)-1) d.Mask|=1<<(int)ChatKind.Raid; Create(d); }
+            foreach (var d in layouts) { 
+                if(d.Mask==(1<<(int)ChatKind.Raid)-1) d.Mask|=1<<(int)ChatKind.Raid;
+                if((d.Mask & 1<<(int)ChatKind.Shout)!=0) foreach(var kind in Kinds.Where(k=>k>ChatKind.Raid && (int)k>=d.Known)) d.Mask|=1<<(int)kind;
+                Create(d);
+            }
             _active = _panes[0];
         }
         catch (Exception ex) { GD.PushWarning("Chat layout load failed: "+ex.Message); }
@@ -90,6 +96,7 @@ internal partial class ChatUI : CanvasLayer
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(_file)!);
+            foreach (var p in _panes) p.Data.Known=Kinds.Length;
             File.WriteAllText(_file,JsonSerializer.Serialize(_panes.Select(p=>p.Data)));
         }
         catch (Exception ex) { GD.PushWarning("Chat layout save failed: "+ex.Message); }
@@ -195,6 +202,8 @@ internal partial class ChatUI : CanvasLayer
         p.Panel.MoveToFront();
     }
 
+    private static bool MaySend(ChatKind kind)=>kind<=ChatKind.Tell || kind is ChatKind.Raid or ChatKind.General;
+
     private void Menu(Pane p,bool send)
     {
         Activate(p);
@@ -207,7 +216,7 @@ internal partial class ChatUI : CanvasLayer
         }
         foreach (var kind in Kinds)
         {
-            if (send && kind>ChatKind.Tell && kind!=ChatKind.Raid) continue;
+            if (send && !MaySend(kind)) continue;
             if (send) _menu.AddItem(kind.ToString(),(int)kind);
             else Check(kind.ToString(),(int)kind,p.Accepts(kind));
         }

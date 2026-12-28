@@ -155,6 +155,11 @@ public partial class GameplaySession
                 case "/sh": case "/shout": Social(ChatKind.Shout); break;
                 case "/ooc": Social(ChatKind.Ooc); break;
                 case "/auc": case "/auction": Social(ChatKind.Auction); break;
+                case "/general": case "/gen": case "/zone": Social(ChatKind.General); break;
+                case "/yell": case "/y": Yell(); break;
+                case "/afk": case "/lfg": case "/anon": case "/anonymous": case "/role": case "/roleplay": MarkCommand(cmd,arg); break;
+                case "/surname": case "/lastname": SurnameCommand(arg); break;
+                case "/played": PlayedCommand(); break;
                 case "/g": case "/gsay": case "/group": Social(ChatKind.Group); break;
                 case "/gu": case "/guildsay": Social(ChatKind.Guild); break;
                 case "/t": case "/tell": Social(ChatKind.Tell); break;
@@ -222,7 +227,7 @@ public partial class GameplaySession
                     {
                         int diff=n.Def.Level-Character.Level;
                         Info(Consider(n));
-                        Info($"{n.Name} · Level {n.Def.Level} · {(diff==0?"Even match":diff>0?$"{diff} levels higher":$"{-diff} levels lower")} · HP {n.CurrentHp}/{n.MaxHp}");
+                        Info($"{n.Name} · Level {n.Def.Level} · {(diff==0?"Even match":diff>0?$"{diff} levels higher":$"{-diff} levels lower")}");
                     }
                     else Info(TargetingSelf ? $"{Character.Name} · Level {Character.Level}" : "Select a target first.");
                     break;
@@ -274,7 +279,7 @@ public partial class GameplaySession
                     Info(_world.Meta.ZoneName+" · "+(Loc(pos) is {} loc ? $"Y X Z  {loc[0]:F1}, {loc[1]:F1}, {loc[2]:F1}" : $"World XYZ  {pos.X:F1}, {pos.Y:F1}, {pos.Z:F1}"));
                     break;
                 case "/who" or "/w" when Online!=null: WhoCommand(arg); break;
-                case "/who": case "/w": Info($"{Character.Name} · {Character.Level} {Character.RaceName} {Character.ClassName} · {_world.Meta.ZoneName} (local)"); break;
+                case "/who": case "/w": Info(WhoLine(LookNow(),_world.ZoneCode)+" (local)"); break;
                 case "/time": TimeCommand(arg); break;
                 case "/weather": WeatherCommand(arg); break;
                 case "/random": case "/ran": case "/roll":
@@ -296,10 +301,11 @@ public partial class GameplaySession
                     Info("/summongroup · /summonraid [basic, medium or best] [level] · test players with one free spot · /tell Kessa invite please asks to join");
                     Info("/invite · /kick · /leave · /raidinvite · /raidkick · /groupleader · /raidloot · /raiddisband · /trade · /duel · /surrender · /consent");
                     Info("/follow · /split platinum gold silver copper · /inspect · /friend [name] · /ignore [name] · /who [friends or a word] · /reply · /autorun");
+                    Info("/afk [message] · /lfg · /anonymous · /roleplay · /surname name · /played · /yell calls for help nearby · /who lfg, 10 20 or a word");
                     Info("Gestures such as /wave, /bow, /cheer, /laugh and /dance, at your target if you have one. Type / to see them all");
                     Info("/guild opens your guild · /guildlist · /guildevents · /guildrank name rank · /guildcreate · /guildinvite · /guildremove · /guildleave · /guildpromote · /guilddemote · /guildleader · /guildmotd · /guildstatus · /guilddelete · on a server");
                     Info("/newchat [name] · /renamechat name · /clear view · Right-click for filters");
-                    Info("/say /em /shout /ooc /auction /g /gu /tell · %t inserts target");
+                    Info("/say /em /shout /ooc /auction /general /g /gu /tell · %t inserts target");
                     Info("/pet attack, back off, follow, guard, sit, taunt, hold, feign, health, target, leader or get lost");
                     Info("/tar /con /assist /hail /attack /cast /doability /melody /stopsong /sit /stand /duck");
                     Info("/faction lists your standings · /faction Guards of Qeynos looks one up");

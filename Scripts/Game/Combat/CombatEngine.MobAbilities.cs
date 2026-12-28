@@ -271,7 +271,7 @@ public sealed partial class CombatEngine
 
     private static int HarmfulChance(CombatMob mob)
         => mob.Profile.Spells.HarmfulChance is > 0 and var own ? own
-            : mob.Profile.Class is ClassId.Ranger or ClassId.Paladin or ClassId.ShadowKnight or ClassId.Bard ? 3 : 25;
+            : mob.Profile.Class is ClassId.Ranger or ClassId.Paladin or ClassId.ShadowKnight or ClassId.Bard or ClassId.Beastlord ? 3 : 25;
 
     /// <summary>Creatures gate since the first expansion. Bosses follow their own rules, and a pet stays with its owner.</summary>
     private static bool MayGate(CombatMob mob)
@@ -591,7 +591,7 @@ public sealed partial class CombatEngine
             ClassId.Monk when level > 4 => ("round kicks", 5, 8f),
             ClassId.Warrior when level > 15 && !Roll(66) => ("kicks", 3, 8f),
             ClassId.Warrior or ClassId.Paladin or ClassId.ShadowKnight or ClassId.Cleric when level > 5 => ("bashes", 2, 8f),
-            ClassId.Ranger when level > 15 => ("kicks", 3, 8f),
+            ClassId.Ranger or ClassId.Beastlord when level > 15 => ("kicks", 3, 8f),
             _ => null,
         };
 
@@ -645,7 +645,8 @@ public sealed partial class CombatEngine
             MobAttacksPlayer(mob);
             if (profile.Has(MobSpecial.TripleAttack) || mob.Level >= 60 && profile.Class is ClassId.Warrior or ClassId.Monk && _rng.Next(1000) < 135) MobAttacksPlayer(mob);
         }
-        if ((profile.Has(MobSpecial.DualWield) || profile.Class == ClassId.Monk) && mob.Skill(8) > 0 && _rng.Next(375) < twice) MobAttacksPlayer(mob);
+        // Beastlords learn to strike with both fists at level 17.
+        if ((profile.Has(MobSpecial.DualWield) || profile.Class == ClassId.Monk || profile.Class == ClassId.Beastlord && mob.Level >= 17) && mob.Skill(8) > 0 && _rng.Next(375) < twice) MobAttacksPlayer(mob);
         if (profile.Has(MobSpecial.Flurry) && Roll(profile.Setting(MobSpecial.Flurry, 0, 20)))
         {
             Near(mob, $"{mob.Name} executes a FLURRY of attacks on {_player.Name}!");
@@ -685,9 +686,10 @@ public sealed partial class CombatEngine
         ClassId cls = mob.Profile.Class;
         bool fighter = cls is ClassId.Warrior or ClassId.Paladin or ClassId.ShadowKnight or ClassId.Ranger or ClassId.Rogue or ClassId.Bard || mob.Profile.Has(MobSpecial.WarriorSkills);
         bool Skilled(int from, int cap, int divisor) => mob.Skill(from, cap) is > 0 and int skill && Roll((skill + 100) / divisor);
-        if (cls == ClassId.Monk && Skilled(12, 210, 25)) return "blocks";
+        if (cls == ClassId.Monk && Skilled(12, 210, 25) || cls == ClassId.Beastlord && Skilled(25, mob.Level > 50 ? 200 : 150, 25)) return "blocks";
         if (fighter && !ranged && Skilled(7, 225, 50)) return "parries";
         if (ripostes && (fighter || cls == ClassId.Monk) && Skilled(12, 225, 55)) return "ripostes";
+        if (ripostes && cls == ClassId.Beastlord && Skilled(40, mob.Level > 50 ? 185 : 150, 55)) return "ripostes";
         if (Skilled(11, cls == ClassId.Monk ? 230 : 190, 45)) return "dodges";
         return null;
     }

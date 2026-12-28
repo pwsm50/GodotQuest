@@ -232,6 +232,9 @@ public static class AbilityDatabase
             .OrderBy(a => a.Level).ThenBy(a => a.Name, StringComparer.OrdinalIgnoreCase).ToList();
     }
 
+    /// <summary>Abilities that are no longer in the game. Older characters lose them when they are loaded, also from their hotbars.</summary>
+    internal static bool IsRetired(string? id) => id is "warrior_defensive_stance" or "rogue_poison_blade";
+
     internal static void Add(AbilityDef def)
     {
         if (_all.Any(a => string.Equals(a.Id, def.Id, StringComparison.OrdinalIgnoreCase))) return;
@@ -422,7 +425,6 @@ public static class AbilityDatabase
         Ability("WARRIOR", "warrior_taunt", "Taunt", 1, AbilityTarget.SingleEnemy, "Taunt", "Try to make the enemy attack you instead of an ally.", recast: 6f, flags: "taunt");
         Strike("WARRIOR", "Kick", 1, "Kick", "A kick. It gets harder with your skill.", 8f);
         Strike("WARRIOR", "Bash", 6, "Bash", "Bash with your shield, or with your weight if you are big. It can stun, or break off a spell.", 8f);
-        Ability("WARRIOR", "warrior_defensive_stance", "Defensive Stance", 15, AbilityTarget.Self, "Defense", "Short defensive discipline: +15 AC for 30 seconds (port approximation).", recast: 60f, duration: 30f, ac: 15);
     }
 
     private static void BuildPaladin()
@@ -474,7 +476,6 @@ public static class AbilityDatabase
     {
         Strike("ROGUE", "Backstab", 10, "Backstab", "Stab the target in the back with a piercing weapon, far harder than usual. From the front it is only another stab.", 10f);
         Strike("ROGUE", "Intimidation", 22, "Intimidation", "Fill the target with doubt. After six seconds it may take a blow and run away in fear.", 9f);
-        Ability("ROGUE", "rogue_poison_blade", "Poison Blade", 20, AbilityTarget.SingleEnemy, "Piercing", "Coat the blade and deal poison damage over time.", recast: 20f, hpTick: -5, duration: 18f, flags: "poison");
     }
 
     /// <summary>Their spells all come from EverQuest's list, with Luclin.</summary>

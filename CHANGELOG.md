@@ -7,6 +7,23 @@
 - The lamps, torches and braziers missing from Luclin and the Planes of Power can now be prepared, with their flames. They appear once those zones have been extracted again.
 - See [fire and light](docs/reference/fire.md#carried-light).
 
+## Unreleased — Beastlords fight as beastlords
+
+- The 30 beastlords among the creatures and guild masters no longer fight as shamans. They punch with both fists, kick, block and riposte, and cast beastlord spells.
+- Three of them, such as Gesha Mraal in Grieg's End, call a warder that fights beside them.
+- See [creature classes](docs/reference/mob-classes.md#how-they-fight).
+
+## Unreleased — More chat commands
+
+- `/afk`, `/lfg`, `/anonymous`, `/roleplay`, `/surname` (from level 20, once), `/played`, `/yell` for help nearby, and `/general` for the whole zone.
+- `/who lfg` lists everybody who is looking for a group, and `/who 10 20` everybody of those levels.
+- See [social](docs/reference/social.md).
+
+## Unreleased — Invented abilities gone
+
+- Defensive Stance and Poison Blade are removed, because EverQuest never had them. Characters who knew them lose them, and their hotbar slots become free.
+- /consider tells a creature's level, but no longer its health.
+
 ## Unreleased — Compact tooltips that compare gear
 
 - Items, spells, songs, abilities and buffs share one smaller tooltip, and it says the same on the hotbar, in the spell book, at merchants and everywhere else. Item effects and scrolls also tell what their spell does.
@@ -86,6 +103,7 @@
 ## Unreleased — Weapons face forward
 
 - The skull on a staff, the edge of an axe and the blade of a scythe look forward instead of back, in both hands, on players, creatures and corpses. This was wrong for the models without bones. The others stay as they were.
+- Claws point forward out of the fist instead of straight up.
 - See [held items](docs/reference/equipment-looks.md#held-items).
 
 ## Unreleased — Stronger pets are bigger

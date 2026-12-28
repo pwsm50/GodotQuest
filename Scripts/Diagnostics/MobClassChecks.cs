@@ -40,13 +40,20 @@ internal static class MobClassChecks
         string[] later = ["Annul Magic", "Rune V", "Tashanian", "Asphyxiate", "Fetter", "Calefaction"];
         // The first digits of a type number are its zone's. Zones of later expansions keep the creatures of their own time.
         bool Old(MobProfile p) => p.TypeId < 78000 || p.TypeId / 1000 is 80 or 98;
-        Check(!all.Any(p => Old(p) && p.Spells.Entries.Any(e => later.Contains(e.Spell.Name))), "no creature knows a spell from after March 2000");
+        // Beastlords came with Luclin, and with them their spells.
+        Check(!all.Any(p => Old(p) && p.Class != ClassId.Beastlord && p.Spells.Entries.Any(e => later.Contains(e.Spell.Name))), "no creature knows a spell from after March 2000");
         Check(!all.Any(p => Old(p) && (p.Has(MobSpecial.Flurry) || p.Has(MobSpecial.Rampage) || p.Has(MobSpecial.AreaRampage))), "flurry and rampage came later");
         Check(MobClassDatabase.Find(0, "gukbottom", "a froglok tal shaman", 30).Spells.Entries.Any(e => e.Spell.Name == "Companion Spirit"), "a froglok tal shaman calls the pet it was seen with");
         Check(all.Where(p => p.Class == ClassId.Wizard && p.Level > 50 && p.Source == MobClassSource.Takp && p.Spells.Entries.Count > 0)
             .All(p => p.Spells.Entries.Any(e => e.Use.HasFlag(MobSpellUse.Nuke) && e.MinLevel <= p.Level && e.MaxLevel >= p.Level)), "wizards above level 50 still have nukes");
         Check(oracle.Class == ClassId.Shaman && oracle.Spells.Entries.Count > 0, "the Greater Faydark orc oracle is a shaman by name");
         Check(MobClassDatabase.Find(0, "nowhere", "a made up wizard", 10) is { Class: ClassId.Wizard, Source: MobClassSource.Inferred }, "an unknown wizard is one by name");
+        MobProfile[] beastlords = all.Where(p => p.Class == ClassId.Beastlord).ToArray();
+        Check(beastlords.Length >= 28 && beastlords.All(p => p.Spells.Entries.Count > 0 && !p.Spells.Name.Contains("Shaman")) && all.Any(p => p.Class == ClassId.Shaman),
+            $"{beastlords.Length} beastlords have spells of their own");
+        MobSpellEntry[] calls = beastlords.SelectMany(p => p.Spells.Entries).Where(e => e.Use == MobSpellUse.Pet).Distinct().ToArray();
+        Check(calls.Length > 0 && calls.All(e => MobClassDatabase.Pet(e.Spell.PetType) is { Hp: > 0, Profile.ListedMaxHit: > 0 }), $"{calls.Length} spells call a warder that exists");
+        Check(MobClassDatabase.Find(0, "nowhere", "somebody", 61, "Beastlord") is { Class: ClassId.Beastlord, Spells.Entries.Count: > 0 }, "a beastlord guild master is one");
         Check(MobClassDatabase.Find(0, "nowhere", "a large rat", 1).Class == ClassId.Warrior, "an unknown animal fights as a warrior");
         foreach (var (caster, floor) in new[] { (ClassId.Wizard, 1), (ClassId.Cleric, 1), (ClassId.Shaman, 1), (ClassId.Necromancer, 1) })
         {
@@ -192,7 +199,7 @@ internal static class MobClassChecks
 
     private static void Fighting()
     {
-        foreach (var (cls, level, word) in new[] { (ClassId.Warrior, 20, "bashes"), (ClassId.Warrior, 20, "kicks"), (ClassId.Rogue, 20, "backstabs"), (ClassId.Monk, 30, "flying kicks"), (ClassId.Ranger, 20, "kicks"), (ClassId.Cleric, 20, "bashes") })
+        foreach (var (cls, level, word) in new[] { (ClassId.Warrior, 20, "bashes"), (ClassId.Warrior, 20, "kicks"), (ClassId.Rogue, 20, "backstabs"), (ClassId.Monk, 30, "flying kicks"), (ClassId.Ranger, 20, "kicks"), (ClassId.Beastlord, 20, "kicks"), (ClassId.Cleric, 20, "bashes") })
         {
             CharacterState player = Player(ClassId.Warrior, level);
             player.DebugUnkillable = true;
@@ -322,6 +329,16 @@ internal static class MobClassChecks
         Fight(engine, 60);
         Check(!mob.IsEnraged && mob.Hp < hp, "enrage ends");
 
+        CombatEngine ring = Engine(player);
+        CombatMob beastlord = Custom(ring, ClassId.Beastlord, 50);
+        said.Clear();
+        ring.Message += said.Add;
+        ring.SetTarget(beastlord);
+        beastlord.Aggroed = true;
+        ring.StartAutoAttack();
+        Fight(ring, 300);
+        Check(new[] { "blocks", "ripostes", "dodges" }.All(way => said.Any(s => s.Contains(way))) && !said.Any(s => s.Contains("parries")), "a beastlord blocks, ripostes and dodges, but does not parry");
+
         bool Hurts(ClassId cls, int level, string weapon, string? gloves = null)
         {
             CharacterState fighter = Player(cls, level);
@@ -410,6 +427,19 @@ internal static class MobClassChecks
             game.TickForTest(8, 80);
             Check(game.Content.FindNpc(pet.DefId) == null && game.Content.Npcs.Count < before, "the pet leaves with its owner");
         }
+        // A beastlord of the Vah Shir has a tiger.
+        SpawnedNpc keeper = game.SpawnForTest(new NpcDef
+        {
+            Id = "mobclass_" + Guid.NewGuid().ToString("N"), Name = "a test beastlord", Kind = NpcKind.Mob, IsAttackable = true, ModelCode = "kem", Level = 53, HeightFeet = 6,
+            MaxHp = 100000, DamageMin = 1, DamageMax = 2, AttackDelaySeconds = 2, RespawnSeconds = float.PositiveInfinity,
+            OffsetX = at.X - game.Content.OriginX, OffsetZ = at.Z - game.Content.OriginZ, GroundHintY = at.Y,
+        });
+        CombatMob lord = game.Combat.Mobs.Single(m => m.DefId == keeper.Id);
+        lord.Profile = MobClassDatabase.Profiles.First(p => p.Name == "Gesha Mraal");
+        for (int i = 0; i < 90 && lord.Pet == null; i++) game.TickForTest(1, 10);
+        Check(lord.Pet is { Name: "a test beastlord's warder" } tiger && game.Content.FindNpc(tiger.DefId) is { IsAlive: true, Def.ModelCode: "tig" }, $"a beastlord calls a warder ({lord.Pet?.Name}, level {lord.Pet?.Level})");
+        game.Combat.DismissMob(lord);
+        game.TickForTest(8, 80);
         Leaving(game, world);
         GD.Print($"MOBCLASS {world.ZoneCode}: {_failures} failures");
         return _failures == 0;

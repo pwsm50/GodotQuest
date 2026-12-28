@@ -54,7 +54,6 @@ A riposte strikes back at once. It needs a weapon or bare hands, and does not wo
 ## Where the game differs
 
 - The chance to hit, for players and creatures, and what armor absorbs are the game's own. Paul chose to leave player armor as it is.
-- Defensive Stance (warrior) and Poison Blade (rogue) are inventions of the game and still there.
 - That disciplines belong to Kunark is general knowledge. No source with a date was found.
 - Other players do not see the arrow.
 - Arrows are a simple drawn shape, not EverQuest's model.

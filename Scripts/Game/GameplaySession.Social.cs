@@ -23,8 +23,6 @@ public partial class GameplaySession
     private readonly Queue<Action<IReadOnlyList<(PlayerLook Look, string Zone)>>?> _whoFor = new();
     private string _toldBy = "";
     private double _friendsIn;
-    /// <summary>Others may look at the player's gear.</summary>
-    private bool _mayInspect = true;
 
     private void MakeSocial()
     {
@@ -63,7 +61,7 @@ public partial class GameplaySession
             case Msg.Inspect:
                 ushort curious = r.ReadUInt16(), of = r.ReadUInt16();
                 var bot = BotOf(of);
-                bool allowed = _peers.TryGetValue(curious, out var who) && (bot != null || _mayInspect && !Social.Ignores(who.Look.Name));
+                bool allowed = _peers.TryGetValue(curious, out var who) && (bot != null || !Persona.Has(PlayerMarks.Unseen) && !Social.Ignores(who.Look.Name));
                 if (allowed && bot == null) Say(ChatKind.System, $"{_peers[curious].Look.Name} looks at your equipment.");
                 string gear = allowed ? InspectWindow.Pack(bot?.State ?? Character) : "";
                 Online?.Tell(Msg.Inspected, w => { w.Write(curious); w.Write(of); w.Write(allowed); w.Write(gear); });
@@ -144,16 +142,14 @@ public partial class GameplaySession
         net.Who();
     }
 
-    /// <summary>Everybody, the friends, or those with a word in their name, race, class, zone or guild, or with that level.</summary>
+    /// <summary>Everybody, or those who fit, see <see cref="IsAskedFor"/>.</summary>
     private void WhoCommand(string arg)
     {
         string[] words = arg.Split(' ', StringSplitOptions.RemoveEmptyEntries).Where(w => !w.Equals("all", StringComparison.OrdinalIgnoreCase)).ToArray();
         if (words.Length == 0) { AskWho(null); return; }
         AskWho(all =>
         {
-            var found = all.Where(p => words.All(w => w.Equals("friends", StringComparison.OrdinalIgnoreCase) || w.Equals("friend", StringComparison.OrdinalIgnoreCase)
-                ? SocialLists.Has(Social.Friends, p.Look.Name)
-                : int.TryParse(w, out int level) ? p.Look.Level == level : $"{p.Look.Name} {Describe(p.Look)} {ZoneNames.Of(p.Zone)}".Contains(w, StringComparison.OrdinalIgnoreCase))).ToList();
+            var found = all.Where(p => IsAskedFor(p.Look, p.Zone, words)).ToList();
             if (found.Count == 0) Say(ChatKind.System, "Nobody like that is online.");
             else ListPlayers(found);
         });
@@ -173,8 +169,7 @@ public partial class GameplaySession
     {
         if (arg is "on" or "off" || cmd == "/toggleinspect")
         {
-            _mayInspect = arg == "" ? !_mayInspect : arg == "on";
-            Say(ChatKind.System, _mayInspect ? "Others may look at your equipment." : "Others can no longer look at your equipment.");
+            Mark(PlayerMarks.Unseen, "Others can no longer look at your equipment.", "Others may look at your equipment.", arg == "" ? null : arg == "off");
             return;
         }
         if (_bots.FirstOrDefault(b => b.Actor == Target) is { } bot)

@@ -23,6 +23,15 @@ public static class EqWeaponModels
     /// </summary>
     private static readonly HashSet<string> Percussion = new(StringComparer.OrdinalIgnoreCase) { "it11501", "it10602", "it10509", "it137" };
 
+    /// <summary>A mandolin and a lute with their strings at -Z. The other two lutes have them at +Z, so these need half a turn around the neck.</summary>
+    private static readonly HashSet<string> BackInFront = new(StringComparer.OrdinalIgnoreCase) { "it138", "it21" };
+
+    /// <summary>
+    /// Claws reach out of the fist toward -Y, so -Y is their longest side but not the way up. EverQuest points them forward, like the
+    /// edge of a sword.
+    /// </summary>
+    private static readonly HashSet<string> Claws = new(StringComparer.OrdinalIgnoreCase) { "it71", "it94", "it98", "it136", "it10015", "it10029", "it10516" };
+
     /// <summary>
     /// Swords with a blade of fire, made of particles in EverQuest: where the fire starts and ends along the blade, and half its width.
     /// The Fiery Avenger's own mesh is in a format the extractor cannot read. Its bone is the one of the plain two-handed sword.
@@ -123,6 +132,7 @@ public static class EqWeaponModels
         var wrapper = new Node3D { Name = "EqWeapon_" + resolvedCode };
         wrapper.SetMeta("eq_code", resolvedCode);
         Vector3 bladeDirection = FindBladeDirection(bounds, bones != null, out int bladeAxis);
+        if (Claws.Contains(resolvedCode)) (bladeDirection, bladeAxis) = (bones != null ? Vector3.Right : Vector3.Left, 0);
         wrapper.SetMeta("eq_blade_dir", bladeDirection);
         wrapper.SetMeta("eq_blade_axis", bladeAxis);
         // EverQuest does not shrink a torch by its first bone, unlike other items.
@@ -239,6 +249,7 @@ public static class EqWeaponModels
             }
             var bladeDirection = item.HasMeta("eq_blade_dir") ? (Vector3)item.GetMeta("eq_blade_dir") : Vector3.Up;
             var align = Upright(bladeDirection, boneName == OffHandBone);
+            if (item.HasMeta("eq_code") && BackInFront.Contains((string)item.GetMeta("eq_code"))) align *= new Basis(Vector3.Right, MathF.PI);
             item.Basis = EqWeaponGrip.LocalBasis(characterRoot, skeleton, idx, align) * item.Basis;
             attachment.AddChild(item);
             return attachment;

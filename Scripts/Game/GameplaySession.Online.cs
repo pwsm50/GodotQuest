@@ -97,7 +97,7 @@ public partial class GameplaySession
     private void WarnUnsaved(string why) => Say(ChatKind.System, "The server did not save your character. " + why);
 
     internal PlayerLook LookNow() => new(Character.Name, (byte)Character.Draft.Race, (byte)Character.Draft.Class, (byte)Character.Draft.Gender,
-        (byte)Character.Draft.FaceIndex, (byte)Character.Level, WornGear.Of(Character).Items, Character.IllusionRace, Size: _spellSize, Mount: Character.Mount?.Spell ?? 0, Red: Character.FollowsDiscord, Light: (byte)ItemLight.Of(Character));
+        (byte)Character.Draft.FaceIndex, (byte)Character.Level, WornGear.Of(Character).Items, Character.IllusionRace, Size: _spellSize, Mount: Character.Mount?.Spell ?? 0, Red: Character.FollowsDiscord, Marks: Persona.Marks, Surname: Persona.Surname, Light: (byte)ItemLight.Of(Character));
 
     internal PlayerMove MoveNow()
     {
@@ -152,7 +152,7 @@ public partial class GameplaySession
         if (!Enum.IsDefined((RaceId)look.Race) || !Enum.IsDefined((GenderId)look.Gender) || !Enum.IsDefined((ClassId)look.Class)) return;
         _peers.TryGetValue(id, out var old);
         bool targeted = old != null && Target == old.Actor;
-        if (old != null && look with { Level = old.Look.Level, Gear = old.Look.Gear, Guild = old.Look.Guild, Rank = old.Look.Rank, Mount = old.Look.Mount, Trades = old.Look.Trades, Red = old.Look.Red, Light = old.Look.Light } == old.Look)
+        if (old != null && look with { Level = old.Look.Level, Gear = old.Look.Gear, Guild = old.Look.Guild, Rank = old.Look.Rank, Mount = old.Look.Mount, Trades = old.Look.Trades, Red = old.Look.Red, Marks = old.Look.Marks, Surname = old.Look.Surname, Light = old.Look.Light } == old.Look)
         {
             // The same body, only in other clothes.
             old.Look = look;
@@ -163,6 +163,7 @@ public partial class GameplaySession
             old.Actor.Trades = look.Trades;
             old.Actor.IsRed = look.Red;
             old.Actor.Light = look.Light;
+            (old.Actor.Marks, old.Actor.Surname) = (look.Marks, look.Surname);
             Actors.Dress(old.Actor);
             if (targeted) UpdateTargetFrame();
             return;
@@ -174,7 +175,7 @@ public partial class GameplaySession
         {
             Def = new NpcDef { Id = PeerPrefix + id, Name = look.Name, Kind = NpcKind.Npc, ModelCode = model, HeightFeet = size, Level = look.Level, MaxHp = 100, Face = look.Illusion == 0 ? look.Face : 0,
                 IsAttackable = IsHostile(id) },
-            CurrentHp = move.Health, IsPlayer = true, Gear = new(look.Gear, look.Face), Title = TitleOf(look), Mount = Mounts.Get(look.Mount), Trades = look.Trades, IsRed = look.Red, Light = look.Light,
+            CurrentHp = move.Health, IsPlayer = true, Gear = new(look.Gear, look.Face), Title = TitleOf(look), Mount = Mounts.Get(look.Mount), Trades = look.Trades, IsRed = look.Red, Marks = look.Marks, Surname = look.Surname, Light = look.Light,
         };
         if (old != null)
         {
@@ -280,6 +281,7 @@ public partial class GameplaySession
         ChatKind.Shout => $"{name} shouts{tongue}, “{text}”",
         ChatKind.Ooc => $"{name} says out of character, “{text}”",
         ChatKind.Auction => $"{name} auctions{tongue}, “{text}”",
+        ChatKind.General => $"{name} tells the zone{tongue}, “{text}”",
         ChatKind.Tell => $"{name} tells you{tongue}, “{text}”",
         ChatKind.Group => $"{name} tells the group{tongue}, “{text}”",
         ChatKind.Guild => $"{name} says to the guild{tongue}, “{text}”",
@@ -298,7 +300,7 @@ public partial class GameplaySession
             Say(kind, $"You tell {parts[0]}{InTongue(Spoken(kind).Language)}, “{parts[1]}”");
             return true;
         }
-        if (kind is not (ChatKind.Say or ChatKind.Emote or ChatKind.Shout or ChatKind.Ooc or ChatKind.Auction or ChatKind.Group or ChatKind.Guild or ChatKind.Raid)) return false;
+        if (kind is not (ChatKind.Say or ChatKind.Emote or ChatKind.Shout or ChatKind.Ooc or ChatKind.Auction or ChatKind.Group or ChatKind.Guild or ChatKind.Raid or ChatKind.General)) return false;
         if (kind == ChatKind.Guild && GuildName != "" && !GuildMay.HasFlag(GuildMay.Speak)) { Say(ChatKind.System, "Your rank may not talk in the guild."); return true; }
         bool pet = kind == ChatKind.Say && VoicePet != null;
         Online!.Say(kind, pet ? Wire.FromPet : "", text, Spoken(kind));
@@ -309,9 +311,11 @@ public partial class GameplaySession
     private void Hear(ChatKind kind, string from, string text, Tongue tongue)
     {
         if (kind != ChatKind.System && Social.Ignores(from)) return;
+        if (kind == ChatKind.Yell) { HearYell(from); return; }
         if (kind == ChatKind.Tell) _toldBy = from;
         Say(kind, kind == ChatKind.System ? text : Spoken(kind, from, Languages.Heard(text, tongue.Skill, Character.Speaks(tongue.Language)), InTongue(tongue.Language)));
         if (kind == ChatKind.Group) LearnByHearing(tongue);
+        if (kind == ChatKind.Tell) AnswerWhileAway(from, text);
     }
 
     private void ListPlayers(IReadOnlyList<(PlayerLook Look, string Zone)> all)
@@ -319,6 +323,6 @@ public partial class GameplaySession
         if (_whoFor.TryDequeue(out var wanted) && wanted != null) { wanted(all); return; }
         Say(ChatKind.System, $"{all.Count} {(all.Count == 1 ? "player" : "players")} on {Online?.Server.Name}:");
         foreach (var (look, zone) in all.OrderBy(p => p.Look.Name))
-            Say(ChatKind.System, $"{look.Name} · {look.Level} {ClassicCharacterData.GetRace((RaceId)look.Race).Name} {ClassicCharacterData.GetClass((ClassId)look.Class).Name} · {ZoneNames.Of(zone)}{(look.Guild == "" ? "" : $" · <{look.Guild}>")}");
+            Say(ChatKind.System, WhoLine(look, zone));
     }
 }
