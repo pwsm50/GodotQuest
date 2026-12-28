@@ -83,6 +83,16 @@ internal static class LootTables
         return new(copper, drops);
     }
 
+    /// <summary>What a creature carries, without what thieves have taken.</summary>
+    internal static LootRoll Left(string zone, SpawnedNpc npc)
+    {
+        var (copper, drops) = Roll(npc.Def.HomeZone ?? zone, npc.Def, new Random(npc.LootSeed));
+        var (stolen, items) = npc.Stolen;
+        foreach (string item in items)
+            if (drops.Find(d => d.Id == item) is { } gone && --gone.Count <= 0) drops.Remove(gone);
+        return new(Math.Max(0, copper - stolen), drops);
+    }
+
     // What EverQuest puts into the hand of these two kinds of shadowed men (d_melee_texture1), whether or not it drops.
     private static readonly Dictionary<int, string> AlwaysHeld = new() { [95903] = "it28", [95904] = "it72" };
 
@@ -93,6 +103,7 @@ internal static class LootTables
     internal static string[]? InHands(string zone, SpawnedNpc npc)
     {
         if (!Shadowman.Is(npc.Def)) return null;
+        if (npc.Disarmed) return ["", ""];
         zone = npc.Def.HomeZone ?? zone;
         string main = "", off = "";
         foreach (InventoryItem drop in Roll(zone, npc.Def, new Random(npc.LootSeed)).Drops

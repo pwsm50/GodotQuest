@@ -109,6 +109,12 @@ internal sealed class SharedZone : IZoneEar
         if (bodies.Count > 0) Send(id, Msg.Bodies, w => WriteBodies(w, bodies));
         if (_doors.Moved.ToArray() is { Length: > 0 } moved) Send(id, Msg.Doors, w => WriteDoors(w, moved));
         if (_game.Things is { Count: > 0 } things) Send(id, Msg.Things, w => WriteThings(w, things));
+        foreach (var npc in _known.Select(k => k.Npc).Where(n => n.Number != 0 && n.IsAlive))
+        {
+            var (copper, items) = npc.Stolen;
+            if (copper > 0) Send(id, Msg.Stolen, w => WriteTheft(w, npc, 0, copper, ""));
+            foreach (string item in items) Send(id, Msg.Stolen, w => WriteTheft(w, npc, 0, 0, item));
+        }
         foreach (var k in _known.Where(k => k.Effects != 0)) Send(id, Msg.Effects, w => WriteEffects(w, k));
     }
 
@@ -142,6 +148,14 @@ internal sealed class SharedZone : IZoneEar
         ushort number = r.ReadUInt16();
         if (number == 0 || number > _known.Count) return;
         var npc = _known[number - 1].Npc;
+        if (kind == Msg.Steal)
+        {
+            // Taking a purse is no attack, so it does not make a peaceful person fight.
+            if (_game.Content.FindNpc(npc.Id) != npc || !npc.IsAlive) return;
+            var (copper, item) = npc.Rob(_game.LeftOn(npc), r.ReadInt32(), r.ReadShort(100));
+            All(Msg.Stolen, w => WriteTheft(w, npc, id, copper, item));
+            return;
+        }
         if (_game.Content.FindNpc(npc.Id) != npc || _game.Challenge(npc) is not { } mob) return;
         bool holds = mob.Holder == engine;
         switch (kind)
@@ -153,6 +167,7 @@ internal sealed class SharedZone : IZoneEar
                 break;
             case Msg.Anger: engine.Anger(mob, Math.Clamp(r.ReadFinite(), 0, 100_000)); break;
             case Msg.Taunt: engine.Taunted(mob); break;
+            case Msg.Evade: engine.Evaded(mob, Math.Clamp(r.ReadFinite(), 0, 100_000)); break;
             case Msg.Forget: engine.Forget(mob); break;
             case Msg.Enchant:
                 bool own = r.ReadBoolean();
@@ -175,6 +190,11 @@ internal sealed class SharedZone : IZoneEar
                 if (holds) _game.ServePet(mob, r.ReadShort());
                 break;
         }
+    }
+
+    private static void WriteTheft(BinaryWriter w, SpawnedNpc npc, ushort by, int copper, string item)
+    {
+        w.Write(npc.Number); w.Write(by); w.Write(copper); w.Write(item);
     }
 
     internal static readonly JsonSerializerOptions EffectFormat = new() { DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault, IgnoreReadOnlyProperties = true };

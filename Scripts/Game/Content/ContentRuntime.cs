@@ -73,6 +73,33 @@ public sealed class SpawnedNpc
     internal bool LootIsOthers { get; set; }
     /// <summary>Decides what this one carries, from when it comes up until it dies. The server's number counts online, so everyone sees the same.</summary>
     internal int LootSeed { get; set; } = Random.Shared.Next();
+
+    // Whoever comes up next has a new seed, and with it all of their things again.
+    private int _robbedSeed, _stolenCopper;
+    private int? _disarmedSeed;
+    private readonly List<string> _stolen = new();
+
+    /// <summary>What thieves have taken from it.</summary>
+    internal (int Copper, IReadOnlyList<string> Items) Stolen => _robbedSeed == LootSeed ? (_stolenCopper, _stolen) : (0, []);
+    /// <summary>Its weapon was knocked out of its hand.</summary>
+    internal bool Disarmed { get => _disarmedSeed == LootSeed; set => _disarmedSeed = value ? LootSeed : null; }
+
+    internal void NoteTheft(int copper, string item)
+    {
+        if (_robbedSeed != LootSeed) { (_robbedSeed, _stolenCopper) = (LootSeed, 0); _stolen.Clear(); }
+        _stolenCopper += copper;
+        if (item != "") _stolen.Add(item);
+    }
+
+    /// <summary>Takes something from it, as far as it is still there. Returns what the thief gets.</summary>
+    /// <param name="left">What it still carries.</param>
+    internal (int Copper, string Item) Rob(Items.LootRoll left, int copper, string item)
+    {
+        copper = Math.Clamp(copper, 0, left.Copper);
+        if (!left.Drops.Any(d => d.Id == item)) item = "";
+        if (copper > 0 || item != "") NoteTheft(copper, item);
+        return (copper, item);
+    }
     public bool IsRoamer => !string.IsNullOrEmpty(Def.RoamPathId);
 }
 

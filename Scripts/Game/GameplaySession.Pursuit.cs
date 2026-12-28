@@ -269,7 +269,8 @@ public partial class GameplaySession
     private void TryAggro(SpawnedNpc npc, CombatMob mob, Vector3 at, Vector3 player)
     {
         float aggro = npc.Def.AggroRangeMeters > 0.1f ? npc.Def.AggroRangeMeters : 8f;
-        if (mob.IsCharmed || mob.IsControlled || mob.IsLulled || mob.Overlooks(Character)) return;
+        if (mob.IsCharmed || mob.IsControlled || mob.IsLulled || Combat.GoesUnnoticedBy(mob)) return;
+        aggro *= Combat.NoticeRange;
         // Creatures far below the player's level know better. The undead do not, and seasoned townspeople do not care.
         if (npc.Def.Level - Character.Level < -5 && !npc.Def.IsUndead && !npc.Def.IsBold && (npc.Def.Kind == NpcKind.Mob || npc.Def.Level < 18)) return;
         // On land a mob notices what is on its own level. In water it can look up and down as well.
@@ -290,7 +291,7 @@ public partial class GameplaySession
         if (mob.IsCharmed || mob.IsControlled || mob.IsLulled) return;
         foreach (TestPlayer b in _bots)
         {
-            if (!b.Up || b.Engine.IsFeigned || mob.Overlooks(b.State) || npc.Def.Level - b.State.Level < -5 && !npc.Def.IsUndead && !npc.Def.IsBold) continue;
+            if (!b.Up || b.Engine.IsFeigned || b.Engine.GoesUnnoticedBy(mob) || npc.Def.Level - b.State.Level < -5 && !npc.Def.IsUndead && !npc.Def.IsBold) continue;
             Vector3 there = At(b.Actor);
             if (Planar(at, there) > aggro || MathF.Abs(at.Y - there.Y) > AggroVerticalMeters + Planar(at, there) * 0.4f || !HasLineOfSight(npc, there)) continue;
             b.Engine.Anger(mob);

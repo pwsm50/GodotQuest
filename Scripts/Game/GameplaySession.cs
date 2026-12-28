@@ -249,6 +249,7 @@ public partial class GameplaySession : Node
         };
         SetupCrafting();
         SetupGathering();
+        WireClassSkills();
         Sheet.OpenLoot+=()=>LootPanel.Open();
         Sheet.InventoryChanged+=()=>{
             if(Vendor.IsOpen) Vendor.Refresh();
@@ -1117,6 +1118,7 @@ public partial class GameplaySession : Node
     private void ToggleSit()
     {
         if (_world.Player == null || !Character.IsAlive) return;
+        if (Combat.IsLying) { Combat.StopFeigning(); ShowMessage("You stand up."); return; }
         bool sit = !_world.Player.IsSitting;
         _world.Player.SetSitting(sit);
         ShowMessage(sit ? "You sit down and rest." : "You stand up.");
@@ -1174,6 +1176,7 @@ public partial class GameplaySession : Node
             Combat.PlayerMoving = planarVel.LengthSquared() > 0.09f;
             Combat.PlayerSitting = player.IsSitting;
             player.MoveSpeedMetersPerSecond = Character.RunSpeedMetersPerSecond;
+            player.SetLying(Combat.IsLying);
             ShowEffectsOnPlayer();
         }
 
@@ -1183,6 +1186,7 @@ public partial class GameplaySession : Node
         TickBots(step);
         TickMobPets(step);
         TickDoors(step);
+        TickTraps(step);
         TickOnline(step);
         ShowBlindness();
 
@@ -1236,6 +1240,7 @@ public partial class GameplaySession : Node
             CombatMob mob = pair.Value;
             if (npc == null) continue;
             mob.X = npc.WorldX; mob.Y = npc.WorldY; mob.Z = npc.WorldZ; mob.Yaw = npc.Yaw;
+            if (npc.IsAlive) npc.Disarmed = mob.Effects.Any(e => e.Id == ClassSkills.DisarmEffect);
             if (npc.IsAlive && mob.Hp <= 0)
             {
                 mob.Hp = Math.Max(1, npc.Def.MaxHp);
@@ -1256,6 +1261,7 @@ public partial class GameplaySession : Node
     // Melody leaves a short gap between songs; the hands keep playing through it.
     private const float SongPoseHoldSeconds = .4f;
     private float _songPoseHold;
+    private AvatarAnimState _castPose = AvatarAnimState.Cast;
 
     private void UpdateCastAnimation(PlayerController player, float step)
     {
@@ -1277,9 +1283,10 @@ public partial class GameplaySession : Node
 
         if (cast != null && cast.Kind != AbilityKind.Song)
         {
-            if (player.CurrentState != AvatarAnimState.Cast) player.PlayState(AvatarAnimState.Cast);
+            _castPose = Combat.IsBandaging ? AvatarAnimState.Kneel : AvatarAnimState.Cast;
+            if (player.CurrentState != _castPose) player.PlayState(_castPose);
         }
-        else if (player.CurrentState == AvatarAnimState.Cast) player.ClearForcedState();
+        else if (player.CurrentState == _castPose) player.ClearForcedState();
     }
 
     private void HandleRevive(float step)

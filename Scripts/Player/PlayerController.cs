@@ -89,6 +89,10 @@ public partial class PlayerController : CharacterBody3D
     private float _oneShotRemaining;
     private bool _swimming;
     private bool _sitting;
+    private bool _lying, _keysWereDown;
+    /// <summary>The player presses a movement key while lying on the ground.</summary>
+    internal event Action? WantsToStand;
+    internal bool IsLying => _lying;
     private bool _crouching;
     private bool _inCombat;
     private bool _dead;
@@ -449,7 +453,7 @@ public partial class PlayerController : CharacterBody3D
             walk = _testWalk;
             legacyCameraRelative = true;
         }
-        else if (!InputEnabled || _dead || _sitting)
+        else if (!InputEnabled || _dead || _sitting || _lying)
         {
             moveInput = Vector2.Zero;
             jumpHeld = false;
@@ -475,7 +479,7 @@ public partial class PlayerController : CharacterBody3D
             jumpHeld = Input.IsPhysicalKeyPressed(Key.Space);
             walk = Input.IsPhysicalKeyPressed(Key.Shift);
         }
-        if (_dead || _sitting)
+        if (_dead || _sitting || _lying)
         {
             moveInput = Vector2.Zero;
             jumpHeld = false;
@@ -509,6 +513,7 @@ public partial class PlayerController : CharacterBody3D
             Vector3 facingRight = new(-MathF.Cos(FacingYaw), 0f, MathF.Sin(FacingYaw));
             wishDir = facingForward * moveInput.Y + facingRight * moveInput.X;
         }
+        if (_lying && InputEnabled) WatchForStanding();
         if (DrivenDirection is { } driven && !_dead)
         {
             wishDir = driven;
@@ -593,7 +598,7 @@ public partial class PlayerController : CharacterBody3D
             Velocity = new Vector3(horizontal.X, Velocity.Y, horizontal.Z);
         }
 
-        if (!Flying && jumpPressed && grounded && !_dead && !_sitting)
+        if (!Flying && jumpPressed && grounded && !_dead && !_sitting && !_lying)
         {
             Velocity = new Vector3(Velocity.X, JumpSpeed, Velocity.Z);
             grounded = false;
@@ -807,7 +812,7 @@ public partial class PlayerController : CharacterBody3D
 
     private AvatarAnimState ChooseLocomotionState(float planarSpeed, bool grounded)
     {
-        if (_dead) return AvatarAnimState.Death;
+        if (_dead || _lying && _clips.ContainsKey(AvatarAnimState.Death)) return AvatarAnimState.Death;
         if (_oneShotState.HasValue && Shot == null) return _oneShotState.Value;
         if (_forcedState.HasValue) return _forcedState.Value;
         if (_sitting) return AvatarAnimState.Sit;
@@ -1084,6 +1089,34 @@ public partial class PlayerController : CharacterBody3D
     }
 
     public void SetSitting(bool sitting) => _sitting = sitting;
+
+    /// <summary>Lies down as if dead, or gets up again.</summary>
+    internal void SetLying(bool lying)
+    {
+        if (_lying == lying) return;
+        _lying = _keysWereDown = lying;
+        if (_dead) return;
+        if (!lying) { Revive(); return; }
+        _sitting = _crouching = false;
+        _forcedState = null;
+        _oneShotState = null;
+        _oneShotRemaining = 0f;
+        if (!_clips.TryGetValue(AvatarAnimState.Death, out string? clip)) return;
+        Shot?.Play(null);
+        Gait?.Stop();
+        foreach (AnimationPlayer player in _animPlayers) NearMobTemplate.ConfigureClip(player, clip, loop: false);
+        PlayClip(clip, 1f, force: true, BlendSeconds(_baseState, AvatarAnimState.Death));
+        _baseState = _currentState = AvatarAnimState.Death;
+    }
+
+    /// <summary>Keys still held from running away do not count. Whoever wants to get up presses one again.</summary>
+    private void WatchForStanding()
+    {
+        bool down = _camera.MouseRun;
+        foreach (Key key in new[] { Key.W, Key.A, Key.S, Key.D, Key.Space }) down |= Input.IsPhysicalKeyPressed(key);
+        if (down && !_keysWereDown) WantsToStand?.Invoke();
+        _keysWereDown = down;
+    }
     public void SetCrouching(bool crouching) => _crouching = crouching;
     public void SetCombat(bool inCombat) => _inCombat = inCombat;
 

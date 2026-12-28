@@ -221,7 +221,7 @@ public partial class GameplaySession
                 case "/consent": Consent(arg); break;
                 case "/release": Release(); break;
                 case "/sit": if (_world.Player?.IsSitting==false) ToggleSit(); break;
-                case "/stand": if (_world.Player?.IsSitting==true) ToggleSit(); break;
+                case "/stand": if (_world.Player?.IsSitting==true || Combat.IsLying) ToggleSit(); break;
                 case "/duck": ToggleCrouch(); break;
                 case "/book": SpellBook.Toggle(); break;
                 case "/camp": Escape.CampToRoster(); break;

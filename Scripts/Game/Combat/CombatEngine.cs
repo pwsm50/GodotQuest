@@ -153,7 +153,7 @@ public sealed partial class CombatEngine
     public const float PbaERadiusMeters = 20f;
     /// <summary>Pets have no position of their own yet, so they only fight near their owner.</summary>
     public const float PetRangeMeters = 80f;
-    public const float FeignDeathSeconds = 12f;
+    internal const float FeignDeathSeconds = 12f;
 
     private readonly CharacterState _player;
     private readonly Random _rng;
@@ -186,7 +186,6 @@ public sealed partial class CombatEngine
     private float _melodyTimer;
     private PetState? _pet;
     private bool _feigned;
-    private float _feignTimer;
     private bool _deathHandled;
     private float _playerX, _playerY, _playerZ;
     private float? _playerYaw;
@@ -368,7 +367,7 @@ public sealed partial class CombatEngine
     // ------------------------------------------------------------------------------------------------ cooldowns / queries
 
     public float GetCooldownRemaining(string abilityId)
-        => !string.IsNullOrWhiteSpace(abilityId) && _cooldowns.TryGetValue(abilityId, out float value) ? Math.Max(0f, value) : 0f;
+        => !string.IsNullOrWhiteSpace(abilityId) && _cooldowns.TryGetValue(ClassSkills.TimerOf(abilityId), out float value) ? Math.Max(0f, value) : 0f;
 
     public bool IsAbilityReady(string abilityId, out string reason)
     {
@@ -413,7 +412,7 @@ public sealed partial class CombatEngine
         if (ability.Id == "bard_melody") return ToggleMelody();
         if (_player.IsHelpless) { Message?.Invoke("You cannot act."); return false; }
         if (_player.IsInvulnerable) { Message?.Invoke(InvulnerableMessage); return false; }
-        if (_feigned) { _feigned = false; _feignTimer = 0f; }
+        StopFeigning();
         if (ability.Kind is AbilityKind.Spell or AbilityKind.Song && _player.IsSilenced) { Message?.Invoke("You are silenced."); return false; }
         if (_casting != null && ability.Kind == AbilityKind.Spell) { Message?.Invoke("You are already casting."); return false; }
         if (_casting != null && ability.Kind == AbilityKind.Song && _casting.Kind == AbilityKind.Spell) { Message?.Invoke("You are already casting."); return false; }
@@ -445,7 +444,7 @@ public sealed partial class CombatEngine
             return false;
         }
 
-        if (Hindrance?.Invoke(ability) is { } obstacle) { Message?.Invoke(obstacle); return false; }
+        if ((WhyNoSkill(ability, ally) ?? Hindrance?.Invoke(ability)) is { } obstacle) { Message?.Invoke(obstacle); return false; }
 
         int manaCost = ability.ManaCost > 0f && !_player.AllAbilities ? (int)MathF.Ceiling(ability.ManaCost) : 0;
         if (manaCost > 0 && _player.Mana < manaCost)
@@ -461,7 +460,12 @@ public sealed partial class CombatEngine
             Message?.Invoke("Your melody ends.");
         }
 
-        BreakInvisibility();
+        if (!ability.HasFlag(ClassSkills.Quiet))
+        {
+            if (IsBandaging) InterruptCast(BandageBroken);
+            BreakInvisibility();
+            if (ability.Kind != AbilityKind.Ability || ability.HasFlag(ClassSkills.StealFlag)) StopSneaking();
+        }
 
         // Fizzle is rolled when the cast starts (docs/reference/classes-leveling.md). Spells burn half mana on a fizzle;
         // bard songs simply miss a note and cost nothing.
@@ -505,7 +509,7 @@ public sealed partial class CombatEngine
         }
 
         _castAlly = ally;
-        if (ability.CastTimeSeconds > 0.001f && ability.Kind != AbilityKind.Ability)
+        if (ability.CastTimeSeconds > 0.001f && (ability.Kind != AbilityKind.Ability || ability.IsClassSkill))
         {
             _casting = ability;
             _castTarget = target ?? Target;
@@ -517,7 +521,7 @@ public sealed partial class CombatEngine
         // Instant ability / spell.
         if (ability.Kind == AbilityKind.Spell && ability.CastTimeSeconds <= 0.001f) { /* fall through */ }
         ExecuteAbility(ability, _castTarget ?? target ?? Target, pulse: false);
-        if (ability.RecastSeconds > 0f) _cooldowns[ability.Id] = ability.RecastSeconds;
+        if (ability.RecastSeconds > 0f) _cooldowns[ClassSkills.TimerOf(ability.Id)] = ability.RecastSeconds;
         AbilityCast?.Invoke(ability);
         RollAbilitySkillUp(ability);
         if (_casting == null) _castTarget = null;
@@ -531,6 +535,12 @@ public sealed partial class CombatEngine
         {
             // Instrument resonance (1.5 basic drum/lute/flute/horn, 2.0, 2.4) scaled by instrument skill versus cap.
             songPower = SkillDatabase.SongPowerMultiplier(ability.InstrumentType, _player);
+        }
+
+        if (UseClassSkill(ability, target))
+        {
+            VisualEffect?.Invoke(ability, null, false);
+            return;
         }
 
         if (ability.Spell != null)
@@ -769,7 +779,7 @@ public sealed partial class CombatEngine
         }
 
         ExecuteAbility(ability, target ?? Target, pulse: false);
-        if (ability.RecastSeconds > 0f) _cooldowns[ability.Id] = ability.RecastSeconds;
+        if (ability.RecastSeconds > 0f) _cooldowns[ClassSkills.TimerOf(ability.Id)] = ability.RecastSeconds;
         AbilityCast?.Invoke(ability);
         RollAbilitySkillUp(ability);
 
@@ -806,7 +816,9 @@ public sealed partial class CombatEngine
 
     private void OnPlayerDamagedDuringCast()
     {
+        StopSneaking();
         if (_casting == null) return;
+        if (IsBandaging) { InterruptCast(BandageBroken); return; }
         if (_casting.Kind == AbilityKind.Ability) return;
         if (_player.AllAbilities) return; // no other class's channeling skill to fall back on
         if (_casting.Kind == AbilityKind.Song) return; // songs are not interrupted by damage (docs/reference/classes-leveling.md)
@@ -821,7 +833,7 @@ public sealed partial class CombatEngine
 
     private void RollAbilitySkillUp(AbilityDef ability)
     {
-        if (_player.AllAbilities) return;
+        if (_player.AllAbilities || ability.HasFlag(ClassSkills.ZoneFlag)) return;
         if (ability.Kind is AbilityKind.Spell or AbilityKind.Song)
             RollSkillUp(SkillDatabase.CastingSkillFor(ability));
         else if (!string.IsNullOrWhiteSpace(ability.SkillId) && SkillDatabase.IsKnownSkill(ability.SkillId))
@@ -866,7 +878,7 @@ public sealed partial class CombatEngine
         if (!_player.IsAlive) return false;
         if (Target == null || !Target.IsAlive) { Message?.Invoke("You have no target."); return false; }
         if (_player.IsHelpless) { Message?.Invoke("You cannot act."); return false; }
-        if (_feigned) { _feigned = false; _feignTimer = 0f; }
+        StopFeigning();
         StandUp();
         // Attack can be armed from any distance. The first swing starts the fight.
         _autoAttack = true;
@@ -1168,18 +1180,6 @@ public sealed partial class CombatEngine
         return learned;
     }
 
-    private void DoFeignDeath()
-    {
-        _feigned = true;
-        _feignTimer = FeignDeathSeconds;
-        _autoAttack = false;
-        if (_casting != null) InterruptCast("");
-        _activeSong = null;
-        _melodyEnabled = false;
-        LoseAll();
-        Message?.Invoke($"{_player.Name} feigns death.");
-    }
-
     private void OnCharacterDied()
     {
         if (_deathHandled) return;
@@ -1192,7 +1192,7 @@ public sealed partial class CombatEngine
         _activeSong = null;
         _songPulseTimer = 0f;
         _melodyEnabled = false;
-        _feigned = false;
+        ForgetFeigning();
         if (_pet != null)
         {
             Message?.Invoke($"{_pet.Name} vanishes as its master falls.");
@@ -1424,11 +1424,7 @@ public sealed partial class CombatEngine
 
         TickRecovery(dt);
 
-        if (_feigned)
-        {
-            _feignTimer -= dt;
-            if (_feignTimer <= 0f) { _feigned = false; Message?.Invoke($"{_player.Name} stops feigning."); }
-        }
+        TickClassSkills(dt);
 
         // Movement interrupts long spell casts (songs and instant abilities are castable on the move).
         if (_casting != null && _casting.Kind == AbilityKind.Spell && _casting.CastTimeSeconds > 0f && PlayerMoving)
@@ -1579,7 +1575,7 @@ public sealed partial class CombatEngine
     public void NotifyPlayerRevived()
     {
         _deathHandled = false;
-        _feigned = false;
+        ForgetFeigning();
         _autoAttack = false;
         _casting = null;
         _castTarget = null;
@@ -1645,8 +1641,8 @@ public sealed partial class CombatEngine
         SkillDatabase.SetAllSkillsToCap(warrior);
         IReadOnlyList<string> learned = ProgressionHelper.LearnAutoAbilities(warrior);
         Check(learned.Count >= 2 && warrior.KnowsAbility("warrior_taunt") && warrior.KnowsAbility("warrior_kick"), "warrior level 1 auto abilities not learned");
-        Check(AbilityDatabase.GetAutoLearned("WARRIOR", 15).Any(a => a.Id == "warrior_bash") && AbilityDatabase.GetAutoLearned("WARRIOR", 15).Any(a => a.Id == "warrior_disarm"),
-            "warrior level 6/10 abilities missing from auto list");
+        Check(AbilityDatabase.GetAutoLearned("WARRIOR", 15).Any(a => a.Id == "warrior_bash") && !AbilityDatabase.GetAutoLearned("WARRIOR", 34).Any(a => a.Id == "warrior_disarm") && AbilityDatabase.GetAutoLearned("WARRIOR", 35).Any(a => a.Id == "warrior_disarm"),
+            "warriors should learn Bash at level 6 and Disarm at 35");
         Check(!AbilityDatabase.GetAutoLearned("WARRIOR", 20).Any(a => a.Level > 20), "auto list should stop at level 20");
         var engine = new CombatEngine(warrior, 12345);
         var practiceTarget = new CombatMob { Hp = 10, MaxHp = 10, DebugUnkillable = true };

@@ -95,6 +95,7 @@ public partial class GameplaySession : IFarFights
             if ((Deed)r.ReadByte() is var deed && Enum.IsDefined(deed)) Receive(deed, r);
             return;
         }
+        if (kind == Msg.Stolen) { HearTheft(r); return; }
         if (kind == Msg.Things) { ReceiveThings(r); return; }
         if (kind == Msg.ThingGone) { LoseThing(r.ReadInt32()); return; }
         if (kind == Msg.Vitals)
@@ -397,6 +398,7 @@ public partial class GameplaySession : IFarFights
     void IFarFights.Hit(CombatMob mob, int amount, bool melee) => Tell(Msg.Hit, mob, w => { w.Write(amount); w.Write(melee); });
     void IFarFights.Anger(CombatMob mob, float threat) => Tell(Msg.Anger, mob, w => w.Write(threat));
     void IFarFights.Taunt(CombatMob mob) => Tell(Msg.Taunt, mob);
+    void IFarFights.Evade(CombatMob mob, float less) => Tell(Msg.Evade, mob, w => w.Write(less));
     void IFarFights.Forget(CombatMob mob) => Tell(Msg.Forget, mob);
     void IFarFights.Enchant(CombatMob mob, ActiveEffect effect, bool own) => Tell(Msg.Enchant, mob, w => { w.Write(own); SharedZone.WriteEffect(w, effect); });
     void IFarFights.Dispel(CombatMob mob, ActiveEffect effect) => Tell(Msg.Dispel, mob, w => w.Write(effect.Id));

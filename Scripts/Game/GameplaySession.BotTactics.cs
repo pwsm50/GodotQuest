@@ -293,6 +293,7 @@ public partial class GameplaySession
     private void Think(TestPlayer b,Band band)
     {
         var engine=b.Engine;
+        if(engine.IsFeigned && engine.HasLainLong) engine.StopFeigning();
         if(b.State.IsHelpless || engine.IsFeigned) return;
         // Area spells and songs reach the mobs of the fight and no others.
         foreach(var stranger in engine.Mobs.Where(m=>!band.Foes.Contains(m) && m.DefId!=band.Prey?.Id).ToList()) engine.RemoveMob(stranger.Id);

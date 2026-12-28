@@ -113,7 +113,9 @@ public sealed class AbilityDef
         ? int.Parse(flag["goodwill:".Length..]) is var points && IsSong ? points + points * level : points : 0;
     public bool LendsGoodwill => GoodwillAt(1) > 0;
     public bool IsSong => Kind == AbilityKind.Song;
-    public bool HasVendorScroll => Kind != AbilityKind.Instrument && !IsTracking;
+    /// <summary>Comes with the level, also above 20, and nobody sells it.</summary>
+    internal bool IsClassSkill { get; init; }
+    public bool HasVendorScroll => Kind != AbilityKind.Instrument && !IsTracking && !IsClassSkill;
     public bool IsTracking => SkillId == SkillDatabase.Track;
     public bool IsSpell => Kind == AbilityKind.Spell;
     public bool IsManaUser => ManaCost > 0f;
@@ -175,6 +177,7 @@ public static class AbilityDatabase
         BuildLifeAndDeath();
         BuildClassSpells();
         Tradeskills.Gathering.Register();
+        ClassSkills.Register();
         foreach (AbilityDef ability in _all) _byId[ability.Id] = ability;
     }
 
@@ -222,18 +225,18 @@ public static class AbilityDatabase
     /// <summary>The character's own class, or every class while debug mode allows all abilities. The own class comes first.</summary>
     internal static IReadOnlyList<AbilityDef> For(CharacterState character)
     {
-        var own = ForClass(character.Class).Concat(Tradeskills.Gathering.Available(character)).ToList();
+        var own = ForClass(character.Class).Concat(Tradeskills.Gathering.Available(character)).Concat(ClassSkills.ForAll).ToList();
         return character.AllAbilities ? own.Concat(_all.Except(own)).ToList() : own;
     }
 
     public static IReadOnlyList<AbilityDef> ForClass(ClassId classId) => ForClass(classId.ToString());
 
-    /// <summary>All class abilities the character should know automatically at this level (capped at level 20).</summary>
+    /// <summary>All class abilities the character should know automatically at this level. Spells and songs only up to level 20.</summary>
     public static IReadOnlyList<AbilityDef> GetAutoLearned(string className, int level)
     {
         int cap = Math.Clamp(level, 1, ClassicLeveling.AutoGrantMaxLevel);
         string wanted = NormalizeClass(className);
-        return _all.Where(a => a.ClassName == wanted && a.IsOpen && a.Level <= cap && a.Kind != AbilityKind.Instrument)
+        return _all.Where(a => a.ClassName == wanted && a.IsOpen && a.Level <= (a.IsClassSkill ? level : cap) && a.Kind != AbilityKind.Instrument)
             .OrderBy(a => a.Level).ThenBy(a => a.Id, StringComparer.OrdinalIgnoreCase).ToList();
     }
 
@@ -431,7 +434,6 @@ public static class AbilityDatabase
         Ability("WARRIOR", "warrior_taunt", "Taunt", 1, AbilityTarget.SingleEnemy, "Taunt", "Try to make the enemy attack you instead of an ally.", recast: 6f, flags: "taunt");
         Ability("WARRIOR", "warrior_kick", "Kick", 1, AbilityTarget.SingleEnemy, "Kick", "A basic kick. Classic warriors learn it at level 1.", recast: 8f, dmgMin: 1f, dmgMax: 4f);
         Ability("WARRIOR", "warrior_bash", "Bash", 6, AbilityTarget.SingleEnemy, "Bash", "Bash with a shield; can briefly stun the target.", recast: 12f, dmgMin: 2f, dmgMax: 8f, duration: 2f, flags: "stun");
-        Ability("WARRIOR", "warrior_disarm", "Disarm", 10, AbilityTarget.SingleEnemy, "Disarm", "Attempt to knock a weapon from the target's hand.", recast: 12f);
         Ability("WARRIOR", "warrior_defensive_stance", "Defensive Stance", 15, AbilityTarget.Self, "Defense", "Short defensive discipline: +15 AC for 30 seconds (port approximation).", recast: 60f, duration: 30f, ac: 15);
     }
 
@@ -516,7 +518,6 @@ public static class AbilityDatabase
         Ability("MONK", "monk_round_kick", "Round Kick", 5, AbilityTarget.SingleEnemy, "Kick", "A spinning kick that hits harder than Kick.", recast: 10f, dmgMin: 6f, dmgMax: 12f);
         Ability("MONK", "monk_tiger_claw", "Tiger Claw", 10, AbilityTarget.SingleEnemy, "Hand to Hand", "A claw strike that can briefly stun.", recast: 12f, dmgMin: 12f, dmgMax: 20f, duration: 2f, flags: "stun");
         Ability("MONK", "monk_flying_kick", "Flying Kick", 15, AbilityTarget.SingleEnemy, "Kick", "A powerful leaping kick.", recast: 12f, dmgMin: 20f, dmgMax: 32f);
-        Ability("MONK", "monk_feign_death", "Feign Death", 17, AbilityTarget.Self, "Feign Death", "Fall to the ground and appear dead to enemies.", recast: 5f, flags: "feign");
         Ability("MONK", "monk_eagle_strike", "Eagle Strike", 20, AbilityTarget.SingleEnemy, "Hand to Hand", "A strong hand-to-hand strike.", recast: 12f, dmgMin: 28f, dmgMax: 40f);
     }
 
@@ -554,10 +555,6 @@ public static class AbilityDatabase
     private static void BuildRogue()
     {
         Ability("ROGUE", "rogue_backstab", "Backstab", 1, AbilityTarget.SingleEnemy, "Backstab", "A precise strike with a piercing weapon. Best from behind.", recast: 10f, dmgMin: 3f, dmgMax: 6f);
-        Ability("ROGUE", "rogue_sneak", "Sneak", 1, AbilityTarget.Self, "Sneak", "Move quietly (utility).", recast: 2f, duration: 60f, flags: "utility");
-        Ability("ROGUE", "rogue_hide", "Hide", 1, AbilityTarget.Self, "Hide", "Hide in the shadows (utility).", recast: 4f, duration: 60f, flags: "utility");
-        Ability("ROGUE", "rogue_pick_pocket", "Pick Pocket", 5, AbilityTarget.SingleEnemy, "Pick Pocket", "Attempt to steal coins from a target (utility).", recast: 8f, flags: "utility");
-        Ability("ROGUE", "rogue_evade", "Evade", 15, AbilityTarget.Self, "Dodge", "Drop aggro and reset the fight (utility).", recast: 30f, flags: "utility");
         Ability("ROGUE", "rogue_poison_blade", "Poison Blade", 20, AbilityTarget.SingleEnemy, "Piercing", "Coat the blade and deal poison damage over time.", recast: 20f, hpTick: -5, duration: 18f, flags: "poison");
     }
 
@@ -652,13 +649,13 @@ public static class ProgressionHelper
     {
         var learned = new List<string>();
         if (character == null) return learned;
-        int level = Math.Min(character.Level, ClassicLeveling.AutoGrantMaxLevel);
-        foreach (AbilityDef ability in AbilityDatabase.GetAutoLearned(character.Class.ToString(), level))
+        foreach (AbilityDef ability in AbilityDatabase.GetAutoLearned(character.Class.ToString(), character.Level))
         {
             if (character.HasLearned(ability.Id)) continue;
             if (character.LearnAbility(ability.Id, "auto")) learned.Add(ability.Id);
         }
         Tradeskills.Gathering.Learn(character, learned);
+        ClassSkills.Learn(character, learned);
         // Nobody sells tracking, so Bards learn it with the level too.
         foreach (AbilityDef ability in AbilityDatabase.All)
             if (ability.IsTracking && ability.Level <= character.Level && ability.ClassName == AbilityDatabase.NormalizeClass(character.Class.ToString())

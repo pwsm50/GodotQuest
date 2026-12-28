@@ -52,6 +52,7 @@ public partial class ContentWorldRenderer : Node3D
         public float LastZ;
         public bool HasLastPosition;
         public int LootSeed;
+        public bool Disarmed;
         public readonly List<BoneAttachment3D> InHands = new();
     }
 
@@ -553,10 +554,10 @@ public partial class ContentWorldRenderer : Node3D
                 a.HasLastPosition = false;
                 continue;
             }
-            if (a.LootSeed != npc.LootSeed)
+            if (a.LootSeed != npc.LootSeed || a.Disarmed != npc.Disarmed)
             {
-                // The same kind came up again, with other things in its hands.
-                a.LootSeed = npc.LootSeed;
+                // The same kind came up again, with other things in its hands, or it has lost them.
+                (a.LootSeed, a.Disarmed) = (npc.LootSeed, npc.Disarmed);
                 if (LootTables.InHands(_models.Zone, npc) is { } held) FillHands(a, held);
             }
             if (a.Holder.Position != position) a.Holder.Position = position;

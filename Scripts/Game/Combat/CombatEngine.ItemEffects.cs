@@ -63,7 +63,7 @@ public sealed partial class CombatEngine
         if (problem == null && !poison) problem = FindTarget(spell, out target);
         if (problem != null) { Message?.Invoke(problem); return false; }
 
-        if (_feigned) { _feigned = false; _feignTimer = 0f; }
+        StopFeigning();
         if (poison)
         {
             use.Spend();
@@ -78,6 +78,7 @@ public sealed partial class CombatEngine
             if (_clock < _nextInstantClick) return false;
             _nextInstantClick = _clock + InstantClickSeconds;
             BreakInvisibility();
+            StopSneaking();
             use.Spend();
             ItemSpent?.Invoke();
             LandItemSpell(spell, target);
@@ -86,6 +87,7 @@ public sealed partial class CombatEngine
 
         if (HasActiveSong || IsSongCasting || _melodyEnabled) StopSong();
         BreakInvisibility();
+        StopSneaking();
         AbilityDef look = spell.Look;
         _itemCast = use;
         _casting = _itemLook = new AbilityDef
@@ -366,6 +368,7 @@ public sealed partial class CombatEngine
 
     private void BreakInvisibility()
     {
+        StopHiding();
         if (!_player.IsInvisible && !_player.HidesFromUndead) return;
         Cure(e => e.IsInvisible || e.HidesFromUndead);
         Message?.Invoke("You appear.");

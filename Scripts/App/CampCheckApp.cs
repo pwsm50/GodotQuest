@@ -368,6 +368,25 @@ public abstract partial class CampCheckApp : Node3D
                 catch (Exception e) { GD.Print("MAP failed " + e); Leave(1); }
                 return;
             }
+            string classSkills = OS.GetEnvironment("CAMP_CHECK_CLASSSKILLS_ONLY");
+            if (classSkills != "")
+            {
+                try
+                {
+                    bool passed = ClassSkillChecks.RunRules();
+                    if (classSkills != "1")
+                    {
+                        await StartWorldAsync(opts,false,CreateDefaultDraft(),classSkills,null,"Class skill checks");
+                        if (_session?.Gameplay is not {} skillGame) { Leave(1); return; }
+                        await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
+                        bool shown = DisplayServer.GetName() != "headless";
+                        passed &= await ClassSkillChecks.RunZone(skillGame,_session,name => shown ? CaptureAsync(name) : Task.CompletedTask);
+                    }
+                    Leave(passed ? 0 : 1);
+                }
+                catch (Exception e) { GD.Print("SKILLS failed "+e); Leave(1); }
+                return;
+            }
             string itemEffects = OS.GetEnvironment("CAMP_CHECK_ITEMFX_ONLY");
             if (itemEffects != "")
             {
