@@ -1,5 +1,10 @@
 # EverQuest changelog
 
+## Unreleased — More shields and shapes are seen
+
+- Shields that also fit the back, such as the Shield of the Pack Slayer, are drawn in the hand, count as shields for Bash, and go to the hand first.
+- Spells that turn someone into a wolf, werewolf, bear, froglok, imp, scarecrow or spectre change the body. Before, only the buff showed.
+
 ## Unreleased — Scripted battles play out
 
 - The Coldain ring wars and the battles of the Wakening Land, Hollowshade Moor, Grimling Forest and Jaggedpine now run to their end, won or lost, alone and on a server.

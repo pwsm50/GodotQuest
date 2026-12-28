@@ -89,7 +89,8 @@ internal sealed class ArmorTextures
                 if (robeMesh != null) { Change(body, index, Hidden); continue; }
                 if (Visual(worn, part) is not { } visual) continue;
                 string? file = BodyFile(path, part, visual.Look);
-                if (file == null) { Missing++; continue; }
+                // The scales on an iksar's tail have no armor.
+                if (file == null) { if (!part.Value.StartsWith("ik", StringComparison.OrdinalIgnoreCase) || part.Groups[2].Value != "lg" || part.Groups[4].Value != "04") Missing++; continue; }
                 if (visual.Look >= 17 && VeliousFile(path, part, visual.Look) == null) Fallbacks++;
                 if (file == path && IsWhite(visual.TintHex)) continue; // Plain cloth is what the body already wears.
                 Wear(body, index, original, file, visual.TintHex);
@@ -213,6 +214,8 @@ internal sealed class ArmorTextures
         if (texture == null) return null;
         var material = (BaseMaterial3D)original.Duplicate();
         material.AlbedoTexture = texture;
+        // "body_image" stays the bare body's, so that it can be dressed again.
+        material.SetMeta("worn_image", file);
         material.TextureFilter = BaseMaterial3D.TextureFilterEnum.NearestWithMipmaps;
         return material;
     }

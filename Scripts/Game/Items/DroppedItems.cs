@@ -156,8 +156,8 @@ internal static class DroppedItems
         List<EquipSlot> slots = Worn.Where(w => row.Bag == 0 && Fits(w.Bit)).Select(w => w.Slot).ToList();
         bool weapon = row.Damage > 0 && skill != "" && slots.Any(Held);
         bool instrument = row.Type is >= 23 and <= 26 && slots.Any(Held);
-        // Something to fight or play with goes to a hand first, even when it can also be worn.
-        if (weapon || instrument) slots = slots.OrderBy(s => !Held(s)).ToList();
+        // Something to fight or play with goes to a hand first, even when it can also be worn. So does a shield that fits the back.
+        if (weapon || instrument || row.Type == 8 && row.Damage == 0) slots = slots.OrderBy(s => !Held(s)).ToList();
         EquipSlot? slot = slots.Count > 0 ? slots[0] : null;
 
         bool held = slot is { } first && Held(first);
