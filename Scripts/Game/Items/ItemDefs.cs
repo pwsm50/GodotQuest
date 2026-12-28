@@ -151,6 +151,8 @@ public sealed class ItemDef
     public int Deities { get; set; }
     /// <summary>The name of the text to read in it, see <see cref="Books"/>. Empty for none.</summary>
     public string Text { get; set; } = "";
+    /// <summary>What a spell that identifies says about it, when that is more than its name.</summary>
+    public string Story { get; set; } = "";
     public bool ClassicEra { get; set; } = true;
     /// <summary>What a right-click on the item casts.</summary>
     public ItemClick? Click { get; set; }

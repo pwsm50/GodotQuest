@@ -8,7 +8,7 @@ namespace CampCheck.Game.Combat;
 /// <summary>Turns the lasting part of an EverQuest spell into an effect on a creature or a player.</summary>
 internal static class SpellEffects
 {
-    internal const int Growing = 122;
+    internal const int Growing = 122, Screech = 123;
     private const int GrowthPerTick = 12, FirstFocus = 124, LastFocus = 132;
 
     internal static StatId StatOf(int kind) => kind switch
@@ -73,6 +73,7 @@ internal static class SpellEffects
                 case 110 when onPlayer: effect.ArcheryPct += value; break;
                 case 112 when onPlayer: effect.CastingSkill += value; break;
                 case 114 when onPlayer: effect.HatePct += value; break;
+                case Screech when onPlayer && value > 0: effect.StopsScreech = true; break;
                 case 117 when onPlayer: effect.HasMagicHands = true; break;
                 case 118 when onPlayer: effect.SingingSkill += value; break;
                 case 121 when !onPlayer: effect.RecoilDamage += Math.Abs(value); break;

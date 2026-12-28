@@ -44,6 +44,14 @@
 - Debt is the red part after your progress. While you put experience into advancement points, a second bar shows the next point.
 - Point at it for the exact numbers.
 
+## Unreleased — Every item click works
+
+- The last items whose spell did nothing work: Identify, resurrection, Bind Affinity, Translocate, Concussion, Screech Immunity and the Arx Key.
+- Pet spells from items, such as Burnout, reach the pet. They landed on the player.
+- Cry of Fire, Pestilence Shock and Soul Claw from items set off their second spell in a fight.
+- Server and players have to update together.
+- See [item effects](docs/reference/item-effects.md#special-effects).
+
 ## Unreleased — Armor on every body
 
 - Bodies that the game had saved before December 21, 2026, at 21:21 Eastern, such as the human male, did not show armor. The game makes them anew when it first needs them.

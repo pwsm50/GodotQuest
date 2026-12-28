@@ -74,6 +74,23 @@ internal static class HotbarItemChecks
         Check(On(6) == "", "a right-click clears it");
         click(bar.SlotButtonForTest(0), MouseButton.Left);
         Check(sheet.BagWindows.Count == 0, "the bag closes from the hotbar");
+
+        // The other item stays on the pointer while this one tells about it.
+        var eye = ItemDatabase.All.First(i => Game.Combat.CombatEngine.Identifies(i) && i.Click!.Rule == ItemClickRule.Anywhere);
+        var known = ItemDatabase.All.First(i => i.Story != "" && !i.IsNoRent);
+        root.Slots[1] = new() { Id = eye.Id };
+        root.Slots[2] = new() { Id = known.Id };
+        character.SetLevel(60);
+        sheet.Open();
+        await frames();
+        void Told() { for (int i = 0; i < 200 && game.Combat.IsCasting; i++) game.Combat.Tick(.1f); Later(); }
+        click(sheet.CellForTest(1), MouseButton.Right);
+        Check(!game.Combat.IsCasting, $"{eye.Name} wants an item first");
+        click(sheet.CellForTest(2), MouseButton.Left);
+        click(sheet.CellForTest(1), MouseButton.Right);
+        Told();
+        Check(sheet.IsCarrying && game.Chat.Texts.Any(t => t.Contains($"{known.Name}: {known.Story}")), $"and then tells about it ({known.Name}: {known.Story})");
+        sheet.PutBack();
         bar.Restore(before, []);
         Array.Clear(root.Slots);
         sheet.UpdateBag();

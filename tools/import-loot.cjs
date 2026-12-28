@@ -214,6 +214,9 @@ const itemSpells=new Set(items.flatMap(i=>[i.click,i.proc,i.worn].filter(Boolean
 const lines=(o,f)=>'{\n'+Object.entries(o).map(([k,v])=>`${JSON.stringify(k)}:${JSON.stringify(f?f(v):v)}`).join(',\n')+'\n}';
 const out=path.join(repo,'Scripts/Game/Content');
 fs.writeFileSync(path.join(out,'Loot.items.json'),'[\n'+items.map(i=>JSON.stringify(i)).join(',\n')+'\n]\n');
+// Some put another spell on the weapon. A set grows while it is walked.
+const ADD_PROC=85;
+for(const id of itemSpells){ const s=db.spells.get(id); for(let k=1;k<=12;k++) if(s['effectid'+k]===ADD_PROC&&known(s['effect_base_value'+k])) itemSpells.add(s['effect_base_value'+k]); }
 const spells={},pets={};
 for(const id of [...itemSpells].sort((a,b)=>a-b)){
   const s=db.spells.get(id); spells[id]=spellRow(s);

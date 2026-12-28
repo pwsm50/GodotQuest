@@ -72,7 +72,7 @@ public partial class GameplaySession
                 break;
             case CombatEngine.Evacuate when Combat.SafePoint?.Invoke() is { } safe && LandingHere(safe) is { } spot: Bring(on, spot.At, spot.Yaw); break;
             case CombatEngine.ChangeSize: ChangeSize(on, touch.Value); break;
-            case CombatEngine.Translocate when on == null && touch.Caster != Combat: OfferTravel(touch); break;
+            case CombatEngine.Translocate when on == null && (touch.Caster != Combat || touch.Ability == null): OfferTravel(touch); break;
             case CombatEngine.Sacrifice when touch.Caster != Combat && on == null: OfferSacrifice(touch); break;
             // What follows is only for whoever sits in front of the screen.
             case var _ when on != null: break;
@@ -143,7 +143,7 @@ public partial class GameplaySession
     {
         var place = touch.Spell.Destination;
         string where = ZoneExits.NameOf(EqAssetsIndex.CleanKey(place?.Zone ?? QuestRecord.Bind?.Zone ?? _start.ZoneCode));
-        AskForSpell($"{touch.Caster.Player.Name} wants to send you away", $"{touch.Spell.Name}  ·  to {where}", "Go", () =>
+        AskForSpell(touch.Caster == Combat ? "Do you want to leave?" : $"{touch.Caster.Player.Name} wants to send you away", $"{touch.Spell.Name}  ·  to {where}", "Go", () =>
         {
             Combat.CancelCast();
             if (place != null) Travel(place);

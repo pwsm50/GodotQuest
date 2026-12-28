@@ -10,7 +10,7 @@ public sealed partial class CombatEngine
 {
     /// <summary>EverQuest's name for the pet of Dyzil's Deafening Decoy.</summary>
     internal const string Decoy = "SumDecoy";
-    private const string OnePet = "You cannot have more than one pet at a time.";
+    private const string OnePet = "You cannot have more than one pet at a time.", NotCharmed = "This spell does not work on a charmed creature.";
     private const float DecoySeconds = 30f, NoiseSeconds = 3f, NoiseMeters = 12f, NoiseHate = 100f, FamiliarFeet = 2f;
 
     /// <summary>The owner calls the pet to their side. The world moves it.</summary>
@@ -29,7 +29,7 @@ public sealed partial class CombatEngine
         // A bard may renew the charm on the same creature.
         if (spell.Has(22) && pet != null && (target == null || pet.Creature != target)) return OnePet;
         if (!spell.Has(CallCompanion)) return null;
-        return pet == null ? "You do not have a pet." : pet.Creature != null ? "This spell does not work on a charmed creature." : null;
+        return pet == null ? "You do not have a pet." : pet.Creature != null ? NotCharmed : null;
     }
 
     private void CallPet()
