@@ -25,7 +25,7 @@ What EverQuest had, what this game has, and what is left to build. Written 2026-
 | Quests and factions | 5,548 quest scripts and 508 factions through Planes of Power | Nobody has played the scripted battles |
 | Tradeskills | Crafting window, stations, kits, foraging and fishing | Not played on screen |
 | Other people | Shared creatures, doors, quests, loot, groups, raids, guilds, duels, trading, reports about [cheating](reference/anti-cheat.md), resurrection, gear and pets of others, test players | Not tried on two computers |
-| World feel | Day and night, weather, zone moods, water, lava, fires that light the dark, zone music and ambience | Some lamps of the later zones are missing |
+| World feel | Day and night, weather, zone moods, water, lava, fires that light the dark, zone music and ambience | Nothing large |
 
 ## Not gaps: Paul's choices
 
@@ -90,7 +90,6 @@ Nothing left to build. [Ladders](reference/ladders.md), ships, falls, drowning a
 
 | Gap | State | Size | From | Depends on |
 | --- | --- | --- | --- | --- |
-| **Lamps of the later zones.** The extractor no longer leaves out about 5,900 lamps, torches and braziers of Luclin and the Planes of Power, and they burn. Zones extracted before 2026-12-28 have to be extracted once more. See [fire](reference/fire.md). | partial | S | Luclin on | A run on the computer with the EverQuest files |
 
 ## 8. Online play
 

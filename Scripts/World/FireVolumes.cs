@@ -175,6 +175,17 @@ internal sealed partial class FireVolumes
     [GeneratedRegex("^(?!katslamp302$).*(lamp|lantern)|^ftorch30[24]$|^aktorch30[1-3]$|^havstlight|^havtorch301$|^pojstake501$", RegexOptions.IgnoreCase)]
     private static partial Regex Closed();
 
+    /// <summary>
+    /// Fires that need more than their particles say: some rise from well above their bowl, and wide ones would be a thin flame.
+    /// How far the fire lies below the emitter, half its width and its height, in units of the zone file for a lamp of size 1.
+    /// </summary>
+    private static readonly Dictionary<string, (float Below, float Half, float High)> Bowls = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["srttorch500"] = (.065f, .05f, .3f), ["srtbrazr501"] = (.43f, .42f, .75f), ["srtcldrn500"] = (.48f, .38f, .75f),
+        ["hohbrazier500"] = (.05f, .26f, .4f), ["hohbrazier501"] = (.05f, .26f, .4f), ["hohbrazier502"] = (.05f, .26f, .4f),
+        ["palcfire301"] = (.02f, .28f, .42f),
+    };
+
     /// <summary>The lamps that <see cref="ReadEmitters"/> lit, and how many of each.</summary>
     internal Dictionary<string, int> Lit { get; } = new();
     /// <summary>Particles of the zone's objects that are no fire: what they are called, and on how many objects.</summary>
@@ -210,7 +221,13 @@ internal sealed partial class FireVolumes
                 // The pictures rise from their middle, so the fire begins a little below.
                 string on = e.GetProperty("on").GetString() ?? "";
                 if (Closed().IsMatch(on)) (wide, high) = (Math.Min(wide, .09f), Math.Min(high, .3f));
-                foot.Y -= Math.Min(high * .25f, picture * .25f * unit);
+                if (Bowls.TryGetValue(on, out var bowl))
+                {
+                    float full = Number("size") * unitScale;
+                    (wide, high) = (bowl.Half * full, bowl.High * full);
+                    foot.Y -= bowl.Below * full;
+                }
+                else foot.Y -= Math.Min(high * .25f, picture * .25f * unit);
                 Lit[on] = Lit.GetValueOrDefault(on) + 1;
                 Flames.Add(new Flame(foot, 0f, new Vector3(wide, high, wide), HueOf(pictures)));
             }

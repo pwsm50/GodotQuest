@@ -10,7 +10,7 @@ namespace CampCheck.World;
 /// </summary>
 internal sealed partial class FireLights : Node3D
 {
-    private const float Together = 1f, FadeFrom = 55f, FadeOver = 25f, Often = 1f / 30f, Appear = .6f, Behind = 30f;
+    private const float Together = 1f, FadeFrom = 55f, FadeOver = 25f, Often = 1f / 30f, Appear = .6f, Behind = 30f, Reach = FadeFrom + FadeOver + Behind;
     /// <summary>Lights that count at once, the nearest in view. Mistmoore has 130 fires within reach, and each costs time where it shines.</summary>
     private const int Most = 28;
 
@@ -24,7 +24,7 @@ internal sealed partial class FireLights : Node3D
         internal readonly float Energy = energy, Phase = phase, Reach = light.OmniRange;
         internal readonly bool Steady = steady;
         internal float Shown, Away;
-        internal bool InView, Enters, Hidden;
+        internal bool InView, Enters, Hidden, Lit = true;
     }
 
     private readonly List<Lamp> _lights = new();
@@ -88,10 +88,11 @@ internal sealed partial class FireLights : Node3D
     private void Peek(Vector3 eye)
     {
         if (GetWorld3D()?.DirectSpaceState is not { } space) return;
-        for (int i = 0; i < 12; i++)
+        for (int i = 0, looked = 0; i < _lights.Count && looked < 12; i++)
         {
             var lamp = _lights[_next = (_next + 1) % _lights.Count];
             if (!lamp.InView) continue;
+            looked++;
             var hit = space.IntersectRay(PhysicsRayQueryParameters3D.Create(ToGlobal(eye), ToGlobal(lamp.At), 1));
             // The sconce of a torch is no wall.
             lamp.Hidden = hit.Count > 0 && ((Vector3)hit["position"]).DistanceTo(ToGlobal(lamp.At)) > 1f;
@@ -118,6 +119,8 @@ internal sealed partial class FireLights : Node3D
         foreach (var lamp in _lights)
         {
             var to = lamp.At - eye;
+            // Farther off none shines, and a later zone can have 700 fires.
+            if (to.LengthSquared() > Reach * Reach) { lamp.InView = lamp.Enters = false; continue; }
             float depth = ahead.Dot(to), aside = (to - ahead * depth).Length();
             bool seen = depth > -lamp.Reach && aside < Math.Max(0f, depth) * wide + lamp.Reach * Mathf.Sqrt(1f + wide * wide);
             lamp.Enters = seen && !lamp.InView;
@@ -135,7 +138,7 @@ internal sealed partial class FireLights : Node3D
             lamp.Shown = lamp.Enters ? goal : Mathf.MoveToward(lamp.Shown, goal, step);
             // Hidden lights leave the renderer's lists.
             bool seen = lamp.InView && lamp.Shown > 0f;
-            if (lamp.Light.Visible != seen) lamp.Light.Visible = seen;
+            if (lamp.Lit != seen) lamp.Light.Visible = lamp.Lit = seen;
             if (seen) lamp.Light.LightEnergy = lamp.Energy * lamp.Shown * Strength * (lamp.Steady ? 1f : Flicker(lamp.Phase));
         }
     }
