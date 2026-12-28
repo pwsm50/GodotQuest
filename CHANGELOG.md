@@ -1,5 +1,9 @@
 # EverQuest changelog
 
+## Unreleased — Target rings follow the ground
+
+- The ring around your target bends with slopes, steps and walls instead of cutting into them. On lifts and ships, in deep water and high in the air it stays level at the feet.
+
 ## Unreleased — Names in con colors
 
 - The name of the creature you target takes its con color, over its head and in the target window, and gets its usual color back afterwards. Names of players keep theirs.
