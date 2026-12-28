@@ -55,6 +55,7 @@ public partial class GameplaySession
     {
         if (_world.Player is not { } player) return;
         player.TeleportTo(at);
+        LeaveShip();
         Combat.SetPlayerPosition(at.X, at.Y, at.Z);
         _trail.Clear();
         _lineArmed = false;

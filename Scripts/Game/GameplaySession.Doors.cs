@@ -75,11 +75,12 @@ public partial class GameplaySession
         return true;
     }
 
-    private void UseNearestDoor()
+    internal void UseNearestDoor()
     {
         if (_world.Player is not { } player) return;
+        if (Ferries?.Carrier != null && UseNearestShip()) return;
         if (Doors?.Nearest(player.GlobalPosition + Vector3.Up, DoorKeyReachMeters) is { } door) UseDoor(door, player.GlobalPosition);
-        else ShowMessage("There is no door or lever close enough.");
+        else if (!UseNearestShip()) ShowMessage("There is no door or lever close enough.");
     }
 
     /// <param name="onFoot">Walked into, as an entrance, instead of clicked.</param>

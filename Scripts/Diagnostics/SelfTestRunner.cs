@@ -342,7 +342,7 @@ public static class SelfTestRunner
                         await host.ToSignal(host.GetTree(), SceneTree.SignalName.PhysicsFrame);
                 }
 
-                Check(player is CharacterBody3D && player.CollisionLayer == 2 && player.CollisionMask == (1 | ZoneDoors.SolidLayer),
+                Check(player is CharacterBody3D && player.CollisionLayer == 2 && player.CollisionMask == PlayerController.Solids,
                     "player is a CharacterBody3D on layer 2 colliding with the zone (layer 1)");
                 Check(player.VisualHeightMeters > 1.5f && player.VisualHeightMeters < 2.2f,
                     $"player avatar height {player.VisualHeightMeters:0.00} m (model scale {player.ModelScale:0.0000})");

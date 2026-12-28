@@ -111,6 +111,12 @@ public partial class GameplaySession
             if (!_peers.TryGetValue(owner, out var peer)) continue;
             var actor = pet.Actor;
             var post = PetPost(peer);
+            if (_decks.TryGetValue(peer.Actor, out var deck))
+            {
+                PlaceOnDeck(actor, deck.Ship, deck.Ship.Drawn.AffineInverse() * post, peer.Actor.Yaw - deck.Ship.Yaw);
+                continue;
+            }
+            _decks.Remove(actor);
             var prey = PetPrey(pet.Look.Target);
             var (goal, reach) = prey ?? (post, 1.2f);
             float away = At(actor).DistanceTo(goal);

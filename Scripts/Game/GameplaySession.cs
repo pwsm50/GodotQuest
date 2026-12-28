@@ -1175,6 +1175,7 @@ public partial class GameplaySession : Node
         TickMobPets(step);
         TickDoors(step);
         TickTraps(step);
+        TickShips();
         TickOnline(step);
         TickWorldSpells(step);
         ShowBlindness();

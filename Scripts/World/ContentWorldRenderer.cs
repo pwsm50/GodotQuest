@@ -614,12 +614,13 @@ public partial class ContentWorldRenderer : Node3D
             float speed = 0f;
             if (delta > 1e-4f && a.HasLastPosition)
             {
-                float ddx = npc.WorldX - a.LastX;
-                float ddz = npc.WorldZ - a.LastZ;
+                float ddx = npc.WorldX - a.LastX - npc.Carried.X;
+                float ddz = npc.WorldZ - a.LastZ - npc.Carried.Z;
                 float ddy = npc.Swimming ? npc.WorldY - a.LastY : 0f;
                 speed = MathF.Sqrt(ddx * ddx + ddy * ddy + ddz * ddz) / delta;
             }
-            var moved = new Vector3(npc.WorldX - a.LastX, npc.WorldY - a.LastY, npc.WorldZ - a.LastZ);
+            var moved = new Vector3(npc.WorldX - a.LastX - npc.Carried.X, npc.WorldY - a.LastY, npc.WorldZ - a.LastZ - npc.Carried.Z);
+            npc.Carried = default;
             bool known = a.HasLastPosition;
             a.LastX = npc.WorldX;
             a.LastY = npc.WorldY;

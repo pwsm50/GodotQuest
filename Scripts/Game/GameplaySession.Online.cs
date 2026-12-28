@@ -93,7 +93,10 @@ public partial class GameplaySession
         var at = player.GlobalPosition;
         var state = player.IsDead || player.IsLying ? AvatarAnimState.Death : player.IsSitting ? AvatarAnimState.Sit : player.CurrentState == AvatarAnimState.SwimIdle || player.InOneShot && player.IsSwimming ? AvatarAnimState.Swim // Others see from the movement which of the two it is.
             : player.InOneShot ? AvatarAnimState.Idle : player.CurrentState;
-        return new PlayerMove(Clock, at.X, at.Y, at.Z, player.FacingYaw, (byte)state, (byte)Math.Clamp(100 * Character.Hp / Math.Max(1, Character.MaxHp), Character.IsAlive ? 1 : 0, 100));
+        var move = new PlayerMove(Clock, at.X, at.Y, at.Z, player.FacingYaw, (byte)state, (byte)Math.Clamp(100 * Character.Hp / Math.Max(1, Character.MaxHp), Character.IsAlive ? 1 : 0, 100));
+        if (AboardNow is not { } deck) return move;
+        int boat = Sailings.All.TakeWhile(b => b.Name != deck.Boat).Count() + 1;
+        return move with { Boat = (byte)boat, DeckX = deck.X, DeckY = deck.Y, DeckZ = deck.Z, DeckYaw = deck.Yaw };
     }
 
     private void TickOnline(float dt)
@@ -159,7 +162,7 @@ public partial class GameplaySession
             (old.Look, old.Actor) = (look, actor);
         }
         else _peers[id] = old = new Peer(look, actor);
-        Pose(actor, move);
+        Pose(actor, OnDeck(move));
         if (old.Path.Count == 0) AddMove(old, move);
         Actors.SpawnActor(actor);
         if (targeted) SelectTarget(actor);
@@ -196,14 +199,18 @@ public partial class GameplaySession
         while (peer.Path.Count > 1 && peer.Path[1].Time <= then) peer.Path.RemoveAt(0);
         if (peer.Path.Count == 0) return;
         var past = peer.Path[0];
-        if (peer.Path.Count == 1 || then <= past.Time) { Pose(peer.Actor, past); return; }
+        if (peer.Path.Count == 1 || then <= past.Time) { Pose(peer.Actor, OnDeck(past)); BringAlong(peer.Actor, past.Boat); return; }
         var to = peer.Path[1];
+        // Each of the two on the ship where it is now, so that a deck stays under their feet.
+        byte boat = to.Boat == past.Boat ? to.Boat : (byte)0;
+        (past, to) = (OnDeck(past), OnDeck(to));
         Vector3 a = new(past.X, past.Y, past.Z), b = new(to.X, to.Y, to.Z);
         // After standing still the last position is old. They set off about when the next one was sent.
         double start = Math.Max(past.Time, to.Time - SendSeconds * 2000);
         float part = a.DistanceTo(b) > PeerJumpMeters ? 0f : (float)Math.Clamp((then - start) / Math.Max(1, to.Time - start), 0, 1);
         var at = a.Lerp(b, part);
         Pose(peer.Actor, past with { X = at.X, Y = at.Y, Z = at.Z, Yaw = Mathf.LerpAngle(past.Yaw, to.Yaw, part) });
+        BringAlong(peer.Actor, boat);
     }
 
     private void Pose(SpawnedNpc actor, PlayerMove move)

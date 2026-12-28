@@ -13,6 +13,9 @@ namespace CampCheck.Player;
 /// </summary>
 public partial class PlayerController : CharacterBody3D
 {
+    /// <summary>The ground, doors and lifts, and the hulls of ships.</summary>
+    internal const uint Solids = 1 | CampCheck.World.ZoneDoors.SolidLayer | Ferries.HullLayer;
+
     public const float RunSpeed = 5.6f;
     public const float WalkSpeed = 2.2f;
     public const float SwimSpeedFactor = 0.7f;
@@ -307,7 +310,7 @@ public partial class PlayerController : CharacterBody3D
         _camera = camera;
 
         CollisionLayer = 2;
-        CollisionMask = 1 | CampCheck.World.ZoneDoors.SolidLayer;
+        CollisionMask = Solids;
         FloorMaxAngle = Mathf.DegToRad(MaxSlopeDegrees);
         FloorSnapLength = 0.35f;
         FloorStopOnSlope = true;
@@ -774,7 +777,7 @@ public partial class PlayerController : CharacterBody3D
         {
             Rescue();
         }
-        else if (IsGrounded)
+        else if (IsGrounded && !IsAboard)
         {
             _safeTimer += dt;
             if (_safeTimer >= SafeRecordInterval)
@@ -787,7 +790,23 @@ public partial class PlayerController : CharacterBody3D
         {
             _safeTimer = 0f;
         }
-        (_stepFrom, _stepTo, _stepFrame) = (rescued ? GlobalPosition : before, GlobalPosition, Engine.GetPhysicsFrames());
+        (_stepFrom, _stepTo, _stepFrame) = (rescued ? GlobalPosition : _carriedFrom ?? before, GlobalPosition, Engine.GetPhysicsFrames());
+        _carriedFrom = null;
+    }
+
+    private Vector3? _carriedFrom;
+    /// <summary>On the deck of a ship. Nobody is brought back to a place that has sailed away.</summary>
+    internal bool IsAboard { get; set; }
+
+    /// <summary>Moves along with what they stand on, before their own step.</summary>
+    internal void Carry(Transform3D from, Transform3D to)
+    {
+        if (from == to) return;
+        _carriedFrom ??= GlobalPosition;
+        GlobalPosition = to * (from.AffineInverse() * GlobalPosition);
+        float turn = YawDelta(Ferries.YawOf(from.Basis), Ferries.YawOf(to.Basis));
+        FacingYaw += turn;
+        Velocity = Velocity.Rotated(Vector3.Up, turn);
     }
 
     private static float YawDelta(float from, float to) => MathF.Atan2(MathF.Sin(to - from), MathF.Cos(to - from));

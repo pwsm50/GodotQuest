@@ -650,7 +650,7 @@ public partial class GameplaySession
     private void RecordTrail(PlayerController? player)
     {
         if (player == null) return;
-        if (player.Flying) { _trail.Clear(); return; }
+        if (player.Flying || player.IsAboard) { _trail.Clear(); return; }
         if (player.IsGrounded) DropCrumb(player.GlobalPosition);
     }
 
