@@ -57,7 +57,7 @@ internal static class SpellEffects
                 case 98: effect.ExtraHastePct = value - 100; break;
                 case 119: effect.ExtraHastePct = value; break;
                 case 15: effect.ManaPerTick += value; break;
-                case 12 when onPlayer: effect.IsInvisible = true; break;
+                case 12: effect.IsInvisible = true; break;
                 case 13 when onPlayer: effect.SeesInvisible = true; break;
                 case 14 when onPlayer: effect.BreathesWater = true; break;
                 // EverQuest counts fatigue, so less of it is more endurance.
@@ -65,6 +65,9 @@ internal static class SpellEffects
                 case 115 when onPlayer: effect.IsNourished = true; break;
                 case 65 or 66 when onPlayer: effect.NightSight = (NightSight)Math.Max((int)effect.NightSight, fx.Kind == 66 ? (int)NightSight.Ultravision : (int)NightSight.Infravision); break;
                 case CombatEngine.FlyingEye or CombatEngine.BindSight when onPlayer: effect.SharesSight = true; break;
+                case CombatEngine.LendVoice when onPlayer: effect.LendsVoice = true; break;
+                case CombatEngine.Fearless when onPlayer: effect.IsFearless = true; break;
+                case CombatEngine.ShowFamiliar when onPlayer: effect.CallsFamiliar = true; break;
                 case 29 when onPlayer: effect.HidesFromAnimals = true; break;
                 case 78 when onPlayer: effect.SpellRune += value; break;
                 case 110 when onPlayer: effect.ArcheryPct += value; break;

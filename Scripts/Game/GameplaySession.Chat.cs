@@ -125,7 +125,7 @@ public partial class GameplaySession
             if (kind==ChatKind.Tell && !message.Contains(' ')) { Info("Usage: /tell name message"); return; }
             if (Online!=null && TalkOnline(kind,message)) { }
             else Say(kind,kind==ChatKind.Emote ? $"{Character.Name} {message}" :
-                kind==ChatKind.Say ? $"{Character.Name} says, “{message}”" : $"[local] {Character.Name}  {message}");
+                kind==ChatKind.Say ? $"{SpeakerName} says, “{message}”" : $"[local] {Character.Name}  {message}");
             if (kind==ChatKind.Tell) AnswerTell(message);
             if (kind==ChatKind.Say) SayNearQuests(message);
             if (kind==ChatKind.Say && Target!=null && !SpeakToTarget(message) && message.StartsWith("hail",StringComparison.OrdinalIgnoreCase))

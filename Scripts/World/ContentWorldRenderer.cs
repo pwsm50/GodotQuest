@@ -579,7 +579,8 @@ public partial class ContentWorldRenderer : Node3D
         foreach (Actor a in _actors.Values)
         {
             SpawnedNpc npc = a.Npc;
-            if (a.Holder.Visible != npc.IsAlive) a.Holder.Visible = npc.IsAlive;
+            bool seen = npc.IsAlive && !npc.Unseen;
+            if (a.Holder.Visible != seen) a.Holder.Visible = seen;
             var position = new Vector3(npc.WorldX, npc.WorldY, npc.WorldZ);
             float distance2 = cameraPosition?.DistanceSquaredTo(position) ?? 0;
             bool sleep = !npc.IsAlive || (distance2 > 120f * 120f && a.ShotRemaining <= 0 && npc != _target);

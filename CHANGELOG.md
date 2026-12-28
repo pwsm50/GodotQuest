@@ -9,6 +9,15 @@
 - Server and players have to update together.
 - See [online play](docs/reference/online.md#when-the-connection-breaks-off).
 
+## Unreleased — Creatures heal, gate and hide
+
+- A creature that fights nobody heals by itself, all of its health in about two minutes. Townspeople do too.
+- With Kunark open, casters gate away at 20% of their health, and come back a little stronger. Stun or interrupt them.
+- Some creatures, such as certain air elementals, are invisible while they rest. Who sees the invisible sees them.
+- Bard creatures stay without songs, as in EverQuest.
+- Server and players have to update together.
+- See [mob classes](docs/reference/mob-classes.md#how-they-fight).
+
 ## Unreleased — Player killing
 
 - Give the Tome of Order and Discord to a Priest of Discord, and others who did the same can attack you, and you them. Nothing changes for anybody else.
@@ -32,6 +41,7 @@
 
 - Bodies that the game had saved before December 21, 2026, at 21:21 Eastern, such as the human male, did not show armor. The game makes them anew when it first needs them.
 - Summoning test players without ground nearby no longer uses up their places on a server.
+
 ## Unreleased — Items on hotbars
 
 - Drag a usable item or a bag to a hotbar, or pick it up and click a slot. It stays in its place, and the slot shows how many or how many charges are left.
@@ -41,6 +51,9 @@
 
 - Pets walk beside you, run to their foe, are struck and die. Creatures go for the pet or for you, whichever they hate more.
 - A pet window with a button for every order, and `/pet` in chat and macros.
+- New spells: Summon Companion, Tiny Companion, Valiant Companion, Sight Graft, Voice Graft, Rage of Zomm and Dyzil's Deafening Decoy.
+- Servants such as the swords of Call of Xuzl, and the familiars of wizards, have bodies.
+- You cannot have more than one pet at a time. Send the old one away first.
 - Charmed creatures fight for you, and turn on you when the charm breaks.
 - Click a pet with an item to give it a weapon. Helpful spells reach pets, also those of friends.
 - Everybody on a server sees all pets move and fight. Server and players have to update together.

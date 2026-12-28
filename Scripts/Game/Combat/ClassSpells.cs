@@ -7,7 +7,8 @@ using CampCheck.Game.Items;
 
 namespace CampCheck.Game.Combat;
 
-/// <summary>EverQuest's own spells of the player classes, from ClassSpells.json (written by tools/import-class-spells.cjs).
+/// <summary>EverQuest's own spells of the player classes, from ClassSpells.json (written by tools/import-class-spells.cjs), and from
+/// PetSpells.json (written by hand) those for pets that the tool leaves out.
 /// Sources and rules are in docs/reference/class-spells.md.</summary>
 internal static class ClassSpells
 {
@@ -44,10 +45,18 @@ internal static class ClassSpells
 
     private static (Dictionary<int, Row>, Dictionary<string, ItemPet>, Dictionary<string, Row>) Load()
     {
-        using var stream = typeof(ClassSpells).Assembly.GetManifestResourceStream("ClassSpells.json") ?? throw new InvalidOperationException("ClassSpells.json is not embedded");
-        using var json = JsonDocument.Parse(stream);
         var rows = new Dictionary<int, Row>();
         var named = new Dictionary<string, Row>();
+        var pets = new Dictionary<string, ItemPet>();
+        Read("ClassSpells.json", rows, named, pets);
+        Read("PetSpells.json", rows, named, pets);
+        return (rows, pets, named);
+    }
+
+    private static void Read(string file, Dictionary<int, Row> rows, Dictionary<string, Row> named, Dictionary<string, ItemPet> pets)
+    {
+        using var stream = typeof(ClassSpells).Assembly.GetManifestResourceStream(file) ?? throw new InvalidOperationException(file + " is not embedded");
+        using var json = JsonDocument.Parse(stream);
         foreach (JsonProperty entry in json.RootElement.GetProperty("spells").EnumerateObject())
         {
             JsonElement row = entry.Value;
@@ -60,12 +69,11 @@ internal static class ClassSpells
             foreach (string cls in classes.Keys)
                 if (!named.TryGetValue(cls + " " + Plain(made.Spell.Name), out Row? twin) || classes[cls] < twin.Classes[cls]) named[cls + " " + Plain(made.Spell.Name)] = made;
         }
-        var pets = json.RootElement.GetProperty("pets").EnumerateObject().ToDictionary(p => p.Name, p =>
+        foreach (JsonProperty pet in json.RootElement.GetProperty("pets").EnumerateObject())
         {
-            int[] n = p.Value.EnumerateArray().Select(v => v.GetInt32()).ToArray();
-            return new ItemPet(n[0], n[1], n[2], n[3], n[4], n[5]);
-        });
-        return (rows, pets, named);
+            int[] n = pet.Value.EnumerateArray().Select(v => v.GetInt32()).ToArray();
+            pets[pet.Name] = new ItemPet(n[0], n[1], n[2], n[3], n[4], n[5]);
+        }
     }
 
     // ------------------------------------------------------------------------------------------------ as abilities
@@ -119,7 +127,7 @@ internal static class ClassSpells
             DamageMin = Math.Min(hurtLow, hurtHigh), DamageMax = hurtHigh, HealMin = Math.Min(healLow, healHigh), HealMax = healHigh,
             HpPerTick = lasting?.HpPerTick ?? 0, ManaPerTick = lasting?.ManaPerTick ?? 0, RunSpeedPct = lasting?.RunSpeedPct ?? 0f, HastePct = lasting?.HastePct ?? 0f,
             ExtraHastePct = lasting?.ExtraHastePct ?? 0f, SlowPct = lasting?.SlowPct ?? 0f, AcModifier = lasting?.AcModifier ?? 0, StatModifiers = lasting?.StatModifiers ?? new(), ResistModifiers = lasting?.ResistModifiers ?? new(),
-            Flags = flags, PetTemplateId = spell.PetType == "" ? "" : PetPrefix + spell.PetType, Resist = spell.Resist, IsDebuff = !spell.IsBeneficial || spell.Has(18, 30, 63, 86),
+            Flags = flags, PetTemplateId = spell.PetType == "" || spell.Has(CombatEngine.Swarm) ? "" : PetPrefix + spell.PetType, Resist = spell.Resist, IsDebuff = !spell.IsBeneficial || spell.Has(18, 30, 63, 86),
             Description = Describe(row, level, top),
         };
     }
@@ -160,9 +168,13 @@ internal static class ClassSpells
                 11 => high >= 100 ? $"attacks {Span(v => v - 100)}% faster" : $"attacks {Span(v => 100 - v)}% slower",
                 12 => "invisible to most creatures", 13 => "sees the invisible", 14 => "breathes under water", 28 => "unseen by the undead", 29 => "unseen by animals", 41 => "destroys a creature up to level 52 without a reward", 77 => "tells where your corpse lies", 115 => "needs no food or drink",
                 CombatEngine.SenseUndead => "turns the caster to the nearest undead", CombatEngine.SenseSummoned => "turns the caster to the nearest summoned creature", CombatEngine.SenseAnimals => "turns the caster to the nearest animal",
-                CombatEngine.TrueNorth => "turns the caster north", CombatEngine.FlyingEye => "sends out a flying eye to look through", CombatEngine.BindSight => "looks through the target's eyes until the caster moves",
+                CombatEngine.BindSight when spell.TargetType == PetTarget => "looks through the servant's eyes until the caster moves", CombatEngine.BindSight => "looks through the target's eyes until the caster moves",
+                CombatEngine.LendVoice => "what the caster says comes from the servant",
+                CombatEngine.CallCompanion => "brings the servant to the caster and ends its fight", CombatEngine.Fearless => "nothing frightens the target", CombatEngine.ShowFamiliar => "a familiar walks along",
+                CombatEngine.Swarm => $"calls a creature that fights the target for {fx.Max} seconds",
+                CombatEngine.TrueNorth => "turns the caster north", CombatEngine.FlyingEye => "sends out a flying eye to look through",
                 CombatEngine.Sentinel => "tells when a creature comes to this place", CombatEngine.CallHero => "brings a group member of the zone to the caster", CombatEngine.Evacuate => "takes the target to the safe place of the zone",
-                CombatEngine.ChangeSize => $"makes the target {(high < 100 ? "smaller" : "bigger")} until they change zones", CombatEngine.SummonCorpse => $"brings the corpse of the caster or of a targeted group member up to level {fx.Base} from anywhere in the zone",
+                CombatEngine.ChangeSize when spell.TargetType == PetTarget => $"makes the servant {(high < 100 ? "smaller" : "bigger")}", CombatEngine.ChangeSize => $"makes the target {(high < 100 ? "smaller" : "bigger")} until they change zones", CombatEngine.SummonCorpse => $"brings the corpse of the caster or of a targeted group member up to level {fx.Base} from anywhere in the zone",
                 CombatEngine.EndRain => "ends rain and snow", CombatEngine.Sacrifice => "kills a willing player of level 46 to 60 and leaves an Essence Emerald",
                 CombatEngine.Translocate => spell.Destination is { } to_ ? $"sends a willing player to {Content.ZoneExits.NameOf(to_.Zone)}" : "sends a willing player home",
                 78 => $"soaks up {size} damage from spells", 110 => $"arrows do {size}% more damage", 112 => $"{size} {more} skill at casting", 114 => $"creatures mind {size}% {more} what the target does",

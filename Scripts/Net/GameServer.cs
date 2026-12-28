@@ -530,8 +530,14 @@ internal sealed partial class GameServer : Node
         if (from.Talked > Now) { Tell([from], "You are talking too fast. That was not sent."); return; }
         text = Plainly(text);
         IEnumerable<Guest> hear;
+        string speaker = from.Look.Name;
         switch (kind)
         {
+            // Through Voice Graft it is the pet that speaks, and it is heard around the pet.
+            case UI.ChatKind.Say when to == Wire.FromPet && _zones.TryGetValue(from.Zone, out var zone) && zone.VoiceOf(from.Id) is { } pet:
+                speaker = pet.Name;
+                hear = Near(from).Where(g => g.Move is { } m && new Vector3(m.X, m.Y, m.Z).DistanceTo(pet.At) <= SayMeters);
+                break;
             case UI.ChatKind.Say or UI.ChatKind.Emote: hear = Near(from).Where(g => Apart(g, from) <= SayMeters); break;
             case UI.ChatKind.Shout or UI.ChatKind.Ooc or UI.ChatKind.Auction: hear = Near(from); break;
             case UI.ChatKind.Tell:
@@ -552,7 +558,7 @@ internal sealed partial class GameServer : Node
                 break;
             default: return;
         }
-        foreach (var g in hear.ToList()) Send(g, Msg.Chat, w => { w.Write(channel); w.Write(from.Look.Name); w.Write(text); });
+        foreach (var g in hear.ToList()) Send(g, Msg.Chat, w => { w.Write(channel); w.Write(speaker); w.Write(text); });
     }
 
     private static float Apart(Guest a, Guest b)

@@ -635,7 +635,7 @@ public partial class GameplaySession : Node
 
     internal void SelectTarget(SpawnedNpc? npc, bool self = false)
     {
-        if (npc != null && !npc.IsAlive) npc = null;
+        if (npc != null && (!npc.IsAlive || npc.Unseen)) npc = null;
         if (ReferenceEquals(Target, npc) && TargetingSelf == self)
         {
             UpdateTargetFrame();
@@ -670,7 +670,7 @@ public partial class GameplaySession : Node
         var candidates = new List<TargetCandidate>(Content.Npcs.Count);
         foreach (SpawnedNpc npc in Content.Npcs)
         {
-            if (!npc.IsAlive) continue;
+            if (!npc.IsAlive || npc.Unseen) continue;
             if (!_npcToCandidateId.TryGetValue(npc.Def.Id, out int id)) continue;
             bool inCombat = npc.Def.IsAttackable && _combatMobs.TryGetValue(npc.Def.Id, out CombatMob? cm) && cm.Aggroed;
             candidates.Add(new TargetCandidate
@@ -1277,7 +1277,9 @@ public partial class GameplaySession : Node
             if (npc.IsAlive && mob.IsAlive) npc.CurrentHp = mob.Hp;
             if (npc.IsRemote) TickRemote(npc, mob, step);
             else TickPursuit(npc, mob, step);
+            NoteBearings(npc, mob);
         }
+        MendTownspeople(step);
     }
 
     // Melody leaves a short gap between songs; the hands keep playing through it.

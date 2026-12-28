@@ -109,6 +109,10 @@ public sealed class ActiveEffect
     public bool OnlySlowsFeet { get; set; }
     /// <summary>Nothing frightens the character.</summary>
     public bool IsFearless { get; set; }
+    /// <summary>What the owner of this pet says comes from the pet.</summary>
+    public bool LendsVoice { get; set; }
+    /// <summary>A familiar walks along with the character.</summary>
+    public bool CallsFamiliar { get; set; }
     /// <summary>Slot, kind and strength of everything another spell could compete with, see SpellStacking.</summary>
     public int[][] Lines { get; set; } = [];
     /// <summary>Whose spell it is, when it works on a mob.</summary>
@@ -181,6 +185,8 @@ public sealed class ActiveEffect
         DiseaseCounters = DiseaseCounters,
         OnlySlowsFeet = OnlySlowsFeet,
         IsFearless = IsFearless,
+        LendsVoice = LendsVoice,
+        CallsFamiliar = CallsFamiliar,
         Lines = Lines,
     };
 }
