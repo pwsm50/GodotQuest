@@ -216,6 +216,20 @@ internal static class OnlineChecks
                 await Places(app, form, zone, () => said, Tell, Check, Until, Wait, Picture);
                 return failures == 0;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "waypoint")
+            {
+                await WaypointChecks.World(game, app.World, Check, name => Picture(name, .4));
+                // It outlasts a lost connection, after which the world is loaded anew.
+                var spot = new Game.Tracking.WaypointPlace(app.World.Player!.GlobalPosition + new Vector3(40, 0, 0), [app.World.Player.GlobalPosition.Y]);
+                game.SetWaypoint(spot);
+                var old = app.World;
+                app.Online!.CutForTest();
+                await Until(() => app.World != old && app.World?.Gameplay != null && !app.Entering, "the way back", 60);
+                await Until(() => app.World!.Gameplay!.Waypoint.Place == spot, "the waypoint after a lost connection", 10);
+                await Until(() => app.World!.Gameplay!.Trail!.Glowing, "the wisp after a lost connection", 60);
+                Check(true, "after a lost connection the waypoint and the wisp are back");
+                return failures == 0;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "experience")
             {
                 Check(await ExperienceChecks.Run(game, app.World.Hud.Experience, name => Picture(name, .4)), "the experience bar works on a server");

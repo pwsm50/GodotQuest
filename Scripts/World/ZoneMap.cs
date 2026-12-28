@@ -77,6 +77,18 @@ internal sealed partial class ZoneMap
         return best;
     }
 
+    /// <summary>The heights of all floors at the place nearest to a spot that has any, and that place, or null within the reach.</summary>
+    internal (Vector2 At, float[] Floors)? GroundNear(float x, float z, float reach)
+    {
+        var (cx, cz) = Pixel(x, z);
+        int most = Math.Clamp((int)MathF.Ceiling(reach / PerPixel), 0, 200), best = -1, least = most * most + 1;
+        for (int pz = Math.Max(0, cz - most); pz <= Math.Min(Height - 1, cz + most); pz++)
+            for (int px = Math.Max(0, cx - most); px <= Math.Min(Width - 1, cx + most); px++)
+                if ((px - cx) * (px - cx) + (pz - cz) * (pz - cz) is var away && away < least && !float.IsNaN(HeightOf(pz * Width + px, 0))) (least, best) = (away, pz * Width + px);
+        if (best < 0) return null;
+        return (least == 0 ? new Vector2(x, z) : Center(best % Width, best / Width), Enumerable.Range(0, Floors).Select(f => HeightOf(best, f)).Where(h => !float.IsNaN(h)).ToArray());
+    }
+
     internal static ZoneMap Build(byte[][] cells, ZoneCacheMeta meta, string zoneDir, string assetsRoot, ZoneRegions? regions)
     {
         var clock = System.Diagnostics.Stopwatch.StartNew();

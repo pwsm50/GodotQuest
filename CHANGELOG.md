@@ -1,5 +1,12 @@
 # EverQuest changelog
 
+## Unreleased — Waypoints on the map
+
+- Right-click the full map and choose "Set Waypoint". The wisp leads you there, with a pin and a line on both maps and a dot on the compass. Every class can do it.
+- Click the name of a neighbouring zone on the map to be led to its zone line.
+- Right-click the waypoint to clear it, on either map. It also goes when you reach it or leave the zone.
+- It works the same on a server, and only you see it. See [waypoints](docs/reference/tracking.md#waypoints).
+
 ## Unreleased — More shields and shapes are seen
 
 - Shields that also fit the back, such as the Shield of the Pack Slayer, are drawn in the hand, count as shields for Bash, and go to the hand first.

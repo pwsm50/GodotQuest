@@ -85,10 +85,16 @@ def build(zone, out):
             obj.write("v %.4f %.4f %.4f\n" % tuple(points[i * 3:i * 3 + 3]))
         for i in range(0, len(faces), 3):
             obj.write("f %d %d %d\n" % tuple(f + 1 for f in faces[i:i + 3]))
+    # A zone line along one edge, behind the last creature. Its number is the zone's first one in ZoneLines.json.
+    lines = json.loads((CONTENT / "ZoneLines.json").read_text(encoding="utf-8"))["zones"].get(zone, {}).get("lines", {})
+    nodes = [{"types": []}] if not lines else [
+        {"n": [1, 0, 0], "d": (half - 8) * 10, "front": 1, "back": 2}, {"types": []},
+        {"types": ["zoneline"], "zoneline": {"type": "reference", "index": int(min(lines, key=int))}},
+    ]
     regions = world / zone / "Zone"
     regions.mkdir(parents=True, exist_ok=True)
     (regions / f"{zone}_regions.json").write_text(json.dumps({
-        "format": "campcheck-eq-regions-1", "zone": zone, "toScene": [-.1, 0, 0, 0, 0, 0, .1, 0, 0, .1, 0, 0, 0, 0, 0, 1], "nodes": [{"types": []}],
+        "format": "campcheck-eq-regions-1", "zone": zone, "toScene": [-.1, 0, 0, 0, 0, 0, .1, 0, 0, .1, 0, 0, 0, 0, 0, 1], "nodes": nodes,
     }))
     return {"name": zone, "era": "classic", "file": f"world/{zone}.gltf", "collision": f"world/{zone}_col.obj"}
 
