@@ -195,7 +195,7 @@ public partial class GameplaySession
                 case "/invite": case "/kick": case "/raidinvite": case "/raidkick": case "/groupleader":
                 case "/groupcreate": case "/raidcreate": case "/raiddisband": case "/raidloot": case "/leave" when arg.Length==0:
                     PartyCommand(cmd,arg); break;
-                case "/trade": if(!TradeWith(Target)) Info("Target another player to trade with them."); break;
+                case "/trade": if(!TradeWith(Target) && !(Target is {} receiver && OpenGive(receiver))) Info("Target a player to trade with them, or a creature to give it something."); break;
                 case "/trader": OpenBazaar(selling:true); break;
                 case "/bazaar": OpenBazaar(selling:false); break;
                 case "/duel": DuelWith(Target); break;

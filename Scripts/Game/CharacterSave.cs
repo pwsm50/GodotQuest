@@ -251,6 +251,8 @@ public sealed class CharacterSave
         if (!travel) g.Character.Persona.Arrive();
         g.Combat.AddCoins(Copper);
         g.RestoreLedger(Settled, GivenNumber, Given);
+        // What lay in the window for a creature never left the player.
+        g.Character.Inventory.ReturnHanding();
         // On a server they may have changed hands in the meantime. It says so when the player is back in the world.
         if (World == "")
         {

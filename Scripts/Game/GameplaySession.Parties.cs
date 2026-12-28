@@ -53,7 +53,11 @@ public partial class GameplaySession
     private List<(string,Action)> ActionsFor(CharacterState? member)
     {
         List<(string,Action)> rows=[];
-        if(member==null) return rows;
+        if(member==null)
+        {
+            if(IsReceiver(Target) && PetAt(Target!)==null) rows.Add(("Give items",()=>{ if(Target is {} npc) OpenGive(npc); }));
+            return rows;
+        }
         if(member==Character) return _partyUi.MemberActions(member);
         if(PeerOf(member) is {Look.Keeper:""} peer) { if(peer.Actor.Trades) rows.Add(("See their goods",()=>Browse(peer.Actor))); rows.Add(("Trade",()=>TradeWith(peer.Actor))); rows.Add(("Duel",()=>DuelWith(peer.Actor))); rows.AddRange(GuildActions(peer)); }
         rows.AddRange(SocialActions(member));

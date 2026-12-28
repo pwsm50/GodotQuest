@@ -70,6 +70,8 @@ public sealed partial class Inventory
     /// <summary>What lies in the window of a trade with another player. Null without one. A save keeps it, and loading gives it back.</summary>
     public InventoryItem? Offer {get;set;}
     public int OfferCopper {get;set;}
+    /// <summary>What lies in the window for giving things to a creature. Null without one. A save keeps it, and loading gives it back.</summary>
+    public InventoryItem? Handing {get;set;}
     /// <summary>The player has accepted the trade, so nothing goes in or out.</summary>
     internal bool Sealed;
     /// <summary>The bank while its window is open. Null otherwise, so nothing reaches in from elsewhere.</summary>
@@ -84,6 +86,9 @@ public sealed partial class Inventory
     internal void OpenOffer(int places) => (Offer,OfferCopper,Sealed)=(new(){Slots=new InventoryItem?[places]},0,false);
     internal void CloseOffer() => (Offer,OfferCopper,Sealed)=(null,0,false);
     internal bool InOffer(InventoryItem container)=>Offer!=null && Depth(Offer,container)>=0;
+    internal bool InHanding(InventoryItem container)=>Handing!=null && Depth(Handing,container)>=0;
+    /// <summary>In one of the two windows from which things leave the player. They are neither worn, used nor thrown away from there.</summary>
+    internal bool OnTable(InventoryItem container)=>InOffer(container) || InHanding(container);
     internal bool InVault(InventoryItem container)=>Vault!=null && (Depth(Vault.Own,container)>=0 || InSharedVault(container));
     internal bool InSharedVault(InventoryItem container)=>Vault!=null && Depth(Vault.Shared,container)>=0;
     /// <summary>Whoever gets the things in there may be somebody else, so No Drop items stay out.</summary>
@@ -96,6 +101,15 @@ public sealed partial class Inventory
         CloseOffer();
         foreach(var item in offer?.Slots.OfType<InventoryItem>()??[]) Receive(item);
         return copper;
+    }
+
+    /// <summary>Takes back what was meant for a creature. False when there was nothing.</summary>
+    internal bool ReturnHanding()
+    {
+        var things=Handing?.Slots.OfType<InventoryItem>().ToList()??[];
+        Handing=null;
+        foreach(var item in things) Receive(item);
+        return things.Count>0;
     }
 
     /// <summary>An item as another game or a save describes it. Only things that exist and may change hands, in amounts that exist.</summary>
@@ -152,14 +166,14 @@ public sealed partial class Inventory
 
     private int Level(InventoryItem container)
     {
-        foreach(var place in new[]{Offer,Vault?.Own,Vault?.Shared})
+        foreach(var place in new[]{Offer,Handing,Vault?.Own,Vault?.Shared})
             if(place!=null && Depth(place,container) is >=0 and var d) return d;
         return Depth(Root,container);
     }
 
     /// <summary>A Lore item that the owner has already, so that no other one can come in.</summary>
     internal bool Refuses(string id)=>ItemDatabase.Get(id) is {IsLore:true} item && Owns(item);
-    private bool Owns(ItemDef item)=>AllIds().Concat(Offer?.Contents().Select(x=>x.Id)??[]).Concat(Elsewhere?.Invoke()??[])
+    private bool Owns(ItemDef item)=>AllIds().Concat(Offer?.Contents().Select(x=>x.Id)??[]).Concat(Handing?.Contents().Select(x=>x.Id)??[]).Concat(Elsewhere?.Invoke()??[])
         .Any(id=>ItemDatabase.Get(id) is {} held && held.IsSameAs(item));
     /// <summary>Of a Lore item only one can come in, and none when the owner has it already.</summary>
     private int Allowed(string id,int quantity)=>ItemDatabase.Get(id) is not {IsLore:true} item ? quantity : Owns(item) ? 0 : Math.Min(1,quantity);
@@ -232,7 +246,8 @@ public sealed partial class Inventory
 
     private int Put(InventoryItem to,int dest,string id,int quantity,int used)
     {
-        int limit=Math.Max(1,ItemDatabase.Get(id)?.StackLimit??1), depth=Level(to);
+        // A creature gets one piece from each of its places, as its scripts count them.
+        int limit=to==Handing ? 1 : Math.Max(1,ItemDatabase.Get(id)?.StackLimit??1), depth=Level(to);
         if(depth is <0 or >=10 || InOffer(to) && Sealed || LeavesOwner(to) && ItemDatabase.Get(id)?.IsNoDrop==true) return quantity;
         var held=to.Slots[dest];
         if(held!=null && held.Id!=id) return quantity;
@@ -320,6 +335,8 @@ public sealed partial class Inventory
             b!=null && (b==from || b.Contents().Contains(from))) return false;
         if(Sealed && (InOffer(from) || InOffer(to)) || LeavesOwner(to) && IsBound(a) || b!=null && LeavesOwner(from) && IsBound(b)) return false;
         if(IsLocked(from,index) || IsLocked(to,dest)) return false;
+        if(to==Handing && a.Count>1) return b==null && Split(from,index,to,dest,1);
+        if(to==Handing && b?.Id==a.Id || from==Handing && b?.Count>1 && b.Id!=a.Id) return false;
         if(Level(from)<0 || Level(to)<0) return false;
         if(Level(to)+Height(a)>10 || b!=null && Level(from)+Height(b)>10) return false;
         if(b?.Id==a.Id && ItemDatabase.Get(a.Id) is {StackLimit:>1} def)

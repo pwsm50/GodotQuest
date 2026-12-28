@@ -26,6 +26,8 @@ internal interface IZoneEar
     void Do(ushort to, Deed deed, Action<BinaryWriter> body);
     void Laid(int number, int item, Vector3 at);
     void Lifted(int number);
+    /// <summary>A creature holds something else for its quests than before.</summary>
+    void Holds(SpawnedNpc npc) { }
     void UseDoor(int id, bool open);
     void Dropped(int number, DroppedThing thing);
     void Undropped(int number);

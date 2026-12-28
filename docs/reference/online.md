@@ -16,6 +16,7 @@ Everyone sees the [pets](pets.md) of all players walk and fight.
 - A push (`Msg.Push`) is decided in the game of whoever strikes, and carried out by whoever moves the creature. With `/shield` the friend's game works out each blow and sends the warrior their half (`AidKind.ShieldBlow`).
 - Whether a creature attacks on sight depends on each player's own level and faction.
 - Quests run on the server. Whoever talks or trades gets the answer window, the reward and the faction changes, and others nearby hear the talk. Creatures that a quest calls are there for everyone.
+- Several players can bring the items of one quest [together](quests.md#giving-and-multiquesting). Everyone sees what a creature holds.
 - Something lying on the ground is there once. The first to reach for it gets it. This also goes for what players [drop](ground-items.md).
 - A creature lets go when its foe dies, feigns death, leaves the zone or logs out.
 

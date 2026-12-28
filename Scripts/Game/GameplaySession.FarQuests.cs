@@ -149,6 +149,9 @@ public partial class GameplaySession
                 Journal.Refresh();
                 WorldChanged?.Invoke();
                 break;
+            case Deed.Keep:
+                for (int n = r.ReadByte(); n > 0; n--) _kept.Add(r.ReadInt32());
+                break;
             case Deed.Done: EndTalk(r.ReadBoolean()); break;
         }
     }

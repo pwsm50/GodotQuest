@@ -250,6 +250,7 @@ public partial class GameplaySession : Node
         InitializeParties();
         yield return "groups";
         AddChild(LootPanel);
+        AddGiving();
         LootPanel.Away = corpse => (_world.Player?.GlobalPosition ?? Vector3.Zero).DistanceTo(new(corpse.X, corpse.Y, corpse.Z));
         LootPanel.MarkedBody = () => Actors.MarkedCorpse;
         LootPanel.MarkBody = Actors.MarkCorpse;
@@ -1126,6 +1127,7 @@ public partial class GameplaySession : Node
                 (InspectPanel.Visible,InspectPanel.Layer,InspectPanel.Hide),
                 (Reading.Visible,Reading.Layer,Reading.Hide),
                 (Trading?.Visible==true,25,LeaveTrade),
+                (Giving.Visible,Giving.Layer,CancelGiving),
                 (Market?.Visible==true,24,()=>Market?.Close()),
                 (Bank.Visible,Bank.Layer,CloseBank),
                 (LootPanel.Visible,LootPanel.Layer,LootPanel.Close),
@@ -1325,6 +1327,7 @@ public partial class GameplaySession : Node
         TickFollowing(step);
         TickCorpseView(step);
         TickSocial(step);
+        TickGiving();
         TickPersona(step);
         TickWorldSpells(step);
         ShowBlindness();

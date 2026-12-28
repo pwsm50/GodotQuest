@@ -21,7 +21,7 @@ Also agreed earlier and still true:
 - Talk and turn-ins use sneak + right-click and clickable chat links. No typed keywords.
 - A turn-in always asks for a confirm click. Wrong items are never taken.
 - Class quests (SoulFire, epics) are class-locked. Kill quests are open to all classes.
-- No multiquesting. The mod is single player friendly: tune fights for one player, not a raid.
+- ~~No multiquesting.~~ It [exists since 2026-12-28](quests.md#giving-and-multiquesting). The mod is single player friendly: tune fights for one player, not a raid.
 - Quest mobs respawn in minutes with a placeholder, not hours or days.
 - Tradeskills reuse vanilla blocks (crafting table, furnace, smoker, campfire, anvil).
 - Timed steps, triggers (a turn-in spawns the next named mob), and named-mob camps are in.
@@ -166,7 +166,7 @@ and villagers, the way bosses and the Stable Master do.
 | 7 | Quest mob spawns | Minutes, not days. A named quest mob respawns in 15 to 45 minutes with a placeholder |
 | 8 | Classes | Kill quests are open to all classes. SoulFire and the epics check class (`classes` list on the quest) |
 | 9 | Tradeskills | Reuse vanilla blocks. A combine is a recipe with custom items, or a quest step that consumes ingredients at an NPC. No new tradeskill system |
-| 10 | Multiquesting | No. Single player |
+| 10 | Multiquesting | Yes, since 2026-12-28 |
 | 11 | Triggers | A turn-in or a step can spawn the next named mob nearby, start a fight, or change an NPC's dialogue. Add a "spawn on quest step" path that reuses the boss spawn code |
 | 12 | Group or solo | Solo friendly. Tune fights for one player of the right level, not a raid. Save "war event" style quests for later |
 | 13 | Timed fail steps | A step can have a timer. When time runs out the step fails (Guard Willia runs away). The journal shows the failed quest and the player can retry |
@@ -358,7 +358,7 @@ class a taste before the epics.
 One epic per class. Decided: use the real EQ names, models and effects.
 - 4 to 6 steps each, 2 to 3 rare named camps, one trigger fight, one final named.
 - Rewards with a defining click or worn effect (Cleric rez, Rogue haste, Paladin Complete Heal, Shaman slow).
-- No faction grinding. No multiquests. No raid sizes.
+- No faction grinding. No raid sizes.
 - Tradeskill steps become vanilla recipe combines or NPC gives.
 - Rewards are class-locked, LORE, and shown in the character sheet.
 

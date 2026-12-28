@@ -110,7 +110,7 @@ public partial class CharacterSheetUI
                 button.AcceptEvent();
                 if(cell.Stack is {Slots.Length:>0} container) ToggleBag(container);
                 else if(_character.Inventory.InVault(cell.Bag)) Notice?.Invoke("Take it out of the bank first.");
-                else if(!_character.Inventory.InOffer(cell.Bag)) Use(ItemUse.Carried(_character.Inventory,cell.Bag,cell.Index));
+                else if(!_character.Inventory.OnTable(cell.Bag)) Use(ItemUse.Carried(_character.Inventory,cell.Bag,cell.Index));
             }
         };
         HoverCard.Attach(button,()=>Describe(cell));
@@ -139,7 +139,14 @@ public partial class CharacterSheetUI
     {
         if(_carried is not {} held) return;
         int free=Array.IndexOf(into.Slots,null);
-        if(free>=0 && held.Slot(into,free,_carriedCount)) { AfterMove(); return; }
+        if(into==_character.Inventory.Handing)
+        {
+            // One piece for each place: as many as the player took from the stack, and one of a whole stack.
+            int given=0;
+            for(;free>=0 && given<Math.Max(1,_carriedCount) && held.Slot(into,free,1);free=Array.IndexOf(into.Slots,null)) given++;
+            if(given>0) { AfterMove(); return; }
+        }
+        else if(free>=0 && held.Slot(into,free,_carriedCount)) { AfterMove(); return; }
         Notice?.Invoke(free<0 ? "There is no free place." : Refusal(held,into));
         PutBack();
     }
@@ -186,7 +193,7 @@ public partial class CharacterSheetUI
             (to,dest,count)=>from.Slots[i]==stack && (to==from && dest==i ||
                 (count>0 && count<stack.Count ? _character.Inventory.Split(from,i,to,dest,count) : _character.Inventory.Move(from,i,to,dest))),
             (slot,count)=>{
-                if(from.Slots[i]!=stack || _character.Inventory.InOffer(from) || ItemDatabase.Get(stack.Id) is not {} item) return NotThere;
+                if(from.Slots[i]!=stack || _character.Inventory.OnTable(from) || ItemDatabase.Get(stack.Id) is not {} item) return NotThere;
                 if(_character.CannotEquip(item,slot) is {} reason) return reason;
                 var old=_character.GetEquippedItem(slot);
                 if(old is {IsNoDrop:true} && _character.Inventory.LeavesOwner(from)) return $"{old.Name} is No Drop and cannot be shared.";
@@ -206,7 +213,7 @@ public partial class CharacterSheetUI
             },
             (count,really)=>{
                 var pack=_character.Inventory;
-                if(from.Slots[i]!=stack || !pack.Holds(from) || pack.InOffer(from) || pack.InVault(from) || pack.IsLocked(from,i)) return null;
+                if(from.Slots[i]!=stack || !pack.Holds(from) || pack.OnTable(from) || pack.InVault(from) || pack.IsLocked(from,i)) return null;
                 bool part=count>0 && count<stack.Count;
                 if(really && part) stack.Count-=count;
                 else if(really) from.Slots[i]=null;
@@ -356,7 +363,7 @@ public partial class CharacterSheetUI
             return true;
         }
         // Dropping on another piece for the same slot trades places.
-        if(!Inventory.Takes(to,worn.Id) || _character.Inventory.InOffer(to) || worn.IsNoDrop && _character.Inventory.LeavesOwner(to) || held.Count>(ItemDatabase.Get(held.Id)?.StackLimit??1) || !_character.Equip(held.Id,slot,held.Count,held.Used)) return false;
+        if(!Inventory.Takes(to,worn.Id) || _character.Inventory.OnTable(to) || worn.IsNoDrop && _character.Inventory.LeavesOwner(to) || held.Count>(ItemDatabase.Get(held.Id)?.StackLimit??1) || !_character.Equip(held.Id,slot,held.Count,held.Used)) return false;
         to.Slots[dest]=new(){Id=worn.Id,Count=all,Used=used};
         return true;
     }

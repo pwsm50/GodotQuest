@@ -1,5 +1,12 @@
 # EverQuest changelog
 
+## Unreleased — Give anything to anyone, and multiquesting
+
+- Click any creature with an item, also a No Drop one: a window with four places, coins, Give and Cancel opens. What the creature has no use for goes straight back into your inventory.
+- A creature keeps what one of its quests still needs. Anyone can bring the rest, and whoever completes the set gets the reward.
+- Small pictures under a creature's name show what it holds.
+- Game and server have to update together. See [quests](docs/reference/quests.md#giving-and-multiquesting).
+
 ## Unreleased — Shadows from fires and lamps
 
 - Fires, lamps, torches and lightstones can throw shadows, also those of other players. Only the nearest few do, and they fade in and out.
