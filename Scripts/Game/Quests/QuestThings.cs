@@ -194,6 +194,7 @@ internal sealed class NpcThing(QuestEngine engine, Life life) : BodyThing(engine
 internal sealed class ClientThing(QuestEngine engine) : BodyThing(engine)
 {
     internal const int PlayerId = 1;
+    private const int FirstBag = 22, Quintessence = 29165;
     protected override string Kind => "Client";
     protected override EqPlace Place => World.PlayerPlace;
 
@@ -228,7 +229,9 @@ internal sealed class ClientThing(QuestEngine engine) : BodyThing(engine)
             // Nobody here has to learn a language.
             case "GetLanguageSkill": return Of(100);
             case "SetSkill": return Done;
-            case "GetFeigned" or "IsSitting" or "GetAppearance": return command == "GetAppearance" ? Of(0) : Of(false);
+            // The Seer in the Plane of Knowledge would speak only to those who sit.
+            case "IsSitting": return Of(true);
+            case "GetFeigned" or "GetAppearance": return command == "GetAppearance" ? Of(0) : Of(false);
             case "IsEngaged": return Of(false);
             case "GetGroup": return World.Companions > 0 ? Engine.Wrap(new PartyThing(Engine)) : Engine.Nobody;
             case "GetRaid": return Engine.Nobody;
@@ -258,7 +261,13 @@ internal sealed class ClientThing(QuestEngine engine) : BodyThing(engine)
             case "AddEXPPercent": Engine.Gave(); World.AddExperiencePercent(a.Int(0), a.Int(1, 1)); return Done;
 
             case "HasItem": return Of(World.Has(a.Int(0)));
-            case "GetItemIDAt": return Of(0);
+            case "GetItemIDAt": return Of(a.Int(0) switch
+            {
+                0 => Engine.InHand,
+                // One script goes through the bags by itself, for the Quintessence of Elements.
+                FirstBag => World.Has(Quintessence) ? Quintessence : 0,
+                _ => 0,
+            });
             case "FindOnCursor": return Of(false);
             case "NukeItem": return Of(acts && World.Take(a.Int(0)) ? 1 : 0);
             case "RemoveItem": if (acts) World.Take(a.Int(0)); return Done;

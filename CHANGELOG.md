@@ -1,5 +1,13 @@
 # EverQuest changelog
 
+## Unreleased — Flags for the Planes of Power
+
+- Portals to the higher planes ask for the flag or level that EverQuest asked for. `/flags` shows what is open and what is missing. In Debug Mode `/flags all` gives every flag.
+- Quest creatures now notice what you carry. Until now a script that asked whether you had an item always heard no.
+- 190 creatures ran the script of a namesake and now run their own.
+- Server and players have to update together.
+- See [planar flags](docs/reference/planar-flags.md).
+
 ## Unreleased — Melee, bows and disciplines
 
 - You dodge, parry, block and riposte attacks from the front, as far as your class and level know how.

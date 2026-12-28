@@ -54,7 +54,7 @@ public partial class GameplaySession
     private void AskServer(Talk talk, Msg kind, Action<BinaryWriter> body)
     {
         // One answer at a time. The first is on its way.
-        if (_talk != null) return;
+        if (_talk != null || _afterDoor != null) return;
         _talk = talk;
         Listen(talk.Npc);
         TellQuests(kind, w => { w.Write(talk.Npc.Number); body(w); });
@@ -70,6 +70,7 @@ public partial class GameplaySession
         }
         _talk = null;
         _listening = null;
+        _afterDoor = null;
     }
 
     private void ForgetThings()
@@ -151,6 +152,12 @@ public partial class GameplaySession
 
     private void EndTalk(bool taken)
     {
+        if (_afterDoor is { } then)
+        {
+            _afterDoor = null;
+            then();
+            return;
+        }
         _listening = null;
         if (_talk is not { } talk) return;
         _talk = null;

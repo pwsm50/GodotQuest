@@ -34,6 +34,7 @@ EverQuest's quests through Planes of Power run from their original server script
 
 A second engine rehearses. It runs a creature's script against a pretend world to learn which words it answers and what it takes from you now. Nothing changes in the real game.
 
+- A creature whose name has a mark in the server's data, such as `#Guard_Sylus`, runs the script of that exact name, or none. `Data/_scripts.json` lists the 190 whose plain name would lead elsewhere.
 - Scripts name creatures by TAKP number. Greater Faydark uses ProjectEQ's numbers, so its creatures are matched by name.
 - Script positions are server coordinates. Script headings run to 256 and player headings to 512.
 - A creature that a script removes for good comes back after an hour. This stands in for a server restart.

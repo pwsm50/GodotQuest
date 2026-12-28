@@ -453,15 +453,34 @@ public partial class GameplaySession
     internal List<GroundThing> GroundForTest => _questWorld.Ground.ToList();
     internal Vector3 PlaceForTest(GroundThing thing) => _ground.PlaceOf(thing) ?? Vector3.Zero;
 
+    /// <summary>The zone has a script for the player, which may care about doors.</summary>
+    private bool IsQuestDoor => Quests != null && QuestScripts.Exists(_world.ZoneCode + "/player");
+    /// <summary>What waits until the server's script has seen the player at a door or on the way out.</summary>
+    private Action? _afterDoor;
+
     /// <summary>Some doors open others or need more than a key.</summary>
-    private void ClickQuestDoor(int door)
+    /// <param name="then">Happens after the script.</param>
+    private void AskQuestDoor(int door, Action? then = null) => AskQuests(Msg.QuestDoor, door, () => FireDoor(door), then);
+
+    /// <summary>Leaving for a plane by a zone line can give the flag for it.</summary>
+    private void AskQuestLeave(int zone, Action then) => AskQuests(Msg.QuestLeave, zone, () => FireLeave(zone), then);
+
+    private void AskQuests(Msg kind, int number, Action fire, Action? then)
     {
-        if (Quests == null) return;
-        if (IsShared) { TellQuests(Msg.QuestDoor, w => w.Write(door)); return; }
-        Quests.Later(() => FireDoor(door));
+        if (!IsQuestDoor) { then?.Invoke(); return; }
+        if (!IsShared)
+        {
+            Quests!.Later(() => { fire(); then?.Invoke(); });
+            return;
+        }
+        // One answer at a time. The first is on its way.
+        if (_talk != null || _afterDoor != null) return;
+        _afterDoor = then ?? (() => { });
+        TellQuests(kind, w => w.Write(number));
     }
 
-    private void FireDoor(int door) => Quests!.FirePlayer("click_door", e => e["door"] = Quests.Wrap(new DoorThing(Quests, door)));
+    private void FireDoor(int door) => Quests!.ClickDoor(door);
+    private void FireLeave(int zone) => Quests!.FirePlayer("zone", e => e["zone_id"] = zone);
 
     /// <summary>The player says something out loud, and creatures that watch a place may hear it.</summary>
     private void SayNearQuests(string words)

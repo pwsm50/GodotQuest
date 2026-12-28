@@ -75,6 +75,7 @@ internal sealed partial class QuestEngine
     /// <summary>What it would trade for right now. Standing, level, race and class decide, as in the script.</summary>
     internal List<Exchange> Exchanges(SpawnedNpc npc, RehearsalWorld stage)
     {
+        LifeOf(npc);
         _asked.Clear();
         _granted = null;
         stage.Clear();
@@ -99,6 +100,7 @@ internal sealed partial class QuestEngine
     /// <summary>What it would answer to these words. Empty when it would say nothing.</summary>
     internal string Answer(SpawnedNpc npc, string words, RehearsalWorld stage)
     {
+        LifeOf(npc);
         stage.Clear();
         _patterns.Clear();
         WouldAct = false;

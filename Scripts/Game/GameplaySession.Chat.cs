@@ -234,6 +234,7 @@ public partial class GameplaySession
                 case "/map": _world.Hud.ToggleWorldMap(); break;
                 case "/journal": Journal.Toggle(); break;
                 case "/aa": case "/alternateadv": Alternate.Toggle(); break;
+                case "/flags": ShowFlags(arg); break;
                 case "/loc": case "/location":
                     var pos=_world.Player?.GlobalPosition ?? Vector3.Zero;
                     Info(_world.Meta.ZoneName+" · "+(Loc(pos) is {} loc ? $"Y X Z  {loc[0]:F1}, {loc[1]:F1}, {loc[2]:F1}" : $"World XYZ  {pos.X:F1}, {pos.Y:F1}, {pos.Z:F1}"));
