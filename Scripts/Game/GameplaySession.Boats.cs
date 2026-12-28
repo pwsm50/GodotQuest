@@ -302,7 +302,6 @@ public partial class GameplaySession
         if (ship.Small != null) { ShowMessage($"Right-click the boat or press {ShipKey} to take control of it.", 6.0); return; }
         string text = $"You are aboard {ship.Def.Name}." + (ship.Stop != null ? $" It sails in {Clock12(Math.Max(0, ship.Stop.Go - ship.Into))}." : "") + " " + Course(ship);
         ShowMessage(text, 6.0);
-        Say(ChatKind.System, text);
         if (!ship.Def.StaysInZone) ZoneAhead?.Invoke(ship.Def.After(ship.Leg).Zone);
     }
 
@@ -313,7 +312,6 @@ public partial class GameplaySession
         string text = ship.Stop != null ? $"{ship.Def.Name} has reached {Sailings.Describe(ship.Leg, ship.Stop)}. It sails on in {Clock12(Math.Max(0, ship.Stop.Go - ship.Into))}.{(ship.Stop.Pier != null ? $" Press {ShipKey} to step ashore." : "")}"
             : $"{ship.Def.Name} is under way. {Course(ship)}";
         ShowMessage(text, 6.0);
-        Say(ChatKind.System, text);
     }
 
     /// <summary>Tells whoever comes to a pier about the ship there, or about the next one.</summary>

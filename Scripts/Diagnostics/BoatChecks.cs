@@ -180,8 +180,11 @@ internal static partial class BoatChecks
             SetTime(ship.Def, ship.Leg, Math.Max(stop.Arrive + .5, stop.Go - 3));
             await Steps(tree, 3);
             if (stop.Pier == null) player.TeleportTo(pier + Vector3.Up * 2f);
+            int Welcomes() => game.Chat.Texts.Count(t => t.Contains($"You are aboard {ship.Def.Name}."));
+            int before = Welcomes();
             Check(game.Board(ship) && ships.Carrier == ship, $"{name}: a click leads aboard");
             await Steps(tree, 40);
+            Check(Welcomes() == before + 1, $"{name}: the ship greets once ({Welcomes() - before})");
             Vector3 deck = ship.Place.AffineInverse() * player.GlobalPosition, from = player.GlobalPosition;
             Check(ships.Carrier == ship && player.IsGrounded, $"{name}: stands on deck at {deck / world.Meta.UnitScale * 10f:0.0}");
             if (capture != null) await Picture(world, capture, $"boat-{zone}-{ship.Def.Name}-deck", ship, null);
@@ -352,6 +355,7 @@ internal static partial class BoatChecks
         game.UseNearestDoor();
         await wait(.5);
         check(game.Ferries.Carrier == ship, $"the key leads aboard {boat.Name} on a server");
+        check(game.Chat.Texts.Count(t => t.Contains($"You are aboard {boat.Name}.")) == 1, "and the ship greets once");
         check(await friend.EnterAsync(character, leg.Zone, look, Beside(1f)) == null, "the friend comes to the same zone");
         await Share(1f, "at the pier");
         game.ChatInput("/bot hold");

@@ -48,10 +48,9 @@ public partial class GameplaySession
         Place(npc, next with { Y = npc.Swimming ? MathF.Max(at.Y, floor) : floor });
     }
 
-    private void ShowRaidShout(CombatMob mob, string text)
+    internal void ShowRaidShout(CombatMob mob, string text)
     {
         Say(ChatKind.Shout, $"{mob.Name} shouts, '{text}'");
-        ShowMessage($"{mob.Name} shouts, '{text}'", 5.0);
     }
 
     /// <summary>Raid bosses are known by their type, so the spawn data needs no mark for them.</summary>
