@@ -302,6 +302,23 @@ public abstract partial class CampCheckApp : Node3D
                 catch (Exception e) { GD.Print("FACTION failed "+e); Leave(1); }
                 return;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_MOUNTS_ONLY") is { Length: > 0 } stable)
+            {
+                try
+                {
+                    CampCheck.Game.Content.Expansions.Set(CampCheck.Game.Content.Expansions.PlanesOfPower);
+                    bool passed = MountChecks.RunRules();
+                    string pasture = stable == "1" ? "gfaydark" : stable;
+                    await StartWorldAsync(opts,false,CreateDefaultDraft(),pasture,null,"Mount checks");
+                    if (_session?.Gameplay is not {} rider) { Leave(1); return; }
+                    await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
+                    bool seen = !DisplayServer.GetName().Equals("headless",StringComparison.OrdinalIgnoreCase);
+                    passed &= await MountChecks.RunZone(rider,_session,seen ? name => CaptureAsync("mounts-"+name) : null);
+                    Leave(passed ? 0 : 1);
+                }
+                catch (Exception e) { GD.Print("MOUNTS failed "+e); Leave(1); }
+                return;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_TIME_ONLY") != "")
             {
                 try { Leave(TimeChecks.Run() ? 0 : 1); }

@@ -39,6 +39,8 @@ public enum AvatarAnimState
     InstrumentBrass = 27,
     /// <summary>Treading water.</summary>
     SwimIdle = 28,
+    /// <summary>Astride a mount.</summary>
+    Ride = 29,
 }
 
 /// <summary>Legacy name kept for callers that still use MobClipKind; same values as AvatarAnimState.</summary>
@@ -445,6 +447,7 @@ public sealed class NearMobTemplate
         AvatarAnimState.Climb => new[] { "l07" },
         AvatarAnimState.Jump => new[] { "l03", "l04" },
         AvatarAnimState.Fall => new[] { "l05" },
+        AvatarAnimState.Ride => new[] { "p09" },
         AvatarAnimState.InstrumentPercussion => new[] { "t01" },
         AvatarAnimState.InstrumentStrings => new[] { "t02" },
         AvatarAnimState.InstrumentBrass => new[] { "t03" },
@@ -508,8 +511,8 @@ public sealed class NearMobTemplate
         length = 0;
         string[] available = player.GetAnimationList();
         if (available.Length == 0) return null;
-        // Ignore zero-length clips: the mod's picker treats duration <= 1e-4 as unusable.
-        string[] usable = available.Where(n => (player.GetAnimation(n)?.Length ?? 0.0) > 1e-4).ToArray();
+        // Ignore zero-length clips: the mod's picker treats duration <= 1e-4 as unusable. The seat in the saddle is a single pose.
+        string[] usable = available.Where(n => state == AvatarAnimState.Ride || (player.GetAnimation(n)?.Length ?? 0.0) > 1e-4).ToArray();
         if (usable.Length == 0) return null;
         string? chosen = ChooseClip(usable, state);
         if (chosen == null) return null;
