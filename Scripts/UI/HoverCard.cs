@@ -20,6 +20,9 @@ internal sealed partial class HoverCard : CanvasLayer
     /// <summary>Takes the link to an item that the player clicks while holding Alt.</summary>
     internal static Action<string>? Linked { get; set; }
 
+    /// <summary>Takes the item that the player right-clicks, to open it in a window of its own.</summary>
+    internal static Action<ItemSight>? Opened { get; set; }
+
     private HoverCard()
     {
         Name = NodeName;
@@ -41,6 +44,18 @@ internal sealed partial class HoverCard : CanvasLayer
             {
                 over.AcceptEvent();
                 Linked(main.Link);
+                return;
+            }
+            if (input is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Right } right && Opened != null)
+            {
+                // A click elsewhere in the window can have taken the description away already.
+                var made = cards();
+                var sight = made.FirstOrDefault()?.Sight;
+                foreach (var card in made) card.Free();
+                if (sight == null || sight.NeedsShift && !right.ShiftPressed) return;
+                over.AcceptEvent();
+                Hide(over);
+                Opened(sight);
                 return;
             }
             if (input is InputEventMouseMotion motion && Of(over) is { } shown && shown._over == over) shown.Follow(over.GetGlobalTransform() * motion.Position);
@@ -121,16 +136,20 @@ internal sealed partial class Card : Panel
     /// <summary>What stands for the item in chat, or nothing.</summary>
     internal string Link { get; init; } = "";
 
+    /// <summary>The item to open in a window with a right-click. Null when a right-click there does something else.</summary>
+    internal ItemSight? Sight { get; set; }
+
     /// <summary>Everything on the card, line by line.</summary>
     internal string TextForTest => string.Join("\n", GetChildren().OfType<Label>().Select(l => l.Text));
 
-    internal Card(string icon, int tone, string title, string about, int wide = 336, string corner = "")
+    /// <param name="room">Space to leave free in the upper right corner.</param>
+    internal Card(string icon, int tone, string title, string about, int wide = 336, string corner = "", int room = 0)
     {
         _wide = wide;
         MouseFilter = MouseFilterEnum.Ignore;
         AddThemeStyleboxOverride("panel", Style("10121af8", "806a40", 9, 1));
         Icon(this, icon, Side, _y, IconSide, tone);
-        int x = Side + IconSide + 10, room = wide - x - Side, y = _y - 3, tag = 0;
+        int x = Side + IconSide + 10, across = wide - x - Side - room, y = _y - 3, tag = 0;
         if (corner != "")
         {
             tag = Width(corner, true) + 14;
@@ -138,8 +157,8 @@ internal sealed partial class Card : Panel
             Txt(box, corner, 0, 0, tag, LineHigh, 15, Gold, align: Center, bold: true);
             tag += 6;
         }
-        y += Wrapped(title, x, y, room - tag, 20, Gold, serif: true);
-        if (about != "") y += Wrapped(about, x, y, room, 15, "cec4b3");
+        y += Wrapped(title, x, y, across - tag, 20, Gold, serif: true);
+        if (about != "") y += Wrapped(about, x, y, across, 15, "cec4b3");
         _y = Math.Max(_y + IconSide, y) + 6;
         Fit();
     }

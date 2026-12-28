@@ -31,7 +31,13 @@ public partial class GameplaySession
         Chat.CardsOf = id => ItemDatabase.Get(id) is { } item ? ItemCards.For(Character, item) : [];
         Action<string> link = Chat.Insert;
         HoverCard.Linked = link;
-        TreeExiting += () => { if (HoverCard.Linked == link) HoverCard.Linked = null; };
+        Action<ItemSight> open = sight => ItemPanels.Open(sight);
+        HoverCard.Opened = open;
+        TreeExiting += () =>
+        {
+            if (HoverCard.Linked == link) HoverCard.Linked = null;
+            if (HoverCard.Opened == open) HoverCard.Opened = null;
+        };
     }
 
     private void AskToJoin(string room, bool back) => Online?.Tell(Msg.RoomJoin, w => { w.Write(ChatRooms.NameOf(room)); w.Write(ChatRooms.PasswordOf(room)); w.Write(back); });

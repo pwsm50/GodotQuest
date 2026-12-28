@@ -167,8 +167,16 @@ internal partial class ChatUI : CanvasLayer
             BbcodeEnabled=false, ContextMenuEnabled=false, MouseFilter=Control.MouseFilterEnum.Pass },10,33,420,140);
         p.Feed.AddThemeConstantOverride("line_separation",2);
         p.Feed.MetaUnderlined=false;
-        p.Feed.MetaHoverStarted += meta => { if (CardsOf?.Invoke(meta.AsString()) is { } cards) HoverCard.Show(p.Feed,cards); };
-        p.Feed.MetaHoverEnded += _ => HoverCard.Hide(p.Feed);
+        ItemSight? link=null;
+        p.Feed.MetaHoverStarted += meta => { if (CardsOf?.Invoke(meta.AsString()) is { } cards) { link=cards.FirstOrDefault()?.Sight; HoverCard.Show(p.Feed,cards); } };
+        p.Feed.MetaHoverEnded += _ => { link=null; HoverCard.Hide(p.Feed); };
+        p.Feed.GuiInput += e =>
+        {
+            if (link==null || e is not InputEventMouseButton {Pressed:true,ButtonIndex:MouseButton.Right}) return;
+            p.Feed.AcceptEvent();
+            HoverCard.Hide(p.Feed);
+            HoverCard.Opened?.Invoke(link);
+        };
         p.Channel = Btn(panel,d.Send==ChatKind.Channel ? d.Room : d.Send.ToString(),10,0,68,29,()=>Menu(p,true),true,13);
         p.Input = At(panel,new LineEdit { MaxLength=500, PlaceholderText=$"{KeyBindings.Name(GameAction.Chat)} to chat  ·  /help" },84,0,300,29);
         Field(p.Input);

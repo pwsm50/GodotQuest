@@ -118,9 +118,9 @@ internal static class HoverChecks
         root.Slots[2]!.Used = 2;
         root.Slots[3]!.Slots[0] = new() { Id = "bone_chip", Count = 4 };
         await Frames();
-        Check(Text(sheet.CellForTest(0)).Contains("Right-click to scribe") && Text(sheet.CellForTest(0)).Contains("Target"), "a scroll tells what its spell does");
+        Check(Text(sheet.CellForTest(0)).Contains("Right-click to inspect") && Text(sheet.CellForTest(0)).Contains("Target"), "a scroll tells what its spell does");
         await capture("hover-scroll");
-        Check(Text(sheet.CellForTest(1)).Contains("Right-click to eat"), "food is eaten");
+        Check(Text(sheet.CellForTest(1)).Contains("Lasts"), "food tells how long it lasts");
         Check(Text(sheet.CellForTest(2)).Contains($"{wand.Click!.Charges - 2} of {wand.Click.Charges}"), "a used wand tells its charges");
         Check(Text(sheet.CellForTest(3)).Contains("×4") && Text(sheet.CellForTest(3)).Contains("slots"), "a bag tells what it holds");
         Over(sheet.CellForTest(3));

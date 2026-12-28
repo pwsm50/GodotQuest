@@ -1,5 +1,11 @@
 # EverQuest changelog
 
+## Unreleased — Items in their own windows
+
+- Right-click an item anywhere, also a link in the chat, to open a window with all about it. Open as many as you like.
+- Your own items have a button there to use, read, scribe, eat or drink them. A right-click no longer does that at once. Hotbars work as before.
+- Bags still open with a right-click. Shift and a right-click show what the bag itself is.
+
 ## Unreleased — Shadows from fires and lamps
 
 - Fires, lamps, torches and lightstones can throw shadows, also those of other players. Only the nearest few do, and they fade in and out.

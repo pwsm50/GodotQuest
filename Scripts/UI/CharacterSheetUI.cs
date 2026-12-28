@@ -160,8 +160,13 @@ public partial class CharacterSheetUI : CanvasLayer
             _worn[slot] = (null, Icon(b, icon, 0, 0, 108, tone));
             Txt(p, ItemDatabase.SlotDisplayName(slot).ToUpperInvariant(), x - 17, y + 110, 142, 34, 17, Muted, align: Center, space: 2);
             _wornCounts[slot] = new StackBadge(b, 108);
-            HoverCard.Attach(b, () => !IsCarrying && _character.GetEquippedItem(slot) is { } item
-                ? ItemCards.For(_character, item, new InventoryItem { Id = item.Id, Count = _character.EquippedCount(slot), Used = _character.EquippedUsed(slot) }, compare: false) : []);
+            HoverCard.Attach(b, () =>
+            {
+                if (IsCarrying || _character.GetEquippedItem(slot) is not { } item) return [];
+                var cards = ItemCards.For(_character, item, new InventoryItem { Id = item.Id, Count = _character.EquippedCount(slot), Used = _character.EquippedUsed(slot) }, compare: false);
+                cards[0].Sight = cards[0].Sight! with { Mine = true, Worn = slot };
+                return cards;
+            });
             if (slot == EquipSlot.Head) AddHelmetLight(p, x + 108, y + 54);
             BindGear(b, slot);
         }

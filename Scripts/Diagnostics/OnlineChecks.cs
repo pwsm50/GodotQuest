@@ -409,6 +409,7 @@ internal static class OnlineChecks
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "hover")
             {
                 await HoverChecks.Run(game, Check, name => Picture(name, .2));
+                await ItemWindowChecks.Run(game, Check, name => Picture(name, .2));
                 return failures == 0;
             }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "drops")

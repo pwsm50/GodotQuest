@@ -105,15 +105,17 @@ public partial class CharacterSheetUI
         amount.AddThemeConstantOverride("outline_size",5);
         cell=new(button,amount,bag,i,height);
         button.GuiInput+=e=>{
-            if(e is InputEventMouseButton {Pressed:true,ButtonIndex:MouseButton.Right} && TakesRightClick(cell))
-            {
-                button.AcceptEvent();
-                if(cell.Stack is {Slots.Length:>0} container) ToggleBag(container);
-                else if(_character.Inventory.InVault(cell.Bag)) Notice?.Invoke("Take it out of the bank first.");
-                else if(!_character.Inventory.InOffer(cell.Bag)) Use(ItemUse.Carried(_character.Inventory,cell.Bag,cell.Index));
-            }
+            if(e is not InputEventMouseButton {Pressed:true,ButtonIndex:MouseButton.Right,ShiftPressed:false}) return;
+            if(cell.Stack is {Slots.Length:>0} container) { button.AcceptEvent(); ToggleBag(container); }
+            // One that tells about the item on the pointer. Any other opens its window, which HoverCard does.
+            else if(IsCarrying && ItemUse.Carried(_character.Inventory,cell.Bag,cell.Index) is {} use) { button.AcceptEvent(); Use(use); }
         };
-        HoverCard.Attach(button,()=>Describe(cell));
+        HoverCard.Attach(button,()=>{
+            bool opens=cell.Stack is {Slots.Length:>0};
+            var cards=Describe(cell,opens ? "open" : "inspect");
+            if(cards.Length>0) cards[0].Sight=cards[0].Sight! with {Mine=true,NeedsShift=opens};
+            return cards;
+        });
         ItemDrag.Source(button,()=>Pick(cell),item=>{
             HideItem();
             Drop(item,cell,Input.IsKeyPressed(Key.Shift)?1:0);
@@ -121,7 +123,7 @@ public partial class CharacterSheetUI
         return cell;
     }
 
-    private Card[] Describe(ItemCell cell)=>!IsCarrying && cell.Stack is {} stack && ItemDatabase.Get(stack.Id) is {} item ? ItemCards.For(_character,item,stack) : [];
+    private Card[] Describe(ItemCell cell,string click="inspect")=>!IsCarrying && cell.Stack is {} stack && ItemDatabase.Get(stack.Id) is {} item ? ItemCards.For(_character,item,stack,click:click) : [];
 
     /// <summary>A slot that only shows something, with the same description as the player's own.</summary>
     internal ItemCell MakeView(Control parent,int x,int y,int height,Func<InventoryItem> bag,int i)
@@ -149,11 +151,11 @@ public partial class CharacterSheetUI
             $"{bound.Name} is No Drop and cannot be {(_character.Inventory.InOffer(to) ? "traded" : "shared")}."
         : !Inventory.Takes(to,item.Id) ? $"{ItemDatabase.Get(item.Id)!.Name} is too large for {ItemDatabase.Get(to.Id)!.Name}." : NotThere;
 
-    /// <summary>A right-click opens a bag and uses an item that casts something.</summary>
+    /// <summary>A right-click opens a bag, or the window of an item.</summary>
     internal static bool TakesRightClick(ItemCell cell)=>
-        cell.Stack is {} stack && (stack.Slots.Length>0 || ItemDatabase.Get(stack.Id)?.IsUsable==true);
+        cell.Stack is {} stack && (stack.Slots.Length>0 || ItemDatabase.Get(stack.Id)!=null);
 
-    private void Use(ItemUse? use)
+    internal void Use(ItemUse? use)
     {
         // What identifies another item needs that one under the pointer.
         if(use==null || IsCarrying && !Game.Combat.CombatEngine.Identifies(use.Item)) return;
@@ -334,7 +336,7 @@ public partial class CharacterSheetUI
     {
         button.Pressed+=()=>ClickGear(slot);
         button.GuiInput+=e=>{
-            if(e is not InputEventMouseButton {Pressed:true,ButtonIndex:MouseButton.Right} || ItemUse.Equipped(_character,slot) is not {} use) return;
+            if(e is not InputEventMouseButton {Pressed:true,ButtonIndex:MouseButton.Right} || !IsCarrying || ItemUse.Equipped(_character,slot) is not {} use) return;
             button.AcceptEvent();
             Use(use);
         };
@@ -433,7 +435,7 @@ public partial class CharacterSheetUI
             _carriedGear is {} slot && _character.GetEquippedItem(slot)?.Id!=_carried?.Id) LetGo();
         int extra=_character.Inventory.Waiting;
         _inventoryHint.Text=extra>0 ? $"{extra} items waiting for space" :
-            IsCarrying ? "Click a slot to put it there, or the ground to drop it  ·  Esc puts it back" : "Click or drag to move  ·  Shift-click equips  ·  Ctrl-click splits  ·  Right-click uses";
+            IsCarrying ? "Click a slot to put it there, or the ground to drop it  ·  Esc puts it back" : "Click or drag moves  ·  Shift-click equips  ·  Ctrl-click splits  ·  Right-click inspects";
         foreach(var cell in _cells) cell.Update(IsCarried(cell));
         foreach(var window in _bags.ToArray())
             if(_character.Inventory.Holds(window.Container)) window.UpdateCells();

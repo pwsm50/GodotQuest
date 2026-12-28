@@ -42,6 +42,7 @@ internal static class InventoryChecks
             Press(false);
         }
 
+        if(OS.GetEnvironment("CAMP_CHECK_INVENTORY_ONLY")=="windows") { await ItemWindowChecks.Run(game,Check,capture); return; }
         Task Helmets()=>HelmetChecks.Local(game,Check,Click,(from,to)=>Drag(Center(from),Center(to)),Frames,capture);
         if(OS.GetEnvironment("CAMP_CHECK_INVENTORY_ONLY")=="helmet") { await Helmets(); GD.Print("INV passed"); return; }
         var sheet=game.Sheet;
@@ -70,20 +71,21 @@ internal static class InventoryChecks
             field.EmitSignal(LineEdit.SignalName.TextSubmitted,text);
         }
 
-        // Right-click uses an item where it lies.
+        // The window of an item uses it where it lies.
+        void PressUse(Control c) { Click(c,MouseButton.Right); var window=game.ItemPanels.All[^1]; Click(window.UseForTest); window.Close(); }
         game.Character.Unequip(EquipSlot.Neck);
         inv.StoreAt(root,9,"prayer_beads");
         sheet.UpdateBag();
         game.Character.TakeDamage(game.Character.Hp/2);
         int hurt=game.Character.Hp;
-        Click(sheet.CellForTest(9),MouseButton.Right);
-        Check(!sheet.IsCarrying && game.Character.Hp>hurt && root.Slots[9]?.Used==1,"right-click in the bag uses an item and one of its charges");
+        PressUse(sheet.CellForTest(9));
+        Check(!sheet.IsCarrying && game.Character.Hp>hurt && root.Slots[9]?.Used==1,"the window of an item in the bag uses an item and one of its charges");
         for(int i=0;i<4;i++) game.Combat.Tick(.1f);
         await capture("item-charges");
         With(Key.Shift,()=>Click(sheet.CellForTest(9)));
         Check(game.Character.EquippedUsed(EquipSlot.Neck)==1 && root.Slots[9]==null,"Shift-click wears it with its charges");
-        Click(sheet.EquipmentButton(EquipSlot.Neck),MouseButton.Right);
-        Check(game.Character.EquippedUsed(EquipSlot.Neck)==2,"right-click on worn gear uses it too");
+        PressUse(sheet.EquipmentButton(EquipSlot.Neck));
+        Check(game.Character.EquippedUsed(EquipSlot.Neck)==2,"that of worn gear uses it too");
         With(Key.Shift,()=>Click(sheet.EquipmentButton(EquipSlot.Neck)));
         Check(root.Contents().Any(x=>x.Id=="prayer_beads" && x.Used==2),"and it goes back into the bag empty");
         root.Slots[Array.FindIndex(root.Slots,x=>x?.Id=="prayer_beads")]=null;
@@ -223,6 +225,7 @@ internal static class InventoryChecks
         var weapon=game.Character.GetEquippedItem(EquipSlot.MainHand)!;
         Click(sheet.EquipmentButton(EquipSlot.MainHand),MouseButton.Right);
         Check(game.Character.GetEquippedItem(EquipSlot.MainHand)==weapon,"right-click leaves gear on");
+        foreach(var open in game.ItemPanels.All) open.Close();
         Drag(Center(sheet.EquipmentButton(EquipSlot.MainHand)),Center(bag.CellForTest(2)));
         Check(game.Character.GetEquippedItem(EquipSlot.MainHand)==null && pouch.Slots[2]?.Id==weapon.Id,"drag gear off into a bag");
         Drag(Center(bag.CellForTest(2)),Center(sheet.EquipmentButton(EquipSlot.Head)));
@@ -278,6 +281,7 @@ internal static class InventoryChecks
         await BadgeChecks.Run(game,Check,Click,(from,to)=>Drag(Center(from),Center(to)),Frames,capture);
         await DropChecks.Local(game,Check,Click,(from,to)=>Drag(Center(from),to),to=>Motion(to),down=>Press(down),Frames,capture);
         await HoverChecks.Run(game,Check,capture);
+        await ItemWindowChecks.Run(game,Check,capture);
         GD.Print("INV passed");
     }
 }
