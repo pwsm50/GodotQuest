@@ -17,6 +17,8 @@ The pet window opens with the pet. It shows health, effects and foe, and has a b
 | `/pet health`, `target`, `leader` | It reports |
 | `/pet get lost` | Sends it away. A charmed creature turns on you |
 
+Drag a button from the pet window to a hotbar to give the order from there, with a click, its key or `/cast` and the slot's number. It lights up while the pet does it, and is dark without a pet. The slot stays for the next pet. A right-click clears it. Hotbars belong to each player's own game.
+
 An enchanter's animations take no orders except the last, until Animation Empathy teaches them: rank 1 follow and guard, rank 2 attack, rank 3 the rest.
 
 ## Spells for pets
@@ -43,9 +45,11 @@ The creatures of Call of Xuzl, Servant of Ro, Host of the Elements, Wake the Dea
 - Every creature keeps two lists of hate, one for the characters and one for their pets, and goes for whoever is highest. Pets taunt every six seconds.
 - When a pet dies, its foe turns to the owner. When the owner feigns death, the creature goes on with the pet.
 - Pets have the class, skills and spells of their counterparts in the TAKP data. Water pets backstab, fire pets cast, earth pets root, monk skeletons kick. Second blows, off-hand blows and bashes follow the rules for creatures.
+- What happens to your pet is shown over its head, not over yours, and only the pet flinches.
 - Pets heal 6 health every six seconds, and 30 from level 39. Below that level, sitting adds half.
 - Helpful spells reach a pet that is your target, your own or a friend's.
-- Pick up an item and click the pet to give it away. A weapon raises its hardest blow to twice the weapon's damage, at most 21 below level 10, and its proc works. A second weapon goes into the other hand. A pet takes eight items. They are lost with it.
+- **P** or **Items** in the pet window shows what your pet carries, with the weapon in each hand and its hardest blow.
+- Drop an item on that window, or on the pet, to give it away for good. A weapon raises its hardest blow to twice the weapon's damage, at most 21 below level 10, and its proc works. A second weapon goes into the other hand. A pet takes eight items. They are saved with the pet and lost with it. It takes no bags and no No Drop items.
 
 ## Charm
 
@@ -62,7 +66,8 @@ A charmed creature stays a creature of the server. Its health and effects are th
 - `PetState.cs`: one pet. `CombatEngine.Pets.cs`: hate, orders, blows, spells, charm, gifts. `CombatEngine.PetSpells.cs`: the spells above, decoy and familiar.
 - `PetSpells.json`: the seven spells above and the creatures of two of them, written by hand.
 - `GameplaySession.Pets.cs`: bodies and steps of this game's pets, `/pet`, and what others are told. `GameplaySession.FarPets.cs`: the pets of others.
-- `PetWindow.cs`: the window.
+- `PetWindow.cs`: the window. `ActionBarUI.Pets.cs`: its orders on a hotbar.
+- `PetInventoryWindow.cs`: what it carries. It shows the owner's own `PetState.Items`, so it needs nothing from a server.
 - Tests: `CAMP_CHECK_PETS_ONLY=rules`, `world` or `1` for both, and `CAMP_CHECK_ONLINE_ONLY=pets`.
 
 ## Estimates and differences

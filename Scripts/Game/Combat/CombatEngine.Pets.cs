@@ -30,6 +30,8 @@ public sealed partial class CombatEngine
     /// <summary>A pet begins to swing. The world shows it.</summary>
     internal event Action<PetState, CombatMob>? PetSwung;
     internal event Action<PetState>? PetHurt;
+    /// <summary>What becomes of an attack on the pet, like <see cref="CombatText"/>: damage, a miss, a resisted spell.</summary>
+    internal event Action<PetState, string, int>? PetText;
     /// <summary>A pet was killed, and leaves its body for a moment.</summary>
     internal event Action<PetState>? PetKilled;
     /// <summary>A creature pulls the pet to it. The world moves the pet.</summary>
@@ -478,7 +480,7 @@ public sealed partial class CombatEngine
     {
         int resist = pet.Creature?.Resist(spell.Resist) ?? pet.Profile.Resists.GetValueOrDefault(spell.Resist, BaseResist);
         int strength = SpellStrength(spell.Resist, resist, mob.Level, pet.Level, spell.ResistAdjust + resistAdjust, spell.IsDirectDamage, targetIsPlayer: false, spell.IsLifetap);
-        if (strength <= 0) return false;
+        if (strength <= 0) { PetText?.Invoke(pet, "Resist", 0); return false; }
         if (spell.OnOther != "") Message?.Invoke(pet.Name + spell.OnOther);
         int damage = 0;
         foreach (MobSpellEffect fx in spell.Effects)
@@ -507,9 +509,8 @@ public sealed partial class CombatEngine
             if (shield > 0) DamageMob(mob, shield, "damage shield", by: pet);
             if (!pet.IsAlive || pet != _pet) return;
         }
-        if (damage <= 0) { CombatText?.Invoke(null, "Absorbed", 0); return; }
-        CombatText?.Invoke(null, "Pet", -Math.Min(pet.Hp, damage));
-        DamageReceived?.Invoke(mob, damage);
+        if (damage <= 0) { PetText?.Invoke(pet, "Absorbed", 0); return; }
+        PetText?.Invoke(pet, "Damage", -Math.Min(pet.Hp, damage));
         if (pet.Creature is { } creature)
         {
             creature.Effects.RemoveAll(e => e.IsMez);
@@ -547,13 +548,14 @@ public sealed partial class CombatEngine
 
     // ------------------------------------------------------------------------------------------------ what it carries
 
-    private const int MostPetItems = 8;
+    internal const int MostPetItems = 8;
 
     /// <summary>Why the pet cannot take this, or null.</summary>
     internal string? WhyNotGive(ItemDef item)
     {
         if (_pet is not { IsAlive: true } pet) return "You do not have a pet.";
         if (item.IsNoDrop) return $"You cannot give {item.Name} away.";
+        if (item.BagSlots > 0) return $"{pet.Name} has no use for a bag.";
         if (pet.Creature != null) return $"{pet.Name} keeps to what it has.";
         return pet.Items.Count >= MostPetItems ? $"{pet.Name} cannot carry more." : null;
     }

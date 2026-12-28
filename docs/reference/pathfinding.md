@@ -10,7 +10,7 @@ How creatures get around walls, trees, fences and water. Code: `ZonePaths.cs` (f
 - **Drops.** A chase may jump down up to 40 m when the way around is longer. Patrols never do.
 - **Fish** find ways too, but only through water.
 - **Moving targets.** A chaser asks again when its target has moved about a meter, or an eighth of the distance when it is far away, at most three times a second.
-- **No way at all**, as to somebody on a lift: it goes as close as it can, then follows the steps of the player, and only then walks through what is in the way. It asks again after 0.6 seconds, later after up to 8.
+- **No way at all**: it takes a [lift](doors.md) if one leads to that height. Otherwise it goes as close as it can, then follows the steps of the player, and only then walks through what is in the way. It asks again after 0.6 seconds, later after up to 8.
 - **Patrols** follow EverQuest's own routes. Only where a leg leads through something solid do they walk around it. If the way around is longer than five times the leg plus 30 m, they stay on EverQuest's line. A route point inside a tree or a pillar counts as reached from beside it.
 - **Roamers** without a route pick a random place and turn back at walls. They look ahead before every 0.35 m.
 - **Unchanged:** creatures still stack, chase at the same speed, and give up only as [combat movement](combat-movement.md) says. Fleeing creatures run away from the player without a plan. Closed doors never stop a creature.

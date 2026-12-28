@@ -273,6 +273,11 @@ public abstract partial class CampCheckApp : Node3D
                 Leave(await PathChecks.RunAll(this, opts, opts.Cache, EqAssetsIndex.ResolveAssetsRoot(opts.Assets), walks) ? 0 : 1);
                 return;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_LIFTS") is { Length: > 0 } lifts)
+            {
+                Leave(await LiftChecks.RunAll(this, opts, opts.Cache, EqAssetsIndex.ResolveAssetsRoot(opts.Assets), lifts) ? 0 : 1);
+                return;
+            }
             string zoneLines = OS.GetEnvironment("CAMP_CHECK_ZONELINES_ONLY");
             if (zoneLines != "")
             {
@@ -397,6 +402,15 @@ public abstract partial class CampCheckApp : Node3D
                     bool passed = true;
                     if (quests == "1") passed = QuestChecks.RunRules();
                     else if (quests.StartsWith("supply")) passed = SupplyChecks.Run(quests);
+                    else if (quests.StartsWith("later:"))
+                    {
+                        string laterZone = quests.Split(':')[1];
+                        SupplyChecks.Close();
+                        await StartWorldAsync(opts,false,CreateDefaultDraft(),laterZone,null,"Later creatures");
+                        if (_session?.Gameplay is not {} laterGame) { Leave(1); return; }
+                        await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
+                        passed = SupplyChecks.RunAlone(laterGame,_session) & await SupplyChecks.RunServedAsync(this,opts,CacheForTest,AssetsForTest,laterZone);
+                    }
                     else
                     {
                         await StartWorldAsync(opts,false,CreateDefaultDraft(),quests,null,"Quest checks");
@@ -553,10 +567,11 @@ public abstract partial class CampCheckApp : Node3D
                     {
                         await StartWorldAsync(opts,false,CreateDefaultDraft(),doors.Split(':')[0],null,"Door checks");
                         if (_session?.Gameplay is not {} doorGame) { Leave(1); return; }
+                        if (_session.ZoneCode != doors.Split(':')[0]) { GD.Print($"DOORS FAIL {doors.Split(':')[0]} is not prepared, {_session.ZoneCode} opened instead"); Leave(1); return; }
                         await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
                         bool shown = DisplayServer.GetName() != "headless";
                         passed &= await DoorChecks.RunZone(doorGame,_session,name => shown ? CaptureAsync(name) : Task.CompletedTask,
-                            doors.Contains(':') ? int.Parse(doors.Split(':')[1]) : 0);
+                            doors.Contains(':') && int.TryParse(doors.Split(':')[1], out int one) ? one : 0, doors.EndsWith(":spots"), doors.EndsWith(":riders"));
                     }
                     Leave(passed ? 0 : 1);
                 }

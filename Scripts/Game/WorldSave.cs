@@ -150,12 +150,14 @@ public partial class GameplaySession
             // A caster calls its pet again after loading.
             if (npc.Id.StartsWith(PetPrefix, StringComparison.Ordinal) || npc.Id.StartsWith(ContentRuntime.QuestPrefix, StringComparison.Ordinal)) continue;
             _combatMobs.TryGetValue(npc.Id,out var mob);
+            // A lift waits at one of its ends after loading.
+            Vector3 at = OffLift(npc) ?? At(npc);
             save.Actors[npc.Id] = new WorldSave.Spawn
             {
                 Created = created ? npc.Def : null,
                 OccupantType = npc.Def.OccupantType,
                 Level = npc.Def.Point != null || GuardBook.Find(npc.Def.NpcTypeId) != null ? npc.Def.Level : 0, Age = npc.Age,
-                X = npc.OffsetX, Y = npc.WorldY, Z = npc.OffsetZ, Yaw = npc.Yaw,
+                X = at.X - Content.OriginX, Y = at.Y, Z = at.Z - Content.OriginZ, Yaw = npc.Yaw,
                 Hp = mob == null ? npc.CurrentHp : mob.IsAlive ? Math.Max(1, mob.Hp - mob.AppliedHpBonus) : 0, Dead = !npc.IsAlive, Respawn = npc.RespawnTimer,
                 PathIndex = npc.PathIndex, Direction = npc.PathDirection, Wait = npc.WaitTimer,
                 ReturnTo = npc.IsAlive ? CaptureReturn(npc,mob?.Aggroed==true) : null,

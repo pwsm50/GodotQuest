@@ -307,6 +307,8 @@ public partial class GameplaySession : Node
         yield return "events";
         RegisterEditablePanels();
         _world.Hud.EnableWindowHandles();
+        AddChild(PetItems = new UI.PetInventoryWindow(Sheet, () => Combat.Pet, GiveToPet));
+        _world.Hud.Pet.ItemsAsked += PetItems.Toggle;
         _world.Hud.Pet.Ordered += order => Combat.OrderPet(order);
         _world.Hud.PetPicked += () => { if (Combat.Pet is { } pet && BodyOf(pet) is { } body) SelectTarget(body); };
         _world.Hud.ExtendedTargetSelected += id =>
@@ -402,14 +404,14 @@ public partial class GameplaySession : Node
         Escape.DebugGearChanged += OnDebugGearChanged;
 
         Combat.Message += text => Say(text.StartsWith("You loot ") ? ChatKind.Loot : ChatKind.Combat,text);
-        Combat.CombatText += (mob,kind,value) =>
+        Combat.CombatText += (mob,kind,value) => { if(mob==null || Combat.ShowsText(mob)) Tell(mob?.Name ?? Character.Name,kind,value); };
+        Combat.PetText += (pet,kind,value) => Tell(pet.Name,kind,value);
+        void Tell(string subject,string kind,int value)
         {
-            if(mob!=null && !Combat.ShowsText(mob)) return;
-            string subject=mob?.Name ?? (kind=="Pet" ? "Your pet" : Character.Name);
             // A resisted spell has its own message, and so has a blow turned aside.
             if (kind=="Resist" || CombatEngine.IsAvoidance(kind)) return;
             Say(ChatKind.Combat,kind=="Miss" ? $"Attack missed {subject}." : kind=="Absorbed" ? $"A rune protects {subject}." : $"{subject} · {kind} {value:+#;-#;0}");
-        };
+        }
         Content.DialogChanged += () =>
         {
             if (Content.DialogNpc is {} speaker && Content.DialogNode != null)
@@ -760,6 +762,7 @@ public partial class GameplaySession : Node
             case GameAction.Advancement: Alternate.Toggle(); return true;
             case GameAction.Guild: GuildPanel.Toggle(); return true;
             case GameAction.Friends: FriendPanel.Toggle(); return true;
+            case GameAction.PetInventory: PetItems.Toggle(); return true;
         }
         if (!CanUseWorldInput()) return false;
         switch (action)
@@ -1037,6 +1040,7 @@ public partial class GameplaySession : Node
                 (Alternate.Visible,Alternate.Layer,Alternate.Close),
                 (GuildPanel.Visible,GuildPanel.Layer,GuildPanel.Close),
                 (FriendPanel.Visible,FriendPanel.Layer,FriendPanel.Close),
+                (PetItems.Visible,PetItems.Layer,PetItems.Hide),
                 (InspectPanel.Visible,InspectPanel.Layer,InspectPanel.Hide),
                 (Reading.Visible,Reading.Layer,Reading.Hide),
                 (Trading?.Visible==true,25,LeaveTrade),
@@ -1203,6 +1207,7 @@ public partial class GameplaySession : Node
 
         SyncMobs(step);
         TickGuards(step);
+        CarryRiders();
         LandBlows();
         TickBots(step);
         TickMobPets(step);

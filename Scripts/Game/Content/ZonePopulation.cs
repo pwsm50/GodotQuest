@@ -36,16 +36,17 @@ internal sealed class CreatureType
 }
 
 /// <summary>Weight is relative to the other entries that are open at that hour. Type 0 shows nothing.</summary>
-internal sealed record SpawnEntry(int Type, float Weight, int From, int To)
+/// <param name="Opens">The expansion that brings it to a zone that is older.</param>
+internal sealed record SpawnEntry(int Type, float Weight, int From, int To, int Opens = 0)
 {
     /// <summary>Both ends of the window count, and it may run past midnight.</summary>
-    public bool IsOpen(int hour) => From < 0 || (From <= To ? hour >= From && hour <= To : hour >= From || hour <= To);
+    public bool IsOpen(int hour) => Expansions.Has(Opens) && (From < 0 || (From <= To ? hour >= From && hour <= To : hour >= From || hour <= To));
 }
 
 internal sealed class SpawnGroup
 {
     public int Id { get; init; }
-    public SpawnEntry[] Entries { get; init; } = [];
+    public SpawnEntry[] Entries { get; set; } = [];
     /// <summary>The most members up at once over all points of the group. Zero means every point stands alone.</summary>
     public int Limit { get; init; }
     /// <summary>Lowest and highest server X, then lowest and highest server Y.</summary>
@@ -146,6 +147,7 @@ internal sealed class ZonePopulation
     public Dictionary<int, SpawnCondition> Conditions { get; } = new();
     public List<NpcDef> Points { get; } = new();
     public List<SpawnEvent> Events { get; } = new();
+    private readonly Dictionary<string, SpawnGroup> _groups = new();
     /// <summary>A creature whose arrival refills every point under a clock rule: its type and the rule's number.</summary>
     public (int Type, int Condition) Repop { get; private set; }
     public List<RoamPathDef> Routes { get; } = new();
@@ -183,8 +185,15 @@ internal sealed class ZonePopulation
     {
         using var doc = Open(ZoneCode, "Quests");
         if (doc != null) Read(doc.RootElement);
+        if (QuestSupply.In(ZoneCode) is { } later) Read(later);
         return this;
     }
+
+    private static SpawnEntry[] Entries(JsonElement rows) => rows.EnumerateArray().Select(e =>
+    {
+        int Hour(int at) => e.GetArrayLength() > at ? e[at].GetInt32() % 24 : -1;
+        return new SpawnEntry(e[0].GetInt32(), e[1].GetSingle(), Hour(2), Hour(3), e.GetArrayLength() > 4 ? e[4].GetInt32() : 0);
+    }).ToArray();
 
     private void Read(JsonElement root)
     {
@@ -210,19 +219,21 @@ internal sealed class ZonePopulation
             };
         }
 
-        var groups = new Dictionary<string, SpawnGroup>();
+        var groups = _groups;
         foreach (var p in root.GetProperty("groups").EnumerateObject())
         {
             var g = p.Value;
             float[]? box = g.TryGetProperty("box", out var b) ? b.EnumerateArray().Select(v => v.GetSingle()).ToArray() : null;
             groups[p.Name] = new SpawnGroup
             {
-                Id = int.Parse(p.Name.TrimStart('q')), Limit = I(g, "limit"), StartsAnywhere = g.TryGetProperty("anyStart", out _), DespawnSeconds = F(g, "despawn"),
+                Id = int.Parse(p.Name.TrimStart('q', 's')), Limit = I(g, "limit"), StartsAnywhere = g.TryGetProperty("anyStart", out _), DespawnSeconds = F(g, "despawn"),
                 Box = box?[..4], PauseMin = box?[4] ?? 0, PauseMax = box?[5] ?? 0,
-                Entries = g.GetProperty("e").EnumerateArray().Select(e => new SpawnEntry(e[0].GetInt32(), e[1].GetSingle(),
-                    e.GetArrayLength() > 2 ? e[2].GetInt32() % 24 : -1, e.GetArrayLength() > 3 ? e[3].GetInt32() % 24 : -1)).ToArray(),
+                Entries = Entries(g.GetProperty("e")),
             };
         }
+        // Newcomers who take turns with those who stand there already.
+        if (root.TryGetProperty("joins", out var joins))
+            foreach (var p in joins.EnumerateObject()) groups[p.Name].Entries = [.. groups[p.Name].Entries, .. Entries(p.Value)];
 
         foreach (var p in root.GetProperty("grids").EnumerateObject())
         {

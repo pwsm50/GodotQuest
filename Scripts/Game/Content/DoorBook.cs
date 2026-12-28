@@ -16,6 +16,8 @@ internal sealed class DoorBook
         internal readonly float Seconds = SecondsOf(def);
         internal bool Open;
         internal float CloseIn;
+        /// <summary>How far it is between closed (0) and open (1).</summary>
+        internal float Part;
         /// <summary>Seconds since it last began to open or close.</summary>
         internal float Since = float.MaxValue;
     }
@@ -70,6 +72,10 @@ internal sealed class DoorBook
         else Toggle(partner, done);
     }
 
+    /// <summary>How high a lift is, from the bottom (0) to the top (1), and whether it moves. Null when there is none of that number.</summary>
+    internal (float Height, bool Moves)? LiftAt(int id) => !_doors.TryGetValue(id, out var door) || door.Def.Kind != DoorKind.Lift ? null
+        : (door.Def.Inverted ? 1f - door.Part : door.Part, door.Part != (door.Open ? 1f : 0f));
+
     /// <summary>A creature walks up to the door. It opens what is not locked, and never lifts, levers or trapdoors.</summary>
     internal void OpenFor(int id)
     {
@@ -93,6 +99,8 @@ internal sealed class DoorBook
         foreach (var door in _doors.Values)
         {
             if (door.Since < float.MaxValue) door.Since += dt;
+            float end = door.Open ? 1f : 0f;
+            if (door.Part != end) door.Part = door.Seconds <= 0f ? end : Math.Clamp(door.Part + MathF.Sign(end - door.Part) * dt / door.Seconds, 0f, 1f);
             if (door.Open && door.CloseIn > 0f && (door.CloseIn -= dt) <= 0f) Set(door, false);
         }
     }

@@ -79,11 +79,31 @@ Armies that a script brings walk, meet and fight until one side is gone, whether
 
 These were played on made-up flat maps. Nobody has played them by hand in the real zones.
 
+## What quests need
+
+The [populations](zone-populations.md) and [loot tables](loot-tables.md) show each zone as of its own expansion, but many quests want a drop or a creature that a later expansion added. Those come when the host opens that expansion, and go again when it is closed. Only what a quest wants is added, or what goes into something a quest wants. The rest of a zone stays as it was.
+
+- `Scripts/Game/Content/QuestSupply.json` holds them: later drops of 2,197 creatures, and 151 kinds of creatures who come later to 56 zones. Do not edit it. Write it again after the loot, populations or scripts change:
+
+```
+node tools/build-quest-supply.cjs <TAKP database dump .sql>
+```
+
+- A newcomer takes turns with whoever stands at the same place already.
+- The Sarnak couriers of the Lake of Ill Omen and the Storm Mistress of the Plane of Sky are switched off in the source. They are on here, because the first Shackle quests and an elemental sphere depend on them.
+- The server decides who stands where. Both sides work out the loot from the same number, so every player sees the same.
+
+`CAMP_CHECK_QUESTS_ONLY=supply` with `--self-test` lists every trade that wants something without a source: no drop, merchant, ground spawn, forage, recipe, spell or other quest gives it. `supply:0` counts for a world where only Classic is open. `later:<zone>` opens every expansion while a zone runs, alone and on a server, and looks at who comes and what they carry.
+
+| Open | Trades | Blocked |
+| --- | --- | --- |
+| Everything | 3,266 | 21 (343 without these additions) |
+| Only Classic | 1,588 | 278, because they want something from a later expansion |
+
 ## Known gaps
 
 - When the Coldain ring war is lost, giants should march into Thurgadin. A script cannot change another zone yet, so they do not.
 - Creatures that a script led along a route do not gate away from a battle, as EverQuest's casters may.
 - A script cannot change a creature's race or looks.
-- In the 74 zones that can be entered, about 370 of 1,644 trades want something that cannot be had yet: about 150 a tradeskill product, about 190 an item from a zone that is not open or was added later, 3 a foraged or fished item, and for about 20 no source was found.
+- With every expansion open, 21 of 3,266 trades still want something that EverQuest's data gives no source for, see [what quests need](#what-quests-need). The largest is the Powdered Bone of the Iksar penance bags (5 trades), then the Essence Emerald (2).
 - Ten scripts belong to creatures that the server data does not have, and five Greater Faydark quest givers (Aliafya Mistrunner, Josylyn Greenblade, Samatansyn Flamecaller, Sarialiyn Tranquilsong, Tilania Shadowwalker) are not placed there. Nobody can take their items.
-- Crafting, foraging and fishing [work now](tradeskills.md), and the later zones can be opened, so fewer trades are blocked than the count above says. It has not been counted again.
