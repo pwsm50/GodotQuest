@@ -114,11 +114,9 @@ internal partial class EffectStrip : Panel
             var ability = AbilityDatabase.ForEffect(e.Id);
             var (symbol,tone) = ability != null ? SpellBookUI.Symbol(ability) : (e.IsDebuff ? "bolt" : "shield",e.IsDebuff ? 2 : 6);
             var row = At(_items,new Control { MouseFilter=MouseFilterEnum.Pass },x,y,_names ? rowWidth : cell-3,cell-3);
-            row.TooltipText = CharacterSheetUI.EffectTooltip(e,false) +
-                (string.IsNullOrWhiteSpace(ability?.Description) ? "" : "\n"+ability.Description);
+            HoverCard.Attach(row,()=>AbilityCards.For(e,symbol,tone,ability?.Description,_debuff==false && !e.IsPermanent ? "Double-click to remove" : null));
             if (_debuff == false && !e.IsPermanent)
             {
-                row.TooltipText += "\nDouble-click to remove";
                 row.GuiInput += input =>
                 {
                     if (input is not InputEventMouseButton {Pressed:true,DoubleClick:true,ButtonIndex:MouseButton.Left}) return;

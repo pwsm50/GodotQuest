@@ -37,7 +37,7 @@ internal partial class BagWindow : CanvasLayer
         _cells=new ItemCell[container.Slots.Length];
         for(int i=0;i<_cells.Length;i++)
         {
-            _cells[i]=sheet.MakeCell(_frame,0,0,Cell,()=>container,i,_root);
+            _cells[i]=sheet.MakeCell(_frame,0,0,Cell,()=>container,i);
             var cell=_cells[i];
             cell.Button.GuiInput+=e=>{ if(!CharacterSheetUI.TakesRightClick(cell)) Context(e); };
         }

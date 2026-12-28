@@ -19,7 +19,6 @@ public partial class ActionBarUI : CanvasLayer
     private Bar? _source;
     private int _sourceIndex;
     private bool _releasedOutside;
-    private Panel? _tip;
     private readonly Control _dismiss,_top;
     private readonly Panel _menu;
     private int _level,_learned;
@@ -50,7 +49,7 @@ public partial class ActionBarUI : CanvasLayer
     public int PageCount=>_bars.Count;
     public int SlotCount=>_bars.Sum(b=>b.Data.Slots.Count(id=>!string.IsNullOrEmpty(id)));
     public bool HotkeysEnabled {get;set;}=true;
-    internal Rect2? TooltipBounds=>_tip?.GetGlobalRect();
+    internal Rect2? TooltipBounds=>HoverCard.BoundsForTest(this);
     internal bool ShowingExtension(int bar)=>_bars[bar].Extension.Visible;
     internal Control MenuForTest=>_menu;
     private const string SlotGroup="ActionSlots";
@@ -262,9 +261,7 @@ public partial class ActionBarUI : CanvasLayer
             int slot=i;
             var button=b.Buttons[i]=Btn(frame,"",0,0,Cell,Cell,()=>{ if(!TakePickedUp(b,slot)) Activate(b,slot); });
             button.AddToGroup(SlotGroup);
-            button.MouseEntered+=()=>ShowTip(b,slot);
-            button.MouseExited+=HideTip;
-            FollowRow(button,()=>_tip);
+            HoverCard.Attach(button,()=>Describe(b,slot));
             button.GuiInput+=e=>Context(b,slot,e);
             button.SetDragForwarding(Callable.From<Vector2,Variant>(_=>BeginDrag(b,slot)),Callable.From<Vector2,Variant,bool>((_,payload)=>ReadDrop(payload)!=null),
                 Callable.From<Vector2,Variant>((_,payload)=>{
@@ -389,29 +386,16 @@ public partial class ActionBarUI : CanvasLayer
             b.Images[i]=Icon(button,symbol,0,0,Cell,tone);
         }
     }
-    private void HideTip(){_tip?.Hide();_tip?.QueueFree();_tip=null;}
-    private void ShowTip(Bar b,int index)
+    private void HideTip()=>HoverCard.Hide(this);
+    private Card[] Describe(Bar b,int index)
     {
-        HideTip();
-        if(_dismiss.Visible || GetViewport().GuiIsDragging())return;
+        if(_dismiss.Visible)return [];
         var id=b.Data.Slots[index];
-        if(ItemOn(id) is {} item) { ShowItemTip(b,index,item); return; }
-        if(OrderOn(id) is {} order) { ShowOrderTip(b,index,order); return; }
-        if(Macros?.Find(id) is {} macro)
-        {
-            _tip=Tip(_top,560,"book",5,macro.Name,"Macro");
-            var steps=Txt(_tip,string.Join("\n",macro.Script.Split('\n').Take(8)),32,146,498,80,22,White,wrap:true);
-            _tip.Size=new(560,180+Math.Max(80,steps.GetMinimumSize().Y));
-            Follow(_tip,_top.GetLocalMousePosition());
-            return;
-        }
-        if(string.IsNullOrEmpty(id)||AbilityDatabase.Get(id) is not {} a)return;
-        var (symbol,tone)=SpellBookUI.Symbol(a);
-        string key=b==_active?"   ·   "+KeyBindings.Name(GameAction.Slot1+index):"";
-        var t=_tip=Tip(_top,640,symbol,tone,a.Name,$"{a.Kind}   ·   Level {a.Level}{key}");
-        var body=Txt(t,BuildTooltip(a).Split('\n',2).Last(),34,160,570,80,24,White,wrap:true);
-        t.Size=new(640,202+Math.Max(80,body.GetMinimumSize().Y));
-        Follow(t,_top.GetLocalMousePosition());
+        string key=b==_active ? KeyBindings.Name(GameAction.Slot1+index) : "";
+        if(ItemOn(id) is {} item) return DescribeItem(item,key);
+        if(OrderOn(id) is {} order) return DescribeOrder(order,key);
+        if(Macros?.Find(id) is {} macro) return [new Card("book",5,macro.Name,"Macro",corner:key).Text(string.Join("\n",macro.Script.Split('\n').Take(8)))];
+        return !string.IsNullOrEmpty(id) && AbilityDatabase.Get(id) is {} a ? AbilityCards.For(_character,a,key) : [];
     }
     private void Activate(Bar bar,int i)
     {
@@ -458,25 +442,6 @@ public partial class ActionBarUI : CanvasLayer
         else if(action is >=GameAction.Slot1 and <=GameAction.Slot12)Activate(_active,action-GameAction.Slot1);
         else return;
         GetViewport().SetInputAsHandled();
-    }
-    private static string BuildTooltip(AbilityDef ability)
-    {
-        var lines = new List<string>
-        {
-            $"{ability.Name}  (L{ability.Level} {ability.Kind})",
-        };
-        if (ability.ManaCost > 0f) lines.Add($"Mana: {ability.ManaCost:0}");
-        if (SpellReagents.Line(ability) is { } reagents) lines.Add(reagents + ".");
-        if (ability.CastTimeSeconds > 0.001f) lines.Add($"Cast time: {ability.CastTimeSeconds:0.#}s");
-        else lines.Add("Instant");
-        if (ability.RecastSeconds > 0.001f) lines.Add($"Recast: {ability.RecastSeconds:0.#}s");
-        if (ability.DurationSeconds > 0.001f) lines.Add($"Duration: {ability.DurationSeconds:0}s");
-        if (ability.School != MagicSchool.None) lines.Add($"School: {ability.School}");
-        if (ability.Kind == AbilityKind.Song && ability.InstrumentType != BardInstrument.None)
-            lines.Add($"Instrument: {ability.InstrumentType}");
-        if (ability.TargetType != AbilityTarget.Self) lines.Add($"Target: {ability.TargetType}");
-        if (!string.IsNullOrWhiteSpace(ability.Description)) lines.Add(ability.Description);
-        return string.Join("\n", lines);
     }
 
 }

@@ -48,8 +48,8 @@ internal partial class TradeWindow : CanvasLayer
         for(int i=0;i<Places;i++)
         {
             int x=i%4*Pitch, y=144+i/4*134;
-            _give[i]=sheet.MakeCell(p,Left+x,y,128,()=>_pack.Offer??_none,i,root);
-            _get[i]=sheet.MakeView(p,RightSide+x,y,128,()=>_shown,i,root);
+            _give[i]=sheet.MakeCell(p,Left+x,y,128,()=>_pack.Offer??_none,i);
+            _get[i]=sheet.MakeView(p,RightSide+x,y,128,()=>_shown,i);
         }
         for(int i=0;i<4;i++)
         {

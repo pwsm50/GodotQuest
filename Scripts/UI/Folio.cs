@@ -299,34 +299,4 @@ internal static class Folio
         rect.TextureFilter = CanvasItem.TextureFilterEnum.LinearWithMipmaps;
         return At(parent, rect, x, y, size, size);
     }
-    public static Panel Tip(Control root, int width, string icon, int tone, string title, string info)
-    {
-        var t = Box(root, 0, 0, width, 180, "10121a", "806a40", 24);
-        t.ZIndex = 90;
-        Shade(t, 5, 5, width - 10, 160, "28262a", "10121a");
-        Icon(t, icon, 34, 32, 108, tone);
-        Txt(t, title, 168, 24, width - 190, 70, title.Length > 21 ? 28 : 38, Gold, true, wrap: true);
-        Txt(t, info, 168, 92, width - 192, 50, 24, "cec4b3");
-        return t;
-    }
-    public static void FollowRow(Control row, Func<Panel?> tooltip)
-    {
-        row.GuiInput += e =>
-        {
-            if (e is InputEventMouseMotion motion && tooltip() is { } t)
-            {
-                var pointer = row.GetGlobalTransform() * motion.Position;
-                Follow(t, t.GetParent<Control>().GetGlobalTransform().AffineInverse() * pointer);
-            }
-        };
-    }
-    public static void Follow(Control tip, Vector2 point)
-    {
-        var bounds = tip.GetParent<Control>().Size;
-        tip.Scale = Vector2.One * Math.Min(.64f, Math.Min((bounds.Y - 30) / tip.Size.Y, (bounds.X - 30) / tip.Size.X));
-        var size = tip.Size * tip.Scale;
-        float x = point.X + 24;
-        if (x + size.X > bounds.X - 10) x = point.X - size.X - 24;
-        tip.Position = new(Math.Max(8, x), Math.Clamp(point.Y + 18, 8, bounds.Y - size.Y - 8));
-    }
 }

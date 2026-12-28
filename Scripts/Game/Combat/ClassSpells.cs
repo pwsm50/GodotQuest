@@ -128,7 +128,7 @@ internal static class ClassSpells
             HpPerTick = lasting?.HpPerTick ?? 0, ManaPerTick = lasting?.ManaPerTick ?? 0, RunSpeedPct = lasting?.RunSpeedPct ?? 0f, HastePct = lasting?.HastePct ?? 0f,
             ExtraHastePct = lasting?.ExtraHastePct ?? 0f, SlowPct = lasting?.SlowPct ?? 0f, AcModifier = lasting?.AcModifier ?? 0, StatModifiers = lasting?.StatModifiers ?? new(), ResistModifiers = lasting?.ResistModifiers ?? new(),
             Flags = flags, PetTemplateId = spell.PetType == "" || spell.Has(CombatEngine.Swarm) ? "" : PetPrefix + spell.PetType, Resist = spell.Resist, IsDebuff = !spell.IsBeneficial || spell.Has(18, 30, 63, 86),
-            Description = Describe(row, level, top),
+            Description = Describe(spell, level, top),
         };
     }
 
@@ -142,9 +142,9 @@ internal static class ClassSpells
         return sum > 0 ? (0, sum) : (-sum, spell.IsLifetap ? -sum : 0);
     }
 
-    private static string Describe(Row row, int from, int to)
+    /// <summary>What the spell does, from one caster's level to another.</summary>
+    internal static string Describe(MobSpell spell, int from, int to)
     {
-        MobSpell spell = row.Spell;
         bool lasts = spell.DurationFormula != 0;
         var parts = new List<string>();
         foreach (MobSpellEffect fx in spell.Effects)
@@ -182,7 +182,7 @@ internal static class ClassSpells
                 124 => $"spells do up to {fx.Base}% more damage", 125 => $"spells heal up to {fx.Base}% more", 127 => $"casts {fx.Base}% faster", 128 => $"spells last {fx.Base}% longer", 132 => $"spells cost up to {fx.Base}% less mana",
                 150 => $"may heal {(fx.Base >= 2 ? 8000 : 300)} health at the edge of death", 116 when fx.Base < 0 => "lifts curses",
                 15 when lasts => $"{size} {more} mana every six seconds", 15 => high >= 0 ? $"gives {size} mana" : $"takes {size} mana",
-                18 => "calms", 24 => high <= 0 ? $"gives {size} endurance" : $"takes {size} endurance", 30 or 86 => "makes a creature less watchful", 20 => lasts ? "blinds" : "cures blindness", 21 or 64 => $"stuns for {Math.Abs(fx.Base) / 1000f:0.#} seconds", 22 => "charms", 23 => "frightens",
+                18 => "calms", 24 => high <= 0 ? $"gives {size} endurance" : $"takes {size} endurance", 30 or 86 => "makes a creature less watchful", 20 => lasts ? "blinds" : "cures blindness", 21 or 64 when Math.Abs(fx.Base) < 100 => "interrupts a spell", 21 or 64 => $"stuns for {Math.Abs(fx.Base) / 1000f:0.#} seconds", 22 => "charms", 23 => "frightens",
                 27 => "removes magic", 31 => "puts to sleep", 32 => $"makes {ItemDatabase.Get(DroppedItems.FindId(fx.Base) ?? "")?.Name ?? "an item"}",
                 33 or 71 or 106 => Loaded.IsValueCreated && Loaded.Value.Pets.TryGetValue(spell.PetType, out ItemPet? pet) ? $"calls a servant of level {pet.Level}" : "calls a servant",
                 35 when fx.Base < 0 => "cures disease", 36 when fx.Base < 0 => "cures poison", 40 => "nothing can harm the target, who cannot act either", 42 => "moves a short way",

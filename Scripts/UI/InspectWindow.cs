@@ -17,6 +17,7 @@ internal sealed partial class InspectWindow : CanvasLayer
     private InventoryItem _worn = new() { Slots = new InventoryItem?[Slots.Length] };
 
     internal string NameForTest => _name.Text;
+    internal IReadOnlyList<ItemCell> CellsForTest => _cells;
     internal IEnumerable<string> WornForTest => _worn.Slots.OfType<InventoryItem>().Select(i => i.Id);
 
     internal InspectWindow(CharacterSheetUI sheet)
@@ -35,7 +36,7 @@ internal sealed partial class InspectWindow : CanvasLayer
         {
             int x = 24 + i % Columns * Pitch, y = 128 + i / Columns * 160;
             _slotNames[i] = Txt(p, ItemDatabase.SlotDisplayName(slot), x, y + 122, Pitch - 4, 28, 17, Muted, align: Center);
-            return sheet.MakeView(p, x, y, 120, () => _worn, i, root);
+            return sheet.MakeView(p, x, y, 120, () => _worn, i);
         }).ToArray();
         Hide();
     }

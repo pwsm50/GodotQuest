@@ -285,7 +285,7 @@ internal static class DroppedItems
         return string.Join(" ", parts);
     }
 
-    private static string BaneTarget(int race, int body) => (race, body) switch
+    internal static string BaneTarget(int race, int body) => (race, body) switch
     {
         (39, _) => "gnolls", (51, _) => "lizard men", (60, _) => "skeletons", (202, _) => "grimlings", (206, _) => "owlbears", (217, _) => "shissar", (232, _) => "sonic wolves",
         (0, 1) => "humanoids", (0, 3) => "the undead", (0, 6) => "creatures from other planes", (0, 12) => "vampires", (0, 14) => "greater akheva",

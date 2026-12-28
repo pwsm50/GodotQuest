@@ -75,19 +75,12 @@ public partial class ActionBarUI
 
     private Color ItemTint(ItemDef item,Label? count)=>count?.Text=="0" ? new Color(.35f,.35f,.38f) : _engine.ItemBeingCast==item.Id ? new Color(.62f,.86f,1.15f) : Colors.White;
 
-    private void ShowItemTip(Bar bar,int index,ItemDef item)
+    /// <summary>The one that a press would use, with its charges.</summary>
+    private Card[] DescribeItem(ItemDef item,string key)
     {
-        var (symbol,tone)=CharacterSheetUI.ItemSymbol(item);
-        string key=bar==_active ? "   ·   "+KeyBindings.Name(GameAction.Slot1+index) : "";
-        var tip=_tip=Tip(_top,640,symbol,tone,item.Name,item.ItemType+key);
         var use=ItemUse.Find(_character,item.Id);
-        var lines=new List<string>();
-        if(item.BagSlots>0) lines.Add("Opens and closes the bag.");
-        if(!string.IsNullOrWhiteSpace(item.Description)) lines.Add(item.Description);
-        if(use!=null && item.Click is {Charges:>0} && item.StackLimit<=1) lines.Add($"Charges: {use.Left()}");
-        if(_character.Inventory.CountOf(item.Id)==0 && use is not {Worn:true}) lines.Add("You carry none.");
-        var body=Txt(tip,string.Join("\n",lines),34,160,570,80,24,White,wrap:true);
-        tip.Size=new(640,202+Math.Max(80,body.GetMinimumSize().Y));
-        Follow(tip,_top.GetLocalMousePosition());
+        bool worn=_character.EquippedItemIds.Values.Contains(item.Id), none=!worn && _character.Inventory.CountOf(item.Id)==0;
+        var one=use==null ? null : new InventoryItem{Id=item.Id,Count=1,Used=item.Click is {Charges:>0} click && use.Left() is >=0 and var left ? click.Charges-left : 0};
+        return ItemCards.For(_character,item,one,!worn,key,none ? "You carry none." : null);
     }
 }

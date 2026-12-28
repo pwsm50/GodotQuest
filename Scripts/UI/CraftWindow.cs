@@ -124,6 +124,7 @@ internal sealed partial class CraftWindow : CanvasLayer
             {
                 var (symbol,tone)=CharacterSheetUI.ItemSymbol(item);
                 Icon(row,symbol,8,6,56,tone);
+                HoverCard.Attach(row,()=>ItemCards.For(_actor,item));
             }
             Txt(row,r.Name,78,0,402,68,24,Workshop.Ready(r,have)?Gold:Muted,true);
             Txt(row,r.NoFail?"✓":r.Trivial.ToString(),480,0,58,68,21,Muted,align:Right);

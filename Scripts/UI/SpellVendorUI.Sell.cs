@@ -51,7 +51,7 @@ public partial class SpellVendorUI
         }
     }
 
-    private Control BuildWareRow(int index, Ware ware) => BuildItemRow(ware.Item, ware.Stack.Count,
+    private Control BuildWareRow(int index, Ware ware) => BuildItemRow(ware.Item, ware.Stack, ware.Stack.Count,
         [GoodsLine(ware.Item), ware.Item.Description], Paying(ware.Item), "Sell", ware.Refusal, ware.Stack.Count, count => Sell(index, count));
 
     /// <summary>Sells part or all of a stack from the Sell tab's list.</summary>

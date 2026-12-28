@@ -383,7 +383,7 @@ public partial class SpellVendorUI : CanvasLayer
         string few = offer.Left is not { } left ? "" : offer.IsSecondHand ? Spent(offer) : $"{left} left";
         string detail = offer.IsScroll && offer.Teaches.Count > 0
             ? string.Join(", ", offer.Teaches.Select(a => $"{DisplayClass(a.ClassName)} {a.Level}")) : GoodsLine(offer.Item);
-        return BuildItemRow(offer.Item, offer.Left ?? 1, [detail, offer.IsScroll ? "" : offer.Item.Description, few], Asking(offer), "Buy", refusal,
+        return BuildItemRow(offer.Item, new InventoryItem { Id = offer.Item.Id, Used = offer.Used }, offer.Left ?? 1, [detail, offer.IsScroll ? "" : offer.Item.Description, few], Asking(offer), "Buy", refusal,
             Math.Min(offer.Item.StackLimit, offer.Left ?? int.MaxValue), count => BuyGoods(index, count));
     }
 
@@ -391,10 +391,11 @@ public partial class SpellVendorUI : CanvasLayer
         => offer.Used > 0 && offer.Item.ChargesLeft(offer.Used) is >= 0 and var charges ? $"Sold by a player, {charges} charges left" : "Sold by a player";
 
     /// <summary>An item with its price and a button for one, and for a stack when it has more than one.</summary>
-    private static Control BuildItemRow(ItemDef item, int held, string[] details, int price, string verb, string? refusal, int stack, Action<int> trade)
+    private Control BuildItemRow(ItemDef item, InventoryItem shown, int held, string[] details, int price, string verb, string? refusal, int stack, Action<int> trade)
     {
         var row = new PanelContainer { MouseFilter = Control.MouseFilterEnum.Pass, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         row.AddThemeStyleboxOverride("panel", RowStyle());
+        HoverCard.Attach(row, () => ItemCards.For(_character, item, shown));
         var line = new HBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
         line.AddThemeConstantOverride("separation", 14);
         row.AddChild(line);
@@ -498,6 +499,7 @@ public partial class SpellVendorUI : CanvasLayer
 
         var row = new PanelContainer { MouseFilter = Control.MouseFilterEnum.Pass, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         row.AddThemeStyleboxOverride("panel", RowStyle());
+        HoverCard.Attach(row, () => AbilityCards.For(_character, ability));
 
         var line = new HBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
         line.AddThemeConstantOverride("separation", 14);

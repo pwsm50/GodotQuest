@@ -15,6 +15,8 @@ internal static class InventoryChecks
             if(!ok) throw new InvalidOperationException(message);
             GD.Print("INV ok: "+message);
         }
+        if(OS.GetEnvironment("CAMP_CHECK_INVENTORY_ONLY")=="hoverall") { await HoverChecks.Every(game,Check,1); return; }
+        if(OS.GetEnvironment("CAMP_CHECK_INVENTORY_ONLY")=="hover") { await HoverChecks.Run(game,Check,capture); return; }
         GearSlotChecks.Run(Check);
         ItemRuleChecks.Run(Check);
         async Task Frames() { for(int i=0;i<3;i++) await game.ToSignal(game.GetTree(),SceneTree.SignalName.ProcessFrame); }
@@ -269,6 +271,7 @@ internal static class InventoryChecks
         await BookChecks.Run(game,Check,Click,(from,to)=>Drag(Center(from),Center(to)),Frames,capture);
         await BadgeChecks.Run(game,Check,Click,(from,to)=>Drag(Center(from),Center(to)),Frames,capture);
         await DropChecks.Local(game,Check,Click,(from,to)=>Drag(Center(from),to),to=>Motion(to),down=>Press(down),Frames,capture);
+        await HoverChecks.Run(game,Check,capture);
         GD.Print("INV passed");
     }
 }

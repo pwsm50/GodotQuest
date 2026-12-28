@@ -36,11 +36,11 @@ internal partial class BankWindow : CanvasLayer
         _=new FloatingPanel(root,_panel,"BankRoot",.7f,new Vector2(.62f,.3f));
         _title=Txt(_panel,"",28,14,460,62,30,Gold,true);
         _close=Btn(_panel,"×",0,18,60,56,()=>Closed?.Invoke(),size:32);
-        for(int i=0;i<_own.Length;i++) _own[i]=sheet.MakeCell(_panel,Left+i%4*Pitch,96+i/4*134,128,()=>_vault.Own,i,root);
+        for(int i=0;i<_own.Length;i++) _own[i]=sheet.MakeCell(_panel,Left+i%4*Pitch,96+i/4*134,128,()=>_vault.Own,i);
         _sharedLabel=Txt(_panel,"Shared",SharedLeft,366,120,36,20,Muted,align:Center);
         _sharedLabel.TooltipText="All your characters in this world reach these places. No Drop items cannot go there.";
         _sharedLabel.MouseFilter=Control.MouseFilterEnum.Stop;
-        for(int i=0;i<_shared.Length;i++) _shared[i]=sheet.MakeCell(_panel,SharedLeft,96+i*134,128,()=>_vault.Shared,i,root);
+        for(int i=0;i<_shared.Length;i++) _shared[i]=sheet.MakeCell(_panel,SharedLeft,96+i*134,128,()=>_vault.Shared,i);
         Rule(_panel,24,374,504);
         Txt(_panel,"In the bank",Left+4,386,170,40,23,Muted);
         _kept=Txt(_panel,"",196,386,330,40,23,Gold,align:Right);

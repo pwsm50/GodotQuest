@@ -38,6 +38,7 @@ public partial class CharacterSheetUI
             }
             var button=_songs[i]=Btn(p,"",1378+i*76,868,70,70,()=>book.PickSong($"Pick a song for Melody slot {slot+1}",Assign));
             Txt(p,(i+1).ToString(),1378+i*76,940,70,28,18,Muted,align:HorizontalAlignment.Center);
+            HoverCard.Attach(button,()=>AbilityDatabase.Get(combat.MelodySlots[slot]) is {} song ? AbilityCards.For(_character,song,"","Click to change  ·  Right-click to remove") : []);
             button.GuiInput+=e=>{
                 if(e is not InputEventMouseButton {Pressed:true,ButtonIndex:MouseButton.Right}) return;
                 button.AcceptEvent();
@@ -61,7 +62,7 @@ public partial class CharacterSheetUI
             _songsShown[i]=id;
             Clear(_songs[i]);
             var song=AbilityDatabase.Get(id);
-            _songs[i].TooltipText=song==null ? "Empty Melody slot\nClick to pick a song" : $"{song.Name}\nClick to change  ·  Right-click to remove";
+            _songs[i].TooltipText=song==null ? "Empty Melody slot\nClick to pick a song" : "";
             if(song==null) continue;
             var (symbol,tone)=SpellBookUI.Symbol(song);
             Icon(_songs[i],symbol,5,5,60,tone);

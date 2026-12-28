@@ -27,9 +27,6 @@ internal sealed class ItemCell(Button button,Label amount,Func<InventoryItem> ba
         if(_tile!=null) _tile.Modulate=new Color(1,1,1,marked?.3f:1);
     }
 
-    // Godot does not wrap tooltips.
-    private static string Folded(string text)=>text.Replace(". ",".\n");
-
     private void ShowItem()
     {
         var stack=Stack;
@@ -46,23 +43,6 @@ internal sealed class ItemCell(Button button,Label amount,Func<InventoryItem> ba
         button.Text="";
         button.TooltipText=stack==null ? "Empty slot" : item==null ? stack.Id : "";
         if(item==null) return;
-        if(item.Kind==ItemKind.Other)
-        {
-            string details=$"{item.Name}  ·  {item.ItemType}\n";
-            if(stack!.Count>1) details+=$"Quantity  {stack.Count}\n";
-            details+=$"Weight  {CharacterSheetUI.Pounds(Load.Of(stack))}\n";
-            if(item.Lighter>0) details+=$"Its contents weigh {item.Lighter}% less\n";
-            if(item.MealSeconds>0) details+=$"Lasts {item.MealSeconds/60f:0} minutes\n";
-            if(item.IsEdible && item.Stats.Count>0) details+=string.Join("  ",item.Stats.Select(s=>$"{s.Key} {s.Value:+0;-0}"))+" while it is your next meal\n";
-            if(item.IsUsable)
-            {
-                if(!item.IsEdible && !item.IsScroll && item.ChargesLeft(stack.Used) is >=0 and var left) details+=$"Charges  {left}\n";
-                if(item.IsScroll) details+=Folded(Scrolls.Readers(item))+"\n";
-                details+=Folded(item.Description)+$"\nRight-click to {(item.IsScroll ? "scribe" : item.IsReadable ? "read" : item.Click!=null || !item.IsEdible ? "use" : item.IsFood ? "eat" : "drink")}\n";
-            }
-            if(stack!.Slots.Any(s=>s!=null)) details+="Holds  "+string.Join(", ",stack.Slots.OfType<InventoryItem>().Select(s=>(ItemDatabase.Get(s.Id)?.Name??s.Id)+(s.Count>1?$" x{s.Count}":"")).Chunk(3).Select(c=>string.Join(", ",c)+"\n")).Replace("\n, ",",\n");
-            button.TooltipText=details+$"Value  {Currency.Format(item.ValueCopper)}";
-        }
         var (symbol,tone)=CharacterSheetUI.ItemSymbol(item);
         int side=Math.Min(120,height)-8;
         _tile=Icon(button,symbol,(120-side)/2,(height-side)/2,side,tone);
@@ -112,10 +92,10 @@ public partial class CharacterSheetUI
         ItemDrag.Source(_delete,()=>null,item=>ThrownAway?.Invoke(item,Input.IsKeyPressed(Key.Shift) ? 1 : 0));
         _inventoryHint=Txt(p,"",964,1070,788,58,20,Muted);
         for(int i=0;i<_cells.Length;i++)
-            _cells[i]=MakeCell(p,964+i%6*132,1140+i/6*144,128,()=>_character.Inventory.Root,i,_root);
+            _cells[i]=MakeCell(p,964+i%6*132,1140+i/6*144,128,()=>_character.Inventory.Root,i);
     }
 
-    internal ItemCell MakeCell(Control parent,int x,int y,int height,Func<InventoryItem> bag,int i,Control tipRoot)
+    internal ItemCell MakeCell(Control parent,int x,int y,int height,Func<InventoryItem> bag,int i)
     {
         ItemCell cell=null!;
         var button=Btn(parent,"",x,y,120,height,()=>ClickCell(cell),size:21);
@@ -133,11 +113,7 @@ public partial class CharacterSheetUI
                 else if(!_character.Inventory.InOffer(cell.Bag)) Use(ItemUse.Carried(_character.Inventory,cell.Bag,cell.Index));
             }
         };
-        button.MouseEntered+=()=>{
-            if(cell.Stack is {} entry && ItemDatabase.Get(entry.Id) is {Kind:not ItemKind.Other} item) ShowItem(item,tipRoot,entry.Used,entry.Count);
-        };
-        button.MouseExited+=HideItem;
-        FollowRow(button,()=>_tip);
+        HoverCard.Attach(button,()=>Describe(cell));
         ItemDrag.Source(button,()=>Pick(cell),item=>{
             HideItem();
             Drop(item,cell,Input.IsKeyPressed(Key.Shift)?1:0);
@@ -145,18 +121,16 @@ public partial class CharacterSheetUI
         return cell;
     }
 
+    private Card[] Describe(ItemCell cell)=>!IsCarrying && cell.Stack is {} stack && ItemDatabase.Get(stack.Id) is {} item ? ItemCards.For(_character,item,stack) : [];
+
     /// <summary>A slot that only shows something, with the same description as the player's own.</summary>
-    internal ItemCell MakeView(Control parent,int x,int y,int height,Func<InventoryItem> bag,int i,Control tipRoot)
+    internal ItemCell MakeView(Control parent,int x,int y,int height,Func<InventoryItem> bag,int i)
     {
         var button=Btn(parent,"",x,y,120,height,()=>{},size:21);
         var amount=Txt(button,"",4,height-40,112,34,21,Gold,align:Center,bold:true);
         amount.ZIndex=1;
         var cell=new ItemCell(button,amount,bag,i,height);
-        button.MouseEntered+=()=>{
-            if(cell.Stack is {} entry && ItemDatabase.Get(entry.Id) is {Kind:not ItemKind.Other} item) ShowItem(item,tipRoot,entry.Used,entry.Count);
-        };
-        button.MouseExited+=HideItem;
-        FollowRow(button,()=>_tip);
+        HoverCard.Attach(button,()=>Describe(cell));
         return cell;
     }
 

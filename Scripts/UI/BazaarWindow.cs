@@ -240,7 +240,7 @@ internal sealed partial class BazaarWindow : CanvasLayer
         line.AddThemeStyleboxOverride("panel", Style("ffffff06", "ffffff00"));
         _list.AddChild(line);
         var shown = new InventoryItem { Slots = [new InventoryItem { Id = item.Id, Count = count, Used = used, Slots = new InventoryItem?[item.BagSlots] }] };
-        _cells.Add(_sheet.MakeView(line, 6, 4, RowHeight - 8, () => shown, 0, _root));
+        _cells.Add(_sheet.MakeView(line, 6, 4, RowHeight - 8, () => shown, 0));
         Txt(line, item.Name, 146, 0, 410, RowHeight, 24, White, true).ClipText = true;
         return line;
     }

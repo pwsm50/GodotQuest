@@ -1,5 +1,11 @@
 # EverQuest changelog
 
+## Unreleased — Compact tooltips that compare gear
+
+- Items, spells, songs, abilities and buffs share one smaller tooltip, and it says the same on the hotbar, in the spell book, at merchants and everywhere else. Item effects and scrolls also tell what their spell does.
+- Beside an item is what would change against the gear you wear in that place: + for more, − for less, green for better, red for worse. Rings, ears and wrists compare with both, two-handed weapons with both hands.
+- See [tooltips](docs/reference/tooltips.md).
+
 ## Unreleased — EverQuest's own size, and higher jumps
 
 - Everybody is 13.6% bigger, players and creatures alike, which is their true size against EverQuest's walls and doors. A human man now stands 2.45 m tall, and the camera sits a little higher.

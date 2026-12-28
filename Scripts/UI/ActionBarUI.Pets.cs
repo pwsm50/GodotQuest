@@ -25,13 +25,6 @@ public partial class ActionBarUI
     private Color OrderTint(PetWindow.OrderButton order)
         =>_engine.Pet is not {IsAlive:true} pet ? new Color(.44f,.44f,.48f) : PetWindow.IsOn(pet,order.Order) ? new Color(1.25f,1.1f,.6f) : Colors.White;
 
-    private void ShowOrderTip(Bar bar,int index,PetWindow.OrderButton order)
-    {
-        string key=bar==_active ? "   ·   "+KeyBindings.Name(GameAction.Slot1+index) : "";
-        var tip=_tip=Tip(_top,640,order.Symbol,order.Tone,order.Title,"Pet order"+key);
-        string text=order.Tip.TrimEnd('.')+"."+(_engine.Pet is {IsAlive:true} ? "" : "\nYou have no pet.");
-        var body=Txt(tip,text,34,160,570,80,24,White,wrap:true);
-        tip.Size=new(640,202+Math.Max(80,body.GetMinimumSize().Y));
-        Follow(tip,_top.GetLocalMousePosition());
-    }
+    private Card[] DescribeOrder(PetWindow.OrderButton order,string key)
+        =>[new Card(order.Symbol,order.Tone,order.Title,"Pet order",corner:key).Text(order.Tip.TrimEnd('.')+".").Text(_engine.Pet is {IsAlive:true} ? null : "You have no pet.",Card.Bad)];
 }

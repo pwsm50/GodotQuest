@@ -1,0 +1,218 @@
+using Godot;
+using static CampCheck.UI.Folio;
+
+namespace CampCheck.UI;
+
+/// <summary>
+/// The description beside the pointer for items, spells, songs and abilities, in every window. A window calls Attach with what
+/// to show and does nothing else. What the cards say is in ItemCards.cs and AbilityCards.cs. docs/reference/tooltips.md
+/// </summary>
+internal sealed partial class HoverCard : CanvasLayer
+{
+    private const string NodeName = "HoverCard";
+    private const int Gap = 8;
+    private static readonly Vector2 FromPointer = new(24, 18);
+    private readonly Control _root;
+    private Card[] _cards = [];
+    private Control? _over;
+
+    private HoverCard()
+    {
+        Name = NodeName;
+        // Above every window, below the questions that wait for an answer.
+        Layer = 48;
+        _root = new Control { MouseFilter = Control.MouseFilterEnum.Ignore };
+        AddChild(_root);
+        Visible = false;
+    }
+
+    /// <summary>Shows what the function makes as long as the pointer is over the control. The first card is the main one, the rest go beside it. None for no description.</summary>
+    internal static void Attach(Control over, Func<Card[]> cards)
+    {
+        over.MouseEntered += () => Show(over, cards());
+        over.MouseExited += () => { if (Of(over) is { } shown && shown._over == over) shown.Close(); };
+    }
+
+    internal static void Show(Control over, Card[] cards)
+    {
+        var view = over.GetViewport();
+        Hide(over);
+        if (cards.Length == 0 || view.GuiIsDragging()) { foreach (var card in cards) card.Free(); return; }
+        var shown = Of(over);
+        if (shown == null) view.AddChild(shown = new HoverCard());
+        shown._over = over;
+        shown._cards = cards;
+        foreach (var card in cards) shown._root.AddChild(card);
+        shown.Visible = true;
+        shown.Follow(view.GetMousePosition());
+    }
+
+    /// <summary>Takes the description away, whatever it belongs to.</summary>
+    internal static void Hide(Node near) => Of(near)?.Close();
+
+    private static HoverCard? Of(Node near) => near.IsInsideTree() ? near.GetViewport().GetNodeOrNull<HoverCard>(NodeName) : null;
+
+    internal static Rect2? BoundsForTest(Node near) => Of(near) is { _cards: [var first, ..] } ? first.GetGlobalRect() : null;
+    internal static IReadOnlyList<Card> CardsForTest(Node near) => Of(near)?._cards ?? [];
+
+    private void Close()
+    {
+        foreach (var card in _cards) { card.Hide(); card.QueueFree(); }
+        _cards = [];
+        _over = null;
+        Visible = false;
+    }
+
+    public override void _Input(InputEvent input)
+    {
+        if (_over != null && input is InputEventMouseMotion motion) Follow(motion.Position);
+    }
+
+    // A window that closes or makes its rows anew does not always tell that the pointer has left.
+    public override void _Process(double delta)
+    {
+        if (_over != null && (!IsInstanceValid(_over) || _over.IsQueuedForDeletion() || !_over.IsVisibleInTree() || GetViewport().GuiIsDragging())) Close();
+    }
+
+    private void Follow(Vector2 pointer)
+    {
+        if (_cards.Length == 0) return;
+        Vector2 view = GetViewport().GetVisibleRect().Size;
+        float wide = _cards.Sum(c => c.Size.X) + Gap * (_cards.Length - 1), high = _cards.Max(c => c.Size.Y);
+        float scale = Math.Min(1, Math.Min((view.X - 16) / wide, (view.Y - 16) / high));
+        _root.Scale = Vector2.One * scale;
+        // The main card stays next to the pointer, on whichever side has room for all of them.
+        bool left = pointer.X + FromPointer.X + wide * scale > view.X - 8 && pointer.X > view.X / 2;
+        float x = 0;
+        foreach (var card in left ? _cards.Reverse() : _cards)
+        {
+            card.Position = new Vector2(x, 0);
+            x += card.Size.X + Gap;
+        }
+        float at = left ? pointer.X - FromPointer.X - wide * scale : pointer.X + FromPointer.X;
+        _root.Position = new Vector2(Math.Clamp(at, 8, Math.Max(8, view.X - wide * scale - 8)), Math.Clamp(pointer.Y + FromPointer.Y, 8, Math.Max(8, view.Y - high * scale - 8)));
+    }
+}
+
+/// <summary>One description: a heading with a picture, and lines below it. Every call adds something under what is there.</summary>
+internal sealed partial class Card : Panel
+{
+    internal const string Bad = "e2705f", Note = "a89f8f";
+    private const int Side = 12, IconSide = 42, Body = 16, LineHigh = 22;
+    private readonly int _wide;
+    private int _y = 10;
+    private int Inner => _wide - 2 * Side;
+
+    /// <summary>Everything on the card, line by line.</summary>
+    internal string TextForTest => string.Join("\n", GetChildren().OfType<Label>().Select(l => l.Text));
+
+    internal Card(string icon, int tone, string title, string about, int wide = 336, string corner = "")
+    {
+        _wide = wide;
+        MouseFilter = MouseFilterEnum.Ignore;
+        AddThemeStyleboxOverride("panel", Style("10121af8", "806a40", 9, 1));
+        Icon(this, icon, Side, _y, IconSide, tone);
+        int x = Side + IconSide + 10, room = wide - x - Side, y = _y - 3, tag = 0;
+        if (corner != "")
+        {
+            tag = Width(corner, true) + 14;
+            var box = Box(this, wide - Side - tag, _y, tag, LineHigh, "24221f", "655332", 5);
+            Txt(box, corner, 0, 0, tag, LineHigh, 15, Gold, align: Center, bold: true);
+            tag += 6;
+        }
+        y += Wrapped(title, x, y, room - tag, 20, Gold, serif: true);
+        if (about != "") y += Wrapped(about, x, y, room, 15, "cec4b3");
+        _y = Math.Max(_y + IconSide, y) + 6;
+        Fit();
+    }
+
+    /// <summary>Whether a text fits in one line below the title.</summary>
+    internal static bool FitsHeading(string text) => Typeface(false, false, 0).GetStringSize(text, fontSize: 15).X <= 336 - IconSide - 10 - 2 * Side;
+
+    /// <summary>A label as high as its text needs. Returns the height.</summary>
+    private int Wrapped(string text, int x, int y, int w, int size, string color, bool serif = false, bool bold = false)
+    {
+        var label = Txt(this, text, x, y, w, 10, size, color, serif, bold: bold, wrap: true);
+        label.ClipText = false;
+        label.AddThemeConstantOverride("line_spacing", 0);
+        // A label only knows how high it is after it was drawn once.
+        const TextServer.LineBreakFlag Breaks = TextServer.LineBreakFlag.Mandatory | TextServer.LineBreakFlag.WordBound | TextServer.LineBreakFlag.Adaptive;
+        int high = (int)MathF.Ceiling(Typeface(serif, bold, 0).GetMultilineStringSize(text, width: w, fontSize: size, brkFlags: Breaks).Y);
+        label.Size = new Vector2(w, high);
+        return high;
+    }
+
+    private static int Width(string text, bool bold) => (int)MathF.Ceiling(Typeface(false, bold, 0).GetStringSize(text, fontSize: Body).X);
+
+    private void Fit() => Size = new Vector2(_wide, _y + 8);
+
+    /// <summary>Names with their values, in as many columns as fit.</summary>
+    internal Card Facts(IReadOnlyList<(string Name, string Value)> facts)
+    {
+        if (facts.Count == 0) return this;
+        const int between = 14;
+        int columns = Math.Min(3, facts.Count), spare;
+        int[] names, values;
+        while (true)
+        {
+            int Widest(int column, Func<(string Name, string Value), int> wide) => facts.Where((_, i) => i % columns == column).Max(wide);
+            names = [.. Enumerable.Range(0, columns).Select(c => Widest(c, f => Width(f.Name, false)) + 6)];
+            values = [.. Enumerable.Range(0, columns).Select(c => Widest(c, f => Width(f.Value, true)) + 2)];
+            spare = Inner - names.Sum() - values.Sum() - between * (columns - 1);
+            if (spare >= 0 || columns == 1) break;
+            columns--;
+        }
+        // Up to a point the columns move apart, so that short ones line up with those of the next block.
+        int apart = columns == 1 ? 0 : between + Math.Min(24, spare / (columns - 1));
+        for (int column = 0, x = Side; column < columns; x += names[column] + values[column] + apart, column++)
+            for (int i = column; i < facts.Count; i += columns)
+            {
+                int y = _y + i / columns * LineHigh;
+                Txt(this, facts[i].Name, x, y, names[column], LineHigh, Body, Note);
+                Txt(this, facts[i].Value, x + names[column], y, columns == 1 ? Inner - names[column] : values[column], LineHigh, Body, "ffffff", bold: true);
+            }
+        _y += (facts.Count + columns - 1) / columns * LineHigh + 4;
+        Fit();
+        return this;
+    }
+
+    internal Card Text(string? text, string color = "d6cebf")
+    {
+        if (string.IsNullOrWhiteSpace(text)) return this;
+        _y += Wrapped(text.Trim(), Side, _y, Inner, Body, color) + 4;
+        Fit();
+        return this;
+    }
+
+    internal Card Line()
+    {
+        Rule(this, Side, _y, Inner);
+        _y += 6;
+        return this;
+    }
+
+    /// <summary>Small print in one line, one part at each end.</summary>
+    internal Card Foot(string left, string right)
+    {
+        Txt(this, left, Side, _y, Inner, LineHigh, 15, Note);
+        Txt(this, right, Side, _y, Inner, LineHigh, 15, Note, align: Right);
+        _y += LineHigh;
+        Fit();
+        return this;
+    }
+
+    /// <summary>One line of a comparison, as in a list of changes to a text. The sign tells more or less, the color better or worse.</summary>
+    internal Card Change(bool more, bool better, string text, string values = "")
+    {
+        string color = better ? Green : Bad;
+        var back = At(this, new ColorRect { Color = new Color(color + "20"), MouseFilter = MouseFilterEnum.Ignore }, 1, _y, _wide - 2, LineHigh);
+        Txt(this, more ? "+" : "−", Side, _y, 16, LineHigh, Body, color, bold: true);
+        int right = values == "" ? 0 : Width(values, false) + 6;
+        int high = Wrapped(text, Side + 18, _y, Inner - 18 - right, Body, color);
+        if (values != "") Txt(this, values, Side, _y, Inner, LineHigh, 15, Note, align: Right);
+        back.Size = new Vector2(_wide - 2, Math.Max(high, LineHigh));
+        _y += Math.Max(high, LineHigh) + 1;
+        Fit();
+        return this;
+    }
+}

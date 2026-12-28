@@ -113,7 +113,6 @@ public partial class CharacterSheetUI : CanvasLayer
     private int _wornIcons;
     private bool _open;
     private double _refreshAccum;
-    private Panel? _tip;
     public bool IsOpen => _open;
     public int EquipmentSlotCount => _gear.Count;
     public int DisplayedAttributeCount => _character.GetAttributeLines().Count;
@@ -161,9 +160,8 @@ public partial class CharacterSheetUI : CanvasLayer
             _worn[slot] = (null, Icon(b, icon, 0, 0, 108, tone));
             Txt(p, ItemDatabase.SlotDisplayName(slot).ToUpperInvariant(), x - 17, y + 110, 142, 34, 17, Muted, align: Center, space: 2);
             _wornCounts[slot] = new StackBadge(b, 108);
-            b.MouseEntered += () => ShowItem(_character.GetEquippedItem(slot), used: _character.EquippedUsed(slot));
-            b.MouseExited += HideItem;
-            FollowRow(b, () => _tip);
+            HoverCard.Attach(b, () => !IsCarrying && _character.GetEquippedItem(slot) is { } item
+                ? ItemCards.For(_character, item, new InventoryItem { Id = item.Id, Count = _character.EquippedCount(slot), Used = _character.EquippedUsed(slot) }, compare: false) : []);
             BindGear(b, slot);
         }
         Box(p, 930, 196, 856, 1298);
@@ -248,62 +246,9 @@ public partial class CharacterSheetUI : CanvasLayer
 
     internal static string Pounds(int tenths) => FormattableString.Invariant($"{tenths / 10f:0.#}");
 
-    private void HideItem() { _tip?.Hide(); _tip?.QueueFree(); _tip = null; }
+    private void HideItem() => HoverCard.Hide(this);
     internal Button EquipmentButton(EquipSlot slot) => _gear[slot];
-    internal Rect2? ItemTipBounds => _tip?.GetGlobalRect();
-    private void ShowItem(ItemDef? item, Control? root = null, int used = 0, int quantity = 1)
-    {
-        HideItem();
-        if (item == null || IsCarrying || GetViewport().GuiIsDragging()) return;
-        root ??= _root;
-        var (symbol, tone) = ItemSymbol(item);
-        var t = _tip = Tip(root, 624, symbol, tone, item.Name, $"{string.Join(" / ", item.Slots.Select(ItemDatabase.SlotDisplayName).Distinct())}  —  {(item.IsWeapon ? item.WeaponSkill : item.ItemType)}");
-        int y = 166;
-        void Fact(string key, string value)
-        {
-            Txt(t, key, 34, y, 180, 46, 25, White, bold: true);
-            Txt(t, value, 218, y, 368, 46, 25, "ffffff", bold: true);
-            y += 46;
-        }
-        if (quantity > 1) Fact("Quantity", quantity.ToString());
-        if (item.IsWeapon)
-        {
-            Fact("Skill", item.WeaponSkill.Replace("1HSlash", "1H Slash"));
-            Fact("Damage", item.WeaponDamage.ToString());
-            if (item.WeaponDelay > 0) Fact("Delay", item.WeaponDelay.ToString());
-            if (item.Range > 0) Fact("Range", item.Range.ToString());
-            if (item.WeaponDamage > 0 && item.WeaponDelay > 0) Fact("Ratio", $"1 : {(double)item.WeaponDelay / item.WeaponDamage:0.##}");
-        }
-        else if (item.IsArrow)
-        {
-            Fact("Damage", item.WeaponDamage.ToString());
-            if (item.Range > 0) Fact("Range", item.Range.ToString());
-        }
-        else if (item.Ac != 0 || item.Kind is ItemKind.Armor or ItemKind.Shield) Fact("Armor Class", item.Ac.ToString());
-        foreach (var (stat, n) in item.Stats.Where(k => (k.Key != "AC" || item.IsWeapon) && k.Value != 0)) Fact(stat, n.ToString("+0;-0"));
-        if (item.HastePct != 0) Fact("Haste", $"{item.HastePct}%");
-        if (item.RunSpeedPct != 0) Fact("Run Speed", $"{item.RunSpeedPct}%");
-        if (item.Weight > 0) Fact("Weight", Pounds(item.Weight));
-        if (item.IsUsable && item.ChargesLeft(used) is >= 0 and var left) Fact("Charges", $"{left} of {item.ChargesLeft(0)}");
-        string description = item.Description;
-        if (string.IsNullOrWhiteSpace(description))
-            description = item.Id == "rusty_long_sword" ? "A pitted blade issued to new adventurers." : $"{item.Name} · {ItemDatabase.SlotDisplayName(item.Slot)}";
-        Rule(t, 34, y + 18, 556); Section(t, "Description", 34, y + 36, 556);
-        var body = Txt(t, description, 34, y + 78, 554, 96, 25, "d6cebf", wrap: true);
-        y += 96 + Math.Max(96, (int)body.GetMinimumSize().Y);
-        Rule(t, 34, y, 556); Section(t, "Properties", 34, y + 20, 556);
-        y += 70;
-        if (item.AllowedClasses.Count > 0)
-        {
-            Txt(t, "–   " + DisplayClassList(item.AllowedClasses), 34, y, 556, 94, 23, Muted, wrap: true);
-            y += 98;
-        }
-        if (item.IsWeapon) { Txt(t, "–   Two-Handed: " + (item.WeaponVisual?.IsTwoHanded == true ? "Yes" : "No"), 34, y, 556, 42, 24, Muted); y += 42; }
-        if (item.IsUsable) { Txt(t, "–   Right-click to use", 34, y, 556, 42, 24, Muted); y += 42; }
-        Txt(t, "–   Value: " + FormatCoins(item.ValueCopper), 34, y, 556, 42, 24, Muted);
-        t.Size = new(624, y + 74);
-        Follow(t, root.GetLocalMousePosition());
-    }
+    internal Rect2? ItemTipBounds => HoverCard.BoundsForTest(this);
     private void OnCharacterChanged()
     {
         if (_open) Refresh();
@@ -335,7 +280,7 @@ public partial class CharacterSheetUI : CanvasLayer
         return $"{glyph} {name}{source}  -  {duration}  -  {changes}";
     }
 
-    private static List<string> EffectEffectParts(ActiveEffect effect)
+    internal static List<string> EffectEffectParts(ActiveEffect effect)
     {
         var parts = new List<string>();
         foreach (KeyValuePair<StatId, int> kv in effect.StatModifiers)
@@ -381,21 +326,6 @@ public partial class CharacterSheetUI : CanvasLayer
         return parts;
     }
 
-    internal static string EffectTooltip(ActiveEffect effect, bool duration = true)
-    {
-        var sb = new StringBuilder();
-        string name = string.IsNullOrWhiteSpace(effect.Name) ? effect.Id : effect.Name;
-        sb.AppendLine(name);
-        sb.AppendLine((effect.IsDebuff ? "Debuff" : "Buff") + (string.IsNullOrWhiteSpace(effect.Source) ? "" : $" - source: {effect.Source}"));
-        if (duration) sb.AppendLine(effect.DurationSeconds <= 0f
-            ? "Duration: permanent until removed"
-            : $"Remaining: {Math.Max(0f, effect.RemainingSeconds):0.0}s of {effect.DurationSeconds:0.0}s");
-        List<string> parts = EffectEffectParts(effect);
-        if (parts.Count == 0) sb.Append("No stat modifiers (utility effect).");
-        else sb.Append("Modifiers: " + string.Join(", ", parts));
-        return sb.ToString().TrimEnd();
-    }
-
     private static string ResistShortName(string code) => code.ToUpperInvariant() switch
     {
         "SV_MAGIC" => "MR",
@@ -405,119 +335,6 @@ public partial class CharacterSheetUI : CanvasLayer
         "SV_POISON" => "PR",
         _ => code.ToUpperInvariant(),
     };
-
-    private static string StatDisplayName(string code) => code.ToUpperInvariant() switch
-    {
-        "STR" => "STR",
-        "STA" => "STA",
-        "AGI" => "AGI",
-        "DEX" => "DEX",
-        "WIS" => "WIS",
-        "INT" => "INT",
-        "CHA" => "CHA",
-        "HP" => "HP",
-        "MANA" => "Mana",
-        "END" => "Endurance",
-        "AC" => "AC",
-        "ATK" => "Attack",
-        "HASTE" => "Haste",
-        "SV_MAGIC" => "Magic Resist",
-        "SV_FIRE" => "Fire Resist",
-        "SV_COLD" => "Cold Resist",
-        "SV_DISEASE" => "Disease Resist",
-        "SV_POISON" => "Poison Resist",
-        "SV_MAGIC_RESIST" => "Magic Resist",
-        _ => code.ToUpperInvariant(),
-    };
-
-    private static string FormatCoins(int copper) => CampCheck.Game.Items.Currency.Format(copper);
-
-    private static string DisplayClassList(IReadOnlyList<string> allowed)
-    {
-        var names = new List<string>();
-        foreach (string raw in allowed)
-        {
-            string norm = ItemDatabase.NormalizeClassName(raw);
-            if (norm.Length == 0) continue;
-            string pretty = char.ToUpperInvariant(norm[0]) + norm[1..].ToLowerInvariant();
-            names.Add(pretty);
-        }
-        return string.Join(", ", names);
-    }
-
-    /// <summary>Full hover tooltip for an equipment slot, including visual look and weapon data.</summary>
-    public string GetEquipmentTooltip(string slotName)
-    {
-        if (string.IsNullOrWhiteSpace(slotName)) return "";
-        string wanted = NormalizeSlotQuery(slotName);
-        foreach (EquipSlot slot in AllSlots)
-        {
-            string enumName = NormalizeSlotQuery(slot.ToString());
-            string displayName = NormalizeSlotQuery(ItemDatabase.SlotDisplayName(slot));
-            if (wanted.Equals(enumName, StringComparison.OrdinalIgnoreCase) ||
-                wanted.Equals(displayName, StringComparison.OrdinalIgnoreCase))
-                return BuildEquipmentTooltip(slot, _character.GetEquippedItem(slot));
-        }
-        return "";
-    }
-
-    private static string NormalizeSlotQuery(string value)
-        => value.Trim().Replace(" ", "").Replace("_", "").Replace("-", "");
-
-    private static string BuildEquipmentTooltip(EquipSlot slot, ItemDef? item)
-    {
-        string slotName = ItemDatabase.SlotDisplayName(slot);
-        var sb = new StringBuilder();
-        if (item == null)
-        {
-            sb.AppendLine(slotName);
-            sb.Append("Empty - no item equipped.");
-            return sb.ToString().TrimEnd();
-        }
-
-        sb.AppendLine(item.Name);
-        string typeLine = $"{slotName}  -  {item.ItemType}";
-        if (item.LevelRequirement > 1) typeLine += $"  -  required level {item.LevelRequirement}";
-        sb.AppendLine(typeLine);
-
-        if (item.IsWeapon)
-        {
-            sb.AppendLine($"Weapon: {item.WeaponDamage} damage / {item.WeaponDelay} delay" +
-                          (string.IsNullOrWhiteSpace(item.WeaponSkill) ? "" : $"  -  skill {item.WeaponSkill}"));
-            if (item.WeaponDamage > 0 && item.WeaponDelay > 0)
-                sb.AppendLine($"Damage ratio: {(double)item.WeaponDamage / item.WeaponDelay:0.00}");
-            if (item.WeaponVisual != null)
-            {
-                sb.AppendLine($"Model: {item.WeaponVisual.ModelKey} ({item.WeaponVisual.Style})  -  {item.WeaponVisual.LengthMeters:0.00} m" +
-                              (item.WeaponVisual.IsTwoHanded ? "  -  two-handed" : "") +
-                              (item.WeaponVisual.IsRanged ? "  -  ranged" : ""));
-                sb.AppendLine($"Weapon tint: {item.WeaponVisual.TintHex}");
-            }
-        }
-        else if (item.Ac != 0)
-        {
-            sb.AppendLine($"Armor Class: {item.Ac}");
-        }
-
-        var statParts = new List<string>();
-        foreach (KeyValuePair<string, int> kv in item.Stats)
-        {
-            if (kv.Value == 0) continue;
-            if (!item.IsWeapon && kv.Key.Equals("AC", StringComparison.OrdinalIgnoreCase)) continue;
-            statParts.Add($"{StatDisplayName(kv.Key)} {kv.Value:+0;-0}");
-        }
-        if (item.RunSpeedPct != 0) statParts.Add($"Run Speed {item.RunSpeedPct:+0;-0}%");
-        if (item.HastePct != 0) statParts.Add($"Haste {item.HastePct:+0;-0}%");
-        if (statParts.Count > 0) sb.AppendLine("Stats: " + string.Join(", ", statParts));
-
-        ArmorVisualDef visual = EquipmentVisualResolver.ResolveArmorVisual(slot, item);
-        if (item.WeaponVisual == null)
-            sb.AppendLine($"Look: {visual.TextureKey}  -  {visual.Material}  -  tint {visual.TintHex}");
-        if (!string.IsNullOrWhiteSpace(item.Description)) sb.AppendLine(item.Description);
-        if (item.AllowedClasses.Count > 0) sb.AppendLine("Classes: " + DisplayClassList(item.AllowedClasses));
-        sb.Append($"Value: {FormatCoins(item.ValueCopper)}");
-        return sb.ToString().TrimEnd();
-    }
 
     // ----------------------------------------------------------------- attribute queries (fresh, testable)
 

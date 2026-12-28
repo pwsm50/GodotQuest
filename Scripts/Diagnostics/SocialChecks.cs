@@ -146,6 +146,7 @@ internal static class SocialChecks
         friend.Tell(Msg.Inspected, w => { w.Write(id); w.Write(of); w.Write(true); w.Write("|" + sword + "|no such thing"); });
         await Until(() => game.InspectPanel.Visible, "the friend's equipment", 5);
         Check(game.InspectPanel.NameForTest == "Second" && game.InspectPanel.WornForTest.SequenceEqual([sword]), "the window shows what the friend wears");
+        await HoverChecks.Inspected(game, game.InspectPanel, Check);
         await Picture("3s-inspect", .3);
         game.InspectPanel.Hide();
         friend.Tell(Msg.Inspect, w => w.Write(id));

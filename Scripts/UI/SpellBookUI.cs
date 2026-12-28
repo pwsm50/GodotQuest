@@ -38,7 +38,6 @@ public partial class SpellBookUI : CanvasLayer
     private Button _toggle = null!, _direction = null!;
     private VBoxContainer _list = null!;
     private ScrollContainer _scroll = null!;
-    private Panel? _tip;
     private int _type;
     private Action<string>? _picked;
     private string _prompt = "";
@@ -279,7 +278,7 @@ public partial class SpellBookUI : CanvasLayer
         BardInstrument.Brass => ("note", 1),
         _ => a.Kind == AbilityKind.Spell ? ("star", 5) : a.Id.Contains("melody") ? ("note", 4) : ("MainHand", 1)
     };
-    private static string ClassLabel(AbilityDef a) => Enum.TryParse<ClassId>(a.ClassName, true, out var id) ? ClassicCharacterData.GetClass(id).Name : a.ClassName;
+    internal static string ClassLabel(AbilityDef a) => Enum.TryParse<ClassId>(a.ClassName, true, out var id) ? ClassicCharacterData.GetClass(id).Name : a.ClassName is "ALL" or "" ? "Every class" : a.ClassName;
     private static string Timing(AbilityDef a) => a.IsInstant ? "Instant" : $"{a.CastTimeSeconds:0.#} seconds";
     private void RefreshBook()
     {
@@ -311,54 +310,12 @@ public partial class SpellBookUI : CanvasLayer
             Box(row, 1506, 34, 144, 48, "24221f", "655332", 12);
             Txt(row, locked ? $"Level {a.Level}" : $"Lv {a.Level}", 1506, 34, 144, 48, 22, a.Level == _character.Level ? Green : Gold, align: Center, bold: true);
             if (locked) row.Modulate = new Color(.72f, .72f, .72f, .56f);
-            row.MouseEntered += () => { if(!GetViewport().GuiIsDragging()) ShowTip(a); };
-            row.MouseExited += HideTip;
-            FollowRow(row, () => _tip);
+            HoverCard.Attach(row, () => AbilityCards.For(_character, a));
         }
     }
-    private void HideTip() { _tip?.Hide(); _tip?.QueueFree(); _tip = null; }
+    private void HideTip() => HoverCard.Hide(this);
     internal Control EntryForTest(int index) => _list.GetChild<Control>(index);
-    internal Rect2? TipBounds => _tip?.GetGlobalRect();
-    private void ShowTip(AbilityDef a)
-    {
-        HideTip();
-        var (icon, tone) = Symbol(a);
-        var t = _tip = Tip(_root, 756, icon, tone, a.Name, $"{ClassLabel(a)}  —  Level {a.Level}");
-        int y = 170;
-        void Fact(string key, string value)
-        {
-            Txt(t, key, 36, y, 270, 48, 25, White, bold: true);
-            Txt(t, value, 304, y, 420, 48, 25, "ffffff", bold: true);
-            y += 48;
-        }
-        Fact("Mana Cost", a.ManaCost.ToString("0"));
-        Fact("Casting Time", Timing(a));
-        if (a.DurationSeconds > 0) Fact("Duration", $"{a.DurationSeconds:0.#} seconds ({a.DurationSeconds / 6:0.#} ticks)");
-        Fact("Target", a.TargetType.ToString());
-        if (a.InstrumentType != BardInstrument.None) Fact("Instrument Skill", a.InstrumentType.ToString());
-        Rule(t, 36, y + 14, 684);
-        Section(t, "Effects", 36, y + 35, 684);
-        var effects = new List<string>();
-        if (a.RunSpeedPct != 0) effects.Add($"Movement speed {a.RunSpeedPct:+0.#;-0.#}%");
-        if (a.DamageMax > 0) effects.Add($"Damage {a.DamageMin}–{a.DamageMax}");
-        if (a.HealMax > 0) effects.Add($"Healing {a.HealMin}–{a.HealMax}");
-        if (a.HpPerTick != 0) effects.Add($"Health per tick {a.HpPerTick:+0;-0}");
-        if (a.ManaPerTick != 0) effects.Add($"Mana per tick {a.ManaPerTick:+0;-0}");
-        if (a.HastePct != 0) effects.Add($"Haste +{a.HastePct}%");
-        if (a.SlowPct != 0) effects.Add($"Slow {a.SlowPct}%");
-        var effect = Txt(t, a.Description + "\n" + string.Join("   ·   ", effects) + (SpellReagents.Line(a) is { } reagents ? "\n" + reagents + "." : ""), 36, y + 83, 680, 116, 26, Green, bold: true, wrap: true);
-        y += 110 + Math.Max(116, (int)effect.GetMinimumSize().Y);
-        Rule(t, 36, y, 684);
-        Section(t, "Additional properties", 36, y + 20, 684);
-        y += 75;
-        foreach (var line in CategoriesFor(a).Concat(a.Flags).Distinct().Take(6))
-        {
-            Txt(t, "–   " + line, 36, y, 680, 42, 24, Muted);
-            y += 42;
-        }
-        t.Size = new(756, y + 30);
-        Follow(t, _root.GetLocalMousePosition());
-    }
+    internal Rect2? TipBounds => HoverCard.BoundsForTest(this);
     private void RefreshKnown()
     {
         _search.PlaceholderText = _character.AllAbilities ? "Search by name or class…" : "Search songs and abilities…";

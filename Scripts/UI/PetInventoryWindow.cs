@@ -41,7 +41,7 @@ internal sealed partial class PetInventoryWindow : CanvasLayer
         {
             int x = 24 + i % Columns * Pitch, y = 128 + i / Columns * RowHigh;
             _hands[i] = Txt(p, "", x, y + 122, Pitch - 8, 28, 17, Muted, align: Center);
-            var button = (_cells[i] = sheet.MakeView(p, x, y, 120, () => _carried, i, root)).Button;
+            var button = (_cells[i] = sheet.MakeView(p, x, y, 120, () => _carried, i)).Button;
             button.Pressed += () => { if (sheet.CarriedId is { } id) give(id); };
             ItemDrag.Source(button, () => null, item => give(item.Id));
         }

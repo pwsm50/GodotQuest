@@ -1,3 +1,4 @@
+using CampCheck.Game.Characters;
 using CampCheck.Game.Combat;
 using Godot;
 using static CampCheck.UI.Folio;
@@ -18,6 +19,7 @@ internal partial class SongRow : Control
     private readonly Control _items;
     private int _icons;
 
+    internal CharacterState? Singer { get; set; }
     internal int CountForTest => _slots.Count;
     internal string NameForTest => _name.Text;
 
@@ -70,7 +72,7 @@ internal partial class SongRow : Control
             var song = songs[i].Song;
             var (symbol,tone) = SpellBookUI.Symbol(song);
             var root = At(_items,new Control { MouseFilter=MouseFilterEnum.Pass },left+i*Pitch,IconTop,Cell,RowHeight-IconTop);
-            root.TooltipText = song.Name+(string.IsNullOrWhiteSpace(song.Description) ? "" : "\n"+song.Description);
+            HoverCard.Attach(root,()=>Singer is {} who ? AbilityCards.For(who,song) : []);
             var icon = Icon(root,symbol,0,0,Cell,tone);
             var outline = Box(root,-3,-3,Cell+6,Cell+6,"00000000",Gold,15);
             outline.AddThemeStyleboxOverride("panel",Style("00000000",Gold,15,4));

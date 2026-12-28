@@ -1523,6 +1523,7 @@ public partial class GameplaySession : Node
     {
         _hudTimer = 0f;
         _world.Hud.RefreshVitals();
+        _world.Hud.Songs.Singer = Character;
         _world.Hud.UpdateSongs(Combat.GetSongRow());
         UpdateTargetFrame();
     }
