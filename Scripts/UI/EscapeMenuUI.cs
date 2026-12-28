@@ -59,12 +59,12 @@ public partial class EscapeMenuUI : CanvasLayer
     private HSlider _brightnessSlider = null!;
     private HSlider _chatTextSlider = null!;
     private CheckButton _recenter = null!;
-    private CheckButton _confirmDrop = null!;
+    private readonly Dictionary<Question, CheckButton> _asks = new();
     private CheckButton _combatLabels = null!;
     internal CheckButton CombatLabelsForTest => _combatLabels;
     private CheckButton _melodyOnce = null!;
     internal CheckButton MelodyOnceForTest => _melodyOnce;
-    internal CheckButton ConfirmDropForTest => _confirmDrop;
+    internal CheckButton AskForTest(Question kind) => _asks[kind];
     private HSlider _animationSpeedSlider = null!;
     private HSlider _turnRadiusSlider = null!;
     private Label _optionsStatus = null!;
@@ -497,6 +497,8 @@ public partial class EscapeMenuUI : CanvasLayer
         };
         tab.AddChild(_shadowsToggle);
 
+        AddTextureRow(tab);
+
         _lightShadowsSlider = AddSliderRow(tab, "Light Shadows", "How many fires, lamps, torches and lightstones throw shadows at once, the nearest first. Lower is faster.",
             0, GameSettings.MaxLightShadows, 1, v => v < 1 ? "Off" : $"{v:0}", v => { _settings.LightShadows = (int)Math.Round(v); CommitSettings(); }, out _);
 
@@ -577,14 +579,6 @@ public partial class EscapeMenuUI : CanvasLayer
             CommitSettings();
         };
         tab.AddChild(_recenter);
-        _confirmDrop = MakeCheckButton("Ask before dropping items", "Dropped items can be picked up by anybody. Deleting an item always asks.");
-        _confirmDrop.Toggled += on =>
-        {
-            if (_syncing) return;
-            _settings.ConfirmDrop = on;
-            CommitSettings();
-        };
-        tab.AddChild(_confirmDrop);
         _combatLabels = MakeCheckButton("Labels on combat numbers", "Adds DOT, HOT or PET behind the numbers over heads. The colors stay: yellow is damage you do, blue your pet's, purple damage over time, red damage taken, green healing, turquoise healing over time.");
         _combatLabels.Toggled += on =>
         {
@@ -605,6 +599,18 @@ public partial class EscapeMenuUI : CanvasLayer
         Button copy = MakeButton("Copy Value", CopyAnimationSpeedValue, 19, minHeight: 44, paddingH: 18);
         row.AddChild(copy);
         tab.AddChild(row);
+        tab.AddChild(SectionTitle("QUESTIONS"));
+        foreach (var (kind, option) in ConfirmPrompt.All)
+        {
+            var box = _asks[kind] = MakeCheckButton(option, "Off after \"Never ask again\". Turn it on to be asked again.");
+            box.Toggled += on =>
+            {
+                if (_syncing) return;
+                _settings.SetAsks(kind, on);
+                CommitSettings();
+            };
+            tab.AddChild(box);
+        }
         tab.AddChild(SectionTitle("TARGET HIGHLIGHT"));
         var mode = new OptionButton { CustomMinimumSize = new Vector2(320,46) };
         mode.AddItem("Target ring");
@@ -623,6 +629,44 @@ public partial class EscapeMenuUI : CanvasLayer
             CommitSettings();
         };
         return tab;
+    }
+
+    private OptionButton _textures = null!;
+    private Label _texturesNote = null!;
+    internal OptionButton TexturesForTest => _textures;
+
+    // In the order of TextureLook.
+    private static readonly (string Name, string Note)[] TextureNotes =
+    [
+        ("Redrawn", "Follows the lines of the picture and draws them anew, smooth and sharp. The default."),
+        ("Crisp", "Smooth steps between the pixels, with the detail kept sharp."),
+        ("Soft", "The softest look, without any hard edge."),
+        ("Classic smooth", "Plain blending by the graphics card, as in EverQuest on a 3D card."),
+        ("Original pixels", "Every pixel of the picture as a sharp square."),
+    ];
+
+    private void AddTextureRow(VBoxContainer tab)
+    {
+        var row = new HBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+        row.AddThemeConstantOverride("separation", 14);
+        var name = UiKit.Label("Textures", 21, UiKit.Text, false);
+        name.CustomMinimumSize = new Vector2(250, 0);
+        row.AddChild(name);
+        _textures = new OptionButton { CustomMinimumSize = new Vector2(260, 46), FocusMode = Control.FocusModeEnum.None, TooltipText = "How the pictures on characters, creatures, gear and the world are drawn." };
+        foreach (var look in TextureNotes) _textures.AddItem(look.Name);
+        row.AddChild(_textures);
+        _texturesNote = UiKit.Label("", 17, UiKit.Muted, false);
+        _texturesNote.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+        _texturesNote.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        row.AddChild(_texturesNote);
+        tab.AddChild(row);
+        _textures.ItemSelected += index =>
+        {
+            if (_syncing) return;
+            _settings.TextureLook = (CampCheck.World.TextureLook)(int)index;
+            _texturesNote.Text = TextureNotes[(int)index].Note;
+            CommitSettings();
+        };
     }
 
     private VBoxContainer MarkerControls(GameSettings.MarkerStyle style, bool ring)
@@ -886,6 +930,8 @@ public partial class EscapeMenuUI : CanvasLayer
         _fullscreenToggle.ButtonPressed = _settings.Fullscreen;
         _vsyncToggle.ButtonPressed = _settings.VSync;
         _shadowsToggle.ButtonPressed = _settings.Shadows;
+        _textures.Select((int)_settings.TextureLook);
+        _texturesNote.Text = TextureNotes[(int)_settings.TextureLook].Note;
         _showFpsToggle.ButtonPressed = _settings.ShowFps;
         _renderScaleSlider.Value = _settings.RenderScalePercent;
         _fovSlider.Value = _settings.FovDegrees;
@@ -894,7 +940,7 @@ public partial class EscapeMenuUI : CanvasLayer
         _uiScaleSlider.Value = _settings.UiScalePercent;
         _maxFpsSlider.Value = _settings.MaxFps;
         _recenter.ButtonPressed = _settings.RecenterOnForward;
-        _confirmDrop.ButtonPressed = _settings.ConfirmDrop;
+        foreach (var (kind, box) in _asks) box.ButtonPressed = _settings.Asks(kind);
         _combatLabels.ButtonPressed = _settings.CombatTextLabels;
         _melodyOnce.ButtonPressed = _settings.MelodyHeardOnce;
         _turnRadiusSlider.Value = _settings.TurnRadius;

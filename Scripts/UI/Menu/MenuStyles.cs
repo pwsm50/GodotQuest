@@ -34,6 +34,20 @@ internal static class MenuStyles
         else shade.OffsetTop = -reach;
     }
 
+    /// <summary>Darkens the left side evenly behind a list and only then fades, so that text at the list's right edge can be read over snow and marble too.</summary>
+    /// <remarks>The page sets <c>OffsetRight</c>, because the list grows with the screen.</remarks>
+    internal static TextureRect ListShade(Control page)
+    {
+        var dark = new Color(.012f, .016f, .026f, .90f);
+        var ramp = Ramp(dark, new Vector2(0, 0), new Vector2(1, 0));
+        // Even up to the end of the text, then a slow start and a slow end, so that no edge shows.
+        ramp.Gradient = new Gradient { Offsets = [0f, .56f, .68f, .84f, 1f], Colors = [dark, dark with { A = .84f }, dark with { A = .62f }, dark with { A = .18f }, dark with { A = 0f }] };
+        var shade = Picture(ramp);
+        page.AddChild(shade);
+        shade.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.LeftWide);
+        return shade;
+    }
+
     internal static TextureRect Picture(Texture2D? texture) => new()
     {
         Texture = texture, ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, MouseFilter = Control.MouseFilterEnum.Ignore,

@@ -17,8 +17,9 @@ internal static class DropChecks
         var pack = character.Inventory;
         var root = pack.Root;
         var sure = game.SureForTest;
-        bool asks = game.Settings.ConfirmDrop;
+        bool asks = game.Settings.ConfirmDrop, asksDelete = game.Settings.Asks(Question.DeleteItem);
         game.Settings.ConfirmDrop = true;
+        game.Settings.SetAsks(Question.DeleteItem, true);
         Array.Clear(root.Slots);
         var bound = ItemDatabase.All.First(i => i.IsNoDrop && i.BagSlots == 0 && !i.IsLore);
         root.Slots[0] = new() { Id = "bone_chip", Count = 9 };
@@ -100,6 +101,62 @@ internal static class DropChecks
         click(sure.NoForTest, MouseButton.Left);
         Check(root.Slots[3]?.Count == 2 && !sheet.IsCarrying, "and no keeps it");
 
+        // "Never ask again", for one kind of question.
+        void Delete()
+        {
+            root.Slots[3] = new() { Id = "bone_chip", Count = 2 };
+            sheet.UpdateBag();
+            click(sheet.CellForTest(3), MouseButton.Left);
+            click(sheet.DeleteForTest, MouseButton.Left);
+        }
+        bool Asks() => game.Settings.Asks(Question.DeleteItem);
+        Delete();
+        click(sure.NeverForTest, MouseButton.Left);
+        Check(sure.Visible && sure.NeverForTest.ButtonPressed, "the question has a box to turn it off");
+        await capture("delete_never");
+        click(sure.NoForTest, MouseButton.Left);
+        Check(Asks() && root.Slots[3]?.Count == 2, "checking the box and keeping the item changes nothing");
+        Delete();
+        Check(sure.Visible && !sure.NeverForTest.ButtonPressed, "the box is empty again the next time");
+        click(sure.YesForTest, MouseButton.Left);
+        Check(Asks() && root.Slots[3] == null, "deleting without the box keeps the question");
+        game.Settings.ConfirmDrop = true;
+        Delete();
+        click(sure.NeverForTest, MouseButton.Left);
+        click(sure.YesForTest, MouseButton.Left);
+        var again = new GameSettings();
+        again.Load();
+        Check(!Asks() && !again.Asks(Question.DeleteItem) && ConfirmPrompt.All.Count(q => !again.Asks(q.Kind)) == 1 && root.Slots[3] == null, "with the box this question alone is off, also after a restart");
+        Delete();
+        Check(!sure.Visible && root.Slots[3] == null && !sheet.IsCarrying, "then it deletes at once");
+        game.Escape.Open();
+        game.Escape.OpenOptions();
+        game.Escape.SelectTab("gameplay");
+        bool off = !game.Escape.AskForTest(Question.DeleteItem).ButtonPressed && game.Escape.AskForTest(Question.DropItem).ButtonPressed;
+        await capture("questions_options");
+        game.Escape.AskForTest(Question.DeleteItem).ButtonPressed = true;
+        Check(off && Asks() && Enum.GetValues<Question>().All(k => game.Escape.AskForTest(k) != null), "the options list every question and bring it back");
+        game.Escape.CloseOptions();
+        game.Escape.Close();
+        game.Settings.ConfirmDrop = false;
+
+        // A macro is asked about in the same window.
+        game.Macros.Load(UserFolder.File("question-macros.json"));
+        var macro = game.Macros.Save(null, "Hover test", "/say hello");
+        game.MacroEditor.Toggle();
+        game.MacroEditor.EditForTest(macro);
+        game.MacroEditor.DeleteForTest.EmitSignal(BaseButton.SignalName.Pressed);
+        Check(sure.Visible && sure.TitleForTest.Contains("Hover test") && game.Macros.Items.Any(m => m.Id == macro.Id), "deleting a macro asks in the same window");
+        game.MacroEditor.Close();
+        await frames();
+        Check(!sure.Visible && game.Macros.Items.Any(m => m.Id == macro.Id), "closing its window means no");
+        game.MacroEditor.Toggle();
+        game.MacroEditor.EditForTest(macro);
+        game.MacroEditor.DeleteForTest.EmitSignal(BaseButton.SignalName.Pressed);
+        click(sure.YesForTest, MouseButton.Left);
+        Check(game.Macros.Items.All(m => m.Id != macro.Id), "and yes deletes it");
+        game.MacroEditor.Close();
+
         var worn = ItemDatabase.All.First(i => i.Fits(EquipSlot.Head) && character.CannotEquip(i, EquipSlot.Head) == null && !i.IsNoDrop && !i.IsLore);
         character.Equip(worn.Id, EquipSlot.Head);
         await frames();
@@ -111,6 +168,8 @@ internal static class DropChecks
         for (int i = 0; i < 8; i++) game.Tick(.25);
         Check(game.Dropped.Count == 0, "after its time it is gone");
         game.Settings.ConfirmDrop = asks;
+        game.Settings.SetAsks(Question.DeleteItem, asksDelete);
+        game.Settings.Save();
         Array.Clear(root.Slots);
         sheet.UpdateBag();
         sheet.Close();

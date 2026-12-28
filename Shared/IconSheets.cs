@@ -35,6 +35,20 @@ public static class ClassArt
     public static string FileName(int id) => $"class{id:00}.png";
 }
 
+/// <summary>EverQuest's carved stone pictures of the empty equipment slots, side by side in the order of <see cref="Names"/>.</summary>
+public static class SlotArt
+{
+    public const string FileName = "slots.png";
+    public const int Side = 40;
+    /// <summary>The name of each slot in this game and in EverQuest's own files.</summary>
+    public static readonly (string Slot, string Eq)[] Names =
+    [
+        ("Head", "Head"), ("Neck", "Neck"), ("Ear", "Ear"), ("Face", "Face"), ("Chest", "Chest"), ("Arms", "Arms"),
+        ("Wrist", "Wrist"), ("Hands", "Hands"), ("Finger", "Ring"), ("Waist", "Waist"), ("Legs", "Legs"), ("Feet", "Feet"),
+        ("Shoulders", "Shoulders"), ("Back", "AboutBody"), ("MainHand", "Primary"), ("OffHand", "Secondary"), ("Range", "Range"), ("Ammo", "Ammo"),
+    ];
+}
+
 /// <summary>Icon sheets that the converter copies to the local asset folder and the game reads.</summary>
 public static class IconSheets
 {

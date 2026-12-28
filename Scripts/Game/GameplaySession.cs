@@ -111,7 +111,7 @@ public partial class GameplaySession : Node
         // ----- Character, auto-granted level 1 kit, starter gear and combat skills.
         Character = new CharacterState(_draft) { LearnsByDoing = !Training.FullKits };
         ProgressionHelper.LearnAutoAbilities(Character);
-        Character.SetEquipmentSet(GearTier.Starter);
+        StartingGear.Dress(Character);
         if (Character.LearnsByDoing) BeginLearning();
         else SkillDatabase.SetAllSkillsToCap(Character);
 
@@ -197,7 +197,7 @@ public partial class GameplaySession : Node
         Escape.DiagnosticsReportProvider = BuildDiagnosticsReport;
         _logs = new ChatLog(UserFolder.File("logs"));
         Chat = new ChatUI();
-        MacroEditor = new MacroWindow(Macros, Character);
+        MacroEditor = new MacroWindow(Macros, Character, () => _sure);
         Loot = new LootLedger(Character,Combat,Content.Zone.ZoneCode);
         LootPanel = new LootWindow(Loot);
         LoadDoors();
@@ -229,7 +229,7 @@ public partial class GameplaySession : Node
         {
             // Character select has already dressed the player. The starter set would show for a moment.
             Equipment = _world.Equipment ?? new PlayerEquipmentVisuals(_world.Player, _world.AssetsRoot);
-            // A new character stood there without the helmet.
+            // A new character stood there without a helmet, and maybe in gear that was only shown.
             if (_world.Equipment == null || Equipment.Bareheaded)
             {
                 Equipment.Bareheaded = false;
@@ -304,8 +304,8 @@ public partial class GameplaySession : Node
         Escape.VisibilityChanged += UpdateOverlays;
         Sheet.Coins = () => Combat.CoinsCopper;
         Sheet.OpenBook += () => SpellBook.Open();
-        Sheet.BindMelody(Combat, SpellBook);
-        Sheet.MelodyChanged += () => WorldChanged?.Invoke();
+        _world.Hud.Songs.Bind(Character, Combat, SpellBook);
+        _world.Hud.Songs.Changed += () => WorldChanged?.Invoke();
         Sheet.OpenJournal += () => Journal.Open();
         AddChild(SpellBook);
         yield return "spell book";
@@ -1631,7 +1631,6 @@ public partial class GameplaySession : Node
     {
         _hudTimer = 0f;
         _world.Hud.RefreshVitals();
-        _world.Hud.Songs.Singer = Character;
         _world.Hud.UpdateSongs(Combat.GetSongRow());
         UpdateTargetFrame();
     }

@@ -14,7 +14,8 @@ namespace CampCheck.Player;
 internal sealed class ArmorTextures
 {
     // <race><part><material><piece>. The human male chain forearm has "base" at the end of its name.
-    private static readonly Regex Part = new(@"^([a-z]{3})(ch|ua|fa|hn|lg|ft)(\d{2})(\d{2}).*$", RegexOptions.IgnoreCase);
+    // A bare Vah Shir has fur there, <race><part>sk<fur><piece>.
+    private static readonly Regex Part = new(@"^([a-z]{3})(ch|ua|fa|hn|lg|ft)(\d{2}(?=\d{2})|(?<=^ke[mf]..)sk\d)(\d{1,2}).*$", RegexOptions.IgnoreCase);
     private static readonly Regex Robe = new(@"^clk04(\d{2})\.png$", RegexOptions.IgnoreCase);
     private static readonly StandardMaterial3D Hidden = new()
     {
@@ -55,8 +56,8 @@ internal sealed class ArmorTextures
         Meshes = "";
 
         ArmorVisualDef? chest = Look(worn, EquipSlot.Chest), head = Look(worn, EquipSlot.Head);
-        int robe = chest?.Look is >= 10 and <= 16 ? chest.Look : 0;
-        int helm = head?.OlderLook is >= 1 and <= 4 ? head.OlderLook : 0;
+        int wornRobe = chest?.Look is >= 10 and <= 16 ? chest.Look : 0;
+        int wornHelm = head?.OlderLook is >= 1 and <= 4 ? head.OlderLook : 0;
         foreach (var body in NearMobTemplate.FindAll<MeshInstance3D>(root))
         {
             if (body.Mesh == null || body.Skin == null) continue;
@@ -71,6 +72,9 @@ internal sealed class ArmorTextures
             string code = surfaces.First(s => s.Part.Success).Part.Groups[1].Value.ToLowerInvariant();
             string models = System.IO.Path.GetDirectoryName(System.IO.Path.GetDirectoryName(surfaces[0].Path)!)!;
 
+            // EverQuest has neither robes nor helmets for the Vah Shir. A robe shows as cloth on them, and kem_00 is a mane.
+            bool fur = surfaces.Any(s => IsFur(s.Part));
+            int robe = fur ? 0 : wornRobe, helm = fur ? 0 : wornHelm;
             EqBodyVariant? robeMesh = robe == 0 ? null : Variant(models, code, 0, 0, body);
             EqBodyVariant? helmMesh = helm == 0 ? null : Variant(models, code, helm, face, body) ?? (helm == 4 ? Variant(models, code, 1, face, body) : null);
             if (robe != 0 && robeMesh == null) Missing++;
@@ -92,7 +96,7 @@ internal sealed class ArmorTextures
                 // The scales on an iksar's tail have no armor.
                 if (file == null) { if (!part.Value.StartsWith("ik", StringComparison.OrdinalIgnoreCase) || part.Groups[2].Value != "lg" || part.Groups[4].Value != "04") Missing++; continue; }
                 if (visual.Look >= 17 && VeliousFile(path, part, visual.Look) == null) Fallbacks++;
-                if (file == path && IsWhite(visual.TintHex)) continue; // Plain cloth is what the body already wears.
+                if (file == path && (IsWhite(visual.TintHex) || IsFur(part))) continue; // Plain cloth is what the body already wears, and fur has no dye.
                 Wear(body, index, original, file, visual.TintHex);
             }
 
@@ -145,14 +149,23 @@ internal sealed class ArmorTextures
         })).Value?.WithFace(code, face);
     }
 
+    private static bool IsFur(Match part) => part.Success && part.Groups[3].Value.StartsWith("sk", StringComparison.OrdinalIgnoreCase);
+
     /// <summary>The texture of one body part in an EverQuest material, or null when the race has none.</summary>
     internal static string? BodyFile(string path, Match part, int look)
     {
         if (VeliousFile(path, part, look) is { } velious) return velious;
         string folder = System.IO.Path.GetDirectoryName(path)!;
         // Only humans, erudites and iksar have monk armor. A robe's number means nothing on other parts.
-        foreach (int material in ArmorVisualDef.Older(look) switch { 4 => new[] { 4, 1 }, >= 1 and <= 3 => new[] { look }, _ => new[] { 0 } })
+        foreach (int material in ArmorVisualDef.Older(look) switch { 4 => new[] { 4, 1 }, >= 1 and <= 3 and var older => new[] { older }, _ => new[] { 0 } })
         {
+            if (IsFur(part))
+            {
+                // Their cloth leaves the hands bare: its picture for them is an empty dummy.
+                if (material == 0 && part.Groups[2].Value.Equals("hn", StringComparison.OrdinalIgnoreCase)) return path;
+                if (EqGltfLoader.FurArmor(path, material) is { } armor) return armor;
+                continue;
+            }
             if (material == 0) return path;
             string name = $"{part.Groups[1].Value}{part.Groups[2].Value}{material:00}{part.Groups[4].Value}";
             foreach (string end in new[] { ".png", "base.png" })
@@ -201,12 +214,11 @@ internal sealed class ArmorTextures
             _textures[(file, tint)] = texture;
         if (texture == null && !_textures.ContainsKey((file, tint)))
         {
-            var image = System.IO.File.Exists(file) ? Image.LoadFromFile(file) : null;
-            if (image != null && !image.IsEmpty())
+            if (Picture(file, tint) is { } image)
             {
-                Tint(image, Color.FromString(tint, Colors.White));
                 image.GenerateMipmaps();
                 texture = EngineWork.Texture(image);
+                WorldTextures.Follow(texture, () => Picture(file, tint), body: true, fine: EqGltfLoader.IsHeadTexture(System.IO.Path.GetFileName(file)));
                 Shared[(file, tint)] = new(texture);
             }
             _textures[(file, tint)] = texture;
@@ -216,8 +228,15 @@ internal sealed class ArmorTextures
         material.AlbedoTexture = texture;
         // "body_image" stays the bare body's, so that it can be dressed again.
         material.SetMeta("worn_image", file);
-        material.TextureFilter = BaseMaterial3D.TextureFilterEnum.NearestWithMipmaps;
+        material.TextureFilter = BaseMaterial3D.TextureFilterEnum.LinearWithMipmapsAnisotropic;
         return material;
+    }
+
+    private static Image? Picture(string file, string tint)
+    {
+        var image = WorldTextures.Load(file);
+        if (image != null) Tint(image, Color.FromString(tint, Colors.White));
+        return image;
     }
 
     private void Add(MeshInstance3D body, EqBodyVariant variant, Func<EqBodyVariant.Surface, (string File, string Tint)?> look)

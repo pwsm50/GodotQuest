@@ -12,7 +12,7 @@ namespace CampCheck.Converter;
 /// </summary>
 internal static class IconExtractor
 {
-    private const string DefaultFolder = @"C:\Users\Public\Daybreak Game Company\Installed Games\EverQuest Legends";
+    private const string DefaultFolder = @"C:\Users\Public\Daybreak Game Company\Installed Games\EverQuest Legends", OlderFolder = @"C:\TAKPv22";
 
     public static int Run(string? eqFolder, string assetsRoot)
     {
@@ -108,6 +108,45 @@ internal static class IconExtractor
         return 0;
     }
 
+    /// <summary>
+    /// Copies the pictures of the empty equipment slots. Only the older client has them. EverQuest Legends has the slots' names
+    /// in their place, which the character window already shows below each slot, so it is passed over.
+    /// </summary>
+    public static int RunSlotArt(string? eqFolder, string assetsRoot)
+    {
+        IEnumerable<string> folders = string.IsNullOrWhiteSpace(eqFolder) ? Sources(assetsRoot).Append(OlderFolder) : [Path.GetFullPath(eqFolder)];
+        string? ui = folders.Select(f => Path.Combine(f, "uifiles", "default")).FirstOrDefault(f =>
+            new[] { "EQUI_Inventory.xml", "EQUI_Animations.xml" }.All(name => File.Exists(Path.Combine(f, name))) && !File.Exists(Path.Combine(f, "EQUI_InventoryWindow.xml")));
+        if (ui == null)
+        {
+            Console.WriteLine("No older EverQuest client with pictures of the empty slots.");
+            return 1;
+        }
+        string xml = File.ReadAllText(Path.Combine(ui, "EQUI_Animations.xml"), System.Text.Encoding.Latin1);
+        const int side = SlotArt.Side;
+        int count = SlotArt.Names.Length;
+        var sheets = new Dictionary<string, (int Width, int Height, byte[] Rgba)>(StringComparer.OrdinalIgnoreCase);
+        var strip = new byte[count * side * side * 4];
+        for (int i = 0; i < count; i++)
+        {
+            string name = "A_Inv" + SlotArt.Names[i].Eq;
+            var animation = Regex.Match(xml, $@"<Ui2DAnimation item\s*=\s*""{name}""\s*>(.*?)</Ui2DAnimation>", RegexOptions.Singleline);
+            var frame = Regex.Match(animation.Value, @"<Texture>(.*?)</Texture>.*?<X>(\d+)</X>\s*<Y>(\d+)</Y>", RegexOptions.Singleline);
+            if (!frame.Success) throw new InvalidDataException($"No picture {name} in {ui}.");
+            string file = frame.Groups[1].Value;
+            if (!sheets.TryGetValue(file, out var sheet))
+                sheets[file] = sheet = Decode(File.ReadAllBytes(Path.Combine(ui, file)), file);
+            int left = int.Parse(frame.Groups[2].Value), top = int.Parse(frame.Groups[3].Value);
+            for (int y = 0; y < side; y++)
+                Array.Copy(sheet.Rgba, ((top + y) * sheet.Width + left) * 4, strip, (y * count + i) * side * 4, side * 4);
+        }
+        string target = Path.Combine(assetsRoot, IconSheets.Folder, SlotArt.FileName);
+        Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+        File.WriteAllBytes(target, EncodePng(count * side, side, strip));
+        Console.WriteLine($"{count} pictures of empty slots from {ui} written to {target}");
+        return 0;
+    }
+
     /// <summary>The descriptions of the spell effects as they are, and their pictures as PNG, in the same upside-down form as in EverQuest.</summary>
     public static int RunSpellArt(string? eqFolder, string assetsRoot)
     {
@@ -137,6 +176,78 @@ internal static class IconExtractor
         foreach (string name in new[] { "spells_us.txt", "spellsnew.edd", "spellsnew.eff" }) File.Copy(Path.Combine(eq, name), Path.Combine(target, name), true);
         Console.WriteLine($"{made.Count} spell pictures written to {textures}");
         return made.Count > 0 ? 0 : 1;
+    }
+
+    /// <summary>
+    /// The Vah Shir model only names its fur, so the extractor leaves their armor behind. This writes it next to the fur,
+    /// under the names of the archive.
+    /// </summary>
+    public static int RunFurArmor(string? eqFolder, string assetsRoot)
+    {
+        string archive = Path.Combine(FindEverQuest(eqFolder, assetsRoot), "global7_chr.s3d");
+        var races = EqAssetsIndex.Load(assetsRoot).Races;
+        int written = 0;
+        foreach (var (name, data) in ReadArchive(archive))
+        {
+            if (Regex.Match(name, @"^(ke[mf])(ch|ua|fa|hn|lg|ft)\d{4}\.(dds|bmp)$", RegexOptions.IgnoreCase) is not { Success: true } match) continue;
+            if (!races.TryGetValue(match.Groups[1].Value, out var race) || race.FileFull == "") continue;
+            var (width, height, rgba) = Decode(data, name);
+            string target = Path.Combine(Path.GetDirectoryName(race.FileFull)!, "Textures");
+            Directory.CreateDirectory(target);
+            File.WriteAllBytes(Path.Combine(target, Path.GetFileNameWithoutExtension(name).ToLowerInvariant() + ".png"), EncodePng(width, height, Upturn(rgba, width, height)));
+            written++;
+        }
+        Console.WriteLine($"{written} pieces of Vah Shir armor written");
+        return written > 0 ? 0 : 1;
+    }
+
+    /// <summary>The files of an EverQuest archive (.s3d): packed blocks, a directory, and the names in the order of the files' places.</summary>
+    private static List<(string Name, byte[] Data)> ReadArchive(string path)
+    {
+        const uint nameList = 0x61580ac9;
+        byte[] archive = File.ReadAllBytes(path);
+        int Int(int at) => BinaryPrimitives.ReadInt32LittleEndian(archive.AsSpan(at));
+        byte[] Unpack(int at, int size)
+        {
+            var data = new byte[size];
+            for (int done = 0; done < size;)
+            {
+                int packed = Int(at), plain = Int(at + 4);
+                if (plain <= 0) throw new InvalidDataException($"{path} is damaged.");
+                using var block = new ZLibStream(new MemoryStream(archive, at + 8, packed), CompressionMode.Decompress);
+                block.ReadExactly(data, done, plain);
+                done += plain;
+                at += 8 + packed;
+            }
+            return data;
+        }
+        int directory = Int(0);
+        var entries = Enumerable.Range(0, Int(directory)).Select(i => directory + 4 + i * 12).Select(at => (Crc: (uint)Int(at), Place: Int(at + 4), Size: Int(at + 8))).ToList();
+        var list = entries.Single(e => e.Crc == nameList);
+        byte[] names = Unpack(list.Place, list.Size);
+        var files = entries.Where(e => e.Crc != nameList).OrderBy(e => e.Place).ToList();
+        var result = new List<(string, byte[])>();
+        for (int i = 0, at = 4; i < files.Count; i++)
+        {
+            int length = BinaryPrimitives.ReadInt32LittleEndian(names.AsSpan(at));
+            string name = System.Text.Encoding.Latin1.GetString(names, at + 4, length).TrimEnd('\0');
+            at += 4 + length;
+            // Only what is wanted here is unpacked.
+            if (name.StartsWith("ke", StringComparison.OrdinalIgnoreCase)) result.Add((name, Unpack(files[i].Place, files[i].Size)));
+        }
+        return result;
+    }
+
+    /// <summary>The installs that the prepared zones came from. Some may be gone.</summary>
+    private static List<string> Sources(string assetsRoot)
+    {
+        string manifest = Path.Combine(assetsRoot, "manifest.json");
+        if (!File.Exists(manifest)) return [];
+        using var doc = JsonDocument.Parse(File.ReadAllBytes(manifest));
+        var from = new List<JsonElement> { doc.RootElement };
+        if (doc.RootElement.TryGetProperty("zones", out var zones) && zones.ValueKind == JsonValueKind.Object) from.AddRange(zones.EnumerateObject().Select(z => z.Value));
+        return from.Select(e => e.ValueKind == JsonValueKind.Object && e.TryGetProperty("source", out var source) && source.ValueKind == JsonValueKind.String ? source.GetString() : null)
+            .OfType<string>().Distinct(StringComparer.OrdinalIgnoreCase).ToList();
     }
 
     private static string FindEverQuest(string? requested, string assetsRoot)

@@ -66,7 +66,7 @@ internal sealed partial class GuildWindow
         _dropRank = Btn(p, "Remove rank", 1368, 712, 318, 62, () =>
         {
             int id = _rankId;
-            Question($"Remove the rank {_view!.Ranks.First(k => k.Id == id).Name}? Its members get the next one down, or the one above if it is the lowest.", "Remove rank", () => Ask(GuildAct.DropRank, "", w => w.Write(id)));
+            AskFirst(Question.RemoveRank, $"Remove the rank {_view!.Ranks.First(k => k.Id == id).Name}?", "Its members get the next one down, or the one above if it is the lowest.", "Remove rank", () => Ask(GuildAct.DropRank, "", w => w.Write(id)));
         }, size: 22);
     }
 

@@ -7,6 +7,50 @@
 - Small pictures under a creature's name show what it holds.
 - Game and server have to update together. See [quests](docs/reference/quests.md#giving-and-multiquesting).
 
+## Unreleased — Melody in the song row
+
+- Bards choose their Melody in the song row above the hotbar. It is no longer in the character sheet, and it is always there, also while nothing plays.
+- Click a slot to pick a song from the spell book, or drag one there from the book or a hotbar. Drag a song to another slot to change the order. Right-click removes it.
+- Play and Stop are beside the slots. A song sung by hand that is in no slot stands next to them until it fades.
+
+## Unreleased — Starting gear, and equipment to look at
+
+- A new character begins with a simple weapon of the class and a cloth shirt instead of a full set of armor. Food, water, scrolls and the guild note stay. Characters that exist keep what they have.
+- The create screen has five buttons that show the character in better and better equipment: Newcomer, Adventurer, Veteran, Champion and Legend. Legend needs an open expansion. It is only to look at, and comes off when the character enters the world.
+- A server takes a new character only with the starting gear, also in the bags. Game and server have to be updated together.
+- See [create a character](docs/reference/character-select.md#create-a-character).
+
+## Unreleased — Empty equipment slots
+
+- Empty slots in the character window show EverQuest's own carved stone pictures, also when looking at what another player wears. The next start copies them from the older EverQuest client. Without that client the drawn symbols stay.
+
+## Unreleased — Fewer hints
+
+- Character select no longer explains dragging and scrolling under Enter World.
+
+## Unreleased — Readable character list
+
+- The dark shade behind the character list reaches past the end of the text and grows with the screen. Zone, level, race and class are brighter, with a dark edge.
+
+## Unreleased — Clearer numbers and a tidier character sheet
+
+- In every tooltip whatever adds something is green with a plus, and whatever takes something away is red with a minus: items, spells, songs, abilities and buffs. In a comparison with worn gear green still means better, so a shorter delay is green.
+- Each number on the character sheet has a normal tooltip that lists all it is made of: race, class, points spent at creation, every item and spell, alternate abilities and limits. The parts add up to the number. Something that a stronger one of its kind outdoes is there in brackets.
+- The character sheet has no header, footer or hints anymore. Skills, Loot, Book and Journal are in a row at the top right, beside the X. The city stands below the name, and any empty part moves the window. Delete is right above the inventory slots.
+- Every "are you sure" question has the box "Never ask again". Options, Gameplay lists the questions and turns them on again. Deleting a character still needs its name. See [questions](docs/reference/questions.md).
+
+## Unreleased — Vah Shir
+
+- Vah Shir wear their armor: cloth, leather, chain and plate, on players, townspeople and others online. EverQuest has no robes or helmets for them.
+- Their weapons go through the fist and point forward instead of along the wrist.
+- The Beastlord has EverQuest's own moving picture on the create screen. The next start copies it and the armor from the EverQuest install.
+- Where a Velious texture is missing, the body shows the older armor again instead of none.
+
+## Unreleased — Smooth textures
+
+- Characters, creatures, gear, doors and zones no longer show pixels. The game redraws EverQuest's small pictures larger, with smooth curves and sharp edges, while you play.
+- Escape → Graphics → Textures offers five looks: Redrawn, Crisp, Soft, Classic smooth and Original pixels. A change shows within seconds, without a restart. See [texture looks](docs/reference/texture-looks.md).
+
 ## Unreleased — Shadows from fires and lamps
 
 - Fires, lamps, torches and lightstones can throw shadows, also those of other players. Only the nearest few do, and they fade in and out.

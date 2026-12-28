@@ -147,12 +147,18 @@ public partial class GameplaySession
     {
         var place = touch.Spell.Destination;
         string where = ZoneExits.NameOf(EqAssetsIndex.CleanKey(place?.Zone ?? Home.Zone));
-        AskForSpell(touch.Caster == Combat ? "Do you want to leave?" : $"{touch.Caster.Player.Name} wants to send you away", $"{touch.Spell.Name}  ·  to {where}", "Go", () =>
+        string detail = $"{touch.Spell.Name}  ·  to {where}";
+        if (touch.Caster != Combat) { AskForSpell($"{touch.Caster.Player.Name} wants to send you away", detail, "Go", Go); return; }
+        double until = Seconds + AnswerSeconds;
+        // The spell has to end before its caster can leave.
+        _sure.Ask(Question.LeaveBySpell, "Do you want to leave?", detail, "Go", "Stay here", () => Callable.From(Go).CallDeferred(), still: () => Character.IsAlive && Seconds < until);
+
+        void Go()
         {
             Combat.CancelCast();
             if (place != null) TravelBySpell(place.Zone, place);
             else TravelBySpell(Home.Zone, Home.Place);
-        });
+        }
     }
 
     private void OfferSacrifice(WorldTouch touch)

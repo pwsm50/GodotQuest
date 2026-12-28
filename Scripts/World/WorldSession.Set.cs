@@ -71,7 +71,7 @@ public sealed partial class WorldSession
         var used = cells.SelectMany(c => c).Select(s => s.MaterialId).ToHashSet();
         var materials = meta.Materials.Where(m => used.Contains(m.Id)).ToList();
         var images = TextureFactory.LoadImages(TextureFactory.BuildJobs(materials, source.Dir).Where(j => !textures.ContainsKey(j.Key)).ToList(), 1);
-        foreach (var (key, texture) in TextureFactory.CreateTextures(images.Images)) textures[key] = texture;
+        foreach (var (key, texture) in TextureFactory.CreateTextures(images)) textures[key] = texture;
 
         var bounds = meta.Bounds;
         var session = new WorldSession
@@ -154,7 +154,7 @@ public sealed partial class WorldSession
     }
 
     /// <summary>Makes a character for this set, dressed and ready. For another thread than the main one.</summary>
-    internal Cast MakeCast(CharacterDraft draft)
+    internal Cast MakeCast(CharacterDraft draft, Game.Items.Outfit outfit)
     {
         void Log(string text) { }
         var body = TryLoadRaceTemplate(draft, AssetsRoot, Log) ?? NearMobTemplate.Load(Meta.Mob, AssetsRoot, Log);
@@ -163,10 +163,8 @@ public sealed partial class WorldSession
         place.Y -= .09f;
         var player = new PlayerController(Meta, LowestCollisionY, body, CameraRig, place, yaw) { InputEnabled = false };
         player.SetRaceSize(ClassicCharacterData.GetRace(draft.Race).HeightFeet);
-        var wearer = new CharacterState(draft);
-        wearer.SetEquipmentSet(Game.Items.GearTier.Starter);
         var equipment = new PlayerEquipmentVisuals(player, AssetsRoot) { Bareheaded = true };
-        equipment.Refresh(wearer);
+        equipment.Refresh(Game.Items.PreviewGear.Model(draft, outfit));
         var front = _fronts.GetOrAdd((place, player.VisualHeightMeters), _ => CharacterShot.Front(this, place, yaw, player.VisualHeightMeters));
         return new Cast(draft, this, body, player, equipment, yaw, front);
     }
@@ -234,7 +232,7 @@ public sealed partial class WorldSession
             {
                 images = TextureFactory.LoadImages(TextureFactory.BuildJobs(Meta, dir));
                 Pace.Mark("images read");
-                var textures = TextureFactory.CreateTextures(images.Images);
+                var textures = TextureFactory.CreateTextures(images);
                 Pace.Mark("textures made");
                 far = ZoneCacheReader.BuildMobFarMesh(ZoneCacheReader.LoadMobFarBytes(dir, Meta.Mob), MakeFarMaterials(Meta, textures));
                 var materials = MakeMaterials(Meta, Meta.Materials, textures, fire, smoke, rainbows, ZoneCode);

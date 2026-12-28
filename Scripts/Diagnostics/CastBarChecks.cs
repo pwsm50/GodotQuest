@@ -107,11 +107,9 @@ internal static class CastBarChecks
 
         // Melody.
         bool bard = who.Class == ClassId.Bard;
-        game.Sheet.Open();
-        await Frames();
-        Check(game.Sheet.MelodySlotForTest(0).IsVisibleInTree() == bard, $"a {who.ClassName} with every ability {(bard ? "has" : "has no")} Melody slots");
-        await capture("cast-sheet");
-        game.Sheet.Close();
+        await Until(() => world.Hud.Songs.SlotForTest(0).IsVisibleInTree() == bard, 1);
+        Check(world.Hud.Songs.SlotForTest(0).IsVisibleInTree() == bard, $"a {who.ClassName} with every ability {(bard ? "has" : "has no")} Melody slots");
+        await capture("cast-songs");
         combat.SetMelodySlot(0, Chant);
         combat.SetMelodySlot(1, Hymn);
         Check(combat.ToggleMelody() == bard, $"Melody {(bard ? "starts" : "is refused")}");

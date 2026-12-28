@@ -29,6 +29,7 @@ internal sealed class EquipmentLookChecks(Node parent, string? assets, Func<stri
         }
         if (mode == "instruments") return await new InstrumentHoldChecks(parent, _root, capture).Run();
         if (mode == "held") return await new InstrumentHoldChecks(parent, _root, capture).RunAll();
+        if (mode == "grip") return await new InstrumentHoldChecks(parent, _root, capture).RunGrip();
         if (mode == "epics") return await new EpicChecks(parent, _root, capture).Run();
         if (mode == "doll") return await new InstrumentHoldChecks(parent, _root, capture).RunDoll();
         _errors.AddRange(Items(_root));
@@ -171,7 +172,7 @@ internal sealed class EquipmentLookChecks(Node parent, string? assets, Func<stri
         foreach (GenderId gender in new[] { GenderId.Male, GenderId.Female })
             foreach (RaceId race in Enum.GetValues<RaceId>())
             {
-                ClassId job = CharacterCreationRules.GetAvailableClasses(race)[0];
+                ClassId job = ClassicCharacterData.GetPlayableClasses(race)[0]; // Whatever expansions are open.
                 var draft = new CharacterDraft { Name = "Look", Race = race, Gender = gender, Class = job, FaceIndex = 3, Deity = CharacterCreationRules.GetAvailableDeities(race, job)[0] };
                 draft.SetBonus(StatId.Stamina, CharacterCreationRules.BonusAttributePoints);
                 var state = new CharacterState(draft);
@@ -210,10 +211,14 @@ internal sealed class EquipmentLookChecks(Node parent, string? assets, Func<stri
                 hand.Apply(root, state, _root);
                 if (armor.Missing > 0) _errors.Add($"{code} {name}: {armor.Missing} surfaces missing");
                 if (name == "bare" && armor.Count + armor.Meshes.Length > 0) _errors.Add($"{code} still shows gear after taking it off");
-                if (robe && !armor.Meshes.Contains("_00")) _errors.Add($"{code} {name}: no robe");
-                if (suit.ContainsKey(EquipSlot.Head) && look is >= 1 and <= 3 && !armor.Meshes.Contains($"_0{look}")) _errors.Add($"{code} {name}: no helmet");
+                // EverQuest made no robes and no helmets for the Vah Shir. A robe shows as cloth.
+                bool fur = code is "kem" or "kef";
+                if (fur && name != "bare" && armor.Count == 0) _errors.Add($"{code} {name}: still in bare fur");
+                if (fur && armor.Meshes != "") _errors.Add($"{code} {name}: wears {armor.Meshes}, which is only a mane");
+                if (robe && !fur && !armor.Meshes.Contains("_00")) _errors.Add($"{code} {name}: no robe");
+                if (!fur && suit.ContainsKey(EquipSlot.Head) && look is >= 1 and <= 3 && !armor.Meshes.Contains($"_0{look}")) _errors.Add($"{code} {name}: no helmet");
                 // Only the two races that can be monks have the monk armor.
-                if (look >= 17 && (look != 23 || code is "hum" or "huf" or "ikm" or "ikf") && armor.Fallbacks > 0) _errors.Add($"{code} {name}: {armor.Fallbacks} surfaces show the older armor");
+                if (look >= 17 && (look != 23 || code is "hum" or "huf" or "ikm" or "ikf") && !fur && armor.Fallbacks > 0) _errors.Add($"{code} {name}: {armor.Fallbacks} surfaces show the older armor");
                 if (name != "bare" && hand.Model == "") _errors.Add($"{code} {name}: nothing in the off hand");
             }
             if (capture != null) await capture("look-" + name, .3);
@@ -222,7 +227,7 @@ internal sealed class EquipmentLookChecks(Node parent, string? assets, Func<stri
         {
             // Something different in both hands of the first men, from nearby.
             string[] models = { "it1", "it36", "it52", "it63", "it56", "it11502", "it11501", "it6", "it15" };
-            for (int i = 0; i < 7; i++)
+            for (int i = 0; i < Math.Min(7, bodies.Count); i++)
             {
                 var (root, state, _, hand, _) = bodies[i];
                 var worn = (Dictionary<EquipSlot, string>)state.EquippedItemIds;

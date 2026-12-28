@@ -1,5 +1,7 @@
 using CampCheck.Game;
 using CampCheck.Game.Characters;
+using CampCheck.Game.Content;
+using CampCheck.Game.Items;
 using CampCheck.Shared;
 using CampCheck.World;
 using Godot;
@@ -12,7 +14,7 @@ namespace CampCheck;
 /// </summary>
 internal sealed class StageLibrary
 {
-    private readonly record struct Look(RaceId Race, ClassId Class, GenderId Gender, int Face, DeityId Deity);
+    private readonly record struct Look(RaceId Race, ClassId Class, GenderId Gender, int Face, DeityId Deity, Outfit Outfit, int Era);
 
     /// <summary>More than are ever wanted at once, so going back is quick too.</summary>
     private const int CastsKept = 72;
@@ -41,35 +43,36 @@ internal sealed class StageLibrary
 
     internal int Waiting => _order.Count(l => !_casts.TryGetValue(l, out var made) || !made.IsCompleted);
 
-    internal bool Converted(CharacterDraft draft) => IsConverted(Zone(Of(draft)));
+    internal bool Converted(CharacterDraft draft) => IsConverted(Zone(Of(draft, PreviewGear.Usual)));
 
     private bool IsConverted(string zone) => _converted.Contains(zone) || CacheLayout.IsCacheCurrent(_cache, zone) && _converted.Add(zone);
 
     /// <summary>The character if they are ready, or null.</summary>
-    internal Cast? Ready(CharacterDraft draft) => _casts.TryGetValue(Of(draft), out var made) && made.IsCompletedSuccessfully ? made.Result : null;
+    internal Cast? Ready(CharacterDraft draft, Outfit outfit) => _casts.TryGetValue(Of(draft, outfit), out var made) && made.IsCompletedSuccessfully ? made.Result : null;
 
     /// <summary>The character, made now if need be. Null when they cannot be shown on a set.</summary>
-    internal Task<Cast?> Get(CharacterDraft draft)
+    internal Task<Cast?> Get(CharacterDraft draft, Outfit outfit)
     {
-        var look = Of(draft);
+        var look = Of(draft, outfit);
         _recent.Remove(look);
         _recent.Add(look);
         return _casts.TryGetValue(look, out var made) ? made : Make(look, EngineWork.Run);
     }
 
     /// <summary>Makes ready whatever is one click away from this choice.</summary>
-    internal void Focus(CharacterDraft draft)
+    internal void Focus(CharacterDraft draft, Outfit outfit)
     {
-        var now = Of(draft);
+        var now = Of(draft, outfit);
         var other = now.Gender == GenderId.Male ? GenderId.Female : GenderId.Male;
         // The page keeps the deity as long as it can, see CharacterCreationPage.Sanitize.
         Look As(RaceId race, ClassId profession, GenderId gender, int face)
         {
             if (!CharacterCreationRules.GetAvailableClasses(race).Contains(profession)) profession = CharacterCreationRules.GetDefaultClass(race);
             var faces = CharacterCreationRules.GetFaces(race, gender);
-            return Same(new Look(race, profession, gender, faces.Contains(face) ? face : faces[0], draft.Deity));
+            return Same(new Look(race, profession, gender, faces.Contains(face) ? face : faces[0], draft.Deity, now.Outfit, now.Era));
         }
         var order = new List<Look> { now, As(now.Race, now.Class, other, now.Face) };
+        order.AddRange(Enum.GetValues<Outfit>().Where(o => PreviewGear.WhyClosed(o) == null).Select(o => Of(draft, o)));
         var races = CharacterCreationRules.GetAvailableRaces();
         order.AddRange(races.Select(race => As(race, now.Class, now.Gender, now.Face)));
         order.AddRange(CharacterCreationRules.GetFaces(now.Race, now.Gender).Select(face => now with { Face = face }));
@@ -80,7 +83,8 @@ internal sealed class StageLibrary
         while (_working < Workers) if (!Next()) break;
     }
 
-    private static Look Of(CharacterDraft draft) => Same(new Look(draft.Race, draft.Class, draft.Gender, draft.FaceIndex, draft.Deity));
+    // The gear of a legend depends on the open expansions, which the host can change meanwhile.
+    private static Look Of(CharacterDraft draft, Outfit outfit) => Same(new Look(draft.Race, draft.Class, draft.Gender, draft.FaceIndex, draft.Deity, outfit, outfit == Outfit.Legend ? Expansions.Open : 0));
 
     /// <summary>One look for all deities that start at the same spot. It names the first of them.</summary>
     private static Look Same(Look look)
@@ -124,7 +128,7 @@ internal sealed class StageLibrary
         var sets = _sets[Zone(look)];
         return _casts[look] = run(() =>
         {
-            try { return sets.Value[WorldSession.PlaceKey(start)].MakeCast(draft); }
+            try { return sets.Value[WorldSession.PlaceKey(start)].MakeCast(draft, look.Outfit); }
             catch (Exception ex)
             {
                 GD.PushWarning($"EverQuest: no set for {look}: {ex.Message}");

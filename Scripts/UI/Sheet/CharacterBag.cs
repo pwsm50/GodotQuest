@@ -16,6 +16,8 @@ internal sealed class ItemCell(Button button,Label amount,Func<InventoryItem> ba
     private readonly StackBadge _badge=new(button,Math.Min(120,height));
     internal StackBadge BadgeForTest=>_badge;
     internal Button Button=>button;
+    /// <summary>The equipment slot whose picture this cell shows while it is empty.</summary>
+    internal EquipSlot? Place { get; init; }
     internal InventoryItem Bag=>bag();
     internal int Index=>index;
     internal InventoryItem? Stack=>Bag.Slots.ElementAtOrDefault(index);
@@ -24,7 +26,7 @@ internal sealed class ItemCell(Button button,Label amount,Func<InventoryItem> ba
     {
         if(marked!=_marked) Mark(button,_marked=marked);
         ShowItem();
-        if(_tile!=null) _tile.Modulate=new Color(1,1,1,marked?.3f:1);
+        if(_tile!=null) _tile.Modulate=Stack==null && Place is {} place ? CharacterSheetUI.EmptySymbol(place).Shade : new Color(1,1,1,marked?.3f:1);
     }
 
     private void ShowItem()
@@ -42,8 +44,11 @@ internal sealed class ItemCell(Button button,Label amount,Func<InventoryItem> ba
         _tile=null;
         button.Text="";
         button.TooltipText=stack==null ? "Empty slot" : item==null ? stack.Id : "";
-        if(item==null) return;
-        var (symbol,tone)=CharacterSheetUI.ItemSymbol(item);
+        string symbol;
+        int tone;
+        if(item!=null) (symbol,tone)=CharacterSheetUI.ItemSymbol(item);
+        else if(stack==null && Place is {} place) (symbol,tone,_)=CharacterSheetUI.EmptySymbol(place);
+        else return;
         int side=Math.Min(120,height)-8;
         _tile=Icon(button,symbol,(120-side)/2,(height-side)/2,side,tone);
     }
@@ -59,7 +64,7 @@ public partial class CharacterSheetUI
     public Func<int>? Coins { get; set; }
     private Button _delete=null!;
     internal Button DeleteForTest=>_delete;
-    private Label _money=null!,_inventoryHint=null!;
+    private Label _money=null!,_waiting=null!;
     private readonly ItemCell[] _cells=new ItemCell[12];
     private readonly List<BagWindow> _bags=[];
     // What the cursor carries. It comes from a container slot or from worn gear, and stays there until it is dropped.
@@ -83,16 +88,16 @@ public partial class CharacterSheetUI
     private void BuildInventory(Control p)
     {
         AddChild(_prompt);
-        Txt(p,"INVENTORY",964,1004,340,56,30,Gold,true);
-        _money=Txt(p,"",1306,1004,442,56,25,Gold,align:Right);
+        Txt(p,"INVENTORY",964,928,340,56,30,Gold,true);
+        _money=Txt(p,"",1306,928,442,56,25,Gold,align:Right);
         _money.TooltipText="Copper  ·  Silver  ·  Gold  ·  Platinum";
-        Rule(p,964,1064,788);
-        _delete=Btn(p,"Delete",1236,1528,112,56,DeleteCarried,size:21);
+        Rule(p,964,988,788);
+        _delete=Btn(p,"Delete",1632,998,112,56,DeleteCarried,size:21);
         _delete.TooltipText="Pick up an item and click here, or drag it here, to get rid of it for good.\nThis also works for No Drop items.";
         ItemDrag.Source(_delete,()=>null,item=>ThrownAway?.Invoke(item,Input.IsKeyPressed(Key.Shift) ? 1 : 0));
-        _inventoryHint=Txt(p,"",964,1070,788,58,20,Muted);
+        _waiting=Txt(p,"",964,994,640,58,20,Muted);
         for(int i=0;i<_cells.Length;i++)
-            _cells[i]=MakeCell(p,964+i%6*132,1140+i/6*144,128,()=>_character.Inventory.Root,i);
+            _cells[i]=MakeCell(p,964+i%6*132,1064+i/6*144,128,()=>_character.Inventory.Root,i);
     }
 
     internal ItemCell MakeCell(Control parent,int x,int y,int height,Func<InventoryItem> bag,int i)
@@ -124,12 +129,12 @@ public partial class CharacterSheetUI
     private Card[] Describe(ItemCell cell)=>!IsCarrying && cell.Stack is {} stack && ItemDatabase.Get(stack.Id) is {} item ? ItemCards.For(_character,item,stack) : [];
 
     /// <summary>A slot that only shows something, with the same description as the player's own.</summary>
-    internal ItemCell MakeView(Control parent,int x,int y,int height,Func<InventoryItem> bag,int i)
+    internal ItemCell MakeView(Control parent,int x,int y,int height,Func<InventoryItem> bag,int i,EquipSlot? place=null)
     {
         var button=Btn(parent,"",x,y,120,height,()=>{},size:21);
         var amount=Txt(button,"",4,height-40,112,34,21,Gold,align:Center,bold:true);
         amount.ZIndex=1;
-        var cell=new ItemCell(button,amount,bag,i,height);
+        var cell=new ItemCell(button,amount,bag,i,height){Place=place};
         HoverCard.Attach(button,()=>Describe(cell));
         return cell;
     }
@@ -439,8 +444,7 @@ public partial class CharacterSheetUI
         if(_carriedStack!=null && (_source!.Slots[_index]!=_carriedStack || !_character.Inventory.Holds(_source)) ||
             _carriedGear is {} slot && _character.GetEquippedItem(slot)?.Id!=_carried?.Id) LetGo();
         int extra=_character.Inventory.Waiting;
-        _inventoryHint.Text=extra>0 ? $"{extra} items waiting for space" :
-            IsCarrying ? "Click a slot to put it there, or the ground to drop it  ·  Esc puts it back" : "Click or drag to move  ·  Shift-click equips  ·  Ctrl-click splits  ·  Right-click uses";
+        _waiting.Text=extra>0 ? $"{extra} items waiting for space" : "";
         foreach(var cell in _cells) cell.Update(IsCarried(cell));
         foreach(var window in _bags.ToArray())
             if(_character.Inventory.Holds(window.Container)) window.UpdateCells();

@@ -47,7 +47,7 @@ Each also brings its portal spells for druids and wizards. With everything open 
 - No source says how Veksar was entered. Its exits come out around a sunken tomb in the Lake of Ill Omen, so the way in is inside that tomb.
 - The classic zones keep their creatures and loot whatever is open, except that 39 [guards](guards.md) grow stronger and that the drops and creatures that [quests need](quests.md#what-quests-need) come with their expansion. Quest givers and things on the ground that came later appear when their expansion opens, and go when it closes.
 
-- Vah Shir show no armor, because their old model has none. Their eight faces each come with fur of its own.
+- Vah Shir show cloth, leather, chain and plate, but no robes and helmets, because EverQuest has none for them ([details](equipment-looks.md)). Their eight faces each come with fur of its own.
 - Beastlords call a tiger, wolf, alligator or bear, depending on their race. The wolf of an Iksar is an ordinary one.
 - [Mounts](mounts.md) are sold in the Bazaar, and [players trade there](bazaar.md) on a server. The Planes of Power ask for [flags](planar-flags.md).
 

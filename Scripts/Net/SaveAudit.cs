@@ -312,14 +312,14 @@ internal static class SaveAudit
         numbers.Add(GameplaySession.EssenceEmerald);
         numbers.UnionWith(CreatureTalk.Lines.SelectMany(l => l.Options).Where(o => o.Gives > 0).Select(o => o.Gives));
         var ids = numbers.Select(DroppedItems.FindId).OfType<string>().ToHashSet();
-        ids.UnionWith(["bread_cakes", "skin_of_milk"]);
+        ids.UnionWith(GameplaySession.StartingFood);
         foreach (var race in Enum.GetValues<RaceId>())
             foreach (var cls in Enum.GetValues<ClassId>())
             {
                 try
                 {
                     var one = new CharacterState(GameplaySession.Sketch("Nobody", race, cls, GenderId.Male));
-                    one.SetEquipmentSet(GearTier.Starter);
+                    StartingGear.Dress(one);
                     ids.UnionWith(one.EquippedItemIds.Values);
                     ids.UnionWith(one.Inventory.AllIds());
                 }
