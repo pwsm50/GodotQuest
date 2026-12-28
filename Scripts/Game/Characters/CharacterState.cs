@@ -845,7 +845,12 @@ public sealed class CharacterState
     public bool SetEquipmentSet(GearTier tier)
     {
         IReadOnlyList<string> ids = ItemDatabase.GetGearSet(Class.ToString(), tier);
-        if (ids.Count == 0) return false;
+        return ids.Count > 0 && WearOnly(ids);
+    }
+
+    /// <summary>Takes off everything and puts on these.</summary>
+    internal bool WearOnly(IReadOnlyList<string> ids)
+    {
         _equipped.Clear();
         _equippedCounts.Clear();
         _equippedUsed.Clear();

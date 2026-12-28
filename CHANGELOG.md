@@ -1,5 +1,12 @@
 # EverQuest changelog
 
+## Unreleased — Starting gear, and equipment to look at
+
+- A new character begins with a simple weapon of the class and a cloth shirt instead of a full set of armor. Food, water, scrolls and the guild note stay. Characters that exist keep what they have.
+- The create screen has five buttons that show the character in better and better equipment: Newcomer, Adventurer, Veteran, Champion and Legend. Legend needs an open expansion. It is only to look at, and comes off when the character enters the world.
+- A server takes a new character only with the starting gear, also in the bags. Game and server have to be updated together.
+- See [create a character](docs/reference/character-select.md#create-a-character).
+
 ## Unreleased — Faces on the create screen
 
 - Nobody wears a helmet while being made, so the face can be seen. The helmet is on in the game and at character select.

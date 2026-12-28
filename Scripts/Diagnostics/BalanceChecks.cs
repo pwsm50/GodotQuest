@@ -10,7 +10,7 @@ namespace CampCheck.Diagnostics;
 /// <summary>
 /// Measures how fights between test players and ordinary creatures of the real zones go, to find classes and levels that stand out.
 /// CAMP_CHECK_BALANCE_ONLY=solo or group with --self-test, then what to try: solo:medium:20,30:cleric,druid:3 is the gear, the
-/// levels, the classes and the number of creatures. Everything after the first word may be left out. It prints one line for each
+/// levels, the classes and the number of creatures. The gear "start" is for level 1: what a new character has, wears and can do. Everything after the first word may be left out. It prints one line for each
 /// fight and a summary, and judges nothing. docs/reference/balance.md.
 /// </summary>
 internal static class BalanceChecks
@@ -90,6 +90,8 @@ internal static class BalanceChecks
         string Word(int i,string usual)=>words.Length>i && words[i]!="" ? words[i] : usual;
         bool group=words[0]=="group";
         string gear=Word(1,"medium");
+        GameplaySession.NewcomersForTest=gear=="start";
+        if(gear=="start") gear="basic";
         int[] levels=Word(2,"")=="" ? Levels : Word(2,"").Split(',').Select(int.Parse).ToArray();
         var classes=Word(3,"")=="" ? Enum.GetValues<ClassId>() : Word(3,"").Split(',').Select(c=>Enum.Parse<ClassId>(c,true)).ToArray();
         int count=int.Parse(Word(4,"4"));
@@ -169,7 +171,7 @@ internal static class BalanceChecks
             Clear();
             game.ChatInput("/bot clear");
             game.ChatInput(summon);
-            GD.Print("BALANCE team "+string.Join(" | ",game.TestPlayers.Select(t=>$"{t.State.ClassName} {t.State.Level} {t.State.MaxHp} hp {t.State.ArmorClass} ac {t.State.MaxMana} mana")));
+            GD.Print("BALANCE team "+string.Join(" | ",game.TestPlayers.Select(t=>$"{t.State.ClassName} {t.State.Level} {t.State.MaxHp} hp {t.State.ArmorClass} ac {t.State.MaxMana} mana, skill {t.State.GetSkill(SkillDatabase.CombatSkillForWeapon(t.State.GetEquippedItem(EquipSlot.MainHand)!))}, {string.Join("+",t.State.EquippedItems().Select(i=>i.Name).TakeLast(2))}, {string.Join(" ",t.State.KnownAbilityIds)}")));
             foreach(var (name,foeLevel,many) in kinds)
             {
                 int won=0,away=0,deaths=0,tried=0;
@@ -210,6 +212,7 @@ internal static class BalanceChecks
         }
         finally
         {
+            GameplaySession.NewcomersForTest=false;
             game.ChatInput("/bot clear");
             folder.Delete(true);
             Expansions.Set(Expansions.Classic);

@@ -30,7 +30,7 @@ internal static class SummonGear
         return JsonSerializer.Deserialize<Dictionary<int, int[]>>(stream)!
             .Select(s => new Source(ItemDatabase.Get(DroppedItems.FindId(s.Key) ?? "")!, s.Value[0], s.Value[1])).Where(s => s.Item is { Kind: not ItemKind.Other } && !StopsWearer(s.Item)).ToArray();
     });
-    private static readonly Dictionary<ClassId, Source[]> ForClass = [];
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<ClassId, Source[]> ForClass = [];
 
     /// <summary>A weapon like the Divine Hammer of Consternation, whose blows make its wearer invulnerable. Whoever is cannot fight.</summary>
     private static bool StopsWearer(ItemDef item) => item.Proc is { } proc && ItemSpells.Get(proc.SpellId)?.Has(Invulnerability) == true;

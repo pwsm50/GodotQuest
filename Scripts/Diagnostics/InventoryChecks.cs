@@ -21,6 +21,8 @@ internal static class InventoryChecks
         ItemRuleChecks.Run(Check);
         DupeChecks.Ways(game,Check);
         async Task Frames() { for(int i=0;i<3;i++) await game.ToSignal(game.GetTree(),SceneTree.SignalName.ProcessFrame); }
+        // New characters have too little on for this.
+        game.Character.SetEquipmentSet(GearTier.Starter);
         var view=game.GetViewport();
         Vector2 at=default;
         void Motion(Vector2 to,MouseButtonMask held=0)

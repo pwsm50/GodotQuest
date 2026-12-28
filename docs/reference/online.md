@@ -101,7 +101,7 @@ Following, sharing coin, inspecting, friends and ignored players: [social](socia
 
 A server makes the characters that play on it, and they never leave it. It has an id of its own (`World` in `server.json`), and each of its characters carries it (`CharacterSave.World`).
 
-- The server takes a new character only at level 1 with starting gear, and only with its own id.
+- The server takes a new character only at level 1 with [starting gear](character-select.md#create-a-character) and nothing else, on them or in their bags, and only with its own id.
 - The game shows only characters of the world it is on, even if somebody copies a file into the folder.
 - **This computer** in the server list is the private world of that computer. Characters without an id belong to it, which is every character made before online play.
 - Servers know nothing about each other. Accounts, names and zones are separate.

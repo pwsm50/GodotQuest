@@ -30,12 +30,13 @@ internal static class ItemRuleChecks
             {
                 if(CharacterCreationRules.GetAvailableDeities(race,cls).Count==0) continue;
                 var fresh=Someone(race,cls);
-                fresh.SetEquipmentSet(GearTier.Starter);
+                StartingGear.Dress(fresh);
                 sets++;
+                if(fresh.EquippedItemIds.Count!=2 || fresh.GetEquippedItem(EquipSlot.Chest)?.Stat("AC")>4 || fresh.GetEquippedItem(EquipSlot.MainHand) is not {IsWeapon:true,WeaponDamage:<=4}) { odd++; Godot.GD.Print($"RULES note: {race} {cls} begins with {string.Join(", ",fresh.EquippedItemIds.Values)}"); }
                 foreach(var (slot,id) in fresh.EquippedItemIds)
                     if(fresh.CannotEquip(ItemDatabase.Get(id)!,slot) is {} why) { odd++; Godot.GD.Print($"RULES note: {race} {cls} {id}: {why}"); }
             }
-        check(sets>60 && odd==0,$"all {sets} kinds of new characters may wear what they start with");
+        check(sets>60 && odd==0,$"all {sets} kinds of new characters begin with a simple weapon and a shirt that they may wear");
 
         ItemDef hat=Item(1528);
         check(hat.Deities==8 && Someone(RaceId.Iksar,ClassId.Necromancer,DeityId.CazicThule).CannotEquip(hat,EquipSlot.Head)==null

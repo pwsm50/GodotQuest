@@ -468,7 +468,12 @@ public sealed partial class WorldSession
     }
 
     /// <summary>The same body with another name, deity and attributes.</summary>
-    internal void Recast(CharacterDraft draft) => Draft = draft;
+    internal void Recast(CharacterDraft draft)
+    {
+        Draft = draft;
+        // Whatever they were shown in was only a preview.
+        Equipment?.Refresh(Game.Items.PreviewGear.Model(draft, Game.Items.Outfit.Newcomer));
+    }
 
     /// <summary>Loads a character's model, which takes long enough to be seen as a stutter, on another thread.</summary>
     internal Task<NearMobTemplate?> LoadBody(CharacterDraft draft)
@@ -520,7 +525,7 @@ public sealed partial class WorldSession
             {
                 var someone = new Game.Characters.CharacterState(draft);
                 CampCheck.Game.Combat.ProgressionHelper.LearnAutoAbilities(someone);
-                someone.SetEquipmentSet(Game.Items.GearTier.Starter);
+                Game.Items.StartingGear.Dress(someone);
                 var zone = ZonePopulation.Merge(ZoneCode, Meta.ZoneName, ClassicZoneContentDatabase.GetZone(ZoneCode));
                 if (zone != null) models.Warm(zone.Npcs.ToArray(), CancellationTokenSource.CreateLinkedTokenSource(_leaving.Token, EngineWork.Closing).Token);
             }

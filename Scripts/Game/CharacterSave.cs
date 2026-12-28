@@ -50,7 +50,7 @@ public sealed class CharacterSave
             {
                 var fresh = new CharacterState(next);
                 fresh.SetLevel(Level);
-                fresh.SetEquipmentSet(GearTier.Starter);
+                StartingGear.Dress(fresh);
                 SkillDatabase.SetAllSkillsToCap(fresh);
                 ProgressionHelper.LearnAutoAbilities(fresh);
                 loadout = new(new(fresh.EquippedItemIds),fresh.Inventory.AllIds().ToArray(),new(fresh.Skills),
