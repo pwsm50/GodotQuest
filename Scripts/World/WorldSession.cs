@@ -241,7 +241,7 @@ public sealed partial class WorldSession
         loading?.SetStatus("Uploading textures and materials...", 0.5, $"{imageResult.Images.Count} textures, {meta.Materials.Count} zone materials");
         await NextFrame(host);
 
-        Dictionary<string, Texture2D> textures = TextureFactory.CreateTextures(imageResult.Images);
+        Dictionary<string, Texture2D> textures = TextureFactory.CreateTextures(imageResult);
         var fire = new FireVolumes();
         var smoke = new SmokeVolumes();
         var rainbows = new RainbowVolumes();

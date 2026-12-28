@@ -13,7 +13,7 @@ internal sealed partial class FaceGallery : Node
 {
     private const int Pixels = 256;
     // Goes up when the pictures would come out differently.
-    private const int Version = 1;
+    private const int Version = 2;
 
     private readonly string _assetsRoot;
     private readonly List<SubViewport> _views = new();
@@ -45,7 +45,7 @@ internal sealed partial class FaceGallery : Node
             if (EqRaceModels.Resolve(_assetsRoot, code, _ => { }) is not { } info || !File.Exists(info.ModelPath)) return null;
             var model = new FileInfo(info.ModelPath);
             string folder = ProjectSettings.GlobalizePath("user://faces");
-            string[] files = faces.Select(f => Path.Combine(folder, $"v{Version}_{code}_{model.Length}_{model.LastWriteTimeUtc.Ticks}_{f}.png")).ToArray();
+            string[] files = faces.Select(f => Path.Combine(folder, $"v{Version}{WorldTextures.Look}_{code}_{model.Length}_{model.LastWriteTimeUtc.Ticks}_{f}.png")).ToArray();
             var pictures = await EngineWork.Run(() => files.All(File.Exists) ? Array.ConvertAll(files, Read) : null);
             if (pictures == null || pictures.Contains(null)) pictures = await DrawAsync(info.ModelPath, code, faces, files);
             if (pictures == null || _ended) return null;
@@ -76,6 +76,12 @@ internal sealed partial class FaceGallery : Node
         return image.Load(file) == Error.Ok ? Texture(image) : null;
     }
 
+    private static Node3D Finished(Node3D model)
+    {
+        WorldTextures.Finish(model);
+        return model;
+    }
+
     private static Texture2D Texture(Image image)
     {
         image.GenerateMipmaps();
@@ -93,7 +99,7 @@ internal sealed partial class FaceGallery : Node
         for (int i = 0; i < faces.Count; i++)
         {
             int face = faces[i];
-            var model = await EngineWork.Run(() => EqGltfLoader.LoadScene(path, face, code, _ => { }, out string _, animations: ["p01"]));
+            var model = await EngineWork.Run(() => EqGltfLoader.LoadScene(path, face, code, _ => { }, out string _, animations: ["p01"], follow: false) is { } made ? Finished(made) : null);
             if (model == null || _ended)
             {
                 model?.Free();
@@ -160,7 +166,7 @@ internal sealed partial class FaceGallery : Node
     }
 
     /// <summary>The space the face takes up as the model stands, which is not where the head is in the file.</summary>
-    private static Aabb Head(Node3D model)
+    internal static Aabb Head(Node3D model)
     {
         Aabb? space = null;
         foreach (var mesh in NearMobTemplate.FindAll<MeshInstance3D>(model))

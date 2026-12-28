@@ -31,7 +31,8 @@ public static class EqGltfLoader
         => Path.GetFileNameWithoutExtension(model).ToLowerInvariant() is var code && code.Length >= 3 && code[..3] is "kem" or "kef"
             && File.Exists(Path.Combine(Path.GetDirectoryName(model)!, "Textures", code[..3] + "ch0101.png"));
 
-    public static Node3D? LoadScene(string gltfPath, int faceIndex, string? faceCode, Action<string>? log, out string error, int bodySkin = 0, string[]? animations = null)
+    /// <param name="follow">Whether the pictures follow the player's choice of <see cref="WorldTextures.Look"/>. Not for a model that is saved.</param>
+    public static Node3D? LoadScene(string gltfPath, int faceIndex, string? faceCode, Action<string>? log, out string error, int bodySkin = 0, string[]? animations = null, bool follow = true)
     {
         error = "";
         Action<string> warn = log ?? (message => GD.PushWarning("EverQuest assets: " + message));
@@ -236,6 +237,7 @@ public static class EqGltfLoader
             return null;
         }
         ApplyMatteMaterials(node3D);
+        if (follow) WorldTextures.FollowModel(node3D);
         return node3D;
     }
 
