@@ -112,6 +112,10 @@ public sealed class ItemDef
     public bool IsMagic { get; set; }
     /// <summary>Merchants do not take it.</summary>
     public bool IsNoDrop { get; set; }
+    /// <summary>A character owns at most one, whether worn, carried or in the bank.</summary>
+    public bool IsLore { get; set; }
+    /// <summary>It is gone when its owner has been away for a while.</summary>
+    public bool IsNoRent { get; set; }
     public int WeaponDelay { get; set; }
     public string WeaponSkill { get; set; } = "";
     /// <summary>How far a bow, an arrow or a thrown weapon carries, in EverQuest's units.</summary>
@@ -141,6 +145,12 @@ public sealed class ItemDef
     public bool IsEdible => MealSeconds > 0 || IsAlcohol;
     public string Description { get; set; } = "";
     public List<string> AllowedClasses { get; set; } = new();
+    /// <summary>The races that may wear it, or null for all.</summary>
+    public IReadOnlySet<Characters.RaceId>? Races { get; set; }
+    /// <summary>The gods whose followers may wear it, one bit each as in EverQuest. Zero for everybody.</summary>
+    public int Deities { get; set; }
+    /// <summary>The name of the text to read in it, see <see cref="Books"/>. Empty for none.</summary>
+    public string Text { get; set; } = "";
     public bool ClassicEra { get; set; } = true;
     /// <summary>What a right-click on the item casts.</summary>
     public ItemClick? Click { get; set; }
@@ -186,6 +196,10 @@ public sealed class ItemDef
     /// <summary>Whether using it up takes the item away. Wands and the like stay, but empty.</summary>
     public bool IsGone(int used) => (IsPoison || IsEdible && Click == null || Click?.UsedUp == true) && ChargesLeft(used) == 0;
     public int Stat(string code) => Stats.TryGetValue(code, out int value) ? value : 0;
+
+    /// <summary>The same thing in EverQuest. Some items here have a second one for the other ear, wrist or finger.</summary>
+    internal bool IsSameAs(ItemDef other) => EqNumber != 0 ? EqNumber == other.EqNumber : Id == other.Id;
+    internal string AlreadyOwned => $"You already have {Name}. Nobody can own two of them.";
 
     /// <summary>True when the class may use this item. An empty AllowedClasses list means all classes.</summary>
     public bool AllowsClass(string className) => ItemDatabase.ClassFits(AllowedClasses, className);
@@ -310,6 +324,12 @@ public static class ItemDatabase
             _ => key,
         };
     }
+
+    private static readonly Lazy<ILookup<string, ItemDef>> ByName = new(() => _all.ToLookup(i => i.Name, StringComparer.OrdinalIgnoreCase));
+    /// <summary>The same piece in the size of a race, when there is one: Small Leather Tunic for a dwarf.</summary>
+    internal static ItemDef InSizeOf(ItemDef item, Characters.RaceId race)
+        => item.Races?.Contains(race) != false ? item : new[] { "Small ", "Large ", "" }.SelectMany(size => ByName.Value[size + item.Name])
+            .FirstOrDefault(i => i.Slot == item.Slot && i.Races?.Contains(race) != false && !i.IsNoDrop && !i.IsNoRent) ?? item;
 
     public static string SlotDisplayName(EquipSlot slot) => slot switch
     {

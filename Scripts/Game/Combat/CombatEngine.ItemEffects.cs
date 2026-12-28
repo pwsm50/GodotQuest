@@ -389,7 +389,7 @@ public sealed partial class CombatEngine
     private void SummonItem(int eqItem)
     {
         if (ItemDatabase.Get(DroppedItems.FindId(eqItem) ?? "") is not { } item) return;
-        _player.Inventory.Grant(item.Id);
+        if (!_player.Inventory.Grant(item.Id)) { Message?.Invoke(item.AlreadyOwned); return; }
         Message?.Invoke($"You summon {item.Name}.");
         ItemSummoned?.Invoke(item);
     }

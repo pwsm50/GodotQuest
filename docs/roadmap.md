@@ -21,7 +21,7 @@ What EverQuest had, what this game has, and what is left to build. Written 2026-
 | Player combat | Melee, spells, stacking, resists, fizzles, resting | Skills start at their cap, no training. [Melee rules](reference/melee.md) |
 | Classes | 14 playable races, 15 classes, over 2,100 class spells to level 65 | [Pets](reference/pets.md) with bodies and orders, charm. [Class skills](reference/class-skills.md) and [alternate advancement](reference/alternate-advancement.md) work |
 | Death | Items stay on a corpse, experience debt, bind points, resurrection, consent, falls and drowning | Little |
-| Items | About 26,900 items, loot, merchants, effects, bags | Few item rules enforced |
+| Items | About 26,900 items, loot, merchants, effects, bags | Some clicks do nothing |
 | Quests and factions | 5,548 quest scripts and 508 factions through Planes of Power | Nobody has played the scripted battles |
 | Tradeskills | Crafting window, stations, kits, foraging and fishing | Not played on screen |
 | Other people | Shared creatures, doors, quests, loot, groups, one raid, guilds, duels, trading, resurrection, gear and pets of others, test players | Not tried on two computers |
@@ -91,7 +91,6 @@ Do not "fix" these.
 
 | Gap | State | Size | From | Depends on |
 | --- | --- | --- | --- | --- |
-| **Item rules.** Lore, No Rent, race and deity limits are not enforced. | missing | S | Classic | None |
 | **Merchants that keep what you sell** and run out of limited goods. | missing | S | Classic | None |
 | **Books and notes** cannot be read. | missing | S | Classic | The texts |
 | **Bane damage and focus effects** of range, reagents and resistance do nothing. | missing | S | Velious on | None |
@@ -159,7 +158,7 @@ Being built now: the last pet spells, pathfinding, sailing ships, and Bazaar tra
 
 1. **Play it.** A first evening on two computers, then zones, raids, quests, crafting and epics on screen. Fix what breaks.
 2. **Skills and spells to learn.** Skills that start low and rise, training with guild masters, specialization, scribing scrolls, reagents.
-3. **Items with rules.** Lore, No Rent, race and deity, items on hotbars, merchants that keep goods, books.
+3. **Items with rules.** Items on hotbars, merchants that keep goods, books.
 4. **Living creatures.** Healing after a fight, bard songs, gating and invisibility, riding lifts, scripted battles with everyone taking part.
 5. **Everyday comfort.** Commands, social emotes, friends and ignore, autorun and follow, button sounds, server status and reconnecting.
 6. **The rest.** Night vision, player killing, languages, several raids, resurrection sickness and the small rows above.

@@ -23,6 +23,15 @@
 - Other players see you ride. Server and players have to update together.
 - See [mounts](docs/reference/mounts.md).
 
+## Unreleased — Item rules
+
+- You can own only one of a Lore item, counting what you wear, carry and have in the bank.
+- No Rent items are gone after you have been away for 30 minutes.
+- Race and deity limits count. What you wear already stays on until you take it off.
+- Beastlords, Iksar and Vah Shir can wear the items that EverQuest gives them. About 2,150 were missing for Beastlords.
+- New characters start in clothes of their own size.
+- See [item rules](docs/reference/item-rules.md).
+
 ## Unreleased — Quicker landing from a fall
 
 - The falling pose fades out in 0.12 s after touching down, instead of 0.25 s. Landing from a jump is unchanged.
