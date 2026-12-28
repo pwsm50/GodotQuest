@@ -56,7 +56,7 @@ internal static class PathChecks
     {
         int failed = 0;
         void Check(bool ok, string what) { GD.Print($"PATH {world.ZoneCode} {(ok ? "ok  " : "FAIL")} {what}"); if (!ok) failed++; }
-        var hunters = game.Content.Npcs.Where(n => n.IsAlive && n.Def.Kind == NpcKind.Mob && !n.Def.IsAquatic && !game.IsWet(At(n)) && game.MobOf(n) is { Owner: null, Raid: null }).ToList();
+        var hunters = game.Content.Npcs.Where(n => n.IsAlive && !n.Def.IsAquatic && !game.IsWet(At(n)) && game.MobOf(n) is null or { Owner: null, Raid: null }).OrderBy(n => n.Def.Kind != NpcKind.Mob).ToList();
         // A place with level ground around it.
         float Uneven(Vector3 at) => Enumerable.Range(0, 24).Max(i => MathF.Abs(world.ClosestFloor(at.X + MathF.Sin(i) * (i % 8 + 1), at.Z + MathF.Cos(i) * (i % 8 + 1), at.Y, 6f, at.Y + 6f) - at.Y));
         var climber = hunters.Where(n => Climbers.Has(n.Def)).MinBy(n => Uneven(At(n)));
