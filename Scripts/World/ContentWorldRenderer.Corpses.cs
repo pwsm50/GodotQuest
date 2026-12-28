@@ -42,7 +42,7 @@ public partial class ContentWorldRenderer
         (int,int)? look=record.Skin is {} skin ? (skin,record.Head)
             : _runtime.Npcs.FirstOrDefault(n=>n.Name==record.Name && n.Def.ModelCode==record.Model) is {} alike ? ActorModels.LookOf(_models.Zone,alike.Def) : null;
         var actor=BuildActor(new SpawnedNpc {
-            Def=new NpcDef { Id=record.Id,Name=record.Name,ModelCode=record.Model,HeightFeet=record.Height,Look=look,Face=record.Face },
+            Def=new NpcDef { Id=record.Id,Name=record.Name,ModelCode=record.Model,HeightFeet=record.Height,Look=look,Face=record.Face,GearType=record.Kind },
             WorldX=record.X,WorldY=record.Y,WorldZ=record.Z,Yaw=record.Yaw,IsAlive=false },record.Held ?? []);
         if(record.Worn is {} worn) Dress(actor,new(worn,record.Face));
         actor.Label.Visible=named;

@@ -155,6 +155,7 @@ public abstract partial class CampCheckApp : Node3D
         if (!opts.SelfTest) Expansions.Set(Expansions.Private);
         GameIcons.UseAssets(EqAssetsIndex.ResolveAssetsRoot(opts.Assets)); // The loading screen shows art before the world sets this.
         WindowSetup.Apply(opts, benchmark);
+        if (!benchmark) AddChild(new ButtonSounds(EqAssetsIndex.ResolveAssetsRoot(opts.Assets)));
         if (benchmark || opts.SelfTest || opts.VisualTest || opts.SkipMenu || WindowSetup.IsCheck) WindowSetup.Silence();
         GD.Print($"EverQuest: mode={(benchmark ? "benchmark" : "game")}, mobs={opts.Mobs}, " +
                  $"near={opts.NearLimit}, shadows={(opts.Shadows ? "on" : "off")}, vsync={(opts.Vsync ? "on" : "off")}");
@@ -838,6 +839,16 @@ public abstract partial class CampCheckApp : Node3D
                 await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
                 try { Leave(await CorpseLookChecks.Run(corpseGame,_session,DisplayServer.GetName()=="headless" ? null : CaptureAsync) ? 0 : 1); }
                 catch (Exception e) { GD.Print("CORPSE failed "+e); Leave(1); }
+                return;
+            }
+            if (feel == "looks")
+            {
+                CharacterSave.TestFolder ??= Path.Combine(Path.GetTempPath(), "camp-check-looks", Guid.NewGuid().ToString("N"));
+                await StartWorldAsync(opts,false,CreateDefaultDraft(race: RaceId.Human),opts.Zone ?? "commons",null,"Looks");
+                if (_session?.Gameplay is not {} looksGame) { Leave(1); return; }
+                await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
+                try { Leave(await LooksChecks.Run(looksGame,_session,DisplayServer.GetName()=="headless" ? null : CaptureAsync) ? 0 : 1); }
+                catch (Exception e) { GD.Print("LOOKS failed "+e); Leave(1); }
                 return;
             }
             if (feel == "shadow")
@@ -1839,13 +1850,13 @@ public abstract partial class CampCheckApp : Node3D
         GD.Print("Visual test saved " + path);
     }
 
-    private static CharacterDraft CreateDefaultDraft(ClassId profession = ClassId.Warrior)
+    private static CharacterDraft CreateDefaultDraft(ClassId profession = ClassId.Warrior, RaceId race = RaceId.WoodElf)
     {
-        IReadOnlyList<DeityId> deities = CharacterCreationRules.GetAvailableDeities(RaceId.WoodElf, profession);
+        IReadOnlyList<DeityId> deities = CharacterCreationRules.GetAvailableDeities(race, profession);
         var draft = new CharacterDraft
         {
             Name = "Camper",
-            Race = RaceId.WoodElf,
+            Race = race,
             Class = profession,
             Gender = GenderId.Male,
             FaceIndex = 0,

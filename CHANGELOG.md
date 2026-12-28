@@ -9,6 +9,15 @@
 - Everybody on a server sees all pets move and fight. Server and players have to update together.
 - See [pets](docs/reference/pets.md).
 
+## Unreleased — Night vision and missing visuals
+
+- Races see differently in the dark. Dark elves see best, with a purple tint. Most others have infravision, slightly red. Humans, barbarians and erudites see the night as it was. Spells, items and illusions give sight too.
+- Townspeople and creatures wear their robes and colors, and hold their weapons and shields. A corpse keeps them.
+- Items on the ground have their own models.
+- Lamps without a flame shine.
+- Buttons click.
+- The 18 skills without an icon have one, and so do Slam, Intimidation, Dragon Punch, Ranged Attack, resurrection, Bind Affinity and 50 travel spells.
+
 ## Unreleased — Following, sharing, emotes and friends
 
 - Num Lock runs on by itself. `/follow` follows another player or a test player.

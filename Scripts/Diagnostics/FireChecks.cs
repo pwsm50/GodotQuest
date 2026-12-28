@@ -14,7 +14,8 @@ internal static class FireChecks
         var fire = world.Fire;
         int left = NearMobTemplate.FindAll<MeshInstance3D>(world.Zone).Sum(node => Enumerable.Range(0, node.Mesh.GetSurfaceCount())
             .Count(i => FireVolumes.Classify(node.Mesh.SurfaceGetMaterial(i)?.ResourceName ?? "", zone) == FireVolumes.Kind.Card));
-        int painted = world.Meta.Materials.Count(m => FireVolumes.Classify(m.Name, zone) != FireVolumes.Kind.None);
+        int painted = world.Meta.Materials.Count(m => FireVolumes.Classify(m.Name, zone) is FireVolumes.Kind.Card or FireVolumes.Kind.Hearth);
+        foreach (var kind in fire.Lamps.GroupBy(l => (l.Size.Snapped(.1f), l.Hue.ToHtml(false)))) GD.Print($"FIRE lamp {kind.Key} x{kind.Count()} first {kind.First().Base}");
         Check(left == 0, $"{zone}: no fire cards drawn, {fire.CardTriangles} triangles replaced");
         Check(painted == 0 || fire.Flames.Count + fire.Rings.Count > 0, $"{painted} fire materials became {fire.Flames.Count} flames and {fire.Rings.Count} rings");
         Check(fire.Flames.All(f => f.Size.Y is > .02f and < 30 && f.Size.X < 30), "every flame has a sensible size");
@@ -57,8 +58,8 @@ internal static class FireChecks
         var root = world.WorldRoot.GetNode<Node3D>("Fire");
         var heat = root.GetNode<Node3D>("Heat");
         var light = root.GetNode<FireLights>("Light");
-        GD.Print($"FIRE {light.Count} lights for {fire.Flames.Count} flames");
-        Check(fire.Flames.Count == 0 || light.Count > 0, "the fires light their surroundings");
+        GD.Print($"FIRE {light.Count} lights for {fire.Flames.Count} flames and {fire.Lamps.Count} lamps");
+        Check(fire.Flames.Count + fire.Lamps.Count == 0 || light.Count > 0, "the fires light their surroundings");
         if (OS.GetEnvironment("CAMP_CHECK_HOUR") is { Length: > 0 } hour) Game.Content.GameClock.SkipTo(double.Parse(hour, System.Globalization.CultureInfo.InvariantCulture));
         if (OS.GetEnvironment("CAMP_CHECK_NO_HEAT") == "1") heat.Hide();
         async Task<double> Gpu()
@@ -137,6 +138,7 @@ internal static class FireChecks
         } // hearths are found while the cells load, before the cards are grouped
         else foreach (var kind in flames.GroupBy(f => (f.Hue, f.Size.Snapped(.2f))).OrderByDescending(k => k.First().Size.Y).GroupBy(k => k.Key.Hue).SelectMany(h => h.Select((k, i) => (k, i))).OrderBy(x => x.i).Select(x => x.k).Take(3).Select((k, i) => (k, i)))
             await Around("kind" + kind.i, kind.k.First());
+        foreach (var kind in fire.Lamps.GroupBy(l => l.Hue).Take(2).Select((k, i) => (k, i))) await Around("lamp" + kind.i, kind.k.First());
         foreach (var ring in fire.Rings)
         {
             float Ground(Vector3 p) => world.Map.SampleHeight(p.X, p.Z, ring.Base.Y);

@@ -11,7 +11,7 @@ namespace CampCheck.World;
 internal sealed partial class FireVolumes
 {
     // Flame cards of the classic and later zones, plus the Plane of Fear ring. Lava, coals and glowing stone stay as they are.
-    [GeneratedRegex(@"^(?<hue>[bgr]?)fire1$|^thule00$|^(?<hue>blueflame|pflame|crystalsurf)01$")]
+    [GeneratedRegex(@"^(?<hue>[bgr]?)fire1$|^thule00$|^(?<hue>blueflame|pflame|crystalsurf)01$|^(?<hue>blueflame)$")]
     private static partial Regex Card();
     [GeneratedRegex(@"^(d|tm|ta|tau|t\d+)_")]
     private static partial Regex Prefix();
@@ -23,7 +23,13 @@ internal sealed partial class FireVolumes
         ["grobbfp1"] = new(.03f, .05f, .9f, .95f),
     };
 
-    internal enum Kind { None, Card, Hearth }
+    /// <summary>The bright part of lamps that burn without a flame. They stay as they are drawn and get a light.</summary>
+    private static readonly HashSet<string> Glows = ["akbubble1", "akalight4", "poilamp01", "poilamp02", "poilamp03", "poilamp04", "poiplasma01", "ikgem1", "kallampdizn",
+        "krlmptop1", "orbglow01", "knlamp01", "skullglow", "silamp01", "kdpearl", "tvtorch3", "gukbraz", "mistchandl", "polantpap01", "polantpap02", "polantpap03", "polantpap04", "polantpap05", "paglow1"];
+    /// <summary>A wider or higher surface is a wall or a window, not a lamp.</summary>
+    private const float LargestLamp = 4f;
+
+    internal enum Kind { None, Card, Hearth, Lamp }
 
     internal readonly record struct Flame(Vector3 Base, float Yaw, Vector3 Size, Color Hue);
     internal readonly record struct Ring(Vector3 Base, float Inner, float Outer, float Height, Color Hue);
@@ -35,11 +41,13 @@ internal sealed partial class FireVolumes
     }
 
     private readonly Dictionary<int, (Kind Kind, string Name, Color Hue)> _materials = new();
-    private readonly List<Tri> _cards = new();
+    private readonly List<Tri> _cards = new(), _glows = new();
     private static Texture3D? _noise;
 
     internal List<Flame> Flames { get; } = new();
     internal List<Ring> Rings { get; } = new();
+    /// <summary>Lamps without a flame: where they are, how large they are and their color.</summary>
+    internal List<Flame> Lamps { get; } = new();
     internal int CardTriangles => _cards.Count;
 
     internal static string Clean(string material, string zone)
@@ -52,7 +60,7 @@ internal sealed partial class FireVolumes
     internal static Kind Classify(string material, string zone)
     {
         string name = Clean(material, zone);
-        return Card().IsMatch(name) ? Kind.Card : Hearths.ContainsKey(name) ? Kind.Hearth : Kind.None;
+        return Card().IsMatch(name) ? Kind.Card : Hearths.ContainsKey(name) ? Kind.Hearth : Glows.Contains(name) ? Kind.Lamp : Kind.None;
     }
 
     /// <summary>Note a zone material. Returns the texture to draw it with, with any painted flames put out.</summary>
@@ -61,6 +69,11 @@ internal sealed partial class FireVolumes
         var kind = Classify(meta.Name, zone);
         if (kind == Kind.None) return painted;
         string name = Clean(meta.Name, zone);
+        if (kind == Kind.Lamp)
+        {
+            _materials[meta.Id] = (kind, name, Glow(painted));
+            return painted;
+        }
         var hue = Card().Match(name).Groups["hue"].Value switch
         {
             "b" => new Color(.13f, .38f, 1f),
@@ -73,6 +86,25 @@ internal sealed partial class FireVolumes
         };
         _materials[meta.Id] = (kind, name, hue);
         return kind == Kind.Hearth ? Douse(painted, Hearths[name]) : painted;
+    }
+
+    /// <summary>The color of the brightest parts of a picture, at full strength.</summary>
+    internal static Color Glow(Texture2D? painted)
+    {
+        var plain = new Color(1f, .85f, .64f);
+        if (painted?.GetImage() is not { } image || image.IsEmpty()) return plain;
+        if (image.IsCompressed()) image.Decompress();
+        float r = 0, g = 0, b = 0;
+        int w = image.GetWidth(), h = image.GetHeight(), step = Math.Max(1, Math.Max(w, h) / 32);
+        for (int y = 0; y < h; y += step)
+            for (int x = 0; x < w; x += step)
+            {
+                var c = image.GetPixel(x, y);
+                float weight = c.A < .5f ? 0f : Mathf.Pow(Mathf.Max(c.R, Mathf.Max(c.G, c.B)), 4f);
+                (r, g, b) = (r + c.R * weight, g + c.G * weight, b + c.B * weight);
+            }
+        float most = Mathf.Max(r, Mathf.Max(g, b));
+        return most <= .0001f ? plain : new Color(r / most, g / most, b / most);
     }
 
     private static Texture2D? Douse(Texture2D? painted, Rect2 area)
@@ -100,7 +132,7 @@ internal sealed partial class FireVolumes
         if (!_materials.TryGetValue(s.MaterialId, out var fire)) return false;
         for (int i = 0; i + 2 < s.Indices.Length; i += 3)
         {
-            if (fire.Kind == Kind.Card) _cards.Add(new Tri(At(s, s.Indices[i]), At(s, s.Indices[i + 1]), At(s, s.Indices[i + 2]), s.MaterialId));
+            if (fire.Kind != Kind.Hearth) (fire.Kind == Kind.Card ? _cards : _glows).Add(new Tri(At(s, s.Indices[i]), At(s, s.Indices[i + 1]), At(s, s.Indices[i + 2]), s.MaterialId));
             else AddHearth(s, i, Hearths[fire.Name], fire.Hue);
         }
         return fire.Kind == Kind.Card;
@@ -134,26 +166,38 @@ internal sealed partial class FireVolumes
             }
     }
 
-    /// <summary>Group touching cards into fires. Call once, after every cell has been taken.</summary>
-    internal void Solve()
+    /// <summary>Triangles of one material that touch, as one group each.</summary>
+    private static IEnumerable<IGrouping<int, int>> Touching(List<Tri> cards)
     {
         const float Touch = .02f;
-        var order = Enumerable.Range(0, _cards.Count).OrderBy(i => _cards[i].Low.X).ToArray();
-        var parent = Enumerable.Range(0, _cards.Count).ToArray();
+        var order = Enumerable.Range(0, cards.Count).OrderBy(i => cards[i].Low.X).ToArray();
+        var parent = Enumerable.Range(0, cards.Count).ToArray();
         int Root(int i) { while (parent[i] != i) i = parent[i] = parent[parent[i]]; return i; }
         var open = new List<int>();
         foreach (int i in order)
         {
-            Vector3 low = _cards[i].Low - Vector3.One * Touch, high = _cards[i].High + Vector3.One * Touch;
-            open.RemoveAll(j => _cards[j].High.X < low.X);
+            Vector3 low = cards[i].Low - Vector3.One * Touch, high = cards[i].High + Vector3.One * Touch;
+            open.RemoveAll(j => cards[j].High.X < low.X);
             foreach (int j in open)
             {
-                Vector3 l = _cards[j].Low, h = _cards[j].High;
-                if (_cards[i].Material == _cards[j].Material && l.Y <= high.Y && h.Y >= low.Y && l.Z <= high.Z && h.Z >= low.Z) parent[Root(j)] = Root(i);
+                Vector3 l = cards[j].Low, h = cards[j].High;
+                if (cards[i].Material == cards[j].Material && l.Y <= high.Y && h.Y >= low.Y && l.Z <= high.Z && h.Z >= low.Z) parent[Root(j)] = Root(i);
             }
             open.Add(i);
         }
-        foreach (var group in Enumerable.Range(0, _cards.Count).GroupBy(Root))
+        return Enumerable.Range(0, cards.Count).GroupBy(Root);
+    }
+
+    /// <summary>Group touching cards into fires, and the bright parts of lamps into lamps. Call once, after every cell has been taken.</summary>
+    internal void Solve()
+    {
+        foreach (var group in Touching(_glows))
+        {
+            Vector3 low = group.Select(i => _glows[i].Low).Aggregate((a, b) => a.Min(b)), size = group.Select(i => _glows[i].High).Aggregate((a, b) => a.Max(b)) - low;
+            if (Mathf.Max(size.X, Mathf.Max(size.Y, size.Z)) > LargestLamp) continue;
+            Lamps.Add(new Flame(new Vector3(low.X + size.X * .5f, low.Y, low.Z + size.Z * .5f), 0f, new Vector3(Mathf.Max(size.X, size.Z), size.Y, Mathf.Min(size.X, size.Z)), _materials[_glows[group.First()].Material].Hue));
+        }
+        foreach (var group in Touching(_cards))
         {
             var points = group.SelectMany(i => new[] { _cards[i].A, _cards[i].B, _cards[i].C }).ToArray();
             var hue = _materials[_cards[group.First()].Material].Hue;
@@ -257,10 +301,10 @@ internal sealed partial class FireVolumes
     internal Node3D Build()
     {
         var root = new Node3D { Name = "Fire" };
-        if (Flames.Count + Rings.Count == 0) return root;
+        if (Flames.Count + Rings.Count + Lamps.Count == 0) return root;
         var hot = new Node3D { Name = "Heat" };
         root.AddChild(hot);
-        root.AddChild(new FireLights(Flames));
+        root.AddChild(new FireLights(Flames, Lamps));
         if (Flames.Count > 0)
         {
             var mesh = UnitBox(Material("fire"));

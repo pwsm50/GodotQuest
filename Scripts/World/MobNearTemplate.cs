@@ -342,6 +342,17 @@ public sealed class NearMobTemplate
 
     private PackedScene? _copies;
 
+    /// <summary>The same model in other clothes. It shares everything that <paramref name="dress"/> leaves alone.</summary>
+    internal NearMobTemplate Dressed(Action<Node> dress)
+    {
+        var copy = Copy();
+        dress(copy);
+        foreach (var part in FindAll<Node>(copy)) if (part != copy && part.Owner == null) part.Owner = copy;
+        var result = new NearMobTemplate { Template = copy, SourcePath = SourcePath };
+        result.Inspect();
+        return result;
+    }
+
     /// <summary>
     /// A new copy that shares meshes, materials and animations. Many times faster than Node.Duplicate, which goes through
     /// every property of every bone attachment and player.
