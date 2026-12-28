@@ -75,7 +75,8 @@ public partial class CharacterSheetUI : CanvasLayer
         var (name, tone) = Symbol(slot);
         string? picture = GameIcons.Slot(name);
         var icon = Icon(parent, picture ?? name, x, y, size, picture == null ? tone : 0);
-        if (picture == null) icon.SelfModulate = Faint;
+        // The drawn symbols are bright, so they are dimmed once more than the grey items.
+        if (picture == null) icon.SelfModulate = Dim;
         var label = Txt(icon, ItemDatabase.SlotDisplayName(slot).Replace(' ', '\n'), 0, 0, size, size, slot == EquipSlot.Shoulders ? 17 : 23, White, align: Center, bold: true);
         label.AddThemeColorOverride("font_outline_color", new Color("14181d"));
         label.AddThemeConstantOverride("outline_size", 9);
@@ -83,6 +84,21 @@ public partial class CharacterSheetUI : CanvasLayer
         return icon;
     }
     private static readonly Color Faint = new(1, 1, 1, .26f);
+    /// <summary>Half opacity for everything in an empty slot.</summary>
+    internal static readonly Color Dim = new(1, 1, 1, .5f);
+
+    /// <summary>Empty slots are dim, except those that the item under the pointer can go to.</summary>
+    private void ShadeSlots()
+    {
+        var held = _carried ?? (GetViewport()?.GuiIsDragging() == true ? ItemDrag.Held : null);
+        var moved = held == null ? null : ItemDatabase.Get(held.Id);
+        foreach (var (slot, b) in _gear)
+        {
+            var shade = _character.GetEquippedItem(slot) != null ? _carriedGear == slot ? Faint : Colors.White
+                : moved != null && Fits(held!, slot) && _character.CannotEquip(moved, slot) == null ? Colors.White : Dim;
+            if (b.Modulate != shade) b.Modulate = shade;
+        }
+    }
 
     internal Control RowForTest(string key) => _values[key].row;
     internal string BonusForTest(string key) => _values[key].bonus.Text;
@@ -184,7 +200,6 @@ public partial class CharacterSheetUI : CanvasLayer
         {
             var item = c.GetEquippedItem(slot);
             _wornCounts[slot].Count(c.EquippedCount(slot));
-            b.Modulate = item != null && _carriedGear == slot ? Faint : Colors.White;
             if (_worn[slot].Id == item?.Id && _wornIcons == GameIcons.Version) continue;
             Folio.Discard(_worn[slot].Icon);
             if (item == null)
@@ -196,6 +211,7 @@ public partial class CharacterSheetUI : CanvasLayer
             _worn[slot] = (item.Id, Icon(b, symbol, 0, 0, 108, tone));
         }
         _wornIcons = GameIcons.Version;
+        ShadeSlots();
         _helmetLight.AddThemeStyleboxOverride("panel", c.HidesHelmet ? Unlit : Lit);
         UpdateBag();
         _doll.SetCharacter(c, _assetsRoot);
@@ -271,6 +287,7 @@ public partial class CharacterSheetUI : CanvasLayer
     {
         if (!_open) return;
 
+        ShadeSlots();
         _refreshAccum += delta;
         if (_refreshAccum < 0.2) return;
         _refreshAccum = 0;

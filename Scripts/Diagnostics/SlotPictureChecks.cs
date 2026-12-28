@@ -51,6 +51,7 @@ internal static class SlotPictureChecks
                 && slots.All(s => Shown(sheet.EquipmentButton(s)) == Folio.Picture(GameIcons.Slot(s.ToString().TrimEnd('1', '2'))!) && Named(sheet.EquipmentButton(s), s)),
                 $"all {slots.Length} empty slots show their own grey item and their name in the middle{(made ? " (stand-ins)" : "")}");
             Check(slots.Select((s, i) => Shown(window.CellsForTest[i].Button) == Shown(sheet.EquipmentButton(s)) && Named(window.CellsForTest[i].Button, s)).All(same => same), "and so do those of another player");
+            Check(slots.Select((s, i) => sheet.EquipmentButton(s).Modulate.A == .5f && window.CellsForTest[i].Button.Modulate.A == .5f).All(dim => dim), "all of them at half opacity");
             await capture("slots-inspect");
             window.Hide();
             await capture("slots-empty");
@@ -61,15 +62,29 @@ internal static class SlotPictureChecks
             Show();
             Check(Shown(sheet.EquipmentButton(EquipSlot.Head)) != picture && Shown(window.CellsForTest[(int)EquipSlot.Head].Button) != picture
                 && NameIn(sheet.EquipmentButton(EquipSlot.Head)) == "" && NameIn(window.CellsForTest[(int)EquipSlot.Head].Button) == "", "a worn item takes the place of both");
+            Check(sheet.EquipmentButton(EquipSlot.Head).Modulate == Colors.White && window.CellsForTest[(int)EquipSlot.Head].Button.Modulate == Colors.White, "at full brightness");
             await capture("slots-worn");
             window.Hide();
             who.Unequip(EquipSlot.Head);
             Show();
             Check(Shown(sheet.EquipmentButton(EquipSlot.Head)) == picture && Shown(window.CellsForTest[(int)EquipSlot.Head].Button) == picture, "and gives it back when it is taken off");
 
+            who.Inventory.Store(helmet.Id, 1);
+            sheet.Refresh();
+            var cell = sheet.CellForTest(Array.FindIndex(who.Inventory.Root.Slots, i => i?.Id == helmet.Id));
+            cell.EmitSignal(BaseButton.SignalName.Pressed);
+            await game.ToSignal(game.GetTree(), SceneTree.SignalName.ProcessFrame);
+            await game.ToSignal(game.GetTree(), SceneTree.SignalName.ProcessFrame);
+            Check(sheet.IsCarrying && slots.All(s => sheet.EquipmentButton(s).Modulate.A == (s == EquipSlot.Head ? 1 : .5f)), "with a helmet on the pointer only the head slot lights up");
+            await capture("slots-carried");
+            sheet.EquipmentButton(EquipSlot.Head).EmitSignal(BaseButton.SignalName.Pressed);
+            await game.ToSignal(game.GetTree(), SceneTree.SignalName.ProcessFrame);
+            Check(!sheet.IsCarrying && who.GetEquippedItem(EquipSlot.Head)?.Id == helmet.Id, "and takes the helmet");
+            who.Unequip(EquipSlot.Head);
+
             GameIcons.UseAssets(folder + "-missing");
             Show();
-            Check(slots.All(s => Icon(sheet.EquipmentButton(s)).SelfModulate.A < .5f && Named(sheet.EquipmentButton(s), s)), "without the icons every empty slot shows a faint drawn symbol and its name");
+            Check(slots.All(s => Icon(sheet.EquipmentButton(s)).SelfModulate.A < .6f && Named(sheet.EquipmentButton(s), s)), "without the icons every empty slot shows a faint drawn symbol and its name");
             await capture("slots-drawn");
         }
         finally

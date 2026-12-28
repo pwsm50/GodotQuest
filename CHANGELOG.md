@@ -5,6 +5,11 @@
 - Every dropdown, toggle, check box, slider, scroll bar and number field now has the dark and gold look of the windows, and so do the menus of the chat and of text fields. The text in an open dropdown is as large as in its field.
 - Long lists in windows show a scroll bar beside them.
 
+## Unreleased — The mini map zooms out further
+
+- The mini map has three more steps out: 0.75x, 0.5x and 0.25x. The last shows four times as far as before. Tracking still reaches only as far as your skill allows.
+- On the round mini map, a click in the middle of the + button zooms in. Before, it took hold of the map's edge instead.
+
 ## Unreleased — An options button
 
 - A gear in the bottom right corner opens the same menu as Escape, without closing windows or clearing your target. Drag it anywhere you like.
@@ -177,6 +182,7 @@
 
 ## Unreleased — Empty equipment slots
 
+- Empty slots are at half opacity. While you move an item, the slots it can go to light up.
 - Empty slots in the character window show a grey picture of what goes there, from EverQuest's own item icons: cloth armor, plain jewelry, a sword, a shield, a bow and an arrow. The slot's name is inside the slot and makes room for a worn item. The window with another player's gear looks the same.
 
 ## Unreleased — Fewer hints
