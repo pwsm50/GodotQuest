@@ -1810,18 +1810,34 @@ internal static class OnlineChecks
         Check(game.Parties.Raiders.Count() == PartyRoster.MostRaiders && game.Parties.Groups.All(g => g.Members.Count == PartyRoster.GroupSize) && full.All(game.Parties.InRaid), "the server keeps a raid of twelve full groups");
         await Until(() => Theirs().Count(t => moved.ContainsKey(t.Id)) >= GameplaySession.MostBots / 2, "the steps of a raid", 15);
         await Picture("3q-full-raid", .5);
+        // The raid's camp follows the player only on the ground, so land where there is something to hunt, and go on if nothing comes of it.
         int fell = 0;
+        bool followed = false;
         friend.Shared += (kind, _) => { if (kind == Msg.Died) fell++; };
-        game.ChatInput("/bot hunt");
-        // The camp follows the player, so go where there is something to hunt, and on if nothing comes of it.
-        for (int i = 0; i < 4 && fell == 0; i++)
+        app.World.Player.SetDebugMovement(true, false);
+        var tried = new HashSet<ushort>();
+        for (int i = 0; i < 6 && !(followed && fell > 0); i++)
         {
-            var near = game.Content.Npcs.Where(n => n.IsRemote && n.IsAlive && n.Def.Kind == NpcKind.Mob && n.Def.IsAttackable && !n.Def.IsPeacefulGuard && n.Def.Level <= 20 && game.MobOf(n) is { Aggroed: false })
-                .Select(n => (Npc: n, Way: Room(app, new Vector3(n.WorldX, n.WorldY, n.WorldZ), 14)?.Way)).Where(n => n.Way != null).Skip(i).FirstOrDefault();
-            if (near.Npc != null) app.World.Player.TeleportTo(new Vector3(near.Npc.WorldX, near.Npc.WorldY + .1f, near.Npc.WorldZ) + near.Way!.Value * 10);
-            for (int wait = 0; wait < 100 && fell == 0; wait++) await Wait(.25);
+            var near = game.Content.Npcs.Where(n => n.IsRemote && n.IsAlive && !tried.Contains(n.Number) && n.Def.Kind == NpcKind.Mob && n.Def.IsAttackable && !n.Def.IsPeacefulGuard && n.Def.Level <= 20 && game.MobOf(n) is { Aggroed: false })
+                .Select(n => (Npc: n, Way: Room(app, new Vector3(n.WorldX, n.WorldY, n.WorldZ), 14)?.Way)).FirstOrDefault(n => n.Way != null);
+            if (near.Npc == null) break;
+            tried.Add(near.Npc.Number);
+            game.ChatInput("/bot hold");
+            app.World.Player.TeleportTo(new Vector3(near.Npc.WorldX, near.Npc.WorldY + .1f, near.Npc.WorldZ) + near.Way!.Value * 10);
+            for (int wait = 0; wait < 12 && !app.World.Player.IsGrounded; wait++) await Wait(.25);
+            if (!app.World.Player.IsGrounded) continue;
+            bool Followed() => game.TestPlayers.Count(t => new Vector3(t.Actor.WorldX, t.Actor.WorldY, t.Actor.WorldZ).DistanceTo(app.World!.Player!.GlobalPosition) < 30) > GameplaySession.MostBots / 2;
+            for (int wait = 0; wait < 80 && !Followed(); wait++) await Wait(.25);
+            if (!Followed()) continue;
+            followed = true;
+            fell = 0;
+            game.ChatInput("/bot hunt");
+            // A raid that has just come casts buffs for up to 45 seconds before it pulls.
+            for (int wait = 0; wait < 240 && fell == 0; wait++) await Wait(.25);
         }
+        Check(followed, "the raid follows the player to a new place");
         await Until(() => fell > 0, "a creature that the raid kills", 5);
+        app.World.Player.SetDebugMovement(true, true);
         await Wait(3);
         Check(Theirs().Count == GameplaySession.MostBots && game.Parties.Raiders.Count() == PartyRoster.MostRaiders && friend.Connected && app.Online!.Connected, "the raid hunts, the friend sees the kill, and nobody loses the connection");
         game.ChatInput("/bot hold");
