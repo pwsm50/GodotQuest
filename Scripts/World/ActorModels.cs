@@ -68,7 +68,7 @@ internal sealed class ActorModels(string zone, NearMobTemplate fallback, string?
 
     // Their numbered files hold robes and helmets instead.
     private static readonly HashSet<string> Playable = new(StringComparer.OrdinalIgnoreCase)
-        { "hum", "huf", "bam", "baf", "erm", "erf", "elm", "elf", "him", "hif", "dam", "daf", "ham", "haf", "dwm", "dwf", "trm", "trf", "ogm", "ogf", "hom", "hof", "gnm", "gnf" };
+        { "hum", "huf", "bam", "baf", "erm", "erf", "elm", "elf", "him", "hif", "dam", "daf", "ham", "haf", "dwm", "dwf", "trm", "trf", "ogm", "ogf", "hom", "hof", "gnm", "gnf", "ikm", "ikf", "kem", "kef" };
 
     /// <summary>
     /// The same creature with another head. EverQuest keeps each head as a mesh of its own, and the extractor wrote

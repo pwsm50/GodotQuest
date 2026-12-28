@@ -533,8 +533,8 @@ public static class SelfTestRunner
             foreach (string cls in ItemDatabase.ClassNames)
                 foreach (GearTier tier in new[] { GearTier.Starter, GearTier.Medium, GearTier.BestInSlot })
                     if (ItemDatabase.GetGearSet(cls, tier).Count == 16) gearSetsOk++;
-            Check(ItemDatabase.All.Count >= 300 && ItemDatabase.ClassNames.Count == 14 && gearSetsOk == 42,
-                $"classic item database: {ItemDatabase.All.Count} items, {gearSetsOk}/42 full 16-slot gear sets");
+            Check(ItemDatabase.All.Count >= 300 && ItemDatabase.ClassNames.Count == 15 && gearSetsOk == 45,
+                $"classic item database: {ItemDatabase.All.Count} items, {gearSetsOk}/45 full 16-slot gear sets");
             Check(UiEditController.SnapValue(13.2f) == 15f && UiEditController.SnapValue(-7.4f) == -5f && UiEditController.SnapValue(2.4f) == 0f,
                 "UI edit mode snaps positions and sizes to 5 unit intervals");
 

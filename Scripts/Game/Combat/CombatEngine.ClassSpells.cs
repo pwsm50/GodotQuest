@@ -12,6 +12,8 @@ public sealed partial class CombatEngine
 {
     internal const int AreaAroundTarget = 8;
     private const int PetTarget = 14, AreaTargets = 4;
+    /// <summary>Healing by a share of all health.</summary>
+    internal const int HealShare = 147;
     private const float WaveSeconds = 2.5f;
 
     /// <summary>A class spell on its way to whoever it reaches.</summary>
@@ -201,7 +203,20 @@ public sealed partial class CombatEngine
             75 when type.Contains("Water", StringComparison.Ordinal) => ("Water Elemental", "elemental_water"),
             75 when type.Contains("Air", StringComparison.Ordinal) => ("Air Elemental", "elemental_air"),
             75 => ("Fire Elemental", "elemental_fire"),
+            43 => ("Bear", "bea"),
+            85 => ("Spectre", "spe"),
+            // The companion of a beastlord depends on their people. Conjured monsters are of any kind.
+            0 when type.Contains("BLpet", StringComparison.Ordinal) => _player.Race switch
+            {
+                RaceId.VahShir => ("Warder", "tig"),
+                RaceId.Troll => ("Warder", "all"),
+                RaceId.Ogre => ("Warder", "bea"),
+                _ => ("Warder", "wolf"),
+            },
+            0 when type.Contains("MonsterSum", StringComparison.Ordinal) => ("Monster", new[] { "orc", "min", "gol", "liz", "gob" }[_rng.Next(5)]),
             120 => (type == "Mistwalker" ? type : "Spirit Wolf", "wolf"),
+            127 when type.Contains("SumHammer", StringComparison.Ordinal) => ("Hammer of Faith", "animation"),
+            127 when type.Contains("SumSword", StringComparison.Ordinal) => ("Flaming Sword", "animation"),
             127 => ("Animation", "animation"),
             _ => ("Pet", ""),
         };

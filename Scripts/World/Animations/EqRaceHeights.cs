@@ -42,7 +42,8 @@ public static class EqRaceHeights
         Add(9.0f, "Ogre", "ogm", "ogf", "ogr", "ogre");
         Add(3.5f, "Halfling", "hom", "hof", "hfl", "halfling");
         Add(3.0f, "Gnome", "gnm", "gnf", "gnw", "gnome");
-        Add(6.0f, "Iksar", "iks", "iksar");
+        Add(6.0f, "Iksar", "iks", "ikm", "ikf", "iksar");
+        Add(7.0f, "Vah Shir", "kem", "kef", "vahshir", "vah_shir");
         Add(5.0f, "Fayguard", "gfm", "gff", "fayguard");
         Add(6.0f, "Felguard", "fgf", "fgu", "felguard");
         Add(6.0f, "Orc", "orc");

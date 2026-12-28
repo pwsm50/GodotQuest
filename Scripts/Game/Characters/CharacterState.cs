@@ -35,6 +35,8 @@ public sealed class ActiveEffect
     public int ManaPerTick { get; set; }
     public float RunSpeedPct { get; set; }
     public float HastePct { get; set; }
+    /// <summary>Haste that adds to the best of the ordinary kind.</summary>
+    public float ExtraHastePct { get; set; }
     public float SlowPct { get; set; }
     /// <summary>The slow also reduces how fast the target moves, not only how fast it attacks.</summary>
     public bool IsSnare { get; set; }
@@ -96,6 +98,7 @@ public sealed class ActiveEffect
         ManaPerTick = ManaPerTick,
         RunSpeedPct = RunSpeedPct,
         HastePct = HastePct,
+        ExtraHastePct = ExtraHastePct,
         SlowPct = SlowPct,
         IsSnare = IsSnare,
         IsRoot = IsRoot,
@@ -184,7 +187,7 @@ public sealed class AttributeLine
 /// </summary>
 public sealed class CharacterState
 {
-    public const int MaxLevel = ClassicLeveling.MaxLevel;
+    public static int MaxLevel => ClassicLeveling.MaxLevel;
     public const int AutoGrantMaxLevel = ClassicLeveling.AutoGrantMaxLevel;
     public const float BaseRunSpeedMetersPerSecond = 5.6f;
     public const float EffectTickSeconds = 6f;
@@ -779,6 +782,9 @@ public sealed class CharacterState
     private int EnduranceContribution(int stamina)
         => 100 + (Level - 1) * 8 + Math.Max(0, stamina - 75);
 
+    /// <summary>The scales of the Iksar protect them, more so until level 35.</summary>
+    private int ScaleArmorClass => Race == RaceId.Iksar ? Math.Clamp(Level, 10, 35) : 0;
+
     private int AgilityArmorClass(int agility)
         => Math.Clamp((agility - 75) / 5, -20, 40);
 
@@ -795,12 +801,12 @@ public sealed class CharacterState
         else
             _maxMana = 0;
         _maxEndurance = Math.Max(0, EnduranceContribution(stamina) + EquipmentStatTotal("END"));
-        _armorClass = Math.Max(0, 10 + Level * 2 + AgilityArmorClass(agility) + EquipmentStatTotal("AC") +
+        _armorClass = Math.Max(0, 10 + Level * 2 + AgilityArmorClass(agility) + ScaleArmorClass + EquipmentStatTotal("AC") +
                                   _effects.Sum(e => e.AcModifier));
         _attackPower = Math.Max(1, strength + Level * 2 + EquipmentStatTotal("ATK") + _effects.Sum(e => e.AttackModifier));
         // Haste of one kind does not stack. Only the best item and the best spell or song count.
         _hastePct = EquippedItems().Select(i => i.HastePct).DefaultIfEmpty().Max() + _effects.Select(e => e.HastePct).Where(h => h > 0f).DefaultIfEmpty().Max()
-            + _effects.Select(e => e.HastePct).Where(h => h < 0f).DefaultIfEmpty().Min();
+            + _effects.Select(e => e.HastePct).Where(h => h < 0f).DefaultIfEmpty().Min() + _effects.Select(e => e.ExtraHastePct).DefaultIfEmpty().Max();
 
         _hp = Math.Clamp(_hp, 0, _maxHp);
         _mana = Math.Clamp(_mana, 0, _maxMana);
@@ -981,10 +987,10 @@ public sealed class CharacterState
         return amount;
     }
 
-    /// <summary>Debug/setup helper. Sets the level, places XP at the start of that level, and restores resources.</summary>
+    /// <summary>Debug/setup helper. Sets the level, also one that the opened expansions do not reach, places XP at the start of that level, and restores resources.</summary>
     public void SetLevel(int level)
     {
-        int clamped = Math.Clamp(level, 1, MaxLevel);
+        int clamped = Math.Clamp(level, 1, ClassicLeveling.LastLevel);
         int oldLevel = _level;
         _level = clamped;
         _experience = ClassicLeveling.XpAtStartOfLevel(Race, Class, clamped);
@@ -1006,7 +1012,7 @@ public sealed class CharacterState
         Max = 0,
     }
 
-    public void AdjustLevel(int delta) => SetLevel(_level + delta);
+    public void AdjustLevel(int delta) => SetLevel(Math.Min(_level + delta, Math.Max(_level, MaxLevel)));
 
     /// <summary>Debug buttons: +1/-1, +5/-5, or max level (decrease max goes to level 1).</summary>
     public void AdjustLevel(LevelStep step, bool increase)
@@ -1017,7 +1023,7 @@ public sealed class CharacterState
             return;
         }
         int amount = step == LevelStep.Five ? 5 : 1;
-        SetLevel(_level + (increase ? amount : -amount));
+        AdjustLevel(increase ? amount : -amount);
     }
 
     public void SetLevelToMax() => SetLevel(MaxLevel);
@@ -1329,7 +1335,7 @@ public sealed class CharacterState
             Key = "AC",
             Label = "Armor Class",
             Value = ArmorClass.ToString(CultureInfo.InvariantCulture),
-            BaseValue = (10 + Level * 2 + AgilityArmorClass(baseAgi)).ToString(CultureInfo.InvariantCulture),
+            BaseValue = (10 + Level * 2 + AgilityArmorClass(baseAgi) + ScaleArmorClass).ToString(CultureInfo.InvariantCulture),
             IsModified = acMods.Count > 0,
             Modifiers = acMods,
             Note = "Base 10 + 2 per level + Agility bonus, plus equipment and effect AC.",
@@ -1436,8 +1442,8 @@ public sealed class CharacterState
             if (!condition) errors.Add(message);
         }
 
-        Expect(ClassicCharacterData.Races.Count == 12, "expected 12 classic races");
-        Expect(ClassicCharacterData.Classes.Count == 14, "expected 14 classic classes");
+        Expect(ClassicCharacterData.Races.Count == 14, "expected 14 races");
+        Expect(ClassicCharacterData.Classes.Count == 15, "expected 15 classes");
         foreach (RaceDef race in ClassicCharacterData.Races.Values)
         {
             Expect(race.PlayableClasses.Count > 0, $"{race.Name} has no classes");

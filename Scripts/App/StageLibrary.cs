@@ -70,7 +70,7 @@ internal sealed class StageLibrary
             return Same(new Look(race, profession, gender, faces.Contains(face) ? face : faces[0], draft.Deity));
         }
         var order = new List<Look> { now, As(now.Race, now.Class, other, now.Face) };
-        var races = Enum.GetValues<RaceId>();
+        var races = CharacterCreationRules.GetAvailableRaces();
         order.AddRange(races.Select(race => As(race, now.Class, now.Gender, now.Face)));
         order.AddRange(CharacterCreationRules.GetFaces(now.Race, now.Gender).Select(face => now with { Face = face }));
         order.AddRange(CharacterCreationRules.GetAvailableClasses(now.Race).Select(c => As(now.Race, c, now.Gender, now.Face)));

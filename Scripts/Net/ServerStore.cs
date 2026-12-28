@@ -165,6 +165,7 @@ internal sealed class ServerStore
             if (!account.Characters.Contains(id))
             {
                 CharacterCreationRules.ValidateOrThrow(save.Draft);
+                if (CharacterCreationRules.WhyClosed(save.Draft.Race, save.Draft.Class) is { } closed) return closed;
                 if (!IsNew(save)) return "A character has to begin on this server.";
             }
         }

@@ -62,7 +62,7 @@ internal sealed partial class FaceGallery : Node
         if (_all) return;
         _all = true;
         foreach (var gender in CharacterCreationRules.GetGenders())
-            foreach (var race in Enum.GetValues<RaceId>())
+            foreach (var race in CharacterCreationRules.GetAvailableRaces())
             {
                 if (_ended) return;
                 try { await TakeAsync(race, gender); }

@@ -184,5 +184,7 @@ public static class EqRaceModels
         yield return ("Ogre", "ogm", "ogf");
         yield return ("Halfling", "hom", "hof");
         yield return ("Gnome", "gnm", "gnf");
+        yield return ("Iksar", "ikm", "ikf");
+        yield return ("Vah Shir", "kem", "kef");
     }
 }

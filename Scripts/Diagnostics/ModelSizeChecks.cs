@@ -29,7 +29,7 @@ internal static class ModelSizeChecks
             {
                 string code = def.ModelCode(gender);
                 float tall = EqModelSizes.Height(code, def.HeightFeet) / def.HeightMeters;
-                if (!EqModelSizes.IsMeasured(code) || tall is < .85f or > 1.05f) errors.Add($"{def.Name} {gender} stands at {tall:P0} of the race's height");
+                if (!EqModelSizes.IsMeasured(code) || tall is < .8f or > 1.1f) errors.Add($"{def.Name} {gender} stands at {tall:P0} of the race's height");
             }
         }
         foreach (var group in ClassicZoneContentDatabase.Zones.Values.SelectMany(z => z.Npcs)

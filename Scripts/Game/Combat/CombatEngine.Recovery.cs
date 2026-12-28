@@ -25,12 +25,12 @@ public sealed partial class CombatEngine
         StoodUp?.Invoke();
     }
 
-    /// <summary>Health every six seconds: 1, or 2 sitting. After a minute of sitting 1 more from level 20 and another at 50. Trolls get twice as much.</summary>
+    /// <summary>Health every six seconds: 1, or 2 sitting. After a minute of sitting 1 more from level 20 and another at 50. Trolls and Iksar get twice as much.</summary>
     public static int HealthRecovery(RaceId race, int level, bool sitting, bool rested)
     {
         int amount = sitting ? 2 : 1;
         if (sitting && rested) amount += level >= 50 ? 2 : level >= 20 ? 1 : 0;
-        return race == RaceId.Troll ? amount * 2 : amount;
+        return race is RaceId.Troll or RaceId.Iksar ? amount * 2 : amount;
     }
 
     /// <summary>Mana every six seconds: 1, or 2 sitting. Those who can meditate get 4 and a fifteenth of the skill instead. Bards cannot.</summary>

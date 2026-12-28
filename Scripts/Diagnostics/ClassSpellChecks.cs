@@ -1,13 +1,14 @@
 using CampCheck.Game;
 using CampCheck.Game.Characters;
 using CampCheck.Game.Combat;
+using CampCheck.Game.Content;
 using CampCheck.Game.Items;
 using Godot;
 using static CampCheck.Diagnostics.MobClassChecks;
 
 namespace CampCheck.Diagnostics;
 
-/// <summary>The class spells up to level 50. CAMP_CHECK_SPELLS_ONLY=1 checks them without a world.</summary>
+/// <summary>The class spells up to level 65. CAMP_CHECK_SPELLS_ONLY=1 checks them without a world.</summary>
 internal static class ClassSpellChecks
 {
     private static int _failures;
@@ -23,13 +24,18 @@ internal static class ClassSpellChecks
     internal static bool RunRules()
     {
         _failures = 0;
+        int before = Expansions.Open;
+        Expansions.Set(Expansions.PlanesOfPower);
         Catalog();
         Scrolls();
+        Expansions.Set(before);
         Healing();
         Harming();
         Stacking();
         Pets();
+        Expansions.Set(Expansions.PlanesOfPower);
         Everything();
+        Expansions.Set(before);
         GD.Print($"SPELLS rules: {_failures} failures");
         return _failures == 0;
     }
@@ -37,7 +43,7 @@ internal static class ClassSpellChecks
     private static void Catalog()
     {
         foreach (var group in AbilityDatabase.All.Where(a => a.Kind is AbilityKind.Spell or AbilityKind.Song).GroupBy(a => a.ClassName).OrderBy(g => g.Key))
-            Check(group.Any(a => a.Level is >= 44 and <= 50), $"{group.Key}: {group.Count()} spells, {group.Count(a => a.Level > 20)} of them above level 20, the last at level {group.Where(a => a.Level <= 50).Max(a => a.Level)}");
+            Check(group.Any(a => a.Level is >= 60 and <= 65), $"{group.Key}: {group.Count()} spells, {group.Count(a => a.Level > 20)} of them above level 20, the last at level {group.Max(a => a.Level)}");
         var lost = ClassSpells.All.SelectMany(r => r.Classes.Select(c => (r, c))).Where(p => !AbilityDatabase.ForClass(p.c.Key).Any(a => ClassSpells.Plain(a.Name) == ClassSpells.Plain(p.r.Spell.Name))).ToList();
         Check(lost.Count == 0, $"no spell of the file is missing: [{string.Join(", ", lost.Select(p => p.r.Spell.Name))}]");
         Check(AbilityDatabase.All.Select(a => a.Id).Distinct().Count() == AbilityDatabase.All.Count, "every ability has its own id");
@@ -164,7 +170,7 @@ internal static class ClassSpellChecks
     private static void Everything()
     {
         var idle = new List<string>();
-        var caster = MobClassChecks.Player(ClassId.Cleric, 50);
+        var caster = MobClassChecks.Player(ClassId.Cleric, 65);
         caster.SetAllAbilities(true);
         caster.DebugUnkillable = true;
         foreach (AbilityDef ability in AbilityDatabase.All.Where(a => a.Spell != null))
@@ -191,7 +197,7 @@ internal static class ClassSpellChecks
             for (int i = 0; i < 400 && engine.IsCasting; i++) engine.Tick(.1f);
             marked |= caster.ActiveEffects.Any() || mob.Effects.Count > 0 || caster.Mana > mana || engine.Pet?.Effects.Count > 0 || engine.Pet?.Hp > petHp;
             // Nothing here is poisoned, sick, blind, enchanted or tired.
-            marked |= spell.Effects.All(e => e.Kind is 20 or 24 or 27 or 35 or 36 or 10);
+            marked |= spell.Effects.All(e => e.Kind is 20 or 24 or 27 or 35 or 36 or 116 or 10);
             if (!began || !marked) idle.Add($"{ability.Id} ({said})");
         }
         Check(idle.Count == 0, $"each of {AbilityDatabase.All.Count(a => a.Spell != null)} spells does something: [{string.Join(", ", idle)}]");

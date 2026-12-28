@@ -53,10 +53,12 @@ public sealed partial class CombatEngine
         return bonus;
     }
 
-    private int FistDamage => _player.Class == ClassId.Monk ? 4 + _player.Level / 5 : 2;
+    // Beastlords: GetHandToHandDamage and GetHandToHandDelay of the EQMacEmu server.
+    private int FistDamage => _player.Class switch { ClassId.Monk => 4 + _player.Level / 5, ClassId.Beastlord => _player.Level >= 50 ? 13 : 4 + _player.Level / 6, _ => 2 };
 
     private float FistDelaySeconds
-        => _player.Class == ClassId.Monk && _player.Level > 27 ? 3.5f - .1f * ((_player.Level - 24) / 4) : 3.5f;
+        => _player.Class == ClassId.Monk && _player.Level > 27 ? 3.5f - .1f * ((_player.Level - 24) / 4)
+            : _player.Class == ClassId.Beastlord && _player.Level > 28 ? (_player.Level > 63 ? 2.7f : 3.4f - .1f * ((_player.Level - 29) / 5)) : 3.5f;
 
     /// <summary>A second blow with the same swing: (skill + level) / 500. The off hand gets one only from skill 150.</summary>
     private void TryDoubleAttack(CombatMob mob, EquipSlot hand)

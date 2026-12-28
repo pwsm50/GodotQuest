@@ -12,7 +12,7 @@ internal partial class PartyWindows
 {
     private const int CellW=190,CellH=35,Pad=5,Gap=5,Margin=15;
     private const string LayoutFile="user://floating-panels.cfg",LayoutKey="RaidList";
-    private static readonly string[] Icons=["sword","cross","shield","bow","Face","leaf","Hands","note","sword","book","moon","star","Finger","eye"];
+    private static readonly string[] Icons=["sword","cross","shield","bow","Face","leaf","Hands","note","sword","book","moon","star","Finger","eye","paw"];
     private static readonly string[] LootNames=["Free for all","Leader assigned","Round robin","Random","Best roll out of"];
     // Groups side by side, and members side by side within a group.
     private static readonly (int Across,int Inner)[] Layouts=

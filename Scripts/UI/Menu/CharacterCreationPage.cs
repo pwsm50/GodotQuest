@@ -23,7 +23,7 @@ internal sealed partial class CharacterCreationPage : ScenePage
     private readonly Random _random = new();
     private readonly FaceGallery _gallery;
     private readonly Control _left = new(), _right = new(), _bottom = new();
-    private readonly Dictionary<RaceId, (Button Row, Control Mark)> _races = new();
+    private readonly Dictionary<RaceId, (Button Row, Control Mark, Label Text)> _races = new();
     private readonly Dictionary<ClassId, (Button Card, ClassPicture Picture, Label Name)> _classes = new();
     private readonly Dictionary<GenderId, Button> _genders = new();
     private readonly Dictionary<StatId, (Label Total, Label Bonus, Button Minus, Button Plus)> _stats = new();
@@ -66,12 +66,11 @@ internal sealed partial class CharacterCreationPage : ScenePage
         int i = 0;
         foreach (var race in Enum.GetValues<RaceId>())
         {
-            const int w = 240, h = 58;
-            var row = Plain(_left, "", Margin + i % 3 * (w + 10), 272 + i / 3 * (h + 6), w, h, () => Pick(race));
+            const int w = 240, h = 46;
+            var row = Plain(_left, "", Margin + i % 3 * (w + 10), 272 + i / 3 * (h + 5), w, h, () => Pick(race));
             row.Name = "Race" + race;
             var mark = Glow(row, w, h);
-            Txt(row, ClassicCharacterData.GetRace(race).Name, 22, 0, w - 22, h, 27, White, true);
-            _races[race] = (row, mark);
+            _races[race] = (row, mark, Txt(row, "", 22, 0, w - 22, h, 25, White, true));
             i++;
         }
         _race = Note(_left, Margin, 532, LeftWidth, 60);
@@ -80,11 +79,12 @@ internal sealed partial class CharacterCreationPage : ScenePage
         i = 0;
         foreach (var profession in Enum.GetValues<ClassId>())
         {
-            const int w = 98, h = 216;
-            var card = Plain(_left, "", Margin + i % 7 * (w + 9), 658 + i / 7 * (h + 12), w, h, () => Pick(profession));
+            const int w = 88, h = 196;
+            var card = Plain(_left, "", Margin + i % 8 * (w + 5), 666 + i / 8 * (h + 22), w, h, () => Pick(profession));
             card.Name = "Class" + profession;
-            var picture = At(card, new ClassPicture(profession), 5, 5, w - 10, 176);
-            var label = Txt(card, ClassicCharacterData.GetClass(profession).Name, 0, 182, w, 32, profession == ClassId.ShadowKnight ? 13 : 15, Soft, align: Center, bold: true);
+            var picture = At(card, new ClassPicture(profession), 5, 5, w - 10, 156);
+            // The longest names reach into the gaps beside the card.
+            var label = Txt(card, ClassicCharacterData.GetClass(profession).Name, -12, 162, w + 24, 32, profession == ClassId.ShadowKnight ? 12 : 13, Soft, align: Center, bold: true);
             _classes[profession] = (card, picture, label);
             i++;
         }
@@ -169,6 +169,16 @@ internal sealed partial class CharacterCreationPage : ScenePage
     {
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         _ready();
+        Expansions.Changed += Reopen;
+    }
+
+    public override void _ExitTree() => Expansions.Changed -= Reopen;
+
+    /// <summary>An expansion was opened or closed, and with it races and classes.</summary>
+    private void Reopen()
+    {
+        Sanitize();
+        Refresh();
     }
 
     private static Label Note(Control parent, int x, int y, int w, int h)
@@ -207,6 +217,7 @@ internal sealed partial class CharacterCreationPage : ScenePage
 
     internal void Pick(RaceId race)
     {
+        if (!CharacterCreationRules.GetAvailableRaces().Contains(race)) return;
         Draft.Race = race;
         Sanitize();
         Refresh();
@@ -251,6 +262,7 @@ internal sealed partial class CharacterCreationPage : ScenePage
     /// <summary>Whatever the race cannot have is replaced by what it usually has.</summary>
     private void Sanitize()
     {
+        if (!CharacterCreationRules.GetAvailableRaces().Contains(Draft.Race)) Draft.Race = RaceId.WoodElf;
         if (!CharacterCreationRules.GetAvailableClasses(Draft.Race).Contains(Draft.Class)) Draft.Class = CharacterCreationRules.GetDefaultClass(Draft.Race);
         if (!Deities.Contains(Draft.Deity) && Deities.Count > 0) Draft.Deity = Deities[0];
         Draft.Name ??= "";
@@ -287,11 +299,20 @@ internal sealed partial class CharacterCreationPage : ScenePage
         var race = ClassicCharacterData.GetRace(Draft.Race);
         var profession = ClassicCharacterData.GetClass(Draft.Class);
         var able = CharacterCreationRules.GetAvailableClasses(Draft.Race);
-        foreach (var (id, (_, mark)) in _races) mark.Visible = id == Draft.Race;
+        foreach (var (id, (row, mark, text)) in _races)
+        {
+            mark.Visible = id == Draft.Race;
+            int era = ClassicCharacterData.Era(id);
+            row.Disabled = !Expansions.Has(era);
+            row.TooltipText = row.Disabled ? $"Comes with {Expansions.Names[era]}, which is not open." : "";
+            row.Modulate = new Color(1f, 1f, 1f, row.Disabled ? .3f : 1f);
+            text.Text = ClassicCharacterData.GetRace(id).Name;
+        }
         foreach (var (id, (card, picture, label)) in _classes)
         {
             bool chosen = id == Draft.Class;
             card.Disabled = !able.Contains(id);
+            card.TooltipText = ClassicCharacterData.IsValidCombo(Draft.Race, id) ? CharacterCreationRules.WhyClosed(Draft.Race, id) ?? "" : "";
             card.Modulate = card.Disabled ? new Color(1f, 1f, 1f, .22f) : Colors.White;
             picture.SelfModulate = chosen || card.Disabled ? Colors.White : new Color(.78f, .78f, .78f);
             picture.Moves = chosen && IsVisibleInTree();
@@ -335,7 +356,8 @@ internal sealed partial class CharacterCreationPage : ScenePage
         _zone.Text = start.ZoneName.ToUpperInvariant();
         _title.Text = $"{race.Name} {profession.Name}";
         _hall.Text = start.CityName == start.ZoneName ? "" : $"Starting in {start.CityName}";
-        var problems = CharacterCreationRules.Validate(Draft);
+        var problems = CharacterCreationRules.Validate(Draft).ToList();
+        if (CharacterCreationRules.WhyClosed(Draft.Race, Draft.Class) is { } closed) problems.Add(closed);
         _problem.Text = string.Join("  ", problems);
         _create.Disabled = problems.Count > 0;
 

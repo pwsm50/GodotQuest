@@ -295,7 +295,7 @@ public sealed partial class CombatEngine
             case MobSpellUse.Root: return !_player.IsRooted && Chance(40);
             case MobSpellUse.Snare: return !_player.IsRooted && Fresh() && Chance(30);
             case MobSpellUse.Slow: return _player.Class is ClassId.Warrior or ClassId.Paladin or ClassId.Ranger or ClassId.ShadowKnight
-                or ClassId.Monk or ClassId.Bard or ClassId.Rogue && Fresh() && Chance(70);
+                or ClassId.Monk or ClassId.Bard or ClassId.Rogue or ClassId.Beastlord && Fresh() && Chance(70);
             case MobSpellUse.Debuff: return Fresh() && Chance(50);
             case MobSpellUse.Dot: return Fresh() && Chance(40);
             case MobSpellUse.Mez: return !_player.IsMezzed && Chance(30);
@@ -638,8 +638,8 @@ public sealed partial class CombatEngine
     {
         ItemDef? weapon = _player.GetEquippedItem(hand);
         if (weapon is { IsWeapon: true } && (weapon.IsMagic || weapon.WeaponSkill != "Hand to Hand")) return weapon.IsMagic;
-        if (_player.Class == ClassId.Monk && _player.Level >= 30) return true;
-        return _player.Class is ClassId.Monk or ClassId.Bard && _player.GetEquippedItem(EquipSlot.Hands)?.IsMagic == true;
+        if (_player.Class is ClassId.Monk or ClassId.Beastlord && _player.Level >= 30) return true;
+        return _player.Class is ClassId.Monk or ClassId.Beastlord or ClassId.Bard && _player.GetEquippedItem(EquipSlot.Hands)?.IsMagic == true;
     }
 
     private bool IsImmuneToMelee(CombatMob mob, EquipSlot hand = EquipSlot.MainHand)

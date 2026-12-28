@@ -292,6 +292,7 @@ public static class ItemDatabase
             "WIZ" => "WIZARD",
             "MAG" => "MAGICIAN",
             "ENC" => "ENCHANTER",
+            "BST" => "BEASTLORD",
             _ => key,
         };
     }

@@ -237,7 +237,7 @@ public sealed class CharacterSave
     {
         var save = JsonSerializer.Deserialize<CharacterSave>(text);
         if (save == null || save.Version != 1 || !Guid.TryParseExact(save.Id, "N", out _)
-            || save.Id != id || save.Level is < 1 or > 50
+            || save.Id != id || save.Level is < 1 or > ClassicLeveling.LastLevel
             || save.World == null || save.Draft == null || string.IsNullOrWhiteSpace(save.Draft.Name)
             || save.Bag == null || save.Gear == null || save.Skills == null || save.Abilities == null
             || save.Gems == null || save.Quests == null || save.Completed == null || save.Location == null

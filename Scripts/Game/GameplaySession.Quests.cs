@@ -155,7 +155,7 @@ public partial class GameplaySession
     internal static StartNote? NoteFor(CharacterDraft draft)
     {
         var home = StartLocationResolver.Get(draft);
-        int race = (int)draft.Race + 1, cls = (int)draft.Class + 1, deity = FactionTable.DeityNumber(draft.Deity);
+        int race = FactionBook.NumberOf(draft.Race), cls = (int)draft.Class + 1, deity = FactionTable.DeityNumber(draft.Deity);
         var fits = StartNotes.Value.Where(n => n.Race == race && n.Cls == cls)
             .GroupBy(n => (n.Deity == 0 || n.Deity == deity, n.Zone == home.ZoneCode || n.At == home.ZoneCode, n.At == home.ZoneCode) switch
             {

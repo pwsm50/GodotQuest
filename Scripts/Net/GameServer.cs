@@ -71,7 +71,9 @@ internal sealed partial class GameServer : Node
         var (key, certificate) = Identity();
         _certificate = certificate.SaveToString();
         int port = _store.Settings.Port;
-        var error = _host.CreateHostBound("*", port, Math.Clamp(_store.Settings.MaxPlayers, 1, 64) + 8, Wire.Channels);
+        // For tests: only this computer reaches the server, so Windows does not ask about its firewall.
+        string reach = OS.GetEnvironment("CAMP_CHECK_LOCAL_SERVER") != "" ? "127.0.0.1" : "*";
+        var error = _host.CreateHostBound(reach, port, Math.Clamp(_store.Settings.MaxPlayers, 1, 64) + 8, Wire.Channels);
         if (error != Error.Ok) return $"UDP port {port} could not be opened ({error}). Is the server running already?";
         error = _host.DtlsServerSetup(TlsOptions.Server(key, certificate));
         if (error != Error.Ok) return $"Encryption could not be set up ({error}).";
@@ -217,7 +219,7 @@ internal sealed partial class GameServer : Node
                 if (guest.Look == null) break;
                 guest.Look = look with { Name = guest.Look.Name };
                 foreach (var other in Near(guest)) Show(other, guest);
-                if (_people.TryGetValue(guest.Id, out var person)) person.SetLevel(Math.Clamp((int)look.Level, 1, CharacterState.MaxLevel));
+                if (_people.TryGetValue(guest.Id, out var person)) person.SetLevel(Math.Clamp((int)look.Level, 1, ClassicLeveling.LastLevel));
                 TellParties();
                 break;
             case Msg.Chat: Talk(guest, r.ReadByte(), r.ReadShort(), r.ReadShort(Wire.MaxChat)); break;

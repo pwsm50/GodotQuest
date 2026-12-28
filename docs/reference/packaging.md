@@ -47,3 +47,5 @@
 ## Checks
 
 `CAMP_CHECK_FOLDER_ONLY=1` with `--self-test`.
+
+To try the server of an installed game without a question from the Windows firewall, set `CAMP_CHECK_LOCAL_SERVER=1`. Then only this computer reaches it.

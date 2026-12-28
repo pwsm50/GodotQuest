@@ -19,6 +19,18 @@ The host of a server decides which expansions are open. A new server, and the pr
 | Luclin | The spires in Greater Faydark, Toxxulia Forest, North Karana, the Dreadlands and the Great Divide lead to the Nexus and back. Stay inside the circle for ten seconds |
 | Planes of Power | The books of Knowledge in and around the cities |
 
+| Expansion | People | Highest level | Spells |
+| --- | --- | --- | --- |
+| Classic | 12 races, 14 classes | 50 | 1,061 |
+| Kunark | Iksar | 60 | 1,388 |
+| Velious | | 60 | 1,488 |
+| Luclin | Vah Shir, the Beastlord, halfling paladins and rangers, gnome paladins and shadow knights | 60 | 1,793 |
+| Planes of Power | | 65 | 2,148 |
+
+Spells are counted once for each class, with what came before. See [class spells](class-spells.md) and [skill caps](skill-caps.md).
+
+A character of a race, class or level that has been closed again stays as it is. It can be played, but a server lets nobody new begin that way.
+
 Each also brings its portal spells for druids and wizards. With everything open 174 of the 176 zones can be reached. Sunset Home was for EverQuest's own staff, and the Plane of War never opened.
 
 ## Where the game differs
@@ -28,7 +40,13 @@ Each also brings its portal spells for druids and wizards. With everything open 
 - No source says how Veksar was entered. Its exits come out around a sunken tomb in the Lake of Ill Omen, so the way in is inside that tomb.
 - The classic zones keep their creatures and loot whatever is open.
 
+- Vah Shir show no armor, because their old model has none. Their eight faces each come with fur of its own.
+- Beastlords call a tiger, wolf, alligator or bear, depending on their race. The wolf of an Iksar is an ordinary one.
+- Alternate advancement, disciplines, mounts and the flags of the Planes of Power are missing. Every plane is open to everyone.
+
 ## Code and checks
+
+- `ClassicCharacterData.Era` dates races, classes and their pairs. `ClassicLeveling.MaxLevel` follows the open expansion, and `LastLevel` is 65. `CharacterCreationRules.WhyClosed` says why somebody cannot begin.
 
 - `Expansions.Open` is the last open expansion, 0 to 4, in the game as well as on the server. `Expansions.Changed` tells when it changes. The server keeps it in `server.json` and sends it at the login and with `Msg.Unlocked`. The private world keeps it in `expansions.json`.
 - `HostPage` serves the settings page. It listens on the loopback address, answers only when it is addressed as this computer, and takes changes only from the page itself.

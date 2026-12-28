@@ -11,7 +11,11 @@ namespace CampCheck.Game.Combat;
 /// Sources and rules are in docs/reference/class-spells.md.</summary>
 internal static class ClassSpells
 {
-    internal sealed record Row(MobSpell Spell, int Skill, int Icon, float AreaSeconds, IReadOnlyDictionary<string, int> Classes);
+    internal sealed record Row(MobSpell Spell, int Skill, int Icon, float AreaSeconds, IReadOnlyDictionary<string, int> Classes, IReadOnlyDictionary<string, int> Eras)
+    {
+        /// <summary>The expansion with which the class got the spell.</summary>
+        internal int Era(string className) => Eras.GetValueOrDefault(className);
+    }
 
     internal const string PetPrefix = "spell:";
     private const int SelfTarget = 6, GroupTarget = 3, AroundCaster = 4, PetTarget = 14;
@@ -39,9 +43,12 @@ internal static class ClassSpells
             JsonElement row = entry.Value;
             var classes = row.GetProperty("classes").EnumerateObject().ToDictionary(c => c.Name, c => c.Value.GetInt32());
             var made = new Row(MobClassDatabase.ReadSpell(int.Parse(entry.Name), row), row.GetProperty("skill").GetInt32(), row.GetProperty("icon").GetInt32(),
-                row.GetProperty("areaDuration").GetInt32() / 1000f, classes);
+                row.GetProperty("areaDuration").GetInt32() / 1000f, classes,
+                row.TryGetProperty("eras", out JsonElement eras) ? eras.EnumerateObject().ToDictionary(e => e.Name, e => e.Value.GetInt32()) : new Dictionary<string, int>());
             rows[made.Spell.Id] = made;
-            foreach (string cls in classes.Keys) named[cls + " " + Plain(made.Spell.Name)] = made;
+            // Some spells share a name. The one learned first counts.
+            foreach (string cls in classes.Keys)
+                if (!named.TryGetValue(cls + " " + Plain(made.Spell.Name), out Row? twin) || classes[cls] < twin.Classes[cls]) named[cls + " " + Plain(made.Spell.Name)] = made;
         }
         var pets = json.RootElement.GetProperty("pets").EnumerateObject().ToDictionary(p => p.Name, p =>
         {
@@ -53,13 +60,13 @@ internal static class ClassSpells
 
     // ------------------------------------------------------------------------------------------------ as abilities
 
-    /// <summary>The spell as an ability of one class. Its numbers run from the level where it is learned to level 50.</summary>
+    /// <summary>The spell as an ability of one class. Its numbers run from the level where it is learned to the highest of its expansion.</summary>
     /// <param name="taken">Whether an older ability has this id already.</param>
     internal static AbilityDef Ability(Row row, string className, int level, Func<string, bool> taken)
     {
         MobSpell spell = row.Spell;
         bool song = className == "BARD";
-        int top = ClassicLeveling.MaxLevel;
+        int top = ClassicLeveling.MaxLevelOf(row.Era(className));
         BardInstrument instrument = row.Skill switch { 12 => BardInstrument.Brass, 49 => BardInstrument.Stringed, 54 => BardInstrument.Wind, 70 => BardInstrument.Percussion, _ => BardInstrument.Singing };
         MagicSchool school = row.Skill switch { 4 => MagicSchool.Abjuration, 14 => MagicSchool.Conjuration, 18 => MagicSchool.Divination, 24 => MagicSchool.Evocation, _ => MagicSchool.Alteration };
         ActiveEffect? lasting = SpellEffects.Build(spell, top, top, spell.IsBeneficial, new Random(1));
@@ -82,7 +89,7 @@ internal static class ClassSpells
         return new AbilityDef
         {
             Id = taken(id) ? id + "_spell" : id,
-            Name = spell.Name, ClassName = className, Level = level, Kind = song ? AbilityKind.Song : AbilityKind.Spell, Spell = spell,
+            Name = spell.Name, ClassName = className, Level = level, Era = row.Era(className), Kind = song ? AbilityKind.Song : AbilityKind.Spell, Spell = spell,
             TargetType = spell.TargetType switch
             {
                 SelfTarget => AbilityTarget.Self,
@@ -98,7 +105,7 @@ internal static class ClassSpells
             School = song ? MagicSchool.None : school, SkillId = song ? instrument.ToString() : school.ToString(), InstrumentType = song ? instrument : BardInstrument.None,
             DamageMin = Math.Min(hurtLow, hurtHigh), DamageMax = hurtHigh, HealMin = Math.Min(healLow, healHigh), HealMax = healHigh,
             HpPerTick = lasting?.HpPerTick ?? 0, ManaPerTick = lasting?.ManaPerTick ?? 0, RunSpeedPct = lasting?.RunSpeedPct ?? 0f, HastePct = lasting?.HastePct ?? 0f,
-            SlowPct = lasting?.SlowPct ?? 0f, AcModifier = lasting?.AcModifier ?? 0, StatModifiers = lasting?.StatModifiers ?? new(), ResistModifiers = lasting?.ResistModifiers ?? new(),
+            ExtraHastePct = lasting?.ExtraHastePct ?? 0f, SlowPct = lasting?.SlowPct ?? 0f, AcModifier = lasting?.AcModifier ?? 0, StatModifiers = lasting?.StatModifiers ?? new(), ResistModifiers = lasting?.ResistModifiers ?? new(),
             Flags = flags, PetTemplateId = spell.PetType == "" ? "" : PetPrefix + spell.PetType, Resist = spell.Resist, IsDebuff = !spell.IsBeneficial || spell.Has(18, 30, 63, 86),
             Description = Describe(row, level, top),
         };
@@ -109,6 +116,8 @@ internal static class ClassSpells
     {
         var steady = new Random(1);
         int sum = spell.Effects.Where(e => e.Kind == 79 || e.Kind == 0 && spell.DurationFormula == 0).Sum(e => e.Value(level, steady));
+        // A share of the target's health, up to a limit.
+        sum += spell.Effects.Where(e => e.Kind == CombatEngine.HealShare).Sum(e => e.Max);
         return sum > 0 ? (0, sum) : (-sum, spell.IsLifetap ? -sum : 0);
     }
 
@@ -124,6 +133,9 @@ internal static class ClassSpells
             string size = Span(Math.Abs), more = high >= 0 ? "more" : "less";
             string? part = fx.Kind switch
             {
+                98 => $"attacks {Span(v => v - 100)}% faster on top of other haste", 119 => $"attacks {size}% faster on top of other haste",
+                CombatEngine.HealShare => $"heals {fx.Base}% of all health, up to {fx.Max}", 92 => high >= 0 ? "makes the target furious with the caster" : "makes the target less angry",
+                100 => $"heals {size} every six seconds", 111 => $"{size} {more} resistance to everything",
                 0 when lasts => high >= 0 ? $"heals {size} every six seconds" : $"does {size} damage every six seconds",
                 0 or 79 => high >= 0 ? $"heals {size}" : $"does {size} damage",
                 1 => $"{Span(v => Math.Abs(v / 3))} {more} armor",
@@ -136,7 +148,7 @@ internal static class ClassSpells
                 15 when lasts => $"{size} {more} mana every six seconds", 15 => high >= 0 ? $"gives {size} mana" : $"takes {size} mana",
                 18 => "calms", 24 => high <= 0 ? $"gives {size} endurance" : $"takes {size} endurance", 30 or 86 => "makes a creature less watchful", 20 => lasts ? "blinds" : "cures blindness", 21 or 64 => $"stuns for {Math.Abs(fx.Base) / 1000f:0.#} seconds", 22 => "charms", 23 => "frightens",
                 27 => "removes magic", 31 => "puts to sleep", 32 => $"makes {ItemDatabase.Get(DroppedItems.FindId(fx.Base) ?? "")?.Name ?? "an item"}",
-                33 or 71 => Loaded.IsValueCreated && Loaded.Value.Pets.TryGetValue(spell.PetType, out ItemPet? pet) ? $"calls a servant of level {pet.Level}" : "calls a servant",
+                33 or 71 or 106 => Loaded.IsValueCreated && Loaded.Value.Pets.TryGetValue(spell.PetType, out ItemPet? pet) ? $"calls a servant of level {pet.Level}" : "calls a servant",
                 35 when fx.Base < 0 => "cures disease", 36 when fx.Base < 0 => "cures poison", 40 => "nothing can harm the target, who cannot act either", 42 => "moves a short way",
                 46 => $"{size} {more} resistance to fire", 47 => $"{size} {more} resistance to cold", 48 => $"{size} {more} resistance to poison",
                 49 => $"{size} {more} resistance to disease", 50 => $"{size} {more} resistance to magic",
@@ -160,7 +172,7 @@ internal static class SpellStacking
     internal enum Outcome { Apart, Stronger, Weaker }
 
     /// <summary>Effects that two spells cannot both have in the same slot.</summary>
-    internal static bool Competes(int kind) => kind is 0 or 1 or 2 or 3 or >= 4 and <= 11 or 15 or >= 46 and <= 50 or 55 or 58 or 59 or 69 or 85 or 97;
+    internal static bool Competes(int kind) => kind is 0 or 1 or 2 or 3 or >= 4 and <= 11 or 15 or >= 46 and <= 50 or 55 or 58 or 59 or 69 or 85 or 97 or 98 or 100 or 111 or 119;
 
     /// <summary>How the new effect fares against one that is there. Equal strength counts as stronger, so that a spell can be renewed.</summary>
     internal static Outcome Compare(ActiveEffect there, ActiveEffect next)

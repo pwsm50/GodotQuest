@@ -121,7 +121,9 @@ public sealed class FactionBook
     internal FactionBook(CharacterState character, Func<CharacterDraft> draft, Func<int> seenRace)
         => (_character, _draft, _seenRace) = (character, draft, seenRace);
 
-    internal static int NumberOf(RaceId race) => (int)race + 1;
+    internal static int NumberOf(RaceId race) => race switch { RaceId.Iksar => 128, RaceId.VahShir => 130, _ => (int)race + 1 };
+    /// <summary>The playable race behind one of EverQuest's numbers, or null.</summary>
+    internal static RaceId? RaceOf(int number) => number switch { 128 => RaceId.Iksar, 130 => RaceId.VahShir, >= 1 and <= 12 => (RaceId)(number - 1), _ => null };
 
     /// <summary>Points from kills and quests alone.</summary>
     public int Earned(int factionId) => _earned.GetValueOrDefault(factionId);

@@ -5,6 +5,14 @@
 - Creatures no longer change their look when they die. People lost their armor, and black and polar bears turned brown. Every armor, color and head of all zones now stays, also for other players on a server.
 - Corpses from older saves take the look of a creature with the same name in the zone. Where there is none, they stay plain.
 
+## Unreleased — Iksar, Vah Shir, beastlords and level 65
+
+- Opening Kunark lets players begin as Iksar in Cabilis and raises the highest level to 60. Luclin brings the Vah Shir of Shar Vahl and the Beastlord. Planes of Power goes on to level 65.
+- All classes have their spells, songs and skills up to level 65, each with the expansion it came with. That more than doubles the number of spells.
+- Clerics and paladins have their other resurrection spells. Shadow knights have their spells that make a creature furious.
+- Characters stay as they are when an expansion is closed again.
+- See [expansions](docs/reference/expansions.md).
+
 ## Unreleased — No freeze at a kill
 
 - A kill no longer stops the game when a lot of loot is unclaimed. The loot window built a row for every waiting item, twice at each kill: 1.3 seconds with 276 corpses. It now builds only the rows in view, which leaves about 4 ms.

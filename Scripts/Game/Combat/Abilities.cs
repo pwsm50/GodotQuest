@@ -82,6 +82,8 @@ public sealed class AbilityDef
     public int ManaPerTick { get; init; }
     public float RunSpeedPct { get; init; }
     public float HastePct { get; init; }
+    /// <summary>Haste that adds to other spells, such as the bards' Warsong of the Vah Shir.</summary>
+    public float ExtraHastePct { get; init; }
     public float SlowPct { get; init; }
     public int AcModifier { get; init; }
     public Dictionary<StatId, int> StatModifiers { get; init; } = new();
@@ -119,7 +121,7 @@ public sealed class AbilityDef
     public bool IsInstant => CastTimeSeconds <= 0.001f;
     /// <summary>The expansion that the ability came with.</summary>
     public int Era { get; init; }
-    public bool IsOpen => Expansions.Has(Era);
+    public bool IsOpen => Expansions.Has(Level > 50 ? Math.Max(Era, Expansions.Kunark) : Era);
     public bool IsAutoGranted => Level <= ClassicLeveling.AutoGrantMaxLevel;
     public bool HasFlag(string flag) => Flags.Any(f => string.Equals(f, flag, StringComparison.OrdinalIgnoreCase));
     public bool TargetsEnemy => TargetType is AbilityTarget.SingleEnemy or AbilityTarget.PBAE;
@@ -164,6 +166,7 @@ public static class AbilityDatabase
         BuildBard();
         BuildRogue();
         BuildShaman();
+        BuildBeastlord();
         BuildNecromancer();
         BuildWizard();
         BuildMagician();
@@ -205,6 +208,7 @@ public static class AbilityDatabase
             "WIZ" => "WIZARD",
             "MAG" => "MAGICIAN",
             "ENC" => "ENCHANTER",
+            "BST" => "BEASTLORD",
             _ => key,
         };
     }
@@ -268,9 +272,9 @@ public static class AbilityDatabase
     /// <summary>Bind Affinity, Locate Corpse and the resurrections. Sources: docs/reference/experience-and-death.md.</summary>
     private static void BuildLifeAndDeath()
     {
-        void Alteration(string cls, string name, int level, float mana, float recast, string flag, string description, int restores = 0, float cast = 6f) => Add(new AbilityDef
+        void Alteration(string cls, string name, int level, float mana, float recast, string flag, string description, int restores = 0, float cast = 6f, int era = 0) => Add(new AbilityDef
         {
-            Id = cls.ToLowerInvariant() + "_" + name.ToLowerInvariant().Replace(' ', '_'), Name = name, ClassName = cls, Level = level, Kind = AbilityKind.Spell,
+            Id = cls.ToLowerInvariant() + "_" + name.ToLowerInvariant().Replace(' ', '_'), Name = name, ClassName = cls, Level = level, Era = era, Kind = AbilityKind.Spell,
             TargetType = AbilityTarget.Self, ManaCost = mana, CastTimeSeconds = cast, RecastSeconds = recast, School = MagicSchool.Alteration,
             SkillId = nameof(MagicSchool.Alteration), Flags = [flag], RestoresPercent = restores, Description = description,
         });
@@ -281,6 +285,13 @@ public static class AbilityDatabase
         Alteration("CLERIC", "Revive", 29, 300, 20, "resurrect", "Calls the dead back to their corpse. Their debt stays.");
         Alteration("CLERIC", "Resuscitate", 39, 500, 20, "resurrect", "Calls the dead back to their corpse and takes away half the debt of that death.", 50);
         Alteration("CLERIC", "Resurrection", 49, 700, 20, "resurrect", "Calls the dead back to their corpse and takes away 90% of the debt of that death.", 90);
+        // Kunark and Luclin, see tools/spell-eras.cjs.
+        Alteration("CLERIC", "Reviviscence", 56, 600, 15, "resurrect", "Calls the dead back to their corpse and takes away 96% of the debt of that death.", 96, cast: 7f, era: Expansions.Kunark);
+        Alteration("PALADIN", "Revive", 39, 300, 20, "resurrect", "Calls the dead back to their corpse. Their debt stays.");
+        Alteration("PALADIN", "Resurrection", 59, 700, 20, "resurrect", "Calls the dead back to their corpse and takes away 90% of the debt of that death.", 90, era: Expansions.Kunark);
+        foreach (var (name, cleric, paladin, mana, restores) in new[] { ("Reanimation", 14, 22, 150, 0), ("Reconstitution", 19, 30, 200, 10), ("Reparation", 24, 35, 250, 20), ("Renewal", 34, 49, 400, 50), ("Restoration", 44, 55, 600, 75) })
+            foreach (var (cls, level) in new[] { ("CLERIC", cleric), ("PALADIN", paladin) })
+                Alteration(cls, name, level, mana, 20, "resurrect", "Calls the dead back to their corpse" + (restores == 0 ? ". Their debt stays." : $" and takes away {restores}% of the debt of that death."), restores, era: Expansions.Luclin);
     }
 
     /// <summary>EverQuest's own spells, wherever a class has nothing of that name yet.</summary>
@@ -288,7 +299,8 @@ public static class AbilityDatabase
     {
         var have = _all.Select(a => a.ClassName + " " + ClassSpells.Plain(a.Name)).ToHashSet();
         var ids = _all.Select(a => a.Id).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        foreach (ClassSpells.Row row in ClassSpells.All)
+        // The lowest level first, where two spells of a class share a name.
+        foreach (ClassSpells.Row row in ClassSpells.All.OrderBy(r => r.Classes.Values.DefaultIfEmpty().Min()))
             foreach (var (className, level) in row.Classes)
                 if (have.Add(className + " " + ClassSpells.Plain(row.Spell.Name))) Add(ClassSpells.Ability(row, className, level, ids.Contains));
     }
@@ -563,6 +575,12 @@ public static class AbilityDatabase
         Spell("SHAMAN", "shaman_malise", "Malise", 16, MagicSchool.Alteration, AbilityTarget.SingleEnemy, "Weakens an enemy's defenses and slows it.", 25f, 2.5f, duration: 36f, slow: 25f, ac: -8, debuff: true);
         Spell("SHAMAN", "shaman_spirit_armor", "Spirit Armor", 18, MagicSchool.Abjuration, AbilityTarget.SingleAlly, "Grants +10 STA and +12 AC for 9 minutes.", 25f, 3f, duration: 540f, ac: 12, stats: "STA:10");
         Spell("SHAMAN", "shaman_summon_wolf", "Spirit Wolf", 20, MagicSchool.Conjuration, AbilityTarget.Self, "Summons a spirit wolf companion (mod rules).", 30f, 6f, pet: "shaman_wolf");
+    }
+
+    /// <summary>Their spells all come from EverQuest's list, with Luclin.</summary>
+    private static void BuildBeastlord()
+    {
+        Ability("BEASTLORD", "beastlord_kick", "Kick", 5, AbilityTarget.SingleEnemy, "Kick", "A basic kick.", recast: 8f, dmgMin: 1f, dmgMax: 4f);
     }
 
     private static void BuildNecromancer()

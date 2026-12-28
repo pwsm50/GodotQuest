@@ -196,7 +196,7 @@ public static class SkillDatabase
                 return cls switch
                 {
                     "WARRIOR" => 250, "CLERIC" => 175, "PALADIN" => 225, "RANGER" => 250, "SHADOWKNIGHT" => 225,
-                    "DRUID" => 175, "MONK" => 252, "BARD" => 250, "ROGUE" => 250, "SHAMAN" => 200,
+                    "DRUID" => 175, "BEASTLORD" => 225, "MONK" => 252, "BARD" => 250, "ROGUE" => 250, "SHAMAN" => 200,
                     "NECROMANCER" or "WIZARD" or "MAGICIAN" or "ENCHANTER" => 110, _ => 0,
                 };
             case OneHandPiercing:
@@ -206,13 +206,13 @@ public static class SkillDatabase
                     return cls switch
                     {
                         "WARRIOR" => 250, "RANGER" => 250, "SHADOWKNIGHT" => 225, "BARD" => 250, "ROGUE" => 250,
-                        "SHAMAN" => 200, "NECROMANCER" or "WIZARD" or "MAGICIAN" or "ENCHANTER" => 110, _ => 0,
+                        "SHAMAN" => 200, "BEASTLORD" => 225, "NECROMANCER" or "WIZARD" or "MAGICIAN" or "ENCHANTER" => 110, _ => 0,
                     };
                 }
                 return cls switch
                 {
                     "WARRIOR" => 250, "PALADIN" => 225, "RANGER" => 250, "SHADOWKNIGHT" => 225, "BARD" => 250, "ROGUE" => 250,
-                    "SHAMAN" => 200, "NECROMANCER" or "WIZARD" or "MAGICIAN" or "ENCHANTER" => 110, _ => 0,
+                    "SHAMAN" => 200, "BEASTLORD" => 225, "NECROMANCER" or "WIZARD" or "MAGICIAN" or "ENCHANTER" => 110, _ => 0,
                 };
             case TwoHandSlash:
                 return cls switch { "WARRIOR" => 250, "PALADIN" => 225, "RANGER" => 250, "SHADOWKNIGHT" => 225, _ => 0 };
@@ -220,13 +220,13 @@ public static class SkillDatabase
                 return cls switch
                 {
                     "WARRIOR" => 250, "CLERIC" => 175, "PALADIN" => 225, "RANGER" => 250, "SHADOWKNIGHT" => 225,
-                    "DRUID" => 175, "MONK" => 252, "SHAMAN" => 200, "NECROMANCER" or "WIZARD" or "MAGICIAN" or "ENCHANTER" => 110,
+                    "DRUID" => 175, "BEASTLORD" => 225, "MONK" => 252, "SHAMAN" => 200, "NECROMANCER" or "WIZARD" or "MAGICIAN" or "ENCHANTER" => 110,
                     _ => 0,
                 };
             case HandToHand:
                 return cls switch
                 {
-                    "MONK" => 252, "WARRIOR" or "PALADIN" or "RANGER" or "SHADOWKNIGHT" or "BARD" or "ROGUE" => 200,
+                    "MONK" => 252, "BEASTLORD" => 250, "WARRIOR" or "PALADIN" or "RANGER" or "SHADOWKNIGHT" or "BARD" or "ROGUE" => 200,
                     "CLERIC" or "DRUID" or "SHAMAN" => 175, "NECROMANCER" or "WIZARD" or "MAGICIAN" or "ENCHANTER" => 110, _ => 0,
                 };
             case Archery:
@@ -242,10 +242,10 @@ public static class SkillDatabase
     }
 
     internal static bool IsFighter(ClassId cls) => IsMeleeClass(AbilityDatabase.NormalizeClass(cls.ToString()));
-    private static bool IsMeleeClass(string cls) => cls is "WARRIOR" or "PALADIN" or "RANGER" or "SHADOWKNIGHT" or "MONK" or "BARD" or "ROGUE";
+    private static bool IsMeleeClass(string cls) => cls is "WARRIOR" or "PALADIN" or "RANGER" or "SHADOWKNIGHT" or "MONK" or "BARD" or "ROGUE" or "BEASTLORD";
     private static bool IsPriestClass(string cls) => cls is "CLERIC" or "DRUID" or "SHAMAN";
     private static bool IsPureCaster(string cls) => cls is "NECROMANCER" or "WIZARD" or "MAGICIAN" or "ENCHANTER";
-    private static bool IsHybridCaster(string cls) => cls is "PALADIN" or "RANGER" or "SHADOWKNIGHT";
+    private static bool IsHybridCaster(string cls) => cls is "PALADIN" or "RANGER" or "SHADOWKNIGHT" or "BEASTLORD";
     private static bool UsesMana(string cls) => IsPriestClass(cls) || IsPureCaster(cls) || IsHybridCaster(cls);
 
     private static int WeaponLevelFactor(string cls)
@@ -263,7 +263,7 @@ public static class SkillDatabase
                 return cls switch
                 {
                     "WARRIOR" or "PALADIN" or "SHADOWKNIGHT" or "MONK" or "BARD" or "ROGUE" => 252,
-                    "RANGER" => 240, "CLERIC" or "DRUID" or "SHAMAN" => 200,
+                    "RANGER" or "BEASTLORD" => 240, "CLERIC" or "DRUID" or "SHAMAN" => 200,
                     "NECROMANCER" or "WIZARD" or "MAGICIAN" or "ENCHANTER" => 145, _ => 0,
                 };
             case Dodge:
@@ -347,7 +347,7 @@ public static class SkillDatabase
         if (skill.Id is Track or Defense) return SetupCap(className, level, skill.Id);
         var cls = AbilityDatabase.NormalizeClass(className);
         if (!Caps.Value.TryGetValue(cls, out var table) || !table.TryGetValue(skill.Id, out var levels)) return 0;
-        return levels[Math.Clamp(level, 1, ClassicLeveling.MaxLevel)];
+        return levels[Math.Clamp(level, 1, ClassicLeveling.LastLevel)];
     }
 
     private static int InitialCap(CharacterState ch, string id)
@@ -360,7 +360,7 @@ public static class SkillDatabase
     private static int SetupCap(string className, int level, string skillId)
     {
         string cls = AbilityDatabase.NormalizeClass(className);
-        level = Math.Clamp(level, 1, ClassicLeveling.MaxLevel);
+        level = Math.Clamp(level, 1, ClassicLeveling.LastLevel);
         SkillDef? def = Get(skillId);
         if (def == null) return 0;
 

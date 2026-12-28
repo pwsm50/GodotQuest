@@ -41,7 +41,7 @@ Click your corpse from within 7 m to take everything back. `/corpse` drags a cor
 ## Choices made by Claude
 
 - Debts of several deaths add up, to one level at most.
-- At level 50 there is no debt, because there is nothing left to earn.
+- At the highest level there is no debt, because there is nothing left to earn.
 - A corpse lasts seven days of play, and only time in the game counts. An empty one lasts three hours.
 - One click takes everything back, and what was worn is worn again.
 

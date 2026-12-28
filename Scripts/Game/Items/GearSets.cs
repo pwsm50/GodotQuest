@@ -5,7 +5,7 @@ using System.Linq;
 namespace CampCheck.Game.Items;
 
 /// <summary>
-/// Builds the 14 classic class x 3 debug gear sets (Starter, Medium, BestInSlot) and the classic
+/// Builds the class x 3 debug gear sets (Starter, Medium, BestInSlot) and the classic
 /// planar class armor families used by the best-in-slot sets.
 /// </summary>
 internal static class GearSets
@@ -13,7 +13,7 @@ internal static class GearSets
     internal static readonly string[] ClassNames =
     {
         "WARRIOR", "CLERIC", "PALADIN", "RANGER", "SHADOWKNIGHT", "DRUID", "MONK",
-        "BARD", "ROGUE", "SHAMAN", "NECROMANCER", "WIZARD", "MAGICIAN", "ENCHANTER",
+        "BARD", "ROGUE", "SHAMAN", "NECROMANCER", "WIZARD", "MAGICIAN", "ENCHANTER", "BEASTLORD",
     };
 
     private static readonly (string ClassName, string Prefix, string Material, string Texture, string Tint, int ChestAc, (string, int)[] Stats)[] PlanarData =
@@ -32,6 +32,7 @@ internal static class GearSets
         ("WIZARD", "Carmine", "cloth", "cloth06", "#A8232E", 14, new[] { ("INT", 4), ("STA", 2), ("HP", 6), ("MANA", 14) }),
         ("MAGICIAN", "Apothic", "cloth", "cloth07", "#6B5A8A", 14, new[] { ("INT", 4), ("STA", 2), ("HP", 6), ("MANA", 14) }),
         ("ENCHANTER", "Insidious", "cloth", "cloth08", "#3F7A6E", 14, new[] { ("INT", 4), ("STA", 2), ("CHA", 4), ("HP", 6), ("MANA", 14) }),
+        ("BEASTLORD", "Khati Sha", "leather", "leather07", "#8A6B45", 20, new[] { ("STR", 3), ("STA", 3), ("DEX", 3), ("WIS", 3), ("HP", 8), ("MANA", 8) }),
     };
 
     private static readonly Dictionary<EquipSlot, double> PlanarAcWeight = new()
@@ -222,7 +223,7 @@ internal static class GearSets
     {
         "WARRIOR" or "PALADIN" or "RANGER" or "SHADOWKNIGHT" or "BARD" => "rusty_long_sword",
         "CLERIC" or "DRUID" or "SHAMAN" => "rusty_mace",
-        "MONK" => "hand_wraps",
+        "MONK" or "BEASTLORD" => "hand_wraps",
         "ROGUE" => "rusty_dagger",
         "NECROMANCER" or "WIZARD" or "MAGICIAN" or "ENCHANTER" => "rusty_quarterstaff",
         _ => "rusty_short_sword",
@@ -233,7 +234,7 @@ internal static class GearSets
         "WARRIOR" or "PALADIN" or "RANGER" or "SHADOWKNIGHT" or "BARD" => "fine_steel_long_sword",
         "CLERIC" => "fine_steel_mace",
         "DRUID" => "fine_steel_scimitar",
-        "MONK" => "fighting_batons",
+        "MONK" or "BEASTLORD" => "fighting_batons",
         "ROGUE" => "fine_steel_rapier",
         "SHAMAN" => "fine_steel_warhammer",
         "NECROMANCER" or "WIZARD" or "MAGICIAN" or "ENCHANTER" => "fine_steel_great_staff",
@@ -248,7 +249,7 @@ internal static class GearSets
         "RANGER" => "lamentation",
         "SHADOWKNIGHT" => "bloodmoon",
         "DRUID" => "fine_steel_scimitar",
-        "MONK" => "wus_fist_of_mastery",
+        "MONK" or "BEASTLORD" => "wus_fist_of_mastery",
         "BARD" => "lamentation",
         "ROGUE" => "fanged_skull_stiletto",
         "SHAMAN" => "fine_steel_warhammer",
