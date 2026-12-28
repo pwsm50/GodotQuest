@@ -51,7 +51,7 @@ public partial class GameplaySession
     {
         if (held.Out?.Invoke(count, false) is not { } what) return CharacterSheetUI.OutOfReach;
         if (!Character.IsAlive) return "The dead cannot do that.";
-        if (Inventory.IsBound(what)) return what.Contents().Any() ? "Something in it is No Drop. Take that out first." : $"{DroppedThing.NameOf(what)} is No Drop. You can only delete it, in the character window.";
+        if (Inventory.IsBound(what)) return what.Contents().Any() ? "Something in it is No Drop. Take that out first." : $"{DroppedThing.NameOf(what)} is No Drop. You can only destroy it, in the character window.";
         if (Online != null && (!_zoneKnown || IsShared && !HasCreatures)) return "The zone is still waking up. Try again in a moment.";
         // The character is on the server and the ground would be on this computer, and the two do not always agree afterwards.
         if (Online != null && !IsShared) return "Nothing can be put down here, because the server does not run this zone.";
@@ -117,10 +117,10 @@ public partial class GameplaySession
         if (held.Out?.Invoke(count, false) is not { } what) { ShowMessage(CharacterSheetUI.OutOfReach); return; }
         var inside = what.Contents().ToList();
         string also = inside.Count == 0 ? "" : inside.Count > 3 ? $"The {inside.Count} things in it go too.\n" : $"{string.Join(", ", inside.Select(DroppedThing.NameOf))} in it {(inside.Count == 1 && inside[0].Count == 1 ? "goes" : "go")} too.\n";
-        _sure.Ask(Question.DeleteItem, $"Delete {DroppedThing.NameOf(what)}?", also + "You cannot get it back.", "Delete", "Keep it", () =>
+        _sure.Ask(Question.DeleteItem, $"Destroy {DroppedThing.NameOf(what)}?", also + "You cannot get it back.", "Destroy", "Keep it", () =>
         {
             if (held.Out!(count, true) is not { } gone) { Sheet.PutBack(); ShowMessage(CharacterSheetUI.OutOfReach); return; }
-            Say(ChatKind.Loot, $"You delete {DroppedThing.NameOf(gone)}.");
+            Say(ChatKind.Loot, $"You destroy {DroppedThing.NameOf(gone)}.");
             Sheet.Removed();
         }, () => Sheet.PutBack());
     }

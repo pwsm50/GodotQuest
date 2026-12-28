@@ -93,7 +93,7 @@ public partial class CharacterSheetUI
         _money=Txt(p,"",1306,928,442,56,25,Gold,align:Right);
         _money.TooltipText="Copper  ·  Silver  ·  Gold  ·  Platinum";
         Rule(p,964,988,788);
-        _delete=Btn(p,"Delete",1632,998,112,56,DeleteCarried,size:21);
+        _delete=Btn(p,"Destroy",1632,998,112,56,DeleteCarried,size:21);
         ItemDrag.Source(_delete,()=>null,item=>ThrownAway?.Invoke(item,Input.IsKeyPressed(Key.Shift) ? 1 : 0));
         _waiting=Txt(p,"",964,994,640,58,20,Muted);
         for(int i=0;i<_cells.Length;i++)

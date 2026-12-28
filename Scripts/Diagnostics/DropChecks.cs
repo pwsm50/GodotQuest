@@ -141,7 +141,7 @@ internal static class DropChecks
         World();
         Check(!sure.Visible && root.Slots[2]?.Id == bound.Id && sheet.IsCarrying, $"{bound.Name} is No Drop and stays");
         click(sheet.DeleteForTest, MouseButton.Left);
-        Check(sure.Visible && sure.TitleForTest == $"Delete {bound.Name}?", "but it can be deleted, after a question");
+        Check(sure.Visible && sure.TitleForTest == $"Destroy {bound.Name}?", "but it can be destroyed, after a question");
         await capture("delete_ask");
         click(sure.YesForTest, MouseButton.Left);
         Check(root.Slots[2] == null && !sheet.IsCarrying && game.Dropped.Count == before + 1, "it is gone and lies nowhere");
