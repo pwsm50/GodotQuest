@@ -11,7 +11,7 @@ Everyone sees the [pets](pets.md) of all players walk and fight.
 ## Fighting together
 
 - A creature attacks whoever it hates most, and everyone sees whom it hits.
-- Everyone who hurt it shares the experience. The loot goes to whoever did the most damage. If they leave it lying for 3 minutes while somebody else is in the zone, it becomes free for all: everyone finds it in the loot window (`/loot`), and the first to take something gets the whole corpse. The 3 minutes are an estimate.
+- Everyone who hurt it shares the experience. The loot goes to whoever did the most damage. If they leave it lying for 3 minutes while somebody else is in the zone, it becomes free for all: everyone finds it in the loot window (`/loot` or a right-click on the corpse), and the first to take something gets the whole corpse. The 3 minutes are an estimate.
 - Whether a creature attacks on sight depends on each player's own level and faction.
 - Quests run on the server. Whoever talks or trades gets the answer window, the reward and the faction changes, and others nearby hear the talk. Creatures that a quest calls are there for everyone.
 - Something lying on the ground is there once. The first to reach for it gets it. This also goes for what players [drop](ground-items.md).

@@ -236,6 +236,9 @@ public partial class GameplaySession : Node
         InitializeParties();
         yield return "groups";
         AddChild(LootPanel);
+        LootPanel.Away = corpse => (_world.Player?.GlobalPosition ?? Vector3.Zero).DistanceTo(new(corpse.X, corpse.Y, corpse.Z));
+        LootPanel.MarkedBody = () => Actors.MarkedCorpse;
+        LootPanel.MarkBody = Actors.MarkCorpse;
         yield return "loot";
         WireDeath();
         Loot.Created+=Actors.ShowCorpse;
@@ -460,7 +463,7 @@ public partial class GameplaySession : Node
         Content.QuestCompleted += OnQuestCompleted;
         Content.VendorRequested += OnVendorRequested;
 
-        _world.CameraRig.RightClicked += OpenShopByClick;
+        _world.CameraRig.RightClicked += UseByRightClick;
         _world.CameraRig.ViewChanged += first =>
         {
             Settings.FirstPerson = first;
@@ -711,10 +714,25 @@ public partial class GameplaySession : Node
         else if (!ClickCorpse(screenPos) && !ClickGround(screenPos) && !ClickDoor(screenPos) && !ClickBoat(screenPos)) ClickPlatform(screenPos);
     }
 
-    /// <summary>A right-click on a merchant or a guild master goes straight to business, past any conversation.</summary>
-    private void OpenShopByClick(Vector2 screenPos)
+    /// <summary>A right-click on a corpse opens what is on it. On a merchant or a guild master it goes straight to business, past any conversation.</summary>
+    private void UseByRightClick(Vector2 screenPos)
     {
-        if (!_initialized || !CanUseWorldInput() || Actors.PickVisible(_world.CameraRig.Camera, screenPos) is not { } npc) return;
+        if (!_initialized || !CanUseWorldInput()) return;
+        var npc = Actors.PickVisible(_world.CameraRig.Camera, screenPos, out float reach);
+        if (Actors.PickCorpse(_world.CameraRig.Camera, screenPos, reach) is { } body) OpenCorpse(body);
+        else if (npc != null) OpenShop(npc);
+    }
+
+    private void OpenCorpse(string id)
+    {
+        if (Graves.All.Find(c => c.Id == id) is { } own) LootCorpse(own);
+        else if (Loot.Pending.Concat(Loot.Free).Any(c => c.Id == id)) LootPanel.Open();
+        else if (!_bodies.TryGetValue(id, out var theirs)) ShowMessage("There is nothing left on this corpse.");
+        else ShowMessage(theirs.Named ? "Only its owner can take what is on this corpse." : "This loot belongs to someone else for now.");
+    }
+
+    private void OpenShop(SpawnedNpc npc)
+    {
         bool trains = Training.ClassTaughtBy(npc.Def) != null;
         if (!npc.Def.IsMerchant && !npc.Def.IsBanker && !npc.Trades && !trains) return;
         SelectTarget(npc);

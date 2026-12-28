@@ -1,5 +1,12 @@
 # EverQuest changelog
 
+## Unreleased — Loot window by item
+
+- The loot window shows each item once, with how many there are, instead of one corpse after the other. A click takes them all, Ctrl-click asks how many.
+- With the mouse on an item, a list beside the window shows which creatures dropped it. A click on a name lights up that corpse in the world for a minute.
+- Right-click a corpse to open the loot window again.
+- Auto-loot, auto-sell and auto-destroy now apply at once to everything of that item in the loot window, and not only to future drops.
+
 ## Unreleased — Colors instead of labels on combat numbers
 
 - Each kind of number over a head has its own color, and DoT, HoT and Pet are no longer written behind it. "Labels on combat numbers" in Options, Gameplay brings them back, in capitals.

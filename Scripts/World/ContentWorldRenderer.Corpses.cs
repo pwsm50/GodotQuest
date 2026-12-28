@@ -9,9 +9,20 @@ namespace CampCheck.World;
 public partial class ContentWorldRenderer
 {
     // Keep the spawn actor available to respawn independently of this kill.
-    private readonly Dictionary<string,Node3D> _corpses=new();
+    private readonly Dictionary<string,Actor> _corpses=new();
     internal int CorpseCount=>_corpses.Count;
-    internal Node3D? CorpseOf(string id)=>_corpses.GetValueOrDefault(id);
+    internal Node3D? CorpseOf(string id)=>_corpses.GetValueOrDefault(id)?.Holder;
+    private CorpseBeacon? _beacon;
+    internal CorpseBeacon? BeaconForTest=>_beacon;
+    /// <summary>The corpse that the player has asked to be shown.</summary>
+    internal string? MarkedCorpse=>_beacon?.Id;
+    /// <summary>Makes a corpse stand out for a minute. Null ends that.</summary>
+    internal void MarkCorpse(string? id)
+    {
+        if(_beacon==null) AddChild(_beacon=new(CorpseOf));
+        _beacon.Mark(id);
+    }
+
     /// <summary>The body that a creature without loot left, while it lies there.</summary>
     internal Node3D? UnclaimedCorpseOf(string npc)=>_fading.TryGetValue(npc,out var lying) ? CorpseOf(lying.Id) : null;
 
@@ -25,10 +36,10 @@ public partial class ContentWorldRenderer
     /// <summary>Another player's corpse or kill. A kill that already lies there is kept from fading.</summary>
     internal void ShowBody(Remains record,bool named,string source)
     {
-        if(source.Length>0 && _fading.Remove(source,out var lying) && _corpses.Remove(lying.Id,out var holder))
+        if(source.Length>0 && _fading.Remove(source,out var lying) && _corpses.Remove(lying.Id,out var body))
         {
             lying.Fade.Kill();
-            _corpses.Add(record.Id,holder);
+            _corpses.Add(record.Id,body);
         }
         else ShowCorpse(record,true,named);
     }
@@ -48,7 +59,7 @@ public partial class ContentWorldRenderer
         actor.Label.Visible=named;
         if(named) { actor.Label.Text=record.Name; actor.Label.Position=Vector3.Up*1.2f; }
         var holder=actor.Holder;
-        _corpses.Add(record.Id,holder);
+        _corpses.Add(record.Id,actor);
         float duration=0;
         var last=_actors.Values.FirstOrDefault(a=>a.Npc.Name==record.Name && a.Npc.WorldX==record.X && a.Npc.WorldZ==record.Z)?.AnimPlayers.FirstOrDefault();
         foreach(var ap in actor.AnimPlayers)
@@ -101,7 +112,7 @@ public partial class ContentWorldRenderer
     {
         var record=Remains.Of(_models.Zone,npc);
         ShowCorpse(record,false);
-        var tween=_corpses[record.Id].CreateTween();
+        var tween=_corpses[record.Id].Holder.CreateTween();
         tween.TweenInterval(GameplaySession.GuardCorpseSeconds);
         tween.TweenCallback(Callable.From(()=>{ _fading.Remove(npc.Id); RemoveCorpse(record.Id); }));
         _fading[npc.Id]=(record.Id,tween);
@@ -109,7 +120,8 @@ public partial class ContentWorldRenderer
 
     internal void RemoveCorpse(string id)
     {
-        if(!_corpses.Remove(id,out var holder)) return;
+        if(!_corpses.Remove(id,out var body)) return;
+        var holder=body.Holder;
         double delay=(holder.GetMeta("death_end",0L).AsInt64()-(long)Time.GetTicksMsec())/1000.0;
         if(delay<=0) holder.QueueFree();
         else
