@@ -3,6 +3,8 @@ render_mode unshaded, blend_premul_alpha, cull_disabled, depth_draw_never, shado
 
 // Clouds, sun, moon and stars, drawn over the sky as one screen-wide sheet at the far end of the view. Whatever stands in
 // front of the sky hides it before it costs anything.
+#include "res://Shaders/clouds.gdshaderinc"
+
 uniform sampler2D noise_tex : repeat_enable, filter_linear_mipmap;
 uniform vec3 sun_dir = vec3(0.0, 1.0, 0.0);
 uniform vec3 sun_color : source_color = vec3(1.0, 0.9, 0.7);
@@ -66,11 +68,9 @@ void fragment() {
 	float solid = 0.0;
 	vec3 cloud = vec3(0.0);
 	if (dir.y > 0.02 && cover > 0.0) {
-		vec2 at = dir.xz / (dir.y + 0.12) * stretch;
-		vec2 drift = vec2(0.0021, 0.0008) * TIME;
-		float n = texture(noise_tex, at * 0.11 + drift).r * 0.62 + texture(noise_tex, at * 0.37 + drift * 2.3).r * 0.28 + texture(noise_tex, at * 1.1 - drift * 2.0).r * 0.10;
-		float edge = mix(0.74, 0.22, cover);
-		solid = smoothstep(edge, edge + 0.20, n) * smoothstep(0.02, 0.22, dir.y);
+		float n = cloud_at(noise_tex, dir, stretch, TIME);
+		float edge = cloud_edge(cover);
+		solid = cloud_solid(n, edge, dir.y);
 		cloud = mix(cloud_lit, cloud_shade, smoothstep(edge + 0.06, edge + 0.42, n));
 		cloud += sun_color * sun_amount * pow(max(toward, 0.0), 24.0) * 0.35;
 	}
