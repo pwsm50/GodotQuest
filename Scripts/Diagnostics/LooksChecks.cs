@@ -60,6 +60,8 @@ internal static class LooksChecks
                 Id = $"debug_looks_{made++}", RespawnSeconds = float.PositiveInfinity, SummonedAs = homes[type.Id] + "/" + type.Id,
                 OffsetX = at.X - game.Content.OriginX, OffsetZ = at.Z - game.Content.OriginZ, GroundHintY = at.Y,
             }.As(type, 1));
+            // Only what its kind always has, whatever it might drop.
+            npc.LootSeed = SpawnedNpc.NoLoot;
             npc.Yaw = MathF.Atan2(-way.X, -way.Z);
             return npc;
         }
@@ -95,6 +97,17 @@ internal static class LooksChecks
         var body = Remains.Of(world.ZoneCode, one);
         body = JsonSerializer.Deserialize<Remains>(JsonSerializer.Serialize(body))!;
         Check(body.Kind == dressed.Id, "a corpse still knows what it wore after going to another player");
+
+        // The skeleton whose bone for a shield stands at an angle, and the bone of a person.
+        var bones = new Skeleton3D();
+        bones.AddBone("foforearml");
+        bones.AddBone("shield_point");
+        bones.SetBoneParent(1, 0);
+        var tilted = new Basis(new Vector3(.67f, -.44f, -.59f), new Vector3(.10f, .85f, -.52f), new Vector3(.73f, .29f, .62f));
+        bones.SetBoneRest(1, new Transform3D(tilted, new Vector3(.44f, .19f, -.19f)));
+        var painted = (tilted.Orthonormalized() * EqWeaponModels.OnForearm(bones, 1) * Vector3.Forward).Normalized();
+        Check(painted.Dot(new Vector3(0, .19f, -.19f).Normalized()) > .99f, "a shield lies on the outside of a skeleton's arm");
+        bones.Free();
 
         await OnGround(game, spot, way, side, ground, real);
         await Clicks(game);
