@@ -413,6 +413,7 @@ internal sealed class SharedZone : IZoneEar
                 break;
             case Msg.QuestDoor: _game.QuestDoor(id, r.ReadInt32(), QuestVisitor.Read(r)); break;
             case Msg.QuestLeave: _game.QuestLeave(id, r.ReadInt32(), QuestVisitor.Read(r)); break;
+            case Msg.QuestSlain: _game.QuestSlain(id, Npc(), QuestVisitor.Read(r)); break;
             case Msg.QuestHear: _game.QuestHear(id, r.ReadShort(Wire.MaxChat), QuestVisitor.Read(r)); break;
             case Msg.PickThing: _game.PickThing(id, r.ReadInt32()); break;
         }

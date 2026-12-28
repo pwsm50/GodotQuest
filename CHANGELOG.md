@@ -1,5 +1,13 @@
 # EverQuest changelog
 
+## Unreleased — Bosses of the later zones
+
+- Almost 7,000 creatures have their EverQuest lines: battle cries, last words, taunts over a slain player.
+- Bosses use more of their abilities. Great dragons shrug off spells cast from afar, some cannot be taunted, some run at low health, and slowing Magmaton makes him faster.
+- Scripts notice when a creature kills a player. The ring in the Temple of Veeshan and the Sleeper depend on it.
+- Server and players have to update together.
+- See [creatures](docs/reference/mob-classes.md#how-they-fight).
+
 ## Unreleased — Alternate abilities in melee
 
 - Combat Fury, Finishing Blow, Double Riposte, Return Kick, Flurry, Ambidexterity, Archery Mastery, Headshot, Slay Undead, Chaotic Stab, 2 Hand Bash, Technique of Master Wu and the others for fighters now work. So do those for Harm Touch, Lay on Hands, Mend and Feign Death.

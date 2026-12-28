@@ -120,7 +120,8 @@ public sealed partial class CombatEngine
             return;
         }
         CombatEngine holder = mob.Holder ?? _world!;
-        float needed = mob.Threat.GetValueOrDefault(holder) * (InMeleeRange(mob) ? TurnNear : TurnFar);
+        bool nearer = mob.Profile.Has(MobSpecial.TurnsToNearest) && DistanceToPlayer(mob) < holder.DistanceToPlayer(mob);
+        float needed = mob.Threat.GetValueOrDefault(holder) * (!InMeleeRange(mob) ? TurnFar : nearer ? 1f : TurnNear);
         if (!holder.CanFight || mine > needed) Take(mob);
     }
 
@@ -146,6 +147,12 @@ public sealed partial class CombatEngine
     /// <summary>A taunt puts the character just above everyone else. It may fail against someone else's mob.</summary>
     private void Taunt(CombatMob mob, bool always = false)
     {
+        if (mob.Profile.Has(MobSpecial.TauntImmune))
+        {
+            Message?.Invoke($"{mob.Name} ignores your taunts.");
+            Anger(mob);
+            return;
+        }
         if (!always && mob.Aggroed && !Holds(mob) && !Roll(Math.Clamp(60 + (_player.Level - mob.Level) * 5, 10, 95)))
         {
             Message?.Invoke($"You fail to taunt {mob.Name}.");

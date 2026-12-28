@@ -126,6 +126,7 @@ public partial class GameplaySession
             if (foe.CurrentHp > 0) continue;
             Nearby(foe, ChatKind.Combat, $"{foe.Name} has been slain by {striker.Name}!");
             foe.Def.Provoked = true;
+            Quests?.Later(() => Quests.Slay(striker, foe));
             Content.NotifyNpcKilled(foe.Id, striker.Name, credited: false);
             EndPursuit(foe);
             if (Target == foe) SelectTarget(null);

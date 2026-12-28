@@ -208,6 +208,7 @@ public sealed partial class CombatEngine
     {
         if (mob is not { IsAlive: true }) return;
         VisualEffect?.Invoke(ability, mob, false);
+        if (TooFarForSpells(mob, ability.Name)) return;
         if (mob.Profile.Has(MobSpecial.MagicImmune) || mob.Profile.Has(MobSpecial.PlayerImmune)) { Anger(mob); Message?.Invoke($"{mob.Name} is immune to magic."); return; }
         if (a.Id == ManaBurn)
         {

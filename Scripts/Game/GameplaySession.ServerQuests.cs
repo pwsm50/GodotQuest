@@ -72,6 +72,13 @@ public partial class GameplaySession
         Served.With(id, null, () => Quests.Overhear(words));
     }
 
+    internal void QuestSlain(ushort id, SpawnedNpc? npc, QuestVisitor visitor)
+    {
+        if (Quests == null || npc == null) return;
+        Served.Met(id, visitor);
+        Served.With(id, npc, () => Quests.Slay(npc));
+    }
+
     internal void PickThing(ushort id, int number)
     {
         if (Quests == null || Served.ThingOf(number) is not { Taken: false } thing) return;
@@ -184,6 +191,7 @@ public partial class GameplaySession
             _game.Ear?.Told(At(npc), kind, text);
         }
 
+        public override void Notice(SpawnedNpc npc, string text) => _game.Ear?.Told(At(npc), ChatKind.Emote, text);
         public override void Tell(string text) { if (!string.IsNullOrWhiteSpace(text)) Do(Deed.Tell, w => w.Write(text)); }
         public override void Announce(string text) { foreach (ushort id in _visitors.Keys) _game.Ear?.Do(id, Deed.Announce, w => w.Write(text)); }
 

@@ -626,7 +626,7 @@ public sealed partial class CombatEngine
         bool ripostes = !ranged && ActiveDiscipline?.AlwaysRipostes != true;
         if (mob.IsEnraged && ripostes) return "ripostes";
         ClassId cls = mob.Profile.Class;
-        bool fighter = cls is ClassId.Warrior or ClassId.Paladin or ClassId.ShadowKnight or ClassId.Ranger or ClassId.Rogue or ClassId.Bard;
+        bool fighter = cls is ClassId.Warrior or ClassId.Paladin or ClassId.ShadowKnight or ClassId.Ranger or ClassId.Rogue or ClassId.Bard || mob.Profile.Has(MobSpecial.WarriorSkills);
         bool Skilled(int from, int cap, int divisor) => mob.Skill(from, cap) is > 0 and int skill && Roll((skill + 100) / divisor);
         if (cls == ClassId.Monk && Skilled(12, 210, 25)) return "blocks";
         if (fighter && !ranged && Skilled(7, 225, 50)) return "parries";
@@ -676,6 +676,12 @@ public sealed partial class CombatEngine
         if (effect.IsLull && p.Has(MobSpecial.PacifyImmune)) { effect.IsLull = false; blocked = true; }
         if (effect.IsSnare && p.Has(MobSpecial.SnareImmune)) { effect.IsSnare = false; effect.SlowPct = 0f; blocked = true; }
         if (effect.IsRoot && p.Has(MobSpecial.SnareImmune)) { effect.IsRoot = false; blocked = true; }
+        if (!effect.IsSnare && effect.SlowPct > 0f && p.Has(MobSpecial.SlowQuickens))
+        {
+            effect.HastePct = 100f - effect.SlowPct;
+            effect.SlowPct = 0f;
+            Message?.Invoke($"{mob.Name} seems to grow faster!");
+        }
         if (!effect.IsSnare && effect.SlowPct > 0f && p.Has(MobSpecial.SlowImmune)) { effect.SlowPct = 0f; blocked = true; }
         if (!blocked) return true;
         Message?.Invoke($"{mob.Name} is immune to that.");
@@ -683,10 +689,20 @@ public sealed partial class CombatEngine
             || effect.HpPerTick != 0 || effect.AcModifier != 0 || effect.StatModifiers.Count > 0 || effect.ResistModifiers.Count > 0;
     }
 
+    /// <summary>A spell cast from afar at one of the great dragons does nothing at all, and does not even anger it.</summary>
+    private bool TooFarForSpells(CombatMob mob, string spell)
+    {
+        if (!mob.Profile.Has(MobSpecial.NoSpellsFromAfar) || InMeleeRange(mob)) return false;
+        Message?.Invoke($"{mob.Name} resisted your {spell}! It has to be cast from right beside it.");
+        CombatText?.Invoke(mob, "Resist", 0);
+        return true;
+    }
+
     /// <summary>Percent of a player's spell that a mob takes.</summary>
     private int MobTakes(CombatMob mob, AbilityDef ability)
     {
         if (ability.Kind is not (AbilityKind.Spell or AbilityKind.Song)) return 100;
+        if (TooFarForSpells(mob, ability.Name)) return 0;
         if (mob.Profile.Has(MobSpecial.MagicImmune) || mob.Profile.Has(MobSpecial.PlayerImmune))
         {
             Message?.Invoke($"{mob.Name} is immune to magic.");

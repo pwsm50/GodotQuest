@@ -482,6 +482,14 @@ public partial class GameplaySession
     private void FireDoor(int door) => Quests!.ClickDoor(door);
     private void FireLeave(int zone) => Quests!.FirePlayer("zone", e => e["zone_id"] = zone);
 
+    /// <summary>Whoever killed the player may have something to say about it, and some fights change with it.</summary>
+    private void TellSlayer()
+    {
+        if (Combat.Slayer is not { } mob || Content.FindNpc(mob.DefId) is not { } npc) return;
+        if (IsShared) TellQuests(Msg.QuestSlain, w => w.Write(npc.Number));
+        else if (_questsRun) Quests?.Later(() => Quests.Slay(npc));
+    }
+
     /// <summary>The player says something out loud, and creatures that watch a place may hear it.</summary>
     private void SayNearQuests(string words)
     {
@@ -584,6 +592,8 @@ public partial class GameplaySession
             else if (how == Speech.Say) _game.Nearby(npc, ChatKind.Say, $"{npc.Name} says, “{words}”");
             else _game.Say(ChatKind.Shout, $"{npc.Name} shouts, “{words}”");
         }
+
+        public override void Notice(SpawnedNpc npc, string text) => _game.Nearby(npc, ChatKind.Emote, text);
 
         public override void Tell(string text)
         {

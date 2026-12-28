@@ -17,7 +17,7 @@ What EverQuest had, what this game has, and what is left to build. Written 2026-
 | Area | Works today | Biggest gap |
 | --- | --- | --- |
 | Zones and creatures | 174 of 176 zones can be reached, 97 later zones have about 25,500 places to spawn | No pathfinding; little of it seen on screen yet |
-| Mob combat | Classes, spells, fleeing, calling friends, raid bosses of every expansion | About 95 later bosses fight without their special parts; bards have no songs |
+| Mob combat | Classes, spells, fleeing, calling friends, raid bosses of every expansion | Bards have no songs |
 | Player combat | Melee, spells, stacking, resists, fizzles, resting | Skills start at their cap, no training. [Melee rules](reference/melee.md) |
 | Classes | 14 playable races, 15 classes, over 2,100 class spells to level 65 | Pets have no body or orders. [Class skills](reference/class-skills.md) work |
 | Death | Items stay on a corpse, experience debt, bind points, resurrection, consent, falls and drowning | Little |
@@ -105,10 +105,9 @@ Do not "fix" these.
 | --- | --- | --- | --- | --- |
 | **Quests that need crafted, foraged or fished items.** Crafting works now. Check again which turn-ins are still blocked. | partial | S | Classic | None |
 | **Scripted battles.** Nobody joins, so larger events may stall. See [quests](reference/quests.md#known-gaps). | partial | M | Classic | None |
-| **Scripts that change a creature's race or looks, and emotes from the database.** | missing | S | Classic | None |
+| **Scripts that change a creature's race or looks.** | missing | S | Classic | None |
 | **Raids playable by one person.** Test players fill a raid, but not on a server. How well they beat each boss is not known. | partial | M | Classic | On-screen tests |
 | **Epic weapons.** The scripts and the zones are in. Nobody has done one from start to end. | partial | M | Kunark | On-screen tests |
-| **Boss fights of the later zones.** About 95 raid bosses have their level, health, hits and spells but no special parts. See [the list](reference/later-zones.md#everywhere). | partial | XL | Kunark on | Sources for each fight |
 | **Plane of Time and the wars of Velious** come only from scripts that nobody has tested. | partial | M | Velious on | On-screen tests |
 
 ## 7. World feel, sound and interface
@@ -168,7 +167,7 @@ Claude's proposal. Paul has not ranked it. Each step can be played when it is do
 4. **Build the economy.** Item rules, light.
 5. **Improve creatures and travel.** Pathfinding, creature spells, sailing boats.
 6. **Play together.** Gear and pets of others, guilds, test players on a server.
-7. **The late game.** Boss fights, mounts, the Bazaar. Alternate advancement and planar flags are there.
+7. **The late game.** Mounts and the Bazaar. Alternate advancement, planar flags and the later bosses are there.
 8. **Finish and test.** Everyday commands, then play zones, raids and quests and fix what breaks.
 
 **Rule for all steps:** follow the rules for new code in [online-play.md](online-play.md), so that a server can run it without a screen.

@@ -572,6 +572,7 @@ public partial class GameplaySession : Node
         // An Alliance spell ends with its caster.
         Factions.Befriend(0, 0);
         _reviveTimer = DeathSeconds;
+        TellSlayer();
         if (_world.Player != null)
         {
             _world.Player.InputEnabled = false;

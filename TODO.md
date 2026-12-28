@@ -27,7 +27,7 @@ For the wide view of everything EverQuest had that this game does not, see the [
 Reported by earlier work. Paul has not ranked these.
 
 - **Quest leftovers.** Nobody joins a scripted duel, so larger battles may not play out in full. Crafting, foraging and fishing work now, so the list of blocked turn-ins needs a new count. See [quests](docs/reference/quests.md#known-gaps).
-- **Later zone leftovers.** About 95 raid bosses fight without their special parts, 15 boats are left out, and a few creatures have no body or place. See [later zones](docs/reference/later-zones.md#known-gaps).
+- **Later zone leftovers.** 15 boats are left out, and a few creatures have no body or place. See [later zones](docs/reference/later-zones.md#known-gaps).
 - **Class spell leftovers.** 16 early spells such as Bind Sight, Summon Corpse and Shrink and a number of later ones such as Call of the Hero are left out, and the hand-written spells up to level 20 do not have EverQuest's numbers yet. See [class spells](docs/reference/class-spells.md).
 - **An evil eye has no body.** One of the kinds in the Gorge of King Xorbb (type 16000) is drawn with the invisible man, so only its name shows. See [shadowmen](docs/reference/shadowmen.md#creatures-without-a-body).
 - **A few gear looks are missing.** 14 hand-written items have no match in EverQuest, and townspeople do not wear robes or hold weapons from the item data. See [equipment looks](docs/reference/equipment-looks.md#not-matched).

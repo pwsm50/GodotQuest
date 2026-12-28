@@ -1204,10 +1204,17 @@ public sealed partial class CombatEngine
         return true;
     }
 
+    private const long SlayerMilliseconds = 10000;
+    private CombatMob? _hurtBy;
+    private long _hurtAt;
+    /// <summary>In death, the creature that killed the player: the last one to hurt them, unless that was a while ago.</summary>
+    internal CombatMob? Slayer => Environment.TickCount64 - _hurtAt < SlayerMilliseconds ? _hurtBy : null;
+
     /// <summary>Damage from a mob to the player, or to the pet that holds its attention.</summary>
     private void DamagePlayerSide(CombatMob mob, int damage, bool melee = false, bool magic = false)
     {
         if (damage <= 0 || !_player.IsAlive) return;
+        (_hurtBy, _hurtAt) = (mob, Environment.TickCount64);
         if (PetGuards(mob) is { } pet)
         {
             CombatText?.Invoke(null,"Pet",-Math.Min(pet.Hp,damage));

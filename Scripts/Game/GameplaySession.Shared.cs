@@ -373,7 +373,7 @@ public partial class GameplaySession : IFarFights
     private void TickRemote(SpawnedNpc npc, CombatMob mob, float dt)
     {
         CombatEngine.FadeEffects(mob, dt);
-        if (!HasCreatures || !npc.IsAlive || !mob.IsAlive || mob.Aggroed || !mob.AttacksOnSight && !mob.Wary || !Combat.CanFight || _reviveTimer > 0f) return;
+        if (!HasCreatures || !npc.IsAlive || !mob.IsAlive || mob.Aggroed && !(mob.Holder != null && mob.Profile.Has(MobSpecial.TurnsToNearest)) || !mob.AttacksOnSight && !mob.Wary || !Combat.CanFight || _reviveTimer > 0f) return;
         TryAggro(npc, mob, At(npc), new Vector3(Combat.PlayerX, Combat.PlayerY, Combat.PlayerZ));
     }
 
