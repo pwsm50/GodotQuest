@@ -4,6 +4,26 @@
 
 - The ring around your target bends with slopes, steps and walls instead of cutting into them. On lifts and ships, in deep water and high in the air it stays level at the feet.
 
+## Unreleased — A chat that is easier to tidy
+
+- Right-click a line in the chat to hide all lines like it, hide its kind, or move its kind to a window of its own or another one. Hidden lines brings them back.
+- Routine lines are left out from the start: sitting down, auto attack going off, misses between others and the like. Each chat window can show Everything, Normal or Quiet. Quiet also leaves out the single blows and what did not work.
+- The same line again no longer fills the chat. It counts on instead: "Your target is too far away, get closer! (×5)".
+- Drop a chat window on another to make tabs of them. A tab is marked when something new comes in. Pull a tab out to get the window back.
+- The log file still has every line.
+
+## Unreleased — Dropped bags lie at your feet on a server
+
+- Whoever dropped a bag on a server right after a teleport could find it lying where they had been before, out of everybody's reach. The server now learns where you stand before it hears of the bag.
+
+## Unreleased — A tombstone for your corpse
+
+- When you die, a tombstone on the map and the mini map marks where your corpse lies. It vanishes when the corpse is fully looted.
+
+## Unreleased — The cursor stays when you zone
+
+- Crossing a zone line with a mouse button held down no longer hides the cursor until the next click.
+
 ## Unreleased — Names in con colors
 
 - The name of the creature you target takes its con color, over its head and in the target window, and gets its usual color back afterwards. Names of players keep theirs.

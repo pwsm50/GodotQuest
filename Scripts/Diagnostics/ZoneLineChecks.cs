@@ -20,6 +20,14 @@ internal static class ZoneLineChecks
         if (!ok) _failures++;
     }
 
+    /// <summary>Presses the right mouse button over the zone and keeps it down, which hides the cursor. False without a display, which has none.</summary>
+    internal static bool HoldMouse(WorldSession world)
+    {
+        if (DisplayServer.GetName() == "headless") return false;
+        world.CameraRig._UnhandledInput(new InputEventMouseButton { ButtonIndex = MouseButton.Right, Pressed = true, Position = new(200, 200) });
+        return Input.MouseMode == Input.MouseModeEnum.Captured;
+    }
+
     internal static bool RunRules()
     {
         _failures = 0;

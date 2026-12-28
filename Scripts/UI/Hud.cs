@@ -291,6 +291,12 @@ public partial class Hud : CanvasLayer
         _worldMap.View.SetWaypoint(waypoint);
     }
 
+    internal void SetTombstones(Tombstones tombstones)
+    {
+        _minimap.View.SetTombstones(tombstones);
+        _worldMap.View.SetTombstones(tombstones);
+    }
+
     /// <summary>Both maps show what this tracker finds.</summary>
     internal void SetTracker(Tracker tracker)
     {

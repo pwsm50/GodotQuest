@@ -264,7 +264,7 @@ public partial class GameplaySession
         if (item == null) { Online?.Tell(Msg.RivalGift, Body); return; }
         if (!GiveAway(Msg.RivalGift, Body, [item])) { Character.Inventory.Receive(item); return; }
         Say(ChatKind.Loot, $"{(_peers.TryGetValue(to, out var peer) ? peer.Look.Name : "Your slayer")} takes {ItemDatabase.Get(id)?.Name ?? "an item"} from your corpse.");
-        _gravesChanged = true;
+        _gravesChanged = _tombstonesStale = true;
         WorldChanged?.Invoke();
     }
 
