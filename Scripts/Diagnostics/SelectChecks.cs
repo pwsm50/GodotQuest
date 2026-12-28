@@ -11,8 +11,14 @@ namespace CampCheck.Diagnostics;
 /// Plays through character select with made-up characters in a temporary folder: switching, entering, leaving and coming back.
 /// It also saves pictures when CAMP_CHECK_SELECT_PICTURES is 1. Those slow the swing down, so take the times without them.
 /// </summary>
-internal static class SelectChecks
+internal static partial class SelectChecks
 {
+    /// <summary>Never leaves the scene.</summary>
+    private sealed partial class Endless : Node
+    {
+        public override void _ExitTree() => Thread.Sleep(Timeout.Infinite);
+    }
+
     internal static async Task<bool> RunAsync(CampCheckApp app, Func<Task> select, Func<string, double, Task> capture)
     {
         var folder = Directory.CreateTempSubdirectory("eq-select-");
@@ -112,6 +118,14 @@ internal static class SelectChecks
             await Until(() => app.SelectReady, "another zone");
             Check(app.Stage!.ZoneCode == other && app.Stage.Draft!.Name == "Borin", $"the third stands in {other}");
             await Picture("3-other-zone", .9);
+            // Quits while a zone that is not on screen waits in memory. With quithang the engine then never comes to an end.
+            if (OS.GetEnvironment("CAMP_CHECK_SELECT_ONLY") is "quitparked" or "quithang")
+            {
+                Check(app.Stages.Any(s => s.Parked), "another zone waits outside the scene");
+                GD.Print($"SELECT leaving with {Performance.GetMonitor(Performance.Monitor.ObjectOrphanNodeCount):0} nodes outside the scene");
+                if (OS.GetEnvironment("CAMP_CHECK_SELECT_ONLY") == "quithang") app.AddChild(new Endless());
+                return failures == 0;
+            }
             Press("Character1");
             Press("Character2");
             Press("Character0");

@@ -1,5 +1,10 @@
 # EverQuest changelog
 
+## Unreleased — Quitting
+
+- Quit no longer hangs with endless "Leaked instance dependency" lines after you looked at characters in several zones. The zones kept ready behind character select are deleted first.
+- Should the engine still not end within 8 seconds of saving, the game closes itself.
+
 ## Unreleased — Fewer hints
 
 - Character select no longer explains dragging and scrolling under Enter World.

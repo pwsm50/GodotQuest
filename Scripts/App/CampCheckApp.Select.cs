@@ -84,7 +84,19 @@ public abstract partial class CampCheckApp
         // Godot aborts when the collector frees one of its objects while it shuts C# down.
         GC.Collect();
         GC.WaitForPendingFinalizers();
+        GameEnd.Watch(code);
         GetTree().Quit(code);
+    }
+
+    /// <summary>
+    /// The last chance to delete what waits outside the scene. In <see cref="Leave"/> it would be too early: the frame goes on
+    /// after it, and somebody who is just being shown still puts the zone before away.
+    /// </summary>
+    public override void _ExitTree()
+    {
+        if (!_ending || !EngineWork.Idle) return;
+        int strays = GameEnd.FreeStrays();
+        if (WindowSetup.IsCheck) GD.Print($"QUIT {strays} things outside the scene deleted");
     }
 
     /// <summary>A check plays in a temporary folder and takes it away again. CAMP_CHECK_KEEP=1 leaves it to look at.</summary>
