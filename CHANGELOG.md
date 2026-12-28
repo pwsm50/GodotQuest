@@ -1,5 +1,10 @@
 # EverQuest changelog
 
+## Unreleased — Turn radius
+
+- Escape, Controls has a Turn Radius slider from 1 (almost spinning on the spot) to 100 (a huge circle). It starts at 11, a quarter of the old circle, so the turn keys turn four times as fast as before. 31 is the old turning.
+- See [keys and views](docs/reference/controls.md#turn-radius).
+
 ## Unreleased — Pets with bodies and orders
 
 - Pets walk beside you, run to their foe, are struck and die. Creatures go for the pet or for you, whichever they hate more.
