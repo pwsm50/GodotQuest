@@ -4,6 +4,12 @@
 
 - The higher the level of a summoned pet, the bigger it is: as tall as a gnome at level 1, as a high elf at level 60. Charmed creatures keep their size.
 
+
+## Unreleased — Combat numbers move fluidly
+
+- Numbers and words over heads are tossed up on a soft spring: they swell, swing a little past their place, settle and slip away, instead of rising at one speed.
+- When hits come fast, older numbers glide up out of the way of new ones.
+- See [combat](docs/reference/combat-movement.md#numbers-over-heads).
 ## Unreleased — Casting effects last as long as the spell
 
 - The effects of a spell or song keep playing until it is cast or interrupted, instead of once at the start. They follow the caster.

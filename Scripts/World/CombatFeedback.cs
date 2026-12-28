@@ -93,7 +93,7 @@ public partial class CombatFeedback : Node3D
     private readonly CanvasLayer _layer = new() { Layer = 8 };
     private readonly Dictionary<string,Texture2D> _textures = new();
     private readonly Task<SpellEffects> _catalog;
-    private readonly List<(Label Text, CombatMob? Target, SpawnedNpc? Pet, float Age, int Lane)> _numbers = new();
+    private readonly List<(Node2D Text, CombatMob? Target, SpawnedNpc? Pet, NumberMotion Motion)> _numbers = new();
     private int _bursts;
     private int _lane;
     private static Task<SpellEffects>? _shared;
@@ -222,16 +222,23 @@ public partial class CombatFeedback : Node3D
         var label = UiKit.Label(amount == 0 ? kind : amount.ToString("+0;-0;0")+suffix, 38, color);
         label.AddThemeConstantOverride("outline_size", 7);
         label.HorizontalAlignment = HorizontalAlignment.Center;
+        label.VerticalAlignment = VerticalAlignment.Center;
         label.Size = new Vector2(300,64);
-        _layer.AddChild(label);
-        _numbers.Add((label,mob,pet,0,_lane++ % 3));
+        label.Position = -label.Size/2;
+        // Controls stop at whole pixels, which makes slow movement jerk. A Node2D carries the label smoothly.
+        var text = new Node2D { Visible = false };
+        text.AddChild(label);
+        _layer.AddChild(text);
+        int side = (_lane++ % 3) switch { 0 => 0, 1 => 1, _ => -1 };
+        _numbers.Add((text,mob,pet,new NumberMotion(side,label.GetMinimumSize().X,amount == 0 ? .5f : 1,(float)GD.RandRange(-12.0,12.0))));
+        NumberMotion.MakeRoom(_numbers.Where(n => n.Target == mob && n.Pet == pet).Select(n => n.Motion).ToList());
     }
 
     private Vector3 Above(CombatMob? mob, SpawnedNpc? pet) => Vector3.Up*.43f + (pet != null
         ? new Vector3(pet.WorldX,pet.WorldY+_game.Actors.GetActorHeight(pet.Id),pet.WorldZ) : Foot(mob) + Vector3.Up*Height(mob));
 
     /// <summary>The latest number: what it says, and where it is in the world.</summary>
-    internal (string Text, Vector3 At)? LatestForTest => _numbers.Count == 0 ? null : (_numbers[^1].Text.Text,Above(_numbers[^1].Target,_numbers[^1].Pet));
+    internal (string Text, Vector3 At)? LatestForTest => _numbers.Count == 0 ? null : (_numbers[^1].Text.GetChild<Label>(0).Text,Above(_numbers[^1].Target,_numbers[^1].Pet));
 
     public override void _Process(double delta)
     {
@@ -242,17 +249,19 @@ public partial class CombatFeedback : Node3D
         for (int i = _numbers.Count-1; i >= 0; i--)
         {
             var entry = _numbers[i];
-            entry.Age += (float)delta;
-            if (entry.Age >= 1.4f) { entry.Text.QueueFree(); _numbers.RemoveAt(i); continue; }
-            _numbers[i] = entry;
+            var motion = entry.Motion;
+            motion.Step((float)delta);
+            if (motion.Done) { entry.Text.QueueFree(); _numbers.RemoveAt(i); continue; }
             var p = Above(entry.Target,entry.Pet);
             // Nothing is above one's own head in first person, so those numbers rise from the lower part of the screen.
             bool own = entry.Target == null && entry.Pet == null && _world.CameraRig.FirstPerson;
             entry.Text.Visible = own || !camera.IsPositionBehind(p);
             if (!entry.Text.Visible) continue;
             var at = own ? GetViewport().GetVisibleRect().Size * new Vector2(.5f,.68f) : camera.UnprojectPosition(p);
-            entry.Text.Position = at + new Vector2(-150+(entry.Lane-1)*112,-56-entry.Age*86-entry.Lane*46);
-            entry.Text.Modulate = new Color(1,1,1,1-Mathf.SmoothStep(.85f,1.4f,entry.Age));
+            entry.Text.Position = at + new Vector2(0,-6) + motion.Offset;
+            entry.Text.Scale = motion.Scale;
+            entry.Text.Rotation = motion.Lean;
+            entry.Text.Modulate = new Color(1,1,1,motion.Alpha);
         }
     }
 
