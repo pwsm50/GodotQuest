@@ -216,6 +216,11 @@ internal static class OnlineChecks
                 await Places(app, form, zone, () => said, Tell, Check, Until, Wait, Picture);
                 return failures == 0;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "cast")
+            {
+                Check(await CastBarChecks.Run(app.World, name => Picture(name, .2)), "the cast bar works on a server");
+                return failures == 0;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "experience")
             {
                 Check(await ExperienceChecks.Run(game, app.World.Hud.Experience, name => Picture(name, .4)), "the experience bar works on a server");

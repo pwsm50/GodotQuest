@@ -730,6 +730,16 @@ public abstract partial class CampCheckApp : Node3D
                 Leave(wrong == 0 ? 0 : 1);
                 return;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_CAST_ONLY") is { Length: > 0 } caster)
+            {
+                await StartWorldAsync(opts,false,CreateDefaultDraft(Enum.TryParse(caster,true,out ClassId chosen) && Enum.IsDefined(chosen) && caster != "1" ? chosen : ClassId.Bard),opts.Zone ?? "gfaydark",null,"Cast bar checks");
+                if (_session?.Gameplay == null) { Leave(1); return; }
+                await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
+                bool seen = DisplayServer.GetName() != "headless";
+                try { Leave(await CastBarChecks.Run(_session,name => seen ? CaptureAsync(name,.2) : Task.CompletedTask) ? 0 : 1); }
+                catch (Exception e) { GD.Print("CAST failed "+e); Leave(1); }
+                return;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_EXPERIENCE_ONLY") == "1")
             {
                 await StartWorldAsync(opts,false,CreateDefaultDraft(),opts.Zone ?? "gfaydark",null,"Experience bar checks");

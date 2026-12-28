@@ -1524,6 +1524,11 @@ public sealed partial class CombatEngine
             return true;
         }
         if (!_player.IsAlive) return false;
+        if (_player.Class != ClassId.Bard)
+        {
+            Message?.Invoke("Only bards can play a melody.");
+            return false;
+        }
         if (!_melody.Any(id => id.Length > 0 && _player.KnowsAbility(id)))
         {
             Message?.Invoke("Your Melody is empty. Add songs to it in the character sheet.");

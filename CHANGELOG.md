@@ -1,5 +1,12 @@
 # EverQuest changelog
 
+## Unreleased — Cast bar that moves
+
+- The cast bar has the name of the spell or song over it. Drag it anywhere, and pull its edges or corners to any width and height.
+- It starts higher than before, clear of the hotbars. It shows only while you cast, so the interface editor (K) shows it at any time to place it.
+- Songs that Melody plays no longer use it. A song you start yourself does.
+- Only Bards have Melody, also while debug mode allows every ability. The slots no longer cover Weight, Food and Drink on the character sheet.
+
 ## Unreleased — More shields and shapes are seen
 
 - Shields that also fit the back, such as the Shield of the Pack Slayer, are drawn in the hand, count as shields for Bash, and go to the hand first.

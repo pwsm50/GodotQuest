@@ -13,7 +13,6 @@ public partial class ActionBarUI : CanvasLayer
     private readonly CharacterState _character;
     private readonly CombatEngine _engine;
     private readonly Control _root;
-    private readonly ProgressBar _cast;
     private readonly List<Bar> _bars=new();
     private readonly List<AbilityDef> _known=new();
     private Bar? _active;
@@ -67,10 +66,6 @@ public partial class ActionBarUI : CanvasLayer
         AddChild(_root);
         _root.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         _root.Resized+=()=>{foreach(var b in _bars) Layout(b);};
-        _cast=UiKit.Progress(new Color("bd8ad7"),8,360);
-        _root.AddChild(_cast);
-        UiKit.Place(_cast,Control.LayoutPreset.CenterBottom,-180,-159,180,-151);
-        _cast.Visible=false;
         var popup=new CanvasLayer {Layer=27};
         AddChild(popup);
         _dismiss=new Control{Visible=false,MouseFilter=Control.MouseFilterEnum.Stop};
@@ -444,8 +439,6 @@ public partial class ActionBarUI : CanvasLayer
                 :_engine.ActiveSong?.Id==id ? new Color(1.1f,1f,.6f)
                 :_engine.ActiveCast?.Id==id ? new Color(.62f,.86f,1.15f):Colors.White;
         }
-        _cast.Visible=_engine.IsCasting;
-        if(_cast.Visible)_cast.Value=100*_engine.CastProgress01;
     }
     public override void _UnhandledInput(InputEvent e)
     {

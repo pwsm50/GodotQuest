@@ -307,6 +307,7 @@ public partial class GameplaySession : Node
         yield return "events";
         RegisterEditablePanels();
         _world.Hud.EnableWindowHandles();
+        _world.Hud.Cast.Bind(Combat, () => UiEdit.IsEditing);
         _world.Hud.Pet.Ordered += order => Combat.OrderPet(order);
         _world.Hud.PetPicked += () => { if (Combat.Pet is { } pet && BodyOf(pet) is { } body) SelectTarget(body); };
         _world.Hud.ExtendedTargetSelected += id =>
