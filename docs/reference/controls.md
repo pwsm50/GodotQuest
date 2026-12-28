@@ -53,6 +53,7 @@ A spell, song, skill, discipline or bought ability that has to wait is covered b
 
 - Abilities that share a timer, such as all disciplines, show the same wait. It is the length of the one that was used.
 - A picture that is dark all over and has no time is something else: an ability the character does not know, an item that is used up, or an order without a pet.
+- Using something before it is ready does nothing and writes nothing in the chat, also `/shield`, which has no place on the hotbar.
 - Items have no wait of their own in the game, so they never show one.
 - Each player's game counts its own waits, on a server too. `CharacterSave.CooldownLengths` keeps how long each was, next to what is left. In a save from before, a running wait begins with a full shade.
 - Code: `Scripts/UI/CooldownShade.cs`, `CombatEngine.GetCooldownShare`. Start a wait only through `CombatEngine.BeginCooldown`.

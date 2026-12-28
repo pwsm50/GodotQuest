@@ -23,12 +23,12 @@ public sealed partial class CombatEngine
     /// <summary>The warrior who protects this character.</summary>
     internal CombatEngine? ShieldedBy => _shieldedBy;
 
-    /// <summary>Steps in front of a friend. The reason if it cannot be, or null.</summary>
+    /// <summary>Steps in front of a friend. The reason if it cannot be, or null. It is empty while the skill has to wait, which the chat does not tell.</summary>
     internal string? Shield(CombatEngine? friend)
     {
         if (_player.Class != ClassId.Warrior || _player.Level < ShieldLevel) return $"Only warriors from level {ShieldLevel} on can shield others.";
         if (!_player.IsAlive || _player.IsHelpless) return "You cannot act.";
-        if (GetCooldownRemaining(ShieldTimer) is var wait and > 0f) return $"You can shield somebody again in {(int)wait / 60}:{(int)wait % 60:00}.";
+        if (GetCooldownRemaining(ShieldTimer) > 0f) return "";
         if (friend == null || friend == this || !friend._player.IsAlive) return "Target another player to shield them.";
         if (DistanceTo(friend) > ShieldBegins) return "Your target is too far away.";
         if (ActiveDiscipline != null || friend.ActiveDiscipline != null) return NoShieldDisciplines;

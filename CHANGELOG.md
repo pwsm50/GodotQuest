@@ -1,5 +1,9 @@
 # EverQuest changelog
 
+## Unreleased — Quieter chat
+
+- Using an ability, spell or `/shield` before it is ready no longer writes a line in the chat. The hotbar still shows the time left.
+
 ## Unreleased — Shorter merchant lists
 
 - The merchant window shows one line for each item, with name, price and buttons. Stats and descriptions are in the tooltip.
