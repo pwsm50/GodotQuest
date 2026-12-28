@@ -21,8 +21,8 @@ internal static class StressPlayer
     private const string Password = "stress password";
     /// <summary>Items that nothing in the test makes or uses up. They only go from hand to hand, so their number must stay the same.</summary>
     internal static ItemDef[] Tokens => ItemDatabase.All.Where(i => !i.InWorld && !i.IsNoDrop && !i.IsNoRent && !i.IsLore && i.BagSlots == 0 && i.StackLimit <= 1).OrderBy(i => i.Id, StringComparer.Ordinal).Take(3).ToArray();
-    /// <summary>The present zone, and the last one if it was left a moment ago.</summary>
-    private const int MostKept = 2;
+    /// <summary>The present zone, and those left within the last half minute.</summary>
+    private const int MostKept = 4;
     private const int TokensEach = 2;
 
     private sealed class Lost(string what) : Exception(what);
@@ -165,6 +165,8 @@ internal static class StressPlayer
                         paused = true;
                         Note("rests");
                     }
+                    // Whoever dies now would no longer be as the report says.
+                    game.Character.RestoreAll();
                     await Wait(.5);
                     continue;
                 }

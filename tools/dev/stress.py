@@ -5,14 +5,17 @@ Every round ends with a rest. The server is stopped, and what it kept is compare
 tokens, are only ever handed on, so their number must stay the same. In between, the server or a game is killed now and then,
 as when the power fails. Without EverQuest files it runs in the zones of make_stand_in_zones.py.
 Usage: python3 tools/dev/stress.py --godot <godot> --assets <dir> --cache <dir> --zones butcher,gfaydark --out <dir>
-           [--players 5] [--minutes 60] [--round 10] [--kill none|server|game|both]
+           [--players 5] [--minutes 60] [--round 10] [--kill none|server|game|both] [--net 60,2]
 """
 import argparse
 import collections
 import json
 import os
+import heapq
 import queue
+import random
 import re
+import select
 import shutil
 import signal
 import socket
@@ -28,6 +31,44 @@ PROJECT = Path(__file__).resolve().parents[2]
 
 def now():
     return time.strftime("%H:%M:%S")
+
+
+class Relay(threading.Thread):
+    """A poor internet connection between the games and the server: every packet takes a while, and some never arrive."""
+
+    def __init__(self, to, delay_ms, loss_percent):
+        super().__init__(daemon=True)
+        self.to, self.delay, self.loss = ("127.0.0.1", to), delay_ms / 1000, loss_percent / 100
+        self.door = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        self.door.bind(("127.0.0.1", 0))
+        self.port = self.door.getsockname()[1]
+        self.start()
+
+    def run(self):
+        ways, homes, waiting, order = {}, {}, [], 0
+        while True:
+            pause = max(0, waiting[0][0] - time.time()) if waiting else 1
+            for sock in select.select([self.door, *homes], [], [], pause)[0]:
+                try:
+                    data, sender = sock.recvfrom(65536)
+                except OSError:  # The server is not there right now.
+                    continue
+                if sock is self.door:
+                    if sender not in ways:
+                        ways[sender] = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+                        homes[ways[sender]] = sender
+                    out, target = ways[sender], self.to
+                else:
+                    out, target = self.door, homes[sock]
+                if random.random() >= self.loss:
+                    order += 1
+                    heapq.heappush(waiting, (time.time() + self.delay * random.uniform(.8, 1.4), order, out, target, data))
+            while waiting and waiting[0][0] <= time.time():
+                _, _, out, target, data = heapq.heappop(waiting)
+                try:
+                    out.sendto(data, target)
+                except OSError:
+                    pass
 
 
 class Program:
@@ -85,6 +126,7 @@ class Test:
         with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as probe:
             probe.bind(("127.0.0.1", 0))
             self.port = probe.getsockname()[1]
+        self.door = Relay(self.port, *map(float, args.net.split(","))).port if args.net else self.port
         self.names, self.games, self.server, self.code = NAMES[:args.players], {}, None, ""
         self.tokens, self.expected, self.problems = None, None, 0
         self.load = open(self.out / "load.csv", "w")
@@ -120,7 +162,7 @@ class Test:
         for order in ("pause", "quit", "report.json"):
             (folder / order).unlink(missing_ok=True)
         self.games[name] = Program(self.godot(name) + ["--self-test", "--cache", self.args.cache, "--assets", self.args.assets],
-            self.env(CAMP_CHECK_STRESS=f"{name};{folder};{self.port};{self.code};{self.args.zones}", CAMPCHECK_USER_FOLDER=str(self.out / (name + "-user"))), self.out / f"{name}.log")
+            self.env(CAMP_CHECK_STRESS=f"{name};{folder};{self.door};{self.code};{self.args.zones}", CAMPCHECK_USER_FOLDER=str(self.out / (name + "-user"))), self.out / f"{name}.log")
 
     def order(self, what, on=True):
         for name in self.names:
@@ -328,6 +370,7 @@ if __name__ == "__main__":
     parser.add_argument("--players", type=int, default=5)
     parser.add_argument("--minutes", type=float, default=60)
     parser.add_argument("--round", type=float, default=10)
+    parser.add_argument("--net", help="a poor connection: milliseconds each way and percent of packets lost, as in 60,2")
     parser.add_argument("--kill", choices=["none", "server", "game", "both"], default="none")
     args = parser.parse_args()
     args.assets, args.cache = str(Path(args.assets).resolve()), str(Path(args.cache).resolve())
