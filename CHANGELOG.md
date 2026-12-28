@@ -6,6 +6,12 @@
 - Server and players have to update together.
 - See [pets](docs/reference/pets.md#charm).
 
+## Unreleased — Beastlords fight as beastlords
+
+- The 30 beastlords among the creatures and guild masters no longer fight as shamans. They punch with both fists, kick, block and riposte, and cast beastlord spells.
+- Three of them, such as Gesha Mraal in Grieg's End, call a warder that fights beside them.
+- See [creature classes](docs/reference/mob-classes.md#how-they-fight).
+
 ## Unreleased — More chat commands
 
 - `/afk`, `/lfg`, `/anonymous`, `/roleplay`, `/surname` (from level 20, once), `/played`, `/yell` for help nearby, and `/general` for the whole zone.

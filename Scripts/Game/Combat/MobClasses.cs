@@ -179,7 +179,7 @@ public sealed record MobProfile
         => Specials.TryGetValue(special, out int[]? values) && index < values.Length && values[index] > 0 ? values[index] : fallback;
 
     public bool IsCaster => Class is not (ClassId.Warrior or ClassId.Monk or ClassId.Rogue or ClassId.Bard);
-    private bool UsesWisdom => Class is ClassId.Cleric or ClassId.Druid or ClassId.Shaman or ClassId.Paladin or ClassId.Ranger;
+    private bool UsesWisdom => Class is ClassId.Cleric or ClassId.Druid or ClassId.Shaman or ClassId.Paladin or ClassId.Ranger or ClassId.Beastlord;
 
     public int MaxMana(int level)
         => ListedMana > 0 ? ListedMana : !IsCaster ? 0 : (Stats.GetValueOrDefault(UsesWisdom ? StatId.Wisdom : StatId.Intelligence, 75) / 2 + 1) * level;
@@ -224,7 +224,7 @@ public static class MobClassDatabase
         ("necromancer", ClassId.Necromancer), ("lich", ClassId.Necromancer), ("wizard", ClassId.Wizard), ("sorcerer", ClassId.Wizard),
         ("magician", ClassId.Magician), ("conjurer", ClassId.Magician), ("enchanter", ClassId.Enchanter), ("illusionist", ClassId.Enchanter),
         ("cleric", ClassId.Cleric), ("priest", ClassId.Cleric), ("druid", ClassId.Druid), ("ranger", ClassId.Ranger),
-        ("monk", ClassId.Monk), ("bard", ClassId.Bard), ("rogue", ClassId.Rogue), ("assassin", ClassId.Rogue), ("thief", ClassId.Rogue),
+        ("beastlord", ClassId.Beastlord), ("monk", ClassId.Monk), ("bard", ClassId.Bard), ("rogue", ClassId.Rogue), ("assassin", ClassId.Rogue), ("thief", ClassId.Rogue),
     };
 
     private static ClassId GuessClass(string name)
@@ -249,11 +249,11 @@ public static class MobClassDatabase
         public readonly List<MobProfile> All = new();
     }
 
-    // EverQuest's class numbers, counted from 1. Beastlords came with a later expansion and fight as warriors here.
+    // EverQuest's class numbers, counted from 1.
     private static readonly ClassId[] EqClasses =
     {
         ClassId.Warrior, ClassId.Cleric, ClassId.Paladin, ClassId.Ranger, ClassId.ShadowKnight, ClassId.Druid, ClassId.Monk, ClassId.Bard,
-        ClassId.Rogue, ClassId.Shaman, ClassId.Necromancer, ClassId.Wizard, ClassId.Magician, ClassId.Enchanter, ClassId.Warrior,
+        ClassId.Rogue, ClassId.Shaman, ClassId.Necromancer, ClassId.Wizard, ClassId.Magician, ClassId.Enchanter, ClassId.Beastlord,
     };
 
     private static readonly StatId[] StatOrder =

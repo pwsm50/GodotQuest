@@ -43,7 +43,6 @@ Which zones can be entered is set in [zone lines](zone-lines.md), not here.
 
 ### Everywhere
 
-- **Beastlords** fight as shamans.
 - **Boss mechanics.** Bosses fight with their level, health, hits, spells, [special abilities](mob-classes.md#how-they-fight) and battle cries. About 25 have a script on top. The emulator has nothing more for the rest, so whatever else those fights did in 2000 to 2002 is not in the game.
 - Scripted fights were loaded and run without errors, but nobody has fought them.
 - Three quest items (28079, 48037 and 48039) are missing from the database.
