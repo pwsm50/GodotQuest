@@ -63,6 +63,9 @@ public partial class GameplaySession
     internal bool IsServer => _serverFolder != null;
     internal IZoneEar? Ear { get; set; }
     internal IReadOnlyDictionary<ushort, Fighter> Fighters => _fighters;
+    /// <summary>For the host's command "load": what would show a leak.</summary>
+    internal string Tally => $"{_combatMobs.Count} in combat, {_pursuits.Count} pursuits, {_wounds.Count} wounded, {_combatMobs.Values.Sum(m => m.Effects.Count)} effects, "
+        + $"{_combatMobs.Values.Sum(m => m.Threat.Keys.Concat(m.PetThreat.Keys).Count(e => e != Combat && _fighters.Values.All(f => f.Engine != e)))} grudges against people who left";
 
     /// <summary>A zone on the server. Not on the main thread.</summary>
     /// <param name="folder">Where the zone is kept while nobody is there.</param>
@@ -80,6 +83,9 @@ public partial class GameplaySession
         game.WireMobActions(game.Combat);
         game.LoadQuests();
         if (game.Quests != null) game.FollowQuestCreatures();
+        // The first zone save needs all of this. Reading it now, on this thread, keeps the server from standing still then.
+        foreach (var npc in game.Content.Npcs) LootTables.InHands(world.ZoneCode, npc);
+        new WorldSave { Zone = world.ZoneCode, Actors = { ["warm"] = new() } }.Writer(folder);
         return game;
     }
 

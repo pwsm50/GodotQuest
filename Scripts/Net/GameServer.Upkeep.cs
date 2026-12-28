@@ -34,7 +34,16 @@ internal sealed partial class GameServer
                         string name = Path.GetRelativePath(folder, path).Replace('\\', '/');
                         if (name.StartsWith(WorldFolder + "/") || name.StartsWith(BackupFolder + "/") || name.EndsWith(".tmp")) continue;
                         // Saves replace whole files, so what is read here is never half of one.
-                        byte[] bytes = File.ReadAllBytes(path);
+                        byte[] bytes;
+                        try
+                        {
+                            // Letting others replace the file meanwhile keeps the server's own saves going on Windows.
+                            using var read = new FileStream(path, FileMode.Open, System.IO.FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+                            bytes = new byte[read.Length];
+                            read.ReadExactly(bytes);
+                        }
+                        // Deleted or replaced since the folder was listed. The rest is still worth a backup.
+                        catch (Exception ex) when (ex is IOException && !File.Exists(path)) { continue; }
                         using var entry = zip.CreateEntry(name).Open();
                         entry.Write(bytes);
                         count++;

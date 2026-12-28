@@ -1,5 +1,12 @@
 # EverQuest changelog
 
+## Unreleased — A server that runs for days
+
+- The server no longer stands still for one to two seconds when the first players arrive, or for a quarter of a second when it first saves a zone.
+- A file that cannot be written for a moment, because of a virus scanner or a backup, no longer stops the server's saves. A damaged zone file no longer keeps that zone from ever being saved again, and a character whose newest file is damaged comes back from the copy before it.
+- The host can type `load` to see how busy the server is, and its log names every longer pause.
+- New stress test with simulated players: `tools/dev/stress.py`, see [checks](docs/reference/online.md#checks).
+
 ## Unreleased — Test players and a hammer that stops them
 
 - Test paladins and clerics no longer pick the Divine Hammer of Consternation, which makes its wearer invulnerable and unable to fight. A test paladin in the best gear of level 60 now does six times the damage.
