@@ -112,6 +112,7 @@ Nothing left to build. [Ladders](reference/ladders.md), ships, falls, drowning a
 | --- | --- | --- | --- | --- |
 | **Missing objects in later zones.** About 5,900 lamps, torches and braziers of Luclin and the Planes of Power, and some other objects, are left out when the zones are prepared. See [fire](reference/fire.md). | partial | M | Luclin on | The extractor |
 | **Carried light.** Lightstones and similar items give no light. Torches do. | missing | S | Classic | None |
+<<<<<<< HEAD
 | **Everyday commands.** `/split`, `/inspect` and social emotes work, see [social](reference/social.md). `/afk`, `/anon`, `/lfg`, `/played`, `/surname`, `/yell` and zone chat are missing. | partial | S | Classic | None |
 | **Volume of music and combat.** The Audio tab only has master and environment, with a note that the others come later. | missing | S | None | None |
 | **Brightness and chat text size** cannot be set. | missing | S | None | None |
@@ -119,6 +120,8 @@ Nothing left to build. [Ladders](reference/ladders.md), ships, falls, drowning a
 | **Chat.** Own chat channels, item links, a sound for tells and `/hidecorpses` are missing. | missing | S | Classic on | None |
 | **First steps.** Only `/help` explains the game. There is no help window and no random name button. | missing | S | Classic | None |
 | **Marks over names** for guild, away and looking for a group. Comes with the everyday commands. | missing | S | Classic on | Everyday commands |
+=======
+>>>>>>> 38cad908 (Add /afk, /lfg, /anonymous, /roleplay, /surname, /played, /yell and /general)
 
 ## 8. Online play
 

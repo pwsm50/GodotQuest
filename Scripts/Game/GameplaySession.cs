@@ -1261,6 +1261,7 @@ public partial class GameplaySession : Node
         TickOnline(step);
         TickFollowing(step);
         TickSocial(step);
+        TickPersona(step);
         TickWorldSpells(step);
         ShowBlindness();
 

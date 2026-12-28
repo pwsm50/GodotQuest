@@ -140,6 +140,8 @@ public sealed class CharacterSave
     public string[]? Ignored { get; set; }
     /// <summary>Whether they follow Discord. Missing in older saves.</summary>
     public bool FollowsDiscord { get; set; }
+    /// <summary>Their last name, marks such as LFG, and time played. Missing in older saves.</summary>
+    public Social.Persona? Persona { get; set; }
     /// <summary>A pet that was sent away for a while. Missing in older saves.</summary>
     public PetState? Suspended { get; set; }
 
@@ -194,6 +196,7 @@ public sealed class CharacterSave
         Suspended = game.Combat.SuspendedPet;
         (Friends, Ignored) = (game.Social.Friends.ToArray(), game.Social.Ignored.ToArray());
         FollowsDiscord = c.FollowsDiscord;
+        Persona = c.Persona with { };
         Pack = c.Inventory;
         Bag = Pack.AllIds().ToArray();
         Bank = c.Vault.Stamped();
@@ -234,6 +237,8 @@ public sealed class CharacterSave
         g.RestoreQuests(QuestRecord);
         g.Social.Restore(Friends, Ignored);
         g.Character.FollowsDiscord = FollowsDiscord;
+        g.Character.Persona = Persona is { } known ? known with { } : new();
+        if (!travel) g.Character.Persona.Arrive();
         g.Combat.AddCoins(Copper);
         g.Combat.AddCoins(g.Character.Inventory.ReturnOffer());
         g.Combat.AddCoins(g.Character.Inventory.ReturnPledge());
