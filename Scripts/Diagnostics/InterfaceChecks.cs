@@ -11,6 +11,7 @@ internal static class InterfaceChecks
     internal static async Task Alone(GameplaySession game, WorldSession world, Func<Key, Task> tap, Action<bool, string> Check, Func<string, Task> picture)
     {
         Volumes(game, Check);
+        await Gear(game, tap, Check, picture);
         game.Escape.Open();
         await picture("menu");
         game.Escape.OpenOptions();
@@ -26,6 +27,41 @@ internal static class InterfaceChecks
         await Help(game, tap, Check, picture);
         await MacroKey(game, tap, Check);
         await Search(game, tap, Check, picture);
+    }
+
+    /// <summary>The options button, with the pointer: it opens the menu and leaves the target and open windows alone.</summary>
+    private static async Task Gear(GameplaySession game, Func<Key, Task> tap, Action<bool, string> Check, Func<string, Task> picture)
+    {
+        var view = game.GetViewport();
+        var gear = game.World.Hud.Options;
+        async Task Frames() { for (int i = 0; i < 2; i++) await game.ToSignal(game.GetTree(), SceneTree.SignalName.ProcessFrame); }
+        async Task Move(Vector2 at, bool held) { view.PushInput(new InputEventMouseMotion { Position = at, GlobalPosition = at, ButtonMask = held ? MouseButtonMask.Left : 0 }, true); await Frames(); }
+        async Task Press(Vector2 at, bool down) { view.PushInput(new InputEventMouseButton { Position = at, GlobalPosition = at, ButtonIndex = MouseButton.Left, Pressed = down }, true); await Frames(); }
+        await Frames();
+        var rect = gear.GetGlobalRect();
+        var over = game.World.Hud.GetEditablePanels().Where(p => p.Control != gear && p.Id != "hud_info" && p.Control.IsVisibleInTree() && p.Control.GetGlobalRect().Intersects(rect)).Select(p => p.Id).ToArray();
+        Check(gear.IsVisibleInTree() && view.GetVisibleRect().Encloses(rect) && over.Length == 0, $"the options button is on the screen and covers nothing  {rect} {string.Join(", ", over)}");
+        game.SelectTarget(null, self: true);
+        game.Journal.Toggle();
+        await Move(rect.GetCenter(), false);
+        await picture("options-button");
+        await Press(rect.GetCenter(), true);
+        await Press(rect.GetCenter(), false);
+        Check(game.Escape.IsOpen && !game.Escape.IsOptionsOpen, "a click on it opens the menu at once");
+        Check(game.TargetingSelf && game.Journal.IsOpen, "the target and the open window stay");
+        await tap(Key.Escape);
+        Check(!game.Escape.IsOpen && game.TargetingSelf && game.Journal.IsOpen, "one Escape leads back to the game");
+        game.Journal.Toggle();
+        game.SelectTarget(null);
+        await Move(rect.GetCenter(), false);
+        await Press(rect.GetCenter(), true);
+        await Move(rect.GetCenter() - new Vector2(100, 80), true);
+        await Move(rect.GetCenter() - new Vector2(200, 160), true);
+        await Press(rect.GetCenter() - new Vector2(200, 160), false);
+        Check(!game.Escape.IsOpen && gear.GetGlobalRect().Position.DistanceTo(rect.Position - new Vector2(200, 160)) < 12, "dragging moves it and opens nothing");
+        FloatingPanel.Of(gear)!.Reset();
+        Check(gear.GetGlobalRect().Position.DistanceTo(rect.Position) < 12, "a reset puts it back in its corner");
+        await Move(new Vector2(10, 10), false);
     }
 
     private static async Task MacroKey(GameplaySession game, Func<Key, Task> tap, Action<bool, string> Check)
@@ -260,6 +296,7 @@ internal static class InterfaceChecks
         await Tap(Key.F3);
         Check(game.Target == other, "F3 changes nothing with two in the group");
         Volumes(game, Check);
+        await Gear(game, Tap, Check, _ => Task.CompletedTask);
         await MacroKey(game, Tap, Check);
         await Search(game, Tap, Check, _ => Task.CompletedTask);
         game.Escape.ChatTextForTest.Value = 20;
