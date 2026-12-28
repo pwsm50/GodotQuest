@@ -251,6 +251,7 @@ internal sealed partial class GameServer : Node
                 NoteMember(guest);
                 foreach (var other in Near(guest)) Show(other, guest);
                 if (_people.TryGetValue(guest.Id, out var person)) person.SetLevel(Math.Clamp((int)look.Level, 1, ClassicLeveling.LastLevel));
+                if (_zones.TryGetValue(guest.Zone, out var around)) around.Grown(guest.Id, look.Level);
                 TellParties();
                 break;
             case Msg.Chat: Talk(guest, r.ReadByte(), r.ReadShort(), r.ReadShort(Wire.MaxChat), Tongue.Read(r)); break;

@@ -1,5 +1,12 @@
 # EverQuest changelog
 
+## Unreleased — Dragons that pick their fights, bosses that fear one weapon
+
+- Lord Nagafen and Lady Vox send away everyone above level 52 once Kunark is open, also those who fight them from outside the lair.
+- Emperor Ssraeshza, Lord Inquisitor Seru and other bosses of the later expansions feel only weapons made against their kind. Spells work as before.
+- On a server, quest creatures that wait for visitors now meet each player who comes, not only the nearest one.
+- See [raid bosses](docs/reference/raid-bosses.md#rules) and [creature classes](docs/reference/mob-classes.md).
+
 ## Unreleased — Fifteen buffs, rains and bane weapons
 
 - You can be under fifteen spells and songs at once, good and bad together, as in EverQuest. When they are all taken, a new buff does not take hold, and a harmful spell pushes out your first buff.

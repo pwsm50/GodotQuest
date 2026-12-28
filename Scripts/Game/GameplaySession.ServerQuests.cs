@@ -231,6 +231,10 @@ public partial class GameplaySession
         private int Count(int item) => Asked.Held.GetValueOrDefault(item);
 
         public override IReadOnlyList<int> Players => _visitors.Keys.Where(_game._fighters.ContainsKey).Select(id => (int)id).ToList();
+        public override bool IsShared => true;
+        public override int Who => _who;
+        public override IEnumerable<int> AngryAt(SpawnedNpc npc) => Mob(npc) is { IsAlive: true, Aggroed: true } mob
+            ? _game._fighters.Values.Where(f => _visitors.ContainsKey(f.Id) && (mob.Holder == f.Engine || mob.Threat.ContainsKey(f.Engine) || mob.PetThreat.ContainsKey(f.Engine))).Select(f => (int)f.Id).ToList() : [];
         public override T As<T>(int player, Func<T> act)
         {
             (ushort who, bool held) = (_who, _held);
@@ -240,7 +244,8 @@ public partial class GameplaySession
         }
         public override int PlayerNumber => 2 + (int)(PlayerName.Aggregate(2166136261u, (sum, letter) => (sum ^ char.ToLowerInvariant(letter)) * 16777619u) >> 2);
         public override string PlayerName => Body?.Name ?? "";
-        public override int Level => Asked.Level;
+        /// <summary>What a player told on arriving may be out of date.</summary>
+        public override int Level => Math.Max(Asked.Level, Body?.Engine.Player.Level ?? 0);
         public override int Race => Asked.Race;
         public override int Class => Asked.Class;
         public override int Deity => Asked.Deity;

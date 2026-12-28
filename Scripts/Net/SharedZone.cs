@@ -105,6 +105,12 @@ internal sealed partial class SharedZone : IZoneEar
 
     // ------------------------------------------------------------------------------------------------ players
 
+    /// <summary>Somebody here has a new level.</summary>
+    internal void Grown(ushort id, int level)
+    {
+        if (_game.Fighters.GetValueOrDefault(id)?.Engine.Player is { } body && body.Level != level) body.SetLevel(Math.Clamp(level, 1, ClassicLeveling.LastLevel));
+    }
+
     internal void Join(ushort id, PlayerLook look, PlayerMove at)
     {
         Empty = 0;

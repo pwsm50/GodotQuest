@@ -350,10 +350,10 @@ public sealed partial class CombatEngine
         if (pet.Profile.Has(MobSpecial.Flurry) && Roll(pet.Profile.Setting(MobSpecial.Flurry, 0, 20))) { PetBlow(pet, mob); PetBlow(pet, mob); }
     }
 
-    private bool PetHits(PetState pet, CombatMob mob)
+    private bool PetHits(PetState pet, CombatMob mob, bool off)
     {
-        // What a spell has called up hits as magic does, so only full immunity stops it.
-        bool immune = mob.Profile.Has(MobSpecial.MeleeImmune) || mob.IsShielded;
+        // What a spell has called up hits as magic does, so only full immunity stops it, or a creature that takes a bane weapon.
+        bool immune = mob.Profile.Has(MobSpecial.MeleeImmune) || mob.IsShielded || mob.Profile.Has(MobSpecial.BaneOnly) && !IsBaneOf(pet.InHand(off), mob);
         if (!immune && _rng.NextSingle() < Math.Clamp(.82f + (pet.Level - mob.Level) * .02f, .35f, .95f)) return true;
         CombatText?.Invoke(mob, immune ? "Immune" : "Miss", 0);
         // Being struck at is enough to start a fight.
@@ -369,7 +369,7 @@ public sealed partial class CombatEngine
 
     private void PetBlow(PetState pet, CombatMob mob, bool off = false)
     {
-        if (!mob.IsAlive || !pet.IsAlive || !StillServes(pet) || !PetHits(pet, mob)) return;
+        if (!mob.IsAlive || !pet.IsAlive || !StillServes(pet) || !PetHits(pet, mob, off)) return;
         StrikeByPet(pet, mob, CreatureBlow(pet.Level, pet.DamageMin, pet.HighestBlow(off), mob, pet.Strength));
         if (mob.IsAlive && pet.InHand(off) is { Proc: { } proc } weapon && pet.Level >= proc.Level && _rng.NextSingle() < ProcChance(75, weapon.WeaponDelay)) PetProc(pet, proc.SpellId, mob);
         if (mob.IsAlive && pet.Shown.FirstOrDefault(e => e.ProcSpell > 0) is { } gift && Roll(PetProcPercent)) PetProc(pet, gift.ProcSpell, mob);
@@ -384,7 +384,7 @@ public sealed partial class CombatEngine
     {
         if (ClassAttackOf(pet.Profile.Class, pet.Level) is not { } attack) return;
         pet.ClassAttackIn = attack.Wait;
-        if (!PetHits(pet, mob)) return;
+        if (!PetHits(pet, mob, off: false)) return;
         var (min, max) = ClassAttackDamage(attack, pet.Level, pet.Skill(1), pet.DamageMin);
         if (attack.Name == "backstabs" && !IsBehind(mob, pet)) (min, max) = (pet.DamageMin, pet.DamageMax);
         StrikeByPet(pet, mob, CreatureBlow(pet.Level, min, max, mob, pet.Strength));

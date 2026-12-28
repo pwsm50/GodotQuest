@@ -760,7 +760,11 @@ public sealed partial class CombatEngine
 
     private bool IsImmuneToMelee(CombatMob mob, EquipSlot hand = EquipSlot.MainHand)
         => mob.Profile.Has(MobSpecial.MeleeImmune) || mob.IsShielded
-           || mob.Profile.Has(MobSpecial.MagicWeaponOnly) && !IsMagicalIn(hand);
+           || mob.Profile.Has(MobSpecial.MagicWeaponOnly) && !IsMagicalIn(hand)
+           || mob.Profile.Has(MobSpecial.BaneOnly) && !IsBaneOf(_player.GetEquippedItem(hand), mob);
+
+    /// <summary>Bosses such as Emperor Ssraeshza feel only a weapon made against their kind. Spells hurt them all the same.</summary>
+    private static bool IsBaneOf(ItemDef? weapon, CombatMob mob) => weapon is { Bane.Amount: > 0 } && IsBane(weapon, mob);
 
     /// <summary>Takes the parts a mob is immune to out of an effect. False when nothing is left.</summary>
     private bool TrimForImmunity(CombatMob mob, ActiveEffect effect, bool tells = true)

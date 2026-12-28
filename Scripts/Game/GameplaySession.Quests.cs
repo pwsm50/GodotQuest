@@ -46,7 +46,9 @@ public partial class GameplaySession
         var speakers = Content.Zone.Dialogs.Select(d => d.Speaker).Where(s => s != 0).ToHashSet();
         // The spawn rules and the rules of the old bosses already do what these scripts would do on a death or in a fight.
         // Away from home a script's places and helpers do not exist, so there it only talks and trades.
-        bool OnlyTalks(SpawnedNpc npc) => npc.Def.HomeZone is { } home && home != _world.ZoneCode || RaidMobs.Find(npc.Def.NpcTypeId) != null || raised.Contains(npc.Def.NpcTypeId);
+        // Nagafen and Vox send away whoever is too strong, and that only their scripts know.
+        bool OnlyTalks(SpawnedNpc npc, string happening) => npc.Def.HomeZone is { } home && home != _world.ZoneCode || raised.Contains(npc.Def.NpcTypeId)
+            || RaidMobs.Find(npc.Def.NpcTypeId) is { } boss && !(boss.PicksFights && happening is ("spawn" or "enter" or "combat" or "timer"));
         bool Ignored(SpawnedNpc npc) => DataZone(npc.Def) == _world.ZoneCode && speakers.Contains(npc.Def.NpcTypeId);
         Quests = new QuestEngine(_questWorld) { OnlyTalks = OnlyTalks, Ignored = Ignored };
         _questTrial = new QuestEngine(_questStage, rehearses: true) { OnlyTalks = OnlyTalks, Ignored = Ignored };

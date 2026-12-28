@@ -17,7 +17,8 @@ internal sealed class Life(SpawnedNpc npc, int type, int id)
     /// <summary>Items a script took from the player and has not used up.</summary>
     public List<int> Kept { get; } = [];
     public (float X1, float X2, float Y1, float Y2, float Z1, float Z2)? Watch { get; set; }
-    public bool Inside { get; set; }
+    /// <summary>The players who stand in the place it watches, by their numbers on a server and as 0 in a private world.</summary>
+    public HashSet<int> Inside { get; } = [];
     public bool WatchHears { get; set; }
     public int NextHp { get; set; }
     public bool Fought { get; set; }
@@ -61,8 +62,8 @@ internal sealed partial class QuestEngine
     internal QuestWorld World { get; }
     /// <summary>A rehearsal changes nothing: no timers, no signals, no creatures.</summary>
     internal bool Rehearses { get; }
-    /// <summary>Scripts whose creature the game already handles by its own rules hear only talk and trades.</summary>
-    internal Func<SpawnedNpc, bool>? OnlyTalks { get; set; }
+    /// <summary>Scripts whose creature the game already handles by its own rules hear only talk and trades. Asked for each thing that happens.</summary>
+    internal Func<SpawnedNpc, string, bool>? OnlyTalks { get; set; }
     /// <summary>Creatures that no script may touch.</summary>
     internal Func<SpawnedNpc, bool>? Ignored { get; set; }
     internal int Errors { get; private set; }
@@ -116,7 +117,7 @@ internal sealed partial class QuestEngine
     {
         if (_registered.TryGetValue((happening, life.Type), out var calls) || _registered.TryGetValue((happening, -1), out calls))
             foreach (var call in calls.Values.ToList()) yield return call;
-        if (life.Script == null || OnlyTalks?.Invoke(life.Npc) == true && happening is not ("say" or "trade")) yield break;
+        if (life.Script == null || happening is not ("say" or "trade") && OnlyTalks?.Invoke(life.Npc, happening) == true) yield break;
         if (Load(life.Script, life.Script + ":" + life.Type)?.Get("event_" + happening) is { Type: DataType.Function } own) yield return own;
     }
 
@@ -303,12 +304,20 @@ internal sealed partial class QuestEngine
             var player = World.PlayerPlace;
             if (life.Watch is { } w)
             {
-                bool inside = World.PlayerAlive && player.X >= w.X1 && player.X <= w.X2 && player.Y >= w.Y1 && player.Y <= w.Y2 && player.Z >= w.Z1 && player.Z <= w.Z2;
-                if (inside != life.Inside)
+                // Each player who comes in is met, not only the nearest one.
+                IReadOnlyList<int> players = World.Players;
+                if (World.IsShared) life.Inside.RemoveWhere(who => !players.Contains(who));
+                foreach (int who in World.IsShared ? players : [0])
                 {
-                    life.Inside = inside;
-                    Fire(npc, inside ? "enter" : "exit");
+                    if (life.Gone || !npc.IsAlive || life.Watch == null) break;
+                    World.As(who, () =>
+                    {
+                        var at = World.PlayerPlace;
+                        bool inside = World.PlayerAlive && at.X >= w.X1 && at.X <= w.X2 && at.Y >= w.Y1 && at.Y <= w.Y2 && at.Z >= w.Z1 && at.Z <= w.Z2;
+                        return (inside ? life.Inside.Add(who) : life.Inside.Remove(who)) && Fire(npc, inside ? "enter" : "exit");
+                    });
                 }
+                if (life.Gone || !npc.IsAlive) continue;
             }
             bool fights = World.Fighting(npc);
             if (fights != life.Fought)
@@ -346,7 +355,7 @@ internal sealed partial class QuestEngine
         Hears = true;
         FirePlayer("say", e => { e["message"] = words; e["language"] = World.Tongue; });
         Hears = false;
-        foreach (var life in _lives.Values.Where(l => l is { WatchHears: true, Inside: true, Gone: false }).ToList())
+        foreach (var life in _lives.Values.Where(l => l is { WatchHears: true, Gone: false } && l.Inside.Contains(World.Who)).ToList())
             Fire(life.Npc, "proximity_say", e => { e["message"] = words; e["language"] = World.Tongue; });
     }
 
