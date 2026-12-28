@@ -28,6 +28,7 @@ Code: `GameplaySession.Pursuit.cs` (chasing, guards, going home), `CombatEngine.
 - A fall speeds up at 24 m/s² to at most 30 m/s, reached after about 19 m (`PlayerController.MaxFallSpeed`). Creatures that drop after the player have the same limit. The number is set by feel, and there was no limit before 2026-12-27.
 - The falling clip (`l05`) repeats. In many races it ends with a tenth of a second of standing still, which `NearMobTemplate.EvenLoop` removes when the model loads.
 - The falling pose only starts 2 m below the highest point of the drop, so jumps, stairs and slopes never show it.
+- What a landing costs is in [survival](survival.md#falling).
 - The body moves in 60 physics steps a second, and the screen refreshes at another rate. `PlayerController.VisualPosition` is the place between the last two steps. The model, the camera and the target ring use it, and anything else drawn at the player should too. Rules use `GlobalPosition`.
 - The camera trails behind by a distance that must not depend on the length of a frame. Otherwise the character shakes on screen (`CameraRig._Process`).
 

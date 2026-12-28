@@ -487,7 +487,11 @@ public abstract partial class CampCheckApp
     private IEnumerable<string> BeginParts(WorldSession world, CharacterSave? save)
     {
         if (save != null) foreach (string part in save.RestoreParts(world)) yield return part;
-        else world.Gameplay!.GiveStartingNote();
+        else
+        {
+            world.Gameplay!.GiveStartingNote();
+            world.Gameplay!.GiveStartingMeals();
+        }
         yield return "place";
         _save = save ?? new CharacterSave { World = _online?.World ?? "" };
         if (_online != null) world.Gameplay!.GoOnline(_online);

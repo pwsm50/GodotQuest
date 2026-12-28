@@ -364,6 +364,24 @@ public partial class Hud : CanvasLayer
         _root.PivotOffset = Vector2.Zero;
     }
 
+    private ProgressBar? _breath;
+
+    /// <summary>What is left of the breath under water, from one to nothing. Null above it.</summary>
+    internal void SetBreath(float? left)
+    {
+        if (_breath == null)
+        {
+            if (left == null) return;
+            _breath = UiKit.Bar(new Color("5aa9e6"), 22, 360, out _, "Breath");
+            _breath.Name = "Breath";
+            _breath.MaxValue = 1;
+            _root.AddChild(_breath);
+            UiKit.Place(_breath, Control.LayoutPreset.CenterTop, -180, 170, 180, 192);
+        }
+        _breath.Visible = left != null;
+        if (left is { } part) _breath.Value = part;
+    }
+
     public void RefreshVitals()
     {
         _vitals?.Refresh();

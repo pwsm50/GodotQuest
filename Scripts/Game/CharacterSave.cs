@@ -81,6 +81,9 @@ public sealed class CharacterSave
     public int Mana { get; set; }
     public int Endurance { get; set; }
     public int Copper { get; set; }
+    /// <summary>Seconds until hunger and thirst, and below zero since they began. Missing in older saves.</summary>
+    public float? Food { get; set; }
+    public float? Drink { get; set; }
     public Dictionary<EquipSlot,string> Gear { get; set; } = new();
     /// <summary>Worn stacks of two or more, such as arrows. Missing in older saves.</summary>
     public Dictionary<EquipSlot,int>? GearCounts { get; set; }
@@ -135,6 +138,7 @@ public sealed class CharacterSave
         Mana = c.Mana;
         Endurance = c.Endurance;
         Copper = game.Combat.CoinsCopper;
+        (Food, Drink) = (c.Appetite.Food, c.Appetite.Drink);
         Effects = c.IsAlive ? c.ActiveEffects.Select(e=>e.Clone()).ToArray() : [];
         EffectTimer = c.EffectTimer;
         Pet = game.Combat.Pet is { IsAlive:true } pet ? pet : null;

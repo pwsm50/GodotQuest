@@ -37,7 +37,7 @@ The other Plane of Sky bosses follow [the chain of deaths](zone-populations.md#s
 
 ## Not in the game yet
 
-- Falling does no damage, so Gravity Flux only costs its own damage and time.
+- Landing after Gravity Flux hurts like any fall, see [survival](survival.md#falling).
 - The breath does the same damage at any distance.
 - WhirlBolt roots and burns but does not lift.
 

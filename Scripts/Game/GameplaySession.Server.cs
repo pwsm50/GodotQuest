@@ -104,7 +104,7 @@ public partial class GameplaySession
 
     internal static CharacterState Nobody() => new(Sketch("Nobody", RaceId.Human, ClassId.Warrior, GenderId.Male));
 
-    private static CharacterDraft Sketch(string name, RaceId race, ClassId cls, GenderId gender)
+    internal static CharacterDraft Sketch(string name, RaceId race, ClassId cls, GenderId gender)
     {
         var draft = new CharacterDraft { Name = name, Race = race, Class = cls, Gender = gender, Deity = CharacterCreationRules.GetAvailableDeities(race, cls)[0] };
         draft.SetBonus(StatId.Stamina, CharacterCreationRules.BonusAttributePoints);

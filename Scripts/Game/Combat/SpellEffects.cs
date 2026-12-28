@@ -53,8 +53,9 @@ internal static class SpellEffects
                 case 119: effect.ExtraHastePct = value; break;
                 case 15: effect.ManaPerTick += value; break;
                 case 12 when onPlayer: effect.IsInvisible = true; break;
-                // Seeing the invisible, breathing water and night vision show as a buff. The game has nothing they would change.
-                case 13 or 14 or 65 or 66 when onPlayer: break;
+                case 14 when onPlayer: effect.BreathesWater = true; break;
+                // Seeing the invisible and night vision show as a buff. The game has nothing they would change.
+                case 13 or 65 or 66 when onPlayer: break;
                 case 18 or 30 or 86 when !onPlayer: effect.IsLull = true; break;
                 case 20: effect.IsBlind = true; break;
                 case 22: effect.IsCharm = true; break;

@@ -20,8 +20,8 @@ What EverQuest had, what this game has, and what is left to build. Written 2026-
 | Mob combat | Classes, spells, fleeing, calling friends, raid bosses of every expansion | About 95 later bosses fight without their special parts; bards have no songs |
 | Player combat | Melee, spells, stacking, resists, fizzles, resting | No defensive skills, melee abilities do not grow, no ranged attacks |
 | Classes | 14 playable races, 15 classes, 2,148 class spells to level 65 | Pets have no body or orders; several class skills do nothing; no alternate advancement |
-| Death | Items stay on a corpse, experience debt, bind points, resurrection, consent | No falling damage or drowning |
-| Items | About 26,900 items, loot, merchants, effects, bags | No bank, no weight, few item rules enforced |
+| Death | Items stay on a corpse, experience debt, bind points, resurrection, consent, falls and drowning | Little |
+| Items | About 26,900 items, loot, merchants, effects, bags | No bank, few item rules enforced |
 | Quests and factions | 5,548 quest scripts and 508 factions through Planes of Power | Nobody has played the scripted battles; no planar flags |
 | Tradeskills | Crafting window, stations, kits, foraging and fishing | Not played on screen |
 | World feel | Day and night, weather, zone moods, water, lava, fire, zone music | No ambience; torches do not light the dark |
@@ -69,14 +69,14 @@ Do not "fix" these.
 | **Sneak and Hide.** They give a buff with no effect on creatures. | stand-in | M | Classic | None |
 | **Pick Pocket, Disarm, Evade.** The buttons exist and do nothing. [Tracking](reference/tracking.md) works. | missing | M | Classic | None |
 | **Feign Death.** It never fails and ends by itself after 12 seconds. | stand-in | S | Classic | None |
-| **Bind Wound, Sense Heading, Safe Fall, Begging, Sense and Disarm Traps, Make Poison, Alcohol Tolerance, Swimming.** Named as skills only. | missing | M | Classic | Falling, traps, tradeskills, air |
+| **Bind Wound, Sense Heading, Begging, Sense and Disarm Traps, Make Poison.** Named as skills only. | missing | M | Classic | Traps, tradeskills |
 | **Learning spells from scrolls.** Levels 1 to 20 are learned for free, and scrolls cannot be scribed. | stand-in | M | Classic | None |
 | **Reagents.** Spells do not use up their components. | missing | S | Classic | Reagents on merchants |
 | **Spell ranges.** Every spell reaches 40 m. | stand-in | S | Classic | None |
 | **Early spells.** Hand-written spells up to level 20 do not have EverQuest's numbers. See [class spells](reference/class-spells.md). | stand-in | M | Classic | None |
 | **16 early spells left out.** Bind Sight, Summon Corpse, Shrink and the like. See [class spells](reference/class-spells.md#not-in-the-game). | missing | M | Classic | None |
 | **Later spells left out.** Call of the Hero, Divine Intervention, Banishment, cures for curses, changes of anger, focus effects and others. Familiars give their effects without the creature. | missing | M | Kunark on | None |
-| **Spells without an effect.** See invisible, enduring breath, night vision and magic absorption. | missing | M | Classic | Air, darkness |
+| **Spells without an effect.** See invisible, night vision and magic absorption. | missing | M | Classic | Darkness |
 | **Buff limit.** Any number can be active. EverQuest allowed 15. | missing | S | Classic | Paul's taste |
 | **Specialization** of casting skills. | missing | S | Classic | Skill training |
 | **Group travel spells** take real players along, but not test players. | partial | S | Classic | None |
@@ -86,10 +86,6 @@ Do not "fix" these.
 | Gap | State | Size | From | Depends on |
 | --- | --- | --- | --- | --- |
 | **Summon Corpse, resurrection sickness.** See [experience and death](reference/experience-and-death.md). | missing | S | Classic | None |
-| **Falling damage.** It also weakens the Plane of Sky's Gravity Flux. | missing | S | Classic | None |
-| **Air and drowning.** | missing | S | Classic | None |
-| **Food, drink and alcohol.** They exist as items without use. | missing | M | Classic | None |
-| **Weight.** Items and coins weigh nothing, so strength and weight-reducing bags matter less. | missing | M | Classic | None |
 | **Camping out.** `/camp` is instant. EverQuest made you sit for 30 seconds. | stand-in | S | Classic | None |
 | **First-person view.** EverQuest's default view. The camera stops 3.2 m behind you. | missing | M | Classic | None |
 | **Autorun and `/follow`.** | missing | S | Classic | None |
@@ -191,8 +187,8 @@ Claude's proposal. Paul has not ranked it. Each step can be played when it is do
 
 1. **Finish what is running.** City guards, and a first evening on two computers.
 2. **Make classes work.** Pets with bodies and orders, charm, defensive skills, growing melee abilities, the class skills that do nothing.
-3. **Finish the combat basics.** Ranged attacks, disciplines, real numbers for early spells, missing spells, reagents, ranges, skill training, falling and drowning.
-4. **Build the economy.** Bank, item rules, weight, food, light.
+3. **Finish the combat basics.** Ranged attacks, disciplines, real numbers for early spells, missing spells, reagents, ranges, skill training.
+4. **Build the economy.** Bank, item rules, light.
 5. **Improve creatures and travel.** Pathfinding, traps, creature spells, sailing boats.
 6. **Play together.** Gear and pets of others, guilds, test players on a server.
 7. **The late game.** Alternate advancement, boss fights, planar flags, mounts, the Bazaar.
