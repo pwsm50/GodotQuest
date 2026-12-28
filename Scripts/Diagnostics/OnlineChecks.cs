@@ -1046,7 +1046,7 @@ internal static class OnlineChecks
         await Wait(.3);
         game.SelectTarget(pet);
         for (int i = 0; i < 4 && !aid.Contains((AidKind.PetSpell, blessing.Id)); i++) { game.Combat.TryUseAbility(blessing.Id); await Wait(blessing.CastTimeSeconds + 2); }
-        Check(aid.Contains((AidKind.PetSpell, blessing.Id)), "a spell on the friend's pet goes to the friend's game");
+        Check(aid.Contains((AidKind.PetSpell, blessing.Id)), "a spell on the friend's pet goes to the friend's game: " + string.Join(" | ", game.Chat.Texts.TakeLast(4)));
         game.SelectTarget(null);
         game.Character.SetAllAbilities(false);
         Pet(bones with { Health = 0 });

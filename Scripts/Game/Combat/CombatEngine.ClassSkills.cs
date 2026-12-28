@@ -152,6 +152,7 @@ public sealed partial class CombatEngine
             if (mob.Level < RemembersFrom || !InFightWith(mob)) continue;
             _doubtful.Add(mob);
         }
+        Dismount();
         LieDown();
         _feigned = true;
         _wakeIn = 0f;

@@ -140,7 +140,7 @@ Zones, travel, races, levels, spells, recipes, merchants, creatures, loot and qu
 | Expansion | Still missing | Size |
 | --- | --- | --- |
 | Kunark | The ships of the later zones are being built. Veksar has no creatures in any source | S |
-| Luclin | Mounts and player traders in the Bazaar are in progress. Beastlord creatures fight as shamans, and Vah Shir show no armor | L |
+| Luclin | Player traders in the Bazaar are in progress. Beastlord creatures fight as shamans, and Vah Shir show no armor | L |
 | Planes of Power | The Plane of War never opened and has no creatures | S |
 
 ## Paul's decisions
@@ -156,7 +156,7 @@ Made on 2026-12-27.
 
 ## Order to v1
 
-Being built now: the last pet spells, pathfinding, sailing ships, mounts, Bazaar traders, and test players on a server. What nobody has started follows in the order Claude proposes. Paul has not ranked it.
+Being built now: the last pet spells, pathfinding, sailing ships, Bazaar traders, and test players on a server. What nobody has started follows in the order Claude proposes. Paul has not ranked it.
 
 1. **Play it.** A first evening on two computers, then zones, raids, quests, crafting and epics on screen. Fix what breaks.
 2. **Skills and spells to learn.** Skills that start low and rise, training with guild masters, specialization, scribing scrolls, reagents.
