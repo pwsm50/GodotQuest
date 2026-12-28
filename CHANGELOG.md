@@ -6,6 +6,11 @@
 - One of Kelethin's three lifts left them standing below. That is fixed.
 - When you leave upward with a spell, creatures no longer walk up through the air after you.
 
+## Unreleased — Level in the target window
+
+- The target window shows the level of your target, in the color of how hard it is for you: green, light blue, blue, white, yellow or red.
+- On a server, a creature whose level a quest changes now has the new level in every player's game.
+
 ## Unreleased — Aviaks run again
 
 - Aviaks no longer jump on the spot, arms in the air, while they move slowly. Their model has no walk, so they now run slower.
