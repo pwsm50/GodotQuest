@@ -45,12 +45,15 @@ internal sealed partial class ZoneSky
 
         _env.VolumetricFogEnabled = chosen.LitAir;
         // Thin enough that the air itself hides nothing. The fog of the zone does that.
-        _env.VolumetricFogDensity = .006f;
+        _env.VolumetricFogDensity = .004f;
         _env.VolumetricFogAlbedo = Colors.White;
         _env.VolumetricFogAnisotropy = .55f;
         _env.VolumetricFogLength = 90f;
         _env.VolumetricFogAmbientInject = 0f;
-        _env.VolumetricFogSkyAffect = 0f;
+        // The sky too, or everything far away would stand out from it in the color of the air.
+        _env.VolumetricFogSkyAffect = 1f;
+        // The sun and the moon light all of the air at once, a fire only a little of it.
+        _sun.LightVolumetricFogEnergy = .3f;
 
         _env.AdjustmentEnabled = chosen.RichColors;
         _env.AdjustmentContrast = 1.04f;
