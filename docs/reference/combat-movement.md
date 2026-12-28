@@ -92,6 +92,13 @@ Code: `CombatEngine.Recovery.cs`, for the player and test players alike. Also fr
 
 Trolls recover twice the health. Meditating trains the skill. Nobody casts or sings sitting down. Attacking makes the player stand up. Every blow hits someone who sits, and for full damage.
 
+**Sitting draws creatures** (`CombatEngine.Party.cs`, `TryAggro` in `GameplaySession.Pursuit.cs`):
+
+- Creatures notice someone who sits from farther away: twice as far for the undead and raid bosses, a quarter farther for the rest. Players on [Project 1999](https://project1999.com/forums/showthread.php?p=1340789) say that the difference is small except with those two and there about double. The quarter is an estimate.
+- Creatures far below your level, who usually leave you alone, attack when you sit near them ([wiki](https://wiki.project1999.com/Aggro)).
+- In a fight a creature hates whoever sits 35% more. That is forgotten the moment they stand. The number is remembered from the TAKP server and was not looked up again.
+- It holds for test players too. Riders do not count as sitting. On a server each game decides who notices its own player, and the server, which hears from every step whether somebody sits, decides whom a creature hates most.
+
 ## Particle sheets
 
 Extracted spell textures are stored upside down and are flipped on load. Sheets are square grids of 4 or 16 frames. The frame count comes from the majority of `spellsnew.edd` entries that use the texture.

@@ -1,5 +1,17 @@
 # EverQuest changelog
 
+## Unreleased — Lying unconscious, and the danger of sitting down
+
+- At 0 health you fall unconscious instead of dying. You are dead below -10. Until then a heal or a bandage saves you, and left alone you slowly recover.
+- Creatures notice you from farther away while you sit, the undead and raid bosses from twice as far. Weak creatures that usually leave you alone attack too. In a fight a creature hates whoever sits a third more, until they stand.
+- Players and server have to update together.
+- See [unconscious](docs/reference/experience-and-death.md#unconscious) and [resting](docs/reference/combat-movement.md#rest).
+
+## Unreleased — Spells on pets, and wormholes after a death
+
+- A helpful spell on somebody's pet needs the pet in reach, not its owner. Before, a pet that fought far from its owner could not be healed by somebody beside it.
+- Somebody else's wormhole no longer takes you along when you die just before it opens. You wake up at your bind point.
+
 ## Unreleased — Shielding, and alternate abilities that did nothing
 
 - Warriors from level 30 can type `/shield` to take half of the blows meant for the targeted player.

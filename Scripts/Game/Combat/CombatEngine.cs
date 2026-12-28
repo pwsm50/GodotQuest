@@ -403,7 +403,7 @@ public sealed partial class CombatEngine
         if ((WhyNoSpell(ability, target ?? Target) ?? WhyNoStrike(ability, target ?? Target) ?? WhyNoReagents(ability)) is { } hindrance) { Message?.Invoke(hindrance); return false; }
         if (ability.LendsGoodwill && FriendTarget?.Invoke(ability.IsSong ? 100f : 200f) is { } unfriendly) { Message?.Invoke(unfriendly); return false; }
         if (ability.TargetType != AbilityTarget.SingleAlly || ally is not { _player.IsAlive: true }) ally = null;
-        else if (DistanceTo(ally) is var far && far > ReachOf(ability) && far > Farther(ability, ReachOf(ability))) { Message?.Invoke("Your target is too far away."); return false; }
+        else if (DistanceToHelped(ally) is var far && far > ReachOf(ability) && far > Farther(ability, ReachOf(ability))) { Message?.Invoke("Your target is too far away."); return false; }
         else if (ally != this && !(AllyPet && ally == AllyTarget) && Overpowers(ability, ally._player.Level)) { Message?.Invoke("Your spell is too powerful for your intended target."); return false; }
 
         if (GetCooldownRemaining(ability.Id) > 0f)
@@ -1167,7 +1167,7 @@ public sealed partial class CombatEngine
     internal void GiveLife()
     {
         if (!_player.IsAlive) return;
-        _player.TakeDamage(_player.Hp);
+        _player.Die();
         if (!_player.IsAlive) OnCharacterDied();
     }
 
@@ -1175,6 +1175,7 @@ public sealed partial class CombatEngine
     {
         if (_deathHandled) return;
         _deathHandled = true;
+        _out = false;
         _player.ClearEffects();
         StopAutoAttack();
         _casting = null;
@@ -1268,11 +1269,12 @@ public sealed partial class CombatEngine
         }
         foreach (string asleep in _player.ActiveEffects.Where(e => e.IsMez).Select(e => e.Id).ToList()) _player.RemoveEffect(asleep);
         damage = Spare(mob, damage);
-        CombatText?.Invoke(null,"Damage",-Math.Min(_player.Hp,damage));
+        CombatText?.Invoke(null,"Damage",-Math.Min(_player.TrueHp - CharacterState.LeastHp + 1, damage));
         bool died = _player.TakeDamage(damage);
         DamageReceived?.Invoke(mob, damage);
         if (died) { OnCharacterDied(); return; }
         TryDeathSave();
+        WatchConsciousness();
         OnPlayerDamagedDuringCast();
     }
 
@@ -1446,6 +1448,7 @@ public sealed partial class CombatEngine
         }
 
         TickRecovery(dt);
+        WatchConsciousness();
         WatchFrenzy();
         WatchDiscipline();
 

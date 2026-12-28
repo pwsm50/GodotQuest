@@ -186,7 +186,8 @@ public sealed class CharacterSave
         CaptureLearned(c);
         Xp = c.Experience;
         XpDebt = c.ExperienceDebt;
-        Hp = c.Hp;
+        // Nobody wakes up whole by leaving, so somebody unconscious keeps a last point. Zero stands for the dead.
+        Hp = c.IsUnconscious ? 1 : c.Hp;
         Mana = c.Mana;
         Endurance = c.Endurance;
         Copper = game.Combat.CoinsCopper;

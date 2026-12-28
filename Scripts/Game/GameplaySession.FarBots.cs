@@ -64,7 +64,7 @@ public partial class GameplaySession
     private PlayerMove MoveOf(TestPlayer bot)
     {
         var at = At(bot.Actor);
-        var state = !bot.Up ? AvatarAnimState.Death : bot.Actor.Swimming ? AvatarAnimState.Swim : bot.Engine.PlayerSitting ? AvatarAnimState.Sit : AvatarAnimState.Idle;
+        var state = !bot.Up || bot.State.IsUnconscious ? AvatarAnimState.Death : bot.Actor.Swimming ? AvatarAnimState.Swim : bot.Engine.PlayerSitting ? AvatarAnimState.Sit : AvatarAnimState.Idle;
         return WithDeck(new PlayerMove(Clock, at.X, at.Y, at.Z, bot.Actor.Yaw, (byte)state, (byte)Math.Clamp(100 * bot.State.Hp / Math.Max(1, bot.State.MaxHp), bot.Up ? 1 : 0, 100), Spell: CastIdOf(bot.Engine), Veiled: bot.State.IsInvisible || bot.Engine.IsHidden), bot.Actor);
     }
 

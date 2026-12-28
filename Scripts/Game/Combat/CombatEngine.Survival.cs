@@ -66,7 +66,7 @@ public sealed partial class CombatEngine
 
     private void Suffer(int damage, string text)
     {
-        CombatText?.Invoke(null, "Damage", -Math.Min(_player.Hp, damage));
+        CombatText?.Invoke(null, "Damage", -Math.Min(_player.TrueHp - CharacterState.LeastHp + 1, damage));
         Message?.Invoke(text);
         if (_player.TakeDamage(damage)) OnCharacterDied();
         else OnPlayerDamagedDuringCast();

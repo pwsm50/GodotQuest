@@ -306,7 +306,7 @@ public sealed partial class CombatEngine
                 case 0 or 79:
                     if (value > 0 && by != null) by.Caster.HealFriend(this, by.Ability, by.Scaled(value + value * by.Caster.Focus(MoreHealing, by.Ability) / 100));
                     else if (value > 0) ApplyHealing(value);
-                    else if (value < 0) { CombatText?.Invoke(null, "Damage", -Math.Min(_player.Hp, -value)); _player.TakeDamage(-value); }
+                    else if (value < 0) { CombatText?.Invoke(null, "Damage", -Math.Min(_player.TrueHp - CharacterState.LeastHp + 1, -value)); _player.TakeDamage(-value); }
                     break;
                 case HealShare:
                     int share = Math.Min(fx.Max, _player.MaxHp * fx.Base / 100);

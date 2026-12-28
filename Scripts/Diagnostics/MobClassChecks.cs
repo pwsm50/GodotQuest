@@ -25,9 +25,41 @@ internal static class MobClassChecks
         Fighting();
         Defending();
         Resting();
+        Sitting();
         foreach (string error in CombatEngine.CombatSelfCheck()) Check(false, "combat self-check: " + error);
         GD.Print($"MOBCLASS rules: {_failures} failures");
         return _failures == 0;
+    }
+
+    /// <summary>Two people fight one creature, and one of them sits down.</summary>
+    private static void Sitting()
+    {
+        CombatEngine first = Engine(Player(ClassId.Cleric, 50)), tank = new(Player(ClassId.Warrior, 50), first);
+        CombatMob mob = Custom(first, ClassId.Warrior, 50);
+        mob.Hp = mob.MaxHp = 100_000;
+        foreach (var who in new[] { first, tank }) who.SetPlayerPosition(mob.X + 1, mob.Y, mob.Z);
+        tank.Anger(mob, 1000);
+        first.Anger(mob, 850);
+        CombatEngine Holder() => mob.Holder ?? first;
+        CombatEngine.WeighSitters(mob, Holder());
+        bool before = mob.Holder == tank;
+        first.PlayerSitting = true;
+        CombatEngine.WeighSitters(mob, Holder());
+        Check(before && mob.Holder == null, "a creature turns to a healer who sits down with nearly as much hate");
+        first.PlayerSitting = false;
+        tank.Anger(mob, 1);
+        Check(mob.Holder == tank && Math.Abs(mob.Threat[first] - 850) < 1, "and back at the next blow once the healer stands, because sitting leaves no hate behind");
+        first.SetPlayerPosition(mob.X + 30, mob.Y, mob.Z);
+        first.PlayerSitting = true;
+        CombatEngine.WeighSitters(mob, Holder());
+        Check(mob.Holder == tank, "from far away the same hate is not enough");
+        first.Anger(mob, 200);
+        Check(mob.Holder == null, "but a little more is");
+        mob.Threat[first] = 100;
+        tank.PlayerSitting = false;
+        mob.Holder = tank;
+        CombatEngine.WeighSitters(mob, tank);
+        Check(mob.Holder == tank, "whoever has done little can rest in peace");
     }
 
     private static void Data()
@@ -549,8 +581,42 @@ internal static class MobClassChecks
         game.Combat.DismissMob(lord);
         game.TickForTest(8, 80);
         Leaving(game, world);
+        Noticing(game, world);
         GD.Print($"MOBCLASS {world.ZoneCode}: {_failures} failures");
         return _failures == 0;
+    }
+
+    /// <summary>Who sits is noticed by weaker creatures too, and from farther away.</summary>
+    private static void Noticing(GameplaySession game, WorldSession world)
+    {
+        var player = world.Player!;
+        var home = player.GlobalPosition;
+        int level = game.Character.Level;
+        game.Character.SetLevel(40);
+        bool Attacks(int mobLevel, float meters, bool sits)
+        {
+            SpawnedNpc npc = game.SpawnForTest(new NpcDef
+            {
+                Id = "mobclass_" + Guid.NewGuid().ToString("N"), Name = "a test watcher", Kind = NpcKind.Mob, IsAttackable = true, ModelCode = "hum", Level = mobLevel, HeightFeet = 6, AggroRangeMeters = 10,
+                MaxHp = 1000, DamageMin = 1, DamageMax = 2, AttackDelaySeconds = 2, RespawnSeconds = float.PositiveInfinity,
+                OffsetX = home.X + meters - game.Content.OriginX, OffsetZ = home.Z - game.Content.OriginZ, GroundHintY = home.Y,
+            });
+            CombatMob mob = game.MobOf(npc)!;
+            mob.AttacksOnSight = true;
+            player.TeleportTo(home);
+            player.SetSitting(sits);
+            for (int i = 0; i < 5 && !mob.Aggroed; i++) game.TickForTest(.1f, 1);
+            bool attacks = mob.Aggroed;
+            player.SetSitting(false);
+            game.Combat.DismissMob(mob);
+            game.TickForTest(.2f, 2);
+            return attacks;
+        }
+        Check(!Attacks(20, 5, false) && Attacks(20, 5, true), "a creature far below the player's level leaves them alone until they sit");
+        Check(Attacks(40, 9, false) && !Attacks(40, 11.5f, false) && Attacks(40, 11.5f, true), "an equal one notices whoever sits from farther away");
+        Check(!Attacks(40, 14, true), "but not from everywhere");
+        game.Character.SetLevel(level);
+        player.TeleportTo(home);
     }
 
     /// <summary>A creature gates out of a fight in the world, comes back, heals and hides.</summary>

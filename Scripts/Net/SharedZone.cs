@@ -182,7 +182,9 @@ internal sealed partial class SharedZone : IZoneEar
     internal void Move(ushort id, PlayerMove at)
     {
         _aboard[id] = at.Boat;
-        if (_game.Fighters.TryGetValue(id, out var fighter)) _game.MoveFighter(fighter, new Vector3(at.X, at.Y, at.Z));
+        if (!_game.Fighters.TryGetValue(id, out var fighter)) return;
+        fighter.Engine.PlayerSitting = at.State == (byte)AvatarAnimState.Sit;
+        _game.MoveFighter(fighter, new Vector3(at.X, at.Y, at.Z));
     }
 
     /// <summary>Their pet, so that creatures can go for it. Servants only strike, and nothing strikes back at them.</summary>

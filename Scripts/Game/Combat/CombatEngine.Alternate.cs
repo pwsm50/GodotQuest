@@ -197,7 +197,7 @@ public sealed partial class CombatEngine
                 if (_castAlly == null || _castAlly == this) return true;
                 HealFriend(_castAlly, ability, _player.Hp);
                 Message?.Invoke("You give your life for another.");
-                _player.TakeDamage(_player.Hp);
+                _player.Die();
                 OnCharacterDied();
                 return true;
             case Escape or FadingMemories:

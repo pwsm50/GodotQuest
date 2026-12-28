@@ -27,7 +27,7 @@ public partial class GameplaySession
 
         internal void Tell(CharacterState who, Action<Action<BinaryWriter>> send)
         {
-            var now = (who.Hp, who.MaxHp, who.Mana, who.MaxMana, who.Endurance, who.MaxEndurance);
+            var now = (Hp: who.TrueHp, who.MaxHp, who.Mana, who.MaxMana, who.Endurance, who.MaxEndurance);
             var on = who.ActiveEffects.Where(e => !e.IsWorn).Take(MostShown).ToList();
             // Renewing an effect moves its end, and waiting does not.
             string effects = string.Join('|', on.Select(e => $"{e.Id} {(e.DurationSeconds > 0f ? (int)((Clock / 1000.0 + e.RemainingSeconds) / 6) : 0)}"));
@@ -186,8 +186,8 @@ public partial class GameplaySession
             var person = PersonOf(id, peer.Look);
             foreach (var effect in person.ActiveEffects) if (effect.DurationSeconds > 0f) effect.RemainingSeconds = Math.Max(.1f, effect.RemainingSeconds - dt);
             // Those who are not in the group are known only by how much of their health is left.
-            if (!Parties.Allied(person)) person.Mirror(peer.Actor.CurrentHp * person.MaxHp / 100, person.MaxHp, person.Mana, person.MaxMana);
-            else if (peer.Actor.CurrentHp <= 0 && person.IsAlive) person.Mirror(0, person.MaxHp, 0, person.MaxMana);
+            if (!Parties.Allied(person)) person.Mirror(peer.Actor.CurrentHp <= 0 ? int.MinValue : peer.Actor.CurrentHp * person.MaxHp / 100, person.MaxHp, person.Mana, person.MaxMana);
+            else if (peer.Actor.CurrentHp <= 0 && person.IsAlive) person.Mirror(int.MinValue, person.MaxHp, 0, person.MaxMana);
         }
         if ((_vitalsIn -= dt) > 0f) return;
         _vitalsIn = VitalsSeconds;

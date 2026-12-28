@@ -685,6 +685,7 @@ public partial class GameplaySession : Node
         TargetingSelf = self;
         CombatEngine? master = MasterOf(npc);
         Combat.AllyPet = master != null;
+        Combat.AllyPetPlace = master != null ? () => (npc!.WorldX, npc.WorldY, npc.WorldZ) : null;
         Combat.AllyTarget = master ?? _bots.FirstOrDefault(b => b.Actor == npc)?.Engine ?? (PersonAt(npc) is { } person ? FriendOf(person) : null);
         if (Actors != null) Actors.SetTarget(npc, self ? _world.Player : null);
         if (npc != null && npc.Def.IsAttackable && MobAt(npc) is { IsAlive: true } mob)
@@ -1228,6 +1229,7 @@ public partial class GameplaySession : Node
     private void ToggleSit()
     {
         if (_world.Player == null || !Character.IsAlive) return;
+        if (Character.IsUnconscious) { ShowMessage("You are unconscious."); return; }
         if (Combat.IsLying) { Combat.StopFeigning(); ShowMessage("You stand up."); return; }
         if (Character.Mount != null) { ShowMessage(InTheSaddle); return; }
         bool sit = !_world.Player.IsSitting;
