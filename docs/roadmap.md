@@ -72,8 +72,6 @@ Do not "fix" these.
 | **Bind Wound, Sense Heading, Begging, Sense and Disarm Traps, Make Poison.** Named as skills only. | missing | M | Classic | Traps, tradeskills |
 | **Learning spells from scrolls.** Levels 1 to 20 are learned for free, and scrolls cannot be scribed. | stand-in | M | Classic | None |
 | **Reagents.** Spells do not use up their components. | missing | S | Classic | Reagents on merchants |
-| **Spell ranges.** Every spell reaches 40 m. | stand-in | S | Classic | None |
-| **Early spells.** Hand-written spells up to level 20 do not have EverQuest's numbers. See [class spells](reference/class-spells.md). | stand-in | M | Classic | None |
 | **16 early spells left out.** Bind Sight, Summon Corpse, Shrink and the like. See [class spells](reference/class-spells.md#not-in-the-game). | missing | M | Classic | None |
 | **Later spells left out.** Call of the Hero, Divine Intervention, Banishment, cures for curses, changes of anger, focus effects and others. Familiars give their effects without the creature. | missing | M | Kunark on | None |
 | **Spells without an effect.** See invisible, night vision and magic absorption. | missing | M | Classic | Darkness |
@@ -150,7 +148,6 @@ Done: the headless server, accounts, the server list, shared creatures, doors, c
 | **Other players' pets.** Only their owner sees them fight. | missing | M | Pet body |
 | **Test players on a server.** They only work in the private world. | missing | L | None |
 | **More than one raid at a time.** | missing | S | None |
-| **Guilds.** `/gu` is local chat only. | missing | M | None |
 | **Friends, ignore, away, looking for group and zone chat.** | missing | S | None |
 | **Duels and player killing** through the Priest of Discord. | missing | M | None |
 | **Languages.** Everyone understands everything. | missing | S | None |
@@ -183,7 +180,7 @@ Claude's proposal. Paul has not ranked it. Each step can be played when it is do
 
 1. **Finish what is running.** City guards, and a first evening on two computers.
 2. **Make classes work.** Pets with bodies and orders, charm, defensive skills, growing melee abilities, the class skills that do nothing.
-3. **Finish the combat basics.** Ranged attacks, disciplines, real numbers for early spells, missing spells, reagents, ranges, skill training.
+3. **Finish the combat basics.** Ranged attacks, disciplines, missing spells, reagents, skill training.
 4. **Build the economy.** Item rules, light.
 5. **Improve creatures and travel.** Pathfinding, traps, creature spells, sailing boats.
 6. **Play together.** Gear and pets of others, guilds, test players on a server.

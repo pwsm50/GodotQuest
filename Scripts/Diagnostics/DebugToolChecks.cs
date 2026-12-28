@@ -46,7 +46,7 @@ internal static class DebugToolChecks
         Check(!c.AllAbilities,"all abilities need debug mode");
         game.Escape.SetDebugEnabled(true);
         await Frames();
-        Check(!c.AllAbilities && !c.KnowsAbility("wizard_ice_bolt"),"debug mode alone keeps the normal limits");
+        Check(!c.AllAbilities && !c.KnowsAbility("wizard_frost_bolt"),"debug mode alone keeps the normal limits");
         if(OS.GetEnvironment("CAMP_CHECK_PLACEHOLDERS_ONLY")=="1")
         {
             var player=world.Player!;
@@ -92,6 +92,7 @@ internal static class DebugToolChecks
             (mob.X,mob.Y,mob.Z,mob.Hp)=(at.X,at.Y,at.Z,mob.MaxHp);
             // Every spell starts afresh, and what only works on some creatures is left to CAMP_CHECK_COMBAT_ONLY.
             mob.Effects.Clear();
+            combat.StopSong();
             c.ClearEffects();
             if(!CombatEngine.Suits(a,mob)) continue;
             if(a.TargetType==AbilityTarget.Pet) { combat.TryUseAbility("necromancer_cavorting_bones"); combat.Tick(10f); }
@@ -131,17 +132,17 @@ internal static class DebugToolChecks
         game.TickForTest(.5f,5);
         game.Sheet.Close();
         var bars=game.ActionBar.Snapshot();
-        bars[0].Slots[11]="wizard_ice_bolt";
+        bars[0].Slots[11]="wizard_frost_bolt";
         bars[0].Scale=1.2f;
         game.ActionBar.Restore(bars,[]);
         combat.StopSong();
-        while(combat.GetCooldownRemaining("wizard_ice_bolt")>0) combat.Tick(.1f);
+        while(combat.GetCooldownRemaining("wizard_frost_bolt")>0) combat.Tick(.1f);
         (mob.X,mob.Y,mob.Z,mob.Hp)=(world.Player!.GlobalPosition.X,world.Player.GlobalPosition.Y,world.Player.GlobalPosition.Z,mob.MaxHp);
-        Check(combat.TryUseAbility("wizard_ice_bolt",mob),"cast from another class");
+        Check(combat.TryUseAbility("wizard_frost_bolt",mob),"cast from another class");
 
         var save=new CharacterSave();
         save.Capture(world);
-        Check(save.DebugAbilities && save.Hotbars[0].Slots[11]=="wizard_ice_bolt" && save.OtherHotbars[0].Slots[11]!="wizard_ice_bolt" && save.Abilities.Count==c.KnownAbilitySources.Count,"the save keeps the normal set apart");
+        Check(save.DebugAbilities && save.Hotbars[0].Slots[11]=="wizard_frost_bolt" && save.OtherHotbars[0].Slots[11]!="wizard_frost_bolt" && save.Abilities.Count==c.KnownAbilitySources.Count,"the save keeps the normal set apart");
         save=JsonSerializer.Deserialize<CharacterSave>(JsonSerializer.Serialize(save))!;
         var warrior=save.Draft.Clone();
         var bard=save.Draft.Clone();
@@ -149,13 +150,13 @@ internal static class DebugToolChecks
         bard.Deity=CharacterCreationRules.GetAvailableDeities(bard.Race,bard.Class).FirstOrDefault();
         bard.FaceIndex=CharacterCreationRules.GetFaces(bard.Race)[0];
         save.ApplyDebugDraft(bard);
-        Check(save.Hotbars[0].Slots[11]=="wizard_ice_bolt" && save.OtherHotbars.Length==0 && save.ClassLoadouts[ClassId.Warrior].Hotbars[0].Slots[11]!="wizard_ice_bolt","changing class carries the debug set along");
+        Check(save.Hotbars[0].Slots[11]=="wizard_frost_bolt" && save.OtherHotbars.Length==0 && save.ClassLoadouts[ClassId.Warrior].Hotbars[0].Slots[11]!="wizard_frost_bolt","changing class carries the debug set along");
         save.ApplyDebugDraft(warrior);
         save.Restore(world);
         await Frames();
-        Check(c.AllAbilities && game.ActionBar.Snapshot()[0].Slots[11]=="wizard_ice_bolt","a reload keeps it on");
+        Check(c.AllAbilities && game.ActionBar.Snapshot()[0].Slots[11]=="wizard_frost_bolt","a reload keeps it on");
         Check(combat.IsMelodyEnabled || combat.ToggleMelody(),"the Melody survives the reload");
-        c.AddEffect(new ActiveEffect { Id="shaman_agility",Name="Agility",DurationSeconds=60,RemainingSeconds=60 });
+        c.AddEffect(new ActiveEffect { Id="shaman_feet_like_cat",Name="Feet like Cat",DurationSeconds=60,RemainingSeconds=60 });
 
         game.Escape.SetDebugEnabled(false);
         await Frames();
@@ -163,10 +164,10 @@ internal static class DebugToolChecks
         Check(Math.Abs(game.ActionBar.Snapshot()[0].Scale-1.2f)<.01f,"a resized hotbar stays resized");
         Check(State()==before,"level, experience, skills, abilities and gear are unchanged");
         Check(combat.Pet==null && !combat.IsMelodyEnabled && c.ActiveEffects.All(e=>AbilityDatabase.ForEffect(e.Id) is not {} a || e.IsDebuff || c.HasLearned(a.Id)),"borrowed pets, songs and buffs end");
-        Check(!combat.TryUseAbility("wizard_ice_bolt",mob) && AbilityDatabase.All.Count(c.CanUse)==c.KnownAbilitySources.Count,"only learned abilities work again");
+        Check(!combat.TryUseAbility("wizard_frost_bolt",mob) && AbilityDatabase.All.Count(c.CanUse)==c.KnownAbilitySources.Count,"only learned abilities work again");
         game.Escape.SetDebugEnabled(true);
         game.SetAllAbilities(true);
-        Check(game.ActionBar.Snapshot()[0].Slots[11]=="wizard_ice_bolt","turning it on again brings the debug hotbar back");
+        Check(game.ActionBar.Snapshot()[0].Slots[11]=="wizard_frost_bolt","turning it on again brings the debug hotbar back");
         int learned=c.KnownAbilitySources.Count;
         c.SetLevel(15);
         Check(c.KnownAbilitySources.Count>learned,"levels gained meanwhile still teach their abilities");

@@ -115,6 +115,7 @@ internal sealed partial class GameServer : Node
             SweepOffers();
             SweepTrades();
             SweepCalls();
+            SweepGuildOffers();
             Sweep(now);
             if (now >= _nextName) UpdateName();
             if (now >= _nextBackup) Backup();
@@ -218,7 +219,8 @@ internal sealed partial class GameServer : Node
             case Msg.Appeared:
                 var look = PlayerLook.Read(r);
                 if (guest.Look == null) break;
-                guest.Look = look with { Name = guest.Look.Name };
+                guest.Look = Titled(guest.Character, look with { Name = guest.Look.Name });
+                NoteMember(guest);
                 foreach (var other in Near(guest)) Show(other, guest);
                 if (_people.TryGetValue(guest.Id, out var person)) person.SetLevel(Math.Clamp((int)look.Level, 1, ClassicLeveling.LastLevel));
                 TellParties();
@@ -239,6 +241,7 @@ internal sealed partial class GameServer : Node
             case >= Msg.Party and <= Msg.Aid: HandleParty(guest, kind, r); break;
             case >= Msg.Graves and <= Msg.Consent: HandleGrave(guest, kind, r); break;
             case >= Msg.TradeAsk and <= Msg.TradeEnd: HandleTrade(guest, kind, r); break;
+            case >= Msg.GuildAsk and <= Msg.GuildList: HandleGuild(guest, kind, r); break;
             default: throw new InvalidDataException($"Its kind {(byte)kind} is unknown.");
         }
     }
@@ -343,7 +346,7 @@ internal sealed partial class GameServer : Node
         if (problem != null) { Log($"{Describe(guest)} may not enter: {problem}"); return; }
         bool arrives = guest.Look == null;
         Depart(guest, quiet: true);
-        (guest.Character, guest.Zone, guest.Look, guest.Move, guest.Moved) = (character, zone, look, move, true);
+        (guest.Character, guest.Zone, guest.Look, guest.Move, guest.Moved) = (character, zone, Titled(character, look), move, true);
         foreach (var other in Near(guest))
         {
             Show(other, guest);
@@ -351,6 +354,7 @@ internal sealed partial class GameServer : Node
         }
         JoinParties(guest);
         OfferRaise(guest);
+        JoinGuild(guest, arrives);
         ShareZone(guest);
         Log(arrives ? $"{look.Name} enters the world in {zone}." : $"{look.Name} is now in {zone}.");
         if (arrives) Tell(_guests.Values.Where(g => g != guest && g.Playing), $"{look.Name} has come online.");
@@ -359,11 +363,14 @@ internal sealed partial class GameServer : Node
     private void Delete(Guest guest, string character)
     {
         string? name = _store.Of(guest.Account!).FirstOrDefault(c => c.Id == character)?.Draft.Name;
+        var guild = _store.GuildOf(character);
         // The same account can be here twice.
         string? problem = _guests.Values.Any(g => g.Playing && g.Character == character) ? "That character is in the world." : _store.Delete(guest.Account!, character);
         if (problem == null)
         {
             ForgetGraves(name!);
+            // Somebody else may lead it now.
+            if (guild != null) Retitle(guild.Members.Select(m => m.Character));
             Log($"{Describe(guest)} deleted the character {name}.");
         }
         Send(guest, Msg.Deleted, w => w.Write(problem ?? ""));
@@ -413,6 +420,8 @@ internal sealed partial class GameServer : Node
         foreach (var g in all) Send(g, Msg.Chat, w => { w.Write((byte)UI.ChatKind.System); w.Write(""); w.Write(text); });
     }
 
+    private static string Plainly(string text) => new(text.Select(c => char.IsControl(c) ? ' ' : c).ToArray());
+
     private void Talk(Guest from, byte channel, string to, string text)
     {
         if (from.Look == null || !Enum.IsDefined((UI.ChatKind)channel) || string.IsNullOrWhiteSpace(text)) return;
@@ -420,7 +429,7 @@ internal sealed partial class GameServer : Node
         // Eight lines at once, then two a second.
         from.Talked = Math.Max(from.Talked, Now - 4) + .5;
         if (from.Talked > Now) { Tell([from], "You are talking too fast. That was not sent."); return; }
-        text = new string(text.Select(c => char.IsControl(c) ? ' ' : c).ToArray());
+        text = Plainly(text);
         IEnumerable<Guest> hear;
         switch (kind)
         {
@@ -436,6 +445,10 @@ internal sealed partial class GameServer : Node
                 bool raid = kind == UI.ChatKind.Raid;
                 if (raid ? !_parties.InRaid(me) : _parties.Of(me) == null) { Tell([from], $"You are not in a {(raid ? "raid" : "group")}."); return; }
                 hear = (raid ? _parties.Raiders : _parties.Of(me)!.Members).Where(p => p != me).Select(p => GuestOf(IdOf(p))).OfType<Guest>();
+                break;
+            case UI.ChatKind.Guild:
+                if (_store.GuildOf(from.Character) is not { } guild) { Tell([from], "You are not in a guild."); return; }
+                hear = Present(guild).Where(g => g != from);
                 break;
             default: return;
         }

@@ -33,6 +33,7 @@ public sealed class ActiveEffect
     public int AcModifier { get; set; }
     public int HpPerTick { get; set; }
     public int ManaPerTick { get; set; }
+    public int EndurancePerTick { get; set; }
     public float RunSpeedPct { get; set; }
     public float HastePct { get; set; }
     /// <summary>Haste that adds to the best of the ordinary kind.</summary>
@@ -66,7 +67,9 @@ public sealed class ActiveEffect
     /// <summary>Nothing hurts the character, who cannot attack or cast either.</summary>
     public bool IsInvulnerable { get; set; }
     public bool IsLevitating { get; set; }
+    public bool SeesInvisible { get; set; }
     public bool BreathesWater { get; set; }
+    /// <summary>The character needs no food or drink.</summary>
     public bool IsNourished { get; set; }
     /// <summary>EverQuest's number of the race the character looks like, or 0.</summary>
     public int IllusionRace { get; set; }
@@ -98,6 +101,7 @@ public sealed class ActiveEffect
         AcModifier = AcModifier,
         HpPerTick = HpPerTick,
         ManaPerTick = ManaPerTick,
+        EndurancePerTick = EndurancePerTick,
         RunSpeedPct = RunSpeedPct,
         HastePct = HastePct,
         ExtraHastePct = ExtraHastePct,
@@ -122,6 +126,7 @@ public sealed class ActiveEffect
         HidesFromUndead = HidesFromUndead,
         IsInvulnerable = IsInvulnerable,
         IsLevitating = IsLevitating,
+        SeesInvisible = SeesInvisible,
         BreathesWater = BreathesWater,
         IsNourished = IsNourished,
         IllusionRace = IllusionRace,
@@ -311,6 +316,7 @@ public sealed class CharacterState
     public bool HidesFromUndead => _effects.Any(e => e.HidesFromUndead);
     public bool IsInvulnerable => _effects.Any(e => e.IsInvulnerable);
     public bool IsLevitating => _effects.Any(e => e.IsLevitating);
+    public bool SeesInvisible => _effects.Any(e => e.SeesInvisible);
     public int IllusionRace => _effects.LastOrDefault(e => e.IllusionRace != 0)?.IllusionRace ?? 0;
     public int ZoomPercent => _effects.Select(e => e.ZoomPercent).DefaultIfEmpty().Max();
     /// <summary>Held by an effect that leaves no control over the character.</summary>
@@ -754,6 +760,8 @@ public sealed class CharacterState
                 }
                 if (effect.ManaPerTick != 0)
                     _mana = Math.Clamp(_mana + effect.ManaPerTick, 0, _maxMana);
+                if (effect.EndurancePerTick != 0)
+                    _endurance = Math.Clamp(_endurance + effect.EndurancePerTick, 0, _maxEndurance);
             }
             changed = true;
             if (wasAlive && _hp <= 0) Died?.Invoke();

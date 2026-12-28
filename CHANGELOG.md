@@ -9,6 +9,21 @@
 - The character sheet shows weight, food and drink. See [falls, breath, weight and food](docs/reference/survival.md).
 - Game and server have to be updated together.
 
+## Unreleased — Guilds, and what others wear
+
+- Players on a server can found a guild with `/guildcreate`, invite others, make officers, and set a message of the day. The guild shows under the name and in `/who`, and `/gu` reaches it in every zone.
+- Other players show with their armor, weapons, face and illusion instead of a plain body.
+- Server and players have to update together.
+- See [guilds](docs/reference/online.md#guilds).
+
+## Unreleased — EverQuest's own numbers for every spell
+
+- The last 118 invented spells and songs, most of them up to level 20, are gone. The real ones took their place, with their own levels, mana, cast times and strengths. A character keeps what it learned.
+- Every spell has its own range instead of 40 m. Most harmful spells reach 61 m and most helpful ones 30 m.
+- Eight spells that were missing by mistake are in, such as Cannibalize II, Concussion and Scale of Wolf.
+- Sleep has its real level limit, stuns end at level 55 creatures and fear at 52.
+- See [class spells](docs/reference/class-spells.md).
+
 ## Unreleased — Deleting a character
 
 - Character select has Delete Character at the lower right. It asks you to type the character's name first, because a deleted character cannot be brought back. It works for your own world and on a server, where the name becomes free again.

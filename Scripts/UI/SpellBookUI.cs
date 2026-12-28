@@ -252,8 +252,6 @@ public partial class SpellBookUI : CanvasLayer
         "bard_largos_binding"=>("Neck",6),
         "bard_selos_consonant_chain"=>("Neck",1),
         "bard_crissions_pixie_strike"=>("star",5),
-        "bard_fufils_dirge"=>("bone",5),
-        "bard_cantana_of_soothing"=>("note",6),
         "bard_tuyens_flame"=>("flame",2),
         "bard_mcvaxius_crescendo"=>("wave",4),
         "bard_tuyens_frost"=>("star",1),

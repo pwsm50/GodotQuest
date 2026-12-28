@@ -121,6 +121,7 @@ internal sealed partial class OnlineClient : Node
     internal event Action<Msg, BinaryReader>? Traded;
     /// <summary>Whether another character of the account is in the world, and the newest of the bank's shared places.</summary>
     internal event Action<bool, long, string>? Banked;
+    internal event Action<Msg, BinaryReader>? Guilded;
     /// <summary>Something about the player's corpses.</summary>
     internal event Action<Msg, BinaryReader>? Rescued;
 
@@ -315,6 +316,7 @@ internal sealed partial class OnlineClient : Node
             case Msg.RaiseOffer or Msg.GraveMoved: Rescued?.Invoke(kind, r); break;
             case Msg.Bank: Banked?.Invoke(r.ReadBoolean(), r.ReadInt64(), r.ReadText()); break;
             case Msg.TradeState or Msg.TradeEnd: Traded?.Invoke(kind, r); break;
+            case >= Msg.GuildAsk and <= Msg.GuildList: Guilded?.Invoke(kind, r); break;
             case >= Msg.Party and <= Msg.Aid: Partied?.Invoke(kind, r); break;
         }
     }

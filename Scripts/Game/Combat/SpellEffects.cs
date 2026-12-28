@@ -36,7 +36,7 @@ internal static class SpellEffects
             // An empty effect only fills a slot, and harmful spells that wound or weaken armor work side by side.
             if (slot >= 0 && value != 0 && !(fx.Kind is 0 or 1 && value < 0) && SpellStacking.Competes(fx.Kind)) lines.Add([slot, fx.Kind, fx.Kind is 11 or 98 ? Math.Abs(value - 100) : Math.Abs(value)]);
             bool lasts = seconds != 0f, used = true;
-            if (fx.HasLevelLimit && fx.Max > 0 && targetLevel > fx.Max) continue;
+            if (!onPlayer && fx.HasLevelLimit && targetLevel > fx.LevelLimit) continue;
             if (fx.Kind is 21 or 64) { effect.IsStun = true; held = Math.Max(held, Math.Clamp(value / 1000f, 0.5f, 12f)); any = true; continue; }
             if (!lasts) continue;
             switch (fx.Kind)
@@ -53,9 +53,13 @@ internal static class SpellEffects
                 case 119: effect.ExtraHastePct = value; break;
                 case 15: effect.ManaPerTick += value; break;
                 case 12 when onPlayer: effect.IsInvisible = true; break;
+                case 13 when onPlayer: effect.SeesInvisible = true; break;
                 case 14 when onPlayer: effect.BreathesWater = true; break;
-                // Seeing the invisible and night vision show as a buff. The game has nothing they would change.
-                case 13 or 65 or 66 when onPlayer: break;
+                // EverQuest counts fatigue, so less of it is more endurance.
+                case 24 when onPlayer: effect.EndurancePerTick -= value; break;
+                case 115 when onPlayer: effect.IsNourished = true; break;
+                // Night vision only shows as a buff.
+                case 65 or 66 when onPlayer: break;
                 case 18 or 30 or 86 when !onPlayer: effect.IsLull = true; break;
                 case 20: effect.IsBlind = true; break;
                 case 22: effect.IsCharm = true; break;
