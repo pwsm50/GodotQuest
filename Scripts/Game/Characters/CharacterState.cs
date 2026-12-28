@@ -61,6 +61,8 @@ public sealed class ActiveEffect
     /// <summary>The spell that the main weapon sometimes casts while this lasts, or 0.</summary>
     public int ProcSpell { get; set; }
     public string IconGlyph { get; set; } = "*";
+    /// <summary>The creature whose spell this is, when it fights another creature.</summary>
+    public string? FromCreature { get; set; }
     /// <summary>Creatures that cannot see the invisible do not attack on sight.</summary>
     public bool IsInvisible { get; set; }
     public bool HidesFromUndead { get; set; }
@@ -122,6 +124,7 @@ public sealed class ActiveEffect
         Id = Id,
         Name = Name,
         Source = Source,
+        FromCreature = FromCreature,
         IsDebuff = IsDebuff,
         DurationSeconds = DurationSeconds,
         RemainingSeconds = RemainingSeconds,

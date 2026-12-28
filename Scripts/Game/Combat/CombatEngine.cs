@@ -1058,24 +1058,20 @@ public sealed partial class CombatEngine
         else HandleMobDeath(mob, source);
     }
 
-    /// <summary>A guard's swing. It draws no player aggro, and its kills never reward the player.</summary>
-    public void GuardStrike(CombatMob mob, string guard, int level, int min, int max)
+    /// <summary>A creature's swing at another. It draws no player aggro.</summary>
+    /// <param name="shares">Guards' kills never reward the player. Others leave them the kill if they did half of the work.</param>
+    public void GuardStrike(CombatMob mob, string guard, int level, int min, int max, bool shares = false)
     {
         if (!mob.IsAlive || mob.DebugUnkillable) return;
-        bool near = Overheard != null || InTextRange(mob);
-        void Tell(string text) { if (Overheard != null) Overheard(mob, text); else Message?.Invoke(text); }
         float hitChance = Math.Clamp(0.65f + (level - mob.Level) * 0.02f, 0.35f, 0.95f);
         if (_rng.NextDouble() > hitChance)
         {
-            if (near) Tell($"{guard} tries to hit {mob.Name}, but misses!");
+            TellClose(mob, $"{guard} tries to hit {mob.Name}, but misses!");
             return;
         }
         int damage = Math.Min(mob.Hp, CreatureBlow(level, min, max, mob));
-        mob.Hp -= damage;
-        if (near) Tell($"{guard} hits {mob.Name} for {damage} points of damage.");
-        if (mob.Hp > 0) return;
-        if (near) Tell($"{mob.Name} has been slain by {guard}!");
-        HandleMobDeath(mob, guard, credited: false);
+        TellClose(mob, $"{guard} hits {mob.Name} for {damage} points of damage.");
+        HurtByCreature(mob, damage, guard, shares);
     }
 
     internal void DebugKill(CombatMob mob)
@@ -1316,7 +1312,8 @@ public sealed partial class CombatEngine
             for (int i = 0; i < mob.Effects.Count && mob.IsAlive; i++)
             {
                 ActiveEffect effect = mob.Effects[i];
-                if (effect.HpPerTick < 0 && mob.IsAlive)
+                if (effect.HpPerTick < 0 && effect.FromCreature is { } creature) HurtByCreature(mob, -effect.HpPerTick, creature, shares: true);
+                else if (effect.HpPerTick < 0 && mob.IsAlive)
                     (effect.Caster ?? this).DamageMob(mob, -effect.HpPerTick, effect.Name, "DoT");
                 effect.HpPerTick += effect.HpPerTickGrowth;
                 if (effect.HpPerTick > 0 && mob.IsAlive)

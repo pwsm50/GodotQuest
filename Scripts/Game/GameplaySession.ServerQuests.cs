@@ -164,9 +164,10 @@ public partial class GameplaySession
         internal override void Fell(SpawnedNpc npc)
         {
             ushort by = _game._slayer;
+            var slayer = _game._striker;
             _game.Quests!.Later(() =>
             {
-                With(by, null, () => _game.Quests.Die(npc, by != 0));
+                With(by, null, () => Tell(npc, by != 0, slayer));
                 _partners.Remove(npc);
             });
         }

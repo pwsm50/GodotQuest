@@ -58,6 +58,8 @@ internal abstract class QuestWorld
     public virtual SpawnedNpc? Spawn(int type, int grid, EqPlace at) => null;
     /// <summary>Takes a creature away. With a timer its point fills again later.</summary>
     public virtual void Remove(SpawnedNpc npc, bool timer) { }
+    /// <summary>Everything in the zone goes back to its beginning.</summary>
+    public virtual void Repop() { }
     public virtual SpawnedNpc? AtPoint(int spawnPoint) => null;
     public virtual void SetPointTimer(int spawnPoint, float seconds) { }
     public virtual void FillPoint(int spawnPoint) { }
@@ -80,7 +82,7 @@ internal abstract class QuestWorld
 
     // ---- fights
     public virtual bool Fighting(SpawnedNpc npc) => false;
-    /// <summary>The creature a script set it on, while it is not fighting the player.</summary>
+    /// <summary>The creature it is fighting, while it is not fighting the player.</summary>
     public virtual SpawnedNpc? FoeOf(SpawnedNpc npc) => null;
     public virtual void Attack(SpawnedNpc npc) { }
     public virtual void AttackCreature(SpawnedNpc npc, SpawnedNpc foe) { }

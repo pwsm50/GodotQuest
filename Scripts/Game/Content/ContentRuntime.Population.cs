@@ -505,16 +505,28 @@ public sealed partial class ContentRuntime
         else Roam(npc, npc.Def.Point!.Box!.Value, npc.Def.Point.Group.PauseMin, npc.Def.Point.Group.PauseMax, pace * dt, dt);
     }
 
+    /// <summary>A direction of someone who stands at the last stop of a way that leads nowhere else.</summary>
+    private const int AtEnd = 0;
+
     private void FollowGrid(SpawnedNpc npc, RoamPathDef route, float move)
     {
         if (npc.PathIndex < 0 || npc.PathIndex >= route.Points.Count) npc.PathIndex = 0;
+        // It has rested at the end of its way, and that was all.
+        if (npc.PathDirection == AtEnd) { Vanish(npc); return; }
         var target = route.Points[npc.PathIndex];
         float goalY = target.FloorHint ?? npc.WorldY;
         if (!StepTowards(npc, target.OffsetX, target.OffsetZ, goalY, move)) return;
         npc.WaitTimer = PauseAt(route, target.WaitSeconds);
         if (target.EqWaypoint is { } p && p[3] >= 0 && npc.WaitTimer > 0) npc.Yaw = p[3] * MathF.Tau / 512 - MathF.PI / 2;
         int stop = npc.PathIndex;
-        if (route.Wander is WanderKind.OneWayRespawn or WanderKind.OneWayVanish && stop == route.Points.Count - 1) { Arrived?.Invoke(npc, stop); Vanish(npc); return; }
+        if (route.Wander is WanderKind.OneWayRespawn or WanderKind.OneWayVanish && stop == route.Points.Count - 1)
+        {
+            // A moment at least, because scripts hear of the arrival a little later and may still want something of it.
+            npc.WaitTimer = MathF.Max(npc.WaitTimer, .5f);
+            npc.PathDirection = AtEnd;
+            Arrived?.Invoke(npc, stop);
+            return;
+        }
         NextWaypoint(npc, route);
         Arrived?.Invoke(npc, stop);
     }

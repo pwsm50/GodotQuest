@@ -192,6 +192,7 @@ public sealed partial class CombatEngine
         mob.CastRemaining = 0f;
         mob.NextLook = Math.Max(mob.NextLook, spell.RecoverySeconds);
         if (target is { IsAlive: false }) return;
+        if (target != null && target != mob && target.DistanceTo(mob.X, mob.Y, mob.Z) > spell.ReachMeters * 1.3f + MeleeRange(mob)) return;
         if (target == null && !spell.IsSelfOnly && !spell.IsBeneficial && DistanceToPlayer(mob) > spell.ReachMeters * 1.3f + MeleeRange(mob))
         {
             Near(mob, $"{mob.Name}'s target is out of range.");
@@ -208,6 +209,7 @@ public sealed partial class CombatEngine
     {
         SyncHpBonus(mob);
         TickMobRecovery(mob, dt);
+        if (mob.Rival != null) return;
         if (mob.Casting != null) { TickMobCast(mob, dt); return; }
         bool fighting = mob.Aggroed && !_feigned && _player.IsAlive;
         if (fighting) TickMobSpecials(mob, dt);
@@ -240,14 +242,15 @@ public sealed partial class CombatEngine
         if (Roll(list.SelfChance) && TryList(mob, helpful, mob, false)) return;
         if (Roll(list.AllyChance))
         {
-            CombatMob? friend = AllMobs.FirstOrDefault(m => m.IsAlive && m != mob && m.Hp * 2 <= m.MaxHp && IsFriend(mob, m)
-                && m.DistanceTo(mob.X, mob.Y, mob.Z) <= AllyCastMeters);
+            CombatMob? friend = HurtFriendOf(mob);
             if (friend != null && TryList(mob, MobSpellUse.Heal, friend, false)) return;
         }
-        int chance = list.HarmfulChance > 0 ? list.HarmfulChance
-            : mob.Profile.Class is ClassId.Ranger or ClassId.Paladin or ClassId.ShadowKnight or ClassId.Bard ? 3 : 25;
-        if (Roll(chance)) TryList(mob, MobSpellUse.Harmful, null, false);
+        if (Roll(HarmfulChance(mob))) TryList(mob, MobSpellUse.Harmful, null, false);
     }
+
+    private static int HarmfulChance(CombatMob mob)
+        => mob.Profile.Spells.HarmfulChance is > 0 and var own ? own
+            : mob.Profile.Class is ClassId.Ranger or ClassId.Paladin or ClassId.ShadowKnight or ClassId.Bard ? 3 : 25;
 
     private static bool IsFriend(CombatMob a, CombatMob b)
         => ReferenceEquals(a.Owner, b) || ReferenceEquals(b.Owner, a) || a.Profile.Faction != 0 && a.Profile.Faction == b.Profile.Faction;
@@ -265,7 +268,7 @@ public sealed partial class CombatEngine
             if (entry.Mana > mob.Mana && mob.Mana < mob.MaxMana) continue;
             if (mob.SpellReady.TryGetValue(spell.Id, out double ready) && ready > _clock) continue;
             if (target == null && DistanceToPlayer(mob) > spell.ReachMeters + mob.BodyRadius) continue;
-            if (target != null && target != mob && spell.IsSelfOnly) continue;
+            if (target != null && target != mob && (spell.IsSelfOnly || target.DistanceTo(mob.X, mob.Y, mob.Z) > spell.ReachMeters + mob.BodyRadius)) continue;
             if (!Wants(mob, entry, target, always, bonus)) continue;
             if (target == null && !spell.IsAroundCaster && !(sees ??= CanSeePlayer?.Invoke(mob) ?? true)) continue;
             if (!MobBeginCast(mob, spell, target, entry.Mana, entry.ResistAdjust)) return false;
@@ -283,6 +286,7 @@ public sealed partial class CombatEngine
 
     private bool Wants(CombatMob mob, MobSpellEntry entry, CombatMob? target, bool always, int bonus)
     {
+        if (target != null && target != mob && ReferenceEquals(target, mob.Rival)) return WantsOnRival(mob, entry, target, always, bonus);
         MobSpell spell = entry.Spell;
         bool Chance(int percent) => always || Roll(percent + bonus);
         bool Fresh() => !HasFromSpell(target, spell);
@@ -324,6 +328,7 @@ public sealed partial class CombatEngine
         }
         if (spell.IsBeneficial || spell.IsSelfOnly) target ??= mob;
         VisualEffect?.Invoke(spell.Look, target, false);
+        if (target != null && target != mob && !spell.IsBeneficial) return LandOnRival(mob, spell, target, resistAdjust);
         if (target != null)
         {
             if (spell.OnOther != "") Near(target, target.Name + spell.OnOther);
@@ -665,7 +670,7 @@ public sealed partial class CombatEngine
            || mob.Profile.Has(MobSpecial.MagicWeaponOnly) && !IsMagicalIn(hand);
 
     /// <summary>Takes the parts a mob is immune to out of an effect. False when nothing is left.</summary>
-    private bool TrimForImmunity(CombatMob mob, ActiveEffect effect)
+    private bool TrimForImmunity(CombatMob mob, ActiveEffect effect, bool tells = true)
     {
         MobProfile p = mob.Profile;
         bool blocked = false;
@@ -680,11 +685,11 @@ public sealed partial class CombatEngine
         {
             effect.HastePct = 100f - effect.SlowPct;
             effect.SlowPct = 0f;
-            Message?.Invoke($"{mob.Name} seems to grow faster!");
+            if (tells) Message?.Invoke($"{mob.Name} seems to grow faster!");
         }
         if (!effect.IsSnare && effect.SlowPct > 0f && p.Has(MobSpecial.SlowImmune)) { effect.SlowPct = 0f; blocked = true; }
         if (!blocked) return true;
-        Message?.Invoke($"{mob.Name} is immune to that.");
+        if (tells) Message?.Invoke($"{mob.Name} is immune to that.");
         return effect.IsStun || effect.IsMez || effect.IsCharm || effect.IsFear || effect.IsLull || effect.IsRoot || effect.IsSilence || effect.SlowPct > 0f
             || effect.HpPerTick != 0 || effect.AcModifier != 0 || effect.StatModifiers.Count > 0 || effect.ResistModifiers.Count > 0;
     }

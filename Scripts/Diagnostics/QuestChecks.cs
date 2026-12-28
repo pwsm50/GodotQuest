@@ -154,7 +154,7 @@ internal static class QuestChecks
         return (errors, $"{zones} zones, {creatures} creatures with scripts, {talkers} answer a hail, {topics} follow-up phrases, {exchanges} trades, {rewards} with a reward, {unknownItems} unknown items");
     }
 
-    private static int Report(string part, List<string> errors)
+    internal static int Report(string part, List<string> errors)
     {
         foreach (string error in errors) GD.Print("QUESTS " + error);
         GD.Print($"QUESTS {part}: {errors.Count} issues");
