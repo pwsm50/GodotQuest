@@ -166,8 +166,28 @@ public sealed partial class CombatEngine
     {
         if (!mob.IsAlive) return;
         if (target == null && !spell.IsBeneficial && !spell.IsSelfOnly) Reveal(mob);
+        if (spell is { Waves: > 1, IsBeneficial: false }) LetMobRain(mob, spell, target, resistAdjust);
         bool landed = LandMobSpell(mob, spell, target, resistAdjust);
         MobCastFinished?.Invoke(mob, spell, target, landed);
+    }
+
+    /// <summary>The later waves of a creature's rain. They fall where its target stood, so whoever leaves the spot escapes them.</summary>
+    private void LetMobRain(CombatMob mob, MobSpell spell, CombatMob? target, int resistAdjust)
+    {
+        PetState? aimedAtPet = target == null ? PetGuards(mob) : null;
+        var spot = target != null ? (target.X, target.Y, target.Z) : aimedAtPet != null ? (aimedAtPet.X, aimedAtPet.Y, aimedAtPet.Z) : (_playerX, _playerY, _playerZ);
+        LetRain(spell, spot, (x, y, z) =>
+        {
+            if (!mob.IsAlive) return;
+            if (target != null)
+            {
+                if (target.IsAlive && target.DistanceTo(x, y, z) <= spell.AreaMeters) LandMobSpell(mob, spell, target, resistAdjust);
+                return;
+            }
+            bool Under(float px, float py, float pz) => (px - x) * (px - x) + (py - y) * (py - y) + (pz - z) * (pz - z) <= spell.AreaMeters * spell.AreaMeters;
+            if (aimedAtPet is { IsAlive: true } && aimedAtPet == _pet && Under(aimedAtPet.X, aimedAtPet.Y, aimedAtPet.Z)) LandMobSpellOnPet(mob, spell, aimedAtPet, resistAdjust);
+            if (_player.IsAlive && Under(_playerX, _playerY, _playerZ)) SplashFoe(mob, spell, resistAdjust);
+        });
     }
 
     public void InterruptMobCast(CombatMob mob)
@@ -370,13 +390,26 @@ public sealed partial class CombatEngine
         {
             bool landed = LandMobSpellOnPet(mob, spell, pet, resistAdjust);
             // A blast around the creature does not stop at the pet.
-            if (!spell.IsAroundCaster || _feigned || !_player.IsAlive || DistanceToPlayer(mob) > spell.AreaMeters) return landed;
-            bool before = mob.AggroPet;
-            mob.AggroPet = false;
-            LandMobSpell(mob, spell, null, resistAdjust);
-            mob.AggroPet = before && _pet != null;
+            if (spell.IsAroundCaster && !_feigned && _player.IsAlive && DistanceToPlayer(mob) <= spell.AreaMeters)
+                SplashFoe(mob, spell, resistAdjust);
             return landed;
         }
+        return LandOnFoe(mob, spell, resistAdjust);
+    }
+
+    /// <summary>An area spell catches the player, whether or not the pet has the creature's attention.</summary>
+    private void SplashFoe(CombatMob mob, MobSpell spell, int resistAdjust)
+    {
+        VisualEffect?.Invoke(spell.Look, null, false);
+        bool before = mob.AggroPet;
+        mob.AggroPet = false;
+        LandOnFoe(mob, spell, resistAdjust);
+        mob.AggroPet = before && _pet != null;
+    }
+
+    /// <summary>A creature's harmful spell reaches the player, who may still resist it.</summary>
+    private bool LandOnFoe(CombatMob mob, MobSpell spell, int resistAdjust)
+    {
         if (_player.IsInvulnerable) { Message?.Invoke($"The {spell.Name} spell cannot reach you."); return false; }
         if (spell.Has(SpellEffects.Screech) && _player.ActiveEffects.Any(e => e.StopsScreech)) { Message?.Invoke($"The {spell.Name} does nothing to you."); return false; }
         if (ActiveDiscipline is { StopsSpells: true } && !spell.IsBeneficial)

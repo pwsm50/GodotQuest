@@ -201,9 +201,18 @@ internal static class Folio
         scroll.AddChild(list);
         return scroll;
     }
+    /// <summary>
+    /// Takes a part out of its window and deletes it. Windows are built on another thread, and the main thread does the
+    /// deleting: without taking it out first, both change the same parent at once and the game crashes.
+    /// </summary>
+    public static void Discard(Node part)
+    {
+        part.GetParent()?.RemoveChild(part);
+        part.QueueFree();
+    }
     public static void Clear(Control p)
     {
-        foreach (Node n in p.GetChildren()) { p.RemoveChild(n); n.QueueFree(); }
+        foreach (Node n in p.GetChildren()) Discard(n);
     }
     public static StyleBoxFlat Highlight()
     {

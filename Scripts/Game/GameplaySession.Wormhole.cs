@@ -59,9 +59,12 @@ public partial class GameplaySession
     /// <summary>The player's own spell is done. Everyone who still stands close comes along.</summary>
     private void TakeGroupAlong()
     {
-        if (_portCast is not { TargetType: AbilityTarget.Group, Destination: not null } spell) return;
-        var near = Combat.Companions(spell).Select(c => c.Aid).OfType<FarAid>().ToHashSet();
-        foreach (var member in near) member.Port(AidKind.PortTaken, spell, 0f);
+        if (_portCast is not { TargetType: AbilityTarget.Group, Destination: { } place } spell) return;
+        var reached = Combat.Companions(spell).ToList();
+        foreach (var bot in _bots.Where(b => reached.Contains(b.Engine))) SendAway(bot, place);
+        var near = reached.Select(c => c.Aid).OfType<FarAid>().ToHashSet();
+        // Test players first: once their owner is gone, that game no longer hears what happens here.
+        foreach (var member in near.OrderBy(m => m.IsPerson)) member.Port(AidKind.PortTaken, spell, 0f);
         _portWith.RemoveAll(near.Contains);
     }
 
@@ -94,6 +97,7 @@ public partial class GameplaySession
 
     private void TakePort(string zone, SpellDestination? place)
     {
+        _leftAt = RealSeconds;
         if (PortTaken != null) PortTaken(new Port(zone, place, 0f));
         else TravelRequested?.Invoke(zone, place);
     }

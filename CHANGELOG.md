@@ -1,5 +1,39 @@
 # EverQuest changelog
 
+## Unreleased — Fifteen buffs, rains and bane weapons
+
+- You can be under fifteen spells and songs at once, good and bad together, as in EverQuest. When they are all taken, a new buff does not take hold, and a harmful spell pushes out your first buff.
+- Rain spells of creatures, and those from items, strike the same spot three times. Walk away to escape the rest.
+- Bane weapons work against every race they are made for, also grimlings, shissar, sonic wolves and the others of the later expansions.
+- Focus items that extend the range of spells work.
+- Travel spells for the group take your test players along, also on a server. Players and server have to update together.
+- See [class spells](docs/reference/class-spells.md#rules), [items](docs/reference/item-catalog.md#rules) and [test players](docs/reference/test-players.md).
+
+## Unreleased — Small boats to steer
+
+- 30 small boats lie in the Ocean of Tears, Lake Rathetear, the Oasis of Marr, Qeynos Hills, Toxxulia Forest, Dagnor's Cauldron and Erud's Crossing. Click one or press U to get in, then right-click it or press U to take control. The movement keys steer it, and others can ride along, also on a server.
+- See [ships and ferries](docs/reference/boats.md#small-boats-to-steer-yourself). Game and server have to be updated together.
+
+## Unreleased — A rare crash while entering a zone
+
+- The game no longer closes by itself now and then on a loading screen, while the character window and the hotbars are prepared.
+
+## Unreleased — Creatures that change, and a war that Thurgadin can lose
+
+- Quest scripts now change a creature's race, color and size: Quarm loses his heads, Maareq the Prophet grows into a monster, and the islanders of the Plane of Sky have their right shapes.
+- 982 people and creatures in 83 zones sit, kneel or lie where EverQuest has them do so, instead of standing.
+- When the last Coldain ring war is lost, Thurgadin and Icewell Keep lie dead for two hours.
+- Earth elementals walk on land. The game took them for eels.
+- Players and server have to update together.
+- See [quests](docs/reference/quests.md#events-that-reach-another-zone).
+
+## Unreleased — More rules for player killing
+
+- Pets of players you can attack can be attacked too, and they defend themselves and their owner.
+- Nobody camps out of a fight with another player. Whoever quits in one leaves a body behind for a minute, and it can be killed.
+- Hosts can switch on teams by race or deity (`killing teams race`, `killing teams deity`) and let the killer take one item (`killing items on`). Both are off by default.
+- See [player killing](docs/reference/player-killing.md).
+
 ## Unreleased — See where others' spells land
 
 - On a server, the spells of other players, their pets and their test players show their effect on whoever they hit or help. A creature's spell now shows on its target instead of on the creature that cast it.

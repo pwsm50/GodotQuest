@@ -102,6 +102,40 @@ public sealed class NpcDef
     /// <summary>Attacks on sight whatever its faction thinks.</summary>
     internal bool Ambushes { get; set; }
 
+    /// <summary>What a quest script made of its looks.</summary>
+    internal CreatureShape Shape { get; private set; } = CreatureShape.None;
+    private string? _ownModel;
+    private float _ownHeight;
+    /// <summary>A script changed its looks or its size, so whoever comes next needs a body of their own.</summary>
+    internal bool IsReshaped => Shape != CreatureShape.None || _ownHeight > 0f && _ownHeight != HeightFeet;
+    /// <summary>EverQuest's race and gender, as it looks now.</summary>
+    internal (int Race, int Gender) Kin => Shape.Race > 0 ? (Shape.Race, Shape.Gender >= 0 ? Shape.Gender : CreatureLooks.Of(ModelCode).Gender) : CreatureLooks.Of(ModelCode);
+
+    /// <summary>Takes on another look. The size stays, because scripts set that by itself.</summary>
+    internal void Reshape(CreatureShape shape)
+    {
+        _ownModel ??= ModelCode;
+        Shape = shape;
+        if (shape.Race < 0 && shape.Gender < 0) { ModelCode = _ownModel; return; }
+        var own = CreatureLooks.Of(_ownModel);
+        int race = shape.Race > 0 ? shape.Race : own.Race;
+        ModelCode = CreatureLooks.ModelOf(race, shape.Gender >= 0 ? shape.Gender : own.Gender) ?? _ownModel;
+    }
+
+    internal void Resize(float feet)
+    {
+        if (_ownHeight <= 0f) _ownHeight = HeightFeet;
+        HeightFeet = feet;
+    }
+
+    /// <summary>It no longer wears and holds what its own kind does.</summary>
+    internal bool IsDisguised => _ownModel != null && !_ownModel.Equals(ModelCode, StringComparison.OrdinalIgnoreCase);
+
+    private void Unshape()
+    {
+        (Shape, _ownModel, _ownHeight) = (CreatureShape.None, null, 0f);
+    }
+
     /// <summary>Forgets the spawn point, its route and what its last occupant felt.</summary>
     internal void Detach()
     {
@@ -121,6 +155,7 @@ public sealed class NpcDef
     {
         var result = (NpcDef)MemberwiseClone();
         float growth = (float)Math.Max(1, level) / Math.Max(1, type.Level);
+        result.Unshape();
         result.Creature = type;
         result.OccupantType = type.Id;
         result.SourceType = type.Id;
@@ -208,6 +243,7 @@ public sealed class NpcDef
         }
         if (pick == null) throw new InvalidOperationException($"Invalid spawn group {Id}");
         var result = (NpcDef)MemberwiseClone();
+        result.Unshape();
         result.OccupantType = pick.Type;
         result.Name = pick.Name;
         result.ModelCode = pick.Model;
@@ -304,7 +340,7 @@ public sealed class NpcDef
         {
             string code = ModelCode.Trim().ToLowerInvariant();
             int dot = code.IndexOf('.');
-            return (dot > 0 ? code[..dot] : code) is "fis" or "bac" or "sha" or "swo" or "pir" or "eel" or "sea" or "ked" or "mer";
+            return (dot > 0 ? code[..dot] : code) is "fis" or "bac" or "sha" or "swo" or "pir" or "sea" or "ked" or "mer";
         }
     }
 

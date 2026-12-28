@@ -70,7 +70,7 @@ Armies that a script brings walk, meet and fight until one side is gone, whether
 
 | Zone | Battle | Without help | With help |
 | --- | --- | --- | --- |
-| `greatdivide` | The tenth Coldain ring | The dwarves lose after 10 to 15 minutes | Narandi comes after an hour and a half, and the Seneschal has the reward |
+| `greatdivide` | The tenth Coldain ring | The dwarves lose after about 7 minutes, and [Thurgadin falls](#events-that-reach-another-zone) | Narandi comes after an hour and a half, and the Seneschal has the reward |
 | `eastwastes` | The eighth ring, against the Ry`Gorr | Garadain falls | The chief falls and Garadain lives |
 | `wakening` | The squad that attacks the village | The defenders come and most of the squad falls | |
 | `hollowshade` | The war for the moor | A lost attack leaves the map as it was | The side they help wins it all, and its leader comes |
@@ -78,6 +78,25 @@ Armies that a script brings walk, meet and fight until one side is gone, whether
 | `jaggedpine` | The gnoll raid | The village falls | The sergeant wins after about two and a half hours |
 
 These were played on made-up flat maps. Nobody has played them by hand in the real zones.
+
+A script can also switch groups of a zone's creatures off and on, such as the usual inhabitants of the Great Divide during the ring war. That now lasts until the script changes it again or the zone starts over.
+
+## Events that reach another zone
+
+EverQuest's data sends no giants into Thurgadin when the last ring war is lost. Instead everybody in Thurgadin and Icewell Keep is dead: 268 people are gone and 101 bodies lie in the halls. After two hours both cities are back to normal.
+
+- It works for a zone where players are and for one that sleeps. `ZoneOrders.cs` keeps what happened in `orders.json` beside the saved zones, and the zone catches up when somebody enters.
+- In EverQuest an empty city shows nothing of the lost war. Here it does, because in a world of one's own nobody could be there to see it.
+- The two hours are real time, also while the game is closed.
+- On a server the server decides, and everybody sees the same.
+
+## Creatures that change
+
+- Scripts change a creature's race, gender, color, head and size. The islanders of the Plane of Sky come up in the right shape, Maareq the Prophet grows into a monster, the Triumvirates of Soil turn to dust, and Quarm loses his heads. It lasts until the creature comes up again.
+- Scripts also let creatures sit, kneel and lie down. 982 places in 83 zones have somebody who sits, kneels or lies from the start. They get up to walk or fight.
+- `CreatureLooks.json` holds the models of the races and those places. Do not edit it. Write it again with `node tools/build-creature-looks.cjs <TAKP database dump .sql>`.
+
+`CAMP_CHECK_SHAPES_ONLY=<zone>` with `--self-test` checks both, alone and on a server: `airplane`, `potorment`, `poeartha` and `potimeb` for the changes, `thurgadina` and `thurgadinb` for the lost war. All six pass on made-up maps. How it looks with the real models has not been seen yet.
 
 ## What quests need
 
@@ -102,8 +121,6 @@ node tools/build-quest-supply.cjs <TAKP database dump .sql>
 
 ## Known gaps
 
-- When the Coldain ring war is lost, giants should march into Thurgadin. A script cannot change another zone yet, so they do not.
 - Creatures that a script led along a route do not gate away from a battle, as EverQuest's casters may.
-- A script cannot change a creature's race or looks.
 - With every expansion open, 21 of 3,266 trades still want something that EverQuest's data gives no source for, see [what quests need](#what-quests-need). The largest is the Powdered Bone of the Iksar penance bags (5 trades), then the Essence Emerald (2).
 - Ten scripts belong to creatures that the server data does not have, and five Greater Faydark quest givers (Aliafya Mistrunner, Josylyn Greenblade, Samatansyn Flamecaller, Sarialiyn Tranquilsong, Tilania Shadowwalker) are not placed there. Nobody can take their items.

@@ -57,6 +57,21 @@ public sealed partial class ContentRuntime
         Condition(c, before, value);
     }
 
+    /// <summary>Everything that only scripts change is as it was in the beginning.</summary>
+    internal void ResetConditions()
+    {
+        foreach (var c in _population?.Conditions.Values.Where(c => c.IsScripted) ?? []) SetCondition(c.Id, c.Boot);
+    }
+
+    /// <summary>Starts a point over. One whose condition is off stays empty until that changes.</summary>
+    internal void Renew(SpawnedNpc npc)
+    {
+        npc.Cleared = false;
+        if (npc.IsAlive) Vanish(npc, waits: false);
+        if (IsActive(npc.Def.Point!)) Refill(npc);
+        else npc.RespawnTimer = npc.Def.Point!.Group.Limit > 0 ? Idle : 0f;
+    }
+
     /// <summary>A creature a script made is gone for good. Not safe while something walks the spawn lists.</summary>
     internal void RemoveScripted(SpawnedNpc npc)
     {

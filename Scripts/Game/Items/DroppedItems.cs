@@ -289,8 +289,9 @@ internal static class DroppedItems
 
     internal static string BaneTarget(int race, int body) => (race, body) switch
     {
-        (39, _) => "gnolls", (51, _) => "lizard men", (60, _) => "skeletons", (202, _) => "grimlings", (206, _) => "owlbears", (217, _) => "shissar", (232, _) => "sonic wolves",
-        (0, 1) => "humanoids", (0, 3) => "the undead", (0, 6) => "creatures from other planes", (0, 12) => "vampires", (0, 14) => "greater akheva",
+        (12, _) => "gnomes", (20, _) => "Venril Sathir", (39, _) => "gnolls", (51, _) => "lizard men", (60, _) => "skeletons", (202, _) => "grimlings", (206, _) => "owlbears", (208, _) => "vampires", (215, _) => "tegi", (217, _) => "shissar",
+        (220, _) => "stonegrabbers", (230, 14) => "akheva", (232, _) => "sonic wolves", (236, _) => "Lord Inquisitor Seru", (257, _) => "Terris Thule",
+        (0, 1) => "humanoids", (0, 3) => "the undead", (0, 6) => "creatures from other planes", (0, 12) => "vampires", (0, 14) => "greater akheva", (0, 18) => "Grieg Veneficus", (0, 19) => "Draz Nurakk",
         (0, 24 or 28) => "summoned creatures", (0, 25) => "plants",
         _ => "one kind of creature",
     };

@@ -241,6 +241,7 @@ public sealed partial class CombatEngine
         _rng = randomSeed.HasValue ? new Random(randomSeed.Value) : new Random();
         SkillDatabase.EnsureInitialSkills(_player);
         _player.Died += OnCharacterDied;
+        _player.BuffPushedOut += buff => Message?.Invoke($"{buff.Name} fades.");
     }
 
     // ------------------------------------------------------------------------------------------------ setup / state
@@ -399,7 +400,7 @@ public sealed partial class CombatEngine
         if ((WhyNoSpell(ability, target ?? Target) ?? WhyNoStrike(ability, target ?? Target) ?? WhyNoReagents(ability)) is { } hindrance) { Message?.Invoke(hindrance); return false; }
         if (ability.LendsGoodwill && FriendTarget?.Invoke(ability.IsSong ? 100f : 200f) is { } unfriendly) { Message?.Invoke(unfriendly); return false; }
         if (ability.TargetType != AbilityTarget.SingleAlly || ally is not { _player.IsAlive: true }) ally = null;
-        else if (DistanceTo(ally) > ReachOf(ability)) { Message?.Invoke("Your target is too far away."); return false; }
+        else if (DistanceTo(ally) is var far && far > ReachOf(ability) && far > Farther(ability, ReachOf(ability))) { Message?.Invoke("Your target is too far away."); return false; }
 
         if (GetCooldownRemaining(ability.Id) > 0f)
         {
@@ -1028,7 +1029,9 @@ public sealed partial class CombatEngine
         // WhyNoShot knows how far the bow carries.
         if (ability.HasFlag(RangedFlag)) return true;
         float distance = target.DistanceTo(_playerX, _playerY, _playerZ);
-        return distance <= (IsMelee(ability) ? MeleeRange(target) : ReachOf(ability) + target.BodyRadius);
+        if (IsMelee(ability)) return distance <= MeleeRange(target);
+        distance -= target.BodyRadius;
+        return distance <= ReachOf(ability) || distance <= Farther(ability, ReachOf(ability));
     }
 
     /// <summary>How far away the target of a spell, or a member of the group, may be.</summary>

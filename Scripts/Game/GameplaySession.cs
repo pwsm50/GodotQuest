@@ -722,6 +722,7 @@ public partial class GameplaySession : Node
         var npc = Actors.PickVisible(_world.CameraRig.Camera, screenPos, out float reach);
         if (Actors.PickCorpse(_world.CameraRig.Camera, screenPos, reach) is { } body) OpenCorpse(body);
         else if (npc != null) OpenShop(npc);
+        else SteerByClick(screenPos);
     }
 
     private void OpenCorpse(string id)
@@ -943,6 +944,13 @@ public partial class GameplaySession : Node
         }
         Actors?.ReplaceActor(npc);
         WorldChanged?.Invoke();
+    }
+
+    /// <summary>A creature changed its looks or size.</summary>
+    private void ShowShape(SpawnedNpc npc)
+    {
+        if (_combatMobs.TryGetValue(npc.Id, out var mob)) mob.BodyRadius = BodyRadius(npc.Def);
+        Actors?.ReplaceActor(npc);
     }
 
     private void RegisterActor(SpawnedNpc npc)
@@ -1258,7 +1266,7 @@ public partial class GameplaySession : Node
         TickPets(step);
         TickDoors(step);
         TickTraps(step);
-        TickShips();
+        TickShips(step);
         // What shines may have come into the pack or left it.
         if (_world.Player is { } bearer) CarriedLight.On(bearer, bearer.IsDead ? 0 : ItemLight.Of(Character), bearer.VisualHeightMeters);
         TickOnline(step);
@@ -1420,7 +1428,7 @@ public partial class GameplaySession : Node
             npc.CurrentHp = mob.Hp;
             Combat.AddMob(mob);
         }
-        foreach (var rival in _rivals.Values) Combat.AddMob(rival);
+        foreach (var rival in _rivals.Values.Concat(_rivalPets.Values)) Combat.AddMob(rival);
         _world.Player?.SetCombat(false);
     }
 

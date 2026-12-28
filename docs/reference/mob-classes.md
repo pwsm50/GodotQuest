@@ -46,6 +46,7 @@ The rules follow the TAKP server.
 - **Healing.** A creature that fights nobody gets 5% of its health back every 6 seconds, so it is whole again after two minutes, also while you are in another zone. The [wiki of Project 1999](https://wiki.project1999.com/NPC) says that creatures recover much faster out of a fight, but no source gives the speed, so the 5% are an estimate. Once whole, it has forgotten who hurt it: earlier damage gives no right to the kill.
 - **Gating.** Once the host has opened Kunark, a caster that knows Gate casts it at 20% of its health, even while it runs. It takes 5 seconds and can be interrupted. The creature then stands at its post with [25% more health](https://wiki.project1999.com/Mechanics), still hates you, and comes back with friends who are near. It does not gate within 30 m of its post. EverQuest had such a distance, but 30 m is a guess, and so is that it keeps its hate. Bosses and pets do not gate.
 - **Invisibility.** Creatures that have the spell, such as some air elementals, spies and vampires, vanish while they rest. Only who sees the invisible can see, click or target them. They appear with their first blow, their first harmful spell, or a wound. Tracking still finds them.
+- **Rains.** Thirty spells, such as Rain of Lava, Avalanche and Tears of Saryrn, strike the spot where the target stood three times, 2.5 seconds apart. Whoever walks away escapes the rest, and the rain ends with its caster.
 - **Mana.** The listed amount, or (INT or WIS / 2 + 1) x level. It returns slowly in a fight and fast at rest.
 - **Stamina.** The player's endurance formula. Kicks, bashes, backstabs and monk strikes cost 10. EverQuest has no such pool for creatures, so this part is the game's own.
 - **Class attacks.** Warriors bash and kick, paladins, shadowknights and clerics bash, rangers and beastlords kick, rogues backstab from behind, and monks use their best strike. Bashes can stun for 2 seconds and interrupt spells. Ogres cannot be stunned from the front. A shadowknight uses Harm Touch once and a paladin Lay on Hands once per life.
@@ -60,7 +61,7 @@ The rules follow the TAKP server.
 ## Where the game differs
 
 - A frightened player runs. A charmed one loses control and stands still instead of fighting.
-- Rain spells land once. Strong knockback moves the player, weak knockback does not. Creatures do not use illusions or levitation, because no spell list in the source has them.
+- Spells that hit an area only reach whoever the creature fights, and that player's pet. In EverQuest they hit everyone who stands there. Strong knockback moves the player, weak knockback does not. Creatures do not use illusions or levitation, because no spell list in the source has them.
 - Bards have no songs, as in EverQuest: its bard creatures [never sang](https://wiki.project1999.com/NPC) and fought like weak warriors. The source has none for them in any expansion.
 - Seven creatures should see through Feign Death, and two should shoot from afar. They do not.
 - Free spells without a pause of their own wait at least 6 seconds.

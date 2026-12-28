@@ -129,7 +129,7 @@ public sealed partial class ContentRuntime
         {
             foreach (var npc in group.Points)
             {
-                if (npc.IsAlive || npc.Off || npc.RespawnTimer < 0f) continue;
+                if (npc.IsAlive || npc.Off || npc.Cleared || npc.RespawnTimer < 0f) continue;
                 npc.RespawnTimer = MathF.Max(0f, npc.RespawnTimer - dt);
                 if (npc.RespawnTimer > 0f) continue;
                 npc.RespawnTimer = Idle;
@@ -142,7 +142,7 @@ public sealed partial class ContentRuntime
             var point = npc.Def.Point!;
             if (!npc.IsAlive)
             {
-                if (npc.Off || point.Group.Limit > 0) continue;
+                if (npc.Off || npc.Cleared || point.Group.Limit > 0) continue;
                 if (point.Event != null)
                 {
                     if (npc.RespawnTimer < 0f) continue;
@@ -159,6 +159,8 @@ public sealed partial class ContentRuntime
             }
             npc.Age += dt;
             if (npc.Busy) { npc.Debt = 0f; continue; }
+            // It was in a fight or on its way back when the others left.
+            if (npc.Cleared) { Vanish(npc, waits: false); continue; }
             if (npc.Errand != null) { RunErrand(npc, dt); continue; }
             if (npc.Halted) continue;
             if (point.Group.DespawnSeconds > 0f && npc.Age > point.Group.DespawnSeconds) { Vanish(npc); continue; }
@@ -249,7 +251,7 @@ public sealed partial class ContentRuntime
     {
         foreach (var c in _population!.Conditions.Values)
         {
-            int value = c.ValueAt(GameClock.Minutes), before = _conditionValues.GetValueOrDefault(c.Id);
+            int before = _conditionValues.GetValueOrDefault(c.Id), value = c.IsScripted ? before : c.ValueAt(GameClock.Minutes);
             _conditionValues[c.Id] = value;
             Condition(c, before, value);
         }
@@ -263,8 +265,13 @@ public sealed partial class ContentRuntime
             if (point.Condition != c.Id || c.Change == 0) continue;
             bool active = value >= point.ConditionMin;
             if (!active && npc.IsAlive && !npc.Busy) Vanish(npc, waits: false);
+            if (!active && c.Clears)
+            {
+                npc.Cleared = true;
+                if (!npc.IsAlive) npc.RespawnTimer = point.Group.Limit > 0 ? Idle : 0f;
+            }
             // Coming on fills the point at once, whatever its timer says.
-            else if (active && before < point.ConditionMin && !npc.IsAlive && c.Change >= 2) npc.RespawnTimer = point.Group.Limit > 0 ? Idle : 0f;
+            if (active && before < point.ConditionMin && !npc.IsAlive && c.Change >= 2) npc.RespawnTimer = point.Group.Limit > 0 ? Idle : 0f;
         }
     }
 
@@ -274,7 +281,7 @@ public sealed partial class ContentRuntime
         int taken = group.Points.Count(p => p.IsAlive || p.RespawnTimer >= 0f);
         while (taken < group.Group.Limit)
         {
-            var free = group.Points.Where(p => !p.IsAlive && !p.Off && p.RespawnTimer < 0f && IsActive(p.Def.Point!)).ToList();
+            var free = group.Points.Where(p => !p.IsAlive && !p.Off && !p.Cleared && p.RespawnTimer < 0f && IsActive(p.Def.Point!)).ToList();
             if (free.Count == 0) return;
             // Groups of several never refill the point that has just come up. A group of one may.
             if (group.Group.Limit > 1 && free.Count > 1 && group.Last != null) free.Remove(group.Last);
@@ -319,7 +326,7 @@ public sealed partial class ContentRuntime
     internal void Occupy(SpawnedNpc npc, CreatureType type, bool attacks = false)
     {
         int before = npc.Def.OccupantType, level = npc.Def.Level;
-        bool fought = npc.Def.IsAttackable;
+        bool fought = npc.Def.IsAttackable, reshaped = npc.Def.IsReshaped;
         // Boss rules rewrite a boss's numbers, so they have to be applied again every time.
         bool boss = npc.Def.IsRaidBoss || type.Raid;
         npc.Def = npc.Def.As(type, GuardBook.Find(type.Id)?.Now?.Roll(_rolls) ?? _rolls.Next(type.Level, Math.Max(type.Level, type.MaxLevel) + 1));
@@ -327,7 +334,7 @@ public sealed partial class ContentRuntime
         npc.Def.Hostile |= attacks;
         Stand(npc);
         Appeared?.Invoke(npc);
-        if (before != type.Id || level != npc.Def.Level || attacks || boss || fought != npc.Def.IsAttackable) OccupantChanged?.Invoke(npc);
+        if (before != type.Id || level != npc.Def.Level || attacks || boss || reshaped || fought != npc.Def.IsAttackable) OccupantChanged?.Invoke(npc);
     }
 
     /// <summary>
@@ -365,7 +372,8 @@ public sealed partial class ContentRuntime
         npc.PathDirection = 1;
         npc.Heading = null;
         npc.Errand = null;
-        npc.Halted = npc.Runs = false;
+        npc.Halted = npc.Runs = npc.Cleared = false;
+        npc.Rest = npc.Def is { SourcePoint: { } place, RoamPathId: null } ? CreatureLooks.PoseAt(point.Zone.ZoneCode, place) : CreatureLooks.Standing;
         npc.Busy = npc.Swimming = false;
         npc.Bypass = null;
         npc.Route = npc.Def.RoamPathId == null ? null : _zone.FindRoamPath(npc.Def.RoamPathId);

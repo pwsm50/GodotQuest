@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const completeHealing = 13, noEffect = 254, charisma = 10, summonPet = 33, summonUndead = 71, summonWarder = 106, teleport = 83;
+const areaAroundTarget = 8;
 const period = new Map(Object.entries(JSON.parse(fs.readFileSync(path.join(__dirname, 'mob-classes/spells-2000-03-14.json'))).spells)
     .map(([name, row]) => [spellKey(name), {name, level: row[0], mana: row[1], cast: row[2], range: row[3]}]));
 const periodNames = {110: 'Malise', 111: 'Malisement', 131: 'Enstill', 473: 'Invoke Fear2'};
@@ -31,6 +32,8 @@ function spellRow(spell) {
         pet: isPetSpell(spell) ? spell.teleport_zone : '', recourse: spell.RecourseLink > 0 ? spell.RecourseLink : 0,
         effects
     };
+    // A rain falls once every 2.5 seconds for this long. Shorter times mean nothing.
+    if (spell.AEDuration >= 2500 && spell.targettype === areaAroundTarget) row.areaDuration = spell.AEDuration;
     // Zone, then x, y, z and heading in EverQuest's own coordinates.
     if (hasEffect(spell, teleport))
         row.to = [spell.teleport_zone, spell.effect_base_value2, spell.effect_base_value1, spell.effect_base_value3, spell.effect_base_value4];

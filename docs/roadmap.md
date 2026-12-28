@@ -50,7 +50,8 @@ Do not "fix" these.
 | --- | --- | --- | --- | --- |
 | **Sleep through damage.** A creature put to sleep stays asleep while it is hit. In EverQuest any damage wakes it. Players and pets do wake. | missing | S | Classic | None |
 | **Roots through damage.** Roots only run out. In EverQuest damage can break them early, and a rooted creature hits whoever is nearest. | missing | S | Classic | None |
-| **Bosses that only bane weapons hurt.** 70 kinds are marked so in the data, among them Emperor Ssraeshza and Lord Inquisitor Seru, but any weapon hurts them. Needs the bane row in section 5 first, or nobody could. | missing | S | Luclin on | Bane damage |
+| **Area spells of creatures** only hit the player they fight and that player's pet, not everyone who stands there. | partial | M | Classic | None |
+| **Bosses that only bane weapons hurt.** 70 kinds are marked so in the data, among them Emperor Ssraeshza and Lord Inquisitor Seru, but any weapon hurts them. Bane damage itself works. | missing | S | Luclin on | None |
 | **Sitting draws attention.** EverQuest's creatures notice somebody who sits from further away and prefer to hit them. Here sitting only makes blows land in full. | missing | S | Classic | None |
 | **Unconsciousness.** At 0 health you die at once. EverQuest let you lie unconscious down to -10, so a heal or bandage could save you. From general knowledge, no source read. | missing | S | Classic | None |
 | **Nagafen and Vox** do not send away players above level 52 (patch of 22 June 2000). | missing | S | Classic | None |
@@ -60,9 +61,6 @@ Do not "fix" these.
 
 | Gap | State | Size | From | Depends on |
 | --- | --- | --- | --- | --- |
-| **Buff limit.** Any number can be active. EverQuest allowed 15. | in progress | S | Classic | Paul: 15 |
-| **Rain spells of creatures** hit once instead of three times. Those of players fall in waves. | partial | S | Classic | None |
-| **Group travel spells** take real players along, but not test players. | partial | S | Classic | None |
 | **Casting through walls.** Player spells check range but not sight. Bows and item clicks do check it. | missing | S | Classic | None |
 | **Alternate abilities without effect.** Living Shield, Enhanced Root, Viscid Roots, Permanent Illusion, Elemental Pact, Scribble Notes, Soul Abrasion, Unfailing Divinity and Dragon Punch can be bought and do nothing, see [alternate advancement](reference/alternate-advancement.md). Three need roots to break first. The warriors' `/shield` is missing too. | partial | S | Luclin on | Roots |
 | **Lowest level for strong buffs.** Spells above level 50 land on anyone. EverQuest needed level 40 to 45, depending on the spell. | missing | S | Kunark | None |
@@ -80,7 +78,6 @@ Nothing left to build. [Ladders](reference/ladders.md), ships, falls, drowning a
 
 | Gap | State | Size | From | Depends on |
 | --- | --- | --- | --- | --- |
-| **Small boats to row, and crews and pirates on the ships.** The [ships](reference/boats.md) themselves sail. | missing | M | Classic | None |
 | **Lifts for creatures.** They ride those of Kelethin and Mistmoore. Paineel, the Acrylia Caverns, Echo Caverns and the Plane of Knowledge have to be measured with their real files, see [doors](reference/doors.md). | partial | S | Classic | Paul's PC |
 | **Eleven zone line volumes** lead nowhere. | partial | S | Classic | A source |
 | **First look on screen** at the zones, raids, mob abilities and quests. They were checked mostly without a display. | partial | L | Classic | Paul's PC |
@@ -90,7 +87,6 @@ Nothing left to build. [Ladders](reference/ladders.md), ships, falls, drowning a
 | Gap | State | Size | From | Depends on |
 | --- | --- | --- | --- | --- |
 | **Some books and notes** (87 of 788) have no text in the source. The others can be read, see [books](reference/books.md). | partial | S | Classic | The texts |
-| **Bane damage** against the later races and **focus effects** of range and resistance do nothing. | missing | S | Velious on | None |
 | **Size of items.** Anything fits any bag. EverQuest's bags only took things up to their own size. The item data here has no sizes. | missing | S | Classic | Item data |
 | **Skill bonuses on items**, such as tradeskill trophies, are not in the item data. | missing | S | Velious on | Item data |
 
@@ -98,7 +94,6 @@ Nothing left to build. [Ladders](reference/ladders.md), ships, falls, drowning a
 
 | Gap | State | Size | From | Depends on |
 | --- | --- | --- | --- | --- |
-| **Scripts that change a creature's race or looks.** | missing | S | Classic | None |
 | **Raids playable by one person.** Test players fill a raid, also on a server. How well they beat each boss is not known. | partial | M | Classic | On-screen tests |
 | **Test players for later raids.** Their gear is from before Kunark even at level 65, and a raid holds 24. Raids of the Planes of Power held more, so the later bosses are probably out of reach. | partial | M | Kunark on | None |
 | **Epic weapons.** The scripts and the zones are in. Nobody has done one from start to end. | partial | M | Kunark | On-screen tests |
@@ -125,7 +120,7 @@ Done: the headless server, accounts, bans, the server list with player counts, r
 | Gap | State | Size | Depends on |
 | --- | --- | --- | --- |
 | **A first evening on two computers.** The setup file and the hosting script were tried on one PC. Joining from another computer, the router, the firewall rule and starting with Windows were not. | in progress | S | Paul's laptop |
-| **Player killing** works through the Priest of Discord or for a whole server, see [player killing](reference/player-killing.md). Teams, taking an item, pets as targets and a rule against logging out in a fight are missing. | partial | S | None |
+| **Player killing** works through the Priest of Discord or for a whole server, with teams and item taking as settings, see [player killing](reference/player-killing.md). Charmed creatures of a rival and test players cannot be attacked. | partial | S | None |
 | **Invisible and hidden players** are fully visible to other players. | missing | S | None |
 | **Traps, arrows and mounted gestures** only show, or only hurt, in the player's own game. | partial | S | None |
 | **Password.** Players cannot change their own. The host can. | missing | S | None |
@@ -160,7 +155,7 @@ Nothing large is left to build.
 
 1. **The combat rules that change fights:** waking from sleep, breaking roots, bane damage and bane-only bosses, sight for spells, and hidden players online.
 2. **Play it.** A first evening on two computers, then zones, raids, quests, crafting and epics on screen. Fix what breaks.
-3. **The medium rows.** The missing objects of the later zones, small boats and crews, and gear and raid size for test players.
+3. **The medium rows.** The missing objects of the later zones, and gear and raid size for test players.
 4. **The small rows** above, in any order.
 
 **Rule for all steps:** follow the rules for new code in [online-play.md](online-play.md), so that a server can run it without a screen.

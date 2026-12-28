@@ -93,10 +93,32 @@ public partial class GameplaySession
     private void BeginQuests()
     {
         _questsRun = true;
+        if ((IsServer || !_opts.SelfTest || CharacterSave.TestFolder != null) && ZoneOrders.For(_serverFolder ?? WorldSave.DirectoryPath, _world.ZoneCode) is { } order)
+        {
+            foreach (var set in order.Set) Content.SetCondition(set[0], set[1]);
+            _startsOverMs = order.EndsMs;
+        }
         foreach (var npc in Content.Npcs) if (npc.IsAlive) Quests!.Arrive(npc);
         _questWorld.BringUnseen();
         _questWorld.LayGround();
         if (!IsServer) Quests!.Later(() => Quests.FirePlayer("enter_zone"));
+    }
+
+    /// <summary>When the zone gets over what an event in another zone did to it, or 0.</summary>
+    private long _startsOverMs;
+
+    /// <summary>An event in another zone changes this one while somebody is here.</summary>
+    internal void Obey(int condition, int value)
+    {
+        Content.SetCondition(condition, value);
+        _startsOverMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + ZoneOrders.LastsMs;
+    }
+
+    internal void StartOver()
+    {
+        _startsOverMs = 0;
+        Content.ResetConditions();
+        _questWorld.Repop();
     }
 
     /// <summary>A server takes over. Whatever the scripts here made goes away, and they start anew if it gives the zone back.</summary>
@@ -128,7 +150,9 @@ public partial class GameplaySession
         {
             _questWorld.Tick(dt);
             Quests.Tick(dt);
+            _questWorld.ShowReshaped();
             _questWorld.Clear(dt);
+            if (_startsOverMs > 0 && DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() >= _startsOverMs) StartOver();
         }
         if (IsServer) return;
         // Whoever left or turned on the player no longer talks.
@@ -667,9 +691,8 @@ public partial class GameplaySession
             _unseenLater.Clear();
             foreach (var npc in Content.Npcs.Where(n => !Made(n) && !n.Off && n.Def.Point != null).ToList())
             {
-                if (npc.IsAlive ? Mob(npc) is { Aggroed: true } : !_sentAway.Contains(npc)) continue;
-                if (npc.IsAlive) Content.Vanish(npc, waits: false);
-                Content.Refill(npc);
+                if (npc.IsAlive ? Mob(npc) is { Aggroed: true } : !_sentAway.Contains(npc) && !npc.Cleared) { npc.Cleared = false; continue; }
+                Content.Renew(npc);
             }
             _sentAway.Clear();
             BringUnseen();
@@ -715,6 +738,13 @@ public partial class GameplaySession
             npc.Off = !on;
         }
         public override void SetCondition(int id, int value) => Content.SetCondition(id, value);
+        public override void SetConditionIn(string zone, int id, int value)
+        {
+            if (!ZoneOrders.Has(zone, id)) return;
+            // Checks must not empty a town in somebody's own world.
+            if (_game.IsServer || !_game._opts.SelfTest || CharacterSave.TestFolder != null) ZoneOrders.Add(_game._serverFolder ?? WorldSave.DirectoryPath, zone, id, value);
+            _game.Ear?.Order(zone, id, value);
+        }
 
         public override void MoveTo(SpawnedNpc npc, EqPlace to, bool facing, bool stays)
         {
@@ -749,8 +779,24 @@ public partial class GameplaySession
         public override void Resize(SpawnedNpc npc, float feet)
         {
             if (feet <= 0f || _unseen.Contains(npc)) return;
-            npc.Def.HeightFeet = feet;
-            _game.Actors?.ReplaceActor(npc);
+            npc.Def.Resize(feet);
+            _reshaped.Add(npc);
+        }
+        public override void TurnInto(SpawnedNpc npc, CreatureShape shape)
+        {
+            if (_unseen.Contains(npc) || shape == npc.Def.Shape) return;
+            if (shape.Race > 0 && !CreatureLooks.Knows(shape.Race)) { Log($"{Zone}: no model for race {shape.Race}"); return; }
+            npc.Def.Reshape(shape);
+            _reshaped.Add(npc);
+        }
+
+        private readonly HashSet<SpawnedNpc> _reshaped = [];
+        /// <summary>Scripts change race, color and size one after the other, so the new body waits until they are done.</summary>
+        internal void ShowReshaped()
+        {
+            if (_reshaped.Count == 0) return;
+            foreach (var npc in _reshaped) if (npc.IsAlive) _game.ShowShape(npc);
+            _reshaped.Clear();
         }
         public override void AddLoot(SpawnedNpc npc, int item)
         {

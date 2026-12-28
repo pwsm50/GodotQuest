@@ -39,7 +39,7 @@ public partial class GameplaySession
 
     // ------------------------------------------------------------------------------------------------ from the server
 
-    private void HearZone(Msg kind, BinaryReader r)
+    internal void HearZone(Msg kind, BinaryReader r)
     {
         // The windows of a zone the player is leaving go before the zone does.
         if (!IsInstanceValid(Chat)) return;
@@ -90,6 +90,7 @@ public partial class GameplaySession
             for (int n = r.ReadUInt16(); n > 0; n--) Doors?.Show(r.ReadInt32(), r.ReadBoolean(), Math.Max(0f, r.ReadFinite()));
             return;
         }
+        if (kind == Msg.Rowed) { HearRowed(r); return; }
         if (kind == Msg.Deed)
         {
             if ((Deed)r.ReadByte() is var deed && Enum.IsDefined(deed)) Receive(deed, r);
@@ -158,6 +159,7 @@ public partial class GameplaySession
             DropQuestCreatures();
         }
         ForgetDropped();
+        ForgetOars();
         Content.IsShared = shared;
         HasCreatures = false;
         _tracks.Clear();
@@ -218,11 +220,11 @@ public partial class GameplaySession
         npc.KillCredited = true;
         if (state.Side >= 0) ChangeSides(npc, state.Side);
         if (state.Provoked) Provoke(npc);
-        if (state.Height > 0f && MathF.Abs(state.Height - npc.Def.HeightFeet) > .01f)
-        {
-            npc.Def.HeightFeet = state.Height;
-            Actors.ReplaceActor(npc);
-        }
+        npc.Rest = state.Rest;
+        bool grown = state.Height > 0f && MathF.Abs(state.Height - npc.Def.HeightFeet) > .01f, turned = state.Shape != npc.Def.Shape;
+        if (grown) npc.Def.Resize(state.Height);
+        if (turned) npc.Def.Reshape(state.Shape);
+        if (grown || turned) ShowShape(npc);
         track.Spots.Clear();
         Place(npc, new Vector3(state.X, state.Y, state.Z));
         npc.Yaw = state.Yaw;

@@ -8,6 +8,8 @@ namespace CampCheck.Net;
 internal sealed partial class GameServer
 {
     private const int MostBots = 60;
+    /// <summary>How long a group waits for the test players of somebody who changes zones.</summary>
+    private const double FellowSeconds = 120;
 
     /// <summary>They share the connection of their keeper, and are nobody's guests.</summary>
     private readonly Dictionary<ushort, Guest> _bots = new();
@@ -21,7 +23,7 @@ internal sealed partial class GameServer
         if (guest.Look == null) return;
         switch (kind)
         {
-            case Msg.BotAsk: GrantBots(guest, r.ReadUInt16(), r.ReadByte()); break;
+            case Msg.BotAsk: GrantBots(guest, r.ReadUInt16(), r.ReadByte(), Enumerable.Range(0, r.ReadByte()).Select(_ => r.ReadShort()).ToList()); break;
             case Msg.BotCome:
                 for (int n = r.ReadByte(); n > 0; n--)
                 {
@@ -73,9 +75,15 @@ internal sealed partial class GameServer
         }
     }
 
-    private void GrantBots(Guest guest, ushort request, int count)
+    /// <param name="wanted">The names of those who come from another zone.</param>
+    private void GrantBots(Guest guest, ushort request, int count, List<string> wanted)
     {
-        var free = GameplaySession.BotNames.Except(_bots.Values.Select(b => b.Called)).Except(_store.Names, StringComparer.OrdinalIgnoreCase).Take(count).ToList();
+        var free = GameplaySession.BotNames.Except(_bots.Values.Select(b => b.Called)).Except(_store.Names, StringComparer.OrdinalIgnoreCase).ToList();
+        // Each keeps the place in the row that its game asked for.
+        var kept = wanted.Take(count).Distinct().Where(free.Contains).ToHashSet();
+        var others = new Queue<string>(free.Except(kept));
+        var row = wanted.Take(count).Select(n => kept.Remove(n) ? n : null).Concat(Enumerable.Repeat<string?>(null, count)).Take(count).ToList();
+        free = row.Select(n => n ?? (others.TryDequeue(out string? next) ? next : null)).OfType<string>().ToList();
         string? problem = count == 0 || _bots.Values.Count(b => b.Keeper == guest) + count > GameplaySession.MostBots ? $"You can have up to {GameplaySession.MostBots} test players."
             : _bots.Count + count > MostBots || free.Count < count ? "There are too many test players on this server already." : null;
         if (problem != null) { Tell([guest], problem); free.Clear(); }
@@ -102,13 +110,26 @@ internal sealed partial class GameServer
         _people[bot.Id] = GameplaySession.StandIn(bot.Look);
         foreach (var other in Near(bot)) Show(other, bot);
         if (_zones.TryGetValue(bot.Zone, out var zone)) zone.JoinBot(bot.Id, keeper.Id, bot.Look, move);
+        if (keeper.Fellows is { } old && old.Until > Now && old.Names.Remove(bot.Called)) Rejoin(keeper, _people[bot.Id]);
+    }
+
+    /// <summary>They were in their keeper's group before the two changed zones.</summary>
+    private void Rejoin(Guest keeper, CharacterState bot)
+    {
+        if (!_people.TryGetValue(keeper.Id, out var me)) return;
+        _partyNews.Clear();
+        RosterOf(me).Invite(PartyOf(me)?.Leader ?? me, bot);
+        _partyNews.Clear();
     }
 
     /// <summary>They go when their keeper says so, leaves the zone or logs out.</summary>
-    private void DismissBots(Guest keeper)
+    /// <param name="moving">The keeper changes zones, and may bring some of them along.</param>
+    private void DismissBots(Guest keeper, bool moving = false)
     {
         var gone = _bots.Values.Where(b => b.Keeper == keeper).ToList();
         if (gone.Count == 0) return;
+        keeper.Fellows = moving && _people.TryGetValue(keeper.Id, out var me) && PartyOf(me) is { } party
+            ? (gone.Where(b => b.Look != null && party.Members.Contains(_people[b.Id])).Select(b => b.Called).ToHashSet(), Now + FellowSeconds) : null;
         foreach (var bot in gone)
         {
             _bots.Remove(bot.Id);

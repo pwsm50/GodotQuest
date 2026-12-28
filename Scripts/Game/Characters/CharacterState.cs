@@ -853,11 +853,18 @@ public sealed class CharacterState
         if (effect.IsFear && (_effects.Any(e => e.IsFearless) || Shrugs(AaEffect.FearResist)) || effect.IsStun && effect.IsDebuff && Shrugs(AaEffect.StunResist)) return false;
         if (effect.DurationSeconds > 0f && effect.RemainingSeconds <= 0f)
             effect.RemainingSeconds = effect.DurationSeconds;
-        if (!SpellStacking.Place(_effects, effect)) return false;
+        if (!SpellStacking.Place(_effects, effect, MaxBuffs, out ActiveEffect? pushedOut)) return false;
         Recalculate();
         NotifyChanged();
+        if (pushedOut != null) BuffPushedOut?.Invoke(pushedOut);
         return true;
     }
+
+    /// <summary>How many spells and songs, good and bad together, a player can be under at once.</summary>
+    internal const int MaxBuffs = 15;
+    /// <summary>A harmful spell found all places taken and took this one's.</summary>
+    internal event Action<ActiveEffect>? BuffPushedOut;
+    internal bool BuffsFull => SpellStacking.Taken(_effects) >= MaxBuffs;
 
     private bool Shrugs(AaEffect resist) => Alternate.Most(resist) is var chance and > 0 && Random.Shared.Next(100) < chance;
 

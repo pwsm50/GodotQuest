@@ -12,7 +12,7 @@ namespace CampCheck.Game.Combat;
 /// Sources and rules are in docs/reference/class-spells.md.</summary>
 internal static class ClassSpells
 {
-    internal sealed record Row(MobSpell Spell, int Skill, int Icon, float AreaSeconds, IReadOnlyDictionary<string, int> Classes, IReadOnlyDictionary<string, int> Eras)
+    internal sealed record Row(MobSpell Spell, int Skill, int Icon, IReadOnlyDictionary<string, int> Classes, IReadOnlyDictionary<string, int> Eras)
     {
         /// <summary>The expansion with which the class got the spell.</summary>
         internal int Era(string className) => Eras.GetValueOrDefault(className);
@@ -62,7 +62,7 @@ internal static class ClassSpells
             JsonElement row = entry.Value;
             var classes = row.GetProperty("classes").EnumerateObject().ToDictionary(c => c.Name, c => c.Value.GetInt32());
             var made = new Row(MobClassDatabase.ReadSpell(int.Parse(entry.Name), row), row.GetProperty("skill").GetInt32(), row.GetProperty("icon").GetInt32(),
-                row.GetProperty("areaDuration").GetInt32() / 1000f, classes,
+                classes,
                 row.TryGetProperty("eras", out JsonElement eras) ? eras.EnumerateObject().ToDictionary(e => e.Name, e => e.Value.GetInt32()) : new Dictionary<string, int>());
             rows[made.Spell.Id] = made;
             // Some spells share a name. The one learned first counts.
@@ -225,11 +225,31 @@ internal static class SpellStacking
         return meets ? Outcome.Stronger : Outcome.Apart;
     }
 
-    /// <summary>Puts the effect in the list in place of what it outdoes. False when something stronger is there.</summary>
-    internal static bool Place(List<ActiveEffect> effects, ActiveEffect next)
+    /// <summary>Whether it takes one of a player's places. What is worn, learned or drunk does not, nor does a discipline, which has a place of its own.</summary>
+    internal static bool TakesPlace(ActiveEffect e)
+        => !e.IsWorn && !(e.IsStun && e.Lines.Length == 0) && e.Source is not ("Skill" or "Discipline" or "Alternate advancement" or "Alcohol");
+
+    internal static int Taken(IEnumerable<ActiveEffect> effects) => effects.Count(TakesPlace);
+
+    internal static bool Place(List<ActiveEffect> effects, ActiveEffect next) => Place(effects, next, int.MaxValue, out _);
+
+    /// <summary>
+    /// Puts the effect in the list in place of what it outdoes. False when something stronger is there, or when all places are
+    /// taken. A harmful effect then takes the place of the first helpful one instead.
+    /// </summary>
+    internal static bool Place(List<ActiveEffect> effects, ActiveEffect next, int places, out ActiveEffect? pushedOut)
     {
+        pushedOut = null;
         bool Same(ActiveEffect e) => string.Equals(e.Id, next.Id, StringComparison.OrdinalIgnoreCase);
+        // One illusion ends another as it lands, so it needs no place of its own.
+        bool Replaced(ActiveEffect e) => Same(e) || Compare(e, next) == Outcome.Stronger || next.IllusionRace != 0 && e.IllusionRace != 0;
         if (effects.Any(e => !Same(e) && Compare(e, next) == Outcome.Weaker)) return false;
+        if (TakesPlace(next) && Taken(effects.Where(e => !Replaced(e))) >= places)
+        {
+            pushedOut = next.IsDebuff ? effects.FirstOrDefault(e => TakesPlace(e) && !e.IsDebuff) : null;
+            if (pushedOut == null) return false;
+            effects.Remove(pushedOut);
+        }
         effects.RemoveAll(e => !Same(e) && Compare(e, next) == Outcome.Stronger);
         int index = effects.FindIndex(Same);
         if (index >= 0) effects[index] = next;

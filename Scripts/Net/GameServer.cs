@@ -33,6 +33,8 @@ internal sealed partial class GameServer : Node
         /// <summary>For a test player: whoever summoned them, whose connection this is, and the name the server chose.</summary>
         internal Guest? Keeper;
         internal string Called = "";
+        /// <summary>The own test players who were in the group when this player last changed zones.</summary>
+        internal (HashSet<string> Names, double Until)? Fellows;
         internal PlayerLook? Look;
         internal readonly Dictionary<byte, PetLook> Pets = [];
         internal PlayerMove? Move;
@@ -44,8 +46,10 @@ internal sealed partial class GameServer : Node
         internal bool Discord;
         /// <summary>Whom they may attack, what they were told of the rule, and how their game says they are.</summary>
         internal ushort[] Rivals = [];
-        internal (PlayerKilling Rule, bool Red)? KillingTold;
+        internal (PlayerKilling Rule, TeamRule Teams, bool Items, bool Red)? KillingTold;
         internal byte[]? Condition;
+        /// <summary>Their game is gone, and only a body is left. Null for everybody else.</summary>
+        internal Fugitive? Body;
         internal bool Playing => Look != null && !Closing;
     }
 
@@ -64,7 +68,7 @@ internal sealed partial class GameServer : Node
     internal event Action<int>? Stopped;
     internal ServerStore Store => _store;
     internal string Code => _store.Settings.Secret + Wire.Fingerprint(_certificate);
-    internal int Playing => _guests.Values.Count(g => g.Playing);
+    internal int Playing => _guests.Values.Count(g => g is { Playing: true, Body: null });
     private double Now => _clock.Elapsed.TotalSeconds;
 
     internal GameServer(ServerStore store, CmdLineOptions opts)
@@ -134,6 +138,7 @@ internal sealed partial class GameServer : Node
             SweepCalls();
             SweepGuilds();
             SweepDuels();
+            SweepBodies();
             SweepRivals();
             Sweep(now);
             if (now >= _nextName) UpdateName();
@@ -170,6 +175,7 @@ internal sealed partial class GameServer : Node
                     _guests[id] = new Guest(peer, from, Now);
                     break;
                 case ENetConnection.EventType.Disconnect:
+                    if (_guests.TryGetValue(id, out var fighter) && StaysBehind(fighter, (int)got[2])) break;
                     if (_guests.Remove(id, out var left) && !HoldPlace(left, (int)got[2])) Depart(left);
                     break;
                 case ENetConnection.EventType.Receive:
@@ -257,7 +263,7 @@ internal sealed partial class GameServer : Node
                     foreach (var g in all.Take(255)) { g.Look!.Listed.Write(w); w.Write(g.Look.Hides ? "" : g.Zone); }
                 });
                 break;
-            case >= Msg.Hit and <= Msg.TakeDropped or >= Msg.ShopOpen and <= Msg.ShopGive or Msg.PetGift:
+            case >= Msg.Hit and <= Msg.TakeDropped or >= Msg.ShopOpen and <= Msg.ShopGive or Msg.PetGift or Msg.Row:
                 if (guest.Look != null && _zones.TryGetValue(guest.Zone, out var zone)) zone.Handle(guest.Id, kind, r);
                 break;
             case Msg.RainEnds:
@@ -280,7 +286,7 @@ internal sealed partial class GameServer : Node
             case >= Msg.BotAsk and <= Msg.BotClear: HandleBots(guest, kind, r); break;
             case >= Msg.DuelAsk and <= Msg.DuelEnd: HandleDuel(guest, kind, r); break;
             case >= Msg.Split and <= Msg.Inspected: HandleSocial(guest, kind, r); break;
-            case >= Msg.Rivals and <= Msg.RivalFall: HandleKilling(guest, kind, r); break;
+            case >= Msg.Rivals and <= Msg.RivalGift: HandleKilling(guest, kind, r); break;
             case >= Msg.GuildAsk and <= Msg.GuildWord: HandleGuild(guest, kind, r); break;
             default: throw new InvalidDataException($"Its kind {(byte)kind} is unknown.");
         }
@@ -352,6 +358,7 @@ internal sealed partial class GameServer : Node
     private void Accept(Guest guest, Account account, bool resumes = false)
     {
         _failures.Remove(guest.Address);
+        TakeAwayBodies(account);
         if (resumes) TakeOver(guest, account);
         foreach (var old in _guests.Values.Where(g => g.Account == account).ToList())
         {
@@ -429,6 +436,7 @@ internal sealed partial class GameServer : Node
         if (problem == null)
         {
             ForgetGraves(name!);
+            if (_store.Feuds.Slain.Remove(character) | _store.Feuds.Owed.Remove(character)) _store.SaveFeuds();
             // Somebody else may lead it now.
             if (guild != null)
             {
@@ -492,7 +500,7 @@ internal sealed partial class GameServer : Node
     private void Depart(Guest guest, bool quiet = false, bool dropped = false)
     {
         if (guest.Look == null) return;
-        DismissBots(guest);
+        DismissBots(guest, moving: quiet);
         foreach (var other in Near(guest)) Send(other, Msg.Gone, w => w.Write(guest.Id));
         if (_zones.TryGetValue(guest.Zone, out var left)) left.Part(guest.Id);
         string name = guest.Look.Name;

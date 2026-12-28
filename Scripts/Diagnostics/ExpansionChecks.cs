@@ -253,7 +253,11 @@ internal static class ExpansionChecks
     private static async Task CheckPageAsync(Action<bool, string> check)
     {
         int chosen = -1, ruled = -1;
-        using var page = new HostPage(() => "{\"open\":" + chosen + "}", open => chosen = open, rule => ruled = rule);
+        using var page = new HostPage(() => "{\"open\":" + chosen + "}", new()
+        {
+            ["/open"] = (n => n == Expansions.Clean(n), "No.", open => chosen = open),
+            ["/killing"] = (n => n is >= 0 and <= 2, "No.", rule => ruled = rule),
+        });
         if (!page.Start(38211)) { check(false, "the settings page opens"); return; }
         using var client = new System.Net.Http.HttpClient(new System.Net.Http.SocketsHttpHandler { UseProxy = false }) { Timeout = TimeSpan.FromSeconds(10) };
         string site = page.Address.TrimEnd('/');

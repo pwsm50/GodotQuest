@@ -34,9 +34,9 @@ public partial class GameplaySession
 
     private void WireFerries()
     {
-        if (IsServer || !Sailings.All.Any(b => b.Legs.Any(l => l.Zone == _world.ZoneCode) && Sailings.Sails(b, _world.ZoneCode))
+        if (IsServer || Sailings.SmallBoats(_world.ZoneCode).Length == 0 && !Sailings.All.Any(b => b.Legs.Any(l => l.Zone == _world.ZoneCode) && Sailings.Sails(b, _world.ZoneCode))
             || EqZoneMapper.TryLoad(_world.AssetsRoot, _world.ZoneCode, _world.Meta.UnitScale) is not { } mapper) return;
-        Ferries = new Ferries(mapper, _world.AssetsRoot, _world.ZoneCode, _world.Meta.UnitScale);
+        Ferries = new Ferries(mapper, _world.AssetsRoot, _world.ZoneCode, _world.Meta.UnitScale, _world.Water);
         Ferries.Sailed += RideShips;
         _world.WorldRoot.AddChild(Ferries);
     }
@@ -55,9 +55,11 @@ public partial class GameplaySession
         else if (ride?.Covers(feet, 1f) != true) ships.Carrier = null; // They jumped off.
         ride = ships.Carrier;
         player.IsAboard = ride != null;
+        if (_steers != null && _steers != ride) LetGo();
+        TakeHelm(player);
 
         // Invisible walls close off some harbors. Ships pass through them, and so does whoever is aboard.
-        bool world = ride == null || ride.IsStill || !player.IsGrounded && ride.Spot.Speed < CastOffSpeed;
+        bool world = ride == null || ride.Small != null || ride.IsStill || !player.IsGrounded && ride.Spot.Speed < CastOffSpeed;
         // A hull would bury a swimmer in its way or push along whoever wades there, so it lets them through until they are clear of it.
         bool hulls = ride != null
             || !ships.All.Any(s => (player.IsSwimming || feet.Y < s.Place.Origin.Y) && s.Covers(feet, 1f) && (!s.IsStill || (player.CollisionMask & Ferries.HullLayer) == 0));
@@ -66,8 +68,9 @@ public partial class GameplaySession
 
     private void LeaveShip()
     {
+        LetGo();
         if (Ferries is { } ships) ships.Carrier = null;
-        if (_world.Player is { } player) (player.IsAboard, player.CollisionMask) = (false, PlayerController.Solids);
+        if (_world.Player is { } player) (player.IsAboard, player.CollisionMask, player.Bow) = (false, PlayerController.Solids, null);
     }
 
     /// <summary>The player's place on a ship, or null on land.</summary>
@@ -81,13 +84,15 @@ public partial class GameplaySession
         }
     }
 
-    private void TickShips()
+    private void TickShips(float dt)
     {
         if (Ferries is not { } ships || _world.Player is not { } player) return;
+        TickOars(dt);
         var ship = ships.Carrier;
         // The view turns with the ship, as smoothly as the ship is drawn.
         float? yaw = ship == null ? null : Ferries.YawOf(ship.Drawn.Basis);
-        if (ship == _aboard && yaw is { } now && _shipYaw is { } before) _world.CameraRig.AddYaw(Mathf.Wrap(now - before, -MathF.PI, MathF.PI));
+        // With both mouse buttons down the boat turns to where the player looks instead.
+        if (ship == _aboard && !(_steers != null && _world.CameraRig.MouseRun) && yaw is { } now && _shipYaw is { } before) _world.CameraRig.AddYaw(Mathf.Wrap(now - before, -MathF.PI, MathF.PI));
         _shipYaw = yaw;
         if (ship != _aboard)
         {
@@ -95,7 +100,7 @@ public partial class GameplaySession
             _aboard = ship;
             if (ship != null) Welcome(ship);
         }
-        else if (ship != null && ship.IsStill != _lying) TellStop(ship);
+        else if (ship is { Small: null } && ship.IsStill != _lying) TellStop(ship);
         _lying = ship?.IsStill == true;
         if (ship == null) NoticeBoats(player.GlobalPosition);
         else if (!ship.Def.StaysInZone && ship.Into >= ship.Leg.End) SailOn(ship);
@@ -126,7 +131,7 @@ public partial class GameplaySession
     internal bool Board(Ferries.Ship ship)
     {
         if (_world.Player is not { } player || !Character.IsAlive || _reviveTimer > 0f) return false;
-        if (ship.Away(player.GlobalPosition) > BoardingMeters) { ShowMessage($"You are too far away from {ship.Def.Name}."); return false; }
+        if (ship.Away(player.GlobalPosition) > ReachOf(ship)) { ShowMessage($"You are too far away from {ship.Def.Name}."); return false; }
         if (ship.Spot.Speed > CastOffSpeed) { ShowMessage($"{ship.Def.Name} is too fast to climb aboard."); return false; }
         StandOn(ship, ship.Place.AffineInverse() * Ferries!.SpotOn(ship, player.GlobalPosition));
         return true;
@@ -139,10 +144,11 @@ public partial class GameplaySession
         if (Ferries is not { } ships || _world.Player is not { } player || !Character.IsAlive || _reviveTimer > 0f) return false;
         if (ships.Carrier is { } ride)
         {
+            if (ride.Small != null) { Steer(ride); return true; }
             if (ride.Spot.Speed > CastOffSpeed) { ShowMessage($"{ride.Def.Name} is under way. {Course(ride)}"); return true; }
             if (ride.Stop?.Pier is [var x, var y, var z] && _world.Landing(new SpellDestination(_world.ZoneCode, x, y, z, 0f)) is var (at, _)) { MovePlayer(at); return true; }
         }
-        var other = ships.All.Where(s => s != ships.Carrier && s.IsStill && s.Away(player.GlobalPosition) <= BoardingMeters).MinBy(s => s.Away(player.GlobalPosition));
+        var other = ships.All.Where(s => s != ships.Carrier && s.IsStill && s.Away(player.GlobalPosition) <= ReachOf(s)).MinBy(s => s.Away(player.GlobalPosition));
         if (other != null) return Board(other);
         if (ships.Carrier == null) return false;
         ShowMessage("There is no pier here.");
@@ -207,10 +213,12 @@ public partial class GameplaySession
         return move with { X = at.X, Y = at.Y, Z = at.Z, Yaw = move.DeckYaw + Ferries.YawOf(place.Basis) };
     }
 
-    private static byte NumberOf(Boat boat) => (byte)(Sailings.All.TakeWhile(b => b != boat).Count() + 1);
+    /// <summary>The numbers of a zone's small boats follow those of the ships.</summary>
+    private static byte NumberOf(Ferries.Ship ship) => ship.Small is { } small ? NumberOfSmall(small.Number) : (byte)(Sailings.All.TakeWhile(b => b != ship.Def).Count() + 1);
+    internal static byte NumberOfSmall(byte boat) => (byte)(Sailings.All.Count + 1 + boat);
 
     private Ferries.Ship? ShipOf(byte boat)
-        => boat == 0 || boat > Sailings.All.Count ? null : Ferries?.All.FirstOrDefault(s => s.Def == Sailings.All[boat - 1]);
+        => boat == 0 ? null : boat > Sailings.All.Count ? Ferries?.Small(boat - Sailings.All.Count - 1) : Ferries?.All.FirstOrDefault(s => s.Def == Sailings.All[boat - 1]);
 
     /// <summary>Notes how much of somebody's way was the ship's, after they were put on its deck.</summary>
     private void BringAlong(SpawnedNpc actor, byte boat)
@@ -232,7 +240,7 @@ public partial class GameplaySession
         Place(actor, place * at);
         actor.Yaw = yaw + Ferries.YawOf(place.Basis);
         actor.Swimming = false;
-        BringAlong(actor, NumberOf(ship.Def));
+        BringAlong(actor, NumberOf(ship));
     }
 
     /// <summary>Keeps one of the player's company beside them on deck. False on land.</summary>
@@ -258,7 +266,7 @@ public partial class GameplaySession
     /// <summary>Adds the place on deck for a test player who is aboard, so that others see them there too.</summary>
     private PlayerMove WithDeck(PlayerMove move, SpawnedNpc actor)
         => _decks.TryGetValue(actor, out var deck) && Ferries?.Carrier == deck.Ship
-            ? move with { Boat = NumberOf(deck.Ship.Def), DeckX = deck.At.X, DeckY = deck.At.Y, DeckZ = deck.At.Z, DeckYaw = Mathf.Wrap(actor.Yaw - deck.Ship.Yaw, -MathF.PI, MathF.PI) } : move;
+            ? move with { Boat = NumberOf(deck.Ship), DeckX = deck.At.X, DeckY = deck.At.Y, DeckZ = deck.At.Z, DeckYaw = Mathf.Wrap(actor.Yaw - deck.Ship.Yaw, -MathF.PI, MathF.PI) } : move;
 
     /// <summary>Whether they are the player on a ship, or a test player beside them there.</summary>
     private bool IsAboard(CombatEngine person)
@@ -291,6 +299,7 @@ public partial class GameplaySession
 
     private void Welcome(Ferries.Ship ship)
     {
+        if (ship.Small != null) { ShowMessage($"Right-click the boat or press {ShipKey} to take control of it.", 6.0); return; }
         string text = $"You are aboard {ship.Def.Name}." + (ship.Stop != null ? $" It sails in {Clock12(Math.Max(0, ship.Stop.Go - ship.Into))}." : "") + " " + Course(ship);
         ShowMessage(text, 6.0);
         Say(ChatKind.System, text);
@@ -312,7 +321,13 @@ public partial class GameplaySession
     {
         (Ferries.Ship Ship, int Stop)? near = null;
         foreach (var ship in Ferries!.All)
-            if (ship.IsStill && ship.Away(feet) <= BoardingMeters) near = (ship, ship.Spot.Stop);
+            if (ship.Small == null && ship.IsStill && ship.Away(feet) <= BoardingMeters) near = (ship, ship.Spot.Stop);
+        if (near == null && Ferries.All.FirstOrDefault(s => s.Small != null && s.IsStill && s.Away(feet) <= SmallReachMeters) is { } small)
+        {
+            if (_toldOf?.Ship != small) ShowMessage($"A small boat lies here. Click it or press {ShipKey} to get in.", 5.0);
+            _toldOf = (small, 0);
+            return;
+        }
         if (near is { } moored)
         {
             if (_toldOf == near) return;
@@ -338,7 +353,7 @@ public partial class GameplaySession
     /// <summary>/boats: every ship that calls here, and when.</summary>
     private void ListBoats()
     {
-        if (Ferries is not { } ships) { Say(ChatKind.System, "No ships call here."); return; }
+        if (Ferries is not { } ships || ships.Fleet.All(s => s.Small != null)) { Say(ChatKind.System, "No ships call here." + SmallHere); return; }
         Say(ChatKind.System, $"Ships in {ZoneExits.NameOf(_world.ZoneCode)}:");
         foreach (var (ship, stop) in ships.Fleet.SelectMany(s => s.Leg.Stops.Where(t => t.Pier != null || t.Name != null).Select(t => (s, t))).OrderBy(p => p.s.Stop == p.t ? 0 : Until(p.s, p.t)))
         {
@@ -347,5 +362,6 @@ public partial class GameplaySession
             Say(ChatKind.System, ship.Here && ship.Stop == stop ? $"{ship.Def.Name} is{(there == "" ? " here" : there)} for another {Clock12(Math.Max(0, stop.Go - ship.Into))}, {on}."
                 : $"{ship.Def.Name}{there} in {Clock12(Until(ship, stop))}, {on}.");
         }
+        if (SmallHere != "") Say(ChatKind.System, SmallHere.Trim());
     }
 }

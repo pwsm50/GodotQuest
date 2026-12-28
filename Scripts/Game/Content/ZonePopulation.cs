@@ -114,6 +114,11 @@ internal sealed class SpawnPoint
 internal sealed record ClockEvent(int Minute, int Period, int Value);
 internal sealed record SpawnCondition(int Id, string Name, int Boot, int Change, ClockEvent[] Events)
 {
+    /// <summary>No clock moves it. It keeps what a quest script says.</summary>
+    public bool IsScripted => Events.Length == 0;
+    /// <summary>When it goes off, its creatures leave and stay away until the whole zone starts over.</summary>
+    public bool Clears => IsScripted && Change == 1;
+
     /// <summary>The value set by whichever event struck last.</summary>
     public int ValueAt(long minutes)
     {

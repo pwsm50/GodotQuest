@@ -165,6 +165,14 @@ internal static class ItemEffectChecks
         ItemDef bane = all.First(i => i.Bane is { Race: 0, Body: 3 });
         var undead = new CombatMob { Id = 1, Name = "a skeleton" };
         Check(CombatEngine.IsBane(bane, undead) && !CombatEngine.IsBane(bane, new CombatMob { Id = 2, Name = "an orc pawn" }), $"{bane.Name} is made for the undead");
+        foreach (int race in new[] { 39, 51, 60, 202, 206, 208, 215, 217, 220, 230, 232, 236, 257 })
+        {
+            ItemDef made = all.First(i => i.Bane.Race == race);
+            var prey = MobClassDatabase.Profiles.Where(p => p.Race == race).Select(p => new CombatMob { Id = 1, Name = p.Name, Profile = p }).ToList();
+            var other = new CombatMob { Id = 2, Name = "an orc pawn", Profile = new MobProfile { Race = 54, BodyType = 1 } };
+            Check(prey.Count > 0 && prey.All(m => CombatEngine.IsBane(made, m)) && !CombatEngine.IsBane(made, other), $"{made.Name} is made for {DroppedItems.BaneTarget(made.Bane.Race, made.Bane.Body)}, such as {prey.FirstOrDefault()?.Name}");
+        }
+        Check(all.All(i => i.Bane.Amount == 0 || DroppedItems.BaneTarget(i.Bane.Race, i.Bane.Body) != "one kind of creature"), "every bane weapon says what it is made for");
         player = MobClassChecks.Player(ClassId.Rogue, 50);
         engine = Engine(player);
         ItemDef coat = all.First(i => i.Click is { } c && !i.InWorld && ItemSpells.Get(c.SpellId)!.Has(85) && i.AllowsClass("ROGUE") && ItemDatabase.ClassFits(c.Classes, "ROGUE") && c.Rule != ItemClickRule.Worn);

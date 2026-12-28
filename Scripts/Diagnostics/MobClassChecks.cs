@@ -168,6 +168,8 @@ internal static class MobClassChecks
             Check(!called.IsAlive && !called.KillCredited, "the pet goes with its owner and gives no reward");
         }
 
+        Rains();
+
         player = Player(ClassId.Warrior, 20);
         engine = Engine(player);
         CombatMob ghoul = Mob(engine, "a ghoul", "unrest", 13);
@@ -195,6 +197,34 @@ internal static class MobClassChecks
             engine.NotifyPlayerRevived();
             Check(held && left == 0 && !player.HasEffect("late") && !player.IsHelpless && !player.IsRooted, $"death by {way} ends every effect, and none lands on the dead ({left} left)");
         }
+    }
+
+    /// <summary>A creature's rain falls three times on the spot where the player stood.</summary>
+    private static void Rains()
+    {
+        MobSpell lava = MobClassDatabase.Spell("Rain of Lava")!;
+        CharacterState player = Player(ClassId.Warrior, 50);
+        CombatEngine engine = Engine(player);
+        int hits = 0;
+        engine.DamageReceived += (_, _) => hits++;
+        CombatMob wizard = Custom(engine, ClassId.Wizard, 55);
+        engine.MobCastNow(wizard, lava, resistAdjust: -1000);
+        int first = hits;
+        engine.Tick(9f);
+        Check(lava.Waves == 3 && first == 1 && hits == 3, $"{lava.Name} hits {first} time at once and {hits} in all");
+        player.RestoreAll();
+        hits = 0;
+        engine.MobCastNow(wizard, lava, resistAdjust: -1000);
+        engine.SetPlayerPosition(200, 0, 0);
+        engine.Tick(9f);
+        Check(hits == 1, "whoever leaves the spot escapes the rest");
+        engine.SetPlayerPosition(0, 0, 0);
+        player.RestoreAll();
+        hits = 0;
+        engine.MobCastNow(wizard, lava, resistAdjust: -1000);
+        wizard.Hp = 0;
+        engine.Tick(9f);
+        Check(hits == 1, "the rain ends with its caster");
     }
 
     private static void Fighting()

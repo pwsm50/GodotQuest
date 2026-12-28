@@ -20,11 +20,27 @@ internal sealed class ServerSettings
     public int Expansions { get; set; }
     /// <summary>Whom players may attack without a duel: 0 nobody, 1 those who chose it, 2 everyone.</summary>
     public int PlayerKilling { get; set; } = 1;
+    /// <summary>Teams for player killing: 0 none, 1 by race, 2 by deity.</summary>
+    public int KillingTeams { get; set; }
+    /// <summary>Whoever kills a player may take one item.</summary>
+    public bool KillingItems { get; set; }
     /// <summary>A name of duckdns.org that follows the address of this home, and the password for it.</summary>
     public string DuckName { get; set; } = "";
     public string DuckToken { get; set; } = "";
     /// <summary>The first part of the server code. Whoever has it can make an account.</summary>
     public string Secret { get; set; } = "";
+}
+
+/// <summary>Deaths and coin that wait for somebody to come back, by character.</summary>
+internal sealed class Feuds
+{
+    /// <summary>The character who killed them, and that one's name.</summary>
+    public sealed record End(string By, string Name);
+
+    /// <summary>Killed after they had left. They die as soon as they are back.</summary>
+    public Dictionary<string, End> Slain { get; set; } = new();
+    /// <summary>Copper that a victim has given up while its winner was away.</summary>
+    public Dictionary<string, int> Owed { get; set; } = new();
 }
 
 internal sealed class Account
@@ -68,10 +84,13 @@ internal sealed partial class ServerStore
         foreach (var account in Load<List<Account>>("accounts") ?? []) _accounts[account.Name] = account;
         _guilds = Load<List<Guild>>("guilds") ?? [];
         foreach (var guild in _guilds) guild.Complete();
+        Feuds = Load<Feuds>("feuds") ?? new();
         foreach (var save in CharacterSave.Read(CharacterFolder).Where(s => s.World == Settings.World)) _characters[save.Id] = save;
     }
 
     internal void SaveSettings() => Put("server", Settings);
+    internal Feuds Feuds { get; }
+    internal void SaveFeuds() => Put("feuds", Feuds);
 
     internal void NewSecret()
     {

@@ -32,6 +32,21 @@ public sealed class PlayerCorpse
     internal bool IsGone=>Age>=(IsEmpty ? RaisableSeconds : DecaySeconds);
     internal bool CanRaise=>!Raised && Age<RaisableSeconds;
     internal string Name=>$"{Owner}'s corpse";
+
+    // What another player may take after killing the owner. EverQuest left out what was held, and whatever was safe in a bag.
+    private static bool IsHeld(EquipSlot slot)=>slot is EquipSlot.MainHand or EquipSlot.OffHand or EquipSlot.Range or EquipSlot.Ammo;
+    private static bool MayGo(InventoryItem? item)=>item!=null && ItemDatabase.Get(item.Id) is {IsNoDrop:false,BagSlots:0};
+
+    internal IEnumerable<InventoryItem> Spoils()=>Gear.Where(g=>!IsHeld(g.Key) && MayGo(g.Value)).OrderBy(g=>g.Key).Select(g=>g.Value).Concat(Pack.Root.Slots.Where(MayGo).Select(i=>i!));
+
+    /// <summary>Takes one of them off the corpse, or gives null when it is not there any more.</summary>
+    internal InventoryItem? TakeSpoil(string id)
+    {
+        if(Spoils().FirstOrDefault(i=>i.Id==id) is not {} item) return null;
+        foreach(var slot in Gear.Where(g=>g.Value==item).Select(g=>g.Key).ToList()) Gear.Remove(slot);
+        if(Array.IndexOf(Pack.Root.Slots,item) is >=0 and var at) Pack.Root.Slots[at]=null;
+        return item;
+    }
 }
 
 /// <summary>The corpses of players in every zone, and the only place that adds, moves or removes one.</summary>

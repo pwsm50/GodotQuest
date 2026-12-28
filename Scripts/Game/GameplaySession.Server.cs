@@ -30,6 +30,8 @@ internal interface IZoneEar
     void Dropped(int number, DroppedThing thing);
     void Undropped(int number);
     void HandDropped(ushort to, InventoryItem what);
+    /// <summary>A quest script changes a spawn condition of another zone.</summary>
+    void Order(string zone, int condition, int value) { }
     /// <summary>How high a lift is, from 0 to 1, and whether it moves.</summary>
     (float Height, bool Moves)? LiftAt(int id);
 }

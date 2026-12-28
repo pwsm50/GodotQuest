@@ -394,6 +394,20 @@ public abstract partial class CampCheckApp : Node3D
                 catch (Exception e) { GD.Print("BATTLES failed "+e); Leave(1); }
                 return;
             }
+            string shapes = OS.GetEnvironment("CAMP_CHECK_SHAPES_ONLY");
+            if (shapes != "")
+            {
+                try
+                {
+                    ShapeChecks.Prepare(shapes);
+                    await StartWorldAsync(opts,false,CreateDefaultDraft(),shapes,null,"Shape checks");
+                    if (_session?.Gameplay is not {} shapesGame) { Leave(1); return; }
+                    await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
+                    Leave(await ShapeChecks.RunAsync(this,opts,CacheForTest,AssetsForTest,shapesGame,_session) ? 0 : 1);
+                }
+                catch (Exception e) { GD.Print("SHAPES failed "+e); Leave(1); }
+                return;
+            }
             string quests = OS.GetEnvironment("CAMP_CHECK_QUESTS_ONLY");
             if (quests != "")
             {
@@ -620,6 +634,14 @@ public abstract partial class CampCheckApp : Node3D
                 bool shown = !DisplayServer.GetName().Equals("headless",StringComparison.OrdinalIgnoreCase);
                 try { await InventoryChecks.Run(bagGame,name => shown ? CaptureAsync(name) : Task.CompletedTask); Leave(0); }
                 catch (Exception e) { GD.Print("INV failed "+e); Leave(1); }
+                return;
+            }
+            if (OS.GetEnvironment("CAMP_CHECK_WINDOW_THREADS") != "")
+            {
+                await StartWorldAsync(opts,false,CreateDefaultDraft(),null,null,"Window checks");
+                if (_session?.Gameplay is not {} threadGame) { Leave(1); return; }
+                await WindowThreadChecks.Run(this,threadGame,_session.AssetsRoot);
+                Leave(0);
                 return;
             }
             string summons = OS.GetEnvironment("CAMP_CHECK_SUMMON_ONLY");
@@ -2234,6 +2256,7 @@ public abstract partial class CampCheckApp : Node3D
         bool protectSpawns = _session.Gameplay?.DebugTools?.ProtectSpawns == true;
         var position = _session.Player?.GlobalPosition ?? Vector3.Zero;
         float yaw = _session.Player?.FacingYaw ?? 0;
+        var left = _session.Gameplay;
         try
         {
             GD.Print($"EverQuest: zone travel -> {to}");
@@ -2254,6 +2277,7 @@ public abstract partial class CampCheckApp : Node3D
             snapshot?.Restore(_session, travel: next == null && !again);
             if (arrival != null && _session.Gameplay?.Arrive(arrival) == false)
                 GD.Print($"EverQuest: no map to place the arrival in {to}; using the zone's middle.");
+            _session.Gameplay?.Expect(left?.FellowsTo(arrival));
             if (_save != null)
             {
                 if (_online != null) _session.Gameplay!.GoOnline(_online);
