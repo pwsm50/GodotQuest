@@ -5,6 +5,10 @@
 - Aviaks no longer jump on the spot, arms in the air, while they move slowly. Their model has no walk, so they now run slower.
 - The old dragons and wurms, such as Lord Nagafen, no longer leap over and over while they run.
 
+## Unreleased — Quieter chat
+
+- Using an ability, spell or `/shield` before it is ready no longer writes a line in the chat. The hotbar still shows the time left.
+
 ## Unreleased — Shorter merchant lists
 
 - The merchant window shows one line for each item, with name, price and buttons. Stats and descriptions are in the tooltip.

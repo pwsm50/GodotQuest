@@ -195,7 +195,7 @@ internal static class AlternateChecks
         check(Lost(tank, () => own = Lost(friend, () => friend.StruckBy(foe, 100, melee: false, jolts: false))) == 0 && own == 100, "spells go past the warrior");
         float Lasts(CombatEngine one) { float t = 0; while (one.Shields != null && t < 100) { one.Tick(.1f); t += .1f; } return t; }
         float seconds = Lasts(tank);
-        check(seconds is > 11.8f and < 12.3f && friend.ShieldedBy == null && tank.Shield(friend) != null, $"it ends after {seconds:0} seconds, and waits three minutes: {tank.GetCooldownRemaining("shielding"):0} left");
+        check(seconds is > 11.8f and < 12.3f && friend.ShieldedBy == null && tank.Shield(friend) == "", $"it ends after {seconds:0} seconds, and waits three minutes: {tank.GetCooldownRemaining("shielding"):0} left");
         check(Lost(friend, () => friend.StruckBy(foe, 100, melee: true, jolts: false)) == 100, "from then on the friend takes it all");
         var (rich, second, _) = Pair(Rich(ClassId.Warrior));
         check(rich.Shield(second) == null && Lasts(rich) is > 47.5f and < 48.5f, "with three ranks of Living Shield it lasts 48 seconds");
