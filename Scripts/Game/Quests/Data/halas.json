@@ -3,7 +3,7 @@
 "29009":{"n":"Lakgara the Righteous","m":"baf","k":"QuestNpc","lv":61,"sz":7,"hp":32000,"d":[143,287,21],"w":1,"r":55,"t":2},
 "29011":{"n":"Hoyce MacTaegan","m":"bam","k":"QuestNpc","lv":50,"sz":7,"hp":27200,"d":[74,204,23],"w":0.5,"r":55,"t":1,"f":74},
 "29016":{"n":"Field Priest Keven","m":"bam","k":"QuestNpc","lv":61,"sz":7,"hp":2000000,"d":[258,335,18],"w":0.5,"r":55,"t":1,"f":122},
-"29020":{"n":"April","m":"hlf","k":"QuestNpc","lv":45,"sz":7,"hp":5875,"d":[36,139,23],"w":0.5,"r":55,"f":94},
+"29020":{"n":"April","m":"hlf","k":"Merchant","lv":45,"sz":7,"hp":5875,"d":[36,139,23],"w":0.5,"r":55,"f":94},
 "29089":{"n":"Arantir Karondor","m":"hum","k":"QuestNpc","lv":60,"sz":6,"hp":32000,"d":[28,56,30],"w":0.5,"r":70,"f":637}
 },
 "groups":{

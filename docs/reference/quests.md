@@ -26,7 +26,8 @@ EverQuest's quests through Planes of Power run from their original server script
 - **Binding** through a script changes where Gate and death lead. It is saved.
 - The hand-written dialog of a creature gives way to its script. The hand-written kill quests stay as extra responses. They are not from EverQuest.
 - The keys and platforms of the [Plane of Sky](plane-of-sky.md) and the [raid conversations](raid-bosses.md#conversations) keep their own code.
-- 248 quest givers that later expansions added to classic zones stand there now.
+- 287 quest givers and 183 things on the ground came to older zones with a later expansion. They appear within seconds when the host opens that expansion, and go when it is closed. Until 2026-12-28 they were there from the start.
+- A trade that a script takes and then does nothing about, such as two equal scrolls where it wants two different ones, gives everything back.
 
 ## How it works
 
@@ -102,7 +103,7 @@ EverQuest's data sends no giants into Thurgadin when the last ring war is lost. 
 
 The [populations](zone-populations.md) and [loot tables](loot-tables.md) show each zone as of its own expansion, but many quests want a drop or a creature that a later expansion added. Those come when the host opens that expansion, and go again when it is closed. Only what a quest wants is added, or what goes into something a quest wants. The rest of a zone stays as it was.
 
-- `Scripts/Game/Content/QuestSupply.json` holds them: later drops of 2,197 creatures, and 151 kinds of creatures who come later to 56 zones. Do not edit it. Write it again after the loot, populations or scripts change:
+- `Scripts/Game/Content/QuestSupply.json` holds them, with two sources that only Project Quarm's data has (rope from a haunted seachest in Cobalt Scar, planking on the ground in Iceclad): later drops of 2,197 creatures, and 151 kinds of creatures who come later to 56 zones. Do not edit it. Write it again after the loot, populations or scripts change:
 
 ```
 node tools/build-quest-supply.cjs <TAKP database dump .sql>
@@ -116,11 +117,23 @@ node tools/build-quest-supply.cjs <TAKP database dump .sql>
 
 | Open | Trades | Blocked |
 | --- | --- | --- |
-| Everything | 3,266 | 21 (343 without these additions) |
-| Only Classic | 1,588 | 278, because they want something from a later expansion |
+| Everything | 3,274 | 12 (343 without these additions) |
+| Only Classic | 1,303 | 180, because they want something from a later expansion |
+
+Trades of quest givers whose expansion is closed are not counted.
+
+## Copies and profit
+
+`CAMP_CHECK_QUESTS_ONLY=trades` with `--self-test` makes every trade of every zone once and reports those that take something for nothing, fail or name an item that does not exist. `trades:0` does it with only Classic open. The last run made 3,605 trades and heard 939 gifts for mere words, without a problem beyond the few listed in `QuestTradeChecks.Harmless`.
+
+`CAMP_CHECK_QUESTS_ONLY=loops` lists the quests and recipes that give more coins or experience than they cost, however often they are repeated. It fails when a recipe earns 20 platinum or more from bought goods; none does. These quests come from the original scripts and were left alone:
+
+- Milea Clothspinner's letter run costs nothing and gives a coif worth 114 platinum in one of nine cases.
+- Trep Thilcan pays 60 platinum for a crate of goods that costs 26.
+- Mail runs pay 6 to 15 gold, and a few people give experience for words alone, up to 1,000 points.
 
 ## Known gaps
 
 - Creatures that a script led along a route do not gate away from a battle, as EverQuest's casters may.
-- With every expansion open, 21 of 3,266 trades still want something that EverQuest's data gives no source for, see [what quests need](#what-quests-need). The largest is the Powdered Bone of the Iksar penance bags (5 trades), then the Essence Emerald (2).
+- With every expansion open, 12 of 3,274 trades still want something that EverQuest's data gives no source for, see [what quests need](#what-quests-need). Among them are the Essence Emerald (2 trades, and through them Cazic Thule's Satchel), and Vkjor's dragon claws. The Jack-O-Lantern belongs to Halloween.
 - Ten scripts belong to creatures that the server data does not have, and five Greater Faydark quest givers (Aliafya Mistrunner, Josylyn Greenblade, Samatansyn Flamecaller, Sarialiyn Tranquilsong, Tilania Shadowwalker) are not placed there. Nobody can take their items.

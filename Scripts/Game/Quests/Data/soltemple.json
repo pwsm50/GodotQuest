@@ -2,7 +2,7 @@
 "types":{
 "80023":{"n":"Solomen","m":"hum","k":"QuestNpc","lv":35,"sz":6,"hp":1575,"d":[14,74,30],"w":0.5,"r":55,"t":16,"f":648},
 "80038":{"n":"Lord Lyfyx of Burwood","m":"him","k":"QuestNpc","lv":45,"sz":6,"hp":5875,"d":[36,139,30],"w":0.5,"r":55,"t":3,"f":86},
-"80039":{"n":"Terblyn Zelbus","m":"gnm","k":"QuestNpc","lv":34,"sz":3,"hp":1496,"d":[14,72,30],"w":0.5,"r":55,"t":16,"f":1585},
+"80039":{"n":"Terblyn Zelbus","m":"gnm","k":"Merchant","lv":34,"sz":3,"hp":1496,"d":[14,72,30],"w":0.5,"r":55,"t":16,"f":1585},
 "80042":{"n":"a plasmatic priest","m":"hum","k":"QuestNpc","lv":55,"sz":6,"hp":13750,"d":[51,157,15],"w":0.5,"r":70,"t":16,"f":623}
 },
 "groups":{

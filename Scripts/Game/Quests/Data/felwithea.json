@@ -3,8 +3,8 @@
 "61012":{"n":"Challice","m":"hif","k":"QuestNpc","lv":30,"sz":6,"hp":1150,"d":[12,64,30],"w":0.5,"r":55,"t":1,"f":648},
 "61013":{"n":"Elia the Pure","m":"hif","k":"QuestNpc","lv":55,"sz":6,"hp":13750,"d":[78,219,30],"w":0.5,"r":55,"f":128},
 "61027":{"n":"Arrias Arcanum","m":"him","k":"QuestNpc","lv":40,"sz":6,"hp":3250,"d":[32,124,30],"w":0.5,"r":55,"t":3,"f":106},
-"61028":{"n":"Bedida Claygrinder","m":"dwf","k":"QuestNpc","lv":40,"sz":4,"hp":3250,"d":[32,124,30],"w":0.5,"r":55,"f":367},
-"61033":{"n":"Tanalin Silverkale","m":"him","k":"QuestNpc","lv":50,"sz":6,"hp":8750,"d":[74,204,30],"w":0.5,"r":55,"f":367},
+"61028":{"n":"Bedida Claygrinder","m":"dwf","k":"Merchant","lv":40,"sz":4,"hp":3250,"d":[32,124,30],"w":0.5,"r":55,"f":367},
+"61033":{"n":"Tanalin Silverkale","m":"him","k":"Merchant","lv":50,"sz":6,"hp":8750,"d":[74,204,30],"w":0.5,"r":55,"f":367},
 "61034":{"n":"Merchant Nora","m":"hif","k":"QuestNpc","lv":35,"sz":6,"hp":1675,"d":[14,74,30],"w":0.5,"r":55,"f":367},
 "61066":{"n":"Lord Nethryn","m":"him","k":"QuestNpc","lv":61,"sz":6,"hp":32000,"d":[143,287,29],"w":1,"r":55,"t":3},
 "61095":{"n":"Tolon Nurbyte","m":"him","k":"QuestNpc","lv":38,"sz":6,"hp":3290,"d":[4,78,30],"w":0.5,"r":70,"lx":42,"t":3,"f":365}

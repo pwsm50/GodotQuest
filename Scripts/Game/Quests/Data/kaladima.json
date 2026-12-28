@@ -1,6 +1,6 @@
 {"zone":"kaladima","source":"TAKP alkabor_2026-11-18","id":60,"name":"South Kaladim",
 "types":{
-"60000":{"n":"Gretta Mottle","m":"dwf","k":"QuestNpc","lv":35,"sz":4,"hp":1675,"d":[14,74,30],"w":0.5,"r":55,"t":2,"f":752},
+"60000":{"n":"Gretta Mottle","m":"dwf","k":"Merchant","lv":35,"sz":4,"hp":1675,"d":[14,74,30],"w":0.5,"r":55,"t":2,"f":752},
 "60004":{"n":"a Bloodforge Captain","m":"kam","k":"QuestNpc","lv":50,"sz":4,"hp":9748,"d":[22,164,30],"w":0.5,"r":55,"f":264},
 "60005":{"n":"Bloodforge Brigade","m":"kam","k":"QuestNpc","lv":49,"sz":4,"hp":8929,"d":[20,155,30],"w":0.5,"r":55,"f":264},
 "60018":{"n":"Dirjadak Barbrawler","m":"dwm","k":"QuestNpc","lv":61,"sz":4,"hp":2000000,"d":[258,335,18],"w":0.5,"r":55,"t":3,"f":264},

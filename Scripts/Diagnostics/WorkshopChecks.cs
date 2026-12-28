@@ -38,6 +38,20 @@ internal static class WorkshopChecks
                 || actor.GetSkill("Blacksmithing")!=1) throw new Exception("Success and skill gain");
             foreach(int n in new[]{17162,13087,13088,13193}) actor.Inventory.Grant(DroppedItems.IdOf(n));
             if(!w.Attempt(actor,[],"kit/17162",1816,new Roll(0)).Rolled || !Has(13090)) throw new Exception("Carried kit");
+            // A ten dose potion is one bottle with ten doses, for ten bottles with one.
+            var brewer=new CharacterDraft { Name="Brewer", Class=ClassId.Shaman, Race=RaceId.Barbarian,
+                Deity=ClassicCharacterData.GetDeities(RaceId.Barbarian,ClassId.Shaman)[0] };
+            brewer.SetBonus(StatId.Stamina,CharacterCreationRules.BonusAttributePoints);
+            var shaman=new CharacterState(brewer);
+            shaman.SetLevel(60);
+            var brew=w.Book.Recipes.First(r=>r.Id==991);
+            int kit=brew.Containers.First(c=>DroppedItems.FindId(c)!=null);
+            shaman.Inventory.Grant(DroppedItems.IdOf(kit));
+            shaman.SetSkill(Workshop.Trade(brew.Trade),200);
+            foreach(var (item,count) in brew.Inputs) for(int i=0;i<count;i++) shaman.Inventory.Grant(DroppedItems.IdOf(item));
+            var brewed=w.Attempt(shaman,[],w.Tools(shaman,[]).First().Key,991,new Roll(0));
+            string bottle=DroppedItems.IdOf(brew.Success.Keys.First());
+            if(!brewed.Rolled || shaman.Inventory.AllIds().Count(i=>i==bottle)!=1) throw new Exception($"Ten doses: {brewed}, {shaman.Inventory.AllIds().Count(i=>i==bottle)} bottles");
             var ui=new CraftWindow(actor,()=>w.Tools(actor,[forge]).ToArray(),(key,id)=>w.Attempt(actor,[forge],key,id,new Roll(0)));
             scene.AddChild(ui);
             ui.Toggle();

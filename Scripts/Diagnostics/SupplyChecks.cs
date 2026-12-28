@@ -101,12 +101,18 @@ internal static partial class SupplyChecks
         var population = ZonePopulation.Load(zone)!;
         var late = population.Points.SelectMany(p => p.Point!.Group.Entries).Where(e => e.Opens > Expansions.Classic && e.Type != 0).Select(e => e.Type).ToHashSet();
         List<SpawnedNpc> Here() => field.All([.. late]);
+        var laid = population.Ground.Where(g => g.Opens > Expansions.Classic).Select(g => g.Item).ToHashSet();
         field.Pass(5);
-        field.Check(late.Count > 0, "nobody comes later to this zone");
+        field.Check(late.Count + laid.Count > 0, "nobody comes later to this zone");
         foreach (var npc in Here()) field.Check(false, $"{npc.Name} is there before its expansion");
+        int Lying() => field.Engine.World.Ground.Count(g => laid.Contains(g.Item));
+        int always = population.Ground.Where(g => g.Opens == Expansions.Classic && laid.Contains(g.Item)).Sum(g => g.Count);
+        int all = always + population.Ground.Where(g => g.Opens > Expansions.Classic).Sum(g => g.Count);
+        field.Check(Lying() == always, "things of a later expansion lie on the ground");
         Expansions.Set(Expansions.PlanesOfPower);
-        // Those who take turns at the same places count as one.
-        var turns = population.Points.Select(p => p.Point!.Group.Entries.Where(e => late.Contains(e.Type)).Select(e => e.Type).ToArray()).Where(t => t.Length > 0).ToList();
+        // Those who take turns at the same places count as one. Where others stand already, nobody new comes before a death.
+        var turns = population.Points.Where(p => p.Point!.Group.Entries.All(e => late.Contains(e.Type))).Select(p => p.Point!.Group.Entries.Where(e => late.Contains(e.Type)).Select(e => e.Type).ToArray()).Where(t => t.Length > 0).ToList();
+        field.Pass(30);
         field.Until(() => turns.All(t => field.All(t).Count > 0), 3600);
         foreach (var t in turns) field.Check(field.All(t).Count > 0, $"{population.Types[t[0]].Name} did not come within an hour");
         int carried = 0;
@@ -116,8 +122,16 @@ internal static partial class SupplyChecks
             var brings = QuestSupply.Drops(field.Engine.World.TypeOf(npc)).SelectMany(g => g.Entries).Select(e => e.Item).ToHashSet();
             carried += Enumerable.Range(1, 400).Count(seed => LootTables.Roll(zone, npc.Def, new Random(seed)).Drops.Any(d => brings.Contains(DroppedItems.NumberOf(d.Id) ?? 0)));
         }
-        field.Check(carried > 0, "none of them ever drops what they came for");
-        GD.Print($"LATER {zone} {where}: {late.Count} kinds, {Here().Count} came after {field.Clock / 60:0} minutes, {carried} of {Here().Count * 400} rolls held what quests want");
+        field.Check(carried > 0 || QuestSupply.In(zone)?.GetProperty("points").GetArrayLength() is not > 0, "none of them ever drops what they came for");
+        int lying = Lying(), came = Here().Count;
+        field.Check(lying == all, $"{lying} of {all} things lie on the ground");
+        // The host closes it all again.
+        double minutes = field.Clock / 60;
+        Expansions.Set(Expansions.Classic);
+        field.Pass(60);
+        foreach (var npc in Here()) field.Check(false, $"{npc.Name} stays after its expansion was closed");
+        field.Check(Lying() == always, "things of a closed expansion still lie on the ground");
+        GD.Print($"LATER {zone} {where}: {late.Count} kinds, {came} came after {minutes:0} minutes, {carried} of {came * 400} rolls held what quests want, {lying} things lay on the ground");
     }
 
     /// <param name="had">Takes everything that has a source.</param>
@@ -140,8 +154,10 @@ internal static partial class SupplyChecks
             string scripts = string.Join("\n", QuestScripts.In(zone).Select(QuestScripts.Read));
             var named = Number().Matches(scripts).Select(m => int.Parse(m.Value)).ToHashSet();
             var placed = population.Points.Concat(population.Triggers).SelectMany(p => p.Point!.Group.Entries).Where(e => Expansions.Has(e.Opens)).Select(e => e.Type).ToHashSet();
+            // Those whose place belongs to a closed expansion are not here, although scripts name them.
+            var closed = population.Points.Concat(population.Triggers).SelectMany(p => p.Point!.Group.Entries).Where(e => !Expansions.Has(e.Opens)).Select(e => e.Type).ToHashSet();
             // Greater Faydark has a population of its own, whose creatures are found by name.
-            bool Present(int type) => zone == "gfaydark" || placed.Contains(type) || named.Contains(type);
+            bool Present(int type) => placed.Contains(type) || !closed.Contains(type) && (zone == "gfaydark" || named.Contains(type));
 
             foreach (var kind in population.Types.Values)
             {
@@ -162,7 +178,7 @@ internal static partial class SupplyChecks
                             dropped?.AddOrUpdate(item, other.MinLevel, (_, low) => Math.Min(low, other.MinLevel));
                         }
             }
-            foreach (var thing in population.Ground) Has(thing.Item, $"on the ground in {zone}");
+            foreach (var thing in population.Ground.Where(g => Expansions.Has(g.Opens))) Has(thing.Item, $"on the ground in {zone}");
 
             var stage = new QuestChecks.Stage(zone);
             var engine = new QuestEngine(stage);
@@ -172,7 +188,7 @@ internal static partial class SupplyChecks
             foreach (var kind in stage.Scripted!.Types.Values.ToList())
             {
                 string? file = QuestScripts.Find(zone, kind.Id, kind.Name);
-                if (file == null && !engine.Registers(kind.Id)) continue;
+                if (file == null && !engine.Registers(kind.Id) || closed.Contains(kind.Id) && !Present(kind.Id)) continue;
                 if (file != null && Present(kind.Id)) used.Add(file);
                 var npc = stage.Spawn(kind.Id, 0, new EqPlace(10, 10, 3, 0))!;
                 // What a script takes and gives may hang on who asks.
@@ -211,6 +227,7 @@ internal static partial class SupplyChecks
         var recipes = workshop.Open.ToList();
         var bags = workshop.BagTypes;
         var conjured = Conjured().ToList();
+        var brought = Brought().ToList();
         var all = deals.ToList();
         for (bool more = true; more;)
         {
@@ -222,6 +239,9 @@ internal static partial class SupplyChecks
             foreach (var (spell, needs, makes) in conjured)
                 if (needs.All(sources.ContainsKey))
                     foreach (int item in makes) more |= sources.TryAdd(item, $"conjured: {spell}");
+            foreach (var (item, makes) in brought)
+                if (sources.ContainsKey(item))
+                    foreach (int made in makes) more |= sources.TryAdd(made, $"brought by {Workshop.Name(item)}");
             foreach (var deal in all.Concat(written))
                 if (deal.Present && Possible(deal, sources))
                     foreach (int item in deal.Gives) more |= sources.TryAdd(item, $"given by {deal.Giver} in {deal.Zone}");
@@ -290,6 +310,16 @@ internal static partial class SupplyChecks
            let makes = ability.Spell.Effects.Where(e => e.Kind == 32).Select(e => e.Base).ToArray()
            where makes.Length > 0
            select (ability.Name, SpellReagents.Of(ability).Select(n => n.Item.EqNumber).ToArray(), makes);
+
+    /// <summary>What items bring forth when they are used or strike.</summary>
+    private static IEnumerable<(int Item, int[] Makes)> Brought()
+        => from item in ItemDatabase.All
+           let number = DroppedItems.NumberOf(item.Id) ?? 0
+           where number > 0
+           let makes = new[] { item.Click?.SpellId ?? 0, item.Proc?.SpellId ?? 0 }.Where(s => s > 0).Select(s => ItemSpells.Get(s)).Where(s => s != null)
+               .SelectMany(s => s!.Effects).Where(e => e.Kind == 32).Select(e => e.Base).ToArray()
+           where makes.Length > 0
+           select (number, makes);
 
     [GeneratedRegex(@"\b\d{4,6}\b")]
     private static partial Regex Number();

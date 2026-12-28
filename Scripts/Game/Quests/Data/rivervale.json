@@ -1,15 +1,15 @@
 {"zone":"rivervale","source":"TAKP alkabor_2026-11-18","id":19,"name":"Rivervale",
 "types":{
 "19018":{"n":"Dalorio Blistbobble","m":"hom","k":"QuestNpc","lv":61,"sz":3.5,"hp":20000,"d":[143,287,29],"w":0.5,"r":55,"t":3,"f":1234},
-"19031":{"n":"Teelie Meegles","m":"hof","k":"QuestNpc","lv":25,"sz":3.5,"hp":810,"d":[3,52,30],"w":0.5,"r":55,"f":1036},
-"19041":{"n":"Bipdo Hargin","m":"hom","k":"QuestNpc","lv":35,"sz":3.5,"hp":1675,"d":[14,74,30],"w":0.5,"r":55,"f":1036},
-"19042":{"n":"Jimji Bottletoe","m":"hom","k":"QuestNpc","lv":35,"sz":3.5,"hp":1675,"d":[14,74,30],"w":0.5,"r":55,"f":1036},
-"19043":{"n":"Bartle Barnick","m":"hom","k":"QuestNpc","lv":35,"sz":3.5,"hp":1675,"d":[14,74,30],"w":0.5,"r":55,"f":1036},
+"19031":{"n":"Teelie Meegles","m":"hof","k":"Merchant","lv":25,"sz":3.5,"hp":810,"d":[3,52,30],"w":0.5,"r":55,"f":1036},
+"19041":{"n":"Bipdo Hargin","m":"hom","k":"Merchant","lv":35,"sz":3.5,"hp":1675,"d":[14,74,30],"w":0.5,"r":55,"f":1036},
+"19042":{"n":"Jimji Bottletoe","m":"hom","k":"Merchant","lv":35,"sz":3.5,"hp":1675,"d":[14,74,30],"w":0.5,"r":55,"f":1036},
+"19043":{"n":"Bartle Barnick","m":"hom","k":"Merchant","lv":35,"sz":3.5,"hp":1675,"d":[14,74,30],"w":0.5,"r":55,"f":1036},
 "19044":{"n":"Kaya Cloudfoot","m":"hof","k":"QuestNpc","lv":61,"sz":3.5,"hp":2000000,"d":[258,335,18],"w":0.5,"r":55,"h":3,"f":700},
 "19045":{"n":"Megosh Thistlethorn","m":"hom","k":"QuestNpc","lv":61,"sz":3.5,"hp":2000000,"d":[258,335,18],"w":0.5,"r":55,"h":3,"f":1035},
 "19052":{"n":"Reebo Leafsway","m":"hom","k":"QuestNpc","lv":61,"sz":3.5,"hp":2000000,"d":[258,335,18],"w":0.5,"r":55,"h":2,"f":1035},
 "19062":{"n":"Lendel Deeppockets","m":"hom","k":"QuestNpc","lv":61,"sz":3.5,"hp":2000000,"d":[258,335,18],"w":0.5,"r":55,"f":844},
-"19074":{"n":"Bodbin Gimple","m":"hom","k":"QuestNpc","lv":35,"sz":3.5,"hp":1675,"d":[14,74,30],"w":0.5,"r":55,"f":1036}
+"19074":{"n":"Bodbin Gimple","m":"hom","k":"Merchant","lv":35,"sz":3.5,"hp":1675,"d":[14,74,30],"w":0.5,"r":55,"f":1036}
 },
 "groups":{
 "q19018":{"e":[[19018,100]]},

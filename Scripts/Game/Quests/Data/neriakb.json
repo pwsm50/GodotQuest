@@ -1,11 +1,11 @@
 {"zone":"neriakb","source":"TAKP alkabor_2026-11-18","id":41,"name":"Neriak - Commons",
 "types":{
 "41004":{"n":"Morgalanth Tal`Raeloen","m":"dam","k":"QuestNpc","lv":61,"sz":5,"hp":2000000,"d":[143,287,29],"w":0.5,"r":55,"t":16,"f":1149},
-"41021":{"n":"Lynsalai T`Nyal","m":"daf","k":"QuestNpc","lv":25,"sz":5,"hp":810,"d":[3,52,30],"w":0.5,"r":55,"t":1,"f":1037},
+"41021":{"n":"Lynsalai T`Nyal","m":"daf","k":"Merchant","lv":25,"sz":5,"hp":810,"d":[3,52,30],"w":0.5,"r":55,"t":1,"f":1037},
 "41081":{"n":"Vorshar the Despised","m":"dam","k":"QuestNpc","lv":61,"sz":5,"hp":32000,"d":[143,287,20],"w":1,"r":55,"t":1,"f":733},
 "41082":{"n":"Jarrex N`Ryt","m":"dam","k":"Npc","lv":61,"sz":5,"hp":2000000,"d":[258,335,18],"w":0.5,"r":55,"t":3,"f":647},
 "41083":{"n":"Draxiz N`Ryt","m":"dam","k":"QuestNpc","lv":54,"sz":5,"hp":12750,"d":[78,216,30],"w":0.5,"r":55,"f":1150},
-"41095":{"n":"Andara C`Luzz","m":"daf","k":"QuestNpc","lv":40,"sz":5,"hp":3250,"d":[32,124,30],"w":0.5,"r":55,"t":1,"f":1037},
+"41095":{"n":"Andara C`Luzz","m":"daf","k":"Merchant","lv":40,"sz":5,"hp":3250,"d":[32,124,30],"w":0.5,"r":55,"t":1,"f":1037},
 "41104":{"n":"a leatherfoot spy","m":"hom","k":"QuestNpc","lv":18,"sz":3.5,"hp":494,"d":[2,37,30],"w":0.5,"r":70,"t":3,"f":1403},
 "41106":{"n":"vengeful spirit","m":"ivm","k":"Mob","lv":1,"sz":6,"hp":22,"d":[1,4,30],"w":0.5,"r":70,"unseen":true},
 "41119":{"n":"TeirDal coward","m":"dam","k":"QuestNpc","lv":4,"sz":5,"hp":75,"d":[1,11,30],"w":0.5,"r":70}

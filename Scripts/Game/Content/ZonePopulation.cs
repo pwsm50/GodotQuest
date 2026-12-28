@@ -55,6 +55,13 @@ internal sealed class SpawnGroup
     public float PauseMax { get; init; }
     public bool StartsAnywhere { get; init; }
     public float DespawnSeconds { get; init; }
+
+    /// <summary>The same group for places that only a later expansion adds.</summary>
+    public SpawnGroup From(int expansion) => new()
+    {
+        Id = Id, Limit = Limit, Box = Box, PauseMin = PauseMin, PauseMax = PauseMax, StartsAnywhere = StartsAnywhere, DespawnSeconds = DespawnSeconds,
+        Entries = Entries.Select(e => e with { Opens = Math.Max(e.Opens, expansion) }).ToArray(),
+    };
 }
 
 /// <summary>
@@ -89,8 +96,8 @@ internal sealed class SpawnEvent
     public List<NpcDef> Points { get; } = new();
 }
 
-/// <summary>An item on the ground: how many lie there, the server X and Y range they lie in, and how long one takes to come back.</summary>
-internal sealed record GroundSpawn(int Item, int Count, float X1, float X2, float Y1, float Y2, float Z, float RespawnSeconds);
+/// <summary>An item on the ground: how many lie there, the server X and Y range they lie in, how long one takes to come back, and the expansion that brings it.</summary>
+internal sealed record GroundSpawn(int Item, int Count, float X1, float X2, float Y1, float Y2, float Z, float RespawnSeconds, int Opens = 0);
 
 internal enum WanderKind { Circular, NearestTen, Random, Patrol, OneWayRespawn, NearestFive, OneWayVanish, Center, RandomCenter, RandomPath }
 internal enum PauseKind { RandomHalf, Full, Random }
@@ -257,6 +264,12 @@ internal sealed class ZonePopulation
                 result.Conditions[I(c, "id")] = new(I(c, "id"), c.GetProperty("name").GetString()!, I(c, "boot"), I(c, "change"),
                     c.GetProperty("events").EnumerateArray().Select(e => new ClockEvent(e[0].GetInt32() * 60 + e[1].GetInt32(), e[2].GetInt32(), e[3].GetInt32())).ToArray());
 
+        var later = new Dictionary<(string, int), SpawnGroup>();
+        SpawnGroup GroupOf(string name, int opens)
+        {
+            if (opens == 0) return groups[name];
+            return later.TryGetValue((name, opens), out var made) ? made : later[(name, opens)] = groups[name].From(opens);
+        }
         foreach (var p in root.GetProperty("points").EnumerateArray())
         {
             var at = p.GetProperty("at");
@@ -265,7 +278,7 @@ internal sealed class ZonePopulation
             JsonElement? when = p.TryGetProperty("c", out var c) ? c : null;
             var point = new SpawnPoint
             {
-                Id = id, Zone = result, Group = groups[p.GetProperty("g").GetString()!], RespawnSeconds = MathF.Max(1, F(p, "s")), VarianceSeconds = F(p, "v"),
+                Id = id, Zone = result, Group = GroupOf(p.GetProperty("g").GetString()!, I(p, "x")), RespawnSeconds = MathF.Max(1, F(p, "s")), VarianceSeconds = F(p, "v"),
                 InWater = wet, Condition = when?[0].GetInt32() ?? 0, ConditionMin = when?[1].GetInt32() ?? 0,
             };
             var def = new NpcDef
@@ -283,7 +296,7 @@ internal sealed class ZonePopulation
             foreach (var g in ground.EnumerateArray())
             {
                 var box = g.GetProperty("box");
-                result.Ground.Add(new GroundSpawn(I(g, "i"), Math.Max(1, I(g, "n")), box[0].GetSingle(), box[1].GetSingle(), box[2].GetSingle(), box[3].GetSingle(), F(g, "z"), MathF.Max(1, F(g, "s"))));
+                result.Ground.Add(new GroundSpawn(I(g, "i"), Math.Max(1, I(g, "n")), box[0].GetSingle(), box[1].GetSingle(), box[2].GetSingle(), box[3].GetSingle(), F(g, "z"), MathF.Max(1, F(g, "s")), I(g, "x")));
             }
         if (root.TryGetProperty("events", out var events))
             foreach (var e in events.EnumerateArray()) result.AddEvent(e);

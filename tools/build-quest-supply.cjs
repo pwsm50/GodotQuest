@@ -137,6 +137,10 @@ for (const [zone, { own, quests }] of populations) {
 }
 for (const id of came) { const more = laterDrops(id, book.expansionOf([...populations.keys()].find(z => book.load(z).zone.id === Math.floor(id / 1000)))); if (more.length) loot[id] = more; }
 
+// Two things that a quest wants and that only Project Quarm's database brings: https://github.com/SecretsOTheP/EQMacEmu.
+loot[117030] = [...(loot[117030] ?? []), [2, 1, 100, 0, [[27263, 25, 1, 1]]]];
+(zones.iceclad ??= { types: {}, groups: {}, grids: {}, points: [], joins: {} }).ground = [{ i: 27262, n: 5, box: [-2156, -1884, 5069, 5259], z: 71, s: 5 }];
+
 const lines = o => '{\n' + Object.entries(o).map(([k, v]) => JSON.stringify(k) + ':' + JSON.stringify(v)).join(',\n') + '\n}';
 const out = `{"source":"TAKP alkabor_2026-11-18",\n"loot":${lines(loot)},\n"zones":${lines(zones)}}\n`;
 JSON.parse(out);

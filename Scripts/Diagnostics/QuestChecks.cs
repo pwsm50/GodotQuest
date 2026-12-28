@@ -60,6 +60,16 @@ internal static class QuestChecks
             Sent.Add(_who);
         }
         public override void Announce(string text) => Said.Add(text);
+        /// <summary>Spells that scripts cast on the player, and zones they bound them to.</summary>
+        internal readonly List<int> Spells = [], Bound = [];
+        /// <summary>Creatures that a script called for and the zone does not have.</summary>
+        internal readonly HashSet<int> Unknown = [];
+        internal int Percent, Skill;
+        public override void CastOnPlayer(int spell) => Spells.Add(spell);
+        public override void Cast(SpawnedNpc npc, int spell, SpawnedNpc? target) { if (target == null) Spells.Add(spell); }
+        public override void BindHere(int zone, EqPlace to) => Bound.Add(zone);
+        public override void AddExperiencePercent(int percent, int level) => Percent += percent;
+        public override int SkillOf(int eqSkill) => Skill;
         public override void UseDoor(int door, bool open) { if (open) Opened.Add(door); }
         public override void Strip(SpawnedNpc npc) => Bare.Add(npc);
         public override void SetHp(SpawnedNpc npc, int hp) => npc.CurrentHp = hp;
@@ -72,10 +82,10 @@ internal static class QuestChecks
         public override double Now => Time;
         public override string PlayerName => "Tester";
         public override int Level => Party.GetValueOrDefault(_who, Grown);
-        public override int Race => 1;
+        public override int Race => Kin;
         public override int Class => Calling;
-        internal int Calling = 1;
-        public override int Deity => 140;
+        internal int Calling = 1, Kin = 1, Faith = 140;
+        public override int Deity => Faith;
         public override int Gender => 0;
         public override QuestMemory Memory { get; }
         /// <summary>Several players, as on a server: their levels, and who the script moved away.</summary>
@@ -111,7 +121,7 @@ internal static class QuestChecks
 
         public override SpawnedNpc? Spawn(int type, int grid, EqPlace at)
         {
-            if (Scripted?.Types.GetValueOrDefault(type) is not { } kind) return null;
+            if (Scripted?.Types.GetValueOrDefault(type) is not { } kind) { Unknown.Add(type); return null; }
             var npc = new SpawnedNpc { Def = new NpcDef { Id = $"stage_{_living.Count}" }.As(kind, kind.Level) };
             npc.CurrentHp = npc.MaxHp;
             _living.Add(npc);

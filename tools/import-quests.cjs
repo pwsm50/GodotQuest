@@ -132,7 +132,7 @@ for (const code of fs.readdirSync(SCRIPTS)) {
 
     // ---- things lying on the ground
     const ground = db.ground_spawns.filter(g => g.zoneid === zone.zoneidnumber && g.min_expansion <= LAST_EXPANSION && (g.max_expansion < 0 || g.max_expansion >= LAST_EXPANSION) && g.content_flags !== 'Classic_OldWorldDrops')
-        .map(g => ({ i: g.item, n: g.max_allowed, box: [g.min_x, g.max_x, g.min_y, g.max_y], z: g.max_z, s: Math.round(g.respawn_timer / 1000) }));
+        .map(g => ({ i: g.item, n: g.max_allowed, box: [g.min_x, g.max_x, g.min_y, g.max_y], z: g.max_z, s: Math.round(g.respawn_timer / 1000), ...(g.min_expansion > Math.max(expansion, 0) ? { x: g.min_expansion } : {}) }));
 
     if (!Object.keys(types).length && !points.length && !ground.length && !Object.keys(routes).length) continue;
     const out = `{"zone":${JSON.stringify(code)},"source":"TAKP alkabor_2026-11-18","id":${zone.zoneidnumber},"name":${JSON.stringify(zone.long_name)},\n"types":${lines(types)},\n"groups":${lines(groups)},\n"grids":${lines(routes)},\n"ground":[\n${ground.map(g => JSON.stringify(g)).join(',\n')}\n],\n"points":[\n${points.map(p => JSON.stringify(p)).join(',\n')}\n]}\n`;

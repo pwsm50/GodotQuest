@@ -156,10 +156,13 @@ for(const z of zones){
 }
 
 // ---------------------------------------------------------------- merchants
+// Merchants of later expansions in the old zones, whom import-quests brings.
+const QUEST_DATA=path.join(__dirname,'../Scripts/Game/Quests/Data');
+const newcomers=new Set(fs.readdirSync(QUEST_DATA).filter(f=>f[0]!=='_').flatMap(f=>Object.entries(JSON.parse(fs.readFileSync(path.join(QUEST_DATA,f),'utf8')).types??{}).filter(([,t])=>t.k==='Merchant').map(([id])=>id)));
 const dropped=new Set(used),merchants={},faydark={},stock={},prices={},additions={},limits={};
 for(const z of zones) for(const id of z.types){
   EXPANSION=z.expansion??0;
-  if(!EXPANSION&&laterOnly.has(id)||merchants[id]) continue;
+  if(!EXPANSION&&laterOnly.has(id)&&!newcomers.has(String(id))||merchants[id]) continue;
   const n=db.npcs.get(id),list=(db.stock.get(n.merchant_id)??[]).filter(x=>active(x)&&db.items.has(x.item)&&!later(x.item)).sort((a,b)=>a.slot-b.slot);
   // What the merchant gets when a later expansion opens, by its number.
   const from=EXPANSION,more={};
