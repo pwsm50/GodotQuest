@@ -251,7 +251,7 @@ internal static class BotFightChecks
                 foreach(var m in made.Where(m=>m.IsAlive)) game.RemoveForTest(m);
                 game.Character.RestoreAll();
             }
-            if(Does("classes")) foreach(var cls in Enum.GetValues<ClassId>())
+            if(Does("classes")) foreach(var cls in Enum.GetValues<ClassId>().Where(c=>Expansions.Has(ClassicCharacterData.Era(c))))
             {
                 var known=AbilityDatabase.ForClass(cls.ToString()).Where(a=>a.Kind!=AbilityKind.Instrument && a.Id!="bard_melody").ToArray();
                 var used=all.Used.GetValueOrDefault(cls)??[];

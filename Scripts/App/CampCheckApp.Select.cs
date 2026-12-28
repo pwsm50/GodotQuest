@@ -143,6 +143,7 @@ public abstract partial class CampCheckApp
         menu.OnlineRequested += () => OpenLogin();
         menu.ExpansionsRequested += OpenExpansions;
         menu.DeleteRequested += OpenDelete;
+        menu.PasswordRequested += OpenPassword;
         menu.FilesRequested += () => _ = ChangeFolderAsync();
         bool elsewhere = false;
         _reselect = () => { elsewhere = true; choice.TrySetResult(null); };
@@ -264,6 +265,19 @@ public abstract partial class CampCheckApp
         var page = new DeleteCharacterPage(save, _online?.Server.Name);
         page.Closed += page.QueueFree;
         page.Confirmed += () => _ = DeleteAsync(page);
+        _menu.AddChild(page);
+    }
+
+    private void OpenPassword()
+    {
+        if (_menu == null || _online is not { } net || _menu.FindChild("PasswordPage", true, false) != null) return;
+        var page = new PasswordPage(net.Server.Name, net.Server.Account);
+        page.Closed += page.QueueFree;
+        page.Confirmed += async (old, wanted) =>
+        {
+            string? problem = await net.ChangePasswordAsync(old, wanted);
+            if (IsInstanceValid(page)) page.Report(problem);
+        };
         _menu.AddChild(page);
     }
 

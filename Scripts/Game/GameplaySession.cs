@@ -386,6 +386,23 @@ public partial class GameplaySession : Node
         }
     }
 
+    /// <summary>Whether a spell gets from a spot to a creature or a foe. It is enough that some part of the body shows.</summary>
+    internal bool HasClearPath(Vector3 from, CombatMob mob)
+    {
+        if (!IsInsideTree() || _world == null) return true;
+        var npc = Content.FindNpc(mob.DefId);
+        Vector3 at = npc != null ? new(npc.WorldX, npc.WorldY, npc.WorldZ) : new(mob.X, mob.Y, mob.Z), eyes = from + Vector3.Up * 1.5f;
+        float height = npc != null ? MathF.Max(.5f, EqModelSizes.Height(npc.Def.ModelCode, npc.Def.HeightFeet)) : 1.8f;
+        if (eyes.DistanceSquaredTo(at) < 1f) return true;
+        var space = _world.WorldRoot.GetWorld3D().DirectSpaceState;
+        foreach (float part in (ReadOnlySpan<float>)[.6f, .95f, .2f])
+        {
+            using var query = PhysicsRayQueryParameters3D.Create(eyes, at + Vector3.Up * height * part, 1);
+            if (space.IntersectRay(query).Count == 0) return true;
+        }
+        return false;
+    }
+
     private void WireEvents()
     {
         Character.LeveledUp += OnLeveledUp;
@@ -647,7 +664,7 @@ public partial class GameplaySession : Node
 
     internal void SelectTarget(SpawnedNpc? npc, bool self = false)
     {
-        if (npc != null && (!npc.IsAlive || npc.Unseen)) npc = null;
+        if (npc != null && (!npc.IsAlive || npc.Unseen && !IsGroupMate(npc))) npc = null;
         if (ReferenceEquals(Target, npc) && TargetingSelf == self)
         {
             UpdateTargetFrame();
@@ -1271,6 +1288,7 @@ public partial class GameplaySession : Node
         if (_world.Player is { } bearer) CarriedLight.On(bearer, bearer.IsDead ? 0 : ItemLight.Of(Character), bearer.VisualHeightMeters);
         TickOnline(step);
         TickFollowing(step);
+        TickCorpseView(step);
         TickSocial(step);
         TickPersona(step);
         TickWorldSpells(step);

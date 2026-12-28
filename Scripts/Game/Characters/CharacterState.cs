@@ -111,6 +111,11 @@ public sealed class ActiveEffect
     public int DiseaseCounters { get; set; }
     /// <summary>The snare holds back the feet and leaves attacks as fast as they were.</summary>
     public bool OnlySlowsFeet { get; set; }
+    /// <summary>For roots: the level of their caster, what resists them, and how many percent better than others they stand up to damage.</summary>
+    public int RootLevel { get; set; }
+    public ResistType RootResist { get; set; }
+    public int RootAdjust { get; set; }
+    public int RootHold { get; set; }
     /// <summary>Nothing frightens the character.</summary>
     public bool IsFearless { get; set; }
     /// <summary>What the owner of this pet says comes from the pet.</summary>
@@ -189,6 +194,10 @@ public sealed class ActiveEffect
         PoisonCounters = PoisonCounters,
         DiseaseCounters = DiseaseCounters,
         OnlySlowsFeet = OnlySlowsFeet,
+        RootLevel = RootLevel,
+        RootResist = RootResist,
+        RootAdjust = RootAdjust,
+        RootHold = RootHold,
         IsFearless = IsFearless,
         LendsVoice = LendsVoice,
         StopsScreech = StopsScreech,

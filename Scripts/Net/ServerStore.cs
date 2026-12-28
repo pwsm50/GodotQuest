@@ -136,8 +136,10 @@ internal sealed partial class ServerStore
     internal static string? WhyNotAccount(string name, string password)
     {
         if (name.Length is < 3 or > 20 || !name.All(char.IsAsciiLetterOrDigit)) return "An account name has 3 to 20 letters and digits.";
-        return password.Length is < 8 or > 100 ? "A password has at least 8 characters." : null;
+        return WhyNotPassword(password);
     }
+
+    internal static string? WhyNotPassword(string password) => password.Length is < 8 or > 100 ? "A password has at least 8 characters." : null;
 
     internal bool Add(Account account)
     {
@@ -146,9 +148,10 @@ internal sealed partial class ServerStore
         return true;
     }
 
-    internal void ChangePassword(Account account, string password)
+    internal void ChangePassword(Account account, string password) => ChangePassword(account, Make(account.Name, password));
+
+    internal void ChangePassword(Account account, Account fresh)
     {
-        var fresh = Make(account.Name, password);
         (account.Salt, account.Hash, account.Rounds, account.Session) = (fresh.Salt, fresh.Hash, fresh.Rounds, "");
         PutAccounts();
     }

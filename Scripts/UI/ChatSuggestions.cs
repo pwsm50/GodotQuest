@@ -9,7 +9,7 @@ namespace CampCheck.UI;
 internal partial class ChatUI
 {
     private static readonly string[] Commands = (
-        "help ? kill give bot summonmob summongroup summonraid invite kick leave groupcreate raidcreate raidinvite raidkick groupleader raiddisband raidloot trade trader bazaar duel follow split inspect friend ignore reply r afk anonymous roleplay lfg played surname autorun turnradius surrender pvp consent guild guildlist guildevents guildrank guildcreate guildinvite guildremove guildleave guildpromote guilddemote guildleader guildmotd guildstatus guilddelete raid rs loot lootrules macros macro stopmacro moblog logmob moblogclear clearmoblog logs log " +
+        "help ? kill give bot summonmob summongroup summonraid invite kick leave groupcreate raidcreate raidinvite raidkick groupleader raiddisband raidloot trade trader bazaar duel follow split inspect friend ignore join list chat tellsound hidecorpses reply r afk anonymous roleplay lfg played surname autorun turnradius surrender pvp consent guild guildlist guildevents guildrank guildcreate guildinvite guildremove guildleave guildpromote guilddemote guildleader guildmotd guildstatus guilddelete raid rs loot lootrules macros macro stopmacro moblog logmob moblogclear clearmoblog logs log " +
         "say s em me emote sh shout ooc auc auction general yell y g gsay group gu guildsay t tell hail h " +
         "newchat renamechat clear tar target con consider faction factions assist ass attack autoattack cast doability melody stopsong " +
         "sit stand duck book inventory map journal loc location who w time weather random ran roll camp " +
@@ -75,7 +75,12 @@ internal partial class ChatUI
         "/bot"=>"[count] [gear] [level] [classes] · list · hold · hunt · clear",
         "/summongroup"=>"basic / medium / best · level · classes · five test players",
         "/summonraid"=>"large / full · basic / medium / best · level · 23, 47 or 71 test players",
-        "/leave"=>"leave group or raid",
+        "/leave"=>"leave group or raid · number or name of a channel",
+        "/join"=>"name[:password] · open or enter a chat channel",
+        "/list"=>"your channels · [number] who is there",
+        "/chat"=>"invite / password / kick / owner · channel name",
+        "/tellsound"=>"on / off · a sound for each tell",
+        "/hidecorpses"=>"all / allbutgroup / looted / none",
         "/moblog" or "/logmob"=>"[note] · report target",
         "/moblogclear" or "/clearmoblog"=>"archive reports",
         "/cast" or "/doability"=>"name or slot",
@@ -127,7 +132,7 @@ internal partial class ChatUI
         "/guildstatus"=>"[name] · which guild they are in",
         "/guilddelete"=>"name · end your guild",
         "/release"=>"do not wait for a resurrection",
-        _ when char.IsDigit(cmd[1])=>"first hotbar slot",
+        _ when char.IsDigit(cmd[1])=>"hotbar slot · with a message: chat channel",
         _ when CampCheck.Game.Social.Emotes.Find(cmd[1..])!=null=>"gesture, at your target",
         _=>""
     };

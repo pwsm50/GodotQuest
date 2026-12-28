@@ -33,6 +33,9 @@ Gate, rings, circles and portals are not in these numbers. They come from the [z
 - **Stacking** goes slot by slot, as in EverQuest. If two helpful spells change the same thing in the same slot, the stronger one stays, and a weaker one "did not take hold". The same holds for slows and lost resistance on a mob. Harmful spells that wound over time all work side by side. Of all haste from spells and songs only the best counts, plus the best worn haste. Songs such as Warsong of the Vah Shir add to it. Slows no longer add up, and a snare slows only the feet.
 - **Fifteen places.** A player can be under fifteen spells at once, as in EverQuest. Songs and harmful spells count too, and so do mounts and the exhaustion after a resurrection. Worn items, disciplines, sneaking, hiding, drink and short stuns do not. When all places are taken, a helpful spell "did not take hold", and a harmful one pushes out the first helpful one. If all fifteen are harmful, nothing more lands. Renewing a spell, or a stronger one in place of a weaker, needs no new place. The rule is that of the TAKP server. Creatures and pets have no limit here (30 on that server).
 - Rains fall three times, 2.5 seconds apart, on up to four enemies. Other spells aimed at an area also hit up to four, and those around the caster hit everyone in reach.
+- **Sleep** ends with any damage: a blow, a poison, a damage shield, a pet or another creature.
+- **Roots** end early in two ways, as on the TAKP server. A spell that hurts at once breaks them 55% of the time, less if the target is below the caster's level, but at least 10%. Blows, poisons and damage shields do not. Every six seconds the one held also has three chances in four to try to resist the roots again. Players and pets get free in the same way. Enhanced Root and Viscid Roots make damage break the caster's roots less often. A rooted creature hits whoever stands closest, however much it hates somebody else.
+- **Walls.** A harmful spell on one target needs a clear path from the caster to some part of the target's body when the cast begins, and so do songs each time they sound. Area spells spare whoever is behind a wall from their center. Closed doors do not count, as with bows. Calming spells on one target work through walls, as in EverQuest.
 - Spells for animals, the undead or summoned creatures refuse anything else.
 - Lifetaps give the caster what they take, at once or over time. Shadow Knights and necromancers can also give their own health or strength away.
 - Pets have the level, health and damage of their TAKP counterparts. Haste, strength, armor and healing spells work on them. The spells made for [pets](pets.md#spells-for-pets) are in `PetSpells.json`, written by hand from the Project 1999 wiki and Allakhazam.
@@ -59,7 +62,7 @@ Gate, rings, circles and portals are not in these numbers. They come from the [z
 
 Bind Affinity, Locate Corpse, Revive, Resuscitate and Resurrection are described in [experience and death](experience-and-death.md).
 
-Gravity Flux hurts but does not throw anyone up, and seeing the invisible only shows as a buff.
+Gravity Flux hurts but does not throw anyone up.
 
 ## Code and checks
 

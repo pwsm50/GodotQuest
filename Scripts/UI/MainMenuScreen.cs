@@ -19,6 +19,7 @@ public partial class MainMenuScreen : CanvasLayer
     /// <summary>The player wants another folder for the game's files.</summary>
     internal event Action? FilesRequested;
     internal event Action? ExpansionsRequested;
+    internal event Action? PasswordRequested;
     /// <summary>The player wants to delete this one. Nothing has been asked yet.</summary>
     internal event Action<CharacterSave>? DeleteRequested;
     /// <summary>Raised when another character is chosen, before entering the world.</summary>
@@ -60,7 +61,7 @@ public partial class MainMenuScreen : CanvasLayer
         if (_saves.Count == 0) _titlePage = Welcome();
         else
         {
-            _root.AddChild(_titlePage = Select = new CharacterSelectPage(_saves, ShowCreation, () => QuitRequested?.Invoke(), () => OnlineRequested?.Invoke(), () => FilesRequested?.Invoke(), () => ExpansionsRequested?.Invoke(), () => DeleteRequested?.Invoke(_saves[Select!.Index]), server));
+            _root.AddChild(_titlePage = Select = new CharacterSelectPage(_saves, ShowCreation, () => QuitRequested?.Invoke(), () => OnlineRequested?.Invoke(), () => FilesRequested?.Invoke(), () => ExpansionsRequested?.Invoke(), () => DeleteRequested?.Invoke(_saves[Select!.Index]), () => PasswordRequested?.Invoke(), server));
             Select.Selected += index => CharacterSelected?.Invoke(_saves[index]);
             Select.EnterPressed += () =>
             {

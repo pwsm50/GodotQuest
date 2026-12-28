@@ -30,6 +30,7 @@ public partial class ContentWorldRenderer : Node3D
         public float CenterY;
         public float Span;
         public int LastHp = -1;
+        public bool Veiled;
         public MeleeSwing? Swing;
         public Node3D Model = null!;
         public Vector3 Rest;
@@ -175,7 +176,7 @@ public partial class ContentWorldRenderer : Node3D
 
     private static string BuildLabelText(SpawnedNpc npc)
     {
-        if (npc.IsPlayer) return (npc.Marks.HasFlag(PlayerMarks.Away) ? "AFK " : "") + npc.Name + (npc.Surname == "" ? "" : " " + npc.Surname) + (npc.Marks.HasFlag(PlayerMarks.Seeking) ? "  LFG" : "")
+        if (npc.IsPlayer) return (npc.Marks.HasFlag(PlayerMarks.Away) ? "AFK " : "") + (npc.Veiled ? $"({npc.Name})" : npc.Name) + (npc.Surname == "" ? "" : " " + npc.Surname) + (npc.Marks.HasFlag(PlayerMarks.Seeking) ? "  LFG" : "")
             + (npc.Trades ? "  (Trader)" : "") + (npc.Title == "" ? "" : $"\n<{npc.Title}>");
         if (npc.Def.IsAttackable)
             return $"{(npc.LootSeed == SpawnedNpc.NoLoot ? "Shadow of " : "")}{npc.Name}  [Lv {npc.Def.Level}]  {Math.Max(0, npc.CurrentHp)}/{npc.MaxHp}";
@@ -188,6 +189,9 @@ public partial class ContentWorldRenderer : Node3D
         };
         return role.Length > 0 ? $"{npc.Name}  {role}" : npc.Name;
     }
+
+    internal bool? IsShownForTest(string id) => _actors.TryGetValue(id, out var a) ? a.Holder.Visible : null;
+    internal string NameForTest(string id) => _actors.TryGetValue(id, out var a) ? a.Label.Text : "";
 
     internal object? DescribeActor(string id)
     {
@@ -623,6 +627,11 @@ public partial class ContentWorldRenderer : Node3D
             if (npc.Def.IsAttackable && a.LastHp != npc.CurrentHp)
             {
                 a.LastHp = npc.CurrentHp;
+                Write(a.Label, npc);
+            }
+            if (a.Veiled != npc.Veiled)
+            {
+                a.Veiled = npc.Veiled;
                 Write(a.Label, npc);
             }
             bool show = ShowNames && distance2 < 90f * 90f;

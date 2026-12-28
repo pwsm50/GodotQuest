@@ -17,6 +17,8 @@ internal sealed partial class HoverCard : CanvasLayer
     private Control? _over;
     private Func<Rect2?>? _clear;
     private Vector2 _pointer;
+    /// <summary>Takes the link to an item that the player clicks while holding Alt.</summary>
+    internal static Action<string>? Linked { get; set; }
 
     private HoverCard()
     {
@@ -35,6 +37,12 @@ internal sealed partial class HoverCard : CanvasLayer
         over.MouseEntered += () => Show(over, cards(), clear);
         over.GuiInput += input =>
         {
+            if (input is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left, AltPressed: true } && Linked != null && Of(over) is { _cards: [{ Link: not "" } main, ..] } known && known._over == over)
+            {
+                over.AcceptEvent();
+                Linked(main.Link);
+                return;
+            }
             if (input is InputEventMouseMotion motion && Of(over) is { } shown && shown._over == over) shown.Follow(over.GetGlobalTransform() * motion.Position);
         };
         over.MouseExited += () => { if (Of(over) is { } shown && shown._over == over) shown.Close(); };
@@ -109,6 +117,9 @@ internal sealed partial class Card : Panel
     private readonly int _wide;
     private int _y = 10;
     private int Inner => _wide - 2 * Side;
+
+    /// <summary>What stands for the item in chat, or nothing.</summary>
+    internal string Link { get; init; } = "";
 
     /// <summary>Everything on the card, line by line.</summary>
     internal string TextForTest => string.Join("\n", GetChildren().OfType<Label>().Select(l => l.Text));

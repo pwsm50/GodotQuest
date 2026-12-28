@@ -96,13 +96,15 @@ public sealed partial class CombatEngine
         else if (audience.InTextRange(mob)) audience.Message?.Invoke(text);
     }
 
+    internal void GuardStrikeForTest(CombatMob mob, int damage) => HurtByCreature(mob, damage, "a guard", shares: false);
+
     /// <summary>Takes health without drawing anybody's anger.</summary>
     /// <param name="shares">Whether a player who did half of the work still gets the kill. Guards share with nobody.</param>
     private void HurtByCreature(CombatMob mob, int damage, string by, bool shares)
     {
         mob.HitsWhileCasting++;
         mob.Hp -= Math.Min(mob.Hp, damage);
-        if (mob.Hp > 0) return;
+        if (mob.Hp > 0) { Rouse(mob, mob.Level, jolts: false); return; }
         TellClose(mob, $"{mob.Name} has been slain by {by}!");
         bool earned = shares && mob.PlayerDamage * 2 >= mob.MaxHp;
         mob.Unearned = !earned;

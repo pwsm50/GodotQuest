@@ -380,7 +380,41 @@ internal static class ItemEffectChecks
         rogue.Unequip(EquipSlot.MainHand);
         Check(!fight.TryUseItem(poison) && said.Last().Contains("weapon"), "poison needs a weapon");
         rogue.Equip("dagger", EquipSlot.MainHand);
-        Check(fight.TryUseItem(poison) && Held(rogue, "crookstinger_poison") == 0, "a rogue coats the blade and uses the vial up");
+        // The skill decides how often it sticks, and grows with use.
+        int skill = SkillDatabase.GetCap(rogue, SkillDatabase.ApplyPoison);
+        int Sticks(int at, int tries)
+        {
+            int stuck = 0;
+            for (int i = 0; i < tries; i++)
+            {
+                rogue.SetSkill(SkillDatabase.ApplyPoison, at);
+                if (!fight.TryUseItem(Give(rogue, "crookstinger_poison"))) return -1;
+                if (said.Last(s => s.Contains("Crookstinger", StringComparison.OrdinalIgnoreCase)).StartsWith("You coat")) stuck++;
+            }
+            return stuck;
+        }
+        int beginner = Sticks(1, 400), able30 = Sticks(skill, 400);
+        Check(beginner is > 30 and < 100 && able30 is > 340 and < 392 && Held(rogue, "crookstinger_poison") == 1, $"of 400 vials a beginner puts {beginner} on the blade and skill {skill} {able30}, and each try uses its vial up");
+        rogue.SetSkill(SkillDatabase.ApplyPoison, 1);
+        for (int i = 0; i < 400; i++) fight.TryUseItem(Give(rogue, "crookstinger_poison"));
+        Check(rogue.GetSkill(SkillDatabase.ApplyPoison) > 1, $"400 vials teach Apply Poison up to {rogue.GetSkill(SkillDatabase.ApplyPoison)}");
+        Check(CombatEngine.PoisonChance(200, 60) == .95, "a master still fails one in twenty");
+        rogue.SetSkill(SkillDatabase.ApplyPoison, skill);
+        while (!fight.HasPoisonedWeapon) fight.TryUseItem(Give(rogue, "crookstinger_poison"));
+        CombatMob bitten = Custom(fight, ClassId.Warrior, 30);
+        int blows = 0, poisonedAt = 0;
+        fight.PlayerStruck += (_, _, hit) => { if (hit && fight.HasPoisonedWeapon) blows++; };
+        fight.SetTarget(bitten);
+        fight.StartAutoAttack();
+        for (int i = 0; i < 120 && fight.HasPoisonedWeapon; i++) { Fight(fight, .5f); poisonedAt++; }
+        Check(!fight.HasPoisonedWeapon && blows == 1, $"the first blow that lands delivers it ({blows} blows, {poisonedAt / 2} s)");
+        rogue.Equip("rusty_long_sword", EquipSlot.MainHand);
+        Check(!fight.TryUseItem(Give(rogue, "crookstinger_poison")) && said.Last().Contains("piercing"), "a sword takes no poison");
+        CharacterState novice = MobClassChecks.Player(ClassId.Rogue, 17);
+        novice.Equip("dagger", EquipSlot.MainHand);
+        CombatEngine early = Engine(novice);
+        var told = Listen(early);
+        Check(!early.TryUseItem(Give(novice, "crookstinger_poison")) && told.Last().Contains("level 18") && Held(novice, "crookstinger_poison") == 1, "before level 18 the vial stays full");
         CombatEngine cleric = Engine(MobClassChecks.Player(ClassId.Cleric, 30));
         Check(!cleric.TryUseItem(Give(cleric.Player, "crookstinger_poison")), "nobody else can");
     }

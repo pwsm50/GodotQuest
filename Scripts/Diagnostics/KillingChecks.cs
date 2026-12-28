@@ -70,7 +70,7 @@ internal static class KillingChecks
         });
         void Blow(DuelBlow kind, Action<BinaryWriter> body) => friend.Tell(Msg.RivalBlow, w => { w.Write(id); w.Write((byte)kind); body(w); });
         void Fall(int copper, ushort? to = null) => friend.Tell(Msg.RivalFall, w => { w.Write(to ?? id); w.Write(copper); w.Write("a corpse"); w.Write((byte)0); });
-        void Hit(int amount, bool melee = true) => Blow(DuelBlow.Hit, w => { w.Write(amount); w.Write(melee); });
+        void Hit(int amount, bool melee = true) => Blow(DuelBlow.Hit, w => { w.Write(amount); w.Write(melee); w.Write(false); });
         void Turn(bool red, int level = 20) => friend.Look(look = look with { Level = (byte)level, Red = red });
         bool Shown(string text) => game.Chat.Texts.Any(t => t.Contains(text));
         SpawnedNpc Other() => game.OtherPlayers.Single();
@@ -213,7 +213,7 @@ internal static class KillingChecks
         await Until(() => game.DuelPrompt.Visible, "a challenge", 5);
         game.DuelPrompt.JoinForTest.EmitSignal(BaseButton.SignalName.Pressed);
         await Until(() => game.Combat.Foe != null && !game.Rivals.Any(), "a duel between rivals", 5);
-        friend.Tell(Msg.DuelBlow, w => { w.Write((byte)DuelBlow.Hit); w.Write(90_000); w.Write(true); });
+        friend.Tell(Msg.DuelBlow, w => { w.Write((byte)DuelBlow.Hit); w.Write(90_000); w.Write(true); w.Write(false); });
         await Until(() => game.Combat.Foe == null, "its end", 5);
         Check(me is { Hp: 1, IsAlive: true }, "a duel between rivals spares the loser");
         await Until(() => game.Rivals.Any(), "rivals after the duel", 5);
@@ -257,11 +257,11 @@ internal static class KillingChecks
 
             var own = new PetState { Name = "Rex", TemplateId = "test:Rex", Level = 20, MaxHp = 300, Hp = 300 };
             game.Combat.ShowPet(own);
-            Blow(DuelBlow.OnPet | DuelBlow.Hit, w => { w.Write(40); w.Write(true); });
+            Blow(DuelBlow.OnPet | DuelBlow.Hit, w => { w.Write(40); w.Write(true); w.Write(false); });
             await Until(() => own.Hp is > 200 and < 300, "the blow on the player's pet", 5);
             await Wait(.3);
             Check(me.Hp == me.MaxHp && own.Target == game.Rivals.Single(), "the player's pet is hurt instead of the player, and fights back");
-            Blow(DuelBlow.OnPet | DuelBlow.Hit, w => { w.Write(9000); w.Write(true); });
+            Blow(DuelBlow.OnPet | DuelBlow.Hit, w => { w.Write(9000); w.Write(true); w.Write(false); });
             await Until(() => game.Combat.Pet == null, "the death of the player's pet", 5);
             Check(me.IsAlive, "and can be killed");
         }
@@ -303,7 +303,7 @@ internal static class KillingChecks
 
             // The other way around: the player wins, and chooses in the window.
             await Met("for the player's prize");
-            app.Online!.Tell(Msg.RivalBlow, w => { w.Write(friend.Id); w.Write((byte)DuelBlow.Hit); w.Write(1); w.Write(true); });
+            app.Online!.Tell(Msg.RivalBlow, w => { w.Write(friend.Id); w.Write((byte)DuelBlow.Hit); w.Write(1); w.Write(true); w.Write(false); });
             await Wait(.3);
             friend.Tell(Msg.RivalFall, w => { w.Write(id); w.Write(50); w.Write("their corpse"); w.Write((byte)1); w.Write(free.Id); w.Write((ushort)1); });
             await Until(() => game.Spoils.Visible, "the window", 5);
@@ -334,7 +334,7 @@ internal static class KillingChecks
             await Until(() => Shown("has left in the middle of a fight"), "the body", 8);
             await Wait(1.5);
             Check(game.OtherPlayers.Any() && game.Rivals.Any(), "whoever quits in a fight stays behind as a body");
-            void Strike(int amount) => app.Online!.Tell(Msg.RivalBlow, w => { w.Write(friend.Id); w.Write((byte)DuelBlow.Hit); w.Write(amount); w.Write(true); });
+            void Strike(int amount) => app.Online!.Tell(Msg.RivalBlow, w => { w.Write(friend.Id); w.Write((byte)DuelBlow.Hit); w.Write(amount); w.Write(true); w.Write(false); });
             Strike(100);
             await Until(() => game.Rivals.Single().Hp == 300, "the wound", 5);
             absence = null;

@@ -270,6 +270,7 @@ internal static class InventoryChecks
         await HotbarItemChecks.Run(game,Check,Click,(from,to)=>Drag(Center(from),Center(to)),Frames);
         await BookChecks.Run(game,Check,Click,(from,to)=>Drag(Center(from),Center(to)),Frames,capture);
         await HotbarWaitChecks.Run(game,Check,capture);
+        await SizeChecks.Run(game,Check,Click,(from,to)=>Drag(Center(from),Center(to)),Frames,capture);
         await BadgeChecks.Run(game,Check,Click,(from,to)=>Drag(Center(from),Center(to)),Frames,capture);
         await DropChecks.Local(game,Check,Click,(from,to)=>Drag(Center(from),to),to=>Motion(to),down=>Press(down),Frames,capture);
         await HoverChecks.Run(game,Check,capture);

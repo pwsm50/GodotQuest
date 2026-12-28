@@ -16,6 +16,14 @@ Which items a character may own, wear and keep. The marks come from the same TAK
 - Items in the two shared bank places do not count for Lore and do not expire.
 - A few summoned weapons and the Shadowed weapons have no race at all in the source. Only creatures carry them.
 
+## Sizes
+
+- Every item is tiny, small, medium, large or giant, and every bag has the largest size that it takes. Both come from the source (`size` and `bagsize`). The slots of the inventory, the bank and a trade take everything.
+- What lay in a bag that is too small before there were sizes stays there. It can be moved within that bag and taken out, also through a trade or a corpse, but not put back in.
+- New things go to the first free place that is large enough. When there is none, purchases and loot stay where they are, and what a quest or a trade gives waits for a place.
+- Tradeskill kits and stations ignore sizes, because recipes take their parts from all bags.
+- `Inventory.Takes` is the rule. Test: `SizeChecks.cs`.
+
 ## Reagents
 
 - 185 class spells use up their components, such as bone chips for a necromancer's pet, and 10 only need theirs carried or worn, such as a Fire Beetle Eye. The tooltips on the hotbar and in the spell book name them.

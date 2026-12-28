@@ -34,6 +34,8 @@ internal static class ClassSpellChecks
         Stacking();
         Places();
         Range();
+        Breaking();
+        Walls();
         Pets();
         Expansions.Set(Expansions.PlanesOfPower);
         LesserEffects();
@@ -202,6 +204,95 @@ internal static class ClassSpellChecks
         bool near = At(reach - .2f), far = At(reach + 1f);
         wizard.Equip(item.Id);
         Check(near && !far && At(reach + 1f) && !At((reach - mob.BodyRadius) * (1f + percent / 100f) + mob.BodyRadius + .3f), $"{item.Name} lets {shock.Name} reach {percent}% further than {CombatEngine.ReachOf(shock):0} m");
+    }
+
+    /// <summary>Sleep ends with any damage, roots with some of the spells that hurt or by themselves.</summary>
+    private static void Breaking()
+    {
+        const int tries = 2000;
+        var (enchanter, engine) = Caster(ClassId.Enchanter);
+        CombatMob mob = Custom(engine, ClassId.Warrior, 45);
+        ActiveEffect Lasting(string id) => SpellEffects.Build(Of(id).Spell!, 50, mob.Level, onPlayer: false, new Random(1))!;
+        bool Wakes(Action hurt) { mob.Hp = mob.MaxHp; mob.Effects.Clear(); mob.Effects.Add(Lasting("enchanter_dazzle")); bool slept = mob.IsMezzed; hurt(); return slept && !mob.IsMezzed; }
+        Check(Wakes(() => engine.DamageMob(mob, 1, "melee", melee: true)) && Wakes(() => engine.DamageMob(mob, 1, "poison", "DoT")) && Wakes(() => engine.GuardStrikeForTest(mob, 1)), "a blow, a poison and another creature wake a sleeper");
+        Check(!Wakes(() => engine.Tick(7f)), "nothing else does");
+
+        float Breaks(int hold, bool jolts, int level = 50)
+        {
+            int free = 0;
+            mob.Level = level;
+            for (int i = 0; i < tries; i++)
+            {
+                mob.Hp = mob.MaxHp;
+                mob.Effects.Clear();
+                ActiveEffect root = Lasting("enchanter_paralyzing_earth");
+                root.RootHold = hold;
+                mob.Effects.Add(root);
+                engine.DamageMob(mob, 1, "test", jolts: jolts);
+                if (!mob.IsRooted) free++;
+            }
+            mob.Level = 45;
+            return 100f * free / tries;
+        }
+        float plain = Breaks(0, true), held = Breaks(62, true), low = Breaks(0, true, 20), blows = Breaks(0, false);
+        Check(MathF.Abs(plain - 55) < 4 && MathF.Abs(held - 21) < 4 && MathF.Abs(low - 25) < 4 && blows == 0,
+            $"a spell that hurts tears roots {plain:0}% of the time, {held:0}% with both abilities for it, {low:0}% on a creature 30 levels below, and a blow {blows:0}%");
+        enchanter.Alternate.BuyAll();
+        Check(SpellEffects.Build(Of("enchanter_root").Spell!, 50, 45, false, new Random(1)) is { RootLevel: 50, RootResist: ResistType.Magic }, "roots know who cast them");
+
+        (int Free, int Ticks) Escape(int resist)
+        {
+            mob.Profile = mob.Profile with { Resists = new Dictionary<ResistType, int> { [ResistType.Magic] = resist } };
+            int free = 0, ticks = 0;
+            for (int i = 0; i < 300; i++)
+            {
+                mob.Hp = mob.MaxHp;
+                mob.Effects.Clear();
+                mob.Effects.Add(Lasting("enchanter_paralyzing_earth"));
+                for (int n = 0; n < 25 && mob.IsRooted; n++) { engine.TickEffectsForTest(mob, 6f); ticks++; }
+                if (!mob.IsRooted) free++;
+            }
+            return (free, ticks);
+        }
+        var weak = Escape(0);
+        var strong = Escape(120);
+        Check(strong.Ticks < weak.Ticks / 4 && strong.Free > 290, $"creatures also get free by themselves, sooner with resistance: {6f * weak.Ticks / 300:0} s on average with none and {6f * strong.Ticks / 300:0} s with 120");
+
+        var (_, world) = Caster(ClassId.Warrior);
+        CombatMob angry = Custom(world, ClassId.Warrior, 50);
+        var helper = new CombatEngine(MobClassChecks.Player(ClassId.Warrior, 50), world);
+        helper.AddMob(angry);
+        world.SetPlayerPosition(0, 0, 10);
+        helper.SetPlayerPosition(0, 0, 2);
+        (angry.X, angry.Y, angry.Z) = (0, 0, 0);
+        world.Anger(angry, 5000);
+        helper.Anger(angry, 1);
+        bool far = angry.Holder == null;
+        angry.Effects.Add(Lasting("enchanter_paralyzing_earth"));
+        world.Tick(.1f);
+        Check(far && angry.Holder == helper, "a rooted creature turns to whoever stands closest");
+    }
+
+    private static void Walls()
+    {
+        var (_, engine) = Caster(ClassId.Enchanter);
+        CombatMob mob = Custom(engine, ClassId.Warrior, 30);
+        bool open = false;
+        engine.HasClearPath = (_, _, _, _) => open;
+        string said = "";
+        engine.Message += text => said = text;
+        bool charm = engine.TryUseAbility("enchanter_dazzle", mob);
+        Check(!charm && said == "You cannot see your target.", "no spell goes through a wall");
+        Check(engine.TryUseAbility("enchanter_calm", mob), "calming spells do");
+        engine.Tick(20f);
+        open = true;
+        Check(engine.TryUseAbility("enchanter_dazzle", mob), "in the open it works");
+        var (_, wizard) = Caster(ClassId.Wizard);
+        CombatMob near = Custom(wizard, ClassId.Warrior, 30), hidden = Custom(wizard, ClassId.Warrior, 30);
+        wizard.HasClearPath = (_, _, _, m) => m == near;
+        AbilityDef blast = AbilityDatabase.All.First(a => a.ClassName == "WIZARD" && a.TargetType == AbilityTarget.PBAE && a.Level <= 50 && a.DamageMax > 0);
+        for (int i = 0; i < 5 && near.Hp == near.MaxHp; i++) { Cast(wizard, blast.Id); wizard.Tick(60f); }
+        Check(near.Hp < near.MaxHp && hidden.Hp == hidden.MaxHp, $"{blast.Name} spares who stands behind a wall");
     }
 
     private static void Pets()

@@ -38,7 +38,7 @@ Anything that an ability improves asks for it: `Alternate.Value(AaEffect.DoubleR
 
 ## Bought, but without effect yet
 
-Living Shield (no shielding), Enhanced Root and Viscid Roots (damage does not break roots), Permanent Illusion, Elemental Pact (no reagents), Scribble Notes (writing takes no time), Soul Abrasion, Unfailing Divinity, Dragon Punch (nothing is knocked back).
+Living Shield (no shielding), Permanent Illusion, Elemental Pact (no reagents), Scribble Notes (writing takes no time), Soul Abrasion, Unfailing Divinity, Dragon Punch (nothing is knocked back).
 
 ## Tests
 

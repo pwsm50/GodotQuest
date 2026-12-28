@@ -97,7 +97,7 @@ public partial class GameplaySession
         long cost = (long)row.Price * count;
         string? why = at.DistanceTo(new Vector3(peer.Actor.WorldX, peer.Actor.WorldY, peer.Actor.WorldZ)) > TradeRange ? $"Move closer to {peer.Actor.Name} first."
             : cost > Combat.CoinsCopper ? "You cannot afford that."
-            : !pack.HasRoom(Inventory.PlacesFor(row.Id, count)) ? "You have no room for that." : null;
+            : !pack.HasRoom(row.Id, Inventory.PlacesFor(row.Id, count)) ? "You have no room for that." : null;
         if (why != null) { Market!.Tell(why); return; }
         Combat.TrySpendCoins((int)cost);
         (_buying, pack.Pledge) = (true, (int)cost);

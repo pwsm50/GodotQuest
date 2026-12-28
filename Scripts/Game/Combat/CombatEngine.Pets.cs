@@ -156,10 +156,28 @@ public sealed partial class CombatEngine
             LosePet();
             return false;
         }
+        BreakCharm(mob);
+        return false;
+    }
+
+    private void BreakCharm(CombatMob mob)
+    {
         Message?.Invoke("Your charm spell has worn off.");
         LosePet();
         if (CanFight) Anger(mob, _player.Level);
-        return false;
+    }
+
+    /// <summary>Nobody keeps a pet while magic makes them invisible, of whatever kind. Hiding in the shadows is no magic.</summary>
+    private bool ShunsPet(PetState pet)
+    {
+        if (!_player.IsInvisible && !_player.HidesFromUndead && !_player.HidesFromAnimals) return false;
+        if (pet.Creature is { } creature) BreakCharm(creature);
+        else
+        {
+            Message?.Invoke($"{pet.Name} cannot follow an invisible master and is gone.");
+            LosePet();
+        }
+        return true;
     }
 
     /// <summary>On the server: a creature whose charm has run out serves nobody. The game of its master tells whom it hates.</summary>
@@ -263,7 +281,7 @@ public sealed partial class CombatEngine
 
     private void TickPet(float dt)
     {
-        if (_pet is not { IsAlive: true } pet) return;
+        if (_pet is not { IsAlive: true } pet || ShunsPet(pet)) return;
         if (pet.Creature is { } creature) { if (!TickCharm(pet, creature, dt)) return; }
         else if (!TickPetEffects(pet, dt) || !TickDecoy(pet, dt)) return;
         if (pet.Target is { } old && (!old.IsAlive || old.IsCharmed || !AllMobs.Contains(old))) EndPetFight(pet);
@@ -297,6 +315,7 @@ public sealed partial class CombatEngine
         pet.TickIn += EffectTickSeconds;
         int change = pet.Level < StrongPetLevel ? WeakPetHealing : StrongPetHealing;
         if (pet.Order == PetOrder.Sit && pet.Target == null && pet.Level < StrongPetLevel) change += change / 2;
+        pet.Effects.RemoveAll(e => Escapes(e, pet.Profile.Resists.GetValueOrDefault(e.RootResist, BaseResist), pet.Level, false));
         foreach (ActiveEffect effect in pet.Effects) { change += effect.HpPerTick; effect.HpPerTick += effect.HpPerTickGrowth; }
         pet.Hp = Math.Min(pet.MaxHp, pet.Hp + change);
         if (pet.Hp > 0) return true;
@@ -378,7 +397,7 @@ public sealed partial class CombatEngine
         if (shield > 0 && pet == _pet && !mob.IsDuelist) HurtPet(pet, mob, shield);
     }
 
-    private void StrikeByPet(PetState pet, CombatMob mob, int damage, string source = "") => DamageMob(mob, damage, source == "" ? pet.Name : source, "Pet", by: pet == _pet ? pet : null);
+    private void StrikeByPet(PetState pet, CombatMob mob, int damage, string spell = "") => DamageMob(mob, damage, spell == "" ? pet.Name : spell, "Pet", by: pet == _pet ? pet : null, jolts: spell != "");
 
     private void PetClassAttack(PetState pet, CombatMob mob)
     {
@@ -497,6 +516,7 @@ public sealed partial class CombatEngine
         }
         if (damage <= 0) return true;
         HurtPet(pet, mob, damage);
+        if (pet.IsAlive && !spell.Has(RootEffect)) TearPetRoots(pet, mob.Level);
         if (spell.IsLifetap && mob.IsAlive) HealMob(mob, damage);
         return true;
     }
