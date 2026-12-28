@@ -209,6 +209,7 @@ public partial class GameplaySession
                     }
                     else Info("No available assist target.");
                     break;
+                case "/pet": PetOrders(arg); break;
                 case "/attack": case "/autoattack":
                     if (arg.Length>0 && arg.ToLowerInvariant() is not ("on" or "off")) Info("Usage: /attack [on|off]");
                     else if (arg.Length==0 || Combat.IsAutoAttacking!=arg.Equals("on",StringComparison.OrdinalIgnoreCase)) ToggleAutoAttack();

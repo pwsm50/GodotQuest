@@ -6,7 +6,7 @@ namespace CampCheck.Net;
 internal enum PartyAct : byte { CreateGroup, Invite, Kick, Leave, Promote, CreateRaid, RaidInvite, RaidKick, Move, Loot, Dice, Disband }
 
 /// <summary>Help from one player to another. The game of whoever gets it works it out.</summary>
-internal enum AidKind : byte { Heal, Effect, Spell, PortOpened, PortClosed, PortTaken, Sacrificed }
+internal enum AidKind : byte { Heal, Effect, Spell, PetSpell, PortOpened, PortClosed, PortTaken, Sacrificed }
 
 // Groups and one raid of real people, over all zones. The rules are those of PartyRoster, which the games use for test players too.
 internal sealed partial class GameServer

@@ -47,6 +47,7 @@ public partial class GameplaySession
         net.Appeared += ShowPeer;
         net.Gone += RemovePeer;
         net.PetSeen += ShowPet;
+        net.PetsMoved += MoveFarPets;
         net.Moved += MovePeer;
         net.Gestured += PeerGesture;
         net.Heard += Hear;
@@ -70,6 +71,7 @@ public partial class GameplaySession
         net.Appeared -= ShowPeer;
         net.Gone -= RemovePeer;
         net.PetSeen -= ShowPet;
+        net.PetsMoved -= MoveFarPets;
         net.Moved -= MovePeer;
         net.Gestured -= PeerGesture;
         net.Heard -= Hear;
@@ -107,7 +109,7 @@ public partial class GameplaySession
         TickFarParties(dt);
         TickTrade();
         TickDuel(dt);
-        TickFarPets(dt);
+        TickFarPets();
         TickGraves();
         _sendIn -= dt;
         _sinceMove += dt;
@@ -123,7 +125,7 @@ public partial class GameplaySession
         var look = LookNow();
         if (_sentLook != null && look != _sentLook) net.Look(look);
         _sentLook = look;
-        TellPet(net);
+        TellPets(net);
     }
 
     // ------------------------------------------------------------------------------------------------ the others
@@ -168,7 +170,7 @@ public partial class GameplaySession
     private void RemovePeer(ushort id)
     {
         if (_foeId == id) EndDuel();
-        DropPet(id);
+        DropPets(id);
         if (!_peers.Remove(id, out var peer)) return;
         if (Target == peer.Actor) SelectTarget(null);
         Actors.RemoveTestPlayer(peer.Actor.Id);

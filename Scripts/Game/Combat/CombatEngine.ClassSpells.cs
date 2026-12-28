@@ -223,13 +223,19 @@ public sealed partial class CombatEngine
             127 => ("Animation", "animation"),
             _ => ("Pet", ""),
         };
+        MobPetTemplate? kin = PetState.Kin(type);
+        LosePet();
         _pet = new PetState
         {
             TemplateId = templateId, Level = pet.Level, Hp = pet.Hp, MaxHp = pet.Hp, DamageMin = pet.DamageMin, DamageMax = pet.DamageMax,
-            AttackDelaySeconds = pet.Delay / 10f, Name = name, ModelCode = model, IsUndead = pet.Race == 60,
+            AttackDelaySeconds = pet.Delay / 10f, Name = PetNames(type, name), ModelCode = model, IsUndead = pet.Race is 60 or 85, Height = kin?.Size ?? 0f,
         };
         Message?.Invoke($"{_pet.Name} answers your call.");
     }
+
+    /// <summary>A beastlord's companion is named for its owner, a conjured weapon for what it is, and everything else has a name of its own.</summary>
+    private string PetNames(string type, string kind)
+        => type.Contains("BLpet", StringComparison.Ordinal) ? $"{_player.Name}'s warder" : type.StartsWith("Sum", StringComparison.Ordinal) && kind.Contains(' ') && !kind.EndsWith("Elemental", StringComparison.Ordinal) ? kind : PetState.RandomName(_rng);
 
     private void LandOnPet(ClassCast by)
     {
@@ -243,7 +249,7 @@ public sealed partial class CombatEngine
             pet.Hp += healing;
             Message?.Invoke($"{by.Ability.Name} heals {pet.Name} for {healing}.");
         }
-        if (LastingPart(by, pet.Level, onPlayer: true) is { } lasting && !SpellStacking.Place(pet.Effects, lasting)) Message?.Invoke(NoHold);
+        if (LastingPart(by, pet.Level, onPlayer: true) is { } lasting && !PlaceOnPet(pet, lasting)) Message?.Invoke(NoHold);
     }
 
     private const string NoHold = "Your spell did not take hold.";

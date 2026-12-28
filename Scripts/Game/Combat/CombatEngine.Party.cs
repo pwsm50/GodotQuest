@@ -21,6 +21,7 @@ public sealed partial class CombatMob
             if (value) return;
             Holder = null;
             Threat.Clear();
+            PetThreat.Clear();
         }
     }
 
@@ -78,7 +79,7 @@ public sealed partial class CombatEngine
     /// <summary>What <see cref="CombatMob.Holder"/> says when a mob is after this character.</summary>
     private CombatEngine? AsHolder => _world == null ? null : this;
     internal bool Holds(CombatMob mob) => ReferenceEquals(mob.Holder, AsHolder);
-    private bool TakesPart(CombatMob mob) => Holds(mob) || mob.Threat.ContainsKey(this);
+    private bool TakesPart(CombatMob mob) => Holds(mob) || mob.Threat.ContainsKey(this) || mob.PetThreat.ContainsKey(this);
     internal (float X, float Y, float Z) Place => (_playerX, _playerY, _playerZ);
     private float DistanceTo(CombatEngine other)
         => MathF.Sqrt(MathF.Pow(other._playerX - _playerX, 2) + MathF.Pow(other._playerY - _playerY, 2) + MathF.Pow(other._playerZ - _playerZ, 2));
@@ -95,46 +96,56 @@ public sealed partial class CombatEngine
     // ------------------------------------------------------------------------------------------------ threat
 
     /// <summary>Starts a fight with this character, or adds to their threat in one that is under way.</summary>
-    internal void Anger(CombatMob mob, float threat = 1f)
+    internal void Anger(CombatMob mob, float threat = 1f) => AddHate(mob, Minded(threat), pet: false);
+
+    /// <param name="pet">It is the pet of this character that it hates, and its owner only a little.</param>
+    private void AddHate(CombatMob mob, float threat, bool pet)
     {
-        // What a fallen test player's spells still do angers nobody.
-        if (_world != null && !CanFight) return;
-        threat = Minded(threat);
+        // What a fallen test player's spells still do angers nobody, and a charmed creature is angry at nobody.
+        if (_world != null && !Fights(pet) || mob.IsCharmed) return;
+        Dictionary<CombatEngine, float> hate = pet ? mob.PetThreat : mob.Threat;
         if (mob.IsRemote)
         {
             // The server decides whom it turns to.
-            mob.Threat[this] = Math.Max(LeastThreat, mob.Threat.GetValueOrDefault(this) + threat);
-            Far?.Anger(mob, threat);
+            hate[this] = Math.Max(LeastThreat, hate.GetValueOrDefault(this) + threat);
+            Far?.Anger(mob, threat, pet);
             return;
         }
         if (!mob.Aggroed)
         {
             mob.Aggroed = true;
-            Take(mob);
+            Take(mob, pet);
         }
-        float mine = mob.Threat[this] = Math.Max(LeastThreat, mob.Threat.GetValueOrDefault(this) + threat);
-        if (Holds(mob))
+        float mine = hate[this] = Math.Max(LeastThreat, hate.GetValueOrDefault(this) + threat);
+        // Whoever sends a pet has to answer for it once the pet is gone.
+        if (pet && CanFight) mob.Threat.TryAdd(this, LeastThreat);
+        if (Holds(mob) && mob.AggroPet == pet)
         {
             // Whoever calms it down may leave it to somebody else.
-            if (threat < 0f && mob.Threat.Where(t => t.Key != this && t.Key.CanFight).OrderByDescending(t => t.Value).FirstOrDefault() is { Key: { } next } other && other.Value > mine * TurnNear) next.Take(mob);
+            if (threat < 0f && MostHatedBeside(mob, pet) > mine * TurnNear) Turn(mob);
             return;
         }
-        CombatEngine holder = mob.Holder ?? _world!;
-        float needed = mob.Threat.GetValueOrDefault(holder) * (InMeleeRange(mob) ? TurnNear : TurnFar);
-        if (!holder.CanFight || mine > needed) Take(mob);
+        CombatEngine holder = mob.Holder ?? _world ?? this;
+        float needed = (mob.AggroPet ? mob.PetThreat : mob.Threat).GetValueOrDefault(holder) * ((pet ? _pet is { Stands: true } own && own.Reaches(mob) : InMeleeRange(mob)) ? TurnNear : TurnFar);
+        if (!holder.Fights(mob.AggroPet) || mine > needed) Take(mob, pet);
     }
+
+    /// <summary>The strongest hate for anybody who can fight, without this character or without their pet.</summary>
+    private float MostHatedBeside(CombatMob mob, bool pet) => Math.Max(
+        mob.Threat.Where(t => (pet || t.Key != this) && t.Key.Fights(false)).Select(t => t.Value).DefaultIfEmpty().Max(),
+        mob.PetThreat.Where(t => (!pet || t.Key != this) && t.Key.Fights(true)).Select(t => t.Value).DefaultIfEmpty().Max());
 
     private const float LeastThreat = 1f;
 
     /// <summary>What the creature makes of it. Some spells make their owner more or less offensive, but calming always calms.</summary>
     private float Minded(float threat) => threat <= 0f ? threat : threat * Math.Max(0f, 1f + _player.HatePct / 100f) * _spellHate;
 
-    private void Take(CombatMob mob)
+    private void Take(CombatMob mob, bool pet = false)
     {
         // What it was casting at rest, or at somebody else, ends there.
         if (_world?.Serves == true && mob.Holder != this) mob.Casting = null;
         mob.Holder = AsHolder;
-        mob.AggroPet = false;
+        mob.AggroPet = pet;
         // The player's engine has every mob of the zone already.
         if (_world == null) return;
         // A first blow can kill, and adding a mob without health would fill it up again.
@@ -146,7 +157,7 @@ public sealed partial class CombatEngine
     /// <summary>A taunt puts the character just above everyone else. It may fail against someone else's mob.</summary>
     private void Taunt(CombatMob mob, bool always = false)
     {
-        if (!always && mob.Aggroed && !Holds(mob) && !Roll(Math.Clamp(60 + (_player.Level - mob.Level) * 5, 10, 95)))
+        if (!always && mob.Aggroed && (!Holds(mob) || mob.AggroPet) && !Roll(Math.Clamp(60 + (_player.Level - mob.Level) * 5, 10, 95)))
         {
             Message?.Invoke($"You fail to taunt {mob.Name}.");
             Anger(mob);
@@ -156,11 +167,13 @@ public sealed partial class CombatEngine
         else
         {
             Anger(mob);
-            mob.Threat[this] = mob.Threat.Values.Max() + 1f;
+            mob.Threat[this] = MostHate(mob) + 1f;
             Take(mob);
         }
         Message?.Invoke($"You taunt {mob.Name}!");
     }
+
+    private static float MostHate(CombatMob mob) => mob.Threat.Values.Concat(mob.PetThreat.Values).DefaultIfEmpty().Max();
 
     /// <summary>The mob forgets this character and turns to the next, or the fight is over.</summary>
     internal void Forget(CombatMob mob) => Lose(mob);
@@ -173,10 +186,8 @@ public sealed partial class CombatEngine
             if (known || mob.Aggroed && Holds(mob)) Far?.Forget(mob);
             return;
         }
-        if (!mob.Aggroed || !Holds(mob)) return;
-        CombatEngine? next = mob.Threat.Where(t => t.Key.CanFight).OrderByDescending(t => t.Value).Select(t => t.Key).FirstOrDefault();
-        if (next != null) next.Take(mob);
-        else mob.Aggroed = mob.AggroPet = false;
+        // A pet fights on without its owner.
+        if (mob.Aggroed && Holds(mob) && !mob.AggroPet) Turn(mob);
     }
 
     /// <summary>Everything forgets this character, as when they feign death or leave.</summary>
@@ -188,6 +199,7 @@ public sealed partial class CombatEngine
     /// <summary>A test player goes for good.</summary>
     internal void Retire()
     {
+        LosePet();
         _retired = true;
         LoseAll();
     }

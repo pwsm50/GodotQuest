@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json.Serialization;
 using CampCheck.Game.Characters;
@@ -16,17 +17,21 @@ public sealed partial class CombatMob
 /// <summary>What a player's game asks the server to do to a creature the server owns.</summary>
 internal interface IFarFights
 {
-    void Hit(CombatMob mob, int amount, bool melee);
-    void Anger(CombatMob mob, float threat);
-    void Taunt(CombatMob mob);
+    /// <param name="pet">The player's pet does it, and draws the hate.</param>
+    void Hit(CombatMob mob, int amount, bool melee, bool pet = false);
+    void Anger(CombatMob mob, float threat, bool pet = false);
+    void Taunt(CombatMob mob, bool pet = false);
     /// <summary>The player ducks out of the fight and is hated less.</summary>
     void Evade(CombatMob mob, float less);
-    void Forget(CombatMob mob);
+    void Forget(CombatMob mob, bool pet = false);
     /// <param name="own">It is the creature's own spell or a friend's, not the player's.</param>
     void Enchant(CombatMob mob, ActiveEffect effect, bool own);
     void Dispel(CombatMob mob, ActiveEffect effect);
     void Heal(CombatMob mob, int amount);
     void Banish(CombatMob mob);
+    /// <summary>The creature that the player holds by a charm is hurt.</summary>
+    void Wound(CombatMob mob, int amount);
+    void Uncharm(CombatMob mob);
 }
 
 /// <summary>The way to another player who gets help. Their own game works out what it does.</summary>
@@ -34,7 +39,7 @@ internal interface IFarAid
 {
     void Heal(AbilityDef ability, int amount);
     void Strengthen(AbilityDef ability, ActiveEffect effect);
-    void Land(AbilityDef ability, float power, bool pulse, int healing, int longer);
+    void Land(AbilityDef ability, float power, bool pulse, int healing, int longer, bool pet = false);
 }
 
 // Creatures that a server and several games share. The server keeps their health, effects and hate, with one engine per
@@ -70,18 +75,19 @@ public sealed partial class CombatEngine
 
     // ------------------------------------------------------------------------------------------------ in a player's game
 
-    private void HitFar(CombatMob mob, int amount, string kind, bool melee)
+    private void HitFar(CombatMob mob, int amount, string kind, bool melee, bool pet)
     {
         bool soaks = melee || kind == "Pet";
         int shown = soaks ? SoakWithRune(mob.Effects, amount) : amount;
-        Far?.Hit(mob, amount, soaks);
+        Far?.Hit(mob, amount, soaks, pet);
         // The server counts every point of damage as hate.
         if (shown <= 0) { CombatText?.Invoke(mob, "Absorbed", 0); return; }
         shown = Math.Min(mob.Hp, shown);
         mob.PlayerDamage += shown;
-        mob.Threat[this] = mob.Threat.GetValueOrDefault(this) + shown;
+        Dictionary<CombatEngine, float> hate = pet ? mob.PetThreat : mob.Threat;
+        hate[this] = hate.GetValueOrDefault(this) + shown;
         // The server knows of the damage, but not how much the creature minds it.
-        if (_player.HatePct != 0 || _spellHate < 1f) Far?.Anger(mob, Minded(shown) - shown);
+        if (!pet && (_player.HatePct != 0 || _spellHate < 1f)) Far?.Anger(mob, Minded(shown) - shown);
         CombatText?.Invoke(mob, kind, -shown);
         DamageDealt?.Invoke(mob, shown);
     }
@@ -103,15 +109,15 @@ public sealed partial class CombatEngine
     }
 
     /// <summary>The server says whom a creature is after. The engine is null when it fights nobody.</summary>
-    internal static void Follow(CombatMob mob, CombatEngine? fights, bool own)
+    internal static void Follow(CombatMob mob, CombatEngine? fights, bool own, bool pet = false)
     {
         CombatEngine? holder = own ? null : fights;
-        bool changed = mob.Aggroed != (fights != null) || mob.Holder != holder;
+        bool changed = mob.Aggroed != (fights != null) || mob.Holder != holder || mob.AggroPet != (pet && fights != null);
         if (!changed) return;
         if (fights == null) { mob.Aggroed = mob.AggroPet = false; mob.Casting = null; mob.StrikeTimer = 0f; return; }
         mob.Aggroed = true;
         mob.Holder = holder;
-        mob.AggroPet = false;
+        mob.AggroPet = pet;
         mob.Casting = null;
         mob.CastTarget = null;
         mob.StrikeTimer = 0f;
@@ -123,23 +129,30 @@ public sealed partial class CombatEngine
 
     // ------------------------------------------------------------------------------------------------ on the server
 
-    internal void Struck(CombatMob mob, int amount, bool melee) => DamageMob(mob, amount, _player.Name, melee: melee);
+    internal void Struck(CombatMob mob, int amount, bool melee, bool pet) => DamageMob(mob, amount, _player.Name, melee: melee, by: pet ? _pet : null);
 
-    internal void Taunted(CombatMob mob)
+    internal void Taunted(CombatMob mob, bool pet)
     {
-        Anger(mob);
-        if (!CanFight) return;
-        mob.Threat[this] = mob.Threat.Values.Max() + 1f;
-        Take(mob);
+        AddHate(mob, 1f, pet);
+        if (!Fights(pet) || !mob.Aggroed) return;
+        (pet ? mob.PetThreat : mob.Threat)[this] = MostHate(mob) + 1f;
+        Take(mob, pet);
     }
 
     internal void Enchanted(CombatMob mob, ActiveEffect effect, bool own)
     {
         if (!mob.IsAlive) return;
         effect.Caster = own ? null : this;
-        if (SpellStacking.Place(mob.Effects, effect)) SyncHpBonus(mob);
+        if (SpellStacking.Place(mob.Effects, effect))
+        {
+            SyncHpBonus(mob);
+            if (effect.IsCharm && !own) BeginCharm(mob);
+        }
         if (mob.IsControlled) mob.Casting = null;
     }
+
+    /// <summary>Hate that a player's game tells of. A pet that only this server lost sight of counts as its owner.</summary>
+    internal void Angered(CombatMob mob, float threat, bool pet) => AddHate(mob, threat, pet && PetFights);
 
     internal static void Dispelled(CombatMob mob, string effect)
     {

@@ -166,6 +166,7 @@ public partial class GameplaySession
     {
         var (engine,actor)=(bot.Engine,bot.Actor);
         WireMobActions(engine);
+        WirePets(engine);
         engine.Group=()=>GroupOf(bot.State);
         engine.PlayerSwung+=_=>Actors.PlayOneShot(actor.Id,AvatarAnimState.Attack);
         engine.DamageReceived+=(_,_)=>Actors.PlayOneShot(actor.Id,AvatarAnimState.Damage);

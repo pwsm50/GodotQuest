@@ -196,13 +196,24 @@ public partial class GameplaySession
             return;
         }
 
+        // Whoever holds it by a charm moves it, see GameplaySession.Pets.cs.
+        if (mob.IsCharmed)
+        {
+            var served = Engage(npc);
+            served.Foe = null;
+            served.Holding = false;
+            served.Crumb = -1;
+            return;
+        }
         if (mob.Owner != null && FollowOwner(npc, mob, dt)) return;
 
         // Whoever holds the mob's attention: a test player, or the player.
         CombatEngine foe = mob.Holder ?? Combat;
-        Vector3 player = new(foe.PlayerX, foe.PlayerY, foe.PlayerZ);
+        // Or a pet does.
+        PetState? pet = mob.Aggroed && mob.AggroPet && foe.Pet is { IsAlive: true, Stands: true } hated ? hated : null;
+        Vector3 player = pet != null ? new(pet.X, pet.Y, pet.Z) : new(foe.PlayerX, foe.PlayerY, foe.PlayerZ);
         Vector3 at = At(npc);
-        bool playerUp = foe.CanFight && (foe != Combat || _reviveTimer <= 0f && !IsServer);
+        bool playerUp = pet != null || foe.CanFight && (foe != Combat || _reviveTimer <= 0f && !IsServer);
         _pursuits.TryGetValue(npc.Id, out Pursuit? p);
 
         if (!playerUp)
@@ -237,6 +248,7 @@ public partial class GameplaySession
             p = Engage(npc);
             p.ReturningAfterExit=false;
             p.Foe = null;
+            if (pet != null) p.Crumb = -1;
             CallFriends(npc, mob, p, at, dt);
             mob.Fleeing = mob.IsFeared || WantsToRun(npc, mob, at);
             if (!mob.Fleeing) mob.Cornered = false;
@@ -244,7 +256,7 @@ public partial class GameplaySession
             else if (mob.Fleeing) mob.Cornered = !mob.IsFeared;
             // Casting roots a mob to the spot.
             else if (mob.Casting != null) Face(npc, player);
-            else if (mob.CanMove) Chase(npc, p, player, CombatEngine.MeleeRange(mob), ChaseSpeed * (1f - mob.SnarePercent / 100f), dt, followTrail: FollowWalk(p, foe));
+            else if (mob.CanMove) Chase(npc, p, player, CombatEngine.MeleeRange(mob), ChaseSpeed * (1f - mob.SnarePercent / 100f), dt, followTrail: pet == null && FollowWalk(p, foe));
             else if (!mob.IsControlled) Face(npc, player);
         }
         else if (p is { Foe: { } enemyOf } && (p.Hunts || p.ToDeath || enemyOf.Def.Kind != NpcKind.Guard))

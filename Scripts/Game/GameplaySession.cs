@@ -1173,6 +1173,7 @@ public partial class GameplaySession : Node
         LandBlows();
         TickBots(step);
         TickMobPets(step);
+        TickPets(step);
         TickDoors(step);
         TickTraps(step);
         TickOnline(step);

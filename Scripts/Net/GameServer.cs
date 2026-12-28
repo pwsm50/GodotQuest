@@ -29,7 +29,7 @@ internal sealed partial class GameServer : Node
         internal Account? Account;
         internal string Character = "", Zone = "";
         internal PlayerLook? Look;
-        internal PetLook? Pet;
+        internal readonly Dictionary<byte, PetLook> Pets = [];
         internal PlayerMove? Move;
         internal bool Moved;
         internal double Talked;
@@ -237,7 +237,7 @@ internal sealed partial class GameServer : Node
                     foreach (var g in all.Take(255)) { g.Look!.Plain.Write(w); w.Write(g.Zone); }
                 });
                 break;
-            case >= Msg.Hit and <= Msg.Steal:
+            case >= Msg.Hit and <= Msg.Uncharm:
                 if (guest.Look != null && _zones.TryGetValue(guest.Zone, out var zone)) zone.Handle(guest.Id, kind, r);
                 break;
             case Msg.RainEnds:
@@ -249,10 +249,19 @@ internal sealed partial class GameServer : Node
             case >= Msg.Graves and <= Msg.Consent: HandleGrave(guest, kind, r); break;
             case >= Msg.TradeAsk and <= Msg.TradeEnd: HandleTrade(guest, kind, r); break;
             case Msg.Pet:
+                byte slot = r.ReadByte();
                 var pet = PetLook.Read(r);
+                if (guest.Look == null || guest.Pets.Count >= PetMove.Most && !guest.Pets.ContainsKey(slot)) break;
+                if (pet.Name == "") guest.Pets.Remove(slot);
+                else guest.Pets[slot] = pet;
+                if (_zones.TryGetValue(guest.Zone, out var kept)) kept.ShowPet(guest.Id, slot, pet);
+                foreach (var other in Near(guest)) Send(other, Msg.Pet, w => { w.Write(guest.Id); w.Write(slot); pet.Write(w); });
+                break;
+            case Msg.PetMoves:
+                var (time, moves) = PetMove.ReadAll(r);
                 if (guest.Look == null) break;
-                guest.Pet = pet.Name == "" ? null : pet;
-                foreach (var other in Near(guest)) Send(other, Msg.Pet, w => { w.Write(guest.Id); pet.Write(w); });
+                if (_zones.TryGetValue(guest.Zone, out var walked)) walked.MovePets(guest.Id, moves);
+                foreach (var other in Near(guest)) Send(other, Wire.Pack(Msg.PetMoves, w => { w.Write(guest.Id); PetMove.WriteAll(w, time, moves); }), steady: false);
                 break;
             case >= Msg.DuelAsk and <= Msg.DuelEnd: HandleDuel(guest, kind, r); break;
             case >= Msg.GuildAsk and <= Msg.GuildList: HandleGuild(guest, kind, r); break;
@@ -402,7 +411,7 @@ internal sealed partial class GameServer : Node
     private void Show(Guest to, Guest who)
     {
         Send(to, Msg.Appeared, w => { w.Write(who.Id); who.Look!.Write(w); (who.Move ?? default).Write(w); });
-        if (who.Pet is { } pet) Send(to, Msg.Pet, w => { w.Write(who.Id); pet.Write(w); });
+        foreach (var (slot, pet) in who.Pets) Send(to, Msg.Pet, w => { w.Write(who.Id); w.Write(slot); pet.Write(w); });
     }
 
     /// <param name="quiet">They only change zones.</param>
@@ -414,7 +423,8 @@ internal sealed partial class GameServer : Node
         string name = guest.Look.Name;
         LeaveTrade(guest);
         LeaveDuel(guest);
-        (guest.Look, guest.Move, guest.Pet) = (null, null, null);
+        (guest.Look, guest.Move) = (null, null);
+        guest.Pets.Clear();
         if (quiet) return;
         LeaveParties(guest.Id);
         ForgetCalls(guest.Id);

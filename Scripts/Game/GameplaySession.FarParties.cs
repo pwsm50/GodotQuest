@@ -188,8 +188,8 @@ public partial class GameplaySession
 
         void IFarAid.Heal(AbilityDef ability, int amount) => Send(AidKind.Heal, ability, w => w.Write(amount));
         void IFarAid.Strengthen(AbilityDef ability, ActiveEffect effect) => Send(AidKind.Effect, ability, w => SharedZone.WriteEffect(w, effect));
-        void IFarAid.Land(AbilityDef ability, float power, bool pulse, int healing, int longer)
-            => Send(AidKind.Spell, ability, w => { w.Write(power); w.Write(pulse); w.Write(healing); w.Write(longer); });
+        void IFarAid.Land(AbilityDef ability, float power, bool pulse, int healing, int longer, bool pet)
+            => Send(pet ? AidKind.PetSpell : AidKind.Spell, ability, w => { w.Write(power); w.Write(pulse); w.Write(healing); w.Write(longer); });
 
         /// <summary>A teleport that takes them along, see GameplaySession.Wormhole.cs.</summary>
         internal void Port(AidKind kind, AbilityDef ability, float seconds) => Send(kind, ability, w => w.Write(seconds));
@@ -208,10 +208,17 @@ public partial class GameplaySession
         {
             case AidKind.Heal: Combat.HealedBy(friend, ability, Math.Clamp(r.ReadInt32(), -100_000, 100_000)); break;
             case AidKind.Effect: friend.StrengthenFriend(Combat, ability, SharedZone.ReadEffect(r)); break;
+            case AidKind.PetSpell:
             case AidKind.Spell:
                 float power = Math.Clamp(r.ReadFinite(), 0f, 10f);
                 pulse = r.ReadBoolean();
-                Combat.LandFrom(friend, ability, power, pulse, Math.Clamp(r.ReadInt32(), 0, 400), Math.Clamp(r.ReadInt32(), 0, 200));
+                var (healing, longer) = (Math.Clamp(r.ReadInt32(), 0, 400), Math.Clamp(r.ReadInt32(), 0, 200));
+                if (kind == AidKind.PetSpell)
+                {
+                    Combat.LandOnPetFrom(friend, ability, power, healing, longer);
+                    return;
+                }
+                Combat.LandFrom(friend, ability, power, pulse, healing, longer);
                 break;
         }
         if (!pulse) ShowAlly(ability, Combat);
