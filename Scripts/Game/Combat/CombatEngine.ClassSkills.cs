@@ -195,12 +195,15 @@ public sealed partial class CombatEngine
 
     // ------------------------------------------------------------------------------------------------ disarming
 
+    /// <summary>Checks may set it, because an untrained hand succeeds once in a hundred tries.</summary>
+    internal Random? DisarmLuck { get; set; }
+
     private void Disarm(CombatMob mob, int skill)
     {
         // Trying is an insult already.
         Anger(mob, 6f);
         if (mob.Effects.Any(e => e.Id == DisarmEffect) || WeaponOf?.Invoke(mob) is not { } weapon) { Message?.Invoke($"{mob.Name} has no weapon to lose."); return; }
-        if (_rng.NextDouble() >= DisarmChance(skill, mob.Level)) { Message?.Invoke($"You fail to disarm {mob.Name}."); return; }
+        if ((DisarmLuck ?? _rng).NextDouble() >= DisarmChance(skill, mob.Level)) { Message?.Invoke($"You fail to disarm {mob.Name}."); return; }
         PlaceOn(mob, new ActiveEffect { Id = DisarmEffect, Name = "Disarmed", Source = "Skill", IsDebuff = true, AttackModifier = DisarmedPower, Caster = this });
         Message?.Invoke($"You knock the {weapon.Name} out of {mob.Name}'s hand!");
     }

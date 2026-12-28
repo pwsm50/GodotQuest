@@ -1073,13 +1073,15 @@ internal static class OnlineChecks
         game.Combat.StopFeigning();
         await Wait(.3);
         game.Combat.WeaponOf = _ => ItemDatabase.All.First(i => i.WeaponDamage > 0);
-        for (var clock = Stopwatch.StartNew(); !mob.Effects.Any(e => e.Id == ClassSkills.DisarmEffect) && clock.Elapsed.TotalSeconds < 150;)
+        game.Combat.DisarmLuck = new Fated();
+        for (var clock = Stopwatch.StartNew(); !mob.Effects.Any(e => e.Id == ClassSkills.DisarmEffect) && clock.Elapsed.TotalSeconds < 30;)
         {
             Beside(prey, true);
             game.Character.ClearEffects();
             game.Combat.TryUseAbility("warrior_disarm");
             await Wait(.4);
         }
+        game.Combat.DisarmLuck = null;
         await Wait(.5);
         // The server sends its own list of effects, so it is on the creature there too.
         Check(mob.Effects.Any(e => e.Id == ClassSkills.DisarmEffect && e.Caster == game.Combat), "a disarmed creature stays disarmed on the server");
@@ -1091,6 +1093,8 @@ internal static class OnlineChecks
         game.Character.SetLevel(level);
         game.Character.RestoreAll();
     }
+
+    private sealed class Fated : Random { public override double NextDouble() => 0; }
 
     private sealed class Lucky : Random
     {
