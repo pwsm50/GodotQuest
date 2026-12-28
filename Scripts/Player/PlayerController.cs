@@ -57,6 +57,12 @@ public partial class PlayerController : CharacterBody3D
     internal static float TurnRadiusMeters(int setting)
         => .25f * MathF.Pow(1000f, (Math.Clamp(setting, MinTurnRadius, MaxTurnRadius) - MinTurnRadius) / (float)(MaxTurnRadius - MinTurnRadius));
 
+    internal static string TurnRadiusText(int setting)
+    {
+        float r = TurnRadiusMeters(setting);
+        return $"{setting}  ({(r < 10f ? $"{r:0.0}" : $"{r:0}")} m)";
+    }
+
     /// <summary>Radians per second while a turn key is down. It does not depend on the speed, so a key press turns as far on foot, in the water and on a mount.</summary>
     internal static float TurnRate(int setting, bool moves)
     {

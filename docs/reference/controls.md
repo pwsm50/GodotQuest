@@ -30,6 +30,7 @@ Escape, Controls, Turn Radius: how wide a circle the turn keys make while runnin
 | 60 | 15 m | 17 s |
 | 100 | 250 m | 4.7 min |
 
+- `/turnradius 20` sets the same value, also from a macro on a hotbar. `/turnradius` alone tells the value.
 - Every 10 steps double the circle, so the whole slider is of use.
 - The setting fixes how fast the keys turn, not the metres. A key press turns as far on foot, in the water and on a mount. The circle grows with the speed: wider with haste or on a mount, smaller while walking or swimming.
 - On the spot, the keys turn at the same rate, but never slower than 2.8 rad/s (2.2 s for a full turn), so that a high setting does not leave anyone stuck facing one way.

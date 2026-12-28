@@ -67,6 +67,7 @@
 ## Unreleased — Turn radius
 
 - Escape, Controls has a Turn Radius slider from 1 (almost spinning on the spot) to 100 (a huge circle). It starts at 11, a quarter of the old circle, so the turn keys turn four times as fast as before. 31 is the old turning.
+- `/turnradius 20` does the same in chat, or in a macro on a hotbar.
 - See [keys and views](docs/reference/controls.md#turn-radius).
 
 ## Unreleased — Experience bar in its own window
