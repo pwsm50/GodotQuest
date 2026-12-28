@@ -22,11 +22,9 @@ internal sealed partial class ZoneSky
         {
             _env.GlowNormalized = false;
             _env.GlowBlendMode = Godot.Environment.GlowBlendModeEnum.Screen;
-            _env.GlowIntensity = chosen.Bloom / 100f;
+            _env.GlowIntensity = chosen.Bloom / 100f * 1.5f;
             _env.GlowStrength = 1f;
             _env.GlowBloom = 0f;
-            // Sand and snow at noon stay below it. Fires, the sun and glints are above.
-            _env.GlowHdrThreshold = 1.5f;
             _env.GlowHdrScale = 1.6f;
             _env.GlowHdrLuminanceCap = 6f;
             float[] levels = [0f, .5f, .8f, .8f, .5f, .3f, 0f];
@@ -53,7 +51,7 @@ internal sealed partial class ZoneSky
         // The sky too, or everything far away would stand out from it in the color of the air.
         _env.VolumetricFogSkyAffect = 1f;
         // The sun and the moon light all of the air at once, a fire only a little of it.
-        _sun.LightVolumetricFogEnergy = .3f;
+        _sun.LightVolumetricFogEnergy = .12f;
 
         _env.AdjustmentEnabled = chosen.RichColors;
         _env.AdjustmentContrast = 1.04f;
@@ -69,9 +67,16 @@ internal sealed partial class ZoneSky
         Shine();
     }
 
+    /// <summary>
+    /// What is bright enough to glow goes by the hour, as eyes do. By day sand and snow stay below it and only the sun and glints
+    /// are above. At night and in dungeons a torch is.
+    /// </summary>
+    private static float Dazzling(SkyLook look) => Mathf.Lerp(.7f, 1.5f, Mathf.SmoothStep(.3f, .95f, look.Light.R * .3f + look.Light.G * .59f + look.Light.B * .11f));
+
     /// <summary>Rays come from the sun, and faintly from the moon. Under water there are none.</summary>
     private void Shine()
     {
+        _env.GlowHdrThreshold = Dazzling(Look);
         if (_raySheet == null) return;
         bool sun = Look.SunDisc > 0f;
         float strength = WorldEffects.Now.SunRays / 100f * (sun ? Look.SunDisc : Look.MoonDisc * .12f);

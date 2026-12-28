@@ -239,6 +239,10 @@ internal static class GraphicsChecks
         root.AddChild(new OmniLight3D { Position = new Vector3(-3, 1.6f, -18.4f), LightColor = new Color(1f, .6f, .3f), LightEnergy = 2.5f, OmniRange = 12 });
         var sun = SkyLook.Of(world.Sky.Mood, 18.6f, default).ToSun;
         var level = (sun with { Y = 0 }).Normalized();
+        // A cliff that reaches out of the picture, and trees close before the sun.
+        Put(new BoxMesh { Size = new Vector3(14, 40, 6) }, new Vector3(-17, 18, -24), Paint("8a7a66"));
+        var across = level.Cross(Vector3.Up);
+        for (int i = -5; i <= 5; i++) Put(new CylinderMesh { TopRadius = .3f, BottomRadius = .5f, Height = 40 }, level * (8 + 3 * (i & 1)) + across * i * 1.7f + Vector3.Up * 10, Paint("5b4632"));
         return
         [
             new("sun", 18.6, at - level * 14 + Vector3.Up * 1.5f, (sun + level * .5f - Vector3.Up * .1f).Normalized()),
