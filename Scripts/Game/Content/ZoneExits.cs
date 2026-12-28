@@ -11,21 +11,18 @@ internal sealed record ZoneExit(string To, float? X = null, float? Y = null, flo
         => new(To, X ?? x + ShiftX, Y ?? y, Z ?? z, H ?? heading, AnyHeight: Z == null);
 }
 
-/// <summary>A ship at a pier. Dock is a spot on the pier beside it.</summary>
-internal sealed record Ferry(string Name, string Zone, float[] At, float[] Dock, ZoneExit To);
-
 /// <summary>A circle that takes whoever stands in it to another zone: the spires on Norrath and the platforms of the Nexus. Reach is in EverQuest units.</summary>
 internal sealed record Portal(string Name, string Zone, float[] At, float Reach, ZoneExit To);
 
 /// <summary>
-/// Every zone's name, expansion and ways out, the boats and the travel spells, from ZoneLines.json. tools/build-zone-lines.cjs
+/// Every zone's name, expansion and ways out, and the travel spells, from ZoneLines.json. tools/build-zone-lines.cjs
 /// writes that file, and docs/reference/zone-lines.md explains it.
 /// </summary>
 internal static class ZoneExits
 {
     private sealed record ZoneRow(string Name, int Era, Dictionary<int, ZoneExit>? Lines, float[]? Safe);
     internal sealed record TravelSpell(string Name, string Class, int Level, float Mana, float Cast, float Recast, bool Group, ZoneExit? At, int Era = 0);
-    private sealed record Table(Dictionary<string, ZoneRow> Zones, List<Ferry> Boats, List<Portal> Portals, List<TravelSpell> Spells);
+    private sealed record Table(Dictionary<string, ZoneRow> Zones, List<Portal> Portals, List<TravelSpell> Spells);
 
     private static readonly Lazy<Table> Data = new(() =>
     {
@@ -33,7 +30,6 @@ internal static class ZoneExits
         return JsonSerializer.Deserialize<Table>(stream, new JsonSerializerOptions { PropertyNameCaseInsensitive = true })!;
     });
 
-    internal static IReadOnlyList<Ferry> Boats => Data.Value.Boats;
     internal static IReadOnlyList<Portal> Portals => Data.Value.Portals;
     internal static IReadOnlyList<TravelSpell> Spells => Data.Value.Spells;
     internal static IEnumerable<string> Zones => Data.Value.Zones.Keys;

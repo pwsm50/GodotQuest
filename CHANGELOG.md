@@ -5,6 +5,25 @@
 - Shields that also fit the back, such as the Shield of the Pack Slayer, are drawn in the hand, count as shields for Bash, and go to the hand first.
 - Spells that turn someone into a wolf, werewolf, bear, froglok, imp, scarecrow or spectre change the body. Before, only the buff showed.
 
+## Unreleased — Creatures find their way
+
+- Creatures walk around walls, trees and fences, through doorways, up stairs and over bridges, instead of pushing against them and then walking through. This goes for chases, guards, the walk home, patrols and test players, in every zone.
+- Patrols keep to EverQuest's routes and leave them only where a route leads through something solid.
+- It works the same on a server. Zones need no new files. See [pathfinding](docs/reference/pathfinding.md).
+
+## Unreleased — Ships that sail
+
+- The 18 ships of EverQuest through Planes of Power sail their routes on a timetable. Walk aboard by the gangplank, click the ship or press U, ride on deck into the next zone, and press U at a pier to step ashore.
+- `/boats` lists the ships of a zone and when they come.
+- Players on a server see each other on the same deck.
+- Server and players have to update together.
+- See [ships and ferries](docs/reference/boats.md).
+
+## Unreleased — Books and notes
+
+- Right-click a book, note or letter to read it, or put it on a hotbar. 87 of the 788 have no known text.
+- See [books](docs/reference/books.md).
+
 ## Unreleased — Reconnecting, bans and several raids
 
 - When the connection to a server breaks off, the game finds its way back by itself. You are where you were, and your group and raid have waited.

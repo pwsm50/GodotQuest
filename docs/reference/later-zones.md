@@ -35,7 +35,7 @@ Which zones can be entered is set in [zone lines](zone-lines.md), not here.
 | Kael, Thurgadin, Icewell Keep | The war between giants and dwarves starts only through its scripts, untested |
 | Hollowshade Moor | The war of owlbears, wolves and grimlings runs from its script. The start is checked, the course is not |
 | Cabilis, Shar Vahl and other later cities | Guild masters stand there and answer, but have no guild hall or scroll shop of their own as those of the old cities do |
-| Timorous Deep, Firiona Vie, Overthere, Cabilis, Iceclad | 15 boats are left out |
+| Timorous Deep, Firiona Vie, Overthere, Cabilis, Iceclad | The [ships](boats.md) sail, but without crews. The small boats that players row are left out |
 | Charasis, City of Mist, Dalnir, Droga, Karnor, Kurn, Veeshan's Peak | One to five walkers each cross a gap in the floor for a moment |
 | Jaggedpine | The spirits of wind and flame have no body |
 | Ssraeshza Temple | A level 62 copy of Rhag`Zhezum (352884) is listed outside the map and left out. The boss himself (361451) is there |

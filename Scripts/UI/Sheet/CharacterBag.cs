@@ -55,7 +55,7 @@ internal sealed class ItemCell(Button button,Label amount,Func<InventoryItem> ba
             {
                 if(!item.IsEdible && !item.IsScroll && item.ChargesLeft(stack.Used) is >=0 and var left) details+=$"Charges  {left}\n";
                 if(item.IsScroll) details+=Folded(Scrolls.Readers(item))+"\n";
-                details+=Folded(item.Description)+$"\nRight-click to {(item.IsScroll ? "scribe" : item.Click!=null || !item.IsEdible ? "use" : item.IsFood ? "eat" : "drink")}\n";
+                details+=Folded(item.Description)+$"\nRight-click to {(item.IsScroll ? "scribe" : item.IsReadable ? "read" : item.Click!=null || !item.IsEdible ? "use" : item.IsFood ? "eat" : "drink")}\n";
             }
             if(stack!.Slots.Any(s=>s!=null)) details+="Holds  "+string.Join(", ",stack.Slots.OfType<InventoryItem>().Select(s=>(ItemDatabase.Get(s.Id)?.Name??s.Id)+(s.Count>1?$" x{s.Count}":"")).Chunk(3).Select(c=>string.Join(", ",c)+"\n")).Replace("\n, ",",\n");
             button.TooltipText=details+$"Value  {Currency.Format(item.ValueCopper)}";

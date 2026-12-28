@@ -24,7 +24,7 @@ public partial class GameplaySession
     private PlayerCorpse? _fresh;
     private TestPlayer? _raiser;
     private float _waited, _raising;
-    private bool _released;
+    private bool _released, _exhausted;
 
     private void WireDeath()
     {
@@ -47,12 +47,13 @@ public partial class GameplaySession
     /// <summary>Remembers where the player last stood, so that nobody's things end up in lava.</summary>
     private void NoteGround()
     {
-        if (_world.Player is { IsGrounded: true, IsBurning: false } player) _lastGround = player.GlobalPosition;
+        if (_world.Player is { IsGrounded: true, IsBurning: false, IsAboard: false } player) _lastGround = player.GlobalPosition;
     }
 
     private Vector3 RestingPlace()
     {
         Vector3 at = _world.Player?.GlobalPosition ?? _spawnPosition;
+        if (OverboardAt() is { } sea) return sea;
         if (_world.Player?.IsBurning == true || !_world.Map.Contains(at.X, at.Z)) return _lastGround ?? _spawnPosition;
         if (_world.Player?.IsGrounded == true || _world.Regions?.Contains(at + Vector3.Up * .3f) == true) return at;
         float floor = _world.ClosestFloor(at.X, at.Z, at.Y, 1e5f, float.NaN);
@@ -148,7 +149,16 @@ public partial class GameplaySession
         Character.SetHp(Math.Max(1, (int)(Character.MaxHp * RaisedHealth)));
         Character.RestoreMana(-Character.Mana);
         ShowMessage($"{by} brings you back to your corpse.", 5.0);
+        // The most powerful resurrection leaves nobody exhausted.
+        if (spell.RestoresPercent < 100 && Character.AddEffect(Experience.Exhaustion(Character.Race))) Say(ChatKind.System, "You are exhausted.");
         WorldChanged?.Invoke();
+    }
+
+    private void TickExhaustion()
+    {
+        bool still = Character.ActiveEffects.Any(e => e.Id == Experience.ExhaustionEffect);
+        if (_exhausted && !still && Character.IsAlive) Say(ChatKind.System, "You feel your strength return.");
+        _exhausted = still;
     }
 
     private void BindHere()

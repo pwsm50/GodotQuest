@@ -390,7 +390,7 @@ public partial class CameraRig : Node3D
             try
             {
                 PhysicsDirectSpaceState3D space = GetWorld3D().DirectSpaceState;
-                using PhysicsRayQueryParameters3D query = PhysicsRayQueryParameters3D.Create(pivot, position, 1 | ZoneDoors.SolidLayer);
+                using PhysicsRayQueryParameters3D query = PhysicsRayQueryParameters3D.Create(pivot, position, _follow.CollisionMask);
                 query.Exclude = new Godot.Collections.Array<Rid> { _follow.GetRid() };
                 query.CollideWithAreas = false;
                 query.CollideWithBodies = true;

@@ -125,7 +125,7 @@ public partial class GameplaySession
             if (kind==ChatKind.Tell && !message.Contains(' ')) { Info("Usage: /tell name message"); return; }
             if (Online!=null && TalkOnline(kind,message)) { }
             else Say(kind,kind==ChatKind.Emote ? $"{Character.Name} {message}" :
-                kind==ChatKind.Say ? $"{SpeakerName} says, “{message}”" : $"[local] {Character.Name}  {message}");
+                kind==ChatKind.Say ? Spoken(kind, SpeakerName, message, InTongue(Spoken(kind).Language)) : $"[local] {Character.Name}  {message}");
             if (kind==ChatKind.Tell) AnswerTell(message);
             if (kind==ChatKind.Say) SayNearQuests(message);
             if (kind==ChatKind.Say && Target!=null && !SpeakToTarget(message) && message.StartsWith("hail",StringComparison.OrdinalIgnoreCase))
@@ -249,8 +249,10 @@ public partial class GameplaySession
                 case "/map": _world.Hud.ToggleWorldMap(); break;
                 case "/journal": Journal.Toggle(); break;
                 case "/skills": Skills.Toggle(); break;
+                case "/language": case "/lang": case "/languages": ChooseLanguage(arg); break;
                 case "/aa": case "/alternateadv": Alternate.Toggle(); break;
                 case "/flags": ShowFlags(arg); break;
+                case "/boats": ListBoats(); break;
                 case "/loc": case "/location":
                     var pos=_world.Player?.GlobalPosition ?? Vector3.Zero;
                     Info(_world.Meta.ZoneName+" · "+(Loc(pos) is {} loc ? $"Y X Z  {loc[0]:F1}, {loc[1]:F1}, {loc[2]:F1}" : $"World XYZ  {pos.X:F1}, {pos.Y:F1}, {pos.Z:F1}"));
@@ -285,7 +287,7 @@ public partial class GameplaySession
                     Info("/pet attack, back off, follow, guard, sit, taunt, hold, feign, health, target, leader or get lost");
                     Info("/tar /con /assist /hail /attack /cast /doability /melody /stopsong /sit /stand /duck");
                     Info("/faction lists your standings · /faction Guards of Qeynos looks one up");
-                    Info("/loc /who /time /random /book /inventory /skills /journal /aa /map /camp"); break;
+                    Info("/loc /who /time /random /book /inventory /skills /language /journal /aa /map /camp"); break;
                 default: if (Emote(cmd[1..])) break; Info("Unknown command. Type /help for commands."); break;
             }
         }

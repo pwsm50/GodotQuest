@@ -235,7 +235,8 @@ internal static class ExpansionChecks
         // Some lines have their target in the client's own files, which this check does not have.
         foreach (string[] row in Godot.FileAccess.GetFileAsString("res://docs/research/zone-lines/zone-lines.tsv").Split('\n').Select(l => l.Split('\t')))
             if (row.Length > 5 && row[2] == "own" && ZoneExits.Knows(row[5])) Way(row[1], row[5]);
-        foreach (var boat in ZoneExits.Boats) Way(boat.Zone, boat.To.To);
+        foreach (var boat in Sailings.All)
+            foreach (var leg in boat.Legs) if (Sailings.Sails(boat, leg.Zone)) Way(leg.Zone, boat.After(leg).Zone);
         foreach (var portal in ZoneExits.Portals) Way(portal.Zone, portal.To.To);
         foreach (var spell in ZoneExits.Spells.Where(s => s.At != null && Expansions.Has(s.Era))) Way("gfaydark", spell.At!.To);
         var reached = new HashSet<string> { "gfaydark" };

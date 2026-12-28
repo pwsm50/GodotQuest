@@ -46,7 +46,7 @@ Gate, rings, circles and portals are not in these numbers. They come from the [z
 - **Translocate** and **Sacrifice** ask the other player first. A sacrifice must be level 46 to 60 and costs experience like any death. The caster gets an Essence Emerald. Test players cannot be sent away.
 - **Summon Corpse** brings the caster's nearest corpse, or that of a targeted group member, to the caster's feet. Lesser Summon Corpse works for players up to level 35, the others up to 65.
 - **Shrink, Grow** and the like change a player's height step by step, never below a gnome's or above an ogre's. It lasts until the player leaves the game. The camera and what others see follow.
-- **Bind Sight** looks out of the target's eyes. **Eye of Zomm** is flown with the movement keys, and a jump brings it back. A step by the caster ends both. Others do not see the eye.
+- **Bind Sight** looks out of the target's eyes and turns with it. The mouse looks around. **Eye of Zomm** is flown with the movement keys, and a jump brings it back. A step by the caster ends both. Others do not see the eye.
 - **Sentinel** tells the caster once when a creature comes near the place. The three senses turn the caster to the nearest undead, summoned creature or animal. True North turns them north.
 - **Wake of Karana** ends rain and snow in the zone for everyone.
 

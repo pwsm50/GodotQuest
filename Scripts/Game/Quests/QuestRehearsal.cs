@@ -185,6 +185,8 @@ internal sealed class RehearsalWorld(QuestWorld real) : QuestWorld
     public override int PlayerMaxHp => real.PlayerMaxHp;
     public override EqPlace PlayerPlace => real.PlayerPlace;
     public override int SkillOf(int eqSkill) => real.SkillOf(eqSkill);
+    public override int Tongue => real.Tongue;
+    public override int Speaks(int language) => real.Speaks(language);
     public override bool Has(int item) => real.Has(item);
     public override int Standing(int faction) => real.Standing(faction);
     public override int StandingWith(SpawnedNpc npc) => real.StandingWith(npc);

@@ -264,6 +264,7 @@ internal static class InventoryChecks
         sheet.UpdateBag();
         Check(sheet.BagWindows.Count==0,"a bag that is gone closes its window");
         await HotbarItemChecks.Run(game,Check,Click,(from,to)=>Drag(Center(from),Center(to)),Frames);
+        await BookChecks.Run(game,Check,Click,(from,to)=>Drag(Center(from),Center(to)),Frames,capture);
         GD.Print("INV passed");
     }
 }

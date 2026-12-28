@@ -34,6 +34,7 @@ public partial class GameplaySession
     private bool _fliesEye;
     private SpawnedNpc? _seesFor;
     private Vector3 _eye, _sightFrom;
+    private float _eyesYaw;
 
     private static double Seconds => Time.GetTicksMsec() / 1000.0;
 
@@ -96,6 +97,8 @@ public partial class GameplaySession
         {
             Place(bot.Actor, at);
             bot.Goal = at;
+            // The group stays where the spell put it, instead of walking back.
+            if (bot.Band is { Raid: false } band) band.Camp = at;
             bot.Engine.SetPlayerPosition(at.X, at.Y, at.Z);
             return;
         }
@@ -241,23 +244,29 @@ public partial class GameplaySession
     {
         if (eyes is not { IsAlive: true }) { ShowMessage("You have no valid target."); EndSight(); return; }
         if (_seesFor == null) _sightFrom = _world.Player?.GlobalPosition ?? Vector3.Zero;
-        (_seesFor, _fliesEye) = (eyes, false);
+        (_seesFor, _fliesEye, _eyesYaw) = (eyes, false, eyes.Yaw);
+        Actors.SeenThrough = eyes.Id;
+        _world.CameraRig.AddYaw(eyes.Yaw - Mathf.Pi - _world.CameraRig.Yaw);
     }
 
     private void SendEye()
     {
         if (_world.Player is not { } player) return;
-        (_seesFor, _fliesEye) = (null, true);
+        EndSight(keep: true);
+        _fliesEye = true;
         _sightFrom = player.GlobalPosition;
         _eye = _sightFrom + Vector3.Up * player.EyeHeight;
         _world.CameraRig.AddYaw(player.FacingYaw - Mathf.Pi - _world.CameraRig.Yaw);
         ShowMessage("You look through the eye. Move to fly it, jump to come back.", 5.0);
     }
 
-    private void EndSight()
+    /// <param name="keep">Another spell of sight takes over, so the spell itself stays.</param>
+    private void EndSight(bool keep = false)
     {
         if (_seesFor == null && !_fliesEye) return;
         (_seesFor, _fliesEye) = (null, false);
+        Actors.SeenThrough = null;
+        if (keep) return;
         _world.CameraRig.Elsewhere = null;
         foreach (string id in Character.ActiveEffects.Where(e => e.SharesSight).Select(e => e.Id).ToList()) Character.RemoveEffect(id);
     }
@@ -283,7 +292,10 @@ public partial class GameplaySession
         if (!Character.IsAlive || !Character.SharesSight || player.GlobalPosition.DistanceTo(_sightFrom) > StepAway || _seesFor is { IsAlive: false } || _seesFor is { } seen && seen != Target && !StillHere(seen)) { EndSight(); return; }
         if (_seesFor is { } eyes)
         {
-            _world.CameraRig.Elsewhere = (At(eyes) + Vector3.Up * eyes.Def.HeightFeet * ClassicHeights.MetersPerFoot * .85f, false);
+            // The view turns with the creature, and the mouse looks around from there.
+            _world.CameraRig.AddYaw(Mathf.AngleDifference(_eyesYaw, eyes.Yaw));
+            _eyesYaw = eyes.Yaw;
+            _world.CameraRig.Elsewhere = (At(eyes) + Vector3.Up * eyes.Def.HeightFeet * ClassicHeights.MetersPerFoot * .85f, true);
             return;
         }
         if (GetViewport().GuiGetFocusOwner() is not (LineEdit or TextEdit)) FlyEye(dt);

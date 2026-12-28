@@ -330,10 +330,10 @@ internal sealed partial class QuestEngine
     internal void Overhear(string words)
     {
         Hears = true;
-        FirePlayer("say", e => { e["message"] = words; e["language"] = 0; });
+        FirePlayer("say", e => { e["message"] = words; e["language"] = World.Tongue; });
         Hears = false;
         foreach (var life in _lives.Values.Where(l => l is { WatchHears: true, Inside: true, Gone: false }).ToList())
-            Fire(life.Npc, "proximity_say", e => { e["message"] = words; e["language"] = 0; });
+            Fire(life.Npc, "proximity_say", e => { e["message"] = words; e["language"] = World.Tongue; });
     }
 
     /// <summary>The way up to Agnarr. The one merchant whose window does something else, so a greeting does it here.</summary>
@@ -341,7 +341,7 @@ internal sealed partial class QuestEngine
 
     internal bool Say(SpawnedNpc npc, string words)
         => LifeOf(npc).Type == Vortex ? FirePlayer("click_merchant", e => e["merchant_type_id"] = Vortex)
-            : Fire(npc, "say", e => { e["message"] = words; e["language"] = 0; })
+            : Fire(npc, "say", e => { e["message"] = words; e["language"] = World.Tongue; })
                 | (words.StartsWith("hail", StringComparison.OrdinalIgnoreCase) && Utter(npc, WordsWhen.Greeted));
 
     // ------------------------------------------------------------------------------------------------ trades
