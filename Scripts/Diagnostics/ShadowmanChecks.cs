@@ -16,6 +16,19 @@ internal static class ShadowmanChecks
     private static bool _ok;
     private static void Check(bool good, string text) { GD.Print($"SHADOW {(good ? "ok  " : "FAIL")} {text}"); _ok &= good; }
 
+    /// <summary>A dry, flat and open place, the way it is longest, and what finds the ground there.</summary>
+    internal static (Vector3 Spot, Vector3 Way, Func<Vector3, Vector3?> Ground) Clearing(GameplaySession game, WorldSession world)
+    {
+        var space = game.GetViewport().World3D.DirectSpaceState;
+        float Free(Vector3 from, Vector3 way) => space.IntersectRay(PhysicsRayQueryParameters3D.Create(from, from + way * 14f, 1)) is { Count: > 0 } hit ? from.DistanceTo((Vector3)hit["position"]) : 14f;
+        Vector3? Ground(Vector3 at) => space.IntersectRay(PhysicsRayQueryParameters3D.Create(at + Vector3.Up * 3, at + Vector3.Down * 4, 1)) is { Count: > 0 } hit ? (Vector3)hit["position"] : null;
+        var ways = Enumerable.Range(0, 16).Select(i => Vector3.Forward.Rotated(Vector3.Up, i * Mathf.Pi / 8)).ToArray();
+        float Open(Vector3 at) => ways.Min(w => Free(at + Vector3.Up * 1.4f, w)) - ways.Max(w => Ground(at + w * 4) is { } g ? MathF.Abs(g.Y - at.Y) * 3 : 20);
+        var spot = game.Content.Npcs.Where(n => n.IsAlive).Select(n => new Vector3(n.WorldX, n.WorldY, n.WorldZ)).Append(world.PlayerSpawn).Take(150).MaxBy(Open);
+        var way = ways.MaxBy(w => Free(spot + Vector3.Up * 1.4f, w) + Free(spot + Vector3.Up * 1.4f, -w));
+        return (spot, way, Ground);
+    }
+
     internal static async Task<bool> Run(GameplaySession game, WorldSession world, Func<string, double, Task>? capture)
     {
         _ok = true;
@@ -24,14 +37,7 @@ internal static class ShadowmanChecks
         game.Character.DebugUnkillable = true;
         player.InputEnabled = false;
 
-        // A dry, flat and open place.
-        var space = game.GetViewport().World3D.DirectSpaceState;
-        float Free(Vector3 from, Vector3 way) => space.IntersectRay(PhysicsRayQueryParameters3D.Create(from, from + way * 14f, 1)) is { Count: > 0 } hit ? from.DistanceTo((Vector3)hit["position"]) : 14f;
-        Vector3? Ground(Vector3 at) => space.IntersectRay(PhysicsRayQueryParameters3D.Create(at + Vector3.Up * 3, at + Vector3.Down * 4, 1)) is { Count: > 0 } hit ? (Vector3)hit["position"] : null;
-        var ways = Enumerable.Range(0, 16).Select(i => Vector3.Forward.Rotated(Vector3.Up, i * Mathf.Pi / 8)).ToArray();
-        float Open(Vector3 at) => ways.Min(w => Free(at + Vector3.Up * 1.4f, w)) - ways.Max(w => Ground(at + w * 4) is { } g ? MathF.Abs(g.Y - at.Y) * 3 : 20);
-        var spot = game.Content.Npcs.Where(n => n.IsAlive).Select(n => new Vector3(n.WorldX, n.WorldY, n.WorldZ)).Append(world.PlayerSpawn).Take(150).MaxBy(Open);
-        var way = ways.MaxBy(w => Free(spot + Vector3.Up * 1.4f, w) + Free(spot + Vector3.Up * 1.4f, -w));
+        var (spot, way, Ground) = Clearing(game, world);
         var side = way.Cross(Vector3.Up);
         player.TeleportTo(spot - way * 6.5f - side * 3.4f);
 

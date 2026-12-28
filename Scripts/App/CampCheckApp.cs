@@ -688,6 +688,16 @@ public abstract partial class CampCheckApp : Node3D
                 catch (Exception e) { GD.Print("MAP failed "+e); Leave(1); }
                 return;
             }
+            if (feel == "corpse")
+            {
+                CharacterSave.TestFolder ??= Path.Combine(Path.GetTempPath(), "camp-check-corpse", Guid.NewGuid().ToString("N"));
+                await StartWorldAsync(opts,false,CreateDefaultDraft(),opts.Zone ?? "rathemtn",null,"Corpses");
+                if (_session?.Gameplay is not {} corpseGame) { Leave(1); return; }
+                await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
+                try { Leave(await CorpseLookChecks.Run(corpseGame,_session,DisplayServer.GetName()=="headless" ? null : CaptureAsync) ? 0 : 1); }
+                catch (Exception e) { GD.Print("CORPSE failed "+e); Leave(1); }
+                return;
+            }
             if (feel == "shadow")
             {
                 CharacterSave.TestFolder ??= Path.Combine(Path.GetTempPath(), "camp-check-shadow", Guid.NewGuid().ToString("N"));

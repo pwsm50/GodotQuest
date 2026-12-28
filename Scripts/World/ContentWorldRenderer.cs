@@ -182,7 +182,9 @@ public partial class ContentWorldRenderer : Node3D
             Clips = a.AnimPlayers.SelectMany(x => x.Clips.Keys).Distinct().ToArray() };
     }
 
-    internal string[] BodyTextures(string id) => NearMobTemplate.FindAll<MeshInstance3D>(_actors[id].Model)
+    internal string[] BodyTextures(string id) => BodyTextures(_actors[id].Model);
+
+    internal static string[] BodyTextures(Node body) => NearMobTemplate.FindAll<MeshInstance3D>(body)
         .Where(mesh=>mesh.Mesh!=null)
         .SelectMany(mesh=>Enumerable.Range(0,mesh.Mesh.GetSurfaceCount()).Select(mesh.GetActiveMaterial))
         .Where(mat=>mat!=null && mat.HasMeta("body_image"))

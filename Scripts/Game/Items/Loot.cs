@@ -20,8 +20,22 @@ public sealed class Remains
     public List<InventoryItem> Drops {get;set;}=[];
     /// <summary>The models in its main and off hand, when they show. Missing in older saves.</summary>
     public string[]? Held {get;set;}
+    /// <summary>The body texture, which is the armor of a person, and the head. Missing in older saves.</summary>
+    public byte? Skin {get;set;}
+    public byte Head {get;set;}
     /// <summary>The id of the creature that it was, while the game runs.</summary>
     [System.Text.Json.Serialization.JsonIgnore] internal string Source="";
+
+    /// <summary>The body of a creature that has just died, with nothing to take.</summary>
+    internal static Remains Of(string zone,SpawnedNpc npc)
+    {
+        var (skin,head)=World.ActorModels.LookOf(zone,npc.Def);
+        return new() {Name=npc.Name,Model=npc.Def.ModelCode,Height=npc.Def.HeightFeet,X=npc.WorldX,Y=npc.WorldY,Z=npc.WorldZ,Yaw=npc.Yaw,
+            Source=npc.Id,Held=LootTables.InHands(zone,npc),Skin=(byte)skin,Head=(byte)head};
+    }
+
+    /// <summary>The same body without what is on it, for those who may not take it.</summary>
+    internal Remains Bare() => new() {Id=Id,Name=Name,Model=Model,Height=Height,X=X,Y=Y,Z=Z,Yaw=Yaw,Held=Held,Skin=Skin,Head=Head};
 }
 
 internal sealed class LootLedger(CharacterState character, CombatEngine combat, string zone)
@@ -131,8 +145,8 @@ internal sealed class LootLedger(CharacterState character, CombatEngine combat, 
     internal void Kill(SpawnedNpc npc)
     {
         var (copper,drops)=Roll(npc);
-        var corpse=new Remains {Name=npc.Name, Model=npc.Def.ModelCode, Height=npc.Def.HeightFeet,
-            X=npc.WorldX,Y=npc.WorldY,Z=npc.WorldZ,Yaw=npc.Yaw,Copper=copper,Drops=drops,Source=npc.Id,Held=LootTables.InHands(zone,npc)};
+        var corpse=Remains.Of(zone,npc);
+        (corpse.Copper,corpse.Drops)=(copper,drops);
         Pending.Add(corpse);
         Created?.Invoke(corpse,false);
         if(copper==0 && drops.Count==0) { Finish(corpse); Changed?.Invoke(); return; }

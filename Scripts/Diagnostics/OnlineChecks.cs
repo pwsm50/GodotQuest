@@ -485,12 +485,15 @@ internal static class OnlineChecks
         int had = Have();
         var roll = game.Loot.Roll;
         game.Loot.Roll = _ => new(0, [new InventoryItem { Id = thing, Count = 1 }]);
-        var fat = mine.Where(n => n.IsAlive && n.Def.IsAttackable && game.MobOf(n) is { AttacksOnSight: false, Aggroed: false }).MinBy(n => n.Def.Level)!;
+        // One in armor or with a color of its own, so that its corpse can lose it.
+        int Skin(SpawnedNpc n) => ActorModels.LookOf(app.World!.ZoneCode, n.Def).Skin;
+        var fat = mine.Where(n => n.IsAlive && n.Def.IsAttackable && game.MobOf(n) is { Aggroed: false }).OrderBy(n => Skin(n) == 0).ThenBy(n => game.MobOf(n)!.AttacksOnSight).ThenBy(n => n.Def.Level).First();
         ((IFarFights)game).Hit(game.MobOf(fat)!, 100000, false);
         await Until(() => game.Loot.Pending.Count > 0 && bodies.Count > 0, "a corpse for both", 5);
         game.Loot.Roll = roll;
         var corpse = bodies.Values.Single();
         Check(corpse is { Free: false, What.Drops.Count: 0 } && corpse.What.Name == fat.Name, "the second player sees the corpse, but not what is on it");
+        Check(Skin(fat) > 0 && corpse.What.Skin == Skin(fat), $"and it looks like {fat.Name} did (look {Skin(fat)})");
         game.FreeAfter = 1;
         await Until(() => corpse.What.Id is var id && bodies[id].Free && game.Loot.Free.Count == 1, "the corpse to be free", 10);
         Check(game.Loot.Pending.Count == 0 && bodies[corpse.What.Id].What.Drops.Single().Id == thing, "after a while anybody may loot it");
@@ -498,6 +501,7 @@ internal static class OnlineChecks
         friend.Tell(Msg.ClaimBody, w => w.Write(corpse.What.Id));
         await Until(() => granted != null && game.Loot.Free.Count == 0, "the second player to get it", 5);
         Check(granted!.What.Drops.Single().Id == thing && game.Bodies.Count == 1, "who reaches first gets it, and the other sees that");
+        Check(game.Bodies.Single().What.Skin == Skin(fat), "it keeps its look when someone gets it");
         friend.Tell(Msg.Body, new SharedBody { What = granted.What, Free = true }.Write);
         await Until(() => game.Loot.Free.Count == 1, "it to be free again", 5);
         game.Loot.Take(game.Loot.Free[0], game.Loot.Free[0].Drops[0]);

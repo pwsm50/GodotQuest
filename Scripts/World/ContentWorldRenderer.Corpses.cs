@@ -11,6 +11,9 @@ public partial class ContentWorldRenderer
     // Keep the spawn actor available to respawn independently of this kill.
     private readonly Dictionary<string,Node3D> _corpses=new();
     internal int CorpseCount=>_corpses.Count;
+    internal Node3D? CorpseOf(string id)=>_corpses.GetValueOrDefault(id);
+    /// <summary>The body that a creature without loot left, while it lies there.</summary>
+    internal Node3D? UnclaimedCorpseOf(string npc)=>_fading.TryGetValue(npc,out var lying) ? CorpseOf(lying.Id) : null;
 
     internal void ShowCorpse(PlayerCorpse corpse,bool restored)
         =>ShowCorpse(new Remains {Id=corpse.Id,Name=corpse.Name,Model=corpse.Model,Height=corpse.Height,X=corpse.X,Y=corpse.Y,Z=corpse.Z,Yaw=corpse.Yaw},restored,named:true);
@@ -34,8 +37,11 @@ public partial class ContentWorldRenderer
     private void ShowCorpse(Remains record,bool restored,bool named)
     {
         if(_corpses.ContainsKey(record.Id)) return;
+        // Older saves did not note the armor. Whoever has the same name here wears the same.
+        (int,int)? look=record.Skin is {} skin ? (skin,record.Head)
+            : _runtime.Npcs.FirstOrDefault(n=>n.Name==record.Name && n.Def.ModelCode==record.Model) is {} alike ? ActorModels.LookOf(_models.Zone,alike.Def) : null;
         var actor=BuildActor(new SpawnedNpc {
-            Def=new NpcDef { Id=record.Id,Name=record.Name,ModelCode=record.Model,HeightFeet=record.Height },
+            Def=new NpcDef { Id=record.Id,Name=record.Name,ModelCode=record.Model,HeightFeet=record.Height,Look=look },
             WorldX=record.X,WorldY=record.Y,WorldZ=record.Z,Yaw=record.Yaw,IsAlive=false },record.Held ?? []);
         actor.Label.Visible=named;
         if(named) { actor.Label.Text=record.Name; actor.Label.Position=Vector3.Up*1.2f; }
@@ -91,8 +97,7 @@ public partial class ContentWorldRenderer
     /// <summary>A body nobody can loot. It fades from the world by itself.</summary>
     internal void ShowUnclaimedCorpse(SpawnedNpc npc)
     {
-        var record=new Remains {Name=npc.Name,Model=npc.Def.ModelCode,Height=npc.Def.HeightFeet,
-            X=npc.WorldX,Y=npc.WorldY,Z=npc.WorldZ,Yaw=npc.Yaw,Held=LootTables.InHands(_models.Zone,npc)};
+        var record=Remains.Of(_models.Zone,npc);
         ShowCorpse(record,false);
         var tween=_corpses[record.Id].CreateTween();
         tween.TweenInterval(GameplaySession.GuardCorpseSeconds);

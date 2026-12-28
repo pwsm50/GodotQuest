@@ -58,6 +58,14 @@ internal sealed class ActorModels(string zone, NearMobTemplate fallback, string?
         return code=="spi" && zone=="gfaydark" && name.Contains("widow",StringComparison.OrdinalIgnoreCase) ? 1 : 0;
     }
 
+    /// <summary>The body texture and the head that a creature shows. The texture is also what armor a person wears.</summary>
+    internal static (int Skin, int Head) LookOf(string zone, NpcDef def)
+    {
+        if (def.Look is { } known) return known;
+        int skin = RegionalSkin(def.HomeZone ?? zone, def.ModelCode.Trim().ToLowerInvariant(), def.Name);
+        return (skin != 0 ? skin : def.Creature?.Texture ?? def.Outfit, def.Creature?.Head ?? 0);
+    }
+
     // Their numbered files hold robes and helmets instead.
     private static readonly HashSet<string> Playable = new(StringComparer.OrdinalIgnoreCase)
         { "hum", "huf", "bam", "baf", "erm", "erf", "elm", "elf", "him", "hif", "dam", "daf", "ham", "haf", "dwm", "dwf", "trm", "trf", "ogm", "ogf", "hom", "hof", "gnm", "gnf", "ikm", "ikf", "kem", "kef" };
@@ -78,10 +86,9 @@ internal sealed class ActorModels(string zone, NearMobTemplate fallback, string?
     {
         string code = def.ModelCode.Trim().ToLowerInvariant();
         if (code.Length == 0) return fallback;
-        int skin = RegionalSkin(def.HomeZone ?? zone,code,def.Name);
-        if (skin==0) skin=def.Creature?.Texture ?? def.Outfit;
+        var (skin, head) = LookOf(zone, def);
         int face=code=="hum" && def.Name=="Priest of Discord" ? 4 : 0;
-        int head=face>0 ? 0 : def.Creature?.Head ?? 0;
+        if (face>0) head=0;
         string key = (face>0 ? $"{code}:face{face}" : skin==0 ? code : $"{code}:skin{skin}") + (head==0 ? "" : $":head{head}");
         bool shadow = Shadowman.Is(def);
         if (shadow) key += ":shadow";

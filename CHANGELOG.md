@@ -1,5 +1,10 @@
 # EverQuest changelog
 
+## Unreleased — The dead keep their armor and color
+
+- Creatures no longer change their look when they die. People lost their armor, and black and polar bears turned brown. Every armor, color and head of all zones now stays, also for other players on a server.
+- Corpses from older saves take the look of a creature with the same name in the zone. Where there is none, they stay plain.
+
 ## Unreleased — Iksar, Vah Shir, beastlords and level 65
 
 - Opening Kunark lets players begin as Iksar in Cabilis and raises the highest level to 60. Luclin brings the Vah Shir of Shar Vahl and the Beastlord. Planes of Power goes on to level 65.

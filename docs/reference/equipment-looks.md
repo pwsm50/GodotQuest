@@ -52,6 +52,10 @@ Also unknown or missing:
 - Glowing weapons have no particles, and a held torch does not light its surroundings.
 - Creatures and townspeople do not wear robes or hold weapons from this data. Only [shadowmen](shadowmen.md) hold what they carry.
 
+## Corpses
+
+A corpse notes the body texture and head of the creature that it was (`Remains.Skin` and `Head`, from `ActorModels.LookOf`), in saves and on a server too. `CAMP_CHECK_FEEL_ONLY=corpse` with `--self-test --zone rathemtn` compares the living and the dead for every look of all zones. `CAMP_CHECK_CORPSE_PART=1/6` goes through a sixth of them, so that parts can run side by side. With a display it saves pictures named `corpse-*` to `BenchmarkResults/visual`. Corpses of players still show plain clothes.
+
 ## Checks
 
 `CAMP_CHECK_LOOKS=1` with the self-test dresses all 24 bodies in every material and looks for missing textures, meshes and models. With a display it saves pictures named `look-*` to `BenchmarkResults/visual`. `CAMP_CHECK_LOOKS=items` lists what has no sourced look.

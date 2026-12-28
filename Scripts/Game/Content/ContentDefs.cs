@@ -70,6 +70,8 @@ public sealed class NpcDef
     internal CreatureType? Creature { get; private set; }
     /// <summary>Armor that a person without research data wears: 0 cloth, 1 leather, 2 chain, 3 plate.</summary>
     internal int Outfit { get; init; }
+    /// <summary>The body texture and head of a corpse, which has no research data of its own. Null to work them out.</summary>
+    internal (int Skin, int Head)? Look { get; init; }
     /// <summary>Whether this creature attacks the current character on sight, once its faction has been weighed.</summary>
     internal bool? Hostile { get; set; }
     /// <summary>It regards the player threateningly: near them it may attack at any moment, but need not.</summary>
