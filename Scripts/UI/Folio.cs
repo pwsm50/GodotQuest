@@ -128,8 +128,9 @@ internal static class Folio
         return root;
     }
 
+    /// <param name="foot">Text at the bottom left. Null leaves the bar at the bottom out.</param>
     public static Control Window(Control root, int w, int h, string title, string subtitle, string icon, Action close,
-        out Label badge, out Label sub, string foot = "", string end = "")
+        out Label badge, out Label sub, string? foot = null, string end = "")
     {
         var win = Box(root, 0, 0, w, h, "101219", "433a2c", 28);
         void Layout()
@@ -146,7 +147,7 @@ internal static class Folio
         else _ = new FloatingPanel(root,win,root.Name.ToString(),root.Name.ToString() switch { "WorldMap"=>.75f, "GuildWindow"=>.85f, _=>.55f },new Vector2(root.Name.ToString() switch { "CharacterSheetRoot"=>.04f, "QuestJournalRoot"=>.93f, _=>.47f },.36f));
         Shade(win, 2, 2, w - 4, 160, "29272a", "171922");
         Rule(win, 2, 162, w - 4);
-        if (foot + end != "")
+        if (foot != null)
         {
             Shade(win, 2, h - 76, w - 4, 74, "0b0c11", "090a10");
             Rule(win, 2, h - 78, w - 4);
@@ -158,7 +159,7 @@ internal static class Folio
         Box(win, w - 624, 54, 472, 60, "202127", "37312c", 30);
         badge = Txt(win, "", w - 616, 54, 456, 60, 23, "dacdb3", align: Center);
         Btn(win, "×", w - 122, 50, 68, 68, close, size: 34);
-        Txt(win, foot, 54, h - 72, w - 620, 62, 22, Muted);
+        Txt(win, foot ?? "", 54, h - 72, w - 620, 62, 22, Muted);
         Txt(win, end, w - 570, h - 72, 518, 62, 22, Muted, align: Right);
         return win;
     }
