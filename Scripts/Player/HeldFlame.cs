@@ -40,8 +40,15 @@ public partial class HeldFlame : MultiMeshInstance3D
         Rise();
     }
 
+    // After a move to another place in the tree. The first time _Ready does it.
+    public override void _EnterTree()
+    {
+        if (_light != null) LightShadows.Carry(_light, LightShadows.BodyOf(this));
+    }
+
     public override void _ExitTree()
     {
+        if (_light != null) LightShadows.PutAway(_light);
         if (_skeleton != null && IsInstanceValid(_skeleton)) _skeleton.SkeletonUpdated -= Rise;
         _skeleton = null;
     }
@@ -53,6 +60,7 @@ public partial class HeldFlame : MultiMeshInstance3D
         // Clear of the hand and the item. TopLevel, so that the flame's narrow shape does not bend it.
         _light.TopLevel = true;
         _light.Name = "Light";
+        LightShadows.Carry(_light, LightShadows.BodyOf(this));
         _energy = FireLights.EnergyOf(.4f, .6f) * much;
     }
 

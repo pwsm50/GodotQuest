@@ -45,18 +45,18 @@ public static class ZoneCacheReader
     /// because it is drawn in order of distance. Surfaces that EverQuest never shows are left out, and floors it left open from
     /// below get an underside.
     /// </summary>
-    internal static List<ZoneBlock> BuildBlocks(byte[][] cellBytes, ZoneCacheMeta meta, Material[] materials, out int undersides, Predicate<MeshSurfaceData>? replaced = null)
+    internal static List<ZoneBlock> BuildBlocks(byte[][] cellBytes, ZoneCacheMeta meta, Material[] materials, out int undersides, out ZoneWalls walls, Predicate<MeshSurfaceData>? replaced = null)
     {
         var cells = new List<MeshSurfaceData>[cellBytes.Length];
         Parallel.For(0, cells.Length, c => cells[c] = Surfaces(cellBytes[c]));
-        return BuildBlocks(cells, meta, materials, out undersides, replaced);
+        return BuildBlocks(cells, meta, materials, out undersides, out walls, replaced);
     }
 
     /// <summary>What a baked cell shows in full detail.</summary>
     internal static List<MeshSurfaceData> Surfaces(byte[] cell) => ZoneBinary.ReadCell(cell).Lods.First(l => l.Tier == 0).Surfaces;
 
     /// <param name="cells">The surfaces of each cell, in the order of the zone's cells. The lists are used up.</param>
-    internal static List<ZoneBlock> BuildBlocks(List<MeshSurfaceData>[] cells, ZoneCacheMeta meta, Material[] materials, out int undersides, Predicate<MeshSurfaceData>? replaced = null)
+    internal static List<ZoneBlock> BuildBlocks(List<MeshSurfaceData>[] cells, ZoneCacheMeta meta, Material[] materials, out int undersides, out ZoneWalls walls, Predicate<MeshSurfaceData>? replaced = null)
     {
         var solid = new Dictionary<(int X, int Z), Dictionary<int, List<MeshSurfaceData>>>();
         var result = new List<ZoneBlock>();
@@ -80,6 +80,8 @@ public static class ZoneCacheReader
                 if (BuildMesh([tile], materials) is { } pane)
                     result.Add(new ZoneBlock(Mathf.FloorToInt(tile.Positions[0] / meta.CellSize), Mathf.FloorToInt(tile.Positions[2] / meta.CellSize), pane, tile.TriangleCount, false, []));
         foreach (var surfaces in cells) surfaces.RemoveAll(s => Alone(s.MaterialId));
+        // Leaves and bars throw no shadow from a lamp: they would need their pictures for it.
+        walls = new ZoneWalls(cells, id => !Clear(id) && !(id >= 0 && id < cutout.Length && cutout[id]));
         for (int c = 0; c < cells.Length; c++)
         {
             var cell = meta.Cells[c];

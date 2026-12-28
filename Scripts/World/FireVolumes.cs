@@ -378,13 +378,18 @@ internal sealed partial class FireVolumes
         return one;
     }
 
-    internal Node3D Build()
+    /// <param name="walls">What stands in the way of the light.</param>
+    internal Node3D Build(ZoneWalls walls)
     {
         var root = new Node3D { Name = "Fire" };
-        if (Flames.Count + Rings.Count + Lamps.Count == 0) return root;
+        walls.LeaveOut(Flames.Concat(Lamps));
+        var lights = Flames.Count + Rings.Count + Lamps.Count == 0 ? null : new FireLights(Flames, Lamps);
+        // Also without a fire, for what people carry.
+        root.AddChild(new LightShadows(walls, lights));
+        if (lights == null) return root;
         var hot = new Node3D { Name = "Heat" };
         root.AddChild(hot);
-        root.AddChild(new FireLights(Flames, Lamps));
+        root.AddChild(lights);
         if (Flames.Count > 0)
         {
             var mesh = UnitBox(Material("fire"));

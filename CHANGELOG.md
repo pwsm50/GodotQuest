@@ -7,11 +7,16 @@
 - The character sheet has no header, footer or hints anymore. Skills, Loot, Book and Journal are in a row at the top right, beside the X. The city stands below the name, and any empty part moves the window. Delete is right above the inventory slots.
 - Every "are you sure" question has the box "Never ask again". Options, Gameplay lists the questions and turns them on again. Deleting a character still needs its name. See [questions](docs/reference/questions.md).
 
+## Unreleased — Shadows from fires and lamps
+
+- Fires, lamps, torches and lightstones can throw shadows, also those of other players. Only the nearest few do, and they fade in and out.
+- Escape, Settings, Graphics, Light Shadows sets how many. It is off at first.
+- See [fire and light](docs/reference/fire.md#shadows).
+
 ## Unreleased — Hide your helmet
 
-- Right-click the head slot in the character window to hide or show your helmet, for yourself and for everybody else. A small light in the corner of the slot is lit while helmets show.
+- Click the small light beside the head slot in the character window to hide or show your helmet, for yourself and for everybody else. It is lit while helmets show.
 - The helmet stays on with all it gives. Each character keeps the choice, on servers too, and their corpse follows it.
-- A helmet with a spell of its own is now used from a hotbar, because its right-click hides it.
 
 ## Unreleased — Faces on the create screen
 

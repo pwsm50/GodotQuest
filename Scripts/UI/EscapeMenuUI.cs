@@ -49,6 +49,7 @@ public partial class EscapeMenuUI : CanvasLayer
     private HSlider _renderScaleSlider = null!;
     private HSlider _fovSlider = null!;
     private HSlider _viewDistanceSlider = null!;
+    private HSlider _lightShadowsSlider = null!;
     private HSlider _uiScaleSlider = null!;
     private HSlider _maxFpsSlider = null!;
     private HSlider _masterVolumeSlider = null!;
@@ -487,7 +488,7 @@ public partial class EscapeMenuUI : CanvasLayer
         };
         tab.AddChild(_vsyncToggle);
 
-        _shadowsToggle = MakeCheckButton("Shadows", "Directional sun shadows.");
+        _shadowsToggle = MakeCheckButton("Shadows", "Shadows of the sun and the moon.");
         _shadowsToggle.Toggled += on =>
         {
             if (_syncing) return;
@@ -495,6 +496,9 @@ public partial class EscapeMenuUI : CanvasLayer
             CommitSettings();
         };
         tab.AddChild(_shadowsToggle);
+
+        _lightShadowsSlider = AddSliderRow(tab, "Light Shadows", "How many fires, lamps, torches and lightstones throw shadows at once, the nearest first. Lower is faster.",
+            0, GameSettings.MaxLightShadows, 1, v => v < 1 ? "Off" : $"{v:0}", v => { _settings.LightShadows = (int)Math.Round(v); CommitSettings(); }, out _);
 
         _renderScaleSlider = AddSliderRow(tab, "Render Scale", "3D resolution scale. Lower is faster; higher is sharper.",
             50, 200, 5, v => $"{v:0}%", v => { _settings.RenderScalePercent = (int)Math.Round(v); CommitSettings(); }, out _);
@@ -889,6 +893,7 @@ public partial class EscapeMenuUI : CanvasLayer
         _showFpsToggle.ButtonPressed = _settings.ShowFps;
         _renderScaleSlider.Value = _settings.RenderScalePercent;
         _fovSlider.Value = _settings.FovDegrees;
+        _lightShadowsSlider.Value = _settings.LightShadows;
         _viewDistanceSlider.Value = _settings.ViewDistanceMeters;
         _uiScaleSlider.Value = _settings.UiScalePercent;
         _maxFpsSlider.Value = _settings.MaxFps;
