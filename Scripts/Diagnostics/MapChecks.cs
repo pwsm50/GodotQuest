@@ -332,6 +332,7 @@ internal static class MapChecks
         }
         await capture($"play-{who}-mini-after", .1);
 
+        Check(mini.View.MarksFill && big.View.MarksFill, "the marks are as large as their map, so they stay at the edge of the screen");
         float start = mini.View.Zoom;
         int steps = 0;
         for (; !mini.ZoomOut.Disabled && steps < 20; steps++) await Click(mini.ZoomOut.GetGlobalRect().GetCenter());

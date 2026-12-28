@@ -1,5 +1,9 @@
 # EverQuest changelog
 
+## Unreleased — Creatures on the mini map no longer flicker
+
+- With the mini map at the top edge of the screen, everything marked on it flickered while you ran south, and at the left edge while you ran east. The full map could lose its marks when part of it was off the screen.
+
 ## Unreleased — Bestiary
 
 - Press **Y** for a book of every creature in every zone, open from the start. Search by name or by what they drop and sell, and filter by zone, expansion, kind, class and level.
