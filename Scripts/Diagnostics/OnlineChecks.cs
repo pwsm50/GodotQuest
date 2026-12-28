@@ -279,6 +279,12 @@ internal static class OnlineChecks
                 await Pets(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until, Wait, Picture);
                 return failures == 0;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "swing")
+            {
+                await Until(() => game.HasCreatures, "the server's creatures", 30);
+                Check(await MeleeChecks.FirstSwings(game, app.World!), "auto attack reaches the server's creatures as in a private world");
+                return failures == 0;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "fight")
             {
                 await SharedCreatures(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until, Wait, Picture);
@@ -389,6 +395,11 @@ internal static class OnlineChecks
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "rowing")
             {
                 await BoatChecks.OnlineSmall(app, friend, guest.Id, look, Check, Until, Wait);
+                return failures == 0;
+            }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "gait")
+            {
+                await GaitChecks.Online(game, app.World, Check);
                 return failures == 0;
             }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "helmet")
