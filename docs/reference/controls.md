@@ -18,6 +18,17 @@ For new code:
 - An entry marked `Alone` does not react while Ctrl or Alt is down. The others do, because Ctrl and Shift are held to strafe and walk.
 - Do not rename an action. Its name is in the saved settings.
 
+## Cooldowns on the hotbar
+
+A spell, song, skill, discipline or bought ability that has to wait is covered by a shade. The shade draws back from the bottom to the top with a hard edge, and the time left stands in the top left corner as minutes and seconds, 144:00 for the longest. The bottom right corner belongs to the number on a stack.
+
+- Abilities that share a timer, such as all disciplines, show the same wait. It is the length of the one that was used.
+- A picture that is dark all over and has no time is something else: an ability the character does not know, an item that is used up, or an order without a pet.
+- Items have no wait of their own in the game, so they never show one.
+- Each player's game counts its own waits, on a server too. `CharacterSave.CooldownLengths` keeps how long each was, next to what is left. In a save from before, a running wait begins with a full shade.
+- Code: `Scripts/UI/CooldownShade.cs`, `CombatEngine.GetCooldownShare`. Start a wait only through `CombatEngine.BeginCooldown`.
+- Test: `CAMP_CHECK_INVENTORY_ONLY=1` with `--self-test`, `CAMP_CHECK_ONLINE_ONLY=waits` on a server.
+
 ## Turn radius
 
 Escape, Controls, Turn Radius: how wide a circle the turn keys make while running, from 1 to 100. The start is 11. Code: `PlayerController.TurnRadiusMeters` and `TurnRate`.

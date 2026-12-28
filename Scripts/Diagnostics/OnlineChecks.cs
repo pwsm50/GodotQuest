@@ -247,6 +247,20 @@ internal static class OnlineChecks
                 Check(true, "after a lost connection the waypoint and the wisp are back");
                 return failures == 0;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "waits")
+            {
+                await HotbarWaitChecks.Run(game, Check, name => Picture(name, .2));
+                // The server keeps the wait with the character.
+                game.ActionBar.SlotButtonForTest(0).EmitSignal(BaseButton.SignalName.Pressed);
+                await Wait(8);
+                float share = game.Combat.GetCooldownShare(HotbarWaitChecks.Stance);
+                var old = app.World;
+                app.Online!.CutForTest();
+                await Until(() => app.World != old && app.World?.Gameplay != null && !app.Entering, "the way back", 60);
+                float after = app.World!.Gameplay!.Combat.GetCooldownShare(HotbarWaitChecks.Stance);
+                Check(share is > .5f and < .95f && after > .05f && after <= share + .02f, $"after a lost connection the wait goes on ({share:P0}, then {after:P0})");
+                return failures == 0;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "experience")
             {
                 Check(await ExperienceChecks.Run(game, app.World.Hud.Experience, name => Picture(name, .4)), "the experience bar works on a server");

@@ -6,6 +6,10 @@
 - Each zone is prepared again the first time you enter it, which makes that one loading screen longer.
 - See [the extractor](docs/reference/eq-extractor.md#objects-placed-twice).
 
+## Unreleased — Cooldowns on the hotbar
+
+- What has to wait on a hotbar is dark, and lights up from the bottom to the top with a hard edge until it can be used again. Small digits in the top left corner tell the minutes and seconds.
+- See [cooldowns](docs/reference/controls.md#cooldowns-on-the-hotbar).
 
 ## Unreleased — Loot window by item
 
@@ -18,7 +22,9 @@
 
 - Walk or swim into a ladder and keep going to climb it, move back to climb down, and jump to let go. At the top you step off by yourself. This works for all 118 upright ladders in 30 zones, among them the ones out of Crushbone's moat.
 - Other players on a server see you climb.
+- Pets and creatures with hands follow you up. `Climbers.json` lists who climbs.
 - See [ladders](docs/reference/ladders.md).
+
 ## Unreleased — No more stripes on the ground
 
 - Open ground no longer shows faint, evenly spaced stripes under the sun or moon. They were the ground's own shadow on itself, in every outdoor zone.
@@ -30,6 +36,7 @@
 - Everybody sees them: on you, on the character sheet, and on other players.
 - Other players' torches and burning weapons show their flames, which were missing.
 - See [epic weapons](docs/reference/epic-weapons.md).
+
 ## Unreleased — Windows close when you walk away
 
 - Conversations, shops, banks and guild master lessons close by themselves once you are 15 m from the one you are dealing with, up and down included. What you carry on the pointer goes back to its place.
@@ -49,6 +56,7 @@
 - Spells, songs and abilities that strike everything around their caster send out a ring of glowing motes. It flows over the ground and has faded out where the reach ends.
 - Songs show it in full once, then faintly each time they repeat. Creatures, test players and other players on a server show it too.
 - Server and players have to update together.
+
 ## Unreleased — Numbers on stacks
 
 - Stacked items show how many there are in their bottom right corner, white on a dark see-through background: in the inventory, bags, bank, trades, worn gear, hotbars, merchants, the Bazaar and on the pointer. One alone shows no number.
@@ -71,12 +79,12 @@
 
 - The higher the level of a summoned pet, the bigger it is: as tall as a gnome at level 1, as a high elf at level 60. Charmed creatures keep their size.
 
-
 ## Unreleased — Combat numbers move fluidly
 
 - Numbers and words over heads are tossed up on a soft spring: they swell, swing a little past their place, settle and slip away, instead of rising at one speed.
 - When hits come fast, older numbers glide up out of the way of new ones.
 - See [combat](docs/reference/combat-movement.md#numbers-over-heads).
+
 ## Unreleased — Casting effects last as long as the spell
 
 - The effects of a spell or song keep playing until it is cast or interrupted, instead of once at the start. They follow the caster.
@@ -113,6 +121,7 @@
 - P, or Items in the pet window, shows the eight things your pet can carry. Drop an item there to give it away for good.
 - A pet no longer takes a bag, which used to lose what was in it.
 - See [pets](docs/reference/pets.md#in-a-fight).
+
 ## Unreleased — Drop and delete items
 
 - Pick up an item and click the ground, or drag it out of the window, to drop it. Anybody can pick it up, and after 30 minutes it is gone.
@@ -277,7 +286,6 @@
 - The tooltips on the hotbar and in the spell book say what a spell needs.
 - A fizzle or a broken cast costs nothing. Test players need none.
 - See [item rules](docs/reference/item-rules.md#reagents).
-
 
 ## Unreleased — Creatures find their way
 
