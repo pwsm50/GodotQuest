@@ -93,6 +93,11 @@ public sealed class CharacterSave
     public Dictionary<string,int> Skills { get; set; } = new();
     /// <summary>Skills set with the debug buttons, for this class only. Missing in older saves.</summary>
     public Dictionary<string,int>? DebugSkills { get; set; }
+    /// <summary>Lessons still to be had from guild masters, and the highest level that gave any. Missing in saves from before there was training.</summary>
+    public int? PracticePoints { get; set; }
+    public int? PracticedLevel { get; set; }
+    /// <summary>Skill in each language, by EverQuest's numbers. Missing in older saves.</summary>
+    public Dictionary<int,int>? Languages { get; set; }
     public Dictionary<string,string> Abilities { get; set; } = new();
     public string[] Bag { get; set; } = [];
     public Inventory? Pack {get;set;}
@@ -128,6 +133,17 @@ public sealed class CharacterSave
     /// <summary>A pet that was sent away for a while. Missing in older saves.</summary>
     public PetState? Suspended { get; set; }
 
+    /// <summary>What the character has learned.</summary>
+    internal void CaptureLearned(CharacterState c)
+    {
+        Level = c.Level;
+        Skills = c.OwnSkills();
+        DebugSkills = c.DebugSkills.Count > 0 ? new(c.DebugSkills) : null;
+        if (c.LearnsByDoing) (PracticePoints, PracticedLevel) = (c.PracticePoints, c.PracticedLevel);
+        Languages = new(c.Tongues);
+        Abilities = new(c.KnownAbilitySources);
+    }
+
     public void Capture(WorldSession world)
     {
         var game = world.Gameplay!;
@@ -145,7 +161,7 @@ public sealed class CharacterSave
             Location = [p.X, p.Y, p.Z, player.FacingYaw];
         }
         if (!c.IsAlive) Location = [];
-        Level = c.Level;
+        CaptureLearned(c);
         Xp = c.Experience;
         XpDebt = c.ExperienceDebt;
         Hp = c.Hp;
@@ -155,7 +171,7 @@ public sealed class CharacterSave
         (Food, Drink) = (c.Appetite.Food, c.Appetite.Drink);
         Effects = c.IsAlive ? c.ActiveEffects.Select(e=>e.Clone()).ToArray() : [];
         EffectTimer = c.EffectTimer;
-        Pet = game.Combat.Pet is { IsAlive:true } pet ? pet : null;
+        Pet = game.Combat.KeptPet is { IsAlive:true } pet ? pet : null;
         Cooldowns = game.Combat.SnapshotCooldowns();
         CooldownsAt = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
         Alternate = c.Alternate.Snapshot();
@@ -170,9 +186,6 @@ public sealed class CharacterSave
         Gear = new(c.EquippedItemIds);
         GearCounts = new(c.EquippedCounts);
         GearUsed = new(c.SpentCharges);
-        Skills = c.OwnSkills();
-        DebugSkills = c.DebugSkills.Count > 0 ? new(c.DebugSkills) : null;
-        Abilities = new(c.KnownAbilitySources);
         Factions = game.Factions.Snapshot();
         QuestRecord = game.QuestRecord;
         Hotbars = game.ActionBar.Snapshot();

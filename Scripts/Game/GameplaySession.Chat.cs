@@ -221,6 +221,7 @@ public partial class GameplaySession
                     }
                     else Info("No available assist target.");
                     break;
+                case "/pet": PetOrders(arg); break;
                 case "/attack": case "/autoattack":
                     if (arg.Length>0 && arg.ToLowerInvariant() is not ("on" or "off")) Info("Usage: /attack [on|off]");
                     else if (arg.Length==0 || Combat.IsAutoAttacking!=arg.Equals("on",StringComparison.OrdinalIgnoreCase)) ToggleAutoAttack();
@@ -245,6 +246,7 @@ public partial class GameplaySession
                 case "/inventory": Sheet.Toggle(); break;
                 case "/map": _world.Hud.ToggleWorldMap(); break;
                 case "/journal": Journal.Toggle(); break;
+                case "/skills": Skills.Toggle(); break;
                 case "/aa": case "/alternateadv": Alternate.Toggle(); break;
                 case "/flags": ShowFlags(arg); break;
                 case "/loc": case "/location":
@@ -278,9 +280,10 @@ public partial class GameplaySession
                     Info("/guild opens your guild · /guildlist · /guildevents · /guildrank name rank · /guildcreate · /guildinvite · /guildremove · /guildleave · /guildpromote · /guilddemote · /guildleader · /guildmotd · /guildstatus · /guilddelete · on a server");
                     Info("/newchat [name] · /renamechat name · /clear view · Right-click for filters");
                     Info("/say /em /shout /ooc /auction /g /gu /tell · %t inserts target");
+                    Info("/pet attack, back off, follow, guard, sit, taunt, hold, feign, health, target, leader or get lost");
                     Info("/tar /con /assist /hail /attack /cast /doability /melody /stopsong /sit /stand /duck");
                     Info("/faction lists your standings · /faction Guards of Qeynos looks one up");
-                    Info("/loc /who /time /random /book /inventory /journal /aa /map /camp"); break;
+                    Info("/loc /who /time /random /book /inventory /skills /journal /aa /map /camp"); break;
                 default: if (Emote(cmd[1..])) break; Info("Unknown command. Type /help for commands."); break;
             }
         }

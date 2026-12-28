@@ -1,135 +1,91 @@
-using CampCheck.Game.Combat;
 using CampCheck.Game.Content;
 using CampCheck.Net;
-using CampCheck.UI;
 using CampCheck.World;
 using Godot;
 
 namespace CampCheck;
 
-// The pets of other players. Their owner's game says what the pet is, how it is and whom it fights. Where it walks is worked
-// out here, because a pet has no place of its own yet. docs/reference/online.md.
+// The pets of other players. Their owner's game runs them and says what they are, how they are and where. A creature that
+// somebody holds by a charm is not among them, because the server shows it like any other. docs/reference/pets.md
 public partial class GameplaySession
 {
-    private const float PetSideMeters = 2f, PetLostMeters = 45f;
     private const string FarPetPrefix = "farpet_";
 
     private sealed class FarPet(PetLook look, SpawnedNpc actor)
     {
         internal PetLook Look = look;
         internal readonly SpawnedNpc Actor = actor;
-        internal readonly Pursuit Steering = new();
-        internal float SwingIn;
+        internal readonly Track Track = new(actor);
+        /// <summary>This computer's clock minus the owner's, by the quickest message so far.</summary>
+        internal double Ahead = double.MaxValue;
+        internal byte? Swings;
     }
 
-    private readonly Dictionary<ushort, FarPet> _farPets = new();
-    private PetLook? _petTold;
+    private readonly Dictionary<(ushort Owner, byte Slot), FarPet> _farPets = new();
 
     internal IEnumerable<SpawnedNpc> OtherPets => _farPets.Values.Select(p => p.Actor);
+    /// <summary>The player whose pet this is, or 0.</summary>
+    private ushort OwnerOfFar(SpawnedNpc? npc) => npc == null ? (ushort)0 : _farPets.FirstOrDefault(p => p.Value.Actor == npc && p.Key.Slot == MainPet && p.Value.Look.Health > 0).Key.Owner;
 
-    /// <summary>The body for the names that <see cref="PetState.ModelCode"/> has.</summary>
-    internal static (string Model, byte Skin) PetBody(string code) => code switch
-    {
-        "skeleton" => ("ske", 0),
-        "elemental_earth" => ("ele", 0), "elemental_fire" => ("ele", 1), "elemental_water" => ("ele", 2), "elemental_air" => ("ele", 3),
-        "wolf" => ("wol", 0), "animation" => ("ana", 0), "" => ("ele", 0), _ => (code, 0),
-    };
-
-    private static PetLook PetNow(CombatEngine owner)
-    {
-        if (owner.Pet is not { IsAlive: true } pet || !owner.Player.IsAlive) return PetLook.None;
-        var (model, skin) = PetBody(pet.ModelCode);
-        return new PetLook(pet.Name, model, skin, (byte)Math.Clamp(pet.Level, 1, 255), (byte)Math.Clamp(100 * pet.Hp / Math.Max(1, pet.MaxHp), 1, 100),
-            pet.Target is { IsAlive: true } target ? target.DefId : "");
-    }
-
-    /// <param name="bot">The test player whose pet it is, or 0 for the player.</param>
-    /// <returns>What the server knows now, if that is new.</returns>
-    private PetLook? TellPet(ushort bot, CombatEngine owner, PetLook? told)
-    {
-        var now = PetNow(owner);
-        if (now == (told ?? PetLook.None)) return null;
-        TellFor(bot, Msg.Pet, now.Write);
-        return now;
-    }
-
-    private void ShowPet(ushort owner, PetLook look)
+    private void ShowPet(ushort owner, byte slot, PetLook look)
     {
         if (!_peers.TryGetValue(owner, out var peer)) return;
-        _farPets.TryGetValue(owner, out var known);
-        if (known != null && look with { Health = known.Look.Health, Target = known.Look.Target } != known.Look)
+        var key = (owner, slot);
+        _farPets.TryGetValue(key, out var known);
+        if (known != null && look with { Health = known.Look.Health, Sits = known.Look.Sits } != known.Look)
         {
-            DropPet(owner);
+            DropPet(key);
             known = null;
         }
-        if (look.Name == "") return;
+        if (look.Name == "" || look.Creature != 0) return;
         if (known == null)
         {
-            var actor = new SpawnedNpc
-            {
-                Def = new NpcDef
-                {
-                    Id = FarPetPrefix + owner, Name = look.Name, Kind = NpcKind.Npc, ModelCode = look.Model, Level = look.Level, MaxHp = 100,
-                    HeightFeet = EqRaceHeights.HeightMetersForRace(look.Model, look.Name) / .3048f, Look = (look.Skin, 0),
-                },
-                CurrentHp = look.Health, IsPlayer = true, Title = $"{peer.Look.Name}'s pet",
-            };
-            _farPets[owner] = known = new FarPet(look, actor);
-            Place(actor, OnGround(PetPost(peer)));
+            if (look.Health == 0) return;
+            var actor = MakePetBody($"{FarPetPrefix}{owner}_{slot}_{++_petsMade}", look.Name, look.Model, look.Skin, look.Level, 100, look.Height, peer.Look.Name);
+            _farPets[key] = known = new FarPet(look, actor);
+            Place(actor, OnGround(PetPost(At(peer.Actor), peer.Actor.Yaw, slot)));
             Actors.SpawnActor(actor);
         }
         known.Look = look;
         known.Actor.CurrentHp = look.Health;
-        if (Target == known.Actor) UpdateTargetFrame();
+        known.Actor.Pose = look.Health == 0 ? AvatarAnimState.Death : look.Sits ? AvatarAnimState.Sit : null;
+        if (Target != known.Actor) return;
+        if (look.Health == 0) SelectTarget(null);
+        else UpdateTargetFrame();
     }
 
-    private void DropPet(ushort owner)
+    private void DropPets(ushort owner)
     {
-        if (!_farPets.Remove(owner, out var pet)) return;
+        foreach (var key in _farPets.Keys.Where(k => k.Owner == owner).ToList()) DropPet(key);
+    }
+
+    private void DropPet((ushort, byte) key)
+    {
+        if (!_farPets.Remove(key, out var pet)) return;
         if (Target == pet.Actor) SelectTarget(null);
         Actors.RemoveTestPlayer(pet.Actor.Id);
     }
 
-    /// <summary>Behind their owner, a little to the side.</summary>
-    private static Vector3 PetPost(Peer owner)
-        => new Vector3(owner.Actor.WorldX, owner.Actor.WorldY, owner.Actor.WorldZ) - new Vector3(0, 0, PetSideMeters).Rotated(Vector3.Up, owner.Actor.Yaw + .6f);
-
-    private Vector3 OnGround(Vector3 at) => at with { Y = _world.ClosestFloor(at.X, at.Z, at.Y, 6f, at.Y) };
-
-    /// <summary>Where whoever the pet fights is, and how close it has to be, or null when that cannot be seen here.</summary>
-    private (Vector3 At, float Reach)? PetPrey(string target)
+    private void MoveFarPets(ushort owner, uint time, IReadOnlyList<PetMove> moves)
     {
-        if (target == "") return null;
-        if (Online != null && target == PeerPrefix + Online.Id) return (_world.Player!.GlobalPosition, 2f);
-        if (_bots.FirstOrDefault(b => b.Id != 0 && target == PeerPrefix + b.Id) is { } bot) return (At(bot.Actor), 2f);
-        if (_peers.Values.FirstOrDefault(p => p.Actor.Id == target) is { } peer) return (At(peer.Actor), 2f);
-        // In a zone that is not shared, each player has creatures of their own.
-        return IsShared && Content.FindNpc(target) is { IsAlive: true } npc ? (At(npc), BodyRadius(npc.Def) + 1.5f) : null;
+        foreach (var move in moves)
+        {
+            if (!_farPets.TryGetValue((owner, move.Slot), out var pet)) continue;
+            double ahead = Clock - (double)time;
+            bool first = pet.Ahead == double.MaxValue;
+            // The clocks of two computers drift apart, so an old best is slowly given up.
+            pet.Ahead = first ? ahead : Math.Min(ahead, pet.Ahead + .5);
+            var at = new Vector3(move.X, move.Y, move.Z);
+            if (first) Place(pet.Actor, at);
+            AddSpot(pet.Track, new Spot(time, at, move.Yaw, move.Swims));
+            if (pet.Swings is { } before && before != move.Swings) Actors.PlayOneShot(pet.Actor.Id, AvatarAnimState.Attack);
+            pet.Swings = move.Swings;
+        }
     }
 
-    private void TickFarPets(float dt)
+    private void TickFarPets()
     {
-        foreach (var (owner, pet) in _farPets)
-        {
-            if (!_peers.TryGetValue(owner, out var peer)) continue;
-            var actor = pet.Actor;
-            var post = PetPost(peer);
-            var prey = PetPrey(pet.Look.Target);
-            var (goal, reach) = prey ?? (post, 1.2f);
-            float away = At(actor).DistanceTo(goal);
-            if (At(actor).DistanceTo(post) > PetLostMeters && away > PetLostMeters)
-            {
-                Place(actor, OnGround(post));
-                pet.Steering.Holding = false;
-                continue;
-            }
-            // It keeps up with an owner who runs faster than any creature.
-            Chase(actor, pet.Steering, goal, reach, ChaseSpeed * (away > 8f ? 1.7f : 1f), dt, followTrail: false);
-            if (prey == null || away > reach + .5f) { pet.SwingIn = .4f; continue; }
-            if ((pet.SwingIn -= dt) > 0f) continue;
-            // Its real blows are the owner's. These only show that it fights.
-            pet.SwingIn = 2.5f;
-            Actors.PlayOneShot(actor.Id, AvatarAnimState.Attack);
-        }
+        foreach (var pet in _farPets.Values)
+            if (pet.Ahead != double.MaxValue && pet.Look.Health > 0) Follow(pet.Track, Clock - pet.Ahead - CreatureDelay * 1000);
     }
 }

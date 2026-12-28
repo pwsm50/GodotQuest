@@ -60,12 +60,13 @@ internal sealed partial class GameServer
     {
         switch (kind)
         {
-            case Msg.Hit or Msg.Anger or Msg.Taunt or Msg.Forget or Msg.Enchant or Msg.Dispel or Msg.Heal or Msg.Standing or Msg.Swing or Msg.CastPhase or Msg.CallPet or Msg.Banish or Msg.Evade:
+            case Msg.Hit or Msg.Anger or Msg.Taunt or Msg.Forget or Msg.Enchant or Msg.Dispel or Msg.Heal or Msg.Standing or Msg.Swing or Msg.CastPhase or Msg.CallPet or Msg.Banish or Msg.Evade or Msg.Wound or Msg.Uncharm:
                 if (_zones.TryGetValue(bot.Zone, out var zone)) zone.Handle(bot.Id, kind, r);
                 break;
             case Msg.PartyAsk or Msg.PartyVitals or Msg.Aid: HandleParty(bot, kind, r); break;
             case Msg.Gesture: ShowGesture(bot, r.ReadByte()); break;
-            case Msg.Pet: ShowPet(bot, PetLook.Read(r)); break;
+            case Msg.Pet: ShowPet(bot, r.ReadByte(), PetLook.Read(r)); break;
+            case Msg.PetMoves: MovePets(bot, r); break;
             default: throw new InvalidDataException($"A test player cannot do {(byte)kind}.");
         }
     }

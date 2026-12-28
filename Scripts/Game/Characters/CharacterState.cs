@@ -331,13 +331,16 @@ public sealed class CharacterState
     internal Dictionary<string, int> OwnSkills()
     {
         var own = new Dictionary<string, int>(_skills);
-        foreach (var (id, value) in _ownSkills) own[id] = value;
+        foreach (var (id, value) in _ownSkills)
+            if (value < 0) own.Remove(id);
+            else own[id] = value;
         return own;
     }
 
     internal void SetDebugSkill(string skillId, int value)
     {
-        _ownSkills.TryAdd(skillId, GetSkill(skillId));
+        // Below zero for a skill that was never learned.
+        _ownSkills.TryAdd(skillId, _skills.GetValueOrDefault(skillId, LearnsByDoing ? -1 : 0));
         SetSkill(skillId, value);
         _debugSkills[skillId] = GetSkill(skillId);
     }
@@ -347,7 +350,8 @@ public sealed class CharacterState
     {
         foreach (string id in _ownSkills.Keys.Where(k => only == null || k.Equals(only, StringComparison.OrdinalIgnoreCase)).ToArray())
         {
-            _skills[id] = _ownSkills[id];
+            if (_ownSkills[id] < 0) _skills.Remove(id);
+            else _skills[id] = _ownSkills[id];
             _ownSkills.Remove(id);
             _debugSkills.Remove(id);
         }
@@ -461,6 +465,13 @@ public sealed class CharacterState
         {
             _knownAbilities.Add(id);
             _abilitySources[id] = source;
+        }
+        RestoreLanguages(save.Languages);
+        if (LearnsByDoing)
+        {
+            if (save.PracticePoints is { } points) (PracticePoints, PracticedLevel) = (Math.Max(0, points), save.PracticedLevel ?? Level);
+            else Training.KeepOldWays(this);
+            Training.Begin(this);
         }
         Alternate.Restore(save.Alternate);
         _activeQuests.UnionWith(save.Quests.Keys);
@@ -1292,6 +1303,36 @@ public sealed class CharacterState
         NotifyChanged();
         return true;
     }
+
+    /// <summary>
+    /// The player's own character: it starts with little skill, gets better by using it or by training, and scribes its spells.
+    /// Test players, and characters in the checks, come with everything of their level.
+    /// </summary>
+    internal bool LearnsByDoing { get; init; }
+    /// <summary>Lessons still to be had from guild masters.</summary>
+    internal int PracticePoints { get; set; }
+    /// <summary>The highest level that has given practice points.</summary>
+    internal int PracticedLevel { get; set; }
+
+    private Dictionary<int, int>? _languages;
+    /// <summary>How well the character speaks each language it has heard of, up to 100.</summary>
+    internal IReadOnlyDictionary<int, int> Tongues => _languages ??= Languages.Native(Race, Class);
+    internal int Speaks(int language) => Tongues.GetValueOrDefault(language);
+    internal void SetLanguage(int language, int skill)
+    {
+        _ = Tongues;
+        if (Languages.Exists(language)) _languages![language] = Math.Clamp(skill, 0, Languages.Fluent);
+    }
+
+    /// <summary>What was learned, on top of what the race speaks anyway.</summary>
+    private void RestoreLanguages(Dictionary<int, int>? saved)
+    {
+        _languages = null;
+        foreach (var (language, skill) in saved ?? []) SetLanguage(language, Math.Max(skill, Speaks(language)));
+    }
+
+    /// <summary>Whether the skill was learned, even if it still stands at zero.</summary>
+    public bool KnowsSkill(string skillId) => LearnsByDoing ? _skills.ContainsKey(skillId) : GetSkill(skillId) > 0;
 
     public int GetSkill(string skillId)
         => !string.IsNullOrWhiteSpace(skillId) && _skills.TryGetValue(skillId.Trim(), out int value) ? value : 0;

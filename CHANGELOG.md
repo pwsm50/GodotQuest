@@ -5,6 +5,15 @@
 - Bodies that the game had saved before December 21, 2026, at 21:21 Eastern, such as the human male, did not show armor. The game makes them anew when it first needs them.
 - Summoning test players without ground nearby no longer uses up their places on a server.
 
+## Unreleased — Pets with bodies and orders
+
+- Pets walk beside you, run to their foe, are struck and die. Creatures go for the pet or for you, whichever they hate more.
+- A pet window with a button for every order, and `/pet` in chat and macros.
+- Charmed creatures fight for you, and turn on you when the charm breaks.
+- Click a pet with an item to give it a weapon. Helpful spells reach pets, also those of friends.
+- Everybody on a server sees all pets move and fight. Server and players have to update together.
+- See [pets](docs/reference/pets.md).
+
 ## Unreleased — Night vision and missing visuals
 
 - Races see differently in the dark. Dark elves see best, with a purple tint. Most others have infravision, slightly red. Humans, barbarians and erudites see the night as it was. Spells, items and illusions give sight too.
@@ -13,6 +22,13 @@
 - Lamps without a flame shine.
 - Buttons click.
 - The 18 skills without an icon have one, and so do Slam, Intimidation, Dragon Punch, Ranged Attack, resurrection, Bind Affinity and 50 travel spells.
+
+## Unreleased — Merchants keep what you sell
+
+- What you sell to a merchant stands on their shelf until somebody buys it. On a server everyone shares the shelves.
+- A few goods run out, such as 20 peridots at one jeweller, and come back after 72 minutes.
+- Server and players have to update together.
+- See [merchants](docs/reference/merchants.md#shelves).
 
 ## Unreleased — Following, sharing, emotes and friends
 
@@ -29,6 +45,7 @@
 - Right-click a trader to see their goods. A step ends the stall.
 - Server and players have to update together.
 - See [the Bazaar](docs/reference/bazaar.md).
+
 ## Unreleased — Reagents
 
 - Spells use up their components: bone chips, malachite, peridots, bat wings and so on. Merchants sell most of them.
