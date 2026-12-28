@@ -1150,7 +1150,27 @@ public partial class GameplaySession : Node
     {
         if (_world.Player is not { } player) return true;
         float dx = npc.WorldX - player.GlobalPosition.X, dz = npc.WorldZ - player.GlobalPosition.Z;
-        return dx * dx + dz * dz <= 14f * 14f;
+        return dx * dx + dz * dz <= 14f * 14f && StaysWith(npc);
+    }
+
+    /// <summary>How far away the player may get from someone before their windows close.</summary>
+    internal const float LeaveMeters = 15f;
+
+    private bool StaysWith(SpawnedNpc npc)
+        => npc.IsAlive && (_world.Player is not { } player || At(npc).DistanceTo(player.GlobalPosition) < LeaveMeters);
+
+    /// <summary>Closes the conversation, shop, bank and lessons of someone the player has walked away from.</summary>
+    private void LeaveBusiness()
+    {
+        bool talks = Content.DialogNpc is { } speaker && !StaysWith(speaker), buys = _shop is { } merchant && !StaysWith(merchant),
+            banks = _banker is { } banker && !StaysWith(banker), learns = _teacher is { } teacher && !StaysWith(teacher);
+        if (!talks && !buys && !banks && !learns) return;
+        // What is on the pointer goes back to its place.
+        Sheet.StopCarrying();
+        if (talks) Content.EndDialog();
+        if (buys) Vendor.Close();
+        if (banks) CloseBank();
+        if (learns) Skills.Close();
     }
 
     /// <summary>Speaks to the target. A creature that knows the words answers; a fighting one does not listen.</summary>
@@ -1252,8 +1272,7 @@ public partial class GameplaySession : Node
             }
             Graves.Tick(step);
             TickSurvival(player, step);
-            TickBank();
-            TickTraining();
+            LeaveBusiness();
             TickExhaustion();
             NoteGround();
             Combat.Tick(step);

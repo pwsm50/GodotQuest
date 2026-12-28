@@ -18,6 +18,7 @@ public sealed class PlayerEquipmentVisuals
     private Node? _weaponAttach;
     private readonly ArmorTextures _armor = new();
     private readonly EqOffHand _offHand = new();
+    private readonly EqFists _fists = new();
     /// <summary>The EverQuest model in the off hand, or "".</summary>
     public string OffHandModel => _offHand.Model;
     /// <summary>The robe and helmet meshes in use, such as "hum_00 hum_03".</summary>
@@ -57,6 +58,7 @@ public sealed class PlayerEquipmentVisuals
         ApplyArmor(character);
         ApplyWeapon(character);
         _offHand.Apply(_player.ModelRoot, character, _assetsRoot);
+        _fists.Apply(_player.ModelRoot, character.GetEquippedItem);
     }
 
     private static Color ParseColor(string? hex, Color fallback)

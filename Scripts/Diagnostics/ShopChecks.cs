@@ -119,6 +119,7 @@ internal static class ShopChecks
         Check(taken[2].Count == 0, "nobody buys from afar");
         friend.Shopped -= Hear;
         pack.Root = whole;
+        await LeaveChecks.Run(game, Check);
         world.Player.TeleportTo(spot);
         walk(spot + new Vector3(3, 0, 0));
     }

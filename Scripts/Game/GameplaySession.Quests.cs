@@ -245,7 +245,8 @@ public partial class GameplaySession
             text = $"{npc.Name} looks at what you carry.";
         }
         Learn(npc, offers, text, hail);
-        if (npc.IsAlive && !Aggressive(npc)) Present(npc, text, hail);
+        // An answer from a server may come after the player has left. It stands in the chat.
+        if (StaysWith(npc) && !Aggressive(npc)) Present(npc, text, hail);
         else Content.EndDialog();
         _hudTimer = 1f;
         return true;
@@ -358,7 +359,7 @@ public partial class GameplaySession
         Journal.Refresh();
         RefreshHudNow();
         WorldChanged?.Invoke();
-        if (npc.IsAlive && !Aggressive(npc) && text.Length > 0) Present(npc, text, fresh: false);
+        if (StaysWith(npc) && !Aggressive(npc) && text.Length > 0) Present(npc, text, fresh: false);
         else Content.EndDialog();
         return taken;
     }

@@ -57,6 +57,8 @@ internal static class BadgeChecks
         Shows(sheet.CellForTest(0), "3", "the smaller stack");
 
         var seller = game.Content.Npcs.First(n => n.IsAlive && n.Def.IsMerchant);
+        var home = game.SpotForTest;
+        game.SpotForTest = new Vector3(seller.WorldX, seller.WorldY + .2f, seller.WorldZ + 2f);
         game.OpenShopForTest(seller);
         game.Vendor.ShowTab(true);
         await frames();
@@ -64,6 +66,7 @@ internal static class BadgeChecks
         Check(numbers.Contains("3") && numbers.Contains("12") && numbers.Contains("7"), $"the merchant's Sell tab shows them ({string.Join(", ", numbers)})");
         await capture("badges_shop");
         game.Vendor.Close();
+        game.SpotForTest = home;
 
         character.SetWornCount(EquipSlot.Ammo, 0);
         bar.Restore(before, []);

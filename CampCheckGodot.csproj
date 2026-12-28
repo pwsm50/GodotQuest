@@ -39,6 +39,7 @@
     <EmbeddedResource Include="Scripts\Game\Content\ZoneLines.json" LogicalName="ZoneLines.json" />
     <EmbeddedResource Include="Scripts\Game\Content\Boats.json" LogicalName="Boats.json" />
     <EmbeddedResource Include="Scripts\Game\Content\WaterGaps.json" LogicalName="WaterGaps.json" />
+    <EmbeddedResource Include="Scripts\Game\Content\Ladders.json" LogicalName="Ladders.json" />
     <EmbeddedResource Include="Scripts\Game\Content\ZoneSkies.json" LogicalName="ZoneSkies.json" />
     <EmbeddedResource Include="Scripts\Net\HostPage.html" LogicalName="HostPage.html" />
     <EmbeddedResource Include="Textures\moon.png" LogicalName="moon.png" />
