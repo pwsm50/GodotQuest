@@ -90,6 +90,7 @@ public partial class GameplaySession
             for (int n = r.ReadUInt16(); n > 0; n--) Doors?.Show(r.ReadInt32(), r.ReadBoolean(), Math.Max(0f, r.ReadFinite()));
             return;
         }
+        if (kind == Msg.Rowed) { HearRowed(r); return; }
         if (kind == Msg.Deed)
         {
             if ((Deed)r.ReadByte() is var deed && Enum.IsDefined(deed)) Receive(deed, r);
@@ -157,6 +158,7 @@ public partial class GameplaySession
             DropQuestCreatures();
         }
         ForgetDropped();
+        ForgetOars();
         Content.IsShared = shared;
         HasCreatures = false;
         _tracks.Clear();

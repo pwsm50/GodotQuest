@@ -31,12 +31,16 @@ public partial class Ferries : Node3D
         ["gns"] = new(["world/ship/Characters/gns.gltf"], 1, [new(30, 20, 36.8f), new(30, -20, 36.8f)], ["gnomarm"], default, "l01", "p01", new(190, 36.8f, 62), new(20, 24, 62)),
         ["launch"] = new(["quarm/timorous/Characters/launch.gltf", "world/l/Characters/erlaunch.gltf"], -1, [new(0, 13, 5), new(0, -13, 5), new(0, 0, 20.2f)], [], default, null, null, new(80, 5, 28), new(9, 6, 44)),
         ["launchm"] = new(["quarm/timorous/Characters/launchm.gltf", "world/l/Characters/launchf.gltf"], -1, [new(-16, 3, 8.1f), new(-16, -3, 8.1f), new(16, 0, 8.1f), new(0, 0, 20.1f)], [], default, null, null, new(60, 7.3f, 19), new(5, 5, 34)),
+        // The sides are lower than they look, so that everyone can jump out.
+        ["boat"] = new(["world/boat/Characters/boat.gltf", "world/global/Characters/boat.gltf"], 1, [new(0, 0, .75f), new(-7, 0, .75f), new(6, 0, .75f)], [], new(2.4f, 5f), null, null, new(27, .7f, 5.6f)),
     };
 
     /// <summary>One ship on one of its legs.</summary>
     internal sealed class Ship
     {
         internal required Boat Def { get; init; }
+        /// <summary>Set for a small boat that players steer. It has no route.</summary>
+        internal SmallBoat? Small { get; init; }
         internal required BoatLeg Leg { get; init; }
         internal required BoatRoute Route { get; init; }
         internal required StaticBody3D Body { get; init; }
@@ -91,7 +95,7 @@ public partial class Ferries : Node3D
     private readonly float _scale;
     private double _clock = Sailings.Now;
 
-    internal Ferries(EqZoneMapper mapper, string assetsRoot, string zone, float unitScale)
+    internal Ferries(EqZoneMapper mapper, string assetsRoot, string zone, float unitScale, ZoneRegions? water = null)
     {
         Name = "Ferries";
         ProcessPhysicsPriority = -10;
@@ -101,10 +105,12 @@ public partial class Ferries : Node3D
         foreach (Boat boat in Sailings.All.Where(b => Sailings.Sails(b, zone)))
             foreach (BoatLeg leg in boat.Legs.Where(l => l.Zone == zone))
                 Launch(boat, leg, assetsRoot);
-        foreach (Ship ship in _all) Steer(ship, true);
+        _water = water;
+        LaunchSmall(zone, assetsRoot);
+        foreach (Ship ship in _all.Where(s => s.Small == null)) Steer(ship, true);
     }
 
-    private void Launch(Boat boat, BoatLeg leg, string assetsRoot)
+    private void Launch(Boat boat, BoatLeg leg, string assetsRoot, SmallBoat? small = null)
     {
         Shape shape = Shapes[boat.Model];
         // Not an AnimatableBody3D: that one is a step late, and would push whoever stands on it a second time.
@@ -145,7 +151,7 @@ public partial class Ferries : Node3D
             foreach (string clip in moves.GetAnimationList()) moves.GetAnimation(clip).LoopMode = Animation.LoopModeEnum.Linear;
         _all.Add(new Ship
         {
-            Def = boat, Leg = leg, Route = new BoatRoute(boat, leg), Body = body, Look = look, Hull = hull, Solids = [solid], Moves = moves, Under = shape.Under, Rests = shape.Rests, Size = shape.Size * _scale, Plank = shape.Plank * _scale,
+            Small = small, Def = boat, Leg = leg, Route = new BoatRoute(boat, leg), Body = body, Look = look, Hull = hull, Solids = [solid], Moves = moves, Under = shape.Under, Rests = shape.Rests, Size = shape.Size * _scale, Plank = shape.Plank * _scale,
             // In front of the bow is +x here, whatever the model says.
             Spots = shape.Spots.Select(s => new Vector3(s.X, s.Z, s.Y) * _scale).ToArray(),
         });
@@ -207,7 +213,10 @@ public partial class Ferries : Node3D
         _clock += delta;
         double late = Sailings.Now - _clock;
         _clock += Math.Abs(late) > SnapSeconds ? late : late * Math.Min(1, delta);
-        foreach (Ship ship in _all) Steer(ship, false);
+        _steps++;
+        foreach (Ship ship in _all)
+            if (ship.Small == null) Steer(ship, false);
+            else Row(ship, (float)delta);
         foreach (Ship ship in _all) ShowPlank(ship);
         Sailed?.Invoke();
     }
@@ -307,7 +316,7 @@ public partial class Ferries : Node3D
     internal void Settle()
     {
         _clock = Sailings.Now;
-        foreach (Ship ship in _all) Steer(ship, true);
+        foreach (Ship ship in _all.Where(s => s.Small == null)) Steer(ship, true);
     }
 
     private void Steer(Ship ship, bool jump)

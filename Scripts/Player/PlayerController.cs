@@ -616,7 +616,7 @@ public partial class PlayerController : CharacterBody3D
             if (_camera.MouseRun)
             {
                 forwardInput=1;
-                SetFacingYaw(_camera.Yaw+MathF.PI);
+                if (Bow == null) SetFacingYaw(_camera.Yaw+MathF.PI);
             }
             float ad = 0f;
             if (KeyBindings.Held(GameAction.TurnRight)) ad += 1f;
@@ -640,7 +640,7 @@ public partial class PlayerController : CharacterBody3D
             turnInput = 0f;
             Autorun = false;
         }
-        var follows = GoesOn && !_dead && !_sitting && !_lying ? Following : null;
+        var follows = GoesOn && !_dead && !_sitting && !_lying && Bow == null ? Following : null;
         if (follows is { } step)
         {
             moveInput = Vector2.Zero;
@@ -649,6 +649,14 @@ public partial class PlayerController : CharacterBody3D
             jumpHeld = step.Rise > 0 && (_swimming || Flying);
         }
         else if (Autorun && GoesOn && !_testInput && moveInput.Y == 0f) moveInput.Y = 1f;
+        if (Bow is { } bow)
+        {
+            float turn = !_testInput && _camera.MouseRun && moveInput.Y > 0f ? YawDelta(bow, _camera.Yaw + MathF.PI) * 2f : turnInput - moveInput.X;
+            Helm = new Vector2(Math.Clamp(turn, -1f, 1f), Math.Clamp(moveInput.Y, -1f, 1f));
+            moveInput = Vector2.Zero;
+            turnInput = 0f;
+            FacingYaw = bow;
+        }
 
         Vector3 wishDir;
         if (legacyCameraRelative)
@@ -915,6 +923,11 @@ public partial class PlayerController : CharacterBody3D
     private Vector3? _carriedFrom;
     /// <summary>On the deck of a ship. Nobody is brought back to a place that has sailed away.</summary>
     internal bool IsAboard { get; set; }
+
+    /// <summary>Where the bow of the small boat points that they steer, or null. The movement keys then move the boat.</summary>
+    internal float? Bow { get; set; }
+    /// <summary>How they steer it: left turns are positive, and ahead.</summary>
+    internal Vector2 Helm { get; private set; }
 
     /// <summary>Moves along with what they stand on, before their own step.</summary>
     internal void Carry(Transform3D from, Transform3D to)
@@ -1395,7 +1408,7 @@ public partial class PlayerController : CharacterBody3D
     /// <summary>Turn the character (and its model) by a yaw delta in radians; used when right-drag turns both camera and character.</summary>
     public void AddFacingYaw(float deltaYaw)
     {
-        if (_dead || !InputEnabled || MathF.Abs(deltaYaw) < 1e-6f) return;
+        if (_dead || !InputEnabled || Bow != null || MathF.Abs(deltaYaw) < 1e-6f) return;
         FacingYaw += deltaYaw;
         Aim();
     }
@@ -1403,6 +1416,7 @@ public partial class PlayerController : CharacterBody3D
     /// <summary>Set the facing yaw directly (used by camera-aligned right-drag movement).</summary>
     public void SetFacingYaw(float yaw)
     {
+        if (Bow != null) return;
         FacingYaw = yaw;
         Aim();
     }

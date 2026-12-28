@@ -107,7 +107,7 @@ public partial class GameplaySession
             : player.InOneShot ? AvatarAnimState.Idle : player.CurrentState;
         var move = new PlayerMove(Clock, at.X, at.Y, at.Z, player.BodyYaw, (byte)state, (byte)Math.Clamp(100 * Character.Hp / Math.Max(1, Character.MaxHp), Character.IsAlive ? 1 : 0, 100), Spell: CastIdOf(Combat));
         if (AboardNow is not { } deck) return move;
-        return move with { Boat = NumberOf(Sailings.Find(deck.Boat)!), DeckX = deck.X, DeckY = deck.Y, DeckZ = deck.Z, DeckYaw = deck.Yaw };
+        return move with { Boat = NumberOf(Ferries!.Carrier!), DeckX = deck.X, DeckY = deck.Y, DeckZ = deck.Z, DeckYaw = deck.Yaw };
     }
 
     private void TickOnline(float dt)

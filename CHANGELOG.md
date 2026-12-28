@@ -1,5 +1,10 @@
 # EverQuest changelog
 
+## Unreleased — Small boats to steer
+
+- 30 small boats lie in the Ocean of Tears, Lake Rathetear, the Oasis of Marr, Qeynos Hills, Toxxulia Forest, Dagnor's Cauldron and Erud's Crossing. Click one or press U to get in, then right-click it or press U to take control. The movement keys steer it, and others can ride along, also on a server.
+- See [ships and ferries](docs/reference/boats.md#small-boats-to-steer-yourself). Game and server have to be updated together.
+
 ## Unreleased — Compact tooltips that compare gear
 
 - Items, spells, songs, abilities and buffs share one smaller tooltip, and it says the same on the hotbar, in the spell book, at merchants and everywhere else. Item effects and scrolls also tell what their spell does.

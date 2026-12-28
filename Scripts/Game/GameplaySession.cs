@@ -721,6 +721,7 @@ public partial class GameplaySession : Node
         var npc = Actors.PickVisible(_world.CameraRig.Camera, screenPos, out float reach);
         if (Actors.PickCorpse(_world.CameraRig.Camera, screenPos, reach) is { } body) OpenCorpse(body);
         else if (npc != null) OpenShop(npc);
+        else SteerByClick(screenPos);
     }
 
     private void OpenCorpse(string id)
@@ -1256,7 +1257,7 @@ public partial class GameplaySession : Node
         TickPets(step);
         TickDoors(step);
         TickTraps(step);
-        TickShips();
+        TickShips(step);
         TickOnline(step);
         TickFollowing(step);
         TickSocial(step);

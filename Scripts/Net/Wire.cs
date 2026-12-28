@@ -45,6 +45,8 @@ internal enum Msg : byte
     Split = 190, Inspect, Inspected,
     // The shelves of merchants. The last two come from the server.
     ShopOpen = 200, ShopClose, ShopTake, ShopGive, ShopShelf, ShopTaken,
+    // The small boats that players steer: what a player does with one, and from the server where they are.
+    Row = 210, Rowed,
     // Player killing: whom the player may attack, how a rival is, what one does to another, and the end of one.
     Rivals = 195, RivalState, RivalBlow, RivalFall,
 }
@@ -52,7 +54,7 @@ internal enum Msg : byte
 internal static class Wire
 {
     /// <summary>Raise this whenever a message changes. Game and server have to agree on it.</summary>
-    internal const int Protocol = 38;
+    internal const int Protocol = 39;
     internal const int DefaultPort = 27960;
     internal const uint Magic = 0x43435145;
     /// <summary>The certificate carries this name, whatever the address of the server.</summary>
