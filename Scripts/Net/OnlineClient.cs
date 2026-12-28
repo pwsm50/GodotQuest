@@ -113,7 +113,7 @@ internal sealed partial class OnlineClient : Node
     internal event Action<ushort, uint, IReadOnlyList<PetMove>>? PetsMoved;
     internal event Action<ushort, PlayerMove>? Moved;
     internal event Action<ushort, byte>? Gestured;
-    internal event Action<UI.ChatKind, string, string>? Heard;
+    internal event Action<UI.ChatKind, string, string, Tongue>? Heard;
     internal event Action<IReadOnlyList<(PlayerLook Look, string Zone)>>? Listed;
     internal event Action<string>? SaveRefused;
     /// <summary>Something about the creatures of the zone.</summary>
@@ -322,7 +322,7 @@ internal sealed partial class OnlineClient : Node
                 for (int n = r.ReadByte(); n > 0; n--) Moved?.Invoke(r.ReadUInt16(), PlayerMove.Read(r));
                 break;
             case Msg.Gesture: Gestured?.Invoke(r.ReadUInt16(), r.ReadByte()); break;
-            case Msg.Chat: Heard?.Invoke((UI.ChatKind)r.ReadByte(), r.ReadString(), r.ReadString()); break;
+            case Msg.Chat: Heard?.Invoke((UI.ChatKind)r.ReadByte(), r.ReadString(), r.ReadString(), Tongue.Read(r)); break;
             case Msg.Who:
                 var all = new List<(PlayerLook, string)>();
                 for (int n = r.ReadByte(); n > 0; n--) all.Add((PlayerLook.Read(r), r.ReadString()));
@@ -477,8 +477,21 @@ internal sealed partial class OnlineClient : Node
     internal void Look(PlayerLook look) => Send(Msg.Appeared, look.Write);
     internal void Gesture(byte state) => Send(Msg.Gesture, w => w.Write(state));
     internal void Who() => Send(Msg.Who);
-    internal void Say(UI.ChatKind kind, string to, string text)
-        => Send(Msg.Chat, w => { w.Write((byte)kind); w.Write(to.Length > 60 ? to[..60] : to); w.Write(text.Length > Wire.MaxChat ? text[..Wire.MaxChat] : text); });
+    internal void Say(UI.ChatKind kind, string to, string text, Tongue? tongue = null)
+        => Send(Msg.Chat, w => { w.Write((byte)kind); w.Write(to.Length > 60 ? to[..60] : to); w.Write(text.Length > Wire.MaxChat ? text[..Wire.MaxChat] : text); (tongue ?? Tongue.Common).Write(w); });
+}
+
+/// <summary>The language that something is said in, and how well the speaker knows it. Each listener's own game decides what they make of it.</summary>
+internal readonly record struct Tongue(byte Language, byte Skill)
+{
+    internal static readonly Tongue Common = new(Game.Characters.Languages.Common, Game.Characters.Languages.Fluent);
+    internal void Write(BinaryWriter w) { w.Write(Language); w.Write(Skill); }
+    internal static Tongue Read(BinaryReader r)
+    {
+        byte language = r.ReadByte(), skill = r.ReadByte();
+        if (!Game.Characters.Languages.Exists(language) || skill > Game.Characters.Languages.Fluent) throw new InvalidDataException("There is no such language.");
+        return new(language, skill);
+    }
 }
 
 /// <summary>Something went wrong online. The message is for the player.</summary>

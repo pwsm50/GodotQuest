@@ -64,7 +64,6 @@ Do not "fix" these.
 
 | Gap | State | Size | From | Depends on |
 | --- | --- | --- | --- | --- |
-| **Resurrection sickness.** See [experience and death](reference/experience-and-death.md). | missing | S | Classic | None |
 | **Camping out.** `/camp` is instant. EverQuest made you sit for 30 seconds. | stand-in | S | Classic | None |
 
 ## 4. Creatures and zones
@@ -119,7 +118,6 @@ Done: the headless server, accounts, the server list, shared creatures, doors, c
 | **More than one raid at a time.** | missing | S | None |
 | **Away, looking for group and zone chat.** Friends and ignoring work. | partial | S | None |
 | **Player killing** through the Priest of Discord. Duels work. | missing | M | None |
-| **Languages.** Everyone understands everything. | missing | S | None |
 | **Server list with status**, reconnecting after a drop, ban. | missing | S | None |
 
 ## 9. Later expansions
@@ -151,7 +149,7 @@ Made on 2026-12-27.
 3. **Items with rules.** Items on hotbars, merchants that keep goods, books.
 4. **Living creatures.** Healing after a fight, bard songs, gating and invisibility, riding lifts, scripted battles with everyone taking part.
 5. **Everyday comfort.** The remaining commands, button sounds, server status and reconnecting.
-6. **The rest.** Player killing, languages, several raids, resurrection sickness and the small rows above.
+6. **The rest.** Player killing, several raids and the small rows above.
 
 **Rule for all steps:** follow the rules for new code in [online-play.md](online-play.md), so that a server can run it without a screen.
 

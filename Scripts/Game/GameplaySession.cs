@@ -1223,6 +1223,7 @@ public partial class GameplaySession : Node
             TickSurvival(player, step);
             TickBank();
             TickTraining();
+            TickExhaustion();
             NoteGround();
             Combat.Tick(step);
             WatchPorts();

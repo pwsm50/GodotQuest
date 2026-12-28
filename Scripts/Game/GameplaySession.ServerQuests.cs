@@ -250,6 +250,8 @@ public partial class GameplaySession
         public override int PlayerMaxHp => Asked.MaxHp;
         public override int Companions => Asked.Companions;
         public override EqPlace PlayerPlace => Body is { } b ? ToEq(b.At, 0) : new EqPlace(1e6f, 1e6f, 1e6f, 0);
+        public override int Tongue => Asked.Tongue;
+        public override int Speaks(int language) => Asked.Languages.GetValueOrDefault(language);
         public override int SkillOf(int eqSkill) => Asked.Skills.GetValueOrDefault(eqSkill);
         public override bool Has(int item) => Count(item) > 0;
 

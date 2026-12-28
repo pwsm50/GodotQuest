@@ -36,6 +36,7 @@ Click your corpse from within 7 m to take everything back. `/corpse` drags a cor
 
 - **Bind Affinity:** clerics, druids and shamans from level 14, necromancers, wizards, magicians and enchanters from level 12. It sets where Gate and death lead.
 - **Revive** (cleric 29), **Resuscitate** (39) and **Resurrection** (49) take away none, 50% and 90% of the debt of that death. You come back at the corpse with 25% health and no mana. It works once per corpse, for three hours. A cleric can also cast it on their own nearby corpse after walking back.
+- **Resurrection Effects** follow every resurrection of less than 100% for four minutes: 100 less Strength (50 for ogres, trolls, barbarians and dwarves), 50 less Wisdom and Intelligence, attacks 5% slower. Nothing dispels them. Source: EQMacEmu, `client_process.cpp`.
 - **A cleric test player in your group** raises you when the fight is over and they have the mana. They save it for this and do not buff meanwhile. You wait up to two minutes. `/release` goes home at once.
 
 ## Choices made by Claude
@@ -55,7 +56,6 @@ Click your corpse from within 7 m to take everything back. `/corpse` drags a cor
 ## Known gaps
 
 - Summon Corpse is missing.
-- No resurrection sickness beyond the low health and mana.
 - Test players leave no corpse and get up again after the fight.
 
 ## Checks
