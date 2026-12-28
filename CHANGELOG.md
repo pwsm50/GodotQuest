@@ -4,7 +4,9 @@
 
 - Walk or swim into a ladder and keep going to climb it, move back to climb down, and jump to let go. At the top you step off by yourself. This works for all 118 upright ladders in 30 zones, among them the ones out of Crushbone's moat.
 - Other players on a server see you climb.
+- Pets and creatures with hands follow you up. `Climbers.json` lists who climbs.
 - See [ladders](docs/reference/ladders.md).
+
 ## Unreleased — No more stripes on the ground
 
 - Open ground no longer shows faint, evenly spaced stripes under the sun or moon. They were the ground's own shadow on itself, in every outdoor zone.
