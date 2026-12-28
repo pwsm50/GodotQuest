@@ -18,6 +18,7 @@ public partial class GameplaySession
     internal SocialLists Social { get; } = new();
     internal FriendWindow FriendPanel { get; private set; } = null!;
     internal InspectWindow InspectPanel { get; private set; } = null!;
+    internal BookWindow Reading { get; private set; } = null!;
     /// <summary>What to do with the next lists of players, in the order they were asked for. Null writes the list to the chat.</summary>
     private readonly Queue<Action<IReadOnlyList<(PlayerLook Look, string Zone)>>?> _whoFor = new();
     private string _toldBy = "";
@@ -34,6 +35,7 @@ public partial class GameplaySession
             Changed = () => WorldChanged?.Invoke(),
         });
         AddChild(InspectPanel = new InspectWindow(Sheet));
+        AddChild(Reading = new BookWindow());
     }
 
     private void ShareSocial(OnlineClient net)

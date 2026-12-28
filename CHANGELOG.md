@@ -8,6 +8,11 @@
 - Server and players have to update together.
 - See [ships and ferries](docs/reference/boats.md).
 
+## Unreleased — Books and notes
+
+- Right-click a book, note or letter to read it, or put it on a hotbar. 87 of the 788 have no known text.
+- See [books](docs/reference/books.md).
+
 ## Unreleased — Reconnecting, bans and several raids
 
 - When the connection to a server breaks off, the game finds its way back by itself. You are where you were, and your group and raid have waited.
