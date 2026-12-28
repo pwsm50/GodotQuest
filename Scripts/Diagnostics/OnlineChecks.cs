@@ -208,6 +208,11 @@ internal static class OnlineChecks
                 await BazaarChecks.Online(app, friend, guest.Id, look, Tell, Check, Until, Wait, Picture);
                 return failures == 0;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "shops")
+            {
+                await ShopChecks.Online(game, app.World, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until);
+                return failures == 0;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "bots")
             {
                 await TestPlayers(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until, Wait, Picture);
@@ -335,6 +340,7 @@ internal static class OnlineChecks
 
             string prey = await SharedCreatures(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until, Wait, Picture);
             await SharedSkills(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until, Wait);
+            if (zone == "gfaydark") await ShopChecks.Online(game, app.World, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until);
             if (zone == "gfaydark") await SharedQuests(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until, Wait);
 
             await Rescues(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until, Wait, Picture);

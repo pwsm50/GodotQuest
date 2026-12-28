@@ -135,7 +135,8 @@ internal static class SurvivalChecks
                 Check(!player.IsUnderWater && game.Combat.Breath == 1f, $"and is back at the surface, {surface - player.GlobalPosition.Y:0.0} m above the feet, breath {game.Combat.Breath:P0}, {Where()}");
                 player.SetTestInput(new Vector2(0, 1));
                 await Wait(3);
-                Check(!player.IsSwimming || !player.IsUnderWater, $"swimming along the surface needs no air, {Where()}, the water there reaches up to {WaterTop():0.0}");
+                // Pools of different heights meet in Ak'Anon, where swimming level leads under the higher one.
+                Check(!player.IsUnderWater || WaterTop() > surface + .5f, $"swimming along the surface needs no air, {Where()}, the water there reaches up to {WaterTop():0.0}");
                 player.SetTestInput(Vector2.Zero);
                 player.TeleportTo(bed + Vector3.Up * MathF.Min(surface - bed.Y + 20f, Roof(bed + Vector3.Up * .3f, 40f) - 2.5f));
                 int hp = c.Hp;

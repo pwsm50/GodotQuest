@@ -245,7 +245,7 @@ internal sealed partial class GameServer : Node
                     foreach (var g in all.Take(255)) { g.Look!.Plain.Write(w); w.Write(g.Zone); }
                 });
                 break;
-            case >= Msg.Hit and <= Msg.Uncharm:
+            case >= Msg.Hit and <= Msg.Uncharm or >= Msg.ShopOpen and <= Msg.ShopGive:
                 if (guest.Look != null && _zones.TryGetValue(guest.Zone, out var zone)) zone.Handle(guest.Id, kind, r);
                 break;
             case Msg.RainEnds:

@@ -23,6 +23,13 @@
 - Buttons click.
 - The 18 skills without an icon have one, and so do Slam, Intimidation, Dragon Punch, Ranged Attack, resurrection, Bind Affinity and 50 travel spells.
 
+## Unreleased — Merchants keep what you sell
+
+- What you sell to a merchant stands on their shelf until somebody buys it. On a server everyone shares the shelves.
+- A few goods run out, such as 20 peridots at one jeweller, and come back after 72 minutes.
+- Server and players have to update together.
+- See [merchants](docs/reference/merchants.md#shelves).
+
 ## Unreleased — Following, sharing, emotes and friends
 
 - Num Lock runs on by itself. `/follow` follows another player or a test player.

@@ -465,6 +465,7 @@ public partial class GameplaySession : Node
             Sheet.UpdateBag();
             WorldChanged?.Invoke();
         };
+        WireShops();
         Vendor.ItemSold += () =>
         {
             Sheet.UpdateBag();
@@ -621,13 +622,9 @@ public partial class GameplaySession : Node
         if (npc.Def.IsBanker && !npc.Def.IsMerchant) { OpenBank(npc); return; }
         if (RefusesTrade(npc)) return;
         string cls = npc.Def.SellsSpells ?? "";
-        var stock = MerchantStock.For(DataZone(npc.Def), npc.Def);
-        // Some goods are only for those who earned their welcome. An Alliance spell or a worn item does not count.
-        if (npc.Def.Creature != null && FactionTable.KeptBack(npc.Def.NpcTypeId) is { } kept && Factions.OwnValue(FactionTable.Primary(npc.Def.FactionGroup)) < FactionTable.Mark)
-        {
-            var held = kept.Select(DroppedItems.FindId).ToHashSet(StringComparer.OrdinalIgnoreCase);
-            if (stock.RemoveAll(o => held.Contains(o.Item.Id)) > 0 && stock.Count == 0) ShowMessage($"{npc.Name} has nothing to sell to you.");
-        }
+        if (Vendor.IsOpen) Vendor.Close();
+        EnterShop(npc);
+        var stock = GoodsOf(npc);
         Vendor.PayCoins = Combat.TrySpendCoins;
         Vendor.OpenShop(cls, npc.Name, stock, MerchantStock.Greed(DataZone(npc.Def), npc.Def), Factions.Con(npc));
         if (Vendor.Items.Count == 0 && stock.Count == 0 && SpellVendorUI.ClassHasVendorScrolls(cls))
