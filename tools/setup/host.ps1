@@ -96,6 +96,8 @@ function Set-Windows([bool]$lid) {
     if ($target -match '[._]console\.exe$') { $target = $target -replace '[._]console\.exe$', '.exe' }
     $path = $target.Replace("'", "''")
     $command = "Get-NetFirewallRule -DisplayName '$rule' -ErrorAction SilentlyContinue | Remove-NetFirewallRule; "
+    # Whoever once pressed Cancel when Windows asked has a rule that blocks, and that one would win.
+    $command += "Get-NetFirewallApplicationFilter -Program '$path' -ErrorAction SilentlyContinue | Get-NetFirewallRule | Remove-NetFirewallRule; "
     $command += "New-NetFirewallRule -DisplayName '$rule' -Direction Inbound -Action Allow -Protocol UDP -Profile Any -Program '$path' | Out-Null; "
     if ($lid) { $command += "powercfg /setacvalueindex scheme_current sub_buttons lidaction 0; powercfg /setactive scheme_current" }
     $encoded = [Convert]::ToBase64String([System.Text.Encoding]::Unicode.GetBytes($command))
