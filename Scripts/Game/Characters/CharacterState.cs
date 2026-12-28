@@ -83,6 +83,8 @@ public sealed class ActiveEffect
     public int HatePct { get; set; }
     /// <summary>Tenths that songs without an instrument gain.</summary>
     public int SingingSkill { get; set; }
+    /// <summary>The screech of an owlbear does nothing.</summary>
+    public bool StopsScreech { get; set; }
     /// <summary>Every weapon counts as magic.</summary>
     public bool HasMagicHands { get; set; }
     /// <summary>Damage the creature does to itself with every hit.</summary>
@@ -186,6 +188,7 @@ public sealed class ActiveEffect
         OnlySlowsFeet = OnlySlowsFeet,
         IsFearless = IsFearless,
         LendsVoice = LendsVoice,
+        StopsScreech = StopsScreech,
         CallsFamiliar = CallsFamiliar,
         Lines = Lines,
     };

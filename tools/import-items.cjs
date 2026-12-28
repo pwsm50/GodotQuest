@@ -65,6 +65,8 @@ if(eqFolder){
 const OTHER_SPELL=new Set([1392]);
 // Pets that the research has only by name and level. Hit points and blows are those of the mage's or enchanter's pet of about that level.
 const PETS={858:['DALSkelGolin25',[60,25,770,1,28,30]],1721:['SumHammer',[127,41,1640,16,56,28]],1722:['SumSword',[127,50,2100,16,56,28]],1936:['SumMageMultiElement',[75,49,3075,16,56,28]]};
+// Where a teleport leads that the client's files do not say. The server's own table does.
+const PLACES={2931:'sseru'};
 const have=json('ItemSpells.json').spells,spells={},pets={},gone=[];
 // The creatures' spells already know the shaman's wolves.
 const mobs=json('MobClasses.json');
@@ -77,7 +79,7 @@ for(const id of [...wanted].sort((a,b)=>a-b)){
   if(have[id]) continue;
   const s=spellSource.get(id),last=old.spells[id];
   const text=OTHER_SPELL.has(id)?{}:eqFolder?texts.get(id)??{}:last??{};
-  const zone=eqFolder?places.get(id)?.zone??'':last?.to?.[0]??'';
+  const zone=PLACES[id]??(eqFolder?places.get(id)?.zone??'':last?.to?.[0]??'');
   Object.assign(s,{name:s.name??'',cast_on_you:text.onYou,cast_on_other:text.onOther,spell_fades:text.fades,teleport_zone:isPetSpell(s)?PETS[id]?.[0]??'':zone});
   if(isPetSpell(s)){ if(PETS[id]) pets[PETS[id][0]]=PETS[id][1]; else gone.push(`${id} ${s.name}`); }
   spells[id]=spellRow(s);

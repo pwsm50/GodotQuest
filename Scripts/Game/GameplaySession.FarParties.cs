@@ -47,6 +47,7 @@ public partial class GameplaySession
     private float _vitalsIn;
     private bool _farOffer;
 
+    internal CharacterState? PersonForTest(string name) => _peers.Where(p => p.Value.Look.Name == name).Select(p => PersonOf(p.Key, p.Value.Look)).FirstOrDefault();
     internal string? WhereForTest(string name) => _elsewhere.FirstOrDefault(e => e.Key.Name == name).Value;
 
     private void ShareParties(OnlineClient net)
@@ -61,7 +62,7 @@ public partial class GameplaySession
         Combat.Sharers = null;
         net.Partied += HearParty;
         TreeExiting += () => net.Partied -= HearParty;
-        _partyUi.Whereabouts = member => _elsewhere.TryGetValue(member, out string? zone) ? ZoneNames.Of(zone) : null;
+        _partyUi.Whereabouts = member => _elsewhere.TryGetValue(member, out string? zone) ? zone == "" ? "Disconnected" : ZoneNames.Of(zone) : null;
     }
 
     private void AskParty(PartyAct act, string name = "", string second = "", int number = 0, ushort bot = 0)

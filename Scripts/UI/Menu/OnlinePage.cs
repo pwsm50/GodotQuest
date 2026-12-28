@@ -31,19 +31,24 @@ internal sealed partial class OnlinePage : Control
 
         var known = KnownServer.Read();
         int y = 140;
-        void Entry(string name, string about, bool here, Action press)
+        Label Entry(string name, string about, bool here, Action press)
         {
             var row = Btn(box, "", 60, y, W - 120, 56, press);
             Txt(row, name, 24, 0, 420, 56, 25, here ? Gold : White, bold: true);
-            Txt(row, here ? about + "   ·   here now" : about, 380, 0, 456, 56, 21, Muted, align: Right);
+            var says = Txt(row, here ? about + "   ·   here now" : about, 380, 0, 456, 56, 21, Muted, align: Right);
             y += 64;
+            return says;
         }
         Entry("This computer", "Your private world", current == null, () => PrivateChosen?.Invoke());
         var handed = HandedServer.Read();
         if (handed != null && known.Any(s => s.Where.Equals(handed.Where, StringComparison.OrdinalIgnoreCase))) handed = null;
         if (handed != null) Entry(handed.Name, "New", false, () => Take(handed));
         foreach (var server in known.Take(handed != null ? Shown - 1 : Shown))
-            Entry(server.Name, $"{server.Where}   ·   {server.Account}", current != null && server.Where == current.Where, () => Fill(server));
+        {
+            bool here = current != null && server.Where == current.Where;
+            var says = Entry(server.Name, $"{server.Account}   ·   …", here, () => Fill(server));
+            Ready += () => _ = CountAsync(server, says, here ? "   ·   here now" : "");
+        }
         y += 14;
         LineEdit Field(string name, string hint, bool secret = false)
         {
@@ -74,6 +79,19 @@ internal sealed partial class OnlinePage : Control
             if (notice == "") Report("Welcome! Choose an account name and a password, then press Create Account.");
         }
         else if (known.Count > 0) Fill(known[0]);
+    }
+
+    /// <summary>What the row of a known server says: how many play there, or that nobody answers.</summary>
+    private async Task CountAsync(KnownServer server, Label says, string more)
+    {
+        string state;
+        try
+        {
+            var (players, room) = await OnlineClient.AskAsync(this, server);
+            state = $"{players} of {room} playing";
+        }
+        catch (OnlineException ex) { state = ex.Final ? "Another version" : "Offline"; }
+        if (IsInstanceValid(says)) says.Text = $"{server.Account}   ·   {state}{more}";
     }
 
     /// <summary>The server that came with the game.</summary>

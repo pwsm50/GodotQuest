@@ -94,11 +94,11 @@ internal static class ItemRuleChecks
         check(engine.Pet!=null && Chips()==2,$"and one is used up when it succeeds ({Chips()} left)");
         Run(engine,20);
         mage.RestoreAll();
+        engine.DismissPet();
         Cast();
         mage.Inventory.Take("bone_chip"); mage.Inventory.Take("bone_chip");
-        var pet=engine.Pet;
         Run(engine,20);
-        check(engine.Pet==pet && last=="Bone Walk needs Bone Chips.","a spell fails when they are gone before it ends");
+        check(engine.Pet==null && last=="Bone Walk needs Bone Chips.","a spell fails when they are gone before it ends");
         engine.NeedsReagents=false;
         check(engine.IsAbilityReady(bones.Id,out _),"test players need none");
 
