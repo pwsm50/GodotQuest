@@ -682,8 +682,8 @@ public partial class ContentWorldRenderer : Node3D
                 bool still = want is AvatarAnimState.Idle or AvatarAnimState.SwimIdle;
                 a.Still = still ? a.Still + delta : 0f;
                 if (still && a.Still < .08f && (a.AnimState is AvatarAnimState.Walk or AvatarAnimState.Run or AvatarAnimState.Swim)) continue;
-                // Someone in the air does not run there.
-                if (npc.Pose is { } pose && (want == AvatarAnimState.Idle || want != AvatarAnimState.Ride && pose is AvatarAnimState.Jump or AvatarAnimState.Fall))
+                // Someone in the air or on a ladder does not run there.
+                if (npc.Pose is { } pose && (want == AvatarAnimState.Idle || want != AvatarAnimState.Ride && pose is AvatarAnimState.Jump or AvatarAnimState.Fall or AvatarAnimState.Climb))
                 {
                     scale = 1f;
                     foreach (var ap in a.AnimPlayers) ShotClip(ap, pose);

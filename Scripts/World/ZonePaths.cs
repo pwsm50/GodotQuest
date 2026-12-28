@@ -28,7 +28,15 @@ internal sealed class ZonePaths
         internal bool EndsEarly { get; set; }
         /// <summary>For checks: why it does not lead all the way.</summary>
         internal string Why { get; set; } = "";
+        /// <summary>The steps that one reaches by a ladder, and whether it goes up.</summary>
+        internal Dictionary<int, (Climb Ladder, bool Up)>? Climbs { get; set; }
     }
+
+    /// <summary>A ladder: where the feet are at its lower and upper end, the spot on the floor at the top, and the direction of the rungs.</summary>
+    internal sealed record Climb(Vector3 Foot, Vector3 Top, Vector3 Off, Vector3 Toward);
+
+    /// <summary>The ladders of the zone. Set before anybody asks for a way.</summary>
+    internal IReadOnlyList<Climb> Ladders { get; set; } = [];
 
     private const float Cell = .6f, Block = 12f;
     /// <summary>The height at which walls stop a creature, and the height of what it would rather walk around.</summary>
@@ -132,19 +140,20 @@ internal sealed class ZonePaths
     // ------------------------------------------------------------------------------------------------ asking
 
     /// <summary>A way for a chase, which may also jump down.</summary>
-    internal Way Chase(Vector3 from, Vector3 to, bool fish) => Ask(from, to, fish, false);
+    /// <param name="climbs">Whether it may use ladders.</param>
+    internal Way Chase(Vector3 from, Vector3 to, bool fish, bool climbs = false) => Ask(from, to, fish, false, climbs);
 
     /// <summary>A way between two points of a route. Straight unless something solid is there and the way around is not too long.</summary>
     internal Way Patrol(System.Numerics.Vector3 from, System.Numerics.Vector3 to, bool fish)
         => Ask(new Vector3(from.X, from.Y, from.Z), new Vector3(to.X, to.Y, to.Z), fish, true);
 
-    private Way Ask(Vector3 from, Vector3 to, bool fish, bool patrol)
+    private Way Ask(Vector3 from, Vector3 to, bool fish, bool patrol, bool climbs = false)
     {
         var way = new Way { Goal = to };
         void Find()
         {
             var clock = System.Diagnostics.Stopwatch.StartNew();
-            try { lock (_work) { if (patrol) FindPatrol(way, from, fish); else FindChase(way, from, fish); } }
+            try { lock (_work) { if (patrol) FindPatrol(way, from, fish); else FindChase(way, from, fish, climbs && !fish && Ladders.Count > 0); } }
             catch (Exception e) { GD.PushWarning($"EverQuest: no way from {from} to {to}: {e}"); }
             if (_gaveWay)
             {
@@ -192,25 +201,85 @@ internal sealed class ZonePaths
         finally { Thread.CurrentThread.Priority = ThreadPriority.Normal; }
     }
 
-    private void FindChase(Way way, Vector3 from, bool fish)
+    private void FindChase(Way way, Vector3 from, bool fish, bool climbs)
     {
         Trim();
         var steps = new List<Vector3> { from };
-        Vector3 goal = Under(way.Goal, fish);
-        if (Walk(from, goal, Shoulder, fish, 0f, steps)) (way.IsStraight, way.Arrives) = (true, true);
+        Vector3 goal = Under(climbs ? OffLadder(way.Goal) : way.Goal, fish);
+        if (Walk(from, goal, Shoulder, fish, 0f, steps)) (way.IsStraight, way.Arrives, way.Steps) = (true, true, Thin(steps));
         else
         {
+            _climbs = climbs;
             var nodes = Search(from, goal, fish, float.MaxValue, true, out bool arrives);
+            _climbs = false;
             way.Why = _why;
             way.Arrives = arrives;
-            steps = nodes.Count == 0 ? [] : Pull(nodes, fish, true);
+            way.Steps = climbs ? Pieces(way, nodes) : nodes.Count == 0 ? [] : Thin(Pull(nodes, fish, true));
         }
-        way.Steps = Thin(steps);
+    }
+
+    // ------------------------------------------------------------------------------------------------ ladders
+
+    private bool _climbs;
+    private (Climb Ladder, (int X, int Z, int Floor) Low, (int X, int Z, int Floor) High)[]? _links;
+
+    /// <summary>The spots of the grid at both ends of each ladder.</summary>
+    private (Climb Ladder, (int X, int Z, int Floor) Low, (int X, int Z, int Floor) High)[] Links()
+    {
+        if (_links != null) return _links;
+        var links = new List<(Climb, (int, int, int), (int, int, int))>();
+        foreach (var ladder in Ladders)
+            if (Anchor(Under(ladder.Foot, false), false) is { } low && Anchor(Under(ladder.Off, false), false) is { } high && low != high) links.Add((ladder, low, high));
+        return _links = links.ToArray();
+    }
+
+    /// <summary>For somebody who hangs on a ladder: the end of it that is closer.</summary>
+    private Vector3 OffLadder(Vector3 p)
+    {
+        foreach (var ladder in Ladders)
+            if (IsOn(ladder, p)) return p.Y - ladder.Foot.Y > ladder.Off.Y - p.Y ? ladder.Off : ladder.Foot;
+        return p;
+    }
+
+    /// <summary>Climbing takes about twice as long as walking.</summary>
+    private float LadderCost((int X, int Z, int Floor) low, (int X, int Z, int Floor) high) => 2f + Spot(low).DistanceTo(Spot(high)) * 2f;
+
+    /// <summary>Whether someone whose feet are here hangs on the ladder.</summary>
+    internal static bool IsOn(Climb ladder, Vector3 feet)
+    {
+        float high = ladder.Top.Y - ladder.Foot.Y;
+        if (high < .1f || feet.Y < ladder.Foot.Y + .3f || feet.Y > ladder.Top.Y - .1f) return false;
+        Vector3 at = ladder.Foot.Lerp(ladder.Top, (feet.Y - ladder.Foot.Y) / high);
+        return new Vector2(feet.X - at.X, feet.Z - at.Z).LengthSquared() < .35f * .35f;
+    }
+
+    private Vector3 Spot((int X, int Z, int Floor) key) => Spot(key.X, key.Z, ColumnAt(key.X, key.Z).Heights[key.Floor]);
+
+    /// <summary>The steps of a way that may use ladders, with each piece between two of them on its own.</summary>
+    private Vector3[] Pieces(Way way, List<Vector3> nodes)
+    {
+        var steps = new List<Vector3>();
+        var ends = Links().Select(l => (l.Ladder, Low: Spot(l.Low), High: Spot(l.High))).ToArray();
+        int start = 0;
+        for (int i = 0; i < nodes.Count; i++)
+        {
+            (Climb Ladder, bool Up)? climb = null;
+            if (i + 1 < nodes.Count)
+                foreach (var (ladder, low, high) in ends)
+                    if (nodes[i] == low && nodes[i + 1] == high) climb = (ladder, true);
+                    else if (nodes[i] == high && nodes[i + 1] == low) climb = (ladder, false);
+            if (climb == null && i + 1 < nodes.Count) continue;
+            steps.AddRange(Thin(Pull(nodes.GetRange(start, i + 1 - start), false, true)));
+            start = i + 1;
+            if (climb is { } found) (way.Climbs ??= new())[steps.Count] = found;
+        }
+        return steps.ToArray();
     }
 
     private void FindPatrol(Way way, Vector3 from, bool fish)
     {
         Trim();
+        _climbs = false;
         way.Arrives = way.IsStraight = true;
         // The routes are EverQuest's own. Leave them alone unless they lead through something.
         if (Walk(from, way.Goal, 0f, fish, 4f, null)) return;
@@ -618,6 +687,16 @@ internal sealed class ZonePaths
                 cost[other] = (far, id);
                 open.Enqueue(other, far + ahead * eager);
             }
+            if (!_climbs) continue;
+            foreach (var (_, low, high) in Links())
+            {
+                int below = AreaOf(low.X, low.Z, low.Floor), above = AreaOf(high.X, high.Z, high.Floor), other = id == below ? above : id == above ? below : id;
+                if (other == id || done.Contains(other)) continue;
+                float far = so + LadderCost(low, high) + area.Middle.DistanceTo(Spot(id == below ? low : high)) + _areas[other].Middle.DistanceTo(Spot(id == below ? high : low));
+                if (cost.TryGetValue(other, out var old) && old.Cost <= far) continue;
+                cost[other] = (far, id);
+                open.Enqueue(other, far + _areas[other].Middle.DistanceTo(goal) * eager);
+            }
         }
         var way = new HashSet<int>();
         for (int id = nearest; id >= 0; id = cost[id].From)
@@ -819,6 +898,13 @@ internal sealed class ZonePaths
                 else if (rise > .75f && (kind & 1) == 0) cost += 3f;
                 Reach((nx, nz, f), to2, n, node.Cost + cost);
             }
+            if (_climbs)
+                foreach (var (_, low, high) in Links())
+                {
+                    var key = (node.X, node.Z, node.Floor);
+                    if (key == low) Reach(high, Spot(high).Y, n, node.Cost + LadderCost(low, high));
+                    else if (key == high) Reach(low, Spot(low).Y, n, node.Cost + LadderCost(low, high));
+                }
             // Up and down in deep water.
             if (Rises(column, node.Floor)) Reach((node.X, node.Z, node.Floor + 1), column.Heights[node.Floor + 1], n, node.Cost + column.Heights[node.Floor + 1] - y);
             if (Sinks(column, node.Floor)) Reach((node.X, node.Z, node.Floor - 1), column.Heights[node.Floor - 1], n, node.Cost + y - column.Heights[node.Floor - 1]);

@@ -20,6 +20,7 @@
     <EmbeddedResource Include="Scripts\Game\Content\Icons.json" LogicalName="Icons.json" />
     <EmbeddedResource Include="Scripts\Game\Content\Populations\*.json" LogicalName="Populations.%(Filename)%(Extension)" />
     <EmbeddedResource Include="Scripts\Game\Content\Doors\*.json" LogicalName="Doors.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Scripts\Game\Content\Climbers.json" LogicalName="Climbers.json" />
     <EmbeddedResource Include="Scripts\Game\Content\LiftSpots.json" LogicalName="LiftSpots.json" />
     <EmbeddedResource Include="Scripts\Game\Content\ModelSizes.json" LogicalName="ModelSizes.json" />
     <EmbeddedResource Include="Scripts\Game\Content\CreatureGear.json" LogicalName="CreatureGear.json" />

@@ -72,6 +72,8 @@ public partial class GameplaySession
             if (_pets.FirstOrDefault(p => p.Pet == pet) is not { } body) return;
             body.Killed = true;
             body.Npc.CurrentHp = 0;
+            // Nobody stays behind on a ladder.
+            if (body.Steering.Climb is { } climb) { Place(body.Npc, climb.Nearest(At(body.Npc))); body.Steering.Climb = null; }
             body.Npc.Pose = AvatarAnimState.Death;
             if (Target == body.Npc) SelectTarget(null);
         };
@@ -215,7 +217,7 @@ public partial class GameplaySession
             if (away > PetLostMeters)
             {
                 Place(npc, OnGround(body.Post ?? PetPost(body.Owner, body.Slot)));
-                (steering.Holding, steering.Falling, steering.Crumb) = (false, false, -1);
+                (steering.Holding, steering.Falling, steering.Crumb, steering.Climb) = (false, false, -1, null);
             }
             // It keeps up with an owner who runs faster than any creature.
             else Chase(npc, steering, goal, body.Post == null ? PetHeelMeters : PetPostMeters, PetSpeed(pet) * (away > PetHurryMeters ? PetHurry : 1f), dt,

@@ -8,7 +8,8 @@ namespace CampCheck.Diagnostics;
 /// <summary>
 /// Whether creatures walk around things instead of through them. CAMP_CHECK_PATHS=1 tries the finder on a few made-up rooms.
 /// CAMP_CHECK_PATHS=zone,zone runs converted zones the way a server does: patrols, and chases from place to place, and counts
-/// every step through something solid. CAMP_CHECK_NO_PATHS=1 does the same without the finder, to compare.
+/// every step through something solid. zone:ladders sends creatures up a made-up ladder and the zone's own.
+/// CAMP_CHECK_NO_PATHS=1 does the same without the finder, to compare.
 /// </summary>
 internal static class PathChecks
 {
@@ -16,8 +17,9 @@ internal static class PathChecks
     {
         if (zones == "1") return Rooms();
         int bad = 0;
-        foreach (string zone in zones.Split(','))
+        foreach (string asked in zones.Split(','))
         {
+            string zone = asked.Split(':')[0];
             var folder = Directory.CreateTempSubdirectory("eq-paths-");
             var space = new SubViewport { OwnWorld3D = true, RenderTargetUpdateMode = SubViewport.UpdateMode.Disabled, Size = new Vector2I(2, 2) };
             try
@@ -33,7 +35,7 @@ internal static class PathChecks
                 world.WorldRoot.AddChild(game);
                 game.Wake();
                 await host.ToSignal(host.GetTree(), SceneTree.SignalName.PhysicsFrame);
-                Zone(game, world);
+                if (asked.EndsWith(":ladders")) bad += Climbing(game, world); else Zone(game, world);
             }
             catch (Exception e) { GD.Print($"PATH {zone} ISSUE {e}"); bad++; }
             finally
@@ -48,6 +50,68 @@ internal static class PathChecks
     }
 
     private static Vector3 At(SpawnedNpc n) => new(n.WorldX, n.WorldY, n.WorldZ);
+
+    /// <summary>A platform in the air with a ladder, then the ladders of the zone.</summary>
+    private static int Climbing(GameplaySession game, WorldSession world)
+    {
+        int failed = 0;
+        void Check(bool ok, string what) { GD.Print($"PATH {world.ZoneCode} {(ok ? "ok  " : "FAIL")} {what}"); if (!ok) failed++; }
+        var hunters = game.Content.Npcs.Where(n => n.IsAlive && n.Def.Kind == NpcKind.Mob && !n.Def.IsAquatic && !n.Def.RunsWhenHurt && !game.IsWet(At(n)) && game.MobOf(n) is { Owner: null, Raid: null }).ToList();
+        // A place with level ground around it.
+        float Uneven(Vector3 at) => Enumerable.Range(0, 24).Max(i => MathF.Abs(world.ClosestFloor(at.X + MathF.Sin(i) * (i % 8 + 1), at.Z + MathF.Cos(i) * (i % 8 + 1), at.Y, 6f, at.Y + 6f) - at.Y));
+        var climber = hunters.Where(n => Climbers.Has(n.Def)).MinBy(n => Uneven(At(n)));
+        if (climber == null) { Check(false, "nobody here climbs"); return 1; }
+        var other = hunters.FirstOrDefault(n => !Climbers.Has(n.Def));
+        Vector3 ground = At(climber), corner = ground + new Vector3(3, 9, -4);
+        Vector3 b = corner + new Vector3(8, 0, 0), c = corner + new Vector3(8, 0, 8), d = corner + new Vector3(0, 0, 8);
+        var own = world.Paths!.Ladders;
+        var made = new ZonePaths.Climb(ground + new Vector3(2.5f, .3f, 0), ground + new Vector3(2.5f, 9, 0), ground + new Vector3(3.6f, 9, 0), Vector3.Right);
+        world.AddFloorForTest([corner, d, c, corner, c, b]);
+        world.Paths!.Immediate = true;
+        world.Paths.Ladders = [made, .. own];
+        Climb(made, "a made-up ladder", ground, ground + new Vector3(8, 9, 1));
+        foreach (var ladder in own)
+            if (world.Paths.Chase(ladder.Foot, ladder.Off, false, true) is { Arrives: true }) Climb(ladder, $"the ladder at {ladder.Foot.X:0},{ladder.Foot.Y:0},{ladder.Foot.Z:0}", ladder.Foot, ladder.Off);
+            else GD.Print($"PATH {world.ZoneCode} no way leads up the ladder at {ladder.Foot.X:0},{ladder.Foot.Y:0},{ladder.Foot.Z:0}");
+        return failed;
+
+        void Climb(ZonePaths.Climb ladder, string what, Vector3 low, Vector3 high)
+        {
+            var up = Follow(climber, low, high);
+            Check(up.There && up.Climbed && up.Posed, $"{climber.Name} climbs {what}, {ladder.Top.Y - ladder.Foot.Y:0.0} m, in {up.Seconds:0} s ({(up.There ? "there" : "not there")}, {(up.Climbed ? "climbed" : "did not climb")}, {(up.Posed ? "with" : "without")} the pose)");
+            var down = Follow(climber, high, low);
+            Check(down.There && climber.Pose == null, $"{climber.Name} comes down {what} {(down.Climbed ? "by the ladder" : "without it")} in {down.Seconds:0} s");
+            game.StopForTest(climber, low);
+            for (float t = 0; t < 60 && !(game.IsClimbing(climber.Id) && At(climber).Y > ladder.Foot.Y + 1f); t += .05f) game.ChaseForTest(climber, high, .05f);
+            bool half = game.IsClimbing(climber.Id);
+            game.StopForTest(climber, null);
+            Vector3 body = At(climber);
+            Check(half && (game.IsWet(body) || MathF.Abs(world.ClosestFloor(body.X, body.Z, body.Y, 1f, float.NaN) - body.Y) < .5f), $"when it dies on {what} its body lies on the ground");
+            if (other == null || ladder != made) return;
+            Vector3 home = At(other);
+            var stays = Follow(other, low, high, 15f);
+            Check(!stays.Climbed, $"{other.Name} does not climb {what}");
+            game.StopForTest(other, home);
+        }
+
+        (bool There, bool Climbed, bool Posed, float Seconds) Follow(SpawnedNpc npc, Vector3 from, Vector3 to, float most = 60f)
+        {
+            game.StopForTest(npc, from);
+            bool climbed = false, posed = false;
+            float time = 0f;
+            for (; time < most && (At(npc).DistanceTo(to) > 3f || game.IsClimbing(npc.Id)); time += .05f)
+            {
+                game.ChaseForTest(npc, to, .05f);
+                game.ShowClimbers();
+                climbed |= game.IsClimbing(npc.Id);
+                posed |= npc.Pose == AvatarAnimState.Climb;
+            }
+            // It may still be falling.
+            for (float t = 0f; t < 2f; t += .05f) game.ChaseForTest(npc, to, .05f);
+            game.ShowClimbers();
+            return (At(npc).DistanceTo(to) <= 3.1f, climbed, posed, time);
+        }
+    }
 
     private static void Zone(GameplaySession game, WorldSession world)
     {
@@ -160,6 +224,12 @@ internal static class PathChecks
         Wall(320, 10, 320, 20, 0, 4);
         Wall(330, 10, 330, 20, 0, 4);
 
+        // E: a floor that only a ladder leads to. The foot of the ladder hangs above the ground.
+        Ground(400, 0, 440, 40, 0);
+        Ground(420, 0, 440, 40, 8);
+        Wall(420, 0, 420, 40, 0, 8);
+        var ladder = new ZonePaths.Climb(new(419.5f, .8f, 20), new(419.5f, 8, 20), new(420.6f, 8, 20), Vector3.Right);
+
         var all = faces.ToArray();
         var blocks = new Dictionary<(int, int), List<int>>();
         for (int i = 0; i < all.Length; i += 3)
@@ -172,7 +242,7 @@ internal static class PathChecks
                     list.Add(i);
                 }
         }
-        var paths = new ZonePaths(all, blocks, () => null) { Immediate = true };
+        var paths = new ZonePaths(all, blocks, () => null) { Immediate = true, Ladders = [ladder] };
         int failed = 0;
         void Check(string what, bool ok, string more = "") { GD.Print($"PATH {(ok ? "ok  " : "FAIL")} {what} {more}"); if (!ok) failed++; }
         (float Length, int Walls, int Drops) Measure(ZonePaths.Way way)
@@ -200,6 +270,13 @@ internal static class PathChecks
         Try("up the stairs", new(210, 0, 10), new(230, 5, 10), true, 90);
         Try("down again, by the stairs or over the edge", new(238, 5, 10), new(210, 0, 38), true, 90, paths.Chase(new(238, 5, 10), new(210, 0, 38), false).Steps.Zip(paths.Chase(new(238, 5, 10), new(210, 0, 38), false).Steps.Skip(1)).Count(p => p.First.Y - p.Second.Y > 1.2f));
         Try("a closed room has no way in", new(305, 0, 5), new(325, 0, 15), false, 60);
+        Try("no way up for those who cannot climb", new(410, 0, 5), new(430, 8, 30), false, 60);
+        var climb = paths.Chase(new(410, 0, 5), new(430, 8, 30), false, true);
+        Check("up a ladder", climb.Arrives && climb.Climbs is { Count: 1 } up && up.First() is { Value.Up: true, Key: > 0 and var step } && climb.Steps[step].Y > 7.9f && climb.Steps[step - 1].Y < .1f && climb.Steps[^1].DistanceTo(new(430, 8, 30)) < .5f, $"({climb.Steps.Length} steps)");
+        var drop = paths.Chase(new(430, 8, 30), new(415, 0, 5), false, true);
+        Check("and down again, by the ladder or over the edge", drop.Arrives && drop.Steps[^1].Y < .1f);
+        Check("to somebody who hangs near the top of it", paths.Chase(new(410, 0, 5), new(419.5f, 6.5f, 20), false, true) is { Arrives: true, Climbs.Count: 1 });
+        Check("and to somebody near its foot", paths.Chase(new(410, 0, 5), new(419.5f, 2f, 20), false, true) is { Arrives: true, Climbs: null });
         var patrol = paths.Patrol(new(10, 0, 5), new(30, 0, 5), false);
         Check("a patrol goes through the doorway", patrol.Corners.Length > 0 && patrol.Corners.Any(c => c.Z is > 30 and < 31.2f && MathF.Abs(c.X - 20) < 2), $"({patrol.Corners.Length} corners)");
         Check("a patrol in the open goes straight", paths.Patrol(new(2, 0, 2), new(15, 0, 20), false) is { IsStraight: true, Corners.Length: 0 });
