@@ -1,5 +1,22 @@
 # EverQuest changelog
 
+## Unreleased — Cheating
+
+- The game protects level, experience, health, mana, coins and run speed against memory editors, and notices Cheat Engine and similar tools inside itself. It looks at nothing else on the computer.
+- A server refuses blows, spells and jumps that are impossible, and compares every saved character with what it can have earned.
+- Whatever looks like cheating becomes a report with the evidence, on the settings page and with `reports`. The host decides: nothing wrong, warn, send away, put the character back, or ban.
+- `alerts name` lets a player hear of reports in the game and decide there with `/reports`.
+- Game and server have to be updated together. See [cheating](docs/reference/anti-cheat.md).
+
+## Unreleased — Join a server without a code
+
+- The server code is gone. Whoever has a server's address makes an account and plays.
+- A host can set a server password for new players, with `serverpassword` or on the settings page. The login page asks for it only then.
+- The game remembers each server from the first visit and warns when another one answers at its address.
+- New accounts are limited to 6 a day from one internet address and 50 in total.
+- Server and players have to update together.
+- See [ask for a password](docs/hosting.md#ask-for-a-password).
+
 ## Unreleased — Recovery that the host sets
 
 - The host sets how fast players get health and mana back, in and out of combat, from 100 to 10000 percent: on the settings page or with `recovery`. The private world has the same in "World Settings" on the first screen, which was "Expansions".

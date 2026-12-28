@@ -37,13 +37,13 @@ A zone is saved in the same frame in which something is dropped, picked up or ta
 
 ## What this does not stop
 
-A player who changes their own copy of the game can still write items into their own character, because each game owns its character. That is why a server is for people you invite. The server does refuse what it can see: a second hand-in under the same number, reaching from afar, debug requests, and [closed zones](expansions.md#how-it-stays-closed).
+A player who changes their own copy of the game can still write items into their own character, because each game owns its character. The host gets a [report](anti-cheat.md) about items that nothing explains, and can undo them. That is why a server is for people you invite. The server does refuse what it can see: a second hand-in under the same number, reaching from afar, debug requests, and [closed zones](expansions.md#how-it-stays-closed).
 
 A sale to a merchant that breaks off with the connection can lose what the merchant would have shown on the shelf. The seller keeps the coin.
 
 ## New code
 
-- Something for a player that must arrive: `Owe` in `GameServer`. If it comes out of a zone, add its message to `GameServer.Brings`.
+- Something for a player that must arrive: `Owe` in `GameServer`. If it comes out of a zone, add its message to `GameServer.Brings`. `Earnings.Hear` has to read it too, or the server takes what it brings for cheating.
 - Something a player gives away: `GiveAway`, and add the message to `GameServer.TakeGift`.
 - Something that goes from hand to hand on the ground of a zone: set `GameplaySession.Changed`.
 

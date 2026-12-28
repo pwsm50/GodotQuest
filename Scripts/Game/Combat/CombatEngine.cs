@@ -187,7 +187,9 @@ public sealed partial class CombatEngine
     /// <summary>Counts how often Melody was started.</summary>
     internal int MelodyStarts { get; private set; }
     public bool IsFeigned => _feigned;
-    public int CoinsCopper { get; private set; }
+    private Guarded _coins;
+    public int CoinsCopper { get => (int)_coins.Get("Coins"); private set => _coins.Set(value); }
+    internal void WriteOverCoinsForTest(int copper) => _coins.WriteOver(copper);
 
     /// <summary>Adds coin (quest rewards, loot, debug).</summary>
     public void AddCoins(int copper)

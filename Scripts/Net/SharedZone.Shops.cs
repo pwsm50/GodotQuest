@@ -31,6 +31,7 @@ internal sealed partial class SharedZone
             int got = serves ? _game.Shops.Take(npc.Id, _game.DataZone(npc.Def), npc.Def, item, count, used) : 0;
             Send(id, Msg.ShopTaken, w => { w.Write(npc.Number); w.Write(item); w.Write(got); w.Write(used); });
             if (got == 0) return;
+            Bought(id, item, got);
         }
         else if (!serves || !_game.Shops.Give(npc.Id, _game.DataZone(npc.Def), npc.Def, item, count, used)) return;
         if (_shelfIn <= 0) _shelfIn = ShelfSeconds;

@@ -94,6 +94,14 @@ internal sealed partial class SharedZone : IZoneEar
     /// <summary>For the checks.</summary>
     internal GameplaySession Game => _game;
 
+    /// <summary>How much of a blow counts, by who struck which creature, what it has left, from where, how hard, with a weapon, and whether it was a pet. docs/reference/anti-cheat.md.</summary>
+    internal Func<ushort, SpawnedNpc, int, Vector3, int, bool, bool, int> Judge = (_, _, _, _, amount, _, _) => amount;
+    internal Action<ushort, SpawnedNpc, ActiveEffect> JudgeEffect = (_, _, _) => { };
+    /// <summary>Somebody has honestly come by something: a creature's experience and loot, goods of a merchant, a stolen purse.</summary>
+    internal Action<SpawnedNpc, IReadOnlyCollection<ushort>, ushort, IReadOnlyList<int>, LootRoll> Credit = (_, _, _, _, _) => { };
+    internal Action<ushort, string, int> Bought = (_, _, _) => { };
+    internal Action<ushort, int, string> Stole = (_, _, _) => { };
+
     /// <summary>Whether the host lets a player use the debug tools.</summary>
     internal Func<ushort, bool> MayDebug = _ => false;
 
@@ -264,6 +272,7 @@ internal sealed partial class SharedZone : IZoneEar
             // Taking a purse is no attack, so it does not make a peaceful person fight.
             if (_game.Content.FindNpc(npc.Id) != npc || !npc.IsAlive) return;
             var (copper, item) = npc.Rob(_game.LeftOn(npc), r.ReadInt32(), r.ReadShort(100));
+            Stole(id, copper, item);
             All(Msg.Stolen, w => WriteTheft(w, npc, id, copper, item));
             return;
         }
@@ -272,8 +281,11 @@ internal sealed partial class SharedZone : IZoneEar
         switch (kind)
         {
             case Msg.Hit:
+                int amount = Math.Clamp(r.ReadInt32(), 0, 1_000_000);
+                bool melee = r.ReadBoolean(), pet = r.ReadBoolean(), jolts = r.ReadBoolean();
+                if (amount > 0 && (amount = Judge(id, npc, mob.Hp, fighter.At, amount, melee, pet)) == 0) break;
                 _striking = true;
-                engine.Struck(mob, Math.Clamp(r.ReadInt32(), 0, 1_000_000), r.ReadBoolean(), r.ReadBoolean(), r.ReadBoolean());
+                engine.Struck(mob, amount, melee, pet, jolts);
                 _striking = false;
                 break;
             case Msg.Anger: engine.Angered(mob, Math.Clamp(r.ReadFinite(), -100_000, 100_000), r.ReadBoolean()); break;
@@ -290,7 +302,9 @@ internal sealed partial class SharedZone : IZoneEar
             case Msg.Enchant:
                 bool own = r.ReadBoolean();
                 if (own && !holds) break;
-                engine.Enchanted(mob, ReadEffect(r), own);
+                var effect = ReadEffect(r);
+                JudgeEffect(id, npc, effect);
+                engine.Enchanted(mob, effect, own);
                 break;
             case Msg.Dispel: CombatEngine.Dispelled(mob, r.ReadShort(200)); break;
             case Msg.Heal: CombatEngine.Healed(mob, r.ReadInt32()); break;
@@ -666,6 +680,7 @@ internal sealed partial class SharedZone : IZoneEar
         shares.RemoveWhere(id => _bots.ContainsKey(id) && !Allies(id).Any(a => _here.Contains(a) && shares.Contains(a)));
         ushort most = Looter(damage, _here);
         var extra = _game.QuestLootOf(npc);
+        Credit(npc, shares, most, extra, _game.LeftOn(npc));
         foreach (ushort id in _here)
             Send(id, Msg.Died, w =>
             {

@@ -16,6 +16,14 @@
   input { width: 24px; height: 24px; margin: 2px 0 0; flex: none; accent-color: #c9a662; cursor: inherit; }
   b { display: block; color: #f2ece0; font-size: 20px; font-weight: normal; }
   small { color: #a79e8f; font-size: 16px; }
+  article { padding: 16px 0; border-top: 1px solid #2b2620; }
+  article p { margin: 4px 0 12px; overflow-wrap: anywhere; }
+  article a { color: #e6c47c; margin-right: 12px; }
+  article button { margin: 0 8px 8px 0; padding: 6px 14px; border: 1px solid #5a4a30; border-radius: 4px; background: #1a1712; color: #f2ece0; font: inherit; font-size: 16px; cursor: pointer; }
+  article button:hover { border-color: #c9a662; }
+  #join { display: flex; gap: 12px; }
+  #join input { flex: 1; width: auto; height: auto; margin: 0; padding: 10px 12px; background: #05070a; color: #f2ece0; border: 1px solid #433a2c; border-radius: 8px; font: inherit; cursor: text; }
+  #join button { padding: 10px 20px; background: #2a2318; color: #e6c47c; border: 1px solid #c9a662; border-radius: 8px; font: inherit; cursor: pointer; }
   input.rate { width: 90px; height: 32px; margin: 0; padding: 0 8px; background: #14171f; color: #f2ece0; border: 1px solid #433a2c; font: inherit; }
   #said { min-height: 26px; margin-top: 24px; color: #b9d59a; }
   #said.bad { color: #e8a27a; }
@@ -26,6 +34,9 @@
   <h1 id="name">Server</h1>
   <p>Check an expansion to open it for everyone. Each one needs those above it. Changes work at once and are kept.</p>
   <form id="list"></form>
+  <h2>New players</h2>
+  <p>Everybody who has the address can make an account. Set a password here to let in only those who know it. Whoever has an account is not asked.</p>
+  <form id="join"><input id="password" maxlength="40" placeholder="No password" aria-label="Server password" autocomplete="off"><button>Save</button></form>
   <h2>Health and mana recovery</h2>
   <p>How fast players get health and mana back by themselves, in percent. 100 is EverQuest's pace, 200 twice that, up to 10000. Mana comes back as fast standing as sitting.</p>
   <form id="recovery"></form>
@@ -36,6 +47,11 @@
   <form id="teams"></form>
   <h3>Belongings</h3>
   <form id="items"></form>
+  <h2>Cheating</h2>
+  <p>The server never punishes anybody by itself. It writes a report, and you decide.</p>
+  <form id="cheating"></form>
+  <h3>Open reports</h3>
+  <div id="cases"></div>
   <div id="said" role="status"></div>
 </main>
 <script>
@@ -56,11 +72,45 @@ function show(state) {
     list.append(row);
   });
   list.querySelectorAll('input').forEach((box, i) => { box.checked = i <= state.open; });
+  if (state.cheating) { radios(document.getElementById('cheating'), state.cheating.mode, '/cheating'); reports(state.cheating.cases); }
+  const password = document.getElementById('password');
+  if (password.value === (password.dataset.kept || '')) password.value = state.password || '';
+  password.dataset.kept = state.password || '';
   if (state.recovery) rates(state.recovery);
   if (!state.killing) return;
   radios(killing, state.killing, '/killing');
   radios(document.getElementById('teams'), state.killing.teams, '/teams');
   radios(document.getElementById('items'), state.killing.items, '/items');
+}
+const decisions = [['dismiss', 'Nothing wrong', 'The report is closed.'], ['warn', 'Warn', 'The player reads a warning from you in the game.'], ['kick', 'Send away', 'The player has to log in again.'],
+  ['undo', 'Put character back', 'The character becomes what it was before the first finding. Everything since then is lost, also what was earned honestly. The player is sent away.'],
+  ['ban', 'Ban', 'The account can no longer log in.']];
+let shown = '';
+function reports(cases) {
+  // Left alone while nothing changes, so that a button does not vanish under the pointer.
+  const now = JSON.stringify(cases), box = document.getElementById('cases');
+  if (now === shown) return;
+  shown = now;
+  box.replaceChildren(...cases.map(c => {
+    const row = document.createElement('article'), title = document.createElement('b'), when = document.createElement('small'), text = document.createElement('p'), link = document.createElement('a');
+    title.textContent = c.title + ': ' + c.who;
+    when.textContent = c.when;
+    text.textContent = c.summary;
+    link.textContent = 'Read report ' + c.number;
+    link.href = '/report/' + c.number;
+    link.target = '_blank';
+    row.append(title, when, text, link);
+    decisions.filter(d => d[0] !== 'undo' || c.canUndo).forEach(d => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = d[1];
+      button.title = d[2];
+      button.addEventListener('click', () => { if (d[0] !== 'undo' && d[0] !== 'ban' || confirm(d[1] + '? ' + d[2])) allow('/' + d[0], c.number); });
+      row.append(button);
+    });
+    return row;
+  }));
+  if (!cases.length) box.textContent = 'None.';
 }
 function rates(all) {
   const form = document.getElementById('recovery');
@@ -110,6 +160,12 @@ async function allow(path, rule) {
   try { show(await ask(path, { method: 'POST', body: JSON.stringify(rule) })); say('Saved.'); }
   catch (e) { say(e instanceof TypeError ? 'The server does not answer. Is it still running?' : e.message, true); refresh(true); }
 }
+document.getElementById('join').addEventListener('submit', async event => {
+  event.preventDefault();
+  const password = document.getElementById('password');
+  password.value = password.value.trim();
+  await allow('/password', password.value);
+});
 async function refresh(quiet) {
   try { show(await ask('/state')); if (!quiet && said.className) say(''); }
   catch { if (!quiet) say('The server does not answer. Is it still running?', true); }

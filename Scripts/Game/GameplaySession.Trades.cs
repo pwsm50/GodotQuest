@@ -178,7 +178,7 @@ public partial class GameplaySession
     private static string Goods(InventoryItem offer, int copper) => copper + "\n" + JsonSerializer.Serialize(offer.Slots.OfType<InventoryItem>());
 
     /// <summary>What another game says it gives. Only things that exist, in amounts that exist.</summary>
-    private static List<InventoryItem> ReadGoods(string text)
+    internal static List<InventoryItem> ReadGoods(string text)
     {
         InventoryItem?[] all;
         try { all = JsonSerializer.Deserialize<InventoryItem?[]>(text) ?? []; }

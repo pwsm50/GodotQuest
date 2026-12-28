@@ -174,6 +174,8 @@ public partial class GameplaySession
             e.GetProperty("zone").GetString()!, e.GetProperty("item").GetInt32(), e.GetProperty("at").GetString()!, e.GetProperty("to").GetString()!)).Where(n => n.To.Length > 0).ToList() ?? [];
     });
 
+    internal static IEnumerable<int> StartingNotes => StartNotes.Value.Select(n => n.Item);
+
     /// <summary>
     /// The note of EverQuest for this character. One for a guild in the home city goes before one for another city,
     /// and the character's own deity goes before a note for everyone.

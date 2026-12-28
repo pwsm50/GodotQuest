@@ -10,41 +10,41 @@ Wins out of six against a creature of the same level. `-` means not tried.
 
 | Class | 1 | 5 | 10 | 20 | 30 | 40 | 50 to 65 |
 |---|---|---|---|---|---|---|---|
-| Bard | 6 | 6 | 5 | 4 | 0 | 0 | 0 |
-| Beastlord | 6 | 6 | 5 | 6 | 5 of 5 | 1 | 0 |
-| Cleric | 6 | 6 | 0 | 0 | 0 | 0 | 0 |
-| Druid | 6 | 6 | 2 | 0 | 1 | 0 | 0 |
-| Enchanter | 6 | 6 | 6 | 6 | 4 | 3 | 0 |
-| Magician | 6 | 6 | 6 | 6 | 5 | 1 | 1, then 0 |
-| Monk | 6 | 6 | 6 | 4 | 4 | 1 | 0 |
-| Necromancer | 6 | 6 | 6 | 6 | 5 | 4 | 0 |
-| Paladin | 6 | 6 | 6 | 4 | 3 | 1 | 0 |
-| Ranger | 6 | 6 | 5 | 5 | 4 | 0 | 0 |
-| Rogue | 6 | 6 | 5 | 4 | 2 | 0 | 0 |
+| Bard | 6 | 6 | 6 | 4 | 0 | 0 | 0 |
+| Beastlord | 6 | 6 | 5 | 6 | 5 | 3 | 0 |
+| Cleric | 6 | 6 | 4 | 1 | 0 | 0 | 0 |
+| Druid | 6 | 6 | 5 | 2 | 0 | 0 | 0 |
+| Enchanter | 6 | 6 | 5 | 6 | 4 | 4 | 1, then 0 |
+| Magician | 6 | 6 | 6 | 6 | 5 | 3 | 1, then 0 |
+| Monk | 6 | 6 | 6 | 6 | 3 | 1 | 0 |
+| Necromancer | 6 | 6 | 6 | 6 | 5 | 5 | 1, then 0 |
+| Paladin | 6 | 6 | 6 | 6 | 1 | 1 | 0 |
+| Ranger | 6 | 6 | 5 | 5 | 4 of 5 | 0 | 0 |
+| Rogue | 6 | 6 | 5 | 4 | 1 | 0 | 0 |
 | Shadow Knight | 6 | 6 | 6 | 6 | 5 | 0 | 0 |
-| Shaman | 6 | 6 | 3 | 0 | 0 | 0 | 0 |
-| Warrior | 6 | 6 | 5 | 3 | 2 | 0 | 0 |
-| Wizard | 6 | 6 | 6 | 0 | 1 | 0 | 0 |
+| Shaman | 6 | 6 | 6 | 1 | 0 | 1 | 0 |
+| Warrior | 6 | 6 | 5 | 4 | 3 | 0 | 0 |
+| Wizard | 6 | 6 | 5 | 2 | 0 | 0 | 0 |
 
 Against the lowest creature that still gives full experience:
 
 | Class | 5 | 10 | 20 | 30 | 40 | 50 | 55 | 60 | 65 |
 |---|---|---|---|---|---|---|---|---|---|
-| Bard | 6 | 6 | 6 | 5 | 3 | 6 | 6 | 6 | 5 |
+| Bard | 6 | 6 | 6 | 5 | 4 | 5 | 6 | 6 | 5 |
 | Beastlord | 6 | 6 | 6 | 6 | 6 | 6 | 6 | 6 | 6 |
-| Cleric | 6 | 4 | 2 | 4 | 1 | 1 | 2 | 0 | 0 |
-| Druid | 6 | 6 | 5 | 6 | 4 | 1 | 2 | 1 | 0 |
-| Enchanter | 6 | 6 | 6 | 6 | 6 | 6 | 5 | 6 | 2 |
-| Magician | 6 | 6 | 6 | 6 | 6 | 6 | 6 | 6 | 5 |
-| Monk | 6 | 6 | 6 | 6 | 6 | 6 | 6 | 6 | 1 |
-| Necromancer | 6 | 6 | 6 | 6 | 5 | 5 | 6 | 3 | 6 |
-| Paladin | 6 | 6 | 6 | 6 | 6 | 5 | 6 | 5 | 5 |
-| Ranger | 6 | 6 | 6 | 6 | 6 | 5 | 6 | 6 | 5 |
-| Rogue | 6 | 6 | 6 | 6 | 6 | 3 | 6 | 4 | 3 |
+| Cleric | 6 | 6 | 5 | 4 | 3 | 2 | 6 | 2 | 0 |
+| Druid | 6 | 6 | 6 | 6 | 6 | 3 | 5 | 3 | 0 |
+| Enchanter | 6 | 6 | 6 | 6 | 6 | 4 | 2 | 6 | 1 |
+| Magician | 6 | 6 | 6 | 6 | 6 | 6 | 6 | 6 | 4 |
+| Monk | 6 | 6 | 6 | 6 | 6 | 6 | 6 | 6 | 0 |
+| Necromancer | 6 | 6 | 6 | 6 | 6 | 3 | 4 | 6 | 4 |
+| Paladin | 6 | 6 | 6 | 6 | 6 | 6 | 6 | 6 | 6 |
+| Ranger | 6 | 6 | 6 | 6 | 6 | 6 | 6 | 6 | 5 |
+| Rogue | 6 | 6 | 6 | 6 | 6 | 5 | 6 | 4 | 2 |
 | Shadow Knight | 6 | 6 | 6 | 6 | 6 | 6 | 6 | 6 | 6 |
-| Shaman | 6 | 5 | 5 | 3 | 6 | 6 | 6 | 5 | 4 |
-| Warrior | 6 | 6 | 6 | 4 | 5 | 5 | 6 | 6 | 4 |
-| Wizard | 6 | 6 | 6 | 5 | 2 | 0 | 5 | 2 | 0 |
+| Shaman | 6 | 6 | 6 | 5 | 6 | 6 | 6 | 5 | 6 |
+| Warrior | 6 | 6 | 6 | 6 | 6 | 4 | 6 | 5 | 5 |
+| Wizard | 6 | 6 | 6 | 5 | 3 | 1 | 3 | 4 | 0 |
 
 Many of the fights that clerics, shamans, druids and wizards do not win end with the creature running away and healing, not with a death.
 
@@ -54,10 +54,10 @@ Wins out of three, against one creature two levels higher, two of the same level
 
 | Group, gear | 10 | 20 | 30 | 40 | 50 | 55 | 60 | 65 |
 |---|---|---|---|---|---|---|---|---|
-| A, medium | 3 3 3 | 3 3 3 | 3 3 3 | 3 3 3 | 0 2 1 | 3 2 2 | 0 1 1 | 2 2 0 |
-| B, medium | 3 3 3 | - | 3 3 3 | - | 3 2 2 | - | - | 3 2 2 |
-| C, medium | 3 3 3 | - | 3 3 3 | - | 2 1 1 | - | - | 3 1 0 |
-| A, best | 3 3 3 | 3 3 3 | 3 3 3 | 3 3 3 | 3 3 3 | 3 3 3 | 2 3 2 | 3 3 2 |
+| A, medium | 3 3 3 | 3 3 3 | 3 3 3 | 3 3 3 | 1 2 1 | 3 3 3 | 1 1 1 | 3 2 1 |
+| B, medium | 3 3 3 | - | 3 3 3 | - | 2 3 3 | - | - | 3 3 2 |
+| C, medium | 3 3 3 | - | 3 3 3 | - | 2 2 1 | - | - | 3 1 1 |
+| A, best | 3 3 3 | 3 3 3 | 3 3 3 | 3 3 3 | 2 3 3 | 3 3 3 | 2 3 2 | 3 3 2 |
 | B, best | 3 3 3 | - | 3 3 3 | - | 3 3 3 | - | - | 3 3 3 |
 | C, best | 3 3 3 | - | 3 3 3 | - | 3 3 3 | - | - | 3 3 1 |
 
@@ -84,7 +84,7 @@ EverQuest's formulas since 2026-12-28, chosen by Paul. Before, both were guesses
 | Wizard 10, mana | 612 | 364 |
 | Wizard 1, mana | about 450 | 97, and about 20 without gear |
 
-Low casters now have to rest between fights: clerics, druids and shamans lose more fights at level 10 than before. Groups win a little more at 50. Player armor absorbs more than in EverQuest on purpose, so fighters last longer than they did there.
+Low casters now have to rest between fights. The tables above also have the [full mana rate while standing](combat-movement.md#rest), without which clerics, druids and shamans lost most equal fights at level 10. Groups win a little more at 50. Player armor absorbs more than in EverQuest on purpose, so fighters last longer than they did there.
 
 ## How often creatures hit
 

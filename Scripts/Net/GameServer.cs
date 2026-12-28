@@ -50,6 +50,14 @@ internal sealed partial class GameServer : Node
         internal byte[]? Condition;
         /// <summary>Their game is gone, and only a body is left. Null for everybody else.</summary>
         internal Fugitive? Body;
+        /// <summary>For the watch against cheating: which copy of the game and which system it runs on, by its own word, and where it has been.</summary>
+        internal string Copy = "", System = "", Reading = "";
+        internal Track Track = new();
+        internal double EnteredAt;
+        /// <summary>It came back after a lost connection without a new login.</summary>
+        internal bool Resumed;
+        /// <summary>The zone is not on the server, so nobody but this game knows what happens there.</summary>
+        internal bool OwnCreatures;
         internal bool Playing => Look != null && !Closing;
     }
 
@@ -58,6 +66,7 @@ internal sealed partial class GameServer : Node
     private readonly Dictionary<ulong, Guest> _guests = new();
     private readonly ConcurrentQueue<Action> _due = new();
     private readonly Dictionary<string, (int Times, double Until)> _failures = new();
+    private readonly Newcomers _newcomers = new();
     private readonly SemaphoreSlim _hashing = new(2);
     private readonly Stopwatch _clock = Stopwatch.StartNew();
     private string _certificate = "";
@@ -67,7 +76,6 @@ internal sealed partial class GameServer : Node
 
     internal event Action<int>? Stopped;
     internal ServerStore Store => _store;
-    internal string Code => _store.Settings.Secret + Wire.Fingerprint(_certificate);
     internal int Playing => _guests.Values.Count(g => g is { Playing: true, Body: null });
     private double Now => _clock.Elapsed.TotalSeconds;
 
@@ -109,7 +117,7 @@ internal sealed partial class GameServer : Node
         if (File.Exists(keyPath) || File.Exists(certificatePath))
         {
             if (key.Load(keyPath) == Error.Ok && certificate.Load(certificatePath) == Error.Ok) return (key, certificate);
-            throw new InvalidDataException($"The server's key in {_store.Folder} cannot be read. Restore server.key and server.crt from a backup. If you delete both, every player needs the new server code.");
+            throw new InvalidDataException($"The server's key in {_store.Folder} cannot be read. Restore server.key and server.crt from a backup. If you delete both, every player is asked whether they trust the new one.");
         }
         var crypto = new Crypto();
         key = crypto.GenerateRsa(2048);
@@ -144,6 +152,7 @@ internal sealed partial class GameServer : Node
             SweepBodies();
             SweepWars();
             SweepRivals();
+            SweepWatch();
             Sweep(now);
             if (now >= _nextName) UpdateName();
             if (now >= _nextBackup) Backup();
@@ -234,7 +243,7 @@ internal sealed partial class GameServer : Node
                 if (r.ReadUInt32() != Wire.Magic) throw new InvalidDataException("It is not from this game.");
                 int protocol = r.ReadInt32();
                 guest.Greeted = true;
-                Send(guest, Msg.Welcome, w => { w.Write(Wire.Protocol); w.Write(_store.Settings.Name); w.Write(_certificate); w.Write(Playing); w.Write(_store.Settings.MaxPlayers); });
+                Send(guest, Msg.Welcome, w => { w.Write(Wire.Protocol); w.Write(_store.Settings.Name); w.Write(_certificate); w.Write(Playing); w.Write(_store.Settings.MaxPlayers); w.Write(_store.Settings.JoinPassword != ""); });
                 if (protocol != Wire.Protocol) CloseSoon(guest);
                 break;
             case Msg.Login: Login(guest, r.ReadShort(), r.ReadShort(100), r.ReadShort(), r.ReadBoolean()); break;
@@ -244,8 +253,12 @@ internal sealed partial class GameServer : Node
             case Msg.Save:
                 string character = r.ReadShort();
                 uint number = r.ReadUInt32();
+                string text = r.ReadText();
+                string? stranger = null;
                 string? problem = character != guest.Character ? "That character is not in the world."
-                    : _store.Keep(guest.Account!, character, r.ReadText(), at => WhyClosed(guest, guest.Zone, at));
+                    : _store.Keep(guest.Account!, character, text, at => WhyClosed(guest, guest.Zone, at), draft => stranger = WhyOther(guest, draft));
+                if (stranger != null) Suspect(guest, CheatKind.Character, CheatGrade.Certain, stranger, problem != null);
+                if (problem == null) Audit(guest, text);
                 if (problem != null) Log($"A save of {Describe(guest)} was refused: {problem}");
                 Send(guest, Msg.Saved, w => { w.Write(number); w.Write(problem ?? ""); });
                 break;
@@ -253,7 +266,9 @@ internal sealed partial class GameServer : Node
             case Msg.Password: ChangePassword(guest, r.ReadShort(100), r.ReadShort(100)); break;
             case Msg.Move:
                 if (guest.Look == null) break;
-                guest.Move = PlayerMove.Read(r);
+                var move = PlayerMove.Read(r);
+                if (!Believes(guest, move)) break;
+                guest.Move = move;
                 guest.Moved = true;
                 if (_zones.TryGetValue(guest.Zone, out var there)) there.Move(guest.Id, guest.Move.Value);
                 break;
@@ -311,13 +326,14 @@ internal sealed partial class GameServer : Node
             case >= Msg.Split and <= Msg.Inspected: HandleSocial(guest, kind, r); break;
             case >= Msg.Rivals and <= Msg.RivalGift: HandleKilling(guest, kind, r); break;
             case >= Msg.GuildAsk and <= Msg.GuildWord: HandleGuild(guest, kind, r); break;
+            case >= Msg.Vouch and <= Msg.Reports: HandleWatch(guest, kind, r); break;
             default: throw new InvalidDataException($"Its kind {(byte)kind} is unknown.");
         }
     }
 
     // ------------------------------------------------------------------------------------------------ login
 
-    private void Login(Guest guest, string name, string password, string code, bool create)
+    private void Login(Guest guest, string name, string password, string joinPassword, bool create)
     {
         if (guest.Checking || guest.Account != null) return;
         if (_failures.TryGetValue(guest.Address, out var failed) && failed.Until > Now)
@@ -327,9 +343,9 @@ internal sealed partial class GameServer : Node
         }
         if (create)
         {
-            string? problem = Wire.CleanCode(code) != Code ? "" : _store.IsBanned(guest.Address) ? "The host does not let new accounts in from your address." : ServerStore.WhyNotAccount(name, password)
-                ?? (_store.Find(name) != null ? "That account name is taken." : null);
-            if (problem == "") { Fail(guest, "The server code is not right."); return; }
+            if (!_store.Admits(joinPassword)) { Fail(guest, "The server password is not right."); return; }
+            string? problem = _store.IsBanned(guest.Address) ? "The host does not let new accounts in from your address." : ServerStore.WhyNotAccount(name, password)
+                ?? (_store.Find(name) != null ? "That account name is taken." : _newcomers.Admit(guest.Address, Now));
             if (problem != null) { Send(guest, Msg.Refused, w => w.Write(problem)); return; }
         }
         else if (Playing >= _store.Settings.MaxPlayers) { Send(guest, Msg.Refused, w => w.Write("The server is full.")); return; }
@@ -425,6 +441,7 @@ internal sealed partial class GameServer : Node
             old.Character = "";
         }
         guest.Account = account;
+        guest.Resumed = resumes;
         guest.Id = _held.TryGetValue(account.Name, out var held) ? held.Id : NextId();
         Log(resumes ? $"{account.Name} is connected again." : $"{account.Name} logged in.");
         string key = resumes ? "" : _store.Begin(account, guest.Address);
@@ -476,6 +493,7 @@ internal sealed partial class GameServer : Node
         OfferRaise(guest);
         TellRain(guest);
         JoinGuild(guest, arrives);
+        StartWatch(guest);
         ShareZone(guest);
         Log(arrives ? $"{look.Name} enters the world in {zone}." : $"{look.Name} is now in {zone}.");
         if (arrives) Tell(_guests.Values.Where(g => g != guest && g.Playing), back ? $"{look.Name} is back." : $"{look.Name} has come online.");
@@ -729,14 +747,13 @@ internal sealed partial class GameServer : Node
         switch (parts[0].ToLowerInvariant())
         {
             case "help":
-                GD.Print("who                      Who is playing\ncode                     Show the server code\nnewcode                  Make a new server code. Accounts keep working\naccounts                 List the accounts\npassword <name> <new>    Give an account a new password\nkick <name>              Send a player away\nban <name> [reason]      Send a player away for good. The name of the account or a character\nunban <name>             Let them play again\ndebug <name>             Give a player the debug tools, or take them away. Without a name: who has them\nbans                     List who is banned\nsay <text>               Tell everyone something\nzones                    Show the zones that are awake\nload                     Show how busy the server is\nexpansions [name]        Show or change which expansions are open\nsettings                 Open the page with the checkboxes\ninternet on|off          Let players in from outside your home, or not\nduckdns <name> <token>   Keep a free name of duckdns.org on this home's address\nbackup                   Make a backup now. One is made every day\nsetup                    Ask the questions of the first start again\nstop                     Save and stop the server");
+                GD.Print("who                      Who is playing\nserverpassword <words>   Ask new players for this password. \"off\" asks for none, as at first\naccounts                 List the accounts\npassword <name> <new>    Give an account a new password\nkick <name>              Send a player away\nban <name> [reason]      Send a player away for good. The name of the account or a character\nunban <name>             Let them play again\ndebug <name>             Give a player the debug tools, or take them away. Without a name: who has them\nbans                     List who is banned\nreports [number]         Show the reports about cheating, or read one\nreports <number> <what>  Decide: dismiss, warn [text], kick, undo or ban\nreports copies           Show which copy of the game each player has\ncheating [mode]          What to do about cheating: off, report or prevent\nalerts <name>            Let a player hear of reports in the game and decide there, or not\nsay <text>               Tell everyone something\nzones                    Show the zones that are awake\nload                     Show how busy the server is\nexpansions [name]        Show or change which expansions are open\nsettings                 Open the page with the checkboxes\ninternet on|off          Let players in from outside your home, or not\nduckdns <name> <token>   Keep a free name of duckdns.org on this home's address\nbackup                   Make a backup now. One is made every day\nsetup                    Ask the questions of the first start again\nstop                     Save and stop the server");
                 break;
             case "who":
                 GD.Print($"{Playing} playing.");
                 foreach (var g in _guests.Values.Where(g => g.Playing)) GD.Print($"  {g.Look!.Name}, level {g.Look.Level}, in {ZoneName(g.Zone)}, account {g.Account!.Name}, {g.Peer.GetStatistic(ENetPacketPeer.PeerStatistic.RoundTripTime):0} ms");
                 break;
-            case "code": ShowCode(); break;
-            case "newcode": _store.NewSecret(); ShowCode(); break;
+            case "serverpassword": SetJoinPassword(arg); break;
             case "accounts":
                 foreach (var a in _store.Accounts) GD.Print($"  {a.Name}: {string.Join(", ", _store.Of(a).Select(c => $"{c.Draft.Name} ({c.Level})"))}");
                 if (_store.Accounts.Count == 0) GD.Print("No accounts yet.");
@@ -758,6 +775,9 @@ internal sealed partial class GameServer : Node
                 else { _store.Ban(free, false); GD.Print($"{free.Name} may play here again."); }
                 break;
             case "debug": LetDebug(arg); break;
+            case "reports" or "report": Reports(arg, GD.Print); break;
+            case "cheating": SetWatch(arg); break;
+            case "alerts": SetAlerts(arg); break;
             case "bans":
                 foreach (var a in _store.Accounts.Where(a => a.Banned)) GD.Print($"  {a.Name}{(a.BanReason == "" ? "" : ": " + a.BanReason)}");
                 if (!_store.Accounts.Any(a => a.Banned)) GD.Print("Nobody is banned.");
@@ -833,7 +853,27 @@ internal sealed partial class GameServer : Node
         _door = _door.ContinueWith(_ => FrontDoor.Close(port));
     }
 
-    internal void ShowCode() => GD.Print($"Server code: {Wire.ShowCode(Code)}\nA new player needs it once. Share it only with people you want here.");
+    private void SetJoinPassword(string arg)
+    {
+        if (arg != "")
+        {
+            string wanted = arg.Equals("off", StringComparison.OrdinalIgnoreCase) ? "" : arg;
+            if (ServerStore.WhyNotJoinPassword(wanted) is { } wrong) { GD.Print(wrong); return; }
+            AskNewPlayers(wanted);
+        }
+        ShowJoining();
+    }
+
+    /// <summary>Whoever has an account keeps it and is not asked.</summary>
+    private void AskNewPlayers(string password)
+    {
+        _store.Settings.JoinPassword = password;
+        _store.SaveSettings();
+    }
+
+    internal void ShowJoining() => GD.Print(_store.Settings.JoinPassword is { Length: > 0 } password
+        ? $"New players need the server password: {password}\nType serverpassword off to let in everybody who has the address."
+        : "Everybody who has the address can make an account here. To ask new players for a password, type serverpassword and the password.");
 
     private static string ZoneName(string code) => UI.ZoneNames.Of(code);
 
@@ -859,10 +899,11 @@ internal sealed partial class GameServer : Node
             server.Stopped += leave;
             host.AddChild(server);
             GD.Print($"\n{server._store.Settings.Name} is open on UDP port {server._store.Settings.Port}. Protocol {Wire.Protocol}.\nFiles: {folder}");
-            server.ShowCode();
+            server.ShowJoining();
             server.CountZones();
             if (server._store.Settings.Internet) server.OpenDoor();
             server.UpdateName(true);
+            server.WarmWatch();
             server.OpenPage();
             GD.Print("Type help for commands, stop to end.\n");
             new System.Threading.Thread(() =>

@@ -18,7 +18,7 @@ One file to install and one to double-click. 🔸
 4. Allow it when Windows asks for permission. That is for the firewall and the lid.
 5. If the computer has none of the game's files yet, a window asks for a folder. Choose an EverQuest installation, prepared files, or a `world` folder (below).
 
-The rest happens by itself. The window ends with the **server code**, 20 letters and digits. Every new player needs it once. Leave the window open: closing it stops the server.
+The rest happens by itself. The server needs no password: whoever has its address can make an account and play. To let in only people you know, see [ask for a password](#ask-for-a-password). Leave the window open: closing it stops the server.
 
 **Host a server** always starts the server, also the next time. It asks again only when you type `setup` in the server window. It also does this without being told:
 
@@ -40,7 +40,19 @@ The rest happens by itself. The window ends with the **server code**, 20 letters
 | Press **More info → Run anyway** | When Windows warns about the setup file, which has no paid signature |
 | Sign in to Windows | After it has restarted for its own updates. Then the server starts by itself |
 
-What an open port exposes: anybody on the internet can send something to that one port. The connection is encrypted, an account needs the server code, and the server cuts off whoever does not log in. Nothing else on the computer is reachable through it.
+What an open port exposes: anybody on the internet can send something to that one port. The connection is encrypted, and the server cuts off whoever does not log in. Anybody who finds the address can make an account, unless you [ask for a password](#ask-for-a-password). Nothing else on the computer is reachable through it.
+
+### Ask for a password
+
+A server has none until you set one. Type `serverpassword` and the password in the server window, such as `serverpassword blue crow`, or use the page that `settings` opens. New players then need it once, to make their account. Whoever has an account is not asked. `serverpassword off` takes it away again.
+
+Without a password, strangers who find the address can make accounts too. What limits them:
+
+- 6 new accounts a day from one internet address, and 50 a day in total. Your own home counts only toward the 50. The numbers are estimates.
+- 12 players at the same time (`MaxPlayers`). Strangers can fill those places.
+- `ban`, which also stops new accounts from that address. With another address they can come back.
+
+Players still have a password of their own for their account.
 
 ### Choose the expansions 🔸
 
@@ -56,8 +68,8 @@ A new server has only the classic game open.
 Do this on the computer that has the project.
 
 1. Double-click `package.cmd`. The first time it downloads two free tools, about 1.2 GB. 🔸
-2. It asks for the address, the code and the name of your server, and remembers them outside the project. With them, players do not have to type anything. Leave the address empty for a setup without a server.
-3. A folder opens with `EverQuest-Setup-<date>.exe`. Hand it out yourself. Anybody who has it also has the address and the code.
+2. It asks for the address and the name of your server, and for its password if you have set one. It remembers them outside the project. With them, players do not have to type anything. Leave the address empty for a setup without a server.
+3. A folder opens with `EverQuest-Setup-<date>.exe`. Hand it out yourself. Anybody who has it also has the address, and the password if there is one.
 
 [Packaging](reference/packaging.md) explains what is in it.
 
@@ -71,7 +83,7 @@ Do this on the computer that has the project.
    - **Files that are ready for this game.** These are used at once.
 
    The window lists what it found and what is missing. EverQuest Legends has the zones up to Kunark. Velious, Luclin and the Planes of Power come from the older client. **Game Files** on the first screen changes the folder later.
-3. The login page opens with the server filled in. Choose an account name and a password, and press **Create Account**. Without a server in the setup, press **Change Server** and enter the address and the code.
+3. The login page opens with the server filled in. Choose an account name and a password, and press **Create Account**. Without a server in the setup, press **Change Server** and enter the address. If the host has set a server password, the page asks for it.
 4. Make a character and enter the world. It lives on this server only.
 
 At home, a router may not let you use your own outside address. Then use the address that `ipconfig` shows on the server computer, such as `192.168.1.20`.
@@ -91,16 +103,19 @@ Type these in the server window:
 | `who` | Who is playing, and where |
 | `say We restart in 5 minutes` | Tells everybody something |
 | `stop` | Saves everything and ends the server |
-| `code`, `newcode` | Shows the server code, or makes a new one. Accounts keep working |
+| `serverpassword words`, `serverpassword off` | Asks new players for this password, or for none. Alone it shows how it is |
 | `accounts` | Lists accounts and their characters |
 | `password name newpassword` | For somebody who forgot theirs |
 | `kick name` | Sends a player away |
 | `zones` | The zones in use |
 | `load` | How busy the server is: memory, the longest pause, and what took the time |
-| `settings` | Opens the page with the expansions, how fast health and mana come back, and the rule for player killing |
+| `settings` | Opens the page with the expansions, the server password, how fast health and mana come back, the rule for player killing, and the reports about cheating |
 | `expansions kunark` | The same without the page. `expansions` alone shows what is open |
 | `recovery mana 300`, `recovery mana combat 200`, `recovery health rest 500` | How fast players get health or mana back, from 100 (EverQuest's pace) to 10000 percent: always, in combat only, or out of combat only. `recovery` alone shows the rates, `recovery normal` sets all to 100. The page has them too |
 | `debug name` | Gives an account, or whoever plays that character, the debug tools, or takes them back. `debug` alone lists who has them. Nobody else can use them on a server |
+| `reports`, `reports 3` | What looks like cheating, and one report in full. `reports 3 dismiss`, `warn`, `kick`, `undo` or `ban` decides, see [cheating](reference/anti-cheat.md). The page has it too |
+| `cheating off`, `cheating report` or `cheating prevent` | What the server does about cheating. A new server prevents what it can and reports the rest |
+| `alerts name` | That player hears of reports in the game and can decide there with `/reports` |
 | `killing off`, `killing choice` or `killing everyone` | Whom players can attack without a duel, see [player killing](reference/player-killing.md). The page has it too |
 | `killing teams race`, `killing teams deity`, `killing teams off` | Teams, off by default. The page has it too |
 | `killing items on`, `killing items off` | Whether the killer may take one item, off by default. The page has it too |
@@ -114,7 +129,7 @@ Type these in the server window:
 
 Always end the server with `stop`. If the laptop loses power, players lose at most the last 15 seconds, and the creatures at most the last 2 minutes. Items that were traded, sold or dropped are never lost or doubled, see [items and coins exist once](reference/duplication.md).
 
-A ban also stops new accounts from the same internet address. From another one, whoever still has the server code could make a new account. Type `newcode` after a ban to prevent that. Existing players keep playing and need no new code, but the next setup file has to have it.
+A ban also stops new accounts from the same internet address. From another one they can make a new account. A server password that they do not know stops that. If they know it, set a new one after the ban: existing players keep playing and are not asked, but the next setup file has to have it.
 
 ### Updates
 
@@ -140,9 +155,10 @@ Look at what the game says:
 | --- | --- |
 | The server does not answer | See the list below |
 | No computer called … was found | The address has a typing mistake |
-| Enter the server code | It is the first visit from this computer. The host types `code` |
-| The server code does not belong to this server | The address leads to another server, or the code is an old one |
-| The server code is not right | The host may have made a new one. Ask for it |
+| New players need this server's password | The host has set one. The host types `serverpassword` to see it |
+| The server password is not right | The host may have changed it. Ask for it |
+| Another server answers at this address than before | Ask the host. If the server was set up anew, press **Log In Anyway**. If not, do not go on: the address may lead to somebody else's computer |
+| Too many accounts were made from your address today | Wait a day, or restart the server |
 | The account name or password is not right | The host types `password name newpassword`. The player can then choose their own with **Change Password** above their characters |
 | This game is older than the server | Install the newest setup file |
 | The server is older than this game | The host runs the newest setup file |

@@ -21,7 +21,7 @@ The server owns the world. Each player's game owns that player's character.
 
 When you hit a creature, your game rolls the hit and tells the server "I did 14 damage to it". The server takes the health off and tells everyone. When a creature hits you, the server says so and your game works out armor and runes.
 
-This is the design of most small co-op games. It keeps your own character free of lag, and most of today's code goes on working. The price is that a player who changes their own copy of the game could cheat. That does not matter among people you invite, and strangers cannot join. A public server would need the character rules on the server too, which is a far larger job.
+This is the design of most small co-op games. It keeps your own character free of lag, and most of today's code goes on working. The price is that a player who changes their own copy of the game can try to cheat. The game and the server notice and prevent a good part of that, and the host gets a report about the rest, see [cheating](reference/anti-cheat.md). It is not tamper-proof. A public server would need the character rules on the server too, which is a far larger job.
 
 ## Rules for new code
 
@@ -47,11 +47,12 @@ These matter now, for everything added before the work is done.
 
 ## Accounts and safety
 
-- The server makes a **server code** on its first start and shows it. A new player needs the code once, and picks an account name and password. Without the code nobody can make an account.
-- Half of the code is a fingerprint of the server's certificate. The game checks it before it sends a password, so nobody in between can pose as the server. The game remembers the certificate afterwards.
+- Whoever has the address can make an account (Paul, 2026-12-28). A host can set a **server password**, which a new player needs once. Each player has an account name and password of their own.
+- The game remembers the server's certificate from the first visit and sends no password when another one answers there later. The first visit itself trusts whoever answers: nothing proves the server then.
+- New accounts are limited to 6 a day from one address and 50 a day in total (`Newcomers.cs`).
 - Passwords are stored as salted PBKDF2 hashes. Wrong passwords slow down further tries from that address.
 - Before login the server accepts only tiny messages. After it, sizes and values are checked, and an account can only touch its own characters.
-- Addresses, codes and names of players stay on the computers that use them, never in this repository.
+- Addresses, passwords and names of players stay on the computers that use them, never in this repository.
 
 ## Saves
 

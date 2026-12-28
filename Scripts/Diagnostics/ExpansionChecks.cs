@@ -254,11 +254,12 @@ internal static class ExpansionChecks
     private static async Task CheckPageAsync(Action<bool, string> check)
     {
         int chosen = -1, ruled = -1;
+        string written = "";
         using var page = new HostPage(() => "{\"open\":" + chosen + "}", new()
         {
             ["/open"] = (n => n == Expansions.Clean(n), "No.", open => chosen = open),
             ["/killing"] = (n => n is >= 0 and <= 2, "No.", rule => ruled = rule),
-        });
+        }, new() { ["/password"] = (ServerStore.WhyNotJoinPassword, text => written = text) });
         if (!page.Start(38211)) { check(false, "the settings page opens"); return; }
         using var client = new System.Net.Http.HttpClient(new System.Net.Http.SocketsHttpHandler { UseProxy = false }) { Timeout = TimeSpan.FromSeconds(10) };
         string site = page.Address.TrimEnd('/');
@@ -280,6 +281,12 @@ internal static class ExpansionChecks
         check((await Ask(get, "/state", host: "example.com")).Status == HttpStatusCode.Forbidden, "nor under another name");
         check((await Ask(post, "/open", "9", site)).Status == HttpStatusCode.BadRequest && (await Ask(post, "/open", "x", site)).Status == HttpStatusCode.BadRequest && chosen == 2, "nonsense is refused");
         check((await Ask(post, "/killing", "2", site)).Status == HttpStatusCode.OK && ruled == 2 && chosen == 2 && (await Ask(post, "/killing", "3", site)).Status == HttpStatusCode.BadRequest && (await Ask(post, "/killing", "0")).Status == HttpStatusCode.Forbidden && ruled == 2, "the rule for player killing is set the same way");
+        check((await Ask(post, "/password", "\" open sesame \"", site)).Status == HttpStatusCode.OK && written == "open sesame" && (await Ask(post, "/password", "\"abc\"", site)).Status == HttpStatusCode.BadRequest
+            && (await Ask(post, "/password", "5", site)).Status == HttpStatusCode.BadRequest && (await Ask(post, "/password", "\"\"")).Status == HttpStatusCode.Forbidden && written == "open sesame", "the server's password is set there too");
+        var newcomers = new Newcomers();
+        const string outside = "203.0.113.5";
+        check(Enumerable.Range(0, Newcomers.Each).All(_ => newcomers.Admit(outside, 0) == null) && newcomers.Admit(outside, 1) != null && newcomers.Admit("203.0.113.6", 1) == null, "one address makes only a few accounts a day");
+        check(Enumerable.Range(0, Newcomers.All - Newcomers.Each - 1).All(_ => newcomers.Admit("192.168.1.20", 2) == null) && newcomers.Admit("192.168.1.20", 3) != null && newcomers.Admit(outside, 90_000) == null, "at home there may be more, up to the limit for all, and the next day it goes on");
         check((await Ask(get, "/server.json")).Status == HttpStatusCode.NotFound, "and nothing else is served");
     }
 }

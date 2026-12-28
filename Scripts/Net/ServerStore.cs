@@ -29,11 +29,15 @@ internal sealed class ServerSettings
     public int KillingTeams { get; set; }
     /// <summary>Whoever kills a player may take one item.</summary>
     public bool KillingItems { get; set; }
+    /// <summary>What the server does about cheating: 0 nothing, 1 report it, 2 also refuse what is impossible.</summary>
+    public int Cheating { get; set; } = 2;
+    /// <summary>Accounts that hear of reports about cheating in the game and can decide about them.</summary>
+    public List<string> Watchers { get; set; } = [];
     /// <summary>A name of duckdns.org that follows the address of this home, and the password for it.</summary>
     public string DuckName { get; set; } = "";
     public string DuckToken { get; set; } = "";
-    /// <summary>The first part of the server code. Whoever has it can make an account.</summary>
-    public string Secret { get; set; } = "";
+    /// <summary>What a new player has to know to make an account. Empty, as it is unless the host sets one: anybody can.</summary>
+    public string JoinPassword { get; set; } = "";
 }
 
 /// <summary>Deaths and coin that wait for somebody to come back, by character.</summary>
@@ -86,8 +90,7 @@ internal sealed partial class ServerStore
         Directory.CreateDirectory(folder);
         Settings = Load<ServerSettings>("server") ?? new ServerSettings();
         if (Settings.World == "") Settings.World = Guid.NewGuid().ToString("N");
-        if (Settings.Secret.Length != Wire.SecretLetters) NewSecret();
-        else Put("server", Settings);
+        Put("server", Settings);
         foreach (var account in Load<List<Account>>("accounts") ?? []) _accounts[account.Name] = account;
         _guilds = Load<List<Guild>>("guilds") ?? [];
         foreach (var guild in _guilds) guild.Complete();
@@ -99,11 +102,11 @@ internal sealed partial class ServerStore
     internal Feuds Feuds { get; }
     internal void SaveFeuds() => Put("feuds", Feuds);
 
-    internal void NewSecret()
-    {
-        Settings.Secret = Wire.Spell(RandomNumberGenerator.GetBytes(8), Wire.SecretLetters);
-        Put("server", Settings);
-    }
+    internal static string? WhyNotJoinPassword(string password) => password.Length is > 0 and < 4 or > 40 ? "A server password has 4 to 40 characters." : null;
+
+    /// <summary>Whether somebody with this server password may make an account.</summary>
+    internal bool Admits(string password)
+        => Settings.JoinPassword == "" || CryptographicOperations.FixedTimeEquals(System.Text.Encoding.UTF8.GetBytes(password.Trim()), System.Text.Encoding.UTF8.GetBytes(Settings.JoinPassword));
 
     // A damaged accounts file must stop the server. Starting without it would write an empty one over it.
     private T? Load<T>(string name) where T : class
@@ -260,9 +263,24 @@ internal sealed partial class ServerStore
         return save.Gear.All(g => fresh.EquippedItemIds.GetValueOrDefault(g.Key) == g.Value);
     }
 
+    /// <summary>Puts an older state of a character in the place of the present one. Returns why not, or null.</summary>
+    internal string? Restore(Account account, string id, string text)
+    {
+        if (!account.Characters.Contains(id)) return "That character is gone.";
+        try
+        {
+            var save = CharacterSave.Parse(text, id);
+            WorldSave.Store(CharacterFolder, id, text);
+            _characters[id] = save;
+            return null;
+        }
+        catch (Exception ex) when (ex is JsonException or InvalidDataException or IOException or UnauthorizedAccessException) { return "The character could not be put back: " + ex.Message; }
+    }
+
     /// <summary>Keeps a character as their game sent it. Returns what is wrong with it, or null.</summary>
     /// <param name="whyNotThere">Why they cannot be in the zone that it says, or null.</param>
-    internal string? Keep(Account account, string id, string text, Func<string, string?> whyNotThere)
+    /// <param name="whyOther">Why it cannot be the same character as before, or null.</param>
+    internal string? Keep(Account account, string id, string text, Func<string, string?> whyNotThere, Func<CharacterDraft, string?>? whyOther = null)
     {
         CharacterSave save;
         try
@@ -271,6 +289,8 @@ internal sealed partial class ServerStore
             if (WhyNotCharacter(account, id, save.Draft.Name) is { } problem) return problem;
             if (whyNotThere(save.Zone) is { } closedZone) return closedZone;
             if (save.World != Settings.World) return "It was made on another server.";
+            // Another race or class would be another character. The rest is only reported.
+            if (whyOther?.Invoke(save.Draft) != null && Settings.Cheating == 2 && _characters.TryGetValue(id, out var was) && (was.Draft.Race != save.Draft.Race || was.Draft.Class != save.Draft.Class)) return "It is another character than before.";
             if (!account.Characters.Contains(id))
             {
                 CharacterCreationRules.ValidateOrThrow(save.Draft);
