@@ -1,3 +1,5 @@
+using Godot;
+
 namespace CampCheck;
 
 /// <summary>Work on other threads that uses the engine. The game must not close while any of it runs.</summary>
@@ -35,6 +37,25 @@ internal static class EngineWork
             finally { Interlocked.Decrement(ref _running); }
         }) { IsBackground = true, Priority = ThreadPriority.Lowest, Name = "Ahead" }.Start();
         return done.Task;
+    }
+
+    /// <summary>
+    /// Makes a texture of a picture that nobody needs afterwards. Any thread may do this. Never dispose such a picture there:
+    /// without a graphics card, as on a server, the renderer holds it until the main thread gets to it, and Godot's Dispose still
+    /// reads what the main thread may have deleted a moment before.
+    /// </summary>
+    internal static ImageTexture Texture(Image picture)
+    {
+        var texture = ImageTexture.CreateFromImage(picture);
+        Release(picture);
+        return texture;
+    }
+
+    /// <summary>Lets go of a picture that the renderer was given, on the main thread.</summary>
+    internal static void Release(Image picture)
+    {
+        if (OS.GetThreadCallerId() == OS.GetMainThreadId()) picture.Dispose();
+        else Callable.From(picture.Dispose).CallDeferred();
     }
 
     internal static Task Run(Action work) => Run(() => { work(); return true; });

@@ -74,7 +74,7 @@ internal static partial class MovingFrames
         }
         var frames = new Texture2DArray();
         if (frames.CreateFromImages(new Godot.Collections.Array<Image>(images!)) != Error.Ok) return null;
-        foreach (var image in images) image!.Dispose();
+        foreach (var image in images) EngineWork.Release(image!);
         return Loaded[first] = frames;
     }
 }

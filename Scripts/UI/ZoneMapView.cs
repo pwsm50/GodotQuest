@@ -442,16 +442,16 @@ internal sealed partial class ZoneMapView : Control
                 bytes[i] = bytes[i + 1] = bytes[i + 2] = (byte)(value * 255);
                 bytes[i + 3] = (byte)(alpha * 255);
             }
-        using var image = Image.CreateFromData(side, side, false, Image.Format.Rgba8, bytes);
+        var image = Image.CreateFromData(side, side, false, Image.Format.Rgba8, bytes);
         image.GenerateMipmaps();
-        return ImageTexture.CreateFromImage(image);
+        return EngineWork.Texture(image);
     }
 
     private static ImageTexture Cloud()
     {
         using var noise = new FastNoiseLite { Seed = 5, Frequency = .012f, NoiseType = FastNoiseLite.NoiseTypeEnum.SimplexSmooth, FractalOctaves = 3 };
-        using var image = noise.GetSeamlessImage(256, 256);
+        var image = noise.GetSeamlessImage(256, 256);
         image.GenerateMipmaps();
-        return ImageTexture.CreateFromImage(image);
+        return EngineWork.Texture(image);
     }
 }

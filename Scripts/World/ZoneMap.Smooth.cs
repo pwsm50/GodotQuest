@@ -219,9 +219,9 @@ internal sealed partial class ZoneMap
 
         static ImageTexture Texture(int w, int h, byte[] bytes)
         {
-            using var image = Image.CreateFromData(w, h, false, Image.Format.Rgba8, bytes);
+            var image = Image.CreateFromData(w, h, false, Image.Format.Rgba8, bytes);
             image.GenerateMipmaps();
-            return ImageTexture.CreateFromImage(image);
+            return EngineWork.Texture(image);
         }
     }
 

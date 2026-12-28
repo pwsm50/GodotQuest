@@ -339,10 +339,10 @@ public partial class CombatFeedback : Node3D
             texture = CourtTheme.Vector(64,64,"<circle cx='32' cy='32' r='32' fill='url(#glow)'/><circle cx='32' cy='32' r='10' fill='white'/>");
         else
         {
-            using var image = Image.LoadFromFile(emitter.Image);
+            var image = Image.LoadFromFile(emitter.Image);
             if (image == null || image.IsEmpty()) return null;
             image.FlipY();
-            texture = ImageTexture.CreateFromImage(image);
+            texture = EngineWork.Texture(image);
         }
         return _textures[emitter.Image] = texture;
     }

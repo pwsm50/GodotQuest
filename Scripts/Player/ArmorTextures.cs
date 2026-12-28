@@ -201,12 +201,12 @@ internal sealed class ArmorTextures
             _textures[(file, tint)] = texture;
         if (texture == null && !_textures.ContainsKey((file, tint)))
         {
-            using var image = System.IO.File.Exists(file) ? Image.LoadFromFile(file) : null;
+            var image = System.IO.File.Exists(file) ? Image.LoadFromFile(file) : null;
             if (image != null && !image.IsEmpty())
             {
                 Tint(image, Color.FromString(tint, Colors.White));
                 image.GenerateMipmaps();
-                texture = ImageTexture.CreateFromImage(image);
+                texture = EngineWork.Texture(image);
                 Shared[(file, tint)] = new(texture);
             }
             _textures[(file, tint)] = texture;

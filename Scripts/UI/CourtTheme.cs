@@ -20,9 +20,9 @@ internal static class CourtTheme
 
     public static Texture2D Vector(int w, int h, string shapes)
     {
-        using var image = Drawing(w, h, shapes);
+        var image = Drawing(w, h, shapes);
         image.GenerateMipmaps(); // Keeps the drawing readable at small sizes.
-        return ImageTexture.CreateFromImage(image);
+        return EngineWork.Texture(image);
     }
 
     /// <summary>The same drawing before it goes to the graphics card. Reading a texture back is slow.</summary>
