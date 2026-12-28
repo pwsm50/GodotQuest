@@ -491,12 +491,9 @@ public partial class GameplaySession
         if (TakeDropped(thing)) return true;
         if (Character.Inventory.Refuses(ItemId(thing.Item))) { ShowMessage(ItemDatabase.Get(ItemId(thing.Item))!.AlreadyOwned); return true; }
         if (IsShared) { ReachFor(thing); return true; }
-        if (Character.Inventory.Gain(ItemId(thing.Item)) > 0) { ShowMessage(Character.Inventory.NoRoomFor(ItemId(thing.Item))); return true; }
         Say(ChatKind.Loot, $"You pick up {QuestRecord.NameOf(thing.Item)}.");
         _questWorld.Lift(thing);
-        Sheet.UpdateBag();
-        Journal.Refresh();
-        WorldChanged?.Invoke();
+        LiftUp(Inventory.Create(ItemId(thing.Item)));
         return true;
     }
 
@@ -520,6 +517,7 @@ public partial class GameplaySession
         => _ground.Show(thing, QuestRecord.NameOf(thing.Item), at, Actors?.HeldModel(CreatureGear.OnGround(thing.Item)));
     internal void ShowOnGroundForTest(GroundThing thing, Vector3 at) => ShowOnGround(thing, at);
     internal Aabb GroundBoxForTest(GroundThing thing) => _ground.BoxOf(thing);
+    internal IEnumerable<string> GroundWordsForTest(GroundThing thing) => _ground.WordsOf(thing);
     internal string? GroundModelForTest(GroundThing thing) => _ground.ModelOf(thing);
 
     internal List<GroundThing> GroundForTest => _questWorld.Ground.ToList();

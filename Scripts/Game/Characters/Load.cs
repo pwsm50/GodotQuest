@@ -26,7 +26,7 @@ public static class Load
 
     internal static int Worn(CharacterState who) => who.EquippedItemIds.Sum(worn => (ItemDatabase.Get(worn.Value)?.Weight ?? 0) * Math.Max(1, who.EquippedCount(worn.Key)));
 
-    internal static int Carried(CharacterState who, int copper) => Worn(who) + Inside(who.Inventory.Root) + OfCoins(copper);
+    internal static int Carried(CharacterState who, int copper) => Worn(who) + Inside(who.Inventory.Root) + (who.Inventory.Hand is { } hand ? Inside(hand) : 0) + OfCoins(copper);
 
     public static float Overload(int weight, int limit) => weight <= limit ? 0f : (weight - limit) / (float)limit;
     public static float SpeedFactor(float overload) => Math.Clamp(1f - overload, SlowestFactor, 1f);

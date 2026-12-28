@@ -62,6 +62,8 @@ internal static class DropChecks
         Check(root.Slots[1] == null && Last().What.Slots[0]?.Count == 3, "a bag goes with what is in it");
         Check(game.Dropped.Values.All(a => game.Dropped.Values.All(b => a == b || a.At.DistanceTo(b.At) > .4f)), "the two lie side by side");
         await frames();
+        foreach (int each in game.Dropped.Keys)
+            Check(!game.GroundWordsForTest(game.DroppedThingForTest(each)).Any() && game.DroppedThingForTest(each).Item == 0, "a bag on the ground says nothing about what is in it");
         await capture("dropped");
 
         var saved = System.Text.Json.JsonSerializer.Deserialize<WorldSave>(System.Text.Json.JsonSerializer.Serialize(game.CaptureWorld("test")))!;
@@ -69,12 +71,71 @@ internal static class DropChecks
 
         int Number(string id) => game.Dropped.Last(d => d.Value.What.Id == id).Key;
         game.PickUp(game.DroppedThingForTest(Number("field_pouch")));
-        Check(root.Slots.Any(s => s?.Id == "field_pouch" && s.Slots[0]?.Count == 3), "the bag comes back full");
+        Check(sheet.CarriedId == "field_pouch" && pack.Lifted?.Slots[0]?.Count == 3 && root.Slots.Count(s => s != null) == 1, "the bag comes up on the pointer, full, and not into the inventory");
+        await frames();
+        await capture("lifted");
+        World();
+        Check(sure.Visible, "a click on the ground drops it again");
+        click(sure.YesForTest, MouseButton.Left);
+        Check(pack.Lifted == null && !sheet.IsCarrying && game.Dropped.Count == before + 2, "and it lies there once more");
+        game.PickUp(game.DroppedThingForTest(Number("field_pouch")));
+        click(sheet.CellForTest(2), MouseButton.Left);
+        Check(root.Slots[2]?.Id == "field_pouch" && sheet.CarriedId == bound.Id && pack.Lifted?.Id == bound.Id, "put on another item it takes that one's place, and the other comes up");
+        World();
+        Check(!sure.Visible && sheet.CarriedId == bound.Id, "a No Drop item stays on the pointer");
+        sheet.Close();
+        Check(sheet.CarriedId == bound.Id, "also when the window closes");
+        sheet.Open();
+        click(sheet.CellForTest(2), MouseButton.Left);
+        click(sheet.CellForTest(1), MouseButton.Left);
+        Check(root.Slots[1]?.Slots[0]?.Count == 3 && root.Slots[2]?.Id == bound.Id && !sheet.IsCarrying && pack.Lifted == null && pack.AllIds().Count() == 5, "and back");
+
+        // Full bags.
         var whole = pack.Root;
-        pack.Root = new() { Slots = [new() { Id = bound.Id }] };
+        int all = whole.Slots.Length;
+        pack.Root = new() { Slots = [new() { Id = "bone_chip", Count = 15 }] };
         game.PickUp(game.DroppedThingForTest(Number("bone_chip")));
-        Check(game.Dropped.Count == before + 1, "a full inventory leaves things where they are");
+        Check(sheet.CarriedId == "bone_chip" && pack.Lifted?.Count == 9 && game.Dropped.Count == before, "with full bags it comes up as well");
+        sheet.PutBack();
+        int most = ItemDatabase.Get("bone_chip")!.StackLimit;
+        Check(pack.AllIds().Count() == 24 && pack.Root.Slots[0]!.Count == Math.Min(24, most) && (pack.Lifted?.Count ?? 0) == Math.Max(0, 24 - most) && sheet.IsCarrying == (24 > most), $"Escape puts as much away as there is room for ({pack.Root.Slots[0]!.Count} and {pack.Lifted?.Count})");
+        pack.Root = new() { Slots = [new() { Id = bound.Id }] };
+        pack.Hand = new() { Slots = [new() { Id = "bone_chip", Count = 9 }] };
+        sheet.UpdateBag();
+        sheet.PutBack();
+        Check(sheet.CarriedId == "bone_chip" && pack.Lifted?.Count == 9, "without any room it stays on the pointer");
+
+        // Whatever happens to the character, it is there once.
+        var copy = System.Text.Json.JsonSerializer.Deserialize<Inventory>(System.Text.Json.JsonSerializer.Serialize(pack))!;
+        Check(copy.Lifted?.Count == 9 && copy.AllIds().Count() == 10, "a save has it");
+        var again = new CharacterState(game.Character.Draft);
+        again.RestoreSave(new CharacterSave { Pack = copy, Level = 1 });
+        var body = new PlayerCorpse();
+        again.LeaveBelongings(body);
+        Check(again.Inventory.Lifted == null && again.Inventory.AllIds().Count() == 0 && body.Pack.Hand == null && body.Pack.AllIds().Count() == 10, "it goes to the corpse with the rest");
+        again.TakeBelongings(body);
+        Check(again.Inventory.AllIds().Count() == 10 && body.IsEmpty, "and comes back from there");
+        Check(pack.Take("bone_chip") && pack.Lifted?.Count == 8, "who wants one of them gets it from the pointer too");
+        sheet.UpdateBag();
+        game.DropForTest(0);
+        Check(sheet.IsCarrying, "it stays there while something else goes");
+        World();
+        click(sure.YesForTest, MouseButton.Left);
+        Check(pack.Lifted == null && Last().What.Count == 8 && game.Dropped.Count == before + 1, "and can go back on the ground");
+
+        // Two of a kind.
+        var lone = ItemDatabase.All.First(i => i.IsLore && !i.IsNoDrop && i.BagSlots == 0);
+        pack.Root = new() { Slots = [new() { Id = lone.Id }, null, null] };
+        game.DropForTest(0);
+        pack.Root.Slots[1] = new() { Id = lone.Id };
+        game.PickUp(game.DroppedThingForTest(Number(lone.Id)));
+        Check(game.Chat.Texts.Last() == GameplaySession.CannotCarry && pack.AllIds().Count() == 1, $"a refusal does not tell either ({game.Chat.Texts.Last()})");
+        pack.Root.Slots[1] = null;
+        game.PickUp(game.DroppedThingForTest(Number(lone.Id)));
+        Check(pack.AllIds().Single() == lone.Id && game.Dropped.Count == before + 1, "without the other one it comes along");
+        pack.Hand = null;
         pack.Root = whole;
+        sheet.UpdateBag();
 
         click(sheet.CellForTest(2), MouseButton.Left);
         World();
@@ -181,7 +242,7 @@ internal static class DropChecks
         var spot = world.Player!.GlobalPosition;
         walk(spot + new Vector3(2, 0, 0));
         await Until(() => game.OtherPlayers.FirstOrDefault() is { } other && Math.Abs(other.WorldX - spot.X - 2) < 1, "the second player close by", 5);
-        var lies = new Dictionary<int, (string Item, int Count, Vector3 At)>();
+        var lies = new Dictionary<int, Vector3>();
         InventoryItem? got = null;
         void Hear(Msg kind, BinaryReader r)
         {
@@ -189,7 +250,8 @@ internal static class DropChecks
             switch ((DropNews)r.ReadByte())
             {
                 case DropNews.Lies:
-                    for (int n = r.ReadUInt16(); n > 0; n--) lies[r.ReadInt32()] = (r.ReadString(), r.ReadInt32(), new Vector3(r.ReadSingle(), r.ReadSingle(), r.ReadSingle()));
+                    for (int n = r.ReadUInt16(); n > 0; n--) lies[r.ReadInt32()] = new Vector3(r.ReadSingle(), r.ReadSingle(), r.ReadSingle());
+                    if (r.BaseStream.Position != r.BaseStream.Length) lies[-1] = default;
                     break;
                 case DropNews.Gone: lies.Remove(r.ReadInt32()); break;
                 case DropNews.Yours: got = GameplaySession.ReadDropped(r.ReadText()); break;
@@ -210,27 +272,55 @@ internal static class DropChecks
         game.Sheet.CellForTest(0).EmitSignal(BaseButton.SignalName.Pressed);
         Check(game.Sheet.IsCarrying && game.Sheet.DropOnGround() && pack.Root.Slots[0] == null, "the first player drops a bag");
         await Until(() => lies.Count == 1 && game.Dropped.Count == 1, "both to see it", 5);
-        Check(lies.Values.Single().Item == "field_pouch" && game.Dropped.Values.Single().What.Slots.Length == 0, "both see it, but not what is in it");
+        Check(!lies.ContainsKey(-1) && game.Dropped.Values.Single().What is { Id: "", Slots.Length: 0 } && !game.GroundWordsForTest(game.DroppedThingForTest(lies.Keys.Single())).Any(), "both are told where a bag lies, and nothing else");
 
         // Both reach for it at the same moment.
         int number = lies.Keys.Single();
         friend.Tell(Msg.TakeDropped, w => w.Write(number));
         game.PickUp(game.DroppedThingForTest(number));
-        await Until(() => lies.Count == 0 && game.Dropped.Count == 0 && (got != null) != (pack.Root.Slots[0] != null), "one of them to have it", 5);
-        Check((got ?? pack.Root.Slots[0])!.Slots[1]?.Count == 7, $"one of them gets it, with all that was in it ({(got != null ? "the second" : "the first")})");
+        await Until(() => lies.Count == 0 && game.Dropped.Count == 0 && (got != null) != (pack.Lifted != null), "one of them to have it", 5);
+        Check((got ?? pack.Lifted)!.Slots[1]?.Count == 7, $"one of them gets it, with all that was in it ({(got != null ? "the second" : "the first")})");
 
-        pack.Root.Slots[0] = null;
+        if (got == null) Check(game.Sheet.CarriedId == "field_pouch", "on the pointer");
+        pack.Hand = null;
+        game.Sheet.UpdateBag();
         Lay("""{"Id":"bone_chip","Count":100000}""", spot + new Vector3(1, 0, 0));
         Lay("""{"Id":"no_such_thing"}""", spot);
         Lay("nonsense", spot);
         Lay($$"""{"Id":"{{ItemDatabase.All.First(i => i.IsNoDrop).Id}}"}""", spot);
         Lay("""{"Id":"silk_thread","Count":2}""", spot + new Vector3(500, 0, 0));
         await Until(() => game.Dropped.Count == 2, "the second player's things", 5);
-        var (chips, thread) = (game.Dropped.First(d => d.Value.What.Id == "bone_chip"), game.Dropped.First(d => d.Value.What.Id == "silk_thread"));
-        Check(chips.Value.What.Count == ItemDatabase.Get("bone_chip")!.StackLimit && thread.Value.At.DistanceTo(spot) < 10, "nonsense is not kept, and nothing lands far from who drops it");
+        var (chips, thread) = (game.Dropped.MinBy(d => d.Key), game.Dropped.MaxBy(d => d.Key));
+        Check(thread.Value.At.DistanceTo(spot) < 10, "nonsense is not kept, and nothing lands far from who drops it");
+        // The first player has one of these already: the server hands it out, and the game puts it back.
+        var lone = ItemDatabase.All.First(i => i.IsLore && !i.IsNoDrop && i.BagSlots == 0);
+        friend.Tell(Msg.TakeDropped, w => w.Write(chips.Key));
+        await Until(() => lies.Count == 1, "the second player to take one back", 5);
+        Lay($$"""{"Id":"{{lone.Id}}"}""", spot + new Vector3(1, 0, 0));
+        await Until(() => game.Dropped.Count == 2, "a single one", 5);
+        chips = game.Dropped.MaxBy(d => d.Key);
+        pack.Root.Slots[0] = new() { Id = lone.Id };
         game.PickUp(game.DroppedThingForTest(chips.Key));
-        await Until(() => pack.Root.Slots[0] is { Id: "bone_chip" } && lies.Count == 1, "the first player to pick it up", 5);
-        Check(true, "the first player picks up what the second has dropped");
+        await Until(() => !game.Dropped.ContainsKey(chips.Key) && game.Dropped.Count == 2 && lies.Count == 2, "the bag to lie there again", 5);
+        Check(pack.AllIds().Count() == 1 && game.Dropped.MaxBy(d => d.Key).Value.At.DistanceTo(chips.Value.At) < .1f, "what the first player may not have lies where it lay");
+        pack.Root.Slots[0] = null;
+        friend.Tell(Msg.TakeDropped, w => w.Write(game.Dropped.Keys.Max()));
+        await Until(() => lies.Count == 1, "that to go", 5);
+        Lay("""{"Id":"bone_chip","Count":100000}""", spot + new Vector3(1, 0, 0));
+        await Until(() => game.Dropped.Count == 2, "the chips again", 5);
+        chips = game.Dropped.MaxBy(d => d.Key);
+        game.PickUp(game.DroppedThingForTest(chips.Key));
+        await Until(() => game.Sheet.CarriedId == "bone_chip" && lies.Count == 1, "the first player to pick it up", 5);
+        Check(pack.Root.Slots[0] == null && pack.Lifted!.Count == ItemDatabase.Get("bone_chip")!.StackLimit, "the first player picks up what the second has dropped, no more than a stack");
+        // Something else comes while the pointer is busy.
+        Lay("""{"Id":"silk_thread","Count":3}""", spot + new Vector3(1, 0, 0));
+        await Until(() => game.Dropped.Count == 2, "one more", 5);
+        game.PickUp(game.DroppedThingForTest(game.Dropped.Keys.Max()));
+        await Until(() => pack.CountOf("silk_thread") == 3, "it to come along", 5);
+        Check(pack.Lifted is { Id: "bone_chip" } && pack.Root.Slots[0] is { Id: "silk_thread", Count: 3 }, "with something on the pointer already it goes into the bags");
+        pack.Hand = null;
+        pack.Root.Slots[0] = null;
+        game.Sheet.UpdateBag();
 
         // From afar the server hands out nothing.
         got = null;

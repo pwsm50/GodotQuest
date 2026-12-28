@@ -194,7 +194,7 @@ internal static class DupeChecks
         bool asks = Game().Settings.ConfirmDrop;
         async Task Drop(string id)
         {
-            Array.Clear(Pack().Root.Slots);
+            Pack().Hand = null; Array.Clear(Pack().Root.Slots);
             Pack().Root.Slots[0] = new() { Id = id };
             // Back after a lost connection it is a new session.
             Game().Settings.ConfirmDrop = false;
@@ -204,31 +204,37 @@ internal static class DupeChecks
             Game().Sheet.CellForTest(0).EmitSignal(BaseButton.SignalName.Pressed);
             if (!Game().Sheet.IsCarrying || !Game().Sheet.DropOnGround()) throw new InvalidOperationException("nothing was dropped");
         }
-        int Lying(string id) => Game().Dropped.Values.Count(d => d.What.Id == id);
+        // This game does not know what is in a bag on the ground, so they are counted, and what is reached for is the last one put down.
+        int others = Game().Dropped.Count;
+        int Lying() => Game().Dropped.Count - others;
+        int Newest() => Game().Dropped.Keys.Max();
         await Drop(plain[2]);
-        await Until(() => Lying(plain[2]) == 1, "the thing on the ground", 5);
+        await Until(() => Lying() == 1, "the thing on the ground", 5);
         Check(!Stored().AllIds().Contains(plain[2]), "killing the game right after dropping something brings nothing back");
-        Game().PickUp(Game().DroppedThingForTest(Game().Dropped.First(d => d.Value.What.Id == plain[2]).Key));
+        Game().PickUp(Game().DroppedThingForTest(Newest()));
         app.Online!.CutForTest();
         await Back();
-        Check(Lying(plain[2]) + Has(plain[2]) == 1, $"picked up while the cable is pulled, it is there once ({Lying(plain[2])} on the ground, {Has(plain[2])} in the bags)");
-        if (Lying(plain[2]) == 1)
+        Check(Lying() + Has(plain[2]) == 1, $"picked up while the cable is pulled, it is there once ({Lying()} on the ground, {Has(plain[2])} in the bags)");
+        if (Lying() == 1)
         {
-            Game().PickUp(Game().DroppedThingForTest(Game().Dropped.First(d => d.Value.What.Id == plain[2]).Key));
+            Game().PickUp(Game().DroppedThingForTest(Newest()));
             await app.Online!.CutAnswersForTest();
             await Back();
-            Check(Lying(plain[2]) == 0 && Has(plain[2]) == 1, $"picked up while the answer gets lost, it comes after all, once ({Lying(plain[2])} on the ground, {Has(plain[2])} in the bags)");
+            Check(Lying() == 0 && Has(plain[2]) == 1, $"picked up while the answer gets lost, it comes after all, once ({Lying()} on the ground, {Has(plain[2])} in the bags)");
         }
         await Drop(plain[3]);
         await app.Online!.CutAnswersForTest();
         await Back();
-        Check(Lying(plain[3]) == 1 && Has(plain[3]) == 0, $"dropped while the answer gets lost, it lies there once ({Lying(plain[3])} on the ground, {Has(plain[3])} in the bags)");
-        Game().PickUp(Game().DroppedThingForTest(Game().Dropped.First(d => d.Value.What.Id == plain[3]).Key));
-        await Until(() => Has(plain[3]) == 1 && Lying(plain[3]) == 0, "it back", 5);
+        Check(Lying() == 1 && Has(plain[3]) == 0, $"dropped while the answer gets lost, it lies there once ({Lying()} on the ground, {Has(plain[3])} in the bags)");
+        Game().PickUp(Game().DroppedThingForTest(Newest()));
+        await Until(() => Has(plain[3]) == 1 && Lying() == 0, "it back", 5);
+        app.Online!.CutForTest();
+        await Back();
+        Check(Has(plain[3]) == 1 && Lying() == 0 && Game().Sheet.CarriedId == plain[3], "what is on the pointer when the cable is pulled is still there afterwards, once");
         await Drop(plain[3]);
         app.Online!.CutForTest();
         await Back();
-        Check(Lying(plain[3]) + Has(plain[3]) == 1, $"dropped while the cable is pulled, too ({Lying(plain[3])} on the ground, {Has(plain[3])} in the bags)");
+        Check(Lying() + Has(plain[3]) == 1, $"dropped while the cable is pulled, too ({Lying()} on the ground, {Has(plain[3])} in the bags)");
 
         // ---- a quest
         await app.TravelAsync(app.World!, "gfaydark", null);
@@ -244,7 +250,7 @@ internal static class DupeChecks
                 gallin = Game().Content.Npcs.First(n => n.IsAlive && n.Name.Contains("Gallin"));
                 app.World!.Player!.TeleportTo(new Vector3(gallin.WorldX + 2, gallin.WorldY + .1f, gallin.WorldZ));
                 string meat = DroppedItems.FindId(SharkMeat)!;
-                Array.Clear(Pack().Root.Slots);
+                Pack().Hand = null; Array.Clear(Pack().Root.Slots);
                 Pack().Grant(meat);
                 await Wait(.5);
                 long earlier = Game().Character.Experience;
@@ -263,7 +269,7 @@ internal static class DupeChecks
 
         gallin = Game().Content.Npcs.First(n => n.IsAlive && n.Name.Contains("Gallin"));
         app.World!.Player!.TeleportTo(new Vector3(gallin.WorldX + 2, gallin.WorldY + .1f, gallin.WorldZ));
-        Array.Clear(Pack().Root.Slots);
+        Pack().Hand = null; Array.Clear(Pack().Root.Slots);
         Pack().Grant(DroppedItems.FindId(SharkMeat)!);
         await Wait(.5);
         long knew = Game().Character.Experience;
@@ -290,16 +296,16 @@ internal static class DupeChecks
             await Until(() => Game().OtherPlayers.Any(), "the second player", 10);
             await Wait(1);
         }
-        int on = Lying(plain[0]);
+        int on = Lying();
         await Drop(plain[0]);
-        await Until(() => Lying(plain[0]) == on + 1, "the thing on the ground", 5);
+        await Until(() => Lying() == on + 1, "the thing on the ground", 5);
         await Wait(.3);
-        Game().PickUp(Game().DroppedThingForTest(Game().Dropped.First(d => d.Value.What.Id == plain[0]).Key));
+        Game().PickUp(Game().DroppedThingForTest(Newest()));
         await Away();
         int kept = Has(plain[0]);
         await Home();
-        Check(Lying(plain[0]) + kept == on + 1 && Has(plain[0]) == kept, $"picked up on the way into another zone, it is there once ({Lying(plain[0])} on the ground, {kept} in the bags)");
-        Array.Clear(Pack().Root.Slots);
+        Check(Lying() + kept == on + 1 && Has(plain[0]) == kept, $"picked up on the way into another zone, it is there once ({Lying()} on the ground, {kept} in the bags)");
+        Pack().Hand = null; Array.Clear(Pack().Root.Slots);
         Pack().Root.Slots[0] = new() { Id = plain[0] };
         Game().Sheet.UpdateBag();
         Game().SelectTarget(Game().OtherPlayers.Single());
@@ -334,18 +340,18 @@ internal static class DupeChecks
             await Back();
         }
         await Wait(1);
-        int before = Lying(plain[2]);
+        int before = Lying();
         await Drop(plain[2]);
         int ground = before + 1;
-        await Until(() => Lying(plain[2]) == ground, "the thing on the ground", 5);
+        await Until(() => Lying() == ground, "the thing on the ground", 5);
         await Wait(.2);
         await CrashNow();
-        Check(Lying(plain[2]) == ground && Has(plain[2]) == 0, $"what lay on the ground when the server crashed lies there again, and nobody else has it ({Lying(plain[2])} of {ground}, {Has(plain[2])} in the bags)");
-        Game().PickUp(Game().DroppedThingForTest(Game().Dropped.First(d => d.Value.What.Id == plain[2]).Key));
+        Check(Lying() == ground && Has(plain[2]) == 0, $"what lay on the ground when the server crashed lies there again, and nobody else has it ({Lying()} of {ground}, {Has(plain[2])} in the bags)");
+        Game().PickUp(Game().DroppedThingForTest(Newest()));
         await Until(() => Has(plain[2]) == 1, "the thing in the bags", 5);
         await Wait(.05);
         await CrashNow();
-        Check(Lying(plain[2]) == ground - 1 && Has(plain[2]) == 1, $"what was picked up before a crash is in the bags and not on the ground ({Lying(plain[2])}, {Has(plain[2])})");
+        Check(Lying() == ground - 1 && Has(plain[2]) == 1, $"what was picked up before a crash is in the bags and not on the ground ({Lying()}, {Has(plain[2])})");
         if (Game().Content.Npcs.FirstOrDefault(n => n.IsAlive && n is { IsRemote: true, Number: > 0 } && n.Def.IsAttackable && n.Def.Point is not { RespawnSeconds: < 300 }) is { } prey)
         {
             string slain = prey.Id;
@@ -377,7 +383,7 @@ internal static class DupeChecks
             if (kind == Msg.StallOpen) opened = true;
         };
         ushort me = app.Online!.Id;
-        Array.Clear(Pack().Root.Slots);
+        Pack().Hand = null; Array.Clear(Pack().Root.Slots);
         Pack().Grant(DroppedItems.IdOf(Inventory.SatchelNumber));
         Pack().Satchels.Single().Slots[0] = new() { Id = plain[0] };
         Pack().Prices = new() { [plain[0]] = 1500 };
@@ -391,7 +397,7 @@ internal static class DupeChecks
         await Back();
         Check(bought[0] == "" ? Has(plain[0]) == 0 && Game().Combat.CoinsCopper == purse + 1500 : Has(plain[0]) == 1 && Game().Combat.CoinsCopper == purse,
             $"a sale while the seller's cable is pulled: {(bought[0] == "" ? "the goods are gone and paid for" : "nothing was sold")} ({Has(plain[0])} left, {Game().Combat.CoinsCopper - purse} copper)");
-        Array.Clear(Pack().Root.Slots);
+        Pack().Hand = null; Array.Clear(Pack().Root.Slots);
         friend.Move(Beside());
         await Wait(.3);
         friend.Tell(Msg.StallOpen, w => StallRow.WriteAll(w, [new(plain[1], 0, 1, 900)]));
