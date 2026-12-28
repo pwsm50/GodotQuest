@@ -880,7 +880,7 @@ public sealed partial class CombatEngine
 
     internal bool HasEngagedEnemy()
     {
-        if (Foe is { IsAlive: true }) return true;
+        if (Foe is { IsAlive: true } || HasEngagedRival()) return true;
         foreach (var enemy in _mobs)
             if (enemy.IsAlive && enemy.Aggroed && !enemy.IsCharmed && TakesPart(enemy)) return true;
         return false;
@@ -975,6 +975,7 @@ public sealed partial class CombatEngine
 
     private void PlayerMeleeSwing(CombatMob mob, EquipSlot hand = EquipSlot.MainHand)
     {
+        if (mob.IsRival) EngageRival(mob); // A miss is a fight as well.
         ItemDef? weapon = _player.GetEquippedItem(hand);
         string skillId = SkillDatabase.CombatSkillForWeapon(weapon, _player);
         bool hit = BlowLands(mob, skillId, hand);
@@ -1023,6 +1024,7 @@ public sealed partial class CombatEngine
     {
         if (mob == null || !mob.IsAlive || amount <= 0) return;
         mob.HitsWhileCasting++;
+        Reveal(mob);
         if (mob.IsRemote) { HitFar(mob, amount, kind, melee, by != null); return; }
         if (melee || kind == "Pet") amount = SoakWithRune(mob.Effects, amount);
         if (amount <= 0) { if (by != null) AngerAtPet(mob, LeastThreat); else Anger(mob); CombatText?.Invoke(mob,"Absorbed",0); return; }
@@ -1052,6 +1054,7 @@ public sealed partial class CombatEngine
             if (near) Tell($"{guard} tries to hit {mob.Name}, but misses!");
             return;
         }
+        Reveal(mob);
         int damage = Math.Min(mob.Hp, CreatureBlow(level, min, max, mob));
         mob.Hp -= damage;
         if (near) Tell($"{guard} hits {mob.Name} for {damage} points of damage.");
@@ -1480,6 +1483,7 @@ public sealed partial class CombatEngine
             mob.AttackTimer -= dt * MobSwingSpeed(mob);
             if (mob.AttackTimer > 0f) continue;
             mob.AttackTimer = Math.Max(0.5f, mob.AttackDelaySeconds);
+            Reveal(mob);
             MobSwung?.Invoke(mob);
             mob.StrikeTimer = ImpactSeconds;
         }

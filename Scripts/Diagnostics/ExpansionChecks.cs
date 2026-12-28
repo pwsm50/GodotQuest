@@ -251,8 +251,8 @@ internal static class ExpansionChecks
 
     private static async Task CheckPageAsync(Action<bool, string> check)
     {
-        int chosen = -1;
-        using var page = new HostPage(() => "{\"open\":" + chosen + "}", open => chosen = open);
+        int chosen = -1, ruled = -1;
+        using var page = new HostPage(() => "{\"open\":" + chosen + "}", open => chosen = open, rule => ruled = rule);
         if (!page.Start(38211)) { check(false, "the settings page opens"); return; }
         using var client = new System.Net.Http.HttpClient(new System.Net.Http.SocketsHttpHandler { UseProxy = false }) { Timeout = TimeSpan.FromSeconds(10) };
         string site = page.Address.TrimEnd('/');
@@ -273,6 +273,7 @@ internal static class ExpansionChecks
         check((await Ask(post, "/open", "3")).Status == HttpStatusCode.Forbidden && (await Ask(post, "/open", "3", "https://example.com")).Status == HttpStatusCode.Forbidden && chosen == 2, "another site cannot");
         check((await Ask(get, "/state", host: "example.com")).Status == HttpStatusCode.Forbidden, "nor under another name");
         check((await Ask(post, "/open", "9", site)).Status == HttpStatusCode.BadRequest && (await Ask(post, "/open", "x", site)).Status == HttpStatusCode.BadRequest && chosen == 2, "nonsense is refused");
+        check((await Ask(post, "/killing", "2", site)).Status == HttpStatusCode.OK && ruled == 2 && chosen == 2 && (await Ask(post, "/killing", "3", site)).Status == HttpStatusCode.BadRequest && (await Ask(post, "/killing", "0")).Status == HttpStatusCode.Forbidden && ruled == 2, "the rule for player killing is set the same way");
         check((await Ask(get, "/server.json")).Status == HttpStatusCode.NotFound, "and nothing else is served");
     }
 }

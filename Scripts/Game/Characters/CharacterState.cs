@@ -890,6 +890,11 @@ public sealed class CharacterState
         _effects.AddRange(worn.Values);
     }
 
+    /// <summary>What last hurt them over time: where the effect came from, and when.</summary>
+    internal (string? Source, long At) LastWound { get; set; }
+    /// <summary>They have turned from Order to Discord. On a server that allows it, others who did can attack them.</summary>
+    internal bool FollowsDiscord { get; set; }
+
     private bool _spared;
     /// <summary>Whether a foe's spell in a duel would have killed them since this was last asked.</summary>
     internal bool TakeSpared()
@@ -919,6 +924,7 @@ public sealed class CharacterState
                 if (effect.HpPerTick != 0 && _hp > 0 && !((DebugUnkillable || IsInvulnerable) && effect.HpPerTick < 0))
                 {
                     int previous = _hp;
+                    if (effect.HpPerTick < 0) LastWound = (effect.Source ?? "", Environment.TickCount64);
                     // What is left of a duel does not kill.
                     bool spares = effect.Source == Combat.CombatEngine.DuelSource;
                     _spared |= spares && _hp + effect.HpPerTick <= 0;

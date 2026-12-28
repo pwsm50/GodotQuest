@@ -57,7 +57,7 @@ internal static class SpellEffects
                 case 98: effect.ExtraHastePct = value - 100; break;
                 case 119: effect.ExtraHastePct = value; break;
                 case 15: effect.ManaPerTick += value; break;
-                case 12 when onPlayer: effect.IsInvisible = true; break;
+                case 12: effect.IsInvisible = true; break;
                 case 13 when onPlayer: effect.SeesInvisible = true; break;
                 case 14 when onPlayer: effect.BreathesWater = true; break;
                 // EverQuest counts fatigue, so less of it is more endurance.

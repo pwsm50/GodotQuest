@@ -47,6 +47,8 @@ internal static class QuestChecks
         internal readonly HashSet<SpawnedNpc> Bare = [];
         internal int Friends;
         internal bool Debug;
+        internal bool? Discord;
+        public override void FollowDiscord(bool follows) => Discord = follows;
         public override bool InDebugMode => Debug;
         public override int Companions => Friends;
         public override EqPlace PlayerPlace => Stands;
@@ -184,6 +186,14 @@ internal static class QuestChecks
             var type = stage.Scripted!.Types.Values.First(t => t.Name == name);
             return (stage, engine, stage.Spawn(type.Id, 0, default)!);
         }
+
+        // The Priest of Discord takes the tome, and gives a new one to whoever wants to go back.
+        var (_, priestEngine, priest) = Meet("qeynos2", "Priest of Discord");
+        var priestStage = (Stage)priestEngine.World;
+        priestEngine.Say(priest, "read");
+        Check(priestStage.Discord == false && priestStage.Pack.Contains(18700), "the Priest of Discord gives the tome");
+        priestEngine.Trade(priest, [18700], 0);
+        Check(priestStage.Discord == true, "the Priest of Discord takes the tome");
 
         // Two bandit sashes for Dill Fireshine: one is not enough and comes back.
         var (faydark, dillEngine, dill) = Meet("gfaydark", "Dill Fireshine");

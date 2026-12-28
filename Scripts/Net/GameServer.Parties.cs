@@ -84,7 +84,7 @@ internal sealed partial class GameServer
         {
             ushort to = r.ReadUInt16();
             byte[] rest = r.ReadBytes(8000);
-            if (SomeoneOf(to) is { } helped && helped.Zone == guest.Zone) Send(helped, Msg.Aid, w => { w.Write(guest.Id); w.Write(to); w.Write(rest); });
+            if (SomeoneOf(to) is { } helped && helped.Zone == guest.Zone && MayHelp(guest, helped)) Send(helped, Msg.Aid, w => { w.Write(guest.Id); w.Write(to); w.Write(rest); });
             return;
         }
         if (kind == Msg.PartyAnswer) { Answer(guest, me, r.ReadBoolean()); return; }

@@ -1,5 +1,22 @@
 # EverQuest changelog
 
+## Unreleased — Creatures heal, gate and hide
+
+- A creature that fights nobody heals by itself, all of its health in about two minutes. Townspeople do too.
+- With Kunark open, casters gate away at 20% of their health, and come back a little stronger. Stun or interrupt them.
+- Some creatures, such as certain air elementals, are invisible while they rest. Who sees the invisible sees them.
+- Bard creatures stay without songs, as in EverQuest.
+- Server and players have to update together.
+- See [mob classes](docs/reference/mob-classes.md#how-they-fight).
+
+## Unreleased — Player killing
+
+- Give the Tome of Order and Discord to a Priest of Discord, and others who did the same can attack you, and you them. Nothing changes for anybody else.
+- The killer takes the coin. Belongings stay on the corpse, and no experience is owed.
+- The host can switch it off or open it to everyone, on the settings page or with `killing off`, `killing choice` and `killing everyone`.
+- `/pvp` tells the rule. Server and players have to update together.
+- See [player killing](docs/reference/player-killing.md).
+
 ## Unreleased — Turn radius
 
 - Escape, Controls has a Turn Radius slider from 1 (almost spinning on the spot) to 100 (a huge circle). It starts at 11, a quarter of the old circle, so the turn keys turn four times as fast as before. 31 is the old turning.
@@ -15,6 +32,7 @@
 
 - Bodies that the game had saved before December 21, 2026, at 21:21 Eastern, such as the human male, did not show armor. The game makes them anew when it first needs them.
 - Summoning test players without ground nearby no longer uses up their places on a server.
+
 ## Unreleased — Items on hotbars
 
 - Drag a usable item or a bag to a hotbar, or pick it up and click a slot. It stays in its place, and the slot shows how many or how many charges are left.
