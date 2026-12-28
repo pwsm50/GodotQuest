@@ -74,6 +74,8 @@ public partial class CharacterSheetUI
     internal event Action? OpenSkills;
     internal event Action<string>? Notice;
     public Func<int>? Coins { get; set; }
+    private Button _delete=null!;
+    internal Button DeleteForTest=>_delete;
     private Label _money=null!,_inventoryHint=null!;
     private readonly ItemCell[] _cells=new ItemCell[12];
     private readonly List<BagWindow> _bags=[];
@@ -102,6 +104,9 @@ public partial class CharacterSheetUI
         _money=Txt(p,"",1306,1004,442,56,25,Gold,align:Right);
         _money.TooltipText="Copper  ·  Silver  ·  Gold  ·  Platinum";
         Rule(p,964,1064,788);
+        _delete=Btn(p,"Delete",1236,1528,112,56,DeleteCarried,size:21);
+        _delete.TooltipText="Pick up an item and click here, or drag it here, to get rid of it for good.\nThis also works for No Drop items.";
+        ItemDrag.Source(_delete,()=>null,item=>ThrownAway?.Invoke(item,Input.IsKeyPressed(Key.Shift) ? 1 : 0));
         _inventoryHint=Txt(p,"",964,1070,788,58,20,Muted);
         for(int i=0;i<_cells.Length;i++)
             _cells[i]=MakeCell(p,964+i%6*132,1140+i/6*144,128,()=>_character.Inventory.Root,i,_root);
@@ -216,6 +221,14 @@ public partial class CharacterSheetUI
                 if(add<stack.Count) stack.Count-=add;
                 else from.Slots[i]=old==null || have>0 ? null : new(){Id=old.Id,Count=worn,Used=used};
                 return null;
+            },
+            (count,really)=>{
+                var pack=_character.Inventory;
+                if(from.Slots[i]!=stack || !pack.Holds(from) || pack.InOffer(from) || pack.InVault(from) || pack.IsLocked(from,i)) return null;
+                bool part=count>0 && count<stack.Count;
+                if(really && part) stack.Count-=count;
+                else if(really) from.Slots[i]=null;
+                return part ? new(){Id=stack.Id,Count=count,Used=stack.Used} : stack;
             });
     }
 
@@ -320,7 +333,12 @@ public partial class CharacterSheetUI
     {
         HideItem();
         if(IsCarrying || _character.GetEquippedItem(slot) is not {} worn) return null;
-        return new(worn.Id,(to,dest,_)=>TakeOff(slot,worn,to,dest),(other,_)=>_character.MoveEquipped(slot,other));
+        return new(worn.Id,(to,dest,_)=>TakeOff(slot,worn,to,dest),(other,_)=>_character.MoveEquipped(slot,other),(_,really)=>{
+            if(_character.GetEquippedItem(slot)!=worn) return null;
+            var all=new InventoryItem{Id=worn.Id,Count=_character.EquippedCount(slot),Used=_character.EquippedUsed(slot)};
+            if(really) _character.SetWornCount(slot,0);
+            return all;
+        });
     }
 
     private void BindGear(Button button,EquipSlot slot)
@@ -360,6 +378,36 @@ public partial class CharacterSheetUI
         _character.SetWornCount(slot,left);
     }
 
+    /// <summary>Why something under the pointer can neither be dropped nor deleted.</summary>
+    internal const string OutOfReach="Put it in your inventory first.";
+    /// <summary>The player lets go of an item over the world, or over the button that deletes it, with how many of a stack.</summary>
+    internal event Action<DraggedItem,int>? PutDown, ThrownAway;
+
+    /// <summary>The world was clicked. False when nothing was carried.</summary>
+    internal bool DropOnGround()
+    {
+        if(_carried is not {} held) return false;
+        PutDown?.Invoke(held,_carriedCount);
+        return true;
+    }
+
+    /// <summary>What was carried is no longer the player's.</summary>
+    internal void Removed()=>AfterMove();
+
+    private void DeleteCarried()
+    {
+        if(_carried is {} held) ThrownAway?.Invoke(held,_carriedCount);
+        else Notice?.Invoke("Pick up the item that you want to delete, then click here.");
+    }
+
+    public override void _Notification(int what)
+    {
+        if(what!=NotificationDragEnd || ItemDrag.End() is not {} left || GetViewport() is not {} view) return;
+        // The button is still down when Escape ends a drag.
+        if(view.GuiIsDragSuccessful() || Input.IsMouseButtonPressed(MouseButton.Left) || view.GuiGetHoveredControl()!=null) return;
+        PutDown?.Invoke(left,Input.IsKeyPressed(Key.Shift) ? 1 : 0);
+    }
+
     private void AfterMove()
     {
         LetGo();
@@ -396,7 +444,7 @@ public partial class CharacterSheetUI
             _carriedGear is {} slot && _character.GetEquippedItem(slot)?.Id!=_carried?.Id) LetGo();
         int extra=_character.Inventory.Overflow.Count;
         _inventoryHint.Text=extra>0 ? $"{extra} items waiting for space" :
-            IsCarrying ? "Click a slot to drop  ·  Esc puts it back" : "Click or drag to move  ·  Shift-click equips  ·  Ctrl-click splits  ·  Right-click uses";
+            IsCarrying ? "Click a slot to put it there, or the ground to drop it  ·  Esc puts it back" : "Click or drag to move  ·  Shift-click equips  ·  Ctrl-click splits  ·  Right-click uses";
         foreach(var cell in _cells) cell.Update(IsCarried(cell));
         foreach(var window in _bags.ToArray())
             if(_character.Inventory.Holds(window.Container)) window.UpdateCells();

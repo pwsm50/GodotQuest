@@ -55,13 +55,14 @@ public partial class ContentWorldRenderer
         if (!_actors.TryGetValue(npc.Id, out var actor)) return;
         Write(actor.Label, npc);
         if (npc.Gear is not { } gear || actor.Wears == gear) return;
-        Dress(actor, gear);
+        Dress(actor, gear, ActorModels.HidesGear(npc.Def.ModelCode));
         if (_target == npc) InvalidateMarker();
     }
 
-    private void Dress(Actor actor, WornGear gear)
+    private void Dress(Actor actor, WornGear gear, bool hidden = false)
     {
         actor.Wears = gear;
+        if (hidden) gear = new("", gear.Face);
         (actor.Armor ??= new ArmorTextures()).Apply(actor.Model, gear.At, gear.Face);
         EmptyHands(actor);
         Hold(gear.At(EquipSlot.MainHand), EqWeaponModels.MainHandBone);

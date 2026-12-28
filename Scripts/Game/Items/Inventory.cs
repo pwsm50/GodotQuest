@@ -95,6 +95,17 @@ public sealed partial class Inventory
         return copper;
     }
 
+    /// <summary>An item as another game or a save describes it. Only things that exist and may change hands, in amounts that exist.</summary>
+    internal static InventoryItem? Sound(InventoryItem? item,int depth=0)
+    {
+        if(item==null || depth>9 || ItemDatabase.Get(item.Id) is not {IsNoDrop:false} def) return null;
+        return new()
+        {
+            Id=item.Id, Count=Math.Clamp(item.Count,1,Math.Max(1,def.StackLimit)), Used=Math.Max(0,item.Used), Window=item.Window,
+            Slots=Enumerable.Range(0,def.BagSlots).Select(i=>Sound(item.Slots?.ElementAtOrDefault(i),depth+1)).ToArray(),
+        };
+    }
+
     internal bool HasRoom(int items)=>Containers(Root,0).Sum(bag=>bag.Slots.Count(s=>s==null))>=items;
 
     /// <summary>Stores an item with everything in it. Without a free slot it waits for one.</summary>

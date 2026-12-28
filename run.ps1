@@ -240,9 +240,12 @@ function Invoke-Bake {
     }
 }
 
+# Checks keep a log of their own, so that they never write into the one of a running game.
+$checkLog = @("--log-file", (Join-Path ([IO.Path]::GetTempPath()) "camp-check-run-$PID.log"))
+
 function Invoke-SelfTest {
     Write-Step "Running headless self-test ($Mobs mobs)"
-    $a = @("--headless", "--path", $root, "--", "--self-test") + $common
+    $a = $checkLog + @("--headless", "--path", $root, "--", "--self-test") + $common
     & $godotExe @a
     if ($LASTEXITCODE -ne 0) { Fail "Self-test failed with exit code $LASTEXITCODE" }
 }
@@ -250,7 +253,7 @@ function Invoke-SelfTest {
 function Invoke-Game {
     Write-Step "Starting the game (player in zone, $Mobs ambient mobs). Close the game window to return."
     $a = @("--path", $root, "res://Scenes/Main.tscn", "--") + $common
-    if ($Mode -eq "visual") { $a += "--visual-test" }
+    if ($Mode -eq "visual") { $a = $checkLog + $a + "--visual-test" }
     & $godotExe @a
     if ($LASTEXITCODE -ne 0) { Fail "Game exited with code $LASTEXITCODE" }
 }
@@ -270,7 +273,7 @@ function Invoke-Benchmark {
     Write-Step "Running benchmark (3440x1440, vsync off, shadows on, $Mobs mobs)"
     $report = Join-Path $Cache "benchmark.json"
     if (Test-Path -LiteralPath $report -PathType Leaf) { Remove-Item -LiteralPath $report -Force -ErrorAction SilentlyContinue }
-    $a = @("--path", $root, "res://Scenes/Benchmark.tscn", "--") + $common + @("--vsync", "off", "--shadows", "on")
+    $a = $checkLog + @("--path", $root, "res://Scenes/Benchmark.tscn", "--") + $common + @("--vsync", "off", "--shadows", "on")
     if ($NoQuit) { $a += "--no-quit" }
     & $godotExe @a
     if ($LASTEXITCODE -ne 0) { Fail "Benchmark exited with code $LASTEXITCODE" }

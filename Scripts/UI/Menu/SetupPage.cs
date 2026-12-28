@@ -71,7 +71,7 @@ internal sealed partial class SetupPage : Control
         if (notice != null) _status.Text = notice;
     }
 
-    private static string ReportFile => Path.Combine(ProjectSettings.GlobalizePath("user://"), "file-check.txt");
+    private static string ReportFile => CampCheck.Game.UserFolder.File("file-check.txt");
 
     public override void _Ready() => SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
 

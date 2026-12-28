@@ -53,6 +53,7 @@ public sealed class PlayerEquipmentVisuals
     public void Refresh(CharacterState character)
     {
         if (character == null) return;
+        if (_player.HidesGear) character = character.Undressed();
         ApplyArmor(character);
         ApplyWeapon(character);
         _offHand.Apply(_player.ModelRoot, character, _assetsRoot);

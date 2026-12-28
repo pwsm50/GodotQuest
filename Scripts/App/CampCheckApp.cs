@@ -111,6 +111,14 @@ public abstract partial class CampCheckApp : Node3D
         }
         _opts = opts;
 
+        // Where somebody plays, a check without a log of its own would write into the player's.
+        if (UserFolder.SharesEngineLog && Directory.Exists(Path.Combine(UserFolder.Players, "characters")) && Directory.EnumerateFiles(Path.Combine(UserFolder.Players, "characters")).Any())
+        {
+            GD.PrintErr("EverQuest: somebody plays on this computer. Start checks with --log-file <a file of your own> before the --, so that they leave the player's log alone.");
+            Leave(2);
+            return;
+        }
+
         if (opts.Help)
         {
             GD.Print(CmdLineOptions.Usage);

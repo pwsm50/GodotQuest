@@ -198,7 +198,9 @@ internal static class InventoryChecks
         Drag(Center(sheet.CellForTest(1)),Center(bag.CellForTest(1)));
         Check(root.Slots[1]==pouch && pouch.Slots[1]==null,"a bag cannot go inside itself");
         Drag(Center(bag.CellForTest(4)),new Vector2(3,view.GetVisibleRect().Size.Y/2));
-        Check(pouch.Slots[4]?.Count==4,"a drop outside every window changes nothing");
+        Check(game.SureForTest.Visible,"a drop outside every window asks whether it should lie on the ground");
+        Click(game.SureForTest.NoForTest);
+        Check(pouch.Slots[4]?.Count==4,"and changes nothing without a yes");
 
         var frame=bag.FrameForTest;
         var place=frame.Position;
@@ -265,6 +267,7 @@ internal static class InventoryChecks
         Check(sheet.BagWindows.Count==0,"a bag that is gone closes its window");
         await HotbarItemChecks.Run(game,Check,Click,(from,to)=>Drag(Center(from),Center(to)),Frames);
         await BookChecks.Run(game,Check,Click,(from,to)=>Drag(Center(from),Center(to)),Frames,capture);
+        await DropChecks.Local(game,Check,Click,(from,to)=>Drag(Center(from),to),to=>Motion(to),down=>Press(down),Frames,capture);
         GD.Print("INV passed");
     }
 }

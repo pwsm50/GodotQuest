@@ -13,7 +13,7 @@ public partial class UiEditController : CanvasLayer
     public const float MinPanelWidth = 40f;
     public const float MinPanelHeight = 30f;
     public const float GripHitSize = 24f;
-    public static string LayoutStoragePath => (FloatingPanel.TestFolder ?? "user:/") + "/ui_layout.cfg";
+    public static string LayoutStoragePath => Path.Combine(FloatingPanel.TestFolder ?? CampCheck.Game.UserFolder.Root, "ui_layout.cfg");
 
     private sealed class Entry
     {
