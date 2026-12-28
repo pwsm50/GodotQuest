@@ -321,7 +321,7 @@ public partial class GameplaySession
                 if (look != body.Told) TellFor(bot, Msg.Pet, w => { w.Write(body.Slot); look.Write(w); });
                 body.Told = look;
                 var at = At(body.Npc);
-                var move = new PetMove(body.Slot, at.X, at.Y, at.Z, body.Npc.Yaw, body.Npc.Swimming, body.Swings);
+                var move = new PetMove(body.Slot, at.X, at.Y, at.Z, body.Npc.Yaw, body.Npc.Swimming, body.Swings, body.Killed ? "" : body.Pet.Casting?.Look.Id ?? "");
                 // One that stands still is only heard from once a second.
                 if (move == body.Sent && _sinceMove > 0) continue;
                 body.Sent = move;

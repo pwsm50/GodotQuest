@@ -42,6 +42,8 @@ public sealed class SpawnedNpc
     internal bool IsPlayer { get; init; }
     /// <summary>What such a player wears.</summary>
     internal Player.WornGear? Gear { get; set; }
+    /// <summary>What another player or their pet is casting, or null. Creatures have theirs in CombatMob.</summary>
+    internal Combat.AbilityDef? Casting { get; set; }
     /// <summary>What a player rides, or null.</summary>
     internal Characters.MountDef? Mount { get; set; }
     /// <summary>What stands below the name: their guild, or whose pet it is.</summary>

@@ -100,7 +100,7 @@ public partial class GameplaySession
         var at = player.GlobalPosition;
         var state = player.IsDead || player.IsLying ? AvatarAnimState.Death : player.IsSitting ? AvatarAnimState.Sit : player.CurrentState == AvatarAnimState.SwimIdle || player.InOneShot && player.IsSwimming ? AvatarAnimState.Swim // Others see from the movement which of the two it is.
             : player.InOneShot ? AvatarAnimState.Idle : player.CurrentState;
-        var move = new PlayerMove(Clock, at.X, at.Y, at.Z, player.FacingYaw, (byte)state, (byte)Math.Clamp(100 * Character.Hp / Math.Max(1, Character.MaxHp), Character.IsAlive ? 1 : 0, 100));
+        var move = new PlayerMove(Clock, at.X, at.Y, at.Z, player.FacingYaw, (byte)state, (byte)Math.Clamp(100 * Character.Hp / Math.Max(1, Character.MaxHp), Character.IsAlive ? 1 : 0, 100), Spell: CastIdOf(Combat));
         if (AboardNow is not { } deck) return move;
         return move with { Boat = NumberOf(Sailings.Find(deck.Boat)!), DeckX = deck.X, DeckY = deck.Y, DeckZ = deck.Z, DeckYaw = deck.Yaw };
     }
@@ -243,6 +243,7 @@ public partial class GameplaySession
         Place(actor, new Vector3(move.X, move.Y, move.Z));
         actor.Yaw = move.Yaw;
         actor.CurrentHp = move.Health;
+        actor.Casting = CastFrom(move.Spell);
         var state = (AvatarAnimState)move.State;
         actor.Swimming = state == AvatarAnimState.Swim;
         actor.Pose = state is AvatarAnimState.Sit or AvatarAnimState.Crouch or AvatarAnimState.Death or AvatarAnimState.Cast or AvatarAnimState.Jump or AvatarAnimState.Fall

@@ -27,6 +27,7 @@ internal static class LooksChecks
         _ok = true;
         async Task Frames(int count) { for (int i = 0; i < count; i++) await game.ToSignal(game.GetTree(), SceneTree.SignalName.ProcessFrame); }
         Eyes(game);
+        Masks();
         var drawn = AbilityDatabase.All.Where(a => !GameIcons.SpellTable.ContainsKey(a.Id)).ToArray();
         GD.Print($"LOOKS still with a drawn symbol: {string.Join(", ", drawn.Select(a => a.Name).Distinct())}");
         Check(!drawn.Any(a => a.Kind != AbilityKind.Ability || a.HasFlag(CombatEngine.StrikeFlag) || a.Name is "Taunt" or "Track" or "Hide" or "Sneak" or "Mend" or "Melody"), "spells, songs and fighting skills have icons");
@@ -160,6 +161,40 @@ internal static class LooksChecks
         }
         GD.Print($"LOOKS {(_ok ? "passed" : "failed")}");
         return _ok;
+    }
+
+    private static void Masks()
+    {
+        // A rope across an orange picture, with an orange speck in the rope.
+        const int Side = 64;
+        byte[] Rope(byte alpha)
+        {
+            var picture = new byte[Side * Side * 4];
+            for (int i = 0; i < Side * Side; i++)
+            {
+                bool rope = i % Side is >= 28 and < 36 && i != 20 * Side + 31;
+                (picture[i * 4], picture[i * 4 + 1], picture[i * 4 + 2], picture[i * 4 + 3]) = rope ? ((byte)230, (byte)190, (byte)150, (byte)255) : ((byte)150, (byte)105, (byte)50, alpha);
+            }
+            return picture;
+        }
+        var orange = LostMasks.Of("tm_cazfrope")!;
+        var solid = Rope(255);
+        float cut = LostMasks.Cut(solid, Side, Side, orange);
+        Check(MathF.Abs(cut - 56f / 64) < .001f && solid[3] == 0 && solid[(20 * Side + 31) * 4 + 3] == 255, "the background around a rope is cut out, and a speck in it stays");
+        // Two copies of one picture on different dark colors, with cloth as dark as either in the middle.
+        foreach (byte red in new byte[] { 24, 0 })
+        {
+            var cloth = new byte[Side * Side * 4];
+            for (int i = 0; i < Side * Side; i++)
+            {
+                int x = i % Side, y = i / Side;
+                bool within = x is >= 8 and < 56 && y is >= 8 and < 56, dark = x is >= 24 and < 40 && y is >= 24 and < 40;
+                (cloth[i * 4], cloth[i * 4 + 1], cloth[i * 4 + 3]) = (within && !dark ? (byte)120 : red, red == 24 && (!within || dark) ? (byte)4 : (byte)0, (byte)255);
+            }
+            float share = LostMasks.Cut(cloth, Side, Side, LostMasks.Of("tm_cdbedsd")!);
+            Check(cloth[3] == 0 && cloth[(32 * Side + 32) * 4 + 3] == 255 && MathF.Abs(share - (1 - 48f * 48 / (64 * 64))) < .001f, $"dark cloth stays, and the background of red {red} goes");
+        }
+        Check(LostMasks.Cut(Rope(0), Side, Side, orange) == 0 && LostMasks.Of("tm_treebark") == null, "pictures that have their transparency are left alone");
     }
 
     private static void Eyes(GameplaySession game)

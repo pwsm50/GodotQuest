@@ -11,6 +11,8 @@ public sealed class TextureJob
     public int Width { get; init; }
     public int Height { get; init; }
     public string? OriginalPath { get; init; }
+    /// <summary>The background to cut out of a picture that lost its transparency.</summary>
+    internal LostMasks.Background[]? Background { get; init; }
 }
 
 public sealed class ImageLoadResult
@@ -55,6 +57,7 @@ public static class TextureFactory
                         RawFileFull = Path.Combine(zoneDir, m.TextureFile.Replace('/', Path.DirectorySeparatorChar)),
                         Width = m.TexWidth,
                         Height = m.TexHeight,
+                        Background = m.AlphaMode == 1 ? LostMasks.Of(m.Name) : null,
                     };
                 }
                 else
@@ -84,6 +87,7 @@ public static class TextureFactory
                     byte[] bytes = File.ReadAllBytes(job.RawFileFull);
                     if (bytes.Length == job.Width * job.Height * 4)
                     {
+                        if (job.Background is { } background) LostMasks.Cut(bytes, job.Width, job.Height, background);
                         image = Image.CreateFromData(job.Width, job.Height, false, Image.Format.Rgba8, bytes);
                         image.GenerateMipmaps();
                     }
