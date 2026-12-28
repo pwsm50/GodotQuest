@@ -130,6 +130,7 @@ internal static class GuardChecks
             // In a city that hates the player others interrupt the spell.
             if (i > 0) calm();
             player.TeleportTo(Beside());
+            tick(.1f);
             game.SelectTarget(guard);
             game.Combat.TryUseAbility("cleric_smite");
             tick(3f);
