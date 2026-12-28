@@ -259,7 +259,7 @@ public partial class QuestJournalUI : CanvasLayer
             y += 78;
         }
         if (q.XpReward > 0 || q.CoinRewardCopper > 0 || q.ItemRewards.Count > 0) Heading("Rewards");
-        if (q.XpReward > 0) Fact("Experience", $"{q.XpReward:N0} XP");
+        if (q.XpReward > 0) Fact("Experience", $"{Game.Combat.Experience.Paced(_character.Level, q.XpReward):N0} XP");
         if (q.CoinRewardCopper > 0) Fact("Coin", FormatCopper(q.CoinRewardCopper));
         foreach (string item in q.ItemRewards)
         {
@@ -371,7 +371,7 @@ public partial class QuestJournalUI : CanvasLayer
                     int needed = Math.Max(1, step.Def.Count);
                     sb.AppendLine($"  [{(step.Done ? "x" : " ")}] {StepDescription(step.Def)} ({step.Current}/{needed})");
                 }
-                sb.AppendLine($"  Rewards: {quest.XpReward} XP, {FormatCopper(quest.CoinRewardCopper)}" +
+                sb.AppendLine($"  Rewards: {Game.Combat.Experience.Paced(_character.Level, quest.XpReward)} XP, {FormatCopper(quest.CoinRewardCopper)}" +
                               (quest.ItemRewards.Count > 0 ? ", items: " + string.Join(", ", quest.ItemRewards.ConvertAll(ItemName)) : ""));
             }
         }

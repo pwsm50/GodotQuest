@@ -1,6 +1,6 @@
 # Experience and death
 
-Paul's decisions (2026-12-27): leveling is as fast as on Project 1999, and death is the full classic one, except that it costs experience debt instead of experience. Nobody loses a level.
+Paul's decisions (2026-12-27): leveling is as fast as on Project 1999 from level 21 on, and death is the full classic one, except that it costs experience debt instead of experience. Nobody loses a level.
 
 Code: `Combat/Experience.cs` (what a kill gives), `CharacterState` (debt), `Items/PlayerCorpse.cs` (corpses as plain data), `GameplaySession.Death.cs` (dying, looting, coming back), `Abilities.cs` (Bind Affinity and the resurrections).
 
@@ -11,6 +11,21 @@ mob level² x zone modifier, then:
 - Green creatures give nothing, light blue ones half. The consider colors now follow Project 1999's table too.
 - In a group, 2% more per extra member, then divided by the members who share.
 - One kill gives at most 11% of a level.
+- At levels 1 to 20 everything above is then raised, see below.
+
+### The first 20 levels
+
+Paul's choice (2026-12-28): the start goes faster than on Project 1999.
+
+| Your level | Time a level takes | Experience earned |
+| --- | --- | --- |
+| 1 to 10 | half | twice as much, at most 22% of a level for a kill |
+| 11 to 20 | a quarter less | a third more, at most 14.7% of a level for a kill |
+| 21 and up | the same as Project 1999 | the usual |
+
+It counts for kills and quests, alone and in a group, where each member's own level decides. What a level needs is unchanged, so saved characters keep their level and progress. A debt from dying is worked off faster too, in the same proportion.
+
+Online, each player's game works out its own experience, and the server uses the same table (`Experience.Pace`) to check what a player can have learned. The protocol version went up to 64 for that, so that a game and a server with different tables do not meet: the older server would take the faster progress for cheating.
 
 | Modifier | Zones |
 | ---: | --- |
@@ -22,7 +37,7 @@ mob level² x zone modifier, then:
 | 80 to 86 | Hate 86, Cazic-Thule 85, Fear and Sky 83, Lower Guk, Highpass and Nagafen's Lair 80 |
 | 75 | Everywhere else |
 
-A character alone needs about 38 kills of their own level for level 20 in an outdoor zone, and 100 for level 40.
+A character alone needs about 19 kills of their own level for level 10 in an outdoor zone, 29 for level 20, and 100 for level 40.
 
 ## Unconscious
 
@@ -71,6 +86,16 @@ Click your corpse from within 7 m to take everything back. `/corpse` drags a cor
 ## Checks
 
 `CAMP_CHECK_DEATH_ONLY=1` checks the rules, a zone code such as `gfaydark` also dies, loots, binds and gets raised there. Use it with `--self-test`. `CAMP_CHECK_BOTS_ONLY=player` covers shared experience.
+
+## A new level
+
+`UI/LevelUpOverlay.cs` tells of a new level near the top of the screen, as text on a dark gradient. It holds for 5 seconds, then fades. Under the pointer it stays, and the 5 seconds start over when the pointer leaves. A click closes it. It moves by dragging, scales at the corners, and is "Level Up" in the interface editor.
+
+- `Characters/LevelGain.cs` works out what is new: stats compared with `CharacterState.BeforeLevel`, abilities that work at once, skills that a guild master now teaches, and spells and songs whose scrolls can now be scribed.
+- Several levels in a row add up while it is on screen. A list longer than 13 is cut short.
+- It only reads the player's own `CharacterState`, so it is the same alone and on a server. Other players do not see it.
+
+`CAMP_CHECK_LEVELUP_ONLY=1` with `--self-test` gains levels as a cleric, a class name instead of 1 as another class. `CAMP_CHECK_ONLINE_ONLY=levelup` does it on a server.
 
 ## The experience bar
 

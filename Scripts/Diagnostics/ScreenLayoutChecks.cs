@@ -73,7 +73,8 @@ internal static class ScreenLayoutChecks
             for(int i=0;i<game.ActionBar.PageCount;i++) all["bar "+i]=Bar(i).GetGlobalRect();
             int chat=0;
             foreach(var panel in game.Chat.PanelsForTest) all["chat "+chat++]=panel.GetGlobalRect();
-            foreach(var (id,_,control) in world.Hud.GetEditablePanels()) if(id!="hud_info") all[id]=control.GetGlobalRect();
+            // The text about a new level is as high as what it says, so only its place counts.
+            foreach(var (id,_,control) in world.Hud.GetEditablePanels()) if(id!="hud_info") all[id]=id=="hud_levelup" ? new(control.GlobalPosition,new(control.Size.X,0)) : control.GetGlobalRect();
             var parties=game.GetChildren().OfType<PartyWindows>().Single();
             all["group"]=parties.PartyForTest.GetGlobalRect();
             all["raid"]=parties.RaidForTest.GetGlobalRect();

@@ -326,6 +326,7 @@ public partial class GameplaySession : Node
         RegisterEditablePanels();
         _world.Hud.EnableWindowHandles();
         _world.Hud.Cast.Bind(Combat, () => UiEdit.IsEditing);
+        _world.Hud.LevelUp.Bind(Character, () => UiEdit.IsEditing);
         AddChild(PetItems = new UI.PetInventoryWindow(Sheet, () => Combat.Pet, GiveToPet));
         _world.Hud.Pet.ItemsAsked += PetItems.Toggle;
         _world.Hud.Pet.Ordered += order => Combat.OrderPet(order);
@@ -562,6 +563,7 @@ public partial class GameplaySession : Node
         Escape.RefreshDebugLabels();
         RefreshHudNow();
         ShowMessage($"You have reached level {level}!");
+        _world.Hud.LevelUp.Tell(LevelGain.Between(Character.BeforeLevel, LevelStats.Of(Character)));
     }
 
     private void OnLevelChanged(int level)
@@ -646,7 +648,7 @@ public partial class GameplaySession : Node
     private void OnQuestCompleted(QuestDef quest, QuestReward reward)
     {
         Character.CompleteQuest(quest.Id);
-        if (reward.Xp > 0) Character.AddExperience(reward.Xp);
+        if (reward.Xp > 0) Character.AddExperience(Experience.Paced(Character.Level, reward.Xp));
         if (reward.CoinCopper > 0) Combat.AddCoins(reward.CoinCopper);
         var itemNames = new List<string>();
         foreach (string id in reward.ItemIds)

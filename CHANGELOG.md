@@ -1,5 +1,15 @@
 # EverQuest changelog
 
+## Unreleased — A faster start
+
+- Levels 1 to 10 take half as long as before, and levels 11 to 20 a quarter less. From level 21 on nothing changes. Kills and quests both count, and your characters keep their level and progress.
+- Update the game and the server together: older ones no longer connect with each other.
+
+## Unreleased — See what a new level brings
+
+- A new level shows near the top of the screen how your health, mana and other stats grew, and which abilities, skills, spells and songs are new. Point at one for its description.
+- It fades after 5 seconds, but stays while the pointer is on it. A click closes it at once. Drag it anywhere you like.
+
 ## Unreleased — A UI for each character
 
 - Window places, hidden windows, frames, maps and chat windows now belong to each character. Existing characters start with what they had together.
@@ -25,6 +35,7 @@
 - Bloom, sun rays, contact shading, bounced light, light in the air around fires, water that mirrors the shore, richer colors, smoother edges and farther sun shadows. Each can be turned off in Escape, Settings, Graphics.
 - Presets there: Low, Medium, High and Best. You start with High. What you change by hand stays as your own mix.
 - See [graphics](docs/reference/graphics.md).
+
 ## Unreleased — Items onto a container
 
 - An item dropped on a container's icon goes inside, dragged or clicked, in the inventory and the bank. It changes places with the container only when it cannot go in.
@@ -177,6 +188,7 @@
 - Click the small light beside the head slot in the character window to hide or show your helmet, for yourself and for everybody else. It is lit while helmets show.
 - The helmet stays on with all it gives. Each character keeps the choice, on servers too, and their corpse follows it.
 - A helmet with a spell of its own is now used from a hotbar, because its right-click hides it.
+
 ## Unreleased — Bags on the ground, and counting with the wheel
 
 - Whatever players drop lies there as the same small bag, without a name. Nobody sees what is in it before picking it up.
@@ -217,6 +229,7 @@
 - Mana comes back as fast standing as sitting. Sitting still brings health back faster.
 - A creature's area spell near another player no longer stops the game's fight for a moment.
 - Server and games have to be updated together. See [rest](docs/reference/combat-movement.md#rest).
+
 ## Unreleased — EverQuest's health and mana
 
 - Your health and mana follow EverQuest's formulas. From level 50 on you have more of both: a level 50 warrior in medium gear goes from about 1,060 health to 1,920. New casters have much less mana and have to rest between fights. See [health and mana](docs/reference/balance.md#health-and-mana).
