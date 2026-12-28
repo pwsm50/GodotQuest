@@ -345,8 +345,18 @@ class Test:
                 if game.alive:
                     game.process.kill()
         self.errors()
+        self.suspicions()
         self.say(f"{self.problems} problems. Everything is in {self.out}")
         return 1 if self.problems else 0
+
+    def suspicions(self):
+        """Nobody here cheats, so the server should not say so. At first the players give themselves levels and tokens, and they jump from creature to creature all the time."""
+        start = time.strftime("%Y-%m-%d %H:%M:%S", time.gmtime(self.began + 150))
+        for path in sorted((self.files / "reports").glob("*/case.json")):
+            case = json.loads(path.read_text(encoding="utf-8"))
+            for finding in case["Findings"]:
+                if finding[:19] > start and "minutes that something had moved the player" not in finding:
+                    self.say(f"{case['Character']} is suspected ({case['Kind']}, {case['Grade']}): {finding}", bad=True)
 
     def errors(self):
         """The same complaint only once, with how often it came."""

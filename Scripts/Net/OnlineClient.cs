@@ -256,6 +256,7 @@ internal sealed partial class OnlineClient : Node
         Expansion = r.ReadByte();
         MayDebug = r.ReadBoolean();
         if (r.ReadShort(100) is { Length: > 0 } key) _key = key;
+        _vouched = false;
         int count = r.ReadInt32();
         var sent = Enumerable.Range(0, count).Select(_ => (Id: r.ReadShort(), Text: r.ReadText())).ToList();
         // After a lost connection this game has the newer ones.
@@ -281,7 +282,11 @@ internal sealed partial class OnlineClient : Node
         return answer.Task;
     }
 
-    public override void _Process(double delta) => Pump();
+    public override void _Process(double delta)
+    {
+        if (Connected) TickWatch();
+        Pump();
+    }
 
     private void Pump()
     {
@@ -375,6 +380,7 @@ internal sealed partial class OnlineClient : Node
             case Msg.Deeds:
                 foreach (byte[] deed in Wire.Parts(data).OrderBy(d => (Deed)d[1] is Deed.Move or Deed.Spell or Deed.Cast)) Handle(Msg.Deed, deed);
                 break;
+            case Msg.PutBack: PutBack?.Invoke(new Vector3(r.ReadFinite(), r.ReadFinite(), r.ReadFinite())); break;
             case Msg.Ledger: Reckoned?.Invoke(r.ReadInt32()); break;
             case Msg.Heard: GiftHeard?.Invoke(r.ReadInt32(), r.ReadBoolean()); break;
             case Msg.Debugging:

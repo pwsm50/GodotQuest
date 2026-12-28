@@ -64,6 +64,7 @@ internal sealed partial class OnlinePage : Control
         _password = Field("Password", "At least 8 characters", secret: true);
         _code = Field("Server code", "Only the first time on this computer");
         _status = Txt(box, notice, 60, y + 2, W - 120, 84, 23, "e8cf97", align: Center, wrap: true);
+        if (notice == "") _status.Text = "This game tells the server which copy it is and whether something changes it while you play. It looks at no other program.";
         _login = Btn(box, "Log In", 60, H - 116, 330, 72, () => Submit(false), true, 28);
         _create = Btn(box, "Create Account", 410, H - 116, 300, 72, () => Submit(true), size: 25);
         _back = Btn(box, "Back", W - 250, H - 116, 190, 72, () => Closed?.Invoke(), size: 25);

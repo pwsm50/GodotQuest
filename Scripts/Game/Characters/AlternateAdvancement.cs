@@ -34,7 +34,8 @@ public sealed class AlternateAdvancement
     internal AlternateAdvancement(CharacterState owner) => _owner = owner;
 
     public IReadOnlyDictionary<int, int> Ranks => _ranks;
-    public int Unspent { get; private set; }
+    private Guarded _unspent;
+    public int Unspent { get => (int)_unspent.Get("Advancement points"); private set => _unspent.Set(value); }
     public long Xp { get; private set; }
     /// <summary>The share of experience that goes to points instead of the next level.</summary>
     public int Percent { get; private set; }

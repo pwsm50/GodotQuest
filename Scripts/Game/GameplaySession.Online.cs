@@ -85,7 +85,12 @@ public partial class GameplaySession
         ShareSocial(net);
         ShareKilling(net);
         ShareRooms(net);
-        if (_world.Player != null) _world.Player.Gestured += SendGesture;
+        net.PutBack += GoBack;
+        if (_world.Player != null)
+        {
+            _world.Player.Gestured += SendGesture;
+            _world.Player.Jumped += net.Jump;
+        }
         TreeExiting += GoOffline;
     }
 
@@ -110,7 +115,20 @@ public partial class GameplaySession
         net.SaveRefused -= WarnUnsaved;
         net.Shared -= HearZone;
         Combat.Far = null;
-        if (_world.Player != null && IsInstanceValid(_world.Player)) _world.Player.Gestured -= SendGesture;
+        net.PutBack -= GoBack;
+        if (_world.Player != null && IsInstanceValid(_world.Player))
+        {
+            _world.Player.Gestured -= SendGesture;
+            _world.Player.Jumped -= net.Jump;
+        }
+    }
+
+    /// <summary>The server says where the player stands, because it does not believe how they got where they are.</summary>
+    private void GoBack(Vector3 at)
+    {
+        if (!Character.IsAlive) return;
+        MovePlayer(at);
+        ShowMessage("The server has put you back.");
     }
 
     private static uint Clock => (uint)Time.GetTicksMsec();

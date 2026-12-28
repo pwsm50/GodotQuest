@@ -290,6 +290,7 @@ public partial class GameplaySession
                     break;
                 case "/who" or "/w" when Online!=null: WhoCommand(arg); break;
                 case "/who": case "/w": Info(WhoLine(LookNow(),_world.ZoneCode)+" (local)"); break;
+                case "/reports": if (Online is { } host) host.AskReports(arg); else Info("Only a server has reports about cheating."); break;
                 case "/time": TimeCommand(arg); break;
                 case "/weather": WeatherCommand(arg); break;
                 case "/random": case "/ran": case "/roll":

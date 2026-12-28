@@ -93,10 +93,10 @@ public partial class GameplaySession
         else Jump(spot.At, spot.Yaw, Go);
     }
 
-    private void MovePlayer(Vector3 at)
+    private void MovePlayer(Vector3 at, [System.Runtime.CompilerServices.CallerMemberName] string why = "")
     {
         if (_world.Player is not { } player) return;
-        player.TeleportTo(at);
+        player.TeleportTo(at, why);
         LeaveShip();
         Combat.SetPlayerPosition(at.X, at.Y, at.Z);
         _trail.Clear();

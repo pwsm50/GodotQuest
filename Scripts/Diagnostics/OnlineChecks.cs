@@ -79,6 +79,8 @@ internal static class OnlineChecks
             server.BeginOutputReadLine();
             server.BeginErrorReadLine();
             await Until(() => Said("Server code:"), "the server's start");
+            // The second player of the other checks kills with a single blow and is here and there at once, which the server would not let happen.
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") != "cheats") Tell("cheating off");
             await Wait(.3);
         }
         void Tell(string command) => server!.StandardInput.WriteLine(command);
@@ -320,6 +322,13 @@ internal static class OnlineChecks
                 Tell("expansions luclin");
                 await Until(() => Expansions.Open == Expansions.Luclin, "word of the opened expansion", 10);
                 await BazaarChecks.Online(app, friend, guest.Id, look, Tell, Check, Until, Wait, Picture);
+                return failures == 0;
+            }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "cheats")
+            {
+                string Page() { lock (said) return said.First(l => l.Contains("Settings page")).Split(": ", 2)[1].Trim(); }
+                CheatChecks.Rules(Check);
+                await CheatChecks.Online(app, friend, guest, look, form, files, Tell, Said, Page, Check, Until, Wait);
                 return failures == 0;
             }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "dupes")

@@ -21,7 +21,7 @@ The server owns the world. Each player's game owns that player's character.
 
 When you hit a creature, your game rolls the hit and tells the server "I did 14 damage to it". The server takes the health off and tells everyone. When a creature hits you, the server says so and your game works out armor and runes.
 
-This is the design of most small co-op games. It keeps your own character free of lag, and most of today's code goes on working. The price is that a player who changes their own copy of the game could cheat. That does not matter among people you invite, and strangers cannot join. A public server would need the character rules on the server too, which is a far larger job.
+This is the design of most small co-op games. It keeps your own character free of lag, and most of today's code goes on working. The price is that a player who changes their own copy of the game can try to cheat. The game and the server notice and prevent a good part of that, and the host gets a report about the rest, see [cheating](reference/anti-cheat.md). It is not tamper-proof. A public server would need the character rules on the server too, which is a far larger job.
 
 ## Rules for new code
 

@@ -10,7 +10,11 @@ internal sealed partial class GameServer
 {
     private void Owe(Guest to, Msg kind, Action<BinaryWriter> body) => Owe(to, Wire.Pack(kind, body));
 
-    private void Owe(Guest to, byte[] data) => SendDue(to, _store.Owe(to.Character, data), data);
+    private void Owe(Guest to, byte[] data)
+    {
+        if (WatchMode > 0) { var record = RecordOf(to); record.Earned.Hear(Now, data, record.Last?.Who); }
+        SendDue(to, _store.Owe(to.Character, data), data);
+    }
 
     private void SendDue(Guest to, int number, byte[] data) => Send(to, Msg.Due, w => { w.Write(number); w.WriteBlock(data); });
 

@@ -16,7 +16,8 @@ namespace CampCheck;
 public partial class GameplaySession
 {
     private const double AnswerSeconds = 60;
-    private const int LeastSacrifice = 46, MostSacrifice = 60, EssenceEmerald = 9963;
+    private const int LeastSacrifice = 46, MostSacrifice = 60;
+    internal const int EssenceEmerald = 9963;
     private const float EyeSpeed = 9f, EyeTurn = 2.4f, EyeRoom = .4f, StepAway = .75f;
 
     /// <summary>Asks whether the player lets somebody else's spell work on them.</summary>

@@ -97,9 +97,12 @@ Type these in the server window:
 | `kick name` | Sends a player away |
 | `zones` | The zones in use |
 | `load` | How busy the server is: memory, the longest pause, and what took the time |
-| `settings` | Opens the page with the expansions and the rule for player killing |
+| `settings` | Opens the page with the expansions, the rule for player killing and the reports about cheating |
 | `expansions kunark` | The same without the page. `expansions` alone shows what is open |
 | `debug name` | Gives an account, or whoever plays that character, the debug tools, or takes them back. `debug` alone lists who has them. Nobody else can use them on a server |
+| `reports`, `reports 3` | What looks like cheating, and one report in full. `reports 3 dismiss`, `warn`, `kick`, `undo` or `ban` decides, see [cheating](reference/anti-cheat.md). The page has it too |
+| `cheating off`, `cheating report` or `cheating prevent` | What the server does about cheating. A new server prevents what it can and reports the rest |
+| `alerts name` | That player hears of reports in the game and can decide there with `/reports` |
 | `killing off`, `killing choice` or `killing everyone` | Whom players can attack without a duel, see [player killing](reference/player-killing.md). The page has it too |
 | `killing teams race`, `killing teams deity`, `killing teams off` | Teams, off by default. The page has it too |
 | `killing items on`, `killing items off` | Whether the killer may take one item, off by default. The page has it too |

@@ -24,6 +24,10 @@ internal sealed class ServerSettings
     public int KillingTeams { get; set; }
     /// <summary>Whoever kills a player may take one item.</summary>
     public bool KillingItems { get; set; }
+    /// <summary>What the server does about cheating: 0 nothing, 1 report it, 2 also refuse what is impossible.</summary>
+    public int Cheating { get; set; } = 2;
+    /// <summary>Accounts that hear of reports about cheating in the game and can decide about them.</summary>
+    public List<string> Watchers { get; set; } = [];
     /// <summary>A name of duckdns.org that follows the address of this home, and the password for it.</summary>
     public string DuckName { get; set; } = "";
     public string DuckToken { get; set; } = "";
@@ -255,9 +259,24 @@ internal sealed partial class ServerStore
         return save.Gear.All(g => fresh.EquippedItemIds.GetValueOrDefault(g.Key) == g.Value);
     }
 
+    /// <summary>Puts an older state of a character in the place of the present one. Returns why not, or null.</summary>
+    internal string? Restore(Account account, string id, string text)
+    {
+        if (!account.Characters.Contains(id)) return "That character is gone.";
+        try
+        {
+            var save = CharacterSave.Parse(text, id);
+            WorldSave.Store(CharacterFolder, id, text);
+            _characters[id] = save;
+            return null;
+        }
+        catch (Exception ex) when (ex is JsonException or InvalidDataException or IOException or UnauthorizedAccessException) { return "The character could not be put back: " + ex.Message; }
+    }
+
     /// <summary>Keeps a character as their game sent it. Returns what is wrong with it, or null.</summary>
     /// <param name="whyNotThere">Why they cannot be in the zone that it says, or null.</param>
-    internal string? Keep(Account account, string id, string text, Func<string, string?> whyNotThere)
+    /// <param name="whyOther">Why it cannot be the same character as before, or null.</param>
+    internal string? Keep(Account account, string id, string text, Func<string, string?> whyNotThere, Func<CharacterDraft, string?>? whyOther = null)
     {
         CharacterSave save;
         try
@@ -266,6 +285,8 @@ internal sealed partial class ServerStore
             if (WhyNotCharacter(account, id, save.Draft.Name) is { } problem) return problem;
             if (whyNotThere(save.Zone) is { } closedZone) return closedZone;
             if (save.World != Settings.World) return "It was made on another server.";
+            // Another race or class would be another character. The rest is only reported.
+            if (whyOther?.Invoke(save.Draft) != null && Settings.Cheating == 2 && _characters.TryGetValue(id, out var was) && (was.Draft.Race != save.Draft.Race || was.Draft.Class != save.Draft.Class)) return "It is another character than before.";
             if (!account.Characters.Contains(id))
             {
                 CharacterCreationRules.ValidateOrThrow(save.Draft);

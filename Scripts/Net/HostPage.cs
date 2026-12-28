@@ -10,8 +10,9 @@ namespace CampCheck.Net;
 /// only, so nobody else in the network can reach it. A page of another site that the host has open cannot use it either: requests must
 /// be addressed to this computer, and changes must come from the page itself.
 /// </summary>
+/// <param name="report">The text of a report about cheating.</param>
 /// <param name="choices">What can be set, by the path of the request: which numbers there are, what to say to others, and what to do.</param>
-internal sealed class HostPage(Func<string> state, Dictionary<string, (Func<int, bool> Exists, string Problem, Action<int> Choose)> choices) : IDisposable
+internal sealed class HostPage(Func<string> state, Dictionary<string, (Func<int, bool> Exists, string Problem, Action<int> Choose)> choices, Func<int, string?>? report = null) : IDisposable
 {
     private const int MostTries = 20, MostBytes = 16384, Seconds = 5;
     private readonly CancellationTokenSource _end = new();
@@ -95,6 +96,7 @@ internal sealed class HostPage(Func<string> state, Dictionary<string, (Func<int,
         {
             case ["GET", "/", _]: return ("200 OK", "text/html", Page.Value);
             case ["GET", "/state", _]: return ("200 OK", "application/json", state());
+            case ["GET", var place, _] when place.StartsWith("/report/") && int.TryParse(place[8..], out int number) && report?.Invoke(number) is { } text: return ("200 OK", plain, text);
             case ["POST", var path, _] when choices.TryGetValue(path, out var choice):
                 if (!origin.Equals("http://" + host, StringComparison.OrdinalIgnoreCase)) return ("403 Forbidden", plain, "Use the page itself.");
                 int chosen;

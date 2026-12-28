@@ -1,5 +1,13 @@
 # EverQuest changelog
 
+## Unreleased — Cheating
+
+- The game protects level, experience, health, mana, coins and run speed against memory editors, and notices Cheat Engine and similar tools inside itself. It looks at nothing else on the computer.
+- A server refuses blows, spells and jumps that are impossible, and compares every saved character with what it can have earned.
+- Whatever looks like cheating becomes a report with the evidence, on the settings page and with `reports`. The host decides: nothing wrong, warn, send away, put the character back, or ban.
+- `alerts name` lets a player hear of reports in the game and decide there with `/reports`.
+- Game and server have to be updated together. See [cheating](docs/reference/anti-cheat.md).
+
 ## Unreleased — Quests that could not be finished, and copies from recipes
 
 - 292 recipes gave several full items with charges where EverQuest gives one, such as ten ten-dose potions instead of one. They earned up to 3,600 platinum a combine.

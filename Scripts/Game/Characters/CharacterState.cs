@@ -288,11 +288,15 @@ public sealed class CharacterState
     private readonly HashSet<string> _activeQuests = new(StringComparer.OrdinalIgnoreCase);
     private readonly HashSet<string> _completedQuests = new(StringComparer.OrdinalIgnoreCase);
 
-    private int _level;
-    private long _experience;
-    private int _hp;
-    private int _mana;
-    private int _endurance;
+    // Guarded against programs that change a game's memory.
+    private Guarded _guardedLevel, _guardedExperience, _guardedHp, _guardedMana, _guardedEndurance;
+    private int _level { get => (int)_guardedLevel.Get("Level"); set => _guardedLevel.Set(value); }
+    private long _experience { get => _guardedExperience.Get("Experience"); set => _guardedExperience.Set(value); }
+    private int _hp { get => (int)_guardedHp.Get("Health"); set => _guardedHp.Set(value); }
+    private int _mana { get => (int)_guardedMana.Get("Mana"); set => _guardedMana.Set(value); }
+    private int _endurance { get => (int)_guardedEndurance.Get("Endurance"); set => _guardedEndurance.Set(value); }
+    /// <summary>For the checks: writes over a value as a memory editor does.</summary>
+    internal void WriteOverForTest(int level, int hp) { _guardedLevel.WriteOver(level); _guardedHp.WriteOver(hp); }
     private int _maxHp;
     private int _maxMana;
     private int _maxEndurance;

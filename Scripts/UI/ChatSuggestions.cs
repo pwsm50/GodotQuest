@@ -153,6 +153,7 @@ internal partial class ChatUI
         "/yell" or "/y"=>"call for help to everybody nearby",
         "/general"=>"message · to everybody in the zone",
         "/who" or "/w"=>"friends / lfg / level [to level] / any word",
+        "/reports"=>"[number] [dismiss / warn / kick / undo / ban] · suspected cheating, if the host lets you",
         "/autorun"=>"run on by yourself, on or off",
         "/turnradius"=>"1 to 100 · how wide a circle the turn keys make",
         "/pvp"=>"who can attack you",

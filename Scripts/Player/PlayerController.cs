@@ -334,7 +334,8 @@ public partial class PlayerController : CharacterBody3D
         if (Flying || !enabled) Velocity = Vector3.Zero;
     }
 
-    public float MoveSpeedMetersPerSecond { get; set; } = RunSpeed;
+    private Game.Guarded _moveSpeed = Game.Guarded.Of(RunSpeed);
+    public float MoveSpeedMetersPerSecond { get => _moveSpeed.GetFloat("Run speed"); set => _moveSpeed.SetFloat(value); }
 
     /// <summary>Root node of the rendered avatar, used to attach weapon/armor visuals.</summary>
     public Node3D ModelRoot => _modelRoot;
@@ -1083,6 +1084,7 @@ public partial class PlayerController : CharacterBody3D
     {
         FallRescueCount++;
         GlobalPosition = _lastSafe + Vector3.Up * 0.05f;
+        Jumped?.Invoke(GlobalPosition, nameof(Rescue));
         ForgetFall();
         Velocity = Vector3.Zero;
         _safeTimer = 0f;
@@ -1458,10 +1460,14 @@ public partial class PlayerController : CharacterBody3D
         if (!Flying && !_dead) _launch = velocity;
     }
 
-    public void TeleportTo(Vector3 position)
+    /// <summary>The character is somewhere else at once: where, and which part of the game put it there. A server is told, because it watches how players move.</summary>
+    internal event Action<Vector3, string>? Jumped;
+
+    public void TeleportTo(Vector3 position, [System.Runtime.CompilerServices.CallerMemberName] string why = "")
     {
         if (_ladder != null) LetGo();
         GlobalPosition = position;
+        Jumped?.Invoke(position, why);
         Velocity = Vector3.Zero;
         ForgetFall();
         if (position.Y >= _lowestCollisionY) _lastSafe = position;

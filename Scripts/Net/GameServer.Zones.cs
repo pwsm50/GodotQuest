@@ -39,6 +39,7 @@ internal sealed partial class GameServer
         string zone = guest.Zone;
         bool shared = WorldSession.CanServe(_cache, zone);
         Send(guest, Msg.Zone, w => w.Write(shared));
+        guest.OwnCreatures = !shared;
         if (!shared) { Log($"There are no files for {ZoneName(zone)}, so {guest.Look?.Name} gets creatures of their own there. Prepare the zones for the server again."); return; }
         if (_zones.TryGetValue(zone, out var awake)) awake.Join(guest.Id, guest.Look!, guest.Move!.Value);
         else if (_waking.Add(zone)) _ = WakeAsync(zone);
@@ -57,12 +58,16 @@ internal sealed partial class GameServer
             _zones[zone] = awake;
             awake.MayDebug = id => _guests.Values.Any(g => g.Id == id && g.Account?.Debug == true);
             (awake.Allies, awake.Looter, awake.Graves) = (AlliesOf, LooterOf, id => GravesFor(id, zone));
+            (awake.Judge, awake.JudgeEffect) = (Judge, Judge);
+            awake.Credit = (npc, shares, looter, extra, left) => Credit(npc, zone, shares, looter, extra, left);
+            awake.Bought = (id, item, count) => { if (GuestOf(id) is { } buyer) RecordOf(buyer).Earned.Item(Now, item, count); };
+            awake.Stole = (id, copper, item) => { if (GuestOf(id) is { } thief) { RecordOf(thief).Earned.Coins(Now, copper); RecordOf(thief).Earned.Item(Now, item); } };
             awake.Orders = (other, condition, value) => _zones.GetValueOrDefault(other)?.Obey(condition, value);
             Log($"{ZoneName(zone)} is awake with {awake.Creatures} creatures.");
         }
         foreach (var guest in _guests.Values.Where(g => g.Playing && g.Zone == zone).ToList())
             if (awake != null) awake.Join(guest.Id, guest.Look!, guest.Move!.Value);
-            else Send(guest, Msg.Zone, w => w.Write(false));
+            else { guest.OwnCreatures = true; Send(guest, Msg.Zone, w => w.Write(false)); }
     }
 
     private void SendZone(ushort to, byte[] data, bool steady)
@@ -87,7 +92,7 @@ internal sealed partial class GameServer
                 GD.PushError($"{ZoneName(zone.Zone)} had to stop: {ex}");
                 _zones.Remove(zone.Zone);
                 zone.Drop();
-                foreach (var guest in _guests.Values.Where(g => g.Playing && g.Zone == zone.Zone)) Send(guest, Msg.Zone, w => w.Write(false));
+                foreach (var guest in _guests.Values.Where(g => g.Playing && g.Zone == zone.Zone)) { guest.OwnCreatures = true; Send(guest, Msg.Zone, w => w.Write(false)); }
                 continue;
             }
             if (zone.Empty < SleepSeconds) continue;
