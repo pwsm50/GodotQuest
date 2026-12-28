@@ -719,6 +719,9 @@ public sealed class CharacterState
         // A trade that is still open does not go to the corpse. It is returned.
         (Inventory.Offer, Inventory.OfferCopper, Inventory.Sealed) = (corpse.Pack.Offer, corpse.Pack.OfferCopper, corpse.Pack.Sealed);
         corpse.Pack.CloseOffer();
+        // So do the prices of a trader and the coins for something just bought.
+        (Inventory.Prices, Inventory.Pledge) = (corpse.Pack.Prices, corpse.Pack.Pledge);
+        (corpse.Pack.Prices, corpse.Pack.Pledge, corpse.Pack.OnSale) = (null, 0, false);
         foreach (EquipSlot slot in corpse.Gear.Keys) TakeOff(slot);
         GearChanged();
     }

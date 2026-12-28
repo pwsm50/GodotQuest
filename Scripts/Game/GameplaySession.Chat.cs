@@ -172,6 +172,8 @@ public partial class GameplaySession
                 case "/groupcreate": case "/raidcreate": case "/raiddisband": case "/leave": case "/raidloot":
                     PartyCommand(cmd,arg); break;
                 case "/trade": if(!TradeWith(Target)) Info("Target another player to trade with them."); break;
+                case "/trader": OpenBazaar(selling:true); break;
+                case "/bazaar": OpenBazaar(selling:false); break;
                 case "/duel": DuelWith(Target); break;
                 case "/surrender": if(Combat.Foe==null) Info("You are not in a duel."); else YieldDuel(); break;
                 case "/guild": case "/guildcreate": case "/guildinvite": case "/guildremove": case "/guildleave": case "/guildpromote":

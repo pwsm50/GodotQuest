@@ -1,5 +1,12 @@
 # EverQuest changelog
 
+## Unreleased — Player traders in the Bazaar
+
+- On a server, players sell from trader's satchels in the Bazaar: `/trader` sets the prices and opens the stall, `/bazaar` searches what everyone sells.
+- Right-click a trader to see their goods. A step ends the stall.
+- Server and players have to update together.
+- See [the Bazaar](docs/reference/bazaar.md).
+
 ## Unreleased — Test players on a server
 
 - `/bot`, `/summongroup` and `/summonraid` work on a server. Others see your test players, fight beside them, can heal them and invite them.

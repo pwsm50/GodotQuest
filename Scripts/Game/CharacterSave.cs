@@ -200,6 +200,7 @@ public sealed class CharacterSave
         g.RestoreQuests(QuestRecord);
         g.Combat.AddCoins(Copper);
         g.Combat.AddCoins(g.Character.Inventory.ReturnOffer());
+        g.Combat.AddCoins(g.Character.Inventory.ReturnPledge());
         yield return "quests";
         g.Loot.Restore(ZoneLoot.GetValueOrDefault(world.ZoneCode)??[],LootRules);
         g.Graves.Restore(Corpses);

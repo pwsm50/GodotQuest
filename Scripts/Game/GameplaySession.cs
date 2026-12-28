@@ -698,8 +698,9 @@ public partial class GameplaySession : Node
     /// <summary>A right-click on a merchant goes straight to the shop, past any conversation.</summary>
     private void OpenShopByClick(Vector2 screenPos)
     {
-        if (!_initialized || !CanUseWorldInput() || Actors.PickVisible(_world.CameraRig.Camera, screenPos) is not { } npc || !npc.Def.IsMerchant && !npc.Def.IsBanker) return;
+        if (!_initialized || !CanUseWorldInput() || Actors.PickVisible(_world.CameraRig.Camera, screenPos) is not { } npc || !npc.Def.IsMerchant && !npc.Def.IsBanker && !npc.Trades) return;
         SelectTarget(npc);
+        if (npc.Trades) { Browse(npc); return; }
         if (InTalkRange(npc)) OnVendorRequested(npc);
         else ShowMessage($"Move closer to {npc.Name} to trade.");
     }
@@ -1019,6 +1020,7 @@ public partial class GameplaySession : Node
                 (Alternate.Visible,Alternate.Layer,Alternate.Close),
                 (GuildPanel.Visible,GuildPanel.Layer,GuildPanel.Close),
                 (Trading?.Visible==true,25,LeaveTrade),
+                (Market?.Visible==true,24,()=>Market?.Close()),
                 (Bank.Visible,Bank.Layer,CloseBank),
                 (LootPanel.Visible,LootPanel.Layer,LootPanel.Close),
                 (MacroEditor.Visible,MacroEditor.Layer,MacroEditor.Close),

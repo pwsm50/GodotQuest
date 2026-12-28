@@ -56,6 +56,7 @@ public partial class GameplaySession
         Combat.Far = new FarFights(this, 0);
         ShareParties(net);
         ShareTrades(net);
+        ShareStalls(net);
         ShareGraves(net);
         ShareGuilds(net);
         ShareDuels(net);
@@ -107,6 +108,7 @@ public partial class GameplaySession
         }
         TickFarParties(dt);
         TickTrade();
+        TickStall(dt);
         TickDuel(dt);
         TickFarPets(dt);
         TickGraves();
@@ -137,7 +139,7 @@ public partial class GameplaySession
         if (!Enum.IsDefined((RaceId)look.Race) || !Enum.IsDefined((GenderId)look.Gender) || !Enum.IsDefined((ClassId)look.Class)) return;
         _peers.TryGetValue(id, out var old);
         bool targeted = old != null && Target == old.Actor;
-        if (old != null && look with { Level = old.Look.Level, Gear = old.Look.Gear, Guild = old.Look.Guild, Rank = old.Look.Rank, Mount = old.Look.Mount } == old.Look)
+        if (old != null && look with { Level = old.Look.Level, Gear = old.Look.Gear, Guild = old.Look.Guild, Rank = old.Look.Rank, Mount = old.Look.Mount, Trades = old.Look.Trades } == old.Look)
         {
             // The same body, only in other clothes.
             old.Look = look;
@@ -145,6 +147,7 @@ public partial class GameplaySession
             old.Actor.Gear = new(look.Gear, look.Face);
             old.Actor.Title = TitleOf(look);
             old.Actor.Mount = Mounts.Get(look.Mount);
+            old.Actor.Trades = look.Trades;
             Actors.Dress(old.Actor);
             if (targeted) UpdateTargetFrame();
             return;
@@ -156,7 +159,7 @@ public partial class GameplaySession
         {
             Def = new NpcDef { Id = PeerPrefix + id, Name = look.Name, Kind = NpcKind.Npc, ModelCode = model, HeightFeet = size, Level = look.Level, MaxHp = 100, Face = look.Illusion == 0 ? look.Face : 0,
                 IsAttackable = Combat.Foe?.DefId == PeerPrefix + id },
-            CurrentHp = move.Health, IsPlayer = true, Gear = new(look.Gear, look.Face), Title = TitleOf(look), Mount = Mounts.Get(look.Mount),
+            CurrentHp = move.Health, IsPlayer = true, Gear = new(look.Gear, look.Face), Title = TitleOf(look), Mount = Mounts.Get(look.Mount), Trades = look.Trades,
         };
         if (old != null)
         {
