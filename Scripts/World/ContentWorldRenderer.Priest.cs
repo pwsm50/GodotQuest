@@ -54,11 +54,11 @@ public partial class ContentWorldRenderer
                 string file = Path.GetFileName(original.GetMeta("body_image").AsString());
                 string path = Path.Combine(folder,"Textures",DiscordRobe+file[5..]);
                 if (!File.Exists(path)) continue;
-                var image = Image.LoadFromFile(path);
-                if (image == null || image.IsEmpty()) continue;
+                if (WorldTextures.Load(path) is not { } image) continue;
                 image.GenerateMipmaps();
                 var material = (BaseMaterial3D)original.Duplicate();
                 material.AlbedoTexture = EngineWork.Texture(image);
+                WorldTextures.Follow(material.AlbedoTexture,()=>WorldTextures.Load(path),body:true);
                 material.SetMeta("body_image",path);
                 cloth.Materials[i] = material;
             }

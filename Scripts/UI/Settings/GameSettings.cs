@@ -1,3 +1,4 @@
+using CampCheck.World;
 using Godot;
 
 namespace CampCheck.UI;
@@ -68,6 +69,8 @@ public sealed class GameSettings
     /// <summary>A sound for every message that is only for the player.</summary>
     public bool TellSound { get; set; } = true;
     public CorpseView HiddenCorpses { get; set; }
+    /// <summary>How the pictures on bodies, gear and the world are drawn.</summary>
+    public TextureLook TextureLook { get; set; } = TextureLook.Redrawn;
     /// <summary>Ask before an item is dropped on the ground.</summary>
     public bool ConfirmDrop { get; set; } = true;
     /// <summary>Words such as DOT behind the numbers over heads. Without them the color tells the kind.</summary>
@@ -267,6 +270,7 @@ public sealed class GameSettings
             TellSound = config.GetValue(Section, "tell_sound", true).AsBool();
             HiddenCorpses = (CorpseView)Math.Clamp(config.GetValue(Section, "hidden_corpses", 0).AsInt32(), 0, 3);
             MelodyHeardOnce = config.GetValue(Section, "melody_heard_once", true).AsBool();
+            TextureLook = (TextureLook)Math.Clamp(config.GetValue(Section, "texture_look", 0).AsInt32(), 0, 4);
             ConfirmDrop = config.GetValue(Section, "confirm_drop", true).AsBool();
             CombatTextLabels = config.GetValue(Section, "combat_text_labels", false).AsBool();
             FirstPerson = config.GetValue(Section, "first_person", false).AsBool();
@@ -310,6 +314,7 @@ public sealed class GameSettings
             config.SetValue(Section, "melody_heard_once", MelodyHeardOnce);
             config.SetValue(Section, "tell_sound", TellSound);
             config.SetValue(Section, "hidden_corpses", (int)HiddenCorpses);
+            config.SetValue(Section, "texture_look", (int)TextureLook);
             config.SetValue(Section, "confirm_drop", ConfirmDrop);
             config.SetValue(Section, "combat_text_labels", CombatTextLabels);
             config.SetValue(Section, "first_person", FirstPerson);
@@ -346,6 +351,7 @@ public sealed class GameSettings
 
         try
         {
+            WorldTextures.Look = TextureLook;
             Engine.MaxFps = MaxFps;
             if (Engine.GetMainLoop() is SceneTree tree && tree.Root != null)
             {
@@ -402,6 +408,7 @@ public sealed class GameSettings
         FovDegrees = DefaultFovDegrees;
         ViewDistanceMeters = DefaultViewDistanceMeters;
         BrightnessPercent = DefaultBrightnessPercent;
+        TextureLook = TextureLook.Redrawn;
         UiScalePercent = DefaultUiScalePercent;
         ChatTextSize = DefaultChatTextSize;
         ShowFps = DefaultShowFps;

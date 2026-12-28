@@ -174,7 +174,24 @@ public static class EqWeaponModels
     /// </summary>
     internal static Basis Upright(Vector3 bladeDirection, bool offHand)
     {
-        var up = offHand ? DesiredBladeDirection * new Vector3(1, 1, -1) : DesiredBladeDirection;
+        return Aligned(bladeDirection, offHand ? DesiredBladeDirection * new Vector3(1, 1, -1) : DesiredBladeDirection);
+    }
+
+    /// <summary>
+    /// The turn of an item in a Vah Shir's hand, in the space of the hand bone. Other people stand with bent elbows and hold a weapon
+    /// upright. The Vah Shir let their arms hang, and an upright weapon would run along the wrist instead of through the fist.
+    /// So it points forward along the bone, as EverQuest has it, with its edge down. The left bone is upside down.
+    /// </summary>
+    private static Basis Forward(Vector3 bladeDirection, bool offHand)
+        => (offHand ? new Basis(Vector3.Right, MathF.PI) : Basis.Identity) * Aligned(bladeDirection, Vector3.Right);
+
+    private static bool IsVahShir(Node body)
+        => NearMobTemplate.FindAll<MeshInstance3D>(body).Any(m => m.Mesh != null && Enumerable.Range(0, m.Mesh.GetSurfaceCount())
+            .Any(i => m.GetActiveMaterial(i) is { } skin && skin.HasMeta("body_image") && Path.GetFileName(skin.GetMeta("body_image").AsString()) is var image
+                && (image.StartsWith("kem", StringComparison.OrdinalIgnoreCase) || image.StartsWith("kef", StringComparison.OrdinalIgnoreCase))));
+
+    private static Basis Aligned(Vector3 bladeDirection, Vector3 up)
+    {
         return bladeDirection == Vector3.Left ? BladeAlignment(Vector3.Right, up) * new Basis(Vector3.Up, MathF.PI) : BladeAlignment(bladeDirection, up);
     }
 
@@ -248,9 +265,10 @@ public static class EqWeaponModels
                 return attachment;
             }
             var bladeDirection = item.HasMeta("eq_blade_dir") ? (Vector3)item.GetMeta("eq_blade_dir") : Vector3.Up;
-            var align = Upright(bladeDirection, boneName == OffHandBone);
+            bool vahShir = IsVahShir(characterRoot);
+            var align = vahShir ? Forward(bladeDirection, boneName == OffHandBone) : Upright(bladeDirection, boneName == OffHandBone);
             if (item.HasMeta("eq_code") && BackInFront.Contains((string)item.GetMeta("eq_code"))) align *= new Basis(Vector3.Right, MathF.PI);
-            item.Basis = EqWeaponGrip.LocalBasis(characterRoot, skeleton, idx, align) * item.Basis;
+            item.Basis = (vahShir ? align : EqWeaponGrip.LocalBasis(characterRoot, skeleton, idx, align)) * item.Basis;
             attachment.AddChild(item);
             return attachment;
         }

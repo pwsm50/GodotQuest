@@ -27,6 +27,8 @@ public partial class GameplaySession
     /// <summary>Seconds beyond the way there and the ride itself after which a creature gives up on a lift.</summary>
     private const float LiftPatience = 45f;
     private const float LiftPause = 10f;
+    /// <summary>How far away a lift may be that a creature takes down.</summary>
+    private const float LiftDownMeters = 40f;
 
     private Lift[]? _lifts;
 
@@ -74,6 +76,8 @@ public partial class GameplaySession
             Vector3 from = lift.Beside(!up), to = lift.Beside(up);
             // On the level of one end, going to the level of the other. The ground around Kelethin is hilly.
             if (MathF.Abs(at.Y - from.Y) > lift.Rise * .5f || MathF.Abs(goal.Y - to.Y) > lift.Rise * .5f || LiftAt(lift) == null) continue;
+            // Down it rather jumps than running across the city.
+            if (!up && Planar(at, from) > LiftDownMeters) continue;
             float walk = Planar(at, from) + Planar(to, goal);
             if (walk < shortest) (best, shortest) = (new LiftRide(lift, up), walk);
         }

@@ -1,0 +1,32 @@
+# How textures are drawn
+
+Escape → Graphics → Textures. The choice belongs to each player's own game, also online. A server draws nothing and does none of this work.
+
+EverQuest's pictures are small: a gnome's face has 64 × 64 pixels, a wall about 256 × 256. Armor and helmets used to show their bare pixels, and everything else was only blended by the graphics card.
+
+| Look | What it does |
+| --- | --- |
+| Redrawn (default) | Enlarges the picture, blends colors along every line in it and pushes them apart across it. Curves are smooth and edges stay sharp. Coherence-enhancing shock filtering (J. Weickert, 2003), three rounds. |
+| Crisp | Enlarges with curves through every pixel (Catmull-Rom). |
+| Soft | Enlarges with curves that pass by the pixels softly (B-spline). |
+| Classic smooth | No enlarging, only the graphics card's blending. Costs nothing. |
+| Original pixels | Every pixel as a square. |
+
+## How it works
+
+- `Scripts/World/TextureScaler.cs` is the arithmetic. Pictures up to 64 pixels grow 8 times, up to 128 4 times, up to 256 twice. Larger ones stay as they are.
+- `Scripts/World/WorldTextures.cs` applies the look. A picture first shows as it is. One to three threads of the lowest priority enlarge it, bodies before places, and the main thread swaps it into the same texture, at most one per thread and frame. Loading never waits. Changing the setting does the same to everything in use.
+- Nothing is saved on disk and nothing is in the repository, except the small face portraits of the creation page, which are kept once for each look.
+- Enlarged pictures are packed (S3TC). A 256 × 256 picture takes less memory than before, enlarged and packed. Faces are not packed, because packing leaves faint blotches on skin.
+- See-through parts take on the color next to them before enlarging. Otherwise their hidden color, often black or magenta, would show as a rim.
+- A picture is treated as repeating only where its opposite edges fit together.
+
+## Rules for new code
+
+- Give a new EverQuest texture to `WorldTextures.Follow` with a function that reads the picture anew. Models from `EqGltfLoader.LoadScene` and materials from `TextureFactory.CreateMaterial` already have this.
+- A model that will be saved to disk needs `follow: false`, and `WorldTextures.FollowModel` after saving. Otherwise the enlarged pictures are saved with it.
+- Never set nearest filtering on a material. "Original pixels" is made by enlarging too, so that one filter fits every look.
+
+Not covered: water, lava, flames, moving pictures such as waterfalls of the planes, spell particles, and icons. They have shaders or drawing of their own and were never pixelated.
+
+Check: `CAMP_CHECK_FEEL_ONLY=textures` with `--self-test --zone`. With a display it measures and takes pictures of a face in each look (`CAMP_CHECK_TEXTURE_RACE=elf` for another model).

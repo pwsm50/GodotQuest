@@ -73,7 +73,11 @@ internal sealed class DoorModels
             ResourceName = name, Roughness = 1f, MetallicSpecular = 0f, SpecularMode = BaseMaterial3D.SpecularModeEnum.Disabled,
             TextureFilter = BaseMaterial3D.TextureFilterEnum.LinearWithMipmapsAnisotropic,
         };
-        if (_source.Texture(name) is { } bytes && Picture(bytes, blend == EqModelBlend.Masked) is { } image) material.AlbedoTexture = ImageTexture.CreateFromImage(image);
+        if (_source.Texture(name) is { } bytes && Picture(bytes, blend == EqModelBlend.Masked) is { } image)
+        {
+            material.AlbedoTexture = ImageTexture.CreateFromImage(image);
+            WorldTextures.Follow(material.AlbedoTexture, () => Picture(bytes, blend == EqModelBlend.Masked));
+        }
         else material.AlbedoColor = new Color(.42f, .36f, .3f);
         if (blend == EqModelBlend.Masked)
         {

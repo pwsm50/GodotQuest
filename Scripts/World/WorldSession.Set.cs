@@ -71,7 +71,7 @@ public sealed partial class WorldSession
         var used = cells.SelectMany(c => c).Select(s => s.MaterialId).ToHashSet();
         var materials = meta.Materials.Where(m => used.Contains(m.Id)).ToList();
         var images = TextureFactory.LoadImages(TextureFactory.BuildJobs(materials, source.Dir).Where(j => !textures.ContainsKey(j.Key)).ToList(), 1);
-        foreach (var (key, texture) in TextureFactory.CreateTextures(images.Images)) textures[key] = texture;
+        foreach (var (key, texture) in TextureFactory.CreateTextures(images)) textures[key] = texture;
 
         var bounds = meta.Bounds;
         var session = new WorldSession
@@ -234,7 +234,7 @@ public sealed partial class WorldSession
             {
                 images = TextureFactory.LoadImages(TextureFactory.BuildJobs(Meta, dir));
                 Pace.Mark("images read");
-                var textures = TextureFactory.CreateTextures(images.Images);
+                var textures = TextureFactory.CreateTextures(images);
                 Pace.Mark("textures made");
                 far = ZoneCacheReader.BuildMobFarMesh(ZoneCacheReader.LoadMobFarBytes(dir, Meta.Mob), MakeFarMaterials(Meta, textures));
                 var materials = MakeMaterials(Meta, Meta.Materials, textures, fire, smoke, rainbows, ZoneCode);

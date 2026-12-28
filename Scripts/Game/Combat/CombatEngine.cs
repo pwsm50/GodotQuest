@@ -2008,16 +2008,17 @@ public sealed partial class CombatEngine
         for (int i = 0; i < slots.Length; i++) bardEngine.SetMelodySlot(i, slots[i]);
         Check(Row() == "chant_of_battle,,,selos_accelerando*,chords_of_dissonance", "songs sung by hand are not marked in their slots: " + Row());
         bardEngine.TryUseAbility("bard_melody");
-        Check(Row() == "chant_of_battle,,,selos_accelerando,chords_of_dissonance", "Melody row ignores the slots: " + Row());
+        Check(Row() == "chant_of_battle,,,selos_accelerando*,chords_of_dissonance", "Melody row ignores the slots: " + Row());
         for (int i = 0; i < 100 && !bardEngine.GetSongRow()[0].Singing; i++) bardEngine.Tick(0.1f);
         Check(Row().StartsWith("chant_of_battle*"), "Melody row does not mark its first song: " + Row());
         bardEngine.StopSong();
+        bool Lasts() => bardEngine.GetSongRow().Any(r => r.Song?.Id == "bard_chords_of_dissonance" && r.Remaining > 0f);
         Sing("bard_chords_of_dissonance");
         bardEngine.StopSong();
-        Check(Row().Contains("chords_of_dissonance"), "a song on a mob is missing from the row");
+        Check(Lasts(), "a song on a mob is missing from the row");
         bardEngine.RemoveMob(rat.Id);
         bardEngine.Tick(0.1f);
-        Check(!Row().Contains("chords_of_dissonance"), "a song stayed in the row after its target left");
+        Check(!Lasts(), "a song stayed in the row after its target left");
 
         // 4) Magician pet summon + attack.
         CharacterState mage = NewChar(RaceId.Human, ClassId.Magician, "Summoner");

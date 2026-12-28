@@ -6,6 +6,18 @@
 - Click a slot to pick a song from the spell book, or drag one there from the book or a hotbar. Drag a song to another slot to change the order. Right-click removes it.
 - Play and Stop are beside the slots. A song sung by hand that is in no slot stands next to them until it fades.
 
+## Unreleased — Vah Shir
+
+- Vah Shir wear their armor: cloth, leather, chain and plate, on players, townspeople and others online. EverQuest has no robes or helmets for them.
+- Their weapons go through the fist and point forward instead of along the wrist.
+- The Beastlord has EverQuest's own moving picture on the create screen. The next start copies it and the armor from the EverQuest install.
+- Where a Velious texture is missing, the body shows the older armor again instead of none.
+
+## Unreleased — Smooth textures
+
+- Characters, creatures, gear, doors and zones no longer show pixels. The game redraws EverQuest's small pictures larger, with smooth curves and sharp edges, while you play.
+- Escape → Graphics → Textures offers five looks: Redrawn, Crisp, Soft, Classic smooth and Original pixels. A change shows within seconds, without a restart. See [texture looks](docs/reference/texture-looks.md).
+
 ## Unreleased — Shadows from fires and lamps
 
 - Fires, lamps, torches and lightstones can throw shadows, also those of other players. Only the nearest few do, and they fade in and out.

@@ -124,7 +124,7 @@ internal static class DebugToolChecks
         combat.StopSong();
         game.SpellBook.Open();
         await Frames();
-        Check(game.SpellBook.FilteredCount==AbilityDatabase.All.Count(a=>a.Level<=ClassicLeveling.MaxLevel) && game.SpellBook.TotalKnownCount==AbilityDatabase.All.Count,"the spell book lists every class");
+        Check(game.SpellBook.FilteredCount==AbilityDatabase.All.Count(a=>a.Level<=ClassicLeveling.LastLevel) && game.SpellBook.TotalKnownCount==AbilityDatabase.All.Count,"the spell book lists every class");
         await capture("debug-book");
         game.SpellBook.SetNameFilterForTest("wizard");
         Check(game.SpellBook.FilteredAbilities.Count>0 && game.SpellBook.FilteredAbilities.All(a=>a.ClassName=="WIZARD" || a.Name.Contains("wizard",StringComparison.OrdinalIgnoreCase)),"searching for a class works");

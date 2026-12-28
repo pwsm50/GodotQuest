@@ -18,6 +18,7 @@ public sealed class TextureJob
 public sealed class ImageLoadResult
 {
     public Dictionary<string, Image> Images { get; } = new();
+    internal Dictionary<string, TextureJob> Jobs { get; } = new();
     public int Failed;
     public List<string> Errors { get; } = new();
 }
@@ -81,40 +82,9 @@ public static class TextureFactory
         {
             try
             {
-                Image? image = null;
-                if (job.RawFileFull != null && job.Width > 0 && job.Height > 0 && File.Exists(job.RawFileFull))
-                {
-                    byte[] bytes = File.ReadAllBytes(job.RawFileFull);
-                    if (bytes.Length == job.Width * job.Height * 4)
-                    {
-                        if (job.Background is { } background) LostMasks.Cut(bytes, job.Width, job.Height, background);
-                        image = Image.CreateFromData(job.Width, job.Height, false, Image.Format.Rgba8, bytes);
-                        image.GenerateMipmaps();
-                    }
-                    else
-                    {
-                        errors.Add($"{Path.GetFileName(job.RawFileFull)}: raw size {bytes.Length}, expected {job.Width * job.Height * 4}");
-                    }
-                }
-                else if (!string.IsNullOrWhiteSpace(job.OriginalPath) && File.Exists(job.OriginalPath))
-                {
-                    image = Image.LoadFromFile(job.OriginalPath);
-                    if (image != null && !image.IsEmpty())
-                    {
-                        if (image.GetFormat() != Image.Format.Rgba8) image.Convert(Image.Format.Rgba8);
-                        image.GenerateMipmaps();
-                    }
-                    else
-                    {
-                        errors.Add($"{Path.GetFileName(job.OriginalPath)}: Godot could not decode fallback image");
-                        image = null;
-                    }
-                }
-                else
-                {
-                    errors.Add($"{job.Key}: cache/source image missing");
-                }
-
+                var image = Read(job, out string problem);
+                if (problem.Length > 0) errors.Add(problem);
+                image?.GenerateMipmaps();
                 if (image != null && !image.IsEmpty()) images[job.Key] = image;
                 else Interlocked.Increment(ref failed);
             }
@@ -126,18 +96,50 @@ public static class TextureFactory
         });
 
         foreach (var kv in images) result.Images[kv.Key] = kv.Value;
+        foreach (var job in jobs) result.Jobs[job.Key] = job;
         result.Failed = failed;
         result.Errors.AddRange(errors);
         return result;
     }
 
-    public static Dictionary<string, Texture2D> CreateTextures(Dictionary<string, Image> images)
+    /// <summary>The picture as it is in the player's files, without smaller copies of it.</summary>
+    internal static Image? Read(TextureJob job, out string problem)
+    {
+        problem = "";
+        if (job.RawFileFull != null && job.Width > 0 && job.Height > 0 && File.Exists(job.RawFileFull))
+        {
+            byte[] bytes = File.ReadAllBytes(job.RawFileFull);
+            if (bytes.Length != job.Width * job.Height * 4)
+            {
+                problem = $"{Path.GetFileName(job.RawFileFull)}: raw size {bytes.Length}, expected {job.Width * job.Height * 4}";
+                return null;
+            }
+            if (job.Background is { } background) LostMasks.Cut(bytes, job.Width, job.Height, background);
+            return Image.CreateFromData(job.Width, job.Height, false, Image.Format.Rgba8, bytes);
+        }
+        if (string.IsNullOrWhiteSpace(job.OriginalPath) || !File.Exists(job.OriginalPath))
+        {
+            problem = $"{job.Key}: cache/source image missing";
+            return null;
+        }
+        var image = Image.LoadFromFile(job.OriginalPath);
+        if (image == null || image.IsEmpty())
+        {
+            problem = $"{Path.GetFileName(job.OriginalPath)}: Godot could not decode fallback image";
+            return null;
+        }
+        if (image.GetFormat() != Image.Format.Rgba8) image.Convert(Image.Format.Rgba8);
+        return image;
+    }
+
+    public static Dictionary<string, Texture2D> CreateTextures(ImageLoadResult loaded)
     {
         var textures = new Dictionary<string, Texture2D>(StringComparer.Ordinal);
-        foreach (var kv in images)
+        foreach (var kv in loaded.Images)
         {
             var tex = ImageTexture.CreateFromImage(kv.Value);
             textures[kv.Key] = tex;
+            if (loaded.Jobs.TryGetValue(kv.Key, out var job)) WorldTextures.Note(tex, job);
             Pace.Texture(kv.Value);
         }
         return textures;
@@ -172,6 +174,7 @@ public static class TextureFactory
             mat.AlbedoTexture = texture;
             mat.AlbedoColor = new Color(fr, fg, fb, fa);
             mat.TextureFilter = BaseMaterial3D.TextureFilterEnum.LinearWithMipmapsAnisotropic;
+            WorldTextures.FollowZone(texture);
         }
         else
         {
