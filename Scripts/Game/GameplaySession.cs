@@ -57,6 +57,7 @@ public partial class GameplaySession : Node
     public ActionBarUI ActionBar { get; private set; } = null!;
     public DialogOverlay Dialog { get; private set; } = null!;
     public QuestJournalUI Journal { get; private set; } = null!;
+    internal AlternateWindow Alternate { get; private set; } = null!;
     internal LootLedger Loot {get;private set;}=null!;
     internal LootWindow LootPanel {get;private set;}=null!;
     public SpellVendorUI Vendor { get; private set; } = null!;
@@ -248,6 +249,7 @@ public partial class GameplaySession : Node
             LootPanel.OpenForKill();
         };
         SetupCrafting();
+        AddChild(Alternate = new AlternateWindow(Character, () => Escape.DebugEnabled));
         SetupGathering();
         Sheet.OpenLoot+=()=>LootPanel.Open();
         Sheet.InventoryChanged+=()=>{
@@ -733,6 +735,7 @@ public partial class GameplaySession : Node
             case GameAction.CharacterSheet: Sheet.Toggle(); return true;
             case GameAction.SpellBook: SpellBook.Toggle(); return true;
             case GameAction.Journal: Journal.Toggle(); return true;
+            case GameAction.Advancement: Alternate.Toggle(); return true;
         }
         if (!CanUseWorldInput()) return false;
         switch (action)
@@ -1005,6 +1008,7 @@ public partial class GameplaySession : Node
         {
             var windows = new (bool Open,int Layer,Action Close)[] {
                 (_craft.Visible,_craft.Layer,_craft.Close),
+                (Alternate.Visible,Alternate.Layer,Alternate.Close),
                 (Trading?.Visible==true,25,LeaveTrade),
                 (Bank.Visible,Bank.Layer,CloseBank),
                 (LootPanel.Visible,LootPanel.Layer,LootPanel.Close),

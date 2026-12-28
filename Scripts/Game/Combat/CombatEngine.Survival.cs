@@ -33,6 +33,7 @@ public sealed partial class CombatEngine
     {
         if (!_player.IsAlive || drop < PracticeDropMeters) return 0;
         int damage = harmless || _player.IsInvulnerable ? 0 : FallDamage(drop, _player.GetSkill(SkillDatabase.SafeFall), _player.Overload);
+        damage -= damage * AcrobaticsPercent / 100;
         Practice(SkillDatabase.SafeFall);
         if (damage > 0) Suffer(damage, $"{_player.Name} takes {damage} points of damage from the fall.");
         return damage;
@@ -42,7 +43,7 @@ public sealed partial class CombatEngine
     public static float BreathSeconds(int stamina) => 30f + .6f * Math.Clamp(stamina, 0, 255);
 
     /// <summary>What is left of the breath, from one to nothing.</summary>
-    public float Breath => Math.Clamp(1f - _breathUsed / BreathSeconds(_player.GetStat(StatId.Stamina)), 0f, 1f);
+    public float Breath => Math.Clamp(1f - _breathUsed / (BreathSeconds(_player.GetStat(StatId.Stamina)) * LongerBy(AaEffect.Breath)), 0f, 1f);
 
     /// <returns>The damage done now.</returns>
     internal int TickBreath(bool underWater, float dt)
@@ -84,7 +85,7 @@ public sealed partial class CombatEngine
             if (_player.Appetite.IsStarving) _player.RestoreEndurance(-Math.Min(_player.Endurance, Math.Max(1, _player.MaxEndurance / 100)));
             else if (_player.Endurance < _player.MaxEndurance) _player.RestoreEndurance(Math.Max(1, _player.MaxEndurance / 50));
         }
-        if (_player.IsNourished || !_player.Appetite.Tick(dt, _player.Race)) return;
+        if (_player.IsNourished || !_player.Appetite.Tick(dt / LongerBy(AaEffect.FoodLasts), _player.Race)) return;
         FeedFromBags(false);
         FeedFromBags(true);
     }

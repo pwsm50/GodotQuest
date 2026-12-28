@@ -57,16 +57,16 @@ public enum ResistType
 /// <summary>One classic spell, bard song, or melee/utility ability.</summary>
 public sealed class AbilityDef
 {
-    public string Id { get; init; } = "";
-    public string Name { get; init; } = "";
+    public string Id { get; internal set; } = "";
+    public string Name { get; internal set; } = "";
     /// <summary>Normalized class name (WARRIOR, SHADOWKNIGHT, ...).</summary>
     public string ClassName { get; init; } = "";
     public int Level { get; init; } = 1;
-    public AbilityKind Kind { get; init; }
-    public AbilityTarget TargetType { get; init; } = AbilityTarget.Self;
-    public float ManaCost { get; init; }
+    public AbilityKind Kind { get; internal set; }
+    public AbilityTarget TargetType { get; internal set; } = AbilityTarget.Self;
+    public float ManaCost { get; internal set; }
     public float CastTimeSeconds { get; init; }
-    public float RecastSeconds { get; init; }
+    public float RecastSeconds { get; internal set; }
     /// <summary>Buff/debuff duration. Instant effects use 0.</summary>
     public float DurationSeconds { get; init; }
     public MagicSchool School { get; init; } = MagicSchool.None;
@@ -113,7 +113,9 @@ public sealed class AbilityDef
         ? int.Parse(flag["goodwill:".Length..]) is var points && IsSong ? points + points * level : points : 0;
     public bool LendsGoodwill => GoodwillAt(1) > 0;
     public bool IsSong => Kind == AbilityKind.Song;
-    public bool HasVendorScroll => Kind != AbilityKind.Instrument && !IsTracking;
+    /// <summary>It was bought with alternate advancement points. It costs no mana, never fizzles and trains nothing.</summary>
+    internal bool IsAlternate => ClassName == AlternateAbilities.ClassName;
+    public bool HasVendorScroll => Kind != AbilityKind.Instrument && !IsTracking && !IsAlternate;
     public bool IsTracking => SkillId == SkillDatabase.Track;
     public bool IsSpell => Kind == AbilityKind.Spell;
     public bool IsManaUser => ManaCost > 0f;
@@ -153,11 +155,12 @@ public static class AbilityDatabase
         BuildLifeAndDeath();
         BuildClassSpells();
         Tradeskills.Gathering.Register();
+        AlternateAbilities.Register();
         foreach (AbilityDef ability in _all) _byId[ability.Id] = ability;
     }
 
     public static IReadOnlyList<AbilityDef> All => _all;
-    public static AbilityDef? Get(string id) => !string.IsNullOrWhiteSpace(id) && _byId.TryGetValue(id.Trim(), out AbilityDef? def) ? def : null;
+    public static AbilityDef? Get(string id) => !string.IsNullOrWhiteSpace(id) && _byId.TryGetValue(id.Trim(), out AbilityDef? def) ? def : AlternateAbilities.Ranked(id);
     /// <summary>The spell or song behind an active effect, if one is.</summary>
     public static AbilityDef? ForEffect(string effectId) => Get(effectId.StartsWith("song:", StringComparison.Ordinal) ? effectId[5..] : effectId);
 
@@ -198,7 +201,7 @@ public static class AbilityDatabase
     /// <summary>The character's own class, or every class while debug mode allows all abilities. The own class comes first.</summary>
     internal static IReadOnlyList<AbilityDef> For(CharacterState character)
     {
-        var own = ForClass(character.Class).Concat(Tradeskills.Gathering.Available(character)).ToList();
+        var own = ForClass(character.Class).Concat(Tradeskills.Gathering.Available(character)).Concat(AlternateAbilities.Available(character)).ToList();
         return character.AllAbilities ? own.Concat(_all.Except(own)).ToList() : own;
     }
 

@@ -15,7 +15,7 @@ public sealed partial class CombatEngine
     /// <summary>The percentage that the best worn focus item adds, and the best focus spell on top of it. Songs have no focus.</summary>
     private int Focus(int kind, AbilityDef ability)
     {
-        if (ability.Kind != AbilityKind.Spell) return 0;
+        if (ability.Kind != AbilityKind.Spell || ability.IsAlternate) return 0;
         if (Aid != null) return kind == MoreHealing ? _aidFocus.Healing : kind == LongerSpell ? _aidFocus.Longer : 0;
         int best = 0;
         foreach (EquipSlot slot in Enum.GetValues<EquipSlot>())
@@ -30,7 +30,7 @@ public sealed partial class CombatEngine
                 lent = Math.Max(lent, focus.Effects.Where(e => e.Kind == kind).Select(e => e.Base).FirstOrDefault());
         // Better damage, healing and mana cost vary from cast to cast.
         int Rolled(int most) => most > 0 && kind is MoreDamage or MoreHealing or LessMana ? _rng.Next(1, most + 1) : most;
-        return Rolled(best) + Rolled(lent);
+        return WithAbilities(kind, ability, Rolled(best) + Rolled(lent));
     }
 
     internal static bool Allows(MobSpell focus, AbilityDef ability)

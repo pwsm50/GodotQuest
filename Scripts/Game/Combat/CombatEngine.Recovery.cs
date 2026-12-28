@@ -43,9 +43,9 @@ public sealed partial class CombatEngine
         _recoveryTimer += dt;
         if (_recoveryTimer < EffectTickSeconds) return;
         _recoveryTimer -= EffectTickSeconds;
-        if (_player.Hp < _player.MaxHp) _player.Heal(HealthRecovery(_player.Race, _player.Level, PlayerSitting, _satFor >= RestedAfterSeconds));
+        if (_player.Hp < _player.MaxHp) _player.Heal(HealthRecovery(_player.Race, _player.Level, PlayerSitting, _satFor >= RestedAfterSeconds) + _player.Alternate.Value(AaEffect.Health));
         if (_player.Mana >= _player.MaxMana || _player.Appetite.IsStarving) return;
-        _player.RestoreMana(ManaRecovery(_player.Class, _player.GetSkill(SkillDatabase.Meditate), PlayerSitting));
+        _player.RestoreMana(ManaRecovery(_player.Class, _player.GetSkill(SkillDatabase.Meditate), PlayerSitting) + _player.Alternate.Value(AaEffect.Mana));
         if (PlayerSitting && _player.Class != ClassId.Bard) RollSkillUp(SkillDatabase.Meditate);
     }
 }

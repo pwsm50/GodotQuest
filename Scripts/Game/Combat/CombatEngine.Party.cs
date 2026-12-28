@@ -126,7 +126,7 @@ public sealed partial class CombatEngine
     private const float LeastThreat = 1f;
 
     /// <summary>What the creature makes of it. Some spells make their owner more or less offensive, but calming always calms.</summary>
-    private float Minded(float threat) => threat <= 0f ? threat : threat * Math.Max(0f, 1f + _player.HatePct / 100f);
+    private float Minded(float threat) => threat <= 0f ? threat : threat * Math.Max(0f, 1f + _player.HatePct / 100f) * _spellHate;
 
     private void Take(CombatMob mob)
     {
@@ -143,9 +143,9 @@ public sealed partial class CombatEngine
     }
 
     /// <summary>A taunt puts the character just above everyone else. It may fail against someone else's mob.</summary>
-    private void Taunt(CombatMob mob)
+    private void Taunt(CombatMob mob, bool always = false)
     {
-        if (mob.Aggroed && !Holds(mob) && !Roll(Math.Clamp(60 + (_player.Level - mob.Level) * 5, 10, 95)))
+        if (!always && mob.Aggroed && !Holds(mob) && !Roll(Math.Clamp(60 + (_player.Level - mob.Level) * 5, 10, 95)))
         {
             Message?.Invoke($"You fail to taunt {mob.Name}.");
             Anger(mob);
@@ -213,9 +213,11 @@ public sealed partial class CombatEngine
     /// <summary>Everyone a helpful ability reaches.</summary>
     private List<CombatEngine> Friends(AbilityDef ability)
     {
+        if (LendsIllusion(ability) is { } model) return [model];
+        if (_massBuff && IsGroupBuff(ability) && Everyone != null) return Everyone().Append(this).Distinct().Where(e => e._player.IsAlive && DistanceTo(e) <= SongRangeMeters).ToList();
         if (ability.TargetType == AbilityTarget.SingleAlly) return [_castAlly is { _player.IsAlive: true } ally ? ally : this];
         if (ability.TargetType != AbilityTarget.Group || Group == null) return [this];
-        return Group().Append(this).Distinct().Where(e => e._player.IsAlive && DistanceTo(e) <= ReachOf(ability)).ToList();
+        return Group().Append(this).Distinct().Where(e => e._player.IsAlive && DistanceTo(e) <= ReachOf(ability) * (ability.IsSong ? SongReach : 1f)).ToList();
     }
 
     /// <summary>The others whom a group spell reaches now.</summary>

@@ -1,5 +1,12 @@
 # EverQuest changelog
 
+## Unreleased — Alternate advancement
+
+- From level 51 a share of your experience can go to points instead of the next level, once Luclin is open. The points buy 210 abilities of EverQuest, from more strength to Divine Arbitration. Planes of Power adds its own.
+- N or /aa opens the window. In Debug Mode it also hands out points.
+- Attributes stop at 255, unless Planar Power raises that.
+- See [alternate advancement](docs/reference/alternate-advancement.md).
+
 ## Unreleased — Corpses of players show their gear
 
 - Your corpse wears and holds what you died in: armor, helmet, robe, weapon and shield. What you take back no longer shows. Corpses that lie there already are dressed too.

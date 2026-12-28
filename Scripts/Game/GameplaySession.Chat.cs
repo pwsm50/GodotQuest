@@ -231,6 +231,7 @@ public partial class GameplaySession
                 case "/inventory": Sheet.Toggle(); break;
                 case "/map": _world.Hud.ToggleWorldMap(); break;
                 case "/journal": Journal.Toggle(); break;
+                case "/aa": case "/alternateadv": Alternate.Toggle(); break;
                 case "/loc": case "/location":
                     var pos=_world.Player?.GlobalPosition ?? Vector3.Zero;
                     Info(_world.Meta.ZoneName+" · "+(Loc(pos) is {} loc ? $"Y X Z  {loc[0]:F1}, {loc[1]:F1}, {loc[2]:F1}" : $"World XYZ  {pos.X:F1}, {pos.Y:F1}, {pos.Z:F1}"));
@@ -262,7 +263,7 @@ public partial class GameplaySession
                     Info("/say /em /shout /ooc /auction /g /gu /tell (local only) · %t inserts target");
                     Info("/tar /con /assist /hail /attack /cast /doability /melody /stopsong /sit /stand /duck");
                     Info("/faction lists your standings · /faction Guards of Qeynos looks one up");
-                    Info("/loc /who /time /random /book /inventory /journal /map /camp"); break;
+                    Info("/loc /who /time /random /book /inventory /journal /aa /map /camp"); break;
                 default: Info("Unknown command. Type /help for commands."); break;
             }
         }

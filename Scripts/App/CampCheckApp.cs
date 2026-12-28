@@ -200,6 +200,12 @@ public abstract partial class CampCheckApp : Node3D
                 catch (Exception e) { GD.Print("EXPANSIONS failed " + e); Leave(1); }
                 return;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_ALTERNATE_ONLY") != "")
+            {
+                try { Leave(await AlternateChecks.RunAsync(this, CaptureAsync) ? 0 : 1); }
+                catch (Exception e) { GD.Print("ALTERNATE failed " + e); Leave(1); }
+                return;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_FOLDER_ONLY") == "1")
             {
                 Leave(await FolderChecks.RunAsync(this, EqAssetsIndex.ResolveAssetsRoot(opts.Assets)) ? 0 : 1);

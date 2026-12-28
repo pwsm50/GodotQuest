@@ -126,7 +126,7 @@ public sealed partial class CombatEngine
     private static readonly HashSet<int> Works = new()
     {
         0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 18, GoodwillEffect, 20, 21, 22, 23, 24, 26, 27, 28, 29, 30, 31, 32, 33, 35, 36, 40, Destroys, 42, 46, 47, 48, 49, 50, 55, 57, 58, 59,
-        63, 64, 65, 66, 68, 69, 71, 74, 77, 79, 78, 83, 85, 86, 87, 96, 97, 99, 100, 101, 110, 111, 112, 114, 115, 116, 117, 118, 121, 124, 125, 126, 127, 128, 129, 130, 131, 132, 150,
+        63, 64, 65, 66, 68, 69, 71, 74, 77, 79, 78, 83, 85, 86, 87, 96, 97, 99, 100, 101, 110, 111, 112, 114, 115, 116, 117, 118, 121, 124, 125, 126, 127, 128, 129, 130, 131, 132, 150, 154,
     };
 
     private string? WhyNoPoison(ItemDef item)
@@ -175,7 +175,7 @@ public sealed partial class CombatEngine
 
     private const int AnimalTarget = 9, UndeadTarget = 10, SummonedTarget = 11, PlantTarget = 16, GiantTarget = 17, DragonTarget = 18;
 
-    private static string? WrongKind(MobSpell spell, CombatMob mob) => spell.TargetType switch
+    private static string? WrongKind(MobSpell spell, CombatMob mob) => (spell.OnlyKind != 0 ? spell.OnlyKind : spell.TargetType) switch
     {
         AnimalTarget when !mob.IsAnimal => $"{spell.Name} only works on animals.",
         UndeadTarget when !mob.IsUndead => $"{spell.Name} only works on the undead.",
@@ -214,7 +214,7 @@ public sealed partial class CombatEngine
     /// <param name="by">The class spell behind it, or null when an item casts.</param>
     private void LandOnPlayer(MobSpell spell, ClassCast? by = null)
     {
-        int level = by?.Caster._player.Level ?? _player.Level;
+        int level = by?.Caster.CasterLevel(by.Ability) ?? _player.Level;
         bool instant = spell.DurationFormula == 0;
         if (by == null) VisualEffect?.Invoke(spell.Look, null, false);
         if (spell.OnYou != "" && by?.Pulse != true) Message?.Invoke(spell.OnYou);
@@ -264,6 +264,7 @@ public sealed partial class CombatEngine
                 case 74: DoFeignDeath(); break;
                 case 101: ApplyHealing(_player.MaxHp); break;
                 case 77: CorpseSought?.Invoke(); break;
+                case 154: Cure(e => e.IsDebuff); break;
             }
         }
     }
@@ -283,7 +284,7 @@ public sealed partial class CombatEngine
             Message?.Invoke($"{mob.Name} is immune to magic.");
             return;
         }
-        int level = _player.Level;
+        int level = CasterLevel(by?.Ability);
         int strength = mob.Profile.Resists.Count == 0 ? 100
             : SpellStrength(spell.Resist, mob.Resist(spell.Resist), level, mob.Level, spell.ResistAdjust, spell.IsDirectDamage, targetIsPlayer: false, spell.IsLifetap);
         if (strength <= 0)
@@ -315,6 +316,7 @@ public sealed partial class CombatEngine
             else if (fx.HasLevelLimit && mob.Level > fx.LevelLimit) Message?.Invoke($"{mob.Name} is too powerful for {spell.Name}.");
         }
         if (by != null) damage = by.Scaled(damage + damage * Focus(MoreDamage, by.Ability) / 100);
+        damage = Fury(damage, spell, by?.Ability);
         ActiveEffect? lasting = by != null ? LastingPart(by, mob.Level, onPlayer: false) : SpellEffects.Build(spell, level, mob.Level, onPlayer: false, _rng);
         if (lasting != null && TrimForImmunity(mob, lasting))
         {
@@ -378,7 +380,7 @@ public sealed partial class CombatEngine
         if (_pet is not { IsAlive: true } pet) return;
         float cost = pet.IsFromItem ? ItemSpells.All.Values.FirstOrDefault(s => PetState.FromItem + s.PetType == pet.TemplateId)?.Mana ?? 0
             : AbilityDatabase.All.FirstOrDefault(a => a.PetTemplateId == pet.TemplateId)?.ManaCost ?? 0f;
-        _player.RestoreMana((int)(cost * Math.Min(75, pet.Hp * 100 / Math.Max(1, pet.MaxHp)) / 100f));
+        _player.RestoreMana((int)(cost * Math.Min(Math.Max(75, _player.Alternate.Most(AaEffect.Reclaim)), pet.Hp * 100 / Math.Max(1, pet.MaxHp)) / 100f));
         Message?.Invoke($"{pet.Name} returns to where it came from.");
         DismissPet();
     }
@@ -420,6 +422,6 @@ public sealed partial class CombatEngine
 
     private void Proc(ItemEffect proc, CombatMob mob)
     {
-        if ((ItemSpells.Get(proc.SpellId) ?? ClassSpells.Get(proc.SpellId)?.Spell) is { } spell) LandItemSpell(spell, mob);
+        if ((ItemSpells.Get(proc.SpellId) ?? ClassSpells.Get(proc.SpellId)?.Spell ?? AlternateAbilities.Spell(proc.SpellId)) is { } spell) LandItemSpell(spell, mob);
     }
 }

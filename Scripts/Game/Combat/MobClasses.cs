@@ -69,6 +69,8 @@ public sealed record MobSpell
     public float RangeMeters { get; init; }
     public float AreaMeters { get; init; }
     public int TargetType { get; init; }
+    /// <summary>For a spell that reaches several: the target type for the only kind of creature that it works on, or 0.</summary>
+    internal int OnlyKind { get; init; }
     public ResistType Resist { get; init; }
     public int ResistAdjust { get; init; }
     public bool IsBeneficial { get; init; }

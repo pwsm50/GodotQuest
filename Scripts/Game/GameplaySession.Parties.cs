@@ -29,6 +29,7 @@ public partial class GameplaySession
         Combat.IsAlly=engine=>Parties.Allied(engine.Player);
         Combat.Sharers=()=>Parties.InRaid(Character) ? Parties.Raiders.Count() : Parties.Own?.Members.Count??1;
         Combat.Group=()=>GroupOf(Character);
+        Combat.Everyone=()=>_bots.Select(b=>b.Engine).Concat(_peers.Values.Select(p=>p.Engine));
         Combat.OtherHit+=ShowOtherHit;
         Combat.AllyReached+=ShowAlly;
         Loot.Wallet=c=>_bots.FirstOrDefault(b=>b.State==c)?.Engine;

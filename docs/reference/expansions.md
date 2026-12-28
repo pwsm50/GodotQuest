@@ -44,7 +44,7 @@ Each also brings its portal spells for druids and wizards. With everything open 
 
 - Vah Shir show no armor, because their old model has none. Their eight faces each come with fur of its own.
 - Beastlords call a tiger, wolf, alligator or bear, depending on their race. The wolf of an Iksar is an ordinary one.
-- Alternate advancement, disciplines, mounts and the flags of the Planes of Power are missing. Every plane is open to everyone.
+- Disciplines, mounts and the flags of the Planes of Power are missing. Every plane is open to everyone.
 
 ## Code and checks
 
