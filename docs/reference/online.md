@@ -77,7 +77,8 @@ Following, sharing coin, inspecting, friends and ignored players: [social](socia
 - **History** keeps the last 100 things that happened, with names.
 - The message of the day is at the top of the window, and everyone gets it when they log in.
 - The guild shows as `<Name>` under a player's name and in `/who`. `/gu` reaches it in every zone.
-- Commands: `/guildlist`, `/guildevents`, `/guildinvite`, `/guildremove`, `/guildleave`, `/guildpromote` and `/guilddemote` (one rank), `/guildrank name rank`, `/guildleader`, `/guildmotd` (`-` clears it), `/guildstatus`, `/guildcreate`, `/guilddelete`. A name can be of somebody who is offline. Without a name the target is meant. The same permissions hold.
+- Commands: `/guildlist`, `/guildevents`, `/guildinvite`, `/guildremove`, `/guildleave`, `/guildpromote` and `/guilddemote` (one rank), `/guildrank name rank`, `/guildleader`, `/guildmotd` (`-` clears it), `/guildstatus`, `/guildcreate`, `/guilddelete`, `/guildwar` and `/guildpeace`. A name can be of somebody who is offline. Without a name the target is meant. The same permissions hold.
+- **War.** Two leaders can put their guilds at war for 1 to 14 days, see [player killing](player-killing.md#guild-wars). The window shows it next to the name of the guild.
 - Each server has guilds of its own, and there are none in the private world.
 
 ## Trading
@@ -117,7 +118,7 @@ They are in `%APPDATA%\Godot\app_userdata\Camp Check\server`, or where `--server
 | --- | --- |
 | `server.json` | Name, port, most players, world id and the secret part of the server code. Change it while the server is stopped. |
 | `accounts.json` | Accounts with salted password hashes, which characters are theirs, bans, and the address of the last login |
-| `guilds.json` | Guilds with their members, ranks, permissions, events and history |
+| `guilds.json` | Guilds with their members, ranks, permissions, events, wars and history |
 | `characters` | One file per character, with a `.bak` of the one before |
 | `zones` | The creatures of each zone as they were last, saved every 2 minutes and when the server stops |
 | `world` | The zone files copied from a computer with the game |

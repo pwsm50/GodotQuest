@@ -16,6 +16,8 @@ internal enum GuildAct : byte
     Create, Invite, Remove, Promote, Demote, Lead, Motto, Delete, List, Status,
     /// <summary>With more than a text: see GameServer.HandleGuild.</summary>
     Watch, SetRank, Note, EditRank, AddRank, DropRank, Event, DropEvent, Reply,
+    /// <summary>With the days it lasts.</summary>
+    War, Peace,
 }
 
 internal enum GuildReply : byte { None, Going, Maybe, No }
@@ -69,6 +71,13 @@ internal sealed class GuildDeed
     public string Text { get; set; } = "";
 }
 
+internal sealed class GuildWar
+{
+    /// <summary>The name of the other guild, which never changes.</summary>
+    public string With { get; set; } = "";
+    public long Until { get; set; }
+}
+
 internal sealed class Guild
 {
     internal const int MostMembers = 250, MostMotto = 300, MostNote = 100, MostRanks = 10, MostEvents = 60, MostTitle = 50, MostDetails = 400, MostDeeds = 100;
@@ -80,6 +89,8 @@ internal sealed class Guild
     /// <summary>From the leader down. Missing in guilds from before ranks could be changed.</summary>
     public List<GuildRank> Ranks { get; set; } = [];
     public List<GuildEvent> Events { get; set; } = [];
+    /// <summary>The other guild has the same war in its own list.</summary>
+    public List<GuildWar> Wars { get; set; } = [];
     /// <summary>What has happened, the newest last.</summary>
     public List<GuildDeed> Deeds { get; set; } = [];
     /// <summary>The last id given to a rank or an event.</summary>
@@ -130,7 +141,7 @@ internal sealed class Guild
 }
 
 /// <summary>A guild as its members see it.</summary>
-internal sealed record GuildView(string Name, string Motto, IReadOnlyList<GuildView.Person> Members, IReadOnlyList<GuildView.Rank> Ranks, IReadOnlyList<GuildView.Event> Events, IReadOnlyList<GuildDeed> Deeds)
+internal sealed record GuildView(string Name, string Motto, IReadOnlyList<GuildView.Person> Members, IReadOnlyList<GuildView.Rank> Ranks, IReadOnlyList<GuildView.Event> Events, IReadOnlyList<GuildDeed> Deeds, IReadOnlyList<GuildWar> Wars)
 {
     /// <param name="Zone">Empty for somebody who is offline.</param>
     internal sealed record Person(string Name, int Rank, int Level, int Class, string Zone, long Joined, long Seen, string Note, string OfficerNote)
@@ -166,6 +177,8 @@ internal sealed record GuildView(string Name, string Motto, IReadOnlyList<GuildV
         }
         w.Write((byte)guild.Deeds.Count);
         foreach (var d in guild.Deeds) { w.Write(d.At); w.Write(d.Text); }
+        w.Write((byte)guild.Wars.Count);
+        foreach (var war in guild.Wars) { w.Write(war.With); w.Write(war.Until); }
     }
 
     internal static GuildView Read(BinaryReader r)
@@ -181,7 +194,8 @@ internal sealed record GuildView(string Name, string Motto, IReadOnlyList<GuildV
             Many(r.ReadByte(), () => new Rank(r.ReadInt32(), r.ReadString(), (GuildMay)r.ReadUInt32())),
             Many(r.ReadByte(), () => new Event(r.ReadInt32(), r.ReadString(), r.ReadString(), r.ReadString(), r.ReadInt64(), r.ReadUInt16(), r.ReadBoolean(), r.ReadString(),
                 Many(r.ReadUInt16(), () => (r.ReadString(), (GuildReply)r.ReadByte())))),
-            Many(r.ReadByte(), () => new GuildDeed { At = r.ReadInt64(), Text = r.ReadString() }));
+            Many(r.ReadByte(), () => new GuildDeed { At = r.ReadInt64(), Text = r.ReadString() }),
+            Many(r.ReadByte(), () => new GuildWar { With = r.ReadString(), Until = r.ReadInt64() }));
     }
 }
 

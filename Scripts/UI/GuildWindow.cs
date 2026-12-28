@@ -205,7 +205,7 @@ internal sealed partial class GuildWindow : CanvasLayer
         _guild.Visible = member;
         _alone.Visible = !member;
         _foundField.Visible = _found.Visible = online;
-        _name.Text = member ? $"<{_guildName}>" : "You are not in a guild";
+        _name.Text = member ? $"<{_guildName}>{(_view == null ? "" : Wars(_view))}" : "You are not in a guild";
         _badge.Text = _view != null && member ? $"{_view.Ranks[_rank < _view.Ranks.Count ? _rank : 0].Name}   •   {Count(_view.Members.Count, "member")}, {_view.Members.Count(m => m.Online)} online" : Me();
         _nobody.Text = online ? "Found a guild of your own, or let somebody invite you to theirs." : "Guilds need a server. You are playing on your own.";
         if (!member) return;
@@ -229,6 +229,8 @@ internal sealed partial class GuildWindow : CanvasLayer
             default: ShowHistory(view); break;
         }
     }
+
+    private static string Wars(GuildView view) => view.Wars.Count switch { 0 => "", 1 => $"   •   At war with {view.Wars[0].With}", _ => $"   •   At war with {view.Wars.Count} guilds" };
 
     // ------------------------------------------------------------------------------------------------ history
 

@@ -45,6 +45,7 @@ internal sealed partial class GameServer
         if (guild.Motto != "") Tell([guest], $"Guild message of the day: {guild.Motto}");
         foreach (var e in guild.Events.Where(e => e.End > Today && e.Start < Today + EventSoonSeconds).OrderBy(e => e.Start))
             Send(guest, Msg.GuildSoon, w => { w.Write(e.Title); w.Write(e.Place); w.Write(e.Start); });
+        TellWars(guest, guild);
     }
 
     /// <summary>Someone has left the world.</summary>
@@ -135,6 +136,7 @@ internal sealed partial class GameServer
             case GuildAct.Status:
                 if (GuestNamed(text) is not { } asked) Answer($"{text} is not online.");
                 else Answer(asked.Look!.Guild == "" ? $"{asked.Look.Name} is not in a guild." : $"{asked.Look.Name} is in {asked.Look.Guild}, with the rank {_store.GuildOf(asked.Character)!.Ranks[asked.Look.Rank].Name}.");
+                if (GuestNamed(text) is { } member && _store.GuildOf(member.Character) is { Wars.Count: > 0 } fights) Answer($"{fights.Name} is at war with {WarsOf(fights)}.");
                 return;
             case GuildAct.Create:
                 string? wrong = guild != null ? $"You are already in {guild.Name}." : _store.Found(text, Member(guest));
@@ -188,6 +190,11 @@ internal sealed partial class GameServer
                 foreach (string character in _guildOffers.Where(o => o.Value.Guild == guild.Name).Select(o => o.Key).ToList()) WithdrawGuild(character);
                 Retitle(guild.Members.Select(m => m.Character));
                 return null;
+            case GuildAct.War or GuildAct.Peace:
+                int days = act == GuildAct.War ? r.ReadByte() : 0;
+                if (act == GuildAct.War && text == "") return guild.Wars.Count == 0 ? "Your guild is at war with nobody." : $"Your guild is at war with {WarsOf(guild)}.";
+                // No days at all would mean peace.
+                return ChangeWar(guild, me, text, act == GuildAct.War && days == 0 ? 255 : days);
             case GuildAct.EditRank or GuildAct.AddRank or GuildAct.DropRank: return ChangeRanks(guild, me, act, text, r);
             case GuildAct.Event or GuildAct.DropEvent or GuildAct.Reply: return ChangeEvents(guild, me, act, text, r);
         }
