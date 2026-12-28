@@ -253,6 +253,16 @@ public sealed class CharacterSave
         return save;
     }
 
+    /// <summary>Deletes a character for good, with the copy kept of the save before.</summary>
+    internal static void Delete(string folder, string id)
+    {
+        if (!Guid.TryParseExact(id, "N", out _)) throw new ArgumentException("Not a character", nameof(id));
+        // The copy goes first. Without the file itself, nobody would find it any more.
+        string path = Path.Combine(folder, id + ".json");
+        File.Delete(path + ".bak");
+        File.Delete(path);
+    }
+
     public static List<CharacterSave> Read(string folder)
     {
         var saves = new List<CharacterSave>();

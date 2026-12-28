@@ -1,5 +1,10 @@
 # EverQuest changelog
 
+## Unreleased — Deleting a character
+
+- Character select has Delete Character at the lower right. It asks you to type the character's name first, because a deleted character cannot be brought back. It works for your own world and on a server, where the name becomes free again.
+- Game and server have to be updated together.
+
 ## Unreleased — Choose your keys, and first-person view
 
 - Every key can be changed under Escape, Controls, also to combinations such as Ctrl+E and to extra mouse buttons. Strafing left and right have actions of their own now, without a key at first.

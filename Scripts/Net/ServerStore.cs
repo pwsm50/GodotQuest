@@ -144,6 +144,18 @@ internal sealed class ServerStore
 
     private bool NameTaken(string name, string id) => _characters.Values.Any(c => c.Id != id && c.Draft.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
 
+    /// <summary>Deletes a character for good and frees its name. Returns why not, or null.</summary>
+    internal string? Delete(Account account, string id)
+    {
+        if (!account.Characters.Contains(id)) return "That character is not yours.";
+        try { CharacterSave.Delete(CharacterFolder, id); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return "The server could not delete the character: " + ex.Message; }
+        account.Characters.Remove(id);
+        _characters.Remove(id);
+        PutAccounts();
+        return null;
+    }
+
     /// <summary>Everyone begins at level 1 with nothing earned.</summary>
     private static bool IsNew(CharacterSave save)
     {
