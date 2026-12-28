@@ -169,6 +169,30 @@ public abstract partial class CampCheckApp : Node3D
                 catch (Exception e) { GD.Print("CHAT failed "+e); Leave(1); }
                 return;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_PASSAGES") is { Length: > 0 } passages)
+            {
+                int wrong = 0;
+                CampCheck.Game.Content.Expansions.Set(CampCheck.Game.Content.Expansions.PlanesOfPower);
+                bool shown = DisplayServer.GetName() != "headless";
+                foreach (string code in passages.Split(','))
+                {
+                    try
+                    {
+                        await StartWorldAsync(opts,false,PassageChecks.Traveler(code),code,null,"Passage checks");
+                        if (_session?.Gameplay is not {} there || _session.ZoneCode != code) { GD.Print($"PASSAGES {code} FAIL did not load"); wrong++; continue; }
+                        _changingZone = true;
+                        wrong += await PassageChecks.RunZone(there,_session,shown ? CaptureAsync : null);
+                    }
+                    catch (Exception e) { GD.Print($"PASSAGES {code} FAIL "+e); wrong++; }
+                    _changingZone = false;
+                    _session?.DisposeWorld();
+                    _session = null;
+                    await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
+                }
+                GD.Print($"PASSAGES finished, {wrong} failures");
+                Leave(wrong == 0 ? 0 : 1);
+                return;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_EXPANSIONS_ONLY") != "")
             {
                 try { Leave(await ExpansionChecks.RunAsync(this, CaptureAsync) ? 0 : 1); }
