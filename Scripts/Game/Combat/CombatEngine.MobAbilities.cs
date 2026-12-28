@@ -81,6 +81,8 @@ public sealed partial class CombatMob
     public int Resist(ResistType type)
     {
         int total = Profile.Resists.GetValueOrDefault(type);
+        // A player's game has added it all up.
+        if (IsDuelist) return total;
         foreach (ActiveEffect effect in Effects) total += effect.ResistModifiers.GetValueOrDefault(CombatEngine.ResistCode(type));
         return total;
     }
@@ -677,7 +679,7 @@ public sealed partial class CombatEngine
         }
         if (mob.Profile.Resists.Count == 0) return 100;
         int strength = SpellStrength(ability.Resist, mob.Resist(ability.Resist), _player.Level, mob.Level, ability.HealMax > 0f ? -200 : 0,
-            ability.DamageMax > 0f, targetIsPlayer: false);
+            ability.DamageMax > 0f, targetIsPlayer: mob.IsDuelist);
         if (strength > 0) return strength;
         Anger(mob);
         Message?.Invoke($"{mob.Name} resisted your {ability.Name}!");

@@ -286,7 +286,7 @@ public sealed partial class CombatEngine
         }
         int level = CasterLevel(by?.Ability);
         int strength = mob.Profile.Resists.Count == 0 ? 100
-            : SpellStrength(spell.Resist, mob.Resist(spell.Resist), level, mob.Level, spell.ResistAdjust, spell.IsDirectDamage, targetIsPlayer: false, spell.IsLifetap);
+            : SpellStrength(spell.Resist, mob.Resist(spell.Resist), level, mob.Level, spell.ResistAdjust, spell.IsDirectDamage, targetIsPlayer: mob.IsDuelist, spell.IsLifetap);
         if (strength <= 0)
         {
             Anger(mob);
@@ -298,7 +298,7 @@ public sealed partial class CombatEngine
 
         if (spell.Has(Destroys))
         {
-            if (mob.Level <= MostDestroyed) { Banish(mob); return; }
+            if (mob.Level <= MostDestroyed && !mob.IsDuelist) { Banish(mob); return; }
             Message?.Invoke($"{mob.Name} is too powerful for {spell.Name}.");
         }
         int damage = 0;
@@ -317,7 +317,7 @@ public sealed partial class CombatEngine
         }
         if (by != null) damage = by.Scaled(damage + damage * Focus(MoreDamage, by.Ability) / 100);
         damage = Fury(damage, spell, by?.Ability);
-        ActiveEffect? lasting = by != null ? LastingPart(by, mob.Level, onPlayer: false) : SpellEffects.Build(spell, level, mob.Level, onPlayer: false, _rng);
+        ActiveEffect? lasting = by != null ? LastingPart(by, mob.Level, onPlayer: mob.IsDuelist) : SpellEffects.Build(spell, level, mob.Level, onPlayer: mob.IsDuelist, _rng);
         if (lasting != null && TrimForImmunity(mob, lasting))
         {
             lasting.Caster = this;

@@ -116,6 +116,7 @@ internal sealed partial class GameServer : Node
             SweepTrades();
             SweepCalls();
             SweepGuildOffers();
+            SweepDuels();
             Sweep(now);
             if (now >= _nextName) UpdateName();
             if (now >= _nextBackup) Backup();
@@ -241,6 +242,7 @@ internal sealed partial class GameServer : Node
             case >= Msg.Party and <= Msg.Aid: HandleParty(guest, kind, r); break;
             case >= Msg.Graves and <= Msg.Consent: HandleGrave(guest, kind, r); break;
             case >= Msg.TradeAsk and <= Msg.TradeEnd: HandleTrade(guest, kind, r); break;
+            case >= Msg.DuelAsk and <= Msg.DuelEnd: HandleDuel(guest, kind, r); break;
             case >= Msg.GuildAsk and <= Msg.GuildList: HandleGuild(guest, kind, r); break;
             default: throw new InvalidDataException($"Its kind {(byte)kind} is unknown.");
         }
@@ -386,6 +388,7 @@ internal sealed partial class GameServer : Node
         if (_zones.TryGetValue(guest.Zone, out var left)) left.Part(guest.Id);
         string name = guest.Look.Name;
         LeaveTrade(guest);
+        LeaveDuel(guest);
         (guest.Look, guest.Move) = (null, null);
         if (quiet) return;
         LeaveParties(guest.Id);

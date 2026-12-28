@@ -71,7 +71,7 @@ public sealed partial class CombatMob
     public bool CanMove => !IsControlled && !IsRooted && !IsCharmed;
 
     /// <summary>What blows are weakened by. A quarter of a spell's armor counts, of which <see cref="ActiveEffect.AcModifier"/> already is a third.</summary>
-    public int Mitigation => Math.Max(1, Ac + Effects.Sum(e => e.AcModifier) * 3 / 4);
+    public int Mitigation => IsDuelist ? Ac : Math.Max(1, Ac + Effects.Sum(e => e.AcModifier) * 3 / 4);
 
     public float DistanceTo(float x, float y, float z)
     {
@@ -880,6 +880,7 @@ public sealed partial class CombatEngine
 
     internal bool HasEngagedEnemy()
     {
+        if (Foe is { IsAlive: true }) return true;
         foreach (var enemy in _mobs)
             if (enemy.IsAlive && enemy.Aggroed && !enemy.IsCharmed && TakesPart(enemy)) return true;
         return false;
@@ -999,7 +1000,8 @@ public sealed partial class CombatEngine
         int damage = PlayerBlow(mob, skillId, weaponDamage) + (hand == EquipSlot.MainHand ? DamageBonus(weapon) : 0);
         DamageMob(mob, damage, "melee", melee: true);
         int shield = mob.Effects.Sum(e => e.DamageShield);
-        if (shield > 0) DamagePlayerSide(mob, shield);
+        // The game of a foe in a duel sends what its shield does.
+        if (shield > 0 && !mob.IsDuelist) DamagePlayerSide(mob, shield);
     }
 
     private int RollRange(float min, float max)
@@ -1233,6 +1235,7 @@ public sealed partial class CombatEngine
             if (damage <= 0) { CombatText?.Invoke(null,"Absorbed",0); return; }
         }
         foreach (string asleep in _player.ActiveEffects.Where(e => e.IsMez).Select(e => e.Id).ToList()) _player.RemoveEffect(asleep);
+        damage = Spare(mob, damage);
         CombatText?.Invoke(null,"Damage",-Math.Min(_player.Hp,damage));
         bool died = _player.TakeDamage(damage);
         DamageReceived?.Invoke(mob, damage);
@@ -1422,6 +1425,7 @@ public sealed partial class CombatEngine
 
         // Player buffs/debuffs/DoTs/HoTs.
         _player.TickEffects(dt);
+        if (_player.TakeSpared() && Foe != null) LoseDuel();
         if (!_player.IsAlive)
         {
             OnCharacterDied();

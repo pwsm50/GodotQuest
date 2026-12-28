@@ -632,7 +632,7 @@ public partial class GameplaySession : Node
         TargetingSelf = self;
         Combat.AllyTarget = _bots.FirstOrDefault(b => b.Actor == npc)?.Engine ?? (PersonAt(npc) is { } person ? FriendOf(person) : null);
         if (Actors != null) Actors.SetTarget(npc, self ? _world.Player : null);
-        if (npc != null && npc.Def.IsAttackable && _combatMobs.TryGetValue(npc.Def.Id, out CombatMob? mob) && mob.IsAlive)
+        if (npc != null && npc.Def.IsAttackable && MobAt(npc) is { IsAlive: true } mob)
         {
             Combat.SetTarget(mob);
         }
@@ -698,8 +698,7 @@ public partial class GameplaySession : Node
 
     private void UpdateTargetFrame()
     {
-        CombatMob? mob = null;
-        if (Target is { IsAlive:true }) _combatMobs.TryGetValue(Target.Id,out mob);
+        CombatMob? mob = Target is { IsAlive:true } ? MobAt(Target) : null;
         var bot=_bots.FirstOrDefault(b=>b.Actor==Target);
         _world.Hud.UpdateTargets(Target,mob,Combat,Actors,TargetingSelf,bot?.State);
     }
@@ -1046,7 +1045,7 @@ public partial class GameplaySession : Node
             return;
         }
         if (!Target.Def.IsAttackable && !TurnOn(Target)) return;
-        if (!_combatMobs.TryGetValue(Target.Def.Id, out CombatMob? mob) || !mob.IsAlive)
+        if (MobAt(Target) is not { IsAlive: true } mob)
         {
             ShowMessage("Your target is already dead.");
             return;

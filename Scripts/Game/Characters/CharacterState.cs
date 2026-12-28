@@ -808,6 +808,15 @@ public sealed class CharacterState
         _effects.AddRange(worn.Values);
     }
 
+    private bool _spared;
+    /// <summary>Whether a foe's spell in a duel would have killed them since this was last asked.</summary>
+    internal bool TakeSpared()
+    {
+        bool was = _spared;
+        _spared = false;
+        return was;
+    }
+
     /// <summary>
     /// Advances effect timers and applies HpPerTick/ManaPerTick once per EQ tick (6 seconds).
     /// DoTs can bring HP to 0 and raise Died; HoTs never exceed the maximum.
@@ -828,7 +837,10 @@ public sealed class CharacterState
                 if (effect.HpPerTick != 0 && _hp > 0 && !((DebugUnkillable || IsInvulnerable) && effect.HpPerTick < 0))
                 {
                     int previous = _hp;
-                    _hp = Math.Clamp(_hp + effect.HpPerTick, 0, _maxHp);
+                    // What is left of a duel does not kill.
+                    bool spares = effect.Source == Combat.CombatEngine.DuelSource;
+                    _spared |= spares && _hp + effect.HpPerTick <= 0;
+                    _hp = Math.Clamp(_hp + effect.HpPerTick, spares ? 1 : 0, _maxHp);
                     if (_hp != previous) PeriodicHealth?.Invoke(_hp - previous);
                 }
                 if (effect.ManaPerTick != 0)

@@ -31,12 +31,14 @@ internal enum Msg : byte
     Bank = 140,
     // Guilds.
     GuildAsk = 130, GuildOffer, GuildAnswer, Guild, GuildList,
+    // Duels.
+    DuelAsk = 150, DuelOffer, DuelAnswer, DuelBegun, DuelBlow, DuelState, DuelYield, DuelEnd,
 }
 
 internal static class Wire
 {
     /// <summary>Raise this whenever a message changes. Game and server have to agree on it.</summary>
-    internal const int Protocol = 18;
+    internal const int Protocol = 19;
     internal const int DefaultPort = 27960;
     internal const uint Magic = 0x43435145;
     /// <summary>The certificate carries this name, whatever the address of the server.</summary>

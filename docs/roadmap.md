@@ -148,7 +148,7 @@ Done: the headless server, accounts, the server list, shared creatures, doors, c
 | **Test players on a server.** They only work in the private world. | missing | L | None |
 | **More than one raid at a time.** | missing | S | None |
 | **Friends, ignore, away, looking for group and zone chat.** | missing | S | None |
-| **Duels and player killing** through the Priest of Discord. | missing | M | None |
+| **Player killing** through the Priest of Discord. Duels work. | missing | M | None |
 | **Languages.** Everyone understands everything. | missing | S | None |
 | **Server list with status**, reconnecting after a drop, ban. | missing | S | None |
 

@@ -196,6 +196,11 @@ internal static class OnlineChecks
                 Check(await friend.DeleteAsync(guest.Id) == null && !ServerSaves().Contains(guest.Id) && Directory.GetFiles(Path.Combine(files, "characters"), guest.Id + "*").Length == 0, "the second player's character is deleted on the server, with its copy");
                 Check(friend.Characters().Count == 0 && !friend.NameTaken("Second"), "and its name is free again");
             }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "duels")
+            {
+                await Duels(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until, Wait, Picture);
+                return failures == 0;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "guilds")
             {
                 await Guilds(app, friend, ServerSaves, Check, Until, Wait, Picture);
@@ -307,6 +312,8 @@ internal static class OnlineChecks
             await Together(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until, Wait, Picture);
             await Trades(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until, Wait, Picture);
             await Guilds(app, friend, ServerSaves, Check, Until, Wait, Picture);
+
+            await Duels(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until, Wait, Picture);
 
             // Another zone and back out.
             string far = zone == "butcher" ? "gfaydark" : "butcher";
@@ -875,6 +882,128 @@ internal static class OnlineChecks
     }
 
     /// <summary>Goods and money change hands only when both accept the same offers, and are never lost.</summary>
+    /// <summary>A challenge, blows and spells in both directions, and every way a duel ends.</summary>
+    private static async Task Duels(CampCheckApp app, OnlineClient friend, Action<Vector3> walk, Action<bool, string> Check, Func<Func<bool>, string, double, Task> Until, Func<double, Task> Wait, Func<string, double, Task> Picture)
+    {
+        var game = app.World!.Gameplay!;
+        var me = game.Character;
+        ushort id = app.Online!.Id;
+        string challenger = "";
+        int begun = 0, ended = 0, struck = 0, states = 0, health = 0;
+        ActiveEffect? taken = null;
+        friend.Dueled += (kind, r) =>
+        {
+            if (kind == Msg.DuelOffer) challenger = r.ReadString();
+            else if (kind == Msg.DuelBegun) begun++;
+            else if (kind == Msg.DuelEnd) ended++;
+            else if (kind == Msg.DuelState) { states++; health = r.ReadInt32(); }
+            else if (kind == Msg.DuelBlow)
+                switch ((DuelBlow)r.ReadByte())
+                {
+                    case DuelBlow.Hit: struck += r.ReadInt32(); break;
+                    case DuelBlow.Enchant: taken = SharedZone.ReadEffect(r); break;
+                }
+        };
+        void State(int hp, params ActiveEffect[] on) => friend.Tell(Msg.DuelState, w =>
+        {
+            w.Write(hp); w.Write(500); w.Write(50);
+            for (int i = 0; i < CombatEngine.Resists; i++) w.Write(0);
+            w.Write((byte)on.Length);
+            foreach (var effect in on) SharedZone.WriteEffect(w, effect);
+        });
+        void Blow(DuelBlow kind, Action<BinaryWriter> body) => friend.Tell(Msg.DuelBlow, w => { w.Write((byte)kind); body(w); });
+        void Hit(int amount) => Blow(DuelBlow.Hit, w => { w.Write(amount); w.Write(true); });
+        bool Shown(string text) => game.Chat.Texts.Any(t => t.Contains(text));
+
+        me.SetLevel(20);
+        me.RestoreAll();
+        var here = app.World.Player!.GlobalPosition;
+        walk(here + new Vector3(2, 0, 0));
+        await Wait(.6);
+        var other = game.OtherPlayers.Single();
+        game.SelectTarget(other);
+        Hit(5);
+        game.ToggleAutoAttack();
+        await Wait(.3);
+        Check(!game.Combat.IsAutoAttacking && me.Hp == me.MaxHp, "players cannot hurt each other without a duel");
+        game.ChatInput("/duel");
+        await Until(() => challenger == "Firsty", "the challenge", 5);
+        friend.Tell(Msg.DuelAnswer, w => w.Write(false));
+        await Until(() => Shown("declines your challenge"), "the no", 5);
+        friend.Tell(Msg.DuelAsk, w => w.Write(id));
+        await Until(() => game.DuelPrompt.Visible, "the friend's challenge", 5);
+        await Picture("3l-duel-offer", .3);
+        game.DuelPrompt.JoinForTest.EmitSignal(BaseButton.SignalName.Pressed);
+        await Until(() => begun == 1 && game.Combat.Foe != null, "the duel", 5);
+        Check(game.Target == other && game.Combat.Target == game.Combat.Foe, "a duel begins, with the foe as the target");
+        State(400);
+        await Until(() => game.Combat.Foe!.MaxHp == 500 && states > 0, "how the two are", 5);
+        Check(game.Combat.Foe!.Hp == 400 && health == me.Hp, "each knows how the other is");
+
+        // Blows and spells of the player.
+        app.World.Player.SetFacingYaw(Mathf.Atan2(other.WorldX - here.X, other.WorldZ - here.Z));
+        game.ToggleAutoAttack();
+        Check(game.Combat.IsAutoAttacking, "auto-attack works on the foe");
+        await Until(() => struck > 0, "a blow on the friend", 30);
+        await Picture("3m-duel", .2);
+        game.ToggleAutoAttack();
+        me.SetAllAbilities(true);
+        var root = AbilityDatabase.All.First(a => a.Spell is { } s && s.Name == "Root");
+        for (int i = 0; i < 6 && taken == null; i++)
+        {
+            game.Combat.TryUseAbility(root.Id, game.Combat.Foe);
+            await Wait(root.CastTimeSeconds + 1);
+        }
+        me.SetAllAbilities(false);
+        Check(taken is { IsRoot: true }, "a spell of the player takes hold of the friend: " + taken?.Name);
+
+        // Blows and spells of the friend. A shield answers through the friend's game.
+        int before = me.Hp;
+        Hit(10);
+        Blow(DuelBlow.Enchant, w => SharedZone.WriteEffect(w, new ActiveEffect { Id = "test_duel", Name = "Test Poison", IsDebuff = true, HpPerTick = -5000, DurationSeconds = 60, RemainingSeconds = 60 }));
+        await Until(() => me.ActiveEffects.Any(e => e.Id == "test_duel"), "the friend's poison", 5);
+        Check(me.Hp <= before - 10, "the friend's blow hurts the player");
+        struck = 0;
+        me.AddEffect(new ActiveEffect { Id = "test_thorns", Name = "Thorns", DamageShield = 7, DurationSeconds = 60, RemainingSeconds = 60 });
+        Hit(1);
+        await Until(() => struck == 7, "the damage shield", 5);
+        await Until(() => ended == 1 && game.Combat.Foe == null, "the end by poison", 10);
+        Check(me.Hp >= 1 && me.IsAlive && !me.ActiveEffects.Any(e => e.Id == "test_duel") && Shown("Second has defeated Firsty"), "the loser lives, and what the foe cast is gone");
+        Check(!other.Def.IsAttackable && !game.Combat.IsAutoAttacking, "and the two are at peace");
+
+        // A last blow, giving up, and walking away.
+        async Task Again()
+        {
+            int was = begun;
+            me.RestoreAll();
+            friend.Tell(Msg.DuelAsk, w => w.Write(id));
+            await Until(() => game.DuelPrompt.Visible, "the next challenge", 5);
+            // Challenging the challenger is a yes.
+            game.SelectTarget(game.OtherPlayers.Single());
+            game.ChatInput("/duel");
+            await Until(() => begun > was && game.Combat.Foe != null, "the next duel", 5);
+        }
+        await Again();
+        Hit(90_000);
+        await Until(() => ended == 2 && game.Combat.Foe == null, "the end by a blow", 5);
+        Check(me is { Hp: 1, IsAlive: true }, "a deadly blow leaves one point of health");
+        await Again();
+        friend.Tell(Msg.DuelYield, _ => { });
+        await Until(() => ended == 3 && game.Combat.Foe == null && Shown("Firsty has defeated Second"), "the friend's surrender", 5);
+        await Again();
+        game.ChatInput("/surrender");
+        await Until(() => ended == 4 && game.Combat.Foe == null, "the player's surrender", 5);
+        await Again();
+        walk(here + new Vector3(300, 0, 0));
+        await Until(() => ended == 5 && game.Combat.Foe == null, "the end by distance", 5);
+        Check(Shown("too far apart"), "a duel ends by surrender and by distance");
+        walk(here + new Vector3(3, 0, 0));
+        await Wait(.5);
+        me.RestoreAll();
+        me.RemoveEffect("test_thorns");
+        game.SelectTarget(null);
+    }
+
     /// <summary>Founding a guild, inviting, ranks, talk and the message of the day.</summary>
     private static async Task Guilds(CampCheckApp app, OnlineClient friend, Func<string> saves, Action<bool, string> Check, Func<Func<bool>, string, double, Task> Until, Func<double, Task> Wait, Func<string, double, Task> Picture)
     {

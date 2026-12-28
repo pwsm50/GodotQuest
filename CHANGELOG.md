@@ -36,12 +36,13 @@
 - 571 more people are now guards, such as the bashers of Grobb, the bouncers of Oggok, the troopers of Cabilis and the clockworks of Ak'Anon.
 - See [guards](docs/reference/guards.md).
 
-## Unreleased — Guilds, and what others wear
+## Unreleased — Guilds, duels, and what others wear
 
 - Players on a server can found a guild with `/guildcreate`, invite others, make officers, and set a message of the day. The guild shows under the name and in `/who`, and `/gu` reaches it in every zone.
 - Other players show with their armor, weapons, face and illusion instead of a plain body.
+- Players can duel: `/duel` or the menu of the target frame. The loser is left with one point of health and loses nothing.
 - Server and players have to update together.
-- See [guilds](docs/reference/online.md#guilds).
+- See [guilds](docs/reference/online.md#guilds) and [duels](docs/reference/online.md#duels).
 
 ## Unreleased — EverQuest's own numbers for every spell
 
