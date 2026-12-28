@@ -41,17 +41,17 @@ void fragment() {
 		float part = (float(i) + start) / float(STEPS);
 		float open = step(textureLod(depth_tex, SCREEN_UV + way * part, 0.0).r, 0.0);
 		// Sky near the sun gives the most.
-		light += open * exp(-14.0 * pow(apart * (1.0 - part), 2.0)) * (0.35 + 0.65 * part);
+		light += open * exp(-20.0 * pow(apart * (1.0 - part), 2.0)) * (0.35 + 0.65 * part);
 	}
 	light /= float(STEPS);
 	// Lit air lies between the eye and far things only. Something close by has none before it, and the open sky is bright already.
 	float here = textureLod(depth_tex, SCREEN_UV, 0.0).r;
-	float air = 0.7;
+	float air = 0.55;
 	if (here > 0.0) {
 		vec4 at = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, here, 1.0);
 		air = 1.0 - exp(length(at.xyz / at.w) / -35.0);
 	}
 	// Where little of the way is open the light falls off faster, which sets the rays apart from the haze around them.
-	light *= smoothstep(0.0, 0.42, light) * 2.6;
+	light *= smoothstep(0.0, 0.42, light) * 2.1;
 	ALBEDO = tint * light * near * near * power * air;
 }

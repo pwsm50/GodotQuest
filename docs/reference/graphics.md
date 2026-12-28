@@ -48,6 +48,11 @@ Graphics card time per frame on 2026-12-28 (RTX 3070 Laptop, 3440x1440), in six 
 | Far shadows, SMAA | up to 0.9 and 0.5 ms |
 | Light in the air, rich colors, FXAA | 0.3 ms at most |
 
+## Open
+
+- Reflections can still show a faint edge at the side of the picture where the mirrored shore lies outside of it.
+- Everfrost: horizontal lines on the ice near (-948.7, -30.4, -1757.6), looking toward -z at 3 PM. None of the effects changes them. Probably two surfaces at nearly the same height; not proven.
+
 ## Rules for new code
 
 - A new effect gets a field in `WorldEffects`, a control in `EscapeMenuUI.Graphics.cs`, a line in load and save of `GameSettings`, and a place in the presets.
