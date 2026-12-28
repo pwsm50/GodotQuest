@@ -11,6 +11,16 @@ internal sealed record WorldProbe(
 {
     /// <summary>Like Floor, but also finds ground as steep as a church roof.</summary>
     public Func<float, float, float, float, float> Steep { get; init; } = (_, _, _, _) => float.NaN;
+    /// <summary>The way from one place to another on a patrol, for a fish or for anything else. Null where nobody knows any.</summary>
+    public Func<Vector3, Vector3, bool, World.ZonePaths.Way?> Way { get; init; } = (_, _, _) => null;
+}
+
+/// <summary>A walk to one place, in offsets, and how many corners of the way lie behind.</summary>
+internal sealed class Bypass(float x, float z, World.ZonePaths.Way? way)
+{
+    internal readonly float X = x, Z = z;
+    internal readonly World.ZonePaths.Way? Way = way;
+    internal int At;
 }
 
 // Researched spawn points: shared timers, weighted rolls, hours, clock rules and wandering.
@@ -357,6 +367,7 @@ public sealed partial class ContentRuntime
         npc.Errand = null;
         npc.Halted = npc.Runs = false;
         npc.Busy = npc.Swimming = false;
+        npc.Bypass = null;
         npc.Route = npc.Def.RoamPathId == null ? null : _zone.FindRoamPath(npc.Def.RoamPathId);
         PlaceAtPoint(npc);
         if (npc.Route is { Points.Count: > 0 } route)
@@ -502,7 +513,7 @@ public sealed partial class ContentRuntime
             npc.WaitTimer = 0f;
         }
         if (grid) FollowGrid(npc, npc.Route!, pace * dt);
-        else Roam(npc, npc.Def.Point!.Box!.Value, npc.Def.Point.Group.PauseMin, npc.Def.Point.Group.PauseMax, pace * dt, dt);
+        else Roam(npc, npc.Def.Point!.Box!.Value, npc.Def.Point.Group.PauseMin, npc.Def.Point.Group.PauseMax, pace * dt);
     }
 
     private void FollowGrid(SpawnedNpc npc, RoamPathDef route, float move)
@@ -510,13 +521,43 @@ public sealed partial class ContentRuntime
         if (npc.PathIndex < 0 || npc.PathIndex >= route.Points.Count) npc.PathIndex = 0;
         var target = route.Points[npc.PathIndex];
         float goalY = target.FloorHint ?? npc.WorldY;
-        if (!StepTowards(npc, target.OffsetX, target.OffsetZ, goalY, move)) return;
+        if (!WalkTo(npc, target.OffsetX, target.OffsetZ, goalY, move)) return;
         npc.WaitTimer = PauseAt(route, target.WaitSeconds);
         if (target.EqWaypoint is { } p && p[3] >= 0 && npc.WaitTimer > 0) npc.Yaw = p[3] * MathF.Tau / 512 - MathF.PI / 2;
         int stop = npc.PathIndex;
         if (route.Wander is WanderKind.OneWayRespawn or WanderKind.OneWayVanish && stop == route.Points.Count - 1) { Arrived?.Invoke(npc, stop); Vanish(npc); return; }
         NextWaypoint(npc, route);
         Arrived?.Invoke(npc, stop);
+    }
+
+    private readonly Dictionary<(Vector3 From, Vector3 To, bool Fish), World.ZonePaths.Way?> _ways = new();
+
+    /// <summary>The next corner on the way around something solid, or null when it can go straight to the place.</summary>
+    private Vector3? CornerOf(SpawnedNpc npc, float x, float z, float y)
+    {
+        if (_probe == null || Flies(npc)) return null;
+        if (npc.Bypass is not { } b || b.X != x || b.Z != z)
+        {
+            static float Round(float v) => MathF.Round(v * 2f) / 2f;
+            Vector3 from = npc.WorldPosition, to = new(OriginX + x, y, OriginZ + z);
+            var key = (new Vector3(Round(from.X), Round(from.Y), Round(from.Z)), to, IsFish(npc));
+            if (!_ways.TryGetValue(key, out var way))
+            {
+                if (_ways.Count > 30_000) _ways.Clear();
+                _ways[key] = way = _probe.Way(from, to, key.Item3);
+            }
+            npc.Bypass = b = new Bypass(x, z, way);
+        }
+        return b.Way is { IsKnown: true } known && b.At < known.Corners.Length ? known.Corners[b.At] : null;
+    }
+
+    /// <summary>Like StepTowards, but around walls and other obstacles.</summary>
+    private bool WalkTo(SpawnedNpc npc, float x, float z, float goalY, float move)
+    {
+        if (CornerOf(npc, x, z, goalY) is not { } corner) return StepTowards(npc, x, z, goalY, move);
+        if (!StepTowards(npc, corner.X - OriginX, corner.Z - OriginZ, corner.Y, move)) return false;
+        var bypass = npc.Bypass!;
+        return ++bypass.At >= bypass.Way!.Corners.Length && bypass.Way.EndsEarly;
     }
 
     /// <summary>Walks part of the way to a place. True once it is there.</summary>
@@ -643,7 +684,7 @@ public sealed partial class ContentRuntime
         }).Take(count).ToList();
 
     /// <summary>Walks to a random place in its range, rests, then picks another. Walls and cliffs end the walk early.</summary>
-    private void Roam(SpawnedNpc npc, (float X1, float X2, float Z1, float Z2) box, float pauseMin, float pauseMax, float move, float dt)
+    private void Roam(SpawnedNpc npc, (float X1, float X2, float Z1, float Z2) box, float pauseMin, float pauseMax, float move)
     {
         npc.Heading ??= new Vector2(float.Lerp(box.X1, box.X2, _rolls.NextSingle()), float.Lerp(box.Z1, box.Z2, _rolls.NextSingle()));
         float dx = npc.Heading.Value.X - npc.OffsetX, dz = npc.Heading.Value.Y - npc.OffsetZ, left = MathF.Sqrt(dx * dx + dz * dz);
@@ -651,11 +692,13 @@ public sealed partial class ContentRuntime
         if (!stop)
         {
             float x = npc.WorldX + dx / left * move, z = npc.WorldZ + dz / left * move, y = npc.WorldY;
-            npc.ProbeTimer -= dt;
+            npc.ProbeTimer -= move;
             if (_probe != null && npc.ProbeTimer <= 0f)
             {
-                npc.ProbeTimer = .3f;
-                stop = _probe.IsBlocked(new Vector3(npc.WorldX, npc.WorldY, npc.WorldZ), new Vector3(dx / left, 0, dz / left));
+                // Looks at least 0.6 m ahead, and again before it has walked that far.
+                npc.ProbeTimer = .35f;
+                float ahead = MathF.Max(1f, (move + .4f) / .6f);
+                stop = _probe.IsBlocked(new Vector3(npc.WorldX, npc.WorldY, npc.WorldZ), new Vector3(dx / left * ahead, 0, dz / left * ahead));
             }
             bool wet = _probe?.IsWet(new Vector3(x, y + .6f, z)) == true;
             if (Floats(npc))
@@ -681,6 +724,7 @@ public sealed partial class ContentRuntime
             }
         }
         npc.Heading = null;
+        npc.ProbeTimer = 0f;
         npc.WaitTimer = float.Lerp(pauseMin, MathF.Max(pauseMin, pauseMax), _rolls.NextSingle());
         if (left > move) npc.WaitTimer = MathF.Min(npc.WaitTimer, 4f);
     }

@@ -10,6 +10,20 @@ public enum ConColor { Green, LightBlue, Blue, White, Yellow, Red }
 public static class Experience
 {
     public const int UsualZone = 75;
+
+    internal const string ExhaustionEffect = "resurrection_effects";
+    private const float ExhaustionSeconds = 240f;
+    /// <summary>What a resurrection leaves for a while. The four strongest races lose half as much strength. Nothing dispels it.</summary>
+    internal static ActiveEffect Exhaustion(RaceId race) => new()
+    {
+        Id = ExhaustionEffect, Name = "Resurrection Effects", Source = "Resurrection", IsDebuff = true, DurationSeconds = ExhaustionSeconds, RemainingSeconds = ExhaustionSeconds,
+        StatModifiers = new()
+        {
+            [StatId.Strength] = race is RaceId.Ogre or RaceId.Troll or RaceId.Barbarian or RaceId.Dwarf ? -50 : -100, [StatId.Wisdom] = -50, [StatId.Intelligence] = -50,
+        },
+        HastePct = -5f,
+    };
+
     private const int UnlistedZone = 100;
     /// <summary>No single kill gives more of a level than this.</summary>
     private const decimal MostOfALevel = .11m;

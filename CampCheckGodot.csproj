@@ -8,6 +8,8 @@
     <RootNamespace>CampCheck</RootNamespace>
     <AssemblyName>CampCheckGodot</AssemblyName>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <!-- The game always runs as a Debug build. Without this, .NET leaves all of its code slow. -->
+    <Optimize>true</Optimize>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="Scripts\**\*.cs" />

@@ -71,6 +71,8 @@ public sealed class SpawnedNpc
     /// <summary>Where a free roamer is heading, in offsets.</summary>
     internal System.Numerics.Vector2? Heading { get; set; }
     internal bool Fresh { get; set; }
+    /// <summary>The way round whatever stands between it and the place it walks to.</summary>
+    internal Bypass? Bypass { get; set; }
     internal bool KillCredited { get; set; } = true;
     /// <summary>Where a quest script sent it, before it goes on with its own walk.</summary>
     internal Errand? Errand { get; set; }
@@ -414,7 +416,7 @@ public sealed partial class ContentRuntime
             if (npc.Errand != null) { RunErrand(npc, dt); continue; }
             if (npc.Haunt is { } haunt)
             {
-                if ((npc.WaitTimer -= dt) <= 0f && !npc.Halted) Roam(npc, haunt, 2f, 8f, 1.3f * dt, dt);
+                if ((npc.WaitTimer -= dt) <= 0f && !npc.Halted) Roam(npc, haunt, 2f, 8f, 1.3f * dt);
                 continue;
             }
             if (npc.Halted || !npc.IsRoamer) continue;
@@ -430,12 +432,22 @@ public sealed partial class ContentRuntime
 
             if (npc.PathIndex < 0 || npc.PathIndex >= path.Points.Count) npc.PathIndex = 0;
             PathPointDef target = path.Points[npc.PathIndex];
-            float dx = target.OffsetX - npc.OffsetX;
-            float dz = target.OffsetZ - npc.OffsetZ;
+            System.Numerics.Vector3? corner = target.LiftTransfer || target.FloorHint is not { } goalY ? null : CornerOf(npc, target.OffsetX, target.OffsetZ, goalY);
+            float dx = (corner?.X - OriginX ?? target.OffsetX) - npc.OffsetX;
+            float dz = (corner?.Z - OriginZ ?? target.OffsetZ) - npc.OffsetZ;
             float dist = MathF.Sqrt(dx * dx + dz * dz);
             float step = MathF.Max(0.1f, path.SpeedMetersPerSecond) * dt;
 
-            if (target.LiftTransfer || dist <= step || dist < 1e-4f)
+            if (corner is { } bend && dist <= step)
+            {
+                (npc.OffsetX, npc.OffsetZ, npc.WorldY) = (bend.X - OriginX, bend.Z - OriginZ, bend.Y);
+                if (++npc.Bypass!.At >= npc.Bypass.Way!.Corners.Length && npc.Bypass.Way.EndsEarly)
+                {
+                    npc.WaitTimer = MathF.Max(0f, target.WaitSeconds);
+                    AdvancePath(npc, path);
+                }
+            }
+            else if (target.LiftTransfer || dist <= step || dist < 1e-4f)
             {
                 npc.OffsetX = target.OffsetX;
                 npc.OffsetZ = target.OffsetZ;
@@ -496,6 +508,7 @@ public sealed partial class ContentRuntime
         npc.PathDirection = 1;
         npc.WaitTimer = 0f;
         npc.Busy = npc.Swimming = false;
+        npc.Bypass = null;
         UpdateWorldPosition(npc, initial: true);
         if (previous != npc.Def.OccupantType || level != npc.Def.Level || fought != npc.Def.IsAttackable) OccupantChanged?.Invoke(npc);
     }

@@ -79,6 +79,7 @@ public sealed partial class ContentRuntime
         Settle(npc, at.Y);
         if (yaw is { } turn) npc.Yaw = turn;
         npc.Errand = null;
+        npc.Bypass = null;
     }
 
     internal void SetHome(SpawnedNpc npc, Vector3 at, float yaw)
@@ -92,7 +93,7 @@ public sealed partial class ContentRuntime
         var errand = npc.Errand!;
         float pace = PaceOf(npc);
         // Those who never walk by themselves still go where a script sends them.
-        if (!StepTowards(npc, errand.X, errand.Z, errand.Y, (pace > .01f ? pace : PlainPace) * dt)) return;
+        if (!WalkTo(npc, errand.X, errand.Z, errand.Y, (pace > .01f ? pace : PlainPace) * dt)) return;
         npc.Errand = null;
         if (errand.Yaw is { } yaw) npc.Yaw = yaw;
         if (errand.Stays) (npc.HomeX, npc.HomeY, npc.HomeZ, npc.HomeYaw) = (npc.OffsetX, npc.WorldY, npc.OffsetZ, npc.Yaw);

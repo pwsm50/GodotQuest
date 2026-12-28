@@ -16,7 +16,7 @@ What EverQuest had, what this game has, and what is left to build. Written 2026-
 
 | Area | Works today | Biggest gap |
 | --- | --- | --- |
-| Zones and creatures | 174 of 176 zones can be reached, 97 later zones have about 25,500 places to spawn | Little of it seen on screen yet. Pathfinding is being tested |
+| Zones and creatures | 174 of 176 zones can be reached, 97 later zones have about 25,500 places to spawn | Little of it seen on screen yet. |
 | Mob combat | Classes, spells, fleeing, calling friends, raid bosses of every expansion | Creatures do not ride lifts |
 | Player combat | Melee, spells, stacking, resists, fizzles, resting | [Melee rules](reference/melee.md), [skills and training](reference/skill-training.md) |
 | Classes | 14 playable races, 15 classes, over 2,100 class spells to level 65 | [Pets](reference/pets.md) with bodies, orders and their own spells, charm, familiars. [Class skills](reference/class-skills.md) and [alternate advancement](reference/alternate-advancement.md) work |
@@ -61,16 +61,14 @@ Do not "fix" these.
 
 | Gap | State | Size | From | Depends on |
 | --- | --- | --- | --- | --- |
-| **Resurrection sickness.** See [experience and death](reference/experience-and-death.md). | missing | S | Classic | None |
 | **Camping out.** `/camp` is instant. EverQuest made you sit for 30 seconds. | stand-in | S | Classic | None |
 
 ## 4. Creatures and zones
 
 | Gap | State | Size | From | Depends on |
 | --- | --- | --- | --- | --- |
-| **Pathfinding.** Creatures steer around things, follow your trail and in the end walk through obstacles. | in progress | L | Classic | Navigation data per zone |
 | **Small boats to row, and crews and pirates on the ships.** The [ships](reference/boats.md) themselves sail. | missing | M | Classic | None |
-| **Creatures on lifts.** | missing | M | Classic | Pathfinding |
+| **Creatures on lifts.** | missing | M | Classic | None |
 | **Eleven zone line volumes** lead nowhere. | partial | S | Classic | A source |
 | **First look on screen** at the zones, raids, mob abilities and quests. They were checked mostly without a display. | partial | L | Classic | Paul's PC |
 
@@ -111,7 +109,6 @@ Done: the headless server, accounts, bans, the server list with player counts, r
 | **A first evening on two computers.** The setup file and the hosting script were tried on one PC. Joining from another computer, the router, the firewall rule and starting with Windows were not. | in progress | S | Paul's laptop |
 | **Away, looking for group and zone chat.** Friends and ignoring work. | partial | S | None |
 | **Player killing** works through the Priest of Discord or for a whole server, see [player killing](reference/player-killing.md). Teams, taking an item and pets as targets are missing. | partial | S | None |
-| **Languages.** Everyone understands everything. | missing | S | None |
 
 ## 9. Later expansions
 
@@ -142,7 +139,7 @@ Made on 2026-12-27.
 3. **Items with rules.** Done, see [item rules](reference/item-rules.md), [item effects](reference/item-effects.md), [merchants](reference/merchants.md) and [books](reference/books.md).
 4. **Living creatures.** Riding lifts, scripted battles with everyone taking part.
 5. **Everyday comfort.** The remaining commands, button sounds.
-6. **The rest.** Player killing, languages, resurrection sickness and the small rows above.
+6. **The rest.** Player killing and the small rows above.
 
 **Rule for all steps:** follow the rules for new code in [online-play.md](online-play.md), so that a server can run it without a screen.
 
