@@ -16,7 +16,8 @@ The layout belongs to the player's own computer, or to the character for hotbars
 `Scripts/UI/ScreenPlaces.cs` holds the rule and `Scripts/Game/ScreenPlace.cs` what is saved. Do not save or restore positions any other way.
 
 - A window made with `Folio.Window`, `FloatingPanel` or `FloatingPanel.AttachHud` has it already.
-- A window with a layout of its own, such as one with a free width and height, makes a `ScreenPlaces`. `ChatUI.Create` is the example. Read the size from `Current` and the position from `Position(size)`, again at each `Resized` of its root. After a drag, change what `Edit()` returns and call `MoveTo`.
+- `stretch` on `FloatingPanel` or `AttachHud` gives the smallest and largest size of a window whose width and height are free, such as the experience bar.
+- A window with a layout of its own, such as chat with its panes, makes a `ScreenPlaces`. `ChatUI.Create` is the example. Read the size from `Current` and the position from `Position(size)`, again at each `Resized` of its root. After a drag, change what `Edit()` returns and call `MoveTo`.
 - `together: true` is for the HUD, so that it moves as one with what it touches.
 - Never copy a size back that was only squeezed to fit a small screen.
 

@@ -654,6 +654,7 @@ public partial class UiEditController : CanvasLayer
                 {
                     entry.Target.Size = rect.Size;
                     if (!window.Placed) window.MoveTo(rect.Position - ParentGlobalOrigin(entry.Target));
+                    else window.Layout();
                 }
                 else if (!entry.IsLayer) SetTargetGlobalRect(entry, rect);
             }
