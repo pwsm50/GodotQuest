@@ -98,13 +98,13 @@ public partial class CharacterSheetUI
     private void BuildInventory(Control p)
     {
         AddChild(_prompt);
-        Txt(p,"INVENTORY",964,1040,340,56,30,Gold,true);
-        _money=Txt(p,"",1306,1040,442,56,25,Gold,align:Right);
+        Txt(p,"INVENTORY",964,1004,340,56,30,Gold,true);
+        _money=Txt(p,"",1306,1004,442,56,25,Gold,align:Right);
         _money.TooltipText="Copper  ·  Silver  ·  Gold  ·  Platinum";
-        Rule(p,964,1100,788);
-        _inventoryHint=Txt(p,"",964,1106,788,58,20,Muted);
+        Rule(p,964,1064,788);
+        _inventoryHint=Txt(p,"",964,1070,788,58,20,Muted);
         for(int i=0;i<_cells.Length;i++)
-            _cells[i]=MakeCell(p,964+i%6*132,1176+i/6*144,128,()=>_character.Inventory.Root,i,_root);
+            _cells[i]=MakeCell(p,964+i%6*132,1140+i/6*144,128,()=>_character.Inventory.Root,i,_root);
     }
 
     internal ItemCell MakeCell(Control parent,int x,int y,int height,Func<InventoryItem> bag,int i,Control tipRoot)
