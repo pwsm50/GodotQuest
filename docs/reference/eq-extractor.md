@@ -47,7 +47,7 @@ One red banner in Crushbone stays, at its own spot: EverQuest has it there.
 
 ### Lamps and their flames
 
-Until 2026-12-28 a zone lost every object whose meshes hang on a whole skeleton instead of a single bone: about 5,900 lamps, torches and braziers of Luclin and the Planes of Power. They are now in the glTF and in the collision, in their resting pose (`MeshExportHelper.InPose`). Trees and grass on a single bone keep the collision they had. Zones extracted before that need one more run of `--what zones --only ...`, and their folders in the cache have to be deleted, because the game does not notice a newer glTF.
+Until 2026-12-28 a zone lost every object whose meshes hang on a whole skeleton instead of a single bone: 7,345 objects in 53 zones, mostly lamps, torches and braziers of Luclin and the Planes of Power. They are now in the glTF and in the collision, in their resting pose (`MeshExportHelper.InPose`). Trees and grass on a single bone keep the collision they had. Zones extracted before that need one more run of `--what zones --only ...`, and their folders in the cache have to be deleted, because the game does not notice a newer glTF.
 
 `EmitterWriter` also writes `<zone>_emitters.json` beside the glTF: for every particle emitter its place in the units of the glTF, its pictures, and how far, fast and wide the particles fly. The game makes [flames](fire.md) of those that are fire.
 

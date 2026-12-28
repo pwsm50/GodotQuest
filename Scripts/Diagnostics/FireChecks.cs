@@ -14,12 +14,12 @@ internal static class FireChecks
         try
         {
             string One(string at, string picture, string tint) => $$"""{"on":"torch","at":[{{at}}],"pictures":["{{picture}}"],"size":2,"movement":3,"particles":30,"radius":0.5,"angle":10,"life":1000,"speed":2,"direction":[0,0,1],"rate":20,"scale":0.5,"tint":[{{tint}}]}""";
-            File.WriteAllText(Path.Combine(folder, "lampzone_emitters.json"), "[" + string.Join(",", One("1,2,3", "flame1", "255,200,90,255"), One("1,2.01,3", "fire2", "255,255,255,255"), One("5,2,3", "geng10", "0,5,3,0"), One("9,2,3", "geng00", "0,5,3,0").Replace("\"torch\"", "\"poklamp500\""), One("7,2,3", "csmoke", "0,5,3,0"), One("7,2,3", "gene01", "0,5,3,0"), One("11,2,3", "genpop01", "0,5,3,0"), One("13,2,3", "geng00", "0,5,3,0").Replace("\"torch\"", "\"katslamp302\"")) + "]");
+            File.WriteAllText(Path.Combine(folder, "lampzone_emitters.json"), "[" + string.Join(",", One("1,2,3", "flame1", "255,200,90,255"), One("1,2.01,3", "fire2", "255,255,255,255"), One("5,2,3", "geng10", "0,5,3,0"), One("9,2,3", "geng00", "0,5,3,0").Replace("\"torch\"", "\"poklamp500\""), One("7,2,3", "csmoke", "0,5,3,0"), One("7,2,3", "gene01", "0,5,3,0"), One("11,2,3", "genpop01", "0,5,3,0"), One("13,2,3", "geng00", "0,5,3,0").Replace("\"torch\"", "\"katslamp302\""), One("15,2,3", "genpop00", "0,5,3,0").Replace("\"torch\"", "\"srtbrazr501\"")) + "]");
             var fire = new FireVolumes();
             fire.ReadEmitters(root, "lampzone", 3.048f);
             fire.Solve();
             var flames = fire.Flames;
-            bool good = flames.Count == 5 && flames[3].Hue.G > .9f && flames[4].Size.Y > .3f && flames[0].Base.DistanceTo(new Vector3(1, 2, 3) * 3.048f) < .1f && flames[2].Hue.R > .9f && flames[2].Size.Y <= .3f && flames[0].Hue.R > .9f && flames[1].Hue.B > .9f && flames[1].Hue.R < .2f
+            bool good = flames.Count == 6 && MathF.Abs(flames[5].Base.Y - (2 - .86f) * 3.048f) < .01f && flames[5].Size.X > 2 && flames[3].Hue.G > .9f && flames[4].Size.Y > .3f && flames[0].Base.DistanceTo(new Vector3(1, 2, 3) * 3.048f) < .1f && flames[2].Hue.R > .9f && flames[2].Size.Y <= .3f && flames[0].Hue.R > .9f && flames[1].Hue.B > .9f && flames[1].Hue.R < .2f
                 && MathF.Abs(flames[0].Size.Y - 1.524f) < .001f && fire.OtherParticles.Count == 2;
             return (good, $"particles of lamps became {flames.Count} flames, {string.Join(" and ", flames.Select(f => $"{f.Size} {f.Hue.ToHtml(false)}"))}, and smoke none");
         }

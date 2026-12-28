@@ -209,7 +209,7 @@
 
 - Lightstones, lanterns, fire beetle eyes and some 600 items in all light up what is around you, by EverQuest's rules: what you wear shines, a few also from the pack, and only the strongest counts. On a server the others see your light too.
 - Players and server have to update together.
-- The lamps, torches and braziers missing from Luclin and the Planes of Power can now be prepared, with their flames. They appear once those zones have been extracted again.
+- The lamps, torches and braziers missing from Luclin and the Planes of Power are back, 7,345 objects in 53 zones, and they burn. Files prepared before 2026-12-28 have to be extracted again for that.
 - See [fire and light](docs/reference/fire.md#carried-light).
 
 ## Unreleased — Weapons for charmed creatures
