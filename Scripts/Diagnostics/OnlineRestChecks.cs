@@ -64,13 +64,17 @@ internal static class OnlineRestChecks
         friend.Tell(Msg.Hit, w => { w.Write(Warder()!.Number); w.Write(100_000); w.Write(false); w.Write(false); });
         await Until(() => Warder() == null, "the warder's death", 5);
 
-        // Nobody is left to fight.
+        // Nobody is left to fight. Its friends may have made it whole by now, and would do so again while they are after the player.
+        foreach (var foe in game.Combat.Mobs.Where(m => m.Aggroed).ToList()) game.Combat.Forget(foe);
+        await Until(() => !game.Combat.Mobs.Any(m => m.Aggroed && m.Holder == null), "the end of the player's fights", 5);
+        Hit(mob.Hp - mob.MaxHp * 3 / 10);
+        await Until(() => mob.Hp < mob.MaxHp * 35 / 100, "a last wound", 5);
         game.Combat.Forget(mob);
-        Ask(Msg.Forget, _ => { });
+        Ask(Msg.Forget, w => w.Write(false));
         await Until(() => !mob.Aggroed, "the end of the fight", 5);
         low = mob.Hp;
         await Until(() => mob.Hp > low, "its healing", 15);
-        Check(!mob.Aggroed, $"after the fight it heals by itself, {low} to {mob.Hp}");
+        Check(!mob.Aggroed && mob.Hp - low <= mob.MaxHp / 10, $"after the fight it heals by itself, {low} to {mob.Hp}");
         await Until(() => mob.Hp == mob.MaxHp, "full health", 130);
         Check(mob.PlayerDamage == 0, "to full health, and old wounds no longer count");
         game.Character.DebugUnkillable = false;
