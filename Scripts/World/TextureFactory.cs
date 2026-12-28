@@ -12,7 +12,7 @@ public sealed class TextureJob
     public int Height { get; init; }
     public string? OriginalPath { get; init; }
     /// <summary>The background to cut out of a picture that lost its transparency.</summary>
-    internal Color? Background { get; init; }
+    internal LostMasks.Background[]? Background { get; init; }
 }
 
 public sealed class ImageLoadResult

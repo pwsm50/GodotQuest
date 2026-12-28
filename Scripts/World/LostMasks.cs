@@ -1,5 +1,3 @@
-using Godot;
-
 namespace CampCheck.World;
 
 /// <summary>
@@ -9,37 +7,62 @@ namespace CampCheck.World;
 /// </summary>
 internal static class LostMasks
 {
-    private static readonly Color Black = Colors.Black, Magenta = new(1f, 0f, 1f);
+    /// <param name="Near">How far each part of a color may be off.</param>
+    /// <param name="Inner">Large patches within the picture count too, such as between the rungs of a ladder.</param>
+    internal readonly record struct Background(byte R, byte G, byte B, int Near, bool Inner);
 
-    private static readonly Dictionary<string, Color> Backgrounds = new(StringComparer.OrdinalIgnoreCase)
+    // Tried on the real pictures one by one: a wider range eats dark cloth and bones.
+    private static readonly Dictionary<string, Background[]> Backgrounds = new(StringComparer.OrdinalIgnoreCase)
     {
-        ["cazfrope"] = Color.Color8(148, 107, 49),
-        ["gchair301"] = Magenta, ["kustathe0104"] = Magenta, ["kustathe0004"] = Magenta,
-        ["rung"] = Black, ["furrug1"] = Black, ["bearrug"] = Black, ["mistbanner"] = Black, ["unflag"] = Black, ["sbflag1"] = Black, ["cdbedsd"] = Black, ["slbdsd"] = Black,
-        ["skelg0001"] = Black, ["skehn0001"] = Black, ["skeft0001"] = Black, ["skecl0001"] = Black, ["cdthrone01"] = Black,
+        ["cazfrope"] = [new(148, 107, 49, 28, true)],
+        ["gchair301"] = [new(255, 0, 255, 28, true)], ["kustathe0104"] = [new(255, 0, 255, 28, true)], ["kustathe0004"] = [new(255, 0, 255, 28, true)],
+        ["rung"] = [new(0, 0, 0, 6, true)], ["frnchain1"] = [new(57, 41, 41, 2, true)], ["mistbanner"] = [new(82, 53, 49, 6, true)],
+        ["furrug1"] = [new(41, 20, 16, 6, false)], ["bearrug"] = [new(8, 0, 0, 6, false)], ["unflag"] = [new(8, 8, 8, 10, false)],
+        ["sbflag1"] = [new(49, 45, 33, 6, false)], ["slbdsd"] = [new(49, 28, 16, 10, false)],
+        // The Burning Wood and Chardok have copies on different colors.
+        ["cdbedsd"] = [new(24, 4, 0, 10, false), new(0, 0, 0, 6, false)],
+        ["skelg0001"] = [new(0, 0, 0, 10, false)], ["skehn0001"] = [new(0, 0, 0, 10, false)], ["skecl0001"] = [new(0, 0, 0, 10, false)],
+        ["skeft0001"] = [new(0, 0, 0, 6, false)], ["cdthrone01"] = [new(0, 0, 0, 6, false)],
     };
 
-    /// <summary>The color to cut out of a material's picture, or null.</summary>
-    internal static Color? Of(string material) => Backgrounds.TryGetValue(FireVolumes.Clean(material, "*"), out var color) ? color : null;
+    /// <summary>What to cut out of a material's picture, or null. Of several, the one that the picture's edge shows most counts.</summary>
+    internal static Background[]? Of(string material) => Backgrounds.GetValueOrDefault(FireVolumes.Clean(material, "*"));
+
+    private static bool Matches(byte[] rgba, int i, Background b)
+        => Math.Abs(rgba[i * 4] - b.R) <= b.Near && Math.Abs(rgba[i * 4 + 1] - b.G) <= b.Near && Math.Abs(rgba[i * 4 + 2] - b.B) <= b.Near;
+
+    // By distance, because the ranges of two dark colors overlap.
+    private static Background Likeliest(byte[] rgba, int width, int height, Background[] known)
+    {
+        if (known.Length == 1) return known[0];
+        var votes = new int[known.Length];
+        for (int i = 0; i < width * height; i++)
+        {
+            int x = i % width, y = i / width;
+            if (x != 0 && y != 0 && x != width - 1 && y != height - 1) continue;
+            int Off(Background b) => Math.Abs(rgba[i * 4] - b.R) + Math.Abs(rgba[i * 4 + 1] - b.G) + Math.Abs(rgba[i * 4 + 2] - b.B);
+            int best = Enumerable.Range(0, known.Length).MinBy(k => Off(known[k]));
+            if (Matches(rgba, i, known[best])) votes[best]++;
+        }
+        return known[Array.IndexOf(votes, votes.Max())];
+    }
 
     /// <summary>
-    /// Makes the background see-through. Only patches of it that reach the edge or are large enough count, so dark specks within
-    /// the subject stay. Returns the share that was cut, and 0 when nothing was changed.
+    /// Makes the background see-through. Only patches of it that reach the edge count, and large ones where the picture says so,
+    /// so dark specks within the subject stay. Returns the share that was cut, and 0 when nothing was changed.
     /// </summary>
-    internal static float Cut(byte[] rgba, int width, int height, Color background)
+    internal static float Cut(byte[] rgba, int width, int height, params Background[] known)
     {
-        const int Near = 28;
         int count = width * height, smallest = Math.Max(6, count / 1500);
         for (int i = 0; i < count; i++) if (rgba[i * 4 + 3] < 250) return 0f;
-        int r = background.R8, g = background.G8, b = background.B8;
-        bool Matches(int i) => Math.Abs(rgba[i * 4] - r) <= Near && Math.Abs(rgba[i * 4 + 1] - g) <= Near && Math.Abs(rgba[i * 4 + 2] - b) <= Near;
+        var background = Likeliest(rgba, width, height, known);
 
         var seen = new bool[count];
         var gone = new List<int>();
         var patch = new List<int>();
         for (int first = 0; first < count; first++)
         {
-            if (seen[first] || !Matches(first)) continue;
+            if (seen[first] || !Matches(rgba, first, background)) continue;
             patch.Clear();
             patch.Add(first);
             seen[first] = true;
@@ -51,7 +74,7 @@ internal static class LostMasks
                 void Reach(int nx, int ny)
                 {
                     int i = ny * width + nx;
-                    if (nx < 0 || ny < 0 || nx >= width || ny >= height || seen[i] || !Matches(i)) return;
+                    if (nx < 0 || ny < 0 || nx >= width || ny >= height || seen[i] || !Matches(rgba, i, background)) return;
                     seen[i] = true;
                     patch.Add(i);
                 }
@@ -60,7 +83,7 @@ internal static class LostMasks
                 Reach(x, y - 1);
                 Reach(x, y + 1);
             }
-            if (edge || patch.Count >= smallest) gone.AddRange(patch);
+            if (edge || background.Inner && patch.Count >= smallest) gone.AddRange(patch);
         }
         // A picture that would vanish was not meant.
         if (gone.Count == 0 || gone.Count > count * .97f) return 0f;

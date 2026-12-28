@@ -177,10 +177,23 @@ internal static class LooksChecks
             }
             return picture;
         }
-        var orange = LostMasks.Of("tm_cazfrope")!.Value;
+        var orange = LostMasks.Of("tm_cazfrope")!;
         var solid = Rope(255);
         float cut = LostMasks.Cut(solid, Side, Side, orange);
         Check(MathF.Abs(cut - 56f / 64) < .001f && solid[3] == 0 && solid[(20 * Side + 31) * 4 + 3] == 255, "the background around a rope is cut out, and a speck in it stays");
+        // Two copies of one picture on different dark colors, with cloth as dark as either in the middle.
+        foreach (byte red in new byte[] { 24, 0 })
+        {
+            var cloth = new byte[Side * Side * 4];
+            for (int i = 0; i < Side * Side; i++)
+            {
+                int x = i % Side, y = i / Side;
+                bool within = x is >= 8 and < 56 && y is >= 8 and < 56, dark = x is >= 24 and < 40 && y is >= 24 and < 40;
+                (cloth[i * 4], cloth[i * 4 + 1], cloth[i * 4 + 3]) = (within && !dark ? (byte)120 : red, red == 24 && (!within || dark) ? (byte)4 : (byte)0, (byte)255);
+            }
+            float share = LostMasks.Cut(cloth, Side, Side, LostMasks.Of("tm_cdbedsd")!);
+            Check(cloth[3] == 0 && cloth[(32 * Side + 32) * 4 + 3] == 255 && MathF.Abs(share - (1 - 48f * 48 / (64 * 64))) < .001f, $"dark cloth stays, and the background of red {red} goes");
+        }
         Check(LostMasks.Cut(Rope(0), Side, Side, orange) == 0 && LostMasks.Of("tm_treebark") == null, "pictures that have their transparency are left alone");
     }
 
