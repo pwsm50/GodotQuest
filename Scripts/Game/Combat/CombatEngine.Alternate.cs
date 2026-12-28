@@ -80,6 +80,7 @@ public sealed partial class CombatEngine
     private int Fury(int damage, MobSpell? spell, AbilityDef? ability)
     {
         AlternateAdvancement alternate = _player.Alternate;
+        if (damage > 0 && spell is { Id: LeechTouch or ImprovedHarmTouch }) return StrongerTouch(damage, spell);
         if (damage <= 0 || alternate.Ranks.Count == 0 || ability is { IsAlternate: true } or { IsSong: true }) return damage;
         int fromItems = alternate.ValueOf(Aa.Ingenuity, AaEffect.SpellTwice);
         int chance = ability == null && spell != null ? fromItems : alternate.Value(AaEffect.SpellTwice) - fromItems;

@@ -71,6 +71,7 @@ public sealed partial class CombatEngine
         if (_player.Class == ClassId.Warrior && level >= 12) chance = .5f + sure / 90f + beyond;
         else if (_player.Class == ClassId.Ranger && level >= 17 && skillId == SkillDatabase.Archery) chance = 1.35f + sure / 34f + beyond * 2f;
         else if (ThrowsDeadly(skillId)) chance = 25f;
+        if (!ThrowsDeadly(skillId)) chance = WithFury(chance);
         return style?.SlaysUndead == true && mob.IsUndead ? Math.Max(2f, chance) : chance;
     }
 
@@ -85,6 +86,7 @@ public sealed partial class CombatEngine
             Message?.Invoke($"Your holy blade cleanses {mob.Name}! ({damage})");
             return damage;
         }
+        if (Slays(mob, ref damage)) return damage;
         if (_rng.NextSingle() * 100f >= CritChance(mob, skillId)) return damage;
         bool cripples = _berserk || holy && Roll(20);
         damage = (damage * (cripples ? 29 : 17) + 5) / 10 + (cripples ? 10 : 8);
@@ -121,7 +123,7 @@ public sealed partial class CombatEngine
     {
         if (practices) RollSkillUp(skillId);
         bool hit = _rng.NextDouble() <= PlayerHitChance(mob, skillId);
-        if (hit && MobAvoids(mob, IsBehind(mob), ranged) is { } avoided)
+        if (hit && MobAvoids(mob, IsBehind(mob), ranged) is { } avoided && !Roll(Learned(AaEffect.StrikeThrough)))
         {
             hit = false;
             Message?.Invoke($"{mob.Name} {avoided} your attack!");
@@ -159,17 +161,23 @@ public sealed partial class CombatEngine
     /// <summary>A second blow with the same swing: (skill + level) / 500. The off hand gets one only from skill 150.</summary>
     private void TryDoubleAttack(CombatMob mob, EquipSlot hand)
     {
-        if (!mob.IsAlive || !_player.IsAlive || !SkillDatabase.IsUsable(_player, SkillDatabase.DoubleAttack)) return;
-        if (hand == EquipSlot.MainHand) RollSkillUp(SkillDatabase.DoubleAttack);
+        if (!mob.IsAlive || !_player.IsAlive || !CanDoubleAttack) return;
+        if (hand == EquipSlot.MainHand && SkillDatabase.IsUsable(_player, SkillDatabase.DoubleAttack)) RollSkillUp(SkillDatabase.DoubleAttack);
         bool always = ActiveDiscipline?.AlwaysDoubles == true;
-        if (hand == EquipSlot.OffHand && !always && _player.GetSkill(SkillDatabase.DoubleAttack) < 150) return;
-        if (always || _rng.Next(500) < DoubleAttackChance) PlayerMeleeSwing(mob, hand);
+        if (hand == EquipSlot.OffHand && !always && Learned(AaEffect.DoubleAttack) == 0 && _player.GetSkill(SkillDatabase.DoubleAttack) < 150) return;
+        if (!always && _rng.Next(500) >= DoubleAttackChance) return;
+        PlayerMeleeSwing(mob, hand);
+        if (hand == EquipSlot.MainHand) TryMoreAttacks(mob);
     }
 
+    /// <summary>Bards and beastlords have no such skill, but can learn it as an alternate ability.</summary>
+    private bool CanDoubleAttack => SkillDatabase.IsUsable(_player, SkillDatabase.DoubleAttack) || Learned(AaEffect.DoubleAttack) > 0;
+
     /// <summary>Out of 500.</summary>
-    private int DoubleAttackChance => _player.GetSkill(SkillDatabase.DoubleAttack) is > 0 and int skill ? skill + _player.Level : 0;
+    private int DoubleAttackChance
+        => ((_player.GetSkill(SkillDatabase.DoubleAttack) is > 0 and int skill ? skill + _player.Level : 0) + Learned(AaEffect.DoubleAttack) * 5) * (100 + Learned(AaEffect.DoubleAttackSkill)) / 100;
     /// <summary>Out of 400.</summary>
-    private int DualWieldChance => ActiveDiscipline?.AlwaysDualWields == true ? 400 : _player.GetSkill(SkillDatabase.DualWield) + _player.Level;
+    private int DualWieldChance => ActiveDiscipline?.AlwaysDualWields == true ? 400 : _player.GetSkill(SkillDatabase.DualWield) + _player.Level + Learned(AaEffect.DualWield);
 
     /// <summary>A blow from a guard or a pet, between its lowest and highest damage.</summary>
     private int CreatureBlow(int level, int min, int max, CombatMob mob, int strength = 0)

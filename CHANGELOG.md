@@ -1,5 +1,11 @@
 # EverQuest changelog
 
+## Unreleased — Alternate abilities in melee
+
+- Combat Fury, Finishing Blow, Double Riposte, Return Kick, Flurry, Ambidexterity, Archery Mastery, Headshot, Slay Undead, Chaotic Stab, 2 Hand Bash, Technique of Master Wu and the others for fighters now work. So do those for Harm Touch, Lay on Hands, Mend and Feign Death.
+- Warriors and monks sometimes strike three times from level 60.
+- See [alternate advancement](docs/reference/alternate-advancement.md#melee).
+
 ## Unreleased — Pets of other players
 
 - On a server you see the pets of others. They walk beside their owner, fight at their side, and can be targeted. Your own pet still has no body.

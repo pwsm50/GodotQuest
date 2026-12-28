@@ -54,5 +54,6 @@ public sealed partial class CombatEngine
     }
 
     /// <summary>What a discipline leaves of a creature's blow, or adds to it.</summary>
-    private int SoftenBlow(int damage) => ActiveDiscipline is { Taken: not 0 } style ? Math.Max(1, damage + damage * style.Taken / 100) : damage;
+    private int SoftenBlow(int damage)
+        => Math.Max(1, damage * (100 + (ActiveDiscipline?.Taken ?? 0)) / 100 * (100 - Math.Min(90, Learned(AaEffect.Mitigation))) / 100);
 }

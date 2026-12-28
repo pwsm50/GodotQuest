@@ -45,7 +45,7 @@ public sealed partial class CombatEngine
         => ability.HasFlag(StrikeFlag) ? ability.RecastSeconds / Quickness
             : ability.HasFlag(RangedFlag) ? GetWeaponDelaySeconds(EquipSlot.Range)
             : ability.IsClassSkill ? Math.Max(0f, ability.RecastSeconds - _player.Alternate.Value(AaEffect.ShorterWait, ClassSkills.NumberOf(ability.SkillId)))
-            : Discipline.Of(ability.Id)?.ReuseAt(_player.Level) ?? ability.RecastSeconds;
+            : Discipline.Of(ability.Id)?.ReuseAt(_player.Level) ?? Math.Max(1f, ability.RecastSeconds - SoonerBy(ability));
 
     private float Quickness => 1f + Math.Clamp(_player.HastePct, -50f, 150f) / 100f;
 
@@ -59,13 +59,15 @@ public sealed partial class CombatEngine
         if (ability.Name == "Slam") return null;
         if (_player.GetSkill(ability.SkillId) <= 0 && !_player.AllAbilities) return $"You do not know how to use {ability.Name} yet.";
         if (ability.Name == "Backstab" && !StabsWith(_player.GetEquippedItem(EquipSlot.MainHand))) return "You need a piercing weapon in your main hand to backstab.";
-        return ability.Name == "Bash" && !Slams(_player.Race) && !BashesWithShield ? "You need a shield to bash." : null;
+        return ability.Name == "Bash" && !Slams(_player.Race) && !BashesWithShield && !BashesWithTwoHands ? "You need a shield to bash." : null;
     }
 
     private static bool StabsWith(ItemDef? weapon) => weapon is { IsWeapon: true } && SkillDatabase.CombatSkillForWeapon(weapon) == SkillDatabase.OneHandPiercing;
     /// <summary>The big races need no shield.</summary>
     internal static bool Slams(RaceId race) => race is RaceId.Ogre or RaceId.Troll or RaceId.Barbarian;
     private bool BashesWithShield => _player.GetEquippedItem(EquipSlot.OffHand) is { Kind: ItemKind.Shield };
+
+    private bool BashesWithTwoHands => Learned(AaEffect.TwoHandBash) > 0 && _player.GetEquippedItem(EquipSlot.MainHand) is { IsWeapon: true, IsTwoHanded: true };
 
     /// <summary>Carries out one of the abilities of this file, of the ranged ones or of the disciplines. False when it is none of them.</summary>
     private bool UseMeleeAbility(AbilityDef ability, CombatMob? target)
@@ -86,13 +88,18 @@ public sealed partial class CombatEngine
             Message?.Invoke($"You try to fill {target.Name} with doubt.");
         }
         else if (ability.Name == "Backstab") Backstab(target);
-        else Strike(target, ability.Name, ability.SkillId);
+        else
+        {
+            Strike(target, ability.Name, ability.SkillId);
+            if (_player.Class == ClassId.Monk && ability.Name != "Kick") StrikeAgain(target);
+        }
         return true;
     }
 
     // ------------------------------------------------------------------------------------------------ strikes
 
-    private void Strike(CombatMob mob, string name, string skillId)
+    /// <param name="again">It comes on top of another blow, so a readied one waits and nothing is practiced.</param>
+    private void Strike(CombatMob mob, string name, string skillId, bool again = false)
     {
         int skill = _player.GetSkill(skillId);
         int strength = StrikeDamage(name, skill), least = 1;
@@ -101,8 +108,8 @@ public sealed partial class CombatEngine
             strength = Math.Min(strength + _player.Scaled(_player.GetEquippedItem(EquipSlot.OffHand)!, _player.GetEquippedItem(EquipSlot.OffHand)!.Ac), strength + _player.Level / 5 + 2);
         if (name == "Flying Kick") least = Math.Max(1, _player.Level * 4 / 5);
         // Readied for this very blow, and gone with it whether it lands or not.
-        int harder = TakeReadied(name);
-        bool lands = BlowLands(mob, skillId, StrikeSlot(name), practices: trained);
+        int harder = again ? 0 : TakeReadied(name);
+        bool lands = BlowLands(mob, skillId, StrikeSlot(name), practices: trained && !again);
         if (!lands) return;
         int damage = trained ? PlayerBlow(mob, skillId, strength, least: least) : 1;
         damage += damage * harder / 100;
@@ -136,17 +143,21 @@ public sealed partial class CombatEngine
     private void Backstab(CombatMob mob)
     {
         // From the front it is only another stab.
-        if (!IsBehind(mob)) { PlayerSwung?.Invoke(mob); PlayerMeleeSwing(mob); return; }
-        Stab(mob);
-        if (_player.Level > 54 && mob.IsAlive && _player.IsAlive && _rng.Next(500) < DoubleAttackChance) Stab(mob);
+        bool behind = IsBehind(mob);
+        if (!behind && Learned(AaEffect.StabFromFront) == 0) { PlayerSwung?.Invoke(mob); PlayerMeleeSwing(mob); return; }
+        Stab(mob, behind);
+        if (_player.Level > 54 && mob.IsAlive && _player.IsAlive && _rng.Next(500) < DoubleAttackChance) Stab(mob, behind);
         TryWeaponProc(mob, EquipSlot.MainHand);
     }
 
-    private void Stab(CombatMob mob)
+    /// <param name="behind">Otherwise it is Chaotic Stab, which does the least that a backstab can.</param>
+    private void Stab(CombatMob mob, bool behind)
     {
         if (!BlowLands(mob, SkillDatabase.Backstab, EquipSlot.MainHand)) return;
         ItemDef dagger = _player.GetEquippedItem(EquipSlot.MainHand)!;
         int level = _player.Level;
+        int least = level >= 60 ? level * 2 : level > 50 ? level * 3 / 2 : level;
+        if (!behind) { DamageMob(mob, least, "Backstab", melee: true); return; }
         if (level >= 60 && !mob.IsDuelist && mob.Level <= 46 && mob.Profile.BodyType == 1 && _rng.Next(3500) < _player.GetStat(StatId.Dexterity))
         {
             Message?.Invoke($"You assassinate {mob.Name}!");
@@ -154,7 +165,7 @@ public sealed partial class CombatEngine
             return;
         }
         int strength = (int)((_player.Scaled(dagger, dagger.WeaponDamage) + ExtraDamage(dagger, mob)) * (_player.GetSkill(SkillDatabase.Backstab) * .02f + 2f));
-        DamageMob(mob, PlayerBlow(mob, SkillDatabase.Backstab, strength, least: level >= 60 ? level * 2 : level > 50 ? level * 3 / 2 : level), "Backstab", melee: true);
+        DamageMob(mob, PlayerBlow(mob, SkillDatabase.Backstab, strength, least: least), "Backstab", melee: true);
     }
 
     /// <summary>Intimidation takes six seconds to sink in: then a kick, and fear if it hurt.</summary>
@@ -199,7 +210,7 @@ public sealed partial class CombatEngine
     private void LayHands(AbilityDef ability)
     {
         VisualEffect?.Invoke(ability, null, false);
-        foreach (CombatEngine friend in Friends(ability)) HealFriend(friend, ability, LayOnHandsHealing(_player.Level));
+        foreach (CombatEngine friend in Friends(ability)) HealFriend(friend, ability, _player.Alternate.Rank(Aa.ImprovedLayOnHands) > 0 ? CompleteHealing : LayOnHandsHealing(_player.Level));
     }
 
     /// <summary>A quarter of all health, as often as the skill says. A beginner sometimes makes it worse.</summary>
@@ -207,7 +218,12 @@ public sealed partial class CombatEngine
     {
         int skill = _player.GetSkill(SkillDatabase.Mend), amount = Math.Max(1, _player.MaxHp / 4);
         RollSkillUp(SkillDatabase.Mend);
-        if (Roll(skill)) { ApplyHealing(amount); Message?.Invoke("You mend your wounds and heal some damage."); }
+        if (Roll(skill))
+        {
+            bool great = Roll(Learned(AaEffect.MendTwice));
+            ApplyHealing(great ? amount * 2 : amount);
+            Message?.Invoke(great ? "You magically mend your wounds and heal considerable damage." : "You mend your wounds and heal some damage.");
+        }
         else if (skill <= 50 && _rng.Next(skill, 101) < 50 && _rng.Next(3) == 0)
         {
             int lost = Math.Min(amount, _player.Hp - 1);

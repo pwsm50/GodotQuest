@@ -50,13 +50,14 @@ public sealed partial class CombatEngine
     {
         PlayerSwung?.Invoke(mob);
         PlayerMeleeSwing(mob);
+        RiposteAgain(mob);
     }
 
     /// <summary>How likely a creature's blow is to find a character who does nothing about it.</summary>
     private float MobHitChance(CombatMob mob)
     {
         if (ActiveDiscipline is { NeverHit: true }) return 0f;
-        float chance = Math.Clamp(0.58f + (mob.Level - _player.Level) * 0.03f, 0.2f, 0.92f);
+        float chance = Math.Clamp(0.58f + (mob.Level - _player.Level) * 0.03f, 0.2f, 0.92f) / (1f + Learned(AaEffect.Avoidance) / 100f);
         return ActiveDiscipline is { Evasion: not 0 } style ? Math.Min(1f, chance / (1f + style.Evasion / 100f)) : chance;
     }
 

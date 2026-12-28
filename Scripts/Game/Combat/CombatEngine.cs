@@ -995,6 +995,7 @@ public sealed partial class CombatEngine
         PlayerStruck?.Invoke(mob, skillId, hit);
         if (!hit) return;
 
+        if (Finishes(mob)) return;
         int weaponDamage = weapon is { IsWeapon: true, WeaponDamage: > 0 } ? _player.Scaled(weapon, weapon.WeaponDamage) + ExtraDamage(weapon, mob) : FistDamage;
         int damage = PlayerBlow(mob, skillId, weaponDamage, hand == EquipSlot.MainHand ? DamageBonus(weapon) : 0);
         int before = mob.Hp;

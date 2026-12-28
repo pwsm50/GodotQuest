@@ -136,6 +136,7 @@ internal static class MeleeChecks
             Shooting();
             Criticals();
             Styles();
+            Mastered();
         }
         finally { Expansions.Set(open); }
         GD.Print(_failures == 0 ? "MELEE all passed" : $"MELEE {_failures} failed");
@@ -329,6 +330,58 @@ internal static class MeleeChecks
         hurt.Player.TakeDamage(hurt.Player.MaxHp * 7 / 10);
         hurt.Engine.Tick(.1f);
         Check(hurt.Said.Any(s => s.Contains("frenzy")), "a badly hurt warrior goes berserk");
+    }
+
+    /// <summary>What alternate advancement adds: the same fight without and with every rank.</summary>
+    private static void Mastered()
+    {
+        (Ring Without, Ring With) Both(Func<Ring> make, Action<Ring> fight)
+        {
+            Ring without = make(), with = make();
+            with.Player.Alternate.BuyAll();
+            fight(without);
+            fight(with);
+            return (without, with);
+        }
+        Ring Swinging(ClassId cls, string? weapon = null, int body = 1, bool passive = true)
+            => Fight(RaceId.Human, cls, 65, 60, passive: passive, body: body, weapon: weapon ?? Sword(cls));
+        void Swing(Ring r) { r.Engine.StartAutoAttack(); r.Run(1500f); }
+        int Count(Ring r, string said) => r.Said.Count(s => s.Contains(said));
+
+        var warrior = Both(() => Swinging(ClassId.Warrior), Swing);
+        Check(Count(warrior.With, "critical hit") > Count(warrior.Without, "critical hit") * 2, $"Combat Fury: {Count(warrior.Without, "critical hit")} critical hits, then {Count(warrior.With, "critical hit")}");
+        Check(Count(warrior.With, "flurry") > 0 && Count(warrior.Without, "flurry") == 0, $"a warrior flurries {Count(warrior.With, "flurry")} times");
+        var hurt = Both(() => Swinging(ClassId.Warrior, passive: false), r => r.Run(1500f));
+        Check(hurt.With.Taken < hurt.Without.Taken * .8f, $"a trained warrior takes {hurt.With.Taken} instead of {hurt.Without.Taken}");
+        var paladin = Both(() => Swinging(ClassId.Paladin, body: 3), Swing);
+        Check(Count(paladin.With, "holy blade") > 0 && Count(paladin.Without, "holy blade") == 0 && Count(paladin.With, "critical hit") > 0, $"a paladin slays undead {Count(paladin.With, "holy blade")} times and lands critical hits");
+        var bard = Both(() => Swinging(ClassId.Bard), Swing);
+        Check(bard.With.Dealt.Count > bard.Without.Dealt.Count * 1.08f, $"a bard strikes twice now and then: {bard.Without.Dealt.Count} blows, then {bard.With.Dealt.Count}");
+        var knight = Both(() => Swinging(ClassId.ShadowKnight), r => { r.Use("shadowknight_harm_touch"); });
+        Check(knight.With.Engine.GetCooldownRemaining("shadowknight_harm_touch") < 2200f, "Touch of the Wicked: Harm Touch comes back 36 minutes sooner");
+        knight.With.Clear();
+        knight.With.Use(AlternateAbilities.Prefix + 207);
+        Check(Count(knight.With, "critical blast") == 1, $"Unholy Touch: Improved Harm Touch does {string.Join(",", knight.With.Dealt)}");
+        string great = Find(i => i is { IsWeapon: true, IsTwoHanded: true, WeaponSkill: "2H Slash" } && i.AllowsClass("PALADIN"), "two-handed sword");
+        var basher = Both(() => Swinging(ClassId.Paladin, great), r => r.Use("paladin_bash"));
+        Check(!Count(basher.With, "need a shield").Equals(1) && Count(basher.Without, "need a shield") == 1, "2 Hand Bash");
+        var monk = Both(() => Fight(RaceId.Human, ClassId.Monk, 65, 60), r => r.Use("monk_flying_kick", 100));
+        Check(monk.With.Dealt.Count > monk.Without.Dealt.Count * 1.8f, $"Technique of Master Wu: 100 kicks land {monk.Without.Dealt.Count} blows, then {monk.With.Dealt.Count}");
+        var rogue = Both(() => Fight(RaceId.Human, ClassId.Rogue, 65, 60, weapon: Dagger(ClassId.Rogue)), r => r.Use("rogue_backstab", 60));
+        Check(rogue.With.Dealt.Contains(130), "Chaotic Stab does 130 from the front at level 65");
+        var healer = Fight(RaceId.Human, ClassId.Paladin, 65, 60);
+        healer.Player.Alternate.BuyAll();
+        healer.Refill();
+        healer.Player.TakeDamage(healer.Player.MaxHp - 5);
+        healer.Engine.TryUseAbility("paladin_lay_on_hands");
+        Check(healer.Player.Hp == healer.Player.MaxHp, $"Improved Lay on Hands heals completely ({healer.Player.Hp} of {healer.Player.MaxHp}, {healer.Said.LastOrDefault()})");
+
+        var running = Swinging(ClassId.Warrior);
+        running.Player.Alternate.BuyAll();
+        running.Mob.Level = 55;
+        running.Engine.StartAutoAttack();
+        for (int i = 0; i < 20000 && !running.Dealt.Contains(32000); i++) { running.Mob.Hp = running.Mob.MaxHp / 20; running.Mob.Fleeing = true; running.Engine.Tick(.1f); }
+        Check(running.Dealt.Contains(running.Mob.MaxHp / 20) || running.Dealt.Contains(32000), "a finishing blow ends a creature that runs");
     }
 
     private static void Styles()
