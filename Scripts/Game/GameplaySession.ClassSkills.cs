@@ -165,16 +165,22 @@ public partial class GameplaySession
     /// <summary>EverQuest's data does not say what its traps do. These follow the levels of the creatures around them.</summary>
     internal static (int Least, int Most) TrapDamage(string zone) => zone switch
     {
-        "soldunga" => (20, 60), "soldungb" => (40, 120), "sleeper" => (150, 300), _ => (10, 30),
+        "soldunga" => (20, 60), "soldungb" => (40, 120), _ => (10, 30),
     };
+
+    // Something wider than this is a barrier around a hall, such as the one in Sleeper's Tomb, and no trap.
+    private const float WidestTrap = 20f, FallReachMeters = 6f;
+
+    /// <summary>What can hurt somebody here.</summary>
+    internal IEnumerable<ZoneDoors.Placed> Traps
+        => Doors?.All.Where(d => d.Def.Kind == DoorKind.Trap && MathF.Max(d.Model.Bounds.Size.X, d.Model.Bounds.Size.Z) < WidestTrap) ?? [];
 
     private bool IsArmed(ZoneDoors.Placed trap) => _disarmedTraps.GetValueOrDefault(trap.Def.Id) <= Time.GetTicksMsec() / 1000.0;
 
     private ZoneDoors.Placed? NearestTrap(float within)
     {
-        if (Doors == null) return null;
         var here = new Vector3(Combat.PlayerX, Combat.PlayerY, Combat.PlayerZ);
-        return Doors.All.Where(d => d.Def.Kind == DoorKind.Trap && IsArmed(d)).Select(d => (Trap: d, Away: ZoneDoors.Distance(d, here)))
+        return Traps.Where(IsArmed).Select(d => (Trap: d, Away: ZoneDoors.Distance(d, here)))
             .Where(t => t.Away <= within).OrderBy(t => t.Away).Select(t => t.Trap).FirstOrDefault();
     }
 
@@ -182,14 +188,22 @@ public partial class GameplaySession
     private void TickTraps(float dt)
     {
         _trapRest = Math.Max(0f, _trapRest - dt);
-        if (_trapRest > 0f || Doors == null || !Character.IsAlive || _reviveTimer > 0f || _world.Player is not { } player) return;
-        foreach (var trap in Doors.All)
+        if (_trapRest > 0f || Doors is not { } doors || !Character.IsAlive || _reviveTimer > 0f || _world.Player is not { } player) return;
+        foreach (var trap in Traps)
         {
-            if (trap.Def.Kind != DoorKind.Trap || trap.Body.GlobalPosition.DistanceSquaredTo(player.GlobalPosition) > 900f) continue;
-            if (!Touches(trap, player.GlobalPosition) || !IsArmed(trap)) continue;
+            if (trap.Body.GlobalPosition.DistanceSquaredTo(player.GlobalPosition) > 900f) continue;
+            if (!(trap.Falls ? IsBelow(trap, player.GlobalPosition) && !doors.IsFalling(trap) : Touches(trap, player.GlobalPosition)) || !IsArmed(trap)) continue;
+            if (trap.Falls) doors.Fall(trap, trap.Bounds.Position.Y - player.GlobalPosition.Y);
             Spring();
             return;
         }
+    }
+
+    private static bool IsBelow(ZoneDoors.Placed block, Vector3 feet)
+    {
+        Aabb box = block.Bounds;
+        return feet.X >= box.Position.X && feet.X <= box.End.X && feet.Z >= box.Position.Z && feet.Z <= box.End.Z
+            && feet.Y < box.Position.Y && feet.Y > box.Position.Y - FallReachMeters;
     }
 
     private static bool Touches(ZoneDoors.Placed trap, Vector3 feet)

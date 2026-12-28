@@ -29,7 +29,7 @@ Where a number comes from is marked: **(s)** from a written source, **(m)** what
 - **Bind Wound** takes 10 seconds and a bandage. It heals a quarter of the skill, or skill / 2.5 above 200, up to half of the health, or 70% above 200 (s). Moving, fighting or being hurt breaks it off and keeps the bandage. It also works on a friend, on a server too.
 - **Beg** gets 1 to 10 copper. Chance: skill / 700 + 15% (m). Some people attack instead, sooner the higher their level is above yours (m). Merchants and guild masters never give.
 - **Sense Heading** tells one of eight directions. Chance: 20% + skill / 250 (e).
-- **Traps**: spears, pendulums, blades and falling blocks hurt whoever touches them, at most every two seconds. No source says how much, so it follows the creatures around them (e): Solusek's Eye 20 to 60, Nagafen's Lair 40 to 120, Sleeper's Tomb 150 to 300, elsewhere 10 to 30. Sense Traps finds the nearest within 30 m, Disarm Traps makes one within reach harmless for 5 minutes. Chance: 25% + skill / 280 (e).
+- **Traps**: spears, pendulums and blades hurt whoever touches them, and blocks fall on those who walk below, at most every two seconds. No source says how much, so it follows the creatures around them (e): Solusek's Eye 20 to 60, Nagafen's Lair 40 to 120, elsewhere 10 to 30. Sense Traps finds the nearest within 30 m, Disarm Traps makes one within reach harmless for 5 minutes. Chance: 25% + skill / 280 (e).
 - **Make Poison** is a trade like any other, at the crafting window with its own kit. Rogues put the poison on a weapon by using it, see [item effects](item-effects.md). In this game that never fails.
 
 Evade shares the timer of Hide, and Pick Pocket that of Beg.

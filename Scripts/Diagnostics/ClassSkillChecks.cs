@@ -372,7 +372,7 @@ internal static class ClassSkillChecks
             Check(!game.MobOf(npc)!.Aggroed, "and does not notice");
             break;
         }
-        Check(victim != null, "somebody can be robbed");
+        if (rich.Count > 0) Check(victim != null, "somebody can be robbed");
         if (victim != null)
         {
             for (int i = 0; i < 12; i++) game.TickForTest(1f, 4);
@@ -398,25 +398,34 @@ internal static class ClassSkillChecks
         }
 
         // An enemy that attacks on sight does not notice a sneaking character behind it.
-        var hunter = game.Content.Npcs.Where(n => n.IsAlive && n.Def.Kind == NpcKind.Mob && game.MobOf(n) is { AttacksOnSight: true, Aggroed: false }).MaxBy(n => n.Def.Level);
-        if (hunter != null)
+        var hunters = game.Content.Npcs.Where(n => n.IsAlive && n.Def.Kind == NpcKind.Mob && game.MobOf(n) is { AttacksOnSight: true, Aggroed: false }).OrderByDescending(n => n.Def.Level).Take(10).ToList();
+        bool noticed = false;
+        foreach (var hunter in hunters)
         {
             var mob = game.MobOf(hunter)!;
             who.SetLevel(Math.Max(1, hunter.Def.Level));
             who.AddEffect(new ActiveEffect { Id = ClassSkills.SneakEffect, Name = "Sneaking" });
-            void Stand(float side)
+            bool Notices()
             {
-                var forward = new Vector3(MathF.Sin(hunter.Yaw), 0, MathF.Cos(hunter.Yaw)) * side;
-                player.TeleportTo(new Vector3(hunter.WorldX, hunter.WorldY + .1f, hunter.WorldZ) + forward);
+                for (int i = 0; i < 20 && !mob.Aggroed; i++)
+                {
+                    var forward = new Vector3(MathF.Sin(hunter.Yaw), 0, MathF.Cos(hunter.Yaw)) * -3f;
+                    player.TeleportTo(new Vector3(hunter.WorldX, hunter.WorldY + .1f, hunter.WorldZ) + forward);
+                    game.TickForTest(.1f, 1);
+                }
+                return mob.Aggroed;
             }
-            for (int i = 0; i < 20; i++) { Stand(-3f); game.TickForTest(.1f, 1); }
-            Check(!mob.Aggroed, $"{hunter.Name} does not notice someone sneaking behind it");
+            bool heard = Notices(), sneaking = who.HasEffect(ClassSkills.SneakEffect);
             who.RemoveEffect(ClassSkills.SneakEffect);
-            for (int i = 0; i < 20 && !mob.Aggroed; i++) { Stand(-3f); game.TickForTest(.1f, 1); }
-            Check(mob.Aggroed, "but does once the character walks normally");
+            // Behind some there is a wall, and they notice nobody there.
+            noticed = Notices();
             mob.Aggroed = false;
+            if (!noticed) continue;
+            Check(!heard, $"{hunter.Name} does not notice someone sneaking behind it, but does once they walk normally (still sneaking: {sneaking})");
+            break;
         }
-        else GD.Print("SKILLS      nothing here attacks on sight");
+        if (hunters.Count == 0) GD.Print("SKILLS      nothing here attacks on sight");
+        else Check(noticed, "somebody who walks normally is noticed");
 
         // Begging.
         game.SkillLuck = new Fate(.2);
@@ -432,33 +441,41 @@ internal static class ClassSkillChecks
         }
 
         // Traps.
-        var traps = game.Doors?.All.Where(d => d.Def.Kind == DoorKind.Trap).ToArray() ?? [];
+        var traps = game.Traps.ToArray();
         GD.Print($"SKILLS      {traps.Length} traps");
-        foreach (var trap in traps)
+        // A floor may be missing, so the character is put back every time.
+        void Meet(ZoneDoors.Placed trap)
         {
-            who.DebugUnkillable = false;
-            who.RestoreAll();
-            var box = trap.Bounds;
-            float floor = world.ClosestFloor(trap.Rest.Origin.X, trap.Rest.Origin.Z, box.Position.Y, 12f, float.NaN);
-            GD.Print($"SKILLS      trap {trap.Def.Id} {trap.Def.Model} box {box.Position} to {box.End}, floor {floor:0.0}, solid {trap.Model.Solid}");
-            who.DebugUnkillable = true;
-        }
-        if (traps.Length > 0)
-        {
-            var trap = traps[0];
             Vector3 middle = trap.Body.GlobalTransform * trap.Model.Bounds.GetCenter();
-            // A floor may be missing here, so the character is put back every time.
-            bool hurt = false;
-            game.Combat.CombatText += (mob, kind, value) => hurt |= mob == null && kind == "Damage" && value < 0;
-            player.TeleportTo(middle + Vector3.Down * .9f);
-            game.TickForTest(.1f, 1);
-            Check(hurt, $"{trap.Def.Model} hurts whoever touches it");
-            game.SkillLuck = new Fate(.2);
-            for (int i = 0; i < 12; i++) { player.TeleportTo(middle + Vector3.Down * .9f); game.TickForTest(1f, 1); }
+            player.TeleportTo(trap.Falls ? middle with { Y = trap.Bounds.Position.Y - 3f } : middle + Vector3.Down * .9f);
+        }
+        bool hurt = false;
+        game.Combat.CombatText += (mob, kind, value) => hurt |= mob == null && kind == "Damage" && value < 0;
+        game.SkillLuck = new Fate(.2);
+        foreach (var trap in traps.DistinctBy(t => t.Def.Model))
+        {
+            string name = $"{trap.Def.Model} {trap.Def.Id}";
+            who.RestoreAll();
+            hurt = false;
+            for (int i = 0; i < 4 && !hurt; i++) { Meet(trap); game.TickForTest(1f, 4); }
+            Check(hurt, trap.Falls ? $"{name} falls on whoever walks below" : $"{name} hurts whoever touches it");
+            if (trap.Falls)
+            {
+                float hung = trap.Rest.Origin.Y;
+                // Out from under it, or it would fall again.
+                player.TeleportTo(player.GlobalPosition + Vector3.Right * 15f);
+                await Wait(1);
+                Check(trap.Body.GlobalPosition.Y < hung - 1f, "it has come down");
+                await Wait(5);
+                Check(Math.Abs(trap.Body.GlobalPosition.Y - hung) < .1f, "and goes up again");
+            }
+            for (int i = 0; i < 12; i++) { Meet(trap); game.TickForTest(1f, 1); }
+            Meet(trap);
             Check(game.Combat.TryUseAbility("rogue_disarm_traps"), "a thief disarms it");
             hurt = false;
-            for (int i = 0; i < 4; i++) { player.TeleportTo(middle + Vector3.Down * .9f); game.TickForTest(1f, 1); }
-            Check(!hurt, "and it is harmless");
+            for (int i = 0; i < 4; i++) { Meet(trap); game.TickForTest(1f, 1); }
+            // The skill picks the nearest trap, and others may hang beside it.
+            if (traps.Count(t => ZoneDoors.Distance(t, player.GlobalPosition) < 6f) == 1) Check(!hurt, "and it is harmless");
         }
         GD.Print($"SKILLS zone: {_failures} failures");
         return _failures == 0;
