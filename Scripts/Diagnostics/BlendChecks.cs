@@ -168,6 +168,32 @@ internal static class BlendChecks
         await Smooth("a long fall that repeats", () => player.TeleportTo(player.GlobalPosition + Vector3.Up * 60f), 2.4);
         Check(player.CurrentState == AvatarAnimState.Fall && mixer.IsPlaying(), "still falling, and still moving");
         await Smooth("landing after a long fall", () => { }, 1.5);
+        // How long the falling pose stays in the picture after touching down.
+        float landed = -1, settled = -1;
+        void Settle()
+        {
+            if (!player.IsGrounded || player.CurrentState == AvatarAnimState.Fall) return;
+            landed += landed < 0 ? 1 : (float)rig.GetProcessDeltaTime();
+            float off = 0;
+            Compare(rig, mixer.GetAnimation(mixer.CurrentAnimation), mixer.CurrentAnimationPosition, _ => true, ref off);
+            if (off > 8) settled = -1; else if (settled < 0) settled = landed;
+        }
+        foreach (string way in new[] { "standing", "walking", "running" })
+        {
+            player.TeleportTo(start);
+            await Wait(.4);
+            if (way == "standing") player.SetTestInput(Vector2.Zero); else Go(way == "walking");
+            pops.Clear();
+            player.TeleportTo(start + Vector3.Up * 6f);
+            for (int i = 0; i < 900 && player.CurrentState != AvatarAnimState.Fall; i++) await Frame();
+            landed = settled = -1;
+            rig.SkeletonUpdated += Settle;
+            for (int i = 0; i < 900 && !player.IsGrounded; i++) await Frame();
+            await Wait(.7);
+            rig.SkeletonUpdated -= Settle;
+            Check(settled is >= .08f and < .17f && pops.Worst < 9, $"landing {way}: the falling pose is gone after {settled:F2} s, largest jump {pops.Worst:F1} degrees {pops.Bone}");
+        }
+        player.SetTestInput(Vector2.Zero);
         player.TeleportTo(start);
         await Wait(.4);
         foreach (bool walk in new[] { true, false })

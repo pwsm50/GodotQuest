@@ -1,5 +1,10 @@
 # EverQuest changelog
 
+## Unreleased — Quicker landing from a fall
+
+- The falling pose fades out in 0.12 s after touching down, instead of 0.25 s. Landing from a jump is unchanged.
+- Landing on a slope while walking no longer starts a stride of the run first.
+
 ## Unreleased — Guild window
 
 - **G** opens your guild: members, ranks, events and history. The key can be changed under Escape, Controls.
