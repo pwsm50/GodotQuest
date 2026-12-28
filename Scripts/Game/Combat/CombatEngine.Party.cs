@@ -70,6 +70,8 @@ public sealed partial class CombatEngine
     internal CombatEngine? AllyTarget { get; set; }
     /// <summary>The target is that friend's pet, or the player's own.</summary>
     internal bool AllyPet { get; set; }
+    /// <summary>Where that pet is, which can be far from its owner.</summary>
+    internal Func<(float X, float Y, float Z)>? AllyPetPlace { get; set; }
     private bool _castOnPet;
     /// <summary>The friend a spell is being cast on.</summary>
     /// <summary>The spell taking hold now goes to a friend alone, and leaves the caster out.</summary>
@@ -88,6 +90,12 @@ public sealed partial class CombatEngine
     internal (float X, float Y, float Z) Place => (_playerX, _playerY, _playerZ);
     private float DistanceTo(CombatEngine other)
         => MathF.Sqrt(MathF.Pow(other._playerX - _playerX, 2) + MathF.Pow(other._playerY - _playerY, 2) + MathF.Pow(other._playerZ - _playerZ, 2));
+    /// <summary>How far away the one is who gets a helpful spell: the friend, or the friend's pet if that is the target.</summary>
+    private float DistanceToHelped(CombatEngine ally)
+    {
+        if (!AllyPet || ally != AllyTarget || AllyPetPlace?.Invoke() is not { } pet) return DistanceTo(ally);
+        return MathF.Sqrt(MathF.Pow(pet.X - _playerX, 2) + MathF.Pow(pet.Y - _playerY, 2) + MathF.Pow(pet.Z - _playerZ, 2));
+    }
     private bool _retired;
     internal bool CanFight => _player.IsAlive && !_feigned && !_retired && !Away;
 

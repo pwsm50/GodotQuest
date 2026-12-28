@@ -1,5 +1,10 @@
 # EverQuest changelog
 
+## Unreleased — Spells on pets, and wormholes after a death
+
+- A helpful spell on somebody's pet needs the pet in reach, not its owner. Before, a pet that fought far from its owner could not be healed by somebody beside it.
+- Somebody else's wormhole no longer takes you along when you die just before it opens. You wake up at your bind point.
+
 ## Unreleased — Shielding, and alternate abilities that did nothing
 
 - Warriors from level 30 can type `/shield` to take half of the blows meant for the targeted player.

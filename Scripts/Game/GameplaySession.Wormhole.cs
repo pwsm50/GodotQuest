@@ -84,6 +84,8 @@ public partial class GameplaySession
             OpenPort(new Port(EqAssetsIndex.CleanKey(place.Zone), place, seconds));
             return;
         }
+        // Whoever dies in the last moment wakes up at the bind point instead.
+        if (!Character.IsAlive) { EndFarPort(); return; }
         _farPort = null;
         Combat.CancelCast();
         Travel(place);
