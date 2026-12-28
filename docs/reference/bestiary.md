@@ -43,4 +43,4 @@ The book is the same on a server and in a private world. It asks the server for 
 
 ## Checks
 
-`CAMP_CHECK_BESTIARY_ONLY=1` opens every creature, compares the drop chances of 60 of them with 20,000 kills each, and then uses the window. `CAMP_CHECK_BESTIARY_PART=data` or `window` runs one half. `CAMP_CHECK_ONLINE_ONLY=bestiary` uses the window on a server.
+`CAMP_CHECK_BESTIARY_ONLY=1` opens every creature, compares the drop chances of 60 of them with 20,000 kills each, and then uses the window. `CAMP_CHECK_BESTIARY_PART=data` or `window` runs one half, and `models` takes pictures of an orc and a dragon where the real models are there. `CAMP_CHECK_ONLINE_ONLY=bestiary` uses the window on a server.

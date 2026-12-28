@@ -224,6 +224,20 @@ internal static class BestiaryChecks
         check(!book.Visible, "Escape closes it");
     }
 
+    /// <summary>Pictures of real models, for those who have them: CAMP_CHECK_BESTIARY_PART=models.</summary>
+    internal static async Task Models(GameplaySession game, Action<bool, string> check, Func<string, Task> capture)
+    {
+        async Task Wait(Func<bool> done) { for (int i = 0; i < 2000 && !done(); i++) await game.ToSignal(game.GetTree(), SceneTree.SignalName.ProcessFrame); }
+        foreach (string name in new[] { "orc pawn", "Lord Nagafen" })
+        {
+            game.Creatures.Find(name);
+            await Wait(() => !game.Creatures.IsBusy && game.Creatures.OpenForTest?.Mob.Name == name);
+            var view = game.Creatures.ViewForTest;
+            check(view.Failure == "" && view.Can.Count > 1, $"{name} stands there and can move: {string.Join(", ", view.Can.Select(c => c.Name))} {view.Failure}");
+            await capture("bestiary-model-" + name.Replace(' ', '-').ToLowerInvariant());
+        }
+    }
+
     private static Control Row(Node of, string meta) => Rows(of).OfType<Button>().First(b => b.HasMeta(meta));
     private static IEnumerable<Node> Rows(Node of) => of.GetChildren().SelectMany(c => Rows(c).Prepend(c));
 
