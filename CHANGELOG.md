@@ -1,5 +1,9 @@
 # EverQuest changelog
 
+## Unreleased — No more stripes on the ground
+
+- Open ground no longer shows faint, evenly spaced stripes under the sun or moon. They were the ground's own shadow on itself, in every outdoor zone.
+
 ## Unreleased — EverQuest's own size, and higher jumps
 
 - Everybody is 13.6% bigger, players and creatures alike, which is their true size against EverQuest's walls and doors. A human man now stands 2.45 m tall, and the camera sits a little higher.

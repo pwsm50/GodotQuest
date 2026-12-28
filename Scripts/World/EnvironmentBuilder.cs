@@ -28,8 +28,9 @@ internal static class EnvironmentBuilder
             DirectionalShadowSplit1 = 0.32f,
             DirectionalShadowSplit2 = 0.68f,
             DirectionalShadowBlendSplits = true,
-            ShadowBias = 0.04f,
-            ShadowNormalBias = 1.2f,
+            // With less, open ground shades itself in stripes, most of all under a low sun or moon. With more, shadows come off the feet.
+            ShadowBias = 0.1f,
+            ShadowNormalBias = 4f,
             SkyMode = DirectionalLight3D.SkyModeEnum.LightOnly,
         };
         parent.AddChild(sun);
