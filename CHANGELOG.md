@@ -1,5 +1,9 @@
 # EverQuest changelog
 
+## Unreleased — How often creatures hit
+
+- Creatures hit as often as in EverQuest. Those 10 to 20 levels below you hit about twice as often as before, those far below hardly ever. Your Defense skill, agility and Combat Agility now decide it, so casters are hit more than warriors. See [how often creatures hit](docs/reference/balance.md#how-often-creatures-hit).
+
 ## Unreleased — Test players and a hammer that stops them
 
 - Test paladins and clerics no longer pick the Divine Hammer of Consternation, which makes its wearer invulnerable and unable to fight. A test paladin in the best gear of level 60 now does six times the damage.
