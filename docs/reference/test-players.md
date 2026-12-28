@@ -29,7 +29,7 @@ Up to level 50 the gear is classic, whatever is open. From level 51 every slot g
 
 `SummonGear` chooses by simple scores for fighters and casters: health, mana, armor, the main stats, haste, weapon damage and, from level 51, resistances. It is a good set, not a list checked against the players of the time. Fighters get a weapon for one hand and something in the other, and rogues something to stab with. A low-level character wears the same set, so best in slot at level 10 is far stronger than anyone was.
 
-A warrior in best gear has about 1,900 health at level 50, 3,000 at 60 with Kunark, 3,800 with Velious, 4,200 with Luclin and 6,100 at 65 with the Planes of Power, before buffs.
+A warrior in best gear has about 2,700 health at level 50, 4,200 at 60 with Kunark, 5,100 with Velious, 5,400 with Luclin and 7,500 at 65 with the Planes of Power, before buffs.
 
 `ItemSources.json` lists the first expansion that has each item and the lowest level of an ordinary creature that drops it. After a change to loot, quests or recipes, write it again with `CAMP_CHECK_QUESTS_ONLY=supply:gear=<file>` and `--self-test`.
 
@@ -60,7 +60,7 @@ Measured in `BotFightChecks` on 2026-12-27, before and after creatures' armor, r
 | The same in medium gear | 2 killed in 400 s | 3 |
 | The same in basic gear | 2 killed in 400 s | 2 or 3 |
 
-Mana sets the pace of small groups now. Real level 50 spells cost 200 to 400 mana, and a caster in basic or medium gear has about 1,000.
+Mana sets the pace of small groups now. Real level 50 spells cost 200 to 400 mana, and a caster in basic or medium gear has about 1,400.
 
 Test players buff only as far as they still have half of their mana for the next fight, healers two thirds. Everyone gets health, speed and mana buffs, fighters also haste and strength, and tanks armor.
 

@@ -2,7 +2,7 @@
 
 ## Unreleased — EverQuest's health and mana
 
-- Your health and mana follow EverQuest's formulas. From level 50 on you have far more of both: a level 50 warrior in medium gear goes from about 1,060 health to 1,920. New casters have much less mana and have to rest between fights. See [health and mana](docs/reference/balance.md#health-and-mana).
+- Your health and mana follow EverQuest's formulas. From level 50 on you have more of both: a level 50 warrior in medium gear goes from about 1,060 health to 1,920. New casters have much less mana and have to rest between fights. See [health and mana](docs/reference/balance.md#health-and-mana).
 
 ## Unreleased — Quests that could not be finished, and copies from recipes
 
