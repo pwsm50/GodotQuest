@@ -82,6 +82,43 @@ internal static class SizeChecks
         check(who.GetEquippedItem(EquipSlot.MainHand) == knife && small.Slots[0] == null && root.Slots.Any(s => s?.Id == blade.Id), "a worn blade that is too large for the pouch goes to another place when a knife from it is worn");
         sheet.PutBack();
         await capture("bag_sizes");
+
+        // Onto the icon of a container, closed or open.
+        InventoryItem Inner(params InventoryItem?[] held) { var bag = Of(pouch); held.CopyTo(bag.Slots, 0); return bag; }
+        int most = bone.StackLimit;
+        small = Inner(null, Of(bone, most - 3));
+        Fill(small, Of(bone, 7), Of(sword));
+        await frames();
+        drag(sheet.CellForTest(1), sheet.CellForTest(0));
+        check(root.Slots[0] == small && root.Slots[1] == null && small.Slots[1]!.Count == most && small.Slots[0]?.Count == 4, "dragged onto a pouch, bones join the stack inside and the rest takes a free place");
+        click(sheet.CellForTest(2), MouseButton.Left);
+        click(sheet.CellForTest(0), MouseButton.Left);
+        check(root.Slots[0]?.Id == sword.Id && root.Slots[2] == small && !sheet.IsCarrying, "a sword that is too large changes places with the pouch");
+        small = Inner(Enumerable.Range(0, pouch.BagSlots).Select(i => Of(bone, i == 0 ? most - 2 : most)).ToArray());
+        Fill(small, Of(bone, 5));
+        click(sheet.CellForTest(1), MouseButton.Left);
+        click(sheet.CellForTest(0), MouseButton.Left);
+        check(small.Slots.All(s => s!.Count == most) && root.Slots[1]?.Count == 3 && root.Slots[0] == small, "into a pouch that is nearly full goes what fits, and the rest stays");
+        sheet.PutBack();
+        click(sheet.CellForTest(1), MouseButton.Left);
+        click(sheet.CellForTest(0), MouseButton.Left);
+        check(root.Slots[0]?.Count == 3 && root.Slots[1] == small, "with a full one it changes places");
+        small = Inner();
+        big = Of(pack);
+        Fill(small, big);
+        bags.Hand = new() { Slots = [Of(bone, 6)] };
+        sheet.UpdateBag();
+        click(sheet.CellForTest(0), MouseButton.Left);
+        check(small.Slots[0]?.Count == 6 && bags.Lifted == null && !sheet.IsCarrying, "what came from the ground goes in as well");
+        who.Equip(knife.Id, EquipSlot.MainHand);
+        await frames();
+        drag(sheet.EquipmentButton(EquipSlot.MainHand), sheet.CellForTest(0));
+        check(who.GetEquippedItem(EquipSlot.MainHand) == null && small.Slots[1]?.Id == knife.Id, "and worn gear");
+        drag(sheet.CellForTest(0), sheet.CellForTest(1));
+        check(root.Slots[0] == null && big.Slots[0] == small && small.Slots[0]?.Count == 6, "a pouch goes into a backpack with everything in it");
+        click(sheet.CellForTest(1), MouseButton.Left);
+        click(sheet.CellForTest(1), MouseButton.Left);
+        check(root.Slots[1] == big && !sheet.IsCarrying, "a backpack put down where it was stays there");
         while (sheet.BagWindows.Count > 0) sheet.ToggleBag(small);
         who.Unequip(EquipSlot.MainHand);
         if (hand != null) who.Equip(hand, EquipSlot.MainHand);

@@ -10,6 +10,9 @@
 - Bloom, sun rays, contact shading, bounced light, light in the air around fires, water that mirrors the shore, richer colors, smoother edges and farther sun shadows. Each can be turned off in Escape, Settings, Graphics.
 - Presets there: Low, Medium, High and Best. You start with High. What you change by hand stays as your own mix.
 - See [graphics](docs/reference/graphics.md).
+## Unreleased — Items onto a container
+
+- An item dropped on a container's icon goes inside, dragged or clicked, in the inventory and the bank. It changes places with the container only when it cannot go in.
 
 ## Unreleased — Target rings follow the ground
 
