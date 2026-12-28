@@ -234,6 +234,7 @@ public partial class GameplaySession
                 case "/inventory": Sheet.Toggle(); break;
                 case "/map": _world.Hud.ToggleWorldMap(); break;
                 case "/journal": Journal.Toggle(); break;
+                case "/skills": Skills.Toggle(); break;
                 case "/aa": case "/alternateadv": Alternate.Toggle(); break;
                 case "/flags": ShowFlags(arg); break;
                 case "/loc": case "/location":
@@ -267,7 +268,7 @@ public partial class GameplaySession
                     Info("/say /em /shout /ooc /auction /g /gu /tell (local only) · %t inserts target");
                     Info("/tar /con /assist /hail /attack /cast /doability /melody /stopsong /sit /stand /duck");
                     Info("/faction lists your standings · /faction Guards of Qeynos looks one up");
-                    Info("/loc /who /time /random /book /inventory /journal /aa /map /camp"); break;
+                    Info("/loc /who /time /random /book /inventory /skills /journal /aa /map /camp"); break;
                 default: Info("Unknown command. Type /help for commands."); break;
             }
         }

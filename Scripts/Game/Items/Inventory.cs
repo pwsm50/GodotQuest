@@ -147,7 +147,7 @@ public sealed class Inventory
 
     internal bool Holds(InventoryItem container)=>Level(container)>=0;
 
-    private static IEnumerable<InventoryItem> Containers(InventoryItem parent,int depth)
+    internal static IEnumerable<InventoryItem> Containers(InventoryItem parent,int depth)
     {
         yield return parent;
         if(depth>=9) yield break;

@@ -668,11 +668,19 @@ public sealed partial class ContentRuntime
                 return true;
             }
 
+            case DialogAction.Train:
+                if (DialogNpc == null) return false;
+                TrainingRequested?.Invoke(DialogNpc);
+                return true;
+
             default:
                 Transition(option.NextNodeId);
                 return true;
         }
     }
+
+    /// <summary>The player asked a guild master for lessons.</summary>
+    internal event Action<SpawnedNpc>? TrainingRequested;
 
     /// <summary>The player picked words or things for a creature with a quest script.</summary>
     internal event Action<SpawnedNpc, DialogOptionDef>? ScriptedChoice;
@@ -738,6 +746,9 @@ public sealed partial class ContentRuntime
                     break;
                 case DialogAction.OpenVendor:
                     visible = DialogNpc.Def.IsMerchant || DialogNpc.Def.IsBanker;
+                    break;
+                case DialogAction.Train:
+                    visible = Combat.Training.ClassTaughtBy(DialogNpc.Def) != null;
                     break;
                 case DialogAction.Trade:
                     visible = CanTrade?.Invoke(option) == true;

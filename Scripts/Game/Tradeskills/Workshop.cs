@@ -1,4 +1,5 @@
 using CampCheck.Game.Characters;
+using CampCheck.Game.Combat;
 using CampCheck.Game.Items;
 using System.Text.Json;
 
@@ -68,10 +69,7 @@ internal sealed class Workshop
         68=>"Jewelcraft",69=>"Pottery",_=>"Assembly"
     };
 
-    private static readonly Lazy<Dictionary<string,Dictionary<string,int[]>>> Caps = new(() =>
-        JsonSerializer.Deserialize<Dictionary<string,Dictionary<string,int[]>>>(Table("SkillCaps.json"))!);
-    internal static int Cap(CharacterState actor,string skill) =>
-        Caps.Value[actor.Class.ToString().ToUpperInvariant()].GetValueOrDefault(skill)?[Math.Clamp(actor.Level,1,ClassicLeveling.LastLevel)] ?? 0;
+    internal static int Cap(CharacterState actor,string skill) => SkillDatabase.GetCap(actor,skill);
 
     internal static string Name(int number) => ItemDatabase.Get(DroppedItems.FindId(number) ?? "")?.Name ?? "Unavailable item";
     internal IEnumerable<Bench> Tools(CharacterState actor,IEnumerable<Station> nearby)
@@ -131,6 +129,7 @@ internal sealed class Workshop
         }
         if(needs.Values.Any(n=>n>0)) return new(false,"Missing ingredients. Check quantities and empty any required bags.");
         string skill=Trade(r.Trade);
+        if(Training.Untaught(actor,skill) is {} untaught && Cap(actor,skill)>0) return new(false,untaught);
         int value=actor.GetSkill(skill);
         var artisan=new Artisan((int)actor.Class+1,(int)actor.Race+1,actor.Level,value,Cap(actor,skill),
             actor.GetStat(StatId.Strength),actor.GetStat(StatId.Dexterity),actor.GetStat(StatId.Wisdom),actor.GetStat(StatId.Intelligence));

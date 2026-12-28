@@ -103,6 +103,15 @@ public partial class ActionBarUI : CanvasLayer
         foreach(var b in _bars)Render(b);
     }
 
+    /// <summary>Puts something newly learned on the first free slot of the first bar, if there is one.</summary>
+    internal void Place(string id)
+    {
+        if(_bars.Count==0 || _bars.Any(b=>b.Data.Slots.Contains(id))) return;
+        var slots=_bars[0].Data.Slots;
+        int free=Array.FindIndex(slots,0,Math.Min(SlotsPerPage,slots.Length),string.IsNullOrEmpty);
+        if(free>=0) slots[free]=id;
+    }
+
     internal HotbarSave[] Snapshot()=>_bars.Select(b=>new HotbarSave{ X=b.Data.X,Y=b.Data.Y,Scale=b.Data.Scale,Columns=b.Data.Columns,Locked=b.Data.Locked,View=b.Data.View,Slots=b.Data.Slots.ToArray() }).ToArray();
     internal void Restore(HotbarSave[]? saved,string[] legacy)
     {

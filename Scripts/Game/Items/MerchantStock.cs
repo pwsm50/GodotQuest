@@ -28,13 +28,11 @@ internal static class MerchantStock
     });
     internal static Data Source => Loaded.Value;
 
-    private static readonly Lazy<ILookup<string, AbilityDef>> Spells = new(() => AbilityDatabase.All
-        .Where(a => a.Kind is AbilityKind.Spell or AbilityKind.Song).ToLookup(a => Plain(a.Name)));
     private static readonly Lazy<Dictionary<string, int>> ScrollPrices = new(() =>
     {
         var prices = new Dictionary<string, int>();
         foreach (var (item, price) in Source.Prices)
-            if (ScrollName(ItemDatabase.Get(DroppedItems.IdOf(item))!.Name) is { } spell) prices[Plain(spell)] = price;
+            foreach (AbilityDef ability in Scrolls.Taught(ItemDatabase.Get(DroppedItems.IdOf(item))!)) prices[ability.Id] = price;
         return prices;
     });
 
@@ -60,7 +58,7 @@ internal static class MerchantStock
         => Source.Prices.Keys.Select(item => ScrollName(ItemDatabase.Get(DroppedItems.IdOf(item))!.Name)).OfType<string>().Distinct();
 
     /// <summary>What a merchant asks for this ability's scroll, or null when no scroll of that name is sold.</summary>
-    internal static int? ScrollPrice(AbilityDef ability) => ScrollPrices.Value.TryGetValue(Plain(ability.Name), out int price) ? price : null;
+    internal static int? ScrollPrice(AbilityDef ability) => ScrollPrices.Value.TryGetValue(ability.Id, out int price) ? price : null;
 
     /// <summary>The goods of one stock list, with what the open expansions add.</summary>
     internal static IEnumerable<int> Shelves(int stock)
@@ -68,7 +66,7 @@ internal static class MerchantStock
 
     /// <summary>A scroll whose spell belongs to a closed expansion stays under the counter.</summary>
     private static bool IsOpen(int item)
-        => ScrollName(ItemDatabase.Get(DroppedItems.IdOf(item))!.Name) is not { } spell || Spells.Value[Plain(spell)] is var known && (!known.Any() || known.Any(a => a.IsOpen));
+        => Scrolls.Taught(ItemDatabase.Get(DroppedItems.IdOf(item))!) is var known && (known.Count == 0 || known.Any(a => a.IsOpen));
 
     private static int[]? Find(string zone, NpcDef npc)
         => zone.Equals("gfaydark", StringComparison.OrdinalIgnoreCase) ? Source.Faydark.GetValueOrDefault(npc.Name) : Source.Npcs.GetValueOrDefault(npc.NpcTypeId);
@@ -79,7 +77,7 @@ internal static class MerchantStock
     internal static List<Offer> For(string zone, NpcDef npc)
     {
         static Offer Make(ItemDef item, int price)
-            => new(item, Math.Max(1, price), ScrollName(item.Name) is { } spell ? Spells.Value[Plain(spell)].Where(a => a.IsOpen).ToList() : []);
+            => new(item, Math.Max(1, price), Scrolls.Taught(item).Where(a => a.IsOpen).ToList());
         if (Find(zone, npc) is { } found)
             return Shelves(found[0]).Select(eq => Make(ItemDatabase.Get(DroppedItems.IdOf(eq))!, Source.Prices[eq])).ToList();
         return npc.SellsItems.Select(ItemDatabase.Get).OfType<ItemDef>().Select(item => Make(item, item.ValueCopper)).ToList();

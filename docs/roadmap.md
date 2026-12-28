@@ -18,7 +18,7 @@ What EverQuest had, what this game has, and what is left to build. Written 2026-
 | --- | --- | --- |
 | Zones and creatures | 174 of 176 zones can be reached, 97 later zones have about 25,500 places to spawn | Little of it seen on screen yet. Pathfinding is being tested |
 | Mob combat | Classes, spells, fleeing, calling friends, raid bosses of every expansion | Bards have no songs |
-| Player combat | Melee, spells, stacking, resists, fizzles, resting | Skills start at their cap, no training. [Melee rules](reference/melee.md) |
+| Player combat | Melee, spells, stacking, resists, fizzles, resting | [Melee rules](reference/melee.md), [skills and training](reference/skill-training.md) |
 | Classes | 14 playable races, 15 classes, over 2,100 class spells to level 65 | Pets get bodies and orders now. [Class skills](reference/class-skills.md) and [alternate advancement](reference/alternate-advancement.md) work |
 | Death | Items stay on a corpse, experience debt, bind points, resurrection, consent, falls and drowning | Little |
 | Items | About 26,900 items, loot, merchants, effects, bags | Few item rules enforced |
@@ -46,8 +46,6 @@ Do not "fix" these.
 | Gap | State | Size | From | Depends on |
 | --- | --- | --- | --- | --- |
 | **Invented abilities.** "Defensive Stance" and "Poison Blade" are not from EverQuest. | stand-in | S | Classic | Paul's choice to keep or drop |
-| **Skills start at their cap.** `EnsureInitialSkills` fills missing skills to the level's maximum, so skill-ups hardly matter. | stand-in | S | Classic | Skill training |
-| **Training with guild masters** using practice points. | missing | M | Classic | Skill start values |
 | **Consider.** It shows the exact level and hit points, where EverQuest only gave a colour and a sentence. Light blue came in November 2001. | stand-in | S | Classic | Paul's taste |
 | **Attack stamina.** The endurance bar exists, but swinging does not tire you. | partial | S | Classic | Food and drink |
 | **Alternate advancement.** The abilities for pets and charms are left. | in progress | S | Luclin | Pets |
@@ -60,11 +58,9 @@ Do not "fix" these.
 | **The player's pet.** It has no body in the world and no position. It fights by itself and appears only as text. Mob pets already have bodies. | in progress | L | Classic | None |
 | **Pet orders.** Attack, back off, follow, guard, sit, get lost, report health, and handing pets weapons. The engine has attack and follow, but nothing in the interface calls them. | in progress | M | Classic | Pet body |
 | **Charm.** A charmed creature stands still instead of fighting for you. | in progress | M | Classic | Pet body and orders |
-| **Learning spells from scrolls.** Levels 1 to 20 are learned for free, and scrolls cannot be scribed. | stand-in | M | Classic | None |
 | **Reagents.** Spells do not use up their components. | missing | S | Classic | Reagents on merchants |
 | **Spells for pets.** Summon Companion, Tiny Companion, Sight Graft, Rage of Zomm and others wait for pets with a body. Familiars give their effects without the creature. See [class spells](reference/class-spells.md#not-in-the-game). | in progress | S | Classic, Kunark on | Pets with a body |
 | **Buff limit.** Any number can be active. EverQuest allowed 15. | missing | S | Classic | Paul's taste |
-| **Specialization** of casting skills. | missing | S | Classic | Skill training |
 | **Group travel spells** take real players along, but not test players. | partial | S | Classic | None |
 
 ## 3. Movement, death and survival
@@ -161,7 +157,7 @@ Made on 2026-12-27.
 Being built now: pets and charm, pathfinding, sailing ships, mounts, Bazaar traders, and test players on a server. What nobody has started follows in the order Claude proposes. Paul has not ranked it.
 
 1. **Play it.** A first evening on two computers, then zones, raids, quests, crafting and epics on screen. Fix what breaks.
-2. **Skills and spells to learn.** Skills that start low and rise, training with guild masters, specialization, scribing scrolls, reagents.
+2. **Skills and spells to learn.** Done except reagents, see [skills and training](reference/skill-training.md).
 3. **Items with rules.** Lore, No Rent, race and deity, items on hotbars, merchants that keep goods, books.
 4. **Living creatures.** Healing after a fight, bard songs, gating and invisibility, riding lifts, scripted battles with everyone taking part.
 5. **Everyday comfort.** Commands, social emotes, friends and ignore, autorun and follow, button sounds, server status and reconnecting.

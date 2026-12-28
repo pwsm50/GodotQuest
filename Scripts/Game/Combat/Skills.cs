@@ -98,6 +98,17 @@ public static class SkillDatabase
     public const string Fletching = "Fletching";
     public const string Fishing = "Fishing";
     public const string Research = "Research";
+    public const string Offense = "Offense";
+    public const string Forage = "Forage";
+    public const string Pottery = "Pottery";
+    public const string Tinkering = "Tinkering";
+    public const string MakePoison = "Make Poison";
+    public const string ApplyPoison = "Apply Poison";
+    public const string SpecializeAbjure = "Specialize Abjure";
+    public const string SpecializeAlteration = "Specialize Alteration";
+    public const string SpecializeConjuration = "Specialize Conjuration";
+    public const string SpecializeDivination = "Specialize Divination";
+    public const string SpecializeEvocation = "Specialize Evocation";
 
     public const int InstrumentAbsoluteCap = 235;
     public const int MagicAbsoluteCap = 235;
@@ -171,6 +182,17 @@ public static class SkillDatabase
         Add(Fletching, "Fletching", SkillCategory.Tradeskill, "DEX", "Make arrows and bows.");
         Add(Fishing, "Fishing", SkillCategory.Tradeskill, "WIS", "Catch fish.");
         Add(Research, "Research", SkillCategory.Tradeskill, "INT", "Caster spell research.");
+        Add(Offense, "Offense", SkillCategory.Defense, "STR", "Find your enemy with any weapon.");
+        Add(Forage, "Forage", SkillCategory.Tradeskill, "WIS", "Find food and materials in the wild.");
+        Add(Pottery, "Pottery", SkillCategory.Tradeskill, "WIS", "Shape and fire clay.");
+        Add(Tinkering, "Tinkering", SkillCategory.Tradeskill, "INT", "Build the gnomes' devices.");
+        Add(MakePoison, "Make Poison", SkillCategory.Tradeskill, "INT", "Mix poisons.");
+        Add(ApplyPoison, "Apply Poison", SkillCategory.Utility, "DEX", "Coat a weapon with poison.");
+        Add(SpecializeAbjure, "Specialize Abjure", SkillCategory.Utility, "INT", "Abjuration costs less mana and fails less often. Only one specialization can rise above 50.");
+        Add(SpecializeAlteration, "Specialize Alteration", SkillCategory.Utility, "INT", "Alteration costs less mana and fails less often. Only one specialization can rise above 50.");
+        Add(SpecializeConjuration, "Specialize Conjuration", SkillCategory.Utility, "INT", "Conjuration costs less mana and fails less often. Only one specialization can rise above 50.");
+        Add(SpecializeDivination, "Specialize Divination", SkillCategory.Utility, "INT", "Divination costs less mana and fails less often. Only one specialization can rise above 50.");
+        Add(SpecializeEvocation, "Specialize Evocation", SkillCategory.Utility, "INT", "Evocation costs less mana and fails less often. Only one specialization can rise above 50.");
     }
 
     public static IReadOnlyList<SkillDef> All => _all;
@@ -381,7 +403,9 @@ public static class SkillDatabase
     {
         int cap = GetCap(ch, id);
         if (id == Swimming) return Math.Max(cap, StartingSwimming(ch.Race));
-        return ch.Level == 1 && cap > 0 ? SetupCap(ch.Class.ToString(), ch.Level, id) : cap;
+        // Which school to master is the player's choice.
+        if (IsSpecialization(id)) return Math.Min(cap, Training.SpecializeLimit);
+        return ch.Level == 1 && cap > 0 && id != Offense ? Math.Max(SetupCap(ch.Class.ToString(), ch.Level, id), Training.Inborn(ch.Race, id)) : cap;
     }
 
     // Preserve level-one setup values for available skills.
@@ -432,6 +456,7 @@ public static class SkillDatabase
             {
                 Alchemy => cls == "SHAMAN",
                 Research => IsPureCaster(cls) || IsPriestClass(cls),
+                Forage => false,
                 _ => true,
             };
             if (!usable) return 0;
@@ -456,8 +481,28 @@ public static class SkillDatabase
 
     /// <summary>A skill set with the debug buttons counts as usable whatever the level.</summary>
     public static int GetCap(CharacterState ch, string skillId)
-        => GetCap(ch.Class.ToString(), ch.Level, skillId) is var cap && ch.DebugSkills.TryGetValue(skillId, out int set) ? Math.Max(cap, set) : cap;
-    public static bool IsUsable(CharacterState ch, string skillId) => GetCap(ch, skillId) > 0;
+    {
+        int cap = GetCap(ch.Class.ToString(), ch.Level, skillId);
+        if (skillId == Tinkering && ch.Race != RaceId.Gnome) cap = 0;
+        else if (skillId != Swimming) cap = Math.Max(cap, Training.Inborn(ch.Race, skillId));
+        if (IsSpecialization(skillId) && Specializations.Any(s => s != skillId && ch.GetSkill(s) > Training.SpecializeLimit)) cap = Math.Min(cap, Training.SpecializeLimit);
+        return ch.DebugSkills.TryGetValue(skillId, out int set) ? Math.Max(cap, set) : cap;
+    }
+
+    /// <summary>The class has the skill at this level, and the character has learned it.</summary>
+    public static bool IsUsable(CharacterState ch, string skillId) => GetCap(ch, skillId) > 0 && (!ch.LearnsByDoing || ch.KnowsSkill(skillId));
+
+    private static readonly string[] Specializations = [SpecializeAbjure, SpecializeAlteration, SpecializeConjuration, SpecializeDivination, SpecializeEvocation];
+    internal static bool IsSpecialization(string skillId) => skillId.StartsWith("Specialize ", StringComparison.Ordinal);
+    /// <summary>The specialization that goes with a school of magic, or null for anything else.</summary>
+    internal static string? SpecializationFor(string school) => school switch
+    {
+        Abjuration => SpecializeAbjure, Alteration => SpecializeAlteration, Conjuration => SpecializeConjuration,
+        Divination => SpecializeDivination, Evocation => SpecializeEvocation, _ => null,
+    };
+
+    /// <summary>How well the caster has specialized in the school of a spell. Zero without it.</summary>
+    internal static int SpecializedIn(CharacterState ch, string school) => SpecializationFor(school) is { } skill && IsUsable(ch, skill) ? ch.GetSkill(skill) : 0;
 
     /// <summary>The highest value the class can ever reach, at any level. Zero for a skill it never learns.</summary>
     public static int GetFinalCap(CharacterState ch, string skillId) => GetCap(ch.Class.ToString(), ClassicLeveling.MaxLevel, skillId);
@@ -473,31 +518,14 @@ public static class SkillDatabase
 
     // ------------------------------------------------------------------ skill-ups
 
-    /// <summary>
-    /// EQEmu CheckIncreaseSkill defaults (docs/reference/classes-leveling.md): chance (%) =
-    /// 23 * 0.99^currentSkill + 2, reduced slightly by low primary stat? The mod uses the Safe Fall curve for all
-    /// skills, so the same curve is used here for consistent, gentle skill-ups.
-    /// </summary>
-    public static float SkillUpChance(int currentSkill, int primaryStat = 75, int level = 1)
-    {
-        double chance = 23.0 * Math.Pow(0.99, Math.Max(0, currentSkill)) + 2.0;
-        return (float)Math.Clamp(chance, 1.0, 40.0);
-    }
-
     /// <summary>Rolls one skill-up for the character. Returns true when the skill increased.</summary>
-    public static bool TrySkillUp(CharacterState ch, string skillId, Random? rng = null)
+    /// <param name="success">Whether the use worked. A failure teaches half as much.</param>
+    public static bool TrySkillUp(CharacterState ch, string skillId, Random? rng = null, bool success = true, int harder = 0)
     {
-        if (ch == null || string.IsNullOrWhiteSpace(skillId)) return false;
-        int cap = GetCap(ch, skillId);
-        if (cap <= 0) return false;
+        if (ch == null || string.IsNullOrWhiteSpace(skillId) || !IsUsable(ch, skillId)) return false;
         int current = ch.GetSkill(skillId);
-        if (current >= cap) return false;
-        string statCode = GetPrimaryStat(ch, skillId);
-        int stat = 75;
-        if (StatIds.TryParseCode(statCode, out StatId statId)) stat = ch.GetStat(statId);
-        float chance = SkillUpChance(current, stat, ch.Level);
-        rng ??= Random.Shared;
-        if (rng.NextDouble() * 100.0 >= chance) return false;
+        if (current >= GetCap(ch, skillId)) return false;
+        if ((rng ?? Random.Shared).NextDouble() >= Training.Chance(ch, skillId, current, success, harder)) return false;
         ch.SetSkill(skillId, current + 1);
         return true;
     }
@@ -512,8 +540,14 @@ public static class SkillDatabase
         }
     }
 
-    /// <summary>Sets only missing (zero) skills to cap. Called when combat starts so classes have their classic level-1 skills.</summary>
+    /// <summary>Gives test players, and characters in the checks, the skills of their level. Those who learn by doing begin as they are.</summary>
     public static void EnsureInitialSkills(CharacterState ch)
+    {
+        if (!ch.LearnsByDoing) FillMissingSkills(ch);
+    }
+
+    /// <summary>Sets only missing (zero) skills to cap.</summary>
+    internal static void FillMissingSkills(CharacterState ch)
     {
         foreach (SkillDef def in _all)
         {
@@ -537,11 +571,29 @@ public static class SkillDatabase
     public static float FizzleChance(string skillId, CharacterState ch, int spellLevel)
     {
         int skill = ch.GetSkill(skillId) + ch.CastingSkillBonus;
+        int practiced = SpecializedIn(ch, skillId);
         string statCode = GetPrimaryStat(ch, skillId);
         int stat = 75;
         if (StatIds.TryParseCode(statCode, out StatId statId)) stat = ch.GetStat(statId);
-        return FizzleChance(skill, spellLevel, stat);
+        float chance = FizzleChance(skill, spellLevel, stat);
+        return practiced > 0 ? Math.Max(.01f, chance - (practiced / 10 + 1) / 100f) : chance;
     }
+
+    /// <summary>The percentage of mana that a specialized caster saves.</summary>
+    internal static int ManaSaved(CharacterState ch, AbilityDef ability)
+        => ability.Kind == AbilityKind.Spell && SpecializedIn(ch, CastingSkillFor(ability)) is > 0 and int skill ? 1 + skill / 20 : 0;
+
+    /// <summary>
+    /// The skill that a song goes by for this bard: the instrument's when one is played and the bard was taught to, or else singing.
+    /// </summary>
+    internal static string CastingSkillFor(AbilityDef ability, CharacterState ch)
+    {
+        string skill = CastingSkillFor(ability);
+        return ability.Kind != AbilityKind.Song || skill == Singing || !ch.LearnsByDoing || IsUsable(ch, skill) && Holds(ch, ability.InstrumentType) ? skill : Singing;
+    }
+
+    private static bool Holds(CharacterState bard, BardInstrument type)
+        => new[] { EquipSlot.MainHand, EquipSlot.OffHand, EquipSlot.Range }.Any(slot => InstrumentItemBonus(bard.GetEquippedItem(slot), type) > NoInstrumentBonus);
 
     /// <summary>Channeling chance to keep a spell cast after taking damage: 0.6 * skill / 200 (clamped 0..0.9).</summary>
     public static float ChannelingKeepChance(CharacterState ch)

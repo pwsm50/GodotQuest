@@ -153,6 +153,8 @@ public abstract partial class CampCheckApp : Node3D
 
         // Checks begin with the classic game, whatever this computer's private world has.
         if (!opts.SelfTest) Expansions.Set(Expansions.Private);
+        // And with characters who can do everything of their level.
+        CampCheck.Game.Combat.Training.FullKits = opts.SelfTest || WindowSetup.IsCheck;
         GameIcons.UseAssets(EqAssetsIndex.ResolveAssetsRoot(opts.Assets)); // The loading screen shows art before the world sets this.
         WindowSetup.Apply(opts, benchmark);
         if (benchmark || opts.SelfTest || opts.VisualTest || opts.SkipMenu || WindowSetup.IsCheck) WindowSetup.Silence();
@@ -400,6 +402,26 @@ public abstract partial class CampCheckApp : Node3D
             {
                 try { Leave(await MapChecks.Pictures(this, opts, maps, CaptureAsync) ? 0 : 1); }
                 catch (Exception e) { GD.Print("MAP failed " + e); Leave(1); }
+                return;
+            }
+            string training = OS.GetEnvironment("CAMP_CHECK_TRAINING_ONLY");
+            if (training != "")
+            {
+                try
+                {
+                    bool passed = TrainingChecks.RunRules();
+                    if (training != "1")
+                    {
+                        CampCheck.Game.Combat.Training.FullKits = false;
+                        await StartWorldAsync(opts,false,TrainingChecks.Novice(),training,null,"Training checks");
+                        if (_session?.Gameplay is not {} trainingGame) { Leave(1); return; }
+                        await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
+                        bool shown = DisplayServer.GetName() != "headless";
+                        passed &= await TrainingChecks.RunZone(trainingGame,_session,name => shown ? CaptureAsync(name) : Task.CompletedTask);
+                    }
+                    Leave(passed ? 0 : 1);
+                }
+                catch (Exception e) { GD.Print("TRAINING failed "+e); Leave(1); }
                 return;
             }
             string classSkills = OS.GetEnvironment("CAMP_CHECK_CLASSSKILLS_ONLY");
