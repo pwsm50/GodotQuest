@@ -121,7 +121,6 @@ Done: the headless server, accounts, bans, the server list with player counts, r
 | **A first evening on two computers.** The setup file and the hosting script were tried on one PC. Joining from another computer, the router, the firewall rule and starting with Windows were not. | in progress | S | Paul's laptop |
 | **Player killing** works through the Priest of Discord or for a whole server, with teams and item taking as settings, see [player killing](reference/player-killing.md). Charmed creatures of a rival and test players cannot be attacked. | partial | S | None |
 | **Traps, arrows and mounted gestures** only show, or only hurt, in the player's own game. | partial | S | None |
-| **Password.** Players cannot change their own. The host can. | missing | S | None |
 | **Automatic coin split and group buffs on others' groups** (`/autosplit`, `/tgb`) are missing. | missing | S | None |
 | **Guild wars** cannot be declared. | missing | S | None |
 | **Bazaar search** has no race, stat or price fields, and prices cannot change while a stall is open. | partial | S | None |

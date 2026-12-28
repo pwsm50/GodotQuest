@@ -1,5 +1,10 @@
 # EverQuest changelog
 
+## Unreleased — Players change their own password
+
+- On a server, **Change Password** stands above the list of your characters. It asks for the old password.
+- Server and players have to update together.
+
 ## Unreleased — Invisible players are invisible
 
 - On a server, invisible and hidden players can only be seen by those who see the invisible, with the name in parentheses. Your own group is no exception, but the group window still targets them.

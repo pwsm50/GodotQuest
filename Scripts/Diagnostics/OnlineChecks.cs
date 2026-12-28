@@ -193,6 +193,34 @@ internal static class OnlineChecks
             await Until(() => seen != "" && game.OtherPlayers.Any(), "the two to see each other", 5);
             Check(seen == "Firsty" && game.OtherPlayers.Single().Name == "Second", "both see each other");
             await Picture("3-together", .5);
+            async Task NewPassword()
+            {
+                app.World!.Gameplay!.Escape.CampToRoster();
+                await Until(() => app.SelectReady && app.Menu?.Select != null, "character select on the server");
+                Press("ChangePassword");
+                var page = (PasswordPage)app.Menu!.FindChild("PasswordPage", true, false);
+                await Picture("1p-password", .5);
+                async Task<string> Change(string old, string wanted, string again)
+                {
+                    foreach (var (field, text) in new[] { ("OldPassword", old), ("NewPassword", wanted), ("NewAgain", again) })
+                    {
+                        var edit = (LineEdit)page.FindChild(field, true, false);
+                        edit.Text = text;
+                        edit.EmitSignal(LineEdit.SignalName.TextChanged, text);
+                    }
+                    page.FindChild("ChangePassword", true, false).EmitSignal(BaseButton.SignalName.Pressed);
+                    await Until(() => page.StatusForTest != "Changing…", "an answer about the password", 10);
+                    return page.StatusForTest;
+                }
+                const string fresh = "another-Long-one";
+                Check((await Change(Password, fresh, fresh + "x")).Contains("not the same"), "a slip in the new password is noticed");
+                Check((await Change(Password, "short", "short")).Contains("8 characters"), "a short password is refused");
+                Check((await Change("not-the-old-one", fresh, fresh)).Contains("old password is not right"), "nobody changes it without the old one");
+                Check((await Change(Password, fresh, fresh)).Contains("is changed"), "the player changes their password");
+                Check(!ServerSaves().Contains(fresh) && !File.ReadAllText(Path.Combine(files, "accounts.json")).Contains(fresh), "and it is written nowhere");
+                Check((await Refused(form with { Account = "Paula", Code = "", Create = false })).Contains("not right"), "the old one no longer works");
+                Check(await Refused(form with { Account = "Paula", Password = fresh, Code = "", Create = false }) == "", "but the new one does");
+            }
             async Task Deleting()
             {
                 // Deleting: not one who is playing, not somebody else's, and then for good.
@@ -376,6 +404,7 @@ internal static class OnlineChecks
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "delete")
             {
                 await Deleting();
+                await NewPassword();
                 return failures == 0;
             }
 

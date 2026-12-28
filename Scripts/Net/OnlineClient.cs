@@ -457,6 +457,22 @@ internal sealed partial class OnlineClient : Node
         return null;
     }
 
+    /// <summary>Changes the password of this account. Returns why not, or null.</summary>
+    internal async Task<string?> ChangePasswordAsync(string old, string wanted)
+    {
+        try
+        {
+            var answer = Await(Msg.PasswordSet);
+            Send(Msg.Password, w => { w.Write(old); w.Write(wanted); });
+            using var r = Wire.Open(await answer);
+            r.ReadByte();
+            if (r.ReadString() is { Length: > 0 } problem) return problem;
+            _key = r.ReadShort(100);
+            return null;
+        }
+        catch (OnlineException ex) { return ex.Message; }
+    }
+
     private void SendSaves()
     {
         if (_holdSaves) return;
