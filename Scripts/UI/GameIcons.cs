@@ -142,17 +142,17 @@ internal static class GameIcons
         int scale=Side*2, inset=item ? 14 : 0;
         // Bilinear keeps the drop from 40 pixels up soft. Sharper filters ring around the cut-outs.
         icon.Resize(scale-inset*2,scale-inset*2,Image.Interpolation.Bilinear);
-        var tile=Shape($"""<rect x="1" y="1" width="106" height="106" rx="21" fill="{(empty ? "#3f4853" : "url(#back)")}"/>""");
+        var tile=Shape($"""<rect x="1" y="1" width="106" height="106" rx="21" fill="{(empty ? "#1f252c" : "url(#back)")}"/>""");
         if(item) tile.BlendRect(icon,new Rect2I(0,0,icon.GetWidth(),icon.GetHeight()),new Vector2I(inset,inset));
         else tile.BlitRectMask(icon,tile,new Rect2I(0,0,scale,scale),Vector2I.Zero);
-        var edge=Shape($"""<rect x="1.5" y="1.5" width="105" height="105" rx="20.5" fill="none" stroke="#{(empty ? "5c6774" : item ? "6d6047" : "3a2f1f")}" stroke-width="3"/>""");
+        var edge=Shape($"""<rect x="1.5" y="1.5" width="105" height="105" rx="20.5" fill="none" stroke="#{(empty ? "3a434d" : item ? "6d6047" : "3a2f1f")}" stroke-width="3"/>""");
         tile.BlendRect(edge,new Rect2I(0,0,scale,scale),Vector2I.Zero);
         // Slots show these at a third of the size and less.
         tile.GenerateMipmaps();
         return ImageTexture.CreateFromImage(tile);
     }
 
-    /// <summary>Light grey from its darkest to its brightest part, so that a black cape shows as well as white gloves.</summary>
+    /// <summary>The same muted greys from its darkest to its brightest part, so that a black cape shows as well as white gloves.</summary>
     private static void Grey(Image icon)
     {
         float low=1, high=0;
@@ -164,7 +164,7 @@ internal static class GameIcons
         }
         Each((_,_,p)=>{ if(p.A>.5f) (low,high)=(Math.Min(low,p.Luminance),Math.Max(high,p.Luminance)); });
         Each((x,y,p)=>{
-            float light=.42f+.36f*Math.Clamp((p.Luminance-low)/Math.Max(.01f,high-low),0,1);
+            float light=.23f+.24f*Math.Clamp((p.Luminance-low)/Math.Max(.01f,high-low),0,1);
             icon.SetPixel(x,y,new Color(light*.98f,light,light*1.03f,p.A));
         });
     }
