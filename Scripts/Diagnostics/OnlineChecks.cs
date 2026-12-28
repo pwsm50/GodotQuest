@@ -1729,6 +1729,37 @@ internal static class OnlineChecks
         friend.Tell(Msg.BotClear, _ => { });
         await Until(() => game.OtherPlayers.Count() == 1 && game.Parties.Own == null, "the end of the friend's", 5);
         Check(true, "they go when they are sent away, and leave their groups");
+        // A full raid, as large as EverQuest's, and a second one of the friend's.
+        game.ChatInput("/summonraid full best");
+        await Until(() => Theirs().Count == GameplaySession.MostBots && game.Parties.Raiders.Count() == GameplaySession.MostBots, "71 test players in a raid", 20);
+        var full = game.TestPlayers.Select(t => t.State).ToList();
+        moved.Clear();
+        game.ChatInput($"/tell {game.Parties.Groups[^1].Members[1].Name} invite please");
+        await Until(() => game.Invitation.Visible, "their invitation", 5);
+        game.Invitation.JoinForTest.EmitSignal(BaseButton.SignalName.Pressed);
+        await Until(() => game.Parties.InRaid(game.Character), "the player in their raid", 5);
+        Check(game.Parties.Raiders.Count() == PartyRoster.MostRaiders && game.Parties.Groups.All(g => g.Members.Count == PartyRoster.GroupSize) && full.All(game.Parties.InRaid), "the server keeps a raid of twelve full groups");
+        await Until(() => Theirs().Count(t => moved.ContainsKey(t.Id)) >= GameplaySession.MostBots / 2, "the steps of a raid", 15);
+        await Picture("3q-full-raid", .5);
+        int fell = 0;
+        friend.Shared += (kind, _) => { if (kind == Msg.Died) fell++; };
+        game.ChatInput("/bot hunt");
+        await Until(() => fell > 0, "a creature that the raid kills", 90);
+        await Wait(3);
+        Check(Theirs().Count == GameplaySession.MostBots && game.Parties.Raiders.Count() == PartyRoster.MostRaiders && friend.Connected && app.Online!.Connected, "the raid hunts, the friend sees the kill, and nobody loses the connection");
+        game.ChatInput("/bot hold");
+        granted = null;
+        friend.Tell(Msg.BotAsk, w => { w.Write((ushort)8); w.Write((byte)GameplaySession.MostBots); w.Write((byte)0); });
+        await Until(() => granted != null, "the friend's raid", 5);
+        Check(granted!.Count == GameplaySession.MostBots && !granted.Any(g => full.Any(f => f.Name == g.Name)), $"the server has names for a second full raid ({granted.Count})");
+        granted = null;
+        friend.Tell(Msg.BotAsk, w => { w.Write((ushort)9); w.Write((byte)1); w.Write((byte)0); });
+        await Until(() => granted != null, "an answer", 5);
+        Check(granted!.Count == 0, "and no more than that for one player");
+        friend.Tell(Msg.BotClear, _ => { });
+        game.ChatInput("/leave");
+        game.ChatInput("/bot clear");
+        await Until(() => Theirs().Count == 0 && game.Parties.RaidLeader == null, "the end of the raid", 10);
         game.ChatInput("/bot 2 basic 5");
         await Until(() => Theirs().Count == 2, "two more", 5);
         if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "bots")

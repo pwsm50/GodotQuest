@@ -169,7 +169,7 @@ public partial class GameplaySession
         if (!raid) Parties.Mirror(own, others, null, [], null, RaidLoot.Free, 100);
         else
         {
-            var groups = Enumerable.Range(0, 4).Select(_ => People()).ToList();
+            var groups = Enumerable.Range(0, PartyRoster.RaidGroups).Select(_ => People()).ToList();
             var loose = People();
             ushort leader = r.ReadUInt16();
             Parties.Mirror(own, others, groups, loose, leader == Online?.Id ? Character : BotOf(leader)?.State ?? _persons.GetValueOrDefault(leader), (RaidLoot)r.ReadByte(), r.ReadInt32());

@@ -1,5 +1,13 @@
 # EverQuest changelog
 
+## Unreleased — Raids of 72 and gear for later bosses
+
+- A raid holds 72 in twelve groups. The raid window grows with it.
+- `/summonraid large` brings 47 test players and `/summonraid full` 71. Without either word it is still 23.
+- From level 51 test players wear gear of the open expansions, up to the Planes of Power, in medium and best. Up to level 50 they no longer get single pieces from later expansions.
+- Players and server have to update together.
+- See [test players](docs/reference/test-players.md).
+
 ## Unreleased — Fifteen buffs, rains and bane weapons
 
 - You can be under fifteen spells and songs at once, good and bad together, as in EverQuest. When they are all taken, a new buff does not take hold, and a harmful spell pushes out your first buff.

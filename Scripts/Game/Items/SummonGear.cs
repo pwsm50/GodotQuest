@@ -1,58 +1,92 @@
+using System.Text.Json;
 using CampCheck.Game.Characters;
 using CampCheck.Game.Combat;
+using CampCheck.Game.Content;
 
 namespace CampCheck.Game.Items;
 
 /// <summary>
-/// Dresses a test player in one of the three gear sets and fills the slots that the sets leave empty with the best
-/// that classic creatures drop. Loot tables end in March 2000, so nothing from Kunark or later gets in.
+/// Dresses a test player in one of the three gear sets. Up to level 50 the sets are classic, and drops fill the slots that they leave empty.
+/// Above that every slot gets the best that the open expansions have for the class. docs/reference/test-players.md.
 /// </summary>
 internal static class SummonGear
 {
-    /// <summary>Medium gear comes from creatures up to this level.</summary>
-    private const int MediumLevel = 35;
-    private const int RareChance = 1;
+    /// <summary>The last level whose gear is classic.</summary>
+    internal const int ClassicLevel = 50;
+    /// <summary>Medium gear comes from ordinary creatures up to this level, and above the classic levels from those this far below the wearer.</summary>
+    private const int MediumLevel = 35, MediumBelow = 5;
     private static readonly EquipSlot[] Open = [EquipSlot.Shoulders, EquipSlot.Back, EquipSlot.OffHand, EquipSlot.Range, EquipSlot.Ear2, EquipSlot.Wrist2, EquipSlot.Finger2];
+    // The hands first, because a weapon for both would leave no place for the other.
+    private static readonly EquipSlot[] All = [EquipSlot.MainHand, EquipSlot.OffHand, .. Enum.GetValues<EquipSlot>().Where(s => s is not (EquipSlot.MainHand or EquipSlot.OffHand or EquipSlot.Ammo))];
 
-    /// <summary>Every item that a creature drops, with the lowest level of any creature that has it.</summary>
-    private static readonly Lazy<(ItemDef Item, int Level)[]> Drops = new(() =>
+    /// <param name="Era">The first expansion that has it.</param>
+    /// <param name="Level">The lowest level of an ordinary creature that drops it, or 0 when only a raid boss, a quest, a craft or a merchant has it.</param>
+    internal readonly record struct Source(ItemDef Item, int Era, int Level);
+
+    /// <summary>Everything that can be worn and had, from ItemSources.json (CAMP_CHECK_QUESTS_ONLY=supply:gear=file writes it).</summary>
+    private static readonly Lazy<Source[]> Sources = new(() =>
     {
-        var lowest = new Dictionary<int, int>();
-        foreach (var creature in LootTables.Creatures.Values)
-            foreach (int id in creature.Extra.Prepend(creature.Table))
-                if (LootTables.Tables.TryGetValue(id, out var table))
-                    foreach (var entry in table.Groups.SelectMany(g => g.Entries).Where(e => e.Chance >= RareChance))
-                        lowest[entry.Item] = Math.Min(lowest.GetValueOrDefault(entry.Item, int.MaxValue), creature.MinLevel);
-        return lowest.Select(d => (Item: ItemDatabase.Get(DroppedItems.FindId(d.Key) ?? ""), Level: d.Value))
-            .Where(d => d.Item is { Kind: not ItemKind.Other }).Select(d => (d.Item!, d.Level)).ToArray();
+        using var stream = typeof(SummonGear).Assembly.GetManifestResourceStream("ItemSources.json") ?? throw new InvalidOperationException("ItemSources.json is not embedded");
+        return JsonSerializer.Deserialize<Dictionary<int, int[]>>(stream)!
+            .Select(s => new Source(ItemDatabase.Get(DroppedItems.FindId(s.Key) ?? "")!, s.Value[0], s.Value[1])).Where(s => s.Item is { Kind: not ItemKind.Other }).ToArray();
     });
+    private static readonly Dictionary<ClassId, Source[]> ForClass = [];
+
+    /// <summary>Where an item comes from, for the checks.</summary>
+    internal static Source? SourceOf(ItemDef item) => Sources.Value.Where(s => s.Item == item).Select(s => (Source?)s).FirstOrDefault();
 
     internal static void Dress(CharacterState state, GearTier tier)
     {
         state.SetEquipmentSet(tier);
         if (tier == GearTier.Starter) return;
-        // The best sets have a plain weapon for some classes.
-        if (tier == GearTier.BestInSlot && state.GetEquippedItem(EquipSlot.MainHand)?.Id.StartsWith("fine_steel") == true) Fill(state, EquipSlot.MainHand, tier);
-        foreach (EquipSlot slot in Open) Fill(state, slot, tier);
+        if (!ForClass.TryGetValue(state.Class, out var all)) ForClass[state.Class] = all = Sources.Value.Where(s => s.Item.AllowsClass(state.Class.ToString())).ToArray();
+        bool best = tier == GearTier.BestInSlot, later = state.Level > ClassicLevel;
+        int era = later ? Expansions.Open : Expansions.Classic, top = later ? state.Level - MediumBelow : MediumLevel;
+        var choice = all.Where(s => s.Era <= era && (best || s.Level > 0 && s.Level <= top) && state.NotFor(s.Item) == null).Select(s => s.Item).ToArray();
+        if (later)
+        {
+            if (state.GetEquippedItem(EquipSlot.MainHand)?.IsTwoHanded == true && choice.Any(i => Holds(state, i) && !i.IsTwoHanded)) state.Unequip(EquipSlot.MainHand);
+            foreach (EquipSlot slot in All) Fill(state, slot, choice);
+            return;
+        }
+        // The best sets have a plain weapon for some classes, one that they cannot wield, or one that came with Kunark.
+        if (best && state.GetEquippedItem(EquipSlot.MainHand) is var held && (held == null || held.Id.StartsWith("fine_steel") || SourceOf(held)?.Era > era))
+        {
+            if (held != null && !held.Id.StartsWith("fine_steel")) state.Unequip(EquipSlot.MainHand);
+            Fill(state, EquipSlot.MainHand, choice);
+        }
+        foreach (EquipSlot slot in Open) Fill(state, slot, choice);
     }
 
-    private static void Fill(CharacterState state, EquipSlot slot, GearTier tier)
+    /// <summary>Whether it is a weapon that this class fights with. A rogue stabs.</summary>
+    private static bool Holds(CharacterState state, ItemDef item) => item.WeaponDamage > 0 && item.Fits(EquipSlot.MainHand)
+        && (state.Class != ClassId.Rogue || SkillDatabase.CombatSkillForWeapon(item) == SkillDatabase.OneHandPiercing);
+
+    private static void Fill(CharacterState state, EquipSlot slot, ItemDef[] choice)
     {
         ItemDef? worn = state.GetEquippedItem(slot);
-        var best = Drops.Value.Where(d => (tier == GearTier.BestInSlot || d.Level <= MediumLevel) && state.CannotEquip(d.Item, slot) == null
-                && (slot != EquipSlot.OffHand || !d.Item.IsTwoHanded) && (slot != EquipSlot.MainHand || d.Item.WeaponDamage > 0) && d.Item.Id != state.GetEquippedItem(EquipSlot.MainHand)?.Id)
-            .Select(d => (d.Item, Value: Value(state, d.Item, slot))).OrderByDescending(d => d.Value).ThenBy(d => d.Item.Id).FirstOrDefault();
-        if (best.Item != null && best.Value > (worn == null ? 0f : Value(state, worn, slot))) state.Equip(best.Item.Id, slot);
+        bool later = state.Level > ClassicLevel;
+        // Only the quickest item counts.
+        float quick = state.EquippedItems().Where(i => i != worn).Select(i => i.HastePct).DefaultIfEmpty().Max();
+        var best = choice.Where(i => i.Fits(slot) && (slot != EquipSlot.OffHand || !i.IsTwoHanded) && (slot != EquipSlot.MainHand || Holds(state, i) && !(later && i.IsTwoHanded))
+                && i.Id != state.GetEquippedItem(EquipSlot.MainHand)?.Id)
+            .Select(i => (Item: i, Value: Value(state, i, slot, quick))).OrderByDescending(d => d.Value).ThenBy(d => d.Item.Id)
+            .FirstOrDefault(d => state.CannotEquip(d.Item, slot) == null);
+        if (best.Item != null && best.Value > (worn == null ? 0f : Value(state, worn, slot, quick))) state.Equip(best.Item.Id, slot);
     }
 
-    /// <summary>A rough worth of an item for a class: what it lives on, then health and armor.</summary>
-    private static float Value(CharacterState state, ItemDef item, EquipSlot slot)
+    /// <summary>A rough worth of an item for a class: what it lives on, then health, armor and resistance.</summary>
+    /// <param name="quick">The haste of everything else that is worn.</param>
+    private static float Value(CharacterState state, ItemDef item, EquipSlot slot, float quick)
     {
+        float Stat(string code) => state.Scaled(item, item.Stat(code));
         bool melee = Fights(state.Class);
-        float value = item.Ac * (melee ? 2f : 1f) + item.Stat("HP") + item.Stat("STA") * (melee ? 2f : 1f);
-        if (state.ClassDef.ManaStat is { } mana) value += item.Stat("MANA") + item.Stat(mana == StatId.Wisdom ? "WIS" : "INT") * 4f;
+        float value = Stat("AC") * (melee ? 2f : 1f) + Stat("HP") + Stat("STA") * (melee ? 2f : 1f);
+        if (state.ClassDef.ManaStat is { } mana) value += Stat("MANA") + Stat(mana == StatId.Wisdom ? "WIS" : "INT") * 4f;
+        // The breath and spells of later bosses kill whoever resists nothing.
+        if (state.Level > ClassicLevel) value += (Stat("SV_MAGIC") + Stat("SV_FIRE") + Stat("SV_COLD") + Stat("SV_POISON") + Stat("SV_DISEASE")) * .5f;
         if (!melee) return value;
-        value += item.Stat("STR") * 2f + item.Stat("DEX") + item.Stat("AGI") + item.HastePct * 4f;
+        value += Stat("STR") * 2f + Stat("DEX") + Stat("AGI") + Math.Max(0f, item.HastePct - quick) * 4f;
         if (slot is EquipSlot.MainHand or EquipSlot.OffHand && item.IsWeapon) value += item.WeaponDamage * 200f / Math.Max(10, item.WeaponDelay);
         return value;
     }

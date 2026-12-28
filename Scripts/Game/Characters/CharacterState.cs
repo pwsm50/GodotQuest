@@ -640,7 +640,7 @@ public sealed class CharacterState
     }
 
     /// <summary>Why this character may not wear the item at all.</summary>
-    private string? NotFor(ItemDef item)
+    internal string? NotFor(ItemDef item)
     {
         if (!item.AllowsClass(Class.ToString())) return "Your class cannot equip that item.";
         if (item.Races?.Contains(Race) == false) return "Your race cannot equip that item.";

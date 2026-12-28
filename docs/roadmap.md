@@ -94,8 +94,7 @@ Nothing left to build. [Ladders](reference/ladders.md), ships, falls, drowning a
 
 | Gap | State | Size | From | Depends on |
 | --- | --- | --- | --- | --- |
-| **Raids playable by one person.** Test players fill a raid, also on a server. How well they beat each boss is not known. | partial | M | Classic | On-screen tests |
-| **Test players for later raids.** Their gear is from before Kunark even at level 65, and a raid holds 24. Raids of the Planes of Power held more, so the later bosses are probably out of reach. | partial | M | Kunark on | None |
+| **Raids playable by one person.** Up to 71 [test players](reference/test-players.md#raids-against-later-bosses) fill a raid, also on a server, in gear up to the Planes of Power. They beat seven bosses from Trakanon to Quarm on open ground. Nobody has tried it in the real zones, with helpers and scripts. | partial | M | Classic | On-screen tests |
 | **Epic weapons.** The scripts and the zones are in. Nobody has done one from start to end. | partial | M | Kunark | On-screen tests |
 | **The wars of Velious** come only from scripts that nobody has tested. The [Plane of Time](reference/plane-of-time.md) passes its check, but nobody has fought it. | partial | M | Velious on | On-screen tests |
 
@@ -155,7 +154,7 @@ Nothing large is left to build.
 
 1. **The combat rules that change fights:** waking from sleep, breaking roots, bane damage and bane-only bosses, sight for spells, and hidden players online.
 2. **Play it.** A first evening on two computers, then zones, raids, quests, crafting and epics on screen. Fix what breaks.
-3. **The medium rows.** The missing objects of the later zones, and gear and raid size for test players.
+3. **The medium rows.** The missing objects of the later zones.
 4. **The small rows** above, in any order.
 
 **Rule for all steps:** follow the rules for new code in [online-play.md](online-play.md), so that a server can run it without a screen.

@@ -1,4 +1,5 @@
 using CampCheck.Game.Characters;
+using CampCheck.Game.Content;
 using CampCheck.UI;
 
 namespace CampCheck;
@@ -45,7 +46,7 @@ public partial class GameplaySession
         }
         var group=Parties.Of(asked);
         bool full=group?.Members.Count>=6,inRaid=Parties.InRaid(asked);
-        if(inRaid && Parties.Raiders.Count()>=24) { Reply(asked,"Sorry, our raid is full."); return; }
+        if(inRaid && Parties.Raiders.Count()>=PartyRoster.MostRaiders) { Reply(asked,"Sorry, our raid is full."); return; }
         if(!inRaid && full) { Reply(asked,"Sorry, our group is full."); return; }
         bool raid=inRaid && (full || group==null);
         var from=raid ? Parties.RaidLeader! : group?.Leader??asked;
@@ -57,14 +58,14 @@ public partial class GameplaySession
             return;
         }
         _offer=(from,raid);
-        Invitation.Ask(from.Name,raid,raid ? $"{Parties.Raiders.Count()} of 24 raid spots taken" :
+        Invitation.Ask(from.Name,raid,raid ? $"{Parties.Raiders.Count()} of {PartyRoster.MostRaiders} raid spots taken" :
             $"{group?.Members.Count??1} of 6 group spots taken{(inRaid?"  ·  in a raid":"")}");
     }
 
     private bool OfferStands()
     {
         if(_offer is not {} offer || _bots.All(b=>b.State!=offer.From) || Parties.Own!=null || Parties.InRaid(Character)) return false;
-        bool room=!Parties.InRaid(offer.From) || Parties.Raiders.Count()<24;
+        bool room=!Parties.InRaid(offer.From) || Parties.Raiders.Count()<PartyRoster.MostRaiders;
         if(offer.Raid) return room && Parties.RaidLeader==offer.From;
         var group=Parties.Of(offer.From);
         return room && (group==null ? !Parties.InRaid(offer.From) : group.Leader==offer.From && group.Members.Count<6);
@@ -94,27 +95,47 @@ public partial class GameplaySession
     private ClassId[] GroupMix()=>[Any(ClassId.Warrior,ClassId.Paladin,ClassId.ShadowKnight),Any(ClassId.Cleric,ClassId.Druid,ClassId.Shaman),
         Any(ClassId.Enchanter,ClassId.Bard),Any(ClassId.Rogue,ClassId.Monk,ClassId.Ranger),Any(ClassId.Wizard,ClassId.Magician,ClassId.Necromancer)];
 
-    /// <summary>All fourteen classes in four groups. The last group has the free spot.</summary>
+    /// <summary>All fourteen classes of the old world in four groups. The last group has the free spot.</summary>
     private static readonly ClassId[] RaidMix=[
         ClassId.Warrior,ClassId.Cleric,ClassId.Shaman,ClassId.Bard,ClassId.Rogue,ClassId.Monk,
         ClassId.Paladin,ClassId.Cleric,ClassId.Druid,ClassId.Enchanter,ClassId.Ranger,ClassId.Rogue,
         ClassId.ShadowKnight,ClassId.Cleric,ClassId.Bard,ClassId.Enchanter,ClassId.Necromancer,ClassId.Magician,
         ClassId.Warrior,ClassId.Cleric,ClassId.Wizard,ClassId.Wizard,ClassId.Magician];
 
+    /// <summary>One more group for a larger raid. Beastlords come with Luclin.</summary>
+    private static ClassId[] MoreRaiders(int group)=>(group%4) switch
+    {
+        0=>[ClassId.Warrior,ClassId.Cleric,ClassId.Shaman,ClassId.Bard,ClassId.Rogue,Expansions.Has(ClassicCharacterData.Era(ClassId.Beastlord)) ? ClassId.Beastlord : ClassId.Monk],
+        1=>[ClassId.Paladin,ClassId.Cleric,ClassId.Druid,ClassId.Enchanter,ClassId.Ranger,ClassId.Monk],
+        2=>[ClassId.ShadowKnight,ClassId.Cleric,ClassId.Bard,ClassId.Necromancer,ClassId.Magician,ClassId.Wizard],
+        _=>[ClassId.Warrior,ClassId.Cleric,ClassId.Druid,ClassId.Enchanter,ClassId.Rogue,ClassId.Wizard]
+    };
+
+    /// <summary>The usual four groups, eight or all twelve, each time with a free spot in the last one.</summary>
+    private static ClassId[] RaidOf(int groups)=>[..Enumerable.Range(4,groups-4).SelectMany(MoreRaiders),..RaidMix];
+
     private void SummonParty(bool raid,string arg)
     {
         void Info(string text)=>Say(ChatKind.System,text);
         string command=raid ? "/summonraid" : "/summongroup";
-        int need=raid ? 23 : 5;
+        int groups=4;
+        if(raid)
+        {
+            var words=arg.Split(' ',StringSplitOptions.RemoveEmptyEntries).ToList();
+            if(words.RemoveAll(w=>w.Equals("large",StringComparison.OrdinalIgnoreCase))>0) groups=8;
+            if(words.RemoveAll(w=>w.Equals("full",StringComparison.OrdinalIgnoreCase))>0) groups=PartyRoster.RaidGroups;
+            arg=string.Join(' ',words);
+        }
+        int need=raid ? groups*PartyRoster.GroupSize-1 : 5;
         if(ReadOrder(arg,counted:false) is not {} order || order.Classes.Length>need)
-        { Info($"Use {command} [{SummonHelp}], such as {command} best 50."); return; }
+        { Info($"Use {command} [{(raid ? "large or full · " : "")}{SummonHelp}], such as {command} best 50."); return; }
         if(raid && (Parties.Own!=null || Parties.InRaid(Character)))
         { Info("Leave your group with /leave before you summon a raid."); return; }
         if(raid) ClearBots();
         else if(MostBots-_bots.Count<need) { Info("Too many test players are here already. Use /bot clear first."); return; }
 
         // Classes that were asked for take the places of the least important ones.
-        var mix=raid ? RaidMix.ToList() : GroupMix().ToList();
+        var mix=raid ? RaidOf(groups).ToList() : GroupMix().ToList();
         foreach(var cls in order.Classes) if(!mix.Remove(cls)) mix.RemoveAt(mix.Count-1);
         SummonBots(order,order.Classes.Concat(mix).ToArray(),()=>GatherParty(raid,order,need));
     }
@@ -137,8 +158,8 @@ public partial class GameplaySession
         }
         finally { Parties.Quiet=false; }
         string kind=$"level {order.Level} with {GearName(order.Gear)}";
-        if(raid) Info($"{members[0].Name} leads a raid of 23, {kind}. The group of {members[18].Name} has a free spot. " +
-            $"/tell {members[18].Name} invite please asks for a group invite, /tell {members[1].Name} invite please for a raid invite.");
+        if(raid) Info($"{members[0].Name} leads a raid of {need}, {kind}. The group of {members[need-5].Name} has a free spot. " +
+            $"/tell {members[need-5].Name} invite please asks for a group invite, /tell {members[1].Name} invite please for a raid invite.");
         else Info($"{members[0].Name} leads a group of five, {kind}: {string.Join(", ",members.Select(m=>$"{m.Name} ({m.ClassName})"))}. /tell {members[1].Name} invite please asks to join.");
     }
 }

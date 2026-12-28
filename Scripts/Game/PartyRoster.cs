@@ -15,7 +15,10 @@ internal sealed class Party
 internal sealed class PartyRoster(CharacterState local)
 {
     private readonly List<Party> _parties=[];
-    internal readonly Party[] Groups=[new(),new(),new(),new()];
+    internal const int GroupSize=6,RaidGroups=12;
+    /// <summary>Twelve full groups, as many as EverQuest's raid window held.</summary>
+    internal const int MostRaiders=RaidGroups*GroupSize;
+    internal readonly Party[] Groups=Enumerable.Range(0,RaidGroups).Select(_=>new Party()).ToArray();
     internal CharacterState? RaidLeader {get;private set;}
     internal CharacterState Local=>local;
     internal Party? Own=>Of(local);
@@ -109,7 +112,7 @@ internal sealed class PartyRoster(CharacterState local)
         if(Unassigned.Contains(sender) || InRaid(member) && !InRaid(sender)) return Fail("Cannot invite across raids.");
         if(InRaid(sender) && !InRaid(member))
         {
-            if(Raiders.Count()>=24) return Fail("The raid is full.");
+            if(Raiders.Count()>=MostRaiders) return Fail("The raid is full.");
         }
         var group=Of(sender)??Start(sender);
         if(group.Leader!=sender) return Fail("Only your group leader can invite.");
@@ -154,7 +157,7 @@ internal sealed class PartyRoster(CharacterState local)
         if(RaidLeader==null) CreateRaid(sender);
         if(sender!=RaidLeader) return Fail("Only the raid leader can invite to the raid.");
         var party=Of(member);
-        if(Raiders.Count()+(party?.Members.Count??1)>24) return Fail("The raid cannot exceed 24 members.");
+        if(Raiders.Count()+(party?.Members.Count??1)>MostRaiders) return Fail($"The raid cannot exceed {MostRaiders} members.");
         int i=party==null ? Array.FindIndex(Groups,g=>g.Members.Count<6) :
             Array.FindIndex(Groups,g=>g.Members.Count==0);
         if(i<0 && party!=null) i=Array.FindIndex(Groups,g=>g.Members.Count+party.Members.Count<=6);
@@ -184,7 +187,7 @@ internal sealed class PartyRoster(CharacterState local)
     internal bool Move(CharacterState sender,CharacterState member,int index,CharacterState? swap=null)
     {
         if(Far!=null) return Far(PartyAct.Move,sender,member,swap?.Name??"",index);
-        if(sender!=RaidLeader || !InRaid(member) || index is <0 or >3) return Fail("Invalid raid move.");
+        if(sender!=RaidLeader || !InRaid(member) || index is <0 or >=RaidGroups) return Fail("Invalid raid move.");
         var src=Of(member);
         var dest=Groups[index];
         if(src==dest) return false;

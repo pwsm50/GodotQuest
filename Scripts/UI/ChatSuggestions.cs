@@ -74,7 +74,7 @@ internal partial class ChatUI
         "/kill"=>"debug · defeat targeted mob",
         "/bot"=>"[count] [gear] [level] [classes] · list · hold · hunt · clear",
         "/summongroup"=>"basic / medium / best · level · classes · five test players",
-        "/summonraid"=>"basic / medium / best · level · 23 test players",
+        "/summonraid"=>"large / full · basic / medium / best · level · 23, 47 or 71 test players",
         "/leave"=>"leave group or raid",
         "/moblog" or "/logmob"=>"[note] · report target",
         "/moblogclear" or "/clearmoblog"=>"archive reports",
