@@ -19,6 +19,7 @@
     <EmbeddedResource Include="Scripts\Game\Content\Populations\*.json" LogicalName="Populations.%(Filename)%(Extension)" />
     <EmbeddedResource Include="Scripts\Game\Content\Doors\*.json" LogicalName="Doors.%(Filename)%(Extension)" />
     <EmbeddedResource Include="Scripts\Game\Content\ModelSizes.json" LogicalName="ModelSizes.json" />
+    <EmbeddedResource Include="Scripts\Game\Content\CreatureGear.json" LogicalName="CreatureGear.json" />
     <EmbeddedResource Include="Scripts\Game\Content\ItemLooks.json" LogicalName="ItemLooks.json" />
     <EmbeddedResource Include="Scripts\Game\Content\MobClasses.json" LogicalName="MobClasses.json" />
     <EmbeddedResource Include="Scripts\Game\Content\ClassSpells.json" LogicalName="ClassSpells.json" />

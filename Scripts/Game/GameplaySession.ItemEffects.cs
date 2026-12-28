@@ -85,7 +85,7 @@ public partial class GameplaySession
     {
         if (_world.Player is not { } player) return;
         player.IsLevitating = Character.IsLevitating;
-        if (_world.Sky != null) _world.Sky.KeenEyes = Character.SeesInDark;
+        if (_world.Sky != null) _world.Sky.Eyes = Character.NightSight;
         float fov = Settings.FovDegrees * (1f - Math.Clamp(Character.ZoomPercent, 0, 90) / 100f);
         if (!Mathf.IsEqualApprox(_world.CameraRig.Camera.Fov, fov)) _world.CameraRig.Camera.Fov = fov;
         if (Character.IllusionRace != _shownRace) ShowIllusion(player, Character.IllusionRace);

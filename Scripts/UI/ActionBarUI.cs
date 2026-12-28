@@ -52,6 +52,8 @@ public partial class ActionBarUI : CanvasLayer
     internal Rect2? TooltipBounds=>_tip?.GetGlobalRect();
     internal bool ShowingExtension(int bar)=>_bars[bar].Extension.Visible;
     internal Control MenuForTest=>_menu;
+    private const string SlotGroup="ActionSlots";
+    internal static bool IsSlot(Control control)=>control.IsInGroup(SlotGroup);
     internal Button SlotButtonForTest(int index,int bar=0)=>_bars[bar].Buttons[index];
     public ActionBarUI(CharacterState character,CombatEngine engine)
     {
@@ -254,6 +256,7 @@ public partial class ActionBarUI : CanvasLayer
         {
             int slot=i;
             var button=b.Buttons[i]=Btn(frame,"",0,0,Cell,Cell,()=>Activate(b,slot));
+            button.AddToGroup(SlotGroup);
             button.MouseEntered+=()=>ShowTip(b,slot);
             button.MouseExited+=HideTip;
             FollowRow(button,()=>_tip);

@@ -88,7 +88,7 @@ public partial class GameplaySession
             var at = new Vector3(r.ReadFinite(), r.ReadFinite(), r.ReadFinite());
             if (_farThings.Remove(number, out var old)) _ground.Hide(old);
             _farThings[number] = thing;
-            _ground.Show(thing, QuestRecord.NameOf(thing.Item), at);
+            ShowOnGround(thing, at);
         }
     }
 

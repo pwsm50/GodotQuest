@@ -605,7 +605,7 @@ public partial class ContentWorldRenderer : Node3D
             {
                 // The same kind came up again, with other things in its hands, or it has lost them.
                 (a.LootSeed, a.Disarmed) = (npc.LootSeed, npc.Disarmed);
-                if (LootTables.InHands(_models.Zone, npc) is { } held) FillHands(a, held);
+                if (npc.Gear == null) FillHands(a, LootTables.InHands(_models.Zone, npc));
             }
             if (a.Holder.Position != position) a.Holder.Position = position;
             var rotation = new Vector3(0f, npc.Yaw + ModelYawOffset, 0f);

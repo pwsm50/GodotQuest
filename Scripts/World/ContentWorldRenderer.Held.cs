@@ -14,13 +14,20 @@ public partial class ContentWorldRenderer
         EmptyHands(actor);
         for (int hand = 0; hand < held?.Length; hand++)
         {
-            if (held[hand] == "" || _models.Held(held[hand]) is not { } item) continue;
-            if (EqWeaponModels.AttachToBone(actor.Model, item, hand == 0 ? EqWeaponModels.MainHandBone : EqWeaponModels.OffHandBone) is { } attachment)
+            if (held[hand] == "") continue;
+            string bone = hand == 0 ? EqWeaponModels.MainHandBone : EqWeaponModels.IsShield(held[hand]) ? EqWeaponModels.ShieldBone : EqWeaponModels.OffHandBone;
+            if (!HasBone(actor.Model, bone)) bone = hand == 0 ? bone : EqWeaponModels.OffHandBone;
+            // Beasts have no hands to hold what they carry.
+            if (!HasBone(actor.Model, bone) || _models.Held(held[hand]) is not { } item) continue;
+            if (EqWeaponModels.AttachToBone(actor.Model, item, bone) is { } attachment)
                 actor.InHands.Add(attachment);
             else item.Free();
         }
         FitHands(actor);
     }
+
+    private static bool HasBone(Node model, string name) => NearMobTemplate.FindAll<Skeleton3D>(model)
+        .Any(s => Enumerable.Range(0, s.GetBoneCount()).Any(i => s.GetBoneName(i).ToString().Equals(name, StringComparison.OrdinalIgnoreCase)));
 
     private static void EmptyHands(Actor actor)
     {

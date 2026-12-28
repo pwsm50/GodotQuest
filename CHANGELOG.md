@@ -1,5 +1,14 @@
 # EverQuest changelog
 
+## Unreleased — Night vision and missing visuals
+
+- Races see differently in the dark. Dark elves see best, with a purple tint. Most others have infravision, slightly red. Humans, barbarians and erudites see the night as it was. Spells, items and illusions give sight too.
+- Townspeople and creatures wear their robes and colors, and hold their weapons and shields. A corpse keeps them.
+- Items on the ground have their own models.
+- Lamps without a flame shine.
+- Buttons click.
+- The 18 skills without an icon have one, and so do Slam, Intimidation, Dragon Punch, Ranged Attack, resurrection, Bind Affinity and 50 travel spells.
+
 ## Unreleased — Mounts
 
 - Bridles from the stable hands in the Bazaar call a horse, in four colors and five speeds. Paladins and shadow knights can call their own.

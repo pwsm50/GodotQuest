@@ -72,6 +72,9 @@ public static class EqWeaponModels
         return list.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
     }
 
+    /// <summary>EverQuest numbers the models of shields apart from all others.</summary>
+    internal static bool IsShield(string code) => code.StartsWith("it", StringComparison.OrdinalIgnoreCase) && int.TryParse(code.AsSpan(2), out int n) && n is >= 200 and < 300 or >= 11000 and < 11100;
+
     public static EqAssetsIndex? LoadIndex(string? assetsRoot)
     {
         if (string.IsNullOrWhiteSpace(assetsRoot)) return null;

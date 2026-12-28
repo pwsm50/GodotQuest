@@ -25,7 +25,7 @@ What EverQuest had, what this game has, and what is left to build. Written 2026-
 | Quests and factions | 5,548 quest scripts and 508 factions through Planes of Power | Nobody has played the scripted battles |
 | Tradeskills | Crafting window, stations, kits, foraging and fishing | Not played on screen |
 | Other people | Shared creatures, doors, quests, loot, groups, one raid, guilds, duels, trading, resurrection, gear and pets of others | Not tried on two computers |
-| World feel | Day and night, weather, zone moods, water, lava, fires that light the dark, zone music and ambience | All races see alike in the dark |
+| World feel | Day and night, weather, zone moods, water, lava, fires that light the dark, zone music and ambience | Some lamps of the later zones are missing |
 
 ## Not gaps: Paul's choices
 
@@ -84,9 +84,7 @@ Do not "fix" these.
 | **Creatures that gate, turn invisible or use illusions.** Gating came with Kunark. | missing | M | Classic, Kunark | None |
 | **Boats that sail.** A click moves you to the next pier. See [zone lines](reference/zone-lines.md#where-the-game-differs). | in progress | L | Classic | Riding a moving object across zones |
 | **Creatures on lifts.** | missing | M | Classic | Pathfinding |
-| **Ground items** all look like a small bag. | stand-in | S | Classic | None |
 | **Eleven zone line volumes** lead nowhere. | partial | S | Classic | A source |
-| **Townspeople** do not wear robes or hold weapons from the item data. | partial | S | Classic | None |
 | **First look on screen** at the zones, raids, mob abilities and quests. They were checked mostly without a display. | partial | L | Classic | Paul's PC |
 
 ## 5. Items, money and tradeskills
@@ -114,10 +112,9 @@ Do not "fix" these.
 
 | Gap | State | Size | From | Depends on |
 | --- | --- | --- | --- | --- |
-| **Button sounds.** | missing | M | Classic | None |
-| **Night vision and lamps.** All races see alike in the dark, and lamps without a flame give no light. Torches and fires do. | partial | M | Classic | None |
+| **Missing objects in later zones.** About 5,900 lamps, torches and braziers of Luclin and the Planes of Power, and some other objects, are left out when the zones are prepared. See [fire](reference/fire.md). | partial | M | Luclin on | The extractor |
+| **Carried light.** Lightstones and similar items give no light. Torches do. | missing | S | Classic | None |
 | **Everyday commands.** `/pet`, `/follow`, `/split`, `/inspect`, `/played`, `/surname`, `/yell` and social emotes such as `/wave`. | missing | M | Classic | Pets for `/pet` |
-| **18 skill icons.** See [TODO.md](../TODO.md). | partial | S | Classic | Paul picks icons |
 
 ## 8. Online play
 
@@ -164,8 +161,8 @@ Being built now: pets and charm, pathfinding, sailing ships, Bazaar traders, and
 2. **Skills and spells to learn.** Skills that start low and rise, training with guild masters, specialization, scribing scrolls, reagents.
 3. **Items with rules.** Lore, No Rent, race and deity, items on hotbars, merchants that keep goods, books.
 4. **Living creatures.** Healing after a fight, bard songs, gating and invisibility, riding lifts, scripted battles with everyone taking part.
-5. **Everyday comfort.** Commands, social emotes, friends and ignore, autorun and follow, button sounds, server status and reconnecting.
-6. **The rest.** Night vision, player killing, languages, several raids, resurrection sickness and the small rows above.
+5. **Everyday comfort.** Commands, social emotes, friends and ignore, autorun and follow, server status and reconnecting.
+6. **The rest.** Player killing, languages, several raids, resurrection sickness and the small rows above.
 
 **Rule for all steps:** follow the rules for new code in [online-play.md](online-play.md), so that a server can run it without a screen.
 
