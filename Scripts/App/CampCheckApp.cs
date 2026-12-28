@@ -326,12 +326,16 @@ public abstract partial class CampCheckApp : Node3D
                         if (!travel) passed &= await ZoneLineChecks.RunZone(lineGame,_session);
                         else
                         {
+                            bool held = ZoneLineChecks.HoldMouse(_session);
                             lineGame.Travel(ZoneExits.Of("gfaydark")[3].From(0,0,0,300));
                             for (int i = 0; i < 600 && (_changingZone || _session?.ZoneCode != "butcher"); i++) await ToSignal(GetTree().CreateTimer(.1),SceneTreeTimer.SignalName.Timeout);
                             var at = EqZoneMapper.TryLoad(_session!.AssetsRoot,"butcher",_session!.Meta.UnitScale)!.ToWorld(-3082,-1320,1);
                             float off = _session.Player!.GlobalPosition.DistanceTo(at);
                             passed &= _session.ZoneCode == "butcher" && off < 3f;
                             GD.Print($"ZONELINES travel: in {_session.ZoneCode}, {off:0.0} m from the landing");
+                            bool shown = Input.MouseMode == Input.MouseModeEnum.Visible;
+                            passed &= shown && (held || DisplayServer.GetName() == "headless");
+                            GD.Print($"ZONELINES cursor: hidden by the mouse button before {held}, shown after {shown}");
                         }
                     }
                     Leave(passed ? 0 : 1);

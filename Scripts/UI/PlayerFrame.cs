@@ -38,6 +38,7 @@ internal partial class PlayerFrame : PanelContainer
 
     public string DisplayName => _name.Text;
     internal string LevelText => _level.Text;
+    internal Color NameColor => _name.GetThemeColor("font_color");
     internal Color LevelColor => _level.GetThemeColor("font_color");
 
     // Group members share the window's background, and their effects always have a row of their own.
@@ -323,7 +324,7 @@ internal partial class PlayerFrame : PanelContainer
     }
 
     public void ShowUnit(string title,int hp,int max, NearMobTemplate? model=null,
-        IReadOnlyList<ActiveEffect>? effects=null,CharacterState? player=null,string? assets=null,int level=0,Color? levelColor=null)
+        IReadOnlyList<ActiveEffect>? effects=null,CharacterState? player=null,string? assets=null,int level=0,Color? levelColor=null,Color? nameColor=null)
     {
         int rows=player!=null ? 3 : max>0 ? 1 : 0;
         Visible = rows > 0;
@@ -341,6 +342,8 @@ internal partial class PlayerFrame : PanelContainer
         else if (rows>0) SetBar(0,hp,max);
         string rank=level>0 ? $"Level {level}" : "";
         if(_name.Text!=title || _level.Text!=rank) { _name.Text=title; _level.Text=rank; FitName(); }
+        var ink=nameColor??new Color(Gold);
+        if(NameColor!=ink) _name.AddThemeColorOverride("font_color",ink);
         if(level>0 && LevelColor!=(levelColor??Colors.White)) _level.AddThemeColorOverride("font_color",levelColor??Colors.White);
         _effects?.Sync(effects??Array.Empty<ActiveEffect>());
         PlaceEffects();

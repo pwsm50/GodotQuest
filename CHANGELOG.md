@@ -4,6 +4,15 @@
 
 - When you die, a tombstone on the map and the mini map marks where your corpse lies. It vanishes when the corpse is fully looted.
 
+## Unreleased — The cursor stays when you zone
+
+- Crossing a zone line with a mouse button held down no longer hides the cursor until the next click.
+
+## Unreleased — Names in con colors
+
+- The name of the creature you target takes its con color, over its head and in the target window, and gets its usual color back afterwards. Names of players keep theirs.
+- The outline and the ring in con color also follow when the target's level changes.
+
 ## Unreleased — No more frozen others after a stall
 
 - When a player's game stood still for a moment on a server, for example while a zone loaded, the server took the connection for a slow one. For a while it then sent that player no movement of creatures or other players. It no longer does.
