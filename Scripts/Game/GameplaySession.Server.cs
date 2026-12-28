@@ -25,6 +25,8 @@ internal interface IZoneEar
     void Laid(int number, int item, Vector3 at);
     void Lifted(int number);
     void UseDoor(int id, bool open);
+    /// <summary>How high a lift is, from 0 to 1, and whether it moves.</summary>
+    (float Height, bool Moves)? LiftAt(int id);
 }
 
 // The same creatures as in a player's own game, on a server: no player, no pictures and no windows. Each player in the
@@ -194,6 +196,7 @@ public partial class GameplaySession
         }
         SyncMobs(dt);
         TickGuards(dt);
+        CarryRiders();
         LandBlows();
         TickMobPets(dt);
         Combat.Tick(dt);

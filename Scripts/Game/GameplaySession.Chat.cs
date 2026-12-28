@@ -248,6 +248,7 @@ public partial class GameplaySession
                         AbilityDatabase.For(Character).FirstOrDefault(a=>Character.KnowsAbility(a.Id) && a.Name.Equals(arg,StringComparison.OrdinalIgnoreCase))?.Id;
                     if (string.IsNullOrEmpty(id)) Info("Use /cast with a first-bar slot number or learned ability name.");
                     else if (ActionBarUI.ItemOn(id) is {} item) Sheet.UseFromBar(item.Id);
+                    else if (ActionBarUI.OrderOn(id) is {} order) Combat.OrderPet(order.Order);
                     else Combat.TryUseAbility(id);
                     break;
                 case "/melody": Combat.ToggleMelody(); break;

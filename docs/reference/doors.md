@@ -18,7 +18,7 @@ Every door, lever and lift that EverQuest's server places in a zone stands in th
 - The lifts of the City of Mist, Mistmoore and Acrylia have no time of their own in the data. They stay for 20 seconds, like Kelethin's.
 - A moving door passes through the player, and a lift coming down passes through whoever stands below. In that way nobody is pushed into a wall.
 - Closed doors stop the player, but not creatures, their sight or spells.
-- Creatures that chase you do not ride lifts.
+- Creatures take a lift when no way leads to their goal on foot: after you, or on their way home. They call it, step on and step off like you do, and give up after about 45 seconds of waiting. They do not use locked ones, such as the lift of the City of Mist. The lifts of Paineel, the Acrylia Caverns, Echo Caverns and the Plane of Knowledge are not measured yet, so nobody but players rides them.
 - Lockpicks work from the inventory. In EverQuest they had to be on the pointer.
 - Traps such as spears, pendulums and falling blocks are drawn. The pendulums swing and the blocks fall. The barrier in Sleeper's Tomb, which the data lists as a trap, harms nobody. What they do to those who touch them is in [class skills](class-skills.md).
 - 10 locks can neither be picked nor opened with a key in the data. They stay shut.
@@ -28,6 +28,8 @@ Every door, lever and lift that EverQuest's server places in a zone stands in th
 - `tools/import-doors.cjs <takp dump>` writes `Scripts/Game/Content/Doors/<zone>.json` and [zones.md](../research/doors/zones.md). Change the script, not the files. `from` names the expansion that adds an object to an older zone, and `outOfEra` marks what never belongs there: not in March 2000, nor at the opening of a later zone's own expansion.
 - `ZoneDoorData` reads those files. `EqObjectModels` reads the models from the EverQuest installation that the zone was extracted from while the zone loads, then from the others, and nothing is copied. The keys of the Tower of Frozen Shadow work its mirrors, which the server does with a script. `DoorModels` turns them into meshes and collision.
 - `DoorBook` knows what is open and when it shuts, without any models. `ZoneDoors` places and moves everything. `GameplaySession.Doors.cs` decides who may use it.
+- `GameplaySession.Lifts.cs` lets creatures ride. Whoever owns the creatures runs it: the game in a private world, the server in a shared zone, where `IZoneEar.LiftAt` tells how high a lift is. `LiftSpots.json` says where to stand on each lift and beside it, because a server has no models. `CAMP_CHECK_DOORS_ONLY=gfaydark:spots` measures that.
+- `CAMP_CHECK_LIFTS=gfaydark,paineel` lets creatures ride as on a server, `butcher:made` with a made-up lift, and `CAMP_CHECK_DOORS_ONLY=gfaydark:riders` in a private world.
 - Doors have physics layers of their own: `SolidLayer` stops the player and the camera, `PickLayer` is what the mouse sees.
 - A clicked object that leads to another zone calls `GameplaySession.Travel` with the destination in `DoorDef.To`. See [zone lines](zone-lines.md).
 - `CAMP_CHECK_DOORS_ONLY=1` with `--self-test` checks the data. A zone code opens every door of that zone and rides its lifts, and `gfaydark:69` rides only that lift. `models` looks for the door models of every zone. A zone needs its EverQuest files.

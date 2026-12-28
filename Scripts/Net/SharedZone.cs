@@ -477,6 +477,8 @@ internal sealed partial class SharedZone : IZoneEar
         _doors.Force(id, open);
     }
 
+    public (float Height, bool Moves)? LiftAt(int id) => _doors.LiftAt(id);
+
     // ------------------------------------------------------------------------------------------------ what the creatures do
 
     private void Send(ushort to, Msg kind, Action<BinaryWriter> body) => _send(to, Wire.Pack(kind, body), true);

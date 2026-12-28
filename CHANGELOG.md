@@ -7,6 +7,16 @@
 - Right-click the waypoint to clear it, on either map. It also goes when you reach it or leave the zone.
 - It works the same on a server, and only you see it. See [waypoints](docs/reference/tracking.md#waypoints).
 
+## Unreleased — Creatures ride lifts
+
+- On the lifts of Kelethin and Mistmoore, creatures and guards that find no other way call the lift and ride it after you, or on their way home.
+- See [doors](docs/reference/doors.md#where-the-game-differs-or-guesses).
+
+## Unreleased — Quests can be finished
+
+- Drops and creatures that quests need, and that came to a zone with a later expansion, now appear when the host opens that expansion. With everything open, 21 of 3,266 trades still lack an item, instead of 343.
+- See [quests](docs/reference/quests.md#what-quests-need).
+
 ## Unreleased — More shields and shapes are seen
 
 - Shields that also fit the back, such as the Shield of the Pack Slayer, are drawn in the hand, count as shields for Bash, and go to the hand first.
@@ -104,7 +114,8 @@
 ## Unreleased — Pets with bodies and orders
 
 - Pets walk beside you, run to their foe, are struck and die. Creatures go for the pet or for you, whichever they hate more.
-- A pet window with a button for every order, and `/pet` in chat and macros.
+- A pet window with a button for every order, and `/pet` in chat and macros. The buttons can be dragged to a hotbar.
+- Damage to your pet and misses against it show over its head.
 - New spells: Summon Companion, Tiny Companion, Valiant Companion, Sight Graft, Voice Graft, Rage of Zomm and Dyzil's Deafening Decoy.
 - Servants such as the swords of Call of Xuzl, and the familiars of wizards, have bodies.
 - You cannot have more than one pet at a time. Send the old one away first.
@@ -151,6 +162,13 @@
 - The tooltips on the hotbar and in the spell book say what a spell needs.
 - A fizzle or a broken cast costs nothing. Test players need none.
 - See [item rules](docs/reference/item-rules.md#reagents).
+
+
+## Unreleased — Creatures find their way
+
+- Creatures walk around walls, trees and fences, through doorways, up stairs and over bridges, instead of pushing against them and then walking through. This goes for chases, guards, the walk home, patrols and test players, in every zone.
+- Patrols keep to EverQuest's routes and leave them only where a route leads through something solid.
+- It works the same on a server. Zones need no new files. See [pathfinding](docs/reference/pathfinding.md).
 
 ## Unreleased — Test players on a server
 

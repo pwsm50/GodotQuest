@@ -3,6 +3,7 @@ using CampCheck.Game.Characters;
 using CampCheck.Game.Combat;
 using CampCheck.Game.Content;
 using CampCheck.Game.Items;
+using CampCheck.UI;
 using CampCheck.World;
 using Godot;
 
@@ -222,6 +223,59 @@ internal static class PetChecks
         }
     }
 
+    /// <summary>Orders dragged from the pet window to a hotbar, with the pointer.</summary>
+    private static async Task OnTheHotbar(GameplaySession game, PetWindow window, PetState pet, Func<string, double, Task> picture)
+    {
+        async Task Frames() { for (int i = 0; i < 3; i++) await game.ToSignal(game.GetTree(), SceneTree.SignalName.ProcessFrame); }
+        var bar = game.ActionBar;
+        var view = game.GetViewport();
+        Vector2 at = default;
+        void Motion(Vector2 to, MouseButtonMask held = 0) { view.PushInput(new InputEventMouseMotion { Position = to, GlobalPosition = to, Relative = to - at, ButtonMask = held }, true); at = to; }
+        void Press(bool down, MouseButton button = MouseButton.Left) => view.PushInput(new InputEventMouseButton { Position = at, GlobalPosition = at, ButtonIndex = button, Pressed = down,
+            ButtonMask = !down ? 0 : button == MouseButton.Left ? MouseButtonMask.Left : MouseButtonMask.Right }, true);
+        static Vector2 Center(Control c) => c.GetGlobalRect().GetCenter();
+        void Click(Control c, MouseButton button = MouseButton.Left) { Motion(Center(c)); Press(true, button); Press(false, button); }
+        void Drag(Control from, Control to)
+        {
+            Motion(Center(from));
+            Press(true);
+            Motion(Center(from).MoveToward(Center(to), 20), MouseButtonMask.Left);
+            Motion(Center(to), MouseButtonMask.Left);
+            Press(false);
+        }
+        string On(int slot) => bar.Snapshot()[0].Slots[slot];
+        var before = bar.Snapshot();
+        var empty = bar.Snapshot();
+        Array.Fill(empty[0].Slots, "");
+        bar.Restore(empty, []);
+        await Frames();
+        for (int i = 0; i < PetWindow.Orders.Length; i++) Drag(window.ButtonForTest(PetWindow.Orders[i].Order), bar.SlotButtonForTest(i));
+        Check(Enumerable.Range(0, PetWindow.Orders.Length).All(i => On(i) == "pet:" + PetWindow.Orders[i].Order), "every order can be dragged to the hotbar: " + string.Join(" ", bar.Snapshot()[0].Slots));
+        Check(game.Combat.Pet == pet && pet.Order == PetOrder.Follow && pet.Taunts, "dragging gives no order");
+        await Frames();
+        Motion(Center(bar.SlotButtonForTest(3)));
+        await picture("pets-0-hotbar", .3);
+        Click(bar.SlotButtonForTest(3));
+        Check(pet.Order == PetOrder.Guard, "a click on the slot gives the order");
+        view.PushInput(new InputEventKey { PhysicalKeycode = Key.Key5, Keycode = Key.Key5, Pressed = true }, true);
+        view.PushInput(new InputEventKey { PhysicalKeycode = Key.Key5, Keycode = Key.Key5 }, true);
+        Check(pet.Order == PetOrder.Sit, "so does its key");
+        game.ChatInput("/cast 3");
+        Check(pet.Order == PetOrder.Follow, "and /cast with its number");
+        Click(window.ButtonForTest(PetCommand.Guard));
+        Check(pet.Order == PetOrder.Guard, "the buttons of the window still work");
+        game.Combat.OrderPet(PetCommand.Follow);
+        Drag(bar.SlotButtonForTest(3), bar.SlotButtonForTest(10));
+        Check(On(10) == "pet:Guard" && On(3) == "", "an order moves between slots");
+        bar.Restore(bar.Snapshot(), []);
+        await Frames();
+        Check(On(10) == "pet:Guard", "it is there again after loading");
+        Click(bar.SlotButtonForTest(10), MouseButton.Right);
+        Check(On(10) == "", "a right-click clears it");
+        bar.Restore(before, []);
+        await Frames();
+    }
+
     private static AbilityDef Named(string spell, ClassId cls) => AbilityDatabase.ForClass(cls.ToString()).First(a => a.Name == spell);
 
     private static CombatEngine Caster(ClassId cls, int level, out List<string> said)
@@ -325,6 +379,7 @@ internal static class PetChecks
         Check(game.Target == body, "it can be targeted");
         var window = world.Hud.Pet;
         Check(window.Visible, "its window is open");
+        await OnTheHotbar(game, world.Hud.Pet, pet, picture);
 
         // A friend's sort of spell on it, and a weapon.
         pet.Hp = 10;
@@ -353,6 +408,23 @@ internal static class PetChecks
         Check(pet.Target == mob && At(body).DistanceTo(At(victim)) < 4f, $"it runs to its foe, {At(body).DistanceTo(At(victim)):0.0} m away");
         Check(mob.Hp < mob.MaxHp && mob.AggroPet, $"and fights it: {mob.MaxHp - mob.Hp} damage");
         await picture("pets-2-fight", .3);
+
+        // What happens to the pet is shown over the pet, and its owner does not flinch.
+        var texts = new List<string>();
+        int others = 0, felt = 0;
+        bool over = true;
+        game.Combat.PetText += (_, kind, value) =>
+        {
+            texts.Add($"{kind} {value}");
+            over &= game.Feedback.LatestForTest is { } last && last.At.DistanceTo(At(body)) < 3.5f && last.At.DistanceTo(player.GlobalPosition) > last.At.DistanceTo(At(body));
+        };
+        game.Combat.CombatText += (on, _, _) => { if (on == null) others++; };
+        game.Combat.DamageReceived += (_, _) => felt++;
+        pet.DamageMin = pet.DamageMax = 1;
+        for (int i = 0; i < 40 && !(texts.Any(t => t.StartsWith("Damage")) && texts.Any(t => t.StartsWith("Miss"))); i++) { game.TickForTest(1, 10); await game.ToSignal(game.GetTree(), SceneTree.SignalName.ProcessFrame); }
+        Check(texts.Any(t => t.StartsWith("Damage")) && texts.Any(t => t.StartsWith("Miss")) && over, $"blows and misses show over the pet: {string.Join(", ", texts.Take(6))}");
+        Check(others == 0 && felt == 0 && game.Chat.Texts.Any(t => t.Contains($"Attack missed {pet.Name}.")), "and nothing over its owner");
+        await picture("pets-2-text", .2);
         game.ChatInput("/pet back off");
         mob.Hp = 0;
         victim.IsAlive = false;

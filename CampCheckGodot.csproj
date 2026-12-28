@@ -20,6 +20,7 @@
     <EmbeddedResource Include="Scripts\Game\Content\Icons.json" LogicalName="Icons.json" />
     <EmbeddedResource Include="Scripts\Game\Content\Populations\*.json" LogicalName="Populations.%(Filename)%(Extension)" />
     <EmbeddedResource Include="Scripts\Game\Content\Doors\*.json" LogicalName="Doors.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Scripts\Game\Content\LiftSpots.json" LogicalName="LiftSpots.json" />
     <EmbeddedResource Include="Scripts\Game\Content\ModelSizes.json" LogicalName="ModelSizes.json" />
     <EmbeddedResource Include="Scripts\Game\Content\CreatureGear.json" LogicalName="CreatureGear.json" />
     <EmbeddedResource Include="Scripts\Game\Content\ItemLooks.json" LogicalName="ItemLooks.json" />
@@ -33,6 +34,7 @@
     <EmbeddedResource Include="Scripts\Game\Content\Items.json" LogicalName="Items.json" />
     <EmbeddedResource Include="Scripts\Game\Content\Loot.items.json" LogicalName="Loot.items.json" />
     <EmbeddedResource Include="Scripts\Game\Content\Loot.tables.json" LogicalName="Loot.tables.json" />
+    <EmbeddedResource Include="Scripts\Game\Content\QuestSupply.json" LogicalName="QuestSupply.json" />
     <EmbeddedResource Include="Scripts\Game\Content\ZoneLines.json" LogicalName="ZoneLines.json" />
     <EmbeddedResource Include="Scripts\Game\Content\Boats.json" LogicalName="Boats.json" />
     <EmbeddedResource Include="Scripts\Game\Content\WaterGaps.json" LogicalName="WaterGaps.json" />
