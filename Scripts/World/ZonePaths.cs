@@ -464,6 +464,42 @@ internal sealed class ZonePaths
         lock (_work) return Hits(from + Vector3.Up * Chest, to + Vector3.Up * Chest);
     }
 
+    /// <summary>For checks: the floors around a place as the path finder sees them, in centimeters above it, with the ways out of each spot. Spots one can walk to from the start have a star.</summary>
+    internal string Map(Vector3 at, Vector3 start, int size)
+    {
+        lock (_work)
+        {
+            int cx = At(at.X, Cell), cz = At(at.Z, Cell);
+            var seen = new HashSet<(int, int, int)>();
+            var line = new Queue<(int X, int Z, int Floor)>();
+            if (Anchor(start, false) is { } first) { seen.Add(first); line.Enqueue(first); }
+            while (line.TryDequeue(out var spot))
+                for (int d = 0; d < 8; d += 2)
+                    if (Edge(spot.X, spot.Z, ColumnAt(spot.X, spot.Z), spot.Floor, d) is var edge && edge < Drop)
+                    {
+                        var next = (X: spot.X + Around[d].X, Z: spot.Z + Around[d].Z, Floor: edge & Index);
+                        if (Math.Abs(next.X - cx) <= size && Math.Abs(next.Z - cz) <= size && seen.Add(next)) line.Enqueue(next);
+                    }
+            var text = new System.Text.StringBuilder($"x from {(cx - size + .5f) * Cell:0.0} in steps of {Cell}, start on {Anchor(start, false)}, goal on {Anchor(at, false)}");
+            for (int z = cz - size; z <= cz + size; z++)
+            {
+                text.Append($"\nLIFT      z {(z + .5f) * Cell,6:0.0}");
+                for (int x = cx - size; x <= cx + size; x++)
+                {
+                    var column = ColumnAt(x, z);
+                    int best = -1;
+                    for (int i = 0; i < column.Heights.Length; i++)
+                        if (MathF.Abs(column.Heights[i] - at.Y) < 3f && (best < 0 || MathF.Abs(column.Heights[i] - at.Y) < MathF.Abs(column.Heights[best] - at.Y))) best = i;
+                    if (best < 0) { text.Append("       ."); continue; }
+                    int ways = 0;
+                    for (int d = 0; d < 4; d++) if (Edge(x, z, column, best, d * 2) < Drop) ways |= 1 << d;
+                    text.Append($" {(seen.Contains((x, z, best)) ? "*" : " ") + ((column.Heights[best] - at.Y) * 100f).ToString("0"),5}{ways:x}");
+                }
+            }
+            return text.ToString();
+        }
+    }
+
     private Column ColumnAt(int cx, int cz)
     {
         int px = PatchOf(cx), pz = PatchOf(cz);

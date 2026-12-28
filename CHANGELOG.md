@@ -5,6 +5,12 @@
 - The + on a chat window offers Combat, Talk, Group and raid, Loot and quests, System or an empty window. The new one opens in a free spot and takes those lines out of the window you clicked. Closing it gives them back.
 - `/newchat Combat` does the same, with any of these names.
 
+## Unreleased — Creatures on every lift
+
+- Creatures now take the lifts of Paineel, the Acrylia Caverns, Echo Caverns and the Plane of Knowledge too, after you or on their way home.
+- One of Kelethin's three lifts left them standing below. That is fixed.
+- When you leave upward with a spell, creatures no longer walk up through the air after you.
+
 ## Unreleased — Level in the target window
 
 - The target window shows the level of your target, in the color of how hard it is for you: green, light blue, blue, white, yellow or red.

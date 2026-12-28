@@ -652,6 +652,15 @@ public partial class GameplaySession
         if (home is { } at) Place(npc, at);
     }
 
+    /// <summary>For checks: where a creature stands and what it is about.</summary>
+    internal string TraceForTest(SpawnedNpc npc)
+    {
+        if (!_pursuits.TryGetValue(npc.Id, out Pursuit? p)) return $"{At(npc)} at rest, {(npc.IsAlive ? "alive" : "dead")}, {MobOf(npc)?.Hp} health, {(MobOf(npc)?.Aggroed == true ? "angry" : "calm")}";
+        string way = p.Way is { } w ? $"step {p.Step} of {w.Steps.Length}{(w.Arrives ? ", arrives" : "")}{(w.Steps.Length > 0 ? $", ends {w.Steps[^1]}" : "")}" : "none";
+        string ride = p.Ride is { } r ? $"lift {r.Lift.Id} {(r.Up ? "up" : "down")}{(r.Aboard ? " aboard" : "")}{(r.Leaving ? " leaving" : "")} {r.Time:0.0} s, at {LiftAt(r.Lift)}" : $"none for {p.NoLift:0.0} s";
+        return $"{At(npc)} {(p.CutOff ? "cut off, " : "")}way: {way}, ride: {ride}, climbs {p.Climb != null}, falls {p.Falling}, crumb {p.Crumb}, ghost {p.Ghost:0.0}, stuck {p.Stuck}";
+    }
+
     /// <summary>For checks: how often a creature had to walk through something because no way led to its goal.</summary>
     internal int Ghosts { get; private set; }
 
@@ -818,6 +827,12 @@ public partial class GameplaySession
     internal void DropCrumb(Vector3 at)
     {
         if (_trail.Count > 0 && _trail[^1].DistanceTo(at) < TrailSpacing) return;
+        // Nobody walked up there. After a spell, for example, the old steps lead nowhere.
+        if (_trail.Count > 0 && at.Y - _trail[^1].Y > 3f && Planar(at, _trail[^1]) > 3f)
+        {
+            _trailStart += _trail.Count;
+            _trail.Clear();
+        }
         _trail.Add(at);
         if (_trail.Count <= TrailLimit) return;
         _trail.RemoveRange(0, TrailLimit / 4);
