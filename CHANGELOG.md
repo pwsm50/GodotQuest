@@ -1,5 +1,10 @@
 # EverQuest changelog
 
+## Unreleased — Quests can be finished
+
+- Drops and creatures that quests need, and that came to a zone with a later expansion, now appear when the host opens that expansion. With everything open, 21 of 3,266 trades still lack an item, instead of 343.
+- See [quests](docs/reference/quests.md#what-quests-need).
+
 ## Unreleased — Scripted battles play out
 
 - The Coldain ring wars and the battles of the Wakening Land, Hollowshade Moor, Grimling Forest and Jaggedpine now run to their end, won or lost, alone and on a server.
