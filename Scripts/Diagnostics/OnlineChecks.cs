@@ -1133,6 +1133,8 @@ internal static class OnlineChecks
             await Until(() => !guard.IsAlive, "the guard's end", 5);
             await Wait(.3);
             Check(game.Character.Experience > learned || Experience.Con(game.Character.Level, guard.Def.Level) == ConColor.Green, $"{guard.Name} gives experience like any other creature ({game.Character.Experience - learned})");
+            // Another guard may stand close enough to avenge this one while the spells are tried.
+            game.Character.DebugUnkillable = true;
             game.SelectTarget(null);
             game.Character.SetLevel(8);
             game.Character.RestoreAll();
@@ -1187,6 +1189,7 @@ internal static class OnlineChecks
         game.Combat.CancelCast();
         await Until(() => aid.Contains((AidKind.PortClosed, way.Id)), "word that it was broken off", 5);
         Check(!aid.Contains((AidKind.PortTaken, way.Id)), "the friend sees it open and close, and stays");
+        game.Character.DebugUnkillable = false;
         game.Character.SetAllAbilities(false);
         game.Character.SetLevel(8);
         game.SelectTarget(null);
