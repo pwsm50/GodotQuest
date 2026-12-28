@@ -242,7 +242,7 @@ public sealed partial class CombatEngine
         foreach (CombatEngine friend in group)
         {
             int change = Math.Max(1, friend._player.MaxHp - share) - friend._player.Hp;
-            if (friend.Aid is { } far) far.Heal(ability, change);
+            if (friend.Aid is { } far) far.Heal(this, ability, change);
             else friend._player.SetHp(friend._player.Hp + change);
         }
         Message?.Invoke("The wounds of your group are shared.");

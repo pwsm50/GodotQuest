@@ -10,7 +10,7 @@ namespace CampCheck;
 
 // The creatures of a zone that a server runs, in a player's game. The server moves them and keeps their health. This game
 // decides who attacks its own player, and runs the blows and spells of whatever is after them. docs/online-play.md.
-public partial class GameplaySession : IFarFights
+public partial class GameplaySession
 {
     /// <summary>Creatures are shown this much late, like the other players.</summary>
     private const double CreatureDelay = .2;
@@ -251,6 +251,8 @@ public partial class GameplaySession : IFarFights
         (mob.Fleeing, mob.Cornered) = (v.Flees, v.Cornered);
         bool own = v.Holder != 0 && v.Holder == Online?.Id, before = mob.Aggroed && mob.Holder == null;
         CombatEngine.Follow(mob, v.Holder == 0 ? null : own ? Combat : EngineOf(v.Holder), own);
+        // Whoever it is after moves its timers.
+        if (BotOf(v.Holder) is { } bot && !bot.Engine.Mobs.Contains(mob)) bot.Engine.AddMob(mob);
         if (own && !before && mob.LocalDamage <= 0) ShowMessage($"{npc.Name} attacks you!", 4.0);
         if (Target == npc) UpdateTargetFrame();
     }
@@ -258,6 +260,7 @@ public partial class GameplaySession : IFarFights
     /// <summary>Stands for another player in combat, so that their fights are not taken for the own player's.</summary>
     private CombatEngine EngineOf(ushort id)
     {
+        if (BotOf(id) is { } bot) return bot.Engine;
         if (_peers.TryGetValue(id, out var peer))
         {
             return FriendOf(id, peer);
@@ -288,6 +291,13 @@ public partial class GameplaySession : IFarFights
             mob.PlayerDamage += amount;
             Feedback.Float(mob, "DoT", -amount);
             Say(ChatKind.Combat, $"{npc.Name} · DoT {-amount}");
+            return;
+        }
+        if (BotOf(by) is { } bot)
+        {
+            mob.PlayerDamage += amount;
+            mob.OthersDamage += amount;
+            ShowOtherHit(bot.Engine, mob, amount);
             return;
         }
         Actors.PlayOneShot(npc.Id, AvatarAnimState.Damage);
@@ -373,56 +383,65 @@ public partial class GameplaySession : IFarFights
     private void TickRemote(SpawnedNpc npc, CombatMob mob, float dt)
     {
         CombatEngine.FadeEffects(mob, dt);
-        if (!HasCreatures || !npc.IsAlive || !mob.IsAlive || mob.Aggroed && !(mob.Holder != null && mob.Profile.Has(MobSpecial.TurnsToNearest)) || !mob.AttacksOnSight && !mob.Wary || !Combat.CanFight || _reviveTimer > 0f) return;
-        TryAggro(npc, mob, At(npc), new Vector3(Combat.PlayerX, Combat.PlayerY, Combat.PlayerZ));
+        if (!HasCreatures || !npc.IsAlive || !mob.IsAlive || mob.Aggroed && !(mob.Holder != null && mob.Profile.Has(MobSpecial.TurnsToNearest)) || !mob.AttacksOnSight && !mob.Wary) return;
+        if (Combat.CanFight && _reviveTimer <= 0f) TryAggro(npc, mob, At(npc), new Vector3(Combat.PlayerX, Combat.PlayerY, Combat.PlayerZ));
+        if (!mob.Aggroed && mob.AttacksOnSight && _bots.Count > 0) NoticeBots(npc, mob, At(npc));
     }
 
-    /// <summary>A creature wants to attack the player. The server lets it, unless it has just turned to somebody else.</summary>
-    private void AskForFight(CombatMob mob)
+    /// <summary>A creature wants to attack the player or one of their test players. The server lets it, unless it has just turned to somebody else.</summary>
+    private void AskForFight(CombatMob mob, CombatEngine foe)
     {
         if (Content.FindNpc(mob.DefId) is not { } npc || !_tracks.TryGetValue(npc.Number, out var track)) return;
         double now = Time.GetTicksMsec() / 1000.0;
         if (now < track.AskedAt + AskAgainSeconds) return;
         track.AskedAt = now;
-        ((IFarFights)this).Anger(mob, 1f);
+        foe.Far?.Anger(mob, 1f);
     }
 
     // ------------------------------------------------------------------------------------------------ to the server
 
-    private void Tell(Msg kind, CombatMob mob, Action<BinaryWriter>? body = null)
+    /// <param name="bot">The test player who does it, or 0 for the player.</param>
+    private void Tell(Msg kind, CombatMob mob, Action<BinaryWriter>? body = null, ushort bot = 0)
     {
-        if (!HasCreatures || Online is not { } net || Content.FindNpc(mob.DefId) is not { Number: not 0 } npc) return;
-        net.Tell(kind, w => { w.Write(npc.Number); body?.Invoke(w); });
+        if (!HasCreatures || Content.FindNpc(mob.DefId) is not { Number: not 0 } npc) return;
+        TellFor(bot, kind, w => { w.Write(npc.Number); body?.Invoke(w); });
     }
 
-    void IFarFights.Hit(CombatMob mob, int amount, bool melee)
+    /// <summary>What the player or one of their test players does to creatures and foes.</summary>
+    private sealed class FarFights(GameplaySession game, ushort bot) : IFarFights
     {
-        if (!TellFoe(mob, DuelBlow.Hit, w => { w.Write(amount); w.Write(melee); })) Tell(Msg.Hit, mob, w => { w.Write(amount); w.Write(melee); });
-    }
-    void IFarFights.Anger(CombatMob mob, float threat) => Tell(Msg.Anger, mob, w => w.Write(threat));
-    void IFarFights.Taunt(CombatMob mob) => Tell(Msg.Taunt, mob);
-    void IFarFights.Evade(CombatMob mob, float less) => Tell(Msg.Evade, mob, w => w.Write(less));
-    void IFarFights.Forget(CombatMob mob) => Tell(Msg.Forget, mob);
-    void IFarFights.Banish(CombatMob mob) => Tell(Msg.Banish, mob);
-    void IFarFights.Enchant(CombatMob mob, ActiveEffect effect, bool own)
-    {
-        if (!TellFoe(mob, DuelBlow.Enchant, w => SharedZone.WriteEffect(w, effect))) Tell(Msg.Enchant, mob, w => { w.Write(own); SharedZone.WriteEffect(w, effect); });
-    }
-    void IFarFights.Dispel(CombatMob mob, ActiveEffect effect)
-    {
-        if (!TellFoe(mob, DuelBlow.Dispel, w => w.Write(effect.Id))) Tell(Msg.Dispel, mob, w => w.Write(effect.Id));
-    }
-    void IFarFights.Heal(CombatMob mob, int amount)
-    {
-        if (!TellFoe(mob, DuelBlow.Heal, w => w.Write(amount))) Tell(Msg.Heal, mob, w => w.Write(amount));
+        private void Tell(Msg kind, CombatMob mob, Action<BinaryWriter>? body = null) => game.Tell(kind, mob, body, bot);
+        private bool TellFoe(CombatMob mob, DuelBlow blow, Action<BinaryWriter> body) => bot == 0 && game.TellFoe(mob, blow, body);
+
+        void IFarFights.Hit(CombatMob mob, int amount, bool melee)
+        {
+            if (!TellFoe(mob, DuelBlow.Hit, w => { w.Write(amount); w.Write(melee); })) Tell(Msg.Hit, mob, w => { w.Write(amount); w.Write(melee); });
+        }
+        void IFarFights.Anger(CombatMob mob, float threat) => Tell(Msg.Anger, mob, w => w.Write(threat));
+        void IFarFights.Taunt(CombatMob mob) => Tell(Msg.Taunt, mob);
+        void IFarFights.Evade(CombatMob mob, float less) => Tell(Msg.Evade, mob, w => w.Write(less));
+        void IFarFights.Forget(CombatMob mob) => Tell(Msg.Forget, mob);
+        void IFarFights.Banish(CombatMob mob) => Tell(Msg.Banish, mob);
+        void IFarFights.Enchant(CombatMob mob, ActiveEffect effect, bool own)
+        {
+            if (!TellFoe(mob, DuelBlow.Enchant, w => SharedZone.WriteEffect(w, effect))) Tell(Msg.Enchant, mob, w => { w.Write(own); SharedZone.WriteEffect(w, effect); });
+        }
+        void IFarFights.Dispel(CombatMob mob, ActiveEffect effect)
+        {
+            if (!TellFoe(mob, DuelBlow.Dispel, w => w.Write(effect.Id))) Tell(Msg.Dispel, mob, w => w.Write(effect.Id));
+        }
+        void IFarFights.Heal(CombatMob mob, int amount)
+        {
+            if (!TellFoe(mob, DuelBlow.Heal, w => w.Write(amount))) Tell(Msg.Heal, mob, w => w.Write(amount));
+        }
     }
 
-    private void ReportSwing(CombatMob mob) { if (mob.IsRemote) Tell(Msg.Swing, mob); }
-    private void ReportPet(CombatMob mob, MobPetTemplate pet) => Tell(Msg.CallPet, mob, w => w.Write(pet.Type));
+    private void ReportSwing(CombatMob mob) { if (mob.IsRemote) Tell(Msg.Swing, mob, bot: BotIdOf(mob.Holder)); }
+    private void ReportPet(CombatMob mob, MobPetTemplate pet) => Tell(Msg.CallPet, mob, w => w.Write(pet.Type), BotIdOf(mob.Holder));
 
     private void ReportCast(CombatEngine engine, CombatMob mob, MobSpell spell, CastPhase phase)
     {
         if (IsServer) { if (Content.FindNpc(mob.DefId) is { } npc) Ear?.Cast(npc, spell.Id, phase); }
-        else if (mob.IsRemote && engine == Combat) Tell(Msg.CastPhase, mob, w => { w.Write(spell.Id); w.Write((byte)phase); });
+        else if (mob.IsRemote) Tell(Msg.CastPhase, mob, w => { w.Write(spell.Id); w.Write((byte)phase); }, BotIdOf(engine));
     }
 }

@@ -53,12 +53,13 @@ public partial class GameplaySession
         net.Listed += ListPlayers;
         net.SaveRefused += WarnUnsaved;
         net.Shared += HearZone;
-        Combat.Far = this;
+        Combat.Far = new FarFights(this, 0);
         ShareParties(net);
         ShareTrades(net);
         ShareGraves(net);
         ShareGuilds(net);
         ShareDuels(net);
+        ShareBots(net);
         if (_world.Player != null) _world.Player.Gestured += SendGesture;
         TreeExiting += GoOffline;
     }
@@ -123,10 +124,13 @@ public partial class GameplaySession
         var look = LookNow();
         if (_sentLook != null && look != _sentLook) net.Look(look);
         _sentLook = look;
-        TellPet(net);
+        if (TellPet(0, Combat, _petTold) is { } pet) _petTold = pet;
+        TellBots(net);
     }
 
     // ------------------------------------------------------------------------------------------------ the others
+
+    private static string TitleOf(PlayerLook look) => look.Keeper == "" ? look.Guild : look.Keeper + "'s test player";
 
     private void ShowPeer(ushort id, PlayerLook look, PlayerMove move)
     {
@@ -139,7 +143,7 @@ public partial class GameplaySession
             old.Look = look;
             old.Actor.Def.Level = look.Level;
             old.Actor.Gear = new(look.Gear, look.Face);
-            old.Actor.Title = look.Guild;
+            old.Actor.Title = TitleOf(look);
             Actors.Dress(old.Actor);
             if (targeted) UpdateTargetFrame();
             return;
@@ -151,7 +155,7 @@ public partial class GameplaySession
         {
             Def = new NpcDef { Id = PeerPrefix + id, Name = look.Name, Kind = NpcKind.Npc, ModelCode = model, HeightFeet = size, Level = look.Level, MaxHp = 100, Face = look.Illusion == 0 ? look.Face : 0,
                 IsAttackable = Combat.Foe?.DefId == PeerPrefix + id },
-            CurrentHp = move.Health, IsPlayer = true, Gear = new(look.Gear, look.Face), Title = look.Guild,
+            CurrentHp = move.Health, IsPlayer = true, Gear = new(look.Gear, look.Face), Title = TitleOf(look),
         };
         if (old != null)
         {

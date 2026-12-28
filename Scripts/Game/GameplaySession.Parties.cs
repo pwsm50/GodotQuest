@@ -59,7 +59,7 @@ public partial class GameplaySession
         List<(string,Action)> rows=[];
         if(member==null) return rows;
         if(member==Character) return _partyUi.MemberActions(member);
-        if(PeerOf(member) is {} peer) { rows.Add(("Trade",()=>TradeWith(peer.Actor))); rows.Add(("Duel",()=>DuelWith(peer.Actor))); rows.AddRange(GuildActions(peer)); }
+        if(PeerOf(member) is {Look.Keeper:""} peer) { rows.Add(("Trade",()=>TradeWith(peer.Actor))); rows.Add(("Duel",()=>DuelWith(peer.Actor))); rows.AddRange(GuildActions(peer)); }
         if(Parties.Of(member)==null && (Parties.Own==null || Parties.Own.Leader==Character) &&
             (!Parties.InRaid(member) || Parties.InRaid(Character)))
             rows.Add(("Invite to group",()=>Parties.Invite(Character,member)));
