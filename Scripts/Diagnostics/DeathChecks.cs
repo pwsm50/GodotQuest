@@ -175,6 +175,10 @@ internal static class DeathChecks
         corpse = game.Graves.All.Single();
         Cast("cleric_resurrection");
         Check(me.ExperienceDebt == owed - corpse.Debt * 9 && corpse.Raised && me.Mana == 0, $"a resurrection takes back most of the debt ({owed} to {me.ExperienceDebt})");
+        Check(me.ActiveEffects.SingleOrDefault(e => e.Id == Experience.ExhaustionEffect) is { RemainingSeconds: > 200 } tired && tired.StatModifiers[StatId.Wisdom] == -50 && me.HastePct < 0 && me.GetStat(StatId.Strength) >= 1,
+            $"and leaves its owner exhausted: strength {me.GetStat(StatId.Strength)}");
+        for (int second = 0; second < 250 && me.IsAlive; second++) me.TickEffects(1f);
+        Check(me.ActiveEffects.All(e => e.Id != Experience.ExhaustionEffect), "for four minutes");
         me.RestoreAll();
         long left = me.ExperienceDebt;
         Cast("cleric_resurrection");

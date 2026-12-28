@@ -61,7 +61,6 @@ Do not "fix" these.
 
 | Gap | State | Size | From | Depends on |
 | --- | --- | --- | --- | --- |
-| **Resurrection sickness.** See [experience and death](reference/experience-and-death.md). | missing | S | Classic | None |
 | **Camping out.** `/camp` is instant. EverQuest made you sit for 30 seconds. | stand-in | S | Classic | None |
 
 ## 4. Creatures and zones
@@ -110,7 +109,6 @@ Done: the headless server, accounts, bans, the server list with player counts, r
 | **A first evening on two computers.** The setup file and the hosting script were tried on one PC. Joining from another computer, the router, the firewall rule and starting with Windows were not. | in progress | S | Paul's laptop |
 | **Away, looking for group and zone chat.** Friends and ignoring work. | partial | S | None |
 | **Player killing** works through the Priest of Discord or for a whole server, see [player killing](reference/player-killing.md). Teams, taking an item and pets as targets are missing. | partial | S | None |
-| **Languages.** Everyone understands everything. | missing | S | None |
 
 ## 9. Later expansions
 
@@ -141,7 +139,7 @@ Made on 2026-12-27.
 3. **Items with rules.** Done, see [item rules](reference/item-rules.md), [item effects](reference/item-effects.md), [merchants](reference/merchants.md) and [books](reference/books.md).
 4. **Living creatures.** Riding lifts, scripted battles with everyone taking part.
 5. **Everyday comfort.** The remaining commands, button sounds.
-6. **The rest.** Player killing, languages, resurrection sickness and the small rows above.
+6. **The rest.** Player killing and the small rows above.
 
 **Rule for all steps:** follow the rules for new code in [online-play.md](online-play.md), so that a server can run it without a screen.
 

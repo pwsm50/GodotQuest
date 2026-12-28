@@ -101,6 +101,8 @@ public sealed class CharacterSave
     public int? PracticedLevel { get; set; }
     /// <summary>Skill in each language, by EverQuest's numbers. Missing in older saves.</summary>
     public Dictionary<int,int>? Languages { get; set; }
+    /// <summary>The language that the character talks in. Missing for Common.</summary>
+    public int? Tongue { get; set; }
     public Dictionary<string,string> Abilities { get; set; } = new();
     public string[] Bag { get; set; } = [];
     public Inventory? Pack {get;set;}
@@ -149,6 +151,7 @@ public sealed class CharacterSave
         DebugSkills = c.DebugSkills.Count > 0 ? new(c.DebugSkills) : null;
         if (c.LearnsByDoing) (PracticePoints, PracticedLevel) = (c.PracticePoints, c.PracticedLevel);
         Languages = new(c.Tongues);
+        Tongue = c.Tongue == 0 ? null : c.Tongue;
         Abilities = new(c.KnownAbilitySources);
     }
 

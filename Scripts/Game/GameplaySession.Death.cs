@@ -24,7 +24,7 @@ public partial class GameplaySession
     private PlayerCorpse? _fresh;
     private TestPlayer? _raiser;
     private float _waited, _raising;
-    private bool _released;
+    private bool _released, _exhausted;
 
     private void WireDeath()
     {
@@ -149,7 +149,16 @@ public partial class GameplaySession
         Character.SetHp(Math.Max(1, (int)(Character.MaxHp * RaisedHealth)));
         Character.RestoreMana(-Character.Mana);
         ShowMessage($"{by} brings you back to your corpse.", 5.0);
+        // The most powerful resurrection leaves nobody exhausted.
+        if (spell.RestoresPercent < 100 && Character.AddEffect(Experience.Exhaustion(Character.Race))) Say(ChatKind.System, "You are exhausted.");
         WorldChanged?.Invoke();
+    }
+
+    private void TickExhaustion()
+    {
+        bool still = Character.ActiveEffects.Any(e => e.Id == Experience.ExhaustionEffect);
+        if (_exhausted && !still && Character.IsAlive) Say(ChatKind.System, "You feel your strength return.");
+        _exhausted = still;
     }
 
     private void BindHere()

@@ -809,6 +809,8 @@ public partial class GameplaySession
         public override int PlayerHp => Player.Hp;
         public override int PlayerMaxHp => Player.MaxHp;
         public override int Companions => _game.Parties.Of(Player)?.Members.Count - 1 ?? 0;
+        public override int Tongue => Player.Tongue;
+        public override int Speaks(int language) => Player.Speaks(language);
         public override int SkillOf(int eqSkill) => Player.Skills.GetValueOrDefault(eqSkill switch
         {
             56 => SkillDatabase.Alchemy, 60 => SkillDatabase.Baking, 61 => SkillDatabase.Tailoring, 63 => SkillDatabase.Blacksmithing,

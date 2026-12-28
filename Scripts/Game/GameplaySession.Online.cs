@@ -256,17 +256,18 @@ public partial class GameplaySession
 
     // ------------------------------------------------------------------------------------------------ talk
 
-    private static string Spoken(ChatKind kind, string name, string text) => kind switch
+    /// <param name="tongue">How it is said, such as ", in Elvish".</param>
+    private static string Spoken(ChatKind kind, string name, string text, string tongue = "") => kind switch
     {
         ChatKind.Emote => $"{name} {text}",
-        ChatKind.Shout => $"{name} shouts, “{text}”",
+        ChatKind.Shout => $"{name} shouts{tongue}, “{text}”",
         ChatKind.Ooc => $"{name} says out of character, “{text}”",
-        ChatKind.Auction => $"{name} auctions, “{text}”",
-        ChatKind.Tell => $"{name} tells you, “{text}”",
-        ChatKind.Group => $"{name} tells the group, “{text}”",
-        ChatKind.Guild => $"{name} says to the guild, “{text}”",
-        ChatKind.Raid => $"{name} tells the raid, “{text}”",
-        _ => $"{name} says, “{text}”",
+        ChatKind.Auction => $"{name} auctions{tongue}, “{text}”",
+        ChatKind.Tell => $"{name} tells you{tongue}, “{text}”",
+        ChatKind.Group => $"{name} tells the group{tongue}, “{text}”",
+        ChatKind.Guild => $"{name} says to the guild{tongue}, “{text}”",
+        ChatKind.Raid => $"{name} tells the raid{tongue}, “{text}”",
+        _ => $"{name} says{tongue}, “{text}”",
     };
 
     /// <summary>Sends what the player said. False for channels that stay on this computer.</summary>
@@ -276,23 +277,24 @@ public partial class GameplaySession
         {
             string[] parts = text.Split(' ', 2);
             if (_bots.Any(b => Addressed(text, b.Actor.Name, out _) || Addressed(text, b.State.Name, out _)) || Content.Npcs.Any(n => n.IsAlive && Addressed(text, n.Name, out _))) return false;
-            Online!.Say(kind, parts[0], parts[1]);
-            Say(kind, $"You tell {parts[0]}, “{parts[1]}”");
+            Online!.Say(kind, parts[0], parts[1], Spoken(kind));
+            Say(kind, $"You tell {parts[0]}{InTongue(Spoken(kind).Language)}, “{parts[1]}”");
             return true;
         }
         if (kind is not (ChatKind.Say or ChatKind.Emote or ChatKind.Shout or ChatKind.Ooc or ChatKind.Auction or ChatKind.Group or ChatKind.Guild or ChatKind.Raid)) return false;
         if (kind == ChatKind.Guild && GuildName != "" && !GuildMay.HasFlag(GuildMay.Speak)) { Say(ChatKind.System, "Your rank may not talk in the guild."); return true; }
         bool pet = kind == ChatKind.Say && VoicePet != null;
-        Online!.Say(kind, pet ? Wire.FromPet : "", text);
-        Say(kind, Spoken(kind, pet ? SpeakerName : Character.Name, text));
+        Online!.Say(kind, pet ? Wire.FromPet : "", text, Spoken(kind));
+        Say(kind, Spoken(kind, pet ? SpeakerName : Character.Name, text, InTongue(Spoken(kind).Language)));
         return true;
     }
 
-    private void Hear(ChatKind kind, string from, string text)
+    private void Hear(ChatKind kind, string from, string text, Tongue tongue)
     {
         if (kind != ChatKind.System && Social.Ignores(from)) return;
         if (kind == ChatKind.Tell) _toldBy = from;
-        Say(kind, kind == ChatKind.System ? text : Spoken(kind, from, text));
+        Say(kind, kind == ChatKind.System ? text : Spoken(kind, from, Languages.Heard(text, tongue.Skill, Character.Speaks(tongue.Language)), InTongue(tongue.Language)));
+        if (kind == ChatKind.Group) LearnByHearing(tongue);
     }
 
     private void ListPlayers(IReadOnlyList<(PlayerLook Look, string Zone)> all)

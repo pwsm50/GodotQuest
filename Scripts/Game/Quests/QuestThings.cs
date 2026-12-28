@@ -247,8 +247,7 @@ internal sealed class ClientThing(QuestEngine engine, int who = 0) : BodyThing(e
             case "GetMaxHP": return Of(World.PlayerMaxHp);
             case "GetHPRatio": return Of(100.0 * World.PlayerHp / Math.Max(1, World.PlayerMaxHp));
             case "GetSkill" or "GetRawSkill": return Of(World.SkillOf(a.Int(0)));
-            // Nobody here has to learn a language.
-            case "GetLanguageSkill": return Of(100);
+            case "GetLanguageSkill": return Of(World.Speaks(a.Int(0)));
             case "SetSkill": return Done;
             case "SetPVP": if (acts) World.FollowDiscord(a.Flag(0)); return Done;
             // The Seer in the Plane of Knowledge would speak only to those who sit.

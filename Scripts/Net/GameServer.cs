@@ -245,7 +245,7 @@ internal sealed partial class GameServer : Node
                 if (_people.TryGetValue(guest.Id, out var person)) person.SetLevel(Math.Clamp((int)look.Level, 1, ClassicLeveling.LastLevel));
                 TellParties();
                 break;
-            case Msg.Chat: Talk(guest, r.ReadByte(), r.ReadShort(), r.ReadShort(Wire.MaxChat)); break;
+            case Msg.Chat: Talk(guest, r.ReadByte(), r.ReadShort(), r.ReadShort(Wire.MaxChat), Tongue.Read(r)); break;
             case Msg.Bank: TellBank(guest); break;
             case Msg.Who:
                 Send(guest, Msg.Who, w =>
@@ -516,12 +516,12 @@ internal sealed partial class GameServer : Node
 
     private void Tell(IEnumerable<Guest> all, string text)
     {
-        foreach (var g in all) Send(g, Msg.Chat, w => { w.Write((byte)UI.ChatKind.System); w.Write(""); w.Write(text); });
+        foreach (var g in all) Send(g, Msg.Chat, w => { w.Write((byte)UI.ChatKind.System); w.Write(""); w.Write(text); Tongue.Common.Write(w); });
     }
 
     private static string Plainly(string text) => new(text.Select(c => char.IsControl(c) ? ' ' : c).ToArray());
 
-    private void Talk(Guest from, byte channel, string to, string text)
+    private void Talk(Guest from, byte channel, string to, string text, Tongue tongue)
     {
         if (from.Look == null || !Enum.IsDefined((UI.ChatKind)channel) || string.IsNullOrWhiteSpace(text)) return;
         var kind = (UI.ChatKind)channel;
@@ -558,7 +558,7 @@ internal sealed partial class GameServer : Node
                 break;
             default: return;
         }
-        foreach (var g in hear.ToList()) Send(g, Msg.Chat, w => { w.Write(channel); w.Write(speaker); w.Write(text); });
+        foreach (var g in hear.ToList()) Send(g, Msg.Chat, w => { w.Write(channel); w.Write(speaker); w.Write(text); tongue.Write(w); });
     }
 
     private static float Apart(Guest a, Guest b)
