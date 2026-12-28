@@ -19,6 +19,7 @@
   #join { display: flex; gap: 12px; }
   #join input { flex: 1; width: auto; height: auto; margin: 0; padding: 10px 12px; background: #05070a; color: #f2ece0; border: 1px solid #433a2c; border-radius: 8px; font: inherit; cursor: text; }
   #join button { padding: 10px 20px; background: #2a2318; color: #e6c47c; border: 1px solid #c9a662; border-radius: 8px; font: inherit; cursor: pointer; }
+  input.rate { width: 90px; height: 32px; margin: 0; padding: 0 8px; background: #14171f; color: #f2ece0; border: 1px solid #433a2c; font: inherit; }
   #said { min-height: 26px; margin-top: 24px; color: #b9d59a; }
   #said.bad { color: #e8a27a; }
 </style>
@@ -31,6 +32,9 @@
   <h2>New players</h2>
   <p>Everybody who has the address can make an account. Set a password here to let in only those who know it. Whoever has an account is not asked.</p>
   <form id="join"><input id="password" maxlength="40" placeholder="No password" aria-label="Server password" autocomplete="off"><button>Save</button></form>
+  <h2>Health and mana recovery</h2>
+  <p>How fast players get health and mana back by themselves, in percent. 100 is EverQuest's pace, 200 twice that, up to 10000. Mana comes back as fast standing as sitting.</p>
+  <form id="recovery"></form>
   <h2>Player killing</h2>
   <p>Whom players can attack without a duel.</p>
   <form id="killing"></form>
@@ -61,10 +65,32 @@ function show(state) {
   const password = document.getElementById('password');
   if (password.value === (password.dataset.kept || '')) password.value = state.password || '';
   password.dataset.kept = state.password || '';
+  if (state.recovery) rates(state.recovery);
   if (!state.killing) return;
   radios(killing, state.killing, '/killing');
   radios(document.getElementById('teams'), state.killing.teams, '/teams');
   radios(document.getElementById('items'), state.killing.items, '/items');
+}
+function rates(all) {
+  const form = document.getElementById('recovery');
+  if (!form.childElementCount) {
+    form.addEventListener('submit', e => e.preventDefault());
+    all.forEach((e, i) => {
+      const row = document.createElement('label'), box = document.createElement('input'), title = document.createElement('b');
+      box.type = 'number';
+      box.className = 'rate';
+      box.min = 100;
+      box.max = 10000;
+      // Leaving the field is what saves it.
+      box.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); box.blur(); } });
+      box.addEventListener('change', () => allow('/recovery' + i, box.value === '' ? 0 : Number(box.value)));
+      title.textContent = e.name;
+      row.append(box, title);
+      form.append(row);
+    });
+  }
+  // What the host is typing stays.
+  form.querySelectorAll('input').forEach((box, i) => { if (box !== document.activeElement) box.value = all[i].percent; });
 }
 function radios(form, rule, path) {
   if (!form.childElementCount) rule.choices.forEach((e, i) => {

@@ -18,6 +18,11 @@ internal sealed class ServerSettings
     public bool Internet { get; set; }
     /// <summary>The last expansion that is open: 0 classic, 1 Kunark, 2 Velious, 3 Luclin, 4 Planes of Power. The host changes it on the page.</summary>
     public int Expansions { get; set; }
+    /// <summary>How fast players get health and mana back by themselves, in percent.</summary>
+    public int HealthRecovery { get; set; } = 100;
+    public int ManaRecovery { get; set; } = 100;
+    public int HealthRecoveryInCombat { get; set; } = 100;
+    public int ManaRecoveryInCombat { get; set; } = 100;
     /// <summary>Whom players may attack without a duel: 0 nobody, 1 those who chose it, 2 everyone.</summary>
     public int PlayerKilling { get; set; } = 1;
     /// <summary>Teams for player killing: 0 none, 1 by race, 2 by deity.</summary>

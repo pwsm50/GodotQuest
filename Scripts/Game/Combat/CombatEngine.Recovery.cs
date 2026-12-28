@@ -1,5 +1,6 @@
 using System;
 using CampCheck.Game.Characters;
+using CampCheck.Game.Content;
 
 namespace CampCheck.Game.Combat;
 
@@ -12,8 +13,10 @@ public sealed partial class CombatEngine
 
     private float _recoveryTimer;
     private float _satFor;
+    /// <summary>Hundredths of a point that wait for the next time, so that 150% of 1 is 3 in two times.</summary>
+    private int _healthRest, _manaRest;
 
-    /// <summary>Sitting brings health and mana back faster, but every blow lands with full force.</summary>
+    /// <summary>Sitting brings health back faster, but every blow lands with full force.</summary>
     public bool PlayerSitting { get; set; }
     /// <summary>The character has to get up, because an attack was started.</summary>
     public event Action? StoodUp;
@@ -33,9 +36,9 @@ public sealed partial class CombatEngine
         return race is RaceId.Troll or RaceId.Iksar ? amount * 2 : amount;
     }
 
-    /// <summary>Mana every six seconds: 1, or 2 sitting. Those who can meditate get 4 and a fifteenth of the skill instead. Bards cannot.</summary>
-    public static int ManaRecovery(ClassId cls, int meditate, bool sitting)
-        => !sitting ? 1 : cls == ClassId.Bard || meditate <= 0 ? 2 : meditate == 1 ? 3 : 4 + meditate / 15;
+    /// <summary>Mana every six seconds: 2. Those who can meditate get 4 and a fifteenth of the skill instead. Bards cannot. EverQuest gives this only to those who sit. Here nobody has to, as Paul wishes.</summary>
+    public static int ManaRecovery(ClassId cls, int meditate)
+        => cls == ClassId.Bard || meditate <= 0 ? 2 : meditate == 1 ? 3 : 4 + meditate / 15;
 
     private void TickRecovery(float dt)
     {
@@ -44,9 +47,19 @@ public sealed partial class CombatEngine
         _recoveryTimer += dt;
         if (_recoveryTimer < EffectTickSeconds) return;
         _recoveryTimer -= EffectTickSeconds;
-        if (_player.Hp < _player.MaxHp) _player.Heal(HealthRecovery(_player.Race, _player.Level, resting, _satFor >= RestedAfterSeconds) + _player.Alternate.Value(AaEffect.Health));
+        var rates = RecoveryRates.Current;
+        bool fighting = HasEngagedEnemy();
+        if (_player.Hp < _player.MaxHp)
+            _player.Heal(AtRate(HealthRecovery(_player.Race, _player.Level, resting, _satFor >= RestedAfterSeconds) + _player.Alternate.Value(AaEffect.Health), fighting ? rates.HealthFighting : rates.Health, ref _healthRest));
         if (_player.Mana >= _player.MaxMana || _player.Appetite.IsStarving) return;
-        _player.RestoreMana(ManaRecovery(_player.Class, _player.GetSkill(SkillDatabase.Meditate), resting) + _player.Alternate.Value(AaEffect.Mana));
-        if (resting && _player.Class != ClassId.Bard) RollSkillUp(SkillDatabase.Meditate);
+        _player.RestoreMana(AtRate(ManaRecovery(_player.Class, _player.GetSkill(SkillDatabase.Meditate)) + _player.Alternate.Value(AaEffect.Mana), fighting ? rates.ManaFighting : rates.Mana, ref _manaRest));
+        if (_player.Class != ClassId.Bard) RollSkillUp(SkillDatabase.Meditate);
+    }
+
+    private static int AtRate(int amount, int percent, ref int rest)
+    {
+        int hundredths = amount * percent + rest;
+        rest = hundredths % 100;
+        return hundredths / 100;
     }
 }

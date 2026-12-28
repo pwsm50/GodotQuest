@@ -37,6 +37,7 @@ internal static class ExpansionChecks
             Expansions.Private = Expansions.Luclin;
             Check(Expansions.Private == Expansions.Luclin, "and remembers what the player opened");
 
+            RecoveryChecks.Rules(app, Check);
             await CheckWindowAsync(app, capture, Check);
 
             int goods = 0, recipes = 0;

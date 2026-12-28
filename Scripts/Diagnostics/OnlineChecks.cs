@@ -163,7 +163,7 @@ internal static class OnlineChecks
 
             // The first player's character is made on the server.
             app.Menu!.ShowCreation();
-            app.Menu.SetDraft(Make("Firsty", "gfaydark", OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "melody" ? ClassId.Bard : ClassId.Warrior).Draft);
+            app.Menu.SetDraft(Make("Firsty", "gfaydark", OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") switch { "melody" => ClassId.Bard, "recovery" => ClassId.Cleric, _ => ClassId.Warrior }).Draft);
             await Until(() => app.SelectReady, "the set of the new character");
             Check(app.Menu.ConfirmDraftForTest(), "a new character is accepted");
             await Until(() => app.World?.Gameplay != null && !app.Entering, "the game");
@@ -444,6 +444,11 @@ internal static class OnlineChecks
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "rest")
             {
                 await OnlineRestChecks.Run(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until);
+                return failures == 0;
+            }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "recovery")
+            {
+                await RecoveryChecks.Online(app, () => OnlineClient.LogInAsync(app, new LoginForm("127.0.0.1", Port, "friend", Password, "", false)), () => File.ReadAllText(Path.Combine(files, "server.json")), Tell, Check, Until);
                 return failures == 0;
             }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "sitting")

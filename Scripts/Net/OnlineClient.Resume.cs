@@ -32,6 +32,7 @@ internal sealed partial class OnlineClient
             Send(Msg.Resume, w => w.Write(_key));
             ReadLogin(await answer);
             Unlocked?.Invoke(Expansion);
+            RecoveryChanged?.Invoke(Recovery);
         }
         catch
         {

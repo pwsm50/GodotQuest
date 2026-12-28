@@ -9,6 +9,16 @@
 - Server and players have to update together.
 - See [ask for a password](docs/hosting.md#ask-for-a-password).
 
+## Unreleased — Recovery that the host sets
+
+- The host sets how fast players get health and mana back, in and out of combat, from 100 to 10000 percent: on the settings page or with `recovery`. The private world has the same in "World Settings" on the first screen, which was "Expansions".
+- Mana comes back as fast standing as sitting. Sitting still brings health back faster.
+- A creature's area spell near another player no longer stops the game's fight for a moment.
+- Server and games have to be updated together. See [rest](docs/reference/combat-movement.md#rest).
+## Unreleased — EverQuest's health and mana
+
+- Your health and mana follow EverQuest's formulas. From level 50 on you have more of both: a level 50 warrior in medium gear goes from about 1,060 health to 1,920. New casters have much less mana and have to rest between fights. See [health and mana](docs/reference/balance.md#health-and-mana).
+
 ## Unreleased — Quests that could not be finished, and copies from recipes
 
 - 292 recipes gave several full items with charges where EverQuest gives one, such as ten ten-dose potions instead of one. They earned up to 3,600 platinum a combine.

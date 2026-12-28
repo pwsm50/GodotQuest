@@ -109,8 +109,9 @@ Type these in the server window:
 | `kick name` | Sends a player away |
 | `zones` | The zones in use |
 | `load` | How busy the server is: memory, the longest pause, and what took the time |
-| `settings` | Opens the page with the expansions, the server password and the rule for player killing |
+| `settings` | Opens the page with the expansions, the server password, how fast health and mana come back, and the rule for player killing |
 | `expansions kunark` | The same without the page. `expansions` alone shows what is open |
+| `recovery mana 300`, `recovery mana combat 200`, `recovery health rest 500` | How fast players get health or mana back, from 100 (EverQuest's pace) to 10000 percent: always, in combat only, or out of combat only. `recovery` alone shows the rates, `recovery normal` sets all to 100. The page has them too |
 | `debug name` | Gives an account, or whoever plays that character, the debug tools, or takes them back. `debug` alone lists who has them. Nobody else can use them on a server |
 | `killing off`, `killing choice` or `killing everyone` | Whom players can attack without a duel, see [player killing](reference/player-killing.md). The page has it too |
 | `killing teams race`, `killing teams deity`, `killing teams off` | Teams, off by default. The page has it too |
