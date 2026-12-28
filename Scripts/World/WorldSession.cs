@@ -390,6 +390,7 @@ public sealed partial class WorldSession
         }
         Player.Water = Water;
         Player.Regions = Regions;
+        Player.Ladders = Ladder.In(ZoneCode);
         WorldRoot.AddChild(Player);
         CameraRig.Follow(Player);
     }

@@ -43,6 +43,12 @@ public sealed class Remains
     internal Remains Bare() => new() {Id=Id,Name=Name,Model=Model,Height=Height,X=X,Y=Y,Z=Z,Yaw=Yaw,Held=Held,Skin=Skin,Head=Head,Kind=Kind,Worn=Worn,Face=Face};
 }
 
+/// <summary>All of one item that waits in the zone, whoever dropped it.</summary>
+/// <param name="Count">What the player may take now.</param>
+/// <param name="Held">What the raid leader has to assign first.</param>
+/// <param name="Bodies">The corpses that it lies on, and how many on each.</param>
+internal sealed record LootPile(string Id,int Count,int Held,List<(Remains Corpse,int Count)> Bodies);
+
 internal sealed class LootLedger(CharacterState character, CombatEngine combat, string zone)
 {
     internal List<Remains> Pending {get;private set;}=[];
@@ -59,31 +65,28 @@ internal sealed class LootLedger(CharacterState character, CombatEngine combat, 
     internal List<Remains> Free {get;private set;}=[];
     /// <summary>The player reaches for something on a free corpse. <see cref="Adopt"/> brings the answer.</summary>
     internal event Action<Remains>? Reached;
-    private readonly Dictionary<string,string> _wanted=[];
+    /// <summary>What the player wants from a free corpse, by its id. Without an item it is everything.</summary>
+    private readonly Dictionary<string,(string? Item,LootRule Rule,int Most)> _wanted=[];
 
     internal void SetFree(List<Remains> all) { Free=all; Changed?.Invoke(); }
 
-    /// <param name="drop">Null for everything.</param>
-    internal void Reach(Remains corpse,InventoryItem? drop)
+    private void Reach(Remains corpse,string? item=null,LootRule rule=LootRule.Loot,int most=int.MaxValue)
     {
-        if(!Free.Contains(corpse)) return;
-        if(drop!=null && character.Inventory.Refuses(drop.Id)) { Message?.Invoke(ItemDatabase.Get(drop.Id)!.AlreadyOwned); return; }
-        _wanted[corpse.Id]=drop?.Id??"";
+        _wanted[corpse.Id]=(item,rule,most);
         Reached?.Invoke(corpse);
     }
 
-    /// <summary>A free corpse is the player's now, and what they reached for goes into the bags.</summary>
+    /// <summary>A free corpse is the player's now, and what they reached for happens to it.</summary>
     internal void Adopt(Remains corpse)
     {
         Pending.Add(corpse);
         Created?.Invoke(corpse,true);
-        _wanted.Remove(corpse.Id,out string? item);
-        if(string.IsNullOrEmpty(item))
+        if(_wanted.Remove(corpse.Id,out var wish) && wish.Item!=null) Handle([corpse],wish.Item,wish.Rule,wish.Most);
+        else
         {
             TakeCorpse(corpse);
             TellNoRoom(corpse.Drops,"No room. Unclaimed loot stays here.");
         }
-        else if(corpse.Drops.Find(d=>d.Id==item) is {} drop) { Take(corpse,drop); return; }
         Changed?.Invoke();
     }
 
@@ -174,11 +177,89 @@ internal sealed class LootLedger(CharacterState character, CombatEngine combat, 
         Changed?.Invoke();
     }
 
+    /// <summary>Sets what happens to an item from now on, which includes all of it that waits in this zone.</summary>
     internal void SetRule(string id,LootRule rule)
     {
         if(rule==LootRule.Manual) Rules.Remove(id);
-        else Rules[id]=rule;
+        else
+        {
+            Rules[id]=rule;
+            HandleAll(id,rule,int.MaxValue);
+        }
         Changed?.Invoke();
+    }
+
+    /// <summary>The waiting loot by item, in the order in which it dropped.</summary>
+    internal List<LootPile> Piles()
+    {
+        var all=new Dictionary<string,LootPile>();
+        foreach(var corpse in Pending.Concat(Free))
+        {
+            bool held=NeedsLeader(corpse);
+            foreach(var drops in corpse.Drops.GroupBy(d=>d.Id))
+            {
+                int count=drops.Sum(d=>d.Count);
+                var pile=all.GetValueOrDefault(drops.Key) ?? new(drops.Key,0,0,[]);
+                pile.Bodies.Add((corpse,count));
+                all[drops.Key]=held ? pile with {Held=pile.Held+count} : pile with {Count=pile.Count+count};
+            }
+        }
+        return [.. all.Values];
+    }
+
+    /// <summary>Collects an item from every corpse that has it.</summary>
+    internal void Take(string id,int most=int.MaxValue)
+    {
+        HandleAll(id,LootRule.Loot,most);
+        Changed?.Invoke();
+    }
+
+    private void HandleAll(string id,LootRule rule,int most)
+    {
+        if(ItemDatabase.Get(id) is not {} item || rule==LootRule.Sell && AutoPrice(item)<=0) return;
+        var own=Pending.Where(c=>!NeedsLeader(c) && c.Drops.Any(d=>d.Id==id)).ToArray();
+        var free=Free.Where(c=>c.Drops.Any(d=>d.Id==id)).ToArray();
+        if(own.Length>0)
+        {
+            most-=Handle(own,id,rule,most);
+            // Whatever did not fit must not cost others their chance at a free corpse.
+            if(own.Any(c=>c.Drops.Any(d=>d.Id==id))) return;
+        }
+        else if(free.Length>0 && rule==LootRule.Loot && character.Inventory.Refuses(id)) { Message?.Invoke(item.AlreadyOwned); return; }
+        foreach(var corpse in free)
+        {
+            if(most<=0 || rule==LootRule.Loot && character.Inventory.Refuses(id)) return;
+            Reach(corpse,id,rule,most);
+            most-=corpse.Drops.Where(d=>d.Id==id).Sum(d=>d.Count);
+            // Only one of these can be owned, and the answer is still on its way.
+            if(rule==LootRule.Loot && item.IsLore) return;
+        }
+    }
+
+    /// <summary>Does the same with an item on several corpses, and tells it once. Returns how many it was done with.</summary>
+    private int Handle(Remains[] corpses,string id,LootRule rule,int most)
+    {
+        if(ItemDatabase.Get(id) is not {} item) return 0;
+        bool refused=rule==LootRule.Loot && character.Inventory.Refuses(id),full=false;
+        int done=0;
+        long paid=0;
+        foreach(var corpse in corpses)
+        {
+            foreach(var drop in corpse.Drops.Where(d=>d.Id==id).ToArray())
+            {
+                int wanted=Math.Min(drop.Count,most-done);
+                if(wanted<=0) break;
+                var (count,coins)=Move(corpse,drop,item,rule,wanted);
+                done+=count;
+                paid+=coins;
+                full|=count<wanted;
+            }
+            Finish(corpse);
+        }
+        Tell(item,rule,done,paid);
+        if(refused) Message?.Invoke(item.AlreadyOwned);
+        else if(full && rule==LootRule.Loot && !character.Inventory.Refuses(id)) Message?.Invoke("No room. The rest stays in the loot window.");
+        return done;
     }
 
     /// <summary>What auto-sell pays: half the value, so that a merchant pays more. Zero for what cannot be sold.</summary>
@@ -188,27 +269,36 @@ internal sealed class LootLedger(CharacterState character, CombatEngine combat, 
     private void Transfer(Remains corpse,InventoryItem drop,LootRule rule)
     {
         if(ItemDatabase.Get(drop.Id) is not {} item) return;
-        int count=drop.Count;
-        switch(rule)
+        if(rule==LootRule.Loot && character.Inventory.Refuses(drop.Id)) { Message?.Invoke(item.AlreadyOwned); return; }
+        var (count,paid)=Move(corpse,drop,item,rule,drop.Count);
+        Tell(item,rule,count,paid);
+    }
+
+    /// <summary>Takes up to that many off a corpse. Returns how many went, and what they were sold for.</summary>
+    private (int Count,long Paid) Move(Remains corpse,InventoryItem drop,ItemDef item,LootRule rule,int most)
+    {
+        int count=most;
+        long paid=0;
+        if(rule==LootRule.Loot) count-=character.Inventory.Gain(drop.Id,most);
+        else if(rule==LootRule.Sell)
         {
-            case LootRule.Loot:
-                if(character.Inventory.Refuses(drop.Id)) { Message?.Invoke(item.AlreadyOwned); return; }
-                drop.Count=character.Inventory.Gain(drop.Id,count);
-                if(drop.Count<count) Message?.Invoke($"You loot {item.Name} ×{count-drop.Count}.");
-                break;
-            case LootRule.Sell:
-                long value=AutoPrice(item,count);
-                if(value<=0 || value>int.MaxValue-combat.CoinsCopper) return;
-                combat.AddCoins((int)value);
-                Message?.Invoke($"Sold {item.Name} ×{count} for {Currency.Format((int)value)}.");
-                drop.Count=0;
-                break;
-            case LootRule.Destroy:
-                Message?.Invoke($"Destroyed {item.Name} ×{count}.");
-                drop.Count=0;
-                break;
+            paid=AutoPrice(item,most);
+            if(paid<=0 || paid>int.MaxValue-combat.CoinsCopper) return (0,0);
+            combat.AddCoins((int)paid);
         }
+        drop.Count-=count;
         if(drop.Count==0) corpse.Drops.Remove(drop);
+        return (count,paid);
+    }
+
+    private void Tell(ItemDef item,LootRule rule,int count,long paid)
+    {
+        if(count==0) return;
+        Message?.Invoke(rule switch {
+            LootRule.Sell=>$"Sold {item.Name} ×{count} for {Currency.Format((int)paid)}.",
+            LootRule.Destroy=>$"Destroyed {item.Name} ×{count}.",
+            _=>$"You loot {item.Name} ×{count}."
+        });
     }
 
     private void Finish(Remains corpse)
@@ -217,17 +307,11 @@ internal sealed class LootLedger(CharacterState character, CombatEngine combat, 
             { _assignable.Remove(corpse); _openRolls.Remove(corpse); Collected?.Invoke(corpse.Id); }
     }
 
-    internal void Take(Remains corpse,InventoryItem? drop)
+    /// <summary>Collects waiting coins. A free corpse is claimed whole.</summary>
+    internal void TakeAllCoins()
     {
-        if(Free.Contains(corpse)) { Reach(corpse,drop); return; }
-        if(!Pending.Contains(corpse) || NeedsLeader(corpse)) return;
-        if(drop==null) TakeCoins(corpse);
-        else if(corpse.Drops.Contains(drop))
-        {
-            Transfer(corpse,drop,LootRule.Loot);
-            if(drop.Count>0) TellNoRoom([drop],"No room. The item remains in the loot window.");
-        }
-        Finish(corpse);
+        foreach(var corpse in Pending.Where(c=>c.Copper>0 && !NeedsLeader(c)).ToArray()) { TakeCoins(corpse); Finish(corpse); }
+        foreach(var corpse in Free.Where(c=>c.Copper>0).ToArray()) Reach(corpse);
         Changed?.Invoke();
     }
 
@@ -237,18 +321,35 @@ internal sealed class LootLedger(CharacterState character, CombatEngine combat, 
         if(left.Any(d=>!character.Inventory.Refuses(d.Id))) Message?.Invoke(text);
     }
 
-    /// <summary>Collects a drop into the slot it was dragged to.</summary>
-    internal bool TakeTo(Remains corpse,InventoryItem drop,InventoryItem bag,int slot)
+    /// <summary>Collects an item into the slot it was dragged to, as many as go in there.</summary>
+    /// <param name="most">Zero for all.</param>
+    internal bool TakeTo(string id,InventoryItem bag,int slot,int most=0)
     {
-        if(Free.Contains(corpse)) { Reach(corpse,drop); return false; }
-        if(!Pending.Contains(corpse) || NeedsLeader(corpse) || !corpse.Drops.Contains(drop)) return false;
-        if(character.Inventory.Refuses(drop.Id)) { Message?.Invoke(ItemDatabase.Get(drop.Id)!.AlreadyOwned); return false; }
-        int left=character.Inventory.GainAt(bag,slot,drop.Id,drop.Count);
-        if(left==drop.Count) return false;
-        Message?.Invoke($"You loot {ItemDatabase.Get(drop.Id)?.Name} ×{drop.Count-left}.");
-        drop.Count=left;
-        if(left==0) corpse.Drops.Remove(drop);
-        Finish(corpse);
+        if(ItemDatabase.Get(id) is not {} item) return false;
+        if(most<=0) most=int.MaxValue;
+        if(character.Inventory.Refuses(id)) { Message?.Invoke(item.AlreadyOwned); return false; }
+        int done=0;
+        var own=Pending.Where(c=>!NeedsLeader(c) && c.Drops.Any(d=>d.Id==id)).ToArray();
+        foreach(var corpse in own)
+        {
+            bool full=false;
+            foreach(var drop in corpse.Drops.Where(d=>d.Id==id).ToArray())
+            {
+                int wanted=Math.Min(drop.Count,most-done);
+                int count=wanted-character.Inventory.GainAt(bag,slot,id,wanted);
+                done+=count;
+                drop.Count-=count;
+                if(drop.Count==0) corpse.Drops.Remove(drop);
+                full=count<wanted || done==most;
+                if(full) break;
+            }
+            Finish(corpse);
+            if(full) break;
+        }
+        // The server answers later, so this one goes wherever there is room.
+        if(own.Length==0 && Free.Find(c=>c.Drops.Any(d=>d.Id==id)) is {} free) Reach(free,id,most:most);
+        if(done==0) return false;
+        Tell(item,LootRule.Loot,done,0);
         Changed?.Invoke();
         return true;
     }
@@ -272,7 +373,7 @@ internal sealed class LootLedger(CharacterState character, CombatEngine combat, 
     {
         foreach(var corpse in Pending.ToArray())
             if(!NeedsLeader(corpse)) TakeCorpse(corpse);
-        foreach(var corpse in Free.ToArray()) Reach(corpse,null);
+        foreach(var corpse in Free.ToArray()) Reach(corpse);
         TellNoRoom(Pending.Where(c=>!NeedsLeader(c)).SelectMany(c=>c.Drops),"No room. Unclaimed loot stays here.");
         Changed?.Invoke();
     }

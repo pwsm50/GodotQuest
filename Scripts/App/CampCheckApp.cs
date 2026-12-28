@@ -1093,6 +1093,13 @@ public abstract partial class CampCheckApp : Node3D
                     catch (Exception e) { GD.Print("LAVA failed "+e); Leave(1); }
                     return;
                 }
+                if (feel=="loot")
+                {
+                    int wrongs=0;
+                    try { await LootWindowChecks.Run(feelGame,_session,(ok,what)=>{ GD.Print($"LOOT {(ok ? "ok  " : "FAIL")} {what}"); if(!ok) wrongs++; },name=>DisplayServer.GetName()=="headless" ? Task.CompletedTask : CaptureAsync(name,.3)); Leave(wrongs==0 ? 0 : 1); }
+                    catch (Exception e) { GD.Print("LOOT failed "+e); Leave(1); }
+                    return;
+                }
                 if (feel=="kill")
                 {
                     try { Leave(await KillChecks.Run(feelGame,_session,DisplayServer.GetName()=="headless" ? null : CaptureAsync) ? 0 : 1); }
@@ -1151,6 +1158,23 @@ public abstract partial class CampCheckApp : Node3D
                     await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
                 }
                 Leave(level ? 0 : 1);
+                return;
+            }
+            string ladders = OS.GetEnvironment("CAMP_CHECK_LADDERS");
+            if (ladders != "")
+            {
+                CharacterSave.TestFolder ??= Path.Combine(Path.GetTempPath(), "camp-check-ladders", Guid.NewGuid().ToString("N"));
+                bool climbed = true;
+                foreach (string code in ladders.Split(','))
+                {
+                    await StartWorldAsync(opts,false,CreateDefaultDraft(race: Enum.TryParse(OS.GetEnvironment("CAMP_CHECK_LADDERS_RACE"),out RaceId climber) ? climber : RaceId.WoodElf),code,null,"Ladder checks");
+                    if (_session?.Gameplay == null || _session.ZoneCode != code) { GD.Print($"LADDER FAIL {code} did not load"); Leave(1); return; }
+                    climbed &= await LadderChecks.Run(this,_session,DisplayServer.GetName() == "headless" ? null : CaptureAsync);
+                    _session.DisposeWorld();
+                    _session = null;
+                    await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
+                }
+                Leave(climbed ? 0 : 1);
                 return;
             }
             if (OS.GetEnvironment("CAMP_CHECK_COMBAT_ONLY") == "1")
