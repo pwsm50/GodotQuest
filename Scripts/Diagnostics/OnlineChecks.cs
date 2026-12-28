@@ -250,6 +250,11 @@ internal static class OnlineChecks
                 await SharedQuests(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until, Wait, Tell);
                 return failures == 0;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "rescues")
+            {
+                await Rescues(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until, Wait, Picture);
+                return failures == 0;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "casts")
             {
                 await CastEffectChecks.Online(app, friend, Check, Until, Wait, Picture);
@@ -1125,6 +1130,7 @@ internal static class OnlineChecks
             }
         };
         var gallin = game.Content.Npcs.First(n => n.IsAlive && n.Name.Contains("Gallin"));
+        var start = app.World.Player!.GlobalPosition;
         app.World.Player!.TeleportTo(new Vector3(gallin.WorldX + 2, gallin.WorldY + .1f, gallin.WorldZ));
         walk(new Vector3(gallin.WorldX - 2, gallin.WorldY, gallin.WorldZ));
         await Wait(.5);
@@ -1200,6 +1206,10 @@ internal static class OnlineChecks
         Tell("expansions classic");
         await Until(() => game.FarThings.Count == 0, "the things of the closed expansion to go", 40);
         Check(true, "they go when it is closed again");
+        // The things may lie where a made-up zone has no floor.
+        app.World.Player.TeleportTo(start);
+        walk(start + new Vector3(2, 0, 0));
+        await Wait(.5);
     }
 
     /// <summary>A script brings a creature, and both players see it.</summary>
