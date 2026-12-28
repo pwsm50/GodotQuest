@@ -88,10 +88,10 @@ internal sealed class Earnings
                     case Deed.Give: Item(now, DroppedItems.FindId(r.ReadInt32()), Math.Max(1, r.ReadInt32())); break;
                     case Deed.Found: Item(now, DroppedItems.FindId(r.ReadInt32())); break;
                     case Deed.Copper: Coins(now, r.ReadInt32()); break;
-                    case Deed.Experience: Xp(now, r.ReadInt32()); break;
+                    case Deed.Experience: Xp(now, Experience.Paced(who?.Level ?? 1, r.ReadInt32())); break;
                     case Deed.ExperiencePercent:
                         int percent = r.ReadInt32(), level = r.ReadInt32();
-                        if (who != null) Xp(now, ClassicLeveling.XpForLevel(who.Race, who.Class, Math.Clamp(level, 1, who.Level + 1)) * percent / 100);
+                        if (who != null) Xp(now, Experience.Paced(who.Level, ClassicLeveling.XpForLevel(who.Race, who.Class, Math.Clamp(level, 1, who.Level + 1)) * percent / 100));
                         break;
                 }
                 break;
@@ -232,7 +232,7 @@ internal static class SaveAudit
         foreach (string id in save.Completed.Except(old.Completed))
             if (rewards(id) is { } quest)
             {
-                earned.Xp(now, quest.XpReward);
+                earned.Xp(now, Experience.Paced(old.Level, quest.XpReward));
                 earned.Coins(now, quest.CoinRewardCopper);
                 foreach (string item in quest.ItemRewards) earned.Item(now, item);
             }

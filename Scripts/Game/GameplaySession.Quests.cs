@@ -941,13 +941,14 @@ public partial class GameplaySession
             _game.Combat.AddCoins(copper);
             _game.Say(ChatKind.Loot, $"You receive {Currency.Format(copper)}.");
         }
-        /// <summary>EverQuest limits one reward to a quarter of a level.</summary>
+        /// <summary>EverQuest limits one reward to a quarter of a level, before the faster pace of the first levels.</summary>
         public override void AddExperience(int xp) => Learn(Math.Min(xp, LevelXp(Player.Level) / 4));
         public override void AddExperiencePercent(int percent, int level) => Learn(LevelXp(Math.Clamp(level, 1, Player.Level)) * percent / 100);
         private long LevelXp(int level) => ClassicLeveling.XpForLevel(Player.Race, Player.Class, level);
         private void Learn(long xp)
         {
             if (xp <= 0) return;
+            xp = Experience.Paced(Player.Level, xp);
             _game.Say(ChatKind.Quest, $"You gain {Player.AddExperience(xp):N0} experience.");
         }
         public override void HurtPlayer(int damage) { if (damage > 0 && Player.IsAlive) Player.SetHp(Math.Max(1, Player.Hp - damage)); }

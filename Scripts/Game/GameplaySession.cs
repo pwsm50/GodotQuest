@@ -648,7 +648,7 @@ public partial class GameplaySession : Node
     private void OnQuestCompleted(QuestDef quest, QuestReward reward)
     {
         Character.CompleteQuest(quest.Id);
-        if (reward.Xp > 0) Character.AddExperience(reward.Xp);
+        if (reward.Xp > 0) Character.AddExperience(Experience.Paced(Character.Level, reward.Xp));
         if (reward.CoinCopper > 0) Combat.AddCoins(reward.CoinCopper);
         var itemNames = new List<string>();
         foreach (string id in reward.ItemIds)

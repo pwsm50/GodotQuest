@@ -1,6 +1,6 @@
 # Experience and death
 
-Paul's decisions (2026-12-27): leveling is as fast as on Project 1999, and death is the full classic one, except that it costs experience debt instead of experience. Nobody loses a level.
+Paul's decisions (2026-12-27): leveling is as fast as on Project 1999 from level 21 on, and death is the full classic one, except that it costs experience debt instead of experience. Nobody loses a level.
 
 Code: `Combat/Experience.cs` (what a kill gives), `CharacterState` (debt), `Items/PlayerCorpse.cs` (corpses as plain data), `GameplaySession.Death.cs` (dying, looting, coming back), `Abilities.cs` (Bind Affinity and the resurrections).
 
@@ -11,6 +11,21 @@ mob level² x zone modifier, then:
 - Green creatures give nothing, light blue ones half. The consider colors now follow Project 1999's table too.
 - In a group, 2% more per extra member, then divided by the members who share.
 - One kill gives at most 11% of a level.
+- At levels 1 to 20 everything above is then raised, see below.
+
+### The first 20 levels
+
+Paul's choice (2026-12-28): the start goes faster than on Project 1999.
+
+| Your level | Time a level takes | Experience earned |
+| --- | --- | --- |
+| 1 to 10 | half | twice as much, at most 22% of a level for a kill |
+| 11 to 20 | a quarter less | a third more, at most 14.7% of a level for a kill |
+| 21 and up | the same as Project 1999 | the usual |
+
+It counts for kills and quests, alone and in a group, where each member's own level decides. What a level needs is unchanged, so saved characters keep their level and progress. A debt from dying is worked off faster too, in the same proportion.
+
+Online, each player's game works out its own experience, and the server uses the same table (`Experience.Pace`) to check what a player can have learned. The protocol version went up to 64 for that, so that a game and a server with different tables do not meet: the older server would take the faster progress for cheating.
 
 | Modifier | Zones |
 | ---: | --- |
@@ -22,7 +37,7 @@ mob level² x zone modifier, then:
 | 80 to 86 | Hate 86, Cazic-Thule 85, Fear and Sky 83, Lower Guk, Highpass and Nagafen's Lair 80 |
 | 75 | Everywhere else |
 
-A character alone needs about 38 kills of their own level for level 20 in an outdoor zone, and 100 for level 40.
+A character alone needs about 19 kills of their own level for level 10 in an outdoor zone, 29 for level 20, and 100 for level 40.
 
 ## Unconscious
 

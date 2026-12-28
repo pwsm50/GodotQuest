@@ -118,7 +118,7 @@ Zones, travel, races, levels, spells, recipes, merchants, creatures, loot and qu
 
 Made on 2026-12-27.
 
-1. **Experience speed** matches Project 1999.
+1. **Experience speed** matches Project 1999 from level 21 on. Levels 1 to 10 take half the time, 11 to 20 a quarter less (2026-12-28).
 2. **Death** leaves your items on the corpse. Instead of losing experience, the next 10% of a level is earned at half the rate.
 3. **Spells** have no gem limit. Any learned spell can go on a hotbar.
 4. **Online play** is part of v1. Its main parts are built.

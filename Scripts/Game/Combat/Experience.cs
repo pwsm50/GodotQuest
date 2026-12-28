@@ -6,7 +6,7 @@ namespace CampCheck.Game.Combat;
 
 public enum ConColor { Green, LightBlue, Blue, White, Yellow, Red }
 
-/// <summary>What a kill teaches, by the rules of Project 1999. Sources and guesses: docs/reference/experience-and-death.md.</summary>
+/// <summary>What a kill teaches, by the rules of Project 1999, except that the first 20 levels go faster (<see cref="Pace"/>). Sources and guesses: docs/reference/experience-and-death.md.</summary>
 public static class Experience
 {
     public const int UsualZone = 75;
@@ -25,7 +25,7 @@ public static class Experience
     };
 
     private const int UnlistedZone = 100;
-    /// <summary>No single kill gives more of a level than this.</summary>
+    /// <summary>No single kill gives more of a level than this, times <see cref="Pace"/>.</summary>
     private const decimal MostOfALevel = .11m;
     private const int BonusPerFriend = 2, LargestGroup = 6;
 
@@ -61,6 +61,16 @@ public static class Experience
         "neriaka", "neriakb", "neriakc", "freportn", "grobb", "rivervale", "qrg", "felwithea", "akanon", "erudnext",
     };
 
+    /// <summary>
+    /// Paul's choice: levels 1 to 10 take half the time of Project 1999, 11 to 20 a quarter less, and from 21 on it is the same.
+    /// It raises what is earned and not what a level needs, so the experience in a save keeps its meaning.
+    /// Kills, quests and the server's count of what a player can have learned all use it.
+    /// </summary>
+    public static decimal Pace(int level) => level <= 10 ? 2m : level <= 20 ? 4m / 3m : 1m;
+
+    /// <summary>What a reward is worth at this level.</summary>
+    public static long Paced(int level, long xp) => (long)decimal.Round(xp * Pace(level));
+
     public static int ZoneModifier(string zone)
         => Zones.TryGetValue(zone, out int known) ? known : Unlisted.Contains(zone) ? UnlistedZone : UsualZone;
 
@@ -81,9 +91,9 @@ public static class Experience
         decimal share = Con(learner.Level, mobLevel) switch { ConColor.Green => 0m, ConColor.LightBlue => .5m, _ => 1m };
         if (share == 0m) return 0;
         int level = Math.Max(1, mobLevel), among = Math.Max(1, sharing);
-        decimal xp = (decimal)level * level * zoneModifier * share;
+        decimal pace = Pace(learner.Level), xp = (decimal)level * level * zoneModifier * share * pace;
         xp *= 1m + (Math.Min(among, LargestGroup) - 1) * BonusPerFriend / 100m;
         xp /= among;
-        return (int)Math.Max(1m, Math.Min(xp, learner.ExperienceSpanForLevel * MostOfALevel));
+        return (int)Math.Max(1m, decimal.Round(Math.Min(xp, learner.ExperienceSpanForLevel * MostOfALevel * pace), 6));
     }
 }
