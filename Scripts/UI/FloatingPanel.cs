@@ -9,7 +9,7 @@ internal sealed class FloatingPanel
 {
     /// <summary>A folder of its own for the check of the layouts, which reads and writes the files that the others leave alone.</summary>
     internal static string? TestFolder;
-    internal static string FileName => (TestFolder ?? "user:/")+"/floating-panels.cfg";
+    internal static string FileName => Path.Combine(TestFolder ?? UserFolder.Root,"floating-panels.cfg");
     internal static bool InTest => TestFolder==null && OS.GetCmdlineUserArgs().Any(a=>a is "--visual-test" or "--self-test");
     private readonly Control _panel, _root;
     private readonly string _key;

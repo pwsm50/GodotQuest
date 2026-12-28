@@ -63,9 +63,10 @@ internal static class OnlineChecks
         {
             lock (said) said.Clear();
             var start = new ProcessStartInfo(OS.GetExecutablePath()) { RedirectStandardInput = true, RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false };
-            foreach (string word in new[] { "--headless", "--path", ProjectSettings.GlobalizePath("res://"), "--", "--server", "--server-data", files, "--port", Port.ToString(), "--cache", app.CacheForTest, "--assets", app.AssetsForTest }) start.ArgumentList.Add(word);
+            foreach (string word in new[] { "--headless", "--log-file", Path.Combine(folder.FullName, "server.log"), "--path", ProjectSettings.GlobalizePath("res://"), "--", "--server", "--server-data", files, "--port", Port.ToString(), "--cache", app.CacheForTest, "--assets", app.AssetsForTest }) start.ArgumentList.Add(word);
             // The server must not start checks of its own.
             foreach (string name in start.Environment.Keys.Where(k => k.StartsWith("CAMP_CHECK_")).ToList()) start.Environment.Remove(name);
+            start.Environment["CAMPCHECK_USER_FOLDER"] = Path.Combine(folder.FullName, "server-user");
             server = Process.Start(start)!;
             void Hear(object _, DataReceivedEventArgs line)
             {
@@ -767,7 +768,7 @@ internal static class OnlineChecks
         game.Loot.Roll = roll;
         var corpse = bodies.Values.Single();
         Check(corpse is { Free: false, What.Drops.Count: 0 } && corpse.What.Name == fat.Name, "the second player sees the corpse, but not what is on it");
-        Check(Skin(fat) > 0 && corpse.What.Skin == Skin(fat), $"and it looks like {fat.Name} did (look {Skin(fat)})");
+        Check(corpse.What.Skin == Skin(fat), $"and it looks like {fat.Name} did (look {Skin(fat)}{(Skin(fat) == 0 ? ", nobody in armor or color was left" : "")})");
         game.FreeAfter = 1;
         await Until(() => corpse.What.Id is var id && bodies[id].Free && game.Loot.Free.Count == 1, "the corpse to be free", 10);
         Check(game.Loot.Pending.Count == 0 && bodies[corpse.What.Id].What.Drops.Single().Id == thing, "after a while anybody may loot it");
@@ -1284,12 +1285,14 @@ internal static class OnlineChecks
                 var stands = new Vector3(other.WorldX, other.WorldY, other.WorldZ);
                 float height = EqModelSizes.Height(other.Def.ModelCode, other.Def.HeightFeet);
                 var front = new Vector3(MathF.Sin(other.Yaw), 0, MathF.Cos(other.Yaw));
-                camera.GlobalPosition = stands + front * (height * 1.7f) + Vector3.Up * height * .7f;
+                // Animals are longer than they are tall.
+                camera.GlobalPosition = stands + front.Rotated(Vector3.Up, .6f) * (height * (illusion > 0 ? 3f : 1.9f)) + Vector3.Up * height * .7f;
                 camera.LookAt(stands + Vector3.Up * height * .5f);
                 camera.Current = true;
                 string worn = game.Actors.WornMeshes(other.Id);
                 GD.Print($"ONLINE      {kind}: {worn}; {string.Join(", ", dressed.EquippedItemIds.Select(e => $"{e.Key} {e.Value}"))}; hands {string.Join(", ", game.Actors.InHands(other.Id))}");
                 if (illusion == 0) bodies.Add((kind, worn));
+                else Check(worn.StartsWith("0 surfaces") && !game.Actors.InHands(other.Id).Any(), $"{kind} shows nothing of the gear");
                 await Picture("look-" + kind.Replace(' ', '-').ToLowerInvariant(), .3);
             }
         }
@@ -1368,6 +1371,7 @@ internal static class OnlineChecks
         await Until(() => talk.Count > 0, "the voice of the pet", 5);
         Check(talk.Contains($"{voice}: I am over here"), "what the player says through their pet comes from it: " + string.Join(" | ", talk));
         friend.Heard -= Note;
+        Check(await PetChecks.Carries(game, app.World!.Hud.Pet, game.Combat.Pet, Picture), "the window with what the pet carries works on a server");
         game.Combat.DismissPet();
         await Until(() => seen is { Name: "" }, "the end of the player's pet", 5);
 

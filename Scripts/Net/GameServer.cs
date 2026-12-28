@@ -737,7 +737,7 @@ internal sealed partial class GameServer : Node
     /// <summary>The first start of the program as a server.</summary>
     internal static GameServer? Start(Node host, CmdLineOptions opts, Action<int> leave)
     {
-        string folder = opts.ServerData ?? ProjectSettings.GlobalizePath("user://server");
+        string folder = opts.ServerData ?? CampCheck.Game.UserFolder.File("server");
         try
         {
             Directory.CreateDirectory(folder);

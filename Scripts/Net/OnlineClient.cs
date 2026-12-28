@@ -19,7 +19,7 @@ internal sealed class KnownServer
 
     internal string Where => Port == Wire.DefaultPort ? Address : $"{Address}:{Port}";
 
-    internal static string Folder => CharacterSave.TestFolder ?? ProjectSettings.GlobalizePath("user://");
+    internal static string Folder => CharacterSave.TestFolder ?? UserFolder.Root;
 
     internal static List<KnownServer> Read()
     {

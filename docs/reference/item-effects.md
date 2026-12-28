@@ -62,7 +62,7 @@ Code: `Scripts/UI/ActionBarUI.Items.cs`.
 
 - Rain spells hit once instead of three times.
 - See Invisible only shows as a buff, because the game has no invisible creatures.
-- The tree illusion uses the treant, because trees are not creature models. An illusion whose model is missing keeps the old body. Skeletons and elementals show no armor.
+- The tree illusion uses the treant, because trees are not creature models. An illusion whose model is missing keeps the old body. Wolves, bears, werewolves, frogloks, imps, scarecrows, spectres, elementals and trees show nothing of the gear. Skeletons show their weapons.
 
 ## Checks
 

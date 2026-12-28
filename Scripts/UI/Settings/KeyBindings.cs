@@ -8,7 +8,7 @@ public enum GameAction
     MoveForward, MoveBack, TurnLeft, TurnRight, StrafeLeft, StrafeRight, StrafeHold, Jump, Walk, Sit, Crouch, FirstPerson,
     NextTarget, TargetSelf, Attack, Talk, UseDoor,
     Slot1, Slot2, Slot3, Slot4, Slot5, Slot6, Slot7, Slot8, Slot9, Slot10, Slot11, Slot12, PreviousHotbar, NextHotbar,
-    CharacterSheet, SpellBook, Journal, WorldMap, Crafting, EditInterface, DebugWindow, Chat, ChatCommand, Advancement, Guild, Autorun, Friends,
+    CharacterSheet, SpellBook, Journal, WorldMap, Crafting, EditInterface, DebugWindow, Chat, ChatCommand, Advancement, Guild, Autorun, Friends, PetInventory,
 }
 
 /// <summary>One key or extra mouse button, with the modifiers that have to be held.</summary>
@@ -123,6 +123,7 @@ public static class KeyBindings
         new(GameAction.Advancement, "Windows", "Alternate advancement", K(Key.N)),
         new(GameAction.Guild, "Windows", "Guild", K(Key.G)),
         new(GameAction.Friends, "Windows", "Friends and ignored players", K(Key.O)),
+        new(GameAction.PetInventory, "Windows", "What your pet carries", K(Key.P)),
         new(GameAction.WorldMap, "Windows", "World map", K(Key.M)),
         new(GameAction.Crafting, "Windows", "Crafting", K(Key.C), Alone: true),
         new(GameAction.Chat, "Windows", "Type in the chat", K(Key.Enter), Alone: true),

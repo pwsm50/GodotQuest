@@ -186,7 +186,7 @@ public partial class GameplaySession : Node
         SpellBook = new SpellBookUI(Character);
         UiEdit = new UiEditController();
         Escape.DiagnosticsReportProvider = BuildDiagnosticsReport;
-        _logs = new ChatLog(ProjectSettings.GlobalizePath("user://logs"));
+        _logs = new ChatLog(UserFolder.File("logs"));
         Chat = new ChatUI();
         MacroEditor = new MacroWindow(Macros, Character);
         Loot = new LootLedger(Character,Combat,Content.Zone.ZoneCode);
@@ -308,6 +308,8 @@ public partial class GameplaySession : Node
         RegisterEditablePanels();
         _world.Hud.EnableWindowHandles();
         _world.Hud.Cast.Bind(Combat, () => UiEdit.IsEditing);
+        AddChild(PetItems = new UI.PetInventoryWindow(Sheet, () => Combat.Pet, GiveToPet));
+        _world.Hud.Pet.ItemsAsked += PetItems.Toggle;
         _world.Hud.Pet.Ordered += order => Combat.OrderPet(order);
         _world.Hud.PetPicked += () => { if (Combat.Pet is { } pet && BodyOf(pet) is { } body) SelectTarget(body); };
         _world.Hud.ExtendedTargetSelected += id =>
@@ -761,6 +763,7 @@ public partial class GameplaySession : Node
             case GameAction.Advancement: Alternate.Toggle(); return true;
             case GameAction.Guild: GuildPanel.Toggle(); return true;
             case GameAction.Friends: FriendPanel.Toggle(); return true;
+            case GameAction.PetInventory: PetItems.Toggle(); return true;
         }
         if (!CanUseWorldInput()) return false;
         switch (action)
@@ -1038,6 +1041,7 @@ public partial class GameplaySession : Node
                 (Alternate.Visible,Alternate.Layer,Alternate.Close),
                 (GuildPanel.Visible,GuildPanel.Layer,GuildPanel.Close),
                 (FriendPanel.Visible,FriendPanel.Layer,FriendPanel.Close),
+                (PetItems.Visible,PetItems.Layer,PetItems.Hide),
                 (InspectPanel.Visible,InspectPanel.Layer,InspectPanel.Hide),
                 (Reading.Visible,Reading.Layer,Reading.Hide),
                 (Trading?.Visible==true,25,LeaveTrade),

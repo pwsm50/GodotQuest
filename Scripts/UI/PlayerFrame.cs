@@ -7,7 +7,7 @@ namespace CampCheck.UI;
 
 internal partial class PlayerFrame : PanelContainer
 {
-    private const string FileName = "user://player-frame.cfg";
+    private static string FileName => CampCheck.Game.UserFolder.File("player-frame.cfg");
     private const int BarHeight = 18, BarStep = 21, FirstBar = 40, PortraitSize = 92;
     private readonly Control _body, _dismiss;
     private readonly Panel _menu;
