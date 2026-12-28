@@ -1,5 +1,10 @@
 # EverQuest changelog
 
+## Unreleased — See what a new level brings
+
+- A new level shows near the top of the screen how your health, mana and other stats grew, and which abilities, skills, spells and songs are new. Point at one for its description.
+- It fades after 5 seconds, but stays while the pointer is on it. A click closes it at once. Drag it anywhere you like.
+
 ## Unreleased — A better looking world, with graphics presets
 
 - Bloom, sun rays, contact shading, bounced light, light in the air around fires, water that mirrors the shore, richer colors, smoother edges and farther sun shadows. Each can be turned off in Escape, Settings, Graphics.

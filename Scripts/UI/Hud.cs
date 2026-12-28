@@ -50,6 +50,7 @@ public partial class Hud : CanvasLayer
     internal PetWindow Pet { get; private set; } = null!;
     internal ExperienceWindow Experience { get; private set; } = null!;
     internal CastBar Cast { get; private set; } = null!;
+    internal LevelUpOverlay LevelUp { get; private set; } = null!;
     private PlayerFrame _target = null!, _targetOfTarget = null!;
     private ExtendedTargets _extended = null!;
     private EffectStrip _buffs = null!, _debuffs = null!;
@@ -261,6 +262,10 @@ public partial class Hud : CanvasLayer
         _root.AddChild(Cast);
         // Clear of the songs, and of player and target frames next to each other.
         UiKit.Place(Cast,Control.LayoutPreset.CenterBottom,-CastBar.Wide/2,-450-CastBar.High,CastBar.Wide/2,-450);
+        LevelUp=new LevelUpOverlay();
+        _root.AddChild(LevelUp);
+        // Below the compass.
+        UiKit.Place(LevelUp,Control.LayoutPreset.CenterTop,-LevelUpOverlay.Wide/2,130,LevelUpOverlay.Wide/2,230);
     }
 
     private void BuildWorldMapOverlay()
@@ -331,6 +336,7 @@ public partial class Hud : CanvasLayer
             list.Add(("hud_pet","Pet",Pet));
             list.Add(("hud_experience","Experience",Experience));
             list.Add(("hud_cast","Cast Bar",Cast));
+            list.Add(("hud_levelup","Level Up",LevelUp));
         }
         return list;
     }
@@ -348,6 +354,7 @@ public partial class Hud : CanvasLayer
         FloatingPanel.AttachHud(_minimap,"minimap",.8f,_minimap.Grip,_=>_minimap.PickPointed());
         Experience.EnableHandles();
         Cast.EnableHandles();
+        LevelUp.EnableHandles();
         if (_compass != null) FloatingPanel.AttachHud(_compass,"compass",.8f);
         FloatingPanel.AttachHud(_perfPanel,"fps",.87f);
     }
