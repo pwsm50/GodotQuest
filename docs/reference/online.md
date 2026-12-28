@@ -6,7 +6,7 @@ Doors, levers and lifts, the time of day and the weather are the same for everyo
 
 Everyone sees corpses with something on them, and the corpses of players. A creature's corpse whose loot is not free disappears for the others when its owner leaves the zone, and comes back with them. A player's corpse stays until the server stops, and comes back when its owner is online again.
 
-Pets of other players walk beside their owner and go for whatever they fight. Only your own pet has no body yet.
+Everyone sees the [pets](pets.md) of all players walk and fight.
 
 ## Fighting together
 
@@ -129,13 +129,14 @@ A player's computer keeps `online.json` (addresses, account names and certificat
 - The server list greets each known server (`OnlineClient.AskAsync`) without logging in. `Msg.Welcome` has the count.
 - `GameServer.Parties.cs` keeps groups, raids and invitations, one roster for each raid and one for all other groups, with the same `PartyRoster` the game uses for test players. `GameplaySession.FarParties.cs` shows them in a game: `PartyRoster.Far` sends every change to the server, and `Mirror` takes over the answer.
 - A spell on another player goes to their game (`IFarAid`), which works out what it does with its own `LandOnPlayer`.
-- `GameplaySession.FarPets.cs` shows the pets of others. A pet has no place of its own yet, so its owner's game only says what it is, how it is and whom it fights (`Msg.Pet`), and every other game works out where it walks.
+- `GameplaySession.FarPets.cs` shows the pets of others. Their owner's game says what they are and where they walk. See [pets](pets.md#online).
 - A test player is played by its keeper's game (`GameplaySession.FarBots.cs`) and has an id of its own on the server, out of the same numbers as the players (`GameServer.Bots.cs`). What it does goes to the server as `Msg.BotAct`: its id, then a message as a player would send it. The server takes that only from its keeper, and only the kinds listed in `Act`. The keeper's connection gets every message meant for it. `PlayerLook.Keeper` tells everyone whose it is.
 - `GameServer.Guilds.cs` and `Guilds.cs` keep the guilds. Every wish goes through `HandleGuild`, which checks the rank of who asks. The buttons that `GuildWindow` hides are only a courtesy. A new permission is a new bit in `GuildMay`, a line in `GuildWindow.Permissions` and a check on the server. A game with the window open (`GuildAct.Watch`) gets the whole `GuildView` after each change, without officer notes if its rank may not read them. The server writes guild and rank into the `PlayerLook` that others get, whatever a game claims. `WornGear` in the same message is what somebody wears and holds.
 - In a duel the foe is a `CombatMob` with `IsDuelist`, outside the list of the zone's creatures (`GameplaySession.MobAt`). Each game rolls its own player's blows and spells against the armor and resists that the other's game sends (`Msg.DuelState`), and sends the result (`Msg.DuelBlow`). The other's game applies it to its own player. `GameServer.Duels.cs` pairs the two and passes this on only while a duel runs.
 - Stealing, evading and disarming: see [class skills](class-skills.md).
 - An offered item lies in `Inventory.Offer`, which is saved with the character and given back when it loads. `GameServer.Trades.cs` only passes offers on. It counts their changes, so that nobody accepts an offer they have not seen.
 - `GameServer.Graves.cs` knows where every player's corpses lie, from what their games tell it. What is on them never leaves the owner's game. A corpse that its owner is called to keeps the spell (`PlayerCorpse.CalledWith`) until they arrive in its zone.
+- `SharedZone.Shops.cs` keeps the [shelves of merchants](merchants.md#shelves), which everyone in a zone shares.
 - `GameServer.Bank.cs` answers a game that opens the [bank](bank.md) with the places that the account's characters share.
 - `DoorBook.cs` knows which doors are open. The private world and the server use the same class. Online, a game asks the server to move a door and shows what it answers.
 - `ServerFiles.cs` gathers the zone files (`--server-files <folder>`).

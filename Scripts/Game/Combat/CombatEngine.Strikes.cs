@@ -57,7 +57,7 @@ public sealed partial class CombatEngine
         if (target is { IsAttackable: false }) return $"You cannot attack {target.Name}.";
         // Slam comes with the body, not with training.
         if (ability.Name == "Slam") return null;
-        if (_player.GetSkill(ability.SkillId) <= 0 && !_player.AllAbilities) return $"You do not know how to use {ability.Name} yet.";
+        if (!_player.KnowsSkill(ability.SkillId) && !_player.AllAbilities) return $"You do not know how to use {ability.Name} yet.";
         if (ability.Name == "Backstab" && !StabsWith(_player.GetEquippedItem(EquipSlot.MainHand))) return "You need a piercing weapon in your main hand to backstab.";
         return ability.Name == "Bash" && !Slams(_player.Race) && !BashesWithShield && !BashesWithTwoHands ? "You need a shield to bash." : null;
     }
@@ -103,7 +103,7 @@ public sealed partial class CombatEngine
     {
         int skill = _player.GetSkill(skillId);
         int strength = StrikeDamage(name, skill), least = 1;
-        bool trained = skill > 0 && name != "Slam";
+        bool trained = _player.KnowsSkill(skillId) && name != "Slam";
         if (name == "Bash" && BashesWithShield)
             strength = Math.Min(strength + _player.Scaled(_player.GetEquippedItem(EquipSlot.OffHand)!, _player.GetEquippedItem(EquipSlot.OffHand)!.Ac), strength + _player.Level / 5 + 2);
         if (name == "Flying Kick") least = Math.Max(1, _player.Level * 4 / 5);
@@ -176,7 +176,7 @@ public sealed partial class CombatEngine
         _doubted = null;
         if (!mob.IsAlive || !_player.IsAlive || _player.IsHelpless || _player.IsInvulnerable) return;
         if (_rng.Next(1, 351) >= _player.GetSkill(SkillDatabase.Intimidation)) { Message?.Invoke($"{mob.Name} is not impressed."); return; }
-        RollSkillUp(SkillDatabase.Intimidation);
+        RollSkillUp(SkillDatabase.Intimidation, mob);
         if (!InMeleeRange(mob)) return;
         if (!BlowLands(mob, SkillDatabase.Intimidation, EquipSlot.MainHand, practices: false)) return;
         DamageMob(mob, PlayerBlow(mob, SkillDatabase.Intimidation, StrikeDamage("Intimidation", _player.GetSkill(SkillDatabase.Intimidation))), "Intimidation", melee: true);

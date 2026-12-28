@@ -113,6 +113,9 @@ public sealed partial class CombatEngine
     {
         int cap = SkillDatabase.GetCap(_player, skillId);
         float skillFactor = cap > 0 ? Math.Clamp((float)_player.GetSkill(skillId) / cap, 0f, 1.2f) : 0.5f;
+        // Half of it is the weapon, the other half offense with any weapon.
+        if (cap > 0 && SkillDatabase.GetCap(_player, SkillDatabase.Offense) is > 0 and int most)
+            skillFactor = (skillFactor + Math.Clamp((float)_player.GetSkill(SkillDatabase.Offense) / most, 0f, 1.2f)) / 2f;
         float chance = Math.Clamp(0.52f + (skillFactor - 0.5f) * 0.34f + (_player.GetStat(StatId.Dexterity) - 75) * 0.0025f - (mob.Level - _player.Level) * 0.035f, 0.2f, 0.95f);
         if (ActiveDiscipline is not { } style) return chance;
         return style.AlwaysHits ? 1f : Math.Min(1f, chance * (1f + (style.Aim + (skillId == SkillDatabase.Archery ? style.ArcheryAim : 0)) / 100f));
@@ -121,7 +124,6 @@ public sealed partial class CombatEngine
     /// <summary>Whether a blow gets through: aimed well, not turned aside, and with something that can hurt the creature.</summary>
     private bool BlowLands(CombatMob mob, string skillId, EquipSlot with, bool ranged = false, bool practices = true)
     {
-        if (practices) RollSkillUp(skillId);
         bool hit = _rng.NextDouble() <= PlayerHitChance(mob, skillId);
         if (hit && MobAvoids(mob, IsBehind(mob), ranged) is { } avoided && !Roll(Learned(AaEffect.StrikeThrough)))
         {
@@ -131,6 +133,11 @@ public sealed partial class CombatEngine
             if (!_player.IsAlive) return false;
         }
         if (!hit) { CombatText?.Invoke(mob, "Miss", 0); return false; }
+        if (practices)
+        {
+            RollSkillUp(skillId, mob);
+            RollSkillUp(SkillDatabase.Offense, mob);
+        }
         if (!IsImmuneToMelee(mob, with)) return true;
         Anger(mob);
         Message?.Invoke($"Your {(with is EquipSlot.MainHand or EquipSlot.OffHand or EquipSlot.Range ? "weapon" : "blow")} has no effect on {mob.Name}.");
@@ -162,7 +169,7 @@ public sealed partial class CombatEngine
     private void TryDoubleAttack(CombatMob mob, EquipSlot hand)
     {
         if (!mob.IsAlive || !_player.IsAlive || !CanDoubleAttack) return;
-        if (hand == EquipSlot.MainHand && SkillDatabase.IsUsable(_player, SkillDatabase.DoubleAttack)) RollSkillUp(SkillDatabase.DoubleAttack);
+        if (hand == EquipSlot.MainHand && SkillDatabase.IsUsable(_player, SkillDatabase.DoubleAttack)) RollSkillUp(SkillDatabase.DoubleAttack, mob);
         bool always = ActiveDiscipline?.AlwaysDoubles == true;
         if (hand == EquipSlot.OffHand && !always && Learned(AaEffect.DoubleAttack) == 0 && _player.GetSkill(SkillDatabase.DoubleAttack) < 150) return;
         if (!always && _rng.Next(500) >= DoubleAttackChance) return;
@@ -175,7 +182,7 @@ public sealed partial class CombatEngine
 
     /// <summary>Out of 500.</summary>
     private int DoubleAttackChance
-        => ((_player.GetSkill(SkillDatabase.DoubleAttack) is > 0 and int skill ? skill + _player.Level : 0) + Learned(AaEffect.DoubleAttack) * 5) * (100 + Learned(AaEffect.DoubleAttackSkill)) / 100;
+        => ((_player.KnowsSkill(SkillDatabase.DoubleAttack) ? _player.GetSkill(SkillDatabase.DoubleAttack) + _player.Level : 0) + Learned(AaEffect.DoubleAttack) * 5) * (100 + Learned(AaEffect.DoubleAttackSkill)) / 100;
     /// <summary>Out of 400.</summary>
     private int DualWieldChance => ActiveDiscipline?.AlwaysDualWields == true ? 400 : _player.GetSkill(SkillDatabase.DualWield) + _player.Level + Learned(AaEffect.DualWield);
 

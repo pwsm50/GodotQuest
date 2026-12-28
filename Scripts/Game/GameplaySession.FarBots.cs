@@ -54,10 +54,10 @@ public partial class GameplaySession
 
     /// <summary>What somebody does, as the server wants to hear it.</summary>
     /// <param name="bot">The test player who does it, or 0 for the player.</param>
-    private void TellFor(ushort bot, Msg kind, Action<BinaryWriter> body)
+    private void TellFor(ushort bot, Msg kind, Action<BinaryWriter> body, bool steady = true)
     {
-        if (bot == 0) Online?.Tell(kind, body);
-        else Online?.Tell(Msg.BotAct, w => { w.Write(bot); w.Write((byte)kind); body(w); });
+        if (bot == 0) Online?.Tell(kind, body, steady);
+        else Online?.Tell(Msg.BotAct, w => { w.Write(bot); w.Write((byte)kind); body(w); }, steady);
     }
 
     private static PlayerMove MoveOf(TestPlayer bot)
@@ -76,7 +76,6 @@ public partial class GameplaySession
             var now = MoveOf(bot);
             // Whoever stands still is only heard from once a second.
             if (now with { Time = bot.Sent.Time } != bot.Sent || now.Time - bot.Sent.Time >= 1000) { bot.Sent = now; moved.Add(bot); }
-            if (TellPet(bot.Id, bot.Engine, bot.PetTold) is { } pet) bot.PetTold = pet;
             bool standing = bot.Engine.CanFight;
             if (!HasCreatures || standing == bot.Standing) continue;
             bot.Standing = standing;

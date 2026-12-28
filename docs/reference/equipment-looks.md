@@ -33,6 +33,19 @@ Every item has an EverQuest material number and sometimes a color.
 - 20 items, such as lightstones, coins and Fire Beetle Eyes, have no model of their own. EverQuest shows a small pouch, and so does this game.
 - Bows and arrows are not drawn while they are only worn.
 
+## Creatures and townspeople
+
+- A weapon or shield that a creature will drop is in its hand, so what you see can be won. Without one it holds what EverQuest gives its kind, such as a guard's sword and shield. Those models are only for show.
+- Robes, dyed armor and mixed sets go onto the plain body of the playable races. One template for each look is shared by everyone who wears it.
+- The data is `CreatureGear.json`, written by `node tools/build-creature-gear.cjs <dump.sql>` from the same TAKP dump as the loot. 1,063 kinds are in it. The Greater Faydark goes by name, because its creatures have other numbers.
+- What a creature holds follows from `SpawnedNpc.LootSeed`, which the server sends, so every player sees the same. A corpse keeps the kind of its creature (`Remains.Kind`) and with it the robe and the colors.
+- Disarm works on a weapon that is only for show too, and empties the hand.
+- Creatures without hand bones hold nothing.
+
+## On the ground
+
+An item on the ground shows its own model, laid flat, or EverQuest's pouch `it63` (`CreatureGear.OnGround`, `GroundItems.cs`). Models below 28 cm are enlarged to that, or nobody would find them. Without the EverQuest files a round bag stands in.
+
 ## Sources
 
 Materials, colors and models come from the items table of the TAKP (EQMacEmu) database, a later source than March 2000. The meshes and textures come from the local EverQuest files.
@@ -49,8 +62,7 @@ These hand-written items are not in the database. They keep a guessed look:
 Also unknown or missing:
 
 - The exact brightness of tinted armor in the 2000 client.
-- Glowing weapons have no particles, and a held torch does not light its surroundings.
-- Creatures and townspeople do not wear robes or hold weapons from this data. Only [shadowmen](shadowmen.md) hold what they carry.
+- Glowing weapons have no particles, and only torches and burning weapons light their surroundings.
 
 ## Corpses
 
@@ -59,6 +71,8 @@ A corpse notes the body texture and head of the creature that it was (`Remains.S
 A player's corpse shows what lies on it (`WornGear.Of(PlayerCorpse)`): armor, robe, helmet, weapon and shield, on the same model and with the same code as a living player. What its owner takes back no longer shows. On a server the gear goes along with `Grave`.
 
 ## Checks
+
+`CAMP_CHECK_FEEL_ONLY=looks` with `--zone` checks what creatures wear and hold, and items on the ground. With a display it takes pictures.
 
 `CAMP_CHECK_LOOKS=1` with the self-test dresses all 24 bodies in every material and looks for missing textures, meshes and models. With a display it saves pictures named `look-*` to `BenchmarkResults/visual`. `CAMP_CHECK_LOOKS=items` lists what has no sourced look.
 

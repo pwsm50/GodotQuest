@@ -49,7 +49,7 @@ public sealed partial class CombatEngine
     private void TickRaid(CombatMob mob, float dt)
     {
         if (mob.Raid is not { } rules) return;
-        bool present = _player.IsAlive && !_feigned;
+        bool present = _player.IsAlive && Faces(mob);
         bool fighting = mob.Aggroed && present && !mob.IsCharmed;
 
         if (rules.CallsZone != "" && fighting)

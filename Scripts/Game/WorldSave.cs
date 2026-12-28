@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using CampCheck.Game.Characters;
 using CampCheck.Game.Content;
+using CampCheck.Game.Items;
 using Godot;
 
 namespace CampCheck;
@@ -29,6 +30,8 @@ internal sealed class WorldSave
     public long SleptMs { get; set; }
     /// <summary>On a server: corpses that anybody may loot.</summary>
     public List<Game.Items.Remains>? Free { get; set; }
+    /// <summary>Merchants whose shelves differ from their lists.</summary>
+    public Dictionary<string, Game.Items.ShopShelf>? Shops { get; set; }
 
     // Offsets use the same zone origin as Spawn.X/Z. A saved pursuit is a
     // return journey, never a reference to a character in another session.
@@ -58,7 +61,7 @@ internal sealed class WorldSave
         /// <summary>Missing in older saves, which leaves the mob at full mana.</summary>
         public int? Mana { get; set; }
         public int? Stamina { get; set; }
-        /// <summary>What a shadowed man holds. Missing in older saves and for creatures that do not show theirs.</summary>
+        /// <summary>What it carries, so that it holds the same after loading. Missing in older saves and for empty hands.</summary>
         public int? LootSeed { get; set; }
         public float EffectTimer { get; set; }
         public ActiveEffect[]? Effects { get; set; }
@@ -136,7 +139,7 @@ public partial class GameplaySession
     internal WorldSave CaptureWorld(string characterId)
     {
         var save = new WorldSave { Zone = _world.ZoneCode, CharacterId = characterId,
-            PopulationRevision = _world.ZoneCode == "gfaydark" ? 1 : Content.Population != null ? ZonePopulation.Revision : 0 };
+            PopulationRevision = _world.ZoneCode == "gfaydark" ? 1 : Content.Population != null ? ZonePopulation.Revision : 0, Shops = Shops.Save() };
         foreach (var npc in Content.Npcs)
         {
             bool created = npc.Id.StartsWith("debug_", StringComparison.Ordinal);
@@ -155,7 +158,7 @@ public partial class GameplaySession
                 ReturnTo = npc.IsAlive ? CaptureReturn(npc,mob?.Aggroed==true) : null,
                 Protected = mob?.DebugUnkillable == true,
                 Mana = mob?.Mana < mob?.MaxMana ? mob?.Mana : null, Stamina = mob?.Stamina < mob?.MaxStamina ? mob?.Stamina : null,
-                LootSeed = npc.IsAlive && Shadowman.Is(npc.Def) ? npc.LootSeed : null,
+                LootSeed = npc.IsAlive && LootTables.InHands(_world.ZoneCode, npc) != null ? npc.LootSeed : null,
                 AttackTimer = mob?.AttackTimer ?? 0, EffectTimer = mob?.EffectTickAccum ?? 0,
                 Effects = mob?.Effects.Count > 0 ? mob.Effects.Select(e=>e.Clone()).ToArray() : null
             };
@@ -168,6 +171,7 @@ public partial class GameplaySession
         var save = _initialWorld ?? ReadWorld(directory);
         _initialWorld = null;
         if (save == null) return;
+        Shops.Restore(save.Shops);
         float slept = save.SleptMs > 0 ? MathF.Max(0f, (DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() - save.SleptMs) / 1000f) : 0f;
         foreach (var (id,state) in save.Actors)
         {

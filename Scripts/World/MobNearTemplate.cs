@@ -225,6 +225,11 @@ public sealed class NearMobTemplate
         return LoadInternal(mob, assetsRoot, log, faceIndex, info.Code);
     }
 
+    private const string KeepsImages = "keeps_images";
+
+    private static bool NotesImages(Node body)
+        => FindAll<MeshInstance3D>(body).Any(m => m.Mesh != null && Enumerable.Range(0, m.Mesh.GetSurfaceCount()).Any(i => m.GetActiveMaterial(i)?.HasMeta("body_image") == true));
+
     private static NearMobTemplate LoadInternal(MobMeta mob, string assetsRoot, Action<string> log, int faceIndex, string? faceCode, int bodySkin = 0, string? motionFile = null)
     {
         string sourcePath = ResolveSourcePath(mob, assetsRoot);
@@ -253,6 +258,12 @@ public sealed class NearMobTemplate
                 fromCache = template != null;
                 packed.Dispose();
             }
+            // Scenes from before the images were noted cannot change clothes. They are made anew, once.
+            if (template != null && !template.HasMeta(KeepsImages) && !NotesImages(template))
+            {
+                template.Free();
+                (template, fromCache) = (null, false);
+            }
         }
 
         if (template == null)
@@ -270,6 +281,7 @@ public sealed class NearMobTemplate
                 teacher.Free();
             }
 
+            template.SetMeta(KeepsImages, true);
             try
             {
                 DirAccess.MakeDirRecursiveAbsolute(userDir);
@@ -341,6 +353,17 @@ public sealed class NearMobTemplate
     }
 
     private PackedScene? _copies;
+
+    /// <summary>The same model in other clothes. It shares everything that <paramref name="dress"/> leaves alone.</summary>
+    internal NearMobTemplate Dressed(Action<Node> dress)
+    {
+        var copy = Copy();
+        dress(copy);
+        foreach (var part in FindAll<Node>(copy)) if (part != copy && part.Owner == null) part.Owner = copy;
+        var result = new NearMobTemplate { Template = copy, SourcePath = SourcePath };
+        result.Inspect();
+        return result;
+    }
 
     /// <summary>
     /// A new copy that shares meshes, materials and animations. Many times faster than Node.Duplicate, which goes through

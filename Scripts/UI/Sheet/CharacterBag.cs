@@ -53,8 +53,9 @@ internal sealed class ItemCell(Button button,Label amount,Func<InventoryItem> ba
             if(item.IsEdible && item.Stats.Count>0) details+=string.Join("  ",item.Stats.Select(s=>$"{s.Key} {s.Value:+0;-0}"))+" while it is your next meal\n";
             if(item.IsUsable)
             {
-                if(!item.IsEdible && item.ChargesLeft(stack.Used) is >=0 and var left) details+=$"Charges  {left}\n";
-                details+=Folded(item.Description)+$"\nRight-click to {(item.Click!=null || !item.IsEdible ? "use" : item.IsFood ? "eat" : "drink")}\n";
+                if(!item.IsEdible && !item.IsScroll && item.ChargesLeft(stack.Used) is >=0 and var left) details+=$"Charges  {left}\n";
+                if(item.IsScroll) details+=Folded(Scrolls.Readers(item))+"\n";
+                details+=Folded(item.Description)+$"\nRight-click to {(item.IsScroll ? "scribe" : item.Click!=null || !item.IsEdible ? "use" : item.IsFood ? "eat" : "drink")}\n";
             }
             if(stack!.Slots.Any(s=>s!=null)) details+="Holds  "+string.Join(", ",stack.Slots.OfType<InventoryItem>().Select(s=>(ItemDatabase.Get(s.Id)?.Name??s.Id)+(s.Count>1?$" x{s.Count}":"")).Chunk(3).Select(c=>string.Join(", ",c)+"\n")).Replace("\n, ",",\n");
             button.TooltipText=details+$"Value  {Currency.Format(item.ValueCopper)}";
@@ -70,6 +71,7 @@ public partial class CharacterSheetUI
     public event Action? OpenBook;
     public event Action? OpenJournal;
     internal event Action? OpenLoot;
+    internal event Action? OpenSkills;
     internal event Action<string>? Notice;
     public Func<int>? Coins { get; set; }
     private Label _money=null!,_inventoryHint=null!;
@@ -173,6 +175,19 @@ public partial class CharacterSheetUI
         if(use==null || IsCarrying) return;
         HideItem();
         ItemUsed?.Invoke(use);
+    }
+
+    /// <summary>Uses an item from a hotbar: a worn one first, then the first in the bags that has a charge left. A bag opens or closes.</summary>
+    internal void UseFromBar(string id)
+    {
+        if(ItemDatabase.Get(id) is not {} item || IsCarrying) return;
+        if(item.BagSlots>0)
+        {
+            if(_character.Inventory.Root.Contents().FirstOrDefault(s=>s.Id==id) is {} bag) ToggleBag(bag);
+            else Notice?.Invoke($"You have no {item.Name}.");
+        }
+        else if(ItemUse.Find(_character,id) is {} use) Use(use);
+        else Notice?.Invoke($"You have no {item.Name}.");
     }
 
     private DraggedItem? Pick(ItemCell cell)

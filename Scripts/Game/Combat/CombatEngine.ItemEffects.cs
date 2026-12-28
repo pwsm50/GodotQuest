@@ -28,6 +28,8 @@ public sealed partial class CombatEngine
     public event Action? PlayerShadowStepped;
     /// <summary>A charge is gone, or was free. The item may be gone with it.</summary>
     public event Action? ItemSpent;
+    /// <summary>The item whose spell is being cast.</summary>
+    internal string? ItemBeingCast => _casting != null && _casting == _itemLook ? _itemCast?.Item.Id : null;
     /// <summary>The teleport being cast, by spell or item, or null. Without a place it leads home.</summary>
     internal AbilityDef? TravelCast(out SpellDestination? place)
     {
@@ -346,7 +348,9 @@ public sealed partial class CombatEngine
             lasting.Caster = this;
             // Kind spells such as a calming one count as harm to a creature that hates the caster.
             if (by != null) lasting.IsDebuff = true;
-            if (!PlaceOn(mob, lasting)) Message?.Invoke(NoHold);
+            bool holds = PlaceOn(mob, lasting);
+            if (holds && lasting.IsCharm) { BeginCharm(mob); return; }
+            if (!holds) Message?.Invoke(NoHold);
             else if (by != null && spell.IsLifetap) TakeOpposite(lasting);
             SyncHpBonus(mob);
             if (mob.IsControlled && mob.Casting != null) InterruptMobCast(mob);

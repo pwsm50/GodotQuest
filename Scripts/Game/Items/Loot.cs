@@ -23,6 +23,8 @@ public sealed class Remains
     /// <summary>The body texture, which is the armor of a person, and the head. Missing in older saves.</summary>
     public byte? Skin {get;set;}
     public byte Head {get;set;}
+    /// <summary>What kind of creature it was, for its robe and the colors it wears. Missing in older saves and for players.</summary>
+    public int Kind {get;set;}
     /// <summary>What a player's corpse wears and holds, see <see cref="Player.WornGear"/>. Null for creatures.</summary>
     public string? Worn {get;set;}
     public byte Face {get;set;}
@@ -34,11 +36,11 @@ public sealed class Remains
     {
         var (skin,head)=World.ActorModels.LookOf(zone,npc.Def);
         return new() {Name=npc.Name,Model=npc.Def.ModelCode,Height=npc.Def.HeightFeet,X=npc.WorldX,Y=npc.WorldY,Z=npc.WorldZ,Yaw=npc.Yaw,
-            Source=npc.Id,Held=LootTables.InHands(zone,npc),Skin=(byte)skin,Head=(byte)head};
+            Source=npc.Id,Held=LootTables.InHands(zone,npc),Skin=(byte)skin,Head=(byte)head,Kind=CreatureGear.TypeOf(zone,npc.Def)};
     }
 
     /// <summary>The same body without what is on it, for those who may not take it.</summary>
-    internal Remains Bare() => new() {Id=Id,Name=Name,Model=Model,Height=Height,X=X,Y=Y,Z=Z,Yaw=Yaw,Held=Held,Skin=Skin,Head=Head,Worn=Worn,Face=Face};
+    internal Remains Bare() => new() {Id=Id,Name=Name,Model=Model,Height=Height,X=X,Y=Y,Z=Z,Yaw=Yaw,Held=Held,Skin=Skin,Head=Head,Kind=Kind,Worn=Worn,Face=Face};
 }
 
 internal sealed class LootLedger(CharacterState character, CombatEngine combat, string zone)

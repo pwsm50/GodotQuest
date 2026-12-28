@@ -192,6 +192,7 @@ public partial class CharacterSheetUI : CanvasLayer
         Column(964, 564, ["STR", "STA", "AGI", "DEX", "WIS", "INT", "CHA"]);
         Column(1378, 266, ["SV_MAGIC", "SV_FIRE", "SV_COLD", "SV_DISEASE", "SV_POISON"]);
         Column(1378, 622, ["AC", "ATK", "HASTE", "WEIGHT", "FOOD", "DRINK"]);
+        Btn(p, "Skills", 1362, 1528, 112, 56, () => OpenSkills?.Invoke(), size: 21);
         Btn(p, "Loot", 1486, 1528, 112, 56, () => OpenLoot?.Invoke(), size: 21);
         Btn(p, "Book", 1610, 1528, 100, 56, () => OpenBook?.Invoke(), size: 21);
         Btn(p, "J", 1722, 1528, 62, 56, () => OpenJournal?.Invoke(), size: 21).TooltipText = "Quest Journal";
@@ -367,7 +368,7 @@ public partial class CharacterSheetUI : CanvasLayer
         if (effect.SeesInvisible) parts.Add("Sees the invisible");
         if (effect.SharesSight) parts.Add("Sees through other eyes");
         if (effect.HidesFromAnimals) parts.Add("Unseen by animals");
-        if (effect.SeesInDark) parts.Add("Sees in the dark");
+        if (effect.NightSight != NightSight.None) parts.Add(effect.NightSight.ToString());
         if (effect.SpellRune > 0) parts.Add($"Soaks up {effect.SpellRune} damage from spells");
         if (effect.ArcheryPct != 0) parts.Add($"{effect.ArcheryPct:+0;-0}% arrow damage");
         if (effect.CastingSkill != 0) parts.Add($"{effect.CastingSkill:+0;-0} casting skill");
