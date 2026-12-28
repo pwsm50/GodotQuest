@@ -920,6 +920,16 @@ public abstract partial class CampCheckApp : Node3D
                 catch (Exception e) { GD.Print("SHOTS failed "+e); Leave(1); }
                 return;
             }
+            if (feel == "numbers")
+            {
+                CharacterSave.TestFolder ??= Path.Combine(Path.GetTempPath(), "camp-check-numbers", Guid.NewGuid().ToString("N"));
+                await StartWorldAsync(opts,false,CreateDefaultDraft(),opts.Zone ?? "gfaydark",null,"Numbers");
+                if (_session?.Gameplay is not {} numberGame) { Leave(1); return; }
+                await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
+                try { Leave(await NumberChecks.Run(numberGame,_session,DisplayServer.GetName()!="headless") ? 0 : 1); }
+                catch (Exception e) { GD.Print("NUMBERS failed "+e); Leave(1); }
+                return;
+            }
             if (feel == "corpse")
             {
                 CharacterSave.TestFolder ??= Path.Combine(Path.GetTempPath(), "camp-check-corpse", Guid.NewGuid().ToString("N"));

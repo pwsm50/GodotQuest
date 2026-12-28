@@ -1,5 +1,11 @@
 # EverQuest changelog
 
+## Unreleased — Combat numbers move fluidly
+
+- Numbers and words over heads are tossed up on a soft spring: they swell, swing a little past their place, settle and slip away, instead of rising at one speed.
+- When hits come fast, older numbers glide up out of the way of new ones.
+- See [combat](docs/reference/combat-movement.md#numbers-over-heads).
+
 ## Unreleased — Creatures ride lifts
 
 - On the lifts of Kelethin and Mistmoore, creatures and guards that find no other way call the lift and ride it after you, or on their way home.
