@@ -37,7 +37,7 @@ Do not "fix" these.
 - Auto-sell pays half.
 - Hills and stairs do not slow you.
 - What a guard kills gives no experience or loot. Killing a [guard](reference/guards.md) yourself does.
-- Any learned spell can go on a hotbar. There are no spell gems and no limit on memorized spells.
+- Any learned spell, usable item or bag can go on a hotbar. There are no spell gems and no limit on memorized spells.
 - Death costs experience debt instead of experience, so nobody loses a level.
 - Everything goes up to Planes of Power. The classic zones keep their creatures and loot when a later expansion opens.
 
@@ -83,10 +83,9 @@ Do not "fix" these.
 
 | Gap | State | Size | From | Depends on |
 | --- | --- | --- | --- | --- |
-| **Merchants that keep what you sell** and run out of limited goods. | missing | S | Classic | None |
 | **Books and notes** cannot be read. | missing | S | Classic | The texts |
 | **Bane damage and focus effects** of range and resistance do nothing. | missing | S | Velious on | None |
-| **Items on hotbars, and 128 items whose spell is missing.** See [item catalog](reference/item-catalog.md#known-gaps). | partial | M | Classic | Matching spells |
+| **128 items whose spell is missing.** See [item catalog](reference/item-catalog.md#known-gaps). | partial | M | Classic | Matching spells |
 
 ## 6. Quests, epics and raids
 
@@ -148,7 +147,7 @@ Made on 2026-12-27.
 
 1. **Play it.** A first evening on two computers, then zones, raids, quests, crafting and epics on screen. Fix what breaks.
 2. **Skills and spells to learn.** Done, see [skills and training](reference/skill-training.md).
-3. **Items with rules.** Items on hotbars, merchants that keep goods, books.
+3. **Items with rules.** Missing item spells, books.
 4. **Living creatures.** Healing after a fight, bard songs, gating and invisibility, riding lifts, scripted battles with everyone taking part.
 5. **Everyday comfort.** The remaining commands, button sounds, server status and reconnecting.
 6. **The rest.** Player killing, languages, several raids, resurrection sickness and the small rows above.

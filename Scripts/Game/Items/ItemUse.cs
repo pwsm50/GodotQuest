@@ -19,6 +19,16 @@ public sealed record ItemUse(ItemDef Item, bool Worn, Func<int> Left, Action Spe
         });
     }
 
+    /// <summary>The item wherever the character has it: worn first, then in the bags. One with a charge left goes before an empty one.</summary>
+    internal static ItemUse? Find(CharacterState character, string id)
+    {
+        var pack = character.Inventory;
+        var all = character.EquippedItemIds.Where(e => e.Value == id).Select(e => Equipped(character, e.Key))
+            .Concat(Inventory.Containers(pack.Root, 0).SelectMany(bag => bag.Slots.Select((s, i) => s?.Id == id ? Carried(pack, bag, i) : null)))
+            .OfType<ItemUse>().ToArray();
+        return all.FirstOrDefault(u => u.Left() != 0) ?? all.FirstOrDefault();
+    }
+
     internal static ItemUse? Equipped(CharacterState character, EquipSlot slot)
         => character.GetEquippedItem(slot) is not { IsUsable: true } item ? null
             : new(item, true, () => character.GetEquippedItem(slot) == item ? item.ChargesLeft(character.EquippedUsed(slot), character.EquippedCount(slot)) : 0,
