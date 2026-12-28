@@ -42,7 +42,7 @@ A warrior in best gear has about 2,700 health at level 50, 4,200 at 60 with Kuna
 - They know every ability of their class up to their level, but do not use lull, charm outside big fights, invisibility and other utility skills, area sleep or item clicks.
 - A mob fights whoever it hates most. Damage, healing and harmful spells raise threat, and a taunt goes to the top. If the one it is after dies or feigns death, it turns to the next. Ordinary mobs near a test player attack them as they do you.
 - The kill of your own group or raid gives you experience, divided by its size, plus faction and loot. If you did no damage and are more than 100 m away you get no experience. Kills of strangers give you nothing.
-- They recover health and mana by [the same rules as you](combat-movement.md#rest). They sit between fights, and casters also during one while no enemy is after them. That does not show on their models.
+- They recover health and mana by [the same rules as you](combat-movement.md#rest). The wounded sit between fights. That does not show on their models.
 - They get up again ten seconds after the fight is over, at the camp. They leave on logout or zoning, and are never saved. Only a travel spell for the group, cast by you or by a friend, takes those in the group along who stand close enough. They keep their gear, health, mana, spells and place in the group. A pet stays behind. They can get stuck on complex terrain, since there is no full path planner.
 
 ## How long fights take at level 50

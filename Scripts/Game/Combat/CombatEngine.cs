@@ -1825,12 +1825,12 @@ public sealed partial class CombatEngine
             health = sleeper.Hp - 1;
             return sleeper.Mana;
         }
-        Check(Gain(false, out int stood) == 1 && stood == 1, "standing should give 1 health and 1 mana every six seconds");
+        Check(Gain(false, out int stood) == 4 + sleeper.GetSkill(SkillDatabase.Meditate) / 15 && stood == 1, "standing should give 1 health every six seconds, and as much mana as sitting");
         Check(Gain(true, out int sat) == 4 + sleeper.GetSkill(SkillDatabase.Meditate) / 15 && sat == 2, "sitting and meditating gives the wrong recovery");
         for (int i = 0; i < 10; i++) rest.Tick(6f);
         Check(Gain(true, out int rested) >= 19 && rested == 4, "a minute of sitting should heal faster");
         Check(!rest.TryUseAbility("cleric_minor_healing"), "a spell was cast sitting down");
-        Check(HealthRecovery(RaceId.Troll, 50, true, true) == 8 && ManaRecovery(ClassId.Bard, 200, true) == 2, "recovery of trolls or bards is off");
+        Check(HealthRecovery(RaceId.Troll, 50, true, true) == 8 && ManaRecovery(ClassId.Bard, 200) == 2, "recovery of trolls or bards is off");
 
         // Melee needs reach and facing, in both directions.
         CharacterState duelist = NewChar(RaceId.WoodElf, ClassId.Warrior, "Duelist");

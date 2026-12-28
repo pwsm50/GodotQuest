@@ -84,13 +84,21 @@ Code: `CombatEngine.Melee.cs`. The rules are those of the [EQMacEmu (TAKP) serve
 
 Code: `CombatEngine.Recovery.cs`, for the player and test players alike. Also from TAKP (`zone/client_mods.cpp`). A [newsgroup thread of October 2003](https://groups.google.com/g/alt.games.everquest/c/eVVahdJkg8o) has players report the same mana numbers. Nothing from March 2000 was found.
 
+**Nobody has to sit for mana** (Paul, 2026-12-28). In EverQuest only those who sit meditate; here everybody gets the same mana standing, moving, casting and fighting. Sitting still brings health back faster.
+
 | Every six seconds | Standing | Sitting |
 | --- | --- | --- |
 | Health | 1 | 2, after a minute 3 from level 20 and 4 at level 50 |
-| Mana, no Meditate skill or a bard | 1 | 2 |
-| Mana with Meditate | 1 | 4 + skill / 15, so 19 at a skill of 235 |
+| Mana, no Meditate skill or a bard | 2 (EverQuest 1) | 2 |
+| Mana with Meditate | as sitting (EverQuest 1) | 4 + skill / 15, so 19 at a skill of 235 |
 
-Trolls recover twice the health. Meditating trains the skill. Nobody casts or sings sitting down. Attacking makes the player stand up. Every blow hits someone who sits, and for full damage.
+Trolls recover twice the health. Getting mana back trains Meditate. Nobody casts or sings sitting down. Attacking makes the player stand up. Every blow hits someone who sits, and for full damage.
+
+**The host can speed it up** (`RecoveryRates.cs`, `GameServer.Recovery.cs`): four rates from 100 to 10000 percent, for health and mana, in and out of combat. They multiply the table above and what the alternate abilities add to it, not items, spells, songs or food. They count for players and test players, not for pets. The settings page of the server has them, and the command `recovery mana 300`, `recovery mana combat 200` or `recovery health rest 500`. The private world has them in "World Settings" on the first screen (`recovery.json`). The server keeps them in `server.json` and sends them at the login and with `Msg.Recovery`. Each game applies them to its own player.
+
+In combat means that a living creature hates the player or their pet (`HasEngagedEnemy`), a duel, or 20 seconds after a blow between rivals. Whoever only stands beside a fight is out of combat.
+
+Checks: `CAMP_CHECK_EXPANSIONS_ONLY=1` for the rules and the window, `CAMP_CHECK_ONLINE_ONLY=recovery` for the server.
 
 **Sitting draws creatures** (`CombatEngine.Party.cs`, `TryAggro` in `GameplaySession.Pursuit.cs`):
 

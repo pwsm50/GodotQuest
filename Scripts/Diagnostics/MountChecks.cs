@@ -72,17 +72,19 @@ internal static class MountChecks
         said.Clear();
         Check(!Click(engine, slow) && said[^1] == "You are already on a mount.", "one mount at a time");
 
-        int Mana(bool moving, bool attack)
+        (int Health, int Mana) Gain(bool moving)
         {
             rider.RestoreAll();
+            rider.SetHp(1);
             rider.SpendMana(rider.Mana);
             engine.PlayerMoving = moving;
             for (int i = 0; i < 60; i++) engine.Tick(.2f);
-            return rider.Mana;
+            return (rider.Hp - 1, rider.Mana);
         }
-        int still = Mana(false, false), riding = Mana(true, false);
+        var still = Gain(false);
+        var riding = Gain(true);
         engine.PlayerMoving = false;
-        Check(still > riding * 5, $"two ticks of mana: {still} on a standing mount, {riding} on a moving one");
+        Check(still.Health == riding.Health * 2 && still.Mana == riding.Mana && still.Mana > 10, $"two ticks of health and mana: {still} on a standing mount, {riding} on a moving one");
         for (int i = 0; i < 40000 && rider.Mount != null; i++) engine.Tick(5f);
         Check(rider.Mount != null, "it does not run out");
 

@@ -101,6 +101,9 @@ internal sealed partial class OnlineClient : Node
     internal double ClockAhead { get; private set; }
     /// <summary>The last expansion that the host has opened.</summary>
     internal int Expansion { get; private set; }
+    /// <summary>How fast the host lets health and mana come back.</summary>
+    internal RecoveryRates Recovery { get; private set; } = new();
+    internal event Action<RecoveryRates>? RecoveryChanged;
     internal event Action<int>? Unlocked;
     /// <summary>The host lets this account use the debug tools.</summary>
     internal bool MayDebug { get; private set; }
@@ -254,6 +257,7 @@ internal sealed partial class OnlineClient : Node
         // The day passes on the server's clock, however wrong this computer's is.
         ClockAhead = r.ReadDouble() - (GameClock.Exact - GameClock.Ahead);
         Expansion = r.ReadByte();
+        Recovery = RecoveryRates.Read(r);
         MayDebug = r.ReadBoolean();
         if (r.ReadShort(100) is { Length: > 0 } key) _key = key;
         int count = r.ReadInt32();
@@ -357,6 +361,10 @@ internal sealed partial class OnlineClient : Node
                 var (dry, ended) = (r.ReadShort(), r.ReadDouble());
                 Game.Content.Weather.End(dry, ended);
                 RainEnded?.Invoke(dry, ended);
+                break;
+            case Msg.Recovery:
+                Recovery = RecoveryRates.Read(r);
+                RecoveryChanged?.Invoke(Recovery);
                 break;
             case Msg.Unlocked:
                 Expansion = r.ReadByte();

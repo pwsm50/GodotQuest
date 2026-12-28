@@ -32,6 +32,8 @@ internal enum Msg : byte
     RainEnds,
     // The host gives an account the debug tools, or takes them away.
     Debugging,
+    // The host changes how fast health and mana come back.
+    Recovery,
     // The shared places in the bank, both ways.
     Bank = 140,
     // Guilds.
@@ -66,7 +68,7 @@ internal enum Msg : byte
 internal static class Wire
 {
     /// <summary>Raise this whenever a message changes. Game and server have to agree on it.</summary>
-    internal const int Protocol = 56;
+    internal const int Protocol = 57;
     internal const int DefaultPort = 27960;
     internal const uint Magic = 0x43435145;
     /// <summary>The certificate carries this name, whatever the address of the server.</summary>
