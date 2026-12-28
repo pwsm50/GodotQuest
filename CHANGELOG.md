@@ -6,6 +6,10 @@
 - The icon shows on the hotbar, in the tooltip and in the list of macros.
 - The first start with `play.cmd` copies the new pictures from your EverQuest installation once.
 
+## Unreleased — Your target on the map
+
+- The creature you target has a red ring on the mini map and the full map, whatever your class, with or without Tracking.
+
 ## Unreleased — A key for macros, and a search for keys
 
 - L opens and closes the macros. If you already use L for something else, it stays there, and you can give Macros another key under Escape, Controls.

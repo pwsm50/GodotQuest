@@ -123,7 +123,7 @@ internal sealed class Tracker
     internal static bool IsFound(Contact c, float y) => c.Distance * c.Distance + (c.Y - y) * (c.Y - y) <= TrackingRules.FoundMeters * TrackingRules.FoundMeters;
 
     private readonly Dictionary<string, (string Name, bool Attackable, ContactKind Kind)> _kinds = new();
-    private ContactKind KindOf(SpawnedNpc npc)
+    internal ContactKind KindOf(SpawnedNpc npc)
     {
         var def = npc.Def;
         // Reading a name word by word takes longer than all the rest, and it only changes with the occupant.
