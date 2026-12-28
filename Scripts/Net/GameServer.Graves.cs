@@ -73,7 +73,7 @@ internal sealed partial class GameServer
                 if (!_calls.Remove(guest.Id, out var call)) break;
                 if (GuestOf(call.Caster) is { } caster) Tell([caster], comes ? $"{guest.Look.Name} returns to their corpse." : $"{guest.Look.Name} does not want to be resurrected.");
                 break;
-            case Msg.DragGrave: Drag(guest, r.ReadShort()); break;
+            case Msg.DragGrave: Drag(guest, r.ReadShort(), r.ReadBoolean()); break;
             case Msg.Consent:
                 string name = r.ReadShort();
                 if (Named(name) is not { } friend || friend == guest) { Tell([guest], $"{name} is not online."); break; }
@@ -115,9 +115,10 @@ internal sealed partial class GameServer
         }
     }
 
-    private void Drag(Guest guest, string corpse)
+    /// <param name="summon">By a spell, from anywhere in the zone.</param>
+    private void Drag(Guest guest, string corpse, bool summon)
     {
-        if (FindGrave(corpse) is not { } found || guest.Move is not { } at || Off(guest, found.Grave) > DragMeters) return;
+        if (FindGrave(corpse) is not { } found || guest.Move is not { } at || Off(guest, found.Grave) > (summon ? 1e6f : DragMeters)) return;
         if (Named(found.Owner) is not { } owner) { Tell([guest], $"{found.Owner} is not online."); return; }
         if (!AlliesOf(owner.Id).Contains(guest.Id) && _leave.GetValueOrDefault(owner.Id)?.Contains(guest.Look!.Name) != true)
         {
@@ -126,8 +127,8 @@ internal sealed partial class GameServer
         }
         // Their game keeps the corpse, and tells everybody where it is now.
         Send(owner, Msg.GraveMoved, w => { w.Write(corpse); w.Write(at.X); w.Write(at.Y); w.Write(at.Z); });
-        Tell([owner], $"{guest.Look!.Name} drags your corpse.");
-        Tell([guest], $"You drag {found.Owner}'s corpse to your feet.");
+        Tell([owner], $"{guest.Look!.Name} {(summon ? "summons" : "drags")} your corpse.");
+        Tell([guest], $"You {(summon ? "summon" : "drag")} {found.Owner}'s corpse to your feet.");
     }
 
     /// <summary>Whoever takes the name next has nothing to do with these corpses.</summary>

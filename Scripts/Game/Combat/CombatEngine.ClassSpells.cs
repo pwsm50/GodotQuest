@@ -49,6 +49,7 @@ public sealed partial class CombatEngine
             return spell.TargetType == UndeadTarget && !pet.IsUndead ? $"{spell.Name} only works on the undead." : null;
         }
         if (NeedsEnemy(ability, target)) return target == null ? null : WrongKind(spell, target);
+        if (NeedsSomebodyElse(ability) && (AllyTarget == null || AllyTarget == this)) return $"{spell.Name} needs somebody else as its target.";
         // Nobody is allowed to die of their own spell.
         return HealthCost(spell) is var cost and > 0 && _player.Hp <= cost && (spell.IsSelfOnly || AllyTarget != null && AllyTarget != this) ? "You do not have enough health." : null;
     }

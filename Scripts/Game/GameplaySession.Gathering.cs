@@ -12,7 +12,7 @@ public partial class GameplaySession
         // Refused here, an attempt does not start the reuse time.
         Combat.Hindrance=ability=>
         {
-            if(ability.Id is not (Gathering.ForageId or Gathering.FishingId)) return null;
+            if(ability.Id is not (Gathering.ForageId or Gathering.FishingId)) return WhyNoWorldSpell(ability);
             if(Sheet.IsCarrying || GetViewport().GuiIsDragging()) return "Finish moving the item first.";
             bool fish=ability.Id==Gathering.FishingId;
             return Gathering.Refusal(Character,fish,fish && WaterInReach());

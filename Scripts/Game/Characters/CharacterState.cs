@@ -93,6 +93,8 @@ public sealed class ActiveEffect
     public int FocusSpell { get; set; }
     /// <summary>What brings the character back from the edge of death: 1 for a little health, 2 for a lot.</summary>
     public int DeathSave { get; set; }
+    /// <summary>The character looks through other eyes than their own.</summary>
+    public bool SharesSight { get; set; }
     public bool BreathesWater { get; set; }
     /// <summary>The character needs no food or drink.</summary>
     public bool IsNourished { get; set; }
@@ -167,6 +169,7 @@ public sealed class ActiveEffect
         HpPerTickGrowth = HpPerTickGrowth,
         FocusSpell = FocusSpell,
         DeathSave = DeathSave,
+        SharesSight = SharesSight,
         BreathesWater = BreathesWater,
         IsNourished = IsNourished,
         IllusionRace = IllusionRace,
@@ -369,6 +372,7 @@ public sealed class CharacterState
     public int HatePct => _effects.Sum(e => e.HatePct);
     public int SingingSkill => _effects.Sum(e => e.SingingSkill);
     public bool HasMagicHands => _effects.Any(e => e.HasMagicHands);
+    public bool SharesSight => _effects.Any(e => e.SharesSight);
     public int IllusionRace => _effects.LastOrDefault(e => e.IllusionRace != 0)?.IllusionRace ?? 0;
     public int ZoomPercent => _effects.Select(e => e.ZoomPercent).DefaultIfEmpty().Max();
     /// <summary>Held by an effect that leaves no control over the character.</summary>

@@ -365,6 +365,7 @@ public partial class CharacterSheetUI : CanvasLayer
         if (effect.IsInvulnerable) parts.Add("Invulnerable");
         if (effect.IsLevitating) parts.Add("Levitating");
         if (effect.SeesInvisible) parts.Add("Sees the invisible");
+        if (effect.SharesSight) parts.Add("Sees through other eyes");
         if (effect.HidesFromAnimals) parts.Add("Unseen by animals");
         if (effect.SeesInDark) parts.Add("Sees in the dark");
         if (effect.SpellRune > 0) parts.Add($"Soaks up {effect.SpellRune} damage from spells");

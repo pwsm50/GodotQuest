@@ -1143,6 +1143,14 @@ public sealed partial class CombatEngine
         Message?.Invoke($"{_player.Name} feigns death.");
     }
 
+    /// <summary>The player gives their life for a spell.</summary>
+    internal void GiveLife()
+    {
+        if (!_player.IsAlive) return;
+        _player.TakeDamage(_player.Hp);
+        if (!_player.IsAlive) OnCharacterDied();
+    }
+
     private void OnCharacterDied()
     {
         if (_deathHandled) return;

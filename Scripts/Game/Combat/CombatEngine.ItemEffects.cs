@@ -11,7 +11,7 @@ namespace CampCheck.Game.Combat;
 public sealed partial class CombatEngine
 {
     private const float InstantClickSeconds = .25f;
-    private const int EyeOfZommEffect = 67, GoodwillEffect = 19;
+    private const int GoodwillEffect = 19;
     /// <summary>Banishment and Disintegrate end what is not above this level.</summary>
     private const int Destroys = 41, MostDestroyed = 52;
     private const string InvulnerableMessage = "You cannot do that while nothing can harm you.";
@@ -33,10 +33,14 @@ public sealed partial class CombatEngine
     {
         place = _casting?.Destination;
         if (_casting?.HasFlag("travel") == true) return _casting;
+        if (_casting?.Spell?.Has(Evacuate) == true && _casting.TargetType != AbilityTarget.SingleAlly) { place = SafePoint?.Invoke(); return place != null ? _casting : null; }
         if (_casting == null || _casting != _itemLook || _itemCast?.Item.Click is not { } click || ItemSpells.Get(click.SpellId) is not { } spell) return null;
         place = spell.Destination;
         return place != null || spell.Has(26) ? _casting : null;
     }
+
+    /// <summary>Where Evacuate leads to in this zone.</summary>
+    internal Func<SpellDestination?>? SafePoint { get; set; }
 
     /// <summary>A spell takes the player home.</summary>
     public event Action? PlayerGated;
@@ -113,7 +117,6 @@ public sealed partial class CombatEngine
         if (click.Rule == ItemClickRule.ByClass && !ItemDatabase.ClassFits(click.Classes, _player.Class.ToString())) return $"Your class cannot use {use.Item.Name}.";
         if (click.Rule != ItemClickRule.Anywhere && !click.UsedUp && click.CastSeconds > 0f && _player.Level < click.Level)
             return $"You must be level {click.Level} to use {use.Item.Name}.";
-        if (spell.Has(EyeOfZommEffect)) return "The game has no floating eye to send out yet.";
         if (!spell.Effects.Any(e => e.Kind == 83 ? spell.Destination != null : Works.Contains(e.Kind))) return $"{spell.Name} does nothing in this game yet.";
         if (spell.PetType != "" && _pet is { IsAlive: true }) return "You cannot have more than one pet at a time.";
         if (spell.Has(68) && _pet is not { IsAlive: true }) return "You do not have a pet.";
@@ -127,7 +130,19 @@ public sealed partial class CombatEngine
     {
         0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 18, GoodwillEffect, 20, 21, 22, 23, 24, 26, 27, 28, 29, 30, 31, 32, 33, 35, 36, 40, Destroys, 42, 46, 47, 48, 49, 50, 55, 57, 58, 59,
         63, 64, 65, 66, 68, 69, 71, 74, 77, 79, 78, 83, 85, 86, 87, 96, 97, 99, 100, 101, 110, 111, 112, 114, 115, 116, 117, 118, 121, 124, 125, 126, 127, 128, 129, 130, 131, 132, 150, 154,
+        SenseUndead, SenseSummoned, SenseAnimals, TrueNorth, FlyingEye, BindSight, Sentinel, Evacuate, ChangeSize, SummonCorpse, EndRain,
     };
+
+    internal const int SenseUndead = 52, SenseSummoned = 53, SenseAnimals = 54, TrueNorth = 56, FlyingEye = 67, BindSight = 73, Sentinel = 76, CallHero = 82, Evacuate = 88,
+        ChangeSize = 89, SummonCorpse = 91, EndRain = 93, Sacrifice = 95, Translocate = 104;
+
+    /// <summary>What a spell does to the world around the character it lands on. The session sees to it.</summary>
+    /// <param name="Caster">May play on another computer.</param>
+    internal sealed record WorldTouch(int Kind, int Value, MobSpell Spell, AbilityDef? Ability, CombatEngine Caster);
+    internal event Action<WorldTouch>? WorldTouched;
+    private static readonly HashSet<int> WorldKinds = [SenseUndead, SenseSummoned, SenseAnimals, TrueNorth, FlyingEye, BindSight, Sentinel, CallHero, Evacuate, ChangeSize, SummonCorpse, EndRain, Sacrifice, Translocate];
+    internal static bool NeedsSomebodyElse(AbilityDef ability)
+        => ability is { TargetType: AbilityTarget.SingleAlly, Spell: { } spell } && (spell.Has(CallHero) || spell.Has(Sacrifice) || spell.Has(Translocate));
 
     private string? WhyNoPoison(ItemDef item)
     {
@@ -219,7 +234,7 @@ public sealed partial class CombatEngine
         if (by == null) VisualEffect?.Invoke(spell.Look, null, false);
         if (spell.OnYou != "" && by?.Pulse != true) Message?.Invoke(spell.OnYou);
         if (spell.PetType != "") { SummonItemPet(spell.PetType); return; }
-        if (spell.Destination is { } place) { PlayerTeleported?.Invoke(place); return; }
+        if (spell.Destination is { } place && !spell.Has(Translocate)) { PlayerTeleported?.Invoke(place); return; }
         // More health at most comes before what fills it.
         ActiveEffect? lasting = by != null ? by.Caster.LastingPart(by, _player.Level, onPlayer: true) : SpellEffects.Build(spell, level, level, onPlayer: true, _rng);
         if (lasting != null)
@@ -265,6 +280,9 @@ public sealed partial class CombatEngine
                 case 101: ApplyHealing(_player.MaxHp); break;
                 case 77: CorpseSought?.Invoke(); break;
                 case 154: Cure(e => e.IsDebuff); break;
+                default:
+                    if (WorldKinds.Contains(fx.Kind)) WorldTouched?.Invoke(new WorldTouch(fx.Kind, value, spell, by?.Ability, by?.Caster ?? this));
+                    break;
             }
         }
     }

@@ -9,6 +9,13 @@
 - With Kunark open, the fighting classes learn disciplines, most of them from level 51.
 - See [melee](docs/reference/melee.md).
 
+## Unreleased — Call of the Hero, Summon Corpse and other spells of travel and sight
+
+- New for every class that had them: Call of the Hero, Evacuate and Succor, Translocate, Summon Corpse, Sacrifice, Shrink and Grow, Bind Sight, Eye of Zomm, Sentinel, True North, the spells that sense undead, summoned creatures and animals, and Wake of Karana.
+- They work between players on a server. Translocate and Sacrifice ask first.
+- Server and players have to update together.
+- See [class spells](docs/reference/class-spells.md#spells-that-move-or-change-someone-in-the-world).
+
 ## Unreleased — Alternate advancement
 
 - From level 51 a share of your experience can go to points instead of the next level, once Luclin is open. The points buy 210 abilities of EverQuest, from more strength to Divine Arbitration. Planes of Power adds its own.

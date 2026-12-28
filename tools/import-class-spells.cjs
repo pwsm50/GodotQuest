@@ -19,12 +19,11 @@ const move = 3, root = 99, noSpeed = -10000;
 // The highest level of target these work on is known to the server only.
 const levelLimited = [21, 22, 23, 31];
 const pets = [33, 71, 106];
-// Gate, rings, portals and evacuations are in ZoneLines.json, and spells for a faction's favor in Abilities.cs.
-const elsewhere = [19, 26, 83, 88, 104, 145];
+// Gate, rings and portals are in ZoneLines.json, and spells for a faction's favor in Abilities.cs.
+const elsewhere = [19, 26, 83, 88, 145], evacuate = 88, translocate = 104, summonCorpse = 91;
 // Spells that only do things this game does not have. The document lists them.
-const useless = new Set([25, 52, 53, 54, 56, 61, 67, 73, 75, 76, 81, 89, 91,
-    82, 84, 93, 94, 95, 102, 103, 134, 135, 136, 137, 138, 139, 141, 142, 143, 148, 149]);
-const endurance = 24;
+const useless = new Set([25, 61, 75, 81, 84, 94, 102, 103, 134, 135, 136, 137, 138, 139, 141, 142, 143, 148, 149]);
+const endurance = 24, size = 89, bindSight = 73, petOnly = [14, 38];
 // Not spells of a player: a copy of Fear for creatures, the skills Lay on Hands and Harm Touch, and what Vampiric Embrace sets off.
 const notSpells = name => /Fear2$|^VampEmbrace|^Lay on Hands$|^Harm Touch$/.test(name);
 // Pets that only draw or deal damage for a moment.
@@ -49,8 +48,9 @@ function readClient(file) {
     return spells;
 }
 
-const db = readTables(dump, ['spells_new', 'pets', 'npc_types']);
+const db = readTables(dump, ['spells_new', 'pets', 'npc_types', 'zone']);
 const later = new Map(db.spells_new.map(spell => [spell.id, spell]));
+const zones = new Set(db.zone.map(zone => zone.short_name));
 const npcs = new Map(db.npc_types.map(npc => [npc.id, npc]));
 const isBlank = ([kind, base]) => kind === blank || kind === charisma && !base;
 
@@ -65,11 +65,13 @@ const procs = new Set(castable.flatMap(spell => spell.effects.filter(effect => e
 for (const spell of [...castable, ...listed.filter(spell => procs.has(spell.id)).map(spell => ({...spell, classes: {}}))]) {
     const filled = spell.effects.filter(effect => !isBlank(effect)), kinds = filled.map(effect => effect[0]);
     if (kinds.some(kind => elsewhere.includes(kind))) continue;
-    if (kinds.every(kind => useless.has(kind) || kind === endurance && kinds.length > 1)) { left.push(spell.name); continue; }
+    if (petOnly.includes(spell.target) && kinds.some(kind => kind === size || kind === bindSight) || kinds.every(kind => useless.has(kind) || kind === endurance && kinds.length > 1)) { left.push(spell.name); continue; }
     const now = later.get(spell.id);
     if (!now) throw Error(`${spell.name} is not in the dump`);
     const effects = spell.effects.map(([kind, base, max, formula], slot) => {
         if (kind === move && base === noSpeed) return [root, base, max, 100, 0, slot];
+        // The highest level of a corpse's owner is only known to the server. The client file has a 1 there.
+        if (kind === summonCorpse) return [kind, now['effect_base_value' + (slot + 1)], max, formula, 0, slot];
         // The client file leaves some limits out. The later one is only used where the rest of the effect is the same.
         const twin = Array.from({length: 12}, (_, i) => i + 1).find(i => now['effectid' + i] === kind && (levelLimited.includes(kind) || now['effect_base_value' + i] === base));
         if (!max && twin && (levelLimited.includes(kind) || now['formula' + twin] === formula)) max = now['max' + twin];
@@ -123,7 +125,9 @@ function laterSpell(now) {
     const effects = Array.from({length: 12}, (_, i) => [now['effectid' + (i + 1)], now['effect_base_value' + (i + 1)], now['max' + (i + 1)], now['formula' + (i + 1)], 0, i])
         .filter(effect => !isBlank(effect)).map(effect => effect[0] === move && effect[1] === noSpeed ? [root, noSpeed, effect[2], 100, 0, effect[5]] : effect[0] === 109 ? [32, ...effect.slice(1)] : effect);
     const kinds = effects.map(effect => effect[0]);
-    if (kinds.some(kind => elsewhere.includes(kind))) return '';
+    // To the safe point of the same zone, or to another zone.
+    if (kinds.some(kind => elsewhere.includes(kind)) && !(kinds.includes(evacuate) && now.teleport_zone === 'same')) return '';
+    if (petOnly.includes(now.targettype) && kinds.some(kind => kind === size || kind === bindSight)) return name;
     if (kinds.every(kind => useless.has(kind) || kind === endurance && kinds.length > 1)) return name;
     const isPet = kinds.some(kind => pets.includes(kind));
     if (isPet) {
@@ -140,6 +144,7 @@ function laterSpell(now) {
         resist: now.resisttype > 5 ? 1 : now.resisttype, resistDiff: now.ResistDiff, good: now.goodEffect ? 1 : 0,
         durationFormula: now.buffdurationformula, duration: now.buffduration, push: now.pushback,
         onYou: text(now.cast_on_you), onOther: text(now.cast_on_other), fades: text(now.spell_fades), pet: isPet ? now.teleport_zone : '', recourse: 0,
+        ...(kinds.includes(translocate) && zones.has(now.teleport_zone) ? {to: [now.teleport_zone, now.effect_base_value2, now.effect_base_value1, now.effect_base_value3, now.effect_base_value4]} : {}),
         effects: effects.filter(effect => effect[0] !== 148 && effect[0] !== 149),
     };
 }
