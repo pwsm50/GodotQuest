@@ -221,6 +221,12 @@ internal static class BestiaryChecks
         await Until(() => !book.IsBusy && book.MapForTest.Spots.Count == brought.Places, "the places of a script");
         check(book.TextForTest.Contains(brought.Sets[0].Rules[^1]) && book.TextForTest.Contains("not always taken", StringComparison.OrdinalIgnoreCase), $"{brought.Mob.Name} says what brings it: {string.Join(" ", brought.Sets[0].Rules)}");
         await capture("bestiary-9-script");
+        // Nothing else stands in the Plane of Time, so only these places say how large the plain sheet must be.
+        var lone = MobCatalog.Catalog.Mobs.Where(m => m.Name == "an undead guardian").Select(Book.Open).First(p => p.Places == 3);
+        book.Open(lone.Mob);
+        await Until(() => !book.IsBusy && book.MapForTest.Spots.Count == lone.Places, "the places in the Plane of Time");
+        check(book.MapForTest.ShowsAllSpots, "the map shows a script's places in a zone where nothing else stands");
+        await capture("bestiary-10-alone");
         var dread = MobCatalog.Catalog.ByKey("fearplane/72000")!;
         book.Open(dread);
         await Frames();

@@ -35,6 +35,7 @@ internal sealed partial class SpawnMapView : Control
     internal int Chosen { get; private set; } = -1;
     internal bool HasTerrain => _map != null;
     internal IReadOnlyList<Mark> Spots => _spots;
+    internal bool ShowsAllSpots => _spots.All(s => new Rect2(Vector2.Zero, Size).HasPoint(OnMap(s.At)));
     internal int OthersForTest => _others.Length;
 
     private sealed partial class Sheet(Action<Control> draw) : Control
@@ -67,18 +68,23 @@ internal sealed partial class SpawnMapView : Control
             ZoneMapView.Paint(_paint, map);
             _land = map.Land;
         }
-        else if (others.Length > 0)
-        {
-            var box = new Rect2(others[0], Vector2.Zero);
-            foreach (var at in others) box = box.Expand(at);
-            _land = box.Grow(MathF.Max(15, MathF.Max(box.Size.X, box.Size.Y) * .06f));
-        }
-        else _land = new(-100, -100, 200, 200);
+        else _land = Around(others);
+    }
+
+    /// <summary>The part of a zone without a map that holds all these places.</summary>
+    private static Rect2 Around(Vector2[] places)
+    {
+        if (places.Length == 0) return new(-100, -100, 200, 200);
+        var box = new Rect2(places[0], Vector2.Zero);
+        foreach (var at in places) box = box.Expand(at);
+        return box.Grow(MathF.Max(15, MathF.Max(box.Size.X, box.Size.Y) * .06f));
     }
 
     internal void SetSpots(Mark[] spots, List<Trail> trails)
     {
         (_spots, _trails, Chosen, _hover) = (spots, trails, -1, -1);
+        // A script may bring a creature where nothing else stands.
+        if (_map == null) _land = Around([.. _others, .. spots.Select(s => s.At)]);
         _level = spots.Length == 0 ? _map?.Base ?? 0 : spots.Select(s => s.Height).Order().ElementAt(spots.Length / 2);
         Whole();
     }
