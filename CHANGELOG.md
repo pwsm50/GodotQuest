@@ -8,6 +8,10 @@
 - Drop a chat window on another to make tabs of them. A tab is marked when something new comes in. Pull a tab out to get the window back.
 - The log file still has every line.
 
+## Unreleased — Dropped bags lie at your feet on a server
+
+- Whoever dropped a bag on a server right after a teleport could find it lying where they had been before, out of everybody's reach. The server now learns where you stand before it hears of the bag.
+
 ## Unreleased — A tombstone for your corpse
 
 - When you die, a tombstone on the map and the mini map marks where your corpse lies. It vanishes when the corpse is fully looted.
