@@ -16,6 +16,7 @@
 - Everybody sees them: on you, on the character sheet, and on other players.
 - Other players' torches and burning weapons show their flames, which were missing.
 - See [epic weapons](docs/reference/epic-weapons.md).
+
 ## Unreleased — Windows close when you walk away
 
 - Conversations, shops, banks and guild master lessons close by themselves once you are 15 m from the one you are dealing with, up and down included. What you carry on the pointer goes back to its place.
