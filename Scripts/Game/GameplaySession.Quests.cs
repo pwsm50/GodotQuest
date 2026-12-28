@@ -391,7 +391,7 @@ public partial class GameplaySession
             bool named = offer.Wants.Any(i => Mentions(text, QuestRecord.NameOf(i)));
             if (!named && (hail || real.Count > 1)) continue;
             if (QuestRecord.Learn(npc, _questWorld.TypeOf(npc), DataZone(npc.Def), HomeName(npc), offer, text) is not { } note) continue;
-            Say(ChatKind.Quest, $"Journal: {note.Title}. Press J to read it.");
+            Say(ChatKind.Quest, $"Journal: {note.Title}. Press {CampCheck.UI.KeyBindings.Name(CampCheck.UI.GameAction.Journal)} to read it.");
         }
         Journal.Refresh();
     }
@@ -411,7 +411,7 @@ public partial class GameplaySession
     private void Deliver(SpawnedNpc npc, int item, string text)
     {
         if (!QuestScripts.Wanted.Contains(item) || DroppedItems.FindId(item) is not { } id || ItemDatabase.Get(id)?.Kind != ItemKind.Other) return;
-        if (QuestRecord.Carry(npc, HomeName(npc), item, text) is { } note) Say(ChatKind.Quest, $"Journal: {note.Title}. Press J to read it.");
+        if (QuestRecord.Carry(npc, HomeName(npc), item, text) is { } note) Say(ChatKind.Quest, $"Journal: {note.Title}. Press {CampCheck.UI.KeyBindings.Name(CampCheck.UI.GameAction.Journal)} to read it.");
         Journal.Refresh();
     }
 

@@ -70,7 +70,7 @@ internal partial class DebugWindow : CanvasLayer
         Layer=23;
         var root=Root(this,"DebugRoot");
         var p=Window(root,1760,1290,"DEBUG","Flight, character and world controls","star",
-            Hide,out _state,out _,"F8   ·   Show or hide this window","Escape   ·   Debug mode");
+            Hide,out _state,out _,$"{KeyBindings.Name(GameAction.DebugWindow)}   ·   Show or hide this window","Escape   ·   Debug mode");
         var index=EqAssetsIndex.Load(world.AssetsRoot);
         Box(p,38,194,496,756);
         Section(p,"MOVEMENT",64,216,442);

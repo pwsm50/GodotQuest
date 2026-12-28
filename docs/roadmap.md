@@ -91,7 +91,6 @@ Do not "fix" these.
 | **Food, drink and alcohol.** They exist as items without use. | missing | M | Classic | None |
 | **Weight.** Items and coins weigh nothing, so strength and weight-reducing bags matter less. | missing | M | Classic | None |
 | **Camping out.** `/camp` is instant. EverQuest made you sit for 30 seconds. | stand-in | S | Classic | None |
-| **First-person view.** EverQuest's default view. The camera stops 3.2 m behind you. | missing | M | Classic | None |
 | **Autorun and `/follow`.** | missing | S | Classic | None |
 
 ## 4. Creatures and zones
@@ -140,7 +139,6 @@ Do not "fix" these.
 | **Zone ambience.** Wind, birds, caves, crowds. | missing | M | Classic | None |
 | **Button sounds.** | missing | M | Classic | None |
 | **Light sources and night vision.** Nights and dungeons are dark now, but torches light nothing and all races see alike. | missing | M | Classic | None |
-| **Key rebinding.** | missing | M | Classic | None |
 | **Deleting a character** from character select. | missing | S | Classic | None |
 | **Everyday commands.** `/pet`, `/follow`, `/split`, `/inspect`, `/played`, `/surname`, `/yell` and social emotes such as `/wave`. | missing | M | Classic | Pets for `/pet` |
 | **18 skill icons.** See [TODO.md](../TODO.md). | partial | S | Classic | Paul picks icons |
@@ -196,7 +194,7 @@ Claude's proposal. Paul has not ranked it. Each step can be played when it is do
 5. **Improve creatures and travel.** Pathfinding, traps, creature spells, sailing boats.
 6. **Play together.** Gear and pets of others, guilds, test players on a server.
 7. **The late game.** Alternate advancement, boss fights, planar flags, mounts, the Bazaar.
-8. **Finish and test.** Ambience, key rebinding, character deletion, everyday commands, then play zones, raids and quests and fix what breaks.
+8. **Finish and test.** Ambience, character deletion, everyday commands, then play zones, raids and quests and fix what breaks.
 
 **Rule for all steps:** follow the rules for new code in [online-play.md](online-play.md), so that a server can run it without a screen.
 

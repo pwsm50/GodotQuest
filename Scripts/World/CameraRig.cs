@@ -44,7 +44,7 @@ public partial class CameraRig : Node3D
     public void OnForwardMovement()
     {
         if (!_orbitPending || _leftDragging || _dragging || _follow == null || _benchmarkMode) return;
-        if (RecenterOnForward)
+        if (RecenterOnForward || FirstPerson)
         {
             _yaw = _follow.FacingYaw - MathF.PI;
             _elevation = _priorPitch;
@@ -60,7 +60,28 @@ public partial class CameraRig : Node3D
     public float Yaw => _yaw;
     public float Elevation => _elevation;
     public bool IsFollowingPlayer => _follow != null;
-    public float Distance => _distance;
+    public float Distance => FirstPerson ? 0f : _distance;
+
+    private bool _wantsFirst;
+    private float _elevationBehind = FollowElevation;
+    /// <summary>Through the character's own eyes. Someone dead sees their body from outside.</summary>
+    public bool FirstPerson => _wantsFirst && _follow is { IsDead: false };
+    /// <summary>Raised when the player changes the view, so that it can be remembered.</summary>
+    internal event Action<bool>? ViewChanged;
+
+    /// <summary>What the camera looks at or from, above the character's feet.</summary>
+    internal float PivotHeight => FirstPerson ? _follow!.EyeHeight : PlayerController.PivotHeight;
+
+    internal void SetFirstPerson(bool on, bool byPlayer = false)
+    {
+        if (_benchmarkMode || on == _wantsFirst) return;
+        if (on) (_elevationBehind, _elevation) = (_elevation, 0f);
+        else _elevation = _elevationBehind;
+        _wantsFirst = on;
+        Camera.Near = on ? .05f : .1f;
+        Snap();
+        if (byPlayer) ViewChanged?.Invoke(on);
+    }
 
     public CameraRig(MapFileData map, Vector3 focus, bool benchmarkMode)
     {
@@ -105,7 +126,7 @@ public partial class CameraRig : Node3D
     internal void Snap()
     {
         if (_follow == null) return;
-        _target = _follow.GlobalPosition + new Vector3(0f, PlayerController.PivotHeight, 0f);
+        _target = _follow.GlobalPosition + new Vector3(0f, PivotHeight, 0f);
         _wantedY = _target.Y;
         UpdateCamera();
     }
@@ -114,7 +135,9 @@ public partial class CameraRig : Node3D
     internal void Match(CameraRig other)
     {
         (_distance, _elevation, RecenterOnForward) = (other._distance, other._elevation, other.RecenterOnForward);
+        (_wantsFirst, _elevationBehind, Camera.Near) = (other._wantsFirst, other._elevationBehind, other.Camera.Near);
         Camera.Fov = other.Camera.Fov;
+        Snap();
         UpdateCamera();
     }
 
@@ -141,7 +164,7 @@ public partial class CameraRig : Node3D
             Vector3 p = _follow.VisualPosition;
             _target.X = p.X;
             _target.Z = p.Z;
-            float wantY = p.Y + PlayerController.PivotHeight;
+            float wantY = p.Y + PivotHeight;
             // Count the player's movement during the frame. Otherwise the distance the camera trails behind in a fall
             // changes with the length of each frame, and the character shakes on screen.
             if (dt > 0f)
@@ -151,6 +174,15 @@ public partial class CameraRig : Node3D
             }
             _wantedY = wantY;
             if (MathF.Abs(_target.Y - wantY) < 0.01f) _target.Y = wantY;
+            if (FirstPerson)
+            {
+                // Soft on stairs, but the eyes never leave the head.
+                _target.Y = Math.Clamp(_target.Y, wantY - .25f, wantY + .25f);
+                // Whatever turns the character turns the view, except while the left button looks around.
+                if (!_leftDragging && !_orbitPending) _yaw = _follow.FacingYaw - MathF.PI;
+            }
+            // The camera of character select looks at the body from outside.
+            _follow.HideBody(FirstPerson && GetViewport().GetCamera3D() is not CharacterShot);
             UpdateCamera();
             return;
         }
@@ -243,7 +275,8 @@ public partial class CameraRig : Node3D
         if (e is InputEventMouseButton {Pressed:true} click && GetViewport().GuiGetFocusOwner() is Control focus
             && focus is LineEdit or TextEdit && !focus.GetGlobalRect().HasPoint(click.Position))
             focus.ReleaseFocus();
-        if (!_mouseCaptured || e is not (InputEventMouseMotion or InputEventMouseButton)) return;
+        // The other buttons of the mouse can be bound to anything.
+        if (!_mouseCaptured || e is not (InputEventMouseMotion or InputEventMouseButton { ButtonIndex: not (MouseButton.Middle or MouseButton.Xbutton1 or MouseButton.Xbutton2) })) return;
         _UnhandledInput(e);
         GetViewport().SetInputAsHandled();
     }
@@ -314,6 +347,16 @@ public partial class CameraRig : Node3D
 
     private void Zoom(float factor)
     {
+        if (_wantsFirst)
+        {
+            if (factor > 1f) SetFirstPerson(false, true);
+            return;
+        }
+        if (_follow != null && factor < 1f && _distance <= FollowMinDistance + .01f)
+        {
+            SetFirstPerson(true, true);
+            return;
+        }
         float min = _follow != null ? FollowMinDistance : 8f;
         float max = _follow != null ? FollowMaxDistance : 260f;
         _distance = Mathf.Clamp(_distance * factor, min, max);
@@ -325,9 +368,9 @@ public partial class CameraRig : Node3D
         float ce = MathF.Cos(_elevation);
         Vector3 offsetDir = new(MathF.Sin(_yaw) * ce, MathF.Sin(_elevation), MathF.Cos(_yaw) * ce);
         Vector3 pivot = _target;
-        Vector3 position = pivot + offsetDir * _distance;
+        Vector3 position = pivot + offsetDir * Distance;
 
-        if (_follow is { Phasing: false } && IsInsideTree())
+        if (_follow is { Phasing: false } && !FirstPerson && IsInsideTree())
         {
             try
             {

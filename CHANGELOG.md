@@ -1,5 +1,11 @@
 # EverQuest changelog
 
+## Unreleased — Choose your keys, and first-person view
+
+- Every key can be changed under Escape, Controls, also to combinations such as Ctrl+E and to extra mouse buttons. Strafing left and right have actions of their own now, without a key at first.
+- F9, or zooming in all the way, looks through your character's own eyes.
+- See [keys and views](docs/reference/controls.md).
+
 ## Unreleased — The dead keep their armor and color
 
 - Creatures no longer change their look when they die. People lost their armor, and black and polar bears turned brown. Every armor, color and head of all zones now stays, also for other players on a server.
