@@ -10,7 +10,7 @@ public sealed record ItemUse(ItemDef Item, bool Worn, Func<int> Left, Action Spe
     /// <summary>The item in one slot of the pack or a bag. Null when a click there does nothing.</summary>
     internal static ItemUse? Carried(Inventory pack, InventoryItem bag, int index)
     {
-        if (bag.Slots.ElementAtOrDefault(index) is not { } stack || ItemDatabase.Get(stack.Id) is not { IsUsable: true } item) return null;
+        if (bag.Slots.ElementAtOrDefault(index) is not { } stack || ItemDatabase.Get(stack.Id) is not { IsUsable: true } item || pack.IsLocked(bag)) return null;
         return new(item, false, () => bag.Slots[index] == stack && pack.Holds(bag) ? item.ChargesLeft(stack.Used, stack.Count) : 0, () =>
         {
             if (item.StackLimit <= 1) stack.Used++;

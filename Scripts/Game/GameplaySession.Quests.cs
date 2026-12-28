@@ -424,8 +424,9 @@ public partial class GameplaySession
     {
         if (thing.Taken || _ground.PlaceOf(thing) is not { } at || !Character.IsAlive) return false;
         if (_world.Player is { } player && player.GlobalPosition.DistanceTo(at) > GrabMeters) { ShowMessage("You are too far away to pick that up."); return true; }
+        if (Character.Inventory.Refuses(ItemId(thing.Item))) { ShowMessage(ItemDatabase.Get(ItemId(thing.Item))!.AlreadyOwned); return true; }
         if (IsShared) { ReachFor(thing); return true; }
-        if (Character.Inventory.Store(ItemId(thing.Item)) > 0) { ShowMessage("Your inventory is full."); return true; }
+        if (Character.Inventory.Gain(ItemId(thing.Item)) > 0) { ShowMessage("Your inventory is full."); return true; }
         Say(ChatKind.Loot, $"You pick up {QuestRecord.NameOf(thing.Item)}.");
         _questWorld.Lift(thing);
         Sheet.UpdateBag();
@@ -809,7 +810,10 @@ public partial class GameplaySession
         public override void Give(int item, int count)
         {
             if (DroppedItems.FindId(item) is not { } id) { Log($"{Zone}: no item {item}"); return; }
-            for (int i = 0; i < count; i++) Player.Inventory.Grant(id);
+            int given = 0;
+            while (given < count && Player.Inventory.Grant(id)) given++;
+            if (given == 0) { if (count > 0) _game.Say(ChatKind.Loot, ItemDatabase.Get(id)!.AlreadyOwned); return; }
+            count = given;
             _game._received.Add(item);
             _game.Say(ChatKind.Loot, $"You receive {QuestRecord.NameOf(item)}{(count > 1 ? $" ×{count}" : "")}.");
             _game.Sheet.UpdateBag();

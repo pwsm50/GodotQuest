@@ -4,8 +4,6 @@ const CLASSES='WARRIOR CLERIC PALADIN RANGER SHADOWKNIGHT DRUID MONK BARD ROGUE 
 const RACES='Human,Barbarian,Erudite,Wood Elf,High Elf,Dark Elf,Half Elf,Dwarf,Troll,Ogre,Halfling,Gnome,Iksar,Vah Shir'.split(',');
 const STATS={ac:'AC',hp:'HP',mana:'MANA',astr:'STR',asta:'STA',aagi:'AGI',adex:'DEX',awis:'WIS',aint:'INT',acha:'CHA',
   mr:'SV_MAGIC',fr:'SV_FIRE',cr:'SV_COLD',dr:'SV_DISEASE',pr:'SV_POISON'};
-// The classes and races of March 2000. An item for all of them is for everybody, and what only later ones may use names them.
-const CLASSIC_CLASSES=0x3fff, CLASSIC_RACES=0xfff;
 // Bows, arrows, and the two kinds of throwing weapons.
 const BOW=5,THROWN=[7,19],ARROW=27,FLIES=[BOW,ARROW,...THROWN];
 const WORN=2,EXPENDABLE=3,POTION=21,FOOD=14,DRINK=15,BOOK=2,HASTE=998;
@@ -25,11 +23,10 @@ function effectsOf(i,known){
   return o;
 }
 
-function restricted(mask,classic,names){
-  if((mask&classic)===classic) return null;
-  const all=mask&(1<<names.length)-1;
-  const now=names.filter((_,b)=>(all&classic)>>b&1);
-  return now.length||!all?now:names.filter((_,b)=>all>>b&1);
+/** The names that a mask stands for, or null when it has all of them. */
+function restricted(mask,names){
+  const all=(1<<names.length)-1;
+  return (mask&all)===all ? null : names.filter((_,b)=>mask>>b&1);
 }
 
 /** @param known whether a spell id exists */
@@ -47,9 +44,16 @@ function itemRow(i,id,known){
   set('material',i.material); if(i.color&0xffffff) o.color=(i.color&0xffffff).toString(16).padStart(6,'0');
   if(stacks(i)) o.stack=i.stacksize;
   if(i.itemclass===1) o.bag=i.bagslots;
-  if(i.itemclass===BOOK) o.book=1;
+  if(i.itemclass===BOOK){
+    o.book=1;
+    // The name of its text in Books.json. A zero stands for none.
+    const text=String(i.filename??'').toLowerCase();
+    if(text&&text!=='0') o.text=text;
+  }
+  // The gods whose followers may use it, one bit each. Zero is for everybody.
+  set('deity',i.deity);
   if(i.slots){
-    const classes=restricted(i.classes,CLASSIC_CLASSES,CLASSES),races=restricted(i.races,CLASSIC_RACES,RACES);
+    const classes=restricted(i.classes,CLASSES),races=restricted(i.races,RACES);
     if(classes) o.classes=classes.join(' ');
     if(races) o.races=races.join(', ');
   }

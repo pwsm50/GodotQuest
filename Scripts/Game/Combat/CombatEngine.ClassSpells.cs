@@ -43,6 +43,8 @@ public sealed partial class CombatEngine
     {
         if (WhyNoAlternate(ability) is { } why) return why;
         if (ability.Spell is not { } spell) return null;
+        if (WhyNoMount(spell) is { } unhorsed) return unhorsed;
+        if (WhyNoSummon(spell) is { } owned) return owned;
         if (ability.TargetType == AbilityTarget.Pet)
         {
             if (_pet is not { IsAlive: true } pet) return "You do not have a pet.";
@@ -91,7 +93,7 @@ public sealed partial class CombatEngine
             {
                 if (friend.Aid is { } far)
                 {
-                    far.Land(ability, power, pulse, Focus(MoreHealing, ability), Focus(LongerSpell, ability));
+                    far.Land(this, ability, power, pulse, Focus(MoreHealing, ability), Focus(LongerSpell, ability));
                     if (ClassSpells.Direct(spell, _player.Level).Healing is var healing and > 0) HealedFar(friend, by.Scaled(healing));
                     if (!pulse) Message?.Invoke($"{spell.Name} lands on {friend._player.Name}.");
                 }

@@ -11,7 +11,12 @@ namespace CampCheck;
 public partial class GameplaySession
 {
     private const float BotRadius=60f;
-    private static readonly string[] BotNames=["Kessa","Orlen","Tavin","Miriel","Jorin","Lysa","Doran","Vella","Arden","Bren","Cerys","Delia","Enid","Finn","Greta","Hale","Iris","Juno","Kira","Lorn","Mara","Nolan","Oren"];
+    /// <summary>How many a player can have.</summary>
+    internal const int MostBots=23;
+    /// <summary>More than one player can have, because a server gives every name only once.</summary>
+    internal static readonly string[] BotNames=["Kessa","Orlen","Tavin","Miriel","Jorin","Lysa","Doran","Vella","Arden","Bren","Cerys","Delia","Enid","Finn","Greta","Hale","Iris","Juno","Kira","Lorn","Mara","Nolan","Oren",
+        "Alden","Bertram","Caspian","Dagan","Edric","Falk","Gavin","Hector","Ivar","Jasper","Kellan","Leoric","Magnus","Nestor","Osric","Perrin","Quill","Rowan","Soren","Torvin","Ulric","Varek","Wendel","Yorick","Zane","Aldric","Brom","Corwin","Darian","Emeric",
+        "Aria","Brienne","Celia","Dara","Elowen","Fiona","Gwen","Hilda","Isolde","Jessa","Katrin","Liora","Moira","Nessa","Odette","Petra","Quinna","Rhea","Selene","Tamsin","Una","Vera","Willa","Ysolde","Zelda","Adela","Bridget","Corinna","Dahlia","Esme"];
     private static readonly string[] Banter=[
         "Anyone looking for a healer?", "Mind if I hunt here?", "How's the hunting today?",
         "I think I took a wrong turn.", "Anyone need a hand?", "I'll keep an eye out for trouble.",
@@ -19,13 +24,16 @@ public partial class GameplaySession
         "Who's pulling next?", "I should have brought another bag.", "Anyone else working on their spells?"
     ];
 
-    private static readonly HashSet<string> Women=["Kessa","Miriel","Lysa","Vella","Cerys","Delia","Enid","Greta","Iris","Juno","Kira","Mara"];
+    private static readonly HashSet<string> Women=["Kessa","Miriel","Lysa","Vella","Cerys","Delia","Enid","Greta","Iris","Juno","Kira","Mara",
+        "Aria","Brienne","Celia","Dara","Elowen","Fiona","Gwen","Hilda","Isolde","Jessa","Katrin","Liora","Moira","Nessa","Odette","Petra","Quinna","Rhea","Selene","Tamsin","Una","Vera","Willa","Ysolde","Zelda","Adela","Bridget","Corinna","Dahlia","Esme"];
     private const float ReviveSeconds=10f;
     private static string SummonHelp=>$"basic, medium or best · level 1 to {CharacterState.MaxLevel} · class names";
 
     // Bots are session actors only. They never enter the roster, spawn pool or world save.
-    private sealed class TestPlayer(SpawnedNpc actor,CharacterState state,CombatEngine engine,GearTier gear,Vector3 home)
+    private sealed class TestPlayer(SpawnedNpc actor,CharacterState state,CombatEngine engine,GearTier gear,Vector3 home,ushort id)
     {
+        /// <summary>On a server, the id that everybody else knows them by. Otherwise 0.</summary>
+        public readonly ushort Id=id;
         public readonly SpawnedNpc Actor=actor;
         public readonly CharacterState State=state;
         public readonly CombatEngine Engine=engine;
@@ -41,6 +49,11 @@ public partial class GameplaySession
         public bool SingsForBattle;
         public ClassId Class=>State.Class;
         public bool Up=>State.IsAlive;
+        // What the server knows of them.
+        public readonly Vitals Told=new();
+        public Net.PlayerMove Sent;
+        public Net.PetLook? PetTold;
+        public bool? Standing;
     }
 
     /// <summary>What to summon: gear, level, and classes to put in front of the usual mix.</summary>
@@ -91,13 +104,13 @@ public partial class GameplaySession
             case "hold": _botsHold=true; Info("Test players stop pulling. They still defend themselves, you and their group."); return;
             case "hunt": _botsHold=false; Info("Test players hunt again."); return;
         }
-        if(ReadOrder(arg,counted:true) is not {} order || order.Count>BotNames.Length-_bots.Count)
+        if(ReadOrder(arg,counted:true) is not {} order || order.Count>MostBots-_bots.Count)
         {
             Info($"Use /bot [count] [{SummonHelp}], /bot list, /bot hold, /bot hunt or /bot clear. Up to 23 local test players.");
             return;
         }
         var classes=order.Classes.Concat(Shuffled(OpenClasses())).Concat(Shuffled(OpenClasses())).Take(order.Count).ToArray();
-        if(SummonBots(order,classes)) Info("Local test players hunt within 60 m. Their kills affect the zone. Use /bot clear to dismiss them.");
+        SummonBots(order,classes,()=>Info("Test players hunt within 60 m. Their kills affect the zone. Use /bot clear to dismiss them."));
     }
 
     private static ClassId[] OpenClasses()=>Enum.GetValues<ClassId>().Where(c=>Expansions.Has(ClassicCharacterData.Era(c))).ToArray();
@@ -111,31 +124,43 @@ public partial class GameplaySession
         foreach(var b in _bots)
         {
             b.Engine.Retire();
-            if(Parties.Of(b.State)!=null || Parties.InRaid(b.State)) Parties.Leave(b.State);
+            // On a server they leave their group there.
+            if(Online==null && (Parties.Of(b.State)!=null || Parties.InRaid(b.State))) Parties.Leave(b.State);
             Actors.RemoveTestPlayer(b.Actor.Id);
         }
         Parties.Quiet=false;
+        if(_bots.Count>0 || _botsAsked!=null) Online?.Tell(Net.Msg.BotClear,_=>{});
+        _botsAsked=null;
         _bots.Clear();
         _bandsChanged=true;
         CheckInvitation();
     }
 
-    private bool SummonBots(SummonOrder order,IReadOnlyList<ClassId> classes)
+    /// <param name="then">What to do when they are here. On a server that takes a moment.</param>
+    private void SummonBots(SummonOrder order,IReadOnlyList<ClassId> classes,Action then)
+    {
+        if(Online==null) { if(BringBots(order,classes,null)) then(); return; }
+        if(!_zoneKnown || IsShared && !HasCreatures) { Say(ChatKind.System,"The zone is still waking up. Try again in a moment."); return; }
+        // The server gives each an id and a name that nobody else there has.
+        AskForBots(classes.Count,granted=>{ if(BringBots(order,classes,granted)) then(); });
+    }
+
+    private bool BringBots(SummonOrder order,IReadOnlyList<ClassId> classes,IReadOnlyList<(ushort Id,string Name)>? granted)
     {
         if(_world.Player is not {} player) return false;
-        if(IsShared) { Say(ChatKind.System,"Test players only come along in the private world of this computer."); return false; }
         var home=player.GlobalPosition;
         home.Y=_world.ClosestFloor(home.X,home.Z,home.Y,4,float.NaN);
         if(!float.IsFinite(home.Y)) { Say(ChatKind.System,"Stand near solid ground to summon test players."); return false; }
-        foreach(var cls in classes) SpawnBot(home,cls,order.Gear,order.Level);
+        for(int i=0;i<classes.Count;i++) SpawnBot(home,classes[i],order.Gear,order.Level,granted?[i]??(0,BotNames[_bots.Count]));
+        if(granted!=null) AnnounceBots(granted.Count);
         _bandsChanged=true;
         return true;
     }
 
-    private void SpawnBot(Vector3 home,ClassId cls,GearTier gear,int level)
+    private void SpawnBot(Vector3 home,ClassId cls,GearTier gear,int level,(ushort Id,string Name) who)
     {
         int index=_bots.Count;
-        string name=BotNames[index];
+        string name=who.Name;
         var def=ClassicCharacterData.GetClass(cls);
         var race=Any(def.PlayableRaces.Where(r=>Expansions.Has(ClassicCharacterData.Era(r,cls))).DefaultIfEmpty(def.PlayableRaces[0]).ToArray());
         var draft=new CharacterDraft {Name=name,Race=race,Class=cls,Gender=Women.Contains(name)?GenderId.Female:GenderId.Male,
@@ -153,7 +178,8 @@ public partial class GameplaySession
             CurrentHp=state.Hp,IsPlayer=true,Gear=Player.WornGear.Of(state)};
         Place(actor,home);
         var engine=new CombatEngine(state,Combat);
-        var bot=new TestPlayer(actor,state,engine,gear,home);
+        var bot=new TestPlayer(actor,state,engine,gear,home,who.Id);
+        if(who.Id!=0) engine.Far=new FarFights(this,who.Id);
         var entry=home+Vector3.Right.Rotated(Vector3.Up,index*2.4f)*2;
         for(int i=0;i<4;i++) StepToward(actor,bot.Steering,At(actor),entry,.4f);
         Actors.SpawnActor(actor);
@@ -167,16 +193,16 @@ public partial class GameplaySession
         var (engine,actor)=(bot.Engine,bot.Actor);
         WireMobActions(engine);
         engine.Group=()=>GroupOf(bot.State);
-        engine.PlayerSwung+=_=>Actors.PlayOneShot(actor.Id,AvatarAnimState.Attack);
-        engine.DamageReceived+=(_,_)=>Actors.PlayOneShot(actor.Id,AvatarAnimState.Damage);
+        engine.PlayerSwung+=_=>Play(bot,AvatarAnimState.Attack);
+        engine.DamageReceived+=(_,_)=>Play(bot,AvatarAnimState.Damage);
         engine.VisualEffect+=(spell,mob,cast)=>{
-            if(cast && spell.Kind!=AbilityKind.Ability) Actors.PlayOneShot(actor.Id,AvatarAnimState.Cast);
+            if(cast && spell.Kind!=AbilityKind.Ability) Play(bot,AvatarAnimState.Cast);
             if(mob==null && !cast && spell.TargetType==AbilityTarget.SingleAlly && engine.CastAlly!=null) return;
             Feedback.Play(spell,mob??Stand(bot),cast);
         };
         engine.AllyReached+=ShowAlly;
         engine.AbilityCast+=ability=>{
-            if(ability.IsAttack || ability.IsShot) Actors.PlayOneShot(actor.Id,ability.IsShot?AvatarAnimState.Ranged:AvatarAnimState.Attack);
+            if(ability.IsAttack || ability.IsShot) Play(bot,ability.IsShot?AvatarAnimState.Ranged:AvatarAnimState.Attack);
             if(Notable(bot,null)) Nearby(actor,ChatKind.Combat,$"{actor.Name} {(ability.IsSong?"sings":ability.IsSpell?"casts":"uses")} {ability.Name}."); };
         engine.WorldTouched+=touch=>TouchWorld(bot,touch);
         engine.RaidShout+=ShowRaidShout;
@@ -187,6 +213,12 @@ public partial class GameplaySession
             away=away.LengthSquared()<.01f ? Vector3.Forward : away.Normalized();
             for(int i=0;i<Math.Min(20,(int)outward);i++) StepToward(actor,bot.Steering,At(actor),At(actor)+away*2,1);
         };
+    }
+
+    private void Play(TestPlayer bot,AvatarAnimState state)
+    {
+        Actors.PlayOneShot(bot.Actor.Id,state);
+        if(bot.Id!=0) TellFor(bot.Id,Net.Msg.Gesture,w=>w.Write((byte)state));
     }
 
     /// <summary>A stand-in for effects that play on a test player.</summary>

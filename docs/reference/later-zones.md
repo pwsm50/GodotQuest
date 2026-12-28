@@ -34,7 +34,6 @@ Which zones can be entered is set in [zone lines](zone-lines.md), not here.
 | Veksar, Plane of War | No spawns in the database. They stay empty |
 | Kael, Thurgadin, Icewell Keep | The war between giants and dwarves starts only through its scripts, untested |
 | Hollowshade Moor | The war of owlbears, wolves and grimlings runs from its script. The start is checked, the course is not |
-| Bazaar | Only the zone's own merchants, no player traders |
 | Cabilis, Shar Vahl and other later cities | Guild masters stand there and answer, but have no guild hall or scroll shop of their own as those of the old cities do |
 | Timorous Deep, Firiona Vie, Overthere, Cabilis, Iceclad | 15 boats are left out |
 | Charasis, City of Mist, Dalnir, Droga, Karnor, Kurn, Veeshan's Peak | One to five walkers each cross a gap in the floor for a moment |

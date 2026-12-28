@@ -120,6 +120,7 @@ public sealed partial class CombatEngine
         if (click.Rule != ItemClickRule.Anywhere && !click.UsedUp && click.CastSeconds > 0f && _player.Level < click.Level)
             return $"You must be level {click.Level} to use {use.Item.Name}.";
         if (!spell.Effects.Any(e => e.Kind == 83 ? spell.Destination != null : Works.Contains(e.Kind))) return $"{spell.Name} does nothing in this game yet.";
+        if ((WhyNoMount(spell) ?? WhyNoSummon(spell)) is { } hindrance) return hindrance;
         if (spell.PetType != "" && _pet is { IsAlive: true }) return "You cannot have more than one pet at a time.";
         if (spell.Has(68) && _pet is not { IsAlive: true }) return "You do not have a pet.";
         // The Manastone would rather not work than kill its owner.
@@ -130,7 +131,7 @@ public sealed partial class CombatEngine
     /// <summary>The effects that do something here, by EverQuest's numbers: at once (LandOnPlayer, LandOnMob) or for a while (SpellEffects).</summary>
     private static readonly HashSet<int> Works = new()
     {
-        0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 18, GoodwillEffect, 20, 21, 22, 23, 24, 26, 27, 28, 29, 30, 31, 32, 33, 35, 36, 40, Destroys, 42, 46, 47, 48, 49, 50, 55, 57, 58, 59,
+        0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 18, GoodwillEffect, Mounts.Summons, 20, 21, 22, 23, 24, 26, 27, 28, 29, 30, 31, 32, 33, 35, 36, 40, Destroys, 42, 46, 47, 48, 49, 50, 55, 57, 58, 59,
         63, 64, 65, 66, 68, 69, 71, 74, 77, 79, 78, 83, 85, 86, 87, 96, 97, 99, 100, 101, 110, 111, 112, 114, 115, 116, 117, 118, 121, 124, 125, 126, 127, 128, 129, 130, 131, 132, 150, 154,
         SenseUndead, SenseSummoned, SenseAnimals, TrueNorth, FlyingEye, BindSight, Sentinel, Evacuate, ChangeSize, SummonCorpse, EndRain,
     };
@@ -248,7 +249,9 @@ public sealed partial class CombatEngine
                 return;
             }
             if (lasting.IllusionRace != 0) Cure(e => e.IllusionRace != 0 && e.Id != lasting.Id);
+            if (!CanSit(lasting.IllusionRace)) Dismount();
             if (lasting.IsInvulnerable) StopAutoAttack();
+            if (lasting.MountSpell != 0) StandUp();
         }
         foreach (MobSpellEffect fx in spell.Effects)
         {
@@ -381,10 +384,17 @@ public sealed partial class CombatEngine
         Message?.Invoke($"{effect.Name} fades.");
     }
 
+    /// <summary>A spell that only brings Lore items the player has already.</summary>
+    private string? WhyNoSummon(MobSpell spell)
+    {
+        var brings = spell.Effects.Where(e => e.Kind == 32).Select(e => ItemDatabase.Get(DroppedItems.FindId(e.Base) ?? "")).OfType<ItemDef>().ToList();
+        return brings.Count > 0 && brings.All(i => _player.Inventory.Refuses(i.Id)) ? brings[0].AlreadyOwned : null;
+    }
+
     private void SummonItem(int eqItem)
     {
         if (ItemDatabase.Get(DroppedItems.FindId(eqItem) ?? "") is not { } item) return;
-        _player.Inventory.Grant(item.Id);
+        if (!_player.Inventory.Grant(item.Id)) { Message?.Invoke(item.AlreadyOwned); return; }
         Message?.Invoke($"You summon {item.Name}.");
         ItemSummoned?.Invoke(item);
     }

@@ -91,6 +91,7 @@ internal static class SpellEffects
                 case 55: effect.Rune += value; break;
                 case 57 when onPlayer: effect.IsLevitating = true; break;
                 case 58 when onPlayer: effect.IllusionRace = value; break;
+                case Mounts.Summons when onPlayer: effect.MountSpell = Mounts.Get(spell.Id)?.Spell ?? 0; used = effect.MountSpell != 0; break;
                 case 59: effect.DamageShield += Math.Abs(value); break;
                 case 69: effect.MaxHpModifier += value; break;
                 case 85 when onPlayer: effect.ProcSpell = fx.Base; break;
@@ -107,6 +108,8 @@ internal static class SpellEffects
         effect.OnlySlowsFeet = effect.IsSnare && !slowsHands;
         // A stun has its own length. The rest of the spell, if it has any, lasts as long as the spell.
         effect.DurationSeconds = effect.RemainingSeconds = seconds == 0f ? held : seconds < 0f ? 0f : effect.IsStun ? held : seconds;
+        // A mount stays until it is sent away.
+        if (effect.MountSpell != 0) effect.DurationSeconds = effect.RemainingSeconds = 0f;
         return effect;
 
         void AddStat(StatId stat, int value) => effect.StatModifiers[stat] = effect.StatModifiers.GetValueOrDefault(stat) + value;

@@ -6,6 +6,53 @@
 - The server list shows how many are playing, or that a server is offline.
 - The host can ban players (`ban`, `unban`, `bans`).
 - Several raids can run on one server at the same time.
+- Server and players have to update together.
+- See [online play](docs/reference/online.md#when-the-connection-breaks-off).
+
+## Unreleased — Following, sharing, emotes and friends
+
+- Num Lock runs on by itself. `/follow` follows another player or a test player.
+- `/split` shares coin with your group. `/inspect` shows what somebody wears.
+- About 85 emotes such as `/wave` and `/bow`, with a gesture where EverQuest had one.
+- O opens a list of friends with where they are, and of players you ignore. Both are saved with the character.
+- Server and players have to update together.
+- See [social](docs/reference/social.md).
+
+## Unreleased — Player traders in the Bazaar
+
+- On a server, players sell from trader's satchels in the Bazaar: `/trader` sets the prices and opens the stall, `/bazaar` searches what everyone sells.
+- Right-click a trader to see their goods. A step ends the stall.
+- Server and players have to update together.
+- See [the Bazaar](docs/reference/bazaar.md).
+## Unreleased — Reagents
+
+- Spells use up their components: bone chips, malachite, peridots, bat wings and so on. Merchants sell most of them.
+- The tooltips on the hotbar and in the spell book say what a spell needs.
+- A fizzle or a broken cast costs nothing. Test players need none.
+- See [item rules](docs/reference/item-rules.md#reagents).
+
+## Unreleased — Test players on a server
+
+- `/bot`, `/summongroup` and `/summonraid` work on a server. Others see your test players, fight beside them, can heal them and invite them.
+- Loot from creatures that only test players fought goes to whoever summoned them.
+- Server and players have to update together.
+- See [online play](docs/reference/online.md#test-players).
+
+## Unreleased — Mounts
+
+- Bridles from the stable hands in the Bazaar call a horse, in four colors and five speeds. Paladins and shadow knights can call their own.
+- A mount runs at its own speed, outdoors only. A rider who stands still rests as if sitting. Click the effect to get off.
+- Other players see you ride. Server and players have to update together.
+- See [mounts](docs/reference/mounts.md).
+
+## Unreleased — Item rules
+
+- You can own only one of a Lore item, counting what you wear, carry and have in the bank.
+- No Rent items are gone after you have been away for 30 minutes.
+- Race and deity limits count. What you wear already stays on until you take it off.
+- Beastlords, Iksar and Vah Shir can wear the items that EverQuest gives them. About 2,150 were missing for Beastlords.
+- New characters start in clothes of their own size.
+- See [item rules](docs/reference/item-rules.md).
 
 ## Unreleased — Quicker landing from a fall
 

@@ -105,7 +105,7 @@ public partial class GameplaySession : Node
         Character.SetEquipmentSet(GearTier.Starter);
         SkillDatabase.SetAllSkillsToCap(Character);
 
-        PopulateZone(new CombatEngine(Character, 20261221));
+        PopulateZone(new CombatEngine(Character, 20261221) { NeedsReagents = true });
         MakeOverlays(save);
     }
 
@@ -251,6 +251,7 @@ public partial class GameplaySession : Node
         SetupCrafting();
         AddChild(Alternate = new AlternateWindow(Character, () => Escape.DebugEnabled));
         MakeGuildWindow();
+        MakeSocial();
         SetupGathering();
         WireClassSkills();
         Sheet.OpenLoot+=()=>LootPanel.Open();
@@ -421,6 +422,7 @@ public partial class GameplaySession : Node
         WireDoors();
         WireQuests();
         Combat.PlayerDied += OnPlayerDied;
+        Combat.NoRiding = () => !Mounts.Allows(_world.ZoneCode) ? "You can not summon a mount here." : _world.Player?.IsSwimming == true ? "You can summon a mount only on dry land." : null;
         Combat.StoodUp += () => _world.Player?.SetSitting(false);
         Combat.DamageDealt += OnDamageDealt;
         Combat.PlayerSwung += _ => _world.Player?.PlayOneShot(AvatarAnimState.Attack);
@@ -593,7 +595,9 @@ public partial class GameplaySession : Node
         foreach (string id in reward.ItemIds)
         {
             ItemDef? item = ItemDatabase.Get(id);
-            if (item != null) { Character.Inventory.Grant(id); itemNames.Add(item.Name); }
+            if (item == null) continue;
+            if (Character.Inventory.Grant(id)) itemNames.Add(item.Name);
+            else ShowMessage(item.AlreadyOwned);
         }
         string extra = itemNames.Count > 0 ? $", items: {string.Join(", ", itemNames)}" : "";
         int c = reward.CoinCopper;
@@ -695,8 +699,9 @@ public partial class GameplaySession : Node
     /// <summary>A right-click on a merchant goes straight to the shop, past any conversation.</summary>
     private void OpenShopByClick(Vector2 screenPos)
     {
-        if (!_initialized || !CanUseWorldInput() || Actors.PickVisible(_world.CameraRig.Camera, screenPos) is not { } npc || !npc.Def.IsMerchant && !npc.Def.IsBanker) return;
+        if (!_initialized || !CanUseWorldInput() || Actors.PickVisible(_world.CameraRig.Camera, screenPos) is not { } npc || !npc.Def.IsMerchant && !npc.Def.IsBanker && !npc.Trades) return;
         SelectTarget(npc);
+        if (npc.Trades) { Browse(npc); return; }
         if (InTalkRange(npc)) OnVendorRequested(npc);
         else ShowMessage($"Move closer to {npc.Name} to trade.");
     }
@@ -741,6 +746,7 @@ public partial class GameplaySession : Node
             case GameAction.Journal: Journal.Toggle(); return true;
             case GameAction.Advancement: Alternate.Toggle(); return true;
             case GameAction.Guild: GuildPanel.Toggle(); return true;
+            case GameAction.Friends: FriendPanel.Toggle(); return true;
         }
         if (!CanUseWorldInput()) return false;
         switch (action)
@@ -757,6 +763,7 @@ public partial class GameplaySession : Node
             case GameAction.UseDoor: UseNearestDoor(); return true;
             case GameAction.FirstPerson: _world.CameraRig.SetFirstPerson(!_world.CameraRig.FirstPerson, true); return true;
             case GameAction.Sit: ToggleSit(); return true;
+            case GameAction.Autorun when _world.Player is { } runner: runner.Autorun = !runner.Autorun; StopFollowing(); return true;
             case GameAction.Crouch: ToggleCrouch(); return true;
             default: return false;
         }
@@ -1015,7 +1022,10 @@ public partial class GameplaySession : Node
                 (_craft.Visible,_craft.Layer,_craft.Close),
                 (Alternate.Visible,Alternate.Layer,Alternate.Close),
                 (GuildPanel.Visible,GuildPanel.Layer,GuildPanel.Close),
+                (FriendPanel.Visible,FriendPanel.Layer,FriendPanel.Close),
+                (InspectPanel.Visible,InspectPanel.Layer,InspectPanel.Hide),
                 (Trading?.Visible==true,25,LeaveTrade),
+                (Market?.Visible==true,24,()=>Market?.Close()),
                 (Bank.Visible,Bank.Layer,CloseBank),
                 (LootPanel.Visible,LootPanel.Layer,LootPanel.Close),
                 (MacroEditor.Visible,MacroEditor.Layer,MacroEditor.Close),
@@ -1111,6 +1121,7 @@ public partial class GameplaySession : Node
     {
         if (_world.Player == null || !Character.IsAlive) return;
         if (Combat.IsLying) { Combat.StopFeigning(); ShowMessage("You stand up."); return; }
+        if (Character.Mount != null) { ShowMessage(InTheSaddle); return; }
         bool sit = !_world.Player.IsSitting;
         _world.Player.SetSitting(sit);
         ShowMessage(sit ? "You sit down and rest." : "You stand up.");
@@ -1119,6 +1130,7 @@ public partial class GameplaySession : Node
     private void ToggleCrouch()
     {
         if (_world.Player == null || !Character.IsAlive) return;
+        if (Character.Mount != null) { ShowMessage(InTheSaddle); return; }
         bool crouch = !_world.Player.IsCrouching;
         _world.Player.SetCrouching(crouch);
         ShowMessage(crouch ? "You crouch." : "You stand up.");
@@ -1180,6 +1192,8 @@ public partial class GameplaySession : Node
         TickDoors(step);
         TickTraps(step);
         TickOnline(step);
+        TickFollowing(step);
+        TickSocial(step);
         TickWorldSpells(step);
         ShowBlindness();
 
@@ -1279,7 +1293,9 @@ public partial class GameplaySession : Node
         if (cast != null && cast.Kind != AbilityKind.Song)
         {
             _castPose = Combat.IsBandaging ? AvatarAnimState.Kneel : AvatarAnimState.Cast;
-            if (player.CurrentState != _castPose) player.PlayState(_castPose);
+            // In the saddle only the arms are free for it.
+            if (player.Mount != null) { player.ClearForcedState(); player.SetInstrument(_castPose); }
+            else if (player.CurrentState != _castPose) player.PlayState(_castPose);
         }
         else if (player.CurrentState == _castPose) player.ClearForcedState();
     }
@@ -1344,6 +1360,7 @@ public partial class GameplaySession : Node
             bool canMove = !Entering && !typing && Character.IsAlive && _reviveTimer <= 0f &&
                            !Character.IsHelpless && !Character.IsRooted && !_fliesEye;
             _world.Player.InputEnabled = canMove;
+            _world.Player.GoesOn = canMove || typing && !Entering && Character.IsAlive && _reviveTimer <= 0f && !Character.IsHelpless && !Character.IsRooted && !_fliesEye;
             if (!canMove && !typing && !_fliesEye) _world.CameraRig.ReleaseDrag();
             RunInFear();
         }

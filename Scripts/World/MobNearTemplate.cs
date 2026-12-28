@@ -39,6 +39,10 @@ public enum AvatarAnimState
     InstrumentBrass = 27,
     /// <summary>Treading water.</summary>
     SwimIdle = 28,
+    /// <summary>Astride a mount.</summary>
+    Ride = 29,
+    // Social gestures. The numbers go to other players.
+    Rude = 30, Nod = 31, Amaze = 32, Plead = 33, Clap = 34, Distress = 35, Blush = 36, Chuckle = 37, Cough = 38, LookAround = 39, Blink = 40, Glare = 41, Drool = 42, KneelDown = 43, Ponder = 44, RaiseHand = 45, Shiver = 46, TapFoot = 47,
 }
 
 /// <summary>Legacy name kept for callers that still use MobClipKind; same values as AvatarAnimState.</summary>
@@ -445,9 +449,28 @@ public sealed class NearMobTemplate
         AvatarAnimState.Climb => new[] { "l07" },
         AvatarAnimState.Jump => new[] { "l03", "l04" },
         AvatarAnimState.Fall => new[] { "l05" },
+        AvatarAnimState.Ride => new[] { "p09" },
         AvatarAnimState.InstrumentPercussion => new[] { "t01" },
         AvatarAnimState.InstrumentStrings => new[] { "t02" },
         AvatarAnimState.InstrumentBrass => new[] { "t03" },
+        AvatarAnimState.Rude => new[] { "s04" },
+        AvatarAnimState.Nod => new[] { "s06" },
+        AvatarAnimState.Amaze => new[] { "s07" },
+        AvatarAnimState.Plead => new[] { "s08" },
+        AvatarAnimState.Clap => new[] { "s09" },
+        AvatarAnimState.Distress => new[] { "s10" },
+        AvatarAnimState.Blush => new[] { "s11" },
+        AvatarAnimState.Chuckle => new[] { "s12" },
+        AvatarAnimState.Cough => new[] { "s13" },
+        AvatarAnimState.LookAround => new[] { "s15" },
+        AvatarAnimState.Blink => new[] { "s17" },
+        AvatarAnimState.Glare => new[] { "s18" },
+        AvatarAnimState.Drool => new[] { "s19" },
+        AvatarAnimState.KneelDown => new[] { "s20" },
+        AvatarAnimState.Ponder => new[] { "s23" },
+        AvatarAnimState.RaiseHand => new[] { "s24" },
+        AvatarAnimState.Shiver => new[] { "s26" },
+        AvatarAnimState.TapFoot => new[] { "s27" },
         _ => Array.Empty<string>(),
     };
 
@@ -496,7 +519,7 @@ public sealed class NearMobTemplate
         AvatarAnimState.Attack or AvatarAnimState.Ranged or AvatarAnimState.Damage or AvatarAnimState.Death or
         AvatarAnimState.Cheer or AvatarAnimState.Wave or AvatarAnimState.Dance or AvatarAnimState.Salute or
         AvatarAnimState.Bow or AvatarAnimState.Point or AvatarAnimState.Laugh or AvatarAnimState.Cry or
-        AvatarAnimState.Yawn or AvatarAnimState.Jump;
+        AvatarAnimState.Yawn or AvatarAnimState.Jump or >= AvatarAnimState.Rude and <= AvatarAnimState.TapFoot;
 
     public static AvatarAnimState ToAvatarState(MobClipKind kind) => (AvatarAnimState)(int)kind;
 
@@ -508,8 +531,8 @@ public sealed class NearMobTemplate
         length = 0;
         string[] available = player.GetAnimationList();
         if (available.Length == 0) return null;
-        // Ignore zero-length clips: the mod's picker treats duration <= 1e-4 as unusable.
-        string[] usable = available.Where(n => (player.GetAnimation(n)?.Length ?? 0.0) > 1e-4).ToArray();
+        // Ignore zero-length clips: the mod's picker treats duration <= 1e-4 as unusable. The seat in the saddle is a single pose.
+        string[] usable = available.Where(n => state == AvatarAnimState.Ride || (player.GetAnimation(n)?.Length ?? 0.0) > 1e-4).ToArray();
         if (usable.Length == 0) return null;
         string? chosen = ChooseClip(usable, state);
         if (chosen == null) return null;
