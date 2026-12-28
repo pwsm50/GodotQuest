@@ -986,6 +986,16 @@ public abstract partial class CampCheckApp : Node3D
                 catch (Exception e) { GD.Print("LOOKS failed "+e); Leave(1); }
                 return;
             }
+            if (feel == "epics")
+            {
+                CharacterSave.TestFolder ??= Path.Combine(Path.GetTempPath(), "camp-check-epics", Guid.NewGuid().ToString("N"));
+                await StartWorldAsync(opts,false,CreateDefaultDraft(race: RaceId.Human),opts.Zone ?? "commons",null,"Epic weapons");
+                if (_session?.Gameplay is not {} epicGame) { Leave(1); return; }
+                await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
+                try { Leave(await EpicChecks.World(epicGame,_session,null,null,DisplayServer.GetName()=="headless" ? null : CaptureAsync) ? 0 : 1); }
+                catch (Exception e) { GD.Print("EPIC failed "+e); Leave(1); }
+                return;
+            }
             if (feel == "shadow")
             {
                 CharacterSave.TestFolder ??= Path.Combine(Path.GetTempPath(), "camp-check-shadow", Guid.NewGuid().ToString("N"));

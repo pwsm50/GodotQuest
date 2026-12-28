@@ -25,7 +25,8 @@ internal sealed class ActorModels(string zone, NearMobTemplate fallback, string?
 
     internal Node3D? Held(WeaponVisualDef visual)
     {
-        string code = string.Join(' ', EqWeaponModels.Candidates(visual));
+        // Two items can share a model and yet look different, see WeaponLooks.
+        string code = string.Join(' ', EqWeaponModels.Candidates(visual).Append(WeaponLooks.NameOf(visual.EqModelCode, visual.ModelKey)));
         if (!_held.TryGetValue(code, out var item))
         {
             item = EqWeaponModels.TryLoad(assetsRoot, visual, null, out _, out _, out string error);

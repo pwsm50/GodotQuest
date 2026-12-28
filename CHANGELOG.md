@@ -5,6 +5,20 @@
 - Walk or swim into a ladder and keep going to climb it, move back to climb down, and jump to let go. At the top you step off by yourself. This works for all 118 upright ladders in 30 zones, among them the ones out of Crushbone's moat.
 - Other players on a server see you climb.
 - See [ladders](docs/reference/ladders.md).
+## Unreleased — No more stripes on the ground
+
+- Open ground no longer shows faint, evenly spaced stripes under the sun or moon. They were the ground's own shadow on itself, in every outdoor zone.
+
+## Unreleased — Epic weapons come alive
+
+- Every class's epic weapon has a volumetric effect of its own, none of it from pictures. The Singing Short Sword drips musical notes, Innoruuk's Curse gives off ghostly skulls, the Nature Walker's Scimitar sheds leaves, and so on.
+- A swing leaves notes, leaves and sparks behind in the air. The weapons light what is around them.
+- Everybody sees them: on you, on the character sheet, and on other players.
+- Other players' torches and burning weapons show their flames, which were missing.
+- See [epic weapons](docs/reference/epic-weapons.md).
+## Unreleased — Windows close when you walk away
+
+- Conversations, shops, banks and guild master lessons close by themselves once you are 15 m from the one you are dealing with, up and down included. What you carry on the pointer goes back to its place.
 
 ## Unreleased — EverQuest's own size, and higher jumps
 
