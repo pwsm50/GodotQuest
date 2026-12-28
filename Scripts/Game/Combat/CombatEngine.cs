@@ -881,7 +881,7 @@ public sealed partial class CombatEngine
 
     internal bool HasEngagedEnemy()
     {
-        if (Foe is { IsAlive: true }) return true;
+        if (Foe is { IsAlive: true } || HasEngagedRival()) return true;
         foreach (var enemy in _mobs)
             if (enemy.IsAlive && enemy.Aggroed && !enemy.IsCharmed && TakesPart(enemy)) return true;
         return false;
@@ -976,6 +976,7 @@ public sealed partial class CombatEngine
 
     private void PlayerMeleeSwing(CombatMob mob, EquipSlot hand = EquipSlot.MainHand)
     {
+        if (mob.IsRival) EngageRival(mob); // A miss is a fight as well.
         ItemDef? weapon = _player.GetEquippedItem(hand);
         string skillId = SkillDatabase.CombatSkillForWeapon(weapon, _player);
         bool hit = BlowLands(mob, skillId, hand);

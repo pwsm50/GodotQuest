@@ -25,9 +25,9 @@ public partial class GameplaySession
         TreeExiting += () => net.Dueled -= HearDuel;
     }
 
-    /// <summary>The fighter behind a target: a creature, or the foe of a duel.</summary>
+    /// <summary>The fighter behind a target: a creature, the foe of a duel, or a rival.</summary>
     private CombatMob? MobAt(SpawnedNpc? npc)
-        => npc == null ? null : _combatMobs.GetValueOrDefault(npc.Id) ?? (Combat.Foe is { } foe && foe.DefId == npc.Id ? foe : null);
+        => npc == null ? null : _combatMobs.GetValueOrDefault(npc.Id) ?? (Combat.Foe is { } foe && foe.DefId == npc.Id ? foe : _rivals.Values.FirstOrDefault(r => r.DefId == npc.Id));
 
     private void DuelWith(SpawnedNpc? actor)
     {
@@ -59,24 +59,29 @@ public partial class GameplaySession
             case Msg.DuelBegun: BeginDuel(r.ReadUInt16()); break;
             case Msg.DuelEnd: EndDuel(); break;
             case Msg.DuelState when Combat.Foe is { } foe:
-                int hp = r.ReadInt32(), maxHp = r.ReadInt32(), armor = r.ReadInt32();
-                int[] resists = Enumerable.Range(0, CombatEngine.Resists).Select(_ => r.ReadInt32()).ToArray();
-                CombatEngine.Learn(foe, hp, maxHp, armor, resists);
-                foe.Effects.Clear();
-                for (int n = r.ReadByte(); n > 0; n--) foe.Effects.Add(SharedZone.ReadEffect(r));
-                if (Target?.Id == foe.DefId) UpdateTargetFrame();
+                ReadCondition(foe, r);
                 break;
-            case Msg.DuelBlow when Combat.Foe != null: ReceiveBlow(r); break;
+            case Msg.DuelBlow when Combat.Foe is { } striker: ReceiveBlow(striker, r); break;
         }
     }
 
-    private void ReceiveBlow(BinaryReader r)
+    private void ReadCondition(CombatMob foe, BinaryReader r)
+    {
+        int hp = r.ReadInt32(), maxHp = r.ReadInt32(), armor = r.ReadInt32();
+        int[] resists = Enumerable.Range(0, CombatEngine.Resists).Select(_ => r.ReadInt32()).ToArray();
+        CombatEngine.Learn(foe, hp, maxHp, armor, resists);
+        foe.Effects.Clear();
+        for (int n = r.ReadByte(); n > 0; n--) foe.Effects.Add(SharedZone.ReadEffect(r));
+        if (Target?.Id == foe.DefId) UpdateTargetFrame();
+    }
+
+    private void ReceiveBlow(CombatMob from, BinaryReader r)
     {
         switch ((DuelBlow)r.ReadByte())
         {
-            case DuelBlow.Hit: Combat.StruckByFoe(Math.Clamp(r.ReadInt32(), 0, 100_000), r.ReadBoolean()); break;
-            case DuelBlow.Enchant: Combat.EnchantedByFoe(SharedZone.ReadEffect(r)); break;
-            case DuelBlow.Dispel: Combat.DispelledByFoe(r.ReadShort(200)); break;
+            case DuelBlow.Hit: Combat.StruckBy(from, Math.Clamp(r.ReadInt32(), 0, 100_000), r.ReadBoolean()); break;
+            case DuelBlow.Enchant: Combat.EnchantedBy(from, SharedZone.ReadEffect(r)); break;
+            case DuelBlow.Dispel: Combat.DispelledBy(from, r.ReadShort(200)); break;
             case DuelBlow.Heal: Character.Heal(Math.Clamp(r.ReadInt32(), 0, 100_000)); break;
         }
         _hudTimer = 1f;
@@ -101,7 +106,7 @@ public partial class GameplaySession
         if (Combat.Foe is not { } foe) return;
         Combat.EndDuel();
         _world.Player?.SetCombat(Combat.IsAutoAttacking);
-        if (_peers.TryGetValue(_foeId, out var peer)) MarkFoe(peer.Actor, false);
+        if (_peers.TryGetValue(_foeId, out var peer)) MarkFoe(peer.Actor, IsHostile(_foeId));
         if (Target?.Id == foe.DefId) UpdateTargetFrame();
         _hudTimer = 1f;
     }
@@ -126,12 +131,18 @@ public partial class GameplaySession
         CombatEngine.FadeEffects(foe, dt);
         if ((_duelTellIn -= dt) > 0f) return;
         _duelTellIn = DuelStateSeconds;
+        TellCondition(Msg.DuelState, ref _duelTold);
+    }
+
+    /// <summary>What another player's game has to know to roll against this one, when it has changed.</summary>
+    private void TellCondition(Msg kind, ref string told)
+    {
         var (armor, resists) = Combat.Defenses();
         var on = Character.ActiveEffects.Where(e => !e.IsWorn).Take(MostShown).ToList();
         string now = $"{Character.Hp} {Character.MaxHp} {armor} {string.Join(',', resists)} {string.Join('|', on.Select(e => $"{e.Id} {e.Rune} {(e.DurationSeconds > 0f ? (int)((Clock / 1000.0 + e.RemainingSeconds) / 6) : 0)}"))}";
-        if (now == _duelTold) return;
-        _duelTold = now;
-        Online?.Tell(Msg.DuelState, w =>
+        if (now == told) return;
+        told = now;
+        Online?.Tell(kind, w =>
         {
             w.Write(Character.Hp); w.Write(Character.MaxHp); w.Write(armor);
             foreach (int resist in resists) w.Write(resist);
@@ -143,6 +154,7 @@ public partial class GameplaySession
     /// <summary>Sends a blow to the foe. False when it is meant for a creature.</summary>
     private bool TellFoe(CombatMob mob, DuelBlow kind, Action<BinaryWriter> body)
     {
+        if (TellRival(mob, kind, body)) return true;
         if (!mob.IsDuelist) return false;
         if (mob == Combat.Foe) Online?.Tell(Msg.DuelBlow, w => { w.Write((byte)kind); body(w); });
         return true;

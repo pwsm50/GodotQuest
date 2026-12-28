@@ -50,4 +50,6 @@ internal enum Deed : byte
     Found,
     /// <summary>All has been said. True when a trade was accepted.</summary>
     Done,
+    /// <summary>They turn to Discord or back to Order.</summary>
+    FollowDiscord,
 }
