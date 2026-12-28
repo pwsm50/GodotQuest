@@ -1,12 +1,78 @@
 # EverQuest changelog
 
+## Unreleased — Creatures on every lift
+
+- Creatures now take the lifts of Paineel, the Acrylia Caverns, Echo Caverns and the Plane of Knowledge too, after you or on their way home.
+- One of Kelethin's three lifts left them standing below. That is fixed.
+- When you leave upward with a spell, creatures no longer walk up through the air after you.
+
+## Unreleased — Level in the target window
+
+- The target window shows the level of your target, in the color of how hard it is for you: green, light blue, blue, white, yellow or red.
+- On a server, a creature whose level a quest changes now has the new level in every player's game.
+
+## Unreleased — Aviaks run again
+
+- Aviaks no longer jump on the spot, arms in the air, while they move slowly. Their model has no walk, so they now run slower.
+- The old dragons and wurms, such as Lord Nagafen, no longer leap over and over while they run.
+
+## Unreleased — Auto attack answers at once
+
+- Weapons get ready between fights and while you close in. Before, every fight began with what was left of the wait from the last one.
+- Auto attack reaches 1.5 m farther at creatures on the move and farther to the side, and still swings for a moment after you lose range or facing. Other players are not affected.
+
+## Unreleased — Quieter chat
+
+- Using an ability, spell or `/shield` before it is ready no longer writes a line in the chat. The hotbar still shows the time left.
+- Boss shouts, what a ship tells its passengers and the refusal of Debug Mode are written once instead of twice.
+
+## Unreleased — Shorter merchant lists
+
+- The merchant window shows one line for each item, with name, price and buttons. Stats and descriptions are in the tooltip.
+
+## Unreleased — Large raids on a server gather faster
+
+- The server sends the list of a raid once, after all the changes of a moment, instead of again for each person who joins. With 71 test players this flooded the connection, and on a busy computer the raid took twice as long to gather.
+
+## Unreleased — Quitting
+
+- Quit no longer hangs with endless "Leaked instance dependency" lines after you looked at characters in several zones. The zones kept ready behind character select are deleted first.
+- Should the engine still not end within 8 seconds of saving, the game closes itself.
+
+## Unreleased — Give anything to anyone, and multiquesting
+
+- Click any creature with an item, also a No Drop one: a window with four places, coins, Give and Cancel opens. What the creature has no use for goes straight back into your inventory.
+- A creature keeps what one of its quests still needs. Anyone can bring the rest, and whoever completes the set gets the reward.
+- Small pictures under a creature's name show what it holds.
+- Game and server have to update together. See [quests](docs/reference/quests.md#giving-and-multiquesting).
+
+## Unreleased — Items in their own windows
+
+- Right-click an item anywhere, also a link in the chat, to open a window with all about it. Open as many as you like.
+- Your own items have a button there to use, read, scribe, eat or drink them. A right-click no longer does that at once. Hotbars work as before.
+- Bags still open with a right-click. Shift and a right-click show what the bag itself is.
+
+## Unreleased — Melody in the song row
+
+- Bards choose their Melody in the song row above the hotbar. It is no longer in the character sheet, and it is always there, also while nothing plays.
+- Click a slot to pick a song from the spell book, or drag one there from the book or a hotbar. Drag a song to another slot to change the order. Right-click removes it.
+- Play and Stop are beside the slots. A song sung by hand that is in no slot stands next to them until it fades.
+
+## Unreleased — Starting gear, and equipment to look at
+
+- A new character begins with a simple weapon of the class and a cloth shirt instead of a full set of armor. Food, water, scrolls and the guild note stay. Characters that exist keep what they have.
+- The create screen has five buttons that show the character in better and better equipment: Newcomer, Adventurer, Veteran, Champion and Legend. Legend needs an open expansion. It is only to look at, and comes off when the character enters the world.
+- A server takes a new character only with the starting gear, also in the bags. Game and server have to be updated together.
+- See [create a character](docs/reference/character-select.md#create-a-character).
+
 ## Unreleased — Empty equipment slots
 
-- Empty slots in the character window show EverQuest's own carved stone pictures, also when looking at what another player wears. The next start copies them from the older EverQuest client. Without that client the drawn symbols stay.
+- Empty slots in the character window show a grey picture of what goes there, from EverQuest's own item icons: cloth armor, plain jewelry, a sword, a shield, a bow and an arrow. The slot's name is inside the slot and makes room for a worn item. The window with another player's gear looks the same.
 
 ## Unreleased — Fewer hints
 
 - Character select no longer explains dragging and scrolling under Enter World.
+- 34 texts that explain how to click, drag or press something are gone from windows, menus, tooltips and chat. The help window (F11) still has the keys and commands.
 
 ## Unreleased — Readable character list
 
@@ -16,8 +82,9 @@
 
 - In every tooltip whatever adds something is green with a plus, and whatever takes something away is red with a minus: items, spells, songs, abilities and buffs. In a comparison with worn gear green still means better, so a shorter delay is green.
 - Each number on the character sheet has a normal tooltip that lists all it is made of: race, class, points spent at creation, every item and spell, alternate abilities and limits. The parts add up to the number. Something that a stronger one of its kind outdoes is there in brackets.
-- The character sheet has no header, footer or hints anymore. Skills, Loot, Book and Journal are in a row at the top right, beside the X. The city stands below the name, and any empty part moves the window. Delete is right above the inventory slots.
+- The character sheet has no header, footer or hints anymore. Skills, Loot, Book and Journal are in a row at the top right, beside the X. The city stands below the name, and any empty part moves the window. Destroy, which was called Delete, is right above the inventory slots.
 - Every "are you sure" question has the box "Never ask again". Options, Gameplay lists the questions and turns them on again. Deleting a character still needs its name. See [questions](docs/reference/questions.md).
+- The empty "Never ask again" box can be seen. It was as dark as the window.
 
 ## Unreleased — Vah Shir
 
@@ -33,14 +100,22 @@
 
 ## Unreleased — Shadows from fires and lamps
 
-- Fires, lamps, torches and lightstones can throw shadows, also those of other players. Only the nearest few do, and they fade in and out.
-- Escape, Settings, Graphics, Light Shadows sets how many. It is off at first.
+- Fires, lamps, torches and lightstones throw shadows, also those of other players. Only the nearest few do, and they fade in and out.
+- Escape, Settings, Graphics, Light Shadows sets how many, 4 at first, or turns them off.
+- Places with many fires run faster: the shimmer over far fires no longer costs time.
 - See [fire and light](docs/reference/fire.md#shadows).
 
 ## Unreleased — Hide your helmet
 
 - Click the small light beside the head slot in the character window to hide or show your helmet, for yourself and for everybody else. It is lit while helmets show.
 - The helmet stays on with all it gives. Each character keeps the choice, on servers too, and their corpse follows it.
+- A helmet with a spell of its own is now used from a hotbar, because its right-click hides it.
+## Unreleased — Bags on the ground, and counting with the wheel
+
+- Whatever players drop lies there as the same small bag, without a name. Nobody sees what is in it before picking it up.
+- What is picked up from the ground comes on the pointer, not into the inventory. It stays there through zone changes and lost connections until it is put down.
+- Shift and the mouse wheel over a stack: down takes one on the pointer, up puts one back.
+- Game and server have to be updated together.
 
 ## Unreleased — Faces on the create screen
 

@@ -16,6 +16,7 @@ Everyone sees the [pets](pets.md) of all players walk and fight.
 - A push (`Msg.Push`) is decided in the game of whoever strikes, and carried out by whoever moves the creature. With `/shield` the friend's game works out each blow and sends the warrior their half (`AidKind.ShieldBlow`).
 - Whether a creature attacks on sight depends on each player's own level and faction.
 - Quests run on the server. Whoever talks or trades gets the answer window, the reward and the faction changes, and others nearby hear the talk. Creatures that a quest calls are there for everyone.
+- Several players can bring the items of one quest [together](quests.md#giving-and-multiquesting). Everyone sees what a creature holds.
 - Something lying on the ground is there once. The first to reach for it gets it. This also goes for what players [drop](ground-items.md).
 - A creature lets go when its foe dies, feigns death, leaves the zone or logs out.
 
@@ -101,7 +102,7 @@ Following, sharing coin, inspecting, friends and ignored players: [social](socia
 
 A server makes the characters that play on it, and they never leave it. It has an id of its own (`World` in `server.json`), and each of its characters carries it (`CharacterSave.World`).
 
-- The server takes a new character only at level 1 with starting gear, and only with its own id.
+- The server takes a new character only at level 1 with [starting gear](character-select.md#create-a-character) and nothing else, on them or in their bags, and only with its own id.
 - The game shows only characters of the world it is on, even if somebody copies a file into the folder.
 - **This computer** in the server list is the private world of that computer. Characters without an id belong to it, which is every character made before online play.
 - Servers know nothing about each other. Accounts, names and zones are separate.
@@ -144,6 +145,7 @@ A player's computer keeps `online.json` (addresses, account names and certificat
 - `GameServer.Places.cs` has lost connections and bans. A login gives the game a random key, of which the server keeps only the digest (`Account.Session`). `Msg.Resume` sends it back. The next login, a new password or a ban makes it worthless. The number of the player stays the same, so groups need no repair. `CampCheckApp.Reconnect.cs` is the side of the game.
 - The server list greets each known server (`OnlineClient.AskAsync`) without logging in. `Msg.Welcome` has the count.
 - `GameServer.Parties.cs` keeps groups, raids and invitations, one roster for each raid and one for all other groups, with the same `PartyRoster` the game uses for test players. `GameplaySession.FarParties.cs` shows them in a game: `PartyRoster.Far` sends every change to the server, and `Mirror` takes over the answer.
+- Lists of groups and raids go out once per round of the server (`SendParties`), however many people joined in it. A game takes in at most 64 KB between two frames and loses the rest: lost movements do not matter, anything else is sent again later.
 - A spell on another player goes to their game (`IFarAid`), which works out what it does with its own `LandOnPlayer`.
 - `GameplaySession.FarPets.cs` shows the pets of others. Their owner's game says what they are and where they walk. See [pets](pets.md#online).
 - A test player is played by its keeper's game (`GameplaySession.FarBots.cs`) and has an id of its own on the server, out of the same numbers as the players (`GameServer.Bots.cs`). What it does goes to the server as `Msg.BotAct`: its id, then a message as a player would send it. The server takes that only from its keeper, and only the kinds listed in `Act`. The keeper's connection gets every message meant for it. `PlayerLook.Keeper` tells everyone whose it is. When its keeper changes zones through a group travel spell, the new zone's game asks for the same names (`Msg.BotAsk`), and the server puts those who were in the keeper's group back into it for up to two minutes (`Guest.Fellows`, `GameplaySession.BotTravel.cs`).

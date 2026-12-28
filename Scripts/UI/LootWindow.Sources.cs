@@ -36,7 +36,7 @@ internal partial class LootWindow
         _sources=Box(root,0,0,SourcesWidth,300,"101219","76603c",18);
         _sources.MouseFilter=Control.MouseFilterEnum.Stop;
         _sourceTitle=Txt(_sources,"",20,10,SourcesWidth-40,40,25,Gold,true);
-        Txt(_sources,"Dropped by  ·  click to highlight",20,46,SourcesWidth-40,32,19,Muted);
+        Txt(_sources,"Dropped by",20,46,SourcesWidth-40,32,19,Muted);
         Rule(_sources,16,82,SourcesWidth-32);
         _sourceScroll=Scroll(_sources,14,92,SourcesWidth-28,100,out _sourceList,6);
         _sources.Hide();

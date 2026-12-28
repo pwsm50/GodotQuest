@@ -94,7 +94,6 @@ internal sealed partial class GuildWindow
         _placeField = Line("Place", 138, new LineEdit { MaxLength = Guild.MostTitle, PlaceholderText = "Where to meet" });
         Txt(_editor, "Day", x, 206, 130, 58, 22, Muted);
         _editDay = Txt(_editor, "", x + 138, 206, w - 138, 58, 23, White);
-        Txt(_editor, "Pick it in the calendar", x + 134, 206, w - 146, 58, 19, Muted, align: Right);
         _hourField = Line("Starts", 274, Pick([.. Enumerable.Range(1, 12).Select(h => h.ToString())]), 0, 110);
         _minuteField = Line("", 274, Pick([.. Enumerable.Range(0, 12).Select(m => $"{m * 5:00}")]), 120, 110);
         _halfField = Line("", 274, Pick("AM", "PM"), 240, 110);

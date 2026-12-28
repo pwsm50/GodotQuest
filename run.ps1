@@ -228,13 +228,6 @@ if (($Mode -in @("game", "visual", "bake")) -and -not (Test-Path -LiteralPath (J
     if ($LASTEXITCODE -ne 0) { Write-Host "WARNING: no class pictures. Character creation will use drawn symbols." -ForegroundColor Yellow }
 }
 
-# The carved pictures of empty equipment slots, which only the older client has. Without them drawn symbols stay.
-if (($Mode -in @("game", "visual", "bake")) -and -not (Test-Path -LiteralPath (Join-Path $Assets "icons\slots.png") -PathType Leaf)) {
-    Write-Step "Copying the pictures of empty equipment slots from the older EverQuest client"
-    & dotnet run --project $convProj -c Release --no-build -- --slot-art --assets $Assets
-    if ($LASTEXITCODE -ne 0) { Write-Host "WARNING: no pictures of empty slots. The character window will use drawn symbols." -ForegroundColor Yellow }
-}
-
 # The armor of the Vah Shir, which the extractor leaves behind. Without it they show bare fur.
 $furArmor = @("lantern", "world", "quarm") | ForEach-Object { Join-Path $Assets "$_\global7\Characters\Textures\kemch0101.png" }
 if (($Mode -in @("game", "visual", "bake")) -and -not ($furArmor | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf })) {

@@ -460,10 +460,10 @@ public abstract partial class CampCheckApp : Node3D
                     }
                     else
                     {
-                        await StartWorldAsync(opts,false,CreateDefaultDraft(),quests,null,"Quest checks");
+                        await StartWorldAsync(opts,false,CreateDefaultDraft(),quests == "give" ? "gfaydark" : quests,null,"Quest checks");
                         if (_session?.Gameplay is not {} questGame) { Leave(1); return; }
                         await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
-                        passed = QuestChecks.RunZone(questGame,_session);
+                        passed = quests == "give" ? await GiveChecks.RunAsync(this,questGame,_session) : QuestChecks.RunZone(questGame,_session);
                     }
                     Leave(passed ? 0 : 1);
                 }
@@ -659,7 +659,7 @@ public abstract partial class CampCheckApp : Node3D
                 catch (Exception e) { GD.Print("SURVIVAL failed "+e); Leave(1); }
                 return;
             }
-            if (OS.GetEnvironment("CAMP_CHECK_INVENTORY_ONLY") is "1" or "hover" or "hoverall" or "helmet" or "slots")
+            if (OS.GetEnvironment("CAMP_CHECK_INVENTORY_ONLY") is "1" or "hover" or "hoverall" or "helmet" or "slots" or "windows")
             {
                 await StartWorldAsync(opts,false,CreateDefaultDraft(),"gfaydark",null,"Inventory checks");
                 if (_session?.Gameplay is not {} bagGame) { Leave(1); return; }
@@ -1031,6 +1031,15 @@ public abstract partial class CampCheckApp : Node3D
                 catch (Exception e) { GD.Print("SHOTS failed "+e); Leave(1); }
                 return;
             }
+            if (feel == "swing")
+            {
+                CharacterSave.TestFolder ??= Path.Combine(Path.GetTempPath(), "camp-check-swing", Guid.NewGuid().ToString("N"));
+                await StartWorldAsync(opts,false,CreateDefaultDraft(ClassId.Warrior),opts.Zone ?? "gfaydark",null,"First swings");
+                if (_session?.Gameplay is not {} swingGame) { Leave(1); return; }
+                try { Leave(await MeleeChecks.FirstSwings(swingGame,_session) ? 0 : 1); }
+                catch (Exception e) { GD.Print("SWING failed "+e); Leave(1); }
+                return;
+            }
             if (feel == "numbers")
             {
                 CharacterSave.TestFolder ??= Path.Combine(Path.GetTempPath(), "camp-check-numbers", Guid.NewGuid().ToString("N"));
@@ -1201,6 +1210,12 @@ public abstract partial class CampCheckApp : Node3D
                 {
                     try { Leave(await ClickChecks.Run(feelGame,_session) ? 0 : 1); }
                     catch (Exception e) { GD.Print("CLICK failed "+e); Leave(1); }
+                    return;
+                }
+                if (feel=="gait")
+                {
+                    try { Leave(await GaitChecks.Run(feelGame,_session,DisplayServer.GetName()=="headless" ? null : CaptureAsync) ? 0 : 1); }
+                    catch (Exception e) { GD.Print("GAIT failed "+e); Leave(1); }
                     return;
                 }
                 if (feel=="fall")

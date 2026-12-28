@@ -46,6 +46,7 @@ internal partial class DebugWindow : CanvasLayer
     public event Action<CharacterDraft>? ChangeCharacter;
     public event Action<EqZoneRef>? Travel;
     internal event Action<ItemDef,int>? Give;
+    internal event Action<ItemDef>? Look;
     internal event Action<CatalogMob,int>? Summon;
     private const int MostRows=200;
     private Button _giveTab=null!,_give=null!;
@@ -71,7 +72,7 @@ internal partial class DebugWindow : CanvasLayer
         Layer=23;
         var root=Root(this,"DebugRoot");
         var p=Window(root,1760,1290,"DEBUG","Flight, character and world controls","star",
-            Hide,out _state,out _,$"{KeyBindings.Name(GameAction.DebugWindow)}   ·   Show or hide this window","Escape   ·   Debug mode");
+            Hide,out _state,out _);
         var index=EqAssetsIndex.Load(world.AssetsRoot);
         Box(p,38,194,496,756);
         Section(p,"MOVEMENT",64,216,442);
@@ -80,8 +81,6 @@ internal partial class DebugWindow : CanvasLayer
         var speed=At(p,new SpinBox {MinValue=1,MaxValue=150,Step=1,Value=_player.DebugSpeed},295,350,211,60);
         Field(speed.GetLineEdit());
         speed.ValueChanged+=v=>_player.DebugSpeed=(float)v;
-        Txt(p,"Space rises    ·    Shift descends",64,419,448,38,21,Muted);
-        Txt(p,"Double-tap Space to fly or fall",64,457,448,38,21,Muted);
         Section(p,"CHARACTER",64,513,442);
         OptionButton Choice(string label,int y)
         {
@@ -143,7 +142,7 @@ internal partial class DebugWindow : CanvasLayer
         Txt(p, "Every class, no level or mana needed.", 1174, 1043, 518, 62, 21, Muted);
         var status=Box(p,38,1124,1684,66);
         _status=Txt(status,"",18,0,1648,66,22,Gold);
-        Report($"{zones.Count} zones    ·    Choose a name or search.");
+        Report($"{zones.Count} zones");
         Control Page()=>At(p,new Control {MouseFilter=Control.MouseFilterEnum.Ignore},0,0,1760,1290);
         Control creatures=Page(),looks=Page();
         BuildMobs(creatures);
@@ -281,6 +280,7 @@ internal partial class DebugWindow : CanvasLayer
         _items=At(p,new ItemList {AllowSearch=false,FocusMode=Control.FocusModeEnum.None},1174,347,524,426);
         Dress(_items);
         _items.ItemActivated+=_=>GiveSelected();
+        _items.ItemClicked+=(row,_,button)=>{ if(button==(long)MouseButton.Right && row<_found.Count) Look?.Invoke(_found[(int)row]); };
         _itemCount=Txt(p,"",1174,789,290,54,21,Muted);
         Txt(p,"Amount",1464,789,86,54,21,White);
         _amount=At(p,new SpinBox {MinValue=1,MaxValue=ItemSearch.MaxCount,Step=1,Value=1},1554,787,144,58);

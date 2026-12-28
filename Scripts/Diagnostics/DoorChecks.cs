@@ -263,6 +263,9 @@ internal static class DoorChecks
                     float floor = world.ClosestFloor(at.X, at.Z, here.Y, 1.2f, float.NaN);
                     if (float.IsNaN(floor) || Hits(here + Vector3.Up, at + Vector3.Up, 1 | ZoneDoors.SolidLayer)) continue;
                     if (Hits(at with { Y = floor + 2f }, at with { Y = floor - .8f }, ZoneDoors.PickLayer) || Hits(at with { Y = floor + 2f }, at with { Y = floor + .3f }, 1)) continue;
+                    // Creatures have to get there, so not on the edge.
+                    bool Edge(Vector3 way) => float.IsNaN(world.ClosestFloor(at.X + way.X, at.Z + way.Z, floor, .3f, float.NaN));
+                    if (new[] { Vector3.Left, Vector3.Right, Vector3.Forward, Vector3.Back }.Any(side => Edge(side * .7f))) continue;
                     return at with { Y = floor };
                 }
             return Vector3.Zero;

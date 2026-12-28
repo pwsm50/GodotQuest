@@ -121,7 +121,7 @@ internal partial class LootWindow : CanvasLayer
         _all.Disabled=all.All(_loot.NeedsLeader);
         if(_all.Disabled && all.Count>0) { _status.Text="Assign each kill to a raid member above."; return; }
         _status.Text=_all.Disabled ? "No unclaimed loot in this zone." :
-            $"{piles.Count} {(piles.Count==1?"item":"items")} on {all.Count} {(all.Count==1?"corpse":"corpses")}   ·   Click, or drag to a slot, to collect";
+            $"{piles.Count} {(piles.Count==1?"item":"items")} on {all.Count} {(all.Count==1?"corpse":"corpses")}";
     }
 
     private void Add(int height,object shown,Func<Control> build)

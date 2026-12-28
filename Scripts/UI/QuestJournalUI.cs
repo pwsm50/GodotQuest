@@ -78,7 +78,7 @@ public partial class QuestJournalUI : CanvasLayer
     {
         _root = Root(this, "QuestJournalRoot");
         var p = Window(_root, 1920, 1600, "QUEST JOURNAL", "Deeds and errands from the roads of Norrath", "leaf", Close,
-            out _badge, out _, "■   Active      ■   Ready to turn in      ▪   Completed       •      Select a quest to read its details");
+            out _badge, out _, "■   Active      ■   Ready to turn in      ▪   Completed");
         Box(p, 54, 196, 840, 1298);
         Box(p, 934, 196, 932, 1298);
         _search = At(p, new LineEdit { PlaceholderText = "Search quests, givers and zones", ClearButtonEnabled = true }, 84, 226, 466, 72);
@@ -217,7 +217,7 @@ public partial class QuestJournalUI : CanvasLayer
         if (chosen == null)
         {
             Txt(_listBox, all.Count == 0 ? "No quests yet" : "No matching quests", 0, 0, 740, 66, 30, Gold, true);
-            Txt(_detailBox, all.Count == 0 ? "Hail the people of Norrath. What they ask for is noted here." : "Try resetting your filters.", 0, 0, 750, 64, 25, Muted);
+            if (all.Count > 0) Txt(_detailBox, "Try resetting your filters.", 0, 0, 750, 64, 25, Muted);
             return;
         }
         var q = chosen.Quest;
@@ -263,7 +263,9 @@ public partial class QuestJournalUI : CanvasLayer
         if (q.CoinRewardCopper > 0) Fact("Coin", FormatCopper(q.CoinRewardCopper));
         foreach (string item in q.ItemRewards)
         {
-            Box(canvas, 0, y + 10, 824, 102, "111318");
+            var box = Box(canvas, 0, y + 10, 824, 102, "111318");
+            box.MouseFilter = Control.MouseFilterEnum.Pass;
+            if (ItemDatabase.Get(item) is { } given) HoverCard.Attach(box, () => ItemCards.For(_character, given));
             var (symbol, tone) = ItemDatabase.Get(item) is { } reward ? CharacterSheetUI.ItemSymbol(reward) : ("MainHand", 1);
             Icon(canvas, symbol, 22, y + 24, 74, tone);
             Txt(canvas, ItemName(item), 114, y + 12, 690, 56, 28, Gold, true);

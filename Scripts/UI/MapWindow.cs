@@ -11,7 +11,7 @@ internal sealed partial class MapWindow : Control
     private const int Wide = 2400, High = 1352, Top = 194, Deep = High - 78 - Top - 26, ListTop = 262;
     private const int SmallWide = 594, SmallHigh = 1190;
     private readonly Control _win, _small;
-    private readonly Label _badge, _detail, _zoom, _foot, _place, _count, _smallWho, _offNote, _kindNote;
+    private readonly Label _badge, _detail, _zoom, _place, _count, _smallWho, _offNote, _kindNote;
     private readonly Panel _frame, _side;
     private readonly Control _chrome;
     private readonly Button _in, _out, _fold, _track, _center;
@@ -131,7 +131,6 @@ internal sealed partial class MapWindow : Control
         Btn(_small, "×", SmallWide - 84, 24, 54, 54, close, size: 28);
         _folded = MapChrome.Chosen("folded");
 
-        _foot = Txt(_win, "", 54, High - 72, 1650, 62, 23, Muted);
         Txt(_win, "POSITION", Wide - 760, High - 72, 340, 62, 22, "d3ac5c", bold: true, align: Folio.Right, space: 3);
         _place = Txt(_win, "", Wide - 404, High - 72, 340, 62, 23, "b9b0a0", align: Folio.Right);
         SetZoom(1);
@@ -204,7 +203,7 @@ internal sealed partial class MapWindow : Control
         foreach (var (_, _, button) in _orders)
         {
             button.Disabled = skill < TrackingRules.SortSkill;
-            button.TooltipText = button.Disabled ? $"Sorting needs Tracking {TrackingRules.SortSkill}" : "Sort by this. Click again to turn the order around.";
+            button.TooltipText = button.Disabled ? $"Sorting needs Tracking {TrackingRules.SortSkill}" : "";
         }
         _kindNote.Visible = skill < TrackingRules.KindSkill;
         ShowFilter();
@@ -251,7 +250,6 @@ internal sealed partial class MapWindow : Control
         string reach = $"{range:0} m";
         string city = _city.Length > 0 ? $"  ·  {_city}" : "";
         _detail.Text = tracks ? $"{city}  ·  creatures within {reach} of you are shown" : city;
-        _foot.Text = "Drag to move, scroll to zoom    ·    Right-click or click a zone's name for a waypoint" + (tracks ? "    ·    Click a creature to follow it" : _able ? "    ·    Tracking is off" : "");
         _counted = -1;
     }
 

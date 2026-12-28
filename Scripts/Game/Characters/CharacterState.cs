@@ -750,6 +750,8 @@ public sealed partial class CharacterState
         corpse.HidesHelmet = HidesHelmet;
         foreach (var (slot, id) in _equipped)
             corpse.Gear[slot] = new InventoryItem { Id = id, Count = EquippedCount(slot), Used = EquippedUsed(slot) };
+        Inventory.EmptyHand();
+        Inventory.ReturnHanding();
         corpse.Pack = Inventory;
         Inventory = new();
         // A trade that is still open does not go to the corpse. It is returned.
@@ -810,7 +812,12 @@ public sealed partial class CharacterState
     public bool SetEquipmentSet(GearTier tier)
     {
         IReadOnlyList<string> ids = ItemDatabase.GetGearSet(Class.ToString(), tier);
-        if (ids.Count == 0) return false;
+        return ids.Count > 0 && WearOnly(ids);
+    }
+
+    /// <summary>Takes off everything and puts on these.</summary>
+    internal bool WearOnly(IReadOnlyList<string> ids)
+    {
         _equipped.Clear();
         _equippedCounts.Clear();
         _equippedUsed.Clear();

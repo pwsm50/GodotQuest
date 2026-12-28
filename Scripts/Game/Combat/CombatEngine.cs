@@ -87,8 +87,8 @@ public sealed partial class CombatMob
     }
 }
 
-/// <summary>One song in the bard's song row. Remaining is 0 for a Melody song that is not on anyone.</summary>
-public readonly record struct SongStatus(AbilityDef Song, float Remaining, bool Singing);
+/// <summary>One place in the bard's song row, without a song for an empty Melody slot. Remaining is 0 for a song that is not on anyone.</summary>
+public readonly record struct SongStatus(AbilityDef? Song, float Remaining, bool Singing);
 
 /// <summary>
 /// Deterministic tick-based classic EverQuest combat: melee auto-attack rounds, spells, bard songs,
@@ -105,6 +105,15 @@ public sealed partial class CombatEngine
     public const float MeleeReachMeters = 3.0f;
     /// <summary>Half of the arc in front of the player in which melee attacks can land.</summary>
     public const float MeleeFacingDegrees = 60f;
+    /// <summary>Auto attack is more forgiving than strikes, by feel: a wider arc, farther at creatures on the move, and a swing still starts shortly after losing either.</summary>
+    private const float SwingFacingDegrees = 85f;
+    private const float ChaseReachMeters = 1.5f;
+    private const float SwingGraceSeconds = 0.4f;
+    private const float SwingGraceMeters = 1.5f;
+    private const float MovingMetersPerSecond = 0.5f;
+    // The places of creatures do not change with every step.
+    private const float MovingHoldSeconds = 0.3f;
+    private const float OffHandLagSeconds = 0.35f;
     /// <summary>Time from the start of a swing until it lands, matched to the attack animations.</summary>
     public const float ImpactSeconds = 0.3f;
     /// <summary>For abilities that no spell stands behind.</summary>
@@ -132,6 +141,9 @@ public sealed partial class CombatEngine
     private float _offSwingTimer;
     private CombatMob? _offStrikeTarget;
     private float _offStrikeTimer;
+    private float _swingGrace;
+    private CombatMob? _watched;
+    private float _watchedX, _watchedY, _watchedZ, _watchedMoving;
     private bool _engagedSinceArmed;
     private float _rangeWarning;
     private AbilityDef? _casting;
@@ -410,11 +422,8 @@ public sealed partial class CombatEngine
         else if (DistanceToHelped(ally) is var far && far > ReachOf(ability) && far > Farther(ability, ReachOf(ability))) { Message?.Invoke("Your target is too far away."); return false; }
         else if (ally != this && !(AllyPet && ally == AllyTarget) && Overpowers(ability, ally._player.Level)) { Message?.Invoke("Your spell is too powerful for your intended target."); return false; }
 
-        if (GetCooldownRemaining(ability.Id) > 0f)
-        {
-            Message?.Invoke($"{ability.Name} is not ready yet ({Math.Ceiling(GetCooldownRemaining(ability.Id))}s).");
-            return false;
-        }
+        // No message: the hotbar shows the wait.
+        if (GetCooldownRemaining(ability.Id) > 0f) return false;
 
         if (PlayerSitting && ability.Kind != AbilityKind.Ability)
         {
@@ -872,14 +881,14 @@ public sealed partial class CombatEngine
         _autoAttack = true;
         _engagedSinceArmed = false;
         _rangeWarning = 3f;
-        if (!InMeleeRange(Target)) Message?.Invoke("Your target is too far away, get closer!");
-        if (_swingTimer <= 0f) _swingTimer = 0.35f;
+        if (!InSwingRange(Target)) Message?.Invoke("Your target is too far away, get closer!");
         return true;
     }
 
     public void StopAutoAttack()
     {
         _autoAttack = false;
+        _swingGrace = 0f;
         _strikeTarget = _offStrikeTarget = null;
     }
 
@@ -889,14 +898,16 @@ public sealed partial class CombatEngine
 
     private bool InMeleeRange(CombatMob mob) => mob.DistanceTo(_playerX, _playerY, _playerZ) <= MeleeRange(mob);
 
-    public bool IsFacing(CombatMob mob)
+    public bool IsFacing(CombatMob mob) => IsFacing(mob, MeleeFacingDegrees);
+
+    private bool IsFacing(CombatMob mob, float degrees)
     {
         if (_playerYaw is not { } yaw) return true;
         float dx = mob.X - _playerX, dz = mob.Z - _playerZ;
         float distance = MathF.Sqrt(dx * dx + dz * dz);
         // Standing on top of each other there is no meaningful direction.
         if (distance < 0.35f) return true;
-        return (dx * MathF.Sin(yaw) + dz * MathF.Cos(yaw)) / distance >= MathF.Cos(MeleeFacingDegrees * MathF.PI / 180f);
+        return (dx * MathF.Sin(yaw) + dz * MathF.Cos(yaw)) / distance >= MathF.Cos(degrees * MathF.PI / 180f);
     }
 
     /// <summary>Kicks, bashes, backstabs and other weapon skills. Taunt and spells reach farther.</summary>
@@ -920,8 +931,37 @@ public sealed partial class CombatEngine
         return false;
     }
 
+    // Against other players and their pets the plain rules hold.
+    private static bool IsPlayers(CombatMob mob) => mob.IsDuelist || mob.IsRival;
+
+    /// <summary>How far auto attack reaches: farther at creatures on the move, so that a chase does not cost swings.</summary>
+    private float SwingRange(CombatMob mob)
+        => MeleeRange(mob) + (mob == _watched && _watchedMoving > 0f && !IsPlayers(mob) ? ChaseReachMeters : 0f);
+
+    private bool InSwingRange(CombatMob mob) => DistanceToPlayer(mob) <= SwingRange(mob);
+
+    /// <summary>Notices whether the target is on the move, from the places it is shown at. That also works for the creatures of a server.</summary>
+    private void WatchTarget(float dt)
+    {
+        if (Target != _watched)
+        {
+            _watched = Target;
+            _watchedMoving = _swingGrace = 0f;
+        }
+        else if (Target != null)
+        {
+            _watchedMoving -= dt;
+            if (Target.DistanceTo(_watchedX, _watchedY, _watchedZ) > MovingMetersPerSecond * dt) _watchedMoving = MovingHoldSeconds;
+        }
+        if (Target != null) (_watchedX, _watchedY, _watchedZ) = (Target.X, Target.Y, Target.Z);
+    }
+
     private void TickAutoAttack(float dt)
     {
+        // Weapons get ready again at all times, also between fights and out of range.
+        _swingTimer = MathF.Max(0f, _swingTimer - dt);
+        _offSwingTimer = MathF.Max(0f, _offSwingTimer - dt);
+        WatchTarget(dt);
         if (!_autoAttack) return;
         bool engaged = HasEngagedEnemy();
         _engagedSinceArmed |= engaged;
@@ -962,20 +1002,25 @@ public sealed partial class CombatEngine
         // Stay armed while engaged, but never pick a replacement target for the player.
         if (Target == null || !Target.IsAlive || Target.IsCharmed) return;
         if (!_player.IsAlive || _player.IsHelpless || _player.IsInvulnerable || _feigned) return;
-        if (!InMeleeRange(Target))
+        // A short lapse of range or facing does not cost the swing.
+        bool inRange = InSwingRange(Target), ready = inRange && IsFacing(Target, IsPlayers(Target) ? MeleeFacingDegrees : SwingFacingDegrees);
+        _swingGrace = !ready ? _swingGrace - dt : IsPlayers(Target) ? 0f : SwingGraceSeconds;
+        bool forgiven = !ready && _swingGrace > 0f && DistanceToPlayer(Target) <= SwingRange(Target) + SwingGraceMeters;
+        if (!inRange && !forgiven)
         {
             _rangeWarning -= dt;
             if (_rangeWarning <= 0f) { _rangeWarning = 5f; Message?.Invoke("Your target is too far away, get closer!"); }
             return;
         }
         _facingWarning -= dt;
-        if (!IsFacing(Target))
+        if (!ready && !forgiven)
         {
             if (_facingWarning <= 0f) { _facingWarning = 3f; Message?.Invoke(FacingMessage); }
             return;
         }
-        TickOffHand(Target, dt);
-        _swingTimer -= dt;
+        // When both hands have waited, the second follows the first.
+        if (_swingTimer <= 0f && _offSwingTimer <= 0f) _offSwingTimer = OffHandLagSeconds;
+        TickOffHand(Target);
         if (_swingTimer > 0f) return;
         _swingTimer = GetWeaponDelaySeconds();
         BreakInvisibility();
@@ -992,11 +1037,9 @@ public sealed partial class CombatEngine
                : _player.Class == ClassId.Monk && _player.GetEquippedItem(EquipSlot.MainHand)?.IsTwoHanded != true);
 
     /// <summary>Each time the off hand is ready, Dual Wield decides whether it strikes: (skill + level) / 400.</summary>
-    private void TickOffHand(CombatMob target, float dt)
+    private void TickOffHand(CombatMob target)
     {
-        if (!OffHandStrikes) { _offSwingTimer = 0f; return; }
-        _offSwingTimer -= dt;
-        if (_offSwingTimer > 0f) return;
+        if (!OffHandStrikes || _offSwingTimer > 0f) return;
         _offSwingTimer = GetWeaponDelaySeconds(EquipSlot.OffHand);
         RollSkillUp(SkillDatabase.DualWield, target);
         if (_rng.Next(400) >= DualWieldChance) return;
@@ -1406,19 +1449,21 @@ public sealed partial class CombatEngine
         if (current != null && !_sungOrder.Contains(current)) _sungOrder.Add(current);
     }
 
-    /// <summary>Songs in playing order: the filled Melody slots while Melody runs, then any others still going.</summary>
+    /// <summary>All Melody slots, also the empty ones, then any other songs still going in the order they were first sung.</summary>
     public List<SongStatus> GetSongRow()
     {
         var row = new List<SongStatus>();
         AbilityDef? current = _player.IsAlive ? CurrentSong : null;
-        if (_melodyEnabled)
-            for (int slot = 0; slot < MelodySlotCount; slot++)
-                if (AbilityDatabase.Get(_melody[slot]) is { } song)
-                    row.Add(new SongStatus(song, SongRemaining(song), song == current && slot == _melodySlot));
-        int melodySongs = row.Count;
+        // A song can be in two slots, and a slot can change while its song is sung.
+        int singing = current == null ? -1 : _melodyEnabled && _melody[_melodySlot] == current.Id ? _melodySlot : Array.IndexOf(_melody, current.Id);
+        for (int slot = 0; slot < MelodySlotCount; slot++)
+        {
+            AbilityDef? song = AbilityDatabase.Get(_melody[slot]);
+            row.Add(new SongStatus(song, song == null ? 0f : SongRemaining(song), slot == singing));
+        }
         foreach (AbilityDef song in _sungOrder)
         {
-            if (row.Take(melodySongs).Any(s => s.Song == song)) continue;
+            if (_melody.Contains(song.Id)) continue;
             float left = SongRemaining(song);
             if (left > 0f || song == current) row.Add(new SongStatus(song, left, song == current));
         }
@@ -1587,7 +1632,7 @@ public sealed partial class CombatEngine
         }
         if (!_melody.Any(id => id.Length > 0 && _player.KnowsAbility(id)))
         {
-            Message?.Invoke("Your Melody is empty. Add songs to it in the character sheet.");
+            Message?.Invoke("Your Melody is empty. Click a slot in the Bard Songs row to add songs.");
             return false;
         }
         _melodyEnabled = true;
@@ -1803,7 +1848,7 @@ public sealed partial class CombatEngine
             int thrown = 0;
             bout.PlayerSwung += _ => thrown++;
             var bag = new CombatMob { Id = 11, Name = "Bag", Level = 50, Hp = 1000000, MaxHp = 1000000, Ac = 190 };
-            for (int i = 0; i < 1000; i++) bout.TickOffHand(bag, 10f);
+            for (int i = 0; i < 1000; i++) { bout._offSwingTimer = 0f; bout.TickOffHand(bag); }
             return thrown;
         }
         int bare = Punches(ClassId.Monk, "");
@@ -1992,26 +2037,31 @@ public sealed partial class CombatEngine
             for (int i = 0; i < 40 && !bardEngine.TryUseAbility(id); i++) bardEngine.Tick(0.1f);
             bardEngine.Tick(3.2f);
         }
-        string Row() => string.Join(",", bardEngine.GetSongRow().Select(s => s.Song.Id[5..] + (s.Singing ? "*" : "")));
+        string Row() => string.Join(",", bardEngine.GetSongRow().Select(s => s.Song == null ? "" : s.Song.Id[5..] + (s.Singing ? "*" : "")));
+        string[] slots = bardEngine.MelodySlots.ToArray();
+        for (int i = 0; i < slots.Length; i++) bardEngine.SetMelodySlot(i, null);
         bardEngine.Tick(10f);
         bardEngine.Tick(10f);
-        Check(Row() == "", "faded songs stay in the song row: " + Row());
+        Check(Row() == ",,,,", "faded songs stay in the song row: " + Row());
         Sing("bard_selos_accelerando");
         Sing("bard_chant_of_battle");
         Sing("bard_selos_accelerando");
-        Check(Row() == "selos_accelerando*,chant_of_battle", "twisted songs lost their order: " + Row());
-        Check(bardEngine.GetSongRow() is [{ Remaining: > 17f }, { Remaining: > 10f and < 16f }], "song row times are wrong");
+        Check(Row() == ",,,,,selos_accelerando*,chant_of_battle", "twisted songs lost their order: " + Row());
+        Check(bardEngine.GetSongRow() is [_, _, _, _, _, { Remaining: > 17f }, { Remaining: > 10f and < 16f }], "song row times are wrong");
+        for (int i = 0; i < slots.Length; i++) bardEngine.SetMelodySlot(i, slots[i]);
+        Check(Row() == "chant_of_battle,,,selos_accelerando*,chords_of_dissonance", "songs sung by hand are not marked in their slots: " + Row());
         bardEngine.TryUseAbility("bard_melody");
-        Check(Row() == "chant_of_battle,selos_accelerando,chords_of_dissonance", "Melody row ignores the slots: " + Row());
+        Check(Row() == "chant_of_battle,,,selos_accelerando*,chords_of_dissonance", "Melody row ignores the slots: " + Row());
         for (int i = 0; i < 100 && !bardEngine.GetSongRow()[0].Singing; i++) bardEngine.Tick(0.1f);
         Check(Row().StartsWith("chant_of_battle*"), "Melody row does not mark its first song: " + Row());
         bardEngine.StopSong();
+        bool Lasts() => bardEngine.GetSongRow().Any(r => r.Song?.Id == "bard_chords_of_dissonance" && r.Remaining > 0f);
         Sing("bard_chords_of_dissonance");
         bardEngine.StopSong();
-        Check(Row().Contains("chords_of_dissonance"), "a song on a mob is missing from the row");
+        Check(Lasts(), "a song on a mob is missing from the row");
         bardEngine.RemoveMob(rat.Id);
         bardEngine.Tick(0.1f);
-        Check(!Row().Contains("chords_of_dissonance"), "a song stayed in the row after its target left");
+        Check(!Lasts(), "a song stayed in the row after its target left");
 
         // 4) Magician pet summon + attack.
         CharacterState mage = NewChar(RaceId.Human, ClassId.Magician, "Summoner");

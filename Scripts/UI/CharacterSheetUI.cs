@@ -69,11 +69,18 @@ public partial class CharacterSheetUI : CanvasLayer
         return (name, name switch { "MainHand" or "OffHand" or "Range" => 1, "Neck" or "Finger" => 4, "Ear" or "Face" => 3, _ => 2 });
     }
 
-    /// <summary>What an empty slot shows: EverQuest's own picture, or the drawn symbol, which is much brighter and has to be faint.</summary>
-    internal static (string Symbol, int Tone, Color Shade) EmptySymbol(EquipSlot slot)
+    /// <summary>What an empty slot shows: a grey item, or the drawn symbol without EverQuest's icons, and the slot's name in the middle.</summary>
+    internal static TextureRect EmptySlot(Control parent, EquipSlot slot, int x, int y, int size)
     {
         var (name, tone) = Symbol(slot);
-        return GameIcons.Slot(name) is { } picture ? (picture, 0, Colors.White) : (name, tone, Faint);
+        string? picture = GameIcons.Slot(name);
+        var icon = Icon(parent, picture ?? name, x, y, size, picture == null ? tone : 0);
+        if (picture == null) icon.SelfModulate = Faint;
+        var label = Txt(icon, ItemDatabase.SlotDisplayName(slot).Replace(' ', '\n'), 0, 0, size, size, slot == EquipSlot.Shoulders ? 17 : 23, White, align: Center, bold: true);
+        label.AddThemeColorOverride("font_outline_color", new Color("14181d"));
+        label.AddThemeConstantOverride("outline_size", 9);
+        label.AddThemeConstantOverride("line_spacing", -4);
+        return icon;
     }
     private static readonly Color Faint = new(1, 1, 1, .26f);
 
@@ -99,35 +106,37 @@ public partial class CharacterSheetUI : CanvasLayer
         Corners(p, Wide, High);
         Txt(p, character.Name, 184, 42, 572, 60, 40, Gold, true, Center);
         _identity = Txt(p, "", 184, 100, 572, 72, 22, Muted, align: Center);
-        Box(p, 194, 366, 552, 552, "0a0d13", "29231c", 276);
+        Box(p, 194, 404, 552, 552, "0a0d13", "29231c", 276);
         _doll = new CharacterDollView { CustomMinimumSize = Vector2.Zero };
         _doll.SetAutoRotate(false);
-        At(p, _doll, 180, 148, 580, 1002);
-        _doll.TooltipText = "Drag to rotate   ·   Scroll to zoom";
+        At(p, _doll, 180, 186, 580, 1002);
+        // Both columns end level with the panel of numbers beside them.
         for (int i = 0; i < LeftSlots.Length; i++)
-            AddSlot(LeftSlots[i], 58, 54 + i * 144);
+            AddSlot(LeftSlots[i], 58, 48 + i * 1190 / (LeftSlots.Length - 1));
         for (int i = 0; i < RightSlots.Length; i++)
-            AddSlot(RightSlots[i], 774, 54 + i * 164);
+            AddSlot(RightSlots[i], 774, 48 + i * 1190 / (RightSlots.Length - 1));
         for (int i = 0; i < LowerSlots.Length; i++)
-            AddSlot(LowerSlots[i], 200 + i * 144, 1162);
+            AddSlot(LowerSlots[i], 200 + i * 144, 1238);
 
         void AddSlot(EquipSlot slot, int x, int y)
         {
-            var (icon, tone, _) = EmptySymbol(slot);
             var b = _gear[slot] = Btn(p, "", x, y, 108, 108, () => { });
-            _worn[slot] = (null, Icon(b, icon, 0, 0, 108, tone));
-            Txt(p, ItemDatabase.SlotDisplayName(slot).ToUpperInvariant(), x - 17, y + 110, 142, 34, 17, Muted, align: Center, space: 2);
+            _worn[slot] = (null, EmptySlot(b, slot, 0, 0, 108));
             _wornCounts[slot] = new StackBadge(b, 108);
-            HoverCard.Attach(b, () => !IsCarrying && _character.GetEquippedItem(slot) is { } item
-                ? ItemCards.For(_character, item, new InventoryItem { Id = item.Id, Count = _character.EquippedCount(slot), Used = _character.EquippedUsed(slot) }, compare: false) : []);
+            HoverCard.Attach(b, () =>
+            {
+                if (IsCarrying || _character.GetEquippedItem(slot) is not { } item) return [];
+                var cards = ItemCards.For(_character, item, new InventoryItem { Id = item.Id, Count = _character.EquippedCount(slot), Used = _character.EquippedUsed(slot) }, compare: false);
+                cards[0].Sight = cards[0].Sight! with { Mine = true, Worn = slot };
+                return cards;
+            });
             if (slot == EquipSlot.Head) AddHelmetLight(p, x + 108, y + 54);
             BindGear(b, slot);
         }
         Box(p, 930, 48, 856, 1298);
         Section(p, "Vitals", 964, 144, 374); Section(p, "Resists", 1378, 144, 374);
         Section(p, "Attributes", 964, 440, 374);
-        // Closer together for a bard, whose Melody slots go below.
-        int step = character.Class == ClassId.Bard ? 42 : 58, defense = step == 58 ? 498 : 404;
+        const int step = 58, defense = 498;
         Section(p, "Defense", 1378, defense, 374);
         BuildInventory(p);
         var lines = character.GetAttributeLines();
@@ -175,17 +184,20 @@ public partial class CharacterSheetUI : CanvasLayer
         {
             var item = c.GetEquippedItem(slot);
             _wornCounts[slot].Count(c.EquippedCount(slot));
-            b.Modulate = item == null ? EmptySymbol(slot).Shade : _carriedGear == slot ? Faint : Colors.White;
+            b.Modulate = item != null && _carriedGear == slot ? Faint : Colors.White;
             if (_worn[slot].Id == item?.Id && _wornIcons == GameIcons.Version) continue;
             Folio.Discard(_worn[slot].Icon);
-            var (empty, emptyTone, _) = EmptySymbol(slot);
-            var (symbol, tone) = item == null ? (empty, emptyTone) : ItemSymbol(item);
-            _worn[slot] = (item?.Id, Icon(b, symbol, 0, 0, 108, tone));
+            if (item == null)
+            {
+                _worn[slot] = (null, EmptySlot(b, slot, 0, 0, 108));
+                continue;
+            }
+            var (symbol, tone) = ItemSymbol(item);
+            _worn[slot] = (item.Id, Icon(b, symbol, 0, 0, 108, tone));
         }
         _wornIcons = GameIcons.Version;
         _helmetLight.AddThemeStyleboxOverride("panel", c.HidesHelmet ? Unlit : Lit);
         UpdateBag();
-        UpdateMelody();
         _doll.SetCharacter(c, _assetsRoot);
     }
 
@@ -355,7 +367,7 @@ public partial class CharacterSheetUI : CanvasLayer
         HideItem();
         _doll.AdjustZoom(0);
         _open = open;
-        if (!open && _bags.Count == 0) PutBack();
+        if (!open && _bags.Count == 0) PutDownOwn();
         UpdateBag();
         _doll.ProcessMode = open ? ProcessModeEnum.Inherit : ProcessModeEnum.Disabled;
         Visible = open;

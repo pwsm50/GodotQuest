@@ -21,7 +21,7 @@ public sealed record ItemUse(ItemDef Item, bool Worn, Func<int> Left, Action Spe
 
     /// <summary>What lies in the bank, in a trade or in a trader's satchel is put away, also when it was moved there while its spell was being cast.</summary>
     private static bool InReach(Inventory pack, InventoryItem bag)
-        => pack.Holds(bag) && !pack.InOffer(bag) && !pack.InVault(bag) && !pack.IsLocked(bag);
+        => pack.Holds(bag) && !pack.OnTable(bag) && !pack.InVault(bag) && !pack.IsLocked(bag);
 
     /// <summary>The item wherever the character has it: worn first, then in the bags. One with a charge left goes before an empty one.</summary>
     internal static ItemUse? Find(CharacterState character, string id)

@@ -21,20 +21,37 @@ internal static class ItemCards
     internal static Card[] For(CharacterState who, ItemDef item, InventoryItem? stack = null, bool compare = true, string key = "", params string?[] notes)
     {
         var main = Describe(who, item, stack, key);
+        main.Sight = new(who, item, stack, notes);
         foreach (string? note in notes) main.Text(note, Folio.Gold);
         return compare ? [main, .. Rivals(who, item).Select(r => Compare(who, item, r))] : [main];
     }
 
+    /// <summary>The same cards for a window of the item, with room for its close button in the corner of the last.</summary>
+    internal static Card[] InWindow(ItemSight sight, InventoryItem? stack, bool compare, int room)
+    {
+        var rivals = compare ? Rivals(sight.Who, sight.Item).ToList() : [];
+        var main = Describe(sight.Who, sight.Item, stack, "", rivals.Count == 0 ? room : 0);
+        foreach (string? note in sight.Notes) main.Text(note, Folio.Gold);
+        return [main, .. rivals.Select((r, i) => Compare(sight.Who, sight.Item, r, i == rivals.Count - 1 ? room : 0))];
+    }
+
+    /// <summary>Whether the player wears something that would have to go for the item.</summary>
+    internal static bool Replaces(CharacterState who, ItemDef item) => Rivals(who, item).Any();
+
+    /// <summary>What using the item is called.</summary>
+    internal static string Verb(ItemDef item)
+        => item.IsScroll ? "Scribe" : item.IsReadable ? "Read" : item.Click != null || !item.IsEdible ? "Use" : item.IsFood ? "Eat" : "Drink";
+
     // ------------------------------------------------------------------------------------------------ the item
 
-    private static Card Describe(CharacterState who, ItemDef item, InventoryItem? stack, string key)
+    private static Card Describe(CharacterState who, ItemDef item, InventoryItem? stack, string key, int room = 0)
     {
         var (icon, tone) = CharacterSheetUI.ItemSymbol(item);
         string about = item.Kind == ItemKind.Other ? item.ItemType : $"{Places(item)}  ·  {Sort(item)}";
         if (item.BagSlots > 0) about += $"  ·  {item.BagSlots} slots";
         string flags = string.Join("  ·  ", new[] { item.IsMagic ? "Magic" : "", item.IsLore ? "Lore" : "", item.IsNoDrop ? "No Drop" : "", item.IsNoRent ? "No Rent" : "" }.Where(f => f != ""));
         if (flags != "") about = $"{about}  ·  {flags}" is var line && Card.FitsHeading(line) ? line : $"{about}\n{flags}";
-        var card = new Card(icon, tone, item.Name, about, corner: key) { Link = ItemLinks.To(item) };
+        var card = new Card(icon, tone, item.Name, about, corner: key, room: room) { Link = ItemLinks.To(item) };
 
         bool gear = item.Kind != ItemKind.Other;
         var numbers = Numbers(item, v => v).Where(n => n.Value != 0 || n.Name == "AC" && item.Kind is ItemKind.Armor or ItemKind.Shield).ToList();
@@ -66,9 +83,8 @@ internal static class ItemCards
         if (item.LevelRequirement > 1) card.Text($"Requires level {item.LevelRequirement}", who.Level < item.LevelRequirement && item.EqNumber != 0 ? Card.Bad : Card.Note);
         if (item.RecommendedLevel > 1) card.Text($"Full strength from level {item.RecommendedLevel}" + (who.Level < item.RecommendedLevel ? $", {100 * who.Level / item.RecommendedLevel}% for you now" : ""), who.Level < item.RecommendedLevel ? Card.Bad : Card.Note);
 
-        string use = item.BagSlots > 0 ? "open" : !item.IsUsable ? "" : item.IsScroll ? "scribe" : item.IsReadable ? "read" : item.Click != null || !item.IsEdible ? "use" : item.IsFood ? "eat" : "drink";
         int weight = stack != null ? Load.Of(stack) : item.Weight;
-        card.Line().Foot($"Weight {CharacterSheetUI.Pounds(weight)}{(use == "" ? "" : $"  ·  Right-click to {use}")}", Currency.Format(item.ValueCopper));
+        card.Line().Foot($"Weight {CharacterSheetUI.Pounds(weight)}", Currency.Format(item.ValueCopper));
         return card;
     }
 
@@ -162,10 +178,10 @@ internal static class ItemCards
         }
     }
 
-    private static Card Compare(CharacterState who, ItemDef item, ItemDef[] worn)
+    private static Card Compare(CharacterState who, ItemDef item, ItemDef[] worn, int room = 0)
     {
         var (icon, tone) = CharacterSheetUI.ItemSymbol(worn[0]);
-        var card = new Card(icon, tone, string.Join(" + ", worn.Select(w => w.Name)), "You wear this. If you swap:", BesideWide);
+        var card = new Card(icon, tone, string.Join(" + ", worn.Select(w => w.Name)), "You wear this. If you swap:", BesideWide, room: room);
         var next = Numbers(item, v => who.Scaled(item, v)).ToDictionary(n => n.Name);
         var old = new Dictionary<string, Number>();
         foreach (ItemDef piece in worn)

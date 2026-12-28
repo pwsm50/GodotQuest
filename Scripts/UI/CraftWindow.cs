@@ -31,7 +31,7 @@ internal sealed partial class CraftWindow : CanvasLayer
         Layer=24;
         var root=Root(this,"CraftWindow");
         var p=Window(root,1420,1000,"CRAFTING","Carried kits and nearby stations","book",Close,
-            out _badge,out _,"C   ·   Crafting       Materials come from your inventory and bags.");
+            out _badge,out _);
         _select=At(p,new OptionButton(),48,186,602,66);
         Field(_select);
         _select.ItemSelected+=i=>{ _key=_benches[i].Key; ResetList(); };
@@ -113,7 +113,7 @@ internal sealed partial class CraftWindow : CanvasLayer
         }
         if(selected==null)
         {
-            Line(bench==null?"Bring a kit or approach a station.":"No matching recipe.","",Gold);
+            if(bench!=null) Line("No matching recipe.","",Gold);
             return;
         }
         _recipe=selected.Id;

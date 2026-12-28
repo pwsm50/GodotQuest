@@ -247,7 +247,7 @@ public partial class ContentWorldRenderer
         _mask!.RenderTargetUpdateMode = SubViewport.UpdateMode.Disabled;
     }
 
-    private static Color ColorOf(ConColor con) => new(con switch
+    internal static Color ColorOf(ConColor con) => new(con switch
     {
         ConColor.Red => "ff3939",
         ConColor.Yellow => "ffda38",

@@ -12,7 +12,7 @@ namespace CampCheck.Converter;
 /// </summary>
 internal static class IconExtractor
 {
-    private const string DefaultFolder = @"C:\Users\Public\Daybreak Game Company\Installed Games\EverQuest Legends", OlderFolder = @"C:\TAKPv22";
+    private const string DefaultFolder = @"C:\Users\Public\Daybreak Game Company\Installed Games\EverQuest Legends";
 
     public static int Run(string? eqFolder, string assetsRoot)
     {
@@ -108,45 +108,6 @@ internal static class IconExtractor
         return 0;
     }
 
-    /// <summary>
-    /// Copies the pictures of the empty equipment slots. Only the older client has them. EverQuest Legends has the slots' names
-    /// in their place, which the character window already shows below each slot, so it is passed over.
-    /// </summary>
-    public static int RunSlotArt(string? eqFolder, string assetsRoot)
-    {
-        IEnumerable<string> folders = string.IsNullOrWhiteSpace(eqFolder) ? Sources(assetsRoot).Append(OlderFolder) : [Path.GetFullPath(eqFolder)];
-        string? ui = folders.Select(f => Path.Combine(f, "uifiles", "default")).FirstOrDefault(f =>
-            new[] { "EQUI_Inventory.xml", "EQUI_Animations.xml" }.All(name => File.Exists(Path.Combine(f, name))) && !File.Exists(Path.Combine(f, "EQUI_InventoryWindow.xml")));
-        if (ui == null)
-        {
-            Console.WriteLine("No older EverQuest client with pictures of the empty slots.");
-            return 1;
-        }
-        string xml = File.ReadAllText(Path.Combine(ui, "EQUI_Animations.xml"), System.Text.Encoding.Latin1);
-        const int side = SlotArt.Side;
-        int count = SlotArt.Names.Length;
-        var sheets = new Dictionary<string, (int Width, int Height, byte[] Rgba)>(StringComparer.OrdinalIgnoreCase);
-        var strip = new byte[count * side * side * 4];
-        for (int i = 0; i < count; i++)
-        {
-            string name = "A_Inv" + SlotArt.Names[i].Eq;
-            var animation = Regex.Match(xml, $@"<Ui2DAnimation item\s*=\s*""{name}""\s*>(.*?)</Ui2DAnimation>", RegexOptions.Singleline);
-            var frame = Regex.Match(animation.Value, @"<Texture>(.*?)</Texture>.*?<X>(\d+)</X>\s*<Y>(\d+)</Y>", RegexOptions.Singleline);
-            if (!frame.Success) throw new InvalidDataException($"No picture {name} in {ui}.");
-            string file = frame.Groups[1].Value;
-            if (!sheets.TryGetValue(file, out var sheet))
-                sheets[file] = sheet = Decode(File.ReadAllBytes(Path.Combine(ui, file)), file);
-            int left = int.Parse(frame.Groups[2].Value), top = int.Parse(frame.Groups[3].Value);
-            for (int y = 0; y < side; y++)
-                Array.Copy(sheet.Rgba, ((top + y) * sheet.Width + left) * 4, strip, (y * count + i) * side * 4, side * 4);
-        }
-        string target = Path.Combine(assetsRoot, IconSheets.Folder, SlotArt.FileName);
-        Directory.CreateDirectory(Path.GetDirectoryName(target)!);
-        File.WriteAllBytes(target, EncodePng(count * side, side, strip));
-        Console.WriteLine($"{count} pictures of empty slots from {ui} written to {target}");
-        return 0;
-    }
-
     /// <summary>The descriptions of the spell effects as they are, and their pictures as PNG, in the same upside-down form as in EverQuest.</summary>
     public static int RunSpellArt(string? eqFolder, string assetsRoot)
     {
@@ -236,18 +197,6 @@ internal static class IconExtractor
             if (name.StartsWith("ke", StringComparison.OrdinalIgnoreCase)) result.Add((name, Unpack(files[i].Place, files[i].Size)));
         }
         return result;
-    }
-
-    /// <summary>The installs that the prepared zones came from. Some may be gone.</summary>
-    private static List<string> Sources(string assetsRoot)
-    {
-        string manifest = Path.Combine(assetsRoot, "manifest.json");
-        if (!File.Exists(manifest)) return [];
-        using var doc = JsonDocument.Parse(File.ReadAllBytes(manifest));
-        var from = new List<JsonElement> { doc.RootElement };
-        if (doc.RootElement.TryGetProperty("zones", out var zones) && zones.ValueKind == JsonValueKind.Object) from.AddRange(zones.EnumerateObject().Select(z => z.Value));
-        return from.Select(e => e.ValueKind == JsonValueKind.Object && e.TryGetProperty("source", out var source) && source.ValueKind == JsonValueKind.String ? source.GetString() : null)
-            .OfType<string>().Distinct(StringComparer.OrdinalIgnoreCase).ToList();
     }
 
     private static string FindEverQuest(string? requested, string assetsRoot)

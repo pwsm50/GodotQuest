@@ -30,6 +30,12 @@ internal static class LightShadowChecks
         var (good, text) = Walls();
         Check(good, text);
         GameClock.SkipTo(0);
+        for (int i = 0; i < 10 && FireLights.Strength <= .4f; i++) await Wait(.3);
+        if (FireLights.Strength <= .4f)
+        {
+            GD.Print($"SHADOWS {world.ZoneCode} is always bright, so its fires throw none ({FireLights.Strength:0.00})");
+            return ok;
+        }
         game.Character.DebugUnkillable = true;
         player.InputEnabled = false;
         try
@@ -48,6 +54,8 @@ internal static class LightShadowChecks
                 Array.Clear(slots);
                 player.TeleportTo(new Vector3(other.WorldX + 2f, other.WorldY + .1f, other.WorldZ));
                 other.Light = 10;
+                // Fires may be nearer.
+                LightShadows.Most = 8;
                 game.Actors.Dress(other);
                 await Wait(2.5);
                 var theirs = game.Actors.BodyOf(other.Id)?.GetNodeOrNull<CarriedLight>("CarriedLight") ?? NearMobTemplate.FindAll<CarriedLight>(game.Actors).FirstOrDefault();
@@ -78,8 +86,25 @@ internal static class LightShadowChecks
                 // Where most fires and creatures are.
                 var living = game.Content.Npcs.Where(n => n.IsAlive).Select(n => new Vector3(n.WorldX, n.WorldY, n.WorldZ)).ToArray();
                 var spot = flames.MaxBy(f => flames.Count(g => g.Base.DistanceTo(f.Base) < 25) + 3 * living.Count(n => n.DistanceTo(f.Base) < 20));
-                float floor = world.Map.SampleHeight(spot.Base.X, spot.Base.Z, spot.Base.Y);
-                player.TeleportTo(new Vector3(spot.Base.X + 1.8f, floor + .1f, spot.Base.Z + 1.2f));
+                // The height map only knows the topmost floor, which is a roof in a building.
+                var space = game.GetViewport().World3D.DirectSpaceState;
+                Vector3? Ray(Vector3 from, Vector3 to) { var hit = space.IntersectRay(PhysicsRayQueryParameters3D.Create(from, to, 1)); return hit.Count == 0 ? null : (Vector3)hit["position"]; }
+                var (stand, floor, best) = (spot.Base + Vector3.Up * .2f, spot.Base.Y, -1f);
+                foreach (float r in new[] { 2.2f, 3.2f, 4.5f })
+                    for (int i = 0; i < 16; i++)
+                    {
+                        var way = Vector3.Forward.Rotated(Vector3.Up, i * Mathf.Pi / 8);
+                        var at = spot.Base + way * r + Vector3.Up * .5f;
+                        if (Ray(spot.Base + Vector3.Up * .5f + way * .6f, at) != null || Ray(at, at + Vector3.Down * 12) is not { } ground) continue;
+                        var head = ground + Vector3.Up * 1.8f;
+                        // With room behind for the camera.
+                        float score = (Ray(head, head + way * 8) is { } wall ? wall.DistanceTo(head) : 8) - MathF.Abs(r - 3.2f) * .5f;
+                        if (score > best) (best, stand, floor) = (score, ground + Vector3.Up * .1f, ground.Y);
+                    }
+                player.TeleportTo(stand);
+                player.SetFacingYaw(MathF.Atan2(spot.Base.X - stand.X, spot.Base.Z - stand.Z));
+                // It does not follow while the player has no input.
+                world.CameraRig.AddYaw(player.FacingYaw - MathF.PI - world.CameraRig.Yaw);
                 GD.Print($"SHADOWS at {spot.Base}, floor {floor:0.0}: {flames.Count(g => g.Base.DistanceTo(spot.Base) < 25)} fires and {living.Count(n => n.DistanceTo(spot.Base) < 20)} creatures near");
             }
             foreach (int count in new[] { 0, 8 })
@@ -94,6 +119,11 @@ internal static class LightShadowChecks
                 LightShadows.Most = count;
                 await Wait(3);
                 await capture($"shadows-{world.ZoneCode}-fires-{count}", .2);
+            }
+            if (root.GetNodeOrNull<HotAirs>("Heat") is { } air)
+            {
+                GD.Print($"SHADOWS {air.Near} of {air.Count} boxes of hot air are on");
+                Check(air.Count < 100 || air.Near < air.Count / 2, "far hot air is switched off");
             }
             if (lights != null && OS.GetEnvironment("CAMP_CHECK_NO_TIMING") != "1") await Measure(game, world, root, lights, shadows, Wait);
             return ok;

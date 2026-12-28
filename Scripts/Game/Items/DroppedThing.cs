@@ -17,7 +17,6 @@ internal sealed class DroppedThing
 
     internal static long Now => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
     internal Godot.Vector3 At => new(X, Y, Z);
-    internal string Name => NameOf(What);
 
     internal static DroppedThing Fresh(InventoryItem what, Godot.Vector3 at) => new() { What = what, X = at.X, Y = at.Y, Z = at.Z, UntilMs = Now + Minutes * 60_000L };
     internal static string NameOf(InventoryItem what) => (what.Count > 1 ? what.Count + " " : "") + (ItemDatabase.Get(what.Id)?.Name ?? what.Id);

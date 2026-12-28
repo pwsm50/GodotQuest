@@ -442,13 +442,16 @@ public partial class Hud : CanvasLayer
         if (_benchmarkMode) return;
         Pet.Show(combat.Pet);
         _extended.Sync(combat.OwnFights(),mob);
+        // The same colors as the highlight of a target: how hard it is for this character.
+        Color Con(int level) => ContentWorldRenderer.ColorOf(Game.Combat.Experience.Con(combat.Player.Level,level));
         if (self)
             _target.ShowUnit(combat.Player.Name,combat.Player.Hp,combat.Player.MaxHp,
-                effects:combat.Player.ActiveEffects,player:combat.Player,assets:_assets);
+                effects:combat.Player.ActiveEffects,player:combat.Player,assets:_assets,level:combat.Player.Level);
         else if(bot!=null)
-            _target.ShowUnit(bot.Name,bot.Hp,bot.MaxHp,effects:bot.ActiveEffects,player:bot,assets:_assets);
+            _target.ShowUnit(bot.Name,bot.Hp,bot.MaxHp,effects:bot.ActiveEffects,player:bot,assets:_assets,level:bot.Level,levelColor:Con(bot.Level));
         else if (npc is {IsAlive:true})
-            _target.ShowUnit(npc.Name,mob?.Hp??npc.CurrentHp,mob?.MaxHp??npc.MaxHp,actors.PortraitModel(npc.Id),mob?.Effects??targetPet?.Shown.ToList());
+            _target.ShowUnit(npc.Name,mob?.Hp??npc.CurrentHp,mob?.MaxHp??npc.MaxHp,actors.PortraitModel(npc.Id),mob?.Effects??targetPet?.Shown.ToList(),
+                level:npc.Def.Level,levelColor:Con(npc.Def.Level));
         else _target.ShowUnit("No target",0,0);
 
         if (mob?.Holder is {} other && ExtendedTargets.Engaged(mob))

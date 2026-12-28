@@ -150,9 +150,9 @@ internal static class HoverChecks
         root.Slots[2]!.Used = 2;
         root.Slots[3]!.Slots[0] = new() { Id = "bone_chip", Count = 4 };
         await Frames();
-        Check(Text(sheet.CellForTest(0)).Contains("Right-click to scribe") && Text(sheet.CellForTest(0)).Contains("Target"), "a scroll tells what its spell does");
+        Check(Text(sheet.CellForTest(0)).Contains("Weight") && Text(sheet.CellForTest(0)).Contains("Target"), "a scroll tells what its spell does");
         await capture("hover-scroll");
-        Check(Text(sheet.CellForTest(1)).Contains("Right-click to eat"), "food is eaten");
+        Check(Text(sheet.CellForTest(1)).Contains("Lasts"), "food tells how long it lasts");
         Check(Text(sheet.CellForTest(2)).Contains($"{wand.Click!.Charges - 2} of {wand.Click.Charges}"), "a used wand tells its charges");
         Check(Text(sheet.CellForTest(3)).Contains("×4") && Text(sheet.CellForTest(3)).Contains("slots"), "a bag tells what it holds");
         Over(sheet.CellForTest(3));
@@ -189,6 +189,16 @@ internal static class HoverChecks
             var line = game.Vendor.FindChildren("*", "PanelContainer", true, false).OfType<PanelContainer>().First(r => r.FindChildren("*", "Label", true, false).OfType<Label>().Any(l => l.Text == scythe.Name));
             Check(Over(line) is [_, var beside] && beside.TextForTest.Contains(sword.Name), "a merchant's row compares too");
             await capture("hover-shop");
+            foreach (bool selling in new[] { false, true })
+            {
+                game.Vendor.ShowTab(selling);
+                await Frames();
+                var rows = game.Vendor.FindChildren("*", "PanelContainer", true, false).OfType<PanelContainer>().Where(r => r.FindChildren("*", "Button", true, false).Count > 0).ToList();
+                var bare = rows.Where(r => { r.EmitSignal(Control.SignalName.MouseEntered); return HoverCard.BoundsForTest(r) == null; }).ToList();
+                Check(rows.Count > 0 && bare.Count == 0 && rows.All(r => r.Size.Y <= 64), $"all {rows.Count} rows of the {(selling ? "Sell" : "Buy")} tab are one line high and describe what they are under the pointer");
+                HoverCard.Hide(game.Vendor);
+                if (!selling) await capture("shop-buy");
+            }
             game.Vendor.Close();
             game.SpotForTest = home;
         }

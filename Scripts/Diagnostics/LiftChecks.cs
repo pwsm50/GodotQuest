@@ -100,6 +100,8 @@ internal static class LiftChecks
 
             // Somebody stands a few steps away from the top.
             Vector3 start = Near(world, lift.Low, lift.Deck), goal = made ? lift.High : Near(world, lift.High, lift.Top);
+            GD.Print($"LIFT      {name}: from {start} by {lift.Low}, {lift.Deck}, {lift.Top}, {lift.High} to {goal}");
+            Survey(world, lift, start);
             Put(npc, start);
             var up = Follow(goal, 120f);
             Check(up.Rode && At(npc).DistanceTo(goal) <= 3.1f, $"{name} takes {npc.Name} up {lift.Rise:0.0} m in {up.Seconds:0} s, {At(npc).DistanceTo(goal):0.0} m from its foe");
@@ -141,6 +143,7 @@ internal static class LiftChecks
                 for (; time < most && At(npc).DistanceTo(to) > 2.1f; time += Step)
                 {
                     Tick(to);
+                    Trace(game, npc, time, Step);
                     if (game.RideOf(npc.Id) is not { Aboard: true, Leaving: false } || book.LiftAt(lift.Id) is not { } state) continue;
                     rode = true;
                     worst = MathF.Max(worst, MathF.Abs(At(npc).Y - lift.DeckAt(state.Height).Y));
@@ -167,17 +170,24 @@ internal static class LiftChecks
             // Creatures only move near the player.
             player.TeleportTo(low + Vector3.Up * .05f);
             await wait(1f);
-            var npc = game.Content.Npcs.Where(n => n.IsAlive && n.Def.Kind == NpcKind.Mob && !n.Def.IsAquatic && !n.Def.RunsWhenHurt && game.MobOf(n) is { } m && m.Owner == null && m.Raid == null)
-                .MinBy(n => At(n).DistanceSquaredTo(lift.Low))!;
+            var npc = game.Content.Npcs.Where(n => n.IsAlive && n.Def.Kind == NpcKind.Mob && !n.Def.IsAquatic && game.MobOf(n) is { } m && m.Owner == null && m.Raid == null)
+                .OrderBy(n => n.Def.RunsWhenHurt).ThenBy(n => At(n).DistanceSquaredTo(lift.Low)).First();
             Vector3 home = At(npc);
+            // Guards leave it alone, and nothing else ends the ride early.
+            if (game.MobOf(npc) is { } hunter) hunter.DebugUnkillable = true;
+            GD.Print($"LIFT      {world.ZoneCode} {lift.Id}: from {low} by {lift.Low}, {lift.Deck}, {lift.Top}, {lift.High} to {high}");
+            Survey(world, lift, low);
             game.StopForTest(npc, low);
             player.TeleportTo(high + Vector3.Up * .05f);
+            // Straight above, the way there would look like a ladder.
+            game.DropCrumb(low.Lerp(high, .5f) + Vector3.Right * 10f);
             bool rode = false;
             float worst = 0f, time = 0f;
             for (; time < 90f && At(npc).DistanceTo(player.GlobalPosition) > 4f; time += .1f)
             {
                 if (game.MobOf(npc) is { Aggroed: false } mob) game.Combat.Anger(mob, 500);
                 await wait(.1f);
+                Trace(game, npc, time, .1f);
                 if (game.RideOf(npc.Id) is not { Aboard: true, Leaving: false } || game.Doors!.Find(lift.Id) is not { } door) continue;
                 rode = true;
                 worst = MathF.Max(worst, MathF.Abs(At(npc).Y - lift.DeckAt(lift.Inverted ? 1f - door.Moved : door.Moved).Y));
@@ -185,12 +195,31 @@ internal static class LiftChecks
             Check(rode && At(npc).DistanceTo(player.GlobalPosition) <= 4f, $"{world.ZoneCode} {lift.Id}: {npc.Name} follows the player up {lift.Rise:0.0} m in {time:0} s, {At(npc).DistanceTo(player.GlobalPosition):0.0} m away");
             // The lift moves after the creatures in a tick, so one tick of its way is right.
             Check(worst < .15f, $"{world.ZoneCode} {lift.Id}: at most {worst * 100f:0} cm off the lift's floor");
+            Check(npc.IsAlive, $"{world.ZoneCode} {lift.Id}: {npc.Name} is still alive");
+            game.MobOf(npc)!.DebugUnkillable = false;
             game.Combat.Forget(game.MobOf(npc)!);
             game.StopForTest(npc, home);
             await wait(.5f);
         }
         GD.Print($"LIFT {world.ZoneCode} private: {_failures} failures");
         return _failures == 0;
+    }
+
+    /// <summary>The ground at the lower end as the path finder sees it.</summary>
+    private static void Survey(WorldSession world, GameplaySession.Lift lift, Vector3 start)
+    {
+        if (OS.GetEnvironment("CAMP_CHECK_LIFTS_TRACE") == "" || world.Paths is not { } paths) return;
+        bool before = paths.Immediate;
+        paths.Immediate = true;
+        var way = paths.Chase(start, lift.Low, false);
+        GD.Print($"LIFT      way to it: {(way.Arrives ? "arrives" : way.Why)}, {way.Steps.Length} steps{(way.Steps.Length > 0 ? $", ends {way.Steps[^1]}" : "")}. {paths.Map(lift.Low, start, 12)}");
+        paths.Immediate = before;
+    }
+
+    /// <summary>What a creature does, every two seconds, when CAMP_CHECK_LIFTS_TRACE is set.</summary>
+    private static void Trace(GameplaySession game, SpawnedNpc npc, float time, float step)
+    {
+        if (OS.GetEnvironment("CAMP_CHECK_LIFTS_TRACE") != "" && MathF.Floor((time + step) / 2f) > MathF.Floor(time / 2f)) GD.Print($"LIFT      {time:0} s {game.TraceForTest(npc)}");
     }
 
     /// <summary>A few steps from the lift, where there is a floor and nothing in between.</summary>

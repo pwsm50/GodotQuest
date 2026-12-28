@@ -13,11 +13,27 @@ internal sealed class Exchange
     public bool AnyOf { get; init; }
     public int Pieces { get; init; }
     public int Copper { get; init; }
+    /// <summary>The creature keeps the pieces that it has, so that several players can bring a set together.</summary>
+    public bool Pools { get; init; }
     /// <summary>What comes back. A list within the list is a random pick.</summary>
     public List<int[]> Gives { get; } = [];
     public int GivesCopper { get; set; }
     public int GivesExperience { get; set; }
     public string Reply { get; set; } = "";
+    /// <summary>What is still missing for a creature that holds these. For a mix it is every kind that will do.</summary>
+    internal List<int> Missing(IReadOnlyList<int> holding)
+    {
+        var left = Wants.ToList();
+        if (Pools && !AnyOf) foreach (int item in holding) left.Remove(item);
+        return left;
+    }
+    /// <summary>How many pieces are still missing.</summary>
+    internal int Short(IReadOnlyList<int> holding) => AnyOf ? Pieces - (Pools ? Math.Min(Pieces - 1, holding.Count(Wants.Contains)) : 0) : Missing(holding).Count;
+    /// <summary>Whether these make it complete, with what the creature holds.</summary>
+    internal bool Fits(IReadOnlyList<int> items, int copper, IReadOnlyList<int> holding)
+        => copper >= Copper && (AnyOf ? items.Count(Wants.Contains) >= Short(holding) : Missing(holding).GroupBy(i => i).All(g => items.Count(i => i == g.Key) >= g.Count()))
+            && (Wants.Length == 0 || Copper > 0 || items.Any(Wants.Contains));
+
     public string Key => $"{string.Join(",", Wants.Order())}{(AnyOf ? "*" + Pieces : "")}+{Copper}";
     public bool Rewards => Gives.Count > 0 || GivesCopper > 0 || GivesExperience > 0;
 }
@@ -58,13 +74,13 @@ internal sealed partial class QuestEngine
         {
             if (a.Table(2) is not { } list) return DynValue.False;
             int[] items = Enumerable.Range(1, 4).Select(i => (int)(list.Get("item" + i).CastToNumber() ?? 0)).Where(i => i > 0).ToArray();
-            wanted = new Exchange { Wants = items, Pieces = items.Length, Copper = Coins(list) };
+            wanted = new Exchange { Wants = items, Pieces = items.Length, Copper = Coins(list), Pools = a.Int(3, 1) != 0 };
         }
         else
         {
             int[] kinds = a.Table(2)?.Values.Select(v => (int)(v.CastToNumber() ?? 0)).Where(i => i > 0).Distinct().ToArray() ?? [];
             int pieces = Math.Clamp(a.Int(3, 1), 1, 4);
-            wanted = new Exchange { Wants = kinds, Pieces = pieces, AnyOf = true };
+            wanted = new Exchange { Wants = kinds, Pieces = pieces, AnyOf = true, Pools = pieces > 1 };
         }
         if (wanted.Wants.Length + wanted.Copper > 0 && _granted == null && _asked.All(e => e.Key != wanted.Key)) _asked.Add(wanted);
         bool yes = !_grantedOnce && _granted?.Key == wanted.Key;
@@ -93,7 +109,6 @@ internal sealed partial class QuestEngine
             foreach (int item in stage.Items) one.Gives.Add(_picks.GetValueOrDefault(item) ?? [item]);
             (one.GivesCopper, one.GivesExperience, one.Reply) = (stage.Copper, stage.Experience, stage.Heard);
         }
-        LifeOf(npc).Kept.Clear();
         return all;
     }
 

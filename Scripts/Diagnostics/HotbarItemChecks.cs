@@ -85,6 +85,9 @@ internal static class HotbarItemChecks
         await frames();
         void Told() { for (int i = 0; i < 200 && game.Combat.IsCasting; i++) game.Combat.Tick(.1f); Later(); }
         click(sheet.CellForTest(1), MouseButton.Right);
+        var own = game.ItemPanels.All[^1];
+        click(own.UseForTest, MouseButton.Left);
+        own.Close();
         Check(!game.Combat.IsCasting, $"{eye.Name} wants an item first");
         click(sheet.CellForTest(2), MouseButton.Left);
         click(sheet.CellForTest(1), MouseButton.Right);

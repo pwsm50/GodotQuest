@@ -451,7 +451,7 @@ public sealed class NearMobTemplate
     {
         AvatarAnimState.Idle => new[] { "p01", "o01", "p08", "o02", "p02", "p06", "l09" },
         AvatarAnimState.Walk => new[] { "l01", "l06" },
-        AvatarAnimState.Run => new[] { "l02", "l03", "l01" },
+        AvatarAnimState.Run => new[] { "l02", "l01" },
         AvatarAnimState.Swim => new[] { "p06", "l09", "c10" },
         AvatarAnimState.SwimIdle => new[] { "l09" },
         AvatarAnimState.Cast => new[] { "t05", "t04", "t06" },
@@ -580,7 +580,7 @@ public sealed class NearMobTemplate
         string? hint = FirstHint(list, hints);
         if (hint != null) return hint;
 
-        // Locomotion fallback: any l## clip that is not a special movement (climb/swim/crouch) may serve as walk/run.
+        // Locomotion fallback: any l## clip that is not a special movement (jump/fall/climb/swim/crouch) may serve as walk/run.
         if (state is AvatarAnimState.Walk or AvatarAnimState.Run)
         {
             foreach (string name in list)
@@ -589,7 +589,7 @@ public sealed class NearMobTemplate
                 if (lower.Length >= 3 && lower[0] == 'l' && char.IsDigit(lower[1]) && char.IsDigit(lower[2]))
                 {
                     string prefix = lower[..3];
-                    if (prefix is "l05" or "l07" or "l08" or "l09") continue;
+                    if (prefix is "l03" or "l04" or "l05" or "l07" or "l08" or "l09") continue;
                     if (state == AvatarAnimState.Run && prefix == "l01") continue;
                     if (state == AvatarAnimState.Walk && prefix == "l02") continue;
                     return name;

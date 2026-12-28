@@ -70,6 +70,8 @@ internal sealed class WorldSave
         public int? LootSeed { get; set; }
         /// <summary>What players gave it. Null for nothing.</summary>
         public string[]? Gifts { get; set; }
+        /// <summary>What it holds for a quest, by EverQuest's numbers. Null for nothing.</summary>
+        public int[]? Holding { get; set; }
         public float EffectTimer { get; set; }
         public ActiveEffect[]? Effects { get; set; }
     }
@@ -203,6 +205,7 @@ public partial class GameplaySession
                 Mana = mob?.Mana < mob?.MaxMana ? mob?.Mana : null, Stamina = mob?.Stamina < mob?.MaxStamina ? mob?.Stamina : null,
                 LootSeed = npc.IsAlive && LootTables.InHands(_world.ZoneCode, npc) != null ? npc.LootSeed : null,
                 Gifts = npc.IsAlive && npc.Gifts.Count > 0 ? [.. npc.Gifts] : null,
+                Holding = npc.IsAlive && npc.Holding.Count > 0 ? [.. npc.Holding] : null,
                 AttackTimer = mob?.AttackTimer ?? 0, EffectTimer = mob?.EffectTickAccum ?? 0,
                 Effects = mob?.Effects.Count > 0 ? mob.Effects.Select(e=>e.Clone()).ToArray() : null
             };
@@ -302,6 +305,13 @@ public partial class GameplaySession
                 mob.Effects.AddRange(state.Effects.Where(e=>!e.IsDebuff && e.HpPerTick>=0 &&
                     !e.IsRoot && !e.IsCharm && !e.IsFear && !e.IsMez && !e.IsStun && !e.IsSnare));
         }
+        // Also for those that otherwise start afresh, because it belonged to players.
+        foreach (var (id, state) in save.Actors)
+            if (state is { Dead: false, Holding: { } held } && Content.FindNpc(id) is { IsAlive: true } npc && npc.Def.OccupantType == state.OccupantType)
+            {
+                npc.Holding.Clear();
+                npc.Holding.AddRange(held);
+            }
         ResumePosts(save);
         foreach (var corpse in save.Free ?? []) FreeCorpses[corpse.Id] = corpse;
         if (IsServer) return;

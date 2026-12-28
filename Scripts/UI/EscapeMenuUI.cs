@@ -161,7 +161,7 @@ public partial class EscapeMenuUI : CanvasLayer
         _optionsPage.Visible = true;
         SyncControlsFromSettings();
         SelectTab(_activeTab);
-        _optionsStatus.Text = "Changes apply immediately and save to user://settings.cfg.";
+        _optionsStatus.Text = "";
     }
 
     public void CloseOptions()
@@ -204,7 +204,7 @@ public partial class EscapeMenuUI : CanvasLayer
         foreach (Button button in _debugButtons)
             button.Disabled = !enabled;
         _debugStatusLabel.Text = enabled
-            ? $"{KeyBindings.Name(GameAction.DebugWindow)} toggles the debug window. Changes apply immediately."
+            ? $"{KeyBindings.Name(GameAction.DebugWindow)} toggles the debug window."
             : "Enable Debug Tools to change level and grant gear.";
         RefreshDebugLabels();
         DebugModeChanged?.Invoke(enabled);
@@ -459,7 +459,7 @@ public partial class EscapeMenuUI : CanvasLayer
         _gameplayTab.Visible = false;
         _controlsTab.Visible = false;
 
-        _optionsStatus = UiKit.Label("Changes apply immediately and save to user://settings.cfg.", 17, UiKit.Muted, false);
+        _optionsStatus = UiKit.Label("", 17, UiKit.Muted, false);
         box.AddChild(_optionsStatus);
 
         return WrapPage(box, new Vector2(1280, 0), 30);
@@ -534,9 +534,6 @@ public partial class EscapeMenuUI : CanvasLayer
 
         var footer = new HBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         footer.AddThemeConstantOverride("separation", 12);
-        var hint = UiKit.Label("Every graphics feature gets a control here as it is added.", 17, UiKit.Muted, false);
-        hint.VerticalAlignment = VerticalAlignment.Center;
-        footer.AddChild(hint);
         footer.AddChild(UiKit.Spacer());
         Button reset = MakeButton("Reset Graphics Defaults", ResetGraphicsDefaults, 19, minHeight: 44, paddingH: 18);
         footer.AddChild(reset);

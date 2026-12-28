@@ -95,7 +95,7 @@ internal partial class TradeWindow : CanvasLayer
         bool closed=_pack.Sealed;
         foreach(var coin in _coins) if(coin.Editable==closed) { coin.Editable=!closed; if(closed) coin.ReleaseFocus(); }
         _accept.Text=closed ? "Take back" : "Accept";
-        _status.Text=closed ? $"Waiting for {PartnerName}." : "Click or drag items here from your inventory. Any change means that both have to accept again.";
+        _status.Text=closed ? $"Waiting for {PartnerName}." : "Any change means that both have to accept again.";
     }
 
     private void Price()

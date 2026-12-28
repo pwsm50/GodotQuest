@@ -111,7 +111,7 @@ public partial class GameplaySession : Node
         // ----- Character, auto-granted level 1 kit, starter gear and combat skills.
         Character = new CharacterState(_draft) { LearnsByDoing = !Training.FullKits };
         ProgressionHelper.LearnAutoAbilities(Character);
-        Character.SetEquipmentSet(GearTier.Starter);
+        StartingGear.Dress(Character);
         if (Character.LearnsByDoing) BeginLearning();
         else SkillDatabase.SetAllSkillsToCap(Character);
 
@@ -177,7 +177,6 @@ public partial class GameplaySession : Node
 
     private void MakeOverlays(CharacterSave? save)
     {
-        _isNew = save == null;
         Actors = new ContentWorldRenderer(Content, _world.TakeModels(), _world.AssetsRoot) { Water = _world.Water };
         // By far the most work, and nothing below needs it.
         var bodies = EngineWork.Run(Actors.SpawnAll);
@@ -229,7 +228,7 @@ public partial class GameplaySession : Node
         {
             // Character select has already dressed the player. The starter set would show for a moment.
             Equipment = _world.Equipment ?? new PlayerEquipmentVisuals(_world.Player, _world.AssetsRoot);
-            // A new character stood there without the helmet.
+            // A new character stood there without a helmet, and maybe in gear that was only shown.
             if (_world.Equipment == null || Equipment.Bareheaded)
             {
                 Equipment.Bareheaded = false;
@@ -250,6 +249,7 @@ public partial class GameplaySession : Node
         InitializeParties();
         yield return "groups";
         AddChild(LootPanel);
+        AddGiving();
         LootPanel.Away = corpse => (_world.Player?.GlobalPosition ?? Vector3.Zero).DistanceTo(new(corpse.X, corpse.Y, corpse.Z));
         LootPanel.MarkedBody = () => Actors.MarkedCorpse;
         LootPanel.MarkBody = Actors.MarkCorpse;
@@ -303,8 +303,8 @@ public partial class GameplaySession : Node
         Escape.VisibilityChanged += UpdateOverlays;
         Sheet.Coins = () => Combat.CoinsCopper;
         Sheet.OpenBook += () => SpellBook.Open();
-        Sheet.BindMelody(Combat, SpellBook);
-        Sheet.MelodyChanged += () => WorldChanged?.Invoke();
+        _world.Hud.Songs.Bind(Character, Combat, SpellBook);
+        _world.Hud.Songs.Changed += () => WorldChanged?.Invoke();
         Sheet.OpenJournal += () => Journal.Open();
         AddChild(SpellBook);
         yield return "spell book";
@@ -357,10 +357,7 @@ public partial class GameplaySession : Node
                  $"startFallback={_startFallback} guildHall=\"{_start.GuildHallName}\"");
         if (_startFallback)
             GD.PushWarning("EverQuest: " + notice);
-        ShowMessage($"Welcome to {_world.Meta.ZoneName}, {Character.Name}. Press {KeyBindings.Name(GameAction.Talk)} at your guild master, {KeyBindings.Name(GameAction.NextTarget)} to target, {KeyBindings.Name(GameAction.Attack)} to attack.");
-        if (_isNew) ShowMessage($"New here? {KeyBindings.Name(GameAction.Help)} or /help explains the first steps, the keys and the commands.");
-        if (_isNew && Character.LearnsByDoing && Training.StartingScrolls(Character.Class).Count > 0)
-            ShowMessage($"Your first scrolls are in your bags ({KeyBindings.Name(GameAction.CharacterSheet)}). Right-click them to scribe the spells.");
+        ShowMessage($"Welcome to {_world.Meta.ZoneName}, {Character.Name}.");
     }
 
     private float GroundHeight(float x, float z, float hintY)
@@ -435,7 +432,7 @@ public partial class GameplaySession : Node
         Escape.SettingsChanged += () => RefreshHudNow();
         Escape.DebugModeChanged += SetDebugMode;
         Escape.WhyNoDebug = () => Online is { MayDebug: false } ? "The host of this server has not given you the debug tools." : null;
-        Escape.DebugRefused += why => { ShowMessage(why, 4.0); Say(ChatKind.System, why); };
+        Escape.DebugRefused += why => ShowMessage(why, 4.0);
         Escape.VisibilityChanged += () =>
         {
             if (DebugTools == null) return;
@@ -498,7 +495,7 @@ public partial class GameplaySession : Node
         Combat.SkillRaised += (skill, value) => ShowMessage($"{skill} raised to {value}.");
 
         Content.Message += text => ShowMessage(text);
-        Content.QuestAccepted += quest => { Say(ChatKind.Quest,$"Quest accepted: {quest.Title}. Press {KeyBindings.Name(GameAction.Journal)} to open your journal."); Journal.Refresh(); };
+        Content.QuestAccepted += quest => { Say(ChatKind.Quest,$"Quest accepted: {quest.Title}."); Journal.Refresh(); };
         Content.QuestProgress += (entry, step) =>
             Say(ChatKind.Quest,$"{entry.Def.Title}: {step.Def.Description} ({step.Current}/{Math.Max(1, step.Def.Count)})");
         Content.QuestCompleted += OnQuestCompleted;
@@ -564,7 +561,7 @@ public partial class GameplaySession : Node
         Sheet.Refresh();
         Escape.RefreshDebugLabels();
         RefreshHudNow();
-        ShowMessage($"You have reached level {level}! New spells come from scrolls: buy or find them, and right-click them in your bags.");
+        ShowMessage($"You have reached level {level}!");
     }
 
     private void OnLevelChanged(int level)
@@ -945,6 +942,7 @@ public partial class GameplaySession : Node
         DebugTools.Travel += zone => DebugTravelRequested?.Invoke(zone);
         DebugTools.AllAbilitiesChanged += SetAllAbilities;
         DebugTools.Give += GiveItem;
+        DebugTools.Look += item => ItemPanels.Open(new(Character, item, null, []));
         DebugTools.PickIcons += () =>
         {
             if (IconPicker == null)
@@ -1126,6 +1124,7 @@ public partial class GameplaySession : Node
                 (InspectPanel.Visible,InspectPanel.Layer,InspectPanel.Hide),
                 (Reading.Visible,Reading.Layer,Reading.Hide),
                 (Trading?.Visible==true,25,LeaveTrade),
+                (Giving.Visible,Giving.Layer,CancelGiving),
                 (Market?.Visible==true,24,()=>Market?.Close()),
                 (Bank.Visible,Bank.Layer,CloseBank),
                 (LootPanel.Visible,LootPanel.Layer,LootPanel.Close),
@@ -1140,7 +1139,8 @@ public partial class GameplaySession : Node
                 (Dialog.IsShowing,Dialog.Layer,Dialog.CloseDialog),
                 (_world.Hud.WorldMapVisible,_world.Hud.WorldMapOverlay.GetCanvasLayerNode().Layer,()=>_world.Hud.ToggleWorldMap())
             };
-            var top = windows.Concat(Sheet.BagWindows.Select(b=>(Open:true,b.Layer,Close:(Action)b.Close))).Where(w=>w.Open).OrderByDescending(w=>w.Layer).FirstOrDefault();
+            var top = windows.Concat(Sheet.BagWindows.Select(b=>(Open:true,b.Layer,Close:(Action)b.Close)))
+                .Concat(ItemPanels.All.Reverse().Select(w=>(Open:true,w.Layer,Close:(Action)w.Close))).Where(w=>w.Open).OrderByDescending(w=>w.Layer).FirstOrDefault();
             if (top.Close != null) top.Close();
             else if (Target != null || TargetingSelf) SelectTarget(null);
             else Escape.Open();
@@ -1159,7 +1159,7 @@ public partial class GameplaySession : Node
         if (!Character.IsAlive) return;
         if (Target == null)
         {
-            ShowMessage($"You have no target. Press {KeyBindings.Name(GameAction.NextTarget)} or click a mob first.");
+            ShowMessage("You have no target.");
             return;
         }
         if (!Target.Def.IsAttackable && !TurnOn(Target)) return;
@@ -1179,7 +1179,7 @@ public partial class GameplaySession : Node
     /// <param name="said">The hail was typed, so it has been heard already.</param>
     private void TryTalkToTarget(bool said = false)
     {
-        if (Target == null) { ShowMessage($"Target an NPC first ({KeyBindings.Name(GameAction.NextTarget)} or click), then press {KeyBindings.Name(GameAction.Talk)}."); return; }
+        if (Target == null) { ShowMessage("You have no target."); return; }
         if (!said && (Quests?.Handles(Target, "say") == true || Quests?.Handles(Target, "trade") == true) && !Aggressive(Target))
         {
             if (!InTalkRange(Target)) { ShowMessage($"Move closer to {Target.Name} to talk."); return; }
@@ -1325,6 +1325,7 @@ public partial class GameplaySession : Node
         TickFollowing(step);
         TickCorpseView(step);
         TickSocial(step);
+        TickGiving();
         TickPersona(step);
         TickWorldSpells(step);
         ShowBlindness();
@@ -1628,7 +1629,6 @@ public partial class GameplaySession : Node
     {
         _hudTimer = 0f;
         _world.Hud.RefreshVitals();
-        _world.Hud.Songs.Singer = Character;
         _world.Hud.UpdateSongs(Combat.GetSongRow());
         UpdateTargetFrame();
     }

@@ -114,7 +114,7 @@ public partial class SpellBookUI : CanvasLayer
     {
         _root = Root(this, "SpellBookRoot");
         var p = Window(_root, 1760, 1584, "SPELL BOOK", "Songs, spells and abilities of your calling", "book", Close,
-            out _badge, out _, "■   Available      ▪   Locked until level       •      Drag learned entries to a hotbar", $"Levels 1–{ClassicLeveling.LastLevel}");
+            out _badge, out _, "■   Available      ▪   Locked until level", $"Levels 1–{ClassicLeveling.LastLevel}");
         _search = At(p, new LineEdit { PlaceholderText = "Search songs and abilities…", ClearButtonEnabled = true }, 54, 192, 568, 72);
         Field(_search);
         _search.TextChanged += _ => ApplyFilters();
@@ -316,6 +316,7 @@ public partial class SpellBookUI : CanvasLayer
     }
     private void HideTip() => HoverCard.Hide(this);
     internal Control EntryForTest(int index) => _list.GetChild<Control>(index);
+    internal Rect2 WindowForTest => _root.GetChild<Control>(0).GetGlobalRect();
     internal Rect2? TipBounds => HoverCard.BoundsForTest(this);
     private void RefreshKnown()
     {

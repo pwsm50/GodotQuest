@@ -34,7 +34,7 @@ public partial class GameplaySession
         _chatId=id;
         Macros.Load(Path.Combine(_logs.Root,"macros",id+".json"));
         Chat.LoadLayout(Path.Combine(_logs.Root,"layout",id+".json"));
-        Say(ChatKind.System,$"{Character.Name} entered {_world.Meta.ZoneName}. /help explains the game. {(Online==null ? "Social chat is local." : "You are on "+Online.Server.Name+".")}");
+        Say(ChatKind.System,$"{Character.Name} entered {_world.Meta.ZoneName}. {(Online==null ? "Social chat is local." : "You are on "+Online.Server.Name+".")}");
     }
 
     private void Say(ChatKind kind, string text)
@@ -195,7 +195,7 @@ public partial class GameplaySession
                 case "/invite": case "/kick": case "/raidinvite": case "/raidkick": case "/groupleader":
                 case "/groupcreate": case "/raidcreate": case "/raiddisband": case "/raidloot": case "/leave" when arg.Length==0:
                     PartyCommand(cmd,arg); break;
-                case "/trade": if(!TradeWith(Target)) Info("Target another player to trade with them."); break;
+                case "/trade": if(!TradeWith(Target) && !(Target is {} receiver && OpenGive(receiver))) Info("Target a player to trade with them, or a creature to give it something."); break;
                 case "/trader": OpenBazaar(selling:true); break;
                 case "/bazaar": OpenBazaar(selling:false); break;
                 case "/duel": DuelWith(Target); break;

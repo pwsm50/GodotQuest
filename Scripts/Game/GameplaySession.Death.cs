@@ -223,7 +223,7 @@ public partial class GameplaySession
         {
             Vector3 at = player.GlobalPosition;
             Graves.Move(near, at.X, at.Y, at.Z);
-            ShowMessage("You drag your corpse to your feet. Click it to take your belongings.", 5.0);
+            ShowMessage("You drag your corpse to your feet.", 5.0);
             WorldChanged?.Invoke();
         }
         else if (Nearest() is { } close && Away(close) <= 2f || !DragOther()) Say(ChatKind.System, Whereabouts());

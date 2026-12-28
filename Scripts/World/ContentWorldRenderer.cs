@@ -62,6 +62,10 @@ public partial class ContentWorldRenderer : Node3D
         public CampCheck.Game.Characters.MountDef? Rides;
         public MountBody? Mount;
         public float LabelY;
+        /// <summary>What it is shown to hold, and with which pictures.</summary>
+        public int[] Holding = [];
+        public int HoldingIcons;
+        public readonly List<Sprite3D> Held = [];
     }
 
     private readonly ContentRuntime _runtime;
@@ -171,7 +175,7 @@ public partial class ContentWorldRenderer : Node3D
     private static void Write(Label3D label, SpawnedNpc npc)
     {
         label.Text = BuildLabelText(npc);
-        label.Offset = npc.Title == "" ? Vector2.Zero : new Vector2(0, LabelFont * .6f);
+        label.Offset = npc.Title == "" ? new Vector2(0, HeldLift(npc.Holding.Count) / label.PixelSize) : new Vector2(0, LabelFont * .6f);
     }
 
     private static string BuildLabelText(SpawnedNpc npc)
@@ -479,7 +483,8 @@ public partial class ContentWorldRenderer : Node3D
                         rate*=PlayerController.WalkSpeed/PlayerController.RunSpeed;
                 }
                 else if (state==AvatarAnimState.Run && ap.Clips.TryGetValue(AvatarAnimState.Walk,out clip))
-                    rate*=PlayerController.RunSpeed/PlayerController.WalkSpeed;
+                    // One stride of the old dragons covers so much ground that their walk keeps up as it is.
+                    rate*=EqModelSizes.IsFixedSize(actor.Npc.Def.ModelCode) ? 1f : PlayerController.RunSpeed/PlayerController.WalkSpeed;
                 else if (!ap.Clips.TryGetValue(AvatarAnimState.Idle, out clip)) continue;
             }
             if (clip == null) continue;
@@ -636,6 +641,7 @@ public partial class ContentWorldRenderer : Node3D
             }
             bool show = ShowNames && distance2 < 90f * 90f;
             if (a.Label.Visible != show) a.Label.Visible = show;
+            ShowHolding(a);
             if (sleep) { a.HasLastPosition = false; continue; }
             if (delta > 0f && a.ShotRemaining > 0f)
             {

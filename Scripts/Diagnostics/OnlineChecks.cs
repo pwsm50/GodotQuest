@@ -225,7 +225,12 @@ internal static class OnlineChecks
             Check((await Offer(g => g.World = "")).Contains("another server"), "a character of single player is refused");
             Check((await Offer(g => g.World = Guid.NewGuid().ToString("N"))).Contains("another server"), "a character of another server is refused");
             Check((await Offer(g => g.Level = 5)).Contains("begin on this server"), "a new character with levels is refused");
-            Check(await Offer(_ => { }) == "" && ServerSaves().Contains("Second"), "a new character of this server is kept");
+            Dictionary<EquipSlot, string> Shown(Outfit outfit) => new(PreviewGear.Model(guest.Draft, outfit).EquippedItemIds);
+            foreach (var outfit in new[] { Outfit.Adventurer, Outfit.Champion })
+                Check((await Offer(g => g.Gear = Shown(outfit))).Contains("begin on this server"), $"a new character in the preview gear of the {outfit} is refused");
+            Check((await Offer(g => { g.Gear = Shown(Outfit.Newcomer); g.Bag = [Shown(Outfit.Champion)[EquipSlot.Chest]]; })).Contains("begin on this server"), "and one with such armor in the bags");
+            Check((await Offer(g => g.Bag = ["cloth_shirt"])).Contains("begin on this server"), "and one with a second shirt");
+            Check(await Offer(g => g.Bag = [.. Enumerable.Repeat("bread_cakes", 20)]) == "" && ServerSaves().Contains("Second"), "a new character of this server is kept");
             await Until(() => seen != "" && game.OtherPlayers.Any(), "the two to see each other", 5);
             Check(seen == "Firsty" && game.OtherPlayers.Single().Name == "Second", "both see each other");
             await Picture("3-together", .5);
@@ -272,6 +277,12 @@ internal static class OnlineChecks
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "pets")
             {
                 await Pets(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until, Wait, Picture);
+                return failures == 0;
+            }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "swing")
+            {
+                await Until(() => game.HasCreatures, "the server's creatures", 30);
+                Check(await MeleeChecks.FirstSwings(game, app.World!), "auto attack reaches the server's creatures as in a private world");
                 return failures == 0;
             }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "fight")
@@ -386,6 +397,11 @@ internal static class OnlineChecks
                 await BoatChecks.OnlineSmall(app, friend, guest.Id, look, Check, Until, Wait);
                 return failures == 0;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "gait")
+            {
+                await GaitChecks.Online(game, app.World, Check);
+                return failures == 0;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "helmet")
             {
                 await HelmetChecks.Online(app, friend, ServerSaves, Check, Until);
@@ -409,6 +425,7 @@ internal static class OnlineChecks
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "hover")
             {
                 await HoverChecks.Run(game, Check, name => Picture(name, .2));
+                await ItemWindowChecks.Run(game, Check, name => Picture(name, .2));
                 return failures == 0;
             }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "drops")
@@ -594,9 +611,12 @@ internal static class OnlineChecks
             }
             if (falls) Check(shown == "l05" && held < 2, $"someone falling ahead keeps falling, and does not run ({shown})");
             else Check(game.OtherPlayers.Single().Pose == AvatarAnimState.Fall, "someone falling ahead is known to fall. This model has no movement for it, so that is not checked");
-            friend.Move(Now(at, AvatarAnimState.Sit));
-            // A busy computer shows it later.
-            for (int i = 0; i < 30 && game.OtherPlayers.Single().Pose != AvatarAnimState.Sit; i++) await Wait(.1);
+            // A busy computer shows it later. A step can get lost, so a game says again and again where its player is.
+            for (int i = 0; i < 50 && game.OtherPlayers.Single().Pose != AvatarAnimState.Sit; i++)
+            {
+                friend.Move(Now(at, AvatarAnimState.Sit));
+                await Wait(.1);
+            }
             var resting = game.OtherPlayers.Single();
             Check(resting is { Pose: AvatarAnimState.Sit, CurrentHp: 80 }, $"sitting and health are seen ({resting.Pose}, {resting.CurrentHp})");
             moves.Clear();
@@ -928,6 +948,29 @@ internal static class OnlineChecks
         await Wait(1);
         Check(!game.Combat.InFightWith(mob), "the first player is not in that fight");
 
+        // The target window has the server's level, also after a quest there has changed it.
+        var shown = game.TargetFrameForTest;
+        Check(shown.LevelText == $"Level {prey.Def.Level}", $"the target window says {shown.LevelText}");
+        if (mine.FirstOrDefault(n => n.IsAlive && n.Def.Point == null) is { } fixedOne)
+        {
+            int usual = fixedOne.Def.Level;
+            void Rank(int level) => game.ReceiveForTest(new(fixedOne.Number, fixedOne.Id, fixedOne.Def.OccupantType, (byte)level, true, fixedOne.Def.Provoked,
+                vitals[prey.Number] with { Hp = fixedOne.CurrentHp, MaxHp = fixedOne.MaxHp, Holder = 0 }, fixedOne.WorldX, fixedOne.WorldY, fixedOne.WorldZ, fixedOne.Yaw,
+                "", 0, 0f, -1, fixedOne.LootSeed, fixedOne.Def.Shape, (byte)fixedOne.Rest));
+            game.SelectTarget(fixedOne);
+            Rank(usual + 3);
+            await Wait(.5);
+            Check(shown.LevelText == $"Level {usual + 3}", $"a changed level of {fixedOne.Name} from the server is shown: {shown.LevelText}");
+            Rank(usual);
+            game.SelectTarget(prey);
+            await Wait(.5);
+            Check(shown.LevelText == $"Level {prey.Def.Level}" && fixedOne.Def.Level == usual, "and back");
+        }
+        else Check(false, "a creature without a spawn point");
+        game.SelectTarget(game.OtherPlayers.Single());
+        Check(game.TargetFrameForTest.LevelText == $"Level {game.OtherPlayers.Single().Def.Level}", "the target window shows another player's level");
+        game.SelectTarget(prey);
+
         // The first one joins in and takes it over.
         game.Combat.Anger(mob, 500);
         await Until(() => mob.Aggroed && mob.Holder == null, "the creature to turn", 5);
@@ -1232,6 +1275,8 @@ internal static class OnlineChecks
         Trade(SharkMeat);
         await Until(() => done != null, "the second reward", 5);
         Check(done == true && given.Count == 1 && standings.Count >= 4 && game.Character.Experience == experience, $"the second player's trade pays them alone: item {string.Join(", ", given)}, {standings.Count} factions");
+
+        await GiveChecks.Online(app, friend, walk, () => Friendly(), Check, Until, Wait);
 
         // What lies about is there once.
         Check(game.FarThings.Count == 0, "what a later expansion lays on the ground is not there yet");
@@ -1741,8 +1786,10 @@ internal static class OnlineChecks
         call = AbilityDatabase.All.First(a => a.PetTemplateId == "spell:SumEarthR3");
         for (int i = 0; i < 5 && game.Combat.Pet == null; i++) { game.Combat.TryUseAbility(call.Id); await Wait(call.CastTimeSeconds + 1); }
         var own = game.Combat.Pet!;
-        // Weak, so that its foe lives long enough to strike back. Then strong, for a quick end.
+        // Weak, so that its foe lives long enough to strike back, and easy to hit even for a rat. Then strong, for a quick end.
         own.DamageMin = own.DamageMax = 1;
+        int grown = own.Level;
+        own.Level = 1;
         int full = prey.Hp, at = own.Hp;
         game.SelectTarget(second);
         game.ChatInput("/pet attack");
@@ -1752,6 +1799,7 @@ internal static class OnlineChecks
         Check(true, "the player's pet strikes a creature of the server, and both know whom that is after");
         await Until(() => own.Hp < at || !prey.IsAlive, "a blow at the pet", 30);
         Check(own.Hp < at && moves > 0, $"the pet is hurt, {own.Hp} of {at}, and the friend sees it move");
+        own.Level = grown;
         own.DamageMin = own.DamageMax = 60;
         await Picture("3n-pet-fight", .2);
         // Strong again, or a sturdy creature outlasts the check.
@@ -1930,7 +1978,10 @@ internal static class OnlineChecks
         Check(true, "they go when they are sent away, and leave their groups");
         // A full raid, as large as EverQuest's, and a second one of the friend's.
         game.ChatInput("/summonraid full best");
-        await Until(() => Theirs().Count == GameplaySession.MostBots && game.Parties.Raiders.Count() == GameplaySession.MostBots, "71 test players in a raid", 20);
+        var gathering = Stopwatch.StartNew();
+        // Long, because 71 bodies take a while on a busy computer.
+        for (int i = 0; i < 600 && !(Theirs().Count == GameplaySession.MostBots && game.Parties.Raiders.Count() == GameplaySession.MostBots); i++) await Wait(.1);
+        Check(Theirs().Count == GameplaySession.MostBots && game.Parties.Raiders.Count() == GameplaySession.MostBots, $"71 test players in a raid, {gathering.Elapsed.TotalSeconds:0.0} s ({Theirs().Count} there, {game.Parties.Raiders.Count()} in the raid)");
         var full = game.TestPlayers.Select(t => t.State).ToList();
         moved.Clear();
         game.ChatInput($"/tell {game.Parties.Groups[^1].Members[1].Name} invite please");

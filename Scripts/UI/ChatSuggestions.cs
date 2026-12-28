@@ -133,7 +133,7 @@ internal partial class ChatUI
         "/camp"=>"return to roster",
         "/corpse"=>"find or drag your corpse, or a friend's",
         "/consent"=>"name · may drag your corpses",
-        "/trade"=>"trade with the targeted player",
+        "/trade"=>"trade with the targeted player, or give things to a creature",
         "/trader"=>"sell from your trader's satchels in the Bazaar",
         "/bazaar"=>"search what players sell in the Bazaar",
         "/duel"=>"challenge the targeted player",

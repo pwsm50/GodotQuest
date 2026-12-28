@@ -163,7 +163,7 @@ public partial class UiEditController : CanvasLayer
             ConvertToFreeRect(entry);
         }
         RefreshChromeList();
-        SetStatus("Click an element to select it. Drag to move, drag any corner to resize.");
+        SetStatus("");
         UpdateSelectionOverlay();
     }
 
@@ -503,7 +503,7 @@ public partial class UiEditController : CanvasLayer
         // Top bar.
         var topRow = new HBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
         topRow.AddThemeConstantOverride("separation", 14);
-        var title = UiKit.Label("UI EDIT MODE  -  drag to move, drag corner to resize  -  5 unit grid", 22, UiKit.Gold);
+        var title = UiKit.Label("UI EDIT MODE", 22, UiKit.Gold);
         title.VerticalAlignment = VerticalAlignment.Center;
         topRow.AddChild(title);
         _statusLabel = UiKit.Label("", 18, UiKit.Text);
@@ -541,10 +541,6 @@ public partial class UiEditController : CanvasLayer
         sideBox.AddThemeConstantOverride("separation", 8);
         var sideTitle = UiKit.Label("UI ELEMENTS", 22, UiKit.Gold);
         sideBox.AddChild(sideTitle);
-        var hint = UiKit.Label("Every HUD element is listed here. Select to locate it, Lock to freeze it, Hide to remove it from the screen. Hidden elements stay in this list.", 15, UiKit.Muted, false);
-        hint.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        hint.CustomMinimumSize = new Vector2(350, 0);
-        sideBox.AddChild(hint);
 
         var scroll = new ScrollContainer
         {

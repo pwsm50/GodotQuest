@@ -89,9 +89,14 @@ internal static class GameIcons
     internal static string? Item(string itemId)=>Find(IconSheets.Items,ItemTable,Choices.Items,itemId);
 
     private const string SlotKind="slots/";
-    /// <summary>The picture of an empty equipment slot by its name without a number, or null when the older client's pictures are missing.</summary>
-    internal static string? Slot(string name)=>SlotStrip!=null && Array.Exists(SlotArt.Names,n=>n.Slot==name) ? SlotKind+name : null;
-    private static Image? SlotStrip=>Load(SlotArt.FileName);
+    /// <summary>The ordinary item that stands for each empty equipment slot: the cloth set, plain jewelry and simple weapons.</summary>
+    private static readonly Dictionary<string,int> SlotIcons=new()
+    {
+        ["Head"]=639,["Face"]=677,["Neck"]=500,["Ear"]=534,["Shoulders"]=665,["Back"]=656,["Chest"]=678,["Arms"]=670,["Wrist"]=638,
+        ["Hands"]=517,["Finger"]=615,["Waist"]=572,["Legs"]=631,["Feet"]=666,["MainHand"]=590,["OffHand"]=758,["Range"]=597,["Ammo"]=598,
+    };
+    /// <summary>The grey picture of an empty equipment slot by its name without a number, or null without the extracted icons.</summary>
+    internal static string? Slot(string name)=>SlotIcons.TryGetValue(name,out int icon) && Known($"{IconSheets.Items.Name}/{icon}")!=null ? SlotKind+icon : null;
 
     private static string? Find(IconSet set,IReadOnlyDictionary<string,IconEntry> table,IReadOnlyDictionary<string,IconChoice> choices,string id)
     {
@@ -111,11 +116,7 @@ internal static class GameIcons
     /// <summary>A whole sheet for the icon picker, or null past the last one.</summary>
     internal static Image? Sheet(IconSet set,int number)
     {
-        return Load(set.FileName(number));
-    }
-
-    private static Image? Load(string file)
-    {
+        string file=set.FileName(number);
         if(Sheets.TryGetValue(file,out var sheet)) return sheet;
         string path=Path.Combine(AssetsRoot,IconSheets.Folder,file);
         sheet=File.Exists(path) ? Image.LoadFromFile(path) : null;
@@ -126,9 +127,7 @@ internal static class GameIcons
     internal static Image Cut(string kind)
     {
         var parts=kind.Split('/');
-        if(kind.StartsWith(SlotKind))
-            return SlotStrip!.GetRegion(new Rect2I(Array.FindIndex(SlotArt.Names,n=>n.Slot==parts[1])*SlotArt.Side,0,SlotArt.Side,SlotArt.Side));
-        var set=IconSheets.All.First(s=>s.Name==parts[0]);
+        var set=kind.StartsWith(SlotKind) ? IconSheets.Items : IconSheets.All.First(s=>s.Name==parts[0]);
         var (number,x,y)=set.Locate(int.Parse(parts[1]));
         return Sheet(set,number)!.GetRegion(new Rect2I(x,y,set.Cell,set.Cell));
     }
@@ -136,22 +135,38 @@ internal static class GameIcons
     /// <summary>A spell fills its rounded tile. An item is a cut-out and lies on a dark one.</summary>
     internal static Texture2D Texture(string kind)
     {
-        bool item=kind.StartsWith(IconSheets.Items.Name+"/");
+        bool empty=kind.StartsWith(SlotKind), item=empty || kind.StartsWith(IconSheets.Items.Name+"/");
         var icon=Cut(kind);
         icon.Convert(Image.Format.Rgba8);
-        // The carved pictures are nearly black, and small slots hide what they show.
-        if(kind.StartsWith(SlotKind)) icon.AdjustBcs(1.7f,1,1);
+        if(empty) Grey(icon);
         int scale=Side*2, inset=item ? 14 : 0;
         // Bilinear keeps the drop from 40 pixels up soft. Sharper filters ring around the cut-outs.
         icon.Resize(scale-inset*2,scale-inset*2,Image.Interpolation.Bilinear);
-        var tile=Shape("""<rect x="1" y="1" width="106" height="106" rx="21" fill="url(#back)"/>""");
+        var tile=Shape($"""<rect x="1" y="1" width="106" height="106" rx="21" fill="{(empty ? "#1f252c" : "url(#back)")}"/>""");
         if(item) tile.BlendRect(icon,new Rect2I(0,0,icon.GetWidth(),icon.GetHeight()),new Vector2I(inset,inset));
         else tile.BlitRectMask(icon,tile,new Rect2I(0,0,scale,scale),Vector2I.Zero);
-        var edge=Shape($"""<rect x="1.5" y="1.5" width="105" height="105" rx="20.5" fill="none" stroke="#{(item ? "6d6047" : "3a2f1f")}" stroke-width="3"/>""");
+        var edge=Shape($"""<rect x="1.5" y="1.5" width="105" height="105" rx="20.5" fill="none" stroke="#{(empty ? "3a434d" : item ? "6d6047" : "3a2f1f")}" stroke-width="3"/>""");
         tile.BlendRect(edge,new Rect2I(0,0,scale,scale),Vector2I.Zero);
         // Slots show these at a third of the size and less.
         tile.GenerateMipmaps();
         return ImageTexture.CreateFromImage(tile);
+    }
+
+    /// <summary>The same muted greys from its darkest to its brightest part, so that a black cape shows as well as white gloves.</summary>
+    private static void Grey(Image icon)
+    {
+        float low=1, high=0;
+        void Each(Action<int,int,Color> todo)
+        {
+            for(int y=0;y<icon.GetHeight();y++)
+                for(int x=0;x<icon.GetWidth();x++)
+                    if(icon.GetPixel(x,y) is {A:>0} pixel) todo(x,y,pixel);
+        }
+        Each((_,_,p)=>{ if(p.A>.5f) (low,high)=(Math.Min(low,p.Luminance),Math.Max(high,p.Luminance)); });
+        Each((x,y,p)=>{
+            float light=.23f+.24f*Math.Clamp((p.Luminance-low)/Math.Max(.01f,high-low),0,1);
+            icon.SetPixel(x,y,new Color(light*.98f,light,light*1.03f,p.A));
+        });
     }
 
     private static Image Shape(string shape)

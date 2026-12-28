@@ -19,7 +19,7 @@ public sealed class GameSettings
     public const bool DefaultFullscreen = false;
     public const bool DefaultVSync = true;
     public const bool DefaultShadows = true;
-    public const int DefaultLightShadows = 0;
+    public const int DefaultLightShadows = 4;
     public const int MaxLightShadows = 8;
     public const int DefaultRenderScalePercent = 100;
     public const float DefaultFovDegrees = 75f;
