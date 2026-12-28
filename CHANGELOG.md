@@ -5,6 +5,11 @@
 - On the lifts of Kelethin and Mistmoore, creatures and guards that find no other way call the lift and ride it after you, or on their way home.
 - See [doors](docs/reference/doors.md#where-the-game-differs-or-guesses).
 
+## Unreleased — Quests can be finished
+
+- Drops and creatures that quests need, and that came to a zone with a later expansion, now appear when the host opens that expansion. With everything open, 21 of 3,266 trades still lack an item, instead of 343.
+- See [quests](docs/reference/quests.md#what-quests-need).
+
 ## Unreleased — More shields and shapes are seen
 
 - Shields that also fit the back, such as the Shield of the Pack Slayer, are drawn in the hand, count as shields for Bash, and go to the hand first.

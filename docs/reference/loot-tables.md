@@ -24,6 +24,8 @@ The [eq-archives](https://github.com/dbsanfte/eq-archives) collection was search
 
 The tables show March 2000, just before the first expansion, like the raid bosses and mob spells. On top of that, every item that had been removed by then drops too. Paul chose both on 2026-12-27.
 
+Drops that only [quests need](quests.md#what-quests-need) are added on top when their expansion opens.
+
 - **New by March 2000:** the quest pieces that arrived around the opening of the Temple of Solusek Ro on 1999-10-13, Ravenscale armor in Cazic-Thule, the Mask of Deception, and the creatures of the rebuilt Splitpaw.
 - **Removed drops:** 28 items that creatures dropped in an earlier state and that nothing drops in March 2000. The importer finds them by comparing the states.
 

@@ -394,6 +394,15 @@ public abstract partial class CampCheckApp : Node3D
                     bool passed = true;
                     if (quests == "1") passed = QuestChecks.RunRules();
                     else if (quests.StartsWith("supply")) passed = SupplyChecks.Run(quests);
+                    else if (quests.StartsWith("later:"))
+                    {
+                        string laterZone = quests.Split(':')[1];
+                        SupplyChecks.Close();
+                        await StartWorldAsync(opts,false,CreateDefaultDraft(),laterZone,null,"Later creatures");
+                        if (_session?.Gameplay is not {} laterGame) { Leave(1); return; }
+                        await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
+                        passed = SupplyChecks.RunAlone(laterGame,_session) & await SupplyChecks.RunServedAsync(this,opts,CacheForTest,AssetsForTest,laterZone);
+                    }
                     else
                     {
                         await StartWorldAsync(opts,false,CreateDefaultDraft(),quests,null,"Quest checks");
