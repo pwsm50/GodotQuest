@@ -13,7 +13,7 @@ namespace CampCheck.UI;
 /// minimap, world map, zone notice and transient messages. All UI is built in code so no theme assets
 /// are required. GameplaySession feeds character/target data; benchmark mode keeps the Phase 0 layout.
 /// </summary>
-public partial class Hud : CanvasLayer
+public partial class Hud : CanvasLayer, ILook
 {
     private readonly ZoneCacheMeta _meta;
     private readonly WorldSession? _session;
@@ -302,9 +302,13 @@ public partial class Hud : CanvasLayer
         _worldMap.View.SetTombstones(tombstones);
     }
 
+    void ILook.ReadLook() => _tracker?.Turn(!MapChrome.Chosen("off"));
+    private Tracker? _tracker;
+
     /// <summary>Both maps show what this tracker finds.</summary>
     internal void SetTracker(Tracker tracker)
     {
+        _tracker = tracker;
         tracker.Turn(!MapChrome.Chosen("off"));
         tracker.Turned += on => MapChrome.Choose("off", !on);
         _compass?.SetTracker(tracker);

@@ -84,6 +84,7 @@ public abstract partial class CampCheckApp : Node3D
         try
         {
             _save.Capture(_session);
+            UI.UiLooks.Note(_save, _online?.Server.Name ?? "");
             files = _online != null ? _online.Writer(_save) : _save.Writer(CharacterSave.DirectoryPath);
             // The creatures of a shared zone are the server's to keep.
             if (!_session.Gameplay.WorldSaveBlocked && !_session.Gameplay.IsShared)

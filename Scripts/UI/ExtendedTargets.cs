@@ -4,7 +4,7 @@ using static CampCheck.UI.Folio;
 
 namespace CampCheck.UI;
 
-internal partial class ExtendedTargets : Panel
+internal partial class ExtendedTargets : Panel, ILook
 {
     private readonly Label _count;
     private readonly ScrollContainer _scroll;
@@ -36,6 +36,12 @@ internal partial class ExtendedTargets : Panel
         VisibilityChanged += ()=>{ if (!IsVisibleInTree()) _dismiss.Hide(); };
         _scroll.Hide();
         Hide();
+    }
+
+    public void ReadLook()
+    {
+        (_background,_border)=(PlayerFrame.Preference("extended","background",true),PlayerFrame.Preference("extended","border",true));
+        Paint();
     }
 
     private void Context(InputEvent input)

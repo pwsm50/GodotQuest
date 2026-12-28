@@ -237,7 +237,7 @@ Controls (Escape, Controls changes any key, see [keys and views](docs/reference/
 | **J** | Quest journal |
 | **G** | Guild window, on a server |
 | **M** | World map (Esc closes) |
-| **K** | Toggle UI edit mode (move/resize on a 5 unit grid, lock, hide, reset; saved to `user://ui_layout.cfg`) |
+| **K** | Toggle UI edit mode (move/resize on a 5 unit grid, lock, hide, reset; saved to `ui/<character>`) |
 | **Escape** | Close the front window, then clear the selected target, then open the Escape menu on successive presses |
 | **X** / **Z** | Sit / crouch |
 

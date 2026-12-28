@@ -5,6 +5,12 @@
 - A new level shows near the top of the screen how your health, mana and other stats grew, and which abilities, skills, spells and songs are new. Point at one for its description.
 - It fades after 5 seconds, but stays while the pointer is on it. A click closes it at once. Drag it anywhere you like.
 
+## Unreleased — A UI for each character
+
+- Window places, hidden windows, frames, maps and chat windows now belong to each character. Existing characters start with what they had together.
+- `/ui`, or Character UI in the interface editor (K), lists all characters of this computer. Click one to see its UI on your screen at once, then Keep or Cancel. Hotbars take over the places and looks, never what lies on them.
+- Default in that list marks the UI that new characters start with. Without one they start like the character you played last.
+
 ## Unreleased — Coins beside money
 
 - Every amount of money has a small copper, silver, gold or platinum coin beside it: in all windows, prices, tooltips, quests and chat, also in what players and creatures say.

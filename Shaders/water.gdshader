@@ -137,12 +137,12 @@ void fragment() {
 	} else if (falling) foam = max(foam, smoothstep(0.45, 0.7, speckle) * 0.6);
 
 	vec4 shore = vec4(0.0);
-	if (water_mirror > 0.0 && !below && !falling && painted_flow <= 0.0 && surface_distance < 250.0) {
+	if (water_mirror > 0.0 && !below && !falling && painted_flow <= 0.0 && mirror > 0.03 && surface_distance < 250.0) { // looking down there is nothing to see of it
 		// Flatter than the ripples themselves, or the picture would fall apart.
 		vec3 calm = normalize((VIEW_MATRIX * vec4(normalize(vec3(bumpy.x * 0.35, bumpy.y, bumpy.z * 0.35)), 0.0)).xyz);
 		float start = fract(52.9829189 * fract(dot(FRAGCOORD.xy, vec2(0.06711056, 0.00583715))));
 		shore = mirrored(VERTEX, reflect(-VIEW, calm), PROJECTION_MATRIX, INV_PROJECTION_MATRIX, start);
-		shore.a *= 1.0 - smoothstep(150.0, 250.0, surface_distance);
+		shore.a *= (1.0 - smoothstep(150.0, 250.0, surface_distance)) * smoothstep(0.03, 0.06, mirror);
 	}
 
 	ALBEDO = vec3(foam);

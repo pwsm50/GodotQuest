@@ -4,7 +4,7 @@ using static CampCheck.UI.Folio;
 
 namespace CampCheck.UI;
 
-internal partial class PartyWindows : CanvasLayer
+internal partial class PartyWindows : CanvasLayer, ILook
 {
     private readonly PartyRoster _roster;
     private readonly string? _assets;

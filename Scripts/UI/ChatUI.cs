@@ -168,6 +168,18 @@ internal partial class ChatUI : CanvasLayer
         catch (Exception ex) { GD.PushWarning("Chat layout load failed: "+ex.Message); }
     }
 
+    /// <summary>The windows of another character. Without a file it is the one that everybody starts with.</summary>
+    internal void Reread(string path)
+    {
+        if (File.Exists(path)) { LoadLayout(path); return; }
+        foreach (var p in _panes) { p.Panel.Hide(); p.Panel.QueueFree(); }
+        _panes.Clear();
+        _hidden=[];
+        _file=null;
+        NewWindow();
+        _file=path;
+    }
+
     private void Save()
     {
         if (_file == null) return;
@@ -300,18 +312,19 @@ internal partial class ChatUI : CanvasLayer
                 if (e is not InputEventMouseMotion motion || !motion.ButtonMask.HasFlag(MouseButtonMask.Left) || motion.GlobalPosition.DistanceTo(press)<25 || tab.Data.Locked) return;
                 b.AcceptEvent();
                 // The button goes with its row, so it has to be done with this event first.
-                Callable.From(()=>{ if (tab.Data.Stack!=0) { Pull(tab); tab.Drag.Take(); } }).CallDeferred();
+                var at=motion.GlobalPosition;
+                Callable.From(()=>{ if (tab.Data.Stack!=0) { Pull(tab,at); tab.Drag.Take(at); } }).CallDeferred();
             };
         }
     }
 
     /// <summary>Takes a tab out as a window of its own, under the pointer.</summary>
-    private void Pull(Pane p)
+    private void Pull(Pane p,Vector2 pointer)
     {
         Leave(p);
         _active=p;
         p.Panel.MoveToFront();
-        p.Place(_root.GetLocalMousePosition()-new Vector2(60,16),p.Panel.Size);
+        p.Place(pointer-_root.GlobalPosition-new Vector2(60,16),p.Panel.Size);
         Settle(p);
         Save();
     }
@@ -328,7 +341,7 @@ internal partial class ChatUI : CanvasLayer
     /// <summary>The window that this one would join if it were dropped now.</summary>
     private Pane? Under(Pane p)
     {
-        var mouse=_root.GetGlobalMousePosition();
+        var mouse=p.Drag.Pointer;
         return _panes.FindLast(o=>!o.Data.Back && !Stack(p).Contains(o) && o.Panel.GetGlobalRect().HasPoint(mouse));
     }
 

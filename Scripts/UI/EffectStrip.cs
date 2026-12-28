@@ -6,7 +6,7 @@ using static CampCheck.UI.Folio;
 namespace CampCheck.UI;
 
 // A target's strip follows its frame. Player strips have independent placement and preferences.
-internal partial class EffectStrip : Panel
+internal partial class EffectStrip : Panel, ILook
 {
     private readonly bool? _debuff;
     private readonly string _key;
@@ -40,6 +40,13 @@ internal partial class EffectStrip : Panel
         else AddThemeStyleboxOverride("panel",new StyleBoxEmpty());
         _items = new Control { MouseFilter=MouseFilterEnum.Ignore };
         AddChild(_items);
+    }
+
+    public void ReadLook()
+    {
+        if (!_debuff.HasValue) return;
+        _names = PlayerFrame.Preference(_key,"names",false);
+        Rebuild();
     }
 
     public void Sync(IReadOnlyList<ActiveEffect> effects)

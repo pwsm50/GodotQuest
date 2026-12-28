@@ -11,7 +11,7 @@ internal partial class ChatUI
     private static readonly string[] Commands = (
         "help ? kill give bot summonmob summongroup summonraid invite kick leave groupcreate raidcreate raidinvite raidkick groupleader raiddisband raidloot trade trader bazaar duel follow split inspect friend ignore join list chat tellsound hidecorpses reply r afk anonymous roleplay lfg played surname autorun turnradius surrender pvp consent guild guildlist guildevents guildrank guildcreate guildinvite guildremove guildleave guildpromote guilddemote guildleader guildmotd guildstatus guildwar guildpeace guilddelete raid rs loot lootrules macros macro stopmacro moblog logmob moblogclear clearmoblog logs log " +
         "say s em me emote sh shout ooc auc auction general yell y g gsay group gu guildsay t tell hail h " +
-        "newchat renamechat clear tar target con consider faction factions assist ass attack autoattack cast doability melody stopsong " +
+        "newchat renamechat clear ui tar target con consider faction factions assist ass attack autoattack cast doability melody stopsong " +
         "sit stand duck book inventory map journal loc location who w time weather random ran roll camp " +
         "1 2 3 4 5 6 7 8 9 10 11 12").Split(' ').Concat(CampCheck.Game.Social.Emotes.Names).Select(c=>"/"+c).ToArray();
     /// <summary>For the help window. Short forms and gestures are left out.</summary>
@@ -114,6 +114,7 @@ internal partial class ChatUI
         "/gu" or "/guildsay"=>"message · to your guild",
         "/hail" or "/h"=>"greet your target",
         "/renamechat"=>"name · of this chat window",
+        "/ui"=>"use the interface of another character",
         "/clear"=>"empty this chat window",
         "/con" or "/consider"=>"how your target regards you and how strong it is",
         "/faction" or "/factions"=>"[name] · how others regard you",

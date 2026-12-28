@@ -9,7 +9,7 @@ internal sealed class FloatingPanel
 {
     /// <summary>A folder of its own for the check of the layouts, which reads and writes the files that the others leave alone.</summary>
     internal static string? TestFolder;
-    internal static string FileName => Path.Combine(TestFolder ?? UserFolder.Root,"floating-panels.cfg");
+    internal static string FileName => UiLooks.PanelFile;
     internal static bool InTest => TestFolder==null && OS.GetCmdlineUserArgs().Any(a=>a is "--visual-test" or "--self-test");
     private readonly Control _panel, _root;
     private readonly string _key;
@@ -39,20 +39,9 @@ internal sealed class FloatingPanel
         _original=original ?? new() { X=anchor.X,Y=anchor.Y };
         _original.Scale=scale;
         if(stretch!=null) (_original.Width,_original.Height)=(panel.Size.X,panel.Size.Y);
-        var places=new List<ScreenPlace>{_original.Copy()};
         var config=new ConfigFile();
-        if(!InTest && config.Load(FileName)==Error.Ok)
-        {
-            if(ScreenPlaces.Read(config,key) is {} read) (places,Placed)=(read,true);
-            else if(config.HasSectionKey(key,"anchor"))
-            {
-                // Saved before screens were noted.
-                var old=config.GetValue(key,"anchor",anchor).AsVector2();
-                var wide=config.GetValue(key,"size",panel.Size).AsVector2();
-                places=[new() { X=old.X,Y=old.Y,Scale=(float)config.GetValue(key,"scale",scale).AsDouble(),Width=stretch==null ? 0 : wide.X,Height=stretch==null ? 0 : wide.Y }];
-                Placed=true;
-            }
-        }
+        if(!InTest) config.Load(FileName);
+        var places=Read(config);
         _places=new(root,panel,places,()=>stretch==null ? _panel.Size*_panel.Scale : Chosen,!stack && key is not ("escape" or "options" or "levelup"),growsDown);
         Panels.AddOrUpdate(panel,this);
         panel.MouseFilter=Control.MouseFilterEnum.Stop;
@@ -78,6 +67,30 @@ internal sealed class FloatingPanel
         root.Resized+=Layout;
         if(stretch==null) panel.Resized+=Layout;
         Layout();
+    }
+
+    /// <summary>The saved places, or the one in the code.</summary>
+    private List<ScreenPlace> Read(ConfigFile config)
+    {
+        var read=ScreenPlaces.Read(config,_key);
+        Placed=read!=null || config.HasSectionKey(_key,"anchor");
+        if(read!=null) return read;
+        if(!Placed) return [_original.Copy()];
+        // Saved before screens were noted.
+        var old=config.GetValue(_key,"anchor",Vector2.Zero).AsVector2();
+        var wide=config.GetValue(_key,"size",_panel.Size).AsVector2();
+        return [new() { X=old.X,Y=old.Y,Scale=(float)config.GetValue(_key,"scale",_defaultScale).AsDouble(),Width=_stretch==null ? 0 : wide.X,Height=_stretch==null ? 0 : wide.Y }];
+    }
+
+    /// <summary>All windows go where the file has them now, except the one in which the player picks an interface.</summary>
+    internal static void ReadAll()
+    {
+        var config=new ConfigFile();
+        config.Load(FileName);
+        var all=Panels.Where(p=>GodotObject.IsInstanceValid(p.Key) && p.Key.IsInsideTree() && p.Value._key!=LookWindow.RootName).Select(p=>p.Value).ToList();
+        foreach(var one in all) one._places.Replace(one.Read(config));
+        // Those that touch each other move as one, so all places have to be known first.
+        foreach(var one in all) one.Layout();
     }
 
     public static void AttachHud(Control panel,string key,float scale,Func<Vector2,Vector2>? grip=null,Action<Control>? clicked=null,(Vector2 Least,Vector2 Most)? stretch=null,bool growsDown=false)

@@ -6,7 +6,7 @@ using static CampCheck.UI.Folio;
 namespace CampCheck.UI;
 
 /// <summary>The full map. Those who can track also get the list of what is near.</summary>
-internal sealed partial class MapWindow : Control
+internal sealed partial class MapWindow : Control, ILook
 {
     private const int Wide = 2400, High = 1352, Top = 194, Deep = High - 78 - Top - 26, ListTop = 262;
     private const int SmallWide = 594, SmallHigh = 1190;
@@ -159,6 +159,12 @@ internal sealed partial class MapWindow : Control
         _wanted = View.PointedExit is { } exit ? View.PlaceOf(exit) : View.PlaceAt(at);
         _menu.Position = (_pad.Position + at + Vector2.One * 4).Clamp(Vector2.Zero, _frame.Size - _menu.Size);
         _menu.Show();
+    }
+
+    public void ReadLook()
+    {
+        _folded = MapChrome.Chosen("folded");
+        Fit(_range);
     }
 
     private void Fold(bool folded)
