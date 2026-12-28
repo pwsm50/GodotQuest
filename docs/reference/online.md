@@ -133,4 +133,4 @@ A player's computer keeps `online.json` (addresses, account names and certificat
 
 ## Checks
 
-`CAMP_CHECK_ONLINE_ONLY=1` with `--self-test` starts a server of its own and plays through all of the above with a second player, in temporary folders. `CAMP_CHECK_ONLINE_PICTURES=1` also saves pictures. `guilds`, `duels`, `pets`, `bots`, `spells` or `delete` instead of `1` runs only that part, and several may run at the same time.
+`CAMP_CHECK_ONLINE_ONLY=1` with `--self-test` starts a server of its own and plays through all of the above with a second player, in temporary folders. `CAMP_CHECK_ONLINE_PICTURES=1` also saves pictures. `guilds`, `duels`, `pets`, `bots`, `bazaar` ([stalls](bazaar.md)), `spells` or `delete` instead of `1` runs only that part, and several may run at the same time.

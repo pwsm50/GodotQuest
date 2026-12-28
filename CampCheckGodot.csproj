@@ -35,6 +35,7 @@
     <EmbeddedResource Include="Scripts\Net\HostPage.html" LogicalName="HostPage.html" />
     <EmbeddedResource Include="Textures\moon.png" LogicalName="moon.png" />
     <EmbeddedResource Include="Scripts\Game\Content\Recipes.json" LogicalName="Recipes.json" />
+    <EmbeddedResource Include="Scripts\Game\Content\SpellReagents.json" LogicalName="SpellReagents.json" />
     <EmbeddedResource Include="Scripts\Game\Content\SkillCaps.json" LogicalName="SkillCaps.json" />
     <EmbeddedResource Include="Scripts\Game\Content\Forage.json" LogicalName="Forage.json" />
     <EmbeddedResource Include="Scripts\Game\Content\AssetList.gz" LogicalName="AssetList.gz" Condition="Exists('Scripts\Game\Content\AssetList.gz')" />

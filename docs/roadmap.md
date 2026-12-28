@@ -59,7 +59,6 @@ Do not "fix" these.
 | --- | --- | --- | --- | --- |
 | **Weapons for charmed creatures.** They keep what they have. | missing | S | Classic | None |
 | **Learning spells from scrolls.** Levels 1 to 20 are learned for free, and scrolls cannot be scribed. | stand-in | M | Classic | None |
-| **Reagents.** Spells do not use up their components. | missing | S | Classic | Reagents on merchants |
 | **Spells for pets.** Summon Companion, Tiny Companion, Sight Graft, Rage of Zomm and others are being added. Familiars give their effects without the creature. See [class spells](reference/class-spells.md#not-in-the-game). | in progress | S | Classic, Kunark on | Pets with a body |
 | **Buff limit.** Any number can be active. EverQuest allowed 15. | missing | S | Classic | Paul's taste |
 | **Specialization** of casting skills. | missing | S | Classic | Skill training |
@@ -71,7 +70,6 @@ Do not "fix" these.
 | --- | --- | --- | --- | --- |
 | **Resurrection sickness.** See [experience and death](reference/experience-and-death.md). | missing | S | Classic | None |
 | **Camping out.** `/camp` is instant. EverQuest made you sit for 30 seconds. | stand-in | S | Classic | None |
-| **Autorun and `/follow`.** | missing | S | Classic | None |
 
 ## 4. Creatures and zones
 
@@ -93,7 +91,7 @@ Do not "fix" these.
 | --- | --- | --- | --- | --- |
 | **Merchants that keep what you sell** and run out of limited goods. | missing | S | Classic | None |
 | **Books and notes** cannot be read. | missing | S | Classic | The texts |
-| **Bane damage and focus effects** of range, reagents and resistance do nothing. | missing | S | Velious on | None |
+| **Bane damage and focus effects** of range and resistance do nothing. | missing | S | Velious on | None |
 | **Items on hotbars, and 128 items whose spell is missing.** See [item catalog](reference/item-catalog.md#known-gaps). | partial | M | Classic | Matching spells |
 
 ## 6. Quests, epics and raids
@@ -113,7 +111,6 @@ Do not "fix" these.
 | --- | --- | --- | --- | --- |
 | **Button sounds.** | missing | M | Classic | None |
 | **Night vision and lamps.** All races see alike in the dark, and lamps without a flame give no light. Torches and fires do. | partial | M | Classic | None |
-| **Everyday commands.** `/follow`, `/split`, `/inspect`, `/played`, `/surname`, `/yell` and social emotes such as `/wave`. | missing | M | Classic | None |
 | **18 skill icons.** See [TODO.md](../TODO.md). | partial | S | Classic | Paul picks icons |
 
 ## 8. Online play
@@ -126,7 +123,7 @@ Done: the headless server, accounts, the server list, shared creatures, doors, c
 | --- | --- | --- | --- |
 | **A first evening on two computers.** The setup file and the hosting script were tried on one PC. Joining from another computer, the router, the firewall rule and starting with Windows were not. | in progress | S | Paul's laptop |
 | **More than one raid at a time.** | missing | S | None |
-| **Friends, ignore, away, looking for group and zone chat.** | missing | S | None |
+| **Away, looking for group and zone chat.** Friends and ignoring work. | partial | S | None |
 | **Player killing** through the Priest of Discord. Duels work. | missing | M | None |
 | **Languages.** Everyone understands everything. | missing | S | None |
 | **Server list with status**, reconnecting after a drop, ban. | missing | S | None |
@@ -138,7 +135,7 @@ Zones, travel, races, levels, spells, recipes, merchants, creatures, loot and qu
 | Expansion | Still missing | Size |
 | --- | --- | --- |
 | Kunark | The ships of the later zones are being built. Veksar has no creatures in any source | S |
-| Luclin | Player traders in the Bazaar are in progress. Beastlord creatures fight as shamans, and Vah Shir show no armor | L |
+| Luclin | Beastlord creatures fight as shamans, and Vah Shir show no armor | S |
 | Planes of Power | The Plane of War never opened and has no creatures | S |
 
 ## Paul's decisions
@@ -154,13 +151,12 @@ Made on 2026-12-27.
 
 ## Order to v1
 
-Being built now: the last pet spells, pathfinding, sailing ships, and Bazaar traders. What nobody has started follows in the order Claude proposes. Paul has not ranked it.
 
 1. **Play it.** A first evening on two computers, then zones, raids, quests, crafting and epics on screen. Fix what breaks.
-2. **Skills and spells to learn.** Skills that start low and rise, training with guild masters, specialization, scribing scrolls, reagents.
+2. **Skills and spells to learn.** Skills that start low and rise, training with guild masters, specialization, scribing scrolls.
 3. **Items with rules.** Items on hotbars, merchants that keep goods, books.
 4. **Living creatures.** Healing after a fight, bard songs, gating and invisibility, riding lifts, scripted battles with everyone taking part.
-5. **Everyday comfort.** Commands, social emotes, friends and ignore, autorun and follow, button sounds, server status and reconnecting.
+5. **Everyday comfort.** The remaining commands, button sounds, server status and reconnecting.
 6. **The rest.** Night vision, player killing, languages, several raids, resurrection sickness and the small rows above.
 
 **Rule for all steps:** follow the rules for new code in [online-play.md](online-play.md), so that a server can run it without a screen.

@@ -123,6 +123,7 @@ internal sealed partial class GameServer : Node
             _nextSweep = now + 1;
             SweepOffers();
             SweepTrades();
+            SweepStalls();
             SweepCalls();
             SweepGuilds();
             SweepDuels();
@@ -228,7 +229,7 @@ internal sealed partial class GameServer : Node
             case Msg.Appeared:
                 var look = PlayerLook.Read(r);
                 if (guest.Look == null) break;
-                guest.Look = Titled(guest.Character, look with { Name = guest.Look.Name });
+                guest.Look = Titled(guest.Character, look with { Name = guest.Look.Name, Trades = _stalls.ContainsKey(guest.Id) });
                 NoteMember(guest);
                 foreach (var other in Near(guest)) Show(other, guest);
                 if (_people.TryGetValue(guest.Id, out var person)) person.SetLevel(Math.Clamp((int)look.Level, 1, ClassicLeveling.LastLevel));
@@ -255,6 +256,7 @@ internal sealed partial class GameServer : Node
             case >= Msg.Party and <= Msg.Aid: HandleParty(guest, kind, r); break;
             case >= Msg.Graves and <= Msg.Consent: HandleGrave(guest, kind, r); break;
             case >= Msg.TradeAsk and <= Msg.TradeEnd: HandleTrade(guest, kind, r); break;
+            case >= Msg.StallOpen and <= Msg.StallSold: HandleStall(guest, kind, r); break;
             case Msg.Pet:
                 byte slot = r.ReadByte();
                 var pet = PetLook.Read(r);
@@ -265,6 +267,7 @@ internal sealed partial class GameServer : Node
                 break;
             case >= Msg.BotAsk and <= Msg.BotClear: HandleBots(guest, kind, r); break;
             case >= Msg.DuelAsk and <= Msg.DuelEnd: HandleDuel(guest, kind, r); break;
+            case >= Msg.Split and <= Msg.Inspected: HandleSocial(guest, kind, r); break;
             case >= Msg.GuildAsk and <= Msg.GuildWord: HandleGuild(guest, kind, r); break;
             default: throw new InvalidDataException($"Its kind {(byte)kind} is unknown.");
         }
@@ -375,7 +378,7 @@ internal sealed partial class GameServer : Node
         if (problem != null) { Log($"{Describe(guest)} may not enter: {problem}"); return; }
         bool arrives = guest.Look == null;
         Depart(guest, quiet: true);
-        (guest.Character, guest.Zone, guest.Look, guest.Move, guest.Moved) = (character, zone, Titled(character, look), move, true);
+        (guest.Character, guest.Zone, guest.Look, guest.Move, guest.Moved) = (character, zone, Titled(character, look with { Trades = false }), move, true);
         foreach (var other in Near(guest))
         {
             Show(other, guest);
@@ -455,6 +458,7 @@ internal sealed partial class GameServer : Node
         if (_zones.TryGetValue(guest.Zone, out var left)) left.Part(guest.Id);
         string name = guest.Look.Name;
         LeaveTrade(guest);
+        _stalls.Remove(guest.Id);
         LeaveDuel(guest);
         (guest.Look, guest.Move) = (null, null);
         guest.Pets.Clear();

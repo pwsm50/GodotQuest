@@ -120,7 +120,7 @@ public sealed partial class CombatEngine
         if (click.Rule != ItemClickRule.Anywhere && !click.UsedUp && click.CastSeconds > 0f && _player.Level < click.Level)
             return $"You must be level {click.Level} to use {use.Item.Name}.";
         if (!spell.Effects.Any(e => e.Kind == 83 ? spell.Destination != null : Works.Contains(e.Kind))) return $"{spell.Name} does nothing in this game yet.";
-        if (WhyNoMount(spell) is { } unhorsed) return unhorsed;
+        if ((WhyNoMount(spell) ?? WhyNoSummon(spell)) is { } hindrance) return hindrance;
         if (spell.PetType != "" && _pet is { IsAlive: true }) return "You cannot have more than one pet at a time.";
         if (spell.Has(68) && _pet is not { IsAlive: true }) return "You do not have a pet.";
         // The Manastone would rather not work than kill its owner.
@@ -384,6 +384,13 @@ public sealed partial class CombatEngine
         if (_player.ActiveEffects.FirstOrDefault(e => !e.IsPermanent && Discipline.Of(e.Id) == null) is not { } effect || !Roll(50 + strength * 5)) return;
         _player.RemoveEffect(effect.Id);
         Message?.Invoke($"{effect.Name} fades.");
+    }
+
+    /// <summary>A spell that only brings Lore items the player has already.</summary>
+    private string? WhyNoSummon(MobSpell spell)
+    {
+        var brings = spell.Effects.Where(e => e.Kind == 32).Select(e => ItemDatabase.Get(DroppedItems.FindId(e.Base) ?? "")).OfType<ItemDef>().ToList();
+        return brings.Count > 0 && brings.All(i => _player.Inventory.Refuses(i.Id)) ? brings[0].AlreadyOwned : null;
     }
 
     private void SummonItem(int eqItem)

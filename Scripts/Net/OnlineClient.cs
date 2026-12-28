@@ -121,12 +121,15 @@ internal sealed partial class OnlineClient : Node
     /// <summary>Something about groups, raids or help from another player.</summary>
     internal event Action<Msg, BinaryReader>? Partied;
     internal event Action<Msg, BinaryReader>? Traded;
+    /// <summary>Something about the stalls in the Bazaar.</summary>
+    internal event Action<Msg, BinaryReader>? Stalled;
     /// <summary>Whether another character of the account is in the world, and the newest of the bank's shared places.</summary>
     internal event Action<bool, long, string>? Banked;
     internal event Action<Msg, BinaryReader>? Guilded;
     internal event Action<Msg, BinaryReader>? Dueled;
     /// <summary>The server lets the player have test players. How they were asked for, and the id and name of each.</summary>
     internal event Action<ushort, IReadOnlyList<(ushort Id, string Name)>>? BotsGranted;
+    internal event Action<Msg, BinaryReader>? Socialized;
     /// <summary>Something about the player's corpses.</summary>
     internal event Action<Msg, BinaryReader>? Rescued;
     /// <summary>A zone and the hour its rain ended.</summary>
@@ -338,7 +341,9 @@ internal sealed partial class OnlineClient : Node
             case Msg.RaiseOffer or Msg.GraveMoved: Rescued?.Invoke(kind, r); break;
             case Msg.Bank: Banked?.Invoke(r.ReadBoolean(), r.ReadInt64(), r.ReadText()); break;
             case Msg.TradeState or Msg.TradeEnd: Traded?.Invoke(kind, r); break;
+            case >= Msg.StallOpen and <= Msg.StallSold: Stalled?.Invoke(kind, r); break;
             case >= Msg.DuelAsk and <= Msg.DuelEnd: Dueled?.Invoke(kind, r); break;
+            case >= Msg.Split and <= Msg.Inspected: Socialized?.Invoke(kind, r); break;
             case >= Msg.GuildAsk and <= Msg.GuildWord: Guilded?.Invoke(kind, r); break;
             case >= Msg.Party and <= Msg.Aid: Partied?.Invoke(kind, r); break;
         }

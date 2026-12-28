@@ -105,7 +105,7 @@ public partial class GameplaySession : Node
         Character.SetEquipmentSet(GearTier.Starter);
         SkillDatabase.SetAllSkillsToCap(Character);
 
-        PopulateZone(new CombatEngine(Character, 20261221));
+        PopulateZone(new CombatEngine(Character, 20261221) { NeedsReagents = true });
         MakeOverlays(save);
     }
 
@@ -251,6 +251,7 @@ public partial class GameplaySession : Node
         SetupCrafting();
         AddChild(Alternate = new AlternateWindow(Character, () => Escape.DebugEnabled));
         MakeGuildWindow();
+        MakeSocial();
         SetupGathering();
         WireClassSkills();
         Sheet.OpenLoot+=()=>LootPanel.Open();
@@ -702,8 +703,9 @@ public partial class GameplaySession : Node
     /// <summary>A right-click on a merchant goes straight to the shop, past any conversation.</summary>
     private void OpenShopByClick(Vector2 screenPos)
     {
-        if (!_initialized || !CanUseWorldInput() || Actors.PickVisible(_world.CameraRig.Camera, screenPos) is not { } npc || !npc.Def.IsMerchant && !npc.Def.IsBanker) return;
+        if (!_initialized || !CanUseWorldInput() || Actors.PickVisible(_world.CameraRig.Camera, screenPos) is not { } npc || !npc.Def.IsMerchant && !npc.Def.IsBanker && !npc.Trades) return;
         SelectTarget(npc);
+        if (npc.Trades) { Browse(npc); return; }
         if (InTalkRange(npc)) OnVendorRequested(npc);
         else ShowMessage($"Move closer to {npc.Name} to trade.");
     }
@@ -748,6 +750,7 @@ public partial class GameplaySession : Node
             case GameAction.Journal: Journal.Toggle(); return true;
             case GameAction.Advancement: Alternate.Toggle(); return true;
             case GameAction.Guild: GuildPanel.Toggle(); return true;
+            case GameAction.Friends: FriendPanel.Toggle(); return true;
         }
         if (!CanUseWorldInput()) return false;
         switch (action)
@@ -764,6 +767,7 @@ public partial class GameplaySession : Node
             case GameAction.UseDoor: UseNearestDoor(); return true;
             case GameAction.FirstPerson: _world.CameraRig.SetFirstPerson(!_world.CameraRig.FirstPerson, true); return true;
             case GameAction.Sit: ToggleSit(); return true;
+            case GameAction.Autorun when _world.Player is { } runner: runner.Autorun = !runner.Autorun; StopFollowing(); return true;
             case GameAction.Crouch: ToggleCrouch(); return true;
             default: return false;
         }
@@ -1022,7 +1026,10 @@ public partial class GameplaySession : Node
                 (_craft.Visible,_craft.Layer,_craft.Close),
                 (Alternate.Visible,Alternate.Layer,Alternate.Close),
                 (GuildPanel.Visible,GuildPanel.Layer,GuildPanel.Close),
+                (FriendPanel.Visible,FriendPanel.Layer,FriendPanel.Close),
+                (InspectPanel.Visible,InspectPanel.Layer,InspectPanel.Hide),
                 (Trading?.Visible==true,25,LeaveTrade),
+                (Market?.Visible==true,24,()=>Market?.Close()),
                 (Bank.Visible,Bank.Layer,CloseBank),
                 (LootPanel.Visible,LootPanel.Layer,LootPanel.Close),
                 (MacroEditor.Visible,MacroEditor.Layer,MacroEditor.Close),
@@ -1190,6 +1197,8 @@ public partial class GameplaySession : Node
         TickDoors(step);
         TickTraps(step);
         TickOnline(step);
+        TickFollowing(step);
+        TickSocial(step);
         TickWorldSpells(step);
         ShowBlindness();
 
@@ -1356,6 +1365,7 @@ public partial class GameplaySession : Node
             bool canMove = !Entering && !typing && Character.IsAlive && _reviveTimer <= 0f &&
                            !Character.IsHelpless && !Character.IsRooted && !_fliesEye;
             _world.Player.InputEnabled = canMove;
+            _world.Player.GoesOn = canMove || typing && !Entering && Character.IsAlive && _reviveTimer <= 0f && !Character.IsHelpless && !Character.IsRooted && !_fliesEye;
             if (!canMove && !typing && !_fliesEye) _world.CameraRig.ReleaseDrag();
             RunInFear();
         }

@@ -9,6 +9,29 @@
 - Everybody on a server sees all pets move and fight. Server and players have to update together.
 - See [pets](docs/reference/pets.md).
 
+## Unreleased — Following, sharing, emotes and friends
+
+- Num Lock runs on by itself. `/follow` follows another player or a test player.
+- `/split` shares coin with your group. `/inspect` shows what somebody wears.
+- About 85 emotes such as `/wave` and `/bow`, with a gesture where EverQuest had one.
+- O opens a list of friends with where they are, and of players you ignore. Both are saved with the character.
+- Server and players have to update together.
+- See [social](docs/reference/social.md).
+
+## Unreleased — Player traders in the Bazaar
+
+- On a server, players sell from trader's satchels in the Bazaar: `/trader` sets the prices and opens the stall, `/bazaar` searches what everyone sells.
+- Right-click a trader to see their goods. A step ends the stall.
+- Server and players have to update together.
+- See [the Bazaar](docs/reference/bazaar.md).
+
+## Unreleased — Reagents
+
+- Spells use up their components: bone chips, malachite, peridots, bat wings and so on. Merchants sell most of them.
+- The tooltips on the hotbar and in the spell book say what a spell needs.
+- A fizzle or a broken cast costs nothing. Test players need none.
+- See [item rules](docs/reference/item-rules.md#reagents).
+
 ## Unreleased — Test players on a server
 
 - `/bot`, `/summongroup` and `/summonraid` work on a server. Others see your test players, fight beside them, can heal them and invite them.

@@ -58,6 +58,7 @@ public partial class GameplaySession
             bool mine = r.ReadBoolean(), theirs = r.ReadBoolean();
             int copper = r.ReadInt32();
             var goods = ReadGoods(r.ReadText());
+            if (_trade != number && Social.Ignores(name)) { Online?.Tell(Msg.TradeEnd, w => w.Write(number)); return; }
             if (_trade != number)
             {
                 ReturnOffer();

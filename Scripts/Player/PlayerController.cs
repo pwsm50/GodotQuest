@@ -269,6 +269,20 @@ public partial class PlayerController : CharacterBody3D
     public bool InputEnabled { get; set; } = true;
     /// <summary>Runs this way whatever the player does, as in fear. Null leaves them in control.</summary>
     internal Vector3? DrivenDirection { get; set; }
+    /// <summary>Runs ahead without a key, until the player moves forward or back themselves.</summary>
+    internal bool Autorun { get; set; }
+    /// <summary>Where <c>/follow</c> leads. The player keeps it up while they type, and any step of their own ends it.</summary>
+    internal FollowStep? Following { get; set; }
+    /// <summary>Whether they can go on by themselves. Typing does not stop them, as a stun or root does.</summary>
+    internal bool GoesOn { get; set; } = true;
+    /// <summary>The player has moved by themselves again.</summary>
+    internal event Action? TookOver;
+    private const float FollowTurnRate = 9f;
+    private bool _drove, _strayed;
+
+    /// <param name="Way">Level and one long, or zero to wait.</param>
+    /// <param name="Rise">1 to swim up, -1 to swim down.</param>
+    internal readonly record struct FollowStep(Vector3 Way, int Rise);
     private Vector3? _launch;
 
     /// <summary>Current run speed from the character sheet (buffs such as Selo's/SoW raise this).</summary>
@@ -576,13 +590,28 @@ public partial class PlayerController : CharacterBody3D
             moveInput = new Vector2(Math.Clamp(lateral.Side + side, -1f, 1f), forwardInput);
             jumpHeld = KeyBindings.Held(GameAction.Jump);
             walk = KeyBindings.Held(GameAction.Walk);
+            // The key may still be down from before. Only a new press ends the autorun.
+            bool drives = forwardInput != 0f, strays = drives || ad != 0f || side != 0f || jumpHeld;
+            if (drives && !_drove) Autorun = false;
+            if (strays && !_strayed && Following != null) { Following = null; TookOver?.Invoke(); }
+            (_drove, _strayed) = (drives, strays);
         }
         if (_dead || _sitting || _lying)
         {
             moveInput = Vector2.Zero;
             jumpHeld = false;
             turnInput = 0f;
+            Autorun = false;
         }
+        var follows = GoesOn && !_dead && !_sitting && !_lying ? Following : null;
+        if (follows is { } step)
+        {
+            moveInput = Vector2.Zero;
+            turnInput = 0f;
+            walk = step.Rise < 0 && (_swimming || Flying);
+            jumpHeld = step.Rise > 0 && (_swimming || Flying);
+        }
+        else if (Autorun && GoesOn && !_testInput && moveInput.Y == 0f) moveInput.Y = 1f;
 
         Vector3 wishDir;
         if (legacyCameraRelative)
@@ -616,6 +645,17 @@ public partial class PlayerController : CharacterBody3D
         {
             wishDir = driven;
             FacingYaw = MathF.Atan2(driven.X, driven.Z);
+        }
+        else if (follows is { Way: var way })
+        {
+            wishDir = way;
+            if (way != Vector3.Zero)
+            {
+                float turn = Mathf.AngleDifference(FacingYaw, MathF.Atan2(way.X, way.Z));
+                turn *= 1f - MathF.Exp(-FollowTurnRate * dt);
+                FacingYaw += turn;
+                if (!_camera.Orbiting && _camera.IsFollowingPlayer) _camera.AddYaw(turn);
+            }
         }
         if (Stagger > 0f && !Flying && wishDir != Vector3.Zero)
         {

@@ -248,6 +248,7 @@ internal static class ClassSpellChecks
         {
             MobSpell spell = ability.Spell!;
             caster.ClearEffects();
+            Array.Clear(caster.Inventory.Root.Slots);
             CombatEngine engine = Engine(caster);
             bool marked = false;
             CombatMob mob = Custom(engine, ClassId.Warrior, 20);
