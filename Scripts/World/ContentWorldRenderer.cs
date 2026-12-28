@@ -172,7 +172,7 @@ public partial class ContentWorldRenderer : Node3D
     {
         if (npc.IsPlayer) return npc.Title == "" ? npc.Name : $"{npc.Name}\n<{npc.Title}>";
         if (npc.Def.IsAttackable)
-            return $"{npc.Name}  [Lv {npc.Def.Level}]  {Math.Max(0, npc.CurrentHp)}/{npc.MaxHp}";
+            return $"{(npc.LootSeed == SpawnedNpc.NoLoot ? "Shadow of " : "")}{npc.Name}  [Lv {npc.Def.Level}]  {Math.Max(0, npc.CurrentHp)}/{npc.MaxHp}";
         string role = npc.Def.Kind switch
         {
             NpcKind.GuildMaster => $"<{npc.Def.GuildClass} Guild Master>",

@@ -687,6 +687,12 @@ public partial class GameplaySession
         }
         public override void Put(SpawnedNpc npc, EqPlace to) => Content.Place(npc, Plain(Floor(to)), Yaw(to.Heading));
         public override void SetHome(SpawnedNpc npc, EqPlace to) => Content.SetHome(npc, Plain(Floor(to)), Yaw(to.Heading));
+        public override PathPointDef StopAt(SpawnedNpc npc, EqPlace at, float pause)
+        {
+            var (stop, to) = (base.StopAt(npc, at, pause), Floor(at));
+            (stop.OffsetX, stop.OffsetZ, stop.FloorHint) = (to.X - npc.OriginX, to.Z - npc.OriginZ, to.Y);
+            return stop;
+        }
         public override void Walk(SpawnedNpc npc, int grid)
         {
             npc.Errand = null;
@@ -716,6 +722,7 @@ public partial class GameplaySession
             if (!_loot.TryGetValue(npc, out var items)) _loot[npc] = items = [];
             items.Add(item);
         }
+        public override void Strip(SpawnedNpc npc) { _loot.Remove(npc); npc.LootSeed = SpawnedNpc.NoLoot; }
         internal IReadOnlyList<int> LootOf(SpawnedNpc npc) => _loot.GetValueOrDefault(npc) ?? [];
 
         // ---- fights
@@ -750,6 +757,10 @@ public partial class GameplaySession
                 case "max_hit": mob.DamageMax = Math.Max(1, (int)number); break;
                 case "ac": mob.Ac = Math.Max(CombatEngine.MobMitigation(mob.Level), (int)number > 200 ? (int)number : 0); break;
                 case "level": mob.Level = npc.Def.Level = Math.Max(1, (int)number); mob.Ac = CombatEngine.MobMitigation(mob.Level); break;
+                case "mr" or "fr" or "cr" or "pr" or "dr":
+                    var kind = stat.ToLowerInvariant() switch { "mr" => ResistType.Magic, "fr" => ResistType.Fire, "cr" => ResistType.Cold, "pr" => ResistType.Poison, _ => ResistType.Disease };
+                    mob.Profile = mob.Profile with { Resists = new Dictionary<ResistType, int>(mob.Profile.Resists) { [kind] = (int)number } };
+                    break;
                 case "attack_delay": mob.AttackDelaySeconds = Math.Max(.4f, number / 10f); break;
             }
         }
@@ -757,6 +768,7 @@ public partial class GameplaySession
         {
             if (Mob(npc) is not { } mob) return;
             mob.DebugUnkillable = safe;
+            mob.Shield = safe;
             if (safe && !mob.IsRemote) mob.Aggroed = false;
         }
         public override void Cast(SpawnedNpc npc, int spell, SpawnedNpc? target)
@@ -894,7 +906,7 @@ public partial class GameplaySession
 
         public override void UseDoor(int door, bool open)
         {
-            if (_game.Doors?.Find(door) is { } placed && placed.Open != open) _game.Doors.Use(placed);
+            _game.Doors?.Force(door, open);
         }
         public override void Log(string text) => GD.Print("QUEST " + text);
     }

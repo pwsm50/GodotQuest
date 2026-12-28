@@ -192,7 +192,7 @@ public sealed partial class CombatEngine
     private void HarmTouch(AbilityDef ability, CombatMob mob)
     {
         Anger(mob);
-        if (mob.Profile.Has(MobSpecial.MagicImmune) || mob.Profile.Has(MobSpecial.PlayerImmune)) { Message?.Invoke($"{mob.Name} is immune to magic."); return; }
+        if (mob.Profile.Has(MobSpecial.MagicImmune) || mob.IsShielded) { Message?.Invoke($"{mob.Name} is immune to magic."); return; }
         int damage = HarmTouchDamage(_player.Level);
         damage += damage * TakeReadied(ability.Name) / 100;
         // Very little resists it.

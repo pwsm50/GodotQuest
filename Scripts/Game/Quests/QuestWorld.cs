@@ -42,6 +42,9 @@ internal abstract class QuestWorld
     /// <param name="nearest">It looks who is close, whomever it had to do with before.</param>
     public virtual void Attend(SpawnedNpc npc, bool nearest) { }
 
+    /// <summary>From now on this creature has to do with whoever caused what is happening.</summary>
+    public virtual void Devote(SpawnedNpc npc) { }
+
     // ---- speech
     public virtual void Speak(SpawnedNpc npc, string words, Speech how) { }
     /// <summary>Those around a creature are told what happens to it.</summary>
@@ -64,12 +67,16 @@ internal abstract class QuestWorld
     public virtual void MoveTo(SpawnedNpc npc, EqPlace to, bool facing, bool stays) { }
     public virtual void Put(SpawnedNpc npc, EqPlace to) { }
     public virtual void SetHome(SpawnedNpc npc, EqPlace to) { }
+    /// <summary>A stop on the way that a script lays out for a creature.</summary>
+    public virtual PathPointDef StopAt(SpawnedNpc npc, EqPlace at, float pause) => new() { EqWaypoint = [at.X, at.Y, at.Z, at.Heading < 0 ? -1 : at.Heading * 2, pause], WaitSeconds = pause };
     public virtual void Walk(SpawnedNpc npc, int grid) { }
     public virtual void Face(SpawnedNpc npc, EqPlace to) { }
     public virtual void Play(SpawnedNpc npc, int animation) { }
     public virtual void Resize(SpawnedNpc npc, float feet) { }
     public virtual void TurnInto(SpawnedNpc npc, int race, int gender, int texture) { }
     public virtual void AddLoot(SpawnedNpc npc, int item) { }
+    /// <summary>It leaves nothing.</summary>
+    public virtual void Strip(SpawnedNpc npc) { }
 
     // ---- fights
     public virtual bool Fighting(SpawnedNpc npc) => false;
@@ -88,6 +95,12 @@ internal abstract class QuestWorld
     public virtual void Cast(SpawnedNpc npc, int spell, SpawnedNpc? target) { }
 
     // ---- the player
+    /// <summary>Everybody in the zone, where a server has several.</summary>
+    public virtual IReadOnlyList<int> Players => [];
+    /// <summary>Asks or does something for one of them, whomever the script is busy with.</summary>
+    public virtual T As<T>(int player, Func<T> act) => act();
+    /// <summary>A number that a character keeps.</summary>
+    public virtual int PlayerNumber => 1;
     public abstract string PlayerName { get; }
     public abstract int Level { get; }
     /// <summary>EverQuest's race, class and deity numbers.</summary>
