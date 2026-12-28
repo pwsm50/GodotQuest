@@ -133,6 +133,8 @@ public abstract partial class CampCheckApp : Node3D
         {
             opts = CmdLineOptions.Parse(OS.GetCmdlineUserArgs());
             benchmark = opts.Benchmark || BenchmarkDefault;
+            // Also a check's server, which knows it by the variables.
+            if (!benchmark && (opts.SelfTest || opts.VisualTest || opts.SkipMenu || WindowSetup.IsCheck)) WindowSetup.StepBack();
         }
         catch (Exception ex)
         {
@@ -170,6 +172,9 @@ public abstract partial class CampCheckApp : Node3D
             Leave(Net.ServerFiles.Gather(opts));
             return;
         }
+
+        // The first loading screen has a bar already.
+        Gauge.Look = new GameSettings().BarLook;
 
         if (opts.AssetList != null || opts.AssetCheck != null)
         {
@@ -837,6 +842,16 @@ public abstract partial class CampCheckApp : Node3D
                 bool seen = DisplayServer.GetName() != "headless";
                 try { Leave(await ExperienceChecks.Run(learner,_session.Hud.Experience,name => seen ? CaptureAsync(name,.4) : Task.CompletedTask) ? 0 : 1); }
                 catch (Exception e) { GD.Print("EXPERIENCE failed "+e); Leave(1); }
+                return;
+            }
+            if (OS.GetEnvironment("CAMP_CHECK_BARS_ONLY") == "1")
+            {
+                await StartWorldAsync(opts,false,CreateDefaultDraft(),opts.Zone ?? "gfaydark",null,"Bar checks");
+                if (_session?.Gameplay == null) { Leave(1); return; }
+                await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
+                bool seen = DisplayServer.GetName() != "headless";
+                try { Leave(await BarChecks.Run(_session,name => seen ? CaptureAsync(name,.2) : Task.CompletedTask) ? 0 : 1); }
+                catch (Exception e) { GD.Print("BARS failed "+e); Leave(1); }
                 return;
             }
             if (OS.GetEnvironment("CAMP_CHECK_PARTY_ONLY") == "1")

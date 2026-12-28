@@ -105,13 +105,15 @@ internal static class InventoryChecks
         Click(sheet.CellForTest(0));
         Click(sheet.CellForTest(5));
         Check(!sheet.IsCarrying && root.Slots[0]==null && root.Slots[5]?.Count==5,"second click drops it");
-        var first=root.Slots[1];
+        var emptied=root.Slots[7];
+        var first=root.Slots[7]=new(){Id="silk_thread",Count=2};
+        sheet.UpdateBag();
         Click(sheet.CellForTest(5));
-        Click(sheet.CellForTest(1));
-        Check(root.Slots[5]==first && root.Slots[1]?.Count==5 && !sheet.IsCarrying,"dropping on another item swaps them");
-        Click(sheet.CellForTest(1));
+        Click(sheet.CellForTest(7));
+        Check(root.Slots[5]==first && root.Slots[7]?.Count==5 && !sheet.IsCarrying,"dropping on another item swaps them");
+        Click(sheet.CellForTest(7));
         Click(sheet.CellForTest(5));
-        Check(root.Slots[1]==first && root.Slots[5]?.Count==5,"and swaps back");
+        Check(root.Slots[7]==first && root.Slots[5]?.Count==5,"and swaps back");
         With(Key.Ctrl,()=>Click(sheet.CellForTest(5)));
         Check(sheet.PromptForTest.Visible && !sheet.IsCarrying,"Ctrl-click asks how many");
         Answer("");
@@ -123,8 +125,8 @@ internal static class InventoryChecks
         With(Key.Ctrl,()=>Click(sheet.CellForTest(8)));
         Answer("1");
         await capture("item-carried");
-        Click(sheet.CellForTest(1));
-        Check(sheet.IsCarrying && root.Slots[1]==first && root.Slots[8]?.Count==2,"part of a stack cannot swap");
+        Click(sheet.CellForTest(7));
+        Check(sheet.IsCarrying && root.Slots[7]==first && root.Slots[8]?.Count==2,"part of a stack cannot swap");
         Click(sheet.CellForTest(5));
         Check(root.Slots[5]?.Count==4 && root.Slots[8]?.Count==1,"part of a stack joins another");
         Click(sheet.CellForTest(8));
@@ -146,9 +148,9 @@ internal static class InventoryChecks
         Check(InHand()==2 && root.Slots[5]?.Count==3,"and up puts one back");
         Wheel(sheet.CellForTest(8),MouseButton.WheelUp);
         Check(InHand()==1 && root.Slots[8]?.Count==1 && root.Slots[5]?.Count==3,"or into an empty place");
-        Wheel(sheet.CellForTest(1),MouseButton.WheelUp);
-        Wheel(sheet.CellForTest(1),MouseButton.WheelDown);
-        Check(InHand()==1 && root.Slots[1]==first,"another item is left alone");
+        Wheel(sheet.CellForTest(7),MouseButton.WheelUp);
+        Wheel(sheet.CellForTest(7),MouseButton.WheelDown);
+        Check(InHand()==1 && root.Slots[7]==first && first.Count==2,"another item is left alone");
         Wheel(sheet.CellForTest(8),MouseButton.WheelRight);
         Check(InHand()==2 && root.Slots[8]==null,"one more comes from another stack, also when Shift turns the wheel sideways");
         Escape();
@@ -166,6 +168,8 @@ internal static class InventoryChecks
         Click(sheet.CellForTest(5));
         Check(root.Slots[5]?.Count==5 && root.Slots[8]==null,"and everything is there");
         Check(Math.Abs(game.GetViewport().GetCamera3D().GlobalPosition.DistanceTo(game.PlayerForTest)-near)<.3f,"the camera has not zoomed");
+        root.Slots[7]=emptied;
+        sheet.UpdateBag();
         Click(sheet.CellForTest(5));
         Click(sheet.CellForTest(0));
         var blade=game.Character.GetEquippedItem(EquipSlot.MainHand)!;
@@ -289,6 +293,11 @@ internal static class InventoryChecks
         Drag(frame.GlobalPosition+new Vector2(60,20),new Vector2(300,60));
         Drag(Center(row),Center(bag.CellForTest(3)));
         Check(pouch.Slots[3] is {Id:"silk_thread",Count:3} && game.Loot.Pending.Count==0,"drag loot into a bag");
+        game.Loot.Restore([new Remains{Name="a test skeleton",Model="ske",Height=6,Copper=0,Drops=[new(){Id="silk_thread",Count=3}]}],new());
+        game.LootPanel.Open();
+        await Frames();
+        Drag(Center(game.LootPanel.RowForTest("silk_thread")!.GetChild<Button>(0)),Center(sheet.CellForTest(1)));
+        Check(root.Slots[1]==pouch && pouch.Slots[3]?.Count==6 && game.Loot.Pending.Count==0,"and onto the bag's icon");
         game.LootPanel.Close();
 
         Click(bag.CellForTest(3));
