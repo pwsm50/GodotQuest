@@ -138,6 +138,9 @@ internal static class MountChecks
         }
         string Seat() => $"seat {player.Mount!.SeatHeight:F2} m, clip {player.CurrentClip}";
         player.SetTestInput(Vector2.Zero);
+        // Open ground. The start of Greater Faydark is indoors.
+        if (world.ZoneCode == "gfaydark" && world.ClosestFloor(-104.68f, 69.2f, -1.17f, 2f, -99f) is > -99f and var ground) player.TeleportTo(new Vector3(-104.68f, ground + .05f, 69.2f));
+        GameClock.SkipTo(12.5);
         await Wait(1);
         Mount(2866);
         await Wait(.6);
