@@ -445,6 +445,8 @@ internal static class OnlineChecks
             double pose = -1;
             int held = 0;
             string shown = "";
+            // The cloud's made-up human cannot do anything but stand.
+            bool falls = game.Actors.Animation(game.OtherPlayers.Single().Id).Player.HasAnimation("l05");
             for (int i = 0; i < 25 && held < 2; i++)
             {
                 friend.Move(Now(at += new Vector3(.3f, 0, 0), AvatarAnimState.Fall));
@@ -455,7 +457,8 @@ internal static class OnlineChecks
                 held = shown == "l05" && mover.IsPlaying() && mover.CurrentAnimationPosition != pose ? 0 : held + 1;
                 pose = mover.CurrentAnimationPosition;
             }
-            Check(shown == "l05" && held < 2, $"someone falling ahead keeps falling, and does not run ({shown})");
+            if (falls) Check(shown == "l05" && held < 2, $"someone falling ahead keeps falling, and does not run ({shown})");
+            else Check(game.OtherPlayers.Single().Pose == AvatarAnimState.Fall, "someone falling ahead is known to fall. This model has no movement for it, so that is not checked");
             friend.Move(Now(at, AvatarAnimState.Sit));
             // A busy computer shows it later.
             for (int i = 0; i < 30 && game.OtherPlayers.Single().Pose != AvatarAnimState.Sit; i++) await Wait(.1);
@@ -915,8 +918,8 @@ internal static class OnlineChecks
         // The buttons belong to other classes than this character's.
         game.Character.SetAllAbilities(true);
 
-        // Somebody who talks to people and has more than one coin.
-        if (game.Content.Npcs.Where(n => n.IsAlive && n.IsRemote && !n.Def.IsAttackable && n.Def.FactionGroup != 0 && n.Def.Level < 45 && game.LeftOn(n) is { Copper: > 30 }).MinBy(n => n.Def.Level) is { } rich)
+        // Somebody peaceful who has more than one coin. Merchants carry none, but guards do.
+        if (game.Content.Npcs.Where(n => n.IsAlive && n.IsRemote && (!n.Def.IsAttackable || n.Def.IsPeacefulGuard) && n.Def.FactionGroup != 0 && n.Def.Level < 45 && game.LeftOn(n) is { Copper: > 30 }).MinBy(n => n.Def.Level) is { } rich)
         {
             int purse = game.LeftOn(rich).Copper, had = game.Combat.CoinsCopper;
             Beside(rich, false);
@@ -932,7 +935,7 @@ internal static class OnlineChecks
             await Until(() => stolen.Count > 1, "the second theft", 5);
             Check(stolen[1].Copper == purse - got && stolen[1].Item == "", $"the second gets no more than what is left ({stolen[1].Copper})");
             await Until(() => game.LeftOn(rich).Copper == 0, "word of it", 5);
-            Check(!rich.Def.IsAttackable && rich.IsAlive, "and nobody has to fight for it");
+            Check(!rich.Def.Provoked && rich.IsAlive, "and nobody has to fight for it");
         }
         else Check(false, "somebody here can be robbed");
         game.SkillLuck = Random.Shared;
