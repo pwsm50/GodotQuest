@@ -19,11 +19,11 @@ internal sealed partial class GameServer
     private IEnumerable<Guest> Present(Guild guild) => guild.Members.Select(m => GuestPlaying(m.Character)).OfType<Guest>();
     private static GuildMay MayOf(Guild guild, string character) => guild.Members.Find(m => m.Character == character) is { } m ? guild.MayOf(m.Rank) : GuildMay.None;
 
-    /// <summary>The look that a game sent, with the guild that the server knows of.</summary>
+    /// <summary>The look that a game sent, with the guild that the server knows of, and only a last name that is one.</summary>
     private PlayerLook Titled(string character, PlayerLook look)
     {
         var guild = _store.GuildOf(character);
-        return look with { Guild = guild?.Name ?? "", Rank = (byte)(guild?.Members.Find(m => m.Character == character)?.Rank ?? 0) };
+        return look with { Surname = Game.Social.Persona.IsSurname(look.Surname) ? look.Surname : "", Guild = guild?.Name ?? "", Rank = (byte)(guild?.Members.Find(m => m.Character == character)?.Rank ?? 0) };
     }
 
     /// <summary>Someone comes into a zone.</summary>

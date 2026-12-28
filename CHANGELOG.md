@@ -1,5 +1,11 @@
 # EverQuest changelog
 
+## Unreleased — More chat commands
+
+- `/afk`, `/lfg`, `/anonymous`, `/roleplay`, `/surname` (from level 20, once), `/played`, `/yell` for help nearby, and `/general` for the whole zone.
+- `/who lfg` lists everybody who is looking for a group, and `/who 10 20` everybody of those levels.
+- See [social](docs/reference/social.md).
+
 ## Unreleased — Invented abilities gone
 
 - Defensive Stance and Poison Blade are removed, because EverQuest never had them. Characters who knew them lose them, and their hotbar slots become free.

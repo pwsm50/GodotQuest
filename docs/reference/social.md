@@ -9,8 +9,16 @@
 | `/wave` and about 85 more | Emotes, with a line for whoever you have targeted. Type `/` to browse them |
 | `/friend name` | Adds or removes a friend. O, or `/friend` without a target, opens the window |
 | `/ignore name` | Ignores a player or stops it |
-| `/who friends` | Friends who are online. `/who` also takes a level, class, race, zone or part of a name |
+| `/who friends` | Friends who are online. `/who` also takes a level, two levels for a range, class, race, zone, `lfg`, `afk` or part of a name |
 | `/r` | Answers the last tell |
+| `/afk back at nine` | Shows AFK on your name and answers tells for you. `/afk` alone uses EverQuest's own words, or ends it |
+| `/lfg` | Shows LFG on your name. `/who lfg` lists everybody who is looking |
+| `/anonymous`, `/anon` | `/who` shows others only your name. Your name turns purple |
+| `/roleplay` | The same, but your guild stays visible |
+| `/surname Swiftblade` | Your last name, from level 20 and only once. It stands on your name |
+| `/played` | How long you have played, altogether and this time |
+| `/yell`, `/y` | Calls for help. Everybody within 30 m reads who calls and from which direction |
+| `/general`, `/zone` | Talks to everybody in the zone. The General channel can be chosen in the chat window and filtered |
 
 The menu of another player has Follow, Inspect, Add friend and Ignore too.
 
@@ -22,10 +30,16 @@ The menu of another player has Follow, Inspect, Add friend and Ignore too.
 - **Ignored** players cannot reach you with chat, duels, trades, or invitations to groups and guilds. As in EverQuest, they still read what you say.
 - Both lists hold 100 names and belong to the character. Nobody is on both.
 
+- **AFK** answers each player at most every ten seconds, and never another AFK message. AFK and LFG last through zone lines and end when you leave the game. Hiding, the last name and the time played are saved with the character.
+- **Hidden** players are left out of every `/who` search by level, class or zone, and the friends window only says that they are online. Your group and guild still know your level, and so does whoever stands next to you and considers you.
+- **Shouts**, `/ooc` and `/auction` reach the whole zone too, as in EverQuest.
+- `/inspect off` is saved with the character now. It used to end at the next zone line.
+
 ## Online
 
 - The server passes on coin and equipment (`Msg.Split`, `Msg.Inspect`, `Msg.Inspected`, in `GameServer.Social.cs`). It decides who gets a share. Each game takes coin from and gives it to its own character.
 - Whoever summoned a test player answers for its equipment.
+- The last name and marks are part of `PlayerLook`. The server refuses a wrong last name, and leaves level, race, class and zone of hidden players out of what it answers to `/who` (`PlayerLook.Listed`).
 - Emotes, friends, ignoring and following are the matter of each game. The server only sees chat and steps.
 
 In a private world there are only test players, so `/split`, `/ignore` and tells have nobody to work with.
@@ -34,7 +48,9 @@ In a private world there are only test players, so `/split`, `/ignore` and tells
 
 The wording of the emotes follows EverQuest's pattern, but not every line was compared with the original. The distances for following are Claude's choice.
 
-Missing: `/afk`, `/anon`, `/lfg`, `/played`, `/surname`, `/yell`, zone chat, and a note next to a friend.
+What the commands do comes from the [Project 1999 list of commands](https://wiki.project1999.com/Command) and the manual. Claude's choices: `/general` as a channel of its own next to `/ooc`, 3 to 20 letters for a last name, and the ten seconds between AFK answers. Characters from before 28 December 2026 count their time from the first login after it.
+
+Missing: a note next to a friend, and channels that players name themselves.
 
 ## Checks
 

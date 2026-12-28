@@ -910,6 +910,7 @@ public sealed class CharacterState
     internal (string? Source, long At) LastWound { get; set; }
     /// <summary>They have turned from Order to Discord. On a server that allows it, others who did can attack them.</summary>
     internal bool FollowsDiscord { get; set; }
+    internal Social.Persona Persona { get; set; } = new();
 
     private bool _spared;
     /// <summary>Whether a foe's spell in a duel would have killed them since this was last asked.</summary>
