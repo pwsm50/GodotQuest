@@ -8,6 +8,26 @@
 - Several raids can run on one server at the same time.
 - Server and players have to update together.
 - See [online play](docs/reference/online.md#when-the-connection-breaks-off).
+
+## Unreleased — Player killing
+
+- Give the Tome of Order and Discord to a Priest of Discord, and others who did the same can attack you, and you them. Nothing changes for anybody else.
+- The killer takes the coin. Belongings stay on the corpse, and no experience is owed.
+- The host can switch it off or open it to everyone, on the settings page or with `killing off`, `killing choice` and `killing everyone`.
+- `/pvp` tells the rule. Server and players have to update together.
+- See [player killing](docs/reference/player-killing.md).
+
+## Unreleased — Turn radius
+
+- Escape, Controls has a Turn Radius slider from 1 (almost spinning on the spot) to 100 (a huge circle). It starts at 11, a quarter of the old circle, so the turn keys turn four times as fast as before. 31 is the old turning.
+- See [keys and views](docs/reference/controls.md#turn-radius).
+
+## Unreleased — Experience bar in its own window
+
+- The experience bar left the character sheet. Drag it anywhere, and pull its edges or corners to any width and height.
+- Debt is the red part after your progress. While you put experience into advancement points, a second bar shows the next point.
+- Point at it for the exact numbers.
+
 ## Unreleased — Armor on every body
 
 - Bodies that the game had saved before December 21, 2026, at 21:21 Eastern, such as the human male, did not show armor. The game makes them anew when it first needs them.

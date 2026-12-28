@@ -12,7 +12,7 @@ internal sealed partial class GameServer
     /// <summary>The page with the checkboxes, on the port after the game's.</summary>
     internal void OpenPage()
     {
-        var page = new HostPage(PageState, open => _due.Enqueue(() => Unlock(open)));
+        var page = new HostPage(PageState, open => _due.Enqueue(() => Unlock(open)), rule => _due.Enqueue(() => AllowKilling(rule)));
         if (!page.Start(_store.Settings.Port + 1)) { GD.Print("The settings page could not be opened, because its ports are taken."); return; }
         _page = page;
         GD.Print($"Settings page, on this computer only: {page.Address}");
@@ -31,7 +31,7 @@ internal sealed partial class GameServer
             done.Wait(2000);
         }
         int open = Expansions.Open;
-        return JsonSerializer.Serialize(new { name = _store.Settings.Name, open, says = Expansions.Describe(open), expansions = Expansions.Names.Select((n, i) => new { name = n, about = Expansions.Brings[i] }) });
+        return JsonSerializer.Serialize(new { name = _store.Settings.Name, open, says = Expansions.Describe(open), expansions = Expansions.Names.Select((n, i) => new { name = n, about = Expansions.Brings[i] }), killing = KillingState() });
     }
 
     private void SetExpansion(string arg)

@@ -46,6 +46,8 @@ public sealed class SpawnedNpc
     internal string Title { get; set; } = "";
     /// <summary>A player with a stall in the Bazaar.</summary>
     internal bool Trades { get; set; }
+    /// <summary>A player whom others may attack. Their name is red.</summary>
+    internal bool IsRed { get; set; }
     /// <summary>What someone does who stands still, such as sitting. Null for just standing.</summary>
     internal World.AvatarAnimState? Pose { get; set; }
     /// <summary>Seconds until it looks around for enemies among the other creatures.</summary>

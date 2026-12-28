@@ -40,7 +40,9 @@ Everyone sees the [pets](pets.md) of all players walk and fight.
 - Weapons, spells, effects and damage shields work on each other until the duel ends. Your armor and resistances count, and a riposte or dodge follows your class and level. Charm and calming spells do nothing.
 - Nobody dies. A duel ends when one would fall: they keep one point of health, everything they wear, and no debt. In EverQuest the loser died. What the other cast is gone at the end.
 - `/surrender` gives up. Going more than 100 m apart, changing zones or logging out ends it without a winner. If something else kills one of the two, the other has won.
-- Players within 60 m read who begins and who wins. Nobody can hurt a player outside a duel.
+- Players within 60 m read who begins and who wins. Outside a duel only [player killing](player-killing.md) lets players hurt each other, and only those who chose it.
+
+Following, sharing coin, inspecting, friends and ignored players: [social](social.md).
 
 ## Test players
 
@@ -144,4 +146,4 @@ A player's computer keeps `online.json` (addresses, account names and certificat
 
 ## Checks
 
-`CAMP_CHECK_ONLINE_ONLY=1` with `--self-test` starts a server of its own and plays through all of the above with a second player, in temporary folders. `CAMP_CHECK_ONLINE_PICTURES=1` also saves pictures. `guilds`, `duels`, `pets`, `bots`, `bazaar` ([stalls](bazaar.md)), `spells` or `delete` instead of `1` runs only that part, and several may run at the same time.
+`CAMP_CHECK_ONLINE_ONLY=1` with `--self-test` starts a server of its own and plays through all of the above with a second player, in temporary folders. `CAMP_CHECK_ONLINE_PICTURES=1` also saves pictures. `guilds`, `duels`, `social`, `killing`, `pets`, `bots`, `bazaar` ([stalls](bazaar.md)), `spells` or `delete` instead of `1` runs only that part, and several may run at the same time.

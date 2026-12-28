@@ -1358,6 +1358,7 @@ public partial class GameplaySession : Node
             npc.CurrentHp = mob.Hp;
             Combat.AddMob(mob);
         }
+        foreach (var rival in _rivals.Values) Combat.AddMob(rival);
         _world.Player?.SetCombat(false);
     }
 
@@ -1390,7 +1391,7 @@ public partial class GameplaySession : Node
         cam.Far = Settings.ViewDistanceMeters;
         _world.Hud.SetShowFps(Settings.ShowFps);
         _world.Hud.SetUiScale(Settings.UiScalePercent);
-        if (_world.Player != null) _world.Player.AnimationSpeedMultiplier = Settings.AnimationSpeedScale;
+        if (_world.Player != null) (_world.Player.AnimationSpeedMultiplier, _world.Player.TurnRadius) = (Settings.AnimationSpeedScale, Settings.TurnRadius);
         if (Actors != null)
         {
             Actors.AnimationSpeedMultiplier = Settings.AnimationSpeedScale;

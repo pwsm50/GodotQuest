@@ -229,7 +229,7 @@ public partial class ContentWorldRenderer : Node3D
     {
         if (!_actors.TryGetValue(npc.Id, out var actor)) return;
         Write(actor.Label, npc);
-        actor.Label.Modulate = LabelColor(npc.Def.Kind, npc.Def.IsAttackable && !npc.Def.IsPeacefulGuard);
+        actor.Label.Modulate = LabelColor(npc.Def.Kind, npc.Def.IsAttackable && !npc.Def.IsPeacefulGuard || npc.IsRed);
     }
 
     internal void RemoveActor(string npcId)
@@ -310,7 +310,7 @@ public partial class ContentWorldRenderer : Node3D
             FontSize = LabelFont,
             PixelSize = 0.0026f,
             OutlineSize = 10,
-            Modulate = LabelColor(npc.Def.Kind, npc.Def.IsAttackable && !npc.Def.IsPeacefulGuard),
+            Modulate = LabelColor(npc.Def.Kind, npc.Def.IsAttackable && !npc.Def.IsPeacefulGuard || npc.IsRed),
             Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
             Position = new Vector3(0f, height + 0.28f, 0f),
             NoDepthTest = false,

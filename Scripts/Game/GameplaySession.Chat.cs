@@ -184,6 +184,7 @@ public partial class GameplaySession
                     if (_toldBy=="") { Info("Nobody has sent you a tell yet."); break; }
                     arg=arg.Length==0 ? "" : _toldBy+" "+arg; Social(ChatKind.Tell); break;
                 case "/autorun": if(_world.Player is {} runner) { runner.Autorun=!runner.Autorun; StopFollowing(); } break;
+                case "/pvp": TellKillingRules(); break;
                 case "/surrender": if(Combat.Foe==null) Info("You are not in a duel."); else YieldDuel(); break;
                 case "/guild": case "/guildcreate": case "/guildinvite": case "/guildremove": case "/guildleave": case "/guildpromote":
                 case "/guilddemote": case "/guildleader": case "/guildmotd": case "/guilddelete": case "/guildstatus":
