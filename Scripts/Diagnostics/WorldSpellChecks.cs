@@ -51,6 +51,10 @@ internal static class WorldSpellChecks
         me.DebugUnkillable = true;
         await Wait(.5);
 
+        // Death would take someone without a bind point to their home, in another zone.
+        await Cast("cleric_bind_affinity");
+        if (game.Combat.SafePoint?.Invoke() != null) Check(game.QuestRecord.Bind != null, "the character is bound here");
+
         // ----- turning
         await Cast("wizard_true_north");
         Check(Mathf.Abs(Mathf.AngleDifference(player.FacingYaw, GameplaySession.YawOf(0f))) < .01f, "True North turns the caster north");
@@ -75,19 +79,23 @@ internal static class WorldSpellChecks
         game.SelectTarget(skeleton);
         bool looks = await Cast("wizard_bind_sight");
         await Wait(.2);
-        Check(looks && game.SightForTest.Through == skeleton && Flat(world.CameraRig.Target, new(skeleton.WorldX, 0, skeleton.WorldZ)) < 1f, $"Bind Sight puts the camera at the target ({Last()})");
+        Vector3 lens = world.CameraRig.Camera.GlobalPosition, ahead = -world.CameraRig.Camera.GlobalBasis.Z;
+        Check(looks && game.SightForTest.Through == skeleton && Flat(lens, new(skeleton.WorldX, 0, skeleton.WorldZ)) < .5f && lens.Y > skeleton.WorldY, $"Bind Sight looks from the head of the target ({Last()})");
+        Check(Mathf.Abs(Mathf.AngleDifference(MathF.Atan2(ahead.X, ahead.Z), skeleton.Yaw)) < .1f && game.Actors.BodyOf(skeleton.Id)?.IsVisibleInTree() != true, "the way it faces, without its body in the view");
         await capture("bind-sight");
         Vector3 stood = player.GlobalPosition;
         player.TeleportTo(stood + new Vector3(2f, 0f, 0f));
         await Wait(.3);
         game.TickForTest(.2f, 2);
-        Check(game.SightForTest.Through == null && !me.SharesSight, "and a step ends it");
+        Check(game.SightForTest.Through == null && !me.SharesSight && game.Actors.SeenThrough == null, "and a step ends it");
         await Cast("wizard_eye_of_zomm");
         await Wait(.2);
         var eye = game.SightForTest;
-        game.MoveEye(Vector3.Up * 6f);
+        // Up, and where a ceiling is in the way, whichever way is open.
+        foreach (var way2 in new[] { Vector3.Up, Vector3.Right, Vector3.Left, Vector3.Forward, Vector3.Back })
+            if (game.SightForTest.At.DistanceTo(eye.At) < 2f) game.MoveEye(way2 * 6f);
         await Wait(.2);
-        Check(eye.Flies && world.CameraRig.Camera.GlobalPosition.DistanceTo(eye.At + Vector3.Up * 6f) < .5f && me.SharesSight, "Eye of Zomm flies on its own");
+        Check(eye.Flies && world.CameraRig.Camera.GlobalPosition.DistanceTo(game.SightForTest.At) < .5f && game.SightForTest.At.DistanceTo(eye.At) >= 2f && me.SharesSight, "Eye of Zomm flies on its own");
         await capture("eye-of-zomm");
         for (int i = 0; i < 40; i++) game.TickForTest(1, 10);
         Check(!game.SightForTest.Flies && world.CameraRig.Elsewhere == null, "and comes back after half a minute");
@@ -111,7 +119,7 @@ internal static class WorldSpellChecks
         await Until(() => me.IsAlive);
         me.DebugUnkillable = true;
         me.SetAllAbilities(true);
-        player.TeleportTo(fell + new Vector3(20f, 0f, 0f));
+        player.TeleportTo(Open(world, fell, 20f));
         await Wait(.3);
         await Cast("necromancer_lesser_summon_corpse");
         Check(Last().Contains("too powerful"), $"Lesser Summon Corpse ends at level 35 ({Last()})");
@@ -131,19 +139,22 @@ internal static class WorldSpellChecks
         game.TickForTest(1, 10);
         var (friend, _) = game.TestPlayers.First();
         Vector3 off = player.GlobalPosition;
-        player.TeleportTo(off + new Vector3(-40f, 0f, 0f));
-        DropTo(world);
+        player.TeleportTo(Open(world, off, 40f));
+        float apart = Flat(player.GlobalPosition, new(friend.WorldX, 0, friend.WorldZ));
         await Wait(.3);
         game.TickForTest(.2f, 2);
         game.SelectTarget(friend);
         await Cast("magician_call_of_the_hero");
-        Check(Flat(new(friend.WorldX, 0, friend.WorldZ), player.GlobalPosition) < 6f, $"Call of the Hero brings a member from 40 m away to {Flat(new(friend.WorldX, 0, friend.WorldZ), player.GlobalPosition):0.0} m ({Last()})");
+        Check(Flat(new(friend.WorldX, 0, friend.WorldZ), player.GlobalPosition) < 6f, $"Call of the Hero brings a member from {apart:0} m away to {Flat(new(friend.WorldX, 0, friend.WorldZ), player.GlobalPosition):0.0} m ({Last()})");
+        for (int i = 0; i < 8; i++) game.TickForTest(1, 10);
+        Check(Flat(new(friend.WorldX, 0, friend.WorldZ), player.GlobalPosition) < 10f, "who then stays there");
         Check(!await Cast("wizard_translocate") && Last().Contains("test player"), "a test player cannot be sent away");
         if (game.Combat.SafePoint?.Invoke() is { } safe && world.Landing(safe) is { } spot)
         {
             await Cast("druid_lesser_succor");
+            for (int i = 0; i < 5; i++) { game.TickForTest(1, 10); await Wait(.1); }
             Check(await Until(() => Flat(player.GlobalPosition, spot.At) < 3f), $"Lesser Succor takes the player to the safe place of the zone, now {Flat(player.GlobalPosition, spot.At):0.0} m away");
-            Check(Flat(new(friend.WorldX, 0, friend.WorldZ), spot.At) < 15f, "and the group with them");
+            Check(Flat(new(friend.WorldX, 0, friend.WorldZ), spot.At) < 15f, $"and the group with them, who stay there ({Flat(new(friend.WorldX, 0, friend.WorldZ), spot.At):0.0} m)");
             Check(world.ClosestFloor(spot.At.X, spot.At.Z, spot.At.Y, 3f, float.NaN) is var floor && !float.IsNaN(floor), "which has a floor");
             await capture("succor");
         }
@@ -154,10 +165,17 @@ internal static class WorldSpellChecks
         return failures == 0;
     }
 
-    private static void DropTo(WorldSession world)
+    /// <summary>Ground at about the same height, as far away as wanted, or less far in narrow places.</summary>
+    private static Vector3 Open(WorldSession world, Vector3 from, float away)
     {
-        Vector3 at = world.Player!.GlobalPosition;
-        world.Player.TeleportTo(at with { Y = world.ClosestFloor(at.X, at.Z, at.Y, 1e5f, at.Y) + .05f });
+        for (; away > 2f; away *= .8f)
+            for (int i = 0; i < 16; i++)
+            {
+                Vector3 at = from + Vector3.Left.Rotated(Vector3.Up, i * Mathf.Tau / 16f) * away;
+                float floor = world.ClosestFloor(at.X, at.Z, from.Y, 4f, float.NaN);
+                if (!float.IsNaN(floor)) return at with { Y = floor + .05f };
+            }
+        return from;
     }
 
     /// <summary>The same between two players. The second one only sends and hears messages.</summary>
