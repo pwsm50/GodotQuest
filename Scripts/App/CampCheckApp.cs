@@ -2024,7 +2024,7 @@ public abstract partial class CampCheckApp : Node3D
         return world == _session && !_changingZone;
     }
 
-    private async Task ChangeZoneAsync(string to, string name, CharacterDraft? next = null, SpellDestination? arrival = null, bool toHome = false)
+    private async Task ChangeZoneAsync(string to, string name, CharacterDraft? next = null, SpellDestination? arrival = null, bool toHome = false, bool again = false)
     {
         if (_changingZone || _session == null || _opts == null) return;
         _changingZone = true;
@@ -2054,7 +2054,7 @@ public abstract partial class CampCheckApp : Node3D
         try
         {
             GD.Print($"EverQuest: zone travel -> {to}");
-            _loading = new LoadingScreen($"TRAVELLING TO {name.ToUpperInvariant()}");
+            _loading = new LoadingScreen(again ? "CONNECTED AGAIN" : $"TRAVELLING TO {name.ToUpperInvariant()}");
             AddChild(_loading);
             _session.DisposeWorld();
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
@@ -2068,7 +2068,7 @@ public abstract partial class CampCheckApp : Node3D
                 snapshot.ApplyDebugDraft(next);
                 snapshot.Location = [position.X, position.Y, position.Z, yaw];
             }
-            snapshot?.Restore(_session, travel: next == null);
+            snapshot?.Restore(_session, travel: next == null && !again);
             if (arrival != null && _session.Gameplay?.Arrive(arrival) == false)
                 GD.Print($"EverQuest: no map to place the arrival in {to}; using the zone's middle.");
             if (_save != null)
@@ -2100,7 +2100,7 @@ public abstract partial class CampCheckApp : Node3D
     {
         LeaveLostServer();
         // Between two zones the old one stands still. The new one starts once it is complete.
-        if (!_still) _session?.Process(delta);
+        if (!_still && _reconnect == null) _session?.Process(delta);
         ForgetOldDestination();
         if (_save != null && !_changingZone && !Entering && (_saveTimer += delta) >= (_worldChanged ? 1 : 15))
         {

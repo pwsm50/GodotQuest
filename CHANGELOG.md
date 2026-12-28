@@ -1,5 +1,14 @@
 # EverQuest changelog
 
+## Unreleased — Reconnecting, bans and several raids
+
+- When the connection to a server breaks off, the game finds its way back by itself. You are where you were, and your group and raid have waited.
+- The server list shows how many are playing, or that a server is offline.
+- The host can ban players (`ban`, `unban`, `bans`).
+- Several raids can run on one server at the same time.
+- Server and players have to update together.
+- See [online play](docs/reference/online.md#when-the-connection-breaks-off).
+
 ## Unreleased — The layout holds on every screen
 
 - Windows keep their places at the edges and to each other when the game moves to another screen.
