@@ -5,6 +5,11 @@
 - The + on a chat window offers Combat, Talk, Group and raid, Loot and quests, System or an empty window. The new one opens in a free spot and takes those lines out of the window you clicked. Closing it gives them back.
 - `/newchat Combat` does the same, with any of these names.
 
+## Unreleased — Level in the target window
+
+- The target window shows the level of your target, in the color of how hard it is for you: green, light blue, blue, white, yellow or red.
+- On a server, a creature whose level a quest changes now has the new level in every player's game.
+
 ## Unreleased — Aviaks run again
 
 - Aviaks no longer jump on the spot, arms in the air, while they move slowly. Their model has no walk, so they now run slower.

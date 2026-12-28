@@ -182,6 +182,8 @@ public partial class GameplaySession
         }
     }
 
+    internal void ReceiveForTest(CreatureState state) => Receive(state);
+
     private void Receive(CreatureState state)
     {
         var npc = Content.FindNpc(state.Id);
@@ -214,6 +216,13 @@ public partial class GameplaySession
         {
             if (npc.IsAlive) Content.Vanish(npc);
             return;
+        }
+        // A quest on the server can change the level of a creature that is already there.
+        if (state.Pet == "" && Math.Max(1, npc.Def.Level) != state.Level)
+        {
+            npc.Def = npc.Def.Copy();
+            npc.Def.Level = state.Level;
+            if (_combatMobs.TryGetValue(npc.Id, out var changed)) (changed.Level, changed.Ac) = (state.Level, CombatEngine.MobMitigation(state.Level));
         }
         npc.IsAlive = true;
         npc.LootSeed = state.LootSeed;
