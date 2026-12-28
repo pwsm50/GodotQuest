@@ -95,8 +95,83 @@ internal static class CastEffectChecks
             return false;
         }, LongMob.CastSeconds * .8f);
         game.Combat.DismissPet();
+        await Reach(game, Check, Frame, picture);
         GD.Print($"CASTFX {failures} failures");
         return failures == 0;
+    }
+
+    private static AbilityDef Around(AbilityKind kind, float cast) => AbilityDatabase.All.Where(a => a.Kind == kind && a is { TargetType: AbilityTarget.PBAE, Spell: not null } && a.CastTimeSeconds <= cast && a.Level <= 60)
+        .OrderByDescending(a => a.Spell!.AreaMeters).ThenBy(a => a.Id, StringComparer.Ordinal).First();
+
+    /// <summary>Whatever strikes around its caster shows how far it reaches, once for each time it does.</summary>
+    private static async Task Reach(GameplaySession game, Action<bool, string> Check, Func<Task> Frame, Func<string, double, Task> picture)
+    {
+        var pulses = game.Feedback.Pulses;
+        async Task Calm() { while (pulses.Running.Any()) await Frame(); }
+        async Task<bool> Until(Func<bool> done, double seconds)
+        {
+            for (ulong start = Time.GetTicksMsec(); !done() && Time.GetTicksMsec() - start < seconds * 1000;) await Frame();
+            return done();
+        }
+        await Calm();
+        var player = game.Combat;
+        var spell = Around(AbilityKind.Spell, 6f);
+        game.Character.RestoreAll();
+        await Until(() => player.TryUseAbility(spell.Id), 15);
+        int before = pulses.Started;
+        await Until(() => pulses.Started > before, spell.CastTimeSeconds + 3);
+        var own = pulses.Running.FirstOrDefault(p => p.Caster == "" && p.Spell == spell.Id);
+        Check(pulses.Started == before + 1 && MathF.Abs(own.Meters - spell.Spell!.AreaMeters) < .01f && !own.Quiet && own.At.DistanceTo(new Vector3(player.PlayerX, player.PlayerY, player.PlayerZ)) < 1f,
+            $"{spell.Name} shows its reach of {spell.Spell!.AreaMeters:0.0} m around the player when it lands, {pulses.GroundMs:0.00} ms to find the ground");
+        Check(pulses.GroundForTest.Select((g, i) => MathF.Abs(g.Length() - own.Meters * (i % 8 + 1) / 8f)).Max() < .05f, "its rings are as far away in a straight line as the spell reaches, on any slope");
+        for (int i = 1; i <= 5; i++)
+        {
+            await Until(() => pulses.AgeForTest >= i * .17f, 3);
+            await picture("reach-" + i, 0);
+        }
+        await Calm();
+        Check(pulses.Started == before + 1, "it is gone after that, and came once");
+
+        // A song shows it again and again, but faintly.
+        var song = Around(AbilityKind.Song, 9f);
+        before = pulses.Started;
+        await Until(() => player.TryUseAbility(song.Id), 15);
+        bool loud = await Until(() => pulses.Running.Any(p => p.Spell == song.Id && !p.Quiet), 8), quiet = await Until(() => pulses.Running.Any(p => p.Spell == song.Id && p.Quiet), 12);
+        await picture("reach-song", .3);
+        Check(loud && quiet, $"{song.Name} shows it when it begins, and faintly while it goes on");
+        player.StopSong();
+        await Calm();
+
+        var plain = AbilityDatabase.All.First(a => a is { Kind: AbilityKind.Spell, TargetType: AbilityTarget.Self, Spell: not null, Destination: null, IsPetSummon: false } && a.CastTimeSeconds is > 0f and < 3f);
+        before = pulses.Started;
+        await Until(() => player.TryUseAbility(plain.Id), 15);
+        await Until(() => !player.IsCasting, 6);
+        Check(pulses.Started == before, $"{plain.Name}, which does not strike around, shows none");
+
+        var npc = game.Content.Npcs.Where(n => n.IsAlive && game.MobOf(n) is { Casting: null, Aggroed: false }).MinBy(n => n.WorldPosition.DistanceSquared(game))!;
+        var blast = MobClassDatabase.Spells.Where(s => s is { IsAroundCaster: true, IsBeneficial: false, DurationFormula: 0 } && s.AreaMeters is > 8f and < 20f).OrderBy(s => s.Id).First();
+        player.MobCastNow(game.MobOf(npc)!, blast);
+        Check(pulses.Running.Any(p => p.Caster == npc.Id && MathF.Abs(p.Meters - blast.AreaMeters) < .01f) || npc.WorldPosition.DistanceSquared(game) > 10000f, $"a creature's {blast.Name} shows {blast.AreaMeters:0.0} m around it");
+        game.Character.RestoreAll();
+
+        game.ChatInput("/bot 1 wizard");
+        await Until(() => game.TestPlayers.Any(), 3);
+        var (actor, state) = game.TestPlayers.Single();
+        var bot = game.EngineOf(state)!;
+        state.SetLevel(60);
+        state.SetAllAbilities(true);
+        state.RestoreAll();
+        bot.CancelCast();
+        for (int i = 0; i < 900 && !pulses.Running.Any(p => p.Caster == actor.Id); i++) { bot.TryUseAbility(spell.Id); await Frame(); }
+        Check(pulses.Running.Any(p => p.Caster == actor.Id && p.Spell == spell.Id), "a test player's spell shows it around them");
+        game.ChatInput("/bot clear");
+        await Calm();
+
+        for (int i = 0; i < 40; i++) pulses.Show("somebody" + i, "x", Colors.White, own.At, 10f, false);
+        int crowd = pulses.Running.Count();
+        pulses.Show("", "y", Colors.White, own.At, 10f, false);
+        Check(crowd <= 12 && pulses.Running.Any(p => p.Caster == ""), $"of 40 at once {crowd} show, and the player's always does");
+        await Calm();
     }
 
     private static float DistanceSquared(this System.Numerics.Vector3 at, GameplaySession game) => System.Numerics.Vector3.DistanceSquared(at, new(game.Combat.PlayerX, game.Combat.PlayerY, game.Combat.PlayerZ));
@@ -136,6 +211,20 @@ internal static class CastEffectChecks
         await Until(() => Streams(game, peer), "the effects of an item's spell", 3);
         Move("");
 
+        // The friend's spell strikes around them.
+        var pulses = game.Feedback.Pulses;
+        var around = Around(AbilityKind.Spell, 6f);
+        void Strikes(string id, float meters) => friend.Tell(Msg.Reach, w => { w.Write(id); w.Write(meters); w.Write(false); });
+        Strikes(around.Id, around.Spell!.AreaMeters);
+        await Until(() => pulses.Running.Any(p => p.Caster == peer && p.Spell == around.Id && MathF.Abs(p.Meters - around.Spell.AreaMeters) < .01f), "the reach of the friend's spell", 3);
+        Check(pulses.Running.First(p => p.Caster == peer).At.DistanceTo(here) < 2f, "it is around the friend");
+        await Picture("casts-reach", 0);
+        await Until(() => !pulses.Running.Any(), "its end", 5);
+        Strikes("no_such_spell", 5f);
+        Strikes(around.Id, 5000f);
+        await Until(() => pulses.Running.Any(), "an absurd reach", 3);
+        Check(pulses.Running.Single().Meters <= Wire.MaxReach, "an unknown spell shows nothing, and an absurd reach is cut");
+
         // The friend's pet casts.
         friend.Tell(Msg.Pet, w => { w.Write((byte)0); new PetLook("Skeleton", "ske", 0, 12, 70, 5, false, 0).Write(w); });
         await Until(() => game.OtherPets.Any(), "the friend's pet", 5);
@@ -162,6 +251,18 @@ internal static class CastEffectChecks
         var during = told.Where(t => t.Spell == spell.Id).ToList();
         Check(during.Count > 2 && during[^1].At - during[0].At > spell.CastTimeSeconds * .6, $"the friend hears of the player's spell {during.Count} times, over {(during.Count > 0 ? during[^1].At - during[0].At : 0):0.0} of {spell.CastTimeSeconds} s, and of its end");
 
+        // The friend hears of the player's spell that strikes around them.
+        var reached = new List<(string Spell, float Meters)>();
+        void Hears(ushort _, string id, float meters, bool __) => reached.Add((id, meters));
+        friend.Reached += Hears;
+        game.Character.SetAllAbilities(true);
+        game.Character.RestoreAll();
+        for (int i = 0; i < 40 && !game.Combat.IsCasting; i++) { game.Combat.TryUseAbility(around.Id); await Wait(.2); }
+        await Until(() => reached.Count > 0, "word of the player's reach", 12);
+        friend.Reached -= Hears;
+        game.Character.SetAllAbilities(false);
+        Check(reached is [var heard] && heard.Spell == around.Id && MathF.Abs(heard.Meters - around.Spell.AreaMeters) < .01f, $"the friend hears once that {around.Name} reaches {around.Spell.AreaMeters:0.0} m");
+
         // A creature that the friend fights casts. Their game says when it begins and ends.
         var npc = game.Content.Npcs.Where(n => n.IsAlive && n.Number != 0 && n.Def.IsAttackable && game.MobOf(n) is { AttacksOnSight: false, Aggroed: false }).MinBy(n => n.WorldPosition.DistanceSquared(game))!;
         here = new Vector3(npc.WorldX + 2, npc.WorldY, npc.WorldZ);
@@ -176,6 +277,9 @@ internal static class CastEffectChecks
         seen = await Look(npc.Id, LongMob.CastSeconds - 1, () => { here = new Vector3(npc.WorldX + 2, npc.WorldY, npc.WorldZ); Move(""); });
         Phase(CastPhase.Broken);
         await Until(() => !Streams(game, npc.Id), "the end of its effects", 2);
+        var blast = MobClassDatabase.Spells.Where(s => s is { IsAroundCaster: true, IsBeneficial: false } && s.AreaMeters is > 8f and < 20f).OrderBy(s => s.Id).First();
+        friend.Tell(Msg.CastPhase, w => { w.Write(npc.Number); w.Write(blast.Id); w.Write((byte)CastPhase.Done); });
+        await Until(() => pulses.Running.Any(p => p.Caster == npc.Id), "the reach of the creature's blast at the friend", 3);
         Check(seen.Shown == seen.Of, $"a creature that fights somebody else shows its spell the whole time, {seen.Shown} of {seen.Of} looks, and stops when interrupted");
         friend.Tell(Msg.Forget, w => { w.Write(npc.Number); w.Write(false); });
     }

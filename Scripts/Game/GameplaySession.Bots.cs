@@ -211,6 +211,10 @@ public partial class GameplaySession
             if(mob==null && !cast && spell.TargetType==AbilityTarget.SingleAlly && engine.CastAlly!=null) return;
             Feedback.Play(spell,mob??Stand(bot),cast);
         };
+        engine.AreaStruck+=(ability,meters,again)=>{
+            Feedback.ShowReach(actor.Id,ability,At(actor),meters,again);
+            if(bot.Id!=0) TellReach(bot.Id,ability,meters,again);
+        };
         engine.AllyReached+=ShowAlly;
         engine.AbilityCast+=ability=>{
             if(ability.IsAttack || ability.IsShot) Play(bot,ability.IsShot?AvatarAnimState.Ranged:AvatarAnimState.Attack);

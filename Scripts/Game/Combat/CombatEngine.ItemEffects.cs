@@ -237,6 +237,7 @@ public sealed partial class CombatEngine
             return;
         }
         if (!spell.IsAroundCaster && target == null) return;
+        if (spell.IsAroundCaster) AreaStruck?.Invoke(spell.Look, spell.AreaMeters, false);
         var (x, y, z) = spell.IsAroundCaster ? (_playerX, _playerY, _playerZ) : (target!.X, target.Y, target.Z);
         foreach (CombatMob mob in _mobs.Where(m => m.IsAlive && m.IsAttackable && !m.IsCharmed && m.DistanceTo(x, y, z) <= spell.AreaMeters + m.BodyRadius).ToList())
         {
