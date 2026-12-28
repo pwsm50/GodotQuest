@@ -346,7 +346,7 @@ public partial class SpellBookUI : CanvasLayer
         if (a.ManaPerTick != 0) effects.Add($"Mana per tick {a.ManaPerTick:+0;-0}");
         if (a.HastePct != 0) effects.Add($"Haste +{a.HastePct}%");
         if (a.SlowPct != 0) effects.Add($"Slow {a.SlowPct}%");
-        var effect = Txt(t, a.Description + "\n" + string.Join("   ·   ", effects), 36, y + 83, 680, 116, 26, Green, bold: true, wrap: true);
+        var effect = Txt(t, a.Description + "\n" + string.Join("   ·   ", effects) + (SpellReagents.Line(a) is { } reagents ? "\n" + reagents + "." : ""), 36, y + 83, 680, 116, 26, Green, bold: true, wrap: true);
         y += 110 + Math.Max(116, (int)effect.GetMinimumSize().Y);
         Rule(t, 36, y, 684);
         Section(t, "Additional properties", 36, y + 20, 684);

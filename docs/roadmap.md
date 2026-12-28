@@ -61,7 +61,6 @@ Do not "fix" these.
 | **Pet orders.** Attack, back off, follow, guard, sit, get lost, report health, and handing pets weapons. The engine has attack and follow, but nothing in the interface calls them. | in progress | M | Classic | Pet body |
 | **Charm.** A charmed creature stands still instead of fighting for you. | in progress | M | Classic | Pet body and orders |
 | **Learning spells from scrolls.** Levels 1 to 20 are learned for free, and scrolls cannot be scribed. | stand-in | M | Classic | None |
-| **Reagents.** Spells do not use up their components. | missing | S | Classic | Reagents on merchants |
 | **Spells for pets.** Summon Companion, Tiny Companion, Sight Graft, Rage of Zomm and others wait for pets with a body. Familiars give their effects without the creature. See [class spells](reference/class-spells.md#not-in-the-game). | in progress | S | Classic, Kunark on | Pets with a body |
 | **Buff limit.** Any number can be active. EverQuest allowed 15. | missing | S | Classic | Paul's taste |
 | **Specialization** of casting skills. | missing | S | Classic | Skill training |
@@ -94,7 +93,7 @@ Do not "fix" these.
 | --- | --- | --- | --- | --- |
 | **Merchants that keep what you sell** and run out of limited goods. | missing | S | Classic | None |
 | **Books and notes** cannot be read. | missing | S | Classic | The texts |
-| **Bane damage and focus effects** of range, reagents and resistance do nothing. | missing | S | Velious on | None |
+| **Bane damage and focus effects** of range and resistance do nothing. | missing | S | Velious on | None |
 | **Items on hotbars, and 128 items whose spell is missing.** See [item catalog](reference/item-catalog.md#known-gaps). | partial | M | Classic | Matching spells |
 
 ## 6. Quests, epics and raids
@@ -158,7 +157,7 @@ Made on 2026-12-27.
 Being built now: pets and charm, pathfinding and sailing ships. What nobody has started follows in the order Claude proposes. Paul has not ranked it.
 
 1. **Play it.** A first evening on two computers, then zones, raids, quests, crafting and epics on screen. Fix what breaks.
-2. **Skills and spells to learn.** Skills that start low and rise, training with guild masters, specialization, scribing scrolls, reagents.
+2. **Skills and spells to learn.** Skills that start low and rise, training with guild masters, specialization, scribing scrolls.
 3. **Items with rules.** Items on hotbars, merchants that keep goods, books.
 4. **Living creatures.** Healing after a fight, bard songs, gating and invisibility, riding lifts, scripted battles with everyone taking part.
 5. **Everyday comfort.** The remaining commands, button sounds, server status and reconnecting.
