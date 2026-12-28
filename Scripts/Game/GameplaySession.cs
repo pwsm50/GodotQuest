@@ -1510,7 +1510,7 @@ public partial class GameplaySession : Node
         if (Settings == null || _world == null) return;
         _world.CameraRig.RecenterOnForward = Settings.RecenterOnForward;
         _world.CameraRig.SetFirstPerson(Settings.FirstPerson);
-        _world.Sun.ShadowEnabled = Settings.Shadows;
+        WorldEffects.Shade(_world.Sun, Settings.SunShadows);
         Camera3D cam = _world.CameraRig.Camera;
         cam.Far = Settings.ViewDistanceMeters;
         _world.Sky.Brightness = Settings.BrightnessPercent;
@@ -1562,7 +1562,7 @@ public partial class GameplaySession : Node
         sb.AppendLine($"Window size: {DisplayServer.WindowGetSize()}  Screen: {DisplayServer.ScreenGetSize()}  UI scale: {Settings.UiScalePercent}%");
         sb.AppendLine();
         sb.AppendLine("=== SETTINGS ===");
-        sb.AppendLine($"Fullscreen={Settings.Fullscreen} VSync={Settings.VSync} Shadows={Settings.Shadows} RenderScale={Settings.RenderScalePercent}%");
+        sb.AppendLine($"Fullscreen={Settings.Fullscreen} VSync={Settings.VSync} Shadows={Settings.SunShadows} Preset={GraphicsPreset.Of(Settings)?.Name ?? "Custom"} EdgeSmoothing={Settings.EdgeSmoothing} {Settings.Effects} RenderScale={Settings.RenderScalePercent}%");
         sb.AppendLine($"FOV={Settings.FovDegrees:0} ViewDistance={Settings.ViewDistanceMeters:0}m MaxFps={Settings.MaxFps} ShowFps={Settings.ShowFps} MasterVolume={Settings.MasterVolumePercent}%");
         sb.AppendLine($"RecenterOnForward={Settings.RecenterOnForward}");
         sb.AppendLine($"AnimationSpeedScale={Settings.AnimationSpeedScale:0.00} UI scale={Settings.UiScalePercent}%");

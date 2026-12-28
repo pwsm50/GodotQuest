@@ -1,0 +1,44 @@
+# Graphics settings and effects
+
+Escape, Settings, Graphics. All of it concerns only the picture of the player at this computer, also online. A server draws nothing.
+
+## Presets
+
+`GraphicsPreset.cs` holds the four mixes. A new player, and "Reset Graphics Defaults", get High. Once any part is changed by hand, no preset is lit and the row says "Your own mix".
+
+| | Low | Medium | High | Best |
+|---|---|---|---|---|
+| Render Scale | 75% | 100% | 100% | 100% |
+| View Distance | 900 m | 1400 m | 1800 m | 1800 m |
+| Textures | Classic smooth | Redrawn | Redrawn | Redrawn |
+| Edge Smoothing | Fast (FXAA) | Fast | Fine (SMAA) | Finest (4x MSAA and SMAA) |
+| Sun Shadows | Off | Near, 110 m | Far, 200 m | Finest, 320 m |
+| Light Shadows | Off | 2 | 4 | 8 |
+| Bloom, Sun Rays | Off | 50% | 50% | 50% |
+| Rich Colors | | yes | yes | yes |
+| Contact Shading, Water Reflections | | | yes | yes |
+| Bounced Light, Light in the Air | | | | yes |
+
+Fullscreen, V-Sync, field of view, brightness, interface size and frame cap are matters of taste or of the screen, so no preset touches them.
+
+## Effects
+
+`WorldEffects` is what the player chose. `ZoneSky.Effects.cs` applies it to the zone on screen, also behind character select. The moods of the zones stay as they are: the effects only add to them.
+
+- **Bloom:** Godot's glow, from a brightness of 1.5 on. Sand and snow at noon stay below that; fires, the sun and glints are above.
+- **Sun Rays** (`sun_rays.gdshader`): each pixel looks along the way to the sun on the screen and gathers the open sky it finds. Clouds before the sun dim them, by the same function that draws the clouds (`clouds.gdshaderinc`). The moon has faint ones. Zones with a closed sky show no sun, so they have none, and there are none under water. With the sun behind the camera nothing is drawn.
+- **Contact Shading:** Godot's SSAO. **Bounced Light:** SSIL.
+- **Light in the Air:** Godot's volumetric fog, so thin that it hides nothing. Fires glow in it, and the sun throws shafts where something shades it.
+- **Water Reflections:** the water shader follows the mirrored ray through the picture. It mirrors only what is on the screen; elsewhere the sky shows as before. Not on waterfalls, lava or slime. The global shader value `water_mirror` turns it off.
+- **Rich Colors:** saturation 1.12, contrast 1.04.
+
+## Rules for new code
+
+- A new effect gets a field in `WorldEffects`, a control in `EscapeMenuUI.Graphics.cs`, a line in load and save of `GameSettings`, and a place in the presets.
+- Settings are saved only where they differ from High, so a better default reaches everybody who chose nothing.
+- The benchmark and checks without settings draw the plain picture, so they compare with older ones.
+- Set shadows of the sun through `WorldEffects.Shade`.
+
+## Check
+
+`CAMP_CHECK_FEEL_ONLY=graphics` with `--self-test --zone` checks presets, saving and switches. With a display it takes views toward the sun, over open land, of a fire at night and of a shore, with each preset. `CAMP_CHECK_GRAPHICS=effects` takes them with each effect alone, `=timing` measures presets and effects (with `CAMP_CHECK_OFFSCREEN=full` and `--disable-vsync`). `CAMP_CHECK_GRAPHICS_VIEWS=sun,fire` and `CAMP_CHECK_GRAPHICS_ONLY=High,Best` pick some. Without EverQuest files, `CAMP_CHECK_GRAPHICS_STAGE=1` puts up trees and a pond.

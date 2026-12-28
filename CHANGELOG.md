@@ -1,5 +1,11 @@
 # EverQuest changelog
 
+## Unreleased — A better looking world, with graphics presets
+
+- Bloom, sun rays, contact shading, bounced light, light in the air around fires, water that mirrors the shore, richer colors, smoother edges and farther sun shadows. Each can be turned off in Escape, Settings, Graphics.
+- Presets there: Low, Medium, High and Best. You start with High. What you change by hand stays as your own mix.
+- See [graphics](docs/reference/graphics.md).
+
 ## Unreleased — No more frozen others after a stall
 
 - When a player's game stood still for a moment on a server, for example while a zone loaded, the server took the connection for a slow one. For a while it then sent that player no movement of creatures or other players. It no longer does.
