@@ -39,6 +39,16 @@ public sealed partial class CombatEngine
     private static bool NeedsEnemy(AbilityDef ability, CombatMob? target)
         => ability.TargetType == AbilityTarget.SingleEnemy && !(ability.Spell is { IsBeneficial: true } spell && spell.Has(27) && target is not { IsAlive: true });
 
+    /// <summary>
+    /// Whether a lasting spell is too strong for a friend of this level. It concerns spells learned after level 50, and only when
+    /// they are cast on the friend alone: songs and spells for a whole group take hold of everyone.
+    /// </summary>
+    internal static bool Overpowers(AbilityDef ability, int level)
+        => ability is { Kind: AbilityKind.Spell, TargetType: AbilityTarget.SingleAlly, Spell: { IsBeneficial: true, DurationFormula: not 0 } spell }
+           && ClassSpells.Get(spell.Id)?.Level is > FreeForAll and var needed && level < needed && level < needed / 2 + 15;
+
+    private const int FreeForAll = 50;
+
     /// <summary>What keeps a class spell from being cast at all, or null.</summary>
     private string? WhyNoSpell(AbilityDef ability, CombatMob? target)
     {

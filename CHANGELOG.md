@@ -6,6 +6,10 @@
 - A blow on its way ends with the attack. Before, it could land on a creature you had already left.
 - Area spells from items no longer go through walls.
 
+## Unreleased — Strong buffs need a level
+
+- Buffs learned after level 50 only take hold of friends who are high enough, such as level 45 for Aegolism. Group buffs still reach everyone. See [class spells](docs/reference/class-spells.md#rules).
+
 ## Unreleased — Volumes, brightness, chat text size, target keys and a help window
 
 - Music and combat have their own volumes under Escape, Settings, Audio. Music starts as loud as Environment was.
