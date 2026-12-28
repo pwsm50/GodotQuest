@@ -11,7 +11,7 @@ namespace CampCheck.Diagnostics;
 /// <summary>
 /// Doors, levers and lifts. CAMP_CHECK_DOORS_ONLY=1 checks the data without a world, models also looks for
 /// the door models of every extracted zone, any zone code also uses every door
-/// of that zone, and a zone code with a number such as gfaydark:69 only rides that lift.
+/// of that zone, a zone code with a number such as gfaydark:69 only rides that lift, and gfaydark:spots measures the lifts for LiftSpots.json. gfaydark:riders lets a creature ride them after the player.
 /// A zone needs its door models, so it needs an EverQuest installation.
 /// </summary>
 internal static class DoorChecks
@@ -62,7 +62,7 @@ internal static class DoorChecks
         return _failures == 0;
     }
 
-    internal static async Task<bool> RunZone(GameplaySession game, WorldSession world, Func<string, Task> capture, int only = 0)
+    internal static async Task<bool> RunZone(GameplaySession game, WorldSession world, Func<string, Task> capture, int only = 0, bool spots = false, bool riders = false)
     {
         _failures = 0;
         if (game.Doors is not { } doors || world.Player is not { } player) { Check(false, "the zone has no doors"); return false; }
@@ -82,6 +82,8 @@ internal static class DoorChecks
         }
         bool Hits(Vector3 from, Vector3 to, uint mask) => space.IntersectRay(PhysicsRayQueryParameters3D.Create(from, to, mask)).Count != 0;
 
+        if (riders) return await LiftChecks.RunPrivate(game, world, Tick);
+        if (spots) { await Spots(); return _failures == 0; }
         if (only == 0) await EveryDoor();
         await Lifts();
         GD.Print($"DOORS {world.ZoneCode}: {_failures} failures");
@@ -171,7 +173,7 @@ internal static class DoorChecks
                     float moved = player.GlobalPosition.Y - from;
                     Check(standing && used && doors.Rides(lift) && MathF.Abs(moved - (up ? travel : -travel)) < .15f && worst < .4f,
                         $"{name} carries the player {moved:0.0} m {(up ? "up" : "down")}, never more than {worst * 100f:0} cm off its floor");
-                    Vector3 off = Exit(lift);
+                    Vector3 off = Exit(player.GlobalPosition);
                     Check(off != Vector3.Zero, $"{name} meets a floor to step onto {(up ? "at the top" : "at the bottom")}");
                     await capture($"lift_{world.ZoneCode}_{lift.Def.Id}_{(up ? "top" : "bottom")}");
                     if (off == Vector3.Zero) continue;
@@ -206,6 +208,34 @@ internal static class DoorChecks
             }
         }
 
+        // Where creatures stand on each lift and step off it, for LiftSpots.json. In EverQuest's coordinates.
+        async Task Spots()
+        {
+            var mapper = EqZoneMapper.TryLoad(world.AssetsRoot, world.ZoneCode, world.Meta.UnitScale)!;
+            player.TeleportTo(player.GlobalPosition + Vector3.Up * 400f);
+            string Eq(Vector3 at) { Vector3 e = mapper.ToEq(at); return FormattableString.Invariant($"[{e.X:0.0},{e.Y:0.0},{e.Z:0.0}]"); }
+            foreach (var lift in doors.All.Where(d => d.Def.Kind == DoorKind.Lift))
+            {
+                Vector3 near = (doors.All.FirstOrDefault(d => d.Def.Trigger == lift.Def.Id) ?? lift).Bounds.GetCenter();
+                var ends = new List<(Vector3 Deck, Vector3 Beside)>();
+                for (int i = 0; i < 2; i++)
+                {
+                    if (Standing(lift, near) is not { } deck) { Check(false, $"{lift.Def.Id} has nowhere to stand"); break; }
+                    ends.Add((deck, Exit(deck)));
+                    if (i == 1) break;
+                    // Some move only by their levers.
+                    doors.Force(lift.Def.Id, !lift.Open);
+                    await Tick(lift.Seconds + .5f);
+                }
+                if (ends.Count < 2) continue;
+                ends.Sort((a, b) => a.Deck.Y.CompareTo(b.Deck.Y));
+                float rise = ends[1].Deck.Y - ends[0].Deck.Y;
+                Check(MathF.Abs(rise - lift.Def.Travel * .3048f) < .2f, $"lift {lift.Def.Id} rose {rise:0.0} m");
+                Check(ends.All(e => e.Beside != Vector3.Zero) && Flat(ends[0].Deck - ends[1].Deck) < .6f, $"lift {lift.Def.Id} has a floor beside it at both ends");
+                GD.Print($"SPOT {{\"zone\":\"{world.ZoneCode}\",\"id\":{lift.Def.Id},\"deck\":{Eq(ends[0].Deck)},\"low\":{Eq(ends[0].Beside)},\"top\":{Eq(ends[1].Deck)},\"high\":{Eq(ends[1].Beside)}}}");
+            }
+        }
+
         static float Flat(Vector3 v) => new Vector2(v.X, v.Z).Length();
 
         // The middle of the widest place on the lift with room for the player.
@@ -224,9 +254,8 @@ internal static class DoorChecks
         }
 
         // The closest floor of the zone beside the lift at about its height.
-        Vector3 Exit(ZoneDoors.Placed lift)
+        Vector3 Exit(Vector3 here)
         {
-            Vector3 here = player.GlobalPosition;
             for (float far = 1.5f; far < 9f; far += .5f)
                 for (int k = 0; k < 48; k++)
                 {

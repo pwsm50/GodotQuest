@@ -4,16 +4,15 @@
 //
 // Writes Quests/ (the scripts, unchanged) and Scripts/Game/Quests/Data/. docs/reference/quests.md explains both.
 const fs = require('node:fs'), path = require('node:path');
-const readTables = require('./takp-dump.cjs'), MODELS = require('./eq-race-models.cjs');
+const readTables = require('./takp-dump.cjs'), creatures = require('./creature-rows.cjs');
 const [, , SOURCE, DUMP] = process.argv, ROOT = path.join(__dirname, '..');
 const SCRIPTS = path.join(ROOT, 'Quests'), DATA = path.join(ROOT, 'Scripts/Game/Quests/Data');
 const POPULATIONS = path.join(ROOT, 'Scripts/Game/Content/Populations');
-const { isBoss } = require('./zone-research.cjs'), research = require('./zone-research.cjs'), Mesh = require('../docs/research/zone-populations/tools/mesh.cjs');
+const research = require('./zone-research.cjs'), Mesh = require('../docs/research/zone-populations/tools/mesh.cjs');
 const ASSETS = process.env.CAMPCHECK_EQ_ASSETS || path.join(process.env.APPDATA || '', 'CampCheck', 'eq-assets');
 const RULES = JSON.parse(fs.readFileSync(path.join(__dirname, 'population-rules.json'), 'utf8'));
 // Planes of Power is expansion 4.
 const LAST_EXPANSION = 4;
-const FOLK = new Set(RULES.folk);
 const NOT_QUESTS = /^(Soulbinder|Magus|Priest of Discord)\b/;
 const SKIPPED = new Set(['check_all', 'convert', '.git']);
 const num = v => Math.round(v * 100) / 100;
@@ -39,35 +38,11 @@ fs.writeFileSync(path.join(SCRIPTS, '.gdignore'), '');
 
 // ---- what the scripts refer to
 const db = readTables(DUMP, ['npc_types', 'zone', 'grid', 'grid_entries', 'ground_spawns', 'starting_items', 'npc_faction', ...research.TABLES]), book = research(db);
-const npcs = new Map(db.npc_types.map(n => [n.id, n])), factions = new Set(db.npc_faction.map(f => f.id));
+const npcs = new Map(db.npc_types.map(n => [n.id, n])), creature = creatures(db), { plain } = creatures, missing = creature.missing;
 const zones = new Map(db.zone.map(z => [z.short_name, z])), codes = new Map(db.zone.map(z => [z.zoneidnumber, z.short_name]));
 const byZone = rows => { const m = new Map(); for (const r of rows) (m.get(r.zoneid) ?? m.set(r.zoneid, []).get(r.zoneid)).push(r); return m; };
 const grids = byZone(db.grid), entries = byZone(db.grid_entries);
-const plain = name => name.replace(/^#+/, '').replace(/_/g, ' ').trim();
 const fileName = name => name.replace(/ /g, '_').replace(/`/g, '-');
-const missing = new Set();
-
-function creature(id, city, expansion) {
-    const n = npcs.get(id), abilities = new Set((n.special_abilities ?? '').split('^').filter(a => a.split(',')[1] !== '0').map(a => Number(a.split(',')[0])));
-    const model = MODELS[n.race]?.[n.gender] ?? MODELS[n.race]?.[0];
-    if (!model) missing.add(n.race);
-    const folk = FOLK.has(n.race), safe = abilities.has(35) || abilities.has(24) && abilities.has(25) || [11, 60, 66, 67].includes(n.bodytype);
-    const row = {
-        n: plain(n.name), m: model ?? 'hum', k: safe ? 'Npc' : city && folk ? 'QuestNpc' : 'Mob', lv: n.level, sz: num(n.size || 6), hp: n.hp,
-        d: [n.mindmg, n.maxdmg, n.attack_delay], w: num(n.walkspeed ?? .4), r: n.aggroradius || 70,
-    };
-    if (n.maxlevel > n.level) row.lx = n.maxlevel;
-    if (n.texture > 0 && n.texture < 100) row.t = n.texture;
-    if (n.helmtexture > 0 && n.helmtexture < 100) row.h = n.helmtexture;
-    if (factions.has(n.npc_faction_id)) row.f = n.npc_faction_id;
-    if (row.k === 'Mob' && isBoss(n, expansion)) row.raid = true;
-    if (n.underwater || [24, 61, 74, 103, 105, 110, 116, 35].includes(n.race)) row.swim = true;
-    if (n.flymode > 0 && n.flymode !== 2) row.fly = true;
-    // Triggers and controllers have no body. They still run their scripts.
-    if (n.race === 127 || [65, 66, 67].includes(n.bodytype)) row.unseen = true;
-    return row;
-}
-
 // The research of the old zones knows the floor under every point. For the later ones the collision mesh does.
 const meshes = new Map();
 function floorOf(zone, at) {
@@ -145,6 +120,9 @@ for (const code of fs.readdirSync(SCRIPTS)) {
     const walks = new Set(points.map(p => p.grid).filter(Boolean));
     for (const m of text.matchAll(/(?:spawn2|unique_spawn)\(\s*[\w.]+\s*,\s*(\d+)/g)) walks.add(Number(m[1]));
     for (const m of text.matchAll(/(?:eq\.start|AssignWaypoints)\(\s*(\d+)/g)) walks.add(Number(m[1]));
+    // A script that works the number out, or keeps it in a table, may use any route of the zone.
+    const worksOut = [...text.matchAll(/(?:spawn2|unique_spawn)\(\s*[^,()]+,\s*([^,]+),|(?:eq\.start|AssignWaypoints)\(\s*([^)]+)\)/g)].some(m => !/^\s*\d+\s*$/.test(m[1] ?? m[2]));
+    if (worksOut) for (const g of grids.get(zone.zoneidnumber) ?? []) walks.add(g.id);
     for (const id of walks) {
         if (!id || known?.grids[id]) continue;
         const grid = grids.get(zone.zoneidnumber)?.find(g => g.id === id), stops = (entries.get(zone.zoneidnumber) ?? []).filter(e => e.gridid === id).sort((a, b) => a.number - b.number);
@@ -187,7 +165,7 @@ const files = new Map(scripts.map(([file]) => [file.replace(/\.lua$/, '').toLowe
 // A script that no creature's full name leads to stays with whoever comes closest.
 const exact = n => n.name.replace(/[`']/g, '-').toLowerCase();
 const named = new Set([...npcs.values()].map(n => `${codes.get(Math.floor(n.id / 1000))}/${exact(n)}`));
-const own = {};
+const own = { 46011: 'Forager_Grik' }; // Forager Grikk, whose script is spelled differently
 for (const n of npcs.values()) {
     const zone = codes.get(Math.floor(n.id / 1000)), find = (...names) => names.map(name => files.get(`${zone}/${name}`.toLowerCase())).find(Boolean) ?? '';
     if (!zone) continue;

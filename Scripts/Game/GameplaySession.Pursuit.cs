@@ -74,6 +74,9 @@ public partial class GameplaySession
             Failures = Stuck = 0;
             CutOff = false;
         }
+        /// <summary>The lift it takes because no way leads there on foot, and how long it does without one.</summary>
+        public LiftRide? Ride;
+        public float NoLift;
         public float Side = 1f;
         public Vector3 FleeDirection;
         public float FleeTimer;
@@ -149,6 +152,7 @@ public partial class GameplaySession
 
     private void EndPursuit(SpawnedNpc npc)
     {
+        StepOff(npc);
         _pursuits.Remove(npc.Id);
         npc.Busy = false;
         Content.Rest(npc);
@@ -212,10 +216,12 @@ public partial class GameplaySession
             return;
         }
 
+        mob.Rival = null;
         // Whoever holds it by a charm moves it, see GameplaySession.Pets.cs.
         if (mob.IsCharmed)
         {
             var served = Engage(npc);
+            StepOff(npc);
             served.Foe = null;
             served.Holding = false;
             served.Crumb = -1;
@@ -387,6 +393,9 @@ public partial class GameplaySession
     /// <summary>Runs from the player, slower the closer it is to death. A mob that cannot get away turns and fights.</summary>
     private void Flee(SpawnedNpc npc, CombatMob mob, Pursuit p, Vector3 player, float dt)
     {
+        // Nobody runs off a lift on its way.
+        if (p.Ride is { Aboard: true } && TakeLift(npc, p, player, ChaseSpeed, dt)) return;
+        p.Ride = null;
         Vector3 at = At(npc);
         p.Holding = false;
         p.Crumb = -1;
@@ -441,12 +450,13 @@ public partial class GameplaySession
             {
                 CombatMob? foe = _combatMobs.GetValueOrDefault(p.Foe.Id);
                 bool tooFar = !p.ToDeath && At(guard).DistanceTo(p.Home) >= GuardPostMeters - GuardSpeed * dt;
-                if (!p.Foe.IsAlive || foe is not { IsAlive: true } && !(p.ToDeath && foe == null) || foe?.IsCharmed == true || tooFar)
+                if (!p.Foe.IsAlive || foe is not { IsAlive: true } && !(foe == null && (p.ToDeath || CanFall(p.Foe))) || foe?.IsCharmed == true || tooFar)
                 {
-                    p.Foe = null;
+                    p.Foe = !tooFar && !p.Foe.IsAlive ? NextFoe(guard) : null;
                     p.Holding = false;
                     // At the limit, take a few steps back before looking around again.
                     p.ScanTimer = tooFar ? 1f : 0f;
+                    if (p.Foe != null) continue;
                 }
                 else
                 {
@@ -458,7 +468,9 @@ public partial class GameplaySession
                     p.SwingTimer = MathF.Max(0.5f, guard.Def.AttackDelaySeconds);
                     Act(guard.Id, AvatarAnimState.Attack);
                     if (foe == null || p.ToDeath) { _blows.Add((guard, p.Foe)); continue; }
+                    _striker = guard;
                     Combat.GuardStrike(foe, guard.Name, guard.Def.Level, guard.Def.DamageMin, guard.Def.DamageMax);
+                    _striker = null;
                     if (foe.IsAlive) continue;
                     p.Foe = null;
                     p.Holding = false;
@@ -543,6 +555,7 @@ public partial class GameplaySession
             return;
         }
         p.Holding = false;
+        if (TakeLift(npc, p, target, speed, dt)) return;
         Travel(npc, p, target, speed, dt, followTrail, reach * 0.65f);
     }
 
@@ -556,6 +569,7 @@ public partial class GameplaySession
             EndPursuit(npc);
             return;
         }
+        if (TakeLift(npc, p, p.Home, speed, dt)) return;
         Travel(npc, p, p.Home, speed, dt, false, 0f);
     }
 
@@ -621,11 +635,13 @@ public partial class GameplaySession
     internal void ChaseForTest(SpawnedNpc npc, Vector3 goal, float dt)
         => Chase(npc, Engage(npc), goal, 3f, ChaseSpeed, dt, followTrail: false);
 
-    internal void StopForTest(SpawnedNpc npc, Vector3 home)
+    internal void CarryForTest() => CarryRiders();
+
+    internal void StopForTest(SpawnedNpc npc, Vector3? home)
     {
         if (MobOf(npc) is { } mob) mob.Aggroed = false;
         EndPursuit(npc);
-        Place(npc, home);
+        if (home is { } at) Place(npc, at);
     }
 
     /// <summary>For checks: how often a creature had to walk through something because no way led to its goal.</summary>

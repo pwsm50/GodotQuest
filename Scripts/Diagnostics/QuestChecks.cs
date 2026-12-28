@@ -69,7 +69,8 @@ internal static class QuestChecks
         public override string PlayerName => "Tester";
         public override int Level => Grown;
         public override int Race => 1;
-        public override int Class => 1;
+        public override int Class => Calling;
+        internal int Calling = 1;
         public override int Deity => 140;
         public override int Gender => 0;
         public override QuestMemory Memory { get; }
@@ -158,7 +159,7 @@ internal static class QuestChecks
         return (errors, $"{zones} zones, {creatures} creatures with scripts, {talkers} answer a hail, {topics} follow-up phrases, {exchanges} trades, {rewards} with a reward, {unknownItems} unknown items");
     }
 
-    private static int Report(string part, List<string> errors)
+    internal static int Report(string part, List<string> errors)
     {
         foreach (string error in errors) GD.Print("QUESTS " + error);
         GD.Print($"QUESTS {part}: {errors.Count} issues");

@@ -205,7 +205,7 @@ public partial class ContentWorldRenderer : Node3D
         .Where(mesh=>mesh.Mesh!=null)
         .SelectMany(mesh=>Enumerable.Range(0,mesh.Mesh.GetSurfaceCount()).Select(mesh.GetActiveMaterial))
         .Where(mat=>mat!=null && mat.HasMeta("body_image"))
-        .Select(mat=>Path.GetFileName(mat.GetMeta("body_image").AsString())).Distinct().ToArray();
+        .Select(mat=>Path.GetFileName(mat.GetMeta(mat.HasMeta("worn_image") ? "worn_image" : "body_image").AsString())).Distinct().ToArray();
 
     internal (Skeleton3D? Rig, AnimationPlayer Player, ClipLayer? Shot) Animation(string id)
         => (_actors[id].Rig, _actors[id].AnimPlayers[0].Player, _actors[id].Shot);
@@ -493,6 +493,9 @@ public partial class ContentWorldRenderer : Node3D
     }
 
     internal NearMobTemplate? PortraitModel(string id) => _actors.TryGetValue(id,out var actor) ? actor.Template : null;
+    /// <summary>The creature whose eyes the camera looks out of. Its own body would be in the way.</summary>
+    internal string? SeenThrough { get; set; }
+
     internal Node3D? BodyOf(string id) => _actors.TryGetValue(id,out var actor) ? actor.Model : null;
     public float GetActorHeight(string npcId) => _actors.TryGetValue(npcId, out Actor? a) ? a.HeightMeters : 1.8f;
 
@@ -579,7 +582,7 @@ public partial class ContentWorldRenderer : Node3D
         foreach (Actor a in _actors.Values)
         {
             SpawnedNpc npc = a.Npc;
-            bool seen = npc.IsAlive && !npc.Unseen;
+            bool seen = npc.IsAlive && !npc.Unseen && npc.Id != SeenThrough;
             if (a.Holder.Visible != seen) a.Holder.Visible = seen;
             var position = new Vector3(npc.WorldX, npc.WorldY, npc.WorldZ);
             float distance2 = cameraPosition?.DistanceSquaredTo(position) ?? 0;

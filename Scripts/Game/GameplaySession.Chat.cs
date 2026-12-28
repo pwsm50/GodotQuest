@@ -107,6 +107,20 @@ public partial class GameplaySession
         else Say(ChatKind.System,"No matching target found.");
     }
 
+    /// <summary>The Turn Radius slider of the Controls tab, for a macro on a hotbar.</summary>
+    private void TurnRadiusCommand(string arg)
+    {
+        const int min=Player.PlayerController.MinTurnRadius, max=Player.PlayerController.MaxTurnRadius;
+        if (arg.Length>0)
+        {
+            if (!int.TryParse(arg,out int wanted) || wanted is <min or >max) { Say(ChatKind.System,$"Usage: /turnradius {min} to {max}"); return; }
+            Settings.TurnRadius=wanted;
+            Settings.Save();
+            if (_world.Player is {} player) player.TurnRadius=wanted;
+        }
+        Say(ChatKind.System,$"Turn radius: {Player.PlayerController.TurnRadiusText(Settings.TurnRadius)}");
+    }
+
     internal void ChatInput(string line, ChatKind channel = ChatKind.Say)
     {
         string[] parts=line.Split(' ',2,StringSplitOptions.RemoveEmptyEntries);
@@ -184,6 +198,7 @@ public partial class GameplaySession
                     if (_toldBy=="") { Info("Nobody has sent you a tell yet."); break; }
                     arg=arg.Length==0 ? "" : _toldBy+" "+arg; Social(ChatKind.Tell); break;
                 case "/autorun": if(_world.Player is {} runner) { runner.Autorun=!runner.Autorun; StopFollowing(); } break;
+                case "/turnradius": TurnRadiusCommand(arg); break;
                 case "/pvp": TellKillingRules(); break;
                 case "/surrender": if(Combat.Foe==null) Info("You are not in a duel."); else YieldDuel(); break;
                 case "/guild": case "/guildcreate": case "/guildinvite": case "/guildremove": case "/guildleave": case "/guildpromote":
@@ -233,6 +248,7 @@ public partial class GameplaySession
                         AbilityDatabase.For(Character).FirstOrDefault(a=>Character.KnowsAbility(a.Id) && a.Name.Equals(arg,StringComparison.OrdinalIgnoreCase))?.Id;
                     if (string.IsNullOrEmpty(id)) Info("Use /cast with a first-bar slot number or learned ability name.");
                     else if (ActionBarUI.ItemOn(id) is {} item) Sheet.UseFromBar(item.Id);
+                    else if (ActionBarUI.OrderOn(id) is {} order) Combat.OrderPet(order.Order);
                     else Combat.TryUseAbility(id);
                     break;
                 case "/melody": Combat.ToggleMelody(); break;

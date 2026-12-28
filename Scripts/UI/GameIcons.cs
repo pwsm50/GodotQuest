@@ -38,6 +38,11 @@ internal static class GameIcons
     /// <summary>Icons.json first, then the number that EverQuest's own spell brings along.</summary>
     private static readonly Lazy<Dictionary<string,IconEntry>> Spells=new(()=>{
         var spells=new Dictionary<string,IconEntry>(Table.Value["spells"]);
+        // One class's skill looks like the same skill of another.
+        var skills=Game.Combat.AbilityDatabase.All.Where(a=>a.Kind==Game.Combat.AbilityKind.Ability).ToArray();
+        foreach(var same in skills.GroupBy(a=>a.Name))
+            if(same.Select(a=>spells.GetValueOrDefault(a.Id)).FirstOrDefault(e=>e!=null) is {} shared)
+                foreach(var a in same) spells.TryAdd(a.Id,shared);
         foreach(var row in Game.Combat.AbilityDatabase.All)
             if(row.Spell is {} spell && Game.Combat.ClassSpells.Get(spell.Id) is {} own) spells.TryAdd(row.Id,new(own.Icon,IconMatch.Exact,row.Name));
         foreach(var a in Game.Characters.AlternateAbilities.All)

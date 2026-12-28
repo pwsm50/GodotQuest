@@ -81,6 +81,9 @@ internal sealed partial class SharedZone : IZoneEar
         return new SharedZone(space, world, game, send);
     }
 
+    /// <summary>For the checks.</summary>
+    internal GameplaySession Game => _game;
+
     internal void Save() => _game.WriteServed();
 
     internal void Close()
@@ -473,6 +476,8 @@ internal sealed partial class SharedZone : IZoneEar
     {
         _doors.Force(id, open);
     }
+
+    public (float Height, bool Moves)? LiftAt(int id) => _doors.LiftAt(id);
 
     // ------------------------------------------------------------------------------------------------ what the creatures do
 

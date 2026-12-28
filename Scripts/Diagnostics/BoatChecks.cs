@@ -304,7 +304,8 @@ internal static class BoatChecks
     internal static async Task Online(CampCheckApp app, OnlineClient friend, string character, PlayerLook look, Action<bool, string> check, Func<Func<bool>, string, double, Task> until, Func<double, Task> wait)
     {
         PlayerMove heard = default;
-        friend.Moved += (_, move) => heard = move;
+        var company = new Dictionary<ushort, PlayerMove>();
+        friend.Moved += (id, move) => { if (id == app.Online!.Id) heard = move; else company[id] = move; };
         // Time to get there and to board while it still lies at the pier.
         var (boat, leg, stop, _) = (from b in Sailings.All from l in b.Legs from s in l.Stops
                                     where s.Pier != null && !b.StaysInZone && Sailings.Into(b, l, Sailings.Now) < s.Go - 60
@@ -355,6 +356,7 @@ internal static class BoatChecks
         game.ChatInput("/summongroup medium 20 warrior cleric");
         await until(() => ship.Spot.Speed > boat.Speed * .8f, "the ship to sail", 700);
         await Share(1f, "under way");
+        check(company.Count == game.TestPlayers.Count() && company.Count > 0 && company.Values.All(m => m.Boat == heard.Boat), $"and that the player's {company.Count} test players are aboard too");
         await until(() => app.World is { } now && now.ZoneCode != leg.Zone && now.Gameplay?.Ferries?.Carrier != null, "the next zone", 700);
         game = app.World!.Gameplay!;
         check(app.World.ZoneCode == boat.After(leg).Zone && game.AboardNow?.Boat == boat.Name, $"the player is still aboard in {app.World.ZoneCode}");

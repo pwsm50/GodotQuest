@@ -114,7 +114,7 @@ internal static class MeleeChecks
     }
 
     private static string Find(Func<ItemDef, bool> wanted, string what)
-        => ItemDatabase.All.Where(i => i.LevelRequirement <= 1 && i.RecommendedLevel <= 1 && i.Proc == null && i.Element.Amount == 0 && wanted(i)).OrderBy(i => i.WeaponDamage).FirstOrDefault()?.Id
+        => ItemDatabase.All.Where(i => i.LevelRequirement <= 1 && i.RecommendedLevel <= 1 && i.Races == null && i.Deities == 0 && i.Proc == null && i.Element.Amount == 0 && wanted(i)).OrderBy(i => i.WeaponDamage).FirstOrDefault()?.Id
             ?? throw new InvalidOperationException("no " + what);
 
     private static string Sword(ClassId c) => Find(i => i is { IsWeapon: true, WeaponSkill: "1H Slash", Slot: EquipSlot.MainHand } && i.AllowsClass(c.ToString()) && i.WeaponDamage >= 5 && i.Stats.Count == 0, "sword");

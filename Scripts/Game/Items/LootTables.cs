@@ -24,10 +24,11 @@ internal static class LootTables
         Dictionary<int, TableRow> Tables, Dictionary<int, double[][]> Drops);
 
     internal static IReadOnlyDictionary<int, Creature> Creatures => Loaded.Value.Creatures;
+    internal static IEnumerable<int> InZone(string zone) => Loaded.Value.Zones.GetValueOrDefault(zone, []);
     internal static IReadOnlyDictionary<int, Table> Tables => Loaded.Value.Tables;
     private static ILookup<(string, string), Creature> Names => Loaded.Value.Names;
 
-    private static readonly Lazy<(Dictionary<int, Creature> Creatures, Dictionary<int, Table> Tables, ILookup<(string, string), Creature> Names)> Loaded = new(() =>
+    private static readonly Lazy<(Dictionary<int, Creature> Creatures, Dictionary<int, Table> Tables, ILookup<(string, string), Creature> Names, Dictionary<string, int[]> Zones)> Loaded = new(() =>
     {
         using var stream = typeof(LootTables).Assembly.GetManifestResourceStream("Loot.tables.json")
             ?? throw new InvalidOperationException("Loot.tables.json is not embedded");
@@ -40,7 +41,7 @@ internal static class LootTables
         var names = data.Zones.SelectMany(z => z.Value.Select(id => (Zone: z.Key, Npc: creatures[id])))
             .Concat(creatures.Values.Select(c => (Zone: "", Npc: c)))
             .ToLookup(x => (x.Zone, Plain(x.Npc.Name)), x => x.Npc);
-        return (creatures, tables, names);
+        return (creatures, tables, names, data.Zones);
     });
 
     /// <summary>Lower case, letters and digits only, without a leading article.</summary>
@@ -59,19 +60,35 @@ internal static class LootTables
     /// </summary>
     internal static Creature? Find(string zone, NpcDef npc)
     {
-        int type = npc.OccupantType != 0 ? npc.OccupantType : npc.SourceType ?? 0;
-        if (type != 0 && zone != "gfaydark" && Creatures.TryGetValue(type, out Creature? known)) return known;
+        if (NumberOf(zone, npc) is { } type && Creatures.TryGetValue(type, out Creature? known)) return known;
         string name = Plain(npc.Name);
         int Gap(Creature c) => Math.Max(0, Math.Max(c.MinLevel - npc.Level, npc.Level - c.MaxLevel));
         Creature? Nearest(IEnumerable<Creature> named) => named.OrderBy(Gap).ThenBy(c => c.Table == 0).ThenBy(c => c.Type).FirstOrDefault();
         return Nearest(Names[(zone.ToLowerInvariant(), name)]) ?? Nearest(Names[("", name)].Where(c => Gap(c) <= 3));
     }
 
+    /// <summary>The number of its kind in the TAKP data, which Greater Faydark's creatures do not have.</summary>
+    private static int? NumberOf(string zone, NpcDef npc)
+        => zone == "gfaydark" ? null : npc.OccupantType != 0 ? npc.OccupantType : npc.SourceType is > 0 and var type ? type : null;
+
+    /// <summary>Everything a creature may drop now.</summary>
+    internal static IEnumerable<int> Possible(string zone, NpcDef npc)
+    {
+        var creature = Find(zone, npc);
+        var groups = creature == null ? [] : creature.Extra.Append(creature.Table).SelectMany(t => Tables.TryGetValue(t, out var table) ? table.Groups : []);
+        return groups.Concat((NumberOf(zone, npc) ?? creature?.Type) is { } type ? QuestSupply.Drops(type) : [])
+            .Where(g => g.Probability > 0).SelectMany(g => g.Entries).Where(e => e.Chance > 0).Select(e => e.Item);
+    }
+
     internal static LootRoll Roll(string zone, NpcDef npc, Random random)
     {
         var drops = new List<InventoryItem>();
         // Nothing is known about this creature, so it carries only what its author gave it.
-        if (Find(zone, npc) is not { } creature) return new(Math.Max(0, npc.CoinRewardCopper), drops);
+        if (Find(zone, npc) is not { } creature)
+        {
+            if (NumberOf(zone, npc) is { } type) Roll(QuestSupply.Drops(type), random, drops);
+            return new(Math.Max(0, npc.CoinRewardCopper), drops);
+        }
         int copper = 0;
         if (Tables.TryGetValue(creature.Table, out Table? own))
         {
@@ -80,6 +97,8 @@ internal static class LootTables
         }
         foreach (int id in creature.Extra)
             if (Tables[id] is var extra && npc.Level >= extra.MinLevel) Roll(extra, random, drops);
+        // Last, so that whoever has no later expansion open rolls the same as before.
+        Roll(QuestSupply.Drops(NumberOf(zone, npc) ?? creature.Type), random, drops);
         return new(copper, drops);
     }
 
@@ -137,9 +156,11 @@ internal static class LootTables
         return upper ? random.Next(t.AverageCoin, t.MaxCoin + 1) : random.Next(t.MinCoin, t.AverageCoin + 1);
     }
 
-    internal static void Roll(Table table, Random random, List<InventoryItem> drops)
+    internal static void Roll(Table table, Random random, List<InventoryItem> drops) => Roll(table.Groups, random, drops);
+
+    private static void Roll(IEnumerable<Group> groups, Random random, List<InventoryItem> drops)
     {
-        foreach (Group group in table.Groups)
+        foreach (Group group in groups)
             for (int roll = 0; roll < group.Rolls; roll++)
                 if (roll < group.Sure || random.NextDouble() * 100 < group.Probability)
                     Roll(group, random, drops);

@@ -25,7 +25,7 @@ internal static class IconChecks
         Check(drawn.All(a=>a.Kind==AbilityKind.Ability),$"all spells and songs are matched, {drawn.Length} skills keep a drawn symbol");
         var bare=ItemDatabase.All.Where(i=>!items.ContainsKey(i.Id)).Select(i=>i.Id).ToArray();
         GD.Print($"ICONS items without an icon: {bare.Length} of {ItemDatabase.All.Count} [{string.Join(", ",bare)}]");
-        Check(spells.Keys.All(id=>AbilityDatabase.Get(id)!=null) && items.Keys.All(id=>ItemDatabase.Get(id)!=null),"no entry is left over");
+        Check(spells.Keys.All(id=>AbilityDatabase.Get(id)!=null || id.StartsWith(AlternateAbilities.Prefix)) && items.Keys.All(id=>ItemDatabase.Get(id)!=null),"no entry is left over");
         foreach(var match in Enum.GetValues<IconMatch>())
             GD.Print($"ICONS {match}: {spells.Values.Count(e=>e.Match==match)} spells, {items.Values.Count(e=>e.Match==match)} items");
 

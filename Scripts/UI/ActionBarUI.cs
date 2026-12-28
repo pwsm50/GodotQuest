@@ -291,7 +291,7 @@ public partial class ActionBarUI : CanvasLayer
         if(data.VariantType!=Variant.Type.String)return null;
         if(DroppedItem(data) is {} item)return item;
         string value=data.AsString();
-        if(Macros?.Find(value)!=null || ItemOn(value)!=null) return value;
+        if(Macros?.Find(value)!=null || ItemOn(value)!=null || OrderOn(value)!=null) return value;
         return value.StartsWith("spell:",StringComparison.Ordinal) && Available(value[6..]) ? value[6..]:null;
     }
     private Variant BeginDrag(Bar bar,int slot)
@@ -301,16 +301,17 @@ public partial class ActionBarUI : CanvasLayer
         bool macro=Macros?.Find(id)!=null;
         var ability=AbilityDatabase.Get(id);
         var item=ItemOn(id);
-        if(!macro && ability==null && item==null)return default;
+        var order=OrderOn(id);
+        if(!macro && ability==null && item==null && order==null)return default;
         HideTip();
         _source=bar;
         _sourceIndex=slot;
         _releasedOutside=false;
-        var (symbol,tone)=macro ? ("book",5) : item!=null ? CharacterSheetUI.ItemSymbol(item) : SpellBookUI.Symbol(ability!);
+        var (symbol,tone)=macro ? ("book",5) : order!=null ? (order.Symbol,order.Tone) : item!=null ? CharacterSheetUI.ItemSymbol(item) : SpellBookUI.Symbol(ability!);
         var preview=new Control {MouseFilter=Control.MouseFilterEnum.Ignore};
         Icon(preview,symbol,-32,-32,64,tone);
         bar.Buttons[slot].SetDragPreview(preview);
-        return macro || item!=null ? id : "spell:"+id;
+        return macro || item!=null || order!=null ? id : "spell:"+id;
     }
     public override void _Input(InputEvent input)
     {
@@ -381,6 +382,7 @@ public partial class ActionBarUI : CanvasLayer
             b.Counts[i]=null;
             string id=b.Data.Slots[i];
             if(ItemOn(id) is {} item) { RenderItem(b,i,item); continue; }
+            if(OrderOn(id) is {} order) { RenderOrder(b,i,order); continue; }
             if(Macros?.Find(id) is {} macro)
             {
                 b.Images[i]=Icon(button,"book",0,0,Cell,5);
@@ -399,6 +401,7 @@ public partial class ActionBarUI : CanvasLayer
         if(_dismiss.Visible || GetViewport().GuiIsDragging())return;
         var id=b.Data.Slots[index];
         if(ItemOn(id) is {} item) { ShowItemTip(b,index,item); return; }
+        if(OrderOn(id) is {} order) { ShowOrderTip(b,index,order); return; }
         if(Macros?.Find(id) is {} macro)
         {
             _tip=Tip(_top,560,"book",5,macro.Name,"Macro");
@@ -419,6 +422,7 @@ public partial class ActionBarUI : CanvasLayer
     {
         string id=bar.Data.Slots[i];
         if(HotkeysEnabled && ItemOn(id) is {} item) { ItemPressed?.Invoke(item.Id); return; }
+        if(HotkeysEnabled && OrderOn(id) is {} order) { _engine.OrderPet(order.Order); return; }
         if(HotkeysEnabled && Macros?.Find(id)!=null) { Macros.Start(id); return; }
         if(HotkeysEnabled && Available(id))_engine.TryUseAbility(id);
     }
@@ -439,6 +443,7 @@ public partial class ActionBarUI : CanvasLayer
             string id=b.Data.Slots[i];
             if(b.Images[i] is not {} image)continue;
             if(ItemOn(id) is {} item) { image.Modulate=ItemTint(item,b.Counts[i]); continue; }
+            if(OrderOn(id) is {} order) { image.Modulate=OrderTint(order); continue; }
             if(id.StartsWith("macro:"))continue;
             image.Modulate=!_character.KnowsAbility(id)||_engine.GetCooldownRemaining(id)>.05f ? new Color(.44f,.44f,.48f)
                 :_engine.ActiveSong?.Id==id ? new Color(1.1f,1f,.6f)
