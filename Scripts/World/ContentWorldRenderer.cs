@@ -554,9 +554,9 @@ public partial class ContentWorldRenderer : Node3D
     private static void SitOn(Actor a, MountBody mount, float speed, float delta)
     {
         mount.Move(speed, delta);
-        float lift = mount.Lift(a.Model, a.Rest.Y);
-        a.Model.Position = a.Rest + Vector3.Up * lift;
-        a.Label.Position = Vector3.Up * (a.LabelY + lift);
+        var seat = mount.Seat(a.Model, a.Rest);
+        a.Model.Position = a.Rest + seat;
+        a.Label.Position = Vector3.Up * (a.LabelY + seat.Y);
     }
 
     /// <summary>Turns a swimmer's body toward the way it moves, with the name staying where it is.</summary>

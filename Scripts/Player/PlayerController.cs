@@ -180,13 +180,13 @@ public partial class PlayerController : CharacterBody3D
         _tilt.Step(swims ? _swimShape : null, _swum, _atSurface, _onBed, (float)delta);
         Aim();
         TickMount();
-        _modelRoot.Position = VisualPosition - GlobalPosition + Vector3.Up * (_modelLift + _saddleLift)
+        _modelRoot.Position = VisualPosition - GlobalPosition + Vector3.Up * _modelLift + _seat.Rotated(Vector3.Up, FacingYaw + ModelFacingOffsetYaw)
             + _tilt.Shift(_swimShape, _modelLift, _modelScale).Rotated(Vector3.Up, FacingYaw + ModelFacingOffsetYaw);
     }
 
     private float _eyes = .9f;
     /// <summary>How high the eyes are above the feet. They go down with a crouch or a seat.</summary>
-    internal float EyeHeight => _visualHeight * _eyes + _saddleLift;
+    internal float EyeHeight => _visualHeight * _eyes + _seat.Y;
 
     // What was changed on each part to hide it, so that it can be put back.
     private readonly Dictionary<GeometryInstance3D, (GeometryInstance3D.ShadowCastingSetting Shadow, float From)> _hidden = new();
@@ -377,15 +377,15 @@ public partial class PlayerController : CharacterBody3D
     }
 
     private MountBody? _mount;
-    // How much higher than on foot the body is.
-    private float _saddleLift;
+    // How much further forward (X) and up than on foot the body is.
+    private Vector3 _seat;
     internal MountBody? Mount => _mount;
 
     /// <summary>Puts the player on this animal, or back on their feet.</summary>
     internal void Ride(MountBody? mount)
     {
         if (_mount != null) { RemoveChild(_mount); _mount.QueueFree(); }
-        (_mount, _saddleLift) = (mount, 0f);
+        (_mount, _seat) = (mount, Vector3.Zero);
         if (mount == null) return;
         AddChild(mount);
         SetSitting(false);
@@ -398,7 +398,7 @@ public partial class PlayerController : CharacterBody3D
         if (_mount is not { } mount) return;
         mount.Position = VisualPosition - GlobalPosition;
         mount.Rotation = new Vector3(0f, FacingYaw + ModelFacingOffsetYaw, 0f);
-        _saddleLift = mount.Lift(_modelRoot, _modelLift);
+        _seat = mount.Seat(_modelRoot, Vector3.Up * _modelLift);
     }
 
     /// <summary>Whether the body is another race's for now.</summary>
