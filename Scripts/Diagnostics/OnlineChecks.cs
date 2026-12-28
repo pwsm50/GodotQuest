@@ -1372,15 +1372,17 @@ internal static class OnlineChecks
             if (kind == Msg.Vitals) for (int n = r.ReadUInt16(); n > 0; n--) vitals[r.ReadUInt16()] = CreatureVitals.Read(r);
         };
         friend.PetsMoved += (_, _, all) => moves += all.Count;
-        List<SpawnedNpc> Calm() => game.Content.Npcs.Where(n => n.IsRemote && n.IsAlive && n.Def.Kind == NpcKind.Mob && n.Def.IsAttackable && n.Def.Level is >= 3 and <= 25 && game.MobOf(n) is { AttacksOnSight: false, Aggroed: false })
-            .OrderBy(n => n.Def.Level > 12).ThenByDescending(n => game.Content.Npcs.Where(o => o != n && o.IsAlive).Min(o => System.Numerics.Vector3.Distance(o.WorldPosition, n.WorldPosition))).Take(3).ToList();
+        // Stand-in zones have holes in the ground, and nobody can follow somebody who falls.
+        bool Firm(SpawnedNpc n) => new[] { -14f, -8f, -4f, 0f, 4f, 8f, 12f, 14f }.All(away => app.World!.ClosestFloor(n.WorldX + away, n.WorldZ, n.WorldY, 1.5f, float.MinValue) > float.MinValue);
+        List<SpawnedNpc> Calm() => game.Content.Npcs.Where(n => n.IsRemote && n.IsAlive && n.Def.Kind == NpcKind.Mob && n.Def.IsAttackable && n.Def.Level is >= 3 and <= 25 && game.MobOf(n) is { AttacksOnSight: false, Wary: false, Aggroed: false })
+            .OrderBy(n => !Firm(n)).ThenBy(n => n.Route != null).ThenBy(n => n.Def.Level > 12).ThenByDescending(n => game.Content.Npcs.Where(o => o != n && o.IsAlive).Min(o => System.Numerics.Vector3.Distance(o.WorldPosition, n.WorldPosition))).Take(3).ToList();
         await Until(() => Calm().Count == 3, "three calm creatures", 30);
-        var calm = Calm();
+        SpawnedNpc Next() => Calm().FirstOrDefault() ?? throw new InvalidOperationException("no calm creature is left");
         void Beside(SpawnedNpc npc, float away) => app.World!.Player!.TeleportTo(new Vector3(npc.WorldX + away, npc.WorldY + .1f, npc.WorldZ));
         void Ask(Msg kind, SpawnedNpc npc, Action<BinaryWriter> body) => friend.Tell(kind, w => { w.Write(npc.Number); body(w); });
 
         // The friend's pet strikes first, and the creature goes for it and not for its owner.
-        var first = calm[0];
+        var first = Next();
         Beside(first, 14);
         walk(new Vector3(first.WorldX - 14, first.WorldY, first.WorldZ));
         Vector3 Near(SpawnedNpc n, float away) => new(n.WorldX + away, n.WorldY, n.WorldZ);
@@ -1400,7 +1402,7 @@ internal static class OnlineChecks
         await Until(() => !first.IsAlive, "its end", 5);
 
         // The player's pet on a creature of the server.
-        var second = calm[1];
+        var second = Next();
         var prey = game.MobOf(second)!;
         Beside(second, 8);
         await Wait(.5);
@@ -1429,7 +1431,7 @@ internal static class OnlineChecks
         game.Combat.DismissPet();
 
         // Charm, here and at the friend's.
-        var third = calm[2];
+        var third = Next();
         var slave = game.MobOf(third)!;
         Beside(third, 8);
         game.Character.RestoreAll();
