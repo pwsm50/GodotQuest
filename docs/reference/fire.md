@@ -6,7 +6,7 @@ Code: `FireVolumes.cs`, `Shaders/fire.gdshader` (torches, braziers, campfires), 
 - The fire cards are not drawn. Touching cards are grouped, and each group gives one flame its place, size and direction. A group wider than 30 m whose points lie on a circle becomes a ring.
 - `gbfire1` (Highpass), `hearth1` (Runnyeye) and `grobbfp1` (Grobb) are walls with a fire painted in. The painted flames are darkened to soot and a real flame stands in front.
 - Both shaders march a ray through moving 3D noise and stop at whatever is drawn in front or inside. The step count falls with distance. The camera can be inside the fire.
-- Hot air over every flame bends what stands behind it, with the shimmer of [steam](smoke.md) (`heat.gdshader`, `heat_wall.gdshader` for the ring). Each flame has its own node that is drawn only near by, because the first one in view costs a copy of the screen, about 1 ms at 3440x1440.
+- Hot air over every flame bends what stands behind it, with the shimmer of [steam](smoke.md) (`heat.gdshader`, `heat_wall.gdshader` for the ring). Each flame has its own node, and `HotAirs` switches on only those near the camera. Hundreds that are merely out of range cost 1 to 3.5 ms a frame in cities, although none was drawn; Godot charges for each that is visible. Do not use `VisibilityRangeEnd` for such crowds. The copy of the screen that the first one in view needs costs about 0.2 ms.
 - A held torch uses the same flame through `HeldFlame`.
 - `FireLights.cs` gives fires a light. Flames of one color within 1 m share one. Farther apart, a torch could share with another on the back of its wall, and its own side stayed dark. It flickers, is a quarter as strong in full daylight, and fades out from about 60 m, so far fires cost nothing. A held torch and a burning weapon carry a light too, for everyone who holds one.
 - Only fires within 110 m are looked at, and only the 28 nearest in view shine, those without a wall in front first, which matters in Mistmoore with its 200 torches.
@@ -29,7 +29,7 @@ Code: `FireVolumes.cs`, `Shaders/fire.gdshader` (torches, braziers, campfires), 
 ## Shadows
 
 - `LightShadows.cs` gives the lights nearest to the camera a shadow: fires, lamps, held torches and carried lights, also those of other players. The rest shine through walls as before. The glow of epic weapons and the wisp of the waypoints have none.
-- Escape, Settings, Graphics, Light Shadows sets how many at once, 0 to 8. It is off until its cost has been measured in the busiest zones. It is saved in `settings.cfg` and concerns only one's own picture.
+- Escape, Settings, Graphics, Light Shadows sets how many at once, 0 to 8. Four at first. Measured on 2026-12-28 at 3440x1440, at the busiest fires: in Crushbone 2 cost about 1 ms a frame, 4 cost 1.4 and 8 cost 2.5; in the Plane of Knowledge and Shar Vahl all of them less than 1. It is saved in `settings.cfg` and concerns only one's own picture.
 - A light within 38 m counts. One that has a shadow keeps it until another is 5 m nearer, and shadows fade in and out over half a second. By day fires are too weak for them, so there are none under the open sky.
 - Whoever carries a light throws no shadow from it, or they would walk in their own.
 - A zone is drawn in blocks of 512 m, too much to draw six times for a lamp. So `ZoneWalls` keeps the opaque surfaces in the 64 m cells of the cache, on a render layer of their own that only these lights look at (`WallLayer`). A cell becomes a mesh when a light first needs it. The sun looks at the zone itself.
