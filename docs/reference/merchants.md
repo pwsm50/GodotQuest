@@ -15,6 +15,7 @@
 - Two keys in the Plane of Sky have prices from 2000 instead: 420 platinum for the Key of Swords and 200 for the Key of the Misplaced, taken as what a player with 75 charisma paid. See [Plane of Sky](plane-of-sky.md).
 - Guild scroll sellers use the listed prices too, where a scroll of that name exists. The others keep the older price by level.
 - The Sell tab pays the item's price divided by the same markup, as the emulator does: 80% at 75 charisma, 95% at best. Charisma, faction and greed count as they do for buying.
+- Each row has only the name, the price and the buttons, and for spells the level. Numbers and descriptions are in the tooltip. What is about the offer stays in the row: how many are left, and what a player sold.
 - The Sell tab lists everything in the bags, one piece or a whole stack at a time. No Drop items, worthless items and bags that hold something are shown but refused. Worn gear is not listed.
 - Merchants are the only buyers since 2026-12-27; the Sell button in the inventory is gone. The auto-sell loot rule pays half the value anywhere, whatever the charisma or faction (Paul: "so there still a reason to seek out merchants"). It leaves No Drop items on the corpse. Tubal Weaver, Noresa Sparkle and Sonsa Fromp are so greedy that they pay less than half (about 44%) at 75 charisma.
 - No item can be sold for more than it costs.

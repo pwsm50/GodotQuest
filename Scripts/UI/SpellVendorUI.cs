@@ -187,18 +187,6 @@ public partial class SpellVendorUI : CanvasLayer
 
     public static string FormatCoins(int copper) => CampCheck.Game.Items.Currency.Format(copper);
 
-    private static string AbilityMetaLine(AbilityDef ability)
-    {
-        var parts = new List<string>();
-        parts.Add(ability.ManaCost > 0f ? $"{ability.ManaCost:0} mana" : "no mana");
-        parts.Add(ability.CastTimeSeconds > 0.001f ? $"{ability.CastTimeSeconds:0.#}s cast" : "instant");
-        if (ability.School != MagicSchool.None) parts.Add(ability.School.ToString());
-        if (ability.Kind == AbilityKind.Song && ability.InstrumentType != BardInstrument.None)
-            parts.Add($"{ability.InstrumentType} instrument");
-        if (ability.DurationSeconds > 0.001f) parts.Add($"{ability.DurationSeconds:0}s duration");
-        return string.Join("  |  ", parts);
-    }
-
     /// <summary>Opens the merchant window for a class (any spelling: Shadow Knight, SHADOWKNIGHT, ...).</summary>
     public void Open(string className, string merchantName) => Show(className, merchantName, [], 0, true);
 
@@ -361,31 +349,20 @@ public partial class SpellVendorUI : CanvasLayer
         return offer.Teaches.Count == 0 ? "Not in the game yet" : null;
     }
 
-    private static string GoodsLine(ItemDef item)
-    {
-        var parts = new List<string> { item.ItemType };
-        if (item.WeaponDamage > 0) parts.Add(item.WeaponDelay > 0 ? $"{item.WeaponDamage} damage / {item.WeaponDelay} delay" : $"{item.WeaponDamage} damage");
-        if (item.BagSlots > 0) parts.Add($"{item.BagSlots} slots");
-        parts.AddRange(item.Stats.Where(s => s.Value != 0).Select(s => $"{s.Key} {s.Value:+0;-0}"));
-        if (item.AllowedClasses.Count > 0) parts.Add(string.Join(", ", item.AllowedClasses.Select(DisplayClass)));
-        return string.Join("  |  ", parts);
-    }
-
     private Control BuildGoodsRow(int index, Offer offer)
     {
         string? refusal = Refusal(offer);
         string few = offer.Left is not { } left ? "" : offer.IsSecondHand ? Spent(offer) : $"{left} left";
-        string detail = offer.IsScroll && offer.Teaches.Count > 0
-            ? string.Join(", ", offer.Teaches.Select(a => $"{DisplayClass(a.ClassName)} {a.Level}")) : GoodsLine(offer.Item);
-        return BuildItemRow(offer.Item, new InventoryItem { Id = offer.Item.Id, Used = offer.Used }, offer.Left ?? 1, [detail, offer.IsScroll ? "" : offer.Item.Description, few], Asking(offer), "Buy", refusal,
+        return BuildItemRow(offer.Item, new InventoryItem { Id = offer.Item.Id, Used = offer.Used }, offer.Left ?? 1, few, Asking(offer), "Buy", refusal,
             Math.Min(offer.Item.StackLimit, offer.Left ?? int.MaxValue), count => BuyGoods(index, count));
     }
 
     private static string Spent(Offer offer)
         => offer.Used > 0 && offer.Item.ChargesLeft(offer.Used) is >= 0 and var charges ? $"Sold by a player, {charges} charges left" : "Sold by a player";
 
-    /// <summary>An item with its price and a button for one, and for a stack when it has more than one.</summary>
-    private Control BuildItemRow(ItemDef item, InventoryItem shown, int held, string[] details, int price, string verb, string? refusal, int stack, Action<int> trade)
+    /// <summary>An item with its price and a button for one, and for a stack when it has more than one. What it can do is in its description under the pointer.</summary>
+    /// <param name="note">Something about this offer and not about the item, or empty.</param>
+    private Control BuildItemRow(ItemDef item, InventoryItem shown, int held, string note, int price, string verb, string? refusal, int stack, Action<int> trade)
     {
         var row = new PanelContainer { MouseFilter = Control.MouseFilterEnum.Pass, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         row.AddThemeStyleboxOverride("panel", RowStyle());
@@ -395,43 +372,50 @@ public partial class SpellVendorUI : CanvasLayer
         row.AddChild(line);
 
         var (symbol, tone) = CharacterSheetUI.ItemSymbol(item);
-        var icon = Folio.Icon(line, symbol, 0, 0, 56, tone);
-        icon.CustomMinimumSize = new Vector2(56, 56);
+        var icon = Folio.Icon(line, symbol, 0, 0, IconSide, tone);
+        icon.CustomMinimumSize = new Vector2(IconSide, IconSide);
         icon.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
-        new StackBadge(icon, 56).Count(held);
+        new StackBadge(icon, IconSide).Count(held);
 
-        var middle = new VBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
-        middle.AddThemeConstantOverride("separation", 1);
-        middle.AddChild(UiKit.Label(item.Name, 22, refusal == null ? UiKit.Text : UiKit.Muted));
-        foreach (string text in details)
-        {
-            if (string.IsNullOrWhiteSpace(text)) continue;
-            var label = UiKit.Label(text, 15, UiKit.Muted, false);
-            label.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-            label.CustomMinimumSize = new Vector2(740, 0);
-            middle.AddChild(label);
-        }
-        line.AddChild(middle);
-
-        var right = new VBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore, CustomMinimumSize = new Vector2(250, 0) };
-        right.AddThemeConstantOverride("separation", 4);
-        var priceLabel = UiKit.Label(FormatCoins(price), 18, UiKit.Gold);
-        priceLabel.HorizontalAlignment = HorizontalAlignment.Center;
-        right.AddChild(priceLabel);
-        var buttons = new HBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore, Alignment = BoxContainer.AlignmentMode.Center };
+        AddName(line, item.Name, refusal == null, note);
+        AddPrice(line, price);
+        var buttons = new HBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore, CustomMinimumSize = new Vector2(228, 0), SizeFlagsVertical = Control.SizeFlags.ShrinkCenter };
         buttons.AddThemeConstantOverride("separation", 8);
-        right.AddChild(buttons);
         foreach (int count in stack > 1 && refusal == null ? new[] { 1, stack } : new[] { 1 })
         {
             Button buy = MakeButton(refusal ?? (count > 1 ? $"{verb} {count}" : verb), 15);
-            buy.CustomMinimumSize = new Vector2(refusal == null ? 110 : 190, 38);
+            buy.CustomMinimumSize = new Vector2(refusal == null ? 110 : 228, 38);
             buy.Disabled = refusal != null;
             if (refusal == null) buy.TooltipText = $"{verb} {count} for {FormatCoins((int)Math.Min(int.MaxValue, (long)price * count))}.";
             buy.Pressed += () => trade(count);
             buttons.AddChild(buy);
         }
-        line.AddChild(right);
+        line.AddChild(buttons);
         return row;
+    }
+
+    private const int IconSide = 44;
+
+    private static void AddName(HBoxContainer line, string name, bool bright, string note)
+    {
+        var label = UiKit.Label(name, 22, bright ? UiKit.Text : UiKit.Muted);
+        label.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+        label.VerticalAlignment = VerticalAlignment.Center;
+        label.ClipText = true;
+        label.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
+        line.AddChild(label);
+        if (note == "") return;
+        var extra = UiKit.Label(note, 15, UiKit.Muted, false);
+        extra.VerticalAlignment = VerticalAlignment.Center;
+        line.AddChild(extra);
+    }
+
+    private static void AddPrice(HBoxContainer line, int price)
+    {
+        var label = UiKit.Label(FormatCoins(price), 18, UiKit.Gold);
+        label.CustomMinimumSize = new Vector2(190, 0);
+        (label.HorizontalAlignment, label.VerticalAlignment) = (HorizontalAlignment.Right, VerticalAlignment.Center);
+        line.AddChild(label);
     }
 
     /// <summary>Buys from the goods list. Only what fits in the inventory is paid for.</summary>
@@ -505,8 +489,8 @@ public partial class SpellVendorUI : CanvasLayer
         line.AddChild(levelLabel);
 
         var (symbol, tone) = SpellBookUI.Symbol(ability);
-        var icon = Folio.Icon(line, symbol, 0, 0, 56, tone);
-        icon.CustomMinimumSize = new Vector2(56, 56);
+        var icon = Folio.Icon(line, symbol, 0, 0, IconSide, tone);
+        icon.CustomMinimumSize = new Vector2(IconSide, IconSide);
         icon.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
 
         string kindText = ability.Kind switch { AbilityKind.Song => "SONG", AbilityKind.Spell => "SPELL", AbilityKind.Ability => "ABILITY", _ => "SCROLL" };
@@ -516,26 +500,13 @@ public partial class SpellVendorUI : CanvasLayer
         kindLabel.VerticalAlignment = VerticalAlignment.Center;
         line.AddChild(kindLabel);
 
-        var middle = new VBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
-        middle.AddThemeConstantOverride("separation", 1);
-        var nameLabel = UiKit.Label(ability.Name, 22, known ? UiKit.Muted : UiKit.Text);
-        middle.AddChild(nameLabel);
-        var desc = UiKit.Label(ability.Description, 15, UiKit.Muted, false);
-        desc.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        desc.CustomMinimumSize = new Vector2(740, 0);
-        middle.AddChild(desc);
-        middle.AddChild(UiKit.Label(AbilityMetaLine(ability), 13, new Color(0.55f, 0.62f, 0.70f, 1f), false));
-        line.AddChild(middle);
-
-        var right = new VBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore, CustomMinimumSize = new Vector2(170, 0) };
-        right.AddThemeConstantOverride("separation", 4);
-        var priceLabel = UiKit.Label(FormatCoins(price), 18, UiKit.Gold);
-        priceLabel.HorizontalAlignment = HorizontalAlignment.Center;
-        right.AddChild(priceLabel);
+        AddName(line, ability.Name, !known, "");
+        AddPrice(line, price);
 
         string buttonText = known ? "Known" : Holds(ability) ? "In your bags" : "Buy Scroll";
         Button buy = MakeButton(buttonText, 15);
-        buy.CustomMinimumSize = new Vector2(160, 38);
+        buy.CustomMinimumSize = new Vector2(228, 38);
+        buy.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
         buy.Disabled = known || Holds(ability);
         buy.TooltipText = known
             ? $"{ability.Name} is already known."
@@ -544,8 +515,7 @@ public partial class SpellVendorUI : CanvasLayer
                 : $"Buy the scroll of {ability.Name} for {FormatCoins(price)}.";
         int rowIndex = index;
         buy.Pressed += () => Buy(rowIndex);
-        right.AddChild(buy);
-        line.AddChild(right);
+        line.AddChild(buy);
 
         return row;
     }

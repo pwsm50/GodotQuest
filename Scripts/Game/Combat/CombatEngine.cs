@@ -410,11 +410,8 @@ public sealed partial class CombatEngine
         else if (DistanceToHelped(ally) is var far && far > ReachOf(ability) && far > Farther(ability, ReachOf(ability))) { Message?.Invoke("Your target is too far away."); return false; }
         else if (ally != this && !(AllyPet && ally == AllyTarget) && Overpowers(ability, ally._player.Level)) { Message?.Invoke("Your spell is too powerful for your intended target."); return false; }
 
-        if (GetCooldownRemaining(ability.Id) > 0f)
-        {
-            Message?.Invoke($"{ability.Name} is not ready yet ({Math.Ceiling(GetCooldownRemaining(ability.Id))}s).");
-            return false;
-        }
+        // No message: the hotbar shows the wait.
+        if (GetCooldownRemaining(ability.Id) > 0f) return false;
 
         if (PlayerSitting && ability.Kind != AbilityKind.Ability)
         {

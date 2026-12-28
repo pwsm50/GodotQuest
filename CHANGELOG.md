@@ -4,6 +4,14 @@
 
 - When a player's game stood still for a moment on a server, for example while a zone loaded, the server took the connection for a slow one. For a while it then sent that player no movement of creatures or other players. It no longer does.
 
+## Unreleased — Quieter chat
+
+- Using an ability, spell or `/shield` before it is ready no longer writes a line in the chat. The hotbar still shows the time left.
+
+## Unreleased — Shorter merchant lists
+
+- The merchant window shows one line for each item, with name, price and buttons. Stats and descriptions are in the tooltip.
+
 ## Unreleased — Large raids on a server gather faster
 
 - The server sends the list of a raid once, after all the changes of a moment, instead of again for each person who joins. With 71 test players this flooded the connection, and on a busy computer the raid took twice as long to gather.
