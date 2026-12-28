@@ -115,10 +115,10 @@ internal static class GuardChecks
             tick(.2f);
         }
 
-        // Asleep it does not go after what strays into town.
-        var sleeper = Mob();
+        // A spell starts the fight as well.
+        var peaceful = Mob();
         game.Combat.StopAutoAttack();
-        sleeper.Aggroed = false;
+        peaceful.Aggroed = false;
         player.TeleportTo(Beside());
         game.SelectTarget(guard);
         game.Character.SetAllAbilities(true);
@@ -127,6 +127,8 @@ internal static class GuardChecks
         game.Combat.Message += Hear;
         for (int i = 0; i < 12 && Mob().LocalDamage <= 0; i++)
         {
+            // In a city that hates the player others interrupt the spell.
+            if (i > 0) calm();
             player.TeleportTo(Beside());
             game.SelectTarget(guard);
             game.Combat.TryUseAbility("cleric_smite");

@@ -222,6 +222,7 @@ internal static class FactionChecks
         Check(guard.Def.IsPeacefulGuard && !guard.Def.AttacksOnSight, "a guard held a grudge after the standing was mended");
 
         // Turning on a peaceful townsperson takes two tries.
+        Breathe();
         if (Folk().FirstOrDefault(n => !n.Def.IsAttackable && !n.Def.IsMerchant && !n.Def.IsGuildMaster) is { } friendly)
         {
             player.TeleportTo(Beside(friendly));
@@ -229,7 +230,7 @@ internal static class FactionChecks
             game.ToggleAutoAttack();
             Check(!friendly.Def.IsAttackable && !game.Combat.IsAutoAttacking, "one press was enough to attack a friend");
             game.ToggleAutoAttack();
-            Check(friendly.Def.IsAttackable && game.Combat.IsAutoAttacking && game.Combat.Target?.DefId == friendly.Id, $"the second press did not start the fight: {heard}");
+            Check(friendly.Def.IsAttackable && game.Combat.IsAutoAttacking && game.Combat.Target?.DefId == friendly.Id, $"the second press did not start the fight with {friendly.Name}: {heard}, alive {game.Character.IsAlive}, dead {player.IsDead}, attackable {friendly.Def.IsAttackable}, attacking {game.Combat.IsAutoAttacking}, target {game.Combat.Target?.Name}, {friendly.CurrentHp}");
             game.Combat.StopAutoAttack();
             Breathe();
         }
