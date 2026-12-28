@@ -145,7 +145,7 @@ public sealed partial class CombatEngine
     {
         MobSpell spell = by.Ability.Spell!;
         float reach = Farther(by.Ability, spell.AreaMeters);
-        foreach (CombatMob mob in _mobs.Where(m => m.IsAlive && m.IsAttackable && !m.IsCharmed && m.DistanceTo(x, y, z) <= reach + m.BodyRadius)
+        foreach (CombatMob mob in _mobs.Where(m => m.IsAlive && m.IsAttackable && !m.IsCharmed && m.DistanceTo(x, y, z) <= reach + m.BodyRadius && HasClearPath?.Invoke(x, y, z, m) != false)
                      .OrderBy(m => m.DistanceTo(x, y, z)).Take(most).ToList())
         {
             if (!_player.IsAlive) return;
@@ -173,6 +173,7 @@ public sealed partial class CombatEngine
         if (by.Ability.IsSong && effect.RunSpeedPct > 0f) effect.RunSpeedPct += _player.Alternate.Value(AaEffect.SongRunSpeed);
         effect.Id = by.EffectId;
         effect.Source = by.Ability.IsSong ? "Bard song" : "Spell";
+        if (effect.IsRoot) effect.RootHold = _player.Alternate.Value(AaEffect.RootHolds);
         if (by.Ability.IsSong && !effect.IsStun) effect.DurationSeconds = effect.RemainingSeconds = SongDurationSeconds;
         else if (effect.DurationSeconds > 0f && !effect.IsStun)
             effect.DurationSeconds = effect.RemainingSeconds = effect.DurationSeconds * (1f + Focus(LongerSpell, by.Ability) / 100f);

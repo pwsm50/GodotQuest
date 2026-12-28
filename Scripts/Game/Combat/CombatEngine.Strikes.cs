@@ -204,7 +204,7 @@ public sealed partial class CombatEngine
             CombatText?.Invoke(mob, "Resist", 0);
             return;
         }
-        DamageMob(mob, Math.Max(1, damage * strength / 100), ability.Name);
+        DamageMob(mob, Math.Max(1, damage * strength / 100), ability.Name, jolts: true);
     }
 
     private void LayHands(AbilityDef ability)

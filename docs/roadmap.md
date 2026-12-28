@@ -17,7 +17,7 @@ What EverQuest had, what this game has, and what is left to build. Written 2026-
 | Area | Works today | Biggest gap |
 | --- | --- | --- |
 | Zones and creatures | 174 of 176 zones can be reached, 97 later zones have about 25,500 places to spawn | Little of it seen on screen yet. |
-| Mob combat | Classes, spells, fleeing, calling friends, raid bosses of every expansion | Sleep and roots hold through damage, bane-only bosses can be hurt by anything |
+| Mob combat | Classes, spells, fleeing, calling friends, raid bosses of every expansion | Bane-only bosses can be hurt by anything |
 | Player combat | Melee, spells, stacking, resists, fizzles, resting | [Melee rules](reference/melee.md), [skills and training](reference/skill-training.md) |
 | Classes | 14 playable races, 15 classes, over 2,100 class spells to level 65 | [Pets](reference/pets.md) with bodies, orders and their own spells, charm, familiars. [Class skills](reference/class-skills.md) and [alternate advancement](reference/alternate-advancement.md) work |
 | Death | Items stay on a corpse, experience debt, bind points, resurrection, consent, falls and drowning | Little |
@@ -48,8 +48,6 @@ Do not "fix" these.
 
 | Gap | State | Size | From | Depends on |
 | --- | --- | --- | --- | --- |
-| **Sleep through damage.** A creature put to sleep stays asleep while it is hit. In EverQuest any damage wakes it. Players and pets do wake. | missing | S | Classic | None |
-| **Roots through damage.** Roots only run out. In EverQuest damage can break them early, and a rooted creature hits whoever is nearest. | missing | S | Classic | None |
 | **Area spells of creatures** only hit the player they fight and that player's pet, not everyone who stands there. | partial | M | Classic | None |
 | **Bosses that only bane weapons hurt.** 70 kinds are marked so in the data, among them Emperor Ssraeshza and Lord Inquisitor Seru, but any weapon hurts them. Bane damage itself works. | missing | S | Luclin on | None |
 | **Sitting draws attention.** EverQuest's creatures notice somebody who sits from further away and prefer to hit them. Here sitting only makes blows land in full. | missing | S | Classic | None |
@@ -61,8 +59,7 @@ Do not "fix" these.
 
 | Gap | State | Size | From | Depends on |
 | --- | --- | --- | --- | --- |
-| **Casting through walls.** Player spells check range but not sight. Bows and item clicks do check it. | missing | S | Classic | None |
-| **Alternate abilities without effect.** Living Shield, Enhanced Root, Viscid Roots, Permanent Illusion, Elemental Pact, Scribble Notes, Soul Abrasion, Unfailing Divinity and Dragon Punch can be bought and do nothing, see [alternate advancement](reference/alternate-advancement.md). Three need roots to break first. The warriors' `/shield` is missing too. | partial | S | Luclin on | Roots |
+| **Alternate abilities without effect.** Living Shield, Permanent Illusion, Elemental Pact, Scribble Notes, Soul Abrasion, Unfailing Divinity and Dragon Punch can be bought and do nothing, see [alternate advancement](reference/alternate-advancement.md). The warriors' `/shield` is missing too. | partial | S | Luclin on | None |
 | **Lowest level for strong buffs.** Spells above level 50 land on anyone. EverQuest needed level 40 to 45, depending on the spell. | missing | S | Kunark | None |
 | **Resisted calming spells** always anger the creature. EverQuest first checked charisma, which also helped charm and memory blur. | partial | S | Classic | None |
 | **Damage over time** is not cut to two thirds on a moving creature. | missing | S | Classic | None |
@@ -150,7 +147,7 @@ Made on 2026-12-27.
 
 Nothing large is left to build.
 
-1. **The combat rules that change fights:** waking from sleep, breaking roots, bane damage and bane-only bosses, sight for spells, and hidden players online.
+1. **The combat rules that change fights:** bosses that only bane weapons hurt.
 2. **Play it.** A first evening on two computers, then zones, raids, quests, crafting and epics on screen. Fix what breaks.
 3. **The medium rows.** The missing objects of the later zones, and gear and raid size for test players.
 4. **The small rows** above, in any order.

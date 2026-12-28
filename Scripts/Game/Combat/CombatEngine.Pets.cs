@@ -315,6 +315,7 @@ public sealed partial class CombatEngine
         pet.TickIn += EffectTickSeconds;
         int change = pet.Level < StrongPetLevel ? WeakPetHealing : StrongPetHealing;
         if (pet.Order == PetOrder.Sit && pet.Target == null && pet.Level < StrongPetLevel) change += change / 2;
+        pet.Effects.RemoveAll(e => Escapes(e, pet.Profile.Resists.GetValueOrDefault(e.RootResist, BaseResist), pet.Level, false));
         foreach (ActiveEffect effect in pet.Effects) { change += effect.HpPerTick; effect.HpPerTick += effect.HpPerTickGrowth; }
         pet.Hp = Math.Min(pet.MaxHp, pet.Hp + change);
         if (pet.Hp > 0) return true;
@@ -396,7 +397,7 @@ public sealed partial class CombatEngine
         if (shield > 0 && pet == _pet && !mob.IsDuelist) HurtPet(pet, mob, shield);
     }
 
-    private void StrikeByPet(PetState pet, CombatMob mob, int damage, string source = "") => DamageMob(mob, damage, source == "" ? pet.Name : source, "Pet", by: pet == _pet ? pet : null);
+    private void StrikeByPet(PetState pet, CombatMob mob, int damage, string spell = "") => DamageMob(mob, damage, spell == "" ? pet.Name : spell, "Pet", by: pet == _pet ? pet : null, jolts: spell != "");
 
     private void PetClassAttack(PetState pet, CombatMob mob)
     {
@@ -515,6 +516,7 @@ public sealed partial class CombatEngine
         }
         if (damage <= 0) return true;
         HurtPet(pet, mob, damage);
+        if (pet.IsAlive && !spell.Has(RootEffect)) TearPetRoots(pet, mob.Level);
         if (spell.IsLifetap && mob.IsAlive) HealMob(mob, damage);
         return true;
     }

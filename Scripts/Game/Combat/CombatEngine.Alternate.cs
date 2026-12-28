@@ -219,7 +219,7 @@ public sealed partial class CombatEngine
             if (mob.Effects.Any(e => e.Id == mark.Id) || !PlaceOn(mob, mark)) { Message?.Invoke(NoHold); return; }
             int mana = _player.Mana, damage = Math.Min(MostManaBurn, _rng.Next(mana * 3 / 2, mana * 2 + 1));
             _player.SpendMana(mana);
-            DamageMob(mob, damage, a.Name);
+            DamageMob(mob, damage, a.Name, jolts: true);
             return;
         }
         int health = _player.Hp;
@@ -230,7 +230,7 @@ public sealed partial class CombatEngine
             burning.Caster = this;
             PlaceOn(mob, burning);
         }
-        DamageMob(mob, health, a.Name);
+        DamageMob(mob, health, a.Name, jolts: true);
         if (AlternateAbilities.Spell(spell.RecourseId) is { } fuel) LandOnPlayer(fuel);
     }
 

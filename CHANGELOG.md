@@ -5,11 +5,20 @@
 - On a server, **Change Password** stands above the list of your characters. It asks for the old password.
 - Server and players have to update together.
 
+## Unreleased — Sleep, roots and walls
+
+- Any damage wakes a sleeping creature. Leave the ones your enchanter has put to sleep alone.
+- Spells that hurt can break roots, and rooted creatures sometimes get free by themselves. A rooted creature hits whoever is closest.
+- Harmful spells no longer go through walls. "You cannot see your target" means that something is in the way.
+- Enhanced Root and Viscid Roots work.
+- Players and server have to update together. See [class spells](docs/reference/class-spells.md#rules).
+
 ## Unreleased — Invisible players are invisible
 
 - On a server, invisible and hidden players can only be seen by those who see the invisible, with the name in parentheses. Your own group is no exception, but the group window still targets them.
 - Invisibility sends your pet away and breaks a charm, as in EverQuest. The Hide skill does not.
 - Server and players have to update together.
+
 ## Unreleased — Bags have sizes
 
 - A bag holds only things up to its size, as in EverQuest: a belt pouch takes small items, a backpack also swords and shields. The tooltip shows the size of an item and what a bag holds.

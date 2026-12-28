@@ -360,6 +360,7 @@ public sealed partial class CombatEngine
             if (target == null || !target.IsAlive) { reason = "No valid target."; return false; }
             if (!InRange(ability, target)) { reason = "Target is too far away."; return false; }
             if (IsMelee(ability) && !IsFacing(target)) { reason = "You must face your target."; return false; }
+            if (NeedsSight(ability) && !StillSees(target)) { reason = FacingMessage; return false; }
         }
         return true;
     }
@@ -394,7 +395,7 @@ public sealed partial class CombatEngine
             if (resolved == null || !resolved.IsAlive) { Message?.Invoke("You have no valid target."); return false; }
             SetTarget(resolved);
             if (!InRange(ability, resolved)) { Message?.Invoke("Your target is too far away."); return false; }
-            if (IsMelee(ability) && !IsFacing(resolved)) { Message?.Invoke(FacingMessage); return false; }
+            if (IsMelee(ability) && !IsFacing(resolved) || NeedsSight(ability) && !Sees(resolved)) { Message?.Invoke(FacingMessage); return false; }
         }
 
         if ((WhyNoSpell(ability, target ?? Target) ?? WhyNoStrike(ability, target ?? Target) ?? WhyNoReagents(ability)) is { } hindrance) { Message?.Invoke(hindrance); return false; }
@@ -595,7 +596,7 @@ public sealed partial class CombatEngine
                     {
                         int applied = ApplyResist(target, direct, ability);
                         if (applied <= 0) return;
-                        DamageMob(target, applied, ability.Name);
+                        DamageMob(target, applied, ability.Name, jolts: !ability.HasFlag("root"));
                         // Lifetap heal.
                         if (ability.HealMax > 0f)
                         {
@@ -609,7 +610,7 @@ public sealed partial class CombatEngine
                     foreach (CombatMob mob in MobsInPbaERange())
                     {
                         int applied = ApplyResist(mob, direct, ability);
-                        DamageMob(mob, applied, ability.Name);
+                        DamageMob(mob, applied, ability.Name, jolts: !ability.HasFlag("root"));
                     }
                 }
             }
@@ -710,7 +711,7 @@ public sealed partial class CombatEngine
         foreach (CombatMob mob in _mobs)
         {
             if (!mob.IsAlive) continue;
-            if (mob.DistanceTo(_playerX, _playerY, _playerZ) <= PbaERadiusMeters + 0.5f) yield return mob;
+            if (mob.DistanceTo(_playerX, _playerY, _playerZ) <= PbaERadiusMeters + 0.5f && Sees(mob)) yield return mob;
         }
     }
 
@@ -765,6 +766,8 @@ public sealed partial class CombatEngine
         AbilityDef? song = _activeSong;
         if (song == null || !_player.IsAlive) return;
         if (_player.IsStunned || _player.IsMezzed || _player.IsSilenced) return;
+        // It goes on, but does not reach a creature that is far away or behind a wall.
+        if (NeedsEnemy(song, Target) && Target is { IsAlive: true } listener && (!InRange(song, listener) || NeedsSight(song) && !Sees(listener))) return;
         ExecuteAbility(song, Target, pulse: true);
         RollAbilitySkillUp(song);
     }
@@ -1043,12 +1046,12 @@ public sealed partial class CombatEngine
 
     // ------------------------------------------------------------------------------------------------ damage / death
 
-    internal void DamageMob(CombatMob mob, int amount, string source, string kind = "Damage", bool melee = false, PetState? by = null)
+    internal void DamageMob(CombatMob mob, int amount, string source, string kind = "Damage", bool melee = false, PetState? by = null, bool jolts = false)
     {
         if (mob == null || !mob.IsAlive || amount <= 0) return;
         mob.HitsWhileCasting++;
         Reveal(mob);
-        if (mob.IsRemote) { HitFar(mob, amount, kind, melee, by != null); return; }
+        if (mob.IsRemote) { HitFar(mob, amount, kind, melee, by != null, jolts); return; }
         if (melee || kind == "Pet") amount = SoakWithRune(mob.Effects, amount);
         if (amount <= 0) { if (by != null) AngerAtPet(mob, LeastThreat); else Anger(mob); CombatText?.Invoke(mob,"Absorbed",0); return; }
         // Practice targets still trigger aggro, combat text and hit reactions.
@@ -1060,7 +1063,7 @@ public sealed partial class CombatEngine
         CombatText?.Invoke(mob,kind,-applied);
         DamageDealt?.Invoke(mob, applied);
         _world?.OtherHit?.Invoke(this, mob, applied);
-        if (mob.Hp > 0) return;
+        if (mob.Hp > 0) { Rouse(mob, by?.Level ?? _player.Level, jolts); return; }
         if (_world != null) _world.FinishKill(mob, this);
         else HandleMobDeath(mob, source);
     }
@@ -1318,9 +1321,11 @@ public sealed partial class CombatEngine
         while (mob.EffectTickAccum >= EffectTickSeconds && mob.IsAlive)
         {
             mob.EffectTickAccum -= EffectTickSeconds;
-            for (int i = 0; i < mob.Effects.Count && mob.IsAlive; i++)
+            // Damage can end sleep, and roots may give way, so the list changes on the way.
+            foreach (ActiveEffect effect in mob.Effects.ToList())
             {
-                ActiveEffect effect = mob.Effects[i];
+                if (!mob.IsAlive) break;
+                if (Escapes(effect, mob.Resist(effect.RootResist), mob.Level, false)) { mob.Effects.Remove(effect); continue; }
                 if (effect.HpPerTick < 0 && effect.FromCreature is { } creature) HurtByCreature(mob, -effect.HpPerTick, creature, shares: true);
                 else if (effect.HpPerTick < 0 && mob.IsAlive)
                     (effect.Caster ?? this).DamageMob(mob, -effect.HpPerTick, effect.Name, "DoT");
@@ -1329,6 +1334,7 @@ public sealed partial class CombatEngine
                     mob.Hp = Math.Min(mob.MaxHp, mob.Hp + effect.HpPerTick);
             }
         }
+        if (mob.IsAlive) TurnToClosest(mob);
     }
 
     // ------------------------------------------------------------------------------------------------ tick
@@ -1471,6 +1477,7 @@ public sealed partial class CombatEngine
         TickShots(dt);
         TickDoubt(dt);
         TickRains(dt);
+        TickOwnRoots(dt);
 
         // Pet.
         TickPet(dt);

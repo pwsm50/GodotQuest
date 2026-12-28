@@ -102,7 +102,7 @@ internal static class SpellEffects
                 case 97 when onPlayer: effect.MaxManaModifier += value; break;
                 case 87 when onPlayer: effect.ZoomPercent = value; break;
                 case 96: effect.IsSilence = true; break;
-                case 99: effect.IsRoot = true; break;
+                case 99: (effect.IsRoot, effect.RootLevel, effect.RootResist, effect.RootAdjust) = (true, level, spell.Resist, spell.ResistAdjust); break;
                 default: used = false; break;
             }
             any |= used;

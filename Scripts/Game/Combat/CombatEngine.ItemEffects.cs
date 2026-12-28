@@ -197,7 +197,7 @@ public sealed partial class CombatEngine
         if (target is not { IsAlive: true }) return "You have no valid target.";
         if (!target.IsAttackable) return $"You cannot attack {target.Name}.";
         if (DistanceToPlayer(target) > spell.RangeMeters + target.BodyRadius) return "Your target is too far away.";
-        if (CanSeePlayer?.Invoke(target) == false) return FacingMessage;
+        if (!Sees(target)) return FacingMessage;
         return WrongKind(spell, target);
     }
 
@@ -384,7 +384,7 @@ public sealed partial class CombatEngine
         if (lasting?.IsLull != true) Anger(mob, hate + (lasting != null ? EffectThreat(lasting) : hate < 0 ? 0f : 1f));
         if (damage <= 0) return;
         int taken = Math.Min(damage, mob.Hp);
-        DamageMob(mob, damage, spell.Name);
+        DamageMob(mob, damage, spell.Name, jolts: !spell.Has(RootEffect));
         if (spell.IsLifetap && _player.IsAlive) ApplyHealing(taken);
     }
 

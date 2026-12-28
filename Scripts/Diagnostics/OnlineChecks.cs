@@ -395,6 +395,11 @@ internal static class OnlineChecks
                 await OnlineRestChecks.Run(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until);
                 return failures == 0;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "holds")
+            {
+                await OnlineHoldChecks.Run(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until);
+                return failures == 0;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "spells")
             {
                 await WorldSpellChecks.Online(game, app.World, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until, Wait);
@@ -801,7 +806,7 @@ internal static class OnlineChecks
         await Wait(1);
         int full = mob.Hp;
         GD.Print($"ONLINE      fighting {prey.Name}, level {prey.Def.Level}, {full} health, {prey.WorldX:0} {prey.WorldY:0} {prey.WorldZ:0}");
-        Ask(Msg.Hit, prey, w => { w.Write(5); w.Write(true); w.Write(false); });
+        Ask(Msg.Hit, prey, w => { w.Write(5); w.Write(true); w.Write(false); w.Write(false); });
         await Until(() => mob.Hp < full && mob.Aggroed && vitals.GetValueOrDefault(prey.Number).Hp < full, "the friend's blow", 5);
         Check(mob.Hp == full - 5 && mob.Holder != null && vitals.GetValueOrDefault(prey.Number).Hp == full - 5, "the second player's blow is seen by both, and the creature turns on them");
         await Wait(1);
@@ -833,7 +838,7 @@ internal static class OnlineChecks
         await Until(() => { WakeUp(game); if (!game.Combat.IsAutoAttacking) game.ToggleAutoAttack(); return game.Combat.IsAutoAttacking; }, "the attack", 10);
         await Until(() => mob.PlayerDamage > 0 && mob.Hp < before2, "the first player's blow", 30);
         Check(mob.PlayerDamage > 0, $"the first player hits for {mob.PlayerDamage}");
-        Ask(Msg.Hit, prey, w => { w.Write(100000); w.Write(true); w.Write(false); });
+        Ask(Msg.Hit, prey, w => { w.Write(100000); w.Write(true); w.Write(false); w.Write(false); });
         await Until(() => !prey.IsAlive, "its death", 5);
         await Wait(.5);
         Check(end is { Sharers: 2, Credited: true, Loot: true }, $"the second did more and gets its loot: {end}");
@@ -865,7 +870,7 @@ internal static class OnlineChecks
             await Until(() => casts > 0 || !game.Character.IsAlive, "a spell", 60);
             Check(casts > 0, $"{mage.Name}, level {mage.Def.Level}, casts at the first player and the second sees it");
             GD.Print("ONLINE      " + string.Join(" | ", game.Chat.Texts.TakeLast(8)));
-            Ask(Msg.Hit, mage, w => { w.Write(100000); w.Write(false); w.Write(false); });
+            Ask(Msg.Hit, mage, w => { w.Write(100000); w.Write(false); w.Write(false); w.Write(false); });
             await Until(() => !mage.IsAlive, "the caster's death", 5);
         }
 
@@ -1011,7 +1016,7 @@ internal static class OnlineChecks
         await Wait(.5);
         // The server sends its own list of effects, so it is on the creature there too.
         Check(mob.Effects.Any(e => e.Id == ClassSkills.DisarmEffect && e.Caster == game.Combat), "a disarmed creature stays disarmed on the server");
-        friend.Tell(Msg.Hit, w => { w.Write(prey.Number); w.Write(1_000_000); w.Write(false); w.Write(false); });
+        friend.Tell(Msg.Hit, w => { w.Write(prey.Number); w.Write(1_000_000); w.Write(false); w.Write(false); w.Write(false); });
         await Until(() => !prey.IsAlive, "its death", 5);
         game.Character.DebugUnkillable = false;
         game.Character.SetAllAbilities(false);
@@ -1135,11 +1140,11 @@ internal static class OnlineChecks
             for (int n = r.ReadUInt16(); n > 0; n--) if (CreatureState.Read(r) is var c && c.Id.StartsWith(ContentRuntime.QuestPrefix)) called[c.Id] = c.Number;
         };
         if (game.Content.Npcs.FirstOrDefault(n => n.IsAlive && n.Number != 0 && n.Name.Replace('_', ' ').Contains("Peg Leg")) is not { } peg) { GD.Print("ONLINE      Peg Leg is not here"); return; }
-        friend.Tell(Msg.Hit, w => { w.Write(peg.Number); w.Write(1_000_000); w.Write(false); w.Write(false); });
+        friend.Tell(Msg.Hit, w => { w.Write(peg.Number); w.Write(1_000_000); w.Write(false); w.Write(false); w.Write(false); });
         await Until(() => called.Count > 0 && game.Content.FindNpc(called.Keys.First()) is { IsAlive: true }, "whom the script calls", 8);
         var spirit = game.Content.FindNpc(called.Keys.First())!;
         Check(spirit.IsRemote && spirit.Number == called[spirit.Id], $"{spirit.Name} rises for both when {peg.Name} dies");
-        friend.Tell(Msg.Hit, w => { w.Write(spirit.Number); w.Write(1_000_000); w.Write(false); w.Write(false); });
+        friend.Tell(Msg.Hit, w => { w.Write(spirit.Number); w.Write(1_000_000); w.Write(false); w.Write(false); w.Write(false); });
         await Until(() => game.Content.FindNpc(spirit.Id) == null && removed.Contains(called[spirit.Id]), "its end", 15);
         Check(true, "and is gone for both after its death");
     }
@@ -1229,7 +1234,7 @@ internal static class OnlineChecks
         await Until(() => known.DistanceTo(new Vector3(prey.WorldX, prey.WorldY, prey.WorldZ)) < 40f, "the server to know that the player is near", 10);
         long experience = game.Character.Experience;
         hunted = prey.Number;
-        friend.Tell(Msg.Hit, w => { w.Write(prey.Number); w.Write(1_000_000); w.Write(false); w.Write(false); });
+        friend.Tell(Msg.Hit, w => { w.Write(prey.Number); w.Write(1_000_000); w.Write(false); w.Write(false); w.Write(false); });
         await Until(() => !prey.IsAlive && end != null, "the kill", 5);
         await Wait(.3);
         Check(game.Character.Experience > experience && prey.LootIsOthers && end is { Credited: true, Loot: true }, $"a friend's kill nearby teaches both ({game.Character.Experience - experience}, {prey.Name} of level {prey.Def.Level}), and the loot is the friend's");
@@ -1258,7 +1263,7 @@ internal static class OnlineChecks
             walk(new Vector3(guard.WorldX - 2, guard.WorldY, guard.WorldZ));
             await Wait(.6);
             long learned = game.Character.Experience;
-            friend.Tell(Msg.Hit, w => { w.Write(guard.Number); w.Write(1_000_000); w.Write(false); w.Write(false); });
+            friend.Tell(Msg.Hit, w => { w.Write(guard.Number); w.Write(1_000_000); w.Write(false); w.Write(false); w.Write(false); });
             await Until(() => !guard.IsAlive, "the guard's end", 5);
             await Wait(.3);
             Check(game.Character.Experience > learned || Experience.Con(game.Character.Level, guard.Def.Level) == ConColor.Green, $"{guard.Name} gives experience like any other creature ({game.Character.Experience - learned})");
@@ -1334,7 +1339,7 @@ internal static class OnlineChecks
         end = null;
         var second = game.Content.Npcs.Where(n => n.IsRemote && n.IsAlive && n.Def.Kind == NpcKind.Mob && n.Def.IsAttackable && game.MobOf(n) is { AttacksOnSight: false, Aggroed: false }).MinBy(n => n.Def.Level)!;
         hunted = second.Number;
-        friend.Tell(Msg.Hit, w => { w.Write(second.Number); w.Write(1_000_000); w.Write(false); w.Write(false); });
+        friend.Tell(Msg.Hit, w => { w.Write(second.Number); w.Write(1_000_000); w.Write(false); w.Write(false); w.Write(false); });
         await Until(() => !second.IsAlive && end != null, "the raid's kill", 5);
         Check(end is { Loot: false } && !second.LootIsOthers, "the raid leader gets the loot, whoever killed it");
         game.ChatInput("/raiddisband");
@@ -1549,7 +1554,7 @@ internal static class OnlineChecks
         await Wait(.5);
         Pet(bones);
         for (int i = 0; i < 3; i++) { Goes(Near(first, 1.5f)); await Wait(.1); }
-        Ask(Msg.Hit, first, w => { w.Write(1); w.Write(true); w.Write(true); });
+        Ask(Msg.Hit, first, w => { w.Write(1); w.Write(true); w.Write(true); w.Write(false); });
         await Until(() => vitals.GetValueOrDefault(first.Number) is { OnPet: true }, "the creature to turn on the pet", 5);
         var spot = Near(first, reach * .6f);
         for (int i = 0; i < 40; i++) { Goes(spot); await Wait(.1); }
@@ -1558,7 +1563,7 @@ internal static class OnlineChecks
         Pet(PetLook.None);
         await Until(() => vitals[first.Number] is { OnPet: false }, "it to turn to the owner", 5);
         Check(vitals[first.Number].Holder == friend.Id, "without the pet it is after its owner");
-        Ask(Msg.Hit, first, w => { w.Write(100000); w.Write(true); w.Write(false); });
+        Ask(Msg.Hit, first, w => { w.Write(100000); w.Write(true); w.Write(false); w.Write(false); });
         await Until(() => !first.IsAlive, "its end", 5);
 
         // The player's pet on a creature of the server.
@@ -1624,7 +1629,7 @@ internal static class OnlineChecks
         app.Online!.Tell(Msg.PetGift, w => { w.Write(third.Number); w.Write(gift.Id); });
         await Until(Has, "a gift that came too late to come back", 5);
         Check(third.Gifts.Count == 1 && LootTables.Left(app.World!.ZoneCode, third).Drops.Any(d => d.Id == gift.Id), "a gift after the charm comes back, and the first one waits for whoever kills it");
-        Ask(Msg.Hit, third, w => { w.Write(100000); w.Write(true); w.Write(false); });
+        Ask(Msg.Hit, third, w => { w.Write(100000); w.Write(true); w.Write(false); w.Write(false); });
         await Until(() => !third.IsAlive, "the end of it", 5);
         game.Character.SetAllAbilities(false);
         game.Character.RestoreAll();
@@ -1846,7 +1851,7 @@ internal static class OnlineChecks
             foreach (var effect in on) SharedZone.WriteEffect(w, effect);
         });
         void Blow(DuelBlow kind, Action<BinaryWriter> body) => friend.Tell(Msg.DuelBlow, w => { w.Write((byte)kind); body(w); });
-        void Hit(int amount) => Blow(DuelBlow.Hit, w => { w.Write(amount); w.Write(true); });
+        void Hit(int amount) => Blow(DuelBlow.Hit, w => { w.Write(amount); w.Write(true); w.Write(false); });
         bool Shown(string text) => game.Chat.Texts.Any(t => t.Contains(text));
 
         me.SetLevel(20);
