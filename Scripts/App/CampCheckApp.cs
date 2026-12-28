@@ -1010,6 +1010,13 @@ public abstract partial class CampCheckApp : Node3D
                 CharacterSave.TestFolder ??= Path.Combine(Path.GetTempPath(), "camp-check-maps", Guid.NewGuid().ToString("N"));
                 await StartWorldAsync(opts,false,CreateDefaultDraft(feel=="mapplain" ? ClassId.Warrior : ClassId.Ranger),opts.Zone ?? "gfaydark",null,"Map checks");
                 if (_session?.Gameplay is not {} mapGame) { Leave(1); return; }
+                if (feel=="maptombstone")
+                {
+                    int wrongs=0;
+                    try { await TombstoneChecks.World(mapGame,_session,(ok,what)=>{ GD.Print($"TOMBSTONE {(ok ? "ok  " : "FAIL")} {what}"); if(!ok) wrongs++; },name=>DisplayServer.GetName()=="headless" ? Task.CompletedTask : CaptureAsync(name,.3)); Leave(wrongs==0 ? 0 : 1); }
+                    catch (Exception e) { GD.Print("TOMBSTONE failed "+e); Leave(1); }
+                    return;
+                }
                 if (feel=="mapwaypoint")
                 {
                     int wrongs=0;

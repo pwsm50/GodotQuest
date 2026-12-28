@@ -20,6 +20,8 @@ public partial class GameplaySession
     private readonly Waypoint _waypoint = new();
     internal Waypoint Waypoint => _waypoint;
     internal GuideTrail? Trail => _trail3D;
+    internal Tombstones Tombstones { get; } = new();
+    private bool _tombstonesStale = true;
     internal SkillTunerUI? SkillTuner { get; private set; }
 
     private void WireTracking()
@@ -28,6 +30,9 @@ public partial class GameplaySession
         _world.WorldRoot.AddChild(_trail3D);
         _world.Hud.SetTracker(_tracker);
         _world.Hud.SetWaypoint(_waypoint);
+        _world.Hud.SetTombstones(Tombstones);
+        Graves.Appeared += (_, _) => _tombstonesStale = true;
+        Graves.Vanished += _ => _tombstonesStale = true;
         _world.Hud.WaypointPicked += SetWaypoint;
         _world.Hud.NoGround += () => ShowMessage("There is no ground there to walk to.");
         _world.Hud.TrailPicked += FollowTrail;
@@ -112,6 +117,11 @@ public partial class GameplaySession
     private void TickTracking(float step, Vector3 feet)
     {
         _practiceWait -= step;
+        if (_tombstonesStale)
+        {
+            _tombstonesStale = false;
+            Tombstones.Show(Graves.All.Where(IsHere));
+        }
         _tracker.Tick(step, Character, feet.X, feet.Y, feet.Z, Content.Npcs, npc => !_combatMobs.TryGetValue(npc.Id, out var mob) || mob.Owner == null);
         CheckWaypoint(feet);
         _trail3D?.Tick(step, GuideTo(), feet);

@@ -325,6 +325,25 @@ internal static class OnlineChecks
                 Check(await CastBarChecks.Run(app.World, name => Picture(name, .2)), "the cast bar works on a server");
                 return failures == 0;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "tombstone")
+            {
+                await TombstoneChecks.World(game, app.World, Check, name => Picture(name, .4));
+                // The friend's corpse is theirs, and the player's own is back after a lost connection.
+                friend.Tell(Msg.Graves, w => { w.Write((byte)1); new Grave("friends", zone, "x", "hum", 6, app.World.Player!.GlobalPosition, 0, true).Write(w); });
+                await Until(() => game.Bodies.Any(b => b.Named), "the friend's corpse", 5);
+                await Wait(.3);
+                Check(game.Tombstones.Places.Count == 0, "another player's corpse has no tombstone");
+                game.Character.Inventory.Grant("bone_chip");
+                game.Character.TakeDamage(1_000_000);
+                await Until(() => game.Character.IsAlive && game.Tombstones.Places.Count == 1, "the player's tombstone", 20);
+                var marked = game.Tombstones.Places[0];
+                var old = app.World;
+                app.Online!.CutForTest();
+                await Until(() => app.World != old && app.World?.Gameplay != null && !app.Entering, "the way back", 60);
+                await Until(() => app.World!.Gameplay!.Tombstones.Places.SequenceEqual([marked]), "the tombstone after a lost connection", 10);
+                Check(true, "after a lost connection the tombstone is back");
+                return failures == 0;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "waypoint")
             {
                 await WaypointChecks.World(game, app.World, Check, name => Picture(name, .4));

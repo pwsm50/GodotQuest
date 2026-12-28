@@ -1,5 +1,9 @@
 # EverQuest changelog
 
+## Unreleased — A tombstone for your corpse
+
+- When you die, a tombstone on the map and the mini map marks where your corpse lies. It vanishes when the corpse is fully looted.
+
 ## Unreleased — No more frozen others after a stall
 
 - When a player's game stood still for a moment on a server, for example while a zone loaded, the server took the connection for a slow one. For a while it then sent that player no movement of creatures or other players. It no longer does.
