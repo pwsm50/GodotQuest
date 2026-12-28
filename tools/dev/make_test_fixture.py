@@ -118,6 +118,8 @@ def build_zone(zdir):
     textures.mkdir(exist_ok=True)
     write_grass_png(textures / "grass.png")
     write_stone_png(textures / "stone.png")
+    # Equal materials with equal pictures become one, so the fire needs a picture of its own.
+    (textures / "fire1.png").write_bytes(png_bytes(8, 8, [bytes((255, 40 + 24 * y, 0, 255)) * 8 for y in range(8)]))
 
     n = 80
     half = 350.0  # raw EQ units; humanoid height is ~5.93 units so scale is ~0.304 m/unit
@@ -204,6 +206,22 @@ def build_zone(zdir):
         if k % 3 == 0:
             add_box(x + 13, gy + 5, z - 6, 11, 11, 11, sub=2, radial_u=1.5)
 
+    # Torches: crossed fire cards on posts near the middle, each before a low wall. One unit is 3 m. "fire1" is the name of
+    # EverQuest's own flame texture, which the game replaces with volumetric fire.
+    fpos, fnorm, fuv, fidx = [], [], [], []
+    spots = [(math.cos(a) * r, math.sin(a) * r) for r, a in ((3, 0.3), (3, 1.9), (4, 3.4), (5, 5.0), (12, 0.8), (12, 4.0))]
+    for x, z in spots:
+        gy = height(x, z)
+        add_box(x, gy + 0.3, z, 0.05, 0.7, 0.05)
+        add_box(x, gy + 0.4, z - 0.3, 2.4, 1.2, 0.1)
+        for ux, uz in ((0.06, 0), (0, 0.06)):
+            base = len(fpos) // 3
+            for i, j in ((0, 0), (1, 0), (1, 1), (0, 1)):
+                fpos.extend([x + ux * (2 * i - 1), gy + 0.62 + 0.2 * j, z + uz * (2 * i - 1)])
+                fnorm.extend([uz / 0.06, 0, ux / 0.06])
+                fuv.extend([i, 1 - j])
+            fidx.extend([base, base + 1, base + 2, base, base + 2, base + 3])
+
     # Build zone glTF.
     gb = GltfBuilder()
     tv = gb.add_view(pack_float(tpos), 34962)
@@ -230,25 +248,35 @@ def build_zone(zdir):
         gb.add_accessor(pu, 5126, len(puv) // 2, "VEC2"),
         gb.add_accessor(pi, 5125, len(pidx), "SCALAR"),
     ]
+    fv, fn, fu, fi = gb.add_view(pack_float(fpos), 34962), gb.add_view(pack_float(fnorm), 34962), gb.add_view(pack_float(fuv), 34962), gb.add_view(pack_uint(fidx), 34963)
+    f_acc = [
+        gb.add_accessor(fv, 5126, len(fpos) // 3, "VEC3", ([min(fpos[k::3]) for k in range(3)], [max(fpos[k::3]) for k in range(3)])),
+        gb.add_accessor(fn, 5126, len(fnorm) // 3, "VEC3"),
+        gb.add_accessor(fu, 5126, len(fuv) // 2, "VEC2"),
+        gb.add_accessor(fi, 5125, len(fidx), "SCALAR"),
+    ]
     (zdir / "testzone.bin").write_bytes(gb.bin)
     gltf = {
         "asset": {"version": "2.0", "generator": "CampCheck synthetic fixture"},
         "scene": 0,
-        "scenes": [{"nodes": [0, 1]}],
+        "scenes": [{"nodes": [0, 1, 2]}],
         "nodes": [
             {"name": "Terrain", "mesh": 0},
             {"name": "Props", "mesh": 1, "translation": [0, 0, 0], "rotation": [0, math.sin(rot / 2), 0, math.cos(rot / 2)]},
+            {"name": "Fires", "mesh": 2},
         ],
         "meshes": [
             {"name": "Terrain", "primitives": [{"attributes": {"POSITION": t_acc[0], "NORMAL": t_acc[1], "TEXCOORD_0": t_acc[2]}, "indices": t_acc[3], "material": 0}]},
             {"name": "Props", "primitives": [{"attributes": {"POSITION": p_acc[0], "NORMAL": p_acc[1], "TEXCOORD_0": p_acc[2]}, "indices": p_acc[3], "material": 1}]},
+            {"name": "Fires", "primitives": [{"attributes": {"POSITION": f_acc[0], "NORMAL": f_acc[1], "TEXCOORD_0": f_acc[2]}, "indices": f_acc[3], "material": 2}]},
         ],
         "materials": [
             {"name": "Grass", "pbrMetallicRoughness": {"baseColorTexture": {"index": 0}, "baseColorFactor": [1, 1, 1, 1]}},
             {"name": "Stone", "pbrMetallicRoughness": {"baseColorTexture": {"index": 1}, "baseColorFactor": [1, 1, 1, 1]}},
+            {"name": "fire1", "pbrMetallicRoughness": {"baseColorTexture": {"index": 2}, "baseColorFactor": [1, 1, 1, 1]}},
         ],
-        "textures": [{"source": 0}, {"source": 1}],
-        "images": [{"uri": "Textures/grass.png", "name": "grass"}, {"uri": "Textures/stone.png", "name": "stone"}],
+        "textures": [{"source": 0}, {"source": 1}, {"source": 2}],
+        "images": [{"uri": "Textures/grass.png", "name": "grass"}, {"uri": "Textures/stone.png", "name": "stone"}, {"uri": "Textures/fire1.png", "name": "fire1"}],
         "buffers": [{"uri": "testzone.bin", "byteLength": len(gb.bin)}],
         "bufferViews": gb.buffer_views,
         "accessors": gb.accessors,
