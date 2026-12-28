@@ -675,6 +675,12 @@ public abstract partial class CampCheckApp : Node3D
                 Leave(0);
                 return;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_ZONE_MEMORY") is { Length: > 0 } remembered)
+            {
+                await StartWorldAsync(opts,false,CreateDefaultDraft(),null,null,"Memory checks");
+                Leave(_session?.Gameplay != null && await ZoneMemoryChecks.RunAsync(this, remembered.Split(',')) ? 0 : 1);
+                return;
+            }
             string summons = OS.GetEnvironment("CAMP_CHECK_SUMMON_ONLY");
             if (summons != "")
             {

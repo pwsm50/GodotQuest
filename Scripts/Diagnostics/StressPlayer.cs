@@ -183,7 +183,7 @@ internal static class StressPlayer
             if (began.Elapsed.TotalSeconds > told2 + 300)
             {
                 told2 = began.Elapsed.TotalSeconds;
-                Note($"{troubles} troubles, memory {Process.GetCurrentProcess().WorkingSet64 >> 20} MB; " + string.Join(", ", counts.OrderBy(c => c.Key).Select(c => $"{c.Value} {c.Key}")));
+                Note($"{troubles} troubles, memory {Process.GetCurrentProcess().WorkingSet64 >> 20} MB ({GC.GetTotalMemory(true) >> 20} MB of C# objects, {(long)Performance.GetMonitor(Performance.Monitor.MemoryStatic) >> 20} MB of the engine, {Performance.GetMonitor(Performance.Monitor.ObjectCount):0} engine objects, {Performance.GetMonitor(Performance.Monitor.ObjectOrphanNodeCount):0} nodes outside the scene); " + string.Join(", ", counts.OrderBy(c => c.Key).Select(c => $"{c.Value} {c.Key}")));
             }
         }
         Note("ends");
