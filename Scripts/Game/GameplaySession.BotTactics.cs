@@ -213,7 +213,7 @@ public partial class GameplaySession
             Think(b,band);
         }
         // A spell needs a caster who stands still. Songs do not.
-        if(band.WithPlayer && !band.Fighting && KeepAboard(b.Actor,b.Place)) { }
+        if((band.WithPlayer || _decks.ContainsKey(b.Actor)) && !band.Fighting && KeepAboard(b.Actor,b.Place)) { }
         else if(!engine.IsFeigned && !(engine.IsCasting && !engine.IsSongCasting)) Move(b,band,at,dt);
         engine.PlayerMoving=At(b.Actor)!=at && !_decks.ContainsKey(b.Actor);
         engine.PlayerSitting=Sits(b,band);

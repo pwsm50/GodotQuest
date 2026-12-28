@@ -140,7 +140,7 @@ internal static class BoatChecks
                     for (int i = 0; i < 600 && !there(); i++)
                     {
                         Vector3 local = ship.Place.AffineInverse() * player.GlobalPosition;
-                        bool beside = MathF.Abs(local.X - way) < .3f;
+                        bool beside = MathF.Abs(local.X - way) < .15f;
                         Run(world, beside ? ship.Place.Basis.Z * across : ship.Place.Basis.X * (way - local.X), i % 50 > 40);
                         await Steps(tree, 1);
                     }
@@ -154,7 +154,8 @@ internal static class BoatChecks
                 game.Board(ship);
                 await Steps(tree, 20);
                 // Round the mast, along the side.
-                for (int i = 0; bridged && i < 200 && MathF.Abs((ship.Place.AffineInverse() * player.GlobalPosition).Z) < MathF.Max(ship.Plank.X, ship.Plank.Y) + (ship.Def.Model == "ship" ? .75f : 0f); i++) { Run(world, ship.Place.Basis.Z * -side); await Steps(tree, 1); }
+                float rim = bridged && plank![0].Solid is { Shape: BoxShape3D { Size: var size } } first ? MathF.Abs((first.Transform * new Vector3(0, 0, -size.Z / 2)).Z) - .3f : 0f;
+                for (int i = 0; i < 200 && MathF.Abs((ship.Place.AffineInverse() * player.GlobalPosition).Z) < rim; i++) { Run(world, ship.Place.Basis.Z * -side); await Steps(tree, 1); }
                 walked = await Walk(() => player.IsSwimming || ships.Carrier == null && player.IsGrounded, -side);
                 GD.Print($"BOATS note {name}: {(walked && !player.IsSwimming ? "can" : "CANNOT")} be left on foot ({(ship.Place.AffineInverse() * player.GlobalPosition) / world.Meta.UnitScale * 10f:0})");
                 // Without a plank there has to be a way as well.
