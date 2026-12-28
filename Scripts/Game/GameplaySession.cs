@@ -322,7 +322,7 @@ public partial class GameplaySession : Node
                  $"startFallback={_startFallback} guildHall=\"{_start.GuildHallName}\"");
         if (_startFallback)
             GD.PushWarning("EverQuest: " + notice);
-        ShowMessage($"Welcome to {_world.Meta.ZoneName}, {Character.Name}. Press H at your guild master, Tab to target, Q to attack.");
+        ShowMessage($"Welcome to {_world.Meta.ZoneName}, {Character.Name}. Press {KeyBindings.Name(GameAction.Talk)} at your guild master, {KeyBindings.Name(GameAction.NextTarget)} to target, {KeyBindings.Name(GameAction.Attack)} to attack.");
     }
 
     private float GroundHeight(float x, float z, float hintY)
@@ -430,13 +430,18 @@ public partial class GameplaySession : Node
         Combat.SkillRaised += (skill, value) => ShowMessage($"{skill} raised to {value}.");
 
         Content.Message += text => ShowMessage(text);
-        Content.QuestAccepted += quest => { Say(ChatKind.Quest,$"Quest accepted: {quest.Title}. Press J to open your journal."); Journal.Refresh(); };
+        Content.QuestAccepted += quest => { Say(ChatKind.Quest,$"Quest accepted: {quest.Title}. Press {KeyBindings.Name(GameAction.Journal)} to open your journal."); Journal.Refresh(); };
         Content.QuestProgress += (entry, step) =>
             Say(ChatKind.Quest,$"{entry.Def.Title}: {step.Def.Description} ({step.Current}/{Math.Max(1, step.Def.Count)})");
         Content.QuestCompleted += OnQuestCompleted;
         Content.VendorRequested += OnVendorRequested;
 
         _world.CameraRig.RightClicked += OpenShopByClick;
+        _world.CameraRig.ViewChanged += first =>
+        {
+            Settings.FirstPerson = first;
+            Settings.Save();
+        };
         Vendor.Message += text => ShowMessage(text);
         Vendor.ItemPurchased += (id, count) =>
         {
@@ -490,7 +495,7 @@ public partial class GameplaySession : Node
         Sheet.Refresh();
         Escape.RefreshDebugLabels();
         RefreshHudNow();
-        ShowMessage($"You have reached level {level}! Open your spell book (V) to assign new abilities.");
+        ShowMessage($"You have reached level {level}! Open your spell book ({KeyBindings.Name(GameAction.SpellBook)}) to assign new abilities.");
     }
 
     private void OnLevelChanged(int level)
@@ -698,78 +703,45 @@ public partial class GameplaySession : Node
             if (!UiEdit.IsEditing && !Escape.IsOpen && !Input.IsMouseButtonPressed(MouseButton.Right)) TrySelectByClick(mb.Position);
             return;
         }
-        if (@event is not InputEventKey key || !key.Pressed || key.Echo) return;
-        if (UiEdit.IsEditing) return; // K/Esc and edit input belong to UiEditController.
-        Key code = key.PhysicalKeycode != Key.None ? key.PhysicalKeycode : key.Keycode;
-        if (code == Key.None) code = key.Keycode;
+        if (UiEdit.IsEditing) return; // Its own key, Escape and edit input belong to UiEditController.
         if (GetViewport().GuiGetFocusOwner() is LineEdit or TextEdit) return;
-        if (CanUseWorldInput() && !key.CtrlPressed && !key.AltPressed &&
-            (code is Key.Enter or Key.KpEnter or Key.Slash || key.Unicode == '/'))
-        {
-            Chat.Begin(code is Key.Enter or Key.KpEnter ? "" : "/");
-            UpdateInputState();
-            GetViewport().SetInputAsHandled();
-            return;
-        }
-
-        if (code == Key.F8 && Escape.DebugEnabled && !Escape.Visible && DebugTools != null)
-        {
-            DebugTools.Visible = !DebugTools.Visible;
-            GetViewport().SetInputAsHandled();
-            return;
-        }
-        if (code == Key.Escape)
+        if (@event is InputEventKey { Pressed: true, Echo: false } key && (key.PhysicalKeycode == Key.Escape || key.Keycode == Key.Escape))
         {
             HandleEscape();
             GetViewport().SetInputAsHandled();
             return;
         }
-        if (code is Key.M or Key.E or Key.V or Key.J)
-        {
-            switch (code)
-            {
-                case Key.M: _world.Hud.ToggleWorldMap(); break;
-                case Key.E: Sheet.Toggle(); break;
-                case Key.V: SpellBook.Toggle(); break;
-                case Key.J: Journal.Toggle(); break;
-            }
-            GetViewport().SetInputAsHandled();
-            return;
-        }
-        if (!CanUseWorldInput()) return;
+        if (KeyBindings.Pressed(@event) is { } action && Do(action)) GetViewport().SetInputAsHandled();
+    }
 
-        switch (code)
+    /// <summary>Does what a key stands for. False when that is not possible now, or when it belongs to another part of the interface.</summary>
+    private bool Do(GameAction action)
+    {
+        switch (action)
         {
-            case Key.C when !key.CtrlPressed && !key.AltPressed:
-                _craft.Toggle(); GetViewport().SetInputAsHandled(); break;
-            case Key.F1:
-                SelectTarget(null, self: true);
-                GetViewport().SetInputAsHandled();
-                break;
-            case Key.Tab:
-                if (CycleTarget()) GetViewport().SetInputAsHandled();
-                break;
-            case Key.H:
-                TryTalkToTarget();
-                GetViewport().SetInputAsHandled();
-                break;
-            case Key.Q:
-            case Key.F:
-                ToggleAutoAttack();
-                GetViewport().SetInputAsHandled();
-                break;
-            case Key.U:
-                UseNearestDoor();
-                GetViewport().SetInputAsHandled();
-                break;
-            case Key.X:
-                ToggleSit();
-                GetViewport().SetInputAsHandled();
-                break;
-            case Key.Z:
-                ToggleCrouch();
-                GetViewport().SetInputAsHandled();
-                break;
+            case GameAction.DebugWindow when Escape.DebugEnabled && !Escape.Visible && DebugTools != null: DebugTools.Visible = !DebugTools.Visible; return true;
+            case GameAction.WorldMap: _world.Hud.ToggleWorldMap(); return true;
+            case GameAction.CharacterSheet: Sheet.Toggle(); return true;
+            case GameAction.SpellBook: SpellBook.Toggle(); return true;
+            case GameAction.Journal: Journal.Toggle(); return true;
+        }
+        if (!CanUseWorldInput()) return false;
+        switch (action)
+        {
+            case GameAction.Chat or GameAction.ChatCommand:
+                Chat.Begin(action == GameAction.Chat ? "" : "/");
+                UpdateInputState();
+                return true;
+            case GameAction.Crafting: _craft.Toggle(); return true;
+            case GameAction.TargetSelf: SelectTarget(null, self: true); return true;
+            case GameAction.NextTarget: return CycleTarget();
+            case GameAction.Talk: TryTalkToTarget(); return true;
+            case GameAction.Attack: ToggleAutoAttack(); return true;
+            case GameAction.UseDoor: UseNearestDoor(); return true;
+            case GameAction.FirstPerson: _world.CameraRig.SetFirstPerson(!_world.CameraRig.FirstPerson, true); return true;
+            case GameAction.Sit: ToggleSit(); return true;
+            case GameAction.Crouch: ToggleCrouch(); return true;
+            default: return false;
         }
     }
 
@@ -1056,7 +1028,7 @@ public partial class GameplaySession : Node
         if (!Character.IsAlive) return;
         if (Target == null)
         {
-            ShowMessage("You have no target. Press Tab or click a mob first.");
+            ShowMessage($"You have no target. Press {KeyBindings.Name(GameAction.NextTarget)} or click a mob first.");
             return;
         }
         if (!Target.Def.IsAttackable && !TurnOn(Target)) return;
@@ -1076,7 +1048,7 @@ public partial class GameplaySession : Node
     /// <param name="said">The hail was typed, so it has been heard already.</param>
     private void TryTalkToTarget(bool said = false)
     {
-        if (Target == null) { ShowMessage("Target an NPC first (Tab or click), then press H."); return; }
+        if (Target == null) { ShowMessage($"Target an NPC first ({KeyBindings.Name(GameAction.NextTarget)} or click), then press {KeyBindings.Name(GameAction.Talk)}."); return; }
         if (!said && (Quests?.Handles(Target, "say") == true || Quests?.Handles(Target, "trade") == true) && !Aggressive(Target))
         {
             if (!InTalkRange(Target)) { ShowMessage($"Move closer to {Target.Name} to talk."); return; }
@@ -1354,6 +1326,7 @@ public partial class GameplaySession : Node
     {
         if (Settings == null || _world == null) return;
         _world.CameraRig.RecenterOnForward = Settings.RecenterOnForward;
+        _world.CameraRig.SetFirstPerson(Settings.FirstPerson);
         _world.Sun.ShadowEnabled = Settings.Shadows;
         Camera3D cam = _world.CameraRig.Camera;
         cam.Far = Settings.ViewDistanceMeters;

@@ -149,9 +149,8 @@ public partial class GameplaySession
         foreach(var ability in AbilityDatabase.ForClass(cls.ToString()).Where(a=>a.Level<=level && a.Kind!=AbilityKind.Instrument)) state.LearnAbility(ability.Id);
         state.RestoreAll();
         var actor=new SpawnedNpc {Def=new NpcDef {Id="test_player_"+index,Name=name+" [Bot]",
-            ModelCode=state.RaceDef.ModelCode(draft.Gender),HeightFeet=ClassicHeights.GetHeightFeet(race),Level=level,MaxHp=state.MaxHp,
-            Outfit=state.GetEquippedItem(EquipSlot.Chest)?.ArmorVisual?.OlderLook is int look and <=3 ? look : 0},
-            CurrentHp=state.Hp,IsPlayer=true};
+            ModelCode=state.RaceDef.ModelCode(draft.Gender),HeightFeet=ClassicHeights.GetHeightFeet(race),Level=level,MaxHp=state.MaxHp},
+            CurrentHp=state.Hp,IsPlayer=true,Gear=Player.WornGear.Of(state)};
         Place(actor,home);
         var engine=new CombatEngine(state,Combat);
         var bot=new TestPlayer(actor,state,engine,gear,home);

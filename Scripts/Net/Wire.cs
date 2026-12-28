@@ -32,7 +32,7 @@ internal enum Msg : byte
 internal static class Wire
 {
     /// <summary>Raise this whenever a message changes. Game and server have to agree on it.</summary>
-    internal const int Protocol = 12;
+    internal const int Protocol = 13;
     internal const int DefaultPort = 27960;
     internal const uint Magic = 0x43435145;
     /// <summary>The certificate carries this name, whatever the address of the server.</summary>
@@ -137,15 +137,20 @@ internal static class Wire
 }
 
 /// <summary>What others need to draw a player.</summary>
-internal sealed record PlayerLook(string Name, byte Race, byte Class, byte Gender, byte Face, byte Level, sbyte Outfit)
+/// <param name="Gear">What they wear and hold, see <see cref="Player.WornGear"/>.</param>
+/// <param name="Illusion">The race that a spell lets them look like, or 0.</param>
+internal sealed record PlayerLook(string Name, byte Race, byte Class, byte Gender, byte Face, byte Level, string Gear = "", int Illusion = 0)
 {
     internal void Write(BinaryWriter w)
     {
-        w.Write(Name); w.Write(Race); w.Write(Class); w.Write(Gender); w.Write(Face); w.Write(Level); w.Write(Outfit);
+        w.Write(Name); w.Write(Race); w.Write(Class); w.Write(Gender); w.Write(Face); w.Write(Level); w.Write(Gear); w.Write(Illusion);
     }
 
+    /// <summary>For lists, where nobody sees their clothes.</summary>
+    internal PlayerLook Plain => this with { Gear = "" };
+
     internal static PlayerLook Read(BinaryReader r)
-        => new(r.ReadShort(), r.ReadByte(), r.ReadByte(), r.ReadByte(), r.ReadByte(), r.ReadByte(), r.ReadSByte());
+        => new(r.ReadShort(), r.ReadByte(), r.ReadByte(), r.ReadByte(), r.ReadByte(), r.ReadByte(), r.ReadShort(Player.WornGear.MostLetters), r.ReadInt32());
 }
 
 /// <summary>Where a player is and what they are doing, several times a second.</summary>

@@ -53,6 +53,9 @@ public partial class ContentWorldRenderer : Node3D
         public bool HasLastPosition;
         public int LootSeed;
         public readonly List<BoneAttachment3D> InHands = new();
+        /// <summary>For players, what they were last dressed in.</summary>
+        public WornGear? Wears;
+        public ArmorTextures? Armor;
     }
 
     private readonly ContentRuntime _runtime;
@@ -222,7 +225,11 @@ public partial class ContentWorldRenderer : Node3D
         gone.Holder.QueueFree();
     }
 
-    internal void SpawnActor(SpawnedNpc npc) => _actors[npc.Id]=BuildActor(npc);
+    internal void SpawnActor(SpawnedNpc npc)
+    {
+        _actors[npc.Id]=BuildActor(npc);
+        if (npc.Gear != null) Dress(npc);
+    }
 
     internal void RemoveTestPlayer(string id)
     {

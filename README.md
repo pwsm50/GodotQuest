@@ -213,7 +213,7 @@ Or from Windows with the helper script: `.\play.cmd asset-audit` (pulls main, th
 
 The audit counts races, mobs, zones, equipment and spell files, checks playable male/female race glTFs, armor/face textures and every glTF image/buffer URI, then writes `<cache>\asset-audit.txt`. Send that file back.
 
-Controls:
+Controls (Escape, Controls changes any key, see [keys and views](docs/reference/controls.md)):
 
 | Key | Action |
 | --- | --- |
@@ -224,7 +224,8 @@ Controls:
 | **Right-drag** | Turn the camera and snap the character forward to match the camera; cursor hides and returns to its start point on release |
 | **Left-drag** | Turn only the camera, not the character; cursor hides and returns to its start point on release |
 | **Space** / **Shift** | Jump / walk (the Fall animation shows only after a drop of about 2 m below the jump apex) |
-| **Wheel** | Zoom camera |
+| **Wheel** | Zoom camera, all the way in for first person |
+| **F9** | First-person view on or off |
 | **Tab** / **left click** | Smart target (front cone, nearest hostile first, falls back to nearby NPCs); click a model or click empty ground to clear |
 | **Q** or **F** | Start auto-attack on a nearby hostile target or stop it even without a target |
 | **H** | Talk to the targeted NPC (opens the dialog window; the window fits its content, with the responses under the NPC text; number keys 1–9 select) |

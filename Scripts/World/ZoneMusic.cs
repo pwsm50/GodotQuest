@@ -210,7 +210,8 @@ internal sealed class LocalSequence : IDisposable
         _events=_events.OrderBy(e=>e.Tick).ToList();
         if (_events.Count==0) throw new InvalidDataException("Empty XMIDI");
         Array.Fill(_volume,100);
-        if (midiOutOpen(out _device,uint.MaxValue,0,0,0)!=0) _device=0;
+        // A volume of nothing is not enough here: Windows plays this itself, past the game's own output.
+        if (WindowSetup.IsSilent || midiOutOpen(out _device,uint.MaxValue,0,0,0)!=0) _device=0;
     }
 
     private void Volume(int ch) => midiOutShortMsg(_device,(uint)(0x7b0 | ch | (int)(_volume[ch]*_gain)<<16));

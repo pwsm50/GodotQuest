@@ -381,7 +381,7 @@ public abstract partial class CampCheckApp
     {
         var rig = world.CameraRig;
         var basis = new Basis(Vector3.Up, yaw - Mathf.Pi) * new Basis(Vector3.Right, -rig.Elevation);
-        Vector3 pivot = at + Vector3.Up * PlayerController.PivotHeight, back = basis.Z;
+        Vector3 pivot = at + Vector3.Up * rig.PivotHeight, back = basis.Z;
         var query = PhysicsRayQueryParameters3D.Create(pivot, pivot + back * rig.Distance, 1 | ZoneDoors.SolidLayer);
         if (world.Player != null) query.Exclude = [world.Player.GetRid()];
         var hit = world.WorldRoot.GetWorld3D().DirectSpaceState.IntersectRay(query);
