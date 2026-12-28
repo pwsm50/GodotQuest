@@ -85,7 +85,14 @@ public partial class GameplaySession
 
     private void TickFarPets()
     {
-        foreach (var pet in _farPets.Values)
-            if (pet.Ahead != double.MaxValue && pet.Look.Health > 0) Follow(pet.Track, Clock - pet.Ahead - CreatureDelay * 1000);
+        foreach (var ((owner, slot), pet) in _farPets)
+        {
+            if (pet.Ahead == double.MaxValue || pet.Look.Health == 0) continue;
+            Follow(pet.Track, Clock - pet.Ahead - CreatureDelay * 1000);
+            // Its owner's game says where it was, but by now the ship is somewhere else.
+            if (_peers.TryGetValue(owner, out var peer) && _decks.TryGetValue(peer.Actor, out var deck) && At(pet.Actor).DistanceTo(At(peer.Actor)) < PetAboardMeters)
+                PlaceOnDeck(pet.Actor, deck.Ship, deck.Ship.Drawn.AffineInverse() * PetPost(At(peer.Actor), peer.Actor.Yaw, slot), peer.Actor.Yaw - deck.Ship.Yaw);
+            else _decks.Remove(pet.Actor);
+        }
     }
 }

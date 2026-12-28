@@ -64,6 +64,7 @@ public partial class GameplaySession
         ShareDuels(net);
         ShareBots(net);
         ShareSocial(net);
+        ShareKilling(net);
         if (_world.Player != null) _world.Player.Gestured += SendGesture;
         TreeExiting += GoOffline;
     }
@@ -91,7 +92,7 @@ public partial class GameplaySession
     private void WarnUnsaved(string why) => Say(ChatKind.System, "The server did not save your character. " + why);
 
     internal PlayerLook LookNow() => new(Character.Name, (byte)Character.Draft.Race, (byte)Character.Draft.Class, (byte)Character.Draft.Gender,
-        (byte)Character.Draft.FaceIndex, (byte)Character.Level, WornGear.Of(Character).Items, Character.IllusionRace, Size: _spellSize, Mount: Character.Mount?.Spell ?? 0);
+        (byte)Character.Draft.FaceIndex, (byte)Character.Level, WornGear.Of(Character).Items, Character.IllusionRace, Size: _spellSize, Mount: Character.Mount?.Spell ?? 0, Red: Character.FollowsDiscord);
 
     internal PlayerMove MoveNow()
     {
@@ -99,7 +100,9 @@ public partial class GameplaySession
         var at = player.GlobalPosition;
         var state = player.IsDead || player.IsLying ? AvatarAnimState.Death : player.IsSitting ? AvatarAnimState.Sit : player.CurrentState == AvatarAnimState.SwimIdle || player.InOneShot && player.IsSwimming ? AvatarAnimState.Swim // Others see from the movement which of the two it is.
             : player.InOneShot ? AvatarAnimState.Idle : player.CurrentState;
-        return new PlayerMove(Clock, at.X, at.Y, at.Z, player.FacingYaw, (byte)state, (byte)Math.Clamp(100 * Character.Hp / Math.Max(1, Character.MaxHp), Character.IsAlive ? 1 : 0, 100));
+        var move = new PlayerMove(Clock, at.X, at.Y, at.Z, player.FacingYaw, (byte)state, (byte)Math.Clamp(100 * Character.Hp / Math.Max(1, Character.MaxHp), Character.IsAlive ? 1 : 0, 100));
+        if (AboardNow is not { } deck) return move;
+        return move with { Boat = NumberOf(Sailings.Find(deck.Boat)!), DeckX = deck.X, DeckY = deck.Y, DeckZ = deck.Z, DeckYaw = deck.Yaw };
     }
 
     private void TickOnline(float dt)
@@ -114,6 +117,7 @@ public partial class GameplaySession
         TickTrade();
         TickStall(dt);
         TickDuel(dt);
+        TickRivals(dt);
         TickFarPets();
         TickGraves();
         _sendIn -= dt;
@@ -143,7 +147,7 @@ public partial class GameplaySession
         if (!Enum.IsDefined((RaceId)look.Race) || !Enum.IsDefined((GenderId)look.Gender) || !Enum.IsDefined((ClassId)look.Class)) return;
         _peers.TryGetValue(id, out var old);
         bool targeted = old != null && Target == old.Actor;
-        if (old != null && look with { Level = old.Look.Level, Gear = old.Look.Gear, Guild = old.Look.Guild, Rank = old.Look.Rank, Mount = old.Look.Mount, Trades = old.Look.Trades } == old.Look)
+        if (old != null && look with { Level = old.Look.Level, Gear = old.Look.Gear, Guild = old.Look.Guild, Rank = old.Look.Rank, Mount = old.Look.Mount, Trades = old.Look.Trades, Red = old.Look.Red } == old.Look)
         {
             // The same body, only in other clothes.
             old.Look = look;
@@ -152,6 +156,7 @@ public partial class GameplaySession
             old.Actor.Title = TitleOf(look);
             old.Actor.Mount = Mounts.Get(look.Mount);
             old.Actor.Trades = look.Trades;
+            old.Actor.IsRed = look.Red;
             Actors.Dress(old.Actor);
             if (targeted) UpdateTargetFrame();
             return;
@@ -162,8 +167,8 @@ public partial class GameplaySession
         var actor = new SpawnedNpc
         {
             Def = new NpcDef { Id = PeerPrefix + id, Name = look.Name, Kind = NpcKind.Npc, ModelCode = model, HeightFeet = size, Level = look.Level, MaxHp = 100, Face = look.Illusion == 0 ? look.Face : 0,
-                IsAttackable = Combat.Foe?.DefId == PeerPrefix + id },
-            CurrentHp = move.Health, IsPlayer = true, Gear = new(look.Gear, look.Face), Title = TitleOf(look), Mount = Mounts.Get(look.Mount), Trades = look.Trades,
+                IsAttackable = IsHostile(id) },
+            CurrentHp = move.Health, IsPlayer = true, Gear = new(look.Gear, look.Face), Title = TitleOf(look), Mount = Mounts.Get(look.Mount), Trades = look.Trades, IsRed = look.Red,
         };
         if (old != null)
         {
@@ -171,7 +176,7 @@ public partial class GameplaySession
             (old.Look, old.Actor) = (look, actor);
         }
         else _peers[id] = old = new Peer(look, actor);
-        Pose(actor, move);
+        Pose(actor, OnDeck(move));
         if (old.Path.Count == 0) AddMove(old, move);
         Actors.SpawnActor(actor);
         if (targeted) SelectTarget(actor);
@@ -208,14 +213,29 @@ public partial class GameplaySession
         while (peer.Path.Count > 1 && peer.Path[1].Time <= then) peer.Path.RemoveAt(0);
         if (peer.Path.Count == 0) return;
         var past = peer.Path[0];
-        if (peer.Path.Count == 1 || then <= past.Time) { Pose(peer.Actor, past); return; }
+        if (peer.Path.Count == 1 || then <= past.Time) { Pose(peer.Actor, OnDeck(past)); BringAlong(peer.Actor, past.Boat); return; }
         var to = peer.Path[1];
+        // Each of the two on the ship where it is now, so that a deck stays under their feet.
+        byte boat = to.Boat == past.Boat ? to.Boat : (byte)0;
+        (past, to) = (OnDeck(past), OnDeck(to));
         Vector3 a = new(past.X, past.Y, past.Z), b = new(to.X, to.Y, to.Z);
         // After standing still the last position is old. They set off about when the next one was sent.
         double start = Math.Max(past.Time, to.Time - SendSeconds * 2000);
         float part = a.DistanceTo(b) > PeerJumpMeters ? 0f : (float)Math.Clamp((then - start) / Math.Max(1, to.Time - start), 0, 1);
         var at = a.Lerp(b, part);
-        Pose(peer.Actor, past with { X = at.X, Y = at.Y, Z = at.Z, Yaw = Mathf.LerpAngle(past.Yaw, to.Yaw, part) });
+        Pose(peer.Actor, past with { X = at.X, Y = at.Y, Z = at.Z, Yaw = past.Yaw + TurnBetween(past, to) * part });
+        BringAlong(peer.Actor, boat);
+    }
+
+    /// <summary>
+    /// How far they turned from one position to the next. The turn keys count on past a full circle, so a fast spin keeps
+    /// its direction where messages were late or lost. More than anybody can turn in the time is a new heading, reached the short way.
+    /// </summary>
+    internal static float TurnBetween(PlayerMove past, PlayerMove to)
+    {
+        float turned = to.Yaw - past.Yaw, seconds = (to.Time - (float)past.Time) / 1000f;
+        float most = seconds is > 0f and < .5f ? PlayerController.TurnRate(PlayerController.MinTurnRadius, true) * (seconds + .05f) : 0f;
+        return MathF.Abs(turned) <= most ? turned : Mathf.AngleDifference(past.Yaw, to.Yaw);
     }
 
     private void Pose(SpawnedNpc actor, PlayerMove move)
@@ -262,8 +282,9 @@ public partial class GameplaySession
         }
         if (kind is not (ChatKind.Say or ChatKind.Emote or ChatKind.Shout or ChatKind.Ooc or ChatKind.Auction or ChatKind.Group or ChatKind.Guild or ChatKind.Raid)) return false;
         if (kind == ChatKind.Guild && GuildName != "" && !GuildMay.HasFlag(GuildMay.Speak)) { Say(ChatKind.System, "Your rank may not talk in the guild."); return true; }
-        Online!.Say(kind, "", text);
-        Say(kind, Spoken(kind, Character.Name, text));
+        bool pet = kind == ChatKind.Say && VoicePet != null;
+        Online!.Say(kind, pet ? Wire.FromPet : "", text);
+        Say(kind, Spoken(kind, pet ? SpeakerName : Character.Name, text));
         return true;
     }
 

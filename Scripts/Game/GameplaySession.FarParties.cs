@@ -47,6 +47,7 @@ public partial class GameplaySession
     private float _vitalsIn;
     private bool _farOffer;
 
+    internal CharacterState? PersonForTest(string name) => _peers.Where(p => p.Value.Look.Name == name).Select(p => PersonOf(p.Key, p.Value.Look)).FirstOrDefault();
     internal string? WhereForTest(string name) => _elsewhere.FirstOrDefault(e => e.Key.Name == name).Value;
 
     private void ShareParties(OnlineClient net)
@@ -61,7 +62,7 @@ public partial class GameplaySession
         Combat.Sharers = null;
         net.Partied += HearParty;
         TreeExiting += () => net.Partied -= HearParty;
-        _partyUi.Whereabouts = member => _elsewhere.TryGetValue(member, out string? zone) ? ZoneNames.Of(zone) : null;
+        _partyUi.Whereabouts = member => _elsewhere.TryGetValue(member, out string? zone) ? zone == "" ? "Disconnected" : ZoneNames.Of(zone) : null;
     }
 
     private void AskParty(PartyAct act, string name = "", string second = "", int number = 0, ushort bot = 0)
@@ -202,7 +203,9 @@ public partial class GameplaySession
     private sealed class FarAid(GameplaySession game, ushort to) : IFarAid
     {
         private void Send(CombatEngine by, AidKind kind, AbilityDef ability, Action<BinaryWriter> body)
-            => game.TellFor(game.BotIdOf(by), Msg.Aid, w => { w.Write(to); w.Write((byte)kind); w.Write(ability.Id); body(w); });
+        {
+            if (game.MayHelp(to)) game.TellFor(game.BotIdOf(by), Msg.Aid, w => { w.Write(to); w.Write((byte)kind); w.Write(ability.Id); body(w); });
+        }
 
         void IFarAid.Heal(CombatEngine by, AbilityDef ability, int amount) => Send(by, AidKind.Heal, ability, w => w.Write(amount));
         void IFarAid.Strengthen(CombatEngine by, AbilityDef ability, ActiveEffect effect) => Send(by, AidKind.Effect, ability, w => SharedZone.WriteEffect(w, effect));

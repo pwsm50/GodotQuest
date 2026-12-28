@@ -101,7 +101,8 @@ public abstract partial class CampCheckApp
     /// <summary>After the connection has ended. A change of zone or character finishes first.</summary>
     private void LeaveLostServer()
     {
-        if (_lost is not { } why || Entering || _changingZone || _staging is { IsCompleted: false } || _online == null || _opts == null) return;
+        if (_lost is not { } why || _reconnect != null || Entering || _changingZone || _staging is { IsCompleted: false } || _online == null || _opts == null) return;
+        if (_session?.Gameplay != null && _save != null && _online.CanResume) { _ = ReconnectAsync(_online, why); return; }
         GD.Print("EverQuest: offline. " + why);
         ForgetServer();
         _save = null;

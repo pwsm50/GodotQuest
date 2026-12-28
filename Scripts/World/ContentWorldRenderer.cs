@@ -229,7 +229,7 @@ public partial class ContentWorldRenderer : Node3D
     {
         if (!_actors.TryGetValue(npc.Id, out var actor)) return;
         Write(actor.Label, npc);
-        actor.Label.Modulate = LabelColor(npc.Def.Kind, npc.Def.IsAttackable && !npc.Def.IsPeacefulGuard);
+        actor.Label.Modulate = LabelColor(npc.Def.Kind, npc.Def.IsAttackable && !npc.Def.IsPeacefulGuard || npc.IsRed);
     }
 
     internal void RemoveActor(string npcId)
@@ -310,7 +310,7 @@ public partial class ContentWorldRenderer : Node3D
             FontSize = LabelFont,
             PixelSize = 0.0026f,
             OutlineSize = 10,
-            Modulate = LabelColor(npc.Def.Kind, npc.Def.IsAttackable && !npc.Def.IsPeacefulGuard),
+            Modulate = LabelColor(npc.Def.Kind, npc.Def.IsAttackable && !npc.Def.IsPeacefulGuard || npc.IsRed),
             Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
             Position = new Vector3(0f, height + 0.28f, 0f),
             NoDepthTest = false,
@@ -579,7 +579,8 @@ public partial class ContentWorldRenderer : Node3D
         foreach (Actor a in _actors.Values)
         {
             SpawnedNpc npc = a.Npc;
-            if (a.Holder.Visible != npc.IsAlive) a.Holder.Visible = npc.IsAlive;
+            bool seen = npc.IsAlive && !npc.Unseen;
+            if (a.Holder.Visible != seen) a.Holder.Visible = seen;
             var position = new Vector3(npc.WorldX, npc.WorldY, npc.WorldZ);
             float distance2 = cameraPosition?.DistanceSquaredTo(position) ?? 0;
             bool sleep = !npc.IsAlive || (distance2 > 120f * 120f && a.ShotRemaining <= 0 && npc != _target);
@@ -644,12 +645,13 @@ public partial class ContentWorldRenderer : Node3D
             float speed = 0f;
             if (delta > 1e-4f && a.HasLastPosition)
             {
-                float ddx = npc.WorldX - a.LastX;
-                float ddz = npc.WorldZ - a.LastZ;
+                float ddx = npc.WorldX - a.LastX - npc.Carried.X;
+                float ddz = npc.WorldZ - a.LastZ - npc.Carried.Z;
                 float ddy = npc.Swimming ? npc.WorldY - a.LastY : 0f;
                 speed = MathF.Sqrt(ddx * ddx + ddy * ddy + ddz * ddz) / delta;
             }
-            var moved = new Vector3(npc.WorldX - a.LastX, npc.WorldY - a.LastY, npc.WorldZ - a.LastZ);
+            var moved = new Vector3(npc.WorldX - a.LastX - npc.Carried.X, npc.WorldY - a.LastY, npc.WorldZ - a.LastZ - npc.Carried.Z);
+            npc.Carried = default;
             bool known = a.HasLastPosition;
             a.LastX = npc.WorldX;
             a.LastY = npc.WorldY;

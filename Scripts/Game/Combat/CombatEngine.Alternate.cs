@@ -197,7 +197,7 @@ public sealed partial class CombatEngine
         if (a.Id is ManaBurn or Lifeburn) { Burn(a, ability, spell, target); return true; }
         if (spell.Has(SuspendPetEffect)) { SuspendPet(keepsSpells: spell.Effects[0].Base > 0); return true; }
         if (spell.Has(BalanceHealth)) { ShareWounds(ability, spell); return true; }
-        if (AlternateAbilities.Swarm(spell.Id) is { } swarm) { CallServants(a, spell, swarm.Type, swarm.Pet, target); return true; }
+        if (AlternateAbilities.Swarm(spell.Id) is { } swarm) { CallServants(AlternateAbilities.Prefix + a.Id, spell, swarm.Type, swarm.Pet, target); return true; }
         return false;
     }
 
@@ -295,9 +295,13 @@ public sealed partial class CombatEngine
     private readonly List<Servant> _servants = new();
     internal IEnumerable<PetState> Servants => _servants.Select(s => s.Pet);
 
-    private void CallServants(AaDef a, MobSpell spell, string type, ItemPet made, CombatMob? target)
+    private void CallServants(string templateId, MobSpell spell, string type, ItemPet made, CombatMob? target)
     {
-        string name = type switch { "ServantRo" => "Servant of Ro", "animateDead" => "Risen corpse", "mageSwarm" => "Elemental", "SumSword" => "Flying sword", _ => "Spirit wolf" };
+        var (name, model) = type switch
+        {
+            "ServantRo" => ("Servant of Ro", "drk"), "animateDead" => ("Risen corpse", "spe"), "mageSwarm" => ("Elemental", "elemental_fire"), "SumZomm" => ("Rage of Zomm", "elemental_fire"),
+            "SumSword" => ("Flying sword", "animation"), _ => ("Spirit wolf", "wolf"),
+        };
         MobSpellEffect swarm = spell.Effects[0];
         for (int i = 0; i < swarm.Base; i++)
             _servants.Add(new Servant
@@ -305,7 +309,7 @@ public sealed partial class CombatEngine
                 Target = target, Left = swarm.Max,
                 Pet = new PetState
                 {
-                    TemplateId = AlternateAbilities.Prefix + a.Id, Name = name, Level = made.Level, Hp = made.Hp, MaxHp = made.Hp, DamageMin = made.DamageMin, DamageMax = made.DamageMax,
+                    TemplateId = templateId, Name = name, ModelCode = model, Level = made.Level, Hp = made.Hp, MaxHp = made.Hp, DamageMin = made.DamageMin, DamageMax = made.DamageMax,
                     AttackDelaySeconds = made.Delay / 10f, AttackTimer = .3f * i,
                 },
             });

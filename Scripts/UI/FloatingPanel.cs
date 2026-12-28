@@ -1,90 +1,138 @@
+using System.Runtime.CompilerServices;
+using CampCheck.Game;
 using Godot;
 
 namespace CampCheck.UI;
 
-/// <summary>Move on the background and resize proportionally from any corner.</summary>
+/// <summary>Move on the background and resize proportionally from any corner, or with stretch the width and the height each on their own.</summary>
 internal sealed class FloatingPanel
 {
-    internal const string FileName = "user://floating-panels.cfg";
-    internal static bool InTest => OS.GetCmdlineUserArgs().Any(a=>a is "--visual-test" or "--self-test");
+    /// <summary>A folder of its own for the check of the layouts, which reads and writes the files that the others leave alone.</summary>
+    internal static string? TestFolder;
+    internal static string FileName => (TestFolder ?? "user:/")+"/floating-panels.cfg";
+    internal static bool InTest => TestFolder==null && OS.GetCmdlineUserArgs().Any(a=>a is "--visual-test" or "--self-test");
     private readonly Control _panel, _root;
     private readonly string _key;
     private readonly float _defaultScale;
-    private Vector2 _anchor;
-    private float _scale;
-    private readonly bool _growsDown;
-    public FloatingPanel(Control root, Control panel, string key, float scale, Vector2 anchor, bool stack=true, Action<Control>? clicked=null, bool growsDown=false, Func<Vector2,Vector2>? grip=null, bool ownButtons=false)
+    private readonly ScreenPlaces _places;
+    private readonly ScreenPlace _original;
+    /// <summary>The smallest and largest size of a panel that is stretched instead of scaled.</summary>
+    private readonly (Vector2 Least,Vector2 Most)? _stretch;
+    private static readonly ConditionalWeakTable<Control,FloatingPanel> Panels=new();
+    /// <summary>The handle of this control, if it is a window that the player moves by itself.</summary>
+    internal static FloatingPanel? Of(Control panel)=>Panels.TryGetValue(panel,out var found) ? found : null;
+    internal ScreenPlaces PlacesForTest=>_places;
+    /// <summary>The player has moved it at some time.</summary>
+    internal bool Placed {get;private set;}
+    /// <param name="original">Where it starts, if that is not a part of the screen as in anchor.</param>
+    public FloatingPanel(Control root, Control panel, string key, float scale, Vector2 anchor, bool stack=true, Action<Control>? clicked=null, bool growsDown=false, Func<Vector2,Vector2>? grip=null, bool ownButtons=false, ScreenPlace? original=null, (Vector2 Least,Vector2 Most)? stretch=null)
     {
-        _growsDown=growsDown;
+        _stretch=stretch;
         _root=root;
         _panel=panel;
         _key=key;
         _defaultScale=scale;
-        _anchor=anchor;
-        _scale=scale;
+        _original=original ?? new() { X=anchor.X,Y=anchor.Y };
+        _original.Scale=scale;
+        if(stretch!=null) (_original.Width,_original.Height)=(panel.Size.X,panel.Size.Y);
+        var places=new List<ScreenPlace>{_original.Copy()};
         var config=new ConfigFile();
         if(!InTest && config.Load(FileName)==Error.Ok)
         {
-            _anchor=config.GetValue(key,"anchor",anchor).AsVector2().Clamp(Vector2.Zero,Vector2.One);
-            _scale=(float)config.GetValue(key,"scale",scale).AsDouble();
+            if(ScreenPlaces.Read(config,key) is {} read) (places,Placed)=(read,true);
+            else if(config.HasSectionKey(key,"anchor"))
+            {
+                // Saved before screens were noted.
+                var old=config.GetValue(key,"anchor",anchor).AsVector2();
+                var wide=config.GetValue(key,"size",panel.Size).AsVector2();
+                places=[new() { X=old.X,Y=old.Y,Scale=(float)config.GetValue(key,"scale",scale).AsDouble(),Width=stretch==null ? 0 : wide.X,Height=stretch==null ? 0 : wide.Y }];
+                Placed=true;
+            }
         }
+        _places=new(root,panel,places,()=>stretch==null ? _panel.Size*_panel.Scale : Chosen,!stack && key is not ("escape" or "options"),growsDown);
+        Panels.AddOrUpdate(panel,this);
         panel.MouseFilter=Control.MouseFilterEnum.Stop;
         panel.MouseForcePassScrollEvents=false;
         new WindowGesture
         {
             Grip=grip,
             MinScale=scale*.65f, MaxScale=scale*2,
-            PreferredScale=()=>_scale,
+            PreferredScale=()=>Fitting,
             Changed=(pos,factor)=>{
-                _scale=factor;
-                Apply(pos);
-                _anchor=pos/Reach.Max(Vector2.One);
+                _places.Edit().Scale=factor;
+                Placed=true;
+                var size=Apply(pos);
+                _places.MoveTo(pos,size);
             },
+            Reflow=stretch==null ? null : (corner,direction,start,delta)=>Stretch(corner,direction,start+delta),
             Finished=Save,
             // With a click handler the whole panel is a handle, frames included.
             EmptySlot=_=>clicked!=null && !ownButtons,
             Clicked=clicked
         }.Bind(panel,stack);
         root.Resized+=Layout;
-        panel.Resized+=Layout;
+        if(stretch==null) panel.Resized+=Layout;
         Layout();
     }
 
-    public static void AttachHud(Control panel,string key,float scale,Func<Vector2,Vector2>? grip=null,Action<Control>? clicked=null)
+    public static void AttachHud(Control panel,string key,float scale,Func<Vector2,Vector2>? grip=null,Action<Control>? clicked=null,(Vector2 Least,Vector2 Most)? stretch=null)
     {
         var root=panel.GetParent<Control>();
         var size=panel.Size;
-        var anchor=(panel.Position/(root.Size-size).Max(Vector2.One)).Clamp(Vector2.Zero,Vector2.One);
+        var original=ScreenPlaces.From(root.Size,panel.Position,size*scale);
         panel.SetAnchorsPreset(Control.LayoutPreset.TopLeft);
         panel.Size=size;
-        _ = new FloatingPanel(root,panel,key,scale,anchor,false,clicked,grip:grip,ownButtons:true);
+        _ = new FloatingPanel(root,panel,key,scale,Vector2.Zero,false,clicked,grip:grip,ownButtons:true,original:original,stretch:stretch);
     }
 
-    private Vector2 Space => (_root.Size-_panel.Size*_panel.Scale).Max(Vector2.Zero);
-    /// <summary>What the anchor is a part of. A panel that grows down keeps its top edge while its height changes.</summary>
-    private Vector2 Reach => _growsDown ? new(Space.X,_root.Size.Y) : Space;
-    private void Layout()
+    private float Fitting=>Math.Min(Math.Min(_root.Size.X/_panel.Size.X,_root.Size.Y/_panel.Size.Y),Math.Clamp(_places.Current.Scale,_defaultScale*.65f,_defaultScale*2f));
+    /// <summary>The size the player gave a stretched panel. A small screen may squeeze it, which is never saved.</summary>
+    private Vector2 Chosen=>new Vector2(_places.Current.Width,_places.Current.Height).Clamp(_stretch!.Value.Least,_stretch.Value.Most);
+    private void Stretch(Vector2 corner,Vector2 direction,Vector2 size)
+    {
+        var room=new Vector2(direction.X<0 ? corner.X : _root.Size.X-corner.X,direction.Y<0 ? corner.Y : _root.Size.Y-corner.Y);
+        size=WindowGesture.GridSize(_root,size.Clamp(_stretch!.Value.Least,_stretch.Value.Most).Min(room));
+        Resize(size);
+        MoveTo(corner-size*(-direction).Max(Vector2.Zero));
+    }
+
+    private void Resize(Vector2 size)
+    {
+        var place=_places.Edit();
+        (place.Width,place.Height)=(size.X,size.Y);
+        _panel.Size=size;
+    }
+
+    internal void Layout()
     {
         if(_root.Size.X<=0 || _root.Size.Y<=0 || _panel.Size.X<=0 || _panel.Size.Y<=0)return;
-        var fit=Math.Min(_root.Size.X/_panel.Size.X,_root.Size.Y/_panel.Size.Y);
-        _scale=Math.Min(fit,Math.Clamp(_scale,_defaultScale*.65f,_defaultScale*2f));
         Apply(null);
     }
 
-    private void Apply(Vector2? desired)
+    private Vector2 Apply(Vector2? desired)
     {
-        var size=WindowGesture.GridSize(_root,_panel.Size*_scale);
-        _panel.Scale=size/_panel.Size;
-        _panel.Position=WindowGesture.GridPosition(_root,size,desired??(Reach*_anchor).Min(Space));
+        var size=WindowGesture.GridSize(_root,_stretch==null ? _panel.Size*Fitting : Chosen);
+        if(_stretch==null) _panel.Scale=size/_panel.Size;
+        else _panel.Size=size;
+        _panel.Position=WindowGesture.GridPosition(_root,size,desired ?? _places.Position(size));
+        return size;
     }
 
-    private void Save()
+    /// <summary>For the interface editor, which moves it too. Save keeps it.</summary>
+    internal void MoveTo(Vector2 at)
     {
-        if (InTest) return;
-        var config=new ConfigFile();
-        config.Load(FileName);
-        config.SetValue(_key,"scale",_scale);
-        config.SetValue(_key,"anchor",_anchor);
-        if(config.Save(FileName)!=Error.Ok) GD.PushWarning("Could not save window layout.");
+        Placed=true;
+        // The editor sets the size of the panel first.
+        if(_stretch!=null && !_panel.Size.IsEqualApprox(WindowGesture.GridSize(_root,Chosen))) Resize(_panel.Size);
+        _places.MoveTo(at,Apply(at));
     }
+
+    internal void Reset()
+    {
+        _places.Reset(_original);
+        Layout();
+        Save();
+    }
+
+    internal void Save()=>_places.Save(_key);
 }

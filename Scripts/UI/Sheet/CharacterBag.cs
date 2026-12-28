@@ -55,7 +55,7 @@ internal sealed class ItemCell(Button button,Label amount,Func<InventoryItem> ba
             {
                 if(!item.IsEdible && !item.IsScroll && item.ChargesLeft(stack.Used) is >=0 and var left) details+=$"Charges  {left}\n";
                 if(item.IsScroll) details+=Folded(Scrolls.Readers(item))+"\n";
-                details+=Folded(item.Description)+$"\nRight-click to {(item.IsScroll ? "scribe" : item.Click!=null || !item.IsEdible ? "use" : item.IsFood ? "eat" : "drink")}\n";
+                details+=Folded(item.Description)+$"\nRight-click to {(item.IsScroll ? "scribe" : item.IsReadable ? "read" : item.Click!=null || !item.IsEdible ? "use" : item.IsFood ? "eat" : "drink")}\n";
             }
             if(stack!.Slots.Any(s=>s!=null)) details+="Holds  "+string.Join(", ",stack.Slots.OfType<InventoryItem>().Select(s=>(ItemDatabase.Get(s.Id)?.Name??s.Id)+(s.Count>1?$" x{s.Count}":"")).Chunk(3).Select(c=>string.Join(", ",c)+"\n")).Replace("\n, ",",\n");
             button.TooltipText=details+$"Value  {Currency.Format(item.ValueCopper)}";
@@ -98,13 +98,13 @@ public partial class CharacterSheetUI
     private void BuildInventory(Control p)
     {
         AddChild(_prompt);
-        Txt(p,"INVENTORY",964,1040,340,56,30,Gold,true);
-        _money=Txt(p,"",1306,1040,442,56,25,Gold,align:Right);
+        Txt(p,"INVENTORY",964,1004,340,56,30,Gold,true);
+        _money=Txt(p,"",1306,1004,442,56,25,Gold,align:Right);
         _money.TooltipText="Copper  ·  Silver  ·  Gold  ·  Platinum";
-        Rule(p,964,1100,788);
-        _inventoryHint=Txt(p,"",964,1106,788,58,20,Muted);
+        Rule(p,964,1064,788);
+        _inventoryHint=Txt(p,"",964,1070,788,58,20,Muted);
         for(int i=0;i<_cells.Length;i++)
-            _cells[i]=MakeCell(p,964+i%6*132,1176+i/6*144,128,()=>_character.Inventory.Root,i,_root);
+            _cells[i]=MakeCell(p,964+i%6*132,1140+i/6*144,128,()=>_character.Inventory.Root,i,_root);
     }
 
     internal ItemCell MakeCell(Control parent,int x,int y,int height,Func<InventoryItem> bag,int i,Control tipRoot)
@@ -172,9 +172,23 @@ public partial class CharacterSheetUI
 
     private void Use(ItemUse? use)
     {
-        if(use==null || IsCarrying) return;
+        // What identifies another item needs that one under the pointer.
+        if(use==null || IsCarrying && !Game.Combat.CombatEngine.Identifies(use.Item)) return;
         HideItem();
         ItemUsed?.Invoke(use);
+    }
+
+    /// <summary>Uses an item from a hotbar: a worn one first, then the first in the bags that has a charge left. A bag opens or closes.</summary>
+    internal void UseFromBar(string id)
+    {
+        if(ItemDatabase.Get(id) is not {} item) return;
+        if(item.BagSlots>0)
+        {
+            if(_character.Inventory.Root.Contents().FirstOrDefault(s=>s.Id==id) is {} bag) ToggleBag(bag);
+            else Notice?.Invoke($"You have no {item.Name}.");
+        }
+        else if(ItemUse.Find(_character,id) is {} use) Use(use);
+        else Notice?.Invoke($"You have no {item.Name}.");
     }
 
     private DraggedItem? Pick(ItemCell cell)

@@ -1,6 +1,6 @@
 # Online play
 
-What works now are steps 1 to 4 of [the plan](../online-play.md): players on one server see each other move, change zones and talk, and they see and fight the same creatures. That needs the [zone files](../hosting.md#give-the-server-its-zones) on the server. In a zone the server has no files for, each player fights their own copy.
+What works now are steps 1 to 4 of [the plan](../online-play.md): players on one server see each other move, change zones and talk, and they see and fight the same creatures. That needs the [zone files](../hosting.md#1-set-up-the-server) on the server. In a zone the server has no files for, each player fights their own copy.
 
 Doors, levers and lifts, the time of day and the weather are the same for everyone too.
 
@@ -20,11 +20,19 @@ Everyone sees the [pets](pets.md) of all players walk and fight.
 ## Groups, raids and help
 
 - Click a player and use the menu of the target frame, or type `/invite name`. They get the Join/Deny window and have a minute to answer. A name works in every zone.
-- `/kick`, `/leave`, `/groupleader`, `/raidinvite`, `/raidkick`, `/raidloot` and `/raiddisband` work as with test players. A raid takes a whole group when its leader accepts. A server has one raid at a time, of up to 24.
+- `/kick`, `/leave`, `/groupleader`, `/raidinvite`, `/raidkick`, `/raidloot` and `/raiddisband` work as with test players. A raid takes a whole group when its leader accepts. A server can have several raids at once, each of up to 24. Nobody is in two.
 - The group lasts when somebody changes zones. The window then shows their zone. Logging out leaves the group.
 - `/g` and `/raid` reach the group and the raid in every zone.
 - Whoever is in the group and within 100 m of a kill shares its experience. The loot goes to the group that did the most damage, and in it to whoever did the most. In a raid the loot rule decides instead.
 - Target a player to heal or strengthen them. Group spells and songs reach the group in the same zone. Anybody can be helped, as in EverQuest.
+
+## When the connection breaks off
+
+- The world stands still behind a window, and the game tries again every few seconds for up to 3 minutes. **Log Out** stops that. No password is needed. The zone then loads again, with the player where they were.
+- The server keeps the place in the group and raid for 4 minutes. The others read that somebody has lost the connection, and see "Disconnected" in the group window. The rest of the zone goes on without them: creatures let go, trades and duels end, and test players leave.
+- It works too when the server starts again after a crash, but groups are gone then.
+- Whoever is sent away, banned, or logs in on another computer is not brought back.
+- A lost connection is noticed after 10 seconds to a minute.
 
 ## Duels
 
@@ -32,7 +40,9 @@ Everyone sees the [pets](pets.md) of all players walk and fight.
 - Weapons, spells, effects and damage shields work on each other until the duel ends. Your armor and resistances count, and a riposte or dodge follows your class and level. Charm and calming spells do nothing.
 - Nobody dies. A duel ends when one would fall: they keep one point of health, everything they wear, and no debt. In EverQuest the loser died. What the other cast is gone at the end.
 - `/surrender` gives up. Going more than 100 m apart, changing zones or logging out ends it without a winner. If something else kills one of the two, the other has won.
-- Players within 60 m read who begins and who wins. Nobody can hurt a player outside a duel.
+- Players within 60 m read who begins and who wins. Outside a duel only [player killing](player-killing.md) lets players hurt each other, and only those who chose it.
+
+Following, sharing coin, inspecting, friends and ignored players: [social](social.md).
 
 ## Test players
 
@@ -96,7 +106,7 @@ They are in `%APPDATA%\Godot\app_userdata\Camp Check\server`, or where `--server
 | File | Content |
 | --- | --- |
 | `server.json` | Name, port, most players, world id and the secret part of the server code. Change it while the server is stopped. |
-| `accounts.json` | Accounts with salted password hashes, and which characters are theirs |
+| `accounts.json` | Accounts with salted password hashes, which characters are theirs, bans, and the address of the last login |
 | `guilds.json` | Guilds with their members, ranks, permissions, events and history |
 | `characters` | One file per character, with a `.bak` of the one before |
 | `zones` | The creatures of each zone as they were last, saved every 2 minutes and when the server stops |
@@ -117,7 +127,9 @@ A player's computer keeps `online.json` (addresses, account names and certificat
 - `WorldSession.Server.cs` loads a zone without pictures. `GameplaySession.Server.cs` runs its creatures, with one `Fighter` for each player.
 - `GameplaySession.Shared.cs` is the game's side: it shows the server's creatures and runs the swings and spells of those that are after its own player. `CombatEngine.Shared.cs` has what both need of combat.
 - `GameplaySession.Bodies.cs` tells the server about corpses and free loot. What is on a corpse belongs to one game, or to the server once it is free, and never to two.
-- `GameServer.Parties.cs` keeps groups, the raid and invitations with the same `PartyRoster` the game uses for test players. `GameplaySession.FarParties.cs` shows them in a game: `PartyRoster.Far` sends every change to the server, and `Mirror` takes over the answer.
+- `GameServer.Places.cs` has lost connections and bans. A login gives the game a random key, of which the server keeps only the digest (`Account.Session`). `Msg.Resume` sends it back. The next login, a new password or a ban makes it worthless. The number of the player stays the same, so groups need no repair. `CampCheckApp.Reconnect.cs` is the side of the game.
+- The server list greets each known server (`OnlineClient.AskAsync`) without logging in. `Msg.Welcome` has the count.
+- `GameServer.Parties.cs` keeps groups, raids and invitations, one roster for each raid and one for all other groups, with the same `PartyRoster` the game uses for test players. `GameplaySession.FarParties.cs` shows them in a game: `PartyRoster.Far` sends every change to the server, and `Mirror` takes over the answer.
 - A spell on another player goes to their game (`IFarAid`), which works out what it does with its own `LandOnPlayer`.
 - `GameplaySession.FarPets.cs` shows the pets of others. Their owner's game says what they are and where they walk. See [pets](pets.md#online).
 - A test player is played by its keeper's game (`GameplaySession.FarBots.cs`) and has an id of its own on the server, out of the same numbers as the players (`GameServer.Bots.cs`). What it does goes to the server as `Msg.BotAct`: its id, then a message as a player would send it. The server takes that only from its keeper, and only the kinds listed in `Act`. The keeper's connection gets every message meant for it. `PlayerLook.Keeper` tells everyone whose it is.
@@ -134,4 +146,4 @@ A player's computer keeps `online.json` (addresses, account names and certificat
 
 ## Checks
 
-`CAMP_CHECK_ONLINE_ONLY=1` with `--self-test` starts a server of its own and plays through all of the above with a second player, in temporary folders. `CAMP_CHECK_ONLINE_PICTURES=1` also saves pictures. `guilds`, `duels`, `pets`, `bots`, `bazaar` ([stalls](bazaar.md)), `spells` or `delete` instead of `1` runs only that part, and several may run at the same time.
+`CAMP_CHECK_ONLINE_ONLY=1` with `--self-test` starts a server of its own and plays through all of the above with a second player, in temporary folders. `CAMP_CHECK_ONLINE_PICTURES=1` also saves pictures. `guilds`, `duels`, `social`, `killing`, `pets`, `boats` (waits for a real sailing, up to 20 minutes), `bots`, `bazaar` ([stalls](bazaar.md)), `spells` or `delete` instead of `1` runs only that part, and several may run at the same time.

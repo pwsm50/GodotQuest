@@ -121,6 +121,7 @@ public partial class GameplaySession
             case Deed.ExperiencePercent: world.AddExperiencePercent(r.ReadInt32(), r.ReadInt32()); break;
             case Deed.Hurt: world.HurtPlayer(r.ReadInt32()); break;
             case Deed.SetHp: world.SetPlayerHp(r.ReadInt32()); break;
+            case Deed.FollowDiscord: world.FollowDiscord(r.ReadBoolean()); break;
             case Deed.Spell: world.CastOnPlayer(r.ReadInt32()); break;
             case Deed.Cast: ReceiveCast(r.ReadInt32(), r.ReadUInt16(), r.ReadString(), r.ReadInt32()); break;
             case Deed.Move: world.Move(r.ReadInt32(), ReadPlace(r)); break;

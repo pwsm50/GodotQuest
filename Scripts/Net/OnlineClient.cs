@@ -132,6 +132,7 @@ internal sealed partial class OnlineClient : Node
     /// <summary>The server lets the player have test players. How they were asked for, and the id and name of each.</summary>
     internal event Action<ushort, IReadOnlyList<(ushort Id, string Name)>>? BotsGranted;
     internal event Action<Msg, BinaryReader>? Socialized;
+    internal event Action<Msg, BinaryReader>? Quarrelled;
     /// <summary>Something about the player's corpses.</summary>
     internal event Action<Msg, BinaryReader>? Rescued;
     /// <summary>A zone and the hour its rain ended.</summary>
@@ -213,9 +214,10 @@ internal sealed partial class OnlineClient : Node
         int protocol = r.ReadInt32();
         Server.Name = r.ReadShort(200);
         string sent = r.ReadString();
-        if (protocol != Wire.Protocol)
+        if (protocol == Wire.Protocol) (Players, Room) = (r.ReadInt32(), r.ReadInt32());
+        else
             throw new OnlineException(protocol > Wire.Protocol ? "This game is older than the server. " + (EqTools.Packaged ? "Ask the host for the newest zip." : "Close it and start it with play.cmd to update.")
-                : "The server is older than this game. " + (EqTools.Packaged ? "The host has to update it with the newest zip." : "It has to be restarted with server.cmd to update."));
+                : "The server is older than this game. " + (EqTools.Packaged ? "The host has to update it with the newest zip." : "It has to be restarted with server.cmd to update."), final: true);
         _trouble = "The connection to the server was lost.";
         return sent;
     }
@@ -237,9 +239,11 @@ internal sealed partial class OnlineClient : Node
         // The day passes on the server's clock, however wrong this computer's is.
         ClockAhead = r.ReadDouble() - (GameClock.Exact - GameClock.Ahead);
         Expansion = r.ReadByte();
+        if (r.ReadShort(100) is { Length: > 0 } key) _key = key;
         int count = r.ReadInt32();
-        lock (_keeping)
-            for (int i = 0; i < count; i++) _characters.Add((r.ReadShort(), r.ReadText()));
+        var sent = Enumerable.Range(0, count).Select(_ => (Id: r.ReadShort(), Text: r.ReadText())).ToList();
+        // After a lost connection this game has the newer ones.
+        lock (_keeping) _characters.InsertRange(0, sent.Where(s => _characters.All(c => c.Id != s.Id)).ToList());
         count = r.ReadInt32();
         for (int i = 0; i < count; i++) _names.Add(r.ReadShort());
     }
@@ -297,7 +301,7 @@ internal sealed partial class OnlineClient : Node
         {
             case Msg.Refused:
                 string why = r.ReadString();
-                foreach (var w in _waiting.Values.ToList()) w.TrySetException(new OnlineException(why));
+                foreach (var w in _waiting.Values.ToList()) w.TrySetException(new OnlineException(why, final: true));
                 _waiting.Clear();
                 break;
             case Msg.Saved:
@@ -306,6 +310,7 @@ internal sealed partial class OnlineClient : Node
                 break;
             case Msg.Kicked:
                 _trouble = r.ReadString();
+                _key = "";
                 Ending?.Invoke(_trouble);
                 break;
             case Msg.Appeared: Appeared?.Invoke(r.ReadUInt16(), PlayerLook.Read(r), PlayerMove.Read(r)); break;
@@ -347,6 +352,7 @@ internal sealed partial class OnlineClient : Node
             case Msg.ShopShelf or Msg.ShopTaken: Shopped?.Invoke(kind, r); break;
             case >= Msg.DuelAsk and <= Msg.DuelEnd: Dueled?.Invoke(kind, r); break;
             case >= Msg.Split and <= Msg.Inspected: Socialized?.Invoke(kind, r); break;
+            case >= Msg.Rivals and <= Msg.RivalFall: Quarrelled?.Invoke(kind, r); break;
             case >= Msg.GuildAsk and <= Msg.GuildWord: Guilded?.Invoke(kind, r); break;
             case >= Msg.Party and <= Msg.Aid: Partied?.Invoke(kind, r); break;
         }
@@ -370,7 +376,7 @@ internal sealed partial class OnlineClient : Node
             _closed = true;
             if (_peer != null && _peer.GetState() == ENetPacketPeer.PeerState.Connected)
             {
-                _peer.PeerDisconnectNow();
+                _peer.PeerDisconnectNow(Wire.Goodbye);
                 _host.Flush();
             }
             if (_peer != null) _host.Destroy();
@@ -435,6 +441,7 @@ internal sealed partial class OnlineClient : Node
 
     private void SendSaves()
     {
+        if (_holdSaves) return;
         while (_toSave.TryDequeue(out var save))
         {
             uint number = ++_lastSave;
@@ -445,6 +452,8 @@ internal sealed partial class OnlineClient : Node
     /// <summary>Waits until the server has written everything to its disk. False when it does not say so in time.</summary>
     internal bool Flush(double seconds = 5)
     {
+        // On the way back into the world: they go out once the player is there.
+        if (_holdSaves) return !_closed;
         var clock = Stopwatch.StartNew();
         do
         {
@@ -466,7 +475,9 @@ internal sealed partial class OnlineClient : Node
             Send(Msg.Enter, w => { w.Write(character); w.Write(zone); look.Write(w); move.Write(w); });
             using var r = Wire.Open(await answer);
             r.ReadByte();
-            return r.ReadString() is { Length: > 0 } problem ? problem : null;
+            if (r.ReadString() is { Length: > 0 } problem) return problem;
+            _holdSaves = false;
+            return null;
         }
         catch (OnlineException ex) { return ex.Message; }
     }
@@ -485,4 +496,8 @@ internal sealed partial class OnlineClient : Node
 }
 
 /// <summary>Something went wrong online. The message is for the player.</summary>
-internal sealed class OnlineException(string message) : Exception(message);
+internal sealed class OnlineException(string message, bool final = false) : Exception(message)
+{
+    /// <summary>The server has said no, so trying again does not help.</summary>
+    internal bool Final => final;
+}

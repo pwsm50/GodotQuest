@@ -235,7 +235,8 @@ internal static class ExpansionChecks
         // Some lines have their target in the client's own files, which this check does not have.
         foreach (string[] row in Godot.FileAccess.GetFileAsString("res://docs/research/zone-lines/zone-lines.tsv").Split('\n').Select(l => l.Split('\t')))
             if (row.Length > 5 && row[2] == "own" && ZoneExits.Knows(row[5])) Way(row[1], row[5]);
-        foreach (var boat in ZoneExits.Boats) Way(boat.Zone, boat.To.To);
+        foreach (var boat in Sailings.All)
+            foreach (var leg in boat.Legs) if (Sailings.Sails(boat, leg.Zone)) Way(leg.Zone, boat.After(leg).Zone);
         foreach (var portal in ZoneExits.Portals) Way(portal.Zone, portal.To.To);
         foreach (var spell in ZoneExits.Spells.Where(s => s.At != null && Expansions.Has(s.Era))) Way("gfaydark", spell.At!.To);
         var reached = new HashSet<string> { "gfaydark" };
@@ -251,8 +252,8 @@ internal static class ExpansionChecks
 
     private static async Task CheckPageAsync(Action<bool, string> check)
     {
-        int chosen = -1;
-        using var page = new HostPage(() => "{\"open\":" + chosen + "}", open => chosen = open);
+        int chosen = -1, ruled = -1;
+        using var page = new HostPage(() => "{\"open\":" + chosen + "}", open => chosen = open, rule => ruled = rule);
         if (!page.Start(38211)) { check(false, "the settings page opens"); return; }
         using var client = new System.Net.Http.HttpClient(new System.Net.Http.SocketsHttpHandler { UseProxy = false }) { Timeout = TimeSpan.FromSeconds(10) };
         string site = page.Address.TrimEnd('/');
@@ -273,6 +274,7 @@ internal static class ExpansionChecks
         check((await Ask(post, "/open", "3")).Status == HttpStatusCode.Forbidden && (await Ask(post, "/open", "3", "https://example.com")).Status == HttpStatusCode.Forbidden && chosen == 2, "another site cannot");
         check((await Ask(get, "/state", host: "example.com")).Status == HttpStatusCode.Forbidden, "nor under another name");
         check((await Ask(post, "/open", "9", site)).Status == HttpStatusCode.BadRequest && (await Ask(post, "/open", "x", site)).Status == HttpStatusCode.BadRequest && chosen == 2, "nonsense is refused");
+        check((await Ask(post, "/killing", "2", site)).Status == HttpStatusCode.OK && ruled == 2 && chosen == 2 && (await Ask(post, "/killing", "3", site)).Status == HttpStatusCode.BadRequest && (await Ask(post, "/killing", "0")).Status == HttpStatusCode.Forbidden && ruled == 2, "the rule for player killing is set the same way");
         check((await Ask(get, "/server.json")).Status == HttpStatusCode.NotFound, "and nothing else is served");
     }
 }

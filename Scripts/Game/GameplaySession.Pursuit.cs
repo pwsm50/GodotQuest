@@ -272,7 +272,7 @@ public partial class GameplaySession
             p.Foe = null;
             if (pet != null) p.Crumb = -1;
             CallFriends(npc, mob, p, at, dt);
-            mob.Fleeing = mob.IsFeared || WantsToRun(npc, mob, at);
+            mob.Fleeing = mob.IsFeared || mob.Casting == null && WantsToRun(npc, mob, at);
             if (!mob.Fleeing) mob.Cornered = false;
             if (mob.Fleeing && !mob.IsRooted && !mob.IsStunned && !mob.IsMezzed) Flee(npc, mob, p, player, dt);
             else if (mob.Fleeing) mob.Cornered = !mob.IsFeared;
@@ -511,7 +511,7 @@ public partial class GameplaySession
         {
             // Cheapest test first: this runs for every mob in the zone.
             if (MathF.Abs(mob.X - at.X) > nearest || MathF.Abs(mob.Z - at.Z) > nearest || MathF.Abs(mob.Y - at.Y) > AggroVerticalMeters + nearest * 0.4f) continue;
-            if (!mob.IsAlive || mob.DebugUnkillable || mob.IsCharmed) continue;
+            if (!mob.IsAlive || mob.DebugUnkillable || mob.IsCharmed || mob.IsInvisible && !mob.Aggroed) continue;
             float distance = at.DistanceTo(new Vector3(mob.X, mob.Y, mob.Z));
             // Allow for slopes, but not for the next floor up.
             if (MathF.Abs(mob.Y - at.Y) > AggroVerticalMeters + Planar(at, new Vector3(mob.X, 0f, mob.Z)) * 0.4f) continue;
@@ -780,7 +780,7 @@ public partial class GameplaySession
     private void RecordTrail(PlayerController? player)
     {
         if (player == null) return;
-        if (player.Flying) { _trail.Clear(); return; }
+        if (player.Flying || player.IsAboard) { _trail.Clear(); return; }
         if (player.IsGrounded) DropCrumb(player.GlobalPosition);
     }
 

@@ -56,6 +56,7 @@ internal static class ItemEffectChecks
         Catalog();
         Data();
         Clicks();
+        Rare();
         Charges();
         Procs();
         Worn();
@@ -87,6 +88,9 @@ internal static class ItemEffectChecks
             engine.PlayerTeleported += _ => seen++;
             engine.PlayerGated += () => seen++;
             engine.CorpseSought += () => seen++;
+            engine.ItemIdentified += () => seen++;
+            engine.CorpseRaised += _ => seen++;
+            engine.PlayerBound += () => seen++;
             engine.WorldTouched += _ => seen++;
             engine.PlayerShadowStepped += () => seen++;
             engine.ItemSummoned += _ => seen++;
@@ -108,11 +112,11 @@ internal static class ItemEffectChecks
     {
         var clock = System.Diagnostics.Stopwatch.StartNew();
         var all = ItemDatabase.All;
-        Check(all.Count > 26000 && all.Count(i => i.InWorld) < 6000, $"{all.Count} items, {all.Count(i => i.InWorld)} of them in the world, loaded in {clock.ElapsedMilliseconds} ms");
+        Check(all.Count > 26000 && all.Count(i => i.InWorld) is > 10000 and < 14000, $"{all.Count} items, {all.Count(i => i.InWorld)} of them in the world, loaded in {clock.ElapsedMilliseconds} ms");
         Check(all.Where(i => i.EqNumber > 0 && !i.Id.EndsWith("_2")).GroupBy(i => i.EqNumber).All(g => g.Count() == 1), "every EverQuest number is one item");
         Check(all.All(i => i.EqNumber == 0 || DroppedItems.FindId(i.EqNumber) != null) && DroppedItems.FindId(-1) == null, "and is found by it");
         Check(all.All(i => i.FocusSpell == 0 || ItemSpells.Get(i.FocusSpell) != null), $"{all.Count(i => i.FocusSpell != 0)} items have a focus with a known spell");
-        var procs = ItemSpells.All.Values.SelectMany(s => s.Effects.Where(e => e.Kind == 85)).Select(e => e.Base).Distinct().Where(id => ItemSpells.Get(id) == null);
+        var procs = ItemSpells.All.Values.SelectMany(s => s.Effects.Where(e => e.Kind == 85)).Select(e => e.Base).Distinct().Where(id => CombatEngine.ProcSpell(id) == null);
         Check(!procs.Any(), $"every spell that adds a proc knows its proc ({string.Join(", ", procs)})");
 
         // Levels.
@@ -248,6 +252,54 @@ internal static class ItemEffectChecks
         Check(place is { Zone: "northkarana" }, $"Circle of Karana leads to North Karana ({place})");
     }
 
+    /// <summary>What only a few items do: identify, bind, raise the dead, soothe a foe, travel, and help a pet.</summary>
+    private static void Rare()
+    {
+        CharacterState player = MobClassChecks.Player(ClassId.Magician, 60);
+        CombatEngine engine = Engine(player);
+        var said = Listen(engine);
+        bool Use(int spell)
+        {
+            var item = new ItemDef { Id = "test_" + spell, Name = "test item", Click = new(spell, ItemClickRule.Anywhere, 0f, 0, 0, false, []) };
+            bool done = engine.TryUseItem(new ItemUse(item, true, () => -1, () => { }));
+            Finish(engine);
+            return done;
+        }
+        int identified = 0, bound = 0;
+        AbilityDef? raise = null;
+        SpellDestination? place = null;
+        engine.ItemIdentified += () => identified++;
+        engine.PlayerBound += () => bound++;
+        engine.CorpseRaised += spell => raise = spell;
+        engine.PlayerTeleported += to => place = to;
+        Check(Use(305) && identified == 1 && Use(35) && bound == 1, "Identify and Bind Affinity work from an item");
+        Check(Use(392) && raise is { RestoresPercent: 90, Name: "Resurrection" } && RaiseSpells.Get(raise.Id) is { RestoresPercent: 90 }, $"an item's Resurrection gives back 90% ({raise?.RestoresPercent})");
+        Check(RaiseSpells.Get("item-raise:35") == null && RaiseSpells.Get("cleric_revive") != null && RaiseSpells.Get("cleric_courage") == null, "and nothing else passes for one");
+        Check(Use(2931) && place is { Zone: "sseru" }, "the Arx Key leads to Sanctus Seru");
+        Check(ItemDatabase.All.Count(i => i.Story != "") > 3000, "many items have more to tell than their name");
+
+        Check(!Use(107) && said.Last() == "You do not have a pet.", "a spell for a pet needs one");
+        var pet = new PetState { TemplateId = "spell:SumEarthR5", Name = "Gabober", Level = 20, Hp = 500, MaxHp = 500 };
+        engine.RestoreCompanionAndCooldowns(pet, new());
+        pet = engine.Pet!;
+        int called = 0, size = 0;
+        engine.PetCalled += _ => called++;
+        engine.PetResized += (_, percent) => size = percent;
+        int own = player.ActiveEffects.Count;
+        Check(Use(107) && pet.Effects.Any(e => e.HastePct > 0) && player.ActiveEffects.Count == own, "Burnout III from an item reaches the pet and not its owner");
+        Check(Use(371) && pet.Effects.Any(e => e.LendsVoice) && Use(1285) && called == 1 && Use(3583) && size is > 0 and < 100, $"Voice Graft, Summon Companion and Tiny Companion too ({size}%)");
+
+        player = MobClassChecks.Player(ClassId.Wizard, 60);
+        engine = Engine(player);
+        CombatMob mob = Custom(engine, ClassId.Warrior, 30);
+        engine.Anger(mob, 1000);
+        float hate = mob.Threat[engine];
+        engine.SetTarget(mob);
+        for (int i = 0; i < 5 && mob.Threat[engine] >= hate; i++) Use(752);
+        Check(mob.Threat[engine] < hate, $"Concussion soothes ({hate:0} to {mob.Threat[engine]:0})");
+        Check(Use(2785) && player.ActiveEffects.Any(e => e.StopsScreech), "the owlbear earring");
+    }
+
     private static void Charges()
     {
         CharacterState player = MobClassChecks.Player(ClassId.Cleric, 50);
@@ -289,7 +341,7 @@ internal static class ItemEffectChecks
 
     private static void Procs()
     {
-        (int Procs, int Damage) Swing(int level, string weapon, EquipSlot hand, bool poisoned = false, ClassId cls = ClassId.Warrior)
+        (int Procs, int Damage) Swing(int level, string weapon, EquipSlot hand, bool poisoned = false, ClassId cls = ClassId.Warrior, float seconds = 600)
         {
             CharacterState player = MobClassChecks.Player(cls, level);
             player.DebugUnkillable = true;
@@ -301,15 +353,16 @@ internal static class ItemEffectChecks
             engine.VisualEffect += (spell, _, _) => { if (spell.Name == "Ykesha") procs++; };
             engine.SetTarget(mob);
             engine.StartAutoAttack();
-            Fight(engine, 600);
+            Fight(engine, seconds);
             return (procs, mob.MaxHp - mob.Hp);
         }
         var able = Swing(40, "short_sword_of_the_ykesha", EquipSlot.MainHand);
         var young = Swing(30, "short_sword_of_the_ykesha", EquipSlot.MainHand);
-        var off = Swing(40, "short_sword_of_the_ykesha", EquipSlot.OffHand);
+        // Dual Wield skips many swings, so a short fight can pass without one.
+        var off = Swing(40, "short_sword_of_the_ykesha", EquipSlot.OffHand, seconds: 3600);
         Check(able.Procs is > 3 and < 60, $"the Short Sword of the Ykesha procs {able.Procs} times in ten minutes");
         Check(young.Procs == 0, "and never below level 37");
-        Check(off.Procs > 0 && off.Procs < able.Procs * 1.5f, $"it also does in the off hand ({off.Procs})");
+        Check(off.Procs > 0 && off.Procs < able.Procs * 9f, $"it also does in the off hand ({off.Procs} times in an hour)");
 
         CharacterState rogue = MobClassChecks.Player(ClassId.Rogue, 30);
         rogue.DebugUnkillable = true;

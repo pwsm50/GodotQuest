@@ -40,7 +40,7 @@ internal static class PassageChecks
         Vector3 home = player.GlobalPosition;
         // What there is to see: the thing itself, how far to stand from it, and its size.
         var sights = new List<(string Name, Vector3 At, Vector3? Stand, float Away)>();
-        foreach (var boat in game.Ferries?.All ?? []) sights.Add((boat.Def.Name + " to " + boat.Def.To.To, boat.Place.Origin + Vector3.Up * 4f, boat.Dock, 55f));
+        foreach (var boat in game.Ferries?.All ?? []) sights.Add((boat.Def.Name, boat.Place.Origin + Vector3.Up * 4f, null, 55f));
         if (EqZoneMapper.TryLoad(world.AssetsRoot, zone, world.Meta.UnitScale) is { } mapper)
             foreach (var portal in ZoneExits.Portals.Where(p => p.Zone == zone))
             {

@@ -12,7 +12,7 @@ internal static class DroppedItems
 {
     private sealed record Row(int Eq, string Id = "", string Name = "", int Icon = 0, int Price = 0, int Type = 0, int Slots = 0,
         Dictionary<string, int>? Stats = null, int Damage = 0, int Delay = 0, int Range = 0, string? Model = null, int Material = 0,
-        string? Color = null, int Stack = 1, int Bag = 0, int Book = 0, string? Text = null, int Deity = 0, string? Classes = null, string? Races = null,
+        string? Color = null, int Stack = 1, int Bag = 0, int Book = 0, string? Text = null, string? Story = null, int Deity = 0, string? Classes = null, string? Races = null,
         int Haste = 0, int[]? Worn = null, int[]? Click = null, int[]? Proc = null, string? Flags = null,
         int Level = 0, int Best = 0, int[]? Element = null, int[]? Bane = null, int Focus = 0,
         int Weight = 0, int Lighter = 0, int Meal = 0);
@@ -187,6 +187,7 @@ internal static class DroppedItems
             Races = row.Races?.Split(", ", StringSplitOptions.RemoveEmptyEntries).Select(r => Enum.Parse<Characters.RaceId>(r.Replace(" ", ""))).ToHashSet(),
             Deities = row.Deity,
             Text = row.Text ?? "",
+            Story = row.Story ?? "",
             WeaponDamage = weapon || row.Type == 27 ? row.Damage : 0,
             Range = row.Range,
             WeaponDelay = weapon ? row.Delay : 0,

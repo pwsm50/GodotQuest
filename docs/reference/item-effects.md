@@ -14,6 +14,14 @@ Items cast their spell when used, weapons proc in combat, and worn effects last 
 - **Worn effects:** they never time out, are not shown as buffs, and do not add up when two items have the same one. The level on the item sets the strength and is no requirement.
 - **Buffs:** double-click a buff to remove it, for example to end an illusion.
 
+## Hotbars
+
+Drag an item from a bag, its gear slot or the inventory to a hotbar, or pick it up and click the slot. The item stays where it is. Only things that do something when used go there, and bags, which open and close.
+
+The slot shows how many are left, or the charges, and turns dark when there are none. It works again with the next one. A worn item is used first, then the first one in the bags that has a charge. `/cast` with the slot's number uses it too, also in a macro. A right-click clears the slot. Each player's game keeps its own hotbars, so nothing about them goes over the server.
+
+Code: `Scripts/UI/ActionBarUI.Items.cs`.
+
 ## Special effects
 
 | Effect | What happens |
@@ -27,6 +35,13 @@ Items cast their spell when used, weapons proc in combat, and worn effects last 
 | Shadow Step | A jump of up to 15 m in a random direction. The distance is a guess. |
 | Glimpse | The camera zooms in. |
 | Reclaim Energy | The pet goes, and returns up to 75% of its mana cost. |
+| Identify | Pick up the item to ask about, then right-click the one that identifies. It tells the lore text in the chat. 4,900 items have one that says more than their name. |
+| Resurrection | Raises the nearest corpse in reach, the player's own or another player's, and gives back the share of the debt that the spell has. Another player is asked first, as with the [class spell](experience-and-death.md#bind-points-and-resurrection). |
+| Bind Affinity, Translocate, Arx Foris | Bind here, go home after a question, or go to Sanctus Seru. |
+| Summon Companion, Tiny Companion, Burnout and others for pets | They work on the pet and need one. |
+| Voice Graft | What the owner says comes from the [pet](pets.md). |
+| Concussion | The target hates the player less. |
+| Screech Immunity | The screech of an owlbear does nothing. |
 | Staffs and wands that summon | The pet of that spell, with its level and hit points. |
 
 ## Sources
@@ -48,8 +63,7 @@ Items cast their spell when used, weapons proc in combat, and worn effects last 
 - Rain spells hit once instead of three times.
 - See Invisible only shows as a buff, because the game has no invisible creatures.
 - The tree illusion uses the treant, because trees are not creature models. An illusion whose model is missing keeps the old body. Skeletons and elementals show no armor.
-- Items cannot be put on the hotbar.
 
 ## Checks
 
-`CAMP_CHECK_ITEMFX_ONLY=1` with `--self-test` checks the rules without assets and uses every item once. A zone code in place of the 1 also checks illusions, levitation, zoom and travel in that zone. `CAMP_CHECK_INVENTORY_ONLY=1` checks the right-click and charges with the pointer.
+`CAMP_CHECK_ITEMFX_ONLY=1` with `--self-test` checks the rules without assets and uses every item once. A zone code in place of the 1 also checks illusions, levitation, zoom and travel in that zone. `CAMP_CHECK_INVENTORY_ONLY=1` checks the right-click, charges and hotbars with the pointer.

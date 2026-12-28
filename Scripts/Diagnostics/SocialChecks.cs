@@ -95,6 +95,33 @@ internal static class SocialChecks
         await Until(() => heard.Any(h => h.Contains("waves at Second")), "the wave at the friend's", 5);
         Check(Said("You wave at Second"), "both read the wave");
 
+        // A turn while running. The friend sees which way round it goes.
+        int setting = player.TurnRadius;
+        var turns = new List<PlayerMove>();
+        void Watch(ushort _, PlayerMove move) => turns.Add(move);
+        friend.Moved += Watch;
+        (player.TurnRadius, player.InputEnabled) = (Player.PlayerController.DefaultTurnRadius, true);
+        void Hold(bool down)
+        {
+            foreach (var key in new[] { Key.W, Key.D }) Input.ParseInputEvent(new InputEventKey { Keycode = key, PhysicalKeycode = key, Pressed = down });
+            Input.FlushBufferedEvents();
+        }
+        var spun = player.GlobalPosition;
+        Hold(true);
+        await Wait(1.5);
+        Hold(false);
+        friend.Moved -= Watch;
+        player.TurnRadius = setting;
+        // A busy computer can leave a gap of most of a second, which says nothing about the way round.
+        var steps = turns.Zip(turns.Skip(1)).Where(t => t.Second.Time - t.First.Time < 500).Select(t => GameplaySession.TurnBetween(t.First, t.Second)).Where(s => MathF.Abs(s) > .01f).ToList();
+        Check(steps.Count > 2 && steps.All(s => s < 0f), $"a friend sees the player spin the right way round ({string.Join(", ", turns.Select(t => $"{t.Yaw:0.0} at {t.Time - turns[0].Time}"))})");
+        Check(player.GlobalPosition.DistanceTo(spun) < 1.5f, "in a small circle");
+
+        PlayerMove Faces(uint time, float yaw) => new(time, 0, 0, 0, yaw, 0, 100);
+        Check(GameplaySession.TurnBetween(Faces(1000, 0), Faces(1300, -5f)) == -5f, "with messages lost, a spin still goes the right way round");
+        Check(MathF.Abs(GameplaySession.TurnBetween(Faces(1000, 3f), Faces(1100, -3f)) - .283f) < .01f && MathF.Abs(GameplaySession.TurnBetween(Faces(1000, 3f), Faces(9000, -3f)) - .283f) < .01f,
+            "and a new heading is reached the short way");
+
         // Following, around a corner.
         var start = player.GlobalPosition;
         walk(start + new Vector3(3, 0, 0));

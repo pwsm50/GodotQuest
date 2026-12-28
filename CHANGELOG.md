@@ -6,10 +6,88 @@
 - Patrols keep to EverQuest's routes and leave them only where a route leads through something solid.
 - It works the same on a server. Zones need no new files. See [pathfinding](docs/reference/pathfinding.md).
 
+## Unreleased — Ships that sail
+
+- The 18 ships of EverQuest through Planes of Power sail their routes on a timetable. Walk aboard by the gangplank, click the ship or press U, ride on deck into the next zone, and press U at a pier to step ashore.
+- `/boats` lists the ships of a zone and when they come.
+- Players on a server see each other on the same deck.
+- Server and players have to update together.
+- See [ships and ferries](docs/reference/boats.md).
+
+## Unreleased — Books and notes
+
+- Right-click a book, note or letter to read it, or put it on a hotbar. 87 of the 788 have no known text.
+- See [books](docs/reference/books.md).
+
+## Unreleased — Reconnecting, bans and several raids
+
+- When the connection to a server breaks off, the game finds its way back by itself. You are where you were, and your group and raid have waited.
+- The server list shows how many are playing, or that a server is offline.
+- The host can ban players (`ban`, `unban`, `bans`).
+- Several raids can run on one server at the same time.
+- Server and players have to update together.
+- See [online play](docs/reference/online.md#when-the-connection-breaks-off).
+
+## Unreleased — The layout holds on every screen
+
+- Windows keep their places at the edges and to each other when the game moves to another screen.
+- Each shape of screen has its own layout, so moving windows on a laptop leaves the one of the wide monitor alone.
+- The interface editor (K) no longer pins the hotbars to the size of the screen, or shrinks frames each time it opens.
+- See [window layout](docs/reference/window-layout.md).
+
+## Unreleased — Creatures heal, gate and hide
+
+- A creature that fights nobody heals by itself, all of its health in about two minutes. Townspeople do too.
+- With Kunark open, casters gate away at 20% of their health, and come back a little stronger. Stun or interrupt them.
+- Some creatures, such as certain air elementals, are invisible while they rest. Who sees the invisible sees them.
+- Bard creatures stay without songs, as in EverQuest.
+- Server and players have to update together.
+- See [mob classes](docs/reference/mob-classes.md#how-they-fight).
+
+## Unreleased — Player killing
+
+- Give the Tome of Order and Discord to a Priest of Discord, and others who did the same can attack you, and you them. Nothing changes for anybody else.
+- The killer takes the coin. Belongings stay on the corpse, and no experience is owed.
+- The host can switch it off or open it to everyone, on the settings page or with `killing off`, `killing choice` and `killing everyone`.
+- `/pvp` tells the rule. Server and players have to update together.
+- See [player killing](docs/reference/player-killing.md).
+
+## Unreleased — Turn radius
+
+- Escape, Controls has a Turn Radius slider from 1 (almost spinning on the spot) to 100 (a huge circle). It starts at 11, a quarter of the old circle, so the turn keys turn four times as fast as before. 31 is the old turning.
+- See [keys and views](docs/reference/controls.md#turn-radius).
+
+## Unreleased — Experience bar in its own window
+
+- The experience bar left the character sheet. Drag it anywhere, and pull its edges or corners to any width and height.
+- Debt is the red part after your progress. While you put experience into advancement points, a second bar shows the next point.
+- Point at it for the exact numbers.
+
+## Unreleased — Every item click works
+
+- The last items whose spell did nothing work: Identify, resurrection, Bind Affinity, Translocate, Concussion, Screech Immunity and the Arx Key.
+- Pet spells from items, such as Burnout, reach the pet. They landed on the player.
+- Cry of Fire, Pestilence Shock and Soul Claw from items set off their second spell in a fight.
+- Server and players have to update together.
+- See [item effects](docs/reference/item-effects.md#special-effects).
+
+## Unreleased — Armor on every body
+
+- Bodies that the game had saved before December 21, 2026, at 21:21 Eastern, such as the human male, did not show armor. The game makes them anew when it first needs them.
+- Summoning test players without ground nearby no longer uses up their places on a server.
+
+## Unreleased — Items on hotbars
+
+- Drag a usable item or a bag to a hotbar, or pick it up and click a slot. It stays in its place, and the slot shows how many or how many charges are left.
+- See [item effects](docs/reference/item-effects.md#hotbars).
+
 ## Unreleased — Pets with bodies and orders
 
 - Pets walk beside you, run to their foe, are struck and die. Creatures go for the pet or for you, whichever they hate more.
 - A pet window with a button for every order, and `/pet` in chat and macros.
+- New spells: Summon Companion, Tiny Companion, Valiant Companion, Sight Graft, Voice Graft, Rage of Zomm and Dyzil's Deafening Decoy.
+- Servants such as the swords of Call of Xuzl, and the familiars of wizards, have bodies.
+- You cannot have more than one pet at a time. Send the old one away first.
 - Charmed creatures fight for you, and turn on you when the charm breaks.
 - Click a pet with an item to give it a weapon. Helpful spells reach pets, also those of friends.
 - Everybody on a server sees all pets move and fight. Server and players have to update together.
@@ -438,7 +516,6 @@ Imported 7,399 recipes and 277 object records. Combines validate quantities, tra
 
 The create character screen loads only the surroundings of each starting place and hides the rest in mist. All of them are prepared ahead, so another race appears in about a tenth of a second and another gender or face at once. When you enter the game, the mist spreads out and vanishes while the real zone takes its place. New characters no longer start facing a wall, and the camera keeps its distance from whoever does.
 
-
 ## Unreleased — Turn-ins that did nothing
 
 Every new character's guild note is now taken in the city where they begin. New characters of some deities start in another city for that, as in EverQuest, and the journal names the guild master who takes the note. Existing characters keep their home and get the right note. Guild masters and others with an apostrophe in their name take part in their quests again, and trades that earn only words, faction or a spell can be made and completed. See [quests](docs/reference/quests.md).
@@ -469,7 +546,6 @@ Stairs no longer slow you down, in either direction. EverQuest's usual one-foot 
 
 Creatures of one kind share their animations. Building one in the background could throw away the running animation of another, which now and then closed the game while a zone was loading. Shared animations are now left alone once they are set up.
 
-
 ## Unreleased — Clicking no longer freezes the game
 
 Clicking a townsperson or creature held the game up for about a tenth of a second, and longer in a crowd. It now takes about a millisecond. The first target of a session and messages in the chat no longer cause a stutter either.
@@ -498,7 +574,6 @@ Warriors and monks learn Double Attack at level 15, rogues at 16, and paladins, 
 
 Races, classes and deities on the create character screen are described the way EverQuest's own creation texts speak, and the panels have a darker shade behind them. Closing the game while a character is still loading no longer hangs or crashes.
 
-
 ## Unreleased — A smaller dialog window and a quest tracker
 
 Dialog responses now stand under the text, and the window is only as tall as its content. The tracker lists every quest you track, each with a short line on what it still needs. Click one to open it in the journal. Tracked quests are saved with the character.
@@ -515,48 +590,39 @@ The flat steam and smoke pictures are gone from all 30 zones that have them, suc
 
 All casting classes and bards now have EverQuest's own spells and songs up to level 50, 962 in all, from the game's spell file of March 2000: Complete Healing, Ice Comet, the Symbols, shaman slows, real pets, illusions, runes, rains and damage shields. Guild merchants sell the scrolls. Spells of one kind no longer add up; the stronger one holds. Some spells the game taught too early moved to their real level, such as Clarity to 29 and Greater Healing to 24, and invented ones above level 20 are gone. Test players use the new spells. See [class spells](docs/reference/class-spells.md).
 
-
 ## Unreleased — Create character in the world, and smoother play
 
 A new character stands where EverQuest starts them, and the place changes with race and class. Any race can be picked. When it cannot be the chosen class, the race's usual class takes over. The face buttons show the real faces (eight, or seven for human and dwarf women, as the models have), and the classes show EverQuest's own moving pictures, copied once from the local install. New characters begin at EverQuest's coordinates and facing instead of on a ring around the zone's middle.
 
 Enter World starts the swing at once and loads the game behind it. The swing lasts as long as the loading, but never less than 2.4 seconds. Zones are drawn in 512 m blocks, creatures far away are not drawn, and saving writes its files on another thread.
 
-
 ## Unreleased — Velious armor, and gaps filled in the later zones
 
 About 1,100 armor pieces from Velious and later show their own textures on all 24 bodies, in place of the older leather, chain, plate and monk armor. The mirrors in the Tower of Frozen Shadow take you to a floor when you hold its key. Zone lines and portals in the Planes of Power that dropped you outside the zone now land on the ground, and the doors, crates and boards that were invisible show. The later zones stay closed in normal play.
-
 
 ## Unreleased — Melee damage and rest as in EverQuest
 
 Armor of creatures took about 80% off every weapon blow at level 50. Blows now use EverQuest's own roll of offense against mitigation, for you, pets, guards and test players. Health and mana come back by themselves, faster when you sit, and much faster for those who can meditate. Casting needs you to stand, and whatever hits you while you sit always hits for full damage. See [combat](docs/reference/combat-movement.md#blows-and-armor).
 
-
 ## Unreleased — Creatures fight their enemies, and Alliance spells work
 
 Creatures whose factions hate each other now fight, such as bandits and lions in the Karanas. You get no experience, loot or faction for what they kill. Enchanters get Alliance and Benevolence, and bards get Cinda's Charismatic Carillon, which lift your standing with the target's faction until you leave the zone. Items that cast Alliance work too. Characters that change sides in a quest now do, and some merchants keep goods back from customers who only got in with a spell.
-
 
 ## Unreleased — Doors the right way up
 
 The pictures on doors, gates, levers and lifts were upside down in every zone. They now stand upright, also in the zones that come from the second EverQuest installation.
 
-
 ## Unreleased — Death ends every effect
 
 Dying now removes every spell and song on you: fear, stun, mesmerize, root, snare, poison and also your buffs. Before, you came back with whatever had not run out. Effects of worn items stay. The same holds for test players.
-
 
 ## Unreleased — Geared groups and raids that fight for real
 
 `/summongroup` and `/summonraid` take a gear level (basic, medium or best), a character level and classes, as in `/summonraid best 50` or `/summongroup medium 30 warrior cleric bard`. `/bot` takes the same words. All 14 classes come with every ability of their class and use them on the mobs around: they pull, tank, taunt, heal, buff, put extra mobs to sleep, sing and send their pets. Mobs keep track of who they hate most, so they can turn from you to a test player and back. Kills of your group share experience. Buffs of six classes can now be cast on others. `/bot hold` stops the pulling. See [test players](docs/reference/test-players.md).
 
-
 ## Unreleased — Zone files for Velious, Luclin and Planes of Power
 
 The extractor from the Minecraft project now lives here, in `tools/EqExtractor`, and can add a second EverQuest installation to the first. From the client that Project Quarm uses it added 74 zones, so every zone through Planes of Power has its files, zone lines and door models. Zones that already worked are untouched, and later expansions stay closed. Invisible walls in zones no longer show as colored surfaces. See [the extractor](docs/reference/eq-extractor.md).
-
 
 ## Unreleased — See your character in the world before you enter it
 
@@ -566,21 +632,17 @@ Enter World starts the game around the character: the camera swings behind them 
 
 Zones with many creatures also load much faster. Greater Faydark spent about 8 seconds copying creature models and now spends less than a tenth of a second.
 
-
 ## Unreleased — Summon any creature by name in debug mode
 
 The debug window (F8) has a Creatures tab with about 7,500 creatures, from a gnoll pup to Lord Nagafen: everything in the classic zones, and the quest creatures of later ones. In chat, `/summonmob` does the same and suggests names while you type, as in `/summonmob Lord Nagafen` or `/summonmob a gnoll 5`. A summoned creature fights, casts, gives experience, drops loot and changes factions as it does in its own zone. The old list of plain models is under Models.
-
 
 ## Unreleased — The game is called EverQuest
 
 Camp Check is now EverQuest on every screen, in the window title, in reports and in log messages. Characters, settings and window positions stay in the folder they were in, `%APPDATA%\\Godot\\app_userdata\\Camp Check`.
 
-
 ## Unreleased — EverQuest's quests
 
 Quests through Planes of Power now run from the original server scripts: 3,977 creatures talk, and there are 1,777 trades with a reward. Click a response or type the words in brackets. Hand items over from the dialog or by dropping them on the creature. The journal notes each trade you hear about. Quest items lie on the ground, new characters carry their guild note, and rewards change your factions. The Journeyman's Boots quest works. Gkzzallk and Hollish Tnoops can now appear. See [quests](docs/reference/quests.md) for the gaps.
-
 
 ## Unreleased — Real zone lines, boats and travel spells
 
@@ -590,36 +652,29 @@ Ships lie at the piers of Freeport, the Ocean of Tears, Butcherblock, Qeynos, Er
 
 Links through Planes of Power are in the data but closed. See [zone lines](docs/reference/zone-lines.md).
 
-
 ## Unreleased — Factions
 
 Every EverQuest faction up to Planes of Power now counts. Kills change your standing with the classic messages, and it is saved with your character. Guards and townspeople who hate you attack on sight and can be fought, so a dark elf is no longer safe in Kelethin. Merchants refuse people they dislike and charge friends less. You can attack peaceful townspeople by pressing attack twice, and their friends will help them. `/con` shows how the target regards you, and `/faction` lists your standings. See [factions](docs/reference/factions.md).
-
 
 ## Unreleased — A new loading screen
 
 The loading screen shows the original EverQuest painting of Firiona Vie, says EverQuest, and has the same window style as the rest of the game. The painting is copied from the local EverQuest install the first time the game starts and is not stored on GitHub. Without it the screen has a plain dark background.
 
-
 ## Unreleased — Doors, levers and lifts
 
 Every zone has its doors, levers, gates and drawbridges, where EverQuest has them and with its own models and sounds. Click one, or press **U** for the nearest. Locked doors need their key or a rogue with lockpicks. The three lifts of Kelethin and the lift of Paineel carry you up and down. Mistmoore and the City of Mist have theirs too, not yet tried. The runed platforms of the Plane of Sky show their real model. The data covers all zones up to Planes of Power. How fast things move is an estimate. See [doors](docs/reference/doors.md).
-
 
 ## Unreleased — Coins collect themselves, and a new character sheet layout
 
 Coins from a kill go straight into your purse, and a corpse that held only coins no longer needs looting. Coins still waiting on corpses in an older save are collected when it loads. Raid loot still goes to whoever it is assigned to. On the character sheet, armor is on the left, jewelry and the face slot on the right, and weapons and ammo below the character. Health and endurance bars are gone from there, and experience sits under the stats. Item icons fill their cells, and stack sizes and charges are in the tooltip.
 
-
 ## Unreleased — Every EverQuest item up to Planes of Power
 
 22,885 more items are in the game with their real stats, icons, looks and effects, about 26,900 in all. Creatures and merchants still have only what they had in March 2000, so the rest comes from the debug item giver. Focus effects, elemental and bane damage, and required and recommended levels now work, also on the older items. 128 items cast something the game does not have yet, such as horses, and say so. See [item catalog](docs/reference/item-catalog.md).
 
-
 ## Unreleased — Give yourself any item in debug mode
 
 The debug window (F8) has a Give items tab beside Teleport. Search every item in the game by name, set an amount and click Give item. In chat, `/give` does the same and suggests item names while you type, as in `/give bone chips 20`. Both need debug mode. What does not fit in the inventory is not given.
-
 
 ## Unreleased — Group and raid windows, and asking for an invite
 
@@ -629,16 +684,13 @@ The raid window rearranges its groups and rows when a side or corner is dragged,
 
 `/summongroup` and `/summonraid` bring test players with one free spot. Send any of them a tell such as `/tell Orlen invite please`, and their leader invites you to the group, or to the raid when that group is full. A window asks whether to join. `/leave`, or a right-click on your own target frame, leaves, and the next in line takes over the group and the raid. Small drawn icons are sharper everywhere. See [test players](docs/reference/test-players.md#local-groups-and-raids).
 
-
 ## Unreleased — Giants get their own heads, shields turn around, torches burn
 
 Fire, hill, sand and ice giants no longer have a cyclops head. Every creature now wears the head that EverQuest lists for it, which also corrects polar bears, spirocs, Lady Vox, some golems and several town guards. Shields stand upright with their painted side out. Held torches burn with the volumetric fire, in either hand and on the character sheet.
 
-
 ## Unreleased — Gear looks as it does in EverQuest
 
 Armor, robes, helmets, weapons and shields now use the material, color and model from EverQuest's item data, on all twelve races and both genders. Robes and helmets have their real shapes. Items without a color are no longer gray, and monks get their own armor. The off hand is drawn too, on the player and on the character sheet. Torches, lutes, drums and shovels are held the right way. 14 items have no match and are listed in [equipment looks](docs/reference/equipment-looks.md).
-
 
 ## Unreleased — Item effects work
 
@@ -646,11 +698,9 @@ Right-click an item to use it, in a bag or worn. The Manastone turns health into
 
 Weapons with a proc cast it in combat, from either hand, and rogues can poison their blade. Worn effects last while the item is on. Invisibility, levitation, Divine Aura and Gate now work through items. Double-click a buff to remove it. Spells and the proc chance come from a later emulator set to March 2000. See [item effects](docs/reference/item-effects.md).
 
-
 ## Unreleased — Travel in the Plane of Sky
 
 Runed platforms now join the islands of the Plane of Sky. Each needs its key, which stays with the player. Sirran the Lunatic trades the keys for what each island's creatures drop, and the Key Master sells the first ones. Click the trade when talking to Sirran, or click the item onto him. The deaths of the Protector of Sky, Gorgalosk, the Keeper of Souls and the Spiroc Lord now bring the right Sirran, and so does the Sister of the Spire's. The platforms use a stand-in model. See [Plane of Sky travel](docs/reference/plane-of-sky.md).
-
 
 ## Unreleased — Dragons and every other model at EverQuest size
 
@@ -658,11 +708,9 @@ Lord Nagafen and Lady Vox stand 9.7 m tall and 21 m long instead of the height o
 
 Evil eyes, fae drakes, the Eye of Veeshan, Kerrans and some wolves used the wrong model and are corrected. Qeynos citizens and imps move instead of standing frozen. See [model sizes](docs/reference/model-sizes.md).
 
-
 ## Unreleased — Merchants sell their wares
 
 1,024 merchants sell what their EverQuest counterparts sold, from water flasks to spell scrolls, at prices that charisma lowers. Goods go to the inventory, singly or by the stack. Most merchants open their wares as soon as you talk to them. Class scrolls above level 20 now cost what the scroll of that name costs in EverQuest. The lists come from a later emulator database set to March 2000. 13 merchants stay empty, and most of the scrolls belong to spells the game does not have yet. See [merchants](docs/reference/merchants.md).
-
 
 ## Unreleased — Shoulder, back, off-hand, range and ammo slots
 
@@ -672,25 +720,21 @@ Classes with Dual Wield can hold a second one-handed weapon, which strikes on it
 
 Bows and most instruments leave the main hand. Older saves load, and such items move to their new slot or to the inventory. Bows, throwing weapons and arrows cannot be fired yet. See [gear slots](docs/reference/loot-and-inventory.md#gear-slots).
 
-
 ## Unreleased — Every launch zone has its population
 
 72 launch zones now hold their researched creatures: 10,924 spawn points with their own timers, chances, hours, routes and factions. Rare creatures share pools with their placeholders, Quillmane included. Night and day change who is out. Deaths can bring something else, which builds the Plane of Sky boss chain. Creatures attack on sight by the character's race, class and deity.
 
 Weights, timers and routes are a reconstruction from a later emulator database, because no 1999 values were found. 422 creatures use levels and hit points seen in game around January 2000 instead. `/time` shows Norrath's time. The state is March 2000, with the rebuilt Splitpaw. Older saves start these zones fresh and keep the character. See [zone populations](docs/reference/zone-populations.md).
 
-
 ## Unreleased — Loot of March 2000 and every removed drop
 
 Loot now matches March 2000, like the raid bosses and mob spells. The quest pieces from around the opening of the Temple of Solusek Ro drop, along with Ravenscale armor, the Mask of Deception and the loot of the rebuilt Splitpaw. The 28 items that had been taken out by then drop as well, such as the Manastone, Guise of the Deceiver, Rubicite armor, Box of Abu-Kar and Drelzna's Journeyman's Boots. Where an old and a new item had the same place, each gets half the chance. See [the era](docs/reference/loot-tables.md#era).
-
 
 ## Unreleased — Launch drops and magic weapons
 
 Evil eyes in Lower Guk drop the Manastone and ghoul assassins the Guise of the Deceiver, as an October 1999 list shows. Their chances are inferred from the same list. See [period evidence](docs/reference/loot-tables.md#period-evidence).
 
 Items know whether they are magic. Creatures such as will-o-wisps are now only hurt by magic weapons, a monk's fists from level 30, or the fists of a monk or bard in magic gloves.
-
 
 ## Unreleased — Raid boss mechanics
 
@@ -700,7 +744,6 @@ For every creature: a frightened player now runs instead of standing still, and 
 
 CAMP_CHECK_RAID_ONLY checks the rules, or how they act in a zone. All 22 come up in their zones. Sirran's riddle on the sixth island calls the Sister of the Spire, and Gorgalosk's talk can end in a fight ([the words](docs/reference/raid-bosses.md#conversations)). Cazic Thule's return now really refills the Plane of Fear, because the rule had been missing from the zone's data.
 
-
 ## Unreleased — Mob classes, spells and abilities
 
 Mobs have their EverQuest class with mana, stamina, resists and abilities, and use them. Casters nuke, heal, root, snare, slow, buff themselves and call pets. Warriors bash and kick, rogues backstab, monks strike and shadowknights use Harm Touch. Snakes poison, ghouls root, and strong creatures summon or enrage. The player's spells can now be resisted, and creatures immune to stun, mez, charm, fear, snare, magic or weapons are. Mobs from level 8 can attack twice. The data covers 6,898 creatures in the 73 launch zones and Greater Faydark. It is a later reconstruction and not launch data. See [mob classes](docs/reference/mob-classes.md).
@@ -708,7 +751,6 @@ Mobs have their EverQuest class with mana, stamina, resists and abilities, and u
 Spells follow the game's own spell file of 14 March 2000, just before the first expansion: no spells above level 50, no rampage and no flurry, which came later. 27 creatures call the pets that players saw them with around January 2000.
 
 CAMP_CHECK_MOBCLASS_ONLY checks the rules and a casting fight.
-
 
 ## Unreleased — Loot tables
 
@@ -718,7 +760,6 @@ Two debug gear sets changed because their class cannot wear the old piece: Mediu
 
 The chat and loot, inventory and combat checks and the full self-test passed on a test zone without EverQuest files. The icon pictures were not checked on screen.
 
-
 ## Unreleased — All abilities and an icon picker in debug mode
 
 The debug window (F8) has two new buttons.
@@ -727,13 +768,11 @@ Use all abilities lets the character use every spell, song and ability of every 
 
 Pick icons lists every spell, song, ability and item, with tabs for what is missing or borrowed, and assigns any EverQuest icon with a click. Picks are saved in `%APPDATA%\CampCheck\icon-choices.json`. See [icons](docs/reference/icons.md#picking-icons-by-hand).
 
-
 ## Unreleased — Click to pick up items
 
 Clicking an item puts it on the cursor and clicking again drops it or swaps it with the item there. Escape puts it back. Shift-click equips and unequips without replacing worn gear, and Ctrl-click asks how many of a stack to take. Dragging still works.
 
 CAMP_CHECK_INVENTORY_ONLY covers these with pointer events.
-
 
 ## Unreleased — EverQuest icons
 
@@ -741,11 +780,9 @@ Spells, songs and items show their real EverQuest icons in the hotbars, spell bo
 
 CAMP_CHECK_ICONS_ONLY passed on screen, as did the inventory, melody, chat and loot, and combat checks. The full self-test has the same 3 terrain detail failures as before.
 
-
 ## Unreleased — Landing into a run
 
 A running or walking jump now fades back into the stride over a quarter of a second and picks up the closest step. The fade used to run at the speed of the run clip and was over in about 0.05 s. The same fix gives every other fade into a walk or run its full length, for mobs too. CAMP_CHECK_BLEND_ONLY now jumps at a walk and a run and measures the landing.
-
 
 ## Unreleased — Animation blending
 
@@ -753,13 +790,11 @@ Walking and running mix by speed with the feet in step. Swings, flinches and emo
 
 CAMP_CHECK_BLEND_ONLY looks for bones that jump between frames. It passed, as did the instrument, melody, combat, inventory, chat and loot, swim, chase, guard and temper checks. The full self-test has the same 3 terrain detail failures as before.
 
-
 ## Unreleased — Volumetric fire
 
 Every painted fire in the zones is now volumetric: torches, braziers, campfires, lanterns, the blue, green and red fires, three painted fireplaces and the ring around the temple in the Plane of Fear. See [fire](docs/reference/fire.md).
 
 Checked with pictures in Butcherblock, Greater Faydark, the Plane of Fear, Highpass, Runnyeye, Grobb and Neriak. On an RTX 3070 Laptop at 3440x1440 the ring costs 0.3 to 1.4 ms of GPU time from outside or above and 2.6 ms with the camera in the flames. Torches and campfires cost under 1 ms. The full self-test has the same 3 terrain detail failures as before.
-
 
 ## Unreleased — Instruments on the move
 
@@ -767,11 +802,9 @@ Bards play their instrument from the chest up while the legs keep walking or run
 
 CAMP_CHECK_INSTRUMENT_ONLY compares the final pose with both source clips and fights a mob mid-song. CAMP_CHECK_OFFSCREEN=1 keeps the window of a visual check off the desktop. The melody and combat checks passed. The full self-test has the same 3 terrain detail failures as before.
 
-
 ## Unreleased — Environment volume and shallower plunges
 
 Added an Environment Volume slider for water sounds. Swimming at the surface sounds every 2.4 s instead of at every stroke, and wading steps are quieter, smaller and vary from step to step. A fall into water ends about 3 m down from any height. See [water](docs/reference/water.md). The dive check covers falls up to 150 m.
-
 
 ## Unreleased — Bard song row
 
@@ -779,23 +812,19 @@ A row above the cast bar shows the bard's songs in playing order, apart from the
 
 The full self-test (91 checks, on the small test zone) and CAMP_CHECK_MELODY_ONLY passed, the latter also on screen.
 
-
 ## Unreleased — Bard Melody slots
 
 Bards have five Melody slots above the inventory in the character sheet. Clicking one opens the spell book on songs, and clicking a learned song fills the slot. Right-click clears it. Play, the Melody ability and /melody start or stop the rotation, which sings the filled slots in order. A song sung by hand ends it. The slots are saved with the character.
 
 CAMP_CHECK_MELODY_ONLY drives the slots and book with pointer events. It passed on screen, and the combat, chat and inventory checks passed headlessly.
 
-
 ## Unreleased — Guard kills
 
 Guard kills give no experience, loot or quest credit, and the body vanishes after 5 seconds. The guard turns to the next mob in range at once, or stands over the body before going home. Guards go at most 60 m from their post, 5 times their 12 m aggro range. See [combat movement](docs/reference/combat-movement.md). The guards, chase, temper and combat checks passed.
 
-
 ## Unreleased — Swimming height
 
 Holding Space while swimming stops with only the head above the water. Before, the whole body rose out of it.
-
 
 ## Unreleased — Bag windows and drag and drop
 
@@ -803,11 +832,9 @@ Each bag opens in its own window that moves, snaps, rewraps and locks like a hot
 
 CAMP_CHECK_INVENTORY_ONLY drives all of this with pointer events and passed headlessly and on screen, and the chat and loot check still passes.
 
-
 ## Unreleased — Swimming controls and splashes
 
 Swimming now uses the flying controls: Space goes up, Shift goes down and the camera's tilt no longer matters. Anyone falling into water makes a splash, and so does each stride through water too shallow to swim in. A swimmer over a shallow bottom stands up instead of hovering. See [water](docs/reference/water.md). The dive, swim, chase, guards, temper and combat checks passed. The splash pictures are from Butcherblock.
-
 
 ## Unreleased — Target outline stays behind closer models
 
@@ -815,13 +842,11 @@ The target outline compares its own depth with the scene at every pixel, so the 
 
 CAMP_CHECK_FEEL_ONLY=outline (needs a display) saves pictures of a targeted dragon with the player and an orc in front and behind. They were viewed with glow on. The combat check passed and the full self-test has the same nine failures as before. Partly transparent models still use the old single distance.
 
-
 ## Unreleased — Aggro, fleeing, swimming, sounds and water
 
 Orcs in Greater Faydark attack on sight, and a hurt mob calls nearby mobs of its own kind. Lone hurt mobs flee. Attack can be armed from any distance and starts on closing in. Melee damage lands 0.3 s into the swing, with a flinch and the classic sounds read from the installed EverQuest client. The player can swim. A shader replaces the painted water and waterfall textures, and the view tints and wobbles slightly under water. Mobs still stack inside each other on purpose. See [combat movement](docs/reference/combat-movement.md) and [water](docs/reference/water.md).
 
 CAMP_CHECK_FEEL_ONLY chase, guards, temper, swim and dive passed headlessly, as did the combat, Faydark, slopes and chat checks. The full self-test has the same nine failures as before. Water was viewed only in Butcherblock. Waterfalls and other zones, and the sounds as heard in play, remain unverified.
-
 
 ## Unreleased — Combat feel
 
@@ -829,21 +854,17 @@ Mobs chase at 96% of the default run speed, stop inside melee range and never le
 
 CAMP_CHECK_FEEL_ONLY chase, guards and swim passed headlessly, and the combat, Faydark and chat checks still pass. The full self-test has the same nine failures as before.
 
-
 ## Unreleased — Second batch of Greater Faydark mob reports
 
 Basilisk hatchlings use the alligator model instead of the lizard man. Bats fly clear of the ground through their whole wing cycle and wait at most three seconds per waypoint. Small creatures with one gait play it at full speed. The reported black wolf and five decaying skeletons walk short local loops. The Priest of Discord has face 4, the Robe of Discord and the Staff of Discord. The orc legionnaire's 12% chance is unchanged. See the [population handoff](docs/reference/gfaydark-population.md).
-
 
 ## Unreleased — Debug preferences on login
 
 CharacterSave now saves debug mode per character and restores it through the Escape menu toggle. While enabled, flight, movement speed and F8 panel visibility return on login. Exiting through Escape captures the panel's previous visibility. Older records default to debug off. Player protection and the protection toggle for newly summoned mobs remain session settings. The isolated headless debug check passed a disk round trip with Escape open.
 
-
 ## Unreleased — Greater Faydark mob reports and Crushbone orcs
 
 Use orc skin 01 in Greater Faydark and Crushbone and widow skin 01 in Greater Faydark. Corrected 50 civilian models, added four local bat loops including a conditional route for the shared wasp spawn, and added walk/run animation fallback. The [population handoff](docs/reference/gfaydark-population.md) records the affected spawn IDs, source evidence and headless checks.
-
 
 ## Unreleased — Standing height, resizing, chat and macros
 
@@ -852,18 +873,15 @@ Use orc skin 01 in Greater Faydark and Crushbone and widow skin 01 in Greater Fa
 - ChatSuggestions adds command and macro name completion. MacroWindow and MacroBook support per-character editing, saved hotbar actions, waits and independent timers. See [chat and macro controls](docs/reference/chat-and-reports.md).
 - CAMP_CHECK_CHAT_ONLY passed headlessly. The test checked 5/5/2 slot positions, live grid snapping, fitting to icons on release, typeahead, hotbar execution, macro restrictions, persistence and log handling. All 23 loaded actor templates produced standing bounds. The Wood Elf Bard had 0.0144 m clearance relative to the player origin. Other zones and manual cursor appearance remain unverified.
 
-
 ## Unreleased — Weapon grip after revival
 
 Reproduced the Wood Elf wrist retaining a sideways rotation after death. The death animation twists fi_r2 while the idle pose uses its rest rotation. PlayerController now enables deterministic animation blending for all player clips and evaluates idle immediately on revival. Keep the hand-driven socket and shared grip calibration. Do not apply a second weapon offset on death.
 
 The CAMP_CHECK_GRIP_TEST check now exercises fatal damage, respawn and idle recovery after a swing. The Wood Elf Bard's sword had model-space Y of 0.980 before death, 0.212 on the broken revival and 0.973 after the fix. Attack sweep was 79.3 degrees with no measured socket drift. The check compares against the current shared direction. Other rigs remain unverified.
 
-
 ## Unreleased — Chat and mob reports
 
 Added per-character append-only logs, dark grid-snapped chat windows with saved routing and a subset of classic commands. Social messages stay local. Target reports are separate JSON lines and only rotate through an explicit archive action. See [commands, paths and test coverage](docs/reference/chat-and-reports.md). The headless chat check passed with temporary files.
-
 
 ## Unreleased — Greater Faydark population
 
@@ -871,17 +889,14 @@ Greater Faydark now loads 382 actors and 234 patrol grids. Corrected the zone ax
 
 Imported 83 multi-entry spawn groups. Roll eligible types at first population and respawn, retain the occupant on reload and apply quest credit by actual mob. Added the Salani/Kindl cycle and optional epic-era Faelin placeholder. See the [population handoff](docs/reference/gfaydark-population.md) for rates, eligibility and save compatibility.
 
-
 ## Unreleased — Long falls
 
 - Removed the 25-meter drop and horizontal boundary rescue triggers. WorldSession records the lowest collision vertex at load time. PlayerController returns to the last safe ground only after the entire capsule falls below that height.
-
 
 ## Unreleased — Hill movement
 
 - PlayerController preserves the requested horizontal heading by solving for the uphill or downhill component before normalizing surface speed. Travel stays at full speed through 60 degrees and loses two percentage points per degree up to the 80-degree walkable limit. Only wall contacts trigger stair probes.
 - Set CAMP_CHECK_SLOPES_ONLY=1 with --self-test to check uphill, downhill, diagonal and cross-slope travel on five isolated ramps.
-
 
 ## Unreleased — Persistent local world
 
@@ -891,7 +906,6 @@ Imported 83 multi-entry spawn groups. Roll eligible types at first population an
 - CampCheckApp saves the world alongside the character at autosave, zone transitions and logout. Kills and debug spawns request a save within one second. Zone files use temporary writes, replacement and backup recovery. A failed recovery blocks overwriting that zone.
 - Extended the opt-in headless debug check to reload an isolated zone snapshot and verify a pending death, a damaged debug mob, its effect and position, and removal after death.
 
-
 ## Unreleased — Target highlights and hotbar layouts
 
 - F1 selects the player. Escape clears self-selection using the same rules as other targets. Empty target, target-of-target and extended target frames hide.
@@ -899,7 +913,6 @@ Imported 83 multi-entry spawn groups. Roll eligible types at first population an
 - Mouse clicks use a camera ray against animated NPC meshes and visible nameplates, stopping at zone geometry. Removed the old 95 m player-distance cutoff and fixed 72 px center test. Tab targeting is unchanged.
 - ContentWorldRenderer.Targeting.cs uses a transparent selection mask on layer 20 to trace the outer silhouette, including animated wings. Line width and glow fall off beyond 10 m from the camera. Width is capped at 3.5% of projected character height. The mask stops rendering when the selection clears or ring mode is active.
 - Corner drags now reflow the twelve hotbar slots. The icon slider changes size independently in five-pixel steps. HotbarSave.Columns defaults to twelve for older saves. Scale stores the preferred icon size relative to 65 pixels. New bars inherit both settings.
-
 
 ## Unreleased — Zone wall rendering follow-up
 
@@ -909,14 +922,12 @@ Imported 83 multi-entry spawn groups. Roll eligible types at first population an
 - Escape menu `Copy Diagnostics` adds a `=== ZONE RENDERING ===` section: zone bounds, material alpha/texture counts, textureless or non-opaque material names, oversized cell count, and each nearby cell's tier AABB size, distance to the camera, visibility range and whether the range hides it.
 - The headless self-test adds an oversized-cell check (90 checks).
 
-
 ## Unreleased — Stitched terrain LODs
 
 - Converter LOD meshes now pin every cell-border vertex at its tier-0 position, normal and UV in every tier. Neighboring cells keep the same border vertices, so cells at different LOD tiers meet without cracks or holes. Interior cluster vertices average UVs when the cluster stays inside one UV region and keep the first UV on UV seams.
 - Vertices on open mesh edges (the zone rim and outside wall) also stay pinned in every tier. Decimation cannot move, merge or drop the zone outline, so far tiers keep the same boundary as tier 0 instead of opening gaps along the outside wall.
 - Terrain LOD switches move out from 130 m / 360 m to 300 m / 800 m (`WorldSession.Lod1StartMeters` and `Lod2StartMeters`).
 - Cache format is now version 3. `run.ps1` re-bakes after converter changes, and stale caches are treated as not converted so debug travel rebuilds them. The headless self-test checks that shared cell borders match in every tier pair (synthetic fixture: 2,244 edges, 0 mismatches) and that open-edge vertices survive in every tier (22,069 tier points, 0 missing).
-
 
 ## Unreleased — Combat practice, camera and zone materials
 
@@ -925,7 +936,6 @@ Imported 83 multi-entry spawn groups. Roll eligible types at first population an
 - TextureFactory disables direct specular highlights and sets specular reflectance to zero on opaque and cutout zone materials. Blended materials and equipment retain their previous shading.
 - EqWeaponModels raises the shared blade rest direction by 30 degrees while preserving the outward lean and animated attachment.
 
-
 ## Unreleased — Debug controls and compact effect panels
 
 - Added an Escape menu debug switch and F8 window. PlayerController supports adjustable speed and collision-aware flight with a 320 ms double-tap window for switching between flight and falling. Debug movement survives zone changes and resets on logout.
@@ -933,7 +943,6 @@ Imported 83 multi-entry spawn groups. Roll eligible types at first population an
 - CampCheckApp prepares uncached zones through the release converter before unloading the current world. Character changes reuse world loading and restore position. CharacterSave keeps per-class loadouts while sharing level, XP, currency and quests.
 - Reduced the attack glow to a 3–5 unit shadow with 5.5–14% opacity. Kept the red outline. Removed player effect headings and sized the frames to active icons or measured names. Empty frames disappear.
 - For a short headless check set CAMP_CHECK_COMBAT_ONLY=1 and CAMP_CHECK_DEBUG_TEST=1 with --self-test. This adds a cached-world debug window, flight toggle and spawn check to the combat and HUD checks.
-
 
 ## Unreleased — Player frame and combat targeting
 

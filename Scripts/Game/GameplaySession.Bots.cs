@@ -140,16 +140,26 @@ public partial class GameplaySession
     {
         if(Online==null) { if(BringBots(order,classes,null)) then(); return; }
         if(!_zoneKnown || IsShared && !HasCreatures) { Say(ChatKind.System,"The zone is still waking up. Try again in a moment."); return; }
+        if(BotHome() is not {} here || !float.IsFinite(here.Y)) { Say(ChatKind.System,NoGround); return; }
         // The server gives each an id and a name that nobody else there has.
         AskForBots(classes.Count,granted=>{ if(BringBots(order,classes,granted)) then(); });
     }
 
+    private const string NoGround="Stand near solid ground to summon test players.";
+    /// <summary>Where they arrive. Without ground near the player, the height is not a number.</summary>
+    private Vector3? BotHome()
+    {
+        if(_world.Player is not {} player) return null;
+        var home=player.GlobalPosition;
+        // Aboard a ship the deck will do.
+        if(Ferries?.Carrier==null) home.Y=_world.ClosestFloor(home.X,home.Z,home.Y,4,float.NaN);
+        return home;
+    }
+
     private bool BringBots(SummonOrder order,IReadOnlyList<ClassId> classes,IReadOnlyList<(ushort Id,string Name)>? granted)
     {
-        if(_world.Player is not {} player) return false;
-        var home=player.GlobalPosition;
-        home.Y=_world.ClosestFloor(home.X,home.Z,home.Y,4,float.NaN);
-        if(!float.IsFinite(home.Y)) { Say(ChatKind.System,"Stand near solid ground to summon test players."); return false; }
+        if(BotHome() is not {} home) return false;
+        if(!float.IsFinite(home.Y)) { Say(ChatKind.System,NoGround); return false; }
         for(int i=0;i<classes.Count;i++) SpawnBot(home,classes[i],order.Gear,order.Level,granted?[i]??(0,BotNames[_bots.Count]));
         if(granted!=null) AnnounceBots(granted.Count);
         _bandsChanged=true;
@@ -181,6 +191,7 @@ public partial class GameplaySession
         if(who.Id!=0) engine.Far=new FarFights(this,who.Id);
         var entry=home+Vector3.Right.Rotated(Vector3.Up,index*2.4f)*2;
         for(int i=0;i<4;i++) StepToward(actor,bot.Steering,At(actor),entry,.4f);
+        KeepAboard(actor,index);
         Actors.SpawnActor(actor);
         _bots.Add(bot);
         WireBot(bot);

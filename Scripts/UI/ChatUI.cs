@@ -1,5 +1,6 @@
 using Godot;
 using System.Text.Json;
+using CampCheck.Game;
 using static CampCheck.UI.Folio;
 
 namespace CampCheck.UI;
@@ -21,6 +22,8 @@ internal partial class ChatUI : CanvasLayer
         public ChatKind Send { get; set; }
         public bool Locked { get; set; }
         public bool Times { get; set; } = true;
+        /// <summary>For each shape of screen. X, Y, W and H are from before there were several.</summary>
+        public List<ScreenPlace>? Places { get; set; }
     }
     private sealed class Pane(Layout layout)
     {
@@ -33,7 +36,8 @@ internal partial class ChatUI : CanvasLayer
         public int History;
         public string Draft = "";
         public long Cleared;
-        public Action<Vector2,Vector2> Place = null!;
+        public Action<Vector2?,Vector2> Place = null!;
+        public ScreenPlaces Places = null!;
         public bool Accepts(ChatKind kind) => (Data.Mask & (1 << (int)kind)) != 0;
     }
     private sealed record Line(long Seq, DateTimeOffset Time, ChatKind Kind, string Text);
@@ -48,6 +52,7 @@ internal partial class ChatUI : CanvasLayer
     private Action<int>? _choose;
     internal event Action<string,ChatKind>? Submitted;
     internal int WindowCount => _panes.Count;
+    internal IReadOnlyList<Panel> PanelsForTest => _panes.Select(p=>p.Panel).ToArray();
 
     public override void _Ready()
     {
@@ -94,12 +99,24 @@ internal partial class ChatUI : CanvasLayer
     {
         int i = _panes.Count;
         Create(new Layout { Title=title.Length>0 ? title : i==0 ? "General" : "Chat "+(i+1),
-            X=15+25*i, Y=(int)_root.Size.Y-240-i*55 });
+            Places=[Placed(new(15+25*i,_root.Size.Y-240-i*55),new(440,220),_root.Size)] });
         Save();
+    }
+
+    private static ScreenPlace Placed(Vector2 at,Vector2 size,Vector2 screen)
+    {
+        var part=(at/(screen-size).Max(Vector2.One)).Clamp(Vector2.Zero,Vector2.One);
+        return new() { ScreenWide=screen.X, ScreenHigh=screen.Y, X=part.X, Y=part.Y, Width=size.X, Height=size.Y };
     }
 
     private void Create(Layout d)
     {
+        if (d.Places is not {Count:>0})
+        {
+            // Wide screens are 1440 high in the game's units. A window further down was put there on this one.
+            var screen=d.Y+d.H>1441 ? _root.Size : ScreenPlaces.Usual;
+            d.Places=[Placed(new(d.X,d.Y),new(d.W,d.H),screen)];
+        }
         var p = new Pane(d);
         _panes.Add(p);
         _active = p;
@@ -137,10 +154,11 @@ internal partial class ChatUI : CanvasLayer
             if (e is InputEventMouseButton {Pressed:true,ButtonIndex:MouseButton.Right})
             { Menu(p,false); panel.AcceptEvent(); }
         };
-        void Place(Vector2 point,Vector2 size,bool live=false)
+        p.Places = new(_root,panel,d.Places,()=>new(p.Places.Current.Width,p.Places.Current.Height),true);
+        void Place(Vector2? point,Vector2 size,bool live=false)
         {
             panel.Size=live ? size : WindowGesture.GridSize(_root,size.Max(new Vector2(285,140)));
-            panel.Position=live ? point : WindowGesture.GridPosition(_root,panel.Size,point);
+            panel.Position=live ? point!.Value : WindowGesture.GridPosition(_root,panel.Size,point ?? p.Places.Position(panel.Size));
             float w=panel.Size.X,h=panel.Size.Y;
             add.Position=new(w-108,4);
             options.Position=new(w-75,4);
@@ -158,8 +176,10 @@ internal partial class ChatUI : CanvasLayer
             },
             Finished=()=>{
                 Place(panel.Position,panel.Size);
-                d.X=(int)panel.Position.X; d.Y=(int)panel.Position.Y;
-                d.W=(int)panel.Size.X; d.H=(int)panel.Size.Y; Save();
+                var place=p.Places.Edit();
+                (place.Width,place.Height)=(panel.Size.X,panel.Size.Y);
+                p.Places.MoveTo(panel.Position,panel.Size);
+                Save();
             }};
         drag.Bind(panel);
         p.Place = (point,size)=>Place(point,size);
@@ -167,7 +187,7 @@ internal partial class ChatUI : CanvasLayer
         Replay(p);
     }
 
-    private static void Fit(Pane p) => p.Place(new(p.Data.X,p.Data.Y),new(p.Data.W,p.Data.H));
+    private static void Fit(Pane p) => p.Place(null,new(p.Places.Current.Width,p.Places.Current.Height));
 
     private void Activate(Pane p)
     {

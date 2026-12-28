@@ -96,15 +96,20 @@ Type these in the server window:
 | `password name newpassword` | For somebody who forgot theirs |
 | `kick name` | Sends a player away |
 | `zones` | The zones in use |
-| `settings` | Opens the page with the checkboxes for the expansions |
+| `settings` | Opens the page with the expansions and the rule for player killing |
 | `expansions kunark` | The same without the page. `expansions` alone shows what is open |
+| `killing off`, `killing choice` or `killing everyone` | Whom players can attack without a duel, see [player killing](reference/player-killing.md). The page has it too |
 | `setup` | Stops the server, asks the four questions again and starts it |
 | `backup` | Makes a backup now |
+| `ban name reason` | Sends a player away for good. The name of the account or of a character; the reason may be left out |
+| `unban name`, `bans` | Lets them play again, or lists who is banned |
 | `internet on`, `internet off` | Opens or closes the port on the router |
 | `duckdns name token` | Keeps a DuckDNS name pointing at this server |
 | `help` | All of these |
 
 Always end the server with `stop`. If the laptop loses power, players lose at most the last 15 seconds, and the creatures at most the last 2 minutes.
+
+A ban also stops new accounts from the same internet address. From another one, whoever still has the server code could make a new account. Type `newcode` after a ban to prevent that. Existing players keep playing and need no new code, but the next setup file has to have it.
 
 ### Updates
 

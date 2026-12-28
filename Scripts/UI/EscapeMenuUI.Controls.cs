@@ -8,12 +8,19 @@ public partial class EscapeMenuUI
     private readonly List<(GameAction Action, int Choice, Button Button)> _keyButtons = new();
     private (GameAction Action, int Choice)? _listening;
 
+    internal HSlider TurnRadiusForTest => _turnRadiusSlider;
     internal bool IsListening => _listening != null;
     internal Button KeyButtonForTest(GameAction action, int choice) => _keyButtons.First(k => k.Action == action && k.Choice == choice).Button;
 
     private VBoxContainer BuildControlsTab()
     {
         var tab = MakeTabContent();
+        tab.AddChild(SectionTitle("TURNING"));
+        _turnRadiusSlider = AddSliderRow(tab, "Turn Radius", "How wide a circle you run while you hold a turn key. 1 spins almost on the spot, 100 leads around a large part of a zone.",
+            Player.PlayerController.MinTurnRadius, Player.PlayerController.MaxTurnRadius, 1,
+            v => { float r = Player.PlayerController.TurnRadiusMeters((int)v); return $"{v:0}  ({(r < 10f ? $"{r:0.0}" : $"{r:0}")} m)"; },
+            v => { _settings.TurnRadius = (int)v; CommitSettings(); }, out _);
+        tab.AddChild(UiKit.Label("The circle you run while holding a turn key. Low turns fast, high turns slowly. Turning with the mouse stays the same.", 17, UiKit.Muted, false));
         var top = new HBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         top.AddChild(UiKit.Label("Click a key, then press the new one. Right-click removes it. Ctrl, Alt and Shift combinations and extra mouse buttons work too.", 18, UiKit.Muted, false));
         top.AddChild(UiKit.Spacer());

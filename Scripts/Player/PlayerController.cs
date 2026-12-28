@@ -13,6 +13,9 @@ namespace CampCheck.Player;
 /// </summary>
 public partial class PlayerController : CharacterBody3D
 {
+    /// <summary>The ground, doors and lifts, and the hulls of ships.</summary>
+    internal const uint Solids = 1 | CampCheck.World.ZoneDoors.SolidLayer | Ferries.HullLayer;
+
     public const float RunSpeed = 5.6f;
     public const float WalkSpeed = 2.2f;
     public const float SwimSpeedFactor = 0.7f;
@@ -46,7 +49,23 @@ public partial class PlayerController : CharacterBody3D
     /// <summary>The pace of the swimming clip where it also has to serve for treading water.</summary>
     internal const float SwimIdleRate = .6f;
     public const float TurnAnimationSeconds = 0.22f;
+    /// <summary>Turning on the spot is never slower than this, however wide the circle is.</summary>
     public const float TurnRateRadiansPerSecond = 2.8f;
+    public const int MinTurnRadius = 1, MaxTurnRadius = 100, DefaultTurnRadius = 11;
+
+    /// <summary>The circle that a runner without any haste makes at this setting: 0.25 m at 1, and twice as wide every 10 steps, up to 250 m.</summary>
+    internal static float TurnRadiusMeters(int setting)
+        => .25f * MathF.Pow(1000f, (Math.Clamp(setting, MinTurnRadius, MaxTurnRadius) - MinTurnRadius) / (float)(MaxTurnRadius - MinTurnRadius));
+
+    /// <summary>Radians per second while a turn key is down. It does not depend on the speed, so a key press turns as far on foot, in the water and on a mount.</summary>
+    internal static float TurnRate(int setting, bool moves)
+    {
+        float rate = RunSpeed / TurnRadiusMeters(setting);
+        return moves ? rate : MathF.Max(rate, TurnRateRadiansPerSecond);
+    }
+
+    /// <summary>The player's own setting from 1 to 100.</summary>
+    internal int TurnRadius { get; set; } = DefaultTurnRadius;
     /// <summary>Base multiplier for walk/run clip playback; the options slider changes it at runtime.</summary>
     public const float DefaultAnimationSpeedMultiplier = 1.90f;
     /// <summary>Fall animation only shows after dropping this far below the airborne apex (a 1.2 m jump stays in Jump).</summary>
@@ -322,7 +341,7 @@ public partial class PlayerController : CharacterBody3D
         _camera = camera;
 
         CollisionLayer = 2;
-        CollisionMask = 1 | CampCheck.World.ZoneDoors.SolidLayer;
+        CollisionMask = Solids;
         FloorMaxAngle = Mathf.DegToRad(MaxSlopeDegrees);
         FloorSnapLength = 0.35f;
         FloorStopOnSlope = true;
@@ -627,7 +646,7 @@ public partial class PlayerController : CharacterBody3D
             // A/D turn unless Ctrl or the right mouse button is down.
             if (MathF.Abs(turnInput) > 0.01f)
             {
-                float deltaYaw = turnInput * TurnRateRadiansPerSecond * dt;
+                float deltaYaw = turnInput * TurnRate(TurnRadius, moveInput != Vector2.Zero) * dt;
                 FacingYaw += deltaYaw;
                 // A/D turn the camera with the character unless left mouse is held: then the camera
                 // stays where it is and only the character turns.
@@ -843,7 +862,7 @@ public partial class PlayerController : CharacterBody3D
         {
             Rescue();
         }
-        else if (IsGrounded)
+        else if (IsGrounded && !IsAboard)
         {
             _safeTimer += dt;
             if (_safeTimer >= SafeRecordInterval)
@@ -856,7 +875,23 @@ public partial class PlayerController : CharacterBody3D
         {
             _safeTimer = 0f;
         }
-        (_stepFrom, _stepTo, _stepFrame) = (rescued ? GlobalPosition : before, GlobalPosition, Engine.GetPhysicsFrames());
+        (_stepFrom, _stepTo, _stepFrame) = (rescued ? GlobalPosition : _carriedFrom ?? before, GlobalPosition, Engine.GetPhysicsFrames());
+        _carriedFrom = null;
+    }
+
+    private Vector3? _carriedFrom;
+    /// <summary>On the deck of a ship. Nobody is brought back to a place that has sailed away.</summary>
+    internal bool IsAboard { get; set; }
+
+    /// <summary>Moves along with what they stand on, before their own step.</summary>
+    internal void Carry(Transform3D from, Transform3D to)
+    {
+        if (from == to) return;
+        _carriedFrom ??= GlobalPosition;
+        GlobalPosition = to * (from.AffineInverse() * GlobalPosition);
+        float turn = YawDelta(Ferries.YawOf(from.Basis), Ferries.YawOf(to.Basis));
+        FacingYaw += turn;
+        Velocity = Velocity.Rotated(Vector3.Up, turn);
     }
 
     private static float YawDelta(float from, float to) => MathF.Atan2(MathF.Sin(to - from), MathF.Cos(to - from));

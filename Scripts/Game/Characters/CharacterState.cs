@@ -83,6 +83,8 @@ public sealed class ActiveEffect
     public int HatePct { get; set; }
     /// <summary>Tenths that songs without an instrument gain.</summary>
     public int SingingSkill { get; set; }
+    /// <summary>The screech of an owlbear does nothing.</summary>
+    public bool StopsScreech { get; set; }
     /// <summary>Every weapon counts as magic.</summary>
     public bool HasMagicHands { get; set; }
     /// <summary>Damage the creature does to itself with every hit.</summary>
@@ -109,6 +111,10 @@ public sealed class ActiveEffect
     public bool OnlySlowsFeet { get; set; }
     /// <summary>Nothing frightens the character.</summary>
     public bool IsFearless { get; set; }
+    /// <summary>What the owner of this pet says comes from the pet.</summary>
+    public bool LendsVoice { get; set; }
+    /// <summary>A familiar walks along with the character.</summary>
+    public bool CallsFamiliar { get; set; }
     /// <summary>Slot, kind and strength of everything another spell could compete with, see SpellStacking.</summary>
     public int[][] Lines { get; set; } = [];
     /// <summary>Whose spell it is, when it works on a mob.</summary>
@@ -181,6 +187,9 @@ public sealed class ActiveEffect
         DiseaseCounters = DiseaseCounters,
         OnlySlowsFeet = OnlySlowsFeet,
         IsFearless = IsFearless,
+        LendsVoice = LendsVoice,
+        StopsScreech = StopsScreech,
+        CallsFamiliar = CallsFamiliar,
         Lines = Lines,
     };
 }
@@ -884,6 +893,11 @@ public sealed class CharacterState
         _effects.AddRange(worn.Values);
     }
 
+    /// <summary>What last hurt them over time: where the effect came from, and when.</summary>
+    internal (string? Source, long At) LastWound { get; set; }
+    /// <summary>They have turned from Order to Discord. On a server that allows it, others who did can attack them.</summary>
+    internal bool FollowsDiscord { get; set; }
+
     private bool _spared;
     /// <summary>Whether a foe's spell in a duel would have killed them since this was last asked.</summary>
     internal bool TakeSpared()
@@ -913,6 +927,7 @@ public sealed class CharacterState
                 if (effect.HpPerTick != 0 && _hp > 0 && !((DebugUnkillable || IsInvulnerable) && effect.HpPerTick < 0))
                 {
                     int previous = _hp;
+                    if (effect.HpPerTick < 0) LastWound = (effect.Source ?? "", Environment.TickCount64);
                     // What is left of a duel does not kill.
                     bool spares = effect.Source == Combat.CombatEngine.DuelSource;
                     _spared |= spares && _hp + effect.HpPerTick <= 0;

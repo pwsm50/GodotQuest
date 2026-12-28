@@ -125,7 +125,7 @@ public partial class GameplaySession
             if (kind==ChatKind.Tell && !message.Contains(' ')) { Info("Usage: /tell name message"); return; }
             if (Online!=null && TalkOnline(kind,message)) { }
             else Say(kind,kind==ChatKind.Emote ? $"{Character.Name} {message}" :
-                kind==ChatKind.Say ? $"{Character.Name} says, “{message}”" : $"[local] {Character.Name}  {message}");
+                kind==ChatKind.Say ? $"{SpeakerName} says, “{message}”" : $"[local] {Character.Name}  {message}");
             if (kind==ChatKind.Tell) AnswerTell(message);
             if (kind==ChatKind.Say) SayNearQuests(message);
             if (kind==ChatKind.Say && Target!=null && !SpeakToTarget(message) && message.StartsWith("hail",StringComparison.OrdinalIgnoreCase))
@@ -184,6 +184,7 @@ public partial class GameplaySession
                     if (_toldBy=="") { Info("Nobody has sent you a tell yet."); break; }
                     arg=arg.Length==0 ? "" : _toldBy+" "+arg; Social(ChatKind.Tell); break;
                 case "/autorun": if(_world.Player is {} runner) { runner.Autorun=!runner.Autorun; StopFollowing(); } break;
+                case "/pvp": TellKillingRules(); break;
                 case "/surrender": if(Combat.Foe==null) Info("You are not in a duel."); else YieldDuel(); break;
                 case "/guild": case "/guildcreate": case "/guildinvite": case "/guildremove": case "/guildleave": case "/guildpromote":
                 case "/guilddemote": case "/guildleader": case "/guildmotd": case "/guilddelete": case "/guildstatus":
@@ -231,6 +232,7 @@ public partial class GameplaySession
                     var id=int.TryParse(arg,out int slot) && slot>0 && slots!=null && slot<=slots.Length ? slots[slot-1] :
                         AbilityDatabase.For(Character).FirstOrDefault(a=>Character.KnowsAbility(a.Id) && a.Name.Equals(arg,StringComparison.OrdinalIgnoreCase))?.Id;
                     if (string.IsNullOrEmpty(id)) Info("Use /cast with a first-bar slot number or learned ability name.");
+                    else if (ActionBarUI.ItemOn(id) is {} item) Sheet.UseFromBar(item.Id);
                     else Combat.TryUseAbility(id);
                     break;
                 case "/melody": Combat.ToggleMelody(); break;
@@ -249,6 +251,7 @@ public partial class GameplaySession
                 case "/skills": Skills.Toggle(); break;
                 case "/aa": case "/alternateadv": Alternate.Toggle(); break;
                 case "/flags": ShowFlags(arg); break;
+                case "/boats": ListBoats(); break;
                 case "/loc": case "/location":
                     var pos=_world.Player?.GlobalPosition ?? Vector3.Zero;
                     Info(_world.Meta.ZoneName+" · "+(Loc(pos) is {} loc ? $"Y X Z  {loc[0]:F1}, {loc[1]:F1}, {loc[2]:F1}" : $"World XYZ  {pos.X:F1}, {pos.Y:F1}, {pos.Z:F1}"));

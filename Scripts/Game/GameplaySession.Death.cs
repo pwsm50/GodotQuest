@@ -47,12 +47,13 @@ public partial class GameplaySession
     /// <summary>Remembers where the player last stood, so that nobody's things end up in lava.</summary>
     private void NoteGround()
     {
-        if (_world.Player is { IsGrounded: true, IsBurning: false } player) _lastGround = player.GlobalPosition;
+        if (_world.Player is { IsGrounded: true, IsBurning: false, IsAboard: false } player) _lastGround = player.GlobalPosition;
     }
 
     private Vector3 RestingPlace()
     {
         Vector3 at = _world.Player?.GlobalPosition ?? _spawnPosition;
+        if (OverboardAt() is { } sea) return sea;
         if (_world.Player?.IsBurning == true || !_world.Map.Contains(at.X, at.Z)) return _lastGround ?? _spawnPosition;
         if (_world.Player?.IsGrounded == true || _world.Regions?.Contains(at + Vector3.Up * .3f) == true) return at;
         float floor = _world.ClosestFloor(at.X, at.Z, at.Y, 1e5f, float.NaN);
@@ -61,12 +62,14 @@ public partial class GameplaySession
 
     private void LeaveCorpse()
     {
+        // The coin goes to a player who struck the last blow, and only creatures and accidents cost experience.
+        bool fell = FellToRival();
         Vector3 at = RestingPlace();
         RaceDef race = ClassicCharacterData.GetRace(_draft.Race);
         var corpse = new PlayerCorpse
         {
             Owner = Character.Name, Zone = _world.ZoneCode, Model = race.ModelCode(_draft.Gender), Height = race.HeightFeet, Face = (byte)_draft.FaceIndex,
-            X = at.X, Y = at.Y, Z = at.Z, Yaw = _world.Player?.FacingYaw ?? 0f, Debt = Character.OweForDeath(), Copper = Combat.CoinsCopper,
+            X = at.X, Y = at.Y, Z = at.Z, Yaw = _world.Player?.FacingYaw ?? 0f, Debt = fell ? 0 : Character.OweForDeath(), Copper = Combat.CoinsCopper,
         };
         Combat.TrySpendCoins(corpse.Copper);
         Character.LeaveBelongings(corpse);

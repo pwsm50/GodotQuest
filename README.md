@@ -213,12 +213,12 @@ Or from Windows with the helper script: `.\play.cmd asset-audit` (pulls main, th
 
 The audit counts races, mobs, zones, equipment and spell files, checks playable male/female race glTFs, armor/face textures and every glTF image/buffer URI, then writes `<cache>\asset-audit.txt`. Send that file back.
 
-Controls (Escape, Controls changes any key, see [keys and views](docs/reference/controls.md)):
+Controls (Escape, Controls changes any key, see [keys and views](docs/reference/controls.md). Windows keep their places on every screen, see [window layout](docs/reference/window-layout.md)):
 
 | Key | Action |
 | --- | --- |
 | **W** / **S** | Walk forward / back along your character's facing |
-| **A** / **D** | Turn the character and the camera together (only the character while left mouse is held) |
+| **A** / **D** | Turn the character and the camera together (only the character while left mouse is held). Escape, Controls, Turn Radius sets how tightly |
 | **Right mouse or Ctrl + A / D** | Strafe left / right |
 | **Left + right mouse held** | Run along the camera heading, in either button order |
 | **Right-drag** | Turn the camera and snap the character forward to match the camera; cursor hides and returns to its start point on release |

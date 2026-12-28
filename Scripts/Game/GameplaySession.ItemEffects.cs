@@ -27,13 +27,32 @@ public partial class GameplaySession
         Combat.PlayerShadowStepped += ShadowStep;
         Combat.ItemSummoned += _ => { Sheet.UpdateBag(); WorldChanged?.Invoke(); };
         Combat.ReagentsUsed += () => { Sheet.UpdateBag(); WorldChanged?.Invoke(); };
-        Sheet.ItemUsed += use => { if (use.Item.IsScroll) Scribe(use); else Combat.TryUseItem(use); };
+        ActionBar.PickedUp = () => Sheet.CarriedId;
+        ActionBar.PutBack = () => Sheet.PutBack();
+        ActionBar.ItemPressed += Sheet.UseFromBar;
+        ActionBar.Notice += text => Say(UI.ChatKind.System, text);
+        Combat.ItemIdentified += TellOfItem;
+        Sheet.ItemUsed += use => { if (CombatEngine.Identifies(use.Item) && !Sheet.IsCarrying) { ShowMessage(PickUpFirst); return; } if (use.Item.IsScroll) Scribe(use); else if (use.Item.IsReadable) ReadBook(use.Item); else Combat.TryUseItem(use); };
         Combat.ItemSpent += () => { Sheet.UpdateBag(); WorldChanged?.Invoke(); };
         TreeExiting += () =>
         {
             foreach (NearMobTemplate? look in _illusionLooks.Values)
                 if (look != null && IsInstanceValid(look.Template)) look.Template.Free();
         };
+    }
+
+    private const string PickUpFirst = "Pick up the item that you want to know more about, then right-click this one.";
+
+    private void ReadBook(Game.Items.ItemDef book)
+    {
+        if (Books.In(book) is { Length: > 0 } text) Reading.Read(book, text);
+        else ShowMessage($"The writing in {book.Name} cannot be made out.");
+    }
+
+    private void TellOfItem()
+    {
+        if (Sheet.CarriedId is not { } id || Game.Items.ItemDatabase.Get(id) is not { } item) { ShowMessage(PickUpFirst); return; }
+        Say(UI.ChatKind.System, item.Story != "" ? $"{item.Name}: {item.Story}" : $"Nothing more is known about {item.Name}.");
     }
 
     /// <param name="quietly">After a death, which is no teleport to look at.</param>
@@ -56,6 +75,7 @@ public partial class GameplaySession
     {
         if (_world.Player is not { } player) return;
         player.TeleportTo(at);
+        LeaveShip();
         Combat.SetPlayerPosition(at.X, at.Y, at.Z);
         _trail.Clear();
         _lineArmed = false;
