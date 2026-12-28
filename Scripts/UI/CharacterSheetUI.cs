@@ -110,9 +110,6 @@ public partial class CharacterSheetUI : CanvasLayer
     private readonly Dictionary<EquipSlot, (string? Id, TextureRect Icon)> _worn = new();
     private readonly Dictionary<EquipSlot, Label> _wornCounts = new();
     private readonly Dictionary<string, (Control row, Label value, Label bonus)> _values = new();
-    private readonly Label _xpLabel;
-    private readonly Control _xpFill;
-    private const int XpWidth = 784;
     private int _wornIcons;
     private bool _open;
     private double _refreshAccum;
@@ -171,10 +168,6 @@ public partial class CharacterSheetUI : CanvasLayer
         Box(p, 930, 196, 856, 1298);
         Section(p, "Vitals", 964, 220, 374); Section(p, "Resists", 1378, 220, 374);
         Section(p, "Attributes", 964, 516, 374); Section(p, "Defense", 1378, 574, 374);
-        Txt(p, "Experience", 964, 970, 210, 40, 22, Muted);
-        _xpLabel = Txt(p, "", 1180, 970, 572, 40, 22, "d0c6b5", align: Right, bold: true);
-        Box(p, 964, 1012, XpWidth + 4, 12, "06080c", Line, 6);
-        _xpFill = Box(p, 966, 1014, XpWidth, 8, "7fd48e", "7fd48e", 4);
         BuildInventory(p);
         void Column(int x, int y, string[] keys)
         {
@@ -204,12 +197,7 @@ public partial class CharacterSheetUI : CanvasLayer
     public void Refresh()
     {
         var c = _character;
-        string progressed = $"{c.ExperienceIntoLevel:N0} / {c.ExperienceSpanForLevel:N0}";
-        _xpLabel.Text = c.ExperienceDebt > 0 ? $"{progressed}   •   {c.ExperienceDebt:N0} debt" : progressed;
-        float progress = Math.Clamp((float)c.ExperienceIntoLevel / Math.Max(1, c.ExperienceSpanForLevel), 0, 1);
-        _xpFill.Size = new Vector2(XpWidth * progress, 8);
-        _xpFill.Visible = progress > 0;
-        _badge.Text = $"Level {c.Level}   •   {progressed} XP";
+        _badge.Text = $"Level {c.Level}";
         _identity.Text = $"{c.RaceName}  ·  {c.ClassName}  ·  Level {c.Level}";
         foreach (var line in c.GetAttributeLines())
         {

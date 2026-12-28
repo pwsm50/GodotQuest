@@ -1,5 +1,11 @@
 # EverQuest changelog
 
+## Unreleased — Experience bar in its own window
+
+- The experience bar left the character sheet. Drag it anywhere, and pull its edges or corners to any width and height.
+- Debt is the red part after your progress. While you put experience into advancement points, a second bar shows the next point.
+- Point at it for the exact numbers.
+
 ## Unreleased — Armor on every body
 
 - Bodies that the game had saved before December 21, 2026, at 21:21 Eastern, such as the human male, did not show armor. The game makes them anew when it first needs them.
