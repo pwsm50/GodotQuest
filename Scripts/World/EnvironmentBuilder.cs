@@ -36,6 +36,8 @@ internal static class EnvironmentBuilder
             // With less, open ground shades itself in stripes, most of all under a low sun or moon. With more, shadows come off the feet.
             ShadowBias = 0.1f,
             ShadowNormalBias = 4f,
+            // These would be drawn beside the zone itself.
+            ShadowCasterMask = uint.MaxValue & ~LightShadows.WallLayer,
             SkyMode = DirectionalLight3D.SkyModeEnum.LightOnly,
         };
         parent.AddChild(sun);

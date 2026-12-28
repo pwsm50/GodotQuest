@@ -1084,12 +1084,18 @@ public abstract partial class CampCheckApp : Node3D
             if (feel != "")
             {
                 if (feel is "glass" or "glassfire" or "moving" or "sludge") CharacterSave.TestFolder ??= Path.Combine(Path.GetTempPath(), "camp-check-glass", Guid.NewGuid().ToString("N"));
-                await StartWorldAsync(opts,false,CreateDefaultDraft(),feel is "floors" ? opts.Zone ?? "freportn" : feel is "fire" or "ambience" or "smoke" or "rainbow" or "click" or "kill" or "lava" or "slime" or "sludge" or "liquid" or "swimmers" or "jump" ? opts.Zone ?? "gfaydark" : feel is "glass" or "moving" ? opts.Zone ?? "potorment" : feel is "glassfire" ? opts.Zone ?? "poearthb" : feel is "swim" or "dive" or "water" or "swimpose" ? "butcher" : "gfaydark",null,"Combat checks");
+                await StartWorldAsync(opts,false,CreateDefaultDraft(),feel is "floors" ? opts.Zone ?? "freportn" : feel is "fire" or "shadows" or "ambience" or "smoke" or "rainbow" or "click" or "kill" or "lava" or "slime" or "sludge" or "liquid" or "swimmers" or "jump" ? opts.Zone ?? "gfaydark" : feel is "glass" or "moving" ? opts.Zone ?? "potorment" : feel is "glassfire" ? opts.Zone ?? "poearthb" : feel is "swim" or "dive" or "water" or "swimpose" ? "butcher" : "gfaydark",null,"Combat checks");
                 if (_session?.Gameplay is not {} feelGame) { Leave(1); return; }
                 await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
                 if (feel=="dive") { Leave(await CheckDivingAsync() ? 0 : 1); return; }
                 if (feel=="water") { await CaptureWaterAsync(feelGame); Leave(0); return; }
                 if (feel=="outline") { await CaptureOutlineAsync(feelGame); Leave(0); return; }
+                if (feel=="shadows")
+                {
+                    try { Leave(await LightShadowChecks.Run(feelGame,_session,DisplayServer.GetName()=="headless" ? null : CaptureAsync) ? 0 : 1); }
+                    catch (Exception ex) { GD.Print("SHADOWS FAIL "+ex); Leave(1); }
+                    return;
+                }
                 if (feel=="fire")
                 {
                     try { Leave(await FireChecks.Run(feelGame,_session,CaptureAsync) ? 0 : 1); }

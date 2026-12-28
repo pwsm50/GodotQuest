@@ -167,7 +167,8 @@ public partial class ContentWorldRenderer
     private static (SubViewport, Camera3D, MeshInstance3D, ShaderMaterial) BuildMask(Node parent)
     {
         var mask = new SubViewport {
-            TransparentBg = true, UseHdr2D = true, Msaa3D = Viewport.Msaa.Msaa2X,
+            // Without a place for shadows, or the lamps would draw theirs once more for it.
+            TransparentBg = true, UseHdr2D = true, Msaa3D = Viewport.Msaa.Msaa2X, PositionalShadowAtlasSize = 0,
             RenderTargetUpdateMode = SubViewport.UpdateMode.Disabled,
             GuiDisableInput = true
         };

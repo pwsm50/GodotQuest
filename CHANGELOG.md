@@ -1,5 +1,11 @@
 # EverQuest changelog
 
+## Unreleased — Shadows from fires and lamps
+
+- Fires, lamps, torches and lightstones throw shadows, also those of other players. Only the nearest few do, and they fade in and out.
+- Escape, Settings, Graphics, Light Shadows sets how many, or turns them off.
+- See [fire and light](docs/reference/fire.md#shadows).
+
 ## Unreleased — Faces on the create screen
 
 - Nobody wears a helmet while being made, so the face can be seen. The helmet is on in the game and at character select.

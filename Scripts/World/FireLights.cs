@@ -5,8 +5,8 @@ namespace CampCheck.World;
 
 /// <summary>
 /// The light that fires throw on what is around them. Flames that stand together share one light. It flickers, fades with
-/// distance so that far fires cost nothing, and is weak by day. It does not pass around corners: it has no shadows, so it
-/// also shines through thin walls. docs/reference/fire.md.
+/// distance so that far fires cost nothing, and is weak by day. Only the nearest have shadows, see LightShadows; the others
+/// also shine through thin walls. docs/reference/fire.md.
 /// </summary>
 internal sealed partial class FireLights : Node3D
 {
@@ -36,6 +36,8 @@ internal sealed partial class FireLights : Node3D
     internal static float Strength { get; private set; } = 1f;
 
     internal int Count => _lights.Count;
+    /// <summary>Those that shine now.</summary>
+    internal IEnumerable<OmniLight3D> Burning => _lights.Where(l => l.Lit).Select(l => l.Light);
 
     /// <summary>Tells the fires how bright the hour is.</summary>
     internal static void Follow(Color light) => Strength = Mathf.Lerp(1f, .25f, Mathf.SmoothStep(.4f, .95f, light.R * .3f + light.G * .59f + light.B * .11f));
