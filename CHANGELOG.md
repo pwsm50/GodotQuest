@@ -6,6 +6,11 @@
 - Debt is the red part after your progress. While you put experience into advancement points, a second bar shows the next point.
 - Point at it for the exact numbers.
 
+## Unreleased — Armor on every body
+
+- Bodies that the game had saved before December 21, 2026, at 21:21 Eastern, such as the human male, did not show armor. The game makes them anew when it first needs them.
+- Summoning test players without ground nearby no longer uses up their places on a server.
+
 ## Unreleased — Pets with bodies and orders
 
 - Pets walk beside you, run to their foe, are struck and die. Creatures go for the pet or for you, whichever they hate more.
