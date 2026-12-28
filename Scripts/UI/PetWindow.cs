@@ -43,7 +43,7 @@ internal partial class PetWindow : Panel
         _name = Txt(this, "", 18, 3, 212, 34, 24, Gold, true);
         _name.ClipText = true;
         _foe = Txt(this, "", 234, 8, 134, 26, 17, "c3bbab", align: Right);
-        _foe.ClipText = true;
+        _foe.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
         _items = Btn(this, "Items", 376, 5, 66, 30, () => ItemsAsked?.Invoke(), size: 17);
         _health = At(this, new ProgressBar { ShowPercentage = false, MouseFilter = MouseFilterEnum.Ignore }, 18, 40, Wide - 36, 18);
         _health.AddThemeStyleboxOverride("background", Style("090b11cf", "383234", 4, 1));

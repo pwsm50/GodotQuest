@@ -1,5 +1,9 @@
 # EverQuest changelog
 
+## Unreleased — Stronger pets are bigger
+
+- The higher the level of a summoned pet, the bigger it is: as tall as a gnome at level 1, as a high elf at level 60. Charmed creatures keep their size.
+
 ## Unreleased — Cast bar that moves
 
 - The cast bar has the name of the spell or song over it. Drag it anywhere, and pull its edges or corners to any width and height.
