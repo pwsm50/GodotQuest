@@ -95,6 +95,27 @@ internal static class SocialChecks
         await Until(() => heard.Any(h => h.Contains("waves at Second")), "the wave at the friend's", 5);
         Check(Said("You wave at Second"), "both read the wave");
 
+        // A turn while running. The friend sees which way round it goes.
+        int setting = player.TurnRadius;
+        var yaws = new List<float>();
+        void Watch(ushort _, PlayerMove move) => yaws.Add(move.Yaw);
+        friend.Moved += Watch;
+        (player.TurnRadius, player.InputEnabled) = (Player.PlayerController.DefaultTurnRadius, true);
+        void Hold(bool down)
+        {
+            foreach (var key in new[] { Key.W, Key.D }) Input.ParseInputEvent(new InputEventKey { Keycode = key, PhysicalKeycode = key, Pressed = down });
+            Input.FlushBufferedEvents();
+        }
+        var spun = player.GlobalPosition;
+        Hold(true);
+        await Wait(1.5);
+        Hold(false);
+        friend.Moved -= Watch;
+        player.TurnRadius = setting;
+        var steps = yaws.Zip(yaws.Skip(1), (a, b) => Mathf.AngleDifference(a, b)).Where(s => MathF.Abs(s) > .01f).ToList();
+        Check(steps.Count > 5 && steps.All(s => s < 0f), $"a friend sees the player spin the right way round ({steps.Count} steps of up to {steps.DefaultIfEmpty().Max(MathF.Abs):0.0} rad)");
+        Check(player.GlobalPosition.DistanceTo(spun) < 1.5f, "in a small circle");
+
         // Following, around a corner.
         var start = player.GlobalPosition;
         walk(start + new Vector3(3, 0, 0));

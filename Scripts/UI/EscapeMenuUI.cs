@@ -55,6 +55,7 @@ public partial class EscapeMenuUI : CanvasLayer
     private HSlider _environmentVolumeSlider = null!;
     private CheckButton _recenter = null!;
     private HSlider _animationSpeedSlider = null!;
+    private HSlider _turnRadiusSlider = null!;
     private Label _optionsStatus = null!;
     private Label _diagnosticsStatus = null!;
 
@@ -836,6 +837,7 @@ public partial class EscapeMenuUI : CanvasLayer
         _uiScaleSlider.Value = _settings.UiScalePercent;
         _maxFpsSlider.Value = _settings.MaxFps;
         _recenter.ButtonPressed = _settings.RecenterOnForward;
+        _turnRadiusSlider.Value = _settings.TurnRadius;
         _animationSpeedSlider.Value = _settings.AnimationSpeedScale * 100.0;
         _masterVolumeSlider.Value = _settings.MasterVolumePercent;
         _environmentVolumeSlider.Value = _settings.EnvironmentVolumePercent;

@@ -138,7 +138,7 @@ public abstract partial class CampCheckApp
             world.Sun.ShadowEnabled = from.Sun.ShadowEnabled;
             world.CameraRig.Camera.Far = rig.Camera.Far;
             world.CameraRig.Camera.CullMask = rig.Camera.CullMask;
-            if (from.Player != null) player.AnimationSpeedMultiplier = from.Player.AnimationSpeedMultiplier;
+            if (from.Player != null) (player.AnimationSpeedMultiplier, player.TurnRadius) = (from.Player.AnimationSpeedMultiplier, from.Player.TurnRadius);
             // They are not there yet.
             player.Visible = false;
             LastStep = "surroundings";
