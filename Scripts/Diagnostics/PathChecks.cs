@@ -56,7 +56,7 @@ internal static class PathChecks
     {
         int failed = 0;
         void Check(bool ok, string what) { GD.Print($"PATH {world.ZoneCode} {(ok ? "ok  " : "FAIL")} {what}"); if (!ok) failed++; }
-        var hunters = game.Content.Npcs.Where(n => n.IsAlive && n.Def.Kind == NpcKind.Mob && !n.Def.IsAquatic && !n.Def.RunsWhenHurt && !game.IsWet(At(n)) && game.MobOf(n) is { Owner: null, Raid: null }).ToList();
+        var hunters = game.Content.Npcs.Where(n => n.IsAlive && n.Def.Kind == NpcKind.Mob && !n.Def.IsAquatic && !game.IsWet(At(n)) && game.MobOf(n) is { Owner: null, Raid: null }).ToList();
         // A place with level ground around it.
         float Uneven(Vector3 at) => Enumerable.Range(0, 24).Max(i => MathF.Abs(world.ClosestFloor(at.X + MathF.Sin(i) * (i % 8 + 1), at.Z + MathF.Cos(i) * (i % 8 + 1), at.Y, 6f, at.Y + 6f) - at.Y));
         var climber = hunters.Where(n => Climbers.Has(n.Def)).MinBy(n => Uneven(At(n)));
@@ -80,7 +80,10 @@ internal static class PathChecks
             var up = Follow(climber, low, high);
             Check(up.There && up.Climbed && up.Posed, $"{climber.Name} climbs {what}, {ladder.Top.Y - ladder.Foot.Y:0.0} m, in {up.Seconds:0} s ({(up.There ? "there" : "not there")}, {(up.Climbed ? "climbed" : "did not climb")}, {(up.Posed ? "with" : "without")} the pose)");
             var down = Follow(climber, high, low);
-            Check(down.There && climber.Pose == null, $"{climber.Name} comes down {what} {(down.Climbed ? "by the ladder" : "without it")} in {down.Seconds:0} s");
+            Vector3 end = At(climber);
+            // The foot of a ladder may hang over water or over lower ground.
+            bool under = new Vector2(end.X - low.X, end.Z - low.Z).Length() < 3.1f && end.Y < low.Y + 1f;
+            Check((down.There || under) && climber.Pose == null, $"{climber.Name} comes down {what} {(down.Climbed ? "by the ladder" : "without it")} in {down.Seconds:0} s ({end.DistanceTo(low):0.0} m from the foot, {end.Y - low.Y:0.0} m higher, pose {climber.Pose})");
             game.StopForTest(climber, low);
             for (float t = 0; t < 60 && !(game.IsClimbing(climber.Id) && At(climber).Y > ladder.Foot.Y + 1f); t += .05f) game.ChaseForTest(climber, high, .05f);
             bool half = game.IsClimbing(climber.Id);

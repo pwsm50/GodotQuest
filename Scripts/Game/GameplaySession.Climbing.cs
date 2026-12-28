@@ -85,7 +85,10 @@ public partial class GameplaySession
         void Show(SpawnedNpc npc)
         {
             bool on = false;
-            foreach (var ladder in ladders) on |= ZonePaths.IsOn(ladder, At(npc));
+            Vector3 at = At(npc);
+            foreach (var ladder in ladders) on |= ZonePaths.IsOn(ladder, at);
+            // Not someone who stands beside its foot.
+            on = on && !npc.Swimming && float.IsNaN(_world.ClosestFloor(at.X, at.Z, at.Y, .25f, float.NaN));
             if (on && npc.Pose == null) npc.Pose = AvatarAnimState.Climb;
             else if (!on && npc.Pose == AvatarAnimState.Climb) npc.Pose = null;
         }
