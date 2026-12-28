@@ -548,13 +548,14 @@ public sealed partial class CombatEngine
 
     // ------------------------------------------------------------------------------------------------ what it carries
 
-    private const int MostPetItems = 8;
+    internal const int MostPetItems = 8;
 
     /// <summary>Why the pet cannot take this, or null.</summary>
     internal string? WhyNotGive(ItemDef item)
     {
         if (_pet is not { IsAlive: true } pet) return "You do not have a pet.";
         if (item.IsNoDrop) return $"You cannot give {item.Name} away.";
+        if (item.BagSlots > 0) return $"{pet.Name} has no use for a bag.";
         if (pet.Creature != null) return $"{pet.Name} keeps to what it has.";
         return pet.Items.Count >= MostPetItems ? $"{pet.Name} cannot carry more." : null;
     }

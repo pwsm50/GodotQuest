@@ -1,5 +1,11 @@
 # EverQuest changelog
 
+## Unreleased — See what your pet carries
+
+- P, or Items in the pet window, shows the eight things your pet can carry. Drop an item there to give it away for good.
+- A pet no longer takes a bag, which used to lose what was in it.
+- See [pets](docs/reference/pets.md#in-a-fight).
+
 ## Unreleased — Creatures ride lifts
 
 - On the lifts of Kelethin and Mistmoore, creatures and guards that find no other way call the lift and ride it after you, or on their way home.

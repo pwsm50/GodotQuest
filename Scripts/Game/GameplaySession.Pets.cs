@@ -38,6 +38,7 @@ public partial class GameplaySession
         internal PetMove Sent;
     }
 
+    internal UI.PetInventoryWindow PetItems { get; private set; } = null!;
     private readonly List<PetActor> _pets = new();
     private int _petsMade;
 
@@ -226,15 +227,22 @@ public partial class GameplaySession
     /// <summary>Hands what is under the pointer to the player's own pet.</summary>
     internal bool GiveToPet(SpawnedNpc npc)
     {
-        if (Sheet.CarriedId is not { } carried || PetAt(npc) is not { } known || known.Pet != Combat.Pet || ItemDatabase.Get(carried) is not { } item) return false;
-        if (!InTalkRange(npc)) ShowMessage($"Move closer to {npc.Name} first.");
-        else if (Combat.WhyNotGive(item) is { } why) ShowMessage(why);
-        else
-        {
-            Sheet.PutBack();
-            if (Character.Inventory.Take(carried)) Combat.GivePet(item);
-        }
+        if (Sheet.CarriedId is not { } carried || PetAt(npc) is not { } known || known.Pet != Combat.Pet) return false;
+        GiveToPet(carried);
         return true;
+    }
+
+    /// <summary>Hands one of the player's items to their pet.</summary>
+    private void GiveToPet(string id)
+    {
+        if (ItemDatabase.Get(id) is not { } item) return;
+        if (Combat.WhyNotGive(item) is { } why) { ShowMessage(why); return; }
+        if (BodyOf(Combat.Pet!) is not { } body || !InTalkRange(body)) { ShowMessage($"Move closer to {Combat.Pet!.Name} first."); return; }
+        Sheet.PutBack();
+        if (!Character.Inventory.Take(id)) { ShowMessage($"Put {item.Name} in your inventory first."); return; }
+        Combat.GivePet(item);
+        Sheet.UpdateBag();
+        WorldChanged?.Invoke();
     }
 
     private void PetOrders(string text)
