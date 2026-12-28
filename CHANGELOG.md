@@ -1,5 +1,11 @@
 # EverQuest changelog
 
+## Unreleased — Creatures find their way
+
+- Creatures walk around walls, trees and fences, through doorways, up stairs and over bridges, instead of pushing against them and then walking through. This goes for chases, guards, the walk home, patrols and test players, in every zone.
+- Patrols keep to EverQuest's routes and leave them only where a route leads through something solid.
+- It works the same on a server. Zones need no new files. See [pathfinding](docs/reference/pathfinding.md).
+
 ## Unreleased — Pets with bodies and orders
 
 - Pets walk beside you, run to their foe, are struck and die. Creatures go for the pet or for you, whichever they hate more.

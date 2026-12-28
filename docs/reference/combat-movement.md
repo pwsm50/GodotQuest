@@ -10,7 +10,7 @@ Code: `GameplaySession.Pursuit.cs` (chasing, guards, going home), `CombatEngine.
 - Melee range is 3.0 m plus the target's body radius, the same for player and mob. A mob stops at 70% of that range and stands still until the player leaves range.
 - Kick, Bash and other strikes follow the same rules as weapon blows, see [melee](melee.md).
 - Player melee needs the target within range and within 60 degrees of straight ahead. Attack no longer turns the player around. Taunt and spells ignore facing.
-- Mobs never give up. A blocked mob steers around the obstacle, then follows the player's own trail (up lifts and ramps, down drops), and as a last resort walks through the obstacle.
+- Mobs never give up. They find ways around walls and other obstacles ([pathfinding](pathfinding.md)). Where no way leads to the player, as on a lift, they follow the player's own trail, and only as a last resort walk through what is in the way.
 - `NpcDef.IsRaidBoss` is the only way to leash: 60 m from home, then it returns and heals. No current spawn sets it.
 - After the player dies or feigns, mobs walk back to their spawn or to where they left their patrol.
 - Water comes from `<zone>_regions.json`. All mobs swim in three dimensions while chasing. `NpcDef.IsAquatic` models never leave the water. Swimming mobs move at 70% speed, like the player. Greater Faydark has no water.

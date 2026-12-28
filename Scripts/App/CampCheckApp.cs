@@ -254,6 +254,11 @@ public abstract partial class CampCheckApp : Node3D
                 Leave(await HeightChecks.RunAll(this, opts, opts.Cache, EqAssetsIndex.ResolveAssetsRoot(opts.Assets), heights) ? 0 : 1);
                 return;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_PATHS") is { Length: > 0 } walks)
+            {
+                Leave(await PathChecks.RunAll(this, opts, opts.Cache, EqAssetsIndex.ResolveAssetsRoot(opts.Assets), walks) ? 0 : 1);
+                return;
+            }
             string zoneLines = OS.GetEnvironment("CAMP_CHECK_ZONELINES_ONLY");
             if (zoneLines != "")
             {
