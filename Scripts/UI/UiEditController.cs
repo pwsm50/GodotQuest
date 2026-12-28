@@ -13,7 +13,7 @@ public partial class UiEditController : CanvasLayer
     public const float MinPanelWidth = 40f;
     public const float MinPanelHeight = 30f;
     public const float GripHitSize = 24f;
-    public const string LayoutStoragePath = "user://ui_layout.cfg";
+    public static string LayoutStoragePath => (FloatingPanel.TestFolder ?? "user:/") + "/ui_layout.cfg";
 
     private sealed class Entry
     {
@@ -39,6 +39,9 @@ public partial class UiEditController : CanvasLayer
         public bool Hidden;
         public bool Customized;
         public Rect2 StoredRect;
+
+        /// <summary>A layer over the whole screen, whose windows move by themselves. It can only be hidden.</summary>
+        public bool IsLayer => AnchorLeft == 0f && AnchorTop == 0f && AnchorRight == 1f && AnchorBottom == 1f;
 
         // Tracks whether the editor itself hid a previously visible control, so unhiding restores it
         // without forcing game-driven overlays (world map, menus) to stay visible.
@@ -212,13 +215,14 @@ public partial class UiEditController : CanvasLayer
     public bool SetSelectedRect(string id, float x, float y, float w, float h)
     {
         if (!_byId.TryGetValue(id, out Entry? entry)) return false;
-        if (entry.Locked) return false;
+        if (entry.Locked || entry.IsLayer) return false;
 
         Rect2 snapped = SnapRect(new Rect2(x, y, w, h));
         entry.Customized = true;
         entry.StoredRect = snapped;
         if (!IsInstanceValid(entry.Target)) return false;
         SetTargetGlobalRect(entry, snapped);
+        FloatingPanel.Of(entry.Target)?.Save();
         _selected = entry;
         UpdateRowSelection();
         UpdateSelectionOverlay();
@@ -293,7 +297,9 @@ public partial class UiEditController : CanvasLayer
         foreach (Entry entry in _entries)
         {
             if (!IsInstanceValid(entry.Target)) continue;
-            Rect2 rect = entry.Target.GetGlobalRect();
+            Rect2 rect = entry.IsLayer ? entry.StoredRect : entry.Target.GetGlobalRect();
+            // The window's own scale comes on top of this size.
+            if (FloatingPanel.Of(entry.Target) != null) rect.Size = entry.Target.Size;
             cfg.SetValue(entry.Id, "x", rect.Position.X);
             cfg.SetValue(entry.Id, "y", rect.Position.Y);
             cfg.SetValue(entry.Id, "w", rect.Size.X);
@@ -342,7 +348,8 @@ public partial class UiEditController : CanvasLayer
             entry.VisibleBeforeEditorHide = false;
             if (entry.Hidden) ApplyHiddenState(entry);
             ApplyLockVisual(entry);
-            if (IsEditing) ConvertToFreeRect(entry);
+            if (FloatingPanel.Of(entry.Target) is { } window) window.Reset();
+            else if (IsEditing) ConvertToFreeRect(entry);
         }
         if (IsEditing) RefreshChromeList();
         UpdateSelectionOverlay();
@@ -598,6 +605,19 @@ public partial class UiEditController : CanvasLayer
         _savedConfig = cfg;
     }
 
+    /// <summary>
+    /// The editor used to pin a whole layer to the size of the screen it was opened on, and its windows were placed within that.
+    /// Null if that did not happen to this one.
+    /// </summary>
+    internal static Rect2? OldArea(string id)
+    {
+        var cfg = new ConfigFile();
+        if (FloatingPanel.InTest || cfg.Load(LayoutStoragePath) != Error.Ok || !cfg.GetValue(id, "customized", false).AsBool()) return null;
+        float Read(string key) => (float)cfg.GetValue(id, key, 0.0).AsDouble();
+        var area = new Rect2(Read("x"), Read("y"), Read("w"), Read("h"));
+        return area.Size.X >= 1f && area.Size.Y >= 1f ? area : null;
+    }
+
     private void ApplyConfig(Entry entry, ConfigFile cfg)
     {
         entry.Locked = entry.DefaultLocked;
@@ -630,7 +650,12 @@ public partial class UiEditController : CanvasLayer
                 Rect2 rect = new(x, y, MathF.Max(MinPanelWidth, w), MathF.Max(MinPanelHeight, h));
                 entry.Customized = true;
                 entry.StoredRect = rect;
-                SetTargetGlobalRect(entry, rect);
+                if (FloatingPanel.Of(entry.Target) is { } window)
+                {
+                    entry.Target.Size = rect.Size;
+                    if (!window.Placed) window.MoveTo(rect.Position - ParentGlobalOrigin(entry.Target));
+                }
+                else if (!entry.IsLayer) SetTargetGlobalRect(entry, rect);
             }
         }
 
@@ -680,7 +705,8 @@ public partial class UiEditController : CanvasLayer
 
     private void ConvertToFreeRect(Entry entry)
     {
-        if (!IsInstanceValid(entry.Target)) return;
+        // Layers follow the screen, and windows with a handle of their own are free already.
+        if (!IsInstanceValid(entry.Target) || entry.IsLayer || FloatingPanel.Of(entry.Target) != null) return;
         Rect2 global = entry.Target.GetGlobalRect();
         if (global.Size.X < 1f || global.Size.Y < 1f) return;
         SetTargetGlobalRect(entry, global);
@@ -697,6 +723,13 @@ public partial class UiEditController : CanvasLayer
     {
         Control target = entry.Target;
         Vector2 localPos = globalRect.Position - ParentGlobalOrigin(target);
+        if (FloatingPanel.Of(target) is { } window)
+        {
+            var size = globalRect.Size / target.Scale;
+            if (!size.IsEqualApprox(target.Size)) target.Size = size;
+            window.MoveTo(localPos);
+            return;
+        }
         target.AnchorLeft = 0f;
         target.AnchorTop = 0f;
         target.AnchorRight = 0f;
@@ -712,7 +745,7 @@ public partial class UiEditController : CanvasLayer
         for (int i = _entries.Count - 1; i >= 0; i--)
         {
             Entry entry = _entries[i];
-            if (entry.Hidden || !IsInstanceValid(entry.Target)) continue;
+            if (entry.Hidden || entry.IsLayer || !IsInstanceValid(entry.Target)) continue;
             if (!entry.Target.IsVisibleInTree()) continue;
             Rect2 rect = entry.Target.GetGlobalRect();
             if (rect.HasPoint(pos)) return entry;
@@ -740,6 +773,7 @@ public partial class UiEditController : CanvasLayer
         _resizeDirection = Vector2.Zero;
         if (entry != null && save)
         {
+            if (IsInstanceValid(entry.Target)) FloatingPanel.Of(entry.Target)?.Save();
             SaveLayout();
             UpdateRowState(entry);
         }
