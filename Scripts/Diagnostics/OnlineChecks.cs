@@ -1470,8 +1470,12 @@ internal static class OnlineChecks
         // Some rooms are small.
         var way = Room(app, here, 10)?.Way ?? Vector3.Right;
         var post = here + way * 4;
-        walk(post);
-        await Wait(.6);
+        // A single word about a place can get lost. Real games send theirs all the time.
+        async Task Stands(Vector3 to)
+        {
+            for (int i = 0; i < 50 && (i < 6 || game.OtherPlayers.Single() is var o && new Vector3(o.WorldX, to.Y, o.WorldZ).DistanceTo(to) > .5f); i++) { walk(to); await Wait(.1); }
+        }
+        await Stands(post);
         var bones = new PetLook("Skeleton", "ske", 0, 12, 70, 5, false, 0);
         Pet(bones);
         await Until(() => game.OtherPets.Any(), "the friend's pet", 5);
@@ -1490,11 +1494,19 @@ internal static class OnlineChecks
         var aid = new List<(AidKind Kind, string Ability)>();
         friend.Partied += (kind, r) => { if (kind == Msg.Aid) { r.BaseStream.Position = 5; aid.Add(((AidKind)r.ReadByte(), r.ReadString())); } };
         game.Character.SetAllAbilities(true);
+        // The pet counts, not its owner: first the player stands beside the owner and far from the pet, then the other way round.
+        var owner = At() + way * 150;
+        await Stands(owner);
+        app.World.Player!.TeleportTo(owner + new Vector3(1, .1f, 0));
+        await Wait(.1);
+        game.SelectTarget(pet);
+        Check(!game.Combat.TryUseAbility(blessing.Id) && game.Chat.Texts.Last().Contains("too far away"), "a spell does not reach a friend's pet that is far away, even beside the friend");
         app.World.Player!.TeleportTo(At() + new Vector3(1, .1f, 0));
         await Wait(.3);
         game.SelectTarget(pet);
         for (int i = 0; i < 4 && !aid.Contains((AidKind.PetSpell, blessing.Id)); i++) { game.Combat.TryUseAbility(blessing.Id); await Wait(blessing.CastTimeSeconds + 2); }
         Check(aid.Contains((AidKind.PetSpell, blessing.Id)), "a spell on the friend's pet goes to the friend's game: " + string.Join(" | ", game.Chat.Texts.TakeLast(4)));
+        await Stands(post);
         game.SelectTarget(null);
         game.Character.SetAllAbilities(false);
         Pet(bones with { Health = 0 });

@@ -683,6 +683,7 @@ public partial class GameplaySession : Node
         TargetingSelf = self;
         CombatEngine? master = MasterOf(npc);
         Combat.AllyPet = master != null;
+        Combat.AllyPetPlace = master != null ? () => (npc!.WorldX, npc.WorldY, npc.WorldZ) : null;
         Combat.AllyTarget = master ?? _bots.FirstOrDefault(b => b.Actor == npc)?.Engine ?? (PersonAt(npc) is { } person ? FriendOf(person) : null);
         if (Actors != null) Actors.SetTarget(npc, self ? _world.Player : null);
         if (npc != null && npc.Def.IsAttackable && MobAt(npc) is { IsAlive: true } mob)
