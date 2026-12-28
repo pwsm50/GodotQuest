@@ -1,5 +1,15 @@
 # EverQuest changelog
 
+## Unreleased — Guild window
+
+- **G** opens your guild: members, ranks, events and history. The key can be changed under Escape, Controls.
+- Ranks have names and permissions of the guild's own. The server checks them for every button and command.
+- A calendar holds the guild's events, once or every week. Members answer whether they come, and get a reminder.
+- Members have notes, and officers have notes of their own.
+- `/guild` opens the window now. `/guildlist` lists the members in the chat.
+- Server and players have to update together. Older guilds keep their members, officers and leader.
+- See [online play](docs/reference/online.md).
+
 ## Unreleased — Pets of other players
 
 - On a server you see the pets of others. They walk beside their owner, fight at their side, and can be targeted. Your own pet still has no body.

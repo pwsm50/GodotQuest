@@ -37,12 +37,19 @@ Pets of other players walk beside their owner and go for whatever they fight. On
 
 ## Guilds
 
-- `/guildcreate` and a name found a guild. EverQuest asked a game master and ten players for that; here one player is enough.
-- `/guildinvite`, or **Invite to guild** in the menu of the target frame, asks somebody. They get a Join/Deny window and have a minute. Officers and the leader can invite.
-- The guild shows as `<Name>` under a player's name and in `/who`. `/guild` lists the members with rank, level and zone, also those who are offline. `/gu` reaches the guild in every zone.
-- `/guildpromote` and `/guilddemote` make officers and members, `/guildleader` hands the guild to somebody, `/guildremove` takes somebody out, and `/guildleave` is for yourself. A name can be of somebody who is offline. Without a name the target is meant.
-- `/guildmotd` sets the message of the day, which everyone sees when they log in. `/guildstatus` says which guild somebody is in. `/guilddelete` with the guild's name ends it.
-- A character is in one guild at most. Each server has guilds of its own, and there are none in the private world.
+**G** opens the guild window, and so does `/guild`. The key is under Escape, Controls, Windows. Everyone who has the window open sees a change within half a second.
+
+- **Joining.** Without a guild, the window founds one. EverQuest asked a game master and ten players for that; here one player is enough. Others come by invitation: by name in the window, from the menu of the target frame, or with `/guildinvite`. They get a Join/Deny window and have a minute. A character is in one guild at most.
+- **Members** shows rank, level, class, and the zone or when they were last online. Click a heading to sort. Select a member to promote, demote or remove them, send a tell, invite them to your group, or hand them the guild. Everyone writes their own note. Officer notes only reach ranks with that permission.
+- **Ranks.** A new guild has Leader, Senior Officer, Officer, Member and Recruit. Ranks can be renamed, added and removed, up to 10. New members get the lowest one.
+- **Permissions**, each rank its own: read the guild's chat, talk in it, invite, remove, promote and demote, change lower ranks, change the message of the day, change the notes of others, read and write officer notes, add events, change everyone's events. The leader has all of them, and only the leader hands over or ends the guild.
+- Nobody reaches their own rank or a higher one: not to remove or promote somebody, not to change the rank itself. Nobody gives or takes a permission that they lack.
+- **Events** is a calendar. An event has a name, place, day, time, length and details, and can repeat every week. Members answer Going, Maybe or Can't come. The guild hears of a new event, again when they log in the day before, 15 minutes ahead, and when it begins. Whoever said no is not reminded. Everyone sees times in the time zone of their own computer. A weekly event moves on by the clock of the server.
+- **History** keeps the last 100 things that happened, with names.
+- The message of the day is at the top of the window, and everyone gets it when they log in.
+- The guild shows as `<Name>` under a player's name and in `/who`. `/gu` reaches it in every zone.
+- Commands: `/guildlist`, `/guildevents`, `/guildinvite`, `/guildremove`, `/guildleave`, `/guildpromote` and `/guilddemote` (one rank), `/guildrank name rank`, `/guildleader`, `/guildmotd` (`-` clears it), `/guildstatus`, `/guildcreate`, `/guilddelete`. A name can be of somebody who is offline. Without a name the target is meant. The same permissions hold.
+- Each server has guilds of its own, and there are none in the private world.
 
 ## Trading
 
@@ -81,7 +88,7 @@ They are in `%APPDATA%\Godot\app_userdata\Camp Check\server`, or where `--server
 | --- | --- |
 | `server.json` | Name, port, most players, world id and the secret part of the server code. Change it while the server is stopped. |
 | `accounts.json` | Accounts with salted password hashes, and which characters are theirs |
-| `guilds.json` | Guilds with their members, ranks and message of the day |
+| `guilds.json` | Guilds with their members, ranks, permissions, events and history |
 | `characters` | One file per character, with a `.bak` of the one before |
 | `zones` | The creatures of each zone as they were last, saved every 2 minutes and when the server stops |
 | `world` | The zone files copied from a computer with the game |
@@ -104,7 +111,7 @@ A player's computer keeps `online.json` (addresses, account names and certificat
 - `GameServer.Parties.cs` keeps groups, the raid and invitations with the same `PartyRoster` the game uses for test players. `GameplaySession.FarParties.cs` shows them in a game: `PartyRoster.Far` sends every change to the server, and `Mirror` takes over the answer.
 - A spell on another player goes to their game (`IFarAid`), which works out what it does with its own `LandOnPlayer`.
 - `GameplaySession.FarPets.cs` shows the pets of others. A pet has no place of its own yet, so its owner's game only says what it is, how it is and whom it fights (`Msg.Pet`), and every other game works out where it walks.
-- `GameServer.Guilds.cs` and `Guilds.cs` keep the guilds. The server writes guild and rank into the `PlayerLook` that others get, whatever a game claims. `WornGear` in the same message is what somebody wears and holds.
+- `GameServer.Guilds.cs` and `Guilds.cs` keep the guilds. Every wish goes through `HandleGuild`, which checks the rank of who asks. The buttons that `GuildWindow` hides are only a courtesy. A new permission is a new bit in `GuildMay`, a line in `GuildWindow.Permissions` and a check on the server. A game with the window open (`GuildAct.Watch`) gets the whole `GuildView` after each change, without officer notes if its rank may not read them. The server writes guild and rank into the `PlayerLook` that others get, whatever a game claims. `WornGear` in the same message is what somebody wears and holds.
 - In a duel the foe is a `CombatMob` with `IsDuelist`, outside the list of the zone's creatures (`GameplaySession.MobAt`). Each game rolls its own player's blows and spells against the armor and resists that the other's game sends (`Msg.DuelState`), and sends the result (`Msg.DuelBlow`). The other's game applies it to its own player. `GameServer.Duels.cs` pairs the two and passes this on only while a duel runs.
 - An offered item lies in `Inventory.Offer`, which is saved with the character and given back when it loads. `GameServer.Trades.cs` only passes offers on. It counts their changes, so that nobody accepts an offer they have not seen.
 - `GameServer.Graves.cs` knows where every player's corpses lie, from what their games tell it. What is on them never leaves the owner's game. A corpse that its owner is called to keeps the spell (`PlayerCorpse.CalledWith`) until they arrive in its zone.

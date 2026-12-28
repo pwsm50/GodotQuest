@@ -59,6 +59,7 @@ internal sealed partial class ServerStore
         else Put("server", Settings);
         foreach (var account in Load<List<Account>>("accounts") ?? []) _accounts[account.Name] = account;
         _guilds = Load<List<Guild>>("guilds") ?? [];
+        foreach (var guild in _guilds) guild.Complete();
         foreach (var save in CharacterSave.Read(CharacterFolder).Where(s => s.World == Settings.World)) _characters[save.Id] = save;
     }
 
