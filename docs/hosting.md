@@ -96,6 +96,7 @@ Type these in the server window:
 | `password name newpassword` | For somebody who forgot theirs |
 | `kick name` | Sends a player away |
 | `zones` | The zones in use |
+| `load` | How busy the server is: memory, the longest pause, and what took the time |
 | `settings` | Opens the page with the expansions and the rule for player killing |
 | `expansions kunark` | The same without the page. `expansions` alone shows what is open |
 | `debug name` | Gives an account, or whoever plays that character, the debug tools, or takes them back. `debug` alone lists who has them. Nobody else can use them on a server |

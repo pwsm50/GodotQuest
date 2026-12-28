@@ -202,6 +202,7 @@ public partial class GameplaySession
         if (_npcToCandidateId.Remove(npc.Id, out int candidate)) _candidateToNpc.Remove(candidate);
         _pursuits.Remove(npc.Id);
         _petTypes.Remove(npc.Id);
+        _wounds.Remove(npc.Id);
         Ear?.Removed(npc);
         Actors?.RemoveActor(npc.Id);
     }

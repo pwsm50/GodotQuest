@@ -52,6 +52,8 @@ internal sealed partial class SharedZone : IZoneEar
 
     internal string Zone => _world.ZoneCode;
     internal int Creatures => _game.Content.Npcs.Count(n => n.IsAlive);
+    /// <summary>What there is of everything, to see whether something piles up.</summary>
+    internal string Tally => $"{_here.Count} players, {Creatures} of {_game.Content.Npcs.Count} creatures alive, {_known.Count} numbers given, {_bodies.Count + _game.FreeCorpses.Count} corpses, {_game.Dropped.Count} things dropped; {_game.Tally}";
     /// <summary>Everyone a player is grouped with, and the player.</summary>
     internal Func<ushort, IReadOnlyCollection<ushort>> Allies = id => [id];
     /// <summary>Who of those present gets the loot, by what each did.</summary>
@@ -102,7 +104,23 @@ internal sealed partial class SharedZone : IZoneEar
         return visitor;
     }
 
-    internal void Save() => _game.WriteServed();
+    /// <summary>Seconds since the zone was last put on the disk.</summary>
+    internal double Unsaved { get; private set; }
+
+    /// <summary>Puts the zone on the disk. If that fails, it is tried again soon, because a full disk must not end the zone.</summary>
+    internal void Save()
+    {
+        Unsaved = 0;
+        try { _game.WriteServed(); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            GD.PushError($"{Zone} could not be saved: {ex.Message}");
+            _game.Changed = false;
+            _shelfIn = RetrySeconds;
+        }
+    }
+
+    private const double RetrySeconds = 10;
 
     private const double ShelfSeconds = 1;
     private double _shelfIn;
@@ -110,6 +128,7 @@ internal sealed partial class SharedZone : IZoneEar
     /// <summary>After something here has gone from hand to hand. Merchants and deaths can wait a moment, because they often come in a row.</summary>
     internal void SaveChanged(double dt)
     {
+        Unsaved += dt;
         if (_shelfIn > 0 && (_shelfIn -= dt) <= 0) _game.Changed = true;
         if (_game.Changed) Save();
     }
@@ -330,6 +349,7 @@ internal sealed partial class SharedZone : IZoneEar
         _game.TickServer(dt);
         _doors.Tick(dt);
         _rowed.Tick(dt, boat => _aboard.ContainsValue(GameplaySession.NumberOfSmall(boat)));
+        _age += delta;
         _tellIn -= delta;
         if (_tellIn > 0) return;
         _tellIn = TellSeconds;
@@ -342,10 +362,18 @@ internal sealed partial class SharedZone : IZoneEar
         foreach (var npc in _game.Content.Npcs)
         {
             if (npc.Number != 0) continue;
+            // Nothing is known of it yet, so it counts as changed below.
+            var known = new Known { Npc = npc, Look = (-1, 0, false, false, 0, null, false, default, 0) };
+            if (_spare.TryPeek(out var spare) && spare.From <= _age)
+            {
+                _spare.Dequeue();
+                npc.Number = spare.Number;
+                _known[spare.Number - 1] = known;
+                continue;
+            }
             if (_known.Count >= ushort.MaxValue - 1) break;
             npc.Number = (ushort)(_known.Count + 1);
-            // Nothing is known of it yet, so it counts as changed below.
-            _known.Add(new Known { Npc = npc, Look = (-1, 0, false, false, 0, null, false, default, 0) });
+            _known.Add(known);
         }
         var fresh = new List<Known>();
         var vital = new List<Known>();
@@ -652,6 +680,12 @@ internal sealed partial class SharedZone : IZoneEar
     {
         if (npc.Number == 0) return;
         All(Msg.Removed, w => w.Write(npc.Number));
+        _spare.Enqueue((npc.Number, _age + SpareSeconds));
         npc.Number = 0;
     }
+
+    /// <summary>Numbers of creatures that are gone. They wait, because late messages may still speak of the old one.</summary>
+    private readonly Queue<(ushort Number, double From)> _spare = new();
+    private const double SpareSeconds = 30;
+    private double _age;
 }

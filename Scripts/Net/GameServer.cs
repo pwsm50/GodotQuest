@@ -86,6 +86,7 @@ internal sealed partial class GameServer : Node
     /// <summary>Opens the port. Returns what went wrong, or null.</summary>
     internal string? Open()
     {
+        ServerStore.Warm();
         var (key, certificate) = Identity();
         _certificate = certificate.SaveToString();
         int port = _store.Settings.Port;
@@ -118,15 +119,16 @@ internal sealed partial class GameServer : Node
 
     public override void _Process(double delta)
     {
-        while (_due.TryDequeue(out var action)) action();
-        Receive();
+        StartRound();
+        Timed("tasks", () => { while (_due.TryDequeue(out var action)) action(); });
+        Timed("messages", Receive);
         double now = Now;
-        TickZones(delta);
+        Timed("zones", () => TickZones(delta));
         SendGuildNews(now);
         if (now >= _nextMoves)
         {
             _nextMoves = now + MoveSeconds;
-            SendMoves();
+            Timed("movement", SendMoves);
         }
         if (now >= _nextSweep)
         {
@@ -146,6 +148,7 @@ internal sealed partial class GameServer : Node
             if (now >= _nextBackup) Backup();
             if (File.Exists(UpdateFile)) { File.Delete(UpdateFile); GD.Print("A newer version is being installed."); Stop(ForUpdate); }
         }
+        CountFrame();
         if (_stopAt is not { } end || now < end && _guests.Count > 0) return;
         // The router is told to close the port, but a slow one does not hold up the end.
         if (!_door.IsCompleted && now < _stopAt + 6) return;
@@ -187,12 +190,19 @@ internal sealed partial class GameServer : Node
                 case ENetConnection.EventType.Receive:
                     byte[] data = peer.GetPacket();
                     if (!_guests.TryGetValue(id, out var guest) || guest.Closing && (data.Length == 0 || data[0] != (byte)Msg.Save)) break;
+                    double began = _step.Elapsed.TotalMilliseconds;
                     try { Handle(guest, data); }
                     catch (Exception ex) when (ex is EndOfStreamException or InvalidDataException or FormatException or ArgumentException or OverflowException)
                     {
                         Log($"A message from {Describe(guest)} made no sense and ended their connection: {ex.Message}");
                         Close(guest, "The server did not understand your game.");
                     }
+                    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                    {
+                        // A full disk or a file that another program holds. What the others sent still counts.
+                        Log($"Something from {Describe(guest)} could not be written to the disk: {ex.Message}");
+                    }
+                    finally { Weigh(data, began); }
                     break;
             }
         }
@@ -716,7 +726,7 @@ internal sealed partial class GameServer : Node
         switch (parts[0].ToLowerInvariant())
         {
             case "help":
-                GD.Print("who                      Who is playing\ncode                     Show the server code\nnewcode                  Make a new server code. Accounts keep working\naccounts                 List the accounts\npassword <name> <new>    Give an account a new password\nkick <name>              Send a player away\nban <name> [reason]      Send a player away for good. The name of the account or a character\nunban <name>             Let them play again\ndebug <name>             Give a player the debug tools, or take them away. Without a name: who has them\nbans                     List who is banned\nsay <text>               Tell everyone something\nzones                    Show the zones that are awake\nexpansions [name]        Show or change which expansions are open\nsettings                 Open the page with the checkboxes\ninternet on|off          Let players in from outside your home, or not\nduckdns <name> <token>   Keep a free name of duckdns.org on this home's address\nbackup                   Make a backup now. One is made every day\nsetup                    Ask the questions of the first start again\nstop                     Save and stop the server");
+                GD.Print("who                      Who is playing\ncode                     Show the server code\nnewcode                  Make a new server code. Accounts keep working\naccounts                 List the accounts\npassword <name> <new>    Give an account a new password\nkick <name>              Send a player away\nban <name> [reason]      Send a player away for good. The name of the account or a character\nunban <name>             Let them play again\ndebug <name>             Give a player the debug tools, or take them away. Without a name: who has them\nbans                     List who is banned\nsay <text>               Tell everyone something\nzones                    Show the zones that are awake\nload                     Show how busy the server is\nexpansions [name]        Show or change which expansions are open\nsettings                 Open the page with the checkboxes\ninternet on|off          Let players in from outside your home, or not\nduckdns <name> <token>   Keep a free name of duckdns.org on this home's address\nbackup                   Make a backup now. One is made every day\nsetup                    Ask the questions of the first start again\nstop                     Save and stop the server");
                 break;
             case "who":
                 GD.Print($"{Playing} playing.");
@@ -764,6 +774,7 @@ internal sealed partial class GameServer : Node
                 UpdateName(true);
                 break;
             case "zones": ListZones(); break;
+            case "load": ShowLoad(); break;
             case "backup": Backup(); break;
             case "setup": Stop(ForSetup); break;
             case "say": if (arg != "") Tell(_guests.Values.Where(g => g.Playing), "The host says, “" + arg + "”"); break;

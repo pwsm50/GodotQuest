@@ -59,6 +59,9 @@ internal sealed partial class OnlineClient
     /// <summary>The server takes saves only of characters who are in the world.</summary>
     private bool _holdSaves;
 
+    /// <summary>The character as this game sent it last.</summary>
+    internal string TextForTest() { lock (_keeping) return _characters[^1].Text; }
+
     internal void Forget() => _key = "";
 
     /// <summary>As when a cable is pulled: the server hears nothing.</summary>

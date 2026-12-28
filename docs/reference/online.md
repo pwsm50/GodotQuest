@@ -122,7 +122,7 @@ They are in `%APPDATA%\Godot\app_userdata\Camp Check\server`, or where `--server
 | `accounts.json` | Accounts with salted password hashes, which characters are theirs, bans, and the address of the last login |
 | `guilds.json` | Guilds with their members, ranks, permissions, events, wars and history |
 | `characters` | One file per character, with a `.bak` of the one before |
-| `zones` | The creatures of each zone as they were last, saved every 2 minutes and when the server stops |
+| `zones` | The creatures of each zone as they were last, saved every 2 minutes, soon after something was put down, taken, sold or killed, and when the server stops |
 | `world` | The zone files copied from a computer with the game |
 | `server.key`, `server.crt` | What the server proves itself with. Keep the key to yourself. |
 
@@ -155,9 +155,13 @@ A player's computer keeps `online.json` (addresses, account names and certificat
 - `SharedZone.Shops.cs` keeps the [shelves of merchants](merchants.md#shelves), which everyone in a zone shares.
 - `GameServer.Bank.cs` answers a game that opens the [bank](bank.md) with the places that the account's characters share.
 - `DoorBook.cs` knows which doors are open. The private world and the server use the same class. Online, a game asks the server to move a door and shows what it answers.
+- `GameServer.Load.cs` measures what the server does. A pause of more than 150 ms is written to its log with the cause, at most once a minute. Lists that everything needs are read before players arrive (`ServerStore.Warm`) or on another thread while a zone wakes (`GameplaySession.Serve`).
+- Every file is replaced in one step, and tried four times, because on Windows another program can hold it for a moment. A zone that cannot be written is tried again after 10 seconds. A damaged character or zone file is replaced by its `.bak` and kept as `.damaged`. A damaged account file stops the server, so that nobody loses their account to an empty list.
 - `ServerFiles.cs` gathers the zone files (`--server-files <folder>`).
 - The time of day follows the server's clock.
 
 ## Checks
 
 `CAMP_CHECK_ONLINE_ONLY=1` with `--self-test` starts a server of its own and plays through all of the above with a second player, in temporary folders. `CAMP_CHECK_ONLINE_PICTURES=1` also saves pictures. `guilds`, `duels`, `social`, `killing`, `pets`, `boats` (waits for a real sailing, up to 20 minutes), `rowing` (two players and a small boat), `bots`, `bazaar` ([stalls](bazaar.md)), `epics` ([weapons](epic-weapons.md)), `spells`, `banish` (Nagafen, needs his lair), `sitting`, `fainting` or `delete` instead of `1` runs only that part, and several may run at the same time.
+
+`tools/dev/stress.py` lets a server and several real games play for hours. The players fight, trade, drop, loot, bank, cast, group, travel and lose their connection at random (`Scripts/Diagnostics/StressPlayer.cs`). Now and then the server or a game is killed, as in a power cut. After every round it compares each character on the server with what the game had, and counts items that are only ever handed on, so none may vanish or double. `load.csv` shows memory, processor time and the longest pause for every minute. Plan about 1.5 GB of memory for each player.

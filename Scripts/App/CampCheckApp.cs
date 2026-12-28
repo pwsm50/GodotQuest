@@ -46,6 +46,8 @@ public abstract partial class CampCheckApp : Node3D
         }
     }
 
+    internal bool SaveForTest() => SaveNow();
+
     /// <summary>The same during play. The disk is slow enough to be seen as a stutter, so another thread writes the files, in order.</summary>
     private void SaveSoon()
     {
@@ -1335,6 +1337,11 @@ public abstract partial class CampCheckApp : Node3D
                 foreach (string error in errors) GD.PrintErr(error);
                 GD.Print($"Combat checks: {errors.Count} failures");
                 Leave(errors.Count == 0 ? 0 : 1);
+                return;
+            }
+            if (OS.GetEnvironment("CAMP_CHECK_STRESS") != "")
+            {
+                Leave(await StressPlayer.RunAsync(this, () => SelectCharacterAsync(opts)));
                 return;
             }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") != "")

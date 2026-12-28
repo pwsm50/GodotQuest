@@ -104,6 +104,12 @@ internal sealed partial class ServerStore
     private T? Load<T>(string name) where T : class
     {
         string path = Path.Combine(Folder, name + ".json");
+        // The computer went off between two steps of replacing the file.
+        if (!File.Exists(path) && File.Exists(path + ".bak"))
+        {
+            Godot.GD.PushWarning($"{path} is missing, so the copy before it is used. The very last change to it may be lost.");
+            path += ".bak";
+        }
         if (!File.Exists(path)) return null;
         try { return JsonSerializer.Deserialize<T>(File.ReadAllText(path)); }
         catch (JsonException ex)
@@ -112,7 +118,7 @@ internal sealed partial class ServerStore
         }
     }
 
-    private void Put<T>(string name, T value) => WorldSave.Store(Folder, name, JsonSerializer.Serialize(value, Readable));
+    private void Put<T>(string name, T value) => WorldSave.Store(Folder, name, JsonSerializer.Serialize(value, Readable), flush: true);
 
     // ------------------------------------------------------------------------------------------------ accounts
 
@@ -231,6 +237,15 @@ internal sealed partial class ServerStore
         return null;
     }
 
+    /// <summary>Reads the lists of items and classes that the first save of a player needs. Later the whole server would wait for that.</summary>
+    internal static void Warm()
+    {
+        var draft = GameplaySession.Sketch("Nobody", RaceId.Human, ClassId.Warrior, GenderId.Male);
+        string id = Guid.NewGuid().ToString("N");
+        CharacterCreationRules.WhyClosed(draft.Race, draft.Class);
+        IsNew(CharacterSave.Parse(JsonSerializer.Serialize(new CharacterSave { Id = id, Draft = draft, Level = 1 }), id));
+    }
+
     /// <summary>Everyone begins at level 1 with nothing earned.</summary>
     private static bool IsNew(CharacterSave save)
     {
@@ -262,7 +277,8 @@ internal sealed partial class ServerStore
         {
             return "The server cannot read this character: " + ex.Message;
         }
-        WorldSave.Store(CharacterFolder, id, text);
+        try { WorldSave.Store(CharacterFolder, id, text); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return "The server could not write your character to its disk: " + ex.Message; }
         _characters[id] = save;
         Settle(id, save.Settled);
         if (account.Characters.Contains(id)) return null;

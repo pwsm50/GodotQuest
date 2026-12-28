@@ -95,6 +95,12 @@ public partial class GameplaySession
         Sheet.Removed();
     }
 
+    internal void DropForTest(int slot)
+    {
+        var all = Character.Inventory.Root.Slots;
+        if (all[slot] is { } item) DropNow(new DraggedItem(item.Id, (_, _, _) => false, Out: (_, take) => { if (take) all[slot] = null; return item; }), item.Count);
+    }
+
     /// <summary>False when the server cannot take it now.</summary>
     private bool PutDown(InventoryItem what, Vector3 at)
     {
