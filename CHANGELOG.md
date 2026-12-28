@@ -69,8 +69,9 @@
 
 ## Unreleased — Shadows from fires and lamps
 
-- Fires, lamps, torches and lightstones can throw shadows, also those of other players. Only the nearest few do, and they fade in and out.
-- Escape, Settings, Graphics, Light Shadows sets how many. It is off at first.
+- Fires, lamps, torches and lightstones throw shadows, also those of other players. Only the nearest few do, and they fade in and out.
+- Escape, Settings, Graphics, Light Shadows sets how many, 4 at first, or turns them off.
+- Places with many fires run faster: the shimmer over far fires no longer costs time.
 - See [fire and light](docs/reference/fire.md#shadows).
 
 ## Unreleased — Hide your helmet

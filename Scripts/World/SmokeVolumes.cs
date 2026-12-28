@@ -96,6 +96,8 @@ internal sealed partial class SmokeVolumes
     {
         var root = new Node3D { Name = "Smoke" };
         if (KeepPainted && !always) return root;
+        var hot = new HotAirs { Name = "Heat" };
+        root.AddChild(hot);
         foreach (var kind in Puffs.GroupBy(p => p.Shape))
         {
             var material = FireVolumes.Material(kind.Key == Shape.Bank ? "mist" : "smoke");
@@ -107,7 +109,7 @@ internal sealed partial class SmokeVolumes
             {
                 var place = new Transform3D(new Basis(Vector3.Up, p.Yaw) * Basis.FromScale(p.Size), p.Base);
                 root.AddChild(new MeshInstance3D { Mesh = mesh, Transform = place, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
-                if (heat != null) root.AddChild(FireVolumes.HotAirOver(place, heat));
+                if (heat != null) hot.Add(place, heat);
             }
         }
         return root;

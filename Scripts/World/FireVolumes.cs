@@ -355,16 +355,6 @@ internal sealed partial class FireVolumes
         return material;
     }
 
-    /// <summary>
-    /// Hot air in one box. Farther off its ripples are about a pixel, so it is not drawn. That matters: the first one in
-    /// view makes the renderer copy the whole screen, which costs about 1 ms at 3440x1440.
-    /// </summary>
-    internal static MeshInstance3D HotAirOver(Transform3D place, ArrayMesh mesh) => new()
-    {
-        Mesh = mesh, Transform = place, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
-        VisibilityRangeEnd = 4 + 40 * MathF.Max(place.Basis.X.Length(), place.Basis.Z.Length()),
-    };
-
     /// <summary>The hot air over a flame, in the flame's own box: a little wider, and rising well above the tip.</summary>
     internal static readonly Transform3D OverFlame = new(Basis.FromScale(new Vector3(1.5f, 1.9f, 1.5f)), Vector3.Up * .15f);
 
@@ -387,7 +377,7 @@ internal sealed partial class FireVolumes
         // Also without a fire, for what people carry.
         root.AddChild(new LightShadows(walls, lights));
         if (lights == null) return root;
-        var hot = new Node3D { Name = "Heat" };
+        var hot = new HotAirs { Name = "Heat" };
         root.AddChild(hot);
         root.AddChild(lights);
         if (Flames.Count > 0)
@@ -404,7 +394,7 @@ internal sealed partial class FireVolumes
                     var f = flames[i];
                     var place = new Transform3D(new Basis(Vector3.Up, f.Yaw) * Basis.FromScale(f.Size), f.Base);
                     many.SetInstanceTransform(i, place);
-                    hot.AddChild(HotAirOver(place * OverFlame, heat));
+                    hot.Add(place * OverFlame, heat);
                     many.SetInstanceColor(i, f.Hue);
                     many.SetInstanceCustomData(i, new Color(Mathf.PosMod(f.Base.X * .731f + f.Base.Y * .377f + f.Base.Z * .519f, 1f), 0, 0));
                 }
