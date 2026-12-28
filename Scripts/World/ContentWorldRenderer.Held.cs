@@ -67,6 +67,7 @@ public partial class ContentWorldRenderer
         EmptyHands(actor);
         Hold(gear.At(EquipSlot.MainHand), EqWeaponModels.MainHandBone);
         Hold(gear.At(EquipSlot.OffHand), gear.At(EquipSlot.OffHand)?.Kind == ItemKind.Shield ? EqWeaponModels.ShieldBone : EqWeaponModels.OffHandBone);
+        actor.InHands.AddRange(EqFists.Attach(actor.Model, gear.At));
         FitHands(actor);
         foreach (var part in NearMobTemplate.FindAll<MeshInstance3D>(actor.Model))
         {

@@ -4,6 +4,14 @@
 
 - Open ground no longer shows faint, evenly spaced stripes under the sun or moon. They were the ground's own shadow on itself, in every outdoor zone.
 
+## Unreleased — Epic weapons come alive
+
+- Every class's epic weapon has a volumetric effect of its own, none of it from pictures. The Singing Short Sword drips musical notes, Innoruuk's Curse gives off ghostly skulls, the Nature Walker's Scimitar sheds leaves, and so on.
+- A swing leaves notes, leaves and sparks behind in the air. The weapons light what is around them.
+- Everybody sees them: on you, on the character sheet, and on other players.
+- Other players' torches and burning weapons show their flames, which were missing.
+- See [epic weapons](docs/reference/epic-weapons.md).
+
 ## Unreleased — EverQuest's own size, and higher jumps
 
 - Everybody is 13.6% bigger, players and creatures alike, which is their true size against EverQuest's walls and doors. A human man now stands 2.45 m tall, and the camera sits a little higher.
