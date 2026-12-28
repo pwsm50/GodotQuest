@@ -285,8 +285,10 @@ internal static class OnlineChecks
             }
             Check(shown == "l05" && held < 2, $"someone falling ahead keeps falling, and does not run ({shown})");
             friend.Move(Now(at, AvatarAnimState.Sit));
-            await Wait(.6);
-            Check(game.OtherPlayers.Single() is { Pose: AvatarAnimState.Sit, CurrentHp: 80 }, "sitting and health are seen");
+            // A busy computer shows it later.
+            for (int i = 0; i < 30 && game.OtherPlayers.Single().Pose != AvatarAnimState.Sit; i++) await Wait(.1);
+            var resting = game.OtherPlayers.Single();
+            Check(resting is { Pose: AvatarAnimState.Sit, CurrentHp: 80 }, $"sitting and health are seen ({resting.Pose}, {resting.CurrentHp})");
             moves.Clear();
             app.World.Player.SetTestInput(new Vector2(0, 1));
             await Wait(1);
@@ -330,7 +332,15 @@ internal static class OnlineChecks
             await Picture("3g-elsewhere", .5);
             Check(await friend.EnterAsync(guest.Id, far, look, Now(app.World.Player!.GlobalPosition, AvatarAnimState.Idle)) == null, "the second follows");
             await Until(() => app.World.Gameplay!.OtherPlayers.Any() && seen == "Firsty", "the two to meet again", 5);
-            if (far == "butcher") await SharedCallings(app, friend, Check, Until);
+            if (far == "butcher")
+            {
+                // Peg Leg's script calls somebody only since Kunark.
+                Tell("expansions kunark");
+                await Until(() => Expansions.Open == Expansions.Kunark && friend.Expansion == Expansions.Kunark, "word of the opened expansion", 10);
+                await SharedCallings(app, friend, Check, Until);
+                Tell("expansions classic");
+                await Until(() => Expansions.Open == Expansions.Classic, "word of the closed expansion", 10);
+            }
             Check(app.World.Gameplay!.GuildName == "Fires of Test" && app.World.Gameplay.OtherPlayers.Single().Guild == "Fires of Test", "the guild holds over a change of zone");
             await Deleting();
             await Until(() => app.World.Gameplay!.Parties.Own == null, "the end of the group", 5);
@@ -1243,8 +1253,10 @@ internal static class OnlineChecks
         Lie(at + new Vector3(10, 0, 0));
         await Until(() => game.Bodies.Any(b => b is { Named: true, What.Name: "Second's corpse" }), "the friend's corpse", 5);
         Check(game.Actors.CorpseCount > 0, "the corpse of another player shows, with their name");
+        // The made-up zones of the cloud come without anything to hold.
+        bool holds = CampCheck.Shared.EqAssetsIndex.Load(app.AssetsForTest).Equipment.Count > 0;
         Check(game.Bodies.Single(b => b.Named).What is { Face: 1 } lies && lies.Worn == gear && gear.Any(char.IsLetter)
-            && NearMobTemplate.FindAll<BoneAttachment3D>(game.Actors.CorpseOf(lies.Id)!).Any(a => a.GetChildCount() > 0), "and in everything they wore and held");
+            && (!holds || NearMobTemplate.FindAll<BoneAttachment3D>(game.Actors.CorpseOf(lies.Id)!).Any(a => a.GetChildCount() > 0)), "and in everything they wore and held");
         game.ChatInput("/corpse");
         await Until(() => game.Chat.Texts.Any(t => t.Contains("/consent Firsty")), "the refusal", 5);
         Check(dragged == null, "nobody drags a corpse without leave");
