@@ -50,6 +50,16 @@ internal static class LooksChecks
             Check(gone.Length == 0, $"{codes.Length} models to hold and to lie on the ground exist {string.Join(' ', gone)}");
         }
 
+        var living = game.Content.Npcs.Where(n => n.IsAlive).ToArray();
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        foreach (var npc in living) LootTables.InHands(world.ZoneCode, npc);
+        double hands = clock.Elapsed.TotalMilliseconds;
+        clock.Restart();
+        game.CaptureWorld("check");
+        double save = clock.Elapsed.TotalMilliseconds;
+        GD.Print($"LOOKS {living.Length} creatures: {hands:0.00} ms to look into all hands, {save:0.00} ms to note the zone for a save");
+        Check(hands < 5 + .05 * living.Length, "looking into hands is quick");
+
         int made = 0;
         SpawnedNpc Place(CreatureType type, float along, float back = 0)
         {
