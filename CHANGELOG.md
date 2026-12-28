@@ -5,6 +5,11 @@
 - Escape, Controls has a Turn Radius slider from 1 (almost spinning on the spot) to 100 (a huge circle). It starts at 11, a quarter of the old circle, so the turn keys turn four times as fast as before. 31 is the old turning.
 - See [keys and views](docs/reference/controls.md#turn-radius).
 
+## Unreleased — Armor on every body
+
+- Bodies that the game had saved before December 21, 2026, at 21:21 Eastern, such as the human male, did not show armor. The game makes them anew when it first needs them.
+- Summoning test players without ground nearby no longer uses up their places on a server.
+
 ## Unreleased — Pets with bodies and orders
 
 - Pets walk beside you, run to their foe, are struck and die. Creatures go for the pet or for you, whichever they hate more.
