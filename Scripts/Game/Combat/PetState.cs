@@ -89,12 +89,10 @@ public sealed class PetState
 
     // ------------------------------------------------------------------------------------------------ what it carries
 
-    /// <summary>What its owner gave it. It is lost with the pet.</summary>
-    public List<string> Items { get; set; } = new();
-    private IEnumerable<ItemDef> Worn => Items.Select(ItemDatabase.Get).OfType<ItemDef>();
-    internal ItemDef? InHand(bool off) => Worn.Where(Wields).Skip(off ? 1 : 0).FirstOrDefault();
-    /// <summary>Whether this goes into its hands, the first such item into the main one and the next into the other.</summary>
-    internal static bool Wields(ItemDef item) => item.IsWeapon && item.WeaponSkill is not ("Archery" or "Throwing");
+    private List<string> _items = new();
+    /// <summary>What its owner gave it. It is lost with the pet, but a charmed creature keeps it when the charm ends.</summary>
+    public List<string> Items { get => Creature?.Gifts ?? _items; set => _items = value; }
+    internal ItemDef? InHand(bool off) => Creature != null ? Creature.InHand(off) : CarriedGear.InHand(Items, off);
 
     // ------------------------------------------------------------------------------------------------ how it fights
 
@@ -105,15 +103,12 @@ public sealed class PetState
     internal float SnarePercent => Math.Clamp(On.Where(e => e.IsSnare).Select(e => e.SlowPct).DefaultIfEmpty().Max(), 0f, 85f);
     private float SlowPercent => Math.Clamp(On.Where(e => !e.OnlySlowsFeet).Select(e => e.SlowPct).DefaultIfEmpty().Max(), 0f, 85f);
     /// <summary>The best haste of its spells and the best of what it wears.</summary>
-    internal float HastePct => On.Select(e => e.HastePct).DefaultIfEmpty().Max() + Worn.Select(i => (float)i.HastePct).DefaultIfEmpty().Max();
+    internal float HastePct => On.Select(e => e.HastePct).DefaultIfEmpty().Max() + CarriedGear.Haste(Items);
     internal float SwingSpeed => (1f + HastePct / 100f) * (1f - SlowPercent / 100f);
     internal int Strength => On.Sum(e => e.StatModifiers.GetValueOrDefault(StatId.Strength));
-    internal int Armor => 10 + Level * 3 + On.Sum(e => e.AcModifier) + Worn.Sum(i => i.Ac);
+    internal int Armor => 10 + Level * 3 + On.Sum(e => e.AcModifier) + CarriedGear.Sum(Items, "AC");
 
-    // Weapons add twice their damage at most. Below level 10 a pet cannot make use of the better ones.
-    private const int WeakestLevels = 10, WeakestMost = 21;
-    internal int HighestBlow(bool off)
-        => InHand(off) is { WeaponDamage: > 0 } weapon ? Math.Max(DamageMax, Level < WeakestLevels ? Math.Min(WeakestMost, weapon.WeaponDamage * 2) : weapon.WeaponDamage * 2) : DamageMax;
+    internal int HighestBlow(bool off) => CarriedGear.HighestBlow(InHand(off), Level, DamageMax);
 
     // Everything below lasts only as long as a fight.
     internal float TickIn = CombatEngine.EffectTickSeconds, NoiseIn, StrikeIn, TauntIn, ClassAttackIn, SpellIn = 2f, CastLeft, Uncharmed;

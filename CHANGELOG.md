@@ -7,6 +7,12 @@
 - The lamps, torches and braziers missing from Luclin and the Planes of Power can now be prepared, with their flames. They appear once those zones have been extracted again.
 - See [fire and light](docs/reference/fire.md#carried-light).
 
+## Unreleased — Weapons for charmed creatures
+
+- A charmed creature takes weapons and other items, like any pet. It keeps them when the charm breaks, and leaves them on its corpse. If it dies while charmed, they are gone.
+- Server and players have to update together.
+- See [pets](docs/reference/pets.md#charm).
+
 ## Unreleased — Beastlords fight as beastlords
 
 - The 30 beastlords among the creatures and guild masters no longer fight as shamans. They punch with both fists, kick, block and riposte, and cast beastlord spells.

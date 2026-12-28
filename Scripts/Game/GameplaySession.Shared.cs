@@ -96,6 +96,7 @@ public partial class GameplaySession
             return;
         }
         if (kind == Msg.Stolen) { HearTheft(r); return; }
+        if (kind == Msg.PetGift) { HearGift(r); return; }
         if (kind == Msg.Dropped) { HearDropped(r); return; }
         if (kind == Msg.Things) { ReceiveThings(r); return; }
         if (kind == Msg.ThingGone) { LoseThing(r.ReadInt32()); return; }

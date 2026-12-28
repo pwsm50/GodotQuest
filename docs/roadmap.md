@@ -60,7 +60,6 @@ Do not "fix" these.
 
 | Gap | State | Size | From | Depends on |
 | --- | --- | --- | --- | --- |
-| **Weapons for charmed creatures.** They keep what they have. | missing | S | Classic | None |
 | **Spells of others landing, online.** Other players show their casting effects, but not the effect where most of their spells land. A creature that somebody charmed shows no casting effects to others. | partial | S | Classic | None |
 | **Buff limit.** Any number can be active. EverQuest allowed 15. | in progress | S | Classic | Paul: 15 |
 | **Rain spells of creatures** hit once instead of three times. Those of players fall in waves. | partial | S | Classic | None |
@@ -116,7 +115,7 @@ Nothing left to build. [Ladders](reference/ladders.md), ships, falls, drowning a
 | **Target keys.** Nothing targets a group member (F2 to F6), the nearest person or the last target. | missing | S | Classic | None |
 | **Chat.** Own chat channels, item links, a sound for tells and `/hidecorpses` are missing. | missing | S | Classic on | None |
 | **First steps.** Only `/help` explains the game. There is no help window and no random name button. | missing | S | Classic | None |
-| **Marks over names** for guild, away and looking for a group. Comes with the everyday commands. | missing | S | Classic on | Everyday commands |
+| **Marks over names** for guild, away and looking for a group. | missing | S | Classic on | None |
 
 ## 8. Online play
 

@@ -36,7 +36,8 @@ internal enum Msg : byte
     // Duels.
     DuelAsk = 150, DuelOffer, DuelAnswer, DuelBegun, DuelBlow, DuelState, DuelYield, DuelEnd,
     // The pets of a player, both ways.
-    Pet = 160, PetMoves,
+    // The gift is for a creature that somebody holds by a charm.
+    Pet = 160, PetMoves, PetGift,
     // Test players of a player.
     BotAsk = 170, BotGrant, BotCome, BotMoves, BotAct, BotClear,
     // The stalls of player traders in the Bazaar.
@@ -52,7 +53,7 @@ internal enum Msg : byte
 internal static class Wire
 {
     /// <summary>Raise this whenever a message changes. Game and server have to agree on it.</summary>
-    internal const int Protocol = 40;
+    internal const int Protocol = 41;
     internal const int DefaultPort = 27960;
     internal const uint Magic = 0x43435145;
     /// <summary>The certificate carries this name, whatever the address of the server.</summary>

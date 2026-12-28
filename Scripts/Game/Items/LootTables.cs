@@ -105,12 +105,13 @@ internal static class LootTables
     /// <summary>What a creature carries, without what thieves have taken.</summary>
     internal static LootRoll Left(string zone, SpawnedNpc npc)
     {
-        if (npc.LootSeed == SpawnedNpc.NoLoot) return new(0, []);
+        var gifts = npc.Gifts.Select(g => new InventoryItem { Id = g, Count = 1 });
+        if (npc.LootSeed == SpawnedNpc.NoLoot) return new(0, gifts.ToList());
         var (copper, drops) = Roll(npc.Def.HomeZone ?? zone, npc.Def, new Random(npc.LootSeed));
         var (stolen, items) = npc.Stolen;
         foreach (string item in items)
             if (drops.Find(d => d.Id == item) is { } gone && --gone.Count <= 0) drops.Remove(gone);
-        return new(Math.Max(0, copper - stolen), drops);
+        return new(Math.Max(0, copper - stolen), [.. drops, .. gifts]);
     }
 
     /// <summary>
@@ -126,9 +127,9 @@ internal static class LootTables
         string main = "", off = "";
         bool shadow = Shadowman.Is(npc.Def), both = false;
         var drops = npc.LootSeed == SpawnedNpc.NoLoot ? [] : Roll(zone, npc.Def, new Random(npc.LootSeed)).Drops;
-        foreach (InventoryItem drop in drops.OrderByDescending(d => ItemDatabase.Get(d.Id)?.WeaponDamage > 0))
+        foreach (string drop in npc.Gifts.Concat(drops.Select(d => d.Id)).OrderByDescending(d => ItemDatabase.Get(d)?.WeaponDamage > 0))
         {
-            if (ItemDatabase.Get(drop.Id) is not { WeaponVisual: { } look } item || look.EqModelCode is "" or DroppedItems.NoModel) continue;
+            if (ItemDatabase.Get(drop) is not { WeaponVisual: { } look } item || look.EqModelCode is "" or DroppedItems.NoModel) continue;
             // Only shadowed men show odds and ends. Others keep them in their pockets.
             if (!shadow && item.WeaponDamage <= 0 && item.Kind != ItemKind.Shield) continue;
             if (main == "" && item.Slots.Contains(EquipSlot.MainHand))

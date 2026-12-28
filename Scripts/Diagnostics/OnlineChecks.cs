@@ -1561,9 +1561,26 @@ internal static class OnlineChecks
         var home = app.World!.Player!.GlobalPosition;
         await Until(() => new Vector3(third.WorldX, third.WorldY, third.WorldZ).DistanceTo(home) < 6f, "it to follow", 15);
         Check(moves > 0, "it follows its new master");
+        // The server keeps what it is given, and everybody sees it.
+        var gift = ItemDatabase.All.First(i => i.InWorld && !i.IsNoDrop && !i.IsTwoHanded && CarriedGear.Wields(i));
+        var told = new List<(ushort Number, ushort By, string Item)>();
+        friend.Shared += (kind, r) => { if (kind == Msg.PetGift) told.Add((r.ReadUInt16(), r.ReadUInt16(), r.ReadShort(100))); };
+        bool Has() => game.Character.Inventory.AllIds().Contains(gift.Id);
+        game.Character.Inventory.Grant(gift.Id);
+        game.Sheet.Open();
+        await Wait(.1);
+        game.Sheet.CellForTest(Array.FindIndex(game.Character.Inventory.Root.Slots, x => x?.Id == gift.Id)).EmitSignal(BaseButton.SignalName.Pressed);
+        Check(game.GiveToPet(third), "the player offers it a weapon");
+        await Until(() => third.Gifts.Contains(gift.Id), "the server to hand it over", 5);
+        await Until(() => told.Count > 0, "the friend to hear of it", 5);
+        Check(!Has() && told[0] == (third.Number, app.Online!.Id, gift.Id) && game.Combat.Pet!.InHand(false) == gift, $"it has {gift.Name}, and everybody knows");
+        game.Sheet.Close();
         game.ChatInput("/pet get lost");
         await Until(() => !slave.IsCharmed && vitals.GetValueOrDefault(third.Number).Holder == app.Online!.Id, "it to turn on the player", 5);
         Check(true, "and turns on them when it is let go");
+        app.Online!.Tell(Msg.PetGift, w => { w.Write(third.Number); w.Write(gift.Id); });
+        await Until(Has, "a gift that came too late to come back", 5);
+        Check(third.Gifts.Count == 1 && LootTables.Left(app.World!.ZoneCode, third).Drops.Any(d => d.Id == gift.Id), "a gift after the charm comes back, and the first one waits for whoever kills it");
         Ask(Msg.Hit, third, w => { w.Write(100000); w.Write(true); w.Write(false); });
         await Until(() => !third.IsAlive, "the end of it", 5);
         game.Character.SetAllAbilities(false);

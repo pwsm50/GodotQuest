@@ -974,6 +974,7 @@ public partial class GameplaySession : Node
                 Y = npc.WorldY,
                 Z = npc.WorldZ,
                 Yaw = npc.Yaw,
+                Gifts = npc.Gifts,
             };
             SetMobClass(mob, npc.Def);
             _combatMobs[npc.Def.Id] = mob;

@@ -68,6 +68,8 @@ internal sealed class WorldSave
         public int? Stamina { get; set; }
         /// <summary>What it carries, so that it holds the same after loading. Missing in older saves and for empty hands.</summary>
         public int? LootSeed { get; set; }
+        /// <summary>What players gave it. Null for nothing.</summary>
+        public string[]? Gifts { get; set; }
         public float EffectTimer { get; set; }
         public ActiveEffect[]? Effects { get; set; }
     }
@@ -166,6 +168,7 @@ public partial class GameplaySession
                 Protected = mob?.DebugUnkillable == true,
                 Mana = mob?.Mana < mob?.MaxMana ? mob?.Mana : null, Stamina = mob?.Stamina < mob?.MaxStamina ? mob?.Stamina : null,
                 LootSeed = npc.IsAlive && LootTables.InHands(_world.ZoneCode, npc) != null ? npc.LootSeed : null,
+                Gifts = npc.IsAlive && npc.Gifts.Count > 0 ? [.. npc.Gifts] : null,
                 AttackTimer = mob?.AttackTimer ?? 0, EffectTimer = mob?.EffectTickAccum ?? 0,
                 Effects = mob?.Effects.Count > 0 ? mob.Effects.Select(e=>e.Clone()).ToArray() : null
             };
@@ -230,6 +233,7 @@ public partial class GameplaySession
             }
             Content.RestoreOccupant(npc, state.OccupantType, state.Level);
             npc.LootSeed = state.LootSeed ?? npc.LootSeed;
+            if (!state.Dead) npc.Gifts.AddRange(state.Gifts ?? []);
             npc.OffsetX = state.X;
             npc.OffsetZ = state.Z;
             npc.WorldX = Content.OriginX + state.X;
