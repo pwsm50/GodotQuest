@@ -97,7 +97,7 @@
 ## Unreleased — Pets with bodies and orders
 
 - Pets walk beside you, run to their foe, are struck and die. Creatures go for the pet or for you, whichever they hate more.
-- A pet window with a button for every order, and `/pet` in chat and macros.
+- A pet window with a button for every order, and `/pet` in chat and macros. The buttons can be dragged to a hotbar.
 - New spells: Summon Companion, Tiny Companion, Valiant Companion, Sight Graft, Voice Graft, Rage of Zomm and Dyzil's Deafening Decoy.
 - Servants such as the swords of Call of Xuzl, and the familiars of wizards, have bodies.
 - You cannot have more than one pet at a time. Send the old one away first.
