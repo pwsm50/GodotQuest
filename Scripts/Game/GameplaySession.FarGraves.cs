@@ -120,7 +120,7 @@ public partial class GameplaySession
     private bool DragOther()
     {
         if (Online == null || OthersCorpse(DragReachMeters) is not { } corpse) return false;
-        Online.Tell(Msg.DragGrave, w => w.Write(corpse.Id));
+        Online.Tell(Msg.DragGrave, w => { w.Write(corpse.Id); w.Write(false); });
         return true;
     }
 

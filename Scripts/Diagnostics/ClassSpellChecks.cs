@@ -37,6 +37,11 @@ internal static class ClassSpellChecks
         LesserEffects();
         Everything();
         Expansions.Set(before);
+        var rain = Enumerable.Range(1000, 20).SelectMany(c => Weather.Of("qeynos", c)).First(s => s.To - s.From > 200);
+        double middle = (rain.From + rain.To) / 2;
+        bool wet = Weather.At("qeynos", middle).Strength > 0;
+        Weather.End("qeynos", middle);
+        Check(wet && Weather.At("qeynos", middle + 10).Strength == 0 && Weather.At("qeynos", middle - 10).Strength > 0, "Wake of Karana ends the rain and nothing before it");
         GD.Print($"SPELLS rules: {_failures} failures");
         return _failures == 0;
     }
@@ -253,6 +258,8 @@ internal static class ClassSpellChecks
             caster.SpendMana(caster.Mana / 2);
             engine.PlayerShadowStepped += () => marked = true;
             engine.CorpseSought += () => marked = true;
+            engine.WorldTouched += _ => marked = true;
+            if (CombatEngine.NeedsSomebodyElse(ability)) (engine.AllyTarget = Engine(MobClassChecks.Player(ClassId.Cleric, 50))).WorldTouched += _ => marked = true;
             engine.ItemSummoned += _ => marked = true;
             engine.CombatText += (_, _, _) => marked = true;
             engine.Message += text => marked |= text.Contains("returns to where") || text.Contains("feigns") || text.Contains("forgets") || text.Contains("resisted") || text.Contains("answers your call");

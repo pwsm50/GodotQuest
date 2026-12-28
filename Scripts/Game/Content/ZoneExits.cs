@@ -23,7 +23,7 @@ internal sealed record Portal(string Name, string Zone, float[] At, float Reach,
 /// </summary>
 internal static class ZoneExits
 {
-    private sealed record ZoneRow(string Name, int Era, Dictionary<int, ZoneExit>? Lines);
+    private sealed record ZoneRow(string Name, int Era, Dictionary<int, ZoneExit>? Lines, float[]? Safe);
     internal sealed record TravelSpell(string Name, string Class, int Level, float Mana, float Cast, float Recast, bool Group, ZoneExit? At, int Era = 0);
     private sealed record Table(Dictionary<string, ZoneRow> Zones, List<Ferry> Boats, List<Portal> Portals, List<TravelSpell> Spells);
 
@@ -41,6 +41,10 @@ internal static class ZoneExits
     internal static string NameOf(string zone) => Data.Value.Zones.TryGetValue(zone, out var row) ? row.Name : zone;
     internal static IReadOnlyDictionary<int, ZoneExit> Of(string zone)
         => Data.Value.Zones.TryGetValue(zone, out var row) && row.Lines != null ? row.Lines : new Dictionary<int, ZoneExit>();
+
+    /// <summary>Where Evacuate and Succor lead to in a zone.</summary>
+    internal static SpellDestination? SafePoint(string zone)
+        => Data.Value.Zones.TryGetValue(zone, out var row) && row.Safe is [var x, var y, var z] ? new(zone, x, y, z, 0f) : null;
 
     /// <summary>What the host has not unlocked stays closed, but someone already in such a zone can move around in its era.</summary>
     internal static bool IsOpen(string from, string to) => Era(to) <= Math.Max(Expansions.Open, Era(from));

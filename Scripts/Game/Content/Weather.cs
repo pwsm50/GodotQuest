@@ -41,6 +41,19 @@ internal static class Weather
         Forced.TryRemove(zone, out _);
     }
 
+    /// <summary>When a spell last ended the rain of a zone.</summary>
+    private static readonly ConcurrentDictionary<string, double> Ended = new();
+
+    /// <summary>Ends what falls there now. Whatever comes later is not changed.</summary>
+    internal static void End(string zone, double minutes)
+    {
+        if (Forced.ContainsKey(zone)) Release(zone);
+        Ended[zone] = minutes;
+    }
+
+    private static Spell Cut(string zone, Spell spell)
+        => Ended.TryGetValue(zone, out double end) && end >= spell.From && end < spell.To ? spell with { To = Math.Min(spell.To, end + FadeMinutes) } : spell;
+
     internal static bool IsForced(string zone) => Forced.ContainsKey(zone);
 
     internal static WeatherNow At(string zone) => At(zone, GameClock.Exact);
@@ -49,7 +62,7 @@ internal static class Weather
     {
         if (Forced.TryGetValue(zone, out var set)) return Now(set, minutes);
         long cycle = (long)Math.Floor(minutes / Cycle);
-        foreach (var spell in Of(zone, cycle)) if (minutes >= spell.From && minutes < spell.To) return Now(spell, minutes);
+        foreach (var spell in Of(zone, cycle).Select(s => Cut(zone, s))) if (minutes >= spell.From && minutes < spell.To) return Now(spell, minutes);
         return default;
     }
 
@@ -69,7 +82,7 @@ internal static class Weather
         double wet = 0, at = minutes - DryMinutes * 10;
         long cycle = (long)Math.Floor(minutes / Cycle);
         // What fell the week before may still lie there.
-        foreach (var spell in Of(zone, cycle - 1).Concat(Of(zone, cycle)))
+        foreach (var spell in Of(zone, cycle - 1).Concat(Of(zone, cycle)).Select(s => Cut(zone, s)))
         {
             if (spell.From >= minutes) break;
             wet = Soak(Math.Max(0, wet - Math.Max(0, spell.From - at) / DryMinutes), spell, spell.From, Math.Min(spell.To, minutes));

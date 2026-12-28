@@ -176,6 +176,7 @@ public partial class GameplaySession
         };
         engine.AllyReached+=ShowAlly;
         engine.AbilityCast+=ability=>{ if(Notable(bot,null)) Nearby(actor,ChatKind.Combat,$"{actor.Name} {(ability.IsSong?"sings":ability.IsSpell?"casts":"uses")} {ability.Name}."); };
+        engine.WorldTouched+=touch=>TouchWorld(bot,touch);
         engine.RaidShout+=ShowRaidShout;
         engine.PlayerSummoned+=mob=>Place(actor,new Vector3(mob.X,mob.Y,mob.Z));
         engine.PlayerThrown+=(mob,outward,_)=>{

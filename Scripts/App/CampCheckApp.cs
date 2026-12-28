@@ -355,7 +355,17 @@ public abstract partial class CampCheckApp : Node3D
                 catch (Exception e) { GD.Print("MOBCLASS failed "+e); Leave(1); }
                 return;
             }
-            if (OS.GetEnvironment("CAMP_CHECK_SPELLS_ONLY") != "")
+            string spells = OS.GetEnvironment("CAMP_CHECK_SPELLS_ONLY");
+            if (spells != "" && spells != "1")
+            {
+                await StartWorldAsync(opts,false,DeathChecks.Cleric(),spells,null,"Spell checks");
+                if (_session?.Gameplay is not {} spellGame) { Leave(1); return; }
+                await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
+                try { Leave(await WorldSpellChecks.RunZone(spellGame,_session,name=>DisplayServer.GetName()=="headless" ? Task.CompletedTask : CaptureAsync("spells-"+name)) ? 0 : 1); }
+                catch (Exception e) { GD.Print("SPELLS failed "+e); Leave(1); }
+                return;
+            }
+            if (spells != "")
             {
                 try { Leave(ClassSpellChecks.RunRules() ? 0 : 1); }
                 catch (Exception e) { GD.Print("SPELLS failed "+e); Leave(1); }
