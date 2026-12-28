@@ -147,6 +147,9 @@ public partial class GameplaySession
         pet.Hp = look.Health;
     }
 
+    /// <summary>The name and place of a character's pet, for what is said through it.</summary>
+    internal static (string Name, Vector3 At)? VoiceOf(Fighter fighter) => fighter.Engine.Pet is { IsAlive: true } pet ? (pet.Name, new Vector3(pet.X, pet.Y, pet.Z)) : null;
+
     internal void MoveFighterPet(Fighter fighter, PetMove move)
     {
         if (fighter.Engine.Pet is not { } pet) return;
@@ -243,9 +246,12 @@ public partial class GameplaySession
     internal void ServeCast(SpawnedNpc npc, CombatMob mob, int number, CastPhase phase)
     {
         if (MobClassDatabase.Spell(number) is not { } spell) return;
+        bool gates = phase == CastPhase.Done && mob.Casting == spell && spell.Has(CombatEngine.GateEffect);
         mob.Casting = phase == CastPhase.Begun ? spell : null;
         mob.CastRemaining = spell.CastSeconds;
         if (phase == CastPhase.Begun) Act(npc.Id, AvatarAnimState.Cast);
+        if (phase == CastPhase.Begun && !spell.IsBeneficial && !spell.IsSelfOnly) Combat.Reveal(mob);
+        if (gates) GateHome(mob);
     }
 
     internal void ServePet(CombatMob owner, string type)

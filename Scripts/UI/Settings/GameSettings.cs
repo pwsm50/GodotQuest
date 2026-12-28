@@ -51,6 +51,13 @@ public sealed class GameSettings
     public MarkerStyle Ring { get; } = new(6);
     public MarkerStyle Outline { get; } = new(3);
     public bool RecenterOnForward { get; set; }
+    private int _turnRadius = CampCheck.Player.PlayerController.DefaultTurnRadius;
+    /// <summary>How wide a circle the turn keys make while running, see <see cref="CampCheck.Player.PlayerController.TurnRadiusMeters"/>.</summary>
+    public int TurnRadius
+    {
+        get => _turnRadius;
+        set => _turnRadius = Math.Clamp(value, CampCheck.Player.PlayerController.MinTurnRadius, CampCheck.Player.PlayerController.MaxTurnRadius);
+    }
     /// <summary>The view the player used last.</summary>
     public bool FirstPerson { get; set; }
 
@@ -190,6 +197,7 @@ public sealed class GameSettings
             Outline.Load(config,"target_outline");
             KeyBindings.Load(config);
             FirstPerson = config.GetValue(Section, "first_person", false).AsBool();
+            TurnRadius = config.GetValue(Section, "turn_radius", CampCheck.Player.PlayerController.DefaultTurnRadius).AsInt32();
             RecenterOnForward = config.GetValue(Section, "recenter_on_forward", false).AsBool();
             AnimationSpeedScale = (float)config.GetValue(Section, "animation_speed_scale", DefaultAnimationSpeedScale).AsDouble();
         }
@@ -221,6 +229,7 @@ public sealed class GameSettings
             Outline.Save(config,"target_outline");
             KeyBindings.Save(config);
             config.SetValue(Section, "first_person", FirstPerson);
+            config.SetValue(Section, "turn_radius", TurnRadius);
             config.SetValue(Section, "recenter_on_forward", RecenterOnForward);
             config.SetValue(Section, "animation_speed_scale", AnimationSpeedScale);
             Error err = config.Save(ConfigPath);

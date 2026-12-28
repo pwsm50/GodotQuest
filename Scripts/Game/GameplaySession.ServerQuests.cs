@@ -279,6 +279,7 @@ public partial class GameplaySession
         public override void AddExperience(int xp) => Do(Deed.Experience, w => w.Write(xp));
         public override void AddExperiencePercent(int percent, int level) => Do(Deed.ExperiencePercent, w => { w.Write(percent); w.Write(level); });
         public override void HurtPlayer(int damage) => Do(Deed.Hurt, w => w.Write(damage));
+        public override void FollowDiscord(bool follows) => Do(Deed.FollowDiscord, w => w.Write(follows));
         public override void SetPlayerHp(int hp) => Do(Deed.SetHp, w => w.Write(hp));
         public override void CastOnPlayer(int spell) => Do(Deed.Spell, w => w.Write(spell));
         public override void Move(int zone, EqPlace to)

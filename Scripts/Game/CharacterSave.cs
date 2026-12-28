@@ -18,6 +18,8 @@ public sealed class HotbarSave
     public HotbarView View {get;set;}
     public bool Locked {get;set;}
     public string[] Slots {get;set;}=new string[12];
+    /// <summary>Position, columns and icon size for each shape of screen. The ones above are from before there were several.</summary>
+    public List<ScreenPlace>? Places {get;set;}
 }
 
 public sealed class CharacterSave
@@ -132,6 +134,8 @@ public sealed class CharacterSave
     /// <summary>Names of other players. Missing in older saves.</summary>
     public string[]? Friends { get; set; }
     public string[]? Ignored { get; set; }
+    /// <summary>Whether they follow Discord. Missing in older saves.</summary>
+    public bool FollowsDiscord { get; set; }
     /// <summary>A pet that was sent away for a while. Missing in older saves.</summary>
     public PetState? Suspended { get; set; }
 
@@ -180,6 +184,7 @@ public sealed class CharacterSave
         Alternate = c.Alternate.Snapshot();
         Suspended = game.Combat.SuspendedPet;
         (Friends, Ignored) = (game.Social.Friends.ToArray(), game.Social.Ignored.ToArray());
+        FollowsDiscord = c.FollowsDiscord;
         Pack = c.Inventory;
         Bag = Pack.AllIds().ToArray();
         Bank = c.Vault.Stamped();
@@ -219,6 +224,7 @@ public sealed class CharacterSave
         g.Factions.Restore(Factions);
         g.RestoreQuests(QuestRecord);
         g.Social.Restore(Friends, Ignored);
+        g.Character.FollowsDiscord = FollowsDiscord;
         g.Combat.AddCoins(Copper);
         g.Combat.AddCoins(g.Character.Inventory.ReturnOffer());
         g.Combat.AddCoins(g.Character.Inventory.ReturnPledge());

@@ -7,7 +7,7 @@ namespace CampCheck.Game.Combat;
 
 public sealed partial class CombatMob
 {
-    /// <summary>Another player in a duel. Their own game owns their health and effects, and works out what blows do to them.</summary>
+    /// <summary>Another player, in a duel or a rival. Their own game owns their health and effects, and works out what blows do to them.</summary>
     internal bool IsDuelist { get; init; }
 }
 
@@ -26,11 +26,11 @@ public sealed partial class CombatEngine
     /// <summary>The player would have fallen.</summary>
     internal event Action? DuelLost;
 
-    internal static CombatMob MakeFoe(int id, string actor, CharacterState person) => new()
+    internal static CombatMob MakeFoe(int id, string actor, CharacterState person, bool rival = false) => new()
     {
         Id = id, DefId = actor, Name = person.Name, Level = person.Level, Hp = person.MaxHp, MaxHp = person.MaxHp, Ac = MobMitigation(person.Level),
         // Only a riposte uses these, because the foe's own game rolls their blows.
-        DamageMin = 1, DamageMax = 2 + person.Level, BodyRadius = 1f, IsAttackable = true, IsRemote = true, IsDuelist = true,
+        DamageMin = 1, DamageMax = 2 + person.Level, BodyRadius = 1f, IsAttackable = true, IsRemote = true, IsDuelist = true, IsRival = rival,
         Profile = new MobProfile { Name = person.Name, Level = person.Level, Class = person.Class, Specials = DuelRules },
     };
 
@@ -59,39 +59,17 @@ public sealed partial class CombatEngine
     internal static void Learn(CombatMob foe, int hp, int maxHp, int armor, int[] resists)
     {
         foe.MaxHp = Math.Max(1, maxHp);
-        foe.Hp = Math.Clamp(hp, 1, foe.MaxHp);
+        foe.Hp = Math.Clamp(hp, foe.IsRival ? 0 : 1, foe.MaxHp);
         foe.Ac = Math.Max(1, armor);
         foe.Profile = foe.Profile with { Resists = Resistible.Zip(resists).ToDictionary(r => r.First, r => r.Second) };
     }
 
     internal const int Resists = 5;
 
-    internal void StruckByFoe(int amount, bool melee)
-    {
-        if (Foe is { } foe) DamagePlayerSide(foe, amount, melee, magic: !melee);
-    }
-
-    internal void EnchantedByFoe(ActiveEffect effect)
-    {
-        if (Foe is not { } foe || !_player.IsAlive || _player.IsInvulnerable) return;
-        effect.Source = DuelSource;
-        effect.IsCharm = false;
-        if (!_player.AddEffect(effect)) return;
-        Message?.Invoke($"{foe.Name}'s {effect.Name} takes hold of you.");
-        if (_player.IsHelpless) { StopAutoAttack(); InterruptCast("Your spell is interrupted."); }
-    }
-
-    internal void DispelledByFoe(string id)
-    {
-        if (Foe == null || _player.ActiveEffects.FirstOrDefault(e => e.Id == id && e.Id != Experience.ExhaustionEffect && !e.IsWorn && !e.IsPermanent) is not { } effect) return;
-        _player.RemoveEffect(id);
-        Message?.Invoke($"{effect.Name} fades.");
-    }
-
     /// <summary>What is left of a blow that would kill the player in a duel.</summary>
     private int Spare(CombatMob mob, int damage)
     {
-        if (!mob.IsDuelist || damage < _player.Hp) return damage;
+        if (!mob.IsDuelist || mob.IsRival || damage < _player.Hp) return damage;
         LoseDuel();
         return _player.Hp - 1;
     }

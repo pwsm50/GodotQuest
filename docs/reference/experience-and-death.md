@@ -27,7 +27,7 @@ A character alone needs about 38 kills of their own level for level 20 in an out
 ## Dying
 
 1. Everything worn, carried and all coin stays on a corpse where you fell. If you died in lava, it lies where you last stood safely.
-2. You owe experience: 10% of the level. While you owe, half of what you earn pays the debt, so the next 10% takes twice as long. The character sheet shows it.
+2. You owe experience: 10% of the level. While you owe, half of what you earn pays the debt, so the next 10% takes twice as long. The experience bar shows it in red.
 3. You wake at your bind point, or at your start place if you never bound.
 
 Click your corpse from within 7 m to take everything back. `/corpse` drags a corpse within 30 m to you, and otherwise tells how far away it is and in which direction or zone. Locate Corpse (necromancer 1, shadow knight 9) tells the same.
@@ -61,3 +61,11 @@ Click your corpse from within 7 m to take everything back. `/corpse` drags a cor
 ## Checks
 
 `CAMP_CHECK_DEATH_ONLY=1` checks the rules, a zone code such as `gfaydark` also dies, loots, binds and gets raised there. Use it with `--self-test`. `CAMP_CHECK_BOTS_ONLY=player` covers shared experience.
+
+## The experience bar
+
+`UI/ExperienceWindow.cs` is a window of its own on the HUD. It moves by dragging and takes any size from 100 by 15 up, the width and the height each on their own. Nothing in it is scaled: the texts follow the height, and drop out from the middle outwards when the bar gets short. The percentage stays longest.
+
+It only reads the player's own `CharacterState`, which each player's game owns, so it is the same alone and on a server.
+
+`CAMP_CHECK_EXPERIENCE_ONLY=1` with `--self-test` drags and stretches it with real pointer events. With a display it also takes pictures. `CAMP_CHECK_ONLINE_ONLY=experience` does the same on a server.

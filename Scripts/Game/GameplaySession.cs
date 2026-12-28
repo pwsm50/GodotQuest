@@ -465,6 +465,7 @@ public partial class GameplaySession : Node
             Sheet.UpdateBag();
             WorldChanged?.Invoke();
         };
+        WireShops();
         Vendor.ItemSold += () =>
         {
             Sheet.UpdateBag();
@@ -621,13 +622,9 @@ public partial class GameplaySession : Node
         if (npc.Def.IsBanker && !npc.Def.IsMerchant) { OpenBank(npc); return; }
         if (RefusesTrade(npc)) return;
         string cls = npc.Def.SellsSpells ?? "";
-        var stock = MerchantStock.For(DataZone(npc.Def), npc.Def);
-        // Some goods are only for those who earned their welcome. An Alliance spell or a worn item does not count.
-        if (npc.Def.Creature != null && FactionTable.KeptBack(npc.Def.NpcTypeId) is { } kept && Factions.OwnValue(FactionTable.Primary(npc.Def.FactionGroup)) < FactionTable.Mark)
-        {
-            var held = kept.Select(DroppedItems.FindId).ToHashSet(StringComparer.OrdinalIgnoreCase);
-            if (stock.RemoveAll(o => held.Contains(o.Item.Id)) > 0 && stock.Count == 0) ShowMessage($"{npc.Name} has nothing to sell to you.");
-        }
+        if (Vendor.IsOpen) Vendor.Close();
+        EnterShop(npc);
+        var stock = GoodsOf(npc);
         Vendor.PayCoins = Combat.TrySpendCoins;
         Vendor.OpenShop(cls, npc.Name, stock, MerchantStock.Greed(DataZone(npc.Def), npc.Def), Factions.Con(npc));
         if (Vendor.Items.Count == 0 && stock.Count == 0 && SpellVendorUI.ClassHasVendorScrolls(cls))
@@ -638,7 +635,7 @@ public partial class GameplaySession : Node
 
     internal void SelectTarget(SpawnedNpc? npc, bool self = false)
     {
-        if (npc != null && !npc.IsAlive) npc = null;
+        if (npc != null && (!npc.IsAlive || npc.Unseen)) npc = null;
         if (ReferenceEquals(Target, npc) && TargetingSelf == self)
         {
             UpdateTargetFrame();
@@ -673,7 +670,7 @@ public partial class GameplaySession : Node
         var candidates = new List<TargetCandidate>(Content.Npcs.Count);
         foreach (SpawnedNpc npc in Content.Npcs)
         {
-            if (!npc.IsAlive) continue;
+            if (!npc.IsAlive || npc.Unseen) continue;
             if (!_npcToCandidateId.TryGetValue(npc.Def.Id, out int id)) continue;
             bool inCombat = npc.Def.IsAttackable && _combatMobs.TryGetValue(npc.Def.Id, out CombatMob? cm) && cm.Aggroed;
             candidates.Add(new TargetCandidate
@@ -1281,7 +1278,9 @@ public partial class GameplaySession : Node
             if (npc.IsAlive && mob.IsAlive) npc.CurrentHp = mob.Hp;
             if (npc.IsRemote) TickRemote(npc, mob, step);
             else TickPursuit(npc, mob, step);
+            NoteBearings(npc, mob);
         }
+        MendTownspeople(step);
     }
 
     // Melody leaves a short gap between songs; the hands keep playing through it.
@@ -1362,6 +1361,7 @@ public partial class GameplaySession : Node
             npc.CurrentHp = mob.Hp;
             Combat.AddMob(mob);
         }
+        foreach (var rival in _rivals.Values) Combat.AddMob(rival);
         _world.Player?.SetCombat(false);
     }
 
@@ -1394,7 +1394,7 @@ public partial class GameplaySession : Node
         cam.Far = Settings.ViewDistanceMeters;
         _world.Hud.SetShowFps(Settings.ShowFps);
         _world.Hud.SetUiScale(Settings.UiScalePercent);
-        if (_world.Player != null) _world.Player.AnimationSpeedMultiplier = Settings.AnimationSpeedScale;
+        if (_world.Player != null) (_world.Player.AnimationSpeedMultiplier, _world.Player.TurnRadius) = (Settings.AnimationSpeedScale, Settings.TurnRadius);
         if (Actors != null)
         {
             Actors.AnimationSpeedMultiplier = Settings.AnimationSpeedScale;

@@ -14,6 +14,7 @@ internal partial class BagWindow : CanvasLayer
     private readonly Button _close;
     private readonly ItemCell[] _cells;
     private readonly CharacterSheetUI _sheet;
+    private readonly ScreenPlaces _places;
     private Vector2 _anchor,_direction;
     internal InventoryItem Container {get;}
     internal event Action? Closed;
@@ -29,6 +30,8 @@ internal partial class BagWindow : CanvasLayer
         _root=Root(this,"BagRoot");
         _frame=Box(_root,0,0,Cell,Cell,"0e1018f4","735d37",12);
         _frame.MouseFilter=Control.MouseFilterEnum.Stop;
+        if(Data.Places is not {Count:>0}) Data.Places=[new() { X=Data.X,Y=Data.Y,Scale=Data.Cell,Columns=Data.Columns }];
+        _places=new(_root,_frame,Data.Places,()=>_frame.Size,false);
         _title=Txt(_frame,ItemDatabase.Get(container.Id)?.Name??container.Id,12,3,80,Header-4,19,Gold,true);
         _close=Btn(_frame,"×",0,7,28,28,Close,size:20);
         _cells=new ItemCell[container.Slots.Length];
@@ -75,17 +78,16 @@ internal partial class BagWindow : CanvasLayer
         foreach(var cell in _cells) cell.Update(_sheet.IsCarried(cell));
     }
 
-    private Vector2 Travel=>(_root.Size-_frame.Size).Max(Vector2.Zero);
-    private int Pitch=>Data.Cell+Gap;
+    private int CellSize=>(int)UiEditController.Snap(Math.Clamp(_places.Current.Scale,45,120));
+    private int Pitch=>CellSize+Gap;
 
     private void Arrange(Vector2 preview=default)
     {
         if(_root.Size.X<1 || _root.Size.Y<1) return;
-        Data.Cell=(int)UiEditController.Snap(Math.Clamp(Data.Cell,45,120));
         int count=_cells.Length;
         int maxCols=Math.Clamp((int)(_root.Size.X-Gap)/Pitch,1,count);
         int maxRows=Math.Max(1,(int)(_root.Size.Y-Gap-Header)/Pitch);
-        int cols=Math.Clamp(Data.Columns,Math.Min(maxCols,(count+maxRows-1)/maxRows),maxCols);
+        int cols=Math.Clamp(_places.Current.Columns,Math.Min(maxCols,(count+maxRows-1)/maxRows),maxCols);
         int rows=(count+cols-1)/cols;
         var size=WindowGesture.GridSize(_root,new Vector2(cols*Pitch+Gap,rows*Pitch+Gap+Header).Max(preview));
         _frame.Size=size;
@@ -94,15 +96,14 @@ internal partial class BagWindow : CanvasLayer
         for(int i=0;i<count;i++)
         {
             _cells[i].Button.Position=new(Gap+i%cols*Pitch,Header+i/cols*Pitch);
-            _cells[i].Button.Scale=Vector2.One*Data.Cell/Cell;
+            _cells[i].Button.Scale=Vector2.One*CellSize/Cell;
         }
-        _frame.Position=WindowGesture.GridPosition(_root,size,Travel*new Vector2(Data.X,Data.Y));
+        _frame.Position=WindowGesture.GridPosition(_root,size,_places.Position(size));
     }
 
     private void Place(Vector2 pos)
     {
-        var fraction=(pos/Travel.Max(Vector2.One)).Clamp(Vector2.Zero,Vector2.One);
-        (Data.X,Data.Y)=(fraction.X,fraction.Y);
+        _places.MoveTo(pos,_frame.Size);
         Arrange();
     }
 
@@ -113,13 +114,12 @@ internal partial class BagWindow : CanvasLayer
         var size=WindowGesture.GridSize(_root,desired.Min((room/step).Floor()*step).Max(new Vector2(Pitch+Gap,Pitch+Gap+Header)));
         bool vertical=direction.X==0;
         (_anchor,_direction)=(anchor,direction);
-        Data.Columns=ActionBarUI.ReflowColumns(vertical ? size.Y-Header : size.X,Gap,Pitch,vertical,_cells.Length);
+        _places.Edit().Columns=Data.Columns=ActionBarUI.ReflowColumns(vertical ? size.Y-Header : size.X,Gap,Pitch,vertical,_cells.Length);
         // Only the live preview may extend beyond the wrapped slots.
         Arrange(new Vector2(vertical ? 0 : size.X,direction.Y==0 ? 0 : size.Y));
         var pos=anchor-size*(-direction).Max(Vector2.Zero)+(size-_frame.Size)*direction.Max(Vector2.Zero);
         _frame.Position=WindowGesture.GridPosition(_root,_frame.Size,pos);
-        var fraction=_frame.Position/Travel.Max(Vector2.One);
-        (Data.X,Data.Y)=(fraction.X,fraction.Y);
+        _places.MoveTo(_frame.Position,_frame.Size);
     }
 
     private void Context(InputEvent e)
@@ -127,12 +127,12 @@ internal partial class BagWindow : CanvasLayer
         if(e is not InputEventMouseButton {Pressed:true,ButtonIndex:MouseButton.Right} click) return;
         Clear(_menu);
         Btn(_menu,Data.Locked?"Unlock position":"Lock position",12,12,292,51,()=>{ Data.Locked=!Data.Locked; _dismiss.Hide(); },size:22);
-        var label=Txt(_menu,$"Icon size   {Data.Cell} px",20,69,272,40,21,Gold);
-        var slider=At(_menu,new HSlider{MinValue=45,MaxValue=120,Step=5,Value=Data.Cell,FocusMode=Control.FocusModeEnum.None},20,111,272,34);
+        var label=Txt(_menu,$"Icon size   {CellSize} px",20,69,272,40,21,Gold);
+        var slider=At(_menu,new HSlider{MinValue=45,MaxValue=120,Step=5,Value=CellSize,FocusMode=Control.FocusModeEnum.None},20,111,272,34);
         slider.ValueChanged+=value=>{
-            Data.Cell=(int)value;
+            _places.Edit().Scale=(float)value;
             Arrange();
-            label.Text=$"Icon size   {Data.Cell} px";
+            label.Text=$"Icon size   {CellSize} px";
         };
         _menu.Position=click.GlobalPosition.Clamp(Vector2.Zero,(_dismiss.Size-_menu.Size).Max(Vector2.Zero));
         _dismiss.Show();

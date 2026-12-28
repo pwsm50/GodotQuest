@@ -844,6 +844,7 @@ public partial class GameplaySession
             _game.Say(ChatKind.Quest, $"You gain {Player.AddExperience(xp):N0} experience.");
         }
         public override void HurtPlayer(int damage) { if (damage > 0 && Player.IsAlive) Player.SetHp(Math.Max(1, Player.Hp - damage)); }
+        public override void FollowDiscord(bool follows) => _game.FollowDiscord(follows);
         public override void SetPlayerHp(int hp) { if (Player.IsAlive) Player.SetHp(Math.Clamp(hp, 1, Player.MaxHp)); }
         public override void CastOnPlayer(int spell)
         {

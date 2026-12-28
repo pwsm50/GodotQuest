@@ -13,7 +13,7 @@ namespace CampCheck.Net;
 /// One zone that lives on the server. It runs the creatures and tells every player in the zone what changes, ten times a
 /// second. docs/online-play.md.
 /// </summary>
-internal sealed class SharedZone : IZoneEar
+internal sealed partial class SharedZone : IZoneEar
 {
     private const double TellSeconds = .1;
     private const float HearMeters = 60f;
@@ -130,6 +130,7 @@ internal sealed class SharedZone : IZoneEar
     internal void Part(ushort id)
     {
         _here.Remove(id);
+        _shoppers.Remove(id);
         _bots.Remove(id);
         _game.RemoveFighter(id);
         // What was on them goes with their owner.
@@ -147,6 +148,8 @@ internal sealed class SharedZone : IZoneEar
         if (slot != 0 || !_game.Fighters.TryGetValue(id, out var fighter)) return;
         _game.ShowFighterPet(fighter, look);
     }
+
+    internal (string Name, Vector3 At)? VoiceOf(ushort id) => _game.Fighters.TryGetValue(id, out var fighter) ? GameplaySession.VoiceOf(fighter) : null;
 
     internal void MovePets(ushort id, IReadOnlyList<PetMove> moves)
     {
@@ -171,6 +174,7 @@ internal sealed class SharedZone : IZoneEar
         ushort number = r.ReadUInt16();
         if (number == 0 || number > _known.Count) return;
         var npc = _known[number - 1].Npc;
+        if (kind is >= Msg.ShopOpen and <= Msg.ShopGive) { HandleShop(id, npc, fighter.At, kind, r); return; }
         if (kind == Msg.Steal)
         {
             // Taking a purse is no attack, so it does not make a peaceful person fight.
@@ -208,7 +212,9 @@ internal sealed class SharedZone : IZoneEar
             case Msg.Heal: CombatEngine.Healed(mob, r.ReadInt32()); break;
             case Msg.Banish: engine.Banish(mob); break;
             case Msg.Swing:
-                if (holds) All(Msg.Acted, w => { w.Write(number); w.Write((byte)AvatarAnimState.Attack); }, but: id);
+                if (!holds) break;
+                engine.Reveal(mob);
+                All(Msg.Acted, w => { w.Write(number); w.Write((byte)AvatarAnimState.Attack); }, but: id);
                 break;
             case Msg.CastPhase:
                 int spell = r.ReadInt32();
@@ -323,7 +329,7 @@ internal sealed class SharedZone : IZoneEar
     {
         if (!npc.IsAlive) return default;
         if (_game.MobOf(npc) is not { } mob) return new(npc.CurrentHp, npc.MaxHp, 0, false, false, false);
-        return new(Math.Max(1, mob.Hp), mob.MaxHp, mob.Aggroed ? IdOf(mob.Holder) : (ushort)0, mob.Fleeing, mob.Cornered, mob.IsShielded, mob.Aggroed && mob.AggroPet);
+        return new(Math.Max(1, mob.Hp), mob.MaxHp, mob.Aggroed ? IdOf(mob.Holder) : (ushort)0, mob.Fleeing, mob.Cornered, mob.IsShielded, mob.Aggroed && mob.AggroPet, mob.Astray);
     }
 
     private ushort IdOf(CombatEngine? engine)

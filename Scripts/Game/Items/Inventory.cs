@@ -36,6 +36,8 @@ public sealed class BagWindowSave
     public int Columns {get;set;}=3;
     public int Cell {get;set;}=65;
     public bool Locked {get;set;}
+    /// <summary>For each shape of screen, with the cell as its scale. X, Y, Columns and Cell are from before there were several.</summary>
+    public List<ScreenPlace>? Places {get;set;}
 }
 
 public sealed class InventoryItem
@@ -73,6 +75,8 @@ public sealed partial class Inventory
     /// <summary>What the owner has besides this, which counts for Lore items: worn and in the bank.</summary>
     internal Func<IEnumerable<string>>? Elsewhere;
     internal IEnumerable<string> AllIds()=>Root.Contents().SelectMany(x=>Enumerable.Repeat(x.Id,x.Count)).Concat(Overflow);
+
+    internal int CountOf(string id)=>Root.Contents().Where(x=>x.Id==id).Sum(x=>x.Count);
 
     internal void OpenOffer(int places) => (Offer,OfferCopper,Sealed)=(new(){Slots=new InventoryItem?[places]},0,false);
     internal void CloseOffer() => (Offer,OfferCopper,Sealed)=(null,0,false);

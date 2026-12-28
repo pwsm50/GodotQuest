@@ -56,6 +56,9 @@ const kindOf=d=>{
   if(t===LIFT) return d.door_param>1&&(d.islift||d.can_open)?'lift':d.triggerdoor?'lever':'scenery';
   if(d.islift&&d.triggerdoor) return 'lever';
   if(t===40||t===45) return 'lever';
+  // The levers of the Plane of Time turn like doors, and its great machine hangs far overhead.
+  if(d.triggerdoor&&/LEVER/i.test(d.name)) return 'lever';
+  if(/^POITMMCHN/i.test(d.name)) return 'scenery';
   if(t>=115) return 'trap';
   if(t>=100) return 'spinner';
   if(t===50||t===53||t===54) return 'hidden';

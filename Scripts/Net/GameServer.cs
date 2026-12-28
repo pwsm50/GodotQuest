@@ -40,6 +40,12 @@ internal sealed partial class GameServer : Node
         internal double Talked;
         /// <summary>Their guild window is open.</summary>
         internal bool WatchesGuild;
+        /// <summary>They follow Discord, whatever this server makes of it.</summary>
+        internal bool Discord;
+        /// <summary>Whom they may attack, what they were told of the rule, and how their game says they are.</summary>
+        internal ushort[] Rivals = [];
+        internal (PlayerKilling Rule, bool Red)? KillingTold;
+        internal byte[]? Condition;
         internal bool Playing => Look != null && !Closing;
     }
 
@@ -127,6 +133,7 @@ internal sealed partial class GameServer : Node
             SweepCalls();
             SweepGuilds();
             SweepDuels();
+            SweepRivals();
             Sweep(now);
             if (now >= _nextName) UpdateName();
             if (now >= _nextBackup) Backup();
@@ -229,7 +236,8 @@ internal sealed partial class GameServer : Node
             case Msg.Appeared:
                 var look = PlayerLook.Read(r);
                 if (guest.Look == null) break;
-                guest.Look = Titled(guest.Character, look with { Name = guest.Look.Name, Trades = _stalls.ContainsKey(guest.Id) });
+                guest.Discord = look.Red;
+                guest.Look = Titled(guest.Character, look with { Name = guest.Look.Name, Trades = _stalls.ContainsKey(guest.Id), Red = IsRed(look.Red, look.Level) });
                 NoteMember(guest);
                 foreach (var other in Near(guest)) Show(other, guest);
                 if (_people.TryGetValue(guest.Id, out var person)) person.SetLevel(Math.Clamp((int)look.Level, 1, ClassicLeveling.LastLevel));
@@ -245,7 +253,7 @@ internal sealed partial class GameServer : Node
                     foreach (var g in all.Take(255)) { g.Look!.Plain.Write(w); w.Write(g.Zone); }
                 });
                 break;
-            case >= Msg.Hit and <= Msg.Uncharm:
+            case >= Msg.Hit and <= Msg.Uncharm or >= Msg.ShopOpen and <= Msg.ShopGive:
                 if (guest.Look != null && _zones.TryGetValue(guest.Zone, out var zone)) zone.Handle(guest.Id, kind, r);
                 break;
             case Msg.RainEnds:
@@ -268,6 +276,7 @@ internal sealed partial class GameServer : Node
             case >= Msg.BotAsk and <= Msg.BotClear: HandleBots(guest, kind, r); break;
             case >= Msg.DuelAsk and <= Msg.DuelEnd: HandleDuel(guest, kind, r); break;
             case >= Msg.Split and <= Msg.Inspected: HandleSocial(guest, kind, r); break;
+            case >= Msg.Rivals and <= Msg.RivalFall: HandleKilling(guest, kind, r); break;
             case >= Msg.GuildAsk and <= Msg.GuildWord: HandleGuild(guest, kind, r); break;
             default: throw new InvalidDataException($"Its kind {(byte)kind} is unknown.");
         }
@@ -378,7 +387,8 @@ internal sealed partial class GameServer : Node
         if (problem != null) { Log($"{Describe(guest)} may not enter: {problem}"); return; }
         bool arrives = guest.Look == null;
         Depart(guest, quiet: true);
-        (guest.Character, guest.Zone, guest.Look, guest.Move, guest.Moved) = (character, zone, Titled(character, look with { Trades = false }), move, true);
+        (guest.Discord, guest.Rivals, guest.KillingTold, guest.Condition) = (look.Red, [], null, null);
+        (guest.Character, guest.Zone, guest.Look, guest.Move, guest.Moved) = (character, zone, Titled(character, look with { Trades = false, Red = IsRed(look.Red, look.Level) }), move, true);
         foreach (var other in Near(guest))
         {
             Show(other, guest);
@@ -506,8 +516,14 @@ internal sealed partial class GameServer : Node
         if (from.Talked > Now) { Tell([from], "You are talking too fast. That was not sent."); return; }
         text = Plainly(text);
         IEnumerable<Guest> hear;
+        string speaker = from.Look.Name;
         switch (kind)
         {
+            // Through Voice Graft it is the pet that speaks, and it is heard around the pet.
+            case UI.ChatKind.Say when to == Wire.FromPet && _zones.TryGetValue(from.Zone, out var zone) && zone.VoiceOf(from.Id) is { } pet:
+                speaker = pet.Name;
+                hear = Near(from).Where(g => g.Move is { } m && new Vector3(m.X, m.Y, m.Z).DistanceTo(pet.At) <= SayMeters);
+                break;
             case UI.ChatKind.Say or UI.ChatKind.Emote: hear = Near(from).Where(g => Apart(g, from) <= SayMeters); break;
             case UI.ChatKind.Shout or UI.ChatKind.Ooc or UI.ChatKind.Auction: hear = Near(from); break;
             case UI.ChatKind.Tell:
@@ -528,7 +544,7 @@ internal sealed partial class GameServer : Node
                 break;
             default: return;
         }
-        foreach (var g in hear.ToList()) Send(g, Msg.Chat, w => { w.Write(channel); w.Write(from.Look.Name); w.Write(text); tongue.Write(w); });
+        foreach (var g in hear.ToList()) Send(g, Msg.Chat, w => { w.Write(channel); w.Write(speaker); w.Write(text); tongue.Write(w); });
     }
 
     private static float Apart(Guest a, Guest b)
@@ -624,6 +640,7 @@ internal sealed partial class GameServer : Node
                 break;
             case "internet": SetInternet(arg); break;
             case "expansions" or "expansion": SetExpansion(arg); break;
+            case "killing" or "pvp": SetKilling(arg); break;
             case "settings":
                 if (_page == null) GD.Print("The settings page could not be opened when the server started. Use the command expansions.");
                 else { GD.Print(_page.Address); OS.ShellOpen(_page.Address); }
