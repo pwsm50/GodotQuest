@@ -1,5 +1,11 @@
 # EverQuest changelog
 
+## Unreleased — Strikes beside a spell
+
+- A bash, kick or taunt while you cast hits your current target, and the spell still goes to the one it was meant for. Before, a heal on a friend could end up on nobody.
+- A blow on its way ends with the attack. Before, it could land on a creature you had already left.
+- Area spells from items no longer go through walls.
+
 ## Unreleased — Volumes, brightness, chat text size, target keys and a help window
 
 - Music and combat have their own volumes under Escape, Settings, Audio. Music starts as loud as Environment was.
