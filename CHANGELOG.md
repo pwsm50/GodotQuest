@@ -5,6 +5,10 @@
 - 30 small boats lie in the Ocean of Tears, Lake Rathetear, the Oasis of Marr, Qeynos Hills, Toxxulia Forest, Dagnor's Cauldron and Erud's Crossing. Click one or press U to get in, then right-click it or press U to take control. The movement keys steer it, and others can ride along, also on a server.
 - See [ships and ferries](docs/reference/boats.md#small-boats-to-steer-yourself). Game and server have to be updated together.
 
+## Unreleased — A rare crash while entering a zone
+
+- The game no longer closes by itself now and then on a loading screen, while the character window and the hotbars are prepared.
+
 ## Unreleased — Creatures that change, and a war that Thurgadin can lose
 
 - Quest scripts now change a creature's race, color and size: Quarm loses his heads, Maareq the Prophet grows into a monster, and the islanders of the Plane of Sky have their right shapes.
