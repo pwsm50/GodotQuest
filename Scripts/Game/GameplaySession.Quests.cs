@@ -282,6 +282,8 @@ public partial class GameplaySession
         if (npc.Def.IsMerchant && node.Options.All(o => o.Action != DialogAction.OpenVendor))
             node.Options.Add(new DialogOptionDef { Text = "Show me your wares.", Action = DialogAction.OpenVendor });
         else if (npc.Def.IsBanker) node.Options.Add(new DialogOptionDef { Text = "I would like to see my things.", Action = DialogAction.OpenVendor });
+        if (Training.ClassTaughtBy(npc.Def) != null && node.Options.All(o => o.Action != DialogAction.Train))
+            node.Options.Add(new DialogOptionDef { Text = "I seek training.", Action = DialogAction.Train });
         node.Options.Add(new DialogOptionDef { Text = "Farewell.", Action = DialogAction.End });
         Content.ShowScripted(npc, node);
     }

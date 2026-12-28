@@ -13,7 +13,7 @@ namespace CampCheck.Net;
 /// One zone that lives on the server. It runs the creatures and tells every player in the zone what changes, ten times a
 /// second. docs/online-play.md.
 /// </summary>
-internal sealed class SharedZone : IZoneEar
+internal sealed partial class SharedZone : IZoneEar
 {
     private const double TellSeconds = .1;
     private const float HearMeters = 60f;
@@ -130,6 +130,7 @@ internal sealed class SharedZone : IZoneEar
     internal void Part(ushort id)
     {
         _here.Remove(id);
+        _shoppers.Remove(id);
         _bots.Remove(id);
         _game.RemoveFighter(id);
         // What was on them goes with their owner.
@@ -173,6 +174,7 @@ internal sealed class SharedZone : IZoneEar
         ushort number = r.ReadUInt16();
         if (number == 0 || number > _known.Count) return;
         var npc = _known[number - 1].Npc;
+        if (kind is >= Msg.ShopOpen and <= Msg.ShopGive) { HandleShop(id, npc, fighter.At, kind, r); return; }
         if (kind == Msg.Steal)
         {
             // Taking a purse is no attack, so it does not make a peaceful person fight.

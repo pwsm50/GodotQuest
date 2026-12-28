@@ -13,7 +13,7 @@ public partial class GameplaySession
     private int _nextPeacefulId = 100000;
 
     /// <summary>The zone whose data describes a creature, which for a summoned one is not always this zone.</summary>
-    private string DataZone(NpcDef def) => def.HomeZone ?? _world.ZoneCode;
+    internal string DataZone(NpcDef def) => def.HomeZone ?? _world.ZoneCode;
 
     /// <summary>Puts creatures in front of the player, facing them.</summary>
     internal List<SpawnedNpc> Summon(CatalogMob mob, int count = 1)

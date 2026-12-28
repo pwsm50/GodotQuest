@@ -231,6 +231,7 @@ public partial class GameplaySession
                     var id=int.TryParse(arg,out int slot) && slot>0 && slots!=null && slot<=slots.Length ? slots[slot-1] :
                         AbilityDatabase.For(Character).FirstOrDefault(a=>Character.KnowsAbility(a.Id) && a.Name.Equals(arg,StringComparison.OrdinalIgnoreCase))?.Id;
                     if (string.IsNullOrEmpty(id)) Info("Use /cast with a first-bar slot number or learned ability name.");
+                    else if (ActionBarUI.ItemOn(id) is {} item) Sheet.UseFromBar(item.Id);
                     else Combat.TryUseAbility(id);
                     break;
                 case "/melody": Combat.ToggleMelody(); break;
@@ -246,6 +247,7 @@ public partial class GameplaySession
                 case "/inventory": Sheet.Toggle(); break;
                 case "/map": _world.Hud.ToggleWorldMap(); break;
                 case "/journal": Journal.Toggle(); break;
+                case "/skills": Skills.Toggle(); break;
                 case "/aa": case "/alternateadv": Alternate.Toggle(); break;
                 case "/flags": ShowFlags(arg); break;
                 case "/loc": case "/location":
@@ -282,7 +284,7 @@ public partial class GameplaySession
                     Info("/pet attack, back off, follow, guard, sit, taunt, hold, feign, health, target, leader or get lost");
                     Info("/tar /con /assist /hail /attack /cast /doability /melody /stopsong /sit /stand /duck");
                     Info("/faction lists your standings · /faction Guards of Qeynos looks one up");
-                    Info("/loc /who /time /random /book /inventory /journal /aa /map /camp"); break;
+                    Info("/loc /who /time /random /book /inventory /skills /journal /aa /map /camp"); break;
                 default: if (Emote(cmd[1..])) break; Info("Unknown command. Type /help for commands."); break;
             }
         }

@@ -27,7 +27,11 @@ public partial class GameplaySession
         Combat.PlayerShadowStepped += ShadowStep;
         Combat.ItemSummoned += _ => { Sheet.UpdateBag(); WorldChanged?.Invoke(); };
         Combat.ReagentsUsed += () => { Sheet.UpdateBag(); WorldChanged?.Invoke(); };
-        Sheet.ItemUsed += use => Combat.TryUseItem(use);
+        ActionBar.PickedUp = () => Sheet.CarriedId;
+        ActionBar.PutBack = () => Sheet.PutBack();
+        ActionBar.ItemPressed += Sheet.UseFromBar;
+        ActionBar.Notice += text => Say(UI.ChatKind.System, text);
+        Sheet.ItemUsed += use => { if (use.Item.IsScroll) Scribe(use); else Combat.TryUseItem(use); };
         Combat.ItemSpent += () => { Sheet.UpdateBag(); WorldChanged?.Invoke(); };
         TreeExiting += () =>
         {

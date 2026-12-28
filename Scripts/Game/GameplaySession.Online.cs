@@ -58,6 +58,7 @@ public partial class GameplaySession
         ShareParties(net);
         ShareTrades(net);
         ShareStalls(net);
+        ShareShops(net);
         ShareGraves(net);
         ShareGuilds(net);
         ShareDuels(net);

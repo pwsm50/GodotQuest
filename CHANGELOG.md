@@ -1,5 +1,14 @@
 # EverQuest changelog
 
+## Unreleased — Armor on every body
+
+- Bodies that the game had saved before December 21, 2026, at 21:21 Eastern, such as the human male, did not show armor. The game makes them anew when it first needs them.
+- Summoning test players without ground nearby no longer uses up their places on a server.
+## Unreleased — Items on hotbars
+
+- Drag a usable item or a bag to a hotbar, or pick it up and click a slot. It stays in its place, and the slot shows how many or how many charges are left.
+- See [item effects](docs/reference/item-effects.md#hotbars).
+
 ## Unreleased — Pets with bodies and orders
 
 - Pets walk beside you, run to their foe, are struck and die. Creatures go for the pet or for you, whichever they hate more.
@@ -20,6 +29,13 @@
 - Lamps without a flame shine.
 - Buttons click.
 - The 18 skills without an icon have one, and so do Slam, Intimidation, Dragon Punch, Ranged Attack, resurrection, Bind Affinity and 50 travel spells.
+
+## Unreleased — Merchants keep what you sell
+
+- What you sell to a merchant stands on their shelf until somebody buys it. On a server everyone shares the shelves.
+- A few goods run out, such as 20 peridots at one jeweller, and come back after 72 minutes.
+- Server and players have to update together.
+- See [merchants](docs/reference/merchants.md#shelves).
 
 ## Unreleased — Following, sharing, emotes and friends
 

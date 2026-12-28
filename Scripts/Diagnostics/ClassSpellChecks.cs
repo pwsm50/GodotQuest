@@ -71,7 +71,7 @@ internal static class ClassSpellChecks
         int fromMerchants = AbilityDatabase.All.Count(a => a.Level is > 20 and <= 50 && MerchantStock.ScrollPrice(a) != null);
         GD.Print($"SPELLS info {fromMerchants} of the scrolls above level 20 are on a merchant's own list");
         Check(sold > 500, $"{sold} scrolls above level 20 for guild merchants");
-        Check(MerchantSpellCatalog.TryBuyScroll(cleric, "cleric_complete_healing", out int price) && price > 0 && cleric.HasLearned("cleric_complete_healing"), $"Complete Healing can be bought at level 39 for {price} copper");
+        Check(MerchantSpellCatalog.TryBuyScroll(cleric, "cleric_complete_healing", out int price) && price > 0 && cleric.Inventory.AllIds().Contains(Game.Items.Scrolls.For(AbilityDatabase.Get("cleric_complete_healing")!).Id), $"Complete Healing can be bought at level 39 for {price} copper");
     }
 
     /// <summary>A caster who knows everything of the class and never runs dry or fizzles.</summary>

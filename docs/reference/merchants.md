@@ -21,9 +21,19 @@
 
 ## Scrolls
 
-Level 1 to 20 spells are still learned for free, and a scroll above that teaches its spell when bought. Scrolls that would teach the buyer nothing are listed, but cannot be bought: those of other classes, those already known, and those whose spell the game does not have. Merchants sell 657 different scrolls, and 637 of them have their spell. The other 20 are for [spells left out of the game](class-spells.md#not-in-the-game). A scroll works by itself once an ability with its name exists.
+Every scroll can be bought, also those of other classes, to give away. It goes to the bags and is [scribed](skill-training.md#scrolls) from there. Scrolls whose spell the game does not have cannot be bought.
 
-Guild scroll sellers offer every spell of their class above level 20, 570 in all. 498 of those are also on some merchant's own list. The other 72 came from drops or research in EverQuest and are only sold because the game has neither for them.
+Guild scroll sellers offer every spell of their class. Of the 570 above level 20, 498 are also on some merchant's own list. The other 72 came from drops or research in EverQuest and are only sold because the game has neither for them.
+
+## Shelves
+
+- A merchant keeps what players sell and offers it at the item's full price with the usual markup. A wand keeps its spent charges. Each merchant has room for 80 kinds and 500 of one. After that, what lay there longest goes.
+- What a merchant always sells, and No Rent items, are taken and paid for but not put on the shelf.
+- 15 goods run out, at merchants on seven lists: 20 peridots, 20 bone chips, 20 of Crow's Special Brew, high quality ore bricks (300, 150 and 75), and the rest in later zones. Selling some back fills the shelf up. All of it returns 72 minutes after the first one was bought, one day in Norrath. The emulator refills when the merchant appears anew, which here would almost never happen, so that time is a choice.
+- In a private world the shelves are saved with the zone. **On a server the zone owns them, and everyone in it shares them.** Whoever has the shop open sees changes at once. Buying something that can run out asks the server first, so two players never get the same thing. Prices and coin stay with each player's game, and the server only checks that the buyer is within 30 m.
+- Goods sold by the auto-sell loot rule go nowhere.
+
+`Shops` holds the shelves. `GameplaySession.Shops.cs` is the game's side and `SharedZone.Shops.cs` the server's. `CAMP_CHECK_ONLINE_ONLY=shops` tries it with two players.
 
 ## Known gaps
 
@@ -31,7 +41,6 @@ Guild scroll sellers offer every spell of their class above level 20, 570 in all
 - **Merchant Vaelias** in Greater Faydark is not in the database. The general goods there are copied from the neighbors, which is a guess.
 - Merchants refuse characters their faction dislikes. See [factions](factions.md).
 - Food and drink are used, see [survival](survival.md). Light sources can be bought but have no use yet.
-- Stock never runs out, and what the player sells does not appear at a merchant.
 
 ## In the game
 
