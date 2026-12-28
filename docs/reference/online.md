@@ -105,6 +105,7 @@ A player's computer keeps `online.json` (addresses, account names and certificat
 - A spell on another player goes to their game (`IFarAid`), which works out what it does with its own `LandOnPlayer`.
 - `GameServer.Guilds.cs` and `Guilds.cs` keep the guilds. The server writes guild and rank into the `PlayerLook` that others get, whatever a game claims. `WornGear` in the same message is what somebody wears and holds.
 - In a duel the foe is a `CombatMob` with `IsDuelist`, outside the list of the zone's creatures (`GameplaySession.MobAt`). Each game rolls its own player's blows and spells against the armor and resists that the other's game sends (`Msg.DuelState`), and sends the result (`Msg.DuelBlow`). The other's game applies it to its own player. `GameServer.Duels.cs` pairs the two and passes this on only while a duel runs.
+- Stealing, evading and disarming: see [class skills](class-skills.md).
 - An offered item lies in `Inventory.Offer`, which is saved with the character and given back when it loads. `GameServer.Trades.cs` only passes offers on. It counts their changes, so that nobody accepts an offer they have not seen.
 - `GameServer.Graves.cs` knows where every player's corpses lie, from what their games tell it. What is on them never leaves the owner's game. A corpse that its owner is called to keeps the spell (`PlayerCorpse.CalledWith`) until they arrive in its zone.
 - `GameServer.Bank.cs` answers a game that opens the [bank](bank.md) with the places that the account's characters share.

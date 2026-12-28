@@ -50,7 +50,7 @@ Reported by earlier work. Paul has not ranked these.
 - [Item effects](docs/reference/item-effects.md)
 - [Item catalog](docs/reference/item-catalog.md)
 - [Merchants](docs/reference/merchants.md)
-- [Class spells](docs/reference/class-spells.md)
+- [Class spells](docs/reference/class-spells.md), [class skills](docs/reference/class-skills.md) and [melee](docs/reference/melee.md)
 - [Mob classes and abilities](docs/reference/mob-classes.md)
 - [Raid bosses](docs/reference/raid-bosses.md)
 - [Equipment looks](docs/reference/equipment-looks.md)

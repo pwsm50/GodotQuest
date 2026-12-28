@@ -19,7 +19,7 @@ What EverQuest had, what this game has, and what is left to build. Written 2026-
 | Zones and creatures | 174 of 176 zones can be reached, 97 later zones have about 25,500 places to spawn | No pathfinding; little of it seen on screen yet |
 | Mob combat | Classes, spells, fleeing, calling friends, raid bosses of every expansion | About 95 later bosses fight without their special parts; bards have no songs |
 | Player combat | Melee, spells, stacking, resists, fizzles, resting | Skills start at their cap, no training. [Melee rules](reference/melee.md) |
-| Classes | 14 playable races, 15 classes, over 2,100 class spells to level 65 | Pets have no body or orders; several class skills do nothing |
+| Classes | 14 playable races, 15 classes, over 2,100 class spells to level 65 | Pets have no body or orders. [Class skills](reference/class-skills.md) work |
 | Death | Items stay on a corpse, experience debt, bind points, resurrection, consent, falls and drowning | Little |
 | Items | About 26,900 items, loot, merchants, effects, bags | Few item rules enforced |
 | Quests and factions | 5,548 quest scripts and 508 factions through Planes of Power | Nobody has played the scripted battles; no planar flags |
@@ -60,10 +60,6 @@ Do not "fix" these.
 | **The player's pet.** It has no body in the world and no position. It fights by itself and appears only as text. Mob pets already have bodies. | stand-in | L | Classic | None |
 | **Pet orders.** Attack, back off, follow, guard, sit, get lost, report health, and handing pets weapons. The engine has attack and follow, but nothing in the interface calls them. | missing | M | Classic | Pet body |
 | **Charm.** A charmed creature stands still instead of fighting for you. | stand-in | M | Classic | Pet body and orders |
-| **Sneak and Hide.** They give a buff with no effect on creatures. | stand-in | M | Classic | None |
-| **Pick Pocket, Disarm, Evade.** The buttons exist and do nothing. [Tracking](reference/tracking.md) works. | missing | M | Classic | None |
-| **Feign Death.** It never fails and ends by itself after 12 seconds. | stand-in | S | Classic | None |
-| **Bind Wound, Sense Heading, Begging, Sense and Disarm Traps, Make Poison.** Named as skills only. | missing | M | Classic | Traps, tradeskills |
 | **Learning spells from scrolls.** Levels 1 to 20 are learned for free, and scrolls cannot be scribed. | stand-in | M | Classic | None |
 | **Reagents.** Spells do not use up their components. | missing | S | Classic | Reagents on merchants |
 | **Spells for pets.** Summon Companion, Tiny Companion, Sight Graft, Rage of Zomm and others wait for pets with a body. Familiars give their effects without the creature. See [class spells](reference/class-spells.md#not-in-the-game). | missing | S | Classic, Kunark on | Pets with a body |
@@ -87,7 +83,6 @@ Do not "fix" these.
 | **Bard creatures have no songs.** | missing | S | Classic | A song list |
 | **Creatures that gate, turn invisible or use illusions.** Gating came with Kunark. | missing | M | Classic, Kunark | None |
 | **Boats that sail.** A click moves you to the next pier. See [zone lines](reference/zone-lines.md#where-the-game-differs). | stand-in | L | Classic | Riding a moving object across zones |
-| **Traps.** They do no harm. | missing | S | Classic | None |
 | **Creatures on lifts.** | missing | M | Classic | Pathfinding |
 | **Ground items** all look like a small bag. | stand-in | S | Classic | None |
 | **Eleven zone line volumes** lead nowhere. | partial | S | Classic | A source |
@@ -171,10 +166,10 @@ Made on 2026-12-27.
 Claude's proposal. Paul has not ranked it. Each step can be played when it is done.
 
 1. **Finish what is running.** City guards, and a first evening on two computers.
-2. **Make classes work.** Pets with bodies and orders, charm, defensive skills, growing melee abilities, the class skills that do nothing.
+2. **Make classes work.** Pets with bodies and orders, charm.
 3. **Finish the combat basics.** Ranged attacks, disciplines, reagents, skill training.
 4. **Build the economy.** Item rules, light.
-5. **Improve creatures and travel.** Pathfinding, traps, creature spells, sailing boats.
+5. **Improve creatures and travel.** Pathfinding, creature spells, sailing boats.
 6. **Play together.** Gear and pets of others, guilds, test players on a server.
 7. **The late game.** Boss fights, planar flags, mounts, the Bazaar. Alternate advancement is there.
 8. **Finish and test.** Ambience, everyday commands, then play zones, raids and quests and fix what breaks.

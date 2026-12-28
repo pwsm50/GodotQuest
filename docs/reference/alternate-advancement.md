@@ -34,7 +34,7 @@ Anything that an ability improves asks for it: `Alternate.Value(AaEffect.DoubleR
 
 ## Bought, but without effect yet
 
-Pet Discipline, Feigned Minion and Animation Empathy (pets take no orders), Living Shield (no shielding), Enhanced Root and Viscid Roots (damage does not break roots), Total Domination (charm does not break early), Permanent Illusion, Elemental Pact (no reagents), Scribble Notes (writing takes no time), Holy and Unholy Steed (see mounts), Soul Abrasion, Unfailing Divinity. Those that improve melee and class skills are connected as those skills are built.
+Pet Discipline, Feigned Minion and Animation Empathy (pets take no orders), Living Shield (no shielding), Enhanced Root and Viscid Roots (damage does not break roots), Total Domination (charm does not break early), Permanent Illusion, Elemental Pact (no reagents), Scribble Notes (writing takes no time), Holy and Unholy Steed (see mounts), Soul Abrasion, Unfailing Divinity.
 
 ## Tests
 
