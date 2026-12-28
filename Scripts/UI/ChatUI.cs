@@ -30,8 +30,20 @@ internal partial class ChatUI : CanvasLayer
         public int Known { get; set; }
         public bool Locked { get; set; }
         public bool Times { get; set; } = true;
+        public Amount Amount { get; set; }
+        /// <summary>Windows with the same number lie in one place as tabs. 0 is a window by itself.</summary>
+        public int Stack { get; set; }
+        /// <summary>Another tab lies in front.</summary>
+        public bool Back { get; set; }
         /// <summary>For each shape of screen. X, Y, W and H are from before there were several.</summary>
         public List<ScreenPlace>? Places { get; set; }
+    }
+    /// <summary>Lines that the player does not want to see in any window: what they have in common, and one of them to show.</summary>
+    private sealed record Hidden(ChatKind Kind,string Sort,string Text);
+    private sealed class Saved
+    {
+        public List<Layout> Windows { get; set; } = [];
+        public List<Hidden> Hidden { get; set; } = [];
     }
     /// <summary>A new window that already shows the right lines.</summary>
     private sealed record Ready(string Title,ChatKind Send,params ChatKind[] Shows)
@@ -58,12 +70,23 @@ internal partial class ChatUI : CanvasLayer
         public long Cleared;
         public Action<Vector2?,Vector2> Place = null!;
         public ScreenPlaces Places = null!;
+        public WindowGesture Drag = null!;
+        /// <summary>The titles of all windows that lie here, if there are several.</summary>
+        public Control Tabs = null!;
+        /// <summary>The kind of the last line that came while another tab was in front.</summary>
+        public ChatKind? News;
+        /// <summary>The lines as they stand here, one for each paragraph, and how often each came.</summary>
+        public readonly List<(Line Line,int Times)> Shown = new();
         public bool Accepts(ChatKind kind) => (Data.Mask & (1 << (int)kind)) != 0;
     }
-    private sealed record Line(long Seq, DateTimeOffset Time, ChatKind Kind, string Text);
+    private sealed record Line(long Seq, DateTimeOffset Time, ChatKind Kind, string Text)
+    {
+        public string? Sort;
+    }
     private readonly List<Pane> _panes = new();
     private readonly Queue<Line> _lines = new();
     private readonly List<string> _history = new();
+    private List<Hidden> _hidden = [];
     private long _seq;
     private Pane _active = null!;
     private Control _root = null!;
@@ -92,6 +115,8 @@ internal partial class ChatUI : CanvasLayer
     }
     /// <summary>The names of the player's own channels, by number.</summary>
     internal Func<string[]>? Rooms;
+    /// <summary>Everybody who is around, for lines that differ only in a name.</summary>
+    internal Func<IEnumerable<string>>? Names;
     /// <summary>The description of an item that somebody has linked.</summary>
     internal Func<string,Card[]>? CardsOf;
     internal int WindowCount => _panes.Count;
@@ -117,17 +142,28 @@ internal partial class ChatUI : CanvasLayer
         if (!File.Exists(path)) return;
         try
         {
-            var layouts = JsonSerializer.Deserialize<List<Layout>>(File.ReadAllText(path));
+            string text = File.ReadAllText(path);
+            // Before there were hidden lines, only the windows were written.
+            var saved = text.TrimStart().StartsWith('[') ? new() { Windows=JsonSerializer.Deserialize<List<Layout>>(text) ?? [] } : JsonSerializer.Deserialize<Saved>(text);
+            var layouts = saved?.Windows;
             if (layouts == null || layouts.Count == 0 || layouts.Any(d => d == null || d.Send < ChatKind.Say || !MaySend(d.Send))) return;
             foreach (var p in _panes) { p.Panel.Hide(); p.Panel.QueueFree(); }
             _panes.Clear();
+            _hidden=(saved!.Hidden ?? []).Where(h=>h is { Sort: not null, Text: not null }).ToList();
+            foreach (var stack in layouts.GroupBy(d=>d.Stack))
+            {
+                var front=stack.FirstOrDefault(d=>!d.Back) ?? stack.First();
+                foreach (var d in stack) d.Back=d.Stack!=0 && d!=front;
+                if (stack.Count()==1) front.Stack=0;
+            }
             foreach (var d in layouts) { 
                 if(d.Mask==(1<<(int)ChatKind.Raid)-1) d.Mask|=1<<(int)ChatKind.Raid;
                 if((d.Mask & 1<<(int)ChatKind.Shout)!=0) foreach(var kind in Kinds.Where(k=>k>ChatKind.Raid && (int)k>=d.Known)) d.Mask|=1<<(int)kind;
                 Create(d);
             }
             // Whoever has a window for talking types there.
-            _active = _panes.Find(p=>p.Accepts(p.Data.Send)) ?? _panes[0];
+            _active = _panes.Find(p=>!p.Data.Back && p.Accepts(p.Data.Send)) ?? _panes[0];
+            foreach (var p in _panes) Strip(p);
         }
         catch (Exception ex) { GD.PushWarning("Chat layout load failed: "+ex.Message); }
     }
@@ -139,7 +175,7 @@ internal partial class ChatUI : CanvasLayer
         {
             Directory.CreateDirectory(Path.GetDirectoryName(_file)!);
             foreach (var p in _panes) p.Data.Known=Kinds.Length;
-            File.WriteAllText(_file,JsonSerializer.Serialize(_panes.Select(p=>p.Data)));
+            File.WriteAllText(_file,JsonSerializer.Serialize(new Saved { Windows=_panes.Select(p=>p.Data).ToList(), Hidden=_hidden }));
         }
         catch (Exception ex) { GD.PushWarning("Chat layout save failed: "+ex.Message); }
     }
@@ -160,7 +196,7 @@ internal partial class ChatUI : CanvasLayer
         int took=from.Data.Mask & ready.Mask;
         if (took==from.Data.Mask) took=0;
         from.Data.Mask&=~took;
-        Create(new Layout { Title=ready.Title, Mask=ready.Mask, Took=took, Send=ready.Send, Places=[Placed(FreeSpot(from),from.Panel.Size,_root.Size)] });
+        Create(new Layout { Title=ready.Title, Mask=ready.Mask, Took=took, Send=ready.Send, Amount=from.Data.Amount, Times=from.Data.Times, Places=[Placed(FreeSpot(from),from.Panel.Size,_root.Size)] });
         // The key for chatting stays with the window in which the player sees what they say.
         if (!_active.Accepts(_active.Data.Send)) _active=from;
         if (took!=0) Replay(from);
@@ -183,12 +219,122 @@ internal partial class ChatUI : CanvasLayer
 
     private void Close(Pane p)
     {
+        Leave(p);
         _panes.Remove(p); p.Panel.Hide(); p.Panel.QueueFree();
         // What the player has hidden here stays hidden, and what another window shows need not come back.
         int back=_panes.Aggregate(p.Data.Took & p.Data.Mask,(mask,other)=>mask & ~other.Data.Mask);
         if (back!=0) { _panes[0].Data.Mask|=back; Replay(_panes[0]); }
         if (_active==p) _active=_panes.Find(o=>o.Accepts(o.Data.Send)) ?? _panes[0];
         Save();
+    }
+
+    private List<Pane> Stack(Pane p)=>p.Data.Stack==0 ? [p] : _panes.FindAll(o=>o.Data.Stack==p.Data.Stack);
+
+    /// <summary>Brings one tab of a stack to the front.</summary>
+    private void Front(Pane p)
+    {
+        var stack=Stack(p);
+        var old=stack.Find(o=>!o.Data.Back) ?? p;
+        foreach (var o in stack) { o.Data.Back=o!=p; o.Panel.Visible=o==p; }
+        p.News=null;
+        if (old!=p) Follow(p,old);
+        foreach (var o in stack) Strip(o);
+    }
+
+    /// <summary>A window takes the place and size of another, on every screen.</summary>
+    private static void Follow(Pane p,Pane other)
+    {
+        var places=other.Data.Places!.Select(o=>o.Copy()).ToList();
+        p.Data.Places!.Clear();
+        p.Data.Places.AddRange(places);
+        p.Data.Locked=other.Data.Locked;
+        Fit(p);
+    }
+
+    /// <summary>The window becomes a tab of the one it was dropped on, with all of its own tabs.</summary>
+    private void Join(Pane p,Pane other)
+    {
+        if (other.Data.Stack==0) other.Data.Stack=_panes.Max(o=>o.Data.Stack)+1;
+        foreach (var o in Stack(p)) { o.Data.Stack=other.Data.Stack; o.Data.Back=true; Follow(o,other); }
+        Front(p);
+        Save();
+    }
+
+    /// <summary>The window is no tab any more.</summary>
+    private void Leave(Pane p)
+    {
+        if (p.Data.Stack==0) return;
+        var rest=Stack(p);
+        rest.Remove(p);
+        bool front=!p.Data.Back;
+        (p.Data.Stack,p.Data.Back)=(0,false);
+        if (rest.Count==1) rest[0].Data.Stack=0;
+        if (front) Follow(rest[0],p);
+        Front(front ? rest[0] : rest.Find(o=>!o.Data.Back)!);
+        p.Panel.Show();
+        Strip(p);
+    }
+
+    /// <summary>The titles at the top of a window.</summary>
+    private void Strip(Pane p)
+    {
+        var stack=Stack(p);
+        Clear(p.Tabs);
+        p.Heading.Visible=stack.Count==1;
+        if (p.Data.Back || stack.Count==1) return;
+        int wide=Math.Min(130,((int)p.Panel.Size.X-120)/stack.Count);
+        for (int i=0;i<stack.Count;i++)
+        {
+            var tab=stack[i];
+            var b=Btn(p.Tabs,tab.Data.Title,i*wide,0,wide-3,24,()=>{ Front(tab); _active=tab; Save(); },tab==p,13);
+            b.TooltipText=tab.Data.Title;
+            if (tab.News is { } kind)
+            {
+                At(b,new ColorRect { Color=new Color(ColorsByKind[(int)kind]), MouseFilter=Control.MouseFilterEnum.Ignore },6,20,wide-15,2);
+                b.AddThemeColorOverride("font_color",new Color(ColorsByKind[(int)kind]));
+            }
+            Vector2 press=default;
+            b.GuiInput+=e=>
+            {
+                if (e is InputEventMouseButton {Pressed:true,ButtonIndex:MouseButton.Left} click) press=click.GlobalPosition;
+                if (e is not InputEventMouseMotion motion || !motion.ButtonMask.HasFlag(MouseButtonMask.Left) || motion.GlobalPosition.DistanceTo(press)<25 || tab.Data.Locked) return;
+                b.AcceptEvent();
+                // The button goes with its row, so it has to be done with this event first.
+                Callable.From(()=>{ if (tab.Data.Stack!=0) { Pull(tab); tab.Drag.Take(); } }).CallDeferred();
+            };
+        }
+    }
+
+    /// <summary>Takes a tab out as a window of its own, under the pointer.</summary>
+    private void Pull(Pane p)
+    {
+        Leave(p);
+        _active=p;
+        p.Panel.MoveToFront();
+        p.Place(_root.GetLocalMousePosition()-new Vector2(60,16),p.Panel.Size);
+        Settle(p);
+        Save();
+    }
+
+    /// <summary>Notes where a window is now, for its tabs too.</summary>
+    private void Settle(Pane p)
+    {
+        var place=p.Places.Edit();
+        (place.Width,place.Height)=(p.Panel.Size.X,p.Panel.Size.Y);
+        p.Places.MoveTo(p.Panel.Position,p.Panel.Size);
+        foreach (var o in Stack(p)) if (o!=p) Follow(o,p);
+    }
+
+    /// <summary>The window that this one would join if it were dropped now.</summary>
+    private Pane? Under(Pane p)
+    {
+        var mouse=_root.GetGlobalMousePosition();
+        return _panes.FindLast(o=>!o.Data.Back && !Stack(p).Contains(o) && o.Panel.GetGlobalRect().HasPoint(mouse));
+    }
+
+    private void Light(Pane? over)
+    {
+        foreach (var p in _panes) p.Panel.AddThemeStyleboxOverride("panel",Style(p==over ? "221d13f2" : "0c0e16e8",p==over ? Gold : "77603a",12));
     }
 
     private static ScreenPlace Placed(Vector2 at,Vector2 size,Vector2 screen)
@@ -213,6 +359,8 @@ internal partial class ChatUI : CanvasLayer
         panel.ClipContents = true;
         p.Heading = Txt(panel,d.Title,14,2,220,29,16,Gold,true);
         p.Heading.ClipText = true;
+        p.Tabs = At(panel,new Control { MouseFilter=Control.MouseFilterEnum.Ignore },10,4,0,0);
+        panel.Visible = !d.Back;
         var add = Btn(panel,"+",0,4,28,24,()=>ReadyMenu(p),size:17);
         add.Name="New";
         add.TooltipText = "New chat window";
@@ -228,7 +376,14 @@ internal partial class ChatUI : CanvasLayer
         p.Feed.MetaHoverEnded += _ => { link=null; HoverCard.Hide(p.Feed); };
         p.Feed.GuiInput += e =>
         {
-            if (link==null || e is not InputEventMouseButton {Pressed:true,ButtonIndex:MouseButton.Right}) return;
+            if (e is not InputEventMouseButton {Pressed:true,ButtonIndex:MouseButton.Right} click) return;
+            if (link==null)
+            {
+                if (LineAt(p,click.Position) is not { } line) return;
+                p.Feed.AcceptEvent();
+                LineMenu(p,line);
+                return;
+            }
             p.Feed.AcceptEvent();
             HoverCard.Hide(p.Feed);
             HoverCard.Opened?.Invoke(link);
@@ -271,7 +426,8 @@ internal partial class ChatUI : CanvasLayer
             p.Input.Position=new(84,h-9-LineHigh);
             p.Input.Size=new(w-94,LineHigh);
         }
-        var drag = new WindowGesture { Locked=()=>d.Locked, Changed=(pos,_)=>Place(pos,panel.Size),
+        bool moved=false;
+        var drag = p.Drag = new WindowGesture { Locked=()=>d.Locked, Changed=(pos,_)=>{ moved=true; Place(pos,panel.Size); Light(Under(p)); },
             Reflow=(corner,dir,start,delta)=>{
                 var room=new Vector2(dir.X<0 ? corner.X : _root.Size.X-corner.X,dir.Y<0 ? corner.Y : _root.Size.Y-corner.Y);
                 var size=(start+delta).Max(new Vector2(285,140)).Min(room);
@@ -279,9 +435,11 @@ internal partial class ChatUI : CanvasLayer
             },
             Finished=()=>{
                 Place(panel.Position,panel.Size);
-                var place=p.Places.Edit();
-                (place.Width,place.Height)=(panel.Size.X,panel.Size.Y);
-                p.Places.MoveTo(panel.Position,panel.Size);
+                Settle(p);
+                Light(null);
+                if (moved && Under(p) is { } other) Join(p,other);
+                else Strip(p);
+                moved=false;
                 Save();
             }};
         drag.Bind(panel);
@@ -295,6 +453,7 @@ internal partial class ChatUI : CanvasLayer
     private void Activate(Pane p)
     {
         _active=p;
+        if (p.Data.Back) Front(p);
         p.Panel.MoveToFront();
     }
 
@@ -321,6 +480,13 @@ internal partial class ChatUI : CanvasLayer
         if (!send)
         {
             _menu.AddSeparator();
+            foreach (var (amount,id) in Amounts)
+            {
+                _menu.AddRadioCheckItem(amount.ToString(),id);
+                _menu.SetItemChecked(_menu.ItemCount-1,d.Amount==amount);
+            }
+            _menu.AddSeparator();
+            if (_hidden.Count>0) _menu.AddItem("Hidden lines",104);
             Check("Show timestamps",100,d.Times);
             Check("Lock window",101,d.Locked);
             _menu.AddItem("New window",102);
@@ -339,6 +505,12 @@ internal partial class ChatUI : CanvasLayer
             else if (id==102) { Callable.From(()=>ReadyMenu(p)).CallDeferred(); return; }
             else if (id==103 && _panes.Count>1)
             { Close(p); return; }
+            else if (id==104) { Callable.From(HiddenMenu).CallDeferred(); return; }
+            else if (Array.FindIndex(Amounts,a=>a.Id==id) is >=0 and var which)
+            {
+                d.Amount=Amounts[which].Amount;
+                foreach (var (_,other) in Amounts) _menu.SetItemChecked(_menu.GetItemIndex(other),other==id);
+            }
             else
             {
                 if (id==100) d.Times=!d.Times;
@@ -350,6 +522,82 @@ internal partial class ChatUI : CanvasLayer
             Replay(p); Save();
         };
         ShowMenu();
+    }
+
+    private static readonly (Amount Amount,int Id)[] Amounts=[(Amount.Everything,110),(Amount.Normal,111),(Amount.Quiet,112)];
+
+    private Line? LineAt(Pane p,Vector2 at)
+    {
+        var feed=p.Feed;
+        float y=at.Y-feed.GetThemeStylebox("normal").GetMargin(Side.Top)+(float)feed.GetVScrollBar().Value;
+        if (y<0 || y>=feed.GetContentHeight()) return null;
+        for (int i=p.Shown.Count-1;i>=0;i--) if (feed.GetParagraphOffset(i)<=y) return p.Shown[i].Line;
+        return null;
+    }
+
+    private string SortOf(Line line)=>line.Sort??=ChatLines.Sort(ItemLinks.Plain(line.Text),Names?.Invoke() ?? []);
+
+    /// <summary>What can be done with a line: away with it, or into another window.</summary>
+    private void LineMenu(Pane p,Line line)
+    {
+        Activate(p);
+        var kind=line.Kind;
+        int bit=1<<(int)kind;
+        var ready=Array.Find(ReadyWindows,r=>r.Title==kind.ToString()) ?? new(kind.ToString(),MaySend(kind) && kind!=ChatKind.Channel ? kind : ChatKind.Say,kind);
+        var items=new List<(string Text,Action Do)>();
+        if (!ChatLines.Spoken(kind)) items.Add(("Hide lines like this",()=>Hide(line)));
+        if (p.Data.Mask!=bit)
+        {
+            items.Add(($"Hide {kind} here",()=>{ p.Data.Mask&=~bit; Replay(p); Save(); }));
+            items.Add(($"Move {kind} to its own window",()=>Open(ready,p)));
+        }
+        foreach (var other in _panes.Where(o=>o!=p && !o.Accepts(kind)).Take(6))
+            items.Add(($"Move {kind} to \"{other.Data.Title}\"",()=>
+            {
+                if (p.Data.Mask!=bit) p.Data.Mask&=~bit;
+                other.Data.Mask|=bit;
+                other.Data.Took|=bit;
+                Replay(p); Replay(other); Save();
+            }));
+        if (_hidden.Count>0) items.Add(("Hidden lines",()=>Callable.From(HiddenMenu).CallDeferred()));
+        items.Add(("Filters",()=>Callable.From(()=>Menu(p,false)).CallDeferred()));
+        _menu.Clear();
+        for (int i=0;i<items.Count;i++) _menu.AddItem(items[i].Text,i);
+        _choose=id=>items[id].Do();
+        ShowMenu();
+    }
+
+    private void Hide(Line line)
+    {
+        string sort=SortOf(line);
+        if (!_hidden.Exists(h=>h.Kind==line.Kind && h.Sort==sort)) _hidden.Add(new(line.Kind,sort,ItemLinks.Plain(line.Text)));
+        Refresh();
+    }
+
+    /// <summary>One line of each hidden sort. A click brings that sort back.</summary>
+    private void HiddenMenu()
+    {
+        _menu.Clear();
+        for (int i=0;i<_hidden.Count;i++)
+        {
+            string text=_hidden[i].Text;
+            _menu.AddCheckItem(text.Length>70 ? text[..70]+"…" : text,i);
+            _menu.SetItemChecked(i,true);
+        }
+        var all=_hidden.ToArray();
+        _choose=id=>
+        {
+            if (!_hidden.Remove(all[id])) _hidden.Add(all[id]);
+            _menu.SetItemChecked(id,_hidden.Contains(all[id]));
+            Refresh();
+        };
+        ShowMenu();
+    }
+
+    private void Refresh()
+    {
+        foreach (var p in _panes) Replay(p);
+        Save();
     }
 
     private void ReadyMenu(Pane p)
@@ -369,9 +617,10 @@ internal partial class ChatUI : CanvasLayer
     internal void Rename(string name)
     {
         _active.Heading.Text=_active.Data.Title=name;
+        Strip(_active);
         Save();
     }
-    internal void ClearView() { _active.Cleared=_seq; _active.Feed.Clear(); }
+    internal void ClearView() { _active.Cleared=_seq; Replay(_active); }
 
     internal IEnumerable<string> Texts => _lines.Select(l => l.Text);
 
@@ -380,16 +629,36 @@ internal partial class ChatUI : CanvasLayer
         var line=new Line(++_seq,time,kind,text);
         _lines.Enqueue(line);
         if (_lines.Count>550) { while (_lines.Count>500) _lines.Dequeue(); foreach (var p in _panes) Replay(p); return; }
-        foreach (var p in _panes) Render(p,line);
+        foreach (var p in _panes)
+        {
+            if (!Render(p,line) || !p.Data.Back || p.News==kind) continue;
+            p.News=kind;
+            Strip(Stack(p).Find(o=>!o.Data.Back)!);
+        }
     }
     private void Replay(Pane p)
     {
         p.Feed.Clear();
+        p.Shown.Clear();
         foreach (var line in _lines) Render(p,line);
     }
-    private static void Render(Pane p,Line line)
+    /// <returns>Whether the window shows the line.</returns>
+    private bool Render(Pane p,Line line)
     {
-        if (!p.Accepts(line.Kind) || line.Seq<=p.Cleared) return;
+        if (!p.Accepts(line.Kind) || line.Seq<=p.Cleared || !ChatLines.Fits(p.Data.Amount,line.Kind,line.Text)) return false;
+        if (_hidden.Exists(h=>h.Kind==line.Kind) && SortOf(line) is var sort && _hidden.Exists(h=>h.Kind==line.Kind && h.Sort==sort)) return false;
+        // The same thing again counts on. What somebody says, or how hard a blow was, stays in its order.
+        int times=1,back=ChatLines.Spoken(line.Kind) || line.Text.Any(char.IsDigit) ? 1 : 8;
+        for (int i=p.Shown.Count-1;i>=0 && i>=p.Shown.Count-back;i--)
+        {
+            var (old,count)=p.Shown[i];
+            if (old.Kind!=line.Kind || old.Text!=line.Text || line.Time-old.Time>TimeSpan.FromSeconds(30)) continue;
+            times=count+1;
+            p.Feed.RemoveParagraph(i);
+            p.Shown.RemoveAt(i);
+            break;
+        }
+        p.Shown.Add((line,times));
         if (p.Data.Times)
         {
             p.Feed.PushColor(new Color(Muted));
@@ -407,8 +676,15 @@ internal partial class ChatUI : CanvasLayer
             p.Feed.Pop();
             p.Feed.Pop();
         }
-        p.Feed.AddText("\n");
         p.Feed.Pop();
+        if (times>1)
+        {
+            p.Feed.PushColor(new Color(Muted));
+            p.Feed.AddText($"  (×{times})");
+            p.Feed.Pop();
+        }
+        p.Feed.AddText("\n");
+        return true;
     }
 
     public override void _Input(InputEvent input)
@@ -441,6 +717,16 @@ internal partial class ChatUI : CanvasLayer
     internal PopupMenu MenuForTest => _menu;
     /// <summary>What a chat window shows now.</summary>
     internal string FeedForTest(int window) => _panes[window].Feed.GetParsedText();
+    /// <summary>The middle of the line that has this text, on screen.</summary>
+    internal Vector2? SpotForTest(int window,string text)
+    {
+        var p=_panes[window];
+        int at=p.Shown.FindIndex(s=>s.Line.Text.Contains(text));
+        if (at<0) return null;
+        return p.Feed.GetGlobalTransform()*new Vector2(60,p.Feed.GetParagraphOffset(at)-(float)p.Feed.GetVScrollBar().Value+p.Feed.GetThemeStylebox("normal").GetMargin(Side.Top)+8);
+    }
+    internal void DropForTest(int window,int other)=>Join(_panes[window],_panes[other]);
+    internal string TabsForTest(int window)=>string.Join("|",_panes[window].Tabs.GetChildren().OfType<Button>().Select(b=>b.Text+(b.GetChildCount()>0 ? "*" : "")));
     internal string DraftForTest { get=>_active.Input.Text; set=>_active.Input.Text=value; }
 
     internal void Begin(string prefix)

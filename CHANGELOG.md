@@ -1,5 +1,13 @@
 # EverQuest changelog
 
+## Unreleased — A chat that is easier to tidy
+
+- Right-click a line in the chat to hide all lines like it, hide its kind, or move its kind to a window of its own or another one. Hidden lines brings them back.
+- Routine lines are left out from the start: sitting down, auto attack going off, misses between others and the like. Each chat window can show Everything, Normal or Quiet. Quiet also leaves out the single blows and what did not work.
+- The same line again no longer fills the chat. It counts on instead: "Your target is too far away, get closer! (×5)".
+- Drop a chat window on another to make tabs of them. A tab is marked when something new comes in. Pull a tab out to get the window back.
+- The log file still has every line.
+
 ## Unreleased — Chat windows with ready filters
 
 - The + on a chat window offers Combat, Talk, Group and raid, Loot and quests, System or an empty window. The new one opens in a free spot and takes those lines out of the window you clicked. Closing it gives them back.
