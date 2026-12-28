@@ -254,6 +254,16 @@ public abstract partial class CampCheckApp : Node3D
                 Leave(await HeightChecks.RunAll(this, opts, opts.Cache, EqAssetsIndex.ResolveAssetsRoot(opts.Assets), heights) ? 0 : 1);
                 return;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_PATHS") is { Length: > 0 } walks)
+            {
+                Leave(await PathChecks.RunAll(this, opts, opts.Cache, EqAssetsIndex.ResolveAssetsRoot(opts.Assets), walks) ? 0 : 1);
+                return;
+            }
+            if (OS.GetEnvironment("CAMP_CHECK_LIFTS") is { Length: > 0 } lifts)
+            {
+                Leave(await LiftChecks.RunAll(this, opts, opts.Cache, EqAssetsIndex.ResolveAssetsRoot(opts.Assets), lifts) ? 0 : 1);
+                return;
+            }
             string zoneLines = OS.GetEnvironment("CAMP_CHECK_ZONELINES_ONLY");
             if (zoneLines != "")
             {
@@ -518,7 +528,7 @@ public abstract partial class CampCheckApp : Node3D
                         await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
                         bool shown = DisplayServer.GetName() != "headless";
                         passed &= await DoorChecks.RunZone(doorGame,_session,name => shown ? CaptureAsync(name) : Task.CompletedTask,
-                            doors.Contains(':') && int.TryParse(doors.Split(':')[1], out int one) ? one : 0, doors.EndsWith(":spots"));
+                            doors.Contains(':') && int.TryParse(doors.Split(':')[1], out int one) ? one : 0, doors.EndsWith(":spots"), doors.EndsWith(":riders"));
                     }
                     Leave(passed ? 0 : 1);
                 }

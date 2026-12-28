@@ -11,7 +11,7 @@ namespace CampCheck.Diagnostics;
 /// <summary>
 /// Doors, levers and lifts. CAMP_CHECK_DOORS_ONLY=1 checks the data without a world, models also looks for
 /// the door models of every extracted zone, any zone code also uses every door
-/// of that zone, a zone code with a number such as gfaydark:69 only rides that lift, and gfaydark:spots measures the lifts for LiftSpots.json.
+/// of that zone, a zone code with a number such as gfaydark:69 only rides that lift, and gfaydark:spots measures the lifts for LiftSpots.json. gfaydark:riders lets a creature ride them after the player.
 /// A zone needs its door models, so it needs an EverQuest installation.
 /// </summary>
 internal static class DoorChecks
@@ -62,7 +62,7 @@ internal static class DoorChecks
         return _failures == 0;
     }
 
-    internal static async Task<bool> RunZone(GameplaySession game, WorldSession world, Func<string, Task> capture, int only = 0, bool spots = false)
+    internal static async Task<bool> RunZone(GameplaySession game, WorldSession world, Func<string, Task> capture, int only = 0, bool spots = false, bool riders = false)
     {
         _failures = 0;
         if (game.Doors is not { } doors || world.Player is not { } player) { Check(false, "the zone has no doors"); return false; }
@@ -82,6 +82,7 @@ internal static class DoorChecks
         }
         bool Hits(Vector3 from, Vector3 to, uint mask) => space.IntersectRay(PhysicsRayQueryParameters3D.Create(from, to, mask)).Count != 0;
 
+        if (riders) return await LiftChecks.RunPrivate(game, world, Tick);
         if (spots) { await Spots(); return _failures == 0; }
         if (only == 0) await EveryDoor();
         await Lifts();

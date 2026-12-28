@@ -17,7 +17,7 @@ What EverQuest had, what this game has, and what is left to build. Written 2026-
 | Area | Works today | Biggest gap |
 | --- | --- | --- |
 | Zones and creatures | 174 of 176 zones can be reached, 97 later zones have about 25,500 places to spawn | Little of it seen on screen yet. Pathfinding is being tested |
-| Mob combat | Classes, spells, fleeing, calling friends, raid bosses of every expansion | Creatures do not ride lifts |
+| Mob combat | Classes, spells, fleeing, calling friends, raid bosses of every expansion | Little |
 | Player combat | Melee, spells, stacking, resists, fizzles, resting | [Melee rules](reference/melee.md), [skills and training](reference/skill-training.md) |
 | Classes | 14 playable races, 15 classes, over 2,100 class spells to level 65 | [Pets](reference/pets.md) with bodies and orders, charm. [Class skills](reference/class-skills.md) and [alternate advancement](reference/alternate-advancement.md) work |
 | Death | Items stay on a corpse, experience debt, bind points, resurrection, consent, falls and drowning | Little |
@@ -72,7 +72,6 @@ Do not "fix" these.
 | --- | --- | --- | --- | --- |
 | **Pathfinding.** Creatures steer around things, follow your trail and in the end walk through obstacles. | in progress | L | Classic | Navigation data per zone |
 | **Boats that sail.** A click moves you to the next pier. See [zone lines](reference/zone-lines.md#where-the-game-differs). | in progress | L | Classic | Riding a moving object across zones |
-| **Creatures on lifts.** | missing | M | Classic | Pathfinding |
 | **Eleven zone line volumes** lead nowhere. | partial | S | Classic | A source |
 | **First look on screen** at the zones, raids, mob abilities and quests. They were checked mostly without a display. | partial | L | Classic | Paul's PC |
 
@@ -145,7 +144,7 @@ Made on 2026-12-27.
 1. **Play it.** A first evening on two computers, then zones, raids, quests, crafting and epics on screen. Fix what breaks.
 2. **Skills and spells to learn.** Done, see [skills and training](reference/skill-training.md).
 3. **Items with rules.** Missing item spells, books.
-4. **Living creatures.** Riding lifts, scripted battles with everyone taking part.
+4. **Living creatures.** Scripted battles with everyone taking part.
 5. **Everyday comfort.** The remaining commands, button sounds, server status and reconnecting.
 6. **The rest.** Player killing, languages, several raids, resurrection sickness and the small rows above.
 
