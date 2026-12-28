@@ -94,6 +94,7 @@ public partial class GameplaySession
     private void ShowIllusion(PlayerController player, int race)
     {
         _shownRace = race;
+        _spellSize = 0f;
         if (race == 0) player.EndIllusion();
         else if (IllusionLook(race) is var (look, size)) player.ShowIllusion(look, size);
         Equipment?.Refresh(Character);

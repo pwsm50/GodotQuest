@@ -32,6 +32,7 @@ public partial class GameplaySession
         Combat.Everyone=()=>_bots.Select(b=>b.Engine).Concat(_peers.Values.Select(p=>p.Engine));
         Combat.OtherHit+=ShowOtherHit;
         Combat.AllyReached+=ShowAlly;
+        Combat.AllyReached+=NoteSacrifice;
         Loot.Wallet=c=>_bots.FirstOrDefault(b=>b.State==c)?.Engine;
         Parties.Notice+=s=>Say(ChatKind.System,s);
         _partyUi=new PartyWindows(Parties,_world.AssetsRoot,member=>{

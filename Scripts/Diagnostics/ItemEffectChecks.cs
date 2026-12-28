@@ -87,14 +87,15 @@ internal static class ItemEffectChecks
             engine.PlayerTeleported += _ => seen++;
             engine.PlayerGated += () => seen++;
             engine.CorpseSought += () => seen++;
+            engine.WorldTouched += _ => seen++;
             engine.PlayerShadowStepped += () => seen++;
             engine.ItemSummoned += _ => seen++;
             engine.Befriended += (_, _) => seen++;
             engine.Message += text => { if (!text.EndsWith("begins to glow.")) seen++; };
             player.TakeDamage(100);
             player.RestoreEndurance(-20);
-            foreach (string ill in new[] { "blind", "poison", "disease" })
-                player.AddEffect(new ActiveEffect { Id = ill, Name = ill, IsDebuff = true, DurationSeconds = 60f, RemainingSeconds = 60f, IsBlind = ill == "blind", PoisonCounters = ill == "poison" ? 1 : 0, DiseaseCounters = ill == "disease" ? 1 : 0 });
+            foreach (string ill in new[] { "blind", "poison", "disease", "curse" })
+                player.AddEffect(new ActiveEffect { Id = ill, Name = ill, IsDebuff = true, DurationSeconds = 60f, RemainingSeconds = 60f, IsBlind = ill == "blind", PoisonCounters = ill == "poison" ? 1 : 0, DiseaseCounters = ill == "disease" ? 1 : 0, CurseCounters = ill == "curse" ? 1 : 0 });
             int hp = player.Hp, effects = player.ActiveEffects.Count, enemy = mob.Hp, endurance = player.Endurance;
             bool started = engine.TryUseItem(new ItemUse(item, true, () => -1, () => { }));
             Finish(engine);

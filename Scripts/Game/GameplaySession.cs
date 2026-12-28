@@ -292,6 +292,7 @@ public partial class GameplaySession : Node
         Feedback = new CombatFeedback(_world,this);
         AddChild(Feedback);
         AddChild(Sounds = new CombatSounds(_world, this));
+        AddChild(new Missiles(_world, this));
         yield return "sounds";
         WireEvents();
         WireTracking();
@@ -393,8 +394,8 @@ public partial class GameplaySession : Node
         {
             if(mob!=null && !Combat.ShowsText(mob)) return;
             string subject=mob?.Name ?? (kind=="Pet" ? "Your pet" : Character.Name);
-            // A resisted spell has its own message.
-            if (kind=="Resist") return;
+            // A resisted spell has its own message, and so has a blow turned aside.
+            if (kind=="Resist" || CombatEngine.IsAvoidance(kind)) return;
             Say(ChatKind.Combat,kind=="Miss" ? $"Attack missed {subject}." : kind=="Absorbed" ? $"A rune protects {subject}." : $"{subject} · {kind} {value:+#;-#;0}");
         };
         Content.DialogChanged += () =>
@@ -410,6 +411,7 @@ public partial class GameplaySession : Node
         WireMobAbilities();
         WireRaids();
         WireItemEffects();
+        WireWorldSpells();
         WireSurvival();
         WireBank();
         WireFactions();
@@ -423,7 +425,7 @@ public partial class GameplaySession : Node
         Combat.PlayerSwung += _ => _world.Player?.PlayOneShot(AvatarAnimState.Attack);
         Combat.AbilityCast += ability =>
         {
-            if (ability.Kind == AbilityKind.Ability && ability.DamageMax > 0f) _world.Player?.PlayOneShot(AvatarAnimState.Attack);
+            if (ability.IsAttack || ability.IsShot) _world.Player?.PlayOneShot(ability.IsShot ? AvatarAnimState.Ranged : AvatarAnimState.Attack);
         };
         Combat.CombatText += (mob, kind, value) =>
         {
@@ -1174,6 +1176,7 @@ public partial class GameplaySession : Node
         TickDoors(step);
         TickTraps(step);
         TickOnline(step);
+        TickWorldSpells(step);
         ShowBlindness();
 
         if (Character.IsAlive && _reviveTimer <= 0f)
@@ -1335,9 +1338,9 @@ public partial class GameplaySession : Node
         if (_world.Player != null)
         {
             bool canMove = !Entering && !typing && Character.IsAlive && _reviveTimer <= 0f &&
-                           !Character.IsHelpless && !Character.IsRooted;
+                           !Character.IsHelpless && !Character.IsRooted && !_fliesEye;
             _world.Player.InputEnabled = canMove;
-            if (!canMove && !typing) _world.CameraRig.ReleaseDrag();
+            if (!canMove && !typing && !_fliesEye) _world.CameraRig.ReleaseDrag();
             RunInFear();
         }
         if (ActionBar != null) ActionBar.HotkeysEnabled = !typing && !Escape.IsOpen && !UiEdit.IsEditing && !Dialog.IsShowing && Character.IsAlive && _reviveTimer <= 0f;

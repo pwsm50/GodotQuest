@@ -277,8 +277,14 @@ public partial class CharacterSheetUI : CanvasLayer
         {
             Fact("Skill", item.WeaponSkill.Replace("1HSlash", "1H Slash"));
             Fact("Damage", item.WeaponDamage.ToString());
-            Fact("Delay", item.WeaponDelay.ToString());
-            if (item.WeaponDamage > 0) Fact("Ratio", $"1 : {(double)item.WeaponDelay / item.WeaponDamage:0.##}");
+            if (item.WeaponDelay > 0) Fact("Delay", item.WeaponDelay.ToString());
+            if (item.Range > 0) Fact("Range", item.Range.ToString());
+            if (item.WeaponDamage > 0 && item.WeaponDelay > 0) Fact("Ratio", $"1 : {(double)item.WeaponDelay / item.WeaponDamage:0.##}");
+        }
+        else if (item.IsArrow)
+        {
+            Fact("Damage", item.WeaponDamage.ToString());
+            if (item.Range > 0) Fact("Range", item.Range.ToString());
         }
         else if (item.Ac != 0 || item.Kind is ItemKind.Armor or ItemKind.Shield) Fact("Armor Class", item.Ac.ToString());
         foreach (var (stat, n) in item.Stats.Where(k => (k.Key != "AC" || item.IsWeapon) && k.Value != 0)) Fact(stat, n.ToString("+0;-0"));
@@ -359,6 +365,7 @@ public partial class CharacterSheetUI : CanvasLayer
         if (effect.IsInvulnerable) parts.Add("Invulnerable");
         if (effect.IsLevitating) parts.Add("Levitating");
         if (effect.SeesInvisible) parts.Add("Sees the invisible");
+        if (effect.SharesSight) parts.Add("Sees through other eyes");
         if (effect.HidesFromAnimals) parts.Add("Unseen by animals");
         if (effect.SeesInDark) parts.Add("Sees in the dark");
         if (effect.SpellRune > 0) parts.Add($"Soaks up {effect.SpellRune} damage from spells");

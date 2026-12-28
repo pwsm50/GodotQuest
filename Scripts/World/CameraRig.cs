@@ -60,7 +60,15 @@ public partial class CameraRig : Node3D
     public float Yaw => _yaw;
     public float Elevation => _elevation;
     public bool IsFollowingPlayer => _follow != null;
-    public float Distance => FirstPerson ? 0f : _distance;
+    public float Distance => Elsewhere is { } other ? other.Inside ? 0f : _distance : FirstPerson ? 0f : _distance;
+
+    /// <summary>Another place to look at, or to look from, instead of the player.</summary>
+    internal (Vector3 At, bool Inside)? Elsewhere
+    {
+        get => _elsewhere;
+        set { bool back = _elsewhere != null && value == null; _elsewhere = value; if (back) Snap(); }
+    }
+    private (Vector3 At, bool Inside)? _elsewhere;
 
     private bool _wantsFirst;
     private float _elevationBehind = FollowElevation;
@@ -161,6 +169,13 @@ public partial class CameraRig : Node3D
 
         if (_follow != null && IsInstanceValid(_follow))
         {
+            if (_elsewhere is { } place)
+            {
+                _target = place.At;
+                _follow.HideBody(false);
+                UpdateCamera();
+                return;
+            }
             Vector3 p = _follow.VisualPosition;
             _target.X = p.X;
             _target.Z = p.Z;
@@ -288,7 +303,7 @@ public partial class CameraRig : Node3D
     public override void _UnhandledInput(InputEvent @event)
     {
         if (_benchmarkMode) return;
-        if (_follow != null && !_follow.InputEnabled)
+        if (_follow != null && !_follow.InputEnabled && _elsewhere is not { Inside: true })
         {
             if (_dragging || _leftDragging) ReleaseDrag();
             return;
@@ -303,7 +318,7 @@ public partial class CameraRig : Node3D
                     (_clickPossible, _clickTravel, _clickAt, _clickTime) = (!_leftDragging, 0f, mb.Position, Time.GetTicksMsec());
                 }
                 // Right mouse snaps the character forward, facing the same way as the camera.
-                if (_dragging && _follow != null)
+                if (_dragging && _follow != null && _elsewhere == null)
                     _follow.SetFacingYaw(_yaw + MathF.PI);
                 UpdateMouseCapture();
                 if (!_dragging && _clickPossible)
@@ -316,7 +331,7 @@ public partial class CameraRig : Node3D
                 _clickPossible = false;
                 // Left-drag turns only the camera; the character keeps its facing.
                 _leftDragging = mb.Pressed;
-                if(MouseRun) _follow.SetFacingYaw(_yaw + MathF.PI);
+                if(MouseRun && _elsewhere == null) _follow.SetFacingYaw(_yaw + MathF.PI);
                 UpdateMouseCapture();
                 break;
             case InputEventMouseButton mb when mb.Pressed && mb.ButtonIndex == MouseButton.WheelUp:
@@ -335,7 +350,7 @@ public partial class CameraRig : Node3D
                 }
                 _yaw -= dx;
                 // Right-drag turns the camera and snaps the character to camera forward.
-                if (_dragging && _follow != null)
+                if (_dragging && _follow != null && _elsewhere == null)
                     _follow.SetFacingYaw(_yaw + MathF.PI);
                 float minElevation = _follow != null ? -MathF.PI / 2 : 0.06f;
                 float maxElevation = _follow != null ? MathF.PI / 2 : 1.35f;
@@ -370,7 +385,7 @@ public partial class CameraRig : Node3D
         Vector3 pivot = _target;
         Vector3 position = pivot + offsetDir * Distance;
 
-        if (_follow is { Phasing: false } && !FirstPerson && IsInsideTree())
+        if (_follow is { Phasing: false } && Distance > 0f && IsInsideTree())
         {
             try
             {

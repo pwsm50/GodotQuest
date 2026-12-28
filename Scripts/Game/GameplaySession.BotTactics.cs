@@ -351,15 +351,26 @@ public partial class GameplaySession
         }
     }
 
+    /// <summary>Disciplines wait for a fight worth them: a defensive one when it gets tight, another at the start of a long fight.</summary>
+    private static bool Calls(TestPlayer b,Band band,Discipline style,bool hunted,float health)
+    {
+        if(b.Engine.ActiveDiscipline!=null || style.ResistsAll || style.StopsFear || style.StopsSpells || band.Focus is not {IsAlive:true} foe) return false;
+        if(style.Taken<0 || style.NeverHit || style.AlwaysRipostes || style.AlwaysDodges || style.AlwaysParries) return hunted && health<.5f;
+        bool useful=style.Dealt>0 && style.Taken<=0 || style.AlwaysCrits || style.AlwaysDoubles || style.Quicker>0 || style.AlwaysHits || style.Leech>0
+            || style.Next!="" || style.SlaysUndead && foe.IsUndead;
+        return useful && !hunted && b.Engine.IsAutoAttacking && foe.Hp>foe.MaxHp*.5f && foe.MaxHp>b.State.MaxHp*4;
+    }
+
     /// <summary>What someone does for their own life, before anything else.</summary>
     private bool Survive(TestPlayer b,Band band)
     {
         float health=(float)b.State.Hp/b.State.MaxHp;
         bool hunted=band.Foes.Any(m=>m.Holder==b.Engine && !m.IsMezzed);
-        foreach(var a in b.Abilities.Where(a=>a.TargetType==AbilityTarget.Self && Affords(b,a)))
+        foreach(var a in b.Abilities.Where(a=>(a.TargetType==AbilityTarget.Self || a.HasFlag(CombatEngine.HealingFlag)) && Affords(b,a)))
         {
+            if(Discipline.Of(a.Id) is {} style) { if(Calls(b,band,style,hunted,health) && Use(b,a)) return true; continue; }
             if(a.HasFlag("feign")) { if(hunted && health<.25f && !IsTank(b.Class) && band.Members.Any(o=>o!=b && o.Up) && Use(b,a)) return true; }
-            else if(a.Kind==AbilityKind.Ability && a.HealMax>0f) { if(health<(a.RecastSeconds>100f?.25f:.6f) && Use(b,a)) return true; }
+            else if(a.Kind==AbilityKind.Ability && (a.HealMax>0f || a.HasFlag(CombatEngine.HealingFlag))) { if(health<(a.RecastSeconds>100f?.25f:.6f) && Use(b,a)) return true; }
             else if(a.Kind==AbilityKind.Ability && a.AcModifier>0) { if(hunted && health<.8f && !Has(b.State,a) && Use(b,a)) return true; }
             else if(a.IsSpell && a.HpPerTick>0 && a.ManaPerTick>=0) { if(health<.5f && !Buffed(b,b.State,a) && Use(b,a)) return true; }
         }
@@ -459,7 +470,8 @@ public partial class GameplaySession
         if(engine.Pet is {IsAlive:true} pet && pet.Target!=foe) engine.CommandPetAttack(foe);
         if((SummonGear.Fights(b.Class) || mine && away<=CombatEngine.MeleeRange(foe)) && !engine.IsAutoAttacking) engine.StartAutoAttack();
         if(away<=CombatEngine.MeleeRange(foe) && SummonGear.Fights(b.Class))
-            foreach(var a in b.Abilities.Where(a=>a.Kind==AbilityKind.Ability && a.TargetType==AbilityTarget.SingleEnemy && !a.HasFlag("taunt") && !a.HasFlag("utility") && Affords(b,a)))
+            foreach(var a in b.Abilities.Where(a=>a.Kind==AbilityKind.Ability && a.TargetType==AbilityTarget.SingleEnemy && !a.HasFlag("taunt") && !a.HasFlag("utility") && Affords(b,a))
+                .OrderByDescending(a=>CombatEngine.StrikeWorth(a,foe)))
                 if(foe.IsAlive) Use(b,a,foe);
         if(!foe.IsAlive || Content.FindNpc(foe.DefId) is {} npc && !HasLineOfSight(npc,At(b.Actor))) return;
 

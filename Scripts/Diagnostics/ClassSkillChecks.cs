@@ -83,7 +83,7 @@ internal static class ClassSkillChecks
         Has(ClassId.Warrior, 35, "warrior_disarm");
         CharacterState wizard = MobClassChecks.Player(ClassId.Wizard, 1);
         ProgressionHelper.LearnAutoAbilities(wizard);
-        Check(ClassSkills.ForAll.Count() == 3 && ClassSkills.ForAll.All(a => wizard.HasLearned(a.Id)), "everyone can bind wounds, sense their heading and beg");
+        Check(ClassSkills.ForAll.Count == 3 && ClassSkills.ForAll.All(a => wizard.HasLearned(a.Id)), "everyone can bind wounds, sense their heading and beg");
         Check(!AbilityDatabase.All.Any(a => a.IsClassSkill && a.HasVendorScroll), "nobody sells class skills as scrolls");
         CharacterState old = MobClassChecks.Player(ClassId.Warrior, 12);
         CombatEngine engine = Engine(old);

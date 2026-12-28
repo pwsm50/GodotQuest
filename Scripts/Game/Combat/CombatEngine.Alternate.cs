@@ -101,9 +101,8 @@ public sealed partial class CombatEngine
 
     private void StartCooldown(AbilityDef ability)
     {
-        float wait = ability.IsAlternate && AlternateAbilities.Of(ability) is { } a ? AlternateAbilities.WaitOf(a, _player) : ability.RecastSeconds;
-        if (ability.IsClassSkill) wait = Math.Max(0f, wait - _player.Alternate.Value(AaEffect.ShorterWait, ClassSkills.NumberOf(ability.SkillId)));
-        if (wait > 0f) _cooldowns[ClassSkills.TimerOf(AlternateAbilities.Family(ability.Id))] = wait;
+        float wait = ability.IsAlternate && AlternateAbilities.Of(ability) is { } a ? AlternateAbilities.WaitOf(a, _player) : ReuseOf(ability);
+        if (wait > 0f) _cooldowns[TimerOf(ability)] = wait;
     }
 
     private static bool IsGroupBuff(AbilityDef ability)

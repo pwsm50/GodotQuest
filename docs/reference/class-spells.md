@@ -11,12 +11,12 @@ All twelve classes that cast have their spells and songs up to level 65, each wi
 
 | Class | Spells | Class | Spells |
 | --- | --- | --- | --- |
-| Bard | 105 | Necromancer | 194 |
-| Beastlord | 124 | Paladin | 100 |
-| Cleric | 193 | Ranger | 108 |
-| Druid | 207 | Shadow Knight | 106 |
-| Enchanter | 252 | Shaman | 222 |
-| Magician | 238 | Wizard | 156 |
+| Bard | 111 | Necromancer | 207 |
+| Beastlord | 126 | Paladin | 104 |
+| Cleric | 207 | Ranger | 110 |
+| Druid | 217 | Shadow Knight | 116 |
+| Enchanter | 262 | Shaman | 230 |
+| Magician | 243 | Wizard | 192 |
 
 Gate, rings, circles and portals are not in these numbers. They come from the [zone lines](zone-lines.md#travel-spells).
 
@@ -39,16 +39,28 @@ Gate, rings, circles and portals are not in these numbers. They come from the [z
 - Every spell has its own range, usually 200 EverQuest units (61 m) for harm and 100 (30 m) for help. Group spells reach as far as their area. Spells need no reagents.
 - Sleep, charm, fear and stuns do nothing above the level limit of the spell. Without one of its own, a stun works up to level 55. Nothing above level 52 can be frightened.
 
+## Spells that move or change someone in the world
+
+- **Call of the Hero** brings a member of the group, in the same zone, to the caster.
+- **Evacuate, Succor** and their kind take the group near the caster to a safe place in the same zone, or to the zone they name. The safe places are EverQuest's own, in `ZoneLines.json`.
+- **Translocate** and **Sacrifice** ask the other player first. A sacrifice must be level 46 to 60 and costs experience like any death. The caster gets an Essence Emerald. Test players cannot be sent away.
+- **Summon Corpse** brings the caster's nearest corpse, or that of a targeted group member, to the caster's feet. Lesser Summon Corpse works for players up to level 35, the others up to 65.
+- **Shrink, Grow** and the like change a player's height step by step, never below a gnome's or above an ogre's. It lasts until the player leaves the game. The camera and what others see follow.
+- **Bind Sight** looks out of the target's eyes. **Eye of Zomm** is flown with the movement keys, and a jump brings it back. A step by the caster ends both. Others do not see the eye.
+- **Sentinel** tells the caster once when a creature comes near the place. The three senses turn the caster to the nearest undead, summoned creature or animal. True North turns them north.
+- **Wake of Karana** ends rain and snow in the zone for everyone.
+
 ## Not in the game
 
-These only do things the game does not have, so they are left out: Bind Sight, Eye of Zomm, Identify, Invisibility versus Animals, Lyssa's Cataloging Libretto, Lyssa's Solidarity of Vision, Sense Animals, Sense Summoned, Sense the Dead, Sentinel, Shrink, Sight Graft, Summon Corpse, True North and Voice Graft.
-
-Of the later spells these are missing too: cures for curses, spells that change how much anger one draws, focus effects such as Blessing of Piety, Banishment, Call of the Hero, Divine Intervention, Dyzil's Deafening Decoy, Rage of Zomm, Sacrifice, Spellshield, Splurt and Summon Companion. Spells for a familiar keep its good effects without the creature. Disciplines are not spells and are not in the game.
+- Pets have no body in the world yet, so spells for one have nothing to work on: Summon Companion, Valiant Companion, Tiny Companion, Summon Warder, Sight Graft and Voice Graft. Rage of Zomm and Dyzil's Deafening Decoy need such a body too, to draw attacks.
+- Identify and Lyssa's Cataloging Libretto: every item already shows all it does.
+- Spells for a familiar keep its good effects without the creature.
+- Disciplines are not spells.
 
 Bind Affinity, Locate Corpse, Revive, Resuscitate and Resurrection are described in [experience and death](experience-and-death.md).
 
-Some spells do only part of what they should. Gravity Flux hurts but does not throw anyone up, absorbing magic damage does nothing, and night vision and seeing the invisible only show as a buff.
+Gravity Flux hurts but does not throw anyone up, and seeing the invisible only shows as a buff.
 
 ## Code and checks
 
-`ClassSpells.cs` reads the file, turns each spell into an ability and holds the stacking rule. `CombatEngine.ClassSpells.cs` casts them. What a spell does to its target is shared with [item effects](item-effects.md). `CAMP_CHECK_SPELLS_ONLY=1` with `--self-test` checks the catalog and the rules, and casts every spell once.
+`ClassSpells.cs` reads the file, turns each spell into an ability and holds the stacking rule. `CombatEngine.ClassSpells.cs` casts them. What a spell does to its target is shared with [item effects](item-effects.md). `CAMP_CHECK_SPELLS_ONLY=1` with `--self-test` checks the catalog and the rules, and casts every spell once. With a zone code instead of 1 it casts the spells above in that zone, and `CAMP_CHECK_ONLINE_ONLY=spells` sends them between two players. The spells above are in `GameplaySession.WorldSpells.cs`.

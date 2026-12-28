@@ -182,6 +182,8 @@ internal static class ClassicItems
             RunSpeedPct = runSpeedPct,
             HastePct = hastePct,
             WeaponDamage = damage,
+            // An ordinary bow. Real items bring their own reach.
+            Range = ranged ? 100 : 0,
             WeaponDelay = delay,
             WeaponSkill = skill,
             WeaponVisual = new WeaponVisualDef

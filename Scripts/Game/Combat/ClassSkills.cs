@@ -57,12 +57,8 @@ internal static class ClassSkills
     }
 
     /// <summary>What everyone can do, whatever their class.</summary>
-    internal static IEnumerable<AbilityDef> ForAll => AbilityDatabase.All.Where(a => a.IsClassSkill && a.ClassName == "ALL");
-
-    internal static void Learn(CharacterState who, List<string> learned)
-    {
-        foreach (var skill in ForAll) if (who.LearnAbility(skill.Id)) learned.Add(skill.Id);
-    }
+    internal static IReadOnlyList<AbilityDef> ForAll => _forAll ??= AbilityDatabase.All.Where(a => a.IsClassSkill && a.ClassName == "ALL").ToArray();
+    private static AbilityDef[]? _forAll;
 
     /// <summary>Abilities that wait for each other.</summary>
     internal static string TimerOf(string ability) => ability switch { EvadeId => "rogue_hide", "rogue_pick_pocket" => BeggingId, _ => ability };

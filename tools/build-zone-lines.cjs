@@ -126,6 +126,9 @@ out.spells = spells;
 // ---- objects that take the player elsewhere when clicked
 const clicks = table('doors').filter(d => [57, 58].includes(d.opentype) && d.dest_zone && !/^(none|0)$/i.test(d.dest_zone) && names.has(d.zone.toLowerCase())).map(d => [ERAS[Math.max(era(names.get(d.zone.toLowerCase())), d.min_expansion)], d.zone.toLowerCase(), d.name, [d.pos_x, d.pos_y, d.pos_z].map(Math.round).join(', '), d.keyitem || '', d.dest_zone.toLowerCase(), [d.dest_x, d.dest_y, d.dest_z].map(Math.round).join(', '), d.dest_heading].join('\t'));
 
+// Where Evacuate, Succor and the like bring people inside a zone.
+for (const z of zones) if (out.zones[z.short_name.toLowerCase()]) out.zones[z.short_name.toLowerCase()].safe = [z.safe_x, z.safe_y, z.safe_z].map(r1);
+
 const save = (name, head, rows) => fs.writeFileSync(path.join(root, 'docs/research/zone-lines', name), head.join('\t') + '\n' + rows.join('\n') + '\n');
 if (!keepLines) save('zone-lines.tsv', ['era', 'zone', 'number', 'from x, y, z', 'to x, y, z', 'leads to', 'arrival x, y, z', 'heading', 'source'], tsv);
 save('click-teleports.tsv', ['era', 'zone', 'object', 'x, y, z', 'key item', 'leads to', 'arrival x, y, z', 'heading'], clicks);

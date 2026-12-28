@@ -349,7 +349,7 @@ public sealed partial class CombatEngine
     // ------------------------------------------------------------------------------------------------ cooldowns / queries
 
     public float GetCooldownRemaining(string abilityId)
-        => !string.IsNullOrWhiteSpace(abilityId) && _cooldowns.TryGetValue(ClassSkills.TimerOf(AlternateAbilities.Family(abilityId)), out float value) ? Math.Max(0f, value) : 0f;
+        => !string.IsNullOrWhiteSpace(abilityId) && _cooldowns.TryGetValue(AbilityDatabase.Get(abilityId) is { } ability ? TimerOf(ability) : abilityId, out float value) ? Math.Max(0f, value) : 0f;
 
     public bool IsAbilityReady(string abilityId, out string reason)
     {
@@ -369,7 +369,7 @@ public sealed partial class CombatEngine
             reason = "Already casting.";
             return false;
         }
-        if (WhyNoSpell(ability, Target) is { } hindrance) { reason = hindrance; return false; }
+        if ((WhyNoSpell(ability, Target) ?? WhyNoStrike(ability, Target)) is { } hindrance) { reason = hindrance; return false; }
         if (NeedsEnemy(ability, Target))
         {
             CombatMob? target = Target;
@@ -413,7 +413,7 @@ public sealed partial class CombatEngine
             if (IsMelee(ability) && !IsFacing(resolved)) { Message?.Invoke(FacingMessage); return false; }
         }
 
-        if (WhyNoSpell(ability, target ?? Target) is { } hindrance) { Message?.Invoke(hindrance); return false; }
+        if ((WhyNoSpell(ability, target ?? Target) ?? WhyNoStrike(ability, target ?? Target)) is { } hindrance) { Message?.Invoke(hindrance); return false; }
         if (ability.LendsGoodwill && FriendTarget?.Invoke(ability.IsSong ? 100f : 200f) is { } unfriendly) { Message?.Invoke(unfriendly); return false; }
         if (ability.TargetType != AbilityTarget.SingleAlly || ally is not { _player.IsAlive: true }) ally = null;
         else if (DistanceTo(ally) > ReachOf(ability)) { Message?.Invoke("Your target is too far away."); return false; }
@@ -506,7 +506,6 @@ public sealed partial class CombatEngine
         }
 
         // Instant ability / spell.
-        if (ability.Kind == AbilityKind.Spell && ability.CastTimeSeconds <= 0.001f) { /* fall through */ }
         ExecuteAbility(ability, _castTarget ?? target ?? Target, pulse: false);
         StartCooldown(ability);
         AbilityCast?.Invoke(ability);
@@ -521,9 +520,10 @@ public sealed partial class CombatEngine
         if (ability.Kind == AbilityKind.Song)
         {
             // Instrument resonance (1.5 basic drum/lute/flute/horn, 2.0, 2.4) scaled by instrument skill versus cap.
-            songPower = SkillDatabase.SongPowerMultiplier(ability.InstrumentType, _player) + SongMastery(ability);
+            songPower = Math.Max(SkillDatabase.SongPowerMultiplier(ability.InstrumentType, _player), ActiveDiscipline?.SongPower ?? 0f) + SongMastery(ability);
         }
         if (ability.IsAlternate && !pulse && UseAlternate(ability, target)) return;
+        if (ability.Kind == AbilityKind.Ability && UseMeleeAbility(ability, target)) return;
 
         if (UseClassSkill(ability, target))
         {
@@ -811,7 +811,8 @@ public sealed partial class CombatEngine
 
     private void RollAbilitySkillUp(AbilityDef ability)
     {
-        if (_player.AllAbilities || ability.IsAlternate || ability.HasFlag(ClassSkills.ZoneFlag)) return;
+        // Strikes and shots practice their skill with the blow itself.
+        if (_player.AllAbilities || ability.IsAlternate || ability.HasFlag(ClassSkills.ZoneFlag) || ability.HasFlag(StrikeFlag) || ability.HasFlag(RangedFlag) || ability.HasFlag(HealingFlag)) return;
         if (ability.Kind is AbilityKind.Spell or AbilityKind.Song)
             RollSkillUp(SkillDatabase.CastingSkillFor(ability));
         else if (!string.IsNullOrWhiteSpace(ability.SkillId) && SkillDatabase.IsKnownSkill(ability.SkillId))
@@ -879,14 +880,14 @@ public sealed partial class CombatEngine
 
     /// <summary>Kicks, bashes, backstabs and other weapon skills. Taunt and spells reach farther.</summary>
     private static bool IsMelee(AbilityDef a)
-        => a.Kind == AbilityKind.Ability && a.TargetType == AbilityTarget.SingleEnemy && !a.HasFlag("taunt") && !a.IsAlternate;
+        => a.Kind == AbilityKind.Ability && a.TargetType == AbilityTarget.SingleEnemy && !a.HasFlag("taunt") && !a.HasFlag(RangedFlag) && !a.IsAlternate;
 
     private float GetWeaponDelaySeconds(EquipSlot hand = EquipSlot.MainHand)
     {
         ItemDef? weapon = _player.GetEquippedItem(hand);
         float delay = weapon != null && weapon.IsWeapon && weapon.WeaponDelay > 0 ? weapon.WeaponDelay / 10f : FistDelaySeconds;
         float haste = Math.Clamp(_player.HastePct, -50f, 150f);
-        delay /= 1f + haste / 100f;
+        delay = delay / (1f + haste / 100f) - delay * (ActiveDiscipline?.Quicker ?? 0) / 100f;
         return Math.Clamp(delay, 0.5f, 10f);
     }
 
@@ -977,7 +978,7 @@ public sealed partial class CombatEngine
         if (_offSwingTimer > 0f) return;
         _offSwingTimer = GetWeaponDelaySeconds(EquipSlot.OffHand);
         RollSkillUp(SkillDatabase.DualWield);
-        if (_rng.Next(400) >= _player.GetSkill(SkillDatabase.DualWield) + _player.Level) return;
+        if (_rng.Next(400) >= DualWieldChance) return;
         BreakInvisibility();
         Anger(target);
         _offStrikeTarget = target;
@@ -989,28 +990,16 @@ public sealed partial class CombatEngine
     {
         ItemDef? weapon = _player.GetEquippedItem(hand);
         string skillId = SkillDatabase.CombatSkillForWeapon(weapon, _player);
-        int skill = _player.GetSkill(skillId);
-        int cap = SkillDatabase.GetCap(_player, skillId);
-        float skillFactor = cap > 0 ? Math.Clamp((float)skill / cap, 0f, 1.2f) : 0.5f;
-        float hitChance = 0.52f + (skillFactor - 0.5f) * 0.34f + (_player.GetStat(StatId.Dexterity) - 75) * 0.0025f -
-                          (mob.Level - _player.Level) * 0.035f;
-        hitChance = Math.Clamp(hitChance, 0.2f, 0.95f);
-        RollSkillUp(skillId);
-        bool hit = _rng.NextDouble() <= hitChance;
-        if (hit && MobAvoids(mob, IsBehind(mob)) is { } avoided)
-        {
-            hit = false;
-            Message?.Invoke($"{mob.Name} {avoided} your attack!");
-            if (avoided == "ripostes") MobAttacksPlayer(mob);
-            if (!_player.IsAlive) return;
-        }
+        bool hit = BlowLands(mob, skillId, hand);
+        if (!_player.IsAlive) return;
         PlayerStruck?.Invoke(mob, skillId, hit);
-        if (!hit) { CombatText?.Invoke(mob,"Miss",0); return; }
-        if (IsImmuneToMelee(mob, hand)) { Anger(mob); Message?.Invoke($"Your weapon has no effect on {mob.Name}."); return; }
+        if (!hit) return;
 
         int weaponDamage = weapon is { IsWeapon: true, WeaponDamage: > 0 } ? _player.Scaled(weapon, weapon.WeaponDamage) + ExtraDamage(weapon, mob) : FistDamage;
-        int damage = PlayerBlow(mob, skillId, weaponDamage) + (hand == EquipSlot.MainHand ? DamageBonus(weapon) : 0);
+        int damage = PlayerBlow(mob, skillId, weaponDamage, hand == EquipSlot.MainHand ? DamageBonus(weapon) : 0);
+        int before = mob.Hp;
         DamageMob(mob, damage, "melee", melee: true);
+        if (ActiveDiscipline is { Leech: > 0 } style) ApplyHealing(Math.Max(1, Math.Min(before, damage) * style.Leech / 100));
         int shield = mob.Effects.Sum(e => e.DamageShield);
         // The game of a foe in a duel sends what its shield does.
         if (shield > 0 && !mob.IsDuelist) DamagePlayerSide(mob, shield);
@@ -1027,6 +1016,8 @@ public sealed partial class CombatEngine
     private bool InRange(AbilityDef ability, CombatMob target)
     {
         if (ability.TargetType != AbilityTarget.SingleEnemy) return true;
+        // WhyNoShot knows how far the bow carries.
+        if (ability.HasFlag(RangedFlag)) return true;
         float distance = target.DistanceTo(_playerX, _playerY, _playerZ);
         return distance <= (IsMelee(ability) ? MeleeRange(target) : ReachOf(ability) + target.BodyRadius);
     }
@@ -1152,6 +1143,14 @@ public sealed partial class CombatEngine
         return learned;
     }
 
+    /// <summary>The player gives their life for a spell.</summary>
+    internal void GiveLife()
+    {
+        if (!_player.IsAlive) return;
+        _player.TakeDamage(_player.Hp);
+        if (!_player.IsAlive) OnCharacterDied();
+    }
+
     private void OnCharacterDied()
     {
         if (_deathHandled) return;
@@ -1184,10 +1183,10 @@ public sealed partial class CombatEngine
         // Defensive pet takes the blow when it has aggro and is alive.
         PetState? pet = PetGuards(mob);
         int targetAc = pet != null ? pet.Armor : _player.ArmorClass + _player.GetSkill(SkillDatabase.Defense) / 5;
-        float hitChance = 0.58f + (mob.Level - _player.Level) * 0.03f;
-        hitChance = Math.Clamp(hitChance, 0.2f, 0.92f);
         bool sitting = pet == null && PlayerSitting;
-        if (!sitting && _rng.NextDouble() > hitChance) { CombatText?.Invoke(null,"Miss",0); return false; }
+        if (pet == null && !sitting && PlayerAvoids(mob)) return false;
+        float hitChance = pet == null ? MobHitChance(mob) : Math.Clamp(0.58f + (mob.Level - _player.Level) * 0.03f, 0.2f, 0.92f);
+        if (!sitting && _rng.NextDouble() >= hitChance) { CombatText?.Invoke(null,"Miss",0); return false; }
 
         if (verb == null) { min = mob.DamageMin; max = mob.DamageMax; }
         float raw = (sitting ? Math.Max(Math.Max(1, min), max) : _rng.Next(Math.Max(1, min), Math.Max(Math.Max(1, min), max) + 1)) + mob.Level / 2;
@@ -1195,6 +1194,7 @@ public sealed partial class CombatEngine
         int power = mob.Effects.Sum(e => e.AttackModifier + e.StatModifiers.GetValueOrDefault(StatId.Strength));
         raw *= Math.Clamp(1f + power / 400f, 0.5f, 1.5f);
         int damage = Math.Max(1, (int)MathF.Round(raw * 100f / (100f + Math.Max(0, targetAc))));
+        if (pet == null) damage = SoftenBlow(damage);
         if (verb != null) Message?.Invoke($"{mob.Name} {verb} {pet?.Name ?? _player.Name} for {damage} points of damage.");
         if (pet == null) RollSkillUp(SkillDatabase.Defense);
         DamagePlayerSide(mob, damage, melee: true);
@@ -1433,6 +1433,8 @@ public sealed partial class CombatEngine
         }
 
         TickRecovery(dt);
+        WatchFrenzy();
+        WatchDiscipline();
 
         TickClassSkills(dt);
 
@@ -1476,6 +1478,8 @@ public sealed partial class CombatEngine
 
         // Player melee.
         TickAutoAttack(dt);
+        TickShots(dt);
+        TickDoubt(dt);
         TickRains(dt);
 
         // Pet.
@@ -1651,8 +1655,7 @@ public sealed partial class CombatEngine
         SkillDatabase.SetAllSkillsToCap(warrior);
         IReadOnlyList<string> learned = ProgressionHelper.LearnAutoAbilities(warrior);
         Check(learned.Count >= 2 && warrior.KnowsAbility("warrior_taunt") && warrior.KnowsAbility("warrior_kick"), "warrior level 1 auto abilities not learned");
-        Check(AbilityDatabase.GetAutoLearned("WARRIOR", 15).Any(a => a.Id == "warrior_bash") && !AbilityDatabase.GetAutoLearned("WARRIOR", 34).Any(a => a.Id == "warrior_disarm") && AbilityDatabase.GetAutoLearned("WARRIOR", 35).Any(a => a.Id == "warrior_disarm"),
-            "warriors should learn Bash at level 6 and Disarm at 35");
+        Check(AbilityDatabase.GetAutoLearned("WARRIOR", 6).Any(a => a.Id == "warrior_bash") && AbilityDatabase.Get("warrior_disarm")?.Level == 35, "warriors should learn Bash at level 6 and Disarm at 35");
         Check(!AbilityDatabase.GetAutoLearned("WARRIOR", 20).Any(a => a.Level > 20), "auto list should stop at level 20");
         var engine = new CombatEngine(warrior, 12345);
         var practiceTarget = new CombatMob { Hp = 10, MaxHp = 10, DebugUnkillable = true };

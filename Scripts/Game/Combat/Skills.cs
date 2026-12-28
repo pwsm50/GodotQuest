@@ -53,6 +53,13 @@ public static class SkillDatabase
     public const string DoubleAttack = "Double Attack";
     public const string Bash = "Bash";
     public const string Kick = "Kick";
+    public const string RoundKick = "Round Kick";
+    public const string TigerClaw = "Tiger Claw";
+    public const string EagleStrike = "Eagle Strike";
+    public const string DragonPunch = "Dragon Punch";
+    public const string FlyingKick = "Flying Kick";
+    public const string Mend = "Mend";
+    public const string Intimidation = "Intimidation";
     public const string Disarm = "Disarm";
     public const string SafeFall = "Safe Fall";
     public const string Swimming = "Swimming";
@@ -114,11 +121,18 @@ public static class SkillDatabase
         Add(Dodge, "Dodge", SkillCategory.Defense, "AGI", "Chance to avoid an attack completely.");
         Add(Parry, "Parry", SkillCategory.Defense, "DEX", "Front-only chance to deflect a blow.");
         Add(Riposte, "Riposte", SkillCategory.Defense, "DEX", "Front-only chance to counter-attack.");
-        Add(Block, "Block", SkillCategory.Defense, "DEX", "Monk block chance.");
+        Add(Block, "Block", SkillCategory.Defense, "DEX", "Chance to stop a blow from the front with bare hands.");
         Add(DualWield, "Dual Wield", SkillCategory.Defense, "DEX", "Chance for an off-hand swing.");
         Add(DoubleAttack, "Double Attack", SkillCategory.Defense, "DEX", "Chance for a second blow with the same swing. The off hand needs a skill of 150.");
         Add(Bash, "Bash", SkillCategory.Defense, "STR", "Shield bash: damage and brief stun.");
         Add(Kick, "Kick", SkillCategory.Defense, "STR", "Kick special attack.");
+        Add(RoundKick, "Round Kick", SkillCategory.Defense, "STR", "The monks' spinning kick.");
+        Add(TigerClaw, "Tiger Claw", SkillCategory.Defense, "STR", "The monks' quick strike with the claw hand.");
+        Add(EagleStrike, "Eagle Strike", SkillCategory.Defense, "STR", "The monks' strike with stiff fingers.");
+        Add(DragonPunch, "Dragon Punch", SkillCategory.Defense, "STR", "The monks' hardest punch.");
+        Add(FlyingKick, "Flying Kick", SkillCategory.Defense, "STR", "The monks' leaping kick, the strongest of their strikes.");
+        Add(Mend, "Mend", SkillCategory.Defense, "WIS", "The monks' way to heal a quarter of their health. The skill is the chance in percent.");
+        Add(Intimidation, "Intimidation", SkillCategory.Utility, "CHA", "Fill an enemy with doubt until it runs.");
         Add(Disarm, "Disarm", SkillCategory.Defense, "DEX", "Chance to disarm an enemy.");
         Add(SafeFall, "Safe Fall", SkillCategory.Defense, "AGI", "Reduces falling damage. Monk 200, Rogue 94, Bard 40 (classic caps).");
         Add(Swimming, "Swimming", SkillCategory.Utility, "STA", "Swim faster.");
@@ -290,6 +304,8 @@ public static class SkillDatabase
                 return cls switch { "WARRIOR" => 240, "CLERIC" => 165, "PALADIN" => 200, "SHADOWKNIGHT" => 200, "RANGER" => 0, "SHAMAN" => 0, _ => 0 };
             case Kick:
                 return cls switch { "MONK" => 252, "WARRIOR" => 240, "PALADIN" or "RANGER" or "SHADOWKNIGHT" or "BARD" or "ROGUE" => 200, _ => 0 };
+            case Mend:
+                return cls == "MONK" ? 200 : 0;
             case Disarm:
                 return cls switch { "WARRIOR" => 200, "PALADIN" => 70, "RANGER" => 55, "SHADOWKNIGHT" => 70, "MONK" => 200, "ROGUE" => 200, _ => 0 };
             case SafeFall:

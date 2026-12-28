@@ -53,7 +53,7 @@ There are 21 slots. Shoulders, Back, OffHand, Range and Ammo came last, and save
 
 - ItemDef.Slot is the usual slot of an item and OtherSlots the rest. ItemDef.Fits answers for one slot. Ears, wrists and fingers always come in pairs. DroppedItems reads the slots from the EverQuest slot bits in Loot.items.json. A container cannot be worn, because worn gear cannot hold items.
 - CharacterState.CannotEquip holds the rules and the reason shown to the player. A two-handed weapon and an off-hand item exclude each other. A weapon in the off hand needs the Dual Wield skill: monks from level 1, warriors and rogues from 13, rangers and bards from 17. These levels are from memory of the classic class tables, so check them.
-- Bows and throwing weapons go in Range and arrows in Ammo. Only Ammo and throwing weapons stack while worn. CharacterSave.GearCounts keeps the number. Nothing can be fired yet.
+- Bows and throwing weapons go in Range and arrows in Ammo. Only Ammo and throwing weapons stack while worn. CharacterSave.GearCounts keeps the number. How they are fired: [melee](melee.md#bows-and-throwing).
 - An off-hand weapon swings on its own delay. Each time, (Dual Wield skill + level) / 400 decides whether it strikes. It gets no level damage bonus. See [combat research](../research/combat-and-leveling.md). A monk's empty off hand does not strike.
 - An instrument strengthens songs from either hand or the range slot.
 - Of worn haste items only the strongest counts. Before these slots, worn haste was shown but had no effect.

@@ -79,6 +79,7 @@ public sealed partial class CombatEngine
     private CombatEngine? AsHolder => _world == null ? null : this;
     internal bool Holds(CombatMob mob) => ReferenceEquals(mob.Holder, AsHolder);
     private bool TakesPart(CombatMob mob) => Holds(mob) || mob.Threat.ContainsKey(this);
+    internal (float X, float Y, float Z) Place => (_playerX, _playerY, _playerZ);
     private float DistanceTo(CombatEngine other)
         => MathF.Sqrt(MathF.Pow(other._playerX - _playerX, 2) + MathF.Pow(other._playerY - _playerY, 2) + MathF.Pow(other._playerZ - _playerZ, 2));
     private bool _retired;
