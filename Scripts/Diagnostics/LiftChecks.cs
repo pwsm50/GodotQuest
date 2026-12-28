@@ -170,8 +170,8 @@ internal static class LiftChecks
             // Creatures only move near the player.
             player.TeleportTo(low + Vector3.Up * .05f);
             await wait(1f);
-            var npc = game.Content.Npcs.Where(n => n.IsAlive && n.Def.Kind == NpcKind.Mob && !n.Def.IsAquatic && !n.Def.RunsWhenHurt && game.MobOf(n) is { } m && m.Owner == null && m.Raid == null)
-                .MinBy(n => At(n).DistanceSquaredTo(lift.Low))!;
+            var npc = game.Content.Npcs.Where(n => n.IsAlive && n.Def.Kind == NpcKind.Mob && !n.Def.IsAquatic && game.MobOf(n) is { } m && m.Owner == null && m.Raid == null)
+                .OrderBy(n => n.Def.RunsWhenHurt).ThenBy(n => At(n).DistanceSquaredTo(lift.Low)).First();
             Vector3 home = At(npc);
             // Guards leave it alone, and nothing else ends the ride early.
             if (game.MobOf(npc) is { } hunter) hunter.DebugUnkillable = true;
