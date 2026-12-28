@@ -102,7 +102,7 @@ out.boats = SAILS.map(([a, b, name]) => { const [x, y, z, dx, dy, dz] = PIERS[a]
 // zone points where it has them. The portals to Odus and Velious share one platform, so each has the side where its keeper stands.
 // Kunark's platform lies lower than the others.
 const SPIRES = [['northkarana', 1206, -3685, -7.9, 40, 'Antonica', -362, 41, 30, [1209, -3685, -5]], ['gfaydark', -450, -2017, 0, 40, 'Faydwer', 29, 349, 30, [-450, -2017, 3]], ['tox', -911, -1514, -36.8, 40, 'Odus', 351, -25, 17, [-911, -1514, -34]],
-  ['dreadlands', 9659, 3069, 1049.2, 40, 'Kunark', 109, -460, 30, [9658, 3047, 1052], -64], ['greatdivide', -2699, -1891, -45.6, 40, 'Velious', 387, -25, 17, [-2643, -1887, -47]]];
+  ['dreadlands', 9659, 3069, 1049.2, 40, 'Kunark', 109, -460, 30, [9658, 3047, 1052], -63], ['greatdivide', -2699, -1891, -45.6, 40, 'Velious', 387, -25, 17, [-2643, -1887, -47]]];
 out.portals = SPIRES.flatMap(([zone, x, y, z, reach, land, nx, ny, nreach, back, nz = -48]) => [
   { name: 'the Nexus', zone, at: [x, y, z], reach, to: { to: 'nexus', x: 0, y: 0, z: -32, h: 128 } }, { name: land, zone: 'nexus', at: [nx, ny, nz], reach: nreach, to: { to: zone, x: back[0], y: back[1], z: back[2], h: 128 } }]);
 

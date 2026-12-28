@@ -69,11 +69,17 @@ const FLOORS=[[[2,166],660,100,40],[[4,167],670,750,75],[[16,165],170,755,175],[
 const SCRIPTED={frozenshadow:new Map(FLOORS.flatMap(([ids,x,y,z])=>ids.map(id=>[id,{zone:'frozenshadow',x,y,z,heading:0}])))};
 // Misspelled in the database.
 const RENAMED={TCHEST301:'TCHESTS301'};
-// The gate and the tower of the arena that replaced the old one years later. Their models are in its arena2.eqg and no older file.
-const LATER={arena:/^OB[JP]_/};
+// The gate, the tower and the book of the arena that replaced the old one years later. The models of the first two are in its
+// arena2.eqg and no older file, and the book hangs beyond the edge of the old one.
+const LATER={arena:/^(OB[JP]_|POKTELE)/};
 
 const round=v=>+(+v).toFixed(2),all=new Map;
+const seen=new Set;
 for(const d of db.doors){
+  // The book of the Nexus and the way from Jaggedpine to Blackburrow are in the database twice.
+  const same=[d.zone,d.name,d.pos_x,d.pos_y,d.pos_z,d.dest_zone].join();
+  if(TELEPORTS.has(d.opentype)&&seen.has(same)) continue;
+  seen.add(same);
   const z=zones.get(d.zone);
   if(!z||z.expansion>LAST) continue;
   const o={id:d.doorid,model:d.name.toUpperCase().replace(/_ACTORDEF$/,''),kind:kindOf(d),x:round(d.pos_x),y:round(d.pos_y),z:round(d.pos_z),heading:round(d.heading),type:d.opentype};

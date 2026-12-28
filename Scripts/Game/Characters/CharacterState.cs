@@ -317,9 +317,6 @@ public sealed class CharacterState
     public bool IsInvulnerable => _effects.Any(e => e.IsInvulnerable);
     public bool IsLevitating => _effects.Any(e => e.IsLevitating);
     public bool SeesInvisible => _effects.Any(e => e.SeesInvisible);
-    public bool BreathesWater => _effects.Any(e => e.BreathesWater);
-    /// <summary>A spell or item keeps hunger and thirst away.</summary>
-    public bool IsNourished => _effects.Any(e => e.IsNourished);
     public int IllusionRace => _effects.LastOrDefault(e => e.IllusionRace != 0)?.IllusionRace ?? 0;
     public int ZoomPercent => _effects.Select(e => e.ZoomPercent).DefaultIfEmpty().Max();
     /// <summary>Held by an effect that leaves no control over the character.</summary>
@@ -380,6 +377,8 @@ public sealed class CharacterState
         _ownSkills.Clear();
         _debugSkills.Clear();
         foreach (var pair in save.Skills) _skills[pair.Key] = pair.Value;
+        // Characters from before there was swimming to learn.
+        if (!_skills.ContainsKey(SkillDatabase.Swimming)) _skills[SkillDatabase.Swimming] = SkillDatabase.StartingSwimming(Race);
         if (save.DebugEnabled && save.DebugSkills != null)
             foreach (var (id, value) in save.DebugSkills) SetDebugSkill(id, value);
         _knownAbilities.Clear();
@@ -394,6 +393,7 @@ public sealed class CharacterState
         _effects.Clear();
         _effects.AddRange(save.Effects.Select(e=>e.Clone()));
         _effectTickAccum = save.EffectTimer;
+        Appetite.Restore(save.Food, save.Drink);
         SyncWornEffects();
         Recalculate();
         _hp = save.Hp <= 0 ? _maxHp : Math.Min(save.Hp,_maxHp);
@@ -439,6 +439,9 @@ public sealed class CharacterState
             if (amount != 0)
                 mods.Add(new StatModifier { Source = item.Name + " (equipment)", SourceType = ModifierSourceType.Equipment, Amount = amount });
         }
+        foreach (ItemDef meal in _meals)
+            if (StatFrom(meal, StatIds.Code(stat)) is not 0 and var fed)
+                mods.Add(new StatModifier { Source = meal.Name + " (next meal)", SourceType = ModifierSourceType.Buff, Amount = fed });
         foreach (ActiveEffect effect in _effects)
         {
             if (effect.StatModifiers.TryGetValue(stat, out int amount) && amount != 0)
@@ -449,8 +452,12 @@ public sealed class CharacterState
                     Amount = amount,
                 });
         }
+        if (stat == StatId.Agility && Overload > 0f)
+            mods.Add(new StatModifier { Source = TooHeavy, SourceType = ModifierSourceType.Debuff, Amount = -Load.AgilityLoss(Overload, mods.Sum(m => m.Amount)) });
         return mods;
     }
+
+    private const string TooHeavy = "Carrying too much";
 
     public int GetStat(StatId stat)
     {
@@ -662,7 +669,7 @@ public sealed class CharacterState
     private int EquipmentStatTotal(string code)
     {
         int total = 0;
-        foreach (ItemDef item in EquippedItems()) total += StatFrom(item, code);
+        foreach (ItemDef item in EquippedItems().Concat(_meals)) total += StatFrom(item, code);
         return total;
     }
 
@@ -800,6 +807,9 @@ public sealed class CharacterState
     /// <summary>The scales of the Iksar protect them, more so until level 35.</summary>
     private int ScaleArmorClass => Race == RaceId.Iksar ? Math.Clamp(Level, 10, 35) : 0;
 
+    /// <summary>Monks dodge better the less they carry, and worse under a heavy load.</summary>
+    private int LightArmorClass => Class == ClassId.Monk ? Load.MonkArmorClass(Level, CarriedWeight) : 0;
+
     private int AgilityArmorClass(int agility)
         => Math.Clamp((agility - 75) / 5, -20, 40);
 
@@ -816,7 +826,7 @@ public sealed class CharacterState
         else
             _maxMana = 0;
         _maxEndurance = Math.Max(0, EnduranceContribution(stamina) + EquipmentStatTotal("END"));
-        _armorClass = Math.Max(0, 10 + Level * 2 + AgilityArmorClass(agility) + ScaleArmorClass + EquipmentStatTotal("AC") +
+        _armorClass = Math.Max(0, 10 + Level * 2 + AgilityArmorClass(agility) + ScaleArmorClass + LightArmorClass + EquipmentStatTotal("AC") +
                                   _effects.Sum(e => e.AcModifier));
         _attackPower = Math.Max(1, strength + Level * 2 + EquipmentStatTotal("ATK") + _effects.Sum(e => e.AttackModifier));
         // Haste of one kind does not stack. Only the best item and the best spell or song count.
@@ -826,6 +836,39 @@ public sealed class CharacterState
         _hp = Math.Clamp(_hp, 0, _maxHp);
         _mana = Math.Clamp(_mana, 0, _maxMana);
         _endurance = Math.Clamp(_endurance, 0, _maxEndurance);
+    }
+
+    /// <summary>In tenths of a pound, worn gear, bags and coins together. Zero for those who are never weighed, such as test players.</summary>
+    public int CarriedWeight { get; private set; }
+    /// <summary>What they carry without trouble: as many pounds as they are strong.</summary>
+    public int WeightLimit => Math.Max(10, GetStat(StatId.Strength) * 10);
+    /// <summary>How far over the limit they are, as a part of the limit.</summary>
+    public float Overload { get; private set; }
+
+    internal void SetCarriedWeight(int tenths)
+    {
+        float over = Load.Overload(tenths, WeightLimit);
+        if (tenths == CarriedWeight && over == Overload) return;
+        (CarriedWeight, Overload) = (tenths, over);
+        Recalculate();
+        NotifyChanged();
+    }
+
+    /// <summary>Under water without holding their breath.</summary>
+    internal bool BreathesWater => _effects.Any(e => e.BreathesWater);
+    /// <summary>Fed by magic.</summary>
+    internal bool IsNourished => _effects.Any(e => e.IsNourished);
+    public Appetite Appetite { get; } = new();
+    private ItemDef[] _meals = [];
+
+    /// <summary>What they will eat and drink next. Its bonuses count as long as they have it with them.</summary>
+    internal void SetMeals(params ItemDef?[] next)
+    {
+        ItemDef[] meals = next.OfType<ItemDef>().Where(m => m.Stats.Count > 0).ToArray();
+        if (meals.SequenceEqual(_meals)) return;
+        _meals = meals;
+        Recalculate();
+        NotifyChanged();
     }
 
     public float RunSpeedPercent
@@ -838,7 +881,8 @@ public sealed class CharacterState
             foreach (ActiveEffect effect in _effects)
                 if (effect.RunSpeedPct > best) best = effect.RunSpeedPct;
             float slow = _effects.Sum(e => Math.Max(0f, e.SlowPct));
-            return Math.Clamp(best - slow, -90f, 200f);
+            float percent = Math.Clamp(best - slow, -90f, 200f);
+            return Overload > 0f ? (100f + percent) * Load.SpeedFactor(Overload) - 100f : percent;
         }
     }
 
@@ -1209,6 +1253,8 @@ public sealed class CharacterState
         string runValue = runPct == 0f
             ? $"{RunSpeedMetersPerSecond:0.00} m/s"
             : $"{RunSpeedMetersPerSecond:0.00} m/s ({runPct:+0.#;-0.#;0}%)";
+        if (Overload > 0f)
+            runMods.Add(new StatLineModifier { Source = TooHeavy, Amount = -100f * (1f - Load.SpeedFactor(Overload)), SourceType = ModifierSourceType.Debuff });
         lines.Add(new AttributeLine
         {
             Key = "RUN_SPEED",
@@ -1345,6 +1391,10 @@ public sealed class CharacterState
                     SourceType = effect.IsDebuff ? ModifierSourceType.Debuff : ModifierSourceType.Buff,
                 });
         }
+        if (LightArmorClass is not 0 and var light)
+            acMods.Add(new StatLineModifier { Source = light > 0 ? "Light load" : "Heavy load", Amount = light, SourceType = light > 0 ? ModifierSourceType.Buff : ModifierSourceType.Debuff });
+        foreach (ItemDef meal in _meals)
+            if (StatFrom(meal, "AC") is not 0 and var fed) acMods.Add(new StatLineModifier { Source = meal.Name + " (next meal)", Amount = fed, SourceType = ModifierSourceType.Buff });
         lines.Add(new AttributeLine
         {
             Key = "AC",

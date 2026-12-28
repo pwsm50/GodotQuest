@@ -6,7 +6,7 @@ const STATS={ac:'AC',hp:'HP',mana:'MANA',astr:'STR',asta:'STA',aagi:'AGI',adex:'
   mr:'SV_MAGIC',fr:'SV_FIRE',cr:'SV_COLD',dr:'SV_DISEASE',pr:'SV_POISON'};
 // The classes and races of March 2000. An item for all of them is for everybody, and what only later ones may use names them.
 const CLASSIC_CLASSES=0x3fff, CLASSIC_RACES=0xfff;
-const WORN=2,EXPENDABLE=3,POTION=21,BOOK=2,HASTE=998;
+const WORN=2,EXPENDABLE=3,POTION=21,FOOD=14,DRINK=15,BOOK=2,HASTE=998;
 
 const slug=s=>s.toLowerCase().replace(/[`']/g,'').replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'');
 // Other values than 1 mark items that EverQuest never stacks. Their count is a number of charges.
@@ -52,6 +52,9 @@ function itemRow(i,id,known){
   Object.assign(o,effectsOf(i,known));
   const flags=[i.magic&&'Magic',(i.lore||'').startsWith('*')&&'Lore',i.nodrop===0&&'No Drop',i.norent===0&&'No Rent'].filter(Boolean).join(', ');
   set('flags',flags);
+  // Tenths of a pound, the percent a bag takes off its contents, and how long a meal lasts (in units of 144 seconds).
+  set('weight',i.weight); if(i.itemclass===1) set('lighter',i.bagwr);
+  if((i.itemtype===FOOD||i.itemtype===DRINK)&&i.casttime>0) o.meal=i.casttime;
   return o;
 }
 

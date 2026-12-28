@@ -52,6 +52,35 @@ public partial class PlayerController : CharacterBody3D
     /// <summary>Fall animation only shows after dropping this far below the airborne apex (a 1.2 m jump stays in Jump).</summary>
     public const float FallAnimationDropMeters = 2.0f;
 
+    /// <summary>Part of the running speed kept in the water. Rises with the Swimming skill.</summary>
+    internal float SwimFactor { get; set; } = SwimSpeedFactor;
+    /// <summary>From nothing to one: how far drink pulls the character off their way.</summary>
+    internal float Stagger { get; set; }
+    private double _swayClock;
+    /// <summary>The head is well below the surface.</summary>
+    internal bool IsUnderWater => _swimming && Submerged(.85f);
+    /// <summary>They came down on solid ground, so many metres below the highest point since they last had some hold.</summary>
+    internal event Action<float>? Landed;
+    private bool _falling, _fallCounts;
+    private float _fallTop;
+
+    /// <summary>Whoever is put into the air by something other than their own feet, such as an arrival in a zone, lands softly.</summary>
+    private void ForgetFall() => (_falling, _fallCounts) = (false, false);
+
+    private void WatchFall()
+    {
+        if (_swimming || Flying || DebugMovement || IsLevitating || _dead) { (_falling, _fallCounts) = (false, true); return; }
+        if (!IsGrounded)
+        {
+            _fallTop = _falling ? MathF.Max(_fallTop, GlobalPosition.Y) : GlobalPosition.Y;
+            _falling = true;
+            return;
+        }
+        float drop = _falling && _fallCounts ? _fallTop - GlobalPosition.Y : 0f;
+        (_falling, _fallCounts) = (false, true);
+        if (drop > 0f) Landed?.Invoke(drop);
+    }
+
     public static readonly float JumpSpeed = MathF.Sqrt(2f * Gravity * JumpHeightMeters);
 
     private readonly float _lowestCollisionY;
@@ -550,6 +579,11 @@ public partial class PlayerController : CharacterBody3D
             wishDir = driven;
             FacingYaw = MathF.Atan2(driven.X, driven.Z);
         }
+        if (Stagger > 0f && !Flying && wishDir != Vector3.Zero)
+        {
+            _swayClock += dt;
+            wishDir = wishDir.Rotated(Vector3.Up, Stagger * (float)(Math.Sin(_swayClock * 1.3) + .5 * Math.Sin(_swayClock * 2.9)) * .8f);
+        }
         if (wishDir.LengthSquared() > 1f) wishDir = wishDir.Normalized();
         if (wishDir.LengthSquared() < 1e-6f) wishDir = Vector3.Zero;
 
@@ -587,7 +621,7 @@ public partial class PlayerController : CharacterBody3D
         else if (_swimming)
         {
             bool lava = LavaAt(.3f);
-            speed *= lava ? LavaSwimSpeedFactor : SwimSpeedFactor;
+            speed *= lava ? LavaSwimSpeedFactor : SwimFactor;
             // Same controls as flying: level movement, Space up, Shift down.
             horizontalBefore = wishDir * speed;
             float rise = _dead ? -.6f : ((jumpHeld ? 1 : 0) - (walk ? 1 : 0)) * speed;
@@ -719,6 +753,8 @@ public partial class PlayerController : CharacterBody3D
         UpdateAnimation(_swimming ? _swum.Length() : strideSpeed, IsGrounded || _swimming || Phasing || IsLevitating, dt);
         UpdateInstrument();
 
+        WatchFall();
+
         // A long drop from a platform can still have valid terrain below it.
         // Wait until the entire capsule is below every collision triangle in the zone.
         bool rescued = !Phasing && GlobalPosition.Y + _capsuleHeightMeters < _lowestCollisionY;
@@ -836,6 +872,7 @@ public partial class PlayerController : CharacterBody3D
     {
         FallRescueCount++;
         GlobalPosition = _lastSafe + Vector3.Up * 0.05f;
+        ForgetFall();
         Velocity = Vector3.Zero;
         _safeTimer = 0f;
         GD.Print($"EverQuest player: fall rescue #{FallRescueCount} -> ({_lastSafe.X:0.0}, {_lastSafe.Y:0.0}, {_lastSafe.Z:0.0})");
@@ -1179,6 +1216,7 @@ public partial class PlayerController : CharacterBody3D
     {
         GlobalPosition = position;
         Velocity = Vector3.Zero;
+        ForgetFall();
         if (position.Y >= _lowestCollisionY) _lastSafe = position;
         _safeTimer = 0f;
     }

@@ -184,6 +184,24 @@ internal static class OnlineChecks
             await Until(() => seen != "" && game.OtherPlayers.Any(), "the two to see each other", 5);
             Check(seen == "Firsty" && game.OtherPlayers.Single().Name == "Second", "both see each other");
             await Picture("3-together", .5);
+            async Task Deleting()
+            {
+                // Deleting: not one who is playing, not somebody else's, and then for good.
+                string firstId = app.Online!.Characters().Single().Id;
+                Check(await friend.DeleteAsync(guest.Id) is { } busy && busy.Contains("in the world"), "a character who is playing cannot be deleted");
+                friend.Leave();
+                await Until(() => !app.World.Gameplay!.OtherPlayers.Any(), "the second to go", 5);
+                Check(true, "someone who logs out disappears");
+                Check(await friend.DeleteAsync(firstId) != null && ServerSaves().Contains(firstId), "nobody can delete the character of another account");
+                Check(await friend.DeleteAsync(guest.Id) == null && !ServerSaves().Contains(guest.Id) && Directory.GetFiles(Path.Combine(files, "characters"), guest.Id + "*").Length == 0, "the second player's character is deleted on the server, with its copy");
+                Check(friend.Characters().Count == 0 && !friend.NameTaken("Second"), "and its name is free again");
+            }
+            // Only this part, where the rest has no creatures to test with.
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "delete")
+            {
+                await Deleting();
+                return failures == 0;
+            }
 
             // What they wear, and a change of it without a new body.
             var dressed = new CharacterState(Make("Second", zone).Draft);
@@ -285,9 +303,7 @@ internal static class OnlineChecks
             Check(await friend.EnterAsync(guest.Id, far, look, Now(app.World.Player!.GlobalPosition, AvatarAnimState.Idle)) == null, "the second follows");
             await Until(() => app.World.Gameplay!.OtherPlayers.Any() && seen == "Firsty", "the two to meet again", 5);
             if (far == "butcher") await SharedCallings(app, friend, Check, Until);
-            friend.Leave();
-            await Until(() => !app.World.Gameplay!.OtherPlayers.Any(), "the second to go", 5);
-            Check(true, "someone who logs out disappears");
+            await Deleting();
             await Until(() => app.World.Gameplay!.Parties.Own == null, "the end of the group", 5);
 
             app.World.Gameplay!.Escape.Open();

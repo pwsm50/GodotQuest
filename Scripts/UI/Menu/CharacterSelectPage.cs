@@ -26,7 +26,7 @@ internal sealed partial class CharacterSelectPage : ScenePage
     internal event Action? EnterPressed;
     internal int Index { get; private set; } = -1;
 
-    internal CharacterSelectPage(IReadOnlyList<CharacterSave> saves, Action create, Action quit, Action online, Action files, Action expansions, string? server)
+    internal CharacterSelectPage(IReadOnlyList<CharacterSave> saves, Action create, Action quit, Action online, Action files, Action expansions, Action delete, string? server)
     {
         Name = "CharacterSelect";
         _saves = saves;
@@ -61,6 +61,10 @@ internal sealed partial class CharacterSelectPage : ScenePage
         _name = Txt(_right, "", -1500, -292, 1500, 150, 112, White, true, Right);
         _details = Txt(_right, "", -1500, -142, 1500, 50, 31, "cfc6b5", align: Right);
         foreach (var label in new[] { _zone, _name, _details }) Outline(label);
+
+        var remove = Plain(_right, "Delete Character", -240, -88, 264, 54, delete, 22);
+        remove.Name = "DeleteCharacter";
+        remove.AddThemeColorOverride("font_color", new Color("a79e8f"));
 
         _enter = Main(_bottom, "Enter World", -250, -214, 500, 100, Enter);
         _enter.Name = "EnterWorld";

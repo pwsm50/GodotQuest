@@ -203,6 +203,7 @@ internal sealed partial class GameServer : Node
                 if (problem != null) Log($"A save of {Describe(guest)} was refused: {problem}");
                 Send(guest, Msg.Saved, w => { w.Write(number); w.Write(problem ?? ""); });
                 break;
+            case Msg.Delete: Delete(guest, r.ReadShort()); break;
             case Msg.Move:
                 if (guest.Look == null) break;
                 guest.Move = PlayerMove.Read(r);
@@ -352,6 +353,19 @@ internal sealed partial class GameServer : Node
         ShareZone(guest);
         Log(arrives ? $"{look.Name} enters the world in {zone}." : $"{look.Name} is now in {zone}.");
         if (arrives) Tell(_guests.Values.Where(g => g != guest && g.Playing), $"{look.Name} has come online.");
+    }
+
+    private void Delete(Guest guest, string character)
+    {
+        string? name = _store.Of(guest.Account!).FirstOrDefault(c => c.Id == character)?.Draft.Name;
+        // The same account can be here twice.
+        string? problem = _guests.Values.Any(g => g.Playing && g.Character == character) ? "That character is in the world." : _store.Delete(guest.Account!, character);
+        if (problem == null)
+        {
+            ForgetGraves(name!);
+            Log($"{Describe(guest)} deleted the character {name}.");
+        }
+        Send(guest, Msg.Deleted, w => w.Write(problem ?? ""));
     }
 
     private void Show(Guest to, Guest who) => Send(to, Msg.Appeared, w => { w.Write(who.Id); who.Look!.Write(w); (who.Move ?? default).Write(w); });

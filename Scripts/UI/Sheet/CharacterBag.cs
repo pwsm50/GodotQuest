@@ -1,3 +1,4 @@
+using CampCheck.Game.Characters;
 using CampCheck.Game.Items;
 using Godot;
 using static CampCheck.UI.Folio;
@@ -46,10 +47,14 @@ internal sealed class ItemCell(Button button,Label amount,Func<InventoryItem> ba
         {
             string details=$"{item.Name}  ·  {item.ItemType}\n";
             if(stack!.Count>1) details+=$"Quantity  {stack.Count}\n";
+            details+=$"Weight  {CharacterSheetUI.Pounds(Load.Of(stack))}\n";
+            if(item.Lighter>0) details+=$"Its contents weigh {item.Lighter}% less\n";
+            if(item.MealSeconds>0) details+=$"Lasts {item.MealSeconds/60f:0} minutes\n";
+            if(item.IsEdible && item.Stats.Count>0) details+=string.Join("  ",item.Stats.Select(s=>$"{s.Key} {s.Value:+0;-0}"))+" while it is your next meal\n";
             if(item.IsUsable)
             {
-                if(item.ChargesLeft(stack.Used) is >=0 and var left) details+=$"Charges  {left}\n";
-                details+=Folded(item.Description)+"\nRight-click to use\n";
+                if(!item.IsEdible && item.ChargesLeft(stack.Used) is >=0 and var left) details+=$"Charges  {left}\n";
+                details+=Folded(item.Description)+$"\nRight-click to {(item.Click!=null || !item.IsEdible ? "use" : item.IsFood ? "eat" : "drink")}\n";
             }
             if(stack!.Slots.Any(s=>s!=null)) details+="Holds  "+string.Join(", ",stack.Slots.OfType<InventoryItem>().Select(s=>(ItemDatabase.Get(s.Id)?.Name??s.Id)+(s.Count>1?$" x{s.Count}":"")).Chunk(3).Select(c=>string.Join(", ",c)+"\n")).Replace("\n, ",",\n");
             button.TooltipText=details+$"Value  {Currency.Format(item.ValueCopper)}";

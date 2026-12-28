@@ -19,7 +19,6 @@
 {"id":22,"model":"DSROCK302","kind":"teleporter","x":3753.34,"y":-641.59,"z":-28.69,"heading":259.04,"type":58,"to":{"zone":"blackburrow","x":155,"y":155,"z":-155,"heading":255}},
 {"id":23,"model":"DSROCK301","kind":"door","x":3755.22,"y":-512.43,"z":-32.29,"heading":262.6,"type":0},
 {"id":24,"model":"DSROCK301","kind":"teleporter","x":3755.57,"y":-518.98,"z":-7.96,"heading":480.82,"type":58,"to":{"zone":"blackburrow","x":155,"y":155,"z":-155,"heading":255}},
-{"id":25,"model":"DSROCK301","kind":"teleporter","x":3752.76,"y":-524.29,"z":-32.13,"heading":480.82,"type":58,"to":{"zone":"blackburrow","x":155,"y":155,"z":-155,"heading":255}},
 {"id":26,"model":"DSROCK301","kind":"teleporter","x":3752.76,"y":-524.29,"z":-32.13,"heading":480.82,"type":58,"to":{"zone":"blackburrow","x":155,"y":155,"z":-155,"heading":255}},
 {"id":27,"model":"ACRUBY301","kind":"teleporter","x":2703.32,"y":270.97,"z":12.96,"heading":327.11,"type":58,"to":{"zone":"blackburrow","x":155,"y":155,"z":-155,"heading":255}},
 {"id":28,"model":"JAGGATE400","kind":"door","x":2793.51,"y":-569.87,"z":-22.02,"heading":128,"type":0},

@@ -377,6 +377,26 @@ internal sealed partial class OnlineClient : Node
         };
     }
 
+    /// <summary>Has the server delete a character of this account for good. Returns why not, or null.</summary>
+    internal async Task<string?> DeleteAsync(string character)
+    {
+        // The save of a character who just left goes first.
+        SendSaves();
+        try
+        {
+            var answer = Await(Msg.Deleted);
+            Send(Msg.Delete, w => w.Write(character));
+            using var r = Wire.Open(await answer);
+            r.ReadByte();
+            if (r.ReadString() is { Length: > 0 } problem) return problem;
+        }
+        catch (OnlineException ex) { return ex.Message; }
+        string? name = Characters().Find(c => c.Id == character)?.Draft.Name;
+        lock (_keeping) _characters.RemoveAll(c => c.Id == character);
+        if (name != null) _names.Remove(name);
+        return null;
+    }
+
     private void SendSaves()
     {
         while (_toSave.TryDequeue(out var save))
