@@ -108,7 +108,18 @@ public abstract partial class CampCheckApp : Node3D
     {
         // Closing the window saves and then ends the loading, see Leave.
         GetTree().AutoAcceptQuit = false;
-        _ = BootAsync();
+        _ = Boot();
+    }
+
+    /// <summary>What goes wrong here would otherwise go unheard, and a check would never end.</summary>
+    private async Task Boot()
+    {
+        try { await BootAsync(); }
+        catch (Exception ex)
+        {
+            GD.PushError("Starting failed: " + ex);
+            if (WindowSetup.IsCheck || _opts is { SelfTest: true }) Leave(1);
+        }
     }
 
     private async Task BootAsync()

@@ -431,7 +431,8 @@ internal sealed partial class OnlineClient : Node
             }
             if (_peer != null) _host.Destroy();
         }
-        QueueFree();
+        // The second time it is gone already.
+        if (IsInstanceValid(this)) QueueFree();
     }
 
     // ------------------------------------------------------------------------------------------------ characters

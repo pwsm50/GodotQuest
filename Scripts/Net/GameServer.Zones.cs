@@ -104,7 +104,12 @@ internal sealed partial class GameServer
 
     private void CloseZones()
     {
-        foreach (var zone in _zones.Values) zone.Close();
+        foreach (var zone in _zones.Values)
+        {
+            // The others are still saved.
+            try { zone.Close(); }
+            catch (Exception ex) { GD.PushError($"{ZoneName(zone.Zone)} could not be closed: {ex}"); }
+        }
         _zones.Clear();
     }
 

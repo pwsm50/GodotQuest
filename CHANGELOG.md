@@ -9,6 +9,10 @@
 - A creature that died shortly before a server crash stays dead.
 - Server and players have to update together.
 
+## Unreleased — The game and the server always end
+
+- An error while closing no longer keeps the game or the server open. The checks for player killing end by themselves again.
+
 ## Unreleased — Lying unconscious, and the danger of sitting down
 
 - At 0 health you fall unconscious instead of dying. You are dead below -10. Until then a heal or a bandage saves you, and left alone you slowly recover.
@@ -48,7 +52,6 @@
 - Two guild leaders can put their guilds at war for 1 to 14 days with `/guildwar days guild`. Their members can then attack each other, whatever their level. `/guildpeace` from both ends it early. See [player killing](docs/reference/player-killing.md).
 - The guild window shows whom you are at war with.
 - Server and players have to update together.
-
 
 ## Unreleased — Strikes beside a spell
 
