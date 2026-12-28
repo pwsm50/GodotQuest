@@ -149,7 +149,7 @@ public partial class GameplaySession
         AskForSpell(touch.Caster == Combat ? "Do you want to leave?" : $"{touch.Caster.Player.Name} wants to send you away", $"{touch.Spell.Name}  ·  to {where}", "Go", () =>
         {
             Combat.CancelCast();
-            if (place != null) Travel(place);
+            if (place != null) TravelBySpell(place.Zone, place);
             else TravelBySpell(Home.Zone, Home.Place);
         });
     }

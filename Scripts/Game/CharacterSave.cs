@@ -112,6 +112,10 @@ public sealed class CharacterSave
     public Dictionary<string,List<Remains>> ZoneLoot {get;set;}=new();
     /// <summary>The character's corpses in every zone. Missing in older saves.</summary>
     public List<PlayerCorpse>? Corpses {get;set;}
+    /// <summary>On a server: up to which number the character has what the server owed it, what it has given away since the server last said that it got it, and the number of the last of those.</summary>
+    public int Settled {get;set;}
+    public List<Handed>? Given {get;set;}
+    public int GivenNumber {get;set;}
     public Dictionary<string,LootRule> LootRules {get;set;}=new();
     public HotbarSave[] Hotbars {get;set;}=[];
     public string[] Melody {get;set;}=[];
@@ -198,6 +202,7 @@ public sealed class CharacterSave
         (Friends, Ignored) = (game.Social.Friends.ToArray(), game.Social.Ignored.ToArray());
         FollowsDiscord = c.FollowsDiscord;
         Persona = c.Persona with { };
+        (Settled, Given, GivenNumber) = (game.Till.Settled, game.Given.Count > 0 ? game.Given.ToList() : null, game.GivenNumber);
         Pack = c.Inventory;
         Bag = Pack.AllIds().ToArray();
         Bank = c.Vault.Stamped();
@@ -241,8 +246,13 @@ public sealed class CharacterSave
         g.Character.Persona = Persona is { } known ? known with { } : new();
         if (!travel) g.Character.Persona.Arrive();
         g.Combat.AddCoins(Copper);
-        g.Combat.AddCoins(g.Character.Inventory.ReturnOffer());
-        g.Combat.AddCoins(g.Character.Inventory.ReturnPledge());
+        g.RestoreLedger(Settled, GivenNumber, Given);
+        // On a server they may have changed hands in the meantime. It says so when the player is back in the world.
+        if (World == "")
+        {
+            g.Combat.AddCoins(g.Character.Inventory.ReturnOffer());
+            g.Combat.AddCoins(g.Character.Inventory.ReturnPledge());
+        }
         yield return "quests";
         g.Loot.Restore(ZoneLoot.GetValueOrDefault(world.ZoneCode)??[],LootRules);
         g.Graves.Restore(Corpses);

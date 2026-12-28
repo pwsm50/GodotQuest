@@ -200,6 +200,7 @@ public partial class GameplaySession
         int share = (int)(sum / (others + 1));
         if (share == 0) { Say(ChatKind.System, "That is too little to share."); return; }
         if (!Combat.TrySpendCoins(share * others)) return;
+        if (SaveFirst?.Invoke() != true) { Combat.AddCoins(share * others); return; }
         Online.Tell(Msg.Split, w => { w.Write(share); w.Write((byte)others); });
         Say(ChatKind.Loot, $"You share {Currency.Format((int)sum)} with your group. Everybody gets {Currency.Format(share)}.");
         WorldChanged?.Invoke();

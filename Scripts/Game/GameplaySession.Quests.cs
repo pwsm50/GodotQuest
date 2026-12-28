@@ -353,13 +353,26 @@ public partial class GameplaySession
         Say(ChatKind.Loot, $"You hand {given} to {npc.Name}.");
         if (IsShared)
         {
-            AskServer(new Talk(npc, [], false, null) { Items = items, Copper = copper, Known = known }, Msg.QuestTrade, w =>
+            var spent = _handed.ToList();
+            var talk = new Talk(npc, [], false, null) { Items = items, Copper = copper, Known = known };
+            if (GiveAway(Msg.QuestTrade, w =>
             {
-                w.Write((byte)items.Count);
-                foreach (int item in items) w.Write(item);
+                w.Write(npc.Number);
+                w.Write((byte)spent.Count);
+                foreach (var (item, used) in spent) { w.Write(item); w.Write(used); }
                 w.Write(copper);
-            });
-            return true;
+                Myself().Write(w);
+            }, spent.Select(s => new InventoryItem { Id = ItemId(s.Item), Used = s.Used, Slots = new InventoryItem?[ItemDatabase.Get(ItemId(s.Item))?.BagSlots ?? 0] }), copper))
+            {
+                _talk = talk;
+                Listen(npc);
+                return true;
+            }
+            foreach (var (item, used) in spent) Character.Inventory.Keep(ItemId(item), used);
+            Combat.AddCoins(copper);
+            Sheet.Refresh();
+            ShowMessage("The server is not listening. Try again in a moment.");
+            return false;
         }
         Listen(npc);
         bool taken;
@@ -370,7 +383,7 @@ public partial class GameplaySession
 
     /// <summary>What a creature was handed last, with the charges that it had spent, so that nothing comes back better than it was.</summary>
     private readonly List<(int Item, int Used)> _handed = [];
-    private int SpentOf(int item)
+    internal int SpentOf(int item)
     {
         int at = _handed.FindIndex(h => h.Item == item);
         if (at < 0) return 0;
@@ -576,7 +589,7 @@ public partial class GameplaySession
         {
             _game = game;
             Scripted = game.Content.Zone.Scripted;
-            foreach (var type in Scripted!.Types.Values.OrderBy(t => QuestScripts.Find(Zone, t.Id, t.Name) == null)) _typesByName.TryAdd(type.Name, type.Id);
+            foreach (var type in (Scripted?.Types.Values.AsEnumerable() ?? []).OrderBy(t => QuestScripts.Find(Zone, t.Id, t.Name) == null)) _typesByName.TryAdd(type.Name, type.Id);
             foreach (var npc in Content.Npcs) if (npc.Def.SourcePoint is { } point) _points.TryAdd(point, npc);
         }
 

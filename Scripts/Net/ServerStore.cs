@@ -225,6 +225,7 @@ internal sealed partial class ServerStore
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return "The server could not delete the character: " + ex.Message; }
         account.Characters.Remove(id);
         _characters.Remove(id);
+        DropLedger(id);
         LeaveGuild(id);
         PutAccounts();
         return null;
@@ -263,6 +264,7 @@ internal sealed partial class ServerStore
         }
         WorldSave.Store(CharacterFolder, id, text);
         _characters[id] = save;
+        Settle(id, save.Settled);
         if (account.Characters.Contains(id)) return null;
         account.Characters.Add(id);
         PutAccounts();

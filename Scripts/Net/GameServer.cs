@@ -257,6 +257,7 @@ internal sealed partial class GameServer : Node
                 break;
             case Msg.Chat: Talk(guest, r.ReadByte(), r.ReadShort(), r.ReadShort(Wire.MaxChat), Tongue.Read(r)); break;
             case Msg.Bank: TellBank(guest); break;
+            case Msg.Give: TakeGift(guest, r.ReadInt32(), r.ReadBlock()); break;
             case Msg.Who:
                 Send(guest, Msg.Who, w =>
                 {
@@ -451,6 +452,7 @@ internal sealed partial class GameServer : Node
         }
         foreach (var bot in _bots.Values.Where(b => b.Playing && b.Zone == zone)) Show(guest, bot);
         JoinParties(guest);
+        SendDues(guest);
         OfferRaise(guest);
         TellRain(guest);
         JoinGuild(guest, arrives);

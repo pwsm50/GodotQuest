@@ -61,14 +61,15 @@ public partial class GameplaySession
         TellQuests(kind, w => { w.Write(talk.Npc.Number); body(w); });
     }
 
-    /// <summary>The server no longer answers. What was handed over comes back.</summary>
+    /// <summary>What was handed over did not arrive.</summary>
+    private void EndTalkUnheard()
+    {
+        if (_talk?.Items != null) DropTalk();
+    }
+
+    /// <summary>The server no longer answers. What was handed over and has not arrived comes back with <see cref="Reckon"/>.</summary>
     private void DropTalk()
     {
-        if (_talk is { } talk)
-        {
-            foreach (int item in talk.Items ?? []) Character.Inventory.Keep(ItemId(item), SpentOf(item));
-            if (talk.Copper > 0) Combat.AddCoins(talk.Copper);
-        }
         _talk = null;
         _listening = null;
         _afterDoor = null;
@@ -108,14 +109,25 @@ public partial class GameplaySession
     /// <summary>Something that a script on the server does to this player.</summary>
     private void Receive(Deed deed, BinaryReader r)
     {
-        if (Quests == null) return;
+        if (Quests == null)
+        {
+            // Something from a zone before this one, which has no quests of its own.
+            if (Online?.Owed != true) return;
+            _questWorld ??= new SessionQuestWorld(this);
+        }
         var world = _questWorld;
         switch (deed)
         {
             case Deed.Heard: if (_listening != null) _heard.Add(r.ReadString()); break;
             case Deed.Tell: world.Tell(r.ReadString()); break;
             case Deed.Announce: world.Announce(r.ReadString()); break;
-            case Deed.Give: world.Give(r.ReadInt32(), r.ReadInt32()); break;
+            case Deed.Give:
+                var (gift, many, spent) = (r.ReadInt32(), r.ReadInt32(), r.ReadInt32());
+                _handed.Clear();
+                if (spent > 0) _handed.Add((gift, spent));
+                world.Give(gift, many);
+                WorldChanged?.Invoke();
+                break;
             case Deed.Take: world.Take(r.ReadInt32()); Sheet.UpdateBag(); break;
             case Deed.Copper: world.AddCopper(r.ReadInt32()); break;
             case Deed.Experience: world.AddExperience(r.ReadInt32()); break;

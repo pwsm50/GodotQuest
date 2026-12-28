@@ -104,6 +104,16 @@ internal sealed partial class SharedZone : IZoneEar
 
     internal void Save() => _game.WriteServed();
 
+    private const double ShelfSeconds = 1;
+    private double _shelfIn;
+
+    /// <summary>After something here has gone from hand to hand. Merchants can wait a moment, because players sell many things in a row.</summary>
+    internal void SaveChanged(double dt)
+    {
+        if (_shelfIn > 0 && (_shelfIn -= dt) <= 0) _game.Changed = true;
+        if (_game.Changed) Save();
+    }
+
     internal void Close()
     {
         Save();
@@ -451,6 +461,7 @@ internal sealed partial class SharedZone : IZoneEar
             {
                 _bodies.Remove(name);
                 _game.FreeCorpses[name] = body.What;
+                _game.Changed = true;
                 // The oldest rot away.
                 if (_game.FreeCorpses.Count > MostBodies) Bury(_game.FreeCorpses.Keys.First());
                 All(Msg.Bodies, w => WriteBodies(w, [body]));
@@ -470,6 +481,7 @@ internal sealed partial class SharedZone : IZoneEar
         }
         else if (_game.FreeCorpses.Remove(wanted, out var what))
         {
+            _game.Changed = true;
             Send(id, Msg.Granted, FreeBody(what).Write);
             var shown = new SharedBody { What = what.Bare() };
             _bodies[wanted] = (id, shown);
@@ -495,6 +507,22 @@ internal sealed partial class SharedZone : IZoneEar
     private void HandleQuest(ushort id, Msg kind, BinaryReader r)
     {
         SpawnedNpc? Npc() => r.ReadUInt16() is > 0 and var n && n <= _known.Count && _known[n - 1].Npc is var npc && _game.Content.FindNpc(npc.Id) == npc ? npc : null;
+        // The whole answer goes out as one, so that nobody has the reward and the thing they gave for it.
+        _answers = id;
+        try { HearQuest(id, kind, r, Npc); }
+        finally
+        {
+            _answers = 0;
+            if (_answer.Count > 0) _send(id, Wire.Bundle(Msg.Deeds, _answer), true);
+            _answer.Clear();
+        }
+    }
+
+    private ushort _answers;
+    private readonly List<byte[]> _answer = [];
+
+    private void HearQuest(ushort id, Msg kind, BinaryReader r, Func<SpawnedNpc?> Npc)
+    {
         switch (kind)
         {
             case Msg.QuestEnter: _game.QuestEnter(id, Visitor(id, r)); break;
@@ -503,8 +531,8 @@ internal sealed partial class SharedZone : IZoneEar
                 var to = Npc();
                 int count = r.ReadByte();
                 if (count > MostHanded) throw new InvalidDataException("That is too much for one trade.");
-                var items = Enumerable.Range(0, count).Select(_ => r.ReadInt32()).ToList();
-                _game.QuestTrade(id, to, items, Math.Max(0, r.ReadInt32()), Visitor(id, r));
+                var items = Enumerable.Range(0, count).Select(_ => (Item: r.ReadInt32(), Used: r.ReadInt32())).ToList();
+                _game.QuestTrade(id, to, items.Select(i => i.Item).ToList(), Math.Max(0, r.ReadInt32()), Visitor(id, r), items);
                 break;
             case Msg.QuestDoor: _game.QuestDoor(id, r.ReadInt32(), Visitor(id, r)); break;
             case Msg.QuestLeave: _game.QuestLeave(id, r.ReadInt32(), Visitor(id, r)); break;
@@ -522,7 +550,10 @@ internal sealed partial class SharedZone : IZoneEar
 
     public void Do(ushort to, Deed deed, Action<BinaryWriter> body)
     {
-        if (_here.Contains(to)) Send(to, Msg.Deed, w => { w.Write((byte)deed); body(w); });
+        if (!_here.Contains(to)) return;
+        byte[] data = Wire.Pack(Msg.Deed, w => { w.Write((byte)deed); body(w); });
+        if (_answers == to) _answer.Add(data);
+        else _send(to, data, true);
     }
 
     private static void TellDropped(Action<Action<BinaryWriter>> tell, IReadOnlyCollection<KeyValuePair<int, DroppedThing>> things)

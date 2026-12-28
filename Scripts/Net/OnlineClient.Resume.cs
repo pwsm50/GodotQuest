@@ -64,6 +64,21 @@ internal sealed partial class OnlineClient
     /// <summary>As when a cable is pulled: the server hears nothing.</summary>
     internal void CutForTest()
     {
+        ProcessMode = ProcessModeEnum.Inherit;
         End(_trouble);
+    }
+
+    /// <summary>What the game has said still gets to the server, but the answers get lost on the way.</summary>
+    internal async Task CutAnswersForTest()
+    {
+        SendSaves();
+        ProcessMode = ProcessModeEnum.Disabled;
+        for (int i = 0; i < 60; i++)
+        {
+            while ((ENetConnection.EventType)(int)_host.Service()[0] == ENetConnection.EventType.Receive) _peer!.GetPacket();
+            // The server's own process works meanwhile.
+            await Task.Delay(10);
+        }
+        CutForTest();
     }
 }

@@ -105,6 +105,13 @@ internal sealed partial class OnlineClient : Node
     /// <summary>The host lets this account use the debug tools.</summary>
     internal bool MayDebug { get; private set; }
     internal event Action? DebugChanged;
+    /// <summary>Of whoever takes what the server owes. Null on the way between two zones: the server sends it again on arrival.</summary>
+    internal Till? Till = new();
+    /// <summary>The message being handled is one that the server sends until it has arrived, so nobody may pass over it.</summary>
+    internal bool Owed { get; private set; }
+    /// <summary>All that the server owed has come. With the number of the last gift that it took.</summary>
+    internal event Action<int>? Reckoned;
+    internal event Action<int, bool>? GiftHeard;
     internal bool Connected => _peer != null && !_closed;
     /// <summary>The connection has ended, for the reason given.</summary>
     internal event Action<string>? Lost;
@@ -355,6 +362,21 @@ internal sealed partial class OnlineClient : Node
                 Expansion = r.ReadByte();
                 Unlocked?.Invoke(Expansion);
                 break;
+            case Msg.Due:
+                int number = r.ReadInt32();
+                byte[] due = r.ReadBlock();
+                if (Till is not { } till || number <= till.Settled || due.Length == 0) break;
+                // Before the rest, because a deed can take the player to another zone, and they are saved on the way.
+                till.Settled = number;
+                Owed = true;
+                try { Handle((Msg)due[0], due); }
+                finally { Owed = false; }
+                break;
+            case Msg.Deeds:
+                foreach (byte[] deed in Wire.Parts(data).OrderBy(d => (Deed)d[1] is Deed.Move or Deed.Spell or Deed.Cast)) Handle(Msg.Deed, deed);
+                break;
+            case Msg.Ledger: Reckoned?.Invoke(r.ReadInt32()); break;
+            case Msg.Heard: GiftHeard?.Invoke(r.ReadInt32(), r.ReadBoolean()); break;
             case Msg.Debugging:
                 MayDebug = r.ReadBoolean();
                 DebugChanged?.Invoke();
@@ -483,7 +505,10 @@ internal sealed partial class OnlineClient : Node
         catch (OnlineException ex) { return ex.Message; }
     }
 
-    private void SendSaves()
+    /// <summary>Gives something to the server for good. <see cref="Reckoned"/> and <see cref="GiftHeard"/> say whether it has arrived.</summary>
+    internal void Give(int number, byte[] message) => Send(Msg.Give, w => { w.Write(number); w.WriteBlock(message); });
+
+    internal void SendSaves()
     {
         if (_holdSaves) return;
         while (_toSave.TryDequeue(out var save))

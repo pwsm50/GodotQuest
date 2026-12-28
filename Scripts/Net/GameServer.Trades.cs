@@ -96,8 +96,9 @@ internal sealed partial class GameServer
         foreach (var side in new[] { trade.A, trade.B })
         {
             var (mine, theirs) = trade.From(side.Id);
-            if (GuestOf(mine.Id) is { } to)
-                Send(to, Msg.TradeEnd, w => { w.Write(trade.Number); w.Write(why ?? ""); w.Write(why == null ? theirs.Copper : 0); w.WriteBlock(why == null ? theirs.Goods : Wire.Squeeze("[]")); });
+            if (GuestOf(mine.Id) is not { } to) continue;
+            if (why == null) Owe(to, Msg.TradeEnd, w => { w.Write(trade.Number); w.Write(""); w.Write(theirs.Copper); w.WriteBlock(theirs.Goods); });
+            else Send(to, Msg.TradeEnd, w => { w.Write(trade.Number); w.Write(why); w.Write(0); w.WriteBlock(Wire.Squeeze("[]")); });
         }
         if (why == null) Log($"{GuestOf(trade.A.Id)?.Look?.Name} and {GuestOf(trade.B.Id)?.Look?.Name} have traded.");
     }

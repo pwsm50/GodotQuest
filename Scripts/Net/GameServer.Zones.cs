@@ -70,7 +70,8 @@ internal sealed partial class GameServer
         foreach (var guest in _guests.Values)
         {
             if (guest.Id != to || !guest.Playing) continue;
-            Send(guest, data, steady);
+            if (steady && Brings(data)) Owe(guest, data);
+            else Send(guest, data, steady);
             return;
         }
     }
@@ -94,6 +95,8 @@ internal sealed partial class GameServer
             zone.Close();
             Log($"{ZoneName(zone.Zone)} sleeps.");
         }
+        // What somebody has put down, taken or sold is on the disk before their game says so, or soon after.
+        foreach (var zone in _zones.Values) zone.SaveChanged(delta);
         if (Now < _nextZoneSave) return;
         _nextZoneSave = Now + SaveSeconds;
         foreach (var zone in _zones.Values) zone.Save();

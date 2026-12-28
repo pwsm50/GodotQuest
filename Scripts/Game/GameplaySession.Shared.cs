@@ -44,8 +44,8 @@ public partial class GameplaySession
         // The windows of a zone the player is leaving go before the zone does.
         if (!IsInstanceValid(Chat)) return;
         if (kind == Msg.Zone) { ShareCreatures(r.ReadBoolean()); return; }
-        // Anything else before that is still about the zone the player has just left.
-        if (!IsShared) return;
+        // Anything else before that is still about the zone the player has just left, but not what the server owes.
+        if (!IsShared && Online?.Owed != true) return;
         if (kind == Msg.Creatures)
         {
             bool all = r.ReadBoolean();

@@ -56,6 +56,9 @@ internal enum Msg : byte
     Row = 220, Rowed,
     // Chat channels that players name themselves.
     RoomJoin = 230, RoomLeave, RoomSay, RoomList, RoomRule, RoomInvite,
+    // Something for the player that is sent until their character has been saved with it, something that they give away, whether the server took
+    // it, how far the server has got with those, and several deeds of a quest at once.
+    Due = 240, Give, Heard, Ledger, Deeds,
 }
 
 internal static class Wire
@@ -114,6 +117,22 @@ internal static class Wire
         int length = reader.ReadInt32();
         if (length < 0 || length > reader.BaseStream.Length - reader.BaseStream.Position) throw new InvalidDataException("A message is cut short.");
         return reader.ReadBytes(length);
+    }
+
+    /// <summary>Several messages in one.</summary>
+    internal static byte[] Bundle(Msg kind, IReadOnlyCollection<byte[]> parts) => Pack(kind, w =>
+    {
+        w.Write((ushort)parts.Count);
+        foreach (byte[] part in parts) w.WriteBlock(part);
+    });
+
+    internal static List<byte[]> Parts(byte[] bundle)
+    {
+        using var r = Open(bundle);
+        r.ReadByte();
+        var parts = new List<byte[]>();
+        for (int n = r.ReadUInt16(); n > 0; n--) if (r.ReadBlock() is { Length: > 1 } part) parts.Add(part);
+        return parts;
     }
 
     internal static string ReadText(this BinaryReader reader) => Unpack(reader.ReadBlock());

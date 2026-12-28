@@ -303,6 +303,17 @@ internal static class OnlineChecks
                 await BazaarChecks.Online(app, friend, guest.Id, look, Tell, Check, Until, Wait, Picture);
                 return failures == 0;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "dupes")
+            {
+                async Task Crash()
+                {
+                    server!.Kill();
+                    await server.WaitForExitAsync();
+                    await StartServer();
+                }
+                await DupeChecks.Online(app, friend, guest.Id, look, Path.Combine(files, "characters"), Tell, Crash, Check, Until, Wait);
+                return failures == 0;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "boats")
             {
                 Tell("expansions velious");
@@ -1097,7 +1108,7 @@ internal static class OnlineChecks
         {
             w.Write(gallin.Number);
             w.Write((byte)items.Length);
-            foreach (int item in items) w.Write(item);
+            foreach (int item in items) { w.Write(item); w.Write(0); }
             w.Write(0);
             Friendly().Write(w);
         });

@@ -90,7 +90,7 @@ public partial class GameplaySession
         if (Graves.All.Find(c => c.CalledWith != null) is not { } corpse) return false;
         if (!IsHere(corpse))
         {
-            if (WhyNotGo(corpse.Zone) is { } why)
+            if (WhyNotPort(corpse.Zone) is { } why)
             {
                 (corpse.CalledBy, corpse.CalledWith) = (null, null);
                 ShowMessage(why, 4.0);

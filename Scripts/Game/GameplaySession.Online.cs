@@ -56,6 +56,7 @@ public partial class GameplaySession
     {
         Online = net;
         HeedHost();
+        ShareLedger(net);
         net.DebugChanged += HeedHost;
         net.Appeared += ShowPeer;
         net.Gone += RemovePeer;
@@ -141,6 +142,7 @@ public partial class GameplaySession
         TickFarParties(dt);
         TickTrade();
         TickStall(dt);
+        TellShelved();
         TickDuel(dt);
         TickRivals(dt);
         TickFarPets();

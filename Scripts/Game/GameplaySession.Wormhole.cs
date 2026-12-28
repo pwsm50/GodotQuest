@@ -53,7 +53,7 @@ public partial class GameplaySession
             _portWith = Combat.Companions(cast).Select(c => c.Aid).OfType<FarAid>().ToList();
             foreach (var member in _portWith) member.Port(AidKind.PortOpened, cast, Combat.CastTotal);
         }
-        if (place != null && WhyNotGo(place.Zone) != null) return;
+        if (place != null && WhyNotPort(place.Zone) != null) return;
         var (zone, spot) = place != null ? (place.Zone, place) : Home;
         OpenPort(new Port(EqAssetsIndex.CleanKey(zone), spot, Combat.CastTotal));
     }
@@ -88,7 +88,7 @@ public partial class GameplaySession
         }
         _farPort = null;
         Combat.CancelCast();
-        Travel(place);
+        TravelBySpell(place.Zone, place);
     }
 
     private void EndFarPort()

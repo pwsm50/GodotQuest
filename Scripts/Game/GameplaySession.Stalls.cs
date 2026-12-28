@@ -69,6 +69,7 @@ public partial class GameplaySession
             return;
         }
         if (rows.Count > StallRow.Most) { Market!.Tell($"A stall has {StallRow.Most} places. Price fewer things."); return; }
+        if (!_reckoned || SaveFirst?.Invoke() != true) { Market!.Tell("The server is not listening. Try again in a moment."); return; }
         (_stall, _stallEnding, _stallAt, pack.OnSale) = (true, false, player.GlobalPosition, true);
         net.Tell(Msg.StallOpen, w => StallRow.WriteAll(w, rows));
     }
@@ -98,9 +99,11 @@ public partial class GameplaySession
         string? why = at.DistanceTo(new Vector3(peer.Actor.WorldX, peer.Actor.WorldY, peer.Actor.WorldZ)) > TradeRange ? $"Move closer to {peer.Actor.Name} first."
             : cost > Combat.CoinsCopper ? "You cannot afford that."
             : !pack.HasRoom(row.Id, Inventory.PlacesFor(row.Id, count)) ? "You have no room for that." : null;
+        if (why == null && !_reckoned) why = "The server is not listening. Try again in a moment.";
         if (why != null) { Market!.Tell(why); return; }
         Combat.TrySpendCoins((int)cost);
         (_buying, pack.Pledge) = (true, (int)cost);
+        if (SaveFirst?.Invoke() != true) { _buying = false; Combat.AddCoins(pack.ReturnPledge()); return; }
         net.Tell(Msg.StallBuy, w => { w.Write(id); (row with { Count = count }).Write(w); });
     }
 

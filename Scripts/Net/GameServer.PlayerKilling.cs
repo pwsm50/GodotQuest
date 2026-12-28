@@ -100,7 +100,7 @@ internal sealed partial class GameServer
                     Tell(Near(guest).Append(guest), $"{guest.Look.Name} has been slain by {killer.Look!.Name}!");
                     Log($"{killer.Look.Name} has killed {guest.Look.Name} in {ZoneName(guest.Zone)}.");
                 }
-                else if (copper > 0) Send(guest, Msg.Split, w => { w.Write(""); w.Write(copper); });
+                else if (copper > 0) Owe(guest, Msg.Split, w => { w.Write(""); w.Write(copper); });
                 break;
             case Msg.RivalTake: AskForItem(guest, r.ReadShort(), r.ReadShort(200)); break;
             case Msg.RivalGift: HandOver(guest, r.ReadUInt16(), r.ReadShort(), r.ReadText()); break;
@@ -114,7 +114,7 @@ internal sealed partial class GameServer
     {
         if (!_store.Settings.KillingItems || victim == null || goods == null) goods = [];
         if (goods.Count > 0) _spoils[(killer.Id, corpse)] = (victim!.Character, Now + BlameSeconds, 0);
-        Send(killer, Msg.RivalFall, w =>
+        Owe(killer, Msg.RivalFall, w =>
         {
             w.Write(name); w.Write(copper); w.Write(late); w.Write(corpse); w.Write((byte)goods.Count);
             foreach (var (id, count) in goods) { w.Write(id); w.Write(count); }
@@ -142,9 +142,9 @@ internal sealed partial class GameServer
             if (killer != null) Tell([killer], "That is no longer there.");
             return;
         }
-        if (!open || killer == null) { Send(victim, Msg.RivalGift, w => { w.Write(""); w.Write(corpse); w.WriteText(item); }); return; }
+        if (!open || killer == null) { Owe(victim, Msg.RivalGift, w => { w.Write(""); w.Write(corpse); w.WriteText(item); }); return; }
         _spoils.Remove((to, corpse));
-        Send(killer, Msg.RivalGift, w => { w.Write(victim.Look!.Name); w.Write(corpse); w.WriteText(item); });
+        Owe(killer, Msg.RivalGift, w => { w.Write(victim.Look!.Name); w.Write(corpse); w.WriteText(item); });
     }
 
     private void SendCondition(Guest to, Guest of)
