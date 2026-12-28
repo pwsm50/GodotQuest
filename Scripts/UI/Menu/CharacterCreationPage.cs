@@ -320,6 +320,11 @@ internal sealed partial class CharacterCreationPage : ScenePage
             card.AddThemeStyleboxOverride("normal", chosen ? Style("3a2d16b0", Gold, 6) : Style("00000000", "00000000", 6));
         }
         _race.Text = race.Note;
+        _race.TooltipText = ClassicCharacterData.SightOf(Draft.Race) switch
+        {
+            NightSight.Ultravision => "Ultravision: sees very well in the dark.", NightSight.Infravision => "Infravision: sees better in the dark.",
+            _ => "Sees little in the dark without a light or a spell.",
+        };
         _class.Text = profession.Role;
         foreach (var (gender, button) in _genders) Chosen(button, gender == Draft.Gender);
         for (int i = 0; i < _faces.Count; i++)

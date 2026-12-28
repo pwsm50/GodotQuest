@@ -105,6 +105,10 @@ internal sealed class Workshop
         if(r.Success.Keys.Concat(r.Failure.Keys).Any(i=>DroppedItems.FindId(i)==null))
             return new(false,"A result is unavailable. Your materials are safe.");
 
+        // What the recipe takes and gives back may be the character's own.
+        if(r.Success.Keys.FirstOrDefault(i=>!r.Inputs.ContainsKey(i) && actor.Inventory.Refuses(DroppedItems.IdOf(i))) is >0 and var twin)
+            return new(false,ItemDatabase.Get(DroppedItems.IdOf(twin))!.AlreadyOwned);
+
         // Reserve actual slots without mutating them. Never consume a bag containing other items.
         var pack=actor.Inventory;
         var needs=new Dictionary<string,int>();
@@ -121,7 +125,7 @@ internal sealed class Workshop
         foreach(var bag in bags)
         for(int i=0;i<bag.Slots.Length;i++)
         {
-            if(bag.Slots[i] is not {} stack || stack==holder || stack.Contents().Any()) continue;
+            if(bag.Slots[i] is not {} stack || stack==holder || stack.Contents().Any() || pack.IsLocked(bag,i)) continue;
             int n=Math.Min(stack.Count,needs.GetValueOrDefault(stack.Id));
             if(n<=0) continue;
             picks.Add((bag,i,n));

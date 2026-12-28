@@ -88,7 +88,7 @@ internal static class ClassSpells
         {
             Flag(lasting.IsRoot, "root"); Flag(lasting.IsMez, "mez"); Flag(lasting.IsStun, "stun"); Flag(lasting.IsCharm, "charm"); Flag(lasting.IsFear, "fear");
             Flag(lasting.IsLull, "lull"); Flag(lasting.IsSilence, "silence"); Flag(lasting.IsSnare, "snare"); Flag(lasting.IsBlind, "blind");
-            Flag(lasting.IsInvisible || lasting.HidesFromUndead || lasting.HidesFromAnimals || lasting.SeesInDark || lasting.IllusionRace != 0 || lasting.IsInvulnerable, "utility");
+            Flag(lasting.IsInvisible || lasting.HidesFromUndead || lasting.HidesFromAnimals || lasting.NightSight != NightSight.None || lasting.IllusionRace != 0 || lasting.IsInvulnerable, "utility");
         }
         Flag(spell.Has(74), "feign");
         Flag(spell.Has(27), "dispel");

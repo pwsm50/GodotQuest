@@ -26,6 +26,7 @@ public partial class GameplaySession
         Combat.PlayerGated += () => TravelBySpell(QuestRecord.Bind?.Zone ?? _start.ZoneCode, QuestRecord.Bind);
         Combat.PlayerShadowStepped += ShadowStep;
         Combat.ItemSummoned += _ => { Sheet.UpdateBag(); WorldChanged?.Invoke(); };
+        Combat.ReagentsUsed += () => { Sheet.UpdateBag(); WorldChanged?.Invoke(); };
         Sheet.ItemUsed += use => { if (use.Item.IsScroll) Scribe(use); else Combat.TryUseItem(use); };
         Combat.ItemSpent += () => { Sheet.UpdateBag(); WorldChanged?.Invoke(); };
         TreeExiting += () =>
@@ -85,11 +86,24 @@ public partial class GameplaySession
     {
         if (_world.Player is not { } player) return;
         player.IsLevitating = Character.IsLevitating;
-        if (_world.Sky != null) _world.Sky.KeenEyes = Character.SeesInDark;
+        if (_world.Sky != null) _world.Sky.Eyes = Character.NightSight;
         float fov = Settings.FovDegrees * (1f - Math.Clamp(Character.ZoomPercent, 0, 90) / 100f);
         if (!Mathf.IsEqualApprox(_world.CameraRig.Camera.Fov, fov)) _world.CameraRig.Camera.Fov = fov;
         if (Character.IllusionRace != _shownRace) ShowIllusion(player, Character.IllusionRace);
+        if (Character.Mount != null && (player.IsSwimming || !Mounts.Allows(_world.ZoneCode)))
+        {
+            Combat.Dismount();
+            ShowMessage(player.IsSwimming ? "Your mount will not swim." : "Your mount stays outside.");
+        }
+        if (Character.Mount != _shownMount)
+        {
+            _shownMount = Character.Mount;
+            player.Ride(_shownMount == null ? null : Actors.Stable(_shownMount));
+        }
     }
+
+    private const string InTheSaddle = "You are in the saddle. Remove the mount from your effects to get off.";
+    private MountDef? _shownMount;
 
     private void ShowIllusion(PlayerController player, int race)
     {

@@ -157,6 +157,7 @@ public abstract partial class CampCheckApp : Node3D
         CampCheck.Game.Combat.Training.FullKits = opts.SelfTest || WindowSetup.IsCheck;
         GameIcons.UseAssets(EqAssetsIndex.ResolveAssetsRoot(opts.Assets)); // The loading screen shows art before the world sets this.
         WindowSetup.Apply(opts, benchmark);
+        if (!benchmark) AddChild(new ButtonSounds(EqAssetsIndex.ResolveAssetsRoot(opts.Assets)));
         if (benchmark || opts.SelfTest || opts.VisualTest || opts.SkipMenu || WindowSetup.IsCheck) WindowSetup.Silence();
         GD.Print($"EverQuest: mode={(benchmark ? "benchmark" : "game")}, mobs={opts.Mobs}, " +
                  $"near={opts.NearLimit}, shadows={(opts.Shadows ? "on" : "off")}, vsync={(opts.Vsync ? "on" : "off")}");
@@ -302,6 +303,23 @@ public abstract partial class CampCheckApp : Node3D
                     Leave(passed ? 0 : 1);
                 }
                 catch (Exception e) { GD.Print("FACTION failed "+e); Leave(1); }
+                return;
+            }
+            if (OS.GetEnvironment("CAMP_CHECK_MOUNTS_ONLY") is { Length: > 0 } stable)
+            {
+                try
+                {
+                    CampCheck.Game.Content.Expansions.Set(CampCheck.Game.Content.Expansions.PlanesOfPower);
+                    bool passed = MountChecks.RunRules();
+                    string pasture = stable == "1" ? "gfaydark" : stable;
+                    await StartWorldAsync(opts,false,CreateDefaultDraft(),pasture,null,"Mount checks");
+                    if (_session?.Gameplay is not {} rider) { Leave(1); return; }
+                    await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
+                    bool seen = !DisplayServer.GetName().Equals("headless",StringComparison.OrdinalIgnoreCase);
+                    passed &= await MountChecks.RunZone(rider,_session,seen ? name => CaptureAsync("mounts-"+name) : null);
+                    Leave(passed ? 0 : 1);
+                }
+                catch (Exception e) { GD.Print("MOUNTS failed "+e); Leave(1); }
                 return;
             }
             if (OS.GetEnvironment("CAMP_CHECK_TIME_ONLY") != "")
@@ -827,6 +845,16 @@ public abstract partial class CampCheckApp : Node3D
                 catch (Exception e) { GD.Print("CORPSE failed "+e); Leave(1); }
                 return;
             }
+            if (feel == "looks")
+            {
+                CharacterSave.TestFolder ??= Path.Combine(Path.GetTempPath(), "camp-check-looks", Guid.NewGuid().ToString("N"));
+                await StartWorldAsync(opts,false,CreateDefaultDraft(race: RaceId.Human),opts.Zone ?? "commons",null,"Looks");
+                if (_session?.Gameplay is not {} looksGame) { Leave(1); return; }
+                await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
+                try { Leave(await LooksChecks.Run(looksGame,_session,DisplayServer.GetName()=="headless" ? null : CaptureAsync) ? 0 : 1); }
+                catch (Exception e) { GD.Print("LOOKS failed "+e); Leave(1); }
+                return;
+            }
             if (feel == "shadow")
             {
                 CharacterSave.TestFolder ??= Path.Combine(Path.GetTempPath(), "camp-check-shadow", Guid.NewGuid().ToString("N"));
@@ -1248,7 +1276,7 @@ public abstract partial class CampCheckApp : Node3D
                 _session.Gameplay.Sheet.Close();
                 _session.Gameplay.Sheet.Open();
                 GD.Print($"Equipped surfaces: player={_session.Gameplay.Equipment.ArmorTextureCount} preview={_session.Gameplay.Sheet.Doll.TintedSurfaceCount}");
-                foreach(var id in _session.Gameplay.Character.EquippedItemIds.Values) _session.Gameplay.Character.Inventory.Grant(id);
+                foreach(var id in _session.Gameplay.Character.EquippedItemIds.Values) _session.Gameplay.Character.Inventory.Keep(id);
                 _session.Gameplay.Character.SetEquipmentSet(CampCheck.Game.Items.GearTier.BestInSlot);
                 await CaptureAsync("outfit");
                 GD.Print($"Equipped surfaces: player={_session.Gameplay.Equipment.ArmorTextureCount} preview={_session.Gameplay.Sheet.Doll.TintedSurfaceCount}");
@@ -1826,13 +1854,13 @@ public abstract partial class CampCheckApp : Node3D
         GD.Print("Visual test saved " + path);
     }
 
-    private static CharacterDraft CreateDefaultDraft(ClassId profession = ClassId.Warrior)
+    private static CharacterDraft CreateDefaultDraft(ClassId profession = ClassId.Warrior, RaceId race = RaceId.WoodElf)
     {
-        IReadOnlyList<DeityId> deities = CharacterCreationRules.GetAvailableDeities(RaceId.WoodElf, profession);
+        IReadOnlyList<DeityId> deities = CharacterCreationRules.GetAvailableDeities(race, profession);
         var draft = new CharacterDraft
         {
             Name = "Camper",
-            Race = RaceId.WoodElf,
+            Race = race,
             Class = profession,
             Gender = GenderId.Male,
             FaceIndex = 0,

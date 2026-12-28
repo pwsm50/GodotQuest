@@ -39,13 +39,14 @@ public sealed partial class CombatEngine
 
     private void TickRecovery(float dt)
     {
-        _satFor = PlayerSitting ? _satFor + dt : 0f;
+        bool resting = IsResting;
+        _satFor = resting ? _satFor + dt : 0f;
         _recoveryTimer += dt;
         if (_recoveryTimer < EffectTickSeconds) return;
         _recoveryTimer -= EffectTickSeconds;
-        if (_player.Hp < _player.MaxHp) _player.Heal(HealthRecovery(_player.Race, _player.Level, PlayerSitting, _satFor >= RestedAfterSeconds) + _player.Alternate.Value(AaEffect.Health));
+        if (_player.Hp < _player.MaxHp) _player.Heal(HealthRecovery(_player.Race, _player.Level, resting, _satFor >= RestedAfterSeconds) + _player.Alternate.Value(AaEffect.Health));
         if (_player.Mana >= _player.MaxMana || _player.Appetite.IsStarving) return;
-        _player.RestoreMana(ManaRecovery(_player.Class, _player.GetSkill(SkillDatabase.Meditate), PlayerSitting) + _player.Alternate.Value(AaEffect.Mana));
-        if (PlayerSitting && _player.Class != ClassId.Bard) RollSkillUp(SkillDatabase.Meditate);
+        _player.RestoreMana(ManaRecovery(_player.Class, _player.GetSkill(SkillDatabase.Meditate), resting) + _player.Alternate.Value(AaEffect.Mana));
+        if (resting && _player.Class != ClassId.Bard) RollSkillUp(SkillDatabase.Meditate);
     }
 }

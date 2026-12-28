@@ -24,6 +24,14 @@ public enum RaceId
     VahShir,
 }
 
+/// <summary>How well someone sees in the dark, from worst to best.</summary>
+public enum NightSight
+{
+    None,
+    Infravision,
+    Ultravision,
+}
+
 /// <summary>The playable classes in EverQuest's own order. Beastlords came with Luclin.</summary>
 public enum ClassId
 {
@@ -294,6 +302,14 @@ public static class ClassicCharacterData
     public static IReadOnlyDictionary<DeityId, DeityDef> Deities => _deities;
 
     public static RaceDef GetRace(RaceId id) => _races[id];
+
+    /// <summary>What each race is born with. Dark elves see best, and humans, barbarians and erudites see nothing special.</summary>
+    public static NightSight SightOf(RaceId race) => race switch
+    {
+        RaceId.Human or RaceId.Barbarian or RaceId.Erudite => NightSight.None,
+        RaceId.DarkElf => NightSight.Ultravision,
+        _ => NightSight.Infravision,
+    };
     public static ClassDef GetClass(ClassId id) => _classes[id];
     public static DeityDef GetDeity(DeityId id) => _deities[id];
 

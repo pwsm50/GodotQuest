@@ -74,6 +74,8 @@ public sealed class NpcDef
     internal int Face { get; init; }
     /// <summary>The body texture and head of a corpse, which has no research data of its own. Null to work them out.</summary>
     internal (int Skin, int Head)? Look { get; init; }
+    /// <summary>The kind of creature that a corpse was. Null to take it from this character itself.</summary>
+    internal int? GearType { get; init; }
     /// <summary>Whether this creature attacks the current character on sight, once its faction has been weighed.</summary>
     internal bool? Hostile { get; set; }
     /// <summary>It regards the player threateningly: near them it may attack at any moment, but need not.</summary>

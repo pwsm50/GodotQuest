@@ -179,13 +179,14 @@ public partial class PlayerController : CharacterBody3D
         _eyes = Mathf.MoveToward(_eyes, _sitting ? .5f : _crouching ? .62f : .9f, (float)delta * 1.4f);
         _tilt.Step(swims ? _swimShape : null, _swum, _atSurface, _onBed, (float)delta);
         Aim();
-        _modelRoot.Position = VisualPosition - GlobalPosition + Vector3.Up * _modelLift
+        TickMount();
+        _modelRoot.Position = VisualPosition - GlobalPosition + Vector3.Up * (_modelLift + _saddleLift)
             + _tilt.Shift(_swimShape, _modelLift, _modelScale).Rotated(Vector3.Up, FacingYaw + ModelFacingOffsetYaw);
     }
 
     private float _eyes = .9f;
     /// <summary>How high the eyes are above the feet. They go down with a crouch or a seat.</summary>
-    internal float EyeHeight => _visualHeight * _eyes;
+    internal float EyeHeight => _visualHeight * _eyes + _saddleLift;
 
     // What was changed on each part to hide it, so that it can be put back.
     private readonly Dictionary<GeometryInstance3D, (GeometryInstance3D.ShadowCastingSetting Shadow, float From)> _hidden = new();
@@ -268,6 +269,20 @@ public partial class PlayerController : CharacterBody3D
     public bool InputEnabled { get; set; } = true;
     /// <summary>Runs this way whatever the player does, as in fear. Null leaves them in control.</summary>
     internal Vector3? DrivenDirection { get; set; }
+    /// <summary>Runs ahead without a key, until the player moves forward or back themselves.</summary>
+    internal bool Autorun { get; set; }
+    /// <summary>Where <c>/follow</c> leads. The player keeps it up while they type, and any step of their own ends it.</summary>
+    internal FollowStep? Following { get; set; }
+    /// <summary>Whether they can go on by themselves. Typing does not stop them, as a stun or root does.</summary>
+    internal bool GoesOn { get; set; } = true;
+    /// <summary>The player has moved by themselves again.</summary>
+    internal event Action? TookOver;
+    private const float FollowTurnRate = 9f;
+    private bool _drove, _strayed;
+
+    /// <param name="Way">Level and one long, or zero to wait.</param>
+    /// <param name="Rise">1 to swim up, -1 to swim down.</param>
+    internal readonly record struct FollowStep(Vector3 Way, int Rise);
     private Vector3? _launch;
 
     /// <summary>Current run speed from the character sheet (buffs such as Selo's/SoW raise this).</summary>
@@ -359,6 +374,31 @@ public partial class PlayerController : CharacterBody3D
         if (_swimShape.TreadsLying && _clips.TryGetValue(AvatarAnimState.Swim, out string? stroke)) _clips[AvatarAnimState.SwimIdle] = stroke;
         PlayClip(_idleClip, 1f, force: true);
         _baseState = _currentState = AvatarAnimState.Idle;
+    }
+
+    private MountBody? _mount;
+    // How much higher than on foot the body is.
+    private float _saddleLift;
+    internal MountBody? Mount => _mount;
+
+    /// <summary>Puts the player on this animal, or back on their feet.</summary>
+    internal void Ride(MountBody? mount)
+    {
+        if (_mount != null) { RemoveChild(_mount); _mount.QueueFree(); }
+        (_mount, _saddleLift) = (mount, 0f);
+        if (mount == null) return;
+        AddChild(mount);
+        SetSitting(false);
+        SetCrouching(false);
+        TickMount();
+    }
+
+    private void TickMount()
+    {
+        if (_mount is not { } mount) return;
+        mount.Position = VisualPosition - GlobalPosition;
+        mount.Rotation = new Vector3(0f, FacingYaw + ModelFacingOffsetYaw, 0f);
+        _saddleLift = mount.Lift(_modelRoot, _modelLift);
     }
 
     /// <summary>Whether the body is another race's for now.</summary>
@@ -550,13 +590,28 @@ public partial class PlayerController : CharacterBody3D
             moveInput = new Vector2(Math.Clamp(lateral.Side + side, -1f, 1f), forwardInput);
             jumpHeld = KeyBindings.Held(GameAction.Jump);
             walk = KeyBindings.Held(GameAction.Walk);
+            // The key may still be down from before. Only a new press ends the autorun.
+            bool drives = forwardInput != 0f, strays = drives || ad != 0f || side != 0f || jumpHeld;
+            if (drives && !_drove) Autorun = false;
+            if (strays && !_strayed && Following != null) { Following = null; TookOver?.Invoke(); }
+            (_drove, _strayed) = (drives, strays);
         }
         if (_dead || _sitting || _lying)
         {
             moveInput = Vector2.Zero;
             jumpHeld = false;
             turnInput = 0f;
+            Autorun = false;
         }
+        var follows = GoesOn && !_dead && !_sitting && !_lying ? Following : null;
+        if (follows is { } step)
+        {
+            moveInput = Vector2.Zero;
+            turnInput = 0f;
+            walk = step.Rise < 0 && (_swimming || Flying);
+            jumpHeld = step.Rise > 0 && (_swimming || Flying);
+        }
+        else if (Autorun && GoesOn && !_testInput && moveInput.Y == 0f) moveInput.Y = 1f;
 
         Vector3 wishDir;
         if (legacyCameraRelative)
@@ -590,6 +645,17 @@ public partial class PlayerController : CharacterBody3D
         {
             wishDir = driven;
             FacingYaw = MathF.Atan2(driven.X, driven.Z);
+        }
+        else if (follows is { Way: var way })
+        {
+            wishDir = way;
+            if (way != Vector3.Zero)
+            {
+                float turn = Mathf.AngleDifference(FacingYaw, MathF.Atan2(way.X, way.Z));
+                turn *= 1f - MathF.Exp(-FollowTurnRate * dt);
+                FacingYaw += turn;
+                if (!_camera.Orbiting && _camera.IsFollowingPlayer) _camera.AddYaw(turn);
+            }
         }
         if (Stagger > 0f && !Flying && wishDir != Vector3.Zero)
         {
@@ -766,6 +832,7 @@ public partial class PlayerController : CharacterBody3D
         }
         UpdateAnimation(_swimming ? _swum.Length() : strideSpeed, IsGrounded || _swimming || Phasing || IsLevitating, dt);
         UpdateInstrument();
+        _mount?.Move(strideSpeed, dt);
 
         WatchFall();
 
@@ -897,6 +964,7 @@ public partial class PlayerController : CharacterBody3D
         if (_dead || _lying && _clips.ContainsKey(AvatarAnimState.Death)) return AvatarAnimState.Death;
         if (_oneShotState.HasValue && Shot == null) return _oneShotState.Value;
         if (_forcedState.HasValue) return _forcedState.Value;
+        if (_mount != null) return AvatarAnimState.Ride;
         if (_sitting) return AvatarAnimState.Sit;
         if (_swimming) return planarSpeed < SwimTilt.StillSpeed ? AvatarAnimState.SwimIdle : AvatarAnimState.Swim;
 
@@ -1037,7 +1105,7 @@ public partial class PlayerController : CharacterBody3D
 
     private void UpdateInstrument()
     {
-        bool standing = _baseState is AvatarAnimState.Idle or AvatarAnimState.Turning;
+        bool standing = _mount == null && _baseState is AvatarAnimState.Idle or AvatarAnimState.Turning;
         if (Shot != null) Shot.FullBody = standing;
         if (Instrument == null) return;
         // Swings, emotes, swimming and death need the arms. A flinch does not stop the music.

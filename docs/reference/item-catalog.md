@@ -29,9 +29,9 @@ The focus and weapon rules follow the TAKP server code. The focus part was read 
 
 ## Known gaps
 
-- 128 items cast something the game does not have: horses, resurrection, size changes, curses, bind points, swarm pets and others. They say so and keep their charge.
+- About 100 items cast something the game does not have: resurrection, size changes, curses, bind points, swarm pets and others. They say so and keep their charge.
 - Bane damage against the later races (grimlings, shissar and so on) does nothing, because those creatures are not here.
-- Focus effects for range, reagents and resistance do nothing.
+- Focus effects for range and resistance do nothing.
 - Spell scrolls are items only. Spells are still learned from the vendors.
 - Skill bonuses, weight, light and deity limits are not in the data.
 - Hit points and damage of four summoned pets (Golin, the cleric's hammer, the wizard's sword, the epic elemental) are estimates.

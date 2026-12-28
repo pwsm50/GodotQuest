@@ -35,20 +35,22 @@ public partial class GameplaySession
         "wolf" => ("wol", 0), "animation" => ("ana", 0), "" => ("ele", 0), _ => (code, 0),
     };
 
-    private PetLook PetNow()
+    private static PetLook PetNow(CombatEngine owner)
     {
-        if (Combat.Pet is not { IsAlive: true } pet || !Character.IsAlive) return PetLook.None;
+        if (owner.Pet is not { IsAlive: true } pet || !owner.Player.IsAlive) return PetLook.None;
         var (model, skin) = PetBody(pet.ModelCode);
         return new PetLook(pet.Name, model, skin, (byte)Math.Clamp(pet.Level, 1, 255), (byte)Math.Clamp(100 * pet.Hp / Math.Max(1, pet.MaxHp), 1, 100),
             pet.Target is { IsAlive: true } target ? target.DefId : "");
     }
 
-    private void TellPet(OnlineClient net)
+    /// <param name="bot">The test player whose pet it is, or 0 for the player.</param>
+    /// <returns>What the server knows now, if that is new.</returns>
+    private PetLook? TellPet(ushort bot, CombatEngine owner, PetLook? told)
     {
-        var now = PetNow();
-        if (now == (_petTold ?? PetLook.None)) return;
-        _petTold = now;
-        net.Tell(Msg.Pet, now.Write);
+        var now = PetNow(owner);
+        if (now == (told ?? PetLook.None)) return null;
+        TellFor(bot, Msg.Pet, now.Write);
+        return now;
     }
 
     private void ShowPet(ushort owner, PetLook look)
@@ -99,6 +101,7 @@ public partial class GameplaySession
     {
         if (target == "") return null;
         if (Online != null && target == PeerPrefix + Online.Id) return (_world.Player!.GlobalPosition, 2f);
+        if (_bots.FirstOrDefault(b => b.Id != 0 && target == PeerPrefix + b.Id) is { } bot) return (At(bot.Actor), 2f);
         if (_peers.Values.FirstOrDefault(p => p.Actor.Id == target) is { } peer) return (At(peer.Actor), 2f);
         // In a zone that is not shared, each player has creatures of their own.
         return IsShared && Content.FindNpc(target) is { IsAlive: true } npc ? (At(npc), BodyRadius(npc.Def) + 1.5f) : null;

@@ -368,7 +368,7 @@ public partial class CharacterSheetUI : CanvasLayer
         if (effect.SeesInvisible) parts.Add("Sees the invisible");
         if (effect.SharesSight) parts.Add("Sees through other eyes");
         if (effect.HidesFromAnimals) parts.Add("Unseen by animals");
-        if (effect.SeesInDark) parts.Add("Sees in the dark");
+        if (effect.NightSight != NightSight.None) parts.Add(effect.NightSight.ToString());
         if (effect.SpellRune > 0) parts.Add($"Soaks up {effect.SpellRune} damage from spells");
         if (effect.ArcheryPct != 0) parts.Add($"{effect.ArcheryPct:+0;-0}% arrow damage");
         if (effect.CastingSkill != 0) parts.Add($"{effect.CastingSkill:+0;-0} casting skill");

@@ -85,7 +85,7 @@ public sealed partial class CombatEngine
             if (_player.Appetite.IsStarving) _player.RestoreEndurance(-Math.Min(_player.Endurance, Math.Max(1, _player.MaxEndurance / 100)));
             else if (_player.Endurance < _player.MaxEndurance) _player.RestoreEndurance(Math.Max(1, _player.MaxEndurance / 50));
         }
-        if (_player.IsNourished || !_player.Appetite.Tick(dt / LongerBy(AaEffect.FoodLasts), _player.Race)) return;
+        if (_player.IsNourished || !_player.Appetite.Tick(dt * (_player.Mount != null ? RidersAppetite : 1f) / LongerBy(AaEffect.FoodLasts), _player.Race)) return;
         FeedFromBags(false);
         FeedFromBags(true);
     }

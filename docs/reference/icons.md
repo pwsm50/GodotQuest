@@ -27,8 +27,8 @@ Spells: Minor Warding uses Holy Armor. Spirit Dart uses Strike. Agility of the W
 
 Items: all Silk armor uses Raw Silk, and all Scale armor uses Ruined Scaled. Chainmail sleeves, leggings and boots use Ringmail. Most planar belts, and the Crafted belt, use a Bronze Girdle, Raw Silk Sash, Chainmail Skirt or Leather Belt, and the planar monk helm uses a Leather Skullcap. Copper Collar uses Bronze Collar, Linen Mask uses Cloth Veil, Bone Earring uses Fishbone Earring, Rusty Quarterstaff uses Worn Great Staff, Hand Wraps uses Bandages, Runed Mace and Fine Steel Mace use Mace, Fine Steel Battle Axe uses Battle Axe, Fine Steel Long Bow uses Longbow, Field Pouch uses Belt Pouch, Hide Scrap uses Low Quality Wolf Skin and Worn Token uses Token of Mastery.
 
+Skills: Taunt, Kick, Bash, Disarm, Defensive Stance, Track, Mend, Round Kick, Tiger Claw, Flying Kick, Eagle Strike, Melody, Backstab, Sneak, Hide, Pick Pocket, Evade and Poison Blade have the spell icons that Paul picked. Slam, Intimidation, Dragon Punch and Ranged Attack have suggestions. EverQuest's skills have no icon of their own.
+
 ## Skills with a drawn symbol
 
-The disciplines have the icons of EverQuest's spell list. Slam, Intimidation, Dragon Punch and Ranged Attack have none there and use drawn symbols.
-
-No player spell was found for these, so they were not given one: Taunt, Kick, Bash, Disarm, Defensive Stance, Track, Mend, Round Kick, Tiger Claw, Flying Kick, Eagle Strike, Melody, Backstab, Sneak, Hide, Pick Pocket, Evade and Poison Blade. Several belong to more than one class, which makes 25 entries.
+Fishing, Forage, Sense Traps, Disarm Traps, Bind Wound, Sense Heading, Beg, and a few alternate abilities.
