@@ -20,7 +20,7 @@ Every door, lever and lift that EverQuest's server places in a zone stands in th
 - Closed doors stop the player, but not creatures, their sight or spells.
 - Creatures that chase you do not ride lifts.
 - Lockpicks work from the inventory. In EverQuest they had to be on the pointer.
-- Traps such as spears, pendulums and falling blocks are drawn. Only the pendulums move, and none hurts.
+- Traps such as spears, pendulums and falling blocks are drawn. The pendulums swing and the blocks fall. The barrier in Sleeper's Tomb, which the data lists as a trap, harms nobody. What they do to those who touch them is in [class skills](class-skills.md).
 - 10 locks can neither be picked nor opened with a key in the data. They stay shut.
 
 ## Code

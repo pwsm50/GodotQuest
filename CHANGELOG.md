@@ -10,6 +10,20 @@
 - Server and players have to update together. Older guilds keep their members, officers and leader.
 - See [online play](docs/reference/online.md).
 
+## Unreleased — Bosses of the later zones
+
+- Almost 7,000 creatures have their EverQuest lines: battle cries, last words, taunts over a slain player.
+- Bosses use more of their abilities. Great dragons shrug off spells cast from afar, some cannot be taunted, some run at low health, and slowing Magmaton makes him faster.
+- Scripts notice when a creature kills a player. The ring in the Temple of Veeshan and the Sleeper depend on it.
+- Server and players have to update together.
+- See [creatures](docs/reference/mob-classes.md#how-they-fight).
+
+## Unreleased — Alternate abilities in melee
+
+- Combat Fury, Finishing Blow, Double Riposte, Return Kick, Flurry, Ambidexterity, Archery Mastery, Headshot, Slay Undead, Chaotic Stab, 2 Hand Bash, Technique of Master Wu and the others for fighters now work. So do those for Harm Touch, Lay on Hands, Mend and Feign Death.
+- Warriors and monks sometimes strike three times from level 60.
+- See [alternate advancement](docs/reference/alternate-advancement.md#melee).
+
 ## Unreleased — Pets of other players
 
 - On a server you see the pets of others. They walk beside their owner, fight at their side, and can be targeted. Your own pet still has no body.
@@ -83,6 +97,13 @@
 - Players can duel: `/duel` or the menu of the target frame. The loser is left with one point of health and loses nothing.
 - Server and players have to update together.
 - See [guilds](docs/reference/online.md#guilds) and [duels](docs/reference/online.md#duels).
+
+## Unreleased — Torchlight and the sounds of each zone
+
+- Torches, campfires and braziers light what is around them, and so does a torch in somebody's hand. By day it hardly shows.
+- Sun and moon light every zone from the right side now. Until now most walls and hills had their light from a wrong direction, so the ground was dull and trees threw no shadows on it.
+- Every zone has EverQuest's own sounds: birds by day, crickets by night, brooks, taverns, caves. Outdoors the wind blows, more in bad weather, and fires crackle close by. "Environment Volume" sets how loud all of that is.
+- See [fire](docs/reference/fire.md) and [sounds of a zone](docs/reference/ambience.md).
 
 ## Unreleased — EverQuest's own numbers for every spell
 

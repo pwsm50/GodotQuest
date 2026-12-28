@@ -14,12 +14,12 @@ internal enum AaTab { General = 1, Archetype, Class, PowerAdvance, PowerAbility 
 internal enum AaEffect
 {
     Health = 0, Mana = 15, SpellHate = 114, CriticalHit = 169, Avoidance = 172, DoubleAttackSkill = 177, FearResist = 181, StunResist = 195,
-    SlayUndead = 219, DoubleRiposte = 223, ReturnKick = 224, DoubleAttack = 225, TwoHandBash = 226, ShorterWait = 227, FoodLasts = 233, Channeling = 235,
+    HeadShot = 217, SlayUndead = 219, DoubleRiposte = 223, ReturnKick = 224, DoubleAttack = 225, TwoHandBash = 226, ShorterWait = 227, FoodLasts = 233, Channeling = 235,
     KeepIllusion = 238, Reclaim = 241, CharmHolds = 243, RootHolds = 244, Breath = 246, EndlessQuiver = 251, StabFromFront = 253, PetHold = 257,
     Mitigation = 259, Instrument = 260, InstrumentLimit = 261, StatLimit = 262, CraftMasteries = 263, NoFizzle = 265, ExtraTwoHandAttack = 266,
     BindWoundLimit = 269, SongRange = 270, RunSpeed = 271, SongLevel = 272, HealTwice = 274, MendTwice = 275, DualWield = 276, DeathPact = 277,
     FinishingBlow = 278, Flurry = 279, BindWound = 282, SpecialTwice = 283, HideMoving = 285, Knockback = 288, SongRunSpeed = 290, StrikeThrough = 292,
-    SpellTwice = 294, Archery = 301, WeaponSpellDamage = 302, FinishingBlowLevel = 440,
+    SpellTwice = 294, Archery = 301, WeaponSpellDamage = 302, HeadShotLevel = 346, FinishingBlowLevel = 440,
 }
 
 /// <summary>Abilities whose effect no number in the list describes.</summary>

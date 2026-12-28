@@ -46,6 +46,8 @@ The rules follow the TAKP server.
 - **Every class.** Creatures can attack twice from level 8, and dodge, parry, block or riposte by class.
 - **Procs.** Some bites and weapons carry a spell, such as snake poison or ghoul root.
 - **Special abilities.** Summoning the player once they have done more than 10% damage (June 1999 patch), enrage, triple attack, and immunity to stun, mez, charm, fear, snare, slow, pacify, magic or weapons. Some creatures, such as will-o-wisps, are only hurt by magic weapons, a monk's fists from level 30, or the fists of a monk or bard in magic gloves (`CombatEngine.WeaponIsMagical`). Spells hurt them as usual.
+- **More special abilities**, mostly on bosses of the later zones: no spell lands from farther than the creature's own reach, taunt does nothing, slowing quickens it, it fights with a warrior's skills, it always runs or runs at a set share of its health, or it turns to whoever stands nearest.
+- **Words.** 6,968 creatures have lines for their arrival, a fight, its end, their death, a slain player or a hail (`CreatureWords.json`, from the emulator's `npc_emotes`). On a server everyone nearby reads them.
 - **Resists.** The player's spells roll against the creature's resist and level. Creature spells roll against the player's resist, with the classic base of 25 (15 for poison and disease).
 
 ## Where the game differs
@@ -54,6 +56,7 @@ The rules follow the TAKP server.
 - Rain spells land once. Strong knockback moves the player, weak knockback does not. Creatures do not use illusions, levitation or invisibility.
 - Bards have no songs, because the source gives them none.
 - Creatures do not gate. They only do from the first expansion on.
+- Seven creatures should see through Feign Death, and two should shoot from afar. They do not.
 - Free spells without a pause of their own wait at least 6 seconds.
 
 ## For scripted fights

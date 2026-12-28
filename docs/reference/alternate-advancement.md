@@ -32,9 +32,13 @@ Anything that an ability improves asks for it: `Alternate.Value(AaEffect.DoubleR
 - Servants that attack for a while, such as those of Call of Xuzl, have no body yet and cannot be hurt. The same is true of pets.
 - Hobble of Spirits passes to the target on one pet blow in ten. That number is a guess.
 
+## Melee
+
+`Scripts/Game/Combat/CombatEngine.Mastery.cs` holds what the abilities add to blows, ripostes, strikes, Harm Touch, Lay on Hands and Mend. Chances come from the TAKP server. Warriors and monks also strike a third time from level 60 (13.5% after a double attack), which Flurry builds on. Combat Agility and Combat Stability are simply fewer and weaker blows, because the game has no armor classes of the later server. Improved Lay on Hands heals up to 7,500.
+
 ## Bought, but without effect yet
 
-Pet Discipline, Feigned Minion and Animation Empathy (pets take no orders), Living Shield (no shielding), Enhanced Root and Viscid Roots (damage does not break roots), Total Domination (charm does not break early), Permanent Illusion, Elemental Pact (no reagents), Scribble Notes (writing takes no time), Holy and Unholy Steed (see mounts), Soul Abrasion, Unfailing Divinity. Those that improve melee and class skills are connected as those skills are built.
+Pet Discipline, Feigned Minion and Animation Empathy (pets take no orders), Living Shield (no shielding), Enhanced Root and Viscid Roots (damage does not break roots), Total Domination (charm does not break early), Permanent Illusion, Elemental Pact (no reagents), Scribble Notes (writing takes no time), Holy and Unholy Steed (see mounts), Soul Abrasion, Unfailing Divinity, Dragon Punch (nothing is knocked back).
 
 ## Tests
 

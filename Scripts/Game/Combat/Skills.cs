@@ -74,6 +74,8 @@ public static class SkillDatabase
     public const string PickLock = "Pick Lock";
     public const string PickPocket = "Pick Pocket";
     public const string DisarmTraps = "Disarm Traps";
+    public const string SenseTraps = "Sense Traps";
+    public const string Begging = "Begging";
     public const string Track = "Track";
     public const string FeignDeath = "Feign Death";
     public const string Taunt = "Taunt";
@@ -143,8 +145,10 @@ public static class SkillDatabase
         Add(Sneak, "Sneak", SkillCategory.Utility, "AGI", "Move quietly.");
         Add(Hide, "Hide", SkillCategory.Utility, "AGI", "Hide in shadows.");
         Add(PickLock, "Pick Lock", SkillCategory.Utility, "DEX", "Open locked doors and boxes.");
-        Add(PickPocket, "Pick Pocket", SkillCategory.Utility, "DEX", "Steal coins from a target.");
+        Add(PickPocket, "Pick Pocket", SkillCategory.Utility, "DEX", "Steal coins and small items.");
         Add(DisarmTraps, "Disarm Traps", SkillCategory.Utility, "DEX", "Disarm traps.");
+        Add(SenseTraps, "Sense Traps", SkillCategory.Utility, "DEX", "Notice traps nearby.");
+        Add(Begging, "Begging", SkillCategory.Utility, "CHA", "Ask people for coins.");
         Add(Track, "Track", SkillCategory.Utility, "WIS", "Find nearby creatures.");
         Add(FeignDeath, "Feign Death", SkillCategory.Utility, "AGI", "Appear dead to enemies.");
         Add(Taunt, "Taunt", SkillCategory.Utility, "CHA", "Draw an enemy's attention.");

@@ -44,6 +44,8 @@ internal abstract class QuestWorld
 
     // ---- speech
     public virtual void Speak(SpawnedNpc npc, string words, Speech how) { }
+    /// <summary>Those around a creature are told what happens to it.</summary>
+    public virtual void Notice(SpawnedNpc npc, string text) { }
     public virtual void Tell(string text) { }
     public virtual void Announce(string text) { }
 

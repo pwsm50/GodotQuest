@@ -27,7 +27,7 @@ For the wide view of everything EverQuest had that this game does not, see the [
 Reported by earlier work. Paul has not ranked these.
 
 - **Quest leftovers.** Nobody joins a scripted duel, so larger battles may not play out in full. Crafting, foraging and fishing work now, so the list of blocked turn-ins needs a new count. See [quests](docs/reference/quests.md#known-gaps).
-- **Later zone leftovers.** About 95 raid bosses fight without their special parts, 15 boats are left out, and a few creatures have no body or place. See [later zones](docs/reference/later-zones.md#known-gaps).
+- **Later zone leftovers.** 15 boats are left out, and a few creatures have no body or place. See [later zones](docs/reference/later-zones.md#known-gaps).
 - **Class spell leftovers.** 16 early spells such as Bind Sight, Summon Corpse and Shrink and a number of later ones such as Call of the Hero are left out, and the hand-written spells up to level 20 do not have EverQuest's numbers yet. See [class spells](docs/reference/class-spells.md).
 - **An evil eye has no body.** One of the kinds in the Gorge of King Xorbb (type 16000) is drawn with the invisible man, so only its name shows. See [shadowmen](docs/reference/shadowmen.md#creatures-without-a-body).
 - **A few gear looks are missing.** 14 hand-written items have no match in EverQuest, and townspeople do not wear robes or hold weapons from the item data. See [equipment looks](docs/reference/equipment-looks.md#not-matched).
@@ -39,7 +39,6 @@ Reported by earlier work. Paul has not ranked these.
 - **Eleven zone line volumes lead nowhere.** No source names their destination. See [the research](docs/research/zone-lines/README.md#volumes-without-a-known-destination).
 - **Group travel spells take no test players.** Real players in the group come along. See [zone lines](docs/reference/zone-lines.md#travel-spells).
 - **18 skills have no real icon.** Paul can choose them in the game: debug mode, then F8, then Pick icons. Picks are saved in `%APPDATA%\CampCheck\icon-choices.json` on Paul's computer. Someone then has to copy them into `Scripts/Game/Content/Icons.json`. See [icons](docs/reference/icons.md#picking-icons-by-hand) for the steps and a format limit.
-- **Fires do not light their surroundings.** Ask Paul first; Paul has not said whether they want this. See [fire](docs/reference/fire.md).
 - **Failing checks.** Run `.\run.cmd selftest` to see the current ones. The terrain check was replaced on 2026-12-27; whether the icon and swimming sound checks still fail was not looked at. Fix the cause and do not remove the checks.
 - **Not yet looked at on screen:** the zone populations, the raid fights, the mob abilities, the quests, crafting, and most of the later expansions. They were only checked without a display, so play them and fix what looks wrong.
 
@@ -50,7 +49,7 @@ Reported by earlier work. Paul has not ranked these.
 - [Item effects](docs/reference/item-effects.md)
 - [Item catalog](docs/reference/item-catalog.md)
 - [Merchants](docs/reference/merchants.md)
-- [Class spells](docs/reference/class-spells.md)
+- [Class spells](docs/reference/class-spells.md), [class skills](docs/reference/class-skills.md) and [melee](docs/reference/melee.md)
 - [Mob classes and abilities](docs/reference/mob-classes.md)
 - [Raid bosses](docs/reference/raid-bosses.md)
 - [Equipment looks](docs/reference/equipment-looks.md)

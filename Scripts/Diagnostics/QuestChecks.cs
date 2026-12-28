@@ -63,6 +63,10 @@ internal static class QuestChecks
         public override int Standing(int faction) => Points;
         public override void ChangeStanding(int faction, int amount) => Moved[faction] = Moved.GetValueOrDefault(faction) + amount;
         public override void Speak(SpawnedNpc npc, string words, Speech how) => Said.Add(words);
+        public override void Notice(SpawnedNpc npc, string text) => Said.Add(text);
+        /// <summary>Creatures that are fighting the player.</summary>
+        internal readonly HashSet<SpawnedNpc> Foes = [];
+        public override bool Fighting(SpawnedNpc npc) => Foes.Contains(npc);
         public override void Tell(string text) => Said.Add(text);
         public override bool Has(int item) => Pack.Contains(item);
         public override void Give(int item, int count) => Pack.AddRange(Enumerable.Repeat(item, count));

@@ -113,6 +113,8 @@ public sealed class AbilityDef
         ? int.Parse(flag["goodwill:".Length..]) is var points && IsSong ? points + points * level : points : 0;
     public bool LendsGoodwill => GoodwillAt(1) > 0;
     public bool IsSong => Kind == AbilityKind.Song;
+    /// <summary>One of the skills in ClassSkills.</summary>
+    internal bool IsClassSkill { get; init; }
     /// <summary>It was bought with alternate advancement points. It costs no mana, never fizzles and trains nothing.</summary>
     internal bool IsAlternate => ClassName == AlternateAbilities.ClassName;
     public bool HasVendorScroll => Kind is not (AbilityKind.Instrument or AbilityKind.Ability) && !IsTracking && !IsAlternate;
@@ -160,6 +162,7 @@ public static class AbilityDatabase
         BuildMelee();
         Discipline.Register();
         Tradeskills.Gathering.Register();
+        ClassSkills.Register();
         AlternateAbilities.Register();
         foreach (AbilityDef ability in _all) _byId[ability.Id] = ability;
     }
@@ -212,7 +215,7 @@ public static class AbilityDatabase
 
     public static IReadOnlyList<AbilityDef> ForClass(ClassId classId) => ForClass(classId.ToString());
 
-    /// <summary>All class abilities the character should know automatically at this level (capped at level 20).</summary>
+    /// <summary>All class abilities the character should know automatically at this level. Spells and songs only up to level 20.</summary>
     public static IReadOnlyList<AbilityDef> GetAutoLearned(string className, int level)
     {
         int cap = Math.Clamp(level, 1, ClassicLeveling.AutoGrantMaxLevel);
@@ -256,6 +259,7 @@ public static class AbilityDatabase
     private static IEnumerable<AbilityDef> ForAll(CharacterState character)
     {
         yield return Get(CombatEngine.RangedAttackId)!;
+        foreach (AbilityDef skill in ClassSkills.ForAll) yield return skill;
         if (CombatEngine.Slams(character.Race) && !ForClass(character.Class).Any(a => a.Name == "Bash")) yield return Get("all_slam")!;
     }
 
@@ -418,7 +422,6 @@ public static class AbilityDatabase
         Ability("WARRIOR", "warrior_taunt", "Taunt", 1, AbilityTarget.SingleEnemy, "Taunt", "Try to make the enemy attack you instead of an ally.", recast: 6f, flags: "taunt");
         Strike("WARRIOR", "Kick", 1, "Kick", "A kick. It gets harder with your skill.", 8f);
         Strike("WARRIOR", "Bash", 6, "Bash", "Bash with your shield, or with your weight if you are big. It can stun, or break off a spell.", 8f);
-        Ability("WARRIOR", "warrior_disarm", "Disarm", 10, AbilityTarget.SingleEnemy, "Disarm", "Attempt to knock a weapon from the target's hand.", recast: 12f);
         Ability("WARRIOR", "warrior_defensive_stance", "Defensive Stance", 15, AbilityTarget.Self, "Defense", "Short defensive discipline: +15 AC for 30 seconds (port approximation).", recast: 60f, duration: 30f, ac: 15);
     }
 
@@ -457,7 +460,6 @@ public static class AbilityDatabase
         Strike("MONK", "Flying Kick", 30, "Flying Kick", "A leaping kick, the strongest strike of the monks.", 8f);
         Strike("MONK", "Dragon Punch", 25, "Dragon Punch", "A heavy punch that hits harder than Eagle Strike.", 6f);
         Strike("MONK", "Intimidation", 18, "Intimidation", "Fill the target with doubt. After six seconds it may take a blow and run away in fear.", 9f);
-        Ability("MONK", "monk_feign_death", "Feign Death", 17, AbilityTarget.Self, "Feign Death", "Fall to the ground and appear dead to enemies.", recast: 5f, flags: "feign");
         Strike("MONK", "Eagle Strike", 20, "Eagle Strike", "A hard strike with stiff fingers.", 6f);
     }
 
@@ -472,10 +474,6 @@ public static class AbilityDatabase
     {
         Strike("ROGUE", "Backstab", 10, "Backstab", "Stab the target in the back with a piercing weapon, far harder than usual. From the front it is only another stab.", 10f);
         Strike("ROGUE", "Intimidation", 22, "Intimidation", "Fill the target with doubt. After six seconds it may take a blow and run away in fear.", 9f);
-        Ability("ROGUE", "rogue_sneak", "Sneak", 1, AbilityTarget.Self, "Sneak", "Move quietly (utility).", recast: 2f, duration: 60f, flags: "utility");
-        Ability("ROGUE", "rogue_hide", "Hide", 1, AbilityTarget.Self, "Hide", "Hide in the shadows (utility).", recast: 4f, duration: 60f, flags: "utility");
-        Ability("ROGUE", "rogue_pick_pocket", "Pick Pocket", 5, AbilityTarget.SingleEnemy, "Pick Pocket", "Attempt to steal coins from a target (utility).", recast: 8f, flags: "utility");
-        Ability("ROGUE", "rogue_evade", "Evade", 15, AbilityTarget.Self, "Dodge", "Drop aggro and reset the fight (utility).", recast: 30f, flags: "utility");
         Ability("ROGUE", "rogue_poison_blade", "Poison Blade", 20, AbilityTarget.SingleEnemy, "Piercing", "Coat the blade and deal poison damage over time.", recast: 20f, hpTick: -5, duration: 18f, flags: "poison");
     }
 

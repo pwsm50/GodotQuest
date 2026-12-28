@@ -89,7 +89,7 @@ public sealed partial class CombatEngine
         Anger(shot.Mob);
         bool lands = BlowLands(shot.Mob, shot.SkillId, EquipSlot.Range, ranged: true);
         PlayerStruck?.Invoke(shot.Mob, shot.SkillId, lands);
-        if (lands) DamageMob(shot.Mob, ShotDamage(shot.Mob, shot.SkillId, shot.Strength), shot.SkillId, melee: true);
+        if (lands && !ShootsHead(shot.Mob, shot.SkillId)) DamageMob(shot.Mob, ShotDamage(shot.Mob, shot.SkillId, shot.Strength), shot.SkillId, melee: true);
         TryWeaponProc(shot.Mob, EquipSlot.Range);
     }
 
@@ -97,7 +97,7 @@ public sealed partial class CombatEngine
     private int ShotDamage(CombatMob mob, string skillId, int strength)
     {
         // Hawk Eye and the like, and the disciplines of the rangers.
-        if (skillId == SkillDatabase.Archery) strength += strength * (_player.ArcheryPct + (ActiveDiscipline?.ArcheryDamage ?? 0)) / 100;
+        if (skillId == SkillDatabase.Archery) strength += strength * (_player.ArcheryPct + Learned(AaEffect.Archery) + (ActiveDiscipline?.ArcheryDamage ?? 0)) / 100;
         return PlayerBlow(mob, skillId, Math.Max(1, strength / 2));
     }
 }

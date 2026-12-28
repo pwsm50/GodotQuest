@@ -25,7 +25,7 @@ public partial class GameplaySession
         // A kill can change standings while the spawns are being walked through, so this waits for the next tick.
         Factions.Changed += () => _reweigh = true;
         Character.EquipmentChanged += () => _reweigh = true;
-        Factions.Overlooks = npc => Combat.IsFeigned || (_combatMobs.TryGetValue(npc.Id, out var mob) ? mob.Overlooks(Character) : Character.IsInvisible);
+        Factions.Overlooks = npc => Combat.IsFeigned || (_combatMobs.TryGetValue(npc.Id, out var mob) ? Combat.GoesUnnoticedBy(mob) : Character.IsInvisible || Combat.Unseen(npc.WorldX, npc.WorldZ, npc.Yaw));
         Factions.Serves = npc => _combatMobs.TryGetValue(npc.Id, out var mob) && mob.IsCharmed;
         Combat.FriendTarget = ChooseFriend;
         Combat.Befriended += Befriend;

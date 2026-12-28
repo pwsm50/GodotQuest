@@ -62,7 +62,90 @@ internal static class RaidChecks
         Fear();
         Spells();
         Summoning();
+        Later();
+        Words();
         return Done();
+    }
+
+    /// <summary>What the bosses of the later expansions can do beside their spells.</summary>
+    private static void Later()
+    {
+        (int, string) gorenaire = (86000, "Gorenaire"), silverwing = (108509, "Silverwing"), magmaton = (217059, "Magmaton");
+        MobProfile Of((int Type, string Name) who) => MobClassDatabase.Find(who.Type, "", who.Name, 60);
+        int open = Expansions.Open;
+        Expansions.Set(Expansions.PlanesOfPower);
+        try
+        {
+            (CombatEngine Engine, CombatMob Mob) Meet((int Type, string Name) who, ClassId cls, float distance, int seed = 3)
+            {
+                var draft = new CharacterDraft { Name = "Tester", Race = cls == ClassId.Shaman ? RaceId.Barbarian : RaceId.Human, Class = cls, Deity = CharacterCreationRules.GetAvailableDeities(cls == ClassId.Shaman ? RaceId.Barbarian : RaceId.Human, cls)[0] };
+                draft.SetBonus(StatId.Stamina, CharacterCreationRules.BonusAttributePoints);
+                var player = new CharacterState(draft);
+                player.SetLevel(65);
+                SkillDatabase.SetAllSkillsToCap(player);
+                ProgressionHelper.LearnAutoAbilities(player);
+                player.RestoreAll();
+                player.DebugUnkillable = true;
+                var engine = new CombatEngine(player, seed);
+                engine.SetPlayerFacing(0f);
+                var mob = new CombatMob { Id = who.Type, DefId = "later" + who.Type, Name = who.Name, Level = 60, Hp = 100000, MaxHp = 100000, DamageMin = 1, DamageMax = 2, Z = distance, CastsFromList = false };
+                mob.Profile = Of(who);
+                engine.AddMob(mob);
+                engine.SetTarget(mob);
+                return (engine, mob);
+            }
+            bool Burns((int, string) type, float distance)
+            {
+                for (int seed = 1; seed < 9; seed++)
+                {
+                    var (engine, mob) = Meet(type, ClassId.Wizard, distance, seed);
+                    engine.Player.LearnAbility(Lure.Id, "check");
+                    if (!engine.TryUseAbility(Lure.Id)) continue;
+                    for (int i = 0; i < 150; i++) engine.Tick(.1f);
+                    if (mob.Hp < mob.MaxHp) return true;
+                }
+                return false;
+            }
+            Check(!Burns(gorenaire, 20f) && Burns(gorenaire, 2f), $"{Lure.Name} does nothing to Gorenaire from afar, but does from below");
+            Check(Burns(magmaton, 20f), "other bosses can be burned from afar");
+            var (knight, silver) = Meet(silverwing, ClassId.Warrior, 2f);
+            var said = new List<string>();
+            knight.Message += said.Add;
+            knight.TryUseAbility("warrior_taunt");
+            Check(said.Any(s => s.Contains("ignores your taunts")), "Silverwing cannot be taunted");
+            Check(Of(gorenaire).Setting(MobSpecial.FleesAt, 0, 0) == 10 && Of(silverwing).Setting(MobSpecial.FleesAt, 0, 0) == 0, "Gorenaire runs at a tenth of her health, Silverwing never");
+            var (shaman, magma) = Meet(magmaton, ClassId.Shaman, 2f);
+            var slow = AbilityDatabase.All.Last(a => a.ClassName == "SHAMAN" && a.SlowPct > 0f && !a.HasFlag("snare") && a.TargetType == AbilityTarget.SingleEnemy);
+            shaman.Player.LearnAbility(slow.Id, "check");
+            for (int n = 0; n < 40 && magma.HastePercent <= 0f; n++)
+            {
+                shaman.Player.RestoreAll();
+                shaman.TryUseAbility(slow.Id);
+                for (int i = 0; i < 120; i++) shaman.Tick(.1f);
+            }
+            Check(magma.HastePercent > 0f && magma.SlowPercent == 0f, $"{slow.Name} quickens Magmaton by {magma.HastePercent:0}%");
+        }
+        finally { Expansions.Set(open); }
+    }
+
+    private static AbilityDef Lure => AbilityDatabase.All.Last(a => a.ClassName == "WIZARD" && a.Name.StartsWith("Lure of Ice"));
+
+    /// <summary>Battle cries and last words.</summary>
+    private static void Words()
+    {
+        Check(CreatureWords.Types.Count > 6000, $"{CreatureWords.Types.Count} creatures have something to say");
+        var stage = new QuestChecks.Stage("dreadlands");
+        var engine = new Game.Quests.QuestEngine(stage);
+        stage.Came = engine.Arrive;
+        SpawnedNpc dragon = stage.Spawn(86000, 0, default)!;
+        engine.Tick(1f);
+        stage.Said.Clear();
+        stage.Foes.Add(dragon);
+        engine.Tick(1f);
+        Check(stage.Said.Any(s => s.Contains("Why must you mortals")), "Gorenaire shouts when she is attacked: " + string.Join(" | ", stage.Said));
+        stage.Said.Clear();
+        engine.Slay(dragon);
+        Check(stage.Said.Any(s => s.Contains("lost soul")), "and when she kills: " + string.Join(" | ", stage.Said));
     }
 
     private static void Data()

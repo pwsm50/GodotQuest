@@ -64,12 +64,14 @@ public static class ZoneCacheReader
         bool Clear(int id) => id >= 0 && id < materials.Length && materials[id] is not StandardMaterial3D { Transparency: not BaseMaterial3D.TransparencyEnum.Alpha };
         bool Unseen(int id) => id >= 0 && id < materials.Length && materials[id] is StandardMaterial3D { AlbedoTexture: null, AlbedoColor.A: 0f, Transparency: BaseMaterial3D.TransparencyEnum.Alpha };
         var oneSided = materials.Select(m => m is StandardMaterial3D { CullMode: BaseMaterial3D.CullModeEnum.Back, Transparency: BaseMaterial3D.TransparencyEnum.Disabled }).ToArray();
+        var cutout = materials.Select(m => m is StandardMaterial3D { Transparency: BaseMaterial3D.TransparencyEnum.AlphaScissor }).ToArray();
         foreach (var surfaces in cells)
         {
             if (replaced != null) surfaces.RemoveAll(replaced);
             surfaces.RemoveAll(s => s.VertexCount == 0 || s.Indices.Length < 3 || Unseen(s.MaterialId));
         }
         int added = 0;
+        Parallel.For(0, cells.Length, c => { foreach (var s in cells[c]) ZoneNormals.Mend(s, s.MaterialId >= 0 && s.MaterialId < cutout.Length && cutout[s.MaterialId]); });
         Parallel.For(0, cells.Length, c => Interlocked.Add(ref added, OpenFloors.Close(cells[c], id => id >= 0 && id < oneSided.Length && oneSided[id])));
         undersides = added;
         bool Alone(int id) => id >= 0 && id < materials.Length && (GlassPanes.IsGlass(materials[id]) || GlassFire.IsFire(materials[id]));

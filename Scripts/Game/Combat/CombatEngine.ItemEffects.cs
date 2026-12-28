@@ -69,7 +69,7 @@ public sealed partial class CombatEngine
         if (problem == null && !poison) problem = FindTarget(spell, out target);
         if (problem != null) { Message?.Invoke(problem); return false; }
 
-        if (_feigned) { _feigned = false; _feignTimer = 0f; }
+        StopFeigning();
         if (poison)
         {
             use.Spend();
@@ -84,6 +84,7 @@ public sealed partial class CombatEngine
             if (_clock < _nextInstantClick) return false;
             _nextInstantClick = _clock + InstantClickSeconds;
             BreakInvisibility();
+            StopSneaking();
             use.Spend();
             ItemSpent?.Invoke();
             LandItemSpell(spell, target);
@@ -92,6 +93,7 @@ public sealed partial class CombatEngine
 
         if (HasActiveSong || IsSongCasting || _melodyEnabled) StopSong();
         BreakInvisibility();
+        StopSneaking();
         AbilityDef look = spell.Look;
         _itemCast = use;
         _casting = _itemLook = new AbilityDef
@@ -295,7 +297,7 @@ public sealed partial class CombatEngine
     private void LandOnMob(MobSpell spell, CombatMob mob, ClassCast? by = null)
     {
         VisualEffect?.Invoke(by?.Ability ?? spell.Look, mob, false);
-        if (WrongKind(spell, mob) != null) return;
+        if (WrongKind(spell, mob) != null || TooFarForSpells(mob, spell.Name)) return;
         if (mob.Profile.Has(MobSpecial.MagicImmune) || mob.Profile.Has(MobSpecial.PlayerImmune))
         {
             Anger(mob);
@@ -405,6 +407,7 @@ public sealed partial class CombatEngine
 
     private void BreakInvisibility()
     {
+        StopHiding();
         if (!_player.IsInvisible && !_player.HidesFromUndead && !_player.HidesFromAnimals) return;
         Cure(e => e.IsInvisible || e.HidesFromUndead || e.HidesFromAnimals);
         Message?.Invoke("You appear.");

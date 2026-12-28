@@ -95,6 +95,7 @@ public partial class GameplaySession : IFarFights
             if ((Deed)r.ReadByte() is var deed && Enum.IsDefined(deed)) Receive(deed, r);
             return;
         }
+        if (kind == Msg.Stolen) { HearTheft(r); return; }
         if (kind == Msg.Things) { ReceiveThings(r); return; }
         if (kind == Msg.ThingGone) { LoseThing(r.ReadInt32()); return; }
         if (kind == Msg.Vitals)
@@ -372,7 +373,7 @@ public partial class GameplaySession : IFarFights
     private void TickRemote(SpawnedNpc npc, CombatMob mob, float dt)
     {
         CombatEngine.FadeEffects(mob, dt);
-        if (!HasCreatures || !npc.IsAlive || !mob.IsAlive || mob.Aggroed || !mob.AttacksOnSight && !mob.Wary || !Combat.CanFight || _reviveTimer > 0f) return;
+        if (!HasCreatures || !npc.IsAlive || !mob.IsAlive || mob.Aggroed && !(mob.Holder != null && mob.Profile.Has(MobSpecial.TurnsToNearest)) || !mob.AttacksOnSight && !mob.Wary || !Combat.CanFight || _reviveTimer > 0f) return;
         TryAggro(npc, mob, At(npc), new Vector3(Combat.PlayerX, Combat.PlayerY, Combat.PlayerZ));
     }
 
@@ -400,6 +401,7 @@ public partial class GameplaySession : IFarFights
     }
     void IFarFights.Anger(CombatMob mob, float threat) => Tell(Msg.Anger, mob, w => w.Write(threat));
     void IFarFights.Taunt(CombatMob mob) => Tell(Msg.Taunt, mob);
+    void IFarFights.Evade(CombatMob mob, float less) => Tell(Msg.Evade, mob, w => w.Write(less));
     void IFarFights.Forget(CombatMob mob) => Tell(Msg.Forget, mob);
     void IFarFights.Banish(CombatMob mob) => Tell(Msg.Banish, mob);
     void IFarFights.Enchant(CombatMob mob, ActiveEffect effect, bool own)

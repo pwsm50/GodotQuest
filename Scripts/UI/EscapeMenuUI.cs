@@ -516,7 +516,7 @@ public partial class EscapeMenuUI : CanvasLayer
         tab.AddChild(SectionTitle("AUDIO"));
         _masterVolumeSlider = AddSliderRow(tab, "Master Volume", "Volume of the Master audio bus.",
             0, 100, 5, v => $"{v:0}%", v => { _settings.MasterVolumePercent = (int)Math.Round(v); CommitSettings(); }, out _);
-        _environmentVolumeSlider = AddSliderRow(tab, "Environment Volume", "Splashes, swimming and other sounds of the world.",
+        _environmentVolumeSlider = AddSliderRow(tab, "Environment Volume", "Music, wind, birds, water and other sounds of the world.",
             0, 100, 5, v => $"{v:0}%", v => { _settings.EnvironmentVolumePercent = (int)Math.Round(v); CommitSettings(); }, out _);
         var note = UiKit.Label("Music and combat volume controls will be added to this tab later.", 18, UiKit.Muted, false);
         note.AutowrapMode = TextServer.AutowrapMode.WordSmart;

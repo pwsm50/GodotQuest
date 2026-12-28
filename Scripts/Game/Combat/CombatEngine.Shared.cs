@@ -19,6 +19,8 @@ internal interface IFarFights
     void Hit(CombatMob mob, int amount, bool melee);
     void Anger(CombatMob mob, float threat);
     void Taunt(CombatMob mob);
+    /// <summary>The player ducks out of the fight and is hated less.</summary>
+    void Evade(CombatMob mob, float less);
     void Forget(CombatMob mob);
     /// <param name="own">It is the creature's own spell or a friend's, not the player's.</param>
     void Enchant(CombatMob mob, ActiveEffect effect, bool own);

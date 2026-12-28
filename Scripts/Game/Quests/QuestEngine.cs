@@ -96,7 +96,7 @@ internal sealed partial class QuestEngine
     internal bool Handles(SpawnedNpc npc, string happening)
     {
         var life = LifeOf(npc);
-        return Handlers(life, happening).Any() || happening == "say" && life.Type == Vortex;
+        return Handlers(life, happening).Any() || happening == "say" && (life.Type == Vortex || CreatureWords.Has(life.Type, WordsWhen.Greeted));
     }
 
     /// <summary>Whether an encounter waits for something from this type of creature.</summary>
@@ -172,6 +172,7 @@ internal sealed partial class QuestEngine
         if (!npc.IsAlive) return;
         if (_lives.TryGetValue(npc, out var old)) End(old);
         Fire(npc, "spawn");
+        Utter(npc, WordsWhen.Arrives);
     });
 
     internal void Reach(SpawnedNpc npc, int stop) => Later(() =>
@@ -195,7 +196,37 @@ internal sealed partial class QuestEngine
         }
         Fire(npc, "death", Tell);
         Fire(npc, "death_complete", Tell);
+        Utter(npc, WordsWhen.Dies);
+        Utter(npc, WordsWhen.Fell);
         if (_lives.GetValueOrDefault(npc) == life) End(life);
+    }
+
+    /// <summary>A creature has killed a player.</summary>
+    internal void Slay(SpawnedNpc npc)
+    {
+        if (!npc.IsAlive) return;
+        Fire(npc, "slay");
+        Utter(npc, WordsWhen.SlaysPlayer);
+        Utter(npc, WordsWhen.Slays);
+    }
+
+    /// <summary>A creature has killed another.</summary>
+    internal void Slay(SpawnedNpc npc, SpawnedNpc foe)
+    {
+        if (!npc.IsAlive) return;
+        Utter(npc, WordsWhen.SlaysCreature, foe);
+        Utter(npc, WordsWhen.Slays, foe);
+    }
+
+    /// <summary>Says what the creature has to say at this moment, if anything.</summary>
+    private bool Utter(SpawnedNpc npc, WordsWhen when, SpawnedNpc? foe = null)
+    {
+        if (Rehearses || CreatureWords.Pick(LifeOf(npc).Type, when) is not var (how, text)) return false;
+        World.Attend(npc, nearest: false);
+        text = CreatureWords.Fill(text, npc.Name, foe?.Name ?? World.PlayerName, foe == null ? CreatureWords.ClassName(World.Class) : "creature", foe == null ? CreatureWords.RaceName(World.Race) : "creature");
+        if (how == CreatureWords.Aside) World.Notice(npc, text);
+        else World.Speak(npc, text, how == CreatureWords.Emote ? Speech.Emote : how == CreatureWords.Shout ? Speech.Shout : Speech.Say);
+        return true;
     }
 
     internal void Leave(SpawnedNpc npc)
@@ -258,6 +289,7 @@ internal sealed partial class QuestEngine
             {
                 life.Fought = fights;
                 Fire(npc, "combat", e => e["joined"] = fights);
+                if (npc.IsAlive) Utter(npc, fights ? WordsWhen.Attacks : WordsWhen.CalmsDown, World.FoeOf(npc));
             }
             if (life.NextHp > 0 && World.MaxHp(npc) > 0 && World.Hp(npc) * 100L / World.MaxHp(npc) <= life.NextHp)
             {
@@ -287,7 +319,8 @@ internal sealed partial class QuestEngine
 
     internal bool Say(SpawnedNpc npc, string words)
         => LifeOf(npc).Type == Vortex ? FirePlayer("click_merchant", e => e["merchant_type_id"] = Vortex)
-            : Fire(npc, "say", e => { e["message"] = words; e["language"] = 0; });
+            : Fire(npc, "say", e => { e["message"] = words; e["language"] = 0; })
+                | (words.StartsWith("hail", StringComparison.OrdinalIgnoreCase) && Utter(npc, WordsWhen.Greeted));
 
     // ------------------------------------------------------------------------------------------------ trades
 

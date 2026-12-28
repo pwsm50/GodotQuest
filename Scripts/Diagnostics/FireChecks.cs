@@ -18,6 +18,25 @@ internal static class FireChecks
         Check(left == 0, $"{zone}: no fire cards drawn, {fire.CardTriangles} triangles replaced");
         Check(painted == 0 || fire.Flames.Count + fire.Rings.Count > 0, $"{painted} fire materials became {fire.Flames.Count} flames and {fire.Rings.Count} rings");
         Check(fire.Flames.All(f => f.Size.Y is > .02f and < 30 && f.Size.X < 30), "every flame has a sensible size");
+        // Light falls on the drawn side of every surface.
+        double all = 0, right = 0;
+        foreach (var node in NearMobTemplate.FindAll<MeshInstance3D>(world.Zone))
+            for (int s = 0; s < node.Mesh.GetSurfaceCount(); s++)
+            {
+                // Leaves take their light from above, whichever way they face.
+                if (node.Mesh.SurfaceGetMaterial(s) is StandardMaterial3D { Transparency: BaseMaterial3D.TransparencyEnum.AlphaScissor }) continue;
+                var arrays = node.Mesh.SurfaceGetArrays(s);
+                var (points, normals, order) = (arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array(), arrays[(int)Mesh.ArrayType.Normal].AsVector3Array(), arrays[(int)Mesh.ArrayType.Index].AsInt32Array());
+                for (int i = 0; i + 2 < order.Length; i += 3)
+                {
+                    var face = (points[order[i + 2]] - points[order[i]]).Cross(points[order[i + 1]] - points[order[i]]);
+                    float area = face.Length();
+                    if (area < 1e-4f || normals.Length != points.Length) continue;
+                    all += area;
+                    if (face.Dot(normals[order[i]] + normals[order[i + 1]] + normals[order[i + 2]]) > 1.5f * area) right += area;
+                }
+            }
+        Check(right > .97 * all, $"{100 * right / Math.Max(1, all):0.0}% of the zone's surface has its light from the right side");
         foreach (var kind in fire.Flames.GroupBy(f => f.Size.Snapped(.1f)))
             GD.Print($"FIRE size {kind.Key} x{kind.Count()} first {kind.First().Base}");
         foreach (var r in fire.Rings) GD.Print($"FIRE ring {r}");
