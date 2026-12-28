@@ -34,6 +34,13 @@ internal static class TextureChecks
             Check(WorldTextures.Pending == 0, "without a display nothing is enlarged");
             return _ok;
         }
+        // Leaves the game at once, with the work of the threads unfinished, or done.
+        if (OS.GetEnvironment("CAMP_CHECK_TEXTURE_LEAVE") is { Length: > 0 } leave)
+        {
+            if (leave != "busy") await Settled(game);
+            GD.Print($"TEXTURE leaving with {WorldTextures.Pending} pictures to go");
+            return _ok;
+        }
         await Settled(game);
         game.Escape.OpenOptions();
         game.Escape.SelectTab("graphics");
