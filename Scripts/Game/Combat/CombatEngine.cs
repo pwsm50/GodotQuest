@@ -211,6 +211,8 @@ public sealed partial class CombatEngine
     public event Action<CombatMob, int>? DamageDealt;
     public event Action<CombatMob?,string,int>? CombatText;
     public event Action<AbilityDef,CombatMob?,bool>? VisualEffect;
+    /// <summary>Something strikes everything around this character: what, how many meters far, and whether it is only a song that goes on.</summary>
+    internal event Action<AbilityDef, float, bool>? AreaStruck;
     public event Action<CombatMob>? MobSwung;
     public event Action<CombatMob>? PlayerSwung;
     /// <summary>The player's weapon reached the target. The skill id says what kind of weapon, the flag whether it hit.</summary>
@@ -550,6 +552,7 @@ public sealed partial class CombatEngine
         if (ability.TargetType == AbilityTarget.PBAE)
         {
             VisualEffect?.Invoke(ability,null,false);
+            AreaStruck?.Invoke(ability, PbaERadiusMeters, pulse);
             foreach (var hit in MobsInPbaERange()) VisualEffect?.Invoke(ability,hit,false);
         }
         else VisualEffect?.Invoke(ability,enemyTargeted ? target : null,false);

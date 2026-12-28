@@ -150,6 +150,7 @@ public sealed partial class CombatEngine
         switch (use.Act)
         {
             case AreaTaunt:
+                AreaStruck?.Invoke(ability, AreaTauntUnits * MobClassDatabase.MetersPerUnit, false);
                 foreach (CombatMob mob in Around(AreaTauntUnits * MobClassDatabase.MetersPerUnit)) Taunt(mob, always: true);
                 return true;
             case MassGroupBuff:

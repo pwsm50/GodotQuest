@@ -235,6 +235,7 @@ internal sealed partial class GameServer : Node
                 byte gesture = r.ReadByte();
                 if (guest.Look != null) ShowGesture(guest, gesture);
                 break;
+            case Msg.Reach: ShowReach(guest, r); break;
             case Msg.Appeared:
                 var look = PlayerLook.Read(r);
                 if (guest.Look == null) break;
@@ -441,6 +442,17 @@ internal sealed partial class GameServer : Node
     private void ShowGesture(Guest who, byte gesture)
     {
         foreach (var other in Near(who)) Send(other, Msg.Gesture, w => { w.Write(who.Id); w.Write(gesture); });
+    }
+
+    /// <summary>A spell around its caster went off. Everyone else in the zone sees how far it reaches.</summary>
+    private void ShowReach(Guest who, BinaryReader r)
+    {
+        string spell = r.ReadShort();
+        float meters = Math.Clamp(r.ReadFinite(), 0f, Wire.MaxReach);
+        bool again = r.ReadBoolean();
+        if (who.Look == null) return;
+        byte[] news = Wire.Pack(Msg.Reach, w => { w.Write(who.Id); w.Write(spell); w.Write(meters); w.Write(again); });
+        foreach (var other in Near(who)) Send(other, news, steady: false);
     }
 
     private void ShowPet(Guest who, byte slot, PetLook pet)
