@@ -5,6 +5,12 @@
 - With the mini map at the top edge of the screen, everything marked on it flickered while you ran south, and at the left edge while you ran east. The full map could lose its marks when part of it was off the screen.
 - The zoom of the mini map has room for 0.25x. It read 25x.
 
+## Unreleased — Levitation floats
+
+- Levitation keeps you about a meter above the ground or the water, with a slow sway. It evens out stairs and slopes, and you drop lower to fit under a door.
+- You glide into motion and glide on for about a meter after you let go of the key. Jumps are as high as before but slower, and off a ledge you drift down until you float again.
+- On a server the others see you float. Servers and games need to be updated together.
+
 ## Unreleased — Bestiary
 
 - Press **Y** for a book of every creature in every zone, open from the start. Search by name or by what they drop and sell, and filter by zone, expansion, kind, class and level.

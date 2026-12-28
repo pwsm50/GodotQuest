@@ -43,6 +43,7 @@ public partial class GameplaySession
         public readonly GearTier Gear=gear;
         public readonly AbilityDef[] Abilities=state.KnownAbilityIds.Select(AbilityDatabase.Get).OfType<AbilityDef>().Where(a=>!a.LendsGoodwill).ToArray();
         public readonly Pursuit Steering=new();
+        public readonly World.Hover Hover=new();
         public Vector3 Home=home;
         public Vector3 Goal=home;
         public Band Band=null!;

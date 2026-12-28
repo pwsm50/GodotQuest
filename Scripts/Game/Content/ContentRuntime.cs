@@ -40,6 +40,8 @@ public sealed class SpawnedNpc
     /// <summary>Fighting, chasing or walking home. Patrol movement waits until this clears.</summary>
     internal bool Busy { get; set; }
     internal bool Swimming { get; set; }
+    /// <summary>How far above the floor a player who levitates is drawn. Rules use WorldY, which stays on the floor.</summary>
+    internal float Hover { get; set; }
     /// <summary>Its place lies outside the map, where nobody could see or reach it, so it never comes up.</summary>
     internal bool Lost { get; set; }
     /// <summary>Where one of our own animals wanders whose made-up place has no ground.</summary>

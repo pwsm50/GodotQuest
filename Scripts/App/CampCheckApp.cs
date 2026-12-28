@@ -1345,6 +1345,12 @@ public abstract partial class CampCheckApp : Node3D
                     catch (Exception e) { GD.Print("FALL failed "+e); Leave(1); }
                     return;
                 }
+                if (feel=="levitate")
+                {
+                    try { Leave(await LevitateChecks.Run(this,_session,DisplayServer.GetName()=="headless" ? null : CaptureAsync) ? 0 : 1); }
+                    catch (Exception e) { GD.Print("LEVITATE failed "+e); Leave(1); }
+                    return;
+                }
                 if (feel=="jump")
                 {
                     try { Leave(await JumpChecks.Run(this,_session) ? 0 : 1); }

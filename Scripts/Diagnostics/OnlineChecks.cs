@@ -538,6 +538,11 @@ internal static class OnlineChecks
                 await LadderChecks.Online(app.World, friend, (p, state) => friend.Move(Now(p, state)), Check, Until, Wait);
                 return failures == 0;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "levitate")
+            {
+                await LevitateChecks.Online(app.World, friend, p => Now(p, AvatarAnimState.Idle), Check, Wait);
+                return failures == 0;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "social")
             {
                 await SocialChecks.Online(app, friend, look, (p, veiled) => friend.Move(Now(p, AvatarAnimState.Idle) with { Veiled = veiled }), Check, Until, Wait, Picture);
