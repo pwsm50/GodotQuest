@@ -7,6 +7,7 @@ Code: `Scripts/UI/Settings/KeyBindings.cs` (the actions and their keys), `Escape
 - Escape, Controls: click a key, press the new one. Right-click removes a key. Every action has room for two. Ctrl, Alt and Shift combinations, the middle button and the side buttons of the mouse work too.
 - A key does one thing. Giving it to another action takes it from the first, and the line under the list says so.
 - Escape, left and right mouse, and the wheel stay as they are.
+- The search at the top finds a line by its key or by what it does. One letter or sign is only a key, so `m` finds the map and not everything with an m. `f1` does not find F10, `ctrl` finds combinations too. A key changed while searching stays in view until something else is typed. Escape empties the search first. Rules: `KeyBindings.Matches`.
 - Changes are saved in `settings.cfg` under `[keys]`, for all characters of the computer. Only what differs from the defaults is written.
 - Keys are remembered by their place on the keyboard, so WASD stays together on other layouts. Labels show what is printed there.
 

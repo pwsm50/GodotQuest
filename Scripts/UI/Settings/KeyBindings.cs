@@ -9,7 +9,7 @@ public enum GameAction
     NextTarget, TargetSelf, Attack, Talk, UseDoor,
     Slot1, Slot2, Slot3, Slot4, Slot5, Slot6, Slot7, Slot8, Slot9, Slot10, Slot11, Slot12, PreviousHotbar, NextHotbar,
     CharacterSheet, SpellBook, Journal, WorldMap, Crafting, EditInterface, DebugWindow, Chat, ChatCommand, Advancement, Guild, Autorun, Friends, PetInventory,
-    TargetGroup1, TargetGroup2, TargetGroup3, TargetGroup4, TargetGroup5, NearestPlayer, NearestVillager, LastTarget, Help,
+    TargetGroup1, TargetGroup2, TargetGroup3, TargetGroup4, TargetGroup5, NearestPlayer, NearestVillager, LastTarget, Help, Macros,
 }
 
 /// <summary>One key or extra mouse button, with the modifiers that have to be held.</summary>
@@ -130,6 +130,7 @@ public static class KeyBindings
         new(GameAction.Friends, "Windows", "Friends and ignored players", K(Key.O)),
         new(GameAction.PetInventory, "Windows", "What your pet carries", K(Key.P)),
         new(GameAction.WorldMap, "Windows", "World map", K(Key.M)),
+        new(GameAction.Macros, "Windows", "Macros", K(Key.L)),
         new(GameAction.Crafting, "Windows", "Crafting", K(Key.C), Alone: true),
         new(GameAction.Chat, "Windows", "Type in the chat", K(Key.Enter), Alone: true),
         new(GameAction.ChatCommand, "Windows", "Type a command", K(Key.Slash), Alone: true),
@@ -196,6 +197,31 @@ public static class KeyBindings
         foreach (var e in All) _now[e.Action] = [e.First, e.Second];
         Changed?.Invoke();
     }
+
+    /// <summary>
+    /// Whether an action or one of its keys fits what was typed in the search. One letter or sign is a key. Anything longer is
+    /// the start of words in the name, or a key: "f1" finds F1 and not F10, "ctrl" finds Ctrl+E too.
+    /// </summary>
+    internal static bool Matches(string search, string group, string name, params string[] keys)
+    {
+        search = search.Trim();
+        if (search.Length == 0) return true;
+        string wanted = Plain(search);
+        if (keys.Any(k => k.Length > 0 && (Plain(k).Replace("+", "") == wanted.Replace("+", "") && wanted != "+" || Plain(k).Split('+').Contains(wanted)))) return true;
+        if (search.Length == 1) return false;
+        // The start of a key that has a name, such as "pag" or "ctrl+". F1 is a whole key, so it does not find F10.
+        if (!IsKey(wanted) && keys.Any(k => Plain(k).StartsWith(wanted, StringComparison.Ordinal))) return true;
+        var words = Words(group + " " + name);
+        return Words(search) is { Length: > 0 } typed && typed.All(t => words.Any(w => w.StartsWith(t, StringComparison.OrdinalIgnoreCase)));
+    }
+
+    internal static bool Matches(string search, GameAction action) => Matches(search, _entries[action].Group, _entries[action].Name, _now[action].Select(c => c.Label).ToArray());
+
+    private static bool IsKey(string text) => text[0] == 'f' && int.TryParse(text[1..], out _);
+
+    private static string Plain(string key) => key.Replace(" ", "").ToLowerInvariant().Replace("control", "ctrl").Replace("escape", "esc");
+
+    private static string[] Words(string text) => text.Split([' ', ',', '.', '(', ')', '-', '+', '/'], StringSplitOptions.RemoveEmptyEntries);
 
     internal static string NameOf(GameAction action) => _entries[action].Name;
 

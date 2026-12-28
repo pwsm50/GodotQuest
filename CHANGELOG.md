@@ -1,5 +1,10 @@
 # EverQuest changelog
 
+## Unreleased — A key for macros, and a search for keys
+
+- L opens and closes the macros. If you already use L for something else, it stays there, and you can give Macros another key under Escape, Controls.
+- Escape, Controls has a search at the top. Type a key, such as F7, or what it does, such as target.
+
 ## Unreleased — A faster start
 
 - Levels 1 to 10 take half as long as before, and levels 11 to 20 a quarter less. From level 21 on nothing changes. Kills and quests both count, and your characters keep their level and progress.

@@ -18,6 +18,7 @@ internal partial class MacroWindow : CanvasLayer
     private string? _id;
     private readonly Func<ConfirmPrompt> _sure;
     internal Button DeleteForTest=>_delete;
+    internal TextEdit ScriptForTest=>_script;
     internal void EditForTest(GameMacro macro)=>Edit(macro);
 
     internal MacroWindow(MacroBook book,CharacterState character,Func<ConfirmPrompt> sure)
