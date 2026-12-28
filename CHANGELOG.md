@@ -1,5 +1,10 @@
 # EverQuest changelog
 
+## Unreleased — Smooth textures
+
+- Characters, creatures, gear, doors and zones no longer show pixels. The game redraws EverQuest's small pictures larger, with smooth curves and sharp edges, while you play.
+- Escape → Graphics → Textures offers five looks: Redrawn, Crisp, Soft, Classic smooth and Original pixels. A change shows within seconds, without a restart. See [texture looks](docs/reference/texture-looks.md).
+
 ## Unreleased — Epic weapons, touched up
 
 - The mist of the beastlord's claw follows its blades, and the magician's sparks stay at the gems of the Orb of Mastery. Orbs and smoke are smoother from up close.
