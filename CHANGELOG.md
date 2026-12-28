@@ -1,5 +1,14 @@
 # EverQuest changelog
 
+## Unreleased — No doubled items, no early expansions
+
+- Trades, stalls, dropped things, corpses, quest hand-ins and shared coin come out exactly once on a server, also when a connection breaks, somebody changes zones or the server crashes in the middle. See [items and coins exist once](docs/reference/duplication.md).
+- Spent charges stay spent when an item is sold and bought back, returned, or waits for room in the bags.
+- Portal spells, item clicks, bind points, summoned corpses and wormholes no longer lead into a closed expansion. A server also refuses a changed game.
+- On a server only players to whom the host types `debug name` can use the debug tools.
+- A creature that died shortly before a server crash stays dead.
+- Server and players have to update together.
+
 ## Unreleased — Lying unconscious, and the danger of sitting down
 
 - At 0 health you fall unconscious instead of dying. You are dead below -10. Until then a heal or a bandage saves you, and left alone you slowly recover.
