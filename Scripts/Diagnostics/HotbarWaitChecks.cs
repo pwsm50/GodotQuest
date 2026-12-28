@@ -38,6 +38,14 @@ internal static class HotbarWaitChecks
         await Frames();
         check(On(0).Time is "4:50" or "4:49" && On(0).ShadeHeight > side * .95f, $"a used ability is covered whole and tells its time ({On(0).Time})");
         check(On(3).Time == "", "the others stay ready");
+        List<string> said = [];
+        combat.Message += said.Add;
+        bar.SlotButtonForTest(0).EmitSignal(BaseButton.SignalName.Pressed);
+        await Frames();
+        check(said.Count == 0 && !combat.TryUseAbility(Slow), "using it too early does nothing and says nothing" + string.Concat(said.Select(s => ": " + s)));
+        combat.TryUseAbility("wizard_frost_bolt");
+        check(said.Count == 1, "other reasons are still told: " + string.Join(" ", said));
+        combat.Message -= said.Add;
         bar.SlotButtonForTest(1).EmitSignal(BaseButton.SignalName.Pressed);
         await Frames();
         check(On(1).Time != "" && On(1).Time == On(2).Time && On(2).ShadeHeight == On(1).ShadeHeight, $"disciplines wait together ({On(2).Time})");

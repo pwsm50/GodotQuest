@@ -9,6 +9,7 @@ Code: `GameplaySession.Pursuit.cs` (chasing, guards, going home), `CombatEngine.
 - Chase speed is 96% of the default run speed: 5.38 m/s against 5.6. Snares reduce it. Idle patrol speed is separate and unchanged.
 - Melee range is 3.0 m plus the target's body radius, the same for player and mob. A mob stops at 70% of that range and stands still until the player leaves range.
 - Kick, Bash and other strikes follow the same rules as weapon blows, see [melee](melee.md).
+- Auto attack is more forgiving than that, by feel (Paul, 2026-12-28). See [swings](#swings).
 - Player melee needs the target within range and within 60 degrees of straight ahead. Attack no longer turns the player around. Taunt and spells ignore facing.
 - Mobs never give up. They find ways around walls and other obstacles ([pathfinding](pathfinding.md)). Where no way leads to the player, as on a lift, they follow the player's own trail, and only as a last resort walk through what is in the way.
 - `NpcDef.IsRaidBoss` is the only way to leash: 60 m from home, then it returns and heals. No current spawn sets it.
@@ -53,6 +54,9 @@ Code: `GameplaySession.Pursuit.cs` (chasing, guards, going home), `CombatEngine.
 ## Swings
 
 - Attack arms at any distance. It angers the target only with the first swing, and stops when the fight is over or the target is gone.
+- Weapons get ready at all times: between fights, out of range and with attack off. A ready weapon swings the moment the target is in reach, so the first blow lands 0.3 s after attack goes on. If both hands are ready, the off hand follows 0.35 s later.
+- Auto attack swings at targets up to 85 degrees to the side, and reaches 1.5 m farther at creatures on the move. For 0.4 s after range or facing is lost a ready weapon still swings, up to another 1.5 m away (like coyote time in platformers). `CombatEngine.WatchTarget` tells from the places a creature is shown at whether it moves, so a server's creatures work the same and the server needs no part in it.
+- None of that applies to other players and their pets, nor to Kick, Bash and other strikes. Creatures reach as far as before.
 - A swing starts the animation, and the hit resolves `CombatEngine.ImpactSeconds` later. Flinches never interrupt a swing.
 - `ClassicSounds` reads `snd*.pfs` from the client named in the asset manifest. Nothing is copied, and without a client the game is silent.
 
@@ -126,6 +130,7 @@ Run with `--self-test`. The `CAMP_CHECK_FEEL_ONLY` variable selects the part, so
 | `water` | Saves pictures of water from above and below (butcher). Needs a display |
 | `swim` | 3D chase, surface limit, shore (`--zone butcher`, needs a current bake) |
 | `fall` | Two long falls: speed, shaking on screen, and the falling clip of every playable race. Take the shaking with a display |
+| `swing` | The first swing at walking creatures, followed just out of ordinary reach. `CAMP_CHECK_ONLINE_ONLY=swing` does the same on a server |
 | `click` | How long a click on each kind of creature holds the game up, in the `--zone` given. Take the times with a display and `CAMP_CHECK_OFFSCREEN=full` |
 | `kill` | How long a kill holds the game up, by `/kill` and by a blow, with and without a lot of unclaimed loot, in the `--zone` given. Take the times with a display and `CAMP_CHECK_OFFSCREEN=full` |
 | `fx` | Saves a picture for each kind of particle sheet. Needs a display |
@@ -141,6 +146,8 @@ The AnimationPlayer plays the base clip (stand, walk, run, jump, sit, cast, swim
 - `ClipLayer` "Instrument" (player): the bard's instrument, split the same way. Swings, emotes, swimming and death fade it out in 0.09 s. Flinches do not. The song keeps its place meanwhile.
 
 Mobs get a Shot layer at their first swing if they stand on two legs (`ClipLayer.UpperBody` compares the rest height of the hands with the feet). Wolves, bears and other creatures without one swing with the whole body as before. Mobs crossfade between walk and run in step instead of mixing by speed.
+
+Some models have one gait only. Aviaks have no walk and run slower instead. The old dragons and wurms (`dra`, `gdr`, `wur`) have no run and walk faster. A jump (`l03`, `l04`) never stands in for a gait. `CAMP_CHECK_FEEL_ONLY=gait` and `CAMP_CHECK_ONLINE_ONLY=gait` test it with the real models.
 
 Other changes of base clip fade over 0.1 to 0.25 s (`PlayerController.BlendSeconds`, 0.15 s for mobs). Landing a jump gets the longest, a fall only 0.12 s so the falling pose does not linger on the ground. Both pick up the walk or run at the stride closest to the landing pose. Godot runs a fade at the speed of the new clip, so the length is multiplied by that speed first. A death starts from the last clip and fades over 0.1 s. Clips leave out bones that equal the rest pose, so every AnimationPlayer is `Deterministic`.
 
