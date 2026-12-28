@@ -60,6 +60,17 @@ internal static class Languages
         return known;
     }
 
+    /// <summary>
+    /// What a listener makes of the words. The less one of the two knows of the language, the more letters are wrong.
+    /// </summary>
+    internal static string Heard(string words, int speaker, int listener, Random? dice = null)
+        => Garbled(Garbled(words, Fluent - speaker, dice ?? Random.Shared), Fluent - listener, dice ?? Random.Shared);
+
+    private static string Garbled(string words, int missing, Random dice)
+        => missing <= 0 ? words : string.Concat(words.Select(c => char.IsLetter(c) && dice.Next(116) <= missing ? Letters[dice.Next(Letters.Length)] : c));
+
+    private const string Letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
+
     /// <summary>The chance, from 0 to 1, to pick up a point from someone in the group who speaks at least as well.</summary>
     internal static double LearnChance(int own, int speaker)
         => own >= Fluent || speaker < own ? 0 : (5 + (Math.Min(speaker, Fluent) - own) / 10) * 70 / 100 / 100.0;

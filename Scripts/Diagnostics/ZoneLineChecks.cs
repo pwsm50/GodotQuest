@@ -45,7 +45,6 @@ internal static class ZoneLineChecks
         Check(spells.Count == ZoneExits.Spells.Count && spells.All(a => ZoneExits.Era(a.Destination?.Zone ?? "") <= a.Era) && spells.Count(a => a.Destination == null) == 7, $"{spells.Count} travel spells, 7 of them Gate");
         Check(spells.All(a => a.Level is > 0 and <= 50 && a.ManaCost > 0 && a.CastTimeSeconds > 0 && (!a.IsOpen || a.Destination is not { } to || ZoneExits.IsOpen("gfaydark", to.Zone))), "all of them can be learned and lead to open zones");
         Check(spells.Any(a => a.Destination?.Zone == "hateplane") && spells.Any(a => a.Destination?.Zone == "airplane"), "wizards reach the Planes of Hate and Sky");
-        Check(ZoneExits.Boats.All(b => ZoneExits.Boats.Any(o => o.Zone == b.To.To)), "every boat leads to a pier with another boat");
         GD.Print($"ZONELINES rules: {_failures} failures");
         return _failures == 0;
     }
@@ -158,7 +157,7 @@ internal static class ZoneLineChecks
         var arrivals = ZoneExits.Zones.Where(z => ZoneExits.IsOpen(zone, z)).SelectMany(z => ZoneExits.Of(z).Where(e => e.Value.To == zone && ZoneExits.IsOpen(z, zone)).Select(e => (What: $"{z} {e.Key}", e.Value)))
             .Concat(ZoneDoorData.Zones.Where(z => z != zone && ZoneExits.IsOpen(zone, z)).SelectMany(z => ZoneDoorData.Load(z).Where(d => d.Present && d.Kind == DoorKind.Teleporter && d.To?.Zone == zone)
                 .Select(d => (What: $"{z} {d.Model} {d.Id}", Value: new ZoneExit(zone, d.To!.X, d.To.Y, d.To.Z, d.To.Heading)))))
-            .Concat(ZoneExits.Boats.Where(b => b.To.To == zone).Select(b => (What: b.Name, Value: b.To)))
+            .Concat(Sailings.All.SelectMany(b => b.Legs.Where(l => l.Zone == zone).SelectMany(l => l.Stops).Where(t => t.Pier != null).Select(t => (What: b.Name, Value: new ZoneExit(zone, t.Pier![0], t.Pier[1], t.Pier[2])))))
             .Concat(ZoneExits.Spells.Where(s => s.At?.To == zone).Select(s => (What: s.Name, Value: s.At!)));
         foreach (var (what, exit) in arrivals)
         {
@@ -174,23 +173,6 @@ internal static class ZoneLineChecks
                 $"arrival from {what} {(wet ? "in the water" : drop ? "falls" : "stands")}{(asked != null ? " and is sent on to " + asked.Value.Zone : "")} ({at:0.0} -> {now:0.0})");
         }
 
-        foreach (Ferries.Moored boat in game.Ferries?.All ?? [])
-        {
-            asked = null;
-            float floor = world.ClosestFloor(boat.Dock.X, boat.Dock.Z, boat.Dock.Y, 2f, float.NaN);
-            Check(!float.IsNaN(floor), $"{boat.Def.Name}: the pier is there");
-            player.TeleportTo(boat.Dock + Vector3.Up * .1f);
-            await Frames(20);
-            Vector3 eye = boat.Dock + Vector3.Up * 2f, middle = boat.Place * Ferries.Hull.GetCenter();
-            Check(game.Ferries!.Hit(eye, eye.DirectionTo(middle), 200f) == boat, "its hull can be clicked from there");
-            Vector3 pier = player.GlobalPosition;
-            bool sailed = game.Board(boat);
-            // Both ends can be in this zone.
-            Check(sailed && (boat.Def.To.To == zone ? asked == null && player.GlobalPosition.DistanceTo(pier) > 30f : asked?.Zone == boat.Def.To.To), $"it sails to {boat.Def.To.To}");
-            asked = null;
-            player.TeleportTo(boat.Dock + Vector3.Right * 60f);
-            Check(!game.Board(boat) && asked == null, "but not from afar");
-        }
         if (zone == "butcher")
         {
             // Debug mode knows every spell and never fizzles.

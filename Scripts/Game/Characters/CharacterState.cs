@@ -476,6 +476,7 @@ public sealed class CharacterState
             _abilitySources[id] = source;
         }
         RestoreLanguages(save.Languages);
+        Tongue = save.Tongue is { } tongue && Speaks(tongue) > 0 ? tongue : Languages.Common;
         if (LearnsByDoing)
         {
             if (save.PracticePoints is { } points) (PracticePoints, PracticedLevel) = (Math.Max(0, points), save.PracticedLevel ?? Level);
@@ -568,7 +569,7 @@ public sealed class CharacterState
     {
         int value = 0;
         foreach (StatModifier mod in GetStatModifiers(stat)) value += mod.Amount;
-        return Math.Min(value, Alternate.StatLimit(stat));
+        return Math.Max(1, Math.Min(value, Alternate.StatLimit(stat)));
     }
 
     /// <summary>EverQuest's number for more of an attribute, among the effects of spells and abilities.</summary>
@@ -1332,6 +1333,8 @@ public sealed class CharacterState
     private Dictionary<int, int>? _languages;
     /// <summary>How well the character speaks each language it has heard of, up to 100.</summary>
     internal IReadOnlyDictionary<int, int> Tongues => _languages ??= Languages.Native(Race, Class);
+    /// <summary>The language that the character is talking in now.</summary>
+    internal int Tongue { get; set; }
     internal int Speaks(int language) => Tongues.GetValueOrDefault(language);
     internal void SetLanguage(int language, int skill)
     {

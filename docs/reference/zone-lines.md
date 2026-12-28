@@ -16,23 +16,7 @@ Every way out of a zone uses EverQuest's own places. The full tables, up to and 
 
 ## Boats
 
-A ship lies at each pier. Click it from within 25 m of the boarding spot to sail.
-
-| From | To |
-| --- | --- |
-| East Freeport | Ocean of Tears, west side |
-| Ocean of Tears, west side | Butcherblock Mountains |
-| Butcherblock Mountains | Ocean of Tears, east side |
-| Ocean of Tears, east side | East Freeport |
-| South Qeynos | Erud's Crossing |
-| Erud's Crossing | Erudin |
-| Erudin | South Qeynos |
-| Oasis of Marr | Timorous Deep, north (Kunark), and back |
-| Timorous Deep, north | The Overthere, and back |
-| Butcherblock Mountains, south pier | Timorous Deep, southwest (Kunark), and back |
-| Timorous Deep, southwest | Firiona Vie, and back |
-| North Ro | Iceclad Ocean, the pirates' island (Velious), and back |
-| Iceclad Ocean, west | Iceclad Ocean, east, and back |
+Ships sail between the zones on a timetable, with their passengers on deck. See [ships and ferries](boats.md).
 
 ## Travel spells
 
@@ -46,8 +30,6 @@ Their ways stay closed until the host [opens them](expansions.md). Someone alrea
 
 ## Where the game differs
 
-- Boats do not sail. In EverQuest they travelled between the piers on a schedule and you stood on deck. A click replaces the trip.
-- At Erudin the ship waited offshore and a small boat went between. Here the ship lies at the pier.
 - Alter Plane does not use up its component.
 - Spells that take a group take the real players in it. Test players stay behind.
 - Eleven volumes have no known destination and do nothing. They are listed in the research.
@@ -56,6 +38,6 @@ Their ways stay closed until the host [opens them](expansions.md). Someone alrea
 ## Code and checks
 
 - `tools/build-zone-lines.cjs` writes `ZoneLines.json` and the research tables. Change the script, not its output.
-- `ZoneRegions` finds the volume at a point, `ZoneExits` holds the data, `GameplaySession.Travel.cs` does the crossing and arriving, and `Ferries` draws the boats. Anything else that moves the player to another place calls `GameplaySession.Travel`.
+- `ZoneRegions` finds the volume at a point, `ZoneExits` holds the data, `GameplaySession.Travel.cs` does the crossing and arriving. Anything else that moves the player to another place calls `GameplaySession.Travel`.
 - `CAMP_CHECK_ZONEWALK_ONLY=<zone>` with `--self-test` walks the player into every line of that zone, with real movement and collision, from where travellers from the other side arrive. It names what stands in the way. `CAMP_CHECK_ZONEWALK_VERBOSE=1` shows each step. Add `--headless --fixed-fps 60` to run it faster than real time.
 - `CAMP_CHECK_ZONELINES_ONLY` with `--self-test`: `1` checks the rules, a zone code crosses every line of that zone, clicks every teleporter to another zone and lands at every way into it, and `travel` really goes from Greater Faydark to Butcherblock.

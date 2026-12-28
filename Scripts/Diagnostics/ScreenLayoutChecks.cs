@@ -35,6 +35,9 @@ internal static class ScreenLayoutChecks
             [RaidList]
             anchor=Vector2(0.00038535646, 0)
             layout=Vector2i(4, 1)
+            [Experience]
+            anchor=Vector2(0.5, 0.87)
+            size=Vector2(800, 40)
             [minimap]
             scale=0.9899886
             anchor=Vector2(0.9689713, 0.0375)
@@ -105,7 +108,7 @@ internal static class ScreenLayoutChecks
         check(wide["chat 0"]==new Rect2(0,1105,620,335) && wide["chat 1"]==new Rect2(620,1225,490,215) && wide["chat 2"]==new Rect2(0,885,440,220),"old chat windows are where they were");
         check((wide["hud_player"].Position-(new Vector2(screen.X,1440)-wide["hud_player"].Size)*new Vector2(.3888158f,.77462685f)).Length()<5,"an old player frame is where it was");
 
-        string[] bottom=["bar 0","bar 1","bar 2","hud_player","hud_target"],chats=["chat 0","chat 1","chat 2"];
+        string[] bottom=["bar 0","bar 1","bar 2","hud_player","hud_target","hud_experience"],chats=["chat 0","chat 1","chat 2"];
         foreach(var size in new Vector2I[]{Laptop,new(1920,1080),new(1280,1024),new(1280,720),new(2560,1080),new(5120,1440),new(3440,1440)})
         {
             await Resize(size);
@@ -145,12 +148,17 @@ internal static class ScreenLayoutChecks
         var frame=Hud("hud_minimap");
         FloatingPanel.Of(frame)!.MoveTo(new(900,400));
         FloatingPanel.Of(frame)!.Save();
+        var bar=Hud("hud_experience").GetGlobalRect();
+        check(bar.Size==new Vector2(800,40),"the experience bar keeps its old size  "+bar.Size);
+        await Haul(new(bar.End.X-2,bar.GetCenter().Y),new(-300,0));
+        check(Hud("hud_experience").GetGlobalRect()==new Rect2(bar.Position,new(500,40)),"and is stretched on the small screen");
+        await Haul(bar.Position+new Vector2(100,20),new(0,-500));
         game.UiEdit.EnterEditMode(); await Frames();
         var before=Hud("hud_player").GetGlobalRect();
         await Haul(before.GetCenter(),new(-200,-100));
         game.UiEdit.ExitEditMode(); await Frames();
         var changed=Rects();
-        string[] touched=["bar 2","chat 2","hud_minimap","hud_player"];
+        string[] touched=["bar 2","chat 2","hud_minimap","hud_player","hud_experience"];
         check(touched.All(k=>changed[k].Position.DistanceTo(small[k].Position)>50),"windows can be moved on the small screen  "+string.Join(", ",touched.Where(k=>changed[k].Position.DistanceTo(small[k].Position)<=50)));
         check((changed["hud_player"].Position-before.Position-new Vector2(-200,-100)).Length()<8 && (changed["hud_player"].Size-before.Size).Length()<6,"the interface editor moves a window without changing its size");
         Same(small,changed,"the others stay",touched);

@@ -79,7 +79,7 @@ internal static class SocialChecks
         string gear = "";
         bool? shown = null;
         ushort by = 0, of = 0;
-        friend.Heard += (kind, from, text) => heard.Add($"{kind} {from}: {text}");
+        friend.Heard += (kind, from, text, _) => heard.Add($"{kind} {from}: {text}");
         friend.Socialized += (kind, r) =>
         {
             if (kind == Msg.Split) got.Add((r.ReadString(), r.ReadInt32()));

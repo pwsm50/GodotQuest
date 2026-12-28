@@ -59,7 +59,7 @@ public sealed partial class CombatEngine
     internal void DispelledBy(CombatMob foe, string id)
     {
         if (foe.IsRival) EngageRival(foe);
-        if (_player.ActiveEffects.FirstOrDefault(e => e.Id == id && !e.IsWorn && !e.IsPermanent) is not { } effect) return;
+        if (_player.ActiveEffects.FirstOrDefault(e => e.Id == id && e.Id != Experience.ExhaustionEffect && !e.IsWorn && !e.IsPermanent) is not { } effect) return;
         _player.RemoveEffect(id);
         Message?.Invoke($"{effect.Name} fades.");
     }

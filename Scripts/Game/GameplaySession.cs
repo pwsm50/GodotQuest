@@ -147,7 +147,11 @@ public partial class GameplaySession : Node
             probe: new WorldProbe((x, z, y, reach) => _world.ClosestFloor(x, z, y, reach, float.NaN),
                 (x, z) => _world.Map.Contains(x, z) ? _world.Map.SampleHeight(x, z, float.NaN) : float.NaN,
                 p => _world.Water?.Contains(new Vector3(p.X, p.Y, p.Z)) == true,
-                (p, way) => Blocked(new Vector3(p.X, p.Y, p.Z), new Vector3(way.X, way.Y, way.Z))) { Steep = _world.ClosestSlope },
+                (p, way) => Blocked(new Vector3(p.X, p.Y, p.Z), new Vector3(way.X, way.Y, way.Z))) 
+            {
+                Steep = _world.ClosestSlope,
+                Way = (from, to, fish) => ZonePaths.IsOff ? null : _world.Paths?.Patrol(from, to, fish),
+            },
             // Each player's own game knows who dislikes them. To the server everyone is a stranger.
             regard: IsServer ? null : def => Factions.Regard(def),
             saved: id => populated && _initialWorld is { } old && old.PopulationRevision >= ZonePopulation.Revision ? old.Actors.GetValueOrDefault(id) : null);
@@ -1034,6 +1038,7 @@ public partial class GameplaySession : Node
                 (GuildPanel.Visible,GuildPanel.Layer,GuildPanel.Close),
                 (FriendPanel.Visible,FriendPanel.Layer,FriendPanel.Close),
                 (InspectPanel.Visible,InspectPanel.Layer,InspectPanel.Hide),
+                (Reading.Visible,Reading.Layer,Reading.Hide),
                 (Trading?.Visible==true,25,LeaveTrade),
                 (Market?.Visible==true,24,()=>Market?.Close()),
                 (Bank.Visible,Bank.Layer,CloseBank),
@@ -1162,6 +1167,7 @@ public partial class GameplaySession : Node
 
     public void TickForTest(float seconds, int steps = 10)
     {
+        if (_world.Paths is { } paths) paths.Immediate = true;
         for (int i = 0; i < steps; i++) Tick(seconds / Math.Max(1, steps));
     }
 
@@ -1203,6 +1209,7 @@ public partial class GameplaySession : Node
         TickPets(step);
         TickDoors(step);
         TickTraps(step);
+        TickShips();
         TickOnline(step);
         TickFollowing(step);
         TickSocial(step);
@@ -1220,6 +1227,7 @@ public partial class GameplaySession : Node
             TickSurvival(player, step);
             TickBank();
             TickTraining();
+            TickExhaustion();
             NoteGround();
             Combat.Tick(step);
             WatchPorts();

@@ -84,7 +84,7 @@ The combat engine already lets several characters fight one creature: each has a
 
 ## How quests are shared
 
-Weather and time come from the clock, and boats stand still. The scripts of a shared zone run on the server, in one `QuestEngine` for all players. A game runs them itself only in a zone that is not shared.
+Weather, time and the places of all [ships](reference/boats.md) come from the clock. The scripts of a shared zone run on the server, in one `QuestEngine` for all players. A game runs them itself only in a zone that is not shared.
 
 - A player's hail, words, gifts and door clicks go up together with a `QuestVisitor`: all that a script may ask about them, such as level, class, items, standings and quest memory.
 - What a script does to the player comes back as a list of `Deed`s, and `Done` at the end. The game applies them to its own character.

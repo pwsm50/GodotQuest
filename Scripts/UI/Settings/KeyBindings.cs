@@ -112,7 +112,7 @@ public static class KeyBindings
         new(GameAction.TargetSelf, "Combat and people", "Target yourself", K(Key.F1)),
         new(GameAction.Attack, "Combat and people", "Auto-attack on or off", K(Key.Q), K(Key.F)),
         new(GameAction.Talk, "Combat and people", "Talk to the target", K(Key.H)),
-        new(GameAction.UseDoor, "Combat and people", "Open the nearest door or pull its lever", K(Key.U)),
+        new(GameAction.UseDoor, "Combat and people", "Open the nearest door, pull its lever, or board or leave a ship", K(Key.U)),
         .. Enumerable.Range(0, 12).Select(i => new Entry(GameAction.Slot1 + i, "Hotbars", $"Hotbar slot {i + 1}",
             K(new[] { Key.Key1, Key.Key2, Key.Key3, Key.Key4, Key.Key5, Key.Key6, Key.Key7, Key.Key8, Key.Key9, Key.Key0, Key.Minus, Key.Equal }[i]), Alone: true)),
         new(GameAction.PreviousHotbar, "Hotbars", "Use the previous hotbar", K(Key.Pageup), Alone: true),

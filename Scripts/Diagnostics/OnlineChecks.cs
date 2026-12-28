@@ -165,7 +165,7 @@ internal static class OnlineChecks
             friend.Gone += _ => seen = "";
             friend.Moved += (_, move) => moves.Add(move);
             friend.Gestured += (_, state) => gestures.Add(state);
-            friend.Heard += (kind, from, text) => heard.Add($"{kind} {from}: {text}");
+            friend.Heard += (kind, from, text, _) => heard.Add($"{kind} {from}: {text}");
             var guest = Make("Second", zone);
             var look = new PlayerLook("Second", (byte)RaceId.Human, (byte)ClassId.Warrior, (byte)GenderId.Male, 0, 5);
             var at = app.World.Player!.GlobalPosition + new Vector3(3, 0, 0);
@@ -228,6 +228,13 @@ internal static class OnlineChecks
                 Tell("expansions luclin");
                 await Until(() => Expansions.Open == Expansions.Luclin, "word of the opened expansion", 10);
                 await BazaarChecks.Online(app, friend, guest.Id, look, Tell, Check, Until, Wait, Picture);
+                return failures == 0;
+            }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "boats")
+            {
+                Tell("expansions velious");
+                await Until(() => Expansions.Open == Expansions.Velious, "word of the opened expansion", 10);
+                await BoatChecks.Online(app, friend, guest.Id, look, Check, Until, Wait);
                 return failures == 0;
             }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "looks")
@@ -1016,7 +1023,7 @@ internal static class OnlineChecks
         // Guards kill creatures all the time, so only this one's end counts.
         ushort hunted = 0;
         var talk = new List<string>();
-        friend.Heard += (kind, from, text) => talk.Add($"{kind} {from}: {text}");
+        friend.Heard += (kind, from, text, _) => talk.Add($"{kind} {from}: {text}");
         friend.Partied += (kind, r) =>
         {
             if (kind == Msg.PartyOffer) offer = r.ReadString();
@@ -1054,6 +1061,28 @@ internal static class OnlineChecks
         friend.Say(ChatKind.Group, "", "Coming");
         await Until(() => talk.Contains("Group Firsty: On me") && game.Chat.Texts.Any(t => t.Contains("Second tells the group") && t.Contains("Coming")), "group talk", 5);
         Check(true, "they hear each other's group talk");
+
+        // The friend speaks Elvish, the player knows none.
+        byte elvish = Languages.Elvish;
+        game.Character.SetLanguage(elvish, 0);
+        for (int i = 0; i < 4; i++) friend.Say(ChatKind.Group, "", "Follow the river northwards", new Tongue(elvish, 100));
+        await Until(() => game.Chat.Texts.Any(t => t.Contains("Second tells the group, in an unknown tongue") || t.Contains("Second tells the group, in Elvish")), "a foreign tongue", 5);
+        Check(!game.Chat.Texts.Any(t => t.Contains("Follow the river northwards")), "Elvish is noise to those who never heard it");
+        for (int tries = 0; tries < 90 && game.Character.Speaks(elvish) == 0; tries++) { friend.Say(ChatKind.Group, "", "Follow the river", new Tongue(elvish, 100)); await Wait(.55); }
+        Check(game.Character.Speaks(elvish) > 0, $"but listening to a friend teaches it ({game.Character.Speaks(elvish)})");
+        game.Character.SetLanguage(elvish, 100);
+        friend.Say(ChatKind.Group, "", "Follow the river northwards", new Tongue(elvish, 100));
+        await Until(() => game.Chat.Texts.Any(t => t.Contains("in Elvish") && t.Contains("Follow the river northwards")), "the words at last", 5);
+        Check(true, "and in the end it is clear");
+        Tongue spoken = default;
+        friend.Heard += (_, _, _, tongue) => spoken = tongue;
+        game.ChatInput("/language elvish");
+        game.ChatInput("/g This way");
+        await Until(() => spoken == new Tongue(elvish, 100), "Elvish from the player", 5);
+        game.ChatInput("/ooc Everybody understands this");
+        await Until(() => spoken == new Tongue(Languages.Common, 100), "talk out of character", 5);
+        game.ChatInput("/language common");
+        Check(true, "/language changes what the player talks in, but not out of character");
 
         // The friend kills alone, with the player near: both learn, the friend gets the loot.
         // Which creatures are there is chance, and the checks before may have killed some. The player must still learn from this one.
@@ -1312,7 +1341,7 @@ internal static class OnlineChecks
         Check(game.Character.ActiveEffects.All(e => e.Name != blessing.Name), "a friend's spell reaches the player's pet, and only that");
         // It speaks for its owner, who stands too far away to be heard.
         var talk = new List<string>();
-        void Note(UI.ChatKind kind, string from, string text) => talk.Add($"{from}: {text}");
+        void Note(UI.ChatKind kind, string from, string text, Tongue _) => talk.Add($"{from}: {text}");
         friend.Heard += Note;
         string voice = game.Combat.Pet!.Name;
         game.Combat.Pet.Effects.Add(new ActiveEffect { Id = "test_voice", Name = "Voice Graft", LendsVoice = true, DurationSeconds = 60, RemainingSeconds = 60 });
@@ -1699,7 +1728,7 @@ internal static class OnlineChecks
             else if (kind == Msg.GuildWord) heard.Add(r.ReadString());
             else if (kind == Msg.GuildSoon) soon.Add(r.ReadString());
         };
-        friend.Heard += (kind, from, text) => heard.Add($"{kind} {from}: {text}");
+        friend.Heard += (kind, from, text, _) => heard.Add($"{kind} {from}: {text}");
         void Ask(GuildAct act, string text, Action<BinaryWriter>? more = null) => friend.Tell(Msg.GuildAsk, w => { w.Write((byte)act); w.Write(text); more?.Invoke(w); });
         bool Shown(string text) => game.Chat.Texts.Any(t => t.Contains(text));
         void Answer(bool yes) => friend.Tell(Msg.GuildAnswer, w => w.Write(yes));
@@ -2048,7 +2077,7 @@ internal static class OnlineChecks
         Vector3? dragged = null;
         string by = "";
         var told = new List<string>();
-        friend.Heard += (_, _, text) => told.Add(text);
+        friend.Heard += (_, _, text, _) => told.Add(text);
         friend.Rescued += (kind, r) =>
         {
             if (kind == Msg.RaiseOffer) by = r.ReadString();
@@ -2114,6 +2143,7 @@ internal static class OnlineChecks
         await Until(() => game.Character.IsAlive, "the way back", 5);
         await Wait(.3);
         Check(!game.RaisePrompt.Visible && game.Graves.All.Single() is { Raised: true, CalledWith: null } own && app.World.Player.GlobalPosition.DistanceTo(new Vector3(own.X, own.Y, own.Z)) < 2f && game.Character.Hp <= game.Character.MaxHp / 3, "a friend's resurrection brings the player back to the corpse");
+        Check(game.Character.ActiveEffects.Any(e => e.Id == Experience.ExhaustionEffect), "exhausted");
         Check(game.LootCorpse(game.Graves.All.Single()), "with all belongings");
 
         // Once more, from another zone.

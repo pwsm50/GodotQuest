@@ -168,6 +168,16 @@ internal static class TrainingChecks
         CharacterState elf = New(RaceId.HighElf, ClassId.Enchanter);
         Check(elf.Speaks(Languages.Elvish) == Languages.Fluent && elf.Speaks(Languages.Common) == Languages.Fluent, "a high elf speaks Elvish and Common");
         Check(elf.Speaks(Languages.Troll) == 0, "but not Troll");
+        const string words = "Meet me at the druid ring";
+        Check(Languages.Heard(words, 100, 100) == words && Languages.Heard(words, 100, 0, new Random(3)) is var noise && noise != words && noise.Length == words.Length && noise[4] == ' ',
+            $"what sounds like \"{Languages.Heard(words, 100, 0, new Random(3))}\" to one is clear to another");
+        Check(Languages.Heard(words, 100, 70, new Random(3)).Zip(words).Count(p => p.First == p.Second) > words.Length / 2, $"with a skill of 70: \"{Languages.Heard(words, 100, 70, new Random(3))}\"");
+        elf.Tongue = Languages.Elvish;
+        var save = new CharacterSave();
+        save.CaptureLearned(elf);
+        var again = new CharacterState(Draft(RaceId.HighElf, ClassId.Enchanter)) { LearnsByDoing = true };
+        again.RestoreSave(save);
+        Check(again.Tongue == Languages.Elvish, "the chosen language is saved");
         Check(Languages.LearnChance(0, 100) > Languages.LearnChance(90, 100) && Languages.LearnChance(50, 40) == 0, "hearing teaches less, the more is known, and nothing from someone who knows less");
     }
 
