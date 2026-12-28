@@ -81,6 +81,6 @@ public partial class ActionBarUI
         var use=ItemUse.Find(_character,item.Id);
         bool worn=_character.EquippedItemIds.Values.Contains(item.Id), none=!worn && _character.Inventory.CountOf(item.Id)==0;
         var one=use==null ? null : new InventoryItem{Id=item.Id,Count=1,Used=item.Click is {Charges:>0} click && use.Left() is >=0 and var left ? click.Charges-left : 0};
-        return ItemCards.For(_character,item,one,!worn,key,none ? "You carry none." : null);
+        return ItemCards.For(_character,item,one,!worn,key,notes:none ? "You carry none." : null);
     }
 }
