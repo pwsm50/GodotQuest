@@ -46,6 +46,7 @@ internal partial class DebugWindow : CanvasLayer
     public event Action<CharacterDraft>? ChangeCharacter;
     public event Action<EqZoneRef>? Travel;
     internal event Action<ItemDef,int>? Give;
+    internal event Action<ItemDef>? Look;
     internal event Action<CatalogMob,int>? Summon;
     private const int MostRows=200;
     private Button _giveTab=null!,_give=null!;
@@ -281,6 +282,7 @@ internal partial class DebugWindow : CanvasLayer
         _items=At(p,new ItemList {AllowSearch=false,FocusMode=Control.FocusModeEnum.None},1174,347,524,426);
         Dress(_items);
         _items.ItemActivated+=_=>GiveSelected();
+        _items.ItemClicked+=(row,_,button)=>{ if(button==(long)MouseButton.Right && row<_found.Count) Look?.Invoke(_found[(int)row]); };
         _itemCount=Txt(p,"",1174,789,290,54,21,Muted);
         Txt(p,"Amount",1464,789,86,54,21,White);
         _amount=At(p,new SpinBox {MinValue=1,MaxValue=ItemSearch.MaxCount,Step=1,Value=1},1554,787,144,58);

@@ -28,7 +28,7 @@ Sources: the game server source EQMacEmu (commit c905527) for the rules, and the
 
 ## Scrolls
 
-- No spell comes with a level any more. Right-click a scroll in the bags to scribe it. It is used up. Bought, looted, traded and quest scrolls all work, and the tooltip names the classes and levels.
+- No spell comes with a level any more. Right-click a scroll in the bags and press Scribe. It is used up. Bought, looted, traded and quest scrolls all work, and the tooltip names the classes and levels.
 - A scroll is refused, and kept, when the class or level is wrong or the spell is known.
 - Guild merchants sell the spells of their class from level 1 to four levels above the buyer. Buying puts the scroll in the bags.
 - A scribed spell goes to the first free slot of the first hotbar.

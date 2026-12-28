@@ -225,7 +225,12 @@ internal static class OnlineChecks
             Check((await Offer(g => g.World = "")).Contains("another server"), "a character of single player is refused");
             Check((await Offer(g => g.World = Guid.NewGuid().ToString("N"))).Contains("another server"), "a character of another server is refused");
             Check((await Offer(g => g.Level = 5)).Contains("begin on this server"), "a new character with levels is refused");
-            Check(await Offer(_ => { }) == "" && ServerSaves().Contains("Second"), "a new character of this server is kept");
+            Dictionary<EquipSlot, string> Shown(Outfit outfit) => new(PreviewGear.Model(guest.Draft, outfit).EquippedItemIds);
+            foreach (var outfit in new[] { Outfit.Adventurer, Outfit.Champion })
+                Check((await Offer(g => g.Gear = Shown(outfit))).Contains("begin on this server"), $"a new character in the preview gear of the {outfit} is refused");
+            Check((await Offer(g => { g.Gear = Shown(Outfit.Newcomer); g.Bag = [Shown(Outfit.Champion)[EquipSlot.Chest]]; })).Contains("begin on this server"), "and one with such armor in the bags");
+            Check((await Offer(g => g.Bag = ["cloth_shirt"])).Contains("begin on this server"), "and one with a second shirt");
+            Check(await Offer(g => g.Bag = [.. Enumerable.Repeat("bread_cakes", 20)]) == "" && ServerSaves().Contains("Second"), "a new character of this server is kept");
             await Until(() => seen != "" && game.OtherPlayers.Any(), "the two to see each other", 5);
             Check(seen == "Firsty" && game.OtherPlayers.Single().Name == "Second", "both see each other");
             await Picture("3-together", .5);
@@ -409,6 +414,7 @@ internal static class OnlineChecks
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "hover")
             {
                 await HoverChecks.Run(game, Check, name => Picture(name, .2));
+                await ItemWindowChecks.Run(game, Check, name => Picture(name, .2));
                 return failures == 0;
             }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "drops")

@@ -2,6 +2,7 @@ using System.Diagnostics;
 using CampCheck.Game;
 using CampCheck.Game.Characters;
 using CampCheck.Game.Content;
+using CampCheck.Game.Items;
 using CampCheck.Player;
 using CampCheck.Shared;
 using CampCheck.UI;
@@ -25,10 +26,12 @@ public abstract partial class CampCheckApp
     private const double ChoiceSettles = .14;
 
     /// <summary>Who stands on the stage: a saved character, or one who is being made.</summary>
-    private sealed class Role(CharacterSave? save, CharacterDraft draft)
+    private sealed class Role(CharacterSave? save, CharacterDraft draft, Outfit outfit = Outfit.Newcomer)
     {
         internal CharacterSave? Save { get; } = save;
         internal CharacterDraft Draft { get; } = draft;
+        /// <summary>What a new character is shown in. It is never theirs.</summary>
+        internal Outfit Outfit { get; } = outfit;
         internal string Name => Save != null ? Save.Draft.Name : $"New {Draft.Race} {Draft.Class}";
     }
 
@@ -148,7 +151,7 @@ public abstract partial class CampCheckApp
         menu.Making += draft =>
         {
             PrepareStartingZones(opts);
-            Want(new Role(null, draft));
+            Want(new Role(null, draft, menu.Creation.Outfit));
         };
         foreach (var page in new ScenePage?[] { menu.Select, menu.Creation })
         {
@@ -221,7 +224,7 @@ public abstract partial class CampCheckApp
         if (save != null) menu.Select!.Slide(false, .4);
         else
         {
-            // Name, deity and attributes do not show, so the one on the stage may not have them yet.
+            // Name, deity and attributes do not show, so the one on the stage may not have them yet. The preview gear comes off.
             _stage.Recast(draft);
             menu.Creation.Slide(false, .4);
         }
@@ -371,7 +374,7 @@ public abstract partial class CampCheckApp
             if (_library == null) (_library, _settings) = (new StageLibrary(this, opts), new GameSettings());
             var library = _library;
             bool converted = library.Converted(role.Draft);
-            var cast = library.Ready(role.Draft);
+            var cast = library.Ready(role.Draft, role.Outfit);
             if (cast == null)
             {
                 await Wait(ChoiceSettles);
@@ -382,13 +385,13 @@ public abstract partial class CampCheckApp
                     await PrepareAsync(assets, cache, fresh);
                     if (Stale()) return false;
                 }
-                cast = await library.Get(role.Draft);
+                cast = await library.Get(role.Draft, role.Outfit);
                 if (Stale()) return false;
             }
             if (cast != null)
             {
                 await ShowSetAsync(cast);
-                library.Focus(role.Draft);
+                library.Focus(role.Draft, role.Outfit);
                 CodeWarmUp.Start();
                 report("");
                 Timed($"{role.Name} in {code}", clock);
@@ -438,7 +441,7 @@ public abstract partial class CampCheckApp
             Park();
             return false;
         }
-        Dress(known, save);
+        Dress(known, role);
         save?.Place(known);
         await SettleAsync(known);
         Look(known);
@@ -507,18 +510,18 @@ public abstract partial class CampCheckApp
         world.WorldRoot.AddChild(_shot = new CharacterShot(world));
     }
 
-    /// <summary>Puts on the saved gear, or the starting clothes of a new character.</summary>
-    private static void Dress(WorldSession world, CharacterSave? save)
+    /// <summary>Puts on the saved gear, or what a new character is shown in.</summary>
+    private static void Dress(WorldSession world, Role role)
     {
+        var save = role.Save;
         var player = world.Player!;
         var settings = new GameSettings();
         world.Sun.ShadowEnabled = settings.Shadows;
         world.CameraRig.Camera.Far = settings.ViewDistanceMeters;
         player.AnimationSpeedMultiplier = settings.AnimationSpeedScale;
         player.InputEnabled = false;
-        var wearer = new CharacterState(world.Draft!);
+        var wearer = PreviewGear.Model(world.Draft!, role.Outfit);
         if (save != null) wearer.RestoreSave(save.Copy());
-        else wearer.SetEquipmentSet(Game.Items.GearTier.Starter);
         world.Equipment = new PlayerEquipmentVisuals(player, world.AssetsRoot) { Bareheaded = save == null };
         world.Equipment.Refresh(wearer);
     }
@@ -690,7 +693,7 @@ public abstract partial class CampCheckApp
         var menu = EngineWork.Run(() => MakeMenu(_opts, save));
         world.Depopulate();
         world.ReplacePlayer(save.Draft, model);
-        Dress(world, save);
+        Dress(world, new Role(save, save.Draft));
         save.Place(world);
         world.WarmUp();
         _stage = world;

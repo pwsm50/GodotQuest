@@ -274,16 +274,17 @@ internal sealed partial class ServerStore
         var draft = GameplaySession.Sketch("Nobody", RaceId.Human, ClassId.Warrior, GenderId.Male);
         string id = Guid.NewGuid().ToString("N");
         CharacterCreationRules.WhyClosed(draft.Race, draft.Class);
-        IsNew(CharacterSave.Parse(JsonSerializer.Serialize(new CharacterSave { Id = id, Draft = draft, Level = 1 }), id));
+        string text = JsonSerializer.Serialize(new CharacterSave { Id = id, Draft = draft, Level = 1 });
+        IsNew(CharacterSave.Parse(text, id), text);
     }
 
-    /// <summary>Everyone begins at level 1 with nothing earned.</summary>
-    private static bool IsNew(CharacterSave save)
+    /// <summary>Everyone begins at level 1 with nothing earned and only the starting gear, on them and in their bags.</summary>
+    private static bool IsNew(CharacterSave save, string text)
     {
         if (save.Level != 1 || save.Xp != 0 || save.Copper != 0 || save.Completed.Length > 0 || save.ClassLoadouts is not { Count: 0 } || save.Bank is { IsEmpty: false }) return false;
         var fresh = new CharacterState(save.Draft);
-        fresh.SetEquipmentSet(GearTier.Starter);
-        return save.Gear.All(g => fresh.EquippedItemIds.GetValueOrDefault(g.Key) == g.Value);
+        StartingGear.Dress(fresh);
+        return save.Gear.All(g => fresh.EquippedItemIds.GetValueOrDefault(g.Key) == g.Value) && StartingGear.IsAll(SaveAudit.Read(text, save.Id));
     }
 
     /// <summary>Puts an older state of a character in the place of the present one. Returns why not, or null.</summary>
@@ -318,7 +319,7 @@ internal sealed partial class ServerStore
             {
                 CharacterCreationRules.ValidateOrThrow(save.Draft);
                 if (CharacterCreationRules.WhyClosed(save.Draft.Race, save.Draft.Class) is { } closed) return closed;
-                if (!IsNew(save)) return "A character has to begin on this server.";
+                if (!IsNew(save, text)) return "A character has to begin on this server.";
             }
         }
         catch (Exception ex) when (ex is JsonException or InvalidDataException or ArgumentException or InvalidOperationException)

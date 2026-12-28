@@ -659,7 +659,7 @@ public abstract partial class CampCheckApp : Node3D
                 catch (Exception e) { GD.Print("SURVIVAL failed "+e); Leave(1); }
                 return;
             }
-            if (OS.GetEnvironment("CAMP_CHECK_INVENTORY_ONLY") is "1" or "hover" or "hoverall" or "helmet")
+            if (OS.GetEnvironment("CAMP_CHECK_INVENTORY_ONLY") is "1" or "hover" or "hoverall" or "helmet" or "slots" or "windows")
             {
                 await StartWorldAsync(opts,false,CreateDefaultDraft(),"gfaydark",null,"Inventory checks");
                 if (_session?.Gameplay is not {} bagGame) { Leave(1); return; }

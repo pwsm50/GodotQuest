@@ -17,10 +17,14 @@ internal static class InventoryChecks
         }
         if(OS.GetEnvironment("CAMP_CHECK_INVENTORY_ONLY")=="hoverall") { await HoverChecks.Every(game,Check,1); return; }
         if(OS.GetEnvironment("CAMP_CHECK_INVENTORY_ONLY")=="hover") { await HoverChecks.Run(game,Check,capture); return; }
+        await SlotPictureChecks.Run(game,Check,capture);
+        if(OS.GetEnvironment("CAMP_CHECK_INVENTORY_ONLY")=="slots") { GD.Print("INV passed"); return; }
         GearSlotChecks.Run(Check);
         ItemRuleChecks.Run(Check);
         DupeChecks.Ways(game,Check);
         async Task Frames() { for(int i=0;i<3;i++) await game.ToSignal(game.GetTree(),SceneTree.SignalName.ProcessFrame); }
+        // New characters have too little on for this.
+        game.Character.SetEquipmentSet(GearTier.Starter);
         var view=game.GetViewport();
         Vector2 at=default;
         void Motion(Vector2 to,MouseButtonMask held=0)
@@ -42,6 +46,7 @@ internal static class InventoryChecks
             Press(false);
         }
 
+        if(OS.GetEnvironment("CAMP_CHECK_INVENTORY_ONLY")=="windows") { await ItemWindowChecks.Run(game,Check,capture); return; }
         Task Helmets()=>HelmetChecks.Local(game,Check,Click,(from,to)=>Drag(Center(from),Center(to)),Frames,capture);
         if(OS.GetEnvironment("CAMP_CHECK_INVENTORY_ONLY")=="helmet") { await Helmets(); GD.Print("INV passed"); return; }
         var sheet=game.Sheet;
@@ -70,20 +75,21 @@ internal static class InventoryChecks
             field.EmitSignal(LineEdit.SignalName.TextSubmitted,text);
         }
 
-        // Right-click uses an item where it lies.
+        // The window of an item uses it where it lies.
+        void PressUse(Control c) { Click(c,MouseButton.Right); var window=game.ItemPanels.All[^1]; Click(window.UseForTest); window.Close(); }
         game.Character.Unequip(EquipSlot.Neck);
         inv.StoreAt(root,9,"prayer_beads");
         sheet.UpdateBag();
         game.Character.TakeDamage(game.Character.Hp/2);
         int hurt=game.Character.Hp;
-        Click(sheet.CellForTest(9),MouseButton.Right);
-        Check(!sheet.IsCarrying && game.Character.Hp>hurt && root.Slots[9]?.Used==1,"right-click in the bag uses an item and one of its charges");
+        PressUse(sheet.CellForTest(9));
+        Check(!sheet.IsCarrying && game.Character.Hp>hurt && root.Slots[9]?.Used==1,"the window of an item in the bag uses an item and one of its charges");
         for(int i=0;i<4;i++) game.Combat.Tick(.1f);
         await capture("item-charges");
         With(Key.Shift,()=>Click(sheet.CellForTest(9)));
         Check(game.Character.EquippedUsed(EquipSlot.Neck)==1 && root.Slots[9]==null,"Shift-click wears it with its charges");
-        Click(sheet.EquipmentButton(EquipSlot.Neck),MouseButton.Right);
-        Check(game.Character.EquippedUsed(EquipSlot.Neck)==2,"right-click on worn gear uses it too");
+        PressUse(sheet.EquipmentButton(EquipSlot.Neck));
+        Check(game.Character.EquippedUsed(EquipSlot.Neck)==2,"that of worn gear uses it too");
         With(Key.Shift,()=>Click(sheet.EquipmentButton(EquipSlot.Neck)));
         Check(root.Contents().Any(x=>x.Id=="prayer_beads" && x.Used==2),"and it goes back into the bag empty");
         root.Slots[Array.FindIndex(root.Slots,x=>x?.Id=="prayer_beads")]=null;
@@ -122,6 +128,42 @@ internal static class InventoryChecks
         Click(sheet.CellForTest(8));
         Click(sheet.CellForTest(5));
         Check(root.Slots[5]?.Count==5 && root.Slots[8]==null,"equal stacks join");
+        void Wheel(Control c,MouseButton way,bool shift=true)
+        {
+            Motion(Center(c));
+            foreach(bool down in new[]{true,false}) view.PushInput(new InputEventMouseButton{Position=at,GlobalPosition=at,ButtonIndex=way,Pressed=down,ShiftPressed=shift},true);
+        }
+        int InHand()=>inv.Lifted?.Count??0;
+        Wheel(sheet.CellForTest(5),MouseButton.WheelDown,false);
+        Check(!sheet.IsCarrying && root.Slots[5]?.Count==5,"the wheel alone moves nothing");
+        float near=game.GetViewport().GetCamera3D().GlobalPosition.DistanceTo(game.PlayerForTest);
+        for(int i=0;i<3;i++) Wheel(sheet.CellForTest(5),MouseButton.WheelDown);
+        Check(sheet.CarriedId==root.Slots[5]?.Id && InHand()==3 && root.Slots[5]?.Count==2,"Shift and the wheel down take one after another from a stack");
+        await capture("item-wheel");
+        Wheel(sheet.CellForTest(5),MouseButton.WheelUp);
+        Check(InHand()==2 && root.Slots[5]?.Count==3,"and up puts one back");
+        Wheel(sheet.CellForTest(8),MouseButton.WheelUp);
+        Check(InHand()==1 && root.Slots[8]?.Count==1 && root.Slots[5]?.Count==3,"or into an empty place");
+        Wheel(sheet.CellForTest(1),MouseButton.WheelUp);
+        Wheel(sheet.CellForTest(1),MouseButton.WheelDown);
+        Check(InHand()==1 && root.Slots[1]==first,"another item is left alone");
+        Wheel(sheet.CellForTest(8),MouseButton.WheelRight);
+        Check(InHand()==2 && root.Slots[8]==null,"one more comes from another stack, also when Shift turns the wheel sideways");
+        Escape();
+        Check(!sheet.IsCarrying && InHand()==0 && root.Slots[5]?.Count==5,"Escape puts them all back");
+        for(int i=0;i<7;i++) Wheel(sheet.CellForTest(5),MouseButton.WheelDown);
+        Check(InHand()==5 && root.Slots[5]==null,"more than there are cannot come");
+        for(int i=0;i<7;i++) Wheel(sheet.CellForTest(5),MouseButton.WheelUp);
+        Check(!sheet.IsCarrying && root.Slots[5]?.Count==5,"and all of them go back one by one");
+        Click(sheet.CellForTest(5));
+        Wheel(sheet.CellForTest(5),MouseButton.WheelUp);
+        Check(InHand()==4 && root.Slots[5]?.Count==1,"a stack that was clicked can be counted back too");
+        Click(sheet.CellForTest(8));
+        Check(!sheet.IsCarrying && root.Slots[8]?.Count==4,"a click puts down the rest");
+        Click(sheet.CellForTest(8));
+        Click(sheet.CellForTest(5));
+        Check(root.Slots[5]?.Count==5 && root.Slots[8]==null,"and everything is there");
+        Check(Math.Abs(game.GetViewport().GetCamera3D().GlobalPosition.DistanceTo(game.PlayerForTest)-near)<.3f,"the camera has not zoomed");
         Click(sheet.CellForTest(5));
         Click(sheet.CellForTest(0));
         var blade=game.Character.GetEquippedItem(EquipSlot.MainHand)!;
@@ -223,6 +265,7 @@ internal static class InventoryChecks
         var weapon=game.Character.GetEquippedItem(EquipSlot.MainHand)!;
         Click(sheet.EquipmentButton(EquipSlot.MainHand),MouseButton.Right);
         Check(game.Character.GetEquippedItem(EquipSlot.MainHand)==weapon,"right-click leaves gear on");
+        foreach(var open in game.ItemPanels.All) open.Close();
         Drag(Center(sheet.EquipmentButton(EquipSlot.MainHand)),Center(bag.CellForTest(2)));
         Check(game.Character.GetEquippedItem(EquipSlot.MainHand)==null && pouch.Slots[2]?.Id==weapon.Id,"drag gear off into a bag");
         Drag(Center(bag.CellForTest(2)),Center(sheet.EquipmentButton(EquipSlot.Head)));
@@ -278,6 +321,7 @@ internal static class InventoryChecks
         await BadgeChecks.Run(game,Check,Click,(from,to)=>Drag(Center(from),Center(to)),Frames,capture);
         await DropChecks.Local(game,Check,Click,(from,to)=>Drag(Center(from),to),to=>Motion(to),down=>Press(down),Frames,capture);
         await HoverChecks.Run(game,Check,capture);
+        await ItemWindowChecks.Run(game,Check,capture);
         GD.Print("INV passed");
     }
 }

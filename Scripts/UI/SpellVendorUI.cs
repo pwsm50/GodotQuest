@@ -11,7 +11,7 @@ namespace CampCheck.UI;
 
 /// <summary>
 /// Guild-hall spell/song scroll merchant window. Lists the scrolls of a class up to a few levels above the character's.
-/// What is bought goes to the inventory, and a right-click there scribes a scroll. OpenShop adds a merchant's
+/// What is bought goes to the inventory, and the window that a right-click opens there scribes a scroll. OpenShop adds a merchant's
 /// researched stock. Every merchant buys (SpellVendorUI.Sell.cs).
 ///
 /// Currency note: CharacterState has no coin field and CombatEngine.CoinsCopper has a private setter, so
@@ -300,7 +300,7 @@ public partial class SpellVendorUI : CanvasLayer
         _titleLabel.Text = _guild ? $"{_merchantName}  -  {DisplayClass(_className)} Scrolls" : _merchantName;
         _subtitleLabel.Text = $"{_character.Name}, Level {_character.Level} {DisplayClass(_character.Class.ToString())}  |  You have {FormatCoins(_engine.CoinsCopper)}";
         _hintLabel.Text = _selling ? "Merchants pay less than an item is worth. Charisma and their regard for you raise the price." : _guild || _stock.Any(o => o.IsScroll)
-            ? "Right-click a scroll in your bags to scribe it into your spell book." : "Charisma lowers prices.";
+            ? "Right-click a scroll in your bags and press Scribe to learn its spell." : "Charisma lowers prices.";
         _feedbackLabel.Text = _feedback;
 
         foreach (Node child in _listBox.GetChildren())
@@ -589,7 +589,7 @@ public partial class SpellVendorUI : CanvasLayer
 
         LastPurchasePriceCopper = price;
         _totalSpentCopper += price;
-        _feedback = $"You purchased the scroll of {ability.Name} for {FormatCoins(price)}. Right-click it in your bags to scribe it.";
+        _feedback = $"You purchased the scroll of {ability.Name} for {FormatCoins(price)}. Right-click it in your bags and press Scribe.";
         Refresh();
         Message?.Invoke(_feedback);
         ScrollPurchased?.Invoke(ability.Id);
