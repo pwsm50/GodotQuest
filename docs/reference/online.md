@@ -6,7 +6,7 @@ Doors, levers and lifts, the time of day and the weather are the same for everyo
 
 Everyone sees corpses with something on them, and the corpses of players. A creature's corpse whose loot is not free disappears for the others when its owner leaves the zone, and comes back with them. A player's corpse stays until the server stops, and comes back when its owner is online again.
 
-Pets of other players walk beside their owner and go for whatever they fight. Only your own pet has no body yet.
+**Not shared yet:** pets, which only their owner sees fight.
 
 ## Fighting together
 
@@ -103,7 +103,6 @@ A player's computer keeps `online.json` (addresses, account names and certificat
 - `GameplaySession.Bodies.cs` tells the server about corpses and free loot. What is on a corpse belongs to one game, or to the server once it is free, and never to two.
 - `GameServer.Parties.cs` keeps groups, the raid and invitations with the same `PartyRoster` the game uses for test players. `GameplaySession.FarParties.cs` shows them in a game: `PartyRoster.Far` sends every change to the server, and `Mirror` takes over the answer.
 - A spell on another player goes to their game (`IFarAid`), which works out what it does with its own `LandOnPlayer`.
-- `GameplaySession.FarPets.cs` shows the pets of others. A pet has no place of its own yet, so its owner's game only says what it is, how it is and whom it fights (`Msg.Pet`), and every other game works out where it walks.
 - `GameServer.Guilds.cs` and `Guilds.cs` keep the guilds. The server writes guild and rank into the `PlayerLook` that others get, whatever a game claims. `WornGear` in the same message is what somebody wears and holds.
 - In a duel the foe is a `CombatMob` with `IsDuelist`, outside the list of the zone's creatures (`GameplaySession.MobAt`). Each game rolls its own player's blows and spells against the armor and resists that the other's game sends (`Msg.DuelState`), and sends the result (`Msg.DuelBlow`). The other's game applies it to its own player. `GameServer.Duels.cs` pairs the two and passes this on only while a duel runs.
 - An offered item lies in `Inventory.Offer`, which is saved with the character and given back when it loads. `GameServer.Trades.cs` only passes offers on. It counts their changes, so that nobody accepts an offer they have not seen.

@@ -245,7 +245,7 @@ internal static class CombatFeelChecks
     }
 
     /// <summary>Finds deep open water for the player checks and pictures: the bed below and the dry point above.</summary>
-    internal static (Vector3 Bed, float Surface) DeepWater(WorldSession world, Func<Vector3,float,bool>? open=null)
+    internal static (Vector3 Bed, float Surface) DeepWater(WorldSession world)
     {
         var bounds = world.Meta.Bounds;
         var rng = new Random(7);
@@ -257,7 +257,7 @@ internal static class CombatFeelChecks
             if (float.IsNaN(bed) || world.Water?.Contains(new(x,bed+1,z)) != true) continue;
             float y = bed+1;
             while (y<bed+60 && world.Water.Contains(new(x,y+.1f,z))) y += .1f;
-            if (y-bed > best.Surface-best.Bed.Y && open?.Invoke(new(x,bed,z),y) != false) best = (new(x,bed,z),y);
+            if (y-bed > best.Surface-best.Bed.Y) best = (new(x,bed,z),y);
         }
         return best;
     }

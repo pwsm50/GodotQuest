@@ -1,11 +1,5 @@
 # EverQuest changelog
 
-## Unreleased — Pets of other players
-
-- On a server you see the pets of others. They walk beside their owner, fight at their side, and can be targeted. Your own pet still has no body.
-- Game and server have to be updated together.
-- See [online play](docs/reference/online.md).
-
 ## Unreleased — Flags for the Planes of Power
 
 - Portals to the higher planes ask for the flag or level that EverQuest asked for. `/flags` shows what is open and what is missing. In Debug Mode `/flags all` gives every flag.

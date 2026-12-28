@@ -29,7 +29,6 @@ internal sealed partial class GameServer : Node
         internal Account? Account;
         internal string Character = "", Zone = "";
         internal PlayerLook? Look;
-        internal PetLook? Pet;
         internal PlayerMove? Move;
         internal bool Moved;
         internal double Talked;
@@ -248,12 +247,6 @@ internal sealed partial class GameServer : Node
             case >= Msg.Party and <= Msg.Aid: HandleParty(guest, kind, r); break;
             case >= Msg.Graves and <= Msg.Consent: HandleGrave(guest, kind, r); break;
             case >= Msg.TradeAsk and <= Msg.TradeEnd: HandleTrade(guest, kind, r); break;
-            case Msg.Pet:
-                var pet = PetLook.Read(r);
-                if (guest.Look == null) break;
-                guest.Pet = pet.Name == "" ? null : pet;
-                foreach (var other in Near(guest)) Send(other, Msg.Pet, w => { w.Write(guest.Id); pet.Write(w); });
-                break;
             case >= Msg.DuelAsk and <= Msg.DuelEnd: HandleDuel(guest, kind, r); break;
             case >= Msg.GuildAsk and <= Msg.GuildList: HandleGuild(guest, kind, r); break;
             default: throw new InvalidDataException($"Its kind {(byte)kind} is unknown.");
@@ -399,11 +392,7 @@ internal sealed partial class GameServer : Node
         Send(guest, Msg.Deleted, w => w.Write(problem ?? ""));
     }
 
-    private void Show(Guest to, Guest who)
-    {
-        Send(to, Msg.Appeared, w => { w.Write(who.Id); who.Look!.Write(w); (who.Move ?? default).Write(w); });
-        if (who.Pet is { } pet) Send(to, Msg.Pet, w => { w.Write(who.Id); pet.Write(w); });
-    }
+    private void Show(Guest to, Guest who) => Send(to, Msg.Appeared, w => { w.Write(who.Id); who.Look!.Write(w); (who.Move ?? default).Write(w); });
 
     /// <param name="quiet">They only change zones.</param>
     private void Depart(Guest guest, bool quiet = false)
@@ -414,7 +403,7 @@ internal sealed partial class GameServer : Node
         string name = guest.Look.Name;
         LeaveTrade(guest);
         LeaveDuel(guest);
-        (guest.Look, guest.Move, guest.Pet) = (null, null, null);
+        (guest.Look, guest.Move) = (null, null);
         if (quiet) return;
         LeaveParties(guest.Id);
         ForgetCalls(guest.Id);
