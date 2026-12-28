@@ -1,5 +1,9 @@
 # EverQuest changelog
 
+## Unreleased — Fewer hints
+
+- Character select no longer explains dragging and scrolling under Enter World.
+
 ## Unreleased — Vah Shir
 
 - Vah Shir wear their armor: cloth, leather, chain and plate, on players, townspeople and others online. EverQuest has no robes or helmets for them.
