@@ -1,5 +1,13 @@
 # EverQuest changelog
 
+## Unreleased — Spells that do more than damage
+
+- New for every class that had them: Banishment and Disintegrate, Remove Curse, Death Pact and Divine Intervention, Spellshield and Manasink, the voices and visages that change how much creatures mind you, focus spells such as Blessing of Faith, Hawk Eye, Amplification, Invisibility versus Animals, Splurt, Defoliate, Convergence and others.
+- Night vision brightens the dark, and absorbing spell damage works.
+- Concussion and Cinder Jolt now really lower a creature's anger.
+- Server and players have to update together.
+- See [class spells](docs/reference/class-spells.md).
+
 ## Unreleased — Guilds, and what others wear
 
 - Players on a server can found a guild with `/guildcreate`, invite others, make officers, and set a message of the day. The guild shows under the name and in `/who`, and `/gu` reaches it in every zone.

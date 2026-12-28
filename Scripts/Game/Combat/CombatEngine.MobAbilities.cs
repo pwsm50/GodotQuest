@@ -55,7 +55,7 @@ public sealed partial class CombatMob
         : Content.NpcDef.HasWord(Name, "wolf", "bear", "bat", "rat", "snake", "lion", "puma", "alligator", "crocodile", "shark", "piranha");
     /// <summary>Whether a character hidden by magic escapes this creature's notice.</summary>
     public bool Overlooks(CharacterState player)
-        => player.IsInvisible && !Profile.SeesInvisible || player.HidesFromUndead && IsUndead && !Profile.SeesHiddenFromUndead;
+        => player.IsInvisible && !Profile.SeesInvisible || player.HidesFromUndead && IsUndead && !Profile.SeesHiddenFromUndead || player.HidesFromAnimals && IsAnimal;
     public bool IsEnraged => EnrageRemaining > 0f;
 
     internal float EnrageRemaining, EnrageWait, SummonWait, NextLook, ClassAttackWait, RegenWait;
@@ -392,7 +392,7 @@ public sealed partial class CombatEngine
             if (_player.IsHelpless) { StopAutoAttack(); InterruptCast("Your spell is interrupted."); }
         }
         if (damage <= 0) return;
-        DamagePlayerSide(mob, damage);
+        DamagePlayerSide(mob, damage, magic: true);
         // A lifetap gives the caster what it takes.
         if (spell.IsLifetap && mob.IsAlive) HealMob(mob, damage);
     }
@@ -637,6 +637,7 @@ public sealed partial class CombatEngine
     private bool IsMagicalIn(EquipSlot hand)
     {
         ItemDef? weapon = _player.GetEquippedItem(hand);
+        if (_player.HasMagicHands) return true;
         if (weapon is { IsWeapon: true } && (weapon.IsMagic || weapon.WeaponSkill != "Hand to Hand")) return weapon.IsMagic;
         if (_player.Class is ClassId.Monk or ClassId.Beastlord && _player.Level >= 30) return true;
         return _player.Class is ClassId.Monk or ClassId.Beastlord or ClassId.Bard && _player.GetEquippedItem(EquipSlot.Hands)?.IsMagic == true;

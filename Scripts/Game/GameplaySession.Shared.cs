@@ -400,6 +400,7 @@ public partial class GameplaySession : IFarFights
     void IFarFights.Forget(CombatMob mob) => Tell(Msg.Forget, mob);
     void IFarFights.Enchant(CombatMob mob, ActiveEffect effect, bool own) => Tell(Msg.Enchant, mob, w => { w.Write(own); SharedZone.WriteEffect(w, effect); });
     void IFarFights.Dispel(CombatMob mob, ActiveEffect effect) => Tell(Msg.Dispel, mob, w => w.Write(effect.Id));
+    void IFarFights.Banish(CombatMob mob) => Tell(Msg.Banish, mob);
     void IFarFights.Heal(CombatMob mob, int amount) => Tell(Msg.Heal, mob, w => w.Write(amount));
 
     private void ReportSwing(CombatMob mob) { if (mob.IsRemote) Tell(Msg.Swing, mob); }

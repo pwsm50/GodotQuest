@@ -24,6 +24,7 @@ internal interface IFarFights
     void Enchant(CombatMob mob, ActiveEffect effect, bool own);
     void Dispel(CombatMob mob, ActiveEffect effect);
     void Heal(CombatMob mob, int amount);
+    void Banish(CombatMob mob);
 }
 
 /// <summary>The way to another player who gets help. Their own game works out what it does.</summary>
@@ -76,6 +77,8 @@ public sealed partial class CombatEngine
         shown = Math.Min(mob.Hp, shown);
         mob.PlayerDamage += shown;
         mob.Threat[this] = mob.Threat.GetValueOrDefault(this) + shown;
+        // The server knows of the damage, but not how much the creature minds it.
+        if (_player.HatePct != 0) Far?.Anger(mob, Minded(shown) - shown);
         CombatText?.Invoke(mob, kind, -shown);
         DamageDealt?.Invoke(mob, shown);
     }

@@ -74,7 +74,6 @@ Do not "fix" these.
 | **Reagents.** Spells do not use up their components. | missing | S | Classic | Reagents on merchants |
 | **16 early spells left out.** Bind Sight, Summon Corpse, Shrink and the like. See [class spells](reference/class-spells.md#not-in-the-game). | missing | M | Classic | None |
 | **Later spells left out.** Call of the Hero, Divine Intervention, Banishment, cures for curses, changes of anger, focus effects and others. Familiars give their effects without the creature. | missing | M | Kunark on | None |
-| **Spells without an effect.** See invisible, night vision and magic absorption. | missing | M | Classic | Darkness |
 | **Buff limit.** Any number can be active. EverQuest allowed 15. | missing | S | Classic | Paul's taste |
 | **Specialization** of casting skills. | missing | S | Classic | Skill training |
 | **Group travel spells** take real players along, but not test players. | partial | S | Classic | None |

@@ -151,7 +151,7 @@ internal sealed class SharedZone : IZoneEar
                 engine.Struck(mob, Math.Clamp(r.ReadInt32(), 0, 1_000_000), r.ReadBoolean());
                 _striking = false;
                 break;
-            case Msg.Anger: engine.Anger(mob, Math.Clamp(r.ReadFinite(), 0, 100_000)); break;
+            case Msg.Anger: engine.Anger(mob, Math.Clamp(r.ReadFinite(), -100_000, 100_000)); break;
             case Msg.Taunt: engine.Taunted(mob); break;
             case Msg.Forget: engine.Forget(mob); break;
             case Msg.Enchant:
@@ -161,6 +161,7 @@ internal sealed class SharedZone : IZoneEar
                 break;
             case Msg.Dispel: CombatEngine.Dispelled(mob, r.ReadShort(200)); break;
             case Msg.Heal: CombatEngine.Healed(mob, r.ReadInt32()); break;
+            case Msg.Banish: engine.Banish(mob); break;
             case Msg.Swing:
                 if (holds) All(Msg.Acted, w => { w.Write(number); w.Write((byte)AvatarAnimState.Attack); }, but: id);
                 break;

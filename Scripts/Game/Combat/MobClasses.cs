@@ -35,7 +35,7 @@ public readonly record struct MobSpellEffect(int Kind, int Base, int Max, int Fo
 
     public int Value(int level, Random rng)
     {
-        if (HasLevelLimit || Formula is 0 or 100) return Base;
+        if (HasLevelLimit || Formula is 0 or 100 or SpellEffects.Growing) return Base;
         // Slows start at a high percentage of normal speed and shrink with level.
         bool down = Max != 0 && Max < Base;
         int start = Math.Abs(Base);

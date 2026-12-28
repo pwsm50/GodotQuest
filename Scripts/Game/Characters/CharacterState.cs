@@ -68,6 +68,31 @@ public sealed class ActiveEffect
     public bool IsInvulnerable { get; set; }
     public bool IsLevitating { get; set; }
     public bool SeesInvisible { get; set; }
+    /// <summary>Animals do not notice the character.</summary>
+    public bool HidesFromAnimals { get; set; }
+    /// <summary>Night vision.</summary>
+    public bool SeesInDark { get; set; }
+    /// <summary>Damage from spells this still soaks up before it breaks.</summary>
+    public int SpellRune { get; set; }
+    public int CurseCounters { get; set; }
+    /// <summary>Extra damage of arrows, in percent.</summary>
+    public int ArcheryPct { get; set; }
+    /// <summary>Extra casting skill against fizzles.</summary>
+    public int CastingSkill { get; set; }
+    /// <summary>How much more creatures mind what the character does, in percent.</summary>
+    public int HatePct { get; set; }
+    /// <summary>Tenths that songs without an instrument gain.</summary>
+    public int SingingSkill { get; set; }
+    /// <summary>Every weapon counts as magic.</summary>
+    public bool HasMagicHands { get; set; }
+    /// <summary>Damage the creature does to itself with every hit.</summary>
+    public int RecoilDamage { get; set; }
+    /// <summary>What each tick adds to the damage of the next.</summary>
+    public int HpPerTickGrowth { get; set; }
+    /// <summary>The spell whose limits and percentages help the character's other spells, or 0.</summary>
+    public int FocusSpell { get; set; }
+    /// <summary>What brings the character back from the edge of death: 1 for a little health, 2 for a lot.</summary>
+    public int DeathSave { get; set; }
     public bool BreathesWater { get; set; }
     /// <summary>The character needs no food or drink.</summary>
     public bool IsNourished { get; set; }
@@ -127,6 +152,19 @@ public sealed class ActiveEffect
         IsInvulnerable = IsInvulnerable,
         IsLevitating = IsLevitating,
         SeesInvisible = SeesInvisible,
+        HidesFromAnimals = HidesFromAnimals,
+        SeesInDark = SeesInDark,
+        SpellRune = SpellRune,
+        CurseCounters = CurseCounters,
+        ArcheryPct = ArcheryPct,
+        CastingSkill = CastingSkill,
+        HatePct = HatePct,
+        SingingSkill = SingingSkill,
+        HasMagicHands = HasMagicHands,
+        RecoilDamage = RecoilDamage,
+        HpPerTickGrowth = HpPerTickGrowth,
+        FocusSpell = FocusSpell,
+        DeathSave = DeathSave,
         BreathesWater = BreathesWater,
         IsNourished = IsNourished,
         IllusionRace = IllusionRace,
@@ -317,6 +355,14 @@ public sealed class CharacterState
     public bool IsInvulnerable => _effects.Any(e => e.IsInvulnerable);
     public bool IsLevitating => _effects.Any(e => e.IsLevitating);
     public bool SeesInvisible => _effects.Any(e => e.SeesInvisible);
+    public bool HidesFromAnimals => _effects.Any(e => e.HidesFromAnimals);
+    public bool SeesInDark => _effects.Any(e => e.SeesInDark);
+    /// <summary>Extra damage of arrows from spells, in percent.</summary>
+    public int ArcheryPct => _effects.Sum(e => e.ArcheryPct);
+    public int CastingSkillBonus => _effects.Sum(e => e.CastingSkill);
+    public int HatePct => _effects.Sum(e => e.HatePct);
+    public int SingingSkill => _effects.Sum(e => e.SingingSkill);
+    public bool HasMagicHands => _effects.Any(e => e.HasMagicHands);
     public int IllusionRace => _effects.LastOrDefault(e => e.IllusionRace != 0)?.IllusionRace ?? 0;
     public int ZoomPercent => _effects.Select(e => e.ZoomPercent).DefaultIfEmpty().Max();
     /// <summary>Held by an effect that leaves no control over the character.</summary>
