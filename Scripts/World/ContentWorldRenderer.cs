@@ -474,7 +474,6 @@ public partial class ContentWorldRenderer : Node3D
         var from = actor.AnimState;
         actor.AnimState = state;
         actor.AnimSpeedScale = speedScale;
-        bool looping = NearMobTemplate.IsLoopingState(state);
         foreach (ActorPlayer ap in actor.AnimPlayers)
         {
             float rate=speedScale;
@@ -495,7 +494,8 @@ public partial class ContentWorldRenderer : Node3D
                 else if (!ap.Clips.TryGetValue(AvatarAnimState.Idle, out clip)) continue;
             }
             if (clip == null) continue;
-            bool clipLooping = state != AvatarAnimState.Idle && ap.Clips.TryGetValue(state, out string? exact) && exact == clip ? looping : true;
+            bool clipLooping = state == AvatarAnimState.Idle || clip != ap.Clips.GetValueOrDefault(state) || clip == ap.Clips.GetValueOrDefault(AvatarAnimState.Idle)
+                || NearMobTemplate.Repeats(ap.Player, clip, state);
             NearMobTemplate.ConfigureClip(ap.Player, clip, loop: clipLooping);
             ap.Player.SpeedScale = rate;
             if (ap.CurrentClip == clip) continue;
@@ -711,7 +711,7 @@ public partial class ContentWorldRenderer : Node3D
                 // One frame without movement is not a stop. Changing back and forth would cut the fades short.
                 bool still = want is AvatarAnimState.Idle or AvatarAnimState.SwimIdle;
                 a.Still = still ? a.Still + delta : 0f;
-                if (still && a.Still < .08f && (a.AnimState is AvatarAnimState.Walk or AvatarAnimState.Run or AvatarAnimState.Swim)) continue;
+                if (still && a.Still < .08f && (a.AnimState is AvatarAnimState.Walk or AvatarAnimState.Run or AvatarAnimState.Swim or AvatarAnimState.CrouchWalk)) continue;
                 // Someone in the air or on a ladder does not run there.
                 if (npc.Bearing is { } pose && (want == AvatarAnimState.Idle || want != AvatarAnimState.Ride && pose is AvatarAnimState.Jump or AvatarAnimState.Fall or AvatarAnimState.Climb))
                 {
@@ -719,10 +719,16 @@ public partial class ContentWorldRenderer : Node3D
                     foreach (var ap in a.AnimPlayers) ShotClip(ap, pose);
                     want = pose;
                 }
-                bool lies = want == AvatarAnimState.Death && !known && a.AnimState != want;
+                else if (npc.Bearing == AvatarAnimState.Crouch && want is AvatarAnimState.Walk or AvatarAnimState.Run)
+                {
+                    foreach (var ap in a.AnimPlayers) ShotClip(ap, AvatarAnimState.CrouchWalk);
+                    if (a.AnimPlayers.Any(ap => ap.Clips.ContainsKey(AvatarAnimState.CrouchWalk)))
+                        (want, scale) = (AvatarAnimState.CrouchWalk, PlayerController.CrouchRate(speed) * Mathf.Clamp(AnimationSpeedMultiplier, 0.25f, 3f));
+                }
+                bool settled = want is AvatarAnimState.Death or AvatarAnimState.Sit or AvatarAnimState.Crouch or AvatarAnimState.Kneel && !known && a.AnimState != want;
                 SetActorState(a, want, scale);
-                // Whoever lies there already has not just fallen.
-                if (lies) foreach (var ap in a.AnimPlayers) if (ap.CurrentClip is { } fall && ap.Player.GetAnimation(fall) is { } clip) ap.Player.Seek(clip.Length, true);
+                // Whoever lies or sits there already has not just gone down.
+                if (settled) foreach (var ap in a.AnimPlayers) if (ap.CurrentClip is { } fall && ap.Player.GetAnimation(fall) is { LoopMode: Godot.Animation.LoopModeEnum.None } clip) ap.Player.Seek(clip.Length, true);
                 if (a.Shot != null) a.Shot.FullBody = want == AvatarAnimState.Idle && a.Mount == null;
             }
         }

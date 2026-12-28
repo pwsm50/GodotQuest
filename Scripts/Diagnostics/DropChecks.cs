@@ -87,8 +87,7 @@ internal static class DropChecks
         sheet.Close();
         Check(sheet.CarriedId == bound.Id, "also when the window closes");
         sheet.Open();
-        click(sheet.CellForTest(2), MouseButton.Left);
-        click(sheet.CellForTest(1), MouseButton.Left);
+        foreach (int cell in new[] { 3, 2, 1, 3, 2 }) click(sheet.CellForTest(cell), MouseButton.Left);
         Check(root.Slots[1]?.Slots[0]?.Count == 3 && root.Slots[2]?.Id == bound.Id && !sheet.IsCarrying && pack.Lifted == null && pack.AllIds().Count() == 5, "and back");
 
         // Full bags.
