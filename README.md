@@ -245,7 +245,7 @@ Clicking empty ground keeps your target. Auto-attack stays armed while an enemy 
 
 The player frame shows name, HP, mana and stamina. Right-click it to toggle the portrait, background and border independently. Drag its background to move it or a corner to resize it. The red combat indicator remains visible even if you hide the normal border.
 
-The target and target-of-target frames use the same design. NPCs and pets show HP. When an enemy is fighting you, its target frame shows your resources. Click an enemy in Extended Targets to select it. The list follows live aggro, including enemies currently fighting your pet.
+The target and target-of-target frames use the same design. NPCs and pets show HP. The target frame shows the level of the target in its con color, against your own level. When an enemy is fighting you, its target frame shows your resources. Click an enemy in Extended Targets to select it. The list follows live aggro, including enemies currently fighting your pet.
 
 Right-click Buffs or Debuffs to switch that panel between icons with timers and named rows. Hover an icon for details. Right-click the main target frame to place its small effects above or below the frame. These icons always show timers without names. Each panel can be moved and resized independently.
 

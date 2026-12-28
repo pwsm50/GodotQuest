@@ -92,7 +92,7 @@ public partial class GameplaySession
         Vector3 at = At(npc);
         if (p.Ride == null)
         {
-            if (!p.CutOff || p.NoLift > 0f || p.Falling || npc.Swimming || npc.Def.IsAquatic || _world.Paths == null || ZonePaths.IsOff || Lifts.Count == 0) return false;
+            if (!p.CutOff || p.NoLift > 0f || p.Falling || npc.Def.IsAquatic || _world.Paths == null || ZonePaths.IsOff || Lifts.Count == 0) return false;
             p.Ride = FindRide(at, goal);
             if (p.Ride != null && followTrail && WentAnotherWay(at, p.Ride.Lift)) p.Ride = null;
             if (p.Ride == null) { p.NoLift = 2f; return false; }
@@ -127,6 +127,8 @@ public partial class GameplaySession
                 return true;
             }
             ride.Aboard = true;
+            // The lower end can be under water, as in the Acrylia Caverns.
+            npc.Swimming = false;
             p.Forget();
         }
 

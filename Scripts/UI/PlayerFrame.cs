@@ -8,10 +8,11 @@ namespace CampCheck.UI;
 internal partial class PlayerFrame : PanelContainer
 {
     private static string FileName => CampCheck.Game.UserFolder.File("player-frame.cfg");
-    private const int BarHeight = 18, BarStep = 21, FirstBar = 40, PortraitSize = 92;
+    private const int BarHeight = 18, BarStep = 21, FirstBar = 40, PortraitSize = 92, LevelSize = 20;
+    private float _rowWidth = 420;
     private readonly Control _body, _dismiss;
     private readonly Panel _menu;
-    private readonly Label _name;
+    private readonly Label _name, _level;
     private readonly ProgressBar[] _bars = new ProgressBar[3];
     private readonly Label[] _values = new Label[3];
     private readonly StyleBoxFlat _skin = Style("101219ed", "78613b", 16);
@@ -27,11 +28,17 @@ internal partial class PlayerFrame : PanelContainer
     /// <summary>A long name with a long zone behind it is written smaller, not cut off.</summary>
     private void FitName()
     {
+        float level = _level.Text=="" ? 0 : _level.GetThemeFont("font").GetStringSize(_level.Text, fontSize: LevelSize).X + 4;
+        _level.Size = new(level,34);
+        _level.Position = new(_name.Position.X + _rowWidth - level,3);
+        _name.Size = new(_rowWidth - (level>0 ? level + 10 : 0),34);
         float wide = _name.GetThemeFont("font").GetStringSize(_name.Text, fontSize: 26).X;
         _name.AddThemeFontSizeOverride("font_size", wide <= _name.Size.X ? 26 : Math.Max(14, (int)(26 * _name.Size.X / wide)));
     }
 
     public string DisplayName => _name.Text;
+    internal string LevelText => _level.Text;
+    internal Color LevelColor => _level.GetThemeColor("font_color");
 
     // Group members share the window's background, and their effects always have a row of their own.
     internal const int EffectRoom = 35;
@@ -82,6 +89,7 @@ internal partial class PlayerFrame : PanelContainer
         _body = new Control { MouseFilter = MouseFilterEnum.Ignore };
         AddChild(_body);
         _name = Txt(_body, "", 18, 3, 420, 34, 26, Gold, true);
+        _level = Txt(_body, "", 438, 3, 0, 34, LevelSize, White, align:Right, bold:true);
         string[] titles = ["HP", "Mana", "Stamina"];
         string[] fills = ["b84544", "427ebf", "b88b3c"];
         for (int i = 0; i < titles.Length; i++)
@@ -251,7 +259,7 @@ internal partial class PlayerFrame : PanelContainer
         if (!Mathf.IsEqualApprox(Size.Y,height)) Size=new(Size.X,height);
         float width = Math.Max(120, Size.X-x-18);
         _name.Position = new(x,3);
-        _name.Size = new(width,34);
+        _rowWidth = width;
         FitName();
         for (int i=0; i<3; ++i)
         {
@@ -315,7 +323,7 @@ internal partial class PlayerFrame : PanelContainer
     }
 
     public void ShowUnit(string title,int hp,int max, NearMobTemplate? model=null,
-        IReadOnlyList<ActiveEffect>? effects=null,CharacterState? player=null,string? assets=null)
+        IReadOnlyList<ActiveEffect>? effects=null,CharacterState? player=null,string? assets=null,int level=0,Color? levelColor=null)
     {
         int rows=player!=null ? 3 : max>0 ? 1 : 0;
         Visible = rows > 0;
@@ -331,7 +339,9 @@ internal partial class PlayerFrame : PanelContainer
         }
         if (player!=null) Refresh();
         else if (rows>0) SetBar(0,hp,max);
-        if(_name.Text!=title) { _name.Text=title; FitName(); }
+        string rank=level>0 ? $"Level {level}" : "";
+        if(_name.Text!=title || _level.Text!=rank) { _name.Text=title; _level.Text=rank; FitName(); }
+        if(level>0 && LevelColor!=(levelColor??Colors.White)) _level.AddThemeColorOverride("font_color",levelColor??Colors.White);
         _effects?.Sync(effects??Array.Empty<ActiveEffect>());
         PlaceEffects();
     }

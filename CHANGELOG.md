@@ -4,6 +4,22 @@
 
 - When a player's game stood still for a moment on a server, for example while a zone loaded, the server took the connection for a slow one. For a while it then sent that player no movement of creatures or other players. It no longer does.
 
+## Unreleased — Chat windows with ready filters
+
+- The + on a chat window offers Combat, Talk, Group and raid, Loot and quests, System or an empty window. The new one opens in a free spot and takes those lines out of the window you clicked. Closing it gives them back.
+- `/newchat Combat` does the same, with any of these names.
+
+## Unreleased — Creatures on every lift
+
+- Creatures now take the lifts of Paineel, the Acrylia Caverns, Echo Caverns and the Plane of Knowledge too, after you or on their way home.
+- One of Kelethin's three lifts left them standing below. That is fixed.
+- When you leave upward with a spell, creatures no longer walk up through the air after you.
+
+## Unreleased — Level in the target window
+
+- The target window shows the level of your target, in the color of how hard it is for you: green, light blue, blue, white, yellow or red.
+- On a server, a creature whose level a quest changes now has the new level in every player's game.
+
 ## Unreleased — Aviaks run again
 
 - Aviaks no longer jump on the spot, arms in the air, while they move slowly. Their model has no walk, so they now run slower.

@@ -67,7 +67,6 @@ Nothing left to build. [Ladders](reference/ladders.md), ships, falls, drowning a
 
 | Gap | State | Size | From | Depends on |
 | --- | --- | --- | --- | --- |
-| **Lifts for creatures.** They ride those of Kelethin and Mistmoore. Paineel, the Acrylia Caverns, Echo Caverns and the Plane of Knowledge have to be measured with their real files, see [doors](reference/doors.md). | partial | S | Classic | Paul's PC |
 | **Eleven zone line volumes** lead nowhere. | partial | S | Classic | A source |
 | **First look on screen** at the zones, raids, mob abilities and quests. They were checked mostly without a display. | partial | L | Classic | Paul's PC |
 
