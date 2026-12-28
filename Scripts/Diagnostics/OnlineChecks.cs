@@ -786,6 +786,8 @@ internal static class OnlineChecks
             GD.Print($"ONLINE {failures} failures");
             // First, so that nothing below can leave it running.
             if (server is { HasExited: false }) server.Kill();
+            // Its log stays open until it is really gone.
+            server?.WaitForExit(5000);
             friend?.Close();
             app.StopSaving();
             CharacterSave.TestFolder = null;
