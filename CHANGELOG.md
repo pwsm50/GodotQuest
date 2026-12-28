@@ -6,6 +6,10 @@
 - Click a slot to pick a song from the spell book, or drag one there from the book or a hotbar. Drag a song to another slot to change the order. Right-click removes it.
 - Play and Stop are beside the slots. A song sung by hand that is in no slot stands next to them until it fades.
 
+## Unreleased — Empty equipment slots
+
+- Empty slots in the character window show EverQuest's own carved stone pictures, also when looking at what another player wears. The next start copies them from the older EverQuest client. Without that client the drawn symbols stay.
+
 ## Unreleased — Fewer hints
 
 - Character select no longer explains dragging and scrolling under Enter World.

@@ -113,7 +113,7 @@ internal sealed class EqSetup(string assets)
             var index = EqAssetsIndex.Load(assets);
             if (index.Zones.Count == 0) return Failed("There are no zones in that folder.");
             Progress?.Invoke("Copying icons and pictures", .98);
-            foreach (string what in new[] { "--icons", "--loading-art", "--class-art", "--fur-armor", "--spell-art" })
+            foreach (string what in new[] { "--icons", "--loading-art", "--class-art", "--slot-art", "--fur-armor", "--spell-art" })
                 foreach (string folder in folders)
                     if (await EqTools.RunAsync(EqTools.Converter(what, "--eq", folder, "--assets", assets), Note) == 0) break;
             // run.ps1 repairs the held items of older extractions. These are right already.

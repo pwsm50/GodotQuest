@@ -36,7 +36,7 @@ internal sealed partial class InspectWindow : CanvasLayer
         {
             int x = 24 + i % Columns * Pitch, y = 128 + i / Columns * 160;
             _slotNames[i] = Txt(p, ItemDatabase.SlotDisplayName(slot), x, y + 122, Pitch - 4, 28, 17, Muted, align: Center);
-            return sheet.MakeView(p, x, y, 120, () => _worn, i);
+            return sheet.MakeView(p, x, y, 120, () => _worn, i, slot);
         }).ToArray();
         Hide();
     }
