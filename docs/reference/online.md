@@ -12,6 +12,7 @@ Everyone sees the [pets](pets.md) of all players walk and fight.
 
 - A creature attacks whoever it hates most, and everyone sees whom it hits.
 - Everyone who hurt it shares the experience. The loot goes to whoever did the most damage. If they leave it lying for 3 minutes while somebody else is in the zone, it becomes free for all: everyone finds it in the loot window (`/loot` or a right-click on the corpse), and the first to take something gets the whole corpse. The 3 minutes are an estimate.
+- A creature's area spell reaches everyone who stands there. The game of the player it fights tells the others where the spell went off (`AreaCast`), and each game decides for its own player, test players and pets whether they are hit and whether they resist.
 - Whether a creature attacks on sight depends on each player's own level and faction.
 - Quests run on the server. Whoever talks or trades gets the answer window, the reward and the faction changes, and others nearby hear the talk. Creatures that a quest calls are there for everyone.
 - Something lying on the ground is there once. The first to reach for it gets it. This also goes for what players [drop](ground-items.md).
@@ -156,4 +157,4 @@ A player's computer keeps `online.json` (addresses, account names and certificat
 
 ## Checks
 
-`CAMP_CHECK_ONLINE_ONLY=1` with `--self-test` starts a server of its own and plays through all of the above with a second player, in temporary folders. `CAMP_CHECK_ONLINE_PICTURES=1` also saves pictures. `guilds`, `duels`, `social`, `killing`, `pets`, `boats` (waits for a real sailing, up to 20 minutes), `rowing` (two players and a small boat), `bots`, `bazaar` ([stalls](bazaar.md)), `epics` ([weapons](epic-weapons.md)), `spells` or `delete` instead of `1` runs only that part, and several may run at the same time.
+`CAMP_CHECK_ONLINE_ONLY=1` with `--self-test` starts a server of its own and plays through all of the above with a second player, in temporary folders. `CAMP_CHECK_ONLINE_PICTURES=1` also saves pictures. `guilds`, `duels`, `social`, `killing`, `pets`, `boats` (waits for a real sailing, up to 20 minutes), `rowing` (two players and a small boat), `bots`, `bazaar` ([stalls](bazaar.md)), `epics` ([weapons](epic-weapons.md)), `spells`, `banish` (Nagafen, needs his lair) or `delete` instead of `1` runs only that part, and several may run at the same time.

@@ -149,7 +149,7 @@ public partial class GameplaySession
         if (magic.Destination is { } place) { Travel(place); return; }
         var npc = _tracks.GetValueOrDefault(number)?.Npc;
         var caster = npc != null ? _combatMobs.GetValueOrDefault(npc.Id) : null;
-        Combat.MobCastNow(caster ?? new CombatMob { Id = -1, Name = name, Level = level, X = Combat.PlayerX, Y = Combat.PlayerY, Z = Combat.PlayerZ, IsNpc = true, IsAttackable = false }, magic);
+        Combat.MobCastNow(caster ?? new CombatMob { Id = -1, Name = name, Level = level, X = Combat.PlayerX, Y = Combat.PlayerY, Z = Combat.PlayerZ, IsNpc = true, IsAttackable = false }, magic, alone: true);
     }
 
     private void EndTalk(bool taken)

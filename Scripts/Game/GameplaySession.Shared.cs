@@ -126,7 +126,7 @@ public partial class GameplaySession
                 if (mob is { IsAlive: true }) ShowStrike(npc, mob, r.ReadUInt16(), r.ReadInt32());
                 break;
             case Msg.Cast:
-                if (npc.IsAlive && mob != null) ShowCast(npc, mob, r.ReadInt32(), (CastPhase)r.ReadByte());
+                if (npc.IsAlive && mob != null) ShowCast(npc, mob, r.ReadInt32(), (CastPhase)r.ReadByte(), AreaCast.Read(r));
                 break;
             case Msg.Died:
                 var (sharers, credited, loot) = (r.ReadByte(), r.ReadBoolean(), r.ReadBoolean());
@@ -312,8 +312,9 @@ public partial class GameplaySession
         Say(ChatKind.Combat, $"{peer.Look.Name} hits {npc.Name} for {amount}.");
     }
 
-    private void ShowCast(SpawnedNpc npc, CombatMob mob, int number, CastPhase phase)
+    private void ShowCast(SpawnedNpc npc, CombatMob mob, int number, CastPhase phase, AreaCast? area)
     {
+        if (area is { } strikes && phase == CastPhase.Done && MobClassDatabase.Spell(number) is { } blast) Combat.Overwhelm(mob, blast, (strikes.X, strikes.Y, strikes.Z), strikes.ResistAdjust);
         // It has turned to the own player since.
         if (mob.Aggroed && mob.Holder == null || MobClassDatabase.Spell(number) is not { } spell) return;
         mob.Casting = phase == CastPhase.Begun && spell.CastSeconds > 0f ? spell : null;
@@ -452,6 +453,6 @@ public partial class GameplaySession
     private void ReportCast(CombatEngine engine, CombatMob mob, MobSpell spell, CastPhase phase)
     {
         if (IsServer) { if (Content.FindNpc(mob.DefId) is { } npc) Ear?.Cast(npc, spell.Id, phase); }
-        else if (mob.IsRemote) Tell(Msg.CastPhase, mob, w => { w.Write(spell.Id); w.Write((byte)phase); }, BotIdOf(engine));
+        else if (mob.IsRemote) Tell(Msg.CastPhase, mob, w => { w.Write(spell.Id); w.Write((byte)phase); AreaCast.Write(w, phase == CastPhase.Done && mob.CastSpot is { } at ? new(at.X, at.Y, at.Z, mob.CastResistAdjust) : null); }, BotIdOf(engine));
     }
 }

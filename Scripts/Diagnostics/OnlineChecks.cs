@@ -400,6 +400,11 @@ internal static class OnlineChecks
                 await OnlineRestChecks.Run(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until);
                 return failures == 0;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "banish")
+            {
+                await OnlineBanishChecks.Run(app, friend, form with { Account = "third" }, Tell, Check, Until);
+                return failures == 0;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "holds")
             {
                 await OnlineHoldChecks.Run(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until);

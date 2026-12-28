@@ -105,6 +105,12 @@ internal abstract class QuestWorld
     // ---- the player
     /// <summary>Everybody in the zone, where a server has several.</summary>
     public virtual IReadOnlyList<int> Players => [];
+    /// <summary>Several players share this world, and <see cref="Players"/> names them.</summary>
+    public virtual bool IsShared => false;
+    /// <summary>The player whom the script has to do with right now, or 0 in a private world.</summary>
+    public virtual int Who => 0;
+    /// <summary>The players a creature is angry at. In a private world that is player 0.</summary>
+    public virtual IEnumerable<int> AngryAt(SpawnedNpc npc) => Fighting(npc) && FoeOf(npc) == null ? [0] : [];
     /// <summary>Asks or does something for one of them, whomever the script is busy with.</summary>
     public virtual T As<T>(int player, Func<T> act) => act();
     /// <summary>A number that a character keeps.</summary>

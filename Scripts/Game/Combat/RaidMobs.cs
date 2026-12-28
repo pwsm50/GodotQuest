@@ -12,6 +12,8 @@ public sealed record RaidRules(int TypeId, string Name)
     public int Hp { get; init; }
     /// <summary>How far away the boss notices the player.</summary>
     public float AggroMeters { get; init; }
+    /// <summary>Sends away everyone above level 52, which its script does.</summary>
+    public bool PicksFights { get; init; }
     public bool AttacksOnSight { get; init; } = true;
     /// <summary>Seconds between death touches, or 0 for a boss without one.</summary>
     public float DeathTouchSeconds { get; init; }
@@ -42,8 +44,8 @@ public static class RaidMobs
 
     private static readonly Dictionary<int, RaidRules> ByType = new[]
     {
-        new RaidRules(32040, "Lord Nagafen") { AggroMeters = 60f },
-        new RaidRules(73057, "Lady Vox") { AggroMeters = 60f },
+        new RaidRules(32040, "Lord Nagafen") { AggroMeters = 60f, PicksFights = true },
+        new RaidRules(73057, "Lady Vox") { AggroMeters = 60f, PicksFights = true },
         new RaidRules(64001, "Phinigel Autropos") { AggroMeters = 30f, Level = 50, Hp = 9550 },
         new RaidRules(39138, "Master Yael") { AggroMeters = 46f, DeathTouchSeconds = 45f },
         new RaidRules(CazicThule, "Cazic Thule")

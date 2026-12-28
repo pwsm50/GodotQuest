@@ -54,7 +54,11 @@ internal static class QuestChecks
         public override int Tongue => Talks;
         public override int Companions => Friends;
         public override EqPlace PlayerPlace => Stands;
-        public override void Move(int zone, EqPlace to) => (Went, Stands) = (zone, to);
+        public override void Move(int zone, EqPlace to)
+        {
+            (Went, Stands) = (zone, IsShared ? Stands : to);
+            Sent.Add(_who);
+        }
         public override void Announce(string text) => Said.Add(text);
         public override void UseDoor(int door, bool open) { if (open) Opened.Add(door); }
         public override void Strip(SpawnedNpc npc) => Bare.Add(npc);
@@ -67,13 +71,27 @@ internal static class QuestChecks
         public override IEnumerable<SpawnedNpc> Living => _living.Where(n => n.IsAlive);
         public override double Now => Time;
         public override string PlayerName => "Tester";
-        public override int Level => Grown;
+        public override int Level => Party.GetValueOrDefault(_who, Grown);
         public override int Race => 1;
         public override int Class => Calling;
         internal int Calling = 1;
         public override int Deity => 140;
         public override int Gender => 0;
         public override QuestMemory Memory { get; }
+        /// <summary>Several players, as on a server: their levels, and who the script moved away.</summary>
+        internal readonly Dictionary<int, int> Party = new();
+        internal readonly List<int> Sent = [];
+        private int _who;
+        public override bool IsShared => Party.Count > 0;
+        public override IReadOnlyList<int> Players => [.. Party.Keys];
+        public override int Who => _who;
+        public override IEnumerable<int> AngryAt(SpawnedNpc npc) => IsShared && Fighting(npc) ? Party.Keys : base.AngryAt(npc);
+        public override T As<T>(int player, Func<T> act)
+        {
+            (int before, _who) = (_who, player);
+            try { return act(); }
+            finally { _who = before; }
+        }
         public override EqPlace PlaceOf(SpawnedNpc npc) => _places.GetValueOrDefault(npc);
         public override EqPlace HomeOf(SpawnedNpc npc) => PlaceOf(npc);
         public override int StandingWith(SpawnedNpc npc) => Points;
@@ -190,14 +208,51 @@ internal static class QuestChecks
             engine.Say(dragon, "Hail");
             Check(deaf && stage.Said.Any(s => s.Contains("Mortal")), "Zenoux should answer only in Elder Dragon: " + string.Join(" | ", stage.Said));
         }
-        (Stage, QuestEngine, SpawnedNpc) Meet(string zone, string name)
+        (Stage, QuestEngine, SpawnedNpc) Meet(string zone, string name, EqPlace at = default)
         {
             var stage = new Stage(zone);
             var engine = new QuestEngine(stage);
             engine.Complained += errors.Add;
             var type = stage.Scripted!.Types.Values.First(t => t.Name == name);
-            return (stage, engine, stage.Spawn(type.Id, 0, default)!);
+            return (stage, engine, stage.Spawn(type.Id, 0, at)!);
         }
+
+        // Nagafen and Vox fight nobody above level 52, from the patch of 22 June 2000 on, which came after Kunark.
+        int era = Expansions.Open;
+        try
+        {
+            foreach (var (zone, name, x, y, away) in new[] { ("soldungb", "Lord Nagafen", -870f, -1394f, 27), ("permafrost", "Lady Vox", -261f, 857f, 30) })
+            {
+                var home = new EqPlace(x, y, zone == "soldungb" ? 105 : 22, 0);
+                (Stage, QuestEngine, SpawnedNpc) Before(int open)
+                {
+                    Expansions.Set(open);
+                    var met = Meet(zone, name, home);
+                    met.Item2.Fire(met.Item3, "spawn");
+                    return met;
+                }
+                void Pass(QuestEngine engine, Stage stage) { for (int i = 0; i < 8; i++) { stage.Time += .3; engine.Tick(.3f); } }
+                foreach (var (level, open, sent) in new[] { (52, Expansions.Kunark, false), (53, Expansions.Kunark, true), (60, Expansions.Classic, false) })
+                {
+                    var (stage, engine, dragon) = Before(open);
+                    (stage.Grown, stage.Stands) = (level, home);
+                    Pass(engine, stage);
+                    Check(stage.Went == (sent ? away : 0) && stage.Said.Any(s => s.Contains("banish")) == sent, $"{name} and a visitor of level {level} with expansion {open}: sent to {stage.Went}");
+                }
+                // Three on a server. The third stays outside and fights from there.
+                var (shared, many, foe) = Before(Expansions.PlanesOfPower);
+                foreach (var (who, level) in new[] { (7, 50), (8, 60), (9, 65) }) shared.Party[who] = level;
+                shared.Stands = home;
+                Pass(many, shared);
+                Check(shared.Sent.Order().SequenceEqual([8, 9]), $"{name} sends away each who is too strong: " + string.Join(" ", shared.Sent));
+                shared.Sent.Clear();
+                shared.Stands = new EqPlace(9000, 9000, 0, 0);
+                shared.Foes.Add(foe);
+                Pass(many, shared);
+                Check(shared.Sent.Distinct().Order().SequenceEqual([8, 9]), $"{name} sends away those who fight from afar: " + string.Join(" ", shared.Sent));
+            }
+        }
+        finally { Expansions.Set(era); }
 
         // The Priest of Discord takes the tome, and gives a new one to whoever wants to go back.
         var (_, priestEngine, priest) = Meet("qeynos2", "Priest of Discord");

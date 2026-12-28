@@ -43,6 +43,8 @@ public sealed partial class CombatMob
     internal CombatMob? CastTarget;
     internal int CastMana;
     internal int CastResistAdjust;
+    /// <summary>The middle of the area spell that has just gone off, or null.</summary>
+    internal (float X, float Y, float Z)? CastSpot;
     internal int HitsWhileCasting;
 
     /// <summary>The creature that summoned this one. It gives no reward and leaves with its owner.</summary>
@@ -162,32 +164,58 @@ public sealed partial class CombatEngine
     }
 
     /// <summary>The spell takes hold at once, with no casting time, mana or interruption. Resists still count.</summary>
-    public void MobCastNow(CombatMob mob, MobSpell spell, CombatMob? target = null, int resistAdjust = 0)
+    /// <param name="alone">An area spell strikes nobody but its target.</param>
+    public void MobCastNow(CombatMob mob, MobSpell spell, CombatMob? target = null, int resistAdjust = 0, bool alone = false)
     {
         if (!mob.IsAlive) return;
         if (target == null && !spell.IsBeneficial && !spell.IsSelfOnly) Reveal(mob);
-        if (spell is { Waves: > 1, IsBeneficial: false }) LetMobRain(mob, spell, target, resistAdjust);
+        bool spreads = Spreads(spell, target) && !alone, onPet = PetGuards(mob) != null;
+        mob.CastResistAdjust = resistAdjust;
+        mob.CastSpot = spreads ? MiddleOf(mob, spell) : null;
+        // One creature's rain on another.
+        if (target != null && spell is { Waves: > 1, IsBeneficial: false })
+            LetRain(spell, (target.X, target.Y, target.Z), (x, y, z) => { if (mob.IsAlive && target.IsAlive && target.DistanceTo(x, y, z) <= spell.AreaMeters) LandMobSpell(mob, spell, target, resistAdjust); });
         bool landed = LandMobSpell(mob, spell, target, resistAdjust);
+        if (mob.CastSpot is { } spot) Overwhelm(mob, spell, spot, resistAdjust, this, onPet);
         MobCastFinished?.Invoke(mob, spell, target, landed);
     }
 
-    /// <summary>The later waves of a creature's rain. They fall where its target stood, so whoever leaves the spot escapes them.</summary>
-    private void LetMobRain(CombatMob mob, MobSpell spell, CombatMob? target, int resistAdjust)
+    /// <summary>Whether the spell, aimed at the player's side, also reaches whoever stands near.</summary>
+    private static bool Spreads(MobSpell spell, CombatMob? target)
+        => target == null && !spell.IsBeneficial && !spell.IsSelfOnly && spell.AreaMeters > 0f && (spell.IsAroundCaster || spell.TargetType == AreaAroundTarget);
+
+    /// <summary>The middle of an area spell: the creature itself, or the one it is after.</summary>
+    private (float X, float Y, float Z) MiddleOf(CombatMob mob, MobSpell spell)
+        => spell.IsAroundCaster ? (mob.X, mob.Y, mob.Z) : PetGuards(mob) is { Stands: true } pet ? (pet.X, pet.Y, pet.Z) : (_playerX, _playerY, _playerZ);
+
+    /// <summary>
+    /// An area spell strikes everybody this game plays: the player, their test players, and the pets of all of them. Other
+    /// players' games do the same for their own. The later waves of a rain fall on the same spot, so whoever leaves it escapes them.
+    /// </summary>
+    /// <param name="already">The one it was aimed at has had the first wave.</param>
+    internal void Overwhelm(CombatMob mob, MobSpell spell, (float X, float Y, float Z) at, int resistAdjust, CombatEngine? already = null, bool alreadyPet = false)
     {
-        PetState? aimedAtPet = target == null ? PetGuards(mob) : null;
-        var spot = target != null ? (target.X, target.Y, target.Z) : aimedAtPet != null ? (aimedAtPet.X, aimedAtPet.Y, aimedAtPet.Z) : (_playerX, _playerY, _playerZ);
-        LetRain(spell, spot, (x, y, z) =>
+        CombatEngine world = _world ?? this;
+        Strike(already, alreadyPet);
+        LetRain(spell, at, (_, _, _) => { if (mob.IsAlive) Strike(null, false); });
+
+        void Strike(CombatEngine? spared, bool sparedPet)
         {
-            if (!mob.IsAlive) return;
-            if (target != null)
+            foreach (CombatEngine one in (world.Everyone?.Invoke() ?? []).Append(world).Append(this).Distinct().Where(e => e.Aid == null && !e.Serves).ToList())
             {
-                if (target.IsAlive && target.DistanceTo(x, y, z) <= spell.AreaMeters) LandMobSpell(mob, spell, target, resistAdjust);
-                return;
+                PetState? pet = one._pet;
+                if ((one != spared || sparedPet) && one._player.IsAlive && !one._feigned && !one.Away && Reaches(one._playerX, one._playerY, one._playerZ))
+                {
+                    one.SplashFoe(mob, spell, resistAdjust);
+                    // Test players do not wait for the next blast, but join the fight.
+                    if (one._world != null && one.CanFight && mob.IsAttackable && !mob.Threat.ContainsKey(one)) one.Anger(mob, 0f);
+                }
+                if (pet is { IsAlive: true } && pet == one._pet && pet.Creature != mob && (one != spared || !sparedPet) && (pet.Stands ? Reaches(pet.X, pet.Y, pet.Z) : Reaches(one._playerX, one._playerY, one._playerZ))) one.LandMobSpellOnPet(mob, spell, pet, resistAdjust);
             }
-            bool Under(float px, float py, float pz) => (px - x) * (px - x) + (py - y) * (py - y) + (pz - z) * (pz - z) <= spell.AreaMeters * spell.AreaMeters;
-            if (aimedAtPet is { IsAlive: true } && aimedAtPet == _pet && Under(aimedAtPet.X, aimedAtPet.Y, aimedAtPet.Z)) LandMobSpellOnPet(mob, spell, aimedAtPet, resistAdjust);
-            if (_player.IsAlive && Under(_playerX, _playerY, _playerZ)) SplashFoe(mob, spell, resistAdjust);
-        });
+        }
+        bool Reaches(float x, float y, float z)
+            => (x - at.X) * (x - at.X) + (y - at.Y) * (y - at.Y) + (z - at.Z) * (z - at.Z) <= spell.AreaMeters * spell.AreaMeters
+               && (spell.IgnoresWalls || world.IsOpen?.Invoke(at, (x, y, z)) != false);
     }
 
     public void InterruptMobCast(CombatMob mob)
@@ -321,7 +349,7 @@ public sealed partial class CombatEngine
             if (target == null && DistanceToFoe(mob) > spell.ReachMeters + mob.BodyRadius) continue;
             if (target != null && target != mob && (spell.IsSelfOnly || target.DistanceTo(mob.X, mob.Y, mob.Z) > spell.ReachMeters + mob.BodyRadius)) continue;
             if (!Wants(mob, entry, target, always, bonus)) continue;
-            if (target == null && !spell.IsAroundCaster && !(sees ??= CanSeePlayer?.Invoke(mob) ?? true)) continue;
+            if (target == null && !spell.IsAroundCaster && !spell.IgnoresWalls && !(sees ??= CanSeePlayer?.Invoke(mob) ?? true)) continue;
             if (!MobBeginCast(mob, spell, target, entry.Mana, entry.ResistAdjust)) return false;
             mob.SpellReady[spell.Id] = _clock + spell.CastSeconds + entry.Recast switch
             {
@@ -386,15 +414,7 @@ public sealed partial class CombatEngine
             return true;
         }
 
-        if (PetGuards(mob) is { } pet)
-        {
-            bool landed = LandMobSpellOnPet(mob, spell, pet, resistAdjust);
-            // A blast around the creature does not stop at the pet.
-            if (spell.IsAroundCaster && !_feigned && _player.IsAlive && DistanceToPlayer(mob) <= spell.AreaMeters)
-                SplashFoe(mob, spell, resistAdjust);
-            return landed;
-        }
-        return LandOnFoe(mob, spell, resistAdjust);
+        return PetGuards(mob) is { } pet ? LandMobSpellOnPet(mob, spell, pet, resistAdjust) : LandOnFoe(mob, spell, resistAdjust);
     }
 
     /// <summary>An area spell catches the player, whether or not the pet has the creature's attention.</summary>
@@ -404,7 +424,7 @@ public sealed partial class CombatEngine
         bool before = mob.AggroPet;
         mob.AggroPet = false;
         LandOnFoe(mob, spell, resistAdjust);
-        mob.AggroPet = before && _pet != null;
+        mob.AggroPet = before && (_pet != null || !Holds(mob));
     }
 
     /// <summary>A creature's harmful spell reaches the player, who may still resist it.</summary>
@@ -767,7 +787,11 @@ public sealed partial class CombatEngine
 
     private bool IsImmuneToMelee(CombatMob mob, EquipSlot hand = EquipSlot.MainHand)
         => mob.Profile.Has(MobSpecial.MeleeImmune) || mob.IsShielded
-           || mob.Profile.Has(MobSpecial.MagicWeaponOnly) && !IsMagicalIn(hand);
+           || mob.Profile.Has(MobSpecial.MagicWeaponOnly) && !IsMagicalIn(hand)
+           || mob.Profile.Has(MobSpecial.BaneOnly) && !IsBaneOf(_player.GetEquippedItem(hand), mob);
+
+    /// <summary>Bosses such as Emperor Ssraeshza feel only a weapon made against their kind. Spells hurt them all the same.</summary>
+    private static bool IsBaneOf(ItemDef? weapon, CombatMob mob) => weapon is { Bane.Amount: > 0 } && IsBane(weapon, mob);
 
     /// <summary>Takes the parts a mob is immune to out of an effect. False when nothing is left.</summary>
     private bool TrimForImmunity(CombatMob mob, ActiveEffect effect, bool tells = true)

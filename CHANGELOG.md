@@ -8,6 +8,19 @@
 - F11, `/help` or Escape, Help opens a window with the first steps, all keys and all chat commands.
 - See [keys and views](docs/reference/controls.md#targets).
 
+## Unreleased — Creatures' area spells hit everyone
+
+- Blasts, roars and rains of creatures hit every player, test player and pet in reach, not only the one they fight. Walls protect against most of them.
+- Test players who are hit that way join the fight.
+- Server and players have to update together.
+
+## Unreleased — Dragons that pick their fights, bosses that fear one weapon
+
+- Lord Nagafen and Lady Vox send away everyone above level 52 once Kunark is open, also those who fight them from outside the lair.
+- Emperor Ssraeshza, Lord Inquisitor Seru and other bosses of the later expansions feel only weapons made against their kind. Spells work as before.
+- On a server, quest creatures that wait for visitors now meet each player who comes, not only the nearest one.
+- See [raid bosses](docs/reference/raid-bosses.md#rules) and [creature classes](docs/reference/mob-classes.md).
+
 ## Unreleased — Chat channels and item links
 
 - `/join name` opens a chat channel or enters one, across all zones and with a password if you like. `/1 hello` talks there. `/list`, `/leave 1` and `/chat` do the rest.
@@ -28,6 +41,7 @@
 - Harmful spells no longer go through walls. "You cannot see your target" means that something is in the way.
 - Enhanced Root and Viscid Roots work.
 - Players and server have to update together. See [class spells](docs/reference/class-spells.md#rules).
+
 ## Unreleased — Apply Poison
 
 - The skill Apply Poison decides how often a rogue gets a poison onto the blade, and grows with use. A failure wastes the vial. With Poison Mastery it never fails.
