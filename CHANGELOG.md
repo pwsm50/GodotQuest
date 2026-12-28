@@ -7,6 +7,34 @@
 - Something that other creatures or guards killed is worth nothing, unless players did half of the work.
 - See [quests](docs/reference/quests.md#scripted-battles).
 
+## Unreleased — Creatures find their way
+
+- Creatures walk around walls, trees and fences, through doorways, up stairs and over bridges, instead of pushing against them and then walking through. This goes for chases, guards, the walk home, patrols and test players, in every zone.
+- Patrols keep to EverQuest's routes and leave them only where a route leads through something solid.
+- It works the same on a server. Zones need no new files. See [pathfinding](docs/reference/pathfinding.md).
+
+## Unreleased — Ships that sail
+
+- The 18 ships of EverQuest through Planes of Power sail their routes on a timetable. Walk aboard by the gangplank, click the ship or press U, ride on deck into the next zone, and press U at a pier to step ashore.
+- `/boats` lists the ships of a zone and when they come.
+- Players on a server see each other on the same deck.
+- Server and players have to update together.
+- See [ships and ferries](docs/reference/boats.md).
+
+## Unreleased — Books and notes
+
+- Right-click a book, note or letter to read it, or put it on a hotbar. 87 of the 788 have no known text.
+- See [books](docs/reference/books.md).
+
+## Unreleased — Reconnecting, bans and several raids
+
+- When the connection to a server breaks off, the game finds its way back by itself. You are where you were, and your group and raid have waited.
+- The server list shows how many are playing, or that a server is offline.
+- The host can ban players (`ban`, `unban`, `bans`).
+- Several raids can run on one server at the same time.
+- Server and players have to update together.
+- See [online play](docs/reference/online.md#when-the-connection-breaks-off).
+
 ## Unreleased — The layout holds on every screen
 
 - Windows keep their places at the edges and to each other when the game moves to another screen.
@@ -41,6 +69,14 @@
 - The experience bar left the character sheet. Drag it anywhere, and pull its edges or corners to any width and height.
 - Debt is the red part after your progress. While you put experience into advancement points, a second bar shows the next point.
 - Point at it for the exact numbers.
+
+## Unreleased — Every item click works
+
+- The last items whose spell did nothing work: Identify, resurrection, Bind Affinity, Translocate, Concussion, Screech Immunity and the Arx Key.
+- Pet spells from items, such as Burnout, reach the pet. They landed on the player.
+- Cry of Fire, Pestilence Shock and Soul Claw from items set off their second spell in a fight.
+- Server and players have to update together.
+- See [item effects](docs/reference/item-effects.md#special-effects).
 
 ## Unreleased — Armor on every body
 

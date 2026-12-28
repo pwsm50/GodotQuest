@@ -50,6 +50,8 @@ internal static class QuestChecks
         internal bool? Discord;
         public override void FollowDiscord(bool follows) => Discord = follows;
         public override bool InDebugMode => Debug;
+        internal int Talks;
+        public override int Tongue => Talks;
         public override int Companions => Friends;
         public override EqPlace PlayerPlace => Stands;
         public override void Move(int zone, EqPlace to) => (Went, Stands) = (zone, to);
@@ -179,6 +181,15 @@ internal static class QuestChecks
     {
         var errors = new List<string>();
         void Check(bool ok, string what) { if (!ok) errors.Add(what); }
+        {
+            var (stage, engine, dragon) = Meet("pojustice", "Zenoux");
+            engine.Say(dragon, "Hail");
+            bool deaf = stage.Said.Any(s => s.Contains("does not appear to understand"));
+            stage.Said.Clear();
+            stage.Talks = Game.Characters.Languages.Find("Elder Dragon")!.Value;
+            engine.Say(dragon, "Hail");
+            Check(deaf && stage.Said.Any(s => s.Contains("Mortal")), "Zenoux should answer only in Elder Dragon: " + string.Join(" | ", stage.Said));
+        }
         (Stage, QuestEngine, SpawnedNpc) Meet(string zone, string name)
         {
             var stage = new Stage(zone);

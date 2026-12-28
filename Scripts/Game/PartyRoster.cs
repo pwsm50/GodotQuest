@@ -52,6 +52,34 @@ internal sealed class PartyRoster(CharacterState local)
         Changed?.Invoke();
     }
 
+    /// <summary>For a server with several raids: the raid and its groups leave this roster for one of their own.</summary>
+    internal PartyRoster SplitRaid()
+    {
+        var raid=new PartyRoster(local) { RaidLeader=RaidLeader,Mode=Mode,Dice=Dice,_next=_next };
+        for(int i=0;i<Groups.Length;i++) (raid.Groups[i],Groups[i])=(Groups[i],new());
+        raid.Unassigned.AddRange(Unassigned);
+        raid._parties.AddRange(_parties.Where(raid.Groups.Contains));
+        _parties.RemoveAll(raid.Groups.Contains);
+        Unassigned.Clear();
+        (RaidLeader,Mode)=(null,RaidLoot.Free);
+        return raid;
+    }
+
+    /// <summary>Takes the group of this member over from another roster.</summary>
+    internal void Take(PartyRoster from,CharacterState member)
+    {
+        if(from.Of(member) is not {} group || !from._parties.Remove(group)) return;
+        _parties.Add(group);
+    }
+
+    /// <summary>Takes over every group that is in no raid there.</summary>
+    internal void TakeLoose(PartyRoster from)
+    {
+        var loose=from._parties.Where(g=>from.RaidLeader==null || !from.Groups.Contains(g)).ToList();
+        from._parties.RemoveAll(loose.Contains);
+        _parties.AddRange(loose);
+    }
+
     /// <summary>Holds back the notices while a whole group or raid is put together or dismissed.</summary>
     internal bool Quiet;
     private void Tell(string message) { if(!Quiet) Notice?.Invoke(message); }

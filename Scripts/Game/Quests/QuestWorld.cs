@@ -117,6 +117,10 @@ internal abstract class QuestWorld
     public virtual int Companions => 0;
     public virtual EqPlace PlayerPlace => default;
     public virtual int SkillOf(int eqSkill) => 0;
+    /// <summary>The language that the player is talking in, by EverQuest's numbers.</summary>
+    public virtual int Tongue => 0;
+    /// <summary>How well the player speaks a language, up to 100.</summary>
+    public virtual int Speaks(int language) => 100;
     public virtual bool Has(int item) => false;
     public virtual void Give(int item, int count) { }
     public virtual bool Take(int item) => false;

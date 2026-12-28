@@ -1,6 +1,6 @@
 // Builds Scripts/Game/Content/ZoneLines.json and the tables in docs/research/zone-lines.
 // Usage: node tools/build-zone-lines.cjs <folder with zone.json, zone_points.json, doors.json and spells_new.json> <folder with the dated spdat files> [--keep-lines]
-// --keep-lines leaves the zone lines as they are and only makes boats, portals and spells again. It needs no zone files.
+// --keep-lines leaves the zone lines as they are and only makes portals and spells again. It needs no zone files.
 // Those four files are tables of the TAKP database, parsed by docs/research/zone-populations/tools/parse-dump.cjs after adding
 // doors and spells_new to its list. The zone files come from %APPDATA%/CampCheck/eq-assets and are only read.
 const fs = require('fs'), path = require('path');
@@ -81,23 +81,6 @@ else for (const z of [...zones].sort((a, b) => a.expansion - b.expansion || a.sh
   if (Object.keys(lines).length) entry.lines = lines;
 }
 
-// ---- boats. Stops are where the database's boats wait at a pier, docks are the pier beside them, read off the collision mesh.
-// At Erudin the ship waited off the shore and a small boat, Sabrina, went between. Here the ship itself lies at the pier.
-// The ships of Kunark and Velious waited farther out, and small boats went between. Here they lie at the shore or the pier too.
-const PIERS = {
-  freporte: [-1080, -5, -77, -1008, -5, -58], ootWest: [-9185, 225, -20, -9196, 288, -2], ootEast: [7486, -2095, -20, 7549, -2084, -2], butcher: [3306, 1343, -15, 3237, 1355, 5.9],
-  qeynos: [277, 3, -22, 217, 25, -2], erudsxing: [621, -1780, -22, 684, -1769, -2], erudnext: [-350, 24, -2, -350, 85, 18],
-  oasis: [-880, 870, -4, -760, 868, 3], timorousNorth: [3400, 7090, -4, 3290, 6960, 6], timorousEast: [3770, 6040, -4, 3770, 6158, 10], overthere: [2732, 3510, -181, 2732, 3440, -159.7],
-  butcherSouth: [3129, 915, -13, 3129, 860, 9.9], timorousWest: [-3365, -4700, -4, -3300, -4700, 17.7], timorousSouth: [-3188, -4700, -4, -3250, -4700, 17.7], firiona: [1400, -4466, -126, 1400, -4405, -104.7],
-  nro: [-930, 800, -5, -810, 800, 1], icecladIsle: [-20405, 3940, -40, -20320, 3945, -27], icecladWest: [-19099, 4100, -40, -19165, 4100, -18], icecladEast: [285, 5320, -40, 345, 5320, -18],
-};
-const SAILS = [['freporte', 'ootWest', "Siren's Bane"], ['ootWest', 'butcher', "Siren's Bane"], ['butcher', 'ootEast', 'Stormbreaker'], ['ootEast', 'freporte', 'Stormbreaker'], ['qeynos', 'erudsxing', 'Sea King'], ['erudsxing', 'erudnext', 'Sea King'], ['erudnext', 'qeynos', 'Golden Maiden'],
-  ['oasis', 'timorousNorth', 'Barrel Barge'], ['timorousNorth', 'oasis', 'Barrel Barge'], ['timorousEast', 'overthere', 'Bloated Belly'], ['overthere', 'timorousEast', 'Bloated Belly'],
-  ['butcherSouth', 'timorousWest', "Captain's Skiff"], ['timorousWest', 'butcherSouth', "Captain's Skiff"], ['timorousSouth', 'firiona', "Maiden's Voyage"], ['firiona', 'timorousSouth', "Maiden's Voyage"],
-  ['nro', 'icecladIsle', "Pirate Runners' Skiff"], ['icecladIsle', 'nro', "Pirate Runners' Skiff"], ['icecladWest', 'icecladEast', 'Icebreaker'], ['icecladEast', 'icecladWest', 'Icebreaker']];
-const pierZone = p => p.startsWith('oot') ? 'oot' : p.replace(/(North|East|South|West|Isle)$/, '');
-out.boats = SAILS.map(([a, b, name]) => { const [x, y, z, dx, dy, dz] = PIERS[a], [bx, by, , lx, ly, lz] = PIERS[b]; return { name, zone: pierZone(a), at: [x, y, z], dock: [dx, dy, dz], to: { to: pierZone(b), x: lx, y: ly, z: lz, h: Math.round(((Math.atan2(lx - bx, ly - by) / Math.PI * 256) + 512) % 512) } }; });
-
 // ---- the spires between Norrath and the Nexus. The middles are where the database's own spire creatures stand, the way back leads to its
 // zone points where it has them. The portals to Odus and Velious share one platform, so each has the side where its keeper stands.
 // Kunark's platform lies lower than the others.
@@ -134,5 +117,5 @@ if (!keepLines) save('zone-lines.tsv', ['era', 'zone', 'number', 'from x, y, z',
 save('click-teleports.tsv', ['era', 'zone', 'object', 'x, y, z', 'key item', 'leads to', 'arrival x, y, z', 'heading'], clicks);
 save('travel-spells.tsv', ['era', 'spell', 'class', 'level', 'mana', 'cast s', 'takes', 'leads to', 'arrival x, y, z'], spellTsv);
 const body = Object.entries(out.zones).map(([z, e]) => `  ${JSON.stringify(z)}: ${JSON.stringify(e)}`).join(',\n'), list = a => a.map(v => '  ' + JSON.stringify(v)).join(',\n');
-fs.writeFileSync(target, `{\n "source": ${JSON.stringify(out.source)},\n "zones": {\n${body}\n },\n "boats": [\n${list(out.boats)}\n ],\n "portals": [\n${list(out.portals)}\n ],\n "spells": [\n${list(spells)}\n ]\n}\n`);
-console.log('zones', zones.length, 'lines', Object.values(out.zones).reduce((s, z) => s + Object.keys(z.lines ?? {}).length, 0), 'rows', tsv.length, 'clicks', clicks.length, 'spells', spells.length, 'of', spellTsv.length, 'boats', out.boats.length);
+fs.writeFileSync(target, `{\n "source": ${JSON.stringify(out.source)},\n "zones": {\n${body}\n },\n "portals": [\n${list(out.portals)}\n ],\n "spells": [\n${list(spells)}\n ]\n}\n`);
+console.log('zones', zones.length, 'lines', Object.values(out.zones).reduce((s, z) => s + Object.keys(z.lines ?? {}).length, 0), 'rows', tsv.length, 'clicks', clicks.length, 'spells', spells.length, 'of', spellTsv.length);

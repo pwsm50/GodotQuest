@@ -50,6 +50,9 @@ function itemRow(i,id,known){
     const text=String(i.filename??'').toLowerCase();
     if(text&&text!=='0') o.text=text;
   }
+  // What Identify tells, unless it only repeats the name. The mark in front is the Lore flag.
+  const plain=s=>s.toLowerCase().replace(/[^a-z0-9]/g,''),story=String(i.lore??'').replace(/^[*#&~\s]+/,'').trim();
+  if(plain(story)&&plain(story)!==plain(i.Name)) o.story=story;
   // The gods whose followers may use it, one bit each. Zero is for everybody.
   set('deity',i.deity);
   if(i.slots){

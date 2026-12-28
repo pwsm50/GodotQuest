@@ -100,7 +100,9 @@ public partial class GameplaySession
         var at = player.GlobalPosition;
         var state = player.IsDead || player.IsLying ? AvatarAnimState.Death : player.IsSitting ? AvatarAnimState.Sit : player.CurrentState == AvatarAnimState.SwimIdle || player.InOneShot && player.IsSwimming ? AvatarAnimState.Swim // Others see from the movement which of the two it is.
             : player.InOneShot ? AvatarAnimState.Idle : player.CurrentState;
-        return new PlayerMove(Clock, at.X, at.Y, at.Z, player.FacingYaw, (byte)state, (byte)Math.Clamp(100 * Character.Hp / Math.Max(1, Character.MaxHp), Character.IsAlive ? 1 : 0, 100));
+        var move = new PlayerMove(Clock, at.X, at.Y, at.Z, player.FacingYaw, (byte)state, (byte)Math.Clamp(100 * Character.Hp / Math.Max(1, Character.MaxHp), Character.IsAlive ? 1 : 0, 100));
+        if (AboardNow is not { } deck) return move;
+        return move with { Boat = NumberOf(Sailings.Find(deck.Boat)!), DeckX = deck.X, DeckY = deck.Y, DeckZ = deck.Z, DeckYaw = deck.Yaw };
     }
 
     private void TickOnline(float dt)
@@ -174,7 +176,7 @@ public partial class GameplaySession
             (old.Look, old.Actor) = (look, actor);
         }
         else _peers[id] = old = new Peer(look, actor);
-        Pose(actor, move);
+        Pose(actor, OnDeck(move));
         if (old.Path.Count == 0) AddMove(old, move);
         Actors.SpawnActor(actor);
         if (targeted) SelectTarget(actor);
@@ -211,14 +213,29 @@ public partial class GameplaySession
         while (peer.Path.Count > 1 && peer.Path[1].Time <= then) peer.Path.RemoveAt(0);
         if (peer.Path.Count == 0) return;
         var past = peer.Path[0];
-        if (peer.Path.Count == 1 || then <= past.Time) { Pose(peer.Actor, past); return; }
+        if (peer.Path.Count == 1 || then <= past.Time) { Pose(peer.Actor, OnDeck(past)); BringAlong(peer.Actor, past.Boat); return; }
         var to = peer.Path[1];
+        // Each of the two on the ship where it is now, so that a deck stays under their feet.
+        byte boat = to.Boat == past.Boat ? to.Boat : (byte)0;
+        (past, to) = (OnDeck(past), OnDeck(to));
         Vector3 a = new(past.X, past.Y, past.Z), b = new(to.X, to.Y, to.Z);
         // After standing still the last position is old. They set off about when the next one was sent.
         double start = Math.Max(past.Time, to.Time - SendSeconds * 2000);
         float part = a.DistanceTo(b) > PeerJumpMeters ? 0f : (float)Math.Clamp((then - start) / Math.Max(1, to.Time - start), 0, 1);
         var at = a.Lerp(b, part);
-        Pose(peer.Actor, past with { X = at.X, Y = at.Y, Z = at.Z, Yaw = Mathf.LerpAngle(past.Yaw, to.Yaw, part) });
+        Pose(peer.Actor, past with { X = at.X, Y = at.Y, Z = at.Z, Yaw = past.Yaw + TurnBetween(past, to) * part });
+        BringAlong(peer.Actor, boat);
+    }
+
+    /// <summary>
+    /// How far they turned from one position to the next. The turn keys count on past a full circle, so a fast spin keeps
+    /// its direction where messages were late or lost. More than anybody can turn in the time is a new heading, reached the short way.
+    /// </summary>
+    internal static float TurnBetween(PlayerMove past, PlayerMove to)
+    {
+        float turned = to.Yaw - past.Yaw, seconds = (to.Time - (float)past.Time) / 1000f;
+        float most = seconds is > 0f and < .5f ? PlayerController.TurnRate(PlayerController.MinTurnRadius, true) * (seconds + .05f) : 0f;
+        return MathF.Abs(turned) <= most ? turned : Mathf.AngleDifference(past.Yaw, to.Yaw);
     }
 
     private void Pose(SpawnedNpc actor, PlayerMove move)
@@ -239,17 +256,18 @@ public partial class GameplaySession
 
     // ------------------------------------------------------------------------------------------------ talk
 
-    private static string Spoken(ChatKind kind, string name, string text) => kind switch
+    /// <param name="tongue">How it is said, such as ", in Elvish".</param>
+    private static string Spoken(ChatKind kind, string name, string text, string tongue = "") => kind switch
     {
         ChatKind.Emote => $"{name} {text}",
-        ChatKind.Shout => $"{name} shouts, “{text}”",
+        ChatKind.Shout => $"{name} shouts{tongue}, “{text}”",
         ChatKind.Ooc => $"{name} says out of character, “{text}”",
-        ChatKind.Auction => $"{name} auctions, “{text}”",
-        ChatKind.Tell => $"{name} tells you, “{text}”",
-        ChatKind.Group => $"{name} tells the group, “{text}”",
-        ChatKind.Guild => $"{name} says to the guild, “{text}”",
-        ChatKind.Raid => $"{name} tells the raid, “{text}”",
-        _ => $"{name} says, “{text}”",
+        ChatKind.Auction => $"{name} auctions{tongue}, “{text}”",
+        ChatKind.Tell => $"{name} tells you{tongue}, “{text}”",
+        ChatKind.Group => $"{name} tells the group{tongue}, “{text}”",
+        ChatKind.Guild => $"{name} says to the guild{tongue}, “{text}”",
+        ChatKind.Raid => $"{name} tells the raid{tongue}, “{text}”",
+        _ => $"{name} says{tongue}, “{text}”",
     };
 
     /// <summary>Sends what the player said. False for channels that stay on this computer.</summary>
@@ -259,23 +277,24 @@ public partial class GameplaySession
         {
             string[] parts = text.Split(' ', 2);
             if (_bots.Any(b => Addressed(text, b.Actor.Name, out _) || Addressed(text, b.State.Name, out _)) || Content.Npcs.Any(n => n.IsAlive && Addressed(text, n.Name, out _))) return false;
-            Online!.Say(kind, parts[0], parts[1]);
-            Say(kind, $"You tell {parts[0]}, “{parts[1]}”");
+            Online!.Say(kind, parts[0], parts[1], Spoken(kind));
+            Say(kind, $"You tell {parts[0]}{InTongue(Spoken(kind).Language)}, “{parts[1]}”");
             return true;
         }
         if (kind is not (ChatKind.Say or ChatKind.Emote or ChatKind.Shout or ChatKind.Ooc or ChatKind.Auction or ChatKind.Group or ChatKind.Guild or ChatKind.Raid)) return false;
         if (kind == ChatKind.Guild && GuildName != "" && !GuildMay.HasFlag(GuildMay.Speak)) { Say(ChatKind.System, "Your rank may not talk in the guild."); return true; }
         bool pet = kind == ChatKind.Say && VoicePet != null;
-        Online!.Say(kind, pet ? Wire.FromPet : "", text);
-        Say(kind, Spoken(kind, pet ? SpeakerName : Character.Name, text));
+        Online!.Say(kind, pet ? Wire.FromPet : "", text, Spoken(kind));
+        Say(kind, Spoken(kind, pet ? SpeakerName : Character.Name, text, InTongue(Spoken(kind).Language)));
         return true;
     }
 
-    private void Hear(ChatKind kind, string from, string text)
+    private void Hear(ChatKind kind, string from, string text, Tongue tongue)
     {
         if (kind != ChatKind.System && Social.Ignores(from)) return;
         if (kind == ChatKind.Tell) _toldBy = from;
-        Say(kind, kind == ChatKind.System ? text : Spoken(kind, from, text));
+        Say(kind, kind == ChatKind.System ? text : Spoken(kind, from, Languages.Heard(text, tongue.Skill, Character.Speaks(tongue.Language)), InTongue(tongue.Language)));
+        if (kind == ChatKind.Group) LearnByHearing(tongue);
     }
 
     private void ListPlayers(IReadOnlyList<(PlayerLook Look, string Zone)> all)

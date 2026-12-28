@@ -139,6 +139,7 @@ public partial class GameplaySession
     private void Dismiss(PetActor body)
     {
         TellPetGone(body);
+        _decks.Remove(body.Npc);
         // A charmed creature stays where it is and goes its own way again.
         if (body.Pet.Creature != null) return;
         if (Target == body.Npc) SelectTarget(null);
@@ -187,6 +188,8 @@ public partial class GameplaySession
             else if (pet.IsHeld || pet.Casting != null) Face(npc, prey);
             else Chase(npc, steering, prey, CombatEngine.MeleeRange(mob), PetSpeed(pet), dt, followTrail: false);
         }
+        // On a ship its owner's side is the only place that stays under its feet.
+        else if (IsAboard(body.Owner) && KeepAboard(npc, 6 + body.Slot)) body.Post = null;
         else if (!pet.IsHeld)
         {
             var goal = body.Post ?? owner;

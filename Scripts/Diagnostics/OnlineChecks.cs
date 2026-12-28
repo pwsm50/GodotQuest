@@ -138,6 +138,11 @@ internal static class OnlineChecks
             await Until(() => app.Menu is { Select: null }, "the characters on the server");
             Check(true, "characters of single player are not offered on the server");
             await Picture("2-online", 1);
+            app.OpenLogin();
+            await Until(() => app.LoginPage!.FindChildren("*", "Label", true, false).OfType<Label>().Any(l => l.Text.StartsWith("Paula") && l.Text.Contains(" of 12 playing")), "the count in the list of servers", 5);
+            Check(true, "the list of servers says how many are playing");
+            await Picture("2b-servers", .5);
+            app.LoginPage!.FindChildren("*", "Button", true, false).OfType<Button>().First(b => b.Text == "Back").EmitSignal(BaseButton.SignalName.Pressed);
 
             // The first player's character is made on the server.
             app.Menu!.ShowCreation();
@@ -160,10 +165,12 @@ internal static class OnlineChecks
             friend.Gone += _ => seen = "";
             friend.Moved += (_, move) => moves.Add(move);
             friend.Gestured += (_, state) => gestures.Add(state);
-            friend.Heard += (kind, from, text) => heard.Add($"{kind} {from}: {text}");
+            friend.Heard += (kind, from, text, _) => heard.Add($"{kind} {from}: {text}");
             var guest = Make("Second", zone);
             var look = new PlayerLook("Second", (byte)RaceId.Human, (byte)ClassId.Warrior, (byte)GenderId.Male, 0, 5);
             var at = app.World.Player!.GlobalPosition + new Vector3(3, 0, 0);
+            // The cloud's made-up zone has holes, and a check may end in one.
+            async Task OnFirmGround() { app.World!.Player!.GlobalPosition = at - new Vector3(3, 0, 0); await Wait(1); }
             PlayerMove Now(Vector3 p, AvatarAnimState state) => new((uint)Time.GetTicksMsec(), p.X, p.Y, p.Z, 0, (byte)state, 80);
             Check(await friend.EnterAsync(guest.Id, zone, look, Now(at, AvatarAnimState.Idle)) == null, "the second player comes into the same zone " + zone);
             // Only a new character of this world is taken.
@@ -202,6 +209,13 @@ internal static class OnlineChecks
                 await Pets(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until, Wait, Picture);
                 return failures == 0;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "places")
+            {
+                friend.Close();
+                await Until(() => !game.OtherPlayers.Any(), "the second to go", 10);
+                await Places(app, form, zone, () => said, Tell, Check, Until, Wait, Picture);
+                return failures == 0;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "experience")
             {
                 Check(await ExperienceChecks.Run(game, app.World.Hud.Experience, name => Picture(name, .4)), "the experience bar works on a server");
@@ -214,6 +228,13 @@ internal static class OnlineChecks
                 Tell("expansions luclin");
                 await Until(() => Expansions.Open == Expansions.Luclin, "word of the opened expansion", 10);
                 await BazaarChecks.Online(app, friend, guest.Id, look, Tell, Check, Until, Wait, Picture);
+                return failures == 0;
+            }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "boats")
+            {
+                Tell("expansions velious");
+                await Until(() => Expansions.Open == Expansions.Velious, "word of the opened expansion", 10);
+                await BoatChecks.Online(app, friend, guest.Id, look, Check, Until, Wait);
                 return failures == 0;
             }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "looks")
@@ -379,6 +400,7 @@ internal static class OnlineChecks
 
             await Duels(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until, Wait, Picture);
 
+            await OnFirmGround();
             await Pets(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until, Wait, Picture);
 
             await TestPlayers(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until, Wait, Picture);
@@ -414,6 +436,8 @@ internal static class OnlineChecks
             await Picture("4-select", 1);
             Press("EnterWorld");
             await Until(() => app.World?.Gameplay != null && !app.Entering, "the game again");
+
+            await Places(app, form, far, () => said, Tell, Check, Until, Wait, Picture);
 
             // The host ends the evening.
             Tell("stop");
@@ -470,8 +494,16 @@ internal static class OnlineChecks
             await Until(() => about is { Holder: 0 }, "the creature to give up", 15);
             Check(true, "it lets go when its foe leaves the zone");
             server!.Kill(); // As when the power fails.
-            await Until(() => app.Online == null && app.SelectReady, "notice of the lost server", 90);
-            Check(app.Stage!.Draft!.Name == "Loner", "a server that vanishes is noticed too");
+            await Until(() => app.Reconnecting != null, "notice of the lost server", 90);
+            var lost = app.World;
+            await StartServer();
+            await Until(() => app.World != lost && app.World?.Gameplay is { HasCreatures: true } && app.Reconnecting == null && !app.Entering, "the way back to a server that started again", 90);
+            Check(app.Online is { Connected: true } && app.World!.ZoneCode == far, "a server that starts again after a crash takes the player back");
+            server!.Kill();
+            await Until(() => app.Reconnecting != null, "notice of the second loss", 90);
+            app.Reconnecting!.GiveUpForTest();
+            await Until(() => app.Online == null && app.SelectReady, "the end of the wait", 30);
+            Check(app.Stage!.Draft!.Name == "Loner", "whoever does not want to wait is back at their own characters");
         }
         catch (Exception ex) { Check(false, ex.ToString()); }
         finally
@@ -484,6 +516,103 @@ internal static class OnlineChecks
             folder.Delete(true);
         }
         return failures == 0;
+    }
+
+    /// <summary>Several raids at once, lost connections, and bans.</summary>
+    private static async Task Places(CampCheckApp app, LoginForm form, string zone, Func<List<string>> said, Action<string> tell, Action<bool, string> Check, Func<Func<bool>, string, double, Task> Until, Func<double, Task> Wait, Func<string, double, Task> Picture)
+    {
+        async Task<(OnlineClient, CharacterSave, PlayerLook)> Come(string account, string name)
+        {
+            var client = await OnlineClient.LogInAsync(app, form with { Account = account });
+            var save = Make(name, zone);
+            var look = new PlayerLook(name, (byte)RaceId.Human, (byte)ClassId.Warrior, (byte)GenderId.Male, 0, 5);
+            Check(await client.EnterAsync(save.Id, zone, look, At()) == null, $"{name} comes too");
+            return (client, save, look);
+        }
+        PlayerMove At() { var p = app.World!.Player!.GlobalPosition; return new((uint)Time.GetTicksMsec(), p.X + 2, p.Y, p.Z, 0, (byte)AvatarAnimState.Idle, 100); }
+        bool Said(string text) { lock (said()) return said().Any(l => l.Contains(text)); }
+        void Ask(OnlineClient who, PartyAct act, string name = "") => who.Tell(Msg.PartyAsk, w => { w.Write((byte)act); w.Write(name); w.Write(""); w.Write(0); });
+        var (third, thirdSave, thirdLook) = await Come("third", "Thirdy");
+        var (fourth, _, _) = await Come("fourth", "Fourthy");
+        try
+        {
+            // What each of them hears of a raid: the number of people in it, or 0.
+            var raids = new Dictionary<OnlineClient, int>();
+            foreach (var who in new[] { third, fourth })
+                who.Partied += (kind, r) =>
+                {
+                    if (kind != Msg.Party) return;
+                    r.BaseStream.Position = 1;
+                    bool raid = r.ReadBoolean();
+                    int all = 0;
+                    void People() { for (int n = r.ReadByte(); n > 0; n--) { r.ReadUInt16(); PlayerLook.Read(r); r.ReadString(); all++; } }
+                    People();
+                    all = 0;
+                    for (int n = r.ReadByte(); n > 0; n--) People();
+                    if (raid) for (int i = 0; i < 5; i++) People();
+                    raids[who] = all;
+                };
+            var known = KnownServer.Read().First();
+            var (players, room) = await OnlineClient.AskAsync(app, known);
+            Check(players == 3 && room == 12, $"the list of servers can say that {players} of {room} are playing");
+
+            var mine = app.World!.Gameplay!.Parties;
+            mine.CreateRaid(app.World.Gameplay.Character);
+            await Until(() => mine.RaidLeader != null, "the first raid", 5);
+            Ask(third, PartyAct.CreateRaid);
+            Ask(third, PartyAct.RaidInvite, "Fourthy");
+            await Wait(.4);
+            fourth.Tell(Msg.PartyAnswer, w => w.Write(true));
+            await Until(() => raids.GetValueOrDefault(third) == 2 && raids.GetValueOrDefault(fourth) == 2, "the second raid", 5);
+            Check(mine.RaidLeader == app.World.Gameplay.Character && mine.Raiders.Count() == 1, "two raids stand side by side, each with its own people");
+            Ask(third, PartyAct.Disband);
+            await Until(() => raids[third] == 0 && raids[fourth] == 0, "the end of the second raid", 5);
+            Check(mine.RaidLeader != null, "and one ends without the other");
+            Ask(third, PartyAct.Leave);
+            Ask(fourth, PartyAct.Leave);
+            await Wait(.4);
+            mine.RaidInvite(app.World.Gameplay.Character, app.World.Gameplay.PersonForTest("Thirdy")!);
+            await Wait(.4);
+            third.Tell(Msg.PartyAnswer, w => w.Write(true));
+            await Until(() => mine.Raiders.Count() == 2 && raids[third] == 2, "somebody new in the raid", 5);
+
+            // The player's cable is pulled.
+            var stood = app.World.Player!.GlobalPosition;
+            int number = app.Online!.Id;
+            var old = app.World;
+            app.Online.CutForTest();
+            await Until(() => app.Reconnecting != null, "the window about the lost connection", 5);
+            await Picture("6-lost", .3);
+            await Until(() => app.World != old && app.World?.Gameplay != null && !app.Entering && app.World.Gameplay.Parties.RaidLeader != null, "the way back", 60);
+            mine = app.World!.Gameplay!.Parties;
+            Check(app.Online!.Id == number && app.World.Player!.GlobalPosition.DistanceTo(stood) < 2f, "after a lost connection the player is back where they were");
+            Check(mine.RaidLeader == app.World.Gameplay.Character && mine.Raiders.Count() == 2, "and still leads the raid");
+            await Until(() => app.World.Gameplay.OtherPlayers.Count() == 2, "the others around them", 5);
+
+            // The other one is gone long enough for the server to notice first.
+            third.CutForTest();
+            await Until(() => Said("Thirdy has lost the connection"), "the server to miss somebody", 90);
+            await Wait(1);
+            Check(mine.Raiders.Count() == 2 && app.World.Gameplay.WhereForTest("Thirdy") == "", $"the raid waits for whoever lost the connection ({mine.Raiders.Count()}, {app.World.Gameplay.WhereForTest("Thirdy") ?? "here"})");
+            await third.ResumeAsync();
+            Check(await third.EnterAsync(thirdSave.Id, zone, thirdLook, At()) == null, "they come back without a password");
+            await Until(() => app.World.Gameplay.WhereForTest("Thirdy") == null && mine.Raiders.Count() == 2, "them in the raid again", 5);
+
+            string why = "";
+            fourth.Ending += text => why = text;
+            tell("ban Fourthy Too loud.");
+            await Until(() => !fourth.Connected, "the end for the banned one", 10);
+            string refused = "";
+            try { (await OnlineClient.LogInAsync(app, form with { Account = "fourth", Create = false })).Close(); } catch (OnlineException ex) { refused = ex.Message; }
+            Check(why.Contains("Too loud.") && refused.Contains("banned") && !fourth.CanResume, "a banned player is sent away and not let in again: " + refused);
+            tell("unban fourth");
+            await Wait(.4);
+            var again = await OnlineClient.LogInAsync(app, form with { Account = "fourth", Create = false });
+            Check(again.Connected, "and may come back when the host says so");
+            again.Close();
+        }
+        finally { third.Close(); fourth.Close(); }
+        await Until(() => app.World!.Gameplay!.Parties.RaidLeader == null, "the end of the raid when the other one leaves", 5);
     }
 
     /// <summary>The creatures both players see are the server's, and they fight them together.</summary>
@@ -894,7 +1023,7 @@ internal static class OnlineChecks
         // Guards kill creatures all the time, so only this one's end counts.
         ushort hunted = 0;
         var talk = new List<string>();
-        friend.Heard += (kind, from, text) => talk.Add($"{kind} {from}: {text}");
+        friend.Heard += (kind, from, text, _) => talk.Add($"{kind} {from}: {text}");
         friend.Partied += (kind, r) =>
         {
             if (kind == Msg.PartyOffer) offer = r.ReadString();
@@ -932,6 +1061,28 @@ internal static class OnlineChecks
         friend.Say(ChatKind.Group, "", "Coming");
         await Until(() => talk.Contains("Group Firsty: On me") && game.Chat.Texts.Any(t => t.Contains("Second tells the group") && t.Contains("Coming")), "group talk", 5);
         Check(true, "they hear each other's group talk");
+
+        // The friend speaks Elvish, the player knows none.
+        byte elvish = Languages.Elvish;
+        game.Character.SetLanguage(elvish, 0);
+        for (int i = 0; i < 4; i++) friend.Say(ChatKind.Group, "", "Follow the river northwards", new Tongue(elvish, 100));
+        await Until(() => game.Chat.Texts.Any(t => t.Contains("Second tells the group, in an unknown tongue") || t.Contains("Second tells the group, in Elvish")), "a foreign tongue", 5);
+        Check(!game.Chat.Texts.Any(t => t.Contains("Follow the river northwards")), "Elvish is noise to those who never heard it");
+        for (int tries = 0; tries < 90 && game.Character.Speaks(elvish) == 0; tries++) { friend.Say(ChatKind.Group, "", "Follow the river", new Tongue(elvish, 100)); await Wait(.55); }
+        Check(game.Character.Speaks(elvish) > 0, $"but listening to a friend teaches it ({game.Character.Speaks(elvish)})");
+        game.Character.SetLanguage(elvish, 100);
+        friend.Say(ChatKind.Group, "", "Follow the river northwards", new Tongue(elvish, 100));
+        await Until(() => game.Chat.Texts.Any(t => t.Contains("in Elvish") && t.Contains("Follow the river northwards")), "the words at last", 5);
+        Check(true, "and in the end it is clear");
+        Tongue spoken = default;
+        friend.Heard += (_, _, _, tongue) => spoken = tongue;
+        game.ChatInput("/language elvish");
+        game.ChatInput("/g This way");
+        await Until(() => spoken == new Tongue(elvish, 100), "Elvish from the player", 5);
+        game.ChatInput("/ooc Everybody understands this");
+        await Until(() => spoken == new Tongue(Languages.Common, 100), "talk out of character", 5);
+        game.ChatInput("/language common");
+        Check(true, "/language changes what the player talks in, but not out of character");
 
         // The friend kills alone, with the player near: both learn, the friend gets the loot.
         // Which creatures are there is chance, and the checks before may have killed some. The player must still learn from this one.
@@ -1190,7 +1341,7 @@ internal static class OnlineChecks
         Check(game.Character.ActiveEffects.All(e => e.Name != blessing.Name), "a friend's spell reaches the player's pet, and only that");
         // It speaks for its owner, who stands too far away to be heard.
         var talk = new List<string>();
-        void Note(UI.ChatKind kind, string from, string text) => talk.Add($"{from}: {text}");
+        void Note(UI.ChatKind kind, string from, string text, Tongue _) => talk.Add($"{from}: {text}");
         friend.Heard += Note;
         string voice = game.Combat.Pet!.Name;
         game.Combat.Pet.Effects.Add(new ActiveEffect { Id = "test_voice", Name = "Voice Graft", LendsVoice = true, DurationSeconds = 60, RemainingSeconds = 60 });
@@ -1576,7 +1727,7 @@ internal static class OnlineChecks
             else if (kind == Msg.GuildWord) heard.Add(r.ReadString());
             else if (kind == Msg.GuildSoon) soon.Add(r.ReadString());
         };
-        friend.Heard += (kind, from, text) => heard.Add($"{kind} {from}: {text}");
+        friend.Heard += (kind, from, text, _) => heard.Add($"{kind} {from}: {text}");
         void Ask(GuildAct act, string text, Action<BinaryWriter>? more = null) => friend.Tell(Msg.GuildAsk, w => { w.Write((byte)act); w.Write(text); more?.Invoke(w); });
         bool Shown(string text) => game.Chat.Texts.Any(t => t.Contains(text));
         void Answer(bool yes) => friend.Tell(Msg.GuildAnswer, w => w.Write(yes));
@@ -1925,7 +2076,7 @@ internal static class OnlineChecks
         Vector3? dragged = null;
         string by = "";
         var told = new List<string>();
-        friend.Heard += (_, _, text) => told.Add(text);
+        friend.Heard += (_, _, text, _) => told.Add(text);
         friend.Rescued += (kind, r) =>
         {
             if (kind == Msg.RaiseOffer) by = r.ReadString();
@@ -1981,7 +2132,8 @@ internal static class OnlineChecks
         await Until(() => seen.Count == 1, "the player's corpse", 10);
         Check(own1.Any(char.IsLetter) && wears.GetValueOrDefault(seen.Keys.Single()) == own1, "the second player hears what the first one's corpse wears");
         string mine = game.Graves.All.Single().Id;
-        friend.Tell(Msg.RaiseAsk, w => { w.Write(mine); w.Write(spell.Id); });
+        // By an item this time.
+        friend.Tell(Msg.RaiseAsk, w => { w.Write(mine); w.Write("item-raise:392"); });
         await Until(() => game.RaisePrompt.Visible, "the friend's call", 5);
         await Wait(3.5);
         Check(!game.Character.IsAlive, "the dead wait while they are being called");
@@ -1990,6 +2142,7 @@ internal static class OnlineChecks
         await Until(() => game.Character.IsAlive, "the way back", 5);
         await Wait(.3);
         Check(!game.RaisePrompt.Visible && game.Graves.All.Single() is { Raised: true, CalledWith: null } own && app.World.Player.GlobalPosition.DistanceTo(new Vector3(own.X, own.Y, own.Z)) < 2f && game.Character.Hp <= game.Character.MaxHp / 3, "a friend's resurrection brings the player back to the corpse");
+        Check(game.Character.ActiveEffects.Any(e => e.Id == Experience.ExhaustionEffect), "exhausted");
         Check(game.LootCorpse(game.Graves.All.Single()), "with all belongings");
 
         // Once more, from another zone.

@@ -1,0 +1,33 @@
+# Pathfinding
+
+How creatures get around walls, trees, fences and water. Code: `ZonePaths.cs` (finds ways), `GameplaySession.Pursuit.cs` (chases, guards, walks home, pets of creatures, test players), `ContentRuntime.Population.cs` (patrols and quest errands).
+
+## Rules
+
+- **Who.** Everyone who walks or swims. Creatures that fly keep going straight.
+- **Straight first.** When nothing is in the way, a creature goes straight, as before.
+- **Ways.** Otherwise it takes a way through doorways, up stairs and ramps, over bridges and through water. A step is at most 1.25 m high (four EverQuest units). It keeps a little away from walls. It climbs over something low, such as a fence, only when the way around is about 15 m longer, and avoids lava.
+- **Drops.** A chase may jump down up to 40 m when the way around is longer. Patrols never do.
+- **Fish** find ways too, but only through water.
+- **Moving targets.** A chaser asks again when its target has moved about a meter, or an eighth of the distance when it is far away, at most three times a second.
+- **No way at all**, as to somebody on a lift: it goes as close as it can, then follows the steps of the player, and only then walks through what is in the way. It asks again after 0.6 seconds, later after up to 8.
+- **Patrols** follow EverQuest's own routes. Only where a leg leads through something solid do they walk around it. If the way around is longer than five times the leg plus 30 m, they stay on EverQuest's line. A route point inside a tree or a pillar counts as reached from beside it.
+- **Roamers** without a route pick a random place and turn back at walls. They look ahead before every 0.35 m.
+- **Unchanged:** creatures still stack, chase at the same speed, and give up only as [combat movement](combat-movement.md) says. Fleeing creatures run away from the player without a plan. Closed doors never stop a creature.
+
+## How it works
+
+- The ground is a grid of 0.6 m squares with up to 31 floors above each other. It is worked out from the zone's collision mesh, square by square, when somebody needs a way there. So there are no files to prepare, and `server-files.cmd` and the setup file need nothing new.
+- Neighbouring squares that are connected form areas of at most 9.6 m. A search first plans from area to area, which also shows quickly when no way exists, and then runs an A* over the squares of the areas on that plan and next to it. The result is pulled straight wherever a body 0.7 m wide fits.
+- Searches run on a thread of their own, one at a time for each zone, chases before patrols: a patrol's search stops and starts over when a chase needs a way. The game never waits for them. A creature stands for at most a quarter of a second until its first way is known.
+- Whoever moves a creature finds its way: the server for a shared zone, the game for a private world. Nothing about ways is sent, so players see only where creatures are.
+
+## Checks
+
+With `--self-test`:
+
+| Variable | Covers |
+| --- | --- |
+| `CAMP_CHECK_PATHS=1` | Made-up rooms: a doorway, a dead end, stairs, a ledge, a closed room. Needs no zones |
+| `CAMP_CHECK_PATHS=zone,zone` | Converted zones, run as a server does: ten minutes of patrols and up to 40 chases. Counts steps through walls |
+| `CAMP_CHECK_NO_PATHS=1` | Together with any other check: switches the path finder off, to compare |
