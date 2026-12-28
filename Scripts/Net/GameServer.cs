@@ -131,6 +131,7 @@ internal sealed partial class GameServer : Node
         StartRound();
         Timed("tasks", () => { while (_due.TryDequeue(out var action)) action(); });
         Timed("messages", Receive);
+        Timed("groups", SendParties);
         double now = Now;
         Timed("zones", () => TickZones(delta));
         SendGuildNews(now);

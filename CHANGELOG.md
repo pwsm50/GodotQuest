@@ -1,5 +1,9 @@
 # EverQuest changelog
 
+## Unreleased — Large raids on a server gather faster
+
+- The server sends the list of a raid once, after all the changes of a moment, instead of again for each person who joins. With 71 test players this flooded the connection, and on a busy computer the raid took twice as long to gather.
+
 ## Unreleased — Smooth textures
 
 - Characters, creatures, gear, doors and zones no longer show pixels. The game redraws EverQuest's small pictures larger, with smooth curves and sharp edges, while you play.

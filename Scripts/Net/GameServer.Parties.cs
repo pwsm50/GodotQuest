@@ -220,9 +220,19 @@ internal sealed partial class GameServer
 
     // ------------------------------------------------------------------------------------------------ telling
 
+    private bool _partiesChanged;
+
+    /// <summary>
+    /// Everyone hears of it at the end of this round. A raid of 72 comes about in 71 steps, and its whole list after each of them
+    /// would be more than a game can take in at once.
+    /// </summary>
+    private void TellParties() => _partiesChanged = true;
+
     /// <summary>Sends everyone their group and raid, if it is different from what they know.</summary>
-    private void TellParties()
+    private void SendParties()
     {
+        if (!_partiesChanged) return;
+        _partiesChanged = false;
         foreach (var guest in _guests.Values.Where(g => g.Playing).ToList())
         {
             if (!_people.TryGetValue(guest.Id, out var me)) continue;

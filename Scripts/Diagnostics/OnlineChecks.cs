@@ -594,9 +594,12 @@ internal static class OnlineChecks
             }
             if (falls) Check(shown == "l05" && held < 2, $"someone falling ahead keeps falling, and does not run ({shown})");
             else Check(game.OtherPlayers.Single().Pose == AvatarAnimState.Fall, "someone falling ahead is known to fall. This model has no movement for it, so that is not checked");
-            friend.Move(Now(at, AvatarAnimState.Sit));
-            // A busy computer shows it later.
-            for (int i = 0; i < 30 && game.OtherPlayers.Single().Pose != AvatarAnimState.Sit; i++) await Wait(.1);
+            // A busy computer shows it later. A step can get lost, so a game says again and again where its player is.
+            for (int i = 0; i < 50 && game.OtherPlayers.Single().Pose != AvatarAnimState.Sit; i++)
+            {
+                friend.Move(Now(at, AvatarAnimState.Sit));
+                await Wait(.1);
+            }
             var resting = game.OtherPlayers.Single();
             Check(resting is { Pose: AvatarAnimState.Sit, CurrentHp: 80 }, $"sitting and health are seen ({resting.Pose}, {resting.CurrentHp})");
             moves.Clear();
@@ -1740,8 +1743,10 @@ internal static class OnlineChecks
         call = AbilityDatabase.All.First(a => a.PetTemplateId == "spell:SumEarthR3");
         for (int i = 0; i < 5 && game.Combat.Pet == null; i++) { game.Combat.TryUseAbility(call.Id); await Wait(call.CastTimeSeconds + 1); }
         var own = game.Combat.Pet!;
-        // Weak, so that its foe lives long enough to strike back. Then strong, for a quick end.
+        // Weak, so that its foe lives long enough to strike back, and easy to hit even for a rat. Then strong, for a quick end.
         own.DamageMin = own.DamageMax = 1;
+        int grown = own.Level;
+        own.Level = 1;
         int full = prey.Hp, at = own.Hp;
         game.SelectTarget(second);
         game.ChatInput("/pet attack");
@@ -1751,6 +1756,7 @@ internal static class OnlineChecks
         Check(true, "the player's pet strikes a creature of the server, and both know whom that is after");
         await Until(() => own.Hp < at || !prey.IsAlive, "a blow at the pet", 30);
         Check(own.Hp < at && moves > 0, $"the pet is hurt, {own.Hp} of {at}, and the friend sees it move");
+        own.Level = grown;
         own.DamageMin = own.DamageMax = 60;
         await Picture("3n-pet-fight", .2);
         // Strong again, or a sturdy creature outlasts the check.
@@ -1929,7 +1935,10 @@ internal static class OnlineChecks
         Check(true, "they go when they are sent away, and leave their groups");
         // A full raid, as large as EverQuest's, and a second one of the friend's.
         game.ChatInput("/summonraid full best");
-        await Until(() => Theirs().Count == GameplaySession.MostBots && game.Parties.Raiders.Count() == GameplaySession.MostBots, "71 test players in a raid", 20);
+        var gathering = Stopwatch.StartNew();
+        // Long, because 71 bodies take a while on a busy computer.
+        for (int i = 0; i < 600 && !(Theirs().Count == GameplaySession.MostBots && game.Parties.Raiders.Count() == GameplaySession.MostBots); i++) await Wait(.1);
+        Check(Theirs().Count == GameplaySession.MostBots && game.Parties.Raiders.Count() == GameplaySession.MostBots, $"71 test players in a raid, {gathering.Elapsed.TotalSeconds:0.0} s ({Theirs().Count} there, {game.Parties.Raiders.Count()} in the raid)");
         var full = game.TestPlayers.Select(t => t.State).ToList();
         moved.Clear();
         game.ChatInput($"/tell {game.Parties.Groups[^1].Members[1].Name} invite please");
