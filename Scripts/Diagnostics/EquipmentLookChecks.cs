@@ -29,6 +29,7 @@ internal sealed class EquipmentLookChecks(Node parent, string? assets, Func<stri
         }
         if (mode == "instruments") return await new InstrumentHoldChecks(parent, _root, capture).Run();
         if (mode == "held") return await new InstrumentHoldChecks(parent, _root, capture).RunAll();
+        if (mode == "grip") return await new InstrumentHoldChecks(parent, _root, capture).RunGrip();
         if (mode == "epics") return await new EpicChecks(parent, _root, capture).Run();
         if (mode == "doll") return await new InstrumentHoldChecks(parent, _root, capture).RunDoll();
         _errors.AddRange(Items(_root));
