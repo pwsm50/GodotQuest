@@ -1,5 +1,12 @@
 # EverQuest changelog
 
+## Unreleased — Vah Shir
+
+- Vah Shir wear their armor: cloth, leather, chain and plate, on players, townspeople and others online. EverQuest has no robes or helmets for them.
+- Their weapons go through the fist and point forward instead of along the wrist.
+- The Beastlord has EverQuest's own moving picture on the create screen. The next start copies it and the armor from the EverQuest install.
+- Where a Velious texture is missing, the body shows the older armor again instead of none.
+
 ## Unreleased — Hide your helmet
 
 - Right-click the head slot in the character window to hide or show your helmet, for yourself and for everybody else. A small light in the corner of the slot is lit while helmets show.
