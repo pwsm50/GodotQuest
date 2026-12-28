@@ -205,11 +205,15 @@ public sealed partial class CombatEngine
         mob.CastTarget = null;
         mob.CastRemaining = 0f;
         mob.NextLook = Math.Max(mob.NextLook, spell.RecoverySeconds);
-        if (target is { IsAlive: false }) return;
-        if (target != null && target != mob && target.DistanceTo(mob.X, mob.Y, mob.Z) > spell.ReachMeters * 1.3f + MeleeRange(mob)) return;
+        if (target is { IsAlive: false } || target != null && target != mob && target.DistanceTo(mob.X, mob.Y, mob.Z) > spell.ReachMeters * 1.3f + MeleeRange(mob))
+        {
+            MobCastInterrupted?.Invoke(mob, spell);
+            return;
+        }
         if (target == null && !spell.IsSelfOnly && !spell.IsBeneficial && DistanceToFoe(mob) > spell.ReachMeters * 1.3f + MeleeRange(mob))
         {
             Near(mob, $"{mob.Name}'s target is out of range.");
+            MobCastInterrupted?.Invoke(mob, spell);
             return;
         }
         mob.Mana = Math.Max(0, mob.Mana - mob.CastMana);

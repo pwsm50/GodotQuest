@@ -1,5 +1,11 @@
 # EverQuest changelog
 
+## Unreleased — Casting effects last as long as the spell
+
+- The effects of a spell or song keep playing until it is cast or interrupted, instead of once at the start. They follow the caster.
+- It is the same for the player, creatures, pets and test players. On a server, other players and their pets show their casting effects too, which were missing.
+- Server and players have to update together.
+
 ## Unreleased — Checks leave the player's files alone
 
 - Every check plays in an empty folder of its own: characters, worlds, settings, window places, icon choices and logs. Until now, checks could change `settings.cfg` and wrote into the logs of a running game.
