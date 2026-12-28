@@ -4,6 +4,10 @@
 
 - Empty slots in the character window show EverQuest's own carved stone pictures, also when looking at what another player wears. The next start copies them from the older EverQuest client. Without that client the drawn symbols stay.
 
+## Unreleased — Readable character list
+
+- The dark shade behind the character list reaches past the end of the text and grows with the screen. Zone, level, race and class are brighter, with a dark edge.
+
 ## Unreleased — Clearer numbers and a tidier character sheet
 
 - In every tooltip whatever adds something is green with a plus, and whatever takes something away is red with a minus: items, spells, songs, abilities and buffs. In a comparison with worn gear green still means better, so a shorter delay is green.
