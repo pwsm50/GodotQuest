@@ -45,6 +45,62 @@ internal static class TargetRingChecks
         return ok;
     }
 
+    /// <summary>The zone's own ground around its creatures: whether the ring finds it, and pictures of the steepest places.</summary>
+    private static async Task Around(GameplaySession game, WorldSession world, Action<bool, string> check, Func<string, double, Task>? capture)
+    {
+        const float Radius = 1.5f;
+        var random = new Random(5);
+        var ring = game.Actors.Ring;
+        var npcs = game.Content.Npcs.Where(n => n.IsAlive).ToArray();
+        if (npcs.Length == 0) return;
+        game.Actors.ConfigureMarker(new GameSettings(false) { OutlineTargets = false, RingSize = 150 }, game.Character);
+        game.Actors.SetTarget(npcs[0]);
+        int looked = 0, level = 0, off = 0;
+        var steep = new List<(float Rise, Vector3 At)>();
+        for (int i = 0; i < 1500; i++)
+        {
+            var npc = npcs[random.Next(npcs.Length)];
+            float x = npc.WorldX + random.NextSingle() * 24f - 12f, z = npc.WorldZ + random.NextSingle() * 24f - 12f;
+            float y = world.ClosestSlope(x, z, npc.WorldY, 4f);
+            if (!float.IsFinite(y) || world.Water?.Contains(new Vector3(x, y + .1f, z)) == true) continue;
+            var at = new Vector3(x, y, z);
+            ring.Follow(at);
+            looked++;
+            if (!ring.OnGround) { level++; continue; }
+            if (MathF.Abs(ring.Center.Y - y) > .3f) off++;
+            var around = Enumerable.Range(0, 8).Select(k => world.ClosestSlope(x + MathF.Cos(k * Mathf.Pi / 4) * Radius, z + MathF.Sin(k * Mathf.Pi / 4) * Radius, y, 3f)).ToArray();
+            if (around.All(float.IsFinite) && around.Min() > y - .4f) steep.Add((around.Max() - y, at));
+        }
+        check(looked > 0 && level + off <= looked / 20, $"the zone's own ground: {looked} places, level at {level}, more than 30 cm beside the solid ground at {off}, at most {ring.SlowestMs:0.00} ms");
+        if (capture == null) { game.Actors.SetTarget(null); return; }
+        var eye = new Camera3D { Fov = 50 };
+        world.WorldRoot.AddChild(eye);
+        var body = npcs[0];
+        var home = new Vector3(body.WorldX, body.WorldY, body.WorldZ);
+        var shown = new List<Vector3>();
+        foreach (var (rise, at) in steep.OrderByDescending(s => s.Rise))
+        {
+            if (shown.Any(s => s.DistanceTo(at) < 15f)) continue;
+            shown.Add(at);
+            // From the side where the ground is lowest.
+            var away = Enumerable.Range(0, 16).Select(k => new Vector3(MathF.Cos(k * Mathf.Pi / 8), 0f, MathF.Sin(k * Mathf.Pi / 8))).MinBy(w => world.ClosestSlope(at.X + w.X * 3f, at.Z + w.Z * 3f, at.Y, 5f) is var h && float.IsFinite(h) ? h : 99f);
+            eye.Current = true;
+            eye.LookAtFromPosition(at + away * 5f + Vector3.Up * 5f, at + Vector3.Up * .5f, Vector3.Up);
+            for (int i = 0; i < 20; i++)
+            {
+                (body.WorldX, body.WorldY, body.WorldZ) = (at.X, at.Y, at.Z);
+                game.Actors.SetTarget(body);
+                await game.ToSignal(game.GetTree(), SceneTree.SignalName.ProcessFrame);
+            }
+            GD.Print($"RING picture {shown.Count}: ground rises {rise:0.0} m within {Radius} m");
+            await capture($"ring-{world.ZoneCode}-{shown.Count}", 0);
+            if (shown.Count == 4) break;
+        }
+        (body.WorldX, body.WorldY, body.WorldZ) = (home.X, home.Y, home.Z);
+        eye.QueueFree();
+        game.Actors.SetTarget(null);
+    }
+
     internal static async Task<bool> Run(GameplaySession game, WorldSession world, Func<string, double, Task>? capture)
     {
         bool ok = await Walking(game, world);
@@ -52,6 +108,7 @@ internal static class TargetRingChecks
         var player = world.Player!;
         game.Character.DebugUnkillable = true;
         player.InputEnabled = false;
+        await Around(game, world, Check, capture);
         var origin = player.GlobalPosition + Vector3.Up * 80f;
         var corners = new List<Vector3>();
         void Quad(Vector3 a, Vector3 b, Vector3 c, Vector3 d) => corners.AddRange([a, b, c, a, c, d]);
