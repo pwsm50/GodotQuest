@@ -407,6 +407,7 @@ public partial class GameplaySession : Node
         WireMobAbilities();
         WireRaids();
         WireItemEffects();
+        WireSurvival();
         WireFactions();
         WireSkyTravel();
         WireFerries();
@@ -1172,6 +1173,7 @@ public partial class GameplaySession : Node
                 if (Character.IsAlive && player is { InOneShot: false }) player.PlayOneShot(AvatarAnimState.Damage);
             }
             Graves.Tick(step);
+            TickSurvival(player, step);
             NoteGround();
             Combat.Tick(step);
             WatchPorts();

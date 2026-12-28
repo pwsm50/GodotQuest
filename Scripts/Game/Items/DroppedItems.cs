@@ -14,7 +14,8 @@ internal static class DroppedItems
         Dictionary<string, int>? Stats = null, int Damage = 0, int Delay = 0, string? Model = null, int Material = 0,
         string? Color = null, int Stack = 1, int Bag = 0, int Book = 0, string? Classes = null, string? Races = null,
         int Haste = 0, int[]? Worn = null, int[]? Click = null, int[]? Proc = null, string? Flags = null,
-        int Level = 0, int Best = 0, int[]? Element = null, int[]? Bane = null, int Focus = 0);
+        int Level = 0, int Best = 0, int[]? Element = null, int[]? Bane = null, int Focus = 0,
+        int Weight = 0, int Lighter = 0, int Meal = 0);
 
     /// <param name="More">What Loot.items.json leaves out about its own items, by EverQuest number.</param>
     private sealed record Catalog(List<Row> Items, Dictionary<int, Row> More);
@@ -131,7 +132,11 @@ internal static class DroppedItems
         known.StackLimit = source.StackLimit;
         (known.Click, known.Proc, known.Worn) = (source.Click, source.Proc, source.Worn);
         known.Description = source.Description;
+        (known.Weight, known.Lighter, known.MealSeconds, known.IsAlcohol) = (source.Weight, source.Lighter, source.MealSeconds, source.IsAlcohol);
     }
+
+    /// <summary>EverQuest counts how long a meal lasts in steps of this length.</summary>
+    private const int MealUnitSeconds = 144;
 
     private static ItemDef Build(Row row)
     {
@@ -178,6 +183,10 @@ internal static class DroppedItems
             // The source also stacks some bows and trinkets, which never made sense for gear.
             StackLimit = slot is null or EquipSlot.Ammo || row.Type == 19 ? row.Stack : 1,
             BagSlots = row.Bag,
+            Weight = row.Weight,
+            Lighter = row.Lighter,
+            MealSeconds = row.Meal * MealUnitSeconds,
+            IsAlcohol = row.Type == 38,
             AllowedClasses = slot == null || row.Classes == null ? new() : row.Classes.Split(' ').ToList(),
             IconGlyph = "IT",
             IconColorHex = tint,

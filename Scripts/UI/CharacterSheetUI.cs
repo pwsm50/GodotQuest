@@ -181,7 +181,7 @@ public partial class CharacterSheetUI : CanvasLayer
             foreach (string key in keys)
             {
                 var row = At(p, new Control(), x, y, 374, 54);
-                string label = key switch { "HP" => "Health", "END" => "Endurance", "RUN_SPEED" => "Run Speed", _ => FindLine(key)?.Label.Replace(" Resist", "") ?? key };
+                string label = key switch { "HP" => "Health", "END" => "Endurance", "RUN_SPEED" => "Run Speed", "WEIGHT" => "Weight", "FOOD" => "Food", "DRINK" => "Drink", _ => FindLine(key)?.Label.Replace(" Resist", "") ?? key };
                 Txt(row, label, 0, 0, 218, 54, 25, White, bold: true);
                 _values[key] = (row, Txt(row, "", 206, 0, 168, 54, 25, key.StartsWith("SV_") ? Green : "ffffff", align: Right, bold: true),
                     Txt(row, "", 319, 0, 55, 54, 22, Gold, align: Right, bold: true));
@@ -191,7 +191,7 @@ public partial class CharacterSheetUI : CanvasLayer
         Column(964, 266, ["HP", "END", "RUN_SPEED", "MANA"]);
         Column(964, 564, ["STR", "STA", "AGI", "DEX", "WIS", "INT", "CHA"]);
         Column(1378, 266, ["SV_MAGIC", "SV_FIRE", "SV_COLD", "SV_DISEASE", "SV_POISON"]);
-        Column(1378, 622, ["AC", "ATK", "HASTE"]);
+        Column(1378, 622, ["AC", "ATK", "HASTE", "WEIGHT", "FOOD", "DRINK"]);
         Btn(p, "Loot", 1486, 1528, 112, 56, () => OpenLoot?.Invoke(), size: 21);
         Btn(p, "Book", 1610, 1528, 100, 56, () => OpenBook?.Invoke(), size: 21);
         Btn(p, "J", 1722, 1528, 62, 56, () => OpenJournal?.Invoke(), size: 21).TooltipText = "Quest Journal";
@@ -221,6 +221,7 @@ public partial class CharacterSheetUI : CanvasLayer
             ui.value.Position = new(bonus != 0 ? 150 : 206, 0);
             ui.bonus.Text = bonus == 0 ? "" : bonus.ToString("+0;-0");
         }
+        ShowNeeds(c);
         foreach (var (slot, b) in _gear)
         {
             var item = c.GetEquippedItem(slot);
@@ -236,6 +237,23 @@ public partial class CharacterSheetUI : CanvasLayer
         UpdateMelody();
         _doll.SetCharacter(c, _assetsRoot);
     }
+
+    private void ShowNeeds(CharacterState c)
+    {
+        void Show(string key, string value, bool bad, string tip)
+        {
+            var (row, label, _) = _values[key];
+            label.Text = value;
+            label.AddThemeColorOverride("font_color", new Color(bad ? "e2705f" : "ffffff"));
+            row.TooltipText = tip;
+        }
+        Show("WEIGHT", $"{c.CarriedWeight / 10} / {c.WeightLimit / 10}", c.Overload > 0f,
+            "Pounds carried, and as much as your strength bears.\nMore than that makes you slower and less agile.\nTen coins weigh a pound. A bank keeps what you leave there.");
+        Show("FOOD", Appetite.Describe(c.Appetite.Food, false), c.Appetite.IsHungry, "How long the last meal lasts.\nYou eat by yourself when you have food with you, the first in your bags.");
+        Show("DRINK", Appetite.Describe(c.Appetite.Drink, true), c.Appetite.IsThirsty, "How long the last drink lasts.\nYou drink by yourself when you have water with you, the first in your bags.");
+    }
+
+    internal static string Pounds(int tenths) => FormattableString.Invariant($"{tenths / 10f:0.#}");
 
     private void HideItem() { _tip?.Hide(); _tip?.QueueFree(); _tip = null; }
     internal Button EquipmentButton(EquipSlot slot) => _gear[slot];
@@ -266,6 +284,7 @@ public partial class CharacterSheetUI : CanvasLayer
         foreach (var (stat, n) in item.Stats.Where(k => (k.Key != "AC" || item.IsWeapon) && k.Value != 0)) Fact(stat, n.ToString("+0;-0"));
         if (item.HastePct != 0) Fact("Haste", $"{item.HastePct}%");
         if (item.RunSpeedPct != 0) Fact("Run Speed", $"{item.RunSpeedPct}%");
+        if (item.Weight > 0) Fact("Weight", Pounds(item.Weight));
         if (item.IsUsable && item.ChargesLeft(used) is >= 0 and var left) Fact("Charges", $"{left} of {item.ChargesLeft(0)}");
         string description = item.Description;
         if (string.IsNullOrWhiteSpace(description))
@@ -327,6 +346,7 @@ public partial class CharacterSheetUI : CanvasLayer
         if (effect.AcModifier != 0) parts.Add($"AC {effect.AcModifier:+0;-0}");
         if (effect.HpPerTick != 0) parts.Add($"HP {effect.HpPerTick:+0;-0}/tick");
         if (effect.ManaPerTick != 0) parts.Add($"Mana {effect.ManaPerTick:+0;-0}/tick");
+        if (effect.EndurancePerTick != 0) parts.Add($"Endurance {effect.EndurancePerTick:+0;-0}/tick");
         if (effect.RunSpeedPct != 0f) parts.Add($"Run Speed {effect.RunSpeedPct:+0.#;-0.#}%");
         if (effect.HastePct != 0f) parts.Add($"Haste {effect.HastePct:+0.#;-0.#}%");
         if (effect.SlowPct != 0f) parts.Add($"Slow {effect.SlowPct:+0.#;-0.#}%");
@@ -338,6 +358,9 @@ public partial class CharacterSheetUI : CanvasLayer
         if (effect.HidesFromUndead) parts.Add("Hidden from the undead");
         if (effect.IsInvulnerable) parts.Add("Invulnerable");
         if (effect.IsLevitating) parts.Add("Levitating");
+        if (effect.SeesInvisible) parts.Add("Sees the invisible");
+        if (effect.BreathesWater) parts.Add("Breathes under water");
+        if (effect.IsNourished) parts.Add("Needs no food or drink");
         if (effect.IllusionRace != 0) parts.Add("Illusion");
         if (effect.IsRoot) parts.Add("Rooted");
         if (effect.IsMez) parts.Add("Mezzed");
