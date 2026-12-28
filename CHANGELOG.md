@@ -15,6 +15,9 @@
 - Spells, songs and abilities that strike everything around their caster send out a ring of glowing motes. It flows over the ground and has faded out where the reach ends.
 - Songs show it in full once, then faintly each time they repeat. Creatures, test players and other players on a server show it too.
 - Server and players have to update together.
+## Unreleased — Numbers on stacks
+
+- Stacked items show how many there are in their bottom right corner, white on a dark see-through background: in the inventory, bags, bank, trades, worn gear, hotbars, merchants, the Bazaar and on the pointer. One alone shows no number.
 
 ## Unreleased — Colors instead of labels on combat numbers
 

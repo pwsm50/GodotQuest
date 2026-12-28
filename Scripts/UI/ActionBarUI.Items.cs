@@ -48,9 +48,7 @@ public partial class ActionBarUI
     {
         var (symbol,tone)=CharacterSheetUI.ItemSymbol(item);
         bar.Images[slot]=Icon(bar.Buttons[slot],symbol,0,0,Cell,tone);
-        var count=bar.Counts[slot]=Txt(bar.Images[slot]!,"",0,38,Cell-4,26,19,Gold,true,Right);
-        count.AddThemeColorOverride("font_outline_color",Colors.Black);
-        count.AddThemeConstantOverride("outline_size",5);
+        bar.Counts[slot]=new StackBadge(bar.Images[slot]!,Cell);
         _nextCount=0;
     }
 
@@ -71,8 +69,7 @@ public partial class ActionBarUI
         for(int i=0;i<SlotsPerPage;i++)
         {
             if(bar.Counts[i] is not {} label || ItemOn(bar.Data.Slots[i]) is not {} item) continue;
-            string amount=Amount(item);
-            if(label.Text!=amount) label.Text=amount;
+            label.Write(Amount(item));
         }
     }
 

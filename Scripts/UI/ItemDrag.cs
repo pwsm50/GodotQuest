@@ -63,7 +63,7 @@ internal partial class DragPicture : Control
         layer.AddChild(top);
         var (symbol,tone)=CharacterSheetUI.ItemSymbol(item);
         _icon=Folio.Icon(top,symbol,0,0,Side,tone);
-        if(count>1) Folio.Txt(_icon,$"×{count}",0,38,Side-3,26,20,Folio.Gold,align:Folio.Right,bold:true);
+        new StackBadge(_icon,Side).Count(count);
     }
 
     public override void _Ready()=>Follow(GetViewport().GetMousePosition());

@@ -241,7 +241,7 @@ internal sealed partial class BazaarWindow : CanvasLayer
         _list.AddChild(line);
         var shown = new InventoryItem { Slots = [new InventoryItem { Id = item.Id, Count = count, Used = used, Slots = new InventoryItem?[item.BagSlots] }] };
         _cells.Add(_sheet.MakeView(line, 6, 4, RowHeight - 8, () => shown, 0, _root));
-        Txt(line, item.Name + (count > 1 ? $"  ×{count}" : ""), 146, 0, 410, RowHeight, 24, White, true).ClipText = true;
+        Txt(line, item.Name, 146, 0, 410, RowHeight, 24, White, true).ClipText = true;
         return line;
     }
 
