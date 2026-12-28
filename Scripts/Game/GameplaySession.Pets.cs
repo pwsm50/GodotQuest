@@ -151,7 +151,7 @@ public partial class GameplaySession
         Def = new NpcDef
         {
             Id = id, Name = name, Kind = NpcKind.Npc, ModelCode = model, Level = level, MaxHp = health,
-            HeightFeet = height > 0f ? height : EqRaceHeights.HeightMetersForRace(model, name) / .3048f, Look = (skin, 0),
+            HeightFeet = height > 0f ? height : EqRaceHeights.HeightMetersForRace(model, name) / EqRaceHeights.CharacterMetersPerFoot, Look = (skin, 0),
         },
         CurrentHp = health, IsPlayer = true, Title = $"{owner}'s pet",
     };

@@ -120,6 +120,7 @@ public sealed partial class CombatEngine
         if (ability.TargetType == AbilityTarget.PBAE)
         {
             VisualEffect?.Invoke(ability, null, false);
+            AreaStruck?.Invoke(ability, spell.AreaMeters, pulse);
             Strike(by, _playerX, _playerY, _playerZ, int.MaxValue);
             return;
         }

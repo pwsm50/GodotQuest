@@ -8,8 +8,8 @@ namespace CampCheck.World;
 /// </summary>
 public static class EqModelSizes
 {
-    /// <summary>A size 5 human model is 6.71 units tall and stands 5 feet high in this game.</summary>
-    public const float MetersPerUnit = EqRaceHeights.CharacterMetersPerFoot * 5f / 6.71f;
+    /// <summary>EverQuest draws characters and zones in the same units.</summary>
+    public const float MetersPerUnit = 0.3048f;
 
     private const float DefaultSize = 6f;
 

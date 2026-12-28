@@ -26,7 +26,11 @@ public partial class PlayerController : CharacterBody3D
     /// <summary>How fast a levitating player sinks. No source gives a number, so it is set by feel.</summary>
     private const float LevitateSinkSpeed = 2.5f;
     private const float LevitateRiseSpeed = 2f;
-    public const float JumpHeightMeters = 1.2f;
+    /// <summary>EverQuest's own height, 5.25 units, whatever the race.</summary>
+    public const float JumpHeightMeters = 1.6f;
+    /// <summary>How far above the feet a ledge can be at the top of a jump and still be reached.</summary>
+    public const float LedgeReach = 0.6f;
+    private const float LedgeSpeed = 4f;
     public const float Gravity = 24f;
     /// <summary>Falling gets no faster than this, after about 19 m. Set by feel: no source gives a number.</summary>
     public const float MaxFallSpeed = 30f;
@@ -35,7 +39,12 @@ public partial class PlayerController : CharacterBody3D
     private const float FullSpeedDegrees = 65f;
     public const float CapsuleRadius = 0.36f;
     public const float CapsuleHeight = 1.8f;
-    public const float PivotHeight = 1.55f;
+    public const float PivotHeight = 1.76f;
+    /// <summary>
+    /// How much of the character's height bumps into walls and ceilings. EverQuest's body is lower than the model as well,
+    /// three quarters of it, which is how tall races get through its doors.
+    /// </summary>
+    private const float BodyShare = 0.88f;
     public const float SafeRecordInterval = 0.2f;
     public const float AirSteerAcceleration = 12f;
 
@@ -74,7 +83,7 @@ public partial class PlayerController : CharacterBody3D
     internal int TurnRadius { get; set; } = DefaultTurnRadius;
     /// <summary>Base multiplier for walk/run clip playback; the options slider changes it at runtime.</summary>
     public const float DefaultAnimationSpeedMultiplier = 1.90f;
-    /// <summary>Fall animation only shows after dropping this far below the airborne apex (a 1.2 m jump stays in Jump).</summary>
+    /// <summary>Fall animation only shows after dropping this far below the airborne apex (a jump stays in Jump).</summary>
     public const float FallAnimationDropMeters = 2.0f;
 
     /// <summary>Part of the running speed kept in the water. Rises with the Swimming skill.</summary>
@@ -472,8 +481,8 @@ public partial class PlayerController : CharacterBody3D
         _modelLift = -_modelSole * _modelScale;
         _modelRoot.Position = new Vector3(0f, _modelLift, 0f);
 
-        // Capsule matches the character's race height so big races do not clip through doorways/ceilings.
-        _capsuleHeightMeters = Mathf.Clamp(_visualHeight, 0.9f, 3.4f);
+        // Grows with the race, so that big races do not walk through what is over a doorway.
+        _capsuleHeightMeters = Mathf.Clamp(_visualHeight * BodyShare, 0.9f, 3.4f);
         _capsuleRadiusMeters = CapsuleRadius * Mathf.Clamp(_capsuleHeightMeters / CapsuleHeight, 0.72f, 1.5f);
         if (_collisionShape.Shape is CapsuleShape3D capsule)
         {
@@ -786,8 +795,10 @@ public partial class PlayerController : CharacterBody3D
         {
             _launch = null;
             Velocity = launch;
+            _ledge = null;
             grounded = false;
         }
+        bool climbing = _ledge != null && ClimbLedge(wishDir * speed, grounded);
 
         Vector3 before = GlobalPosition;
         bool runningOnGround = grounded && !Flying && horizontalBefore.LengthSquared() > 1e-6f;
@@ -797,7 +808,10 @@ public partial class PlayerController : CharacterBody3D
         else if (runningOnGround)
             MoveAlongGround(horizontalBefore, dt);
         else
+        {
             MoveAndSlide();
+            if (!climbing && !IsOnFloor() && !Flying && !_swimming && !_dead && !IsLevitating) LookForLedge(wishDir);
+        }
 
         Vector3 actualDelta = GlobalPosition - before;
         float planarSpeed = new Vector2(actualDelta.X, actualDelta.Z).Length() / dt;
@@ -991,6 +1005,55 @@ public partial class PlayerController : CharacterBody3D
             return motion.Length() < .029f && TryStep(way * .03f);
         GlobalPosition = raised.Origin + _stepCollision.GetTravel();
         return true;
+    }
+
+    private float? _ledge;
+
+    /// <summary>
+    /// At the top of a jump against a wall, looks for ground just above the feet. EverQuest lets the body slide over
+    /// such an edge, which is how its players get onto ledges a little higher than they can jump.
+    /// </summary>
+    private void LookForLedge(Vector3 wish)
+    {
+        if (MathF.Abs(Velocity.Y) > 2f || wish == Vector3.Zero) return;
+        for (int i = 0; i < GetSlideCollisionCount(); i++)
+        {
+            var into = -GetSlideCollision(i).GetNormal() with { Y = 0f };
+            if (into.Length() < .3f) continue;
+            into = into.Normalized();
+            if (into.Dot(wish) < .3f) continue;
+
+            var raised = GlobalTransform;
+            float feet = raised.Origin.Y;
+            if (TestMove(raised, Vector3.Up * (LedgeReach + .05f))) continue;
+            raised.Origin += Vector3.Up * (LedgeReach + .05f);
+            var over = into * (_capsuleRadiusMeters + .06f);
+            if (TestMove(raised, over)) continue;
+            using var ray = PhysicsRayQueryParameters3D.Create(raised.Origin + over, raised.Origin + over + Vector3.Down * LedgeReach, CollisionMask);
+            var tread = GetWorld3D().DirectSpaceState.IntersectRay(ray);
+            if (tread.Count == 0 || IsSteep(tread["normal"].AsVector3().Abs())) continue;
+            _ledge = tread["position"].AsVector3().Y;
+            return;
+        }
+    }
+
+    /// <summary>Rises until the feet are over the ledge and then goes on at full speed. False once that is over.</summary>
+    private bool ClimbLedge(Vector3 wish, bool grounded)
+    {
+        float left = _ledge!.Value + .03f - GlobalPosition.Y;
+        if (grounded || wish == Vector3.Zero || left > LedgeReach + .1f || Flying || _swimming || _dead || IsLevitating || Phasing)
+        {
+            _ledge = null;
+            return false;
+        }
+        if (left > 0f)
+        {
+            Velocity = wish with { Y = MathF.Min(LedgeSpeed, left * Engine.PhysicsTicksPerSecond + .01f) };
+            return true;
+        }
+        _ledge = null;
+        Velocity = wish;
+        return false;
     }
 
     private void Rescue()

@@ -76,13 +76,22 @@ internal sealed class SpellEffects
     {
         if (_byName.TryGetValue(a.Name,out var stages) && stages[cast ? 0 : 2].Count > 0)
             return stages[cast ? 0 : 2];
-        Color c = a.HealMax > 0 || a.HpPerTick > 0 ? new("61ffac") :
-            a.IsSong ? new("c997ff") : a.Resist switch
-            {
-                ResistType.Fire => new("ff7639"), ResistType.Cold => new("64dcff"),
-                ResistType.Poison or ResistType.Disease => new("adf361"), _ => new("ffe2a1")
-            };
-        return [new("",c,Colors.White,.13f,.72f,2,1)];
+        return [new("",Plain(a),Colors.White,.13f,.72f,2,1)];
+    }
+
+    private static Color Plain(AbilityDef a) => a.HealMax > 0 || a.HpPerTick > 0 ? new("61ffac") :
+        a.IsSong ? new("c997ff") : a.Resist switch
+        {
+            ResistType.Fire => new("ff7639"), ResistType.Cold => new("64dcff"),
+            ResistType.Poison or ResistType.Disease => new("adf361"), _ => new("ffe2a1")
+        };
+
+    /// <summary>One bright color for the spell: that of its own particles where they have one.</summary>
+    internal Color Tint(AbilityDef a)
+    {
+        var own = Get(a, false).SelectMany(e => new[] { e.Start, e.End }).Where(c => c.V > .25f).OrderByDescending(c => c.S * c.V).FirstOrDefault();
+        var color = own.S * own.V > .2f ? own : Plain(a);
+        return Color.FromHsv(color.H, Math.Min(color.S, .8f), 1f);
     }
 }
 
@@ -95,6 +104,7 @@ public partial class CombatFeedback : Node3D
     private readonly Task<SpellEffects> _catalog;
     private readonly List<(Node2D Text, CombatMob? Target, SpawnedNpc? Pet, NumberMotion Motion)> _numbers = new();
     private int _bursts;
+    internal RangePulses Pulses { get; }
     private int _lane;
     private static Task<SpellEffects>? _shared;
     private static string? _root;
@@ -105,6 +115,8 @@ public partial class CombatFeedback : Node3D
         .Select(e => Path.GetFileNameWithoutExtension(e.Image)+":"+e.Frames).Distinct().ToArray();
     public int ParticlesStarted { get; private set; }
     public int TextCount => _numbers.Count;
+    /// <summary>Numbers that can be seen now, and the layer they are on.</summary>
+    internal (int Count, int Layer) SeenForTest => (_layer.Visible ? _numbers.Count(n => n.Text.Visible) : 0,_layer.Layer);
     public CombatFeedback(WorldSession world, GameplaySession game)
     {
         _world = world;
@@ -117,10 +129,12 @@ public partial class CombatFeedback : Node3D
         }
         _catalog = _shared;
         AddChild(_layer);
+        AddChild(Pulses = new RangePulses(world));
         game.Combat.CombatText += Float;
         // Over the pet, not over its owner.
         game.Combat.PetText += (pet, kind, amount) => { if (game.BodyOf(pet) is { } body) Float(null, kind, amount, body); };
         game.Combat.VisualEffect += Play;
+        game.Combat.AreaStruck += (ability, meters, again) => ShowReach("", ability, Foot(null), meters, again);
         game.Character.PeriodicHealth += amount => Float(null,amount > 0 ? "HoT" : "DoT", amount);
     }
 
@@ -252,7 +266,8 @@ public partial class CombatFeedback : Node3D
         ShowCasts((float)delta);
         var camera = GetViewport().GetCamera3D();
         if (camera == null) return;
-        _layer.Visible = !_game.Sheet.Visible && !_game.Escape.Visible && !_game.SpellBook.Visible;
+        // Every window is on a higher layer and covers them. The Escape menu clears the screen of names and the HUD too.
+        _layer.Visible = !_game.Escape.Visible;
         for (int i = _numbers.Count-1; i >= 0; i--)
         {
             var entry = _numbers[i];
@@ -297,6 +312,12 @@ public partial class CombatFeedback : Node3D
             burst.Emitting = true;
         }
     }
+
+    /// <summary>Shows how far something around its caster reaches.</summary>
+    /// <param name="caster">The id of their body. The player's own is empty.</param>
+    /// <param name="again">A song that goes on.</param>
+    internal void ShowReach(string caster, AbilityDef ability, Vector3 foot, float meters, bool again)
+        => Pulses.Show(caster, ability.Id, _catalog.IsCompletedSuccessfully ? _catalog.Result.Tint(ability) : Colors.White, foot, meters, again);
 
     private Vector3 Center(Vector3 foot, float height, float yaw, int anchor, bool own)
     {

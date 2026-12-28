@@ -4,7 +4,9 @@ Scope: classic EverQuest (1999-2001). This file complements `docs/reference/race
 
 ## 1. Model scale: why the models looked massive
 
-Proven reference: `docs/reference/race-heights.md` (mod 0.77.0). The approved rule is:
+**Out of date since 2026-12-28:** characters now use the same units as the zones, see `docs/reference/model-sizes.md`. What follows is the earlier rule.
+
+Proven reference: `docs/reference/race-heights.md` (mod 0.77.0). The approved rule was:
 
 - **Zones**: one EQ foot = **0.3048 m** (real-world foot). Extractor zone glTF is in scene units where **1 scene unit = 10 EQ units/feet** (zone node scale 0.1), so the converter scale is **3.048 m per raw scene unit**, not 0.3. The old Godot converter derived its unit scale from the raw `hum` glTF bounds; skinned character glTF bounds are in mesh units and do not represent zone units, so that produced a wrong zone scale (zone too small) while characters were separately normalized to 1.8 m -> **models looked huge against the zone**.
 - **Characters and NPCs**: one EQ foot = **0.36 m**, deliberately 18% larger than raw zone geometry so a 5-ft Wood Elf is 1.80 m (the mod's approved Kelethin guard height) and walkways read well. Height = `eq_height_ft * 0.36`; normalize each model's rest-pose height to that target (male/female equal).

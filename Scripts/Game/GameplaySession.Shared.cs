@@ -316,6 +316,7 @@ public partial class GameplaySession
         mob.Casting = phase == CastPhase.Begun && spell.CastSeconds > 0f ? spell : null;
         if (phase == CastPhase.Broken) return;
         Feedback.Play(spell.Look, mob, phase == CastPhase.Begun);
+        if (phase == CastPhase.Done) ShowMobReach(mob, spell);
         if (phase == CastPhase.Begun && mob.Holder != null) Nearby(npc, ChatKind.Combat, $"{npc.Name} begins to cast a spell.");
     }
 

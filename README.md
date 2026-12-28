@@ -50,7 +50,7 @@ This slice includes the following features.
 
 - classic EverQuest character creation: race, class (valid classic combos), gender, face, deity, name, and 20 bonus attribute points. Race and class choices appear to the left of the central preview with starting details on the right
 - per-race starting zone and per-class guild hall spawn (with a notice and fallback zone when the start zone is not converted yet)
-- third-person avatar with race height (0.36 m per EQ foot), fixed facing while running, and full animation-state hooks (idle, walk, run, jump, swim, sit, crouch, cast, instrument, attack, damage, death, etc.)
+- third-person avatar with race height at the scale of the zone, fixed facing while running, and full animation-state hooks (idle, walk, run, jump, swim, sit, crouch, cast, instrument, attack, damage, death, etc.)
 - classic HUD, target frame, spell/ability action bar (12 slots per bar), character sheet (E), quest journal (J), Escape menu with tabbed options and debug tools, and editable UI layout (K)
 - researched zone population: NPCs, roaming mobs, dialogs (H), quests, zone lines, guild halls and spell merchants
 - classic combat: spells, songs/instruments, pets, buffs/debuffs, abilities, auto-attack, smart Tab targeting and click targeting
@@ -186,7 +186,7 @@ dotnet run --project tools/CampCheck.Converter -c Release -- --zone gfaydark --m
 
 - If you omit `--zone` and several zones exist, the converter lists them and prompts. `--zone auto` picks the first sorted zone.
 - Default mob is race `hum`; override with `--mob <code>` (or `--mob auto` for first available).
-- Default unit scale is the canonical zone scale **3.048 m per raw extractor scene unit** (`docs/reference/race-heights.md`); override with `--scale <m/unit>`. Characters and NPCs use **0.36 m per EQ foot** (Wood Elf 1.80 m, Human 2.16 m, Ogre 3.24 m, Gnome 1.08 m). Caches baked with the old 1.8 m rule must be re-baked (`run.ps1` detects converter source changes and re-bakes).
+- Default unit scale is the canonical zone scale **3.048 m per raw extractor scene unit** (`docs/reference/race-heights.md`); override with `--scale <m/unit>`. Characters and NPCs use the same units (`docs/reference/model-sizes.md`): Wood Elf 2.05 m, Human 2.45 m, Ogre 3.68 m, Gnome 1.23 m. Caches baked with the old 1.8 m rule must be re-baked (`run.ps1` detects converter source changes and re-bakes).
 - The converter rewrites `<cache>/<zone>/` from scratch, writes `zone.json`, `cells/cell_x_z.bin`, `collision.bin`, `map.bin`, `mob_far.bin`, `textures/<hash>.rgba`, and records the zone in `<cache>/last_zone.txt`.
 - Converter options: `--assets`, `--cache`, `--zone`, `--mob`, `--cell-size` (64), `--scale`, `--max-texture` (1024), `--list`, `--verbose`, `--help`.
 - `--icons` copies the spell and item icons from the EverQuest install (`--eq <folder>` to point at another one) into `<assets>\icons` and stops. `run.ps1` does this when they are missing. See `docs/reference/icons.md`.
