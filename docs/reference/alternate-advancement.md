@@ -36,9 +36,15 @@ Anything that an ability improves asks for it: `Alternate.Value(AaEffect.DoubleR
 
 `Scripts/Game/Combat/CombatEngine.Mastery.cs` holds what the abilities add to blows, ripostes, strikes, Harm Touch, Lay on Hands and Mend. Chances come from the TAKP server. Warriors and monks also strike a third time from level 60 (13.5% after a double attack), which Flurry builds on. Combat Agility and Combat Stability are simply fewer and weaker blows, because the game has no armor classes of the later server. Improved Lay on Hands heals up to 7,500.
 
-## Bought, but without effect yet
+## Rare and special ones
 
-Living Shield (no shielding), Permanent Illusion, Elemental Pact (no reagents), Scribble Notes (writing takes no time), Soul Abrasion, Unfailing Divinity, Dragon Punch (nothing is knocked back).
+- **Living Shield** makes the warriors' [`/shield`](melee.md#shielding-a-friend) last 12 seconds longer per rank.
+- **Permanent Illusion** keeps an illusion through zoning and logging out. Without it, an illusion ends there, as in EverQuest. Minor Illusion and Illusion: Tree always end.
+- **Elemental Pact** lets magicians summon pets without using up the reagent, which they still need to carry.
+- **Soul Abrasion** strengthens the extra damage of a shadow knight's own weapon blessings.
+- **Unfailing Divinity** gives Death Pact and Divine Intervention a second, smaller heal when the first try fails.
+- **Dragon Punch** can push the target back. Walls and ledges stop it.
+- **Scribble Notes** can be bought but changes nothing, because writing a spell into the book takes no time here.
 
 ## Tests
 

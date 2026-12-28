@@ -433,6 +433,7 @@ public partial class GameplaySession
         void IFarFights.Wound(CombatMob mob, int amount) => Tell(Msg.Wound, mob, w => w.Write(amount));
         void IFarFights.Uncharm(CombatMob mob) => Tell(Msg.Uncharm, mob);
         void IFarFights.Banish(CombatMob mob) => Tell(Msg.Banish, mob);
+        void IFarFights.Push(CombatMob mob) => Tell(Msg.Push, mob);
         void IFarFights.Enchant(CombatMob mob, ActiveEffect effect, bool own)
         {
             if (!TellFoe(mob, DuelBlow.Enchant, w => SharedZone.WriteEffect(w, effect))) Tell(Msg.Enchant, mob, w => { w.Write(own); SharedZone.WriteEffect(w, effect); });

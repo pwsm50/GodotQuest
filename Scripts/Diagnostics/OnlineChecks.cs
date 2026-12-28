@@ -1292,7 +1292,7 @@ internal static class OnlineChecks
         Check(game.Chat.Texts.Any(t => t.Contains("heals you for 12")), "a friend's heal arrives and says from whom");
         var ward = AbilityDatabase.All.First(a => a.Spell is { IsBeneficial: true, Destination: null } s && a.TargetType == AbilityTarget.SingleAlly && s.Effects.Any(e => e.Kind == 1) && a.Level <= 20);
         int armor = game.Character.ActiveEffects.Count;
-        friend.Tell(Msg.Aid, w => { w.Write(me); w.Write((byte)AidKind.Spell); w.Write(ward.Id); w.Write(1f); w.Write(false); w.Write(0); w.Write(0); });
+        friend.Tell(Msg.Aid, w => { w.Write(me); w.Write((byte)AidKind.Spell); w.Write(ward.Id); w.Write(1f); w.Write(false); w.Write(0); w.Write(0); w.Write(0); });
         await Until(() => game.Character.ActiveEffects.Any(e => e.Id == ward.Id), "the ward", 5);
         Check(game.Character.ActiveEffects.Count == armor + 1, $"so does a buff: {ward.Name}");
         game.Character.RemoveEffect(ward.Id);
@@ -1736,7 +1736,7 @@ internal static class OnlineChecks
         walk(app.World.Player.GlobalPosition + new Vector3(3, 0, 0));
         await Wait(.4);
         tank.RemoveEffect(ward.Id);
-        friend.Tell(Msg.Aid, w => { w.Write(tankId); w.Write((byte)AidKind.Spell); w.Write(ward.Id); w.Write(1f); w.Write(false); w.Write(0); w.Write(0); });
+        friend.Tell(Msg.Aid, w => { w.Write(tankId); w.Write((byte)AidKind.Spell); w.Write(ward.Id); w.Write(1f); w.Write(false); w.Write(0); w.Write(0); w.Write(0); });
         await Until(() => tank.ActiveEffects.Any(e => e.Id == ward.Id) || Shown("did not take hold"), "the friend's ward", 5);
         Check(tank.ActiveEffects.Any(e => e.Id == ward.Id) && game.Character.ActiveEffects.All(e => e.Id != ward.Id), $"a friend's {ward.Name} lands on a test player and on nobody else");
         // Nobody can speak for the test players of others.

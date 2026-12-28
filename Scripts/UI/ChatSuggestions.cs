@@ -137,6 +137,7 @@ internal partial class ChatUI
         "/trader"=>"sell from your trader's satchels in the Bazaar",
         "/bazaar"=>"search what players sell in the Bazaar",
         "/duel"=>"challenge the targeted player",
+        "/shield"=>"warriors take blows for the targeted player",
         "/follow"=>"run after the targeted player, again to stop",
         "/split"=>"platinum gold silver copper · share with your group",
         "/inspect"=>"look at the targeted player's gear · on / off",

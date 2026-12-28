@@ -16,6 +16,7 @@ public partial class GameplaySession
     private void WireRaids()
     {
         Combat.RaidShout += ShowRaidShout;
+        Combat.MobPushed += PushBack;
         Combat.PlayerThrown += (mob, outward, upward) =>
         {
             if (_world.Player is not { } player) return;
@@ -24,6 +25,27 @@ public partial class GameplaySession
             away = away.LengthSquared() < 0.01f ? new Vector3(MathF.Sin(mob.Yaw), 0f, MathF.Cos(mob.Yaw)) : away.Normalized();
             player.Launch(away * outward + Vector3.Up * upward);
         };
+    }
+
+    /// <summary>How far Dragon Punch knocks its target back: 3 of EverQuest's units.</summary>
+    private const float PushMeters = 3f * MobClassDatabase.MetersPerUnit;
+
+    /// <summary>Knocks a creature away from somebody, as far as there is ground and no wall.</summary>
+    internal void PushBack(CombatMob mob, CombatEngine by)
+    {
+        if (mob.IsRemote || Content.FindNpc(mob.DefId) is not { IsAlive: true } npc || !mob.IsAlive) return;
+        Vector3 at = At(npc), away = new(at.X - by.PlayerX, 0f, at.Z - by.PlayerZ);
+        away = away.LengthSquared() < .01f ? new Vector3(-MathF.Sin(npc.Yaw), 0f, -MathF.Cos(npc.Yaw)) : away.Normalized();
+        Vector3 next = at + away * PushMeters;
+        if (!ClearPath(at, next + away * .3f)) return;
+        float floor = _world.ClosestFloor(next.X, next.Z, at.Y, StepMeters, float.NaN);
+        if (float.IsNaN(floor))
+        {
+            // The edge of a ledge holds it, unless it stands on nothing to begin with.
+            if (!float.IsNaN(_world.ClosestFloor(at.X, at.Z, at.Y, StepMeters, float.NaN))) return;
+            floor = at.Y;
+        }
+        Place(npc, next with { Y = npc.Swimming ? MathF.Max(at.Y, floor) : floor });
     }
 
     private void ShowRaidShout(CombatMob mob, string text)

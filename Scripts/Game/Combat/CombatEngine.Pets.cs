@@ -564,7 +564,7 @@ public sealed partial class CombatEngine
     internal void LandOnPetFrom(CombatEngine caster, AbilityDef ability, float power, int healing, int longer)
     {
         if (ability.Spell == null) return;
-        caster._aidFocus = (healing, longer);
+        caster._aidFocus = (healing, longer, 0);
         LandOnPet(new ClassCast(caster, ability, power, false));
     }
 

@@ -40,7 +40,7 @@ const info={
   'Quick Summoning':'Spells that call pets, items or people are cast 10, 25 and 50% faster.','Frenzied Burnout':'Your pet goes berserk for a minute.',
   'Elemental Form: Fire':'You take the form of a fire elemental, which burns those who strike you.','Elemental Form: Water':'You take the form of a water elemental, which restores mana.',
   'Elemental Form: Earth':'You take the form of an earth elemental, with more health and stamina.','Elemental Form: Air':'You take the form of an air elemental, which floats and resists magic.',
-  'Improved Reclaim Energy':'Sending your pet back returns more of its mana.','Turn Summoned':'Frightens the summoned creatures around the target and burns them.','Elemental Pact':'Calling a pet uses up no reagents.',
+  'Improved Reclaim Energy':'Sending your pet back returns more of its mana.','Turn Summoned':'Frightens the summoned creatures around the target and burns them.','Elemental Pact':'Calling a pet needs its reagents, but does not use them up.',
   'Lifeburn':'Burns all your health to do as much damage, and leaves you nearly dead.','Dead Mesmerization':'Puts the undead around the target to sleep and may make them forget.','Fearstorm':'Frightens every creature around the target.',
   'Flesh to Bone':'Turns the meat or body part on your cursor into bone chips.','Call to Corpse':'Calls a corpse to you without a coffin.','Divine Stun':'Stuns a creature up to level 68 for a moment.',
   'Improved Lay on Hands':'Lay on Hands heals completely.','Slay Undead':'Now and then a blow destroys one of the undead.','Act of Valor':'You give all your health to the target, and die.',
@@ -55,7 +55,7 @@ const info={
   'Spell Casting Fury Mastery':'Another 2, 4 and 6% chance that a damage spell hits twice as hard.','Extended Notes':'Your songs reach 10, 15 and 25% farther.','Dragon Punch':'Your Dragon Punch, or Tail Rake, knocks the target back.',
   'Strong Root':'Roots a creature that is hard to root, for 48 seconds.','Singing Mastery':'Your voice strengthens songs more.','Body and Mind Rejuvenation':'1 more health and mana every six seconds.',
   'Physical Enhancement':'2% more health, 2% less damage from blows, and 2% more blows avoided.','Adv. Trap Negotiation':'You can look for traps and disarm them sooner.','Acrobatics':'You take 5, 10 and 20% less damage from falls.',
-  'Scribble Notes':'You write songs in your book at once.','Chaotic Stab':'Backstab does its least damage even from the front.','Pet Discipline':'You can order your pet to hold.',
+  'Scribble Notes':'You write songs in your book at once. Here everybody does, so it changes nothing.','Chaotic Stab':'Backstab does its least damage even from the front.','Pet Discipline':'You can order your pet to hold.',
   'Hobble of Spirits':'Your warder slows the feet of those it strikes.','Frenzy of Spirit':'You strike in a frenzy for 48 seconds.','Paragon of Spirit':'Restores health and mana of your group for 36 seconds.',
   'Advanced Innate Strength':'2 more strength for each rank.','Advanced Innate Stamina':'2 more stamina for each rank.','Advanced Innate Agility':'2 more agility for each rank.','Advanced Innate Dexterity':'2 more dexterity for each rank.',
   'Advanced Innate Intelligence':'2 more intelligence for each rank.','Advanced Innate Wisdom':'2 more wisdom for each rank.','Advanced Innate Charisma':'2 more charisma for each rank.',
@@ -91,7 +91,7 @@ const info={
 
 const effects=new Map;
 for(const e of db.aa_effects) { if(!effects.has(e.aaid)) effects.set(e.aaid,[]); effects.get(e.aaid).push(e); }
-const wanted=new Set([2759,2760,2761]),abilities=[];
+const wanted=new Set([2759,2760,2761,2767]),abilities=[];
 for(const a of db.altadv_vars.sort((x,y)=>x.type-y.type||x.eqmacid-y.eqmacid)){
   if(a.name==='NOT USED'||a.special_category===2||LEFT_OUT.has(a.skill_id)) continue;
   if(!info[a.name]) throw new Error('No description of '+a.name);

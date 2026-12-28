@@ -22,6 +22,7 @@ public partial class GameplaySession
 
     private void WireItemEffects()
     {
+        foreach (string id in Character.ActiveEffects.Where(CharacterState.StaysBehind).Select(e => e.Id).ToList()) Character.RemoveEffect(id);
         Combat.PlayerTeleported += place => { TakeGroupAlong(); TravelBySpell(place.Zone, place); };
         Combat.PlayerGated += () => TravelBySpell(QuestRecord.Bind?.Zone ?? _start.ZoneCode, QuestRecord.Bind);
         Combat.PlayerShadowStepped += ShadowStep;

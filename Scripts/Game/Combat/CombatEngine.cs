@@ -1225,7 +1225,7 @@ public sealed partial class CombatEngine
         int damage = Math.Max(1, (int)MathF.Round(raw * 100f / (100f + Math.Max(0, targetAc))));
         if (pet == null) damage = SoftenBlow(damage);
         if (verb != null) Message?.Invoke($"{mob.Name} {verb} {pet?.Name ?? _player.Name} for {damage} points of damage.");
-        DamagePlayerSide(mob, damage, melee: true);
+        DamagePlayerSide(mob, ShareBlow(mob, damage), melee: true);
         if (mob.Effects.Sum(e => e.RecoilDamage) is var recoil and > 0) DamageMob(mob, recoil, "recoil");
         if (_player.IsAlive && mob.IsAlive) TryMobProc(mob, weapon);
         return true;
@@ -1247,7 +1247,11 @@ public sealed partial class CombatEngine
             HurtPet(pet, mob, damage, melee);
             return;
         }
+        HurtPlayer(mob, damage, melee, magic);
+    }
 
+    private void HurtPlayer(CombatMob mob, int damage, bool melee, bool magic)
+    {
         if (_player.IsInvulnerable) return;
         if (melee)
         {
@@ -1291,10 +1295,15 @@ public sealed partial class CombatEngine
     private void TryDeathSave()
     {
         if (_player.Hp >= _player.MaxHp * NearDeath || _player.ActiveEffects.MaxBy(e => e.DeathSave) is not { DeathSave: > 0 } save) return;
-        int charisma = _player.GetStat(StatId.Charisma);
-        if (!Roll(charisma < 97 ? 30 : charisma > 245 ? 80 : (int)((charisma * 3.2f + 1f) / 10f))) return;
+        int charisma = _player.GetStat(StatId.Charisma), chance = charisma < 97 ? 30 : charisma > 245 ? 80 : (int)((charisma * 3.2f + 1f) / 10f), share = 100;
+        if (!Roll(chance))
+        {
+            // Unfailing Divinity gives a second chance at a part of the healing.
+            if (save.SecondSave <= 0 || !Roll(chance)) return;
+            share = save.SecondSave;
+        }
         _player.RemoveEffect(save.Id);
-        ApplyHealing(save.DeathSave >= 2 ? 8000 : 300);
+        ApplyHealing((save.DeathSave >= 2 ? 8000 : 300) * share / 100);
         Message?.Invoke($"{save.Name} saves you from death.");
     }
 
@@ -1414,6 +1423,7 @@ public sealed partial class CombatEngine
     {
         if (_player.IsAlive) _deathHandled = false;
         _clock += dt;
+        TickShield();
 
         // Timers.
         if (_cooldowns.Count > 0)

@@ -39,6 +39,8 @@ internal enum Msg : byte
     // The pets of a player, both ways.
     // The gift is for a creature that somebody holds by a charm.
     Pet = 160, PetMoves, PetGift,
+    // A player knocks a creature back.
+    Push = 165,
     // Test players of a player.
     BotAsk = 170, BotGrant, BotCome, BotMoves, BotAct, BotClear,
     // The stalls of player traders in the Bazaar.
@@ -59,7 +61,7 @@ internal enum Msg : byte
 internal static class Wire
 {
     /// <summary>Raise this whenever a message changes. Game and server have to agree on it.</summary>
-    internal const int Protocol = 53;
+    internal const int Protocol = 54;
     internal const int DefaultPort = 27960;
     internal const uint Magic = 0x43435145;
     /// <summary>The certificate carries this name, whatever the address of the server.</summary>

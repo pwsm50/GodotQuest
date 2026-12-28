@@ -116,7 +116,7 @@ public sealed partial class CombatEngine
             {
                 if (friend.Aid is { } far)
                 {
-                    far.Land(this, ability, power, pulse, Focus(MoreHealing, ability), Focus(LongerSpell, ability));
+                    far.Land(this, ability, power, pulse, Focus(MoreHealing, ability), Focus(LongerSpell, ability), again: _player.Alternate.Value(AaEffect.DeathPact));
                     if (ClassSpells.Direct(spell, _player.Level).Healing is var healing and > 0) HealedFar(friend, by.Scaled(healing));
                     if (!pulse) Message?.Invoke($"{spell.Name} lands on {friend._player.Name}.");
                 }
@@ -183,6 +183,7 @@ public sealed partial class CombatEngine
         if (by.Ability.IsSong && effect.RunSpeedPct > 0f) effect.RunSpeedPct += _player.Alternate.Value(AaEffect.SongRunSpeed);
         effect.Id = by.EffectId;
         effect.Source = by.Ability.IsSong ? "Bard song" : "Spell";
+        if (effect.DeathSave > 0) effect.SecondSave = Aid != null ? _aidFocus.Again : _player.Alternate.Value(AaEffect.DeathPact);
         if (effect.IsRoot) effect.RootHold = _player.Alternate.Value(AaEffect.RootHolds);
         if (by.Ability.IsSong && !effect.IsStun) effect.DurationSeconds = effect.RemainingSeconds = SongDurationSeconds;
         else if (effect.DurationSeconds > 0f && !effect.IsStun)

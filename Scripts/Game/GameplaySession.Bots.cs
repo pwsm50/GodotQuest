@@ -236,6 +236,7 @@ public partial class GameplaySession
             if(Notable(bot,null)) Nearby(actor,ChatKind.Combat,$"{actor.Name} {(ability.IsSong?"sings":ability.IsSpell?"casts":"uses")} {ability.Name}."); };
         engine.WorldTouched+=touch=>TouchWorld(bot,touch);
         engine.RaidShout+=ShowRaidShout;
+        engine.MobPushed+=PushBack;
         engine.PlayerSummoned+=mob=>Place(actor,new Vector3(mob.X,mob.Y,mob.Z));
         engine.PlayerThrown+=(mob,outward,_)=>{
             var at=At(actor);

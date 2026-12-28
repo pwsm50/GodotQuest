@@ -25,7 +25,7 @@ internal enum AaEffect
 /// <summary>Abilities whose effect no number in the list describes.</summary>
 internal static class Aa
 {
-    internal const int CastingMastery = 83, Reinforcement = 86, Durability = 107, MassGroupBuff = 128, AlchemyMastery = 150, JewelcraftMastery = 159, ElementalPact = 182,
+    internal const int CastingMastery = 83, Reinforcement = 86, Durability = 107, MassGroupBuff = 128, AlchemyMastery = 150, PermanentIllusion = 158, JewelcraftMastery = 159, ElementalPact = 182,
         ImprovedLayOnHands = 189, PoisonMastery = 244, ReinforcementMastery = 266, PhysicalEnhancement = 279, Acrobatics = 283, ScribbleNotes = 286, PlanarDurability = 423,
         FeignedMinion = 574, AnimationEmpathy = 580, RushToJudgment = 583, LivingShield = 586, ConsumptionOfTheSoul = 589, FerventBlessing = 593, TouchOfTheWicked = 596, ShroudOfStealth = 605,
         Ingenuity = 625, TheftOfLife = 634, UnholyTouch = 646;

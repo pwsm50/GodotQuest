@@ -199,6 +199,7 @@ public partial class GameplaySession
                 case "/trader": OpenBazaar(selling:true); break;
                 case "/bazaar": OpenBazaar(selling:false); break;
                 case "/duel": DuelWith(Target); break;
+                case "/shield": if(Combat.Shield(Combat.AllyPet ? null : Combat.AllyTarget) is {} hindrance) Info(hindrance); break;
                 case "/follow": case "/fol": FollowCommand(); break;
                 case "/split": SplitCommand(arg); break;
                 case "/inspect": case "/toggleinspect": InspectCommand(cmd,arg); break;

@@ -30,6 +30,8 @@ internal static class AlternateChecks
             Buying(Check);
             Adding(Check);
             Using(Check);
+            Lasting(Check);
+            Shielding(Check);
             await WindowAsync(app, capture, Check);
         }
         finally { Expansions.Set(before); }
@@ -59,6 +61,149 @@ internal static class AlternateChecks
         who.Alternate.BuyAll();
         who.RestoreAll();
         return who;
+    }
+
+    /// <summary>What Permanent Illusion, Elemental Pact, Soul Abrasion, Unfailing Divinity and Dragon Punch change.</summary>
+    private static void Lasting(Action<bool, string> check)
+    {
+        static bool Cast(CombatEngine engine, string id)
+        {
+            engine.RestoreCompanionAndCooldowns(null, []);
+            bool began = engine.TryUseAbility(id);
+            for (int i = 0; i < 600 && engine.IsCasting; i++) engine.Tick(.1f);
+            return began;
+        }
+        (bool Stays, float Seconds) Wears(CharacterState who, string name)
+        {
+            who.ClearEffects();
+            who.SetAllAbilities(true);
+            var spell = AbilityDatabase.ForClass("ENCHANTER").First(a => a.Name == name);
+            for (int i = 0; i < 20 && who.IllusionRace == 0; i++) Cast(new CombatEngine(who, 7), spell.Id);
+            var form = who.ActiveEffects.First(e => e.IllusionRace != 0);
+            return (!CharacterState.StaysBehind(form.Clone()), form.DurationSeconds);
+        }
+        var plain = Wears(Fresh(ClassId.Enchanter, 65), "Illusion: Dwarf");
+        var kept = Wears(Rich(ClassId.Enchanter), "Illusion: Dwarf");
+        var tree = Wears(Rich(ClassId.Enchanter), "Illusion: Tree");
+        check(!plain.Stays && kept.Stays && kept.Seconds == 60000f && !tree.Stays, $"Permanent Illusion keeps an illusion in the next zone, for {kept.Seconds} instead of {plain.Seconds:0} seconds, but not that of a tree");
+
+        int Left(CharacterState mage)
+        {
+            var spell = AbilityDatabase.ForClass("MAGICIAN").Where(a => a.Spell is { PetType: not "" } s && s.Has(33) && SpellReagents.Of(a).Any(n => n.IsUsedUp)).MinBy(a => a.Level)!;
+            var need = SpellReagents.Of(spell).First(n => n.IsUsedUp);
+            foreach (var n in SpellReagents.Of(spell)) for (int i = 0; i < n.Count; i++) mage.Inventory.Grant(n.Item.Id);
+            mage.LearnAbility(spell.Id);
+            int before = mage.Inventory.AllIds().Count(id => id == need.Item.Id);
+            var engine = new CombatEngine(mage, 7) { NeedsReagents = true };
+            for (int i = 0; i < 50 && engine.Pet == null; i++) { mage.RestoreAll(); Cast(engine, spell.Id); }
+            return engine.Pet == null || before == 0 ? -1 : mage.Inventory.AllIds().Count(id => id == need.Item.Id);
+        }
+        int spent = Left(Fresh(ClassId.Magician, 65)), saved = Left(Rich(ClassId.Magician));
+        check(spent == 0 && saved > 0, $"Elemental Pact: a pet leaves {saved} of its reagents instead of {spent}");
+
+        int[] blows = [822, 1471, 1966, 2717, 2718, 3228];
+        check(blows.All(id => CombatEngine.ProcSpell(id) != null), "the game knows what the shadow knights' weapon spells do");
+        var (dark, bright) = (new CombatEngine(Fresh(ClassId.ShadowKnight, 60), 7), new CombatEngine(Fresh(ClassId.Necromancer, 60), 7));
+        int[] blessings = [.. AbilityDatabase.ForClass("SHADOWKNIGHT").SelectMany(a => a.Spell?.Effects.Where(e => e.Kind == 85) ?? []).Select(e => e.Base)];
+        check(blessings.Length >= 6 && blessings.All(b => blows.Contains(dark.BlessingOf(b))) && bright.BlessingOf(821) == 821, $"each of their {blessings.Length} blessings sets off the shadow knights' own spell, and a necromancer's its own");
+        int Hurts(CharacterState knight, int id)
+        {
+            var engine = new CombatEngine(knight, 7);
+            CombatMob mob = Custom(engine, ClassId.Warrior, 1);
+            mob.MaxHp = mob.Hp = 100_000;
+            int most = 0;
+            for (int i = 0; i < 40; i++) { int was = mob.Hp; engine.LandItemSpell(CombatEngine.ProcSpell(id)!, mob); most = Math.Max(most, was - mob.Hp); }
+            return most;
+        }
+        int soul = Hurts(Fresh(ClassId.ShadowKnight, 65), 2718), torn = Hurts(Rich(ClassId.ShadowKnight), 2718);
+        check(soul > 0 && torn >= soul * 3, $"Soul Abrasion: Scream of Death does {torn} instead of {soul}");
+
+        (int Saves, int Small) Saved(int again)
+        {
+            int saves = 0, small = 0;
+            CharacterState who = Fresh(ClassId.Warrior, 65);
+            var engine = new CombatEngine(who, 7);
+            var foe = new CombatMob { Id = -1, Name = "a foe", Level = 1 };
+            for (int i = 0; i < 2000; i++)
+            {
+                who.ClearEffects();
+                who.RestoreAll();
+                who.AddEffect(new ActiveEffect { Id = "pact", Name = "Death Pact", DeathSave = 1, SecondSave = again, DurationSeconds = 600, RemainingSeconds = 600 });
+                who.SetHp(who.MaxHp / 10 + 10);
+                int before = who.Hp;
+                engine.StruckBy(foe, 1, melee: false, jolts: false);
+                if (who.Hp > before) { saves++; if (who.Hp < before + 250) small++; }
+            }
+            return (saves, small);
+        }
+        var once = Saved(0);
+        var twice = Saved(60);
+        check(once.Small == 0 && twice.Small > 0 && twice.Saves > once.Saves * 1.15f, $"Unfailing Divinity: Death Pact saves {twice.Saves} instead of {once.Saves} of 2000, {twice.Small} of them with 60% of the health");
+        var (giver, taker) = (Rich(ClassId.Cleric), Fresh(ClassId.Warrior, 60));
+        giver.SetAllAbilities(true);
+        var priest = new CombatEngine(giver, 7);
+        var blessed = new CombatEngine(taker, priest);
+        for (int i = 0; i < 20 && taker.ActiveEffects.All(e => e.DeathSave == 0); i++)
+        {
+            priest.TryCast(AbilityDatabase.ForClass("CLERIC").First(a => a.Name == "Death Pact").Id, blessed);
+            for (int t = 0; t < 200 && priest.IsCasting; t++) priest.Tick(.1f);
+        }
+        check(taker.ActiveEffects.Any(e => e.DeathSave > 0 && e.SecondSave == 60), "the priest's own ranks go along with the spell");
+
+        (int Pushes, int Blows) Punches(CharacterState monk)
+        {
+            monk.SetAllAbilities(true);
+            var engine = new CombatEngine(monk, 7);
+            CombatMob mob = Custom(engine, ClassId.Warrior, 30);
+            mob.MaxHp = mob.Hp = 10_000_000;
+            int pushes = 0, blows = 0;
+            engine.MobPushed += (who, by) => { if (who == mob && by == engine) pushes++; };
+            engine.DamageDealt += (_, _) => blows++;
+            engine.SetTarget(mob);
+            for (int i = 0; i < 100; i++) { engine.RestoreCompanionAndCooldowns(null, []); monk.RestoreAll(); engine.TryUseAbility("monk_dragon_punch"); }
+            return (pushes, blows);
+        }
+        var bare = Punches(Fresh(ClassId.Monk, 65));
+        var strong = Punches(Rich(ClassId.Monk));
+        check(bare is { Pushes: 0, Blows: > 0 } && strong.Pushes > 10, $"Dragon Punch pushes {strong.Pushes} times in 100, and never before it is learned");
+    }
+
+    /// <summary>The warriors' /shield and Living Shield.</summary>
+    private static void Shielding(Action<bool, string> check)
+    {
+        (CombatEngine Tank, CombatEngine Friend, List<string> Said) Pair(CharacterState warrior)
+        {
+            var tank = new CombatEngine(warrior, 7);
+            var friend = new CombatEngine(Fresh(ClassId.Cleric, 60), tank);
+            var said = new List<string>();
+            tank.Message += said.Add;
+            friend.Message += said.Add;
+            friend.SetPlayerPosition(2, 0, 0);
+            return (tank, friend, said);
+        }
+        var foe = new CombatMob { Id = -1, Name = "a foe", Level = 50 };
+        var (tank, friend, said) = Pair(Fresh(ClassId.Warrior, 60));
+        check(tank.Shield(null) != null && tank.Shield(tank) != null && friend.Shield(tank) != null && Pair(Fresh(ClassId.Warrior, 29)) is var low && low.Tank.Shield(low.Friend) != null, "only warriors from level 30 on shield, and only others");
+        friend.SetPlayerPosition(6, 0, 0);
+        check(tank.Shield(friend) != null, "and only from close by");
+        friend.SetPlayerPosition(2, 0, 0);
+        check(tank.Shield(friend) == null && tank.Shields == friend && friend.ShieldedBy == tank, "a warrior shields a friend: " + string.Join(" ", said));
+        int Lost(CombatEngine who, Action blow) { int was = who.Player.Hp; blow(); return was - who.Player.Hp; }
+        int own = 0, his = Lost(tank, () => own = Lost(friend, () => friend.StruckBy(foe, 100, melee: true, jolts: false)));
+        bool behind = tank.Player.GetEquippedItem(EquipSlot.OffHand) is { Kind: ItemKind.Shield };
+        check(own == 50 && (behind ? his is >= 50 and < 75 : his == 75), $"of a blow for 100 the friend takes {own} and the warrior {his}");
+        check(Lost(tank, () => own = Lost(friend, () => friend.StruckBy(foe, 100, melee: false, jolts: false))) == 0 && own == 100, "spells go past the warrior");
+        float Lasts(CombatEngine one) { float t = 0; while (one.Shields != null && t < 100) { one.Tick(.1f); t += .1f; } return t; }
+        float seconds = Lasts(tank);
+        check(seconds is > 11.8f and < 12.3f && friend.ShieldedBy == null && tank.Shield(friend) != null, $"it ends after {seconds:0} seconds, and waits three minutes: {tank.GetCooldownRemaining("shielding"):0} left");
+        check(Lost(friend, () => friend.StruckBy(foe, 100, melee: true, jolts: false)) == 100, "from then on the friend takes it all");
+        var (rich, second, _) = Pair(Rich(ClassId.Warrior));
+        check(rich.Shield(second) == null && Lasts(rich) is > 47.5f and < 48.5f, "with three ranks of Living Shield it lasts 48 seconds");
+        var (left, alone, _) = Pair(Fresh(ClassId.Warrior, 60));
+        left.Shield(alone);
+        alone.SetPlayerPosition(20, 0, 0);
+        left.Tick(.1f);
+        check(left.Shields == null && alone.ShieldedBy == null, "it ends when they are too far apart");
     }
 
     private static void Earning(Action<bool, string> check)
