@@ -2,9 +2,8 @@
 
 ## Unreleased — Hide your helmet
 
-- Right-click the head slot in the character window to hide or show your helmet, for yourself and for everybody else. A small light in the corner of the slot is lit while helmets show.
+- Click the small light beside the head slot in the character window to hide or show your helmet, for yourself and for everybody else. It is lit while helmets show.
 - The helmet stays on with all it gives. Each character keeps the choice, on servers too, and their corpse follows it.
-- A helmet with a spell of its own is now used from a hotbar, because its right-click hides it.
 
 ## Unreleased — Faces on the create screen
 

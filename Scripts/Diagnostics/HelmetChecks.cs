@@ -9,12 +9,12 @@ using Godot;
 namespace CampCheck.Diagnostics;
 
 /// <summary>
-/// Hiding the helmet with a right-click on its slot. CAMP_CHECK_INVENTORY_ONLY=helmet runs only this in a private world, =1 with the rest,
+/// Hiding the helmet with the light beside its slot. CAMP_CHECK_INVENTORY_ONLY=helmet runs only this in a private world, =1 with the rest,
 /// and CAMP_CHECK_ONLINE_ONLY=helmet on a server with a second player.
 /// </summary>
 internal static class HelmetChecks
 {
-    /// <summary>A helmet that casts something for whoever wears it, which its slot leaves to the hotbar.</summary>
+    /// <summary>A helmet that casts something for whoever wears it.</summary>
     private static ItemDef Helmet(CharacterState who) => ItemDatabase.All.First(i => i.Fits(EquipSlot.Head) && i is { IsUsable: true, Click: not null, ArmorVisual: not null } && i.Stats.Count > 0 && who.CannotEquip(i, EquipSlot.Head) == null);
 
     private static bool IsLit(CharacterSheetUI sheet) => ((StyleBoxFlat)sheet.HelmetLightForTest.GetThemeStylebox("panel")).ShadowSize > 0;
@@ -25,6 +25,7 @@ internal static class HelmetChecks
     {
         var (sheet, who) = (game.Sheet, game.Character);
         var slot = sheet.EquipmentButton(EquipSlot.Head);
+        var light = sheet.HelmetToggleForTest;
         bool wasOpen = sheet.IsOpen;
         var bars = game.ActionBar.Snapshot();
         string? before = who.EquippedItemIds.GetValueOrDefault(EquipSlot.Head);
@@ -35,12 +36,12 @@ internal static class HelmetChecks
         sheet.Refresh();
         await frames();
 
-        Check(!who.HidesHelmet && IsLit(sheet) && slot.GetGlobalRect().Encloses(sheet.HelmetLightForTest.GetGlobalRect()) && sheet.HelmetLightForTest.Modulate.A == 1, "the light is on in the corner of the empty slot");
+        Check(!who.HidesHelmet && IsLit(sheet) && !light.GetGlobalRect().Intersects(slot.GetGlobalRect()) && light.GetGlobalRect().Position.X - slot.GetGlobalRect().End.X < 10, "the light is on beside the empty slot");
         await capture("helmet-empty-lit");
-        click(slot, MouseButton.Right);
-        Check(who.HidesHelmet && !IsLit(sheet), "a right-click on the empty slot turns it off");
-        Check(HoverCard.CardsForTest(sheet) is [var empty] && empty.TextForTest.Contains("Right-click to show"), "and the slot says so");
-        click(slot, MouseButton.Right);
+        click(light, MouseButton.Left);
+        Check(who.HidesHelmet && !IsLit(sheet), "a click turns it off");
+        Check(HoverCard.CardsForTest(sheet) is [{ TextForTest: "Show or hide your helmet" }], "and its tooltip says what it does");
+        click(light, MouseButton.Left);
         Check(!who.HidesHelmet && IsLit(sheet), "and on again");
 
         var helmet = Helmet(who);
@@ -52,17 +53,27 @@ internal static class HelmetChecks
         void Saved() => saves++;
         game.WorldChanged += Saved;
         await capture("helmet-worn-lit");
-        click(slot, MouseButton.Right);
+        click(light, MouseButton.Left);
         game.WorldChanged -= Saved;
         for (int i = 0; i < 4; i++) game.Combat.Tick(.1f);
         await capture("helmet-worn-unlit");
-        Check(who.HidesHelmet && !IsLit(sheet) && who.ShownItem(EquipSlot.Head) == null && !WornGear.Of(who).Items.Split('|').Contains(helmet.Id), "a right-click hides the worn helmet, also in what others are told");
+        Check(who.HidesHelmet && !IsLit(sheet) && who.ShownItem(EquipSlot.Head) == null && !WornGear.Of(who).Items.Split('|').Contains(helmet.Id), "a click hides the worn helmet, also in what others are told");
         Check(who.GetEquippedItem(EquipSlot.Head) == helmet && Numbers(who) == numbers && saves == 1, "it stays on with all it gives, and the choice is saved");
         Check(!game.Combat.IsCasting && who.EquippedUsed(EquipSlot.Head) == used, "and its own spell is not cast");
-        Check(HoverCard.CardsForTest(sheet) is [var card] && card.TextForTest.Contains("Right-click to show") && card.TextForTest.Contains("hotbar"), "its description tells what a right-click does and where to use it");
         drag(slot, game.ActionBar.SlotButtonForTest(6));
         Check(game.ActionBar.Snapshot()[0].Slots[6] == "item:" + helmet.Id && who.GetEquippedItem(EquipSlot.Head) == helmet, "it can be dragged to a hotbar");
         Check(ItemUse.Find(who, helmet.Id) is { Worn: true }, "from where the worn one is used, hidden or not");
+
+        who.RestoreAll();
+        for (int i = 0; i < 4; i++) game.Combat.Tick(.1f);
+        var cast = ItemUse.Equipped(who, EquipSlot.Head);
+        string? asked = null;
+        void Asked(ItemUse use) => asked = use.Item.Id;
+        sheet.ItemUsed += Asked;
+        click(slot, MouseButton.Right);
+        sheet.ItemUsed -= Asked;
+        Check(cast != null && asked == helmet.Id && who.HidesHelmet, "a right-click on the slot uses the helmet's own spell and leaves the light alone");
+        game.Combat.CancelCast();
 
         var save = new CharacterSave { Level = who.Level, Gear = new(who.EquippedItemIds), HidesHelmet = who.HidesHelmet, Pack = new() };
         var read = new CharacterState(who.Draft);
@@ -76,8 +87,8 @@ internal static class HelmetChecks
         corpse = System.Text.Json.JsonSerializer.Deserialize<PlayerCorpse>(System.Text.Json.JsonSerializer.Serialize(corpse))!;
         Check(corpse.Gear[EquipSlot.Head].Id == helmet.Id && WornGear.Of(corpse).At(EquipSlot.Head) == null, "a corpse has the helmet but does not show it");
 
-        click(slot, MouseButton.Right);
-        Check(IsLit(sheet) && WornGear.Of(who).At(EquipSlot.Head) == helmet, "another right-click shows it to all");
+        click(light, MouseButton.Left);
+        Check(IsLit(sheet) && WornGear.Of(who).At(EquipSlot.Head) == helmet, "another click shows it to all");
 
         who.Unequip(EquipSlot.Head);
         who.SetLevel(level);

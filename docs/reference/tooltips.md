@@ -4,6 +4,7 @@ Items, spells, songs, abilities and buffs all use the same card beside the point
 
 - `HoverCard.Attach(control, () => cards)` is all a window has to do (`Scripts/UI/HoverCard.cs`). The function runs when the pointer arrives. An empty list shows nothing. The cards follow the pointer, turn to its other side at the edge of the screen, and go away when the control does. Do not set `TooltipText` on the same control.
 - `ItemCards.For(who, item, stack, compare)` makes the cards for an item, `AbilityCards.For(who, ability)` those for a spell, song or ability, and `AbilityCards.For(effect, ...)` the one for a buff. The hotbar, the spell book and merchants share them, so they cannot differ.
+- `Card.Hint(text)` is a card with only a few words, for a button that does not explain itself.
 - `who` is always the player at this computer. Everything comes from data that the player's own game has, so nothing goes over the network. Another player's gear or goods are compared with the player's own.
 - `ItemCards` reads the fields of `ItemDef`. `ItemDef.Description` only appears for items that EverQuest does not have. A new field on an item needs a line in `Describe`, and one in `Effects` when it is something the item does.
 
