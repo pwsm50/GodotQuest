@@ -9,7 +9,7 @@ public partial class ContentWorldRenderer
 {
     private GameSettings? _markerSettings;
     private CharacterState? _characterState;
-    private int _markerLevel;
+    private int _markerLevel, _markerTargetLevel;
     private bool _markerDirty = true;
     private readonly List<(MeshInstance3D Mesh, uint Layers)> _outlined = new();
 
@@ -262,6 +262,8 @@ public partial class ContentWorldRenderer
         ClearOutline();
         _markerDirty = false;
         _markerLevel = _characterState?.Level ?? 0;
+        _markerTargetLevel = _target?.Def.Level ?? 0;
+        if (_target != null) TintLabel(_target);
         var settings = _markerSettings ??= new GameSettings(false);
         var style = settings.OutlineTargets ? settings.Outline : settings.Ring;
         Color color = style.MatchCon && _target != null

@@ -38,6 +38,8 @@ Code: `CharacterState.IsUnconscious`, `CombatEngine.Unconscious.cs`. `Hp` never 
 2. You owe experience: 10% of the level. While you owe, half of what you earn pays the debt, so the next 10% takes twice as long. The experience bar shows it in red.
 3. You wake at your bind point, or at your start place if you never bound.
 
+A [tombstone](tracking.md#tombstones) on the map marks where your corpse lies until it is fully looted.
+
 Click your corpse from within 7 m to take everything back. `/corpse` drags a corpse within 30 m to you, and otherwise tells how far away it is and in which direction or zone. Locate Corpse (necromancer 1, shadow knight 9) tells the same.
 
 ## Bind points and resurrection

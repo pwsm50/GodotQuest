@@ -53,6 +53,20 @@ internal static class TextureChecks
             game.Settings.Apply();
             double worst = await Settled(game);
             GD.Print($"TEXTURE time {look}: {clock.ElapsedMilliseconds} ms until all is changed, longest frame {worst:0} ms, texture memory {RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TextureMemUsed) / 1048576} MB");
+            var view = game.GetViewport().GetViewportRid();
+            RenderingServer.ViewportSetMeasureRenderTime(view, true);
+            var frames = new List<double>();
+            double gpu = 0;
+            for (ulong last = Time.GetTicksUsec(), end = last + 5_000_000; last < end;)
+            {
+                await game.ToSignal(game.GetTree(), SceneTree.SignalName.ProcessFrame);
+                ulong now = Time.GetTicksUsec();
+                frames.Add((now - last) / 1000.0);
+                gpu += RenderingServer.ViewportGetMeasuredRenderTimeGpu(view);
+                last = now;
+            }
+            frames.Sort();
+            GD.Print($"TEXTURE speed {look}: median frame {frames[frames.Count / 2]:0.0} ms, slowest of 100 {frames[frames.Count * 99 / 100]:0.0} ms, graphics card {gpu / frames.Count:0.0} ms");
             await capture($"textures-world-{look}", .3);
         }
         await Faces(game, world.AssetsRoot, capture);

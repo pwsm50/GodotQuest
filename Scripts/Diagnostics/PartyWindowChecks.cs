@@ -79,15 +79,39 @@ internal static class PartyWindowChecks
         var level=game.Character.Level;
         game.Character.SetLevel(10);
         var seen=new HashSet<ConColor>();
+        CampCheck.Game.Content.SpawnedNpc? last=null;
+        Color? usual=null;
         foreach(var npc in game.Content.Npcs.Where(n=>n.IsAlive).DistinctBy(n=>n.Def.Level).ToArray())
         {
+            var plain=game.Actors.NameColorForTest(npc.Id);
             game.SelectTarget(npc);
+            if(last!=null && game.Actors.NameColorForTest(last.Id)!=usual) Check(false,$"the name of {last.Name} goes back to its usual color");
+            (last,usual)=(npc,plain);
             var con=Experience.Con(10,npc.Def.Level);
             if(target.LevelText!=$"Level {npc.Def.Level}" || target.LevelColor!=CampCheck.World.ContentWorldRenderer.ColorOf(con)) Check(false,$"level of {npc.Name}: {target.LevelText}");
+            var tint=CampCheck.World.ContentWorldRenderer.ColorOf(con);
+            if(target.NameColor!=tint || plain!=null && game.Actors.NameColorForTest(npc.Id)!=tint) Check(false,$"name color of {npc.Name}");
             if(seen.Add(con)) { await Frames(); await capture("target-level-"+con); }
         }
         Check(seen.Count>=3,"levels in the target window, colored "+string.Join(", ",seen));
+        Check(usual!=null && last!=null,"names over heads were compared");
+        // Close enough to read the name over its head.
+        var foe=game.Content.Npcs.First(n=>n.IsAlive && n.Def.IsAttackable && Experience.Con(10,n.Def.Level)==ConColor.Blue);
+        game.World.Player!.TeleportTo(new Vector3(foe.WorldX+3,foe.WorldY+.1f,foe.WorldZ));
+        game.World.Player.SetFacingYaw(-MathF.PI/2);
+        await Frames(30);
+        await capture("target-name-before");
+        game.SelectTarget(foe);
+        await Frames();
+        await capture("target-name");
+        game.SelectTarget(last);
+        game.Character.SetLevel(60);
+        await Frames(20);
+        var now=CampCheck.World.ContentWorldRenderer.ColorOf(Experience.Con(60,last!.Def.Level));
+        Check(target.NameColor==now && game.Actors.NameColorForTest(last.Id)==now,"both names follow the player's own level");
+        game.Character.SetLevel(10);
         game.SelectTarget(null,self:true);
+        Check(game.Actors.NameColorForTest(last.Id)==usual && target.NameColor==new Color(Folio.Gold),"both names go back");
         Check(target.LevelText=="Level 10","own level in the target window");
         game.SelectTarget(game.Content.Npcs.Where(n=>n.IsAlive).MaxBy(n=>n.Name.Length));
         await Frames();
