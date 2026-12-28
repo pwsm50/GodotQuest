@@ -52,6 +52,7 @@
 
 - Creatures walk around walls, trees and fences, through doorways, up stairs and over bridges, instead of pushing against them and then walking through. This goes for chases, guards, the walk home, patrols and test players, in every zone.
 - Patrols keep to EverQuest's routes and leave them only where a route leads through something solid.
+- The game and the server no longer freeze for a quarter second now and then, mostly just after entering a zone.
 - It works the same on a server. Zones need no new files. See [pathfinding](docs/reference/pathfinding.md).
 
 ## Unreleased — Ships that sail

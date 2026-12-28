@@ -42,18 +42,36 @@ internal sealed class ZonePaths
     private const byte Unknown = 254, None = 255, Low = 32, Drop = 64, Index = 31;
     private static readonly (int X, int Z)[] Around = [(1, 0), (1, 1), (0, 1), (-1, 1), (-1, 0), (-1, -1), (0, -1), (1, -1)];
 
-    /// <summary>Everything above and below one spot of the grid.</summary>
-    private sealed class Column
+    /// <summary>
+    /// What is known about one square of the coarse grid, in a few long lists. An object for every spot would be hundreds of
+    /// thousands of them, and the garbage collector stops the whole game while it moves those.
+    /// </summary>
+    private sealed class Square
     {
+        /// <summary>For each spot where its floors and its solid surfaces start and how many there are. Floors is -1 while nobody has looked.</summary>
+        public readonly (int First, short Floors, short Surfaces, int Under)[] Spots = new (int, short, short, int)[Patch * Patch];
+        public float[] Heights = new float[Patch * Patch], Solid = new float[Patch * Patch];
+        public byte[] Kinds = new byte[Patch * Patch], Edges = new byte[Patch * Patch * 8];
+        public int[] Areas = new int[Patch * Patch];
+        public int Floors, Surfaces;
+
+        public Square() => Array.Fill(Spots, (0, (short)-1, (short)0, 0));
+    }
+
+    /// <summary>Everything above and below one spot of the grid.</summary>
+    private readonly struct Column(Square square, int spot)
+    {
+        private readonly (int First, short Floors, short Surfaces, int Under) _at = square.Spots[spot];
+        // Always by way of the square, whose lists are replaced when they grow.
         /// <summary>Where one can stand or swim, from the bottom up.</summary>
-        public float[] Heights = [];
+        public ReadOnlySpan<float> Heights => square.Heights.AsSpan(_at.First, _at.Floors);
         /// <summary>1 for wet, 2 for swimming at the surface, 4 for lava.</summary>
-        public byte[] Kinds = [];
-        public byte[] Edges = [];
+        public ReadOnlySpan<byte> Kinds => square.Kinds.AsSpan(_at.First, _at.Floors);
+        public Span<byte> Edges => square.Edges.AsSpan(_at.First * 8, _at.Floors * 8);
         /// <summary>Every solid surface, walkable or not.</summary>
-        public float[] Solid = [];
+        public ReadOnlySpan<float> Solid => square.Solid.AsSpan(_at.Under, _at.Surfaces);
         /// <summary>The area that each floor belongs to, or -1 while nobody has looked.</summary>
-        public int[] Areas = [];
+        public Span<int> Areas => square.Areas.AsSpan(_at.First, _at.Floors);
     }
 
     /// <summary>Spots of one square of the coarse grid that are connected on foot. Long ways are first planned from area to area.</summary>
@@ -63,7 +81,7 @@ internal sealed class ZonePaths
         /// <summary>1 for wet, 4 for lava.</summary>
         public byte Kind;
         /// <summary>Steps that lead out of it.</summary>
-        public HashSet<(int X, int Z, int Floor, byte How)>? Exits = new();
+        public (int X, int Z, int Floor, byte How)[]? Exits;
         /// <summary>The areas next to it, once somebody has asked, and whether one climbs or jumps there.</summary>
         public (int Area, byte How)[]? Next;
     }
@@ -81,12 +99,12 @@ internal sealed class ZonePaths
     private readonly Dictionary<(int, int), (int[] From, int[] All)> _tiles = new();
     private readonly int[] _marks;
     private int _mark;
-    private readonly Dictionary<(int, int), Column?[]> _columns = new();
+    private readonly Dictionary<(int, int), Square> _columns = new();
     private int _known;
     // Most questions are about the same square as the one before.
     private (int X, int Z) _lastTile = (int.MinValue, 0), _lastColumns = (int.MinValue, 0);
     private (int[] From, int[] All) _tile;
-    private Column?[] _row = [];
+    private Square _square = new();
 
     private readonly object _work = new(), _line = new();
     private readonly Queue<Action> _urgent = new(), _patient = new();
@@ -155,17 +173,23 @@ internal sealed class ZonePaths
 
     private void Work()
     {
-        while (true)
+        // The game itself comes first on a busy computer.
+        Thread.CurrentThread.Priority = ThreadPriority.BelowNormal;
+        try
         {
-            Action next;
-            lock (_line)
+            while (true)
             {
-                bool chase = _urgent.TryDequeue(out next!);
-                _hurry = _urgent.Count > 0;
-                if (!chase && !_patient.TryDequeue(out next!)) { _running = false; return; }
+                Action next;
+                lock (_line)
+                {
+                    bool chase = _urgent.TryDequeue(out next!);
+                    _hurry = _urgent.Count > 0;
+                    if (!chase && !_patient.TryDequeue(out next!)) { _running = false; return; }
+                }
+                next();
             }
-            next();
         }
+        finally { Thread.CurrentThread.Priority = ThreadPriority.Normal; }
     }
 
     private void FindChase(Way way, Vector3 from, bool fish)
@@ -262,11 +286,14 @@ internal sealed class ZonePaths
         return _tile.All.AsSpan(_tile.From[k], _tile.From[k + 1] - _tile.From[k]);
     }
 
+    private readonly List<(int Spot, int Triangle)> _found = new();
+
     private (int[] From, int[] All) Sort(int px, int pz)
     {
         const float edge = .02f;
         float left = px * Patch * Cell, front = pz * Patch * Cell, size = Patch * Cell;
-        var found = new List<(int Spot, int Triangle)>();
+        var found = _found;
+        found.Clear();
         _mark++;
         for (int bz = At(front - edge, Block); bz <= At(front + size + edge, Block); bz++)
             for (int bx = At(left - edge, Block); bx <= At(left + size + edge, Block); bx++)
@@ -373,19 +400,22 @@ internal sealed class ZonePaths
         int px = PatchOf(cx), pz = PatchOf(cz);
         if (_lastColumns != (px, pz))
         {
-            if (!_columns.TryGetValue((px, pz), out var row)) _columns[(px, pz)] = row = new Column?[Patch * Patch];
-            (_row, _lastColumns) = (row, (px, pz));
+            if (!_columns.TryGetValue((px, pz), out var square)) _columns[(px, pz)] = square = new Square();
+            (_square, _lastColumns) = (square, (px, pz));
         }
-        ref Column? known = ref _row[(cz - pz * Patch) * Patch + cx - px * Patch];
-        if (known != null) return known;
-        _known++;
-        return known = Survey(cx, cz);
+        int spot = (cz - pz * Patch) * Patch + cx - px * Patch;
+        if (_square.Spots[spot].Floors < 0)
+        {
+            _known++;
+            Survey(_square, spot, cx, cz);
+        }
+        return new Column(_square, spot);
     }
 
     private readonly List<(float Y, bool Walk)> _surfaces = new();
     private readonly List<(float Y, byte Kind)> _floors = new();
 
-    private Column Survey(int cx, int cz)
+    private void Survey(Square square, int spot, int cx, int cz)
     {
         float x = (cx + .5f) * Cell, z = (cz + .5f) * Cell;
         var all = _surfaces;
@@ -410,19 +440,22 @@ internal sealed class ZonePaths
             while (top + .5f + Chest < above && top - y < 80f && regions!.Contains(new Vector3(x, top + .5f + Wade, z))) top += .5f;
             if (top - y > .9f && floors.Count < Index) floors.Add((top, (byte)(kind | 2)));
         }
-        var column = new Column { Heights = new float[floors.Count], Kinds = new byte[floors.Count] };
-        for (int i = 0; i < floors.Count; i++) (column.Heights[i], column.Kinds[i]) = floors[i];
-        column.Solid = column.Heights;
-        if (all.Count != floors.Count)
+        while (square.Floors + floors.Count > square.Heights.Length)
         {
-            column.Solid = new float[all.Count];
-            for (int i = 0; i < all.Count; i++) column.Solid[i] = all[i].Y;
+            int size = square.Heights.Length * 2;
+            Array.Resize(ref square.Heights, size);
+            Array.Resize(ref square.Kinds, size);
+            Array.Resize(ref square.Areas, size);
+            Array.Resize(ref square.Edges, size * 8);
         }
-        column.Areas = new int[floors.Count];
-        Array.Fill(column.Areas, -1);
-        column.Edges = new byte[floors.Count * 8];
-        Array.Fill(column.Edges, Unknown);
-        return column;
+        while (square.Surfaces + all.Count > square.Solid.Length) Array.Resize(ref square.Solid, square.Solid.Length * 2);
+        square.Spots[spot] = (square.Floors, (short)floors.Count, (short)all.Count, square.Surfaces);
+        foreach (var (y, kind) in floors)
+        {
+            (square.Heights[square.Floors], square.Kinds[square.Floors], square.Areas[square.Floors]) = (y, kind, -1);
+            square.Edges.AsSpan(square.Floors++ * 8, 8).Fill(Unknown);
+        }
+        foreach (var (y, _) in all) square.Solid[square.Surfaces++] = y;
     }
 
     /// <summary>Whether anything solid is between two heights.</summary>
@@ -437,9 +470,13 @@ internal sealed class ZonePaths
     /// <summary>Where a step in one of the eight directions leads: a floor of the next column, perhaps over something low or down a drop.</summary>
     private byte Edge(int cx, int cz, Column column, int floor, int way)
     {
-        ref byte edge = ref column.Edges[floor * 8 + way];
-        if (edge != Unknown) return edge;
-        edge = None;
+        byte edge = column.Edges[floor * 8 + way];
+        if (edge == Unknown) column.Edges[floor * 8 + way] = edge = FindEdge(cx, cz, column, floor, way);
+        return edge;
+    }
+
+    private byte FindEdge(int cx, int cz, Column column, int floor, int way)
+    {
         int nx = cx + Around[way].X, nz = cz + Around[way].Z;
         var next = ColumnAt(nx, nz);
         Vector3 from = Spot(cx, cz, column.Heights[floor]);
@@ -455,7 +492,7 @@ internal sealed class ZonePaths
         {
             Vector3 to = Spot(nx, nz, next.Heights[best]);
             if (Hits(from + Vector3.Up * Chest, to + Vector3.Up * Chest)) return None;
-            return edge = (byte)(best | (Hits(from + Vector3.Up * Knee, to + Vector3.Up * Knee) ? Low : 0));
+            return (byte)(best | (Hits(from + Vector3.Up * Knee, to + Vector3.Up * Knee) ? Low : 0));
         }
         // Over an edge. Whatever is underneath first has to be something to land on.
         Vector3 over = Spot(nx, nz, from.Y);
@@ -464,7 +501,7 @@ internal sealed class ZonePaths
             float land = next.Heights[i];
             if (land > from.Y - Step) continue;
             if (from.Y - land > DeepestDrop || Between(next, land + .1f, from.Y + Chest)) return None;
-            return Hits(from + Vector3.Up * Chest, over + Vector3.Up * Chest) || Hits(from + Vector3.Up * Knee, over + Vector3.Up * Knee) ? None : edge = (byte)(i | Drop);
+            return Hits(from + Vector3.Up * Chest, over + Vector3.Up * Chest) || Hits(from + Vector3.Up * Knee, over + Vector3.Up * Knee) ? None : (byte)(i | Drop);
         }
         return None;
     }
@@ -486,6 +523,7 @@ internal sealed class ZonePaths
         bool again = _firstAreas.TryGetValue((px, pz), out int number);
         if (!again) _firstAreas[(px, pz)] = number = _areas.Count;
         var line = new Stack<(int X, int Z, int Floor)>();
+        var exits = new HashSet<(int X, int Z, int Floor, byte How)>();
         for (int cz = pz * Patch; cz < (pz + 1) * Patch; cz++)
             for (int cx = px * Patch; cx < (px + 1) * Patch; cx++)
             {
@@ -513,7 +551,7 @@ internal sealed class ZonePaths
                                 if (next.Areas[floor] == id) return;
                                 if (next.Areas[floor] < 0) { next.Areas[floor] = id; line.Push((x, z, floor)); return; }
                             }
-                            if (!again) area.Exits!.Add((x, z, floor, how));
+                            if (!again) exits.Add((x, z, floor, how));
                         }
                         // The diagonals add nothing: they need both sides free.
                         for (int d = 0; d < 8; d += 2)
@@ -522,6 +560,8 @@ internal sealed class ZonePaths
                         if (Sinks(column, at.Floor)) Go(at.X, at.Z, at.Floor - 1, 0);
                     }
                     area.Middle = sum / count;
+                    if (!again) area.Exits = exits.ToArray();
+                    exits.Clear();
                 }
             }
     }

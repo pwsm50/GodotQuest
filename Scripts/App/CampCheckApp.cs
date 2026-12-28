@@ -2210,6 +2210,7 @@ public abstract partial class CampCheckApp : Node3D
 
     public override void _Process(double delta)
     {
+        ShortPauses.Tick();
         LeaveLostServer();
         // Between two zones the old one stands still. The new one starts once it is complete.
         if (!_still && _reconnect == null) _session?.Process(delta);
