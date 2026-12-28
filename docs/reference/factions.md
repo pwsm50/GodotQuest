@@ -32,10 +32,13 @@ Every EverQuest faction through Planes of Power is in the game: 508 factions, 1,
 
 Some limits are choices, not research:
 
-- Fights only start within 150 m of the player, so that zones do not empty themselves unseen.
+- Fights only start within 150 m of a player, so that zones do not empty themselves unseen. Creatures that a quest script brought fight anywhere, because their battles have to go on.
 - A creature gives up 60 m from its post, as guards do.
 - Townspeople and guards fight back but are not hurt. Merchants, guild masters and raid bosses take no part.
-- Friends do not join a fight between creatures.
+- Friends within calling distance join a fight between creatures once their friend is hurt. Whoever wins turns to the next one who attacked them.
+- Creatures cast at each other as they do at players: damage, damage over time, slows and other weakening spells, drains and heals. Stuns, mesmerizing, charm and fear are kept for players.
+- Townspeople that a script brought into a battle can be hurt and killed. Those who live there cannot.
+- A creature that other creatures killed is worth nothing, unless players did at least half of the damage. A guard's kill is always worth nothing.
 
 A quest script can also set two characters on each other. That fight is to the death, for townspeople too, and the loser comes back at peace.
 

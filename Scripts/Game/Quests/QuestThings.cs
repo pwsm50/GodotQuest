@@ -18,14 +18,17 @@ internal abstract class BodyThing(QuestEngine engine) : LuaThing(engine)
         return turn < 0 ? turn + 256f : turn;
     }
 
+    /// <summary>Scripts ask whether a creature stands at the very place they sent it to. The way through the game's own scale costs the last digits.</summary>
+    private static double Exact(float units) => Math.Round(units, 2);
+
     protected DynValue? Common(string command, LuaArgs a)
     {
         switch (command)
         {
             case "CastToMob" or "CastToNPC" or "CastToClient" or "CastToCorpse": return Engine.Wrap(this);
-            case "GetX": return Of(Place.X);
-            case "GetY": return Of(Place.Y);
-            case "GetZ": return Of(Place.Z);
+            case "GetX": return Of(Exact(Place.X));
+            case "GetY": return Of(Exact(Place.Y));
+            case "GetZ": return Of(Exact(Place.Z));
             case "GetHeading": return Of(Place.Heading);
             case "CalculateHeadingToTarget": return Of(HeadingTo(Place, a.Float(0), a.Float(1)));
             case "CalculateDistance":

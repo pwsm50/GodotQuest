@@ -223,6 +223,9 @@ public partial class GameplaySession
     {
         if (Content.FindNpc(mob.DefId) is not { } npc) return;
         _wounds.Remove(mob.DefId, out var damage);
+        // Guards and other creatures leave the players nothing of a kill they did not mostly do themselves.
+        if (mob.Unearned) damage = null;
+        mob.Unearned = false;
         Ear?.Died(npc, damage != null && mob.Owner == null ? damage : new Dictionary<ushort, int>());
         _slayer = mob.Owner == null && damage is { Count: > 0 } ? damage.MaxBy(d => d.Value).Key : (ushort)0;
         Content.NotifyNpcKilled(npc.Id, credited: false);

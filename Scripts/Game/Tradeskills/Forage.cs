@@ -31,6 +31,8 @@ public record Forage(Dictionary<string,FindRow[]> Plants, Dictionary<string,Find
         throw new InvalidDataException("Invalid forage weights");
     }
 
+    internal static readonly int[] Common = [13019,13076,7007,1038];
+
     public FindResult Cast(string zone,int skill,Random random,int expansion=0,IReadOnlySet<string>? flags=null)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(skill);
@@ -39,9 +41,8 @@ public record Forage(Dictionary<string,FindRow[]> Plants, Dictionary<string,Find
         if (roll <= factor)
         {
             // TAKP gives the four universal catches the same weight as each zone result.
-            int[] common = [13019,13076,7007,1038];
-            var choices = common.Concat(Eligible(zone,skill,true,expansion,flags)
-                .Select(r=>r.Item).Where(item=>!common.Contains(item))).ToArray();
+            var choices = Common.Concat(Eligible(zone,skill,true,expansion,flags)
+                .Select(r=>r.Item).Where(item=>!Common.Contains(item))).ToArray();
             return new(FindOutcome.Found,choices[random.Next(choices.Length)]);
         }
         if (roll <= 235)

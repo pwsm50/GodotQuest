@@ -50,8 +50,11 @@ internal sealed class Workshop
         }
     }
 
-    /// <summary>How many different recipes the open expansions allow.</summary>
-    internal int Count => ByTool.Values.SelectMany(r=>r).Distinct().Count();
+    /// <summary>The different recipes that the open expansions allow.</summary>
+    internal IEnumerable<Recipe> Open => ByTool.Values.SelectMany(r=>r).Distinct();
+    internal int Count => Open.Count();
+    /// <summary>The kind of tool each container is, by item number.</summary>
+    internal IReadOnlyDictionary<int,int> BagTypes => _bags;
 
     internal IEnumerable<Station> Stations(string zone) => Book.Objects.Where(s=>s.Zone==zone &&
         ByTool.ContainsKey(s.Type) && s.From<=Era && (s.To<0 || s.To>=Era) && s.Required=="");

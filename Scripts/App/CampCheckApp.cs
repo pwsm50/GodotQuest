@@ -363,6 +363,24 @@ public abstract partial class CampCheckApp : Node3D
                 catch (Exception e) { GD.Print("DEATH failed "+e); Leave(1); }
                 return;
             }
+            string battle = OS.GetEnvironment("CAMP_CHECK_BATTLES_ONLY");
+            if (battle != "")
+            {
+                try
+                {
+                    if (battle.Contains(":server"))
+                    {
+                        Leave(await BattleChecks.RunServedAsync(this,opts,CacheForTest,AssetsForTest,battle.Split(':')[0],battle.Contains(":help")) ? 0 : 1);
+                        return;
+                    }
+                    await StartWorldAsync(opts,false,CreateDefaultDraft(),battle.Split(':')[0],null,"Battle checks");
+                    if (_session?.Gameplay is not {} battleGame) { Leave(1); return; }
+                    await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
+                    Leave(BattleChecks.RunZone(battleGame,_session,battle.Contains(":help")) ? 0 : 1);
+                }
+                catch (Exception e) { GD.Print("BATTLES failed "+e); Leave(1); }
+                return;
+            }
             string quests = OS.GetEnvironment("CAMP_CHECK_QUESTS_ONLY");
             if (quests != "")
             {
@@ -370,6 +388,7 @@ public abstract partial class CampCheckApp : Node3D
                 {
                     bool passed = true;
                     if (quests == "1") passed = QuestChecks.RunRules();
+                    else if (quests.StartsWith("supply")) passed = SupplyChecks.Run(quests);
                     else
                     {
                         await StartWorldAsync(opts,false,CreateDefaultDraft(),quests,null,"Quest checks");
