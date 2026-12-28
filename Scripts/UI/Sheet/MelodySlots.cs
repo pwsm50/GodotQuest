@@ -24,8 +24,8 @@ public partial class CharacterSheetUI
         _melody=combat;
         // Bards only, also while debug mode allows every ability.
         var p=_melodyPanel=At(_root.GetChild<Control>(0),new Control {MouseFilter=Control.MouseFilterEnum.Ignore},0,0,0,0);
-        Section(p,"Melody",1378,812,250);
-        _play=Btn(p,"",1642,802,110,52,()=>{ combat.ToggleMelody(); UpdateMelody(); },size:21);
+        Section(p,"Melody",1378,736,250);
+        _play=Btn(p,"",1642,726,110,52,()=>{ combat.ToggleMelody(); UpdateMelody(); },size:21);
         _play.TooltipText="Plays the songs in order until you stop it or start another song yourself.\nThe Melody ability and /melody do the same.";
         for(int i=0;i<_songs.Length;i++)
         {
@@ -36,8 +36,8 @@ public partial class CharacterSheetUI
                 UpdateMelody();
                 MelodyChanged?.Invoke();
             }
-            var button=_songs[i]=Btn(p,"",1378+i*76,868,70,70,()=>book.PickSong($"Pick a song for Melody slot {slot+1}",Assign));
-            Txt(p,(i+1).ToString(),1378+i*76,940,70,28,18,Muted,align:HorizontalAlignment.Center);
+            var button=_songs[i]=Btn(p,"",1378+i*76,792,70,70,()=>book.PickSong($"Pick a song for Melody slot {slot+1}",Assign));
+            Txt(p,(i+1).ToString(),1378+i*76,864,70,28,18,Muted,align:HorizontalAlignment.Center);
             HoverCard.Attach(button,()=>AbilityDatabase.Get(combat.MelodySlots[slot]) is {} song ? AbilityCards.For(_character,song,"","Click to change  ·  Right-click to remove") : []);
             button.GuiInput+=e=>{
                 if(e is not InputEventMouseButton {Pressed:true,ButtonIndex:MouseButton.Right}) return;

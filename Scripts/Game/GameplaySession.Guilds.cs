@@ -21,6 +21,7 @@ public partial class GameplaySession
     private void MakeGuildWindow() => AddChild(GuildPanel = new GuildWindow
     {
         Me = () => Character.Name,
+        Sure = () => _sure,
         IsOnline = () => Online != null,
         Ask = (act, text, more) => { if (Online is { } net) AskGuild(net, act, text, more); },
         Whisper = name => { Chat.Begin($"/tell {name} "); UpdateInputState(); },

@@ -4,7 +4,7 @@
 
 Pick up an item and click the ground, or drag it out of its window onto the world. A split stack drops only that part, and Shift while dragging drops one. Worn gear works too, and a bag goes with everything in it. It lands a step ahead of the player, beside whatever lies there already.
 
-- A question comes first, unless "Ask before dropping items" is turned off in Options, Gameplay. `GameSettings.ConfirmDrop` holds that for this computer.
+- A question comes first, unless the player has [turned it off](questions.md).
 - Anybody can pick it up with a click. After 30 minutes it is gone, also while nobody is in the zone. EverQuest's emulator takes 5 minutes. The longer time is a choice, `DroppedThing.Minutes`.
 - No Drop items stay with their owner, and so does a bag that holds one.
 - Nothing can be dropped on a ship, from the bank, from a trade or from a trader's stall. A swimmer's item sinks to the bottom.
@@ -12,7 +12,7 @@ Pick up an item and click the ground, or drag it out of its window onto the worl
 
 ## Deleting
 
-The Delete button in the character window takes the item under the pointer, or one dragged onto it, after a question that cannot be turned off. This works for No Drop items as well.
+The Delete button above the inventory slots in the character window takes the item under the pointer, or one dragged onto it, after a [question](questions.md). This works for No Drop items as well.
 
 ## How it works
 
