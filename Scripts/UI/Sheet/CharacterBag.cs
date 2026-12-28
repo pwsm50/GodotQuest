@@ -334,6 +334,16 @@ public partial class CharacterSheetUI
     {
         button.Pressed+=()=>ClickGear(slot);
         button.GuiInput+=e=>{
+            // The helmet's click shows or hides it, so one with a spell of its own is used from a hotbar.
+            if(slot==EquipSlot.Head)
+            {
+                if(e is not InputEventMouseButton {Pressed:true,ButtonIndex:MouseButton.Right}) return;
+                button.AcceptEvent();
+                _character.HideHelmet(!_character.HidesHelmet);
+                InventoryChanged?.Invoke();
+                if(!IsCarrying && button.IsHovered()) HoverCard.Show(button,DescribeWorn(slot));
+                return;
+            }
             if(e is not InputEventMouseButton {Pressed:true,ButtonIndex:MouseButton.Right} || ItemUse.Equipped(_character,slot) is not {} use) return;
             button.AcceptEvent();
             Use(use);

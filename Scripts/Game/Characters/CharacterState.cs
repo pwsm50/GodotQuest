@@ -305,6 +305,20 @@ public sealed partial class CharacterState
 
     public IReadOnlyDictionary<EquipSlot, string> EquippedItemIds => _equipped;
 
+    /// <summary>The player wears the helmet without showing it, to themselves or anybody else. Nothing but the look changes.</summary>
+    public bool HidesHelmet { get; private set; }
+
+    internal void HideHelmet(bool hide)
+    {
+        if (HidesHelmet == hide) return;
+        HidesHelmet = hide;
+        EquipmentChanged?.Invoke();
+        NotifyChanged();
+    }
+
+    /// <summary>What shows in a slot. Everything that draws a character or tells others about their gear asks this.</summary>
+    internal ItemDef? ShownItem(EquipSlot slot) => HidesHelmet && slot == EquipSlot.Head ? null : GetEquippedItem(slot);
+
     /// <summary>The same person with nothing on, for a shape that shows none of it.</summary>
     internal CharacterState Undressed()
     {
@@ -429,6 +443,7 @@ public sealed partial class CharacterState
         _level = save.Level;
         _experience = Math.Max(0, save.Xp);
         ExperienceDebt = Math.Max(0, save.XpDebt ?? 0);
+        HidesHelmet = save.HidesHelmet;
         Inventory=save.Pack??new();
         Vault = (save.Bank ?? new()).Settle();
         if(save.Pack==null) foreach(var id in save.Bag) Inventory.Keep(id);
@@ -732,6 +747,7 @@ public sealed partial class CharacterState
     /// <summary>Everything worn and carried goes from the character to their corpse.</summary>
     internal void LeaveBelongings(PlayerCorpse corpse)
     {
+        corpse.HidesHelmet = HidesHelmet;
         foreach (var (slot, id) in _equipped)
             corpse.Gear[slot] = new InventoryItem { Id = id, Count = EquippedCount(slot), Used = EquippedUsed(slot) };
         corpse.Pack = Inventory;
