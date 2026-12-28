@@ -196,7 +196,7 @@ internal sealed partial class GameServer
                 ushort id = IdOf(person);
                 var guest = GuestOf(id);
                 w.Write(id);
-                (guest?.Look ?? new PlayerLook(person.Name, 0, 0, 0, 0, (byte)person.Level, 0)).Write(w);
+                (guest?.Look?.Plain ?? new PlayerLook(person.Name, 0, 0, 0, 0, (byte)person.Level)).Write(w);
                 w.Write(guest?.Zone ?? "");
             }
         }

@@ -1,4 +1,5 @@
 using CampCheck.Game.Content;
+using CampCheck.Game.Items;
 using CampCheck.Player;
 using CampCheck.Shared;
 using Godot;
@@ -20,11 +21,14 @@ internal sealed class ActorModels(string zone, NearMobTemplate fallback, string?
     private static readonly Lazy<ShaderMaterial> Ghostly = new(() => new() { Shader = GD.Load<Shader>("res://Shaders/shadowman.gdshader") });
 
     /// <summary>A copy of something held, read from its file only once, or null when there is no such model.</summary>
-    internal Node3D? Held(string code)
+    internal Node3D? Held(string code) => Held(new WeaponVisualDef { EqModelCode = code });
+
+    internal Node3D? Held(WeaponVisualDef visual)
     {
+        string code = string.Join(' ', EqWeaponModels.Candidates(visual));
         if (!_held.TryGetValue(code, out var item))
         {
-            item = EqWeaponModels.TryLoad(assetsRoot, new() { EqModelCode = code }, null, out _, out _, out string error);
+            item = EqWeaponModels.TryLoad(assetsRoot, visual, null, out _, out _, out string error);
             if (item == null) GD.PushWarning($"EverQuest: held item '{code}' has no model ({error}).");
             _held[code] = item;
         }
@@ -63,7 +67,7 @@ internal sealed class ActorModels(string zone, NearMobTemplate fallback, string?
     {
         if (def.Look is { } known) return known;
         int skin = RegionalSkin(def.HomeZone ?? zone, def.ModelCode.Trim().ToLowerInvariant(), def.Name);
-        return (skin != 0 ? skin : def.Creature?.Texture ?? def.Outfit, def.Creature?.Head ?? 0);
+        return (skin != 0 ? skin : def.Creature?.Texture ?? 0, def.Creature?.Head ?? 0);
     }
 
     // Their numbered files hold robes and helmets instead.
@@ -87,7 +91,7 @@ internal sealed class ActorModels(string zone, NearMobTemplate fallback, string?
         string code = def.ModelCode.Trim().ToLowerInvariant();
         if (code.Length == 0) return fallback;
         var (skin, head) = LookOf(zone, def);
-        int face=code=="hum" && def.Name=="Priest of Discord" ? 4 : 0;
+        int face=code=="hum" && def.Name=="Priest of Discord" ? 4 : def.Face;
         if (face>0) head=0;
         string key = (face>0 ? $"{code}:face{face}" : skin==0 ? code : $"{code}:skin{skin}") + (head==0 ? "" : $":head{head}");
         bool shadow = Shadowman.Is(def);
