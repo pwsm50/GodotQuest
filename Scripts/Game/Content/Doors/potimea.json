@@ -1,5 +1,5 @@
 [
-{"id":1,"model":"POITMMCHN500","kind":"door","x":0,"y":0,"z":179.75,"heading":128,"type":0},
+{"id":1,"model":"POITMMCHN500","kind":"scenery","x":0,"y":0,"z":179.75,"heading":128,"type":0},
 {"id":8,"model":"TRANQSUND500","kind":"scenery","x":1284.85,"y":-1154.52,"z":11.16,"heading":222,"type":59,"size":30,"fixed":true},
 {"id":9,"model":"TRANQSUND500","kind":"scenery","x":-547.91,"y":-1901.32,"z":13.85,"heading":256,"type":59,"size":30,"fixed":true},
 {"id":10,"model":"TRANQSUND500","kind":"scenery","x":-1689.84,"y":-646.01,"z":9.13,"heading":384,"type":59,"size":30,"fixed":true},
