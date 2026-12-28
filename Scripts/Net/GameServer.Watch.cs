@@ -74,7 +74,7 @@ internal sealed partial class GameServer
     {
         switch (kind)
         {
-            case Msg.Vouch: (guest.Copy, guest.System) = (Plainly(r.ReadShort()), Plainly(r.ReadShort())); break;
+            case Msg.Vouch: (guest.Copy, guest.System) = (Plainly(r.ReadShort()), Plainly(r.ReadShort())); TakeTraits(guest, r); break;
             case Msg.Jumped: HearJump(guest, new Vector3(r.ReadFinite(), r.ReadFinite(), r.ReadFinite()), Plainly(r.ReadShort())); break;
             case Msg.Tampered:
                 string sort = r.ReadShort(), what = Plainly(r.ReadShort()), detail = Plainly(r.ReadShort(OnlineClient.MostSign));
@@ -103,6 +103,7 @@ internal sealed partial class GameServer
         var record = RecordOf(guest);
         record.Seen = Now;
         Remember(guest, $"entered {ZoneName(guest.Zone)}");
+        LookForEvader(guest);
         if (record.Last != null || guest.Reading == guest.Character) return;
         guest.Reading = guest.Character;
         string id = guest.Character;
@@ -289,7 +290,7 @@ internal sealed partial class GameServer
 
     private readonly Dictionary<int, double> _told = new();
 
-    private void Suspect(Guest guest, CheatKind kind, CheatGrade grade, string text, bool prevented, string? before = null, string? after = null)
+    private void Suspect(Guest guest, CheatKind kind, CheatGrade grade, string text, bool prevented, string? before = null, string? after = null, string other = "")
     {
         if (guest.Account == null) return;
         text = Plainly(text);
@@ -297,6 +298,7 @@ internal sealed partial class GameServer
         string name = guest.Look?.Name ?? record?.Last?.Save.Draft.Name ?? "";
         var (one, news) = Book.Note(kind, grade, guest.Account.Name, text, prevented, c =>
         {
+            c.Other = other;
             (c.Address, c.Character, c.CharacterId, c.Level, c.Zone) = (guest.Address, name, guest.Character, guest.Look?.Level ?? record?.Last?.Save.Level ?? 0, guest.Zone);
             var about = c.Circumstances;
             about.Add($"Server: {_store.Settings.Name}, protocol {Wire.Protocol}, copy {OwnProcess.Copy.Value}, up {TimeSpan.FromSeconds(Now):d\\.hh\\:mm\\:ss}. {WatchNames[WatchMode]}.");
@@ -309,6 +311,7 @@ internal sealed partial class GameServer
             if (record is { Events.Count: > 0 }) { about.Add("What came before:"); about.AddRange(record.Events.Select(e => "  " + e)); }
         }, before, after);
         if (record != null && news) Remember(guest, $"report {one.Number}: {CaseBook.Title(kind)}");
+        if (other != "") Book.Point(one, other);
         ShowCases();
         // The same thing over and over is counted on the report, but the host does not hear of it each time.
         if (!news && _told.TryGetValue(one.Number, out double last) && Now - last < NewsSeconds) return;
@@ -361,6 +364,8 @@ internal sealed partial class GameServer
         switch (what)
         {
             case "dismiss":
+                // They are somebody else, so the server does not ask again.
+                if (one.Other != "" && account != null) { _store.TraceOf(account).Cleared.Add(one.Other); _store.SaveTraces(); }
                 Book.Close(one, "nothing wrong" + who);
                 answer = $"Report {one.Number} is closed.";
                 break;

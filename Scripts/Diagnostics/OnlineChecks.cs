@@ -100,8 +100,11 @@ internal static class OnlineChecks
         async Task TryLogin(string account, string password, string joinPassword, bool create)
         {
             app.LoginPage!.Use($"127.0.0.1:{Port}", account, password, joinPassword);
+            var made = Traits.ForTest;
+            Traits.ForTest = null;
             app.LoginPage.Submit(create);
             await Until(() => app.Online != null || app.LoginPage is { Status: not "Connecting…" }, "an answer to the login");
+            Traits.ForTest = made;
         }
 
         OnlineClient? friend = null;
@@ -112,6 +115,8 @@ internal static class OnlineChecks
             string alone = File.ReadAllText(Directory.GetFiles(CharacterSave.DirectoryPath).Single());
             await StartServer();
             var form = new LoginForm("127.0.0.1", Port, "friend", Password, "", true);
+            // Both players of this check share one computer. The one who cheats and is banned gets another.
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "cheats") Traits.ForTest = CheatChecks.Machine("one");
             friend = await OnlineClient.LogInAsync(app, form);
             Check(friend.Characters().Count == 0 && KnownServer.Read() is [{ Account: "friend" }], "the second player has an account without characters");
             Check(!File.ReadAllText(Path.Combine(CharacterSave.TestFolder!, "online.json")).Contains(Password) && !ServerSaves().Contains(Password), "no password is written anywhere");
@@ -139,6 +144,17 @@ internal static class OnlineChecks
             await Wait(pictures ? 4 : 0);
             app.OpenLogin();
             await Picture("1-login", .5);
+            (app.LoginPage!.FindChild("AntiCheat", true, false) as Button)!.EmitSignal(BaseButton.SignalName.Pressed);
+            await Wait(.2);
+            await Picture("1a-measures", .5);
+            var measures = app.LoginPage.GetNode<AntiCheatPage>("AntiCheatPage");
+            Check(AntiCheatPage.Parts.SelectMany(p => p.Lines).All(l => measures.FindChildren("*", "Label", true, false).OfType<Label>().Any(m => m.IsVisibleInTree() && m.Size.Y > 20 && m.Text.Contains(l))), "whoever has no account yet can read what is checked against cheating");
+            var list = (ScrollContainer)measures.FindChild("Measures", true, false);
+            list.ScrollVertical = 100000;
+            await Picture("1aa-measures-end", .5);
+            app.LoginPage.GetViewport().PushInput(new InputEventKey { Keycode = Key.Escape, Pressed = true });
+            await Wait(.2);
+            Check(app.LoginPage?.GetNodeOrNull("AntiCheatPage") == null && app.LoginPage != null, "Escape closes only that page" + $" ({app.LoginPage != null}, {app.LoginPage?.GetNodeOrNull("AntiCheatPage") == null})");
             await TryLogin("Paula", Password, "", false);
             Check(app.Online == null && app.LoginPage!.Status != "", "an unknown account is refused: " + app.LoginPage?.Status);
 

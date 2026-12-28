@@ -36,6 +36,8 @@ internal sealed class ServerSettings
     /// <summary>A name of duckdns.org that follows the address of this home, and the password for it.</summary>
     public string DuckName { get; set; } = "";
     public string DuckToken { get; set; } = "";
+    /// <summary>Scrambles what the server remembers of the players' computers. With another key it would recognize nobody.</summary>
+    public string TraceKey { get; set; } = "";
     /// <summary>What a new player has to know to make an account. Empty, as it is unless the host sets one: anybody can.</summary>
     public string JoinPassword { get; set; } = "";
 }
@@ -90,17 +92,38 @@ internal sealed partial class ServerStore
         Directory.CreateDirectory(folder);
         Settings = Load<ServerSettings>("server") ?? new ServerSettings();
         if (Settings.World == "") Settings.World = Guid.NewGuid().ToString("N");
+        if (Settings.TraceKey == "") Settings.TraceKey = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
         Put("server", Settings);
         foreach (var account in Load<List<Account>>("accounts") ?? []) _accounts[account.Name] = account;
         _guilds = Load<List<Guild>>("guilds") ?? [];
         foreach (var guild in _guilds) guild.Complete();
         Feuds = Load<Feuds>("feuds") ?? new();
+        _traces = Load<Dictionary<string, Trace>>("traces") ?? [];
+        ForgetTraces();
         foreach (var save in CharacterSave.Read(CharacterFolder).Where(s => s.World == Settings.World)) _characters[save.Id] = save;
     }
 
     internal void SaveSettings() => Put("server", Settings);
     internal Feuds Feuds { get; }
     internal void SaveFeuds() => Put("feuds", Feuds);
+
+    // ------------------------------------------------------------------------------------------------ whom a computer reminds of
+
+    /// <summary>The page at the login promises this ("about", because old ones go with the daily backup). Of a banned account everything stays as long as the ban does.</summary>
+    internal const int TraceDays = 90;
+    private readonly Dictionary<string, Trace> _traces;
+
+    internal string Scramble(string value) => Traits.Scramble(Settings.TraceKey, value);
+    internal Trace? FindTrace(Account account) => _traces.GetValueOrDefault(account.Name);
+    internal Trace TraceOf(Account account) => _traces.TryGetValue(account.Name, out var trace) ? trace : _traces[account.Name] = new() { Seen = DateTime.UtcNow };
+    internal void SaveTraces() => Put("traces", _traces);
+
+    internal void ForgetTraces()
+    {
+        var old = _traces.Where(t => DateTime.UtcNow - t.Value.Seen > TimeSpan.FromDays(TraceDays) && Find(t.Key) is not { Banned: true }).Select(t => t.Key).ToList();
+        foreach (string name in old) _traces.Remove(name);
+        if (old.Count > 0) SaveTraces();
+    }
 
     internal static string? WhyNotJoinPassword(string password) => password.Length is > 0 and < 4 or > 40 ? "A server password has 4 to 40 characters." : null;
 

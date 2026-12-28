@@ -50,7 +50,7 @@ Without a password, strangers who find the address can make accounts too. What l
 
 - 6 new accounts a day from one internet address, and 50 a day in total. Your own home counts only toward the 50. The numbers are estimates.
 - 12 players at the same time (`MaxPlayers`). Strangers can fill those places.
-- `ban`, which also stops new accounts from that address. With another address they can come back.
+- `ban`, which also stops new accounts from that address. With another address they can come back, and the server tells you when somebody looks like them.
 
 Players still have a password of their own for their account.
 
@@ -129,7 +129,7 @@ Type these in the server window:
 
 Always end the server with `stop`. If the laptop loses power, players lose at most the last 15 seconds, and the creatures at most the last 2 minutes. Items that were traded, sold or dropped are never lost or doubled, see [items and coins exist once](reference/duplication.md).
 
-A ban also stops new accounts from the same internet address. From another one they can make a new account. A server password that they do not know stops that. If they know it, set a new one after the ban: existing players keep playing and are not asked, but the next setup file has to have it.
+A ban also stops new accounts from the same internet address. From another one they can make a new account. The server then compares it with the banned ones and writes a report "May be a banned player" with what is alike, see [players who come back](reference/anti-cheat.md#banned-players-who-come-back). It turns nobody away for that. A server password that they do not know stops that. If they know it, set a new one after the ban: existing players keep playing and are not asked, but the next setup file has to have it.
 
 ### Updates
 

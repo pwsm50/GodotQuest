@@ -4,6 +4,7 @@ using CampCheck.Game.Characters;
 using CampCheck.Game.Content;
 using CampCheck.Game.Items;
 using CampCheck.Net;
+using CampCheck.UI;
 using CampCheck.World;
 using Godot;
 
@@ -29,7 +30,48 @@ internal static class CheatChecks
         foreach (int level in new[] { 1, 5, 10, 20, 30, 40, 50, 55, 60, 65 })
             GD.Print($"        level {level}: a blow up to {FightLimits.Blow(level)}, {FightLimits.PerSecond(level)} a second, a tick up to {FightLimits.Tick(level)}");
         Check(FightLimits.Blow(1) < 1000 && FightLimits.Blow(50) < 6000 && Enumerable.Range(1, 64).All(l => FightLimits.Blow(l) <= FightLimits.Blow(l + 1)), "the limits grow with the level and stay sensible");
+        Likenesses(Check);
         GD.Print($"        {SaveAudit.Common.Value.Count} of {ItemDatabase.All.Count()} items can be had without the server");
+    }
+
+    /// <summary>What a game on a computer of its own would tell. Two of them are of the same make.</summary>
+    internal static List<(string Kind, string Value)> Machine(string id) =>
+    [
+        (Traits.Computer, "computer " + id), (Traits.Installation, "installation " + id), (Traits.Screens, "2560x1440, 1920x1080"), (Traits.Graphics, "Check Graphics 9"), (Traits.Processor, "Check Processor (8)"),
+        (Traits.Memory, "17 GB"), (Traits.System, "Check 11"), (Traits.Clock, "Check/Zone"), (Traits.Language, "xx_XX"),
+    ];
+
+    /// <summary>How sure the server is that somebody is a banned player.</summary>
+    private static void Likenesses(Action<bool, string> Check)
+    {
+        static Trace Of(string id, string address, bool sameMake = true, bool sameInstallation = false)
+        {
+            var trace = new Trace();
+            foreach (var (kind, value) in Machine(id)) trace.Add(kind, sameMake || kind is Traits.Clock or Traits.Language ? value : value + id);
+            if (sameInstallation) trace.Add(Traits.Installation, "installation one");
+            trace.Add(Likeness.Address, address);
+            trace.Add(Likeness.Network, Likeness.NetworkOf(address));
+            return trace;
+        }
+        var banned = Of("one", "203.0.113.7");
+        Likeness.Match Like(Trace who, string name, params Trace[] others) => Likeness.Compare(who, [name], banned, ["Grimble"], others);
+        void Is(Likeness.Match match, bool told, bool likely, string what) => Check(match.Points >= Likeness.Weak == told && match.Grade == CheatGrade.Likely == likely, $"{what}: {match.Points:0.0} points, {string.Join(", ", match.Alike)}");
+        Is(Like(Of("one", "198.51.100.4"), "Other"), true, true, "the same computer at another address is likely the banned player");
+        Is(Like(Of("two", "198.51.100.4", false, true), "Other"), true, false, "the installation copied to another computer is worth a look");
+        Is(Like(Of("two", "203.0.113.7"), "Other"), true, false, "the same home with the same kind of computer is worth a look, never likely");
+        Is(Like(Of("two", "203.0.113.7", false), "Other"), false, false, "the same home with another computer is nothing");
+        Is(Like(Of("two", "198.51.100.4"), "Other"), false, false, "the same kind of computer elsewhere is nothing");
+        Is(Like(Of("two", "198.51.100.4", false), "Grimble2"), false, false, "a like name alone is nothing");
+        Is(Like(Of("two", "203.0.113.9"), "Gr1mble"), true, true, "a like name, a neighboring address and the same kind of computer together are likely");
+        var crowd = Enumerable.Range(0, 20).Select(i => Of("c" + i, $"192.0.2.{i}")).ToArray();
+        Check(Like(Of("two", "203.0.113.7"), "Other", crowd).Points < Like(Of("two", "203.0.113.7"), "Other").Points - 2, "what twenty other players have too counts for little");
+        Check(Likeness.Near("Shadow", "Shadow77") > 0 && Likeness.Near("Shadow", "Shadov") > 0 && Likeness.Near("Shadow", "Meadow") == 0 && Likeness.Near("Ann", "Anna") == 0, "names are like each other when they nearly are the same");
+        Check(Likeness.NetworkOf("192.168.1.5") == "" && Likeness.NetworkOf("::1") == "" && Likeness.NetworkOf("::ffff:203.0.113.7") == Likeness.NetworkOf("203.0.113.9") && Likeness.NetworkOf("2001:db8:1:2::1") == Likeness.NetworkOf("2001:db8:1:3::9"), "addresses at home say nothing, those of one provider and place are neighbors");
+        string page = string.Join(" ", AntiCheatPage.Parts.SelectMany(p => p.Lines));
+        Check(new[] { "names", "internet address", "region", "computer, its system and its display", "We do not publish every single detail" }.All(page.Contains) && !new[] { "graphics card", "processor", "time zone", "resolution", "language" }.Any(page.Contains), "the page at the login names the kinds of data and says that details are left out, without listing them");
+        var own = Traits.Own("a world");
+        Check(own.Count <= Traits.Most && own.All(t => Likeness.Knows(t.Kind)), "this computer tells: " + string.Join("; ", own.Select(t => $"{t.Kind} {t.Value}")));
+        Check(own.Where(t => t.Kind is Traits.Computer or Traits.Installation).All(t => Traits.Own("another").Single(o => o.Kind == t.Kind).Value != t.Value) && own.SequenceEqual(Traits.Own("a world")), "the same every time, but other numbers on another server");
     }
 
     /// <summary>With a real server. The first player has the real game, the second sends whatever a changed game might.</summary>
@@ -210,6 +252,35 @@ internal static class CheatChecks
         try { (await OnlineClient.LogInAsync(app, form with { Create = false })).Close(); }
         catch (OnlineException ex) { refused = ex.Message; }
         Check(refused.Contains("banned"), "a banned player stays out: " + refused);
+
+        // ---- the banned player comes back with a new account, and somebody else has the same kind of computer
+        async Task<OnlineClient> Newcomer(string account, string machine)
+        {
+            Traits.ForTest = Machine(machine);
+            var client = await OnlineClient.LogInAsync(app, form with { Account = account, JoinPassword = account == "friend" ? "" : "open sesame", Create = true });
+            Traits.ForTest = null;
+            return client;
+        }
+        var brother = await Newcomer("brother", "two");
+        var evader = await Newcomer("fresh", "one");
+        var back = await Caught(CheatKind.Evasion, "fresh");
+        Check(back is { Grade: CheatGrade.Likely, Other: "friend" }, "a banned player with a new account is noticed: " + back?.Summary);
+        await Wait(1);
+        Check(Find(CheatKind.Evasion, "brother") == null && Find(CheatKind.Evasion, me) == null, "somebody with the same kind of computer is not");
+        string traces = File.ReadAllText(Path.Combine(files, "traces.json"));
+        Check(traces.Contains("fresh") && !Machine("one").Any(t => traces.Contains(t.Value)), "the server's file about the computers holds nothing that can be read");
+        server($"reports {back!.Number} dismiss");
+        await Until(() => Find(CheatKind.Evasion, "fresh") == null, "the closed report", 5);
+        evader.Close();
+        await Wait(1);
+        Traits.ForTest = Machine("one");
+        evader = await OnlineClient.LogInAsync(app, form with { Account = "fresh", Create = false });
+        Traits.ForTest = null;
+        await Wait(3);
+        Check(Find(CheatKind.Evasion, "fresh") == null, "whom the host has cleared is not reported again");
+        evader.Close();
+        brother.Close();
+        before = Cases().Length;
 
         // ---- the switch, and somebody who may do everything
         server("cheating off");

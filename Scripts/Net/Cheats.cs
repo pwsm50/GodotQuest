@@ -7,7 +7,7 @@ using Godot;
 namespace CampCheck.Net;
 
 /// <summary>What the server can suspect. The names are in every report file, so an old one keeps its meaning only as long as they stay.</summary>
-internal enum CheatKind { Speed, Teleport, Clock, Damage, Reach, Effect, Items, Coins, Experience, Character, Memory, Tool, Silent }
+internal enum CheatKind { Speed, Teleport, Clock, Damage, Reach, Effect, Items, Coins, Experience, Character, Memory, Tool, Silent, Evasion }
 
 /// <summary>How sure the server is. The host decides in any case.</summary>
 internal enum CheatGrade
@@ -43,6 +43,8 @@ internal sealed class CheatCase
     public List<string> Findings { get; set; } = [];
     /// <summary>What the server knew about the player at the first finding: connection, copy of the game, places, and what happened before.</summary>
     public List<string> Circumstances { get; set; } = [];
+    /// <summary>The banned account that this one looks like.</summary>
+    public string Other { get; set; } = "";
     public string Outcome { get; set; } = "";
     public DateTime? Closed { get; set; }
     /// <summary>A save from before the first finding is kept, so the host can bring it back.</summary>
@@ -119,7 +121,7 @@ internal sealed class CaseBook
         }
     }
 
-    internal void Add(CheatCase one, string outcome) { one.Outcome = one.Outcome == "" ? outcome : one.Outcome + "; " + outcome; Save(one); }
+    internal void Point(CheatCase one, string other) { if (one.Other != other) { one.Other = other; Save(one); } }
 
     internal string? Before(CheatCase one)
     {
@@ -145,7 +147,7 @@ internal sealed class CaseBook
         CheatKind.Speed => "Runs too fast", CheatKind.Teleport => "Jumps from place to place", CheatKind.Clock => "The game runs too fast", CheatKind.Damage => "Strikes too hard",
         CheatKind.Reach => "Strikes from too far away", CheatKind.Effect => "Spells that do not exist", CheatKind.Items => "Items out of nowhere", CheatKind.Coins => "Coins out of nowhere",
         CheatKind.Experience => "Experience out of nowhere", CheatKind.Character => "A character that cannot be", CheatKind.Memory => "Values changed in memory",
-        CheatKind.Tool => "A cheating tool in the game", _ => "The game says nothing about itself",
+        CheatKind.Tool => "A cheating tool in the game", CheatKind.Evasion => "May be a banned player", _ => "The game says nothing about itself",
     };
 
     internal static string Sure(CheatGrade grade) => grade switch { CheatGrade.Certain => "certain", CheatGrade.Likely => "likely", _ => "unclear" };
@@ -174,6 +176,8 @@ internal sealed class CaseBook
             "Scripts/Net/SaveAudit.cs. The two characters lie beside this report."),
         CheatKind.Memory => ("The game keeps a second, masked copy of important numbers. It found that something had written over one of them, and put the right number back.", "Cheat Engine or another memory editor.", "Hardly anything, short of broken memory.", "Scripts/Game/Guarded.cs"),
         CheatKind.Tool => ("The game found something in its own program that belongs to a cheating tool, a debugger, or a clock that runs too fast.", "The tool that is named above.", "Somebody who develops the game may have a debugger attached.", "Scripts/Net/OwnProcess.cs"),
+        CheatKind.Evasion => ("The server compares the names, the internet address and what the game says about its computer with those of banned accounts. What many players share counts for little.",
+            "A new account after a ban, perhaps from another internet address.", "Somebody in the same home, or on the same computer, looks just like that. Dismiss the report then, and the server does not ask about these two again.", "Scripts/Net/Likeness.cs, Traits.cs, GameServer.Evaders.cs"),
         _ => ("Every game says after the login which copy it is. This one did not.", "A changed game, or a program that only pretends to be the game.", "Hardly anything, since game and server have to be of the same version.", "Scripts/Net/OnlineClient.Watch.cs"),
     };
 
@@ -183,7 +187,7 @@ internal sealed class CaseBook
         var text = new StringBuilder();
         void Line(string line = "") => text.Append(line).Append('\n');
         Line($"Report {c.Number}: {Title(c.Kind)}");
-        Line($"Sure: {Sure(c.Grade)}. {(c.Prevented ? "The server kept it from having an effect." : "It had its effect.")}");
+        Line($"Sure: {Sure(c.Grade)}.{(c.Kind is CheatKind.Silent or CheatKind.Evasion ? "" : c.Prevented ? " The server kept it from having an effect." : " It had its effect.")}");
         Line(c.IsOpen ? "Nobody has decided yet." + (c.Outcome == "" ? "" : " So far: " + c.Outcome + ".") : $"Closed {c.Closed:yyyy-MM-dd HH:mm} UTC: {c.Outcome}.");
         Line();
         Line($"Player      {c.Character}, level {c.Level}");

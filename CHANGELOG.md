@@ -6,6 +6,8 @@
 - A server refuses blows, spells and jumps that are impossible, and compares every saved character with what it can have earned.
 - Whatever looks like cheating becomes a report with the evidence, on the settings page and with `reports`. The host decides: nothing wrong, warn, send away, put the character back, or ban.
 - `alerts name` lets a player hear of reports in the game and decide there with `/reports`.
+- A banned player who comes back with a new account is recognized by many points together, none of which proves anything alone. The host gets a report with what is alike and decides.
+- The button "Anti-Cheat Measures" at the login tells players before they log in what kinds of data a server collects, who sees them and for how long. It says openly that the details are left out.
 - Game and server have to be updated together. See [cheating](docs/reference/anti-cheat.md).
 
 ## Unreleased — Join a server without a code

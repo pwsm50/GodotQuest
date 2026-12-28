@@ -19,6 +19,7 @@ internal sealed partial class GameServer
     /// <summary>Everything except the zones, which can be prepared again. The first one is made when the server starts.</summary>
     private void Backup()
     {
+        _store.ForgetTraces();
         _nextBackup = Now + BackupSeconds;
         string folder = _store.Folder;
         _backup = _backup.ContinueWith(_ =>

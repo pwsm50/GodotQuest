@@ -45,6 +45,14 @@ internal static class FirstLaunchCheck
                 Check(await Soon(() => Page() == null && app.Menu != null, 90), "Use This Folder leads to the menu");
                 Check(EqAssetsIndex.ChosenFolder == Path.GetFullPath(Folder), "the folder is remembered");
                 await Picture("first-menu");
+                app.OpenLogin();
+                await Soon(() => app.LoginPage != null, 5);
+                await Picture("first-login");
+                app.LoginPage!.FindChild("AntiCheat", true, false).EmitSignal(BaseButton.SignalName.Pressed);
+                await Picture("first-anti-cheat");
+                ((ScrollContainer)app.LoginPage.FindChild("Measures", true, false)).ScrollVertical = 100000;
+                await Picture("first-anti-cheat-end");
+                Check(app.LoginPage.GetNodeOrNull("AntiCheatPage") != null, "what is collected against cheating can be read before anybody logs in");
             }
         }
         catch (Exception ex) { Check(false, ex.ToString()); }

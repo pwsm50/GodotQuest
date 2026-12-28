@@ -29,7 +29,7 @@ Accounts with the debug tools (`debug name`) may do everything and are not watch
 
 ## On the player's computer
 
-The game looks at its own program and nothing else. It does not read other programs, files, windows or the player's name, and it installs no driver.
+The game looks at its own program and nothing else. It does not read other programs, other files, windows or the player's name, and it installs no driver.
 
 | What | How | Code |
 |---|---|---|
@@ -60,7 +60,33 @@ The code is in `GameServer.Watch.cs`, `GameServer.WatchMoves.cs`, `SaveAudit.cs`
 
 Changes of balance do not have to touch this. The limits for spells come from the spells themselves, and maximum health, mana and regeneration are not judged at all.
 
+## Banned players who come back
+
+After each login the game tells the server about its computer. The server compares that, the names and the internet address with every banned account. No point proves anything alone, so it adds them up.
+
+| Point | Weight |
+|---|---|
+| The same computer (the system's own number for it), the same installation of the game | 5 each |
+| The same internet address, or a neighboring one | 2, or 0.8 |
+| The same screens, graphics card, processor, memory, system version, time zone, language | 1 to 0.2 each, 3 at most |
+| A name of an account or character that is nearly the same | 1.5 to 2.5 each, 3.5 at most |
+
+- From 3.5 on the host gets a report that says "unclear", from 6 on "likely". It is never "certain". The numbers are estimates.
+- What many other players have too counts for less.
+- Two people of one home share the address and often the kind of computer. That alone never gets beyond "unclear". On one shared computer they do look like the same person.
+- The host decides. After `dismiss` the server does not ask about these two accounts again.
+- After a ban the server's window also lists the accounts that look like the banned one.
+- Time zone and address stand in for the place. No outside service is asked where an address is.
+
+**What is kept.** `traces.json` holds the points scrambled with a key of that server, four values of each kind at most. They can be compared but not read, as long as nobody has the key in `server.json`. They go 90 days after the last login, for banned accounts only when the ban is lifted. The game scrambles the numbers of the computer and the installation before it sends them, differently for each server. `cheating off` also stops this.
+
+**What players are told.** The button "Anti-Cheat Measures" at the login opens a page that needs no login. It says that data is collected and why, names the broad kinds, who sees them and how long they stay. It does not list the single points, how they are weighed or what sets off a report, and it says so, because that list would show a banned player what to change. Do not give this file to players. Nothing on the page may be untrue: a new check that fits none of its kinds needs a line in `AntiCheatPage.cs`.
+
+The code is in `Traits.cs`, `Likeness.cs` and `GameServer.Evaders.cs`.
+
 ## What still gets through
+
+- A banned player with another computer, address and name. The points come from the player's own game, so a changed game can also make them up.
 
 - Cheats that stay below the limits: running 20% faster, or blows a bit harder than the character could strike.
 - A changed game that takes no damage, never runs out of mana, or shows hidden creatures.

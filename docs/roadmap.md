@@ -103,7 +103,7 @@ Done: the headless server, accounts, bans, the server list with player counts, r
 | **A first evening on two computers.** The setup file and the hosting script were tried on one PC. Joining from another computer, the router, the firewall rule and starting with Windows were not. | in progress | S | Paul's laptop |
 | **Player killing** works through the Priest of Discord or for a whole server, with teams and item taking as settings, see [player killing](reference/player-killing.md). Charmed creatures of a rival and test players cannot be attacked. | partial | S | None |
 | **Traps, arrows and mounted gestures** only show, or only hurt, in the player's own game. | partial | S | None |
-| **Cheating** that stays below the limits, a changed game that takes no damage, and forged items that anybody could have bought are not noticed. Closing that needs the character rules on the server. Looking for Cheat Engine inside the game was not tried on Windows yet. See [cheating](reference/anti-cheat.md#what-still-gets-through). | partial | L | None |
+| **Cheating** that stays below the limits, a changed game that takes no damage, and forged items that anybody could have bought are not noticed. Closing that needs the character rules on the server. A banned player with another computer, address and name is not recognized. Looking for Cheat Engine inside the game and telling computers apart were not tried on Windows yet. See [cheating](reference/anti-cheat.md#what-still-gets-through). | partial | L | None |
 | **Automatic coin split and group buffs on others' groups** (`/autosplit`, `/tgb`) are missing. | missing | S | None |
 | **Bazaar search** has no race, stat or price fields, and prices cannot change while a stall is open. | partial | S | None |
 

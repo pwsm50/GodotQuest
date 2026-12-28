@@ -29,7 +29,8 @@ internal sealed partial class OnlinePage : Control
         dim.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         var box = Box(this, 0, 0, W, H, "101219", "433a2c", 16);
         Corners(box, W, H);
-        Txt(box, "Choose a Server", 60, 36, 700, 72, 48, Gold, true);
+        Txt(box, "Choose a Server", 60, 36, 500, 72, 48, Gold, true);
+        Btn(box, "Anti-Cheat Measures", W - 400, 40, 340, 60, ShowMeasures, size: 25).Name = "AntiCheat";
         Rule(box, 60, 116, W - 120);
 
         var known = KnownServer.Read();
@@ -86,6 +87,14 @@ internal sealed partial class OnlinePage : Control
             if (notice == "") Report("Welcome! Choose an account name and a password, then press Create Account.");
         }
         else if (known.Count > 0) Fill(known[0]);
+    }
+
+    /// <summary>Everything that is checked and kept, for everybody to read before they log in.</summary>
+    private void ShowMeasures()
+    {
+        var page = new AntiCheatPage();
+        page.Closed += page.QueueFree;
+        AddChild(page);
     }
 
     /// <summary>What the row of a known server says: how many play there, or that nobody answers.</summary>
@@ -174,7 +183,7 @@ internal sealed partial class OnlinePage : Control
     public override void _UnhandledKeyInput(InputEvent @event)
     {
         // The pages behind must not react to keys meant for this window.
-        if (@event is InputEventKey { Pressed: true, Echo: false, Keycode: Key.Escape } && !_back.Disabled) Closed?.Invoke();
+        if (GetNodeOrNull("AntiCheatPage") is null && @event is InputEventKey { Pressed: true, Echo: false, Keycode: Key.Escape } && !_back.Disabled) Closed?.Invoke();
         GetViewport().SetInputAsHandled();
     }
 }

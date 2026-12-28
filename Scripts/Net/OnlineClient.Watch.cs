@@ -15,6 +15,7 @@ internal sealed partial class OnlineClient
     /// <summary>For the checks: as a changed game that says nothing about itself.</summary>
     internal static bool SilentForTest;
     private readonly bool _silent = SilentForTest;
+    private readonly List<(string Kind, string Value)>? _made = Traits.ForTest;
 
     private void TickWatch()
     {
@@ -22,7 +23,14 @@ internal sealed partial class OnlineClient
         if (!_vouched)
         {
             _vouched = true;
-            Send(Msg.Vouch, w => { w.Write(OwnProcess.Copy.Value); w.Write(OS.GetName()); });
+            Send(Msg.Vouch, w =>
+            {
+                w.Write(OwnProcess.Copy.Value);
+                w.Write(OS.GetName());
+                var own = _made ?? Traits.Own(World);
+                w.Write((byte)own.Count);
+                foreach (var (kind, value) in own) { w.Write(kind); w.Write(value); }
+            });
         }
         OwnProcess.Watch();
         while (Tampering.Take(out var sign))
