@@ -848,7 +848,9 @@ internal static class OnlineChecks
         await Until(() => mob.Aggroed && mob.Holder == null, "the creature to turn", 5);
         await Until(() => vitals[prey.Number].Holder == app.Online!.Id, "word of it to the second", 5);
         Check(true, "both know whom it is after");
-        Stand(9);
+        // Where there is ground, or the player falls out of its reach.
+        var off = Room(app, new Vector3(prey.WorldX, prey.WorldY, prey.WorldZ), 9, 6) ?? (Vector3.Right, 9f);
+        player.TeleportTo(new Vector3(prey.WorldX, prey.WorldY + .1f, prey.WorldZ) + off.Way * off.Room);
         int health = game.Character.Hp;
         await Until(() => game.Character.Hp < health, "its first blow", 20);
         Check(System.Numerics.Vector3.Distance(prey.WorldPosition, new System.Numerics.Vector3(player.GlobalPosition.X, player.GlobalPosition.Y, player.GlobalPosition.Z)) < 5, $"it follows the first player and hits for {health - game.Character.Hp}");
