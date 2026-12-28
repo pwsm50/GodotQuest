@@ -20,6 +20,7 @@ public partial class GameplaySession
     internal InspectWindow InspectPanel { get; private set; } = null!;
     internal HelpWindow HelpPanel { get; private set; } = null!;
     internal BookWindow Reading { get; private set; } = null!;
+    internal ItemWindows ItemPanels { get; private set; } = null!;
     /// <summary>What to do with the next lists of players, in the order they were asked for. Null writes the list to the chat.</summary>
     private readonly Queue<Action<IReadOnlyList<(PlayerLook Look, string Zone)>>?> _whoFor = new();
     private string _toldBy = "";
@@ -35,6 +36,7 @@ public partial class GameplaySession
         });
         AddChild(InspectPanel = new InspectWindow(Sheet));
         AddChild(Reading = new BookWindow());
+        AddChild(ItemPanels = new ItemWindows(Sheet.Use));
         AddChild(HelpPanel = new HelpWindow());
         Escape.HelpRequested += () => HelpPanel.Open(HelpWindow.Page.Steps);
     }

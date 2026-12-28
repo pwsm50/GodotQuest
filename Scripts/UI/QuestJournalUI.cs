@@ -263,7 +263,9 @@ public partial class QuestJournalUI : CanvasLayer
         if (q.CoinRewardCopper > 0) Fact("Coin", FormatCopper(q.CoinRewardCopper));
         foreach (string item in q.ItemRewards)
         {
-            Box(canvas, 0, y + 10, 824, 102, "111318");
+            var box = Box(canvas, 0, y + 10, 824, 102, "111318");
+            box.MouseFilter = Control.MouseFilterEnum.Pass;
+            if (ItemDatabase.Get(item) is { } given) HoverCard.Attach(box, () => ItemCards.For(_character, given));
             var (symbol, tone) = ItemDatabase.Get(item) is { } reward ? CharacterSheetUI.ItemSymbol(reward) : ("MainHand", 1);
             Icon(canvas, symbol, 22, y + 24, 74, tone);
             Txt(canvas, ItemName(item), 114, y + 12, 690, 56, 28, Gold, true);

@@ -102,7 +102,7 @@ internal partial class WindowGesture : Node
         }
     }
 
-    private void Raise()
+    internal void Raise()
     {
         if (!_panel.IsVisibleInTree()) return;
         var layer = _panel.GetCanvasLayerNode();
@@ -111,6 +111,8 @@ internal partial class WindowGesture : Node
         foreach (var other in GetTree().GetNodesInGroup(Stack).OfType<CanvasLayer>().OrderBy(c => c.Layer))
             if (other != layer) other.Layer = other.Visible ? Math.Min(z++, 28) : 17;
         layer.Layer = Math.Min(z, 29); // The Escape menu is on 30.
+        // With many windows open several share a layer, where the last one is in front.
+        if (layer.GetParent() is ItemWindows all && layer.GetIndex() < all.GetChildCount() - 1) all.MoveChild(layer, -1);
     }
 
     public override void _Notification(int what)

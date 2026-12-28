@@ -40,7 +40,7 @@ Choose **Compact** for touching icons, **Default** for narrow gaps or **Comforta
 
 Drag the background of a window or hotbar to move it and drag any corner to resize. Both position and size snap to the five-unit edit grid. Empty slots also work for moving a bar. The character sheet, spell book, journal and map can stay open together. Click a window to bring it forward. Window placements are shared across characters. Movement continues while windows are open. Click outside a text field to return keyboard input to the game.
 
-Right-click gear on the character sheet to put it in the bag, or right-click an item in the bag to equip it.
+Shift-click gear on the character sheet to put it in the bag, or an item in the bag to equip it. Right-click an item to open it in its own window.
 
 In character creation and on the **E** character sheet, drag the doll to rotate it and scroll over it to zoom to the face. Hover over equipment or spellbook rows for details. Press **J** to search the journal by quest, giver or zone. Tracked quests are listed below the minimap with what each still needs. Copy details puts the selected quest on the clipboard.
 

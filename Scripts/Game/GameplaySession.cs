@@ -361,7 +361,7 @@ public partial class GameplaySession : Node
         ShowMessage($"Welcome to {_world.Meta.ZoneName}, {Character.Name}. Press {KeyBindings.Name(GameAction.Talk)} at your guild master, {KeyBindings.Name(GameAction.NextTarget)} to target, {KeyBindings.Name(GameAction.Attack)} to attack.");
         if (_isNew) ShowMessage($"New here? {KeyBindings.Name(GameAction.Help)} or /help explains the first steps, the keys and the commands.");
         if (_isNew && Character.LearnsByDoing && Training.StartingScrolls(Character.Class).Count > 0)
-            ShowMessage($"Your first scrolls are in your bags ({KeyBindings.Name(GameAction.CharacterSheet)}). Right-click them to scribe the spells.");
+            ShowMessage($"Your first scrolls are in your bags ({KeyBindings.Name(GameAction.CharacterSheet)}). Right-click one and press Scribe to learn its spell.");
     }
 
     private float GroundHeight(float x, float z, float hintY)
@@ -565,7 +565,7 @@ public partial class GameplaySession : Node
         Sheet.Refresh();
         Escape.RefreshDebugLabels();
         RefreshHudNow();
-        ShowMessage($"You have reached level {level}! New spells come from scrolls: buy or find them, and right-click them in your bags.");
+        ShowMessage($"You have reached level {level}! New spells come from scrolls: buy or find them, then right-click them in your bags and press Scribe.");
     }
 
     private void OnLevelChanged(int level)
@@ -946,6 +946,7 @@ public partial class GameplaySession : Node
         DebugTools.Travel += zone => DebugTravelRequested?.Invoke(zone);
         DebugTools.AllAbilitiesChanged += SetAllAbilities;
         DebugTools.Give += GiveItem;
+        DebugTools.Look += item => ItemPanels.Open(new(Character, item, null, []));
         DebugTools.PickIcons += () =>
         {
             if (IconPicker == null)
@@ -1142,7 +1143,8 @@ public partial class GameplaySession : Node
                 (Dialog.IsShowing,Dialog.Layer,Dialog.CloseDialog),
                 (_world.Hud.WorldMapVisible,_world.Hud.WorldMapOverlay.GetCanvasLayerNode().Layer,()=>_world.Hud.ToggleWorldMap())
             };
-            var top = windows.Concat(Sheet.BagWindows.Select(b=>(Open:true,b.Layer,Close:(Action)b.Close))).Where(w=>w.Open).OrderByDescending(w=>w.Layer).FirstOrDefault();
+            var top = windows.Concat(Sheet.BagWindows.Select(b=>(Open:true,b.Layer,Close:(Action)b.Close)))
+                .Concat(ItemPanels.All.Reverse().Select(w=>(Open:true,w.Layer,Close:(Action)w.Close))).Where(w=>w.Open).OrderByDescending(w=>w.Layer).FirstOrDefault();
             if (top.Close != null) top.Close();
             else if (Target != null || TargetingSelf) SelectTarget(null);
             else Escape.Open();

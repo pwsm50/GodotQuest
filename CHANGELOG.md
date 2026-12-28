@@ -7,6 +7,12 @@
 - Small pictures under a creature's name show what it holds.
 - Game and server have to update together. See [quests](docs/reference/quests.md#giving-and-multiquesting).
 
+## Unreleased — Items in their own windows
+
+- Right-click an item anywhere, also a link in the chat, to open a window with all about it. Open as many as you like.
+- Your own items have a button there to use, read, scribe, eat or drink them. A right-click no longer does that at once. Hotbars work as before.
+- Bags still open with a right-click. Shift and a right-click show what the bag itself is.
+
 ## Unreleased — Melody in the song row
 
 - Bards choose their Melody in the song row above the hotbar. It is no longer in the character sheet, and it is always there, also while nothing plays.

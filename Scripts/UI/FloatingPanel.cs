@@ -24,6 +24,7 @@ internal sealed class FloatingPanel
     private readonly WindowGesture _gesture;
     /// <summary>The player is moving or resizing it right now.</summary>
     internal bool Held=>_gesture.Held;
+    internal WindowGesture Gesture=>_gesture;
     internal ScreenPlaces PlacesForTest=>_places;
     /// <summary>The player has moved it at some time.</summary>
     internal bool Placed {get;private set;}
