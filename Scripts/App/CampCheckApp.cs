@@ -990,6 +990,7 @@ public abstract partial class CampCheckApp : Node3D
         }
         if (!opts.VisualTest)
         {
+            if (FirstLaunchCheck.Folder != "") _ = FirstLaunchCheck.RunAsync(this);
             if (!await PrepareEverQuestAsync(opts)) return;
             await SelectCharacterAsync(opts);
             return;
