@@ -2060,6 +2060,7 @@ internal static class OnlineChecks
         Check(taken is { IsRoot: true }, "a spell of the player takes hold of the friend: " + taken?.Name);
 
         // Blows and spells of the friend. A shield answers through the friend's game.
+        me.RestoreAll();
         int before = me.Hp;
         Hit(10);
         Blow(DuelBlow.Enchant, w => SharedZone.WriteEffect(w, new ActiveEffect { Id = "test_duel", Name = "Test Poison", IsDebuff = true, HpPerTick = -5000, DurationSeconds = 60, RemainingSeconds = 60 }));
