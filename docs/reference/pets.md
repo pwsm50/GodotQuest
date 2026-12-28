@@ -17,6 +17,8 @@ The pet window opens with the pet. It shows health, effects and foe, and has a b
 | `/pet health`, `target`, `leader` | It reports |
 | `/pet get lost` | Sends it away. A charmed creature turns on you |
 
+Drag a button from the pet window to a hotbar to give the order from there, with a click, its key or `/cast` and the slot's number. It lights up while the pet does it, and is dark without a pet. The slot stays for the next pet. A right-click clears it. Hotbars belong to each player's own game.
+
 An enchanter's animations take no orders except the last, until Animation Empathy teaches them: rank 1 follow and guard, rank 2 attack, rank 3 the rest.
 
 ## Spells for pets
@@ -62,7 +64,7 @@ A charmed creature stays a creature of the server. Its health and effects are th
 - `PetState.cs`: one pet. `CombatEngine.Pets.cs`: hate, orders, blows, spells, charm, gifts. `CombatEngine.PetSpells.cs`: the spells above, decoy and familiar.
 - `PetSpells.json`: the seven spells above and the creatures of two of them, written by hand.
 - `GameplaySession.Pets.cs`: bodies and steps of this game's pets, `/pet`, and what others are told. `GameplaySession.FarPets.cs`: the pets of others.
-- `PetWindow.cs`: the window.
+- `PetWindow.cs`: the window. `ActionBarUI.Pets.cs`: its orders on a hotbar.
 - Tests: `CAMP_CHECK_PETS_ONLY=rules`, `world` or `1` for both, and `CAMP_CHECK_ONLINE_ONLY=pets`.
 
 ## Estimates and differences
