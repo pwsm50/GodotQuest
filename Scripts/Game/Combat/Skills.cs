@@ -516,7 +516,7 @@ public static class SkillDatabase
 
     public static float FizzleChance(string skillId, CharacterState ch, int spellLevel)
     {
-        int skill = ch.GetSkill(skillId);
+        int skill = ch.GetSkill(skillId) + ch.CastingSkillBonus;
         string statCode = GetPrimaryStat(ch, skillId);
         int stat = 75;
         if (StatIds.TryParseCode(statCode, out StatId statId)) stat = ch.GetStat(statId);
@@ -610,7 +610,7 @@ public static class SkillDatabase
 
     public static float SongPowerMultiplier(BardInstrument type, CharacterState bard)
     {
-        if (type is BardInstrument.None or BardInstrument.Singing) return NoInstrumentBonus;
+        if (type is BardInstrument.None or BardInstrument.Singing) return NoInstrumentBonus + bard.SingingSkill / 10f;
         float itemBonus = new[] { EquipSlot.MainHand, EquipSlot.OffHand, EquipSlot.Range }
             .Max(slot => InstrumentItemBonus(bard.GetEquippedItem(slot), type));
         string skillId = type switch

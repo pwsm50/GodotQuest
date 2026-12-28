@@ -5,6 +5,14 @@
 - Your corpse wears and holds what you died in: armor, helmet, robe, weapon and shield. What you take back no longer shows. Corpses that lie there already are dressed too.
 - On a server everyone sees it. Game and server have to be updated together.
 
+## Unreleased — Spells that do more than damage
+
+- New for every class that had them: Banishment and Disintegrate, Remove Curse, Death Pact and Divine Intervention, Spellshield and Manasink, the voices and visages that change how much creatures mind you, focus spells such as Blessing of Faith, Hawk Eye, Amplification, Invisibility versus Animals, Splurt, Defoliate, Convergence and others.
+- Night vision brightens the dark, and absorbing spell damage works.
+- Concussion and Cinder Jolt now really lower a creature's anger.
+- Server and players have to update together.
+- See [class spells](docs/reference/class-spells.md).
+
 ## Unreleased — Banks, weight, food, falls and drowning
 
 - Right-click or hail a banker to open your bank: eight places, your coins, and two places shared by your characters once Luclin is open. There are 56 bankers from Qeynos to the Plane of Knowledge. See [bank](docs/reference/bank.md).

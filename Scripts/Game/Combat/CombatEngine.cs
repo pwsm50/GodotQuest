@@ -541,7 +541,6 @@ public sealed partial class CombatEngine
             }
             if (ability.HasFlag("bind")) { VisualEffect?.Invoke(ability, null, false); PlayerBound?.Invoke(); return; }
             if (ability.HasFlag("resurrect")) { VisualEffect?.Invoke(ability, null, false); CorpseRaised?.Invoke(ability); return; }
-            if (ability.HasFlag("seekcorpse")) { VisualEffect?.Invoke(ability, null, false); CorpseSought?.Invoke(); return; }
             if (ability.HasFlag("feign"))
             {
                 DoFeignDeath();
@@ -1185,12 +1184,13 @@ public sealed partial class CombatEngine
         if (verb != null) Message?.Invoke($"{mob.Name} {verb} {pet?.Name ?? _player.Name} for {damage} points of damage.");
         if (pet == null) RollSkillUp(SkillDatabase.Defense);
         DamagePlayerSide(mob, damage, melee: true);
+        if (mob.Effects.Sum(e => e.RecoilDamage) is var recoil and > 0) DamageMob(mob, recoil, "recoil");
         if (_player.IsAlive && mob.IsAlive) TryMobProc(mob);
         return true;
     }
 
     /// <summary>Damage from a mob to the player, or to the pet that holds its attention.</summary>
-    private void DamagePlayerSide(CombatMob mob, int damage, bool melee = false)
+    private void DamagePlayerSide(CombatMob mob, int damage, bool melee = false, bool magic = false)
     {
         if (damage <= 0 || !_player.IsAlive) return;
         if (PetGuards(mob) is { } pet)
@@ -1215,12 +1215,44 @@ public sealed partial class CombatEngine
             if (shield > 0) DamageMob(mob, shield, "damage shield");
             if (damage <= 0) { CombatText?.Invoke(null,"Absorbed",0); return; }
         }
+        if (magic)
+        {
+            damage = SoakWithSpellRune(damage);
+            if (damage <= 0) { CombatText?.Invoke(null,"Absorbed",0); return; }
+        }
         foreach (string asleep in _player.ActiveEffects.Where(e => e.IsMez).Select(e => e.Id).ToList()) _player.RemoveEffect(asleep);
         CombatText?.Invoke(null,"Damage",-Math.Min(_player.Hp,damage));
         bool died = _player.TakeDamage(damage);
         DamageReceived?.Invoke(mob, damage);
-        if (died) OnCharacterDied();
-        else OnPlayerDamagedDuringCast();
+        if (died) { OnCharacterDied(); return; }
+        TryDeathSave();
+        OnPlayerDamagedDuringCast();
+    }
+
+    private int SoakWithSpellRune(int damage)
+    {
+        foreach (ActiveEffect effect in _player.ActiveEffects.Where(e => e.SpellRune > 0).ToList())
+        {
+            int soaked = Math.Min(effect.SpellRune, damage);
+            damage -= soaked;
+            effect.SpellRune -= soaked;
+            if (effect.SpellRune <= 0) _player.RemoveEffect(effect.Id);
+            if (damage <= 0) break;
+        }
+        return damage;
+    }
+
+    private const float NearDeath = .16f;
+
+    /// <summary>Death Pact and Divine Intervention: someone who is almost dead may be healed, more likely with charisma.</summary>
+    private void TryDeathSave()
+    {
+        if (_player.Hp >= _player.MaxHp * NearDeath || _player.ActiveEffects.MaxBy(e => e.DeathSave) is not { DeathSave: > 0 } save) return;
+        int charisma = _player.GetStat(StatId.Charisma);
+        if (!Roll(charisma < 97 ? 30 : charisma > 245 ? 80 : (int)((charisma * 3.2f + 1f) / 10f))) return;
+        _player.RemoveEffect(save.Id);
+        ApplyHealing(save.DeathSave >= 2 ? 8000 : 300);
+        Message?.Invoke($"{save.Name} saves you from death.");
     }
 
     /// <summary>Runes soak up melee damage until they run out. A used-up rune is marked with a negative amount.</summary>
@@ -1258,7 +1290,8 @@ public sealed partial class CombatEngine
                 ActiveEffect effect = mob.Effects[i];
                 if (effect.HpPerTick < 0 && mob.IsAlive)
                     (effect.Caster ?? this).DamageMob(mob, -effect.HpPerTick, effect.Name, "DoT");
-                else if (effect.HpPerTick > 0 && mob.IsAlive)
+                effect.HpPerTick += effect.HpPerTickGrowth;
+                if (effect.HpPerTick > 0 && mob.IsAlive)
                     mob.Hp = Math.Min(mob.MaxHp, mob.Hp + effect.HpPerTick);
             }
         }

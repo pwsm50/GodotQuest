@@ -8,6 +8,9 @@ namespace CampCheck.Game.Combat;
 /// <summary>Turns the lasting part of an EverQuest spell into an effect on a creature or a player.</summary>
 internal static class SpellEffects
 {
+    internal const int Growing = 122;
+    private const int GrowthPerTick = 12, FirstFocus = 124, LastFocus = 132;
+
     internal static StatId StatOf(int kind) => kind switch
     {
         4 => StatId.Strength, 5 => StatId.Dexterity, 6 => StatId.Agility, 7 => StatId.Stamina, 8 => StatId.Intelligence, 9 => StatId.Wisdom, _ => StatId.Charisma,
@@ -41,6 +44,8 @@ internal static class SpellEffects
             if (!lasts) continue;
             switch (fx.Kind)
             {
+                // Splurt hurts more with every tick.
+                case 0 when fx.Formula == Growing: effect.HpPerTick -= GrowthPerTick - value; effect.HpPerTickGrowth -= GrowthPerTick; break;
                 case 0 or 100: effect.HpPerTick += value; break;
                 case 1: effect.AcModifier += value / 3; break;
                 case 2: effect.AttackModifier += value; break;
@@ -58,8 +63,17 @@ internal static class SpellEffects
                 // EverQuest counts fatigue, so less of it is more endurance.
                 case 24 when onPlayer: effect.EndurancePerTick -= value; break;
                 case 115 when onPlayer: effect.IsNourished = true; break;
-                // Night vision only shows as a buff.
-                case 65 or 66 when onPlayer: break;
+                case 65 or 66 when onPlayer: effect.SeesInDark = true; break;
+                case 29 when onPlayer: effect.HidesFromAnimals = true; break;
+                case 78 when onPlayer: effect.SpellRune += value; break;
+                case 110 when onPlayer: effect.ArcheryPct += value; break;
+                case 112 when onPlayer: effect.CastingSkill += value; break;
+                case 114 when onPlayer: effect.HatePct += value; break;
+                case 117 when onPlayer: effect.HasMagicHands = true; break;
+                case 118 when onPlayer: effect.SingingSkill += value; break;
+                case 121 when !onPlayer: effect.RecoilDamage += Math.Abs(value); break;
+                case >= FirstFocus and <= LastFocus when onPlayer: effect.FocusSpell = spell.Id; break;
+                case 150 when onPlayer: effect.DeathSave = Math.Max(effect.DeathSave, value); break;
                 case 18 or 30 or 86 when !onPlayer: effect.IsLull = true; break;
                 case 20: effect.IsBlind = true; break;
                 case 22: effect.IsCharm = true; break;
@@ -69,6 +83,7 @@ internal static class SpellEffects
                 // Not worth a place among the effects by themselves, but cures count them down.
                 case 35: effect.DiseaseCounters += value; used = false; break;
                 case 36: effect.PoisonCounters += value; used = false; break;
+                case 116: effect.CurseCounters += value; used = false; break;
                 case 40 when onPlayer: effect.IsInvulnerable = true; break;
                 case >= 46 and <= 50: AddResist(ResistOf(fx.Kind), value); break;
                 case 111: foreach (ResistType type in Enum.GetValues<ResistType>()) if (type != ResistType.None) AddResist(type, value); break;

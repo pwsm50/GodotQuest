@@ -88,12 +88,13 @@ internal static class ClassSpells
         {
             Flag(lasting.IsRoot, "root"); Flag(lasting.IsMez, "mez"); Flag(lasting.IsStun, "stun"); Flag(lasting.IsCharm, "charm"); Flag(lasting.IsFear, "fear");
             Flag(lasting.IsLull, "lull"); Flag(lasting.IsSilence, "silence"); Flag(lasting.IsSnare, "snare"); Flag(lasting.IsBlind, "blind");
-            Flag(lasting.IsInvisible || lasting.HidesFromUndead || lasting.IllusionRace != 0 || lasting.IsInvulnerable, "utility");
+            Flag(lasting.IsInvisible || lasting.HidesFromUndead || lasting.HidesFromAnimals || lasting.SeesInDark || lasting.IllusionRace != 0 || lasting.IsInvulnerable, "utility");
         }
         Flag(spell.Has(74), "feign");
         Flag(spell.Has(27), "dispel");
         Flag(spell.Effects.Any(e => e.Kind == 35 && e.Base < 0), "cure_disease");
         Flag(spell.Effects.Any(e => e.Kind == 36 && e.Base < 0), "cure_poison");
+        Flag(spell.Effects.Any(e => e.Kind == 116 && e.Base < 0), "cure_curse");
         if (lasting == null && flags.Count == 0 && healHigh <= 0 && hurtHigh <= 0 && spell.PetType == "") flags.Add("utility");
         string id = className.ToLowerInvariant() + "_" + string.Concat(spell.Name.ToLowerInvariant().Replace(' ', '_').Where(c => c == '_' || char.IsLetterOrDigit(c)));
         return new AbilityDef
@@ -146,6 +147,7 @@ internal static class ClassSpells
                 98 => $"attacks {Span(v => v - 100)}% faster on top of other haste", 119 => $"attacks {size}% faster on top of other haste",
                 CombatEngine.HealShare => $"heals {fx.Base}% of all health, up to {fx.Max}", 92 => high >= 0 ? "makes the target furious with the caster" : "makes the target less angry",
                 100 => $"heals {size} every six seconds", 111 => $"{size} {more} resistance to everything",
+                0 when lasts && fx.Formula == SpellEffects.Growing => "does more damage with every six seconds",
                 0 when lasts => high >= 0 ? $"heals {size} every six seconds" : $"does {size} damage every six seconds",
                 0 or 79 => high >= 0 ? $"heals {size}" : $"does {size} damage",
                 1 => $"{Span(v => Math.Abs(v / 3))} {more} armor",
@@ -154,7 +156,11 @@ internal static class ClassSpells
                 4 => $"{size} {more} strength", 5 => $"{size} {more} dexterity", 6 => $"{size} {more} agility", 7 => $"{size} {more} stamina",
                 8 => $"{size} {more} intelligence", 9 => $"{size} {more} wisdom", 10 => $"{size} {more} charisma",
                 11 => high >= 100 ? $"attacks {Span(v => v - 100)}% faster" : $"attacks {Span(v => 100 - v)}% slower",
-                12 => "invisible to most creatures", 13 => "sees the invisible", 14 => "breathes under water", 28 => "unseen by the undead",
+                12 => "invisible to most creatures", 13 => "sees the invisible", 14 => "breathes under water", 28 => "unseen by the undead", 29 => "unseen by animals", 41 => "destroys a creature up to level 52 without a reward", 77 => "tells where your corpse lies", 115 => "needs no food or drink",
+                78 => $"soaks up {size} damage from spells", 110 => $"arrows do {size}% more damage", 112 => $"{size} {more} skill at casting", 114 => $"creatures mind {size}% {more} what the target does",
+                117 => "every weapon and fist counts as magic", 118 => "songs without an instrument are stronger", 121 => $"does {size} damage to the creature with each of its hits",
+                124 => $"spells do up to {fx.Base}% more damage", 125 => $"spells heal up to {fx.Base}% more", 127 => $"casts {fx.Base}% faster", 128 => $"spells last {fx.Base}% longer", 132 => $"spells cost up to {fx.Base}% less mana",
+                150 => $"may heal {(fx.Base >= 2 ? 8000 : 300)} health at the edge of death", 116 when fx.Base < 0 => "lifts curses",
                 15 when lasts => $"{size} {more} mana every six seconds", 15 => high >= 0 ? $"gives {size} mana" : $"takes {size} mana",
                 18 => "calms", 24 => high <= 0 ? $"gives {size} endurance" : $"takes {size} endurance", 30 or 86 => "makes a creature less watchful", 20 => lasts ? "blinds" : "cures blindness", 21 or 64 => $"stuns for {Math.Abs(fx.Base) / 1000f:0.#} seconds", 22 => "charms", 23 => "frightens",
                 27 => "removes magic", 31 => "puts to sleep", 32 => $"makes {ItemDatabase.Get(DroppedItems.FindId(fx.Base) ?? "")?.Name ?? "an item"}",
@@ -169,7 +175,7 @@ internal static class ClassSpells
             if (part != null && !parts.Contains(part)) parts.Add(part);
         }
         if (spell.IsLifetap) parts.Add(spell.IsBeneficial ? "at the caster's own expense" : "for the caster's own good");
-        if (spell.TargetType is 9 or 10 or 11) parts.Add(spell.TargetType switch { 9 => "only animals", 10 => "only the undead", _ => "only summoned creatures" });
+        if (spell.TargetType is 9 or 10 or 11 or 16 or 17 or 18) parts.Add(spell.TargetType switch { 9 => "only animals", 10 => "only the undead", 16 => "only plants", 17 => "only giants", 18 => "only dragons", _ => "only summoned creatures" });
         if (spell.TargetType == CombatEngine.AreaAroundTarget) parts.Add("around the target");
         string text = string.Join(", ", parts);
         return text.Length == 0 ? "" : char.ToUpperInvariant(text[0]) + text[1..] + ".";

@@ -127,6 +127,14 @@ internal sealed partial class ZoneSky : Node3D
     internal void Dive(Color color, float density) { _murk = (color, density); Air(Look); }
     internal void Surface() { _murk = null; Air(Look); }
 
+    /// <summary>The player sees in the dark.</summary>
+    internal bool KeenEyes
+    {
+        get => _keenEyes;
+        set { if (_keenEyes != value) (_keenEyes, _wait) = (value, 0); }
+    }
+    private bool _keenEyes;
+
     public override void _EnterTree() => (_first, _wait) = (true, 0);
 
     public override void _Process(double delta)
@@ -135,7 +143,8 @@ internal sealed partial class ZoneSky : Node3D
         if ((_wait -= delta) > 0) return;
         _wait = Often;
         Falls = _pinned ? Measured : Weather.At(_zone);
-        Show(SkyLook.Of(Mood, _pinned ? Mood.Hour ?? 13f : Mood.HourNow, Falls));
+        var look = SkyLook.Of(Mood, _pinned ? Mood.Hour ?? 13f : Mood.HourNow, Falls);
+        Show(KeenEyes ? look.ForKeenEyes() : look);
         Wet = Mood.Indoors ? 0f : _pinned ? Measured.Strength : Weather.Wet(_zone);
         if (Falls.Strength > 0f || Wet > 0f) FindCover();
         Drops();

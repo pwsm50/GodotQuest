@@ -245,7 +245,7 @@ public static class AbilityDatabase
         }
     }
 
-    /// <summary>Bind Affinity, Locate Corpse and the resurrections. Sources: docs/reference/experience-and-death.md.</summary>
+    /// <summary>Bind Affinity and the resurrections. Sources: docs/reference/experience-and-death.md.</summary>
     private static void BuildLifeAndDeath()
     {
         void Alteration(string cls, string name, int level, float mana, float recast, string flag, string description, int restores = 0, float cast = 6f, int era = 0) => Add(new AbilityDef
@@ -256,13 +256,12 @@ public static class AbilityDatabase
         });
         foreach (string cls in new[] { "CLERIC", "DRUID", "SHAMAN", "NECROMANCER", "WIZARD", "MAGICIAN", "ENCHANTER" })
             Alteration(cls, "Bind Affinity", cls is "CLERIC" or "DRUID" or "SHAMAN" ? 14 : 12, 100, 12, "bind", "Makes this place your home. Gate and death bring you here.");
-        foreach (var (cls, level) in new[] { ("NECROMANCER", 1), ("SHADOWKNIGHT", 9) })
-            Alteration(cls, "Locate Corpse", level, 5, 3, "seekcorpse", "Tells where your corpse lies.", cast: 1.5f);
         Alteration("CLERIC", "Revive", 29, 300, 20, "resurrect", "Calls the dead back to their corpse. Their debt stays.");
         Alteration("CLERIC", "Resuscitate", 39, 500, 20, "resurrect", "Calls the dead back to their corpse and takes away half the debt of that death.", 50);
         Alteration("CLERIC", "Resurrection", 49, 700, 20, "resurrect", "Calls the dead back to their corpse and takes away 90% of the debt of that death.", 90);
         // Kunark and Luclin, see tools/spell-eras.cjs.
         Alteration("CLERIC", "Reviviscence", 56, 600, 15, "resurrect", "Calls the dead back to their corpse and takes away 96% of the debt of that death.", 96, cast: 7f, era: Expansions.Kunark);
+        Alteration("NECROMANCER", "Convergence", 53, 700, 20, "resurrect", "Calls the dead back to their corpse and takes away 93% of the debt of that death.", 93, era: Expansions.Kunark);
         Alteration("PALADIN", "Revive", 39, 300, 20, "resurrect", "Calls the dead back to their corpse. Their debt stays.");
         Alteration("PALADIN", "Resurrection", 59, 700, 20, "resurrect", "Calls the dead back to their corpse and takes away 90% of the debt of that death.", 90, era: Expansions.Kunark);
         foreach (var (name, cleric, paladin, mana, restores) in new[] { ("Reanimation", 14, 22, 150, 0), ("Reconstitution", 19, 30, 200, 10), ("Reparation", 24, 35, 250, 20), ("Renewal", 34, 49, 400, 50), ("Restoration", 44, 55, 600, 75) })

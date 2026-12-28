@@ -98,10 +98,11 @@ public sealed partial class CombatEngine
     {
         // What a fallen test player's spells still do angers nobody.
         if (_world != null && !CanFight) return;
+        threat = Minded(threat);
         if (mob.IsRemote)
         {
             // The server decides whom it turns to.
-            mob.Threat[this] = mob.Threat.GetValueOrDefault(this) + threat;
+            mob.Threat[this] = Math.Max(LeastThreat, mob.Threat.GetValueOrDefault(this) + threat);
             Far?.Anger(mob, threat);
             return;
         }
@@ -110,12 +111,22 @@ public sealed partial class CombatEngine
             mob.Aggroed = true;
             Take(mob);
         }
-        float mine = mob.Threat[this] = mob.Threat.GetValueOrDefault(this) + threat;
-        if (Holds(mob)) return;
+        float mine = mob.Threat[this] = Math.Max(LeastThreat, mob.Threat.GetValueOrDefault(this) + threat);
+        if (Holds(mob))
+        {
+            // Whoever calms it down may leave it to somebody else.
+            if (threat < 0f && mob.Threat.Where(t => t.Key != this && t.Key.CanFight).OrderByDescending(t => t.Value).FirstOrDefault() is { Key: { } next } other && other.Value > mine * TurnNear) next.Take(mob);
+            return;
+        }
         CombatEngine holder = mob.Holder ?? _world!;
         float needed = mob.Threat.GetValueOrDefault(holder) * (InMeleeRange(mob) ? TurnNear : TurnFar);
         if (!holder.CanFight || mine > needed) Take(mob);
     }
+
+    private const float LeastThreat = 1f;
+
+    /// <summary>What the creature makes of it. Some spells make their owner more or less offensive, but calming always calms.</summary>
+    private float Minded(float threat) => threat <= 0f ? threat : threat * Math.Max(0f, 1f + _player.HatePct / 100f);
 
     private void Take(CombatMob mob)
     {

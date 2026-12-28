@@ -12,6 +12,8 @@ public sealed partial class CombatEngine
 {
     private const float InstantClickSeconds = .25f;
     private const int EyeOfZommEffect = 67, GoodwillEffect = 19;
+    /// <summary>Banishment and Disintegrate end what is not above this level.</summary>
+    private const int Destroys = 41, MostDestroyed = 52;
     private const string InvulnerableMessage = "You cannot do that while nothing can harm you.";
 
     private ItemUse? _itemCast;
@@ -123,8 +125,8 @@ public sealed partial class CombatEngine
     /// <summary>The effects that do something here, by EverQuest's numbers: at once (LandOnPlayer, LandOnMob) or for a while (SpellEffects).</summary>
     private static readonly HashSet<int> Works = new()
     {
-        0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 18, GoodwillEffect, 20, 21, 22, 23, 24, 26, 27, 28, 30, 31, 32, 33, 35, 36, 40, 42, 46, 47, 48, 49, 50, 55, 57, 58, 59,
-        63, 64, 65, 66, 68, 69, 71, 74, 77, 79, 83, 85, 86, 87, 96, 97, 99, 100, 101, 111, 115,
+        0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 18, GoodwillEffect, 20, 21, 22, 23, 24, 26, 27, 28, 29, 30, 31, 32, 33, 35, 36, 40, Destroys, 42, 46, 47, 48, 49, 50, 55, 57, 58, 59,
+        63, 64, 65, 66, 68, 69, 71, 74, 77, 79, 78, 83, 85, 86, 87, 96, 97, 99, 100, 101, 110, 111, 112, 114, 115, 116, 117, 118, 121, 124, 125, 126, 127, 128, 129, 130, 131, 132, 150,
     };
 
     private string? WhyNoPoison(ItemDef item)
@@ -171,13 +173,16 @@ public sealed partial class CombatEngine
         return WrongKind(spell, target);
     }
 
-    private const int AnimalTarget = 9, UndeadTarget = 10, SummonedTarget = 11;
+    private const int AnimalTarget = 9, UndeadTarget = 10, SummonedTarget = 11, PlantTarget = 16, GiantTarget = 17, DragonTarget = 18;
 
     private static string? WrongKind(MobSpell spell, CombatMob mob) => spell.TargetType switch
     {
         AnimalTarget when !mob.IsAnimal => $"{spell.Name} only works on animals.",
         UndeadTarget when !mob.IsUndead => $"{spell.Name} only works on the undead.",
         SummonedTarget when !mob.IsSummoned => $"{spell.Name} only works on summoned creatures.",
+        PlantTarget when mob.Profile.BodyType != 25 => $"{spell.Name} only works on plants.",
+        GiantTarget when mob.Profile.BodyType != 4 => $"{spell.Name} only works on giants.",
+        DragonTarget when mob.Profile.BodyType != 30 => $"{spell.Name} only works on dragons.",
         _ => null,
     };
 
@@ -253,6 +258,7 @@ public sealed partial class CombatEngine
                 case 32: SummonItem(fx.Base); break;
                 case 35 when value < 0: Cure(e => e.DiseaseCounters > 0 && (e.DiseaseCounters += value) <= 0); break;
                 case 36 when value < 0: Cure(e => e.PoisonCounters > 0 && (e.PoisonCounters += value) <= 0); break;
+                case 116 when value < 0: Cure(e => e.CurseCounters > 0 && (e.CurseCounters += value) <= 0); break;
                 case 42: PlayerShadowStepped?.Invoke(); break;
                 case 68: ReclaimPet(); break;
                 case 74: DoFeignDeath(); break;
@@ -289,6 +295,11 @@ public sealed partial class CombatEngine
         }
         if (spell.OnOther != "" && by?.Pulse != true) Near(mob, mob.Name + spell.OnOther);
 
+        if (spell.Has(Destroys))
+        {
+            if (mob.Level <= MostDestroyed) { Banish(mob); return; }
+            Message?.Invoke($"{mob.Name} is too powerful for {spell.Name}.");
+        }
         int damage = 0;
         bool forgets = false;
         int hate = 0;
@@ -316,11 +327,19 @@ public sealed partial class CombatEngine
             if (mob.IsControlled && mob.Casting != null) InterruptMobCast(mob);
         }
         if (forgets) { Lose(mob); Message?.Invoke($"{mob.Name} forgets you."); return; }
-        if (lasting?.IsLull != true) Anger(mob, Math.Max(1f, hate + (lasting == null ? 1f : EffectThreat(lasting))));
+        if (lasting?.IsLull != true) Anger(mob, hate + (lasting != null ? EffectThreat(lasting) : hate < 0 ? 0f : 1f));
         if (damage <= 0) return;
         int taken = Math.Min(damage, mob.Hp);
         DamageMob(mob, damage, spell.Name);
         if (spell.IsLifetap && _player.IsAlive) ApplyHealing(taken);
+    }
+
+    /// <summary>The creature is gone without a reward for anybody.</summary>
+    internal void Banish(CombatMob mob)
+    {
+        if (!mob.IsAlive || mob.Level > MostDestroyed || mob.DebugUnkillable) return;
+        if (mob.IsRemote) Far?.Banish(mob);
+        else (_world ?? this).DismissMob(mob);
     }
 
     private void DispelMob(CombatMob mob, int strength)
@@ -366,8 +385,8 @@ public sealed partial class CombatEngine
 
     private void BreakInvisibility()
     {
-        if (!_player.IsInvisible && !_player.HidesFromUndead) return;
-        Cure(e => e.IsInvisible || e.HidesFromUndead);
+        if (!_player.IsInvisible && !_player.HidesFromUndead && !_player.HidesFromAnimals) return;
+        Cure(e => e.IsInvisible || e.HidesFromUndead || e.HidesFromAnimals);
         Message?.Invoke("You appear.");
     }
 
