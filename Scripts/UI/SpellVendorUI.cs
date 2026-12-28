@@ -466,6 +466,10 @@ public partial class SpellVendorUI : CanvasLayer
         return true;
     }
 
+    /// <summary>The character will learn it with a level, so its scroll would be wasted money.</summary>
+    private bool ComesFree(AbilityDef ability)
+        => ability.IsAutoGranted && !_character.HasLearned(ability.Id) && ability.ClassName == AbilityDatabase.NormalizeClass(_character.Class.ToString());
+
     private Control BuildRow(int index, AbilityDef ability)
     {
         bool known = _character.HasLearned(ability.Id);
@@ -500,13 +504,16 @@ public partial class SpellVendorUI : CanvasLayer
         AddName(line, ability.Name, !known, "");
         AddPrice(line, price);
 
-        string buttonText = known ? "Known" : Holds(ability) ? "In your bags" : "Buy Scroll";
+        bool free = ComesFree(ability);
+        string buttonText = known ? "Known" : free ? $"Yours at level {ability.Level}" : Holds(ability) ? "In your bags" : "Buy Scroll";
         Button buy = MakeButton(buttonText, 15);
         buy.CustomMinimumSize = new Vector2(228, 38);
         buy.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
-        buy.Disabled = known || Holds(ability);
+        buy.Disabled = known || free || Holds(ability);
         buy.TooltipText = known
             ? $"{ability.Name} is already known."
+            : free
+                ? $"You learn {ability.Name} by yourself at level {ability.Level}."
             : !levelOk
                 ? $"Buy it now and scribe it at level {ability.Level}."
                 : $"Buy the scroll of {ability.Name} for {FormatCoins(price)}.";
@@ -529,6 +536,11 @@ public partial class SpellVendorUI : CanvasLayer
         if (_character.HasLearned(ability.Id))
         {
             SetFeedback($"{ability.Name} is already known.");
+            return false;
+        }
+        if (ComesFree(ability))
+        {
+            SetFeedback($"You learn {ability.Name} by yourself at level {ability.Level}.");
             return false;
         }
         string scroll = Scrolls.For(ability).Id;

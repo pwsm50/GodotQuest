@@ -54,7 +54,7 @@ This slice includes the following features.
 - classic HUD, target frame, spell/ability action bar (12 slots per bar), character sheet (E), quest journal (J), Escape menu with tabbed options and debug tools, and editable UI layout (K)
 - researched zone population: NPCs, roaming mobs, dialogs (H), quests, zone lines, guild halls and spell merchants
 - classic combat: spells, songs/instruments, pets, buffs/debuffs, abilities, auto-attack, smart Tab targeting and click targeting
-- classic XP curve and levels 1–50, spells from scrolls, skills that rise with use, guild masters, about 2,700 items and 42 full 16-slot gear sets
+- classic XP curve and levels 1–50, spells that come with the level up to 20 and from scrolls after that, skills that rise with use, guild masters, about 2,700 items and 42 full 16-slot gear sets
 - weapon mesh and armor tint/texture appearance driven by equipped items (procedural weapon fallback when item meshes are absent locally)
 
 The Phase 0 benchmark scene is unchanged and still runs with `.\run.cmd` (camera-only, no player). **Old caches must be re-baked once** after pulling this version because the zone scale rule changed (see below).

@@ -64,17 +64,17 @@ internal static class TrainingChecks
         Check(warrior.KnowsSkill(SkillDatabase.Defense) && warrior.GetSkill(SkillDatabase.Defense) == 0, "a new warrior can practice Defense and has none yet");
         Check(!warrior.KnowsSkill(SkillDatabase.DoubleAttack), "Double Attack is still to be taught");
         Check(warrior.PracticePoints == Training.PointsPerLevel, $"five practice points at level 1 ({warrior.PracticePoints})");
-        Check(Spells(cleric) == 0, $"no spell comes for free ({Spells(cleric)})");
-        Check(Spells(New(RaceId.Human, ClassId.Cleric, 20)) == 0, "nor does one come with the levels up to 20");
+        foreach (ClassId cls in Enum.GetValues<ClassId>())
+        {
+            RaceId race = Enum.GetValues<RaceId>().First(r => CharacterCreationRules.GetAvailableDeities(r, cls).Count > 0);
+            int Known(int level) => Spells(New(race, cls, level));
+            int Written(int level) => AbilityDatabase.GetVendorSpells(cls.ToString(), 0, level).Count;
+            Check(Known(1) == Written(1) && Known(9) == Written(9) && Known(20) == Written(20) && Known(50) == Written(20),
+                $"{cls} knows {Known(1)} spells and songs at level 1, {Known(9)} at 9, {Known(20)} at 20 and no more at 50 without scrolls");
+        }
+        Check(!StartingGear.Kit(Draft(RaceId.Human, ClassId.Cleric)).Keys.Any(id => ItemDatabase.Get(id) is { IsScroll: true }), "so nobody starts with scrolls");
         Check(New(RaceId.Halfling, ClassId.Rogue).GetSkill(SkillDatabase.Sneak) == 50, "halflings sneak from birth");
         Check(New(RaceId.Gnome, ClassId.Wizard).KnowsSkill(SkillDatabase.Tinkering) && !New(RaceId.Human, ClassId.Wizard).KnowsSkill(SkillDatabase.Tinkering), "only gnomes tinker");
-        foreach (ClassId cls in Enum.GetValues<ClassId>())
-            foreach (int number in Training.StartingScrolls(cls))
-            {
-                ItemDef? scroll = DroppedItems.FindId(number) is { } id ? ItemDatabase.Get(id) : null;
-                RaceId race = Enum.GetValues<RaceId>().First(r => CharacterCreationRules.GetAvailableDeities(r, cls).Count > 0);
-                Check(scroll != null && Scrolls.WhyNot(New(race, cls), scroll) == null, $"{cls} starts with {scroll?.Name ?? number.ToString()} and can scribe it");
-            }
     }
 
     private static void Practicing()
@@ -144,6 +144,18 @@ internal static class TrainingChecks
         var back = new CharacterState(Draft(RaceId.Human, ClassId.Warrior)) { LearnsByDoing = true };
         back.RestoreSave(second);
         Check(back.PracticePoints == 3 && !back.KnowsSkill(SkillDatabase.DoubleAttack) && back.GetSkill(SkillDatabase.Defense) == 0 && Training.GrantPoints(back) == 0, "a new character comes back as it was, untaught skills included");
+
+        // Saved while every spell had to be scribed: it gets what it lacks, and keeps what it bought.
+        CharacterState poor = New(RaceId.Human, ClassId.Cleric, 30);
+        AbilityDef own = AbilityDatabase.GetVendorSpells("CLERIC", 20, 30)[0];
+        poor.LearnAbility(own.Id, "scroll");
+        foreach (AbilityDef a in AbilityDatabase.GetVendorSpells("CLERIC", 0, 20)) poor.RemoveAbility(a.Id);
+        CharacterSave third = new CharacterSave { Level = 30 };
+        third.CaptureLearned(poor);
+        var rich = new CharacterState(Draft(RaceId.Human, ClassId.Cleric)) { LearnsByDoing = true };
+        rich.RestoreSave(third);
+        int due = AbilityDatabase.GetVendorSpells("CLERIC", 0, 20).Count;
+        Check(Spells(poor) == 1 && Spells(rich) == due + 1 && rich.HasLearned(own.Id), $"a level 30 cleric without the {due} spells up to level 20 gets them when it is loaded, and no later ones");
     }
 
     private static void Scribing()
@@ -152,10 +164,10 @@ internal static class TrainingChecks
         Check(all.All(a => Scrolls.Taught(Scrolls.For(a)).Any(t => t.Id == a.Id)), $"each of the {all.Count} class spells has a scroll that teaches it");
         var made = all.Select(Scrolls.For).Where(i => i.Id.StartsWith("scroll:")).DistinctBy(i => i.Id).ToList();
         Check(made.Count < 100 && made.All(i => ItemDatabase.Get(i.Id) == i), $"{made.Count} of them had to be made up, and saves find them again");
-        CharacterState cleric = New(RaceId.Human, ClassId.Cleric);
-        AbilityDef light = all.First(a => a.ClassName == "CLERIC" && a.Level == 1), late = all.First(a => a.ClassName == "CLERIC" && a.Level == 14), foreign = all.First(a => a.ClassName == "WIZARD" && !all.Any(o => o.ClassName == "CLERIC" && o.Name == a.Name));
+        CharacterState cleric = New(RaceId.Human, ClassId.Cleric, 24);
+        AbilityDef light = all.First(a => a.ClassName == "CLERIC" && a.IsOpen && a.Level == 24), late = all.First(a => a.ClassName == "CLERIC" && a.IsOpen && a.Level == 29), foreign = all.First(a => a.ClassName == "WIZARD" && !all.Any(o => o.ClassName == "CLERIC" && o.Name == a.Name));
         Check(Scrolls.WhyNot(cleric, Scrolls.For(light)) == null, $"a cleric can scribe {light.Name}");
-        Check(Scrolls.WhyNot(cleric, Scrolls.For(late)) is { } early && early.Contains("14"), $"not yet {late.Name}");
+        Check(Scrolls.WhyNot(cleric, Scrolls.For(late)) is { } early && early.Contains("29"), $"not yet {late.Name}");
         Check(Scrolls.WhyNot(cleric, Scrolls.For(foreign)) != null, $"and never {foreign.Name}: {Scrolls.WhyNot(cleric, Scrolls.For(foreign))}");
         cleric.LearnAbility(light.Id, "scroll");
         Check(Scrolls.WhyNot(cleric, Scrolls.For(light)) != null, "a known spell does not use up a second scroll");
@@ -187,19 +199,12 @@ internal static class TrainingChecks
         async Task Wait(double seconds) => await game.ToSignal(game.GetTree().CreateTimer(seconds), SceneTreeTimer.SignalName.Timeout);
         CharacterState who = game.Character;
         who.DebugUnkillable = true;
-        Check(Spells(who) == 0 && who.PracticePoints == 5, "a new druid has five practice points and no spells");
+        int first = AbilityDatabase.GetVendorSpells("DRUID", 0, 1).Count;
+        Check(Spells(who) == first && first > 0 && who.PracticePoints == 5, $"a new druid has five practice points and its {first} first spells");
         ItemUse? Held(Func<ItemDef, bool> which) => Inventory.Containers(who.Inventory.Root, 0)
             .SelectMany(bag => bag.Slots.Select((s, i) => s != null && which(ItemDatabase.Get(s.Id)!) ? ItemUse.Carried(who.Inventory, bag, i) : null)).FirstOrDefault(u => u != null);
-        int first = 0;
+        Check(Held(i => i.IsScroll) == null, "and no scrolls in the bags");
         string cls = AbilityDatabase.NormalizeClass(who.Class.ToString());
-        while (Held(i => i.IsScroll) is { } scroll && first < 10)
-        {
-            string name = scroll.Item.Name;
-            int before = Spells(who);
-            Check(game.Scribe(scroll) && Spells(who) == before + 1 && scroll.Left() == 0, $"{name} goes into the spell book and is used up");
-            first++;
-        }
-        Check(first == Training.StartingScrolls(who.Class).Count, $"the starting scrolls were in the bags ({first})");
 
         var master = game.Content.Npcs.FirstOrDefault(n => n.IsAlive && Training.ClassTaughtBy(n.Def) == cls);
         Check(master != null, $"a {cls} guild master stands here: {master?.Name}");
@@ -223,18 +228,35 @@ internal static class TrainingChecks
         }
 
         // The guild merchant, and a scroll as loot.
-        game.Combat.AddCoins(100000);
-        AbilityDef next = MerchantSpellCatalog.GetScrollsForSale(cls, 1).First(a => !who.HasLearned(a.Id));
+        game.Combat.AddCoins(1000000);
+        game.Vendor.Open(cls, "Checker");
+        AbilityDef soon = game.Vendor.Items.First(a => !who.HasLearned(a.Id));
+        int purse = game.Combat.CoinsCopper;
+        Check(!game.Vendor.Buy(game.Vendor.Items.ToList().IndexOf(soon)) && game.Combat.CoinsCopper == purse, $"nobody sells a level 1 druid {soon.Name}, which comes at level {soon.Level}");
+        await Wait(.3);
+        await capture("training_vendor_free");
+        game.Vendor.Close();
+        // The way up, by experience as in play.
+        while (who.Level < 20)
+        {
+            int level = who.Level;
+            who.AddExperience(who.ExperienceForNextLevel);
+            if (who.Level == level) break;
+            if (Spells(who) != AbilityDatabase.GetVendorSpells(cls, 0, who.Level).Count) Check(false, $"{Spells(who)} spells at level {who.Level}");
+        }
+        Check(who.Level == 20 && Spells(who) == AbilityDatabase.GetVendorSpells(cls, 0, 20).Count, $"a druid of level {who.Level} knows {Spells(who)} spells without a scroll");
+        who.SetLevel(24);
+        AbilityDef next = MerchantSpellCatalog.GetScrollsForSale(cls, 24).First(a => !who.HasLearned(a.Id));
         game.Vendor.Open(cls, "Checker");
         await Wait(.3);
         await capture("training_vendor");
         bool bought = game.Vendor.Buy(game.Vendor.Items.ToList().IndexOf(next));
         Check(bought && !who.HasLearned(next.Id) && Held(i => i.Id == Scrolls.For(next).Id) is { } held && game.Scribe(held) && who.HasLearned(next.Id), $"{next.Name} is bought, carried and scribed");
         game.Vendor.Close();
-        AbilityDef high = AbilityDatabase.All.First(a => a.ClassName == cls && a.HasVendorScroll && a.IsOpen && a.Level == 9);
+        AbilityDef high = AbilityDatabase.All.First(a => a.ClassName == cls && a.HasVendorScroll && a.IsOpen && a.Level == 29);
         who.Inventory.Grant(Scrolls.For(high).Id);
-        Check(Held(i => i.IsScroll) is { } loot && !game.Scribe(loot) && loot.Left() == 1, $"{high.Name} stays a scroll until level 9");
-        who.SetLevel(9);
+        Check(Held(i => i.IsScroll) is { } loot && !game.Scribe(loot) && loot.Left() == 1, $"{high.Name} stays a scroll until level 29");
+        who.SetLevel(29);
         Check(Held(i => i.IsScroll) is { } ready && game.Scribe(ready) && who.HasLearned(high.Id), "and is scribed then");
         game.Skills.Toggle();
         await Wait(.3);

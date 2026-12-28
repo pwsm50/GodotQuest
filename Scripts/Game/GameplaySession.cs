@@ -563,7 +563,6 @@ public partial class GameplaySession : Node
     private void OnLeveledUp(int level)
     {
         GrantPractice();
-        ProgressionHelper.LearnAutoAbilities(Character);
         LearnToTrack();
         ActionBar.Refresh();
         Sheet.Refresh();
@@ -575,7 +574,9 @@ public partial class GameplaySession : Node
 
     private void OnLevelChanged(int level)
     {
-        ProgressionHelper.LearnAutoAbilities(Character);
+        // New spells and songs go where scribed ones go, as far as there is room.
+        foreach (string id in ProgressionHelper.LearnAutoAbilities(Character))
+            if (AbilityDatabase.Get(id) is { HasVendorScroll: true }) ActionBar.Place(id);
         ActionBar.Refresh();
         Sheet.Refresh();
         Escape.RefreshDebugLabels();
@@ -596,7 +597,7 @@ public partial class GameplaySession : Node
         Character.ResetDebugSkills();
         // Debug jumps should also have level-appropriate weapon/defense/casting skills.
         SkillDatabase.SetAllSkillsToCap(Character);
-        ProgressionHelper.LearnAutoAbilities(Character, spells: true);
+        ProgressionHelper.LearnAutoAbilities(Character);
         ActionBar.Refresh();
         Sheet.Refresh();
         Escape.RefreshDebugLabels();

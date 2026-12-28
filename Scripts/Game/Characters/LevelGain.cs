@@ -34,7 +34,7 @@ internal sealed record LevelGain(int From, LevelStats Now, IReadOnlyList<(string
 
     private bool IsNew(int level) => level > From && level <= Now.Level;
 
-    /// <summary>Spells and songs whose scrolls the character can use from now on.</summary>
+    /// <summary>Spells and songs that are new: known at once up to level 20, from scrolls after that.</summary>
     internal IReadOnlyList<AbilityDef> Spells(CharacterState who) => AbilityDatabase.GetVendorSpells(who.Class.ToString(), From, Now.Level);
 
     /// <summary>Skills of the class that a guild master teaches from now on, without those that the character knows already.</summary>

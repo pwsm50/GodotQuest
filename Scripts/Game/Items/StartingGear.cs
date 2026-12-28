@@ -23,7 +23,7 @@ internal static class StartingGear
     /// <summary>Takes off everything and puts on the starting gear.</summary>
     internal static void Dress(CharacterState state) => state.WearOnly([Shirt, Weapon(state.Class)]);
 
-    /// <summary>Everything that a new character can own, and how many of each: what they wear, their first scrolls, their note and their meals.</summary>
+    /// <summary>Everything that a new character can own, and how many of each: what they wear, their note and their meals.</summary>
     internal static Dictionary<string, int> Kit(CharacterDraft draft)
     {
         var kit = new Dictionary<string, int>();
@@ -31,7 +31,6 @@ internal static class StartingGear
         var fresh = new CharacterState(draft);
         Dress(fresh);
         foreach (string id in fresh.EquippedItemIds.Values) Add(id);
-        foreach (int scroll in Training.StartingScrolls(draft.Class)) Add(DroppedItems.FindId(scroll));
         if (GameplaySession.NoteFor(draft) is { } note) Add(DroppedItems.FindId(note.Item));
         foreach (string id in GameplaySession.StartingFood) Add(id, GameplaySession.StartingMeals);
         return kit;

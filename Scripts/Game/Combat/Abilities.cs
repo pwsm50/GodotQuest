@@ -215,7 +215,7 @@ public static class AbilityDatabase
 
     public static IReadOnlyList<AbilityDef> ForClass(ClassId classId) => ForClass(classId.ToString());
 
-    /// <summary>What test players know at this level without buying a scroll: skills, and spells and songs up to level 20.</summary>
+    /// <summary>What everyone knows at this level without a scroll: skills, and spells and songs up to level 20.</summary>
     public static IReadOnlyList<AbilityDef> GetAutoLearned(string className, int level)
     {
         int cap = Math.Clamp(level, 1, ClassicLeveling.AutoGrantMaxLevel);
@@ -492,21 +492,18 @@ public static class AbilityDatabase
     }
 }
 
-/// <summary>What comes with the level. Spells and songs do so only for test players.</summary>
+/// <summary>What comes with the level: skills, and spells and songs up to level 20. Later ones are scribed from scrolls.</summary>
 public static class ProgressionHelper
 {
     /// <summary>Grants what comes with the level. Returns newly learned ids.</summary>
-    /// <param name="spells">Also the spells and songs up to level 20. Without a word, only for test players and in the checks: everyone else scribes them.</param>
-    public static IReadOnlyList<string> LearnAutoAbilities(CharacterState character, bool? spells = null)
+    public static IReadOnlyList<string> LearnAutoAbilities(CharacterState character)
     {
         var learned = new List<string>();
         if (character == null) return learned;
-        bool all = spells ?? !character.LearnsByDoing;
         int level = Math.Min(character.Level, ClassicLeveling.AutoGrantMaxLevel);
         foreach (AbilityDef ability in AbilityDatabase.GetAutoLearned(character.Class.ToString(), level))
         {
-            if (character.HasLearned(ability.Id) || !all && ability.HasVendorScroll) continue;
-            if (character.LearnAbility(ability.Id, "auto")) learned.Add(ability.Id);
+            if (!character.HasLearned(ability.Id) && character.LearnAbility(ability.Id, "auto")) learned.Add(ability.Id);
         }
         Tradeskills.Gathering.Learn(character, learned);
         // Skills of the body come with the level, never from a scroll: kicks, stabs and disciplines.

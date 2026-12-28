@@ -488,6 +488,8 @@ public sealed partial class CharacterState
             if (save.PracticePoints is { } points) (PracticePoints, PracticedLevel) = (Math.Max(0, points), save.PracticedLevel ?? Level);
             else Training.KeepOldWays(this);
             Training.Begin(this);
+            // Whatever came with a level since the save was made, such as the spells up to level 20.
+            ProgressionHelper.LearnAutoAbilities(this);
         }
         Alternate.Restore(save.Alternate);
         _activeQuests.UnionWith(save.Quests.Keys);
@@ -1345,8 +1347,8 @@ public sealed partial class CharacterState
     }
 
     /// <summary>
-    /// The player's own character: it starts with little skill, gets better by using it or by training, and scribes its spells.
-    /// Test players, and characters in the checks, come with everything of their level.
+    /// The player's own character: it starts with little skill, gets better by using it or by training.
+    /// Test players, and characters in the checks, come with the full skill of their level.
     /// </summary>
     internal bool LearnsByDoing { get; init; }
     /// <summary>Lessons still to be had from guild masters.</summary>

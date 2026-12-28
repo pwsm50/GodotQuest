@@ -11,7 +11,7 @@ The chosen character stands where they logged out, in their own zone and wearing
 
 A new character stands where EverQuest starts that race, class and deity. Only the surroundings are there, and mist hides the rest from about 60 m. Another race or class moves them; the same spot only changes the body and keeps the camera. On entering, the rest of the zone appears behind the mist, which then spreads out until it is gone.
 
-- **Starting gear** (`StartingGear.cs`): EverQuest's own first weapons, which cannot be sold or traded, and a cloth shirt in the size of the race. Warriors, paladins, rangers, shadow knights and bards get the short sword, clerics, druids, shamans and monks the club, the others the dagger. Nothing else is worn. In the bags are the first scrolls, the guild note, and food and drink. `Kit` lists it all, and a server refuses a new character with anything more.
+- **Starting gear** (`StartingGear.cs`): EverQuest's own first weapons, which cannot be sold or traded, and a cloth shirt in the size of the race. Warriors, paladins, rangers, shadow knights and bards get the short sword, clerics, druids, shamans and monks the club, the others the dagger. Nothing else is worn. In the bags are the guild note, and food and drink. `Kit` lists it all, and a server refuses a new character with anything more.
 - **Preview Equipment** (`PreviewGear.cs`) shows the figure in other gear. It opens on Adventurer.
 
   | Button | Shown |

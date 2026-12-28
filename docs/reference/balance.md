@@ -26,7 +26,7 @@ Wins out of six against a creature of the same level. `-` means not tried.
 | Warrior | 6 | 6 | 5 | 4 | 3 | 0 | 0 |
 | Wizard | 6 | 6 | 5 | 2 | 0 | 0 | 0 |
 
-A real new character has less than that at level 1: a cloth shirt, the first weapon, two scrolls and no skill. Eight fights of each class like that against creatures of level 1, on 2026-12-28: all won except one of the rogue's. A fight takes 20 seconds to 2 minutes, druids the longest, and costs a fifth to more than half of the health, so new characters have to rest often.
+A real new character has less than that at level 1: a cloth shirt, the first weapon, two scrolls and no skill. Eight fights of each class like that against creatures of level 1, on 2026-12-28, before spells came with the level: all won except one of the rogue's. A fight takes 20 seconds to 2 minutes, druids the longest, and costs a fifth to more than half of the health, so new characters have to rest often.
 
 Against the lowest creature that still gives full experience:
 
@@ -124,6 +124,6 @@ It matches what players [measured in 2003 and 2004](https://thedruidsgrove.org/a
 | `group` | All named classes as one group, such as `group:best:50:Warrior,Cleric,Rogue:3` |
 | `blows:50,60` | Weapon damage of every class in each gear, and what a creature of the same level does to it |
 
-The gear `start` with level 1 is that of a new character, with the skill and scrolls of one.
+The gear `start` with level 1 is that of a new character, with the skill and spells of one.
 
 After the first word come the gear, the levels, the classes and the number of creatures, separated by colons. Each may be left out. `BOT_TRACE=1` prints every fight in steps of five seconds. It judges nothing and fights in a private world only. Combat rules are the same on a server.

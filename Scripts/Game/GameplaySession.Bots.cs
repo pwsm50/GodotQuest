@@ -188,9 +188,8 @@ public partial class GameplaySession
     private static void MakeNewcomer(CharacterState state)
     {
         StartingGear.Dress(state);
-        var spells=Training.StartingScrolls(state.Class).Select(n=>Scrolls.LessonFor(state,ItemDatabase.Get(DroppedItems.FindId(n)!)!)?.Id).ToHashSet();
         foreach(string id in state.KnownAbilityIds.ToArray())
-            if(AbilityDatabase.Get(id) is {IsSpell:true} or {IsSong:true} && !spells.Contains(id)) state.RemoveAbility(id);
+            if(AbilityDatabase.Get(id) is {HasVendorScroll:true,IsAutoGranted:false}) state.RemoveAbility(id);
         foreach(string skill in state.Skills.Keys.ToArray()) state.SetSkill(skill,0);
         Training.Begin(state);
     }

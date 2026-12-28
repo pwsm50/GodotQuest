@@ -28,7 +28,7 @@ Gate, rings, circles and portals are not in these numbers. They come from the [z
 
 ## Rules
 
-- Every spell is learned from a scroll. See [skills, guild masters and scrolls](skill-training.md#scrolls).
+- Spells up to level 20 come with the level, later ones from scrolls. See [spells and scrolls](skill-training.md#spells-and-scrolls).
 - Damage and healing grow with the caster's level by the spell's own formula, up to its limit. The spell window shows the range from the level where the spell is learned to the highest level of its expansion.
 - **Stacking** goes slot by slot, as in EverQuest. If two helpful spells change the same thing in the same slot, the stronger one stays, and a weaker one "did not take hold". The same holds for slows and lost resistance on a mob. Harmful spells that wound over time all work side by side. Of all haste from spells and songs only the best counts, plus the best worn haste. Songs such as Warsong of the Vah Shir add to it. Slows no longer add up, and a snare slows only the feet.
 - **Fifteen places.** A player can be under fifteen spells at once, as in EverQuest. Songs and harmful spells count too, and so do mounts and the exhaustion after a resurrection. Worn items, disciplines, sneaking, hiding, drink and short stuns do not. When all places are taken, a helpful spell "did not take hold", and a harmful one pushes out the first helpful one. If all fifteen are harmful, nothing more lands. Renewing a spell, or a stronger one in place of a weaker, needs no new place. The rule is that of the TAKP server. Creatures and pets have no limit here (30 on that server).

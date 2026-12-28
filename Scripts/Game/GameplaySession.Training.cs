@@ -25,13 +25,11 @@ public partial class GameplaySession
         Combat.PlayerDied += Skills.Close;
     }
 
-    /// <summary>A new character: a little skill, five lessons, and the first scrolls of its class in the bags.</summary>
+    /// <summary>A new character: a little skill and five lessons.</summary>
     private void BeginLearning()
     {
         Training.Begin(Character);
         Training.GrantPoints(Character);
-        foreach (int scroll in Training.StartingScrolls(Character.Class))
-            if (DroppedItems.FindId(scroll) is { } id) Character.Inventory.Grant(id);
     }
 
     /// <summary>Writes the spell of a scroll in the bags into the spell book.</summary>

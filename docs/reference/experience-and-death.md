@@ -91,7 +91,7 @@ Click your corpse from within 7 m to take everything back. `/corpse` drags a cor
 
 `UI/LevelUpOverlay.cs` tells of a new level near the top of the screen, as text on a dark gradient. It holds for 5 seconds, then fades. Under the pointer it stays, and the 5 seconds start over when the pointer leaves. A click closes it. It moves by dragging, scales at the corners, and is "Level Up" in the interface editor.
 
-- `Characters/LevelGain.cs` works out what is new: stats compared with `CharacterState.BeforeLevel`, abilities that work at once, skills that a guild master now teaches, and spells and songs whose scrolls can now be scribed.
+- `Characters/LevelGain.cs` works out what is new: stats compared with `CharacterState.BeforeLevel`, abilities that work at once, skills that a guild master now teaches, and spells and songs, known at once up to level 20 and from scrolls after that.
 - Several levels in a row add up while it is on screen. A list longer than 13 is cut short.
 - It only reads the player's own `CharacterState`, so it is the same alone and on a server. Other players do not see it.
 

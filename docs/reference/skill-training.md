@@ -1,6 +1,6 @@
 # Skills, guild masters and scrolls
 
-A new character starts with little skill and no spells. Skills rise with use, guild masters teach, and spells come from scrolls. All of it belongs to the character, so on a server each player's own game decides about it, and the server needs to know nothing. [Languages](languages.md) are taught the same way.
+A new character starts with little skill. Skills rise with use and guild masters teach. Spells and songs come with the level up to 20, and from scrolls after that. All of it belongs to the character, so on a server each player's own game decides about it, and the server needs to know nothing. [Languages](languages.md) are taught the same way.
 
 Sources: the game server source EQMacEmu (commit c905527) for the rules, and the TAKP database of 2026-11-18 for class difficulty, guild masters, starting scrolls and the few scrolls whose name differs from the spell. `tools/import-training.cjs` writes them to `Scripts/Game/Content/Training.json`.
 
@@ -9,7 +9,7 @@ Sources: the game server source EQMacEmu (commit c905527) for the rules, and the
 - Every skill that the class has at level 1 is known at 0 and can be practiced. Skills that come later must be taught once by a guild master before they rise or work.
 - Some races are born with skills: wood elves, dark elves and halflings hide, halflings and Vah Shir sneak, wood elves and Iksar forage, dwarves sense heading, gnomes tinker (nobody else can).
 - Tracking still starts at the cap of the level (Paul's choice for all trackers).
-- Casters and bards have their first scrolls in the bags.
+- The spells and songs of level 1 are known and lie on the hotbar.
 
 ## Practice
 
@@ -26,17 +26,18 @@ Sources: the game server source EQMacEmu (commit c905527) for the rules, and the
 - Crafts are taught to 21 and specializations to 50. The rest needs practice.
 - `/skills` or the button on the character sheet shows the same window anywhere, without lessons.
 
-## Scrolls
+## Spells and scrolls
 
-- No spell comes with a level any more. Right-click a scroll in the bags and press Scribe. It is used up. Bought, looted, traded and quest scrolls all work, and the tooltip names the classes and levels.
+- Up to and including level 20 every spell and song of the class is learned by itself on reaching its level (Paul's choice, `ClassicLeveling.AutoGrantMaxLevel`). It goes to a free slot of the first hotbar. A character that lacks some gets them when it is loaded, and when the host opens an expansion that brings more.
+- Spells above level 20 come from scrolls. Right-click a scroll in the bags and press Scribe. It is used up. Bought, looted, traded and quest scrolls all work, and the tooltip names the classes and levels.
 - A scroll is refused, and kept, when the class or level is wrong or the spell is known.
-- Guild merchants sell the spells of their class from level 1 to four levels above the buyer. Buying puts the scroll in the bags.
+- Guild merchants sell the spells of their class from level 1 to four levels above the buyer. Buying puts the scroll in the bags. They do not sell a character what it will learn by itself.
 - A scribed spell goes to the first free slot of the first hotbar.
 - Under 100 class spells have no scroll in EverQuest's data. The game makes one for them (`Scrolls.Made`).
 
 ## Characters from before
 
-A save without practice points is an old one. It keeps all skills and spells. Skills of its class that were never written down are filled to the cap of its level, as the game treated them before, and it knows the free spells up to its level (at most 20). It gets five practice points once. From then on it learns like everyone else.
+A save without practice points is an old one. It keeps all skills and spells. Skills of its class that were never written down are filled to the cap of its level, as the game treated them before. It gets five practice points once. From then on it learns like everyone else.
 
 ## Tests
 

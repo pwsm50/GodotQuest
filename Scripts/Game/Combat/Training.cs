@@ -21,10 +21,10 @@ internal static class Training
     internal const int CraftLimit = 21, SpecializeLimit = 50;
     private const int UsualDifficulty = 7;
 
-    /// <summary>For the checks: characters come with every skill at its cap and every spell up to level 20, as test players do.</summary>
+    /// <summary>For the checks: characters come with every skill at its cap, as test players do.</summary>
     internal static bool FullKits;
 
-    /// <summary>The scrolls that a new character of this class carries, by EverQuest's item numbers.</summary>
+    /// <summary>The scrolls that new characters of this class got until spells came with the level, by EverQuest's item numbers.</summary>
     internal static IReadOnlyList<int> StartingScrolls(ClassId cls) => Source.Value.Starting.GetValueOrDefault(AbilityDatabase.NormalizeClass(cls.ToString()), []);
     /// <summary>The spell on a scroll whose name is spelled differently from the spell's.</summary>
     internal static int? SpellOn(int scroll) => Source.Value.Scrolls.TryGetValue(scroll, out int spell) ? spell : null;
@@ -69,12 +69,11 @@ internal static class Training
 
     /// <summary>
     /// A character from before there was training keeps everything it had: skills that it could use without learning them
-    /// stand at the cap of its level, and it knows the spells up to level 20 that used to come for free.
+    /// stand at the cap of its level.
     /// </summary>
     internal static void KeepOldWays(CharacterState who)
     {
         SkillDatabase.FillMissingSkills(who);
-        ProgressionHelper.LearnAutoAbilities(who, spells: true);
         (who.PracticePoints, who.PracticedLevel) = (PointsPerLevel, who.Level);
     }
 

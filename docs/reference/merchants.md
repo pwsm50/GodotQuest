@@ -22,7 +22,7 @@
 
 ## Scrolls
 
-Every scroll can be bought, also those of other classes, to give away. It goes to the bags and is [scribed](skill-training.md#scrolls) from there. Scrolls whose spell the game does not have cannot be bought.
+Every scroll can be bought, also those of other classes, to give away. It goes to the bags and is [scribed](skill-training.md#spells-and-scrolls) from there. Scrolls whose spell the game does not have cannot be bought.
 
 Guild scroll sellers offer every spell of their class. Of the 570 above level 20, 498 are also on some merchant's own list. The other 72 came from drops or research in EverQuest and are only sold because the game has neither for them.
 

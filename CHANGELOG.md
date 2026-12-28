@@ -1,5 +1,12 @@
 # EverQuest changelog
 
+## Unreleased — Free spells and songs up to level 20
+
+- Every class learns its spells and songs by itself up to and including level 20. From level 21 on they come from scrolls, as before.
+- Existing characters get the ones they lack the next time they enter the world.
+- New spells go to free slots of the first hotbar. New characters no longer start with scrolls, because they know those spells already.
+- Guild merchants show what will come with a level, and do not sell it to you.
+
 ## Unreleased — Kunark's missing creatures
 
 - 13 Kunark zones had empty stretches. 506 creatures now live there, such as the roamers east of the Lake of Ill Omen and more drachnids along the stream in Firiona Vie.
