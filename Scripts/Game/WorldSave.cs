@@ -148,7 +148,7 @@ public partial class GameplaySession
             {
                 Created = created ? npc.Def : null,
                 OccupantType = npc.Def.OccupantType,
-                Level = npc.Def.Point != null ? npc.Def.Level : 0, Age = npc.Age,
+                Level = npc.Def.Point != null || GuardBook.Find(npc.Def.NpcTypeId) != null ? npc.Def.Level : 0, Age = npc.Age,
                 X = npc.OffsetX, Y = npc.WorldY, Z = npc.OffsetZ, Yaw = npc.Yaw,
                 Hp = mob == null ? npc.CurrentHp : mob.IsAlive ? Math.Max(1, mob.Hp - mob.AppliedHpBonus) : 0, Dead = !npc.IsAlive, Respawn = npc.RespawnTimer,
                 PathIndex = npc.PathIndex, Direction = npc.PathDirection, Wait = npc.WaitTimer,
@@ -215,7 +215,7 @@ public partial class GameplaySession
                 state.Y = npc.WorldY;
                 state.Yaw = npc.Yaw;
             }
-            Content.RestoreOccupant(npc, state.OccupantType);
+            Content.RestoreOccupant(npc, state.OccupantType, state.Level);
             npc.LootSeed = state.LootSeed ?? npc.LootSeed;
             npc.OffsetX = state.X;
             npc.OffsetZ = state.Z;
@@ -228,7 +228,8 @@ public partial class GameplaySession
             npc.WaitTimer = _world.ZoneCode=="gfaydark" && npc.Def.ModelCode=="bat" ? Math.Min(state.Wait,3f) : state.Wait;
             npc.IsAlive = !state.Dead;
             npc.RespawnTimer = state.Respawn > 0f ? MathF.Max(0f, state.Respawn - slept) : state.Respawn;
-            npc.CurrentHp = state.Dead ? 0 : Math.Clamp(state.Hp,1,Math.Max(1,npc.MaxHp));
+            // Another level means that the numbers of guards have changed since, and the wounds with them.
+            npc.CurrentHp = state.Dead ? 0 : state.Level > 0 && state.Level != npc.Def.Level ? npc.MaxHp : Math.Clamp(state.Hp,1,Math.Max(1,npc.MaxHp));
             if (!_combatMobs.TryGetValue(id,out var mob)) continue;
             mob.X = npc.WorldX;
             mob.Y = npc.WorldY;

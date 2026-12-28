@@ -226,6 +226,7 @@ internal sealed partial class GameServer : Node
                 TellParties();
                 break;
             case Msg.Chat: Talk(guest, r.ReadByte(), r.ReadShort(), r.ReadShort(Wire.MaxChat)); break;
+            case Msg.Bank: TellBank(guest); break;
             case Msg.Who:
                 Send(guest, Msg.Who, w =>
                 {

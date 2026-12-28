@@ -117,7 +117,7 @@ internal static class PopulationChecks
                 game.Combat.GuardStrike(mob, "test", 60, 2_000_000, 2_000_001);
                 for (int i = 0; i < 40 && victim.IsAlive; i++) game.Combat.GuardStrike(mob, "test", 60, 2_000_000, 2_000_001);
                 if (victim.IsAlive) errors.Add("Would not die: " + victim.Name);
-                else if (MathF.Abs(victim.RespawnTimer - point.RespawnSeconds) > point.VarianceSeconds / 2 + 1.1f) errors.Add($"Timer {victim.RespawnTimer} for {point.RespawnSeconds}±{point.VarianceSeconds / 2}");
+                else if (GuardBook.Find(victim.Def.OccupantType)?.RespawnSeconds is > 0 and var soon ? MathF.Abs(victim.RespawnTimer - soon) > 1.1f : MathF.Abs(victim.RespawnTimer - point.RespawnSeconds) > point.VarianceSeconds / 2 + 1.1f) errors.Add($"Timer {victim.RespawnTimer} for {point.RespawnSeconds}±{point.VarianceSeconds / 2}");
             }
             var folder = Directory.CreateTempSubdirectory("CampCheck-pop-");
             try

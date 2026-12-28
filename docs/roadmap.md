@@ -21,7 +21,7 @@ What EverQuest had, what this game has, and what is left to build. Written 2026-
 | Player combat | Melee, spells, stacking, resists, fizzles, resting | No defensive skills, melee abilities do not grow, no ranged attacks |
 | Classes | 14 playable races, 15 classes, 2,148 class spells to level 65 | Pets have no body or orders; several class skills do nothing; no alternate advancement |
 | Death | Items stay on a corpse, experience debt, bind points, resurrection, consent, falls and drowning | Little |
-| Items | About 26,900 items, loot, merchants, effects, bags | No bank, few item rules enforced |
+| Items | About 26,900 items, loot, merchants, effects, bags | Few item rules enforced |
 | Quests and factions | 5,548 quest scripts and 508 factions through Planes of Power | Nobody has played the scripted battles; no planar flags |
 | Tradeskills | Crafting window, stations, kits, foraging and fishing | Not played on screen |
 | World feel | Day and night, weather, zone moods, water, lava, fire, zone music | No ambience; torches do not light the dark |
@@ -105,7 +105,6 @@ Do not "fix" these.
 
 | Gap | State | Size | From | Depends on |
 | --- | --- | --- | --- | --- |
-| **Bank.** There is no banker service and no storage beyond what you carry. | missing | M | Classic | None |
 | **Item rules.** Lore, No Rent, race and deity limits are not enforced. | missing | S | Classic | None |
 | **Merchants that keep what you sell** and run out of limited goods. | missing | S | Classic | None |
 | **Books and notes** cannot be read. | missing | S | Classic | The texts |
@@ -181,7 +180,7 @@ Claude's proposal. Paul has not ranked it. Each step can be played when it is do
 1. **Finish what is running.** City guards, and a first evening on two computers.
 2. **Make classes work.** Pets with bodies and orders, charm, defensive skills, growing melee abilities, the class skills that do nothing.
 3. **Finish the combat basics.** Ranged attacks, disciplines, missing spells, reagents, skill training.
-4. **Build the economy.** Bank, item rules, light.
+4. **Build the economy.** Item rules, light.
 5. **Improve creatures and travel.** Pathfinding, traps, creature spells, sailing boats.
 6. **Play together.** Gear and pets of others, guilds, test players on a server.
 7. **The late game.** Alternate advancement, boss fights, planar flags, mounts, the Bazaar.

@@ -277,7 +277,12 @@ public abstract partial class CampCheckApp
             // A save still on its way to the disk would bring the character back.
             await _writing;
             problem = _online != null ? await _online.DeleteAsync(save.Id) : null;
-            if (problem == null && _online == null) CharacterSave.Delete(CharacterSave.DirectoryPath, save.Id);
+            if (problem == null && _online == null)
+            {
+                string folder = CharacterSave.DirectoryPath;
+                CampCheck.Game.Items.Vault.HandOver(save, CharacterSave.Read(folder))?.Write(folder);
+                CharacterSave.Delete(folder, save.Id);
+            }
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { problem = "The file could not be deleted: " + ex.Message; }
         if (!IsInstanceValid(page) || !page.IsInsideTree()) return;
@@ -522,6 +527,9 @@ public abstract partial class CampCheckApp
             world.Gameplay!.GiveStartingMeals();
         }
         yield return "place";
+        string home = _online?.World ?? "";
+        world.Gameplay!.Character.Vault.Share((_online?.Characters() ?? CharacterSave.Read(CharacterSave.DirectoryPath)).Where(s => s.World == home).Select(s => s.Bank));
+        yield return "bank";
         _save = save ?? new CharacterSave { World = _online?.World ?? "" };
         if (_online != null) world.Gameplay!.GoOnline(_online);
         world.Gameplay!.BindChat(_save.Id);
