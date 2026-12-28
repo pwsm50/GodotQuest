@@ -18,7 +18,7 @@ internal sealed record Offer(ItemDef Item, int Price, IReadOnlyList<AbilityDef> 
 internal static class MerchantStock
 {
     /// <summary>Npcs and Faydark give a stock list and the merchant's greed in percent, by creature type and by name.</summary>
-    internal sealed record Data(Dictionary<int, int[]> Npcs, Dictionary<string, int[]> Faydark, Dictionary<int, int[]> Stock, Dictionary<int, int> Prices);
+    internal sealed record Data(Dictionary<int, int[]> Npcs, Dictionary<string, int[]> Faydark, Dictionary<int, int[]> Stock, Dictionary<int, Dictionary<int, int[]>> Additions, Dictionary<int, int> Prices);
 
     private static readonly Lazy<Data> Loaded = new(() =>
     {
@@ -62,6 +62,14 @@ internal static class MerchantStock
     /// <summary>What a merchant asks for this ability's scroll, or null when no scroll of that name is sold.</summary>
     internal static int? ScrollPrice(AbilityDef ability) => ScrollPrices.Value.TryGetValue(Plain(ability.Name), out int price) ? price : null;
 
+    /// <summary>The goods of one stock list, with what the open expansions add.</summary>
+    internal static IEnumerable<int> Shelves(int stock)
+        => Source.Stock[stock].Concat(Source.Additions.TryGetValue(stock, out var more) ? more.Where(e => Content.Expansions.Has(e.Key)).OrderBy(e => e.Key).SelectMany(e => e.Value) : []).Where(IsOpen);
+
+    /// <summary>A scroll whose spell belongs to a closed expansion stays under the counter.</summary>
+    private static bool IsOpen(int item)
+        => ScrollName(ItemDatabase.Get(DroppedItems.IdOf(item))!.Name) is not { } spell || Spells.Value[Plain(spell)] is var known && (!known.Any() || known.Any(a => a.IsOpen));
+
     private static int[]? Find(string zone, NpcDef npc)
         => zone.Equals("gfaydark", StringComparison.OrdinalIgnoreCase) ? Source.Faydark.GetValueOrDefault(npc.Name) : Source.Npcs.GetValueOrDefault(npc.NpcTypeId);
 
@@ -71,9 +79,9 @@ internal static class MerchantStock
     internal static List<Offer> For(string zone, NpcDef npc)
     {
         static Offer Make(ItemDef item, int price)
-            => new(item, Math.Max(1, price), ScrollName(item.Name) is { } spell ? Spells.Value[Plain(spell)].ToList() : []);
+            => new(item, Math.Max(1, price), ScrollName(item.Name) is { } spell ? Spells.Value[Plain(spell)].Where(a => a.IsOpen).ToList() : []);
         if (Find(zone, npc) is { } found)
-            return Source.Stock[found[0]].Select(eq => Make(ItemDatabase.Get(DroppedItems.IdOf(eq))!, Source.Prices[eq])).ToList();
+            return Shelves(found[0]).Select(eq => Make(ItemDatabase.Get(DroppedItems.IdOf(eq))!, Source.Prices[eq])).ToList();
         return npc.SellsItems.Select(ItemDatabase.Get).OfType<ItemDef>().Select(item => Make(item, item.ValueCopper)).ToList();
     }
 

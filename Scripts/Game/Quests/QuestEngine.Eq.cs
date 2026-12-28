@@ -171,13 +171,22 @@ internal sealed partial class QuestEngine
                 if (!Rehearses) World.Drop(a.Int(0), new EqPlace(a.Float(1), a.Float(2), a.Float(3), a.Float(4)), a.Float(5, 300000) / 1000f);
                 return Nothing;
 
-            // ---- what is open. Everything up to Planes of Power is.
+            // ---- what is open
             case "is_content_flag_enabled": return DynValue.NewBoolean(a.Text(0) != "Classic_OldWorldDrops");
         }
-        if (name.StartsWith("is_current_expansion_", StringComparison.Ordinal)) return DynValue.NewBoolean(name.EndsWith("planes_of_power", StringComparison.Ordinal));
-        if (name.StartsWith("is_", StringComparison.Ordinal) && name.EndsWith("_enabled", StringComparison.Ordinal)) return DynValue.True;
+        if (name.StartsWith("is_current_expansion_", StringComparison.Ordinal)) return DynValue.NewBoolean(EraOf(name) == Expansions.Open);
+        if (name.StartsWith("is_", StringComparison.Ordinal) && name.EndsWith("_enabled", StringComparison.Ordinal)) return DynValue.NewBoolean(Expansions.Has(EraOf(name)));
         return null;
     }
+
+    private static int EraOf(string question) => question switch
+    {
+        _ when question.Contains("kunark", StringComparison.Ordinal) => Expansions.Kunark,
+        _ when question.Contains("velious", StringComparison.Ordinal) => Expansions.Velious,
+        _ when question.Contains("luclin", StringComparison.Ordinal) => Expansions.Luclin,
+        _ when question.Contains("planes_of_power", StringComparison.Ordinal) => Expansions.PlanesOfPower,
+        _ => Expansions.Classic,
+    };
 
     private DynValue? _everyone;
 

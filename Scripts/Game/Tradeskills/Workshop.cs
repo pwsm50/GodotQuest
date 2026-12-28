@@ -22,22 +22,38 @@ internal sealed class Workshop
     internal static readonly Lazy<Workshop> Shared = new(() => new Workshop());
     internal readonly RecipeBook Book;
     private readonly Dictionary<int,int> _bags;
-    private readonly Dictionary<int,Recipe[]> _byTool;
-    private const int Era = 0;
+    private Dictionary<int,Recipe[]> _known = [];
+    private int _era = -1;
+    private static int Era => Content.Expansions.Open;
 
     private Workshop()
     {
         var data = JsonSerializer.Deserialize<Data>(Table("Recipes.json"))!;
         Book = new(data.Recipes,data.Objects);
         _bags = data.Bags;
-        _byTool = data.Recipes.Where(r=>r.Enabled && r.From<=Era && (r.To<0 || Era<=r.To)
-                && r.Required=="" && r.Inputs.Count>0)
-            .SelectMany(r=>r.Containers.Select(id=>(id,r))).GroupBy(x=>x.id)
-            .ToDictionary(g=>g.Key,g=>g.Select(x=>x.r).OrderBy(r=>r.Name).ToArray());
     }
 
+    /// <summary>The recipes of the open expansions, by the tool that they are made in.</summary>
+    private Dictionary<int,Recipe[]> ByTool
+    {
+        get
+        {
+            int era = Era;
+            if (_era == era) return _known;
+            _known = Book.Recipes.Where(r=>r.Enabled && r.From<=era && (r.To<0 || era<=r.To)
+                    && r.Required=="" && r.Inputs.Count>0)
+                .SelectMany(r=>r.Containers.Select(id=>(id,r))).GroupBy(x=>x.id)
+                .ToDictionary(g=>g.Key,g=>g.Select(x=>x.r).OrderBy(r=>r.Name).ToArray());
+            _era = era;
+            return _known;
+        }
+    }
+
+    /// <summary>How many different recipes the open expansions allow.</summary>
+    internal int Count => ByTool.Values.SelectMany(r=>r).Distinct().Count();
+
     internal IEnumerable<Station> Stations(string zone) => Book.Objects.Where(s=>s.Zone==zone &&
-        _byTool.ContainsKey(s.Type) && s.From<=Era && (s.To<0 || s.To>=Era) && s.Required=="");
+        ByTool.ContainsKey(s.Type) && s.From<=Era && (s.To<0 || s.To>=Era) && s.Required=="");
 
     internal static string StationName(int type) => type switch
     {
@@ -55,7 +71,7 @@ internal sealed class Workshop
     private static readonly Lazy<Dictionary<string,Dictionary<string,int[]>>> Caps = new(() =>
         JsonSerializer.Deserialize<Dictionary<string,Dictionary<string,int[]>>>(Table("SkillCaps.json"))!);
     internal static int Cap(CharacterState actor,string skill) =>
-        Caps.Value[actor.Class.ToString().ToUpperInvariant()].GetValueOrDefault(skill)?[Math.Clamp(actor.Level,1,50)] ?? 0;
+        Caps.Value[actor.Class.ToString().ToUpperInvariant()].GetValueOrDefault(skill)?[Math.Clamp(actor.Level,1,ClassicLeveling.LastLevel)] ?? 0;
 
     internal static string Name(int number) => ItemDatabase.Get(DroppedItems.FindId(number) ?? "")?.Name ?? "Unavailable item";
     internal IEnumerable<Bench> Tools(CharacterState actor,IEnumerable<Station> nearby)
@@ -65,13 +81,13 @@ internal sealed class Workshop
         {
             if(DroppedItems.NumberOf(id) is not int eq) continue;
             int type=_bags.GetValueOrDefault(eq);
-            if(_byTool.ContainsKey(eq) || _byTool.ContainsKey(type))
+            if(ByTool.ContainsKey(eq) || ByTool.ContainsKey(type))
                 yield return new($"kit/{eq}",Name(eq),type,eq);
         }
     }
 
     internal IEnumerable<Recipe> Choices(Bench bench) =>
-        _byTool.GetValueOrDefault(bench.Type,[]).Concat(_byTool.GetValueOrDefault(bench.BagId,[]))
+        ByTool.GetValueOrDefault(bench.Type,[]).Concat(ByTool.GetValueOrDefault(bench.BagId,[]))
             .DistinctBy(r=>r.Id);
 
     internal static Dictionary<string,int> Counts(CharacterState actor) =>

@@ -5,6 +5,7 @@
 - Opening Kunark lets players begin as Iksar in Cabilis and raises the highest level to 60. Luclin brings the Vah Shir of Shar Vahl and the Beastlord. Planes of Power goes on to level 65.
 - All classes have their spells, songs and skills up to level 65, each with the expansion it came with. That more than doubles the number of spells.
 - Clerics and paladins have their other resurrection spells. Shadow knights have their spells that make a creature furious.
+- Merchants, recipes and quests follow the open expansions too.
 - Characters stay as they are when an expansion is closed again.
 - See [expansions](docs/reference/expansions.md).
 

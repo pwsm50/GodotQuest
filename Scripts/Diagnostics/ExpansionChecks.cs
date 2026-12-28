@@ -2,6 +2,8 @@ using System.Net;
 using System.Text;
 using CampCheck.Game;
 using CampCheck.Game.Characters;
+using CampCheck.Game.Items;
+using CampCheck.Game.Tradeskills;
 using CampCheck.Game.Combat;
 using CampCheck.Game.Content;
 using CampCheck.Net;
@@ -37,12 +39,16 @@ internal static class ExpansionChecks
 
             await CheckWindowAsync(app, capture, Check);
 
+            int goods = 0, recipes = 0;
             for (int open = 0; open < Expansions.Names.Length; open++)
             {
                 Expansions.Set(open);
                 CheckTravel(Check, open);
                 CheckPeople(Check, open);
                 CheckLearning(Check, open);
+                int nowGoods = MerchantStock.Source.Stock.Keys.Sum(s => MerchantStock.Shelves(s).Count()), nowRecipes = Workshop.Shared.Value.Count;
+                Check(nowGoods > goods && nowRecipes >= recipes - 2 && nowRecipes > 5000, $"merchants have {nowGoods} goods on their shelves, and {nowRecipes} recipes can be made");
+                (goods, recipes) = (nowGoods, nowRecipes);
             }
             await CheckCreationAsync(app, capture, Check);
             await CheckBodiesAsync(app, capture, Check);

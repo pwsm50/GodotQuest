@@ -27,6 +27,8 @@ The host of a server decides which expansions are open. A new server, and the pr
 | Luclin | Vah Shir, the Beastlord, halfling paladins and rangers, gnome paladins and shadow knights | 60 | 1,793 |
 | Planes of Power | | 65 | 2,148 |
 
+The zones have the creatures, merchants, loot and quests of [their own expansion](later-zones.md). Merchants of the old zones get 421 goods more in all, there are 271 recipes more, and quest scripts that wait for an expansion go on.
+
 Spells are counted once for each class, with what came before. See [class spells](class-spells.md) and [skill caps](skill-caps.md).
 
 A character of a race, class or level that has been closed again stays as it is. It can be played, but a server lets nobody new begin that way.
@@ -38,7 +40,7 @@ Each also brings its portal spells for druids and wizards. With everything open 
 - The later ships lie at the shore or the pier, like the old ones. In EverQuest small boats took you out to them.
 - The portals of the Nexus opened every ten to fifteen minutes, and the way there needed a stone from the keeper. Here they open for whoever waits. Odus and Velious share a platform, one side each.
 - No source says how Veksar was entered. Its exits come out around a sunken tomb in the Lake of Ill Omen, so the way in is inside that tomb.
-- The classic zones keep their creatures and loot whatever is open.
+- The classic zones keep their creatures and loot whatever is open. Quest givers that came later stand there from the start.
 
 - Vah Shir show no armor, because their old model has none. Their eight faces each come with fur of its own.
 - Beastlords call a tiger, wolf, alligator or bear, depending on their race. The wolf of an Iksar is an ordinary one.

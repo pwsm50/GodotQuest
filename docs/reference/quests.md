@@ -1,6 +1,6 @@
 # Quests
 
-EverQuest's quests through Planes of Power run from their original server scripts. A creature says, takes and gives what its script says. Quests in zones that cannot be entered yet are included and start working when the zone opens.
+EverQuest's quests through Planes of Power run from their original server scripts. A creature says, takes and gives what its script says. Quests in zones that cannot be entered yet are included and start working when the zone opens. Where a script asks which expansion is open, it gets [the host's choice](expansions.md).
 
 | | |
 | --- | --- |
