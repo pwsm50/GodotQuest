@@ -16,9 +16,9 @@ internal enum Msg : byte
     // Talk.
     Chat = 30, Who,
     // Creatures, from the server.
-    Zone = 40, Creatures, Motions, Vitals, Effects, Acted, Struck, Died, Told, Cast, Removed, Doors, Bodies, Bereft, Granted, Deed, Things, ThingGone, Stolen,
+    Zone = 40, Creatures, Motions, Vitals, Effects, Acted, Struck, Died, Told, Cast, Removed, Doors, Bodies, Bereft, Granted, Deed, Things, ThingGone, Stolen, Dropped,
     // Creatures, from a game.
-    Hit = 60, Anger, Taunt, Forget, Enchant, Dispel, Heal, Standing, Swing, CastPhase, CallPet, UseDoor, Body, BodyGone, ClaimBody, QuestEnter, QuestSay, QuestTrade, QuestDoor, QuestLeave, QuestSlain, QuestHear, PickThing, Banish, Evade, Steal, Wound, Uncharm,
+    Hit = 60, Anger, Taunt, Forget, Enchant, Dispel, Heal, Standing, Swing, CastPhase, CallPet, UseDoor, Body, BodyGone, ClaimBody, QuestEnter, QuestSay, QuestTrade, QuestDoor, QuestLeave, QuestSlain, QuestHear, PickThing, Banish, Evade, Steal, Wound, Uncharm, LayDown, TakeDropped,
     // Groups, raids and help between players.
     Party = 90, PartyAsk, PartyOffer, PartyAnswer, PartyVitals, Aid,
     // Trades between players.
@@ -52,7 +52,7 @@ internal enum Msg : byte
 internal static class Wire
 {
     /// <summary>Raise this whenever a message changes. Game and server have to agree on it.</summary>
-    internal const int Protocol = 35;
+    internal const int Protocol = 36;
     internal const int DefaultPort = 27960;
     internal const uint Magic = 0x43435145;
     /// <summary>The certificate carries this name, whatever the address of the server.</summary>

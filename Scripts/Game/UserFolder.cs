@@ -1,0 +1,62 @@
+using System.Runtime.InteropServices;
+using Godot;
+
+namespace CampCheck.Game;
+
+/// <summary>
+/// Where the game keeps what belongs to its player: characters, worlds, settings, window places, icon choices, logs. Whoever
+/// starts the game for a check gets an empty folder of their own instead, so that a check never touches the player's.
+/// Things made from the EverQuest files, such as mob_near_cache and faces, are the same for everyone and stay shared.
+/// </summary>
+internal static class UserFolder
+{
+    private const string Checks = "camp-check-runs";
+    private static readonly string[] Words = ["--self-test", "--visual-test", "--skip-menu", "--benchmark"];
+
+    /// <summary>The player's own folder. Only for reading what a check cannot do without.</summary>
+    internal static string Players => ProjectSettings.GlobalizePath("user://");
+
+    /// <summary>The folder of this check, or null in play.</summary>
+    internal static string? Test { get; } = MakeTest();
+    /// <summary>The same if this program made it, and so has to take it away.</summary>
+    internal static string? Made => OS.GetEnvironment("CAMPCHECK_USER_FOLDER") == "" ? Test : null;
+    internal static string Root => Test ?? Players;
+    internal static string File(string name) => Path.Combine(Root, name);
+
+    private static string? MakeTest()
+    {
+        // The server of an online check is told where to go.
+        if (OS.GetEnvironment("CAMPCHECK_USER_FOLDER") is { Length: > 0 } given) { Directory.CreateDirectory(given); return given; }
+        bool check = WindowSetup.IsCheck || OS.GetCmdlineArgs().Any(a => a.Contains("Benchmark.tscn"))
+            || OS.GetCmdlineUserArgs().Any(a => Words.Contains(a.Split('=')[0]));
+        if (!check) return null;
+        string all = Path.Combine(Path.GetTempPath(), Checks), mine = Path.Combine(all, Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(mine);
+        // What crashed or was stopped could not clean up.
+        foreach (var old in new DirectoryInfo(all).GetDirectories().Where(d => d.LastWriteTimeUtc < DateTime.UtcNow.AddDays(-1)))
+            Remove(old.FullName);
+        return mine;
+    }
+
+    /// <summary>
+    /// The engine opens its log before any of our code runs. A check that lets it use the player's log would write into the one
+    /// of a running game, and push the older ones out. Godot leaves its own options out
+    /// of what it hands on, so the system is asked.
+    /// </summary>
+    internal static bool SharesEngineLog => Test != null && !CommandLine().Split(" -- ")[0].Contains("--log-file");
+
+    private static string CommandLine()
+    {
+        if (OperatingSystem.IsWindows()) return Marshal.PtrToStringUni(GetCommandLineW()) ?? "";
+        return System.IO.File.Exists("/proc/self/cmdline") ? System.IO.File.ReadAllText("/proc/self/cmdline").Replace('\0', ' ') : "";
+    }
+
+    [DllImport("kernel32.dll")]
+    private static extern IntPtr GetCommandLineW();
+
+    internal static void Remove(string folder)
+    {
+        try { if (Directory.Exists(folder)) Directory.Delete(folder, true); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { GD.Print($"The test folder {folder} could not be removed: {ex.Message}"); }
+    }
+}

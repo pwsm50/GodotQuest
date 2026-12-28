@@ -235,7 +235,7 @@ internal static class MapChecks
 
         // West of the player is yaw 0, and it grows counterclockwise.
         Check(CompassBar.HeadingOf(0) == 270 && MathF.Abs(CompassBar.HeadingOf(MathF.PI) - 90) < .01f && CompassBar.Turn(350, 10) == 20 && CompassBar.Turn(10, 350) == -20, "the compass knows its directions");
-        return _passed;
+        return _passed & WaypointChecks.Rules();
     }
 
     /// <summary>The maps, the list, the trail and the debug window in the loaded world.</summary>

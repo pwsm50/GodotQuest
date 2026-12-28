@@ -96,6 +96,7 @@ public partial class GameplaySession
             return;
         }
         if (kind == Msg.Stolen) { HearTheft(r); return; }
+        if (kind == Msg.Dropped) { HearDropped(r); return; }
         if (kind == Msg.Things) { ReceiveThings(r); return; }
         if (kind == Msg.ThingGone) { LoseThing(r.ReadInt32()); return; }
         if (kind == Msg.Vitals)
@@ -155,6 +156,7 @@ public partial class GameplaySession
             ForgetThings();
             DropQuestCreatures();
         }
+        ForgetDropped();
         Content.IsShared = shared;
         HasCreatures = false;
         _tracks.Clear();

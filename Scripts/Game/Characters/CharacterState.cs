@@ -329,6 +329,14 @@ public sealed class CharacterState
     public bool IsAlive => _hp > 0;
 
     public IReadOnlyDictionary<EquipSlot, string> EquippedItemIds => _equipped;
+
+    /// <summary>The same person with nothing on, for a shape that shows none of it.</summary>
+    internal CharacterState Undressed()
+    {
+        var bare = new CharacterState(Draft);
+        bare._equipped.Clear();
+        return bare;
+    }
     internal IReadOnlyDictionary<EquipSlot, int> EquippedCounts => _equippedCounts;
     internal IReadOnlyDictionary<EquipSlot, int> SpentCharges => _equippedUsed;
     public IReadOnlyList<ActiveEffect> ActiveEffects => _effects;

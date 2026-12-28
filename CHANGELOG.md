@@ -1,10 +1,38 @@
 # EverQuest changelog
 
+<<<<<<< HEAD
 ## Unreleased — Combat numbers move fluidly
 
 - Numbers and words over heads are tossed up on a soft spring: they swell, swing a little past their place, settle and slip away, instead of rising at one speed.
 - When hits come fast, older numbers glide up out of the way of new ones.
 - See [combat](docs/reference/combat-movement.md#numbers-over-heads).
+=======
+## Unreleased — Waypoints on the map
+
+- Right-click the full map and choose "Set Waypoint". The wisp leads you there, with a pin and a line on both maps and a dot on the compass. Every class can do it.
+- Click the name of a neighbouring zone on the map to be led to its zone line.
+- Right-click the waypoint to clear it, on either map. It also goes when you reach it or leave the zone.
+- It works the same on a server, and only you see it. See [waypoints](docs/reference/tracking.md#waypoints).
+
+## Unreleased — Checks leave the player's files alone
+
+- Every check plays in an empty folder of its own: characters, worlds, settings, window places, icon choices and logs. Until now, checks could change `settings.cfg` and wrote into the logs of a running game.
+- Where somebody plays, a check without a log of its own (`--log-file`) refuses to start.
+- Someone in the shape of a wolf, bear, imp or the like no longer shows robes and staffs.
+
+## Unreleased — See what your pet carries
+
+- P, or Items in the pet window, shows the eight things your pet can carry. Drop an item there to give it away for good.
+- A pet no longer takes a bag, which used to lose what was in it.
+- See [pets](docs/reference/pets.md#in-a-fight).
+## Unreleased — Drop and delete items
+
+- Pick up an item and click the ground, or drag it out of the window, to drop it. Anybody can pick it up, and after 30 minutes it is gone.
+- Options, Gameplay has a switch for the question before dropping.
+- The character window has a Delete button, which also takes No Drop items. It always asks.
+- Server and players have to update together.
+- See [items on the ground](docs/reference/ground-items.md).
+>>>>>>> origin/main
 
 ## Unreleased — Creatures ride lifts
 
@@ -32,6 +60,7 @@
 
 - Creatures walk around walls, trees and fences, through doorways, up stairs and over bridges, instead of pushing against them and then walking through. This goes for chases, guards, the walk home, patrols and test players, in every zone.
 - Patrols keep to EverQuest's routes and leave them only where a route leads through something solid.
+- The game and the server no longer freeze for a quarter second now and then, mostly just after entering a zone.
 - It works the same on a server. Zones need no new files. See [pathfinding](docs/reference/pathfinding.md).
 
 ## Unreleased — Ships that sail
@@ -114,6 +143,7 @@
 
 - Pets walk beside you, run to their foe, are struck and die. Creatures go for the pet or for you, whichever they hate more.
 - A pet window with a button for every order, and `/pet` in chat and macros. The buttons can be dragged to a hotbar.
+- Damage to your pet and misses against it show over its head.
 - New spells: Summon Companion, Tiny Companion, Valiant Companion, Sight Graft, Voice Graft, Rage of Zomm and Dyzil's Deafening Decoy.
 - Servants such as the swords of Call of Xuzl, and the familiars of wizards, have bodies.
 - You cannot have more than one pet at a time. Send the old one away first.

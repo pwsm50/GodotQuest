@@ -24,7 +24,8 @@ internal static class AssetFolder
 
     private sealed record Choice(string Folder, string Assets, string Cache);
 
-    private static string File => Path.Combine(ProjectSettings.GlobalizePath("user://"), "assets.json");
+    /// <summary>A check reads the player's choice until it makes its own, because it needs the EverQuest files.</summary>
+    private static string File => UserFolder.File("assets.json") is var own && System.IO.File.Exists(own) ? own : Path.Combine(UserFolder.Players, "assets.json");
     private static string Home => Path.GetDirectoryName(EqAssetsIndex.DefaultAssetsRoot)!;
 
     /// <summary>Points the game at the remembered folder. False when there is one and it is gone.</summary>
@@ -47,7 +48,7 @@ internal static class AssetFolder
     internal static void Remember(string folder, string assets)
     {
         string cache = Same(assets, EqAssetsIndex.DefaultAssetsRoot) ? EqAssetsIndex.DefaultCacheRoot : EqAssetsIndex.DefaultCacheRoot + "-" + Short(assets);
-        WorldSave.Store(ProjectSettings.GlobalizePath("user://"), "assets", JsonSerializer.Serialize(new Choice(folder, assets, cache)));
+        WorldSave.Store(UserFolder.Root, "assets", JsonSerializer.Serialize(new Choice(folder, assets, cache)));
         EqAssetsIndex.Choose(folder, assets, cache);
     }
 

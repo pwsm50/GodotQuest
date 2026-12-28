@@ -50,6 +50,10 @@ internal sealed partial class CombatSounds : Node3D
             if (mob == null) { if (_hurtPause <= 0f) { _hurtPause = .5f; AtPlayer(Voice("gethit" + Random.Shared.Next(1, 5))); } }
             else if (mob.IsAlive) AtMob(mob, MobSound(mob, "hit"), -3f);
         };
+        combat.PetText += (pet, kind, _) =>
+        {
+            if (kind == "Damage" && game.BodyOf(pet) is { } body) Play("flshhit" + Random.Shared.Next(1, 3), new Vector3(body.WorldX, body.WorldY + 1f, body.WorldZ), -4f);
+        };
         combat.MobSwung += mob => AtMob(mob, MobSound(mob, "att"), -3f);
         combat.DamageReceived += (_, _) => AtPlayer("flshhit" + Random.Shared.Next(1, 3), -4f);
         combat.MobKilled += mob => AtMob(mob, MobSound(mob, "die"));

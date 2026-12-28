@@ -1,4 +1,5 @@
 using CampCheck.Game.Combat;
+using CampCheck.Game.Content;
 using CampCheck.UI;
 using Godot;
 using System.Text;
@@ -92,7 +93,7 @@ public partial class CombatFeedback : Node3D
     private readonly CanvasLayer _layer = new() { Layer = 8 };
     private readonly Dictionary<string,Texture2D> _textures = new();
     private readonly Task<SpellEffects> _catalog;
-    private readonly List<(Node2D Text, CombatMob? Target, NumberMotion Motion)> _numbers = new();
+    private readonly List<(Node2D Text, CombatMob? Target, SpawnedNpc? Pet, NumberMotion Motion)> _numbers = new();
     private int _bursts;
     private int _lane;
     private static Task<SpellEffects>? _shared;
@@ -117,13 +118,17 @@ public partial class CombatFeedback : Node3D
         _catalog = _shared;
         AddChild(_layer);
         game.Combat.CombatText += Float;
+        // Over the pet, not over its owner.
+        game.Combat.PetText += (pet, kind, amount) => { if (game.BodyOf(pet) is { } body) Float(null, kind, amount, body); };
         game.Combat.VisualEffect += Play;
         game.Character.PeriodicHealth += amount => Float(null,amount > 0 ? "HoT" : "DoT", amount);
     }
 
     private float Height(CombatMob? mob) => mob == null ? _world.Player!.VisualHeightMeters : _game.Actors.GetActorHeight(mob.DefId);
     private Vector3 Foot(CombatMob? mob) => mob == null ? _world.Player!.VisualPosition : new(mob.X,mob.Y,mob.Z);
-    public void Float(CombatMob? mob, string kind, int amount)
+    public void Float(CombatMob? mob, string kind, int amount) => Float(mob,kind,amount,null);
+
+    private void Float(CombatMob? mob, string kind, int amount, SpawnedNpc? pet)
     {
         if (_numbers.Count >= 32 || mob!=null && !_game.Combat.ShowsText(mob)) return;
         var color = kind switch
@@ -143,9 +148,15 @@ public partial class CombatFeedback : Node3D
         text.AddChild(label);
         _layer.AddChild(text);
         int side = (_lane++ % 3) switch { 0 => 0, 1 => 1, _ => -1 };
-        _numbers.Add((text,mob,new NumberMotion(side,label.GetMinimumSize().X,amount == 0 ? .5f : 1,(float)GD.RandRange(-12.0,12.0))));
-        NumberMotion.MakeRoom(_numbers.Where(n => n.Target == mob).Select(n => n.Motion).ToList());
+        _numbers.Add((text,mob,pet,new NumberMotion(side,label.GetMinimumSize().X,amount == 0 ? .5f : 1,(float)GD.RandRange(-12.0,12.0))));
+        NumberMotion.MakeRoom(_numbers.Where(n => n.Target == mob && n.Pet == pet).Select(n => n.Motion).ToList());
     }
+
+    private Vector3 Above(CombatMob? mob, SpawnedNpc? pet) => Vector3.Up*.43f + (pet != null
+        ? new Vector3(pet.WorldX,pet.WorldY+_game.Actors.GetActorHeight(pet.Id),pet.WorldZ) : Foot(mob) + Vector3.Up*Height(mob));
+
+    /// <summary>The latest number: what it says, and where it is in the world.</summary>
+    internal (string Text, Vector3 At)? LatestForTest => _numbers.Count == 0 ? null : (_numbers[^1].Text.GetChild<Label>(0).Text,Above(_numbers[^1].Target,_numbers[^1].Pet));
 
     public override void _Process(double delta)
     {
@@ -158,9 +169,9 @@ public partial class CombatFeedback : Node3D
             var motion = entry.Motion;
             motion.Step((float)delta);
             if (motion.Done) { entry.Text.QueueFree(); _numbers.RemoveAt(i); continue; }
-            var p = Foot(entry.Target) + Vector3.Up*(Height(entry.Target)+.43f);
+            var p = Above(entry.Target,entry.Pet);
             // Nothing is above one's own head in first person, so those numbers rise from the lower part of the screen.
-            bool own = entry.Target == null && _world.CameraRig.FirstPerson;
+            bool own = entry.Target == null && entry.Pet == null && _world.CameraRig.FirstPerson;
             entry.Text.Visible = own || !camera.IsPositionBehind(p);
             if (!entry.Text.Visible) continue;
             var at = own ? GetViewport().GetVisibleRect().Size * new Vector2(.5f,.68f) : camera.UnprojectPosition(p);

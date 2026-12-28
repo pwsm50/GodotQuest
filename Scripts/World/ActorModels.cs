@@ -75,6 +75,12 @@ internal sealed class ActorModels(string zone, NearMobTemplate fallback, string?
         { "hum", "huf", "bam", "baf", "erm", "erf", "elm", "elf", "him", "hif", "dam", "daf", "ham", "haf", "dwm", "dwf", "trm", "trf", "ogm", "ogf", "hom", "hof", "gnm", "gnf", "ikm", "ikf", "kem", "kef" };
 
     /// <summary>
+    /// A person in the shape of a wolf, an imp or a spectre shows nothing of what they wear and hold. Skeletons keep their weapons,
+    /// and have nothing that armor could go on.
+    /// </summary>
+    internal static bool HidesGear(string code) => code != "ske" && !Playable.Contains(code);
+
+    /// <summary>
     /// The same creature with another head. EverQuest keeps each head as a mesh of its own, and the extractor wrote
     /// them as &lt;code&gt;_00 for head 1, _01 for head 2 and so on.
     /// </summary>

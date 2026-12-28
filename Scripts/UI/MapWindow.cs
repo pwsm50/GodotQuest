@@ -1,4 +1,5 @@
 using CampCheck.Game.Tracking;
+using CampCheck.World;
 using Godot;
 using static CampCheck.UI.Folio;
 
@@ -27,6 +28,9 @@ internal sealed partial class MapWindow : Control
     private int _counted = -1;
     private ulong _told;
     private Tracker? _tracker;
+    private readonly Panel _menu;
+    private readonly Button _setWaypoint;
+    private WaypointPlace? _wanted;
 
     internal ZoneMapView View { get; }
     internal LineEdit Search => _search;
@@ -42,6 +46,10 @@ internal sealed partial class MapWindow : Control
     internal string CountText => _count.Text;
     internal Control Card => _win;
     internal event Action<string?>? Picked;
+    /// <summary>A place chosen for the waypoint, or null to clear it.</summary>
+    internal event Action<WaypointPlace?>? WaypointPicked;
+    internal event Action? NoGround;
+    internal Button WaypointButton => _setWaypoint;
 
     internal MapWindow(CanvasLayer layer, string zone, string city, Action close)
     {
@@ -60,6 +68,8 @@ internal sealed partial class MapWindow : Control
         View = At(_frame, new ZoneMapView(whole: true, 1.12f), 22, 22, 100, 100);
         _pad = At(_frame, new MapPad(View), 22, 22, 100, 100);
         _pad.Picked += id => Picked?.Invoke(id == _tracker?.FollowedId ? null : id);
+        _pad.PickedExit += exit => WaypointPicked?.Invoke(View.IsWaypoint(exit) ? null : View.PlaceOf(exit));
+        _pad.RightClicked += OpenMenu;
         _chrome = At(_frame, new Control { MouseFilter = MouseFilterEnum.Ignore }, 0, 0, 100, 100);
         var north = At(_chrome, new Panel { MouseFilter = MouseFilterEnum.Ignore }, 44, 44, 52, 68);
         north.AddThemeStyleboxOverride("panel", MapChrome.Pill("6d5a38", 14));
@@ -69,10 +79,20 @@ internal sealed partial class MapWindow : Control
         _center.AddThemeStyleboxOverride("normal", MapChrome.Pill("6d5a38", 14));
         _center.AddThemeColorOverride("font_color", new Color(Gold));
         _center.Visible = false;
-        VisibilityChanged += () => { if (!Visible) View.Recenter(); };
+        VisibilityChanged += () => { if (!Visible) { View.Recenter(); _menu!.Hide(); } };
         _zoom = MapChrome.ZoomBadge(_chrome, 0, 0, 168, 52, 1);
         _in = MapChrome.Button(_chrome, "+", 0, 0, 60, () => ZoomBy(1));
         _out = MapChrome.Button(_chrome, "−", 0, 0, 60, () => ZoomBy(-1));
+
+        _menu = Box(_frame, 0, 0, 236, 72, "101219f5", "6d5a38", 14);
+        _menu.MouseFilter = MouseFilterEnum.Stop;
+        _menu.Visible = false;
+        _setWaypoint = Btn(_menu, "Set Waypoint", 8, 8, 220, 56, () =>
+        {
+            _menu.Hide();
+            if (_wanted is { } place) WaypointPicked?.Invoke(place);
+            else NoGround?.Invoke();
+        }, size: 23);
 
         _side = Box(_win, 1784, Top, 570, Deep, "0a0c12", "241f19", 22);
         Txt(_side, "NEARBY", 27, 14, 180, 56, 28, "efca7c", true, space: 4);
@@ -111,7 +131,7 @@ internal sealed partial class MapWindow : Control
         Btn(_small, "×", SmallWide - 84, 24, 54, 54, close, size: 28);
         _folded = MapChrome.Chosen("folded");
 
-        _foot = Txt(_win, "", 54, High - 72, 1300, 62, 23, Muted);
+        _foot = Txt(_win, "", 54, High - 72, 1650, 62, 23, Muted);
         Txt(_win, "POSITION", Wide - 760, High - 72, 340, 62, 22, "d3ac5c", bold: true, align: Folio.Right, space: 3);
         _place = Txt(_win, "", Wide - 404, High - 72, 340, 62, 23, "b9b0a0", align: Folio.Right);
         SetZoom(1);
@@ -131,8 +151,20 @@ internal sealed partial class MapWindow : Control
         _smallWho.Text = $"{name}, level {level} {profession}";
     }
 
+    /// <summary>A right click takes the waypoint away, and anywhere else offers to set it there.</summary>
+    private void OpenMenu(Vector2 at)
+    {
+        _menu.Hide();
+        if (!View.HasMap) return;
+        if (View.OnWaypoint(at)) { WaypointPicked?.Invoke(null); return; }
+        _wanted = View.PointedExit is { } exit ? View.PlaceOf(exit) : View.PlaceAt(at);
+        _menu.Position = (_pad.Position + at + Vector2.One * 4).Clamp(Vector2.Zero, _frame.Size - _menu.Size);
+        _menu.Show();
+    }
+
     private void Fold(bool folded)
     {
+        _menu.Hide();
         _folded = folded;
         MapChrome.Choose("folded", folded);
         Fit(_range);
@@ -219,7 +251,7 @@ internal sealed partial class MapWindow : Control
         string reach = $"{range:0} m";
         string city = _city.Length > 0 ? $"  ·  {_city}" : "";
         _detail.Text = tracks ? $"{city}  ·  creatures within {reach} of you are shown" : city;
-        _foot.Text = "Drag to move the map    ·    Scroll or press + / − to zoom" + (tracks ? $"    ·    Click a creature to follow its trail    ·    Your tracking reaches {reach}" : _able ? "    ·    Tracking is off" : "");
+        _foot.Text = "Drag to move, scroll to zoom    ·    Right-click or click a zone's name for a waypoint" + (tracks ? "    ·    Click a creature to follow it" : _able ? "    ·    Tracking is off" : "");
         _counted = -1;
     }
 
@@ -259,6 +291,12 @@ internal sealed partial class MapWindow : Control
     // The hotbar has - and = too, so the keys belong to the map only while the pointer is on it.
     public override void _Input(InputEvent input)
     {
+        if (_menu.IsVisibleInTree() && input is InputEventMouseButton { Pressed: true } press && !_menu.GetGlobalRect().HasPoint(press.Position))
+        {
+            _menu.Hide();
+            // Like in any menu, a click beside it only closes it.
+            if (press.ButtonIndex == MouseButton.Left && GetViewport().GuiGetHoveredControl() == _pad) { GetViewport().SetInputAsHandled(); return; }
+        }
         if (!_win.IsVisibleInTree() || GetViewport().GuiGetFocusOwner() is LineEdit or TextEdit) return;
         int way = input switch
         {
@@ -277,7 +315,7 @@ internal sealed partial class MapWindow : Control
     }
 }
 
-/// <summary>Takes the pointer on the full map: a drag moves the map, a click takes the creature under it.</summary>
+/// <summary>Takes the pointer on the full map: a drag moves the map, a click takes the creature or the zone line under it.</summary>
 internal sealed partial class MapPad : Control
 {
     private const float DragFrom = 5;
@@ -285,6 +323,8 @@ internal sealed partial class MapPad : Control
     private Vector2 _pressed, _last;
     private bool _down, _dragging;
     internal event Action<string>? Picked;
+    internal event Action<ZoneMap.Exit>? PickedExit;
+    internal event Action<Vector2>? RightClicked;
 
     internal MapPad(ZoneMapView view)
     {
@@ -302,10 +342,20 @@ internal sealed partial class MapPad : Control
             else
             {
                 if (_down && !_dragging && _view.Pointed is { } c) Picked?.Invoke(c.Id);
+                else if (_down && !_dragging && _view.PointedExit is { } exit) PickedExit?.Invoke(exit);
                 (_down, _dragging) = (false, false);
                 _view.PointAt(button.Position);
             }
             Shape();
+            AcceptEvent();
+        }
+        if (input is InputEventMouseButton { ButtonIndex: MouseButton.Right } right)
+        {
+            if (right.Pressed && !_dragging)
+            {
+                _view.PointAt(right.Position);
+                RightClicked?.Invoke(right.Position);
+            }
             AcceptEvent();
         }
         if (input is not InputEventMouseMotion motion) return;
@@ -325,7 +375,7 @@ internal sealed partial class MapPad : Control
 
     private void Shape()
     {
-        var shape = _dragging ? CursorShape.Drag : _view.Pointed != null ? CursorShape.PointingHand : CursorShape.Arrow;
+        var shape = _dragging ? CursorShape.Drag : _view.Pointed != null || _view.PointedExit != null ? CursorShape.PointingHand : CursorShape.Arrow;
         if (MouseDefaultCursorShape is CursorShape.Drag or CursorShape.PointingHand or CursorShape.Arrow && MouseDefaultCursorShape != shape) MouseDefaultCursorShape = shape;
     }
 }

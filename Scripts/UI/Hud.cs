@@ -266,10 +266,25 @@ public partial class Hud : CanvasLayer
         _worldMap = new MapWindow(mapLayer, _meta.ZoneName, city, ToggleWorldMap);
         _worldMap.Picked += id => TrailPicked?.Invoke(id);
         _minimap.Picked += id => TrailPicked?.Invoke(id);
+        _worldMap.WaypointPicked += place => WaypointPicked?.Invoke(place);
+        _worldMap.NoGround += () => NoGround?.Invoke();
+        _minimap.WaypointCleared += () => WaypointPicked?.Invoke(null);
     }
 
     /// <summary>A creature picked on a map or in the list, or null to let go of it.</summary>
     internal event Action<string?>? TrailPicked;
+
+    /// <summary>A place chosen on the map, or null to clear the waypoint.</summary>
+    internal event Action<WaypointPlace?>? WaypointPicked;
+    /// <summary>A waypoint was wanted where the zone has no ground.</summary>
+    internal event Action? NoGround;
+
+    internal void SetWaypoint(Waypoint waypoint)
+    {
+        _compass?.SetWaypoint(waypoint);
+        _minimap.View.SetWaypoint(waypoint);
+        _worldMap.View.SetWaypoint(waypoint);
+    }
 
     /// <summary>Both maps show what this tracker finds.</summary>
     internal void SetTracker(Tracker tracker)

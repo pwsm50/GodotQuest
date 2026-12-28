@@ -1,5 +1,6 @@
 using CampCheck.Game;
 using CampCheck.Game.Content;
+using CampCheck.Game.Items;
 using CampCheck.Player;
 using CampCheck.World;
 using Godot;
@@ -33,6 +34,9 @@ internal static class LiftChecks
         public void Do(ushort to, Net.Deed deed, Action<BinaryWriter> body) { }
         public void Laid(int number, int item, Vector3 at) { }
         public void Lifted(int number) { }
+        public void Dropped(int number, DroppedThing thing) { }
+        public void Undropped(int number) { }
+        public void HandDropped(ushort to, InventoryItem what) { }
         public void UseDoor(int id, bool open) => book.Force(id, open);
         public (float Height, bool Moves)? LiftAt(int id) => book.LiftAt(id);
     }
