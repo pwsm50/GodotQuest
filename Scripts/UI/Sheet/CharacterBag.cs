@@ -94,7 +94,6 @@ public partial class CharacterSheetUI
         _money.TooltipText="Copper  ·  Silver  ·  Gold  ·  Platinum";
         Rule(p,964,988,788);
         _delete=Btn(p,"Delete",1632,998,112,56,DeleteCarried,size:21);
-        _delete.TooltipText="Pick up an item and click here, or drag it here, to get rid of it for good.\nThis also works for No Drop items.";
         ItemDrag.Source(_delete,()=>null,item=>ThrownAway?.Invoke(item,Input.IsKeyPressed(Key.Shift) ? 1 : 0));
         _waiting=Txt(p,"",964,994,640,58,20,Muted);
         for(int i=0;i<_cells.Length;i++)
@@ -125,7 +124,7 @@ public partial class CharacterSheetUI
         };
         HoverCard.Attach(button,()=>{
             bool opens=cell.Stack is {Slots.Length:>0};
-            var cards=Describe(cell,opens ? "open" : "inspect");
+            var cards=Describe(cell);
             if(cards.Length>0) cards[0].Sight=cards[0].Sight! with {Mine=true,NeedsShift=opens};
             return cards;
         });
@@ -136,7 +135,7 @@ public partial class CharacterSheetUI
         return cell;
     }
 
-    private Card[] Describe(ItemCell cell,string click="inspect")=>!IsCarrying && cell.Stack is {} stack && ItemDatabase.Get(stack.Id) is {} item ? ItemCards.For(_character,item,stack,click:click) : [];
+    private Card[] Describe(ItemCell cell)=>!IsCarrying && cell.Stack is {} stack && ItemDatabase.Get(stack.Id) is {} item ? ItemCards.For(_character,item,stack) : [];
 
     /// <summary>A slot that only shows something, with the same description as the player's own.</summary>
     internal ItemCell MakeView(Control parent,int x,int y,int height,Func<InventoryItem> bag,int i,EquipSlot? place=null)
@@ -456,7 +455,6 @@ public partial class CharacterSheetUI
     private void DeleteCarried()
     {
         if(_carried is {} held) ThrownAway?.Invoke(held,_carriedCount);
-        else Notice?.Invoke("Pick up the item that you want to delete, then click here.");
     }
 
     public override void _Notification(int what)

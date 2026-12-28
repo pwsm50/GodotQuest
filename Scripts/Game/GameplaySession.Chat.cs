@@ -34,7 +34,7 @@ public partial class GameplaySession
         _chatId=id;
         Macros.Load(Path.Combine(_logs.Root,"macros",id+".json"));
         Chat.LoadLayout(Path.Combine(_logs.Root,"layout",id+".json"));
-        Say(ChatKind.System,$"{Character.Name} entered {_world.Meta.ZoneName}. /help explains the game. {(Online==null ? "Social chat is local." : "You are on "+Online.Server.Name+".")}");
+        Say(ChatKind.System,$"{Character.Name} entered {_world.Meta.ZoneName}. {(Online==null ? "Social chat is local." : "You are on "+Online.Server.Name+".")}");
     }
 
     private void Say(ChatKind kind, string text)

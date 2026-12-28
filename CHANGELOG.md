@@ -42,6 +42,7 @@
 ## Unreleased — Fewer hints
 
 - Character select no longer explains dragging and scrolling under Enter World.
+- 34 texts that explain how to click, drag or press something are gone from windows, menus, tooltips and chat. The help window (F11) still has the keys and commands.
 
 ## Unreleased — Readable character list
 

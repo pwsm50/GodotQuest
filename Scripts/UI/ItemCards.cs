@@ -17,11 +17,10 @@ internal static class ItemCards
     /// <summary>The item, and beside it one card for each worn piece that it would replace.</summary>
     /// <param name="stack">What lies there, for its number, charges and contents. Null for the kind of item alone.</param>
     /// <param name="compare">False for gear that the player is wearing.</param>
-    /// <param name="click">What a right-click does there.</param>
     /// <param name="notes">Lines of the window that shows it, such as a price.</param>
-    internal static Card[] For(CharacterState who, ItemDef item, InventoryItem? stack = null, bool compare = true, string key = "", string click = "inspect", params string?[] notes)
+    internal static Card[] For(CharacterState who, ItemDef item, InventoryItem? stack = null, bool compare = true, string key = "", params string?[] notes)
     {
-        var main = Describe(who, item, stack, key, click);
+        var main = Describe(who, item, stack, key);
         main.Sight = new(who, item, stack, notes);
         foreach (string? note in notes) main.Text(note, Folio.Gold);
         return compare ? [main, .. Rivals(who, item).Select(r => Compare(who, item, r))] : [main];
@@ -31,7 +30,7 @@ internal static class ItemCards
     internal static Card[] InWindow(ItemSight sight, InventoryItem? stack, bool compare, int room)
     {
         var rivals = compare ? Rivals(sight.Who, sight.Item).ToList() : [];
-        var main = Describe(sight.Who, sight.Item, stack, "", "", rivals.Count == 0 ? room : 0);
+        var main = Describe(sight.Who, sight.Item, stack, "", rivals.Count == 0 ? room : 0);
         foreach (string? note in sight.Notes) main.Text(note, Folio.Gold);
         return [main, .. rivals.Select((r, i) => Compare(sight.Who, sight.Item, r, i == rivals.Count - 1 ? room : 0))];
     }
@@ -45,7 +44,7 @@ internal static class ItemCards
 
     // ------------------------------------------------------------------------------------------------ the item
 
-    private static Card Describe(CharacterState who, ItemDef item, InventoryItem? stack, string key, string click, int room = 0)
+    private static Card Describe(CharacterState who, ItemDef item, InventoryItem? stack, string key, int room = 0)
     {
         var (icon, tone) = CharacterSheetUI.ItemSymbol(item);
         string about = item.Kind == ItemKind.Other ? item.ItemType : $"{Places(item)}  ·  {Sort(item)}";
@@ -85,7 +84,7 @@ internal static class ItemCards
         if (item.RecommendedLevel > 1) card.Text($"Full strength from level {item.RecommendedLevel}" + (who.Level < item.RecommendedLevel ? $", {100 * who.Level / item.RecommendedLevel}% for you now" : ""), who.Level < item.RecommendedLevel ? Card.Bad : Card.Note);
 
         int weight = stack != null ? Load.Of(stack) : item.Weight;
-        card.Line().Foot($"Weight {CharacterSheetUI.Pounds(weight)}{(click == "" ? "" : $"  ·  Right-click to {click}")}", Currency.Format(item.ValueCopper));
+        card.Line().Foot($"Weight {CharacterSheetUI.Pounds(weight)}", Currency.Format(item.ValueCopper));
         return card;
     }
 

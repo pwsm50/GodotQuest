@@ -110,7 +110,6 @@ public partial class CharacterSheetUI : CanvasLayer
         _doll = new CharacterDollView { CustomMinimumSize = Vector2.Zero };
         _doll.SetAutoRotate(false);
         At(p, _doll, 180, 186, 580, 1002);
-        _doll.TooltipText = "Drag to rotate   ·   Scroll to zoom";
         // Both columns end level with the panel of numbers beside them.
         for (int i = 0; i < LeftSlots.Length; i++)
             AddSlot(LeftSlots[i], 58, 48 + i * 1190 / (LeftSlots.Length - 1));

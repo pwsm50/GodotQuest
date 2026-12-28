@@ -30,8 +30,7 @@ internal sealed partial class ExpansionsPage : Control
         Corners(box, W, H);
         Txt(box, "World Settings", 60, 36, 900, 72, 48, Gold, true);
         Rule(box, 60, 116, W - 120);
-        Txt(box, server == null ? "Check an expansion to open it in this world. Each one needs those above it."
-            : $"The host of {server} decides these settings.", 60, 132, W - 120, 40, 22, "d8d0c0");
+        if (server != null) Txt(box, $"The host of {server} decides these settings.", 60, 132, W - 120, 40, 22, "d8d0c0");
         for (int i = 0; i < Expansions.Names.Length; i++)
         {
             int expansion = i;
@@ -45,7 +44,7 @@ internal sealed partial class ExpansionsPage : Control
             Txt(tick, "✓", 0, 0, 38, 36, 27, Gold, bold: true, align: Center).Name = "Tick";
             _boxes.Add(row);
         }
-        Txt(box, "Health and mana recovery" + (server == null ? ". Click to change." : ""), 60, 658, W - 120, 36, 22, "d8d0c0");
+        Txt(box, "Health and mana recovery", 60, 658, W - 120, 36, 22, "d8d0c0");
         for (int i = 0; i < RecoveryRates.Names.Length; i++)
         {
             int which = i;

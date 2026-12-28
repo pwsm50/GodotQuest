@@ -57,8 +57,7 @@ internal static class ItemWindowChecks
         await Frames();
         Check(windows.All.Count == 1 && HoverCard.CardsForTest(game).Count == 0, "a right-click opens the item's window and takes the description away");
         var ring = windows.All[0];
-        string Bare(string text) => text.Replace("  ·  Right-click to inspect", "");
-        Check(tip.Count == 3 && ring.CardsForTest.Select(c => c.TextForTest).SequenceEqual(tip.Select(Bare)), "it says all that the description does, beside both worn rings");
+        Check(tip.Count == 3 && ring.CardsForTest.Select(c => c.TextForTest).SequenceEqual(tip), "it says all that the description does, beside both worn rings");
         Check(!ring.UseForTest.Visible && ring.CompareForTest.Visible, "a ring without a spell has nothing to use");
         Click(sheet.CellForTest(1), MouseButton.Right);
         Click(sheet.CellForTest(2), MouseButton.Right);

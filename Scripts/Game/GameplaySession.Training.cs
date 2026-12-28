@@ -13,7 +13,6 @@ public partial class GameplaySession
 {
     internal SkillsWindow Skills { get; private set; } = null!;
     private SpawnedNpc? _teacher;
-    private bool _isNew;
 
     private void WireTraining()
     {

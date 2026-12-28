@@ -61,8 +61,7 @@ internal sealed partial class BazaarWindow : CanvasLayer
         (_sheet, _actor, _purse) = (sheet, actor, purse);
         Layer = 24;
         _root = Root(this, "BazaarWindow");
-        var p = Window(_root, 1420, 1100, "BAZAAR", "What players sell to each other", "star", Close, out _badge, out _,
-            "Right-click a trader to see their goods   ·   /bazaar   ·   /trader");
+        var p = Window(_root, 1420, 1100, "BAZAAR", "What players sell to each other", "star", Close, out _badge, out _);
         _buyTab = Btn(p, "Buy", 48, 180, 200, 58, () => Open(false));
         _sellTab = Btn(p, "My stall", 258, 180, 200, 58, () => Open(true));
 

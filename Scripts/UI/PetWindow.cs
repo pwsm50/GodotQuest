@@ -53,7 +53,7 @@ internal partial class PetWindow : Panel
         {
             var (order, title, tip, symbol, tone) = Orders[i];
             var button = Btn(this, title, 14 + i % 4 * 108, 68 + i / 4 * 41, 104, 36, () => Ordered?.Invoke(order), size: 17);
-            button.TooltipText = tip + "\nDrag it to a hotbar to use it from there.";
+            button.TooltipText = tip;
             button.SetDragForwarding(Callable.From<Vector2, Variant>(_ =>
             {
                 var preview = new Control { MouseFilter = MouseFilterEnum.Ignore };

@@ -24,7 +24,6 @@ public partial class EscapeMenuUI
             Player.PlayerController.MinTurnRadius, Player.PlayerController.MaxTurnRadius, 1,
             v => Player.PlayerController.TurnRadiusText((int)v),
             v => { _settings.TurnRadius = (int)v; CommitSettings(); }, out _);
-        tab.AddChild(UiKit.Label("The circle you run while holding a turn key. Low turns fast, high turns slowly. The mouse is not affected. /turnradius 20 in chat or a macro does the same.", 17, UiKit.Muted, false));
         var top = new HBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         top.AddChild(UiKit.Label("Click a key, then press the new one. Right-click removes it. Ctrl, Alt and Shift combinations and extra mouse buttons work too.", 18, UiKit.Muted, false));
         top.AddChild(UiKit.Spacer());

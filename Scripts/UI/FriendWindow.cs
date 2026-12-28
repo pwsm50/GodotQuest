@@ -30,7 +30,7 @@ internal sealed partial class FriendWindow : CanvasLayer
         _lists = lists;
         Layer = 24;
         var root = Root(this, "FriendWindow");
-        var p = Window(root, Wide, High, "FRIENDS", "Who is online", "person", Close, out _badge, out _, $"{KeyBindings.Name(GameAction.Friends)}   ·   Friends");
+        var p = Window(root, Wide, High, "FRIENDS", "Who is online", "person", Close, out _badge, out _);
         _friends = Btn(p, "Friends", 48, 184, 200, 58, () => Open(), size: 23);
         _ignored = Btn(p, "Ignored", 258, 184, 200, 58, () => Open(true), size: 23);
         _name = At(p, new LineEdit { MaxLength = 30, PlaceholderText = "Name of a player" }, 600, 184, 370, 58);

@@ -38,7 +38,7 @@ internal sealed partial class SkillsWindow : CanvasLayer
         Name = "SkillsWindow";
         Layer = 24;
         var root = Root(this, "SkillsWindow");
-        var win = Window(root, Wide, High, "SKILLS", "", "star", Close, out _badge, out _sub, "Skills get better with use", "");
+        var win = Window(root, Wide, High, "SKILLS", "", "star", Close, out _badge, out _sub);
         _skills = Btn(win, "Skills", 48, 180, 200, 54, () => Turn(false), size: 22);
         _languages = Btn(win, "Languages", 258, 180, 200, 54, () => Turn(true), size: 22);
         _note = Txt(win, "", 480, 180, Wide - 530, 54, 21, Muted, align: Right);
@@ -58,7 +58,7 @@ internal sealed partial class SkillsWindow : CanvasLayer
     private void Open(double? markup, string teacher)
     {
         _markup = markup;
-        _sub.Text = markup == null ? "Guild masters of your class teach you more" : teacher;
+        _sub.Text = teacher;
         _rows = "";
         Show();
         Display();
@@ -92,7 +92,7 @@ internal sealed partial class SkillsWindow : CanvasLayer
         Mark(_skills, !_showsLanguages);
         Mark(_languages, _showsLanguages);
         _badge.Text = $"{_who.PracticePoints} practice point{(_who.PracticePoints == 1 ? "" : "s")}";
-        _note.Text = _markup == null ? "Five practice points come with every new level" : "One point a lesson, plus coins above 10";
+        _note.Text = _markup == null ? "" : "One point a lesson, plus coins above 10";
         // Rows are only made anew when others are shown, so that a click never loses its button.
         string rows = $"{_showsLanguages} {_who.Level} {_markup}";
         if (rows != _rows) Fill(rows);

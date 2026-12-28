@@ -49,7 +49,7 @@ internal sealed partial class GuildWindow : CanvasLayer
     {
         Layer = 24;
         var root = Root(this, "GuildWindow");
-        var p = Window(root, Wide, High, "GUILD", "", "flag", Close, out _badge, out _name, $"{KeyBindings.Name(GameAction.Guild)}   ·   Guild");
+        var p = Window(root, Wide, High, "GUILD", "", "flag", Close, out _badge, out _name);
         _guild = At(p, new Control { MouseFilter = Control.MouseFilterEnum.Ignore }, 0, 0, Wide, High);
         Box(_guild, 48, 180, 1664, 78, "0c0e14", "302a22", 14);
         Txt(_guild, "Message of the day", 72, 180, 236, 78, 21, Muted);

@@ -33,8 +33,7 @@ internal sealed partial class AlternateWindow : CanvasLayer
         (_actor, _debug) = (actor, debug);
         Layer = 24;
         var root = Root(this, "AlternateWindow");
-        var p = Window(root, 1420, 1060, "ADVANCEMENT", "Alternate advancement, from level 51", "book", Close, out _badge, out _,
-            $"{KeyBindings.Name(GameAction.Advancement)}   ·   Alternate advancement       Abilities to use are in the ability book");
+        var p = Window(root, 1420, 1060, "ADVANCEMENT", "Alternate advancement, from level 51", "book", Close, out _badge, out _);
         Txt(p, "Experience for points", 54, 180, 300, 52, 23, Muted);
         Btn(p, "−", 354, 180, 56, 52, () => Share(-1), size: 28);
         _share = Txt(p, "", 414, 180, 100, 52, 25, Gold, align: Center, bold: true);

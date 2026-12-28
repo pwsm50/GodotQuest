@@ -34,7 +34,6 @@ public partial class SpellVendorUI : CanvasLayer
     private Label _titleLabel = null!;
     private Label _subtitleLabel = null!;
     private Label _feedbackLabel = null!;
-    private Label _hintLabel = null!;
     private ScrollContainer _scroll = null!;
     private VBoxContainer _listBox = null!;
     private VBoxContainer _emptyBox = null!;
@@ -184,9 +183,6 @@ public partial class SpellVendorUI : CanvasLayer
         _feedbackLabel = UiKit.Label("", 17, UiKit.Gold, false);
         _feedbackLabel.HorizontalAlignment = HorizontalAlignment.Left;
         column.AddChild(_feedbackLabel);
-
-        _hintLabel = UiKit.Label("", 14, UiKit.Muted, false);
-        column.AddChild(_hintLabel);
     }
 
     public static string FormatCoins(int copper) => CampCheck.Game.Items.Currency.Format(copper);
@@ -299,8 +295,6 @@ public partial class SpellVendorUI : CanvasLayer
 
         _titleLabel.Text = _guild ? $"{_merchantName}  -  {DisplayClass(_className)} Scrolls" : _merchantName;
         _subtitleLabel.Text = $"{_character.Name}, Level {_character.Level} {DisplayClass(_character.Class.ToString())}  |  You have {FormatCoins(_engine.CoinsCopper)}";
-        _hintLabel.Text = _selling ? "Merchants pay less than an item is worth. Charisma and their regard for you raise the price." : _guild || _stock.Any(o => o.IsScroll)
-            ? "Right-click a scroll in your bags and press Scribe to learn its spell." : "Charisma lowers prices.";
         _feedbackLabel.Text = _feedback;
 
         foreach (Node child in _listBox.GetChildren())
@@ -589,7 +583,7 @@ public partial class SpellVendorUI : CanvasLayer
 
         LastPurchasePriceCopper = price;
         _totalSpentCopper += price;
-        _feedback = $"You purchased the scroll of {ability.Name} for {FormatCoins(price)}. Right-click it in your bags and press Scribe.";
+        _feedback = $"You purchased the scroll of {ability.Name} for {FormatCoins(price)}.";
         Refresh();
         Message?.Invoke(_feedback);
         ScrollPurchased?.Invoke(ability.Id);

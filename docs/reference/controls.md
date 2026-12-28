@@ -14,7 +14,7 @@ For new code:
 
 - Never test for a key. Add an action to `GameAction` and a line to `KeyBindings.All`, and it appears in the menu by itself.
 - `KeyBindings.Held(action)` is for what is held down, such as walking. `KeyBindings.Pressed(event)` gives the action of a key press. `GameplaySession.Do` runs most of them.
-- `KeyBindings.Name(action)` is the key for a text such as "Press J to open your journal".
+- `KeyBindings.Name(action)` is the key for a text that names a key.
 - An entry marked `Alone` does not react while Ctrl or Alt is down. The others do, because Ctrl and Shift are held to strafe and walk.
 - Do not rename an action. Its name is in the saved settings.
 
@@ -45,7 +45,7 @@ Escape, Settings. All of it is saved in `settings.cfg` for all characters of the
 
 ## Help window
 
-F11, `/help` or Escape, Help: first steps, all keys as they are now, and all chat commands. The keys come from `KeyBindings.All` and the commands from `ChatSuggestions.cs`, so a new command needs only its name and a hint there. A new character is told about it on entering the world. Code: `Scripts/UI/HelpWindow.cs`.
+F11, `/help` or Escape, Help: first steps, all keys as they are now, and all chat commands. The keys come from `KeyBindings.All` and the commands from `ChatSuggestions.cs`, so a new command needs only its name and a hint there. Code: `Scripts/UI/HelpWindow.cs`.
 
 ## Cooldowns on the hotbar
 
