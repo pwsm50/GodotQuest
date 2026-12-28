@@ -1,5 +1,9 @@
 # EverQuest changelog
 
+## Unreleased — Dropped bags lie at your feet on a server
+
+- Whoever dropped a bag on a server right after a teleport could find it lying where they had been before, out of everybody's reach. The server now learns where you stand before it hears of the bag.
+
 ## Unreleased — No more frozen others after a stall
 
 - When a player's game stood still for a moment on a server, for example while a zone loaded, the server took the connection for a slow one. For a while it then sent that player no movement of creatures or other players. It no longer does.

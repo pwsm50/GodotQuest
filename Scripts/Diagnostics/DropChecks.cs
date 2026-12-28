@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using CampCheck.Game;
 using CampCheck.Game.Characters;
 using CampCheck.Game.Items;
@@ -270,8 +271,14 @@ internal static class DropChecks
         game.Sheet.Open();
         game.Sheet.UpdateBag();
         game.Sheet.CellForTest(0).EmitSignal(BaseButton.SignalName.Pressed);
+        // Back from far away in this very moment. The bag lies where the player is now, not where the server saw them last.
+        world.Player.TeleportTo(spot + new Vector3(40, .1f, 0));
+        var gone = Stopwatch.StartNew();
+        await Until(() => gone.Elapsed.TotalSeconds > .5, "the way there", 5);
+        world.Player.TeleportTo(spot);
         Check(game.Sheet.IsCarrying && game.Sheet.DropOnGround() && pack.Root.Slots[0] == null, "the first player drops a bag");
         await Until(() => lies.Count == 1 && game.Dropped.Count == 1, "both to see it", 5);
+        Check(game.Dropped.Values.Single().At.DistanceTo(spot) < 5, $"it lies at the feet of who dropped it ({game.Dropped.Values.Single().At.DistanceTo(spot):0.0} m)");
         Check(!lies.ContainsKey(-1) && game.Dropped.Values.Single().What is { Id: "", Slots.Length: 0 } && !game.GroundWordsForTest(game.DroppedThingForTest(lies.Keys.Single())).Any(), "both are told where a bag lies, and nothing else");
 
         // Both reach for it at the same moment.

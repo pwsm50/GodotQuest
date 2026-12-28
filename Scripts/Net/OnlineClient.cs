@@ -580,7 +580,7 @@ internal sealed partial class OnlineClient : Node
     internal void Leave() => Send(Msg.Leave);
     /// <summary>For what is soon out of date. It may get lost.</summary>
     internal void Mention(Msg kind, Action<BinaryWriter> body) => Send(kind, body, steady: false);
-    internal void Move(PlayerMove move) => Send(Msg.Move, move.Write, steady: false);
+    internal void Move(PlayerMove move, bool steady = false) => Send(Msg.Move, move.Write, steady);
     internal void Look(PlayerLook look) => Send(Msg.Appeared, look.Write);
     internal void Gesture(byte state) => Send(Msg.Gesture, w => w.Write(state));
     internal void Who() => Send(Msg.Who);
