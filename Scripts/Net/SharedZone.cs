@@ -355,7 +355,7 @@ internal sealed class SharedZone : IZoneEar
         else if (_game.FreeCorpses.Remove(wanted, out var what))
         {
             Send(id, Msg.Granted, FreeBody(what).Write);
-            var shown = new SharedBody { What = new Remains { Id = what.Id, Name = what.Name, Model = what.Model, Height = what.Height, X = what.X, Y = what.Y, Z = what.Z, Yaw = what.Yaw } };
+            var shown = new SharedBody { What = what.Bare() };
             _bodies[wanted] = (id, shown);
             All(Msg.Bodies, w => WriteBodies(w, [shown]), but: id);
         }

@@ -1,5 +1,10 @@
 # EverQuest changelog
 
+## Unreleased — The dead keep their armor and color
+
+- Creatures no longer change their look when they die. People lost their armor, and black and polar bears turned brown. Every armor, color and head of all zones now stays, also for other players on a server.
+- Corpses from older saves take the look of a creature with the same name in the zone. Where there is none, they stay plain.
+
 ## Unreleased — No freeze at a kill
 
 - A kill no longer stops the game when a lot of loot is unclaimed. The loot window built a row for every waiting item, twice at each kill: 1.3 seconds with 276 corpses. It now builds only the rows in view, which leaves about 4 ms.

@@ -37,14 +37,12 @@ public partial class GameplaySession
         if (HasCreatures && IsShared) Online?.Tell(Msg.BodyGone, w => w.Write(id));
     }
 
-    private static Remains Bare(Remains c) => new() { Id = c.Id, Name = c.Name, Model = c.Model, Height = c.Height, X = c.X, Y = c.Y, Z = c.Z, Yaw = c.Yaw, Held = c.Held };
-
     /// <summary>Tells the others about kills with something left on them.</summary>
     private void NoteBodies()
     {
         if (!HasCreatures || !IsShared) return;
         foreach (var corpse in Loot.Pending)
-            if (_lyingSince.TryAdd(corpse, Clock / 1000.0)) TellBody(new SharedBody { What = Bare(corpse), Source = corpse.Source });
+            if (_lyingSince.TryAdd(corpse, Clock / 1000.0)) TellBody(new SharedBody { What = corpse.Bare(), Source = corpse.Source });
     }
 
     /// <summary>The player has just come, or the server has just begun to run this zone.</summary>
