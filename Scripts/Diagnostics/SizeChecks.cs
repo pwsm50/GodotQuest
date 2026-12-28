@@ -114,8 +114,63 @@ internal static class SizeChecks
         await frames();
         drag(sheet.EquipmentButton(EquipSlot.MainHand), sheet.CellForTest(0));
         check(who.GetEquippedItem(EquipSlot.MainHand) == null && small.Slots[1]?.Id == knife.Id, "and worn gear");
+        // Only empty bags go into bags, and there they stay closed.
         drag(sheet.CellForTest(0), sheet.CellForTest(1));
-        check(root.Slots[0] == null && big.Slots[0] == small && small.Slots[0]?.Count == 6, "a pouch goes into a backpack with everything in it");
+        check(!big.Contents().Any() && root.Slots.Contains(small) && small.Slots[0]?.Count == 6, "a filled pouch does not go into a backpack");
+        Fill(small, big);
+        while (sheet.BagWindows.Count > 0) sheet.ToggleBag(sheet.BagWindows[0].Container);
+        sheet.ToggleBag(big);
+        await frames();
+        drag(sheet.CellForTest(0), sheet.BagWindows[0].CellForTest(1));
+        check(root.Slots[0] == small && big.Slots[1] == null, "nor into one of its slots");
+        sheet.PutBack();
+        var held = small.Slots;
+        small.Slots = new InventoryItem?[held.Length];
+        drag(sheet.CellForTest(0), sheet.CellForTest(1));
+        check(root.Slots[0] == null && big.Slots[0] == small, "an empty one does");
+        root.Slots[0] = Of(bone, 5);
+        sheet.UpdateBag();
+        await frames();
+        click(sheet.BagWindows[0].CellForTest(0), MouseButton.Right);
+        sheet.ToggleBag(small);
+        check(sheet.BagWindows.Count == 1, "in there it cannot be opened");
+        check(bags.StoreAt(small, 0, bone.Id) == 1 && !bags.Move(root, 0, small, 0) && !bags.Split(root, 0, small, 0, 2) && !small.Contents().Any(), "nor filled");
+        root.Slots[0] = null;
+        for (int i = 1; i < big.Slots.Length; i++) big.Slots[i] = Of(bone, most);
+        for (int i = 2; i < root.Slots.Length; i++) root.Slots[i] = Of(sword);
+        root.Slots[0] = Of(sword);
+        check(!bags.HasRoom(bone.Id) && bags.Store(bone.Id) == 1 && !small.Contents().Any(), "what comes in does not go there by itself either");
+
+        // A character from before that rule: everything is still there and comes out with the bag.
+        small.Slots = held;
+        root.Slots[0] = null;
+        var before = System.Text.Json.JsonSerializer.Deserialize<Inventory>(System.Text.Json.JsonSerializer.Serialize(bags))!;
+        before.Recover();
+        check(before.AllIds().Order().SequenceEqual(bags.AllIds().Order()) && before.Root.Slots[1]!.Slots[0]!.Slots[0]?.Count == 6, "a filled bag in a bag from an older save keeps its things");
+        check(!bags.HasRoom(new List<InventoryItem> { small, small }) && bags.HasRoom(new List<InventoryItem> { small }), "a filled bag needs a place of the inventory itself");
+        bags.OpenOffer(8);
+        check(!bags.Move(root, 1, bags.Offer!, 0), "a bag with a filled one in it cannot be traded");
+        bags.CloseOffer();
+        sheet.UpdateBag();
+        await frames();
+        drag(sheet.BagWindows[0].CellForTest(0), sheet.CellForTest(0));
+        check(root.Slots[0] == small && big.Slots[0] == null && small.Slots[0]?.Count == 6, "it can be taken out");
+
+        // All at once.
+        Fill(small, big, Of(pouch), Of(sword));
+        big.Slots[0] = Of(pouch);
+        while (sheet.BagWindows.Count > 0) sheet.ToggleBag(sheet.BagWindows[0].Container);
+        foreach (var bag in new[] { small, big, root.Slots[2]! }) bag.Window = null;
+        sheet.ToggleBag(big);
+        sheet.ToggleAllBags();
+        await frames();
+        check(sheet.BagWindows.Count == 3 && !sheet.BagWindows.Any(w => w.Container == big.Slots[0]), "all bags open at once, also with one open already");
+        check(!sheet.BagWindows.SelectMany(a => sheet.BagWindows.Where(b => b != a && a.Area.Intersects(b.Area))).Any(), "beside each other");
+        await capture("bags_all");
+        sheet.ToggleAllBags();
+        check(sheet.BagWindows.Count == 0, "and close at once");
+        Fill(small, big);
+        sheet.ToggleBag(small);
         click(sheet.CellForTest(1), MouseButton.Left);
         click(sheet.CellForTest(1), MouseButton.Left);
         check(root.Slots[1] == big && !sheet.IsCarrying, "a backpack put down where it was stays there");

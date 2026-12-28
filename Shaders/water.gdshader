@@ -36,7 +36,7 @@ float scene_distance(vec2 uv, mat4 inv_projection) {
 vec4 beyond(vec2 border, float away, mat4 inv_projection) {
 	float solid = 0.0;
 	for (int i = -2; i <= 2; i++) {
-		vec2 uv = clamp(border + vec2(float(i)) * vec2(0.012, 0.02) * (abs(border - 0.5).x > 0.499 ? vec2(0.0, 1.0) : vec2(1.0, 0.0)), vec2(0.001), vec2(0.999));
+		vec2 uv = clamp(border + vec2(float(i)) * vec2(0.03, 0.05) * (abs(border - 0.5).x > 0.499 ? vec2(0.0, 1.0) : vec2(1.0, 0.0)), vec2(0.001), vec2(0.999));
 		// Only what stands farther than the ray has come. Anything nearer lies in front of it.
 		solid += textureLod(depth_tex, uv, 0.0).r > 0.0 && scene_distance(uv, inv_projection) > away * 0.7 ? 0.2 : 0.0;
 	}

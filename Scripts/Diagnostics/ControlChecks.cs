@@ -1,4 +1,5 @@
 using CampCheck.Game;
+using CampCheck.Game.Items;
 using CampCheck.UI;
 using Godot;
 
@@ -45,6 +46,15 @@ internal static class ControlChecks
         await Send(Key.Shift, false);
         Check(game.Journal.IsOpen, "J opens it while Shift is held to walk");
         await Tap(Key.J);
+        var pack = game.Character.Inventory;
+        var whole = pack.Root;
+        pack.Root = new() { Slots = [Inventory.Create("field_pouch"), Inventory.Create("field_pouch"), null] };
+        await Tap(Key.B);
+        Check(game.Sheet.BagWindows.Count == 2, "B opens all bags");
+        await Tap(Key.B);
+        Check(game.Sheet.BagWindows.Count == 0, "and closes them");
+        pack.Root = whole;
+        game.Sheet.UpdateBag();
         await Tap(Key.G);
         Check(game.GuildPanel.Visible, "G opens the guild window");
         await Tap(Key.Escape);

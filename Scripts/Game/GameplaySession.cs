@@ -828,6 +828,7 @@ public partial class GameplaySession : Node
             case GameAction.DebugWindow when Escape.DebugEnabled && !Escape.Visible && DebugTools != null: DebugTools.Visible = !DebugTools.Visible; return true;
             case GameAction.WorldMap: _world.Hud.ToggleWorldMap(); return true;
             case GameAction.CharacterSheet: Sheet.Toggle(); return true;
+            case GameAction.Bags: Sheet.ToggleAllBags(); return true;
             case GameAction.SpellBook: SpellBook.Toggle(); return true;
             case GameAction.Journal: Journal.Toggle(); return true;
             case GameAction.Advancement: Alternate.Toggle(); return true;

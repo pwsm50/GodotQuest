@@ -9,7 +9,7 @@ public enum GameAction
     NextTarget, TargetSelf, Attack, Talk, UseDoor,
     Slot1, Slot2, Slot3, Slot4, Slot5, Slot6, Slot7, Slot8, Slot9, Slot10, Slot11, Slot12, PreviousHotbar, NextHotbar,
     CharacterSheet, SpellBook, Journal, WorldMap, Crafting, EditInterface, DebugWindow, Chat, ChatCommand, Advancement, Guild, Autorun, Friends, PetInventory,
-    TargetGroup1, TargetGroup2, TargetGroup3, TargetGroup4, TargetGroup5, NearestPlayer, NearestVillager, LastTarget, Help, Macros,
+    TargetGroup1, TargetGroup2, TargetGroup3, TargetGroup4, TargetGroup5, NearestPlayer, NearestVillager, LastTarget, Help, Macros, Bags,
 }
 
 /// <summary>One key or extra mouse button, with the modifiers that have to be held.</summary>
@@ -123,6 +123,7 @@ public static class KeyBindings
         new(GameAction.PreviousHotbar, "Hotbars", "Use the previous hotbar", K(Key.Pageup), Alone: true),
         new(GameAction.NextHotbar, "Hotbars", "Use the next hotbar", K(Key.Pagedown), Alone: true),
         new(GameAction.CharacterSheet, "Windows", "Character sheet", K(Key.E)),
+        new(GameAction.Bags, "Windows", "Open or close every bag in your inventory", K(Key.B)),
         new(GameAction.SpellBook, "Windows", "Spell book", K(Key.V)),
         new(GameAction.Journal, "Windows", "Quest journal", K(Key.J)),
         new(GameAction.Advancement, "Windows", "Alternate advancement", K(Key.N)),
