@@ -62,7 +62,7 @@ public partial class GameplaySession
     /// <summary>A click in the world that hit no creature. False when it hit no door either.</summary>
     private bool ClickDoor(Vector2 screen)
     {
-        if (Doors?.Pick(_world.CameraRig.Camera, screen) is not { } hit || !hit.Door.Def.Usable) return false;
+        if (Doors?.Pick(_world.CameraRig.Camera, screen) is not { } hit || !hit.Door.Def.Usable && !IsQuestDoor) return false;
         // The Plane of Sky's platforms have rules of their own.
         if (Platforms != null && hit.Door.Def.Kind == DoorKind.Teleporter)
         {
@@ -85,11 +85,19 @@ public partial class GameplaySession
     /// <param name="onFoot">Walked into, as an entrance, instead of clicked.</param>
     internal bool UseDoor(ZoneDoors.Placed door, Vector3 at, bool onFoot = false)
     {
-        if (_world.Player is not { } player || !Character.IsAlive || _reviveTimer > 0f || !door.Def.Usable) return false;
+        if (_world.Player is not { } player || !Character.IsAlive || _reviveTimer > 0f || !door.Def.Usable && !IsQuestDoor) return false;
         if (player.GlobalPosition.DistanceTo(at) > DoorReachMeters) { ShowMessage("You are too far away."); return false; }
+        // A script may do something where a click on its own does nothing.
+        if (!door.Def.Usable) { AskQuestDoor(door.Def.Id); return false; }
         // Shutting an open door needs no key.
         if (!door.Open && !Unlock(door.Def)) return false;
-        ClickQuestDoor(door.Def.Id);
+        if (door.Def is { Kind: DoorKind.Teleporter, To: { } away } && PlaneAccess.Of(away.Zone) != null)
+        {
+            // The script behind the door may give the flag for it first.
+            AskQuestDoor(door.Def.Id, () => EnterPlane(new SpellDestination(away.Zone, away.X, away.Y, away.Z, away.Heading), onFoot));
+            return true;
+        }
+        AskQuestDoor(door.Def.Id);
         if (door.Def.Kind != DoorKind.Teleporter) return Doors!.Use(door);
         DoorDestination to = door.Def.To!;
         if (to.Zone == _world.ZoneCode) { StepThrough(to); return true; }

@@ -22,7 +22,7 @@ What EverQuest had, what this game has, and what is left to build. Written 2026-
 | Classes | 14 playable races, 15 classes, over 2,100 class spells to level 65 | Pets have no body or orders; several class skills do nothing |
 | Death | Items stay on a corpse, experience debt, bind points, resurrection, consent, falls and drowning | Little |
 | Items | About 26,900 items, loot, merchants, effects, bags | Few item rules enforced |
-| Quests and factions | 5,548 quest scripts and 508 factions through Planes of Power | Nobody has played the scripted battles; no planar flags |
+| Quests and factions | 5,548 quest scripts and 508 factions through Planes of Power | Nobody has played the scripted battles |
 | Tradeskills | Crafting window, stations, kits, foraging and fishing | Not played on screen |
 | World feel | Day and night, weather, zone moods, water, lava, fire, zone music | No ambience; torches do not light the dark |
 | Other people | Shared creatures, doors, quests, loot, groups, one raid, trading, resurrection | Other players' gear and pets do not show; not tried on two computers |
@@ -114,7 +114,6 @@ Do not "fix" these.
 | **Raids playable by one person.** Test players fill a raid, but not on a server. How well they beat each boss is not known. | partial | M | Classic | On-screen tests |
 | **Epic weapons.** The scripts and the zones are in. Nobody has done one from start to end. | partial | M | Kunark | On-screen tests |
 | **Boss fights of the later zones.** About 95 raid bosses have their level, health, hits and spells but no special parts. See [the list](reference/later-zones.md#everywhere). | partial | XL | Kunark on | Sources for each fight |
-| **Planar progression.** Every plane is open to everyone. The flags are missing. | missing | L | Planes of Power | Boss fights |
 | **Plane of Time and the wars of Velious** come only from scripts that nobody has tested. | partial | M | Velious on | On-screen tests |
 
 ## 7. World feel, sound and interface
@@ -176,7 +175,7 @@ Claude's proposal. Paul has not ranked it. Each step can be played when it is do
 4. **Build the economy.** Item rules, light.
 5. **Improve creatures and travel.** Pathfinding, traps, creature spells, sailing boats.
 6. **Play together.** Gear and pets of others, guilds, test players on a server.
-7. **The late game.** Boss fights, planar flags, mounts, the Bazaar. Alternate advancement is there.
+7. **The late game.** Boss fights, mounts, the Bazaar. Alternate advancement and planar flags are there.
 8. **Finish and test.** Ambience, everyday commands, then play zones, raids and quests and fix what breaks.
 
 **Rule for all steps:** follow the rules for new code in [online-play.md](online-play.md), so that a server can run it without a screen.

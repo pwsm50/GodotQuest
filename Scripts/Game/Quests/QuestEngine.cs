@@ -77,8 +77,10 @@ internal sealed partial class QuestEngine
         if (_lives.TryGetValue(npc, out var life) && !life.Gone && life.Type == type) return life;
         if (life != null) End(life);
         life = new Life(npc, type, ++_nextId) { Script = Ignored?.Invoke(npc) == true ? null : QuestScripts.Find(npc.Def.HomeZone ?? World.Zone, type, npc.Name) };
-        _lives[npc] = life;
-        return _byId[life.Id] = life;
+        _lives[npc] = _byId[life.Id] = life;
+        // Some scripts count what they hand out from the moment the creature appears.
+        if (Rehearses) Fire(npc, "spawn");
+        return life;
     }
 
     private void End(Life life)
@@ -94,7 +96,7 @@ internal sealed partial class QuestEngine
     internal bool Handles(SpawnedNpc npc, string happening)
     {
         var life = LifeOf(npc);
-        return Handlers(life, happening).Any();
+        return Handlers(life, happening).Any() || happening == "say" && life.Type == Vortex;
     }
 
     /// <summary>Whether an encounter waits for something from this type of creature.</summary>
@@ -140,6 +142,24 @@ internal sealed partial class QuestEngine
             Call(handler, e, null, $"{path} {happening}");
         }
         return any;
+    }
+
+    /// <summary>What the player has in hand at a door. EverQuest wanted some keys on the cursor, here it is enough to carry them.</summary>
+    internal int InHand { get; private set; }
+
+    private static readonly Dictionary<(string Zone, int Door), int> KeysInHand = new()
+    {
+        [("potranquility", 12)] = 9294, [("potranquility", 93)] = 29213, [("potranquility", 23)] = 29214, [("potranquility", 24)] = 29215,
+        [("bothunder", 51)] = 9433, [("bothunder", 61)] = 9425, [("bothunder", 63)] = 9425, [("bothunder", 65)] = 9425, [("bothunder", 67)] = 9425,
+        [("poair", 1)] = 28638, [("povalor", 8)] = 25596, [("povalor", 9)] = 25596,
+        [("pojustice", 1)] = 31599, [("pojustice", 2)] = 31599, [("pojustice", 3)] = 31599, [("pojustice", 4)] = 31599, [("pojustice", 5)] = 31599, [("pojustice", 6)] = 31599,
+    };
+
+    internal bool ClickDoor(int door)
+    {
+        InHand = KeysInHand.TryGetValue((World.Zone, door), out int key) && World.Has(key) ? key : 0;
+        try { return FirePlayer("click_door", e => e["door"] = Wrap(new DoorThing(this, door))); }
+        finally { InHand = 0; }
     }
 
     // ------------------------------------------------------------------------------------------------ what happens in the world
@@ -262,7 +282,12 @@ internal sealed partial class QuestEngine
             Fire(life.Npc, "proximity_say", e => { e["message"] = words; e["language"] = 0; });
     }
 
-    internal bool Say(SpawnedNpc npc, string words) => Fire(npc, "say", e => { e["message"] = words; e["language"] = 0; });
+    /// <summary>The way up to Agnarr. The one merchant whose window does something else, so a greeting does it here.</summary>
+    private const int Vortex = 209158;
+
+    internal bool Say(SpawnedNpc npc, string words)
+        => LifeOf(npc).Type == Vortex ? FirePlayer("click_merchant", e => e["merchant_type_id"] = Vortex)
+            : Fire(npc, "say", e => { e["message"] = words; e["language"] = 0; });
 
     // ------------------------------------------------------------------------------------------------ trades
 

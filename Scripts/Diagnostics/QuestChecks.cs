@@ -18,8 +18,11 @@ internal static class QuestChecks
         private readonly List<SpawnedNpc> _living = [];
         private readonly Dictionary<SpawnedNpc, EqPlace> _places = new();
 
-        internal Stage(string zone)
+        internal static int IdOf(string zone) => Ids.GetValueOrDefault(zone);
+
+        internal Stage(string zone, QuestMemory? memory = null)
         {
+            Memory = memory ?? new();
             Zone = zone;
             ZoneId = Ids.GetValueOrDefault(zone);
             Scripted = ZonePopulation.Load(zone) ?? ZonePopulation.LoadQuests(zone);
@@ -35,6 +38,11 @@ internal static class QuestChecks
         internal readonly List<int> Pack = [];
         internal int Copper, Xp, Points = 1000;
         internal double Time;
+        internal int Grown = 50;
+        internal Action<SpawnedNpc>? Came;
+        /// <summary>The zone that a script moved the player to last.</summary>
+        internal int Went;
+        public override void Move(int zone, EqPlace to) => Went = zone;
         internal readonly Dictionary<int, int> Moved = new();
 
         public override string Zone { get; }
@@ -43,12 +51,12 @@ internal static class QuestChecks
         public override IEnumerable<SpawnedNpc> Living => _living.Where(n => n.IsAlive);
         public override double Now => Time;
         public override string PlayerName => "Tester";
-        public override int Level => 50;
+        public override int Level => Grown;
         public override int Race => 1;
         public override int Class => 1;
         public override int Deity => 140;
         public override int Gender => 0;
-        public override QuestMemory Memory { get; } = new();
+        public override QuestMemory Memory { get; }
         public override EqPlace PlaceOf(SpawnedNpc npc) => _places.GetValueOrDefault(npc);
         public override EqPlace HomeOf(SpawnedNpc npc) => PlaceOf(npc);
         public override int StandingWith(SpawnedNpc npc) => Points;
@@ -69,6 +77,7 @@ internal static class QuestChecks
             npc.CurrentHp = npc.MaxHp;
             _living.Add(npc);
             _places[npc] = at;
+            Came?.Invoke(npc);
             return npc;
         }
 
