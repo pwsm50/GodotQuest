@@ -28,9 +28,13 @@ internal static class SummonGear
     {
         using var stream = typeof(SummonGear).Assembly.GetManifestResourceStream("ItemSources.json") ?? throw new InvalidOperationException("ItemSources.json is not embedded");
         return JsonSerializer.Deserialize<Dictionary<int, int[]>>(stream)!
-            .Select(s => new Source(ItemDatabase.Get(DroppedItems.FindId(s.Key) ?? "")!, s.Value[0], s.Value[1])).Where(s => s.Item is { Kind: not ItemKind.Other }).ToArray();
+            .Select(s => new Source(ItemDatabase.Get(DroppedItems.FindId(s.Key) ?? "")!, s.Value[0], s.Value[1])).Where(s => s.Item is { Kind: not ItemKind.Other } && !StopsWearer(s.Item)).ToArray();
     });
     private static readonly Dictionary<ClassId, Source[]> ForClass = [];
+
+    /// <summary>A weapon like the Divine Hammer of Consternation, whose blows make its wearer invulnerable. Whoever is cannot fight.</summary>
+    private static bool StopsWearer(ItemDef item) => item.Proc is { } proc && ItemSpells.Get(proc.SpellId)?.Has(Invulnerability) == true;
+    private const int Invulnerability = 40;
 
     /// <summary>Where an item comes from, for the checks.</summary>
     internal static Source? SourceOf(ItemDef item) => Sources.Value.Where(s => s.Item == item).Select(s => (Source?)s).FirstOrDefault();
