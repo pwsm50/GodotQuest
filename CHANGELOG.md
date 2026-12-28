@@ -19,6 +19,7 @@
 ## Unreleased — Coins beside money
 
 - Every amount of money has a small copper, silver, gold or platinum coin beside it: in all windows, prices, tooltips, quests and chat, also in what players and creatures say.
+- Amounts go from platinum to copper, such as 1p 2g 3s 4c.
 
 ## Unreleased — Five new looks for the bars
 

@@ -91,7 +91,7 @@ public partial class CharacterSheetUI
         AddChild(_prompt);
         Txt(p,"INVENTORY",964,928,340,56,30,Gold,true);
         _money=Txt(p,"",1306,928,442,56,25,Gold,align:Right);
-        _money.TooltipText=$"{CampCheck.UI.Coins.Copper} Copper  ·  {CampCheck.UI.Coins.Silver} Silver  ·  {CampCheck.UI.Coins.Gold} Gold  ·  {CampCheck.UI.Coins.Platinum} Platinum";
+        _money.TooltipText=$"{CampCheck.UI.Coins.Platinum} Platinum  ·  {CampCheck.UI.Coins.Gold} Gold  ·  {CampCheck.UI.Coins.Silver} Silver  ·  {CampCheck.UI.Coins.Copper} Copper";
         Rule(p,964,988,788);
         _delete=Btn(p,"Destroy",1632,998,112,56,DeleteCarried,size:21);
         ItemDrag.Source(_delete,()=>null,item=>ThrownAway?.Invoke(item,Input.IsKeyPressed(Key.Shift) ? 1 : 0));
