@@ -113,6 +113,35 @@ internal static class HoverChecks
         await Sheet(game, Check, capture);
         Check(sheet.DeleteForTest.GetGlobalRect() is var delete && delete.End.Y <= sheet.CellForTest(0).GetGlobalRect().Position.Y && delete.End.Y > sheet.CellForTest(0).GetGlobalRect().Position.Y - 40 && sheet.RowsForTest.All(r => !r.GetGlobalRect().Intersects(delete)), "Delete is directly above the slots");
 
+        // Without a header the sheet still tells who this is, closes, opens the other windows and moves by any empty part.
+        Check(sheet.IdentityForTest.Text.Contains($"Level {who.Level}") && sheet.IdentityForTest.Text.Contains(who.RaceName) && sheet.IdentityForTest.Text.Contains(who.ClassName) && sheet.IdentityForTest.Text.Contains(StartLocationResolver.Get(who.Draft).CityName), "the sheet tells level, race, class and city");
+        foreach (var race in ClassicCharacterData.Races.Values)
+            foreach (ClassId cls in race.PlayableClasses)
+            {
+                string longest = $"Level 60 {race.Name} {ClassicCharacterData.GetClass(cls).Name}";
+                float width = sheet.IdentityForTest.GetThemeFont("font").GetStringSize(longest, fontSize: 22).X;
+                if (width > sheet.IdentityForTest.Size.X) Check(false, $"{longest} fits below the name");
+            }
+        Check(sheet.WindowButtonsForTest.Select(b => b.Text).SequenceEqual(["Skills", "Loot", "Book", "Journal"]), "the buttons for the other windows have their names");
+        var panel = (Control)sheet.CloseForTest.GetParent();
+        var controls = sheet.WindowButtonsForTest.Append(sheet.CloseForTest).Append(sheet.DeleteForTest).Concat(Enumerable.Range(0, 12).Select(sheet.CellForTest)).ToList();
+        Check(controls.All(a => panel.GetGlobalRect().Encloses(a.GetGlobalRect()) && controls.All(b => a == b || !a.GetGlobalRect().Intersects(b.GetGlobalRect()))) && sheet.RowsForTest.All(r => controls.All(b => !r.GetGlobalRect().Intersects(b.GetGlobalRect()))), "no button covers another or a number");
+        foreach (var (spot, what) in new[] { (new Vector2(470, 70), "the name"), (new Vector2(1150, 20), "the upper edge"), (new Vector2(1100, 215), "a number") })
+        {
+            var from = panel.GlobalPosition;
+            Vector2 press = panel.GetGlobalTransform() * spot, by = new(60, 40);
+            Move(press);
+            view.PushInput(new InputEventMouseButton { Position = press, GlobalPosition = press, ButtonIndex = MouseButton.Left, Pressed = true }, true);
+            Move(press + by);
+            view.PushInput(new InputEventMouseButton { Position = press + by, GlobalPosition = press + by, ButtonIndex = MouseButton.Left }, true);
+            Check(panel.GlobalPosition.DistanceTo(from + by) < 12, $"the sheet moves by {what}");
+            FloatingPanel.Of(panel)!.MoveTo(from - panel.GetParent<Control>().GlobalPosition);
+        }
+        sheet.CloseForTest.EmitSignal(BaseButton.SignalName.Pressed);
+        Check(!sheet.IsOpen, "the X closes it");
+        sheet.Open();
+        await Frames();
+
         // Things that are not worn.
         var scroll = ItemDatabase.All.First(i => i.IsScroll && Scrolls.LessonFor(who, i) != null || i.IsScroll && Scrolls.Taught(i).Count > 1);
         var food = ItemDatabase.All.First(i => i.IsFood);
@@ -193,7 +222,7 @@ internal static class HoverChecks
         var line = who.GetAttributeLines().First(l => l.Key == "STA");
         var card = Over("STA")[0];
         Label Value(string text) => card.GetChildren().OfType<Label>().First(l => l.Text == text);
-        Check(card.TextForTest.Contains(who.RaceName) && card.TextForTest.Contains("Strength of Stone") && card.TextForTest.Contains(line.Value)
+        Check(card.TextForTest.Contains(who.RaceName) && card.TextForTest.Contains("Strength of Stone") && card.FindChildren("*", "Label", true, false).OfType<Label>().Any(l => l.Text == line.Value)
             && Value("+12").GetThemeColor("font_color") == new Color(Folio.Green) && Value("−30").GetThemeColor("font_color") == new Color(Card.Bad), "stamina lists race, spells and total, green for more and red for less: " + card.TextForTest.Replace('\n', '|'));
         if (capture != null) await capture("hover-stamina");
         Over("RUN_SPEED");
@@ -221,7 +250,7 @@ internal static class HoverChecks
             foreach (ClassId cls in race.PlayableClasses)
             {
                 var draft = CharacterCreationRules.CreateDefault();
-                (draft.Race, draft.Class) = (race.Id, cls);
+                (draft.Race, draft.Class, draft.Deity) = (race.Id, cls, ClassicCharacterData.GetDeities(race.Id, cls)[0]);
                 draft.SetBonus(StatId.Stamina, 8);
                 draft.SetBonus(StatId.Strength, CharacterCreationRules.BonusAttributePoints - 8);
                 foreach (int level in new[] { 1, 8, 30, 60 })

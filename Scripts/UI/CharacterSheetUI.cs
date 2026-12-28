@@ -40,11 +40,15 @@ public partial class CharacterSheetUI : CanvasLayer
     private static readonly Color PanelInset = new(0.03f, 0.045f, 0.065f, 0.72f);
     private static readonly Color PanelInsetBorder = new(0.20f, 0.23f, 0.27f, 0.9f);
 
+    private const int Wide = 1840, High = 1396;
     private readonly CharacterState _character;
     private readonly string? _assetsRoot;
     private readonly Control _root;
     private readonly CharacterDollView _doll;
-    private readonly Label _badge, _identity;
+    private readonly Label _identity;
+    private readonly string _city;
+    private readonly Button _close;
+    private readonly Button[] _windows;
     private readonly Dictionary<EquipSlot, Button> _gear = new();
     private readonly Dictionary<EquipSlot, (string? Id, TextureRect Icon)> _worn = new();
     private readonly Dictionary<EquipSlot, StackBadge> _wornCounts = new();
@@ -67,6 +71,9 @@ public partial class CharacterSheetUI : CanvasLayer
 
     internal Control RowForTest(string key) => _values[key].row;
     internal string BonusForTest(string key) => _values[key].bonus.Text;
+    internal Label IdentityForTest => _identity;
+    internal IReadOnlyList<Button> WindowButtonsForTest => _windows;
+    internal Button CloseForTest => _close;
     internal IEnumerable<string> RowKeysForTest => _values.Keys;
     internal IEnumerable<Control> RowsForTest => _values.Values.Select(v => v.row);
 
@@ -77,22 +84,24 @@ public partial class CharacterSheetUI : CanvasLayer
         Name = "CharacterSheet";
         Layer = 20;
         _root = Root(this, "CharacterSheetRoot");
-        var city = StartLocationResolver.Get(character.Draft).CityName;
-        var p = Window(_root, 1840, 1600, "CHARACTER", $"{character.Name} · {character.RaceName} {character.ClassName} of {city}",
-            "person", Close, out _badge, out _, "");
-        Txt(p, character.Name, 184, 190, 572, 60, 40, Gold, true, Center);
-        _identity = Txt(p, "", 184, 248, 572, 40, 23, Muted, align: Center);
-        Box(p, 194, 514, 552, 552, "0a0d13", "29231c", 276);
+        _city = StartLocationResolver.Get(character.Draft).CityName;
+        // The figure and the slots say what this window is, so it has no title. The player moves it by any empty part.
+        var p = Box(_root, 0, 0, Wide, High, "101219", "433a2c", 28);
+        _ = new FloatingPanel(_root, p, "CharacterSheetRoot", .55f, new Vector2(.04f, .36f));
+        Corners(p, Wide, High);
+        Txt(p, character.Name, 184, 42, 572, 60, 40, Gold, true, Center);
+        _identity = Txt(p, "", 184, 100, 572, 72, 22, Muted, align: Center);
+        Box(p, 194, 366, 552, 552, "0a0d13", "29231c", 276);
         _doll = new CharacterDollView { CustomMinimumSize = Vector2.Zero };
         _doll.SetAutoRotate(false);
-        At(p, _doll, 180, 296, 580, 1002);
+        At(p, _doll, 180, 148, 580, 1002);
         _doll.TooltipText = "Drag to rotate   ·   Scroll to zoom";
         for (int i = 0; i < LeftSlots.Length; i++)
-            AddSlot(LeftSlots[i], 58, 202 + i * 144);
+            AddSlot(LeftSlots[i], 58, 54 + i * 144);
         for (int i = 0; i < RightSlots.Length; i++)
-            AddSlot(RightSlots[i], 774, 202 + i * 164);
+            AddSlot(RightSlots[i], 774, 54 + i * 164);
         for (int i = 0; i < LowerSlots.Length; i++)
-            AddSlot(LowerSlots[i], 200 + i * 144, 1310);
+            AddSlot(LowerSlots[i], 200 + i * 144, 1162);
 
         void AddSlot(EquipSlot slot, int x, int y)
         {
@@ -106,11 +115,11 @@ public partial class CharacterSheetUI : CanvasLayer
             if (slot == EquipSlot.Head) _helmetLight = Box(p, x + 108 - LightSide - 7, y + 108 - LightSide - 7, LightSide, LightSide);
             BindGear(b, slot);
         }
-        Box(p, 930, 196, 856, 1298);
-        Section(p, "Vitals", 964, 220, 374); Section(p, "Resists", 1378, 220, 374);
-        Section(p, "Attributes", 964, 516, 374);
+        Box(p, 930, 48, 856, 1298);
+        Section(p, "Vitals", 964, 144, 374); Section(p, "Resists", 1378, 144, 374);
+        Section(p, "Attributes", 964, 440, 374);
         // Closer together for a bard, whose Melody slots go below.
-        int step = character.Class == ClassId.Bard ? 42 : 58, defense = step == 58 ? 574 : 480;
+        int step = character.Class == ClassId.Bard ? 42 : 58, defense = step == 58 ? 498 : 404;
         Section(p, "Defense", 1378, defense, 374);
         BuildInventory(p);
         var lines = character.GetAttributeLines();
@@ -127,14 +136,13 @@ public partial class CharacterSheetUI : CanvasLayer
                 y += step;
             }
         }
-        Column(964, 266, ["HP", "END", "RUN_SPEED", "MANA"]);
-        Column(964, 564, ["STR", "STA", "AGI", "DEX", "WIS", "INT", "CHA"]);
-        Column(1378, 266, ["SV_MAGIC", "SV_FIRE", "SV_COLD", "SV_DISEASE", "SV_POISON"], step);
+        Column(964, 190, ["HP", "END", "RUN_SPEED", "MANA"]);
+        Column(964, 488, ["STR", "STA", "AGI", "DEX", "WIS", "INT", "CHA"]);
+        Column(1378, 190, ["SV_MAGIC", "SV_FIRE", "SV_COLD", "SV_DISEASE", "SV_POISON"], step);
         Column(1378, defense + 48, ["AC", "ATK", "HASTE", "WEIGHT", "FOOD", "DRINK"], step);
-        Btn(p, "Skills", 1362, 1528, 112, 56, () => OpenSkills?.Invoke(), size: 21);
-        Btn(p, "Loot", 1486, 1528, 112, 56, () => OpenLoot?.Invoke(), size: 21);
-        Btn(p, "Book", 1610, 1528, 100, 56, () => OpenBook?.Invoke(), size: 21);
-        Btn(p, "J", 1722, 1528, 62, 56, () => OpenJournal?.Invoke(), size: 21).TooltipText = "Quest Journal";
+        (string Name, Action Open)[] windows = [("Skills", () => OpenSkills?.Invoke()), ("Loot", () => OpenLoot?.Invoke()), ("Book", () => OpenBook?.Invoke()), ("Journal", () => OpenJournal?.Invoke())];
+        _windows = [.. windows.Select((w, i) => Btn(p, w.Name, 964 + i * 176, 68, 164, 54, w.Open, size: 21))];
+        _close = Btn(p, "×", 1694, 66, 58, 58, Close, size: 32);
         _character.Changed += OnCharacterChanged;
         Refresh();
         SetOpen(false);
@@ -143,8 +151,7 @@ public partial class CharacterSheetUI : CanvasLayer
     public void Refresh()
     {
         var c = _character;
-        _badge.Text = $"Level {c.Level}";
-        _identity.Text = $"{c.RaceName}  ·  {c.ClassName}  ·  Level {c.Level}";
+        _identity.Text = $"Level {c.Level} {c.RaceName} {c.ClassName}\nof {_city}";
         foreach (var line in c.GetAttributeLines())
         {
             if (!_values.TryGetValue(line.Key, out var ui)) continue;

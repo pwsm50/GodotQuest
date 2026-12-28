@@ -1,5 +1,12 @@
 # EverQuest changelog
 
+## Unreleased — Clearer numbers and a tidier character sheet
+
+- In every tooltip whatever adds something is green with a plus, and whatever takes something away is red with a minus: items, spells, songs, abilities and buffs. In a comparison with worn gear green still means better, so a shorter delay is green.
+- Each number on the character sheet has a normal tooltip that lists all it is made of: race, class, points spent at creation, every item and spell, alternate abilities and limits. The parts add up to the number. Something that a stronger one of its kind outdoes is there in brackets.
+- The character sheet has no header, footer or hints anymore. Skills, Loot, Book and Journal are in a row at the top right, beside the X. The city stands below the name, and any empty part moves the window. Delete is right above the inventory slots.
+- Every "are you sure" question has the box "Never ask again". Options, Gameplay lists the questions and turns them on again. Deleting a character still needs its name. See [questions](docs/reference/questions.md).
+
 ## Unreleased — Hide your helmet
 
 - Right-click the head slot in the character window to hide or show your helmet, for yourself and for everybody else. A small light in the corner of the slot is lit while helmets show.

@@ -83,16 +83,16 @@ public partial class CharacterSheetUI
     private void BuildInventory(Control p)
     {
         AddChild(_prompt);
-        Txt(p,"INVENTORY",964,1004,340,56,30,Gold,true);
-        _money=Txt(p,"",1306,1004,442,56,25,Gold,align:Right);
+        Txt(p,"INVENTORY",964,928,340,56,30,Gold,true);
+        _money=Txt(p,"",1306,928,442,56,25,Gold,align:Right);
         _money.TooltipText="Copper  ·  Silver  ·  Gold  ·  Platinum";
-        Rule(p,964,1064,788);
-        _delete=Btn(p,"Delete",1632,1074,112,56,DeleteCarried,size:21);
+        Rule(p,964,988,788);
+        _delete=Btn(p,"Delete",1632,998,112,56,DeleteCarried,size:21);
         _delete.TooltipText="Pick up an item and click here, or drag it here, to get rid of it for good.\nThis also works for No Drop items.";
         ItemDrag.Source(_delete,()=>null,item=>ThrownAway?.Invoke(item,Input.IsKeyPressed(Key.Shift) ? 1 : 0));
-        _waiting=Txt(p,"",964,1070,640,58,20,Muted);
+        _waiting=Txt(p,"",964,994,640,58,20,Muted);
         for(int i=0;i<_cells.Length;i++)
-            _cells[i]=MakeCell(p,964+i%6*132,1140+i/6*144,128,()=>_character.Inventory.Root,i);
+            _cells[i]=MakeCell(p,964+i%6*132,1064+i/6*144,128,()=>_character.Inventory.Root,i);
     }
 
     internal ItemCell MakeCell(Control parent,int x,int y,int height,Func<InventoryItem> bag,int i)

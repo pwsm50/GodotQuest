@@ -141,6 +141,7 @@ internal static class DropChecks
         game.Settings.ConfirmDrop = false;
 
         // A macro is asked about in the same window.
+        game.Macros.Load(UserFolder.File("question-macros.json"));
         var macro = game.Macros.Save(null, "Hover test", "/say hello");
         game.MacroEditor.Toggle();
         game.MacroEditor.EditForTest(macro);
