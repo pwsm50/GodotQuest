@@ -134,12 +134,12 @@ internal sealed partial class BestiaryWindow
 
     private void FillSpawns()
     {
-        if (_open!.Sets.Count == 0) Line("No place is known for it. It comes only through a quest or an event, if at all.");
+        if (_open!.Sets.Count == 0) Line(_open.Unplaced);
         int first = 0;
         foreach (var set in _open.Sets)
         {
-            Head(set.Spots.Count switch { 0 => "Without a place of its own", 1 => "One place", var n => $"{n} places" });
-            if (set.Self is { } self && set.Event == null)
+            Head(set.Spots.Count switch { 0 => "No fixed place", 1 => set.Scripted ? "One place, not always taken" : "One place", var n => set.Scripted ? $"{n} places, not always taken" : $"{n} places" });
+            if (set.Self is { } self && set.Event == null && !set.Scripted)
                 Line($"Respawn {Between(set.Soonest, set.Latest)}" + (self.High >= 99.95 && self.Low >= 99.95 ? "" : self.High <= 0 ? "" : $"  ·  {Book.Percent(self.Low, self.High)} chance each time"), Gold);
             if (set.OtherLatest > 0) Line($"After one of the others has died there: {Between(set.OtherSoonest, set.OtherLatest)}.");
             foreach (string rule in set.Rules) Line(rule);

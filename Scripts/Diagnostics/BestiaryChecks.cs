@@ -24,27 +24,34 @@ internal static class BestiaryChecks
         GD.Print($"BESTIARY {all.Count} creatures, read in {clock.ElapsedMilliseconds} ms");
         clock.Restart();
         var bad = new System.Collections.Concurrent.ConcurrentBag<string>();
-        int placed = 0, dropping = 0, held = 0;
+        int placed = 0, dropping = 0, held = 0, scripted = 0, exact = 0;
         Parallel.ForEach(all, mob =>
         {
             try
             {
                 var page = Book.Open(mob);
                 if (page.Places > 0) Interlocked.Increment(ref placed);
-                else if (page.Sets.Count == 0) Interlocked.Increment(ref held);
+                if (page.Sets.Count == 0) Interlocked.Increment(ref held);
+                if (page.Sets.Any(s => s.Scripted)) Interlocked.Increment(ref scripted);
+                if (page.Sets.Any(s => s.Scripted && s.Spots.Count > 0)) Interlocked.Increment(ref exact);
+                if (page.Sets.Count == 0 && page.Unplaced == "") bad.Add(mob.Key + ": no reason why it has no place");
+                if (page.Sets.Any(s => s.Spots.Count == 0 && s.Rules.Count == 0)) bad.Add(mob.Key + ": no place and no reason");
                 if (page.Drops.Count > 0) Interlocked.Increment(ref dropping);
                 if (page.Drops.Any(d => d.Chance is not (> 0 and <= 100.0001) || d.Count < 1)) bad.Add(mob.Key + ": odd chance");
                 foreach (var set in page.Sets)
                 {
                     if (set.Self == null) bad.Add(mob.Key + ": not among its own occupants");
                     if (set.Event == null && set.Occupants.All(o => o.Hours == "" && o.Opens == 0) && set.Occupants.Sum(o => o.High) is var sum && Math.Abs(sum - 100) > .01) bad.Add($"{mob.Key}: chances add up to {sum:0.##}");
-                    if (set.Event == null && !(set.Soonest > 0 && set.Latest >= set.Soonest)) bad.Add($"{mob.Key}: respawn {set.Soonest} to {set.Latest}");
+                    if (set.Event == null && !set.Scripted && !(set.Soonest > 0 && set.Latest >= set.Soonest)) bad.Add($"{mob.Key}: respawn {set.Soonest} to {set.Latest}");
                 }
             }
             catch (Exception ex) { bad.Add($"{mob.Key}: {ex.GetType().Name} {ex.Message}"); }
         });
-        GD.Print($"BESTIARY opened all in {clock.ElapsedMilliseconds} ms: {placed} with places, {dropping} with loot, {held} that only quests bring");
+        GD.Print($"BESTIARY opened all in {clock.ElapsedMilliseconds} ms: {placed} with places, {dropping} with loot, {scripted} that scripts bring, {exact} of them to exact places, {held} that nothing brings");
         check(bad.IsEmpty, "every creature has a page, " + (bad.IsEmpty ? "and its chances add up" : $"{bad.Count} problems: {string.Join("; ", bad.Order().Take(12))}"));
+
+        var twins = all.GroupBy(m => (m.Zone, m.Type?.Id ?? m.ChoiceType)).Where(g => g.Key.Item2 > 0 && g.Select(m => m.Name.Replace('\'', '`')).Distinct().Count() < g.Count()).Select(g => g.First().Key).ToList();
+        check(twins.Count == 0, "nobody is listed twice" + (twins.Count == 0 ? "" : ": " + string.Join(", ", twins.Take(12))));
 
         // Every placed creature of every zone stands in the book, at the same place.
         var missing = new List<string>();
@@ -207,6 +214,25 @@ internal static class BestiaryChecks
         await Until(() => !book.IsBusy && book.MapForTest.Spots.Count > 0, "the plain map");
         check(!book.MapForTest.HasTerrain && !book.GuideForTest.Visible && book.MapForTest.OthersForTest > 100, "a zone that is not converted shows its places on a plain sheet");
         await capture("bestiary-8-plain");
+
+        // ----- those that only a script brings
+        var brought = MobCatalog.Catalog.Mobs.Where(m => m.Zone == "cazicthule").Select(Book.Open).First(p => p.Sets.All(s => s.Scripted) && p.Places > 0);
+        book.Open(brought.Mob);
+        await Until(() => !book.IsBusy && book.MapForTest.Spots.Count == brought.Places, "the places of a script");
+        check(book.TextForTest.Contains(brought.Sets[0].Rules[^1]) && book.TextForTest.Contains("not always taken", StringComparison.OrdinalIgnoreCase), $"{brought.Mob.Name} says what brings it: {string.Join(" ", brought.Sets[0].Rules)}");
+        await capture("bestiary-9-script");
+        // Nothing else stands in the Plane of Time, so only these places say how large the plain sheet must be.
+        var lone = MobCatalog.Catalog.Mobs.Where(m => m.Name == "an undead guardian").Select(Book.Open).First(p => p.Places == 3);
+        book.Open(lone.Mob);
+        await Until(() => !book.IsBusy && book.MapForTest.Spots.Count == lone.Places, "the places in the Plane of Time");
+        check(book.MapForTest.ShowsAllSpots, "the map shows a script's places in a zone where nothing else stands");
+        await capture("bestiary-10-alone");
+        var dread = MobCatalog.Catalog.ByKey("fearplane/72000")!;
+        book.Open(dread);
+        await Frames();
+        check(book.TextForTest.Contains("later version of this zone"), "and one without any place says why");
+        var smith = MobCatalog.Catalog.Mobs.Single(m => m.Zone == "neriakb" && m.Name.StartsWith("Syrn L"));
+        check(Book.Open(smith).Places == 1 && Book.Of(smith).IsMerchant, "Syrn L`Crit stands in the list once, as a merchant with a place");
 
         // ----- the chat, the target and Escape
         book.Close();
