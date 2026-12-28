@@ -3,7 +3,8 @@
 
 Every round ends with a rest. The server is stopped, and what it kept is compared with what each game had. Some items, the
 tokens, are only ever handed on, so their number must stay the same. In between, the server or a game is killed now and then,
-as when the power fails. Without EverQuest files it runs in the zones of make_stand_in_zones.py.
+as when the power fails. Things on the ground
+are gone after half an hour, so keep a round shorter than that. Without EverQuest files it runs in the zones of make_stand_in_zones.py.
 Usage: python3 tools/dev/stress.py --godot <godot> --assets <dir> --cache <dir> --zones butcher,gfaydark --out <dir>
            [--players 5] [--minutes 60] [--round 10] [--kill none|server|game|both] [--net 60,2]
 """
