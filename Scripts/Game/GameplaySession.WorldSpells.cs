@@ -145,12 +145,12 @@ public partial class GameplaySession
     private void OfferTravel(WorldTouch touch)
     {
         var place = touch.Spell.Destination;
-        string where = ZoneExits.NameOf(EqAssetsIndex.CleanKey(place?.Zone ?? QuestRecord.Bind?.Zone ?? _start.ZoneCode));
+        string where = ZoneExits.NameOf(EqAssetsIndex.CleanKey(place?.Zone ?? Home.Zone));
         AskForSpell(touch.Caster == Combat ? "Do you want to leave?" : $"{touch.Caster.Player.Name} wants to send you away", $"{touch.Spell.Name}  ·  to {where}", "Go", () =>
         {
             Combat.CancelCast();
             if (place != null) Travel(place);
-            else TravelBySpell(QuestRecord.Bind?.Zone ?? _start.ZoneCode, QuestRecord.Bind);
+            else TravelBySpell(Home.Zone, Home.Place);
         });
     }
 

@@ -2284,12 +2284,13 @@ public abstract partial class CampCheckApp : Node3D
                 _session.Gameplay!.BindChat(_save.Id);
                 _session.Gameplay.RestoreWorld(WorldSave.DirectoryPath, _save.Id);
             }
-            if (debug && _session.Gameplay is { } game)
+            if (debug && _session.Gameplay is { Escape.DebugEnabled: true } game)
             {
                 game.DebugTools!.SetProtection(protectPlayer, protectSpawns);
             }
             await JoinAsync();
-            SaveNow();
+            // Whom the server does not let in there has not arrived.
+            if (_lost == null) SaveNow();
         }
         catch (Exception ex)
         {

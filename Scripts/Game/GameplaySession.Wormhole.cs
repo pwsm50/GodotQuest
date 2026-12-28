@@ -20,6 +20,7 @@ public partial class GameplaySession
     internal event Action? PortClosed;
     /// <summary>The player leaves for another zone.</summary>
     internal event Action<Port>? PortTaken;
+    internal Action<Port>? PortsForTest { get => PortTaken; set => PortTaken = value; }
     /// <summary>The player goes elsewhere in this zone. The listener calls the action when nobody sees the change.</summary>
     internal event Action<Vector3, float, Action>? JumpTaken;
 
@@ -52,8 +53,9 @@ public partial class GameplaySession
             _portWith = Combat.Companions(cast).Select(c => c.Aid).OfType<FarAid>().ToList();
             foreach (var member in _portWith) member.Port(AidKind.PortOpened, cast, Combat.CastTotal);
         }
-        place ??= QuestRecord.Bind;
-        OpenPort(new Port(EqAssetsIndex.CleanKey(place?.Zone ?? _start.ZoneCode), place, Combat.CastTotal));
+        if (place != null && WhyNotGo(place.Zone) != null) return;
+        var (zone, spot) = place != null ? (place.Zone, place) : Home;
+        OpenPort(new Port(EqAssetsIndex.CleanKey(zone), spot, Combat.CastTotal));
     }
 
     /// <summary>The player's own spell is done. Everyone who still stands close comes along.</summary>

@@ -102,6 +102,9 @@ internal sealed partial class OnlineClient : Node
     /// <summary>The last expansion that the host has opened.</summary>
     internal int Expansion { get; private set; }
     internal event Action<int>? Unlocked;
+    /// <summary>The host lets this account use the debug tools.</summary>
+    internal bool MayDebug { get; private set; }
+    internal event Action? DebugChanged;
     internal bool Connected => _peer != null && !_closed;
     /// <summary>The connection has ended, for the reason given.</summary>
     internal event Action<string>? Lost;
@@ -244,6 +247,7 @@ internal sealed partial class OnlineClient : Node
         // The day passes on the server's clock, however wrong this computer's is.
         ClockAhead = r.ReadDouble() - (GameClock.Exact - GameClock.Ahead);
         Expansion = r.ReadByte();
+        MayDebug = r.ReadBoolean();
         if (r.ReadShort(100) is { Length: > 0 } key) _key = key;
         int count = r.ReadInt32();
         var sent = Enumerable.Range(0, count).Select(_ => (Id: r.ReadShort(), Text: r.ReadText())).ToList();
@@ -350,6 +354,10 @@ internal sealed partial class OnlineClient : Node
             case Msg.Unlocked:
                 Expansion = r.ReadByte();
                 Unlocked?.Invoke(Expansion);
+                break;
+            case Msg.Debugging:
+                MayDebug = r.ReadBoolean();
+                DebugChanged?.Invoke();
                 break;
             case >= Msg.Zone and <= Msg.Dropped or Msg.PetGift or Msg.Rowed: Shared?.Invoke(kind, r); break;
             case Msg.RaiseOffer or Msg.GraveMoved: Rescued?.Invoke(kind, r); break;

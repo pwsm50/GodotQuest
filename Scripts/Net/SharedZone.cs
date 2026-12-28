@@ -92,6 +92,16 @@ internal sealed partial class SharedZone : IZoneEar
     /// <summary>For the checks.</summary>
     internal GameplaySession Game => _game;
 
+    /// <summary>Whether the host lets a player use the debug tools.</summary>
+    internal Func<ushort, bool> MayDebug = _ => false;
+
+    private QuestVisitor Visitor(ushort id, BinaryReader r)
+    {
+        var visitor = QuestVisitor.Read(r);
+        visitor.Debug &= MayDebug(id);
+        return visitor;
+    }
+
     internal void Save() => _game.WriteServed();
 
     internal void Close()
@@ -487,19 +497,19 @@ internal sealed partial class SharedZone : IZoneEar
         SpawnedNpc? Npc() => r.ReadUInt16() is > 0 and var n && n <= _known.Count && _known[n - 1].Npc is var npc && _game.Content.FindNpc(npc.Id) == npc ? npc : null;
         switch (kind)
         {
-            case Msg.QuestEnter: _game.QuestEnter(id, QuestVisitor.Read(r)); break;
-            case Msg.QuestSay: _game.QuestSay(id, Npc(), r.ReadShort(Wire.MaxChat), QuestVisitor.Read(r)); break;
+            case Msg.QuestEnter: _game.QuestEnter(id, Visitor(id, r)); break;
+            case Msg.QuestSay: _game.QuestSay(id, Npc(), r.ReadShort(Wire.MaxChat), Visitor(id, r)); break;
             case Msg.QuestTrade:
                 var to = Npc();
                 int count = r.ReadByte();
                 if (count > MostHanded) throw new InvalidDataException("That is too much for one trade.");
                 var items = Enumerable.Range(0, count).Select(_ => r.ReadInt32()).ToList();
-                _game.QuestTrade(id, to, items, Math.Max(0, r.ReadInt32()), QuestVisitor.Read(r));
+                _game.QuestTrade(id, to, items, Math.Max(0, r.ReadInt32()), Visitor(id, r));
                 break;
-            case Msg.QuestDoor: _game.QuestDoor(id, r.ReadInt32(), QuestVisitor.Read(r)); break;
-            case Msg.QuestLeave: _game.QuestLeave(id, r.ReadInt32(), QuestVisitor.Read(r)); break;
-            case Msg.QuestSlain: _game.QuestSlain(id, Npc(), QuestVisitor.Read(r)); break;
-            case Msg.QuestHear: _game.QuestHear(id, r.ReadShort(Wire.MaxChat), QuestVisitor.Read(r)); break;
+            case Msg.QuestDoor: _game.QuestDoor(id, r.ReadInt32(), Visitor(id, r)); break;
+            case Msg.QuestLeave: _game.QuestLeave(id, r.ReadInt32(), Visitor(id, r)); break;
+            case Msg.QuestSlain: _game.QuestSlain(id, Npc(), Visitor(id, r)); break;
+            case Msg.QuestHear: _game.QuestHear(id, r.ReadShort(Wire.MaxChat), Visitor(id, r)); break;
             case Msg.PickThing: _game.PickThing(id, r.ReadInt32()); break;
         }
     }

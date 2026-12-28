@@ -801,6 +801,7 @@ public sealed class CharacterState
         // These had no slot before either.
         Inventory.Overflow.AddRange(corpse.Pack.Overflow);
         corpse.Pack.Overflow.Clear();
+        if (corpse.Pack.Worn is { } worn) { (Inventory.Worn ??= []).AddRange(worn); corpse.Pack.Worn = null; }
         Inventory.Recover();
         GearChanged();
     }

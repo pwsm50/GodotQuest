@@ -19,6 +19,7 @@ internal static class InventoryChecks
         if(OS.GetEnvironment("CAMP_CHECK_INVENTORY_ONLY")=="hover") { await HoverChecks.Run(game,Check,capture); return; }
         GearSlotChecks.Run(Check);
         ItemRuleChecks.Run(Check);
+        DupeChecks.Ways(game,Check);
         async Task Frames() { for(int i=0;i<3;i++) await game.ToSignal(game.GetTree(),SceneTree.SignalName.ProcessFrame); }
         var view=game.GetViewport();
         Vector2 at=default;

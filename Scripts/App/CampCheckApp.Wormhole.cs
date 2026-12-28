@@ -303,7 +303,7 @@ public abstract partial class CampCheckApp
             entrance.Panels(1f);
             _wormhole = null;
             await JoinAsync();
-            SaveSoon();
+            if (_lost == null) SaveSoon();
             PortTimed("arrived", clock);
             await leaving;
 

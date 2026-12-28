@@ -66,7 +66,7 @@ public partial class GameplaySession
     {
         if (_talk is { } talk)
         {
-            foreach (int item in talk.Items ?? []) Character.Inventory.Keep(ItemId(item));
+            foreach (int item in talk.Items ?? []) Character.Inventory.Keep(ItemId(item), SpentOf(item));
             if (talk.Copper > 0) Combat.AddCoins(talk.Copper);
         }
         _talk = null;

@@ -337,10 +337,18 @@ public partial class GameplaySession
 
     private bool HandItems(SpawnedNpc npc, List<int> items, int copper, Exchange? known)
     {
-        if (Quests == null || _talk != null || IsShared && !HasCreatures) return false;
+        if (Quests == null || _talk != null || IsShared && (!HasCreatures || _afterDoor != null) || Combat.CoinsCopper < copper) return false;
         Sheet.PutBack();
-        foreach (int item in items) if (!Character.Inventory.Take(ItemId(item))) return false;
-        if (copper > 0 && !Combat.TrySpendCoins(copper)) return false;
+        _handed.Clear();
+        foreach (int item in items)
+        {
+            if (Character.Inventory.Take(ItemId(item), out int used)) { _handed.Add((item, used)); continue; }
+            // Not all of it is there. What was taken so far comes back.
+            foreach (var (had, spent) in _handed) Character.Inventory.Keep(ItemId(had), spent);
+            _handed.Clear();
+            return false;
+        }
+        if (copper > 0) Combat.TrySpendCoins(copper);
         string given = string.Join(", ", items.GroupBy(i => i).Select(g => (g.Count() > 1 ? g.Count() + " " : "") + QuestRecord.NameOf(g.Key)).Append(copper > 0 ? Currency.Format(copper) : "").Where(s => s.Length > 0));
         Say(ChatKind.Loot, $"You hand {given} to {npc.Name}.");
         if (IsShared)
@@ -360,9 +368,21 @@ public partial class GameplaySession
         return EndTrade(npc, items, known, taken);
     }
 
+    /// <summary>What a creature was handed last, with the charges that it had spent, so that nothing comes back better than it was.</summary>
+    private readonly List<(int Item, int Used)> _handed = [];
+    private int SpentOf(int item)
+    {
+        int at = _handed.FindIndex(h => h.Item == item);
+        if (at < 0) return 0;
+        int used = _handed[at].Used;
+        _handed.RemoveAt(at);
+        return used;
+    }
+
     private bool EndTrade(SpawnedNpc npc, List<int> items, Exchange? known, bool taken)
     {
         string text = string.Join("\n", _heard);
+        _handed.Clear();
         if (taken)
         {
             var type = _questWorld.TypeOf(npc);
@@ -893,7 +913,7 @@ public partial class GameplaySession
         {
             if (DroppedItems.FindId(item) is not { } id) { Log($"{Zone}: no item {item}"); return; }
             int given = 0;
-            while (given < count && Player.Inventory.Grant(id)) given++;
+            while (given < count && Player.Inventory.Grant(id, _game.SpentOf(item))) given++;
             if (given == 0) { if (count > 0) _game.Say(ChatKind.Loot, ItemDatabase.Get(id)!.AlreadyOwned); return; }
             count = given;
             _game._received.Add(item);

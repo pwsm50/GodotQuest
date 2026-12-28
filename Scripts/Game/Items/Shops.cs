@@ -65,13 +65,14 @@ internal sealed class Shops
         if (count < 1 || ItemDatabase.Get(id) is not { IsNoDrop: false, IsNoRent: false } item) return false;
         var shelf = Of(npc);
         var limits = MerchantStock.Limits(zone, def);
-        if (limits.TryGetValue(item.Id, out int most))
+        // One with spent charges is not as good as new, so it stands beside the others.
+        if (used <= 0 && limits.TryGetValue(item.Id, out int most))
         {
             if (shelf.Left == null || !shelf.Left.TryGetValue(item.Id, out int left)) return false;
             shelf.Left[item.Id] = Math.Min(most, left + Math.Min(count, most));
             return true;
         }
-        if (MerchantStock.For(zone, def).Any(o => o.Item == item)) return false;
+        if (!limits.ContainsKey(item.Id) && MerchantStock.For(zone, def).Any(o => o.Item == item)) return false;
         if (shelf.Bought.Find(i => i.Id == item.Id && i.Used == used) is { } stack) stack.Count = Math.Min(MostOfOne, stack.Count + Math.Min(count, MostOfOne));
         else shelf.Bought.Add(new InventoryItem { Id = item.Id, Count = Math.Min(count, MostOfOne), Used = Math.Max(0, used) });
         if (shelf.Bought.Count > MostKinds) shelf.Bought.RemoveAt(0);

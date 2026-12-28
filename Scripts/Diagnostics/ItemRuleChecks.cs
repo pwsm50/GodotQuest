@@ -62,6 +62,7 @@ internal static class ItemRuleChecks
         check(who.GetEquippedItem(EquipSlot.MainHand)==null && Held(who,shadow)==0 && Held(who,bag)==0 && Held(who,dagger)==1 && who.Inventory.AllIds().Count(i=>i=="bone_chip")==3 && who.Vault.Own.Slots[0]==null,
             "after a long absence No Rent items are gone, and what was in their bags is kept");
         Reagents(check,Someone);
+        DupeChecks.Rules(check,Someone(RaceId.Human,ClassId.Warrior));
     }
 
     private static void Reagents(Action<bool,string> check,Func<RaceId,ClassId,DeityId?,CharacterState> someone)

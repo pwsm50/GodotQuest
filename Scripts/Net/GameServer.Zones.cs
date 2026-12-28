@@ -55,6 +55,7 @@ internal sealed partial class GameServer
         {
             if (!IsProcessing()) { awake.Close(); return; }
             _zones[zone] = awake;
+            awake.MayDebug = id => _guests.Values.Any(g => g.Id == id && g.Account?.Debug == true);
             (awake.Allies, awake.Looter, awake.Graves) = (AlliesOf, LooterOf, id => GravesFor(id, zone));
             awake.Orders = (other, condition, value) => _zones.GetValueOrDefault(other)?.Obey(condition, value);
             Log($"{ZoneName(zone)} is awake with {awake.Creatures} creatures.");

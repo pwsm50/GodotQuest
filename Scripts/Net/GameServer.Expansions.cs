@@ -1,5 +1,6 @@
 using System.Text.Json;
 using CampCheck.Game.Content;
+using CampCheck.Shared;
 using Godot;
 
 namespace CampCheck.Net;
@@ -50,6 +51,27 @@ internal sealed partial class GameServer
         }
         for (int i = 0; i < Expansions.Names.Length; i++) GD.Print($"  {i + 1}  {(Expansions.Has(i) ? "[x]" : "[ ]")} {Expansions.Names[i]}");
         if (arg == "") GD.Print("Use: expansions <number or name>. It opens that expansion and all before it, and closes the later ones.");
+    }
+
+    /// <summary>Why somebody cannot be in a zone, or null. Each game asks this before it sets out. The server asks again, because it only has the game's word for it.</summary>
+    /// <param name="from">Where they were last. Whoever is behind a closed way can stay and move around there.</param>
+    private static string? WhyClosed(Guest guest, string from, string to)
+        => guest.Account?.Debug == true || ZoneExits.IsOpen(EqAssetsIndex.CleanKey(from), EqAssetsIndex.CleanKey(to)) ? null : $"The host has not opened {Expansions.Names[Math.Clamp(ZoneExits.Era(EqAssetsIndex.CleanKey(to)), 0, Expansions.Names.Length - 1)]} yet.";
+
+    /// <summary>Gives a player the debug tools or takes them away.</summary>
+    private void LetDebug(string name)
+    {
+        if (name == "")
+        {
+            foreach (var a in _store.Accounts.Where(a => a.Debug)) GD.Print($"  {a.Name}");
+            GD.Print("Use: debug <account or character>. It gives them the debug tools, or takes them away again.");
+            return;
+        }
+        var account = _guests.Values.FirstOrDefault(g => g.Look?.Name.Equals(name, StringComparison.OrdinalIgnoreCase) == true)?.Account ?? _store.Owner(name);
+        if (account == null) { GD.Print("There is nobody of that name."); return; }
+        _store.LetDebug(account, !account.Debug);
+        foreach (var guest in _guests.Values.Where(g => g.Account == account)) Send(guest, Msg.Debugging, w => w.Write(account.Debug));
+        Log($"{account.Name} {(account.Debug ? "now has" : "no longer has")} the debug tools.");
     }
 
     private void Unlock(int open)
