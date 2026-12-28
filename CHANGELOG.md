@@ -5,6 +5,16 @@
 - The + on a chat window offers Combat, Talk, Group and raid, Loot and quests, System or an empty window. The new one opens in a free spot and takes those lines out of the window you clicked. Closing it gives them back.
 - `/newchat Combat` does the same, with any of these names.
 
+## Unreleased — Aviaks run again
+
+- Aviaks no longer jump on the spot, arms in the air, while they move slowly. Their model has no walk, so they now run slower.
+- The old dragons and wurms, such as Lord Nagafen, no longer leap over and over while they run.
+
+## Unreleased — Auto attack answers at once
+
+- Weapons get ready between fights and while you close in. Before, every fight began with what was left of the wait from the last one.
+- Auto attack reaches 1.5 m farther at creatures on the move and farther to the side, and still swings for a moment after you lose range or facing. Other players are not affected.
+
 ## Unreleased — Quieter chat
 
 - Using an ability, spell or `/shield` before it is ready no longer writes a line in the chat. The hotbar still shows the time left.

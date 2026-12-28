@@ -167,16 +167,16 @@ internal partial class ChatUI : CanvasLayer
         Save();
     }
 
-    /// <summary>Above the window or beside it, where no other chat window is.</summary>
+    /// <summary>Above the window or beside it, where nothing else of the HUD is.</summary>
     private Vector2 FreeSpot(Pane by)
     {
         const float gap=5;
         var (at,size)=(by.Panel.Position,by.Panel.Size);
-        for (int far=1;far<=3;far++)
-            foreach (var way in new[] { Vector2.Up,Vector2.Right,Vector2.Left,Vector2.Down })
+        for (int far=1;far<=6;far++)
+            foreach (var way in Enumerable.Range(-far,2*far+1).SelectMany(x=>new Vector2[] { new(x,Math.Abs(x)-far),new(x,far-Math.Abs(x)) }).OrderBy(w=>Math.Abs(w.X)).ThenBy(w=>w.Y).ThenByDescending(w=>w.X))
             {
-                var spot=new Rect2(at+way*far*(size+new Vector2(gap,gap)),size);
-                if (new Rect2(Vector2.Zero,_root.Size).Encloses(spot) && !_panes.Exists(p=>p.Panel.GetRect().Intersects(spot))) return spot.Position;
+                var spot=new Rect2(at+way*(size+new Vector2(gap,gap)),size);
+                if (new Rect2(Vector2.Zero,_root.Size).Encloses(spot) && ScreenPlaces.IsFree(spot)) return spot.Position;
             }
         return at+new Vector2(25,-55);
     }

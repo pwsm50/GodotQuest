@@ -40,6 +40,8 @@ internal sealed class ScreenPlaces
     }
 
     private static bool Alive(ScreenPlaces p)=>GodotObject.IsInstanceValid(p._panel) && !p._panel.IsQueuedForDeletion() && GodotObject.IsInstanceValid(p._root);
+    /// <summary>Whether no window of the HUD that is on screen lies there.</summary>
+    internal static bool IsFree(Rect2 spot)=>!All.Exists(p=>Alive(p) && p._panel.IsVisibleInTree() && new Rect2(p._panel.Position,p._size()).Intersects(spot));
     private static float Differ(Vector2 a,Vector2 b)=>MathF.Abs(MathF.Log(a.X/a.Y*b.Y/b.X));
 
     private Vector2 Screen=>_root.Size;

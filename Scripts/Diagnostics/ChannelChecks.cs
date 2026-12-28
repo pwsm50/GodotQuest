@@ -52,7 +52,8 @@ internal static class ChannelChecks
         var missing = Enum.GetValues<UI.ChatKind>().Where(k => Enumerable.Range(0, chat.WindowCount).Count(w => Shows(w, $"late-{k}.")) != (k is UI.ChatKind.System or UI.ChatKind.Reports ? 2 : 1)).ToList();
         check(chat.WindowCount == start + 5 && missing.Count == 0, $"with all of them each kind of line is in one window, and the first keeps the last of its own {string.Join(", ", missing)}");
         var places = chat.PanelsForTest.Select(p => p.GetRect()).ToList();
-        check(!places.Where((a, i) => places.Skip(i + 1).Any(b => a.Intersects(b))).Any(), "no chat window covers another");
+        var bar = game.ActionBar.SlotButtonForTest(0).GetParent<Control>();
+        check(!places.Where((a, i) => places.Skip(i + 1).Append(bar.GetRect()).Any(b => a.Intersects(b))).Any(), "no chat window covers another or the hotbar");
         await picture();
         chat.LoadLayout(file);
         await wait(.1);
