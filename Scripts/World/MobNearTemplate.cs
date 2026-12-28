@@ -240,6 +240,8 @@ public sealed class NearMobTemplate
         string version = faceCode == null ? "v3" : "v4";
         string stamp = $"{version}_{EqAssetsIndex.CleanKey(mob.Code)}_{mob.SourceSize}_{mob.SourceMtimeUtcTicks}" + (faceIndex > 0 ? $"_f{faceIndex}" : "");
         if (bodySkin > 0) stamp += $"_skin{bodySkin:00}";
+        // Scenes from before the Vah Shir had armor show fur.
+        if (bodySkin > 0 && EqGltfLoader.HasFurArmor(sourcePath)) stamp += "_armor";
         if (motionFile != null) stamp += $"_moves1_{EqAssetsIndex.CleanKey(Path.GetFileNameWithoutExtension(motionFile))}";
         string userDir = "user://mob_near_cache";
         string userRel = $"{userDir}/{stamp}.scn";
