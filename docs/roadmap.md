@@ -117,7 +117,7 @@ Done: the headless server, accounts, the server list, shared creatures, doors, c
 | **A first evening on two computers.** The setup file and the hosting script were tried on one PC. Joining from another computer, the router, the firewall rule and starting with Windows were not. | in progress | S | Paul's laptop |
 | **More than one raid at a time.** | missing | S | None |
 | **Away, looking for group and zone chat.** Friends and ignoring work. | partial | S | None |
-| **Player killing** through the Priest of Discord. Duels work. | missing | M | None |
+| **Player killing** works through the Priest of Discord or for a whole server, see [player killing](reference/player-killing.md). Teams, taking an item and pets as targets are missing. | partial | S | None |
 | **Languages.** Everyone understands everything. | missing | S | None |
 | **Server list with status**, reconnecting after a drop, ban. | missing | S | None |
 

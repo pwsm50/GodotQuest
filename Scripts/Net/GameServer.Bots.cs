@@ -95,7 +95,7 @@ internal sealed partial class GameServer
     {
         if (!Enum.IsDefined((RaceId)look.Race) || !Enum.IsDefined((ClassId)look.Class) || !Enum.IsDefined((GenderId)look.Gender)) throw new InvalidDataException("There is no such test player.");
         var keeper = bot.Keeper!;
-        bot.Look = look with { Name = bot.Called, Guild = "", Rank = 0, Keeper = keeper.Look!.Name };
+        bot.Look = look with { Name = bot.Called, Guild = "", Rank = 0, Red = false, Keeper = keeper.Look!.Name };
         (bot.Zone, bot.Move, bot.Moved) = (keeper.Zone, move, true);
         _people[bot.Id] = GameplaySession.StandIn(bot.Look);
         foreach (var other in Near(bot)) Show(other, bot);

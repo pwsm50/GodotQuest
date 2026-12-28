@@ -38,7 +38,7 @@ internal abstract class BodyThing(QuestEngine engine) : LuaThing(engine)
             case "CombatRange": return Of(a.Thing(0) is BodyThing b && MathF.Abs(b.Place.X - Place.X) + MathF.Abs(b.Place.Y - Place.Y) < 20);
             case "Charmed" or "IsMezzed" or "IsStunned" or "IsPet" or "IsCorpse" or "IsPlayerCorpse" or "IsRaidTarget" or "IsInvisible": return Of(false);
             // Sizes, looks, sounds and effects that show nothing here yet.
-            case "SetPVP" or "SendSound" or "BuffFadeAll" or "BuffFadeByEffect" or "BuffFadeBySpellID" or "SendIllusionPacket" or "SendAppearancePacket" or "Stun" or "SetInvisible" or "SendWearChange": return Done;
+            case "SendSound" or "BuffFadeAll" or "BuffFadeByEffect" or "BuffFadeBySpellID" or "SendIllusionPacket" or "SendAppearancePacket" or "Stun" or "SetInvisible" or "SendWearChange": return Done;
             case "FindBuff" or "HasPet": return Of(false);
             case "GetPet" or "GetOwner" or "GetUltimateOwner": return Engine.Nobody;
         }
@@ -250,6 +250,7 @@ internal sealed class ClientThing(QuestEngine engine, int who = 0) : BodyThing(e
             // Nobody here has to learn a language.
             case "GetLanguageSkill": return Of(100);
             case "SetSkill": return Done;
+            case "SetPVP": if (acts) World.FollowDiscord(a.Flag(0)); return Done;
             // The Seer in the Plane of Knowledge would speak only to those who sit.
             case "IsSitting": return Of(true);
             case "GetFeigned" or "GetAppearance": return command == "GetAppearance" ? Of(0) : Of(false);
