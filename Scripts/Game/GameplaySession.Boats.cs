@@ -206,6 +206,8 @@ public partial class GameplaySession
         return move with { X = at.X, Y = at.Y, Z = at.Z, Yaw = move.DeckYaw + Ferries.YawOf(place.Basis) };
     }
 
+    private static byte NumberOf(Boat boat) => (byte)(Sailings.All.TakeWhile(b => b != boat).Count() + 1);
+
     private Ferries.Ship? ShipOf(byte boat)
         => boat == 0 || boat > Sailings.All.Count ? null : Ferries?.All.FirstOrDefault(s => s.Def == Sailings.All[boat - 1]);
 
@@ -229,7 +231,7 @@ public partial class GameplaySession
         Place(actor, place * at);
         actor.Yaw = yaw + Ferries.YawOf(place.Basis);
         actor.Swimming = false;
-        BringAlong(actor, (byte)(Sailings.All.TakeWhile(b => b != ship.Def).Count() + 1));
+        BringAlong(actor, NumberOf(ship.Def));
     }
 
     /// <summary>Keeps one of the player's company beside them on deck. False on land.</summary>
@@ -251,6 +253,11 @@ public partial class GameplaySession
         PlaceOnDeck(actor, ship, at, player.FacingYaw - ship.Yaw);
         return true;
     }
+
+    /// <summary>Adds the place on deck for a test player who is aboard, so that others see them there too.</summary>
+    private PlayerMove WithDeck(PlayerMove move, SpawnedNpc actor)
+        => _decks.TryGetValue(actor, out var deck) && Ferries?.Carrier == deck.Ship
+            ? move with { Boat = NumberOf(deck.Ship.Def), DeckX = deck.At.X, DeckY = deck.At.Y, DeckZ = deck.At.Z, DeckYaw = Mathf.Wrap(actor.Yaw - deck.Ship.Yaw, -MathF.PI, MathF.PI) } : move;
 
     /// <summary>The player has left the ship, and their company with them.</summary>
     private void DisbandCrew(Vector3 to)

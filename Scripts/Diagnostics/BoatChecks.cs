@@ -232,17 +232,25 @@ internal static class BoatChecks
             if (ship.IsStill) continue;
             game.StepAboard(keep);
             await Steps(tree, 5);
-            for (int i = 0; i < 400 && !player.IsSwimming; i++) { Run(world, ship.Place.Basis.Z, i % 40 > 30); await Steps(tree, 1); }
+            // Along the side as well, where a post or the cabin is in the way.
+            for (int i = 0; i < 700 && ships.Carrier == ship; i++)
+            {
+                Vector3 along = ship.Place.Basis.X * (i % 200 < 100 ? 0f : i % 400 < 200 ? 1f : -1f);
+                Run(world, ship.Place.Basis.Z + along, i % 40 > 30);
+                await Steps(tree, 1);
+            }
             player.SetTestInput(Vector2.Zero);
             await Steps(tree, 30);
-            Check(ships.Carrier == null && (player.IsSwimming || player.IsGrounded), $"{name}: over the side into the {(player.IsSwimming ? "water" : "land")}, {ship.Away(player.GlobalPosition):0} m behind");
+            Check(ships.Carrier == null && (player.IsSwimming || player.IsGrounded), $"{name}: over the side into the {(player.IsSwimming ? "water" : "land")}, {ship.Away(player.GlobalPosition):0} m behind, aboard {ships.Carrier?.Def.Name ?? "nothing"}");
             // In its way.
             SetTime(ship.Def, ship.Leg, ship.Leg.Stops[^2].Go + 10);
             var ahead = ship.Route.At(ship.Leg.Stops[^2].Go + 14);
             player.TeleportTo(mapper.ToWorld(ahead.X, ahead.Y, ahead.Z) + Vector3.Down * 1.2f);
             await Steps(tree, 10);
             Vector3 swim = player.GlobalPosition;
+            bool afloat = player.IsSwimming;
             await Steps(tree, 60 * 9);
+            GD.Print($"BOATS note {name}: afloat {afloat} before, {player.IsSwimming} after, aboard {ships.Carrier?.Def.Name}, at {(ship.Place.AffineInverse() * player.GlobalPosition) / world.Meta.UnitScale * 10f:0.0}");
             Check(ships.Carrier == null && player.GlobalPosition.DistanceTo(swim) < 6f, $"{name}: passes a swimmer without taking them along ({player.GlobalPosition.DistanceTo(swim):0.0} m)");
         }
         game.TravelRequested -= Listen;
