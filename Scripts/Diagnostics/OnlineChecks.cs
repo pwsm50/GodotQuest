@@ -1424,6 +1424,8 @@ internal static class OnlineChecks
         Check(own.Hp < at && moves > 0, $"the pet is hurt, {own.Hp} of {at}, and the friend sees it move");
         own.DamageMin = own.DamageMax = 60;
         await Picture("3n-pet-fight", .2);
+        // Strong again, or a sturdy creature outlasts the check.
+        own.DamageMin = own.DamageMax = 1000;
         await Until(() => !prey.IsAlive, "the pet to win", 60);
         Check(second.KillCredited || !second.LootIsOthers, "and the kill is its owner's");
         game.Combat.DismissPet();

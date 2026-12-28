@@ -171,6 +171,21 @@ public static class EqWeaponModels
     }
 
     /// <summary>
+    /// The turn that lays a shield on the forearm. People's bones already do that. Some skeletons have the bone at an angle, and
+    /// the shield would cut across the arm. The bone sits on the outside of the arm, which runs along X.
+    /// </summary>
+    internal static Basis OnForearm(Skeleton3D skeleton, int bone)
+    {
+        int arm = skeleton.GetBoneParent(bone);
+        if (arm < 0 || skeleton.GetBoneName(arm).ToString().Equals("fo_l", StringComparison.OrdinalIgnoreCase)) return Basis.Identity;
+        var rest = skeleton.GetBoneRest(bone);
+        var outside = new Vector3(0f, rest.Origin.Y, rest.Origin.Z);
+        if (outside.Length() < .02f || MathF.Abs(rest.Basis.Determinant()) < 1e-6f) return Basis.Identity;
+        var back = -outside.Normalized();
+        return rest.Basis.Orthonormalized().Inverse() * new Basis(Vector3.Right, back.Cross(Vector3.Right), back);
+    }
+
+    /// <summary>
     /// Attach directly to the animated socket. The offset uses the idle pose so
     /// equipping midway through an attack gives the same grip as equipping at rest.
     /// </summary>
@@ -206,7 +221,7 @@ public static class EqWeaponModels
             // has to be turned around to stand upright with its painted side out.
             if (boneName == ShieldBone || boneName == OffHandBone && item.HasMeta("eq_code") && Percussion.Contains((string)item.GetMeta("eq_code")))
             {
-                if (!NearMobTemplate.FindAll<Skeleton3D>(item).Any()) item.Basis = new Basis(Vector3.Up, MathF.PI) * item.Basis;
+                if (!NearMobTemplate.FindAll<Skeleton3D>(item).Any()) item.Basis = (boneName == ShieldBone ? OnForearm(skeleton, idx) : Basis.Identity) * new Basis(Vector3.Up, MathF.PI) * item.Basis;
                 attachment.AddChild(item);
                 return attachment;
             }

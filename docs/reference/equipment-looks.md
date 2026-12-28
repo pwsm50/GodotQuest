@@ -41,6 +41,7 @@ Every item has an EverQuest material number and sometimes a color.
 - What a creature holds follows from `SpawnedNpc.LootSeed`, which the server sends, so every player sees the same. A corpse keeps the kind of its creature (`Remains.Kind`) and with it the robe and the colors.
 - Disarm works on a weapon that is only for show too, and empties the hand.
 - Creatures without hand bones hold nothing.
+- Some skeletons have the bone for a shield at an angle. `EqWeaponModels.OnForearm` turns the shield so that it lies on the outside of the arm.
 
 ## On the ground
 
