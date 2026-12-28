@@ -84,7 +84,6 @@ Do not "fix" these.
 | Gap | State | Size | From | Depends on |
 | --- | --- | --- | --- | --- |
 | **Quests that need crafted, foraged or fished items.** Crafting works now. Check again which turn-ins are still blocked. | partial | S | Classic | None |
-| **Scripted battles.** Nobody joins, so larger events may stall. See [quests](reference/quests.md#known-gaps). | partial | M | Classic | None |
 | **Scripts that change a creature's race or looks.** | missing | S | Classic | None |
 | **Raids playable by one person.** Test players fill a raid, also on a server. How well they beat each boss is not known. | partial | M | Classic | On-screen tests |
 | **Epic weapons.** The scripts and the zones are in. Nobody has done one from start to end. | partial | M | Kunark | On-screen tests |
@@ -137,7 +136,7 @@ Made on 2026-12-27.
 1. **Play it.** A first evening on two computers, then zones, raids, quests, crafting and epics on screen. Fix what breaks.
 2. **Skills and spells to learn.** Done, see [skills and training](reference/skill-training.md).
 3. **Items with rules.** Done, see [item rules](reference/item-rules.md), [item effects](reference/item-effects.md), [merchants](reference/merchants.md) and [books](reference/books.md).
-4. **Living creatures.** Riding lifts, scripted battles with everyone taking part.
+4. **Living creatures.** Riding lifts.
 5. **Everyday comfort.** The remaining commands, button sounds.
 6. **The rest.** Player killing and the small rows above.
 

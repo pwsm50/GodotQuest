@@ -44,7 +44,7 @@ internal sealed partial class QuestEngine
             case "spawn_condition":
                 if (!Rehearses && a.Text(0).Equals(World.Zone, StringComparison.OrdinalIgnoreCase)) World.SetCondition(a.Int(1), a.Int(2));
                 return Nothing;
-            case "repop_zone": return Nothing;
+            case "repop_zone": if (!Rehearses) Later(World.Repop); return Nothing;
 
             // ---- timers and signals
             case "set_timer":

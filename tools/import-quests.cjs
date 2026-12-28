@@ -145,6 +145,9 @@ for (const code of fs.readdirSync(SCRIPTS)) {
     const walks = new Set(points.map(p => p.grid).filter(Boolean));
     for (const m of text.matchAll(/(?:spawn2|unique_spawn)\(\s*[\w.]+\s*,\s*(\d+)/g)) walks.add(Number(m[1]));
     for (const m of text.matchAll(/(?:eq\.start|AssignWaypoints)\(\s*(\d+)/g)) walks.add(Number(m[1]));
+    // A script that works the number out, or keeps it in a table, may use any route of the zone.
+    const worksOut = [...text.matchAll(/(?:spawn2|unique_spawn)\(\s*[^,()]+,\s*([^,]+),|(?:eq\.start|AssignWaypoints)\(\s*([^)]+)\)/g)].some(m => !/^\s*\d+\s*$/.test(m[1] ?? m[2]));
+    if (worksOut) for (const g of grids.get(zone.zoneidnumber) ?? []) walks.add(g.id);
     for (const id of walks) {
         if (!id || known?.grids[id]) continue;
         const grid = grids.get(zone.zoneidnumber)?.find(g => g.id === id), stops = (entries.get(zone.zoneidnumber) ?? []).filter(e => e.gridid === id).sort((a, b) => a.number - b.number);
