@@ -119,6 +119,7 @@ internal sealed partial class OnlineClient : Node
     /// <summary>Something about groups, raids or help from another player.</summary>
     internal event Action<Msg, BinaryReader>? Partied;
     internal event Action<Msg, BinaryReader>? Traded;
+    internal event Action<Msg, BinaryReader>? Guilded;
     /// <summary>Something about the player's corpses.</summary>
     internal event Action<Msg, BinaryReader>? Rescued;
 
@@ -312,6 +313,7 @@ internal sealed partial class OnlineClient : Node
             case >= Msg.Zone and <= Msg.ThingGone: Shared?.Invoke(kind, r); break;
             case Msg.RaiseOffer or Msg.GraveMoved: Rescued?.Invoke(kind, r); break;
             case Msg.TradeState or Msg.TradeEnd: Traded?.Invoke(kind, r); break;
+            case >= Msg.GuildAsk and <= Msg.GuildList: Guilded?.Invoke(kind, r); break;
             case >= Msg.Party and <= Msg.Aid: Partied?.Invoke(kind, r); break;
         }
     }

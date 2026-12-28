@@ -196,6 +196,14 @@ internal static class OnlineChecks
                 Check(await friend.DeleteAsync(guest.Id) == null && !ServerSaves().Contains(guest.Id) && Directory.GetFiles(Path.Combine(files, "characters"), guest.Id + "*").Length == 0, "the second player's character is deleted on the server, with its copy");
                 Check(friend.Characters().Count == 0 && !friend.NameTaken("Second"), "and its name is free again");
             }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "guilds")
+            {
+                await Guilds(app, friend, ServerSaves, Check, Until, Wait, Picture);
+                await Deleting();
+                await Until(() => game.GuildRank == GuildRank.Leader, "the next leader", 5);
+                Check(!File.ReadAllText(Path.Combine(files, "guilds.json")).Contains(guest.Id), "a deleted character is out of the guild, and the next one leads it");
+                return failures == 0;
+            }
             // Only this part, where the rest has no creatures to test with.
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "delete")
             {
@@ -291,6 +299,7 @@ internal static class OnlineChecks
             game = app.World!.Gameplay!;
             await Together(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until, Wait, Picture);
             await Trades(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until, Wait, Picture);
+            await Guilds(app, friend, ServerSaves, Check, Until, Wait, Picture);
 
             // Another zone and back out.
             string far = zone == "butcher" ? "gfaydark" : "butcher";
@@ -303,6 +312,7 @@ internal static class OnlineChecks
             Check(await friend.EnterAsync(guest.Id, far, look, Now(app.World.Player!.GlobalPosition, AvatarAnimState.Idle)) == null, "the second follows");
             await Until(() => app.World.Gameplay!.OtherPlayers.Any() && seen == "Firsty", "the two to meet again", 5);
             if (far == "butcher") await SharedCallings(app, friend, Check, Until);
+            Check(app.World.Gameplay!.GuildName == "Fires of Test" && app.World.Gameplay.OtherPlayers.Single().Guild == "Fires of Test", "the guild holds over a change of zone");
             await Deleting();
             await Until(() => app.World.Gameplay!.Parties.Own == null, "the end of the group", 5);
 
@@ -858,6 +868,80 @@ internal static class OnlineChecks
     }
 
     /// <summary>Goods and money change hands only when both accept the same offers, and are never lost.</summary>
+    /// <summary>Founding a guild, inviting, ranks, talk and the message of the day.</summary>
+    private static async Task Guilds(CampCheckApp app, OnlineClient friend, Func<string> saves, Action<bool, string> Check, Func<Func<bool>, string, double, Task> Until, Func<double, Task> Wait, Func<string, double, Task> Picture)
+    {
+        const string name = "Fires of Test";
+        var game = app.World!.Gameplay!;
+        string offered = "", own = "";
+        byte rank = 0;
+        int listed = 0;
+        friend.Guilded += (kind, r) =>
+        {
+            if (kind == Msg.Guild) (own, rank) = (r.ReadString(), r.ReadByte());
+            else if (kind == Msg.GuildOffer) { r.ReadString(); offered = r.ReadString(); }
+            else if (kind == Msg.GuildList) { r.ReadString(); r.ReadString(); listed = r.ReadUInt16(); }
+        };
+        var heard = new List<string>();
+        friend.Heard += (kind, from, text) => heard.Add($"{kind} {from}: {text}");
+        void Ask(GuildAct act, string text) => friend.Tell(Msg.GuildAsk, w => { w.Write((byte)act); w.Write(text); });
+        bool Shown(string text) => game.Chat.Texts.Any(t => t.Contains(text));
+        void Answer(bool yes) => friend.Tell(Msg.GuildAnswer, w => w.Write(yes));
+
+        game.ChatInput("/guild");
+        game.ChatInput("/guildcreate X2");
+        await Until(() => Shown("You are not in a guild.") && Shown("3 to 30 letters"), "the refusals of the server", 5);
+        // What a game says about its own guild counts for nothing.
+        friend.Look(new PlayerLook("Second", (byte)RaceId.Human, (byte)ClassId.Warrior, (byte)GenderId.Male, 0, 5, "", 0, "Impostors", 2));
+        await Wait(.4);
+        Check(game.OtherPlayers.Single().Guild == "", "a game cannot claim a guild for its player");
+        game.ChatInput("/guildcreate " + name);
+        await Until(() => game.GuildName == name, "the new guild", 5);
+        Check(game.GuildRank == GuildRank.Leader && saves().Contains(name), "a guild is founded and kept on the server");
+        Ask(GuildAct.Create, name.ToUpperInvariant());
+        await Until(() => heard.Any(h => h.Contains("a guild of that name")), "the refusal of the same name", 5);
+        game.ChatInput("/guildmotd Meet at the lift");
+
+        game.SelectTarget(game.OtherPlayers.Single());
+        game.ChatInput("/guildinvite");
+        await Until(() => offered == name, "the invitation", 5);
+        Answer(false);
+        await Until(() => Shown("Second declined"), "the no", 5);
+        offered = "";
+        game.ChatInput("/guildinvite second");
+        await Until(() => offered == name, "the second invitation", 5);
+        Answer(true);
+        await Until(() => own == name && game.OtherPlayers.Single().Guild == name, "the new member", 5);
+        Check(rank == 0 && heard.Any(h => h.Contains("Meet at the lift")), "someone joins, sees the message of the day, and carries the guild's name");
+        await Picture("3j-guild", .5);
+        game.ChatInput("/gu Well met");
+        friend.Say(ChatKind.Guild, "", "Thanks");
+        Ask(GuildAct.Remove, "Firsty");
+        Ask(GuildAct.Lead, "Second");
+        await Until(() => heard.Contains("Guild Firsty: Well met") && Shown("Second says to the guild, “Thanks”") && heard.Any(h => h.Contains("cannot remove Firsty")) && heard.Any(h => h.Contains("Only the leader can hand")), "talk in the guild and the limits of a member", 5);
+        game.ChatInput("/guildpromote Second");
+        await Until(() => rank == 1, "the promotion", 5);
+        game.ChatInput("/guild");
+        Ask(GuildAct.List, "");
+        await Until(() => listed == 2 && Shown("2 members, 2 online") && Shown("Second · Officer · 5 Warrior"), "the list of members", 5);
+        game.ChatInput("/guildleave");
+        await Until(() => Shown("Hand the guild to somebody first"), "the refusal to leave", 5);
+        game.ChatInput("/guildleader Second");
+        await Until(() => rank == 2 && game.GuildRank == GuildRank.Officer, "the new leader", 5);
+        Ask(GuildAct.Remove, "Firsty");
+        await Until(() => game.GuildName == "", "the removal", 5);
+        Ask(GuildAct.Invite, "Firsty");
+        await Until(() => game.GuildPrompt.Visible, "the invitation of the player", 5);
+        Check(game.GuildPrompt.TitleForTest.Contains("Second invites you"), "the player is asked in a window");
+        await Picture("3k-guild-invite", .3);
+        game.GuildPrompt.JoinForTest.EmitSignal(BaseButton.SignalName.Pressed);
+        await Until(() => game.GuildName == name, "the player's own joining", 5);
+        Ask(GuildAct.Delete, "");
+        await Until(() => heard.Any(h => h.Contains("/guilddelete " + name)), "the question before the end", 5);
+        Check(!game.GuildPrompt.Visible && game.GuildRank == GuildRank.Member, "ranks, removal and the leader's place work");
+        game.SelectTarget(null);
+    }
+
     private static async Task Trades(CampCheckApp app, OnlineClient friend, Action<Vector3> walk, Action<bool, string> Check, Func<Func<bool>, string, double, Task> Until, Func<double, Task> Wait, Func<string, double, Task> Picture)
     {
         var game = app.World!.Gameplay!;

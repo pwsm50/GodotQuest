@@ -260,6 +260,7 @@ internal sealed partial class FireVolumes
         if (Flames.Count + Rings.Count == 0) return root;
         var hot = new Node3D { Name = "Heat" };
         root.AddChild(hot);
+        root.AddChild(new FireLights(Flames));
         if (Flames.Count > 0)
         {
             var mesh = UnitBox(Material("fire"));

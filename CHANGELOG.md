@@ -7,6 +7,13 @@
 - 571 more people are now guards, such as the bashers of Grobb, the bouncers of Oggok, the troopers of Cabilis and the clockworks of Ak'Anon.
 - See [guards](docs/reference/guards.md).
 
+## Unreleased — Guilds, and what others wear
+
+- Players on a server can found a guild with `/guildcreate`, invite others, make officers, and set a message of the day. The guild shows under the name and in `/who`, and `/gu` reaches it in every zone.
+- Other players show with their armor, weapons, face and illusion instead of a plain body.
+- Server and players have to update together.
+- See [guilds](docs/reference/online.md#guilds).
+
 ## Unreleased — EverQuest's own numbers for every spell
 
 - The last 118 invented spells and songs, most of them up to level 20, are gone. The real ones took their place, with their own levels, mana, cast times and strengths. A character keeps what it learned.

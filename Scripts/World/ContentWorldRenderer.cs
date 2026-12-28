@@ -158,8 +158,18 @@ public partial class ContentWorldRenderer : Node3D
         };
     }
 
+    private const int LabelFont = 30;
+
+    /// <summary>The name of a player has their guild below it, and then sits a line higher.</summary>
+    private static void Write(Label3D label, SpawnedNpc npc)
+    {
+        label.Text = BuildLabelText(npc);
+        label.Offset = npc.Guild == "" ? Vector2.Zero : new Vector2(0, LabelFont * .6f);
+    }
+
     private static string BuildLabelText(SpawnedNpc npc)
     {
+        if (npc.IsPlayer) return npc.Guild == "" ? npc.Name : $"{npc.Name}\n<{npc.Guild}>";
         if (npc.Def.IsAttackable)
             return $"{npc.Name}  [Lv {npc.Def.Level}]  {Math.Max(0, npc.CurrentHp)}/{npc.MaxHp}";
         string role = npc.Def.Kind switch
@@ -214,7 +224,7 @@ public partial class ContentWorldRenderer : Node3D
     internal void RefreshLabel(SpawnedNpc npc)
     {
         if (!_actors.TryGetValue(npc.Id, out var actor)) return;
-        actor.Label.Text = BuildLabelText(npc);
+        Write(actor.Label, npc);
         actor.Label.Modulate = LabelColor(npc.Def.Kind, npc.Def.IsAttackable && !npc.Def.IsPeacefulGuard);
     }
 
@@ -293,8 +303,7 @@ public partial class ContentWorldRenderer : Node3D
         var label = new Label3D
         {
             Name = "NameLabel",
-            Text = BuildLabelText(npc),
-            FontSize = 30,
+            FontSize = LabelFont,
             PixelSize = 0.0026f,
             OutlineSize = 10,
             Modulate = LabelColor(npc.Def.Kind, npc.Def.IsAttackable && !npc.Def.IsPeacefulGuard),
@@ -302,6 +311,7 @@ public partial class ContentWorldRenderer : Node3D
             Position = new Vector3(0f, height + 0.28f, 0f),
             NoDepthTest = false,
         };
+        Write(label, npc);
         holder.AddChild(label);
         if (_waiting != null) _waiting.Add(holder);
         else AddChild(holder);
@@ -572,7 +582,7 @@ public partial class ContentWorldRenderer : Node3D
             if (npc.Def.IsAttackable && a.LastHp != npc.CurrentHp)
             {
                 a.LastHp = npc.CurrentHp;
-                a.Label.Text = BuildLabelText(npc);
+                Write(a.Label, npc);
             }
             bool show = ShowNames && distance2 < 90f * 90f;
             if (a.Label.Visible != show) a.Label.Visible = show;

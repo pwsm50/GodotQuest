@@ -186,6 +186,7 @@ internal sealed partial class ZoneSky : Node3D
             _dome.SetShaderParameter("cover", look.Cover);
         }
         var light = look.Light.SrgbToLinear();
+        if (!_aside) FireLights.Follow(look.Light);
         if (!_aside) RenderingServer.GlobalShaderParameterSet("zone_light", new Vector3(light.R, light.G, light.B));
         _first = false;
     }

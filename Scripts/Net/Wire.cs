@@ -27,12 +27,14 @@ internal enum Msg : byte
     Graves = 110, RaiseAsk, RaiseOffer, RaiseAnswer, DragGrave, GraveMoved, Consent,
     // The host opens or closes expansions.
     Unlocked = 120,
+    // Guilds.
+    GuildAsk = 130, GuildOffer, GuildAnswer, Guild, GuildList,
 }
 
 internal static class Wire
 {
     /// <summary>Raise this whenever a message changes. Game and server have to agree on it.</summary>
-    internal const int Protocol = 14;
+    internal const int Protocol = 15;
     internal const int DefaultPort = 27960;
     internal const uint Magic = 0x43435145;
     /// <summary>The certificate carries this name, whatever the address of the server.</summary>
@@ -139,18 +141,19 @@ internal static class Wire
 /// <summary>What others need to draw a player.</summary>
 /// <param name="Gear">What they wear and hold, see <see cref="Player.WornGear"/>.</param>
 /// <param name="Illusion">The race that a spell lets them look like, or 0.</param>
-internal sealed record PlayerLook(string Name, byte Race, byte Class, byte Gender, byte Face, byte Level, string Gear = "", int Illusion = 0)
+/// <param name="Guild">Only the server fills this in, and <paramref name="Rank"/>, which is a <see cref="GuildRank"/>.</param>
+internal sealed record PlayerLook(string Name, byte Race, byte Class, byte Gender, byte Face, byte Level, string Gear = "", int Illusion = 0, string Guild = "", byte Rank = 0)
 {
     internal void Write(BinaryWriter w)
     {
-        w.Write(Name); w.Write(Race); w.Write(Class); w.Write(Gender); w.Write(Face); w.Write(Level); w.Write(Gear); w.Write(Illusion);
+        w.Write(Name); w.Write(Race); w.Write(Class); w.Write(Gender); w.Write(Face); w.Write(Level); w.Write(Gear); w.Write(Illusion); w.Write(Guild); w.Write(Rank);
     }
 
     /// <summary>For lists, where nobody sees their clothes.</summary>
     internal PlayerLook Plain => this with { Gear = "" };
 
     internal static PlayerLook Read(BinaryReader r)
-        => new(r.ReadShort(), r.ReadByte(), r.ReadByte(), r.ReadByte(), r.ReadByte(), r.ReadByte(), r.ReadShort(Player.WornGear.MostLetters), r.ReadInt32());
+        => new(r.ReadShort(), r.ReadByte(), r.ReadByte(), r.ReadByte(), r.ReadByte(), r.ReadByte(), r.ReadShort(Player.WornGear.MostLetters), r.ReadInt32(), r.ReadShort(), r.ReadByte());
 }
 
 /// <summary>Where a player is and what they are doing, several times a second.</summary>
