@@ -29,7 +29,8 @@ internal sealed partial class ZoneMapView : Control
     private IReadOnlyList<Place> _places = [];
     private Tracker? _tracker;
     private Waypoint? _waypoint;
-    private int _drawnWaypoint, _exit = -1;
+    private Tombstones? _tombstones;
+    private int _drawnWaypoint, _drawnTombstones, _exit = -1;
     private Vector2 _center, _drawnCenter, _player; // As ZoneMap.Flat has them.
     private float _yaw, _height, _across = 300, _ring = -1;
     private int _drawnVersion = -1;
@@ -69,6 +70,8 @@ internal sealed partial class ZoneMapView : Control
     internal float Zoom { get => _zoom; set { _zoom = value; _stale = true; } }
     /// <summary>Times the marks were drawn, for the checks.</summary>
     internal int Redraws { get; private set; }
+    /// <summary>Tombstones on the map when the marks were last drawn, for the checks.</summary>
+    internal int TombstonesDrawn { get; private set; }
 
     internal bool Round
     {
@@ -101,6 +104,8 @@ internal sealed partial class ZoneMapView : Control
     internal void SetTracker(Tracker tracker) => _tracker = tracker;
 
     internal void SetWaypoint(Waypoint waypoint) => _waypoint = waypoint;
+
+    internal void SetTombstones(Tombstones tombstones) => _tombstones = tombstones;
 
     private void Arrange()
     {
@@ -160,11 +165,12 @@ internal sealed partial class ZoneMapView : Control
 
         ulong now = Time.GetTicksMsec();
         bool moved = _drawnCenter.DistanceSquaredTo(_center) > .01f || _tracker?.FollowedId != null || _waypoint?.Place != null;
-        if (_stale || before != _across || _waypoint != null && _waypoint.Version != _drawnWaypoint || _tracker != null && _tracker.Version != _drawnVersion || moved && now - _drawnAt > 100)
+        if (_stale || before != _across || _waypoint != null && _waypoint.Version != _drawnWaypoint || _tombstones != null && _tombstones.Version != _drawnTombstones || _tracker != null && _tracker.Version != _drawnVersion || moved && now - _drawnAt > 100)
         {
             _stale = false;
             _drawnVersion = _tracker?.Version ?? -1;
             _drawnWaypoint = _waypoint?.Version ?? 0;
+            _drawnTombstones = _tombstones?.Version ?? 0;
             _drawnCenter = _center;
             _drawnAt = now;
             _marks.QueueRedraw();
@@ -334,7 +340,33 @@ internal sealed partial class ZoneMapView : Control
         var goal = WaypointSpot;
         if (goal is { } there && _tracker?.Followed == null) DrawLead(on, OnMap(_player), there);
         if (_tracker is { CanTrack: true } tracker) DrawContacts(on, tracker, serif);
+        TombstonesDrawn = 0;
+        if (_tombstones is { } graves)
+            foreach (var grave in graves.Places)
+            {
+                var foot = OnMap(ZoneMap.Flat(grave.X, grave.Z));
+                if (!Shows(foot, 9 * _bold)) continue;
+                DrawTombstone(on, foot);
+                TombstonesDrawn++;
+            }
         if (goal is { } pin && Shows(pin, 9 * _bold)) DrawPin(on, pin);
+    }
+
+    /// <summary>The player's own corpse, a tombstone that stands on the place.</summary>
+    private void DrawTombstone(Sheet on, Vector2 foot)
+    {
+        void Slab(float grow, Color color)
+        {
+            float half = 12 * _bold + grow, shoulder = -21 * _bold;
+            var points = new List<Vector2> { foot + new Vector2(half, 3 * _bold + grow), foot + new Vector2(-half, 3 * _bold + grow) };
+            for (int i = 0; i <= 14; i++) points.Add(foot + new Vector2(0, shoulder) + Vector2.Left.Rotated(MathF.PI * i / 14) * half);
+            on.DrawColoredPolygon([.. points], color);
+        }
+        Slab(3 * _bold, new Color("07090ce6"));
+        Slab(0, new Color("c9ced6"));
+        var cut = new Color("3a414c");
+        on.DrawLine(foot + new Vector2(0, -27) * _bold, foot + new Vector2(0, -7) * _bold, cut, 3.6f * _bold);
+        on.DrawLine(foot + new Vector2(-6, -20) * _bold, foot + new Vector2(6, -20) * _bold, cut, 3.6f * _bold);
     }
 
     /// <summary>The waypoint, a pin whose tip is on the place.</summary>

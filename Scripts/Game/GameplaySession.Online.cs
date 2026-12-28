@@ -138,6 +138,9 @@ public partial class GameplaySession
     internal PlayerLook LookNow() => new(Character.Name, (byte)Character.Draft.Race, (byte)Character.Draft.Class, (byte)Character.Draft.Gender,
         (byte)Character.Draft.FaceIndex, (byte)Character.Level, WornGear.Of(Character).Items, Character.IllusionRace, Size: _spellSize, Mount: Character.Mount?.Spell ?? 0, Red: Character.FollowsDiscord, Marks: Persona.Marks, Surname: Persona.Surname, Deity: (byte)Character.Draft.Deity, Light: (byte)ItemLight.Of(Character));
 
+    /// <summary>Before anything where it matters to the server where the player stands. It arrives, and before what is sent next.</summary>
+    private void TellPlace() => Online?.Move(_sent = MoveNow(), steady: true);
+
     internal PlayerMove MoveNow()
     {
         var player = _world.Player!;
@@ -174,7 +177,9 @@ public partial class GameplaySession
         // Someone who stands still is only heard from once a second.
         if (now with { Time = _sent.Time } != _sent || _sinceMove >= 1)
         {
-            net.Move(_sent = now);
+            // A step may get lost, a leap may not: the server would look for the player in the wrong place.
+            bool leap = new Vector3(now.X, now.Y, now.Z).DistanceTo(new Vector3(_sent.X, _sent.Y, _sent.Z)) > PeerJumpMeters;
+            net.Move(_sent = now, steady: leap);
             _sinceMove = 0;
         }
         var look = LookNow();

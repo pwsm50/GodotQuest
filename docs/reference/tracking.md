@@ -39,6 +39,14 @@ Everyone has one waypoint, with or without Tracking.
 
 `Waypoint` holds it, `GameplaySession.Tracking.cs` has the rules, and `ZoneMapView.PlaceAt` turns a click into a place. `GuideFinder` looks for a way near the two ends first and then in the whole zone. It is not the creatures' path finder ([pathfinding](pathfinding.md)).
 
+## Tombstones
+
+A tombstone marks where each of your own corpses lies in the zone, on the full map and the mini map. It moves when the corpse is dragged, and goes when nothing is left on the corpse, whoever took the last of it, or when the corpse decays. A corpse with nothing on it never has one, even while it can still be resurrected.
+
+Online, only the owner sees it. The corpses are kept with the character, so the tombstone is there again after logging in.
+
+`Tombstones` holds the places, `GameplaySession.Tracking.cs` fills them from `Graves`, and `ZoneMapView` draws them.
+
 ## The windows
 
 - The footprints on the mini map and above the list turn tracking off and on: dots, ring, line, trail and the dot on the compass. The Track ability turns it on again.
@@ -59,6 +67,6 @@ Everyone has one waypoint, with or without Tracking.
 ## Checks
 
 - `CAMP_CHECK_MAP_ONLY=rules` with `-- --self-test` checks the rules without a world. A list of zones, such as `gfaydark,soldungb`, saves pictures of their maps, and `zone@height` shows another floor.
-- `CAMP_CHECK_FEEL_ONLY=map` plays a Ranger, `mapplain` a Warrior, `mapwaypoint` sets and clears waypoints and `maptime` measures. `CAMP_CHECK_ONLINE_ONLY=waypoint` does the waypoints on a server. Add `--zone code` for another zone.
+- `CAMP_CHECK_FEEL_ONLY=map` plays a Ranger, `mapplain` a Warrior, `mapwaypoint` sets and clears waypoints, `maptombstone` dies and loots the corpse, and `maptime` measures. `CAMP_CHECK_ONLINE_ONLY=waypoint` and `tombstone` do the same on a server. Add `--zone code` for another zone.
 
 Measured 2026-12-27 in Greater Faydark at 3440 x 1440, with 272 of 382 creatures in reach: 14.3 to 15.0 ms a frame without tracking and 13.5 to 14.1 ms with it, which is noise. The tracker's own work is 0.005 ms a frame. The graphics card needs about 0.6 ms more for the trail and 1 to 2 ms more for the full map with everything on it.

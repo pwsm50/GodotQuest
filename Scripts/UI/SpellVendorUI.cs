@@ -89,7 +89,7 @@ public partial class SpellVendorUI : CanvasLayer
         return style;
     }
 
-    private static StyleBoxFlat RowStyle() => Look("ffffff0a", "7a603555", 14, 8);
+    private static StyleBoxFlat RowStyle() => Look("ffffff0a", "7a603555", 14, 5);
 
     private static Button MakeButton(string text, int fontSize = 16)
     {
@@ -394,7 +394,7 @@ public partial class SpellVendorUI : CanvasLayer
         return row;
     }
 
-    private const int IconSide = 44;
+    private const int IconSide = 50;
 
     private static void AddName(HBoxContainer line, string name, bool bright, string note)
     {
