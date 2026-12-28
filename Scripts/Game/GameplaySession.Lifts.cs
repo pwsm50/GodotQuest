@@ -81,7 +81,8 @@ public partial class GameplaySession
     }
 
     /// <summary>Takes a lift toward the goal when nothing else leads there. False while the creature has to walk.</summary>
-    private bool TakeLift(SpawnedNpc npc, Pursuit p, Vector3 goal, float speed, float dt)
+    /// <param name="followTrail">The goal is the player, so the way they went counts more than a lift they did not take.</param>
+    private bool TakeLift(SpawnedNpc npc, Pursuit p, Vector3 goal, float speed, float dt, bool followTrail = false)
     {
         if (p.NoLift > 0f) p.NoLift -= dt;
         Vector3 at = At(npc);
@@ -89,6 +90,7 @@ public partial class GameplaySession
         {
             if (!p.CutOff || p.NoLift > 0f || p.Falling || npc.Swimming || npc.Def.IsAquatic || _world.Paths == null || ZonePaths.IsOff || Lifts.Count == 0) return false;
             p.Ride = FindRide(at, goal);
+            if (p.Ride != null && followTrail && WentAnotherWay(at, p.Ride.Lift)) p.Ride = null;
             if (p.Ride == null) { p.NoLift = 2f; return false; }
             p.Ride.Time = -Planar(at, p.Ride.Lift.Beside(!p.Ride.Up)) / MathF.Max(speed, 1f) * 2f - p.Ride.Lift.Rise;
             p.Forget();
@@ -152,6 +154,15 @@ public partial class GameplaySession
             p.Forget();
             return false;
         }
+    }
+
+    /// <summary>Whether the player's trail begins near here and leads past the lift.</summary>
+    private bool WentAnotherWay(Vector3 at, Lift lift)
+    {
+        int first = FindTrail(at) - _trailStart;
+        if (first < 0) return false;
+        for (int i = first; i < _trail.Count; i++) if (Planar(_trail[i], lift.Deck) < 4f) return false;
+        return true;
     }
 
     /// <summary>Lifts take along whoever stands on them, also those who fight, cast or cannot move.</summary>

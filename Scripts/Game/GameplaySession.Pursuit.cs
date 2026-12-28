@@ -561,7 +561,7 @@ public partial class GameplaySession
             return;
         }
         p.Holding = false;
-        if (TakeLift(npc, p, target, speed, dt)) return;
+        if (TakeLift(npc, p, target, speed, dt, followTrail)) return;
         Travel(npc, p, target, speed, dt, followTrail, reach * 0.65f);
     }
 
