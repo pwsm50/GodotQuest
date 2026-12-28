@@ -66,7 +66,7 @@ Test players buff only as far as they still have half of their mana for the next
 
 ## Raids against later bosses
 
-Measured on 2026-12-28 with `CAMP_CHECK_BOTS_ONLY=laterraid`, one boss at a time on open ground without its helpers or its own zone. One run each.
+Measured on 2026-12-28, before players got [EverQuest's health and mana](balance.md#health-and-mana), with `CAMP_CHECK_BOTS_ONLY=laterraid`, one boss at a time on open ground without its helpers or its own zone. One run each.
 
 | Boss | Raid | Time | Deaths |
 | --- | --- | --- | --- |

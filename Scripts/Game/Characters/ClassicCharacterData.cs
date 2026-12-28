@@ -231,10 +231,6 @@ public sealed class ClassDef
     public StatId? ManaStat { get; init; }
     public bool IsHybrid { get; init; }
     public bool IsManaUser => ManaStat.HasValue;
-    public int BaseHp { get; init; } = 20;
-    public int HpPerLevel { get; init; } = 10;
-    public float ManaPerLevel { get; init; } = 12f;
-    public float ManaPerStat { get; init; } = 3f;
     public string PrimaryAttributes { get; init; } = "";
 }
 
@@ -442,64 +438,64 @@ public static class ClassicCharacterData
         // (matches Allakhazam and P99 starting stat tables for every classic race).
         yield return Class(ClassId.Warrior, "WAR", "Tank", "When the line breaks, the warrior does not. With steel in hand and scars for a history, they stand where the blows fall thickest so that others may live.",
             Adjust(StatId.Strength, 10, StatId.Stamina, 10, StatId.Agility, 5),
-            classicBonus: 25, xp: 0.9f, manaStat: null, hybrid: false, baseHp: 30, hpPerLevel: 16,
+            classicBonus: 25, xp: 0.9f, manaStat: null, hybrid: false,
             primary: "Strength, Stamina, Agility");
         yield return Class(ClassId.Cleric, "CLR", "Priest", "The voice of a god among mortals. Clerics close wounds that should have been fatal, call the fallen back to life, and send the restless dead to their graves.",
             Adjust(StatId.Strength, 5, StatId.Stamina, 5, StatId.Wisdom, 10),
-            classicBonus: 30, xp: 1.0f, manaStat: StatId.Wisdom, hybrid: false, baseHp: 22, hpPerLevel: 10,
+            classicBonus: 30, xp: 1.0f, manaStat: StatId.Wisdom, hybrid: false,
             primary: "Wisdom, Stamina");
         yield return Class(ClassId.Paladin, "PAL", "Tank", "Sworn to a god and bound by honor, the paladin carries light into the dark places of Norrath. The sick are healed by their hands, and the undead burn before them.",
             Adjust(StatId.Strength, 10, StatId.Stamina, 5, StatId.Wisdom, 5, StatId.Charisma, 10),
-            classicBonus: 20, xp: 1.4f, manaStat: StatId.Wisdom, hybrid: true, baseHp: 24, hpPerLevel: 12,
-            manaPerLevel: 8f, manaPerStat: 2f, primary: "Strength, Stamina, Wisdom, Charisma");
+            classicBonus: 20, xp: 1.4f, manaStat: StatId.Wisdom, hybrid: true,
+            primary: "Strength, Stamina, Wisdom, Charisma");
         yield return Class(ClassId.Ranger, "RNG", "Hybrid", "Wardens of the wild, with a blade in each hand and the forest at their backs. No trail is too cold for a ranger, and no arrow is loosed without cause.",
             Adjust(StatId.Strength, 5, StatId.Stamina, 10, StatId.Agility, 10, StatId.Wisdom, 5),
-            classicBonus: 20, xp: 1.4f, manaStat: StatId.Wisdom, hybrid: true, baseHp: 22, hpPerLevel: 11,
-            manaPerLevel: 7f, manaPerStat: 2f, primary: "Strength, Stamina, Agility, Wisdom");
+            classicBonus: 20, xp: 1.4f, manaStat: StatId.Wisdom, hybrid: true,
+            primary: "Strength, Stamina, Agility, Wisdom");
         yield return Class(ClassId.ShadowKnight, "SHD", "Tank", "They took up the sword, and then a darker study. Shadow knights drink the life from those they strike down, and the dead rise to march beside them.",
             Adjust(StatId.Strength, 10, StatId.Stamina, 5, StatId.Intelligence, 10, StatId.Charisma, 5),
-            classicBonus: 20, xp: 1.4f, manaStat: StatId.Intelligence, hybrid: true, baseHp: 24, hpPerLevel: 12,
-            manaPerLevel: 8f, manaPerStat: 2f, primary: "Strength, Stamina, Intelligence, Charisma");
+            classicBonus: 20, xp: 1.4f, manaStat: StatId.Intelligence, hybrid: true,
+            primary: "Strength, Stamina, Intelligence, Charisma");
         yield return Class(ClassId.Druid, "DRU", "Priest", "Keepers of the old groves. The roots rise at a druid's word, the sky answers their anger, and the rings of stone carry them across the world.",
             Adjust(StatId.Stamina, 10, StatId.Wisdom, 10),
-            classicBonus: 30, xp: 1.0f, manaStat: StatId.Wisdom, hybrid: false, baseHp: 20, hpPerLevel: 10,
+            classicBonus: 30, xp: 1.0f, manaStat: StatId.Wisdom, hybrid: false,
             primary: "Wisdom, Stamina");
         yield return Class(ClassId.Monk, "MNK", "Melee", "Discipline is their armor and the empty hand their weapon. A monk can fell a giant with a kick, or lie so still that death itself passes by.",
             Adjust(StatId.Strength, 5, StatId.Stamina, 5, StatId.Agility, 10, StatId.Dexterity, 10),
-            classicBonus: 20, xp: 1.2f, manaStat: null, hybrid: false, baseHp: 24, hpPerLevel: 14,
+            classicBonus: 20, xp: 1.2f, manaStat: null, hybrid: false,
             primary: "Strength, Stamina, Agility, Dexterity");
         yield return Class(ClassId.Bard, "BRD", "Melee", "There is power in a song well sung. Bards quicken weary feet, mend hearts and madden beasts, and theirs are the tales by which heroes are remembered.",
             Adjust(StatId.Strength, 5, StatId.Dexterity, 10, StatId.Charisma, 10),
-            classicBonus: 25, xp: 1.4f, manaStat: null, hybrid: true, baseHp: 20, hpPerLevel: 9,
+            classicBonus: 25, xp: 1.4f, manaStat: null, hybrid: true,
             primary: "Dexterity, Charisma, Stamina");
         yield return Class(ClassId.Rogue, "ROG", "Melee", "A shadow at the door, a purse gone light, a knife between the ribs. No lock in Norrath was ever forged that a patient rogue could not open.",
             Adjust(StatId.Agility, 10, StatId.Dexterity, 10),
-            classicBonus: 30, xp: 0.905f, manaStat: null, hybrid: false, baseHp: 20, hpPerLevel: 9,
+            classicBonus: 30, xp: 0.905f, manaStat: null, hybrid: false,
             primary: "Strength, Agility, Dexterity");
         yield return Class(ClassId.Shaman, "SHM", "Priest", "They speak, and the spirits listen. Shamans lend the strength of the bear to their kin, lay sickness upon their foes, and never walk without their wolf.",
             Adjust(StatId.Stamina, 5, StatId.Wisdom, 10, StatId.Charisma, 5),
-            classicBonus: 30, xp: 1.0f, manaStat: StatId.Wisdom, hybrid: false, baseHp: 22, hpPerLevel: 10,
+            classicBonus: 30, xp: 1.0f, manaStat: StatId.Wisdom, hybrid: false,
             primary: "Wisdom, Stamina, Charisma");
         yield return Class(ClassId.Necromancer, "NEC", "Caster", "To them the grave is only a beginning. Necromancers command the dead, wither the living, and pay for their power in lives, though seldom their own.",
             Adjust(StatId.Dexterity, 10, StatId.Intelligence, 10),
-            classicBonus: 30, xp: 1.1f, manaStat: StatId.Intelligence, hybrid: false, baseHp: 18, hpPerLevel: 7,
+            classicBonus: 30, xp: 1.1f, manaStat: StatId.Intelligence, hybrid: false,
             primary: "Intelligence, Stamina, Dexterity");
         yield return Class(ClassId.Wizard, "WIZ", "Caster", "Fire, ice and lightning, called down with a word. None in Norrath can match a wizard's fury, nor the gates they open between distant lands.",
             Adjust(StatId.Stamina, 10, StatId.Intelligence, 10),
-            classicBonus: 30, xp: 1.1f, manaStat: StatId.Intelligence, hybrid: false, baseHp: 18, hpPerLevel: 7,
+            classicBonus: 30, xp: 1.1f, manaStat: StatId.Intelligence, hybrid: false,
             primary: "Intelligence, Stamina");
         yield return Class(ClassId.Magician, "MAG", "Caster", "Earth, air, fire and water all answer when a magician calls. They conjure servants from the elements, and blades and bread out of nothing at all.",
             Adjust(StatId.Stamina, 10, StatId.Intelligence, 10),
-            classicBonus: 30, xp: 1.1f, manaStat: StatId.Intelligence, hybrid: false, baseHp: 18, hpPerLevel: 7,
+            classicBonus: 30, xp: 1.1f, manaStat: StatId.Intelligence, hybrid: false,
             primary: "Intelligence, Stamina");
         yield return Class(ClassId.Enchanter, "ENC", "Caster", "Trust nothing you see. Enchanters still a raging mob with a glance, bend beasts to their will, and wear any face in Norrath but their own.",
             Adjust(StatId.Intelligence, 10, StatId.Charisma, 10),
-            classicBonus: 30, xp: 1.1f, manaStat: StatId.Intelligence, hybrid: false, baseHp: 18, hpPerLevel: 7,
+            classicBonus: 30, xp: 1.1f, manaStat: StatId.Intelligence, hybrid: false,
             primary: "Intelligence, Charisma, Stamina");
         yield return Class(ClassId.Beastlord, "BST", "Hybrid", "Half of every beastlord walks on four legs. They fight with bare hands beside a companion bound to them for life, and the spirits of the wild answer to both.",
             Adjust(StatId.Stamina, 10, StatId.Agility, 5, StatId.Wisdom, 10, StatId.Charisma, 5),
-            classicBonus: 20, xp: 1.0f, manaStat: StatId.Wisdom, hybrid: true, baseHp: 24, hpPerLevel: 14,
-            manaPerLevel: 7f, manaPerStat: 2f, primary: "Strength, Stamina, Dexterity, Wisdom");
+            classicBonus: 20, xp: 1.0f, manaStat: StatId.Wisdom, hybrid: true,
+            primary: "Strength, Stamina, Dexterity, Wisdom");
     }
 
     private static IReadOnlyDictionary<StatId, int> Adjust(StatId s1, int a1)
@@ -516,7 +512,7 @@ public static class ClassicCharacterData
 
     private static ClassDef Class(ClassId id, string abbrev, string archetype, string role,
         IReadOnlyDictionary<StatId, int> adjustments, int classicBonus, float xp, StatId? manaStat, bool hybrid,
-        int baseHp, int hpPerLevel, string primary, float manaPerLevel = 12f, float manaPerStat = 3f)
+        string primary)
         => new()
         {
             Id = id,
@@ -533,10 +529,6 @@ public static class ClassicCharacterData
             ExperienceMultiplier = xp,
             ManaStat = manaStat,
             IsHybrid = hybrid,
-            BaseHp = baseHp,
-            HpPerLevel = hpPerLevel,
-            ManaPerLevel = manaPerLevel,
-            ManaPerStat = manaPerStat,
             PrimaryAttributes = primary,
         };
 

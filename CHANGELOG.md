@@ -1,5 +1,9 @@
 # EverQuest changelog
 
+## Unreleased — EverQuest's health and mana
+
+- Your health and mana follow EverQuest's formulas. From level 50 on you have far more of both: a level 50 warrior in medium gear goes from about 1,060 health to 1,920. New casters have much less mana and have to rest between fights. See [health and mana](docs/reference/balance.md#health-and-mana).
+
 ## Unreleased — Quests that could not be finished, and copies from recipes
 
 - 292 recipes gave several full items with charges where EverQuest gives one, such as ten ten-dose potions instead of one. They earned up to 3,600 platinum a combine.
