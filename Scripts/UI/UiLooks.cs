@@ -180,8 +180,8 @@ internal static class UiLooks
     /// <summary>A copy. Where there is nothing to copy, nothing is left either: that is how the code puts it.</summary>
     private static void Put(string from,string to)
     {
-        if (!File.Exists(from)) { File.Delete(to); return; }
         Directory.CreateDirectory(Path.GetDirectoryName(to)!);
+        if (!File.Exists(from)) { File.Delete(to); return; }
         File.Copy(from,to,true);
     }
 
