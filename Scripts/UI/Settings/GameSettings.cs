@@ -18,7 +18,7 @@ public sealed class GameSettings
     public const bool DefaultFullscreen = false;
     public const bool DefaultVSync = true;
     public const bool DefaultShadows = true;
-    public const int DefaultLightShadows = 4;
+    public const int DefaultLightShadows = 0;
     public const int MaxLightShadows = 8;
     public const int DefaultRenderScalePercent = 100;
     public const float DefaultFovDegrees = 75f;
@@ -288,7 +288,8 @@ public sealed class GameSettings
             config.SetValue(Section, "fullscreen", Fullscreen);
             config.SetValue(Section, "vsync", VSync);
             config.SetValue(Section, "shadows", Shadows);
-            config.SetValue(Section, "light_shadows", LightShadows);
+            // Left out while nobody chose it, so that a better default reaches everybody.
+            if (LightShadows != DefaultLightShadows) config.SetValue(Section, "light_shadows", LightShadows);
             config.SetValue(Section, "render_scale_percent", RenderScalePercent);
             config.SetValue(Section, "fov_degrees", FovDegrees);
             config.SetValue(Section, "view_distance_meters", ViewDistanceMeters);

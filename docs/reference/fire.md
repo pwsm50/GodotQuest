@@ -29,7 +29,7 @@ Code: `FireVolumes.cs`, `Shaders/fire.gdshader` (torches, braziers, campfires), 
 ## Shadows
 
 - `LightShadows.cs` gives the lights nearest to the camera a shadow: fires, lamps, held torches and carried lights, also those of other players. The rest shine through walls as before. The glow of epic weapons and the wisp of the waypoints have none.
-- Escape, Settings, Graphics, Light Shadows sets how many at once, 0 to 8. It is saved in `settings.cfg` and concerns only one's own picture.
+- Escape, Settings, Graphics, Light Shadows sets how many at once, 0 to 8. It is off until its cost has been measured in the busiest zones. It is saved in `settings.cfg` and concerns only one's own picture.
 - A light within 38 m counts. One that has a shadow keeps it until another is 5 m nearer, and shadows fade in and out over half a second. By day fires are too weak for them, so there are none under the open sky.
 - Whoever carries a light throws no shadow from it, or they would walk in their own.
 - A zone is drawn in blocks of 512 m, too much to draw six times for a lamp. So `ZoneWalls` keeps the opaque surfaces in the 64 m cells of the cache, on a render layer of their own that only these lights look at (`WallLayer`). A cell becomes a mesh when a light first needs it. The sun looks at the zone itself.
