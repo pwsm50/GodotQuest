@@ -8,7 +8,7 @@ namespace CampCheck.Game.Combat;
 /// <summary>Turns the lasting part of an EverQuest spell into an effect on a creature or a player.</summary>
 internal static class SpellEffects
 {
-    internal const int Growing = 122;
+    internal const int Growing = 122, Screech = 123;
     private const int GrowthPerTick = 12, FirstFocus = 124, LastFocus = 132;
 
     internal static StatId StatOf(int kind) => kind switch
@@ -65,11 +65,15 @@ internal static class SpellEffects
                 case 115 when onPlayer: effect.IsNourished = true; break;
                 case 65 or 66 when onPlayer: effect.NightSight = (NightSight)Math.Max((int)effect.NightSight, fx.Kind == 66 ? (int)NightSight.Ultravision : (int)NightSight.Infravision); break;
                 case CombatEngine.FlyingEye or CombatEngine.BindSight when onPlayer: effect.SharesSight = true; break;
+                case CombatEngine.LendVoice when onPlayer: effect.LendsVoice = true; break;
+                case CombatEngine.Fearless when onPlayer: effect.IsFearless = true; break;
+                case CombatEngine.ShowFamiliar when onPlayer: effect.CallsFamiliar = true; break;
                 case 29 when onPlayer: effect.HidesFromAnimals = true; break;
                 case 78 when onPlayer: effect.SpellRune += value; break;
                 case 110 when onPlayer: effect.ArcheryPct += value; break;
                 case 112 when onPlayer: effect.CastingSkill += value; break;
                 case 114 when onPlayer: effect.HatePct += value; break;
+                case Screech when onPlayer && value > 0: effect.StopsScreech = true; break;
                 case 117 when onPlayer: effect.HasMagicHands = true; break;
                 case 118 when onPlayer: effect.SingingSkill += value; break;
                 case 121 when !onPlayer: effect.RecoilDamage += Math.Abs(value); break;

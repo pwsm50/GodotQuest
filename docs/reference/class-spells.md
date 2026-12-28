@@ -34,7 +34,7 @@ Gate, rings, circles and portals are not in these numbers. They come from the [z
 - Rains fall three times, 2.5 seconds apart, on up to four enemies. Other spells aimed at an area also hit up to four, and those around the caster hit everyone in reach.
 - Spells for animals, the undead or summoned creatures refuse anything else.
 - Lifetaps give the caster what they take, at once or over time. Shadow Knights and necromancers can also give their own health or strength away.
-- Pets have the level, health and damage of their TAKP counterparts. Haste, strength, armor and healing spells work on them.
+- Pets have the level, health and damage of their TAKP counterparts. Haste, strength, armor and healing spells work on them. The spells made for [pets](pets.md#spells-for-pets) are in `PetSpells.json`, written by hand from the Project 1999 wiki and Allakhazam.
 - Better instruments strengthen a song's damage, healing, armor, attributes and resistances, but not haste, slows or mana.
 - Every spell has its own range, usually 200 EverQuest units (61 m) for harm and 100 (30 m) for help. Group spells reach as far as their area. What spells use up is in [item rules](item-rules.md#reagents).
 - Sleep, charm, fear and stuns do nothing above the level limit of the spell. Without one of its own, a stun works up to level 55. Nothing above level 52 can be frightened.
@@ -46,15 +46,14 @@ Gate, rings, circles and portals are not in these numbers. They come from the [z
 - **Translocate** and **Sacrifice** ask the other player first. A sacrifice must be level 46 to 60 and costs experience like any death. The caster gets an Essence Emerald. Test players cannot be sent away.
 - **Summon Corpse** brings the caster's nearest corpse, or that of a targeted group member, to the caster's feet. Lesser Summon Corpse works for players up to level 35, the others up to 65.
 - **Shrink, Grow** and the like change a player's height step by step, never below a gnome's or above an ogre's. It lasts until the player leaves the game. The camera and what others see follow.
-- **Bind Sight** looks out of the target's eyes. **Eye of Zomm** is flown with the movement keys, and a jump brings it back. A step by the caster ends both. Others do not see the eye.
+- **Bind Sight** looks out of the target's eyes and turns with it. The mouse looks around. **Eye of Zomm** is flown with the movement keys, and a jump brings it back. A step by the caster ends both. Others do not see the eye.
 - **Sentinel** tells the caster once when a creature comes near the place. The three senses turn the caster to the nearest undead, summoned creature or animal. True North turns them north.
 - **Wake of Karana** ends rain and snow in the zone for everyone.
 
 ## Not in the game
 
-- Pets have no body in the world yet, so spells for one have nothing to work on: Summon Companion, Valiant Companion, Tiny Companion, Summon Warder, Sight Graft and Voice Graft. Rage of Zomm and Dyzil's Deafening Decoy need such a body too, to draw attacks.
+- Summon Warder: the beastlord's own line of pets replaced it.
 - Identify and Lyssa's Cataloging Libretto: every item already shows all it does.
-- Spells for a familiar keep its good effects without the creature.
 - Disciplines are not spells.
 
 Bind Affinity, Locate Corpse, Revive, Resuscitate and Resurrection are described in [experience and death](experience-and-death.md).

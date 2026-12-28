@@ -48,6 +48,9 @@ public sealed partial class CombatEngine
     public event Action? PlayerGated;
     /// <summary>A spell looks for the caster's corpse.</summary>
     public event Action? CorpseSought;
+    /// <summary>A spell tells what is known about the item under the pointer.</summary>
+    internal event Action? ItemIdentified;
+    internal static bool Identifies(ItemDef item) => item.Click is { } click && ItemSpells.Get(click.SpellId)?.Has(Identify) == true;
     /// <summary>A spell made an item, which is already in the pack.</summary>
     public event Action<ItemDef>? ItemSummoned;
 
@@ -123,8 +126,9 @@ public sealed partial class CombatEngine
             return $"You must be level {click.Level} to use {use.Item.Name}.";
         if (!spell.Effects.Any(e => e.Kind == 83 ? spell.Destination != null : Works.Contains(e.Kind))) return $"{spell.Name} does nothing in this game yet.";
         if ((WhyNoMount(spell) ?? WhyNoSummon(spell)) is { } hindrance) return hindrance;
-        if (spell.PetType != "" && _pet is { IsAlive: true }) return "You cannot have more than one pet at a time.";
-        if (spell.Has(68) && _pet is not { IsAlive: true }) return "You do not have a pet.";
+        if (spell.PetType != "" && _pet is { IsAlive: true }) return OnePet;
+        if ((spell.TargetType == PetTarget || spell.Has(68, CallCompanion)) && _pet is not { IsAlive: true }) return "You do not have a pet.";
+        if (spell.Has(CallCompanion) && _pet?.Creature != null) return NotCharmed;
         // The Manastone would rather not work than kill its owner.
         int cost = spell.DurationFormula == 0 && spell.IsSelfOnly ? spell.Effects.Where(e => e.Kind == 0).Sum(e => -e.Base) : 0;
         return cost > 0 && _player.Hp <= cost ? "You do not have enough health." : null;
@@ -135,11 +139,15 @@ public sealed partial class CombatEngine
     {
         0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 18, GoodwillEffect, Mounts.Summons, 20, 21, 22, 23, 24, 26, 27, 28, 29, 30, 31, 32, 33, 35, 36, 40, Destroys, 42, 46, 47, 48, 49, 50, 55, 57, 58, 59,
         63, 64, 65, 66, 68, 69, 71, 74, 77, 79, 78, 83, 85, 86, 87, 96, 97, 99, 100, 101, 110, 111, 112, 114, 115, 116, 117, 118, 121, 124, 125, 126, 127, 128, 129, 130, 131, 132, 150, 154,
-        SenseUndead, SenseSummoned, SenseAnimals, TrueNorth, FlyingEye, BindSight, Sentinel, Evacuate, ChangeSize, SummonCorpse, EndRain,
+        SenseUndead, SenseSummoned, SenseAnimals, TrueNorth, FlyingEye, BindSight, Sentinel, Evacuate, ChangeSize, SummonCorpse, EndRain, CallCompanion, LendVoice, ShowFamiliar, Fearless,
+        Bind, Identify, RaiseSpells.Effect, Hate, Translocate, SpellEffects.Screech,
     };
 
     internal const int SenseUndead = 52, SenseSummoned = 53, SenseAnimals = 54, TrueNorth = 56, FlyingEye = 67, BindSight = 73, Sentinel = 76, CallHero = 82, Evacuate = 88,
         ChangeSize = 89, SummonCorpse = 91, EndRain = 93, Sacrifice = 95, Translocate = 104;
+    /// <summary>The effects of spells for pets, see CombatEngine.PetSpells.cs.</summary>
+    internal const int LendVoice = 75, CallCompanion = 103, ShowFamiliar = 108, Swarm = 152, Fearless = 181;
+    private const int Bind = 25, Identify = 61, Hate = 92;
 
     /// <summary>What a spell does to the world around the character it lands on. The session sees to it.</summary>
     /// <param name="Caster">May play on another computer.</param>
@@ -216,6 +224,12 @@ public sealed partial class CombatEngine
             Befriended?.Invoke(spell.Effects.First(e => e.Kind == GoodwillEffect).Value(_player.Level, _rng), true);
             return;
         }
+        if (spell.TargetType == PetTarget)
+        {
+            VisualEffect?.Invoke(spell.Look, null, false);
+            LandOnPet(new ClassCast(this, new AbilityDef { Id = spell.EffectId, Name = spell.Name, Kind = AbilityKind.Spell, Spell = spell }, 1f, false));
+            return;
+        }
         if (!HitsEnemies(spell) || spell.IsBeneficial && target == null) { LandOnPlayer(spell); return; }
         if (!spell.IsAroundCaster && spell.TargetType != AreaAroundTarget)
         {
@@ -275,6 +289,9 @@ public sealed partial class CombatEngine
                 case 20 when instant: Cure(e => e.IsBlind); break;
                 // EverQuest counts fatigue, so less of it is more endurance.
                 case 24 when instant: _player.RestoreEndurance(-value); break;
+                case Bind: PlayerBound?.Invoke(); break;
+                case Identify: ItemIdentified?.Invoke(); break;
+                case RaiseSpells.Effect: if (RaiseSpells.Of(spell) is { } raise) CorpseRaised?.Invoke(raise); break;
                 case 26: PlayerGated?.Invoke(); break;
                 case 27: DispelSelf(value); break;
                 case 32: SummonItem(fx.Base); break;
@@ -283,6 +300,7 @@ public sealed partial class CombatEngine
                 case 116 when value < 0: Cure(e => e.CurseCounters > 0 && (e.CurseCounters += value) <= 0); break;
                 case 42: PlayerShadowStepped?.Invoke(); break;
                 case 68: ReclaimPet(); break;
+                case CallCompanion: CallPet(); break;
                 case 74: DoFeignDeath(); break;
                 case 101: ApplyHealing(_player.MaxHp); break;
                 case 77: CorpseSought?.Invoke(); break;
@@ -337,7 +355,7 @@ public sealed partial class CombatEngine
             else if (fx.Kind == 0 && value > 0 && spell.DurationFormula == 0) HealMob(mob, value);
             else if (fx.Kind == 15 && spell.DurationFormula == 0 && value < 0) mob.Mana = Math.Max(0, mob.Mana + value);
             else if (fx.Kind == 27) DispelMob(mob, value);
-            else if (fx.Kind == 92) hate += value;
+            else if (fx.Kind == Hate) hate += value;
             else if (fx.HasLevelLimit && mob.Level > fx.LevelLimit) Message?.Invoke($"{mob.Name} is too powerful for {spell.Name}.");
         }
         if (by != null) damage = by.Scaled(damage + damage * Focus(MoreDamage, by.Ability) / 100);
@@ -383,7 +401,7 @@ public sealed partial class CombatEngine
     /// <summary>Takes the first timed effect, good or bad.</summary>
     private void DispelSelf(int strength)
     {
-        if (_player.ActiveEffects.FirstOrDefault(e => !e.IsPermanent && Discipline.Of(e.Id) == null) is not { } effect || !Roll(50 + strength * 5)) return;
+        if (_player.ActiveEffects.FirstOrDefault(e => !e.IsPermanent && e.Id != Experience.ExhaustionEffect && Discipline.Of(e.Id) == null) is not { } effect || !Roll(50 + strength * 5)) return;
         _player.RemoveEffect(effect.Id);
         Message?.Invoke($"{effect.Name} fades.");
     }
@@ -457,6 +475,8 @@ public sealed partial class CombatEngine
 
     private void Proc(ItemEffect proc, CombatMob mob)
     {
-        if ((ItemSpells.Get(proc.SpellId) ?? ClassSpells.Get(proc.SpellId)?.Spell ?? AlternateAbilities.Spell(proc.SpellId)) is { } spell) LandItemSpell(spell, mob);
+        if (ProcSpell(proc.SpellId) is { } spell) LandItemSpell(spell, mob);
     }
+
+    internal static MobSpell? ProcSpell(int id) => ItemSpells.Get(id) ?? ClassSpells.Get(id)?.Spell ?? AlternateAbilities.Spell(id);
 }

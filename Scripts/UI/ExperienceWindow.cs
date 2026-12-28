@@ -12,7 +12,6 @@ namespace CampCheck.UI;
 internal partial class ExperienceWindow : Panel
 {
     internal const int Wide = 640, High = 30;
-    private const string Key = "Experience";
     private const int Edge = 3;
     private static readonly Vector2 Smallest = new(100, 15), Largest = new(4000, 120);
 
@@ -76,9 +75,6 @@ internal partial class ExperienceWindow : Panel
     }
 
     private readonly Track _level, _points;
-    private Control? _root;
-    private Vector2 _anchor;
-    private Vector2 _size = new(Wide, High);
     private (int, long, long, long, bool, int, long, int) _shown = (-1, 0, 0, 0, false, 0, 0, 0);
 
     internal string TextForTest => $"{_level.Left.Text} | {_level.Middle.Text} | {_level.Right.Text}";
@@ -96,54 +92,7 @@ internal partial class ExperienceWindow : Panel
     }
 
     /// <summary>Lets the player move and stretch the window, and puts it where they left it.</summary>
-    internal void EnableHandles()
-    {
-        _root = GetParent<Control>();
-        _anchor = (Position / (_root.Size - Size).Max(Vector2.One)).Clamp(Vector2.Zero, Vector2.One);
-        SetAnchorsPreset(LayoutPreset.TopLeft);
-        var config = new ConfigFile();
-        if (!FloatingPanel.InTest && config.Load(FloatingPanel.FileName) == Error.Ok)
-        {
-            _anchor = config.GetValue(Key, "anchor", _anchor).AsVector2().Clamp(Vector2.Zero, Vector2.One);
-            _size = config.GetValue(Key, "size", _size).AsVector2().Clamp(Smallest, Largest);
-        }
-        new WindowGesture
-        {
-            Changed = (at, _) => Settle(at),
-            Reflow = (corner, direction, start, delta) =>
-            {
-                var room = new Vector2(direction.X < 0 ? corner.X : _root.Size.X - corner.X, direction.Y < 0 ? corner.Y : _root.Size.Y - corner.Y);
-                _size = WindowGesture.GridSize(_root, (start + delta).Clamp(Smallest, Largest).Min(room));
-                Settle(corner - _size * (-direction).Max(Vector2.Zero));
-            },
-            Finished = Save,
-        }.Bind(this);
-        _root.Resized += Place;
-        Place();
-    }
-
-    private void Settle(Vector2 at)
-    {
-        _anchor = (at / (_root!.Size - _size).Max(Vector2.One)).Clamp(Vector2.Zero, Vector2.One);
-        Place();
-    }
-
-    private void Place()
-    {
-        if (_root == null || _root.Size.X < 1 || _root.Size.Y < 1) return;
-        Size = WindowGesture.GridSize(_root, _size);
-        Position = WindowGesture.GridPosition(_root, Size, (_root.Size - Size).Max(Vector2.Zero) * _anchor);
-    }
-
-    private void Save()
-    {
-        if (FloatingPanel.InTest) return;
-        var config = new ConfigFile();
-        config.Load(FloatingPanel.FileName);
-        config.SetValue(Key, "anchor", _anchor);
-        config.SetValue(Key, "size", _size);
-        if (config.Save(FloatingPanel.FileName) != Error.Ok) GD.PushWarning("Could not save window layout.");
-    }
+    internal void EnableHandles() => FloatingPanel.AttachHud(this, "Experience", 1f, stretch: (Smallest, Largest));
 
     internal void Sync(CharacterState who)
     {

@@ -26,6 +26,7 @@
     <EmbeddedResource Include="Scripts\Game\Content\ItemLooks.json" LogicalName="ItemLooks.json" />
     <EmbeddedResource Include="Scripts\Game\Content\MobClasses.json" LogicalName="MobClasses.json" />
     <EmbeddedResource Include="Scripts\Game\Content\ClassSpells.json" LogicalName="ClassSpells.json" />
+    <EmbeddedResource Include="Scripts\Game\Content\PetSpells.json" LogicalName="PetSpells.json" />
     <EmbeddedResource Include="Scripts\Game\Content\AlternateAbilities.json" LogicalName="AlternateAbilities.json" />
     <EmbeddedResource Include="Scripts\Game\Content\Mounts.json" LogicalName="Mounts.json" />
     <EmbeddedResource Include="Scripts\Game\Content\CreatureWords.json" LogicalName="CreatureWords.json" />
@@ -34,11 +35,13 @@
     <EmbeddedResource Include="Scripts\Game\Content\Loot.items.json" LogicalName="Loot.items.json" />
     <EmbeddedResource Include="Scripts\Game\Content\Loot.tables.json" LogicalName="Loot.tables.json" />
     <EmbeddedResource Include="Scripts\Game\Content\ZoneLines.json" LogicalName="ZoneLines.json" />
+    <EmbeddedResource Include="Scripts\Game\Content\Boats.json" LogicalName="Boats.json" />
     <EmbeddedResource Include="Scripts\Game\Content\WaterGaps.json" LogicalName="WaterGaps.json" />
     <EmbeddedResource Include="Scripts\Game\Content\ZoneSkies.json" LogicalName="ZoneSkies.json" />
     <EmbeddedResource Include="Scripts\Net\HostPage.html" LogicalName="HostPage.html" />
     <EmbeddedResource Include="Textures\moon.png" LogicalName="moon.png" />
     <EmbeddedResource Include="Scripts\Game\Content\Recipes.json" LogicalName="Recipes.json" />
+    <EmbeddedResource Include="Scripts\Game\Content\Books.json" LogicalName="Books.json" />
     <EmbeddedResource Include="Scripts\Game\Content\SpellReagents.json" LogicalName="SpellReagents.json" />
     <EmbeddedResource Include="Scripts\Game\Content\SkillCaps.json" LogicalName="SkillCaps.json" />
     <EmbeddedResource Include="Scripts\Game\Content\Training.json" LogicalName="Training.json" />

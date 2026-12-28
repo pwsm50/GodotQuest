@@ -1,5 +1,6 @@
 using System.Text.Json;
 using CampCheck.Game.Characters;
+using CampCheck.Game.Content;
 using CampCheck.Game.Items;
 using CampCheck.World;
 using CampCheck.Game.Combat;
@@ -18,6 +19,8 @@ public sealed class HotbarSave
     public HotbarView View {get;set;}
     public bool Locked {get;set;}
     public string[] Slots {get;set;}=new string[12];
+    /// <summary>Position, columns and icon size for each shape of screen. The ones above are from before there were several.</summary>
+    public List<ScreenPlace>? Places {get;set;}
 }
 
 public sealed class CharacterSave
@@ -98,6 +101,8 @@ public sealed class CharacterSave
     public int? PracticedLevel { get; set; }
     /// <summary>Skill in each language, by EverQuest's numbers. Missing in older saves.</summary>
     public Dictionary<int,int>? Languages { get; set; }
+    /// <summary>The language that the character talks in. Missing for Common.</summary>
+    public int? Tongue { get; set; }
     public Dictionary<string,string> Abilities { get; set; } = new();
     public string[] Bag { get; set; } = [];
     public Inventory? Pack {get;set;}
@@ -135,6 +140,9 @@ public sealed class CharacterSave
     /// <summary>A pet that was sent away for a while. Missing in older saves.</summary>
     public PetState? Suspended { get; set; }
 
+    /// <summary>The ship they were on, and where on its deck. Missing on land and in older saves.</summary>
+    public Aboard? Deck { get; set; }
+
     /// <summary>What the character has learned.</summary>
     internal void CaptureLearned(CharacterState c)
     {
@@ -143,6 +151,7 @@ public sealed class CharacterSave
         DebugSkills = c.DebugSkills.Count > 0 ? new(c.DebugSkills) : null;
         if (c.LearnsByDoing) (PracticePoints, PracticedLevel) = (c.PracticePoints, c.PracticedLevel);
         Languages = new(c.Tongues);
+        Tongue = c.Tongue == 0 ? null : c.Tongue;
         Abilities = new(c.KnownAbilitySources);
     }
 
@@ -162,6 +171,7 @@ public sealed class CharacterSave
             var p = player.GlobalPosition;
             Location = [p.X, p.Y, p.Z, player.FacingYaw];
         }
+        Deck = c.IsAlive ? game.AboardNow : null;
         if (!c.IsAlive) Location = [];
         CaptureLearned(c);
         Xp = c.Experience;
@@ -257,6 +267,7 @@ public sealed class CharacterSave
     {
         if (Zone != world.ZoneCode || Location.Length != 4 || !Location.All(float.IsFinite)
             || !world.Map.Contains(Location[0], Location[2]) || world.Player is not { } player) return;
+        if (Deck != null && world.Gameplay is { } game && (game.StepAboard(Deck) || game.LandBeside(Deck))) return;
         player.TeleportTo(new Vector3(Location[0], Location[1] + .05f, Location[2]));
         player.SetFacingYaw(Location[3]);
         world.CameraRig.AddYaw(Location[3] - Mathf.Pi - world.CameraRig.Yaw);

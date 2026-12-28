@@ -14,6 +14,8 @@ public sealed class SpawnedNpc
     public float OffsetX { get; internal set; }
     public float OffsetZ { get; internal set; }
     public float WorldX { get; internal set; }
+    /// <summary>How far a ship has carried them since they were last drawn. It is no walking.</summary>
+    internal (float X, float Z) Carried { get; set; }
     public float WorldY { get; internal set; }
     internal RoamPathDef? Route { get; set; }
     public float WorldZ { get; internal set; }

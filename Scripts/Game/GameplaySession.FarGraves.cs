@@ -59,7 +59,7 @@ public partial class GameplaySession
             return;
         }
         (string by, string corpse, string spell) = (r.ReadString(), r.ReadString(), r.ReadString());
-        if (by == "" || Graves.All.Find(c => c.Id == corpse) is not { CanRaise: true } mine || AbilityDatabase.Get(spell) is not { } ability)
+        if (by == "" || Graves.All.Find(c => c.Id == corpse) is not { CanRaise: true } mine || RaiseSpells.Get(spell) is not { } ability)
         {
             if (_raiseCall != null) Say(ChatKind.System, "The call to your corpse has faded.");
             _raiseCall = null;
@@ -94,7 +94,7 @@ public partial class GameplaySession
             TravelBySpell(corpse.Zone, null);
             return true;
         }
-        var spell = AbilityDatabase.Get(corpse.CalledWith!);
+        var spell = RaiseSpells.Get(corpse.CalledWith!);
         string by = corpse.CalledBy ?? "";
         (corpse.CalledBy, corpse.CalledWith) = (null, null);
         if (spell == null || !corpse.CanRaise) return false;

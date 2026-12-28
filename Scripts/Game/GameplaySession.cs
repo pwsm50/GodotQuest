@@ -1038,6 +1038,7 @@ public partial class GameplaySession : Node
                 (GuildPanel.Visible,GuildPanel.Layer,GuildPanel.Close),
                 (FriendPanel.Visible,FriendPanel.Layer,FriendPanel.Close),
                 (InspectPanel.Visible,InspectPanel.Layer,InspectPanel.Hide),
+                (Reading.Visible,Reading.Layer,Reading.Hide),
                 (Trading?.Visible==true,25,LeaveTrade),
                 (Market?.Visible==true,24,()=>Market?.Close()),
                 (Bank.Visible,Bank.Layer,CloseBank),
@@ -1209,6 +1210,7 @@ public partial class GameplaySession : Node
         TickPets(step);
         TickDoors(step);
         TickTraps(step);
+        TickShips();
         TickOnline(step);
         TickFollowing(step);
         TickSocial(step);
@@ -1226,6 +1228,7 @@ public partial class GameplaySession : Node
             TickSurvival(player, step);
             TickBank();
             TickTraining();
+            TickExhaustion();
             NoteGround();
             Combat.Tick(step);
             WatchPorts();

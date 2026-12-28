@@ -213,8 +213,9 @@ public partial class GameplaySession
             Think(b,band);
         }
         // A spell needs a caster who stands still. Songs do not.
-        if(!engine.IsFeigned && !(engine.IsCasting && !engine.IsSongCasting)) Move(b,band,at,dt);
-        engine.PlayerMoving=At(b.Actor)!=at;
+        if((band.WithPlayer || _decks.ContainsKey(b.Actor)) && !band.Fighting && KeepAboard(b.Actor,b.Place)) { }
+        else if(!engine.IsFeigned && !(engine.IsCasting && !engine.IsSongCasting)) Move(b,band,at,dt);
+        engine.PlayerMoving=At(b.Actor)!=at && !_decks.ContainsKey(b.Actor);
         engine.PlayerSitting=Sits(b,band);
         at=At(b.Actor);
         engine.SetPlayerPosition(at.X,at.Y,at.Z);
@@ -576,8 +577,8 @@ public partial class GameplaySession
     {
         // Buffs leave enough for the next fight.
         float keep=IsHealer(b.Class) ? .65f : .5f;
-        if(b.Engine.Pet is not {IsAlive:true} && b.Abilities.LastOrDefault(a=>a.IsPetSummon && Affords(b,a)) is {} pet) return Use(b,pet);
-        if(b.Engine.Pet is {IsAlive:true} own && b.Abilities.LastOrDefault(a=>a.TargetType==AbilityTarget.Pet && a.DurationSeconds>=60f && Affords(b,a,keep)) is {} spur &&
+        if(b.Engine.Pet is not {IsAlive:true} && b.Abilities.LastOrDefault(a=>a.IsPetSummon && a.PetTemplateId!=ClassSpells.PetPrefix+CombatEngine.Decoy && Affords(b,a)) is {} pet) return Use(b,pet);
+        if(b.Engine.Pet is {IsAlive:true} own && b.Abilities.LastOrDefault(a=>a.TargetType==AbilityTarget.Pet && a.DurationSeconds>=60f && (a.HastePct>0f || a.AcModifier>0 || a.StatModifiers.Count>0) && Affords(b,a,keep)) is {} spur &&
             !Covered(own.Effects,spur,b.State.Level) && Use(b,spur)) return true;
         var buffs=b.Abilities.Where(a=>a.IsSpell && !a.TargetsEnemy && a.TargetType!=AbilityTarget.Pet && !a.IsPetSummon && (a.HealMax<=0f || a.Spell!=null) &&
                 a.DurationSeconds>=(a.Spell==null ? 60f : 300f) && !a.HasFlag("feign") && Worthwhile(a))

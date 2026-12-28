@@ -55,7 +55,7 @@ internal sealed class ItemCell(Button button,Label amount,Func<InventoryItem> ba
             {
                 if(!item.IsEdible && !item.IsScroll && item.ChargesLeft(stack.Used) is >=0 and var left) details+=$"Charges  {left}\n";
                 if(item.IsScroll) details+=Folded(Scrolls.Readers(item))+"\n";
-                details+=Folded(item.Description)+$"\nRight-click to {(item.IsScroll ? "scribe" : item.Click!=null || !item.IsEdible ? "use" : item.IsFood ? "eat" : "drink")}\n";
+                details+=Folded(item.Description)+$"\nRight-click to {(item.IsScroll ? "scribe" : item.IsReadable ? "read" : item.Click!=null || !item.IsEdible ? "use" : item.IsFood ? "eat" : "drink")}\n";
             }
             if(stack!.Slots.Any(s=>s!=null)) details+="Holds  "+string.Join(", ",stack.Slots.OfType<InventoryItem>().Select(s=>(ItemDatabase.Get(s.Id)?.Name??s.Id)+(s.Count>1?$" x{s.Count}":"")).Chunk(3).Select(c=>string.Join(", ",c)+"\n")).Replace("\n, ",",\n");
             button.TooltipText=details+$"Value  {Currency.Format(item.ValueCopper)}";
@@ -172,7 +172,8 @@ public partial class CharacterSheetUI
 
     private void Use(ItemUse? use)
     {
-        if(use==null || IsCarrying) return;
+        // What identifies another item needs that one under the pointer.
+        if(use==null || IsCarrying && !Game.Combat.CombatEngine.Identifies(use.Item)) return;
         HideItem();
         ItemUsed?.Invoke(use);
     }
@@ -180,7 +181,7 @@ public partial class CharacterSheetUI
     /// <summary>Uses an item from a hotbar: a worn one first, then the first in the bags that has a charge left. A bag opens or closes.</summary>
     internal void UseFromBar(string id)
     {
-        if(ItemDatabase.Get(id) is not {} item || IsCarrying) return;
+        if(ItemDatabase.Get(id) is not {} item) return;
         if(item.BagSlots>0)
         {
             if(_character.Inventory.Root.Contents().FirstOrDefault(s=>s.Id==id) is {} bag) ToggleBag(bag);

@@ -35,6 +35,13 @@ Code: `Scripts/UI/ActionBarUI.Items.cs`.
 | Shadow Step | A jump of up to 15 m in a random direction. The distance is a guess. |
 | Glimpse | The camera zooms in. |
 | Reclaim Energy | The pet goes, and returns up to 75% of its mana cost. |
+| Identify | Pick up the item to ask about, then right-click the one that identifies. It tells the lore text in the chat. 4,900 items have one that says more than their name. |
+| Resurrection | Raises the nearest corpse in reach, the player's own or another player's, and gives back the share of the debt that the spell has. Another player is asked first, as with the [class spell](experience-and-death.md#bind-points-and-resurrection). |
+| Bind Affinity, Translocate, Arx Foris | Bind here, go home after a question, or go to Sanctus Seru. |
+| Summon Companion, Tiny Companion, Burnout and others for pets | They work on the pet and need one. |
+| Voice Graft | What the owner says comes from the [pet](pets.md). |
+| Concussion | The target hates the player less. |
+| Screech Immunity | The screech of an owlbear does nothing. |
 | Staffs and wands that summon | The pet of that spell, with its level and hit points. |
 
 ## Sources

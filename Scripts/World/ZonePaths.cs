@@ -37,7 +37,7 @@ internal sealed class ZonePaths
     private const float Step = 1.25f;
     private const float Wade = .6f, Shoulder = .35f, Stride = .3f, DeepestDrop = 40f;
     private const float Flat = .2f, Steep = .05f;
-    private const int SearchLimit = 40_000, FishLimit = 10_000, ChaseAreas = 1_500, PatrolAreas = 400, MostColumns = 250_000;
+    private const int SearchLimit = 40_000, FishLimit = 10_000, ChaseAreas = 1_500, MostAreas = 8_000, MostColumns = 250_000;
 
     private const byte Unknown = 254, None = 255, Low = 32, Drop = 64, Index = 31;
     private static readonly (int X, int Z)[] Around = [(1, 0), (1, 1), (0, 1), (-1, 1), (-1, 0), (-1, -1), (0, -1), (1, -1)];
@@ -553,14 +553,16 @@ internal sealed class ZonePaths
         var open = new PriorityQueue<int, float>();
         open.Enqueue(first, 0f);
         int nearest = first;
-        float left = float.MaxValue;
+        float left = float.MaxValue, eager = jumps ? 1f : 1.3f;
+        // Some routes cross half a zone in one leg.
+        int limit = jumps ? ChaseAreas : (int)MathF.Min(MostAreas, 300f + _areas[first].Middle.DistanceTo(goal) * 8f);
         arrives = false;
         while (open.TryDequeue(out int id, out _))
         {
             if (!done.Add(id)) continue;
             if (id == last) { nearest = id; arrives = true; break; }
             if (GivesWay(jumps)) break;
-            if (done.Count > (jumps ? ChaseAreas : PatrolAreas)) { _why = "too far around"; break; }
+            if (done.Count > limit) { _why = "too far around"; break; }
             var area = _areas[id];
             float togo = area.Middle.DistanceTo(goal), so = cost[id].Cost;
             if (togo < left) (left, nearest) = (togo, id);
@@ -574,7 +576,7 @@ internal sealed class ZonePaths
                 // The middles of the areas make a way look longer than it is.
                 if (far * .85f + ahead > most + 15f || cost.TryGetValue(other, out var old) && old.Cost <= far) continue;
                 cost[other] = (far, id);
-                open.Enqueue(other, far + ahead);
+                open.Enqueue(other, far + ahead * eager);
             }
         }
         var way = new HashSet<int>();

@@ -493,6 +493,9 @@ public partial class ContentWorldRenderer : Node3D
     }
 
     internal NearMobTemplate? PortraitModel(string id) => _actors.TryGetValue(id,out var actor) ? actor.Template : null;
+    /// <summary>The creature whose eyes the camera looks out of. Its own body would be in the way.</summary>
+    internal string? SeenThrough { get; set; }
+
     internal Node3D? BodyOf(string id) => _actors.TryGetValue(id,out var actor) ? actor.Model : null;
     public float GetActorHeight(string npcId) => _actors.TryGetValue(npcId, out Actor? a) ? a.HeightMeters : 1.8f;
 
@@ -579,7 +582,7 @@ public partial class ContentWorldRenderer : Node3D
         foreach (Actor a in _actors.Values)
         {
             SpawnedNpc npc = a.Npc;
-            bool seen = npc.IsAlive && !npc.Unseen;
+            bool seen = npc.IsAlive && !npc.Unseen && npc.Id != SeenThrough;
             if (a.Holder.Visible != seen) a.Holder.Visible = seen;
             var position = new Vector3(npc.WorldX, npc.WorldY, npc.WorldZ);
             float distance2 = cameraPosition?.DistanceSquaredTo(position) ?? 0;
@@ -645,12 +648,13 @@ public partial class ContentWorldRenderer : Node3D
             float speed = 0f;
             if (delta > 1e-4f && a.HasLastPosition)
             {
-                float ddx = npc.WorldX - a.LastX;
-                float ddz = npc.WorldZ - a.LastZ;
+                float ddx = npc.WorldX - a.LastX - npc.Carried.X;
+                float ddz = npc.WorldZ - a.LastZ - npc.Carried.Z;
                 float ddy = npc.Swimming ? npc.WorldY - a.LastY : 0f;
                 speed = MathF.Sqrt(ddx * ddx + ddy * ddy + ddz * ddz) / delta;
             }
-            var moved = new Vector3(npc.WorldX - a.LastX, npc.WorldY - a.LastY, npc.WorldZ - a.LastZ);
+            var moved = new Vector3(npc.WorldX - a.LastX - npc.Carried.X, npc.WorldY - a.LastY, npc.WorldZ - a.LastZ - npc.Carried.Z);
+            npc.Carried = default;
             bool known = a.HasLastPosition;
             a.LastX = npc.WorldX;
             a.LastY = npc.WorldY;

@@ -41,6 +41,7 @@ public partial class ActionBarUI : CanvasLayer
         public required Panel Frame;
         public required Panel Extension;
         public WindowGesture Gesture=null!;
+        public ScreenPlaces Places=null!;
         public Vector2 ResizeAnchor, ResizeDirection;
         public Button[] Buttons=new Button[SlotsPerPage];
         public TextureRect?[] Images=new TextureRect?[SlotsPerPage];
@@ -115,7 +116,7 @@ public partial class ActionBarUI : CanvasLayer
         if(free>=0) slots[free]=id;
     }
 
-    internal HotbarSave[] Snapshot()=>_bars.Select(b=>new HotbarSave{ X=b.Data.X,Y=b.Data.Y,Scale=b.Data.Scale,Columns=b.Data.Columns,Locked=b.Data.Locked,View=b.Data.View,Slots=b.Data.Slots.ToArray() }).ToArray();
+    internal HotbarSave[] Snapshot()=>_bars.Select(b=>new HotbarSave{ Places=b.Places.Copy(),X=b.Places.Current.X,Y=b.Places.Current.Y,Scale=b.Places.Current.Scale,Columns=b.Places.Current.Columns,Locked=b.Data.Locked,View=b.Data.View,Slots=b.Data.Slots.ToArray() }).ToArray();
     internal void Restore(HotbarSave[]? saved,string[] legacy)
     {
         CloseMenu();
@@ -139,7 +140,6 @@ public partial class ActionBarUI : CanvasLayer
     }
 
     private bool Available(string? id)=>!string.IsNullOrEmpty(id) && AbilityDatabase.Get(id) is {} a && _character.CanUse(a);
-    private Vector2 Travel(Bar b)=>(_root.Size-b.Frame.Size*b.Frame.Scale).Max(Vector2.Zero);
     private void SetView(Bar b,HotbarView view)
     {
         b.Data.View=view;
@@ -147,15 +147,14 @@ public partial class ActionBarUI : CanvasLayer
         Layout(b);
     }
     private static int Gap(Bar b) => b.Data.View switch { HotbarView.Compact=>0, HotbarView.Comfortable=>15, _=>5 };
-    private static int IconSize(Bar b) => (int)UiEditController.Snap(Math.Clamp(Cell*b.Data.Scale,30,105));
+    private static int IconSize(Bar b) => (int)UiEditController.Snap(Math.Clamp(Cell*b.Places.Current.Scale,30,105));
     private void Layout(Bar b,Vector2 preview=default)
     {
         if (_root.Size.X<1 || _root.Size.Y<1) return;
-        var d=b.Data;
         int gap=Gap(b), cell=IconSize(b), pitch=cell+gap;
         int maxCols=Math.Clamp((int)(_root.Size.X-gap)/pitch,1,SlotsPerPage);
         int maxRows=Math.Max(1,(int)(_root.Size.Y-gap)/pitch);
-        int cols=Math.Clamp(d.Columns,Math.Min(maxCols,(SlotsPerPage+maxRows-1)/maxRows),maxCols);
+        int cols=Math.Clamp(b.Places.Current.Columns,Math.Min(maxCols,(SlotsPerPage+maxRows-1)/maxRows),maxCols);
         int rows=(SlotsPerPage+cols-1)/cols;
         var size=WindowGesture.GridSize(_root,new Vector2(cols*pitch+gap,rows*pitch+gap).Max(preview));
         b.Frame.Size=size;
@@ -166,21 +165,19 @@ public partial class ActionBarUI : CanvasLayer
             b.Buttons[i].Position=new Vector2(gap+i%cols*pitch,gap+i/cols*pitch);
             b.Buttons[i].Scale=Vector2.One*(cell/(float)Cell);
         }
-        b.Frame.Position=WindowGesture.GridPosition(_root,size,Travel(b)*new Vector2(d.X,d.Y));
+        b.Frame.Position=WindowGesture.GridPosition(_root,size,b.Places.Position(size));
     }
     private void PlaceBar(Bar b,Vector2 pos)
     {
-        var fraction=pos/Travel(b).Max(Vector2.One);
-        b.Data.X=Math.Clamp(fraction.X,0,1);
-        b.Data.Y=Math.Clamp(fraction.Y,0,1);
+        b.Places.MoveTo(pos,b.Frame.Size);
         Layout(b);
     }
     private void CreateBar(Bar source)
     {
-        var data=new HotbarSave { Scale=source.Data.Scale,Columns=source.Data.Columns,View=source.Data.View,Locked=source.Data.Locked };
+        var data=new HotbarSave { View=source.Data.View,Locked=source.Data.Locked };
         var size=source.Frame.Size*source.Frame.Scale;
         var origin=source.Frame.Position;
-        var range=Travel(source);
+        var range=(_root.Size-size).Max(Vector2.Zero);
         var pos=origin;
         for(int k=1;k<=_bars.Count+1;k++)
         {
@@ -195,8 +192,11 @@ public partial class ActionBarUI : CanvasLayer
             }
             if(found)break;
         }
+        var place=source.Places.Current.Copy();
+        (place.ScreenWide,place.ScreenHigh)=(_root.Size.X,_root.Size.Y);
         var fraction=pos/range.Max(Vector2.One);
-        data.X=fraction.X; data.Y=fraction.Y;
+        (place.X,place.Y)=(fraction.X,fraction.Y);
+        data.Places=[place];
         AddBar(data);
     }
     internal void DeleteBar(int index)
@@ -225,15 +225,13 @@ public partial class ActionBarUI : CanvasLayer
         bool vertical=dir.X==0;
         b.ResizeAnchor=anchor;
         b.ResizeDirection=dir;
-        b.Data.Columns=ReflowColumns(vertical ? size.Y : size.X,gap,pitch,vertical);
+        b.Places.Edit().Columns=ReflowColumns(vertical ? size.Y : size.X,gap,pitch,vertical);
         // Only the live preview may extend beyond the wrapped icons.
         Layout(b,new Vector2(vertical ? 0 : size.X,dir.Y==0 ? 0 : size.Y));
         var frame=b.Frame;
         var pos=anchor-size*(-dir).Max(Vector2.Zero)+(size-frame.Size)*dir.Max(Vector2.Zero);
         frame.Position=WindowGesture.GridPosition(_root,frame.Size,pos);
-        var fraction=frame.Position/Travel(b).Max(Vector2.One);
-        b.Data.X=fraction.X;
-        b.Data.Y=fraction.Y;
+        b.Places.MoveTo(frame.Position,frame.Size);
     }
 
     private void AddBar(HotbarSave data)
@@ -243,6 +241,8 @@ public partial class ActionBarUI : CanvasLayer
         var extension=Box(frame,0,0,Cell,Cell,"0e1018","735d37",12);
         extension.MouseFilter=Control.MouseFilterEnum.Stop;
         var b=new Bar {Data=data,Frame=frame,Extension=extension};
+        if(data.Places is not {Count:>0}) data.Places=[new() { X=data.X,Y=data.Y,Scale=data.Scale,Columns=data.Columns }];
+        b.Places=new(_root,frame,data.Places,()=>frame.Size,true) { OldArea=UiEditController.OldArea("actionbar") };
         _bars.Add(b);
         _active??=b;
         b.Gesture=new WindowGesture {
@@ -360,7 +360,7 @@ public partial class ActionBarUI : CanvasLayer
         var slider=At(_menu,new HSlider {MinValue=30,MaxValue=105,Step=5,Value=IconSize(b),
             FocusMode=Control.FocusModeEnum.None},20,y+42,272,34);
         slider.ValueChanged+=value=>{
-            b.Data.Scale=(float)value/Cell;
+            b.Places.Edit().Scale=(float)value/Cell;
             Layout(b);
             label.Text=$"Icon size   {IconSize(b)} px";
         };
