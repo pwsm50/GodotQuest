@@ -1,5 +1,10 @@
 # EverQuest changelog
 
+## Unreleased — Windows snap only with Ctrl
+
+- Hold Ctrl while you drag a window to snap it to another one. Without Ctrl nothing snaps. Ctrl still pulls a window out of its group, and it can snap somewhere else in the same drag.
+- A bag that is snapped to another window no longer gets larger or smaller slots. It stretches along the edge by whole rows or columns. Bags that were already snapped go back to normal slots by themselves.
+
 ## Unreleased — Creatures on the mini map no longer flicker
 
 - With the mini map at the top edge of the screen, everything marked on it flickered while you ran south, and at the left edge while you ran east. The full map could lose its marks when part of it was off the screen.
@@ -37,9 +42,9 @@
 
 ## Unreleased — Windows that snap together
 
-- Drag a window near an edge of another one and let go: it lies against that edge and takes its width or height. An outline shows where it will go. This works for chat, hotbars, bags, frames, the maps and all other windows.
+- Hold Ctrl, drag a window near an edge of another one and let go: it lies against that edge and takes its width or height. An outline shows where it will go. This works for chat, hotbars, bags, frames, the maps and all other windows.
 - Windows that are snapped together move as one, and pulling one to another size takes its neighbors along.
-- Hold Ctrl while you drag to move one window out of its group, or to place a window without snapping.
+- Hold Ctrl while you drag to move one window out of its group.
 - The compass, the experience bar, the cast bar and the performance strip only snap above or below other windows.
 - Groups belong to each character, and `/ui` copies them too.
 

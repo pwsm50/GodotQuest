@@ -150,6 +150,7 @@ internal partial class WindowGesture : Node
             {
                 if (!_held) return;
                 _held = false;
+                if (!click.CtrlPressed) WindowSnap.Loose();
                 if (_pressed is {} pressed)
                 {
                     _pressed = null;
@@ -190,13 +191,22 @@ internal partial class WindowGesture : Node
             _fixedCorner = _origin + _startSize * (Reflow != null ? (-_direction).Max(Vector2.Zero) : (Vector2.One - _direction) / 2);
             viewport.SetInputAsHandled();
         }
-        if (!_held || input is not InputEventMouseMotion motion) return;
+        if (!_held) return;
+        // Ctrl counts at once, also while the mouse stands still.
+        if (input is InputEventKey { Keycode: Key.Ctrl, Echo: false } key && _moved && _direction == Vector2.Zero) Pull(Pointer, key.Pressed);
+        if (input is not InputEventMouseMotion motion) return;
+        viewport.SetInputAsHandled();
         Pointer = motion.Position;
-        if (_pressed != null && motion.Position.DistanceTo(_press) < 5) { viewport.SetInputAsHandled(); return; }
+        if (_pressed != null && motion.Position.DistanceTo(_press) < 5) return;
         _pressed = null;
         _moved = true;
+        Pull(motion.Position, motion.CtrlPressed);
+    }
+
+    private void Pull(Vector2 pointer, bool ctrl)
+    {
         var bounds = _panel.GetParent<Control>().Size;
-        var delta = (motion.Position - _press) / _panel.GetParent<Control>().GetGlobalTransform().Scale;
+        var delta = (pointer - _press) / _panel.GetParent<Control>().GetGlobalTransform().Scale;
         var pos = _origin + delta;
         var scale = _startScale;
         if (_direction != Vector2.Zero)
@@ -205,7 +215,6 @@ internal partial class WindowGesture : Node
             {
                 Reflow(_fixedCorner, _direction, _startSize, delta * _direction);
                 WindowSnap.Resizing(_panel);
-                viewport.SetInputAsHandled();
                 return;
             }
             static float Room(float direction, float corner, float bound)
@@ -220,11 +229,10 @@ internal partial class WindowGesture : Node
         if (_direction == Vector2.Zero)
         {
             var root = _panel.GetParent<Control>().GetGlobalTransform();
-            pos = root.AffineInverse() * WindowSnap.Carry(_panel, root * pos, motion.CtrlPressed, motion.Position.DistanceTo(_press));
+            pos = root.AffineInverse() * WindowSnap.Carry(_panel, root * pos, ctrl, pointer.DistanceTo(_press));
         }
         Changed?.Invoke(pos, scale);
         if (_direction == Vector2.Zero) WindowSnap.Carried(_panel);
         else WindowSnap.Resizing(_panel);
-        viewport.SetInputAsHandled();
     }
 }

@@ -25,17 +25,17 @@ The layout belongs to the character and stays on the player's own computer. Hotb
 
 ## Windows snapped together
 
-`Scripts/UI/WindowSnap.cs`. A window dropped within 20 units of another window's edge lies against it. An outline shows where. All that hang together move as one.
+`Scripts/UI/WindowSnap.cs`. With **Ctrl** held, a window dropped within 20 units of another window's edge lies against it. An outline shows where. All that hang together move as one.
 
-- **Size:** the window takes the width or height of that edge. Chat and the bars change only that side. Frames and other scaled windows keep their proportions. Hotbars and bags wrap and change their icons a little. The raid window only rearranges and may keep some room. Where the size is out of a window's limits, it snaps with the size it has.
-- **Ctrl** while dragging: no snapping, and a window leaves its group. Neighbors that still touch stay together.
+- **Size:** the window takes the width or height of that edge. Chat and the bars change only that side. Frames and other scaled windows keep their proportions. Hotbars wrap and change their icons a little. Bags keep the size of their slots: they take as many whole rows or columns as fit along the edge, and may end before it. The raid window only rearranges and may keep some room. Where the size is out of a window's limits, it snaps with the size it has.
+- **Without Ctrl** nothing snaps, and a drag moves the whole group. **With Ctrl** a window leaves its group and can snap somewhere else in the same drag. Neighbors that still touch stay together. Pressing or releasing Ctrl counts at once, and what counts in the end is whether it is held when the mouse button is released.
 - **Resizing** one makes those that match it follow.
 - **Lying down only** (`Flat`): compass, experience bar, cast bar and performance strip snap above and below, never to a side.
 - A group with a locked hotbar, bag or chat window does not move. Ctrl still takes an unlocked one out.
-- Chat windows: near an edge they snap, further in they become a tab. The tab in front holds the group.
+- Chat windows: dropped on another chat window they become a tab. With Ctrl they snap near an edge and become a tab further in. The tab in front holds the group.
 - The interface editor (K) follows the same rules. **Reset Layout** takes the HUD windows out of their groups.
 - The Escape menu, its settings, the level-up text and the Character UI window do not snap.
-- A group matches the edge of one window, not of two side by side. A group that is dragged to another window keeps its sizes.
+- A group matches the edge of one window, not of two side by side. Only single windows snap, never a whole group.
 
 Only the links are saved, under `snapped` in `floating-panels.cfg`, for each shape of screen, so `/ui` copies them. One window of a group is the anchor: its saved place says where the group is, and `Arrange` puts the others around it after each change of size or screen. Hotbars and chat windows have an `Id` for this, bags a random one. `ScreenPlace.Exact` marks a size that comes from a neighbor and is not rounded to the grid.
 

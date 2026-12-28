@@ -87,11 +87,10 @@ internal static class ScreenLayoutChecks
             var moved=a.Keys.Except(except).Where(k=>!b.TryGetValue(k,out var r) || !r.IsEqualApprox(a[k])).ToList();
             check(moved.Count==0 && b.Count==a.Count,what+string.Concat(moved.Select(k=>$"  [{k}: {a[k]} / {b.GetValueOrDefault(k)}]")));
         }
-        // With Ctrl, so that nothing snaps on the way. SnapChecks is about that.
         async Task Haul(Vector2 from,Vector2 by)
         {
-            async Task Move(Vector2 at,bool held) { view.PushInput(new InputEventMouseMotion{Position=at,GlobalPosition=at,ButtonMask=held?MouseButtonMask.Left:0,CtrlPressed=true},true); await Frames(2); }
-            async Task Button(Vector2 at,bool down) { view.PushInput(new InputEventMouseButton{Position=at,GlobalPosition=at,ButtonIndex=MouseButton.Left,Pressed=down,CtrlPressed=true},true); await Frames(2); }
+            async Task Move(Vector2 at,bool held) { view.PushInput(new InputEventMouseMotion{Position=at,GlobalPosition=at,ButtonMask=held?MouseButtonMask.Left:0},true); await Frames(2); }
+            async Task Button(Vector2 at,bool down) { view.PushInput(new InputEventMouseButton{Position=at,GlobalPosition=at,ButtonIndex=MouseButton.Left,Pressed=down},true); await Frames(2); }
             await Move(from,false); await Button(from,true); await Move(from+by/2,true); await Move(from+by,true); await Button(from+by,false);
         }
 

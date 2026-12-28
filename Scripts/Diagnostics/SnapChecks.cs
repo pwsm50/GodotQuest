@@ -49,6 +49,7 @@ internal static class SnapChecks
             await Button(from+by,false,ctrl);
             await Frames();
         }
+        async Task Ctrl(bool down) { view.PushInput(new InputEventKey{Keycode=Key.Ctrl,PhysicalKeycode=Key.Ctrl,Pressed=down,CtrlPressed=down},true); await Frames(2); }
         Control Hud(string id)=>world.Hud.GetEditablePanels().Single(p=>p.Id==id).Control;
         Control Bar(int i)=>game.ActionBar.SlotButtonForTest(0,i).GetParent<Control>();
         Control Chat(int i)=>game.Chat.PanelsForTest[i];
@@ -72,14 +73,23 @@ internal static class SnapChecks
         Place(Hud("hud_player"),new(1000,1200)); Place(Hud("hud_target"),new(1600,1200));
         Place(Hud("hud_compass"),new(900,20)); Place(Hud("hud_minimap"),new(20,20)); Place(Hud("hud_experience"),new(900,1390));
         await Frames();
-        await Put(Chat(0),new(300,900),true); await Put(Chat(1),new(1000,500),true); await Put(Chat(2),new(1700,500),true);
+        await Put(Chat(0),new(300,900)); await Put(Chat(1),new(1000,500)); await Put(Chat(2),new(1700,500));
         // Another width, so that there is something to match.
-        await Haul(new(Area(Chat(0)).End.X-2,Area(Chat(0)).GetCenter().Y),new(130,0),true);
+        await Haul(new(Area(Chat(0)).End.X-2,Area(Chat(0)).GetCenter().Y),new(130,0));
         var (a,b,c)=(Chat(0),Chat(1),Chat(2));
         check(Area(a).Size.X!=Area(b).Size.X && !WindowSnap.Grouped(a) && !WindowSnap.Grouped(b),$"to begin with nothing is together  {Area(a)} {Area(b)} {Area(c)}");
 
+        // Only Ctrl makes a window snap, and it counts at once, also while the mouse stands still.
+        var near=new Vector2(Area(a).Position.X+30,Area(a).Position.Y-Area(b).Size.Y-12);
+        await Put(b,near,before: async ()=>
+        {
+            check(WindowSnap.LandingForTest==null,"without Ctrl there is no outline");
+            await Ctrl(true); check(WindowSnap.LandingForTest!=null,"Ctrl on the way shows it at once");
+            await Ctrl(false); check(WindowSnap.LandingForTest==null,"and letting go of Ctrl takes it away");
+        });
+        check(!WindowSnap.Grouped(b) && Area(b).Position.DistanceTo(near)<5,$"without Ctrl it stays where it is dropped  {Area(b)} at {near}");
         // Above another one, with the outline on the way.
-        await Put(b,new(Area(a).Position.X+30,Area(a).Position.Y-Area(b).Size.Y-12),before: async ()=>
+        await Put(b,near,true,async ()=>
         {
             check(WindowSnap.LandingForTest is {} there && Near(there.Size.X,Area(a).Size.X) && Near(there.End.Y,Area(a).Position.Y),"an outline shows where it goes  "+WindowSnap.LandingForTest);
             await picture("snap-outline");
@@ -108,17 +118,22 @@ internal static class SnapChecks
         Above("a lower one stays on the other");
 
         // A third one, beside, takes the height. Then all three.
-        await Put(c,new(Area(a).End.X+11,Area(a).Position.Y+9));
+        await Put(c,new(Area(a).End.X+11,Area(a).Position.Y+9),true);
         check(Near(Area(c).Position.X,Area(a).End.X) && Near(Area(c).Position.Y,Area(a).Position.Y) && Near(Area(c).Size.Y,Area(a).Size.Y),$"beside another one it takes the height  {Area(c)} at {Area(a)}");
         var all=new[] { a,b,c }.Select(w=>Area(w).Position).ToArray();
         await Haul(Hold(c),new(-150,50));
         check(new[] { a,b,c }.Select((w,i)=>Area(w).Position-all[i]).All(d=>(d-new Vector2(-150,50)).Length()<5),"three move as one");
         await picture("snap-three");
 
-        // Ctrl takes one out, and nothing snaps while it is held.
+        // Ctrl takes one out, and it can snap somewhere else in the same pull.
         var stays=Area(a);
-        await Put(b,Area(b).Position+new Vector2(0,-12),true);
-        check(!WindowSnap.Grouped(b) && WindowSnap.Together(a,c) && Area(a)==stays && !Near(Area(b).End.Y,Area(a).Position.Y),"with Ctrl it leaves the group and does not snap, close as it is");
+        await Put(b,Area(b).Position+new Vector2(0,-90),true);
+        check(!WindowSnap.Grouped(b) && WindowSnap.Together(a,c) && Area(a)==stays && Area(b).End.Y<Area(a).Position.Y-50,"with Ctrl it leaves the group");
+        await Put(b,new(Area(a).Position.X+30,Area(a).Position.Y-Area(b).Size.Y-12),true);
+        await Put(b,new(Area(c).Position.X+12,Area(c).End.Y+8),true);
+        check(WindowSnap.Together(b,c) && Near(Area(b).Position.Y,Area(c).End.Y) && Near(Area(b).Size.X,Area(c).Size.X) && Area(a)==stays,$"and goes from one edge to another  {Area(b)} under {Area(c)}");
+        await Put(b,new(1000,300),true);
+        check(!WindowSnap.Grouped(b) && WindowSnap.Together(a,c),"and out again");
         await Haul(Hold(a),new(50,50));
         check(Near(Area(c).Position.X,Area(a).End.X) && WindowSnap.Together(a,c),"the rest stays together");
 
@@ -141,9 +156,9 @@ internal static class SnapChecks
 
         // Hotbars wrap to the size, windows of the HUD are scaled, also with another UI scale.
         var bar=Bar(0);
-        await Put(bar,new(Area(c).Position.X+8,Area(c).Position.Y-Area(bar).Size.Y-10));
+        await Put(bar,new(Area(c).Position.X+8,Area(c).Position.Y-Area(bar).Size.Y-10),true);
         check(Near(Area(bar).End.Y,Area(c).Position.Y) && Near(Area(bar).Size.X,Area(c).Size.X),$"a hotbar gets as wide as a chat window  {Area(bar)} on {Area(c)}");
-        await Put(Bar(1),new(Area(bar).Position.X-7,Area(bar).Position.Y-Area(Bar(1)).Size.Y-6));
+        await Put(Bar(1),new(Area(bar).Position.X-7,Area(bar).Position.Y-Area(Bar(1)).Size.Y-6),true);
         check(Near(Area(Bar(1)).End.Y,Area(bar).Position.Y) && Area(Bar(1)).Size.IsEqualApprox(Area(bar).Size),"two hotbars get the same size");
         var saved=game.ActionBar.Snapshot();
         var bars=new[] { Bar(0),Bar(1) }.Select(Area).ToArray();
@@ -157,12 +172,12 @@ internal static class SnapChecks
         await Frames(10);
         world.Hud.SetUiScale(90);
         await Frames();
-        await Put(target,new(Area(player).End.X+9,Area(player).Position.Y+14));
+        await Put(target,new(Area(player).End.X+9,Area(player).Position.Y+14),true);
         check(Near(Area(target).Position.X,Area(player).End.X) && Near(Area(target).Position.Y,Area(player).Position.Y) && Near(Area(target).Size.Y,Area(player).Size.Y),$"the target frame gets as high as the player's, at a UI scale of 90%  {Area(target)} at {Area(player)}");
         await Haul(Hold(player),new(-83,-37));
         check(Near(Area(target).Position.X,Area(player).End.X) && Near(Area(target).Position.Y,Area(player).Position.Y),"and moves with it");
         var experience=Hud("hud_experience");
-        await Put(experience,new(Area(player).Position.X+5,Area(player).End.Y+9));
+        await Put(experience,new(Area(player).Position.X+5,Area(player).End.Y+9),true);
         check(Near(Area(experience).Size.X,Area(player).Size.X) && Near(Area(experience).Position.Y,Area(player).End.Y),$"the experience bar gets as wide as the frame above it  {Area(experience)}");
         world.Hud.SetUiScale(100);
         await Frames();
@@ -171,9 +186,9 @@ internal static class SnapChecks
 
         // The compass only lies above or below.
         var (compass,map)=(Hud("hud_compass"),Hud("hud_minimap"));
-        await Put(compass,new(Area(map).End.X+10,Area(map).Position.Y+30));
+        await Put(compass,new(Area(map).End.X+10,Area(map).Position.Y+30),true);
         check(!WindowSnap.Grouped(compass),"the compass does not snap to the side of a window");
-        await Put(compass,new(Area(map).Position.X+6,Area(map).End.Y+10));
+        await Put(compass,new(Area(map).Position.X+6,Area(map).End.Y+10),true);
         check(WindowSnap.Together(compass,map) && Near(Area(compass).Position.Y,Area(map).End.Y) && Area(compass).Size.X>Area(compass).Size.Y*3,$"but below it  {Area(compass)} at {Area(map)}");
 
         // The interface editor moves groups too.
@@ -197,7 +212,7 @@ internal static class SnapChecks
             game.Sheet.ToggleBag(pouch);
             await Frames();
             var bag=game.Sheet.BagWindows[0].FrameForTest;
-            await Haul(Area(bag).Position+new Vector2(30,20),new Vector2(Area(target).Position.X+5,Area(target).Position.Y-Area(bag).Size.Y-8)-Area(bag).Position);
+            await Haul(Area(bag).Position+new Vector2(30,20),new Vector2(Area(target).Position.X+5,Area(target).Position.Y-Area(bag).Size.Y-8)-Area(bag).Position,true);
             check(WindowSnap.Together(bag,target) && Near(Area(bag).End.Y,Area(target).Position.Y),$"a bag snaps too  {Area(bag)} on {Area(target)}");
             game.Sheet.ToggleBag(pouch);
             await Frames();
@@ -206,6 +221,26 @@ internal static class SnapChecks
             await Frames();
             bag=game.Sheet.BagWindows[0].FrameForTest;
             check(Near(Area(bag).End.Y,Area(target).Position.Y) && Near(Area(bag).Position.X,Area(target).Position.X),"and opens again where its group is now");
+            game.Sheet.ToggleBag(pouch);
+
+            // Slots keep their size. Beside a higher window as many as fit stand below each other.
+            async Task<Control> Open() { game.Sheet.ToggleBag(pouch); await Frames(); return game.Sheet.BagWindows[0].FrameForTest; }
+            float Slot() { var s=game.Sheet.BagWindows[0].CellForTest(0); return s.Size.X*s.Scale.X; }
+            bag=await Open();
+            check(Near(Slot(),65),$"its slots have the normal size  {Slot()}");
+            Place(map,new(600,60)); await Frames();
+            await Haul(Area(bag).Position+new Vector2(30,20),new Vector2(1500,700)-Area(bag).Position);
+            await Haul(Area(bag).Position+new Vector2(30,20),new Vector2(Area(map).End.X+8,Area(map).Position.Y+6)-Area(bag).Position,true);
+            check(WindowSnap.Together(bag,map) && Near(Slot(),65) && Near(Area(bag).Position.X,Area(map).End.X) && Near(Area(bag).Position.Y,Area(map).Position.Y) && Area(bag).Size.Y<=Area(map).Size.Y+.1f && Area(bag).Size.Y+70>Math.Min(Area(map).Size.Y,6*70+45),$"beside a window it stretches by whole slots  {Area(bag)} at {Area(map)}");
+            await picture("snap-bag");
+            var high=Area(map).Size;
+            await Haul(new(Area(bag).End.X-2,Area(bag).GetCenter().Y),new(80,0));
+            check(Area(map).Size.IsEqualApprox(high) && Near(Slot(),65) && WindowSnap.Together(bag,map),"pulling the bag leaves the window beside it as it is");
+            // As it was saved while slots were scaled.
+            game.Sheet.ToggleBag(pouch); await Frames();
+            foreach(var p in pouch.Window!.Places!) (p.Scale,p.Exact,p.Columns)=(110,true,1);
+            bag=await Open();
+            check(Near(Slot(),65) && Near(Area(bag).Position.X,Area(map).End.X) && Area(bag).Size.Y<=Area(map).Size.Y+.1f,$"a bag with scaled slots goes back to normal  {Slot()} {Area(bag)}");
             game.Sheet.ToggleBag(pouch);
             root.Slots[slot]=null;
         }
