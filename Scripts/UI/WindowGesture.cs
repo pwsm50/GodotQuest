@@ -25,6 +25,14 @@ internal partial class WindowGesture : Node
     public Func<float>? PreferredScale;
     public Func<float>? SidePadding;
     public bool Held => _held;
+    /// <summary>The button is down already, and from now on it moves this window.</summary>
+    internal void Take()
+    {
+        if (!Input.IsMouseButtonPressed(MouseButton.Left)) return;
+        (_held,_pressed,_direction,_origin,_press)=(true,null,Vector2.Zero,_panel.Position,GetViewport().GetMousePosition());
+        _startScale=PreferredScale?.Invoke() ?? _panel.Scale.X;
+        _startSize=_panel.Size*_panel.Scale;
+    }
     private Control? _cursorOwner;
     private Control.CursorShape _previous;
 

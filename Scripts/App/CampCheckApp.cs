@@ -1094,6 +1094,16 @@ public abstract partial class CampCheckApp : Node3D
                 catch (Exception e) { GD.Print("LOOKS failed "+e); Leave(1); }
                 return;
             }
+            if (feel == "graphics")
+            {
+                CharacterSave.TestFolder ??= Path.Combine(Path.GetTempPath(), "camp-check-graphics", Guid.NewGuid().ToString("N"));
+                await StartWorldAsync(opts,false,CreateDefaultDraft(race: RaceId.Human),opts.Zone ?? "commons",null,"Graphics");
+                if (_session?.Gameplay is not {} graphicsGame) { Leave(1); return; }
+                await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
+                try { Leave(await GraphicsChecks.Run(graphicsGame,_session,DisplayServer.GetName()=="headless" ? null : CaptureAsync) ? 0 : 1); }
+                catch (Exception e) { GD.Print("GRAPHICS failed "+e); Leave(1); }
+                return;
+            }
             if (feel == "textures")
             {
                 CharacterSave.TestFolder ??= Path.Combine(Path.GetTempPath(), "camp-check-textures", Guid.NewGuid().ToString("N"));
@@ -1112,6 +1122,16 @@ public abstract partial class CampCheckApp : Node3D
                 await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
                 try { Leave(await EpicChecks.World(epicGame,_session,null,null,DisplayServer.GetName()=="headless" ? null : CaptureAsync) ? 0 : 1); }
                 catch (Exception e) { GD.Print("EPIC failed "+e); Leave(1); }
+                return;
+            }
+            if (feel == "ring")
+            {
+                CharacterSave.TestFolder ??= Path.Combine(Path.GetTempPath(), "camp-check-ring", Guid.NewGuid().ToString("N"));
+                await StartWorldAsync(opts,false,CreateDefaultDraft(),opts.Zone ?? "gfaydark",null,"Target ring");
+                if (_session?.Gameplay is not {} ringGame) { Leave(1); return; }
+                await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
+                try { Leave(await TargetRingChecks.Run(ringGame,_session,DisplayServer.GetName()=="headless" ? null : CaptureAsync) ? 0 : 1); }
+                catch (Exception e) { GD.Print("RING failed "+e); Leave(1); }
                 return;
             }
             if (feel == "shadow")

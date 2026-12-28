@@ -10,6 +10,7 @@ uniform sampler2D ripple_a : hint_normal, repeat_enable, filter_linear_mipmap_an
 uniform sampler2D ripple_b : hint_normal, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D foam_tex : repeat_enable, filter_linear_mipmap;
 global uniform vec3 zone_light;
+global uniform float water_mirror; // 1 shows the shore and whoever stands there on the water, a setting of the player
 uniform vec3 deep_color : source_color = vec3(0.02, 0.13, 0.17);
 uniform vec3 absorption = vec3(0.42, 0.16, 0.12);
 uniform float ripple_strength = 0.16;
@@ -30,6 +31,39 @@ void vertex() {
 float scene_distance(vec2 uv, mat4 inv_projection) {
 	vec4 p = inv_projection * vec4(uv * 2.0 - 1.0, texture(depth_tex, uv).r, 1.0);
 	return length(p.xyz / p.w);
+}
+
+// What the picture shows where a ray from the surface meets something, and how sure that is. Only what is on the screen can be mirrored.
+vec4 mirrored(vec3 from, vec3 way, mat4 projection, mat4 inv_projection, float start) {
+	if (way.z > 0.2) return vec4(0.0);
+	float reach = 0.0;
+	float stride = 0.35 + length(from) * 0.012;
+	float last = 0.0;
+	for (int i = 0; i < 26; i++) {
+		last = reach;
+		reach += stride * (i == 0 ? 0.3 + start : 1.0);
+		stride *= 1.17;
+		vec3 at = from + way * reach;
+		vec4 clip = projection * vec4(at, 1.0);
+		if (clip.w <= 0.0) return vec4(0.0);
+		vec2 uv = clip.xy / clip.w * 0.5 + 0.5;
+		if (any(lessThan(uv, vec2(0.0))) || any(greaterThan(uv, vec2(1.0)))) return vec4(0.0);
+		float behind = length(at) - scene_distance(uv, inv_projection);
+		if (behind <= 0.0) continue;
+		// Passed behind something thin in the foreground, not into it.
+		if (behind > stride * 1.6 + 0.4) continue;
+		float low = last, high = reach;
+		for (int k = 0; k < 5; k++) {
+			float middle = (low + high) * 0.5;
+			at = from + way * middle;
+			clip = projection * vec4(at, 1.0);
+			uv = clip.xy / clip.w * 0.5 + 0.5;
+			if (length(at) > scene_distance(uv, inv_projection)) high = middle; else low = middle;
+		}
+		vec2 rim = smoothstep(vec2(0.0), vec2(0.10), uv) * smoothstep(vec2(0.0), vec2(0.10), 1.0 - uv);
+		return vec4(textureLod(screen_tex, uv, 0.0).rgb, rim.x * rim.y * (1.0 - smoothstep(-0.2, 0.2, way.z)));
+	}
+	return vec4(0.0);
 }
 
 void fragment() {
@@ -102,10 +136,19 @@ void fragment() {
 		mirror *= 0.4;
 	} else if (falling) foam = max(foam, smoothstep(0.45, 0.7, speckle) * 0.6);
 
+	vec4 shore = vec4(0.0);
+	if (water_mirror > 0.0 && !below && !falling && painted_flow <= 0.0 && surface_distance < 250.0) {
+		// Flatter than the ripples themselves, or the picture would fall apart.
+		vec3 calm = normalize((VIEW_MATRIX * vec4(normalize(vec3(bumpy.x * 0.35, bumpy.y, bumpy.z * 0.35)), 0.0)).xyz);
+		float start = fract(52.9829189 * fract(dot(FRAGCOORD.xy, vec2(0.06711056, 0.00583715))));
+		shore = mirrored(VERTEX, reflect(-VIEW, calm), PROJECTION_MATRIX, INV_PROJECTION_MATRIX, start);
+		shore.a *= 1.0 - smoothstep(150.0, 250.0, surface_distance);
+	}
+
 	ALBEDO = vec3(foam);
-	EMISSION = body * (1.0 - mirror) * (1.0 - foam);
+	EMISSION = (body * (1.0 - mirror) + shore.rgb * mirror * shore.a) * (1.0 - foam);
 	ROUGHNESS = mix(0.06, 0.6, foam);
-	SPECULAR = below ? 0.0 : 0.5;
+	SPECULAR = below ? 0.0 : 0.5 * (1.0 - shore.a); // the sky is not seen where the shore is
 	METALLIC = 0.0;
 	// Fade the last few centimetres so the shoreline has no hard cut.
 	ALPHA = below ? 1.0 : smoothstep(0.0, 0.08, straight);

@@ -25,6 +25,7 @@ public partial class GameplaySession
         ActionBar.Macros=Macros;
         Macros.Changed+=ActionBar.RefreshMacros;
         Chat.MacroNames=()=>Macros.Items.Select(m=>m.Name);
+        Chat.Names=()=>Content.Npcs.Select(n=>n.Name).Concat(_bots.Select(b=>b.Actor.Name)).Concat(_peers.Values.Select(p=>p.Actor.Name)).Append(Character.Name);
         InitializeRooms();
     }
 

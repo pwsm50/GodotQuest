@@ -16,7 +16,7 @@ internal sealed class ZoneWalls
     /// <summary>How near a light the walls are looked at that might hold it.</summary>
     private const float Close = .45f;
 
-    private readonly Piece[] _pieces;
+    private Piece[] _pieces;
     private Vector4[] _fires = [];
 
     internal int Count => _pieces.Length;
@@ -61,6 +61,41 @@ internal sealed class ZoneWalls
             if (at.DistanceSquaredTo(a) < reach && at.DistanceSquaredTo(b) < reach && at.DistanceSquaredTo(c) < reach) return true;
         }
         return false;
+    }
+
+    /// <summary>Adds the corners of all triangles that reach into a box, except for those that look down.</summary>
+    internal void Near(Aabb around, List<Vector3> into)
+    {
+        Vector3 from = around.Position, to = around.End;
+        var known = new HashSet<(Vector3, Vector3)>();
+        foreach (var (points, corners, box) in _pieces)
+        {
+            Vector3 most = box.End;
+            if (box.Position.X > to.X || box.Position.Y > to.Y || box.Position.Z > to.Z || most.X < from.X || most.Y < from.Y || most.Z < from.Z) continue;
+            for (int i = 0; i + 2 < corners.Length; i += 3)
+            {
+                Vector3 a = points[corners[i]], b = points[corners[i + 1]], c = points[corners[i + 2]];
+                if (a.X > to.X && b.X > to.X && c.X > to.X || a.X < from.X && b.X < from.X && c.X < from.X) continue;
+                if (a.Z > to.Z && b.Z > to.Z && c.Z > to.Z || a.Z < from.Z && b.Z < from.Z && c.Z < from.Z) continue;
+                if (a.Y > to.Y && b.Y > to.Y && c.Y > to.Y || a.Y < from.Y && b.Y < from.Y && c.Y < from.Y) continue;
+                var way = (b - a).Cross(c - a);
+                float size = way.Length();
+                if (size < 1e-9f || way.Y < -.3f * size) continue;
+                // Some surfaces are there twice.
+                if (!known.Add((a + b + c, way))) continue;
+                into.Add(a);
+                into.Add(b);
+                into.Add(c);
+            }
+        }
+    }
+
+    /// <summary>For the checks: more surfaces than the zone has.</summary>
+    internal void AddForTest(Vector3[] corners)
+    {
+        var box = new Aabb(corners[0], Vector3.Zero);
+        foreach (var p in corners) box = box.Expand(p);
+        _pieces = [.. _pieces, new Piece(corners, Enumerable.Range(0, corners.Length).ToArray(), box)];
     }
 
     /// <summary>One piece as a mesh. May run on any thread. Null when nothing is left of it.</summary>

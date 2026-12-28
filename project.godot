@@ -47,6 +47,12 @@ zone_haze={
 "value": 0.0009
 }
 
+; Set by Scripts/World/WorldEffects.cs from the settings: whether water mirrors what stands around it.
+water_mirror={
+"type": "float",
+"value": 0.0
+}
+
 [physics]
 
 ; The player is drawn between physics steps (PlayerController.VisualPosition). Godot's own smoothing of step times would work against that.

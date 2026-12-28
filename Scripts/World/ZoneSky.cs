@@ -128,8 +128,8 @@ internal sealed partial class ZoneSky : Node3D
     }
 
     /// <summary>What the eye is in instead of air, or null once it is out again.</summary>
-    internal void Dive(Color color, float density) { _murk = (color, density); Air(Look); }
-    internal void Surface() { _murk = null; Air(Look); }
+    internal void Dive(Color color, float density) { _murk = (color, density); Air(Look); Shine(); }
+    internal void Surface() { _murk = null; Air(Look); Shine(); }
 
     /// <summary>How well the player sees in the dark.</summary>
     internal NightSight Eyes
@@ -144,6 +144,7 @@ internal sealed partial class ZoneSky : Node3D
     public override void _Process(double delta)
     {
         Lightning(delta);
+        Dress();
         if ((_wait -= delta) > 0) return;
         _wait = Often;
         Falls = _pinned ? Measured : Weather.At(_zone);
@@ -203,6 +204,7 @@ internal sealed partial class ZoneSky : Node3D
         var light = look.Light.SrgbToLinear();
         if (!_aside) RenderingServer.GlobalShaderParameterSet("zone_light", new Vector3(light.R, light.G, light.B));
         _first = false;
+        Shine();
     }
 
     private static void Aim(DirectionalLight3D light, SkyLook look)

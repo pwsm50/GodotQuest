@@ -72,12 +72,15 @@ public partial class ContentWorldRenderer : Node3D
     private readonly ContentRuntime _runtime;
     private readonly ActorModels _models;
     private readonly Dictionary<string, Actor> _actors = new(StringComparer.OrdinalIgnoreCase);
-    private readonly MeshInstance3D _targetRing;
+    private readonly TargetRing _targetRing;
+    internal TargetRing Ring => _targetRing;
     private SpawnedNpc? _target;
     private CampCheck.Player.PlayerController? _playerTarget;
     internal bool TargetOutlineVisible => _outlined.Count > 0;
     private readonly string? _assetsRoot;
     internal ZoneRegions? Water { get; init; }
+    /// <summary>What the target's ring is drawn on.</summary>
+    internal Func<ZoneWalls?>? Surfaces { get; init; }
 
     public int NativeAttacks { get; private set; }
     public int FallbackAttacks { get; private set; }
@@ -106,14 +109,7 @@ public partial class ContentWorldRenderer : Node3D
         _models = models;
         _assetsRoot = assetsRoot;
 
-        _targetRing = new MeshInstance3D
-        {
-            Name = "TargetRing",
-            Mesh = new PlaneMesh { Size = new Vector2(3,3) },
-            MaterialOverride = _ringShader,
-            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
-            Visible = false,
-        };
+        _targetRing = new TargetRing { Surfaces = () => Surfaces?.Invoke(), Water = () => Water };
         AddChild(_targetRing);
 
     }
@@ -560,7 +556,7 @@ public partial class ContentWorldRenderer : Node3D
         }
         if (_markerDirty || _markerLevel != (_characterState?.Level ?? 0) || _markerTargetLevel != (_target?.Def.Level ?? 0))
             RefreshMarker(h);
-        _targetRing.Position = feet + Vector3.Up * 0.07f;
+        _targetRing.Follow(ToGlobal(feet));
     }
 
     /// <summary>The body of a mount in this zone's models.</summary>

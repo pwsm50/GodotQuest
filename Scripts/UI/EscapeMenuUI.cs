@@ -44,7 +44,6 @@ public partial class EscapeMenuUI : CanvasLayer
 
     private CheckButton _fullscreenToggle = null!;
     private CheckButton _vsyncToggle = null!;
-    private CheckButton _shadowsToggle = null!;
     private CheckButton _showFpsToggle = null!;
     private HSlider _renderScaleSlider = null!;
     private HSlider _fovSlider = null!;
@@ -469,6 +468,7 @@ public partial class EscapeMenuUI : CanvasLayer
     {
         var tab = MakeTabContent();
         tab.AddChild(SectionTitle("GRAPHICS"));
+        AddPresetRow(tab);
 
         _fullscreenToggle = MakeCheckButton("Fullscreen", "Run the game in fullscreen mode.");
         _fullscreenToggle.Toggled += on =>
@@ -488,20 +488,7 @@ public partial class EscapeMenuUI : CanvasLayer
         };
         tab.AddChild(_vsyncToggle);
 
-        _shadowsToggle = MakeCheckButton("Shadows", "Shadows of the sun and the moon.");
-        _shadowsToggle.Toggled += on =>
-        {
-            if (_syncing) return;
-            _settings.Shadows = on;
-            CommitSettings();
-        };
-        tab.AddChild(_shadowsToggle);
-
-        AddTextureRow(tab);
         AddBarRow(tab);
-
-        _lightShadowsSlider = AddSliderRow(tab, "Light Shadows", "How many fires, lamps, torches and lightstones throw shadows at once, the nearest first. Lower is faster.",
-            0, GameSettings.MaxLightShadows, 1, v => v < 1 ? "Off" : $"{v:0}", v => { _settings.LightShadows = (int)Math.Round(v); CommitSettings(); }, out _);
 
         _renderScaleSlider = AddSliderRow(tab, "Render Scale", "3D resolution scale. Lower is faster; higher is sharper.",
             50, 200, 5, v => $"{v:0}%", v => { _settings.RenderScalePercent = (int)Math.Round(v); CommitSettings(); }, out _);
@@ -511,6 +498,13 @@ public partial class EscapeMenuUI : CanvasLayer
 
         _viewDistanceSlider = AddSliderRow(tab, "View Distance", "Far clip distance in meters. Lower shows less of the zone.",
             300, 1800, 50, v => $"{v:0} m", v => { _settings.ViewDistanceMeters = (float)v; CommitSettings(); }, out _);
+
+        AddTextureRow(tab);
+        _smoothing = AddChoiceRow(tab, "Edge Smoothing", SmoothingNotes, i => _settings.EdgeSmoothing = (CampCheck.World.EdgeSmoothing)i, out _smoothingNote);
+        _sunShadows = AddChoiceRow(tab, "Sun Shadows", ShadowNotes, i => _settings.SunShadows = (CampCheck.World.SunShadows)i, out _sunShadowsNote);
+        _lightShadowsSlider = AddSliderRow(tab, "Light Shadows", "How many fires, lamps, torches and lightstones throw shadows at once, the nearest first. Lower is faster.",
+            0, GameSettings.MaxLightShadows, 1, v => v < 1 ? "Off" : $"{v:0}", v => { _settings.LightShadows = (int)Math.Round(v); CommitSettings(); }, out _);
+        AddEffectRows(tab);
 
         _brightnessSlider = AddSliderRow(tab, "Brightness", "How light the world is drawn. Windows and texts stay as they are.",
             GameSettings.MinBrightnessPercent, GameSettings.MaxBrightnessPercent, 5, v => $"{v:0}%", v => { _settings.BrightnessPercent = (int)Math.Round(v); CommitSettings(); }, out _);
@@ -644,28 +638,7 @@ public partial class EscapeMenuUI : CanvasLayer
     ];
 
     private void AddTextureRow(VBoxContainer tab)
-    {
-        var row = new HBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
-        row.AddThemeConstantOverride("separation", 14);
-        var name = UiKit.Label("Textures", 21, UiKit.Text, false);
-        name.CustomMinimumSize = new Vector2(250, 0);
-        row.AddChild(name);
-        _textures = new OptionButton { CustomMinimumSize = new Vector2(260, 46), FocusMode = Control.FocusModeEnum.None, TooltipText = "How the pictures on characters, creatures, gear and the world are drawn." };
-        foreach (var look in TextureNotes) _textures.AddItem(look.Name);
-        row.AddChild(_textures);
-        _texturesNote = UiKit.Label("", 17, UiKit.Muted, false);
-        _texturesNote.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-        _texturesNote.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        row.AddChild(_texturesNote);
-        tab.AddChild(row);
-        _textures.ItemSelected += index =>
-        {
-            if (_syncing) return;
-            _settings.TextureLook = (CampCheck.World.TextureLook)(int)index;
-            _texturesNote.Text = TextureNotes[(int)index].Note;
-            CommitSettings();
-        };
-    }
+        => _textures = AddChoiceRow(tab, "Textures", TextureNotes, i => _settings.TextureLook = (CampCheck.World.TextureLook)i, out _texturesNote);
 
     private OptionButton _barLooks = null!;
     internal OptionButton BarLooksForTest => _barLooks;
@@ -961,10 +934,8 @@ public partial class EscapeMenuUI : CanvasLayer
         _syncing = true;
         _fullscreenToggle.ButtonPressed = _settings.Fullscreen;
         _vsyncToggle.ButtonPressed = _settings.VSync;
-        _shadowsToggle.ButtonPressed = _settings.Shadows;
-        _textures.Select((int)_settings.TextureLook);
-        _texturesNote.Text = TextureNotes[(int)_settings.TextureLook].Note;
         _barLooks.Select((int)_settings.BarLook);
+        SyncGraphics();
         _showFpsToggle.ButtonPressed = _settings.ShowFps;
         _renderScaleSlider.Value = _settings.RenderScalePercent;
         _fovSlider.Value = _settings.FovDegrees;
@@ -992,6 +963,7 @@ public partial class EscapeMenuUI : CanvasLayer
         if (_syncing) return;
         _settings.Save();
         _settings.Apply();
+        ShowPreset();
         if (_optionsStatus != null) _optionsStatus.Text = "Changes applied and saved.";
         SettingsChanged?.Invoke();
     }

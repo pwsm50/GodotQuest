@@ -5,6 +5,24 @@
 - Health, mana, casting, experience, loading and every other bar come in five new looks: polished glass, gold frame, living liquid, carved stone, and slim and slanted. Choose one under Escape, Graphics, Bars. Gold frame is the first one, and Plain brings the old bars back.
 - Lost health stays pale for a moment before it drains, and health under a quarter pulses.
 
+## Unreleased — A better looking world, with graphics presets
+
+- Bloom, sun rays, contact shading, bounced light, light in the air around fires, water that mirrors the shore, richer colors, smoother edges and farther sun shadows. Each can be turned off in Escape, Settings, Graphics.
+- Presets there: Low, Medium, High and Best. You start with High. What you change by hand stays as your own mix.
+- See [graphics](docs/reference/graphics.md).
+
+## Unreleased — Target rings follow the ground
+
+- The ring around your target bends with slopes, steps and walls instead of cutting into them. On lifts and ships, in deep water and high in the air it stays level at the feet.
+
+## Unreleased — A chat that is easier to tidy
+
+- Right-click a line in the chat to hide all lines like it, hide its kind, or move its kind to a window of its own or another one. Hidden lines brings them back.
+- Routine lines are left out from the start: sitting down, auto attack going off, misses between others and the like. Each chat window can show Everything, Normal or Quiet. Quiet also leaves out the single blows and what did not work.
+- The same line again no longer fills the chat. It counts on instead: "Your target is too far away, get closer! (×5)".
+- Drop a chat window on another to make tabs of them. A tab is marked when something new comes in. Pull a tab out to get the window back.
+- The log file still has every line.
+
 ## Unreleased — Dropped bags lie at your feet on a server
 
 - Whoever dropped a bag on a server right after a teleport could find it lying where they had been before, out of everybody's reach. The server now learns where you stand before it hears of the bag.
