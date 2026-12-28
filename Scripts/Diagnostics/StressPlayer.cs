@@ -109,7 +109,8 @@ internal static class StressPlayer
                 if (!app.Menu.ConfirmDraftForTest()) throw new InvalidDataException("the character was not accepted");
             }
             else app.Menu!.FindChild("EnterWorld", true, false).EmitSignal(BaseButton.SignalName.Pressed);
-            await Until(InWorld, "the world", 120);
+            await Until(() => InWorld() || app.Online == null, "the world", 120);
+            if (app.Online == null) throw new Lost("connection on the way into the world");
             if (File.Exists(made)) return;
             var game = app.World!.Gameplay!;
             // The server takes a new character only as it was made.

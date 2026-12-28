@@ -180,7 +180,8 @@ internal sealed partial class GameServer : Node
                 case ENetConnection.EventType.Connect:
                     peer.SetTimeout(32, 10_000, 45_000);
                     string from = peer.GetRemoteAddress();
-                    if (_guests.Values.Count(g => g.Account == null && g.Address == from) >= StrangersEach) { peer.PeerDisconnectNow(); break; }
+                    // Whoever came in now would hold up the end and be sent away again.
+                    if (_stopAt != null || _guests.Values.Count(g => g.Account == null && g.Address == from) >= StrangersEach) { peer.PeerDisconnectNow(); break; }
                     _guests[id] = new Guest(peer, from, Now);
                     break;
                 case ENetConnection.EventType.Disconnect:
