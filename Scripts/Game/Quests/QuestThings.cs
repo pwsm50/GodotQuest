@@ -53,6 +53,8 @@ internal sealed class NpcThing(QuestEngine engine, Life life) : BodyThing(engine
 {
     internal Life Life => life;
     private SpawnedNpc Npc => life.Npc;
+    /// <summary>Texture numbers from here on mean "leave it as it is".</summary>
+    private const int Untouched = 100;
     protected override string Kind => "NPC";
     protected override EqPlace Place => World.PlaceOf(Npc);
     // Scripts still ask a creature they have just sent away where it stood.
@@ -77,7 +79,12 @@ internal sealed class NpcThing(QuestEngine engine, Life life) : BodyThing(engine
             case "IsClient" or "GetGM": return Of(false);
             case "Connected": return Of(false);
             case "GetLevel": return Of(Npc.Def.Level);
-            case "GetRace" or "GetClass" or "GetDeity" or "GetGender" or "GetAppearance" or "GetBodyType": return Of(0);
+            case "GetRace": return Of(Npc.Def.Kin.Race);
+            case "GetGender": return Of(Npc.Def.Kin.Gender);
+            case "GetTexture": return Of(World.TextureOf(Npc));
+            case "GetSize": return Of(Npc.Def.HeightFeet);
+            case "GetAppearance": return Of(Npc.Rest);
+            case "GetClass" or "GetDeity" or "GetBodyType": return Of(0);
             case "GetNPCFactionID": return Of(Npc.Def.FactionGroup);
             case "GetPrimaryFaction": return Of(FactionTable.Primary(Npc.Def.FactionGroup));
             case "GetGroup" or "GetRaid": return Engine.Nobody;
@@ -174,11 +181,21 @@ internal sealed class NpcThing(QuestEngine engine, Life life) : BodyThing(engine
             case "GetSpawnPointH": return Of(World.HomeOf(Npc).Heading);
 
             case "DoAnim": if (acts) World.Play(Npc, a.Int(0)); return Done;
-            case "SetAppearance": return Done;
+            case "SetAppearance": if (acts) World.Pose(Npc, a.Int(0)); return Done;
             case "ChangeSize": if (acts) World.Resize(Npc, a.Float(0)); return Done;
-            case "SetRace": if (acts) World.TurnInto(Npc, a.Int(0), -1, -1); return Done;
-            case "SetGender": if (acts) World.TurnInto(Npc, -1, a.Int(0), -1); return Done;
-            case "SetTexture": if (acts) World.TurnInto(Npc, -1, -1, a.Int(0)); return Done;
+            // Another race forgets the gender it was given before, and a texture also counts for the head.
+            case "SetRace": if (acts) World.TurnInto(Npc, a.Int(0) > 0 ? Npc.Def.Shape with { Race = a.Int(0), Gender = -1 } : CreatureShape.None); return Done;
+            case "SetGender": if (acts) World.TurnInto(Npc, Npc.Def.Shape with { Gender = a.Int(0) }); return Done;
+            case "SetTexture": if (acts && a.Int(0) < Untouched) World.TurnInto(Npc, Npc.Def.Shape with { Skin = a.Int(0), Head = a.Int(0) }); return Done;
+            case "SendIllusionPacket":
+            {
+                if (!acts || a.Table(0) is not { } looks) return Done;
+                int Look(string name, int most) => looks.Get(name) is { Type: DataType.Number } v && v.Number >= 0 && v.Number < most ? (int)v.Number : -1;
+                int race = Look("race", short.MaxValue), skin = Look("texture", Untouched), head = Look("helmtexture", Untouched);
+                World.TurnInto(Npc, new CreatureShape(race > 0 ? race : -1, Look("gender", 3), skin, head >= 0 ? head : skin));
+                if (Look("size", 1000) is > 0 and var size) World.Resize(Npc, size);
+                return Done;
+            }
 
             // ---- what it carries
             case "AddItem": if (acts) World.AddLoot(Npc, a.Int(0)); return Done;

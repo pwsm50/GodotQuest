@@ -53,19 +53,27 @@ The creatures of Call of Xuzl, Servant of Ro, Host of the Elements, Wake the Dea
 
 ## Charm
 
+You can give a charmed creature items as well, in the pet window (P) or by clicking it. Weapons, armor, haste and resistances count, so an item with negative magic resistance makes the next charm hold better. As in EverQuest:
+
+- **When the charm breaks** it keeps everything, and uses it against you.
+- **When somebody kills it then**, your items are on its corpse with its own loot.
+- **When it dies while charmed**, they are gone.
+- It takes nothing with charges, no bags and no No Drop items. A thief can take small things from it.
+
 A charmed creature keeps its own health, blows and class skills. Every six seconds it may break free: one time in four it tests its resistance. The ability Total Domination lowers that. When it breaks free, it goes for whoever held it.
 
 ## Online
 
 The pet belongs to its owner's game, which moves it and fights for it. It tells the server what the pet is (`Msg.Pet`) and ten times a second where it is (`Msg.PetMoves`), and the server passes both on. The server keeps a stand-in on the owner's `Fighter`, so that creatures can hate it, follow it and strike it. What a creature does to a pet goes to the owner's game. `CreatureVitals.OnPet` says that a creature is after the pet of its holder.
 
-A charmed creature stays a creature of the server. Its health and effects are there, and the charmer's game moves it. The server ends the charm if the player leaves.
+A charmed creature stays a creature of the server. Its health and effects are there, and the charmer's game moves it. The server ends the charm if the player leaves. It also keeps what the creature was given (`SpawnedNpc.Gifts`, saved with the zone) and tells everybody with `Msg.PetGift`. A gift that arrives after the charm goes back to the giver.
 
 ## Code
 
 - `PetState.cs`: one pet. `CombatEngine.Pets.cs`: hate, orders, blows, spells, charm, gifts. `CombatEngine.PetSpells.cs`: the spells above, decoy and familiar.
 - `PetSpells.json`: the seven spells above and the creatures of two of them, written by hand.
 - `GameplaySession.Pets.cs`: bodies and steps of this game's pets, `/pet`, and what others are told. `GameplaySession.FarPets.cs`: the pets of others.
+- `CarriedGear.cs`: what given items do, for pets and creatures.
 - `PetWindow.cs`: the window. `ActionBarUI.Pets.cs`: its orders on a hotbar.
 - `PetInventoryWindow.cs`: what it carries. It shows the owner's own `PetState.Items`, so it needs nothing from a server.
 - Tests: `CAMP_CHECK_PETS_ONLY=rules`, `world` or `1` for both, and `CAMP_CHECK_ONLINE_ONLY=pets`.
@@ -76,7 +84,6 @@ A charmed creature stays a creature of the server. Its health and effects are th
 - A pet hits 82 times in 100 at its own level, 2 more or less for each level apart. The size of the sitting bonus and how often charm is tested are estimates too.
 - The names are put together from syllables written down from memory.
 - EverQuest took half the experience when a pet did most of the damage. Here it does not.
-- Charmed creatures take no weapons yet.
 - Health and blows of the decoy, the health of Zomm's elemental, and how often and how far the decoy is heard are estimates. The decoy's damage shield is missing, because no source gives its strength. It only angers creatures that are in the fight already.
 - Every familiar looks like an imp. That is what a source says of the first one, and none was found for the others.
 - Summon Warder is left out, because the beastlord's own line of spells replaced it.

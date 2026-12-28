@@ -1,3 +1,4 @@
+using CampCheck.Game.Content;
 using System.IO.Compression;
 using System.Security.Cryptography;
 using System.Text;
@@ -12,7 +13,7 @@ internal enum Msg : byte
     // Characters.
     Enter = 10, Entered, Leave, Save, Saved, Kicked, Delete, Deleted,
     // Other players.
-    Move = 20, Moves, Appeared, Gone, Gesture, Reach,
+    Move = 20, Moves, Appeared, Gone, Gesture, Reach, Landed,
     // Talk.
     Chat = 30, Who,
     // Creatures, from the server.
@@ -36,7 +37,8 @@ internal enum Msg : byte
     // Duels.
     DuelAsk = 150, DuelOffer, DuelAnswer, DuelBegun, DuelBlow, DuelState, DuelYield, DuelEnd,
     // The pets of a player, both ways.
-    Pet = 160, PetMoves,
+    // The gift is for a creature that somebody holds by a charm.
+    Pet = 160, PetMoves, PetGift,
     // Test players of a player.
     BotAsk = 170, BotGrant, BotCome, BotMoves, BotAct, BotClear,
     // The stalls of player traders in the Bazaar.
@@ -45,14 +47,15 @@ internal enum Msg : byte
     Split = 190, Inspect, Inspected,
     // The shelves of merchants. The last two come from the server.
     ShopOpen = 200, ShopClose, ShopTake, ShopGive, ShopShelf, ShopTaken,
-    // Player killing: whom the player may attack, how a rival is, what one does to another, and the end of one.
-    Rivals = 195, RivalState, RivalBlow, RivalFall,
+    // Player killing: whom the player may attack, how a rival is, what one does to another, the end of one, what became of a body
+    // whose player had left, and an item for whoever has won.
+    Rivals = 210, RivalState, RivalBlow, RivalFall, RivalAbsence, RivalTake, RivalGift,
 }
 
 internal static class Wire
 {
     /// <summary>Raise this whenever a message changes. Game and server have to agree on it.</summary>
-    internal const int Protocol = 39;
+    internal const int Protocol = 44;
     internal const int DefaultPort = 27960;
     internal const uint Magic = 0x43435145;
     /// <summary>The certificate carries this name, whatever the address of the server.</summary>
@@ -167,14 +170,15 @@ internal static class Wire
 /// <param name="Illusion">The race that a spell lets them look like, or 0.</param>
 /// <param name="Trades">They have a stall in the Bazaar. Only the server fills this in too.</param>
 /// <param name="Red">From a game: they follow Discord. From the server: others may attack them.</param>
+/// <param name="Light">The strongest light they wear or carry, see <see cref="Game.Items.ItemLight"/>.</param>
 /// <param name="Guild">Only the server fills this in, and <paramref name="Rank"/>, which counts from the leader down.</param>
 /// <param name="Marks">What they say about themselves, such as being away.</param>
 /// <param name="Keeper">For a test player, whoever summoned them. Only the server fills this in too.</param>
-internal sealed record PlayerLook(string Name, byte Race, byte Class, byte Gender, byte Face, byte Level, string Gear = "", int Illusion = 0, string Guild = "", byte Rank = 0, float Size = 0f, int Mount = 0, string Keeper = "", bool Trades = false, bool Red = false, Game.Social.PlayerMarks Marks = 0, string Surname = "")
+internal sealed record PlayerLook(string Name, byte Race, byte Class, byte Gender, byte Face, byte Level, string Gear = "", int Illusion = 0, string Guild = "", byte Rank = 0, float Size = 0f, int Mount = 0, string Keeper = "", bool Trades = false, bool Red = false, Game.Social.PlayerMarks Marks = 0, string Surname = "", byte Light = 0, byte Deity = 0)
 {
     internal void Write(BinaryWriter w)
     {
-        w.Write(Name); w.Write(Race); w.Write(Class); w.Write(Gender); w.Write(Face); w.Write(Level); w.Write(Gear); w.Write(Illusion); w.Write(Guild); w.Write(Rank); w.Write(Size); w.Write(Mount); w.Write(Keeper); w.Write(Trades); w.Write(Red); w.Write((byte)Marks); w.Write(Surname);
+        w.Write(Name); w.Write(Race); w.Write(Class); w.Write(Gender); w.Write(Face); w.Write(Level); w.Write(Gear); w.Write(Illusion); w.Write(Guild); w.Write(Rank); w.Write(Size); w.Write(Mount); w.Write(Keeper); w.Write(Trades); w.Write(Red); w.Write((byte)Marks); w.Write(Surname); w.Write(Light); w.Write(Deity);
     }
 
     /// <summary>For lists, where nobody sees their clothes.</summary>
@@ -187,7 +191,7 @@ internal sealed record PlayerLook(string Name, byte Race, byte Class, byte Gende
         : new(Name, 0, 0, 0, 0, 0, Guild: Marks.HasFlag(Game.Social.PlayerMarks.Anonymous) ? "" : Guild, Marks: Marks, Surname: Surname);
 
     internal static PlayerLook Read(BinaryReader r)
-        => new(r.ReadShort(), r.ReadByte(), r.ReadByte(), r.ReadByte(), r.ReadByte(), r.ReadByte(), r.ReadShort(Player.WornGear.MostLetters), r.ReadInt32(), r.ReadShort(), r.ReadByte(), Math.Clamp(r.ReadFinite(), 0f, 12f), r.ReadInt32(), r.ReadShort(), r.ReadBoolean(), r.ReadBoolean(), (Game.Social.PlayerMarks)r.ReadByte(), r.ReadShort());
+        => new(r.ReadShort(), r.ReadByte(), r.ReadByte(), r.ReadByte(), r.ReadByte(), r.ReadByte(), r.ReadShort(Player.WornGear.MostLetters), r.ReadInt32(), r.ReadShort(), r.ReadByte(), Math.Clamp(r.ReadFinite(), 0f, 12f), r.ReadInt32(), r.ReadShort(), r.ReadBoolean(), r.ReadBoolean(), (Game.Social.PlayerMarks)r.ReadByte(), r.ReadShort(), r.ReadByte(), r.ReadByte());
 }
 
 /// <summary>The pet of a player as others see it. Without a name there is none.</summary>
@@ -259,6 +263,10 @@ internal readonly record struct PlayerMove(uint Time, float X, float Y, float Z,
 
 internal enum CastPhase : byte { Begun, Done, Broken }
 
+/// <summary>On whom a spell takes hold. The number that goes with it is a creature's or a player's.</summary>
+/// <remarks>Whoever is helped learns of it with the help itself, so their game shows a friend's spell without this.</remarks>
+internal enum LandsOn : byte { Caster, Creature, Friend, Foe }
+
 /// <summary>A creature as the server has it. Offsets and names follow from the zone's own data, which both sides have.</summary>
 /// <param name="Id">Its name in the zone's data. The number stands for it afterwards.</param>
 /// <param name="Type">Who stands at that point now.</param>
@@ -267,18 +275,20 @@ internal enum CastPhase : byte { Begun, Done, Broken }
 /// <param name="Height">In feet. Quest scripts change it.</param>
 /// <param name="Side">The faction group that a quest script moved it to, or -1.</param>
 /// <param name="LootSeed">Decides what it carries, so that everyone sees the same in its hands.</param>
-internal sealed record CreatureState(ushort Number, string Id, int Type, byte Level, bool Alive, bool Provoked, CreatureVitals Vitals, float X, float Y, float Z, float Yaw, string Pet, ushort Owner, float Height, int Side, int LootSeed)
+/// <param name="Shape">What a quest script made of its looks.</param>
+/// <param name="Rest">Whether it sits, kneels or lies.</param>
+internal sealed record CreatureState(ushort Number, string Id, int Type, byte Level, bool Alive, bool Provoked, CreatureVitals Vitals, float X, float Y, float Z, float Yaw, string Pet, ushort Owner, float Height, int Side, int LootSeed, CreatureShape Shape, byte Rest)
 {
     internal void Write(BinaryWriter w)
     {
         w.Write(Number); w.Write(Id); w.Write(Type); w.Write(Level); w.Write(Alive); w.Write(Provoked);
         Vitals.Write(w);
-        w.Write(X); w.Write(Y); w.Write(Z); w.Write(Yaw); w.Write(Pet); w.Write(Owner); w.Write(Height); w.Write(Side); w.Write(LootSeed);
+        w.Write(X); w.Write(Y); w.Write(Z); w.Write(Yaw); w.Write(Pet); w.Write(Owner); w.Write(Height); w.Write(Side); w.Write(LootSeed); Shape.Write(w); w.Write(Rest);
     }
 
     internal static CreatureState Read(BinaryReader r)
         => new(r.ReadUInt16(), r.ReadShort(200), r.ReadInt32(), r.ReadByte(), r.ReadBoolean(), r.ReadBoolean(), CreatureVitals.Read(r),
-            r.ReadFinite(), r.ReadFinite(), r.ReadFinite(), r.ReadFinite(), r.ReadShort(), r.ReadUInt16(), r.ReadFinite(), r.ReadInt32(), r.ReadInt32());
+            r.ReadFinite(), r.ReadFinite(), r.ReadFinite(), r.ReadFinite(), r.ReadShort(), r.ReadUInt16(), r.ReadFinite(), r.ReadInt32(), r.ReadInt32(), CreatureShape.Read(r), r.ReadByte());
 }
 
 /// <param name="Holder">The player it is after, or 0.</param>

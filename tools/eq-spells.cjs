@@ -3,7 +3,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
-const completeHealing = 13, noEffect = 254, charisma = 10, summonPet = 33, summonUndead = 71, teleport = 83;
+const completeHealing = 13, noEffect = 254, charisma = 10, summonPet = 33, summonUndead = 71, summonWarder = 106, teleport = 83;
 const period = new Map(Object.entries(JSON.parse(fs.readFileSync(path.join(__dirname, 'mob-classes/spells-2000-03-14.json'))).spells)
     .map(([name, row]) => [spellKey(name), {name, level: row[0], mana: row[1], cast: row[2], range: row[3]}]));
 const periodNames = {110: 'Malise', 111: 'Malisement', 131: 'Enstill', 473: 'Invoke Fear2'};
@@ -13,7 +13,7 @@ function periodOf(spell) { return period.get(spellKey(periodNames[spell.id] || s
 function hasEffect(spell, ...kinds) {
     return Array.from({length: 12}, (_, i) => spell['effectid' + (i + 1)]).some(effect => kinds.includes(effect));
 }
-function isPetSpell(spell) { return hasEffect(spell, summonPet, summonUndead); }
+function isPetSpell(spell) { return hasEffect(spell, summonPet, summonUndead, summonWarder); }
 
 function spellRow(spell) {
     const effects = [];

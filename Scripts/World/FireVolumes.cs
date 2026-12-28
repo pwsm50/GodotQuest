@@ -1,3 +1,4 @@
+using System.Text.Json;
 using System.Text.RegularExpressions;
 using CampCheck.Shared;
 using Godot;
@@ -164,6 +165,59 @@ internal sealed partial class FireVolumes
                 var foot = pa + du * from.X + dv * (from.Y + area.Size.Y * .5f) + wall * size.Z * .55f;
                 Flames.Add(new Flame(foot, MathF.Atan2(wall.X, wall.Z), size, hue));
             }
+    }
+
+    [GeneratedRegex("fire|flame|torch|candle|brazier", RegexOptions.IgnoreCase)]
+    private static partial Regex Burning();
+
+    /// <summary>Particles of the zone's objects that are no fire: what they are called, and on how many objects.</summary>
+    internal Dictionary<string, int> OtherParticles { get; } = new();
+
+    /// <summary>
+    /// The lamps, torches and braziers of the later zones have no painted cards. Their flames are particles, and the extractor
+    /// writes down where they rise. Call before <see cref="Solve"/>. Without that file nothing happens.
+    /// </summary>
+    internal void ReadEmitters(string? assetsRoot, string zone, float unitScale)
+    {
+        string code = EqAssetsIndex.CleanKey(zone);
+        if (EqAssetsIndex.EmittersFile(assetsRoot, code) is not { } path) return;
+        try
+        {
+            using var doc = JsonDocument.Parse(File.ReadAllBytes(path));
+            foreach (var e in doc.RootElement.EnumerateArray())
+            {
+                float Number(string name) => e.GetProperty(name).GetSingle();
+                string pictures = string.Join(' ', e.GetProperty("pictures").EnumerateArray().Select(p => p.GetString()));
+                if (!Burning().IsMatch(pictures))
+                {
+                    OtherParticles[pictures] = OtherParticles.GetValueOrDefault(pictures) + 1;
+                    continue;
+                }
+                float[] at = e.GetProperty("at").EnumerateArray().Select(v => v.GetSingle()).ToArray(), tint = e.GetProperty("tint").EnumerateArray().Select(v => v.GetSingle()).ToArray();
+                // Lengths of particles are in EverQuest's own units, ten to one of the zone file.
+                float unit = Number("size") * unitScale * .1f;
+                float wide = Mathf.Clamp((Number("radius") + Number("scale")) * unit, .1f, 1.5f), high = Mathf.Clamp((Number("speed") * Number("life") * .001f + Number("scale")) * unit, .25f, 2.5f);
+                var foot = new Vector3(at[0], at[1], at[2]) * unitScale;
+                // Several clouds often make one fire.
+                if (Flames.Any(f => f.Base.DistanceTo(foot) < .15f)) continue;
+                Flames.Add(new Flame(foot, 0f, new Vector3(wide, high, wide), HueOf(pictures, tint)));
+            }
+        }
+        catch (Exception e) when (e is IOException or JsonException or KeyNotFoundException or InvalidOperationException or IndexOutOfRangeException)
+        {
+            GD.PushWarning($"EverQuest: the flames of {code} could not be read: {e.Message}");
+        }
+    }
+
+    private static Color HueOf(string pictures, float[] tint)
+    {
+        if (pictures.Contains("blue", StringComparison.OrdinalIgnoreCase)) return new Color(.13f, .38f, 1f);
+        if (pictures.Contains("green", StringComparison.OrdinalIgnoreCase)) return new Color(.12f, 1f, .22f);
+        if (pictures.Contains("purple", StringComparison.OrdinalIgnoreCase)) return new Color(.6f, .16f, 1f);
+        float most = Math.Max(tint[0], Math.Max(tint[1], tint[2])), least = Math.Min(tint[0], Math.Min(tint[1], tint[2]));
+        // A tint without a color of its own, or a warm one, leaves the picture as it is: an ordinary fire.
+        if (most <= 0 || least > most * .6f || tint[0] >= most) return new Color(1f, .39f, .07f);
+        return new Color(Math.Max(.07f, tint[0] / most), Math.Max(.07f, tint[1] / most), Math.Max(.07f, tint[2] / most));
     }
 
     /// <summary>Triangles of one material that touch, as one group each.</summary>

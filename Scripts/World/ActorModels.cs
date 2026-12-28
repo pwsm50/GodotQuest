@@ -67,6 +67,12 @@ internal sealed class ActorModels(string zone, NearMobTemplate fallback, string?
     internal static (int Skin, int Head) LookOf(string zone, NpcDef def)
     {
         if (def.Look is { } known) return known;
+        if (def.IsDisguised || def.Shape.Skin >= 0 || def.Shape.Head >= 0)
+        {
+            // Another body has none of the own one's colors, unless the script asks for one.
+            int own = def.IsDisguised ? 0 : def.Creature?.Texture ?? 0;
+            return (def.Shape.Skin >= 0 ? def.Shape.Skin : own, def.Shape.Head >= 0 ? def.Shape.Head : def.IsDisguised ? 0 : def.Creature?.Head ?? 0);
+        }
         int skin = RegionalSkin(def.HomeZone ?? zone, def.ModelCode.Trim().ToLowerInvariant(), def.Name);
         return (skin != 0 ? skin : def.Creature?.Texture ?? 0, def.Creature?.Head ?? 0);
     }

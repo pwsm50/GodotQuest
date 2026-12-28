@@ -259,9 +259,35 @@ public partial class GameplaySession
         if (BodyOf(Combat.Pet!) is not { } body || !InTalkRange(body)) { ShowMessage($"Move closer to {Combat.Pet!.Name} first."); return; }
         Sheet.PutBack();
         if (!Character.Inventory.Take(id)) { ShowMessage($"Put {item.Name} in your inventory first."); return; }
-        Combat.GivePet(item);
+        // The server has the creature, and says whether it was still charmed.
+        if (Combat.Pet!.Creature is { IsRemote: true }) Online?.Tell(Msg.PetGift, w => { w.Write(body.Number); w.Write(id); });
+        else Combat.GivePet(item);
         Sheet.UpdateBag();
         WorldChanged?.Invoke();
+    }
+
+    /// <summary>A creature of the server has got something, or could not take it any more.</summary>
+    private void HearGift(BinaryReader r)
+    {
+        ushort number = r.ReadUInt16(), by = r.ReadUInt16();
+        var item = ItemDatabase.Get(r.ReadShort(100));
+        var all = new List<string>();
+        for (int n = r.ReadByte(); n > 0; n--) all.Add(r.ReadShort(100));
+        bool mine = by != 0 && by == Online?.Id && item != null;
+        if (number == 0)
+        {
+            if (!mine) return;
+            Character.Inventory.Grant(item!.Id);
+            ShowMessage($"It is too late for that. You keep {item.Name}.");
+            Sheet.UpdateBag();
+            WorldChanged?.Invoke();
+        }
+        else if (_tracks.GetValueOrDefault(number)?.Npc is { } npc)
+        {
+            npc.Gifts.Clear();
+            npc.Gifts.AddRange(all);
+            if (mine) ShowMessage($"You give {item!.Name} to {npc.Name}.");
+        }
     }
 
     private void PetOrders(string text)

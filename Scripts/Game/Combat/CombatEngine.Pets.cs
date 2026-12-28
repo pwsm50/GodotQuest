@@ -267,7 +267,7 @@ public sealed partial class CombatEngine
         if (pet.Creature is { } creature) { if (!TickCharm(pet, creature, dt)) return; }
         else if (!TickPetEffects(pet, dt) || !TickDecoy(pet, dt)) return;
         if (pet.Target is { } old && (!old.IsAlive || old.IsCharmed || !AllMobs.Contains(old))) EndPetFight(pet);
-        if (pet.Target == null && !pet.Holds && !pet.Calmed) pet.Target = Attacker(pet);
+        if (pet.Target == null && !pet.Holds && !pet.Calmed) pet.Target = Attacker(pet) ?? Provoker(pet);
         TickPetBlows(pet, pet.Target, dt);
     }
 
@@ -438,8 +438,10 @@ public sealed partial class CombatEngine
 
     private void PetProc(PetState pet, int spellId, CombatMob mob)
     {
-        if ((ItemSpells.Get(spellId) ?? ClassSpells.Get(spellId)?.Spell ?? AlternateAbilities.Spell(spellId) ?? MobClassDatabase.Spell(spellId)) is { } spell) PetSpellLands(pet, spell, mob);
+        if (ProcOf(spellId) is { } spell) PetSpellLands(pet, spell, mob);
     }
+
+    private static MobSpell? ProcOf(int spellId) => ItemSpells.Get(spellId) ?? ClassSpells.Get(spellId)?.Spell ?? AlternateAbilities.Spell(spellId) ?? MobClassDatabase.Spell(spellId);
 
     private void PetSpellLands(PetState pet, MobSpell spell, CombatMob? mob)
     {
@@ -556,7 +558,8 @@ public sealed partial class CombatEngine
         if (_pet is not { IsAlive: true } pet) return "You do not have a pet.";
         if (item.IsNoDrop) return $"You cannot give {item.Name} away.";
         if (item.BagSlots > 0) return $"{pet.Name} has no use for a bag.";
-        if (pet.Creature != null) return $"{pet.Name} keeps to what it has.";
+        // Its corpse would give the item back with all charges.
+        if (pet.Creature != null && item.Click is { Charges: > 0 }) return $"{pet.Name} has no use for {item.Name}.";
         return pet.Items.Count >= MostPetItems ? $"{pet.Name} cannot carry more." : null;
     }
 

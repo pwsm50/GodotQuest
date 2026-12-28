@@ -143,7 +143,7 @@ namespace LanternExtractor.EQ.Wld.Fragments
                         pieceNew.ParticleCloud = fragments[meshReferenceIndex] as ParticleCloud;
                     }
 
-                    if (pieceNew.Name == "root")
+                    if (pieceNew.Name == "root" && pieceNew.MeshReference?.Mesh != null)
                     {
                         pieceNew.Name = FragmentNameCleaner.CleanName(pieceNew.MeshReference.Mesh);
                     }

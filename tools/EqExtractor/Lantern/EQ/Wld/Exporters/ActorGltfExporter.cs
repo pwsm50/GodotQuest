@@ -114,6 +114,7 @@ namespace LanternExtractor.EQ.Wld.Exporters
                 ? o.ObjectName.Equals(FragmentNameCleaner.CleanName(a), StringComparison.OrdinalIgnoreCase) || (!actors.Any(x => o.ObjectName.Equals(FragmentNameCleaner.CleanName(x), StringComparison.OrdinalIgnoreCase)) && o.ObjectName.Equals(ModelName(a), StringComparison.OrdinalIgnoreCase))
                 : ModelName(a).StartsWith(o.ObjectName, StringComparison.OrdinalIgnoreCase);
 
+            var emitters = new List<System.Text.Json.Nodes.JsonObject>();
             foreach (var actor in actors)
             {
                 // The second archive can repeat a model of the first.
@@ -157,27 +158,18 @@ namespace LanternExtractor.EQ.Wld.Exporters
                              && instance.Colors?.Colors != null
                              && instance.Colors.Colors.Any()))
                         {
-                            for (int i = 0; i < skeleton.Skeleton.Count; i++)
-                            {
-                                var bone = skeleton.Skeleton[i];
-                                var mesh = bone?.MeshReference?.Mesh;
-                                if (mesh != null)
-                                {
-                                    var originalVertices =
-                                        MeshExportHelper.ShiftMeshVertices(mesh, skeleton, false, "pos", 0, i);
-                                    gltfWriter.AddFragmentData(
-                                        mesh: mesh,
-                                        generationMode: ModelGenerationMode.Combine,
-                                        meshNameOverride: combinedMeshName,
-                                        singularBoneIndex: i,
-                                        objectInstance: instance,
-                                        instanceIndex: instanceIndex,
-                                        isZoneMesh: true);
-                                    mesh.Vertices = originalVertices;
-                                }
-                            }
+                            // Camp Check patch: meshes that hang on the whole skeleton were left out.
+                            MeshExportHelper.InPose(skeleton, (mesh, bone) => gltfWriter.AddFragmentData(
+                                mesh: mesh,
+                                generationMode: ModelGenerationMode.Combine,
+                                meshNameOverride: combinedMeshName,
+                                singularBoneIndex: bone,
+                                objectInstance: instance,
+                                instanceIndex: instanceIndex,
+                                isZoneMesh: true));
                         }
 
+                        emitters.AddRange(EmitterWriter.Of(skeleton, instance));
                         gltfWriter.AddCombinedMeshToScene(true, combinedMeshName, null, instance);
                         addedMeshOnce = true;
                         instanceIndex++;
@@ -187,6 +179,7 @@ namespace LanternExtractor.EQ.Wld.Exporters
 
             var exportFilePath = $"{wldFileZone.GetExportFolderForWldType()}{wldFileZone.ZoneShortname}.gltf";
             gltfWriter.WriteAssetToFile(exportFilePath, true);
+            EmitterWriter.Write(emitters, exportFilePath);
         }
 
         private static void ExportStaticActor(Actor actor, Settings settings, WldFile wldFile, ILogger logger)

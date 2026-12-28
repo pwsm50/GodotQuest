@@ -22,7 +22,7 @@ internal static class CastEffectChecks
         void Check(bool ok, string text) { GD.Print($"CASTFX {(ok ? "ok  " : "FAIL")} {text}"); if (!ok) failures++; }
         async Task Frame() => await game.ToSignal(game.GetTree(), SceneTree.SignalName.ProcessFrame);
         // Watches from start to end: shown in every frame of the cast, and gone right after.
-        async Task Watch(string id, string who, Func<bool> casting, float least, string? name = null)
+        async Task Watch(string id, string who, Func<bool> casting, float least, string? name = null, Func<bool>? again = null)
         {
             await Frame(); await Frame();
             int frames = 0, dark = 0;
@@ -36,7 +36,7 @@ internal static class CastEffectChecks
             }
             float took = (Time.GetTicksMsec() - start) / 1000f;
             await Frame(); await Frame();
-            Check(frames > 5 && dark <= 2 && took >= least && !Streams(game, id), $"{who}: effects through {frames - dark} of {frames} frames in {took:0.0} s, then none");
+            Check(frames > 5 && dark <= 2 && took >= least && (!Streams(game, id) || again?.Invoke() == true), $"{who}: effects through {frames - dark} of {frames} frames in {took:0.0} s, then none");
         }
 
         while (!game.Feedback.Loaded) await Frame();
@@ -79,7 +79,8 @@ internal static class CastEffectChecks
         state.RestoreAll();
         bot.CancelCast();
         for (int i = 0; i < 600 && bot.ActiveCast?.Id != spell.Id; i++) { bot.TryUseAbility(spell.Id); await Frame(); }
-        await Watch(actor.Id, "a test player", () => bot.ActiveCast?.Id == spell.Id, spell.CastTimeSeconds * .8f, "castfx-bot");
+        await Watch(actor.Id, "a test player", () => bot.ActiveCast?.Id == spell.Id, spell.CastTimeSeconds * .8f, "castfx-bot", again: () => bot.IsCasting); // It may go on with a spell of its own choice.
+        await LandingChecks.Friend(game, actor, bot, Check, Frame);
         game.ChatInput("/bot clear");
 
         var pet = PetChecks.Pet(game.Combat, "SumEarthR9");
@@ -282,5 +283,6 @@ internal static class CastEffectChecks
         await Until(() => pulses.Running.Any(p => p.Caster == npc.Id), "the reach of the creature's blast at the friend", 3);
         Check(seen.Shown == seen.Of, $"a creature that fights somebody else shows its spell the whole time, {seen.Shown} of {seen.Of} looks, and stops when interrupted");
         friend.Tell(Msg.Forget, w => { w.Write(npc.Number); w.Write(false); });
+        await LandingChecks.Online(app, friend, npc, id => Streams(game, id), Check, Until, Wait);
     }
 }

@@ -330,7 +330,8 @@ internal static class OnlineChecks
             }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "killing")
             {
-                await KillingChecks.Online(app, friend, look, p => friend.Move(Now(p, AvatarAnimState.Idle)), Tell, Check, Until, Wait, Picture);
+                await KillingChecks.Online(app, friend, look, () => OnlineClient.LogInAsync(app, new LoginForm("127.0.0.1", Port, "friend", Password, "", false)),
+                    (client, by) => client.EnterAsync(guest.Id, zone, by, Now(app.World!.Player!.GlobalPosition + new Vector3(2, 0, 0), AvatarAnimState.Idle)), p => friend.Move(Now(p, AvatarAnimState.Idle)), Tell, Check, Until, Wait, Picture);
                 return failures == 0;
             }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "ladders")
@@ -381,6 +382,20 @@ internal static class OnlineChecks
             game.Character.Unequip(EquipSlot.MainHand);
             await Until(() => firsts != null, "the first player's change of weapon", 5);
             Check(new CampCheck.Player.WornGear(firsts!.Gear, 0) is var worn && worn.At(EquipSlot.MainHand) == null && worn.At(EquipSlot.Chest) != null, "and the second sees the first put a weapon away");
+
+            // A lightstone in the pack, seen by the others.
+            string stone = ItemDatabase.All.First(i => i.EqNumber == 10300).Id;
+            friend.Look(look = look with { Light = 11 });
+            await Until(() => game.Actors.LightOf(other2.Id) == 11, "the second player's light", 5);
+            Check(game.Actors.LightOf(other2.Id) == 11 && game.Actors.BodyOf(other2.Id) == body, "a greater lightstone shines on the second player");
+            friend.Look(look = look with { Light = 0 });
+            await Until(() => game.Actors.LightOf(other2.Id) == 0, "the light to go", 5);
+            Check(game.Actors.LightOf(other2.Id) == 0, "and goes out when it is put into a bag");
+            firsts = null;
+            game.Character.Inventory.Gain(stone);
+            await Until(() => firsts?.Light == 10, "the first player's light", 5);
+            Check(firsts?.Light == 10, "and the second sees the first one's lightstone");
+            game.Character.Inventory.Take(stone);
 
             // The bank's shared places are for one game at a time, and this account has only one in the world.
             (bool Busy, long Stamp)? bank = null;
@@ -1547,9 +1562,26 @@ internal static class OnlineChecks
         var home = app.World!.Player!.GlobalPosition;
         await Until(() => new Vector3(third.WorldX, third.WorldY, third.WorldZ).DistanceTo(home) < 6f, "it to follow", 15);
         Check(moves > 0, "it follows its new master");
+        // The server keeps what it is given, and everybody sees it.
+        var gift = ItemDatabase.All.First(i => i.InWorld && !i.IsNoDrop && !i.IsTwoHanded && CarriedGear.Wields(i));
+        var told = new List<(ushort Number, ushort By, string Item)>();
+        friend.Shared += (kind, r) => { if (kind == Msg.PetGift) told.Add((r.ReadUInt16(), r.ReadUInt16(), r.ReadShort(100))); };
+        bool Has() => game.Character.Inventory.AllIds().Contains(gift.Id);
+        game.Character.Inventory.Grant(gift.Id);
+        game.Sheet.Open();
+        await Wait(.1);
+        game.Sheet.CellForTest(Array.FindIndex(game.Character.Inventory.Root.Slots, x => x?.Id == gift.Id)).EmitSignal(BaseButton.SignalName.Pressed);
+        Check(game.GiveToPet(third), "the player offers it a weapon");
+        await Until(() => third.Gifts.Contains(gift.Id), "the server to hand it over", 5);
+        await Until(() => told.Count > 0, "the friend to hear of it", 5);
+        Check(!Has() && told[0] == (third.Number, app.Online!.Id, gift.Id) && game.Combat.Pet!.InHand(false) == gift, $"it has {gift.Name}, and everybody knows");
+        game.Sheet.Close();
         game.ChatInput("/pet get lost");
         await Until(() => !slave.IsCharmed && vitals.GetValueOrDefault(third.Number).Holder == app.Online!.Id, "it to turn on the player", 5);
         Check(true, "and turns on them when it is let go");
+        app.Online!.Tell(Msg.PetGift, w => { w.Write(third.Number); w.Write(gift.Id); });
+        await Until(Has, "a gift that came too late to come back", 5);
+        Check(third.Gifts.Count == 1 && LootTables.Left(app.World!.ZoneCode, third).Drops.Any(d => d.Id == gift.Id), "a gift after the charm comes back, and the first one waits for whoever kills it");
         Ask(Msg.Hit, third, w => { w.Write(100000); w.Write(true); w.Write(false); });
         await Until(() => !third.IsAlive, "the end of it", 5);
         game.Character.SetAllAbilities(false);

@@ -63,7 +63,9 @@ public partial class GameplaySession
     private void LeaveCorpse()
     {
         // The coin goes to a player who struck the last blow, and only creatures and accidents cost experience.
-        bool fell = FellToRival();
+        bool fell = FellToRival(out ushort? slayer);
+        int prize = slayer != null ? Combat.CoinsCopper : 0;
+        Combat.TrySpendCoins(prize);
         Vector3 at = RestingPlace();
         RaceDef race = ClassicCharacterData.GetRace(_draft.Race);
         var corpse = new PlayerCorpse
@@ -74,6 +76,7 @@ public partial class GameplaySession
         Combat.TrySpendCoins(corpse.Copper);
         Character.LeaveBelongings(corpse);
         Graves.Add(corpse);
+        if (slayer is { } winner) TellFall(winner, prize, corpse);
         _fresh = corpse;
         (_waited, _raising, _released) = (0f, 0f, false);
         _raiser = null;

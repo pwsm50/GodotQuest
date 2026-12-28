@@ -47,6 +47,7 @@ public partial class GameplaySession
         engine.MobCastFinished += (mob, spell, _, _) => ReportCast(engine, mob, spell, CastPhase.Done);
         engine.MobCastFinished += (mob, spell, _, _) => ShowMobReach(mob, spell);
         engine.MobCastInterrupted += (mob, spell) => ReportCast(engine, mob, spell, CastPhase.Broken);
+        engine.VisualEffect += (spell, mob, cast) => { if (IsServer && !cast && mob != null && Content.FindNpc(mob.DefId) is { } npc) Ear?.Landed(npc, spell.Id); };
         engine.MobSpecialAttack += (mob, _) => ReportSwing(mob);
         engine.MobSwung += ReportSwing;
         engine.MobCastFinished += (mob, spell, _, _) => { if (spell.Has(CombatEngine.GateEffect)) GateHome(mob); };
@@ -125,9 +126,11 @@ public partial class GameplaySession
     private SpawnedNpc MakeMobPet(string id, CombatMob owner, MobPetTemplate pet, Vector3 at)
     {
         MobProfile kind = pet.Profile;
+        bool warder = pet.Type.StartsWith("BLpet", StringComparison.Ordinal);
+        string people = Content.FindNpc(owner.DefId)?.Def.ModelCode ?? "";
         SpawnedNpc npc = Content.AddDebugMob(new NpcDef
         {
-            Id = id, Name = owner.Name + "'s pet", Kind = NpcKind.Mob, IsAttackable = true, ModelCode = PetModel(pet),
+            Id = id, Name = owner.Name + (warder ? "'s warder" : "'s pet"), Kind = NpcKind.Mob, IsAttackable = true, ModelCode = warder ? WarderModel(people) : PetModel(pet),
             Level = kind.Level, HeightFeet = pet.Size, MaxHp = pet.Hp, DamageMin = Math.Max(1, kind.ListedMinHit), DamageMax = Math.Max(1, kind.ListedMaxHit),
             AttackDelaySeconds = 3f, RespawnSeconds = float.PositiveInfinity,
             OffsetX = at.X - Content.OriginX, OffsetZ = at.Z - Content.OriginZ, GroundHintY = at.Y,
@@ -141,6 +144,12 @@ public partial class GameplaySession
         _petTypes[id] = pet.Type;
         return npc;
     }
+
+    /// <summary>The companion of a beastlord depends on their people, as it does for players.</summary>
+    internal static string WarderModel(string people) => (people.Length > 1 ? people[..2].ToLowerInvariant() : "") switch
+    {
+        "ke" => "tig", "tr" => "all", "og" => "bea", _ => "wol",
+    };
 
     private static string PetModel(MobPetTemplate pet) => pet.Race switch
     {

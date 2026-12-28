@@ -56,6 +56,14 @@ internal static class OnlineRestChecks
         await Until(() => mob.Hp > low, "its new strength", 5);
         Check(mob.Aggroed, $"it gates to its post, {low} to {mob.Hp} of {mob.MaxHp} health, and does not forget the player");
 
+        // A beastlord's companion, called in this game and made by the server.
+        var call = MobClassDatabase.Spell("Spirit of Keshuval")!;
+        SpawnedNpc? Warder() => game.Content.Npcs.FirstOrDefault(n => n.IsRemote && n.IsAlive && n.Name == npc.Name + "'s warder");
+        await Until(() => { if (mob.Casting == null && Warder() == null) game.Combat.MobBeginCast(mob, call, mob); return Warder() != null; }, "its warder", 60);
+        Check(Warder() is { Def: { ModelCode: "wol", Level: 22 } }, "it calls a warder, which the server shows as a wolf");
+        friend.Tell(Msg.Hit, w => { w.Write(Warder()!.Number); w.Write(100_000); w.Write(false); w.Write(false); });
+        await Until(() => Warder() == null, "the warder's death", 5);
+
         // Nobody is left to fight.
         game.Combat.Forget(mob);
         Ask(Msg.Forget, _ => { });

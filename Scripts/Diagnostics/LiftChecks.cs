@@ -29,6 +29,7 @@ internal static class LiftChecks
         public void Told(Vector3 at, UI.ChatKind kind, string text) { }
         public void Struck(SpawnedNpc npc, ushort by, int amount) { }
         public void Cast(SpawnedNpc npc, int spell, Net.CastPhase phase) { }
+        public void Landed(SpawnedNpc npc, string spell) { }
         public void Died(SpawnedNpc npc, IReadOnlyDictionary<ushort, int> damage) { }
         public void Removed(SpawnedNpc npc) { }
         public void Do(ushort to, Net.Deed deed, Action<BinaryWriter> body) { }

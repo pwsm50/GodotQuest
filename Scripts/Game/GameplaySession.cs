@@ -945,6 +945,13 @@ public partial class GameplaySession : Node
         WorldChanged?.Invoke();
     }
 
+    /// <summary>A creature changed its looks or size.</summary>
+    private void ShowShape(SpawnedNpc npc)
+    {
+        if (_combatMobs.TryGetValue(npc.Id, out var mob)) mob.BodyRadius = BodyRadius(npc.Def);
+        Actors?.ReplaceActor(npc);
+    }
+
     private void RegisterActor(SpawnedNpc npc)
     {
         PrepareRaidBoss(npc);
@@ -974,6 +981,7 @@ public partial class GameplaySession : Node
                 Y = npc.WorldY,
                 Z = npc.WorldZ,
                 Yaw = npc.Yaw,
+                Gifts = npc.Gifts,
             };
             SetMobClass(mob, npc.Def);
             _combatMobs[npc.Def.Id] = mob;
@@ -1258,6 +1266,8 @@ public partial class GameplaySession : Node
         TickDoors(step);
         TickTraps(step);
         TickShips();
+        // What shines may have come into the pack or left it.
+        if (_world.Player is { } bearer) CarriedLight.On(bearer, bearer.IsDead ? 0 : ItemLight.Of(Character), bearer.VisualHeightMeters);
         TickOnline(step);
         TickFollowing(step);
         TickSocial(step);
@@ -1417,7 +1427,7 @@ public partial class GameplaySession : Node
             npc.CurrentHp = mob.Hp;
             Combat.AddMob(mob);
         }
-        foreach (var rival in _rivals.Values) Combat.AddMob(rival);
+        foreach (var rival in _rivals.Values.Concat(_rivalPets.Values)) Combat.AddMob(rival);
         _world.Player?.SetCombat(false);
     }
 

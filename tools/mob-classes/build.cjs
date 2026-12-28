@@ -26,7 +26,7 @@ const factions = byId('npc_faction');
 const pets = new Map(tables.pets.filter(row => row.petpower <= 0).map(row => [row.type, row]));
 
 // EQ class id to the spell list that class uses when a creature names none.
-const classLists = {2: 1, 12: 2, 11: 3, 13: 4, 14: 5, 10: 6, 6: 7, 3: 8, 5: 9, 4: 10};
+const classLists = {2: 1, 12: 2, 11: 3, 13: 4, 14: 5, 10: 6, 6: 7, 3: 8, 5: 9, 4: 10, 15: 12};
 const harmTouch = 88, layOnHands = 87;
 
 // What the client of 14 March 2000 knew, just before the first expansion. Spells that no class could
@@ -36,10 +36,10 @@ const highestLevels = [50, 60, 60, 60, 65], dropped = new Map();
 const laterSpecials = new Set(['3', '4', '5']), velious = 2;
 // A list that an expansion changed gets this number times the expansion added to its own.
 const laterCopy = 10000000;
-// Beastlords came with a later expansion. Shaman is the nearest class of the time.
 // Lists made here for creatures seen with a pet: this number plus the creature's id.
 const seenPetList = 1000000, petSpellType = 32;
-const beastlord = 15, beastlordList = 12, shaman = 10;
+// Beastlords came with Luclin. Those who stand in older zones have the spells of that time.
+const beastlord = 15, luclin = 3;
 
 const entriesOf = new Map();
 for (const entry of tables.npc_spells_entries) addEntry(entry);
@@ -49,7 +49,8 @@ checkClassLists();
 giveSeenPets();
 
 const zoneNames = [], types = new Map();
-Object.values(classLists).forEach(listFor);
+Object.values(classLists).filter(list => list !== classLists[beastlord]).forEach(listFor);
+at(luclin, () => listFor(classLists[beastlord]));
 for (const zone of book.classic) {
     const takp = book.load(zone);
     const known = new Set();
@@ -131,6 +132,15 @@ console.log(`${all.length} creatures: ${count('takp')} TAKP, ${count('peq')} Pro
     `${Object.keys(outSpells).length} spells, ${Object.keys(outLists).length} lists, ${Object.keys(petRows).length} pets.`);
 function count(source) { return all.filter(row => row[5] === source).length; }
 
+/** Does something as it was in the time of another expansion. */
+function at(time, make) {
+    const now = expansion;
+    expansion = time;
+    const made = make();
+    expansion = now;
+    return made;
+}
+
 function addEntry(entry) { (entriesOf.get(entry.npc_spells_id) ?? entriesOf.set(entry.npc_spells_id, []).get(entry.npc_spells_id)).push(entry); }
 
 /** The number under which the game finds a spell list as it was in this expansion. */
@@ -181,10 +191,10 @@ function addProjectEq(zone, row) {
 // [body type, sees invisible, sees invisible to undead]
 function typeRow(row) {
     const eqClass = classOf(row.class);
-    const listed = row.npc_spells_id === beastlordList ? classLists[shaman] : row.npc_spells_id;
-    const list = listed > 0 && lists.has(listed) ? listed : 0;
+    const list = row.npc_spells_id > 0 && lists.has(row.npc_spells_id) ? row.npc_spells_id : 0;
+    const numberOf = id => eqClass === beastlord ? at(Math.max(expansion, luclin), () => listFor(id)) : listFor(id);
     return [cleanName(row.name), row.level, row.maxlevel || 0, 'takp', eqClass,
-        list ? listFor(list) : classLists[eqClass] ? -listFor(classLists[eqClass]) : 0, row.mana || 0,
+        list ? numberOf(list) : classLists[eqClass] ? -numberOf(classLists[eqClass]) : 0, row.mana || 0,
         [row.STR, row.STA, row.DEX, row.AGI, row._INT, row.WIS, row.CHA],
         [row.MR, row.CR, row.DR, row.FR, row.PR], [row.AC, row.mindmg, row.maxdmg, row.attack_delay],
         (row.special_abilities || '').split('^').filter(part => part && (expansion >= velious || !laterSpecials.has(part.split(',')[0]))).join('^'), factions.get(row.npc_faction_id)?.primaryfaction || 0,
@@ -193,8 +203,7 @@ function typeRow(row) {
 
 // 20 to 34 are the guild masters of classes 1 to 15. 40, 41 and 61 trade and do not fight as a class.
 function classOf(id) {
-    const eqClass = id >= 20 && id <= 34 ? id - 19 : id >= 1 && id <= 15 ? id : 1;
-    return eqClass === beastlord ? shaman : eqClass;
+    return id >= 20 && id <= 34 ? id - 19 : id >= 1 && id <= 15 ? id : 1;
 }
 // A spell that a class learns must be learnable at the time. Spells only creatures have stay.
 function isLater(spell) {
@@ -263,7 +272,7 @@ function giveSeenPets() {
 }
 function checkClassLists() {
     const words = {2: 'Cleric', 12: 'Wizard', 11: 'Necromancer', 13: 'Magician', 14: 'Enchanter', 10: 'Shaman',
-        6: 'Druid', 3: 'Paladin', 5: 'Shadowknight', 4: 'Ranger'};
+        6: 'Druid', 3: 'Paladin', 5: 'Shadowknight', 4: 'Ranger', 15: 'Beastlord'};
     for (const [eqClass, list] of Object.entries(classLists))
         if (!lists.get(list).name.includes(words[eqClass])) throw Error(`List ${list} is not ${words[eqClass]}`);
 }

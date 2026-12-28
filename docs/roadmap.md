@@ -60,8 +60,6 @@ Do not "fix" these.
 
 | Gap | State | Size | From | Depends on |
 | --- | --- | --- | --- | --- |
-| **Weapons for charmed creatures.** They keep what they have. | missing | S | Classic | None |
-| **Spells of others landing, online.** Other players show their casting effects, but not the effect where most of their spells land. A creature that somebody charmed shows no casting effects to others. | partial | S | Classic | None |
 | **Buff limit.** Any number can be active. EverQuest allowed 15. | in progress | S | Classic | Paul: 15 |
 | **Rain spells of creatures** hit once instead of three times. Those of players fall in waves. | partial | S | Classic | None |
 | **Group travel spells** take real players along, but not test players. | partial | S | Classic | None |
@@ -100,7 +98,6 @@ Nothing left to build. [Ladders](reference/ladders.md), ships, falls, drowning a
 
 | Gap | State | Size | From | Depends on |
 | --- | --- | --- | --- | --- |
-| **Scripts that change a creature's race or looks.** | missing | S | Classic | None |
 | **Raids playable by one person.** Test players fill a raid, also on a server. How well they beat each boss is not known. | partial | M | Classic | On-screen tests |
 | **Test players for later raids.** Their gear is from before Kunark even at level 65, and a raid holds 24. Raids of the Planes of Power held more, so the later bosses are probably out of reach. | partial | M | Kunark on | None |
 | **Epic weapons.** The scripts and the zones are in. Nobody has done one from start to end. | partial | M | Kunark | On-screen tests |
@@ -110,18 +107,13 @@ Nothing left to build. [Ladders](reference/ladders.md), ships, falls, drowning a
 
 | Gap | State | Size | From | Depends on |
 | --- | --- | --- | --- | --- |
-| **Missing objects in later zones.** About 5,900 lamps, torches and braziers of Luclin and the Planes of Power, and some other objects, are left out when the zones are prepared. See [fire](reference/fire.md). | partial | M | Luclin on | The extractor |
-| **Carried light.** Lightstones and similar items give no light. Torches do. | missing | S | Classic | None |
-<<<<<<< HEAD
-| **Everyday commands.** `/split`, `/inspect` and social emotes work, see [social](reference/social.md). `/afk`, `/anon`, `/lfg`, `/played`, `/surname`, `/yell` and zone chat are missing. | partial | S | Classic | None |
+| **Lamps of the later zones.** The extractor no longer leaves out about 5,900 lamps, torches and braziers of Luclin and the Planes of Power, and they burn. Zones extracted before 2026-12-28 have to be extracted once more. See [fire](reference/fire.md). | partial | S | Luclin on | A run on the computer with the EverQuest files |
 | **Volume of music and combat.** The Audio tab only has master and environment, with a note that the others come later. | missing | S | None | None |
 | **Brightness and chat text size** cannot be set. | missing | S | None | None |
 | **Target keys.** Nothing targets a group member (F2 to F6), the nearest person or the last target. | missing | S | Classic | None |
 | **Chat.** Own chat channels, item links, a sound for tells and `/hidecorpses` are missing. | missing | S | Classic on | None |
 | **First steps.** Only `/help` explains the game. There is no help window and no random name button. | missing | S | Classic | None |
-| **Marks over names** for guild, away and looking for a group. Comes with the everyday commands. | missing | S | Classic on | Everyday commands |
-=======
->>>>>>> 38cad908 (Add /afk, /lfg, /anonymous, /roleplay, /surname, /played, /yell and /general)
+| **Marks over names** for guild, away and looking for a group. | missing | S | Classic on | None |
 
 ## 8. Online play
 
@@ -132,7 +124,7 @@ Done: the headless server, accounts, bans, the server list with player counts, r
 | Gap | State | Size | Depends on |
 | --- | --- | --- | --- |
 | **A first evening on two computers.** The setup file and the hosting script were tried on one PC. Joining from another computer, the router, the firewall rule and starting with Windows were not. | in progress | S | Paul's laptop |
-| **Player killing** works through the Priest of Discord or for a whole server, see [player killing](reference/player-killing.md). Teams, taking an item, pets as targets and a rule against logging out in a fight are missing. | partial | S | None |
+| **Player killing** works through the Priest of Discord or for a whole server, with teams and item taking as settings, see [player killing](reference/player-killing.md). Charmed creatures of a rival and test players cannot be attacked. | partial | S | None |
 | **Invisible and hidden players** are fully visible to other players. | missing | S | None |
 | **Traps, arrows and mounted gestures** only show, or only hurt, in the player's own game. | partial | S | None |
 | **Password.** Players cannot change their own. The host can. | missing | S | None |
@@ -147,7 +139,7 @@ Zones, travel, races, levels, spells, recipes, merchants, creatures, loot and qu
 | Expansion | Still missing | Size |
 | --- | --- | --- |
 | Kunark | Veksar has no creatures in any source | S |
-| Luclin | Beastlord creatures fight as shamans, and Vah Shir show no armor | S |
+| Luclin | Vah Shir show no armor | S |
 | Planes of Power | The Plane of War never opened and has no creatures | S |
 
 ## Paul's decisions

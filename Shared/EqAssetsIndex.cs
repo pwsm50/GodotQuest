@@ -270,10 +270,15 @@ public sealed class EqAssetsIndex
     }
 
     /// <summary>A zone's region file, whichever installation the zone came from (world, quarm). Null when it has none.</summary>
-    public static string? RegionsFile(string? assetsRoot, string code)
+    public static string? RegionsFile(string? assetsRoot, string code) => ZoneFile(assetsRoot, code, "_regions.json");
+
+    /// <summary>Where the objects of a zone give off flames and other particles. Null when none do.</summary>
+    public static string? EmittersFile(string? assetsRoot, string code) => ZoneFile(assetsRoot, code, "_emitters.json");
+
+    private static string? ZoneFile(string? assetsRoot, string code, string ending)
     {
         if (string.IsNullOrWhiteSpace(assetsRoot) || !Directory.Exists(assetsRoot)) return null;
-        string In(string folder) => Path.Combine(folder, code, "Zone", code + "_regions.json");
+        string In(string folder) => Path.Combine(folder, code, "Zone", code + ending);
         string main = In(Path.Combine(assetsRoot, "world"));
         return File.Exists(main) ? main : Directory.EnumerateDirectories(assetsRoot).Select(In).FirstOrDefault(File.Exists);
     }

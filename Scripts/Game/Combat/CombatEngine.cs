@@ -76,7 +76,7 @@ public sealed partial class CombatMob
     public bool CanMove => !IsControlled && !IsRooted && !IsCharmed;
 
     /// <summary>What blows are weakened by. A quarter of a spell's armor counts, of which <see cref="ActiveEffect.AcModifier"/> already is a third.</summary>
-    public int Mitigation => IsDuelist ? Ac : Math.Max(1, Ac + Effects.Sum(e => e.AcModifier) * 3 / 4);
+    public int Mitigation => IsDuelist ? Ac : Math.Max(1, Ac + Effects.Sum(e => e.AcModifier) * 3 / 4 + CarriedGear.Sum(Gifts, "AC"));
 
     public float DistanceTo(float x, float y, float z)
     {
@@ -1103,7 +1103,7 @@ public sealed partial class CombatEngine
         if (mob.IsAlive) HandleMobDeath(mob, mob.Name, credited: false);
     }
 
-    private void HandleMobDeath(CombatMob mob, string source, bool credited = true)
+    internal void HandleMobDeath(CombatMob mob, string source, bool credited = true)
     {
         mob.Hp = 0;
         credited &= mob.Owner == null;
@@ -1184,7 +1184,7 @@ public sealed partial class CombatEngine
 
     /// <param name="verb">A special attack such as a kick, with its own damage. Null for an ordinary swing.</param>
     /// <returns>Whether the blow landed.</returns>
-    private bool MobAttacksPlayer(CombatMob mob, string? verb = null, int min = 0, int max = 0)
+    private bool MobAttacksPlayer(CombatMob mob, string? verb = null, int min = 0, int max = 0, bool off = false)
     {
         if (!_player.IsAlive || !mob.IsAlive || !Faces(mob) || mob.IsControlled || mob.IsCharmed) return false;
         // Defensive pet takes the blow when it has aggro and is alive.
@@ -1203,7 +1203,8 @@ public sealed partial class CombatEngine
             return false;
         }
 
-        if (verb == null) { min = mob.DamageMin; max = mob.DamageMax; }
+        var weapon = verb == null ? mob.InHand(off) : null;
+        if (verb == null) { min = mob.DamageMin; max = CarriedGear.HighestBlow(weapon, mob.Level, mob.DamageMax); }
         float raw = (sitting ? Math.Max(Math.Max(1, min), max) : _rng.Next(Math.Max(1, min), Math.Max(Math.Max(1, min), max) + 1)) + mob.Level / 2;
         // Strength and attack buffs, and the player's debuffs, count for a little more or less on every hit.
         int power = mob.Effects.Sum(e => e.AttackModifier + e.StatModifiers.GetValueOrDefault(StatId.Strength));
@@ -1213,7 +1214,7 @@ public sealed partial class CombatEngine
         if (verb != null) Message?.Invoke($"{mob.Name} {verb} {pet?.Name ?? _player.Name} for {damage} points of damage.");
         DamagePlayerSide(mob, damage, melee: true);
         if (mob.Effects.Sum(e => e.RecoilDamage) is var recoil and > 0) DamageMob(mob, recoil, "recoil");
-        if (_player.IsAlive && mob.IsAlive) TryMobProc(mob);
+        if (_player.IsAlive && mob.IsAlive) TryMobProc(mob, weapon);
         return true;
     }
 

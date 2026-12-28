@@ -104,6 +104,8 @@ public partial class CombatFeedback : Node3D
     private readonly Task<SpellEffects> _catalog;
     private readonly List<(Node2D Text, CombatMob? Target, SpawnedNpc? Pet, NumberMotion Motion)> _numbers = new();
     private int _bursts;
+    /// <summary>On whom a spell lands, empty for the player, and which.</summary>
+    internal Action<string, string>? LandedForTest;
     internal RangePulses Pulses { get; }
     private int _lane;
     private static Task<SpellEffects>? _shared;
@@ -133,7 +135,8 @@ public partial class CombatFeedback : Node3D
         game.Combat.CombatText += Float;
         // Over the pet, not over its owner.
         game.Combat.PetText += (pet, kind, amount) => { if (game.BodyOf(pet) is { } body) Float(null, kind, amount, body); };
-        game.Combat.VisualEffect += Play;
+        // A spell on a friend shows on them, by AllyReached.
+        game.Combat.VisualEffect += (spell, mob, cast) => { if (cast || mob != null || !game.Combat.HelpsAnother(spell)) Play(spell, mob, cast); };
         game.Combat.AreaStruck += (ability, meters, again) => ShowReach("", ability, Foot(null), meters, again);
         game.Character.PeriodicHealth += amount => Float(null,amount > 0 ? "HoT" : "DoT", amount);
     }
@@ -299,6 +302,7 @@ public partial class CombatFeedback : Node3D
             }
             return;
         }
+        if (!cast) LandedForTest?.Invoke(target?.DefId ?? "", ability.Id);
         if (DisplayServer.GetName() == "headless" || !_catalog.IsCompletedSuccessfully) return;
         foreach (var emitter in _catalog.Result.Get(ability,cast))
         {

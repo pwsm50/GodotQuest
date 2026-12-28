@@ -4,6 +4,48 @@
 
 - The game no longer closes by itself now and then on a loading screen, while the character window and the hotbars are prepared.
 
+## Unreleased — Creatures that change, and a war that Thurgadin can lose
+
+- Quest scripts now change a creature's race, color and size: Quarm loses his heads, Maareq the Prophet grows into a monster, and the islanders of the Plane of Sky have their right shapes.
+- 982 people and creatures in 83 zones sit, kneel or lie where EverQuest has them do so, instead of standing.
+- When the last Coldain ring war is lost, Thurgadin and Icewell Keep lie dead for two hours.
+- Earth elementals walk on land. The game took them for eels.
+- Players and server have to update together.
+- See [quests](docs/reference/quests.md#events-that-reach-another-zone).
+
+## Unreleased — More rules for player killing
+
+- Pets of players you can attack can be attacked too, and they defend themselves and their owner.
+- Nobody camps out of a fight with another player. Whoever quits in one leaves a body behind for a minute, and it can be killed.
+- Hosts can switch on teams by race or deity (`killing teams race`, `killing teams deity`) and let the killer take one item (`killing items on`). Both are off by default.
+- See [player killing](docs/reference/player-killing.md).
+
+## Unreleased — See where others' spells land
+
+- On a server, the spells of other players, their pets and their test players show their effect on whoever they hit or help. A creature's spell now shows on its target instead of on the creature that cast it.
+- A creature that another player has charmed shows its casting effects.
+- A spell you cast on a friend shows on them alone, no longer on you as well. Healing another player shows on them too.
+- Server and players have to update together.
+
+## Unreleased — Lightstones shine
+
+- Lightstones, lanterns, fire beetle eyes and some 600 items in all light up what is around you, by EverQuest's rules: what you wear shines, a few also from the pack, and only the strongest counts. On a server the others see your light too.
+- Players and server have to update together.
+- The lamps, torches and braziers missing from Luclin and the Planes of Power can now be prepared, with their flames. They appear once those zones have been extracted again.
+- See [fire and light](docs/reference/fire.md#carried-light).
+
+## Unreleased — Weapons for charmed creatures
+
+- A charmed creature takes weapons and other items, like any pet. It keeps them when the charm breaks, and leaves them on its corpse. If it dies while charmed, they are gone.
+- Server and players have to update together.
+- See [pets](docs/reference/pets.md#charm).
+
+## Unreleased — Beastlords fight as beastlords
+
+- The 30 beastlords among the creatures and guild masters no longer fight as shamans. They punch with both fists, kick, block and riposte, and cast beastlord spells.
+- Three of them, such as Gesha Mraal in Grieg's End, call a warder that fights beside them.
+- See [creature classes](docs/reference/mob-classes.md#how-they-fight).
+
 ## Unreleased — More chat commands
 
 - `/afk`, `/lfg`, `/anonymous`, `/roleplay`, `/surname` (from level 20, once), `/played`, `/yell` for help nearby, and `/general` for the whole zone.

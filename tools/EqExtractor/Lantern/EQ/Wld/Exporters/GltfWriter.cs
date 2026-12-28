@@ -489,7 +489,11 @@ namespace LanternExtractor.EQ.Wld.Exporters
 
         public new int GetExportByteCount() => 0;
 
-        private Matrix4x4 CreateTransformMatrixForObjectInstance(ObjectInstance instance)
+        /// <summary>Camp Check patch: where a point of a placed object lies in the zone.</summary>
+        internal static Vector3 PlaceOf(ObjectInstance instance, GlmSharp.vec3 point)
+            => Vector3.Transform(point.ToVector3(true), CreateTransformMatrixForObjectInstance(instance) * CorrectedWorldMatrix);
+
+        private static Matrix4x4 CreateTransformMatrixForObjectInstance(ObjectInstance instance)
         {
             var transformMatrix = Matrix4x4.CreateScale(instance.Scale.ToVector3())
                 * Matrix4x4.CreateFromYawPitchRoll(
