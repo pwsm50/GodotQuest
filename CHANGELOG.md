@@ -8,6 +8,10 @@
 - Handing in several equal scrolls where a quest wants different ones no longer loses them.
 - See [quests](docs/reference/quests.md#copies-and-profit).
 
+## Unreleased — How often creatures hit
+
+- Creatures hit as often as in EverQuest. Those 10 to 20 levels below you hit about twice as often as before, those far below hardly ever. Your Defense skill, agility and Combat Agility now decide it, so casters are hit more than warriors. See [how often creatures hit](docs/reference/balance.md#how-often-creatures-hit).
+
 ## Unreleased — A server that runs for days
 
 - The server no longer stands still for one to two seconds when the first players arrive, or for a quarter of a second when it first saves a zone.

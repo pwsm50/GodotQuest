@@ -21,6 +21,8 @@ public sealed partial class CombatMob
     public int DamageMax { get; set; } = 4;
     public float AttackDelaySeconds { get; set; } = 2.5f;
     public bool IsNpc { get; set; }
+    /// <summary>At home in a zone of the Planes of Power, where creatures aim better.</summary>
+    public bool OfLatePlanes { get; set; }
     public bool IsAttackable { get; set; } = true;
     public float X { get; set; }
     public float Y { get; set; }
@@ -1208,7 +1210,7 @@ public sealed partial class CombatEngine
         int targetAc = pet != null ? pet.Armor : _player.ArmorClass + _player.GetSkill(SkillDatabase.Defense) / 5;
         bool sitting = pet == null && PlayerSitting;
         if (pet == null && !sitting && PlayerAvoids(mob)) return false;
-        float hitChance = pet == null ? MobHitChance(mob) : Math.Clamp(0.58f + (mob.Level - pet.Level) * 0.03f, 0.2f, 0.92f);
+        float hitChance = pet == null ? MobHitChance(mob) : MobHitChance(mob, pet);
         if (!sitting && _rng.NextDouble() >= hitChance)
         {
             if (pet != null) { PetText?.Invoke(pet, "Miss", 0); return false; }

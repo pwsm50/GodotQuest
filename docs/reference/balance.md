@@ -10,41 +10,41 @@ Wins out of six against a creature of the same level. `-` means not tried.
 
 | Class | 1 | 5 | 10 | 20 | 30 | 40 | 50 to 65 |
 |---|---|---|---|---|---|---|---|
-| Bard | 6 | 6 | 4 | 3 | 0 | 0 | 0 |
-| Beastlord | 6 | 6 | 6 | 5 | 5 | 1 | 0 |
-| Cleric | 6 | 6 | 6 | 0 | 0 | 0 | 0 |
-| Druid | 6 | 6 | 5 | 1 | 0 | 0 | 0 |
-| Enchanter | 6 | 6 | 6 | 6 | 1 | 4 | 0 |
-| Magician | 6 | 6 | 6 | 6 | 5 of 5 | 2 | 0 |
+| Bard | 6 | 6 | 5 | 2 | 0 | 0 | 0 |
+| Beastlord | 6 | 6 | 6 | 6 | 5 of 5 | 2 | 0 |
+| Cleric | 6 | 6 | 5 | 0 | 1 | 0 | 0 |
+| Druid | 6 | 6 | 5 | 2 | 0 | 0 | 0 |
+| Enchanter | 6 | 6 | 6 | 5 | 1 of 5 | 3 | 0 |
+| Magician | 6 | 6 | 6 | 4 | 5 | 1 | 0 |
 | Monk | 6 | 6 | 6 | 4 | 5 | 0 | 0 |
-| Necromancer | 6 | 6 | 6 | 6 | 6 | 2 | 0 |
-| Paladin | 6 | 6 | 6 | 5 | 0 | 0 | 0 |
-| Ranger | 6 | 6 | 5 | 3 | 1 | 0 | 0 |
-| Rogue | 6 | 6 | 4 | 0 | 0 | 0 | 0 |
+| Necromancer | 6 | 6 | 6 | 6 | 3 | 1 | 1, then 0 |
+| Paladin | 6 | 6 | 6 | 5 | 2 | 0 | 0 |
+| Ranger | 6 | 6 | 5 | 4 | 0 | 0 | 0 |
+| Rogue | 6 | 6 | 5 | 4 | 1 | 0 | 0 |
 | Shadow Knight | 6 | 6 | 6 | 6 | 5 | 0 | 0 |
 | Shaman | 6 | 6 | 6 | 0 | 0 | 0 | 0 |
-| Warrior | 6 | 6 | 5 | 4 | 0 | 0 | 0 |
-| Wizard | 6 | 6 | 6 | 2 | 0 | 0 | 0 |
+| Warrior | 6 | 6 | 5 | 3 | 1 | 0 | 0 |
+| Wizard | 6 | 6 | 6 | 1 | 1 | 0 | 0 |
 
 Against the lowest creature that still gives full experience:
 
 | Class | 5 | 10 | 20 | 30 | 40 | 50 | 55 | 60 | 65 |
 |---|---|---|---|---|---|---|---|---|---|
-| Bard | 6 | 6 | 6 | 3 | 5 | 4 | 6 | 6 | 5 |
-| Beastlord | 6 | 6 | 6 | 6 | 6 | 6 | 6 | 6 | 4 |
-| Cleric | 6 | 6 | 5 | 3 | 1 | 2 | 3 | 0 | 0 |
-| Druid | 6 | 6 | 6 | 6 | 6 | 2 | 5 | 1 | 0 |
-| Enchanter | 6 | 6 | 6 | 6 | 6 | 6 | 3 | 6 | 1 |
-| Magician | 6 | 6 | 6 | 6 | 5 | 6 | 6 | 5 | 4 |
-| Monk | 6 | 6 | 6 | 6 | 6 | 6 | 6 | 6 | 2 |
+| Bard | 6 | 6 | 6 | 3 | 3 | 5 | 5 | 6 | 5 |
+| Beastlord | 6 | 6 | 6 | 6 | 6 | 6 | 6 | 6 | 6 |
+| Cleric | 6 | 6 | 5 | 4 | 1 | 0 | 0 | 0 | 0 |
+| Druid | 6 | 6 | 6 | 6 | 3 | 1 | 0 | 1 | 0 |
+| Enchanter | 6 | 6 | 6 | 6 | 5 | 6 | 5 | 6 | 0 |
+| Magician | 6 | 6 | 6 | 6 | 6 | 5 | 6 | 3 | 2 |
+| Monk | 6 | 6 | 6 | 6 | 6 | 5 | 6 | 6 | 0 |
 | Necromancer | 6 | 6 | 6 | 6 | 6 | 6 | 6 | 6 | 4 |
-| Paladin | 6 | 6 | 6 | 6 | 6 | 5 | 6 | 5 | 6 |
-| Ranger | 6 | 6 | 6 | 6 | 6 | 4 | 6 | 6 | 6 |
-| Rogue | 6 | 6 | 5 | 6 | 5 | 3 | 6 | 5 | 3 |
-| Shadow Knight | 6 | 6 | 6 | 6 | 6 | 6 | 6 | 6 | 6 |
-| Shaman | 6 | 6 | 5 | 4 | 6 | 6 | 6 | 1 | 1 |
-| Warrior | 6 | 6 | 6 | 6 | 5 of 5 | 3 | 6 | 5 | 1 |
-| Wizard | 6 | 6 | 6 | 5 | 4 | 1 | 5 | 5 | 0 |
+| Paladin | 6 | 6 | 6 | 6 | 6 | 3 | 6 | 5 | 5 |
+| Ranger | 6 | 6 | 6 | 6 | 6 | 3 | 6 | 5 | 5 |
+| Rogue | 6 | 6 | 5 | 5 | 6 | 2 | 6 | 4 | 2 |
+| Shadow Knight | 6 | 6 | 6 | 6 | 6 | 4 | 6 | 3 | 6 |
+| Shaman | 6 | 6 | 6 | 1 | 6 | 6 | 6 | 2 | 2 |
+| Warrior | 6 | 6 | 6 | 6 | 5 | 3 | 6 | 4 | 3 |
+| Wizard | 6 | 6 | 6 | 4 | 4 | 1 | 1 | 0 | 0 |
 
 Many of the fights that clerics, shamans, druids and wizards do not win end with the creature running away and healing, not with a death.
 
@@ -54,12 +54,12 @@ Wins out of three, against one creature two levels higher, two of the same level
 
 | Group, gear | 10 | 20 | 30 | 40 | 50 | 55 | 60 | 65 |
 |---|---|---|---|---|---|---|---|---|
-| A, medium | 3 3 3 | 3 3 3 | 3 3 3 | 3 3 1 | 0 0 0 | 3 3 1 | 0 1 1 | 2 1 0 |
-| B, medium | 3 3 3 | - | 3 3 3 | - | 2 2 0 | - | - | 3 2 2 |
-| C, medium | 3 3 3 | - | 3 3 3 | - | 1 0 0 | - | - | 3 1 0 |
-| A, best | - | - | - | - | 2 3 3 | - | 2 3 2 | 3 3 3 |
-| B, best | - | - | - | - | 3 3 3 | - | - | - |
-| C, best | - | - | - | - | 3 3 3 | - | - | - |
+| A, medium | 3 3 3 | 3 3 3 | 3 3 3 | 2 3 2 | 0 0 0 | 3 2 2 | 1 1 1 | 2 1 0 |
+| B, medium | 3 3 3 | - | 3 3 3 | - | 2 2 1 | - | - | 3 2 1 |
+| C, medium | 3 3 3 | - | 3 3 3 | - | 1 1 0 | - | - | 3 2 0 |
+| A, best | 3 3 3 | 3 3 3 | 3 3 3 | 3 3 3 | 2 3 3 | 3 2 3 | 2 2 1 | 3 3 3 |
+| B, best | 3 3 3 | - | 3 3 3 | - | 3 3 3 | - | - | 3 3 3 |
+| C, best | 3 3 3 | - | 3 3 3 | - | 3 3 3 | - | - | 3 3 2 |
 
 The dip at 50 in medium gear has two causes. Medium gear up to 50 is Fine Steel and drops of creatures up to level 35, so the weapons fall behind: a warrior does 9 damage a second at 50 and 32 at 55. And four of the six creatures picked for level 50 live in the Planes of Fear and Sky, which were raid zones.
 
@@ -71,7 +71,7 @@ Test raids of 23 in best gear beat Lord Nagafen, Cazic Thule and Trakanon, and 4
 
 **Health and mana.** The formulas are guesses from the first prototype. Creatures and spells use EverQuest's numbers. EverQuest's formulas:
 
-- Health: `5 + L*m/10 + (L*m/10) * min(255, STA) / 300`, where L is the level and m depends on class and level: warrior 220 rising to 300, paladin and shadow knight 210 to 260, ranger 200 to 210, monk, bard, rogue and beastlord 180 to 200, priests 150, the other casters 120. The part from stamina matches the [Project 1999 wiki](https://wiki.project1999.com/Game_Mechanics) at 50 and 60. The base part and the levels where m rises are from memory of server emulators and need a source.
+- Health: `5 + L*m/10 + (L*m/10) * min(255, STA) / 300`, where L is the level and m depends on class and level: warrior 220 rising to 300, paladin and shadow knight 210 to 260, ranger 200 to 210, monk, bard, rogue and beastlord 180 to 200, priests 150, the other casters 120. The part from stamina matches the [Project 1999 wiki](https://wiki.project1999.com/Game_Mechanics) at 50 and 60. The rest matches the TAKP server ([`GetClassLevelFactor` and `CalcBaseHP`](https://github.com/EQMacEmu/server/blob/c905527b09e5681e77b209fadaf12531e13e7cde/zone/client_mods.cpp#L289)), where stamina above 255 also counts by half.
 - Mana: `80*L*min(200, stat)/425 + 40*L*max(0, stat-200)/425`, from the [Project 1999 wiki](https://wiki.project1999.com/Statistics).
 
 | Medium gear | Now | EverQuest |
@@ -83,14 +83,33 @@ Test raids of 23 in best gear beat Lord Nagafen, Cazic Thule and Trakanon, and 4
 | Wizard 10, mana | about 610 | about 340 |
 | Casters at 1, mana | about 450 to 525 | about 100 |
 
-Tried with those formulas, solo fights below full level get safer from 50 on, casters below 20 have to rest, and groups win a little more at 60 and 65. Group A still loses everything at 50 in medium gear, and equal fights alone stay lost from 50 on. Player armor absorbs more than in EverQuest on purpose, so fighters would then last longer than they did there.
+Tried with those formulas before creatures hit by the rule below, solo fights below full level get safer from 50 on, casters below 20 have to rest, and groups win a little more at 60 and 65. Group A still loses everything at 50 in medium gear, and equal fights alone stay lost from 50 on. Player armor absorbs more than in EverQuest on purpose, so fighters would then last longer than they did there.
 
-**Creatures below the player's level.** Their chance to hit is 58% at the player's level and falls by 3 points for each level below it, down to 20%. A level 45 creature does about 2 damage a second to a level 60 warrior. This is a guess of the prototype, and it is probably too low:
+## How often creatures hit
 
-- A level 66 druid [measured in December 2004](https://thedruidsgrove.org/archive/eq/t-2612.html) that a mist panther, level 60 according to the same thread, hit with 54% of 770 claws, with all ranks of Combat Agility and Lightning Reflexes and one of a later ability. The game gives such a creature about 32%.
-- In EverQuest the level does not count by itself. The attacker's accuracy meets the defender's avoidance, `Defense*400/225` plus a part from agility ([one description](https://rexaraven.com/everquest/how-stuff-works-armor-class/)). So the fall should be slower.
+Since 2026-12-28 by the rule of the TAKP server ([`Mob::AvoidanceCheck`, `Mob::GetToHit` and `Client::GetAvoidance`](https://github.com/EQMacEmu/server/blob/c905527b09e5681e77b209fadaf12531e13e7cde/zone/attack.cpp#L171)), written anew in `CombatEngine.Avoidance.cs`. The creature's aim comes from its level, the character's evasion from the Defense skill, agility and Combat Agility. Before, the chance fell by 3 points for each level that the creature was lower.
 
-It stays as it is until the other half is known: a creature's accuracy at each level, and how the two decide a hit. The Al'Kabor Project wiki has a page named Calculating NPC Offense and To-Hit, but it turns automated readers away. Whoever opens it in a browser can settle this.
+| Creature against warrior | Before | Now |
+|---|---|---|
+| 50 against 50 | 58% | about 54% |
+| 45 against 60 | 20% | about 49% |
+| 30 against 50 | 20% | about 41% |
+| 10 against 50 | 20% | about 12% |
+
+Classes with a low Defense skill are hit more: a level 50 wizard about 70% of the time by a creature of their own level.
+
+It matches what players [measured in 2003 and 2004](https://thedruidsgrove.org/archive/eq/t-2612.html) against a level 60 mist panther, within 3 points. Misses only, without dodge, parry and riposte:
+
+| Player | Measured hits | Rule |
+|---|---|---|
+| Enchanter, Combat Agility 2 | 74.8% | 74.2% |
+| Enchanter, Combat Agility 3 | 71.7% | 73.0% |
+| Druid, Combat Agility 3 | 63.2% | 63.7% |
+| Druid, Lightning Reflexes 5 | 55.7% | 58.0% |
+
+- Creatures aim better in the Planes of Power. TAKP turns that on for the whole world with that expansion. Here it counts only for creatures at home there, because the measurements above were made after it opened and fit the older numbers.
+- TAKP gives a few creatures an extra accuracy in its database. That is not in this project's data.
+- Each player's game rolls for its own player, test players and pets, so it works the same alone and on a server.
 
 ## Run it again
 
