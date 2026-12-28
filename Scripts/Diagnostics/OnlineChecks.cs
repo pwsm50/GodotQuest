@@ -303,6 +303,17 @@ internal static class OnlineChecks
                 await BazaarChecks.Online(app, friend, guest.Id, look, Tell, Check, Until, Wait, Picture);
                 return failures == 0;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "dupes")
+            {
+                async Task Crash()
+                {
+                    server!.Kill();
+                    await server.WaitForExitAsync();
+                    await StartServer();
+                }
+                await DupeChecks.Online(app, friend, guest.Id, look, Path.Combine(files, "characters"), Tell, Crash, Check, Until, Wait);
+                return failures == 0;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "boats")
             {
                 Tell("expansions velious");
@@ -1112,7 +1123,7 @@ internal static class OnlineChecks
         {
             w.Write(gallin.Number);
             w.Write((byte)items.Length);
-            foreach (int item in items) w.Write(item);
+            foreach (int item in items) { w.Write(item); w.Write(0); }
             w.Write(0);
             Friendly().Write(w);
         });
@@ -1131,10 +1142,19 @@ internal static class OnlineChecks
         var (number, thing) = game.FarThings.First();
         int had = Have(thing.Item);
         app.World.Player.TeleportTo(game.PlaceForTest(thing) + new Vector3(1, .1f, 0));
+        // The server lets nobody reach further than they can.
+        await Wait(.5);
         Check(game.PickUp(thing), "the first player reaches for one");
         await Until(() => Have(thing.Item) > had && gone.Contains(number), "the thing", 5);
         Check(!game.FarThings.ContainsKey(number), "who picks it up has it, and it is gone for both");
         var (other, second) = game.FarThings.First();
+        walk(game.PlaceForTest(second) + new Vector3(40, 0, 0));
+        await Wait(.3);
+        friend.Tell(Msg.PickThing, w => w.Write(other));
+        await Wait(.5);
+        Check(found == 0 && game.FarThings.ContainsKey(other), "a changed game does not reach things from afar");
+        walk(game.PlaceForTest(second) + new Vector3(1, .1f, 0));
+        await Wait(.3);
         friend.Tell(Msg.PickThing, w => w.Write(other));
         await Until(() => found == second.Item && !game.FarThings.ContainsKey(other), "the friend's thing", 5);
         friend.Tell(Msg.PickThing, w => w.Write(other));

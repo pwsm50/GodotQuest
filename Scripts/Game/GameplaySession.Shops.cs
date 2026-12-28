@@ -77,8 +77,21 @@ public partial class GameplaySession
     private void PutOnShelf(string item, int count, int used)
     {
         if (_shop is not { } npc) return;
-        if (npc.IsRemote) Online?.Tell(Msg.ShopGive, w => { w.Write(npc.Number); w.Write(item); w.Write(count); w.Write(used); });
+        if (npc.IsRemote) _shelved.Add((npc.Number, item, count, used));
+        // The character is on the server and this shelf on this computer.
+        else if (Online != null) return;
         else if (Shops.Give(npc.Id, DataZone(npc.Def), npc.Def, item, count, used)) Restock();
+    }
+
+    /// <summary>Sold in this frame. The server first gets the character without it.</summary>
+    private readonly List<(ushort Npc, string Item, int Count, int Used)> _shelved = [];
+
+    private void TellShelved()
+    {
+        if (_shelved.Count == 0) return;
+        if (SaveFirst?.Invoke() == true)
+            foreach (var (npc, item, count, used) in _shelved) Online?.Tell(Msg.ShopGive, w => { w.Write(npc); w.Write(item); w.Write(count); w.Write(used); });
+        _shelved.Clear();
     }
 
     private void Restock()

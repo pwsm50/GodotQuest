@@ -36,9 +36,11 @@ public partial class GameplaySession
         Ear?.Do(id, Deed.Done, w => w.Write(true));
     }
 
-    internal void QuestTrade(ushort id, SpawnedNpc? npc, List<int> items, int copper, QuestVisitor visitor)
+    internal void QuestTrade(ushort id, SpawnedNpc? npc, List<int> items, int copper, QuestVisitor visitor, List<(int Item, int Used)>? handed = null)
     {
         bool taken = false;
+        _handed.Clear();
+        if (handed != null) _handed.AddRange(handed);
         if (Quests != null && npc is { IsAlive: true })
         {
             Served.Met(id, visitor);
@@ -46,7 +48,7 @@ public partial class GameplaySession
         }
         else
         {
-            foreach (int item in items) Ear?.Do(id, Deed.Give, w => { w.Write(item); w.Write(1); });
+            foreach (int item in items) Ear?.Do(id, Deed.Give, w => { w.Write(item); w.Write(1); w.Write(SpentOf(item)); });
             if (copper > 0) Ear?.Do(id, Deed.Copper, w => w.Write(copper));
         }
         Ear?.Do(id, Deed.Done, w => w.Write(taken));
@@ -82,6 +84,7 @@ public partial class GameplaySession
     internal void PickThing(ushort id, int number)
     {
         if (Quests == null || Served.ThingOf(number) is not { Taken: false } thing) return;
+        if (!_fighters.TryGetValue(id, out var fighter) || Things.First(t => t.Number == number).At.DistanceTo(fighter.At) > ServedReach) return;
         Served.Lift(thing);
         Ear?.Do(id, Deed.Found, w => w.Write(thing.Item));
     }
@@ -265,7 +268,8 @@ public partial class GameplaySession
         {
             if (count <= 0 || Visitor == null) return;
             Asked.Held[item] = Count(item) + count;
-            Do(Deed.Give, w => { w.Write(item); w.Write(count); });
+            int used = _game.SpentOf(item);
+            Do(Deed.Give, w => { w.Write(item); w.Write(count); w.Write(used); });
         }
 
         public override bool Take(int item)

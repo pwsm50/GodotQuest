@@ -92,8 +92,8 @@ internal sealed partial class GameServer
         var row = stall!.Rows[at];
         if (row.Count == wish.Count) stall.Rows.RemoveAt(at);
         else stall.Rows[at] = row with { Count = row.Count - wish.Count };
-        Send(seller!, Msg.StallSold, w => { w.Write(guest.Look.Name); wish.Write(w); });
-        Send(guest, Msg.StallBought, w => { w.Write(""); w.Write(seller!.Look!.Name); wish.Write(w); });
+        Owe(seller!, Msg.StallSold, w => { w.Write(guest.Look.Name); wish.Write(w); });
+        Owe(guest, Msg.StallBought, w => { w.Write(""); w.Write(seller!.Look!.Name); wish.Write(w); });
         Log($"{guest.Look.Name} has bought {wish.Count} {ItemDatabase.Get(wish.Id)!.Name} from {seller!.Look!.Name} for {Currency.Format(wish.Count * wish.Price)}.");
         if (stall.Rows.Count == 0) CloseStall(seller, "You have sold everything.");
     }

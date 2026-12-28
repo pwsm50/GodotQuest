@@ -85,15 +85,17 @@ public partial class GameplaySession
         }
         else
         {
-            if (_trade == number) pack.CloseOffer();
+            // Before the reckoning it is the trade that the character was saved with.
+            if (_trade == number || !_reckoned) pack.CloseOffer();
+            string partner = Trading.PartnerName is { Length: > 0 } known ? known : "The other player";
             Sheet.PutBack();
             // The large ones first, while there is still room for them.
             foreach (var item in got.OrderByDescending(i => ItemDatabase.Get(i.Id)!.Size))
             {
-                Say(ChatKind.Loot, $"{Trading.PartnerName} gives you {(item.Count > 1 ? item.Count + " " : "")}{ItemDatabase.Get(item.Id)!.Name}.");
+                Say(ChatKind.Loot, $"{partner} gives you {(item.Count > 1 ? item.Count + " " : "")}{ItemDatabase.Get(item.Id)!.Name}.");
                 pack.Receive(item);
             }
-            if (paid > 0) { Combat.AddCoins(paid); Say(ChatKind.Loot, $"{Trading.PartnerName} gives you {Currency.Format(paid)}."); }
+            if (paid > 0) { Combat.AddCoins(paid); Say(ChatKind.Loot, $"{partner} gives you {Currency.Format(paid)}."); }
             Say(ChatKind.System, "The trade is done.");
             Trading.Hide();
         }
@@ -166,6 +168,8 @@ public partial class GameplaySession
             if (Trading.Theirs.SelectMany(i => i.Contents().Prepend(i)).FirstOrDefault(i => pack.Refuses(i.Id)) is { } twin) { ShowMessage(ItemDatabase.Get(twin.Id)!.AlreadyOwned); return; }
             if (!pack.HasRoom(Trading.Theirs.Select(i => i.Id))) { ShowMessage("You have no room for what you would get."); return; }
             pack.Sealed = true;
+            // The other one may accept in the same moment, so the server first gets the character with these things set aside.
+            if (SaveFirst?.Invoke() != true) { pack.Sealed = false; return; }
         }
         uint serial = ++_tradeSerial;
         Online?.Tell(Msg.TradeAccept, w => { w.Write(_trade); w.Write(serial); w.Write(_tradeVersion); w.Write(accept); });

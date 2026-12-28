@@ -33,6 +33,7 @@ internal sealed partial class SharedZone
             if (got == 0) return;
         }
         else if (!serves || !_game.Shops.Give(npc.Id, _game.DataZone(npc.Def), npc.Def, item, count, used)) return;
+        if (_shelfIn <= 0) _shelfIn = ShelfSeconds;
         foreach (var (who, shop) in _shoppers) if (shop == npc) Send(who, Msg.ShopShelf, w => WriteShelf(w, npc));
     }
 

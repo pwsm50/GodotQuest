@@ -88,8 +88,12 @@ public partial class GameplaySession
     /// <summary>Corpses that anybody may loot.</summary>
     internal Dictionary<string, Remains> FreeCorpses { get; } = new();
 
+    /// <summary>Something here has gone from hand to hand and is not on the disk yet.</summary>
+    internal bool Changed;
+
     internal void WriteServed()
     {
+        Changed = false;
         if (WorldSaveBlocked) return;
         var save = CaptureWorld("");
         save.Free = FreeCorpses.Count > 0 ? FreeCorpses.Values.ToList() : null;

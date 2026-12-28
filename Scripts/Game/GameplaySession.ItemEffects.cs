@@ -23,8 +23,8 @@ public partial class GameplaySession
     private void WireItemEffects()
     {
         foreach (string id in Character.ActiveEffects.Where(CharacterState.StaysBehind).Select(e => e.Id).ToList()) Character.RemoveEffect(id);
-        Combat.PlayerTeleported += place => { TakeGroupAlong(); TravelBySpell(place.Zone, place); };
-        Combat.PlayerGated += () => TravelBySpell(QuestRecord.Bind?.Zone ?? _start.ZoneCode, QuestRecord.Bind);
+        Combat.PlayerTeleported += Teleported;
+        Combat.PlayerGated += () => TravelBySpell(Home.Zone, Home.Place);
         Combat.PlayerShadowStepped += ShadowStep;
         Combat.ItemSummoned += _ => { Sheet.UpdateBag(); WorldChanged?.Invoke(); };
         Combat.ReagentsUsed += () => { Sheet.UpdateBag(); WorldChanged?.Invoke(); };
@@ -56,10 +56,31 @@ public partial class GameplaySession
         Say(UI.ChatKind.System, item.Story != "" ? $"{item.Name}: {item.Story}" : $"Nothing more is known about {item.Name}.");
     }
 
+    /// <summary>A spell or an item takes the player away, and their group with them.</summary>
+    internal void Teleported(SpellDestination place)
+    {
+        if (WhyNotPort(place.Zone) is { } why) { ShowMessage(why, 4.0); return; }
+        TakeGroupAlong();
+        TravelBySpell(place.Zone, place);
+    }
+
+    /// <summary>Why no spell, item or corpse takes the player to a zone, or null. The way there over land asks the same.</summary>
+    private string? WhyNotGo(string zone)
+        => !ZoneExits.IsOpen(EqAssetsIndex.CleanKey(_world.ZoneCode), EqAssetsIndex.CleanKey(zone)) ? $"The way to {ZoneExits.NameOf(EqAssetsIndex.CleanKey(zone))} is not open yet." : null;
+
+    /// <summary>The same with the flags of the Planes of Power, which the ways over land ask for by themselves.</summary>
+    private string? WhyNotPort(string zone)
+        => WhyNotGo(zone) ?? (EqAssetsIndex.CleanKey(zone) == EqAssetsIndex.CleanKey(_world.ZoneCode) ? null : PlaneAccess.WhyNot(EqAssetsIndex.CleanKey(zone), Character.Level, QuestRecord.Memory));
+
+    /// <summary>Where the player is bound. When that expansion has been closed since, where they began, and otherwise here.</summary>
+    internal (string Zone, SpellDestination? Place) Home
+        => QuestRecord.Bind is { } bind && WhyNotPort(bind.Zone) == null ? (bind.Zone, bind) : (WhyNotGo(_start.ZoneCode) == null ? _start.ZoneCode : _world.ZoneCode, null);
+
     /// <param name="quietly">After a death, which is no teleport to look at.</param>
     private void TravelBySpell(string zone, SpellDestination? place, bool quietly = false)
     {
         zone = EqAssetsIndex.CleanKey(zone);
+        if (WhyNotPort(zone) is { } why) { ShowMessage(why, 4.0); return; }
         if (zone != EqAssetsIndex.CleanKey(_world.ZoneCode))
         {
             if (quietly) TravelRequested?.Invoke(zone, place);

@@ -67,6 +67,7 @@ public abstract partial class CampCheckApp
         GameClock.Ahead = client.ClockAhead;
         Expansions.Set(client.Expansion);
         client.Unlocked += Expansions.Set;
+        client.Till = null;
         client.Lost += why => _lost = why;
         client.Ending += _ => { if (_session?.Gameplay != null && !_changingZone && !Entering) SaveNow(); };
         GD.Print($"EverQuest: online on {client.Server.Name} as {client.Server.Account}");

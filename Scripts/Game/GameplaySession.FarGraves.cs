@@ -90,6 +90,12 @@ public partial class GameplaySession
         if (Graves.All.Find(c => c.CalledWith != null) is not { } corpse) return false;
         if (!IsHere(corpse))
         {
+            if (WhyNotPort(corpse.Zone) is { } why)
+            {
+                (corpse.CalledBy, corpse.CalledWith) = (null, null);
+                ShowMessage(why, 4.0);
+                return false;
+            }
             WorldChanged?.Invoke();
             TravelBySpell(corpse.Zone, null);
             return true;

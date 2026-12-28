@@ -14,9 +14,9 @@ internal sealed partial class GameServer
                 // Somebody may have left since. Their share goes back.
                 var getting = _people.TryGetValue(guest.Id, out var me) && PartyOf(me) is { } group
                     ? group.Members.Where(m => m != me).Select(m => GuestOf(IdOf(m))).OfType<Guest>().Where(g => g.Zone == guest.Zone).Take(paid).ToList() : [];
-                foreach (var g in getting) Send(g, Msg.Split, w => { w.Write(guest.Look.Name); w.Write(share); });
+                foreach (var g in getting) Owe(g, Msg.Split, w => { w.Write(guest.Look.Name); w.Write(share); });
                 long back = (long)share * (paid - getting.Count);
-                if (back is > 0 and <= int.MaxValue) Send(guest, Msg.Split, w => { w.Write(""); w.Write((int)back); });
+                if (back is > 0 and <= int.MaxValue) Owe(guest, Msg.Split, w => { w.Write(""); w.Write((int)back); });
                 break;
             case Msg.Inspect:
                 // A test player's keeper answers for them.
