@@ -90,7 +90,7 @@ internal sealed partial class GameServer
 
     private void Call(Guest guest, string corpse, string spell)
     {
-        if (FindGrave(corpse) is not { } found || Off(guest, found.Grave) > RaiseMeters || AbilityDatabase.Get(spell)?.HasFlag("resurrect") != true) return;
+        if (FindGrave(corpse) is not { } found || Off(guest, found.Grave) > RaiseMeters || RaiseSpells.Get(spell) == null) return;
         string? problem = Named(found.Owner) is not { } dead ? $"{found.Owner} is not online."
             : !found.Grave.CanRaise ? "That corpse can no longer be resurrected."
             : _calls.ContainsKey(dead.Id) ? $"{found.Owner} is already being called back." : null;

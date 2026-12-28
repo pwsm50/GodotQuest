@@ -1981,7 +1981,8 @@ internal static class OnlineChecks
         await Until(() => seen.Count == 1, "the player's corpse", 10);
         Check(own1.Any(char.IsLetter) && wears.GetValueOrDefault(seen.Keys.Single()) == own1, "the second player hears what the first one's corpse wears");
         string mine = game.Graves.All.Single().Id;
-        friend.Tell(Msg.RaiseAsk, w => { w.Write(mine); w.Write(spell.Id); });
+        // By an item this time.
+        friend.Tell(Msg.RaiseAsk, w => { w.Write(mine); w.Write("item-raise:392"); });
         await Until(() => game.RaisePrompt.Visible, "the friend's call", 5);
         await Wait(3.5);
         Check(!game.Character.IsAlive, "the dead wait while they are being called");

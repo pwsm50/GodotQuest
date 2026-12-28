@@ -80,7 +80,6 @@ Do not "fix" these.
 | --- | --- | --- | --- | --- |
 | **Books and notes** cannot be read. | missing | S | Classic | The texts |
 | **Bane damage and focus effects** of range and resistance do nothing. | missing | S | Velious on | None |
-| **128 items whose spell is missing.** See [item catalog](reference/item-catalog.md#known-gaps). | partial | M | Classic | Matching spells |
 
 ## 6. Quests, epics and raids
 
@@ -142,7 +141,7 @@ Made on 2026-12-27.
 
 1. **Play it.** A first evening on two computers, then zones, raids, quests, crafting and epics on screen. Fix what breaks.
 2. **Skills and spells to learn.** Done, see [skills and training](reference/skill-training.md).
-3. **Items with rules.** Missing item spells, books.
+3. **Items with rules.** Books.
 4. **Living creatures.** Riding lifts, scripted battles with everyone taking part.
 5. **Everyday comfort.** The remaining commands, button sounds, server status and reconnecting.
 6. **The rest.** Player killing, languages, several raids, resurrection sickness and the small rows above.
