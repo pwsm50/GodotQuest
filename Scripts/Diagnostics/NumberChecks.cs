@@ -94,6 +94,40 @@ internal static class NumberChecks
         ulong until = Time.GetTicksMsec() + 20000;
         while (game.Feedback.TextCount > 0 && Time.GetTicksMsec() < until) await Frame();
         Check(most > 4 && game.Feedback.TextCount == 0, $"up to {most} at once in the world, and all gone after");
+        // Open windows leave them alone and lie over them. Only the Escape menu clears the screen.
+        async Task<int> Seen()
+        {
+            game.Feedback.Float(mob, "Damage", -5);
+            await Frame();
+            await Frame();
+            return game.Feedback.SeenForTest.Count;
+        }
+        foreach (var (name, press, window) in new (string, Action, CanvasLayer)[]
+        {
+            ("character sheet", game.Sheet.Toggle, game.Sheet), ("spell book", game.SpellBook.Toggle, game.SpellBook), ("journal", game.Journal.Toggle, game.Journal),
+            ("advancement", game.Alternate.Toggle, game.Alternate), ("guild", game.GuildPanel.Toggle, game.GuildPanel), ("friends", game.FriendPanel.Toggle, game.FriendPanel)
+        })
+        {
+            press();
+            int seen = await Seen();
+            Check(window.Visible && seen > 0 && window.Layer > game.Feedback.SeenForTest.Layer, $"{seen} seen with the {name} open, behind it");
+            if (film && name == "character sheet")
+            {
+                for (int i = 0; i < 15; i++) await Frame();
+                await game.ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+                using var image = game.GetViewport().GetTexture().GetImage();
+                image.SavePng(Path.Combine(folder, "sheet-open.png"));
+            }
+            press();
+        }
+        world.Hud.ToggleWorldMap();
+        Check(await Seen() > 0, "and with the map open");
+        world.Hud.ToggleWorldMap();
+        game.Escape.Open();
+        Check(await Seen() == 0, "not in the Escape menu");
+        game.Escape.Close();
+        Check(await Seen() > 0, "and back after it");
+
         if (film)
         {
             // Every kind at once, without and with labels.

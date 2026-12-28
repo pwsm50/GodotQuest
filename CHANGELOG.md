@@ -6,6 +6,16 @@
 - You jump 1.6 m instead of 1.2 m, as high as in EverQuest, and get onto a ledge up to about 2.2 m if you keep moving into it. The wall below Trainer Hill in Crushbone is one of them.
 - See [model sizes](docs/reference/model-sizes.md) and [jumping](docs/reference/combat-movement.md#jumping).
 
+## Unreleased — Combat numbers stay with windows open
+
+- Numbers over heads no longer disappear while the character sheet or the spell book is open.
+
+## Unreleased — See how far a spell around you reaches
+
+- Spells, songs and abilities that strike everything around their caster send out a ring of glowing motes. It flows over the ground and has faded out where the reach ends.
+- Songs show it in full once, then faintly each time they repeat. Creatures, test players and other players on a server show it too.
+- Server and players have to update together.
+
 ## Unreleased — Colors instead of labels on combat numbers
 
 - Each kind of number over a head has its own color, and DoT, HoT and Pet are no longer written behind it. "Labels on combat numbers" in Options, Gameplay brings them back, in capitals.

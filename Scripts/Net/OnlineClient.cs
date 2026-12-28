@@ -113,6 +113,8 @@ internal sealed partial class OnlineClient : Node
     internal event Action<ushort, uint, IReadOnlyList<PetMove>>? PetsMoved;
     internal event Action<ushort, PlayerMove>? Moved;
     internal event Action<ushort, byte>? Gestured;
+    /// <summary>Somebody's spell struck everything around them: who, the spell, the meters, and whether it is a song that goes on.</summary>
+    internal event Action<ushort, string, float, bool>? Reached;
     internal event Action<UI.ChatKind, string, string, Tongue>? Heard;
     internal event Action<IReadOnlyList<(PlayerLook Look, string Zone)>>? Listed;
     internal event Action<string>? SaveRefused;
@@ -329,6 +331,7 @@ internal sealed partial class OnlineClient : Node
                 for (int n = r.ReadByte(); n > 0; n--) Moved?.Invoke(r.ReadUInt16(), PlayerMove.Read(r));
                 break;
             case Msg.Gesture: Gestured?.Invoke(r.ReadUInt16(), r.ReadByte()); break;
+            case Msg.Reach: Reached?.Invoke(r.ReadUInt16(), r.ReadShort(), r.ReadFinite(), r.ReadBoolean()); break;
             case Msg.Chat: Heard?.Invoke((UI.ChatKind)r.ReadByte(), r.ReadString(), r.ReadString(), Tongue.Read(r)); break;
             case Msg.Who:
                 var all = new List<(PlayerLook, string)>();
