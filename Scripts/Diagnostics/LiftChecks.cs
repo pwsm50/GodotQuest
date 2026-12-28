@@ -101,6 +101,7 @@ internal static class LiftChecks
             // Somebody stands a few steps away from the top.
             Vector3 start = Near(world, lift.Low, lift.Deck), goal = made ? lift.High : Near(world, lift.High, lift.Top);
             GD.Print($"LIFT      {name}: from {start} by {lift.Low}, {lift.Deck}, {lift.Top}, {lift.High} to {goal}");
+            Survey(world, lift, start);
             Put(npc, start);
             var up = Follow(goal, 120f);
             Check(up.Rode && At(npc).DistanceTo(goal) <= 3.1f, $"{name} takes {npc.Name} up {lift.Rise:0.0} m in {up.Seconds:0} s, {At(npc).DistanceTo(goal):0.0} m from its foe");
@@ -173,6 +174,7 @@ internal static class LiftChecks
                 .MinBy(n => At(n).DistanceSquaredTo(lift.Low))!;
             Vector3 home = At(npc);
             GD.Print($"LIFT      {world.ZoneCode} {lift.Id}: from {low} by {lift.Low}, {lift.Deck}, {lift.Top}, {lift.High} to {high}");
+            Survey(world, lift, low);
             game.StopForTest(npc, low);
             player.TeleportTo(high + Vector3.Up * .05f);
             bool rode = false;
@@ -195,6 +197,17 @@ internal static class LiftChecks
         }
         GD.Print($"LIFT {world.ZoneCode} private: {_failures} failures");
         return _failures == 0;
+    }
+
+    /// <summary>The ground at the lower end as the path finder sees it.</summary>
+    private static void Survey(WorldSession world, GameplaySession.Lift lift, Vector3 start)
+    {
+        if (OS.GetEnvironment("CAMP_CHECK_LIFTS_TRACE") == "" || world.Paths is not { } paths) return;
+        bool before = paths.Immediate;
+        paths.Immediate = true;
+        var way = paths.Chase(start, lift.Low, false);
+        GD.Print($"LIFT      way to it: {(way.Arrives ? "arrives" : way.Why)}, {way.Steps.Length} steps{(way.Steps.Length > 0 ? $", ends {way.Steps[^1]}" : "")}. {paths.Map(lift.Low, start, 12)}");
+        paths.Immediate = before;
     }
 
     /// <summary>What a creature does, every two seconds, when CAMP_CHECK_LIFTS_TRACE is set.</summary>
