@@ -87,7 +87,8 @@ public partial class GameplaySession
         {
             if (_trade == number) pack.CloseOffer();
             Sheet.PutBack();
-            foreach (var item in got)
+            // The large ones first, while there is still room for them.
+            foreach (var item in got.OrderByDescending(i => ItemDatabase.Get(i.Id)!.Size))
             {
                 Say(ChatKind.Loot, $"{Trading.PartnerName} gives you {(item.Count > 1 ? item.Count + " " : "")}{ItemDatabase.Get(item.Id)!.Name}.");
                 pack.Receive(item);
@@ -163,7 +164,7 @@ public partial class GameplaySession
         {
             Sheet.PutBack();
             if (Trading.Theirs.SelectMany(i => i.Contents().Prepend(i)).FirstOrDefault(i => pack.Refuses(i.Id)) is { } twin) { ShowMessage(ItemDatabase.Get(twin.Id)!.AlreadyOwned); return; }
-            if (!pack.HasRoom(Trading.Theirs.Count)) { ShowMessage("You have no room for what you would get."); return; }
+            if (!pack.HasRoom(Trading.Theirs.Select(i => i.Id))) { ShowMessage("You have no room for what you would get."); return; }
             pack.Sealed = true;
         }
         uint serial = ++_tradeSerial;

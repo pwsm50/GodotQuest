@@ -477,7 +477,7 @@ public partial class SpellVendorUI : CanvasLayer
         if (offer.Left != null && bought < there) Stocked?.Invoke(offer.Item.Id, there - bought, offer.Used);
         if (bought <= 0)
         {
-            SetFeedback("Your inventory is full.");
+            SetFeedback(_character.Inventory.NoRoomFor(offer.Item.Id));
             return false;
         }
         LastPurchasePriceCopper = price * bought;
@@ -570,9 +570,10 @@ public partial class SpellVendorUI : CanvasLayer
             SetFeedback($"{ability.Name} is already known.");
             return false;
         }
-        if (!_character.Inventory.HasRoom(1))
+        string scroll = Scrolls.For(ability).Id;
+        if (!_character.Inventory.HasRoom(scroll))
         {
-            SetFeedback("Your inventory is full.");
+            SetFeedback(_character.Inventory.NoRoomFor(scroll));
             return false;
         }
 

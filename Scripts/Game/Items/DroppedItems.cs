@@ -12,7 +12,7 @@ internal static class DroppedItems
 {
     private sealed record Row(int Eq, string Id = "", string Name = "", int Icon = 0, int Price = 0, int Type = 0, int Slots = 0,
         Dictionary<string, int>? Stats = null, int Damage = 0, int Delay = 0, int Range = 0, string? Model = null, int Material = 0,
-        string? Color = null, int Stack = 1, int Bag = 0, int Book = 0, string? Text = null, string? Story = null, int Deity = 0, string? Classes = null, string? Races = null,
+        string? Color = null, int Stack = 1, int Bag = 0, int Size = 0, int Fits = 0, int Book = 0, string? Text = null, string? Story = null, int Deity = 0, string? Classes = null, string? Races = null,
         int Haste = 0, int[]? Worn = null, int[]? Click = null, int[]? Proc = null, string? Flags = null,
         int Level = 0, int Best = 0, int[]? Element = null, int[]? Bane = null, int Focus = 0,
         int Weight = 0, int Lighter = 0, int Meal = 0);
@@ -136,6 +136,8 @@ internal static class DroppedItems
         (known.LevelRequirement, known.RecommendedLevel) = (source.LevelRequirement, source.RecommendedLevel);
         (known.Element, known.Bane, known.FocusSpell) = (source.Element, source.Bane, source.FocusSpell);
         known.ValueCopper = source.ValueCopper;
+        known.Size = source.Size;
+        if (source.BagSlots > 0) known.BagFits = source.BagFits;
         known.StackLimit = source.StackLimit;
         (known.Click, known.Proc, known.Worn) = (source.Click, source.Proc, source.Worn);
         known.Description = source.Description;
@@ -198,6 +200,9 @@ internal static class DroppedItems
             // The source also stacks some bows and trinkets, which never made sense for gear.
             StackLimit = slot is null or EquipSlot.Ammo || row.Type is 7 or 19 ? row.Stack : 1,
             BagSlots = row.Bag,
+            // Four broken epics have a size of their own, 5.
+            Size = (ItemSize)Math.Min(row.Size, (int)ItemSize.Giant),
+            BagFits = (ItemSize)row.Fits,
             Weight = row.Weight,
             Lighter = row.Lighter,
             MealSeconds = row.Meal * MealUnitSeconds,

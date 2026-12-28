@@ -51,6 +51,8 @@ internal static class ItemCards
         var facts = new List<(string, string)>();
         if (item.IsUsable && !item.IsEdible && !item.IsScroll && item.ChargesLeft(stack?.Used ?? 0, stack?.Count ?? 1) is >= 0 and var left && item.Click is { Charges: > 0 } && item.StackLimit <= 1) facts.Add(("Charges", $"{left} of {item.ChargesLeft(0)}"));
         if (item.MealSeconds > 0) facts.Add(("Lasts", $"{item.MealSeconds / 60f:0} min"));
+        if (item.EqNumber != 0) facts.Add(("Size", item.Size.ToString()));
+        if (item.BagSlots > 0) facts.Add(("Holds", item.BagFits == ItemSize.Giant ? "Items of any size" : item.BagFits == ItemSize.Tiny ? "Tiny items" : $"Up to {item.BagFits.ToString().ToLowerInvariant()} items"));
         if (item.Lighter > 0) facts.Add(("Contents weigh", $"{item.Lighter}% less"));
         card.Facts(facts);
         if (stack != null && stack.Slots.OfType<InventoryItem>().ToList() is { Count: > 0 } held)

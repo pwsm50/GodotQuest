@@ -133,6 +133,9 @@ public sealed class ItemDef
     public int ValueCopper { get; set; }
     public int StackLimit {get;set;}=1;
     public int BagSlots {get;set;}
+    public ItemSize Size {get;set;}
+    /// <summary>The largest thing that goes into this bag.</summary>
+    public ItemSize BagFits {get;set;}
     /// <summary>The number of its light, see <see cref="ItemLight"/>, or 0 for one that does not shine.</summary>
     public int Light { get; set; }
     /// <summary>In tenths of a pound.</summary>
@@ -214,6 +217,9 @@ public sealed class ItemDef
     public bool AllowsClass(string className) => ItemDatabase.ClassFits(AllowedClasses, className);
 }
 
+/// <summary>EverQuest's sizes of things, by their numbers in its data.</summary>
+public enum ItemSize { Tiny, Small, Medium, Large, Giant }
+
 /// <summary>
 /// All classic-era items and the 14 class x 3 tier debug gear sets. Data lives in ClassicItems.cs and
 /// GearSets.cs; this type gives the rest of the game one read-only lookup surface.
@@ -230,7 +236,7 @@ public static class ItemDatabase
         var items = new List<ItemDef>();
         ClassicItems.AddAll(items);
         GearSets.AddPieces(items);
-        items.Add(new(){Id="field_pouch",Name="Field Pouch",Kind=ItemKind.Other,ItemType="Bag",BagSlots=6,ValueCopper=80});
+        items.Add(new(){Id="field_pouch",Name="Field Pouch",Kind=ItemKind.Other,ItemType="Bag",BagSlots=6,Size=ItemSize.Medium,BagFits=ItemSize.Medium,ValueCopper=80});
         foreach(var (id,name,price) in new[]{("hide_scrap","Hide Scrap",3),("bone_chip","Bone Chip",4),
             ("silk_thread","Silk Thread",6),("worn_token","Worn Token",5)})
             items.Add(new(){Id=id,Name=name,Kind=ItemKind.Other,ItemType="Material",StackLimit=20,ValueCopper=price});

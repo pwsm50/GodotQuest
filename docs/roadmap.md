@@ -87,7 +87,6 @@ Nothing left to build. [Ladders](reference/ladders.md), ships, falls, drowning a
 | Gap | State | Size | From | Depends on |
 | --- | --- | --- | --- | --- |
 | **Some books and notes** (87 of 788) have no text in the source. The others can be read, see [books](reference/books.md). | partial | S | Classic | The texts |
-| **Size of items.** Anything fits any bag. EverQuest's bags only took things up to their own size. The item data here has no sizes. | missing | S | Classic | Item data |
 | **Skill bonuses on items**, such as tradeskill trophies, are not in the item data. | missing | S | Velious on | Item data |
 
 ## 6. Quests, epics and raids

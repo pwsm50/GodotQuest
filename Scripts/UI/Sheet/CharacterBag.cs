@@ -146,7 +146,8 @@ public partial class CharacterSheetUI
 
     private string Refusal(DraggedItem item,InventoryItem to)=>
         _character.Inventory.LeavesOwner(to) && ItemDatabase.Get(item.Id) is {IsNoDrop:true} bound ?
-            $"{bound.Name} is No Drop and cannot be {(_character.Inventory.InOffer(to) ? "traded" : "shared")}." : NotThere;
+            $"{bound.Name} is No Drop and cannot be {(_character.Inventory.InOffer(to) ? "traded" : "shared")}."
+        : !Inventory.Takes(to,item.Id) ? $"{ItemDatabase.Get(item.Id)!.Name} is too large for {ItemDatabase.Get(to.Id)!.Name}." : NotThere;
 
     /// <summary>A right-click opens a bag and uses an item that casts something.</summary>
     internal static bool TakesRightClick(ItemCell cell)=>
@@ -194,9 +195,13 @@ public partial class CharacterSheetUI
                 if(add<=0) return "That stack is full.";
                 // The old item needs the place that the new one leaves.
                 if(old!=null && have==0 && add<stack.Count) return NotThere;
+                bool trades=old!=null && have==0, back=trades && Inventory.Takes(from,old!.Id);
+                if(trades && !back && !_character.Inventory.HasRoom(old!.Id)) return _character.Inventory.NoRoomFor(old.Id);
                 _character.Equip(item.Id,slot,have+add,stack.Used);
                 if(add<stack.Count) stack.Count-=add;
-                else from.Slots[i]=old==null || have>0 ? null : new(){Id=old.Id,Count=worn,Used=used};
+                else from.Slots[i]=back ? new(){Id=old!.Id,Count=worn,Used=used} : null;
+                // The old one is too large for this bag and goes to another place.
+                if(trades && !back) _character.Inventory.Receive(new(){Id=old!.Id,Count=worn,Used=used,Slots=[]});
                 return null;
             },
             (count,really)=>{
@@ -257,7 +262,7 @@ public partial class CharacterSheetUI
         if(Input.IsKeyPressed(Key.Shift))
         {
             int all=_character.EquippedCount(slot), left=_character.Inventory.Store(worn.Id,all,_character.EquippedUsed(slot));
-            if(left>0) Notice?.Invoke("Your inventory is full.");
+            if(left>0) Notice?.Invoke(_character.Inventory.NoRoomFor(worn.Id));
             if(left==all) return;
             Leave(slot,worn,left);
             AfterMove();
@@ -351,7 +356,7 @@ public partial class CharacterSheetUI
             return true;
         }
         // Dropping on another piece for the same slot trades places.
-        if(_character.Inventory.InOffer(to) || worn.IsNoDrop && _character.Inventory.LeavesOwner(to) || held.Count>(ItemDatabase.Get(held.Id)?.StackLimit??1) || !_character.Equip(held.Id,slot,held.Count,held.Used)) return false;
+        if(!Inventory.Takes(to,worn.Id) || _character.Inventory.InOffer(to) || worn.IsNoDrop && _character.Inventory.LeavesOwner(to) || held.Count>(ItemDatabase.Get(held.Id)?.StackLimit??1) || !_character.Equip(held.Id,slot,held.Count,held.Used)) return false;
         to.Slots[dest]=new(){Id=worn.Id,Count=all,Used=used};
         return true;
     }
