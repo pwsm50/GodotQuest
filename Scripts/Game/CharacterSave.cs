@@ -90,6 +90,8 @@ public sealed class CharacterSave
     public float? Food { get; set; }
     public float? Drink { get; set; }
     public Dictionary<EquipSlot,string> Gear { get; set; } = new();
+    /// <summary>The helmet is worn but does not show. Missing in older saves.</summary>
+    public bool HidesHelmet { get; set; }
     /// <summary>Worn stacks of two or more, such as arrows. Missing in older saves.</summary>
     public Dictionary<EquipSlot,int>? GearCounts { get; set; }
     /// <summary>Charges spent of worn items. Missing in older saves.</summary>
@@ -211,6 +213,7 @@ public sealed class CharacterSave
         LootRules = game.Loot.Rules;
         Corpses = game.Graves.All;
         Gear = new(c.EquippedItemIds);
+        HidesHelmet = c.HidesHelmet;
         GearCounts = new(c.EquippedCounts);
         GearUsed = new(c.SpentCharges);
         Factions = game.Factions.Snapshot();

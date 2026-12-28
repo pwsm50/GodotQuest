@@ -4,7 +4,7 @@ Items cast their spell when used, weapons proc in combat, and worn effects last 
 
 ## In the game
 
-- **Use:** right-click the item in a bag or in its gear slot. The tooltip names the spell, how the item has to be used, and the charges left.
+- **Use:** right-click the item in a bag or in its gear slot. A worn helmet is the exception: there a right-click [hides or shows it](equipment-looks.md#armor), so use its spell from a hotbar. The tooltip names the spell, how the item has to be used, and the charges left.
 - **Where it works:** some items work from any slot, some only when worn, some only for their classes. This comes from the item data.
 - **Charges:** potions and other expendables are gone after the last charge. Wands and the like stay, empty. A stack loses one item a use. Spent charges move with the item and are saved. A new copy is full, and no merchant recharges one.
 - **Casting:** an item without a cast time works at once, at most four times a second. That is how the Manastone can be used quickly. Other casts can be interrupted, and cost no mana.

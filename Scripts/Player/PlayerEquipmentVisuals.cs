@@ -78,7 +78,7 @@ public sealed class PlayerEquipmentVisuals
         ArmorVisualDef visual = EquipmentVisualResolver.ResolveArmorVisual(EquipSlot.Chest, chest);
         _armorTintHex = visual.TintHex;
         _armorTextureKey = visual.TextureKey;
-        _armor.Apply(_player.ModelRoot, slot => Bareheaded && slot == EquipSlot.Head ? null : character.GetEquippedItem(slot), character.FaceIndex);
+        _armor.Apply(_player.ModelRoot, slot => Bareheaded && slot == EquipSlot.Head ? null : character.ShownItem(slot), character.FaceIndex);
     }
 
     private static StandardMaterial3D Mat(Color color, float metallic = 0.35f, float roughness = 0.55f)
