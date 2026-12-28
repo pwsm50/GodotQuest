@@ -56,7 +56,7 @@ internal partial class TradeWindow : CanvasLayer
             _coins[i]=At(p,new LineEdit{MaxLength=6,PlaceholderText="0"},Left+i*Pitch,418,88,52);
             Field(_coins[i],22);
             _coins[i].TextChanged+=_=>Price();
-            Txt(p,Units[i].Name,Left+i*Pitch+94,418,26,52,23,Gold);
+            Txt(p,Coins.For(Units[i].Name)+Units[i].Name,Left+i*Pitch+90,418,28,52,16,Gold);
         }
         _theirCoins=Txt(p,"",RightSide+4,418,486,52,24,Gold);
         Rule(p,24,492,1030);
@@ -80,7 +80,7 @@ internal partial class TradeWindow : CanvasLayer
     {
         Theirs=goods;
         _shown=new(){Slots=goods.Concat(Enumerable.Repeat<InventoryItem?>(null,Places)).Take(Places).ToArray()};
-        _theirCoins.Text=copper>0 ? Currency.Format(copper) : "";
+        _theirCoins.Text=copper>0 ? Coins.Of(copper) : "";
         _theyAccept=accepts;
         _theirName.Text=accepts ? $"{PartnerName} accepts" : $"{PartnerName} gives";
         _theirName.AddThemeColorOverride("font_color",new Color(accepts ? Green : Gold));

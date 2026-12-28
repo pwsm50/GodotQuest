@@ -50,7 +50,7 @@ internal partial class GiveWindow : CanvasLayer
             _coins[i]=At(p,new LineEdit{MaxLength=6,PlaceholderText="0"},Left+i*Pitch,242,88,52);
             Field(_coins[i],22);
             _coins[i].TextChanged+=_=>Clamp();
-            Txt(p,Units[i].Name,Left+i*Pitch+94,242,26,52,23,Gold);
+            Txt(p,Coins.For(Units[i].Name)+Units[i].Name,Left+i*Pitch+90,242,28,52,16,Gold);
         }
         Rule(p,24,310,504);
         _holds=Txt(p,"",28,318,496,36,20,Muted);

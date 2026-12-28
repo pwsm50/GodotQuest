@@ -1119,6 +1119,7 @@ public partial class GameplaySession : Node
                 (Alternate.Visible,Alternate.Layer,Alternate.Close),
                 (GuildPanel.Visible,GuildPanel.Layer,GuildPanel.Close),
                 (FriendPanel.Visible,FriendPanel.Layer,FriendPanel.Close),
+                (Looks.Visible,Looks.Layer,()=>Looks.Close(false)),
                 (HelpPanel.Visible,HelpPanel.Layer,HelpPanel.Hide),
                 (PetItems.Visible,PetItems.Layer,PetItems.Hide),
                 (InspectPanel.Visible,InspectPanel.Layer,InspectPanel.Hide),

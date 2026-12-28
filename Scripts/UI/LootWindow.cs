@@ -110,7 +110,7 @@ internal partial class LootWindow : CanvasLayer
         int coins=(int)Math.Min(int.MaxValue,all.Where(c=>!_loot.NeedsLeader(c)).Sum(c=>(long)c.Copper));
         if(coins>0) Add(68,("coins",coins),()=>{
             var row=new Control{CustomMinimumSize=new Vector2(0,68)};
-            Btn(row,Currency.Format(coins),4,0,784,64,_loot.TakeAllCoins);
+            Btn(row,Coins.Of(coins),4,0,784,64,_loot.TakeAllCoins);
             return row;
         });
         var piles=_loot.Piles();
@@ -129,7 +129,7 @@ internal partial class LootWindow : CanvasLayer
 
     private static string Contents(Remains corpse)
         =>string.Join(",  ",corpse.Drops.GroupBy(d=>d.Id).Select(g=>ItemDatabase.Get(g.Key)?.Name+(g.Sum(d=>d.Count) is >1 and var n ? $" ×{n}" : ""))
-            .Prepend(corpse.Copper>0 ? Currency.Format(corpse.Copper) : "").Where(t=>t.Length>0));
+            .Prepend(corpse.Copper>0 ? Coins.Of(corpse.Copper) : "").Where(t=>t.Length>0));
 
     /// <summary>A raid leader hands out whole corpses, so these are still listed one by one.</summary>
     private void AddAssignment(Remains corpse)
@@ -212,5 +212,5 @@ internal partial class LootWindow : CanvasLayer
         else _loot.Take(item.Id);
     }
 
-    private static string? Price(ItemDef item)=>LootLedger.AutoPrice(item) is >0 and var half ? $"Auto-sell pays {Currency.Format((int)half)}" : null;
+    private static string? Price(ItemDef item)=>LootLedger.AutoPrice(item) is >0 and var half ? $"Auto-sell pays {Coins.Of((int)half)}" : null;
 }

@@ -13,7 +13,9 @@ public partial class UiEditController : CanvasLayer
     public const float MinPanelWidth = 40f;
     public const float MinPanelHeight = 30f;
     public const float GripHitSize = 24f;
-    public static string LayoutStoragePath => Path.Combine(FloatingPanel.TestFolder ?? CampCheck.Game.UserFolder.Root, "ui_layout.cfg");
+    public static string LayoutStoragePath => UiLooks.EditorFile;
+    /// <summary>The player wants to pick the interface of another character.</summary>
+    internal event Action? LooksWanted;
 
     private sealed class Entry
     {
@@ -331,6 +333,25 @@ public partial class UiEditController : CanvasLayer
         UpdateSelectionOverlay();
     }
 
+    /// <summary>Another character's interface: what is hidden or locked. Windows with a handle read their own places.</summary>
+    internal void Reread()
+    {
+        var cfg = new ConfigFile();
+        if (cfg.Load(LayoutStoragePath) != Error.Ok) cfg = new ConfigFile();
+        _savedConfig = cfg;
+        _layoutLoaded = true;
+        foreach (Entry entry in _entries)
+        {
+            if (!IsInstanceValid(entry.Target)) continue;
+            entry.Locked = cfg.GetValue(entry.Id, "locked", entry.DefaultLocked).AsBool();
+            entry.Hidden = cfg.GetValue(entry.Id, "hidden", entry.DefaultHidden).AsBool();
+            entry.Customized = cfg.GetValue(entry.Id, "customized", false).AsBool();
+            ApplyHiddenState(entry);
+            UpdateRowState(entry);
+        }
+        UpdateSelectionOverlay();
+    }
+
     public void ResetLayout()
     {
         _savedConfig = new ConfigFile();
@@ -511,6 +532,9 @@ public partial class UiEditController : CanvasLayer
         _statusLabel.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         _statusLabel.ClipText = true;
         topRow.AddChild(_statusLabel);
+        var looks = MakeButton("Character UI", 18);
+        looks.Pressed += () => LooksWanted?.Invoke();
+        topRow.AddChild(looks);
         _resetButton = MakeButton("Reset Layout", 18);
         _resetButton.Pressed += ResetLayout;
         topRow.AddChild(_resetButton);
