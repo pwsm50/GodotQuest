@@ -12,6 +12,10 @@
 - Harmful spells no longer go through walls. "You cannot see your target" means that something is in the way.
 - Enhanced Root and Viscid Roots work.
 - Players and server have to update together. See [class spells](docs/reference/class-spells.md#rules).
+## Unreleased — Apply Poison
+
+- The skill Apply Poison decides how often a rogue gets a poison onto the blade, and grows with use. A failure wastes the vial. With Poison Mastery it never fails.
+- It needs level 18, a lesson from the guild master and a piercing weapon in the main hand. The first blow that hurts now delivers the poison, instead of a random later one.
 
 ## Unreleased — Invisible players are invisible
 

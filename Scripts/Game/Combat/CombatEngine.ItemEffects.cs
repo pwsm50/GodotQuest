@@ -79,8 +79,11 @@ public sealed partial class CombatEngine
         {
             use.Spend();
             ItemSpent?.Invoke();
-            _poison = item.Proc;
-            Message?.Invoke($"You coat your weapon with {item.Name}.");
+            bool sticks = _player.Alternate.Rank(Aa.PoisonMastery) > 0 || _rng.NextDouble() < PoisonChance(_player.GetSkill(SkillDatabase.ApplyPoison), _player.Level);
+            RollSkillUp(SkillDatabase.ApplyPoison, success: sticks);
+            // What was on the blade before stays when the new one does not stick.
+            if (sticks) _poison = item.Proc;
+            Message?.Invoke(sticks ? $"You coat your weapon with {item.Name}." : $"You fail to apply {item.Name}, and it is wasted.");
             return true;
         }
 
@@ -157,11 +160,24 @@ public sealed partial class CombatEngine
     internal static bool NeedsSomebodyElse(AbilityDef ability)
         => ability is { TargetType: AbilityTarget.SingleAlly, Spell: { } spell } && (spell.Has(CallHero) || spell.Has(Sacrifice) || spell.Has(Translocate));
 
+    /// <summary>How often a poison sticks to the blade: the TAKP server's own estimate.</summary>
+    internal static double PoisonChance(int skill, int level) => Math.Min(.95, (skill + level) / 200.0);
+
+    /// <summary>The first blow of a poisoned blade that hurts delivers the poison.</summary>
+    private void DeliverPoison(CombatMob mob, EquipSlot hand, int damage)
+    {
+        if (_poison is not { } poison || hand != EquipSlot.MainHand || damage <= 0 || !mob.IsAlive || !_player.IsAlive || !StabsWith(_player.GetEquippedItem(hand))) return;
+        _poison = null;
+        Proc(poison, mob);
+    }
+
     private string? WhyNoPoison(ItemDef item)
     {
         if (_player.Class != ClassId.Rogue) return "Only rogues can use poison.";
+        if (SkillDatabase.GetCap(_player, SkillDatabase.ApplyPoison) == 0) return "Rogues learn to apply poison at level 18.";
+        if (Training.Untaught(_player, SkillDatabase.ApplyPoison) is { } untaught) return untaught;
         if (_player.Level < item.Proc!.Level) return $"You must be level {item.Proc.Level} to use {item.Name}.";
-        return _player.GetEquippedItem(EquipSlot.MainHand) is { IsWeapon: true } ? null : "You need a weapon to put the poison on.";
+        return StabsWith(_player.GetEquippedItem(EquipSlot.MainHand)) ? null : "You need a piercing weapon in your main hand to put the poison on.";
     }
 
     private void FinishItemCast(CombatMob? target)
@@ -467,11 +483,6 @@ public sealed partial class CombatEngine
         if (weapon is not { IsWeapon: true } || !mob.IsAlive || !_player.IsAlive || _player.IsSilenced) return;
         int dexterity = _player.GetStat(StatId.Dexterity);
         float chance = ProcChance(dexterity, weapon.WeaponDelay);
-        if (hand == EquipSlot.MainHand && _poison is { } poison && _rng.NextSingle() < chance * (dexterity / 100f + 103f) / 100f)
-        {
-            _poison = null;
-            Proc(poison, mob);
-        }
         if (hand == EquipSlot.MainHand)
             foreach (int spell in _player.ActiveEffects.Where(e => e.ProcSpell > 0).Select(e => e.ProcSpell).ToList())
                 if (mob.IsAlive && _rng.NextSingle() < chance) Proc(new ItemEffect(spell, 0), mob);

@@ -1012,6 +1012,7 @@ public sealed partial class CombatEngine
         int damage = PlayerBlow(mob, skillId, weaponDamage, hand == EquipSlot.MainHand ? DamageBonus(weapon) : 0);
         int before = mob.Hp;
         DamageMob(mob, damage, "melee", melee: true);
+        DeliverPoison(mob, hand, damage);
         if (ActiveDiscipline is { Leech: > 0 } style) ApplyHealing(Math.Max(1, Math.Min(before, damage) * style.Leech / 100));
         int shield = mob.Effects.Sum(e => e.DamageShield);
         // The game of a foe in a duel sends what its shield does.

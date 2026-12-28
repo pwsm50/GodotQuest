@@ -64,7 +64,6 @@ Do not "fix" these.
 | **Resisted calming spells** always anger the creature. EverQuest first checked charisma, which also helped charm and memory blur. | partial | S | Classic | None |
 | **Damage over time** is not cut to two thirds on a moving creature. | missing | S | Classic | None |
 | **Bind Affinity works anywhere.** Casters could bind themselves almost everywhere, others only in cities, and nobody in the upper planes. | partial | S | Classic | None |
-| **Apply Poison** can be trained but changes nothing. Poisons themselves work. | partial | S | Classic | None |
 | **Spells that throw you up**, such as Gravity Flux, lift nobody. Ducking does not stop a cast. | missing | S | Classic | None |
 
 ## 3. Movement, death and survival
