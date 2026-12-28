@@ -30,3 +30,17 @@ EverQuest's pictures are small: a gnome's face has 64 × 64 pixels, a wall about
 Not covered: water, lava, flames, moving pictures such as waterfalls of the planes, spell particles, and icons. They have shaders or drawing of their own and were never pixelated.
 
 Check: `CAMP_CHECK_FEEL_ONLY=textures` with `--self-test --zone`. With a display it measures and takes pictures of a face in each look (`CAMP_CHECK_TEXTURE_RACE=elf` for another model).
+
+## Measured
+
+2026-12-28, RTX 3070 Laptop, 3440 × 1440, real files, each look after a change during the game:
+
+| Look | Greater Faydark: graphics card per frame, texture memory, until all is changed | West Freeport |
+|---|---|---|
+| Redrawn | 7.2 ms, 636 MB, 17 s | 5.5 ms, 672 MB, 25 s |
+| Crisp | 7.0 ms, 636 MB, 3.7 s | 5.4 ms, 672 MB, 4.9 s |
+| Soft | 6.8 ms, 636 MB, 3.9 s | 5.4 ms, 672 MB, 4.9 s |
+| Classic smooth | 6.8 ms, 608 MB, 1.2 s | 5.3 ms, 632 MB, 1.8 s |
+| Original pixels | 7.1 ms, 711 MB, 4.2 s | 5.4 ms, 766 MB, 5.4 s |
+
+The game goes on while pictures change. The longest frame meanwhile was 137 ms (Redrawn, Greater Faydark, once), otherwise 64 ms at most. Both views were indoors: leaves and fences have not been looked at in a real zone.

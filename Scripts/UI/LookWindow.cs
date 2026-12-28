@@ -8,7 +8,7 @@ namespace CampCheck.UI;
 internal sealed partial class LookWindow : CanvasLayer
 {
     internal const string RootName="CharacterLooks";
-    private const int Wide=1300,High=980;
+    private const int Wide=1380,High=980;
     private readonly Label _badge;
     private readonly VBoxContainer _list;
     private readonly Button _keep;

@@ -412,6 +412,8 @@ public sealed partial class CharacterState
     public event Action<int>? LevelChanged;
     /// <summary>Fired when the level goes up, with the new level.</summary>
     public event Action<int>? LeveledUp;
+    /// <summary>How the character was just before the level last changed.</summary>
+    internal LevelStats BeforeLevel { get; private set; }
     /// <summary>Fired when HP/Mana/equipment/effects/skills change; UI can listen to refresh.</summary>
     public event Action? Changed;
     public event Action? Died;
@@ -1227,6 +1229,7 @@ public sealed partial class CharacterState
         int oldMaxHp = _maxHp;
         int oldMaxMana = _maxMana;
         int oldMaxEndurance = _maxEndurance;
+        LevelStats before = LevelStats.Of(this);
 
         long cap = ClassicLeveling.TotalXpAtEndOfLevel(Race, Class, MaxLevel);
         _experience = Math.Min(cap, _experience + amount);
@@ -1235,6 +1238,7 @@ public sealed partial class CharacterState
 
         if (_level != oldLevel)
         {
+            BeforeLevel = before;
             SyncWornEffects();
             Recalculate();
             if (IsAlive)
@@ -1259,6 +1263,7 @@ public sealed partial class CharacterState
     {
         int clamped = Math.Clamp(level, 1, ClassicLeveling.LastLevel);
         int oldLevel = _level;
+        if (clamped != oldLevel) BeforeLevel = LevelStats.Of(this);
         _level = clamped;
         _experience = ClassicLeveling.XpAtStartOfLevel(Race, Class, clamped);
         SyncWornEffects();

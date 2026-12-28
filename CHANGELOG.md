@@ -5,6 +5,11 @@
 - Levels 1 to 10 take half as long as before, and levels 11 to 20 a quarter less. From level 21 on nothing changes. Kills and quests both count, and your characters keep their level and progress.
 - Update the game and the server together: older ones no longer connect with each other.
 
+## Unreleased — See what a new level brings
+
+- A new level shows near the top of the screen how your health, mana and other stats grew, and which abilities, skills, spells and songs are new. Point at one for its description.
+- It fades after 5 seconds, but stays while the pointer is on it. A click closes it at once. Drag it anywhere you like.
+
 ## Unreleased — A UI for each character
 
 - Window places, hidden windows, frames, maps and chat windows now belong to each character. Existing characters start with what they had together.
