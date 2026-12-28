@@ -63,19 +63,24 @@ public abstract partial class CampCheckApp
     {
         if (_ending) return;
         _ending = true;
-        _startingZones?.Cancel();
-        EqTools.Stop();
-        foreach (var stage in _stages) stage.StopWarming();
-        _stage?.StopWarming();
-        EngineWork.Stop();
-        var clock = Stopwatch.StartNew();
-        // One piece of loading may start the next in the frame after.
-        for (int quiet = 0; quiet < 4 && clock.Elapsed.TotalSeconds < 15; quiet++)
+        // Whatever goes wrong here, the game still has to end: nobody can ask for it a second time.
+        try
         {
-            await Frame();
-            if (!EngineWork.Idle || !_writing.IsCompleted) quiet = -1;
+            _startingZones?.Cancel();
+            EqTools.Stop();
+            foreach (var stage in _stages) stage.StopWarming();
+            _stage?.StopWarming();
+            EngineWork.Stop();
+            var clock = Stopwatch.StartNew();
+            // One piece of loading may start the next in the frame after.
+            for (int quiet = 0; quiet < 4 && clock.Elapsed.TotalSeconds < 15; quiet++)
+            {
+                await Frame();
+                if (!EngineWork.Idle || !_writing.IsCompleted) quiet = -1;
+            }
+            ClearTestFolder();
         }
-        ClearTestFolder();
+        catch (Exception ex) { GD.PushError("Ending the game went wrong: " + ex); }
         // Godot aborts when the collector frees one of its objects while it shuts C# down.
         GC.Collect();
         GC.WaitForPendingFinalizers();

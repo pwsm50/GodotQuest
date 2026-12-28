@@ -1,5 +1,9 @@
 # EverQuest changelog
 
+## Unreleased — The game and the server always end
+
+- An error while closing no longer keeps the game or the server open. The checks for player killing end by themselves again.
+
 ## Unreleased — Lying unconscious, and the danger of sitting down
 
 - At 0 health you fall unconscious instead of dying. You are dead below -10. Until then a heal or a bandage saves you, and left alone you slowly recover.
