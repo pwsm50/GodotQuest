@@ -447,7 +447,7 @@ public abstract partial class CampCheckApp
         await SettleAsync(known);
         Look(known);
         // Shaders and textures of a new zone reach the graphics card in its first frames.
-        await ContentWorldRenderer.WarmOutline(known.WorldRoot, known.Player!.ModelRoot, 3);
+        await ContentWorldRenderer.WarmOutline(known.WorldRoot, known.Player!.ModelRoot, 3, known.Zone.Walls);
         report("");
         known.WarmUp();
         CodeWarmUp.Start();

@@ -296,6 +296,13 @@ public partial class Hud : CanvasLayer, ILook
         _worldMap.View.SetWaypoint(waypoint);
     }
 
+    /// <summary>Both maps mark the creature that is targeted.</summary>
+    internal void SetTarget(Func<Game.Content.SpawnedNpc?> targeted)
+    {
+        _minimap.View.SetTarget(targeted);
+        _worldMap.View.SetTarget(targeted);
+    }
+
     internal void SetTombstones(Tombstones tombstones)
     {
         _minimap.View.SetTombstones(tombstones);

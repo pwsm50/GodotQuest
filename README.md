@@ -232,6 +232,7 @@ Controls (Escape, Controls changes any key, see [keys and views](docs/reference/
 | **H** | Talk to the targeted NPC (opens the dialog window; the window fits its content, with the responses under the NPC text; number keys 1–9 select) |
 | **1–0, -, =** / **PageUp/PageDown** | Use ability slot / switch the keyboard to another hotbar |
 | **E** | Character sheet with attributes, modifier tooltips, equipment slots and 3D doll |
+| **B** | Open or close every bag in the inventory |
 | **V** | Scrollable class spellbook with drag-to-hotbar assignment, optional locked entries, sorting and filters for name, type, level range and category (Buffs, Direct Damage, DoT, HoT, Heal, Debuff, Crowd Control, Pet, Utility, Song) |
 | **U** | Use the nearest door or lever |
 | **J** | Quest journal |

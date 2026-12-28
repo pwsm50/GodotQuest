@@ -76,7 +76,8 @@ internal static class InterfaceChecks
         await Finds("-", GameAction.Slot11);
         await Finds("zoom");
         await picture("controls-search-mouse");
-        await Finds("b");
+        await Finds("b", GameAction.Bags);
+        await Finds("y");
         await picture("controls-search-none");
         KeyBindings.Bind(GameAction.CharacterSheet, 1, new KeyChord(Key.E, Ctrl: true));
         await Finds("ctrl", GameAction.CharacterSheet, GameAction.StrafeHold);

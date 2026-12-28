@@ -821,6 +821,7 @@ public partial class GameplaySession : Node
             case GameAction.DebugWindow when Escape.DebugEnabled && !Escape.Visible && DebugTools != null: DebugTools.Visible = !DebugTools.Visible; return true;
             case GameAction.WorldMap: _world.Hud.ToggleWorldMap(); return true;
             case GameAction.CharacterSheet: Sheet.Toggle(); return true;
+            case GameAction.Bags: Sheet.ToggleAllBags(); return true;
             case GameAction.SpellBook: SpellBook.Toggle(); return true;
             case GameAction.Journal: Journal.Toggle(); return true;
             case GameAction.Advancement: Alternate.Toggle(); return true;
@@ -1132,6 +1133,7 @@ public partial class GameplaySession : Node
                 (Market?.Visible==true,24,()=>Market?.Close()),
                 (Bank.Visible,Bank.Layer,CloseBank),
                 (LootPanel.Visible,LootPanel.Layer,LootPanel.Close),
+                (MacroEditor.Picker?.Visible==true,MacroIconPicker.WindowLayer,()=>MacroEditor.Picker?.Close()),
                 (MacroEditor.Visible,MacroEditor.Layer,MacroEditor.Close),
                 (IconPicker?.Visible == true, IconPickerUI.WindowLayer, () => IconPicker?.Close()),
                 (SkillTuner?.Visible == true, SkillTunerUI.WindowLayer, () => SkillTuner?.Hide()),

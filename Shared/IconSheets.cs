@@ -45,3 +45,16 @@ public static class IconSheets
     public static readonly IconSet Gems = new("gems", "gemicons", 24, 0, false);
     public static readonly IconSet[] All = [Spells, Items, Gems];
 }
+
+/// <summary>The index of the icons that players choose from. Each picture is <see cref="Folder"/>/&lt;group&gt;/&lt;name&gt;.png beside the sheets.</summary>
+public sealed class MoreIconSet
+{
+    public const string Folder = "more", IndexFile = "index.json";
+    /// <summary>Folders and the first part of an icon's name, so they must not change.</summary>
+    public static readonly string[] Groups = ["creatures", "people", "places", "crests", "symbols"];
+    public Dictionary<string, List<string>> Pictures { get; set; } = [];
+    /// <summary>The numbers of the icons on each family of sheets, without empty cells and repetitions.</summary>
+    public Dictionary<string, List<int>> Cells { get; set; } = [];
+    /// <summary>The first icon that looks the same, for each number that <see cref="Cells"/> leaves out as a repetition.</summary>
+    public Dictionary<string, Dictionary<int, int>> Same { get; set; } = [];
+}

@@ -15,7 +15,13 @@ internal partial class MacroWindow : CanvasLayer
     private readonly VBoxContainer _list;
     private readonly Button _delete;
     private readonly OptionButton _ability;
-    private string? _id;
+    private readonly Button _picture;
+    private string? _id,_icon;
+    /// <summary>All the icons to choose from, made when first needed.</summary>
+    internal MacroIconPicker? Picker { get; private set; }
+    internal Button PictureForTest=>_picture;
+    /// <summary>The picture and color of a macro: what the player picked, or the book.</summary>
+    internal static (string,int) Symbol(GameMacro macro)=>GameIcons.Picked(macro.Icon) ?? ("book",5);
     private readonly Func<ConfirmPrompt> _sure;
     internal Button DeleteForTest=>_delete;
     internal TextEdit ScriptForTest=>_script;
@@ -34,7 +40,9 @@ internal partial class MacroWindow : CanvasLayer
         Section(p,"MY MACROS",62,210,340);
         Scroll(p,54,270,356,500,out _list);
         Btn(p,"+  New macro",62,788,340,62,()=>Edit(null));
-        _name=At(p,new LineEdit {PlaceholderText="Macro name",MaxLength=48},460,194,620,66);
+        _name=At(p,new LineEdit {PlaceholderText="Macro name",MaxLength=48},540,194,540,66);
+        _picture=Btn(p,"",460,194,66,66,OpenPicker);
+        _picture.TooltipText="Choose an icon";
         Field(_name,26);
         _delete=Btn(p,"Delete",1098,194,160,66,Delete,size:22);
         Btn(p,"Save",1274,194,166,66,()=>SaveEntry(),true);
@@ -72,6 +80,7 @@ internal partial class MacroWindow : CanvasLayer
 
     internal void Close()
     {
+        Picker?.Close();
         _name.ReleaseFocus();
         _script.ReleaseFocus();
         Hide();
@@ -87,12 +96,48 @@ internal partial class MacroWindow : CanvasLayer
 
     private void Edit(GameMacro? item)
     {
+        if(item?.Id!=_id) Picker?.Close();
         _id=item?.Id;
+        _icon=item?.Icon;
+        ShowPicture();
         _name.Text=item?.Name ?? "";
         _script.Text=item?.Script ?? "";
         _delete.Disabled=item==null;
         _info.Text="Use /cast with a learned name or first-bar slot. %t inserts your target.";
         ListEntries();
+    }
+
+    private void ShowPicture()
+    {
+        Clear(_picture);
+        var (symbol,tone)=GameIcons.Picked(_icon) ?? ("book",5);
+        Icon(_picture,symbol,4,4,58,tone);
+        Picker?.Mark(_icon);
+    }
+
+    private void OpenPicker()
+    {
+        if(Picker?.Visible==true) { Picker.Close(); return; }
+        if(Picker==null)
+        {
+            Picker=new MacroIconPicker();
+            Picker.Picked+=PickIcon;
+            AddChild(Picker);
+        }
+        Picker.Open(_icon);
+    }
+
+    // A saved macro shows its new icon at once. A new one gets it with Save.
+    private void PickIcon(string? icon)
+    {
+        try
+        {
+            if(_id is {} id) _book.SetIcon(id,icon);
+            _icon=icon;
+            ShowPicture();
+            ListEntries();
+        }
+        catch(Exception e) { _info.Text=e.Message; Picker?.Mark(_icon); }
     }
 
     private void ListEntries()
@@ -101,11 +146,13 @@ internal partial class MacroWindow : CanvasLayer
         foreach(var m in _book.Items)
         {
             var row=Row(_list,70,()=>Edit(m),m.Id==_id);
-            row.Text=m.Name;
+            var (symbol,tone)=Symbol(m);
+            Icon(row,symbol,9,9,52,tone);
+            Txt(row,m.Name,72,0,268,70,24,m.Id==_id ? Gold : "c3bbab",bold:true);
             row.TooltipText=m.Script;
             row.SetDragForwarding(Callable.From<Vector2,Variant>(_=>{
                 var preview=new Control {MouseFilter=Control.MouseFilterEnum.Ignore};
-                Icon(preview,"book",-32,-32,64,5);
+                Icon(preview,symbol,-32,-32,64,tone);
                 row.SetDragPreview(preview);
                 return m.Id;
             }),default,default);
@@ -116,7 +163,7 @@ internal partial class MacroWindow : CanvasLayer
     {
         try
         {
-            var saved=_book.Save(_id,_name.Text,_script.Text);
+            var saved=_book.Save(_id,_name.Text,_script.Text,_icon);
             Edit(saved);
             _info.Text="Saved. Drag the name on the left to a hotbar.";
             return true;
