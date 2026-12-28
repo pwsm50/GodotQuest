@@ -17,10 +17,14 @@ internal static class InventoryChecks
         }
         if(OS.GetEnvironment("CAMP_CHECK_INVENTORY_ONLY")=="hoverall") { await HoverChecks.Every(game,Check,1); return; }
         if(OS.GetEnvironment("CAMP_CHECK_INVENTORY_ONLY")=="hover") { await HoverChecks.Run(game,Check,capture); return; }
+        await SlotPictureChecks.Run(game,Check,capture);
+        if(OS.GetEnvironment("CAMP_CHECK_INVENTORY_ONLY")=="slots") { GD.Print("INV passed"); return; }
         GearSlotChecks.Run(Check);
         ItemRuleChecks.Run(Check);
         DupeChecks.Ways(game,Check);
         async Task Frames() { for(int i=0;i<3;i++) await game.ToSignal(game.GetTree(),SceneTree.SignalName.ProcessFrame); }
+        // New characters have too little on for this.
+        game.Character.SetEquipmentSet(GearTier.Starter);
         var view=game.GetViewport();
         Vector2 at=default;
         void Motion(Vector2 to,MouseButtonMask held=0)

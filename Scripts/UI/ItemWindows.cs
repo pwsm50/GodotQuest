@@ -77,9 +77,10 @@ internal sealed partial class ItemWindow : CanvasLayer
         _useIt = Btn(_frame, ItemCards.Verb(sight.Item), 0, 0, ButtonWide, RowHigh - 10, Use, size: 18);
         _compare = Btn(_frame, "Compare", 0, 0, ButtonWide, RowHigh - 10, () => { _compares = _comparing = !_compares; Refresh(); }, size: 18);
         Refresh();
-        // The first ones stand beside each other, later rows a little lower.
-        int at = number - 1;
-        var floating = new FloatingPanel(root, _frame, $"ItemWindow{number}", 1, new Vector2(.3f + at % 5 * .13f, Math.Min(.08f + at / 5 % 6 * .09f, 1)), growsDown: true);
+        // Three beside each other with room for the comparison, in three rows, and further ones a little beside those.
+        int at = number - 1, again = at / 9 % 4;
+        var start = new Vector2(.28f + at % 3 * .24f + again * .03f, .08f + at / 3 % 3 * .28f + again * .04f);
+        var floating = new FloatingPanel(root, _frame, $"ItemWindow{number}", 1, start, growsDown: true);
         _gesture = floating.Gesture;
     }
 

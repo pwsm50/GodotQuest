@@ -23,7 +23,7 @@ Up to level 50 the gear is classic, whatever is open. From level 51 every slot g
 
 | Gear | Up to level 50 | From level 51 |
 | --- | --- | --- |
-| Basic | The starter set of the class, with rusty weapons | The same |
+| Basic | A plain set of leather or raw silk, with rusty weapons | The same |
 | Medium | Fine steel and crafted sets, plus drops of creatures up to level 35 | Drops of ordinary creatures at least five levels below the wearer, never of raid bosses |
 | Best in slot | Planar class armor and the best classic drops, raid bosses included | The best of everything: raid drops, quests, epics and crafts |
 

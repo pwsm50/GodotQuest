@@ -3,6 +3,7 @@ using static CampCheck.UI.MenuStyles;
 using CampCheck.Game;
 using CampCheck.Game.Characters;
 using CampCheck.Game.Content;
+using CampCheck.Game.Items;
 using Godot;
 
 namespace CampCheck.UI;
@@ -28,6 +29,7 @@ internal sealed partial class CharacterCreationPage : ScenePage
     private readonly Dictionary<GenderId, Button> _genders = new();
     private readonly Dictionary<StatId, (Label Total, Label Bonus, Button Minus, Button Plus)> _stats = new();
     private readonly List<(Button Button, TextureRect Picture)> _faces = new();
+    private readonly Dictionary<Outfit, Button> _outfits = new();
     private readonly LineEdit _name;
     private readonly OptionButton _deity;
     private readonly Label _race, _class, _deityText, _points, _zone, _title, _hall, _status, _problem;
@@ -41,6 +43,8 @@ internal sealed partial class CharacterCreationPage : ScenePage
     /// <summary>Raised when the one in the world has to look different or stand somewhere else.</summary>
     internal event Action<CharacterDraft>? Changed;
     internal CharacterDraft Draft { get; private set; } = CharacterCreationRules.CreateDefault();
+    /// <summary>What the figure is shown in. It is no part of the draft, so that it can never come into the game.</summary>
+    internal Outfit Outfit { get; private set; } = PreviewGear.Usual;
     /// <summary>True once the buttons show the faces of the chosen race.</summary>
     internal bool FacesReady { get; private set; }
 
@@ -88,7 +92,13 @@ internal sealed partial class CharacterCreationPage : ScenePage
             _classes[profession] = (card, picture, label);
             i++;
         }
-        _class = Note(_left, Margin, 1120, LeftWidth, 96);
+        _class = Note(_left, Margin, 1108, LeftWidth, 88);
+        Section(_left, "Preview Equipment", Margin, 1204, LeftWidth);
+        foreach (var outfit in Enum.GetValues<Outfit>())
+        {
+            var button = _outfits[outfit] = Choice(Btn(_left, outfit.ToString(), Margin + (int)outfit * 150, 1250, 140, 52, () => Pick(outfit), size: 19));
+            button.Name = "Outfit" + outfit;
+        }
         var leave = Plain(_left, "Back", Margin - 24, 0, 170, 64, () => Back?.Invoke(), 25);
         leave.Alignment = HorizontalAlignment.Left;
 
@@ -243,6 +253,13 @@ internal sealed partial class CharacterCreationPage : ScenePage
         Refresh();
     }
 
+    internal void Pick(Outfit outfit)
+    {
+        if (PreviewGear.WhyClosed(outfit) != null) return;
+        Outfit = outfit;
+        Refresh();
+    }
+
     private void RandomName()
     {
         string old = Draft.Name;
@@ -265,6 +282,7 @@ internal sealed partial class CharacterCreationPage : ScenePage
         if (!CharacterCreationRules.GetAvailableRaces().Contains(Draft.Race)) Draft.Race = RaceId.WoodElf;
         if (!CharacterCreationRules.GetAvailableClasses(Draft.Race).Contains(Draft.Class)) Draft.Class = CharacterCreationRules.GetDefaultClass(Draft.Race);
         if (!Deities.Contains(Draft.Deity) && Deities.Count > 0) Draft.Deity = Deities[0];
+        if (PreviewGear.WhyClosed(Outfit) != null) Outfit = Outfit.Champion;
         Draft.Name ??= "";
         int left = CharacterCreationRules.BonusAttributePoints;
         foreach (var stat in StatIds.All)
@@ -327,6 +345,13 @@ internal sealed partial class CharacterCreationPage : ScenePage
         };
         _class.Text = profession.Role;
         foreach (var (gender, button) in _genders) Chosen(button, gender == Draft.Gender);
+        foreach (var (outfit, button) in _outfits)
+        {
+            string? closedOutfit = PreviewGear.WhyClosed(outfit);
+            button.Disabled = closedOutfit != null;
+            button.TooltipText = (closedOutfit ?? PreviewGear.Describe(outfit)) + (outfit == Outfit.Newcomer ? "" : "\nOnly to look at. You start with what a newcomer has.");
+            Chosen(button, outfit == Outfit);
+        }
         for (int i = 0; i < _faces.Count; i++)
         {
             _faces[i].Button.Visible = i < Faces.Count;
@@ -366,7 +391,7 @@ internal sealed partial class CharacterCreationPage : ScenePage
         _problem.Text = string.Join("  ", problems);
         _create.Disabled = problems.Count > 0;
 
-        string look = $"{Draft.Race}|{Draft.Class}|{Draft.Gender}|{Draft.FaceIndex}|{start.ZoneCode}|{start.EqX}";
+        string look = $"{Draft.Race}|{Draft.Class}|{Draft.Gender}|{Draft.FaceIndex}|{start.ZoneCode}|{start.EqX}|{Outfit}|{(Outfit == Outfit.Legend ? Expansions.Open : 0)}";
         if (look == _seen || !IsVisibleInTree()) return;
         _seen = look;
         // The one on the set is complete already, whatever is still to be filled in here.

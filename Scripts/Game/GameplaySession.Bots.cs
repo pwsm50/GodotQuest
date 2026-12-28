@@ -183,6 +183,18 @@ public partial class GameplaySession
         SpawnBot(home,draft,gear,level,who.Id);
     }
 
+    /// <summary>For the balance check: test players have only the gear, the skill and the spells of a new character.</summary>
+    internal static bool NewcomersForTest;
+    private static void MakeNewcomer(CharacterState state)
+    {
+        StartingGear.Dress(state);
+        var spells=Training.StartingScrolls(state.Class).Select(n=>Scrolls.LessonFor(state,ItemDatabase.Get(DroppedItems.FindId(n)!)!)?.Id).ToHashSet();
+        foreach(string id in state.KnownAbilityIds.ToArray())
+            if(AbilityDatabase.Get(id) is {IsSpell:true} or {IsSong:true} && !spells.Contains(id)) state.RemoveAbility(id);
+        foreach(string skill in state.Skills.Keys.ToArray()) state.SetSkill(skill,0);
+        Training.Begin(state);
+    }
+
     private CharacterState SpawnBot(Vector3 home,CharacterDraft draft,GearTier gear,int level,ushort id)
     {
         int index=_bots.Count;
@@ -199,6 +211,7 @@ public partial class GameplaySession
             CurrentHp=state.Hp,IsPlayer=true,Gear=Player.WornGear.Of(state),Light=ItemLight.Of(state)};
         Place(actor,home);
         var engine=new CombatEngine(state,Combat);
+        if(NewcomersForTest) MakeNewcomer(state); // The engine gives skill to whoever has none.
         var bot=new TestPlayer(actor,state,engine,gear,home,id);
         if(id!=0) engine.Far=new FarFights(this,id);
         var entry=home+Vector3.Right.Rotated(Vector3.Up,index*2.4f)*2;
