@@ -380,7 +380,6 @@ public partial class GameplaySession
             if(Discipline.Of(a.Id) is {} style) { if(Calls(b,band,style,hunted,health) && Use(b,a)) return true; continue; }
             if(a.HasFlag("feign")) { if(hunted && health<.25f && !IsTank(b.Class) && band.Members.Any(o=>o!=b && o.Up) && Use(b,a)) return true; }
             else if(a.Kind==AbilityKind.Ability && (a.HealMax>0f || a.HasFlag(CombatEngine.HealingFlag))) { if(health<(a.RecastSeconds>100f?.25f:.6f) && Use(b,a)) return true; }
-            else if(a.Kind==AbilityKind.Ability && a.AcModifier>0) { if(hunted && health<.8f && !Has(b.State,a) && Use(b,a)) return true; }
             else if(a.IsSpell && a.HpPerTick>0 && a.ManaPerTick>=0) { if(health<.5f && !Buffed(b,b.State,a) && Use(b,a)) return true; }
         }
         // Alone and losing, a frightened enemy buys time.

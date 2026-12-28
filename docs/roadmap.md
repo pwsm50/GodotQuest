@@ -38,7 +38,7 @@ Do not "fix" these.
 - `/camp` is instant. The 30 seconds of sitting stay out unless there is a real performance reason.
 - Hills and stairs do not slow you.
 - What a guard kills gives no experience or loot. Killing a [guard](reference/guards.md) yourself does.
-- Swinging a weapon never tires you.
+- Swinging a weapon never tires you, even if EverQuest had it at some point.
 - Consider shows the exact level, but not health.
 - Any learned spell, usable item or bag can go on a hotbar. There are no spell gems and no limit on memorized spells.
 - Death costs experience debt instead of experience, so nobody loses a level.
@@ -48,8 +48,6 @@ Do not "fix" these.
 
 | Gap | State | Size | From | Depends on |
 | --- | --- | --- | --- | --- |
-| **Invented abilities.** "Defensive Stance" and "Poison Blade" are not from EverQuest. | in progress | S | Classic | Paul: remove them |
-| **Consider.** It shows the exact level and hit points, where EverQuest only gave a colour and a sentence. | in progress | S | Classic | Paul: level stays, health goes |
 | **Sleep through damage.** A creature put to sleep stays asleep while it is hit. In EverQuest any damage wakes it. Players and pets do wake. | missing | S | Classic | None |
 | **Roots through damage.** Roots only run out. In EverQuest damage can break them early, and a rooted creature hits whoever is nearest. | missing | S | Classic | None |
 | **Bosses that only bane weapons hurt.** 70 kinds are marked so in the data, among them Emperor Ssraeshza and Lord Inquisitor Seru, but any weapon hurts them. Needs the bane row in section 5 first, or nobody could. | missing | S | Luclin on | Bane damage |

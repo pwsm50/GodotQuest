@@ -1,5 +1,10 @@
 # EverQuest changelog
 
+## Unreleased — Invented abilities gone
+
+- Defensive Stance and Poison Blade are removed, because EverQuest never had them. Characters who knew them lose them, and their hotbar slots become free.
+- /consider tells a creature's level, but no longer its health.
+
 ## Unreleased — Compact tooltips that compare gear
 
 - Items, spells, songs, abilities and buffs share one smaller tooltip, and it says the same on the hotbar, in the spell book, at merchants and everywhere else. Item effects and scrolls also tell what their spell does.
