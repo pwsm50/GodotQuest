@@ -27,6 +27,8 @@ public partial class GameplaySession
         public readonly List<TestPlayer> Members=[];
         public Vector3 Camp;
         public bool WithPlayer;
+        /// <summary>The people of the group or raid, and other people's test players in it.</summary>
+        public readonly List<CharacterState> Guests=[];
         public bool Raid;
         /// <summary>Living mobs in a fight with someone of the band.</summary>
         public readonly List<CombatMob> Foes=[];
@@ -36,7 +38,7 @@ public partial class GameplaySession
         public TestPlayer? Tank;
         public readonly Dictionary<string,double> Avoid=new();
         public float Think,PullTime,FightTime,Calm,Buffing;
-        public bool Solo=>Members.Count==1 && !WithPlayer;
+        public bool Solo=>Members.Count==1 && Guests.Count==0;
         public bool Fighting=>Foes.Count>0;
         public string Doing=>Focus!=null ? "fighting "+Focus.Name : Fighting ? "fighting" : Prey!=null ? "pulling "+Prey.Name : Calm<8f ? "resting" : "ready";
     }
@@ -60,7 +62,8 @@ public partial class GameplaySession
         {
             var band=new Band {Raid=team.Key is string,Camp=team.First().Home};
             band.Members.AddRange(team);
-            band.WithPlayer=band.Raid ? Parties.InRaid(Character) : Parties.Own!=null && team.Key==Parties.Own;
+            band.Guests.AddRange((band.Raid ? Parties.Raiders : (team.Key as Party)?.Members??[]).Where(m=>BotOf(m)==null));
+            band.WithPlayer=band.Guests.Contains(Character);
             for(int i=0;i<band.Members.Count;i++) { band.Members[i].Band=band; band.Members[i].Place=i; }
             // A change of members does not end a fight.
             if(before.GetValueOrDefault(band.Members[0]) is {} old) (band.Camp,band.Focus,band.Calm,band.FightTime)=(old.Camp,old.Focus,old.Calm,old.FightTime);
@@ -92,15 +95,20 @@ public partial class GameplaySession
 
         if(band.WithPlayer && _world.Player is {IsGrounded:true} player && band.Prey==null && !band.Fighting &&
             player.GlobalPosition.DistanceTo(band.Camp)>FollowMeters) band.Camp=player.GlobalPosition;
+        // Without their own player they go along with somebody else's.
+        if(!band.WithPlayer && band.Prey==null && !band.Fighting && band.Guests.Select(PeerOf).FirstOrDefault(p=>p is {Look.Keeper:""}) is {} guide &&
+            At(guide.Actor).DistanceTo(band.Camp)>FollowMeters) band.Camp=At(guide.Actor);
 
         band.Foes.Clear();
+        var friends=band.Guests.Select(EngineOf).OfType<CombatEngine>().ToHashSet();
         foreach(var mob in fights)
         {
             if(!mob.IsAlive || !mob.Aggroed || mob.DebugUnkillable && mob.LocalDamage<=0 && mob.Holder==null) continue;
-            bool ours=mob.Threat.Keys.Any(e=>band.Members.Any(b=>b.Engine==e));
+            // A server's creature can come after somebody who has done nothing.
+            bool ours=mob.Threat.Keys.Append(mob.Holder).Any(e=>band.Members.Any(b=>b.Engine==e));
             // Strangers leave the player's fights to the player.
             if(ours && !band.WithPlayer && mob.LocalDamage>0) { foreach(var b in band.Members) b.Engine.Forget(mob); continue; }
-            if(!ours && !(band.WithPlayer && mob.Holder==null)) continue;
+            if(!ours && !friends.Contains(mob.Holder??Combat)) continue;
             if(new Vector3(mob.X,mob.Y,mob.Z).DistanceTo(band.Camp)<=BandReach) band.Foes.Add(mob);
             else foreach(var b in band.Members) b.Engine.Forget(mob);
         }
@@ -269,7 +277,7 @@ public partial class GameplaySession
             return;
         }
         if(band.Fighting) return;
-        if(band.WithPlayer && at.DistanceTo(band.Camp)>LostMeters) { Place(b.Actor,band.Camp); return; }
+        if(band.Guests.Count>0 && at.DistanceTo(band.Camp)>LostMeters) { Place(b.Actor,band.Camp); return; }
         if(!band.Solo)
         {
             // Everyone has a spot in the camp.
@@ -382,7 +390,7 @@ public partial class GameplaySession
     private IEnumerable<CombatEngine> Allies(Band band)
     {
         var all=band.Members.Where(b=>b.Up).Select(b=>b.Engine);
-        return band.WithPlayer && Character.IsAlive ? all.Append(Combat) : all;
+        return all.Concat(band.Guests.Where(g=>g.IsAlive).Select(EngineOf).OfType<CombatEngine>());
     }
 
     private static float Between(CombatEngine a,CombatEngine b)=>new Vector3(a.PlayerX,a.PlayerY,a.PlayerZ).DistanceTo(new(b.PlayerX,b.PlayerY,b.PlayerZ));

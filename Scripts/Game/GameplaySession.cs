@@ -594,7 +594,9 @@ public partial class GameplaySession : Node
         foreach (string id in reward.ItemIds)
         {
             ItemDef? item = ItemDatabase.Get(id);
-            if (item != null) { Character.Inventory.Grant(id); itemNames.Add(item.Name); }
+            if (item == null) continue;
+            if (Character.Inventory.Grant(id)) itemNames.Add(item.Name);
+            else ShowMessage(item.AlreadyOwned);
         }
         string extra = itemNames.Count > 0 ? $", items: {string.Join(", ", itemNames)}" : "";
         int c = reward.CoinCopper;

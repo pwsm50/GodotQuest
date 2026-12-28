@@ -1,0 +1,25 @@
+# Item rules
+
+Which items a character may own, wear and keep. The marks come from the same TAKP database as the items (`tools/item-rows.cjs`), and the rules follow its server.
+
+| Mark | Rule |
+| --- | --- |
+| Lore | A character owns at most one: worn, in the bags, offered in a trade and in their own bank all count. A second one stays on the corpse, in the shop or with the other player. A quest that gives one that you have gives nothing. |
+| No Rent | Gone when its owner has been away for more than 30 minutes, whether worn, in the bags or in their own bank. What was in such a bag is kept. |
+| No Drop | Cannot be sold, traded or put in the shared bank places. |
+| Races, classes | Only these can wear it. An illusion does not change that. |
+| Deity | About 1,190 items are for the followers of certain gods. |
+
+- The class and race lists name Iksar, Vah Shir and Beastlords too. They were left out before, so Beastlords could not wear about 2,150 items that are theirs.
+- New characters start in the size of their race, such as a Small Cloth Cap for a dwarf. The debug gear sets do the same, and wear one of a Lore item instead of two.
+- What a character wore before these rules stays on until they take it off. Doubles of a Lore item from older saves stay as well. Gear always goes back on from one's own corpse.
+- Items in the two shared bank places do not count for Lore and do not expire.
+- A few summoned weapons and the Shadowed weapons have no race at all in the source. Only creatures carry them.
+
+## Online
+
+Bags and gear belong to each player's game, so these rules run there, the same way on a server and in a private world. A trade is refused before it is accepted when it would bring a second Lore item. The server does not check any of it.
+
+## Code
+
+`Inventory.Gain`, `GainAt` and `Grant` bring in new items and check Lore. `Store`, `StoreAt` and `Keep` move or give back what the owner had, and do not. `CharacterState.CannotEquip` has the limits for wearing. `CharacterState.Expire` clears No Rent items, called by `CharacterSave` after a long absence. Test: `CAMP_CHECK_INVENTORY_ONLY=1` with `--self-test`.

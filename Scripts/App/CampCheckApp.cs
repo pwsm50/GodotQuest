@@ -1243,7 +1243,7 @@ public abstract partial class CampCheckApp : Node3D
                 _session.Gameplay.Sheet.Close();
                 _session.Gameplay.Sheet.Open();
                 GD.Print($"Equipped surfaces: player={_session.Gameplay.Equipment.ArmorTextureCount} preview={_session.Gameplay.Sheet.Doll.TintedSurfaceCount}");
-                foreach(var id in _session.Gameplay.Character.EquippedItemIds.Values) _session.Gameplay.Character.Inventory.Grant(id);
+                foreach(var id in _session.Gameplay.Character.EquippedItemIds.Values) _session.Gameplay.Character.Inventory.Keep(id);
                 _session.Gameplay.Character.SetEquipmentSet(CampCheck.Game.Items.GearTier.BestInSlot);
                 await CaptureAsync("outfit");
                 GD.Print($"Equipped surfaces: player={_session.Gameplay.Equipment.ArmorTextureCount} preview={_session.Gameplay.Sheet.Doll.TintedSurfaceCount}");

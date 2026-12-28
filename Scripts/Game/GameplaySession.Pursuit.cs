@@ -285,7 +285,7 @@ public partial class GameplaySession
             ? at.DistanceTo(player) <= aggro
             : Planar(at, player) <= aggro && MathF.Abs(at.Y - player.Y) <= AggroVerticalMeters + Planar(at, player) * 0.4f;
         if (!near || !mob.AttacksOnSight && !LosesPatience(mob) || !HasLineOfSight(npc, player)) return;
-        if (mob.IsRemote) { AskForFight(mob); return; }
+        if (mob.IsRemote) { AskForFight(mob, Combat); return; }
         if (mob.Aggroed) { Combat.Anger(mob); return; }
         mob.Aggroed = true;
         mob.AttackTimer = MathF.Max(mob.AttackTimer, 1.0f);
@@ -302,6 +302,7 @@ public partial class GameplaySession
             if (!b.Up || mob.Aggroed && mob.Threat.ContainsKey(b.Engine) || b.Engine.IsFeigned || b.Engine.GoesUnnoticedBy(mob) || npc.Def.Level - b.State.Level < -5 && !npc.Def.IsUndead && !npc.Def.IsBold) continue;
             Vector3 there = At(b.Actor);
             if (Planar(at, there) > aggro || MathF.Abs(at.Y - there.Y) > AggroVerticalMeters + Planar(at, there) * 0.4f || !HasLineOfSight(npc, there)) continue;
+            if (mob.IsRemote) { AskForFight(mob, b.Engine); return; }
             b.Engine.Anger(mob);
             mob.AttackTimer = MathF.Max(mob.AttackTimer, 1.0f);
             return;

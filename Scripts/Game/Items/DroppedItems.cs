@@ -12,7 +12,7 @@ internal static class DroppedItems
 {
     private sealed record Row(int Eq, string Id = "", string Name = "", int Icon = 0, int Price = 0, int Type = 0, int Slots = 0,
         Dictionary<string, int>? Stats = null, int Damage = 0, int Delay = 0, int Range = 0, string? Model = null, int Material = 0,
-        string? Color = null, int Stack = 1, int Bag = 0, int Book = 0, string? Classes = null, string? Races = null,
+        string? Color = null, int Stack = 1, int Bag = 0, int Book = 0, string? Text = null, int Deity = 0, string? Classes = null, string? Races = null,
         int Haste = 0, int[]? Worn = null, int[]? Click = null, int[]? Proc = null, string? Flags = null,
         int Level = 0, int Best = 0, int[]? Element = null, int[]? Bane = null, int Focus = 0,
         int Weight = 0, int Lighter = 0, int Meal = 0);
@@ -119,7 +119,8 @@ internal static class DroppedItems
         known.Stats = new(source.Stats, StringComparer.OrdinalIgnoreCase);
         known.WeaponDamage = source.WeaponDamage;
         known.IsMagic = source.IsMagic;
-        known.IsNoDrop = source.IsNoDrop;
+        (known.IsNoDrop, known.IsLore, known.IsNoRent) = (source.IsNoDrop, source.IsLore, source.IsNoRent);
+        (known.Races, known.Deities, known.Text) = (source.Races, source.Deities, source.Text);
         known.WeaponDelay = source.WeaponDelay;
         known.WeaponSkill = source.WeaponSkill;
         known.Range = source.Range;
@@ -161,6 +162,7 @@ internal static class DroppedItems
         bool jewelry = slot is EquipSlot.Neck or EquipSlot.Face or EquipSlot.Ear1 or EquipSlot.Finger1;
         string tint = row.Color == null ? "#FFFFFF" : "#" + row.Color.ToUpperInvariant();
         string style = Style(row);
+        string[] flags = row.Flags?.Split(", ") ?? [];
         var item = new ItemDef
         {
             Id = row.Id,
@@ -175,8 +177,13 @@ internal static class DroppedItems
             ItemType = Label(row, weapon, instrument, slot),
             Stats = new(row.Stats ?? new(), StringComparer.OrdinalIgnoreCase),
             HastePct = row.Haste,
-            IsMagic = row.Flags?.Split(", ").Contains("Magic") == true,
-            IsNoDrop = row.Flags?.Split(", ").Contains("No Drop") == true,
+            IsMagic = flags.Contains("Magic"),
+            IsNoDrop = flags.Contains("No Drop"),
+            IsLore = flags.Contains("Lore"),
+            IsNoRent = flags.Contains("No Rent"),
+            Races = row.Races?.Split(", ", StringSplitOptions.RemoveEmptyEntries).Select(r => Enum.Parse<Characters.RaceId>(r.Replace(" ", ""))).ToHashSet(),
+            Deities = row.Deity,
+            Text = row.Text ?? "",
             WeaponDamage = weapon || row.Type == 27 ? row.Damage : 0,
             Range = row.Range,
             WeaponDelay = weapon ? row.Delay : 0,
@@ -269,7 +276,8 @@ internal static class DroppedItems
         if (row.Element is { } element) parts.Add($"{(Combat.ResistType)element[0]} damage: {element[1]}.");
         if (row.Bane is { } bane) parts.Add($"Bane damage: {bane[2]} against {BaneTarget(bane[0], bane[1])}.");
         if (row.Best > 0) parts.Add($"Recommended level {row.Best}.");
-        if (row.Races != null) parts.Add($"Races: {row.Races}.");
+        if (row.Races != null) parts.Add(row.Races == "" ? "No race can wear it." : $"Races: {row.Races}.");
+        if (row.Deity != 0) parts.Add($"Followers of {FactionTable.DeityNames(row.Deity)}.");
         return string.Join(" ", parts);
     }
 

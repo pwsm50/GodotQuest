@@ -50,6 +50,12 @@ public partial class GameplaySession
         bool raid=inRaid && (full || group==null);
         var from=raid ? Parties.RaidLeader! : group?.Leader??asked;
         Reply(asked,from==asked ? "Sure, here is an invite." : $"Sure, {from.Name} will invite you.");
+        if(Online!=null)
+        {
+            // The server passes the invitation on.
+            if(raid) Parties.RaidInvite(from,Character); else Parties.Invite(from,Character);
+            return;
+        }
         _offer=(from,raid);
         Invitation.Ask(from.Name,raid,raid ? $"{Parties.Raiders.Count()} of 24 raid spots taken" :
             $"{group?.Members.Count??1} of 6 group spots taken{(inRaid?"  ·  in a raid":"")}");
@@ -105,13 +111,17 @@ public partial class GameplaySession
         if(raid && (Parties.Own!=null || Parties.InRaid(Character)))
         { Info("Leave your group with /leave before you summon a raid."); return; }
         if(raid) ClearBots();
-        else if(BotNames.Length-_bots.Count<need) { Info("Too many test players are here already. Use /bot clear first."); return; }
+        else if(MostBots-_bots.Count<need) { Info("Too many test players are here already. Use /bot clear first."); return; }
 
         // Classes that were asked for take the places of the least important ones.
         var mix=raid ? RaidMix.ToList() : GroupMix().ToList();
         foreach(var cls in order.Classes) if(!mix.Remove(cls)) mix.RemoveAt(mix.Count-1);
-        if(!SummonBots(order,order.Classes.Concat(mix).ToArray())) return;
+        SummonBots(order,order.Classes.Concat(mix).ToArray(),()=>GatherParty(raid,order,need));
+    }
 
+    private void GatherParty(bool raid,SummonOrder order,int need)
+    {
+        void Info(string text)=>Say(ChatKind.System,text);
         var members=_bots.TakeLast(need).Select(b=>b.State).ToArray();
         Parties.Quiet=true;
         try

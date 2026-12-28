@@ -340,8 +340,7 @@ public partial class CharacterSheetUI
     /// <summary>Keeps only what is left of a worn stack.</summary>
     private void Leave(EquipSlot slot,ItemDef worn,int left)
     {
-        if(left>0) _character.Equip(worn.Id,slot,left);
-        else _character.Unequip(slot);
+        _character.SetWornCount(slot,left);
     }
 
     private void AfterMove()

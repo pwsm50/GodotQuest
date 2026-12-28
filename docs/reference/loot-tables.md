@@ -51,7 +51,7 @@ In `tools/import-loot.cjs`, `FLAGS` is the state of March 2000 and `EARLIER` the
 - The zone pages leave out the Box of Abu-Kar and the shared Cazic-Thule lists, because those belong to no single creature.
 - A creature without a table in the source drops nothing. These are mostly merchants, boats and clockworks. The zone pages list them.
 - Loot that a quest script hands out at death is not imported. One script in the launch zones does this (Bronin Higginsbot, Misty Thicket).
-- Race limits are shown and not enforced. Clicks, procs and worn effects are in [item effects](item-effects.md).
+- Race limits and other [item rules](item-rules.md) have their own page. Clicks, procs and worn effects are in [item effects](item-effects.md).
 
 ## In the game
 

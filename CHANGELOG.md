@@ -9,12 +9,28 @@
 - Server and players have to update together.
 - See [mob classes](docs/reference/mob-classes.md#how-they-fight).
 
+## Unreleased — Test players on a server
+
+- `/bot`, `/summongroup` and `/summonraid` work on a server. Others see your test players, fight beside them, can heal them and invite them.
+- Loot from creatures that only test players fought goes to whoever summoned them.
+- Server and players have to update together.
+- See [online play](docs/reference/online.md#test-players).
+
 ## Unreleased — Mounts
 
 - Bridles from the stable hands in the Bazaar call a horse, in four colors and five speeds. Paladins and shadow knights can call their own.
 - A mount runs at its own speed, outdoors only. A rider who stands still rests as if sitting. Click the effect to get off.
 - Other players see you ride. Server and players have to update together.
 - See [mounts](docs/reference/mounts.md).
+
+## Unreleased — Item rules
+
+- You can own only one of a Lore item, counting what you wear, carry and have in the bank.
+- No Rent items are gone after you have been away for 30 minutes.
+- Race and deity limits count. What you wear already stays on until you take it off.
+- Beastlords, Iksar and Vah Shir can wear the items that EverQuest gives them. About 2,150 were missing for Beastlords.
+- New characters start in clothes of their own size.
+- See [item rules](docs/reference/item-rules.md).
 
 ## Unreleased — Quicker landing from a fall
 
