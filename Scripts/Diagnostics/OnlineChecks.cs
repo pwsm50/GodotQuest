@@ -1383,6 +1383,7 @@ internal static class OnlineChecks
         game.Character.SetAllAbilities(false);
         await Until(() => seen is { Name: not "" }, "the player's pet at the friend's", 5);
         Check(seen is { Model: "ske", Health: 100 }, $"the friend sees the player's {seen!.Name}");
+        Check(Math.Abs(seen.Height - GameplaySession.UsualSize(game.Combat.Pet!)) < .01f && seen.Height > 0f, $"at the size of its level, {seen.Height:0.0} for level {game.Combat.Pet!.Level}");
         friend.Tell(Msg.Aid, w => { w.Write(app.Online!.Id); w.Write((byte)AidKind.PetSpell); w.Write(blessing.Id); w.Write(1f); w.Write(false); w.Write(0); w.Write(0); });
         await Until(() => game.Combat.Pet is { } mine && mine.Shown.Any(e => e.Name == blessing.Name), "the friend's spell on the player's pet", 5);
         Check(game.Character.ActiveEffects.All(e => e.Name != blessing.Name), "a friend's spell reaches the player's pet, and only that");

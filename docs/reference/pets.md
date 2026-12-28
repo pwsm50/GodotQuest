@@ -72,6 +72,7 @@ A charmed creature stays a creature of the server. Its health and effects are th
 
 ## Estimates and differences
 
+- Pets grow with their level, unlike in EverQuest: from the height of a gnome at level 1 to that of a high elf at level 60, whatever the model. Long bodies count as half as high as they are long, so wolves, tigers and alligators stay lower. Charmed creatures and familiars keep their own size. `GameplaySession.UsualSize` takes the heights from the races.
 - A pet hits 82 times in 100 at its own level, 2 more or less for each level apart. The size of the sitting bonus and how often charm is tested are estimates too.
 - The names are put together from syllables written down from memory.
 - EverQuest took half the experience when a pet did most of the damage. Here it does not.
