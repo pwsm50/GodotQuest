@@ -356,6 +356,7 @@ public sealed class CharacterState
         _experience = Math.Max(0, save.Xp);
         ExperienceDebt = Math.Max(0, save.XpDebt ?? 0);
         Inventory=save.Pack??new();
+        Vault = (save.Bank ?? new()).Settle();
         if(save.Pack==null) foreach(var id in save.Bag) Inventory.Grant(id);
         _equipped.Clear();
         _equippedCounts.Clear();
@@ -482,6 +483,7 @@ public sealed class CharacterState
 
     public event Action<int>? PeriodicHealth;
     public Inventory Inventory {get;private set;}=new();
+    public Vault Vault { get; private set; } = new Vault().Settle();
     public event Action? EquipmentChanged;
 
     /// <summary>How many of a worn stack there are, such as arrows. 1 for ordinary gear and 0 for an empty slot.</summary>

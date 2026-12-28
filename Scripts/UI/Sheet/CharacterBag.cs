@@ -119,6 +119,7 @@ public partial class CharacterSheetUI
             {
                 button.AcceptEvent();
                 if(cell.Stack is {Slots.Length:>0} container) ToggleBag(container);
+                else if(_character.Inventory.InVault(cell.Bag)) Notice?.Invoke("Take it out of the bank first.");
                 else if(!_character.Inventory.InOffer(cell.Bag)) Use(ItemUse.Carried(_character.Inventory,cell.Bag,cell.Index));
             }
         };
@@ -160,7 +161,8 @@ public partial class CharacterSheetUI
     }
 
     private string Refusal(DraggedItem item,InventoryItem to)=>
-        _character.Inventory.InOffer(to) && ItemDatabase.Get(item.Id) is {IsNoDrop:true} bound ? $"{bound.Name} is No Drop and cannot be traded." : NotThere;
+        _character.Inventory.LeavesOwner(to) && ItemDatabase.Get(item.Id) is {IsNoDrop:true} bound ?
+            $"{bound.Name} is No Drop and cannot be {(_character.Inventory.InOffer(to) ? "traded" : "shared")}." : NotThere;
 
     /// <summary>A right-click opens a bag and uses an item that casts something.</summary>
     internal static bool TakesRightClick(ItemCell cell)=>
@@ -187,6 +189,7 @@ public partial class CharacterSheetUI
                 if(from.Slots[i]!=stack || _character.Inventory.InOffer(from) || ItemDatabase.Get(stack.Id) is not {} item) return NotThere;
                 if(_character.CannotEquip(item,slot) is {} reason) return reason;
                 var old=_character.GetEquippedItem(slot);
+                if(old is {IsNoDrop:true} && _character.Inventory.LeavesOwner(from)) return $"{old.Name} is No Drop and cannot be shared.";
                 int used=_character.EquippedUsed(slot), worn=_character.EquippedCount(slot), have=old==item && item.StackLimit>1 ? worn : 0;
                 int add=Math.Min(count>0 && count<stack.Count ? count : stack.Count,item.StackLimit-have);
                 if(add<=0) return "That stack is full.";
@@ -329,7 +332,7 @@ public partial class CharacterSheetUI
             return true;
         }
         // Dropping on another piece for the same slot trades places.
-        if(_character.Inventory.InOffer(to) || held.Count>(ItemDatabase.Get(held.Id)?.StackLimit??1) || !_character.Equip(held.Id,slot,held.Count,held.Used)) return false;
+        if(_character.Inventory.InOffer(to) || worn.IsNoDrop && _character.Inventory.LeavesOwner(to) || held.Count>(ItemDatabase.Get(held.Id)?.StackLimit??1) || !_character.Equip(held.Id,slot,held.Count,held.Used)) return false;
         to.Slots[dest]=new(){Id=worn.Id,Count=all,Used=used};
         return true;
     }

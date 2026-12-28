@@ -281,6 +281,7 @@ public partial class GameplaySession
             node.Options.AddRange(authored.Options.Where(o => o.Action != DialogAction.End && (o.Action != DialogAction.None || o.NextNodeId.Length > 0)));
         if (npc.Def.IsMerchant && node.Options.All(o => o.Action != DialogAction.OpenVendor))
             node.Options.Add(new DialogOptionDef { Text = "Show me your wares.", Action = DialogAction.OpenVendor });
+        else if (npc.Def.IsBanker) node.Options.Add(new DialogOptionDef { Text = "I would like to see my things.", Action = DialogAction.OpenVendor });
         node.Options.Add(new DialogOptionDef { Text = "Farewell.", Action = DialogAction.End });
         Content.ShowScripted(npc, node);
     }

@@ -47,7 +47,7 @@ Of the later spells these are missing too: cures for curses, spells that change 
 
 Bind Affinity, Locate Corpse, Revive, Resuscitate and Resurrection are described in [experience and death](experience-and-death.md).
 
-Some spells do only part of what they should. Gravity Flux hurts but does not throw anyone up, absorbing magic damage does nothing, and night vision, seeing the invisible and breathing water only show as a buff.
+Some spells do only part of what they should. Gravity Flux hurts but does not throw anyone up, absorbing magic damage does nothing, and night vision and seeing the invisible only show as a buff.
 
 ## Code and checks
 

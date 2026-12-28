@@ -149,7 +149,11 @@ internal sealed partial class ServerStore
     internal string? Delete(Account account, string id)
     {
         if (!account.Characters.Contains(id)) return "That character is not yours.";
-        try { CharacterSave.Delete(CharacterFolder, id); }
+        try
+        {
+            if (_characters.TryGetValue(id, out var gone) && Vault.HandOver(gone, Of(account)) is { } heir) heir.Write(CharacterFolder);
+            CharacterSave.Delete(CharacterFolder, id);
+        }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return "The server could not delete the character: " + ex.Message; }
         account.Characters.Remove(id);
         _characters.Remove(id);
@@ -161,7 +165,7 @@ internal sealed partial class ServerStore
     /// <summary>Everyone begins at level 1 with nothing earned.</summary>
     private static bool IsNew(CharacterSave save)
     {
-        if (save.Level != 1 || save.Xp != 0 || save.Copper != 0 || save.Completed.Length > 0 || save.ClassLoadouts is not { Count: 0 }) return false;
+        if (save.Level != 1 || save.Xp != 0 || save.Copper != 0 || save.Completed.Length > 0 || save.ClassLoadouts is not { Count: 0 } || save.Bank is { IsEmpty: false }) return false;
         var fresh = new CharacterState(save.Draft);
         fresh.SetEquipmentSet(GearTier.Starter);
         return save.Gear.All(g => fresh.EquippedItemIds.GetValueOrDefault(g.Key) == g.Value);

@@ -26,7 +26,8 @@ public partial class GameplaySession
         Trading.Ended += LeaveTrade;
         Sheet.InventoryChanged += TellOffer;
         net.Traded += HearTrade;
-        TreeExiting += () => net.Traded -= HearTrade;
+        net.Banked += HearBank;
+        TreeExiting += () => { net.Traded -= HearTrade; net.Banked -= HearBank; };
     }
 
     private bool IsTrading => Character.Inventory.Offer != null;

@@ -265,6 +265,8 @@ internal static class CombatFeelChecks
     private static void Guards(GameplaySession game, WorldSession world, Action<bool,string> check)
     {
         var player = world.Player!;
+        // The guards at Kelethin's gate stand together. With the strength of Kunark's time one blow is enough, so that no colleague finishes the work.
+        Expansions.Set(Expansions.Kunark);
         var guards = game.Content.Npcs.Where(n=>n.Def.Kind==NpcKind.Guard).ToArray();
         // Undisturbed zone first: how often do guards find something, and does everyone get home?
         int kills = 0;
@@ -296,6 +298,7 @@ internal static class CombatFeelChecks
         {
             // Stay well away, so only the guard can react.
             player.TeleportTo(At(game.Content.Npcs.MaxBy(n=>Gap(n,At(guard)))!));
+            for (int i=0; i<300 && guard.Busy; i++) game.TickForTest(.2f,6);
             var post = At(guard);
             float yaw = guard.Yaw;
             Vector3? spot = Spot(guard,7,0);
@@ -303,7 +306,7 @@ internal static class CombatFeelChecks
             tested++;
             long xp = game.Character.Experience;
             int loot = game.Loot.Pending.Count;
-            var pawn = Spawn(game,spot.Value,"orc",8,hp:150);
+            var pawn = Spawn(game,spot.Value,"orc",8,hp:40);
             bool left = false;
             float seconds = 0;
             float vigil = 0, close = 99;
