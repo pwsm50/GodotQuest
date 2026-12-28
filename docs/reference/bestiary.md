@@ -22,7 +22,13 @@ Most respawn times and drop chances come from later databases, not from 1999. Th
 
 **Rare** is a creature that is up less than half of the time anywhere in its zone: its places times their chances add up to less than 0.5. **Named** goes by the capital letter of the name, as in EverQuest.
 
-About 1,600 creatures have no known place. Only a quest or an event brings them, if anything does, and the page says so.
+## Creatures without a fixed place
+
+About 1,600 creatures are not in the spawn lists of their zone, because a script brings them: a quest, a death, an event, a boss fight. `ScriptArrivals` reads the scripts of the zone without running them. It finds the calls that bring creatures, follows the functions back to what sets them off, and turns that into sentences. Where the call names coordinates, these are on the map too. Creatures that also stand somewhere show both.
+
+It reads text, so it does not know everything. A place that a script works out is not on the map, and an event with many steps only names the last one. Lists that it can't follow say "Part of an event in the zone."
+
+The rest, about 70, has a reason of its own on the page: places only in a later version of the zone (`Later` in `Bestiary.cs`, checked against `docs/research/zone-populations`), a boat, a summoned pet, or nothing in the source that brings it. That comparison was only possible for the old zones and Kunark.
 
 ## The map
 

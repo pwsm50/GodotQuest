@@ -229,8 +229,8 @@ internal sealed partial class BestiaryWindow : CanvasLayer
         var all = MobCatalog.Catalog;
         zone = def.HomeZone ?? zone;
         return (def.SummonedAs is { } key ? all.ByKey(key) : null)
-            ?? (def.NpcTypeId > 0 && all.ByType(zone, def.NpcTypeId) is { } known && known.Name == def.Name ? known : null)
-            ?? all.ByKey($"{zone}/{def.Name}") ?? all.Mobs.FirstOrDefault(m => m.Zone == zone && m.Name == def.Name);
+            ?? (def.NpcTypeId > 0 && all.ByType(zone, def.NpcTypeId) is { } known && Plain(known.Name) == Plain(def.Name) ? known : null)
+            ?? all.ByKey($"{zone}/{def.Name}") ?? all.Mobs.FirstOrDefault(m => m.Zone == zone && Plain(m.Name) == Plain(def.Name));
     }
 
     /// <summary>The first time all data is read on another thread. Until then the window says so.</summary>
