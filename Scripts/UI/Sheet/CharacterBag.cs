@@ -182,6 +182,7 @@ public partial class CharacterSheetUI
         var from=cell.Bag;
         int i=cell.Index;
         if(cell.Stack is not {} stack || _character.Inventory is {Sealed:true} pack && pack.InOffer(from)) return null;
+        if(_character.Inventory.IsLocked(from,i)) { Notice?.Invoke("That is on sale. Close your stall first."); return null; }
         return new(stack.Id,
             (to,dest,count)=>from.Slots[i]==stack && (to==from && dest==i ||
                 (count>0 && count<stack.Count ? _character.Inventory.Split(from,i,to,dest,count) : _character.Inventory.Move(from,i,to,dest))),
@@ -340,8 +341,7 @@ public partial class CharacterSheetUI
     /// <summary>Keeps only what is left of a worn stack.</summary>
     private void Leave(EquipSlot slot,ItemDef worn,int left)
     {
-        if(left>0) _character.Equip(worn.Id,slot,left);
-        else _character.Unequip(slot);
+        _character.SetWornCount(slot,left);
     }
 
     private void AfterMove()

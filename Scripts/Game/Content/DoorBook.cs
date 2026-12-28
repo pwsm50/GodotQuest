@@ -51,6 +51,14 @@ internal sealed class DoorBook
         return true;
     }
 
+    /// <summary>A script moves a door, also one that does nothing when it is clicked.</summary>
+    internal void Force(int id, bool open)
+    {
+        if (!_doors.TryGetValue(id, out var door) || door.Open == open) return;
+        if (door.Def.Usable) Use(id);
+        else if (door.Def.Kind != DoorKind.Teleporter) Set(door, open);
+    }
+
     private void Toggle(Entry door, HashSet<Entry> done)
     {
         done.Add(door);

@@ -1,14 +1,23 @@
 namespace CampCheck.Net;
 
-// Guilds: who is in which is the server's to say, so a game cannot claim to be in one. docs/reference/online.md.
+// Guilds: who is in which, and what each rank may do, is the server's to say. Whatever a game shows or sends, every wish is
+// checked here against the permissions of who asks. docs/reference/online.md.
 internal sealed partial class GameServer
 {
+    private const double GuildNewsSeconds = .4;
+    private const int RemindSeconds = 15 * 60, KeepEventSeconds = 24 * 3600, EventSoonSeconds = 24 * 3600;
+
     /// <summary>By character. Someone may change zones before they answer.</summary>
     private readonly Dictionary<string, (string Guild, string From, double Until)> _guildOffers = new();
+    /// <summary>Guilds that look different now to those who have their window open.</summary>
+    private readonly HashSet<Guild> _guildNews = [];
+    private double _nextGuildNews;
 
+    private static long Today => DateTimeOffset.UtcNow.ToUnixTimeSeconds();
     private Guest? GuestNamed(string name) => _guests.Values.FirstOrDefault(g => g.Playing && g.Look!.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
     private Guest? GuestPlaying(string character) => _guests.Values.FirstOrDefault(g => g.Playing && g.Character == character);
     private IEnumerable<Guest> Present(Guild guild) => guild.Members.Select(m => GuestPlaying(m.Character)).OfType<Guest>();
+    private static GuildMay MayOf(Guild guild, string character) => guild.Members.Find(m => m.Character == character) is { } m ? guild.MayOf(m.Rank) : GuildMay.None;
 
     /// <summary>The look that a game sent, with the guild that the server knows of.</summary>
     private PlayerLook Titled(string character, PlayerLook look)
@@ -23,23 +32,68 @@ internal sealed partial class GameServer
         if (_store.GuildOf(guest.Character) is { } guild)
         {
             NoteMember(guest);
-            if (arrives && guild.Motto != "") Tell([guest], $"Guild message of the day: {guild.Motto}");
+            _guildNews.Add(guild);
+            if (arrives) Greet(guest, guild);
         }
         TellGuild(guest);
         OfferGuild(guest);
     }
 
+    /// <summary>The message of the day and what is planned for the next day.</summary>
+    private void Greet(Guest guest, Guild guild)
+    {
+        if (guild.Motto != "") Tell([guest], $"Guild message of the day: {guild.Motto}");
+        foreach (var e in guild.Events.Where(e => e.End > Today && e.Start < Today + EventSoonSeconds).OrderBy(e => e.Start))
+            Send(guest, Msg.GuildSoon, w => { w.Write(e.Title); w.Write(e.Place); w.Write(e.Start); });
+    }
+
+    /// <summary>Someone has left the world.</summary>
+    private void PartGuild(string character)
+    {
+        if (_store.GuildOf(character) is not { } guild) return;
+        guild.Members.Find(m => m.Character == character)!.Seen = Today;
+        GuildChanged(guild);
+    }
+
     /// <summary>Keeps what the list of members shows of them up to date.</summary>
     private void NoteMember(Guest guest)
     {
-        if (guest.Look is not { } look || _store.GuildOf(guest.Character)?.Members.Find(m => m.Character == guest.Character) is not { } member) return;
+        if (guest.Look is not { } look || _store.GuildOf(guest.Character) is not { } guild) return;
+        var member = guild.Members.Find(m => m.Character == guest.Character)!;
         if (member.Name == look.Name && member.Level == look.Level && member.Class == look.Class) return;
         (member.Name, member.Level, member.Class) = (look.Name, look.Level, look.Class);
-        _store.SaveGuilds();
+        GuildChanged(guild);
     }
 
-    /// <summary>Tells their game which guild they are in.</summary>
-    private void TellGuild(Guest guest) => Send(guest, Msg.Guild, w => { w.Write(guest.Look!.Guild); w.Write(guest.Look.Rank); });
+    /// <summary>Saves it, and soon shows it to those who are looking.</summary>
+    private void GuildChanged(Guild guild)
+    {
+        _store.SaveGuilds();
+        _guildNews.Add(guild);
+    }
+
+    private void SendGuildNews(double now)
+    {
+        if (now < _nextGuildNews) return;
+        _nextGuildNews = now + GuildNewsSeconds;
+        foreach (var guild in _guildNews)
+            foreach (var guest in Present(guild).Where(g => g.WatchesGuild)) ShowGuild(guest, guild);
+        _guildNews.Clear();
+    }
+
+    private void ShowGuild(Guest guest, Guild guild)
+        => Send(guest, Msg.GuildList, w => GuildView.Write(w, guild, MayOf(guild, guest.Character).HasFlag(GuildMay.OfficerNotes), c => GuestPlaying(c)?.Zone ?? ""));
+
+    /// <summary>Tells their game which guild they are in and what they may do there.</summary>
+    private void TellGuild(Guest guest)
+    {
+        var guild = _store.GuildOf(guest.Character);
+        Send(guest, Msg.Guild, w =>
+        {
+            w.Write(guest.Look!.Guild); w.Write(guest.Look.Rank);
+            w.Write(guild?.Ranks[guest.Look.Rank].Name ?? ""); w.Write((uint)(guild == null ? GuildMay.None : guild.MayOf(guest.Look.Rank)));
+        });
+    }
 
     /// <summary>Shows a guild or rank that has changed to everybody who sees them.</summary>
     private void Retitle(IEnumerable<string> characters)
@@ -47,10 +101,17 @@ internal sealed partial class GameServer
         foreach (string character in characters.ToList())
         {
             if (GuestPlaying(character) is not { } guest) continue;
-            guest.Look = Titled(character, guest.Look!);
+            var was = guest.Look!;
+            guest.Look = Titled(character, was);
             TellGuild(guest);
-            foreach (var other in Near(guest)) Show(other, guest);
+            if (guest.Look != was) foreach (var other in Near(guest)) Show(other, guest);
         }
+    }
+
+    private static string Short(string text, int most)
+    {
+        text = Plainly(text).Trim();
+        return text.Length > most ? text[..most].TrimEnd() : text;
     }
 
     private void HandleGuild(Guest guest, Msg kind, BinaryReader r)
@@ -59,114 +120,224 @@ internal sealed partial class GameServer
         if (kind == Msg.GuildAnswer) { AnswerGuild(guest, r.ReadBoolean()); return; }
         if (kind != Msg.GuildAsk) throw new InvalidDataException("That is nothing a guild can do.");
         var act = (GuildAct)r.ReadByte();
-        string text = Plainly(r.ReadShort(Wire.MaxChat)).Trim();
-        void Answer(string line) => Tell([guest], line);
+        string text = Short(r.ReadShort(Wire.MaxChat), Wire.MaxChat);
+        // Apart from other talk, so that the window can show it too.
+        void Answer(string line) => Send(guest, Msg.GuildWord, w => w.Write(line));
         var guild = _store.GuildOf(guest.Character);
         var me = guild?.Members.Find(m => m.Character == guest.Character);
 
-        if (act == GuildAct.Status)
+        switch (act)
         {
-            if (GuestNamed(text) is not { } asked) Answer($"{text} is not online.");
-            else Answer(asked.Look!.Guild == "" ? $"{asked.Look.Name} is not in a guild." : $"{asked.Look.Name} is {RankName(asked.Look.Rank)} of {asked.Look.Guild}.");
-            return;
-        }
-        if (act == GuildAct.Create)
-        {
-            string? problem = guild != null ? $"You are already in {guild.Name}." : _store.Found(text, Member(guest));
-            if (problem != null) { Answer(problem); return; }
-            _guildOffers.Remove(guest.Character);
-            Log($"{look.Name} founds the guild {text}.");
-            Answer($"You have founded the guild {text}. /guildinvite asks others to join.");
-            Retitle([guest.Character]);
-            return;
+            case GuildAct.Watch:
+                guest.WatchesGuild = text != "";
+                if (guest.WatchesGuild && guild != null) ShowGuild(guest, guild);
+                return;
+            case GuildAct.Status:
+                if (GuestNamed(text) is not { } asked) Answer($"{text} is not online.");
+                else Answer(asked.Look!.Guild == "" ? $"{asked.Look.Name} is not in a guild." : $"{asked.Look.Name} is in {asked.Look.Guild}, with the rank {_store.GuildOf(asked.Character)!.Ranks[asked.Look.Rank].Name}.");
+                return;
+            case GuildAct.Create:
+                string? wrong = guild != null ? $"You are already in {guild.Name}." : _store.Found(text, Member(guest));
+                if (wrong != null) { Answer(wrong); return; }
+                _guildOffers.Remove(guest.Character);
+                Log($"{look.Name} founds the guild {text}.");
+                Answer($"You have founded the guild {text}. Invite others in the guild window or with /guildinvite.");
+                _guildNews.Add(_store.GuildOf(guest.Character)!);
+                Retitle([guest.Character]);
+                return;
         }
         if (guild == null || me == null) { Answer("You are not in a guild."); return; }
+        if (act == GuildAct.List) { ShowGuild(guest, guild); return; }
+        if (ActInGuild(guest, guild, me, act, text, r) is { } problem) Answer(problem);
+    }
+
+    /// <summary>Does what a member wants, or says why not.</summary>
+    private string? ActInGuild(Guest guest, Guild guild, GuildMember me, GuildAct act, string text, BinaryReader r)
+    {
         void All(string line) => Tell(Present(guild), line);
-        bool leads = me.Rank == GuildRank.Leader;
-        if (act == GuildAct.List)
+        void Did(string line) { guild.Note(line); GuildChanged(guild); }
+        bool May(GuildMay what) => guild.MayOf(me.Rank).HasFlag(what);
+        bool leads = me.Rank == 0;
+        switch (act)
         {
-            Send(guest, Msg.GuildList, w =>
-            {
-                w.Write(guild.Name); w.Write(guild.Motto); w.Write((ushort)guild.Members.Count);
-                foreach (var m in guild.Members)
-                {
-                    w.Write(m.Name); w.Write((byte)m.Rank); w.Write((byte)m.Level); w.Write((byte)m.Class); w.Write(GuestPlaying(m.Character)?.Zone ?? "");
-                }
-            });
-            return;
-        }
-        if (act == GuildAct.Invite)
-        {
-            var other = GuestNamed(text);
-            string? problem = me.Rank < GuildRank.Officer ? "Only officers and the leader can invite."
-                : other == null ? $"{text} is not online."
-                : other.Look!.Guild != "" ? other == guest ? "You cannot invite yourself." : $"{other.Look.Name} is already in {(other.Look.Guild == guild.Name ? "your guild" : "a guild")}."
-                : guild.Members.Count >= Guild.MostMembers ? "Your guild is full."
-                : _guildOffers.TryGetValue(other.Character, out var pending) && pending.Until > Now && pending.Guild != guild.Name ? $"{other.Look.Name} is thinking about another guild." : null;
-            if (problem != null) { Answer(problem); return; }
-            _guildOffers[other!.Character] = (guild.Name, look.Name, Now + OfferSeconds);
-            Answer($"You invite {other.Look!.Name} to {guild.Name}.");
-            OfferGuild(other);
-            return;
-        }
-        if (act == GuildAct.Motto)
-        {
-            if (text == "") { Answer(guild.Motto == "" ? "Your guild has no message of the day." : $"Guild message of the day: {guild.Motto}"); return; }
-            if (me.Rank < GuildRank.Officer) { Answer("Only officers and the leader can change the message of the day."); return; }
-            guild.Motto = text.Length > Guild.MostMotto ? text[..Guild.MostMotto] : text;
-            _store.SaveGuilds();
-            All($"{look.Name} sets the guild message of the day: {guild.Motto}");
-            return;
-        }
-        if (act == GuildAct.Delete)
-        {
-            if (!leads) { Answer("Only the leader can end the guild."); return; }
-            // Its name has to be given, so that nobody does this by accident.
-            if (!text.Equals(guild.Name, StringComparison.OrdinalIgnoreCase)) { Answer($"This ends the guild for all {guild.Members.Count} members. Type /guilddelete {guild.Name} to do it."); return; }
-            All($"{look.Name} has ended the guild {guild.Name}.");
-            _store.Disband(guild);
-            Log($"{look.Name} ends the guild {guild.Name}.");
-            foreach (string character in _guildOffers.Where(o => o.Value.Guild == guild.Name).Select(o => o.Key).ToList()) WithdrawGuild(character);
-            Retitle(guild.Members.Select(m => m.Character));
-            return;
+            case GuildAct.Invite:
+                if (!May(GuildMay.Invite)) return "Your rank may not invite.";
+                if (GuestNamed(text) is not { } other) return $"{text} is not online.";
+                if (other == guest) return "You cannot invite yourself.";
+                if (other.Look!.Guild != "") return $"{other.Look.Name} is already in {(other.Look.Guild == guild.Name ? "your guild" : "a guild")}.";
+                if (guild.Members.Count >= Guild.MostMembers) return "Your guild is full.";
+                if (_guildOffers.TryGetValue(other.Character, out var pending) && pending.Until > Now && pending.Guild != guild.Name) return $"{other.Look.Name} is thinking about another guild.";
+                _guildOffers[other.Character] = (guild.Name, me.Name, Now + OfferSeconds);
+                OfferGuild(other);
+                return $"You invite {other.Look.Name} to {guild.Name}.";
+            case GuildAct.Motto:
+                if (text == "") return guild.Motto == "" ? "Your guild has no message of the day." : $"Guild message of the day: {guild.Motto}";
+                if (!May(GuildMay.Motto)) return "Your rank may not change the message of the day.";
+                // A dash takes it away.
+                guild.Motto = text == "-" ? "" : Short(text, Guild.MostMotto);
+                All(guild.Motto == "" ? $"{me.Name} clears the guild message of the day." : $"{me.Name} sets the guild message of the day: {guild.Motto}");
+                Did($"{me.Name} changed the message of the day.");
+                return null;
+            case GuildAct.Delete:
+                if (!leads) return "Only the leader can end the guild.";
+                // Its name has to be given, so that nobody does this by accident.
+                if (!text.Equals(guild.Name, StringComparison.OrdinalIgnoreCase)) return $"This ends the guild for all {guild.Members.Count} members. Type /guilddelete {guild.Name} to do it.";
+                All($"{me.Name} has ended the guild {guild.Name}.");
+                _store.Disband(guild);
+                Log($"{me.Name} ends the guild {guild.Name}.");
+                foreach (string character in _guildOffers.Where(o => o.Value.Guild == guild.Name).Select(o => o.Key).ToList()) WithdrawGuild(character);
+                Retitle(guild.Members.Select(m => m.Character));
+                return null;
+            case GuildAct.EditRank or GuildAct.AddRank or GuildAct.DropRank: return ChangeRanks(guild, me, act, text, r);
+            case GuildAct.Event or GuildAct.DropEvent or GuildAct.Reply: return ChangeEvents(guild, me, act, text, r);
         }
 
         // The rest is about one member, who need not be online.
         var member = text == "" ? me : guild.Named(text);
-        if (member == null) { Answer($"{text} is not in your guild."); return; }
+        if (member == null) return $"{text} is not in your guild.";
+        bool below = member.Rank > me.Rank;
         switch (act)
         {
             case GuildAct.Remove:
-                if (member == me ? leads && guild.Members.Count > 1 : member.Rank >= me.Rank)
-                {
-                    Answer(member == me ? "Hand the guild to somebody first with /guildleader, or end it with /guilddelete." : $"You cannot remove {member.Name}.");
-                    return;
-                }
-                All(member == me ? $"{member.Name} has left the guild." : $"{look.Name} has removed {member.Name} from the guild.");
+                if (member == me && leads && guild.Members.Count > 1) return "Hand the guild to somebody first, or end it.";
+                if (member != me && !May(GuildMay.Remove)) return "Your rank may not remove members.";
+                if (member != me && !below) return $"You cannot remove {member.Name}. Their rank is not below yours.";
+                All(member == me ? $"{member.Name} has left the guild." : $"{me.Name} has removed {member.Name} from the guild.");
                 _store.LeaveGuild(member.Character);
-                break;
-            case GuildAct.Promote or GuildAct.Demote:
-                var rank = act == GuildAct.Promote ? GuildRank.Officer : GuildRank.Member;
-                string? problem = !leads ? "Only the leader can change ranks." : member == me ? "You lead the guild." : member.Rank == rank ? $"{member.Name} is {RankName((byte)rank)} already." : null;
-                if (problem != null) { Answer(problem); return; }
+                Did(member == me ? $"{member.Name} left." : $"{me.Name} removed {member.Name}.");
+                Retitle(guild.Members.Select(m => m.Character).Append(member.Character));
+                return null;
+            case GuildAct.Promote or GuildAct.Demote or GuildAct.SetRank:
+                int id = act == GuildAct.SetRank ? r.ReadInt32() : 0;
+                int rank = act switch { GuildAct.Promote => member.Rank - 1, GuildAct.Demote => member.Rank + 1, _ => guild.Ranks.FindIndex(k => k.Id == id) };
+                if (!May(GuildMay.Promote)) return "Your rank may not change the ranks of others.";
+                if (member == me) return "You cannot change your own rank.";
+                if (!below) return $"You cannot change the rank of {member.Name}. It is not below yours.";
+                if (rank > guild.Lowest) return $"{member.Name} has the lowest rank already.";
+                if (rank <= me.Rank) return rank < 0 ? "That rank does not exist any more." : $"You can only give ranks below your own.{(leads ? " To hand over the guild, make them the leader." : "")}";
+                if (rank == member.Rank) return $"{member.Name} is {guild.Ranks[rank].Name} already.";
                 member.Rank = rank;
-                _store.SaveGuilds();
-                All($"{member.Name} is now {RankName((byte)rank)} of the guild.");
+                All($"{member.Name} is now {guild.Ranks[rank].Name} of the guild.");
+                Did($"{me.Name} made {member.Name} {guild.Ranks[rank].Name}.");
                 break;
             case GuildAct.Lead:
-                if (!leads || member == me) { Answer(leads ? "You lead the guild already." : "Only the leader can hand the guild to somebody."); return; }
-                (me.Rank, member.Rank) = (GuildRank.Officer, GuildRank.Leader);
-                _store.SaveGuilds();
+                if (!leads) return "Only the leader can hand the guild to somebody.";
+                if (member == me) return "You lead the guild already.";
+                (me.Rank, member.Rank) = (1, 0);
                 All($"{member.Name} now leads the guild.");
-                Retitle([guest.Character]);
+                Did($"{me.Name} handed the guild to {member.Name}.");
+                Retitle([me.Character]);
                 break;
+            case GuildAct.Note:
+                bool officer = r.ReadBoolean();
+                string note = Short(r.ReadShort(Wire.MaxChat), Guild.MostNote);
+                if (officer ? !May(GuildMay.OfficerNotes) : member != me && !May(GuildMay.Notes)) return officer ? "Your rank may not write officer notes." : "Your rank may only write its own note.";
+                if (officer) member.OfficerNote = note; else member.Note = note;
+                GuildChanged(guild);
+                return null;
             default: throw new InvalidDataException("That is nothing a guild can do.");
         }
         Retitle([member.Character]);
+        return null;
     }
 
-    private static string RankName(byte rank) => (GuildRank)rank switch { GuildRank.Leader => "the leader", GuildRank.Officer => "an officer", _ => "a member" };
-    private static GuildMember Member(Guest guest) => new() { Character = guest.Character, Name = guest.Look!.Name, Level = guest.Look.Level, Class = guest.Look.Class };
+    /// <summary>Nobody can touch their own rank or a higher one, or hand out what they may not do themselves.</summary>
+    private string? ChangeRanks(Guild guild, GuildMember me, GuildAct act, string name, BinaryReader r)
+    {
+        int at = r.ReadInt32() is var id ? guild.Ranks.FindIndex(k => k.Id == id) : -1;
+        var may = act == GuildAct.EditRank ? (GuildMay)r.ReadUInt32() & GuildMay.All : GuildMay.None;
+        var mine = guild.MayOf(me.Rank);
+        if (!mine.HasFlag(GuildMay.Ranks)) return "Your rank may not change ranks.";
+        if (at < 0) return "That rank does not exist any more.";
+        bool top = at == 0 && me.Rank == 0;
+        if (act == GuildAct.AddRank ? at < me.Rank : at <= me.Rank && !(top && act == GuildAct.EditRank)) return "You can only change ranks below your own.";
+        var rank = guild.Ranks[at];
+        if (act != GuildAct.DropRank)
+        {
+            if (Guild.WhyNotRank(name) is { } wrong) return wrong;
+            if (guild.Ranks.Exists(k => (act == GuildAct.AddRank || k != rank) && k.Name.Equals(name, StringComparison.OrdinalIgnoreCase))) return "There is a rank of that name already.";
+        }
+        string done;
+        switch (act)
+        {
+            case GuildAct.EditRank:
+                // The leader's own rank only has a name to change.
+                if (top) may = rank.May;
+                if (((may ^ rank.May) & ~mine) != 0) return "You cannot give or take a permission that you do not have.";
+                if (may == rank.May && name == rank.Name) return null;
+                done = name == rank.Name ? $"{me.Name} changed the permissions of {name}." : $"{me.Name} changed the rank {rank.Name}{(may == rank.May ? "" : " and its permissions")}. It is now {name}.";
+                (rank.Name, rank.May) = (name, may);
+                break;
+            case GuildAct.AddRank:
+                if (guild.Ranks.Count >= Guild.MostRanks) return $"A guild has {Guild.MostRanks} ranks at most.";
+                foreach (var m in guild.Members.Where(m => m.Rank > at)) m.Rank++;
+                guild.Ranks.Insert(at + 1, new GuildRank { Id = ++guild.LastId, Name = name, May = (GuildMay.Speak | GuildMay.Hear) & mine });
+                done = $"{me.Name} added the rank {name}.";
+                break;
+            default:
+                if (guild.Ranks.Count <= 2) return "A guild has at least two ranks.";
+                bool last = at == guild.Lowest, held = guild.Members.Exists(m => m.Rank == at);
+                if (held && !mine.HasFlag(GuildMay.Promote)) return "That rank has members, and your rank may not change the ranks of others.";
+                // They go to the next rank down, or up from the lowest.
+                if (held && last && at - 1 <= me.Rank) return "Its members would get your own rank. Add a rank between them first.";
+                foreach (var m in guild.Members.Where(m => m.Rank > at || m.Rank == at && last)) m.Rank--;
+                guild.Ranks.RemoveAt(at);
+                done = $"{me.Name} removed the rank {rank.Name}.";
+                break;
+        }
+        guild.Note(done);
+        GuildChanged(guild);
+        Retitle(guild.Members.Select(m => m.Character));
+        return null;
+    }
+
+    private string? ChangeEvents(Guild guild, GuildMember me, GuildAct act, string title, BinaryReader r)
+    {
+        int id = r.ReadInt32();
+        var found = guild.Events.Find(e => e.Id == id);
+        if (found == null && (id != 0 || act != GuildAct.Event)) return "That event does not exist any more.";
+        if (act == GuildAct.Reply)
+        {
+            var reply = (GuildReply)r.ReadByte();
+            if (!Enum.IsDefined(reply)) throw new InvalidDataException("That is no answer to an event.");
+            if (reply == GuildReply.None) found!.Replies.Remove(me.Character); else found!.Replies[me.Character] = reply;
+            GuildChanged(guild);
+            return null;
+        }
+        var mine = guild.MayOf(me.Rank);
+        if (found == null ? (mine & (GuildMay.Events | GuildMay.AllEvents)) == 0 : !mine.HasFlag(GuildMay.AllEvents) && !(found.By == me.Character && mine.HasFlag(GuildMay.Events)))
+            return found == null ? "Your rank may not add events." : "Your rank may not change the events of others.";
+        if (act == GuildAct.DropEvent)
+        {
+            guild.Events.Remove(found!);
+            Tell(Present(guild), $"{me.Name} has cancelled the guild event {found!.Title}.");
+            guild.Note($"{me.Name} cancelled {found.Title}.");
+            GuildChanged(guild);
+            return null;
+        }
+        title = Short(title, Guild.MostTitle);
+        string place = Short(r.ReadShort(Wire.MaxChat), Guild.MostTitle);
+        string details = string.Join('\n', r.ReadShort(Wire.MaxChat).Split('\n').Select(Plainly)).Trim();
+        long start = r.ReadInt64();
+        int minutes = r.ReadUInt16();
+        bool weekly = r.ReadBoolean();
+        if (title == "") return "The event needs a name.";
+        if (minutes is < 15 or > 24 * 60) return "An event lasts from 15 minutes to a day.";
+        if ((found == null || found.Start != start) && start < Today - 300) return "That time has passed already.";
+        if (start > Today + 366L * 24 * 3600) return "An event can be a year ahead at most.";
+        if (found == null && guild.Events.Count >= Guild.MostEvents) return $"A guild has {Guild.MostEvents} events at most.";
+        var e = found ?? new GuildEvent { Id = ++guild.LastId, By = me.Character, ByName = me.Name };
+        if (found == null) { guild.Events.Add(e); e.Replies[me.Character] = GuildReply.Going; }
+        else if (e.Start != start) e.Told = 0;
+        (e.Title, e.Place, e.Details, e.Start, e.Minutes, e.Weekly) = (title, place, details, start, minutes, weekly);
+        // Each game writes the time in its own time zone.
+        foreach (var to in Present(guild)) Send(to, Msg.GuildSoon, w => { w.Write(e.Title); w.Write(e.Place); w.Write(e.Start); });
+        guild.Note(found == null ? $"{me.Name} planned {title}." : $"{me.Name} changed {title}.");
+        GuildChanged(guild);
+        return null;
+    }
+
+    private static GuildMember Member(Guest guest) => new() { Character = guest.Character, Name = guest.Look!.Name, Level = guest.Look.Level, Class = guest.Look.Class, Joined = Today, Seen = Today };
 
     private void OfferGuild(Guest to)
     {
@@ -189,15 +360,48 @@ internal sealed partial class GameServer
             if (GuestNamed(offer.From) is { } asked) Tell([asked], $"{guest.Look.Name} declined your invitation.");
             return;
         }
-        guild.Members.Add(Member(guest));
-        _store.SaveGuilds();
-        Tell(Present(guild), $"{guest.Look.Name} has joined {guild.Name}.");
-        if (guild.Motto != "") Tell([guest], $"Guild message of the day: {guild.Motto}");
+        var member = Member(guest);
+        member.Rank = guild.Lowest;
+        guild.Members.Add(member);
+        guild.Note($"{member.Name} joined. {offer.From} invited them.");
+        GuildChanged(guild);
+        Tell(Present(guild), $"{member.Name} has joined {guild.Name}.");
+        Greet(guest, guild);
         Retitle([guest.Character]);
     }
 
-    private void SweepGuildOffers()
+    /// <summary>Once a second: invitations that ran out, reminders, and events that are over.</summary>
+    private void SweepGuilds()
     {
         foreach (string character in _guildOffers.Where(o => o.Value.Until < Now).Select(o => o.Key).ToList()) WithdrawGuild(character);
+        long now = Today;
+        foreach (var guild in _store.Guilds)
+            foreach (var e in guild.Events.ToList())
+            {
+                int told = now >= e.Start ? 2 : now >= e.Start - RemindSeconds ? 1 : 0;
+                if (told > e.Told && now < e.End)
+                {
+                    long minutes = (e.Start - now + 59) / 60;
+                    Tell(Present(guild).Where(g => e.Replies.GetValueOrDefault(g.Character) != GuildReply.No),
+                        told == 2 ? $"The guild event {e.Title} begins now{(e.Place == "" ? "" : ": " + e.Place)}." : $"The guild event {e.Title} begins in {minutes} {(minutes == 1 ? "minute" : "minutes")}{(e.Place == "" ? "" : ": " + e.Place)}.");
+                    e.Told = told;
+                    GuildChanged(guild);
+                }
+                if (e.Weekly && now >= e.End)
+                {
+                    // By the clock of the server, so that it stays at the same hour when the clocks change.
+                    var start = DateTimeOffset.FromUnixTimeSeconds(e.Start).LocalDateTime;
+                    do start = start.AddDays(7); while (new DateTimeOffset(start).ToUnixTimeSeconds() + e.Minutes * 60L <= now);
+                    e.Start = new DateTimeOffset(start).ToUnixTimeSeconds();
+                    e.Told = 0;
+                    e.Replies.Clear();
+                    GuildChanged(guild);
+                }
+                else if (now >= e.End + KeepEventSeconds)
+                {
+                    guild.Events.Remove(e);
+                    GuildChanged(guild);
+                }
+            }
     }
 }

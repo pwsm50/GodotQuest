@@ -193,6 +193,9 @@ public partial class ZoneDoors : Node3D
         return true;
     }
 
+    /// <summary>A script moves the door.</summary>
+    internal void Force(int id, bool open) => _book.Force(id, open);
+
     /// <summary>A creature walks up to the door.</summary>
     internal void OpenFor(Placed door)
     {

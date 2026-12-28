@@ -92,6 +92,8 @@ public partial class GameplaySession
         if (!door.Def.Usable) { AskQuestDoor(door.Def.Id); return false; }
         // Shutting an open door needs no key.
         if (!door.Open && !Unlock(door.Def)) return false;
+        // The gods' own portals open when they are dead, and their script sends the player on.
+        if (_world.ZoneCode == "potimeb" && door.Def is { Kind: DoorKind.Teleporter, To.Zone: not "potimea" }) { AskQuestDoor(door.Def.Id); return true; }
         if (door.Def is { Kind: DoorKind.Teleporter, To: { } away } && PlaneAccess.Of(away.Zone) != null)
         {
             // The script behind the door may give the flag for it first.

@@ -42,8 +42,12 @@ public sealed class SpawnedNpc
     internal bool IsPlayer { get; init; }
     /// <summary>What such a player wears.</summary>
     internal Player.WornGear? Gear { get; set; }
+    /// <summary>What a player rides, or null.</summary>
+    internal Characters.MountDef? Mount { get; set; }
     /// <summary>What stands below the name: their guild, or whose pet it is.</summary>
     internal string Title { get; set; } = "";
+    /// <summary>A player with a stall in the Bazaar.</summary>
+    internal bool Trades { get; set; }
     /// <summary>What someone does who stands still, such as sitting. Null for just standing.</summary>
     internal World.AvatarAnimState? Pose { get; set; }
     /// <summary>Seconds until it looks around for enemies among the other creatures.</summary>
@@ -79,6 +83,8 @@ public sealed class SpawnedNpc
     internal bool LootIsOthers { get; set; }
     /// <summary>Decides what this one carries, from when it comes up until it dies. The server's number counts online, so everyone sees the same.</summary>
     internal int LootSeed { get; set; } = Random.Shared.Next();
+    /// <summary>The seed of a creature that carries nothing, such as the shadow of a boss who was beaten not long ago.</summary>
+    internal const int NoLoot = -1;
 
     // Whoever comes up next has a new seed, and with it all of their things again.
     private int _robbedSeed, _stolenCopper;

@@ -424,8 +424,9 @@ public partial class GameplaySession
     {
         if (thing.Taken || _ground.PlaceOf(thing) is not { } at || !Character.IsAlive) return false;
         if (_world.Player is { } player && player.GlobalPosition.DistanceTo(at) > GrabMeters) { ShowMessage("You are too far away to pick that up."); return true; }
+        if (Character.Inventory.Refuses(ItemId(thing.Item))) { ShowMessage(ItemDatabase.Get(ItemId(thing.Item))!.AlreadyOwned); return true; }
         if (IsShared) { ReachFor(thing); return true; }
-        if (Character.Inventory.Store(ItemId(thing.Item)) > 0) { ShowMessage("Your inventory is full."); return true; }
+        if (Character.Inventory.Gain(ItemId(thing.Item)) > 0) { ShowMessage("Your inventory is full."); return true; }
         Say(ChatKind.Loot, $"You pick up {QuestRecord.NameOf(thing.Item)}.");
         _questWorld.Lift(thing);
         Sheet.UpdateBag();
@@ -481,6 +482,14 @@ public partial class GameplaySession
 
     private void FireDoor(int door) => Quests!.ClickDoor(door);
     private void FireLeave(int zone) => Quests!.FirePlayer("zone", e => e["zone_id"] = zone);
+
+    /// <summary>Whoever killed the player may have something to say about it, and some fights change with it.</summary>
+    private void TellSlayer()
+    {
+        if (Combat.Slayer is not { } mob || Content.FindNpc(mob.DefId) is not { } npc) return;
+        if (IsShared) TellQuests(Msg.QuestSlain, w => w.Write(npc.Number));
+        else if (_questsRun) Quests?.Later(() => Quests.Slay(npc));
+    }
 
     /// <summary>The player says something out loud, and creatures that watch a place may hear it.</summary>
     private void SayNearQuests(string words)
@@ -585,6 +594,8 @@ public partial class GameplaySession
             else _game.Say(ChatKind.Shout, $"{npc.Name} shouts, “{words}”");
         }
 
+        public override void Notice(SpawnedNpc npc, string text) => _game.Nearby(npc, ChatKind.Emote, text);
+
         public override void Tell(string text)
         {
             if (string.IsNullOrWhiteSpace(text)) return;
@@ -677,6 +688,12 @@ public partial class GameplaySession
         }
         public override void Put(SpawnedNpc npc, EqPlace to) => Content.Place(npc, Plain(Floor(to)), Yaw(to.Heading));
         public override void SetHome(SpawnedNpc npc, EqPlace to) => Content.SetHome(npc, Plain(Floor(to)), Yaw(to.Heading));
+        public override PathPointDef StopAt(SpawnedNpc npc, EqPlace at, float pause)
+        {
+            var (stop, to) = (base.StopAt(npc, at, pause), Floor(at));
+            (stop.OffsetX, stop.OffsetZ, stop.FloorHint) = (to.X - npc.OriginX, to.Z - npc.OriginZ, to.Y);
+            return stop;
+        }
         public override void Walk(SpawnedNpc npc, int grid)
         {
             npc.Errand = null;
@@ -706,6 +723,7 @@ public partial class GameplaySession
             if (!_loot.TryGetValue(npc, out var items)) _loot[npc] = items = [];
             items.Add(item);
         }
+        public override void Strip(SpawnedNpc npc) { _loot.Remove(npc); npc.LootSeed = SpawnedNpc.NoLoot; }
         internal IReadOnlyList<int> LootOf(SpawnedNpc npc) => _loot.GetValueOrDefault(npc) ?? [];
 
         // ---- fights
@@ -740,6 +758,10 @@ public partial class GameplaySession
                 case "max_hit": mob.DamageMax = Math.Max(1, (int)number); break;
                 case "ac": mob.Ac = Math.Max(CombatEngine.MobMitigation(mob.Level), (int)number > 200 ? (int)number : 0); break;
                 case "level": mob.Level = npc.Def.Level = Math.Max(1, (int)number); mob.Ac = CombatEngine.MobMitigation(mob.Level); break;
+                case "mr" or "fr" or "cr" or "pr" or "dr":
+                    var kind = stat.ToLowerInvariant() switch { "mr" => ResistType.Magic, "fr" => ResistType.Fire, "cr" => ResistType.Cold, "pr" => ResistType.Poison, _ => ResistType.Disease };
+                    mob.Profile = mob.Profile with { Resists = new Dictionary<ResistType, int>(mob.Profile.Resists) { [kind] = (int)number } };
+                    break;
                 case "attack_delay": mob.AttackDelaySeconds = Math.Max(.4f, number / 10f); break;
             }
         }
@@ -747,6 +769,7 @@ public partial class GameplaySession
         {
             if (Mob(npc) is not { } mob) return;
             mob.DebugUnkillable = safe;
+            mob.Shield = safe;
             if (safe && !mob.IsRemote) mob.Aggroed = false;
         }
         public override void Cast(SpawnedNpc npc, int spell, SpawnedNpc? target)
@@ -787,7 +810,10 @@ public partial class GameplaySession
         public override void Give(int item, int count)
         {
             if (DroppedItems.FindId(item) is not { } id) { Log($"{Zone}: no item {item}"); return; }
-            for (int i = 0; i < count; i++) Player.Inventory.Grant(id);
+            int given = 0;
+            while (given < count && Player.Inventory.Grant(id)) given++;
+            if (given == 0) { if (count > 0) _game.Say(ChatKind.Loot, ItemDatabase.Get(id)!.AlreadyOwned); return; }
+            count = given;
             _game._received.Add(item);
             _game.Say(ChatKind.Loot, $"You receive {QuestRecord.NameOf(item)}{(count > 1 ? $" ×{count}" : "")}.");
             _game.Sheet.UpdateBag();
@@ -884,7 +910,7 @@ public partial class GameplaySession
 
         public override void UseDoor(int door, bool open)
         {
-            if (_game.Doors?.Find(door) is { } placed && placed.Open != open) _game.Doors.Use(placed);
+            _game.Doors?.Force(door, open);
         }
         public override void Log(string text) => GD.Print("QUEST " + text);
     }

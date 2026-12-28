@@ -208,7 +208,8 @@ public sealed partial class CombatEngine
     {
         if (mob is not { IsAlive: true }) return;
         VisualEffect?.Invoke(ability, mob, false);
-        if (mob.Profile.Has(MobSpecial.MagicImmune) || mob.Profile.Has(MobSpecial.PlayerImmune)) { Anger(mob); Message?.Invoke($"{mob.Name} is immune to magic."); return; }
+        if (TooFarForSpells(mob, ability.Name)) return;
+        if (mob.Profile.Has(MobSpecial.MagicImmune) || mob.IsShielded) { Anger(mob); Message?.Invoke($"{mob.Name} is immune to magic."); return; }
         if (a.Id == ManaBurn)
         {
             // One burn at a time, whoever it comes from.
@@ -241,7 +242,7 @@ public sealed partial class CombatEngine
         foreach (CombatEngine friend in group)
         {
             int change = Math.Max(1, friend._player.MaxHp - share) - friend._player.Hp;
-            if (friend.Aid is { } far) far.Heal(ability, change);
+            if (friend.Aid is { } far) far.Heal(this, ability, change);
             else friend._player.SetHp(friend._player.Hp + change);
         }
         Message?.Invoke("The wounds of your group are shared.");

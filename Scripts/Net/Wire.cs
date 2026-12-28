@@ -18,7 +18,7 @@ internal enum Msg : byte
     // Creatures, from the server.
     Zone = 40, Creatures, Motions, Vitals, Effects, Acted, Struck, Died, Told, Cast, Removed, Doors, Bodies, Bereft, Granted, Deed, Things, ThingGone, Stolen,
     // Creatures, from a game.
-    Hit = 60, Anger, Taunt, Forget, Enchant, Dispel, Heal, Standing, Swing, CastPhase, CallPet, UseDoor, Body, BodyGone, ClaimBody, QuestEnter, QuestSay, QuestTrade, QuestDoor, QuestLeave, QuestHear, PickThing, Banish, Evade, Steal,
+    Hit = 60, Anger, Taunt, Forget, Enchant, Dispel, Heal, Standing, Swing, CastPhase, CallPet, UseDoor, Body, BodyGone, ClaimBody, QuestEnter, QuestSay, QuestTrade, QuestDoor, QuestLeave, QuestSlain, QuestHear, PickThing, Banish, Evade, Steal,
     // Groups, raids and help between players.
     Party = 90, PartyAsk, PartyOffer, PartyAnswer, PartyVitals, Aid,
     // Trades between players.
@@ -32,17 +32,21 @@ internal enum Msg : byte
     // The shared places in the bank, both ways.
     Bank = 140,
     // Guilds.
-    GuildAsk = 130, GuildOffer, GuildAnswer, Guild, GuildList,
+    GuildAsk = 130, GuildOffer, GuildAnswer, Guild, GuildList, GuildSoon, GuildWord,
     // Duels.
     DuelAsk = 150, DuelOffer, DuelAnswer, DuelBegun, DuelBlow, DuelState, DuelYield, DuelEnd,
     // The pet of a player, both ways.
     Pet = 160,
+    // Test players of a player.
+    BotAsk = 170, BotGrant, BotCome, BotMoves, BotAct, BotClear,
+    // The stalls of player traders in the Bazaar.
+    StallOpen = 180, StallClose, StallAsk, StallGoods, StallBuy, StallBought, StallSold,
 }
 
 internal static class Wire
 {
     /// <summary>Raise this whenever a message changes. Game and server have to agree on it.</summary>
-    internal const int Protocol = 23;
+    internal const int Protocol = 28;
     internal const int DefaultPort = 27960;
     internal const uint Magic = 0x43435145;
     /// <summary>The certificate carries this name, whatever the address of the server.</summary>
@@ -149,19 +153,21 @@ internal static class Wire
 /// <summary>What others need to draw a player.</summary>
 /// <param name="Gear">What they wear and hold, see <see cref="Player.WornGear"/>.</param>
 /// <param name="Illusion">The race that a spell lets them look like, or 0.</param>
-/// <param name="Guild">Only the server fills this in, and <paramref name="Rank"/>, which is a <see cref="GuildRank"/>.</param>
-internal sealed record PlayerLook(string Name, byte Race, byte Class, byte Gender, byte Face, byte Level, string Gear = "", int Illusion = 0, string Guild = "", byte Rank = 0, float Size = 0f)
+/// <param name="Trades">They have a stall in the Bazaar. Only the server fills this in too.</param>
+/// <param name="Guild">Only the server fills this in, and <paramref name="Rank"/>, which counts from the leader down.</param>
+/// <param name="Keeper">For a test player, whoever summoned them. Only the server fills this in too.</param>
+internal sealed record PlayerLook(string Name, byte Race, byte Class, byte Gender, byte Face, byte Level, string Gear = "", int Illusion = 0, string Guild = "", byte Rank = 0, float Size = 0f, int Mount = 0, string Keeper = "", bool Trades = false)
 {
     internal void Write(BinaryWriter w)
     {
-        w.Write(Name); w.Write(Race); w.Write(Class); w.Write(Gender); w.Write(Face); w.Write(Level); w.Write(Gear); w.Write(Illusion); w.Write(Guild); w.Write(Rank); w.Write(Size);
+        w.Write(Name); w.Write(Race); w.Write(Class); w.Write(Gender); w.Write(Face); w.Write(Level); w.Write(Gear); w.Write(Illusion); w.Write(Guild); w.Write(Rank); w.Write(Size); w.Write(Mount); w.Write(Keeper); w.Write(Trades);
     }
 
     /// <summary>For lists, where nobody sees their clothes.</summary>
     internal PlayerLook Plain => this with { Gear = "" };
 
     internal static PlayerLook Read(BinaryReader r)
-        => new(r.ReadShort(), r.ReadByte(), r.ReadByte(), r.ReadByte(), r.ReadByte(), r.ReadByte(), r.ReadShort(Player.WornGear.MostLetters), r.ReadInt32(), r.ReadShort(), r.ReadByte(), Math.Clamp(r.ReadFinite(), 0f, 12f));
+        => new(r.ReadShort(), r.ReadByte(), r.ReadByte(), r.ReadByte(), r.ReadByte(), r.ReadByte(), r.ReadShort(Player.WornGear.MostLetters), r.ReadInt32(), r.ReadShort(), r.ReadByte(), Math.Clamp(r.ReadFinite(), 0f, 12f), r.ReadInt32(), r.ReadShort(), r.ReadBoolean());
 }
 
 /// <summary>The pet of a player as others see it. Without a name there is none.</summary>
@@ -221,16 +227,17 @@ internal sealed record CreatureState(ushort Number, string Id, int Type, byte Le
 }
 
 /// <param name="Holder">The player it is after, or 0.</param>
-internal readonly record struct CreatureVitals(int Hp, int MaxHp, ushort Holder, bool Flees, bool Cornered)
+/// <param name="Shielded">Players cannot hurt it, which quest scripts change.</param>
+internal readonly record struct CreatureVitals(int Hp, int MaxHp, ushort Holder, bool Flees, bool Cornered, bool Shielded)
 {
     internal void Write(BinaryWriter w)
     {
-        w.Write(Hp); w.Write(MaxHp); w.Write(Holder); w.Write((byte)((Flees ? 1 : 0) | (Cornered ? 2 : 0)));
+        w.Write(Hp); w.Write(MaxHp); w.Write(Holder); w.Write((byte)((Flees ? 1 : 0) | (Cornered ? 2 : 0) | (Shielded ? 4 : 0)));
     }
 
     internal static CreatureVitals Read(BinaryReader r)
     {
         var (hp, most, holder, flags) = (r.ReadInt32(), r.ReadInt32(), r.ReadUInt16(), r.ReadByte());
-        return new(hp, most, holder, (flags & 1) != 0, (flags & 2) != 0);
+        return new(hp, most, holder, (flags & 1) != 0, (flags & 2) != 0, (flags & 4) != 0);
     }
 }

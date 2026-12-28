@@ -16,6 +16,7 @@ internal static class InventoryChecks
             GD.Print("INV ok: "+message);
         }
         GearSlotChecks.Run(Check);
+        ItemRuleChecks.Run(Check);
         async Task Frames() { for(int i=0;i<3;i++) await game.ToSignal(game.GetTree(),SceneTree.SignalName.ProcessFrame); }
         var view=game.GetViewport();
         Vector2 at=default;

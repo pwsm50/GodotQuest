@@ -120,7 +120,7 @@ public partial class GameplaySession
     {
         if (copper <= 0 && item == "") { ShowMessage($"{npc.Name} has nothing worth taking."); return; }
         if (copper > 0) Combat.AddCoins(copper);
-        if (item != "") Character.Inventory.Grant(item);
+        if (item != "" && !Character.Inventory.Grant(item)) { ShowMessage(ItemDatabase.Get(item)!.AlreadyOwned); return; }
         ShowMessage($"You steal {(item != "" ? ItemDatabase.Get(item)?.Name ?? item : Currency.Format(copper))} from {npc.Name}.");
         Sheet.UpdateBag();
         WorldChanged?.Invoke();
@@ -175,7 +175,7 @@ public partial class GameplaySession
     internal IEnumerable<ZoneDoors.Placed> Traps
         => Doors?.All.Where(d => d.Def.Kind == DoorKind.Trap && MathF.Max(d.Model.Bounds.Size.X, d.Model.Bounds.Size.Z) < WidestTrap) ?? [];
 
-    private bool IsArmed(ZoneDoors.Placed trap) => _disarmedTraps.GetValueOrDefault(trap.Def.Id) <= Time.GetTicksMsec() / 1000.0;
+    internal bool IsArmed(ZoneDoors.Placed trap) => _disarmedTraps.GetValueOrDefault(trap.Def.Id) <= Time.GetTicksMsec() / 1000.0;
 
     private ZoneDoors.Placed? NearestTrap(float within)
     {

@@ -86,6 +86,7 @@ internal static class LootTables
     /// <summary>What a creature carries, without what thieves have taken.</summary>
     internal static LootRoll Left(string zone, SpawnedNpc npc)
     {
+        if (npc.LootSeed == SpawnedNpc.NoLoot) return new(0, []);
         var (copper, drops) = Roll(npc.Def.HomeZone ?? zone, npc.Def, new Random(npc.LootSeed));
         var (stolen, items) = npc.Stolen;
         foreach (string item in items)

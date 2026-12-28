@@ -45,7 +45,7 @@ public partial class SpellVendorUI
             {
                 if (bag.Slots[i] is not { } stack) continue;
                 if (ItemDatabase.Get(stack.Id) is { } item)
-                    _wares.Add(new(bag, i, stack, item, item.IsNoDrop ? "No Drop" : Paying(item) == 0 ? "Worthless" : stack.Slots.Any(s => s != null) ? "Not empty" : null));
+                    _wares.Add(new(bag, i, stack, item, item.IsNoDrop ? "No Drop" : _character.Inventory.IsLocked(bag, i) ? "On sale" : Paying(item) == 0 ? "Worthless" : stack.Slots.Any(s => s != null) ? "Not empty" : null));
                 Gather(stack);
             }
         }
@@ -66,6 +66,7 @@ public partial class SpellVendorUI
             SetFeedback("That is no longer there.");
             return false;
         }
+        if (_character.Inventory.IsLocked(bag, slot)) { SetFeedback($"{item.Name} is on sale at your own stall."); return false; }
         if (item.IsNoDrop || stack.Slots.Any(s => s != null))
         {
             SetFeedback(item.IsNoDrop ? $"{item.Name} is No Drop and cannot be sold." : $"Empty the {item.Name} first.");

@@ -24,7 +24,7 @@ internal sealed class SharedZone : IZoneEar
     private sealed class Known
     {
         internal SpawnedNpc Npc = null!;
-        internal (int Type, int Level, bool Alive, bool Provoked, float Height, int? Side) Look;
+        internal (int Type, int Level, bool Alive, bool Provoked, float Height, int? Side, bool Bare) Look;
         internal CreatureVitals Vitals;
         internal long Effects;
         internal Vector3 At;
@@ -38,6 +38,8 @@ internal sealed class SharedZone : IZoneEar
     private readonly GameplaySession _game;
     private readonly List<Known> _known = [];
     private readonly HashSet<ushort> _here = [];
+    /// <summary>The test players here, and whose they are.</summary>
+    private readonly Dictionary<ushort, ushort> _bots = new();
     private double _tellIn;
     private int _round;
     private bool _striking;
@@ -118,9 +120,17 @@ internal sealed class SharedZone : IZoneEar
         foreach (var k in _known.Where(k => k.Effects != 0)) Send(id, Msg.Effects, w => WriteEffects(w, k));
     }
 
+    /// <summary>A test player is a fighter like everyone, but their keeper's game already knows the zone.</summary>
+    internal void JoinBot(ushort id, ushort keeper, PlayerLook look, PlayerMove at)
+    {
+        _bots[id] = keeper;
+        _game.AddFighter(id, look, new Vector3(at.X, at.Y, at.Z));
+    }
+
     internal void Part(ushort id)
     {
         _here.Remove(id);
+        _bots.Remove(id);
         _game.RemoveFighter(id);
         // What was on them goes with their owner.
         foreach (string body in _bodies.Where(b => b.Value.Owner == id).Select(b => b.Key).ToList()) Bury(body);
@@ -232,7 +242,7 @@ internal sealed class SharedZone : IZoneEar
             if (_known.Count >= ushort.MaxValue - 1) break;
             npc.Number = (ushort)(_known.Count + 1);
             // Nothing is known of it yet, so it counts as changed below.
-            _known.Add(new Known { Npc = npc, Look = (-1, 0, false, false, 0, null) });
+            _known.Add(new Known { Npc = npc, Look = (-1, 0, false, false, 0, null, false) });
         }
         var fresh = new List<Known>();
         var vital = new List<Known>();
@@ -243,7 +253,7 @@ internal sealed class SharedZone : IZoneEar
             var k = _known[i];
             var npc = k.Npc;
             if (npc.Number == 0) continue;
-            var look = (npc.Def.OccupantType, npc.Def.Level, npc.IsAlive, npc.Def.Provoked, npc.Def.HeightFeet, npc.Def.Allegiance);
+            var look = (npc.Def.OccupantType, npc.Def.Level, npc.IsAlive, npc.Def.Provoked, npc.Def.HeightFeet, npc.Def.Allegiance, npc.LootSeed == SpawnedNpc.NoLoot);
             var vitals = VitalsOf(npc);
             var at = new Vector3(npc.WorldX, npc.WorldY, npc.WorldZ);
             if (look != k.Look)
@@ -292,8 +302,8 @@ internal sealed class SharedZone : IZoneEar
     private CreatureVitals VitalsOf(SpawnedNpc npc)
     {
         if (!npc.IsAlive) return default;
-        if (_game.MobOf(npc) is not { } mob) return new(npc.CurrentHp, npc.MaxHp, 0, false, false);
-        return new(Math.Max(1, mob.Hp), mob.MaxHp, mob.Aggroed ? IdOf(mob.Holder) : (ushort)0, mob.Fleeing, mob.Cornered);
+        if (_game.MobOf(npc) is not { } mob) return new(npc.CurrentHp, npc.MaxHp, 0, false, false, false);
+        return new(Math.Max(1, mob.Hp), mob.MaxHp, mob.Aggroed ? IdOf(mob.Holder) : (ushort)0, mob.Fleeing, mob.Cornered, mob.IsShielded);
     }
 
     private ushort IdOf(CombatEngine? engine)
@@ -413,6 +423,7 @@ internal sealed class SharedZone : IZoneEar
                 break;
             case Msg.QuestDoor: _game.QuestDoor(id, r.ReadInt32(), QuestVisitor.Read(r)); break;
             case Msg.QuestLeave: _game.QuestLeave(id, r.ReadInt32(), QuestVisitor.Read(r)); break;
+            case Msg.QuestSlain: _game.QuestSlain(id, Npc(), QuestVisitor.Read(r)); break;
             case Msg.QuestHear: _game.QuestHear(id, r.ReadShort(Wire.MaxChat), QuestVisitor.Read(r)); break;
             case Msg.PickThing: _game.PickThing(id, r.ReadInt32()); break;
         }
@@ -434,7 +445,7 @@ internal sealed class SharedZone : IZoneEar
 
     public void UseDoor(int id, bool open)
     {
-        if (_doors.Moved.Any(d => d.Id == id && d.Open) != open) _doors.Use(id);
+        _doors.Force(id, open);
     }
 
     // ------------------------------------------------------------------------------------------------ what the creatures do
@@ -444,6 +455,8 @@ internal sealed class SharedZone : IZoneEar
     private void All(Msg kind, Action<BinaryWriter> body, bool steady = true, ushort but = 0)
     {
         if (_here.Count == 0) return;
+        // What a test player did, their keeper's game has shown.
+        but = _bots.GetValueOrDefault(but, but);
         byte[] data = Wire.Pack(kind, body);
         foreach (ushort id in _here) if (id != but) _send(id, data, steady);
     }
@@ -476,10 +489,12 @@ internal sealed class SharedZone : IZoneEar
         if (npc.Number == 0) return;
         // Friends of whoever hurt it share the experience if they are near, or did something themselves.
         var at = new Vector3(npc.WorldX, npc.WorldY, npc.WorldZ);
-        var shares = damage.Keys.Where(_here.Contains).ToHashSet();
+        var shares = damage.Keys.Where(id => _here.Contains(id) || _bots.ContainsKey(id)).ToHashSet();
         foreach (ushort id in shares.ToList())
             foreach (ushort friend in Allies(id))
-                if (_here.Contains(friend) && _game.Fighters.TryGetValue(friend, out var f) && f.At.DistanceTo(at) <= CombatEngine.KillShareMeters) shares.Add(friend);
+                if ((_here.Contains(friend) || _bots.ContainsKey(friend)) && _game.Fighters.TryGetValue(friend, out var f) && f.At.DistanceTo(at) <= CombatEngine.KillShareMeters) shares.Add(friend);
+        // Test players learn nothing, but in somebody's group they count.
+        shares.RemoveWhere(id => _bots.ContainsKey(id) && !Allies(id).Any(a => _here.Contains(a) && shares.Contains(a)));
         ushort most = Looter(damage, _here);
         var extra = _game.QuestLootOf(npc);
         foreach (ushort id in _here)

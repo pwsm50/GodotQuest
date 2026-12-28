@@ -1,5 +1,65 @@
 # EverQuest changelog
 
+## Unreleased — Player traders in the Bazaar
+
+- On a server, players sell from trader's satchels in the Bazaar: `/trader` sets the prices and opens the stall, `/bazaar` searches what everyone sells.
+- Right-click a trader to see their goods. A step ends the stall.
+- Server and players have to update together.
+- See [the Bazaar](docs/reference/bazaar.md).
+
+## Unreleased — Test players on a server
+
+- `/bot`, `/summongroup` and `/summonraid` work on a server. Others see your test players, fight beside them, can heal them and invite them.
+- Loot from creatures that only test players fought goes to whoever summoned them.
+- Server and players have to update together.
+- See [online play](docs/reference/online.md#test-players).
+
+## Unreleased — Mounts
+
+- Bridles from the stable hands in the Bazaar call a horse, in four colors and five speeds. Paladins and shadow knights can call their own.
+- A mount runs at its own speed, outdoors only. A rider who stands still rests as if sitting. Click the effect to get off.
+- Other players see you ride. Server and players have to update together.
+- See [mounts](docs/reference/mounts.md).
+
+## Unreleased — Item rules
+
+- You can own only one of a Lore item, counting what you wear, carry and have in the bank.
+- No Rent items are gone after you have been away for 30 minutes.
+- Race and deity limits count. What you wear already stays on until you take it off.
+- Beastlords, Iksar and Vah Shir can wear the items that EverQuest gives them. About 2,150 were missing for Beastlords.
+- New characters start in clothes of their own size.
+- See [item rules](docs/reference/item-rules.md).
+
+## Unreleased — Quicker landing from a fall
+
+- The falling pose fades out in 0.12 s after touching down, instead of 0.25 s. Landing from a jump is unchanged.
+- Landing on a slope while walking no longer starts a stride of the run first.
+
+## Unreleased — The Plane of Time
+
+- The sundials work. They lead a raid of seven or more through the five trials, the gods and Quarm, with EverQuest's own scripts.
+- On a server, scripts that mean everyone in the zone now reach everyone, not only one player.
+- Creatures walk the routes that their scripts lay out, and timers that a script sets on another creature run.
+- See [the Plane of Time](docs/reference/plane-of-time.md).
+
+## Unreleased — Guild window
+
+- **G** opens your guild: members, ranks, events and history. The key can be changed under Escape, Controls.
+- Ranks have names and permissions of the guild's own. The server checks them for every button and command.
+- A calendar holds the guild's events, once or every week. Members answer whether they come, and get a reminder.
+- Members have notes, and officers have notes of their own.
+- `/guild` opens the window now. `/guildlist` lists the members in the chat.
+- Server and players have to update together. Older guilds keep their members, officers and leader.
+- See [online play](docs/reference/online.md).
+
+## Unreleased — Bosses of the later zones
+
+- Almost 7,000 creatures have their EverQuest lines: battle cries, last words, taunts over a slain player.
+- Bosses use more of their abilities. Great dragons shrug off spells cast from afar, some cannot be taunted, some run at low health, and slowing Magmaton makes him faster.
+- Scripts notice when a creature kills a player. The ring in the Temple of Veeshan and the Sleeper depend on it.
+- Server and players have to update together.
+- See [creatures](docs/reference/mob-classes.md#how-they-fight).
+
 ## Unreleased — Alternate abilities in melee
 
 - Combat Fury, Finishing Blow, Double Riposte, Return Kick, Flurry, Ambidexterity, Archery Mastery, Headshot, Slay Undead, Chaotic Stab, 2 Hand Bash, Technique of Master Wu and the others for fighters now work. So do those for Harm Touch, Lay on Hands, Mend and Feign Death.

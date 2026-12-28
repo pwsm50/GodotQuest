@@ -308,6 +308,29 @@ public abstract partial class CampCheckApp : Node3D
                 catch (Exception e) { GD.Print("FACTION failed "+e); Leave(1); }
                 return;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_MOUNTS_ONLY") is { Length: > 0 } stable)
+            {
+                try
+                {
+                    CampCheck.Game.Content.Expansions.Set(CampCheck.Game.Content.Expansions.PlanesOfPower);
+                    bool passed = MountChecks.RunRules();
+                    string pasture = stable == "1" ? "gfaydark" : stable;
+                    await StartWorldAsync(opts,false,CreateDefaultDraft(),pasture,null,"Mount checks");
+                    if (_session?.Gameplay is not {} rider) { Leave(1); return; }
+                    await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
+                    bool seen = !DisplayServer.GetName().Equals("headless",StringComparison.OrdinalIgnoreCase);
+                    passed &= await MountChecks.RunZone(rider,_session,seen ? name => CaptureAsync("mounts-"+name) : null);
+                    Leave(passed ? 0 : 1);
+                }
+                catch (Exception e) { GD.Print("MOUNTS failed "+e); Leave(1); }
+                return;
+            }
+            if (OS.GetEnvironment("CAMP_CHECK_TIME_ONLY") != "")
+            {
+                try { Leave(TimeChecks.Run() ? 0 : 1); }
+                catch (Exception e) { GD.Print("TIME failed "+e); Leave(1); }
+                return;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_FLAGS_ONLY") != "")
             {
                 try { Leave(FlagChecks.Run() ? 0 : 1); }
@@ -1226,7 +1249,7 @@ public abstract partial class CampCheckApp : Node3D
                 _session.Gameplay.Sheet.Close();
                 _session.Gameplay.Sheet.Open();
                 GD.Print($"Equipped surfaces: player={_session.Gameplay.Equipment.ArmorTextureCount} preview={_session.Gameplay.Sheet.Doll.TintedSurfaceCount}");
-                foreach(var id in _session.Gameplay.Character.EquippedItemIds.Values) _session.Gameplay.Character.Inventory.Grant(id);
+                foreach(var id in _session.Gameplay.Character.EquippedItemIds.Values) _session.Gameplay.Character.Inventory.Keep(id);
                 _session.Gameplay.Character.SetEquipmentSet(CampCheck.Game.Items.GearTier.BestInSlot);
                 await CaptureAsync("outfit");
                 GD.Print($"Equipped surfaces: player={_session.Gameplay.Equipment.ArmorTextureCount} preview={_session.Gameplay.Sheet.Doll.TintedSurfaceCount}");

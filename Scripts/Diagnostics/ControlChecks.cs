@@ -45,6 +45,10 @@ internal static class ControlChecks
         await Send(Key.Shift, false);
         Check(game.Journal.IsOpen, "J opens it while Shift is held to walk");
         await Tap(Key.J);
+        await Tap(Key.G);
+        Check(game.GuildPanel.Visible, "G opens the guild window");
+        await Tap(Key.Escape);
+        Check(!game.GuildPanel.Visible, "Escape closes it");
         await Tap(Key.Key7, shift: true, unicode: '/');
         Check(game.GetViewport().GuiGetFocusOwner() is LineEdit { Text: "/" }, "a slash above the 7 starts a command");
         await Tap(Key.Escape);

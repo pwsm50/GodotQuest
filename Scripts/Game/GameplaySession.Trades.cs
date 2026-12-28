@@ -161,6 +161,7 @@ public partial class GameplaySession
         if (accept)
         {
             Sheet.PutBack();
+            if (Trading.Theirs.SelectMany(i => i.Contents().Prepend(i)).FirstOrDefault(i => pack.Refuses(i.Id)) is { } twin) { ShowMessage(ItemDatabase.Get(twin.Id)!.AlreadyOwned); return; }
             if (!pack.HasRoom(Trading.Theirs.Count)) { ShowMessage("You have no room for what you would get."); return; }
             pack.Sealed = true;
         }

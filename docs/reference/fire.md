@@ -8,8 +8,8 @@ Code: `FireVolumes.cs`, `Shaders/fire.gdshader` (torches, braziers, campfires), 
 - Both shaders march a ray through moving 3D noise and stop at whatever is drawn in front or inside. The step count falls with distance. The camera can be inside the fire.
 - Hot air over every flame bends what stands behind it, with the shimmer of [steam](smoke.md) (`heat.gdshader`, `heat_wall.gdshader` for the ring). Each flame has its own node that is drawn only near by, because the first one in view costs a copy of the screen, about 1 ms at 3440x1440.
 - A held torch uses the same flame through `HeldFlame`.
-- `FireLights.cs` gives fires a light. Flames of one color within 3 m share one. It flickers, is a quarter as strong in full daylight, and fades out from about 60 m, so far fires cost nothing. A held torch and a burning weapon carry a light too, for everyone who holds one.
-- Only the 28 nearest in view shine, which matters in Mistmoore with its 181 fires.
+- `FireLights.cs` gives fires a light. Flames of one color within 1 m share one. Farther apart, a torch could share with another on the back of its wall, and its own side stayed dark. It flickers, is a quarter as strong in full daylight, and fades out from about 60 m, so far fires cost nothing. A held torch and a burning weapon carry a light too, for everyone who holds one.
+- Only the 28 nearest in view shine, those without a wall in front first, which matters in Mistmoore with its 200 torches.
 - `ZoneNormals.cs` turns the normals of a zone the way its surfaces face when it loads. The extracted files have them in other axes, so walls beside a torch stayed dark and the outside of a hut glowed. Sun and moon use them too. Leaves and other cutout pictures face up instead, because a crown of a few flat cards would split into a bright and a dark half.
 - These lights have no shadows, which would cost far more. So the light of a torch can still reach the floor behind a wall. Lamps and lanterns without a flame give no light.
 - Fire does no damage.

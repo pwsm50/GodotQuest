@@ -2,31 +2,120 @@ using CampCheck.Game;
 
 namespace CampCheck.Net;
 
-internal enum GuildRank : byte { Member, Officer, Leader }
+/// <summary>What the members of a rank may do. The numbers are in guilds.json, so do not change them.</summary>
+[Flags]
+internal enum GuildMay : uint
+{
+    None = 0, Speak = 1, Hear = 2, Invite = 4, Remove = 8, Promote = 16, Motto = 32, Ranks = 64, Notes = 128, OfficerNotes = 256, Events = 512, AllEvents = 1024,
+    All = 2047,
+}
 
 /// <summary>What somebody wants of their guild.</summary>
-internal enum GuildAct : byte { Create, Invite, Remove, Promote, Demote, Lead, Motto, Delete, List, Status }
+internal enum GuildAct : byte
+{
+    Create, Invite, Remove, Promote, Demote, Lead, Motto, Delete, List, Status,
+    /// <summary>With more than a text: see GameServer.HandleGuild.</summary>
+    Watch, SetRank, Note, EditRank, AddRank, DropRank, Event, DropEvent, Reply,
+}
+
+internal enum GuildReply : byte { None, Going, Maybe, No }
+
+internal sealed class GuildRank
+{
+    /// <summary>Stays the same when ranks are added or removed.</summary>
+    public int Id { get; set; }
+    public string Name { get; set; } = "";
+    public GuildMay May { get; set; }
+}
 
 internal sealed class GuildMember
 {
     /// <summary>The id of the character. A name can change.</summary>
     public string Character { get; set; } = "";
     public string Name { get; set; } = "";
-    public GuildRank Rank { get; set; }
+    /// <summary>The place in <see cref="Guild.Ranks"/>. The leader has 0.</summary>
+    public int Rank { get; set; }
     public int Level { get; set; }
     public int Class { get; set; }
+    /// <summary>In seconds since 1970, or 0 if nobody knows.</summary>
+    public long Joined { get; set; }
+    public long Seen { get; set; }
+    public string Note { get; set; } = "";
+    public string OfficerNote { get; set; } = "";
+}
+
+internal sealed class GuildEvent
+{
+    public int Id { get; set; }
+    public string Title { get; set; } = "";
+    public string Place { get; set; } = "";
+    public string Details { get; set; } = "";
+    public long Start { get; set; }
+    public int Minutes { get; set; }
+    public bool Weekly { get; set; }
+    /// <summary>The character who made it, and their name at the time.</summary>
+    public string By { get; set; } = "";
+    public string ByName { get; set; } = "";
+    /// <summary>By character.</summary>
+    public Dictionary<string, GuildReply> Replies { get; set; } = [];
+    /// <summary>How often the members were reminded: a while before it, and as it begins.</summary>
+    public int Told { get; set; }
+    internal long End => Start + Minutes * 60L;
+}
+
+internal sealed class GuildDeed
+{
+    public long At { get; set; }
+    public string Text { get; set; } = "";
 }
 
 internal sealed class Guild
 {
-    internal const int MostMembers = 250, MostMotto = 300;
+    internal const int MostMembers = 250, MostMotto = 300, MostNote = 100, MostRanks = 10, MostEvents = 60, MostTitle = 50, MostDetails = 400, MostDeeds = 100;
 
     public string Name { get; set; } = "";
     /// <summary>The message of the day.</summary>
     public string Motto { get; set; } = "";
     public List<GuildMember> Members { get; set; } = [];
+    /// <summary>From the leader down. Missing in guilds from before ranks could be changed.</summary>
+    public List<GuildRank> Ranks { get; set; } = [];
+    public List<GuildEvent> Events { get; set; } = [];
+    /// <summary>What has happened, the newest last.</summary>
+    public List<GuildDeed> Deeds { get; set; } = [];
+    /// <summary>The last id given to a rank or an event.</summary>
+    public int LastId { get; set; }
 
     internal GuildMember? Named(string name) => Members.Find(m => m.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
+    /// <summary>The leader may do everything, whatever the file says.</summary>
+    internal GuildMay MayOf(int rank) => rank == 0 ? GuildMay.All : Ranks[rank].May;
+    internal int Lowest => Ranks.Count - 1;
+
+    internal void Note(string text)
+    {
+        Deeds.Add(new GuildDeed { At = DateTimeOffset.UtcNow.ToUnixTimeSeconds(), Text = text });
+        if (Deeds.Count > MostDeeds) Deeds.RemoveRange(0, Deeds.Count - MostDeeds);
+    }
+
+    /// <summary>Gives a new guild its ranks, and one from an older version too.</summary>
+    internal void Complete()
+    {
+        if (Ranks.Count == 0)
+        {
+            const GuildMay talk = GuildMay.Speak | GuildMay.Hear;
+            Ranks =
+            [
+                new() { Id = 1, Name = "Leader", May = GuildMay.All },
+                new() { Id = 2, Name = "Senior Officer", May = GuildMay.All },
+                new() { Id = 3, Name = "Officer", May = GuildMay.All & ~GuildMay.Ranks },
+                new() { Id = 4, Name = "Member", May = talk | GuildMay.Events },
+                new() { Id = 5, Name = "Recruit", May = talk },
+            ];
+            LastId = Math.Max(LastId, 5);
+            // There were three ranks before: 0 was a member, 1 an officer and 2 the leader.
+            foreach (var m in Members) m.Rank = m.Rank switch { 2 => 0, 1 => 2, _ => 3 };
+        }
+        foreach (var m in Members) m.Rank = Math.Clamp(m.Rank, 0, Lowest);
+    }
 
     internal static string? WhyNotName(string name)
     {
@@ -34,6 +123,65 @@ internal sealed class Guild
         if (!name.All(c => char.IsAsciiLetter(c) || c is ' ' or '\'') || !char.IsAsciiLetter(name[0]) || name.Contains("  ") || name[^1] == ' ')
             return "A guild name has only letters, spaces and apostrophes.";
         return null;
+    }
+
+    internal static string? WhyNotRank(string name)
+        => name.Length is < 2 or > 20 || !name.All(c => char.IsLetter(c) || c is ' ' or '\'' or '-') ? "The name of a rank has 2 to 20 letters." : null;
+}
+
+/// <summary>A guild as its members see it.</summary>
+internal sealed record GuildView(string Name, string Motto, IReadOnlyList<GuildView.Person> Members, IReadOnlyList<GuildView.Rank> Ranks, IReadOnlyList<GuildView.Event> Events, IReadOnlyList<GuildDeed> Deeds)
+{
+    /// <param name="Zone">Empty for somebody who is offline.</param>
+    internal sealed record Person(string Name, int Rank, int Level, int Class, string Zone, long Joined, long Seen, string Note, string OfficerNote)
+    {
+        internal bool Online => Zone != "";
+    }
+    internal sealed record Rank(int Id, string Name, GuildMay May);
+    internal sealed record Event(int Id, string Title, string Place, string Details, long Start, int Minutes, bool Weekly, string By, IReadOnlyList<(string Name, GuildReply Reply)> Replies)
+    {
+        internal GuildReply ReplyOf(string name) => Replies.FirstOrDefault(r => r.Name == name).Reply;
+    }
+
+    /// <param name="zoneOf">Where a character is, or nothing.</param>
+    internal static void Write(BinaryWriter w, Guild guild, bool officer, Func<string, string> zoneOf)
+    {
+        w.Write(guild.Name); w.Write(guild.Motto);
+        w.Write((ushort)guild.Members.Count);
+        foreach (var m in guild.Members)
+        {
+            w.Write(m.Name); w.Write((byte)m.Rank); w.Write((byte)m.Level); w.Write((byte)m.Class); w.Write(zoneOf(m.Character));
+            w.Write(m.Joined); w.Write(m.Seen); w.Write(m.Note); w.Write(officer ? m.OfficerNote : "");
+        }
+        w.Write((byte)guild.Ranks.Count);
+        foreach (var r in guild.Ranks) { w.Write(r.Id); w.Write(r.Name); w.Write((uint)(r == guild.Ranks[0] ? GuildMay.All : r.May)); }
+        w.Write((byte)guild.Events.Count);
+        foreach (var e in guild.Events)
+        {
+            w.Write(e.Id); w.Write(e.Title); w.Write(e.Place); w.Write(e.Details); w.Write(e.Start); w.Write((ushort)e.Minutes); w.Write(e.Weekly);
+            w.Write(guild.Members.Find(m => m.Character == e.By)?.Name ?? e.ByName);
+            var replies = guild.Members.Where(m => e.Replies.ContainsKey(m.Character)).ToList();
+            w.Write((ushort)replies.Count);
+            foreach (var m in replies) { w.Write(m.Name); w.Write((byte)e.Replies[m.Character]); }
+        }
+        w.Write((byte)guild.Deeds.Count);
+        foreach (var d in guild.Deeds) { w.Write(d.At); w.Write(d.Text); }
+    }
+
+    internal static GuildView Read(BinaryReader r)
+    {
+        static List<T> Many<T>(int count, Func<T> one)
+        {
+            var all = new List<T>(count);
+            while (count-- > 0) all.Add(one());
+            return all;
+        }
+        return new(r.ReadString(), r.ReadString(),
+            Many(r.ReadUInt16(), () => new Person(r.ReadString(), r.ReadByte(), r.ReadByte(), r.ReadByte(), r.ReadString(), r.ReadInt64(), r.ReadInt64(), r.ReadString(), r.ReadString())),
+            Many(r.ReadByte(), () => new Rank(r.ReadInt32(), r.ReadString(), (GuildMay)r.ReadUInt32())),
+            Many(r.ReadByte(), () => new Event(r.ReadInt32(), r.ReadString(), r.ReadString(), r.ReadString(), r.ReadInt64(), r.ReadUInt16(), r.ReadBoolean(), r.ReadString(),
+                Many(r.ReadUInt16(), () => (r.ReadString(), (GuildReply)r.ReadByte())))),
+            Many(r.ReadByte(), () => new GuildDeed { At = r.ReadInt64(), Text = r.ReadString() }));
     }
 }
 
@@ -50,8 +198,12 @@ internal sealed partial class ServerStore
     {
         if (Guild.WhyNotName(name) is { } problem) return problem;
         if (_guilds.Exists(g => g.Name.Equals(name, StringComparison.OrdinalIgnoreCase))) return "There is a guild of that name already.";
-        leader.Rank = GuildRank.Leader;
-        _guilds.Add(new Guild { Name = name, Members = [leader] });
+        var guild = new Guild { Name = name };
+        guild.Complete();
+        leader.Rank = 0;
+        guild.Members.Add(leader);
+        guild.Note($"{leader.Name} founded the guild.");
+        _guilds.Add(guild);
         SaveGuilds();
         return null;
     }
@@ -67,8 +219,18 @@ internal sealed partial class ServerStore
     {
         if (GuildOf(character) is not { } guild) return;
         guild.Members.RemoveAll(m => m.Character == character);
+        foreach (var e in guild.Events)
+        {
+            e.Replies.Remove(character);
+            if (e.By == character) e.By = "";
+        }
         if (guild.Members.Count == 0) _guilds.Remove(guild);
-        else if (!guild.Members.Exists(m => m.Rank == GuildRank.Leader)) guild.Members.MaxBy(m => m.Rank)!.Rank = GuildRank.Leader;
+        else if (!guild.Members.Exists(m => m.Rank == 0))
+        {
+            var next = guild.Members.MinBy(m => m.Rank)!;
+            next.Rank = 0;
+            guild.Note($"{next.Name} now leads the guild.");
+        }
         SaveGuilds();
     }
 }

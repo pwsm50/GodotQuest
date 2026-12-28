@@ -38,6 +38,7 @@ A second engine rehearses. It runs a creature's script against a pretend world t
 - Scripts name creatures by TAKP number. Greater Faydark uses ProjectEQ's numbers, so its creatures are matched by name.
 - Script positions are server coordinates. Script headings run to 256 and player headings to 512.
 - A creature that a script removes for good comes back after an hour. This stands in for a server restart.
+- `event_slay` runs when a creature kills a player.
 - Creatures a script created are not saved. Marks, notes and the bind point are saved with the character.
 
 ## Rebuilding
@@ -47,6 +48,8 @@ node tools/import-quests.cjs <EQMacEmu quests folder> <TAKP database dump .sql>
 ```
 
 With `-` for the folder, only the data is built again and the scripts stay.
+
+`node tools/import-words.cjs <dump .sql>` rebuilds the [creatures' lines](mob-classes.md#how-they-fight).
 
 It writes `Quests/` and `Scripts/Game/Quests/Data/` (creatures, routes, ground items, starting notes). Do not edit either by hand.
 
@@ -66,5 +69,4 @@ Six zones passed on a made-up map: Greater Faydark, Rathe Mountains, West Freepo
 - In the 74 zones that can be entered, about 370 of 1,644 trades want something that cannot be had yet: about 150 a tradeskill product, about 190 an item from a zone that is not open or was added later, 3 a foraged or fished item, and for about 20 no source was found.
 - Ten scripts belong to creatures that the server data does not have, and five Greater Faydark quest givers (Aliafya Mistrunner, Josylyn Greenblade, Samatansyn Flamecaller, Sarialiyn Tranquilsong, Tilania Shadowwalker) are not placed there. Nobody can take their items.
 - Crafting, foraging and fishing [work now](tradeskills.md), and the later zones can be opened, so fewer trades are blocked than the count above says. It has not been counted again.
-- Emotes kept in the server's database rather than in a script are missing.
 - Items on the ground all look like a small bag.

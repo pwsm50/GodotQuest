@@ -42,7 +42,19 @@ internal static class QuestChecks
         internal Action<SpawnedNpc>? Came;
         /// <summary>The zone that a script moved the player to last.</summary>
         internal int Went;
-        public override void Move(int zone, EqPlace to) => Went = zone;
+        internal EqPlace Stands;
+        internal readonly HashSet<int> Opened = [];
+        internal readonly HashSet<SpawnedNpc> Bare = [];
+        internal int Friends;
+        internal bool Debug;
+        public override bool InDebugMode => Debug;
+        public override int Companions => Friends;
+        public override EqPlace PlayerPlace => Stands;
+        public override void Move(int zone, EqPlace to) => (Went, Stands) = (zone, to);
+        public override void Announce(string text) => Said.Add(text);
+        public override void UseDoor(int door, bool open) { if (open) Opened.Add(door); }
+        public override void Strip(SpawnedNpc npc) => Bare.Add(npc);
+        public override void SetHp(SpawnedNpc npc, int hp) => npc.CurrentHp = hp;
         internal readonly Dictionary<int, int> Moved = new();
 
         public override string Zone { get; }
@@ -63,6 +75,10 @@ internal static class QuestChecks
         public override int Standing(int faction) => Points;
         public override void ChangeStanding(int faction, int amount) => Moved[faction] = Moved.GetValueOrDefault(faction) + amount;
         public override void Speak(SpawnedNpc npc, string words, Speech how) => Said.Add(words);
+        public override void Notice(SpawnedNpc npc, string text) => Said.Add(text);
+        /// <summary>Creatures that are fighting the player.</summary>
+        internal readonly HashSet<SpawnedNpc> Foes = [];
+        public override bool Fighting(SpawnedNpc npc) => Foes.Contains(npc);
         public override void Tell(string text) => Said.Add(text);
         public override bool Has(int item) => Pack.Contains(item);
         public override void Give(int item, int count) => Pack.AddRange(Enumerable.Repeat(item, count));
