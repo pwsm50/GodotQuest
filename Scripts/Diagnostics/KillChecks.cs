@@ -45,14 +45,13 @@ internal static class KillChecks
         var ledger = game.Loot;
         var goods = ItemDatabase.All.Where(i => i.InWorld).Take(Items).Select(i => i.Id).ToArray();
         ledger.Roll = _ => new(5, [new() { Id = goods[0] }, new() { Id = goods[1] }]);
-        // The list only builds the rows in view, so every corpse and item has to turn up while scrolling through it.
+        // The list only builds the rows in view, so every item has to turn up while scrolling through it.
         async Task CheckList()
         {
             game.LootPanel.Open();
             var scroll = game.LootPanel.FindChildren("*", "ScrollContainer", true, false).OfType<ScrollContainer>().First();
             await Slowest(3);
             var bar = scroll.GetVScrollBar();
-            var bodies = new HashSet<string>();
             int things = 0, most = 0;
             double slow = 0;
             var met = new HashSet<ulong>();
@@ -62,14 +61,13 @@ internal static class KillChecks
                 slow = Math.Max(slow, await Slowest(2));
                 var rows = scroll.GetChild(0).GetChild(0).GetChildren().OfType<Control>().ToList();
                 most = Math.Max(most, rows.Count);
-                foreach (var row in rows.Where(r => met.Add(r.GetInstanceId())))
-                    if (row.GetChild(0) is Label name) bodies.Add(name.Text); else things++;
+                things += rows.Count(r => met.Add(r.GetInstanceId()));
                 if (Math.Abs(at - 3 * scroll.Size.Y * .8) < 1 && capture != null) await capture("loot-scrolled", .1);
                 if (at >= bar.MaxValue) break;
             }
             var last = scroll.GetChild(0).GetChild(0).GetChildren().OfType<Control>().MaxBy(r => r.Position.Y)!;
-            int names = ledger.Pending.Select(c => c.Name).Distinct().Count(), drops = ledger.Pending.Sum(c => c.Drops.Count);
-            Check(bodies.Count == names && things >= drops, $"scrolling shows {bodies.Count} of {names} names and {things} rows for {drops} items, at most {most} at once, slowest frame {slow:0.0} ms");
+            int kinds = ledger.Pending.SelectMany(c => c.Drops).Select(d => d.Id).Distinct().Count();
+            Check(things >= kinds, $"scrolling shows {things} rows for {kinds} kinds of items, at most {most} at once, slowest frame {slow:0.0} ms");
             Check(Math.Abs(last.Position.Y + last.Size.Y - bar.MaxValue) < 2, "the end of the list is its last row");
             if (capture != null) await capture("loot-end", .1);
             // Taking something from the middle keeps the place and closes the gap.

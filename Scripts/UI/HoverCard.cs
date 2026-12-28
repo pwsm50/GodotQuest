@@ -15,6 +15,8 @@ internal sealed partial class HoverCard : CanvasLayer
     private readonly Control _root;
     private Card[] _cards = [];
     private Control? _over;
+    private Func<Rect2?>? _clear;
+    private Vector2 _pointer;
 
     private HoverCard()
     {
@@ -27,20 +29,25 @@ internal sealed partial class HoverCard : CanvasLayer
     }
 
     /// <summary>Shows what the function makes as long as the pointer is over the control. The first card is the main one, the rest go beside it. None for no description.</summary>
-    internal static void Attach(Control over, Func<Card[]> cards)
+    /// <param name="clear">What the cards must not cover, because the player may go there next.</param>
+    internal static void Attach(Control over, Func<Card[]> cards, Func<Rect2?>? clear = null)
     {
-        over.MouseEntered += () => Show(over, cards());
+        over.MouseEntered += () => Show(over, cards(), clear);
+        over.GuiInput += input =>
+        {
+            if (input is InputEventMouseMotion motion && Of(over) is { } shown && shown._over == over) shown.Follow(over.GetGlobalTransform() * motion.Position);
+        };
         over.MouseExited += () => { if (Of(over) is { } shown && shown._over == over) shown.Close(); };
     }
 
-    internal static void Show(Control over, Card[] cards)
+    internal static void Show(Control over, Card[] cards, Func<Rect2?>? clear = null)
     {
         var view = over.GetViewport();
         Hide(over);
         if (cards.Length == 0 || view.GuiIsDragging()) { foreach (var card in cards) card.Free(); return; }
         var shown = Of(over);
         if (shown == null) view.AddChild(shown = new HoverCard());
-        shown._over = over;
+        (shown._over, shown._clear) = (over, clear);
         shown._cards = cards;
         foreach (var card in cards) shown._root.AddChild(card);
         shown.Visible = true;
@@ -59,23 +66,21 @@ internal sealed partial class HoverCard : CanvasLayer
     {
         foreach (var card in _cards) { card.Hide(); card.QueueFree(); }
         _cards = [];
-        _over = null;
+        (_over, _clear) = (null, null);
         Visible = false;
-    }
-
-    public override void _Input(InputEvent input)
-    {
-        if (_over != null && input is InputEventMouseMotion motion) Follow(motion.Position);
     }
 
     // A window that closes or makes its rows anew does not always tell that the pointer has left.
     public override void _Process(double delta)
     {
         if (_over != null && (!IsInstanceValid(_over) || _over.IsQueuedForDeletion() || !_over.IsVisibleInTree() || GetViewport().GuiIsDragging())) Close();
+        // What must stay clear can appear after the cards.
+        else if (_clear != null) Follow(_pointer);
     }
 
     private void Follow(Vector2 pointer)
     {
+        _pointer = pointer;
         if (_cards.Length == 0) return;
         Vector2 view = GetViewport().GetVisibleRect().Size;
         float wide = _cards.Sum(c => c.Size.X) + Gap * (_cards.Length - 1), high = _cards.Max(c => c.Size.Y);
@@ -83,6 +88,8 @@ internal sealed partial class HoverCard : CanvasLayer
         _root.Scale = Vector2.One * scale;
         // The main card stays next to the pointer, on whichever side has room for all of them.
         bool left = pointer.X + FromPointer.X + wide * scale > view.X - 8 && pointer.X > view.X / 2;
+        // There is room between the pointer and what has to stay clear, or else on the other side of the pointer.
+        if (_clear?.Invoke() is { } keep) left = keep.GetCenter().X > pointer.X ? pointer.X + FromPointer.X + wide * scale > keep.Position.X : pointer.X - FromPointer.X - wide * scale >= keep.End.X && left;
         float x = 0;
         foreach (var card in left ? _cards.Reverse() : _cards)
         {

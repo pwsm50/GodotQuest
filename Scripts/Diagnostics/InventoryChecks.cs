@@ -236,7 +236,7 @@ internal static class InventoryChecks
         game.Loot.Restore([new Remains{Name="a test skeleton",Model="ske",Height=6,Copper=0,Drops=[new(){Id="silk_thread",Count=3}]}],new());
         game.LootPanel.Open();
         await Frames();
-        var row=game.LootPanel.FindChildren("*","Button",true,false).OfType<Button>().First(b=>b.TooltipText.StartsWith("Silk Thread"));
+        var row=game.LootPanel.RowForTest("silk_thread")!.GetChild<Button>(0);
         // Bring the bag above the loot window first, as a player would.
         Drag(frame.GlobalPosition+new Vector2(60,20),new Vector2(300,60));
         Drag(Center(row),Center(bag.CellForTest(3)));
@@ -269,6 +269,7 @@ internal static class InventoryChecks
         Check(sheet.BagWindows.Count==0,"a bag that is gone closes its window");
         await HotbarItemChecks.Run(game,Check,Click,(from,to)=>Drag(Center(from),Center(to)),Frames);
         await BookChecks.Run(game,Check,Click,(from,to)=>Drag(Center(from),Center(to)),Frames,capture);
+        await HotbarWaitChecks.Run(game,Check,capture);
         await BadgeChecks.Run(game,Check,Click,(from,to)=>Drag(Center(from),Center(to)),Frames,capture);
         await DropChecks.Local(game,Check,Click,(from,to)=>Drag(Center(from),to),to=>Motion(to),down=>Press(down),Frames,capture);
         await HoverChecks.Run(game,Check,capture);

@@ -247,6 +247,20 @@ internal static class OnlineChecks
                 Check(true, "after a lost connection the waypoint and the wisp are back");
                 return failures == 0;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "waits")
+            {
+                await HotbarWaitChecks.Run(game, Check, name => Picture(name, .2));
+                // The server keeps the wait with the character.
+                game.ActionBar.SlotButtonForTest(0).EmitSignal(BaseButton.SignalName.Pressed);
+                await Wait(8);
+                float share = game.Combat.GetCooldownShare(HotbarWaitChecks.Stance);
+                var old = app.World;
+                app.Online!.CutForTest();
+                await Until(() => app.World != old && app.World?.Gameplay != null && !app.Entering, "the way back", 60);
+                float after = app.World!.Gameplay!.Combat.GetCooldownShare(HotbarWaitChecks.Stance);
+                Check(share is > .5f and < .95f && after > .05f && after <= share + .02f, $"after a lost connection the wait goes on ({share:P0}, then {after:P0})");
+                return failures == 0;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "experience")
             {
                 Check(await ExperienceChecks.Run(game, app.World.Hud.Experience, name => Picture(name, .4)), "the experience bar works on a server");
@@ -291,6 +305,12 @@ internal static class OnlineChecks
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "drops")
             {
                 await DropChecks.Online(game, app.World, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until);
+                return failures == 0;
+            }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "loot")
+            {
+                await LootWindowChecks.Run(game, app.World, Check, name => Picture(name, .4));
+                await LootWindowChecks.Online(game, app.World, friend, Check, Until);
                 return failures == 0;
             }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "bots")
@@ -825,7 +845,7 @@ internal static class OnlineChecks
         Check(game.Bodies.Single().What.Skin == Skin(fat), "it keeps its look when someone gets it");
         friend.Tell(Msg.Body, new SharedBody { What = granted.What, Free = true }.Write);
         await Until(() => game.Loot.Free.Count == 1, "it to be free again", 5);
-        game.Loot.Take(game.Loot.Free[0], game.Loot.Free[0].Drops[0]);
+        game.Loot.Take(thing);
         await Until(() => Have() > had, "the item", 5);
         await Until(() => bodies.Count == 0, "the empty corpse to go", 5);
         // Corpses without loot fade by themselves.

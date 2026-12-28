@@ -44,6 +44,7 @@ public partial class ActionBarUI : CanvasLayer
         public Button[] Buttons=new Button[SlotsPerPage];
         public TextureRect?[] Images=new TextureRect?[SlotsPerPage];
         public StackBadge?[] Counts=new StackBadge?[SlotsPerPage];
+        public CooldownShade?[] Waits=new CooldownShade?[SlotsPerPage];
     }
     public int TotalKnownCount=>_known.Count;
     public int PageCount=>_bars.Count;
@@ -54,6 +55,7 @@ public partial class ActionBarUI : CanvasLayer
     internal Control MenuForTest=>_menu;
     private const string SlotGroup="ActionSlots";
     internal static bool IsSlot(Control control)=>control.IsInGroup(SlotGroup);
+    internal CooldownShade? WaitForTest(int index,int bar=0)=>_bars[bar].Waits[index];
     internal Button SlotButtonForTest(int index,int bar=0)=>_bars[bar].Buttons[index];
     public ActionBarUI(CharacterState character,CombatEngine engine)
     {
@@ -372,6 +374,7 @@ public partial class ActionBarUI : CanvasLayer
             var button=b.Buttons[i];
             if(b.Images[i] is {} old){old.Hide();old.QueueFree();b.Images[i]=null;}
             b.Counts[i]=null;
+            b.Waits[i]=null;
             string id=b.Data.Slots[i];
             if(ItemOn(id) is {} item) { RenderItem(b,i,item); continue; }
             if(OrderOn(id) is {} order) { RenderOrder(b,i,order); continue; }
@@ -384,6 +387,7 @@ public partial class ActionBarUI : CanvasLayer
             if(string.IsNullOrEmpty(id) || AbilityDatabase.Get(id) is not {} a)continue;
             var (symbol,tone)=SpellBookUI.Symbol(a);
             b.Images[i]=Icon(button,symbol,0,0,Cell,tone);
+            b.Waits[i]=new CooldownShade(b.Images[i]!,Cell);
         }
     }
     private void HideTip()=>HoverCard.Hide(this);
@@ -424,7 +428,9 @@ public partial class ActionBarUI : CanvasLayer
             if(ItemOn(id) is {} item) { image.Modulate=ItemTint(item,b.Counts[i]); continue; }
             if(OrderOn(id) is {} order) { image.Modulate=OrderTint(order); continue; }
             if(id.StartsWith("macro:"))continue;
-            image.Modulate=!_character.KnowsAbility(id)||_engine.GetCooldownRemaining(id)>.05f ? new Color(.44f,.44f,.48f)
+            bool known=_character.KnowsAbility(id);
+            b.Waits[i]?.Set(known ? _engine.GetCooldownRemaining(id) : 0f,_engine.GetCooldownShare(id));
+            image.Modulate=!known ? new Color(.44f,.44f,.48f)
                 :_engine.ActiveSong?.Id==id ? new Color(1.1f,1f,.6f)
                 :_engine.ActiveCast?.Id==id ? new Color(.62f,.86f,1.15f):Colors.White;
         }

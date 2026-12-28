@@ -41,6 +41,7 @@ public sealed class CharacterSave
             EffectTimer = 0;
             Pet = null;
             Cooldowns.Clear();
+            CooldownLengths = null;
             // The class keeps its normal hotbars. The debug set moves along to the next class.
             if (DebugAbilities) (Hotbars,OtherHotbars) = (OtherHotbars,Hotbars);
             ClassLoadouts[Draft.Class] = new(Gear,Bag,Skills,Abilities,Hotbars,Gems,Pack,GearCounts,GearUsed,Alternate);
@@ -126,6 +127,8 @@ public sealed class CharacterSave
     public float EffectTimer { get; set; }
     public PetState? Pet { get; set; }
     public Dictionary<string,float> Cooldowns { get; set; } = new();
+    /// <summary>How long each of them was when it began. Missing in older saves.</summary>
+    public Dictionary<string,float>? CooldownLengths { get; set; }
     /// <summary>When the cooldowns were noted, in seconds since 1970. They go on while nobody plays. Missing in older saves.</summary>
     public long? CooldownsAt { get; set; }
     /// <summary>No Rent items are gone when their owner has been away for longer than this, as in EverQuest.</summary>
@@ -185,6 +188,7 @@ public sealed class CharacterSave
         EffectTimer = c.EffectTimer;
         Pet = game.Combat.KeptPet is { IsAlive:true } pet ? pet : null;
         Cooldowns = game.Combat.SnapshotCooldowns();
+        CooldownLengths = game.Combat.SnapshotCooldownLengths();
         CooldownsAt = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
         Alternate = c.Alternate.Snapshot();
         Suspended = game.Combat.SuspendedPet;
@@ -239,7 +243,7 @@ public sealed class CharacterSave
         yield return "corpses";
         long passed = CooldownsAt is { } noted ? Math.Max(0, DateTimeOffset.UtcNow.ToUnixTimeSeconds() - noted) : 0;
         if (passed > NoRentSeconds) g.Character.Expire();
-        g.Combat.RestoreCompanionAndCooldowns(Pet,Cooldowns.ToDictionary(c=>c.Key,c=>c.Value - passed));
+        g.Combat.RestoreCompanionAndCooldowns(Pet,Cooldowns.ToDictionary(c=>c.Key,c=>c.Value - passed),CooldownLengths);
         g.Combat.SuspendedPet = Suspended;
         g.Content.Quests.Restore(g.Content.Zone, this);
         g.ActionBar.Restore(Hotbars,Gems);

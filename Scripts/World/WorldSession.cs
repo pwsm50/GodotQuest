@@ -86,7 +86,10 @@ public sealed partial class WorldSession
     private void SetFloor(Vector3[] faces, Dictionary<(int X, int Z), List<int>> grid)
     {
         (_collisionFaces, _floorGrid, CollisionFaceCount) = (faces, grid, faces.Length / 3);
-        Paths = new ZonePaths(faces, grid, () => Water);
+        Paths = new ZonePaths(faces, grid, () => Water)
+        {
+            Ladders = [.. from ladder in Ladder.In(ZoneCode) where ladder.Off != null select new ZonePaths.Climb(ladder.Foot, ladder.Top, ladder.Off.Value, ladder.Toward)],
+        };
         Sky?.Under(faces, Map, Zone);
     }
 

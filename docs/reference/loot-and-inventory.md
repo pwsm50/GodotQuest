@@ -10,7 +10,7 @@ Trace CombatEngine.HandleMobDeath through GameplaySession and ContentRuntime int
 
 Replace automatic kill coin credit with one pending record per kill, including a stable identity, source, position, coin and item quantities. Retain XP and quest credit on death. Open a single movable dark loot window automatically, append kills, allow individual and bulk collection anywhere in this zone and provide a reopen command. Never discard overflow. Save pending records per character and zone. Reopening or loading must not duplicate rewards.
 
-Support manual, auto-loot, auto-sell at half the item value and auto-destroy by item key. Default to manual. Provide a rules button with a searchable catalog and editable selections. Apply rules to new drops only so reviewing rules cannot destroy old loot. No historical drop tables assumed. Document any provisional drops.
+Support manual, auto-loot, auto-sell at half the item value and auto-destroy by item key. Default to manual. Provide a rules button with a searchable catalog and editable selections. Rules first applied to new drops only. Since 2026-12-28 they also apply at once to what waits (Paul). No historical drop tables assumed. Document any provisional drops.
 
 ## 3. Inventory and bags
 
@@ -33,8 +33,13 @@ The planning checkpoint was pushed as 1e334b7. The implementation below is in th
 ### Loot
 
 - Scripts/Game/Items/Loot.cs contains LootLedger, Remains and LootRule. Each kill gets a GUID. CharacterSave.ZoneLoot indexes remaining items and copper by zone. LootRules follows the character. On travel Capture updates only the departing zone. Restore reads the destination. The world save separately tracks the live spawn slot and respawn time.
-- Scripts/UI/LootWindow.cs uses FloatingPanel. The character sheet Loot button and /loot reopen the current zone. Click an item or coin amount, drag an item to a slot, or use Loot all. Full inventory leaves the remainder on the corpse. Closing the window changes nothing. A window opened by a kill closes itself once nothing is left. One the player opened stays.
-- /lootrules or Item rules opens the searchable, paginated catalog. Assigned only filters to nonmanual rules. Auto-loot, auto-sell and auto-destroy apply to future drops. Changing a rule never removes something already pending. Coins are manual or part of Loot all.
+- Scripts/UI/LootWindow.cs uses FloatingPanel. The character sheet Loot button, /loot and a right-click on a corpse reopen it for the current zone. Click an item or coin amount, drag an item to a slot, or use Loot all. Full inventory leaves the remainder on the corpse. Closing the window changes nothing. A window opened by a kill closes itself once nothing is left. One the player opened stays.
+- /lootrules or Item rules opens the searchable, paginated catalog. Assigned only filters to nonmanual rules. Auto-loot, auto-sell and auto-destroy apply at once to all of that item in the loot window, and to future drops. They never touch what the player carries. What a raid leader still has to assign is left alone. Coins are credited at the kill, or shown as one row when they wait.
+- The window has one row for each item with its number (`LootLedger.Piles`), however many corpses it lies on. A click takes it from all of them, Ctrl-click asks how many. A raid leader's kills are also listed one by one above the items, because whole corpses are assigned.
+- With the mouse on an item, a list beside the window names the corpses that have it, the nearest first (Scripts/UI/LootWindow.Sources.cs). A click on a name makes that corpse glow, also through walls, with a shaft of light above it (Scripts/World/CorpseBeacon.cs). It ends after a minute, when the corpse is gone, or with a second click. Only that player sees it.
+- A right-click on a corpse is picked against its posed model, and whatever is closest to the camera wins, so merchants keep working. A right-drag still turns the camera. On the player's own corpse it takes everything back, as a left-click does.
+- On a server, free corpses count too. Taking from one, or a rule that applies to it, first asks the server, and the first to ask gets the whole corpse. Another player's kill that is not free yet shows only its body.
+- `CAMP_CHECK_FEEL_ONLY=loot` checks all this, `CAMP_CHECK_ONLINE_ONLY=loot` on a server with a second player.
 - Coin and items come from each creature's own table. See [loot tables](loot-tables.md). Saved rolls from before are kept, so old Field Pouches and materials stay.
 
 ### Inventory and wallet

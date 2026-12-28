@@ -117,6 +117,8 @@ public sealed partial class CombatEngine
     private readonly Random _rng;
     private readonly List<CombatMob> _mobs = new();
     private readonly Dictionary<string, float> _cooldowns = new(StringComparer.OrdinalIgnoreCase);
+    // How long each of them was when it began.
+    private readonly Dictionary<string, float> _cooldownLengths = new(StringComparer.OrdinalIgnoreCase);
     public const int MelodySlotCount = 5;
     private readonly string[] _melody = Enumerable.Repeat("", MelodySlotCount).ToArray();
 
@@ -154,14 +156,21 @@ public sealed partial class CombatEngine
     public IReadOnlyList<CombatMob> Mobs => _mobs;
     public PetState? Pet => _pet;
     internal Dictionary<string,float> SnapshotCooldowns() => new(_cooldowns);
+    internal Dictionary<string,float> SnapshotCooldownLengths() => _cooldownLengths.Where(c => _cooldowns.ContainsKey(c.Key)).ToDictionary(c => c.Key, c => c.Value);
 
-    internal void RestoreCompanionAndCooldowns(PetState? pet, Dictionary<string,float> cooldowns)
+    internal void RestoreCompanionAndCooldowns(PetState? pet, Dictionary<string,float> cooldowns, Dictionary<string,float>? lengths = null)
     {
         _pet = pet is { IsAlive:true } ? pet : null;
         _cooldowns.Clear();
         foreach (var (ability,seconds) in cooldowns)
-            if (seconds > 0) _cooldowns[ability] = seconds;
+        {
+            if (seconds <= 0) continue;
+            BeginCooldown(ability, seconds);
+            if (lengths?.GetValueOrDefault(ability) is { } length && length > seconds) _cooldownLengths[ability] = length;
+        }
     }
+
+    private void BeginCooldown(string timer, float seconds) => _cooldowns[timer] = _cooldownLengths[timer] = seconds;
     public bool IsAutoAttacking => _autoAttack;
     public bool IsCasting => _casting != null;
     public AbilityDef? ActiveCast => _casting;
@@ -317,7 +326,13 @@ public sealed partial class CombatEngine
     // ------------------------------------------------------------------------------------------------ cooldowns / queries
 
     public float GetCooldownRemaining(string abilityId)
-        => !string.IsNullOrWhiteSpace(abilityId) && _cooldowns.TryGetValue(AbilityDatabase.Get(abilityId) is { } ability ? TimerOf(ability) : abilityId, out float value) ? Math.Max(0f, value) : 0f;
+        => !string.IsNullOrWhiteSpace(abilityId) && _cooldowns.TryGetValue(TimerOf(abilityId), out float value) ? Math.Max(0f, value) : 0f;
+
+    /// <summary>How much of the wait is still ahead: 1 when it begins, 0 when the ability is ready.</summary>
+    internal float GetCooldownShare(string abilityId)
+        => GetCooldownRemaining(abilityId) is > 0f and var left ? Math.Clamp(left / _cooldownLengths.GetValueOrDefault(TimerOf(abilityId), left), 0f, 1f) : 0f;
+
+    private static string TimerOf(string abilityId) => AbilityDatabase.Get(abilityId) is { } ability ? TimerOf(ability) : abilityId;
 
     public bool IsAbilityReady(string abilityId, out string reason)
     {
@@ -442,7 +457,7 @@ public sealed partial class CombatEngine
                 {
                     Message?.Invoke($"{_player.Name} misses a note.");
                 }
-                _cooldowns[ability.Id] = ability.Kind == AbilityKind.Spell ? 1.2f : 0.8f;
+                BeginCooldown(ability.Id, ability.Kind == AbilityKind.Spell ? 1.2f : 0.8f);
                 return false;
             }
         }

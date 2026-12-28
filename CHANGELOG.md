@@ -6,10 +6,29 @@
 - Beside an item is what would change against the gear you wear in that place: + for more, − for less, green for better, red for worse. Rings, ears and wrists compare with both, two-handed weapons with both hands.
 - See [tooltips](docs/reference/tooltips.md).
 
+## Unreleased — No more doubled banners
+
+- The green banners in Crushbone no longer flicker with red ones. In 84 classic and Kunark zones 3,822 objects had a second, wrong one in the same spot. They are gone, and nobody bumps into them anymore.
+- Each zone is prepared again the first time you enter it, which makes that one loading screen longer.
+- See [the extractor](docs/reference/eq-extractor.md#objects-placed-twice).
+
+## Unreleased — Cooldowns on the hotbar
+
+- What has to wait on a hotbar is dark, and lights up from the bottom to the top with a hard edge until it can be used again. Small digits in the top left corner tell the minutes and seconds.
+- See [cooldowns](docs/reference/controls.md#cooldowns-on-the-hotbar).
+
+## Unreleased — Loot window by item
+
+- The loot window shows each item once, with how many there are, instead of one corpse after the other. A click takes them all, Ctrl-click asks how many.
+- With the mouse on an item, a list beside the window shows which creatures dropped it. A click on a name lights up that corpse in the world for a minute.
+- Right-click a corpse to open the loot window again.
+- Auto-loot, auto-sell and auto-destroy now apply at once to everything of that item in the loot window, and not only to future drops.
+
 ## Unreleased — Ladders can be climbed
 
 - Walk or swim into a ladder and keep going to climb it, move back to climb down, and jump to let go. At the top you step off by yourself. This works for all 118 upright ladders in 30 zones, among them the ones out of Crushbone's moat.
 - Other players on a server see you climb.
+- Pets and creatures with hands follow you up. `Climbers.json` lists who climbs.
 - See [ladders](docs/reference/ladders.md).
 
 ## Unreleased — No more stripes on the ground
@@ -65,7 +84,6 @@
 ## Unreleased — Stronger pets are bigger
 
 - The higher the level of a summoned pet, the bigger it is: as tall as a gnome at level 1, as a high elf at level 60. Charmed creatures keep their size.
-
 
 ## Unreleased — Combat numbers move fluidly
 
@@ -274,7 +292,6 @@
 - The tooltips on the hotbar and in the spell book say what a spell needs.
 - A fizzle or a broken cast costs nothing. Test players need none.
 - See [item rules](docs/reference/item-rules.md#reagents).
-
 
 ## Unreleased — Creatures find their way
 

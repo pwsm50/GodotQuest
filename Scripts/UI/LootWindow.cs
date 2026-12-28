@@ -5,6 +5,7 @@ using static CampCheck.UI.Folio;
 
 namespace CampCheck.UI;
 
+/// <summary>What waits in this zone, one row for each item, however many corpses it lies on. The second page sets the item rules.</summary>
 internal partial class LootWindow : CanvasLayer
 {
     private readonly LootLedger _loot;
@@ -14,6 +15,9 @@ internal partial class LootWindow : CanvasLayer
     private readonly Control _filters;
     private readonly LineEdit _search;
     private readonly Button _toggle,_all,_assigned;
+    private readonly Panel _panel;
+    private readonly AmountPrompt _prompt=new();
+    internal AmountPrompt PromptForTest=>_prompt;
     private bool _rules,_configured,_automatic;
     private int _page;
     private const int PageSize=32,Gap=8;
@@ -30,6 +34,7 @@ internal partial class LootWindow : CanvasLayer
         Layer=18;
         var root=Root(this,"LootRoot");
         var p=Box(root,0,0,872,798,"101219","76603c",22);
+        _panel=p;
         _=new FloatingPanel(root,p,"LootRoot",.6f,new Vector2(.78f,.42f));
         Txt(p,"L O O T",34,16,250,70,38,Gold,true);
         _toggle=Btn(p,"Item rules",364,22,220,60,()=>Open(!_rules));
@@ -51,11 +56,13 @@ internal partial class LootWindow : CanvasLayer
         list.AddChild(_rows=new Control{MouseFilter=Control.MouseFilterEnum.Pass});
         _scroll.GetVScrollBar().ValueChanged+=_=>ShowRows();
         Rule(p,24,724,824);
+        MakeSources(root);
+        AddChild(_prompt);
         _status=Txt(p,"",30,732,816,52,21,Muted);
         Hide();
     }
 
-    internal void Close() { _search.ReleaseFocus(); Hide(); }
+    internal void Close() { _search.ReleaseFocus(); HideSources(); Hide(); }
     /// <summary>A kill opens the window by itself, and it then closes itself once everything is collected.</summary>
     internal void OpenForKill()
     {
@@ -69,6 +76,7 @@ internal partial class LootWindow : CanvasLayer
     internal void Open(bool rules=false)
     {
         _automatic=false;
+        HideSources();
         _rules=rules;
         if(!rules) _search.ReleaseFocus();
         _toggle.Text=rules ? "Back to loot" : "Item rules";
@@ -90,36 +98,60 @@ internal partial class LootWindow : CanvasLayer
                 i.Name.Contains(_search.Text.Trim(),StringComparison.OrdinalIgnoreCase)).OrderBy(i=>i.Name).ToArray();
             int pages=Math.Max(1,(items.Length+PageSize-1)/PageSize);
             _page=Math.Clamp(_page,0,pages-1);
-            foreach(var item in items.Skip(_page*PageSize).Take(PageSize)) AddItem(item,null,null,false);
-            _status.Text=$"Page {_page+1}/{pages}   ·   {items.Length} items   ·   Rules apply to future drops.";
+            foreach(var item in items.Skip(_page*PageSize).Take(PageSize)) AddItem(item,null);
+            _status.Text=$"Page {_page+1}/{pages}   ·   {items.Length} items   ·   Rules apply at once, and to future drops.";
             _scroll.ScrollVertical=0;
             ShowRows();
             return;
         }
         if(_automatic && _loot.Pending.Count==0) { ShowRows(); Close(); return; }
-        foreach(var corpse in _loot.Pending) AddCorpse(corpse,false);
-        foreach(var corpse in _loot.Free) AddCorpse(corpse,true);
+        foreach(var corpse in _loot.Pending.Where(_loot.Assignable)) AddAssignment(corpse);
+        var all=_loot.Pending.Concat(_loot.Free).ToList();
+        int coins=(int)Math.Min(int.MaxValue,all.Where(c=>!_loot.NeedsLeader(c)).Sum(c=>(long)c.Copper));
+        if(coins>0) Add(68,("coins",coins),()=>{
+            var row=new Control{CustomMinimumSize=new Vector2(0,68)};
+            Btn(row,Currency.Format(coins),4,0,784,64,_loot.TakeAllCoins);
+            return row;
+        });
+        var piles=_loot.Piles();
+        foreach(var pile in piles)
+            if(ItemDatabase.Get(pile.Id) is {} item) AddItem(item,pile);
         ShowRows();
-        _all.Disabled=_loot.Free.Count==0 && _loot.Pending.All(_loot.NeedsLeader);
-        if(_all.Disabled && _loot.Pending.Count>0) { _status.Text="Assign each kill to a raid member above."; return; }
+        RefreshSources(piles);
+        _all.Disabled=all.All(_loot.NeedsLeader);
+        if(_all.Disabled && all.Count>0) { _status.Text="Assign each kill to a raid member above."; return; }
         _status.Text=_all.Disabled ? "No unclaimed loot in this zone." :
-            $"{_loot.Pending.Count+_loot.Free.Count} remaining   ·   Click, or drag to a slot, to collect   ·   /loot";
+            $"{piles.Count} {(piles.Count==1?"item":"items")} on {all.Count} {(all.Count==1?"corpse":"corpses")}   ·   Click, or drag to a slot, to collect";
     }
 
     private void Add(int height,object shown,Func<Control> build)
         =>_entries.Add(new(_entries.Count==0 ? 0 : _entries[^1].Y+_entries[^1].Height+Gap,height,shown,build));
 
-    private void AddCorpse(Remains corpse,bool free)
+    private static string Contents(Remains corpse)
+        =>string.Join(",  ",corpse.Drops.GroupBy(d=>d.Id).Select(g=>ItemDatabase.Get(g.Key)?.Name+(g.Sum(d=>d.Count) is >1 and var n ? $" ×{n}" : ""))
+            .Prepend(corpse.Copper>0 ? Currency.Format(corpse.Copper) : "").Where(t=>t.Length>0));
+
+    /// <summary>A raid leader hands out whole corpses, so these are still listed one by one.</summary>
+    private void AddAssignment(Remains corpse)
     {
-        var members=_loot.Assignable(corpse) ? _loot.Roster!.Raiders.ToArray() : null;
-        bool locked=_loot.NeedsLeader(corpse);
-        Add(58,(corpse,free,corpse.Copper,locked,members==null ? null : string.Join('\n',members.Select(m=>m.Name))),()=>CorpseRow(corpse,free,members));
-        foreach(var drop in corpse.Drops)
-            if(ItemDatabase.Get(drop.Id) is {} item) AddItem(item,corpse,drop,free);
+        var members=_loot.Roster!.Raiders.ToArray();
+        string contents=Contents(corpse);
+        Add(76,(corpse,contents,string.Join('|',members.Select(m=>m.Name))),()=>{
+            var row=new Control{CustomMinimumSize=new Vector2(0,76)};
+            Txt(row,corpse.Name,8,0,520,42,25,Gold,true);
+            Txt(row,contents,8,40,520,32,19,Muted);
+            var select=At(row,new OptionButton(),544,8,244,60);
+            Field(select,20);
+            select.AddItem("Assign loot…");
+            foreach(var member in members) select.AddItem(member.Name);
+            select.ItemSelected+=n=>{ if(n>0) _loot.Award(corpse,members[(int)n-1]); };
+            return row;
+        });
     }
 
-    private void AddItem(ItemDef item,Remains? corpse,InventoryItem? drop,bool free)
-        =>Add(72,(item.Id,corpse,free,drop,drop?.Count,_loot.Rules.GetValueOrDefault(item.Id),corpse!=null && _loot.NeedsLeader(corpse)),()=>ItemRow(item,corpse,drop));
+    /// <param name="pile">Null on the page of the rules.</param>
+    private void AddItem(ItemDef item,LootPile? pile)
+        =>Add(72,(item.Id,pile?.Count,pile?.Held,_loot.Rules.GetValueOrDefault(item.Id)),()=>ItemRow(item,pile?.Count,pile?.Held??0));
 
     /// <summary>Builds the rows that have come into view, and drops those that left it or have changed.</summary>
     private void ShowRows()
@@ -140,47 +172,45 @@ internal partial class LootWindow : CanvasLayer
         _built=kept;
     }
 
-    private Control CorpseRow(Remains corpse,bool free,CharacterState[]? members)
-    {
-        var header=new Control{CustomMinimumSize=new Vector2(0,58)};
-        bool assign=members!=null;
-        Txt(header,free?corpse.Name+"  ·  free for all":corpse.Name,8,0,assign?282:532,58,27,Gold,true);
-        if(assign)
-        {
-            var select=At(header,new OptionButton(),294,2,238,54);
-            Field(select,20);
-            select.AddItem("Assign loot…");
-            foreach(var member in members!) select.AddItem(member.Name);
-            select.ItemSelected+=n=>{ if(n>0) _loot.Award(corpse,members[(int)n-1]); };
-        }
-        if(corpse.Copper>0)
-            Btn(header,Currency.Format(corpse.Copper),544,2,244,54,()=>_loot.Take(corpse,null),size:22).Disabled=_loot.NeedsLeader(corpse);
-        return header;
-    }
-
-    private Control ItemRow(ItemDef item,Remains? corpse,InventoryItem? drop)
+    private Control ItemRow(ItemDef item,int? count,int held)
     {
         var row=new Control{CustomMinimumSize=new Vector2(0,72)};
-        string title=item.Name+(drop?.Count>1?$"  ×{drop.Count}":"");
-        var b=Btn(row,"",4,0,524,68,()=>{if(corpse!=null) _loot.Take(corpse,drop);});
+        bool loot=count!=null;
+        var b=Btn(row,"",4,0,524,68,()=>{ if(loot) Collect(item,count!.Value); });
         var (symbol,tone)=CharacterSheetUI.ItemSymbol(item);
         Icon(b,symbol,5,5,58,tone);
-        Txt(b,title,78,0,438,68,23,"d6cebf",bold:true);
-        b.TooltipText=$"{title}  ·  {item.ItemType}\nValue  {Currency.Format(item.ValueCopper)}"+
-            (LootLedger.AutoPrice(item) is >0 and var half ? $"\nAuto-sell pays  {Currency.Format((int)half)}" : item.IsNoDrop ? "\nNo Drop, cannot be sold" : "");
-        if(corpse==null) b.MouseDefaultCursorShape=Control.CursorShape.Arrow;
-        else if(_loot.NeedsLeader(corpse)) b.Disabled=true;
-        else ItemDrag.Source(b,()=>new(item.Id,(bag,slot,_)=>_loot.TakeTo(corpse,drop!,bag,slot)));
-        var options=At(row,new OptionButton(),544,0,244,68);
+        if(count>1) new StackBadge(At(b,new Control{MouseFilter=Control.MouseFilterEnum.Ignore},5,5,58,58),58).Count(count.Value);
+        Txt(b,item.Name,78,0,count==0?284:438,68,23,"d6cebf",bold:true);
+        if(count==0 && held>0) Txt(b,$"{held} to assign",370,0,138,68,19,Muted,align:Right);
+        HoverCard.Attach(b,()=>ItemCards.For(_loot.Owner,item,notes:Price(item)),()=>_sources.Visible ? _sources.GetGlobalRect() : null);
+        if(!loot)
+        {
+            b.MouseDefaultCursorShape=Control.CursorShape.Arrow;
+        }
+        else
+        {
+            row.SetMeta(PileMeta,item.Id);
+            if(count==0) b.Disabled=true;
+            else ItemDrag.Source(b,()=>new(item.Id,(bag,slot,most)=>_loot.TakeTo(item.Id,bag,slot,most)));
+        }
+        var options=At(row,new OptionButton{AllowReselect=true},544,0,244,68);
         Field(options,22);
         foreach(var label in new[]{"Manual","Auto-loot","Auto-sell","Auto-destroy"}) options.AddItem(label);
         options.SetItemDisabled(2,LootLedger.AutoPrice(item)<=0);
         options.Select((int)_loot.Rules.GetValueOrDefault(item.Id));
-        options.TooltipText="Applies to future drops only";
+        options.TooltipText="Applies at once to all of these in the loot window, and to future drops";
         options.ItemSelected+=n=>{
             _loot.SetRule(item.Id,(LootRule)n);
             Callable.From(RefreshList).CallDeferred();
         };
         return row;
     }
+
+    private void Collect(ItemDef item,int count)
+    {
+        if(count>1 && Input.IsKeyPressed(Key.Ctrl)) _prompt.Ask(item.Name,count,most=>_loot.Take(item.Id,most));
+        else _loot.Take(item.Id);
+    }
+
+    private static string? Price(ItemDef item)=>LootLedger.AutoPrice(item) is >0 and var half ? $"Auto-sell pays {Currency.Format((int)half)}" : null;
 }

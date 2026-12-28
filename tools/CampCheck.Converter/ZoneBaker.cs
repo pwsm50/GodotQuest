@@ -27,7 +27,8 @@ internal static class ZoneBaker
         if (cellSize < 8f) throw new ArgumentException("Cell size must be at least 8 meters.");
 
         var warnings = new List<string>();
-        GltfContent content = GltfReader.Read(zone.FileFull);
+        GltfContent content = GltfReader.Read(zone.FileFull, DoubledObjects.ReadList(zone.FileFull));
+        if (content.DoubledObjects > 0) log($"  left out {content.DoubledObjects:N0} objects that were placed twice");
         foreach (string w in content.Warnings) { warnings.Add(w); log("  glTF warning: " + w); }
         if (content.Primitives.Count == 0) throw new InvalidDataException($"Zone glTF has no triangle geometry: {zone.FileFull}");
 
@@ -289,6 +290,8 @@ internal static class ZoneBaker
         if (!string.IsNullOrWhiteSpace(zone.CollisionFull) && File.Exists(zone.CollisionFull))
         {
             collisionTris = ObjReader.Load(zone.CollisionFull, unitScale, out sourceCollisionTris);
+            collisionTris = DoubledObjects.TakeOut(collisionTris, content.Doubled, unitScale, out int removed);
+            if (removed > 0) log($"  and {removed:N0} of their triangles from the collision");
             fromObj = collisionTris.Length >= 9;
         }
         else

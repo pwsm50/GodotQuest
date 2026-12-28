@@ -42,8 +42,11 @@ internal static class PartyChecks
         loot.Roll=_=>new(45,[new(){Id="bone_chip"}]);
         loot.Kill(bot[0].Actor);
         var corpse=loot.Pending.Last();
-        loot.Take(corpse,null);
-        Check(corpse.Copper==45 && loot.NeedsLeader(corpse),"assignment lock");
+        loot.TakeAllCoins();
+        loot.Take("bone_chip");
+        loot.SetRule("bone_chip",LootRule.Destroy);
+        loot.SetRule("bone_chip",LootRule.Manual);
+        Check(corpse.Copper==45 && corpse.Drops.Count==1 && loot.NeedsLeader(corpse),"assignment lock");
         int count=a.Inventory.AllIds().Count();
         loot.Award(corpse,a);
         Check(!loot.Pending.Contains(corpse) && a.Inventory.AllIds().Count()>count,"award");
