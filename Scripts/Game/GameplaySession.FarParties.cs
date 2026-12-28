@@ -130,6 +130,7 @@ public partial class GameplaySession
                     break;
                 }
                 _farOffer = true;
+                if (Social.Ignores(from)) { AnswerFar(false); break; }
                 Invitation.Ask(from, raid, detail);
                 break;
             case Msg.Aid: ReceiveAid(r); break;

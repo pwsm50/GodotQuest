@@ -218,6 +218,11 @@ internal static class OnlineChecks
                 await Duels(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until, Wait, Picture);
                 return failures == 0;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "social")
+            {
+                await SocialChecks.Online(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until, Wait, Picture);
+                return failures == 0;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "guilds")
             {
                 await Guilds(app, friend, ServerSaves, Check, Until, Wait, Picture);

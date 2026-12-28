@@ -41,12 +41,14 @@ internal enum Msg : byte
     BotAsk = 170, BotGrant, BotCome, BotMoves, BotAct, BotClear,
     // The stalls of player traders in the Bazaar.
     StallOpen = 180, StallClose, StallAsk, StallGoods, StallBuy, StallBought, StallSold,
+    // Coin shared in a group, looks at equipment.
+    Split = 190, Inspect, Inspected,
 }
 
 internal static class Wire
 {
     /// <summary>Raise this whenever a message changes. Game and server have to agree on it.</summary>
-    internal const int Protocol = 27;
+    internal const int Protocol = 28;
     internal const int DefaultPort = 27960;
     internal const uint Magic = 0x43435145;
     /// <summary>The certificate carries this name, whatever the address of the server.</summary>

@@ -100,6 +100,7 @@ internal static class ControlChecks
         for (int i = 0; i < 30; i++) await tree.ToSignal(tree, SceneTree.SignalName.PhysicsFrame);
         await Send(Key.Up, false);
         Check(from.DistanceTo(body.GlobalPosition) > 1f, $"the arrow key walks ({from.DistanceTo(body.GlobalPosition):0.0} m)");
+        await SocialChecks.Alone(game, world, key => Tap(key), async key => { world.Player!.InputEnabled = true; await Send(key, true); for (int i = 0; i < 12; i++) await tree.ToSignal(tree, SceneTree.SignalName.PhysicsFrame); await Send(key, false); }, Check, picture);
         KeyBindings.Reset();
 
         // First person

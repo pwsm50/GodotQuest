@@ -73,7 +73,6 @@ Do not "fix" these.
 | --- | --- | --- | --- | --- |
 | **Resurrection sickness.** See [experience and death](reference/experience-and-death.md). | missing | S | Classic | None |
 | **Camping out.** `/camp` is instant. EverQuest made you sit for 30 seconds. | stand-in | S | Classic | None |
-| **Autorun and `/follow`.** | missing | S | Classic | None |
 
 ## 4. Creatures and zones
 
@@ -115,7 +114,7 @@ Do not "fix" these.
 | --- | --- | --- | --- | --- |
 | **Button sounds.** | missing | M | Classic | None |
 | **Night vision and lamps.** All races see alike in the dark, and lamps without a flame give no light. Torches and fires do. | partial | M | Classic | None |
-| **Everyday commands.** `/pet`, `/follow`, `/split`, `/inspect`, `/played`, `/surname`, `/yell` and social emotes such as `/wave`. | missing | M | Classic | Pets for `/pet` |
+| **Everyday commands.** `/split`, `/inspect` and social emotes work, see [social](reference/social.md). `/played`, `/surname` and `/yell` are missing. | partial | S | Classic | Pets for `/pet` |
 | **18 skill icons.** See [TODO.md](../TODO.md). | partial | S | Classic | Paul picks icons |
 
 ## 8. Online play
@@ -128,7 +127,7 @@ Done: the headless server, accounts, the server list, shared creatures, doors, c
 | --- | --- | --- | --- |
 | **A first evening on two computers.** The setup file and the hosting script were tried on one PC. Joining from another computer, the router, the firewall rule and starting with Windows were not. | in progress | S | Paul's laptop |
 | **More than one raid at a time.** | missing | S | None |
-| **Friends, ignore, away, looking for group and zone chat.** | missing | S | None |
+| **Away, looking for group and zone chat.** Friends and ignoring work. | partial | S | None |
 | **Player killing** through the Priest of Discord. Duels work. | missing | M | None |
 | **Languages.** Everyone understands everything. | missing | S | None |
 | **Server list with status**, reconnecting after a drop, ban. | missing | S | None |
@@ -162,7 +161,7 @@ Being built now: pets and charm, pathfinding and sailing ships. What nobody has 
 2. **Skills and spells to learn.** Skills that start low and rise, training with guild masters, specialization, scribing scrolls, reagents.
 3. **Items with rules.** Items on hotbars, merchants that keep goods, books.
 4. **Living creatures.** Healing after a fight, bard songs, gating and invisibility, riding lifts, scripted battles with everyone taking part.
-5. **Everyday comfort.** Commands, social emotes, friends and ignore, autorun and follow, button sounds, server status and reconnecting.
+5. **Everyday comfort.** The remaining commands, button sounds, server status and reconnecting.
 6. **The rest.** Night vision, player killing, languages, several raids, resurrection sickness and the small rows above.
 
 **Rule for all steps:** follow the rules for new code in [online-play.md](online-play.md), so that a server can run it without a screen.

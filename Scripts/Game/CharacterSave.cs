@@ -122,6 +122,9 @@ public sealed class CharacterSave
     internal const int NoRentSeconds = 30 * 60;
     /// <summary>Alternate advancement. Missing in older saves.</summary>
     public AlternateSave? Alternate { get; set; }
+    /// <summary>Names of other players. Missing in older saves.</summary>
+    public string[]? Friends { get; set; }
+    public string[]? Ignored { get; set; }
     /// <summary>A pet that was sent away for a while. Missing in older saves.</summary>
     public PetState? Suspended { get; set; }
 
@@ -157,6 +160,7 @@ public sealed class CharacterSave
         CooldownsAt = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
         Alternate = c.Alternate.Snapshot();
         Suspended = game.Combat.SuspendedPet;
+        (Friends, Ignored) = (game.Social.Friends.ToArray(), game.Social.Ignored.ToArray());
         Pack = c.Inventory;
         Bag = Pack.AllIds().ToArray();
         Bank = c.Vault.Stamped();
@@ -198,6 +202,7 @@ public sealed class CharacterSave
         (g.OtherHotbars,g.OtherMelody) = (OtherHotbars ?? [],OtherMelody ?? []);
         g.Factions.Restore(Factions);
         g.RestoreQuests(QuestRecord);
+        g.Social.Restore(Friends, Ignored);
         g.Combat.AddCoins(Copper);
         g.Combat.AddCoins(g.Character.Inventory.ReturnOffer());
         g.Combat.AddCoins(g.Character.Inventory.ReturnPledge());

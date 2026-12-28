@@ -1,5 +1,14 @@
 # EverQuest changelog
 
+## Unreleased — Following, sharing, emotes and friends
+
+- Num Lock runs on by itself. `/follow` follows another player or a test player.
+- `/split` shares coin with your group. `/inspect` shows what somebody wears.
+- About 85 emotes such as `/wave` and `/bow`, with a gesture where EverQuest had one.
+- O opens a list of friends with where they are, and of players you ignore. Both are saved with the character.
+- Server and players have to update together.
+- See [social](docs/reference/social.md).
+
 ## Unreleased — Player traders in the Bazaar
 
 - On a server, players sell from trader's satchels in the Bazaar: `/trader` sets the prices and opens the stall, `/bazaar` searches what everyone sells.
