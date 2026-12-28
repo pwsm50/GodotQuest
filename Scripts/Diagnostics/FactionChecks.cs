@@ -121,6 +121,7 @@ internal static class FactionChecks
                     Check(hating.Count * 4 < folk.Count, $"{race} {cls} of {deity} cannot live in {zone}");
                 }
             }
+        GuardChecks.Rules(Check);
         return Report("rules", errors) == 0;
     }
 
@@ -131,7 +132,7 @@ internal static class FactionChecks
         var player = world.Player!;
         SpawnedNpc[] Folk() => game.Content.Npcs.Where(n => n.IsAlive && n.Def.Kind != NpcKind.Mob && n.Def.FactionGroup > 0).ToArray();
         var folk = Folk();
-        var guard = folk.Where(n => n.Def.Kind == NpcKind.Guard && !n.Def.IsAttackable).OrderByDescending(n => FactionTable.Hits(n.Def.FactionGroup).Count).FirstOrDefault();
+        var guard = folk.Where(n => n.Def.IsPeacefulGuard).OrderByDescending(n => FactionTable.Hits(n.Def.FactionGroup).Count).FirstOrDefault();
         var merchant = folk.FirstOrDefault(n => n.Def.IsMerchant && MerchantStock.For(world.ZoneCode, n.Def).Count > 0 && game.Factions.Con(n) < FactionCon.Dubious);
         GD.Print($"FACTION {world.ZoneCode}: {folk.Length} townspeople, {folk.Count(n => n.Def.AttacksOnSight)} hostile, "
             + string.Join(", ", folk.GroupBy(n => game.Factions.Con(n)).OrderBy(g => g.Key).Select(g => $"{g.Count()} {g.Key}")));
@@ -209,7 +210,7 @@ internal static class FactionChecks
         game.Character.SetLevel(Math.Clamp(guard.Def.Level, 1, 50));
         player.TeleportTo(Beside(guard));
         Tick(2);
-        Check(guard.Def.IsAttackable && guard.Def.AttacksOnSight && Fighting(guard), "a guard ignored someone it hates");
+        Check(!guard.Def.IsPeacefulGuard && guard.Def.AttacksOnSight && Fighting(guard), "a guard ignored someone it hates");
         Check(!merchant.Def.IsAttackable, "a merchant started a fight");
         // A whole city may have joined in. Wait out the walk back to the guild hall.
         Breathe();
@@ -218,22 +219,33 @@ internal static class FactionChecks
         game.Factions.Add(law, -lost);
         if (trade != law) game.Factions.Add(trade, -lostTrade);
         Tick(.4f);
-        Check(!guard.Def.IsAttackable && game.Combat.Mobs.All(m => m.DefId != guard.Id), "a guard held a grudge after the standing was mended");
+        Check(guard.Def.IsPeacefulGuard && !guard.Def.AttacksOnSight, "a guard held a grudge after the standing was mended");
 
-        // Turning on a peaceful guard takes two tries, and its death moves the factions of its group.
-        player.TeleportTo(Beside(guard));
-        game.SelectTarget(guard);
-        game.ToggleAutoAttack();
-        Check(!guard.Def.IsAttackable && !game.Combat.IsAutoAttacking, "one press was enough to attack a friend");
-        game.ToggleAutoAttack();
-        Check(guard.Def.IsAttackable && game.Combat.IsAutoAttacking && game.Combat.Target?.DefId == guard.Id, $"the second press did not start the fight: {heard}");
+        // Turning on a peaceful townsperson takes two tries.
+        Breathe();
+        if (Folk().FirstOrDefault(n => !n.Def.IsAttackable && !n.Def.IsMerchant && !n.Def.IsGuildMaster) is { } friendly)
+        {
+            player.TeleportTo(Beside(friendly));
+            game.SelectTarget(friendly);
+            game.ToggleAutoAttack();
+            Check(!friendly.Def.IsAttackable && !game.Combat.IsAutoAttacking, "one press was enough to attack a friend");
+            game.ToggleAutoAttack();
+            Check(friendly.Def.IsAttackable && game.Combat.IsAutoAttacking && game.Combat.Target?.DefId == friendly.Id, $"the second press did not start the fight with {friendly.Name}: {heard}, alive {game.Character.IsAlive}, dead {player.IsDead}, attackable {friendly.Def.IsAttackable}, attacking {game.Combat.IsAutoAttacking}, target {game.Combat.Target?.Name}, {friendly.CurrentHp}");
+            game.Combat.StopAutoAttack();
+            Breathe();
+        }
+
+        // A guard takes one, and its death moves the factions of its group.
+        GuardChecks.Fight(game, world, guard, Check, Tick, Breathe);
         var before = game.Factions.Snapshot();
         var victim = game.Combat.Mobs.First(m => m.DefId == guard.Id);
         game.Combat.StopAutoAttack();
         var hits = FactionTable.Hits(guard.Def.FactionGroup);
+        game.Character.SetLevel(Math.Clamp(guard.Def.Level, 1, 50));
         long xp = game.Character.Experience;
         game.Combat.DebugKill(victim);
         Check(!guard.IsAlive && hits.Count > 0 && hits.All(h => game.Factions.Earned(h.Key) == before.GetValueOrDefault(h.Key) + h.Value), $"a guard's death moved the wrong factions ({hits.Count} expected)");
+        Check(guard.KillCredited && guard.LootSeed != 0 && game.Character.Experience > xp, $"a guard gave no experience: {xp}, then {game.Character.Experience}");
 
         // It comes back at peace.
         guard.RespawnTimer = .01f;
@@ -242,7 +254,7 @@ internal static class FactionChecks
         Check(!guard.IsAlive || guard.Def.Provoked == false, "a new guard remembers the last one's fight");
 
         // Hurting one brings friends.
-        var pairs = Folk().Where(a => a.Def.Kind == NpcKind.Guard && !a.Def.IsAttackable)
+        var pairs = Folk().Where(a => a.Def.IsPeacefulGuard)
             .SelectMany(a => Folk().Where(b => b != a && !b.Def.IsMerchant && FactionTable.Helps(b.Def.FactionGroup, a.Def.FactionGroup)
                 && a.WorldPosition is var p && b.WorldPosition is var q && new Vector3(p.X - q.X, 0, p.Z - q.Z).Length() < 8 && Math.Abs(p.Y - q.Y) < 2
                 && game.HasLineOfSight(b, new Vector3(p.X, p.Y, p.Z))).Select(b => (a, b))).Take(1).ToList();

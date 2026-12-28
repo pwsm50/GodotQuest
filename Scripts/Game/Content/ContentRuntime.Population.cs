@@ -73,7 +73,7 @@ public sealed partial class ContentRuntime
         // The look a saved spawn had is needed before its model is built. The rest is restored later.
         if (saved != null && point.Zone.Types.TryGetValue(saved.OccupantType, out var type) && point.Group.Entries.Any(e => e.Type == saved.OccupantType))
         {
-            npc.Def = def.As(type, saved.Level > 0 ? saved.Level : type.Level);
+            npc.Def = def.As(type, GuardBook.Restore(type.Id, saved.Level > 0 ? saved.Level : type.Level));
             Weigh(npc);
             npc.RespawnTimer = saved.Respawn;
             if (!saved.Dead) Stand(npc);
@@ -182,6 +182,7 @@ public sealed partial class ContentRuntime
             // Only the last of a set starts its timer.
             dead.RespawnTimer = own.Cycle > 0 && !PointsOf(own).Any(n => n != dead && (n.IsAlive || n.RespawnTimer >= 0f)) ? own.Cycle : Idle;
         }
+        else if (point != null && GuardBook.Find(dead.Def.OccupantType)?.RespawnSeconds is > 0 and var soon) dead.RespawnTimer = soon;
         else if (point != null && dead.Def.Creature is { RespawnSeconds: > 0 and var timer }) dead.RespawnTimer = timer;
         foreach (var e in _population!.Events)
         {
@@ -311,7 +312,7 @@ public sealed partial class ContentRuntime
         bool fought = npc.Def.IsAttackable;
         // Boss rules rewrite a boss's numbers, so they have to be applied again every time.
         bool boss = npc.Def.IsRaidBoss || type.Raid;
-        npc.Def = npc.Def.As(type, _rolls.Next(type.Level, Math.Max(type.Level, type.MaxLevel) + 1));
+        npc.Def = npc.Def.As(type, GuardBook.Find(type.Id)?.Now?.Roll(_rolls) ?? _rolls.Next(type.Level, Math.Max(type.Level, type.MaxLevel) + 1));
         Weigh(npc);
         npc.Def.Hostile |= attacks;
         Stand(npc);

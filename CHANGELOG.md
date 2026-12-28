@@ -9,6 +9,13 @@
 - The character sheet shows weight, food and drink. See [falls, breath, weight and food](docs/reference/survival.md).
 - Game and server have to be updated together.
 
+## Unreleased — City guards can be fought
+
+- Guards of every city can be attacked with one press or any spell, and give experience, loot and faction changes. Their friends help them.
+- While only the classic game is open, guards at the gates have their strength of early 2000. From Kunark on they are level 50 with about 32,000 hit points, as after the patch of May 2000.
+- 571 more people are now guards, such as the bashers of Grobb, the bouncers of Oggok, the troopers of Cabilis and the clockworks of Ak'Anon.
+- See [guards](docs/reference/guards.md).
+
 ## Unreleased — Guilds, and what others wear
 
 - Players on a server can found a guild with `/guildcreate`, invite others, make officers, and set a message of the day. The guild shows under the name and in `/who`, and `/gu` reaches it in every zone.

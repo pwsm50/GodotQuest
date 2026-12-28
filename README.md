@@ -16,7 +16,7 @@ See [time, weather and zone moods](docs/reference/sky-and-weather.md) for the cl
 
 See [experience and death](docs/reference/experience-and-death.md) for how fast you level, what a death costs and how to get your things back.
 
-See [factions](docs/reference/factions.md) for how guards, merchants and creatures judge you.
+See [factions](docs/reference/factions.md) for how guards, merchants and creatures judge you, and [guards](docs/reference/guards.md) for fighting the city guards.
 
 See [zone populations](docs/reference/zone-populations.md) for the spawns, timers and routes of the launch zones.
 

@@ -3,6 +3,7 @@ using CampCheck.Game.Characters;
 using CampCheck.Game.Combat;
 using CampCheck.Game.Content;
 using CampCheck.Game.Items;
+using CampCheck.Player;
 using CampCheck.World;
 using Godot;
 
@@ -65,6 +66,71 @@ internal static class SurvivalChecks
         game.UnderWaterForTest = false;
         await BankByHand(game, Check, capture);
         GD.Print("SURVIVAL passed");
+    }
+
+    /// <summary>Every banker of a real zone, a dive in its water and a fall. CAMP_CHECK_SURVIVAL_ONLY=a zone.</summary>
+    internal static async Task<bool> RunZone(GameplaySession game, WorldSession world, Func<string, Task> capture)
+    {
+        bool passed = true;
+        void Check(bool ok, string message) { GD.Print($"SURVIVAL {(ok ? "ok  " : "FAIL")} {world.ZoneCode}: {message}"); passed &= ok; }
+        async Task Wait(double seconds) => await game.ToSignal(game.GetTree().CreateTimer(seconds), SceneTreeTimer.SignalName.Timeout);
+        var (player, c) = (world.Player!, game.Character);
+        c.SetLevel(30);
+        c.RestoreAll();
+        var start = player.GlobalPosition;
+        player.SetTestInput(Vector2.Zero);
+        await Wait(1);
+
+        player.Launch(Vector3.Up * MathF.Sqrt(2f * PlayerController.Gravity * 12f));
+        await Wait(3);
+        Check(player.IsGrounded, $"thrown 12 m up at the start, landed with {c.MaxHp - c.Hp} damage");
+        c.RestoreAll();
+
+        foreach (SpawnedNpc banker in game.Content.Npcs.Where(n => n.Def.IsBanker))
+        {
+            float floor = world.ClosestFloor(banker.WorldX, banker.WorldZ, banker.WorldY, 3f, float.NaN);
+            player.TeleportTo(new Vector3(banker.WorldX + MathF.Sin(banker.Yaw) * 1.5f, banker.WorldY + .3f, banker.WorldZ + MathF.Cos(banker.Yaw) * 1.5f));
+            await Wait(.7);
+            game.SelectTarget(banker);
+            game.TryTalkForTest();
+            await Wait(.1);
+            if (game.Dialog.IsShowing) game.Dialog.CloseDialog();
+            if (!game.Bank.Visible) game.OpenBank(banker);
+            await Wait(.2);
+            Check(banker.IsAlive && MathF.Abs(banker.WorldY - floor) < .6f && game.Bank.Visible,
+                $"{banker.Name} at {banker.WorldX:0}, {banker.WorldY:0}, {banker.WorldZ:0} opens the bank, feet {banker.WorldY - floor:0.0} m from the floor");
+            await capture($"bank-{world.ZoneCode}-{banker.Def.NpcTypeId}");
+            game.CloseBank();
+            game.Sheet.Close();
+        }
+
+        if (world.Water != null)
+        {
+            var (bed, surface) = CombatFeelChecks.DeepWater(world);
+            GD.Print($"SURVIVAL {world.ZoneCode}: water {surface - bed.Y:0.0} m deep at {bed.X:0}, {bed.Z:0}");
+            if (surface - bed.Y > 3.5f)
+            {
+                player.TeleportTo(bed + Vector3.Up * .2f);
+                await Wait(4);
+                Check(player.IsUnderWater && game.Combat.Breath is > .8f and < .99f, $"the breath runs under water ({game.Combat.Breath:P0})");
+                await capture($"breath-{world.ZoneCode}");
+                player.SetTestInput(Vector2.Zero, jumpHeld: true);
+                for (int i = 0; i < 100 && player.IsUnderWater; i++) await Wait(.1);
+                await Wait(1);
+                Check(!player.IsUnderWater && game.Combat.Breath == 1f, "and is back at the surface");
+                player.SetTestInput(new Vector2(0, 1));
+                await Wait(3);
+                Check(!player.IsSwimming || !player.IsUnderWater, "swimming along the surface needs no air");
+                player.SetTestInput(Vector2.Zero);
+                player.TeleportTo(bed + Vector3.Up * MathF.Min(surface - bed.Y + 20f, 40f));
+                int hp = c.Hp;
+                await Wait(3);
+                Check(c.Hp >= hp, "a fall into it does not hurt");
+            }
+        }
+        player.TeleportTo(start);
+        GD.Print($"SURVIVAL {world.ZoneCode} {(passed ? "passed" : "failed")}");
+        return passed;
     }
 
     private static void BankRules(Action<bool, string> check)

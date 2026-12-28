@@ -509,7 +509,13 @@ public partial class GameplaySession : Node
     }
 
     /// <summary>The host has opened or closed an expansion. Spells and the level cap follow at once, boats and doors in the next zone.</summary>
-    private void OnExpansionsChanged() => OnLevelChanged(Character.Level);
+    private void OnExpansionsChanged()
+    {
+        bool IsFighting(SpawnedNpc npc) => npc.Busy || _combatMobs.TryGetValue(npc.Id, out var mob) && (mob.Aggroed || mob.IsCharmed);
+        foreach (var guard in Content.RenewGuards(IsFighting))
+            if (_combatMobs.TryGetValue(guard.Id, out var mob)) mob.Hp = guard.CurrentHp;
+        OnLevelChanged(Character.Level);
+    }
 
     private void OnDebugLevelChanged(int level)
     {
@@ -653,7 +659,7 @@ public partial class GameplaySession : Node
             candidates.Add(new TargetCandidate
             {
                 Id = id, Name = npc.Name, X = npc.WorldX, Y = npc.WorldY, Z = npc.WorldZ,
-                IsAlive = true, IsAttackable = npc.Def.IsAttackable, IsNpc = !npc.Def.IsAttackable, InCombat = inCombat,
+                IsAlive = true, IsAttackable = npc.Def.IsAttackable, IsNpc = !npc.Def.IsAttackable || npc.Def.IsPeacefulGuard && !inCombat, InCombat = inCombat,
             });
         }
         int currentId = -1;

@@ -127,6 +127,7 @@ public sealed class NpcDef
         result.DamageMin = Math.Max(1, type.DamageMin);
         result.DamageMax = Math.Max(1, (int)(type.DamageMax * growth));
         result.AttackDelaySeconds = type.AttackDelay;
+        if (GuardBook.Find(type.Id)?.At(level) is { } guard) result.Fit(guard);
         result.AggroRangeMeters = type.AggroMeters;
         result.IsRaidBoss = type.Raid;
         result.Hostile = false;
@@ -138,6 +139,26 @@ public sealed class NpcDef
         result.DialogId = CreatureTalk.Greeting(type.Id);
         result.IsAttackable = type.Kind == NpcKind.Mob;
         result.KillCreditId = Point?.Zone.Credits.GetValueOrDefault(type.Id);
+        return result;
+    }
+
+    /// <summary>Takes a guard's numbers at the level it has.</summary>
+    private void Fit(GuardVersion guard)
+    {
+        float growth = (float)Level / guard.Level;
+        MaxHp = Math.Max(1, (int)(guard.Hp * growth));
+        DamageMin = Math.Max(1, guard.DamageMin);
+        DamageMax = Math.Max(1, (int)(guard.DamageMax * growth));
+        AttackDelaySeconds = guard.AttackDelay;
+    }
+
+    /// <summary>A guard of Greater Faydark at a level it can have today, or at the one the server says.</summary>
+    private NpcDef AsGuard(Random rng, int? level)
+    {
+        if (Point != null || GuardBook.Find(NpcTypeId) is not { } book || (level is { } known ? book.At(known) : book.Now) is not { } guard) return this;
+        var result = Copy();
+        result.Level = level ?? guard.Roll(rng);
+        result.Fit(guard);
         return result;
     }
 
@@ -162,9 +183,9 @@ public sealed class NpcDef
     internal int NpcTypeId => OccupantType != 0 ? OccupantType : SourceType ?? 0;
 
     // Copy only scalar occupant fields. Placement, services and route belong to the point.
-    internal NpcDef SelectOccupant(Random rng, int? savedType, bool epic)
+    internal NpcDef SelectOccupant(Random rng, int? savedType, bool epic, int? level = null)
     {
-        if (Choices == null) return this;
+        if (Choices == null) return AsGuard(rng, level);
         SpawnChoice? pick = null;
         if (savedType.HasValue)
         {
@@ -194,7 +215,7 @@ public sealed class NpcDef
         result.AttackDelaySeconds = pick.Delay * .1f;
         result.KillCreditId = pick.Credit;
         if (Choices.Any(c=>c.VariantRoute!=null)) result.RoamPathId=pick.VariantRoute;
-        return result;
+        return result.AsGuard(rng, level);
     }
     public string Id { get; set; } = "";
     public string Name { get; set; } = "";
@@ -207,12 +228,14 @@ public sealed class NpcDef
     /// <summary>EQ model/race code used for looking up a local model, e.g. hum, elf, gfm, orc, wolf.</summary>
     public string ModelCode { get; set; } = "hum";
     public float HeightFeet { get; set; } = 5.0f;
-    /// <summary>Townspeople can only be fought while they hate the player or have been attacked.</summary>
+    /// <summary>Guards can always be fought, other townspeople only while they hate the player or have been attacked.</summary>
     public bool IsAttackable
     {
-        get => _attackable || Provoked || Kind != NpcKind.Mob && (Hostile == true || Wary);
+        get => _attackable || Provoked || Kind == NpcKind.Guard && FactionGroup != 0 || Kind != NpcKind.Mob && (Hostile == true || Wary);
         set => _attackable = value;
     }
+    /// <summary>A guard who has nothing against the player and whom nobody has attacked.</summary>
+    internal bool IsPeacefulGuard => Kind == NpcKind.Guard && !_attackable && !Provoked && Hostile != true && !Wary;
     public float AggroRangeMeters { get; set; }
     /// <summary>Raid bosses are the only mobs that give up a chase. They go home and heal.</summary>
     public bool IsRaidBoss { get; set; }

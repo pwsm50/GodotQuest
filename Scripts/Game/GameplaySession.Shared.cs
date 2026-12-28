@@ -202,7 +202,7 @@ public partial class GameplaySession : IFarFights
         }
         bool returns = !npc.IsAlive;
         // A pet is what it was made as. Everything else follows from its type.
-        if (state.Pet == "" && (returns || npc.Def.OccupantType != state.Type || npc.Def.Point != null && npc.Def.Level != state.Level)
+        if (state.Pet == "" && (returns || npc.Def.OccupantType != state.Type || npc.Def.Level != state.Level && (npc.Def.Point != null || npc.Def.Kind == NpcKind.Guard))
             && !Content.Impose(npc, state.Type, state.Level))
         {
             if (npc.IsAlive) Content.Vanish(npc);
@@ -243,7 +243,7 @@ public partial class GameplaySession : IFarFights
     {
         npc.CurrentHp = v.Hp;
         // Whoever fights somebody else may still look peaceful from here.
-        if (v.Holder != 0 && !npc.Def.IsAttackable) Provoke(npc);
+        if (v.Holder != 0) Provoke(npc);
         if (!_combatMobs.TryGetValue(npc.Id, out var mob)) return;
         mob.IsRemote = true;
         (mob.Hp, mob.MaxHp) = (Math.Max(1, v.Hp), Math.Max(1, v.MaxHp));

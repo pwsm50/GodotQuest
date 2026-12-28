@@ -130,7 +130,7 @@ public sealed partial class ContentRuntime
     private void Shelter(SpawnedNpc npc)
     {
         npc.Haunt = null;
-        if (_probe == null || !npc.Def.IsAttackable || npc.Def.Creature != null || npc.Route is not { Points.Count: > 0 } route) return;
+        if (_probe == null || !npc.Def.IsAttackable || npc.Def.Kind != NpcKind.Mob || npc.Def.Creature != null || npc.Route is not { Points.Count: > 0 } route) return;
         if (!float.IsNaN(_probe.Steep(npc.WorldX, npc.WorldZ, npc.WorldY, 1.5f)) && Enumerable.Range(0, route.Points.Count).All(i => HasGround(npc, route, i, (i + 1) % route.Points.Count))) return;
         const float range = 6f;
         foreach (var near in _zone.Npcs.Where(n => n is { Point.InWater: false, GroundHintY: not null })

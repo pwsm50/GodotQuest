@@ -477,7 +477,8 @@ public partial class GameplaySession
         {
             float reach=a.Spell?.AreaMeters??CombatEngine.PbaERadiusMeters;
             var near=band.Foes.Where(m=>(Blast(a) ? m.DistanceTo(foe.X,foe.Y,foe.Z) : Away(b,m))<=reach).ToList();
-            return near.Count>=3 && !near.Any(m=>m.IsMezzed);
+            return near.Count>=3 && !near.Any(m=>m.IsMezzed)
+                && !_combatMobs.Values.Any(m=>m.IsAlive && !m.Aggroed && (Blast(a) ? m.DistanceTo(foe.X,foe.Y,foe.Z) : Away(b,m))<=reach && Content.FindNpc(m.DefId)?.Def.IsPeacefulGuard==true);
         }
         int level=b.State.Level;
         AbilityDef? pick=
