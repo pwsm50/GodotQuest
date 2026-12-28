@@ -3,22 +3,43 @@ using static CampCheck.UI.Folio;
 
 namespace CampCheck.UI;
 
-/// <summary>Asks before something that cannot be taken back. Escape or a click elsewhere means no.</summary>
+/// <summary>What the game asks about before it does it. The player can turn each one off by itself. The names are in the settings file.</summary>
+internal enum Question { DropItem, DeleteItem, DeleteMacro, LeaveBySpell, LeaveGuild, RemoveMember, HandOverGuild, RemoveRank, CancelEvent, EndGuild }
+
+/// <summary>
+/// The one window that asks "are you sure". Every question has a box "Never ask again", and Options, Gameplay lists them all to turn
+/// them on again. Wishes of other players, such as invitations, are no questions of this kind. docs/reference/questions.md
+/// </summary>
 internal partial class ConfirmPrompt : CanvasLayer
 {
-    private const int Wide = 560, High = 214;
+    /// <summary>What the options call each question. All of them are listed there in this order.</summary>
+    internal static readonly (Question Kind, string Option)[] All =
+    [
+        (Question.DropItem, "Ask before dropping items"), (Question.DeleteItem, "Ask before deleting items"), (Question.DeleteMacro, "Ask before deleting macros"),
+        (Question.LeaveBySpell, "Ask before your own spell takes you away"), (Question.LeaveGuild, "Ask before leaving the guild"), (Question.RemoveMember, "Ask before removing a guild member"),
+        (Question.HandOverGuild, "Ask before making somebody else guild leader"), (Question.RemoveRank, "Ask before removing a guild rank"), (Question.CancelEvent, "Ask before canceling a guild event"),
+        (Question.EndGuild, "Ask before ending the guild"),
+    ];
+
+    private const int Wide = 560, High = 252;
+    private readonly GameSettings _settings;
     private readonly Control _root;
     private readonly Label _title, _detail;
     private readonly Button _yes, _no;
+    private readonly CheckBox _never;
+    private Question _kind;
     private Action? _done, _refused;
+    private Func<bool>? _still;
 
     internal string TitleForTest => _title.Text;
     internal string DetailForTest => _detail.Text;
     internal Button YesForTest => _yes;
     internal Button NoForTest => _no;
+    internal CheckBox NeverForTest => _never;
 
-    internal ConfirmPrompt()
+    internal ConfirmPrompt(GameSettings settings)
     {
+        _settings = settings;
         Layer = 49;
         _root = Root(this, "ConfirmRoot");
         _root.MouseFilter = Control.MouseFilterEnum.Stop;
@@ -27,26 +48,48 @@ internal partial class ConfirmPrompt : CanvasLayer
         box.MouseFilter = Control.MouseFilterEnum.Stop;
         _title = Txt(box, "", 20, 14, Wide - 40, 42, 23, Gold, true, Center);
         _detail = Txt(box, "", 20, 58, Wide - 40, 74, 18, Muted, align: Center, wrap: true);
-        _yes = Btn(box, "", 20, 144, 250, 52, () => Close(true), true, 21);
-        _no = Btn(box, "Keep it", 290, 144, 250, 52, () => Close(false), size: 21);
+        _never = At(box, new CheckBox { Text = "Never ask again", FocusMode = Control.FocusModeEnum.None }, 0, 0, 0, 0);
+        _never.AddThemeFontOverride("font", Typeface(false, false, 0));
+        _never.AddThemeFontSizeOverride("font_size", 18);
+        _never.Size = _never.GetCombinedMinimumSize();
+        _never.Position = new Vector2((Wide - _never.Size.X) / 2, 158 - _never.Size.Y / 2);
+        _yes = Btn(box, "", 20, 182, 250, 52, () => Close(true), true, 21);
+        _no = Btn(box, "", 290, 182, 250, 52, () => Close(false), size: 21);
         void Arrange() => box.Position = ((_root.Size - box.Size) * new Vector2(.5f, .4f)).Max(Vector2.Zero);
         _root.Resized += Arrange;
         Arrange();
         Hide();
     }
 
-    internal void Ask(string title, string detail, string yes, Action done, Action refused)
+    /// <summary>Asks, or does it at once when the player has turned this question off.</summary>
+    /// <param name="still">The question goes away by itself, as a no, once this is false.</param>
+    internal void Ask(Question kind, string title, string detail, string yes, string no, Action done, Action? refused = null, Func<bool>? still = null)
     {
-        (_title.Text, _detail.Text, _yes.Text, _done, _refused) = (title, detail, yes, done, refused);
+        // Only one at a time.
+        if (Visible) Close(false);
+        if (!_settings.Asks(kind)) { done(); return; }
+        (_kind, _title.Text, _detail.Text, _yes.Text, _no.Text, _done, _refused, _still) = (kind, title, detail, yes, no, done, refused, still);
+        _never.ButtonPressed = false;
         Show();
     }
 
     private void Close(bool yes)
     {
+        // A no with the box checked must not turn into a yes the next time.
+        if (yes && _never.ButtonPressed)
+        {
+            _settings.SetAsks(_kind, false);
+            _settings.Save();
+        }
         var then = yes ? _done : _refused;
-        _done = _refused = null;
+        (_done, _refused, _still) = (null, null, null);
         Hide();
         then?.Invoke();
+    }
+
+    public override void _Process(double delta)
+    {
+        if (Visible && _still?.Invoke() == false) Close(false);
     }
 
     public override void _Input(InputEvent input)

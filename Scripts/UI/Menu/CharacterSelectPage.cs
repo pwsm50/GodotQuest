@@ -13,11 +13,11 @@ namespace CampCheck.UI;
 /// </summary>
 internal sealed partial class CharacterSelectPage : ScenePage
 {
-    private const int RowHeight = 124, RowWidth = 690;
+    private const int RowHeight = 124, RowWidth = 690, ShadeWidth = 1400;
     private readonly IReadOnlyList<CharacterSave> _saves;
     private readonly List<(Button Row, Control Mark, Label Name)> _rows = new();
     private readonly Control _left = new(), _right = new(), _bottom = new();
-    private readonly Label _name, _details, _zone, _status, _hint;
+    private readonly Label _name, _details, _zone, _status;
     private readonly ScrollContainer _scroll;
     private readonly Button _enter;
     private Tween? _tween;
@@ -31,7 +31,7 @@ internal sealed partial class CharacterSelectPage : ScenePage
         Name = "CharacterSelect";
         _saves = saves;
         MouseFilter = MouseFilterEnum.Stop;
-        Shade(this, Side.Left, .88f, 1250);
+        var shade = ListShade(this);
         Shade(this, Side.Bottom, .80f, 560);
         foreach (var part in new[] { _left, _right, _bottom })
         {
@@ -56,9 +56,9 @@ internal sealed partial class CharacterSelectPage : ScenePage
             var mark = Glow(row, RowWidth, RowHeight);
             var draft = save.Draft;
             var name = Txt(row, draft.Name, 32, 14, 440, 56, 38, White, true);
-            Txt(row, $"Level {save.Level}", 470, 18, 190, 50, 25, "d9bd82", align: Right);
-            Txt(row, $"{ClassicCharacterData.GetRace(draft.Race).Name} {ClassicCharacterData.GetClass(draft.Class).Name}", 32, 70, 330, 38, 23, "bdb4a4");
-            Txt(row, ZoneName(save), 362, 70, 298, 38, 21, "968d7e", align: Right);
+            Outline(Txt(row, $"Level {save.Level}", 470, 18, 190, 50, 25, "e8cf97", align: Right));
+            Outline(Txt(row, $"{ClassicCharacterData.GetRace(draft.Race).Name} {ClassicCharacterData.GetClass(draft.Class).Name}", 32, 70, 330, 38, 23, "d6cdbc"));
+            Outline(Txt(row, ZoneName(save), 362, 70, 298, 38, 22, "d6cdbc", align: Right));
             _rows.Add((row, mark, name));
         }
         Txt(Row(list, create), "+   Create a new character", 32, 0, 600, 84, 27, "c3bbab").GetParent<Button>().CustomMinimumSize = new(0, 84);
@@ -74,9 +74,7 @@ internal sealed partial class CharacterSelectPage : ScenePage
 
         _enter = Main(_bottom, "Enter World", -250, -214, 500, 100, Enter);
         _enter.Name = "EnterWorld";
-        _hint = Txt(_bottom, "Drag to look around   ·   Scroll to zoom", -500, -96, 1000, 40, 21, "a79e8f", align: Center);
         _status = Txt(_bottom, "", -900, -274, 1800, 46, 25, "e8cf97", align: Center);
-        Outline(_hint);
         Outline(_status);
         var leave = Plain(_left, "Quit", Margin - 24, 0, 170, 64, quit, 25);
         leave.Alignment = HorizontalAlignment.Left;
@@ -94,6 +92,7 @@ internal sealed partial class CharacterSelectPage : ScenePage
         {
             float scale = PanelScale, height = Size.Y / scale;
             foreach (var part in new[] { _left, _right, _bottom }) part.Scale = Vector2.One * scale;
+            shade.OffsetRight = ShadeWidth * scale;
             _right.Position = new Vector2(Size.X - Margin * scale, Size.Y);
             _bottom.Position = new Vector2(Size.X / 2, Size.Y);
             float room = height - 262 - 170, all = saves.Count * (RowHeight + 8) + 84;

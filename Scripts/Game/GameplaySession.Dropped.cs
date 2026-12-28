@@ -29,7 +29,7 @@ public partial class GameplaySession
 
     private void WireDropping()
     {
-        AddChild(_sure = new ConfirmPrompt());
+        AddChild(_sure = new ConfirmPrompt(Settings));
         Sheet.PutDown += AskToDrop;
         Sheet.ThrownAway += AskToDelete;
     }
@@ -39,9 +39,8 @@ public partial class GameplaySession
     private void AskToDrop(DraggedItem held, int count)
     {
         if (WhyNotDrop(held, count) is { } why) { ShowMessage(why); return; }
-        if (!Settings.ConfirmDrop) { DropNow(held, count); return; }
-        _sure.Ask($"Drop {DroppedThing.NameOf(held.Out!(count, false)!)}?", $"Anybody can pick it up. After {DroppedThing.Minutes} minutes it is gone.\nOptions, Gameplay turns this question off.",
-            "Drop", () => DropNow(held, count), () => Sheet.PutBack());
+        _sure.Ask(Question.DropItem, $"Drop {DroppedThing.NameOf(held.Out!(count, false)!)}?", $"Anybody can pick it up. After {DroppedThing.Minutes} minutes it is gone.",
+            "Drop", "Keep it", () => DropNow(held, count), () => Sheet.PutBack());
     }
 
     private string? WhyNotDrop(DraggedItem held, int count)
@@ -114,7 +113,7 @@ public partial class GameplaySession
         if (held.Out?.Invoke(count, false) is not { } what) { ShowMessage(CharacterSheetUI.OutOfReach); return; }
         var inside = what.Contents().ToList();
         string also = inside.Count == 0 ? "" : inside.Count > 3 ? $"The {inside.Count} things in it go too.\n" : $"{string.Join(", ", inside.Select(DroppedThing.NameOf))} in it {(inside.Count == 1 && inside[0].Count == 1 ? "goes" : "go")} too.\n";
-        _sure.Ask($"Delete {DroppedThing.NameOf(what)}?", also + "You cannot get it back.", "Delete", () =>
+        _sure.Ask(Question.DeleteItem, $"Delete {DroppedThing.NameOf(what)}?", also + "You cannot get it back.", "Delete", "Keep it", () =>
         {
             if (held.Out!(count, true) is not { } gone) { Sheet.PutBack(); ShowMessage(CharacterSheetUI.OutOfReach); return; }
             Say(ChatKind.Loot, $"You delete {DroppedThing.NameOf(gone)}.");

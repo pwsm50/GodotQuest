@@ -8,6 +8,14 @@ Items, spells, songs, abilities and buffs all use the same card beside the point
 - `who` is always the player at this computer. Everything comes from data that the player's own game has, so nothing goes over the network. Another player's gear or goods are compared with the player's own.
 - `ItemCards` reads the fields of `ItemDef`. `ItemDef.Description` only appears for items that EverQuest does not have. A new field on an item needs a line in `Describe`, and one in `Effects` when it is something the item does.
 
+## Colors
+
+`Card.Facts`, `Card.Text` and `Card.Part` color by themselves: what begins with + is green, what begins with − is red, up to the next comma or full stop. Write gains and losses with a sign ("+15 strength", "−30% run speed"), not as "more" or "less". Only the comparison below colors by better and worse.
+
+## Numbers on the character sheet
+
+`CharacterState.GetAttributeLines` (`CharacterState.Sheet.cs`) lists each number with its parts, and the sheet makes a card of them. The parts that count add up to the total. Something new that changes a number needs its part there. A part named "The most there can be" or "The least there can be" where there is no such limit means that one is missing.
+
 ## Comparison
 
 One more card for each worn piece that the item would replace: both rings, both ears, both wrists, or both hands for a weapon that can go in either. A two-handed weapon is compared with everything in both hands together, and an off-hand item with a worn two-handed weapon. Empty slots and worn gear itself have no comparison.

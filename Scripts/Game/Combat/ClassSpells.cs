@@ -153,21 +153,21 @@ internal static class ClassSpells
         {
             int low = fx.Value(from, new Random(1)), high = fx.Value(to, new Random(1));
             string Span(Func<int, int> of) { int a = of(low), b = of(high); return a == b ? $"{a}" : $"{a} to {b}"; }
-            string size = Span(Math.Abs), more = high >= 0 ? "more" : "less";
+            string size = Span(Math.Abs), sign = high >= 0 ? "+" : "−", more = high >= 0 ? "more" : "less";
             string? part = fx.Kind switch
             {
-                98 => $"attacks {Span(v => v - 100)}% faster on top of other haste", 119 => $"attacks {size}% faster on top of other haste",
+                98 => $"+{Span(v => v - 100)}% attack speed on top of other haste", 119 => $"+{size}% attack speed on top of other haste",
                 CombatEngine.HealShare => $"heals {fx.Base}% of all health, up to {fx.Max}", 92 => high >= 0 ? "makes the target furious with the caster" : "makes the target less angry",
-                100 => $"heals {size} every six seconds", 111 => $"{size} {more} resistance to everything",
+                100 => $"heals {size} every six seconds", 111 => $"{sign}{size} resistance to everything",
                 0 when lasts && fx.Formula == SpellEffects.Growing => "does more damage with every six seconds",
                 0 when lasts => high >= 0 ? $"heals {size} every six seconds" : $"does {size} damage every six seconds",
                 0 or 79 => high >= 0 ? $"heals {size}" : $"does {size} damage",
-                1 => $"{Span(v => Math.Abs(v / 3))} {more} armor",
-                2 => $"{size} {more} attack",
-                3 => $"{size}% {(high >= 0 ? "faster" : "slower")} on foot",
-                4 => $"{size} {more} strength", 5 => $"{size} {more} dexterity", 6 => $"{size} {more} agility", 7 => $"{size} {more} stamina",
-                8 => $"{size} {more} intelligence", 9 => $"{size} {more} wisdom", 10 => $"{size} {more} charisma",
-                11 => high >= 100 ? $"attacks {Span(v => v - 100)}% faster" : $"attacks {Span(v => 100 - v)}% slower",
+                1 => $"{sign}{Span(v => Math.Abs(v / 3))} armor",
+                2 => $"{sign}{size} attack",
+                3 => $"{sign}{size}% run speed",
+                4 => $"{sign}{size} strength", 5 => $"{sign}{size} dexterity", 6 => $"{sign}{size} agility", 7 => $"{sign}{size} stamina",
+                8 => $"{sign}{size} intelligence", 9 => $"{sign}{size} wisdom", 10 => $"{sign}{size} charisma",
+                11 => high >= 100 ? $"+{Span(v => v - 100)}% attack speed" : $"−{Span(v => 100 - v)}% attack speed",
                 12 => "invisible to most creatures", 13 => "sees the invisible", 14 => "breathes under water", 28 => "unseen by the undead", 29 => "unseen by animals", 41 => "destroys a creature up to level 52 without a reward", 77 => "tells where your corpse lies", 115 => "needs no food or drink",
                 CombatEngine.SenseUndead => "turns the caster to the nearest undead", CombatEngine.SenseSummoned => "turns the caster to the nearest summoned creature", CombatEngine.SenseAnimals => "turns the caster to the nearest animal",
                 CombatEngine.BindSight when spell.TargetType == PetTarget => "looks through the servant's eyes until the caster moves", CombatEngine.BindSight => "looks through the target's eyes until the caster moves",
@@ -179,20 +179,20 @@ internal static class ClassSpells
                 CombatEngine.ChangeSize when spell.TargetType == PetTarget => $"makes the servant {(high < 100 ? "smaller" : "bigger")}", CombatEngine.ChangeSize => $"makes the target {(high < 100 ? "smaller" : "bigger")} until they change zones", CombatEngine.SummonCorpse => $"brings the corpse of the caster or of a targeted group member up to level {fx.Base} from anywhere in the zone",
                 CombatEngine.EndRain => "ends rain and snow", CombatEngine.Sacrifice => "kills a willing player of level 46 to 60 and leaves an Essence Emerald",
                 CombatEngine.Translocate => spell.Destination is { } to_ ? $"sends a willing player to {Content.ZoneExits.NameOf(to_.Zone)}" : "sends a willing player home",
-                78 => $"soaks up {size} damage from spells", 110 => $"arrows do {size}% more damage", 112 => $"{size} {more} skill at casting", 114 => $"creatures mind {size}% {more} what the target does",
+                78 => $"soaks up {size} damage from spells", 110 => $"arrows do {size}% more damage", 112 => $"{sign}{size} casting skill", 114 => $"creatures mind {size}% {more} what the target does",
                 117 => "every weapon and fist counts as magic", 118 => "songs without an instrument are stronger", 121 => $"does {size} damage to the creature with each of its hits",
                 124 => $"spells do up to {fx.Base}% more damage", 125 => $"spells heal up to {fx.Base}% more", 127 => $"casts {fx.Base}% faster", 128 => $"spells last {fx.Base}% longer", 132 => $"spells cost up to {fx.Base}% less mana",
                 150 => $"may heal {(fx.Base >= 2 ? 8000 : 300)} health at the edge of death", 116 when fx.Base < 0 => "lifts curses",
-                15 when lasts => $"{size} {more} mana every six seconds", 15 => high >= 0 ? $"gives {size} mana" : $"takes {size} mana",
+                15 when lasts => $"{sign}{size} mana every six seconds", 15 => high >= 0 ? $"gives {size} mana" : $"takes {size} mana",
                 18 => "calms", 24 => high <= 0 ? $"gives {size} endurance" : $"takes {size} endurance", 30 or 86 => "makes a creature less watchful", 20 => lasts ? "blinds" : "cures blindness", 21 or 64 when Math.Abs(fx.Base) < 100 => "interrupts a spell", 21 or 64 => $"stuns for {Math.Abs(fx.Base) / 1000f:0.#} seconds", 22 => "charms", 23 => "frightens",
                 27 => "removes magic", 31 => "puts to sleep", 32 => $"makes {ItemDatabase.Get(DroppedItems.FindId(fx.Base) ?? "")?.Name ?? "an item"}",
                 33 or 71 or 106 => Loaded.IsValueCreated && Loaded.Value.Pets.TryGetValue(spell.PetType, out ItemPet? pet) ? $"calls a servant of level {pet.Level}" : "calls a servant",
                 35 when fx.Base < 0 => "cures disease", 36 when fx.Base < 0 => "cures poison", 40 => "nothing can harm the target, who cannot act either", 42 => "moves a short way",
-                46 => $"{size} {more} resistance to fire", 47 => $"{size} {more} resistance to cold", 48 => $"{size} {more} resistance to poison",
-                49 => $"{size} {more} resistance to disease", 50 => $"{size} {more} resistance to magic",
+                46 => $"{sign}{size} resistance to fire", 47 => $"{sign}{size} resistance to cold", 48 => $"{sign}{size} resistance to poison",
+                49 => $"{sign}{size} resistance to disease", 50 => $"{sign}{size} resistance to magic",
                 55 => $"soaks up {size} damage", 57 => "floats", 58 => "looks like something else", 59 => $"hurts attackers for {size}", 63 => "makes the target forget",
-                65 or 66 => "sees in the dark", 68 => "sends the servant back for its mana", 69 => $"{size} {more} health at most", 74 => "looks dead", 85 => "gives the weapon a spell of its own",
-                87 => "sees farther", 96 => "silences", 97 => $"{size} {more} mana at most", 99 => "roots to the spot", _ => null,
+                65 or 66 => "sees in the dark", 68 => "sends the servant back for its mana", 69 => $"{sign}{size} maximum health", 74 => "looks dead", 85 => "gives the weapon a spell of its own",
+                87 => "sees farther", 96 => "silences", 97 => $"{sign}{size} maximum mana", 99 => "roots to the spot", _ => null,
             };
             if (part != null && !parts.Contains(part)) parts.Add(part);
         }

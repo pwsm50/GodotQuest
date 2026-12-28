@@ -197,7 +197,7 @@ public partial class GameplaySession : Node
         Escape.DiagnosticsReportProvider = BuildDiagnosticsReport;
         _logs = new ChatLog(UserFolder.File("logs"));
         Chat = new ChatUI();
-        MacroEditor = new MacroWindow(Macros, Character);
+        MacroEditor = new MacroWindow(Macros, Character, () => _sure);
         Loot = new LootLedger(Character,Combat,Content.Zone.ZoneCode);
         LootPanel = new LootWindow(Loot);
         LoadDoors();

@@ -6,6 +6,21 @@
 - Click a slot to pick a song from the spell book, or drag one there from the book or a hotbar. Drag a song to another slot to change the order. Right-click removes it.
 - Play and Stop are beside the slots. A song sung by hand that is in no slot stands next to them until it fades.
 
+## Unreleased — Fewer hints
+
+- Character select no longer explains dragging and scrolling under Enter World.
+
+## Unreleased — Readable character list
+
+- The dark shade behind the character list reaches past the end of the text and grows with the screen. Zone, level, race and class are brighter, with a dark edge.
+
+## Unreleased — Clearer numbers and a tidier character sheet
+
+- In every tooltip whatever adds something is green with a plus, and whatever takes something away is red with a minus: items, spells, songs, abilities and buffs. In a comparison with worn gear green still means better, so a shorter delay is green.
+- Each number on the character sheet has a normal tooltip that lists all it is made of: race, class, points spent at creation, every item and spell, alternate abilities and limits. The parts add up to the number. Something that a stronger one of its kind outdoes is there in brackets.
+- The character sheet has no header, footer or hints anymore. Skills, Loot, Book and Journal are in a row at the top right, beside the X. The city stands below the name, and any empty part moves the window. Delete is right above the inventory slots.
+- Every "are you sure" question has the box "Never ask again". Options, Gameplay lists the questions and turns them on again. Deleting a character still needs its name. See [questions](docs/reference/questions.md).
+
 ## Unreleased — Vah Shir
 
 - Vah Shir wear their armor: cloth, leather, chain and plate, on players, townspeople and others online. EverQuest has no robes or helmets for them.
