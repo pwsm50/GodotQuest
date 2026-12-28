@@ -18,6 +18,7 @@ internal static class PassageChecks
         var (race, cls) = zone switch
         {
             "sharvahl" => (RaceId.VahShir, ClassId.Beastlord), "cabeast" => (RaceId.Iksar, ClassId.Warrior), "cabwest" => (RaceId.Iksar, ClassId.Necromancer),
+            "grobb" => (RaceId.Troll, ClassId.Warrior), "oggok" => (RaceId.Ogre, ClassId.Warrior), "neriaka" or "neriakb" or "neriakc" => (RaceId.DarkElf, ClassId.Warrior),
             _ => (RaceId.WoodElf, ClassId.Warrior),
         };
         var draft = new CharacterDraft { Name = "Camper", Race = race, Class = cls, Deity = CharacterCreationRules.GetAvailableDeities(race, cls)[0], FaceIndex = race == RaceId.VahShir ? 3 : 0 };
