@@ -326,6 +326,11 @@ internal static class OnlineChecks
                 Check(true, "Melody works on a server");
                 return failures == 0;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "levelup")
+            {
+                Check(await LevelUpChecks.Run(app.World, name => Picture(name, .2)), "the overlay for a new level works on a server");
+                return failures == 0;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "cast")
             {
                 Check(await CastBarChecks.Run(app.World, name => Picture(name, .2)), "the cast bar works on a server");

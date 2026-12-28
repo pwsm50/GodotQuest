@@ -42,7 +42,7 @@ internal sealed class FloatingPanel
         var config=new ConfigFile();
         if(!InTest) config.Load(FileName);
         var places=Read(config);
-        _places=new(root,panel,places,()=>stretch==null ? _panel.Size*_panel.Scale : Chosen,!stack && key is not ("escape" or "options"),growsDown);
+        _places=new(root,panel,places,()=>stretch==null ? _panel.Size*_panel.Scale : Chosen,!stack && key is not ("escape" or "options" or "levelup"),growsDown);
         Panels.AddOrUpdate(panel,this);
         panel.MouseFilter=Control.MouseFilterEnum.Stop;
         panel.MouseForcePassScrollEvents=false;
@@ -93,14 +93,14 @@ internal sealed class FloatingPanel
         foreach(var one in all) one.Layout();
     }
 
-    public static void AttachHud(Control panel,string key,float scale,Func<Vector2,Vector2>? grip=null,Action<Control>? clicked=null,(Vector2 Least,Vector2 Most)? stretch=null)
+    public static void AttachHud(Control panel,string key,float scale,Func<Vector2,Vector2>? grip=null,Action<Control>? clicked=null,(Vector2 Least,Vector2 Most)? stretch=null,bool growsDown=false)
     {
         var root=panel.GetParent<Control>();
         var size=panel.Size;
-        var original=ScreenPlaces.From(root.Size,panel.Position,size*scale);
+        var original=ScreenPlaces.From(root.Size,panel.Position,growsDown ? new(size.X*scale,0) : size*scale);
         panel.SetAnchorsPreset(Control.LayoutPreset.TopLeft);
         panel.Size=size;
-        _ = new FloatingPanel(root,panel,key,scale,Vector2.Zero,false,clicked,grip:grip,ownButtons:true,original:original,stretch:stretch);
+        _ = new FloatingPanel(root,panel,key,scale,Vector2.Zero,false,clicked,growsDown,grip:grip,ownButtons:true,original:original,stretch:stretch);
     }
 
     private float Fitting=>Math.Min(Math.Min(_root.Size.X/_panel.Size.X,_root.Size.Y/_panel.Size.Y),Math.Clamp(_places.Current.Scale,_defaultScale*.65f,_defaultScale*2f));

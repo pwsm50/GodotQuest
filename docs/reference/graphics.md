@@ -32,6 +32,22 @@ Fullscreen, V-Sync, field of view, brightness, interface size and frame cap are 
 - **Water Reflections:** the water shader follows the mirrored ray through the picture. It mirrors only what is on the screen; elsewhere the sky shows as before. Not on waterfalls, lava or slime. The global shader value `water_mirror` turns it off.
 - **Rich Colors:** saturation 1.12, contrast 1.04.
 
+## Cost
+
+Graphics card time per frame on 2026-12-28 (RTX 3070 Laptop, 3440x1440), in six views of gfaydark, commons and crushbone: Low 0.8 to 1.7 ms, Medium 2.9 to 5.1, High 3.6 to 8.3, Best 7.4 to 13.9.
+
+| Effect | Adds |
+|---|---|
+| Finest sun shadows | 1.5 to 5.3 ms |
+| Water reflections | 3 ms with water all over the picture, else nothing. Since then they are left out where one looks down on the water. |
+| Bounced light | 1.1 to 1.6 ms |
+| Bloom | 0.6 to 1.05 ms |
+| Sun rays | 0.9 ms looking toward the sun, else nothing |
+| 4x MSAA with SMAA | 0.75 to 1.25 ms |
+| Contact shading | 0.4 to 0.6 ms |
+| Far shadows, SMAA | up to 0.9 and 0.5 ms |
+| Light in the air, rich colors, FXAA | 0.3 ms at most |
+
 ## Rules for new code
 
 - A new effect gets a field in `WorldEffects`, a control in `EscapeMenuUI.Graphics.cs`, a line in load and save of `GameSettings`, and a place in the presets.

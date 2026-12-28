@@ -72,6 +72,16 @@ Click your corpse from within 7 m to take everything back. `/corpse` drags a cor
 
 `CAMP_CHECK_DEATH_ONLY=1` checks the rules, a zone code such as `gfaydark` also dies, loots, binds and gets raised there. Use it with `--self-test`. `CAMP_CHECK_BOTS_ONLY=player` covers shared experience.
 
+## A new level
+
+`UI/LevelUpOverlay.cs` tells of a new level near the top of the screen, as text on a dark gradient. It holds for 5 seconds, then fades. Under the pointer it stays, and the 5 seconds start over when the pointer leaves. A click closes it. It moves by dragging, scales at the corners, and is "Level Up" in the interface editor.
+
+- `Characters/LevelGain.cs` works out what is new: stats compared with `CharacterState.BeforeLevel`, abilities that work at once, skills that a guild master now teaches, and spells and songs whose scrolls can now be scribed.
+- Several levels in a row add up while it is on screen. A list longer than 13 is cut short.
+- It only reads the player's own `CharacterState`, so it is the same alone and on a server. Other players do not see it.
+
+`CAMP_CHECK_LEVELUP_ONLY=1` with `--self-test` gains levels as a cleric, a class name instead of 1 as another class. `CAMP_CHECK_ONLINE_ONLY=levelup` does it on a server.
+
 ## The experience bar
 
 `UI/ExperienceWindow.cs` is a window of its own on the HUD. It moves by dragging and takes any size from 100 by 15 up, the width and the height each on their own. Nothing in it is scaled: the texts follow the height, and drop out from the middle outwards when the bar gets short. The percentage stays longest.
