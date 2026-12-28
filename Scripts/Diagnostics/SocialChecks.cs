@@ -100,7 +100,8 @@ internal static class SocialChecks
         var turns = new List<PlayerMove>();
         void Watch(ushort _, PlayerMove move) => turns.Add(move);
         friend.Moved += Watch;
-        (player.TurnRadius, player.InputEnabled) = (Player.PlayerController.DefaultTurnRadius, true);
+        game.ChatInput($"/turnradius {Player.PlayerController.DefaultTurnRadius}");
+        player.InputEnabled = true;
         void Hold(bool down)
         {
             foreach (var key in new[] { Key.W, Key.D }) Input.ParseInputEvent(new InputEventKey { Keycode = key, PhysicalKeycode = key, Pressed = down });
@@ -111,7 +112,7 @@ internal static class SocialChecks
         await Wait(1.5);
         Hold(false);
         friend.Moved -= Watch;
-        player.TurnRadius = setting;
+        game.ChatInput($"/turnradius {setting}");
         // A busy computer can leave a gap of most of a second, which says nothing about the way round.
         var steps = turns.Zip(turns.Skip(1)).Where(t => t.Second.Time - t.First.Time < 500).Select(t => GameplaySession.TurnBetween(t.First, t.Second)).Where(s => MathF.Abs(s) > .01f).ToList();
         Check(steps.Count > 2 && steps.All(s => s < 0f), $"a friend sees the player spin the right way round ({string.Join(", ", turns.Select(t => $"{t.Yaw:0.0} at {t.Time - turns[0].Time}"))})");

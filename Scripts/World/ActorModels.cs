@@ -101,7 +101,8 @@ internal sealed class ActorModels(string zone, NearMobTemplate fallback, string?
             string worn = $"{code}:face{face}:{gear.Look}";
             if (_templates.TryGetValue(worn, out var known)) return known;
             var plain = Get(new NpcDef { Name = "", ModelCode = def.ModelCode, HeightFeet = def.HeightFeet, Face = face, Look = (0, 0), GearType = 0 });
-            if (plain == fallback) return fallback;
+            // The fallback is the human man himself. For anyone else it only stands in.
+            if (plain == fallback && code != "hum") return fallback;
             return _templates[worn] = plain.Dressed(body =>
             {
                 var armor = new ArmorTextures();

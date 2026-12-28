@@ -51,6 +51,14 @@ internal static class ChatChecks
             game.ActionBar.SlotButtonForTest(0).EmitSignal(BaseButton.SignalName.Pressed);
             Require(game.Macros.Running==macro.Name,"macro hotbar");
             game.Macros.Stop();
+            int radius=game.Settings.TurnRadius;
+            bars[0].Slots[0]=game.Macros.Save(null,"Tight turns","/turnradius 5").Id;
+            game.ActionBar.Restore(bars,[]);
+            game.ActionBar.SlotButtonForTest(0).EmitSignal(BaseButton.SignalName.Pressed);
+            game.Macros.Tick(.1,false);
+            Require(game.Settings.TurnRadius==5,"turn radius from a hotbar");
+            game.ChatInput("/turnradius "+radius);
+            game.Macros.Stop();
             var kill=game.Macros.Save(null,"kill","/kill");
             Require(game.Macros.Start(kill.Id),"start kill macro");
             game.Macros.Tick(.1,false);

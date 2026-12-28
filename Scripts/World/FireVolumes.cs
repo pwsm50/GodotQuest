@@ -25,7 +25,7 @@ internal sealed partial class FireVolumes
 
     /// <summary>The bright part of lamps that burn without a flame. They stay as they are drawn and get a light.</summary>
     private static readonly HashSet<string> Glows = ["akbubble1", "akalight4", "poilamp01", "poilamp02", "poilamp03", "poilamp04", "poiplasma01", "ikgem1", "kallampdizn",
-        "krlmptop1", "orbglow01", "knlamp01", "skullglow", "silamp01", "kdpearl", "tvtorch3", "gukbraz", "mistchandl", "polantpap01", "polantpap02", "polantpap03", "polantpap04", "polantpap05", "paglow1"];
+        "krlmptop1", "orbglow01", "knlamp01", "skullglow", "silamp01", "kdpearl", "tvtorch3", "glocoal01", "mistchandl", "polantpap01", "polantpap02", "polantpap03", "polantpap04", "polantpap05", "paglow1"];
     /// <summary>A wider or higher surface is a wall or a window, not a lamp.</summary>
     private const float LargestLamp = 4f;
 

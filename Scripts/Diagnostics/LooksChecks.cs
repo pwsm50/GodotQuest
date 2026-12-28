@@ -39,7 +39,8 @@ internal static class LooksChecks
         player.TeleportTo(spot - way * 6.5f - side * 6f);
         foreach (var other in game.Content.Npcs.Where(n => new Vector3(n.WorldX, n.WorldY, n.WorldZ).DistanceTo(spot) < 60).ToArray()) game.Content.Vanish(other);
 
-        var types = ZonePopulation.Codes.Order().SelectMany(z => (ZonePopulation.Load(z) ?? ZonePopulation.LoadQuests(z)).Types.Values).Where(t => !t.Unseen && t.Name.Length > 0).DistinctBy(t => t.Id).ToList();
+        var homes = new Dictionary<int, string>();
+        var types = ZonePopulation.Codes.Order().SelectMany(z => (ZonePopulation.Load(z) ?? ZonePopulation.LoadQuests(z)).Types.Values.Select(t => { homes.TryAdd(t.Id, z); return t; })).Where(t => !t.Unseen && t.Name.Length > 0).DistinctBy(t => t.Id).ToList();
         var geared = types.Where(t => CreatureGear.Of(t.Id) != null).ToList();
         Check(geared.Count > 500, $"{geared.Count} of {CreatureGear.Count} kinds with gear of their own live in a zone");
         if (EqWeaponModels.LoadIndex(world.AssetsRoot) is { Equipment.Count: > 0 } index)
@@ -56,9 +57,11 @@ internal static class LooksChecks
             at = ground(at) ?? at;
             var npc = game.SpawnForTest(new NpcDef
             {
-                Id = $"debug_looks_{made++}", RespawnSeconds = float.PositiveInfinity,
+                Id = $"debug_looks_{made++}", RespawnSeconds = float.PositiveInfinity, SummonedAs = homes[type.Id] + "/" + type.Id,
                 OffsetX = at.X - game.Content.OriginX, OffsetZ = at.Z - game.Content.OriginZ, GroundHintY = at.Y,
             }.As(type, 1));
+            // Only what its kind always has, whatever it might drop.
+            npc.LootSeed = SpawnedNpc.NoLoot;
             npc.Yaw = MathF.Atan2(-way.X, -way.Z);
             return npc;
         }
@@ -81,6 +84,8 @@ internal static class LooksChecks
             string wears = string.Join(' ', ContentWorldRenderer.BodyTextures(game.Actors.BodyOf(npc.Id)!).Select(Path.GetFileNameWithoutExtension).Distinct().Order());
             GD.Print($"LOOKS {type.Id} {type.Name} ({type.Model}) holds [{string.Join(' ', shown)}], gear {gear.Look}, wears {wears}");
             if (!real || !NearMobTemplate.FindAll<Skeleton3D>(game.Actors.BodyOf(npc.Id)!).Any(k => k.FindBone(EqWeaponModels.MainHandBone) >= 0)) continue;
+            if (Chest(type) is >= 10 and <= 16) Check(wears.Contains("clk"), $"{type.Name} wears a robe");
+            else if (gear.IsDressed) Check(wears.Contains($"{type.Model}ch{Chest(type):00}", StringComparison.OrdinalIgnoreCase), $"{type.Name} wears armor {Chest(type)}");
             Check(shown.Length == wanted.Count(w => w != ""), $"{type.Name} shows what it holds ({string.Join('+', wanted)})");
             Check(!EqWeaponModels.IsShield(wanted[1]) || shown.Any(s => s.StartsWith(EqWeaponModels.ShieldBone)), $"{type.Name} carries a shield on the arm");
         }
@@ -92,6 +97,17 @@ internal static class LooksChecks
         var body = Remains.Of(world.ZoneCode, one);
         body = JsonSerializer.Deserialize<Remains>(JsonSerializer.Serialize(body))!;
         Check(body.Kind == dressed.Id, "a corpse still knows what it wore after going to another player");
+
+        // The skeleton whose bone for a shield stands at an angle, and the bone of a person.
+        var bones = new Skeleton3D();
+        bones.AddBone("foforearml");
+        bones.AddBone("shield_point");
+        bones.SetBoneParent(1, 0);
+        var tilted = new Basis(new Vector3(.67f, -.44f, -.59f), new Vector3(.10f, .85f, -.52f), new Vector3(.73f, .29f, .62f));
+        bones.SetBoneRest(1, new Transform3D(tilted, new Vector3(.44f, .19f, -.19f)));
+        var painted = (tilted.Orthonormalized() * EqWeaponModels.OnForearm(bones, 1) * Vector3.Forward).Normalized();
+        Check(painted.Dot(new Vector3(0, .19f, -.19f).Normalized()) > .99f, "a shield lies on the outside of a skeleton's arm");
+        bones.Free();
 
         await OnGround(game, spot, way, side, ground, real);
         await Clicks(game);
@@ -108,6 +124,15 @@ internal static class LooksChecks
             camera.LookAt(spot + Vector3.Up * .9f);
             await At(13);
             await capture($"looks-{world.ZoneCode}-people", .2);
+            foreach (var ((type, npc), i) in people.Where(p => EqWeaponModels.IsShield(Gear(p.Type).Off)).Select((p, i) => (p, i)))
+            {
+                var at = new Vector3(npc.WorldX, npc.WorldY, npc.WorldZ);
+                float tall = game.Actors.GetActorHeight(npc.Id);
+                // From the front, a little to its left, where the shield is.
+                camera.GlobalPosition = at - way * tall * 1.5f - side * tall * .9f + Vector3.Up * tall * .7f;
+                camera.LookAt(at + Vector3.Up * tall * .5f);
+                await capture($"looks-{world.ZoneCode}-shield{i}", .2);
+            }
             camera.GlobalPosition = spot - way * 5.2f + Vector3.Up * 1.3f;
             camera.LookAt(spot - way * 3f);
             await capture($"looks-{world.ZoneCode}-ground", .2);

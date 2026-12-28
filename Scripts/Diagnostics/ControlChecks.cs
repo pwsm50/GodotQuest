@@ -181,6 +181,14 @@ internal static class ControlChecks
         var walk = await Turn(Key.Shift, Key.W, Key.D);
         Check(MathF.Abs(walk.Rate - 2.8f) < .1f && walk.Radius < 1f, $"walking turns as fast, in a smaller circle ({walk.Radius:0.00} m)");
         Check(new GameSettings().TurnRadius == 31, "the setting is saved");
+        game.ChatInput("/turnradius 60");
+        Check(body.TurnRadius == 60 && new GameSettings().TurnRadius == 60, "/turnradius sets it at once and saves it");
+        game.Escape.OpenOptions();
+        Check((int)slider.Value == 60, "the slider follows");
+        game.Escape.Close();
+        foreach (var wrong in new[] { "0", "101", "wide", "5 6" }) game.ChatInput("/turnradius " + wrong);
+        game.ChatInput("/turnradius");
+        Check(body.TurnRadius == 60 && game.Settings.TurnRadius == 60, "anything but 1 to 100 changes nothing");
         slider.Value = before;
         body.TeleportTo(home);
     }
