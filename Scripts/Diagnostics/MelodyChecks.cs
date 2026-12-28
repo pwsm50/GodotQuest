@@ -163,6 +163,10 @@ internal static class MelodyChecks
         Check(row.OthersForTest==1 && row.NameForTest==AbilityDatabase.Get("bard_chords_of_dissonance")!.Name && row.SlotForTest(0).GetGlobalRect()==rect,"a song outside the Melody stands beside the slots, which stay put");
         await capture("songs-beside");
         game.Combat.StopSong();
+        game.Sheet.Toggle();
+        await HudRefresh();
+        await capture("bard-sheet");
+        game.Sheet.Toggle();
 
         var save=new CharacterSave();
         save.Capture(world);

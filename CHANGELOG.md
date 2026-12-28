@@ -60,6 +60,13 @@
 
 - Click the small light beside the head slot in the character window to hide or show your helmet, for yourself and for everybody else. It is lit while helmets show.
 - The helmet stays on with all it gives. Each character keeps the choice, on servers too, and their corpse follows it.
+- A helmet with a spell of its own is now used from a hotbar, because its right-click hides it.
+## Unreleased — Bags on the ground, and counting with the wheel
+
+- Whatever players drop lies there as the same small bag, without a name. Nobody sees what is in it before picking it up.
+- What is picked up from the ground comes on the pointer, not into the inventory. It stays there through zone changes and lost connections until it is put down.
+- Shift and the mouse wheel over a stack: down takes one on the pointer, up puts one back.
+- Game and server have to be updated together.
 
 ## Unreleased — Faces on the create screen
 
