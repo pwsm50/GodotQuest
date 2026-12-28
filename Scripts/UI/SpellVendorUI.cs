@@ -64,6 +64,12 @@ public partial class SpellVendorUI : CanvasLayer
     public event Action<string>? Message;
     public event Action<string>? ScrollPurchased;
     internal event Action<string, int>? ItemPurchased;
+    /// <summary>Asks for goods that there are only so many of, and says how many the buyer gets. On a server that takes a moment.</summary>
+    internal Action<Offer, int, Action<int>>? Reserve { get; set; }
+    /// <summary>The merchant got something: item, how many, and its spent charges.</summary>
+    internal event Action<string, int, int>? Stocked;
+    internal event Action? Closed;
+    private bool _waiting;
 
     public SpellVendorUI(CharacterState character, CombatEngine engine)
     {
@@ -207,8 +213,16 @@ public partial class SpellVendorUI : CanvasLayer
         Show(className, merchantName, stock, greed, !string.IsNullOrWhiteSpace(className));
     }
 
+    /// <summary>The shelf has changed while the window is open.</summary>
+    internal void Restock(IReadOnlyList<Offer> stock)
+    {
+        _stock = stock;
+        if (_isOpen) Refresh();
+    }
+
     private void Show(string className, string merchantName, IReadOnlyList<Offer> stock, int greed, bool guild)
     {
+        _waiting = false;
         (_stock, _greed, _guild) = (stock, greed, guild);
         _className = string.IsNullOrWhiteSpace(className)
             ? AbilityDatabase.NormalizeClass(_character.Class.ToString())
@@ -226,6 +240,7 @@ public partial class SpellVendorUI : CanvasLayer
 
     public void Close()
     {
+        if (_isOpen) Closed?.Invoke();
         _isOpen = false;
         Visible = false;
         _feedback = "";
@@ -267,14 +282,14 @@ public partial class SpellVendorUI : CanvasLayer
         }
         foreach (Offer offer in _stock)
         {
-            if (Lesson(offer) is not { } lesson) _goods.Add(offer);
+            if (offer.IsSecondHand || Lesson(offer) is not { } lesson) _goods.Add(offer);
             else if (!_items.Contains(lesson)) _items.Add(lesson);
         }
         // What the buyer can scribe now, then what comes next, then what is known already.
         int Rank(AbilityDef a) => _character.HasLearned(a.Id) || Holds(a) ? 2 : a.Level > _character.Level ? 1 : 0;
         _items.Sort((a, b) => Rank(a) != Rank(b) ? Rank(a).CompareTo(Rank(b)) : a.Level != b.Level ? a.Level.CompareTo(b.Level) : string.Compare(a.Name, b.Name, StringComparison.OrdinalIgnoreCase));
-        // Goods first, then scrolls that teach the buyer nothing.
-        var ordered = _goods.OrderBy(o => o.IsScroll).ThenBy(o => o.IsScroll && o.Teaches.Count == 0).ToList();
+        // Goods first, then what players sold, then scrolls that teach the buyer nothing.
+        var ordered = _goods.OrderBy(o => o.IsScroll && !o.IsSecondHand).ThenBy(o => o.IsSecondHand).ThenBy(o => o.IsScroll && o.Teaches.Count == 0).ToList();
         _goods.Clear();
         _goods.AddRange(ordered);
 
@@ -347,7 +362,7 @@ public partial class SpellVendorUI : CanvasLayer
     /// <summary>Why a scroll among the goods cannot be bought, or null for everything that can.</summary>
     private string? Refusal(Offer offer)
     {
-        if (!offer.IsScroll) return _character.Inventory.Refuses(offer.Item.Id) ? "You have one" : null;
+        if (!offer.IsScroll || offer.IsSecondHand) return _character.Inventory.Refuses(offer.Item.Id) ? "You have one" : null;
         // Scrolls of other classes are for friends and other characters.
         return offer.Teaches.Count == 0 ? "Not in the game yet" : null;
     }
@@ -365,11 +380,16 @@ public partial class SpellVendorUI : CanvasLayer
     private Control BuildGoodsRow(int index, Offer offer)
     {
         string? refusal = Refusal(offer);
+        string name = offer.IsSecondHand && offer.Left > 1 ? $"{offer.Item.Name} x{offer.Left}" : offer.Item.Name;
+        string few = offer.Left is not { } left ? "" : offer.IsSecondHand ? Spent(offer) : $"{left} left";
         string detail = offer.IsScroll && offer.Teaches.Count > 0
             ? string.Join(", ", offer.Teaches.Select(a => $"{DisplayClass(a.ClassName)} {a.Level}")) : GoodsLine(offer.Item);
-        return BuildItemRow(offer.Item, offer.Item.Name, [detail, offer.IsScroll ? "" : offer.Item.Description], Asking(offer), "Buy", refusal,
-            offer.Item.StackLimit, count => BuyGoods(index, count));
+        return BuildItemRow(offer.Item, name, [detail, offer.IsScroll ? "" : offer.Item.Description, few], Asking(offer), "Buy", refusal,
+            Math.Min(offer.Item.StackLimit, offer.Left ?? int.MaxValue), count => BuyGoods(index, count));
     }
+
+    private static string Spent(Offer offer)
+        => offer.Used > 0 && offer.Item.ChargesLeft(offer.Used) is >= 0 and var charges ? $"Sold by a player, {charges} charges left" : "Sold by a player";
 
     /// <summary>An item with its price and a button for one, and for a stack when it has more than one.</summary>
     private static Control BuildItemRow(ItemDef item, string name, string[] details, int price, string verb, string? refusal, int stack, Action<int> trade)
@@ -434,8 +454,27 @@ public partial class SpellVendorUI : CanvasLayer
             SetFeedback($"You cannot afford {(count > 1 ? count + " " : "")}{offer.Item.Name} ({FormatCoins((int)Math.Min(int.MaxValue, (long)price * count))}).");
             return false;
         }
-        int bought = count - _character.Inventory.Gain(offer.Item.Id, count);
-        if (bought == 0)
+        if (offer.Left == null) return Deliver(offer, count, count);
+        if (Reserve == null || _waiting) return false;
+        _waiting = true;
+        bool done = false;
+        Reserve(offer, Math.Min(count, offer.Left.Value), got =>
+        {
+            _waiting = false;
+            if (got > 0) done = Deliver(offer, count, got);
+            else SetFeedback($"{offer.Item.Name} has just been sold.");
+        });
+        return done || _waiting;
+    }
+
+    /// <summary>Hands over what there is, and takes the coin for what fits in the bags.</summary>
+    private bool Deliver(Offer offer, int count, int there)
+    {
+        int price = Asking(offer), bought = (int)Math.Min(there, _engine.CoinsCopper / price);
+        bought -= _character.Inventory.Gain(offer.Item.Id, bought, offer.Used);
+        // The rest goes back on the shelf.
+        if (offer.Left != null && bought < there) Stocked?.Invoke(offer.Item.Id, there - bought, offer.Used);
+        if (bought <= 0)
         {
             SetFeedback("Your inventory is full.");
             return false;
@@ -444,7 +483,7 @@ public partial class SpellVendorUI : CanvasLayer
         _engine.TrySpendCoins(LastPurchasePriceCopper);
         _totalSpentCopper += LastPurchasePriceCopper;
         _feedback = $"You bought {offer.Item.Name}{(bought > 1 ? $" x{bought}" : "")} for {FormatCoins(LastPurchasePriceCopper)}." +
-            (bought < count ? " The rest did not fit." : "");
+            (bought < there ? " The rest did not fit." : bought < count ? " There were no more." : "");
         Refresh();
         Message?.Invoke(_feedback);
         ItemPurchased?.Invoke(offer.Item.Id, bought);

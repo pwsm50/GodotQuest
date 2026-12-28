@@ -123,6 +123,8 @@ internal sealed partial class OnlineClient : Node
     internal event Action<Msg, BinaryReader>? Traded;
     /// <summary>Something about the stalls in the Bazaar.</summary>
     internal event Action<Msg, BinaryReader>? Stalled;
+    /// <summary>The shelf of a merchant.</summary>
+    internal event Action<Msg, BinaryReader>? Shopped;
     /// <summary>Whether another character of the account is in the world, and the newest of the bank's shared places.</summary>
     internal event Action<bool, long, string>? Banked;
     internal event Action<Msg, BinaryReader>? Guilded;
@@ -342,6 +344,7 @@ internal sealed partial class OnlineClient : Node
             case Msg.Bank: Banked?.Invoke(r.ReadBoolean(), r.ReadInt64(), r.ReadText()); break;
             case Msg.TradeState or Msg.TradeEnd: Traded?.Invoke(kind, r); break;
             case >= Msg.StallOpen and <= Msg.StallSold: Stalled?.Invoke(kind, r); break;
+            case Msg.ShopShelf or Msg.ShopTaken: Shopped?.Invoke(kind, r); break;
             case >= Msg.DuelAsk and <= Msg.DuelEnd: Dueled?.Invoke(kind, r); break;
             case >= Msg.Split and <= Msg.Inspected: Socialized?.Invoke(kind, r); break;
             case >= Msg.GuildAsk and <= Msg.GuildWord: Guilded?.Invoke(kind, r); break;

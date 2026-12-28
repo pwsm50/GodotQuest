@@ -43,12 +43,14 @@ internal enum Msg : byte
     StallOpen = 180, StallClose, StallAsk, StallGoods, StallBuy, StallBought, StallSold,
     // Coin shared in a group, looks at equipment.
     Split = 190, Inspect, Inspected,
+    // The shelves of merchants. The last two come from the server.
+    ShopOpen = 200, ShopClose, ShopTake, ShopGive, ShopShelf, ShopTaken,
 }
 
 internal static class Wire
 {
     /// <summary>Raise this whenever a message changes. Game and server have to agree on it.</summary>
-    internal const int Protocol = 30;
+    internal const int Protocol = 31;
     internal const int DefaultPort = 27960;
     internal const uint Magic = 0x43435145;
     /// <summary>The certificate carries this name, whatever the address of the server.</summary>

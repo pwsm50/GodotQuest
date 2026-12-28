@@ -74,6 +74,8 @@ public sealed partial class Inventory
     internal Func<IEnumerable<string>>? Elsewhere;
     internal IEnumerable<string> AllIds()=>Root.Contents().SelectMany(x=>Enumerable.Repeat(x.Id,x.Count)).Concat(Overflow);
 
+    internal int CountOf(string id)=>Root.Contents().Where(x=>x.Id==id).Sum(x=>x.Count);
+
     internal void OpenOffer(int places) => (Offer,OfferCopper,Sealed)=(new(){Slots=new InventoryItem?[places]},0,false);
     internal void CloseOffer() => (Offer,OfferCopper,Sealed)=(null,0,false);
     internal bool InOffer(InventoryItem container)=>Offer!=null && Depth(Offer,container)>=0;

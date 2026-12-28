@@ -25,13 +25,22 @@ Every scroll can be bought, also those of other classes, to give away. It goes t
 
 Guild scroll sellers offer every spell of their class. Of the 570 above level 20, 498 are also on some merchant's own list. The other 72 came from drops or research in EverQuest and are only sold because the game has neither for them.
 
+## Shelves
+
+- A merchant keeps what players sell and offers it at the item's full price with the usual markup. A wand keeps its spent charges. Each merchant has room for 80 kinds and 500 of one. After that, what lay there longest goes.
+- What a merchant always sells, and No Rent items, are taken and paid for but not put on the shelf.
+- 15 goods run out, at merchants on seven lists: 20 peridots, 20 bone chips, 20 of Crow's Special Brew, high quality ore bricks (300, 150 and 75), and the rest in later zones. Selling some back fills the shelf up. All of it returns 72 minutes after the first one was bought, one day in Norrath. The emulator refills when the merchant appears anew, which here would almost never happen, so that time is a choice.
+- In a private world the shelves are saved with the zone. **On a server the zone owns them, and everyone in it shares them.** Whoever has the shop open sees changes at once. Buying something that can run out asks the server first, so two players never get the same thing. Prices and coin stay with each player's game, and the server only checks that the buyer is within 30 m.
+- Goods sold by the auto-sell loot rule go nowhere.
+
+`Shops` holds the shelves. `GameplaySession.Shops.cs` is the game's side and `SharedZone.Shops.cs` the server's. `CAMP_CHECK_ONLINE_ONLY=shops` tries it with two players.
+
 ## Known gaps
 
 - **Seven merchants have nothing to sell.** They still buy. Six others sell only goods from later expansions: Valentin Fireheart, Kif, Liln Sedder, Mar Sedder, Tortuk Everhot and Rezslog. The seven have no stock in the database: Elytan Rantas, Tam Slyspan, Falia Frikniller, Agryn Moonfield, Jail Clerk Maryl, Dealer Shonta and Treasurer Lynn.
 - **Merchant Vaelias** in Greater Faydark is not in the database. The general goods there are copied from the neighbors, which is a guess.
 - Merchants refuse characters their faction dislikes. See [factions](factions.md).
 - Food and drink are used, see [survival](survival.md). Light sources can be bought but have no use yet.
-- Stock never runs out, and what the player sells does not appear at a merchant.
 
 ## In the game
 
