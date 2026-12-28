@@ -291,6 +291,10 @@ internal static class SelectChecks
         // Every race and class where EverQuest starts them, the rules between race, class and face, and quick changes.
         async Task Create()
         {
+            // Every race and class, so every expansion. CAMP_CHECK_SELECT_RACE looks at the places of one race alone.
+            Expansions.Private = Expansions.PlanesOfPower;
+            Expansions.Set(Expansions.PlanesOfPower);
+            RaceId? only = Enum.TryParse<RaceId>(OS.GetEnvironment("CAMP_CHECK_SELECT_RACE"), true, out var named) ? named : null;
             _ = select();
             await Until(() => app.Menu != null, "the welcome page");
             var menu = app.Menu!;
@@ -313,7 +317,7 @@ internal static class SelectChecks
                 }
             await Until(() => app.SelectReady, "the end of many quick changes");
             Check(app.Stage!.Draft!.Race == page.Draft.Race && app.Stage.Draft.Class == page.Draft.Class && app.Stages.Count <= 3, "168 quick changes end on the last one");
-            foreach (var race in Enum.GetValues<RaceId>())
+            foreach (var race in Enum.GetValues<RaceId>().Where(r => only == null || r == only))
             {
                 var starts = CharacterCreationRules.GetAvailableClasses(race).OrderBy(c => c == CharacterCreationRules.GetDefaultClass(race) ? 1 : 0).ThenBy(c => StartLocationResolver.Get(race, c).ZoneCode)
                     .Where(c => OS.GetEnvironment("CAMP_CHECK_SELECT_ONLY") != "races" || c == CharacterCreationRules.GetDefaultClass(race))

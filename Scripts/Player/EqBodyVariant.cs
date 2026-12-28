@@ -26,7 +26,7 @@ internal sealed record EqBodyVariant(string Name, IReadOnlyList<EqBodyVariant.Su
     internal static EqBodyVariant? Load(string file, string code, int face, IReadOnlyDictionary<string, Godot.Collections.Array> ordinary)
     {
         if (!File.Exists(file)) return null;
-        Node3D? scene = EqGltfLoader.LoadScene(file, face, code, null, out string error, animations: []);
+        Node3D? scene = EqGltfLoader.LoadScene(file, face, code, null, out string error, animations: [], follow: false);
         if (scene == null) { GD.PushWarning("EverQuest armor: " + error); return null; }
         try
         {

@@ -92,6 +92,55 @@ internal sealed class InstrumentHoldChecks(Node parent, string root, Func<string
         return true;
     }
 
+    /// <summary>The fists of some bodies from nearby, with something in both hands, from three sides. CAMP_CHECK_LOOKS=grip.</summary>
+    internal async Task<bool> RunGrip()
+    {
+        string[] Listed(string name, string usual) => (OS.GetEnvironment(name) is { Length: > 0 } given ? given : usual).Split(',');
+        var models = Listed("CAMP_CHECK_HOLD_MODELS", "it1,it2,it3,it7,it29,it4,it36,it71");
+        string clip = OS.GetEnvironment("CAMP_CHECK_HOLD_CLIP") is { Length: > 0 } pose ? pose : "p01";
+        float[] sides = { -65, 25, 115 };
+        foreach (string body in Listed("CAMP_CHECK_HOLD_BODIES", "kem,kef"))
+            foreach (bool offHand in new[] { false, true })
+            {
+                var stage = new Node3D();
+                EquipmentLookChecks.Stage(parent, stage, 4, new Vector3(0, 500, 0));
+                var layer = new CanvasLayer { Layer = 120 };
+                parent.AddChild(layer);
+                // One small picture each, because the bodies would stand in front of each other.
+                var cell = parent.GetViewport().GetVisibleRect().Size / new Vector2(models.Length, sides.Length);
+                for (int m = 0; m < models.Length; m++)
+                    for (int side = 0; side < sides.Length; side++)
+                    {
+                        var scene = EqGltfLoader.LoadScene(EqRaceModels.Resolve(root, body)!.ModelPath, 0, body, null, out _, animations: [clip, "p01"])!;
+                        var player = NearMobTemplate.FindFirst<AnimationPlayer>(scene)!;
+                        var skeleton = NearMobTemplate.FindFirst<Skeleton3D>(scene)!;
+                        var turned = new Node3D { RotationDegrees = new Vector3(0, sides[side], 0) };
+                        turned.AddChild(scene);
+                        var holder = new Node3D { Scale = Vector3.One * .8f };
+                        holder.AddChild(turned);
+                        stage.AddChild(holder);
+                        string bone = !offHand ? EqWeaponModels.MainHandBone : EqWeaponModels.IsShield(models[m]) ? EqWeaponModels.ShieldBone : EqWeaponModels.OffHandBone;
+                        if (EqWeaponModels.TryLoad(root, new WeaponVisualDef { EqModelCode = models[m] }, null, out _, out _, out string error) is not { } held) { GD.Print($"HOLD {models[m]}: {error}"); continue; }
+                        EqWeaponModels.AttachToBone(scene, held, bone);
+                        player.Play(player.GetAnimationList().First(c => c.Equals(clip, StringComparison.OrdinalIgnoreCase)));
+                        player.Seek(player.GetAnimation(player.CurrentAnimation).Length * .4, true);
+                        player.Pause();
+                        var hand = skeleton.GlobalTransform * skeleton.GetBoneGlobalPose(skeleton.FindBone(bone)).Origin;
+                        var view = new SubViewport { Size = (Vector2I)(cell * 2), RenderTargetUpdateMode = SubViewport.UpdateMode.Always };
+                        holder.Position = new Vector3(m * 30, side * 30, 0) - hand;
+                        layer.AddChild(view);
+                        var camera = new Camera3D { Projection = Camera3D.ProjectionType.Orthogonal, Size = 2.2f, Position = new Vector3(m * 30, side * 30 + .2f, 8), Far = 14 };
+                        view.AddChild(camera);
+                        camera.MakeCurrent();
+                        layer.AddChild(new TextureRect { Texture = view.GetTexture(), ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, Position = cell * new Vector2(m, side), Size = cell });
+                    }
+                if (capture != null) await capture($"grip-{body}-{clip}-{(offHand ? "off" : "main")}", .1);
+                layer.QueueFree();
+                stage.QueueFree();
+            }
+        return true;
+    }
+
     /// <summary>Every held item in each hand that takes it, on the character window's doll. CAMP_CHECK_LOOKS=doll.</summary>
     internal async Task<bool> RunDoll()
     {

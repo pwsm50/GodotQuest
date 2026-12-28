@@ -139,6 +139,66 @@ internal static class IconExtractor
         return made.Count > 0 ? 0 : 1;
     }
 
+    /// <summary>
+    /// The Vah Shir model only names its fur, so the extractor leaves their armor behind. This writes it next to the fur,
+    /// under the names of the archive.
+    /// </summary>
+    public static int RunFurArmor(string? eqFolder, string assetsRoot)
+    {
+        string archive = Path.Combine(FindEverQuest(eqFolder, assetsRoot), "global7_chr.s3d");
+        var races = EqAssetsIndex.Load(assetsRoot).Races;
+        int written = 0;
+        foreach (var (name, data) in ReadArchive(archive))
+        {
+            if (Regex.Match(name, @"^(ke[mf])(ch|ua|fa|hn|lg|ft)\d{4}\.(dds|bmp)$", RegexOptions.IgnoreCase) is not { Success: true } match) continue;
+            if (!races.TryGetValue(match.Groups[1].Value, out var race) || race.FileFull == "") continue;
+            var (width, height, rgba) = Decode(data, name);
+            string target = Path.Combine(Path.GetDirectoryName(race.FileFull)!, "Textures");
+            Directory.CreateDirectory(target);
+            File.WriteAllBytes(Path.Combine(target, Path.GetFileNameWithoutExtension(name).ToLowerInvariant() + ".png"), EncodePng(width, height, Upturn(rgba, width, height)));
+            written++;
+        }
+        Console.WriteLine($"{written} pieces of Vah Shir armor written");
+        return written > 0 ? 0 : 1;
+    }
+
+    /// <summary>The files of an EverQuest archive (.s3d): packed blocks, a directory, and the names in the order of the files' places.</summary>
+    private static List<(string Name, byte[] Data)> ReadArchive(string path)
+    {
+        const uint nameList = 0x61580ac9;
+        byte[] archive = File.ReadAllBytes(path);
+        int Int(int at) => BinaryPrimitives.ReadInt32LittleEndian(archive.AsSpan(at));
+        byte[] Unpack(int at, int size)
+        {
+            var data = new byte[size];
+            for (int done = 0; done < size;)
+            {
+                int packed = Int(at), plain = Int(at + 4);
+                if (plain <= 0) throw new InvalidDataException($"{path} is damaged.");
+                using var block = new ZLibStream(new MemoryStream(archive, at + 8, packed), CompressionMode.Decompress);
+                block.ReadExactly(data, done, plain);
+                done += plain;
+                at += 8 + packed;
+            }
+            return data;
+        }
+        int directory = Int(0);
+        var entries = Enumerable.Range(0, Int(directory)).Select(i => directory + 4 + i * 12).Select(at => (Crc: (uint)Int(at), Place: Int(at + 4), Size: Int(at + 8))).ToList();
+        var list = entries.Single(e => e.Crc == nameList);
+        byte[] names = Unpack(list.Place, list.Size);
+        var files = entries.Where(e => e.Crc != nameList).OrderBy(e => e.Place).ToList();
+        var result = new List<(string, byte[])>();
+        for (int i = 0, at = 4; i < files.Count; i++)
+        {
+            int length = BinaryPrimitives.ReadInt32LittleEndian(names.AsSpan(at));
+            string name = System.Text.Encoding.Latin1.GetString(names, at + 4, length).TrimEnd('\0');
+            at += 4 + length;
+            // Only what is wanted here is unpacked.
+            if (name.StartsWith("ke", StringComparison.OrdinalIgnoreCase)) result.Add((name, Unpack(files[i].Place, files[i].Size)));
+        }
+        return result;
+    }
+
     private static string FindEverQuest(string? requested, string assetsRoot)
     {
         if (!string.IsNullOrWhiteSpace(requested)) return Path.GetFullPath(requested);
