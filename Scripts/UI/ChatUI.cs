@@ -33,6 +33,8 @@ internal partial class ChatUI : CanvasLayer
         public Amount Amount { get; set; }
         /// <summary>Windows with the same number lie in one place as tabs. 0 is a window by itself.</summary>
         public int Stack { get; set; }
+        /// <summary>A number of its own, for the windows that are snapped to it.</summary>
+        public int Id { get; set; }
         /// <summary>Another tab lies in front.</summary>
         public bool Back { get; set; }
         /// <summary>For each shape of screen. X, Y, W and H are from before there were several.</summary>
@@ -230,6 +232,7 @@ internal partial class ChatUI : CanvasLayer
     private void Close(Pane p)
     {
         Leave(p);
+        WindowSnap.Forget(p.Panel);
         _panes.Remove(p); p.Panel.Hide(); p.Panel.QueueFree();
         // What the player has hidden here stays hidden, and what another window shows need not come back.
         int back=_panes.Aggregate(p.Data.Took & p.Data.Mask,(mask,other)=>mask & ~other.Data.Mask);
@@ -247,7 +250,7 @@ internal partial class ChatUI : CanvasLayer
         var old=stack.Find(o=>!o.Data.Back) ?? p;
         foreach (var o in stack) { o.Data.Back=o!=p; o.Panel.Visible=o==p; }
         p.News=null;
-        if (old!=p) Follow(p,old);
+        if (old!=p) { Follow(p,old); WindowSnap.Replace(old.Panel,p.Panel); }
         foreach (var o in stack) Strip(o);
     }
 
@@ -279,7 +282,7 @@ internal partial class ChatUI : CanvasLayer
         bool front=!p.Data.Back;
         (p.Data.Stack,p.Data.Back)=(0,false);
         if (rest.Count==1) rest[0].Data.Stack=0;
-        if (front) Follow(rest[0],p);
+        if (front) { Follow(rest[0],p); WindowSnap.Replace(p.Panel,rest[0].Panel); }
         Front(front ? rest[0] : rest.Find(o=>!o.Data.Back)!);
         p.Panel.Show();
         Strip(p);
@@ -339,6 +342,12 @@ internal partial class ChatUI : CanvasLayer
     /// <summary>The window that this one would join if it were dropped now.</summary>
     private Pane? Under(Pane p)
     {
+        // Several windows together do not become a tab, nor does one that is about to snap to an edge.
+        return WindowSnap.WouldSnap || WindowSnap.Grouped(p.Panel) ? null : Over(p);
+    }
+
+    private Pane? Over(Pane p)
+    {
         var mouse=p.Drag.Pointer;
         return _panes.FindLast(o=>!o.Data.Back && !Stack(p).Contains(o) && o.Panel.GetGlobalRect().HasPoint(mouse));
     }
@@ -362,6 +371,7 @@ internal partial class ChatUI : CanvasLayer
             var screen=d.Y+d.H>1441 ? _root.Size : ScreenPlaces.Usual;
             d.Places=[Placed(new(d.X,d.Y),new(d.W,d.H),screen)];
         }
+        if (d.Id<=0 || _panes.Exists(o=>o.Data.Id==d.Id)) d.Id=Enumerable.Range(1,_panes.Count+1).First(id=>!_panes.Exists(o=>o.Data.Id==id));
         var p = new Pane(d);
         _panes.Add(p);
         _active = p;
@@ -425,7 +435,7 @@ internal partial class ChatUI : CanvasLayer
         p.Places = new(_root,panel,d.Places,()=>new(p.Places.Current.Width,p.Places.Current.Height),true);
         void Place(Vector2? point,Vector2 size,bool live=false)
         {
-            panel.Size=live ? size : WindowGesture.GridSize(_root,size.Max(new Vector2(285,140)));
+            panel.Size=live ? size : p.Places.Current.Exact ? size.Min(_root.Size) : WindowGesture.GridSize(_root,size.Max(new Vector2(285,140)));
             panel.Position=live ? point!.Value : WindowGesture.GridPosition(_root,panel.Size,point ?? p.Places.Position(panel.Size));
             float w=panel.Size.X,h=panel.Size.Y;
             add.Position=new(w-108,4);
@@ -436,12 +446,14 @@ internal partial class ChatUI : CanvasLayer
             p.Channel.Size=new(68,LineHigh);
             p.Input.Position=new(84,h-9-LineHigh);
             p.Input.Size=new(w-94,LineHigh);
+            WindowSnap.Touch(panel);
         }
         bool moved=false;
         var drag = p.Drag = new WindowGesture { Locked=()=>d.Locked, Changed=(pos,_)=>{ moved=true; Place(pos,panel.Size); Light(Under(p)); },
             Reflow=(corner,dir,start,delta)=>{
                 var room=new Vector2(dir.X<0 ? corner.X : _root.Size.X-corner.X,dir.Y<0 ? corner.Y : _root.Size.Y-corner.Y);
                 var size=(start+delta).Max(new Vector2(285,140)).Min(room);
+                p.Places.Edit().Exact=false;
                 Place(corner-size*(-dir).Max(Vector2.Zero),size,true);
             },
             Finished=()=>{
@@ -455,6 +467,22 @@ internal partial class ChatUI : CanvasLayer
             }};
         drag.Bind(panel);
         p.Place = (point,size)=>Place(point,size);
+        Vector2? Fitted(bool wide,float length)
+        {
+            var size=wide ? new Vector2(length,panel.Size.Y) : new(panel.Size.X,length);
+            return size.X>=285 && size.Y>=140 && size.X<=_root.Size.X && size.Y<=_root.Size.Y ? size : null;
+        }
+        WindowSnap.Add(new() { Key="chat"+d.Id,Root=_root,Panel=panel,Places=p.Places,Hud=true,Locked=()=>d.Locked,Fitted=Fitted,
+            Fit=(wide,length)=>
+            {
+                if (Fitted(wide,length) is not { } size) return;
+                p.Places.Edit().Exact=true;
+                Place(panel.Position,size);
+                Settle(p);
+                Strip(p);
+            },
+            Save=()=>{ Settle(p); Save(); },
+            Into=()=>Over(p) is { } other ? (other.Panel,drag.Pointer) : null });
         Fit(p);
         Replay(p);
     }

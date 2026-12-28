@@ -25,6 +25,7 @@ internal partial class WindowGesture : Node
     public Func<float>? PreferredScale;
     public Func<float>? SidePadding;
     public bool Held => _held;
+    private bool _moved;
     /// <summary>Where the pointer was last while it held this window.</summary>
     internal Vector2 Pointer { get; private set; }
     /// <summary>The button is down already, and from now on it moves this window.</summary>
@@ -32,6 +33,7 @@ internal partial class WindowGesture : Node
     {
         if (!Input.IsMouseButtonPressed(MouseButton.Left)) return;
         (_held,_pressed,_direction,_origin,_press)=(true,null,Vector2.Zero,_panel.Position,pointer);
+        _moved=false;
         Pointer=pointer;
         _startScale=PreferredScale?.Invoke() ?? _panel.Scale.X;
         _startSize=_panel.Size*_panel.Scale;
@@ -100,7 +102,7 @@ internal partial class WindowGesture : Node
     {
         _panel = panel;
         panel.AddChild(this);
-        panel.VisibilityChanged += () => { _held = false; _pressed = null; Raise(); };
+        panel.VisibilityChanged += () => { LetGo(); Raise(); };
         if (stack)
         {
             void Register()
@@ -128,7 +130,14 @@ internal partial class WindowGesture : Node
 
     public override void _Notification(int what)
     {
-        if (what == NotificationApplicationFocusOut) { _held = false; _pressed = null; }
+        if (what == NotificationApplicationFocusOut) LetGo();
+    }
+
+    private void LetGo()
+    {
+        if (_held && _moved) WindowSnap.Cancel();
+        _held = _moved = false;
+        _pressed = null;
     }
 
     public override void _Input(InputEvent input)
@@ -146,7 +155,12 @@ internal partial class WindowGesture : Node
                     _pressed = null;
                     if (GodotObject.IsInstanceValid(pressed)) Clicked?.Invoke(pressed);
                 }
-                else Finished?.Invoke();
+                else
+                {
+                    Finished?.Invoke();
+                    if (_moved) WindowSnap.Drop(_panel);
+                }
+                _moved = false;
                 viewport.SetInputAsHandled();
                 return;
             }
@@ -166,6 +180,7 @@ internal partial class WindowGesture : Node
                         return;
             viewport.GuiReleaseFocus();
             _held = true;
+            _moved = false;
             _origin = _panel.Position;
             _press = click.Position;
             _pressed = Clicked != null && _direction == Vector2.Zero ? hit : null;
@@ -179,6 +194,7 @@ internal partial class WindowGesture : Node
         Pointer = motion.Position;
         if (_pressed != null && motion.Position.DistanceTo(_press) < 5) { viewport.SetInputAsHandled(); return; }
         _pressed = null;
+        _moved = true;
         var bounds = _panel.GetParent<Control>().Size;
         var delta = (motion.Position - _press) / _panel.GetParent<Control>().GetGlobalTransform().Scale;
         var pos = _origin + delta;
@@ -188,6 +204,7 @@ internal partial class WindowGesture : Node
             if (Reflow != null)
             {
                 Reflow(_fixedCorner, _direction, _startSize, delta * _direction);
+                WindowSnap.Resizing(_panel);
                 viewport.SetInputAsHandled();
                 return;
             }
@@ -199,7 +216,15 @@ internal partial class WindowGesture : Node
             scale = Math.Min(Math.Clamp(_startScale + change, MinScale, MaxScale), Math.Min(room.X, room.Y));
             pos = _fixedCorner - GridSize(_panel.GetParent<Control>(), _panel.Size * scale) * (Vector2.One - _direction) / 2;
         }
-        Changed?.Invoke(pos.Clamp(Vector2.Zero, (bounds - _panel.Size * scale).Max(Vector2.Zero)), scale);
+        pos = pos.Clamp(Vector2.Zero, (bounds - _panel.Size * scale).Max(Vector2.Zero));
+        if (_direction == Vector2.Zero)
+        {
+            var root = _panel.GetParent<Control>().GetGlobalTransform();
+            pos = root.AffineInverse() * WindowSnap.Carry(_panel, root * pos, motion.CtrlPressed, motion.Position.DistanceTo(_press));
+        }
+        Changed?.Invoke(pos, scale);
+        if (_direction == Vector2.Zero) WindowSnap.Carried(_panel);
+        else WindowSnap.Resizing(_panel);
         viewport.SetInputAsHandled();
     }
 }

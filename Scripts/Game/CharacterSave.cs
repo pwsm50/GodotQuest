@@ -18,6 +18,8 @@ public sealed class HotbarSave
     public float Scale {get;set;}=1;
     public HotbarView View {get;set;}
     public bool Locked {get;set;}
+    /// <summary>A number of its own among the hotbars of the character, for the windows that are snapped to it.</summary>
+    public int Id {get;set;}
     public string[] Slots {get;set;}=new string[12];
     /// <summary>Position, columns and icon size for each shape of screen. The ones above are from before there were several.</summary>
     public List<ScreenPlace>? Places {get;set;}

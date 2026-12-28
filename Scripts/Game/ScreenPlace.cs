@@ -20,5 +20,8 @@ public sealed class ScreenPlace
     public float Width {get;set;}
     public float Height {get;set;}
 
+    /// <summary>The size is that of the window it was snapped to, so it is not rounded to the grid.</summary>
+    public bool Exact {get;set;}
+
     internal ScreenPlace Copy()=>(ScreenPlace)MemberwiseClone();
 }

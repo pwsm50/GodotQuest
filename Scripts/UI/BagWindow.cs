@@ -62,6 +62,10 @@ internal partial class BagWindow : CanvasLayer
             Changed=(pos,_)=>Place(pos)
         }.Bind(_frame,true);
         _root.Resized+=()=>Arrange();
+        if(Data.Id.Length==0) Data.Id=Guid.NewGuid().ToString("N");
+        // Bags are saved with the character.
+        Ready+=()=>WindowSnap.Add(new() { Key="bag"+Data.Id,Root=_root,Panel=_frame,Places=_places,Locked=()=>Data.Locked,
+            Fitted=(wide,length)=>Fitted(wide,length)?.Size,Fit=Fit,Save=()=>{} });
         Arrange();
     }
 
@@ -78,27 +82,64 @@ internal partial class BagWindow : CanvasLayer
         foreach(var cell in _cells) cell.Update(_sheet.IsCarried(cell));
     }
 
-    private int CellSize=>(int)UiEditController.Snap(Math.Clamp(_places.Current.Scale,45,120));
-    private int Pitch=>CellSize+Gap;
+    private const int SmallestCell=45, LargestCell=120;
+    private float CellSize
+    {
+        get
+        {
+            float size=Math.Clamp(_places.Current.Scale,SmallestCell,LargestCell);
+            return _places.Current.Exact ? size : UiEditController.Snap(size);
+        }
+    }
+    private float Pitch=>CellSize+Gap;
 
     private void Arrange(Vector2 preview=default)
     {
         if(_root.Size.X<1 || _root.Size.Y<1) return;
         int count=_cells.Length;
-        int maxCols=Math.Clamp((int)(_root.Size.X-Gap)/Pitch,1,count);
-        int maxRows=Math.Max(1,(int)(_root.Size.Y-Gap-Header)/Pitch);
+        int maxCols=Math.Clamp((int)((_root.Size.X-Gap)/Pitch+.001f),1,count);
+        int maxRows=Math.Max(1,(int)((_root.Size.Y-Gap-Header)/Pitch+.001f));
         int cols=Math.Clamp(_places.Current.Columns,Math.Min(maxCols,(count+maxRows-1)/maxRows),maxCols);
         int rows=(count+cols-1)/cols;
-        var size=WindowGesture.GridSize(_root,new Vector2(cols*Pitch+Gap,rows*Pitch+Gap+Header).Max(preview));
+        var size=new Vector2(cols*Pitch+Gap,rows*Pitch+Gap+Header).Max(preview);
+        if(!_places.Current.Exact) size=WindowGesture.GridSize(_root,size);
         _frame.Size=size;
         _title.Size=new(Math.Max(0,size.X-50),Header-4);
         _close.Position=new(size.X-35,7);
         for(int i=0;i<count;i++)
         {
-            _cells[i].Button.Position=new(Gap+i%cols*Pitch,Header+i/cols*Pitch);
+            _cells[i].Button.Position=new(Gap+i%cols*Pitch,Header+(i/cols)*Pitch);
             _cells[i].Button.Scale=Vector2.One*CellSize/Cell;
         }
         _frame.Position=WindowGesture.GridPosition(_root,size,_places.Position(size));
+        WindowSnap.Touch(_frame);
+    }
+
+    /// <summary>As many slots side by side as keep them near their size, so that the bag is that wide or high.</summary>
+    private (int Columns,float Cell,Vector2 Size)? Fitted(bool wide,float length)
+    {
+        (int Columns,float Cell,Vector2 Size)? best=null;
+        int count=_cells.Length;
+        foreach(int columns in Enumerable.Range(1,count).Where(c=>count%c==0 || c==_places.Current.Columns))
+        {
+            int rows=(count+columns-1)/columns;
+            float cell=(wide ? (length-Gap)/columns : (length-Gap-Header)/rows)-Gap;
+            if(cell<SmallestCell || cell>LargestCell) continue;
+            var size=new Vector2(columns,rows)*(cell+Gap)+new Vector2(Gap,Gap+Header);
+            if(size.X>_root.Size.X+.1f || size.Y>_root.Size.Y+.1f) continue;
+            if(best is not {} other || Math.Abs(Math.Log(cell/CellSize))<Math.Abs(Math.Log(other.Cell/CellSize))) best=(columns,cell,size);
+        }
+        return best;
+    }
+
+    private void Fit(bool wide,float length)
+    {
+        if(Fitted(wide,length) is not {} fit) return;
+        var place=_places.Edit();
+        (place.Columns,place.Scale,place.Exact)=(Data.Columns=fit.Columns,fit.Cell,true);
+        var at=_frame.Position;
+        Arrange();
+        Place(at);
     }
 
     internal Rect2 Area=>new(_frame.Position,_frame.Size);
@@ -146,12 +187,14 @@ internal partial class BagWindow : CanvasLayer
         if(e is not InputEventMouseButton {Pressed:true,ButtonIndex:MouseButton.Right} click) return;
         Clear(_menu);
         Btn(_menu,Data.Locked?"Unlock position":"Lock position",12,12,292,51,()=>{ Data.Locked=!Data.Locked; _dismiss.Hide(); },size:22);
-        var label=Txt(_menu,$"Icon size   {CellSize} px",20,69,272,40,21,Gold);
+        var label=Txt(_menu,$"Icon size   {CellSize:0} px",20,69,272,40,21,Gold);
         var slider=At(_menu,new HSlider{MinValue=45,MaxValue=120,Step=5,Value=CellSize,FocusMode=Control.FocusModeEnum.None},20,111,272,34);
         slider.ValueChanged+=value=>{
-            _places.Edit().Scale=(float)value;
+            var place=_places.Edit();
+            (place.Scale,place.Exact)=((float)value,false);
             Arrange();
-            label.Text=$"Icon size   {CellSize} px";
+            WindowSnap.Changed(_frame);
+            label.Text=$"Icon size   {CellSize:0} px";
         };
         _menu.Position=click.GlobalPosition.Clamp(Vector2.Zero,(_dismiss.Size-_menu.Size).Max(Vector2.Zero));
         _dismiss.Show();

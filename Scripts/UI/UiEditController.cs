@@ -225,6 +225,7 @@ public partial class UiEditController : CanvasLayer
         if (!IsInstanceValid(entry.Target)) return false;
         SetTargetGlobalRect(entry, snapped);
         FloatingPanel.Of(entry.Target)?.Save();
+        WindowSnap.Changed(entry.Target);
         _selected = entry;
         UpdateRowSelection();
         UpdateSelectionOverlay();
@@ -451,7 +452,11 @@ public partial class UiEditController : CanvasLayer
                         rect = new Rect2(_dragStartRect.Position + shift, size);
                     }
                     Rect2 snapped = SnapRect(rect);
+                    bool moves = _resizeDirection == Vector2.Zero;
+                    if (moves) snapped.Position = WindowSnap.Carry(_dragEntry.Target, snapped.Position, motion.CtrlPressed, delta.Length());
                     SetTargetGlobalRect(_dragEntry, snapped, _resizeDirection);
+                    if (moves) WindowSnap.Carried(_dragEntry.Target);
+                    else WindowSnap.Resizing(_dragEntry.Target);
                     _dragEntry.Customized = true;
                     _dragEntry.StoredRect = snapped;
                     UpdateSelectionOverlay();
@@ -792,7 +797,11 @@ public partial class UiEditController : CanvasLayer
         _resizeDirection = Vector2.Zero;
         if (entry != null && save)
         {
-            if (IsInstanceValid(entry.Target)) FloatingPanel.Of(entry.Target)?.Save();
+            if (IsInstanceValid(entry.Target))
+            {
+                FloatingPanel.Of(entry.Target)?.Save();
+                WindowSnap.Drop(entry.Target);
+            }
             SaveLayout();
             UpdateRowState(entry);
         }
