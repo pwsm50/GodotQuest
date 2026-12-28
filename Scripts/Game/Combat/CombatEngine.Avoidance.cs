@@ -57,8 +57,38 @@ public sealed partial class CombatEngine
     private float MobHitChance(CombatMob mob)
     {
         if (ActiveDiscipline is { NeverHit: true }) return 0f;
-        float chance = Math.Clamp(0.58f + (mob.Level - _player.Level) * 0.03f, 0.2f, 0.92f) / (1f + Learned(AaEffect.Avoidance) / 100f);
-        return ActiveDiscipline is { Evasion: not 0 } style ? Math.Min(1f, chance / (1f + style.Evasion / 100f)) : chance;
+        int evasion = Evasion(_player.GetSkill(SkillDatabase.Defense), _player.GetStat(StatId.Agility), _player.Level);
+        evasion = evasion * (100 + Learned(AaEffect.Avoidance)) / 100;
+        return HitChance(Aim(mob), evasion * (100 + (ActiveDiscipline?.Evasion ?? 0)) / 100);
+    }
+
+    /// <summary>The same against a pet, which evades as any creature of its level.</summary>
+    private static float MobHitChance(CombatMob mob, PetState pet) => HitChance(Aim(mob), Math.Min(pet.Level <= 50 ? 400 : 460, pet.Level * 9 + 5));
+
+    /// <summary>How well a creature aims. Those of the Planes of Power are better at it.</summary>
+    internal static int Aim(CombatMob mob)
+    {
+        int level = mob.Level;
+        int skill = mob.OfLatePlanes ? level > 50 ? 250 + level : Math.Min(level * 6, 275) : level > 50 ? 250 : Math.Min(level * 5, 210);
+        // Offense and the weapon, which creatures master equally.
+        return 7 + skill * 2 + (level < 3 ? 2 : 0);
+    }
+
+    /// <summary>How well a character keeps out of the way. Agility above 200 adds nothing.</summary>
+    internal static int Evasion(int defense, int agility, int level)
+    {
+        int ease = level < 7 ? 35 : level < 20 ? 55 : level < 40 ? 70 : 80;
+        int nimble = agility < 40 ? 25 * (agility - 40) / 40
+            : agility < 60 ? 0
+            : agility < 75 ? 2 * (28 - (200 - agility) / 5) / 3
+            : 2 * (ease - (200 - Math.Min(200, agility)) / 5) / 3;
+        return Math.Max(1, Math.Max(0, defense) * 400 / 225 + nimble);
+    }
+
+    internal static float HitChance(int aim, int evasion)
+    {
+        float reach = (aim + 10) * 1.21f, dodge = evasion + 10;
+        return reach > dodge ? 1f - dodge / (reach * 2f) : reach / (dodge * 2f);
     }
 
     /// <summary>A torch or a drum in the main hand is no use for striking back. Bare hands are.</summary>

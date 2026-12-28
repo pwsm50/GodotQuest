@@ -121,9 +121,34 @@ internal static class MeleeChecks
     private static string Dagger(ClassId c) => Find(i => i is { IsWeapon: true, WeaponSkill: "1H Piercing", Slot: EquipSlot.MainHand } && i.AllowsClass(c.ToString()) && i.WeaponDamage >= 8, "dagger");
     private static string Shield(ClassId c) => Find(i => i.Kind == ItemKind.Shield && i.Fits(EquipSlot.OffHand) && i.AllowsClass(c.ToString()) && i.Ac >= 5, "shield");
 
+    /// <summary>How often creatures hit, against what players of 2003 and 2004 measured. The chances leave out dodge, parry and riposte.</summary>
+    private static void HitChances()
+    {
+        static float Chance(int creature, int defense, int agility, int level, int learned, bool planes = false)
+            => CombatEngine.HitChance(CombatEngine.Aim(new CombatMob { Level = creature, OfLatePlanes = planes }), CombatEngine.Evasion(defense, agility, level) * (100 + learned) / 100);
+        foreach (var (who, creature, defense, agility, learned, hits) in new[]
+        {
+            ("enchanter, Combat Agility 2", 60, 145, 114, 5, .748f), ("enchanter, Combat Agility 3", 60, 145, 114, 10, .717f),
+            ("druid, Combat Agility 3", 60, 200, 170, 10, .632f), ("druid with Lightning Reflexes 5", 60, 203, 193, 25, .557f),
+        })
+        {
+            float chance = Chance(creature, defense, agility, 65, learned);
+            Check(MathF.Abs(chance - hits) < .03f, $"{who}: {chance:P1} against {hits:P1} measured");
+        }
+        Check(Chance(65, 252, 200, 65, 0, true) > Chance(65, 252, 200, 65, 0), "creatures of the Planes of Power aim better");
+        foreach (var (level, foe, least, most) in new[] { (60, 45, .48f, .58f), (50, 50, .48f, .58f), (50, 30, .33f, .43f), (50, 10, .1f, .2f), (1, 1, .4f, .6f) })
+        {
+            var r = Fight(RaceId.Human, ClassId.Warrior, level, foe, passive: false, behind: false);
+            r.Run(600f);
+            float hits = r.Of("me Damage") / (float)Math.Max(1, r.Of("me Damage") + r.Of("me Miss"));
+            Check(hits > least && hits < most, $"a level {foe} creature finds a level {level} warrior {hits:P0} of the time");
+        }
+    }
+
     internal static bool RunRules()
     {
         _failures = 0;
+        HitChances();
         int open = Expansions.Open;
         try
         {

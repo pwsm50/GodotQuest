@@ -78,7 +78,7 @@ Code: `CombatEngine.Melee.cs`. The rules are those of the [EQMacEmu (TAKP) serve
   | Paladin, Ranger, Shadow Knight | 20 | 200 | 50% |
 
   Levels and skills are from the TAKP database, and the levels match the [Project 1999 wiki](https://wiki.project1999.com/Skill_Double_Attack). Bards and casters never learn it.
-- Not changed: the chance to hit, and what mobs do to players. Paul chose on 2026-12-27 to leave player armor as it is. It takes `armor / (100 + armor)` off, so level 50 mobs hit armored players less hard than in EverQuest.
+- Not changed: the chance of players to hit. How often mobs hit is in [balance](balance.md#how-often-creatures-hit). Paul chose on 2026-12-27 to leave player armor as it is. It takes `armor / (100 + armor)` off, so level 50 mobs hit armored players less hard than in EverQuest.
 
 ## Rest
 

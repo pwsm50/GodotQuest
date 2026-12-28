@@ -60,7 +60,7 @@ Warriors from level 30 can stand in for the player they have targeted with `/shi
 
 ## Where the game differs
 
-- The chance to hit, for players and creatures, and what armor absorbs are the game's own. Paul chose to leave player armor as it is.
+- The chance of players to hit, and what armor absorbs, are the game's own. Creatures hit [by TAKP's rule](balance.md#how-often-creatures-hit). Paul chose to leave player armor as it is.
 - That disciplines belong to Kunark is general knowledge. No source with a date was found.
 - Other players do not see the arrow.
 - Arrows are a simple drawn shape, not EverQuest's model.
