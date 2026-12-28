@@ -6,7 +6,7 @@ namespace CampCheck.UI;
 
 /// <summary>
 /// The compass at the top of the screen. The directions slide past the mark in the middle as the player turns, and a dot shows
-/// where the followed creature is. It is drawn again only when something on it has moved.
+/// where the followed creature is, or else the waypoint. It is drawn again only when something on it has moved.
 /// </summary>
 internal sealed partial class CompassBar : Control
 {
@@ -16,6 +16,8 @@ internal sealed partial class CompassBar : Control
     private static readonly string[] Names = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
     private static readonly Color Shadow = new("05070ad8"), Ink = new("e9e2d2"), Gold = new(Folio.Gold), Dim = new("b9ab8d");
     private Tracker? _tracker;
+    private Waypoint? _waypoint;
+    private Color _tone;
     private string? _id;
     private Vector2 _mob;
     private ulong _last;
@@ -23,7 +25,7 @@ internal sealed partial class CompassBar : Control
 
     /// <summary>Where the player looks, in degrees clockwise from north.</summary>
     internal float Heading { get; private set; }
-    /// <summary>Degrees from the middle to the followed creature, negative to the left, or null when nothing is followed.</summary>
+    /// <summary>Degrees from the middle to the followed creature or the waypoint, negative to the left, or null without either.</summary>
     internal float? Lead { get; private set; }
 
     internal CompassBar()
@@ -33,6 +35,8 @@ internal sealed partial class CompassBar : Control
     }
 
     internal void SetTracker(Tracker tracker) => _tracker = tracker;
+
+    internal void SetWaypoint(Waypoint waypoint) => _waypoint = waypoint;
 
     internal static float HeadingOf(float yaw) => Mathf.PosMod(270 - Mathf.RadToDeg(yaw), 360);
     /// <summary>The shortest turn from one heading to another, right is positive.</summary>
@@ -51,10 +55,23 @@ internal sealed partial class CompassBar : Control
             var at = ZoneMap.Flat(mob.X, mob.Z);
             _mob = _id == mob.Id ? _mob.Lerp(at, 1 - MathF.Exp(-8 * step)) : at;
             _id = mob.Id;
+            Point(ZoneMapView.ToneOf(mob.Kind));
+        }
+        else
+        {
+            _id = null;
+            if (_waypoint?.Place is { } place)
+            {
+                _mob = ZoneMap.Flat(place.At.X, place.At.Z);
+                Point(ZoneMapView.Wisp);
+            }
+        }
+        void Point(Color tone)
+        {
             var way = _mob - ZoneMap.Flat(feet.X, feet.Z);
             Lead = Turn(Heading, Mathf.RadToDeg(MathF.Atan2(way.X, -way.Y)));
+            if (_tone != tone) (_tone, _drawnDot) = (tone, float.NaN);
         }
-        else _id = null;
         float dot = Lead ?? float.NaN;
         if (MathF.Abs(Turn(_drawnHeading, Heading)) < .05f && (float.IsNaN(dot) ? float.IsNaN(_drawnDot) : MathF.Abs(dot - _drawnDot) < .05f)) return;
         (_drawnHeading, _drawnDot) = (Heading, dot);
@@ -87,12 +104,12 @@ internal sealed partial class CompassBar : Control
         // The mark in the middle: where the player looks.
         DrawColoredPolygon([new(middle - 10, 1), new(middle + 10, 1), new(middle, 14)], Shadow);
         DrawColoredPolygon([new(middle - 7, 2), new(middle + 7, 2), new(middle, 11)], Gold);
-        if (Lead is not { } lead || _tracker?.Followed is not { } mob) return;
+        if (Lead is not { } lead) return;
         float edge = middle - 34;
         float dot = Math.Clamp(lead * PerDegree, -edge, edge);
         var spot = new Vector2(middle + dot, line + 14);
         const float side = 46;
-        DrawTextureRect(ZoneMapView.Dot, new Rect2(spot - Vector2.One * side / 2, Vector2.One * side), false, ZoneMapView.ToneOf(mob.Kind));
+        DrawTextureRect(ZoneMapView.Dot, new Rect2(spot - Vector2.One * side / 2, Vector2.One * side), false, _tone);
         DrawArc(spot, 13.5f, 0, MathF.Tau, 28, new Color("fff3cf"), 2, true);
         if (MathF.Abs(lead * PerDegree) <= edge) return;
         // Behind the player: an arrow for the shorter way around.

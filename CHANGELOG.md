@@ -1,5 +1,12 @@
 # EverQuest changelog
 
+## Unreleased — Waypoints on the map
+
+- Right-click the full map and choose "Set Waypoint". The wisp leads you there, with a pin and a line on both maps and a dot on the compass. Every class can do it.
+- Click the name of a neighbouring zone on the map to be led to its zone line.
+- Right-click the waypoint to clear it, on either map. It also goes when you reach it or leave the zone.
+- It works the same on a server, and only you see it. See [waypoints](docs/reference/tracking.md#waypoints).
+
 ## Unreleased — Checks leave the player's files alone
 
 - Every check plays in an empty folder of its own: characters, worlds, settings, window places, icon choices and logs. Until now, checks could change `settings.cfg` and wrote into the logs of a running game.
@@ -11,6 +18,13 @@
 - P, or Items in the pet window, shows the eight things your pet can carry. Drop an item there to give it away for good.
 - A pet no longer takes a bag, which used to lose what was in it.
 - See [pets](docs/reference/pets.md#in-a-fight).
+## Unreleased — Drop and delete items
+
+- Pick up an item and click the ground, or drag it out of the window, to drop it. Anybody can pick it up, and after 30 minutes it is gone.
+- Options, Gameplay has a switch for the question before dropping.
+- The character window has a Delete button, which also takes No Drop items. It always asks.
+- Server and players have to update together.
+- See [items on the ground](docs/reference/ground-items.md).
 
 ## Unreleased — Creatures ride lifts
 
@@ -38,6 +52,7 @@
 
 - Creatures walk around walls, trees and fences, through doorways, up stairs and over bridges, instead of pushing against them and then walking through. This goes for chases, guards, the walk home, patrols and test players, in every zone.
 - Patrols keep to EverQuest's routes and leave them only where a route leads through something solid.
+- The game and the server no longer freeze for a quarter second now and then, mostly just after entering a zone.
 - It works the same on a server. Zones need no new files. See [pathfinding](docs/reference/pathfinding.md).
 
 ## Unreleased — Ships that sail

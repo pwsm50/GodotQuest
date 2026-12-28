@@ -33,6 +33,8 @@ internal sealed class WorldSave
     public long SavedMs { get; set; }
     /// <summary>On a server: corpses that anybody may loot.</summary>
     public List<Game.Items.Remains>? Free { get; set; }
+    /// <summary>What players put on the ground.</summary>
+    public List<Game.Items.DroppedThing>? Dropped { get; set; }
     /// <summary>Merchants whose shelves differ from their lists.</summary>
     public Dictionary<string, Game.Items.ShopShelf>? Shops { get; set; }
 
@@ -142,7 +144,7 @@ public partial class GameplaySession
     internal WorldSave CaptureWorld(string characterId)
     {
         var save = new WorldSave { Zone = _world.ZoneCode, CharacterId = characterId, SavedMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),
-            PopulationRevision = _world.ZoneCode == "gfaydark" ? 1 : Content.Population != null ? ZonePopulation.Revision : 0, Shops = Shops.Save() };
+            PopulationRevision = _world.ZoneCode == "gfaydark" ? 1 : Content.Population != null ? ZonePopulation.Revision : 0, Shops = Shops.Save(), Dropped = CaptureDropped() };
         foreach (var npc in Content.Npcs)
         {
             bool created = npc.Id.StartsWith("debug_", StringComparison.Ordinal);
@@ -177,6 +179,7 @@ public partial class GameplaySession
         _initialWorld = null;
         if (save == null) return;
         Shops.Restore(save.Shops);
+        RestoreDropped(save.Dropped);
         float slept = save.SleptMs > 0 ? MathF.Max(0f, (DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() - save.SleptMs) / 1000f) : 0f;
         float rested = save.SavedMs > 0 ? Math.Clamp((DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() - save.SavedMs) / 1000f / CombatEngine.EffectTickSeconds * CombatEngine.RestPercent / 100f, 0f, 1f) : 0f;
         foreach (var (id,state) in save.Actors)

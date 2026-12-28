@@ -31,3 +31,9 @@ With `--self-test`:
 | `CAMP_CHECK_PATHS=1` | Made-up rooms: a doorway, a dead end, stairs, a ledge, a closed room. Needs no zones |
 | `CAMP_CHECK_PATHS=zone,zone` | Converted zones, run as a server does: ten minutes of patrols and up to 40 chases. Counts steps through walls |
 | `CAMP_CHECK_NO_PATHS=1` | Together with any other check: switches the path finder off, to compare |
+
+## Cost
+
+Searches run on one background thread that gives way to the game. What is known about the ground sits in a few long lists per square instead of an object per spot, because .NET stops every thread while it moves small objects.
+
+`ShortPauses` runs in every frame of the game and the server, and cleans up memory each time 16 MB of new objects have piled up. Left alone, .NET waits for about 256 MB. In the cloud's stand-in Greater Faydark that froze the game for 321 ms a few seconds after entering and for 225 ms later on. Now the longest stop after loading is 12 ms.

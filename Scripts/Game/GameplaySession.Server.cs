@@ -25,6 +25,9 @@ internal interface IZoneEar
     void Laid(int number, int item, Vector3 at);
     void Lifted(int number);
     void UseDoor(int id, bool open);
+    void Dropped(int number, DroppedThing thing);
+    void Undropped(int number);
+    void HandDropped(ushort to, InventoryItem what);
     /// <summary>How high a lift is, from 0 to 1, and whether it moves.</summary>
     (float Height, bool Moves)? LiftAt(int id);
 }
@@ -203,6 +206,7 @@ public partial class GameplaySession
         Combat.TickHeld(dt);
         foreach (var fighter in _fighters.Values) fighter.Engine.WatchCharm();
         TickQuests(dt);
+        TickDropped(dt);
     }
 
     private void Act(string id, AvatarAnimState state)
