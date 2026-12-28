@@ -721,8 +721,10 @@ public abstract partial class CampCheckApp : Node3D
                 void Note(bool ok,string what) { GD.Print($"BESTIARY {(ok ? "ok  " : "FAIL")} {what}"); if (!ok) wrong++; }
                 try
                 {
-                    if (OS.GetEnvironment("CAMP_CHECK_BESTIARY_PART") != "window") BestiaryChecks.Data(Note);
-                    if (OS.GetEnvironment("CAMP_CHECK_BESTIARY_PART") != "data") await BestiaryChecks.Window(bookGame,_session,Note,name => shown ? CaptureAsync(name) : Task.CompletedTask);
+                    string part = OS.GetEnvironment("CAMP_CHECK_BESTIARY_PART");
+                    if (part == "models") await BestiaryChecks.Models(bookGame,Note,name => shown ? CaptureAsync(name) : Task.CompletedTask);
+                    if (part is "" or "data") BestiaryChecks.Data(Note);
+                    if (part is "" or "window") await BestiaryChecks.Window(bookGame,_session,Note,name => shown ? CaptureAsync(name) : Task.CompletedTask);
                 }
                 catch (Exception e) { Note(false,e.ToString()); }
                 GD.Print($"BESTIARY {wrong} failures");
