@@ -132,6 +132,8 @@ public abstract partial class CampCheckApp : Node3D
         {
             opts = CmdLineOptions.Parse(OS.GetCmdlineUserArgs());
             benchmark = opts.Benchmark || BenchmarkDefault;
+            // Also a check's server, which knows it by the variables.
+            if (!benchmark && (opts.SelfTest || opts.VisualTest || opts.SkipMenu || WindowSetup.IsCheck)) WindowSetup.StepBack();
         }
         catch (Exception ex)
         {
