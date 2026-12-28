@@ -5,10 +5,18 @@
 - What has to wait on a hotbar is dark, and lights up from the bottom to the top with a hard edge until it can be used again. Small digits in the top left corner tell the minutes and seconds.
 - See [cooldowns](docs/reference/controls.md#cooldowns-on-the-hotbar).
 
+## Unreleased — Loot window by item
+
+- The loot window shows each item once, with how many there are, instead of one corpse after the other. A click takes them all, Ctrl-click asks how many.
+- With the mouse on an item, a list beside the window shows which creatures dropped it. A click on a name lights up that corpse in the world for a minute.
+- Right-click a corpse to open the loot window again.
+- Auto-loot, auto-sell and auto-destroy now apply at once to everything of that item in the loot window, and not only to future drops.
+
 ## Unreleased — Ladders can be climbed
 
 - Walk or swim into a ladder and keep going to climb it, move back to climb down, and jump to let go. At the top you step off by yourself. This works for all 118 upright ladders in 30 zones, among them the ones out of Crushbone's moat.
 - Other players on a server see you climb.
+- Pets and creatures with hands follow you up. `Climbers.json` lists who climbs.
 - See [ladders](docs/reference/ladders.md).
 
 ## Unreleased — No more stripes on the ground

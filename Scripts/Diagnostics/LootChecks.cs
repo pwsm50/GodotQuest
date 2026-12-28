@@ -53,7 +53,7 @@ internal static class LootChecks
         game.ChatInput("/loot");
         var first=ledger.Pending[0];
         var material=first.Drops[0].Id;
-        ledger.SetRule(material,LootRule.Sell);
+        ledger.Rules[material]=LootRule.Sell;
         var snapshot=new CharacterSave();
         snapshot.Capture(world);
         snapshot.Pack=inv;
@@ -79,7 +79,7 @@ internal static class LootChecks
         ledger.SetRule(bound.Id,LootRule.Sell);
         ledger.Kill(victims[0]);
         Check(game.Combat.CoinsCopper==purse && ledger.Pending.Single().Drops.Single().Id==bound.Id,"auto sell leaves No Drop items");
-        ledger.Take(ledger.Pending[0],ledger.Pending[0].Drops[0]);
+        ledger.Take(bound.Id);
         ledger.SetRule(bound.Id,LootRule.Manual);
         ledger.Roll=roll;
         int count=game.Character.Inventory.AllIds().Count(x=>x==material);

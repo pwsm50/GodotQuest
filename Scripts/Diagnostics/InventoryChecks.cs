@@ -234,7 +234,7 @@ internal static class InventoryChecks
         game.Loot.Restore([new Remains{Name="a test skeleton",Model="ske",Height=6,Copper=0,Drops=[new(){Id="silk_thread",Count=3}]}],new());
         game.LootPanel.Open();
         await Frames();
-        var row=game.LootPanel.FindChildren("*","Button",true,false).OfType<Button>().First(b=>b.TooltipText.StartsWith("Silk Thread"));
+        var row=game.LootPanel.RowForTest("silk_thread")!.GetChild<Button>(0);
         // Bring the bag above the loot window first, as a player would.
         Drag(frame.GlobalPosition+new Vector2(60,20),new Vector2(300,60));
         Drag(Center(row),Center(bag.CellForTest(3)));
