@@ -1,5 +1,13 @@
 # EverQuest changelog
 
+## Unreleased — EverQuest's own numbers for every spell
+
+- The last 118 invented spells and songs, most of them up to level 20, are gone. The real ones took their place, with their own levels, mana, cast times and strengths. A character keeps what it learned.
+- Every spell has its own range instead of 40 m. Most harmful spells reach 61 m and most helpful ones 30 m.
+- Eight spells that were missing by mistake are in, such as Cannibalize II, Concussion and Scale of Wolf.
+- Sleep has its real level limit, stuns end at level 55 creatures and fear at 52.
+- See [class spells](docs/reference/class-spells.md).
+
 ## Unreleased — Choose your keys, and first-person view
 
 - Every key can be changed under Escape, Controls, also to combinations such as Ctrl+E and to extra mouse buttons. Strafing left and right have actions of their own now, without a key at first.

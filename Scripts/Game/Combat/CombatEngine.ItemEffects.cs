@@ -124,7 +124,7 @@ public sealed partial class CombatEngine
     private static readonly HashSet<int> Works = new()
     {
         0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 18, GoodwillEffect, 20, 21, 22, 23, 24, 26, 27, 28, 30, 31, 32, 33, 35, 36, 40, 42, 46, 47, 48, 49, 50, 55, 57, 58, 59,
-        63, 64, 65, 66, 68, 69, 71, 74, 77, 79, 83, 85, 86, 87, 96, 97, 99, 100, 101, 111,
+        63, 64, 65, 66, 68, 69, 71, 74, 77, 79, 83, 85, 86, 87, 96, 97, 99, 100, 101, 111, 115,
     };
 
     private string? WhyNoPoison(ItemDef item)
@@ -301,7 +301,7 @@ public sealed partial class CombatEngine
             else if (fx.Kind == 15 && spell.DurationFormula == 0 && value < 0) mob.Mana = Math.Max(0, mob.Mana + value);
             else if (fx.Kind == 27) DispelMob(mob, value);
             else if (fx.Kind == 92) hate += value;
-            else if (fx.HasLevelLimit && fx.Max > 0 && mob.Level > fx.Max) Message?.Invoke($"{mob.Name} is too powerful for {spell.Name}.");
+            else if (fx.HasLevelLimit && mob.Level > fx.LevelLimit) Message?.Invoke($"{mob.Name} is too powerful for {spell.Name}.");
         }
         if (by != null) damage = by.Scaled(damage + damage * Focus(MoreDamage, by.Ability) / 100);
         ActiveEffect? lasting = by != null ? LastingPart(by, mob.Level, onPlayer: false) : SpellEffects.Build(spell, level, mob.Level, onPlayer: false, _rng);
