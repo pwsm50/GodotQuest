@@ -103,7 +103,7 @@ public partial class PlayerController : CharacterBody3D
 
     private void WatchFall()
     {
-        if (_swimming || Flying || DebugMovement || IsLevitating || _dead) { (_falling, _fallCounts) = (false, true); return; }
+        if (_swimming || _ladder != null || Flying || DebugMovement || IsLevitating || _dead) { (_falling, _fallCounts) = (false, true); return; }
         if (!IsGrounded)
         {
             _fallTop = _falling ? MathF.Max(_fallTop, GlobalPosition.Y) : GlobalPosition.Y;
@@ -189,7 +189,7 @@ public partial class PlayerController : CharacterBody3D
     public int FallRescueCount { get; private set; }
     // MoveAndSlide retains its last floor contact while noclip bypasses physics.
     private bool _phased;
-    public bool IsGrounded => !_phased && IsOnFloor();
+    public bool IsGrounded => !_phased && _ladder == null && IsOnFloor();
     public Vector3 LastSafePosition => _lastSafe;
 
     /// <summary>
@@ -262,7 +262,7 @@ public partial class PlayerController : CharacterBody3D
     internal float SwimPitch => _tilt.Pitch;
     internal float TreadPitch => _swimShape.RestPitch;
 
-    private void Aim() => _modelRoot.Rotation = new Vector3(0f, FacingYaw + ModelFacingOffsetYaw, _tilt.Pitch);
+    private void Aim() => _modelRoot.Rotation = new Vector3(0f, BodyYaw + ModelFacingOffsetYaw, _tilt.Pitch);
     public bool HasMoveClip => _walkClip != null || _runClip != null;
     public AvatarAnimState CurrentState => _currentState;
     public string CurrentClip => Shot?.Clip ?? _currentClip ?? "";
@@ -716,11 +716,14 @@ public partial class PlayerController : CharacterBody3D
             }
             else if (jumpPressed) _spaceWindow = .32;
         }
-        bool grounded = IsGrounded;
+        bool climbs = Climb(wishDir, jumpPressed, walk, dt, out bool letGo);
+        if (letGo) jumpPressed = false;
+        TurnBody(dt);
+        bool grounded = IsGrounded && !letGo;
         // Levitation lifts the feet out of the water, even off the bottom.
         if (IsLevitating && !_dead && Submerged(.05f)) grounded = false;
         // Shallow ground ends the swim.
-        _swimming = !Flying && !IsLevitating && (_swimming ? Submerged(.1f) && (Submerged(.6f) || !CanStand(grounded)) : Submerged(.7f));
+        _swimming = !climbs && !Flying && !IsLevitating && (_swimming ? Submerged(.1f) && (Submerged(.6f) || !CanStand(grounded)) : Submerged(.7f));
         float runSpeed = MathF.Max(0.5f, MoveSpeedMetersPerSecond);
         // Shift dives while swimming, so it does not also slow the swimmer.
         float speed = DebugMovement ? DebugSpeed : walk && !_swimming ? WalkSpeed * (runSpeed / RunSpeed) : runSpeed;
@@ -728,7 +731,11 @@ public partial class PlayerController : CharacterBody3D
         Vector3 horizontalBefore;
         float yawBefore = FacingYaw;
 
-        if (Flying && !_dead)
+        if (climbs)
+        {
+            horizontalBefore = Velocity = Vector3.Zero;
+        }
+        else if (Flying && !_dead)
         {
             horizontalBefore = wishDir * speed;
             Velocity = horizontalBefore + Vector3.Up * ((jumpHeld ? 1 : 0) - (walk ? 1 : 0)) * speed;
@@ -783,7 +790,8 @@ public partial class PlayerController : CharacterBody3D
             Velocity = new Vector3(Velocity.X, JumpSpeed, Velocity.Z);
             grounded = false;
         }
-        if (IsLevitating && !Flying && !_dead && !grounded)
+        if (climbs) { }
+        else if (IsLevitating && !Flying && !_dead && !grounded)
             Velocity = new Vector3(Velocity.X, Submerged(.05f) ? LevitateRiseSpeed : Submerged(-.02f) && Velocity.Y <= LevitateRiseSpeed ? 0f
                 : MathF.Max(Velocity.Y - Gravity * dt, -LevitateSinkSpeed), Velocity.Z);
         else if ((!Flying || _dead) && !grounded && !_swimming)
@@ -803,7 +811,9 @@ public partial class PlayerController : CharacterBody3D
         Vector3 before = GlobalPosition;
         bool runningOnGround = grounded && !Flying && horizontalBefore.LengthSquared() > 1e-6f;
         _phased = Phasing;
-        if (_phased)
+        if (climbs)
+            GlobalPosition = _climbTo;
+        else if (_phased)
             GlobalPosition += Velocity * dt;
         else if (runningOnGround)
             MoveAlongGround(horizontalBefore, dt);
@@ -825,7 +835,7 @@ public partial class PlayerController : CharacterBody3D
         Aim();
 
         // Track the airborne apex so short jumps never switch to the Fall animation.
-        if (IsGrounded || _swimming || Phasing)
+        if (IsGrounded || _swimming || climbs || Phasing)
         {
             _airborne = false;
         }
@@ -862,7 +872,7 @@ public partial class PlayerController : CharacterBody3D
             // Touching down on a slope slides for one step, which is no reason to start a run.
             : IsGrounded ? Math.Min(planarSpeed, speed) : planarSpeed;
         if (_swimming) _touchingDown = true;
-        else if (IsGrounded || jumpPressed || Flying || IsLevitating || Velocity.Y > .1f) _touchingDown = false;
+        else if (IsGrounded || climbs || jumpPressed || Flying || IsLevitating || Velocity.Y > .1f) _touchingDown = false;
         if (!_swimming && _touchingDown) _swum = new Vector3(actualDelta.X, 0f, actualDelta.Z) / dt;
         if (_swimming)
         {
@@ -872,7 +882,7 @@ public partial class PlayerController : CharacterBody3D
             _atSurface = !Submerged(.65f);
             _onBed = IsOnFloor();
         }
-        UpdateAnimation(_swimming ? _swum.Length() : strideSpeed, IsGrounded || _swimming || Phasing || IsLevitating, dt);
+        UpdateAnimation(_swimming ? _swum.Length() : strideSpeed, IsGrounded || _swimming || climbs || Phasing || IsLevitating, dt);
         UpdateInstrument();
         _mount?.Move(strideSpeed, dt);
 
@@ -1073,6 +1083,7 @@ public partial class PlayerController : CharacterBody3D
         if (_forcedState.HasValue) return _forcedState.Value;
         if (_mount != null) return AvatarAnimState.Ride;
         if (_sitting) return AvatarAnimState.Sit;
+        if (_ladder != null) return _clips.ContainsKey(AvatarAnimState.Climb) ? AvatarAnimState.Climb : AvatarAnimState.Idle;
         if (_swimming) return planarSpeed < SwimTilt.StillSpeed ? AvatarAnimState.SwimIdle : AvatarAnimState.Swim;
 
         if (!grounded)
@@ -1167,6 +1178,7 @@ public partial class PlayerController : CharacterBody3D
         float speedScale = 1f;
         string? clip = ResolveClip(want, ref speedScale);
         if (clip == null) return;
+        if (want == AvatarAnimState.Climb) speedScale = _climbed / ClimbClipSpeed;
         if (want is AvatarAnimState.Walk or AvatarAnimState.Run && planarSpeed > 0.05f)
         {
             // Walk/run clips play at the model's real ground speed, times the options multiplier.
@@ -1198,6 +1210,7 @@ public partial class PlayerController : CharacterBody3D
         // Landing a jump swings the arms a long way, so it needs longer than other steps.
         if (from is AvatarAnimState.Jump) return .25f;
         if (Swims(from) || Swims(to)) return .3f;
+        if (from is AvatarAnimState.Climb || to is AvatarAnimState.Climb) return .2f;
         if (Posture(from) || Posture(to)) return .22f;
         return to is AvatarAnimState.Idle or AvatarAnimState.Cast ? .16f : .12f;
 
@@ -1239,7 +1252,7 @@ public partial class PlayerController : CharacterBody3D
             player.SpeedScale = speedScale;
             if (first)
             {
-                player.Play(clip, blend * speedScale); // Godot runs the fade at the clip's speed
+                player.Play(clip, blend * MathF.Max(.1f, MathF.Abs(speedScale))); // Godot runs the fade at the clip's speed
                 first = false;
             }
             else
@@ -1433,6 +1446,7 @@ public partial class PlayerController : CharacterBody3D
 
     public void TeleportTo(Vector3 position)
     {
+        if (_ladder != null) LetGo();
         GlobalPosition = position;
         Velocity = Vector3.Zero;
         ForgetFall();
