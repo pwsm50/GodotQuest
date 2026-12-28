@@ -1,5 +1,10 @@
 # EverQuest changelog
 
+## Unreleased — Chat windows with ready filters
+
+- The + on a chat window offers Combat, Talk, Group and raid, Loot and quests, System or an empty window. The new one opens in a free spot and takes those lines out of the window you clicked. Closing it gives them back.
+- `/newchat Combat` does the same, with any of these names.
+
 ## Unreleased — Quieter chat
 
 - Using an ability, spell or `/shield` before it is ready no longer writes a line in the chat. The hotbar still shows the time left.

@@ -13,7 +13,11 @@ Select an NPC or mob and type `/moblog standing below the lift instead of on the
 
 ## Windows and commands
 
-Use + or `/newchat Combat` to create a window. Right-click its background or click Filters for channel routing, timestamps, locking and closing. Each window can display any combination. Keep one window open. Drag the background to move and any corner to resize. Layouts are saved per character in `logs/layout`. Use `/renamechat Battles` in a window to rename it.
+Use + to open a window with ready filters: Combat, Talk, Group and raid, Loot and quests, System, or an empty one. `/newchat Combat` does the same, and any other name gives a window that shows everything. The new window takes its lines out of the one it was made from, unless that one shows nothing else. Closing it gives them back, except what you had switched off in it. The list is `ChatUI.ReadyWindows`.
+
+All of this is on the player's own computer, the same alone and on a server.
+
+Right-click its background or click Filters for channel routing, timestamps, locking and closing. Each window can display any combination. Keep one window open. Drag the background to move and any corner to resize. Layouts are saved per character in `logs/layout`. Use `/renamechat Battles` in a window to rename it.
 
 - Speech and emotes include `/say`, `/s`, `/em`, `/me`, `/shout`, `/ooc`, `/auction`, `/g`, `/gu` and `/tell name message`. Use %t for the target's name. `/hail` invokes local NPC interaction.
 - Targeting includes `/target name`, `/tar self`, `/consider`, `/con` and local `/assist`. Use `/attack on` or `/attack off`.
