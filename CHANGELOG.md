@@ -1,5 +1,10 @@
 # EverQuest changelog
 
+## Unreleased — Sitting and crouching hold still
+
+- Your character sits, crouches or kneels down once and then stays there, instead of doing it over and over. Other players and creatures do the same.
+- Moving while crouched has steps of its own.
+
 ## Unreleased — A better looking world, with graphics presets
 
 - Bloom, sun rays, contact shading, bounced light, light in the air around fires, water that mirrors the shore, richer colors, smoother edges and farther sun shadows. Each can be turned off in Escape, Settings, Graphics.

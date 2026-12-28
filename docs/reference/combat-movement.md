@@ -149,6 +149,8 @@ Mobs get a Shot layer at their first swing if they stand on two legs (`ClipLayer
 
 Some models have one gait only. Aviaks have no walk and run slower instead. The old dragons and wurms (`dra`, `gdr`, `wur`) have no run and walk faster. A jump (`l03`, `l04`) never stands in for a gait. `CAMP_CHECK_FEEL_ONLY=gait` and `CAMP_CHECK_ONLINE_ONLY=gait` test it with the real models.
 
+The clips for sitting (`p02`), crouching (`l08`) and kneeling (`p05`) only show the way down, so they stop on their last pose. `NearMobTemplate.Repeats` tells them by their end: a clip that ends where it starts repeats. Moving while crouched plays `l06` (`CrouchWalk`). The server hears only of `Crouch`, and other players see from the movement which of the two it is. `CAMP_CHECK_FEEL_ONLY=posture` and `CAMP_CHECK_ONLINE_ONLY=posture` test it with a real model.
+
 Other changes of base clip fade over 0.1 to 0.25 s (`PlayerController.BlendSeconds`, 0.15 s for mobs). Landing a jump gets the longest, a fall only 0.12 s so the falling pose does not linger on the ground. Both pick up the walk or run at the stride closest to the landing pose. Godot runs a fade at the speed of the new clip, so the length is multiplied by that speed first. A death starts from the last clip and fades over 0.1 s. Clips leave out bones that equal the rest pose, so every AnimationPlayer is `Deterministic`.
 
 `CAMP_CHECK_BLEND_ONLY=1` goes through each change on the player and four mobs, and fails if any bone jumps between two frames.

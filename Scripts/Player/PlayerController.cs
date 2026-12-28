@@ -1118,7 +1118,7 @@ public partial class PlayerController : CharacterBody3D
             if (_turnAnimRemaining > 0f) return AvatarAnimState.Turning;
             return AvatarAnimState.Idle;
         }
-        if (_crouching) return AvatarAnimState.Crouch;
+        if (_crouching) return AvatarAnimState.CrouchWalk;
         if (planarSpeed <= WalkSpeed + 0.25f) return AvatarAnimState.Walk;
         return AvatarAnimState.Run;
     }
@@ -1140,7 +1140,7 @@ public partial class PlayerController : CharacterBody3D
             case AvatarAnimState.Run:
                 if (_clips.TryGetValue(AvatarAnimState.Walk, out clip)) { speedScale = 1.35f; return clip; }
                 break;
-            case AvatarAnimState.Crouch:
+            case AvatarAnimState.CrouchWalk:
                 if (_clips.TryGetValue(AvatarAnimState.Walk, out clip)) { speedScale = 0.85f; return clip; }
                 if (_clips.TryGetValue(AvatarAnimState.Run, out clip)) { speedScale = 0.6f; return clip; }
                 break;
@@ -1194,6 +1194,7 @@ public partial class PlayerController : CharacterBody3D
         string? clip = ResolveClip(want, ref speedScale);
         if (clip == null) return;
         if (want == AvatarAnimState.Climb) speedScale = _climbed / ClimbClipSpeed;
+        if (want == AvatarAnimState.CrouchWalk && _clips.ContainsKey(want)) speedScale = CrouchRate(planarSpeed) * Mathf.Clamp(AnimationSpeedMultiplier, 0.25f, 3f);
         if (want is AvatarAnimState.Walk or AvatarAnimState.Run && planarSpeed > 0.05f)
         {
             // Walk/run clips play at the model's real ground speed, times the options multiplier.
@@ -1213,6 +1214,9 @@ public partial class PlayerController : CharacterBody3D
         PlayClip(clip, speedScale, force: false, blend);
     }
 
+    /// <summary>How fast the crouched walk plays. Its steps are shorter than those of the walk, but keeping up with a run would look silly.</summary>
+    internal static float CrouchRate(float speed) => Mathf.Clamp(speed / WalkSpeed, .35f, 1.2f);
+
     // Short enough to keep the snap of the classic animations. Big changes of posture get longer.
     private static float BlendSeconds(AvatarAnimState from, AvatarAnimState to)
     {
@@ -1230,7 +1234,7 @@ public partial class PlayerController : CharacterBody3D
         return to is AvatarAnimState.Idle or AvatarAnimState.Cast ? .16f : .12f;
 
         static bool Posture(AvatarAnimState state)
-            => state is AvatarAnimState.Sit or AvatarAnimState.Kneel or AvatarAnimState.Crouch;
+            => state is AvatarAnimState.Sit or AvatarAnimState.Kneel or AvatarAnimState.Crouch or AvatarAnimState.CrouchWalk;
         static bool Swims(AvatarAnimState state) => state is AvatarAnimState.Swim or AvatarAnimState.SwimIdle;
     }
 
