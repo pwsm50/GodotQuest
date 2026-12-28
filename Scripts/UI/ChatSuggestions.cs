@@ -128,7 +128,7 @@ internal partial class ChatUI
         "/skills"=>"your skills",
         "/language"=>"[name] · which language you speak",
         "/loc" or "/location"=>"where you stand",
-        "/newchat"=>"[window name]",
+        "/newchat"=>"[window name], such as Combat, Talk or System",
         "/random" or "/roll"=>"[min] [max]",
         "/camp"=>"return to roster",
         "/corpse"=>"find or drag your corpse, or a friend's",

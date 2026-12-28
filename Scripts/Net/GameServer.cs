@@ -190,6 +190,9 @@ internal sealed partial class GameServer : Node
             {
                 case ENetConnection.EventType.Connect:
                     peer.SetTimeout(32, 10_000, 45_000);
+                    // ENet takes a game that stands still for a moment, while it loads a zone, for a bad line. It then throws away all movement
+                    // for seconds and slows down everything else. This little traffic needs no brake. It holds for both directions.
+                    peer.ThrottleConfigure(5000, 2, 0);
                     string from = peer.GetRemoteAddress();
                     // Whoever came in now would hold up the end and be sent away again.
                     if (_stopAt != null || _guests.Values.Count(g => g.Account == null && g.Address == from) >= StrangersEach) { peer.PeerDisconnectNow(); break; }

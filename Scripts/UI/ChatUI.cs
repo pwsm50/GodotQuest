@@ -21,6 +21,8 @@ internal partial class ChatUI : CanvasLayer
         public int W { get; set; } = 440;
         public int H { get; set; } = 220;
         public int Mask { get; set; } = (1 << Kinds.Length)-1;
+        /// <summary>What a window with ready filters has taken over from another. It goes back when the window closes.</summary>
+        public int Took { get; set; }
         public ChatKind Send { get; set; }
         /// <summary>The channel, when messages go to one that a player has named.</summary>
         public string Room { get; set; } = "";
@@ -31,6 +33,18 @@ internal partial class ChatUI : CanvasLayer
         /// <summary>For each shape of screen. X, Y, W and H are from before there were several.</summary>
         public List<ScreenPlace>? Places { get; set; }
     }
+    /// <summary>A new window that already shows the right lines.</summary>
+    private sealed record Ready(string Title,ChatKind Send,params ChatKind[] Shows)
+    {
+        public int Mask => Shows.Aggregate(0,(mask,kind)=>mask | 1<<(int)kind);
+    }
+    private static readonly Ready[] ReadyWindows=[
+        new("Combat",ChatKind.Say,ChatKind.Combat),
+        new("Talk",ChatKind.Say,ChatKind.Say,ChatKind.Emote,ChatKind.Shout,ChatKind.Ooc,ChatKind.Auction,ChatKind.General,ChatKind.Yell,ChatKind.Tell,ChatKind.Guild,ChatKind.Channel),
+        new("Group and raid",ChatKind.Group,ChatKind.Group,ChatKind.Raid),
+        new("Loot and quests",ChatKind.Say,ChatKind.Loot,ChatKind.Quest),
+        new("System",ChatKind.Say,ChatKind.System,ChatKind.Reports),
+        new("Empty",ChatKind.Say)];
     private sealed class Pane(Layout layout)
     {
         public readonly Layout Data = layout;
@@ -112,7 +126,8 @@ internal partial class ChatUI : CanvasLayer
                 if((d.Mask & 1<<(int)ChatKind.Shout)!=0) foreach(var kind in Kinds.Where(k=>k>ChatKind.Raid && (int)k>=d.Known)) d.Mask|=1<<(int)kind;
                 Create(d);
             }
-            _active = _panes[0];
+            // Whoever has a window for talking types there.
+            _active = _panes.Find(p=>p.Accepts(p.Data.Send)) ?? _panes[0];
         }
         catch (Exception ex) { GD.PushWarning("Chat layout load failed: "+ex.Message); }
     }
@@ -129,11 +144,50 @@ internal partial class ChatUI : CanvasLayer
         catch (Exception ex) { GD.PushWarning("Chat layout save failed: "+ex.Message); }
     }
 
+    /// <summary>One of the ready windows by its name, or a window that shows everything.</summary>
     internal void NewWindow(string title = "")
     {
+        if (_panes.Count>0 && Array.Find(ReadyWindows,r=>r.Title.Equals(title,StringComparison.OrdinalIgnoreCase)) is { } ready) { Open(ready,_active); return; }
         int i = _panes.Count;
         Create(new Layout { Title=title.Length>0 ? title : i==0 ? "General" : "Chat "+(i+1),
             Places=[Placed(new(15+25*i,_root.Size.Y-240-i*55),new(440,220),_root.Size)] });
+        Save();
+    }
+
+    /// <summary>A window with ready filters. Its lines leave the window it was made from, unless that one shows nothing else.</summary>
+    private void Open(Ready ready,Pane from)
+    {
+        int took=from.Data.Mask & ready.Mask;
+        if (took==from.Data.Mask) took=0;
+        from.Data.Mask&=~took;
+        Create(new Layout { Title=ready.Title, Mask=ready.Mask, Took=took, Send=ready.Send, Places=[Placed(FreeSpot(from),from.Panel.Size,_root.Size)] });
+        // The key for chatting stays with the window in which the player sees what they say.
+        if (!_active.Accepts(_active.Data.Send)) _active=from;
+        if (took!=0) Replay(from);
+        Save();
+    }
+
+    /// <summary>Above the window or beside it, where nothing else of the HUD is.</summary>
+    private Vector2 FreeSpot(Pane by)
+    {
+        const float gap=5;
+        var (at,size)=(by.Panel.Position,by.Panel.Size);
+        for (int far=1;far<=6;far++)
+            foreach (var way in Enumerable.Range(-far,2*far+1).SelectMany(x=>new Vector2[] { new(x,Math.Abs(x)-far),new(x,far-Math.Abs(x)) }).OrderBy(w=>Math.Abs(w.X)).ThenBy(w=>w.Y).ThenByDescending(w=>w.X))
+            {
+                var spot=new Rect2(at+way*(size+new Vector2(gap,gap)),size);
+                if (new Rect2(Vector2.Zero,_root.Size).Encloses(spot) && ScreenPlaces.IsFree(spot)) return spot.Position;
+            }
+        return at+new Vector2(25,-55);
+    }
+
+    private void Close(Pane p)
+    {
+        _panes.Remove(p); p.Panel.Hide(); p.Panel.QueueFree();
+        // What the player has hidden here stays hidden, and what another window shows need not come back.
+        int back=_panes.Aggregate(p.Data.Took & p.Data.Mask,(mask,other)=>mask & ~other.Data.Mask);
+        if (back!=0) { _panes[0].Data.Mask|=back; Replay(_panes[0]); }
+        if (_active==p) _active=_panes.Find(o=>o.Accepts(o.Data.Send)) ?? _panes[0];
         Save();
     }
 
@@ -159,10 +213,12 @@ internal partial class ChatUI : CanvasLayer
         panel.ClipContents = true;
         p.Heading = Txt(panel,d.Title,14,2,220,29,16,Gold,true);
         p.Heading.ClipText = true;
-        var add = Btn(panel,"+",0,4,28,24,()=>NewWindow(),size:17);
+        var add = Btn(panel,"+",0,4,28,24,()=>ReadyMenu(p),size:17);
+        add.Name="New";
         add.TooltipText = "New chat window";
         var options = Btn(panel,"Filters",0,4,66,24,()=>Menu(p,false),size:13);
         options.TooltipText = "Channels and window settings";
+        options.Name="Filters";
         p.Feed = At(panel,new RichTextLabel { ScrollFollowing=true, SelectionEnabled=true,
             BbcodeEnabled=false, ContextMenuEnabled=false, MouseFilter=Control.MouseFilterEnum.Pass },10,33,420,140);
         p.Feed.AddThemeConstantOverride("line_separation",2);
@@ -280,12 +336,9 @@ internal partial class ChatUI : CanvasLayer
                 d.Mask|=1<<(int)d.Send;
                 p.Input.GrabFocus();
             }
-            else if (id==102) { NewWindow(); return; }
+            else if (id==102) { Callable.From(()=>ReadyMenu(p)).CallDeferred(); return; }
             else if (id==103 && _panes.Count>1)
-            {
-                _panes.Remove(p); p.Panel.Hide(); p.Panel.QueueFree(); _active=_panes[0];
-                Save(); return;
-            }
+            { Close(p); return; }
             else
             {
                 if (id==100) d.Times=!d.Times;
@@ -296,6 +349,19 @@ internal partial class ChatUI : CanvasLayer
             }
             Replay(p); Save();
         };
+        ShowMenu();
+    }
+
+    private void ReadyMenu(Pane p)
+    {
+        _menu.Clear();
+        for (int i=0;i<ReadyWindows.Length;i++) _menu.AddItem(ReadyWindows[i].Title,i);
+        _choose=id=>Open(ReadyWindows[id],p);
+        ShowMenu();
+    }
+
+    private void ShowMenu()
+    {
         _menu.ResetSize();
         _menu.Popup(new Rect2I((Vector2I)_root.GetGlobalMousePosition(),Vector2I.Zero));
     }
@@ -372,6 +438,9 @@ internal partial class ChatUI : CanvasLayer
         edit.InsertTextAtCaret((apart ? " " : "")+piece+" ");
         _suggest.Hide();
     }
+    internal PopupMenu MenuForTest => _menu;
+    /// <summary>What a chat window shows now.</summary>
+    internal string FeedForTest(int window) => _panes[window].Feed.GetParsedText();
     internal string DraftForTest { get=>_active.Input.Text; set=>_active.Input.Text=value; }
 
     internal void Begin(string prefix)
