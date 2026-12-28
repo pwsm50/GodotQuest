@@ -115,7 +115,10 @@ public sealed class AbilityDef
     public bool IsSong => Kind == AbilityKind.Song;
     /// <summary>It was bought with alternate advancement points. It costs no mana, never fizzles and trains nothing.</summary>
     internal bool IsAlternate => ClassName == AlternateAbilities.ClassName;
-    public bool HasVendorScroll => Kind != AbilityKind.Instrument && !IsTracking && !IsAlternate;
+    public bool HasVendorScroll => Kind is not (AbilityKind.Instrument or AbilityKind.Ability) && !IsTracking && !IsAlternate;
+    /// <summary>It is a blow or a shot, and looks like one.</summary>
+    public bool IsAttack => Kind == AbilityKind.Ability && (DamageMax > 0f || HasFlag(CombatEngine.StrikeFlag) || HasFlag(CombatEngine.TouchFlag));
+    public bool IsShot => HasFlag(CombatEngine.RangedFlag);
     public bool IsTracking => SkillId == SkillDatabase.Track;
     public bool IsSpell => Kind == AbilityKind.Spell;
     public bool IsManaUser => ManaCost > 0f;
@@ -154,6 +157,8 @@ public static class AbilityDatabase
         BuildTravel();
         BuildLifeAndDeath();
         BuildClassSpells();
+        BuildMelee();
+        Discipline.Register();
         Tradeskills.Gathering.Register();
         AlternateAbilities.Register();
         foreach (AbilityDef ability in _all) _byId[ability.Id] = ability;
@@ -201,7 +206,7 @@ public static class AbilityDatabase
     /// <summary>The character's own class, or every class while debug mode allows all abilities. The own class comes first.</summary>
     internal static IReadOnlyList<AbilityDef> For(CharacterState character)
     {
-        var own = ForClass(character.Class).Concat(Tradeskills.Gathering.Available(character)).Concat(AlternateAbilities.Available(character)).ToList();
+        var own = Natural(character).Concat(Tradeskills.Gathering.Available(character)).Concat(AlternateAbilities.Available(character)).ToList();
         return character.AllAbilities ? own.Concat(_all.Except(own)).ToList() : own;
     }
 
@@ -229,6 +234,29 @@ public static class AbilityDatabase
     {
         if (_all.Any(a => string.Equals(a.Id, def.Id, StringComparison.OrdinalIgnoreCase))) return;
         _all.Add(def);
+    }
+
+    /// <summary>The melee abilities that have no place in a class's own list below.</summary>
+    private static void BuildMelee()
+    {
+        Strike("CLERIC", "Bash", 25, "Bash", "Bash with your shield, or with your weight if you are big. It can stun, or break off a spell.", 8f);
+        Strike("BARD", "Intimidation", 26, "Intimidation", "Fill the target with doubt. After six seconds it may take a blow and run away in fear.", 9f);
+        Strike("ALL", "Slam", 1, "", "Throw your weight at the target. It barely hurts, but it can stun or break off a spell.", 8f);
+        Ability("ALL", CombatEngine.RangedAttackId, "Ranged Attack", 1, AbilityTarget.SingleEnemy, "", "Shoot an arrow with your bow, or throw the weapon in your ranged slot. The target must be 8 meters away or more.",
+            recast: 1f, flags: CombatEngine.RangedFlag);
+    }
+
+    private static void Strike(string cls, string name, int level, string skill, string desc, float recast)
+        => Ability(cls, cls.ToLowerInvariant() + "_" + name.ToLowerInvariant().Replace(' ', '_'), name, level, AbilityTarget.SingleEnemy, skill, desc, recast: recast, flags: CombatEngine.StrikeFlag);
+
+    /// <summary>What the character's class and body can do.</summary>
+    internal static IEnumerable<AbilityDef> Natural(CharacterState character) => ForClass(character.Class).Concat(ForAll(character));
+
+    /// <summary>What anyone can do, and what comes with the body.</summary>
+    private static IEnumerable<AbilityDef> ForAll(CharacterState character)
+    {
+        yield return Get(CombatEngine.RangedAttackId)!;
+        if (CombatEngine.Slams(character.Race) && !ForClass(character.Class).Any(a => a.Name == "Bash")) yield return Get("all_slam")!;
     }
 
     /// <summary>Gate, and the druids' and wizards' ways to other zones.</summary>
@@ -388,31 +416,31 @@ public static class AbilityDatabase
     private static void BuildWarrior()
     {
         Ability("WARRIOR", "warrior_taunt", "Taunt", 1, AbilityTarget.SingleEnemy, "Taunt", "Try to make the enemy attack you instead of an ally.", recast: 6f, flags: "taunt");
-        Ability("WARRIOR", "warrior_kick", "Kick", 1, AbilityTarget.SingleEnemy, "Kick", "A basic kick. Classic warriors learn it at level 1.", recast: 8f, dmgMin: 1f, dmgMax: 4f);
-        Ability("WARRIOR", "warrior_bash", "Bash", 6, AbilityTarget.SingleEnemy, "Bash", "Bash with a shield; can briefly stun the target.", recast: 12f, dmgMin: 2f, dmgMax: 8f, duration: 2f, flags: "stun");
+        Strike("WARRIOR", "Kick", 1, "Kick", "A kick. It gets harder with your skill.", 8f);
+        Strike("WARRIOR", "Bash", 6, "Bash", "Bash with your shield, or with your weight if you are big. It can stun, or break off a spell.", 8f);
         Ability("WARRIOR", "warrior_disarm", "Disarm", 10, AbilityTarget.SingleEnemy, "Disarm", "Attempt to knock a weapon from the target's hand.", recast: 12f);
         Ability("WARRIOR", "warrior_defensive_stance", "Defensive Stance", 15, AbilityTarget.Self, "Defense", "Short defensive discipline: +15 AC for 30 seconds (port approximation).", recast: 60f, duration: 30f, ac: 15);
     }
 
     private static void BuildPaladin()
     {
-        Ability("PALADIN", "paladin_lay_on_hands", "Lay on Hands", 1, AbilityTarget.Self, "Alteration", "A holy touch that restores a large amount of health. Long reuse timer.", recast: 300f, healMin: 50f, healMax: 50f);
+        Ability("PALADIN", "paladin_lay_on_hands", "Lay on Hands", 1, AbilityTarget.SingleAlly, "", "A holy touch that restores 32 health for every level you have, to you or a friend. You can use it every 72 minutes.", recast: 4320f, flags: CombatEngine.HealingFlag);
         Ability("PALADIN", "paladin_taunt", "Taunt", 1, AbilityTarget.SingleEnemy, "Taunt", "Try to make the enemy attack you.", recast: 6f, flags: "taunt");
-        Ability("PALADIN", "paladin_bash", "Bash", 6, AbilityTarget.SingleEnemy, "Bash", "Bash with a shield; can briefly stun.", recast: 12f, dmgMin: 2f, dmgMax: 7f, duration: 2f, flags: "stun");
+        Strike("PALADIN", "Bash", 6, "Bash", "Bash with your shield, or with your weight if you are big. It can stun, or break off a spell.", 8f);
     }
 
     private static void BuildRanger()
     {
         Ability("RANGER", "ranger_taunt", "Taunt", 1, AbilityTarget.SingleEnemy, "Taunt", "Try to make the enemy attack you.", recast: 6f, flags: "taunt");
-        Ability("RANGER", "ranger_kick", "Kick", 1, AbilityTarget.SingleEnemy, "Kick", "A basic kick.", recast: 8f, dmgMin: 1f, dmgMax: 4f);
+        Strike("RANGER", "Kick", 5, "Kick", "A kick. It gets harder with your skill.", 8f);
         Ability("RANGER", "ranger_track", "Track", 1, AbilityTarget.Self, SkillDatabase.Track, "Look for the tracks of nearby creatures. Opens the map.", recast: 5f);
     }
 
     private static void BuildShadowKnight()
     {
-        Ability("SHADOWKNIGHT", "shadowknight_harm_touch", "Harm Touch", 1, AbilityTarget.SingleEnemy, "Alteration", "A dark touch that deals heavy direct damage. Long reuse timer.", recast: 300f, dmgMin: 30f, dmgMax: 30f);
+        Ability("SHADOWKNIGHT", "shadowknight_harm_touch", "Harm Touch", 1, AbilityTarget.SingleEnemy, "", "A dark touch that does 10 damage for every level you have, and more from level 41. You can use it every 72 minutes.", recast: 4320f, flags: CombatEngine.TouchFlag);
         Ability("SHADOWKNIGHT", "shadowknight_taunt", "Taunt", 1, AbilityTarget.SingleEnemy, "Taunt", "Try to make the enemy attack you.", recast: 6f, flags: "taunt");
-        Ability("SHADOWKNIGHT", "shadowknight_bash", "Bash", 6, AbilityTarget.SingleEnemy, "Bash", "Bash with a shield; can briefly stun.", recast: 12f, dmgMin: 2f, dmgMax: 7f, duration: 2f, flags: "stun");
+        Strike("SHADOWKNIGHT", "Bash", 6, "Bash", "Bash with your shield, or with your weight if you are big. It can stun, or break off a spell.", 8f);
     }
 
     private static void BuildDruid()
@@ -422,13 +450,15 @@ public static class AbilityDatabase
 
     private static void BuildMonk()
     {
-        Ability("MONK", "monk_kick", "Kick", 1, AbilityTarget.SingleEnemy, "Kick", "A basic kick.", recast: 8f, dmgMin: 1f, dmgMax: 4f);
-        Ability("MONK", "monk_mend", "Mend", 1, AbilityTarget.Self, "Bind Wound", "Focus the body and heal wounds. Long reuse timer.", recast: 60f, healMin: 25f, healMax: 25f);
-        Ability("MONK", "monk_round_kick", "Round Kick", 5, AbilityTarget.SingleEnemy, "Kick", "A spinning kick that hits harder than Kick.", recast: 10f, dmgMin: 6f, dmgMax: 12f);
-        Ability("MONK", "monk_tiger_claw", "Tiger Claw", 10, AbilityTarget.SingleEnemy, "Hand to Hand", "A claw strike that can briefly stun.", recast: 12f, dmgMin: 12f, dmgMax: 20f, duration: 2f, flags: "stun");
-        Ability("MONK", "monk_flying_kick", "Flying Kick", 15, AbilityTarget.SingleEnemy, "Kick", "A powerful leaping kick.", recast: 12f, dmgMin: 20f, dmgMax: 32f);
+        Strike("MONK", "Kick", 1, "Kick", "A kick. It gets harder with your skill.", 8f);
+        Ability("MONK", "monk_mend", "Mend", 1, AbilityTarget.Self, "Mend", "Heals a quarter of your health. Your skill is the chance in percent, and a beginner can make it worse.", recast: 290f, flags: CombatEngine.HealingFlag);
+        Strike("MONK", "Round Kick", 5, "Round Kick", "A spinning kick that hits harder than Kick.", 8f);
+        Strike("MONK", "Tiger Claw", 10, "Tiger Claw", "A quick strike with the claw hand.", 7f);
+        Strike("MONK", "Flying Kick", 30, "Flying Kick", "A leaping kick, the strongest strike of the monks.", 8f);
+        Strike("MONK", "Dragon Punch", 25, "Dragon Punch", "A heavy punch that hits harder than Eagle Strike.", 6f);
+        Strike("MONK", "Intimidation", 18, "Intimidation", "Fill the target with doubt. After six seconds it may take a blow and run away in fear.", 9f);
         Ability("MONK", "monk_feign_death", "Feign Death", 17, AbilityTarget.Self, "Feign Death", "Fall to the ground and appear dead to enemies.", recast: 5f, flags: "feign");
-        Ability("MONK", "monk_eagle_strike", "Eagle Strike", 20, AbilityTarget.SingleEnemy, "Hand to Hand", "A strong hand-to-hand strike.", recast: 12f, dmgMin: 28f, dmgMax: 40f);
+        Strike("MONK", "Eagle Strike", 20, "Eagle Strike", "A hard strike with stiff fingers.", 6f);
     }
 
     private static void BuildBard()
@@ -440,7 +470,8 @@ public static class AbilityDatabase
 
     private static void BuildRogue()
     {
-        Ability("ROGUE", "rogue_backstab", "Backstab", 1, AbilityTarget.SingleEnemy, "Backstab", "A precise strike with a piercing weapon. Best from behind.", recast: 10f, dmgMin: 3f, dmgMax: 6f);
+        Strike("ROGUE", "Backstab", 10, "Backstab", "Stab the target in the back with a piercing weapon, far harder than usual. From the front it is only another stab.", 10f);
+        Strike("ROGUE", "Intimidation", 22, "Intimidation", "Fill the target with doubt. After six seconds it may take a blow and run away in fear.", 9f);
         Ability("ROGUE", "rogue_sneak", "Sneak", 1, AbilityTarget.Self, "Sneak", "Move quietly (utility).", recast: 2f, duration: 60f, flags: "utility");
         Ability("ROGUE", "rogue_hide", "Hide", 1, AbilityTarget.Self, "Hide", "Hide in the shadows (utility).", recast: 4f, duration: 60f, flags: "utility");
         Ability("ROGUE", "rogue_pick_pocket", "Pick Pocket", 5, AbilityTarget.SingleEnemy, "Pick Pocket", "Attempt to steal coins from a target (utility).", recast: 8f, flags: "utility");
@@ -451,7 +482,7 @@ public static class AbilityDatabase
     /// <summary>Their spells all come from EverQuest's list, with Luclin.</summary>
     private static void BuildBeastlord()
     {
-        Ability("BEASTLORD", "beastlord_kick", "Kick", 5, AbilityTarget.SingleEnemy, "Kick", "A basic kick.", recast: 8f, dmgMin: 1f, dmgMax: 4f);
+        Strike("BEASTLORD", "Kick", 5, "Kick", "A kick. It gets harder with your skill.", 8f);
     }
 
     private static void BuildEnchanter()
@@ -477,6 +508,10 @@ public static class ProgressionHelper
             if (character.LearnAbility(ability.Id, "auto")) learned.Add(ability.Id);
         }
         Tradeskills.Gathering.Learn(character, learned);
+        // Skills of the body come with the level, never from a scroll: kicks, stabs and disciplines.
+        foreach (AbilityDef ability in AbilityDatabase.Natural(character))
+            if (ability.Kind == AbilityKind.Ability && ability.Level <= character.Level
+                && !character.HasLearned(ability.Id) && character.LearnAbility(ability.Id, "auto")) learned.Add(ability.Id);
         // Nobody sells tracking, so Bards learn it with the level too.
         foreach (AbilityDef ability in AbilityDatabase.All)
             if (ability.IsTracking && ability.Level <= character.Level && ability.ClassName == AbilityDatabase.NormalizeClass(character.Class.ToString())

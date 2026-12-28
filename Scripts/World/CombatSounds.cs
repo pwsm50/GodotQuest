@@ -36,8 +36,9 @@ internal sealed partial class CombatSounds : Node3D
         combat.PlayerStruck += (mob, skill, hit) => { if (hit) AtMob(mob, WeaponSound(skill)); };
         combat.AbilityCast += ability =>
         {
-            if (ability.Kind == AbilityKind.Ability && ability.DamageMax > 0f)
-                AtPlayer(ability.Name.Contains("Kick") ? "kickhit" : ability.Name.Contains("Bash") ? "bashshld" : ability.Name.Contains("stab") ? "stab" : "punchhit");
+            if (ability.IsShot) AtPlayer(ClassicSounds.Shared?.Get("bowdraw") != null && game.Character.GetEquippedItem(Game.Items.EquipSlot.Range)?.WeaponSkill == SkillDatabase.Archery ? "bowdraw" : "swing", -4f);
+            else if (ability.IsAttack && ability.Name != "Intimidation")
+                AtPlayer(ability.Name.Contains("Kick") ? "kickhit" : ability.Name is "Bash" or "Slam" ? "bashshld" : ability.Name.Contains("stab") ? "stab" : "punchhit");
         };
         combat.CombatText += (mob, kind, value) =>
         {
