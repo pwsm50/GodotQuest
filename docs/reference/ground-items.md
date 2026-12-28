@@ -1,4 +1,4 @@
-# Dropping and deleting items
+# Dropping and destroying items
 
 ## Dropping
 
@@ -19,9 +19,9 @@ What is picked up comes on the pointer, not into the inventory. This goes for ba
 - It is part of the character (`Inventory.Hand`): it has weight, counts for Lore and for quests, and is saved. After a zone change, a new login or a lost connection it is on the pointer again. Whoever dies leaves it on their corpse with the rest.
 - When the pointer gets something else before the server answers, what arrives goes into the bags instead.
 
-## Deleting
+## Destroying
 
-The Delete button above the inventory slots in the character window takes the item under the pointer, or one dragged onto it, after a [question](questions.md). This works for No Drop items as well.
+The Destroy button above the inventory slots in the character window takes the item under the pointer, or one dragged onto it, after a [question](questions.md). This works for No Drop items as well.
 
 ## How it works
 

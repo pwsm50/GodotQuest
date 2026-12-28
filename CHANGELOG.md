@@ -6,6 +6,10 @@
 - One of Kelethin's three lifts left them standing below. That is fixed.
 - When you leave upward with a spell, creatures no longer walk up through the air after you.
 
+## Unreleased — Shorter merchant lists
+
+- The merchant window shows one line for each item, with name, price and buttons. Stats and descriptions are in the tooltip.
+
 ## Unreleased — Large raids on a server gather faster
 
 - The server sends the list of a raid once, after all the changes of a moment, instead of again for each person who joins. With 71 test players this flooded the connection, and on a busy computer the raid took twice as long to gather.
@@ -58,8 +62,9 @@
 
 - In every tooltip whatever adds something is green with a plus, and whatever takes something away is red with a minus: items, spells, songs, abilities and buffs. In a comparison with worn gear green still means better, so a shorter delay is green.
 - Each number on the character sheet has a normal tooltip that lists all it is made of: race, class, points spent at creation, every item and spell, alternate abilities and limits. The parts add up to the number. Something that a stronger one of its kind outdoes is there in brackets.
-- The character sheet has no header, footer or hints anymore. Skills, Loot, Book and Journal are in a row at the top right, beside the X. The city stands below the name, and any empty part moves the window. Delete is right above the inventory slots.
+- The character sheet has no header, footer or hints anymore. Skills, Loot, Book and Journal are in a row at the top right, beside the X. The city stands below the name, and any empty part moves the window. Destroy, which was called Delete, is right above the inventory slots.
 - Every "are you sure" question has the box "Never ask again". Options, Gameplay lists the questions and turns them on again. Deleting a character still needs its name. See [questions](docs/reference/questions.md).
+- The empty "Never ask again" box can be seen. It was as dark as the window.
 
 ## Unreleased — Vah Shir
 
