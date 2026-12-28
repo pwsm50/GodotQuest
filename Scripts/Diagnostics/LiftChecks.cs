@@ -179,6 +179,8 @@ internal static class LiftChecks
             Survey(world, lift, low);
             game.StopForTest(npc, low);
             player.TeleportTo(high + Vector3.Up * .05f);
+            // Straight above, the way there would look like a ladder.
+            game.DropCrumb(low.Lerp(high, .5f) + Vector3.Right * 10f);
             bool rode = false;
             float worst = 0f, time = 0f;
             for (; time < 90f && At(npc).DistanceTo(player.GlobalPosition) > 4f; time += .1f)
