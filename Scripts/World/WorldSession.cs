@@ -555,6 +555,8 @@ public sealed partial class WorldSession
     private Task Empty(bool stays)
     {
         var gone = new List<Node>();
+        // Its windows go a few at a time, so nothing that the server says may still reach it.
+        Gameplay?.GoOffline();
         if (Gameplay != null) gone.Add(Gameplay);
         if (Hud != null) gone.Add(Hud);
         (Gameplay, Hud, Mobs, Equipment) = (null, null!, null!, null);

@@ -167,7 +167,7 @@ internal static class StressPlayer
                         Note("rests");
                     }
                     // Whoever dies now would no longer be as the report says.
-                    game.Character.RestoreAll();
+                    app.World!.Gameplay!.Character.RestoreAll();
                     await Wait(.5);
                     continue;
                 }

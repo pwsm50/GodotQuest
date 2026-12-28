@@ -46,7 +46,7 @@ public partial class GameplaySession
 
     private void HearTrade(Msg kind, BinaryReader r)
     {
-        if (!IsInstanceValid(Trading)) return;
+        if (Online == null || !IsInstanceValid(Trading)) return;
         var pack = Character.Inventory;
         int number = r.ReadInt32();
         if (kind == Msg.TradeState)
