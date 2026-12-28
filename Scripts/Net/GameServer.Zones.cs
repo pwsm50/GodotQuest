@@ -93,6 +93,7 @@ internal sealed partial class GameServer
             if (zone.Empty < SleepSeconds) continue;
             _zones.Remove(zone.Zone);
             CloseZone(zone);
+            ShortPauses.SweepSoon();
             Log($"{ZoneName(zone.Zone)} sleeps.");
         }
         // What somebody has put down, taken or sold is on the disk before their game says so, or soon after.

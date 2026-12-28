@@ -75,6 +75,14 @@ public partial class GameplaySession : Node
     private SpellBookUI Book => SpellBook;
 
 
+    /// <summary>Questions that only come up online, or never on a server, are not in the scene then, so nothing else frees them.</summary>
+    public override void _Notification(int what)
+    {
+        if (what != NotificationPredelete) return;
+        foreach (var prompt in new[] { SpellPrompt, DuelPrompt, Invitation, GuildPrompt, RaisePrompt })
+            if (IsInstanceValid(prompt) && prompt.GetParent() == null) prompt.Free();
+    }
+
     public GameplaySession(Node host, WorldSession world, CmdLineOptions opts, CharacterDraft draft,
         StartLocationDef start, bool startFallback, string zoneNotice)
     {
