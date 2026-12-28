@@ -1,5 +1,6 @@
 using CampCheck.Game.Combat;
 using CampCheck.Game.Content;
+using CampCheck.Game.Items;
 using CampCheck.UI;
 using Godot;
 
@@ -24,6 +25,7 @@ public partial class GameplaySession
         ActionBar.Macros=Macros;
         Macros.Changed+=ActionBar.RefreshMacros;
         Chat.MacroNames=()=>Macros.Items.Select(m=>m.Name);
+        InitializeRooms();
     }
 
     internal void BindChat(string id, string? testFolder = null)
@@ -41,7 +43,7 @@ public partial class GameplaySession
         var now=DateTimeOffset.Now;
         Chat.Write(kind,text,now);
         if (_chatId == null && _pendingChat.Count >= 100) return;
-        _pendingChat.Enqueue($"[{now:O}] [{Character.Name}] [{_world.ZoneCode}] [{kind}] {text}");
+        _pendingChat.Enqueue($"[{now:O}] [{Character.Name}] [{_world.ZoneCode}] [{kind}] {ItemLinks.Plain(text)}");
         if (_chatId == null) return;
         try
         {
@@ -128,6 +130,9 @@ public partial class GameplaySession
         bool slash=line.StartsWith('/');
         string cmd=slash ? parts[0].ToLowerInvariant() : "";
         string arg=slash ? parts.ElementAtOrDefault(1)?.Trim() ?? "" : line;
+        // As in EverQuest, a number with words after it talks in that channel. Alone it is a slot of the hotbar.
+        if (slash && arg.Length>0 && int.TryParse(cmd.AsSpan(1),out int room) && room is >=0 and <=Game.Social.ChatRooms.Most)
+        { TalkInRoom(room,arg.Replace("%t",Target?.Name ?? "nobody",StringComparison.OrdinalIgnoreCase)); return; }
         if (slash && int.TryParse(cmd.AsSpan(1),out int key) && key is >=1 and <=12)
         { arg=key.ToString(); cmd="/cast"; }
         string targetName=Target?.Name ?? (TargetingSelf ? Character.Name : "your target");
@@ -188,7 +193,7 @@ public partial class GameplaySession
                 case "/summongroup": SummonParty(false,arg); break;
                 case "/summonraid": SummonParty(true,arg); break;
                 case "/invite": case "/kick": case "/raidinvite": case "/raidkick": case "/groupleader":
-                case "/groupcreate": case "/raidcreate": case "/raiddisband": case "/leave": case "/raidloot":
+                case "/groupcreate": case "/raidcreate": case "/raiddisband": case "/raidloot": case "/leave" when arg.Length==0:
                     PartyCommand(cmd,arg); break;
                 case "/trade": if(!TradeWith(Target)) Info("Target another player to trade with them."); break;
                 case "/trader": OpenBazaar(selling:true); break;
@@ -197,6 +202,10 @@ public partial class GameplaySession
                 case "/follow": case "/fol": FollowCommand(); break;
                 case "/split": SplitCommand(arg); break;
                 case "/inspect": case "/toggleinspect": InspectCommand(cmd,arg); break;
+                case "/join": case "/leavechannel": case "/list": case "/chat": RoomCommand(cmd,arg); break;
+                case "/leave" when arg.Length>0: RoomCommand("/leavechannel",arg); break;
+                case "/tellsound": TellSoundCommand(arg); break;
+                case "/hidecorpses": case "/hidecorpse": HideCorpsesCommand(arg); break;
                 case "/friend": case "/friends": FriendCommand(arg); break;
                 case "/ignore": IgnoreCommand(arg); break;
                 case "/r": case "/reply":

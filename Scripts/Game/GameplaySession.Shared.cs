@@ -421,9 +421,9 @@ public partial class GameplaySession
         private void Tell(Msg kind, CombatMob mob, Action<BinaryWriter>? body = null) => game.Tell(kind, mob, body, bot);
         private bool TellFoe(CombatMob mob, DuelBlow blow, Action<BinaryWriter> body) => bot == 0 && game.TellFoe(mob, blow, body);
 
-        void IFarFights.Hit(CombatMob mob, int amount, bool melee, bool pet)
+        void IFarFights.Hit(CombatMob mob, int amount, bool melee, bool pet, bool jolts)
         {
-            if (!TellFoe(mob, DuelBlow.Hit, w => { w.Write(amount); w.Write(melee); })) Tell(Msg.Hit, mob, w => { w.Write(amount); w.Write(melee); w.Write(pet); });
+            if (!TellFoe(mob, DuelBlow.Hit, w => { w.Write(amount); w.Write(melee); w.Write(jolts); })) Tell(Msg.Hit, mob, w => { w.Write(amount); w.Write(melee); w.Write(pet); w.Write(jolts); });
         }
         void IFarFights.Anger(CombatMob mob, float threat, bool pet) => Tell(Msg.Anger, mob, w => { w.Write(threat); w.Write(pet); });
         void IFarFights.Taunt(CombatMob mob, bool pet) => Tell(Msg.Taunt, mob, w => w.Write(pet));

@@ -96,6 +96,7 @@ public abstract partial class CampCheckApp
     {
         if (_online is not { } net || _save == null || _session is not { Gameplay: { } game, Player: not null } world) return;
         if (await net.EnterAsync(_save.Id, world.ZoneCode, game.LookNow(), game.MoveNow()) is { } problem) _lost ??= problem;
+        else if (IsInstanceValid(game)) game.ReturnToRooms();
     }
 
     /// <summary>After the connection has ended. A change of zone or character finishes first.</summary>

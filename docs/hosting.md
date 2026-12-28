@@ -76,7 +76,7 @@ Do this on the computer that has the project.
 
 At home, a router may not let you use your own outside address. Then use the address that `ipconfig` shows on the server computer, such as `192.168.1.20`.
 
-After that, choose the server in the list, enter the password and press **Log In**. **This computer** in the same list leads back to your private world and the characters there. Everybody needs an account of their own. Two people cannot play on one account at the same time.
+After that, choose the server in the list, enter the password and press **Log In**. **This computer** in the same list leads back to your private world and the characters there. Everybody needs an account of their own. Two people cannot play on one account at the same time. **Change Password** stands above the list of your characters.
 
 The first things to try: `/who` shows who is there, `/tell name hello` reaches them anywhere, and `/invite name` makes a group. [Online play](reference/online.md) explains groups, trading, loot and corpses.
 
@@ -140,7 +140,7 @@ Look at what the game says:
 | Enter the server code | It is the first visit from this computer. The host types `code` |
 | The server code does not belong to this server | The address leads to another server, or the code is an old one |
 | The server code is not right | The host may have made a new one. Ask for it |
-| The account name or password is not right | The host types `password name newpassword` |
+| The account name or password is not right | The host types `password name newpassword`. The player can then choose their own with **Change Password** above their characters |
 | This game is older than the server | Install the newest setup file |
 | The server is older than this game | The host runs the newest setup file |
 | The server is full | It takes 12 players. `MaxPlayers` in `server.json` changes that, while the server is stopped |

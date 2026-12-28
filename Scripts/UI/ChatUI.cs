@@ -1,15 +1,17 @@
 using Godot;
 using System.Text.Json;
 using CampCheck.Game;
+using CampCheck.Game.Items;
 using static CampCheck.UI.Folio;
 
 namespace CampCheck.UI;
 
-internal enum ChatKind { Say, Emote, Shout, Ooc, Auction, Group, Guild, Tell, Combat, Loot, Quest, System, Reports, Raid, General, Yell }
+internal enum ChatKind { Say, Emote, Shout, Ooc, Auction, Group, Guild, Tell, Combat, Loot, Quest, System, Reports, Raid, General, Yell, Channel }
 
 internal partial class ChatUI : CanvasLayer
 {
-    private static readonly string[] ColorsByKind = ["eee8da","e3b9ee","ff9382","99d7fc","fdc16c","85e3da","95db86","eda5ff","e7ad98","ffe098","b1d995","b9c6db","ffe398","caa3ff","a8e0c8","ff6f5e"];
+    private static readonly string[] ColorsByKind = ["eee8da","e3b9ee","ff9382","99d7fc","fdc16c","85e3da","95db86","eda5ff","e7ad98","ffe098","b1d995","b9c6db","ffe398","caa3ff","a8e0c8","ff6f5e","c8b6e6"];
+    private const string LinkColor="ff9df5";
     private static readonly ChatKind[] Kinds = Enum.GetValues<ChatKind>();
     private sealed class Layout
     {
@@ -20,6 +22,8 @@ internal partial class ChatUI : CanvasLayer
         public int H { get; set; } = 220;
         public int Mask { get; set; } = (1 << Kinds.Length)-1;
         public ChatKind Send { get; set; }
+        /// <summary>The channel, when messages go to one that a player has named.</summary>
+        public string Room { get; set; } = "";
         /// <summary>How many kinds of chat there were when this was written. Newer ones join in where shouts are shown.</summary>
         public int Known { get; set; }
         public bool Locked { get; set; }
@@ -72,6 +76,10 @@ internal partial class ChatUI : CanvasLayer
         p.Feed.AddThemeFontSizeOverride("normal_font_size",_textSize);
         p.Input.AddThemeFontSizeOverride("font_size",_textSize);
     }
+    /// <summary>The names of the player's own channels, by number.</summary>
+    internal Func<string[]>? Rooms;
+    /// <summary>The description of an item that somebody has linked.</summary>
+    internal Func<string,Card[]>? CardsOf;
     internal int WindowCount => _panes.Count;
     internal IReadOnlyList<Panel> PanelsForTest => _panes.Select(p=>p.Panel).ToArray();
 
@@ -158,7 +166,10 @@ internal partial class ChatUI : CanvasLayer
         p.Feed = At(panel,new RichTextLabel { ScrollFollowing=true, SelectionEnabled=true,
             BbcodeEnabled=false, ContextMenuEnabled=false, MouseFilter=Control.MouseFilterEnum.Pass },10,33,420,140);
         p.Feed.AddThemeConstantOverride("line_separation",2);
-        p.Channel = Btn(panel,d.Send.ToString(),10,0,68,29,()=>Menu(p,true),true,13);
+        p.Feed.MetaUnderlined=false;
+        p.Feed.MetaHoverStarted += meta => { if (CardsOf?.Invoke(meta.AsString()) is { } cards) HoverCard.Show(p.Feed,cards); };
+        p.Feed.MetaHoverEnded += _ => HoverCard.Hide(p.Feed);
+        p.Channel = Btn(panel,d.Send==ChatKind.Channel ? d.Room : d.Send.ToString(),10,0,68,29,()=>Menu(p,true),true,13);
         p.Input = At(panel,new LineEdit { MaxLength=500, PlaceholderText=$"{KeyBindings.Name(GameAction.Chat)} to chat  ·  /help" },84,0,300,29);
         Field(p.Input);
         Letter(p);
@@ -173,6 +184,7 @@ internal partial class ChatUI : CanvasLayer
             if (text.Length==0) return;
             if (_history.Count==0 || _history[^1]!=text) _history.Add(text);
             if (_history.Count>100) _history.RemoveAt(0);
+            if (d.Send==ChatKind.Channel && !text.StartsWith('/')) text=$"/{Array.IndexOf(Rooms?.Invoke() ?? [],d.Room)+1} {text}";
             Submitted?.Invoke(text,d.Send);
         };
         panel.GuiInput += e =>
@@ -222,7 +234,7 @@ internal partial class ChatUI : CanvasLayer
         p.Panel.MoveToFront();
     }
 
-    private static bool MaySend(ChatKind kind)=>kind<=ChatKind.Tell || kind is ChatKind.Raid or ChatKind.General;
+    private static bool MaySend(ChatKind kind)=>kind<=ChatKind.Tell || kind is ChatKind.Raid or ChatKind.General or ChatKind.Channel;
 
     private void Menu(Pane p,bool send)
     {
@@ -236,10 +248,12 @@ internal partial class ChatUI : CanvasLayer
         }
         foreach (var kind in Kinds)
         {
-            if (send && !MaySend(kind)) continue;
+            if (send && (kind==ChatKind.Channel || !MaySend(kind))) continue;
             if (send) _menu.AddItem(kind.ToString(),(int)kind);
             else Check(kind.ToString(),(int)kind,p.Accepts(kind));
         }
+        string[] rooms=send ? Rooms?.Invoke() ?? [] : [];
+        for (int i=0;i<rooms.Length;i++) _menu.AddItem($"{i+1}  {rooms[i]}",200+i);
         if (!send)
         {
             _menu.AddSeparator();
@@ -252,9 +266,10 @@ internal partial class ChatUI : CanvasLayer
         _choose=id=>{
             if (send)
             {
-                d.Send=(ChatKind)id;
-                p.Channel.Text=d.Send.ToString();
-                d.Mask|=1<<id;
+                d.Send=id>=200 ? ChatKind.Channel : (ChatKind)id;
+                d.Room=id>=200 ? rooms[id-200] : "";
+                p.Channel.Text=id>=200 ? d.Room : d.Send.ToString();
+                d.Mask|=1<<(int)d.Send;
                 p.Input.GrabFocus();
             }
             else if (id==102) { NewWindow(); return; }
@@ -308,7 +323,17 @@ internal partial class ChatUI : CanvasLayer
             p.Feed.Pop();
         }
         p.Feed.PushColor(new Color(ColorsByKind[(int)line.Kind]));
-        p.Feed.AddText($"[{line.Kind}] {line.Text}\n");
+        p.Feed.AddText($"[{line.Kind}] ");
+        foreach (var (text,id) in ItemLinks.Pieces(line.Text))
+        {
+            if (id==null) { p.Feed.AddText(text); continue; }
+            p.Feed.PushMeta(id);
+            p.Feed.PushColor(new Color(LinkColor));
+            p.Feed.AddText(text);
+            p.Feed.Pop();
+            p.Feed.Pop();
+        }
+        p.Feed.AddText("\n");
         p.Feed.Pop();
     }
 
@@ -329,6 +354,17 @@ internal partial class ChatUI : CanvasLayer
         else return;
         GetViewport().SetInputAsHandled();
     }
+
+    /// <summary>Puts a piece of text where the player is writing.</summary>
+    internal void Insert(string piece)
+    {
+        var edit=_active.Input;
+        if (!edit.HasFocus()) edit.GrabFocus();
+        bool apart=edit.CaretColumn>0 && !char.IsWhiteSpace(edit.Text[edit.CaretColumn-1]);
+        edit.InsertTextAtCaret((apart ? " " : "")+piece+" ");
+        _suggest.Hide();
+    }
+    internal string DraftForTest { get=>_active.Input.Text; set=>_active.Input.Text=value; }
 
     internal void Begin(string prefix)
     {

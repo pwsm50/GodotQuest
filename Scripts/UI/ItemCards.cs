@@ -34,7 +34,7 @@ internal static class ItemCards
         if (item.BagSlots > 0) about += $"  ·  {item.BagSlots} slots";
         string flags = string.Join("  ·  ", new[] { item.IsMagic ? "Magic" : "", item.IsLore ? "Lore" : "", item.IsNoDrop ? "No Drop" : "", item.IsNoRent ? "No Rent" : "" }.Where(f => f != ""));
         if (flags != "") about = $"{about}  ·  {flags}" is var line && Card.FitsHeading(line) ? line : $"{about}\n{flags}";
-        var card = new Card(icon, tone, item.Name, about, corner: key);
+        var card = new Card(icon, tone, item.Name, about, corner: key) { Link = ItemLinks.To(item) };
 
         bool gear = item.Kind != ItemKind.Other;
         var numbers = Numbers(item, v => v).Where(n => n.Value != 0 || n.Name == "AC" && item.Kind is ItemKind.Armor or ItemKind.Shield).ToList();

@@ -18,7 +18,8 @@ public sealed partial class CombatMob
 internal interface IFarFights
 {
     /// <param name="pet">The player's pet does it, and draws the hate.</param>
-    void Hit(CombatMob mob, int amount, bool melee, bool pet = false);
+    /// <param name="jolts">A spell that can tear roots.</param>
+    void Hit(CombatMob mob, int amount, bool melee, bool pet = false, bool jolts = false);
     void Anger(CombatMob mob, float threat, bool pet = false);
     void Taunt(CombatMob mob, bool pet = false);
     /// <summary>The player ducks out of the fight and is hated less.</summary>
@@ -76,14 +77,16 @@ public sealed partial class CombatEngine
 
     // ------------------------------------------------------------------------------------------------ in a player's game
 
-    private void HitFar(CombatMob mob, int amount, string kind, bool melee, bool pet)
+    private void HitFar(CombatMob mob, int amount, string kind, bool melee, bool pet, bool jolts)
     {
         bool soaks = melee || kind == "Pet";
         int shown = soaks ? SoakWithRune(mob.Effects, amount) : amount;
-        Far?.Hit(mob, amount, soaks, pet);
+        Far?.Hit(mob, amount, soaks, pet, jolts);
         // The server counts every point of damage as hate.
         if (shown <= 0) { CombatText?.Invoke(mob, "Absorbed", 0); return; }
         shown = Math.Min(mob.Hp, shown);
+        // It wakes there as well. Whether roots give way only the server knows.
+        mob.Effects.RemoveAll(e => e.IsMez);
         mob.PlayerDamage += shown;
         if (_world != null) mob.OthersDamage += shown;
         Dictionary<CombatEngine, float> hate = pet ? mob.PetThreat : mob.Threat;
@@ -133,7 +136,7 @@ public sealed partial class CombatEngine
 
     // ------------------------------------------------------------------------------------------------ on the server
 
-    internal void Struck(CombatMob mob, int amount, bool melee, bool pet) => DamageMob(mob, amount, _player.Name, melee: melee, by: pet ? _pet : null);
+    internal void Struck(CombatMob mob, int amount, bool melee, bool pet, bool jolts = false) => DamageMob(mob, amount, _player.Name, melee: melee, by: pet ? _pet : null, jolts: jolts);
 
     internal void Taunted(CombatMob mob, bool pet)
     {

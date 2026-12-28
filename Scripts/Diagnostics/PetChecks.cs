@@ -127,6 +127,8 @@ internal static class PetChecks
         other.OrderPet(PetCommand.Attack, shared);
         for (int i = 0; i < 8; i++) other.Tick(1);
         Check(shared.Aggroed && shared.AggroPet && shared.Holder == other, "it goes for somebody else's pet too");
+        // An earth elemental roots what it fights, and roots make a creature hit whoever is closest.
+        shared.Effects.Clear();
         world.Anger(shared, 100_000);
         Check(!shared.AggroPet && shared.Holder == null, "and turns to whoever it hates more");
         world.Forget(shared);

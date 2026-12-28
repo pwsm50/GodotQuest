@@ -62,6 +62,7 @@ internal sealed partial class HelpWindow : CanvasLayer
                 Row("Right click", "Loot a corpse, trade with a merchant, train with a guild master", 330);
                 Row("Hold left", "Look around", 330);
                 Row("Hold right", "Turn the character", 330);
+                Row("Alt + left click", "Link an item in the chat", 330);
                 Row("Wheel", "Zoom, all the way in for first person", 330);
                 break;
             default:

@@ -18,7 +18,7 @@ Use + or `/newchat Combat` to create a window. Right-click its background or cli
 - Speech and emotes include `/say`, `/s`, `/em`, `/me`, `/shout`, `/ooc`, `/auction`, `/g`, `/gu` and `/tell name message`. Use %t for the target's name. `/hail` invokes local NPC interaction.
 - Targeting includes `/target name`, `/tar self`, `/consider`, `/con` and local `/assist`. Use `/attack on` or `/attack off`.
 - `/cast` and `/doability` accept a first-hotbar slot or learned name. Additional actions include `/stopsong`, `/sit`, `/stand`, `/duck`, `/book`, `/inventory`, `/skills` ([skills](skill-training.md)), `/language` ([languages](languages.md)), `/journal`, `/map` and `/camp`.
-- `/who` shows the local player, `/time` uses local time, `/loc` displays zone coordinates where supported and `/random 1 100` rolls inclusive bounds. `/help` lists commands. This is a subset of [classic commands](https://wiki.project1999.com/Commands).
+- `/who` shows the local player, `/time` uses local time, `/loc` displays zone coordinates where supported and `/random 1 100` rolls inclusive bounds. `/help` opens the help window. This is a subset of [classic commands](https://wiki.project1999.com/Commands).
 
 ## Command suggestions
 

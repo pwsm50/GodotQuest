@@ -2,6 +2,9 @@ using Godot;
 
 namespace CampCheck.UI;
 
+/// <summary>Which corpses the player does not want to see. Their own always show.</summary>
+public enum CorpseView { None, All, AllButGroup, Looted }
+
 /// <summary>
 /// Persistent graphics/audio/interface options. UI edits the properties, then calls Save() and Apply().
 /// Apply() changes the engine settings it can reach directly and raises Changed; WorldSession/Hud listen
@@ -60,6 +63,9 @@ public sealed class GameSettings
     }
     /// <summary>Songs that Melody repeats are silent after their first time, until it is started again.</summary>
     public bool MelodyHeardOnce { get; set; } = true;
+    /// <summary>A sound for every message that is only for the player.</summary>
+    public bool TellSound { get; set; } = true;
+    public CorpseView HiddenCorpses { get; set; }
     /// <summary>Ask before an item is dropped on the ground.</summary>
     public bool ConfirmDrop { get; set; } = true;
     /// <summary>Words such as DOT behind the numbers over heads. Without them the color tells the kind.</summary>
@@ -247,6 +253,8 @@ public sealed class GameSettings
             Ring.Load(config,"target_ring");
             Outline.Load(config,"target_outline");
             KeyBindings.Load(config);
+            TellSound = config.GetValue(Section, "tell_sound", true).AsBool();
+            HiddenCorpses = (CorpseView)Math.Clamp(config.GetValue(Section, "hidden_corpses", 0).AsInt32(), 0, 3);
             MelodyHeardOnce = config.GetValue(Section, "melody_heard_once", true).AsBool();
             ConfirmDrop = config.GetValue(Section, "confirm_drop", true).AsBool();
             CombatTextLabels = config.GetValue(Section, "combat_text_labels", false).AsBool();
@@ -287,6 +295,8 @@ public sealed class GameSettings
             Outline.Save(config,"target_outline");
             KeyBindings.Save(config);
             config.SetValue(Section, "melody_heard_once", MelodyHeardOnce);
+            config.SetValue(Section, "tell_sound", TellSound);
+            config.SetValue(Section, "hidden_corpses", (int)HiddenCorpses);
             config.SetValue(Section, "confirm_drop", ConfirmDrop);
             config.SetValue(Section, "combat_text_labels", CombatTextLabels);
             config.SetValue(Section, "first_person", FirstPerson);

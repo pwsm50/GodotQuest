@@ -80,10 +80,10 @@ public partial class GameplaySession
         var kind = (DuelBlow)r.ReadByte();
         switch (kind)
         {
-            case DuelBlow.OnPet | DuelBlow.Hit: Combat.PetStruckBy(from, Math.Clamp(r.ReadInt32(), 0, 100_000), r.ReadBoolean()); break;
+            case DuelBlow.OnPet | DuelBlow.Hit: Combat.PetStruckBy(from, Math.Clamp(r.ReadInt32(), 0, 100_000), r.ReadBoolean(), r.ReadBoolean()); break;
             case DuelBlow.OnPet | DuelBlow.Enchant: Combat.PetEnchantedBy(from, SharedZone.ReadEffect(r)); break;
             case DuelBlow.OnPet | DuelBlow.Dispel: Combat.PetDispelledBy(from, r.ReadShort(200)); break;
-            case DuelBlow.Hit: Combat.StruckBy(from, Math.Clamp(r.ReadInt32(), 0, 100_000), r.ReadBoolean()); break;
+            case DuelBlow.Hit: Combat.StruckBy(from, Math.Clamp(r.ReadInt32(), 0, 100_000), r.ReadBoolean(), r.ReadBoolean()); break;
             case DuelBlow.Enchant: Combat.EnchantedBy(from, SharedZone.ReadEffect(r)); break;
             case DuelBlow.Dispel: Combat.DispelledBy(from, r.ReadShort(200)); break;
             case DuelBlow.Heal: Character.Heal(Math.Clamp(r.ReadInt32(), 0, 100_000)); break;

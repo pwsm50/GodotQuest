@@ -43,11 +43,12 @@ public sealed partial class CombatEngine
         Profile = new MobProfile { Name = name, Level = level, Specials = DuelRules },
     };
 
-    internal void PetStruckBy(CombatMob foe, int amount, bool melee)
+    internal void PetStruckBy(CombatMob foe, int amount, bool melee, bool jolts)
     {
         if (_pet is not { IsAlive: true, Creature: null } pet) return;
         Provoke(foe);
         HurtPet(pet, foe, amount, melee);
+        if (jolts && pet.IsAlive) TearPetRoots(pet, foe.Level);
     }
 
     internal void PetEnchantedBy(CombatMob foe, ActiveEffect effect)
@@ -77,7 +78,7 @@ public sealed partial class CombatEngine
     /// <summary>Spells and what they leave behind do two thirds to other players.</summary>
     private static int AgainstPlayers(int amount) => amount * 2 / 3;
 
-    internal void StruckBy(CombatMob foe, int amount, bool melee)
+    internal void StruckBy(CombatMob foe, int amount, bool melee, bool jolts)
     {
         if (foe.IsRival)
         {
@@ -85,6 +86,7 @@ public sealed partial class CombatEngine
             if (!melee && amount > 1) amount = AgainstPlayers(amount);
         }
         DamagePlayerSide(foe, amount, melee, magic: !melee);
+        if (jolts) TearOwnRoots(foe.Level);
     }
 
     internal void EnchantedBy(CombatMob foe, ActiveEffect effect)

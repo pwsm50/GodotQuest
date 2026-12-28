@@ -49,7 +49,7 @@ public sealed partial class CombatEngine
         float away = DistanceToPlayer(mob);
         if (away > ShotRange(mob)) return "Your target is too far away.";
         if (away < NearestShotMeters) return "Your target is too close to use a ranged weapon!";
-        return !IsFacing(mob) || CanSeePlayer?.Invoke(mob) == false ? FacingMessage : null;
+        return !IsFacing(mob) || !Sees(mob) ? FacingMessage : null;
     }
 
     private void Shoot(CombatMob mob)

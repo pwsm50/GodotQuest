@@ -12,6 +12,12 @@ public partial class ContentWorldRenderer
     private readonly Dictionary<string,Actor> _corpses=new();
     internal int CorpseCount=>_corpses.Count;
     internal Node3D? CorpseOf(string id)=>_corpses.GetValueOrDefault(id)?.Holder;
+    /// <summary>Shows or hides each corpse, by its id and name.</summary>
+    internal void ShowCorpses(Func<string,string,bool> shown)
+    {
+        foreach(var (id,body) in _corpses)
+            if(shown(id,body.Npc.Name) is var show && body.Holder.Visible!=show) body.Holder.Visible=show;
+    }
     private CorpseBeacon? _beacon;
     internal CorpseBeacon? BeaconForTest=>_beacon;
     /// <summary>The corpse that the player has asked to be shown.</summary>
