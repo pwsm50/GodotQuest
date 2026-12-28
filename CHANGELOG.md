@@ -10,6 +10,10 @@
 
 - Bodies that the game had saved before December 21, 2026, at 21:21 Eastern, such as the human male, did not show armor. The game makes them anew when it first needs them.
 - Summoning test players without ground nearby no longer uses up their places on a server.
+## Unreleased — Items on hotbars
+
+- Drag a usable item or a bag to a hotbar, or pick it up and click a slot. It stays in its place, and the slot shows how many or how many charges are left.
+- See [item effects](docs/reference/item-effects.md#hotbars).
 
 ## Unreleased — Pets with bodies and orders
 

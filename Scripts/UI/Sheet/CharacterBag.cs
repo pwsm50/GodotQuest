@@ -177,6 +177,19 @@ public partial class CharacterSheetUI
         ItemUsed?.Invoke(use);
     }
 
+    /// <summary>Uses an item from a hotbar: a worn one first, then the first in the bags that has a charge left. A bag opens or closes.</summary>
+    internal void UseFromBar(string id)
+    {
+        if(ItemDatabase.Get(id) is not {} item || IsCarrying) return;
+        if(item.BagSlots>0)
+        {
+            if(_character.Inventory.Root.Contents().FirstOrDefault(s=>s.Id==id) is {} bag) ToggleBag(bag);
+            else Notice?.Invoke($"You have no {item.Name}.");
+        }
+        else if(ItemUse.Find(_character,id) is {} use) Use(use);
+        else Notice?.Invoke($"You have no {item.Name}.");
+    }
+
     private DraggedItem? Pick(ItemCell cell)
     {
         HideItem();

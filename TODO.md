@@ -33,7 +33,6 @@ Reported by earlier work. Paul has not ranked these.
 - **A few gear looks are missing.** 14 hand-written items have no match in EverQuest. See [equipment looks](docs/reference/equipment-looks.md#not-matched).
 - **Bard mobs have no songs.** The source data gives them none, so a list has to be found or chosen. See [mob classes](docs/reference/mob-classes.md#where-the-game-differs).
 - **Item catalog leftovers.** 128 items cast something the game did not have when they were counted. Resurrection, size changes and curses exist as spells now, so the items need another look. Spell scrolls are not used to learn spells. See [item catalog](docs/reference/item-catalog.md#known-gaps).
-- **Items cannot go on the hotbar.** See [item effects](docs/reference/item-effects.md#known-gaps).
 - **Door leftovers.** Creatures do not ride lifts, and the speed of doors and lifts is an estimate. See [doors](docs/reference/doors.md#where-the-game-differs-or-guesses).
 - **Boats do not sail yet.** Being built. See [zone lines](docs/reference/zone-lines.md#where-the-game-differs).
 - **Eleven zone line volumes lead nowhere.** No source names their destination. See [the research](docs/research/zone-lines/README.md#volumes-without-a-known-destination).
