@@ -143,6 +143,7 @@ internal static class ClassSpellChecks
         Cast(engine, "enchanter_alacrity");
         Check(enchanter.HastePct == fast && !enchanter.ActiveEffects.Any(e => e.Name == "Alacrity"), $"Alacrity does not take hold over {fast}% haste");
         enchanter.ClearEffects();
+        engine.Tick(3);
         Cast(engine, "enchanter_alacrity");
         float slow = enchanter.HastePct;
         Cast(engine, "enchanter_swift_like_the_wind");

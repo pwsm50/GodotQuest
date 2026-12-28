@@ -19,7 +19,7 @@ What EverQuest had, what this game has, and what is left to build. Written 2026-
 | Zones and creatures | 174 of 176 zones can be reached, 97 later zones have about 25,500 places to spawn | Little of it seen on screen yet. Pathfinding is being tested |
 | Mob combat | Classes, spells, fleeing, calling friends, raid bosses of every expansion | Bards have no songs |
 | Player combat | Melee, spells, stacking, resists, fizzles, resting | [Melee rules](reference/melee.md), [skills and training](reference/skill-training.md) |
-| Classes | 14 playable races, 15 classes, over 2,100 class spells to level 65 | Pets get bodies and orders now. [Class skills](reference/class-skills.md) and [alternate advancement](reference/alternate-advancement.md) work |
+| Classes | 14 playable races, 15 classes, over 2,100 class spells to level 65 | [Pets](reference/pets.md) with bodies and orders, charm. [Class skills](reference/class-skills.md) and [alternate advancement](reference/alternate-advancement.md) work |
 | Death | Items stay on a corpse, experience debt, bind points, resurrection, consent, falls and drowning | Little |
 | Items | About 26,900 items, loot, merchants, effects, bags | Some clicks do nothing |
 | Quests and factions | 5,548 quest scripts and 508 factions through Planes of Power | Nobody has played the scripted battles |
@@ -55,10 +55,8 @@ Do not "fix" these.
 
 | Gap | State | Size | From | Depends on |
 | --- | --- | --- | --- | --- |
-| **The player's pet.** It has no body in the world and no position. It fights by itself and appears only as text. Mob pets already have bodies. | in progress | L | Classic | None |
-| **Pet orders.** Attack, back off, follow, guard, sit, get lost, report health, and handing pets weapons. The engine has attack and follow, but nothing in the interface calls them. | in progress | M | Classic | Pet body |
-| **Charm.** A charmed creature stands still instead of fighting for you. | in progress | M | Classic | Pet body and orders |
-| **Spells for pets.** Summon Companion, Tiny Companion, Sight Graft, Rage of Zomm and others wait for pets with a body. Familiars give their effects without the creature. See [class spells](reference/class-spells.md#not-in-the-game). | in progress | S | Classic, Kunark on | Pets with a body |
+| **Weapons for charmed creatures.** They keep what they have. | missing | S | Classic | None |
+| **Spells for pets.** Summon Companion, Tiny Companion, Sight Graft, Rage of Zomm and others are being added. Familiars give their effects without the creature. See [class spells](reference/class-spells.md#not-in-the-game). | in progress | S | Classic, Kunark on | Pets with a body |
 | **Buff limit.** Any number can be active. EverQuest allowed 15. | missing | S | Classic | Paul's taste |
 | **Group travel spells** take real players along, but not test players. | partial | S | Classic | None |
 
@@ -107,7 +105,7 @@ Do not "fix" these.
 | --- | --- | --- | --- | --- |
 | **Missing objects in later zones.** About 5,900 lamps, torches and braziers of Luclin and the Planes of Power, and some other objects, are left out when the zones are prepared. See [fire](reference/fire.md). | partial | M | Luclin on | The extractor |
 | **Carried light.** Lightstones and similar items give no light. Torches do. | missing | S | Classic | None |
-| **Everyday commands.** `/split`, `/inspect` and social emotes work, see [social](reference/social.md). `/played`, `/surname` and `/yell` are missing. | partial | S | Classic | Pets for `/pet` |
+| **Everyday commands.** `/split`, `/inspect` and social emotes work, see [social](reference/social.md). `/played`, `/surname` and `/yell` are missing. | partial | S | Classic | None |
 
 ## 8. Online play
 
@@ -147,7 +145,6 @@ Made on 2026-12-27.
 
 ## Order to v1
 
-Being built now: pets and charm, pathfinding and sailing ships. What nobody has started follows in the order Claude proposes. Paul has not ranked it.
 
 1. **Play it.** A first evening on two computers, then zones, raids, quests, crafting and epics on screen. Fix what breaks.
 2. **Skills and spells to learn.** Done, see [skills and training](reference/skill-training.md).

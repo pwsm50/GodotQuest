@@ -85,34 +85,6 @@ public sealed partial class CombatMob
     }
 }
 
-/// <summary>Summoned pet owned by the player. Pets attack only on command (or defend when already fighting) and never loot.</summary>
-public sealed class PetState
-{
-    public string TemplateId { get; set; } = "";
-    public string Name { get; set; } = "Pet";
-    public string ModelCode { get; set; } = "";
-    public int Level { get; set; } = 1;
-    public int Hp { get; set; } = 20;
-    public int MaxHp { get; set; } = 20;
-    public int DamageMin { get; set; } = 2;
-    public int DamageMax { get; set; } = 4;
-    public float AttackDelaySeconds { get; set; } = 2.5f;
-    public float AttackTimer { get; set; } = 0.6f;
-    [System.Text.Json.Serialization.JsonIgnore]
-    public CombatMob? Target { get; set; }
-    public bool Defensive { get; set; } = true;
-    public bool IsUndead { get; set; }
-    /// <summary>Spells on the pet.</summary>
-    public List<ActiveEffect> Effects { get; set; } = new();
-    internal float HastePct => Effects.Select(e => e.HastePct).DefaultIfEmpty().Max();
-    internal int Strength => Effects.Sum(e => e.StatModifiers.GetValueOrDefault(StatId.Strength));
-    internal int Armor => 10 + Level * 3 + Effects.Sum(e => e.AcModifier);
-    internal const string FromItem = "item:";
-    /// <summary>An item made this pet, so no ability has to be known for it.</summary>
-    internal bool IsFromItem => TemplateId.StartsWith(FromItem, StringComparison.Ordinal);
-    public bool IsAlive => Hp > 0;
-}
-
 /// <summary>One song in the bard's song row. Remaining is 0 for a Melody song that is not on anyone.</summary>
 public readonly record struct SongStatus(AbilityDef Song, float Remaining, bool Singing);
 
@@ -137,7 +109,7 @@ public sealed partial class CombatEngine
     public const float SpellRangeMeters = 40f;
     public const float SongRangeMeters = 30f;
     public const float PbaERadiusMeters = 20f;
-    /// <summary>Pets have no position of their own yet, so they only fight near their owner.</summary>
+    /// <summary>How far from its owner a pet without a body fights.</summary>
     public const float PetRangeMeters = 80f;
     internal const float FeignDeathSeconds = 12f;
 
@@ -186,7 +158,6 @@ public sealed partial class CombatEngine
     internal void RestoreCompanionAndCooldowns(PetState? pet, Dictionary<string,float> cooldowns)
     {
         _pet = pet is { IsAlive:true } ? pet : null;
-        if (_pet != null) _pet.Target = null;
         _cooldowns.Clear();
         foreach (var (ability,seconds) in cooldowns)
             if (seconds > 0) _cooldowns[ability] = seconds;
@@ -289,6 +260,9 @@ public sealed partial class CombatEngine
     public void ClearMobs()
     {
         SetTarget(null);
+        // A pet of the owner's own comes along, but not a creature of the place.
+        if (_pet?.Creature != null) LosePet();
+        else if (_pet != null) { _pet.Target = null; _pet.Vanish(); }
         _mobs.Clear();
         StopAutoAttack();
     }
@@ -304,11 +278,6 @@ public sealed partial class CombatEngine
         }
     }
 
-    /// <summary>Pets defend their owner automatically when a mob is already fighting the owner.</summary>
-    /// <summary>Alias used by callers that model pet commands as Attack/Follow.</summary>
-    public void PetAttack(CombatMob? mob = null) => CommandPetAttack(mob);
-    public void PetFollow() => CommandPetFollow();
-
     /// <summary>Alias for TryUseAbility; both instant abilities and cast-time spells/songs are supported.</summary>
     public bool TryCast(string abilityId, CombatMob? target = null) => TryUseAbility(abilityId, target);
 
@@ -317,25 +286,15 @@ public sealed partial class CombatEngine
 
     public void CommandPetAttack(CombatMob? mob = null)
     {
-        if (_pet == null || !_pet.IsAlive) return;
-        CombatMob? target = mob ?? Target;
-        if (target == null || !target.IsAlive) return;
-        AddMob(target);
-        _pet.Target = target;
-        Anger(target);
-        Message?.Invoke($"{_pet.Name} attacks {target.Name}!");
+        if (_pet is { IsAlive: true }) OrderPet(PetCommand.Attack, mob);
     }
 
     public void CommandPetFollow()
     {
-        if (_pet != null) _pet.Target = null;
+        if (_pet != null) CallOff(_pet);
     }
 
-    public void DismissPet()
-    {
-        if (_pet == null) return;
-        _pet = null;
-    }
+    public void DismissPet() => LosePet();
 
     /// <summary>Ends whatever the character could only do while debug mode allowed every ability.</summary>
     internal void DropUnlearned()
@@ -343,7 +302,7 @@ public sealed partial class CombatEngine
         bool Lost(AbilityDef? a) => a != null && !_player.CanUse(a);
         if (Lost(_activeSong) || Lost(_casting) && _casting!.Kind == AbilityKind.Song || _melody.Any(id => Lost(AbilityDatabase.Get(id)))) StopSong();
         if (Lost(_casting)) InterruptCast("");
-        if (_pet != null && !_pet.IsFromItem && !AbilityDatabase.All.Any(a => a.PetTemplateId == _pet.TemplateId && _player.CanUse(a))) DismissPet();
+        if (_pet is { Creature: null, IsFromItem: false } && !AbilityDatabase.All.Any(a => a.PetTemplateId == _pet.TemplateId && _player.CanUse(a))) DismissPet();
         foreach (var effect in _player.ActiveEffects.Where(e => !e.IsDebuff).ToArray())
             if (AbilityDatabase.ForEffect(effect.Id) is { } source && !_player.HasLearned(source.Id)) _player.RemoveEffect(effect.Id);
     }
@@ -502,6 +461,7 @@ public sealed partial class CombatEngine
         }
 
         _castAlly = ally;
+        _castOnPet = AllyPet && ally != null && ally == AllyTarget;
         if (ability.CastTimeSeconds > 0.001f && (ability.Kind != AbilityKind.Ability || ability.IsClassSkill))
         {
             _casting = ability;
@@ -720,8 +680,8 @@ public sealed partial class CombatEngine
         copy.IsDebuff = true;
         copy.Caster = this;
         if (!PlaceOn(mob, copy)) Message?.Invoke(NoHold);
+        else if (copy.IsCharm) { BeginCharm(mob); return; }
         if (!copy.IsLull) Anger(mob, EffectThreat(copy));
-        // Charm keeps the effect on the mob; CombatMob.IsCharmed / IsControlled read it dynamically.
     }
 
     private IEnumerable<CombatMob> MobsInPbaERange()
@@ -862,6 +822,7 @@ public sealed partial class CombatEngine
     {
         if (ClassSpells.Pet(ability.PetTemplateId) is not { } creature) return;
         if (_pet != null) Message?.Invoke($"{_pet.Name} is dismissed.");
+        LosePet();
         SummonCreature(ability.PetTemplateId, ability.PetTemplateId, creature);
     }
 
@@ -1059,19 +1020,19 @@ public sealed partial class CombatEngine
 
     // ------------------------------------------------------------------------------------------------ damage / death
 
-    internal void DamageMob(CombatMob mob, int amount, string source, string kind = "Damage", bool melee = false)
+    internal void DamageMob(CombatMob mob, int amount, string source, string kind = "Damage", bool melee = false, PetState? by = null)
     {
         if (mob == null || !mob.IsAlive || amount <= 0) return;
         mob.HitsWhileCasting++;
-        if (mob.IsRemote) { HitFar(mob, amount, kind, melee); return; }
+        if (mob.IsRemote) { HitFar(mob, amount, kind, melee, by != null); return; }
         if (melee || kind == "Pet") amount = SoakWithRune(mob.Effects, amount);
-        if (amount <= 0) { Anger(mob); CombatText?.Invoke(mob,"Absorbed",0); return; }
+        if (amount <= 0) { if (by != null) AngerAtPet(mob, LeastThreat); else Anger(mob); CombatText?.Invoke(mob,"Absorbed",0); return; }
         // Practice targets still trigger aggro, combat text and hit reactions.
         int applied = mob.DebugUnkillable ? amount : Math.Min(mob.Hp, amount);
         if (!mob.DebugUnkillable) mob.Hp -= applied;
         mob.PlayerDamage += applied;
         if (_world != null) mob.OthersDamage += applied;
-        Anger(mob, applied);
+        if (by != null) AngerAtPet(mob, applied); else Anger(mob, applied);
         CombatText?.Invoke(mob,kind,-applied);
         DamageDealt?.Invoke(mob, applied);
         _world?.OtherHit?.Invoke(this, mob, applied);
@@ -1140,7 +1101,7 @@ public sealed partial class CombatEngine
         mob.StrikeTimer = 0f;
         if (ReferenceEquals(Target, mob)) Target = null;
         if (_autoAttack && !HasEngagedEnemy()) StopAutoAttack();
-        if (_pet != null && ReferenceEquals(_pet.Target, mob)) _pet.Target = null;
+        if (_pet != null && ReferenceEquals(_pet.Target, mob)) EndPetFight(_pet);
         if (ReferenceEquals(_castTarget, mob)) { _castTarget = null; }
 
         MobKilled?.Invoke(mob);
@@ -1194,8 +1155,8 @@ public sealed partial class CombatEngine
         ForgetFeigning();
         if (_pet != null)
         {
-            Message?.Invoke($"{_pet.Name} vanishes as its master falls.");
-            _pet = null;
+            Message?.Invoke(_pet.Creature != null ? $"{_pet.Name} is free again." : $"{_pet.Name} vanishes as its master falls.");
+            LosePet();
         }
         Message?.Invoke($"{_player.Name} has died.");
         PassOnFights();
@@ -1207,13 +1168,15 @@ public sealed partial class CombatEngine
     /// <returns>Whether the blow landed.</returns>
     private bool MobAttacksPlayer(CombatMob mob, string? verb = null, int min = 0, int max = 0)
     {
-        if (!_player.IsAlive || !mob.IsAlive || _feigned || mob.IsControlled || mob.IsCharmed) return false;
+        if (!_player.IsAlive || !mob.IsAlive || !Faces(mob) || mob.IsControlled || mob.IsCharmed) return false;
         // Defensive pet takes the blow when it has aggro and is alive.
         PetState? pet = PetGuards(mob);
+        if (pet != null) pet.Calmed = false;
+        else if (_pet != null) _pet.Calmed = false;
         int targetAc = pet != null ? pet.Armor : _player.ArmorClass + _player.GetSkill(SkillDatabase.Defense) / 5;
         bool sitting = pet == null && PlayerSitting;
         if (pet == null && !sitting && PlayerAvoids(mob)) return false;
-        float hitChance = pet == null ? MobHitChance(mob) : Math.Clamp(0.58f + (mob.Level - _player.Level) * 0.03f, 0.2f, 0.92f);
+        float hitChance = pet == null ? MobHitChance(mob) : Math.Clamp(0.58f + (mob.Level - pet.Level) * 0.03f, 0.2f, 0.92f);
         if (!sitting && _rng.NextDouble() >= hitChance)
         {
             if (pet == null) RollSkillUp(SkillDatabase.Defense, mob);
@@ -1248,14 +1211,7 @@ public sealed partial class CombatEngine
         (_hurtBy, _hurtAt) = (mob, Environment.TickCount64);
         if (PetGuards(mob) is { } pet)
         {
-            CombatText?.Invoke(null,"Pet",-Math.Min(pet.Hp,damage));
-            pet.Hp -= damage;
-            DamageReceived?.Invoke(mob, damage);
-            if (pet.Hp > 0) return;
-            pet.Hp = 0;
-            Message?.Invoke($"{pet.Name} dies!");
-            _pet = null;
-            mob.AggroPet = false;
+            HurtPet(pet, mob, damage, melee);
             return;
         }
 
@@ -1349,35 +1305,6 @@ public sealed partial class CombatEngine
                     mob.Hp = Math.Min(mob.MaxHp, mob.Hp + effect.HpPerTick);
             }
         }
-    }
-
-    private void TickPet(float dt)
-    {
-        if (_pet == null || !_pet.IsAlive) return;
-        foreach (ActiveEffect effect in _pet.Effects) effect.RemainingSeconds -= dt;
-        _pet.Effects.RemoveAll(e => e.RemainingSeconds <= 0f);
-        CombatMob? target = _pet.Target;
-        if (target == null || !target.IsAlive)
-        {
-            _pet.Target = null;
-            // Defensive pets pick up a mob already attacking the owner.
-            if (_pet.Defensive)
-            {
-                CombatMob? attacker = _mobs.FirstOrDefault(m => m.IsAlive && m.Aggroed && TakesPart(m) && !m.IsControlled && !m.IsCharmed && m.DistanceTo(_playerX, _playerY, _playerZ) <= PetRangeMeters);
-                if (attacker != null) _pet.Target = attacker;
-            }
-            return;
-        }
-        if (target.DistanceTo(_playerX, _playerY, _playerZ) > PetRangeMeters) return;
-        _pet.AttackTimer -= dt * (1f + _pet.HastePct / 100f);
-        if (_pet.AttackTimer > 0f) return;
-        _pet.AttackTimer = Math.Max(0.8f, _pet.AttackDelaySeconds);
-        if (_rng.NextDouble() > 0.82) { CombatText?.Invoke(target,"Miss",0); return; }
-        int damage = CreatureBlow(_pet.Level, _pet.DamageMin, _pet.DamageMax, target, _pet.Strength);
-        if (!target.Aggroed) Anger(target);
-        if (Holds(target)) target.AggroPet = true;
-        DamageMob(target, damage, _pet.Name, "Pet");
-        if (_pet?.Effects.FirstOrDefault(e => e.ProcSpell > 0) is { } gift && target.IsAlive && Roll(PetProcPercent)) Proc(new ItemEffect(gift.ProcSpell, 0), target);
     }
 
     // ------------------------------------------------------------------------------------------------ tick
@@ -1539,7 +1466,7 @@ public sealed partial class CombatEngine
             TickMobAbilities(mob, dt);
             if (!_player.IsAlive) break;
             if (!mob.IsAlive) continue;
-            if (!mob.Aggroed || _feigned) { mob.StrikeTimer = 0f; continue; }
+            if (!mob.Aggroed || !Faces(mob)) { mob.StrikeTimer = 0f; continue; }
             if (mob.StrikeTimer > 0f)
             {
                 mob.StrikeTimer -= dt;
@@ -1548,7 +1475,7 @@ public sealed partial class CombatEngine
             }
             if (mob.IsControlled || mob.IsCharmed || mob.Casting != null) continue;
             // A mob in pursuit keeps its swing ready but cannot land it until it catches up.
-            if (!InMeleeRange(mob) || mob.Fleeing && !mob.Cornered) continue;
+            if (!Reaches(mob) || mob.Fleeing && !mob.Cornered) continue;
             if (mob.AttackTimer <= 0f) mob.AttackTimer = 0.8f;
             mob.AttackTimer -= dt * MobSwingSpeed(mob);
             if (mob.AttackTimer > 0f) continue;
@@ -1635,9 +1562,9 @@ public sealed partial class CombatEngine
         _castTarget = null;
         _activeSong = null;
         _melodyEnabled = false;
+        LosePet();
         _mobs.Clear();
         Target = null;
-        _pet = null;
     }
 
     // ------------------------------------------------------------------------------------------------ self check

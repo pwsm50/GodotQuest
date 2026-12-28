@@ -51,9 +51,9 @@ public sealed partial class CombatEngine
             return spell.TargetType == UndeadTarget && !pet.IsUndead ? $"{spell.Name} only works on the undead." : null;
         }
         if (NeedsEnemy(ability, target)) return target == null ? null : WrongKind(spell, target);
-        if (NeedsSomebodyElse(ability) && (AllyTarget == null || AllyTarget == this)) return $"{spell.Name} needs somebody else as its target.";
+        if (NeedsSomebodyElse(ability) && (AllyTarget == null || AllyTarget == this || AllyPet)) return $"{spell.Name} needs somebody else as its target.";
         // Nobody is allowed to die of their own spell.
-        return HealthCost(spell) is var cost and > 0 && _player.Hp <= cost && (spell.IsSelfOnly || AllyTarget != null && AllyTarget != this) ? "You do not have enough health." : null;
+        return HealthCost(spell) is var cost and > 0 && _player.Hp <= cost && (spell.IsSelfOnly || AllyTarget != null && AllyTarget != this || AllyPet) ? "You do not have enough health." : null;
     }
 
     /// <summary>What the spell takes from its caster at once.</summary>
@@ -89,6 +89,11 @@ public sealed partial class CombatEngine
         if (!hostile)
         {
             VisualEffect?.Invoke(ability, null, false);
+            if (_castOnPet && !pulse && ability.TargetType == AbilityTarget.SingleAlly && _castAlly is { } master)
+            {
+                AidPet(master, by);
+                return;
+            }
             foreach (CombatEngine friend in Friends(ability))
             {
                 if (friend.Aid is { } far)
@@ -225,12 +230,31 @@ public sealed partial class CombatEngine
             127 => ("Animation", "animation"),
             _ => ("Pet", ""),
         };
+        MobPetTemplate? kin = PetState.Kin(type);
+        LosePet();
         _pet = new PetState
         {
             TemplateId = templateId, Level = pet.Level, Hp = pet.Hp, MaxHp = pet.Hp, DamageMin = pet.DamageMin, DamageMax = pet.DamageMax,
-            AttackDelaySeconds = pet.Delay / 10f, Name = name, ModelCode = model, IsUndead = pet.Race == 60,
+            AttackDelaySeconds = pet.Delay / 10f, Name = PetNames(type, name), ModelCode = model, IsUndead = pet.Race is 60 or 85, Height = kin?.Size ?? 0f,
         };
         Message?.Invoke($"{_pet.Name} answers your call.");
+    }
+
+    /// <summary>A beastlord's companion is named for its owner, a conjured weapon for what it is, and everything else has a name of its own.</summary>
+    private string PetNames(string type, string kind)
+        => type.Contains("BLpet", StringComparison.Ordinal) ? $"{_player.Name}'s warder" : type.StartsWith("Sum", StringComparison.Ordinal) && kind.Contains(' ') && !kind.EndsWith("Elemental", StringComparison.Ordinal) ? kind : PetState.RandomName(_rng);
+
+    /// <summary>A helpful spell on a pet: the player's own, a friend's, or that of somebody in another game.</summary>
+    private void AidPet(CombatEngine master, ClassCast by)
+    {
+        if (by.Ability.Spell!.IsLifetap) PayFor(by);
+        if (master.Aid is { } far)
+        {
+            far.Land(this, by.Ability, by.Power, false, Focus(MoreHealing, by.Ability), Focus(LongerSpell, by.Ability), pet: true);
+            Message?.Invoke($"{by.Ability.Name} lands on {master._player.Name}'s pet.");
+        }
+        else if (master == this) LandOnPet(by);
+        else master.LandOnPetFrom(this, by.Ability, by.Power, Focus(MoreHealing, by.Ability), Focus(LongerSpell, by.Ability));
     }
 
     private void LandOnPet(ClassCast by)
@@ -245,7 +269,7 @@ public sealed partial class CombatEngine
             pet.Hp += healing;
             Message?.Invoke($"{by.Ability.Name} heals {pet.Name} for {healing}.");
         }
-        if (LastingPart(by, pet.Level, onPlayer: true) is { } lasting && !SpellStacking.Place(pet.Effects, lasting)) Message?.Invoke(NoHold);
+        if (LastingPart(by, pet.Level, onPlayer: true) is { } lasting && !PlaceOnPet(pet, lasting)) Message?.Invoke(NoHold);
     }
 
     private const string NoHold = "Your spell did not take hold.";

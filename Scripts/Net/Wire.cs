@@ -18,7 +18,7 @@ internal enum Msg : byte
     // Creatures, from the server.
     Zone = 40, Creatures, Motions, Vitals, Effects, Acted, Struck, Died, Told, Cast, Removed, Doors, Bodies, Bereft, Granted, Deed, Things, ThingGone, Stolen,
     // Creatures, from a game.
-    Hit = 60, Anger, Taunt, Forget, Enchant, Dispel, Heal, Standing, Swing, CastPhase, CallPet, UseDoor, Body, BodyGone, ClaimBody, QuestEnter, QuestSay, QuestTrade, QuestDoor, QuestLeave, QuestSlain, QuestHear, PickThing, Banish, Evade, Steal,
+    Hit = 60, Anger, Taunt, Forget, Enchant, Dispel, Heal, Standing, Swing, CastPhase, CallPet, UseDoor, Body, BodyGone, ClaimBody, QuestEnter, QuestSay, QuestTrade, QuestDoor, QuestLeave, QuestSlain, QuestHear, PickThing, Banish, Evade, Steal, Wound, Uncharm,
     // Groups, raids and help between players.
     Party = 90, PartyAsk, PartyOffer, PartyAnswer, PartyVitals, Aid,
     // Trades between players.
@@ -35,8 +35,8 @@ internal enum Msg : byte
     GuildAsk = 130, GuildOffer, GuildAnswer, Guild, GuildList, GuildSoon, GuildWord,
     // Duels.
     DuelAsk = 150, DuelOffer, DuelAnswer, DuelBegun, DuelBlow, DuelState, DuelYield, DuelEnd,
-    // The pet of a player, both ways.
-    Pet = 160,
+    // The pets of a player, both ways.
+    Pet = 160, PetMoves,
     // Test players of a player.
     BotAsk = 170, BotGrant, BotCome, BotMoves, BotAct, BotClear,
     // The stalls of player traders in the Bazaar.
@@ -48,7 +48,7 @@ internal enum Msg : byte
 internal static class Wire
 {
     /// <summary>Raise this whenever a message changes. Game and server have to agree on it.</summary>
-    internal const int Protocol = 28;
+    internal const int Protocol = 29;
     internal const int DefaultPort = 27960;
     internal const uint Magic = 0x43435145;
     /// <summary>The certificate carries this name, whatever the address of the server.</summary>
@@ -173,17 +173,50 @@ internal sealed record PlayerLook(string Name, byte Race, byte Class, byte Gende
 }
 
 /// <summary>The pet of a player as others see it. Without a name there is none.</summary>
-/// <param name="Target">The id of the creature or player it fights, or nothing.</param>
-internal sealed record PetLook(string Name, string Model, byte Skin, byte Level, byte Health, string Target)
+/// <param name="Health">In percent. A dead one lies there for a moment.</param>
+/// <param name="Height">In feet.</param>
+/// <param name="Creature">The number of the zone's creature that the player holds by a charm, or 0.</param>
+internal sealed record PetLook(string Name, string Model, byte Skin, byte Level, byte Health, float Height, bool Sits, ushort Creature)
 {
-    internal static readonly PetLook None = new("", "", 0, 0, 0, "");
+    internal static readonly PetLook None = new("", "", 0, 0, 0, 0f, false, 0);
 
     internal void Write(BinaryWriter w)
     {
-        w.Write(Name); w.Write(Model); w.Write(Skin); w.Write(Level); w.Write(Health); w.Write(Target);
+        w.Write(Name); w.Write(Model); w.Write(Skin); w.Write(Level); w.Write(Health); w.Write(Height); w.Write(Sits); w.Write(Creature);
     }
 
-    internal static PetLook Read(BinaryReader r) => new(r.ReadShort(), r.ReadShort(20), r.ReadByte(), r.ReadByte(), r.ReadByte(), r.ReadShort(200));
+    internal static PetLook Read(BinaryReader r) => new(r.ReadShort(), r.ReadShort(20), r.ReadByte(), r.ReadByte(), r.ReadByte(), Math.Clamp(r.ReadFinite(), 0f, 60f), r.ReadBoolean(), r.ReadUInt16());
+}
+
+/// <summary>Where a pet is, several times a second.</summary>
+/// <param name="Slot">Which of its owner's pets it is.</param>
+/// <param name="Swings">Goes up with every blow it strikes at.</param>
+internal readonly record struct PetMove(byte Slot, float X, float Y, float Z, float Yaw, bool Swims, byte Swings)
+{
+    /// <summary>Who can have more at once does not get them shown.</summary>
+    internal const int Most = 32;
+
+    internal static void WriteAll(BinaryWriter w, uint time, IReadOnlyList<PetMove> all)
+    {
+        int count = Math.Min(Most, all.Count);
+        w.Write(time);
+        w.Write((byte)count);
+        for (int i = 0; i < count; i++)
+        {
+            var m = all[i];
+            w.Write(m.Slot); w.Write(m.X); w.Write(m.Y); w.Write(m.Z); w.Write(m.Yaw); w.Write(m.Swims); w.Write(m.Swings);
+        }
+    }
+
+    internal static (uint Time, List<PetMove> All) ReadAll(BinaryReader r)
+    {
+        uint time = r.ReadUInt32();
+        int count = r.ReadByte();
+        if (count > Most) throw new InvalidDataException("That is too many pets.");
+        var all = new List<PetMove>(count);
+        for (; count > 0; count--) all.Add(new(r.ReadByte(), r.ReadFinite(), r.ReadFinite(), r.ReadFinite(), r.ReadFinite(), r.ReadBoolean(), r.ReadByte()));
+        return (time, all);
+    }
 }
 
 /// <summary>Where a player is and what they are doing, several times a second.</summary>
@@ -224,16 +257,17 @@ internal sealed record CreatureState(ushort Number, string Id, int Type, byte Le
 
 /// <param name="Holder">The player it is after, or 0.</param>
 /// <param name="Shielded">Players cannot hurt it, which quest scripts change.</param>
-internal readonly record struct CreatureVitals(int Hp, int MaxHp, ushort Holder, bool Flees, bool Cornered, bool Shielded)
+/// <param name="OnPet">It is after that player's pet.</param>
+internal readonly record struct CreatureVitals(int Hp, int MaxHp, ushort Holder, bool Flees, bool Cornered, bool Shielded, bool OnPet = false)
 {
     internal void Write(BinaryWriter w)
     {
-        w.Write(Hp); w.Write(MaxHp); w.Write(Holder); w.Write((byte)((Flees ? 1 : 0) | (Cornered ? 2 : 0) | (Shielded ? 4 : 0)));
+        w.Write(Hp); w.Write(MaxHp); w.Write(Holder); w.Write((byte)((Flees ? 1 : 0) | (Cornered ? 2 : 0) | (Shielded ? 4 : 0) | (OnPet ? 8 : 0)));
     }
 
     internal static CreatureVitals Read(BinaryReader r)
     {
         var (hp, most, holder, flags) = (r.ReadInt32(), r.ReadInt32(), r.ReadUInt16(), r.ReadByte());
-        return new(hp, most, holder, (flags & 1) != 0, (flags & 2) != 0, (flags & 4) != 0);
+        return new(hp, most, holder, (flags & 1) != 0, (flags & 2) != 0, (flags & 4) != 0, (flags & 8) != 0);
     }
 }

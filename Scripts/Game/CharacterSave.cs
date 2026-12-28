@@ -171,7 +171,7 @@ public sealed class CharacterSave
         (Food, Drink) = (c.Appetite.Food, c.Appetite.Drink);
         Effects = c.IsAlive ? c.ActiveEffects.Select(e=>e.Clone()).ToArray() : [];
         EffectTimer = c.EffectTimer;
-        Pet = game.Combat.Pet is { IsAlive:true } pet ? pet : null;
+        Pet = game.Combat.KeptPet is { IsAlive:true } pet ? pet : null;
         Cooldowns = game.Combat.SnapshotCooldowns();
         CooldownsAt = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
         Alternate = c.Alternate.Snapshot();

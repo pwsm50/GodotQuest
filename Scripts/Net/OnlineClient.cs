@@ -109,7 +109,8 @@ internal sealed partial class OnlineClient : Node
     internal event Action<string>? Ending;
     internal event Action<ushort, PlayerLook, PlayerMove>? Appeared;
     internal event Action<ushort>? Gone;
-    internal event Action<ushort, PetLook>? PetSeen;
+    internal event Action<ushort, byte, PetLook>? PetSeen;
+    internal event Action<ushort, uint, IReadOnlyList<PetMove>>? PetsMoved;
     internal event Action<ushort, PlayerMove>? Moved;
     internal event Action<ushort, byte>? Gestured;
     internal event Action<UI.ChatKind, string, string>? Heard;
@@ -306,7 +307,12 @@ internal sealed partial class OnlineClient : Node
                 Ending?.Invoke(_trouble);
                 break;
             case Msg.Appeared: Appeared?.Invoke(r.ReadUInt16(), PlayerLook.Read(r), PlayerMove.Read(r)); break;
-            case Msg.Pet: PetSeen?.Invoke(r.ReadUInt16(), PetLook.Read(r)); break;
+            case Msg.Pet: PetSeen?.Invoke(r.ReadUInt16(), r.ReadByte(), PetLook.Read(r)); break;
+            case Msg.PetMoves:
+                ushort whose = r.ReadUInt16();
+                var (when, pets) = PetMove.ReadAll(r);
+                PetsMoved?.Invoke(whose, when, pets);
+                break;
             case Msg.BotGrant:
                 ushort asked = r.ReadUInt16();
                 BotsGranted?.Invoke(asked, Enumerable.Range(0, r.ReadByte()).Select(_ => (r.ReadUInt16(), r.ReadShort())).ToList());
@@ -463,7 +469,7 @@ internal sealed partial class OnlineClient : Node
     }
 
     /// <summary>What the player does to creatures.</summary>
-    internal void Tell(Msg kind, Action<BinaryWriter> body) => Send(kind, body);
+    internal void Tell(Msg kind, Action<BinaryWriter> body, bool steady = true) => Send(kind, body, steady);
     internal void Leave() => Send(Msg.Leave);
     /// <summary>For what is soon out of date. It may get lost.</summary>
     internal void Mention(Msg kind, Action<BinaryWriter> body) => Send(kind, body, steady: false);
