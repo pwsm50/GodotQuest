@@ -13,6 +13,9 @@ public partial class Ferries : Node3D
     /// <summary>A ship may wait at the start of its leg this long before the timetable has it there, since clocks differ a little.</summary>
     private const double EarlySeconds = 2;
     private const double SnapSeconds = .5;
+    /// <summary>The time between two keys of the clips that play once.</summary>
+    private const float ClipKeySeconds = .1f;
+    private const double BlendSeconds = .3;
 
     /// <summary>What the models of EverQuest's boats have in common with no other model. Heights and spots are in their own units.</summary>
     /// <param name="Files">The first one that is there is used.</param>
@@ -22,17 +25,23 @@ public partial class Ferries : Node3D
     /// <param name="Size">Length, height of the deck, and width.</param>
     /// <param name="Plank">How far from the middle a gangplank may begin on deck, the preferred place first, and how far it can reach.</param>
     /// <param name="Rail">A rail between these heights is as solid as the lower one says, so that everyone can jump over it.</param>
-    private sealed record Shape(string[] Files, float Bow, Vector3[] Spots, string[] Loose, Vector2 Rail, string? Under, string? Rests, Vector3 Size, Vector3 Plank = default);
+    private sealed record Shape(string[] Files, float Bow, Vector3[] Spots, string[] Loose, Vector2 Rail, Clips? Moves, Vector3 Size, Vector3 Plank = default);
+
+    /// <summary>The animations of a ship. The one between rest and sailing plays once, forwards or backwards.</summary>
+    /// <param name="Under">Repeats under way.</param>
+    /// <param name="Between">Its last key jumps back to its first pose, so it stops one key earlier.</param>
+    /// <param name="Leaves">Played forwards it leads from rest to sailing. The Icebreaker's leads from sailing to rest.</param>
+    internal sealed record Clips(string Under, string Rests, string Between, bool Leaves);
 
     private static readonly Dictionary<string, Shape> Shapes = new()
     {
-        ["ship"] = new(["world/ship/Characters/ship.gltf"], -1, [new(25, 18, 16.5f), new(25, -18, 16.5f)], ["sail", "arm"], new(19.9f, 22f), null, null, new(230, 16.4f, 72), new(17, 23.5f, 50)),
-        ["els"] = new(["world/ship/Characters/els.gltf"], 1, [new(100, 20, 40.4f), new(100, -20, 40.4f)], ["sail", "spar"], default, "l01", "p01", new(440, 38, 110), new(48, 38, 112)),
-        ["gns"] = new(["world/ship/Characters/gns.gltf"], 1, [new(30, 20, 36.8f), new(30, -20, 36.8f)], ["gnomarm"], default, "l01", "p01", new(190, 36.8f, 62), new(20, 24, 62)),
-        ["launch"] = new(["quarm/timorous/Characters/launch.gltf", "world/l/Characters/erlaunch.gltf"], -1, [new(0, 13, 5), new(0, -13, 5), new(0, 0, 20.2f)], [], default, null, null, new(80, 5, 28), new(9, 6, 44)),
-        ["launchm"] = new(["quarm/timorous/Characters/launchm.gltf", "world/l/Characters/launchf.gltf"], -1, [new(-16, 3, 8.1f), new(-16, -3, 8.1f), new(16, 0, 8.1f), new(0, 0, 20.1f)], [], default, null, null, new(60, 7.3f, 19), new(5, 5, 34)),
+        ["ship"] = new(["world/ship/Characters/ship.gltf"], -1, [new(25, 18, 16.5f), new(25, -18, 16.5f)], ["sail", "arm"], new(19.9f, 22f), null, new(230, 16.4f, 72), new(17, 23.5f, 50)),
+        ["els"] = new(["world/ship/Characters/els.gltf"], 1, [new(100, 20, 40.4f), new(100, -20, 40.4f)], ["sail", "spar"], default, new("l02", "p01", "l01", true), new(440, 38, 110), new(48, 38, 112)),
+        ["gns"] = new(["world/ship/Characters/gns.gltf"], 1, [new(30, 20, 36.8f), new(30, -20, 36.8f)], ["gnomarm"], default, new("l02", "p01", "l01", false), new(190, 36.8f, 62), new(20, 24, 62)),
+        ["launch"] = new(["quarm/timorous/Characters/launch.gltf", "world/l/Characters/erlaunch.gltf"], -1, [new(0, 13, 5), new(0, -13, 5), new(0, 0, 20.2f)], [], default, null, new(80, 5, 28), new(9, 6, 44)),
+        ["launchm"] = new(["quarm/timorous/Characters/launchm.gltf", "world/l/Characters/launchf.gltf"], -1, [new(-16, 3, 8.1f), new(-16, -3, 8.1f), new(16, 0, 8.1f), new(0, 0, 20.1f)], [], default, null, new(60, 7.3f, 19), new(5, 5, 34)),
         // The sides are lower than they look, so that everyone can jump out.
-        ["boat"] = new(["world/boat/Characters/boat.gltf", "world/global/Characters/boat.gltf"], 1, [new(0, 0, .75f), new(-7, 0, .75f), new(6, 0, .75f)], [], new(2.4f, 5f), null, null, new(27, .7f, 5.6f)),
+        ["boat"] = new(["world/boat/Characters/boat.gltf", "world/global/Characters/boat.gltf"], 1, [new(0, 0, .75f), new(-7, 0, .75f), new(6, 0, .75f)], [], new(2.4f, 5f), null, new(27, .7f, 5.6f)),
     };
 
     /// <summary>One ship on one of its legs.</summary>
@@ -56,7 +65,9 @@ public partial class Ferries : Node3D
         /// <summary>Steps since it came to rest.</summary>
         internal int Rested;
         internal AnimationPlayer? Moves;
-        internal string? Under, Rests;
+        internal Clips? Clips;
+        /// <summary>Whether it was last animated as sailing.</summary>
+        internal bool Sails;
         /// <summary>Where it is since the last physics step, and where it was before.</summary>
         internal Transform3D Place, Before;
         internal BoatSpot Spot;
@@ -124,7 +135,7 @@ public partial class Ferries : Node3D
         var faces = new List<Vector3>();
         string? file = shape.Files.Select(f => Path.Combine([assetsRoot, .. f.Split('/')])).FirstOrDefault(File.Exists);
         string error = "it is not in the EverQuest files";
-        if (file != null && EqGltfLoader.LoadScene(file, 0, null, null, out error, 0, [shape.Under ?? "-", shape.Rests ?? "-"]) is { } scene)
+        if (file != null && EqGltfLoader.LoadScene(file, 0, null, null, out error, 0, shape.Moves is { } c ? [c.Under, c.Rests, c.Between] : ["-"]) is { } scene)
         {
             model = scene;
             moves = NearMobTemplate.FindFirst<AnimationPlayer>(scene);
@@ -148,10 +159,16 @@ public partial class Ferries : Node3D
         var solid = new CollisionShape3D { Name = "Hull", Shape = concave };
         body.AddChild(solid);
         if (moves != null)
-            foreach (string clip in moves.GetAnimationList()) moves.GetAnimation(clip).LoopMode = Animation.LoopModeEnum.Linear;
+            foreach (string name in moves.GetAnimationList())
+            {
+                var clip = moves.GetAnimation(name);
+                bool once = name == shape.Moves?.Between;
+                clip.LoopMode = once ? Animation.LoopModeEnum.None : Animation.LoopModeEnum.Linear;
+                if (once) clip.Length -= ClipKeySeconds;
+            }
         _all.Add(new Ship
         {
-            Small = small, Def = boat, Leg = leg, Route = new BoatRoute(boat, leg), Body = body, Look = look, Hull = hull, Solids = [solid], Moves = moves, Under = shape.Under, Rests = shape.Rests, Size = shape.Size * _scale, Plank = shape.Plank * _scale,
+            Small = small, Def = boat, Leg = leg, Route = new BoatRoute(boat, leg), Body = body, Look = look, Hull = hull, Solids = [solid], Moves = moves, Clips = shape.Moves, Size = shape.Size * _scale, Plank = shape.Plank * _scale,
             // In front of the bow is +x here, whatever the model says.
             Spots = shape.Spots.Select(s => new Vector3(s.X, s.Z, s.Y) * _scale).ToArray(),
         });
@@ -336,11 +353,32 @@ public partial class Ferries : Node3D
             ship.Before = jump || !was ? place : ship.Place;
             ship.Place = place;
             if (ship.Body.Transform != place) ship.Body.Transform = place;
-            if (ship.Moves is { } moves && (ship.IsStill ? ship.Rests : ship.Under) is { } clip && moves.HasAnimation(clip) && moves.CurrentAnimation != clip) moves.Play(clip, 1.5);
+            Animate(ship, jump || !was);
         }
         if (was == ship.Here && !jump) return;
         ship.Look.Visible = ship.Here;
         foreach (var solid in ship.Solids) solid.Disabled = !ship.Here;
+    }
+
+    /// <summary>Sets sail or comes to rest once, and then keeps to the clip for it. A ship that turns up under way sails already.</summary>
+    private static void Animate(Ship ship, bool atOnce)
+    {
+        if (ship.Moves is not { } moves || ship.Clips is not { } clips) return;
+        bool sails = !ship.IsStill;
+        if (sails == ship.Sails && !atOnce && moves.IsPlaying()) return;
+        ship.Sails = sails;
+        string clip = sails ? clips.Under : clips.Rests;
+        if (!moves.HasAnimation(clip)) return;
+        moves.ClearQueue();
+        if (atOnce || !moves.HasAnimation(clips.Between))
+        {
+            moves.Play(clip, atOnce ? 0 : 1.5);
+            return;
+        }
+        if (sails == clips.Leaves) moves.Play(clips.Between, BlendSeconds);
+        else moves.PlayBackwards(clips.Between, BlendSeconds);
+        moves.SetBlendTime(clips.Between, clip, BlendSeconds);
+        moves.Queue(clip);
     }
 
     public override void _Process(double delta)

@@ -1,5 +1,10 @@
 # EverQuest changelog
 
+## Unreleased — The Maiden's Voyage sails on
+
+- The Maiden's Voyage opens its sails once when it leaves, sways gently under way, and folds them at the next pier. Before, it opened them again every two seconds.
+- The Icebreaker had the same fault with its paddle wheel. It now lowers the wheel into the water once, turns it under way and lifts it again at the shore.
+
 ## Unreleased — HUD windows reach every edge
 
 - With UI Scale below 100%, the mini map, compass, FPS and the other HUD windows stopped short of the right and bottom edges. Above 100% they could leave the screen. They now reach all four edges at any scale.

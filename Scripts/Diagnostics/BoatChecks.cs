@@ -192,6 +192,12 @@ internal static partial class BoatChecks
             float drift = 0f, shake = 0f;
             int air = 0;
             Vector3 drawn = ship.Drawn.AffineInverse() * player.VisualPosition;
+            var played = new List<string>();
+            var rig = ship.Moves == null ? null : NearMobTemplate.FindFirst<Skeleton3D>(ship.Look);
+            float jolt = 0f;
+            Quaternion[] Pose() => rig == null ? [] : Enumerable.Range(0, rig.GetBoneCount()).Select(b => rig.GetBonePoseRotation(b).Normalized()).ToArray();
+            var pose = Pose();
+            ulong posed = Engine.GetPhysicsFrames();
             for (ulong end = Engine.GetPhysicsFrames() + 600; Engine.GetPhysicsFrames() < end;)
             {
                 await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
@@ -200,7 +206,15 @@ internal static partial class BoatChecks
                 shake = MathF.Max(shake, now.DistanceTo(drawn));
                 drawn = now;
                 if (!player.IsGrounded) air++;
+                if (ship.Moves is { } moves && moves.CurrentAnimation is var clip && (played.Count == 0 || played[^1] != clip)) played.Add(clip);
+                var posing = Pose();
+                float steps = MathF.Max(1, Engine.GetPhysicsFrames() - posed);
+                posed = Engine.GetPhysicsFrames();
+                for (int b = 0; b < pose.Length; b++) jolt = MathF.Max(jolt, pose[b].AngleTo(posing[b]) / steps);
+                pose = posing;
             }
+            if (ship.Clips is { } clips && ship.Moves != null)
+                Check(played.SequenceEqual([clips.Rests, clips.Between, clips.Under]) && jolt < .1f, $"{name}: sets sail once and then sails on ({string.Join(", ", played)}, {Mathf.RadToDeg(jolt):0.0} degrees in a step at most)");
             Check(ships.Carrier == ship && !ship.IsStill && player.GlobalPosition.DistanceTo(from) > ship.Def.Speed * .5f, $"{name}: sails {player.GlobalPosition.DistanceTo(from):0} m away with the player");
             Check(drift < .1f && shake < .05f && air == 0, $"{name}: a player who stands still keeps their place ({drift * 100:0.0} cm off, {shake * 100:0.0} cm between two frames, {air} times in the air)");
             if (!company) { company = true; await Company(game, world, ship, name, tree); }
@@ -212,6 +226,17 @@ internal static partial class BoatChecks
             await Steps(tree, 40);
             Check(ships.Carrier == ship && player.IsGrounded, $"{name}: running and jumping on deck works under way");
             Check(asked == null, $"{name}: no zone line takes the player off");
+            if (ship.Clips is { } parts && ship.Moves is { } turning && ship.Leg.Stops.FirstOrDefault(s => s.Arrive > 5 && s.Go - s.Arrive > 5) is { } berth)
+            {
+                SetTime(ship.Def, ship.Leg, berth.Arrive - 1);
+                var order = new List<string>();
+                for (int i = 0; i < 60 * 5; i++)
+                {
+                    await Steps(tree, 1);
+                    if (order.Count == 0 || order[^1] != turning.CurrentAnimation) order.Add(turning.CurrentAnimation);
+                }
+                Check(order.SequenceEqual([parts.Under, parts.Between, parts.Rests]), $"{name}: comes to rest once ({string.Join(", ", order)})");
+            }
 
             if (!ship.Def.StaysInZone)
             {
