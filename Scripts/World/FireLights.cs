@@ -10,12 +10,23 @@ namespace CampCheck.World;
 /// </summary>
 internal sealed partial class FireLights : Node3D
 {
-    private const float Together = 3f, FadeFrom = 55f, FadeOver = 25f, Often = 1f / 30f;
+    private const float Together = 3f, FadeFrom = 55f, FadeOver = 25f, Often = 1f / 30f, Appear = .6f;
+    /// <summary>Lights that count at once, the nearest. Mistmoore has 130 fires within reach, and each costs time where it shines.</summary>
+    private const int Most = 28;
 
     internal readonly record struct Fire(Vector3 At, Vector3 Size, Color Hue);
 
-    private readonly List<(OmniLight3D Light, float Energy, float Phase)> _lights = new();
+    private sealed class Lamp(OmniLight3D light, float energy, float phase)
+    {
+        internal readonly OmniLight3D Light = light;
+        internal readonly Vector3 At = light.Position;
+        internal readonly float Energy = energy, Phase = phase, Reach = light.OmniRange;
+        internal float Shown, Away;
+    }
+
+    private readonly List<Lamp> _lights = new();
     private double _wait;
+    private bool _first = true;
 
     /// <summary>How much of their full light fires show in the zone on screen, less in daylight.</summary>
     internal static float Strength { get; private set; } = 1f;
@@ -51,19 +62,19 @@ internal sealed partial class FireLights : Node3D
         return new OmniLight3D
         {
             // What a fire lights is paler than the fire.
-            LightColor = hue.Lerp(new Color(1f, .82f, .58f), .55f), OmniRange = reach, OmniAttenuation = .8f, LightEnergy = 0f, LightSpecular = .25f,
+            LightColor = hue.Lerp(new Color(1f, .85f, .64f), .72f), OmniRange = reach, OmniAttenuation = .8f, LightEnergy = 0f, LightSpecular = .25f,
             DistanceFadeEnabled = true, DistanceFadeBegin = FadeFrom + reach, DistanceFadeLength = FadeOver, ShadowEnabled = false,
         };
     }
 
-    internal static float EnergyOf(float wide, float high) => Mathf.Clamp(1.3f + .7f * Mathf.Sqrt(wide * high), 1.3f, 3f);
+    internal static float EnergyOf(float wide, float high) => Mathf.Clamp(1.15f + .7f * Mathf.Sqrt(wide * high), 1.15f, 2.8f);
 
     private void Add(Fire fire)
     {
         var light = Make(fire.Hue, fire.Size.X, fire.Size.Y);
         light.Position = fire.At;
         AddChild(light);
-        _lights.Add((light, EnergyOf(fire.Size.X, fire.Size.Y), fire.At.X * 1.7f + fire.At.Z * 2.3f));
+        _lights.Add(new Lamp(light, EnergyOf(fire.Size.X, fire.Size.Y), fire.At.X * 1.7f + fire.At.Z * 2.3f));
     }
 
     /// <summary>Around 1, never the same twice in a row.</summary>
@@ -78,15 +89,19 @@ internal sealed partial class FireLights : Node3D
         if ((_wait -= delta) > 0) return;
         _wait = Often;
         if (GetViewport()?.GetCamera3D() is not { } camera) return;
-        var eye = camera.GlobalPosition;
-        foreach (var (light, energy, phase) in _lights)
+        var eye = ToLocal(camera.GlobalPosition);
+        var ahead = -camera.GlobalBasis.Z;
+        foreach (var lamp in _lights) lamp.Away = eye.DistanceTo(lamp.At) - lamp.Reach;
+        float last = _lights.Count <= Most ? float.MaxValue : _lights.Select(l => l.Away).Order().ElementAt(Most);
+        float step = _first ? 1f : (float)Math.Max(Often, delta) / Appear;
+        _first = false;
+        foreach (var lamp in _lights)
         {
-            // Hidden lights leave the renderer's lists.
-            bool near = light.GlobalPosition.DistanceSquaredTo(eye) is var d && d < Square(light.DistanceFadeBegin + FadeOver);
-            if (light.Visible != near) light.Visible = near;
-            if (near) light.LightEnergy = energy * Strength * Flicker(phase);
+            lamp.Shown = Mathf.MoveToward(lamp.Shown, lamp.Away < last && lamp.Away < FadeFrom + FadeOver ? 1f : 0f, step);
+            // Hidden lights leave the renderer's lists. What lies behind the camera cannot shine on anything in view.
+            bool seen = lamp.Shown > 0f && ahead.Dot(lamp.At - eye) > -lamp.Reach;
+            if (lamp.Light.Visible != seen) lamp.Light.Visible = seen;
+            if (seen) lamp.Light.LightEnergy = lamp.Energy * lamp.Shown * Strength * Flicker(lamp.Phase);
         }
     }
-
-    private static float Square(float x) => x * x;
 }

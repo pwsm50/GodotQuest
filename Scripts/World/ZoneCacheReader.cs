@@ -70,6 +70,7 @@ public static class ZoneCacheReader
             surfaces.RemoveAll(s => s.VertexCount == 0 || s.Indices.Length < 3 || Unseen(s.MaterialId));
         }
         int added = 0;
+        Parallel.For(0, cells.Length, c => { foreach (var s in cells[c]) ZoneNormals.Mend(s); });
         Parallel.For(0, cells.Length, c => Interlocked.Add(ref added, OpenFloors.Close(cells[c], id => id >= 0 && id < oneSided.Length && oneSided[id])));
         undersides = added;
         bool Alone(int id) => id >= 0 && id < materials.Length && (GlassPanes.IsGlass(materials[id]) || GlassFire.IsFire(materials[id]));

@@ -24,7 +24,7 @@ internal static class AmbienceChecks
             void Row(float x, float y, float z, float reach, int pause, int nightPause, int random, int day, int night, byte type, int volume)
             {
                 w.Write(new byte[16]);
-                foreach (float f in new[] { x, y, z, reach }) w.Write(f);
+                foreach (float f in new[] { y, x, z, reach }) w.Write(f);
                 foreach (int i in new[] { pause, nightPause, random, 0, day, night }) w.Write(i);
                 w.Write(type); w.Write(new byte[3]);
                 foreach (int i in new[] { volume, volume, 0, 0, 0, 0 }) w.Write(i);
@@ -35,7 +35,7 @@ internal static class AmbienceChecks
             Row(0, 0, 0, 500, 0, 0, 0, 9, 0, 2, 0);
         }
         var old = ZoneEmitters.Classic(bytes.ToArray(), ["EMIT", "Cricket", "bird1.wav", "", "LOOP", "wind_lp1", "Brook"]);
-        Check(old.Count == 2 && old[0] is { Day: "bird1", Night: "cricket", DayPause: 4, NightPause: 9, RandomPause: 1, Placed: false, Reach: 80 }, "an old list: a bird by day, a cricket by night, no music");
+        Check(old.Count == 2 && old[0] is { Day: "bird1", Night: "cricket", DayPause: 4, NightPause: 9, RandomPause: 1, Placed: false, Reach: 80, At: { X: 100, Y: 200 } }, "an old list: a bird by day, a cricket by night, no music");
         Check(old[1] is { Day: "brook", DayPause: 0, Placed: true } && Math.Abs(old[1].DayVolume - .501f) < .01f, "a brook that loops at half loudness");
         var late = ZoneEmitters.Later([";?,SoundFile", "2,Frogs.wav,0,2,0.5,500,500,1,10,20,30,5,60,0,70,3000,8000,0,0,0", "2,zone.mp3,0,0,1,0,0,0,0,0,0,5,60,0,70,0,0,0,0,0"]);
         Check(late is [{ Day: "", Night: "frogs", NightPause: 3, RandomPause: 5, Reach: 70, NightVolume: .5f }], "a new list: frogs by night");

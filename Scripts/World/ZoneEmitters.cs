@@ -64,7 +64,8 @@ internal static class ZoneEmitters
             byte type = row[56];
             // 1 is music, which ZoneMusic plays.
             if (type is not (0 or 2)) continue;
-            var place = new System.Numerics.Vector3(Real(row, 16), Real(row, 20), Real(row, 24));
+            // The files name Y before X. The fire sounds of six zones lie at their fires only this way around.
+            var place = new System.Numerics.Vector3(Real(row, 20), Real(row, 16), Real(row, 24));
             float reach = Real(row, 28);
             if (!float.IsFinite(place.LengthSquared()) || !(reach is > 0f and < 1e5f)) continue;
             string day = Name(Whole(row, 48));
@@ -81,7 +82,7 @@ internal static class ZoneEmitters
     }
 
     /// <summary>
-    /// The text file: kind, sound, -, when (0 always, 1 day, 2 night), volume, fade in, fade out, loop (0) or repeat (1), X, Y, Z,
+    /// The text file: kind, sound, -, when (0 always, 1 day, 2 night), volume, fade in, fade out, loop (0) or repeat (1), Y, X, Z,
     /// full loudness within, heard within, random place, starts within, least pause, most pause.
     /// </summary>
     internal static List<Emitter> Later(string[] lines)
@@ -96,7 +97,7 @@ internal static class ZoneEmitters
             if (reach <= 0f) continue;
             bool repeats = f[7] != "0";
             float least = repeats ? Math.Max(.1f, Seconds((int)Of(15))) : 0f, more = repeats ? Math.Max(0f, Seconds((int)Of(16)) - least) : 0f;
-            all.Add(new(new(Of(8), Of(9), Of(10)), reach, Math.Clamp(full, 0f, reach), true,
+            all.Add(new(new(Of(9), Of(8), Of(10)), reach, Math.Clamp(full, 0f, reach), true,
                 f[3] == "2" ? "" : name, volume, least, f[3] == "1" ? "" : name, volume, least, more));
         }
         return all;
