@@ -17,6 +17,8 @@ internal interface IZoneEar
     void Told(Vector3 at, ChatKind kind, string text);
     void Struck(SpawnedNpc npc, ushort by, int amount);
     void Cast(SpawnedNpc npc, int spell, CastPhase phase);
+    /// <summary>A creature's spell takes hold of this one.</summary>
+    void Landed(SpawnedNpc npc, string spell);
     /// <param name="damage">What each player did to it. Empty when the kill is worth nothing.</param>
     void Died(SpawnedNpc npc, IReadOnlyDictionary<ushort, int> damage);
     void Removed(SpawnedNpc npc);

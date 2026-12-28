@@ -113,7 +113,8 @@ public sealed partial class CombatEngine
                 else friend.LandOnPlayer(spell, by);
                 if (friend == this) continue;
                 if (spell.IsLifetap) PayFor(by);
-                if (!pulse && ability.HealMax <= 0f) AllyReached?.Invoke(ability, friend);
+                // Healing says so itself, except where another game does it.
+                if (!pulse && (ability.HealMax <= 0f || friend.Aid != null)) AllyReached?.Invoke(ability, friend);
             }
             return;
         }

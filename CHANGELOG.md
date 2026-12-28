@@ -1,5 +1,12 @@
 # EverQuest changelog
 
+## Unreleased — See where others' spells land
+
+- On a server, the spells of other players, their pets and their test players show their effect on whoever they hit or help. A creature's spell now shows on its target instead of on the creature that cast it.
+- A creature that another player has charmed shows its casting effects.
+- A spell you cast on a friend shows on them alone, no longer on you as well. Healing another player shows on them too.
+- Server and players have to update together.
+
 ## Unreleased — Lightstones shine
 
 - Lightstones, lanterns, fire beetle eyes and some 600 items in all light up what is around you, by EverQuest's rules: what you wear shines, a few also from the pack, and only the strongest counts. On a server the others see your light too.

@@ -790,7 +790,7 @@ public abstract partial class CampCheckApp : Node3D
                 await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
                 DeathChecks.StandOnGround(_session);
                 bool shown = DisplayServer.GetName() != "headless";
-                try { Leave(await CastEffectChecks.WorldAsync(castGame,(name,delay) => shown ? CaptureAsync(name,delay) : Task.CompletedTask) ? 0 : 1); }
+                try { Leave(await CastEffectChecks.WorldAsync(castGame,(name,delay) => shown ? CaptureAsync(name,delay) : Task.CompletedTask) & await LandingChecks.ServedAsync(this,opts,CacheForTest,AssetsForTest,opts.Zone ?? "gfaydark") ? 0 : 1); }
                 catch (Exception e) { GD.Print("CASTFX failed "+e); Leave(1); }
                 return;
             }

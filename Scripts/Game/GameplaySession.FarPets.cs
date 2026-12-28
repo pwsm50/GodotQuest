@@ -23,6 +23,9 @@ public partial class GameplaySession
 
     private readonly Dictionary<(ushort Owner, byte Slot), FarPet> _farPets = new();
 
+    /// <summary>The zone's creatures that other players hold by a charm.</summary>
+    private readonly Dictionary<(ushort Owner, byte Slot), (ushort Creature, SpawnedNpc? Npc)> _farCharms = new();
+
     internal IEnumerable<SpawnedNpc> OtherPets => _farPets.Values.Select(p => p.Actor);
     /// <summary>The player whose pet this is, or 0.</summary>
     private ushort OwnerOfFar(SpawnedNpc? npc) => npc == null ? (ushort)0 : _farPets.FirstOrDefault(p => p.Value.Actor == npc && p.Key.Slot == MainPet && p.Value.Look.Health > 0).Key.Owner;
@@ -37,6 +40,8 @@ public partial class GameplaySession
             DropPet(key);
             known = null;
         }
+        if (_farCharms.Remove(key, out var held) && held.Npc != null) held.Npc.Casting = null;
+        if (look.Creature != 0) _farCharms[key] = (look.Creature, null);
         if (look.Name == "" || look.Creature != 0) return;
         if (known == null)
         {
@@ -57,6 +62,8 @@ public partial class GameplaySession
     private void DropPets(ushort owner)
     {
         foreach (var key in _farPets.Keys.Where(k => k.Owner == owner).ToList()) DropPet(key);
+        foreach (var key in _farCharms.Keys.Where(k => k.Owner == owner).ToList())
+            if (_farCharms.Remove(key, out var held) && held.Npc != null) held.Npc.Casting = null;
     }
 
     private void DropPet((ushort, byte) key)
@@ -70,6 +77,16 @@ public partial class GameplaySession
     {
         foreach (var move in moves)
         {
+            if (_farCharms.TryGetValue((owner, move.Slot), out var held))
+            {
+                // The server moves it like any other creature. Only its spells come from here.
+                if (_tracks.TryGetValue(held.Creature, out var track))
+                {
+                    track.Npc.Casting = CastFrom(move.Spell);
+                    _farCharms[(owner, move.Slot)] = (held.Creature, track.Npc);
+                }
+                continue;
+            }
             if (!_farPets.TryGetValue((owner, move.Slot), out var pet)) continue;
             double ahead = Clock - (double)time;
             bool first = pet.Ahead == double.MaxValue;

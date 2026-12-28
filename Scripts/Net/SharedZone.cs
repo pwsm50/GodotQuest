@@ -544,6 +544,11 @@ internal sealed partial class SharedZone : IZoneEar
         if (npc.Number != 0) All(Msg.Cast, w => { w.Write(npc.Number); w.Write(spell); w.Write((byte)phase); });
     }
 
+    public void Landed(SpawnedNpc npc, string spell)
+    {
+        if (npc.Number != 0) All(Msg.Landed, w => { w.Write((ushort)0); w.Write(spell); w.Write((byte)LandsOn.Creature); w.Write(npc.Number); }, steady: false);
+    }
+
     public void Died(SpawnedNpc npc, IReadOnlyDictionary<ushort, int> damage)
     {
         if (npc.Number == 0) return;

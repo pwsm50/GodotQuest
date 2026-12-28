@@ -66,6 +66,7 @@ internal sealed partial class GameServer
             case Msg.PartyAsk or Msg.PartyVitals or Msg.Aid: HandleParty(bot, kind, r); break;
             case Msg.Gesture: ShowGesture(bot, r.ReadByte()); break;
             case Msg.Reach: ShowReach(bot, r); break;
+            case Msg.Landed: ShowLanding(bot, r); break;
             case Msg.Pet: ShowPet(bot, r.ReadByte(), PetLook.Read(r)); break;
             case Msg.PetMoves: MovePets(bot, r); break;
             default: throw new InvalidDataException($"A test player cannot do {(byte)kind}.");

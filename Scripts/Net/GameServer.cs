@@ -236,6 +236,7 @@ internal sealed partial class GameServer : Node
                 if (guest.Look != null) ShowGesture(guest, gesture);
                 break;
             case Msg.Reach: ShowReach(guest, r); break;
+            case Msg.Landed: ShowLanding(guest, r); break;
             case Msg.Appeared:
                 var look = PlayerLook.Read(r);
                 if (guest.Look == null) break;
@@ -452,6 +453,15 @@ internal sealed partial class GameServer : Node
         bool again = r.ReadBoolean();
         if (who.Look == null) return;
         byte[] news = Wire.Pack(Msg.Reach, w => { w.Write(who.Id); w.Write(spell); w.Write(meters); w.Write(again); });
+        foreach (var other in Near(who)) Send(other, news, steady: false);
+    }
+
+    /// <summary>The effect of a spell where it takes hold.</summary>
+    private void ShowLanding(Guest who, BinaryReader r)
+    {
+        var (spell, on, number) = (r.ReadShort(), r.ReadByte(), r.ReadUInt16());
+        if (who.Look == null || !Enum.IsDefined((LandsOn)on)) return;
+        byte[] news = Wire.Pack(Msg.Landed, w => { w.Write(who.Id); w.Write(spell); w.Write(on); w.Write(number); });
         foreach (var other in Near(who)) Send(other, news, steady: false);
     }
 

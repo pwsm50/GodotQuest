@@ -53,6 +53,9 @@ public partial class GameplaySession
         net.Gestured += PeerGesture;
         net.Reached += ShowPeerReach;
         Combat.AreaStruck += TellOwnReach;
+        net.Landed += ShowLanding;
+        Combat.VisualEffect += TellOwnLanding;
+        Combat.AllyReached += TellOwnHelp;
         net.Heard += Hear;
         net.Listed += ListPlayers;
         net.SaveRefused += WarnUnsaved;
@@ -84,6 +87,9 @@ public partial class GameplaySession
         net.Gestured -= PeerGesture;
         net.Reached -= ShowPeerReach;
         Combat.AreaStruck -= TellOwnReach;
+        net.Landed -= ShowLanding;
+        Combat.VisualEffect -= TellOwnLanding;
+        Combat.AllyReached -= TellOwnHelp;
         net.Heard -= Hear;
         net.Listed -= ListPlayers;
         net.SaveRefused -= WarnUnsaved;

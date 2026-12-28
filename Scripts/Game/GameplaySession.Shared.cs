@@ -316,7 +316,8 @@ public partial class GameplaySession
         if (mob.Aggroed && mob.Holder == null || MobClassDatabase.Spell(number) is not { } spell) return;
         mob.Casting = phase == CastPhase.Begun && spell.CastSeconds > 0f ? spell : null;
         if (phase == CastPhase.Broken) return;
-        Feedback.Play(spell.Look, mob, phase == CastPhase.Begun);
+        // Where it lands comes in a message of its own, Msg.Landed.
+        if (phase == CastPhase.Begun) Feedback.Play(spell.Look, mob, true);
         if (phase == CastPhase.Done) ShowMobReach(mob, spell);
         if (phase == CastPhase.Begun && mob.Holder != null) Nearby(npc, ChatKind.Combat, $"{npc.Name} begins to cast a spell.");
     }

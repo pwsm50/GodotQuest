@@ -12,7 +12,7 @@ internal enum Msg : byte
     // Characters.
     Enter = 10, Entered, Leave, Save, Saved, Kicked, Delete, Deleted,
     // Other players.
-    Move = 20, Moves, Appeared, Gone, Gesture, Reach,
+    Move = 20, Moves, Appeared, Gone, Gesture, Reach, Landed,
     // Talk.
     Chat = 30, Who,
     // Creatures, from the server.
@@ -53,7 +53,7 @@ internal enum Msg : byte
 internal static class Wire
 {
     /// <summary>Raise this whenever a message changes. Game and server have to agree on it.</summary>
-    internal const int Protocol = 41;
+    internal const int Protocol = 42;
     internal const int DefaultPort = 27960;
     internal const uint Magic = 0x43435145;
     /// <summary>The certificate carries this name, whatever the address of the server.</summary>
@@ -260,6 +260,10 @@ internal readonly record struct PlayerMove(uint Time, float X, float Y, float Z,
 }
 
 internal enum CastPhase : byte { Begun, Done, Broken }
+
+/// <summary>On whom a spell takes hold. The number that goes with it is a creature's or a player's.</summary>
+/// <remarks>Whoever is helped learns of it with the help itself, so their game shows a friend's spell without this.</remarks>
+internal enum LandsOn : byte { Caster, Creature, Friend, Foe }
 
 /// <summary>A creature as the server has it. Offsets and names follow from the zone's own data, which both sides have.</summary>
 /// <param name="Id">Its name in the zone's data. The number stands for it afterwards.</param>

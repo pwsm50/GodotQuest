@@ -47,6 +47,7 @@ public partial class GameplaySession
         engine.MobCastFinished += (mob, spell, _, _) => ReportCast(engine, mob, spell, CastPhase.Done);
         engine.MobCastFinished += (mob, spell, _, _) => ShowMobReach(mob, spell);
         engine.MobCastInterrupted += (mob, spell) => ReportCast(engine, mob, spell, CastPhase.Broken);
+        engine.VisualEffect += (spell, mob, cast) => { if (IsServer && !cast && mob != null && Content.FindNpc(mob.DefId) is { } npc) Ear?.Landed(npc, spell.Id); };
         engine.MobSpecialAttack += (mob, _) => ReportSwing(mob);
         engine.MobSwung += ReportSwing;
         engine.MobCastFinished += (mob, spell, _, _) => { if (spell.Has(CombatEngine.GateEffect)) GateHome(mob); };
