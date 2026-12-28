@@ -16,7 +16,7 @@ What EverQuest had, what this game has, and what is left to build. Written 2026-
 
 | Area | Works today | Biggest gap |
 | --- | --- | --- |
-| Zones and creatures | 174 of 176 zones can be reached, 97 later zones have about 25,500 places to spawn | Little of it seen on screen yet. Pathfinding is being tested |
+| Zones and creatures | 174 of 176 zones can be reached, 97 later zones have about 25,500 places to spawn | Little of it seen on screen yet. |
 | Mob combat | Classes, spells, fleeing, calling friends, raid bosses of every expansion | Bards have no songs |
 | Player combat | Melee, spells, stacking, resists, fizzles, resting | Skills start at their cap, no training. [Melee rules](reference/melee.md) |
 | Classes | 14 playable races, 15 classes, over 2,100 class spells to level 65 | Pets get bodies and orders now. [Class skills](reference/class-skills.md) and [alternate advancement](reference/alternate-advancement.md) work |
@@ -79,11 +79,10 @@ Do not "fix" these.
 
 | Gap | State | Size | From | Depends on |
 | --- | --- | --- | --- | --- |
-| **Pathfinding.** Creatures steer around things, follow your trail and in the end walk through obstacles. | in progress | L | Classic | Navigation data per zone |
 | **Bard creatures have no songs.** | missing | S | Classic | A song list |
 | **Creatures that gate, turn invisible or use illusions.** Gating came with Kunark. | missing | M | Classic, Kunark | None |
 | **Boats that sail.** A click moves you to the next pier. See [zone lines](reference/zone-lines.md#where-the-game-differs). | in progress | L | Classic | Riding a moving object across zones |
-| **Creatures on lifts.** | missing | M | Classic | Pathfinding |
+| **Creatures on lifts.** They follow the player's steps, but wait for no lift. | missing | M | Classic | None |
 | **Ground items** all look like a small bag. | stand-in | S | Classic | None |
 | **Eleven zone line volumes** lead nowhere. | partial | S | Classic | A source |
 | **Townspeople** do not wear robes or hold weapons from the item data. | partial | S | Classic | None |
@@ -157,7 +156,7 @@ Made on 2026-12-27.
 
 ## Order to v1
 
-Being built now: pets and charm, pathfinding, sailing ships, and Bazaar traders. What nobody has started follows in the order Claude proposes. Paul has not ranked it.
+Being built now: pets and charm, sailing ships, and Bazaar traders. What nobody has started follows in the order Claude proposes. Paul has not ranked it.
 
 1. **Play it.** A first evening on two computers, then zones, raids, quests, crafting and epics on screen. Fix what breaks.
 2. **Skills and spells to learn.** Skills that start low and rise, training with guild masters, specialization, scribing scrolls, reagents.

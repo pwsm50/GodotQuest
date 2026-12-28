@@ -22,7 +22,7 @@ public partial class GameplaySession
     /// <summary>How long the body of a guard's kill lies there with the guard standing over it.</summary>
     internal const float GuardCorpseSeconds = 5f;
     private const float RaidLeashMeters = 60f;
-    private const float StepMeters = 1.2f;
+    private const float StepMeters = 1.25f;
     private const float WadeMeters = 0.6f;
     private const float StuckSeconds = 0.6f;
     private const float TrailSpacing = 0.75f;
@@ -58,6 +58,22 @@ public partial class GameplaySession
         /// <summary>Position in the player's trail, or -1 when heading straight for them.</summary>
         public int Crumb = -1;
         public Walk? Walk;
+        /// <summary>The way it follows, and the one it has asked for.</summary>
+        public ZonePaths.Way? Way, Asked;
+        public int Step;
+        /// <summary>Seconds until it may ask again, and seconds it has stood waiting for an answer.</summary>
+        public float AskTimer, Waited;
+        public int Failures, Stuck;
+        /// <summary>No way leads there.</summary>
+        public bool CutOff;
+
+        public void Forget()
+        {
+            Way = Asked = null;
+            AskTimer = Waited = 0f;
+            Failures = Stuck = 0;
+            CutOff = false;
+        }
         public float Side = 1f;
         public Vector3 FleeDirection;
         public float FleeTimer;
@@ -363,6 +379,7 @@ public partial class GameplaySession
         p.Holding = false;
         p.Crumb = -1;
         p.Ghost = 0f;
+        p.Forget();
         if (p.CorneredTimer > 0f)
         {
             p.CorneredTimer -= dt;
@@ -509,6 +526,7 @@ public partial class GameplaySession
             p.Crumb = -1;
             p.CheckTimer = p.Ghost = 0f;
             p.CheckedAt = At(npc);
+            p.Forget();
             Face(npc, target);
             return;
         }
@@ -519,7 +537,6 @@ public partial class GameplaySession
     private void GoHome(SpawnedNpc npc, Pursuit p, float speed, float dt)
     {
         p.Holding = false;
-        p.Crumb = -1;
         if (!p.Falling && Planar(At(npc), p.Home) < 0.3f)
         {
             npc.Yaw = p.HomeYaw;
@@ -551,7 +568,17 @@ public partial class GameplaySession
             float move = MathF.Min((npc.Swimming ? speed * SwimPace(npc) : speed) * step, remaining);
             if (p.Ghost > 0f) p.Ghost -= step;
 
+            PlanWay(npc, p, at, goal, remaining, step, followTrail);
             if (p.Crumb >= 0) FollowTrail(npc, p, at, goal, move);
+            else if (p.Way is { } way && p.Step < way.Steps.Length) FollowWay(npc, p, way, at, move);
+            else if (p.Asked != null && p.Way == null && p.Waited < 0.25f)
+            {
+                // The answer takes a moment. Do not run into a wall or off a ledge meanwhile.
+                p.Waited += step;
+                p.CheckTimer = 0f;
+                p.CheckedAt = at;
+                continue;
+            }
             else StepToward(npc, p, at, goal, move);
 
             // Judge progress by ground covered. Distance to a fleeing player says nothing about being stuck.
@@ -568,11 +595,92 @@ public partial class GameplaySession
             else if (stuck)
             {
                 p.Side = -p.Side;
+                p.Way = null;
+                if (!p.CutOff) p.AskTimer = 0f;
                 p.Crumb = followTrail && !npc.Def.IsAquatic ? FindTrail(At(npc)) : -1;
                 // Nothing to follow and nowhere to go: directly below or above the target there is no point in clipping through things.
-                if (p.Crumb < 0 && Planar(At(npc), goal) > 1.5f) p.Ghost = 1.2f;
+                if (p.Crumb < 0 && (p.CutOff || ++p.Stuck > 4) && Planar(At(npc), goal) > 1.5f) { p.Ghost = 1.2f; p.Stuck = 0; Ghosts++; }
+            }
+            else p.Stuck = 0;
+        }
+    }
+
+    /// <summary>For checks: one tick of a chase after somebody who stands still, without swings or spells.</summary>
+    internal void ChaseForTest(SpawnedNpc npc, Vector3 goal, float dt)
+        => Chase(npc, Engage(npc), goal, 3f, ChaseSpeed, dt, followTrail: false);
+
+    internal void StopForTest(SpawnedNpc npc, Vector3 home)
+    {
+        if (MobOf(npc) is { } mob) mob.Aggroed = false;
+        EndPursuit(npc);
+        Place(npc, home);
+    }
+
+    /// <summary>For checks: how often a creature had to walk through something because no way led to its goal.</summary>
+    internal int Ghosts { get; private set; }
+
+    /// <summary>Keeps the way up to date: a new one when the goal has moved, and after a while when none was found.</summary>
+    private void PlanWay(SpawnedNpc npc, Pursuit p, Vector3 at, Vector3 goal, float remaining, float dt, bool followTrail)
+    {
+        if (_world.Paths is not { } paths || ZonePaths.IsOff) { p.CutOff = true; return; }
+        p.AskTimer -= dt;
+        // Somebody or somewhere else altogether.
+        if (p.Way != null && goal.DistanceTo(p.Way.Goal) > 6f) p.Forget();
+        if (p.Asked is { IsKnown: true } way)
+        {
+            p.Asked = null;
+            p.Waited = 0f;
+            p.CutOff = !way.Arrives;
+            p.Way = way;
+            // It has walked on since it asked.
+            p.Step = 0;
+            for (int i = 1; i < Math.Min(8, way.Steps.Length); i++)
+                if (at.DistanceSquaredTo(way.Steps[i]) < at.DistanceSquaredTo(way.Steps[p.Step])) p.Step = i;
+            if (p.Step < way.Steps.Length) p.Step++;
+            if (way.Arrives) (p.Failures, p.Crumb, p.Ghost) = (0, -1, 0f);
+            else
+            {
+                p.AskTimer = MathF.Min(8f, 0.6f * (1 << Math.Min(p.Failures++, 4)));
+                // On a lift, for example. Go where the player went.
+                if (followTrail && !npc.Def.IsAquatic && p.Crumb < 0) p.Crumb = FindTrail(at);
             }
         }
+        if (p.Asked != null || p.AskTimer > 0f) return;
+        bool moved = p.Way == null || goal.DistanceTo(p.Way.Goal) > MathF.Max(1f, remaining * 0.12f);
+        if (!moved && !p.CutOff && (p.Step < p.Way!.Steps.Length || remaining < 1f)) return;
+        p.Asked = paths.Chase(at, goal, npc.Def.IsAquatic);
+        p.AskTimer = 0.35f;
+    }
+
+    /// <summary>Along a way that was found, over ground that is known to be free.</summary>
+    private void FollowWay(SpawnedNpc npc, Pursuit p, ZonePaths.Way way, Vector3 at, float move)
+    {
+        while (move > 1e-4f && p.Step < way.Steps.Length)
+        {
+            Vector3 next = way.Steps[p.Step];
+            float across = Planar(next, at);
+            bool wet = IsWet(at);
+            if (across > 0.01f) npc.Yaw = MathF.Atan2(next.X - at.X, next.Z - at.Z);
+            if (!wet && next.Y < at.Y - StepMeters && across < 1.5f)
+            {
+                // Down a ledge, once it is over the edge.
+                if (across > move) { Place(npc, at + new Vector3(next.X - at.X, 0f, next.Z - at.Z) * (move / across)); return; }
+                p.Falling = true;
+                p.FallSpeed = 0f;
+                p.FallTo = Content.FallEnd(npc, next.X, next.Z, at.Y, next.Y);
+                npc.Swimming = false;
+                p.Step++;
+                Place(npc, new Vector3(next.X, at.Y, next.Z));
+                return;
+            }
+            float left = wet && IsWet(next) ? at.DistanceTo(next) : across;
+            if (left > move) { at = at.Lerp(next, move / left); move = 0f; }
+            else { at = next; move -= left; p.Step++; }
+        }
+        npc.Swimming = IsWet(at);
+        float floor = _world.ClosestFloor(at.X, at.Z, at.Y, 0.6f, float.NaN);
+        if (!float.IsNaN(floor) && (!npc.Swimming || floor > at.Y)) at.Y = floor;
+        Place(npc, at);
     }
 
     private void StepToward(SpawnedNpc npc, Pursuit p, Vector3 at, Vector3 goal, float move)

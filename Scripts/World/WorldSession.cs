@@ -80,9 +80,13 @@ public sealed partial class WorldSession
     public long FloorSamples { get; private set; }
     public long FloorCandidates { get; private set; }
 
+    /// <summary>How creatures get around in this zone. Null in a zone without solid ground.</summary>
+    internal ZonePaths? Paths { get; private set; }
+
     private void SetFloor(Vector3[] faces, Dictionary<(int X, int Z), List<int>> grid)
     {
         (_collisionFaces, _floorGrid, CollisionFaceCount) = (faces, grid, faces.Length / 3);
+        Paths = new ZonePaths(faces, grid, () => Water);
         Sky?.Under(faces, Map, Zone);
     }
 

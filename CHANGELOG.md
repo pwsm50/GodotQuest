@@ -1,5 +1,12 @@
 # EverQuest changelog
 
+<<<<<<< HEAD
+## Unreleased — Creatures find their way
+
+- Creatures walk around walls, trees and fences, through doorways, up stairs and over bridges, instead of pushing against them and then walking through. This goes for chases, guards, the walk home, patrols and test players, in every zone.
+- Patrols keep to EverQuest's routes and leave them only where a route leads through something solid.
+- It works the same on a server. Zones need no new files. See [pathfinding](docs/reference/pathfinding.md).
+=======
 ## Unreleased — Test players on a server
 
 - `/bot`, `/summongroup` and `/summonraid` work on a server. Others see your test players, fight beside them, can heal them and invite them.
@@ -13,6 +20,7 @@
 - A mount runs at its own speed, outdoors only. A rider who stands still rests as if sitting. Click the effect to get off.
 - Other players see you ride. Server and players have to update together.
 - See [mounts](docs/reference/mounts.md).
+>>>>>>> origin/main
 
 ## Unreleased — Quicker landing from a fall
 

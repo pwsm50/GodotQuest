@@ -146,7 +146,11 @@ public partial class GameplaySession : Node
             probe: new WorldProbe((x, z, y, reach) => _world.ClosestFloor(x, z, y, reach, float.NaN),
                 (x, z) => _world.Map.Contains(x, z) ? _world.Map.SampleHeight(x, z, float.NaN) : float.NaN,
                 p => _world.Water?.Contains(new Vector3(p.X, p.Y, p.Z)) == true,
-                (p, way) => Blocked(new Vector3(p.X, p.Y, p.Z), new Vector3(way.X, way.Y, way.Z))) { Steep = _world.ClosestSlope },
+                (p, way) => Blocked(new Vector3(p.X, p.Y, p.Z), new Vector3(way.X, way.Y, way.Z))) 
+            {
+                Steep = _world.ClosestSlope,
+                Way = (from, to, fish) => ZonePaths.IsOff ? null : _world.Paths?.Patrol(from, to, fish),
+            },
             // Each player's own game knows who dislikes them. To the server everyone is a stranger.
             regard: IsServer ? null : def => Factions.Regard(def),
             saved: id => populated && _initialWorld is { } old && old.PopulationRevision >= ZonePopulation.Revision ? old.Actors.GetValueOrDefault(id) : null);
@@ -1142,6 +1146,7 @@ public partial class GameplaySession : Node
 
     public void TickForTest(float seconds, int steps = 10)
     {
+        if (_world.Paths is { } paths) paths.Immediate = true;
         for (int i = 0; i < steps; i++) Tick(seconds / Math.Max(1, steps));
     }
 
