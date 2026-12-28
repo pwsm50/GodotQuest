@@ -1,5 +1,9 @@
 # EverQuest changelog
 
+## Unreleased — Empty equipment slots
+
+- Empty slots in the character window show EverQuest's own carved stone pictures, also when looking at what another player wears. The next start copies them from the older EverQuest client. Without that client the drawn symbols stay.
+
 ## Unreleased — Fewer hints
 
 - Character select no longer explains dragging and scrolling under Enter World.

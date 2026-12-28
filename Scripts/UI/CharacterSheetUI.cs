@@ -69,6 +69,14 @@ public partial class CharacterSheetUI : CanvasLayer
         return (name, name switch { "MainHand" or "OffHand" or "Range" => 1, "Neck" or "Finger" => 4, "Ear" or "Face" => 3, _ => 2 });
     }
 
+    /// <summary>What an empty slot shows: EverQuest's own picture, or the drawn symbol, which is much brighter and has to be faint.</summary>
+    internal static (string Symbol, int Tone, Color Shade) EmptySymbol(EquipSlot slot)
+    {
+        var (name, tone) = Symbol(slot);
+        return GameIcons.Slot(name) is { } picture ? (picture, 0, Colors.White) : (name, tone, Faint);
+    }
+    private static readonly Color Faint = new(1, 1, 1, .26f);
+
     internal Control RowForTest(string key) => _values[key].row;
     internal string BonusForTest(string key) => _values[key].bonus.Text;
     internal Label IdentityForTest => _identity;
@@ -105,7 +113,7 @@ public partial class CharacterSheetUI : CanvasLayer
 
         void AddSlot(EquipSlot slot, int x, int y)
         {
-            var (icon, tone) = Symbol(slot);
+            var (icon, tone, _) = EmptySymbol(slot);
             var b = _gear[slot] = Btn(p, "", x, y, 108, 108, () => { });
             _worn[slot] = (null, Icon(b, icon, 0, 0, 108, tone));
             Txt(p, ItemDatabase.SlotDisplayName(slot).ToUpperInvariant(), x - 17, y + 110, 142, 34, 17, Muted, align: Center, space: 2);
@@ -167,10 +175,11 @@ public partial class CharacterSheetUI : CanvasLayer
         {
             var item = c.GetEquippedItem(slot);
             _wornCounts[slot].Count(c.EquippedCount(slot));
-            b.Modulate = item == null || _carriedGear == slot ? new Color(1, 1, 1, .26f) : Colors.White;
+            b.Modulate = item == null ? EmptySymbol(slot).Shade : _carriedGear == slot ? Faint : Colors.White;
             if (_worn[slot].Id == item?.Id && _wornIcons == GameIcons.Version) continue;
             Folio.Discard(_worn[slot].Icon);
-            var (symbol, tone) = item == null ? Symbol(slot) : ItemSymbol(item);
+            var (empty, emptyTone, _) = EmptySymbol(slot);
+            var (symbol, tone) = item == null ? (empty, emptyTone) : ItemSymbol(item);
             _worn[slot] = (item?.Id, Icon(b, symbol, 0, 0, 108, tone));
         }
         _wornIcons = GameIcons.Version;
