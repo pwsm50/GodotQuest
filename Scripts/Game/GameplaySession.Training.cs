@@ -70,11 +70,6 @@ public partial class GameplaySession
         Skills.Teach(npc.Name, Tuition(npc));
     }
 
-    private void TickTraining()
-    {
-        if (_teacher is { } teacher && (!teacher.IsAlive || !InTalkRange(teacher))) Skills.Close();
-    }
-
     internal void LearnSkill(string skill)
     {
         if (_teacher is not { } teacher) return;

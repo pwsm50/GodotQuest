@@ -49,7 +49,7 @@ internal partial class AmountPrompt : CanvasLayer
         chosen?.Invoke(Math.Min(count,_most));
     }
 
-    private void Close()
+    internal void Close()
     {
         _chosen=null;
         _amount.ReleaseFocus();

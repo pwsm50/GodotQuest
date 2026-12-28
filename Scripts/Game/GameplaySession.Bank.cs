@@ -58,16 +58,11 @@ public partial class GameplaySession
         if (_banker == null) return;
         _banker = null;
         // Something picked up from the bank stays there.
-        Sheet.PutBack();
+        Sheet.StopCarrying();
         Character.Inventory.Vault = null;
         Bank.Hide();
         Sheet.UpdateBag();
         WorldChanged?.Invoke();
-    }
-
-    private void TickBank()
-    {
-        if (_banker is { } banker && (!banker.IsAlive || !InTalkRange(banker))) CloseBank();
     }
 
     /// <param name="copper">Into the bank, or below zero out of it.</param>
