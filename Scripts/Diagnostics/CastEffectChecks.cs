@@ -270,7 +270,7 @@ internal static class CastEffectChecks
         app.World.Player.TeleportTo(here + new Vector3(2, .2f, 0));
         Move("");
         await Wait(.5);
-        void Phase(CastPhase phase) => friend.Tell(Msg.CastPhase, w => { w.Write(npc.Number); w.Write(LongMob.Id); w.Write((byte)phase); });
+        void Phase(CastPhase phase) => friend.Tell(Msg.CastPhase, w => { w.Write(npc.Number); w.Write(LongMob.Id); w.Write((byte)phase); w.Write(false); });
         friend.Tell(Msg.Anger, w => { w.Write(npc.Number); w.Write(500f); w.Write(false); });
         await Until(() => game.MobOf(npc) is { Aggroed: true, Holder: not null }, "its anger at the friend", 5);
         Phase(CastPhase.Begun);
@@ -279,7 +279,7 @@ internal static class CastEffectChecks
         Phase(CastPhase.Broken);
         await Until(() => !Streams(game, npc.Id), "the end of its effects", 2);
         var blast = MobClassDatabase.Spells.Where(s => s is { IsAroundCaster: true, IsBeneficial: false } && s.AreaMeters is > 8f and < 20f).OrderBy(s => s.Id).First();
-        friend.Tell(Msg.CastPhase, w => { w.Write(npc.Number); w.Write(blast.Id); w.Write((byte)CastPhase.Done); });
+        friend.Tell(Msg.CastPhase, w => { w.Write(npc.Number); w.Write(blast.Id); w.Write((byte)CastPhase.Done); w.Write(false); });
         await Until(() => pulses.Running.Any(p => p.Caster == npc.Id), "the reach of the creature's blast at the friend", 3);
         Check(seen.Shown == seen.Of, $"a creature that fights somebody else shows its spell the whole time, {seen.Shown} of {seen.Of} looks, and stops when interrupted");
         friend.Tell(Msg.Forget, w => { w.Write(npc.Number); w.Write(false); });

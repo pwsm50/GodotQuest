@@ -1,5 +1,11 @@
 # EverQuest changelog
 
+## Unreleased — Creatures' area spells hit everyone
+
+- Blasts, roars and rains of creatures hit every player, test player and pet in reach, not only the one they fight. Walls protect against most of them.
+- Test players who are hit that way join the fight.
+- Server and players have to update together.
+
 ## Unreleased — Dragons that pick their fights, bosses that fear one weapon
 
 - Lord Nagafen and Lady Vox send away everyone above level 52 once Kunark is open, also those who fight them from outside the lair.
@@ -27,6 +33,7 @@
 - Harmful spells no longer go through walls. "You cannot see your target" means that something is in the way.
 - Enhanced Root and Viscid Roots work.
 - Players and server have to update together. See [class spells](docs/reference/class-spells.md#rules).
+
 ## Unreleased — Apply Poison
 
 - The skill Apply Poison decides how often a rogue gets a poison onto the blade, and grows with use. A failure wastes the vial. With Poison Mastery it never fails.

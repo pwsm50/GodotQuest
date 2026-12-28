@@ -48,7 +48,6 @@ Do not "fix" these.
 
 | Gap | State | Size | From | Depends on |
 | --- | --- | --- | --- | --- |
-| **Area spells of creatures** only hit the player they fight and that player's pet, not everyone who stands there. | partial | M | Classic | None |
 | **Sitting draws attention.** EverQuest's creatures notice somebody who sits from further away and prefer to hit them. Here sitting only makes blows land in full. | missing | S | Classic | None |
 | **Unconsciousness.** At 0 health you die at once. EverQuest let you lie unconscious down to -10, so a heal or bandage could save you. From general knowledge, no source read. | missing | S | Classic | None |
 | **Haste limit.** One flat limit instead of one by level. | stand-in | S | Classic | None |

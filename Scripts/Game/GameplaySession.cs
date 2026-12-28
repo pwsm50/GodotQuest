@@ -389,10 +389,17 @@ public partial class GameplaySession : Node
     /// <summary>Whether a spell gets from a spot to a creature or a foe. It is enough that some part of the body shows.</summary>
     internal bool HasClearPath(Vector3 from, CombatMob mob)
     {
-        if (!IsInsideTree() || _world == null) return true;
         var npc = Content.FindNpc(mob.DefId);
-        Vector3 at = npc != null ? new(npc.WorldX, npc.WorldY, npc.WorldZ) : new(mob.X, mob.Y, mob.Z), eyes = from + Vector3.Up * 1.5f;
-        float height = npc != null ? MathF.Max(.5f, EqModelSizes.Height(npc.Def.ModelCode, npc.Def.HeightFeet)) : 1.8f;
+        return npc != null ? HasClearPath(from, new(npc.WorldX, npc.WorldY, npc.WorldZ), MathF.Max(.5f, EqModelSizes.Height(npc.Def.ModelCode, npc.Def.HeightFeet)))
+            : HasClearPath(from, new(mob.X, mob.Y, mob.Z), PersonMeters);
+    }
+
+    private const float PersonMeters = 1.8f;
+
+    private bool HasClearPath(Vector3 from, Vector3 at, float height)
+    {
+        if (!IsInsideTree() || _world == null) return true;
+        Vector3 eyes = from + Vector3.Up * 1.5f;
         if (eyes.DistanceSquaredTo(at) < 1f) return true;
         var space = _world.WorldRoot.GetWorld3D().DirectSpaceState;
         foreach (float part in (ReadOnlySpan<float>)[.6f, .95f, .2f])

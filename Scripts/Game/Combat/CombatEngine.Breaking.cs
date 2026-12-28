@@ -18,6 +18,9 @@ public sealed partial class CombatEngine
     /// <summary>Whether nothing solid stands between a spot, given at the feet, and a creature. Everything is in the open when the world does not say.</summary>
     internal Func<float, float, float, CombatMob, bool>? HasClearPath { get; set; }
 
+    /// <summary>The same for a person who stands at the second spot.</summary>
+    internal Func<(float X, float Y, float Z), (float X, float Y, float Z), bool>? IsOpen { get; set; }
+
     /// <summary>Whether the character's spells can reach the creature.</summary>
     internal bool Sees(CombatMob mob) => HasClearPath?.Invoke(_playerX, _playerY, _playerZ, mob) != false;
 

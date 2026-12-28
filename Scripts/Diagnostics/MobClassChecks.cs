@@ -170,6 +170,7 @@ internal static class MobClassChecks
         }
 
         Rains();
+        Areas();
 
         player = Player(ClassId.Warrior, 20);
         engine = Engine(player);
@@ -226,6 +227,39 @@ internal static class MobClassChecks
         wizard.Hp = 0;
         engine.Tick(9f);
         Check(hits == 1, "the rain ends with its caster");
+    }
+
+    /// <summary>An area spell strikes everybody who stands there, whoever the creature is after.</summary>
+    private static void Areas()
+    {
+        MobSpell blast = MobClassDatabase.Spells.First(s => s is { IsAroundCaster: true, IsDirectDamage: true, AreaMeters: > 8 and < 60, IgnoresWalls: false } && !s.Has(22, 31)), rain = MobClassDatabase.Spell("Rain of Lava")!;
+        CharacterState player = Player(ClassId.Warrior, 60);
+        CombatEngine engine = Engine(player);
+        var others = Enumerable.Range(0, 3).Select(_ => new CombatEngine(Player(ClassId.Warrior, 60), engine)).ToList();
+        engine.Everyone = () => others;
+        var all = others.Prepend(engine).ToList();
+        int[] hits = new int[4];
+        for (int i = 0; i < 4; i++) { int n = i; all[i].DamageReceived += (_, _) => hits[n]++; }
+        CombatMob mob = Custom(engine, ClassId.Wizard, 55);
+        (mob.X, mob.Y, mob.Z) = (0, 0, 0);
+        engine.SetPlayerPosition(3, 0, 0);
+        others[0].SetPlayerPosition(-4, 0, 0);
+        others[1].SetPlayerPosition(0, 0, 5);
+        others[2].SetPlayerPosition(blast.AreaMeters + 5, 0, 0);
+        engine.IsOpen = (_, to) => to.Z < 4;
+        engine.Anger(mob, 100);
+        engine.MobCastNow(mob, blast, resistAdjust: -1000);
+        Check(hits.SequenceEqual([1, 1, 0, 0]), $"{blast.Name} strikes the one it is after and the one beside it, but nobody behind a wall or further than {blast.AreaMeters:0} m: {string.Join(" ", hits)}");
+        Array.Clear(hits);
+        engine.IsOpen = null;
+        foreach (var one in all) one.Player.RestoreAll();
+        engine.LoseAll();
+        mob.Aggroed = false;
+        others[0].SetPlayerPosition(3, 0, 2);
+        others[1].SetPlayerPosition(4, 0, 0);
+        engine.MobCastNow(mob, rain, resistAdjust: -1000);
+        engine.Tick(9f);
+        Check(hits[0] == 3 && hits[1] == 3 && hits[2] == 3, $"{rain.Name} falls three times on all who stand around its target: {string.Join(" ", hits)}");
     }
 
     private static void Fighting()
