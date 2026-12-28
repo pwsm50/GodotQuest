@@ -1420,7 +1420,7 @@ public partial class GameplaySession : Node
             npc.CurrentHp = mob.Hp;
             Combat.AddMob(mob);
         }
-        foreach (var rival in _rivals.Values) Combat.AddMob(rival);
+        foreach (var rival in _rivals.Values.Concat(_rivalPets.Values)) Combat.AddMob(rival);
         _world.Player?.SetCombat(false);
     }
 

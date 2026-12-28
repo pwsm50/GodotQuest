@@ -125,7 +125,7 @@ Done: the headless server, accounts, bans, the server list with player counts, r
 | Gap | State | Size | Depends on |
 | --- | --- | --- | --- |
 | **A first evening on two computers.** The setup file and the hosting script were tried on one PC. Joining from another computer, the router, the firewall rule and starting with Windows were not. | in progress | S | Paul's laptop |
-| **Player killing** works through the Priest of Discord or for a whole server, see [player killing](reference/player-killing.md). Teams, taking an item, pets as targets and a rule against logging out in a fight are missing. | partial | S | None |
+| **Player killing** works through the Priest of Discord or for a whole server, with teams and item taking as settings, see [player killing](reference/player-killing.md). Charmed creatures of a rival and test players cannot be attacked. | partial | S | None |
 | **Invisible and hidden players** are fully visible to other players. | missing | S | None |
 | **Traps, arrows and mounted gestures** only show, or only hurt, in the player's own game. | partial | S | None |
 | **Password.** Players cannot change their own. The host can. | missing | S | None |

@@ -267,7 +267,7 @@ public sealed partial class CombatEngine
         if (pet.Creature is { } creature) { if (!TickCharm(pet, creature, dt)) return; }
         else if (!TickPetEffects(pet, dt) || !TickDecoy(pet, dt)) return;
         if (pet.Target is { } old && (!old.IsAlive || old.IsCharmed || !AllMobs.Contains(old))) EndPetFight(pet);
-        if (pet.Target == null && !pet.Holds && !pet.Calmed) pet.Target = Attacker(pet);
+        if (pet.Target == null && !pet.Holds && !pet.Calmed) pet.Target = Attacker(pet) ?? Provoker(pet);
         TickPetBlows(pet, pet.Target, dt);
     }
 

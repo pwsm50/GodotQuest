@@ -358,10 +358,22 @@ internal sealed partial class OnlineClient : Node
             case Msg.ShopShelf or Msg.ShopTaken: Shopped?.Invoke(kind, r); break;
             case >= Msg.DuelAsk and <= Msg.DuelEnd: Dueled?.Invoke(kind, r); break;
             case >= Msg.Split and <= Msg.Inspected: Socialized?.Invoke(kind, r); break;
-            case >= Msg.Rivals and <= Msg.RivalFall: Quarrelled?.Invoke(kind, r); break;
+            // On the way between two zones nobody listens, and an item or a death must not get lost.
+            case >= Msg.RivalFall and <= Msg.RivalGift when Quarrelled == null: _unheard.Add(data); break;
+            case >= Msg.Rivals and <= Msg.RivalGift: Quarrelled?.Invoke(kind, r); break;
             case >= Msg.GuildAsk and <= Msg.GuildWord: Guilded?.Invoke(kind, r); break;
             case >= Msg.Party and <= Msg.Aid: Partied?.Invoke(kind, r); break;
         }
+    }
+
+    private readonly List<byte[]> _unheard = [];
+
+    /// <summary>For whoever has just begun to listen.</summary>
+    internal void HearAgain()
+    {
+        var all = _unheard.ToList();
+        _unheard.Clear();
+        foreach (byte[] data in all) Handle((Msg)data[0], data);
     }
 
     private void End(string why)

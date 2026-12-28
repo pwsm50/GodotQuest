@@ -1,5 +1,12 @@
 # EverQuest changelog
 
+## Unreleased — More rules for player killing
+
+- Pets of players you can attack can be attacked too, and they defend themselves and their owner.
+- Nobody camps out of a fight with another player. Whoever quits in one leaves a body behind for a minute, and it can be killed.
+- Hosts can switch on teams by race or deity (`killing teams race`, `killing teams deity`) and let the killer take one item (`killing items on`). Both are off by default.
+- See [player killing](docs/reference/player-killing.md).
+
 ## Unreleased — See where others' spells land
 
 - On a server, the spells of other players, their pets and their test players show their effect on whoever they hit or help. A creature's spell now shows on its target instead of on the creature that cast it.

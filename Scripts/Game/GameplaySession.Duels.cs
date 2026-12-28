@@ -27,7 +27,7 @@ public partial class GameplaySession
 
     /// <summary>The fighter behind a target: a creature, the foe of a duel, or a rival.</summary>
     private CombatMob? MobAt(SpawnedNpc? npc)
-        => npc == null ? null : _combatMobs.GetValueOrDefault(npc.Id) ?? (Combat.Foe is { } foe && foe.DefId == npc.Id ? foe : _rivals.Values.FirstOrDefault(r => r.DefId == npc.Id));
+        => npc == null ? null : _combatMobs.GetValueOrDefault(npc.Id) ?? (Combat.Foe is { } foe && foe.DefId == npc.Id ? foe : _rivals.Values.Concat(_rivalPets.Values).FirstOrDefault(r => r.DefId == npc.Id));
 
     private void DuelWith(SpawnedNpc? actor)
     {
@@ -77,8 +77,12 @@ public partial class GameplaySession
 
     private void ReceiveBlow(CombatMob from, BinaryReader r)
     {
-        switch ((DuelBlow)r.ReadByte())
+        var kind = (DuelBlow)r.ReadByte();
+        switch (kind)
         {
+            case DuelBlow.OnPet | DuelBlow.Hit: Combat.PetStruckBy(from, Math.Clamp(r.ReadInt32(), 0, 100_000), r.ReadBoolean()); break;
+            case DuelBlow.OnPet | DuelBlow.Enchant: Combat.PetEnchantedBy(from, SharedZone.ReadEffect(r)); break;
+            case DuelBlow.OnPet | DuelBlow.Dispel: Combat.PetDispelledBy(from, r.ReadShort(200)); break;
             case DuelBlow.Hit: Combat.StruckBy(from, Math.Clamp(r.ReadInt32(), 0, 100_000), r.ReadBoolean()); break;
             case DuelBlow.Enchant: Combat.EnchantedBy(from, SharedZone.ReadEffect(r)); break;
             case DuelBlow.Dispel: Combat.DispelledBy(from, r.ReadShort(200)); break;

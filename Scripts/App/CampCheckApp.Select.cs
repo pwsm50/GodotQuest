@@ -624,6 +624,7 @@ public abstract partial class CampCheckApp
 
     private async Task ReturnToRoster()
     {
+        if (_session?.Gameplay is { FightsRival: true } busy) { busy.ShowMessage("You cannot camp in the middle of a fight with another player."); return; }
         if (_session?.Gameplay == null || _opts == null || _changingZone || Passing || Entering || !SaveNow()) return;
         var (world, save, player) = (_session, _save!, _session.Player!);
         CloseWormhole();

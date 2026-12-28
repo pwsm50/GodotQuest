@@ -330,7 +330,8 @@ internal static class OnlineChecks
             }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "killing")
             {
-                await KillingChecks.Online(app, friend, look, p => friend.Move(Now(p, AvatarAnimState.Idle)), Tell, Check, Until, Wait, Picture);
+                await KillingChecks.Online(app, friend, look, () => OnlineClient.LogInAsync(app, new LoginForm("127.0.0.1", Port, "friend", Password, "", false)),
+                    (client, by) => client.EnterAsync(guest.Id, zone, by, Now(app.World!.Player!.GlobalPosition + new Vector3(2, 0, 0), AvatarAnimState.Idle)), p => friend.Move(Now(p, AvatarAnimState.Idle)), Tell, Check, Until, Wait, Picture);
                 return failures == 0;
             }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "ladders")

@@ -1,7 +1,7 @@
 namespace CampCheck.Net;
 
 /// <summary>What one player in a duel does to the other. The game of whoever gets it works it out.</summary>
-internal enum DuelBlow : byte { Hit, Enchant, Dispel, Heal }
+internal enum DuelBlow : byte { Hit, Enchant, Dispel, Heal, /* Added to one of them: on the pet of a rival. */ OnPet = 128 }
 
 // Duels: the server pairs two players, passes on what they do to each other and says when it is over. docs/reference/online.md.
 internal sealed partial class GameServer
