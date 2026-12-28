@@ -425,14 +425,19 @@ public partial class Hud : CanvasLayer, ILook
         if (!_benchmarkMode) _perfPanel.Visible = show;
     }
 
+    private float? _uiScale;
     public void SetUiScale(int percent)
     {
         float scale = Mathf.Clamp(percent, 75, 150) / 100f;
         _root.PivotOffset = Vector2.Zero;
+        bool first = _uiScale == null;
+        _uiScale = scale;
         if (_root.Scale.X == scale) return;
         _root.Scale = Vector2.One * scale;
         // However large the windows are drawn, together they have the whole screen.
         _root.AnchorRight = _root.AnchorBottom = 1f / scale;
+        // Windows outside of the HUD keep their size, so those that are snapped to each other have to agree again.
+        if (!first) Callable.From(WindowSnap.Refit).CallDeferred();
     }
 
     private Gauge? _breath;

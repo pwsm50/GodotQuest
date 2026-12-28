@@ -68,6 +68,7 @@ internal partial class PartyWindows
             }
         }.Bind(_raid);
         root.Resized+=()=>ArrangeRaid();
+        WindowSnap.Add(new() { Key=LayoutKey,Root=root,Panel=_raid,Places=_raidPlaces,Hud=true,Fitted=(wide,length)=>FittedRaid(wide,length)?.Size,Fit=FitRaid,Save=SaveRaid });
 
         var overlay=new CanvasLayer{Layer=28};
         AddChild(overlay);
@@ -153,8 +154,34 @@ internal partial class PartyWindows
             _loose.Size=new(size.X,2*Pad+(_rows[Loose].Count+columns-1)/columns*CellH);
             PlaceRows(_rows[Loose],columns);
         }
-        _raid.Size=WindowGesture.GridSize(_root,RaidSize(_layout).Max(preview));
+        var room=new Vector2(_raidPlaces.Current.Width,_raidPlaces.Current.Height);
+        _raid.Size=room==Vector2.Zero || preview!=Vector2.Zero ? WindowGesture.GridSize(_root,RaidSize(_layout).Max(preview)) : RaidSize(_layout).Max(room).Min(_root.Size);
         _raid.Position=WindowGesture.GridPosition(_root,_raid.Size,_raidPlaces.Position(_raid.Size));
+        WindowSnap.Touch(_raid);
+    }
+
+    /// <summary>The arrangement that fills this width or height best. Nothing in the window is scaled, so some room can be left over.</summary>
+    private ((int Across,int Inner) Layout,Vector2 Size)? FittedRaid(bool wide,float length)
+    {
+        const float mostLeft=CellW;
+        float Long((int Across,int Inner) l)=>wide ? RaidSize(l).X : RaidSize(l).Y;
+        var fit=Fitting().Where(l=>Long(l)<=length+.1f && length-Long(l)<=mostLeft).ToArray();
+        if(fit.Length==0) return null;
+        var best=fit.OrderByDescending(Long).ThenBy(l=>l!=_layout).First();
+        var size=RaidSize(best);
+        size=wide ? new(length,size.Y) : new(size.X,length);
+        return size.X<=_root.Size.X+.1f && size.Y<=_root.Size.Y+.1f ? (best,size) : null;
+    }
+
+    private void FitRaid(bool wide,float length)
+    {
+        if(FittedRaid(wide,length) is not {} fit) return;
+        var place=_raidPlaces.Edit();
+        (place.Columns,place.Rows)=fit.Layout;
+        (place.Width,place.Height)=wide ? (length,0f) : (0f,length);
+        var at=_raid.Position;
+        ArrangeRaid();
+        PlaceRaid(at);
     }
 
     private static void PlaceRows(List<Control> rows,int columns)
@@ -182,6 +209,7 @@ internal partial class PartyWindows
         }).ThenBy(l=>RaidSize(l).X*RaidSize(l).Y).First();
         var place=_raidPlaces.Edit();
         (place.Columns,place.Rows)=_layout;
+        (place.Width,place.Height)=(0,0);
         // Only the live preview may extend beyond the groups.
         ArrangeRaid(new Vector2(direction.X==0 ? 0 : size.X,direction.Y==0 ? 0 : size.Y));
         _raid.Position=WindowGesture.GridPosition(_root,_raid.Size,corner-_raid.Size*(-direction).Max(Vector2.Zero));

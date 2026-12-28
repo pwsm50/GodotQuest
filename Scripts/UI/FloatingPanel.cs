@@ -52,7 +52,9 @@ internal sealed class FloatingPanel
             MinScale=scale*.65f, MaxScale=scale*2,
             PreferredScale=()=>Fitting,
             Changed=(pos,factor)=>{
-                _places.Edit().Scale=factor;
+                var place=_places.Edit();
+                if(!Mathf.IsEqualApprox(factor,Fitting)) place.Exact=false;
+                place.Scale=factor;
                 Placed=true;
                 var size=Apply(pos);
                 _places.MoveTo(pos,size);
@@ -66,6 +68,9 @@ internal sealed class FloatingPanel
         _gesture.Bind(panel,stack);
         root.Resized+=Layout;
         if(stretch==null) panel.Resized+=Layout;
+        // These cover the game, or come and go by themselves.
+        if(key is not ("escape" or "options" or "levelup" or LookWindow.RootName))
+            WindowSnap.Add(new() { Key=key,Root=root,Panel=panel,Places=_places,Flat=key is "compass" or "Experience" or "castbar" or "fps",Hud=!stack,Fitted=Fitted,Fit=Fit,Save=Save });
         Layout();
     }
 
@@ -91,6 +96,7 @@ internal sealed class FloatingPanel
         foreach(var one in all) one._places.Replace(one.Read(config));
         // Those that touch each other move as one, so all places have to be known first.
         foreach(var one in all) one.Layout();
+        WindowSnap.Reread();
     }
 
     public static void AttachHud(Control panel,string key,float scale,Func<Vector2,Vector2>? grip=null,Action<Control>? clicked=null,(Vector2 Least,Vector2 Most)? stretch=null,bool growsDown=false)
@@ -118,8 +124,40 @@ internal sealed class FloatingPanel
     {
         var place=_places.Edit();
         (place.Width,place.Height)=(size.X,size.Y);
+        place.Exact=false;
         _panel.Size=size;
     }
+
+    private Vector2? Fitted(bool wide,float length)
+    {
+        Vector2 size;
+        if(_stretch is {} limits)
+        {
+            size=wide ? new(length,_panel.Size.Y) : new(_panel.Size.X,length);
+            if(size!=size.Clamp(limits.Least,limits.Most)) return null;
+        }
+        else
+        {
+            float scale=length/(wide ? _panel.Size.X : _panel.Size.Y);
+            if(scale<_defaultScale*.65f || scale>_defaultScale*2) return null;
+            size=_panel.Size*scale;
+        }
+        return size.X<=_root.Size.X && size.Y<=_root.Size.Y ? size : null;
+    }
+
+    private void Fit(bool wide,float length)
+    {
+        if(Fitted(wide,length) is not {} size) return;
+        var place=_places.Edit();
+        place.Exact=true;
+        if(_stretch!=null) (place.Width,place.Height)=(size.X,size.Y);
+        else place.Scale=size.X/_panel.Size.X;
+        Placed=true;
+        _places.MoveTo(_panel.Position,Apply(_panel.Position));
+    }
+
+    /// <summary>On the grid, unless it is as long as the window it was snapped to.</summary>
+    private Vector2 Rounded(Vector2 size)=>_places.Current.Exact ? size.Min(_root.Size) : WindowGesture.GridSize(_root,size);
 
     internal void Layout()
     {
@@ -129,7 +167,7 @@ internal sealed class FloatingPanel
 
     private Vector2 Apply(Vector2? desired)
     {
-        var size=WindowGesture.GridSize(_root,_stretch==null ? _panel.Size*Fitting : Chosen);
+        var size=Rounded(_stretch==null ? _panel.Size*Fitting : Chosen);
         if(_stretch==null) _panel.Scale=size/_panel.Size;
         else _panel.Size=size;
         var wanted=desired ?? _places.Position(size);
@@ -141,6 +179,7 @@ internal sealed class FloatingPanel
             at=new(wanted.X>end.X-UiEditController.GridStep/2 ? end.X : at.X,wanted.Y>end.Y-UiEditController.GridStep/2 ? end.Y : at.Y);
         }
         _panel.Position=at;
+        WindowSnap.Touch(_panel);
         return size;
     }
 
@@ -158,7 +197,8 @@ internal sealed class FloatingPanel
             else
             {
                 var part=wish/_panel.Size;
-                _places.Edit().Scale=by.X/now.X>by.Y/now.Y ? part.X : part.Y;
+                var place=_places.Edit();
+                (place.Scale,place.Exact)=(by.X/now.X>by.Y/now.Y ? part.X : part.Y,false);
                 at+=(wish-WindowGesture.GridSize(_root,_panel.Size*Fitting))*(-pull).Max(Vector2.Zero);
             }
         }
@@ -167,6 +207,7 @@ internal sealed class FloatingPanel
 
     internal void Reset()
     {
+        WindowSnap.Forget(_panel);
         _places.Reset(_original);
         Layout();
         Save();

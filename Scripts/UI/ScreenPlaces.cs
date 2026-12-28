@@ -45,7 +45,8 @@ internal sealed class ScreenPlaces
     private static Rect2 Times(Rect2 r,float by)=>new(r.Position*by,r.Size*by);
     /// <summary>The UI Scale of the HUD, which enlarges its whole root. Its windows count in units of their own.</summary>
     private float Zoom=>_root.Scale.X;
-    private static float Differ(Vector2 a,Vector2 b)=>MathF.Abs(MathF.Log(a.X/a.Y*b.Y/b.X));
+    internal static bool SameShape(Vector2 a,Vector2 b)=>Differ(a,b)<Similar;
+    internal static float Differ(Vector2 a,Vector2 b)=>MathF.Abs(MathF.Log(a.X/a.Y*b.Y/b.X));
 
     private Vector2 Screen=>_root.Size;
     private bool Ready=>_root.Size.X>=1 && _root.Size.Y>=1;

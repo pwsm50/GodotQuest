@@ -1,5 +1,13 @@
 # EverQuest changelog
 
+## Unreleased — Windows that snap together
+
+- Drag a window near an edge of another one and let go: it lies against that edge and takes its width or height. An outline shows where it will go. This works for chat, hotbars, bags, frames, the maps and all other windows.
+- Windows that are snapped together move as one, and pulling one to another size takes its neighbors along.
+- Hold Ctrl while you drag to move one window out of its group, or to place a window without snapping.
+- The compass, the experience bar, the cast bar and the performance strip only snap above or below other windows.
+- Groups belong to each character, and `/ui` copies them too.
+
 ## Unreleased — HUD windows reach every edge
 
 - With UI Scale below 100%, the mini map, compass, FPS and the other HUD windows stopped short of the right and bottom edges. Above 100% they could leave the screen. They now reach all four edges at any scale.

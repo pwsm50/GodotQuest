@@ -31,7 +31,7 @@ internal static class OnlineChecks
     {
         var folder = Directory.CreateTempSubdirectory("eq-online-");
         CharacterSave.TestFolder = Path.Combine(folder.FullName, "player");
-        if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "layout") ScreenLayoutChecks.Prepare();
+        if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") is "layout" or "snap") ScreenLayoutChecks.Prepare();
         string files = Path.Combine(folder.FullName, "server");
         int failures = 0;
         bool pictures = OS.GetEnvironment("CAMP_CHECK_ONLINE_PICTURES") == "1";
@@ -508,6 +508,11 @@ internal static class OnlineChecks
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "layout")
             {
                 await ScreenLayoutChecks.Run(app.World!, Check, name => Picture(name, .4));
+                return failures == 0;
+            }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "snap")
+            {
+                await SnapChecks.Run(app.World!, Check, name => Picture(name, .4));
                 return failures == 0;
             }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "killing")
