@@ -125,6 +125,9 @@ internal sealed partial class ZoneMapView : Control
     /// <summary>Every class sees the creature they have targeted, with or without Tracking.</summary>
     internal void SetTarget(Func<SpawnedNpc?> targeted) => _targeted = targeted;
 
+    /// <summary>Whether the marks are as large as the map, so that Godot does not leave them out at the edge of the screen. For the checks.</summary>
+    internal bool MarksFill => _marks.Size.IsEqualApprox(Size) && _tip.Size.IsEqualApprox(Size);
+
     /// <summary>Where the target is marked on this control, or null when none is. For the checks.</summary>
     internal Vector2? AimSpot => _aim.Visible ? _aim.Position : null;
 
@@ -161,7 +164,9 @@ internal sealed partial class ZoneMapView : Control
 
     private void Arrange()
     {
-        _ground.Size = Size;
+        // Godot leaves out a control whose own rectangle is off the screen, whatever it draws. Without a size that is a single point, and on a
+        // map at the top of the screen it left with every step south and took all the dots with it.
+        _ground.Size = _marks.Size = _tip.Size = Size;
         _paint.SetShaderParameter("pixels", Size);
         _paint.SetShaderParameter("round_corner", _round ? Size.X / 2 - 1.2f : _whole ? 8f : 14f);
         _paint.SetShaderParameter("shadow", _whole ? .45f : .5f);
