@@ -40,7 +40,7 @@ public partial class GameplaySession
         }
         var state = bot.State;
         // What their gear and their class give comes back by itself.
-        var effects = state.ActiveEffects.Where(SpellStacking.TakesPlace).Select(e => e.Clone()).ToList();
+        var effects = state.ActiveEffects.Where(e => SpellStacking.TakesPlace(e) && !CharacterState.StaysBehind(e)).Select(e => e.Clone()).ToList();
         _boundAway.RemoveAll(b => b.Who.Draft.Name == state.Name);
         _boundAway.Add((new Fellow(state.Draft.Clone(), bot.Gear, state.Level, state.Hp, state.Mana, state.Endurance, effects), place, RealSeconds));
     }

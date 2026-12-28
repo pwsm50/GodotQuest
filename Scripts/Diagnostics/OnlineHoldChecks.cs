@@ -78,6 +78,61 @@ internal static class OnlineHoldChecks
         await Until(() => { if (casts < 200) { casts++; Hit(false, true); } return !mob.IsRooted; }, "the roots to break", 15);
         Check(true, $"spells that hurt do, here within {casts}");
 
+        // Dragon Punch, struck by the friend, who stands where the player does.
+        var stood = At(npc);
+        walk(stood + new Vector3(-2, 0, 0));
+        await Task.Delay(400);
+        stood = At(npc);
+        for (int i = 0; i < 5; i++) Ask(Msg.Push, _ => { });
+        await Until(() => At(npc).DistanceTo(stood) > .5f, "the push", 5);
+        Check(At(npc).X > stood.X, $"a friend's Dragon Punch knocks it back {At(npc).DistanceTo(stood):0.0} m");
+
+        // A warrior shields the other.
+        ushort me = app.Online!.Id;
+        var covers = new List<(AidKind Kind, int Share)>();
+        friend.Partied += (kind, r) =>
+        {
+            if (kind != Msg.Aid) return;
+            r.ReadUInt16(); r.ReadUInt16();
+            var what = (AidKind)r.ReadByte();
+            int share = 0;
+            if (what == AidKind.ShieldBlow) { r.ReadUInt16(); r.ReadString(); r.ReadInt32(); share = r.ReadInt32(); }
+            covers.Add((what, share));
+        };
+        void Cover(AidKind kind, Action<BinaryWriter>? body = null) => friend.Tell(Msg.Aid, w => { w.Write(me); w.Write((byte)kind); body?.Invoke(w); });
+        walk(player.GlobalPosition + new Vector3(0, 0, 1.5f));
+        await Task.Delay(500);
+        Cover(AidKind.Shield);
+        await Until(() => game.Combat.ShieldedBy != null, "the friend in front", 5);
+        int was = game.Character.Hp;
+        game.Combat.StruckBy(mob, 100, melee: true, jolts: false);
+        await Until(() => covers.Any(c => c is { Kind: AidKind.ShieldBlow, Share: 50 }), "the friend's share of the blow", 5);
+        Check(true, "a friend who shields the player hears of their half of the blow");
+        Cover(AidKind.Unshield);
+        await Until(() => game.Combat.ShieldedBy == null, "the end of it", 5);
+        game.Character.RestoreAll();
+        game.SelectTarget(game.OtherPlayers.Single());
+        // Where a stand-in zone has no floor the player sinks, so the friend keeps up.
+        await Until(() => { walk(player.GlobalPosition); return player.GlobalPosition.DistanceTo(At(game.OtherPlayers.Single())) < 3f; }, "the friend at the player's side", 5);
+        game.ChatInput("/shield");
+        Check(game.Combat.Shields != null, "/shield protects the targeted player: " + game.Chat.Texts.LastOrDefault());
+        await Until(() => covers.Any(c => c.Kind == AidKind.Shield), "/shield to reach the friend", 5);
+        game.Character.DebugUnkillable = false;
+        game.Character.SetHp(1000);
+        int share = 0;
+        void Watch(CombatMob by, int amount) { if (by.Name == "a far foe") share = amount; }
+        game.Combat.DamageReceived += Watch;
+        Cover(AidKind.ShieldBlow, w => { w.Write((ushort)0); w.Write("a far foe"); w.Write(20); w.Write(40); });
+        await Until(() => share > 0, "the blow that was meant for the friend", 5);
+        game.Combat.DamageReceived -= Watch;
+        Check(share is >= 40 and <= 60, $"the player takes {share} of a blow whose other half, 40, hit the friend");
+        Cover(AidKind.ShieldRefused);
+        await Until(() => game.Combat.Shields == null, "the friend's refusal", 5);
+        Check(game.Combat.GetCooldownRemaining("shielding") == 0, "a friend who cannot be shielded leaves the skill ready");
+        game.Character.DebugUnkillable = true;
+        game.Character.RestoreAll();
+        player.TeleportTo(At(npc) + new Vector3(-2.5f, .1f, 0));
+
         // A wall between the two.
         string said = "";
         game.Combat.Message += text => said = text;

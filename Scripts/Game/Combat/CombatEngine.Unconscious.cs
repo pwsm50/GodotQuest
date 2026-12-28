@@ -23,5 +23,6 @@ public sealed partial class CombatEngine
         StopAutoAttack();
         if (_casting != null) InterruptCast("Your spell is interrupted.");
         StopSong();
+        EndShield();
     }
 }

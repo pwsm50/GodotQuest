@@ -256,6 +256,7 @@ internal sealed partial class SharedZone : IZoneEar
             case Msg.Dispel: CombatEngine.Dispelled(mob, r.ReadShort(200)); break;
             case Msg.Heal: CombatEngine.Healed(mob, r.ReadInt32()); break;
             case Msg.Banish: engine.Banish(mob); break;
+            case Msg.Push: _game.PushBack(mob, engine); break;
             case Msg.Swing:
                 if (!holds) break;
                 engine.Reveal(mob);

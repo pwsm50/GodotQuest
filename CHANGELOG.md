@@ -7,6 +7,19 @@
 - Players and server have to update together.
 - See [unconscious](docs/reference/experience-and-death.md#unconscious) and [resting](docs/reference/combat-movement.md#rest).
 
+## Unreleased — Shielding, and alternate abilities that did nothing
+
+- Warriors from level 30 can type `/shield` to take half of the blows meant for the targeted player.
+- Living Shield, Permanent Illusion, Elemental Pact, Soul Abrasion, Unfailing Divinity and Dragon Punch now work. See [alternate advancement](docs/reference/alternate-advancement.md#rare-and-special-ones).
+- Illusions end when you change zones or log out, unless you have Permanent Illusion.
+- Shroud of Death and the other weapon blessings of shadow knights cast the right spell.
+- Server and players have to update together.
+
+## Unreleased — Hotbars and guards in debug mode
+
+- Turning all abilities on or off keeps hotbars where you moved them, and at the size you gave them. Before, they jumped back.
+- `/summonmob` lists city guards with the level they have in the open expansions.
+
 ## Unreleased — Raids of 72 and gear for later bosses
 
 - A raid holds 72 in twelve groups. The raid window grows with it.

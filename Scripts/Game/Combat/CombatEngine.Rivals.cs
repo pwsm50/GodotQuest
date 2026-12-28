@@ -85,7 +85,7 @@ public sealed partial class CombatEngine
             Provoke(foe);
             if (!melee && amount > 1) amount = AgainstPlayers(amount);
         }
-        DamagePlayerSide(foe, amount, melee, magic: !melee);
+        DamagePlayerSide(foe, melee ? ShareBlow(foe, amount) : amount, melee, magic: !melee);
         if (jolts) TearOwnRoots(foe.Level);
     }
 

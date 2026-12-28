@@ -97,6 +97,10 @@ public sealed class ActiveEffect
     public int FocusSpell { get; set; }
     /// <summary>What brings the character back from the edge of death: 1 for a little health, 2 for a lot.</summary>
     public int DeathSave { get; set; }
+    /// <summary>The percentage healed when the first try to save its bearer fails and a second one does not. Zero without a second try.</summary>
+    public int SecondSave { get; set; }
+    /// <summary>An illusion that stays when its bearer goes to another zone.</summary>
+    public bool OutlastsZoning { get; set; }
     /// <summary>The character looks through other eyes than their own.</summary>
     public bool SharesSight { get; set; }
     public bool BreathesWater { get; set; }
@@ -185,6 +189,8 @@ public sealed class ActiveEffect
         HpPerTickGrowth = HpPerTickGrowth,
         FocusSpell = FocusSpell,
         DeathSave = DeathSave,
+        SecondSave = SecondSave,
+        OutlastsZoning = OutlastsZoning,
         SharesSight = SharesSight,
         BreathesWater = BreathesWater,
         IsNourished = IsNourished,
@@ -425,6 +431,8 @@ public sealed class CharacterState
     public int HatePct => _effects.Sum(e => e.HatePct);
     public int SingingSkill => _effects.Sum(e => e.SingingSkill);
     public bool HasMagicHands => _effects.Any(e => e.HasMagicHands);
+    /// <summary>Illusions do not come along to another zone, except those of Permanent Illusion.</summary>
+    internal static bool StaysBehind(ActiveEffect e) => e.IllusionRace != 0 && !e.IsWorn && !e.OutlastsZoning;
     public bool SharesSight => _effects.Any(e => e.SharesSight);
     public int IllusionRace => _effects.LastOrDefault(e => e.IllusionRace != 0)?.IllusionRace ?? 0;
     /// <summary>What the character rides, or null.</summary>

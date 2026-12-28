@@ -98,7 +98,7 @@ internal static class GiveItemChecks
         Check(game.Chat.SuggestionCount==0,"a full name needs no more suggestions");
         await Type("2");
         await Press(Key.Enter);
-        Check(Held(second.Item.Id)==2,"Enter then gives it, with the count");
+        Check(Held(second.Item.Id)==(second.Item.IsLore ? 1 : 2),"Enter then gives it, with the count");
         game.Chat.Begin("/give rubicite br");
         await Press(Key.Tab);
         input=(LineEdit)game.GetViewport().GuiGetFocusOwner();

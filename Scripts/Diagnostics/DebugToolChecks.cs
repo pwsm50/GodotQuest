@@ -12,6 +12,9 @@ namespace CampCheck.Diagnostics;
 /// <summary>Debug mode's "Use all abilities" and the icon picker, driven through real pointer events where a player would click.</summary>
 internal static class DebugToolChecks
 {
+    /// <summary>What an ability says when it wants something that this check does not have, such as a shield, a pet, a trap or another player.</summary>
+    private static readonly string[] Missing=["You need a ","You do not have ","There is no trap","You have no target","needs somebody else as its target"];
+
     internal static async Task Run(GameplaySession game,WorldSession world,Func<string,Task> capture)
     {
         void Check(bool ok,string message)
@@ -73,12 +76,14 @@ internal static class DebugToolChecks
         await capture("debug-window");
         game.DebugTools.Hide();
 
-        // Cast everything once on a dummy that stands in the character's own spot.
+        // Cast everything once, except alternate abilities, which CAMP_CHECK_ALTERNATE_ONLY tests, on a dummy that stands in the character's own spot.
         c.DebugUnkillable=true;
         var dummy=game.SpawnForTest(new NpcDef { Id="debug_dummy",Name="a practice dummy",Kind=NpcKind.Mob,Level=1,MaxHp=1000000,DamageMin=1,DamageMax=1,ModelCode="orc",HeightFeet=5,IsAttackable=true });
         game.TickForTest(.05f,1);
         var mob=combat.Mobs.Single(m=>m.DefId==dummy.Id);
         var failed=new List<string>();
+        var owned=c.Inventory.AllIds().ToHashSet();
+        bool served=false,buffed=false;
         AbilityDef? cast=null;
         string said="";
         game.SelectTarget(dummy);
@@ -86,14 +91,18 @@ internal static class DebugToolChecks
         void OnMessage(string text)=>said=text;
         combat.AbilityCast+=OnCast;
         combat.Message+=OnMessage;
-        foreach(var a in AbilityDatabase.All.Where(a=>a.Id!="bard_melody" && !a.HasFlag("travel")))
+        foreach(var a in AbilityDatabase.All.Where(a=>a.Id!="bard_melody" && !a.HasFlag("travel") && !a.IsAlternate))
         {
             var at=world.Player!.GlobalPosition;
             (mob.X,mob.Y,mob.Z,mob.Hp)=(at.X,at.Y,at.Z,mob.MaxHp);
+            (dummy.WorldX,dummy.WorldY,dummy.WorldZ)=(at.X,at.Y,at.Z);
             // Every spell starts afresh, and what only works on some creatures is left to CAMP_CHECK_COMBAT_ONLY.
             mob.Effects.Clear();
             combat.StopSong();
             c.ClearEffects();
+            // Some of them share a timer, only one pet can serve at a time, and some call up a thing of which nobody can own two.
+            combat.RestoreCompanionAndCooldowns(null,[]);
+            foreach(string made in c.Inventory.AllIds().Where(id=>!owned.Contains(id)).ToList()) c.Inventory.Take(made);
             if(!CombatEngine.Suits(a,mob)) continue;
             if(a.TargetType==AbilityTarget.Pet) { combat.TryUseAbility("necromancer_cavorting_bones"); combat.Tick(10f); }
             (cast,said)=(null,"");
@@ -103,13 +112,14 @@ internal static class DebugToolChecks
                 (mob.X,mob.Y,mob.Z)=(at.X,at.Y,at.Z);
                 combat.Tick(.1f);
             }
-            if(!began || cast?.Id!=a.Id) failed.Add($"{a.Id}: {said}");
+            (served,buffed)=(served || combat.Pet!=null,buffed || c.ActiveEffects.Any(e=>!e.IsDebuff));
+            if((!began || cast?.Id!=a.Id) && !Missing.Any(said.Contains)) failed.Add($"{a.Id}: {said}");
         }
         combat.AbilityCast-=OnCast;
         combat.Message-=OnMessage;
         Check(failed.Count==0,$"every ability can be cast without mana, failed: [{string.Join(", ",failed)}]");
         Check(State()==before,"casting them teaches nothing and raises no skill");
-        Check(combat.Pet!=null && c.ActiveEffects.Any(e=>!e.IsDebuff),"spells of other classes work");
+        Check(served && buffed,"spells of other classes work");
 
         combat.StopSong();
         game.SpellBook.Open();
@@ -121,19 +131,17 @@ internal static class DebugToolChecks
         game.SpellBook.SetNameFilterForTest("");
         game.SpellBook.Close();
 
-        // A warrior gets the Melody slots for as long as it lasts.
+        // Melody is for bards alone, also while everyone has all abilities. The slots are kept all the same.
         game.Sheet.Open();
         await Frames();
-        await Click(game.Sheet.MelodySlotForTest(0));
-        int song=game.SpellBook.FilteredAbilities.ToList().FindIndex(a=>a.Id=="bard_chant_of_battle");
-        await Click(game.SpellBook.EntryForTest(song));
-        Check(combat.MelodySlots[0]=="bard_chant_of_battle","another class can fill a Melody slot");
-        Check(combat.ToggleMelody(),"and play it");
+        Check(!game.Sheet.MelodySlotForTest(0).IsVisibleInTree(),"another class sees no Melody slots");
+        combat.SetMelodySlot(0,"bard_chant_of_battle");
+        Check(!combat.ToggleMelody(),"and cannot play a Melody");
         game.TickForTest(.5f,5);
         game.Sheet.Close();
         var bars=game.ActionBar.Snapshot();
         bars[0].Slots[11]="wizard_frost_bolt";
-        bars[0].Scale=1.2f;
+        foreach(var place in bars[0].Places!) place.Scale=1.2f;
         game.ActionBar.Restore(bars,[]);
         combat.StopSong();
         while(combat.GetCooldownRemaining("wizard_frost_bolt")>0) combat.Tick(.1f);
@@ -155,7 +163,7 @@ internal static class DebugToolChecks
         save.Restore(world);
         await Frames();
         Check(c.AllAbilities && game.ActionBar.Snapshot()[0].Slots[11]=="wizard_frost_bolt","a reload keeps it on");
-        Check(combat.IsMelodyEnabled || combat.ToggleMelody(),"the Melody survives the reload");
+        Check(combat.MelodySlots[0]=="bard_chant_of_battle","the Melody slots survive the reload");
         c.AddEffect(new ActiveEffect { Id="shaman_feet_like_cat",Name="Feet like Cat",DurationSeconds=60,RemainingSeconds=60 });
 
         game.Escape.SetDebugEnabled(false);
@@ -192,11 +200,13 @@ internal static class DebugToolChecks
             Check(missing==AbilityDatabase.All.Where(a=>!GameIcons.SpellTable.ContainsKey(a.Id)).Select(a=>a.Name).Distinct().Count()
                 +ItemDatabase.All.Where(i=>i.InWorld && !GameIcons.ItemTable.ContainsKey(i.Id)).Select(i=>i.Name).Distinct().Count(),$"{missing} names are missing an icon");
             await capture("picker-missing");
-            var kicks=AbilityDatabase.All.Where(a=>a.Name=="Kick").Select(a=>a.Id).ToArray();
-            string next=picker.ListForTest.GetItemText(Enumerable.Range(0,missing).First(i=>picker.ListForTest.GetItemText(i)=="Kick")+1);
-            picker.ListForTest.Select(Enumerable.Range(0,missing).First(i=>picker.ListForTest.GetItemText(i)=="Kick"));
+            // One name that several classes share, which one click has to serve.
+            int at=Enumerable.Range(0,missing-1).First(i=>AbilityDatabase.All.Count(a=>a.Name==picker.ListForTest.GetItemText(i))>1);
+            string shared=picker.ListForTest.GetItemText(at),next=picker.ListForTest.GetItemText(at+1);
+            var alike=AbilityDatabase.All.Where(a=>a.Name==shared).Select(a=>a.Id).ToArray();
+            picker.ListForTest.Select(at);
             await Click(picker.CellForTest(2));
-            Check(kicks.Length>1 && kicks.All(id=>GameIcons.Spell(id)=="spells/2"),$"one click gives all {kicks.Length} Kicks an icon");
+            Check(alike.All(id=>GameIcons.Spell(id)=="spells/2"),$"one click gives all {alike.Length} of {shared} an icon");
             Check(picker.ListForTest.ItemCount==missing-1 && picker.ListForTest.GetItemText(picker.ListForTest.GetSelectedItems()[0])==next,"the next missing one is selected");
             picker.ShowForTest(1,"Other items","worn token");
             Check(picker.ListForTest.ItemCount==1,"borrowed icons can be found");
@@ -206,7 +216,7 @@ internal static class DebugToolChecks
             await Click(other);
             Check(GameIcons.Item("worn_token")==wanted && CharacterSheetUI.ItemSymbol(ItemDatabase.Get("worn_token")!).Item1==wanted,"and replaced");
             var read=new IconChoices(file);
-            Check(read.Spells.Count==kicks.Length && read.Items["worn_token"].Icon==wanted && read.Items["worn_token"].Before.Contains("Token of Mastery"),"the file holds every pick and what it replaced");
+            Check(read.Spells.Count==alike.Length && read.Items["worn_token"].Icon==wanted && read.Items["worn_token"].Before.Contains("Token of Mastery"),"the file holds every pick and what it replaced");
             GD.Print(File.ReadAllText(file));
             picker.ShowForTest(2,"Everything","");
             Check(picker.ListForTest.ItemCount==2,"picks are listed");

@@ -60,6 +60,7 @@ internal partial class DebugWindow : CanvasLayer
     private SpinBox _mobAmount=null!;
     private Label _mobCount=null!;
     private readonly List<CatalogMob> _foundMobs=[];
+    internal string StatusForTest=>_status.Text;
     internal (LineEdit Search,ItemList List,SpinBox Amount,Button Summon) MobsForTest=>(_mobSearch,_mobs,_mobAmount,_summon);
 
     public DebugWindow(WorldSession world, CharacterDraft draft, List<string> placeholderNames, Func<string,bool,int> placeholders)
