@@ -64,6 +64,6 @@ Six zones passed on a made-up map: Greater Faydark, Rathe Mountains, West Freepo
 - A script cannot change a creature's race or looks.
 - In the 74 zones that can be entered, about 370 of 1,644 trades want something that cannot be had yet: about 150 a tradeskill product, about 190 an item from a zone that is not open or was added later, 3 a foraged or fished item, and for about 20 no source was found.
 - Ten scripts belong to creatures that the server data does not have, and five Greater Faydark quest givers (Aliafya Mistrunner, Josylyn Greenblade, Samatansyn Flamecaller, Sarialiyn Tranquilsong, Tilania Shadowwalker) are not placed there. Nobody can take their items.
-- No tradeskill combines, foraging or fishing. Quests that need their products can only be finished with items from elsewhere.
+- Crafting, foraging and fishing [work now](tradeskills.md), and the later zones can be opened, so fewer trades are blocked than the count above says. It has not been counted again.
 - Emotes kept in the server's database rather than in a script are missing.
 - Items on the ground all look like a small bag.
