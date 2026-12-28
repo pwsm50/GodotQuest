@@ -147,6 +147,9 @@ public partial class GameplaySession
         pet.Hp = look.Health;
     }
 
+    /// <summary>The name and place of a character's pet, for what is said through it.</summary>
+    internal static (string Name, Vector3 At)? VoiceOf(Fighter fighter) => fighter.Engine.Pet is { IsAlive: true } pet ? (pet.Name, new Vector3(pet.X, pet.Y, pet.Z)) : null;
+
     internal void MoveFighterPet(Fighter fighter, PetMove move)
     {
         if (fighter.Engine.Pet is not { } pet) return;

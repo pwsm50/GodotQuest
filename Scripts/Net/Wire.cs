@@ -60,6 +60,8 @@ internal static class Wire
     /// <summary>The largest character, unpacked.</summary>
     internal const int MaxText = 16 * 1024 * 1024;
     internal const int MaxChat = 400;
+    /// <summary>In place of a name: the player says it through their pet.</summary>
+    internal const string FromPet = "*pet";
 
     internal static byte[] Pack(Msg kind, Action<BinaryWriter>? body = null)
     {

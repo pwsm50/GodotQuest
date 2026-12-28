@@ -148,6 +148,8 @@ internal sealed class SharedZone : IZoneEar
         _game.ShowFighterPet(fighter, look);
     }
 
+    internal (string Name, Vector3 At)? VoiceOf(ushort id) => _game.Fighters.TryGetValue(id, out var fighter) ? GameplaySession.VoiceOf(fighter) : null;
+
     internal void MovePets(ushort id, IReadOnlyList<PetMove> moves)
     {
         if (!_game.Fighters.TryGetValue(id, out var fighter)) return;

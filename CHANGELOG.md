@@ -4,6 +4,9 @@
 
 - Pets walk beside you, run to their foe, are struck and die. Creatures go for the pet or for you, whichever they hate more.
 - A pet window with a button for every order, and `/pet` in chat and macros.
+- New spells: Summon Companion, Tiny Companion, Valiant Companion, Sight Graft, Voice Graft, Rage of Zomm and Dyzil's Deafening Decoy.
+- Servants such as the swords of Call of Xuzl, and the familiars of wizards, have bodies.
+- You cannot have more than one pet at a time. Send the old one away first.
 - Charmed creatures fight for you, and turn on you when the charm breaks.
 - Click a pet with an item to give it a weapon. Helpful spells reach pets, also those of friends.
 - Everybody on a server sees all pets move and fight. Server and players have to update together.
