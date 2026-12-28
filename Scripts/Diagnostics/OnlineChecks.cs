@@ -942,6 +942,7 @@ internal static class OnlineChecks
         string zone = app.World.ZoneCode;
         var spell = AbilityDatabase.Get("cleric_resurrection")!;
         var seen = new Dictionary<string, Vector3>();
+        var wears = new Dictionary<string, string?>();
         Vector3? dragged = null;
         string by = "";
         var told = new List<string>();
@@ -956,16 +957,21 @@ internal static class OnlineChecks
             r.BaseStream.Position = 1;
             if (kind == Msg.Bereft) seen.Remove(r.ReadString());
             if (kind != Msg.Bodies) return;
-            for (int n = r.ReadUInt16(); n > 0; n--) if (SharedBody.Read(r) is { Named: true } body) seen[body.What.Id] = new Vector3(body.What.X, body.What.Y, body.What.Z);
+            for (int n = r.ReadUInt16(); n > 0; n--) if (SharedBody.Read(r) is { Named: true } body) (wears[body.What.Id], seen[body.What.Id]) = (body.What.Worn, new Vector3(body.What.X, body.What.Y, body.What.Z));
         };
         var at = app.World.Player!.GlobalPosition;
-        void Lie(Vector3 where, bool raisable = true) => friend.Tell(Msg.Graves, w => { w.Write((byte)1); new Grave("friends", zone, "x", "hum", 6, where, 0, raisable).Write(w); });
+        var dressed = new CharacterState(Make("Second", zone).Draft);
+        SummonGear.Dress(dressed, GearTier.Starter);
+        string gear = CampCheck.Player.WornGear.Of(dressed).Items;
+        void Lie(Vector3 where, bool raisable = true) => friend.Tell(Msg.Graves, w => { w.Write((byte)1); new Grave("friends", zone, "x", "hum", 6, where, 0, raisable, gear, 1).Write(w); });
 
         // The friend's corpse.
         walk(at + new Vector3(3, 0, 0));
         Lie(at + new Vector3(10, 0, 0));
         await Until(() => game.Bodies.Any(b => b is { Named: true, What.Name: "Second's corpse" }), "the friend's corpse", 5);
         Check(game.Actors.CorpseCount > 0, "the corpse of another player shows, with their name");
+        Check(game.Bodies.Single(b => b.Named).What is { Face: 1 } lies && lies.Worn == gear && gear.Any(char.IsLetter)
+            && NearMobTemplate.FindAll<BoneAttachment3D>(game.Actors.CorpseOf(lies.Id)!).Any(a => a.GetChildCount() > 0), "and in everything they wore and held");
         game.ChatInput("/corpse");
         await Until(() => game.Chat.Texts.Any(t => t.Contains("/consent Firsty")), "the refusal", 5);
         Check(dragged == null, "nobody drags a corpse without leave");
@@ -989,8 +995,10 @@ internal static class OnlineChecks
         await Until(() => !game.Bodies.Any(b => b.Named), "the corpse to go", 5);
 
         // The player's own. The call comes while they are still down.
+        string own1 = CampCheck.Player.WornGear.Of(game.Character).Items;
         game.Character.TakeDamage(1_000_000);
         await Until(() => seen.Count == 1, "the player's corpse", 10);
+        Check(own1.Any(char.IsLetter) && wears.GetValueOrDefault(seen.Keys.Single()) == own1, "the second player hears what the first one's corpse wears");
         string mine = game.Graves.All.Single().Id;
         friend.Tell(Msg.RaiseAsk, w => { w.Write(mine); w.Write(spell.Id); });
         await Until(() => game.RaisePrompt.Visible, "the friend's call", 5);

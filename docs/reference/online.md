@@ -36,6 +36,7 @@ Everyone sees corpses with something on them, and the corpses of players. A crea
 
 ## Corpses of players
 
+- Everyone sees the armor, helmet, robe, weapon and shield that are still on a corpse.
 - A resurrection cast near another player's corpse asks its owner, in whatever zone they are. **Return** brings them back to the corpse. They have a minute to answer, and somebody who has just died waits at the corpse while the question is open.
 - `/corpse` near another player's corpse drags it to your feet. That works in the same group or raid, or after its owner typed `/consent` and your name. The leave lasts until the owner logs out.
 - The owner has to be online for both. Only the owner can take what is on a corpse.

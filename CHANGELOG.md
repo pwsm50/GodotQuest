@@ -1,5 +1,10 @@
 # EverQuest changelog
 
+## Unreleased — Corpses of players show their gear
+
+- Your corpse wears and holds what you died in: armor, helmet, robe, weapon and shield. What you take back no longer shows. Corpses that lie there already are dressed too.
+- On a server everyone sees it. Game and server have to be updated together.
+
 ## Unreleased — Choose your keys, and first-person view
 
 - Every key can be changed under Escape, Controls, also to combinations such as Ctrl+E and to extra mouse buttons. Strafing left and right have actions of their own now, without a key at first.

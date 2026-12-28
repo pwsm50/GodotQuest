@@ -54,7 +54,9 @@ Also unknown or missing:
 
 ## Corpses
 
-A corpse notes the body texture and head of the creature that it was (`Remains.Skin` and `Head`, from `ActorModels.LookOf`), in saves and on a server too. `CAMP_CHECK_FEEL_ONLY=corpse` with `--self-test --zone rathemtn` compares the living and the dead for every look of all zones. `CAMP_CHECK_CORPSE_PART=1/6` goes through a sixth of them, so that parts can run side by side. With a display it saves pictures named `corpse-*` to `BenchmarkResults/visual`. Corpses of players still show plain clothes.
+A corpse notes the body texture and head of the creature that it was (`Remains.Skin` and `Head`, from `ActorModels.LookOf`), in saves and on a server too. `CAMP_CHECK_FEEL_ONLY=corpse` with `--self-test --zone rathemtn` compares the living and the dead for every look of all zones. `CAMP_CHECK_CORPSE_PART=1/6` goes through a sixth of them, so that parts can run side by side. With a display it saves pictures named `corpse-*` to `BenchmarkResults/visual`.
+
+A player's corpse shows what lies on it (`WornGear.Of(PlayerCorpse)`): armor, robe, helmet, weapon and shield, on the same model and with the same code as a living player. What its owner takes back no longer shows. On a server the gear goes along with `Grave`.
 
 ## Checks
 

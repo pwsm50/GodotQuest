@@ -5,17 +5,18 @@ using Godot;
 namespace CampCheck.Net;
 
 /// <summary>The corpse of a player, as the server knows it. What is on it stays with its owner.</summary>
-internal sealed record Grave(string Id, string Zone, string Name, string Model, float Height, Vector3 At, float Yaw, bool CanRaise)
+internal sealed record Grave(string Id, string Zone, string Name, string Model, float Height, Vector3 At, float Yaw, bool CanRaise, string Gear = "", byte Face = 0)
 {
     internal void Write(BinaryWriter w)
     {
-        w.Write(Id); w.Write(Zone); w.Write(Name); w.Write(Model); w.Write(Height); w.Write(At.X); w.Write(At.Y); w.Write(At.Z); w.Write(Yaw); w.Write(CanRaise);
+        w.Write(Id); w.Write(Zone); w.Write(Name); w.Write(Model); w.Write(Height); w.Write(At.X); w.Write(At.Y); w.Write(At.Z); w.Write(Yaw); w.Write(CanRaise); w.Write(Gear); w.Write(Face);
     }
 
     internal static Grave Read(BinaryReader r)
-        => new(r.ReadShort(), r.ReadShort(), r.ReadShort(), r.ReadShort(), r.ReadFinite(), new Vector3(r.ReadFinite(), r.ReadFinite(), r.ReadFinite()), r.ReadFinite(), r.ReadBoolean());
+        => new(r.ReadShort(), r.ReadShort(), r.ReadShort(), r.ReadShort(), r.ReadFinite(), new Vector3(r.ReadFinite(), r.ReadFinite(), r.ReadFinite()), r.ReadFinite(), r.ReadBoolean(),
+            r.ReadShort(Player.WornGear.MostLetters), r.ReadByte());
 
-    internal SharedBody Body => new() { Named = true, What = new Remains { Id = Id, Name = Name, Model = Model, Height = Height, X = At.X, Y = At.Y, Z = At.Z, Yaw = Yaw } };
+    internal SharedBody Body => new() { Named = true, What = new Remains { Id = Id, Name = Name, Model = Model, Height = Height, X = At.X, Y = At.Y, Z = At.Z, Yaw = Yaw, Worn = Gear, Face = Face } };
 }
 
 // Corpses of players in every zone. They stay when their owner goes, until the server stops. Others can call the owner back

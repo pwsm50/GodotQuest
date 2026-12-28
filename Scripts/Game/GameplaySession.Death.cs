@@ -65,7 +65,7 @@ public partial class GameplaySession
         RaceDef race = ClassicCharacterData.GetRace(_draft.Race);
         var corpse = new PlayerCorpse
         {
-            Owner = Character.Name, Zone = _world.ZoneCode, Model = race.ModelCode(_draft.Gender), Height = race.HeightFeet,
+            Owner = Character.Name, Zone = _world.ZoneCode, Model = race.ModelCode(_draft.Gender), Height = race.HeightFeet, Face = (byte)_draft.FaceIndex,
             X = at.X, Y = at.Y, Z = at.Z, Yaw = _world.Player?.FacingYaw ?? 0f, Debt = Character.OweForDeath(), Copper = Combat.CoinsCopper,
         };
         Combat.TrySpendCoins(corpse.Copper);
@@ -171,7 +171,12 @@ public partial class GameplaySession
             Graves.Remove(corpse);
             ShowMessage("You take back your belongings.", 4.0);
         }
-        else ShowMessage("You cannot carry everything. The rest stays on your corpse.", 5.0);
+        else
+        {
+            // It shows what is left on it.
+            Graves.Move(corpse, corpse.X, corpse.Y, corpse.Z);
+            ShowMessage("You cannot carry everything. The rest stays on your corpse.", 5.0);
+        }
         Sheet.UpdateBag();
         Sheet.Refresh();
         WorldChanged?.Invoke();
