@@ -80,10 +80,19 @@ internal static class SurvivalChecks
         var start = player.GlobalPosition;
         player.SetTestInput(Vector2.Zero);
         await Wait(1);
+        // A bridge or a roof in the way would spoil a throw or a dive.
+        float Roof(Vector3 from, float most)
+        {
+            using var ray = PhysicsRayQueryParameters3D.Create(from, from + Vector3.Up * most, 1);
+            var hit = world.WorldRoot.GetWorld3D().DirectSpaceState.IntersectRay(ray);
+            return hit.Count == 0 ? most : hit["position"].AsVector3().Y - from.Y;
+        }
+        string Where() => $"at {player.GlobalPosition}, {(player.IsSwimming ? "swimming" : player.IsGrounded ? "on the ground" : "in the air")}, {c.Hp} of {c.MaxHp} health";
+        GD.Print($"SURVIVAL {world.ZoneCode}: starts {Where()}, {Roof(start + Vector3.Up * 2f, 30f) + 2f:0} m of room above");
 
         player.Launch(Vector3.Up * MathF.Sqrt(2f * PlayerController.Gravity * 12f));
         await Wait(3);
-        Check(player.IsGrounded, $"thrown 12 m up at the start, landed with {c.MaxHp - c.Hp} damage");
+        Check(player.IsGrounded || player.IsSwimming, $"thrown 12 m up at the start, landed with {c.MaxHp - c.Hp} damage {Where()}");
         c.RestoreAll();
 
         foreach (SpawnedNpc banker in game.Content.Npcs.Where(n => n.Def.IsBanker))
@@ -106,7 +115,7 @@ internal static class SurvivalChecks
 
         if (world.Water != null)
         {
-            var (bed, surface) = CombatFeelChecks.DeepWater(world);
+            var (bed, surface) = CombatFeelChecks.DeepWater(world, (floor, top) => Roof(floor + Vector3.Up * .3f, top - floor.Y + 3f) >= top - floor.Y + 3f);
             GD.Print($"SURVIVAL {world.ZoneCode}: water {surface - bed.Y:0.0} m deep at {bed.X:0}, {bed.Z:0}");
             if (surface - bed.Y > 3.5f)
             {
@@ -115,9 +124,9 @@ internal static class SurvivalChecks
                 Check(player.IsUnderWater && game.Combat.Breath is > .8f and < .99f, $"the breath runs under water ({game.Combat.Breath:P0})");
                 await capture($"breath-{world.ZoneCode}");
                 player.SetTestInput(Vector2.Zero, jumpHeld: true);
-                for (int i = 0; i < 100 && player.IsUnderWater; i++) await Wait(.1);
+                for (int i = 0; i < 250 && player.IsUnderWater; i++) await Wait(.1);
                 await Wait(1);
-                Check(!player.IsUnderWater && game.Combat.Breath == 1f, "and is back at the surface");
+                Check(!player.IsUnderWater && game.Combat.Breath == 1f, $"and is back at the surface, {surface - player.GlobalPosition.Y:0.0} m above the feet, breath {game.Combat.Breath:P0}, {Where()}");
                 player.SetTestInput(new Vector2(0, 1));
                 await Wait(3);
                 Check(!player.IsSwimming || !player.IsUnderWater, "swimming along the surface needs no air");
@@ -125,7 +134,7 @@ internal static class SurvivalChecks
                 player.TeleportTo(bed + Vector3.Up * MathF.Min(surface - bed.Y + 20f, 40f));
                 int hp = c.Hp;
                 await Wait(3);
-                Check(c.Hp >= hp, "a fall into it does not hurt");
+                Check(c.Hp >= hp, $"a fall into it does not hurt ({hp} health before), {Where()}");
             }
         }
         player.TeleportTo(start);

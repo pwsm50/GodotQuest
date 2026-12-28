@@ -165,12 +165,12 @@ public partial class ContentWorldRenderer : Node3D
     private static void Write(Label3D label, SpawnedNpc npc)
     {
         label.Text = BuildLabelText(npc);
-        label.Offset = npc.Guild == "" ? Vector2.Zero : new Vector2(0, LabelFont * .6f);
+        label.Offset = npc.Title == "" ? Vector2.Zero : new Vector2(0, LabelFont * .6f);
     }
 
     private static string BuildLabelText(SpawnedNpc npc)
     {
-        if (npc.IsPlayer) return npc.Guild == "" ? npc.Name : $"{npc.Name}\n<{npc.Guild}>";
+        if (npc.IsPlayer) return npc.Title == "" ? npc.Name : $"{npc.Name}\n<{npc.Title}>";
         if (npc.Def.IsAttackable)
             return $"{npc.Name}  [Lv {npc.Def.Level}]  {Math.Max(0, npc.CurrentHp)}/{npc.MaxHp}";
         string role = npc.Def.Kind switch

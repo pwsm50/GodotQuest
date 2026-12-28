@@ -25,7 +25,7 @@ What EverQuest had, what this game has, and what is left to build. Written 2026-
 | Quests and factions | 5,548 quest scripts and 508 factions through Planes of Power | Nobody has played the scripted battles |
 | Tradeskills | Crafting window, stations, kits, foraging and fishing | Not played on screen |
 | World feel | Day and night, weather, zone moods, water, lava, fire, zone music | No ambience; torches do not light the dark |
-| Other people | Shared creatures, doors, quests, loot, groups, one raid, trading, resurrection | Other players' gear and pets do not show; not tried on two computers |
+| Other people | Shared creatures, doors, quests, loot, groups, one raid, guilds, duels, trading, resurrection, gear and pets of others | Not tried on two computers |
 
 ## Not gaps: Paul's choices
 
@@ -131,7 +131,6 @@ Done: the headless server, accounts, the server list, shared creatures, doors, c
 | --- | --- | --- | --- |
 | **A first evening on two computers.** The setup file and the hosting script were tried on one PC. Joining from another computer, the router, the firewall rule and starting with Windows were not. | in progress | S | Paul's laptop |
 | **How others look.** Armor beyond the basic look and held weapons do not show. | partial | M | None |
-| **Other players' pets.** Only their owner sees them fight. | missing | M | Pet body |
 | **Test players on a server.** They only work in the private world. | missing | L | None |
 | **More than one raid at a time.** | missing | S | None |
 | **Friends, ignore, away, looking for group and zone chat.** | missing | S | None |

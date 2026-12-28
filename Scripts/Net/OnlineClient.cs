@@ -109,6 +109,7 @@ internal sealed partial class OnlineClient : Node
     internal event Action<string>? Ending;
     internal event Action<ushort, PlayerLook, PlayerMove>? Appeared;
     internal event Action<ushort>? Gone;
+    internal event Action<ushort, PetLook>? PetSeen;
     internal event Action<ushort, PlayerMove>? Moved;
     internal event Action<ushort, byte>? Gestured;
     internal event Action<UI.ChatKind, string, string>? Heard;
@@ -300,6 +301,7 @@ internal sealed partial class OnlineClient : Node
                 Ending?.Invoke(_trouble);
                 break;
             case Msg.Appeared: Appeared?.Invoke(r.ReadUInt16(), PlayerLook.Read(r), PlayerMove.Read(r)); break;
+            case Msg.Pet: PetSeen?.Invoke(r.ReadUInt16(), PetLook.Read(r)); break;
             case Msg.Gone: Gone?.Invoke(r.ReadUInt16()); break;
             case Msg.Moves:
                 for (int n = r.ReadByte(); n > 0; n--) Moved?.Invoke(r.ReadUInt16(), PlayerMove.Read(r));
