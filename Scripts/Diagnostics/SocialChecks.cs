@@ -1,6 +1,7 @@
 using CampCheck.Game;
 using CampCheck.Game.Characters;
 using CampCheck.Game.Items;
+using CampCheck.Game.Social;
 using CampCheck.Net;
 using CampCheck.UI;
 using CampCheck.World;
@@ -48,6 +49,8 @@ internal static class SocialChecks
         game.ChatInput("/friend Bertha");
         game.ChatInput("/ignore Grump");
 
+        await PersonaAlone(game, world, Check, Wait);
+
         // A test player in the private world.
         game.ChatInput("/bot 1 basic 6 warrior");
         await Wait(.3);
@@ -69,7 +72,113 @@ internal static class SocialChecks
         await Until(() => !game.TestPlayers.Any(), 3);
     }
 
-    internal static async Task Online(CampCheckApp app, OnlineClient friend, Action<Vector3> walk, Action<bool, string> Check, Func<Func<bool>, string, double, Task> Until, Func<double, Task> Wait, Func<string, double, Task> Picture)
+    private static async Task PersonaAlone(GameplaySession game, WorldSession world, Action<bool, string> Check, Func<double, Task> Wait)
+    {
+        var me = game.Character;
+        bool Said(string text) => game.Chat.Texts.Any(t => t.Contains(text));
+        int level = me.Level;
+        me.SetLevel(19);
+        game.ChatInput("/surname swift");
+        Check(me.Persona.Surname == "" && Said("at level 20"), "a last name waits for level 20");
+        me.SetLevel(20);
+        game.ChatInput("/surname x7");
+        game.ChatInput("/surname swiftblade");
+        game.ChatInput("/surname Other");
+        Check(me.Persona.Surname == "Swiftblade" && Said("only once"), "and is chosen once");
+        double played = me.Persona.Played;
+        await Wait(.6);
+        game.ChatInput("/played");
+        Check(me.Persona.Played - played is > .3 and < 3 && Said("Time played") && Persona.Span(93_900) == "1 day, 2 hours and 5 minutes" && Persona.Span(30) == "less than a minute", "/played counts the time");
+        game.ChatInput("/afk Back soon");
+        game.ChatInput("/lfg");
+        game.ChatInput("/anon");
+        game.ChatInput("/roleplay");
+        game.ChatInput("/who");
+        game.ChatInput("/yell");
+        Check(me.Persona.Marks == (PlayerMarks.Away | PlayerMarks.Seeking | PlayerMarks.Roleplaying) && me.Persona.AwayText == "Back soon" && Said("Swiftblade") && Said("You yell for help"), "/afk, /lfg, /roleplay, /who and /yell work alone");
+        var save = new CharacterSave();
+        save.Capture(world);
+        save = CharacterSave.Parse(System.Text.Json.JsonSerializer.Serialize(save), save.Id);
+        foreach (string _ in save.RestoreParts(world, travel: true)) if (_ == "quests") break;
+        bool kept = me.Persona.Has(PlayerMarks.Away) && me.Persona is { AwayText: "Back soon", Surname: "Swiftblade" };
+        foreach (string _ in save.RestoreParts(world)) if (_ == "quests") break;
+        Check(kept && me.Persona is { Surname: "Swiftblade", Marks: PlayerMarks.Roleplaying, Session: 0 } && me.Persona.Played >= played, "all of it lasts through a zone line, and AFK and LFG end with the visit");
+        me.Persona = new();
+        me.SetLevel(level);
+    }
+
+    private static async Task PersonaOnline(GameplaySession game, OnlineClient friend, PlayerLook look, List<string> heard, Action<bool, string> Check, Func<Func<bool>, string, double, Task> Until, Func<double, Task> Wait, Func<string, double, Task> Picture)
+    {
+        var me = game.Character;
+        bool Said(string text) => game.Chat.Texts.Any(t => t.Contains(text));
+        PlayerLook? seen = null;
+        IReadOnlyList<(PlayerLook Look, string Zone)> list = [];
+        friend.Appeared += (_, l, _) => seen = l;
+        friend.Listed += all => list = all;
+        me.SetLevel(20);
+        game.ChatInput("/surname Swiftblade");
+        game.ChatInput("/afk Back soon");
+        game.ChatInput("/lfg");
+        await Until(() => seen is { Surname: "Swiftblade", Marks: PlayerMarks.Away | PlayerMarks.Seeking }, "the name and marks at the friend's", 5);
+        heard.Clear();
+        friend.Say(ChatKind.Tell, "Firsty", "are you there");
+        friend.Say(ChatKind.Tell, "Firsty", "hello");
+        await Until(() => heard.Any(h => h.Contains("AFK Message: Back soon")), "the answer of somebody away", 5);
+        await Wait(.6);
+        Check(heard.Count(h => h.Contains("AFK Message")) == 1, "a tell to somebody who is AFK is answered once");
+        friend.Say(ChatKind.Tell, "Firsty", "AFK Message: me too");
+        await Until(() => Said("me too"), "the friend's own answer", 5);
+        await Wait(.4);
+        Check(heard.Count(h => h.Contains("AFK Message")) == 1, "and two who are away do not answer each other forever");
+        game.ChatInput("/afk");
+
+        friend.Look(look with { Surname = "Moonsong", Marks = PlayerMarks.Seeking });
+        var other = game.OtherPlayers.Single();
+        await Until(() => other.Surname == "Moonsong", "the friend's name", 5);
+        Check(other.Marks == PlayerMarks.Seeking && game.OtherPlayers.Single() == other, "a last name and LFG show on the friend's name, and the body stays");
+        await Picture("3v-names", .3);
+        game.ChatInput("/who lfg");
+        await Until(() => Said("Second Moonsong"), "/who lfg", 5);
+        friend.Look(look with { Surname = "No good 7" });
+        await Until(() => other.Surname == "", "the refusal of a wrong name", 5);
+        Check(true, "the server lets no wrong last name through");
+
+        friend.Who();
+        await Until(() => list.Count == 2, "/who of the friend", 5);
+        Check(list.Any(p => p.Look is { Name: "Firsty", Level: 20 } && p.Zone != ""), "/who shows level and zone");
+        async Task<(PlayerLook Look, string Zone)> Asked()
+        {
+            await Wait(.4);
+            list = [];
+            friend.Who();
+            await Until(() => list.Count == 2, "/who of the friend", 5);
+            return list.Single(p => p.Look.Name == "Firsty");
+        }
+        game.ChatInput("/anon");
+        var hidden = await Asked();
+        Check(hidden is { Zone: "", Look: { Level: 0, Class: 0, Race: 0, Guild: "", Gear: "" } } && hidden.Look.Marks.HasFlag(PlayerMarks.Anonymous), "/anon keeps level, class and zone from /who");
+        friend.Look(look with { Marks = PlayerMarks.Anonymous });
+        await Wait(.4);
+        game.ChatInput("/who 1 60");
+        game.ChatInput("/who second");
+        await Until(() => Said("Second · anonymous"), "an anonymous friend in /who", 5);
+        Check(Said("Nobody like that is online"), "and a search by level does not find them");
+        game.ChatInput("/anon");
+
+        heard.Clear();
+        game.ChatInput("/general to all of you");
+        game.ChatInput("/yell");
+        await Until(() => heard.Any(h => h.StartsWith("Yell Firsty")), "the call for help", 5);
+        Check(heard.Any(h => h == "General Firsty: to all of you"), "/general reaches the zone");
+        friend.Say(ChatKind.Yell, "", "help");
+        friend.Say(ChatKind.General, "", "hear me");
+        await Until(() => Said("Second yells for help") && Said("Second tells the zone"), "the friend's call", 5);
+        Check(true, "/yell reaches those nearby");
+        friend.Look(look);
+        me.Persona = new();
+    }
+
+    internal static async Task Online(CampCheckApp app, OnlineClient friend, PlayerLook look, Action<Vector3> walk, Action<bool, string> Check, Func<Func<bool>, string, double, Task> Until, Func<double, Task> Wait, Func<string, double, Task> Picture)
     {
         var game = app.World!.Gameplay!;
         var player = app.World.Player!;
@@ -94,6 +203,9 @@ internal static class SocialChecks
         game.ChatInput("/wave");
         await Until(() => heard.Any(h => h.Contains("waves at Second")), "the wave at the friend's", 5);
         Check(Said("You wave at Second"), "both read the wave");
+
+        await PersonaOnline(game, friend, look, heard, Check, Until, Wait, Picture);
+        game.SelectTarget(other);
 
         // A turn while running. The friend sees which way round it goes.
         int setting = player.TurnRadius;

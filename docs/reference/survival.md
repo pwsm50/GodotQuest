@@ -20,7 +20,7 @@ All of it belongs to the character, so each player's own game works it out, onli
 
 - The limit is the strength in pounds. Ten coins weigh a pound, of any metal. Coins are kept as one sum here, so they are counted in as few pieces as possible.
 - Item weights and weight-reducing bags come from the item data (`weight` in tenths of a pound, `lighter` in percent). Bags with 100% make their contents weightless.
-- Over the limit, speed and agility drop by the percentage over it 🔸, speed to 20% at worst. EverQuest stops a character altogether. Here nobody can drop things on the ground, so it does not.
+- Over the limit, speed and agility drop by the percentage over it 🔸, speed to 20% at worst. EverQuest stops a character altogether. Here it does not.
 - Monks gain `level + 5` armor class. It fades over the 15 pounds above 14 (levels 1 to 14), 15 (to 29), 16 (to 44), 17 (to 50), 18 (to 54), 20 (to 59) and 24 (from 60), and turns into a loss under a heavy load. From EQEmu.
 - Things in the bank, in a trade and on a corpse weigh nothing. Test players are never weighed.
 

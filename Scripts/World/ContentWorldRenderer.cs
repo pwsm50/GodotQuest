@@ -1,3 +1,4 @@
+using CampCheck.Game.Social;
 using CampCheck.Game.Content;
 using CampCheck.Game.Items;
 using CampCheck.Player;
@@ -149,10 +150,11 @@ public partial class ContentWorldRenderer : Node3D
 
     public override void _ExitTree() => _models.Free();
 
-    private static Color LabelColor(NpcKind kind, bool attackable)
+    private static Color LabelColor(SpawnedNpc npc)
     {
-        if (attackable) return new Color(1.0f, 0.42f, 0.34f);
-        return kind switch
+        if (npc.Def.IsAttackable && !npc.Def.IsPeacefulGuard || npc.IsRed) return new Color(1.0f, 0.42f, 0.34f);
+        if ((npc.Marks & (PlayerMarks.Anonymous | PlayerMarks.Roleplaying)) != 0) return new Color(0.78f, 0.55f, 1.0f);
+        return npc.Def.Kind switch
         {
             NpcKind.GuildMaster => new Color(1.0f, 0.84f, 0.36f),
             NpcKind.Merchant => new Color(0.45f, 0.86f, 1.0f),
@@ -173,7 +175,8 @@ public partial class ContentWorldRenderer : Node3D
 
     private static string BuildLabelText(SpawnedNpc npc)
     {
-        if (npc.IsPlayer) return npc.Name + (npc.Trades ? "  (Trader)" : "") + (npc.Title == "" ? "" : $"\n<{npc.Title}>");
+        if (npc.IsPlayer) return (npc.Marks.HasFlag(PlayerMarks.Away) ? "AFK " : "") + npc.Name + (npc.Surname == "" ? "" : " " + npc.Surname) + (npc.Marks.HasFlag(PlayerMarks.Seeking) ? "  LFG" : "")
+            + (npc.Trades ? "  (Trader)" : "") + (npc.Title == "" ? "" : $"\n<{npc.Title}>");
         if (npc.Def.IsAttackable)
             return $"{(npc.LootSeed == SpawnedNpc.NoLoot ? "Shadow of " : "")}{npc.Name}  [Lv {npc.Def.Level}]  {Math.Max(0, npc.CurrentHp)}/{npc.MaxHp}";
         string role = npc.Def.Kind switch
@@ -229,7 +232,7 @@ public partial class ContentWorldRenderer : Node3D
     {
         if (!_actors.TryGetValue(npc.Id, out var actor)) return;
         Write(actor.Label, npc);
-        actor.Label.Modulate = LabelColor(npc.Def.Kind, npc.Def.IsAttackable && !npc.Def.IsPeacefulGuard || npc.IsRed);
+        actor.Label.Modulate = LabelColor(npc);
     }
 
     internal void RemoveActor(string npcId)
@@ -310,7 +313,7 @@ public partial class ContentWorldRenderer : Node3D
             FontSize = LabelFont,
             PixelSize = 0.0026f,
             OutlineSize = 10,
-            Modulate = LabelColor(npc.Def.Kind, npc.Def.IsAttackable && !npc.Def.IsPeacefulGuard || npc.IsRed),
+            Modulate = LabelColor(npc),
             Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
             Position = new Vector3(0f, height + 0.28f, 0f),
             NoDepthTest = false,

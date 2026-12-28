@@ -1632,7 +1632,9 @@ public sealed partial class CombatEngine
         {
             string name = cls.ToString();
             IReadOnlyList<AbilityDef> auto = AbilityDatabase.GetAutoLearned(name, ClassicLeveling.AutoGrantMaxLevel);
-            Check(auto.Count >= 4, $"{name} has fewer than 4 auto-granted abilities up to level 20 ({auto.Count})");
+            // Warriors have Taunt, Kick and Bash.
+            int least = cls == ClassId.Warrior ? 3 : 4;
+            Check(auto.Count >= least, $"{name} has fewer than {least} auto-granted abilities up to level 20 ({auto.Count})");
             Check(auto.All(a => a.Level <= 20), $"{name} auto list contains an ability above level 20");
         }
         foreach (string cls in new[] { "CLERIC", "PALADIN", "RANGER", "SHADOWKNIGHT", "DRUID", "BARD", "SHAMAN", "NECROMANCER", "WIZARD", "MAGICIAN", "ENCHANTER" })

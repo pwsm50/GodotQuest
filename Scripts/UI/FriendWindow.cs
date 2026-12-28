@@ -106,6 +106,7 @@ internal sealed partial class FriendWindow : CanvasLayer
     {
         if (_showsIgnored) return "";
         if (!_online.TryGetValue(name, out var at)) return _connected ? "Offline" : "";
-        return $"{at.Look.Level} {ClassicCharacterData.GetClass((ClassId)at.Look.Class).Name} in {ZoneNames.Of(at.Zone)}";
+        if (at.Look.Level == 0) return "Online";
+        return $"{at.Look.Level} {ClassicCharacterData.GetClass((ClassId)at.Look.Class).Name} in {ZoneNames.Of(at.Zone)}{(at.Look.Marks.HasFlag(PlayerMarks.Away) ? " · AFK" : "")}{(at.Look.Marks.HasFlag(PlayerMarks.Seeking) ? " · LFG" : "")}";
     }
 }

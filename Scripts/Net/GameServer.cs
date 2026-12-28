@@ -253,7 +253,7 @@ internal sealed partial class GameServer : Node
                 {
                     var all = _guests.Values.Where(g => g.Playing).ToList();
                     w.Write((byte)Math.Min(255, all.Count));
-                    foreach (var g in all.Take(255)) { g.Look!.Plain.Write(w); w.Write(g.Zone); }
+                    foreach (var g in all.Take(255)) { g.Look!.Listed.Write(w); w.Write(g.Look.Hides ? "" : g.Zone); }
                 });
                 break;
             case >= Msg.Hit and <= Msg.TakeDropped or >= Msg.ShopOpen and <= Msg.ShopGive or Msg.PetGift:
@@ -550,8 +550,8 @@ internal sealed partial class GameServer : Node
                 speaker = pet.Name;
                 hear = Near(from).Where(g => g.Move is { } m && new Vector3(m.X, m.Y, m.Z).DistanceTo(pet.At) <= SayMeters);
                 break;
-            case UI.ChatKind.Say or UI.ChatKind.Emote: hear = Near(from).Where(g => Apart(g, from) <= SayMeters); break;
-            case UI.ChatKind.Shout or UI.ChatKind.Ooc or UI.ChatKind.Auction: hear = Near(from); break;
+            case UI.ChatKind.Say or UI.ChatKind.Emote or UI.ChatKind.Yell: hear = Near(from).Where(g => Apart(g, from) <= SayMeters); break;
+            case UI.ChatKind.Shout or UI.ChatKind.Ooc or UI.ChatKind.Auction or UI.ChatKind.General: hear = Near(from); break;
             case UI.ChatKind.Tell:
                 var target = _guests.Values.FirstOrDefault(g => g.Playing && g.Look!.Name.Equals(to, StringComparison.OrdinalIgnoreCase));
                 if (target == null) { Tell([from], $"{to} is not online."); return; }
