@@ -8,6 +8,12 @@
 - Bard creatures stay without songs, as in EverQuest.
 - Server and players have to update together.
 - See [mob classes](docs/reference/mob-classes.md#how-they-fight).
+## Unreleased — Mounts
+
+- Bridles from the stable hands in the Bazaar call a horse, in four colors and five speeds. Paladins and shadow knights can call their own.
+- A mount runs at its own speed, outdoors only. A rider who stands still rests as if sitting. Click the effect to get off.
+- Other players see you ride. Server and players have to update together.
+- See [mounts](docs/reference/mounts.md).
 
 ## Unreleased — Quicker landing from a fall
 

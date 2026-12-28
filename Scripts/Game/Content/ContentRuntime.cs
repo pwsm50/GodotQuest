@@ -40,6 +40,8 @@ public sealed class SpawnedNpc
     internal bool IsPlayer { get; init; }
     /// <summary>What such a player wears.</summary>
     internal Player.WornGear? Gear { get; set; }
+    /// <summary>What a player rides, or null.</summary>
+    internal Characters.MountDef? Mount { get; set; }
     /// <summary>What stands below the name: their guild, or whose pet it is.</summary>
     internal string Title { get; set; } = "";
     /// <summary>What someone does who stands still, such as sitting. Null for just standing.</summary>
