@@ -469,11 +469,11 @@ internal static class ClassSkillChecks
                 await Wait(5);
                 Check(Math.Abs(trap.Body.GlobalPosition.Y - hung) < .1f, "and goes up again");
             }
-            for (int i = 0; i < 12; i++) { Meet(trap); game.TickForTest(1f, 1); }
+            for (int i = 0; i < 12; i++) { Meet(trap); game.TickForTest(1f, 4); }
             Meet(trap);
             Check(game.Combat.TryUseAbility("rogue_disarm_traps"), "a thief disarms it");
             hurt = false;
-            for (int i = 0; i < 4; i++) { Meet(trap); game.TickForTest(1f, 1); }
+            for (int i = 0; i < 4; i++) { Meet(trap); game.TickForTest(1f, 4); }
             // The skill picks the nearest trap, and others may hang beside it.
             if (traps.Count(t => ZoneDoors.Distance(t, player.GlobalPosition) < 6f) == 1) Check(!hurt, "and it is harmless");
         }
