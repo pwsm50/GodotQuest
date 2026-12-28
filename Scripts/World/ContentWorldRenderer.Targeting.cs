@@ -120,9 +120,10 @@ public partial class ContentWorldRenderer
         ProcessPriority = 100;
     }
 
-    /// <summary>Draws an invisible outline around a model for a few frames, so that the first target does not hold the game up.</summary>
-    internal static async Task WarmOutline(Node3D world, Node3D model, int frames)
+    /// <summary>Draws an invisible outline around a model and an invisible ring at its feet for a few frames, so that the first target does not hold the game up.</summary>
+    internal static async Task WarmOutline(Node3D world, Node3D model, int frames, ZoneWalls? walls = null)
     {
+        var rings = TargetRing.Warm(world, model.GlobalPosition, walls);
         var (mask, eye, quad, edge) = BuildMask(world);
         var parts = NearMobTemplate.FindAll<MeshInstance3D>(model).Select(part => (Part: part, part.Layers)).ToList();
         foreach (var (part, layers) in parts) part.Layers = layers | SelectionLayer;
@@ -140,6 +141,7 @@ public partial class ContentWorldRenderer
         foreach (var (part, layers) in parts) if (IsInstanceValid(part)) part.Layers = layers;
         mask.QueueFree();
         quad.QueueFree();
+        foreach (var ring in rings) ring.QueueFree();
     }
 
     private static (SubViewport, Camera3D, MeshInstance3D, ShaderMaterial) BuildMask(Node parent)

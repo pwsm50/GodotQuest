@@ -79,6 +79,8 @@ internal sealed partial class TargetRing : MeshInstance3D
     internal double SlowestMs { get; private set; }
     internal double TotalMs { get; private set; }
     internal int MostTriangles { get; private set; }
+    /// <summary>Set by the checks: how long each step of an update took, and how often the runtime cleaned up its memory meanwhile.</summary>
+    internal List<(double Search, double Prepare, double Upload, int Cleanups)>? Times { get; set; }
     internal IReadOnlyList<Vector3> Corners => _corners;
 
     internal TargetRing()
@@ -88,6 +90,21 @@ internal sealed partial class TargetRing : MeshInstance3D
         CastShadow = ShadowCastingSetting.Off;
         TopLevel = true;
         Visible = false;
+    }
+
+    /// <summary>Two rings that nobody can see, one on the ground and one level, so that the graphics driver and the code are ready before the first target.</summary>
+    internal static TargetRing[] Warm(Node3D world, Vector3 feet, ZoneWalls? walls)
+    {
+        TargetRing[] rings = [new() { Surfaces = () => walls }, new()];
+        foreach (var ring in rings)
+        {
+            world.AddChild(ring);
+            ring.Visible = true;
+            // A line of less than no width.
+            ring.Style(.5f, Colors.White, -1f, 0f);
+            ring.Follow(feet);
+        }
+        return rings;
     }
 
     internal void Style(float radius, Color tint, float thickness, float glow)
@@ -150,11 +167,13 @@ internal sealed partial class TargetRing : MeshInstance3D
         // The glow ends well within half a meter of the line.
         float reach = _radius + .5f;
         if (from == _from && reach == _reach && feet.DistanceSquaredTo(_middle) < Spare * Spare) return;
-        ulong start = Time.GetTicksUsec();
+        ulong start = Time.GetTicksUsec(), found, prepared;
+        int cleanups = GC.CollectionCount(0);
         (_from, _reach, _middle) = (from, reach, feet);
         _corners.Clear();
         float half = reach + Spare;
         from?.Near(new Aabb(feet - new Vector3(half, half + Below, half), new Vector3(half * 2f, half * 2f + Below, half * 2f)), _corners);
+        found = prepared = Time.GetTicksUsec();
         _ground.ClearSurfaces();
         if (_corners.Count > 0)
         {
@@ -166,10 +185,13 @@ internal sealed partial class TargetRing : MeshInstance3D
             arrays.Resize((int)Godot.Mesh.ArrayType.Max);
             arrays[(int)Godot.Mesh.ArrayType.Vertex] = points;
             arrays[(int)Godot.Mesh.ArrayType.Normal] = normals;
+            prepared = Time.GetTicksUsec();
             _ground.AddSurfaceFromArrays(Godot.Mesh.PrimitiveType.Triangles, arrays);
         }
         Gathered++;
-        double ms = (Time.GetTicksUsec() - start) / 1000.0;
+        ulong end = Time.GetTicksUsec();
+        double ms = (end - start) / 1000.0;
+        Times?.Add(((found - start) / 1000.0, (prepared - found) / 1000.0, (end - prepared) / 1000.0, GC.CollectionCount(0) - cleanups));
         (SlowestMs, TotalMs, MostTriangles) = (Math.Max(SlowestMs, ms), TotalMs + ms, Math.Max(MostTriangles, _corners.Count / 3));
     }
 }

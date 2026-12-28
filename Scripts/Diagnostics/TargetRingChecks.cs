@@ -80,6 +80,7 @@ internal static class TargetRingChecks
         }
         check(looked > 0 && level + off <= looked / 20, $"the zone's own ground: {looked} places, level at {level}, below the solid ground at {off}, on visible ground above it at {sunk}");
         GD.Print($"RING ground collected {ring.Gathered - before} times, {(ring.TotalMs - spent) / Math.Max(1, ring.Gathered - before):0.00} ms each, at most {ring.SlowestMs:0.00} ms, up to {ring.MostTriangles} triangles");
+        await Pace(game, ring, npcs);
         if (capture == null) { game.Actors.SetTarget(null); return; }
         var eye = new Camera3D { Fov = 50 };
         world.WorldRoot.AddChild(eye);
@@ -107,6 +108,32 @@ internal static class TargetRingChecks
         (body.WorldX, body.WorldY, body.WorldZ) = (home.X, home.Y, home.Z);
         eye.QueueFree();
         game.Actors.SetTarget(null);
+    }
+
+    /// <summary>What an update costs in play: one a frame at most, each at another creature.</summary>
+    private static async Task Pace(GameplaySession game, TargetRing ring, SpawnedNpc[] npcs)
+    {
+        void Say(string when)
+        {
+            var times = ring.Times!;
+            if (times.Count == 0) return;
+            double All((double Search, double Prepare, double Upload, int Cleanups) t) => t.Search + t.Prepare + t.Upload;
+            var sorted = times.OrderBy(All).ToArray();
+            GD.Print($"RING cost {when}: {times.Count} updates, middle {All(sorted[sorted.Length / 2]):0.000} ms, 99 of 100 below {All(sorted[sorted.Length * 99 / 100]):0.000} ms, {sorted.Count(t => All(t) > 1)} over 1 ms, {times.Sum(t => t.Cleanups)} memory cleanups");
+            foreach (var t in sorted.Reverse().Take(5)) GD.Print($"RING slow {when}: search {t.Search:0.000}, prepare {t.Prepare:0.000}, upload {t.Upload:0.000} ms, {t.Cleanups} cleanups, number {times.IndexOf(t)}");
+        }
+        for (int round = 0; round < 2; round++)
+        {
+            ring.Times = [];
+            for (int i = 0; i < 300; i++)
+            {
+                var npc = npcs[i * 7 % npcs.Length];
+                ring.Follow(new Vector3(npc.WorldX + i % 5 * 2f, npc.WorldY, npc.WorldZ));
+                if (round == 1) await game.ToSignal(game.GetTree(), SceneTree.SignalName.ProcessFrame);
+            }
+            Say(round == 0 ? "at once" : "one a frame");
+        }
+        ring.Times = null;
     }
 
     internal static async Task<bool> Run(GameplaySession game, WorldSession world, Func<string, double, Task>? capture)
