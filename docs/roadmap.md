@@ -57,7 +57,6 @@ Do not "fix" these.
 | Gap | State | Size | From | Depends on |
 | --- | --- | --- | --- | --- |
 | **Alternate abilities without effect.** Living Shield, Permanent Illusion, Elemental Pact, Scribble Notes, Soul Abrasion, Unfailing Divinity and Dragon Punch can be bought and do nothing, see [alternate advancement](reference/alternate-advancement.md). The warriors' `/shield` is missing too. | partial | S | Luclin on | None |
-| **Lowest level for strong buffs.** Spells above level 50 land on anyone. EverQuest needed level 40 to 45, depending on the spell. | missing | S | Kunark | None |
 | **Resisted calming spells** always anger the creature. EverQuest first checked charisma, which also helped charm and memory blur. | partial | S | Classic | None |
 | **Damage over time** is not cut to two thirds on a moving creature. | missing | S | Classic | None |
 | **Bind Affinity works anywhere.** Casters could bind themselves almost everywhere, others only in cities, and nobody in the upper planes. | partial | S | Classic | None |

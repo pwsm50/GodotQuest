@@ -424,7 +424,7 @@ public partial class GameplaySession
         if(!band.Fighting) return false;
         // A slow heal for whoever takes the blows.
         var slow=b.Abilities.LastOrDefault(a=>a.IsSpell && a.TargetType==AbilityTarget.SingleAlly && a.HpPerTick>0 && a.Spell?.IsLifetap!=true && Affords(b,a,.4f));
-        var tank=slow==null ? null : Allies(band).FirstOrDefault(e=>band.Foes.Any(m=>(m.Holder??Combat)==e) && e.Player.Hp<e.Player.MaxHp*.95f && !Buffed(b,e.Player,slow) && Between(e,b.Engine)<CombatEngine.ReachOf(slow));
+        var tank=slow==null ? null : Allies(band).FirstOrDefault(e=>band.Foes.Any(m=>(m.Holder??Combat)==e) && e.Player.Hp<e.Player.MaxHp*.95f && !Buffed(b,e.Player,slow) && !CombatEngine.Overpowers(slow,e.Player.Level) && Between(e,b.Engine)<CombatEngine.ReachOf(slow));
         return tank!=null && b.Engine.TryCast(slow!.Id,tank);
     }
 
@@ -594,7 +594,7 @@ public partial class GameplaySession
         foreach(var buff in buffs)
         {
             if(buff.TargetType==AbilityTarget.Self) { if(Wants(b.State,buff) && !Buffed(b,b.State,buff) && HasPlace(b.State,buff)) return Use(b,buff); continue; }
-            if(allies.FirstOrDefault(e=>Between(e,b.Engine)<CombatEngine.ReachOf(buff) && Wants(e.Player,buff) && !Buffed(b,e.Player,buff) && HasPlace(e.Player,buff) &&
+            if(allies.FirstOrDefault(e=>Between(e,b.Engine)<CombatEngine.ReachOf(buff) && Wants(e.Player,buff) && !Buffed(b,e.Player,buff) && HasPlace(e.Player,buff) && !CombatEngine.Overpowers(buff,e.Player.Level) &&
                 (buff.TargetType!=AbilityTarget.Group || e==b.Engine || group!=null && group.Members.Contains(e.Player)) &&
                 !band.Members.Any(o=>o!=b && o.Engine.CastAlly==e && o.Engine.ActiveCast?.Name==buff.Name)) is {} ally) return b.Engine.TryCast(buff.Id,ally);
         }

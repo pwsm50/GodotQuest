@@ -16,6 +16,8 @@ internal static class ClassSpells
     {
         /// <summary>The expansion with which the class got the spell.</summary>
         internal int Era(string className) => Eras.GetValueOrDefault(className);
+        /// <summary>The lowest level at which any class learns it.</summary>
+        internal int Level { get; } = Classes.Values.DefaultIfEmpty().Min();
     }
 
     /// <summary>What these were called before. Characters, hotbars and chosen icons still use it.</summary>
