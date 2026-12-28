@@ -9,7 +9,6 @@ namespace CampCheck.UI;
 public partial class ActionBarUI : CanvasLayer
 {
     public const int SlotsPerPage=12;
-    private static readonly Key[] Keys=[Key.Key1,Key.Key2,Key.Key3,Key.Key4,Key.Key5,Key.Key6,Key.Key7,Key.Key8,Key.Key9,Key.Key0,Key.Minus,Key.Equal];
     private const int Cell=65, Wing=25;
     private readonly CharacterState _character;
     private readonly CombatEngine _engine;
@@ -394,7 +393,7 @@ public partial class ActionBarUI : CanvasLayer
         }
         if(string.IsNullOrEmpty(id)||AbilityDatabase.Get(id) is not {} a)return;
         var (symbol,tone)=SpellBookUI.Symbol(a);
-        string key=b==_active?"   ·   "+("1234567890-="[index]):"";
+        string key=b==_active?"   ·   "+KeyBindings.Name(GameAction.Slot1+index):"";
         var t=_tip=Tip(_top,640,symbol,tone,a.Name,$"{a.Kind}   ·   Level {a.Level}{key}");
         var body=Txt(t,BuildTooltip(a).Split('\n',2).Last(),34,160,570,80,24,White,wrap:true);
         t.Size=new(640,202+Math.Max(80,body.GetMinimumSize().Y));
@@ -431,17 +430,15 @@ public partial class ActionBarUI : CanvasLayer
     }
     public override void _UnhandledInput(InputEvent e)
     {
-        if(e is not InputEventKey {Pressed:true,Echo:false} k)return;
-        var code=k.PhysicalKeycode==Key.None?k.Keycode:k.PhysicalKeycode;
-        if(_dismiss.Visible && code==Key.Escape){CloseMenu();GetViewport().SetInputAsHandled();return;}
-        if(!HotkeysEnabled || !Visible || k.CtrlPressed || k.AltPressed || k.MetaPressed || _active==null)return;
-        if(code is Key.Pageup or Key.Pagedown)
+        if(_dismiss.Visible && e is InputEventKey {Pressed:true,Echo:false} k && (k.PhysicalKeycode==Key.Escape || k.Keycode==Key.Escape)){CloseMenu();GetViewport().SetInputAsHandled();return;}
+        if(!HotkeysEnabled || !Visible || _active==null || e is InputEventWithModifiers {MetaPressed:true} || KeyBindings.Pressed(e) is not {} action)return;
+        if(action is GameAction.PreviousHotbar or GameAction.NextHotbar)
         {
-            int index=(_bars.IndexOf(_active)+(code==Key.Pageup?-1:1)+_bars.Count)%_bars.Count;
+            int index=(_bars.IndexOf(_active)+(action==GameAction.PreviousHotbar?-1:1)+_bars.Count)%_bars.Count;
             _active=_bars[index];
             foreach(var b in _bars)b.Frame.AddThemeStyleboxOverride("panel",Style("0e1018f4",b==_active?Gold:"735d37",18));
         }
-        else if(Array.IndexOf(Keys,code) is int i && i>=0)Activate(_active,i);
+        else if(action is >=GameAction.Slot1 and <=GameAction.Slot12)Activate(_active,action-GameAction.Slot1);
         else return;
         GetViewport().SetInputAsHandled();
     }

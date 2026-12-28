@@ -1,6 +1,6 @@
 # To-do list
 
-Known gaps to tackle later, for Paul, ChatGPT, Claude or anyone else picking up work. Written 2026-12-27; nothing here has been started. When an item is finished, remove it here and note it in [CHANGELOG.md](CHANGELOG.md).
+Known gaps to tackle later, for Paul, ChatGPT, Claude or anyone else picking up work. Written and last checked 2026-12-27. When an item is finished, remove it here and note it in [CHANGELOG.md](CHANGELOG.md).
 
 For the wide view of everything EverQuest had that this game does not, see the [roadmap](docs/roadmap.md).
 
@@ -9,7 +9,7 @@ For the wide view of everything EverQuest had that this game does not, see the [
 - Work directly on `main` until v1 is released. No branches or pull requests.
 - Commit and push when finished. Paul starts the game with `play.cmd`, which pulls `main` from GitHub first.
 - Several assistants may share the same local folder. Commit only your own files and leave other uncommitted work alone.
-- Match EverQuest as of March 2000, just before Kunark. Exception: classic items that had been removed by then (Manastone, Guise of the Deceiver, Rubicite and the like) keep dropping.
+- Everything up to and including Planes of Power is in scope. The host opens each [expansion](docs/reference/expansions.md), and new content asks `Expansions` whether it is open. Classic zones keep their creatures of March 2000, and removed classic items (Manastone, Guise of the Deceiver, Rubicite and the like) keep dropping.
 - Prefer sources from the period. Where only a later source exists, use it and mark the value as coming from a later source.
 - Some data files are generated. Change the generator, not its output. The reference docs below say which.
 
@@ -26,8 +26,9 @@ For the wide view of everything EverQuest had that this game does not, see the [
 
 Reported by earlier work. Paul has not ranked these.
 
-- **Quest leftovers.** Nobody joins a scripted duel, so larger battles may not play out in full, creatures of Kunark and later zones have no loot yet, and tradeskill combines, foraging and fishing are missing, so some quests cannot be finished. See [quests](docs/reference/quests.md#known-gaps).
-- **Class spell leftovers.** 16 spells such as Bind Sight, Summon Corpse and Shrink are left out, and the hand-written spells up to level 20 do not have EverQuest's numbers yet. See [class spells](docs/reference/class-spells.md).
+- **Quest leftovers.** Nobody joins a scripted duel, so larger battles may not play out in full. Crafting, foraging and fishing work now, so the list of blocked turn-ins needs a new count. See [quests](docs/reference/quests.md#known-gaps).
+- **Later zone leftovers.** About 95 raid bosses fight without their special parts, 15 boats are left out, and a few creatures have no body or place. See [later zones](docs/reference/later-zones.md#known-gaps).
+- **Class spell leftovers.** 16 early spells such as Bind Sight, Summon Corpse and Shrink and a number of later ones such as Call of the Hero are left out, and the hand-written spells up to level 20 do not have EverQuest's numbers yet. See [class spells](docs/reference/class-spells.md).
 - **An evil eye has no body.** One of the kinds in the Gorge of King Xorbb (type 16000) is drawn with the invisible man, so only its name shows. See [shadowmen](docs/reference/shadowmen.md#creatures-without-a-body).
 - **A few gear looks are missing.** 14 hand-written items have no match in EverQuest, and townspeople do not wear robes or hold weapons from the item data. See [equipment looks](docs/reference/equipment-looks.md#not-matched).
 - **Bows, throwing weapons and arrows cannot be fired.** They can be worn and their stats count, but the game has no ranged attack. Arrow damage is not in `Loot.items.json`, because the importer only keeps damage that comes with a delay. See [gear slots](docs/reference/loot-and-inventory.md#gear-slots).
@@ -37,12 +38,12 @@ Reported by earlier work. Paul has not ranked these.
 - **Door leftovers.** Traps such as spears and falling blocks do no harm, creatures do not ride lifts, and the speed of doors and lifts is an estimate. See [doors](docs/reference/doors.md#where-the-game-differs-or-guesses).
 - **Boats do not sail.** They lie at their piers and a click takes you to the next one. Real moving boats need passengers to stand on them and cross zones together. See [zone lines](docs/reference/zone-lines.md#where-the-game-differs).
 - **Eleven zone line volumes lead nowhere.** No source names their destination. See [the research](docs/research/zone-lines/README.md#volumes-without-a-known-destination).
-- **Group travel spells take only the caster.** See [zone lines](docs/reference/zone-lines.md#travel-spells).
+- **Group travel spells take no test players.** Real players in the group come along. See [zone lines](docs/reference/zone-lines.md#travel-spells).
 - **Falling does no damage.** This also makes the Plane of Sky's Gravity Flux, which throws the player upward, weaker than it should be. See [raid bosses](docs/reference/raid-bosses.md#not-in-the-game-yet).
 - **18 skills have no real icon.** Paul can choose them in the game: debug mode, then F8, then Pick icons. Picks are saved in `%APPDATA%\CampCheck\icon-choices.json` on Paul's computer. Someone then has to copy them into `Scripts/Game/Content/Icons.json`. See [icons](docs/reference/icons.md#picking-icons-by-hand) for the steps and a format limit.
 - **Fires do not light their surroundings.** Ask Paul first; Paul has not said whether they want this. See [fire](docs/reference/fire.md).
-- **Five checks fail:** three for terrain detail, one for icons and one for a swimming sound. Run `.\run.cmd selftest` to see the current failures. Fix the cause and do not remove the checks.
-- **Not yet looked at on screen:** the new zone populations, the raid fights, the mob abilities and the quests. They were only checked without a display, so play them and fix what looks wrong.
+- **Failing checks.** Run `.\run.cmd selftest` to see the current ones. The terrain check was replaced on 2026-12-27; whether the icon and swimming sound checks still fail was not looked at. Fix the cause and do not remove the checks.
+- **Not yet looked at on screen:** the zone populations, the raid fights, the mob abilities, the quests, crafting, and most of the later expansions. They were only checked without a display, so play them and fix what looks wrong.
 
 ## Where to read more
 
@@ -60,6 +61,9 @@ Reported by earlier work. Paul has not ranked these.
 - [Plane of Sky travel](docs/reference/plane-of-sky.md)
 - [Zone lines, boats and travel spells](docs/reference/zone-lines.md)
 - [Model sizes](docs/reference/model-sizes.md)
-- [Zone populations](docs/reference/zone-populations.md)
+- [Zone populations](docs/reference/zone-populations.md) and [later zones](docs/reference/later-zones.md)
+- [Expansions](docs/reference/expansions.md)
+- [Tradeskills](docs/reference/tradeskills.md), [foraging and fishing](docs/reference/gathering.md)
+- [Host a server](docs/hosting.md) and [online play](docs/reference/online.md)
 - [Icons](docs/reference/icons.md)
 - [Research and sources](docs/research/)

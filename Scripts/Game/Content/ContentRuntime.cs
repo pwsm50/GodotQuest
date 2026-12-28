@@ -38,6 +38,8 @@ public sealed class SpawnedNpc
     internal NpcDef? DraughtOf { get; set; }
     /// <summary>Another player or a test player, rather than one of the zone's people and creatures.</summary>
     internal bool IsPlayer { get; init; }
+    /// <summary>What such a player wears.</summary>
+    internal Player.WornGear? Gear { get; set; }
     /// <summary>What someone does who stands still, such as sitting. Null for just standing.</summary>
     internal World.AvatarAnimState? Pose { get; set; }
     /// <summary>Seconds until it looks around for enemies among the other creatures.</summary>

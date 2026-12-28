@@ -68,8 +68,8 @@ public sealed class NpcDef
     /// <summary>The researched spawn point behind this spawn, with its timers, weights and rules.</summary>
     internal SpawnPoint? Point { get; set; }
     internal CreatureType? Creature { get; private set; }
-    /// <summary>Armor that a person without research data wears: 0 cloth, 1 leather, 2 chain, 3 plate.</summary>
-    internal int Outfit { get; init; }
+    /// <summary>The face that a player has chosen.</summary>
+    internal int Face { get; init; }
     /// <summary>The body texture and head of a corpse, which has no research data of its own. Null to work them out.</summary>
     internal (int Skin, int Head)? Look { get; init; }
     /// <summary>Whether this creature attacks the current character on sight, once its faction has been weighed.</summary>

@@ -439,12 +439,9 @@ public partial class UiEditController : CanvasLayer
 
     public override void _UnhandledInput(InputEvent @event)
     {
-        if (@event is not InputEventKey key || !key.Pressed || key.Echo) return;
         if (IsTextInputFocused()) return;
-
-        bool isK = key.Keycode == Key.K || key.PhysicalKeycode == Key.K;
-        bool isEscape = key.Keycode == Key.Escape || key.PhysicalKeycode == Key.Escape;
-        if (isK)
+        bool isEscape = @event is InputEventKey { Pressed: true, Echo: false } key && (key.Keycode == Key.Escape || key.PhysicalKeycode == Key.Escape);
+        if (KeyBindings.Pressed(@event) == GameAction.EditInterface)
         {
             Toggle();
             GetViewport().SetInputAsHandled();
@@ -499,7 +496,7 @@ public partial class UiEditController : CanvasLayer
         // Top bar.
         var topRow = new HBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
         topRow.AddThemeConstantOverride("separation", 14);
-        var title = UiKit.Label("UI EDIT MODE  -  drag to move, drag corner to resize  -  5 unit grid  -  K to finish", 22, UiKit.Gold);
+        var title = UiKit.Label("UI EDIT MODE  -  drag to move, drag corner to resize  -  5 unit grid", 22, UiKit.Gold);
         title.VerticalAlignment = VerticalAlignment.Center;
         topRow.AddChild(title);
         _statusLabel = UiKit.Label("", 18, UiKit.Text);
@@ -510,7 +507,7 @@ public partial class UiEditController : CanvasLayer
         _resetButton = MakeButton("Reset Layout", 18);
         _resetButton.Pressed += ResetLayout;
         topRow.AddChild(_resetButton);
-        _doneButton = MakeButton("Done (K)", 18);
+        _doneButton = MakeButton("Done", 18);
         _doneButton.Pressed += ExitEditMode;
         topRow.AddChild(_doneButton);
 

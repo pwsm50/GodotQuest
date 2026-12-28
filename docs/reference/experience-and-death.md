@@ -54,7 +54,7 @@ Click your corpse from within 7 m to take everything back. `/corpse` drags a cor
 
 ## Known gaps
 
-- Summon Corpse and consent for other people's corpses are missing.
+- Summon Corpse is missing.
 - No resurrection sickness beyond the low health and mana.
 - Test players leave no corpse and get up again after the fight.
 

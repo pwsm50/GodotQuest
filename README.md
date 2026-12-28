@@ -213,7 +213,7 @@ Or from Windows with the helper script: `.\play.cmd asset-audit` (pulls main, th
 
 The audit counts races, mobs, zones, equipment and spell files, checks playable male/female race glTFs, armor/face textures and every glTF image/buffer URI, then writes `<cache>\asset-audit.txt`. Send that file back.
 
-Controls:
+Controls (Escape, Controls changes any key, see [keys and views](docs/reference/controls.md)):
 
 | Key | Action |
 | --- | --- |
@@ -224,7 +224,8 @@ Controls:
 | **Right-drag** | Turn the camera and snap the character forward to match the camera; cursor hides and returns to its start point on release |
 | **Left-drag** | Turn only the camera, not the character; cursor hides and returns to its start point on release |
 | **Space** / **Shift** | Jump / walk (the Fall animation shows only after a drop of about 2 m below the jump apex) |
-| **Wheel** | Zoom camera |
+| **Wheel** | Zoom camera, all the way in for first person |
+| **F9** | First-person view on or off |
 | **Tab** / **left click** | Smart target (front cone, nearest hostile first, falls back to nearby NPCs); click a model or click empty ground to clear |
 | **Q** or **F** | Start auto-attack on a nearby hostile target or stop it even without a target |
 | **H** | Talk to the targeted NPC (opens the dialog window; the window fits its content, with the responses under the NPC text; number keys 1–9 select) |
@@ -292,6 +293,8 @@ Use the defaults above for an official result; keep the 20 s sample. VSync-on ru
 ```
 
 It loads the last baked zone (or pass `--zone`, `--cache`, `--assets`) and checks: cache format and metadata, canonical zone scale, cell count, LOD nodes and triangle totals, stitched cell borders across LOD tiers, open-edge LOD outline retention, collision face count, map grid + uploaded map texture, texture decode count (0 fallbacks), mob count, far `MultiMesh` preallocation, near/far split, near `AnimationPlayer` playback, a deterministic 180-tick simulation comparison, live simulation ticking, HUD minimap/world-map toggle, the player controller (spawn settles on collision, WASD run, facing matches run direction, jump/land, 0.30 m step-up, fall rescue, Shift walk, camera follow and map marker), and a few pumped frames through `session.Process`. It then runs the character/item/combat/world-content self-checks and a full headless gameplay session with a Human Cleric draft: main menu draft, guild-hall spawn, 12 registered UI edit panels, Tab targeting + ring, H dialog + options-left, quest accept/kill/turn-in rewards, journal, character sheet, Escape options/debug level/gear, action bar, and a vendor scroll purchase.
+
+Checks make no sound: `--self-test`, `--visual-test` and every run with a `CAMP_CHECK_` variable are silent, because somebody may be using the computer. `CAMP_CHECK_SOUND=1` brings the sound back.
 
 It prints `SELF_TEST_OK checks=N` and exits `0`, or `SELF_TEST_FAILED` and exits `1`. It does **not** measure real FPS or load time.
 

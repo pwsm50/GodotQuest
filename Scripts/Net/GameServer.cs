@@ -228,7 +228,7 @@ internal sealed partial class GameServer : Node
                 {
                     var all = _guests.Values.Where(g => g.Playing).ToList();
                     w.Write((byte)Math.Min(255, all.Count));
-                    foreach (var g in all.Take(255)) { g.Look!.Write(w); w.Write(g.Zone); }
+                    foreach (var g in all.Take(255)) { g.Look!.Plain.Write(w); w.Write(g.Zone); }
                 });
                 break;
             case >= Msg.Hit and <= Msg.PickThing:

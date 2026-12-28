@@ -155,6 +155,7 @@ public abstract partial class CampCheckApp : Node3D
         if (!opts.SelfTest) Expansions.Set(Expansions.Private);
         GameIcons.UseAssets(EqAssetsIndex.ResolveAssetsRoot(opts.Assets)); // The loading screen shows art before the world sets this.
         WindowSetup.Apply(opts, benchmark);
+        if (benchmark || opts.SelfTest || opts.VisualTest || opts.SkipMenu || WindowSetup.IsCheck) WindowSetup.Silence();
         GD.Print($"EverQuest: mode={(benchmark ? "benchmark" : "game")}, mobs={opts.Mobs}, " +
                  $"near={opts.NearLimit}, shadows={(opts.Shadows ? "on" : "off")}, vsync={(opts.Vsync ? "on" : "off")}");
 
@@ -549,6 +550,15 @@ public abstract partial class CampCheckApp : Node3D
                 foreach (var error in errors.Take(10)) GD.Print("GFAY " + error);
                 Leave(errors.Count == 0 && game.Content.Zone.RoamPaths.Count==244 && routes is 243 or 244 &&
                     elevated == 104 && population == 382 ? 0 : 1);
+                return;
+            }
+            if (OS.GetEnvironment("CAMP_CHECK_CONTROLS_ONLY") == "1")
+            {
+                await StartWorldAsync(opts,false,CreateDefaultDraft(),opts.Zone ?? "gfaydark",null,"Control checks");
+                if (_session?.Gameplay is not {} controlGame) { Leave(1); return; }
+                await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
+                try { Leave(await ControlChecks.Run(controlGame,_session,name => DisplayServer.GetName() != "headless" ? CaptureAsync(name,.3) : Task.CompletedTask) ? 0 : 1); }
+                catch (Exception e) { GD.Print("CONTROLS failed "+e); Leave(1); }
                 return;
             }
             if (OS.GetEnvironment("CAMP_CHECK_PARTY_ONLY") == "1")

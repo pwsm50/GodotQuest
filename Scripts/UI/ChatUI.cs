@@ -117,7 +117,7 @@ internal partial class ChatUI : CanvasLayer
         p.Feed.AddThemeFontSizeOverride("normal_font_size",14);
         p.Feed.AddThemeConstantOverride("line_separation",2);
         p.Channel = Btn(panel,d.Send.ToString(),10,0,68,29,()=>Menu(p,true),true,13);
-        p.Input = At(panel,new LineEdit { MaxLength=500, PlaceholderText="Enter to chat  ·  /help" },84,0,300,29);
+        p.Input = At(panel,new LineEdit { MaxLength=500, PlaceholderText=$"{KeyBindings.Name(GameAction.Chat)} to chat  ·  /help" },84,0,300,29);
         Field(p.Input,14);
         p.Input.FocusEntered += () => { Activate(p); p.History=_history.Count; };
         p.Input.TextChanged += Suggest;

@@ -7,6 +7,24 @@ public static class WindowSetup
     public const int TargetWidth = 3440;
     public const int TargetHeight = 1440;
 
+    /// <summary>Somebody started the game for a check: every one of them sets a CAMP_CHECK_ variable or uses --self-test.</summary>
+    public static bool IsCheck => System.Environment.GetEnvironmentVariables().Keys.Cast<string>().Any(k => k.StartsWith("CAMP_CHECK_", StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>For what plays past the game's own output, such as the music that Windows synthesizes.</summary>
+    public static bool IsSilent { get; private set; }
+
+    /// <summary>
+    /// Checks run while somebody else uses the computer, so nothing of them reaches the speakers. The volumes stay as they
+    /// are, because some checks read them. CAMP_CHECK_SOUND=1 lets it be heard.
+    /// </summary>
+    public static void Silence()
+    {
+        if (OS.GetEnvironment("CAMP_CHECK_SOUND") != "") return;
+        IsSilent = true;
+        AudioServer.AddBusEffect(0, new AudioEffectAmplify { VolumeDb = -80f });
+        GD.Print("EverQuest: a check, so without sound (CAMP_CHECK_SOUND=1 brings it back).");
+    }
+
     public static void Apply(CmdLineOptions opts, bool benchmark)
     {
         if (DisplayServer.GetName().Equals("headless", StringComparison.OrdinalIgnoreCase)) return;

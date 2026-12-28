@@ -49,7 +49,7 @@ Their ways stay closed until the host [opens them](expansions.md). Someone alrea
 - Boats do not sail. In EverQuest they travelled between the piers on a schedule and you stood on deck. A click replaces the trip.
 - At Erudin the ship waited offshore and a small boat went between. Here the ship lies at the pier.
 - Alter Plane does not use up its component.
-- Spells that take a group take only you. Test players stay behind.
+- Spells that take a group take the real players in it. Test players stay behind.
 - Eleven volumes have no known destination and do nothing. They are listed in the research.
 - The road between East Freeport and North Ro is shifted sideways by 1,047 units, because the two zones do not line up in the newer client's files.
 

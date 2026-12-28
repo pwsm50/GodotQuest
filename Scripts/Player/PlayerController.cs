@@ -1,4 +1,5 @@
 using CampCheck.Shared;
+using CampCheck.UI;
 using CampCheck.World;
 using Godot;
 
@@ -142,10 +143,44 @@ public partial class PlayerController : CharacterBody3D
     public override void _Process(double delta)
     {
         bool swims = _baseState is AvatarAnimState.Swim or AvatarAnimState.SwimIdle;
+        _eyes = Mathf.MoveToward(_eyes, _sitting ? .5f : _crouching ? .62f : .9f, (float)delta * 1.4f);
         _tilt.Step(swims ? _swimShape : null, _swum, _atSurface, _onBed, (float)delta);
         Aim();
         _modelRoot.Position = VisualPosition - GlobalPosition + Vector3.Up * _modelLift
             + _tilt.Shift(_swimShape, _modelLift, _modelScale).Rotated(Vector3.Up, FacingYaw + ModelFacingOffsetYaw);
+    }
+
+    private float _eyes = .9f;
+    /// <summary>How high the eyes are above the feet. They go down with a crouch or a seat.</summary>
+    internal float EyeHeight => _visualHeight * _eyes;
+
+    // What was changed on each part to hide it, so that it can be put back.
+    private readonly Dictionary<GeometryInstance3D, (GeometryInstance3D.ShadowCastingSetting Shadow, float From)> _hidden = new();
+    private float _hideWait;
+    internal bool IsBodyHidden => _hidden.Count > 0;
+
+    /// <summary>Takes the body and everything it wears out of the first-person view. Its shadow stays.</summary>
+    internal void HideBody(bool hide)
+    {
+        if (!hide)
+        {
+            foreach (var (part, was) in _hidden)
+                if (IsInstanceValid(part)) (part.CastShadow, part.VisibilityRangeBegin) = was;
+            _hidden.Clear();
+            _hideWait = 0f;
+            return;
+        }
+        // Now and then again, for whatever was put on since.
+        if ((_hideWait -= (float)GetProcessDeltaTime()) > 0f) return;
+        _hideWait = .1f;
+        foreach (var gone in _hidden.Keys.Where(part => !IsInstanceValid(part)).ToList()) _hidden.Remove(gone);
+        foreach (var part in NearMobTemplate.FindAll<GeometryInstance3D>(_modelRoot))
+        {
+            if (!_hidden.TryAdd(part, (part.CastShadow, part.VisibilityRangeBegin))) continue;
+            // What casts no shadow, such as a flame, is drawn only from so far away that nobody sees it.
+            if (part.CastShadow == GeometryInstance3D.ShadowCastingSetting.Off) part.VisibilityRangeBegin = 1e5f;
+            else part.CastShadow = GeometryInstance3D.ShadowCastingSetting.ShadowsOnly;
+        }
     }
 
     private readonly SwimTilt _tilt = new();
@@ -458,8 +493,8 @@ public partial class PlayerController : CharacterBody3D
         else
         {
             float forwardInput = 0f;
-            if (Input.IsPhysicalKeyPressed(Key.W)) forwardInput += 1f;
-            if (Input.IsPhysicalKeyPressed(Key.S)) forwardInput -= 1f;
+            if (KeyBindings.Held(GameAction.MoveForward)) forwardInput += 1f;
+            if (KeyBindings.Held(GameAction.MoveBack)) forwardInput -= 1f;
             // Pressing and holding left + right mouse buttons moves forward.
             if (_camera.MouseRun)
             {
@@ -467,13 +502,14 @@ public partial class PlayerController : CharacterBody3D
                 SetFacingYaw(_camera.Yaw+MathF.PI);
             }
             float ad = 0f;
-            if (Input.IsPhysicalKeyPressed(Key.D)) ad += 1f;
-            if (Input.IsPhysicalKeyPressed(Key.A)) ad -= 1f;
-            var lateral = ResolveLateral(ad, Input.IsPhysicalKeyPressed(Key.Ctrl), _camera.Steering);
+            if (KeyBindings.Held(GameAction.TurnRight)) ad += 1f;
+            if (KeyBindings.Held(GameAction.TurnLeft)) ad -= 1f;
+            var lateral = ResolveLateral(ad, KeyBindings.Held(GameAction.StrafeHold), _camera.Steering);
             turnInput = lateral.Turn;
-            moveInput = new Vector2(lateral.Side, forwardInput);
-            jumpHeld = Input.IsPhysicalKeyPressed(Key.Space);
-            walk = Input.IsPhysicalKeyPressed(Key.Shift);
+            float side = (KeyBindings.Held(GameAction.StrafeRight) ? 1f : 0f) - (KeyBindings.Held(GameAction.StrafeLeft) ? 1f : 0f);
+            moveInput = new Vector2(Math.Clamp(lateral.Side + side, -1f, 1f), forwardInput);
+            jumpHeld = KeyBindings.Held(GameAction.Jump);
+            walk = KeyBindings.Held(GameAction.Walk);
         }
         if (_dead || _sitting)
         {

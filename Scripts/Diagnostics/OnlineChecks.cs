@@ -44,7 +44,11 @@ internal static class OnlineChecks
         {
             for (var clock = Stopwatch.StartNew(); !done();)
             {
-                if (clock.Elapsed.TotalSeconds > seconds) throw new TimeoutException(what);
+                if (clock.Elapsed.TotalSeconds > seconds)
+                {
+                    if (app.World?.Gameplay is { } stuck) GD.Print($"ONLINE      {stuck.Character.Hp} health, " + string.Join(" | ", stuck.Chat.Texts.TakeLast(8)));
+                    throw new TimeoutException(what);
+                }
                 await app.ToSignal(app.GetTree(), SceneTree.SignalName.ProcessFrame);
             }
         }
@@ -157,7 +161,7 @@ internal static class OnlineChecks
             friend.Gestured += (_, state) => gestures.Add(state);
             friend.Heard += (kind, from, text) => heard.Add($"{kind} {from}: {text}");
             var guest = Make("Second", zone);
-            var look = new PlayerLook("Second", (byte)RaceId.Human, (byte)ClassId.Warrior, (byte)GenderId.Male, 0, 5, 0);
+            var look = new PlayerLook("Second", (byte)RaceId.Human, (byte)ClassId.Warrior, (byte)GenderId.Male, 0, 5);
             var at = app.World.Player!.GlobalPosition + new Vector3(3, 0, 0);
             PlayerMove Now(Vector3 p, AvatarAnimState state) => new((uint)Time.GetTicksMsec(), p.X, p.Y, p.Z, 0, (byte)state, 80);
             Check(await friend.EnterAsync(guest.Id, zone, look, Now(at, AvatarAnimState.Idle)) == null, "the second player comes into the same zone " + zone);
@@ -180,6 +184,20 @@ internal static class OnlineChecks
             await Until(() => seen != "" && game.OtherPlayers.Any(), "the two to see each other", 5);
             Check(seen == "Firsty" && game.OtherPlayers.Single().Name == "Second", "both see each other");
             await Picture("3-together", .5);
+
+            // What they wear, and a change of it without a new body.
+            var dressed = new CharacterState(Make("Second", zone).Draft);
+            SummonGear.Dress(dressed, GearTier.Starter);
+            var other2 = game.OtherPlayers.Single();
+            var body = game.Actors.BodyOf(other2.Id);
+            friend.Look(look = look with { Gear = CampCheck.Player.WornGear.Of(dressed).Items });
+            await Until(() => other2.Gear?.At(EquipSlot.MainHand) != null, "the second player's gear", 5);
+            Check(other2.Gear!.At(EquipSlot.Chest)?.Id == dressed.EquippedItemIds[EquipSlot.Chest] && game.Actors.BodyOf(other2.Id) == body, $"the second player's {other2.Gear.At(EquipSlot.Chest)!.Name} and {other2.Gear.At(EquipSlot.MainHand)!.Name} are seen ({game.Actors.WornMeshes(other2.Id)}; {string.Join(", ", game.Actors.InHands(other2.Id))})");
+            PlayerLook? firsts = null;
+            friend.Appeared += (_, now, _) => firsts = now;
+            game.Character.Unequip(EquipSlot.MainHand);
+            await Until(() => firsts != null, "the first player's change of weapon", 5);
+            Check(new CampCheck.Player.WornGear(firsts!.Gear, 0) is var worn && worn.At(EquipSlot.MainHand) == null && worn.At(EquipSlot.Chest) != null, "and the second sees the first put a weapon away");
 
             // The host opens an expansion while they play.
             Check(friend.Expansion == Expansions.Classic && !ZoneExits.IsOpen("oasis", "timorous"), "a new server has only the classic game open");

@@ -85,4 +85,4 @@ Claude is changing these files now, so leave them alone:
 
 ## Looks separate, but is not
 
-Bank, weight and item rules (saves and bags), pets, dodge and parry, ranged attacks, class abilities and early spells (combat engine), pathfinding, traps and boats (the server will own them), key rebinding (settings menu and player), zone ambience (day and night). Leave these until the work above is on `main`.
+Bank, weight and item rules (saves and bags), pets, dodge and parry, ranged attacks, class abilities and early spells (combat engine), pathfinding, traps and boats (the server will own them), zone ambience (day and night). Leave these until the work above is on `main`.
