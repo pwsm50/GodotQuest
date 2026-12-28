@@ -37,7 +37,7 @@
 
 ## Unreleased — Empty equipment slots
 
-- Empty slots in the character window show EverQuest's own carved stone pictures, also when looking at what another player wears. The next start copies them from the older EverQuest client. Without that client the drawn symbols stay.
+- Empty slots in the character window show a grey picture of what goes there, from EverQuest's own item icons: cloth armor, plain jewelry, a sword, a shield, a bow and an arrow. The slot's name is inside the slot and makes room for a worn item. The window with another player's gear looks the same.
 
 ## Unreleased — Fewer hints
 

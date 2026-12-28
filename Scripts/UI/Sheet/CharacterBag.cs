@@ -26,7 +26,7 @@ internal sealed class ItemCell(Button button,Label amount,Func<InventoryItem> ba
     {
         if(marked!=_marked) Mark(button,_marked=marked);
         ShowItem();
-        if(_tile!=null) _tile.Modulate=Stack==null && Place is {} place ? CharacterSheetUI.EmptySymbol(place).Shade : new Color(1,1,1,marked?.3f:1);
+        if(_tile!=null) _tile.Modulate=new Color(1,1,1,marked?.3f:1);
     }
 
     private void ShowItem()
@@ -44,12 +44,10 @@ internal sealed class ItemCell(Button button,Label amount,Func<InventoryItem> ba
         _tile=null;
         button.Text="";
         button.TooltipText=stack==null ? "Empty slot" : item==null ? stack.Id : "";
-        string symbol;
-        int tone;
-        if(item!=null) (symbol,tone)=CharacterSheetUI.ItemSymbol(item);
-        else if(stack==null && Place is {} place) (symbol,tone,_)=CharacterSheetUI.EmptySymbol(place);
-        else return;
         int side=Math.Min(120,height)-8;
+        if(stack==null && Place is {} place) _tile=CharacterSheetUI.EmptySlot(button,place,(120-side)/2,(height-side)/2,side);
+        if(item==null) return;
+        var (symbol,tone)=CharacterSheetUI.ItemSymbol(item);
         _tile=Icon(button,symbol,(120-side)/2,(height-side)/2,side,tone);
     }
 }
