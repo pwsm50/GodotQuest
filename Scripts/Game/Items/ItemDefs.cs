@@ -149,7 +149,7 @@ public sealed class ItemDef
     public IReadOnlySet<Characters.RaceId>? Races { get; set; }
     /// <summary>The gods whose followers may wear it, one bit each as in EverQuest. Zero for everybody.</summary>
     public int Deities { get; set; }
-    /// <summary>The name of the text to read in it, see <see cref="Books"/>. Empty for none.</summary>
+    /// <summary>The name of the text to read in it, see <see cref="Content.Books"/>. Empty for none.</summary>
     public string Text { get; set; } = "";
     /// <summary>What a spell that identifies says about it, when that is more than its name.</summary>
     public string Story { get; set; } = "";
@@ -193,7 +193,9 @@ public sealed class ItemDef
     public bool IsPoison => Kind == ItemKind.Other && ItemType == "Poison" && Proc != null;
     /// <summary>It holds a spell or a song, to be written into the spell book.</summary>
     public bool IsScroll => Kind == ItemKind.Other && MerchantStock.ScrollName(Name) != null;
-    public bool IsUsable => Click != null || IsPoison || IsEdible || IsScroll;
+    /// <summary>A book, a note or a letter.</summary>
+    public bool IsReadable => Text != "" && Click == null;
+    public bool IsUsable => Click != null || IsPoison || IsEdible || IsScroll || IsReadable;
     private bool IsGoneAfterOne => IsPoison || IsScroll || IsEdible && Click == null;
     /// <summary>Charges left after some were used, or below zero for no limit. Every one of a stack holds one.</summary>
     public int ChargesLeft(int used, int count = 1)
