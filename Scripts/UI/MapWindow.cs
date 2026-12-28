@@ -282,7 +282,7 @@ internal sealed partial class MapWindow : Control, ILook
         if (_tracker is { CanTrack: true } tracker && _counted != tracker.Version) ShowList(false);
     }
 
-    private void ZoomBy(int way) => SetZoom(MapChrome.Step(View.Zoom, way));
+    private void ZoomBy(int way) => SetZoom(MapChrome.Step(MapChrome.Zooms, View.Zoom, way));
 
     private void SetZoom(float zoom)
     {
