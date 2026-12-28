@@ -1,5 +1,11 @@
 # EverQuest changelog
 
+## Unreleased — HUD windows reach every edge
+
+- With UI Scale below 100%, the mini map, compass, FPS and the other HUD windows stopped short of the right and bottom edges. Above 100% they could leave the screen. They now reach all four edges at any scale.
+- A mini map that was already pushed as far into the corner as it went is in the corner now. The other windows stay where they were.
+- In the interface editor (K), the frames, the mini map and the compass keep their shape when resized. They could get an empty rim before.
+
 ## Unreleased — Icons for macros
 
 - Click the picture beside a macro's name to choose its icon from everything there is: all spell and item icons, portraits of creatures, races and classes, places, guild crests, signs and symbols. The list has groups and a search.

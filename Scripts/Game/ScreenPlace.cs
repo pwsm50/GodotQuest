@@ -6,6 +6,11 @@ public sealed class ScreenPlace
     /// <summary>The screen it was put on. Zero in what was saved before screens were noted.</summary>
     public float ScreenWide {get;set;}
     public float ScreenHigh {get;set;}
+    /// <summary>
+    /// The place is a part of the whole screen. Before that, a HUD with another UI Scale than 100% covered less or more than the
+    /// screen, and its windows were placed within that.
+    /// </summary>
+    public bool Whole {get;set;}
     /// <summary>A part of the room that the window leaves free, from 0 (left, top) to 1.</summary>
     public float X {get;set;}
     public float Y {get;set;}

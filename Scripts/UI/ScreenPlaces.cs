@@ -41,12 +41,19 @@ internal sealed class ScreenPlaces
 
     private static bool Alive(ScreenPlaces p)=>GodotObject.IsInstanceValid(p._panel) && !p._panel.IsQueuedForDeletion() && GodotObject.IsInstanceValid(p._root);
     /// <summary>Whether no window of the HUD that is on screen lies there.</summary>
-    internal static bool IsFree(Rect2 spot)=>!All.Exists(p=>Alive(p) && p._panel.IsVisibleInTree() && new Rect2(p._panel.Position,p._size()).Intersects(spot));
+    internal static bool IsFree(Rect2 spot)=>!All.Exists(p=>Alive(p) && p._panel.IsVisibleInTree() && Times(new Rect2(p._panel.Position,p._size()),p.Zoom).Intersects(spot));
+    private static Rect2 Times(Rect2 r,float by)=>new(r.Position*by,r.Size*by);
+    /// <summary>The UI Scale of the HUD, which enlarges its whole root. Its windows count in units of their own.</summary>
+    private float Zoom=>_root.Scale.X;
     private static float Differ(Vector2 a,Vector2 b)=>MathF.Abs(MathF.Log(a.X/a.Y*b.Y/b.X));
 
     private Vector2 Screen=>_root.Size;
     private bool Ready=>_root.Size.X>=1 && _root.Size.Y>=1;
     private static Vector2 Made(ScreenPlace p)=>p.ScreenWide>0 && p.ScreenHigh>0 ? new(p.ScreenWide,p.ScreenHigh) : Usual;
+    /// <summary>The same in the units of this root, as large as the root would have been there.</summary>
+    private Vector2 Counted(ScreenPlace p)=>p.Whole ? Made(p) : Made(p)/Zoom;
+    /// <summary>In a corner, a window belongs to the corner of the screen, however little of it the root covered.</summary>
+    private static bool Cornered(ScreenPlace p)=>p.X is <=.01f or >=.99f && p.Y is <=.01f or >=.99f;
     private ScreenPlace For(Vector2 screen)=>_list.MinBy(p=>Differ(Made(p),screen))!;
 
     /// <summary>The place that counts on this screen, which may come from another one.</summary>
@@ -61,7 +68,7 @@ internal sealed class ScreenPlaces
     /// <summary>The window on the screen it was placed on.</summary>
     private Rect2 Before(ScreenPlace p,Vector2 made,Vector2 size)
     {
-        var area=p.ScreenWide<=0 && OldArea is {} old ? old : new Rect2(Vector2.Zero,made);
+        var area=p.ScreenWide<=0 && OldArea is {} old ? old : new Rect2(Vector2.Zero,p.Whole || Cornered(p) ? made : Made(p));
         var part=new Vector2(p.X,p.Y).Clamp(Vector2.Zero,Vector2.One);
         // Without its height, which would pull it around while it grows.
         return new(area.Position+Reach(area.Size,size)*part,_growsDown ? new(size.X,0) : size);
@@ -72,7 +79,7 @@ internal sealed class ScreenPlaces
     {
         if(!Ready) return Vector2.Zero;
         var place=Current;
-        var made=Made(place);
+        var made=Counted(place);
         var own=Before(place,made,size);
         return own.Position+Shift(own,Group(own,made),made,Screen);
     }
@@ -86,8 +93,8 @@ internal sealed class ScreenPlaces
         {
             if(other==this || !Alive(other) || !other._root.IsInsideTree() || !_root.IsInsideTree() || other._root.GetViewport()!=_root.GetViewport()) continue;
             var place=other.For(Screen);
-            var screen=Made(place);
-            if(Differ(screen,made)<Similar) others.Add(other.Before(place,screen,other._size()));
+            var screen=other.Counted(place);
+            if(Differ(screen,made)<Similar) others.Add(Times(other.Before(place,screen,other._size()),other.Zoom/Zoom));
         }
         var found=new List<Rect2>{own};
         for(int i=0;i<found.Count;i++)
@@ -125,7 +132,7 @@ internal sealed class ScreenPlaces
         var at=Position(size);
         var place=Current.Copy();
         _list.RemoveAll(p=>Differ(Made(p),Screen)<Similar);
-        (place.ScreenWide,place.ScreenHigh)=(Screen.X,Screen.Y);
+        (place.ScreenWide,place.ScreenHigh,place.Whole)=(Screen.X,Screen.Y,true);
         _list.Add(place);
         Put(place,at,size);
         return place;
@@ -147,7 +154,7 @@ internal sealed class ScreenPlaces
     {
         var own=new Rect2(at,size);
         var part=((at+Shift(own,own,screen,Usual))/(Usual-size).Max(Vector2.One)).Clamp(Vector2.Zero,Vector2.One);
-        return new() { ScreenWide=Usual.X,ScreenHigh=Usual.Y,X=part.X,Y=part.Y };
+        return new() { ScreenWide=Usual.X,ScreenHigh=Usual.Y,Whole=true,X=part.X,Y=part.Y };
     }
 
     /// <summary>Back to the given place. On another shape than the usual one the window follows that layout again.</summary>

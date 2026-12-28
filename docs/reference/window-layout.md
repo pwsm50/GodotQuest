@@ -4,6 +4,7 @@ A layout made on one monitor holds on another. Every window keeps its distance t
 
 - **Each shape of screen has its own layout.** Moving or resizing a window on a laptop changes it only there. Back on the wide monitor everything is as it was.
 - A window that was never moved on the laptop follows the wide layout.
+- **UI Scale** enlarges or shrinks the HUD, which still has the whole screen: its root is 1/scale as large (`Hud.SetUiScale`). Positions in the HUD count in units of that root. `ScreenPlace.Whole` marks places from since then. Older ones stay where they were seen, only a window in a corner goes to the corner of the screen.
 - Screens of about the same shape share one layout: 16:9 and 16:10, or full screen and a window with a title bar.
 - The game draws all windows at one size and shrinks the picture to the screen, so on a small screen they are smaller, not fewer.
 - Coming from a much wider screen, such as 5120x1440, a full layout may not fit. Windows can then overlap.

@@ -132,16 +132,36 @@ internal sealed class FloatingPanel
         var size=WindowGesture.GridSize(_root,_stretch==null ? _panel.Size*Fitting : Chosen);
         if(_stretch==null) _panel.Scale=size/_panel.Size;
         else _panel.Size=size;
-        _panel.Position=WindowGesture.GridPosition(_root,size,desired ?? _places.Position(size));
+        var wanted=desired ?? _places.Position(size);
+        var at=WindowGesture.GridPosition(_root,size,wanted);
+        // With another UI Scale than 100% the screen does not end on the grid, and a window at its edge belongs there.
+        if(_root.Scale.X!=1)
+        {
+            var end=(_root.Size-size).Max(Vector2.Zero);
+            at=new(wanted.X>end.X-UiEditController.GridStep/2 ? end.X : at.X,wanted.Y>end.Y-UiEditController.GridStep/2 ? end.Y : at.Y);
+        }
+        _panel.Position=at;
         return size;
     }
 
     /// <summary>For the interface editor, which moves it too. Save keeps it.</summary>
-    internal void MoveTo(Vector2 at)
+    /// <param name="pull">The corner that is pulled. The opposite one stays.</param>
+    /// <param name="size">As it is seen. What cannot be stretched keeps its shape, or it would have an empty rim that stops it at the edge.</param>
+    internal void MoveTo(Vector2 at,Vector2? size=null,Vector2 pull=default)
     {
         Placed=true;
-        // The editor sets the size of the panel first.
-        if(_stretch!=null && !_panel.Size.IsEqualApprox(WindowGesture.GridSize(_root,Chosen))) Resize(_panel.Size);
+        var now=_stretch==null ? _panel.Size*_panel.Scale : _panel.Size;
+        // Moving rounds the size to the grid, which is no wish for another one.
+        if(size is {} wish && (wish-now).Abs() is var by && Math.Max(by.X,by.Y)>=UiEditController.GridStep)
+        {
+            if(_stretch is {} limit) Resize(wish.Clamp(limit.Least,limit.Most));
+            else
+            {
+                var part=wish/_panel.Size;
+                _places.Edit().Scale=by.X/now.X>by.Y/now.Y ? part.X : part.Y;
+                at+=(wish-WindowGesture.GridSize(_root,_panel.Size*Fitting))*(-pull).Max(Vector2.Zero);
+            }
+        }
         _places.MoveTo(at,Apply(at));
     }
 

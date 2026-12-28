@@ -422,8 +422,11 @@ public partial class Hud : CanvasLayer, ILook
     public void SetUiScale(int percent)
     {
         float scale = Mathf.Clamp(percent, 75, 150) / 100f;
-        _root.Scale = Vector2.One * scale;
         _root.PivotOffset = Vector2.Zero;
+        if (_root.Scale.X == scale) return;
+        _root.Scale = Vector2.One * scale;
+        // However large the windows are drawn, together they have the whole screen.
+        _root.AnchorRight = _root.AnchorBottom = 1f / scale;
     }
 
     private Gauge? _breath;

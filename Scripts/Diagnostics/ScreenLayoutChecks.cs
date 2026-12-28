@@ -189,6 +189,80 @@ internal static class ScreenLayoutChecks
         await Resize(Laptop);
         var last=Rects();
         check(last["hud_target"].Position!=changed["hud_target"].Position && last["hud_minimap"]==changed["hud_minimap"],"a window that was never moved here follows the wide layout");
+        await Resize(Wide);
+        await Edges();
         await Resize(first);
+
+        // At any UI Scale the HUD has the whole screen, and every window reaches all its sides.
+        async Task Edges()
+        {
+            var full=Screen();
+            var usual=Rects();
+            var before=game.Settings.UiScalePercent;
+            string[] pulled=["hud_minimap","hud_compass","hud_perf"];
+            // A layout from when a smaller HUD ended before the edges of the screen.
+            var map=FloatingPanel.Of(Hud("hud_minimap"))!;
+            var frame=FloatingPanel.Of(Hud("hud_player"))!;
+            List<ScreenPlace>[] kept=[map.PlacesForTest.Copy(),frame.PlacesForTest.Copy()];
+            map.PlacesForTest.Replace([new(){ScreenWide=3440,ScreenHigh=1440,X=.9999344f,Y=0,Scale=.9899886f}]);
+            frame.PlacesForTest.Replace([new(){ScreenWide=3440,ScreenHigh=1440,X=.374269f,Y=.92288554f,Scale=.88f}]);
+            await Resize(new(3440,1440));
+            world.Hud.SetUiScale(90); await Frames();
+            var old=Hud("hud_player").GetGlobalRect();
+            var part=(new Vector2(3440,1440)-old.Size/.9f)*new Vector2(.374269f,.92288554f)*.9f;
+            check(old.Position.DistanceTo(part)<6,$"at 90% an old player frame stays where it was seen  {old.Position} / {part}");
+            var corner=Hud("hud_minimap").GetGlobalRect();
+            check(Math.Abs(corner.End.X-3440)<1 && corner.Position.Y==0,"and an old mini map in the corner goes to the corner of the screen  "+corner);
+            await picture("layout-scale-90");
+            world.Hud.SetUiScale(before);
+            map.PlacesForTest.Replace(kept[0]); frame.PlacesForTest.Replace(kept[1]);
+            await Resize(Wide);
+            map.Layout(); frame.Layout(); await Frames();
+            Same(usual,Rects(),"back at 100% nothing has moved");
+            foreach(int percent in new[]{75,90,100,125,150})
+            {
+                world.Hud.SetUiScale(percent); await Frames();
+                check(world.Hud.GetEditablePanels().Where(p=>p.Id!="hud_info").All(p=>new Rect2(Vector2.Zero,full).Grow(.6f).Encloses(p.Control.GetGlobalRect())),percent+"%: every window is on the screen");
+                // Nobody looks at these frames, and drawing them takes most of the time.
+                RenderingServer.RenderLoopEnabled=false;
+                foreach(var id in percent==90 ? pulled : ["hud_minimap"])
+                {
+                    var panel=Hud(id);
+                    foreach(var way in new Vector2[]{new(1,1),new(-1,-1),new(1,-1),new(-1,1)})
+                    {
+                        // The others lie in the way of the pointer.
+                        foreach(var other in world.Hud.GetEditablePanels()) if(other.Id!=id) FloatingPanel.Of(other.Control)?.MoveTo(full/2/panel.GetParent<Control>().Scale);
+                        FloatingPanel.Of(panel)!.MoveTo(new Vector2(full.X*.35f,full.Y*.2f)/panel.GetParent<Control>().Scale);
+                        await Frames(2);
+                        var at=panel.GetGlobalRect();
+                        await Haul(at.Position+at.Size*new Vector2(.3f,.5f),way*full);
+                        at=panel.GetGlobalRect();
+                        float right=full.X-at.End.X,bottom=full.Y-at.End.Y;
+                        check((way.X>0 ? right : at.Position.X) is >-.6f and <5 && (way.Y>0 ? bottom : at.Position.Y) is >-.6f and <5,$"{percent}%: {id} is dragged into the corner {way}  {at}");
+                    }
+                }
+                foreach(var (id,_,control) in world.Hud.GetEditablePanels())
+                {
+                    if(FloatingPanel.Of(control) is not {} handle || id=="hud_levelup") continue;
+                    handle.MoveTo(Vector2.One*9999); var far=control.GetGlobalRect();
+                    handle.MoveTo(-Vector2.One*9999); var near=control.GetGlobalRect();
+                    if(full.X-far.End.X>=5 || full.Y-far.End.Y>=5 || near.Position!=Vector2.Zero) check(false,$"{percent}%: {id} does not reach the edges  {near} {far}");
+                }
+                // The interface editor moves by what is seen, and an enlarged window has no empty rim.
+                FloatingPanel.Of(Hud("hud_minimap"))!.MoveTo(new(900,500),new(480,564));
+                game.UiEdit.EnterEditMode(); await Frames();
+                var seen=Hud("hud_minimap").GetGlobalRect();
+                await Haul(seen.GetCenter(),new(200,-100));
+                var moved=Hud("hud_minimap").GetGlobalRect();
+                check((moved.Position-seen.Position-new Vector2(200,-100)).Length()<8 && (moved.Size-seen.Size).Length()<8,$"{percent}%: the editor moves the mini map as far as the pointer  {seen} {moved}");
+                await Haul(moved.Position+new Vector2(4,4),new(60,60));
+                var smaller=Hud("hud_minimap").GetGlobalRect();
+                check(Hud("hud_minimap").Size==new Vector2(MiniMap.Side,MiniMap.Side+MiniMap.Below) && smaller.Size.X<moved.Size.X-20 && (smaller.End-moved.End).Length()<9,$"{percent}%: and makes it smaller from a corner, map and all  {smaller}");
+                game.UiEdit.ExitEditMode(); await Frames();
+                RenderingServer.RenderLoopEnabled=true;
+            }
+            world.Hud.SetUiScale(before);
+            await Frames();
+        }
     }
 }

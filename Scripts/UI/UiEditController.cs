@@ -451,7 +451,7 @@ public partial class UiEditController : CanvasLayer
                         rect = new Rect2(_dragStartRect.Position + shift, size);
                     }
                     Rect2 snapped = SnapRect(rect);
-                    SetTargetGlobalRect(_dragEntry, snapped);
+                    SetTargetGlobalRect(_dragEntry, snapped, _resizeDirection);
                     _dragEntry.Customized = true;
                     _dragEntry.StoredRect = snapped;
                     UpdateSelectionOverlay();
@@ -672,8 +672,7 @@ public partial class UiEditController : CanvasLayer
                 entry.StoredRect = rect;
                 if (FloatingPanel.Of(entry.Target) is { } window)
                 {
-                    entry.Target.Size = rect.Size;
-                    if (!window.Placed) window.MoveTo(rect.Position - ParentGlobalOrigin(entry.Target));
+                    if (!window.Placed) window.MoveTo(ParentRect(entry.Target, rect).Position);
                     else window.Layout();
                 }
                 else if (!entry.IsLayer) SetTargetGlobalRect(entry, rect);
@@ -733,32 +732,31 @@ public partial class UiEditController : CanvasLayer
         SetTargetGlobalRect(entry, global);
     }
 
-    private static Vector2 ParentGlobalOrigin(Control target)
+    /// <summary>A place on the screen in the units of the parent, which UI Scale can enlarge.</summary>
+    private static Rect2 ParentRect(Control target, Rect2 globalRect)
     {
-        if (target.GetParent() is Control parent && IsInstanceValid(parent))
-            return parent.GetGlobalRect().Position;
-        return Vector2.Zero;
+        if (target.GetParent() is not Control parent || !IsInstanceValid(parent)) return globalRect;
+        var scale = parent.GetGlobalTransform().Scale;
+        return new Rect2((globalRect.Position - parent.GlobalPosition) / scale, globalRect.Size / scale);
     }
 
-    private static void SetTargetGlobalRect(Entry entry, Rect2 globalRect)
+    private static void SetTargetGlobalRect(Entry entry, Rect2 globalRect, Vector2 pull = default)
     {
         Control target = entry.Target;
-        Vector2 localPos = globalRect.Position - ParentGlobalOrigin(target);
+        Rect2 local = ParentRect(target, globalRect);
         if (FloatingPanel.Of(target) is { } window)
         {
-            var size = globalRect.Size / target.Scale;
-            if (!size.IsEqualApprox(target.Size)) target.Size = size;
-            window.MoveTo(localPos);
+            window.MoveTo(local.Position, local.Size, pull);
             return;
         }
         target.AnchorLeft = 0f;
         target.AnchorTop = 0f;
         target.AnchorRight = 0f;
         target.AnchorBottom = 0f;
-        target.OffsetLeft = localPos.X;
-        target.OffsetTop = localPos.Y;
-        target.OffsetRight = localPos.X + globalRect.Size.X;
-        target.OffsetBottom = localPos.Y + globalRect.Size.Y;
+        target.OffsetLeft = local.Position.X;
+        target.OffsetTop = local.Position.Y;
+        target.OffsetRight = local.End.X;
+        target.OffsetBottom = local.End.Y;
     }
 
     private Entry? HitTest(Vector2 pos)
