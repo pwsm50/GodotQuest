@@ -146,6 +146,7 @@ public partial class GameplaySession
         var player = _world.Player!;
         var at = player.GlobalPosition;
         var state = player.IsDead || player.IsLying ? AvatarAnimState.Death : player.IsClimbing ? AvatarAnimState.Climb : player.IsSitting ? AvatarAnimState.Sit : player.CurrentState == AvatarAnimState.SwimIdle || player.InOneShot && player.IsSwimming ? AvatarAnimState.Swim // Others see from the movement which of the two it is.
+            : player.IsCrouching && (player.InOneShot || player.CurrentState == AvatarAnimState.CrouchWalk) ? AvatarAnimState.Crouch
             : player.InOneShot ? AvatarAnimState.Idle : player.CurrentState;
         var move = new PlayerMove(Clock, at.X, at.Y, at.Z, player.BodyYaw, (byte)state, (byte)Math.Clamp(100 * Character.Hp / Math.Max(1, Character.MaxHp), Character.IsAlive ? 1 : 0, 100), Spell: CastIdOf(Combat), Veiled: Character.IsInvisible || Combat.IsHidden);
         if (AboardNow is not { } deck) return move;

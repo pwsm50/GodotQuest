@@ -43,6 +43,8 @@ public enum AvatarAnimState
     Ride = 29,
     // Social gestures. The numbers go to other players.
     Rude = 30, Nod = 31, Amaze = 32, Plead = 33, Clap = 34, Distress = 35, Blush = 36, Chuckle = 37, Cough = 38, LookAround = 39, Blink = 40, Glare = 41, Drool = 42, KneelDown = 43, Ponder = 44, RaiseHand = 45, Shiver = 46, TapFoot = 47,
+    /// <summary>Moving while crouched. Others hear only of <see cref="Crouch"/> and see from the movement which of the two it is.</summary>
+    CrouchWalk = 48,
 }
 
 /// <summary>Legacy name kept for callers that still use MobClipKind; same values as AvatarAnimState.</summary>
@@ -457,6 +459,7 @@ public sealed class NearMobTemplate
         AvatarAnimState.Cast => new[] { "t05", "t04", "t06" },
         AvatarAnimState.Sit => new[] { "p02", "o03", "p07" },
         AvatarAnimState.Crouch => new[] { "l08", "l06", "p05" },
+        AvatarAnimState.CrouchWalk => new[] { "l06" },
         AvatarAnimState.Turning => new[] { "p03", "p04" },
         AvatarAnimState.Attack => new[] { "c05", "c01", "c02", "c08", "c03", "c04", "c06", "c07", "c11", "t07", "t08", "t09" },
         AvatarAnimState.Ranged => new[] { "c09" },
@@ -539,7 +542,23 @@ public sealed class NearMobTemplate
         AvatarAnimState.Idle or AvatarAnimState.Walk or AvatarAnimState.Run or AvatarAnimState.Swim or
         AvatarAnimState.Cast or AvatarAnimState.Sit or AvatarAnimState.Crouch or AvatarAnimState.Turning or
         AvatarAnimState.Climb or AvatarAnimState.Kneel or AvatarAnimState.Fall or AvatarAnimState.InstrumentPercussion or
-        AvatarAnimState.InstrumentStrings or AvatarAnimState.InstrumentBrass or AvatarAnimState.SwimIdle;
+        AvatarAnimState.InstrumentStrings or AvatarAnimState.InstrumentBrass or AvatarAnimState.SwimIdle or AvatarAnimState.CrouchWalk;
+
+    /// <summary>
+    /// Whether a clip repeats in a state. EverQuest's clips for sitting, crouching and kneeling only show the way down, so they stop
+    /// on their last pose. A model whose clip for it ends where it starts, such as someone who sits and breathes, repeats it.
+    /// </summary>
+    internal static bool Repeats(AnimationPlayer player, string clip, AvatarAnimState state)
+        => IsLoopingState(state) && !(state is AvatarAnimState.Sit or AvatarAnimState.Crouch or AvatarAnimState.Kneel && EndsElsewhere(player.GetAnimation(clip)));
+
+    private static bool EndsElsewhere(Animation clip)
+    {
+        for (int t = 0; t < clip.GetTrackCount(); t++)
+            if (clip.TrackGetType(t) == Animation.TrackType.Rotation3D && clip.TrackGetKeyCount(t) > 1
+                && clip.RotationTrackInterpolate(t, 0).Normalized().AngleTo(clip.RotationTrackInterpolate(t, clip.Length).Normalized()) > Mathf.Pi / 6)
+                return true;
+        return false;
+    }
 
     public static bool IsOneShotState(AvatarAnimState state) => state is
         AvatarAnimState.Attack or AvatarAnimState.Ranged or AvatarAnimState.Damage or AvatarAnimState.Death or
@@ -643,7 +662,7 @@ public sealed class NearMobTemplate
     {
         var loops = new Dictionary<string, bool>();
         foreach (AvatarAnimState state in Enum.GetValues<AvatarAnimState>())
-            if (PickClip(player, state, out _) is { } clip) loops[clip] = loops.GetValueOrDefault(clip) || IsLoopingState(state);
+            if (PickClip(player, state, out _) is { } clip) loops[clip] = loops.GetValueOrDefault(clip) || Repeats(player, clip, state);
         foreach (var (clip, loop) in loops) ConfigureClip(player, clip, loop);
     }
 
