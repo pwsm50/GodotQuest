@@ -33,7 +33,7 @@ EverQuest's quests through Planes of Power run from their original server script
 
 Pick up an item and click any creature with it. A window opens with four places, coins, Give and Cancel. "I have something for you." in a talk, "Give items" in the menu of the target frame and `/trade` open it too.
 
-- Every item can be tried, also No Drop ones. A place takes one piece of a stack. Ctrl-click a stack first to put in several pieces at once.
+- Every item can be tried, also No Drop ones. A place takes one piece of a stack. Count several pieces out first, with Ctrl-click or Shift and the wheel, to put them in at once.
 - What the creature has no use for goes straight back into the inventory. If that is full, it waits there for a free place. A bag with something in it comes back unopened.
 - The window closes, with everything back in the bags, on Cancel or Escape, at 15 m, when the creature starts to fight or dies, and when the player dies.
 - **Multiquesting.** A creature keeps what one of its quests still needs. Anybody can bring the rest, and whoever completes the set gets the whole reward, with their own faction and level deciding whether the creature deals with them.

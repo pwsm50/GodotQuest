@@ -126,6 +126,42 @@ internal static class InventoryChecks
         Click(sheet.CellForTest(8));
         Click(sheet.CellForTest(5));
         Check(root.Slots[5]?.Count==5 && root.Slots[8]==null,"equal stacks join");
+        void Wheel(Control c,MouseButton way,bool shift=true)
+        {
+            Motion(Center(c));
+            foreach(bool down in new[]{true,false}) view.PushInput(new InputEventMouseButton{Position=at,GlobalPosition=at,ButtonIndex=way,Pressed=down,ShiftPressed=shift},true);
+        }
+        int InHand()=>inv.Lifted?.Count??0;
+        Wheel(sheet.CellForTest(5),MouseButton.WheelDown,false);
+        Check(!sheet.IsCarrying && root.Slots[5]?.Count==5,"the wheel alone moves nothing");
+        float near=game.GetViewport().GetCamera3D().GlobalPosition.DistanceTo(game.PlayerForTest);
+        for(int i=0;i<3;i++) Wheel(sheet.CellForTest(5),MouseButton.WheelDown);
+        Check(sheet.CarriedId==root.Slots[5]?.Id && InHand()==3 && root.Slots[5]?.Count==2,"Shift and the wheel down take one after another from a stack");
+        await capture("item-wheel");
+        Wheel(sheet.CellForTest(5),MouseButton.WheelUp);
+        Check(InHand()==2 && root.Slots[5]?.Count==3,"and up puts one back");
+        Wheel(sheet.CellForTest(8),MouseButton.WheelUp);
+        Check(InHand()==1 && root.Slots[8]?.Count==1 && root.Slots[5]?.Count==3,"or into an empty place");
+        Wheel(sheet.CellForTest(1),MouseButton.WheelUp);
+        Wheel(sheet.CellForTest(1),MouseButton.WheelDown);
+        Check(InHand()==1 && root.Slots[1]==first,"another item is left alone");
+        Wheel(sheet.CellForTest(8),MouseButton.WheelRight);
+        Check(InHand()==2 && root.Slots[8]==null,"one more comes from another stack, also when Shift turns the wheel sideways");
+        Escape();
+        Check(!sheet.IsCarrying && InHand()==0 && root.Slots[5]?.Count==5,"Escape puts them all back");
+        for(int i=0;i<7;i++) Wheel(sheet.CellForTest(5),MouseButton.WheelDown);
+        Check(InHand()==5 && root.Slots[5]==null,"more than there are cannot come");
+        for(int i=0;i<7;i++) Wheel(sheet.CellForTest(5),MouseButton.WheelUp);
+        Check(!sheet.IsCarrying && root.Slots[5]?.Count==5,"and all of them go back one by one");
+        Click(sheet.CellForTest(5));
+        Wheel(sheet.CellForTest(5),MouseButton.WheelUp);
+        Check(InHand()==4 && root.Slots[5]?.Count==1,"a stack that was clicked can be counted back too");
+        Click(sheet.CellForTest(8));
+        Check(!sheet.IsCarrying && root.Slots[8]?.Count==4,"a click puts down the rest");
+        Click(sheet.CellForTest(8));
+        Click(sheet.CellForTest(5));
+        Check(root.Slots[5]?.Count==5 && root.Slots[8]==null,"and everything is there");
+        Check(Math.Abs(game.GetViewport().GetCamera3D().GlobalPosition.DistanceTo(game.PlayerForTest)-near)<.3f,"the camera has not zoomed");
         Click(sheet.CellForTest(5));
         Click(sheet.CellForTest(0));
         var blade=game.Character.GetEquippedItem(EquipSlot.MainHand)!;

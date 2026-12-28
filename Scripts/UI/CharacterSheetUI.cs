@@ -353,7 +353,7 @@ public partial class CharacterSheetUI : CanvasLayer
         HideItem();
         _doll.AdjustZoom(0);
         _open = open;
-        if (!open && _bags.Count == 0) PutBack();
+        if (!open && _bags.Count == 0) PutDownOwn();
         UpdateBag();
         _doll.ProcessMode = open ? ProcessModeEnum.Inherit : ProcessModeEnum.Disabled;
         Visible = open;

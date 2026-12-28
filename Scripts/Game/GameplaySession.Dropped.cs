@@ -15,12 +15,16 @@ public partial class GameplaySession
     private const float DropAhead = .9f, DropApart = .5f, DropReach = 3f, FallMeters = 200f, ServedReach = 15f;
     private static readonly JsonSerializerOptions DroppedFormat = new() { DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull };
 
-    /// <summary>What lies here, by number. In a shared zone a game knows only name and amount, not what is in a bag.</summary>
+    /// <summary>What lies here, by number. In a shared zone a game knows only where, and not what.</summary>
     private readonly Dictionary<int, DroppedThing> _dropped = new();
     private readonly Dictionary<int, GroundThing> _droppedShown = new();
     private ConfirmPrompt _sure = null!;
     private int _droppedNumber;
     private double _droppedCheck;
+    /// <summary>Where the bag lay that the player reached for last.</summary>
+    private Vector3? _reachedFor;
+    /// <summary>Nobody learns from a refusal what is in the bag.</summary>
+    internal const string CannotCarry = "You cannot carry what is in that bag.";
 
     internal IReadOnlyDictionary<int, DroppedThing> Dropped => _dropped;
     internal Vector3 PlayerForTest => _world.Player!.GlobalPosition;
@@ -126,29 +130,26 @@ public partial class GameplaySession
     {
         int number = _droppedShown.FirstOrDefault(s => s.Value == shown).Key;
         if (!_dropped.TryGetValue(number, out var thing)) return false;
-        if (WhyNotTake(thing.What) is { } why) { ShowMessage(why); return true; }
+        _reachedFor = thing.At;
         if (IsShared) { Online?.Tell(Msg.TakeDropped, w => w.Write(number)); return true; }
+        if (HasTwinOf(thing.What)) { ShowMessage(CannotCarry); return true; }
         Unlay(number);
         Take(thing.What);
         return true;
     }
 
-    private string? WhyNotTake(InventoryItem what)
-    {
-        var pack = Character.Inventory;
-        if (TwinIn(what) is { } twin) return twin;
-        int limit = ItemDatabase.Get(what.Id)?.StackLimit ?? 1;
-        bool fits = pack.HasRoom(what.Id) || limit > 1 && pack.Root.Contents().Where(i => i.Id == what.Id).Sum(i => limit - i.Count) >= what.Count;
-        return fits ? null : pack.NoRoomFor(what.Id);
-    }
-
-    private string? TwinIn(InventoryItem what)
-        => what.Contents().Prepend(what).FirstOrDefault(i => Character.Inventory.Refuses(i.Id)) is { } twin ? ItemDatabase.Get(twin.Id)!.AlreadyOwned : null;
+    private bool HasTwinOf(InventoryItem what) => what.Contents().Prepend(what).Any(i => Character.Inventory.Refuses(i.Id));
 
     private void Take(InventoryItem what)
     {
         Say(ChatKind.Loot, $"You pick up {DroppedThing.NameOf(what)}.");
-        Character.Inventory.Receive(what);
+        LiftUp(what);
+    }
+
+    /// <summary>Something from the ground comes up on the pointer. When that has something already, it goes into the bags.</summary>
+    private void LiftUp(InventoryItem what)
+    {
+        if (Sheet.IsCarrying || !Character.Inventory.Lift(what)) Character.Inventory.Receive(what);
         Sheet.UpdateBag();
         Journal.Refresh();
         WorldChanged?.Invoke();
@@ -169,8 +170,9 @@ public partial class GameplaySession
         Hide(number);
         _dropped[number] = thing;
         if (IsServer) return;
-        var shown = _droppedShown[number] = new GroundThing { Item = DroppedItems.NumberOf(thing.What.Id) ?? 0 };
-        _ground.Show(shown, thing.Name, thing.At, Actors?.HeldModel(CreatureGear.OnGround(shown.Item)));
+        // The same bag for everything, and no word about what it holds.
+        var shown = _droppedShown[number] = new GroundThing();
+        _ground.Show(shown, "", thing.At, Actors?.HeldModel(DroppedItems.NoModel));
     }
 
     private void Hide(int number)
@@ -198,7 +200,7 @@ public partial class GameplaySession
         foreach (var (number, thing) in _dropped.ToList()) if (thing.UntilMs <= now) Unlay(number);
     }
 
-    private List<DroppedThing>? CaptureDropped() => IsShared || Online != null || _dropped.Count == 0 ? null : _dropped.Values.ToList();
+    private List<DroppedThing>? CaptureDropped() => IsShared || Online != null || _dropped.Count == 0 ? null : _dropped.OrderBy(d => d.Key).Select(d => d.Value).ToList();
 
     private void RestoreDropped(List<DroppedThing>? saved)
     {
@@ -238,7 +240,7 @@ public partial class GameplaySession
     internal static void WriteDropped(BinaryWriter w, IReadOnlyCollection<KeyValuePair<int, DroppedThing>> things)
     {
         w.Write((ushort)things.Count);
-        foreach (var (number, thing) in things) { w.Write(number); w.Write(thing.What.Id); w.Write(thing.What.Count); WriteAt(w, thing.At); }
+        foreach (var (number, thing) in things) { w.Write(number); WriteAt(w, thing.At); }
     }
 
     private void HearDropped(BinaryReader r)
@@ -249,17 +251,16 @@ public partial class GameplaySession
                 for (int n = r.ReadUInt16(); n > 0; n--)
                 {
                     int number = r.ReadInt32();
-                    var what = new InventoryItem { Id = r.ReadShort(100), Count = r.ReadInt32() };
-                    Show(number, new DroppedThing { What = what, X = r.ReadFinite(), Y = r.ReadFinite(), Z = r.ReadFinite() });
+                    Show(number, new DroppedThing { X = r.ReadFinite(), Y = r.ReadFinite(), Z = r.ReadFinite() });
                 }
                 break;
             case DropNews.Gone: Hide(r.ReadInt32()); break;
             case DropNews.Yours:
                 if (ReadDropped(r.ReadText()) is not { } mine) break;
-                // A second Lore item may have been in the bag, or come in since the player reached for this one.
-                if (TwinIn(mine) is { } why && DropPlace() is { } at) ShowMessage(why);
-                else { Take(mine); break; }
-                if (!PutDown(mine, at)) Take(mine);
+                // Only now does this game know what it is. What the player cannot carry goes back to where it lay.
+                var spot = _reachedFor is { } reached && reached.DistanceTo(_world.Player!.GlobalPosition) < ServedReach ? reached : DropPlace();
+                if (HasTwinOf(mine) && spot is { } at && _dropped.Count < DroppedThing.Most && PutDown(mine, at)) ShowMessage(CannotCarry);
+                else Take(mine);
                 break;
         }
     }

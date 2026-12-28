@@ -95,6 +95,18 @@ internal static class GiveChecks
         Check(!game.Giving.Visible && pack.Handing == null && Has(bound.Id) == 1 && Has(heap.Id) == 20 && Has(plain.Id) == 1 && Has("field_pouch") == 1 && npc.Holding.Count == 0, "what a creature has no use for is back at once: No Drop, a piece of a stack, a bag with something in it");
         game.Content.EndDialog();
 
+        // Pieces that the player counted out go into a place each.
+        Clear();
+        pack.Root.Slots[0] = new() { Id = heap.Id, Count = 20 };
+        pack.LiftFrom(pack.Root, 0, 3);
+        game.Sheet.UpdateBag();
+        game.HandOver(npc);
+        Check(pack.Handing!.Slots.Count(s => s is { Count: 1 }) == 3 && !game.Sheet.IsCarrying && Has(heap.Id) == 17, "three pieces that were counted out fill three places");
+        game.CancelGiving();
+        Check(Has(heap.Id) == 20, "and come back with Cancel");
+        Clear();
+        pack.Root.Slots[0] = new() { Id = bound.Id };
+
         // A creature without any script.
         var mute = game.Content.Npcs.First(n => n.IsAlive && !n.Def.IsAttackable && !game.Quests!.Handles(n, "trade") && !n.Def.IsRaidBoss);
         game.TrustForTest(mute);

@@ -67,6 +67,8 @@ public sealed partial class Inventory
     public List<string> Overflow {get;set;}=[];
     /// <summary>The same for things with spent charges, which would come back full from <see cref="Overflow"/>. Null without any.</summary>
     public List<InventoryItem>? Worn {get;set;}
+    /// <summary>One place for what was just picked up and has no other yet. The pointer carries it. Null without any.</summary>
+    public InventoryItem? Hand {get;set;}
     /// <summary>What lies in the window of a trade with another player. Null without one. A save keeps it, and loading gives it back.</summary>
     public InventoryItem? Offer {get;set;}
     public int OfferCopper {get;set;}
@@ -78,10 +80,66 @@ public sealed partial class Inventory
     internal Vault? Vault;
     /// <summary>What the owner has besides this, which counts for Lore items: worn and in the bank.</summary>
     internal Func<IEnumerable<string>>? Elsewhere;
-    internal IEnumerable<string> AllIds()=>Root.Contents().SelectMany(x=>Enumerable.Repeat(x.Id,x.Count)).Concat(Overflow).Concat(Worn?.Select(x=>x.Id)??[]);
+    internal IEnumerable<string> AllIds()=>Contents().SelectMany(x=>Enumerable.Repeat(x.Id,x.Count)).Concat(Overflow).Concat(Worn?.Select(x=>x.Id)??[]);
     internal int Waiting=>Overflow.Count+(Worn?.Count??0);
 
-    internal int CountOf(string id)=>Root.Contents().Where(x=>x.Id==id).Sum(x=>x.Count);
+    internal int CountOf(string id)=>Contents().Where(x=>x.Id==id).Sum(x=>x.Count);
+    private IEnumerable<InventoryItem> Contents()=>Root.Contents().Concat(Hand?.Contents()??[]);
+
+    internal bool InHand(InventoryItem? container)=>container!=null && container==Hand;
+    /// <summary>What came up from the ground and is still on the pointer.</summary>
+    internal InventoryItem? Lifted=>Hand?.Slots.ElementAtOrDefault(0);
+    /// <summary>Takes something up. False when there is something in hand already.</summary>
+    internal bool Lift(InventoryItem item)
+    {
+        if(Lifted!=null) return false;
+        Hand=new(){Slots=[item]};
+        return true;
+    }
+
+    /// <summary>Takes so many of a stack in hand, on top of the same that are there. False when that cannot be.</summary>
+    internal bool LiftFrom(InventoryItem from,int index,int count)
+    {
+        if(from.Slots.ElementAtOrDefault(index) is not {} stack || InHand(from) || ItemDatabase.Get(stack.Id) is not {StackLimit:>1}) return false;
+        if(Lifted is {} held && (held.Id!=stack.Id || held.Used!=stack.Used)) return false;
+        Hand??=new(){Slots=[null]};
+        bool taken=count<stack.Count ? Split(from,index,Hand,0,count) : Move(from,index,Hand,0);
+        if(Lifted==null) Hand=null;
+        return taken;
+    }
+
+    /// <summary>Puts one of what is in hand in a slot that is empty or has the same.</summary>
+    internal bool PutOne(InventoryItem to,int dest)
+    {
+        if(Lifted is not {} held || to.Slots.ElementAtOrDefault(dest) is {} there && (there.Id!=held.Id || there.Used!=held.Used)) return false;
+        if(!(held.Count>1 ? Split(Hand!,0,to,dest,1) : Move(Hand!,0,to,dest))) return false;
+        if(Lifted==null) Hand=null;
+        return true;
+    }
+
+    /// <summary>Puts what is in hand with the rest, first where it came from. False when it stays, or some of it, because there is no room.</summary>
+    internal bool PutAway(InventoryItem? home=null,int index=0)
+    {
+        if(home!=null && Holds(home)) while(PutOne(home,index)) { }
+        if(Lifted is not {} item) return true;
+        if(!item.Contents().Any())
+        {
+            if((item.Count=Store(item.Id,item.Count,item.Used))>0) return false;
+            Hand=null;
+            return true;
+        }
+        if(!StoreWhole(item)) return false;
+        Hand=null;
+        return true;
+    }
+
+    /// <summary>Like <see cref="PutAway"/>, but without room it waits for some.</summary>
+    internal void EmptyHand()
+    {
+        if(Lifted is not {} item) return;
+        Hand=null;
+        Receive(item);
+    }
 
     internal void OpenOffer(int places) => (Offer,OfferCopper,Sealed)=(new(){Slots=new InventoryItem?[places]},0,false);
     internal void CloseOffer() => (Offer,OfferCopper,Sealed)=(null,0,false);
@@ -149,9 +207,16 @@ public sealed partial class Inventory
             Await(item.Id,Store(item.Id,item.Count,item.Used),item.Used);
             return;
         }
-        foreach(var bag in Containers(Root,0).Where(b=>Takes(b,item.Id)))
-            if(Array.IndexOf(bag.Slots,null) is >=0 and var free && Depth(Root,bag)+Height(item)<=10) { bag.Slots[free]=item; return; }
+        if(StoreWhole(item)) return;
         foreach(var x in item.Contents().Append(item).ToList()) Await(x.Id,x.Count,x.Used);
+    }
+
+    /// <summary>Finds a slot for a bag with everything in it.</summary>
+    private bool StoreWhole(InventoryItem item)
+    {
+        foreach(var bag in Containers(Root,0).Where(b=>Takes(b,item.Id)))
+            if(Array.IndexOf(bag.Slots,null) is >=0 and var free && Depth(Root,bag)+Height(item)<=10) { bag.Slots[free]=item; return true; }
+        return false;
     }
 
     /// <summary>Things without a free slot wait for one.</summary>
@@ -166,7 +231,7 @@ public sealed partial class Inventory
 
     private int Level(InventoryItem container)
     {
-        foreach(var place in new[]{Offer,Handing,Vault?.Own,Vault?.Shared})
+        foreach(var place in new[]{Hand,Offer,Handing,Vault?.Own,Vault?.Shared})
             if(place!=null && Depth(place,container) is >=0 and var d) return d;
         return Depth(Root,container);
     }
@@ -197,6 +262,7 @@ public sealed partial class Inventory
     {
         var left=new List<InventoryItem>();
         Clear(Root,left);
+        if(Hand!=null) Clear(Hand,left);
         foreach(var item in left) Receive(item);
         Overflow.RemoveAll(IsFleeting);
         Worn?.RemoveAll(x=>IsFleeting(x.Id));
@@ -237,7 +303,7 @@ public sealed partial class Inventory
         return quantity;
     }
 
-    private static InventoryItem Create(string id,int count,int used)=>
+    internal static InventoryItem Create(string id,int count=1,int used=0)=>
         new(){Id=id,Count=count,Used=used,Slots=new InventoryItem?[ItemDatabase.Get(id)?.BagSlots??0]};
 
     /// <summary>Puts new items in one chosen slot and returns how many did not fit.</summary>
@@ -261,9 +327,9 @@ public sealed partial class Inventory
     /// <summary>Moves part of a stack into an empty slot, or onto a stack of the same item.</summary>
     internal bool Split(InventoryItem from,int index,InventoryItem to,int dest,int count)
     {
-        if(from.Slots[index] is not {} stack || count<1 || count>=stack.Count || to.Slots[dest]==stack || Sealed && InOffer(from) || IsLocked(from,index)) return false;
+        if(from.Slots[index] is not {} stack || count<1 || count>=stack.Count || to.Slots[dest]==stack || Sealed && InOffer(from) || IsLocked(from,index) || IsLocked(to,dest)) return false;
         // Within one bag nothing has to fit anew.
-        int moved=count-(from==to ? Put(to,dest,stack.Id,count,0) : StoreAt(to,dest,stack.Id,count));
+        int moved=count-(from==to ? Put(to,dest,stack.Id,count,stack.Used) : StoreAt(to,dest,stack.Id,count,stack.Used));
         stack.Count-=moved;
         return moved>0;
     }
@@ -287,7 +353,7 @@ public sealed partial class Inventory
         used=0;
         // A bag goes empty if there is one, so that nothing is lost with it.
         foreach(bool full in (ReadOnlySpan<bool>)[false,true])
-            foreach(var bag in Containers(Root,0))
+            foreach(var bag in Hand==null ? Containers(Root,0) : Containers(Root,0).Concat(Containers(Hand,0)))
                 for(int i=0;i<bag.Slots.Length;i++)
                 {
                     if(bag.Slots[i] is not {} stack || stack.Id!=id || IsLocked(bag,i) || stack.Contents().Any()!=full) continue;
