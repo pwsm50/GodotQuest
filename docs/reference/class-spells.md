@@ -62,4 +62,6 @@ Gravity Flux hurts but does not throw anyone up, and seeing the invisible only s
 
 ## Code and checks
 
+Casting effects come from `GameplaySession.Casters()`: everyone who is casting now, whether this game or another one plays them. `CombatFeedback.ShowCasts` keeps their effects going from that, up to 100 m away. Other games send the spell with every movement (`PlayerMove.Spell`, `PetMove.Spell`), creatures through `Msg.Cast`. `CAMP_CHECK_CASTFX_ONLY=1` with `--self-test` watches each kind of caster, `CAMP_CHECK_ONLINE_ONLY=casts` does it with two players.
+
 `ClassSpells.cs` reads the file, turns each spell into an ability and holds the stacking rule. `CombatEngine.ClassSpells.cs` casts them. What a spell does to its target is shared with [item effects](item-effects.md). `CAMP_CHECK_SPELLS_ONLY=1` with `--self-test` checks the catalog and the rules, and casts every spell once. With a zone code instead of 1 it casts the spells above in that zone, and `CAMP_CHECK_ONLINE_ONLY=spells` sends them between two players. The spells above are in `GameplaySession.WorldSpells.cs`.

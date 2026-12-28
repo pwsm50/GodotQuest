@@ -308,6 +308,7 @@ public partial class GameplaySession : Node
         yield return "events";
         RegisterEditablePanels();
         _world.Hud.EnableWindowHandles();
+        _world.Hud.Cast.Bind(Combat, () => UiEdit.IsEditing);
         AddChild(PetItems = new UI.PetInventoryWindow(Sheet, () => Combat.Pet, GiveToPet));
         _world.Hud.Pet.ItemsAsked += PetItems.Toggle;
         _world.Hud.Pet.Ordered += order => Combat.OrderPet(order);

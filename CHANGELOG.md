@@ -1,12 +1,28 @@
 # EverQuest changelog
 
-<<<<<<< HEAD
 ## Unreleased — Combat numbers move fluidly
 
 - Numbers and words over heads are tossed up on a soft spring: they swell, swing a little past their place, settle and slip away, instead of rising at one speed.
 - When hits come fast, older numbers glide up out of the way of new ones.
 - See [combat](docs/reference/combat-movement.md#numbers-over-heads).
-=======
+## Unreleased — Casting effects last as long as the spell
+
+- The effects of a spell or song keep playing until it is cast or interrupted, instead of once at the start. They follow the caster.
+- It is the same for the player, creatures, pets and test players. On a server, other players and their pets show their casting effects too, which were missing.
+- Server and players have to update together.
+
+## Unreleased — See-through pictures
+
+- The ropes over Crushbone's cooking pots no longer stand on an orange sheet. The same fault is mended on ladders, chains, rugs, flags, chairs and bones in other zones.
+- See [pictures that lost their transparency](docs/reference/cutout-textures.md).
+
+## Unreleased — Cast bar that moves
+
+- The cast bar has the name of the spell or song over it. Drag it anywhere, and pull its edges or corners to any width and height.
+- It starts higher than before, clear of the hotbars. It shows only while you cast, so the interface editor (K) shows it at any time to place it.
+- Songs that Melody plays no longer use it. A song you start yourself does.
+- Only Bards have Melody, also while debug mode allows every ability. The slots no longer cover Weight, Food and Drink on the character sheet.
+
 ## Unreleased — Waypoints on the map
 
 - Right-click the full map and choose "Set Waypoint". The wisp leads you there, with a pin and a line on both maps and a dot on the compass. Every class can do it.
@@ -32,7 +48,6 @@
 - The character window has a Delete button, which also takes No Drop items. It always asks.
 - Server and players have to update together.
 - See [items on the ground](docs/reference/ground-items.md).
->>>>>>> origin/main
 
 ## Unreleased — Creatures ride lifts
 

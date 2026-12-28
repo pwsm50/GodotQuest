@@ -124,6 +124,88 @@ public partial class CombatFeedback : Node3D
         game.Character.PeriodicHealth += amount => Float(null,amount > 0 ? "HoT" : "DoT", amount);
     }
 
+    // ------------------------------------------------------------------------------------------------ while casting
+
+    /// <summary>A spell that somebody is casting, with what plays on them until it ends.</summary>
+    private sealed class Cast(AbilityDef spell)
+    {
+        internal readonly AbilityDef Spell = spell;
+        internal readonly List<(CpuParticles3D Stream, int Anchor)> Streams = new();
+        internal float Age;
+        internal bool Started, Seen;
+    }
+
+    private const int MostStreams = 48;
+    private const float CastSightMeters = 100f, CastOverdueSeconds = 1.5f;
+    private readonly Dictionary<string, Cast> _casts = new();
+    private readonly List<(CpuParticles3D Stream, float Left)> _fading = new();
+    private readonly List<string> _ended = new();
+    private int _streams;
+    /// <summary>Who shows casting effects right now, by id. The player's own is empty.</summary>
+    internal IReadOnlyCollection<string> CastersShown => _casts.Where(c => c.Value.Started).Select(c => c.Key).ToArray();
+    internal int StreamsOf(string id) => _casts.TryGetValue(id, out var cast) ? cast.Streams.Count(s => s.Stream.Emitting) : 0;
+
+    /// <summary>Casting effects follow what each caster is doing now, so they end with the spell however it ends.</summary>
+    private void ShowCasts(float dt)
+    {
+        for (int i = _fading.Count - 1; i >= 0; i--)
+        {
+            var (stream, left) = _fading[i];
+            if ((left -= dt) > 0f) { _fading[i] = (stream, left); continue; }
+            stream.QueueFree();
+            _fading.RemoveAt(i);
+        }
+        foreach (var cast in _casts.Values) cast.Seen = false;
+        if (_catalog.IsCompletedSuccessfully && GetViewport().GetCamera3D() is { } camera)
+            foreach (var caster in _game.Casters())
+            {
+                if (caster.Id != "" && camera.GlobalPosition.DistanceTo(caster.Foot) > CastSightMeters) continue;
+                if (_casts.TryGetValue(caster.Id, out var cast) && cast.Spell.Id != caster.Spell.Id) { EndCast(cast); cast = null; }
+                if (cast == null) _casts[caster.Id] = cast = new Cast(caster.Spell);
+                cast.Seen = true;
+                cast.Age += dt;
+                // The end of a creature's spell can get lost, when whoever fought it is gone.
+                if (caster.IsCreature && cast.Age > cast.Spell.CastTimeSeconds + CastOverdueSeconds) { EndCast(cast); continue; }
+                if (!cast.Started) StartCast(caster, cast);
+                if (cast.Streams.Count == 0) continue;
+                float height = caster.Id == "" ? Height(null) : _game.Actors.GetActorHeight(caster.Id);
+                foreach (var (stream, anchor) in cast.Streams) stream.GlobalPosition = Center(caster.Foot, height, caster.Yaw, anchor, caster.Id == "");
+            }
+        _ended.Clear();
+        foreach (var (id, cast) in _casts) if (!cast.Seen) _ended.Add(id);
+        foreach (string id in _ended) { EndCast(_casts[id]); _casts.Remove(id); }
+    }
+
+    private void StartCast(Caster caster, Cast cast)
+    {
+        var emitters = _catalog.Result.Get(cast.Spell, true).ToList();
+        // In a crowd some wait until others are done, but never the player.
+        if (caster.Id != "" && _streams + emitters.Count > MostStreams) return;
+        cast.Started = true;
+        if (DisplayServer.GetName() == "headless") return;
+        foreach (var emitter in emitters)
+        {
+            if (Particles(emitter, cast: true, steady: true) is not { } stream) continue;
+            AddChild(stream);
+            cast.Streams.Add((stream, emitter.Anchor));
+            _streams++;
+            ParticlesStarted++;
+            stream.Emitting = true;
+        }
+    }
+
+    /// <summary>Nothing new comes, and what is in the air fades.</summary>
+    private void EndCast(Cast cast)
+    {
+        foreach (var (stream, _) in cast.Streams)
+        {
+            stream.Emitting = false;
+            _fading.Add((stream, (float)stream.Lifetime));
+            _streams--;
+        }
+        cast.Streams.Clear();
+    }
+
     private float Height(CombatMob? mob) => mob == null ? _world.Player!.VisualHeightMeters : _game.Actors.GetActorHeight(mob.DefId);
     private Vector3 Foot(CombatMob? mob) => mob == null ? _world.Player!.VisualPosition : new(mob.X,mob.Y,mob.Z);
     public void Float(CombatMob? mob, string kind, int amount) => Float(mob,kind,amount,null);
@@ -160,6 +242,7 @@ public partial class CombatFeedback : Node3D
 
     public override void _Process(double delta)
     {
+        ShowCasts((float)delta);
         var camera = GetViewport().GetCamera3D();
         if (camera == null) return;
         _layer.Visible = !_game.Sheet.Visible && !_game.Escape.Visible && !_game.SpellBook.Visible;
@@ -184,63 +267,82 @@ public partial class CombatFeedback : Node3D
 
     public void Play(AbilityDef ability, CombatMob? target, bool cast)
     {
+        // What takes time to cast plays for as long as it does, see ShowCasts.
+        if (cast && ability.CastTimeSeconds > 0f && ability.Kind != AbilityKind.Ability)
+        {
+            if (_casts.TryGetValue(target?.DefId ?? "", out var current) && current.Spell.Id == ability.Id)
+            {
+                if (current.Streams.Count == 0) current.Started = false;
+                current.Age = 0f;
+            }
+            return;
+        }
         if (DisplayServer.GetName() == "headless" || !_catalog.IsCompletedSuccessfully) return;
         foreach (var emitter in _catalog.Result.Get(ability,cast))
         {
             if (_bursts >= 36) return;
-            if (!_textures.TryGetValue(emitter.Image,out var texture))
-            {
-                if (emitter.Image.Length == 0)
-                    texture = CourtTheme.Vector(64,64,"<circle cx='32' cy='32' r='32' fill='url(#glow)'/><circle cx='32' cy='32' r='10' fill='white'/>");
-                else
-                {
-                    using var image = Image.LoadFromFile(emitter.Image);
-                    if (image == null || image.IsEmpty()) continue;
-                    image.FlipY();
-                    texture = ImageTexture.CreateFromImage(image);
-                }
-                _textures[emitter.Image] = texture;
-            }
-            float height = Height(target);
-            var center = Foot(target) + Vector3.Up * height * (emitter.Anchor switch { 7 => .07f, 6 => .93f, _ => .52f });
-            // In first person one's own effects would burst inside the eyes.
-            if (target == null && _world.CameraRig.FirstPerson) center += _world.Player!.VisualForward * 1.2f + Vector3.Down * height * .2f;
-            if (emitter.Anchor is 4 or 5)
-            {
-                float yaw = target?.Yaw ?? _world.Player!.FacingYaw;
-                center += new Vector3(Mathf.Cos(yaw),0,-Mathf.Sin(yaw)) * (emitter.Anchor == 4 ? .31f : -.31f);
-            }
-            var (columns,rows) = SpellEffects.Grid(texture.GetWidth(),texture.GetHeight(),emitter.Frames);
-            var mat = new StandardMaterial3D
-            {
-                AlbedoTexture = texture, VertexColorUseAsAlbedo = true,
-                Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
-                BlendMode = BaseMaterial3D.BlendModeEnum.Add,
-                ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
-                BillboardMode = BaseMaterial3D.BillboardModeEnum.Particles,
-                TextureRepeat = false,
-                ParticlesAnimHFrames = columns,
-                ParticlesAnimVFrames = rows
-            };
-            var start = emitter.Start.V < .1f ? emitter.End : emitter.Start;
-            if (start.V < .1f) start = Colors.White;
-            var burst = new CpuParticles3D
-            {
-                Mesh = new QuadMesh { Size = Vector2.One * emitter.Size, Material = mat },
-                Amount = cast ? 7 : 10, Lifetime = emitter.Life, OneShot = true, Explosiveness = cast ? .36f : .84f,
-                EmissionShape = CpuParticles3D.EmissionShapeEnum.Sphere, EmissionSphereRadius = cast ? .22f : .36f,
-                Direction = Vector3.Up, Spread = cast ? 38f : 110f, Gravity = Vector3.Up*.27f,
-                InitialVelocityMin = .34f, InitialVelocityMax = cast ? 1.25f : 1.9f,
-                AnimSpeedMin = 1, AnimSpeedMax = 1,
-                ColorRamp = new Gradient { Offsets = [0,.16f,.65f,1], Colors = [new Color(start,0),start,emitter.End,new Color(emitter.End,0)] },
-                CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, Emitting = false
-            };
+            if (Particles(emitter, cast, steady: false) is not { } burst) continue;
             AddChild(burst);
-            burst.GlobalPosition = center;
+            burst.GlobalPosition = Center(Foot(target), Height(target), target?.Yaw ?? _world.Player!.FacingYaw, emitter.Anchor, target == null);
             _bursts++;
             ParticlesStarted++;
             burst.Finished += () => { _bursts--; burst.QueueFree(); };
             burst.Emitting = true;
         }
+    }
+
+    private Vector3 Center(Vector3 foot, float height, float yaw, int anchor, bool own)
+    {
+        var center = foot + Vector3.Up * height * (anchor switch { 7 => .07f, 6 => .93f, _ => .52f });
+        // In first person one's own effects would burst inside the eyes.
+        if (own && _world.CameraRig.FirstPerson) center += _world.Player!.VisualForward * 1.2f + Vector3.Down * height * .2f;
+        if (anchor is 4 or 5) center += new Vector3(Mathf.Cos(yaw),0,-Mathf.Sin(yaw)) * (anchor == 4 ? .31f : -.31f);
+        return center;
+    }
+
+    private Texture2D? TextureOf(SpellEffects.Emitter emitter)
+    {
+        if (_textures.TryGetValue(emitter.Image,out var texture)) return texture;
+        if (emitter.Image.Length == 0)
+            texture = CourtTheme.Vector(64,64,"<circle cx='32' cy='32' r='32' fill='url(#glow)'/><circle cx='32' cy='32' r='10' fill='white'/>");
+        else
+        {
+            using var image = Image.LoadFromFile(emitter.Image);
+            if (image == null || image.IsEmpty()) return null;
+            image.FlipY();
+            texture = ImageTexture.CreateFromImage(image);
+        }
+        return _textures[emitter.Image] = texture;
+    }
+
+    /// <param name="steady">They keep coming evenly until told to stop, instead of in one burst. A burst is dense for a moment. These need more, and to start outside the body, to be seen at any time.</param>
+    private CpuParticles3D? Particles(SpellEffects.Emitter emitter, bool cast, bool steady)
+    {
+        if (TextureOf(emitter) is not { } texture) return null;
+        var (columns,rows) = SpellEffects.Grid(texture.GetWidth(),texture.GetHeight(),emitter.Frames);
+        var mat = new StandardMaterial3D
+        {
+            AlbedoTexture = texture, VertexColorUseAsAlbedo = true,
+            Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
+            BlendMode = BaseMaterial3D.BlendModeEnum.Add,
+            ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
+            BillboardMode = BaseMaterial3D.BillboardModeEnum.Particles,
+            TextureRepeat = false,
+            ParticlesAnimHFrames = columns,
+            ParticlesAnimVFrames = rows
+        };
+        var start = emitter.Start.V < .1f ? emitter.End : emitter.Start;
+        if (start.V < .1f) start = Colors.White;
+        return new CpuParticles3D
+        {
+            Mesh = new QuadMesh { Size = Vector2.One * emitter.Size, Material = mat },
+            Amount = steady ? 20 : cast ? 7 : 10, Lifetime = emitter.Life, OneShot = !steady, Explosiveness = steady ? 0f : cast ? .36f : .84f,
+            EmissionShape = CpuParticles3D.EmissionShapeEnum.Sphere, EmissionSphereRadius = steady ? .42f : cast ? .22f : .36f,
+            Direction = Vector3.Up, Spread = cast ? 38f : 110f, Gravity = Vector3.Up*.27f,
+            InitialVelocityMin = .34f, InitialVelocityMax = cast ? 1.25f : 1.9f,
+            AnimSpeedMin = 1, AnimSpeedMax = 1,
+            ColorRamp = new Gradient { Offsets = [0,.16f,.65f,1], Colors = [new Color(start,0),start,emitter.End,new Color(emitter.End,0)] },
+            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, Emitting = false
+        };
     }
 }

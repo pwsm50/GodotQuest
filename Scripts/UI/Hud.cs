@@ -49,6 +49,7 @@ public partial class Hud : CanvasLayer
 
     internal PetWindow Pet { get; private set; } = null!;
     internal ExperienceWindow Experience { get; private set; } = null!;
+    internal CastBar Cast { get; private set; } = null!;
     private PlayerFrame _target = null!, _targetOfTarget = null!;
     private ExtendedTargets _extended = null!;
     private EffectStrip _buffs = null!, _debuffs = null!;
@@ -250,12 +251,16 @@ public partial class Hud : CanvasLayer
         UiKit.Place(Pet,Control.LayoutPreset.TopLeft,28,278,28+PetWindow.Wide,278+PetWindow.High);
         Experience=new ExperienceWindow();
         _root.AddChild(Experience);
-        // Above the cast bar, and clear of three rows of hotbar.
+        // Clear of three rows of hotbar.
         UiKit.Place(Experience,Control.LayoutPreset.CenterBottom,-ExperienceWindow.Wide/2,-180-ExperienceWindow.High,ExperienceWindow.Wide/2,-180);
         _songs=new SongRow();
         _root.AddChild(_songs);
         // Just above the experience bar.
         UiKit.Place(_songs,Control.LayoutPreset.CenterBottom,-SongRow.MinWidth/2,-215-SongRow.RowHeight,SongRow.MinWidth/2,-215);
+        Cast=new CastBar();
+        _root.AddChild(Cast);
+        // Clear of the songs, and of player and target frames next to each other.
+        UiKit.Place(Cast,Control.LayoutPreset.CenterBottom,-CastBar.Wide/2,-450-CastBar.High,CastBar.Wide/2,-450);
     }
 
     private void BuildWorldMapOverlay()
@@ -319,6 +324,7 @@ public partial class Hud : CanvasLayer
             list.Add(("hud_songs","Bard Songs",_songs));
             list.Add(("hud_pet","Pet",Pet));
             list.Add(("hud_experience","Experience",Experience));
+            list.Add(("hud_cast","Cast Bar",Cast));
         }
         return list;
     }
@@ -335,6 +341,7 @@ public partial class Hud : CanvasLayer
         FloatingPanel.AttachHud(Pet,"pet",.88f,clicked:_=>PetPicked?.Invoke());
         FloatingPanel.AttachHud(_minimap,"minimap",.8f,_minimap.Grip,_=>_minimap.PickPointed());
         Experience.EnableHandles();
+        Cast.EnableHandles();
         if (_compass != null) FloatingPanel.AttachHud(_compass,"compass",.8f);
         FloatingPanel.AttachHud(_perfPanel,"fps",.87f);
     }

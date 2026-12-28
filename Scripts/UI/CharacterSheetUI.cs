@@ -127,6 +127,8 @@ public partial class CharacterSheetUI : CanvasLayer
         return (name, name switch { "MainHand" or "OffHand" or "Range" => 1, "Neck" or "Finger" => 4, "Ear" or "Face" => 3, _ => 2 });
     }
 
+    internal IEnumerable<Control> RowsForTest => _values.Values.Select(v => v.row);
+
     public CharacterSheetUI(CharacterState character, string? assetsRoot = null)
     {
         _character = character;
@@ -167,24 +169,27 @@ public partial class CharacterSheetUI : CanvasLayer
         }
         Box(p, 930, 196, 856, 1298);
         Section(p, "Vitals", 964, 220, 374); Section(p, "Resists", 1378, 220, 374);
-        Section(p, "Attributes", 964, 516, 374); Section(p, "Defense", 1378, 574, 374);
+        Section(p, "Attributes", 964, 516, 374);
+        // Closer together for a bard, whose Melody slots go below.
+        int step = character.Class == ClassId.Bard ? 42 : 58, defense = step == 58 ? 574 : 480;
+        Section(p, "Defense", 1378, defense, 374);
         BuildInventory(p);
-        void Column(int x, int y, string[] keys)
+        void Column(int x, int y, string[] keys, int step = 58)
         {
             foreach (string key in keys)
             {
-                var row = At(p, new Control(), x, y, 374, 54);
+                var row = At(p, new Control(), x, y, 374, step - 4);
                 string label = key switch { "HP" => "Health", "END" => "Endurance", "RUN_SPEED" => "Run Speed", "WEIGHT" => "Weight", "FOOD" => "Food", "DRINK" => "Drink", _ => FindLine(key)?.Label.Replace(" Resist", "") ?? key };
-                Txt(row, label, 0, 0, 218, 54, 25, White, bold: true);
-                _values[key] = (row, Txt(row, "", 206, 0, 168, 54, 25, key.StartsWith("SV_") ? Green : "ffffff", align: Right, bold: true),
-                    Txt(row, "", 319, 0, 55, 54, 22, Gold, align: Right, bold: true));
-                y += 58;
+                Txt(row, label, 0, 0, 218, step - 4, 25, White, bold: true);
+                _values[key] = (row, Txt(row, "", 206, 0, 168, step - 4, 25, key.StartsWith("SV_") ? Green : "ffffff", align: Right, bold: true),
+                    Txt(row, "", 319, 0, 55, step - 4, 22, Gold, align: Right, bold: true));
+                y += step;
             }
         }
         Column(964, 266, ["HP", "END", "RUN_SPEED", "MANA"]);
         Column(964, 564, ["STR", "STA", "AGI", "DEX", "WIS", "INT", "CHA"]);
-        Column(1378, 266, ["SV_MAGIC", "SV_FIRE", "SV_COLD", "SV_DISEASE", "SV_POISON"]);
-        Column(1378, 622, ["AC", "ATK", "HASTE", "WEIGHT", "FOOD", "DRINK"]);
+        Column(1378, 266, ["SV_MAGIC", "SV_FIRE", "SV_COLD", "SV_DISEASE", "SV_POISON"], step);
+        Column(1378, defense + 48, ["AC", "ATK", "HASTE", "WEIGHT", "FOOD", "DRINK"], step);
         Btn(p, "Skills", 1362, 1528, 112, 56, () => OpenSkills?.Invoke(), size: 21);
         Btn(p, "Loot", 1486, 1528, 112, 56, () => OpenLoot?.Invoke(), size: 21);
         Btn(p, "Book", 1610, 1528, 100, 56, () => OpenBook?.Invoke(), size: 21);

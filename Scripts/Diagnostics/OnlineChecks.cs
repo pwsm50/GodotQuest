@@ -210,11 +210,21 @@ internal static class OnlineChecks
                 await Pets(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until, Wait, Picture);
                 return failures == 0;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "casts")
+            {
+                await CastEffectChecks.Online(app, friend, Check, Until, Wait, Picture);
+                return failures == 0;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "places")
             {
                 friend.Close();
                 await Until(() => !game.OtherPlayers.Any(), "the second to go", 10);
                 await Places(app, form, zone, () => said, Tell, Check, Until, Wait, Picture);
+                return failures == 0;
+            }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "cast")
+            {
+                Check(await CastBarChecks.Run(app.World, name => Picture(name, .2)), "the cast bar works on a server");
                 return failures == 0;
             }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "waypoint")

@@ -17,11 +17,12 @@ public partial class CharacterSheetUI
     internal event Action? MelodyChanged;
     internal Button MelodySlotForTest(int i)=>_songs[i];
     internal Button MelodyPlayForTest=>_play;
+    internal bool MelodyClearForTest=>_songs.Append(_play).All(b=>RowsForTest.All(r=>!r.GetGlobalRect().Intersects(b.GetGlobalRect())));
 
     internal void BindMelody(CombatEngine combat,SpellBookUI book)
     {
         _melody=combat;
-        // Other classes only sing while debug mode allows every ability.
+        // Bards only, also while debug mode allows every ability.
         var p=_melodyPanel=At(_root.GetChild<Control>(0),new Control {MouseFilter=Control.MouseFilterEnum.Ignore},0,0,0,0);
         Section(p,"Melody",1378,812,250);
         _play=Btn(p,"",1642,802,110,52,()=>{ combat.ToggleMelody(); UpdateMelody(); },size:21);
@@ -49,7 +50,7 @@ public partial class CharacterSheetUI
     private void UpdateMelody()
     {
         if(_melody==null) return;
-        _melodyPanel.Visible=_character.Class==ClassId.Bard || _character.AllAbilities;
+        _melodyPanel.Visible=_character.Class==ClassId.Bard;
         if(_songIcons!=GameIcons.Version) { _songIcons=GameIcons.Version; Array.Fill(_songsShown,null); }
         _play.Text=_melody.IsMelodyEnabled ? "Stop" : "Play";
         _play.Disabled=!_melody.MelodySlots.Any(id=>id.Length>0);
