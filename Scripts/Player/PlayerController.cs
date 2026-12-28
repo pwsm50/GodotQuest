@@ -46,7 +46,23 @@ public partial class PlayerController : CharacterBody3D
     /// <summary>The pace of the swimming clip where it also has to serve for treading water.</summary>
     internal const float SwimIdleRate = .6f;
     public const float TurnAnimationSeconds = 0.22f;
+    /// <summary>Turning on the spot is never slower than this, however wide the circle is.</summary>
     public const float TurnRateRadiansPerSecond = 2.8f;
+    public const int MinTurnRadius = 1, MaxTurnRadius = 100, DefaultTurnRadius = 11;
+
+    /// <summary>The circle that a runner without any haste makes at this setting: 0.25 m at 1, and twice as wide every 10 steps, up to 250 m.</summary>
+    internal static float TurnRadiusMeters(int setting)
+        => .25f * MathF.Pow(1000f, (Math.Clamp(setting, MinTurnRadius, MaxTurnRadius) - MinTurnRadius) / (float)(MaxTurnRadius - MinTurnRadius));
+
+    /// <summary>Radians per second while a turn key is down. It does not depend on the speed, so a key press turns as far on foot, in the water and on a mount.</summary>
+    internal static float TurnRate(int setting, bool moves)
+    {
+        float rate = RunSpeed / TurnRadiusMeters(setting);
+        return moves ? rate : MathF.Max(rate, TurnRateRadiansPerSecond);
+    }
+
+    /// <summary>The player's own setting from 1 to 100.</summary>
+    internal int TurnRadius { get; set; } = DefaultTurnRadius;
     /// <summary>Base multiplier for walk/run clip playback; the options slider changes it at runtime.</summary>
     public const float DefaultAnimationSpeedMultiplier = 1.90f;
     /// <summary>Fall animation only shows after dropping this far below the airborne apex (a 1.2 m jump stays in Jump).</summary>
@@ -627,7 +643,7 @@ public partial class PlayerController : CharacterBody3D
             // A/D turn unless Ctrl or the right mouse button is down.
             if (MathF.Abs(turnInput) > 0.01f)
             {
-                float deltaYaw = turnInput * TurnRateRadiansPerSecond * dt;
+                float deltaYaw = turnInput * TurnRate(TurnRadius, moveInput != Vector2.Zero) * dt;
                 FacingYaw += deltaYaw;
                 // A/D turn the camera with the character unless left mouse is held: then the camera
                 // stays where it is and only the character turns.

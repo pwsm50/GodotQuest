@@ -45,12 +45,14 @@ internal enum Msg : byte
     Split = 190, Inspect, Inspected,
     // The shelves of merchants. The last two come from the server.
     ShopOpen = 200, ShopClose, ShopTake, ShopGive, ShopShelf, ShopTaken,
+    // Player killing: whom the player may attack, how a rival is, what one does to another, and the end of one.
+    Rivals = 195, RivalState, RivalBlow, RivalFall,
 }
 
 internal static class Wire
 {
     /// <summary>Raise this whenever a message changes. Game and server have to agree on it.</summary>
-    internal const int Protocol = 30;
+    internal const int Protocol = 32;
     internal const int DefaultPort = 27960;
     internal const uint Magic = 0x43435145;
     /// <summary>The certificate carries this name, whatever the address of the server.</summary>
@@ -62,6 +64,8 @@ internal static class Wire
     /// <summary>The largest character, unpacked.</summary>
     internal const int MaxText = 16 * 1024 * 1024;
     internal const int MaxChat = 400;
+    /// <summary>In place of a name: the player says it through their pet.</summary>
+    internal const string FromPet = "*pet";
 
     internal static byte[] Pack(Msg kind, Action<BinaryWriter>? body = null)
     {
@@ -158,20 +162,21 @@ internal static class Wire
 /// <param name="Gear">What they wear and hold, see <see cref="Player.WornGear"/>.</param>
 /// <param name="Illusion">The race that a spell lets them look like, or 0.</param>
 /// <param name="Trades">They have a stall in the Bazaar. Only the server fills this in too.</param>
+/// <param name="Red">From a game: they follow Discord. From the server: others may attack them.</param>
 /// <param name="Guild">Only the server fills this in, and <paramref name="Rank"/>, which counts from the leader down.</param>
 /// <param name="Keeper">For a test player, whoever summoned them. Only the server fills this in too.</param>
-internal sealed record PlayerLook(string Name, byte Race, byte Class, byte Gender, byte Face, byte Level, string Gear = "", int Illusion = 0, string Guild = "", byte Rank = 0, float Size = 0f, int Mount = 0, string Keeper = "", bool Trades = false)
+internal sealed record PlayerLook(string Name, byte Race, byte Class, byte Gender, byte Face, byte Level, string Gear = "", int Illusion = 0, string Guild = "", byte Rank = 0, float Size = 0f, int Mount = 0, string Keeper = "", bool Trades = false, bool Red = false)
 {
     internal void Write(BinaryWriter w)
     {
-        w.Write(Name); w.Write(Race); w.Write(Class); w.Write(Gender); w.Write(Face); w.Write(Level); w.Write(Gear); w.Write(Illusion); w.Write(Guild); w.Write(Rank); w.Write(Size); w.Write(Mount); w.Write(Keeper); w.Write(Trades);
+        w.Write(Name); w.Write(Race); w.Write(Class); w.Write(Gender); w.Write(Face); w.Write(Level); w.Write(Gear); w.Write(Illusion); w.Write(Guild); w.Write(Rank); w.Write(Size); w.Write(Mount); w.Write(Keeper); w.Write(Trades); w.Write(Red);
     }
 
     /// <summary>For lists, where nobody sees their clothes.</summary>
     internal PlayerLook Plain => this with { Gear = "" };
 
     internal static PlayerLook Read(BinaryReader r)
-        => new(r.ReadShort(), r.ReadByte(), r.ReadByte(), r.ReadByte(), r.ReadByte(), r.ReadByte(), r.ReadShort(Player.WornGear.MostLetters), r.ReadInt32(), r.ReadShort(), r.ReadByte(), Math.Clamp(r.ReadFinite(), 0f, 12f), r.ReadInt32(), r.ReadShort(), r.ReadBoolean());
+        => new(r.ReadShort(), r.ReadByte(), r.ReadByte(), r.ReadByte(), r.ReadByte(), r.ReadByte(), r.ReadShort(Player.WornGear.MostLetters), r.ReadInt32(), r.ReadShort(), r.ReadByte(), Math.Clamp(r.ReadFinite(), 0f, 12f), r.ReadInt32(), r.ReadShort(), r.ReadBoolean(), r.ReadBoolean());
 }
 
 /// <summary>The pet of a player as others see it. Without a name there is none.</summary>
@@ -260,16 +265,16 @@ internal sealed record CreatureState(ushort Number, string Id, int Type, byte Le
 /// <param name="Holder">The player it is after, or 0.</param>
 /// <param name="Shielded">Players cannot hurt it, which quest scripts change.</param>
 /// <param name="OnPet">It is after that player's pet.</param>
-internal readonly record struct CreatureVitals(int Hp, int MaxHp, ushort Holder, bool Flees, bool Cornered, bool Shielded, bool OnPet = false)
+internal readonly record struct CreatureVitals(int Hp, int MaxHp, ushort Holder, bool Flees, bool Cornered, bool Shielded, bool OnPet = false, bool Astray = false)
 {
     internal void Write(BinaryWriter w)
     {
-        w.Write(Hp); w.Write(MaxHp); w.Write(Holder); w.Write((byte)((Flees ? 1 : 0) | (Cornered ? 2 : 0) | (Shielded ? 4 : 0) | (OnPet ? 8 : 0)));
+        w.Write(Hp); w.Write(MaxHp); w.Write(Holder); w.Write((byte)((Flees ? 1 : 0) | (Cornered ? 2 : 0) | (Shielded ? 4 : 0) | (OnPet ? 8 : 0) | (Astray ? 16 : 0)));
     }
 
     internal static CreatureVitals Read(BinaryReader r)
     {
         var (hp, most, holder, flags) = (r.ReadInt32(), r.ReadInt32(), r.ReadUInt16(), r.ReadByte());
-        return new(hp, most, holder, (flags & 1) != 0, (flags & 2) != 0, (flags & 4) != 0, (flags & 8) != 0);
+        return new(hp, most, holder, (flags & 1) != 0, (flags & 2) != 0, (flags & 4) != 0, (flags & 8) != 0, (flags & 16) != 0);
     }
 }

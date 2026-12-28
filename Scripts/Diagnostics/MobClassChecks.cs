@@ -24,6 +24,7 @@ internal static class MobClassChecks
         Casting();
         Fighting();
         Defending();
+        Resting();
         foreach (string error in CombatEngine.CombatSelfCheck()) Check(false, "combat self-check: " + error);
         GD.Print($"MOBCLASS rules: {_failures} failures");
         return _failures == 0;
@@ -230,6 +231,78 @@ internal static class MobClassChecks
         Check(summons == 1, "a hurt creature summons the player");
     }
 
+    /// <summary>What a creature does when its fight is over or going badly: heal, gate and hide.</summary>
+    private static void Resting()
+    {
+        int open = Expansions.Open;
+        CharacterState player = Player(ClassId.Warrior, 30);
+        player.DebugUnkillable = true;
+        CombatEngine engine = Engine(player);
+        CombatMob hurt = Custom(engine, ClassId.Warrior, 20);
+        hurt.MaxHp = 1000;
+        hurt.Hp = 500;
+        hurt.PlayerDamage = 500;
+        hurt.Aggroed = true;
+        hurt.Z = 50f;
+        Fight(engine, 30);
+        Check(hurt.Hp == 500, "a creature in a fight does not heal by itself");
+        hurt.Aggroed = false;
+        hurt.IsQuarreling = true;
+        Fight(engine, 30);
+        Check(hurt.Hp == 500, "nor while it fights another creature");
+        hurt.IsQuarreling = false;
+        Fight(engine, 30);
+        int soon = hurt.Hp;
+        Fight(engine, 60);
+        Check(soon is >= 700 and <= 800 && hurt.Hp == 1000 && hurt.PlayerDamage == 0, $"at rest it has {soon} of 1000 after half a minute, all after two, and forgets who hurt it");
+
+        CombatMob Priest(int seed, bool astray)
+        {
+            engine = Engine(player, seed);
+            CombatMob priest = Mob(engine, "a test cleric", "nowhere", 40, 20f, 1000);
+            priest.Hp = 190;
+            priest.Aggroed = priest.Fleeing = true;
+            priest.Astray = astray;
+            return priest;
+        }
+        bool Gates(int expansion, bool astray, int seed = 7)
+        {
+            Expansions.Set(expansion);
+            CombatMob priest = Priest(seed, astray);
+            bool gone = false;
+            engine.MobCastFinished += (_, spell, _, _) => gone |= spell.Name == "Gate";
+            for (float t = 0; t < 12 && !gone; t += .1f) engine.Tick(.1f);
+            return gone;
+        }
+        Check(Enumerable.Range(0, 10).Count(i => Gates(Expansions.Kunark, true, i)) >= 9, "a caster on the run at a fifth of its health gates");
+        Check(!Gates(Expansions.Classic, true), "but not before Kunark is open");
+        Check(!Gates(Expansions.Kunark, false), "nor beside its post");
+        Expansions.Set(Expansions.Kunark);
+        CombatMob stunned = Priest(3, true);
+        for (float t = 0; t < 4 && stunned.Casting == null; t += .1f) engine.Tick(.1f);
+        bool began = stunned.Casting?.Name == "Gate";
+        stunned.Effects.Add(new ActiveEffect { Id = "stun", IsStun = true, DurationSeconds = 1, RemainingSeconds = 1 });
+        engine.Tick(.2f);
+        Check(began && stunned.Casting == null, "a stun keeps it here");
+        Expansions.Set(open);
+
+        engine = Engine(player);
+        CombatMob spirit = Custom(engine, ClassId.Warrior, 20);
+        spirit.Profile = MobClassDatabase.Profiles.First(p => p.Name == "a mist elemental" && p.Spells.Entries.Any(e => e.Spell.Has(12))) with { Level = 20 };
+        for (int i = 0; i < 10; i++) engine.Tick(1f);
+        Check(spirit.IsInvisible, "an air elemental at rest is invisible");
+        spirit.Aggroed = true;
+        Fight(engine, 10);
+        Check(!spirit.IsInvisible, "and appears with its first blow");
+        Fight(engine, 60);
+        Check(!spirit.IsInvisible, "and stays in sight for the fight");
+        spirit.Aggroed = false;
+        for (int i = 0; i < 10; i++) engine.Tick(1f);
+        Check(spirit.IsInvisible, "then it vanishes again");
+        engine.DamageMob(spirit, 5, "Tester");
+        Check(!spirit.IsInvisible, "a wound gives it away");
+    }
+
     private static void Defending()
     {
         CharacterState player = Player(ClassId.Warrior, 50);
@@ -241,6 +314,7 @@ internal static class MobClassChecks
         engine.Message += said.Add;
         engine.SetTarget(mob);
         mob.Hp = mob.MaxHp / 20;
+        mob.Aggroed = true;
         int hp = mob.Hp;
         engine.StartAutoAttack();
         Fight(engine, 8);
@@ -336,7 +410,61 @@ internal static class MobClassChecks
             game.TickForTest(8, 80);
             Check(game.Content.FindNpc(pet.DefId) == null && game.Content.Npcs.Count < before, "the pet leaves with its owner");
         }
+        Leaving(game, world);
         GD.Print($"MOBCLASS {world.ZoneCode}: {_failures} failures");
         return _failures == 0;
+    }
+
+    /// <summary>A creature gates out of a fight in the world, comes back, heals and hides.</summary>
+    private static void Leaving(GameplaySession game, WorldSession world)
+    {
+        int open = Expansions.Open;
+        Expansions.Set(Expansions.Kunark);
+        var player = world.Player!;
+        var home = player.GlobalPosition;
+        SpawnedNpc npc = game.SpawnForTest(new NpcDef
+        {
+            Id = "mobclass_" + Guid.NewGuid().ToString("N"), Name = "a test cleric", Kind = NpcKind.Mob, IsAttackable = true, ModelCode = "hum", Level = 40, HeightFeet = 6,
+            MaxHp = 1000, DamageMin = 1, DamageMax = 2, AttackDelaySeconds = 2, RespawnSeconds = float.PositiveInfinity,
+            OffsetX = home.X - game.Content.OriginX, OffsetZ = home.Z - game.Content.OriginZ, GroundHintY = home.Y,
+        });
+        CombatMob mob = game.MobOf(npc)!;
+        mob.Profile = MobClassDatabase.Find(0, "nowhere", "a test cleric", 40);
+        Vector3 Now() => new(npc.WorldX, npc.WorldY, npc.WorldZ);
+        var post = Now();
+        game.Combat.Anger(mob, 50);
+        game.TickForTest(.2f, 2);
+        // It has followed the player this far.
+        var away = post + new Vector3(45, 0, 0);
+        game.PlaceForTest(npc, away);
+        player.TeleportTo(away + new Vector3(4, 1, 0));
+        mob.Hp = 180;
+        bool gated = false;
+        for (int i = 0; i < 300 && !gated; i++) { game.TickForTest(.1f, 1); gated = Now().DistanceTo(post) < 2f; }
+        Check(gated && mob.Hp >= 400 && mob.Aggroed, $"it gates to its post and is stronger there ({mob.Hp}/1000), and still hates the player");
+        for (int i = 0; i < 100 && Now().DistanceTo(post) < 8f; i++) game.TickForTest(.1f, 1);
+        Check(Now().DistanceTo(post) >= 8f, "then it comes back for more");
+        game.Combat.Forget(mob);
+        int hp = mob.Hp;
+        game.TickForTest(20, 200);
+        Check(!mob.Aggroed && mob.Hp > hp, $"it heals once the fight is over ({hp} to {mob.Hp})");
+
+        ActiveEffect Lasting() => new() { Id = "test", Name = "Test", DurationSeconds = 600, RemainingSeconds = 600 };
+        game.SelectTarget(npc);
+        var veil = Lasting();
+        veil.IsInvisible = true;
+        mob.Effects.Add(veil);
+        game.TickForTest(.2f, 2);
+        game.SelectTarget(npc);
+        Check(npc.Unseen && game.Target != npc, "nobody can see or target an invisible creature");
+        var sight = Lasting();
+        sight.SeesInvisible = true;
+        game.Character.AddEffect(sight);
+        game.TickForTest(.2f, 2);
+        game.SelectTarget(npc);
+        Check(!npc.Unseen && game.Target == npc, "except who sees the invisible");
+        game.Character.RemoveEffect(sight.Id);
+        Expansions.Set(open);
+        game.Combat.DismissMob(mob);
     }
 }

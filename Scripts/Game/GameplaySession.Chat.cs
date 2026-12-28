@@ -125,7 +125,7 @@ public partial class GameplaySession
             if (kind==ChatKind.Tell && !message.Contains(' ')) { Info("Usage: /tell name message"); return; }
             if (Online!=null && TalkOnline(kind,message)) { }
             else Say(kind,kind==ChatKind.Emote ? $"{Character.Name} {message}" :
-                kind==ChatKind.Say ? $"{Character.Name} says, “{message}”" : $"[local] {Character.Name}  {message}");
+                kind==ChatKind.Say ? $"{SpeakerName} says, “{message}”" : $"[local] {Character.Name}  {message}");
             if (kind==ChatKind.Tell) AnswerTell(message);
             if (kind==ChatKind.Say) SayNearQuests(message);
             if (kind==ChatKind.Say && Target!=null && !SpeakToTarget(message) && message.StartsWith("hail",StringComparison.OrdinalIgnoreCase))
@@ -184,6 +184,7 @@ public partial class GameplaySession
                     if (_toldBy=="") { Info("Nobody has sent you a tell yet."); break; }
                     arg=arg.Length==0 ? "" : _toldBy+" "+arg; Social(ChatKind.Tell); break;
                 case "/autorun": if(_world.Player is {} runner) { runner.Autorun=!runner.Autorun; StopFollowing(); } break;
+                case "/pvp": TellKillingRules(); break;
                 case "/surrender": if(Combat.Foe==null) Info("You are not in a duel."); else YieldDuel(); break;
                 case "/guild": case "/guildcreate": case "/guildinvite": case "/guildremove": case "/guildleave": case "/guildpromote":
                 case "/guilddemote": case "/guildleader": case "/guildmotd": case "/guilddelete": case "/guildstatus":

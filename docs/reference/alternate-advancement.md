@@ -29,7 +29,7 @@ Anything that an ability improves asks for it: `Alternate.Value(AaEffect.DoubleR
 ## Different from EverQuest
 
 - Attributes now stop at 255, as in EverQuest, unless Planar Power raises that.
-- Servants that attack for a while, such as those of Call of Xuzl, have no body yet and cannot be hurt. The same is true of pets.
+- Servants that attack for a while, such as those of Call of Xuzl, cannot be hurt. See [pets](pets.md#servants-and-familiars).
 - Hobble of Spirits passes to the target on one pet blow in ten. That number is a guess.
 
 ## Melee
@@ -38,7 +38,7 @@ Anything that an ability improves asks for it: `Alternate.Value(AaEffect.DoubleR
 
 ## Bought, but without effect yet
 
-Pet Discipline, Feigned Minion and Animation Empathy (pets take no orders), Living Shield (no shielding), Enhanced Root and Viscid Roots (damage does not break roots), Total Domination (charm does not break early), Permanent Illusion, Elemental Pact (no reagents), Scribble Notes (writing takes no time), Soul Abrasion, Unfailing Divinity, Dragon Punch (nothing is knocked back).
+Living Shield (no shielding), Enhanced Root and Viscid Roots (damage does not break roots), Permanent Illusion, Elemental Pact (no reagents), Scribble Notes (writing takes no time), Soul Abrasion, Unfailing Divinity, Dragon Punch (nothing is knocked back).
 
 ## Tests
 

@@ -125,6 +125,8 @@ internal abstract class QuestWorld
     public virtual void HurtPlayer(int damage) { }
     public virtual void SetPlayerHp(int hp) { }
     public virtual void CastOnPlayer(int spell) { }
+    /// <summary>They turn to Discord, or back to Order.</summary>
+    public virtual void FollowDiscord(bool follows) { }
     public virtual void Move(int zone, EqPlace to) { }
     public virtual void BindHere(int zone, EqPlace to) { }
     public virtual void Rewarded(QuestGift gift) { }

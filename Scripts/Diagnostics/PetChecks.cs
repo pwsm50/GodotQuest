@@ -65,6 +65,7 @@ internal static class PetChecks
             Orders();
             Charm();
             Blows();
+            Spells();
         }
         catch (Exception e) { Check(false, e.ToString()); }
         finally { Expansions.Set(before); }
@@ -221,6 +222,84 @@ internal static class PetChecks
         }
     }
 
+    private static AbilityDef Named(string spell, ClassId cls) => AbilityDatabase.ForClass(cls.ToString()).First(a => a.Name == spell);
+
+    private static CombatEngine Caster(ClassId cls, int level, out List<string> said)
+    {
+        var state = Who(cls, level);
+        state.SetAllAbilities(true);
+        var engine = new CombatEngine(state, 5);
+        var lines = said = new List<string>();
+        engine.Message += lines.Add;
+        return engine;
+    }
+
+    private static bool Cast(CombatEngine engine, AbilityDef spell)
+    {
+        for (int i = 0; i < 12; i++)
+        {
+            engine.Player.RestoreAll();
+            bool done = false;
+            void Note(AbilityDef a) => done |= a.Id == spell.Id;
+            engine.AbilityCast += Note;
+            engine.TryUseAbility(spell.Id);
+            for (int t = 0; t < 120 && !done && (t == 0 || engine.IsCasting); t++) engine.Tick(.1f);
+            engine.AbilityCast -= Note;
+            if (done) return true;
+            engine.Tick(1.5f);
+        }
+        return false;
+    }
+
+    private static void Spells()
+    {
+        var engine = Caster(ClassId.Magician, 60, out var said);
+        var pet = Pet(engine, "SumEarthR14");
+        Cast(engine, Named("Elementalkin: Fire", ClassId.Magician));
+        Check(engine.Pet == pet && said.Any(s => s.Contains("more than one pet")), "nobody calls a second pet");
+        var foe = Mob(engine, 30, 2);
+        engine.OrderPet(PetCommand.Attack, foe);
+        engine.OrderPet(PetCommand.Guard);
+        bool called = false;
+        engine.PetCalled += p => called = p == pet;
+        engine.Tick(1);
+        Check(pet.Target == foe && Cast(engine, Named("Summon Companion", ClassId.Magician)) && called && pet.Target == null && pet.Order == PetOrder.Follow, "Summon Companion brings the pet and ends its fight");
+        int size = 0;
+        engine.PetResized += (p, percent) => size = percent;
+        Check(Cast(engine, Named("Tiny Companion", ClassId.Magician)) && size == 50, "Tiny Companion halves it");
+        Check(Cast(engine, Named("Valiant Companion", ClassId.Magician)) && pet.Shown.Any(e => e.IsFearless && e.DurationSeconds is > 200 and < 220), "Valiant Companion makes it fearless for 3.5 minutes: " + said.LastOrDefault());
+        foe.Hp = foe.MaxHp;
+        engine.SetTarget(foe);
+        Check(Cast(engine, Named("Rage of Zomm", ClassId.Magician)) && engine.Servants.SingleOrDefault() is { ModelCode: "elemental_fire" } && engine.Pet == pet, "Rage of Zomm calls a servant beside the pet");
+        for (int i = 0; i < 19; i++) engine.Tick(1);
+        Check(!engine.Servants.Any(), "for 18 seconds");
+
+        engine = Caster(ClassId.Magician, 60, out said);
+        foe = Mob(engine, 50, 3);
+        engine.Anger(foe, 200);
+        var calm = Mob(engine, 50, 4);
+        Check(Cast(engine, Named("Dyzil's Deafening Decoy", ClassId.Magician)) && engine.Pet is { Name: "Deafening Decoy" } && engine.KeptPet == null, "the decoy comes as the pet and is not saved");
+        engine.Pet?.Stand(0, 0, 0);
+        engine.OrderPet(PetCommand.Taunt, on: false);
+        for (int i = 0; i < 9; i++) engine.Tick(1);
+        Check(foe.AggroPet && foe.Hp < foe.MaxHp && !calm.Aggroed, "it draws who is in the fight, and nobody else");
+        for (int i = 0; i < 25; i++) engine.Tick(1);
+        Check(engine.Pet == null && foe is { Aggroed: true, AggroPet: false }, "and is gone after half a minute");
+
+        engine = Caster(ClassId.Wizard, 60, out said);
+        Check(engine.Familiar == null && Cast(engine, Named("Greater Familiar", ClassId.Wizard)) && Ticked(engine).Familiar is { ModelCode: "imp" }, "a familiar walks with its wizard");
+        foreach (var e in engine.Player.ActiveEffects.Where(e => e.CallsFamiliar).ToList()) engine.Player.RemoveEffect(e.Id);
+        Check(Ticked(engine).Familiar == null, "until the spell ends");
+        static CombatEngine Ticked(CombatEngine e) { e.Tick(.1f); return e; }
+
+        engine = Caster(ClassId.Enchanter, 60, out said);
+        Pet(engine, "Animation12");
+        foe = Mob(engine, 30, 3);
+        engine.SetTarget(foe);
+        Cast(engine, Named("Charm", ClassId.Enchanter));
+        Check(!foe.IsCharmed && said.Any(s => s.Contains("more than one pet")), "nobody charms a creature beside a pet");
+    }
+
     internal static async Task<bool> WorldAsync(GameplaySession game, WorldSession world, Func<string, double, Task> picture)
     {
         _failures = 0;
@@ -291,10 +370,66 @@ internal static class PetChecks
         game.TickForTest(1, 10);
         Check(body.Pose == AvatarAnimState.Sit, "it sits");
         await picture("pets-3-sits", .3);
+        game.ChatInput("/pet follow");
+
+        // The spells for it.
+        async Task<bool> Cast(string id)
+        {
+            var spell = AbilityDatabase.Get(id)!;
+            for (int i = 0; i < 6; i++)
+            {
+                me.RestoreAll();
+                bool done = false;
+                void Note(AbilityDef a) => done |= a.Id == id;
+                game.Combat.AbilityCast += Note;
+                game.Combat.TryUseAbility(id);
+                game.TickForTest(spell.CastTimeSeconds + .5f, 40);
+                game.Combat.AbilityCast -= Note;
+                if (done) { await game.ToSignal(game.GetTree(), SceneTree.SignalName.ProcessFrame); return true; }
+                game.TickForTest(2, 10);
+            }
+            return false;
+        }
+        float tall = body.Def.HeightFeet;
+        Check(await Cast("magician_tiny_companion") && Mathf.IsEqualApprox(body.Def.HeightFeet, tall / 2) && pet.Height == body.Def.HeightFeet, $"Tiny Companion: {tall:0.0} to {body.Def.HeightFeet:0.0} feet");
+        await picture("pets-4-tiny", .5);
+        await Cast("magician_tiny_companion");
+        await Cast("magician_tiny_companion");
+        Check(Mathf.IsEqualApprox(body.Def.HeightFeet, tall / 4), "a quarter is the smallest");
+        game.ChatInput("/pet guard");
+        player.TeleportTo(start + new Vector3(-20, .1f, 0));
+        game.TickForTest(.1f, 1);
+        float far = At(body).DistanceTo(player.GlobalPosition);
+        Check(await Cast("magician_summon_companion") && far > 12 && At(body).DistanceTo(player.GlobalPosition) < 5, $"Summon Companion fetches it from {far:0} m");
+        player.TeleportTo(start + new Vector3(0, .1f, 0));
+        game.TickForTest(3, 60);
+        game.SelectTarget(null);
+        Check(await Cast("necromancer_sight_graft") && game.SightForTest.Through == body, "Sight Graft looks through its eyes");
+        player.TeleportTo(start + new Vector3(2, .1f, 0));
+        game.TickForTest(.2f, 2);
+        Check(game.SightForTest.Through == null, "until its owner moves");
+        await Cast("necromancer_voice_graft");
+        game.ChatInput("Good evening");
+        Check(game.Chat.Texts.Last(t => t.Contains("Good evening")).StartsWith(pet.Name), "Voice Graft speaks through it");
         int actors = game.Actors.ActorCount;
         game.ChatInput("/pet get lost");
         game.TickForTest(.2f, 2);
         Check(game.Combat.Pet == null && !game.OwnPets.Any() && game.Actors.ActorCount == actors - 1, "and goes away");
+
+        await Cast("wizard_minor_familiar");
+        game.TickForTest(.2f, 2);
+        var small = game.OwnPets.SingleOrDefault();
+        Check(small is { Def.ModelCode: "imp" } && At(small).DistanceTo(player.GlobalPosition) < 4, $"a familiar has a body: {small?.Name}");
+        await picture("pets-5-familiar", .5);
+        if (small != null)
+        {
+            game.SelectTarget(small);
+            Check(!game.Combat.AllyPet && !game.GiveToPet(small), "but is nobody's pet");
+            game.SelectTarget(null);
+        }
+        foreach (var e in me.ActiveEffects.Where(e => e.CallsFamiliar).ToList()) me.RemoveEffect(e.Id);
+        game.TickForTest(.2f, 2);
+        Check(!game.OwnPets.Any(), "and goes with its spell");
         GD.Print($"PETS world: {_failures} failures");
         me.SetAllAbilities(false);
         return _failures == 0;
