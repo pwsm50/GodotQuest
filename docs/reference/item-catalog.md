@@ -21,16 +21,14 @@ Left out: 249 items that only Project Quarm has (its own tokens and event items)
 | Required level | Enforced, but the highest level of the [open expansions](expansions.md) is always enough. |
 | Recommended level | Below it, the item gives level / recommended level of its numbers. |
 | Elemental damage | Added to the weapon's damage. The target may resist part or all of it. |
-| Bane damage | Added against the right kind of creature. Creatures have no race number here, so gnolls, skeletons and lizard men are told by name. |
-| Focus effects | Damage, healing, cast time, duration and mana cost. Only the best item counts, never for songs. Damage, healing and mana roll from 1 to the full percentage. |
+| Bane damage | Added against the right kind of creature. A weapon is made against a race or a kind of body, and one of the two is enough. Races are EverQuest's numbers from `MobClasses.json`. The 658 creatures without one are told by name (gnolls, skeletons, lizard men, grimlings, owlbears). |
+| Focus effects | Damage, healing, cast time, duration, mana cost, reagents and range. Only the best item counts, never for songs. Damage, healing and mana roll from 1 to the full percentage. Range always counts in full, for the area of a spell too. EverQuest also has a kind for resistance (126), but no item or spell up to Planes of Power uses it. |
 | Newer armor looks | Materials 17 to 23 show [the armor of Velious](equipment-looks.md). Material 7 has no texture and shows chain. |
 
 The focus and weapon rules follow the TAKP server code. The focus part was read from a summary of it, so check it before building more on it.
 
 ## Known gaps
 
-- Bane damage against the later races (grimlings, shissar and so on) does nothing, because those creatures are not here.
-- Focus effects for range and resistance do nothing.
 - Skill bonuses are not in the data. Light is in a file of its own, see [carried light](fire.md#carried-light).
 - Hit points and damage of four summoned pets (Golin, the cleric's hammer, the wizard's sword, the epic elemental) are estimates.
 - Seven held items without a local model use the most common model of their type.

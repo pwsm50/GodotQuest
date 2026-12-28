@@ -10,7 +10,7 @@ namespace CampCheck.Game.Combat;
 public sealed partial class CombatEngine
 {
     // EverQuest's numbers for what a focus effect improves.
-    private const int MoreDamage = 124, MoreHealing = 125, FasterCast = 127, LongerSpell = 128, LessMana = 132;
+    private const int MoreDamage = 124, MoreHealing = 125, FasterCast = 127, LongerSpell = 128, LongerRange = 129, LessMana = 132;
 
     /// <summary>The percentage that the best worn focus item adds, and the best focus spell on top of it. Songs have no focus.</summary>
     private int Focus(int kind, AbilityDef ability)
@@ -32,6 +32,9 @@ public sealed partial class CombatEngine
         int Rolled(int most) => most > 0 && kind is MoreDamage or MoreHealing or LessMana ? _rng.Next(1, most + 1) : most;
         return WithAbilities(kind, ability, Rolled(best) + Rolled(lent));
     }
+
+    /// <summary>A spell's range or area with the focus effects for range.</summary>
+    private float Farther(AbilityDef ability, float meters) => meters * (1f + Focus(LongerRange, ability) / 100f);
 
     internal static bool Allows(MobSpell focus, AbilityDef ability)
     {
@@ -90,15 +93,23 @@ public sealed partial class CombatEngine
         return extra;
     }
 
-    /// <summary>Creatures have no race number here, so the races are told by name.</summary>
-    internal static bool IsBane(ItemDef weapon, CombatMob mob) => weapon.Bane switch
+    /// <summary>Whether the weapon is made against creatures of this race or of this kind of body. One of the two is enough.</summary>
+    internal static bool IsBane(ItemDef weapon, CombatMob mob) => IsRace(weapon.Bane.Race, mob) || weapon.Bane.Body switch
     {
-        (0, 3, _) => mob.IsUndead,
-        (0, 24 or 28, _) => mob.IsSummoned,
-        (0, var body, _) => mob.Profile.BodyType == body,
-        (39, _, _) => Content.NpcDef.HasWord(mob.Name, "gnoll"),
-        (60, _, _) => Content.NpcDef.HasWord(mob.Name, "skeleton"),
-        (51, _, _) => Content.NpcDef.HasWord(mob.Name, "lizard"),
-        _ => false,
+        0 => false,
+        3 => mob.IsUndead,
+        24 or 28 => mob.IsSummoned,
+        var body => mob.Profile.BodyType == body,
     };
+
+    /// <summary>A few creatures come from a source without race numbers. Those are told by name.</summary>
+    private static bool IsRace(int race, CombatMob mob) => race > 0 && (mob.Profile.Race > 0 ? mob.Profile.Race == race : race switch
+    {
+        39 => Content.NpcDef.HasWord(mob.Name, "gnoll"),
+        51 => Content.NpcDef.HasWord(mob.Name, "lizard"),
+        60 => Content.NpcDef.HasWord(mob.Name, "skeleton"),
+        202 => Content.NpcDef.HasWord(mob.Name, "grimling"),
+        206 => Content.NpcDef.HasWord(mob.Name, "owlbear"),
+        _ => false,
+    });
 }

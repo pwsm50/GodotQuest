@@ -50,7 +50,8 @@ Do not "fix" these.
 | --- | --- | --- | --- | --- |
 | **Sleep through damage.** A creature put to sleep stays asleep while it is hit. In EverQuest any damage wakes it. Players and pets do wake. | missing | S | Classic | None |
 | **Roots through damage.** Roots only run out. In EverQuest damage can break them early, and a rooted creature hits whoever is nearest. | missing | S | Classic | None |
-| **Bosses that only bane weapons hurt.** 70 kinds are marked so in the data, among them Emperor Ssraeshza and Lord Inquisitor Seru, but any weapon hurts them. Needs the bane row in section 5 first, or nobody could. | missing | S | Luclin on | Bane damage |
+| **Area spells of creatures** only hit the player they fight and that player's pet, not everyone who stands there. | partial | M | Classic | None |
+| **Bosses that only bane weapons hurt.** 70 kinds are marked so in the data, among them Emperor Ssraeshza and Lord Inquisitor Seru, but any weapon hurts them. Bane damage itself works. | missing | S | Luclin on | None |
 | **Sitting draws attention.** EverQuest's creatures notice somebody who sits from further away and prefer to hit them. Here sitting only makes blows land in full. | missing | S | Classic | None |
 | **Unconsciousness.** At 0 health you die at once. EverQuest let you lie unconscious down to -10, so a heal or bandage could save you. From general knowledge, no source read. | missing | S | Classic | None |
 | **Nagafen and Vox** do not send away players above level 52 (patch of 22 June 2000). | missing | S | Classic | None |
@@ -60,9 +61,6 @@ Do not "fix" these.
 
 | Gap | State | Size | From | Depends on |
 | --- | --- | --- | --- | --- |
-| **Buff limit.** Any number can be active. EverQuest allowed 15. | in progress | S | Classic | Paul: 15 |
-| **Rain spells of creatures** hit once instead of three times. Those of players fall in waves. | partial | S | Classic | None |
-| **Group travel spells** take real players along, but not test players. | partial | S | Classic | None |
 | **Casting through walls.** Player spells check range but not sight. Bows and item clicks do check it. | missing | S | Classic | None |
 | **Alternate abilities without effect.** Living Shield, Enhanced Root, Viscid Roots, Permanent Illusion, Elemental Pact, Scribble Notes, Soul Abrasion, Unfailing Divinity and Dragon Punch can be bought and do nothing, see [alternate advancement](reference/alternate-advancement.md). Three need roots to break first. The warriors' `/shield` is missing too. | partial | S | Luclin on | Roots |
 | **Lowest level for strong buffs.** Spells above level 50 land on anyone. EverQuest needed level 40 to 45, depending on the spell. | missing | S | Kunark | None |
@@ -90,7 +88,6 @@ Nothing left to build. [Ladders](reference/ladders.md), ships, falls, drowning a
 | Gap | State | Size | From | Depends on |
 | --- | --- | --- | --- | --- |
 | **Some books and notes** (87 of 788) have no text in the source. The others can be read, see [books](reference/books.md). | partial | S | Classic | The texts |
-| **Bane damage** against the later races and **focus effects** of range and resistance do nothing. | missing | S | Velious on | None |
 | **Size of items.** Anything fits any bag. EverQuest's bags only took things up to their own size. The item data here has no sizes. | missing | S | Classic | Item data |
 | **Skill bonuses on items**, such as tradeskill trophies, are not in the item data. | missing | S | Velious on | Item data |
 

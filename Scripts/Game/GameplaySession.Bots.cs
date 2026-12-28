@@ -99,7 +99,7 @@ public partial class GameplaySession
                 foreach(var b in _bots)
                     Info($"{b.Actor.Name} · level {b.State.Level} {b.State.RaceName} {b.State.ClassName} · {GearName(b.Gear)} · {b.State.Hp}/{b.State.MaxHp} HP · {b.State.Mana}/{b.State.MaxMana} mana · {b.State.ActiveEffects.Count} buffs · {(b.Up ? b.Band.Doing : "fallen")}");
                 return;
-            case "clear": ClearBots(); Info("Dismissed all local test players."); return;
+            case "clear": _following=null; ClearBots(); Info("Dismissed all local test players."); return;
             case "hold": _botsHold=true; Info("Test players stop pulling. They still defend themselves, you and their group."); return;
             case "hunt": _botsHold=false; Info("Test players hunt again."); return;
         }
@@ -160,7 +160,7 @@ public partial class GameplaySession
     {
         if(BotHome() is not {} home) return false;
         if(!float.IsFinite(home.Y)) { Say(ChatKind.System,NoGround); return false; }
-        for(int i=0;i<classes.Count;i++) SpawnBot(home,classes[i],order.Gear,order.Level,granted?[i]??(0,BotNames[_bots.Count]));
+        for(int i=0;i<classes.Count;i++) SpawnBot(home,classes[i],order.Gear,order.Level,granted?[i]??(0,BotNames.First(n=>_bots.All(b=>b.State.Name!=n))));
         if(granted!=null) AnnounceBots(granted.Count);
         _bandsChanged=true;
         return true;
@@ -168,13 +168,19 @@ public partial class GameplaySession
 
     private void SpawnBot(Vector3 home,ClassId cls,GearTier gear,int level,(ushort Id,string Name) who)
     {
-        int index=_bots.Count;
         string name=who.Name;
         var def=ClassicCharacterData.GetClass(cls);
         var race=Any(def.PlayableRaces.Where(r=>Expansions.Has(ClassicCharacterData.Era(r,cls))).DefaultIfEmpty(def.PlayableRaces[0]).ToArray());
         var draft=new CharacterDraft {Name=name,Race=race,Class=cls,Gender=Women.Contains(name)?GenderId.Female:GenderId.Male,
             Deity=CharacterCreationRules.GetAvailableDeities(race,cls)[0]};
         draft.SetBonus(SummonGear.Fights(cls)?StatId.Stamina:def.ManaStat??StatId.Stamina,CharacterCreationRules.BonusAttributePoints);
+        SpawnBot(home,draft,gear,level,who.Id);
+    }
+
+    private CharacterState SpawnBot(Vector3 home,CharacterDraft draft,GearTier gear,int level,ushort id)
+    {
+        int index=_bots.Count;
+        var (cls,race)=(draft.Class,draft.Race);
         var state=new CharacterState(draft);
         state.SetLevel(level);
         SkillDatabase.SetAllSkillsToCap(state);
@@ -182,13 +188,13 @@ public partial class GameplaySession
         // Everything the class has by this level, scrolls from merchants included.
         foreach(var ability in AbilityDatabase.ForClass(cls.ToString()).Where(a=>a.Level<=level && a.Kind!=AbilityKind.Instrument)) state.LearnAbility(ability.Id);
         state.RestoreAll();
-        var actor=new SpawnedNpc {Def=new NpcDef {Id="test_player_"+index,Name=name+" [Bot]",
+        var actor=new SpawnedNpc {Def=new NpcDef {Id="test_player_"+index,Name=draft.Name+" [Bot]",
             ModelCode=state.RaceDef.ModelCode(draft.Gender),HeightFeet=ClassicHeights.GetHeightFeet(race),Level=level,MaxHp=state.MaxHp},
             CurrentHp=state.Hp,IsPlayer=true,Gear=Player.WornGear.Of(state),Light=ItemLight.Of(state)};
         Place(actor,home);
         var engine=new CombatEngine(state,Combat);
-        var bot=new TestPlayer(actor,state,engine,gear,home,who.Id);
-        if(who.Id!=0) engine.Far=new FarFights(this,who.Id);
+        var bot=new TestPlayer(actor,state,engine,gear,home,id);
+        if(id!=0) engine.Far=new FarFights(this,id);
         var entry=home+Vector3.Right.Rotated(Vector3.Up,index*2.4f)*2;
         for(int i=0;i<4;i++) StepToward(actor,bot.Steering,At(actor),entry,.4f);
         KeepAboard(actor,index);
@@ -196,6 +202,7 @@ public partial class GameplaySession
         _bots.Add(bot);
         WireBot(bot);
         BotChat(bot);
+        return state;
     }
 
     private void WireBot(TestPlayer bot)

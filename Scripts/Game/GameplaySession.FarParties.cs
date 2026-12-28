@@ -212,6 +212,8 @@ public partial class GameplaySession
         void IFarAid.Land(CombatEngine by, AbilityDef ability, float power, bool pulse, int healing, int longer, bool pet)
             => Send(by, pet ? AidKind.PetSpell : AidKind.Spell, ability, w => { w.Write(power); w.Write(pulse); w.Write(healing); w.Write(longer); });
 
+        internal bool IsPerson => game._peers.TryGetValue(to, out var peer) && peer.Look.Keeper == "";
+
         /// <summary>A teleport that takes them along, see GameplaySession.Wormhole.cs.</summary>
         internal void Port(AidKind kind, AbilityDef ability, float seconds) => Send(game.Combat, kind, ability, w => w.Write(seconds));
     }
@@ -225,8 +227,12 @@ public partial class GameplaySession
         if (AbilityDatabase.Get(r.ReadShort(100)) is not { TargetsSelfOrGroup: true } ability || !_peers.TryGetValue(from, out var peer) || !helped.Player.IsAlive || bot == null && _reviveTimer > 0f) return;
         if (kind >= AidKind.PortOpened || kind == AidKind.Sacrificed)
         {
-            // A test player goes nowhere without its owner, and has no life to give.
-            if (bot != null) return;
+            // A test player only goes where its owner goes, and has no life to give.
+            if (bot != null)
+            {
+                if (kind == AidKind.PortTaken && ability is { TargetType: AbilityTarget.Group, Destination: { } place } && ability.HasFlag("travel") && Parties.Of(bot.State)?.Members.Contains(PersonOf(from, peer.Look)) == true) SendAway(bot, place);
+                return;
+            }
             if (kind == AidKind.Sacrificed) TakeSacrifice(from, peer); else ReceivePort(from, peer, kind, ability, r.ReadFinite());
             return;
         }

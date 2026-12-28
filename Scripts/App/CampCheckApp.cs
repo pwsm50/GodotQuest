@@ -2248,6 +2248,7 @@ public abstract partial class CampCheckApp : Node3D
         bool protectSpawns = _session.Gameplay?.DebugTools?.ProtectSpawns == true;
         var position = _session.Player?.GlobalPosition ?? Vector3.Zero;
         float yaw = _session.Player?.FacingYaw ?? 0;
+        var left = _session.Gameplay;
         try
         {
             GD.Print($"EverQuest: zone travel -> {to}");
@@ -2268,6 +2269,7 @@ public abstract partial class CampCheckApp : Node3D
             snapshot?.Restore(_session, travel: next == null && !again);
             if (arrival != null && _session.Gameplay?.Arrive(arrival) == false)
                 GD.Print($"EverQuest: no map to place the arrival in {to}; using the zone's middle.");
+            _session.Gameplay?.Expect(left?.FellowsTo(arrival));
             if (_save != null)
             {
                 if (_online != null) _session.Gameplay!.GoOnline(_online);

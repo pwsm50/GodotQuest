@@ -79,6 +79,10 @@ public sealed record MobSpell
     public int Mana { get; init; }
     public float RangeMeters { get; init; }
     public float AreaMeters { get; init; }
+    /// <summary>How long a rain falls. Zero for every other spell.</summary>
+    public float RainSeconds { get; init; }
+    /// <summary>How often the spell strikes the spot where its target stood.</summary>
+    internal int Waves => TargetType == CombatEngine.AreaAroundTarget ? Math.Max(1, (int)MathF.Round(RainSeconds / CombatEngine.WaveSeconds)) : 1;
     public int TargetType { get; init; }
     /// <summary>For a spell that reaches several: the target type for the only kind of creature that it works on, or 0.</summary>
     internal int OnlyKind { get; init; }
@@ -166,6 +170,8 @@ public sealed record MobProfile
     public int Faction { get; init; }
     /// <summary>EverQuest's number for what the creature is made of, or 0 when no source says.</summary>
     public int BodyType { get; init; }
+    /// <summary>EverQuest's race number, or 0 when the source does not say.</summary>
+    public int Race { get; init; }
     public bool SeesInvisible { get; init; }
     public bool SeesHiddenFromUndead { get; init; }
     /// <summary>The source's own combat numbers, or 0. The spawn data decides what the game uses.</summary>
@@ -315,7 +321,7 @@ public static class MobClassDatabase
         return new MobSpell
         {
             Id = id, Name = Text("name"), CastSeconds = Int("cast") / 1000f, RecoverySeconds = Int("recovery") / 1000f, RecastSeconds = Int("recast") / 1000f,
-            Mana = Int("mana"), RangeMeters = Int("range") * MetersPerUnit, AreaMeters = Int("area") * MetersPerUnit, TargetType = Int("target"),
+            Mana = Int("mana"), RangeMeters = Int("range") * MetersPerUnit, AreaMeters = Int("area") * MetersPerUnit, RainSeconds = row.TryGetProperty("areaDuration", out JsonElement rain) ? rain.GetSingle() / 1000f : 0f, TargetType = Int("target"),
             Resist = resist, ResistAdjust = Int("resistDiff"), IsBeneficial = good, DurationFormula = Int("durationFormula"), DurationLimit = Int("duration"),
             OnYou = Text("onYou"), OnOther = Text("onOther"), PetType = Text("pet"), RecourseId = Int("recourse"), Push = Int("push"), Effects = effects,
             Destination = row.TryGetProperty("to", out JsonElement to)
@@ -364,6 +370,7 @@ public static class MobClassDatabase
             ListedAc = combat[0], ListedMinHit = combat[1], ListedMaxHit = combat[2],
             Specials = ReadSpecials(row[at + 10].GetString() ?? ""), Faction = row[at + 11].GetInt32(),
             BodyType = row[at + 12][0].GetInt32(), SeesInvisible = row[at + 12][1].GetInt32() != 0, SeesHiddenFromUndead = row[at + 12][2].GetInt32() != 0,
+            Race = row[at + 12][3].GetInt32(),
         };
     }
 

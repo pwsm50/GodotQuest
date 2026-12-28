@@ -1,5 +1,14 @@
 # EverQuest changelog
 
+## Unreleased — Fifteen buffs, rains and bane weapons
+
+- You can be under fifteen spells and songs at once, good and bad together, as in EverQuest. When they are all taken, a new buff does not take hold, and a harmful spell pushes out your first buff.
+- Rain spells of creatures, and those from items, strike the same spot three times. Walk away to escape the rest.
+- Bane weapons work against every race they are made for, also grimlings, shissar, sonic wolves and the others of the later expansions.
+- Focus items that extend the range of spells work.
+- Travel spells for the group take your test players along, also on a server.
+- See [class spells](docs/reference/class-spells.md#rules), [items](docs/reference/item-catalog.md#rules) and [test players](docs/reference/test-players.md).
+
 ## Unreleased — Creatures that change, and a war that Thurgadin can lose
 
 - Quest scripts now change a creature's race, color and size: Quarm loses his heads, Maareq the Prophet grows into a monster, and the islanders of the Plane of Sky have their right shapes.

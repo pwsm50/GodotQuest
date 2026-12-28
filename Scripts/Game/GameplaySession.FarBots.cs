@@ -23,11 +23,12 @@ public partial class GameplaySession
         TreeExiting += () => net.BotsGranted -= HearGrant;
     }
 
-    private void AskForBots(int count, Action<IReadOnlyList<(ushort Id, string Name)>> then)
+    /// <param name="names">What they were called before. The server gives them those again if it can.</param>
+    private void AskForBots(int count, Action<IReadOnlyList<(ushort Id, string Name)>> then, IReadOnlyList<string>? names = null)
     {
         if (_botsAsked != null) return;
         _botsAsked = (++_botRequests, then);
-        Online?.Tell(Msg.BotAsk, w => { w.Write(_botRequests); w.Write((byte)count); });
+        Online?.Tell(Msg.BotAsk, w => { w.Write(_botRequests); w.Write((byte)count); w.Write((byte)(names?.Count ?? 0)); foreach (string name in names ?? []) w.Write(name); });
     }
 
     private void HearGrant(ushort number, IReadOnlyList<(ushort Id, string Name)> granted)

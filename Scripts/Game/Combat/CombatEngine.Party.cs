@@ -243,7 +243,8 @@ public sealed partial class CombatEngine
         if (_massBuff && IsGroupBuff(ability) && Everyone != null) return Everyone().Append(this).Distinct().Where(e => e._player.IsAlive && DistanceTo(e) <= SongRangeMeters).ToList();
         if (ability.TargetType == AbilityTarget.SingleAlly) return [_castAlly is { _player.IsAlive: true } ally ? ally : this];
         if (ability.TargetType != AbilityTarget.Group || Group == null) return [this];
-        return Group().Append(this).Distinct().Where(e => e._player.IsAlive && DistanceTo(e) <= ReachOf(ability) * (ability.IsSong ? SongReach : 1f)).ToList();
+        float reach = ability.IsSong ? ReachOf(ability) * SongReach : Farther(ability, ReachOf(ability));
+        return Group().Append(this).Distinct().Where(e => e._player.IsAlive && DistanceTo(e) <= reach).ToList();
     }
 
     /// <summary>The others whom a group spell reaches now.</summary>

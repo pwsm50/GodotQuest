@@ -74,6 +74,7 @@ public partial class GameplaySession
     internal void TickBots(float dt)
     {
         Loot.TickClaims(dt);
+        TickFellows(dt);
         if(_bots.Count==0) return;
         _botClock+=dt;
         if(_bandsChanged) FormBands();
@@ -564,6 +565,8 @@ public partial class GameplaySession
 
     /// <summary>Whether someone has this buff, or one at least as strong in its place, for a while longer.</summary>
     private static bool Buffed(TestPlayer b,CharacterState s,AbilityDef a)=>Covered(s.ActiveEffects,a,b.State.Level);
+    /// <summary>Whether a new buff would find a place, or renew one that is there.</summary>
+    private static bool HasPlace(CharacterState s,AbilityDef a)=>!s.BuffsFull || s.HasEffect(a.Id);
     private static bool Covered(IEnumerable<ActiveEffect> effects,AbilityDef a,int level)
     {
         var next=a.LastingAt(level);
@@ -590,8 +593,8 @@ public partial class GameplaySession
         var allies=Allies(band).OrderBy(e=>e!=Combat).ThenBy(e=>e!=b.Engine).ThenBy(e=>group==null || !group.Members.Contains(e.Player)).ToList();
         foreach(var buff in buffs)
         {
-            if(buff.TargetType==AbilityTarget.Self) { if(Wants(b.State,buff) && !Buffed(b,b.State,buff)) return Use(b,buff); continue; }
-            if(allies.FirstOrDefault(e=>Between(e,b.Engine)<CombatEngine.ReachOf(buff) && Wants(e.Player,buff) && !Buffed(b,e.Player,buff) &&
+            if(buff.TargetType==AbilityTarget.Self) { if(Wants(b.State,buff) && !Buffed(b,b.State,buff) && HasPlace(b.State,buff)) return Use(b,buff); continue; }
+            if(allies.FirstOrDefault(e=>Between(e,b.Engine)<CombatEngine.ReachOf(buff) && Wants(e.Player,buff) && !Buffed(b,e.Player,buff) && HasPlace(e.Player,buff) &&
                 (buff.TargetType!=AbilityTarget.Group || e==b.Engine || group!=null && group.Members.Contains(e.Player)) &&
                 !band.Members.Any(o=>o!=b && o.Engine.CastAlly==e && o.Engine.ActiveCast?.Name==buff.Name)) is {} ally) return b.Engine.TryCast(buff.Id,ally);
         }

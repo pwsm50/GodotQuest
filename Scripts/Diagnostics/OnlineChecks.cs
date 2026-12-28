@@ -318,6 +318,11 @@ internal static class OnlineChecks
                 await TestPlayers(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until, Wait, Picture);
                 return failures == 0;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "fellows")
+            {
+                await Fellows(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until);
+                return failures == 0;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "duels")
             {
                 await Duels(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until, Wait, Picture);
@@ -1687,7 +1692,7 @@ internal static class OnlineChecks
         Check(game.Parties.Own?.Members.Count == 6 && (!moved.TryGetValue(tankId, out var at) || at.X < 9000), "nobody moves or commands the test players of others");
 
         // The friend brings some too.
-        friend.Tell(Msg.BotAsk, w => { w.Write((ushort)7); w.Write((byte)2); });
+        friend.Tell(Msg.BotAsk, w => { w.Write((ushort)7); w.Write((byte)2); w.Write((byte)0); });
         await Until(() => granted?.Count == 2, "the friend's test players", 5);
         Check(!granted!.Any(g => own.Any(t => t.State.Name == g.Name)), $"the server gives every name once: {string.Join(", ", granted!.Select(g => g.Name))}");
         var here = app.World.Player.GlobalPosition;
@@ -1732,6 +1737,46 @@ internal static class OnlineChecks
         await Wait(.6);
         friend.Tell(Msg.PartyAnswer, w => w.Write(true));
         await Until(() => game.Parties.Own?.Members.Count == 2, "the group of two again", 5);
+    }
+
+    /// <summary>A friend's travel spell takes the player and their test players along, back into the friend's group.</summary>
+    private static async Task Fellows(CampCheckApp app, OnlineClient friend, Action<Vector3> walk, Action<bool, string> Check, Func<Func<bool>, string, double, Task> Until)
+    {
+        var game = app.World!.Gameplay!;
+        var ids = new Dictionary<string, ushort>();
+        friend.Appeared += (id, look, _) => ids[look.Name] = id;
+        await Until(() => game.HasCreatures && game.OtherPlayers.Any(), "the server's creatures and the friend", 60);
+        if (game.Parties.Own != null) game.ChatInput("/leave");
+        await Until(() => game.Parties.Own == null, "the player to be alone", 5);
+        walk(app.World.Player!.GlobalPosition + new Vector3(2, 0, 0));
+        game.ChatInput("/bot hold");
+        game.ChatInput("/bot 3 medium 20 warrior cleric wizard");
+        await Until(() => game.TestPlayers.Count() == 3 && game.TestPlayers.All(t => ids.ContainsKey(t.State.Name)), "three test players", 20);
+        var own = game.TestPlayers.Select(t => t.State).ToList();
+        void Ask(string name) => friend.Tell(Msg.PartyAsk, w => { w.Write((byte)PartyAct.Invite); w.Write(name); w.Write(""); w.Write(0); });
+        Ask("Firsty");
+        await Until(() => game.Invitation.Visible, "the friend's invitation", 10);
+        game.Invitation.JoinForTest.EmitSignal(BaseButton.SignalName.Pressed);
+        await Until(() => game.Parties.Own?.Members.Count == 2, "the friend's group", 10);
+        foreach (var one in own.Take(2)) Ask(one.Name);
+        await Until(() => game.Parties.Own?.Members.Count == 4, "two of the test players in it", 10);
+        own[0].AddEffect(new ActiveEffect { Id = "travel_ward", Name = "Ward", Source = "Spell", AcModifier = 5, DurationSeconds = 3000 });
+        string from = app.World.ZoneCode, to = from == "butcher" ? "commons" : "butcher";
+        var circle = AbilityDatabase.ForClass("DRUID").First(a => a is { TargetType: AbilityTarget.Group, Destination: { } place } && a.HasFlag("travel") && place.Zone == to);
+        ushort me = app.Online!.Id;
+        var gone = ids.ToDictionary();
+        // The words of a real game: first the test players whom the spell reached, then their owner. The third is in the group of nobody.
+        foreach (ushort id in own.Select(o => gone[o.Name]).Append(me)) friend.Tell(Msg.Aid, w => { w.Write(id); w.Write((byte)AidKind.PortTaken); w.Write(circle.Id); w.Write(0f); });
+        await Until(() => app.World is { } world && world.ZoneCode == to && world.Gameplay?.TestPlayers.Any() == true, "the journey", 120);
+        var there = app.World!.Gameplay!;
+        await Until(() => there.Parties.Own?.Members.Count == 4, "the group in the next zone", 15);
+        var came = there.TestPlayers.Select(t => t.State).ToList();
+        Check(came.Select(c => $"{c.Name} {c.RaceName} {c.Class} {c.Level}").ToHashSet().SetEquals(own.Take(2).Select(c => $"{c.Name} {c.RaceName} {c.Class} {c.Level}")), "the test players of the group come along with their names, the third does not: " + string.Join(", ", came.Select(c => c.Name)));
+        Check(there.Parties.Own!.Leader!.Name == "Second" && came.All(there.Parties.Own.Members.Contains), "the server puts them back into the friend's group");
+        Check(came.First(c => c.Name == own[0].Name).HasEffect("travel_ward"), "what was on them lasts");
+        await app.TravelAsync(app.World, from, null);
+        await Until(() => app.World is { } world && world.ZoneCode == from && world.Gameplay?.Parties.Own?.Members.Count == 2, "the way back on foot", 120);
+        Check(!app.World!.Gameplay!.TestPlayers.Any(), "without a spell they stay behind");
     }
 
     /// <summary>A challenge, blows and spells in both directions, and every way a duel ends.</summary>

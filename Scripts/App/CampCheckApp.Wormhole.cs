@@ -319,7 +319,7 @@ public abstract partial class CampCheckApp
                     fades.AddPanels();
                     world.Gameplay!.Actors.ShowNames = false;
                     hole.Ready = MathF.Min(1f, ++added / 45f);
-                }, () => ArriveParts(world, snapshot, port.Place, fades, debug, protectPlayer, protectSpawns), snapshot, entered.Task));
+                }, () => ArriveParts(world, before, snapshot, port.Place, fades, debug, protectPlayer, protectSpawns), snapshot, entered.Task));
             }
 
             async Task Fade()
@@ -353,11 +353,12 @@ public abstract partial class CampCheckApp
         }
     }
 
-    private IEnumerable<string> ArriveParts(WorldSession world, CharacterSave snapshot, SpellDestination? place, WorldEntrance entrance, bool debug, bool protectPlayer, bool protectSpawns)
+    private IEnumerable<string> ArriveParts(WorldSession world, GameplaySession before, CharacterSave snapshot, SpellDestination? place, WorldEntrance entrance, bool debug, bool protectPlayer, bool protectSpawns)
     {
         var game = world.Gameplay!;
         foreach (string part in snapshot.RestoreParts(world, travel: true)) yield return part;
         if (place != null && !game.Arrive(place)) GD.Print($"EverQuest: no map to place the arrival in {world.ZoneCode}; using the zone's middle.");
+        game.Expect(before.FellowsTo(place));
         yield return "place";
         if (_save != null)
         {

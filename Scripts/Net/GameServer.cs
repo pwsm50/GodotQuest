@@ -33,6 +33,8 @@ internal sealed partial class GameServer : Node
         /// <summary>For a test player: whoever summoned them, whose connection this is, and the name the server chose.</summary>
         internal Guest? Keeper;
         internal string Called = "";
+        /// <summary>The own test players who were in the group when this player last changed zones.</summary>
+        internal (HashSet<string> Names, double Until)? Fellows;
         internal PlayerLook? Look;
         internal readonly Dictionary<byte, PetLook> Pets = [];
         internal PlayerMove? Move;
@@ -498,7 +500,7 @@ internal sealed partial class GameServer : Node
     private void Depart(Guest guest, bool quiet = false, bool dropped = false)
     {
         if (guest.Look == null) return;
-        DismissBots(guest);
+        DismissBots(guest, moving: quiet);
         foreach (var other in Near(guest)) Send(other, Msg.Gone, w => w.Write(guest.Id));
         if (_zones.TryGetValue(guest.Zone, out var left)) left.Part(guest.Id);
         string name = guest.Look.Name;

@@ -15,7 +15,7 @@ public sealed partial class CombatEngine
     private const int AreaTargets = 4;
     /// <summary>Healing by a share of all health.</summary>
     internal const int HealShare = 147;
-    private const float WaveSeconds = 2.5f;
+    internal const float WaveSeconds = 2.5f;
 
     /// <summary>A class spell on its way to whoever it reaches.</summary>
     /// <param name="Power">What the instrument makes of a song.</param>
@@ -28,7 +28,7 @@ public sealed partial class CombatEngine
     /// <summary>The waves of a rain that are still to fall.</summary>
     private sealed class Rain
     {
-        public required ClassCast By;
+        public required Action<float, float, float> Fall;
         public float X, Y, Z, Wait = WaveSeconds;
         public int Waves;
     }
@@ -121,7 +121,7 @@ public sealed partial class CombatEngine
         if (ability.TargetType == AbilityTarget.PBAE)
         {
             VisualEffect?.Invoke(ability, null, false);
-            AreaStruck?.Invoke(ability, spell.AreaMeters, pulse);
+            AreaStruck?.Invoke(ability, Farther(ability, spell.AreaMeters), pulse);
             Strike(by, _playerX, _playerY, _playerZ, int.MaxValue);
             return;
         }
@@ -131,15 +131,21 @@ public sealed partial class CombatEngine
             LandOnMob(spell, target, by);
             return;
         }
-        int waves = Math.Max(1, (int)MathF.Round((ClassSpells.Get(spell.Id)?.AreaSeconds ?? 0f) / WaveSeconds));
-        if (waves > 1) _rains.Add(new Rain { By = by, X = target.X, Y = target.Y, Z = target.Z, Waves = waves - 1 });
+        LetRain(spell, (target.X, target.Y, target.Z), (x, y, z) => Strike(by, x, y, z, AreaTargets));
         Strike(by, target.X, target.Y, target.Z, AreaTargets);
+    }
+
+    /// <summary>The first wave falls with the cast. This is for those that follow, on the same spot.</summary>
+    private void LetRain(MobSpell spell, (float X, float Y, float Z) at, Action<float, float, float> fall)
+    {
+        if (spell is { Waves: > 1, IsBeneficial: false }) _rains.Add(new Rain { Fall = fall, X = at.X, Y = at.Y, Z = at.Z, Waves = spell.Waves - 1 });
     }
 
     private void Strike(ClassCast by, float x, float y, float z, int most)
     {
         MobSpell spell = by.Ability.Spell!;
-        foreach (CombatMob mob in _mobs.Where(m => m.IsAlive && m.IsAttackable && !m.IsCharmed && m.DistanceTo(x, y, z) <= spell.AreaMeters + m.BodyRadius)
+        float reach = Farther(by.Ability, spell.AreaMeters);
+        foreach (CombatMob mob in _mobs.Where(m => m.IsAlive && m.IsAttackable && !m.IsCharmed && m.DistanceTo(x, y, z) <= reach + m.BodyRadius)
                      .OrderBy(m => m.DistanceTo(x, y, z)).Take(most).ToList())
         {
             if (!_player.IsAlive) return;
@@ -155,7 +161,7 @@ public sealed partial class CombatEngine
             if ((rain.Wait -= dt) > 0f) continue;
             rain.Wait += WaveSeconds;
             if (--rain.Waves <= 0) _rains.RemoveAt(i);
-            Strike(rain.By, rain.X, rain.Y, rain.Z, AreaTargets);
+            rain.Fall(rain.X, rain.Y, rain.Z);
         }
     }
 

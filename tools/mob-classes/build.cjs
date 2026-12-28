@@ -188,7 +188,7 @@ function addProjectEq(zone, row) {
 
 // name, level, max level, source, class, spell list (negative: the class default, inferred), mana,
 // [str sta dex agi int wis cha], [mr cr dr fr pr], [ac, min hit, max hit, delay], special abilities, faction,
-// [body type, sees invisible, sees invisible to undead]
+// [body type, sees invisible, sees invisible to undead, race]
 function typeRow(row) {
     const eqClass = classOf(row.class);
     const list = row.npc_spells_id > 0 && lists.has(row.npc_spells_id) ? row.npc_spells_id : 0;
@@ -198,7 +198,7 @@ function typeRow(row) {
         [row.STR, row.STA, row.DEX, row.AGI, row._INT, row.WIS, row.CHA],
         [row.MR, row.CR, row.DR, row.FR, row.PR], [row.AC, row.mindmg, row.maxdmg, row.attack_delay],
         (row.special_abilities || '').split('^').filter(part => part && (expansion >= velious || !laterSpecials.has(part.split(',')[0]))).join('^'), factions.get(row.npc_faction_id)?.primaryfaction || 0,
-        [row.bodytype || 0, row.see_invis || 0, row.see_invis_undead || 0]];
+        [row.bodytype || 0, row.see_invis || 0, row.see_invis_undead || 0, row.race || 0]];
 }
 
 // 20 to 34 are the guild masters of classes 1 to 15. 40, 41 and 61 trade and do not fight as a class.

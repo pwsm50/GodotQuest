@@ -32,6 +32,8 @@ internal static class ClassSpellChecks
         Healing();
         Harming();
         Stacking();
+        Places();
+        Range();
         Pets();
         Expansions.Set(Expansions.PlanesOfPower);
         LesserEffects();
@@ -154,6 +156,52 @@ internal static class ClassSpellChecks
         float held = mob.SlowPercent;
         Cast(shaman, "shaman_tagars_insects", mob);
         Check(held > 20 && mob.SlowPercent == held && mob.SnarePercent == 0, $"slows do not add up ({held}%) and leave the feet alone");
+    }
+
+    /// <summary>A player has fifteen places for spells and songs, good or bad.</summary>
+    private static void Places()
+    {
+        CharacterState player = MobClassChecks.Player(ClassId.Warrior, 50);
+        CombatEngine engine = Engine(player);
+        var said = new List<string>();
+        engine.Message += said.Add;
+        ActiveEffect Buff(string name, bool harmful = false, string source = "Spell") => new() { Id = name, Name = name, Source = source, IsDebuff = harmful, DurationSeconds = 600 };
+        int Count() => player.ActiveEffects.Count;
+        for (int i = 1; i <= CharacterState.MaxBuffs; i++) player.AddEffect(Buff("Buff " + i));
+        Check(Count() == 15 && player.BuffsFull && !player.AddEffect(Buff("Buff 16")) && Count() == 15, "fifteen buffs take hold, the sixteenth does not");
+        Check(player.AddEffect(Buff("Buff 3")) && Count() == 15, "one that is there can be renewed");
+        Check(player.AddEffect(Buff("Sneaking", source: "Skill")) && player.AddEffect(Buff("Defensive", source: "Discipline")) && Count() == 17, "skills and disciplines need no place");
+        Check(player.AddEffect(Buff("Curse 1", true)) && Count() == 17 && !player.HasEffect("Buff 1") && said.Contains("Buff 1 fades."), "a harmful spell pushes out the first helpful one, and the player is told");
+        player.ClearEffects();
+        for (int i = 1; i <= CharacterState.MaxBuffs; i++) player.AddEffect(Buff("Curse " + i, true));
+        Check(!player.AddEffect(Buff("Curse 16", true)) && !player.AddEffect(Buff("Buff 1")) && Count() == 15, "fifteen harmful ones leave room for nothing");
+        var (enchanter, magic) = Caster(ClassId.Enchanter);
+        magic.Message += said.Add;
+        for (int i = 1; i <= CharacterState.MaxBuffs; i++) enchanter.AddEffect(Buff("Buff " + i));
+        said.Clear();
+        Cast(magic, "enchanter_clarity");
+        Check(said.Contains("Your spell did not take hold.") && !enchanter.ActiveEffects.Any(e => e.Name == "Clarity"), "a sixteenth spell that is cast did not take hold: " + string.Join(" ", said));
+        enchanter.RemoveEffect("Buff 9");
+        magic.Tick(5);
+        Cast(magic, "enchanter_clarity");
+        Check(enchanter.ActiveEffects.Any(e => e.Name == "Clarity"), "and does once there is a place");
+    }
+
+    /// <summary>Focus items that let a spell reach further.</summary>
+    private static void Range()
+    {
+        const int longerRange = 129;
+        var (wizard, engine) = Caster(ClassId.Wizard);
+        AbilityDef shock = Of("wizard_shock_of_frost");
+        CombatMob mob = Custom(engine, ClassId.Warrior, 45);
+        float reach = CombatEngine.ReachOf(shock) + mob.BodyRadius;
+        ItemDef item = ItemDatabase.All.Where(i => i.FocusSpell != 0 && i.Slots.Any() && i.AllowsClass("WIZARD") && !i.IsTwoHanded && ItemSpells.Get(i.FocusSpell) is { } f && f.Has(longerRange) && CombatEngine.Allows(f, shock)).First();
+        int percent = ItemSpells.Get(item.FocusSpell)!.Effects.First(e => e.Kind == longerRange).Base;
+        bool At(float meters) { engine.Tick(5); wizard.RestoreAll(); (mob.X, mob.Y, mob.Z) = (0, 0, meters); return Cast(engine, shock.Id, mob); }
+        foreach (EquipSlot slot in Enum.GetValues<EquipSlot>()) wizard.Unequip(slot);
+        bool near = At(reach - .2f), far = At(reach + 1f);
+        wizard.Equip(item.Id);
+        Check(near && !far && At(reach + 1f) && !At((reach - mob.BodyRadius) * (1f + percent / 100f) + mob.BodyRadius + .3f), $"{item.Name} lets {shock.Name} reach {percent}% further than {CombatEngine.ReachOf(shock):0} m");
     }
 
     private static void Pets()

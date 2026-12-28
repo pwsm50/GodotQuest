@@ -134,7 +134,7 @@ internal static class AlternateAbilities
         AbilityDef made;
         if (Spell(number) is { } spell && spell.TargetType != Corpse)
         {
-            made = ClassSpells.Ability(new ClassSpells.Row(spell, 0, IconOf(number), 0f, new Dictionary<string, int>(), new Dictionary<string, int> { [ClassName] = a.Era }), ClassName, a.Level, _ => false);
+            made = ClassSpells.Ability(new ClassSpells.Row(spell, 0, IconOf(number), new Dictionary<string, int>(), new Dictionary<string, int> { [ClassName] = a.Era }), ClassName, a.Level, _ => false);
             made.RecastSeconds = use.WaitSeconds;
             made.ManaCost = use.Mana;
             if (made.IsInstant) made.Kind = AbilityKind.Ability;
