@@ -147,7 +147,7 @@ internal static class OnlineChecks
 
             // The first player's character is made on the server.
             app.Menu!.ShowCreation();
-            app.Menu.SetDraft(Make("Firsty", "gfaydark").Draft);
+            app.Menu.SetDraft(Make("Firsty", "gfaydark", OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "melody" ? ClassId.Bard : ClassId.Warrior).Draft);
             await Until(() => app.SelectReady, "the set of the new character");
             Check(app.Menu.ConfirmDraftForTest(), "a new character is accepted");
             await Until(() => app.World?.Gameplay != null && !app.Entering, "the game");
@@ -220,6 +220,12 @@ internal static class OnlineChecks
                 friend.Close();
                 await Until(() => !game.OtherPlayers.Any(), "the second to go", 10);
                 await Places(app, form, zone, () => said, Tell, Check, Until, Wait, Picture);
+                return failures == 0;
+            }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "melody")
+            {
+                await MelodyChecks.Run(game, app.World, name => Picture(name, .2));
+                Check(true, "Melody works on a server");
                 return failures == 0;
             }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "cast")
@@ -2236,9 +2242,9 @@ internal static class OnlineChecks
 
     private static Vector3 PlaceOf(GameplaySession game) => game.OtherPlayers.Single() is var other ? new Vector3(other.WorldX, other.WorldY, other.WorldZ) : default;
 
-    private static CharacterSave Make(string name, string zone)
+    private static CharacterSave Make(string name, string zone, ClassId profession = ClassId.Warrior)
     {
-        var draft = new CharacterDraft { Name = name, Race = RaceId.Human, Class = ClassId.Warrior, Gender = GenderId.Male, Deity = CharacterCreationRules.GetAvailableDeities(RaceId.Human, ClassId.Warrior)[0] };
+        var draft = new CharacterDraft { Name = name, Race = RaceId.Human, Class = profession, Gender = GenderId.Male, Deity = CharacterCreationRules.GetAvailableDeities(RaceId.Human, profession)[0] };
         draft.SetBonus(StatId.Stamina, CharacterCreationRules.BonusAttributePoints);
         return new CharacterSave { Draft = draft, Level = 5, Zone = zone };
     }

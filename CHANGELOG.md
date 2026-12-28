@@ -5,6 +5,10 @@
 - Each kind of number over a head has its own color, and DoT, HoT and Pet are no longer written behind it. "Labels on combat numbers" in Options, Gameplay brings them back, in capitals.
 - Words such as MISS and DODGE always show, in capitals too.
 
+## Unreleased — Quieter Melody
+
+- Melody plays each song aloud once and then goes on silently, until you stop and start it again. "Hear each Melody song only once" in the audio options switches that off.
+
 ## Unreleased — Weapons face forward
 
 - The skull on a staff, the edge of an axe and the blade of a scythe look forward instead of back, in both hands, on players, creatures and corpses. This was wrong for the models without bones. The others stay as they were.

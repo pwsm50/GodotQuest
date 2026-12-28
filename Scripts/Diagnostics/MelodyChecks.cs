@@ -79,6 +79,44 @@ internal static class MelodyChecks
         await HudRefresh();
         Check(row.NameForTest==(game.Combat.ActiveCast??game.Combat.ActiveSong)?.Name,"the row names the song being sung");
         await capture("songs-melody");
+        // What is heard of it.
+        var sounds=game.Sounds;
+        async Task<int> Aloud(int songs)
+        {
+            int before=sounds.SongCues,sung=0;
+            void Count(AbilityDef ability) { if(ability.IsSong) sung++; }
+            game.Combat.AbilityCast+=Count;
+            for(int i=0;i<2000 && sung<songs;i++) { game.Character.RestoreAll(); game.Combat.Tick(.1f); }
+            game.Combat.AbilityCast-=Count;
+            await Frames();
+            if(sung<songs) throw new InvalidOperationException($"only {sung} of {songs} songs were sung");
+            return sounds.SongCues-before;
+        }
+        async Task Again() { game.Combat.StopSong(); game.Combat.ToggleMelody(); await Frames(); }
+        Check(game.Settings.MelodyHeardOnce,"each song is heard once unless the player changes it");
+        await Again();
+        int first=await Aloud(3),later=await Aloud(9);
+        Check(first==3 && later==0,$"the first round is heard and the next three are silent: {first}, {later}");
+        await Again();
+        Check(await Aloud(6)==3,"stopped and started, each is heard once more");
+        game.Escape.MelodyOnceForTest.ButtonPressed=false;
+        Check(!game.Settings.MelodyHeardOnce && await Aloud(6)==6,"with the setting off every song is heard");
+        game.Escape.OpenOptions();
+        game.Escape.SelectTab("audio");
+        await capture("melody-audio");
+        game.Escape.MelodyOnceForTest.ButtonPressed=true;
+        game.Escape.Close();
+        Check(await Aloud(3)==0,"and on again, the rest is silent");
+        game.Combat.StopSong();
+        game.Combat.Tick(10);
+        int own=sounds.SongCues;
+        for(int n=0;n<2;n++)
+        {
+            for(int i=0;i<100 && !game.Combat.TryUseAbility("bard_chant_of_battle");i++) game.Combat.Tick(.2f);
+            for(int i=0;i<100 && game.Combat.IsCasting;i++) game.Combat.Tick(.1f);
+        }
+        Check(sounds.SongCues-own==2,"a song by hand is heard every time");
+        await Again();
         sheet.Open();
         await Frames();
         await Click(sheet.MelodyPlayForTest);
