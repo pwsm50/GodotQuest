@@ -85,8 +85,16 @@ public sealed partial class ContentRuntime
     internal void SetHome(SpawnedNpc npc, Vector3 at, float yaw)
         => (npc.HomeX, npc.HomeY, npc.HomeZ, npc.HomeYaw) = (at.X - OriginX, at.Y, at.Z - OriginZ, yaw);
 
+    // Townspeople stroll more slowly here than in EverQuest. Those a script brought keep its real speed, up to a player's run, because
+    // the script's own timers count on it: defenders leave before the attackers arrive otherwise.
+    private const float ScriptedHurry = 1.25f / .7f;
+
     private static float PaceOf(SpawnedNpc npc)
-        => npc.Runs ? CharacterPace : npc.Def.Creature?.Pace ?? PlainPace;
+    {
+        if (npc.Runs) return CharacterPace;
+        float pace = npc.Def.Creature?.Pace ?? PlainPace;
+        return npc.Id.StartsWith(QuestPrefix, StringComparison.Ordinal) ? MathF.Min(CharacterPace, pace * ScriptedHurry) : pace;
+    }
 
     private void RunErrand(SpawnedNpc npc, float dt)
     {

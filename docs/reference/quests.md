@@ -62,9 +62,27 @@ It writes `Quests/` and `Scripts/Game/Quests/Data/` (creatures, routes, ground i
 
 Six zones passed on a made-up map: Greater Faydark, Rathe Mountains, West Freeport, North Qeynos, Neriak Third Gate and the Plane of Sky. Nobody has played the quests with the real zones yet.
 
+## Scripted battles
+
+Armies that a script brings walk, meet and fight until one side is gone, whether or not a player is near, alone and on a server. They move at EverQuest's own speed, because the scripts time their waves by it. Some battles are lost unless players help.
+
+`CAMP_CHECK_BATTLES_ONLY=<zone>` with `--self-test` plays one from its first words to its end. `:help` behind the zone lets the players do their part, `:server` runs it on a server with two players in the zone, and both can be combined.
+
+| Zone | Battle | Without help | With help |
+| --- | --- | --- | --- |
+| `greatdivide` | The tenth Coldain ring | The dwarves lose after 10 to 15 minutes | Narandi comes after an hour and a half, and the Seneschal has the reward |
+| `eastwastes` | The eighth ring, against the Ry`Gorr | Garadain falls | The chief falls and Garadain lives |
+| `wakening` | The squad that attacks the village | The defenders come and most of the squad falls | |
+| `hollowshade` | The war for the moor | A lost attack leaves the map as it was | The side they help wins it all, and its leader comes |
+| `grimling` | The march into Grimling Forest | The four leaders fall | They win |
+| `jaggedpine` | The gnoll raid | The village falls | The sergeant wins after about two and a half hours |
+
+These were played on made-up flat maps. Nobody has played them by hand in the real zones.
+
 ## Known gaps
 
-- Scripted duels work, but nobody joins them, so larger scripted battles may not play out in full.
+- When the Coldain ring war is lost, giants should march into Thurgadin. A script cannot change another zone yet, so they do not.
+- Creatures that a script led along a route do not gate away from a battle, as EverQuest's casters may.
 - A script cannot change a creature's race or looks.
 - In the 74 zones that can be entered, about 370 of 1,644 trades want something that cannot be had yet: about 150 a tradeskill product, about 190 an item from a zone that is not open or was added later, 3 a foraged or fished item, and for about 20 no source was found.
 - Ten scripts belong to creatures that the server data does not have, and five Greater Faydark quest givers (Aliafya Mistrunner, Josylyn Greenblade, Samatansyn Flamecaller, Sarialiyn Tranquilsong, Tilania Shadowwalker) are not placed there. Nobody can take their items.

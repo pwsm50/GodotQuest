@@ -81,6 +81,9 @@ internal sealed partial class SharedZone : IZoneEar
         return new SharedZone(space, world, game, send);
     }
 
+    /// <summary>For the checks.</summary>
+    internal GameplaySession Game => _game;
+
     internal void Save() => _game.WriteServed();
 
     internal void Close()

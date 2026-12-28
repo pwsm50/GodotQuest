@@ -1,5 +1,12 @@
 # EverQuest changelog
 
+## Unreleased — Scripted battles play out
+
+- The Coldain ring wars and the battles of the Wakening Land, Hollowshade Moor, Grimling Forest and Jaggedpine now run to their end, won or lost, alone and on a server.
+- Creatures help hurt friends against other creatures, cast at each other, and turn to the next enemy when one falls.
+- Something that other creatures or guards killed is worth nothing, unless players did half of the work.
+- See [quests](docs/reference/quests.md#scripted-battles).
+
 ## Unreleased — Creatures find their way
 
 - Creatures walk around walls, trees and fences, through doorways, up stairs and over bridges, instead of pushing against them and then walking through. This goes for chases, guards, the walk home, patrols and test players, in every zone.

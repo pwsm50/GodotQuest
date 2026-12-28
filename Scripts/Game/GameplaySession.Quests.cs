@@ -520,6 +520,8 @@ public partial class GameplaySession
         private readonly Dictionary<string, float> _leaving = new();
         private readonly Dictionary<SpawnedNpc, List<int>> _loot = new();
         private double _now;
+        /// <summary>Those who live here and were sent off by a script, not killed.</summary>
+        private readonly HashSet<SpawnedNpc> _sentAway = [];
 
         private ContentRuntime Content => _game.Content;
         private float Unit => _game._world.Meta.UnitScale;
@@ -653,16 +655,38 @@ public partial class GameplaySession
             Content.Vanish(npc);
             if (!timer) npc.RespawnTimer = RestartSeconds;
             if (Made(npc)) _leaving[npc.Id] = 0;
+            else _sentAway.Add(npc);
         }
 
-        private static bool Made(SpawnedNpc npc) => npc.Id.StartsWith(ContentRuntime.QuestPrefix, StringComparison.Ordinal);
+        /// <summary>The zone starts over. Whoever was killed still takes the usual time, and nobody walks out of a fight with a player.</summary>
+        public override void Repop()
+        {
+            foreach (var npc in Living.Where(n => Made(n) || _unseen.Contains(n)).ToList()) _game.Quests!.Remove(npc, false);
+            _unseenLater.Clear();
+            foreach (var npc in Content.Npcs.Where(n => !Made(n) && !n.Off && n.Def.Point != null).ToList())
+            {
+                if (npc.IsAlive ? Mob(npc) is { Aggroed: true } : !_sentAway.Contains(npc)) continue;
+                if (npc.IsAlive) Content.Vanish(npc, waits: false);
+                Content.Refill(npc);
+            }
+            _sentAway.Clear();
+            BringUnseen();
+        }
+
+        private static bool Made(SpawnedNpc npc) => IsScripted(npc);
         /// <summary>Tells the scripts of a death.</summary>
         internal virtual void Fell(SpawnedNpc npc)
         {
             bool mine = npc.KillCredited;
-            _game.Quests!.Later(() => _game.Quests.Die(npc, mine));
+            var slayer = _game._striker;
+            _game.Quests!.Later(() => Tell(npc, mine, slayer));
         }
-        internal void Died(SpawnedNpc npc) { if (Made(npc)) _leaving[npc.Id] = GoneSeconds; }
+        protected void Tell(SpawnedNpc npc, bool byPlayer, SpawnedNpc? slayer)
+        {
+            _game.Quests!.Die(npc, byPlayer, slayer);
+            if (slayer != null) _game.Quests.Slay(slayer, npc);
+        }
+        internal void Died(SpawnedNpc npc) { _sentAway.Remove(npc); if (Made(npc)) _leaving[npc.Id] = GoneSeconds; }
         internal void Forget(SpawnedNpc npc) => _loot.Remove(npc);
 
         /// <summary>Takes creatures that scripts brought out of the game once they are gone.</summary>
@@ -738,7 +762,7 @@ public partial class GameplaySession
 
         protected CombatMob? Mob(SpawnedNpc npc) => _game._combatMobs.GetValueOrDefault(npc.Id);
         public override bool Fighting(SpawnedNpc npc) => Mob(npc) is { IsAlive: true, Aggroed: true } || FoeOf(npc) != null;
-        public override SpawnedNpc? FoeOf(SpawnedNpc npc) => Mob(npc) is { Aggroed: true } ? null : _game.DuelFoeOf(npc);
+        public override SpawnedNpc? FoeOf(SpawnedNpc npc) => Mob(npc) is { Aggroed: true } ? null : _game.RivalOf(npc);
         public override void AttackCreature(SpawnedNpc npc, SpawnedNpc foe) { if (!_unseen.Contains(npc) && !_unseen.Contains(foe)) _game.StartQuarrel(npc, foe, toDeath: true); }
         public override void ChangeSides(SpawnedNpc npc, int group) { if (!_unseen.Contains(npc)) _game.ChangeSides(npc, group); }
         public override void Attack(SpawnedNpc npc)

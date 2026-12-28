@@ -1405,7 +1405,7 @@ internal static class OnlineChecks
         call = AbilityDatabase.All.First(a => a.PetTemplateId == "spell:SumEarthR3");
         for (int i = 0; i < 5 && game.Combat.Pet == null; i++) { game.Combat.TryUseAbility(call.Id); await Wait(call.CastTimeSeconds + 1); }
         var own = game.Combat.Pet!;
-        // Weak, so that its foe lives long enough to strike back.
+        // Weak, so that its foe lives long enough to strike back. Then strong, for a quick end.
         own.DamageMin = own.DamageMax = 1;
         int full = prey.Hp, at = own.Hp;
         game.SelectTarget(second);
@@ -1415,6 +1415,7 @@ internal static class OnlineChecks
         Check(true, "the player's pet strikes a creature of the server, and both know whom that is after");
         await Until(() => own.Hp < at || !prey.IsAlive, "a blow at the pet", 30);
         Check(own.Hp < at && moves > 0, $"the pet is hurt, {own.Hp} of {at}, and the friend sees it move");
+        own.DamageMin = own.DamageMax = 60;
         await Picture("3n-pet-fight", .2);
         await Until(() => !prey.IsAlive, "the pet to win", 60);
         Check(second.KillCredited || !second.LootIsOthers, "and the kill is its owner's");
