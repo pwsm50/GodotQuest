@@ -7,6 +7,14 @@
 - A server takes a new character only with the starting gear, also in the bags. Game and server have to be updated together.
 - See [create a character](docs/reference/character-select.md#create-a-character).
 
+## Unreleased — Empty equipment slots
+
+- Empty slots in the character window show EverQuest's own carved stone pictures, also when looking at what another player wears. The next start copies them from the older EverQuest client. Without that client the drawn symbols stay.
+
+## Unreleased — Fewer hints
+
+- Character select no longer explains dragging and scrolling under Enter World.
+
 ## Unreleased — Readable character list
 
 - The dark shade behind the character list reaches past the end of the text and grows with the screen. Zone, level, race and class are brighter, with a dark edge.
