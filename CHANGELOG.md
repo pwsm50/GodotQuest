@@ -1,5 +1,9 @@
 # EverQuest changelog
 
+## Unreleased — Your target on the map
+
+- The creature you target has a red ring on the mini map and the full map, whatever your class, with or without Tracking.
+
 ## Unreleased — A key for macros, and a search for keys
 
 - L opens and closes the macros. If you already use L for something else, it stays there, and you can give Macros another key under Escape, Controls.

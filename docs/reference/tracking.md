@@ -47,6 +47,16 @@ Online, only the owner sees it. The corpses are kept with the character, so the 
 
 `Tombstones` holds the places, `GameplaySession.Tracking.cs` fills them from `Graves`, and `ZoneMapView` draws them.
 
+## Your target
+
+The creature you have targeted has a red ring with four ticks on the full map and the mini map, for every class, with or without Tracking and also while tracking is turned off. It moves with the creature and goes when the target dies, is let go of or is off that part of the map. Without Tracking nothing else is told: no list entry, name or trail.
+
+Other players are never marked, so that nobody can follow an enemy on the map.
+
+Online, each player's game marks its own target from the creature positions it already has. Nothing is sent.
+
+`GameplaySession.Target` is the target, and `ZoneMapView.TakeAim` places the mark on every frame.
+
 ## The windows
 
 - The footprints on the mini map and above the list turn tracking off and on: dots, ring, line, trail and the dot on the compass. The Track ability turns it on again.
@@ -67,6 +77,6 @@ Online, only the owner sees it. The corpses are kept with the character, so the 
 ## Checks
 
 - `CAMP_CHECK_MAP_ONLY=rules` with `-- --self-test` checks the rules without a world. A list of zones, such as `gfaydark,soldungb`, saves pictures of their maps, and `zone@height` shows another floor.
-- `CAMP_CHECK_FEEL_ONLY=map` plays a Ranger, `mapplain` a Warrior, `mapwaypoint` sets and clears waypoints, `maptombstone` dies and loots the corpse, and `maptime` measures. `CAMP_CHECK_ONLINE_ONLY=waypoint` and `tombstone` do the same on a server. Add `--zone code` for another zone.
+- `CAMP_CHECK_FEEL_ONLY=map` plays a Ranger, `mapplain` a Warrior, `mapwaypoint` sets and clears waypoints, `maptombstone` dies and loots the corpse, `maptarget` targets creatures as a Warrior and `maptargetranger` as a Ranger, and `maptime` measures. `CAMP_CHECK_ONLINE_ONLY=waypoint`, `tombstone` and `maptarget` do the same on a server. Add `--zone code` for another zone.
 
 Measured 2026-12-27 in Greater Faydark at 3440 x 1440, with 272 of 382 creatures in reach: 14.3 to 15.0 ms a frame without tracking and 13.5 to 14.1 ms with it, which is noise. The tracker's own work is 0.005 ms a frame. The graphics card needs about 0.6 ms more for the trail and 1 to 2 ms more for the full map with everything on it.

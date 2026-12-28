@@ -1,3 +1,4 @@
+using CampCheck.Game.Content;
 using CampCheck.Game.Tracking;
 using CampCheck.World;
 using Godot;
@@ -17,12 +18,14 @@ internal sealed partial class ZoneMapView : Control
     internal static Color ToneOf(ContactKind kind) => Tones[(int)kind];
     /// <summary>The color of the wisp, for the line to where it leads and for the waypoint.</summary>
     internal static readonly Color Wisp = new("8fe3e8");
+    /// <summary>The ring around the player's target.</summary>
+    private static readonly Color Aim = new("ff4a3a");
     internal static Texture2D Dot => Glow.Value;
 
     private readonly ShaderMaterial _paint = new() { Shader = GD.Load<Shader>("res://Shaders/zone_map.gdshader") };
     private readonly ColorRect _ground;
     private readonly Sheet _marks;
-    private readonly Sheet _you, _tip;
+    private readonly Sheet _you, _tip, _aim;
     private readonly bool _whole;
     private readonly float _bold;
     private ZoneMap? _map;
@@ -30,6 +33,9 @@ internal sealed partial class ZoneMapView : Control
     private Tracker? _tracker;
     private Waypoint? _waypoint;
     private Tombstones? _tombstones;
+    private Func<SpawnedNpc?>? _targeted;
+    private string? _aimId;
+    private ContactKind _aimKind;
     private int _drawnWaypoint, _drawnTombstones, _exit = -1;
     private Vector2 _center, _drawnCenter, _player; // As ZoneMap.Flat has them.
     private float _yaw, _height, _across = 300, _ring = -1;
@@ -54,9 +60,11 @@ internal sealed partial class ZoneMapView : Control
         _paint.SetShaderParameter("paper", Paper.Value);
         _ground = new ColorRect { Material = _paint, MouseFilter = MouseFilterEnum.Ignore };
         _marks = new Sheet(DrawMarks) { MouseFilter = MouseFilterEnum.Ignore };
+        _aim = new Sheet(DrawAim) { MouseFilter = MouseFilterEnum.Ignore, Visible = false };
         _you = new Sheet(DrawYou) { MouseFilter = MouseFilterEnum.Ignore };
         AddChild(_ground);
         AddChild(_marks);
+        AddChild(_aim);
         AddChild(_you);
         AddChild(_tip = new Sheet(DrawTip) { MouseFilter = MouseFilterEnum.Ignore });
         Resized += Arrange;
@@ -106,6 +114,43 @@ internal sealed partial class ZoneMapView : Control
     internal void SetWaypoint(Waypoint waypoint) => _waypoint = waypoint;
 
     internal void SetTombstones(Tombstones tombstones) => _tombstones = tombstones;
+
+    /// <summary>Every class sees the creature they have targeted, with or without Tracking.</summary>
+    internal void SetTarget(Func<SpawnedNpc?> targeted) => _targeted = targeted;
+
+    /// <summary>Where the target is marked on this control, or null when none is. For the checks.</summary>
+    internal Vector2? AimSpot => _aim.Visible ? _aim.Position : null;
+
+    // The mark is a control of its own that moves with the creature on every frame, so the other marks need not be drawn again.
+    private void TakeAim()
+    {
+        // Other players are not shown, so that nobody can follow an enemy on the map.
+        var target = _targeted?.Invoke() is { IsAlive: true, IsPlayer: false, Unseen: false } npc ? npc : null;
+        if (target?.Id != _aimId) (_aimId, _stale) = (target?.Id, true);
+        if (target == null) { _aim.Visible = false; return; }
+        _aim.Position = OnMap(ZoneMap.Flat(target.WorldX, target.WorldZ));
+        _aim.Visible = Shows(_aim.Position, 16 * _bold);
+        var kind = _tracker?.KindOf(target) ?? ContactKind.Foe;
+        if (kind == _aimKind) return;
+        _aimKind = kind;
+        _aim.QueueRedraw();
+    }
+
+    private void DrawAim(Sheet on)
+    {
+        float dot = 40 * _bold, r = 22 * _bold;
+        on.DrawTextureRect(Glow.Value, new Rect2(-Vector2.One * dot / 2, Vector2.One * dot), false, ToneOf(_aimKind));
+        foreach (var (color, wide) in new[] { (new Color("07090ce6"), 7f), (Aim, 3.4f) })
+        {
+            on.DrawArc(Vector2.Zero, r, 0, MathF.Tau, 48, color, wide * _bold, true);
+            float more = (wide - 3.4f) / 2 * _bold;
+            for (int i = 0; i < 4; i++)
+            {
+                var way = Vector2.Right.Rotated(MathF.PI / 2 * i);
+                on.DrawLine(way * (r - 5 * _bold - more), way * (r + 8 * _bold + more), color, wide * _bold, true);
+            }
+        }
+    }
 
     private void Arrange()
     {
@@ -160,6 +205,7 @@ internal sealed partial class ZoneMapView : Control
         _paint.SetShaderParameter("center", _center);
         _paint.SetShaderParameter("span", new Vector2(_across, _across * Size.Y / Size.X));
         _paint.SetShaderParameter("viewer", feet.Y);
+        TakeAim();
         _you.Position = OnMap(_player);
         _you.Rotation = -yaw - MathF.PI / 2;
 
@@ -392,6 +438,8 @@ internal sealed partial class ZoneMapView : Control
         for (int i = contacts.Count - 1; i >= 0; i--)
         {
             var c = contacts[i];
+            // The target has a dot of its own.
+            if (c.Id == _aimId) continue;
             var at = OnMap(ZoneMap.Flat(c.X, c.Z));
             if (Shows(at, 9 * _bold)) on.DrawTextureRect(Glow.Value, new Rect2(at - Vector2.One * dot / 2, Vector2.One * dot), false, Tones[(int)c.Kind]);
         }
