@@ -1132,10 +1132,19 @@ internal static class OnlineChecks
         var (number, thing) = game.FarThings.First();
         int had = Have(thing.Item);
         app.World.Player.TeleportTo(game.PlaceForTest(thing) + new Vector3(1, .1f, 0));
+        // The server lets nobody reach further than they can.
+        await Wait(.5);
         Check(game.PickUp(thing), "the first player reaches for one");
         await Until(() => Have(thing.Item) > had && gone.Contains(number), "the thing", 5);
         Check(!game.FarThings.ContainsKey(number), "who picks it up has it, and it is gone for both");
         var (other, second) = game.FarThings.First();
+        walk(game.PlaceForTest(second) + new Vector3(40, 0, 0));
+        await Wait(.3);
+        friend.Tell(Msg.PickThing, w => w.Write(other));
+        await Wait(.5);
+        Check(found == 0 && game.FarThings.ContainsKey(other), "a changed game does not reach things from afar");
+        walk(game.PlaceForTest(second) + new Vector3(1, .1f, 0));
+        await Wait(.3);
         friend.Tell(Msg.PickThing, w => w.Write(other));
         await Until(() => found == second.Item && !game.FarThings.ContainsKey(other), "the friend's thing", 5);
         friend.Tell(Msg.PickThing, w => w.Write(other));
