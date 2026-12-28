@@ -181,9 +181,9 @@ internal sealed partial class FireVolumes
     /// </summary>
     private static readonly Dictionary<string, (float Below, float Half, float High)> Bowls = new(StringComparer.OrdinalIgnoreCase)
     {
-        ["srttorch500"] = (.065f, .05f, .3f), ["srtbrazr501"] = (.43f, .42f, .75f), ["srtcldrn500"] = (.48f, .38f, .75f),
-        ["hohbrazier500"] = (.05f, .26f, .4f), ["hohbrazier501"] = (.05f, .26f, .4f), ["hohbrazier502"] = (.05f, .26f, .4f),
-        ["palcfire301"] = (.02f, .28f, .42f),
+        ["srttorch500"] = (.065f, .055f, .26f), ["srtbrazr501"] = (.43f, .52f, .75f), ["srtcldrn500"] = (.48f, .48f, .75f),
+        ["hohbrazier500"] = (.05f, .33f, .4f), ["hohbrazier501"] = (.05f, .33f, .4f), ["hohbrazier502"] = (.05f, .33f, .4f),
+        ["palcfire301"] = (.04f, .33f, .42f),
     };
 
     /// <summary>The lamps that <see cref="ReadEmitters"/> lit, and how many of each.</summary>
