@@ -171,7 +171,9 @@ internal static class OnlineChecks
             var look = new PlayerLook("Second", (byte)RaceId.Human, (byte)ClassId.Warrior, (byte)GenderId.Male, 0, 5);
             var at = app.World.Player!.GlobalPosition + new Vector3(3, 0, 0);
             // The cloud's made-up zone has holes, and a check may end in one.
-            async Task OnFirmGround() { app.World!.Player!.GlobalPosition = at - new Vector3(3, 0, 0); await Wait(1); }
+            // "at" walks along with the friend, so the place to come back to is the one where the player stood at first.
+            var firm = app.World.Player.GlobalPosition;
+            async Task OnFirmGround() { app.World!.Player!.TeleportTo(firm + new Vector3(0, .1f, 0)); await Wait(1); }
             PlayerMove Now(Vector3 p, AvatarAnimState state) => new((uint)Time.GetTicksMsec(), p.X, p.Y, p.Z, 0, (byte)state, 80);
             Check(await friend.EnterAsync(guest.Id, zone, look, Now(at, AvatarAnimState.Idle)) == null, "the second player comes into the same zone " + zone);
             // Only a new character of this world is taken.
@@ -580,6 +582,7 @@ internal static class OnlineChecks
             await Trades(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until, Wait, Picture);
             await Guilds(app, friend, ServerSaves, Check, Until, Wait, Picture);
 
+            await OnFirmGround();
             await Duels(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until, Wait, Picture);
 
             await OnFirmGround();
@@ -1573,7 +1576,9 @@ internal static class OnlineChecks
         await Wait(.1);
         game.SelectTarget(pet);
         Check(!game.Combat.TryUseAbility(blessing.Id) && game.Chat.Texts.Last().Contains("too far away"), "a spell does not reach a friend's pet that is far away, even beside the friend");
-        app.World.Player!.TeleportTo(At() + new Vector3(1, .1f, 0));
+        // Along the way that has ground. Over a hole the player would fall for good, and their own pet with them, out of everybody's hearing.
+        var beside = At() - way;
+        app.World.Player!.TeleportTo(beside with { Y = app.World.ClosestFloor(beside.X, beside.Z, here.Y, 1.2f) + .1f });
         await Wait(.3);
         game.SelectTarget(pet);
         for (int i = 0; i < 4 && !aid.Contains((AidKind.PetSpell, blessing.Id)); i++) { game.Combat.TryUseAbility(blessing.Id); await Wait(blessing.CastTimeSeconds + 2); }
@@ -1604,7 +1609,7 @@ internal static class OnlineChecks
         string voice = game.Combat.Pet!.Name;
         game.Combat.Pet.Effects.Add(new ActiveEffect { Id = "test_voice", Name = "Voice Graft", LendsVoice = true, DurationSeconds = 60, RemainingSeconds = 60 });
         game.ChatInput("I am over here");
-        await Until(() => talk.Count > 0, "the voice of the pet", 5);
+        await Until(() => talk.Count > 0, $"the voice of the pet, with the player at {app.World!.Player!.GlobalPosition}, {app.World.Player.FallRescueCount} falls, and the friend at {post}", 5);
         Check(talk.Contains($"{voice}: I am over here"), "what the player says through their pet comes from it: " + string.Join(" | ", talk));
         friend.Heard -= Note;
         Check(await PetChecks.Carries(game, app.World!.Hud.Pet, game.Combat.Pet, Picture), "the window with what the pet carries works on a server");
@@ -1828,11 +1833,11 @@ internal static class OnlineChecks
         var ward = AbilityDatabase.All.First(a => a.Spell is { IsBeneficial: true, Destination: null } s && a.TargetType == AbilityTarget.SingleAlly && s.Effects.Any(e => e.Kind == 1) && a.Level <= 20);
         var tank = own[0].State;
         ushort tankId = Theirs().Single(t => t.Look.Name == tank.Name).Id;
-        walk(app.World.Player.GlobalPosition + new Vector3(3, 0, 0));
-        await Wait(.4);
+        // A single word about a place can get lost.
+        for (int i = 0; i < 5; i++) { walk(app.World.Player.GlobalPosition + new Vector3(3, 0, 0)); await Wait(.1); }
         tank.RemoveEffect(ward.Id);
         friend.Tell(Msg.Aid, w => { w.Write(tankId); w.Write((byte)AidKind.Spell); w.Write(ward.Id); w.Write(1f); w.Write(false); w.Write(0); w.Write(0); w.Write(0); });
-        await Until(() => tank.ActiveEffects.Any(e => e.Id == ward.Id) || Shown("did not take hold"), "the friend's ward", 5);
+        await Until(() => tank.ActiveEffects.Any(e => e.Id == ward.Id) || Shown("did not take hold"), $"the friend's ward on {tank.Name}, {tank.Hp} of {tank.MaxHp} health", 5);
         Check(tank.ActiveEffects.Any(e => e.Id == ward.Id) && game.Character.ActiveEffects.All(e => e.Id != ward.Id), $"a friend's {ward.Name} lands on a test player and on nobody else");
         // Nobody can speak for the test players of others.
         moved.Remove(tankId);
