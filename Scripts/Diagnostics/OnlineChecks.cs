@@ -755,7 +755,7 @@ internal static class OnlineChecks
     {
         async Task<(OnlineClient, CharacterSave, PlayerLook)> Come(string account, string name)
         {
-            var client = await OnlineClient.LogInAsync(app, form with { Account = account });
+            var client = await OnlineClient.LogInAsync(app, form with { Account = account, JoinPassword = "open sesame" });
             var save = Make(name, zone);
             var look = new PlayerLook(name, (byte)RaceId.Human, (byte)ClassId.Warrior, (byte)GenderId.Male, 0, 5);
             Check(await client.EnterAsync(save.Id, zone, look, At()) == null, $"{name} comes too");
