@@ -154,7 +154,7 @@ public sealed partial class WorldSession
     }
 
     /// <summary>Makes a character for this set, dressed and ready. For another thread than the main one.</summary>
-    internal Cast MakeCast(CharacterDraft draft)
+    internal Cast MakeCast(CharacterDraft draft, Game.Items.Outfit outfit)
     {
         void Log(string text) { }
         var body = TryLoadRaceTemplate(draft, AssetsRoot, Log) ?? NearMobTemplate.Load(Meta.Mob, AssetsRoot, Log);
@@ -163,10 +163,8 @@ public sealed partial class WorldSession
         place.Y -= .09f;
         var player = new PlayerController(Meta, LowestCollisionY, body, CameraRig, place, yaw) { InputEnabled = false };
         player.SetRaceSize(ClassicCharacterData.GetRace(draft.Race).HeightFeet);
-        var wearer = new CharacterState(draft);
-        wearer.SetEquipmentSet(Game.Items.GearTier.Starter);
         var equipment = new PlayerEquipmentVisuals(player, AssetsRoot) { Bareheaded = true };
-        equipment.Refresh(wearer);
+        equipment.Refresh(Game.Items.PreviewGear.Model(draft, outfit));
         var front = _fronts.GetOrAdd((place, player.VisualHeightMeters), _ => CharacterShot.Front(this, place, yaw, player.VisualHeightMeters));
         return new Cast(draft, this, body, player, equipment, yaw, front);
     }

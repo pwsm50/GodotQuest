@@ -56,7 +56,7 @@ public sealed partial class WorldSession
         player.SetRaceSize(ClassicCharacterData.GetRace(draft.Race).HeightFeet);
         var wearer = new CharacterState(draft);
         if (wearing != null) wearer.RestoreSave(wearing);
-        else wearer.SetEquipmentSet(Game.Items.GearTier.Starter);
+        else Game.Items.StartingGear.Dress(wearer);
         session.Equipment = new PlayerEquipmentVisuals(player, assetsRoot);
         session.Equipment.Refresh(wearer);
         session.WorldRoot.AddChild(player);

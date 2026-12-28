@@ -565,8 +565,8 @@ public static class SelfTestRunner
             Check(gs != null, "gameplay session is created when a character draft is confirmed");
             if (gs != null)
             {
-                Check(gs.Character.Level == 1 && gs.Character.KnownAbilityIds.Count >= 2 && gs.Character.EquippedItemIds.Count == 16,
-                    $"level 1 character starts with {gs.Character.KnownAbilityIds.Count} auto abilities and a full 16-slot starter set");
+                Check(gs.Character.Level == 1 && gs.Character.KnownAbilityIds.Count >= 2 && gs.Character.EquippedItemIds.Count == 2,
+                    $"level 1 character starts with {gs.Character.KnownAbilityIds.Count} auto abilities, a weapon and a shirt");
                 Check(gs.Actors.ActorCount == gs.Content.Npcs.Count && gs.Actors.ActorCount >= 4,
                     $"content world renderer spawned {gs.Actors.ActorCount} zone actors");
                 Check(!gs.Escape.IsOpen && !gs.Sheet.IsOpen && !gs.Journal.IsOpen && !gs.Dialog.IsShowing && !gs.Vendor.IsOpen && !gs.UiEdit.IsEditing,

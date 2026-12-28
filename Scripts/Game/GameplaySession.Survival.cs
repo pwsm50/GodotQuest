@@ -12,7 +12,8 @@ public partial class GameplaySession
 {
     private const float WeighSeconds = .5f;
     // The old starting food of EverQuest, 20 of each since March 2002.
-    private const int StartingMeals = 20;
+    internal const int StartingMeals = 20;
+    internal static readonly string[] StartingFood = ["bread_cakes", "skin_of_milk"];
 
     private float _weighTimer;
     private bool _wasOverloaded;
@@ -79,7 +80,7 @@ public partial class GameplaySession
     /// <summary>A new character's food and drink.</summary>
     internal void GiveStartingMeals()
     {
-        foreach (string id in new[] { "bread_cakes", "skin_of_milk" })
+        foreach (string id in StartingFood)
         {
             int left = Character.Inventory.Store(id, StartingMeals);
             for (; left > 0; left--) Character.Inventory.Grant(id);
