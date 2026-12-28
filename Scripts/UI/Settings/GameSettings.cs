@@ -58,6 +58,8 @@ public sealed class GameSettings
         get => _turnRadius;
         set => _turnRadius = Math.Clamp(value, CampCheck.Player.PlayerController.MinTurnRadius, CampCheck.Player.PlayerController.MaxTurnRadius);
     }
+    /// <summary>Songs that Melody repeats are silent after their first time, until it is started again.</summary>
+    public bool MelodyHeardOnce { get; set; } = true;
     /// <summary>Ask before an item is dropped on the ground.</summary>
     public bool ConfirmDrop { get; set; } = true;
     /// <summary>The view the player used last.</summary>
@@ -198,6 +200,7 @@ public sealed class GameSettings
             Ring.Load(config,"target_ring");
             Outline.Load(config,"target_outline");
             KeyBindings.Load(config);
+            MelodyHeardOnce = config.GetValue(Section, "melody_heard_once", true).AsBool();
             ConfirmDrop = config.GetValue(Section, "confirm_drop", true).AsBool();
             FirstPerson = config.GetValue(Section, "first_person", false).AsBool();
             TurnRadius = config.GetValue(Section, "turn_radius", CampCheck.Player.PlayerController.DefaultTurnRadius).AsInt32();
@@ -231,6 +234,7 @@ public sealed class GameSettings
             Ring.Save(config,"target_ring");
             Outline.Save(config,"target_outline");
             KeyBindings.Save(config);
+            config.SetValue(Section, "melody_heard_once", MelodyHeardOnce);
             config.SetValue(Section, "confirm_drop", ConfirmDrop);
             config.SetValue(Section, "first_person", FirstPerson);
             config.SetValue(Section, "turn_radius", TurnRadius);

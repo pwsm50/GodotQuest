@@ -9,6 +9,18 @@ internal sealed partial class CombatSounds
     private Vector3? _previousStep;
     private float _walked;
     private bool _left;
+    private readonly HashSet<string> _melodyHeard = new();
+    private int _melodyStart;
+    /// <summary>How many songs of the player were meant to be heard.</summary>
+    internal int SongCues { get; private set; }
+
+    /// <summary>With the setting for it, Melody lets each of its songs be heard once until it is started again.</summary>
+    private bool Heard(AbilityDef song)
+    {
+        if (!_game.Combat.IsMelodyEnabled) return true;
+        if (_melodyStart != _game.Combat.MelodyStarts) { _melodyStart = _game.Combat.MelodyStarts; _melodyHeard.Clear(); }
+        return _melodyHeard.Add(song.Id) || !_game.Settings.MelodyHeardOnce;
+    }
 
     public override void _EnterTree()
     {
@@ -31,6 +43,11 @@ internal sealed partial class CombatSounds
     private void CastCue(AbilityDef ability)
     {
         if (_world.Player is not { } player || !(ability.IsSpell || ability.IsSong)) return;
+        if (ability.IsSong)
+        {
+            if (!Heard(ability)) return;
+            SongCues++;
+        }
         // The archives expose five generic effects. These assignments are mix choices.
         string cue = ability.IsSong ? ability.InstrumentType switch
         {

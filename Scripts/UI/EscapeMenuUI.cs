@@ -55,6 +55,8 @@ public partial class EscapeMenuUI : CanvasLayer
     private HSlider _environmentVolumeSlider = null!;
     private CheckButton _recenter = null!;
     private CheckButton _confirmDrop = null!;
+    private CheckButton _melodyOnce = null!;
+    internal CheckButton MelodyOnceForTest => _melodyOnce;
     internal CheckButton ConfirmDropForTest => _confirmDrop;
     private HSlider _animationSpeedSlider = null!;
     private HSlider _turnRadiusSlider = null!;
@@ -521,6 +523,14 @@ public partial class EscapeMenuUI : CanvasLayer
             0, 100, 5, v => $"{v:0}%", v => { _settings.MasterVolumePercent = (int)Math.Round(v); CommitSettings(); }, out _);
         _environmentVolumeSlider = AddSliderRow(tab, "Environment Volume", "Music, wind, birds, water and other sounds of the world.",
             0, 100, 5, v => $"{v:0}%", v => { _settings.EnvironmentVolumePercent = (int)Math.Round(v); CommitSettings(); }, out _);
+        _melodyOnce = MakeCheckButton("Hear each Melody song only once", "Melody plays each song aloud the first time and goes on silently. Stop and start it to hear the songs again.");
+        _melodyOnce.Toggled += on =>
+        {
+            if (_syncing) return;
+            _settings.MelodyHeardOnce = on;
+            CommitSettings();
+        };
+        tab.AddChild(_melodyOnce);
         var note = UiKit.Label("Music and combat volume controls will be added to this tab later.", 18, UiKit.Muted, false);
         note.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         tab.AddChild(note);
@@ -848,6 +858,7 @@ public partial class EscapeMenuUI : CanvasLayer
         _maxFpsSlider.Value = _settings.MaxFps;
         _recenter.ButtonPressed = _settings.RecenterOnForward;
         _confirmDrop.ButtonPressed = _settings.ConfirmDrop;
+        _melodyOnce.ButtonPressed = _settings.MelodyHeardOnce;
         _turnRadiusSlider.Value = _settings.TurnRadius;
         _animationSpeedSlider.Value = _settings.AnimationSpeedScale * 100.0;
         _masterVolumeSlider.Value = _settings.MasterVolumePercent;
