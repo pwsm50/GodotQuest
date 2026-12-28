@@ -168,8 +168,7 @@ public partial class CharacterSheetUI : CanvasLayer
         Box(p, 930, 196, 856, 1298);
         Section(p, "Vitals", 964, 220, 374); Section(p, "Resists", 1378, 220, 374);
         Section(p, "Attributes", 964, 516, 374);
-        // Closer together for a bard, whose Melody slots go below.
-        int step = character.Class == ClassId.Bard ? 42 : 58, defense = step == 58 ? 574 : 480;
+        const int step = 58, defense = 574;
         Section(p, "Defense", 1378, defense, 374);
         BuildInventory(p);
         void Column(int x, int y, string[] keys, int step = 58)
@@ -227,7 +226,6 @@ public partial class CharacterSheetUI : CanvasLayer
         _wornIcons = GameIcons.Version;
         _helmetLight.AddThemeStyleboxOverride("panel", c.HidesHelmet ? Unlit : Lit);
         UpdateBag();
-        UpdateMelody();
         _doll.SetCharacter(c, _assetsRoot);
     }
 

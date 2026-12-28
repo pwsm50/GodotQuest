@@ -1,5 +1,11 @@
 # EverQuest changelog
 
+## Unreleased — Melody in the song row
+
+- Bards choose their Melody in the song row above the hotbar. It is no longer in the character sheet, and it is always there, also while nothing plays.
+- Click a slot to pick a song from the spell book, or drag one there from the book or a hotbar. Drag a song to another slot to change the order. Right-click removes it.
+- Play and Stop are beside the slots. A song sung by hand that is in no slot stands next to them until it fades.
+
 ## Unreleased — Shadows from fires and lamps
 
 - Fires, lamps, torches and lightstones can throw shadows, also those of other players. Only the nearest few do, and they fade in and out.

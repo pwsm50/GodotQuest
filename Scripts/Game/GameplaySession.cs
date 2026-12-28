@@ -303,8 +303,8 @@ public partial class GameplaySession : Node
         Escape.VisibilityChanged += UpdateOverlays;
         Sheet.Coins = () => Combat.CoinsCopper;
         Sheet.OpenBook += () => SpellBook.Open();
-        Sheet.BindMelody(Combat, SpellBook);
-        Sheet.MelodyChanged += () => WorldChanged?.Invoke();
+        _world.Hud.Songs.Bind(Character, Combat, SpellBook);
+        _world.Hud.Songs.Changed += () => WorldChanged?.Invoke();
         Sheet.OpenJournal += () => Journal.Open();
         AddChild(SpellBook);
         yield return "spell book";
@@ -1628,7 +1628,6 @@ public partial class GameplaySession : Node
     {
         _hudTimer = 0f;
         _world.Hud.RefreshVitals();
-        _world.Hud.Songs.Singer = Character;
         _world.Hud.UpdateSongs(Combat.GetSongRow());
         UpdateTargetFrame();
     }
