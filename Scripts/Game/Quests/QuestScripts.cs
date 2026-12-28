@@ -32,6 +32,8 @@ internal static partial class QuestScripts
     internal static HashSet<int> Wanted => WantedItems.Value;
     private static readonly Lazy<HashSet<int>> WantedItems = new(() => All
         .SelectMany(f => TradeItem().Matches(Read(f)!).Select(m => int.Parse(m.Groups[1].Value))).ToHashSet());
+    /// <summary>Every item that this script takes, whoever brings it.</summary>
+    internal static IEnumerable<int> WantedBy(string path) => Read(path) is { } text ? TradeItem().Matches(text).Select(m => int.Parse(m.Groups[1].Value)).Distinct() : [];
     [GeneratedRegex(@"\bitem[1-4]\s*=\s*(\d{4,6})\b")]
     private static partial Regex TradeItem();
 

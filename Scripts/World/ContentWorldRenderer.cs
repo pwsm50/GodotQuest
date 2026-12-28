@@ -521,8 +521,13 @@ public partial class ContentWorldRenderer : Node3D
     internal Node3D? BodyOf(string id) => _actors.TryGetValue(id,out var actor) ? actor.Model : null;
     public float GetActorHeight(string npcId) => _actors.TryGetValue(npcId, out Actor? a) ? a.HeightMeters : 1.8f;
 
+    /// <summary>How far above the floor somebody who levitates is drawn, with the sway.</summary>
+    internal static float HoverOf(SpawnedNpc npc)
+        => npc.Hover <= 0f ? 0f : npc.Hover + Hover.Sway(Time.GetTicksMsec() / 1000.0, npc.Hover, npc.Id.Sum(c => c));
+    internal float HoverOf(string id) => _actors.TryGetValue(id, out var actor) ? HoverOf(actor.Npc) : 0f;
+
     public Vector3 GetActorCenter(SpawnedNpc npc)
-        => new(npc.WorldX, npc.WorldY + (_actors.TryGetValue(npc.Id,out var a) ? a.CenterY : 1.044f), npc.WorldZ);
+        => new(npc.WorldX, npc.WorldY + HoverOf(npc) + (_actors.TryGetValue(npc.Id,out var a) ? a.CenterY : 1.044f), npc.WorldZ);
 
     public void SetTarget(SpawnedNpc? npc, CampCheck.Player.PlayerController? player = null)
     {
@@ -540,7 +545,7 @@ public partial class ContentWorldRenderer : Node3D
         float h;
         if (_playerTarget is { IsDead: false } player)
         {
-            feet = ToLocal(player.VisualPosition);
+            feet = ToLocal(player.FloorPosition);
             h = player.VisualHeightMeters;
         }
         else if (_target is { IsAlive: true } npc)
@@ -635,6 +640,7 @@ public partial class ContentWorldRenderer : Node3D
                 (a.LootSeed, a.Disarmed, a.Gifts) = (npc.LootSeed, npc.Disarmed, npc.Gifts.Count);
                 if (npc.Gear == null) FillHands(a, LootTables.InHands(_models.Zone, npc));
             }
+            position.Y += HoverOf(npc);
             if (a.Holder.Position != position) a.Holder.Position = position;
             var rotation = new Vector3(0f, npc.Yaw + ModelYawOffset, 0f);
             if (!a.Holder.Rotation.IsEqualApprox(rotation)) a.Holder.Rotation = rotation;

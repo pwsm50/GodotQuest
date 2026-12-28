@@ -29,7 +29,7 @@ Code: `Scripts/UI/ActionBarUI.Items.cs`.
 | Manastone | 60 health become 20 mana. It refuses when that would kill. |
 | Illusions | The body, its height and the faction reaction change. Creatures that now think otherwise decide again whether to attack. The Guise and the Mask of Deception give a dark elf, the Amulet of Necropotence a skeleton. |
 | Invisibility | Creatures overlook the player, except those that see the invisible. The kind that hides from the undead works on those only. Attacking or casting ends it. |
-| Levitation | Slow falls, and a walk over water. The sinking speed of 2.5 m/s was set by feel. |
+| Levitation | Floating a meter above the ground or the water, and slow falls. See [below](#levitation). |
 | Divine Aura | Nothing hurts the player, who cannot attack or cast meanwhile. |
 | Gate, Circle of Karana and others | Travel to the guild hall or the spell's zone. A zone is prepared first if it was never visited. |
 | Shadow Step | A jump of up to 15 m in a random direction. The distance is a guess. |
@@ -43,6 +43,18 @@ Code: `Scripts/UI/ActionBarUI.Items.cs`.
 | Concussion | The target hates the player less. |
 | Screech Immunity | The screech of an owlbear does nothing. |
 | Staffs and wands that summon | The pet of that spell, with its level and hit points. |
+
+## Levitation
+
+Paul asked for a meter off the ground at all times, and a very floaty feel (2026-12-28). All numbers here are set by feel.
+
+- Only the picture floats. The body that bumps into things stays on the ground or the surface of the water, so stairs, ships, saved places, corpses and the reach of creatures work as for anybody else. `PlayerController.FloorPosition` is that place as drawn, `VisualPosition` the floating one.
+- `Hover.cs` holds the height with a soft spring. It keeps the pace of a slope or a lift and smooths each step. On stairs the height varies between about 0.45 and 1.5 m. The sway of up to 8.5 cm comes on top.
+- Under a low ceiling, and before a low door, `HoverRoom` takes them down so far that the head fits.
+- Speed changes gradually (`LevitateGlide`), and they glide on for about 0.9 m. A jump is 1.6 m high as always, with a third of the gravity. The sinking speed is 2.5 m/s until they float above the next ground.
+- Sitting works in the air. The dead, those who feign death, climbers and swimmers do not float.
+- Online each game tells its height above the floor in `PlayerMove.Hover`, and the others draw it (`SpawnedNpc.Hover`). The server's rules use the place on the floor. Test players float too, but do not cross water on foot.
+- Tests: `CAMP_CHECK_FEEL_ONLY=levitate` and `CAMP_CHECK_ONLINE_ONLY=levitate`, with `--self-test`.
 
 ## Sources
 

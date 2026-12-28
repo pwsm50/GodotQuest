@@ -177,6 +177,8 @@ public partial class CameraRig : Node3D
                 return;
             }
             Vector3 p = _follow.VisualPosition;
+            // From outside, the character sways and not the world.
+            if (!FirstPerson) p.Y -= _follow.Sway;
             _target.X = p.X;
             _target.Z = p.Z;
             float wantY = p.Y + PivotHeight;

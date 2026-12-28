@@ -711,6 +711,26 @@ public abstract partial class CampCheckApp : Node3D
                 catch (Exception e) { GD.Print("SUMMON failed "+e); Leave(1); }
                 return;
             }
+            string creatures = OS.GetEnvironment("CAMP_CHECK_BESTIARY_ONLY");
+            if (creatures != "")
+            {
+                await StartWorldAsync(opts,false,CreateDefaultDraft(),creatures == "1" ? "gfaydark" : creatures,null,"Bestiary checks");
+                if (_session?.Gameplay is not {} bookGame) { Leave(1); return; }
+                bool shown = DisplayServer.GetName() != "headless";
+                int wrong = 0;
+                void Note(bool ok,string what) { GD.Print($"BESTIARY {(ok ? "ok  " : "FAIL")} {what}"); if (!ok) wrong++; }
+                try
+                {
+                    string part = OS.GetEnvironment("CAMP_CHECK_BESTIARY_PART");
+                    if (part == "models") await BestiaryChecks.Models(bookGame,Note,name => shown ? CaptureAsync(name) : Task.CompletedTask);
+                    if (part is "" or "data") BestiaryChecks.Data(Note);
+                    if (part is "" or "window") await BestiaryChecks.Window(bookGame,_session,Note,name => shown ? CaptureAsync(name) : Task.CompletedTask);
+                }
+                catch (Exception e) { Note(false,e.ToString()); }
+                GD.Print($"BESTIARY {wrong} failures");
+                Leave(wrong > 0 ? 1 : 0);
+                return;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_GIVE_ONLY") == "1")
             {
                 await StartWorldAsync(opts,false,CreateDefaultDraft(),"gfaydark",null,"Item giver checks");
@@ -1323,6 +1343,12 @@ public abstract partial class CampCheckApp : Node3D
                 {
                     try { Leave(await FallChecks.Run(this,_session,DisplayServer.GetName()=="headless" ? null : CaptureAsync) ? 0 : 1); }
                     catch (Exception e) { GD.Print("FALL failed "+e); Leave(1); }
+                    return;
+                }
+                if (feel=="levitate")
+                {
+                    try { Leave(await LevitateChecks.Run(this,_session,DisplayServer.GetName()=="headless" ? null : CaptureAsync) ? 0 : 1); }
+                    catch (Exception e) { GD.Print("LEVITATE failed "+e); Leave(1); }
                     return;
                 }
                 if (feel=="jump")

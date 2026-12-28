@@ -48,7 +48,7 @@ internal static class SummonChecks
         foreach(string zone in ZonePopulation.Codes)
             if(ZonePopulation.Load(zone) is {} population)
                 foreach(var type in population.Types.Values)
-                    if(!type.Unseen && catalog.ByType(zone,type.Id)?.Name!=type.Name) throw new InvalidOperationException($"{type.Name} of {zone} is missing");
+                    if(!type.Unseen && catalog.ByType(zone,type.Id)?.Name.Replace('\'','`')!=type.Name.Replace('\'','`')) throw new InvalidOperationException($"{type.Name} of {zone} is missing");
         var labels=catalog.Find("",int.MaxValue,out _);
         var wrong=labels.FirstOrDefault(e=>catalog.Named(e.Label)!=e || catalog.Named(e.Item.Key)!=e);
         Check(wrong==null,"every name in the list leads to its own creature"+(wrong==null ? "" : ": "+wrong.Label));

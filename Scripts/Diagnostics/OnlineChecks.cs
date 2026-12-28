@@ -497,6 +497,11 @@ internal static class OnlineChecks
                 await ChannelChecks.Online(app, friend, Check, Until, Wait, Picture);
                 return failures == 0;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "bestiary")
+            {
+                await BestiaryChecks.Window(game, app.World!, Check, name => Picture(name, .3));
+                return failures == 0;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "macros")
             {
                 await MacroIconChecks.Run(game, Check, Wait, name => Picture(name, .3));
@@ -531,6 +536,11 @@ internal static class OnlineChecks
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "ladders")
             {
                 await LadderChecks.Online(app.World, friend, (p, state) => friend.Move(Now(p, state)), Check, Until, Wait);
+                return failures == 0;
+            }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "levitate")
+            {
+                await LevitateChecks.Online(app.World, friend, p => Now(p, AvatarAnimState.Idle), Check, Wait);
                 return failures == 0;
             }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "social")

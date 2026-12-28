@@ -80,7 +80,23 @@ public partial class GameplaySession
         if(_bandsChanged) FormBands();
         var fights=_combatMobs.Values.Where(m=>m.Aggroed && m.IsAlive).ToList();
         foreach(var band in _bands) TickBand(band,fights,dt);
-        foreach(var b in _bots) TickBot(b,dt);
+        foreach(var b in _bots) { TickBot(b,dt); Float(b,dt); }
+    }
+
+    /// <summary>A test player who levitates is drawn above the ground, as low as the ceiling asks for.</summary>
+    private void Float(TestPlayer bot,float dt)
+    {
+        var at=At(bot.Actor);
+        float room=0f;
+        if(bot.State.IsLevitating && bot.Up && !bot.Actor.Swimming)
+        {
+            float tall=Actors.GetActorHeight(bot.Actor.Id);
+            using var query=PhysicsRayQueryParameters3D.Create(at+Vector3.Up*.5f,at+Vector3.Up*(tall+CampCheck.World.Hover.Height),1);
+            var hit=_world.WorldRoot.GetWorld3D().DirectSpaceState.IntersectRay(query);
+            room=hit.Count==0 ? CampCheck.World.Hover.Height : Math.Clamp(hit["position"].AsVector3().Y-at.Y-tall,0f,CampCheck.World.Hover.Height);
+        }
+        bot.Hover.Step(at.Y,room,dt);
+        bot.Actor.Hover=bot.Hover.Offset;
     }
 
     private void TickBand(Band band,List<CombatMob> fights,float dt)

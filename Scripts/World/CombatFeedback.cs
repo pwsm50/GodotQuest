@@ -224,7 +224,7 @@ public partial class CombatFeedback : Node3D
     }
 
     private float Height(CombatMob? mob) => mob == null ? _world.Player!.VisualHeightMeters : _game.Actors.GetActorHeight(mob.DefId);
-    private Vector3 Foot(CombatMob? mob) => mob == null ? _world.Player!.VisualPosition : new(mob.X,mob.Y,mob.Z);
+    private Vector3 Foot(CombatMob? mob) => mob == null ? _world.Player!.VisualPosition : new(mob.X,mob.Y + _game.Actors.HoverOf(mob.DefId),mob.Z);
     public void Float(CombatMob? mob, string kind, int amount) => Float(mob,kind,amount,null);
 
     /// <summary>What a number says and its color. Without labels the color alone tells the kind. Words without a number always show.</summary>

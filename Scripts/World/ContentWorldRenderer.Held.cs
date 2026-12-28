@@ -26,7 +26,7 @@ public partial class ContentWorldRenderer
         FitHands(actor);
     }
 
-    private static bool HasBone(Node model, string name) => NearMobTemplate.FindAll<Skeleton3D>(model)
+    internal static bool HasBone(Node model, string name) => NearMobTemplate.FindAll<Skeleton3D>(model)
         .Any(s => Enumerable.Range(0, s.GetBoneCount()).Any(i => s.GetBoneName(i).ToString().Equals(name, StringComparison.OrdinalIgnoreCase)));
 
     private static void EmptyHands(Actor actor)

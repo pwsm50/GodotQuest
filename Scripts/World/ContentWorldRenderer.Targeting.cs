@@ -184,7 +184,7 @@ public partial class ContentWorldRenderer
         if (_outlined.Count == 0 || _mask == null || GetViewport().GetCamera3D() is not {} camera) return;
         var size = camera.GetViewport().GetVisibleRect().Size;
         if (size.X < 1 || size.Y < 1) return;
-        var center = _playerTarget != null ? _playerTarget.GlobalPosition + Vector3.Up * (_outlineSpan * .5f)
+        var center = _playerTarget != null ? _playerTarget.VisualPosition + Vector3.Up * (_outlineSpan * .5f)
             : GetActorCenter(_target!);
         float depth = (camera.GlobalPosition-center).Dot(camera.GlobalBasis.Z);
         bool visible = depth > camera.Near && depth < camera.Far;

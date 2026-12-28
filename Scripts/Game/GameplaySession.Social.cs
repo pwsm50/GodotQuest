@@ -38,6 +38,7 @@ public partial class GameplaySession
         AddChild(Reading = new BookWindow());
         AddChild(ItemPanels = new ItemWindows(Sheet.Use));
         AddChild(HelpPanel = new HelpWindow());
+        MakeBestiary();
         Escape.HelpRequested += () => HelpPanel.Open(HelpWindow.Page.Steps);
     }
 

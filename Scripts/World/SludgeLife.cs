@@ -134,7 +134,7 @@ internal sealed partial class SludgeLife : Node3D
 
     private void Stick(PlayerController player, float dt)
     {
-        Vector3 feet = player.GlobalPosition;
+        Vector3 feet = player.GlobalPosition + Vector3.Up * player.HoverMeters;
         float height = player.VisualHeightMeters;
         if (_water.IsSludge(feet + Vector3.Up * .05f))
         {

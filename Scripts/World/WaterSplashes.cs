@@ -102,11 +102,11 @@ internal sealed partial class WaterSplashes : Node3D
         if (dt <= 0f) return;
         _frame++;
         if (_world.Player is not { } player) return;
-        Track("", player.GlobalPosition, player.VisualHeightMeters, dt, true, player.IsSwimming);
+        Track("", player.GlobalPosition + Vector3.Up * player.HoverMeters, player.VisualHeightMeters, dt, true, player.IsSwimming);
         Vector3 eye = player.GlobalPosition;
         foreach (SpawnedNpc npc in _game.Content.Npcs)
         {
-            var at = new Vector3(npc.WorldX, npc.WorldY, npc.WorldZ);
+            var at = new Vector3(npc.WorldX, npc.WorldY + npc.Hover, npc.WorldZ);
             if (npc.IsAlive && at.DistanceSquaredTo(eye) < ViewMeters * ViewMeters)
                 Track(npc.Id, at, MathF.Max(.5f, EqModelSizes.Height(npc.Def.ModelCode, npc.Def.HeightFeet)), dt, false, npc.Swimming);
         }

@@ -7,6 +7,30 @@
 - The area around a new character is smaller, with the mist closing at 46 m instead of 60 m. The game keeps these areas on disk, so only the first visit ever to a zone has to cut them.
 - Entering the world lets go of all of this again. Quitting while races load does not wait for them.
 
+## Unreleased — Ladders work with the debug tools on
+
+- With debug mode on, no ladder could be climbed. Now they can, except while you fly.
+- Holding jump while you swim or leap at a ladder no longer makes you miss it.
+
+## Unreleased — Creatures on the mini map no longer flicker
+
+- With the mini map at the top edge of the screen, everything marked on it flickered while you ran south, and at the left edge while you ran east. The full map could lose its marks when part of it was off the screen.
+- The zoom of the mini map has room for 0.25x. It read 25x.
+
+## Unreleased — Levitation floats
+
+- Levitation keeps you about a meter above the ground or the water, with a slow sway. It evens out stairs and slopes, and you drop lower to fit under a door.
+- You glide into motion and glide on for about a meter after you let go of the key. Jumps are as high as before but slower, and off a ledge you drift down until you float again.
+- On a server the others see you float. Servers and games need to be updated together.
+
+## Unreleased — Bestiary
+
+- Press **Y** for a book of every creature in every zone, open from the start. Search by name or by what they drop and sell, and filter by zone, expansion, kind, class and level.
+- Each creature shows its model, its spawn places on a map with coordinates, its respawn time, its placeholders with their chances, its loot with drop chances, its spells and abilities, its faction, its quests and what it sells.
+- Creatures that a quest, an event or a fight brings say so, with the exact spot on the map where the script names one.
+- A click on a place centers the map there. In the zone where you are, Set waypoint leads you to it.
+- `/bestiary` opens it at your target, `/bestiary name` searches.
+
 ## Unreleased — Free spells and songs up to level 20
 
 - Every class learns its spells and songs by itself up to and including level 20. From level 21 on they come from scrolls, as before.
