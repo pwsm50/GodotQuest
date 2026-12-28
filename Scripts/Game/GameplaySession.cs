@@ -330,6 +330,13 @@ public partial class GameplaySession : Node
         AddChild(PetItems = new UI.PetInventoryWindow(Sheet, () => Combat.Pet, GiveToPet));
         _world.Hud.Pet.ItemsAsked += PetItems.Toggle;
         _world.Hud.Pet.Ordered += order => Combat.OrderPet(order);
+        _world.Hud.Options.Pressed += () =>
+        {
+            if (UiEdit.IsEditing || Escape.IsOpen) return;
+            // An item on the pointer goes back first, as with the Escape key.
+            Sheet.PutBack();
+            Escape.Open();
+        };
         _world.Hud.PetPicked += () => { if (Combat.Pet is { } pet && BodyOf(pet) is { } body) SelectTarget(body); };
         _world.Hud.ExtendedTargetSelected += id =>
         {

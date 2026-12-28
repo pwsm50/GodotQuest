@@ -125,7 +125,7 @@ internal static class ScreenLayoutChecks
             }
             check(now["chat 0"].Position.X==0 && screen.Y-now["chat 0"].End.Y<5 && screen.Y-now["bar 0"].End.Y<5,$"{size}: chat and hotbars stay at the edge");
             check(Math.Abs(screen.X-now["hud_minimap"].End.X-(3619-wide["hud_minimap"].End.X))<=6 && Math.Abs(now["hud_minimap"].Position.Y-wide["hud_minimap"].Position.Y)<=5,$"{size}: the mini map stays in its corner");
-            var names=bottom.Concat(chats).Concat(["hud_minimap","hud_perf","hud_compass","hud_debuffs"]).ToArray();
+            var names=bottom.Concat(chats).Concat(["hud_minimap","hud_perf","hud_compass","hud_debuffs","hud_options"]).ToArray();
             var over=(from a in names from b in names where string.CompareOrdinal(a,b)<0 && !wide[a].Grow(-3).Intersects(wide[b].Grow(-3)) && now[a].Grow(-3).Intersects(now[b].Grow(-3)) select a+" on "+b).ToList();
             check(over.Count==0,$"{size}: nothing new overlaps  {string.Join(", ",over)}");
             await picture($"layout-{size.X}x{size.Y}");

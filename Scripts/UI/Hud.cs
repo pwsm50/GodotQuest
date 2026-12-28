@@ -51,6 +51,7 @@ public partial class Hud : CanvasLayer, ILook
     internal ExperienceWindow Experience { get; private set; } = null!;
     internal CastBar Cast { get; private set; } = null!;
     internal LevelUpOverlay LevelUp { get; private set; } = null!;
+    internal OptionsButton Options { get; private set; } = null!;
     private PlayerFrame _target = null!, _targetOfTarget = null!;
     private ExtendedTargets _extended = null!;
     private EffectStrip _buffs = null!, _debuffs = null!;
@@ -266,6 +267,9 @@ public partial class Hud : CanvasLayer, ILook
         _root.AddChild(LevelUp);
         // Below the compass.
         UiKit.Place(LevelUp,Control.LayoutPreset.CenterTop,-LevelUpOverlay.Wide/2,130,LevelUpOverlay.Wide/2,230);
+        Options=new OptionsButton();
+        _root.AddChild(Options);
+        UiKit.Place(Options,Control.LayoutPreset.BottomRight,-OptionsButton.Side-12,-OptionsButton.Side-12,-12,-12);
     }
 
     private void BuildWorldMapOverlay()
@@ -348,6 +352,7 @@ public partial class Hud : CanvasLayer, ILook
             list.Add(("hud_experience","Experience",Experience));
             list.Add(("hud_cast","Cast Bar",Cast));
             list.Add(("hud_levelup","Level Up",LevelUp));
+            list.Add(("hud_options","Options Button",Options));
         }
         return list;
     }
@@ -366,6 +371,7 @@ public partial class Hud : CanvasLayer, ILook
         Experience.EnableHandles();
         Cast.EnableHandles();
         LevelUp.EnableHandles();
+        Options.EnableHandles();
         if (_compass != null) FloatingPanel.AttachHud(_compass,"compass",.8f);
         FloatingPanel.AttachHud(_perfPanel,"fps",.87f);
     }

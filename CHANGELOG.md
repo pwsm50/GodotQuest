@@ -5,6 +5,10 @@
 - The mini map has three more steps out: 0.75x, 0.5x and 0.25x. The last shows four times as far as before. Tracking still reaches only as far as your skill allows.
 - On the round mini map, a click in the middle of the + button zooms in. Before, it took hold of the map's edge instead.
 
+## Unreleased — An options button
+
+- A gear in the bottom right corner opens the same menu as Escape, without closing windows or clearing your target. Drag it anywhere you like.
+
 ## Unreleased — Icons for macros
 
 - Click the picture beside a macro's name to choose its icon from everything there is: all spell and item icons, portraits of creatures, races and classes, places, guild crests, signs and symbols. The list has groups and a search.
