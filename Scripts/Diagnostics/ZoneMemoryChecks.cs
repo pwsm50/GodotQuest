@@ -10,7 +10,7 @@ namespace CampCheck.Diagnostics;
 /// </summary>
 internal static class ZoneMemoryChecks
 {
-    private const int Rounds = 4;
+    private const int Rounds = 5;
     /// <summary>What may still be held just after leaving: the last zone, by the frame that is just ending.</summary>
     private const int MayStay = 1;
 
@@ -21,11 +21,8 @@ internal static class ZoneMemoryChecks
         {
             Note(left, app.World!);
             await app.TravelAsync(app.World!, zones[i % zones.Length], null);
-            for (int n = 0; n < 60; n++) await app.ToSignal(app.GetTree(), SceneTree.SignalName.ProcessFrame);
-            GC.Collect();
-            GC.WaitForPendingFinalizers();
-            GC.Collect();
-            await app.ToSignal(app.GetTree(), SceneTree.SignalName.ProcessFrame);
+            // The game cleans up by itself, see ShortPauses.
+            await app.ToSignal(app.GetTree().CreateTimer(5), SceneTreeTimer.SignalName.Timeout);
             GD.Print($"MEMORY {zones[i % zones.Length]}: {Process.GetCurrentProcess().WorkingSet64 >> 20} MB, {GC.GetTotalMemory(false) >> 20} MB of C# objects, {(long)Performance.GetMonitor(Performance.Monitor.MemoryStatic) >> 20} MB of the engine, "
                 + $"{Performance.GetMonitor(Performance.Monitor.ObjectCount):0} engine objects, {Performance.GetMonitor(Performance.Monitor.ObjectNodeCount):0} nodes, {Performance.GetMonitor(Performance.Monitor.ObjectOrphanNodeCount):0} outside the scene, "
                 + $"{Performance.GetMonitor(Performance.Monitor.ObjectResourceCount):0} resources; still there: {left.Count(l => l.World.IsAlive)} worlds and {left.Count(l => l.Game.IsAlive)} games of {left.Count}");

@@ -2360,6 +2360,7 @@ public abstract partial class CampCheckApp : Node3D
         }
         finally
         {
+            ShortPauses.SweepSoon();
             _changingZone = false;
         }
     }

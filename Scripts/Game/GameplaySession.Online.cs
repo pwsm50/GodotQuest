@@ -93,6 +93,7 @@ public partial class GameplaySession
     {
         if (Online is not { } net) return;
         Online = null;
+        net.DebugChanged -= HeedHost;
         net.Appeared -= ShowPeer;
         net.Gone -= RemovePeer;
         net.PetSeen -= ShowPet;

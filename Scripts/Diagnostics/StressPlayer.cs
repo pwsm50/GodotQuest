@@ -21,6 +21,8 @@ internal static class StressPlayer
     private const string Password = "stress password";
     /// <summary>Items that nothing in the test makes or uses up. They only go from hand to hand, so their number must stay the same.</summary>
     internal static ItemDef[] Tokens => ItemDatabase.All.Where(i => !i.InWorld && !i.IsNoDrop && !i.IsNoRent && !i.IsLore && i.BagSlots == 0 && i.StackLimit <= 1).OrderBy(i => i.Id, StringComparer.Ordinal).Take(3).ToArray();
+    /// <summary>The present zone, and the last one if it was left a moment ago.</summary>
+    private const int MostKept = 2;
     private const int TokensEach = 2;
 
     private sealed class Lost(string what) : Exception(what);
@@ -129,6 +131,8 @@ internal static class StressPlayer
         await Until(() => app.SelectReady || app.Menu != null, "the first page");
         await Wait(1);
         var counts = new Dictionary<string, int>();
+        // One for each zone that was played in. Those that were left must not stay in memory.
+        var played = new List<WeakReference>();
         int troubles = 0;
         bool paused = false;
         var began = Stopwatch.StartNew();
@@ -144,6 +148,7 @@ internal static class StressPlayer
                     await Enter();
                 }
                 var game = app.World!.Gameplay!;
+                if (played.Count == 0 || played[^1].Target != game) played.Add(new WeakReference(game));
                 if (File.Exists(pause))
                 {
                     if (!paused)
@@ -183,7 +188,10 @@ internal static class StressPlayer
             if (began.Elapsed.TotalSeconds > told2 + 300)
             {
                 told2 = began.Elapsed.TotalSeconds;
-                Note($"{troubles} troubles, memory {Process.GetCurrentProcess().WorkingSet64 >> 20} MB ({GC.GetTotalMemory(true) >> 20} MB of C# objects, {(long)Performance.GetMonitor(Performance.Monitor.MemoryStatic) >> 20} MB of the engine, {Performance.GetMonitor(Performance.Monitor.ObjectCount):0} engine objects, {Performance.GetMonitor(Performance.Monitor.ObjectOrphanNodeCount):0} nodes outside the scene); " + string.Join(", ", counts.OrderBy(c => c.Key).Select(c => $"{c.Value} {c.Key}")));
+                long objects = GC.GetTotalMemory(true) >> 20;
+                int kept = played.Count(p => p.IsAlive);
+                if (kept > MostKept) Note($"TROUBLE {kept} of {played.Count} zones are still in memory");
+                Note($"{troubles} troubles, memory {Process.GetCurrentProcess().WorkingSet64 >> 20} MB ({objects} MB of C# objects, {(long)Performance.GetMonitor(Performance.Monitor.MemoryStatic) >> 20} MB of the engine, {Performance.GetMonitor(Performance.Monitor.ObjectCount):0} engine objects, {Performance.GetMonitor(Performance.Monitor.ObjectOrphanNodeCount):0} nodes outside the scene, {kept} of {played.Count} zones); " + string.Join(", ", counts.OrderBy(c => c.Key).Select(c => $"{c.Value} {c.Key}")));
             }
         }
         Note("ends");

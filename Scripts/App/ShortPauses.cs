@@ -10,10 +10,24 @@ internal static class ShortPauses
     private const long Pile = 16 << 20;
     private static long _last;
     private static int _seen;
+    private const int SweepAfterMs = 3000;
+    private static long? _sweepAt;
+
+    /// <summary>
+    /// After a zone was left. A zone lives long enough to count as old, and .NET looks at old things so rarely that four or five
+    /// zones, of several hundred MB each, would pile up. It waits a moment, because whoever ordered the change still knows the zone.
+    /// </summary>
+    internal static void SweepSoon() => _sweepAt = Environment.TickCount64 + SweepAfterMs;
 
     /// <summary>Once in every frame.</summary>
     internal static void Tick()
     {
+        if (Environment.TickCount64 >= _sweepAt)
+        {
+            _sweepAt = null;
+            // On a thread of its own, beside the game.
+            GC.Collect(2, GCCollectionMode.Forced, blocking: false);
+        }
         long made = GC.GetTotalAllocatedBytes();
         if (GC.CollectionCount(0) is var count && count != _seen) (_seen, _last) = (count, made);
         if (made - _last < Pile) return;
