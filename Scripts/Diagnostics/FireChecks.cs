@@ -37,6 +37,10 @@ internal static class FireChecks
         RenderingServer.ViewportSetMeasureRenderTime(rid, true);
         var root = world.WorldRoot.GetNode<Node3D>("Fire");
         var heat = root.GetNode<Node3D>("Heat");
+        var light = root.GetNode<FireLights>("Light");
+        GD.Print($"FIRE {light.Count} lights for {fire.Flames.Count} flames");
+        Check(fire.Flames.Count == 0 || light.Count > 0, "the fires light their surroundings");
+        if (OS.GetEnvironment("CAMP_CHECK_HOUR") is { Length: > 0 } hour) Game.Content.GameClock.SkipTo(double.Parse(hour, System.Globalization.CultureInfo.InvariantCulture));
         if (OS.GetEnvironment("CAMP_CHECK_NO_HEAT") == "1") heat.Hide();
         async Task<double> Gpu()
         {
@@ -57,20 +61,23 @@ internal static class FireChecks
             if (OS.GetEnvironment("CAMP_CHECK_NO_TIMING") == "1") return;
             view.Scaling3DScale = 2; // the check window is a quarter of 3440x1440
             // Timed in turns, so that other programs weigh on all three equally.
-            var turns = new List<(double None, double Fire, double Heat)>();
+            var turns = new List<(double None, double Fire, double Heat, double Light)>();
             for (int turn = 0; turn < 9; turn++)
             {
                 root.Hide();
                 double none = await Gpu();
                 root.Show();
                 heat.Hide();
+                light.Hide();
                 double flames = await Gpu();
                 heat.Show();
-                turns.Add((none, flames, await Gpu()));
+                double shimmer = await Gpu();
+                light.Show();
+                turns.Add((none, flames, shimmer, await Gpu()));
             }
             view.Scaling3DScale = 1;
-            double Middle(Func<(double None, double Fire, double Heat), double> f) => turns.Select(f).Order().ElementAt(turns.Count / 2);
-            GD.Print($"FIRE gpu {zone} {name}: whole picture {Middle(t => t.None):F2} ms, fire adds {Middle(t => t.Fire - t.None):F2}, shimmer adds {Middle(t => t.Heat - t.Fire):F2}");
+            double Middle(Func<(double None, double Fire, double Heat, double Light), double> f) => turns.Select(f).Order().ElementAt(turns.Count / 2);
+            GD.Print($"FIRE gpu {zone} {name}: whole picture {Middle(t => t.None):F2} ms, fire adds {Middle(t => t.Fire - t.None):F2}, shimmer adds {Middle(t => t.Heat - t.Fire):F2}, {light.GetChildren().OfType<OmniLight3D>().Count(l => l.Visible)} lights near add {Middle(t => t.Light - t.Heat):F2}");
         }
         // Stand where the ground is open and look at the fire from there.
         Vector3 Clear(Vector3 target, float distance, float lift)

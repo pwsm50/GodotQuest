@@ -27,6 +27,15 @@ Everyone sees corpses with something on them, and the corpses of players. A crea
 - Whoever is in the group and within 100 m of a kill shares its experience. The loot goes to the group that did the most damage, and in it to whoever did the most. In a raid the loot rule decides instead.
 - Target a player to heal or strengthen them. Group spells and songs reach the group in the same zone. Anybody can be helped, as in EverQuest.
 
+## Guilds
+
+- `/guildcreate` and a name found a guild. EverQuest asked a game master and ten players for that; here one player is enough.
+- `/guildinvite`, or **Invite to guild** in the menu of the target frame, asks somebody. They get a Join/Deny window and have a minute. Officers and the leader can invite.
+- The guild shows as `<Name>` under a player's name and in `/who`. `/guild` lists the members with rank, level and zone, also those who are offline. `/gu` reaches the guild in every zone.
+- `/guildpromote` and `/guilddemote` make officers and members, `/guildleader` hands the guild to somebody, `/guildremove` takes somebody out, and `/guildleave` is for yourself. A name can be of somebody who is offline. Without a name the target is meant.
+- `/guildmotd` sets the message of the day, which everyone sees when they log in. `/guildstatus` says which guild somebody is in. `/guilddelete` with the guild's name ends it.
+- A character is in one guild at most. Each server has guilds of its own, and there are none in the private world.
+
 ## Trading
 
 - Click a player and choose Trade in the menu of the target frame, type `/trade`, or pick up an item and click the player with it. They must be within 10 m.
@@ -64,6 +73,7 @@ They are in `%APPDATA%\Godot\app_userdata\Camp Check\server`, or where `--server
 | --- | --- |
 | `server.json` | Name, port, most players, world id and the secret part of the server code. Change it while the server is stopped. |
 | `accounts.json` | Accounts with salted password hashes, and which characters are theirs |
+| `guilds.json` | Guilds with their members, ranks and message of the day |
 | `characters` | One file per character, with a `.bak` of the one before |
 | `zones` | The creatures of each zone as they were last, saved every 2 minutes and when the server stops |
 | `world` | The zone files copied from a computer with the game |
@@ -85,6 +95,7 @@ A player's computer keeps `online.json` (addresses, account names and certificat
 - `GameplaySession.Bodies.cs` tells the server about corpses and free loot. What is on a corpse belongs to one game, or to the server once it is free, and never to two.
 - `GameServer.Parties.cs` keeps groups, the raid and invitations with the same `PartyRoster` the game uses for test players. `GameplaySession.FarParties.cs` shows them in a game: `PartyRoster.Far` sends every change to the server, and `Mirror` takes over the answer.
 - A spell on another player goes to their game (`IFarAid`), which works out what it does with its own `LandOnPlayer`.
+- `GameServer.Guilds.cs` and `Guilds.cs` keep the guilds. The server writes guild and rank into the `PlayerLook` that others get, whatever a game claims. `WornGear` in the same message is what somebody wears and holds.
 - An offered item lies in `Inventory.Offer`, which is saved with the character and given back when it loads. `GameServer.Trades.cs` only passes offers on. It counts their changes, so that nobody accepts an offer they have not seen.
 - `GameServer.Graves.cs` knows where every player's corpses lie, from what their games tell it. What is on them never leaves the owner's game. A corpse that its owner is called to keeps the spell (`PlayerCorpse.CalledWith`) until they arrive in its zone.
 - `DoorBook.cs` knows which doors are open. The private world and the server use the same class. Online, a game asks the server to move a door and shows what it answers.

@@ -46,7 +46,7 @@ public partial class ContentWorldRenderer
     internal void Dress(SpawnedNpc npc)
     {
         if (!_actors.TryGetValue(npc.Id, out var actor)) return;
-        actor.Label.Text = BuildLabelText(npc);
+        Write(actor.Label, npc);
         if (npc.Gear is not { } gear || actor.Wears == gear) return;
         Dress(actor, gear);
         if (_target == npc) InvalidateMarker();

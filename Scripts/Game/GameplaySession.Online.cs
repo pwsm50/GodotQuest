@@ -56,6 +56,7 @@ public partial class GameplaySession
         ShareParties(net);
         ShareTrades(net);
         ShareGraves(net);
+        ShareGuilds(net);
         if (_world.Player != null) _world.Player.Gestured += SendGesture;
         TreeExiting += GoOffline;
     }
@@ -126,12 +127,13 @@ public partial class GameplaySession
         if (!Enum.IsDefined((RaceId)look.Race) || !Enum.IsDefined((GenderId)look.Gender) || !Enum.IsDefined((ClassId)look.Class)) return;
         _peers.TryGetValue(id, out var old);
         bool targeted = old != null && Target == old.Actor;
-        if (old != null && look with { Level = old.Look.Level, Gear = old.Look.Gear } == old.Look)
+        if (old != null && look with { Level = old.Look.Level, Gear = old.Look.Gear, Guild = old.Look.Guild, Rank = old.Look.Rank } == old.Look)
         {
             // The same body, only in other clothes.
             old.Look = look;
             old.Actor.Def.Level = look.Level;
             old.Actor.Gear = new(look.Gear, look.Face);
+            old.Actor.Guild = look.Guild;
             Actors.Dress(old.Actor);
             if (targeted) UpdateTargetFrame();
             return;
@@ -141,7 +143,7 @@ public partial class GameplaySession
         var actor = new SpawnedNpc
         {
             Def = new NpcDef { Id = PeerPrefix + id, Name = look.Name, Kind = NpcKind.Npc, ModelCode = model, HeightFeet = size, Level = look.Level, MaxHp = 100, Face = look.Illusion == 0 ? look.Face : 0 },
-            CurrentHp = move.Health, IsPlayer = true, Gear = new(look.Gear, look.Face),
+            CurrentHp = move.Health, IsPlayer = true, Gear = new(look.Gear, look.Face), Guild = look.Guild,
         };
         if (old != null)
         {
@@ -220,6 +222,7 @@ public partial class GameplaySession
         ChatKind.Auction => $"{name} auctions, “{text}”",
         ChatKind.Tell => $"{name} tells you, “{text}”",
         ChatKind.Group => $"{name} tells the group, “{text}”",
+        ChatKind.Guild => $"{name} says to the guild, “{text}”",
         ChatKind.Raid => $"{name} tells the raid, “{text}”",
         _ => $"{name} says, “{text}”",
     };
@@ -235,7 +238,7 @@ public partial class GameplaySession
             Say(kind, $"You tell {parts[0]}, “{parts[1]}”");
             return true;
         }
-        if (kind is not (ChatKind.Say or ChatKind.Emote or ChatKind.Shout or ChatKind.Ooc or ChatKind.Auction or ChatKind.Group or ChatKind.Raid)) return false;
+        if (kind is not (ChatKind.Say or ChatKind.Emote or ChatKind.Shout or ChatKind.Ooc or ChatKind.Auction or ChatKind.Group or ChatKind.Guild or ChatKind.Raid)) return false;
         Online!.Say(kind, "", text);
         Say(kind, Spoken(kind, Character.Name, text));
         return true;
@@ -247,6 +250,6 @@ public partial class GameplaySession
     {
         Say(ChatKind.System, $"{all.Count} {(all.Count == 1 ? "player" : "players")} on {Online?.Server.Name}:");
         foreach (var (look, zone) in all.OrderBy(p => p.Look.Name))
-            Say(ChatKind.System, $"{look.Name} · {look.Level} {ClassicCharacterData.GetRace((RaceId)look.Race).Name} {ClassicCharacterData.GetClass((ClassId)look.Class).Name} · {ZoneNames.Of(zone)}");
+            Say(ChatKind.System, $"{look.Name} · {look.Level} {ClassicCharacterData.GetRace((RaceId)look.Race).Name} {ClassicCharacterData.GetClass((ClassId)look.Class).Name} · {ZoneNames.Of(zone)}{(look.Guild == "" ? "" : $" · <{look.Guild}>")}");
     }
 }

@@ -11,6 +11,8 @@ public partial class HeldFlame : MultiMeshInstance3D
     /// <summary>The flame lies along the blade (+X of the item) and turns with it, instead of burning straight up.</summary>
     public bool AlongBlade { get; init; }
     private Skeleton3D? _skeleton;
+    private OmniLight3D? _light;
+    private float _energy;
 
     public override void _Ready()
     {
@@ -19,13 +21,15 @@ public partial class HeldFlame : MultiMeshInstance3D
         if (AlongBlade)
         {
             Basis = new Basis(Vector3.Forward, MathF.PI / 2) * Basis.FromScale(new Vector3(Size.X, Size.Y, Size.X));
-            SetProcess(false);
+            if (!GetViewport().TransparentBg) Shine(.45f);
+            else SetProcess(false);
             return;
         }
         // The character sheet draws on a clear background, where there is nothing to bend.
         if (GetViewport().TransparentBg) { Rise(); return; }
         var air = FireVolumes.HotAir();
         air.SetShaderParameter("rooted", 0f);
+        Shine(1f);
         AddChild(new MeshInstance3D { Name = "Heat", Mesh = FireVolumes.UnitBox(air), Transform = FireVolumes.OverFlame, CastShadow = ShadowCastingSetting.Off });
         // The hand moves when the skeleton does, which is after _Process.
         for (Node? node = GetParent(); node != null; node = node.GetParent())
@@ -39,8 +43,24 @@ public partial class HeldFlame : MultiMeshInstance3D
         _skeleton = null;
     }
 
+    /// <summary>Lights what is around the bearer. Its size does not follow the flame's, whose units are the item's own.</summary>
+    private void Shine(float much)
+    {
+        AddChild(_light = FireLights.Make(new Color(1f, .39f, .07f), .4f * much, .6f * much));
+        // Clear of the hand and the item. TopLevel, so that the flame's narrow shape does not bend it.
+        _light.TopLevel = true;
+        _light.Name = "Light";
+        _energy = FireLights.EnergyOf(.4f, .6f) * much;
+    }
+
     // The body can turn without a new pose.
-    public override void _Process(double delta) => Rise();
+    public override void _Process(double delta)
+    {
+        if (!AlongBlade) Rise();
+        if (_light == null) return;
+        _light.GlobalPosition = GlobalPosition + Vector3.Up * .25f;
+        _light.LightEnergy = _energy * FireLights.Strength * FireLights.Flicker(GetInstanceId() % 97);
+    }
 
     private void Rise()
     {

@@ -149,7 +149,6 @@ Done: the headless server, accounts, the server list, shared creatures, doors, c
 | **Other players' pets.** Only their owner sees them fight. | missing | M | Pet body |
 | **Test players on a server.** They only work in the private world. | missing | L | None |
 | **More than one raid at a time.** | missing | S | None |
-| **Guilds.** `/gu` is local chat only. | missing | M | None |
 | **Friends, ignore, away, looking for group and zone chat.** | missing | S | None |
 | **Duels and player killing** through the Priest of Discord. | missing | M | None |
 | **Languages.** Everyone understands everything. | missing | S | None |
