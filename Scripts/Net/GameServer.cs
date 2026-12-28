@@ -13,6 +13,8 @@ namespace CampCheck.Net;
 internal sealed partial class GameServer : Node
 {
     private const double MoveSeconds = .1;
+    /// <summary>So that they fit in one packet.</summary>
+    private const int MovesInOne = 40;
     private const double LoginSeconds = 30;
     // Strangers must not fill the places of the players.
     private const int StrangersEach = 4;
@@ -28,6 +30,9 @@ internal sealed partial class GameServer : Node
         internal bool Greeted, Checking, Closing;
         internal Account? Account;
         internal string Character = "", Zone = "";
+        /// <summary>For a test player: whoever summoned them, whose connection this is, and the name the server chose.</summary>
+        internal Guest? Keeper;
+        internal string Called = "";
         internal PlayerLook? Look;
         internal readonly Dictionary<byte, PetLook> Pets = [];
         internal PlayerMove? Move;
@@ -182,7 +187,7 @@ internal sealed partial class GameServer : Node
         to.Peer.Send(steady ? Wire.Steady : Wire.Quick, data, steady ? (int)ENetPacketPeer.FlagReliable : 0);
     }
 
-    private IEnumerable<Guest> Near(Guest who) => _guests.Values.Where(g => g != who && g.Playing && g.Zone == who.Zone);
+    private IEnumerable<Guest> Near(Guest who) => _guests.Values.Where(g => g != who && g != who.Keeper && g.Playing && g.Zone == who.Zone);
 
     private void Handle(Guest guest, byte[] data)
     {
@@ -218,8 +223,7 @@ internal sealed partial class GameServer : Node
                 break;
             case Msg.Gesture:
                 byte gesture = r.ReadByte();
-                if (guest.Look == null) break;
-                foreach (var other in Near(guest)) Send(other, Msg.Gesture, w => { w.Write(guest.Id); w.Write(gesture); });
+                if (guest.Look != null) ShowGesture(guest, gesture);
                 break;
             case Msg.Appeared:
                 var look = PlayerLook.Read(r);
@@ -254,18 +258,12 @@ internal sealed partial class GameServer : Node
             case Msg.Pet:
                 byte slot = r.ReadByte();
                 var pet = PetLook.Read(r);
-                if (guest.Look == null || guest.Pets.Count >= PetMove.Most && !guest.Pets.ContainsKey(slot)) break;
-                if (pet.Name == "") guest.Pets.Remove(slot);
-                else guest.Pets[slot] = pet;
-                if (_zones.TryGetValue(guest.Zone, out var kept)) kept.ShowPet(guest.Id, slot, pet);
-                foreach (var other in Near(guest)) Send(other, Msg.Pet, w => { w.Write(guest.Id); w.Write(slot); pet.Write(w); });
+                if (guest.Look != null) ShowPet(guest, slot, pet);
                 break;
             case Msg.PetMoves:
-                var (time, moves) = PetMove.ReadAll(r);
-                if (guest.Look == null) break;
-                if (_zones.TryGetValue(guest.Zone, out var walked)) walked.MovePets(guest.Id, moves);
-                foreach (var other in Near(guest)) Send(other, Wire.Pack(Msg.PetMoves, w => { w.Write(guest.Id); PetMove.WriteAll(w, time, moves); }), steady: false);
+                if (guest.Look != null) MovePets(guest, r);
                 break;
+            case >= Msg.BotAsk and <= Msg.BotClear: HandleBots(guest, kind, r); break;
             case >= Msg.DuelAsk and <= Msg.DuelEnd: HandleDuel(guest, kind, r); break;
             case >= Msg.GuildAsk and <= Msg.GuildWord: HandleGuild(guest, kind, r); break;
             default: throw new InvalidDataException($"Its kind {(byte)kind} is unknown.");
@@ -318,6 +316,12 @@ internal sealed partial class GameServer : Node
         });
     }
 
+    private ushort NextId()
+    {
+        do _lastId++; while (_lastId == 0 || _bots.ContainsKey(_lastId) || _guests.Values.Any(g => g.Id == _lastId));
+        return _lastId;
+    }
+
     private void Fail(Guest guest, string why)
     {
         int times = _failures.GetValueOrDefault(guest.Address).Times + 1;
@@ -338,8 +342,7 @@ internal sealed partial class GameServer : Node
             old.Character = "";
         }
         guest.Account = account;
-        do _lastId++; while (_lastId == 0 || _guests.Values.Any(g => g.Id == _lastId));
-        guest.Id = _lastId;
+        guest.Id = NextId();
         Log($"{account.Name} logged in.");
         var own = _store.Of(account).OrderBy(c => File.GetLastWriteTimeUtc(Path.Combine(_store.CharacterFolder, c.Id + ".json"))).ToList();
         Send(guest, Msg.LoggedIn, w =>
@@ -367,7 +370,7 @@ internal sealed partial class GameServer : Node
         string? problem = _store.WhyNotCharacter(guest.Account!, character, look.Name)
             ?? (CharacterCreationRules.ValidateName(look.Name) is { Length: > 0 } wrong ? wrong : null);
         if (!Enum.IsDefined((RaceId)look.Race) || !Enum.IsDefined((ClassId)look.Class) || !Enum.IsDefined((GenderId)look.Gender)) problem ??= "This server does not know such a character.";
-        problem ??= _guests.Values.Any(g => g != guest && g.Playing && g.Look!.Name.Equals(look.Name, StringComparison.OrdinalIgnoreCase)) ? "That name is already in use on this server." : null;
+        problem ??= _guests.Values.Any(g => g != guest && g.Playing && g.Look!.Name.Equals(look.Name, StringComparison.OrdinalIgnoreCase)) || _bots.Values.Any(b => b.Called.Equals(look.Name, StringComparison.OrdinalIgnoreCase)) ? "That name is already in use on this server." : null;
         Send(guest, Msg.Entered, w => w.Write(problem ?? ""));
         if (problem != null) { Log($"{Describe(guest)} may not enter: {problem}"); return; }
         bool arrives = guest.Look == null;
@@ -378,6 +381,7 @@ internal sealed partial class GameServer : Node
             Show(other, guest);
             Show(guest, other);
         }
+        foreach (var bot in _bots.Values.Where(b => b.Playing && b.Zone == zone)) Show(guest, bot);
         JoinParties(guest);
         OfferRaise(guest);
         TellRain(guest);
@@ -415,6 +419,27 @@ internal sealed partial class GameServer : Node
         Send(guest, Msg.Deleted, w => w.Write(problem ?? ""));
     }
 
+    private void ShowGesture(Guest who, byte gesture)
+    {
+        foreach (var other in Near(who)) Send(other, Msg.Gesture, w => { w.Write(who.Id); w.Write(gesture); });
+    }
+
+    private void ShowPet(Guest who, byte slot, PetLook pet)
+    {
+        if (who.Pets.Count >= PetMove.Most && !who.Pets.ContainsKey(slot)) return;
+        if (pet.Name == "") who.Pets.Remove(slot);
+        else who.Pets[slot] = pet;
+        if (_zones.TryGetValue(who.Zone, out var zone)) zone.ShowPet(who.Id, slot, pet);
+        foreach (var other in Near(who)) Send(other, Msg.Pet, w => { w.Write(who.Id); w.Write(slot); pet.Write(w); });
+    }
+
+    private void MovePets(Guest who, BinaryReader r)
+    {
+        var (time, moves) = PetMove.ReadAll(r);
+        if (_zones.TryGetValue(who.Zone, out var zone)) zone.MovePets(who.Id, moves);
+        foreach (var other in Near(who)) Send(other, Wire.Pack(Msg.PetMoves, w => { w.Write(who.Id); PetMove.WriteAll(w, time, moves); }), steady: false);
+    }
+
     private void Show(Guest to, Guest who)
     {
         Send(to, Msg.Appeared, w => { w.Write(who.Id); who.Look!.Write(w); (who.Move ?? default).Write(w); });
@@ -425,6 +450,7 @@ internal sealed partial class GameServer : Node
     private void Depart(Guest guest, bool quiet = false)
     {
         if (guest.Look == null) return;
+        DismissBots(guest);
         foreach (var other in Near(guest)) Send(other, Msg.Gone, w => w.Write(guest.Id));
         if (_zones.TryGetValue(guest.Zone, out var left)) left.Part(guest.Id);
         string name = guest.Look.Name;
@@ -445,18 +471,16 @@ internal sealed partial class GameServer : Node
     {
         foreach (var zone in _guests.Values.Where(g => g.Playing).GroupBy(g => g.Zone))
         {
-            var moved = zone.Where(g => g.Moved && g.Move != null).ToList();
+            var moved = zone.Concat(_bots.Values.Where(b => b.Playing && b.Zone == zone.Key)).Where(g => g.Moved && g.Move != null).ToList();
             if (moved.Count == 0) continue;
             foreach (var to in zone)
             {
-                var others = moved.Where(g => g != to).ToList();
-                if (others.Count == 0) continue;
-                byte[] data = Wire.Pack(Msg.Moves, w =>
-                {
-                    w.Write((byte)others.Count);
-                    foreach (var g in others) { w.Write(g.Id); g.Move!.Value.Write(w); }
-                });
-                Send(to, data, steady: false);
+                foreach (var others in moved.Where(g => g != to && g.Keeper != to).Chunk(MovesInOne))
+                    Send(to, Wire.Pack(Msg.Moves, w =>
+                    {
+                        w.Write((byte)others.Length);
+                        foreach (var g in others) { w.Write(g.Id); g.Move!.Value.Write(w); }
+                    }), steady: false);
             }
             foreach (var g in moved) g.Moved = false;
         }

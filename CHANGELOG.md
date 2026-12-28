@@ -9,6 +9,13 @@
 - Everybody on a server sees all pets move and fight. Server and players have to update together.
 - See [pets](docs/reference/pets.md).
 
+## Unreleased — Test players on a server
+
+- `/bot`, `/summongroup` and `/summonraid` work on a server. Others see your test players, fight beside them, can heal them and invite them.
+- Loot from creatures that only test players fought goes to whoever summoned them.
+- Server and players have to update together.
+- See [online play](docs/reference/online.md#test-players).
+
 ## Unreleased — Mounts
 
 - Bridles from the stable hands in the Bazaar call a horse, in four colors and five speeds. Paladins and shadow knights can call their own.

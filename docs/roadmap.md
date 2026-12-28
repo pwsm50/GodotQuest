@@ -24,7 +24,7 @@ What EverQuest had, what this game has, and what is left to build. Written 2026-
 | Items | About 26,900 items, loot, merchants, effects, bags | Few item rules enforced |
 | Quests and factions | 5,548 quest scripts and 508 factions through Planes of Power | Nobody has played the scripted battles |
 | Tradeskills | Crafting window, stations, kits, foraging and fishing | Not played on screen |
-| Other people | Shared creatures, doors, quests, loot, groups, one raid, guilds, duels, trading, resurrection, gear and pets of others | Not tried on two computers |
+| Other people | Shared creatures, doors, quests, loot, groups, one raid, guilds, duels, trading, resurrection, gear and pets of others, test players | Not tried on two computers |
 | World feel | Day and night, weather, zone moods, water, lava, fires that light the dark, zone music and ambience | All races see alike in the dark |
 
 ## Not gaps: Paul's choices
@@ -104,7 +104,7 @@ Do not "fix" these.
 | **Quests that need crafted, foraged or fished items.** Crafting works now. Check again which turn-ins are still blocked. | partial | S | Classic | None |
 | **Scripted battles.** Nobody joins, so larger events may stall. See [quests](reference/quests.md#known-gaps). | partial | M | Classic | None |
 | **Scripts that change a creature's race or looks.** | missing | S | Classic | None |
-| **Raids playable by one person.** Test players fill a raid, but not on a server. How well they beat each boss is not known. | partial | M | Classic | On-screen tests |
+| **Raids playable by one person.** Test players fill a raid, also on a server. How well they beat each boss is not known. | partial | M | Classic | On-screen tests |
 | **Epic weapons.** The scripts and the zones are in. Nobody has done one from start to end. | partial | M | Kunark | On-screen tests |
 | **The wars of Velious** come only from scripts that nobody has tested. The [Plane of Time](reference/plane-of-time.md) passes its check, but nobody has fought it. | partial | M | Velious on | On-screen tests |
 
@@ -126,7 +126,6 @@ Done: the headless server, accounts, the server list, shared creatures, doors, c
 | Gap | State | Size | Depends on |
 | --- | --- | --- | --- |
 | **A first evening on two computers.** The setup file and the hosting script were tried on one PC. Joining from another computer, the router, the firewall rule and starting with Windows were not. | in progress | S | Paul's laptop |
-| **Test players on a server.** They only work in the private world. | in progress | L | None |
 | **More than one raid at a time.** | missing | S | None |
 | **Friends, ignore, away, looking for group and zone chat.** | missing | S | None |
 | **Player killing** through the Priest of Discord. Duels work. | missing | M | None |
@@ -156,7 +155,7 @@ Made on 2026-12-27.
 
 ## Order to v1
 
-Being built now: the last pet spells, pathfinding, sailing ships, Bazaar traders, and test players on a server. What nobody has started follows in the order Claude proposes. Paul has not ranked it.
+Being built now: the last pet spells, pathfinding, sailing ships, and Bazaar traders. What nobody has started follows in the order Claude proposes. Paul has not ranked it.
 
 1. **Play it.** A first evening on two computers, then zones, raids, quests, crafting and epics on screen. Fix what breaks.
 2. **Skills and spells to learn.** Skills that start low and rise, training with guild masters, specialization, scribing scrolls, reagents.

@@ -97,7 +97,7 @@ public sealed partial class CombatEngine
             {
                 if (friend.Aid is { } far)
                 {
-                    far.Land(ability, power, pulse, Focus(MoreHealing, ability), Focus(LongerSpell, ability));
+                    far.Land(this, ability, power, pulse, Focus(MoreHealing, ability), Focus(LongerSpell, ability));
                     if (ClassSpells.Direct(spell, _player.Level).Healing is var healing and > 0) HealedFar(friend, by.Scaled(healing));
                     if (!pulse) Message?.Invoke($"{spell.Name} lands on {friend._player.Name}.");
                 }
@@ -249,7 +249,7 @@ public sealed partial class CombatEngine
         if (by.Ability.Spell!.IsLifetap) PayFor(by);
         if (master.Aid is { } far)
         {
-            far.Land(by.Ability, by.Power, false, Focus(MoreHealing, by.Ability), Focus(LongerSpell, by.Ability), pet: true);
+            far.Land(this, by.Ability, by.Power, false, Focus(MoreHealing, by.Ability), Focus(LongerSpell, by.Ability), pet: true);
             Message?.Invoke($"{by.Ability.Name} lands on {master._player.Name}'s pet.");
         }
         else if (master == this) LandOnPet(by);

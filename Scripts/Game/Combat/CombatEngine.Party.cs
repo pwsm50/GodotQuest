@@ -251,7 +251,7 @@ public sealed partial class CombatEngine
     {
         if (friend.Aid is { } far)
         {
-            far.Heal(ability, amount);
+            far.Heal(this, ability, amount);
             HealedFar(friend, amount);
             Message?.Invoke($"{ability.Name} heals {friend._player.Name}.");
             AllyReached?.Invoke(ability, friend);
@@ -267,7 +267,7 @@ public sealed partial class CombatEngine
 
     internal void StrengthenFriend(CombatEngine friend, AbilityDef ability, ActiveEffect effect)
     {
-        if (friend.Aid is { } far) far.Strengthen(ability, effect);
+        if (friend.Aid is { } far) far.Strengthen(this, ability, effect);
         else if (!friend._player.AddEffect(effect.Clone()) && !ability.IsSong) Message?.Invoke(NoHold);
         if (friend != this && ability.HealMax <= 0f) AllyReached?.Invoke(ability, friend);
     }

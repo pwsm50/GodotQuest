@@ -125,6 +125,8 @@ internal sealed partial class OnlineClient : Node
     internal event Action<bool, long, string>? Banked;
     internal event Action<Msg, BinaryReader>? Guilded;
     internal event Action<Msg, BinaryReader>? Dueled;
+    /// <summary>The server lets the player have test players. How they were asked for, and the id and name of each.</summary>
+    internal event Action<ushort, IReadOnlyList<(ushort Id, string Name)>>? BotsGranted;
     /// <summary>Something about the player's corpses.</summary>
     internal event Action<Msg, BinaryReader>? Rescued;
     /// <summary>A zone and the hour its rain ended.</summary>
@@ -308,6 +310,10 @@ internal sealed partial class OnlineClient : Node
                 var (when, pets) = PetMove.ReadAll(r);
                 PetsMoved?.Invoke(whose, when, pets);
                 break;
+            case Msg.BotGrant:
+                ushort asked = r.ReadUInt16();
+                BotsGranted?.Invoke(asked, Enumerable.Range(0, r.ReadByte()).Select(_ => (r.ReadUInt16(), r.ReadShort())).ToList());
+                break;
             case Msg.Gone: Gone?.Invoke(r.ReadUInt16()); break;
             case Msg.Moves:
                 for (int n = r.ReadByte(); n > 0; n--) Moved?.Invoke(r.ReadUInt16(), PlayerMove.Read(r));
@@ -460,6 +466,8 @@ internal sealed partial class OnlineClient : Node
     /// <summary>What the player does to creatures.</summary>
     internal void Tell(Msg kind, Action<BinaryWriter> body, bool steady = true) => Send(kind, body, steady);
     internal void Leave() => Send(Msg.Leave);
+    /// <summary>For what is soon out of date. It may get lost.</summary>
+    internal void Mention(Msg kind, Action<BinaryWriter> body) => Send(kind, body, steady: false);
     internal void Move(PlayerMove move) => Send(Msg.Move, move.Write, steady: false);
     internal void Look(PlayerLook look) => Send(Msg.Appeared, look.Write);
     internal void Gesture(byte state) => Send(Msg.Gesture, w => w.Write(state));

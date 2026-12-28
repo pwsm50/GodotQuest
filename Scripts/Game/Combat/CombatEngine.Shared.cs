@@ -37,9 +37,10 @@ internal interface IFarFights
 /// <summary>The way to another player who gets help. Their own game works out what it does.</summary>
 internal interface IFarAid
 {
-    void Heal(AbilityDef ability, int amount);
-    void Strengthen(AbilityDef ability, ActiveEffect effect);
-    void Land(AbilityDef ability, float power, bool pulse, int healing, int longer, bool pet = false);
+    /// <param name="by">The player of this game, or one of their test players.</param>
+    void Heal(CombatEngine by, AbilityDef ability, int amount);
+    void Strengthen(CombatEngine by, AbilityDef ability, ActiveEffect effect);
+    void Land(CombatEngine by, AbilityDef ability, float power, bool pulse, int healing, int longer, bool pet = false);
 }
 
 // Creatures that a server and several games share. The server keeps their health, effects and hate, with one engine per
@@ -84,12 +85,14 @@ public sealed partial class CombatEngine
         if (shown <= 0) { CombatText?.Invoke(mob, "Absorbed", 0); return; }
         shown = Math.Min(mob.Hp, shown);
         mob.PlayerDamage += shown;
+        if (_world != null) mob.OthersDamage += shown;
         Dictionary<CombatEngine, float> hate = pet ? mob.PetThreat : mob.Threat;
         hate[this] = hate.GetValueOrDefault(this) + shown;
         // The server knows of the damage, but not how much the creature minds it.
         if (!pet && (_player.HatePct != 0 || _spellHate < 1f)) Far?.Anger(mob, Minded(shown) - shown);
         CombatText?.Invoke(mob, kind, -shown);
         DamageDealt?.Invoke(mob, shown);
+        _world?.OtherHit?.Invoke(this, mob, shown);
     }
 
     /// <summary>Puts an effect on a creature, and on the server's as well when that owns it.</summary>
@@ -121,7 +124,8 @@ public sealed partial class CombatEngine
         mob.Casting = null;
         mob.CastTarget = null;
         mob.StrikeTimer = 0f;
-        if (own) mob.AttackTimer = Math.Max(mob.AttackTimer, .8f);
+        // This game swings for it, at the player or at one of their test players.
+        if (own || fights.Far != null) mob.AttackTimer = Math.Max(mob.AttackTimer, .8f);
     }
 
     /// <summary>A creature of the server has died.</summary>

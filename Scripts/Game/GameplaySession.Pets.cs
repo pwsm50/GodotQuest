@@ -33,6 +33,8 @@ public partial class GameplaySession
         internal float Lies = PetCorpseSeconds;
         internal bool Killed;
         internal PetLook? Told;
+        /// <summary>The test player who has it, as the server knows them, or 0.</summary>
+        internal ushort Bot;
         internal PetMove Sent;
     }
 
@@ -250,29 +252,33 @@ public partial class GameplaySession
             (byte)(body.Killed ? 0 : Math.Clamp(100 * pet.Hp / Math.Max(1, pet.MaxHp), 1, 100)), npc.Def.HeightFeet, npc.Pose == AvatarAnimState.Sit, 0);
     }
 
-    /// <summary>Tells the server of the player's pets: what they are when that changes, and where they are while they move.</summary>
+    /// <summary>Tells the server of the pets of the player and of their test players: what they are when that changes, and where they are while they move.</summary>
     private void TellPets(OnlineClient net)
     {
-        List<PetMove>? moves = null;
-        foreach (var body in _pets)
+        foreach (var kept in _pets.GroupBy(p => p.Owner))
         {
-            // Test players do not come along to a server.
-            if (body.Owner != Combat) continue;
-            var look = LookOf(body);
-            if (look != body.Told) net.Tell(Msg.Pet, w => { w.Write(body.Slot); look.Write(w); });
-            body.Told = look;
-            var at = At(body.Npc);
-            var move = new PetMove(body.Slot, at.X, at.Y, at.Z, body.Npc.Yaw, body.Npc.Swimming, body.Swings);
-            // One that stands still is only heard from once a second.
-            if (move == body.Sent && _sinceMove > 0) continue;
-            body.Sent = move;
-            (moves ??= []).Add(move);
+            ushort bot = BotIdOf(kept.Key);
+            if (bot == 0 && kept.Key != Combat) continue;
+            var moves = new List<PetMove>();
+            foreach (var body in kept)
+            {
+                body.Bot = bot;
+                var look = LookOf(body);
+                if (look != body.Told) TellFor(bot, Msg.Pet, w => { w.Write(body.Slot); look.Write(w); });
+                body.Told = look;
+                var at = At(body.Npc);
+                var move = new PetMove(body.Slot, at.X, at.Y, at.Z, body.Npc.Yaw, body.Npc.Swimming, body.Swings);
+                // One that stands still is only heard from once a second.
+                if (move == body.Sent && _sinceMove > 0) continue;
+                body.Sent = move;
+                moves.Add(move);
+            }
+            if (moves.Count > 0) TellFor(bot, Msg.PetMoves, w => PetMove.WriteAll(w, Clock, moves), steady: false);
         }
-        if (moves != null) net.Tell(Msg.PetMoves, w => PetMove.WriteAll(w, Clock, moves), steady: false);
     }
 
     private void TellPetGone(PetActor body)
     {
-        if (body.Told != null) Online?.Tell(Msg.Pet, w => { w.Write(body.Slot); PetLook.None.Write(w); });
+        if (body.Told != null) TellFor(body.Bot, Msg.Pet, w => { w.Write(body.Slot); PetLook.None.Write(w); });
     }
 }
