@@ -80,6 +80,12 @@
 - Server and players have to update together.
 - See [guilds](docs/reference/online.md#guilds) and [duels](docs/reference/online.md#duels).
 
+## Unreleased — Torchlight and the sounds of each zone
+
+- Torches, campfires and braziers light what is around them, and so does a torch in somebody's hand. By day it hardly shows.
+- Every zone has EverQuest's own sounds: birds by day, crickets by night, brooks, taverns, caves. Outdoors the wind blows, more in bad weather, and fires crackle close by. "Environment Volume" sets how loud all of that is.
+- See [fire](docs/reference/fire.md) and [sounds of a zone](docs/reference/ambience.md).
+
 ## Unreleased — EverQuest's own numbers for every spell
 
 - The last 118 invented spells and songs, most of them up to level 20, are gone. The real ones took their place, with their own levels, mana, cast times and strengths. A character keeps what it learned.

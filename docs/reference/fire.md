@@ -8,5 +8,7 @@ Code: `FireVolumes.cs`, `Shaders/fire.gdshader` (torches, braziers, campfires), 
 - Both shaders march a ray through moving 3D noise and stop at whatever is drawn in front or inside. The step count falls with distance. The camera can be inside the fire.
 - Hot air over every flame bends what stands behind it, with the shimmer of [steam](smoke.md) (`heat.gdshader`, `heat_wall.gdshader` for the ring). Each flame has its own node that is drawn only near by, because the first one in view costs a copy of the screen, about 1 ms at 3440x1440.
 - A held torch uses the same flame through `HeldFlame`.
-- Fire does not light its surroundings and does no damage.
-- `CAMP_CHECK_FEEL_ONLY=fire` with `--zone` checks a zone, takes pictures and prints the GPU time of the fire and of the shimmer at 3440x1440. `CAMP_CHECK_NO_HEAT=1` hides the shimmer. `CAMP_CHECK_NO_TIMING=1` skips the timing.
+- `FireLights.cs` gives fires a light. Flames of one color within 3 m share one. It flickers, is a quarter as strong in full daylight, and fades out from about 60 m, so far fires cost nothing. A held torch and a burning weapon carry a light too, for everyone who holds one.
+- These lights have no shadows, which would cost far more. So they also shine through thin walls. Lamps and lanterns without a flame give no light.
+- Fire does no damage.
+- `CAMP_CHECK_FEEL_ONLY=fire` with `--zone` checks a zone, takes pictures and prints the GPU time of the fire, of the shimmer and of the light at 3440x1440. `CAMP_CHECK_HOUR=0` does it at midnight. `CAMP_CHECK_NO_HEAT=1` hides the shimmer. `CAMP_CHECK_NO_TIMING=1` skips the timing.

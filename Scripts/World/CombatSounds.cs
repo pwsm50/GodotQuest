@@ -14,6 +14,8 @@ internal sealed partial class CombatSounds : Node3D
     private readonly AudioStreamPlayer _underwater = new() { VolumeDb = -12f, Bus = GameSettings.EnvironmentBus };
     /// <summary>Null in zones without water or lava.</summary>
     internal WaterSplashes? Splashes { get; }
+    /// <summary>Null without a screen.</summary>
+    internal ZoneAmbience? Ambience { get; }
     private bool _wasSwimming, _wasSubmerged;
     private float _hurtPause;
     private int _playing;
@@ -26,6 +28,7 @@ internal sealed partial class CombatSounds : Node3D
         ClassicSounds.Open(world.AssetsRoot);
         AddChild(_underwater);
         AddChild(new ZoneMusic(world.AssetsRoot, world.ZoneCode));
+        if (DisplayServer.GetName() != "headless") AddChild(Ambience = new ZoneAmbience(world));
         if (world.Water is { } wet)
         {
             AddChild(Splashes = new WaterSplashes(world, game, wet, (name, at, volume, vary) => Play(name, at, volume, GameSettings.EnvironmentBus, vary, Thickness(wet, at + Vector3.Down * .1f))));

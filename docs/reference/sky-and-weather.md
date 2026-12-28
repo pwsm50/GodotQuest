@@ -47,5 +47,4 @@ In debug mode: `/time 9 pm`, `/weather rain 3`, `/weather snow`, `/weather clear
 
 ## Missing
 
-- Torches, lanterns and other lights do not light their surroundings, and races do not see differently in the dark.
-- Wind and other ambient sounds.
+- Races do not see differently in the dark, and lamps without a flame give no light. [Fires](fire.md) do.

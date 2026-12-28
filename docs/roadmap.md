@@ -24,8 +24,13 @@ What EverQuest had, what this game has, and what is left to build. Written 2026-
 | Items | About 26,900 items, loot, merchants, effects, bags | Few item rules enforced |
 | Quests and factions | 5,548 quest scripts and 508 factions through Planes of Power | Nobody has played the scripted battles |
 | Tradeskills | Crafting window, stations, kits, foraging and fishing | Not played on screen |
+<<<<<<< HEAD
 | World feel | Day and night, weather, zone moods, water, lava, fire, zone music | No ambience; torches do not light the dark |
 | Other people | Shared creatures, doors, quests, loot, groups, one raid, guilds, duels, trading, resurrection, gear and pets of others | Not tried on two computers |
+=======
+| World feel | Day and night, weather, zone moods, water, lava, fires that light the dark, zone music and ambience | All races see alike in the dark |
+| Other people | Shared creatures, doors, quests, loot, groups, one raid, trading, resurrection | Other players' gear and pets do not show; not tried on two computers |
+>>>>>>> 1ae8079 (Play each zone's own sounds, with wind and crackling fires)
 
 ## Not gaps: Paul's choices
 
@@ -115,9 +120,8 @@ Do not "fix" these.
 
 | Gap | State | Size | From | Depends on |
 | --- | --- | --- | --- | --- |
-| **Zone ambience.** Wind, birds, caves, crowds. | missing | M | Classic | None |
 | **Button sounds.** | missing | M | Classic | None |
-| **Light sources and night vision.** Nights and dungeons are dark now, but torches light nothing and all races see alike. | missing | M | Classic | None |
+| **Night vision and lamps.** All races see alike in the dark, and lamps without a flame give no light. Torches and fires do. | partial | M | Classic | None |
 | **Everyday commands.** `/pet`, `/follow`, `/split`, `/inspect`, `/played`, `/surname`, `/yell` and social emotes such as `/wave`. | missing | M | Classic | Pets for `/pet` |
 | **18 skill icons.** See [TODO.md](../TODO.md). | partial | S | Classic | Paul picks icons |
 
@@ -169,8 +173,13 @@ Claude's proposal. Paul has not ranked it. Each step can be played when it is do
 4. **Build the economy.** Item rules, light.
 5. **Improve creatures and travel.** Pathfinding, creature spells, sailing boats.
 6. **Play together.** Gear and pets of others, guilds, test players on a server.
+<<<<<<< HEAD
 7. **The late game.** Boss fights, mounts, the Bazaar. Alternate advancement and planar flags are there.
 8. **Finish and test.** Ambience, everyday commands, then play zones, raids and quests and fix what breaks.
+=======
+7. **The late game.** Alternate advancement, boss fights, planar flags, mounts, the Bazaar.
+8. **Finish and test.** Everyday commands, then play zones, raids and quests and fix what breaks.
+>>>>>>> 1ae8079 (Play each zone's own sounds, with wind and crackling fires)
 
 **Rule for all steps:** follow the rules for new code in [online-play.md](online-play.md), so that a server can run it without a screen.
 
