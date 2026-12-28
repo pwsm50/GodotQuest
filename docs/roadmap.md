@@ -18,7 +18,7 @@ What EverQuest had, what this game has, and what is left to build. Written 2026-
 | --- | --- | --- |
 | Zones and creatures | 174 of 176 zones can be reached, 97 later zones have about 25,500 places to spawn | No pathfinding; little of it seen on screen yet |
 | Mob combat | Classes, spells, fleeing, calling friends, raid bosses of every expansion | About 95 later bosses fight without their special parts; bards have no songs |
-| Player combat | Melee, spells, stacking, resists, fizzles, resting | No defensive skills, melee abilities do not grow, no ranged attacks |
+| Player combat | Melee, spells, stacking, resists, fizzles, resting | Skills start at their cap, no training. [Melee rules](reference/melee.md) |
 | Classes | 14 playable races, 15 classes, 2,148 class spells to level 65 | Pets have no body or orders; several class skills do nothing |
 | Death | Items stay on a corpse, experience debt, bind points, resurrection, consent, falls and drowning | Little |
 | Items | About 26,900 items, loot, merchants, effects, bags | Few item rules enforced |
@@ -45,17 +45,11 @@ Do not "fix" these.
 
 | Gap | State | Size | From | Depends on |
 | --- | --- | --- | --- | --- |
-| **Dodge, parry, block and riposte for the player.** The skills are defined, but `MobAttacksPlayer` only rolls to hit. Mobs do avoid the player's attacks. | missing | M | Classic | None |
-| **Melee abilities that grow.** Kick, Bash, Backstab and the monk strikes do the same flat damage at level 1 and 50. Backstab ignores weapon and position. | stand-in | M | Classic | None |
-| **Harm Touch, Lay on Hands and Mend.** Flat 30 damage, 50 healing (self only) and 25 healing. Project 1999 lists Harm Touch at 701 damage at level 50 with a 72 minute wait; here it is 5 minutes. | stand-in | S | Classic | None |
-| **Slam, Dragon Punch, Intimidation.** | missing | S | Classic | Melee abilities |
 | **Invented abilities.** "Defensive Stance" and "Poison Blade" are not from EverQuest. | stand-in | S | Classic | Paul's choice to keep or drop |
-| **Bows, throwing and ammunition.** | missing | M | Classic | Arrow damage in the loot importer |
 | **Skills start at their cap.** `EnsureInitialSkills` fills missing skills to the level's maximum, so skill-ups hardly matter. | stand-in | S | Classic | Skill training |
 | **Training with guild masters** using practice points. | missing | M | Classic | Skill start values |
 | **Consider.** It shows the exact level and hit points, where EverQuest only gave a colour and a sentence. Light blue came in November 2001. | stand-in | S | Classic | Paul's taste |
 | **Attack stamina.** The endurance bar exists, but swinging does not tire you. | partial | S | Classic | Food and drink |
-| **Disciplines.** Levels 51 to 65 are playable without them. | missing | M | Kunark | None |
 | **Alternate advancement.** The abilities that improve pets, roots, charms and some class skills. | partial | S | Luclin | Pets, class skills |
 | **City guards you can attack**, with stats, loot, experience and faction hits of their own. | in progress | M | Classic | None |
 

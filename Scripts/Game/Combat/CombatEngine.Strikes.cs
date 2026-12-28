@@ -145,7 +145,7 @@ public sealed partial class CombatEngine
         if (!BlowLands(mob, SkillDatabase.Backstab, EquipSlot.MainHand)) return;
         ItemDef dagger = _player.GetEquippedItem(EquipSlot.MainHand)!;
         int level = _player.Level;
-        if (level >= 60 && mob.Level <= 46 && mob.Profile.BodyType == 1 && _rng.Next(3500) < _player.GetStat(StatId.Dexterity))
+        if (level >= 60 && !mob.IsDuelist && mob.Level <= 46 && mob.Profile.BodyType == 1 && _rng.Next(3500) < _player.GetStat(StatId.Dexterity))
         {
             Message?.Invoke($"You assassinate {mob.Name}!");
             DamageMob(mob, 32000, "Backstab", melee: true);
@@ -184,7 +184,7 @@ public sealed partial class CombatEngine
         damage += damage * TakeReadied(ability.Name) / 100;
         // Very little resists it.
         int strength = mob.Profile.Resists.Count == 0 ? 100
-            : SpellStrength(ResistType.Magic, mob.Resist(ResistType.Magic), _player.Level, mob.Level, -200, canBePartial: true, targetIsPlayer: false);
+            : SpellStrength(ResistType.Magic, mob.Resist(ResistType.Magic), _player.Level, mob.Level, -200, canBePartial: true, targetIsPlayer: mob.IsDuelist);
         if (strength <= 0)
         {
             Message?.Invoke($"{mob.Name} resisted your {ability.Name}!");

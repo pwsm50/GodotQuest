@@ -29,4 +29,6 @@ Items: all Silk armor uses Raw Silk, and all Scale armor uses Ruined Scaled. Cha
 
 ## Skills with a drawn symbol
 
+The disciplines have the icons of EverQuest's spell list. Slam, Intimidation, Dragon Punch and Ranged Attack have none there and use drawn symbols.
+
 No player spell was found for these, so they were not given one: Taunt, Kick, Bash, Disarm, Defensive Stance, Track, Mend, Round Kick, Tiger Claw, Flying Kick, Eagle Strike, Melody, Backstab, Sneak, Hide, Pick Pocket, Evade and Poison Blade. Several belong to more than one class, which makes 25 entries.
