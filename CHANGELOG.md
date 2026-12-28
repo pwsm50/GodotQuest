@@ -1,5 +1,10 @@
 # EverQuest changelog
 
+## Unreleased — Cooldowns on the hotbar
+
+- What has to wait on a hotbar is dark, and lights up from the bottom to the top with a hard edge until it can be used again. Small digits in the top left corner tell the minutes and seconds.
+- See [cooldowns](docs/reference/controls.md#cooldowns-on-the-hotbar).
+
 ## Unreleased — EverQuest's own size, and higher jumps
 
 - Everybody is 13.6% bigger, players and creatures alike, which is their true size against EverQuest's walls and doors. A human man now stands 2.45 m tall, and the camera sits a little higher.
