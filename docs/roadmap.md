@@ -162,14 +162,14 @@ Paul wants this in v1 and work on it has started: a small group of players on th
 
 ## 9. Later expansions
 
-Their zones, zone lines, doors, items, quest scripts and factions are largely in. The host [opens them](reference/expansions.md), and until then the way is closed. Each expansion still needs spawns, routes, loot, mob classes and raid bosses, which is about what the launch zones needed.
+Their zones, zone lines, doors, items, quest scripts and factions are largely in. The host [opens them](reference/expansions.md), and until then the way is closed. Creatures, merchants and loot [are in too](reference/later-zones.md).
 
 | Expansion | Zones | Also needs | Size |
 | --- | ---: | --- | --- |
 | Kunark | 27 | Disciplines, epics, its boats | XL |
 | Velious | 21 | Its armor quests and faction raids, its boats | XL |
 | Luclin | 29 | Alternate Advancement, mounts, the Bazaar, new player models | XL |
-| Planes of Power | 24 | Levels 61 to 65, planar progression flags, large scripted raids | XL |
+| Planes of Power | 24 | Planar progression flags, large scripted raids | XL |
 
 The zone counts are from `ZoneLines.json`.
 

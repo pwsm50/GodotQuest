@@ -15,7 +15,9 @@ internal static class MerchantChecks
     {
         static void Check(bool ok, string message) { if (!ok) throw new InvalidOperationException("merchants: " + message); }
 
-        // Every merchant of every zone, whoever a point rolls.
+        // Every merchant of every zone, whoever a point rolls. Some have nothing before a later expansion opens.
+        int before = Expansions.Open;
+        Expansions.Set(Expansions.PlanesOfPower);
         int stocked = 0;
         var empty = new List<string>();
         var zones = ClassicZoneContentDatabase.Zones.Values.Select(z => z.ZoneCode)
@@ -37,6 +39,7 @@ internal static class MerchantChecks
             }
         }
         GD.Print($"MERCHANTS {stocked} stocked, {empty.Count} empty: {string.Join(", ", empty)}");
+        Expansions.Set(before);
         Check(stocked > 1000 && empty.Count <= 15, "too many are empty");
         // A merchant must never ask less than the game pays for the same thing.
         foreach (var (eq, price) in MerchantStock.Source.Prices)

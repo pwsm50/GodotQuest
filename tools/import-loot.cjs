@@ -156,14 +156,23 @@ for(const z of zones){
 }
 
 // ---------------------------------------------------------------- merchants
-const dropped=new Set(used),merchants={},faydark={},stock={},prices={};
+const dropped=new Set(used),merchants={},faydark={},stock={},prices={},additions={};
 for(const z of zones) for(const id of z.types){
   EXPANSION=z.expansion??0;
   if(!EXPANSION&&laterOnly.has(id)||merchants[id]) continue;
   const n=db.npcs.get(id),list=(db.stock.get(n.merchant_id)??[]).filter(x=>active(x)&&db.items.has(x.item)&&!later(x.item)).sort((a,b)=>a.slot-b.slot);
-  if(!n.merchant_id||!list.length) continue;
+  // What the merchant gets when a later expansion opens, by its number.
+  const from=EXPANSION,more={};
+  for(let e=from+1;n.merchant_id&&e<=4;e++){
+    EXPANSION=e;
+    const goods=(db.stock.get(n.merchant_id)??[]).filter(x=>x.min_expansion===e&&active(x)&&db.items.has(x.item)&&!list.some(l=>l.item===x.item)).sort((a,b)=>a.slot-b.slot).map(x=>x.item);
+    if(goods.length) more[e]=[...new Set(goods)];
+  }
+  EXPANSION=from;
+  if(!n.merchant_id||!list.length&&!Object.keys(more).length) continue;
   const shop=keep(stock,n.merchant_id,list.map(x=>x.item));
-  for(const {item} of list){ const i=db.items.get(item); used.add(item); prices[item]=Math.round(i.price*i.sellrate); }
+  if(Object.keys(more).length) additions[shop]=more;
+  for(const item of [...list.map(x=>x.item),...Object.values(more).flat()]){ const i=db.items.get(item); used.add(item); prices[item]=Math.round(i.price*i.sellrate); }
   // The creatures of Greater Faydark have numbers from another database, so its merchants go by name.
   if(z.short==='gfaydark') faydark[clean(n.name)]=[shop,n.greed]; else merchants[id]=[shop,n.greed];
 }
@@ -213,7 +222,7 @@ for(const id of [...itemSpells].sort((a,b)=>a-b)){
 fs.writeFileSync(path.join(out,'ItemSpells.json'),`{"source":${JSON.stringify(path.basename(source))},\n"spells":${lines(spells)},\n"pets":${lines(pets)}}\n`);
 fs.writeFileSync(path.join(out,'Loot.tables.json'),`{"source":${JSON.stringify(path.basename(source))},\n"zones":${lines(zoneIndex)},\n"npcs":${lines(npcs)},\n"tables":${lines(tables)},\n"drops":${lines(drops)}}\n`);
 
-fs.writeFileSync(path.join(out,'Merchants.json'),`{"source":${JSON.stringify(path.basename(source))},\n"npcs":${lines(merchants)},\n"faydark":${lines(faydark)},\n"stock":${lines(stock)},\n"prices":${JSON.stringify(prices)}}\n`);
+fs.writeFileSync(path.join(out,'Merchants.json'),`{"source":${JSON.stringify(path.basename(source))},\n"npcs":${lines(merchants)},\n"faydark":${lines(faydark)},\n"stock":${lines(stock)},\n"additions":${lines(additions)},\n"prices":${JSON.stringify(prices)}}\n`);
 
 // ---------------------------------------------------------------- readable reports
 /** Chance in percent that one kill yields at least one of each item. */
