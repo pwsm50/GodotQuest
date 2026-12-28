@@ -267,6 +267,7 @@ internal static class OnlineChecks
             Check(lines.Any(l => l.Contains("Nobody") && !l.StartsWith("You tell")), "a tell to nobody says so");
 
             string prey = await SharedCreatures(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until, Wait, Picture);
+            await SharedSkills(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until, Wait);
             if (zone == "gfaydark") await SharedQuests(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until, Wait);
 
             await Rescues(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until, Wait, Picture);
@@ -543,6 +544,108 @@ internal static class OnlineChecks
             Check(true, "the lift goes back by itself");
         }
         return dead;
+    }
+
+    /// <summary>Thieves, and those who slip out of a fight.</summary>
+    private static async Task SharedSkills(CampCheckApp app, OnlineClient friend, Action<Vector3> walk, Action<bool, string> Check, Func<Func<bool>, string, double, Task> Until, Func<double, Task> Wait)
+    {
+        var game = app.World!.Gameplay!;
+        var player = app.World.Player!;
+        var stolen = new List<(ushort Number, ushort By, int Copper, string Item)>();
+        friend.Shared += (kind, r) => { if (kind == Msg.Stolen) stolen.Add((r.ReadUInt16(), r.ReadUInt16(), r.ReadInt32(), r.ReadString())); };
+        void Beside(SpawnedNpc npc, bool both)
+        {
+            player.TeleportTo(new Vector3(npc.WorldX + 1.5f, npc.WorldY + .1f, npc.WorldZ));
+            player.SetFacingYaw(-MathF.PI / 2);
+            if (both) walk(new Vector3(npc.WorldX - 1.5f, npc.WorldY, npc.WorldZ));
+            game.SelectTarget(npc);
+        }
+        int level = game.Character.Level;
+        game.Character.SetLevel(50);
+        game.Character.RestoreAll();
+        foreach (string id in new[] { "rogue_pick_pocket", "monk_feign_death", "warrior_disarm", ClassSkills.EvadeId }) game.Character.LearnAbility(id);
+        foreach (string skill in new[] { SkillDatabase.PickPocket, SkillDatabase.FeignDeath, SkillDatabase.Disarm, SkillDatabase.Hide }) game.Character.SetSkill(skill, 250);
+        // The buttons belong to other classes than this character's.
+        game.Character.SetAllAbilities(true);
+
+        // Somebody who talks to people and has more than one coin.
+        if (game.Content.Npcs.Where(n => n.IsAlive && n.IsRemote && !n.Def.IsAttackable && n.Def.FactionGroup != 0 && n.Def.Level < 45 && game.LeftOn(n) is { Copper: > 30 }).MinBy(n => n.Def.Level) is { } rich)
+        {
+            int purse = game.LeftOn(rich).Copper, had = game.Combat.CoinsCopper;
+            Beside(rich, false);
+            await Wait(.4);
+            // Luck that is neither noticed nor fails, and goes for the coins.
+            game.SkillLuck = new Lucky();
+            bool tried = game.Combat.TryUseAbility("rogue_pick_pocket");
+            GD.Print($"ONLINE      robbing {rich.Name}, level {rich.Def.Level}: {tried}, {string.Join(" | ", game.Chat.Texts.TakeLast(3))}");
+            await Until(() => stolen.Count > 0, "word of the theft", 5);
+            int got = game.Combat.CoinsCopper - had;
+            Check(got > 0 && stolen[0] == (rich.Number, app.Online!.Id, got, "") && game.LeftOn(rich).Copper == purse - got, $"the first player steals {got} of the {purse} copper of {rich.Name}, and the second hears of it");
+            friend.Tell(Msg.Steal, w => { w.Write(rich.Number); w.Write(1_000_000); w.Write("no_such_thing"); });
+            await Until(() => stolen.Count > 1, "the second theft", 5);
+            Check(stolen[1].Copper == purse - got && stolen[1].Item == "", $"the second gets no more than what is left ({stolen[1].Copper})");
+            await Until(() => game.LeftOn(rich).Copper == 0, "word of it", 5);
+            Check(!rich.Def.IsAttackable && rich.IsAlive, "and nobody has to fight for it");
+        }
+        else Check(false, "somebody here can be robbed");
+        game.SkillLuck = Random.Shared;
+
+        // A fight that the first player leaves to the second.
+        var prey = game.Content.Npcs.Where(n => n.IsAlive && n.IsRemote && n.Def.IsAttackable && game.MobOf(n) is { AttacksOnSight: false, Aggroed: false }).MaxBy(n => n.MaxHp)!;
+        var mob = game.MobOf(prey)!;
+        game.Character.DebugUnkillable = true;
+        Beside(prey, true);
+        await Wait(1);
+        void Both(float mine)
+        {
+            friend.Tell(Msg.Anger, w => { w.Write(prey.Number); w.Write(100f); });
+            game.Combat.Anger(mob, mine);
+        }
+        Both(500);
+        await Until(() => mob.Aggroed && mob.Holder == null, "the creature to turn to the first player", 5);
+        async Task Leave(string id, string how)
+        {
+            for (var clock = Stopwatch.StartNew(); mob.Holder == null || !mob.Aggroed;)
+            {
+                if (clock.Elapsed.TotalSeconds > 60) throw new TimeoutException(how);
+                // It may have stunned the player.
+                game.Character.ClearEffects();
+                game.Combat.TryUseAbility(id);
+                await Wait(.3);
+            }
+            Check(mob.Aggroed && mob.IsAlive, $"{how}, and {prey.Name} turns to the second player");
+        }
+        await Leave(ClassSkills.EvadeId, "the first player evades");
+        Both(5000);
+        await Until(() => mob.Aggroed && mob.Holder == null, "the creature to come back", 5);
+        await Leave("monk_feign_death", "the first player feigns death");
+        game.Combat.StopFeigning();
+        await Wait(.3);
+        game.Combat.WeaponOf = _ => ItemDatabase.All.First(i => i.WeaponDamage > 0);
+        for (var clock = Stopwatch.StartNew(); !mob.Effects.Any(e => e.Id == ClassSkills.DisarmEffect) && clock.Elapsed.TotalSeconds < 150;)
+        {
+            Beside(prey, true);
+            game.Character.ClearEffects();
+            game.Combat.TryUseAbility("warrior_disarm");
+            await Wait(.4);
+        }
+        await Wait(.5);
+        // The server sends its own list of effects, so it is on the creature there too.
+        Check(mob.Effects.Any(e => e.Id == ClassSkills.DisarmEffect && e.Caster == game.Combat), "a disarmed creature stays disarmed on the server");
+        friend.Tell(Msg.Hit, w => { w.Write(prey.Number); w.Write(1_000_000); w.Write(false); });
+        await Until(() => !prey.IsAlive, "its death", 5);
+        game.Character.DebugUnkillable = false;
+        game.Character.SetAllAbilities(false);
+        // At the highest level the quests below would teach nothing.
+        game.Character.SetLevel(level);
+        game.Character.RestoreAll();
+    }
+
+    private sealed class Lucky : Random
+    {
+        public override double NextDouble() => .1;
+        public override int Next(int most) => most - 1;
+        public override int Next(int least, int most) => least;
     }
 
     /// <summary>A visitor whom everybody likes.</summary>

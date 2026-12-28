@@ -309,7 +309,7 @@ internal sealed partial class OnlineClient : Node
                 Expansion = r.ReadByte();
                 Unlocked?.Invoke(Expansion);
                 break;
-            case >= Msg.Zone and <= Msg.ThingGone: Shared?.Invoke(kind, r); break;
+            case >= Msg.Zone and <= Msg.Stolen: Shared?.Invoke(kind, r); break;
             case Msg.RaiseOffer or Msg.GraveMoved: Rescued?.Invoke(kind, r); break;
             case Msg.TradeState or Msg.TradeEnd: Traded?.Invoke(kind, r); break;
             case >= Msg.Party and <= Msg.Aid: Partied?.Invoke(kind, r); break;
