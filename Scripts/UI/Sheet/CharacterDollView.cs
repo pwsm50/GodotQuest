@@ -22,6 +22,7 @@ public partial class CharacterDollView : SubViewportContainer
 
     private readonly ArmorTextures _armor = new();
     private readonly EqOffHand _offHand = new();
+    private readonly EqFists _fists = new();
 
     private sealed class MannequinPart
     {
@@ -455,7 +456,9 @@ public partial class CharacterDollView : SubViewportContainer
         }
 
         if (!_portraitMode) RebuildWeapon(character, look);
-        if (!_portraitMode && _raceHolder != null) _offHand.Apply(_raceHolder, character, _assetsRoot);
+        if (_portraitMode || _raceHolder == null) return;
+        _offHand.Apply(_raceHolder, character, _assetsRoot);
+        _fists.Apply(_raceHolder, character.GetEquippedItem);
     }
 
     private void RebuildWeapon(CharacterState character, EquippedLook look)
