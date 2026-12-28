@@ -38,6 +38,8 @@ internal static class SummonChecks
         }
         async Task Type(string text) { foreach(char c in text) await Press(Key.None,c); }
 
+        var (stand,facing)=(world.Player!.GlobalPosition,world.Player.FacingYaw);
+
         // ----- the list
         var clock=System.Diagnostics.Stopwatch.StartNew();
         var catalog=MobCatalog.Catalog;
@@ -165,6 +167,10 @@ internal static class SummonChecks
         finally { folder.Delete(true); }
 
         // ----- the window
+        // Lady Vox's roar may have driven the player to a place without room.
+        game.Character.ClearEffects();
+        world.Player.GlobalPosition=stand;
+        world.Player.SetFacingYaw(facing);
         await Press(Key.F8);
         if(!game.DebugTools!.Visible) game.DebugTools.Show();
         await Frames();
@@ -178,7 +184,7 @@ internal static class SummonChecks
         ui.Amount.GetLineEdit().Text="3";
         await Click(ui.Summon);
         var three=game.Content.Npcs.Where(n=>n.Name=="Emperor Crush").Skip(emperors).ToList();
-        Check(three.Count==3 && three.Select(n=>(n.WorldX,n.WorldZ)).Distinct().Count()==3,"three appear side by side");
+        Check(three.Count==3 && three.Select(n=>(n.WorldX,n.WorldZ)).Distinct().Count()==3,$"three appear side by side ({three.Count} of 3 found room, {game.DebugTools.StatusForTest})");
         await capture("summon-three");
         foreach(var n in three) game.Combat.DebugKill(Foe(n));
         game.DebugTools.Hide();

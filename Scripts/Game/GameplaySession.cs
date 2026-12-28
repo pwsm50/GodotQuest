@@ -867,7 +867,10 @@ public partial class GameplaySession : Node
         var nextMelody = on && OtherMelody.Length == 0 ? melody : OtherMelody;
         // Only what is in the slots differs. A bar that was moved or resized stays that way.
         foreach (var (next, now) in nextBars.Zip(bars))
+        {
             (next.X, next.Y, next.Scale, next.Columns, next.Locked, next.View) = (now.X, now.Y, now.Scale, now.Columns, now.Locked, now.View);
+            next.Places = now.Places?.Select(p => p.Copy()).ToList();
+        }
         Character.SetAllAbilities(on);
         if (!on) Combat.DropUnlearned();
         (OtherHotbars, OtherMelody) = (bars, melody);

@@ -8,6 +8,11 @@
 - Shroud of Death and the other weapon blessings of shadow knights cast the right spell.
 - Server and players have to update together.
 
+## Unreleased — Hotbars and guards in debug mode
+
+- Turning all abilities on or off keeps hotbars where you moved them, and at the size you gave them. Before, they jumped back.
+- `/summonmob` lists city guards with the level they have in the open expansions.
+
 ## Unreleased — Raids of 72 and gear for later bosses
 
 - A raid holds 72 in twelve groups. The raid window grows with it.

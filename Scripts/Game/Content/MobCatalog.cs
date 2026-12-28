@@ -9,8 +9,8 @@ internal sealed class CatalogMob
     public string ZoneName => ZoneExits.NameOf(Zone);
     public string Name { get; init; } = "";
     public NpcKind Kind { get; init; }
-    public int Level { get; init; }
-    public int MaxLevel { get; init; }
+    public int Level { get => Guard?.Level ?? field; init; }
+    public int MaxLevel { get => Guard?.MaxLevel ?? field; init; }
     /// <summary>The zone's own record, for hand-written characters and for researched ones with a service or a quest.</summary>
     public NpcDef? Character { get; init; }
     public CreatureType? Type { get; init; }
@@ -18,6 +18,8 @@ internal sealed class CatalogMob
     /// <summary>It only ever arrives as an attacker, so it attacks whatever its faction thinks.</summary>
     public bool Ambushes { get; init; }
     internal int ChoiceType { get; init; }
+    /// <summary>The gate guards grow stronger once Kunark is open, so their numbers are looked up each time.</summary>
+    private GuardVersion? Guard => GuardBook.Find(Type?.Id ?? (ChoiceType > 0 ? ChoiceType : Character?.NpcTypeId ?? 0))?.Now;
 
     public string Levels => MaxLevel > Level ? $"{Level}–{MaxLevel}" : Level.ToString();
 
@@ -27,7 +29,7 @@ internal sealed class CatalogMob
         var def = Character?.SelectOccupant(rng, ChoiceType, true).Copy() ?? new NpcDef();
         string? credit = Credit ?? def.KillCreditId ?? Character?.Id;
         def.Detach();
-        if (Type != null) def = def.As(Type, level > 0 ? level : rng.Next(Type.Level, Math.Max(Type.Level, Type.MaxLevel) + 1));
+        if (Type != null) def = def.As(Type, level > 0 ? level : rng.Next(Level, MaxLevel + 1));
         def.KillCreditId = credit;
         def.SummonedAs = Key;
         def.Ambushes = Ambushes;
