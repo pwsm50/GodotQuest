@@ -156,6 +156,10 @@ internal sealed partial class QuestEngine
     internal DynValue ById(int id) => id == ClientThing.PlayerId ? _player : Wrap(_byId.GetValueOrDefault(id));
 
     /// <summary>Counts what scripts take and give back, so nothing a player hands over is lost.</summary>
+    /// <summary>What still lies on the table of a trade.</summary>
+    private static List<int> Laid(Table? trade)
+        => trade == null ? [] : Enumerable.Range(1, 4).Select(i => trade.Get("item" + i).UserData?.Object as ItemThing).Where(i => i is { Exists: true }).Select(i => i!.Item).ToList();
+
     private void WatchTrades()
     {
         var items = Require("items").Table;
@@ -170,7 +174,14 @@ internal sealed partial class QuestEngine
                 // would set the same item aside again.
                 var kept = a.Creature(0)?.Kept;
                 int before = kept?.Count ?? 0;
+                var laid = check == "count_handed_item" ? Laid(a.Table(1)) : [];
                 var result = context.Call(original, Rest(a));
+                if (laid.Count > 0)
+                {
+                    var left = laid.ToList();
+                    foreach (int item in Laid(a.Table(1)).Concat(kept?.Skip(before) ?? [])) left.Remove(item);
+                    _counted.AddRange(left);
+                }
                 if (kept != null && check == "check_turn_in" && !result.CastToBool() && kept.Count > before) kept.RemoveRange(before, kept.Count - before);
                 if (check == "check_turn_in" && result.CastToBool()) _accepted = true;
                 return result;
@@ -221,6 +232,7 @@ internal abstract class LuaThing(QuestEngine engine)
     {
         if (!Exists && this is not (NoThing or NpcThing)) return Blank(Engine, command);
         if (command is "CastSpell" or "SpellFinished" or "MovePC" or "GMMove" or "AddToHateList" or "SetZoneFlag" or "KeyRingAdd" or "SetBindPoint" or "MoveTo" or "Signal") Engine.WouldAct = true;
+        if (command is "Say" or "Sayy" or "Shout" or "Emote" or "Message" or "Faction" || command.StartsWith("Set", StringComparison.Ordinal)) Engine.Answered = true;
         if (Do(command, a) is { } answer) return answer;
         Engine.Complain($"{Kind}:{command} is not built");
         return Blank(Engine, command);

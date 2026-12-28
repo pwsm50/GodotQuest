@@ -1,7 +1,7 @@
 {"zone":"erudnint","source":"TAKP alkabor_2026-11-18","id":23,"name":"Erudin Palace",
 "types":{
 "23001":{"n":"Slansin","m":"erm","k":"QuestNpc","lv":10,"sz":6,"hp":229,"d":[1,22,30],"w":0.5,"r":70,"t":1,"f":1119},
-"23017":{"n":"Sparlus Penfold","m":"erm","k":"QuestNpc","lv":25,"sz":6,"hp":810,"d":[3,52,30],"w":0.5,"r":55,"t":1,"f":208},
+"23017":{"n":"Sparlus Penfold","m":"erm","k":"Merchant","lv":25,"sz":6,"hp":810,"d":[3,52,30],"w":0.5,"r":55,"t":1,"f":208},
 "23019":{"n":"Mairee Silentone","m":"erf","k":"QuestNpc","lv":60,"sz":6,"hp":19000,"d":[142,284,29],"w":0.5,"r":55},
 "23077":{"n":"Akbaq Salid","m":"erm","k":"QuestNpc","lv":35,"sz":6,"hp":1675,"d":[14,74,30],"w":0.5,"r":55,"t":16,"f":277},
 "23078":{"n":"Slansin","m":"egm","k":"QuestNpc","lv":10,"sz":6,"hp":229,"d":[1,22,30],"w":0.5,"r":70,"t":1,"h":1,"f":210}

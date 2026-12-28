@@ -378,7 +378,8 @@ internal sealed partial class QuestEngine
         var life = LifeOf(npc);
         life.Kept.Clear();
         _gifts = _checks = 0;
-        _returned = _accepted = _refused = false;
+        _returned = _accepted = _refused = Answered = WouldAct = false;
+        _counted.Clear();
         Table? trade = null;
         bool heard = Fire(npc, "trade", e =>
         {
@@ -396,6 +397,8 @@ internal sealed partial class QuestEngine
                 if (trade.Get("item" + i).UserData?.Object is ItemThing { Exists: true } left) back.Add(left.Item);
             coins = Coins(trade);
         }
+        // A few scripts take things one at a time and do nothing at all when they get two of a kind.
+        if (_gifts == 0 && !_accepted && !Answered && !WouldAct) back.AddRange(_counted);
         foreach (int item in back) World.Give(item, 1);
         if (coins > 0) World.AddCopper(coins);
         return heard && (_gifts > 0 || _accepted || back.Count + (coins > 0 ? 1 : 0) == 0 && !_refused);
@@ -416,6 +419,10 @@ internal sealed partial class QuestEngine
     private int _gifts, _checks;
     /// <summary>The script gave back what was left, found its set complete, and had something left to give back.</summary>
     private bool _returned, _accepted, _refused;
+    /// <summary>The script said something or made a note during the trade.</summary>
+    internal bool Answered { get; set; }
+    /// <summary>What a script counted and took.</summary>
+    private readonly List<int> _counted = [];
 
     /// <summary>A script rewarded the player.</summary>
     internal void Gave() => _gifts++;

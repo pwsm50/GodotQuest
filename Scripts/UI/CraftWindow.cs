@@ -142,9 +142,9 @@ internal sealed partial class CraftWindow : CanvasLayer
             Line(Workshop.Name(num),$"{own} / {n}",own>=n?Green:"eb9a80");
         }
         Line("ON SUCCESS","",Gold);
-        foreach(var (num,n) in selected.Success) Line(Workshop.Name(num),"×"+n);
+        foreach(var (num,n) in selected.Success) Line(Workshop.Name(num),"×"+Workshop.Pieces(num,n));
         if(selected.Failure.Count>0) Line("RETURNED ON FAILURE","",Gold);
-        foreach(var (num,n) in selected.Failure) Line(Workshop.Name(num),"×"+n);
+        foreach(var (num,n) in selected.Failure) Line(Workshop.Name(num),"×"+Workshop.Pieces(num,n));
         _combine.Disabled=!Workshop.Ready(selected,have);
     }
 

@@ -108,6 +108,9 @@ internal sealed partial class QuestEngine
         return stage.Heard;
     }
 
+    /// <summary>For checks: words for everything that the last answer listened for.</summary>
+    internal List<string> Cues => _patterns.Distinct().Select(Spoken).Where(p => p.Length > 0).ToList();
+
     [GeneratedRegex(@"\[+([^\[\]]{2,90})\]+")]
     private static partial Regex Bracketed();
     [GeneratedRegex(@"%[a-zA-Z]|[\^$*+?()\[\]]|\.(?=[*+-])|(?<=\.)-")]

@@ -581,6 +581,7 @@ public partial class GameplaySession
         private readonly Dictionary<string, float> _leaving = new();
         private readonly Dictionary<SpawnedNpc, List<int>> _loot = new();
         private double _now;
+        private int _open = Expansions.Open;
         /// <summary>Those who live here and were sent off by a script, not killed.</summary>
         private readonly HashSet<SpawnedNpc> _sentAway = [];
 
@@ -618,6 +619,8 @@ public partial class GameplaySession
         internal void Tick(float dt)
         {
             _now += dt;
+            if (Expansions.Open < _open) ClearClosedGround();
+            _open = Expansions.Open;
             foreach (var due in _groundLater.Where(g => g.Due <= _now).ToList()) { _groundLater.Remove(due); due.Act(); }
             foreach (var due in _unseenLater.Where(u => u.Due <= _now).ToList()) { _unseenLater.Remove(due); Bring(due.Def); }
         }
@@ -991,8 +994,15 @@ public partial class GameplaySession
 
         internal void Unlay() { foreach (var thing in _ground) Hide(thing); }
 
+        /// <summary>The host has closed an expansion: what it brought goes, and comes back when it opens again.</summary>
+        private void ClearClosedGround()
+        {
+            foreach (var thing in _ground.Where(g => _regrow.TryGetValue(g, out var from) && !Expansions.Has(from.Opens)).ToList()) Lift(thing);
+        }
+
         private void Lay(GroundSpawn spawn)
         {
+            if (!Expansions.Has(spawn.Opens)) { _groundLater.Add((_now + ContentRuntime.ClosedSeconds, () => Lay(spawn))); return; }
             float x = spawn.X1 + (spawn.X2 - spawn.X1) * GD.Randf(), y = spawn.Y1 + (spawn.Y2 - spawn.Y1) * GD.Randf();
             Add(new GroundThing { Item = spawn.Item, At = new EqPlace(x, y, spawn.Z, 0) }, spawn);
         }

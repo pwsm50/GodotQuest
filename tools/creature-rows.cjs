@@ -13,7 +13,7 @@ module.exports = function creatures(tables) {
         if (!model) missing.add(n.race);
         const folk = FOLK.has(n.race), safe = abilities.has(35) || abilities.has(24) && abilities.has(25) || [11, 60, 66, 67].includes(n.bodytype);
         const row = {
-            n: plain(n.name), m: model ?? 'hum', k: safe ? 'Npc' : city && folk ? 'QuestNpc' : 'Mob', lv: n.level, sz: num(n.size || 6), hp: n.hp,
+            n: plain(n.name), m: model ?? 'hum', k: n.class === 41 && n.merchant_id ? 'Merchant' : safe ? 'Npc' : city && folk ? 'QuestNpc' : 'Mob', lv: n.level, sz: num(n.size || 6), hp: n.hp,
             d: [n.mindmg, n.maxdmg, n.attack_delay], w: num(n.walkspeed ?? .4), r: n.aggroradius || 70,
         };
         if (n.maxlevel > n.level) row.lx = n.maxlevel;

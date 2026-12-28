@@ -447,6 +447,8 @@ public abstract partial class CampCheckApp : Node3D
                     bool passed = true;
                     if (quests == "1") passed = QuestChecks.RunRules();
                     else if (quests.StartsWith("supply")) passed = SupplyChecks.Run(quests);
+                    else if (quests.StartsWith("trades")) passed = QuestTradeChecks.Run(quests);
+                    else if (quests.StartsWith("loops")) passed = QuestTradeChecks.Loops(quests);
                     else if (quests.StartsWith("later:"))
                     {
                         string laterZone = quests.Split(':')[1];

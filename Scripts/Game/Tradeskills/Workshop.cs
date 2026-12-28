@@ -98,6 +98,14 @@ internal sealed class Workshop
     internal static bool Ready(Recipe r,Dictionary<string,int> have) =>
         r.Inputs.All(p=>DroppedItems.FindId(p.Key) is {} id && have.GetValueOrDefault(id)>=p.Value);
 
+    private static int Charges(int number) => ItemDatabase.Get(DroppedItems.FindId(number)??"") is {StackLimit:<=1,Click.Charges:>1 and var charges} ? charges : 0;
+
+    /// <summary>
+    /// How many things a combine makes. For something with charges the source gives those as the number: a "10 Dose" potion is one
+    /// bottle with ten doses, not ten bottles.
+    /// </summary>
+    internal static int Pieces(int number,int count) => count>1 && Charges(number)>0 ? 1 : count;
+
     internal CraftReport Attempt(CharacterState actor,IEnumerable<Station> nearby,string tool,int recipe,Random rng)
     {
         if(!actor.IsAlive) return new(false,"You must be alive to combine items.");
@@ -143,15 +151,23 @@ internal sealed class Workshop
         var result=Book.Combine(recipe,r.Containers.Contains(bench.BagId)?bench.BagId:bench.Type,
             r.Inputs.SelectMany(p=>Enumerable.Repeat(p.Key,p.Value)),artisan,rng,Era);
         if(result==null) return new(false,"Your skill, class, race or level does not meet this recipe’s requirements.");
+        // What came in with spent charges and comes back untouched stays spent.
+        var spent=picks.Where(p=>p.Bag.Slots[p.Slot]!.Used>0).Select(p=>(p.Bag.Slots[p.Slot]!.Id,p.Bag.Slots[p.Slot]!.Used)).ToList();
         foreach(var (bag,i,n) in picks)
             if((bag.Slots[i]!.Count-=n)==0) bag.Slots[i]=null;
         if(result.ConsumeContainer && holder!=null)
             foreach(var bag in bags)
                 if(Array.IndexOf(bag.Slots,holder) is >=0 and var index) bag.Slots[index]=null;
         foreach(var (number,count) in result.Returns)
-            for(int n=0;n<count;n++) pack.Grant(DroppedItems.IdOf(number));
+        {
+            string id=DroppedItems.IdOf(number);
+            int pieces=Pieces(number,count);
+            int at=pieces==count && !r.Name.Contains("recharge",StringComparison.OrdinalIgnoreCase) ? spent.FindIndex(s=>s.Id==id) : -1;
+            int used=pieces<count ? Math.Max(0,Charges(number)-count) : at>=0 ? spent[at].Used : 0;
+            for(int n=0;n<pieces;n++) pack.Grant(id,used);
+        }
         if(result.SkillUp) actor.SetSkill(skill,value+1);
-        string products=string.Join(", ",result.Returns.Select(p=>$"{Name(p.Key)} ×{p.Value}"));
+        string products=string.Join(", ",result.Returns.Select(p=>$"{Name(p.Key)} ×{Pieces(p.Key,p.Value)}"));
         return new(true,(result.Success?"Success":"Failed")+(products==""?"":" · "+products)
             +(result.SkillUp?$" · {skill} increased to {value+1}":""));
     }

@@ -1,5 +1,13 @@
 # EverQuest changelog
 
+## Unreleased — Quests that could not be finished, and copies from recipes
+
+- 292 recipes gave several full items with charges where EverQuest gives one, such as ten ten-dose potions instead of one. They earned up to 3,600 platinum a combine.
+- 287 quest givers and 183 things on the ground of later expansions no longer appear before the host opens their expansion.
+- 27 merchants who had no shop have one. 12 of 3,274 quest trades still want something without a source, 21 before.
+- Handing in several equal scrolls where a quest wants different ones no longer loses them.
+- See [quests](docs/reference/quests.md#copies-and-profit).
+
 ## Unreleased — How often creatures hit
 
 - Creatures hit as often as in EverQuest. Those 10 to 20 levels below you hit about twice as often as before, those far below hardly ever. Your Defense skill, agility and Combat Agility now decide it, so casters are hit more than warriors. See [how often creatures hit](docs/reference/balance.md#how-often-creatures-hit).

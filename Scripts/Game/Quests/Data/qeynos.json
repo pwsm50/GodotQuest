@@ -5,7 +5,7 @@
 "1027":{"n":"Xantomo Salmor","m":"hum","k":"QuestNpc","lv":50,"sz":6,"hp":25000,"d":[74,204,30],"w":0.5,"r":55,"t":15},
 "1028":{"n":"D`mitrious Irska","m":"hum","k":"QuestNpc","lv":61,"sz":6,"hp":2000000,"d":[258,335,18],"w":0.5,"r":55,"t":12,"f":146},
 "1029":{"n":"Lord Mrallon","m":"hum","k":"QuestNpc","lv":60,"sz":6,"hp":32000,"d":[142,284,29],"w":0.5,"r":55,"t":3,"f":29},
-"1030":{"n":"Yakem Oreslinger","m":"hum","k":"QuestNpc","lv":10,"sz":6,"hp":200,"d":[1,22,30],"w":0.5,"r":55,"t":2,"f":144},
+"1030":{"n":"Yakem Oreslinger","m":"hum","k":"Merchant","lv":10,"sz":6,"hp":200,"d":[1,22,30],"w":0.5,"r":55,"t":2,"f":144},
 "1031":{"n":"an investigator","m":"hum","k":"QuestNpc","lv":10,"sz":6,"hp":200,"d":[1,22,30],"w":0.5,"r":55,"t":16,"f":833},
 "1179":{"n":"Raffel Minnmorn","m":"bgm","k":"QuestNpc","lv":10,"sz":6,"hp":229,"d":[1,22,30],"w":0.5,"r":55,"f":874},
 "1182":{"n":"Guard Sylus","m":"qcm","k":"QuestNpc","lv":15,"sz":6,"hp":371,"d":[2,32,30],"w":0.5,"r":55,"t":1,"h":1},

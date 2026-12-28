@@ -112,6 +112,22 @@ public sealed partial class ContentRuntime
         _opened = true;
     }
 
+    /// <summary>How often a place of a closed expansion looks whether it has opened.</summary>
+    internal const float ClosedSeconds = 20f;
+
+    /// <summary>Whether this creature belongs to an expansion that is not open.</summary>
+    private static bool IsClosed(SpawnedNpc npc)
+    {
+        bool closed = false;
+        foreach (var e in npc.Def.Point!.Group.Entries)
+        {
+            if (e.Type != npc.Def.OccupantType) continue;
+            if (Expansions.Has(e.Opens)) return false;
+            closed = true;
+        }
+        return closed;
+    }
+
     private bool _opened;
     private bool IsActive(SpawnPoint point) => point.Condition == 0 || _conditionValues.GetValueOrDefault(point.Condition) >= point.ConditionMin;
 
@@ -124,6 +140,9 @@ public sealed partial class ContentRuntime
             _clockTimer = 1f;
             foreach (int type in _eventLocks.Keys.ToList()) _eventLocks[type] -= 1f;
             ReadClock();
+            // The host has closed the expansion they came with. One in a fight leaves after it.
+            foreach (var npc in _populated)
+                if (npc.IsAlive && !npc.Busy && !npc.Off && npc.Def.Point!.Event == null && IsClosed(npc)) Vanish(npc, waits: false);
         }
         foreach (var group in _limited.Values)
         {
@@ -312,7 +331,8 @@ public sealed partial class ContentRuntime
             type = e.Type;
             if ((roll -= e.Weight) < 0f) break;
         }
-        if (type == 0) { npc.RespawnTimer = NextTimer(point); return; }
+        // A place whose expansion is closed looks again soon, so that its people are there when the host opens it.
+        if (type == 0) { npc.RespawnTimer = point.Group.Entries.Any(e => Expansions.Has(e.Opens)) ? NextTimer(point) : ClosedSeconds; return; }
         Occupy(npc, point.Zone.Types[type]);
         if (_opened && point.Zone.Repop is var (caller, rule) && caller == type)
             foreach (var other in _populated.Where(n => n.Def.Point!.Condition == rule && !n.Busy))
