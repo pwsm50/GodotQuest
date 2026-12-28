@@ -88,6 +88,12 @@ internal static class SurvivalChecks
             return hit.Count == 0 ? most : hit["position"].AsVector3().Y - from.Y;
         }
         string Where() => $"at {player.GlobalPosition}, {(player.IsSwimming ? "swimming" : player.IsGrounded ? "on the ground" : "in the air")}, {c.Hp} of {c.MaxHp} health";
+        float WaterTop()
+        {
+            var at = player.GlobalPosition + Vector3.Up * .2f;
+            while (at.Y < player.GlobalPosition.Y + 80f && world.Water!.Contains(at)) at.Y += .1f;
+            return at.Y;
+        }
         GD.Print($"SURVIVAL {world.ZoneCode}: starts {Where()}, {Roof(start + Vector3.Up * 2f, 30f) + 2f:0} m of room above");
 
         player.Launch(Vector3.Up * MathF.Sqrt(2f * PlayerController.Gravity * 12f));
@@ -129,9 +135,9 @@ internal static class SurvivalChecks
                 Check(!player.IsUnderWater && game.Combat.Breath == 1f, $"and is back at the surface, {surface - player.GlobalPosition.Y:0.0} m above the feet, breath {game.Combat.Breath:P0}, {Where()}");
                 player.SetTestInput(new Vector2(0, 1));
                 await Wait(3);
-                Check(!player.IsSwimming || !player.IsUnderWater, "swimming along the surface needs no air");
+                Check(!player.IsSwimming || !player.IsUnderWater, $"swimming along the surface needs no air, {Where()}, the water there reaches up to {WaterTop():0.0}");
                 player.SetTestInput(Vector2.Zero);
-                player.TeleportTo(bed + Vector3.Up * MathF.Min(surface - bed.Y + 20f, 40f));
+                player.TeleportTo(bed + Vector3.Up * MathF.Min(surface - bed.Y + 20f, Roof(bed + Vector3.Up * .3f, 40f) - 2.5f));
                 int hp = c.Hp;
                 await Wait(3);
                 Check(c.Hp >= hp, $"a fall into it does not hurt ({hp} health before), {Where()}");
