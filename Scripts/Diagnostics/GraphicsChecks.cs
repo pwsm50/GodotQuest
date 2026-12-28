@@ -119,17 +119,21 @@ internal static class GraphicsChecks
         var rid = game.GetViewport().GetViewportRid();
         RenderingServer.ViewportSetMeasureRenderTime(rid, true);
         var taken = mixes.Select(_ => new List<double>()).ToArray();
-        for (int turn = 0; turn < 5; turn++)
+        settings.VSync = false; // An idle graphics card slows its clock, and the times grow.
+        for (int turn = 0; turn < 3; turn++)
             for (int m = 0; m < mixes.Count; m++)
             {
                 mixes[m].Use();
                 settings.TextureLook = TextureLook.Redrawn;
                 settings.Apply();
+                if (game.GetViewport().GetCamera3D() is { } camera) camera.Far = settings.ViewDistanceMeters;
+                // The shadows of fires fade in.
+                await game.ToSignal(game.GetTree().CreateTimer(.9), SceneTreeTimer.SignalName.Timeout);
                 var times = new List<double>();
                 for (int i = 0; i < 40; i++)
                 {
                     await game.ToSignal(game.GetTree(), SceneTree.SignalName.ProcessFrame);
-                    if (i >= 15) times.Add(RenderingServer.ViewportGetMeasuredRenderTimeGpu(rid));
+                    times.Add(RenderingServer.ViewportGetMeasuredRenderTimeGpu(rid));
                 }
                 times.Sort();
                 taken[m].Add(times[2]); // among the fastest, since other programs only ever make a frame slower
