@@ -116,7 +116,7 @@ public partial class ActionBarUI : CanvasLayer
     internal void Restore(HotbarSave[]? saved,string[] legacy)
     {
         CloseMenu();
-        foreach(var b in _bars)b.Frame.QueueFree();
+        foreach(var b in _bars)Folio.Discard(b.Frame);
         _bars.Clear(); _active=null;
         foreach(var data in saved??[])
         {
@@ -373,7 +373,7 @@ public partial class ActionBarUI : CanvasLayer
         for(int i=0;i<SlotsPerPage;i++)
         {
             var button=b.Buttons[i];
-            if(b.Images[i] is {} old){old.Hide();old.QueueFree();b.Images[i]=null;}
+            if(b.Images[i] is {} old){Folio.Discard(old);b.Images[i]=null;}
             b.Counts[i]=null;
             b.Waits[i]=null;
             string id=b.Data.Slots[i];

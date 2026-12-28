@@ -9,6 +9,10 @@
 - Travel spells for the group take your test players along, also on a server.
 - See [class spells](docs/reference/class-spells.md#rules), [items](docs/reference/item-catalog.md#rules) and [test players](docs/reference/test-players.md).
 
+## Unreleased — A rare crash while entering a zone
+
+- The game no longer closes by itself now and then on a loading screen, while the character window and the hotbars are prepared.
+
 ## Unreleased — Creatures that change, and a war that Thurgadin can lose
 
 - Quest scripts now change a creature's race, color and size: Quarm loses his heads, Maareq the Prophet grows into a monster, and the islanders of the Plane of Sky have their right shapes.

@@ -38,7 +38,7 @@ internal sealed class ItemCell(Button button,Label amount,Func<InventoryItem> ba
         _icons=GameIcons.Version;
         _shown=stack?.Id;
         _used=stack?.Used??0;
-        _tile?.QueueFree();
+        if(_tile!=null) Folio.Discard(_tile);
         _tile=null;
         button.Text="";
         button.TooltipText=stack==null ? "Empty slot" : item==null ? stack.Id : "";
