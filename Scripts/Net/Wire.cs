@@ -52,7 +52,7 @@ internal enum Msg : byte
 internal static class Wire
 {
     /// <summary>Raise this whenever a message changes. Game and server have to agree on it.</summary>
-    internal const int Protocol = 36;
+    internal const int Protocol = 37;
     internal const int DefaultPort = 27960;
     internal const uint Magic = 0x43435145;
     /// <summary>The certificate carries this name, whatever the address of the server.</summary>
@@ -200,7 +200,8 @@ internal sealed record PetLook(string Name, string Model, byte Skin, byte Level,
 /// <summary>Where a pet is, several times a second.</summary>
 /// <param name="Slot">Which of its owner's pets it is.</param>
 /// <param name="Swings">Goes up with every blow it strikes at.</param>
-internal readonly record struct PetMove(byte Slot, float X, float Y, float Z, float Yaw, bool Swims, byte Swings)
+/// <param name="Spell">What it is casting, or nothing.</param>
+internal readonly record struct PetMove(byte Slot, float X, float Y, float Z, float Yaw, bool Swims, byte Swings, string Spell = "")
 {
     /// <summary>Who can have more at once does not get them shown.</summary>
     internal const int Most = 32;
@@ -213,7 +214,7 @@ internal readonly record struct PetMove(byte Slot, float X, float Y, float Z, fl
         for (int i = 0; i < count; i++)
         {
             var m = all[i];
-            w.Write(m.Slot); w.Write(m.X); w.Write(m.Y); w.Write(m.Z); w.Write(m.Yaw); w.Write(m.Swims); w.Write(m.Swings);
+            w.Write(m.Slot); w.Write(m.X); w.Write(m.Y); w.Write(m.Z); w.Write(m.Yaw); w.Write(m.Swims); w.Write(m.Swings); w.Write(m.Spell);
         }
     }
 
@@ -223,25 +224,26 @@ internal readonly record struct PetMove(byte Slot, float X, float Y, float Z, fl
         int count = r.ReadByte();
         if (count > Most) throw new InvalidDataException("That is too many pets.");
         var all = new List<PetMove>(count);
-        for (; count > 0; count--) all.Add(new(r.ReadByte(), r.ReadFinite(), r.ReadFinite(), r.ReadFinite(), r.ReadFinite(), r.ReadBoolean(), r.ReadByte()));
+        for (; count > 0; count--) all.Add(new(r.ReadByte(), r.ReadFinite(), r.ReadFinite(), r.ReadFinite(), r.ReadFinite(), r.ReadBoolean(), r.ReadByte(), r.ReadShort()));
         return (time, all);
     }
 }
 
 /// <summary>Where a player is and what they are doing, several times a second.</summary>
 /// <param name="Boat">Counts from 1 in the list of ships, or 0 for someone on land. The place on its deck follows from Aboard.</param>
-internal readonly record struct PlayerMove(uint Time, float X, float Y, float Z, float Yaw, byte State, byte Health, byte Boat = 0, float DeckX = 0, float DeckY = 0, float DeckZ = 0, float DeckYaw = 0)
+/// <param name="Spell">The id of the spell or song they are casting, or nothing.</param>
+internal readonly record struct PlayerMove(uint Time, float X, float Y, float Z, float Yaw, byte State, byte Health, byte Boat = 0, float DeckX = 0, float DeckY = 0, float DeckZ = 0, float DeckYaw = 0, string Spell = "")
 {
     internal void Write(BinaryWriter w)
     {
-        w.Write(Time); w.Write(X); w.Write(Y); w.Write(Z); w.Write(Yaw); w.Write(State); w.Write(Health); w.Write(Boat);
+        w.Write(Time); w.Write(X); w.Write(Y); w.Write(Z); w.Write(Yaw); w.Write(State); w.Write(Health); w.Write(Spell); w.Write(Boat);
         if (Boat == 0) return;
         w.Write(DeckX); w.Write(DeckY); w.Write(DeckZ); w.Write(DeckYaw);
     }
 
     internal static PlayerMove Read(BinaryReader r)
     {
-        var move = new PlayerMove(r.ReadUInt32(), r.ReadFinite(), r.ReadFinite(), r.ReadFinite(), r.ReadFinite(), r.ReadByte(), r.ReadByte(), r.ReadByte());
+        var move = new PlayerMove(r.ReadUInt32(), r.ReadFinite(), r.ReadFinite(), r.ReadFinite(), r.ReadFinite(), r.ReadByte(), r.ReadByte(), Spell: r.ReadShort()) with { Boat = r.ReadByte() };
         return move.Boat == 0 ? move : move with { DeckX = r.ReadFinite(), DeckY = r.ReadFinite(), DeckZ = r.ReadFinite(), DeckYaw = r.ReadFinite() };
     }
 }

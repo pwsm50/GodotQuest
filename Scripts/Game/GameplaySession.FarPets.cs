@@ -80,6 +80,7 @@ public partial class GameplaySession
             AddSpot(pet.Track, new Spot(time, at, move.Yaw, move.Swims));
             if (pet.Swings is { } before && before != move.Swings) Actors.PlayOneShot(pet.Actor.Id, AvatarAnimState.Attack);
             pet.Swings = move.Swings;
+            pet.Actor.Casting = CastFrom(move.Spell);
         }
     }
 

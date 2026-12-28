@@ -54,6 +54,7 @@ Do not "fix" these.
 | Gap | State | Size | From | Depends on |
 | --- | --- | --- | --- | --- |
 | **Weapons for charmed creatures.** They keep what they have. | missing | S | Classic | None |
+| **Spells of others landing, online.** Other players show their casting effects, but not the effect where most of their spells land. A creature that somebody charmed shows no casting effects to others. | partial | S | Classic | None |
 | **Buff limit.** Any number can be active. EverQuest allowed 15. | missing | S | Classic | Paul's taste |
 | **Group travel spells** take real players along, but not test players. | partial | S | Classic | None |
 
