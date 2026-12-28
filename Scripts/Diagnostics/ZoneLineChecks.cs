@@ -174,7 +174,10 @@ internal static class ZoneLineChecks
             await Frames(20);
             Vector3 eye = boat.Dock + Vector3.Up * 2f, middle = boat.Place * Ferries.Hull.GetCenter();
             Check(game.Ferries!.Hit(eye, eye.DirectionTo(middle), 200f) == boat, "its hull can be clicked from there");
-            Check(game.Board(boat) && asked?.Zone == boat.Def.To.To, $"it sails to {boat.Def.To.To}");
+            Vector3 pier = player.GlobalPosition;
+            bool sailed = game.Board(boat);
+            // Both ends can be in this zone.
+            Check(sailed && (boat.Def.To.To == zone ? asked == null && player.GlobalPosition.DistanceTo(pier) > 30f : asked?.Zone == boat.Def.To.To), $"it sails to {boat.Def.To.To}");
             asked = null;
             player.TeleportTo(boat.Dock + Vector3.Right * 60f);
             Check(!game.Board(boat) && asked == null, "but not from afar");
