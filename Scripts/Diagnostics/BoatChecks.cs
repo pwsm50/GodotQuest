@@ -151,13 +151,17 @@ internal static class BoatChecks
                 float side = -MathF.Sign((ship.Place.AffineInverse() * pier).Z);
                 bool walked = await Walk(() => ships.Carrier == ship, side);
                 GD.Print($"BOATS note {name}: {(walked ? "can" : "CANNOT")} be boarded on foot from the pier ({(ship.Place.AffineInverse() * player.GlobalPosition) / world.Meta.UnitScale * 10f:0})");
-                game.Board(ship);
-                await Steps(tree, 20);
-                // Round the mast, along the side.
                 float rim = bridged && plank![0].Solid is { Shape: BoxShape3D { Size: var size } } first ? MathF.Abs((first.Transform * new Vector3(0, 0, -size.Z / 2)).Z) - .3f : 0f;
-                for (int i = 0; i < 200 && MathF.Abs((ship.Place.AffineInverse() * player.GlobalPosition).Z) < rim; i++) { Run(world, ship.Place.Basis.Z * -side); await Steps(tree, 1); }
-                walked = await Walk(() => player.IsSwimming || ships.Carrier == null && player.IsGrounded, -side);
-                GD.Print($"BOATS note {name}: {(walked && !player.IsSwimming ? "can" : "CANNOT")} be left on foot ({(ship.Place.AffineInverse() * player.GlobalPosition) / world.Meta.UnitScale * 10f:0})");
+                // Up to the foot of the plank, or closer to the rail where the cabin leaves less room.
+                foreach (float aside in new[] { rim, rim + 1.2f })
+                {
+                    game.Board(ship);
+                    await Steps(tree, 20);
+                    for (int i = 0; i < 200 && MathF.Abs((ship.Place.AffineInverse() * player.GlobalPosition).Z) < aside; i++) { Run(world, ship.Place.Basis.Z * -side); await Steps(tree, 1); }
+                    walked = await Walk(() => player.IsSwimming || ships.Carrier == null && player.IsGrounded, -side) && !player.IsSwimming;
+                    if (walked || !bridged) break;
+                }
+                GD.Print($"BOATS note {name}: {(walked ? "can" : "CANNOT")} be left on foot ({(ship.Place.AffineInverse() * player.GlobalPosition) / world.Meta.UnitScale * 10f:0})");
                 // Without a plank there has to be a way as well.
                 player.TeleportTo(pier);
                 await Steps(tree, 10);
