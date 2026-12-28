@@ -46,7 +46,7 @@ internal sealed partial class GameServer : Node
         internal bool Discord;
         /// <summary>Whom they may attack, what they were told of the rule, and how their game says they are.</summary>
         internal ushort[] Rivals = [];
-        internal (PlayerKilling Rule, TeamRule Teams, bool Items, bool Red)? KillingTold;
+        internal (PlayerKilling Rule, TeamRule Teams, bool Items, bool Red, string Wars)? KillingTold;
         internal byte[]? Condition;
         /// <summary>Their game is gone, and only a body is left. Null for everybody else.</summary>
         internal Fugitive? Body;
@@ -139,6 +139,7 @@ internal sealed partial class GameServer : Node
             SweepGuilds();
             SweepDuels();
             SweepBodies();
+            SweepWars();
             SweepRivals();
             Sweep(now);
             if (now >= _nextName) UpdateName();
@@ -253,6 +254,7 @@ internal sealed partial class GameServer : Node
                 NoteMember(guest);
                 foreach (var other in Near(guest)) Show(other, guest);
                 if (_people.TryGetValue(guest.Id, out var person)) person.SetLevel(Math.Clamp((int)look.Level, 1, ClassicLeveling.LastLevel));
+                if (_zones.TryGetValue(guest.Zone, out var around)) around.Grown(guest.Id, look.Level);
                 TellParties();
                 break;
             case Msg.Chat: Talk(guest, r.ReadByte(), r.ReadShort(), r.ReadShort(Wire.MaxChat), Tongue.Read(r)); break;
@@ -266,7 +268,7 @@ internal sealed partial class GameServer : Node
                     foreach (var g in all.Take(255)) { g.Look!.Listed.Write(w); w.Write(g.Look.Hides ? "" : g.Zone); }
                 });
                 break;
-            case >= Msg.Hit and <= Msg.TakeDropped or >= Msg.ShopOpen and <= Msg.ShopGive or Msg.PetGift or Msg.Row:
+            case >= Msg.Hit and <= Msg.TakeDropped or >= Msg.ShopOpen and <= Msg.ShopGive or Msg.PetGift or Msg.Push or Msg.Row:
                 if (guest.Look != null && _zones.TryGetValue(guest.Zone, out var zone)) zone.Handle(guest.Id, kind, r);
                 break;
             case Msg.RainEnds:

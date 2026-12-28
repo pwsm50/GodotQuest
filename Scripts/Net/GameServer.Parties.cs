@@ -6,7 +6,7 @@ namespace CampCheck.Net;
 internal enum PartyAct : byte { CreateGroup, Invite, Kick, Leave, Promote, CreateRaid, RaidInvite, RaidKick, Move, Loot, Dice, Disband }
 
 /// <summary>Help from one player to another. The game of whoever gets it works it out.</summary>
-internal enum AidKind : byte { Heal, Effect, Spell, PetSpell, PortOpened, PortClosed, PortTaken, Sacrificed }
+internal enum AidKind : byte { Heal, Effect, Spell, PetSpell, PortOpened, PortClosed, PortTaken, Sacrificed, Shield, Unshield, ShieldRefused, ShieldBlow }
 
 // Groups and raids of real people, over all zones. The rules are those of PartyRoster, which the games use for test players too.
 internal sealed partial class GameServer
@@ -158,7 +158,7 @@ internal sealed partial class GameServer
             : !raid && theirs != null ? $"{target.Name} is already in a group."
             : !raid && own != null && own.Leader != me ? "Only your group leader can invite."
             : !raid && own?.Members.Count >= 6 ? "Your group is full."
-            : raid && parties.Raiders.Count() >= 24 ? "The raid is full."
+            : raid && parties.Raiders.Count() >= PartyRoster.MostRaiders ? "The raid is full."
             : _offers.TryGetValue(IdOf(target), out var pending) && pending.Until > Now && pending.From != guest.Id ? $"{target.Name} is thinking about another invitation." : null;
         if (problem != null) { Tell([guest], problem); return; }
         // Whoever is in the group already need not be asked.
@@ -183,7 +183,7 @@ internal sealed partial class GameServer
     private void Offer(Guest to, ushort from, bool raid)
     {
         if (!_people.TryGetValue(from, out var leader)) return;
-        string detail = raid ? $"{Math.Max(1, RosterOf(leader).Raiders.Count())} of 24 raid spots taken" : $"{PartyOf(leader)?.Members.Count ?? 1} of 6 group spots taken";
+        string detail = raid ? $"{Math.Max(1, RosterOf(leader).Raiders.Count())} of {PartyRoster.MostRaiders} raid spots taken" : $"{PartyOf(leader)?.Members.Count ?? 1} of 6 group spots taken";
         Send(to, Msg.PartyOffer, w => { w.Write(leader.Name); w.Write(raid); w.Write(detail); });
     }
 

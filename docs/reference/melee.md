@@ -33,6 +33,13 @@ A riposte strikes back at once. It needs a weapon or bare hands, and does not wo
 - Rogues with thrown weapons: 25%, most of them deadly strikes from behind.
 - A critical hit does 1.7 times the damage + 8, a crippling blow 2.9 times + 10.
 
+## Shielding a friend
+
+Warriors from level 30 can stand in for the player they have targeted with `/shield` (`CombatEngine.Shielding.cs`, rules from the TAKP server).
+
+- The friend has to be within 15 EverQuest units to begin. The shield ends when they are more than 16 apart, when one of them dies, or after 12 seconds, longer with Living Shield. It is ready again after 3 minutes.
+- Half of every melee blow on the friend goes to the warrior, at one and a half times its strength. The armor of a worn shield takes off up to 50% of that.
+
 ## Bows and throwing
 
 `CombatEngine.Ranged.cs`, picture in `Missiles.cs`. "Ranged Attack" is in everyone's ability book and goes on a hotbar.

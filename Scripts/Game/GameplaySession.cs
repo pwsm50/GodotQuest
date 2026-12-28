@@ -345,6 +345,7 @@ public partial class GameplaySession : Node
         if (_startFallback)
             GD.PushWarning("EverQuest: " + notice);
         ShowMessage($"Welcome to {_world.Meta.ZoneName}, {Character.Name}. Press {KeyBindings.Name(GameAction.Talk)} at your guild master, {KeyBindings.Name(GameAction.NextTarget)} to target, {KeyBindings.Name(GameAction.Attack)} to attack.");
+        if (_isNew) ShowMessage($"New here? {KeyBindings.Name(GameAction.Help)} or /help explains the first steps, the keys and the commands.");
         if (_isNew && Character.LearnsByDoing && Training.StartingScrolls(Character.Class).Count > 0)
             ShowMessage($"Your first scrolls are in your bags ({KeyBindings.Name(GameAction.CharacterSheet)}). Right-click them to scribe the spells.");
     }
@@ -389,10 +390,17 @@ public partial class GameplaySession : Node
     /// <summary>Whether a spell gets from a spot to a creature or a foe. It is enough that some part of the body shows.</summary>
     internal bool HasClearPath(Vector3 from, CombatMob mob)
     {
-        if (!IsInsideTree() || _world == null) return true;
         var npc = Content.FindNpc(mob.DefId);
-        Vector3 at = npc != null ? new(npc.WorldX, npc.WorldY, npc.WorldZ) : new(mob.X, mob.Y, mob.Z), eyes = from + Vector3.Up * 1.5f;
-        float height = npc != null ? MathF.Max(.5f, EqModelSizes.Height(npc.Def.ModelCode, npc.Def.HeightFeet)) : 1.8f;
+        return npc != null ? HasClearPath(from, new(npc.WorldX, npc.WorldY, npc.WorldZ), MathF.Max(.5f, EqModelSizes.Height(npc.Def.ModelCode, npc.Def.HeightFeet)))
+            : HasClearPath(from, new(mob.X, mob.Y, mob.Z), PersonMeters);
+    }
+
+    private const float PersonMeters = 1.8f;
+
+    private bool HasClearPath(Vector3 from, Vector3 at, float height)
+    {
+        if (!IsInsideTree() || _world == null) return true;
+        Vector3 eyes = from + Vector3.Up * 1.5f;
         if (eyes.DistanceSquaredTo(at) < 1f) return true;
         var space = _world.WorldRoot.GetWorld3D().DirectSpaceState;
         foreach (float part in (ReadOnlySpan<float>)[.6f, .95f, .2f])
@@ -672,6 +680,7 @@ public partial class GameplaySession : Node
             UpdateTargetFrame();
             return;
         }
+        RememberTarget();
         Target = npc;
         TargetingSelf = self;
         CombatEngine? master = MasterOf(npc);
@@ -804,6 +813,7 @@ public partial class GameplaySession : Node
             case GameAction.Advancement: Alternate.Toggle(); return true;
             case GameAction.Guild: GuildPanel.Toggle(); return true;
             case GameAction.Friends: FriendPanel.Toggle(); return true;
+            case GameAction.Help: HelpPanel.Toggle(); return true;
             case GameAction.PetInventory: PetItems.Toggle(); return true;
         }
         if (!CanUseWorldInput()) return false;
@@ -816,6 +826,10 @@ public partial class GameplaySession : Node
             case GameAction.Crafting: _craft.Toggle(); return true;
             case GameAction.TargetSelf: SelectTarget(null, self: true); return true;
             case GameAction.NextTarget: return CycleTarget();
+            case >= GameAction.TargetGroup1 and <= GameAction.TargetGroup5: return TargetGroup(action - GameAction.TargetGroup1);
+            case GameAction.NearestPlayer: return TargetNearestPlayer();
+            case GameAction.NearestVillager: return TargetNearestVillager();
+            case GameAction.LastTarget: return TargetLast();
             case GameAction.Talk: TryTalkToTarget(); return true;
             case GameAction.Attack: ToggleAutoAttack(); return true;
             case GameAction.UseDoor: UseNearestDoor(); return true;
@@ -1090,6 +1104,7 @@ public partial class GameplaySession : Node
                 (Alternate.Visible,Alternate.Layer,Alternate.Close),
                 (GuildPanel.Visible,GuildPanel.Layer,GuildPanel.Close),
                 (FriendPanel.Visible,FriendPanel.Layer,FriendPanel.Close),
+                (HelpPanel.Visible,HelpPanel.Layer,HelpPanel.Hide),
                 (PetItems.Visible,PetItems.Layer,PetItems.Hide),
                 (InspectPanel.Visible,InspectPanel.Layer,InspectPanel.Hide),
                 (Reading.Visible,Reading.Layer,Reading.Hide),
@@ -1479,6 +1494,8 @@ public partial class GameplaySession : Node
         _world.Sun.ShadowEnabled = Settings.Shadows;
         Camera3D cam = _world.CameraRig.Camera;
         cam.Far = Settings.ViewDistanceMeters;
+        _world.Sky.Brightness = Settings.BrightnessPercent;
+        if (Chat != null) Chat.TextSize = Settings.ChatTextSize;
         _world.Hud.SetShowFps(Settings.ShowFps);
         _world.Hud.SetUiScale(Settings.UiScalePercent);
         if (_world.Player != null) (_world.Player.AnimationSpeedMultiplier, _world.Player.TurnRadius) = (Settings.AnimationSpeedScale, Settings.TurnRadius);

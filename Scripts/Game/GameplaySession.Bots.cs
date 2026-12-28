@@ -12,11 +12,13 @@ public partial class GameplaySession
 {
     private const float BotRadius=60f;
     /// <summary>How many a player can have.</summary>
-    internal const int MostBots=23;
+    internal const int MostBots=PartyRoster.MostRaiders-1;
     /// <summary>More than one player can have, because a server gives every name only once.</summary>
     internal static readonly string[] BotNames=["Kessa","Orlen","Tavin","Miriel","Jorin","Lysa","Doran","Vella","Arden","Bren","Cerys","Delia","Enid","Finn","Greta","Hale","Iris","Juno","Kira","Lorn","Mara","Nolan","Oren",
         "Alden","Bertram","Caspian","Dagan","Edric","Falk","Gavin","Hector","Ivar","Jasper","Kellan","Leoric","Magnus","Nestor","Osric","Perrin","Quill","Rowan","Soren","Torvin","Ulric","Varek","Wendel","Yorick","Zane","Aldric","Brom","Corwin","Darian","Emeric",
-        "Aria","Brienne","Celia","Dara","Elowen","Fiona","Gwen","Hilda","Isolde","Jessa","Katrin","Liora","Moira","Nessa","Odette","Petra","Quinna","Rhea","Selene","Tamsin","Una","Vera","Willa","Ysolde","Zelda","Adela","Bridget","Corinna","Dahlia","Esme"];
+        "Aria","Brienne","Celia","Dara","Elowen","Fiona","Gwen","Hilda","Isolde","Jessa","Katrin","Liora","Moira","Nessa","Odette","Petra","Quinna","Rhea","Selene","Tamsin","Una","Vera","Willa","Ysolde","Zelda","Adela","Bridget","Corinna","Dahlia","Esme",
+        "Alaric","Boden","Cedric","Dorian","Eamon","Fergus","Gareth","Hadrian","Isen","Joran","Kelvin","Lucan","Merrick","Norvin","Olin","Padric","Quentin","Roland","Sterling","Tobias","Uther","Viktor","Warrick","Xander","Yannick","Zoltan","Ansel","Baldric","Conrad","Duncan",
+        "Alina","Briony","Calla","Delphine","Edda","Freya","Gilda","Honora","Ingrid","Jolene","Kerra","Lenora","Maeve","Noreen","Orla","Phaedra","Rowena","Sabine","Thea","Ursa","Valda","Wilma","Yvaine","Zinnia","Ardith","Beryl","Clio","Dorit","Elspeth","Fenna"];
     private static readonly string[] Banter=[
         "Anyone looking for a healer?", "Mind if I hunt here?", "How's the hunting today?",
         "I think I took a wrong turn.", "Anyone need a hand?", "I'll keep an eye out for trouble.",
@@ -25,7 +27,8 @@ public partial class GameplaySession
     ];
 
     private static readonly HashSet<string> Women=["Kessa","Miriel","Lysa","Vella","Cerys","Delia","Enid","Greta","Iris","Juno","Kira","Mara",
-        "Aria","Brienne","Celia","Dara","Elowen","Fiona","Gwen","Hilda","Isolde","Jessa","Katrin","Liora","Moira","Nessa","Odette","Petra","Quinna","Rhea","Selene","Tamsin","Una","Vera","Willa","Ysolde","Zelda","Adela","Bridget","Corinna","Dahlia","Esme"];
+        "Aria","Brienne","Celia","Dara","Elowen","Fiona","Gwen","Hilda","Isolde","Jessa","Katrin","Liora","Moira","Nessa","Odette","Petra","Quinna","Rhea","Selene","Tamsin","Una","Vera","Willa","Ysolde","Zelda","Adela","Bridget","Corinna","Dahlia","Esme",
+        "Alina","Briony","Calla","Delphine","Edda","Freya","Gilda","Honora","Ingrid","Jolene","Kerra","Lenora","Maeve","Noreen","Orla","Phaedra","Rowena","Sabine","Thea","Ursa","Valda","Wilma","Yvaine","Zinnia","Ardith","Beryl","Clio","Dorit","Elspeth","Fenna"];
     private const float ReviveSeconds=10f;
     private static string SummonHelp=>$"basic, medium or best · level 1 to {CharacterState.MaxLevel} · class names";
 
@@ -47,6 +50,9 @@ public partial class GameplaySession
         public float Think,Talk,Roam,Revive;
         public int LastLine=-1;
         public bool SingsForBattle;
+        /// <summary>Their usual weapons, while they hold others against a creature that feels nothing else, and that creature.</summary>
+        public (string? Main,string? Off)? Laid;
+        public string ArmedFor="";
         public ClassId Class=>State.Class;
         public bool Up=>State.IsAlive;
         // What the server knows of them.
@@ -105,10 +111,10 @@ public partial class GameplaySession
         }
         if(ReadOrder(arg,counted:true) is not {} order || order.Count>MostBots-_bots.Count)
         {
-            Info($"Use /bot [count] [{SummonHelp}], /bot list, /bot hold, /bot hunt or /bot clear. Up to 23 local test players.");
+            Info($"Use /bot [count] [{SummonHelp}], /bot list, /bot hold, /bot hunt or /bot clear. Up to {MostBots} local test players.");
             return;
         }
-        var classes=order.Classes.Concat(Shuffled(OpenClasses())).Concat(Shuffled(OpenClasses())).Take(order.Count).ToArray();
+        var classes=order.Classes.Concat(Enumerable.Range(0,order.Count).SelectMany(_=>Shuffled(OpenClasses()))).Take(order.Count).ToArray();
         SummonBots(order,classes,()=>Info("Test players hunt within 60 m. Their kills affect the zone. Use /bot clear to dismiss them."));
     }
 
@@ -230,6 +236,7 @@ public partial class GameplaySession
             if(Notable(bot,null)) Nearby(actor,ChatKind.Combat,$"{actor.Name} {(ability.IsSong?"sings":ability.IsSpell?"casts":"uses")} {ability.Name}."); };
         engine.WorldTouched+=touch=>TouchWorld(bot,touch);
         engine.RaidShout+=ShowRaidShout;
+        engine.MobPushed+=PushBack;
         engine.PlayerSummoned+=mob=>Place(actor,new Vector3(mob.X,mob.Y,mob.Z));
         engine.PlayerThrown+=(mob,outward,_)=>{
             var at=At(actor);

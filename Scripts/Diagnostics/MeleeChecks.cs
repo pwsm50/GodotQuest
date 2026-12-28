@@ -131,6 +131,8 @@ internal static class MeleeChecks
             Learning();
             Avoiding();
             Strikes();
+            BesideSpells();
+            LateBlows();
             Backstabs();
             Great();
             Shooting();
@@ -225,6 +227,81 @@ internal static class MeleeChecks
         bool afraid = false;
         for (int i = 0; i < 60 && !afraid; i++) { fearsome.Use("monk_intimidation"); for (int t = 0; t < 70 && !afraid; t++) { fearsome.Engine.Tick(.1f); afraid = fearsome.Mob.Effects.Any(e => e.IsFear); } }
         Check(afraid, "Intimidation frightens in the end");
+    }
+
+    private static CombatMob Second(Ring r)
+    {
+        var other = new CombatMob { Id = 2, DefId = "n", Name = "Bystander", Level = 1, Hp = 1000000, MaxHp = 1000000, AttackDelaySeconds = 9999f, Z = 1f, Yaw = MathF.PI, Profile = new MobProfile { Class = ClassId.Wizard } };
+        r.Engine.AddMob(other);
+        return other;
+    }
+
+    /// <summary>A strike in the middle of a cast hits its own target, and the spell keeps the one it was begun on.</summary>
+    private static void BesideSpells()
+    {
+        var knight = Fight(RaceId.Human, ClassId.Paladin, 50, 1, off: Shield(ClassId.Paladin));
+        knight.Player.SetAllAbilities(true);
+        CombatMob first = knight.Mob, second = Second(knight);
+        AbilityDef Longest(Func<AbilityDef, bool> fits) => AbilityDatabase.All.Where(a => a is { ClassName: "PALADIN", Level: <= 50, Kind: AbilityKind.Spell } && fits(a)).MaxBy(a => a.CastTimeSeconds)!;
+        AbilityDef stun = Longest(a => a.TargetType == AbilityTarget.SingleEnemy && a.HasFlag("stun") || a.Spell?.Has(21) == true && a.TargetType == AbilityTarget.SingleEnemy);
+        AbilityDef mending = Longest(a => a.TargetType == AbilityTarget.SingleAlly && a.Spell?.Effects.Any(e => e.Kind == 0 && e.Base > 0) == true);
+        bool Begin(Func<bool> cast)
+        {
+            for (int i = 0; i < 30; i++)
+            {
+                knight.Player.RestoreMana(99999);
+                knight.Refill();
+                if (cast() && knight.Engine.ActiveCast != null) return true;
+                for (int t = 0; t < 40; t++) knight.Engine.Tick(1f);
+            }
+            return false;
+        }
+        bool began = Begin(() => knight.Engine.TryUseAbility(stun.Id, first));
+        knight.Engine.SetTarget(second);
+        bool bashed = knight.Engine.TryUseAbility("paladin_bash");
+        Check(began && bashed && second.Aggroed && !first.Aggroed && knight.Engine.ActiveCast != null, $"a bash while {stun.Name} is cast goes to the target of the bash ({string.Join(" ", knight.Said.TakeLast(3))})");
+        knight.Engine.Tick(stun.CastTimeSeconds + .2f);
+        Check(first.Aggroed, $"and {stun.Name} to the one it was begun on");
+
+        var friend = new CombatEngine(MobClassChecks.Player(ClassId.Wizard, 50), knight.Engine);
+        friend.SetPlayerPosition(1f, 0f, 0f);
+        for (int i = 0; i < 40; i++) knight.Engine.Tick(1f);
+        knight.Engine.AllyTarget = friend;
+        began = Begin(() => knight.Engine.TryUseAbility(mending.Id));
+        friend.Player.TakeDamage(friend.Player.Hp / 2);
+        knight.Player.TakeDamage(knight.Player.Hp / 2);
+        int theirs = friend.Player.Hp;
+        bashed = knight.Engine.TryUseAbility("paladin_bash");
+        knight.Engine.Tick(mending.CastTimeSeconds + .2f);
+        Check(began && bashed && friend.Player.Hp > theirs, $"a bash while {mending.Name} is cast on a friend leaves it with the friend ({friend.Player.Hp - theirs} healed)");
+    }
+
+    /// <summary>A blow on its way is gone when the attack ends, for either hand.</summary>
+    private static void LateBlows()
+    {
+        string sword = Sword(ClassId.Warrior);
+        var fighter = Fight(RaceId.Human, ClassId.Warrior, 50, 50, weapon: sword, off: sword);
+        CombatMob first = fighter.Mob, second = Second(fighter);
+        int late = 0, swings = 0;
+        bool watching = false;
+        fighter.Engine.PlayerSwung += _ => swings++;
+        fighter.Engine.PlayerStruck += (mob, _, _) => { if (watching && mob == first) late++; };
+        for (int i = 0; i < 60; i++)
+        {
+            watching = false;
+            fighter.Engine.SetTarget(first);
+            fighter.Engine.StartAutoAttack();
+            for (int before = swings, n = 0; swings == before && n < 200; n++) fighter.Engine.Tick(.1f);
+            fighter.Engine.StopAutoAttack();
+            first.Z = 500f;
+            watching = true;
+            fighter.Engine.SetTarget(second);
+            fighter.Engine.StartAutoAttack();
+            fighter.Engine.Tick(1f);
+            fighter.Engine.StopAutoAttack();
+            first.Z = 2f;
+        }
+        Check(swings > 60 && late == 0, $"no blow lands on a creature after the attack on it ended ({late} did)");
     }
 
     private static void Backstabs()

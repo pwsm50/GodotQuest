@@ -1,3 +1,4 @@
+using CampCheck.Game.Characters;
 using CampCheck.Game.Items;
 
 namespace CampCheck.Game.Combat;
@@ -5,7 +6,7 @@ namespace CampCheck.Game.Combat;
 // Spells that use up things from the caster's bags. docs/reference/item-rules.md
 public sealed partial class CombatEngine
 {
-    private const int FewerReagents = 131;
+    private const int FewerReagents = 131, SummonsPet = 33;
     // Essence Emerald, Fuligan Soulstone of Innoruuk and Cloudy Stone of Veeshan. No focus spares them.
     private static readonly int[] AlwaysUsed = [9963, 10092, 10094];
 
@@ -28,6 +29,8 @@ public sealed partial class CombatEngine
     private void UseReagents(AbilityDef ability)
     {
         if (!NeedsReagents || _player.AllAbilities) return;
+        // Elemental Pact: the pieces must be there, but they stay.
+        if (ability.Spell is { PetType: not "" } spell && spell.Has(SummonsPet) && _player.Class == ClassId.Magician && _player.Alternate.Rank(Aa.ElementalPact) > 0) return;
         var needs = SpellReagents.Of(ability).Where(n => n.IsUsedUp).ToList();
         if (needs.Count == 0) return;
         int spare = Focus(FewerReagents, ability);

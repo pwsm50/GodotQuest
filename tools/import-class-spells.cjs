@@ -55,13 +55,14 @@ const npcs = new Map(db.npc_types.map(npc => [npc.id, npc]));
 const isBlank = ([kind, base]) => kind === blank || kind === charisma && !base;
 
 const spells = {}, summoned = {}, left = [];
-const listed = readClient(client), weaponSpell = 85;
+const listed = readClient(client), weaponSpell = 85, onOwn = [6, 14];
 // The disc is a month older than the last classic spell file, so a few classic spells are not on it.
 const kunarkOnly = new Set([243]); // Illusion: Iksar
 const onDisc = new Set(listed.flatMap(spell => Object.keys(spell.classes).map(name => spell.id + ' ' + name)));
 const castable = listed.filter(spell => Object.keys(spell.classes).length && !notSpells(spell.name));
-// What a blessed weapon casts belongs to no class.
-const procs = new Set(castable.flatMap(spell => spell.effects.filter(effect => effect[0] === weaponSpell).map(effect => effect[1])));
+// What a blessed weapon casts belongs to no class. For a shadow knight it is the spell with the next number.
+const blessing = spell => spell.effects.filter(effect => effect[0] === weaponSpell).flatMap(effect => spell.classes.SHADOWKNIGHT || !onOwn.includes(spell.target) ? [effect[1], effect[1] + 1] : [effect[1]]);
+const procs = new Set(castable.flatMap(blessing));
 for (const spell of [...castable, ...listed.filter(spell => procs.has(spell.id)).map(spell => ({...spell, classes: {}}))]) {
     const filled = spell.effects.filter(effect => !isBlank(effect)), kinds = filled.map(effect => effect[0]);
     if (kinds.some(kind => elsewhere.includes(kind))) continue;
@@ -116,8 +117,8 @@ for (const now of db.spells_new) {
     spells[now.id] = {...made, classes: learned, eras};
 }
 for (const spell of Object.values(spells))
-    for (const [kind, id] of spell.effects)
-        if (kind === weaponSpell && !spells[id] && later.has(id) && typeof laterSpell(later.get(id)) === 'object') spells[id] = {...laterSpell(later.get(id)), classes: {}};
+    for (const id of blessing(spell))
+        if (!spells[id] && later.has(id) && typeof laterSpell(later.get(id)) === 'object') spells[id] = {...laterSpell(later.get(id)), classes: {}};
 
 /** A spell in the numbers of the dump, or the name of one that does nothing here. */
 function laterSpell(now) {

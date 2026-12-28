@@ -22,6 +22,7 @@ A boss is known only by its type id (`NpcDef.NpcTypeId`), because later versions
 - **Thrown.** Avatar Power throws the player about 40 m back. Gravity Flux throws them about 30 m up. Both speeds are estimates. A pet that holds the boss's attention takes the spell instead.
 - **Fear.** A frightened player runs, mostly away from the nearest enemy. This holds for every creature's fear.
 - **Summoning.** A creature summons the player only after losing more than 10% of its health to them. This holds for every creature that summons.
+- **Nagafen and Vox pick their fights.** Once Kunark is open they send everyone above level 52 away, Nagafen to Lavastorm and Vox to Everfrost: whoever comes into the lair, and once a second everyone they are angry at, wherever that person stands. So it was from the patch of 22 June 2000 on. Their quest scripts do it, which wait for Velious in the original and for Kunark here. The scripts also bring both dragons back at once when they are pulled some 40 m from their beds. On a server each player is looked at alone. Test players are not sent away.
 - **Never:** rampage and flurry, which came later.
 
 ## Conversations
@@ -43,4 +44,4 @@ The other Plane of Sky bosses follow [the chain of deaths](zone-populations.md#s
 
 ## Checks
 
-`CAMP_CHECK_RAID_ONLY=1` with `--self-test` checks every rule without assets. In place of the 1, a zone with researched spawns brings each of its bosses twice, through its chain of deaths where it has one, and compares level, health, hits, spells, temper and timer. In the Plane of Fear it also checks that Cazic Thule's return refills the plane and that he calls all of it, and in the Plane of Sky both conversations, every key trade and every platform. `gfaydark` checks throwing and fear.
+`CAMP_CHECK_RAID_ONLY=1` with `--self-test` checks every rule without assets. In place of the 1, a zone with researched spawns brings each of its bosses twice, through its chain of deaths where it has one, and compares level, health, hits, spells, temper and timer. In the Plane of Fear it also checks that Cazic Thule's return refills the plane and that he calls all of it, and in the Plane of Sky both conversations, every key trade and every platform. `CAMP_CHECK_QUESTS_ONLY=1` checks whom Nagafen and Vox send away, and `CAMP_CHECK_ONLINE_ONLY=banish` checks it on a server. `gfaydark` checks throwing and fear.

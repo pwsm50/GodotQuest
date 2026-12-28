@@ -187,7 +187,7 @@ internal static class WorldSpellChecks
         {
             if (kind == Msg.Aid) { r.ReadUInt16(); r.ReadUInt16(); aid.Add(((AidKind)r.ReadByte(), r.ReadString())); }
         };
-        void Land(string id) => friend.Tell(Msg.Aid, w => { w.Write(me); w.Write((byte)AidKind.Spell); w.Write(id); w.Write(1f); w.Write(false); w.Write(0); w.Write(0); });
+        void Land(string id) => friend.Tell(Msg.Aid, w => { w.Write(me); w.Write((byte)AidKind.Spell); w.Write(id); w.Write(1f); w.Write(false); w.Write(0); w.Write(0); w.Write(0); });
         var player = world.Player!;
         int before = Expansions.Open;
         Expansions.Set(Expansions.PlanesOfPower);

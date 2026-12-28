@@ -12,6 +12,8 @@ Everyone sees the [pets](pets.md) of all players walk and fight.
 
 - A creature attacks whoever it hates most, and everyone sees whom it hits.
 - Everyone who hurt it shares the experience. The loot goes to whoever did the most damage. If they leave it lying for 3 minutes while somebody else is in the zone, it becomes free for all: everyone finds it in the loot window (`/loot` or a right-click on the corpse), and the first to take something gets the whole corpse. The 3 minutes are an estimate.
+- A creature's area spell reaches everyone who stands there. The game of the player it fights tells the others where the spell went off (`AreaCast`), and each game decides for its own player, test players and pets whether they are hit and whether they resist.
+- A push (`Msg.Push`) is decided in the game of whoever strikes, and carried out by whoever moves the creature. With `/shield` the friend's game works out each blow and sends the warrior their half (`AidKind.ShieldBlow`).
 - Whether a creature attacks on sight depends on each player's own level and faction.
 - Quests run on the server. Whoever talks or trades gets the answer window, the reward and the faction changes, and others nearby hear the talk. Creatures that a quest calls are there for everyone.
 - Something lying on the ground is there once. The first to reach for it gets it. This also goes for what players [drop](ground-items.md).
@@ -20,7 +22,7 @@ Everyone sees the [pets](pets.md) of all players walk and fight.
 ## Groups, raids and help
 
 - Click a player and use the menu of the target frame, or type `/invite name`. They get the Join/Deny window and have a minute to answer. A name works in every zone.
-- `/kick`, `/leave`, `/groupleader`, `/raidinvite`, `/raidkick`, `/raidloot` and `/raiddisband` work as with test players. A raid takes a whole group when its leader accepts. A server can have several raids at once, each of up to 24. Nobody is in two.
+- `/kick`, `/leave`, `/groupleader`, `/raidinvite`, `/raidkick`, `/raidloot` and `/raiddisband` work as with test players. A raid takes a whole group when its leader accepts. A server can have several raids at once, each of up to 72. Nobody is in two.
 - The group lasts when somebody changes zones. The window then shows their zone. Logging out leaves the group.
 - `/g` and `/raid` reach the group and the raid in every zone.
 - Whoever is in the group and within 100 m of a kill shares its experience. The loot goes to the group that did the most damage, and in it to whoever did the most. In a raid the loot rule decides instead.
@@ -57,7 +59,7 @@ Following, sharing coin, inspecting, friends and ignored players: [social](socia
 
 [Test players](test-players.md) work on a server too, with the same commands.
 
-- Everyone in the zone sees them, with `X's test player` under their name. The server chooses the names, so that each is there once. A player can have 23, a server 60.
+- Everyone in the zone sees them, with `X's test player` under their name. The server chooses the names, so that each is there once. A player can have 71, a server 142.
 - They fight the server's creatures and can be healed and buffed by anyone. What is left on a creature that only they fought goes to whoever summoned them.
 - They are in groups and in the raid like everyone else, count toward the 6 and the 24, and accept every invitation at once.
 - They run on the computer of whoever summoned them. They are gone when that player changes zones (unless a group travel spell takes them along), logs out or types `/bot clear`.
@@ -76,7 +78,8 @@ Following, sharing coin, inspecting, friends and ignored players: [social](socia
 - **History** keeps the last 100 things that happened, with names.
 - The message of the day is at the top of the window, and everyone gets it when they log in.
 - The guild shows as `<Name>` under a player's name and in `/who`. `/gu` reaches it in every zone.
-- Commands: `/guildlist`, `/guildevents`, `/guildinvite`, `/guildremove`, `/guildleave`, `/guildpromote` and `/guilddemote` (one rank), `/guildrank name rank`, `/guildleader`, `/guildmotd` (`-` clears it), `/guildstatus`, `/guildcreate`, `/guilddelete`. A name can be of somebody who is offline. Without a name the target is meant. The same permissions hold.
+- Commands: `/guildlist`, `/guildevents`, `/guildinvite`, `/guildremove`, `/guildleave`, `/guildpromote` and `/guilddemote` (one rank), `/guildrank name rank`, `/guildleader`, `/guildmotd` (`-` clears it), `/guildstatus`, `/guildcreate`, `/guilddelete`, `/guildwar` and `/guildpeace`. A name can be of somebody who is offline. Without a name the target is meant. The same permissions hold.
+- **War.** Two leaders can put their guilds at war for 1 to 14 days, see [player killing](player-killing.md#guild-wars). The window shows it next to the name of the guild.
 - Each server has guilds of its own, and there are none in the private world.
 
 ## Trading
@@ -116,7 +119,7 @@ They are in `%APPDATA%\Godot\app_userdata\Camp Check\server`, or where `--server
 | --- | --- |
 | `server.json` | Name, port, most players, world id and the secret part of the server code. Change it while the server is stopped. |
 | `accounts.json` | Accounts with salted password hashes, which characters are theirs, bans, and the address of the last login |
-| `guilds.json` | Guilds with their members, ranks, permissions, events and history |
+| `guilds.json` | Guilds with their members, ranks, permissions, events, wars and history |
 | `characters` | One file per character, with a `.bak` of the one before |
 | `zones` | The creatures of each zone as they were last, saved every 2 minutes and when the server stops |
 | `world` | The zone files copied from a computer with the game |
@@ -156,4 +159,4 @@ A player's computer keeps `online.json` (addresses, account names and certificat
 
 ## Checks
 
-`CAMP_CHECK_ONLINE_ONLY=1` with `--self-test` starts a server of its own and plays through all of the above with a second player, in temporary folders. `CAMP_CHECK_ONLINE_PICTURES=1` also saves pictures. `guilds`, `duels`, `social`, `killing`, `pets`, `boats` (waits for a real sailing, up to 20 minutes), `rowing` (two players and a small boat), `bots`, `bazaar` ([stalls](bazaar.md)), `epics` ([weapons](epic-weapons.md)), `spells` or `delete` instead of `1` runs only that part, and several may run at the same time.
+`CAMP_CHECK_ONLINE_ONLY=1` with `--self-test` starts a server of its own and plays through all of the above with a second player, in temporary folders. `CAMP_CHECK_ONLINE_PICTURES=1` also saves pictures. `guilds`, `duels`, `social`, `killing`, `pets`, `boats` (waits for a real sailing, up to 20 minutes), `rowing` (two players and a small boat), `bots`, `bazaar` ([stalls](bazaar.md)), `epics` ([weapons](epic-weapons.md)), `spells`, `banish` (Nagafen, needs his lair) or `delete` instead of `1` runs only that part, and several may run at the same time.

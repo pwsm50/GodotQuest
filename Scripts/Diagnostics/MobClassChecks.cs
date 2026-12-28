@@ -71,7 +71,8 @@ internal static class MobClassChecks
 
     internal static CharacterState Player(ClassId cls, int level)
     {
-        var draft = new CharacterDraft { Name = "Tester", Race = RaceId.Human, Class = cls, Deity = CharacterCreationRules.GetAvailableDeities(RaceId.Human, cls)[0] };
+        RaceId race = Enum.GetValues<RaceId>().OrderBy(r => r != RaceId.Human).First(r => CharacterCreationRules.GetAvailableDeities(r, cls).Count > 0);
+        var draft = new CharacterDraft { Name = "Tester", Race = race, Class = cls, Deity = CharacterCreationRules.GetAvailableDeities(race, cls)[0] };
         draft.SetBonus(StatId.Stamina, CharacterCreationRules.BonusAttributePoints);
         var state = new CharacterState(draft);
         state.SetLevel(level);
@@ -169,6 +170,7 @@ internal static class MobClassChecks
         }
 
         Rains();
+        Areas();
 
         player = Player(ClassId.Warrior, 20);
         engine = Engine(player);
@@ -225,6 +227,39 @@ internal static class MobClassChecks
         wizard.Hp = 0;
         engine.Tick(9f);
         Check(hits == 1, "the rain ends with its caster");
+    }
+
+    /// <summary>An area spell strikes everybody who stands there, whoever the creature is after.</summary>
+    private static void Areas()
+    {
+        MobSpell blast = MobClassDatabase.Spells.First(s => s is { IsAroundCaster: true, IsDirectDamage: true, AreaMeters: > 8 and < 60, IgnoresWalls: false } && !s.Has(22, 31)), rain = MobClassDatabase.Spell("Rain of Lava")!;
+        CharacterState player = Player(ClassId.Warrior, 60);
+        CombatEngine engine = Engine(player);
+        var others = Enumerable.Range(0, 3).Select(_ => new CombatEngine(Player(ClassId.Warrior, 60), engine)).ToList();
+        engine.Everyone = () => others;
+        var all = others.Prepend(engine).ToList();
+        int[] hits = new int[4];
+        for (int i = 0; i < 4; i++) { int n = i; all[i].DamageReceived += (_, _) => hits[n]++; }
+        CombatMob mob = Custom(engine, ClassId.Wizard, 55);
+        (mob.X, mob.Y, mob.Z) = (0, 0, 0);
+        engine.SetPlayerPosition(3, 0, 0);
+        others[0].SetPlayerPosition(-4, 0, 0);
+        others[1].SetPlayerPosition(0, 0, 5);
+        others[2].SetPlayerPosition(blast.AreaMeters + 5, 0, 0);
+        engine.IsOpen = (_, to) => to.Z < 4;
+        engine.Anger(mob, 100);
+        engine.MobCastNow(mob, blast, resistAdjust: -1000);
+        Check(hits.SequenceEqual([1, 1, 0, 0]), $"{blast.Name} strikes the one it is after and the one beside it, but nobody behind a wall or further than {blast.AreaMeters:0} m: {string.Join(" ", hits)}");
+        Array.Clear(hits);
+        engine.IsOpen = null;
+        foreach (var one in all) one.Player.RestoreAll();
+        engine.LoseAll();
+        mob.Aggroed = false;
+        others[0].SetPlayerPosition(3, 0, 2);
+        others[1].SetPlayerPosition(4, 0, 0);
+        engine.MobCastNow(mob, rain, resistAdjust: -1000);
+        engine.Tick(9f);
+        Check(hits[0] == 3 && hits[1] == 3 && hits[2] == 3, $"{rain.Name} falls three times on all who stand around its target: {string.Join(" ", hits)}");
     }
 
     private static void Fighting()
@@ -384,6 +419,49 @@ internal static class MobClassChecks
         }
         Check(!Hurts(ClassId.Warrior, 20, "fine_steel_long_sword") && Hurts(ClassId.Warrior, 20, "short_sword_of_the_ykesha"), "only a magic weapon hurts a wisp");
         Check(!Hurts(ClassId.Monk, 20, "hand_wraps") && Hurts(ClassId.Monk, 30, "hand_wraps") && Hurts(ClassId.Monk, 20, "hand_wraps", "gauntlets_of_fiery_might"), "so do a monk's fists from level 30 or in magic gloves");
+
+        // Bosses that only a bane weapon hurts.
+        foreach (var (type, name) in new[] { (162491, "Emperor Ssraeshza"), (159000, "Lord Inquisitor Seru"), (172014, "Valdanov Zevfeer"), (157009, "Draz Nurakk"), (155107, "Khala Dun Rorya"), (204070, "Thelin Poxbourne") })
+        {
+            var profile = MobClassDatabase.Find(type, "", name, 65);
+            int Wounds(ItemDef weapon)
+            {
+                CharacterState fighter = Wielder(weapon)!;
+                fighter.DebugUnkillable = true;
+                CombatEngine e = Engine(fighter);
+                // Weak enough that blows land.
+                CombatMob boss = Custom(e, ClassId.Warrior, 40);
+                boss.Profile = profile;
+                e.SetTarget(boss);
+                e.StartAutoAttack();
+                Fight(e, 30);
+                return boss.MaxHp - boss.Hp;
+            }
+            // Somebody who can hold it.
+            CharacterState? Wielder(ItemDef weapon) => new[] { ClassId.Warrior, ClassId.Paladin, ClassId.ShadowKnight, ClassId.Rogue, ClassId.Monk, ClassId.Cleric, ClassId.Beastlord }
+                .Select(c => Player(c, 65)).FirstOrDefault(p => p.Equip(weapon.Id, EquipSlot.MainHand));
+            CombatMob Kind() => new() { Id = 9, Name = name, Profile = profile };
+            var made = ItemDatabase.All.Where(i => i.IsWeapon && i.Bane.Amount > 0 && CombatEngine.IsBane(i, Kind()) && Wielder(i) != null).ToList();
+            var other = ItemDatabase.All.First(i => i.IsWeapon && i.Bane.Amount > 0 && !CombatEngine.IsBane(i, Kind()) && Wielder(i) != null);
+            int plain = Wounds(ItemDatabase.All.First(i => i is { IsWeapon: true, IsMagic: true, Proc: null, Bane.Amount: 0 } && Wielder(i) != null)), wrong = Wounds(other), right = made.Count == 0 ? 0 : Wounds(made[0]);
+            int ByPet(string gift)
+            {
+                CombatEngine e = Engine(Player(ClassId.Magician, 60));
+                e.Player.DebugUnkillable = true;
+                CombatMob boss = Custom(e, ClassId.Warrior, 20);
+                // Pets have spells too, which hurt any of them.
+                boss.Profile = profile with { Specials = new Dictionary<MobSpecial, int[]>(profile.Specials) { [MobSpecial.MagicImmune] = [] } };
+                PetState pet = PetChecks.Pet(e, "SumAirR14");
+                if (gift != "") pet.Items.Add(gift);
+                e.SetTarget(boss);
+                e.OrderPet(PetCommand.Attack, boss);
+                for (int i = 0; i < 60; i++) { pet.Hp = pet.MaxHp; e.Tick(1); }
+                return boss.MaxHp - boss.Hp;
+            }
+            int bare = ByPet(""), armed = made.Count == 0 ? 0 : ByPet(made[0].Id);
+            Check(bare == 0 && armed > 0, $"and a pet hurts it only with such a weapon: {bare} without, {armed} with");
+            Check(profile.Has(MobSpecial.BaneOnly) && plain == 0 && wrong == 0 && right > 0, $"{name} feels only what is made against it: {plain} from a magic sword, {wrong} from {other.Name}, {right} from {(made.Count == 0 ? "nothing" : made[0].Name)}");
+        }
 
         CharacterState enchanter = Player(ClassId.Enchanter, 50);
         AbilityDef mez = AbilityDatabase.All.First(a => a.HasFlag("mez") && a.TargetType == AbilityTarget.SingleEnemy && a.Kind == AbilityKind.Spell);

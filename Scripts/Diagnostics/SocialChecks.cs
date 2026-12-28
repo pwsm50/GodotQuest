@@ -328,6 +328,7 @@ internal static class SocialChecks
         await Wait(.5);
         friend.Tell(Msg.PartyAnswer, w => w.Write(true));
         await Until(() => game.Parties.Own?.Members.Count == 2, "the group", 5);
+        await InterfaceChecks.Online(game, other, Check);
         game.ChatInput("/split 1 0 0 1");
         await Until(() => got.Count == 1, "the friend's share", 5);
         Check(got[0] == ("Firsty", 500) && game.Combat.CoinsCopper == coins - 500, "each has half, and the odd copper stays");

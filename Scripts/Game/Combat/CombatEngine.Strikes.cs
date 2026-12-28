@@ -115,6 +115,8 @@ public sealed partial class CombatEngine
         damage += damage * harder / 100;
         DamageMob(mob, damage, name, melee: true);
         if (!mob.IsAlive) return;
+        if (name == "Dragon Punch" && !again) ForceBack(mob);
+        if (!mob.IsAlive) return;
         if (name is "Bash" or "Slam" || name == "Dragon Punch" && harder > 0 || name == "Kick" && _player.Class == ClassId.Warrior && _player.Level >= 55) StunOrInterrupt(mob);
     }
 

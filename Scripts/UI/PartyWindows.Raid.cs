@@ -5,7 +5,7 @@ using static CampCheck.UI.Folio;
 namespace CampCheck.UI;
 
 /// <summary>
-/// The raid window. Dragging an edge or corner rearranges its four groups and the rows inside them,
+/// The raid window. Dragging an edge or corner rearranges its groups and the rows inside them,
 /// the way a hotbar or bag wraps its slots. Nothing in it is ever scaled.
 /// </summary>
 internal partial class PartyWindows
@@ -16,10 +16,15 @@ internal partial class PartyWindows
     private static readonly string[] LootNames=["Free for all","Leader assigned","Round robin","Random","Best roll out of"];
     // Groups side by side, and members side by side within a group.
     private static readonly (int Across,int Inner)[] Layouts=
-        (from across in new[]{1,2,3,4} from inner in new[]{1,2,3,6} select (across,inner)).ToArray();
+        (from across in new[]{1,2,3,4,6} from inner in new[]{1,2,3,6} select (across,inner)).ToArray();
 
-    private readonly Panel[] _groups=new Panel[4];
-    private readonly List<Control>[] _rows=[[],[],[],[],[]];
+    private readonly Panel[] _groups=new Panel[PartyRoster.RaidGroups];
+    /// <summary>The usual groups are always there. More appear as the raid grows, and its leader sees an empty one to drag members to.</summary>
+    private const int UsualGroups=4;
+    private int _shown=UsualGroups;
+    private readonly List<Control>[] _rows=Enumerable.Range(0,Loose+1).Select(_=>new List<Control>()).ToArray();
+    /// <summary>The rows of those without a group come after those of the groups.</summary>
+    private const int Loose=PartyRoster.RaidGroups;
     private Panel? _loose;
     private Control _root=null!,_dismiss=null!;
     private Panel _menu=null!;
@@ -59,7 +64,7 @@ internal partial class PartyWindows
             Clicked=hit=>{
                 for(int g=0;g<_rows.Length;g++)
                     for(int i=0;i<_rows[g].Count;i++)
-                        if(_rows[g][i]==hit) { _target(g<4 ? _roster.Groups[g].Members[i] : _roster.Unassigned[i]); return; }
+                        if(_rows[g][i]==hit) { _target(g<Loose ? _roster.Groups[g].Members[i] : _roster.Unassigned[i]); return; }
             },
             Finished=()=>{
                 if(_direction!=Vector2.Zero)
@@ -99,10 +104,10 @@ internal partial class PartyWindows
 
     private static Vector2 BlockSize(int inner)=>new(inner*CellW+2*Pad,6/inner*CellH+2*Pad);
     private int LooseColumns((int Across,int Inner) l)=>Math.Max(1,(int)(GroupsSize(l).X-2*Pad)/CellW);
-    private static Vector2 GroupsSize((int Across,int Inner) l)
+    private Vector2 GroupsSize((int Across,int Inner) l)
     {
-        int down=(4+l.Across-1)/l.Across;
-        return BlockSize(l.Inner)*new Vector2(l.Across,down)+new Vector2(l.Across-1,down-1)*Gap;
+        int across=Math.Min(l.Across,_shown),down=(_shown+across-1)/across;
+        return BlockSize(l.Inner)*new Vector2(across,down)+new Vector2(across-1,down-1)*Gap;
     }
 
     private Vector2 RaidSize((int Across,int Inner) l)
@@ -115,7 +120,7 @@ internal partial class PartyWindows
 
     private IEnumerable<(int Across,int Inner)> Fitting()
     {
-        var fit=Layouts.Where(l=>RaidSize(l) is var s && s.X<=_root.Size.X && s.Y<=_root.Size.Y).ToArray();
+        var fit=Layouts.Where(l=>l.Across<=_shown && RaidSize(l) is var s && s.X<=_root.Size.X && s.Y<=_root.Size.Y).ToArray();
         return fit.Length>0 ? fit : Layouts;
     }
 
@@ -128,7 +133,7 @@ internal partial class PartyWindows
         if(!Fitting().Contains(_layout)) _layout=Fitting().MinBy(l=>Math.Abs(RaidSize(l).X-RaidSize(_layout).X));
         var (across,inner)=_layout;
         var block=BlockSize(inner);
-        for(int g=0;g<4;g++)
+        for(int g=0;g<_shown;g++)
         {
             _groups[g].Position=new Vector2(Margin,Margin)+(block+Vector2.One*Gap)*new Vector2(g%across,g/across);
             _groups[g].Size=block;
@@ -139,8 +144,8 @@ internal partial class PartyWindows
             var size=GroupsSize(_layout);
             int columns=LooseColumns(_layout);
             _loose.Position=new(Margin,Margin+size.Y+Gap);
-            _loose.Size=new(size.X,2*Pad+(_rows[4].Count+columns-1)/columns*CellH);
-            PlaceRows(_rows[4],columns);
+            _loose.Size=new(size.X,2*Pad+(_rows[Loose].Count+columns-1)/columns*CellH);
+            PlaceRows(_rows[Loose],columns);
         }
         _raid.Size=WindowGesture.GridSize(_root,RaidSize(_layout).Max(preview));
         _raid.Position=WindowGesture.GridPosition(_root,_raid.Size,_raidPlaces.Position(_raid.Size));
@@ -180,7 +185,10 @@ internal partial class PartyWindows
     private void BuildRaid()
     {
         foreach(var rows in _rows) rows.Clear();
-        for(int g=0;g<4;g++)
+        int used=Array.FindLastIndex(_roster.Groups,g=>g.Members.Count>0)+1;
+        if(_roster.RaidLeader==_roster.Local && _roster.Groups.Take(used).All(g=>g.Members.Count>0)) used++;
+        _shown=Math.Clamp(used,UsualGroups,_groups.Length);
+        for(int g=0;g<_shown;g++)
         {
             int index=g;
             var panel=_groups[g]=Box(_raid,0,0,CellW,CellH,"0a0c12","2f291f",8);
@@ -196,7 +204,7 @@ internal partial class PartyWindows
             _loose.MouseFilter=Control.MouseFilterEnum.Stop;
             _loose.TooltipText="Not in a group";
             _loose.GuiInput+=e=>RaidContext(e,null);
-            foreach(var member in _roster.Unassigned) _rows[4].Add(RaidRow(_loose,member,-1));
+            foreach(var member in _roster.Unassigned) _rows[Loose].Add(RaidRow(_loose,member,-1));
         }
         ArrangeRaid();
     }
@@ -250,7 +258,7 @@ internal partial class PartyWindows
             foreach(var (label,action) in actions) Add(label,action);
             y+=4;
         }
-        Title($"Raid  {_roster.Raiders.Count()}/24");
+        Title($"Raid  {_roster.Raiders.Count()}/{PartyRoster.MostRaiders}");
         if(leads)
         {
             Txt(_menu,"Loot rule",18,y,264,30,18,Muted);

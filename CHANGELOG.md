@@ -1,5 +1,60 @@
 # EverQuest changelog
 
+## Unreleased — Shielding, and alternate abilities that did nothing
+
+- Warriors from level 30 can type `/shield` to take half of the blows meant for the targeted player.
+- Living Shield, Permanent Illusion, Elemental Pact, Soul Abrasion, Unfailing Divinity and Dragon Punch now work. See [alternate advancement](docs/reference/alternate-advancement.md#rare-and-special-ones).
+- Illusions end when you change zones or log out, unless you have Permanent Illusion.
+- Shroud of Death and the other weapon blessings of shadow knights cast the right spell.
+- Server and players have to update together.
+
+## Unreleased — Raids of 72 and gear for later bosses
+
+- A raid holds 72 in twelve groups. The raid window grows with it.
+- `/summonraid large` brings 47 test players and `/summonraid full` 71. Without either word it is still 23.
+- From level 51 test players wear gear of the open expansions, up to the Planes of Power, in medium and best. Up to level 50 they no longer get single pieces from later expansions.
+- Against a boss that feels only weapons made against its kind, fighters in medium and best gear take such weapons.
+- Players and server have to update together.
+- See [test players](docs/reference/test-players.md).
+
+## Unreleased — Guild wars
+
+- Two guild leaders can put their guilds at war for 1 to 14 days with `/guildwar days guild`. Their members can then attack each other, whatever their level. `/guildpeace` from both ends it early. See [player killing](docs/reference/player-killing.md).
+- The guild window shows whom you are at war with.
+- Server and players have to update together.
+
+
+## Unreleased — Strikes beside a spell
+
+- A bash, kick or taunt while you cast hits your current target, and the spell still goes to the one it was meant for. Before, a heal on a friend could end up on nobody.
+- A blow on its way ends with the attack. Before, it could land on a creature you had already left.
+- Area spells from items no longer go through walls.
+
+## Unreleased — Strong buffs need a level
+
+- Buffs learned after level 50 only take hold of friends who are high enough, such as level 45 for Aegolism. Group buffs still reach everyone. See [class spells](docs/reference/class-spells.md#rules).
+
+## Unreleased — Volumes, brightness, chat text size, target keys and a help window
+
+- Music and combat have their own volumes under Escape, Settings, Audio. Music starts as loud as Environment was.
+- Brightness and Chat Text Size are under Graphics.
+- F2 to F6 target the others in your group, F7 the nearest player, F10 the nearest merchant, guard or other villager, and T goes back to your last target. All can be changed under Controls.
+- F11, `/help` or Escape, Help opens a window with the first steps, all keys and all chat commands.
+- See [keys and views](docs/reference/controls.md#targets).
+
+## Unreleased — Creatures' area spells hit everyone
+
+- Blasts, roars and rains of creatures hit every player, test player and pet in reach, not only the one they fight. Walls protect against most of them.
+- Test players who are hit that way join the fight.
+- Server and players have to update together.
+
+## Unreleased — Dragons that pick their fights, bosses that fear one weapon
+
+- Lord Nagafen and Lady Vox send away everyone above level 52 once Kunark is open, also those who fight them from outside the lair.
+- Emperor Ssraeshza, Lord Inquisitor Seru and other bosses of the later expansions feel only weapons made against their kind. Spells work as before.
+- On a server, quest creatures that wait for visitors now meet each player who comes, not only the nearest one.
+- See [raid bosses](docs/reference/raid-bosses.md#rules) and [creature classes](docs/reference/mob-classes.md).
+
 ## Unreleased — Chat channels and item links
 
 - `/join name` opens a chat channel or enters one, across all zones and with a password if you like. `/1 hello` talks there. `/list`, `/leave 1` and `/chat` do the rest.
@@ -20,6 +75,7 @@
 - Harmful spells no longer go through walls. "You cannot see your target" means that something is in the way.
 - Enhanced Root and Viscid Roots work.
 - Players and server have to update together. See [class spells](docs/reference/class-spells.md#rules).
+
 ## Unreleased — Apply Poison
 
 - The skill Apply Poison decides how often a rogue gets a poison onto the blade, and grows with use. A failure wastes the vial. With Poison Mastery it never fails.

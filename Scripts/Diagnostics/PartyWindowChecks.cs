@@ -106,6 +106,16 @@ internal static class PartyWindowChecks
         Check(Menu().SequenceEqual(["Leave raid"]),"menu of a raid member");
         await Click(raid.GetGlobalRect().Position+new Vector2(-40,-40));
         game.ChatInput("/leave");
+        game.ChatInput("/summonraid full");
+        game.ChatInput($"/tell {game.Parties.Groups[11].Members[1].Name} invite please");
+        await Frames();
+        await Click(game.Invitation.JoinForTest.GetGlobalRect().GetCenter());
+        await Frames(20);
+        await capture("party-raid-full");
+        var everyone=raid.GetChildren().OfType<Panel>().SelectMany(p=>p.GetChildren().OfType<Button>()).Select(b=>b.GetGlobalRect()).ToArray();
+        Check(everyone.Length==72 && everyone.All(raid.GetGlobalRect().Encloses) && view.GetVisibleRect().Encloses(raid.GetGlobalRect()) &&
+            !everyone.Where((a,i)=>everyone.Skip(i+1).Any(b=>a.Intersects(b))).Any(),$"all 72 of a full raid are on the screen, {ui.RaidLayout}");
+        game.ChatInput("/leave");
         game.ChatInput("/bot clear");
         game.ChatInput("/bot 8");
         foreach(var bot in game.TestPlayers) game.Parties.RaidInvite(game.Character,bot.State);

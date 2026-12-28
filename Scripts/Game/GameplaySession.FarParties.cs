@@ -169,7 +169,7 @@ public partial class GameplaySession
         if (!raid) Parties.Mirror(own, others, null, [], null, RaidLoot.Free, 100);
         else
         {
-            var groups = Enumerable.Range(0, 4).Select(_ => People()).ToList();
+            var groups = Enumerable.Range(0, PartyRoster.RaidGroups).Select(_ => People()).ToList();
             var loose = People();
             ushort leader = r.ReadUInt16();
             Parties.Mirror(own, others, groups, loose, leader == Online?.Id ? Character : BotOf(leader)?.State ?? _persons.GetValueOrDefault(leader), (RaidLoot)r.ReadByte(), r.ReadInt32());
@@ -209,13 +209,43 @@ public partial class GameplaySession
 
         void IFarAid.Heal(CombatEngine by, AbilityDef ability, int amount) => Send(by, AidKind.Heal, ability, w => w.Write(amount));
         void IFarAid.Strengthen(CombatEngine by, AbilityDef ability, ActiveEffect effect) => Send(by, AidKind.Effect, ability, w => SharedZone.WriteEffect(w, effect));
-        void IFarAid.Land(CombatEngine by, AbilityDef ability, float power, bool pulse, int healing, int longer, bool pet)
-            => Send(by, pet ? AidKind.PetSpell : AidKind.Spell, ability, w => { w.Write(power); w.Write(pulse); w.Write(healing); w.Write(longer); });
+        void IFarAid.Land(CombatEngine by, AbilityDef ability, float power, bool pulse, int healing, int longer, bool pet, int again)
+            => Send(by, pet ? AidKind.PetSpell : AidKind.Spell, ability, w => { w.Write(power); w.Write(pulse); w.Write(healing); w.Write(longer); w.Write(again); });
+
+        void IFarAid.Shield(CombatEngine by, bool begins) => Cover(by, begins ? AidKind.Shield : AidKind.Unshield);
+        void IFarAid.ShieldBlow(CombatEngine from, CombatMob mob, int share)
+            => Cover(from, AidKind.ShieldBlow, w => { w.Write((ushort)(game.Content.FindNpc(mob.DefId)?.Number ?? 0)); w.Write(mob.Name); w.Write(mob.Level); w.Write(share); });
+
+        internal void Cover(CombatEngine by, AidKind kind, Action<BinaryWriter>? body = null)
+        {
+            if (kind != AidKind.Shield || game.MayHelp(to)) game.TellFor(game.BotIdOf(by), Msg.Aid, w => { w.Write(to); w.Write((byte)kind); body?.Invoke(w); });
+        }
 
         internal bool IsPerson => game._peers.TryGetValue(to, out var peer) && peer.Look.Keeper == "";
 
         /// <summary>A teleport that takes them along, see GameplaySession.Wormhole.cs.</summary>
         internal void Port(AidKind kind, AbilityDef ability, float seconds) => Send(game.Combat, kind, ability, w => w.Write(seconds));
+    }
+
+    /// <summary>A warrior on another computer protects one of this game, or the other way round.</summary>
+    private void ReceiveCover(CombatEngine other, CombatEngine own, AidKind kind, BinaryReader r)
+    {
+        switch (kind)
+        {
+            case AidKind.Shield:
+                if ((own != Combat || _reviveTimer <= 0f) && own.TakeCover(other)) break;
+                (other.Aid as FarAid)?.Cover(own, AidKind.ShieldRefused);
+                break;
+            case AidKind.Unshield: own.LoseCover(other); break;
+            case AidKind.ShieldRefused: own.ShieldRefused(other); break;
+            case AidKind.ShieldBlow:
+                var (number, name, level, share) = (r.ReadUInt16(), r.ReadShort(100), Math.Clamp(r.ReadInt32(), 1, 255), Math.Clamp(r.ReadInt32(), 0, 100_000));
+                // Only those whom the warrior protects can pass their blows on. The last one may arrive just after the end.
+                if (own.Shields != other) break;
+                var npc = _tracks.GetValueOrDefault(number)?.Npc;
+                own.TakeShieldBlow((npc != null ? _combatMobs.GetValueOrDefault(npc.Id) : null) ?? new CombatMob { Id = -1, Name = name, Level = level, IsAttackable = false }, share);
+                break;
+        }
     }
 
     private void ReceiveAid(BinaryReader r)
@@ -224,8 +254,13 @@ public partial class GameplaySession
         var bot = BotOf(r.ReadUInt16());
         var helped = bot?.Engine ?? Combat;
         var kind = (AidKind)r.ReadByte();
+        if (kind is >= AidKind.Shield and <= AidKind.ShieldBlow)
+        {
+            if (_peers.TryGetValue(from, out var other)) ReceiveCover(FriendOf(from, other), helped, kind, r);
+            return;
+        }
         if (AbilityDatabase.Get(r.ReadShort(100)) is not { TargetsSelfOrGroup: true } ability || !_peers.TryGetValue(from, out var peer) || !helped.Player.IsAlive || bot == null && _reviveTimer > 0f) return;
-        if (kind >= AidKind.PortOpened || kind == AidKind.Sacrificed)
+        if (kind >= AidKind.PortOpened)
         {
             // A test player only goes where its owner goes, and has no life to give.
             if (bot != null)
@@ -252,7 +287,7 @@ public partial class GameplaySession
                     helped.LandOnPetFrom(friend, ability, power, healing, longer);
                     return;
                 }
-                helped.LandFrom(friend, ability, power, pulse, healing, longer);
+                helped.LandFrom(friend, ability, power, pulse, healing, longer, Math.Clamp(r.ReadInt32(), 0, 100));
                 break;
         }
         if (!pulse) ShowAlly(ability, helped);

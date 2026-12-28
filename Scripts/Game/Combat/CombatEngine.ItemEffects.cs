@@ -232,7 +232,7 @@ public sealed partial class CombatEngine
 
     // ------------------------------------------------------------------------------------------------ what the spell does
 
-    private void LandItemSpell(MobSpell spell, CombatMob? target)
+    internal void LandItemSpell(MobSpell spell, CombatMob? target)
     {
         if (spell.Has(GoodwillEffect))
         {
@@ -260,7 +260,7 @@ public sealed partial class CombatEngine
 
         void Fall(float x, float y, float z)
         {
-            foreach (CombatMob mob in _mobs.Where(m => m.IsAlive && m.IsAttackable && !m.IsCharmed && m.DistanceTo(x, y, z) <= spell.AreaMeters + m.BodyRadius).ToList())
+            foreach (CombatMob mob in _mobs.Where(m => m.IsAlive && m.IsAttackable && !m.IsCharmed && m.DistanceTo(x, y, z) <= spell.AreaMeters + m.BodyRadius && HasClearPath?.Invoke(x, y, z, m) != false).ToList())
             {
                 if (!_player.IsAlive) return;
                 LandOnMob(spell, mob);
@@ -282,6 +282,11 @@ public sealed partial class CombatEngine
         if (lasting != null)
         {
             if (by == null) lasting.Source = "Item";
+            if (lasting.IllusionRace != 0 && (by == null || by.Caster == this) && !LesserIllusions.Contains(spell.Name) && _player.Alternate.Rank(Aa.PermanentIllusion) > 0)
+            {
+                lasting.OutlastsZoning = true;
+                lasting.DurationSeconds = lasting.RemainingSeconds = KeptIllusionSeconds;
+            }
             if (!_player.AddEffect(lasting))
             {
                 if (by is not { Pulse: true }) (by?.Caster ?? this).Message?.Invoke(NoHold);
@@ -335,6 +340,10 @@ public sealed partial class CombatEngine
         }
     }
 
+    // Permanent Illusion does nothing for these.
+    private static readonly string[] LesserIllusions = ["Minor Illusion", "Illusion: Tree"];
+    private const float KeptIllusionSeconds = 60000f;
+
     private void Cure(Func<ActiveEffect, bool> cured)
     {
         foreach (string id in _player.ActiveEffects.Where(e => !e.IsWorn && cured(e)).Select(e => e.Id).ToList()) _player.RemoveEffect(id);
@@ -382,6 +391,7 @@ public sealed partial class CombatEngine
             else if (fx.HasLevelLimit && mob.Level > fx.LevelLimit) Message?.Invoke($"{mob.Name} is too powerful for {spell.Name}.");
         }
         if (by != null) damage = by.Scaled(damage + damage * Focus(MoreDamage, by.Ability) / 100);
+        else if (SoulBlows.Contains(spell.Id)) damage += damage * _player.Alternate.Value(AaEffect.WeaponSpellDamage) / 100;
         damage = Fury(damage, spell, by?.Ability);
         ActiveEffect? lasting = by != null ? LastingPart(by, mob.Level, onPlayer: mob.IsDuelist) : SpellEffects.Build(spell, level, mob.Level, onPlayer: mob.IsDuelist, _rng);
         if (lasting != null && TrimForImmunity(mob, lasting))
@@ -477,6 +487,9 @@ public sealed partial class CombatEngine
     internal static float ProcChance(int dexterity, int weaponDelay)
         => (0.0004166667f + 1.1437908496732e-5f * Math.Clamp(dexterity, 0, 255)) * weaponDelay;
 
+    /// <summary>What a blessed weapon casts. For shadow knights it is always the spell with the next number.</summary>
+    internal int BlessingOf(int spell) => _player.Class == ClassId.ShadowKnight && ProcSpell(spell + 1) != null ? spell + 1 : spell;
+
     private void TryWeaponProc(CombatMob mob, EquipSlot hand)
     {
         ItemDef? weapon = _player.GetEquippedItem(hand);
@@ -485,7 +498,7 @@ public sealed partial class CombatEngine
         float chance = ProcChance(dexterity, weapon.WeaponDelay);
         if (hand == EquipSlot.MainHand)
             foreach (int spell in _player.ActiveEffects.Where(e => e.ProcSpell > 0).Select(e => e.ProcSpell).ToList())
-                if (mob.IsAlive && _rng.NextSingle() < chance) Proc(new ItemEffect(spell, 0), mob);
+                if (mob.IsAlive && _rng.NextSingle() < chance) Proc(new ItemEffect(BlessingOf(spell), 0), mob);
         if (weapon.Proc is not { } proc || !mob.IsAlive || _rng.NextSingle() >= chance) return;
         if (_player.Level < proc.Level) { Message?.Invoke("Your will is not sufficient to command this weapon."); return; }
         Proc(proc, mob);

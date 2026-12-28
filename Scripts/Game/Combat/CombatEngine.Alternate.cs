@@ -18,6 +18,24 @@ public sealed partial class CombatEngine
     /// <summary>How often a spell on the pet, such as Hobble of Spirits, passes to what it strikes. A guess.</summary>
     private const int PetProcPercent = 10;
 
+    /// <summary>What the shadow knights' own spells put on their weapon, from Vampiric Embrace to Shroud of Chaos. Soul Abrasion strengthens them.</summary>
+    private static readonly int[] SoulBlows = [822, 1471, 1966, 2717, 2718, 3228];
+    private const int DragonForce = 2767;
+
+    /// <summary>Dragon Punch, or Tail Rake: the blow carries a spell that hurts a little and pushes, unless the target resists it.</summary>
+    private void ForceBack(CombatMob mob)
+    {
+        if (Learned(AaEffect.Knockback) == 0 || AlternateAbilities.Spell(DragonForce) is not { } force) return;
+        int before = mob.Hp;
+        LandItemSpell(force, mob);
+        if (mob.Hp >= before || !mob.IsAlive || mob.IsDuelist) return;
+        if (mob.IsRemote) Far?.Push(mob);
+        else MobPushed?.Invoke(mob, this);
+    }
+
+    /// <summary>A creature is knocked back from this character.</summary>
+    internal event Action<CombatMob, CombatEngine>? MobPushed;
+
     private bool _massBuff, _lendIllusion;
     /// <summary>The share of hate that the spell landing now draws.</summary>
     private float _spellHate = 1f;

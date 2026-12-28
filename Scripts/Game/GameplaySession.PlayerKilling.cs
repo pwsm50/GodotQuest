@@ -13,7 +13,7 @@ public partial class GameplaySession
     private readonly Dictionary<ushort, CombatMob> _rivals = new();
     /// <summary>The pets of rivals, by their owner. They can be attacked too.</summary>
     private readonly Dictionary<ushort, CombatMob> _rivalPets = new();
-    private readonly record struct KillingRule(PlayerKilling Rule, TeamRule Teams, bool Items, bool Red);
+    private readonly record struct KillingRule(PlayerKilling Rule, TeamRule Teams, bool Items, bool Red, string Wars = "");
     private KillingRule? _killing;
     /// <summary>What happened to the body while the player was away: who killed it, or how much health it lost.</summary>
     private (string Killer, int Lost)? _absence;
@@ -55,6 +55,7 @@ public partial class GameplaySession
                 var now = new KillingRule((PlayerKilling)r.ReadByte(), (TeamRule)r.ReadByte(), r.ReadBoolean(), r.ReadBoolean());
                 _rivalIds.Clear();
                 for (int n = r.ReadUInt16(); n > 0; n--) _rivalIds.Add(r.ReadUInt16());
+                now = now with { Wars = r.ReadString() };
                 Announce(_killing, _killing = now);
                 _conditionTold = "";
                 _conditionIn = 0f;
@@ -87,6 +88,8 @@ public partial class GameplaySession
     private void Announce(KillingRule? was, KillingRule? now)
     {
         if (was == now || now is not { } rule) return;
+        // The server tells of guild wars itself.
+        if (was is { } before && before with { Wars = rule.Wars } == rule) return;
         if (rule.Red) Say(ChatKind.System, rule.Rule == PlayerKilling.Everyone
             ? $"On this server players can attack each other{Limits(rule)}. Type /pvp for the rules."
             : $"You follow Discord. Others who do can attack you{Limits(rule)}. Type /pvp for the rules.");
@@ -115,9 +118,11 @@ public partial class GameplaySession
         });
         if (now.Teams != TeamRule.None && now.Rule != PlayerKilling.Off)
             Say(ChatKind.System, $"Your team: {PlayerTeams.Name(now.Teams, PlayerTeams.Of(now.Teams, LookNow()))}. Different teams cannot group or help each other.");
-        Say(ChatKind.System, !now.Red ? "Nobody can attack you outside of a duel."
+        bool fights = now.Red || now.Wars != "";
+        if (now.Wars != "") Say(ChatKind.System, $"Your guild is at war with {now.Wars}. Its members can attack you whatever their level, and you them.");
+        Say(ChatKind.System, !fights ? "Nobody can attack you outside of a duel."
             : $"You can be attacked, and so can your pet. Whoever kills you takes the coin you carry{(now.Items ? " and one item that you wear or carry outside of bags, but no weapon and nothing No Drop" : "")}. The rest stays on your corpse and you lose no experience.");
-        if (now.Red) Say(ChatKind.System, "You cannot camp in the middle of such a fight. If you quit, your body stays behind for a minute and can be killed.");
+        if (fights) Say(ChatKind.System, "You cannot camp in the middle of such a fight. If you quit, your body stays behind for a minute and can be killed.");
     }
 
     /// <summary>The Priest of Discord takes the player in or lets them go.</summary>

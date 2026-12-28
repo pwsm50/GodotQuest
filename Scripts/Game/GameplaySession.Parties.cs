@@ -35,11 +35,7 @@ public partial class GameplaySession
         Combat.AllyReached+=NoteSacrifice;
         Loot.Wallet=c=>_bots.FirstOrDefault(b=>b.State==c)?.Engine;
         Parties.Notice+=s=>Say(ChatKind.System,s);
-        _partyUi=new PartyWindows(Parties,_world.AssetsRoot,member=>{
-            if(member==Character) SelectTarget(null,self:true);
-            else if(_bots.FirstOrDefault(b=>b.State==member) is {} bot) SelectTarget(bot.Actor);
-            else if(PeerOf(member) is {} peer) SelectTarget(peer.Actor);
-        });
+        _partyUi=new PartyWindows(Parties,_world.AssetsRoot,member=>TargetMember(member));
         AddChild(_partyUi);
         AddChild(Invitation);
         Invitation.Answered+=AnswerInvitation;

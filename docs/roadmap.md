@@ -17,7 +17,7 @@ What EverQuest had, what this game has, and what is left to build. Written 2026-
 | Area | Works today | Biggest gap |
 | --- | --- | --- |
 | Zones and creatures | 174 of 176 zones can be reached, 97 later zones have about 25,500 places to spawn | Little of it seen on screen yet. |
-| Mob combat | Classes, spells, fleeing, calling friends, raid bosses of every expansion | Bane-only bosses can be hurt by anything |
+| Mob combat | Classes, spells, fleeing, calling friends, raid bosses of every expansion | Nobody lies unconscious, and sitting draws no attention |
 | Player combat | Melee, spells, stacking, resists, fizzles, resting | [Melee rules](reference/melee.md), [skills and training](reference/skill-training.md) |
 | Classes | 14 playable races, 15 classes, over 2,100 class spells to level 65 | [Pets](reference/pets.md) with bodies, orders and their own spells, charm, familiars. [Class skills](reference/class-skills.md) and [alternate advancement](reference/alternate-advancement.md) work |
 | Death | Items stay on a corpse, experience debt, bind points, resurrection, consent, falls and drowning | Little |
@@ -48,19 +48,14 @@ Do not "fix" these.
 
 | Gap | State | Size | From | Depends on |
 | --- | --- | --- | --- | --- |
-| **Area spells of creatures** only hit the player they fight and that player's pet, not everyone who stands there. | partial | M | Classic | None |
-| **Bosses that only bane weapons hurt.** 70 kinds are marked so in the data, among them Emperor Ssraeshza and Lord Inquisitor Seru, but any weapon hurts them. Bane damage itself works. | missing | S | Luclin on | None |
 | **Sitting draws attention.** EverQuest's creatures notice somebody who sits from further away and prefer to hit them. Here sitting only makes blows land in full. | missing | S | Classic | None |
 | **Unconsciousness.** At 0 health you die at once. EverQuest let you lie unconscious down to -10, so a heal or bandage could save you. From general knowledge, no source read. | missing | S | Classic | None |
-| **Nagafen and Vox** do not send away players above level 52 (patch of 22 June 2000). | missing | S | Classic | None |
 | **Haste limit.** One flat limit instead of one by level. | stand-in | S | Classic | None |
 
 ## 2. Classes, spells and pets
 
 | Gap | State | Size | From | Depends on |
 | --- | --- | --- | --- | --- |
-| **Alternate abilities without effect.** Living Shield, Permanent Illusion, Elemental Pact, Scribble Notes, Soul Abrasion, Unfailing Divinity and Dragon Punch can be bought and do nothing, see [alternate advancement](reference/alternate-advancement.md). The warriors' `/shield` is missing too. | partial | S | Luclin on | None |
-| **Lowest level for strong buffs.** Spells above level 50 land on anyone. EverQuest needed level 40 to 45, depending on the spell. | missing | S | Kunark | None |
 | **Resisted calming spells** always anger the creature. EverQuest first checked charisma, which also helped charm and memory blur. | partial | S | Classic | None |
 | **Damage over time** is not cut to two thirds on a moving creature. | missing | S | Classic | None |
 | **Bind Affinity works anywhere.** Casters could bind themselves almost everywhere, others only in cities, and nobody in the upper planes. | partial | S | Classic | None |
@@ -89,8 +84,7 @@ Nothing left to build. [Ladders](reference/ladders.md), ships, falls, drowning a
 
 | Gap | State | Size | From | Depends on |
 | --- | --- | --- | --- | --- |
-| **Raids playable by one person.** Test players fill a raid, also on a server. How well they beat each boss is not known. | partial | M | Classic | On-screen tests |
-| **Test players for later raids.** Their gear is from before Kunark even at level 65, and a raid holds 24. Raids of the Planes of Power held more, so the later bosses are probably out of reach. | partial | M | Kunark on | None |
+| **Raids playable by one person.** Up to 71 [test players](reference/test-players.md#raids-against-later-bosses) fill a raid, also on a server, in gear up to the Planes of Power. They beat seven bosses from Trakanon to Quarm on open ground. Nobody has tried it in the real zones, with helpers and scripts. | partial | M | Classic | On-screen tests |
 | **Epic weapons.** The scripts and the zones are in. Nobody has done one from start to end. | partial | M | Kunark | On-screen tests |
 | **The wars of Velious** come only from scripts that nobody has tested. The [Plane of Time](reference/plane-of-time.md) passes its check, but nobody has fought it. | partial | M | Velious on | On-screen tests |
 
@@ -99,11 +93,6 @@ Nothing left to build. [Ladders](reference/ladders.md), ships, falls, drowning a
 | Gap | State | Size | From | Depends on |
 | --- | --- | --- | --- | --- |
 | **Lamps of the later zones.** The extractor no longer leaves out about 5,900 lamps, torches and braziers of Luclin and the Planes of Power, and they burn. Zones extracted before 2026-12-28 have to be extracted once more. See [fire](reference/fire.md). | partial | S | Luclin on | A run on the computer with the EverQuest files |
-| **Volume of music and combat.** The Audio tab only has master and environment, with a note that the others come later. | missing | S | None | None |
-| **Brightness and chat text size** cannot be set. | missing | S | None | None |
-| **Target keys.** Nothing targets a group member (F2 to F6), the nearest person or the last target. | missing | S | Classic | None |
-| **First steps.** Only `/help` explains the game. There is no help window and no random name button. | missing | S | Classic | None |
-| **Marks over names** for guild, away and looking for a group. | missing | S | Classic on | None |
 
 ## 8. Online play
 
@@ -117,7 +106,6 @@ Done: the headless server, accounts, bans, the server list with player counts, r
 | **Player killing** works through the Priest of Discord or for a whole server, with teams and item taking as settings, see [player killing](reference/player-killing.md). Charmed creatures of a rival and test players cannot be attacked. | partial | S | None |
 | **Traps, arrows and mounted gestures** only show, or only hurt, in the player's own game. | partial | S | None |
 | **Automatic coin split and group buffs on others' groups** (`/autosplit`, `/tgb`) are missing. | missing | S | None |
-| **Guild wars** cannot be declared. | missing | S | None |
 | **Bazaar search** has no race, stat or price fields, and prices cannot change while a stall is open. | partial | S | None |
 
 ## 9. Later expansions
@@ -145,9 +133,9 @@ Made on 2026-12-27.
 
 Nothing large is left to build.
 
-1. **The combat rules that change fights:** bosses that only bane weapons hurt.
+1. **The combat rules that change fights:** sitting and unconsciousness.
 2. **Play it.** A first evening on two computers, then zones, raids, quests, crafting and epics on screen. Fix what breaks.
-3. **The medium rows.** The missing objects of the later zones, and gear and raid size for test players.
+3. **The medium rows.** The missing objects of the later zones.
 4. **The small rows** above, in any order.
 
 **Rule for all steps:** follow the rules for new code in [online-play.md](online-play.md), so that a server can run it without a screen.

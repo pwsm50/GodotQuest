@@ -34,7 +34,7 @@ public partial class GameplaySession
         _chatId=id;
         Macros.Load(Path.Combine(_logs.Root,"macros",id+".json"));
         Chat.LoadLayout(Path.Combine(_logs.Root,"layout",id+".json"));
-        Say(ChatKind.System,$"{Character.Name} entered {_world.Meta.ZoneName}. /help lists commands. {(Online==null ? "Social chat is local." : "You are on "+Online.Server.Name+".")}");
+        Say(ChatKind.System,$"{Character.Name} entered {_world.Meta.ZoneName}. /help explains the game. {(Online==null ? "Social chat is local." : "You are on "+Online.Server.Name+".")}");
     }
 
     private void Say(ChatKind kind, string text)
@@ -199,6 +199,7 @@ public partial class GameplaySession
                 case "/trader": OpenBazaar(selling:true); break;
                 case "/bazaar": OpenBazaar(selling:false); break;
                 case "/duel": DuelWith(Target); break;
+                case "/shield": if(Combat.Shield(Combat.AllyPet ? null : Combat.AllyTarget) is {} hindrance) Info(hindrance); break;
                 case "/follow": case "/fol": FollowCommand(); break;
                 case "/split": SplitCommand(arg); break;
                 case "/inspect": case "/toggleinspect": InspectCommand(cmd,arg); break;
@@ -216,7 +217,7 @@ public partial class GameplaySession
                 case "/pvp": TellKillingRules(); break;
                 case "/surrender": if(Combat.Foe==null) Info("You are not in a duel."); else YieldDuel(); break;
                 case "/guild": case "/guildcreate": case "/guildinvite": case "/guildremove": case "/guildleave": case "/guildpromote":
-                case "/guilddemote": case "/guildleader": case "/guildmotd": case "/guilddelete": case "/guildstatus":
+                case "/guilddemote": case "/guildleader": case "/guildmotd": case "/guilddelete": case "/guildstatus": case "/guildwar": case "/guildpeace":
                 case "/guildlist": case "/guildrank": case "/guildevents":
                     GuildCommand(cmd,arg); break;
                 case "/raid": case "/rs": Social(ChatKind.Raid); break;
@@ -299,28 +300,7 @@ public partial class GameplaySession
                     { Info("Usage: /random [minimum] [maximum]"); break; }
                     Info($"{Character.Name} rolled {Random.Shared.NextInt64(min,(long)max+1)} ({min}–{max}).");
                     break;
-                case "/help": case "/?":
-                    Info("/macros opens the editor · /macro name · /stopmacro · /1 through /12 cast first-bar abilities");
-                    Info("/moblog [note] · /moblogclear archives reports · /logs shows files");
-                    Info("/kill · Debug Mode only · defeat your targeted mob with normal kill rewards");
-                    Info("/give item name [count] · Debug Mode only · puts any item in your inventory");
-                    Info("/summonmob name [count] · Debug Mode only · brings up any creature of any zone, as it is in the wild");
-                    Info("/time 9 pm · /weather rain, snow, clear or auto [1-3] · Debug Mode only · sets the hour or the weather");
-                    Info("/bot [count] [gear] [level] [classes] · /bot list · /bot hold · /bot hunt · /bot clear · /bot group Kessa Orlen");
-                    Info("/summongroup · /summonraid [basic, medium or best] [level] · test players with one free spot · /tell Kessa invite please asks to join");
-                    Info("/invite · /kick · /leave · /raidinvite · /raidkick · /groupleader · /raidloot · /raiddisband · /trade · /duel · /surrender · /consent");
-                    Info("/follow · /split platinum gold silver copper · /inspect · /friend [name] · /ignore [name] · /who [friends or a word] · /reply · /autorun");
-                    Info("/afk [message] · /lfg · /anonymous · /roleplay · /surname name · /played · /yell calls for help nearby · /who lfg, 10 20 or a word");
-                    Info("/join name[:password] opens or enters a channel · /1 message talks there · /list · /leave 1 · /chat invite, password, kick, owner · Alt-click links an item");
-                    Info("/tellsound on, off · /hidecorpses all, allbutgroup, looted, none");
-                    Info("Gestures such as /wave, /bow, /cheer, /laugh and /dance, at your target if you have one. Type / to see them all");
-                    Info("/guild opens your guild · /guildlist · /guildevents · /guildrank name rank · /guildcreate · /guildinvite · /guildremove · /guildleave · /guildpromote · /guilddemote · /guildleader · /guildmotd · /guildstatus · /guilddelete · on a server");
-                    Info("/newchat [name] · /renamechat name · /clear view · Right-click for filters");
-                    Info("/say /em /shout /ooc /auction /general /g /gu /tell · %t inserts target");
-                    Info("/pet attack, back off, follow, guard, sit, taunt, hold, feign, health, target, leader or get lost");
-                    Info("/tar /con /assist /hail /attack /cast /doability /melody /stopsong /sit /stand /duck");
-                    Info("/faction lists your standings · /faction Guards of Qeynos looks one up");
-                    Info("/loc /who /time /random /book /inventory /skills /language /journal /aa /map /camp"); break;
+                case "/help": case "/?": HelpPanel.Open(arg.StartsWith("key",StringComparison.OrdinalIgnoreCase) ? HelpWindow.Page.Keys : HelpWindow.Page.Commands); break;
                 default: if (Emote(cmd[1..])) break; Info("Unknown command. Type /help for commands."); break;
             }
         }

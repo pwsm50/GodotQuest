@@ -30,6 +30,8 @@ internal interface IFarFights
     void Dispel(CombatMob mob, ActiveEffect effect);
     void Heal(CombatMob mob, int amount);
     void Banish(CombatMob mob);
+    /// <summary>A blow of the player knocks it back.</summary>
+    void Push(CombatMob mob);
     /// <summary>The creature that the player holds by a charm is hurt.</summary>
     void Wound(CombatMob mob, int amount);
     void Uncharm(CombatMob mob);
@@ -41,7 +43,11 @@ internal interface IFarAid
     /// <param name="by">The player of this game, or one of their test players.</param>
     void Heal(CombatEngine by, AbilityDef ability, int amount);
     void Strengthen(CombatEngine by, AbilityDef ability, ActiveEffect effect);
-    void Land(CombatEngine by, AbilityDef ability, float power, bool pulse, int healing, int longer, bool pet = false);
+    void Land(CombatEngine by, AbilityDef ability, float power, bool pulse, int healing, int longer, bool pet = false, int again = 0);
+    /// <param name="by">The warrior who begins or ends to protect them.</param>
+    void Shield(CombatEngine by, bool begins);
+    /// <summary>The warrior in front takes a share of a blow against one of this game.</summary>
+    void ShieldBlow(CombatEngine from, CombatMob mob, int share);
 }
 
 // Creatures that a server and several games share. The server keeps their health, effects and hate, with one engine per
@@ -61,14 +67,14 @@ public sealed partial class CombatEngine
 
     /// <summary>Set for somebody who plays on another computer.</summary>
     internal IFarAid? Aid { get; set; }
-    /// <summary>What their gear adds to the healing and length of the spell that arrives.</summary>
-    private (int Healing, int Longer) _aidFocus;
+    /// <summary>What their gear and abilities add to the healing and length of the spell that arrives, and to the second try of a Death Pact.</summary>
+    private (int Healing, int Longer, int Again) _aidFocus;
 
     /// <summary>Another player's spell reaches this one.</summary>
-    internal void LandFrom(CombatEngine caster, AbilityDef ability, float power, bool pulse, int healing, int longer)
+    internal void LandFrom(CombatEngine caster, AbilityDef ability, float power, bool pulse, int healing, int longer, int again = 0)
     {
         if (ability.Spell is not { } spell) return;
-        caster._aidFocus = (healing, longer);
+        caster._aidFocus = (healing, longer, again);
         LandOnPlayer(spell, new ClassCast(caster, ability, power, pulse));
     }
 
