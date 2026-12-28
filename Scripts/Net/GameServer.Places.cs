@@ -67,6 +67,6 @@ internal sealed partial class GameServer
         foreach (var g in _guests.Values.Where(g => g.Account == account).ToList()) Close(g, BanText(account));
         if (_held.TryGetValue(account.Name, out var place)) _held[account.Name] = place with { Until = 0 };
         Log($"{account.Name} is banned.");
-        GD.Print("They cannot make a new account from the same address either. From another one they still can with the server code.\nTo prevent that, type newcode. Existing players do not need the new one.");
+        GD.Print("They cannot make a new account from the same address either. From another one they still can.\nTo make that harder, type serverpassword and a password that they do not know. Existing players do not need it.");
     }
 }

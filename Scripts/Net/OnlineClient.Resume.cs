@@ -10,6 +10,8 @@ internal sealed partial class OnlineClient
     /// <summary>How many were playing when the server was greeted, and how many can.</summary>
     internal int Players { get; private set; }
     internal int Room { get; private set; }
+    /// <summary>New players need the server's password.</summary>
+    internal bool Locked { get; private set; }
     /// <summary>The connection broke off, and nobody ended it on purpose.</summary>
     internal bool CanResume => _closed && _key.Length > 0;
 

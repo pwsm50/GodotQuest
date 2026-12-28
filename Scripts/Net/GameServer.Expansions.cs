@@ -19,7 +19,7 @@ internal sealed partial class GameServer
             ["/killing"] = (n => n >= 0 && n < KillingWords.Length, "There is no such rule.", rule => _due.Enqueue(() => AllowKilling(rule))),
             ["/teams"] = (n => n >= 0 && n < TeamWords.Length, "There are no such teams.", rule => _due.Enqueue(() => DivideTeams(rule))),
             ["/items"] = (n => n is 0 or 1, "That is neither yes nor no.", yes => _due.Enqueue(() => AllowTaking(yes == 1))),
-        });
+        }, new() { ["/password"] = (ServerStore.WhyNotJoinPassword, password => _due.Enqueue(() => AskNewPlayers(password))) });
         if (!page.Start(_store.Settings.Port + 1)) { GD.Print("The settings page could not be opened, because its ports are taken."); return; }
         _page = page;
         GD.Print($"Settings page, on this computer only: {page.Address}");
@@ -38,7 +38,7 @@ internal sealed partial class GameServer
             done.Wait(2000);
         }
         int open = Expansions.Open;
-        return JsonSerializer.Serialize(new { name = _store.Settings.Name, open, says = Expansions.Describe(open), expansions = Expansions.Names.Select((n, i) => new { name = n, about = Expansions.Brings[i] }), killing = KillingState() });
+        return JsonSerializer.Serialize(new { name = _store.Settings.Name, password = _store.Settings.JoinPassword, open, says = Expansions.Describe(open), expansions = Expansions.Names.Select((n, i) => new { name = n, about = Expansions.Brings[i] }), killing = KillingState() });
     }
 
     private void SetExpansion(string arg)

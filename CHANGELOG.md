@@ -1,5 +1,14 @@
 # EverQuest changelog
 
+## Unreleased — Join a server without a code
+
+- The server code is gone. Whoever has a server's address makes an account and plays.
+- A host can set a server password for new players, with `serverpassword` or on the settings page. The login page asks for it only then.
+- The game remembers each server from the first visit and warns when another one answers at its address.
+- New accounts are limited to 6 a day from one internet address and 50 in total.
+- Server and players have to update together.
+- See [ask for a password](docs/hosting.md#ask-for-a-password).
+
 ## Unreleased — Quests that could not be finished, and copies from recipes
 
 - 292 recipes gave several full items with charges where EverQuest gives one, such as ten ten-dose potions instead of one. They earned up to 3,600 platinum a combine.

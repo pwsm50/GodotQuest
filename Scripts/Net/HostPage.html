@@ -16,6 +16,9 @@
   input { width: 24px; height: 24px; margin: 2px 0 0; flex: none; accent-color: #c9a662; cursor: inherit; }
   b { display: block; color: #f2ece0; font-size: 20px; font-weight: normal; }
   small { color: #a79e8f; font-size: 16px; }
+  #join { display: flex; gap: 12px; }
+  #join input { flex: 1; width: auto; height: auto; margin: 0; padding: 10px 12px; background: #05070a; color: #f2ece0; border: 1px solid #433a2c; border-radius: 8px; font: inherit; cursor: text; }
+  #join button { padding: 10px 20px; background: #2a2318; color: #e6c47c; border: 1px solid #c9a662; border-radius: 8px; font: inherit; cursor: pointer; }
   #said { min-height: 26px; margin-top: 24px; color: #b9d59a; }
   #said.bad { color: #e8a27a; }
 </style>
@@ -25,6 +28,9 @@
   <h1 id="name">Server</h1>
   <p>Check an expansion to open it for everyone. Each one needs those above it. Changes work at once and are kept.</p>
   <form id="list"></form>
+  <h2>New players</h2>
+  <p>Everybody who has the address can make an account. Set a password here to let in only those who know it. Whoever has an account is not asked.</p>
+  <form id="join"><input id="password" maxlength="40" placeholder="No password" aria-label="Server password" autocomplete="off"><button>Save</button></form>
   <h2>Player killing</h2>
   <p>Whom players can attack without a duel.</p>
   <form id="killing"></form>
@@ -52,6 +58,9 @@ function show(state) {
     list.append(row);
   });
   list.querySelectorAll('input').forEach((box, i) => { box.checked = i <= state.open; });
+  const password = document.getElementById('password');
+  if (password.value === (password.dataset.kept || '')) password.value = state.password || '';
+  password.dataset.kept = state.password || '';
   if (!state.killing) return;
   radios(killing, state.killing, '/killing');
   radios(document.getElementById('teams'), state.killing.teams, '/teams');
@@ -84,6 +93,12 @@ async function allow(path, rule) {
   try { show(await ask(path, { method: 'POST', body: JSON.stringify(rule) })); say('Saved.'); }
   catch (e) { say(e instanceof TypeError ? 'The server does not answer. Is it still running?' : e.message, true); refresh(true); }
 }
+document.getElementById('join').addEventListener('submit', async event => {
+  event.preventDefault();
+  const password = document.getElementById('password');
+  password.value = password.value.trim();
+  await allow('/password', password.value);
+});
 async function refresh(quiet) {
   try { show(await ask('/state')); if (!quiet && said.className) say(''); }
   catch { if (!quiet) say('The server does not answer. Is it still running?', true); }

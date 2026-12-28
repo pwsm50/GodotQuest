@@ -78,7 +78,7 @@ internal static class OnlineChecks
             server.ErrorDataReceived += Hear;
             server.BeginOutputReadLine();
             server.BeginErrorReadLine();
-            await Until(() => Said("Server code:"), "the server's start");
+            await Until(() => Said("Type help for commands"), "the server's start");
             await Wait(.3);
         }
         void Tell(string command) => server!.StandardInput.WriteLine(command);
@@ -95,9 +95,9 @@ internal static class OnlineChecks
             try { (await OnlineClient.LogInAsync(app, form)).Close(); return ""; }
             catch (OnlineException ex) { return ex.Message; }
         }
-        async Task TryLogin(string account, string password, string code, bool create)
+        async Task TryLogin(string account, string password, string joinPassword, bool create)
         {
-            app.LoginPage!.Use($"127.0.0.1:{Port}", account, password, code);
+            app.LoginPage!.Use($"127.0.0.1:{Port}", account, password, joinPassword);
             app.LoginPage.Submit(create);
             await Until(() => app.Online != null || app.LoginPage is { Status: not "Connecting…" }, "an answer to the login");
         }
@@ -109,17 +109,22 @@ internal static class OnlineChecks
             Make("Loner", "gfaydark").Write(CharacterSave.DirectoryPath);
             string alone = File.ReadAllText(Directory.GetFiles(CharacterSave.DirectoryPath).Single());
             await StartServer();
-            string code; lock (said) code = said.First(l => l.Contains("Server code:")).Split(':')[1].Trim();
-            var form = new LoginForm("127.0.0.1", Port, "friend", Password, code, true);
-            string wrong = (code[0] == 'A' ? 'B' : 'A') + code[1..], other = code[..^1] + (code[^1] == 'A' ? 'B' : 'A');
-
-            Check((await Refused(form with { Code = "" })).Contains("server code"), "a first visit needs the server code");
-            Check((await Refused(form with { Code = other })).Contains("does not belong"), "a server with another certificate is not trusted");
-            string refused = await Refused(form with { Code = wrong });
-            Check(refused != "", "a wrong secret makes no account: " + refused);
+            var form = new LoginForm("127.0.0.1", Port, "friend", Password, "", true);
             friend = await OnlineClient.LogInAsync(app, form);
             Check(friend.Characters().Count == 0 && KnownServer.Read() is [{ Account: "friend" }], "the second player has an account without characters");
             Check(!File.ReadAllText(Path.Combine(CharacterSave.TestFolder!, "online.json")).Contains(Password) && !ServerSaves().Contains(Password), "no password is written anywhere");
+
+            // Somebody else's server at the address that this computer knows.
+            var mine = KnownServer.Read().Single();
+            string proof = mine.Certificate;
+            var crypto = new Crypto();
+            mine.Certificate = crypto.GenerateSelfSignedCertificate(crypto.GenerateRsa(2048), $"CN={Wire.CertificateName}", "20200101000000", "20991231235959").SaveToString();
+            mine.Remember();
+            string warned = "";
+            try { (await OnlineClient.LogInAsync(app, form with { Create = false })).Close(); } catch (OnlineException ex) when (ex.Another) { warned = ex.Message; }
+            Check(warned != "" && KnownServer.Read().Single().Certificate == mine.Certificate, "another server at a known address is not trusted: " + warned);
+            Check(await Refused(form with { Create = false, Trust = true }) == "" && KnownServer.Read().Single().Certificate == proof, "unless the player says so");
+            friend = await OnlineClient.LogInAsync(app, form with { Create = false });
 
             // A server's character file, copied among the player's own.
             var copied = Make("Copied", "gfaydark");
@@ -134,7 +139,18 @@ internal static class OnlineChecks
             await Picture("1-login", .5);
             await TryLogin("Paula", Password, "", false);
             Check(app.Online == null && app.LoginPage!.Status != "", "an unknown account is refused: " + app.LoginPage?.Status);
-            await TryLogin("Paula", Password, code, true);
+
+            // A host who wants to know their players.
+            Tell("serverpassword open sesame");
+            await Until(() => Said("open sesame"), "the server's password", 5);
+            await TryLogin("Paula", Password, "", true);
+            Check(app.Online == null && app.LoginPage!.AsksJoinPassword, "a server with a password asks a new player for it: " + app.LoginPage?.Status);
+            await Picture("1b-password", .5);
+            await TryLogin("Paula", Password, "close sesame", true);
+            Check(app.Online == null && app.LoginPage!.Status.Contains("server password is not right"), "a wrong one makes no account: " + app.LoginPage?.Status);
+            friend = await OnlineClient.LogInAsync(app, form with { Create = false });
+            Check(friend.Connected, "whoever has an account needs no server password");
+            await TryLogin("Paula", Password, " open sesame ", true);
             Check(app.Online != null && app.LoginPage == null, "the game makes an account and logs in " + app.LoginPage?.Status);
             await Until(() => app.Menu is { Select: null }, "the characters on the server");
             Check(true, "characters of single player are not offered on the server");
@@ -220,8 +236,8 @@ internal static class OnlineChecks
                 Check((await Change("not-the-old-one", fresh, fresh)).Contains("old password is not right"), "nobody changes it without the old one");
                 Check((await Change(Password, fresh, fresh)).Contains("is changed"), "the player changes their password");
                 Check(!ServerSaves().Contains(fresh) && !File.ReadAllText(Path.Combine(files, "accounts.json")).Contains(fresh), "and it is written nowhere");
-                Check((await Refused(form with { Account = "Paula", Code = "", Create = false })).Contains("not right"), "the old one no longer works");
-                Check(await Refused(form with { Account = "Paula", Password = fresh, Code = "", Create = false }) == "", "but the new one does");
+                Check((await Refused(form with { Account = "Paula", Create = false })).Contains("not right"), "the old one no longer works");
+                Check(await Refused(form with { Account = "Paula", Password = fresh, Create = false }) == "", "but the new one does");
             }
             async Task Deleting()
             {
@@ -634,7 +650,7 @@ internal static class OnlineChecks
             Check(!Directory.Exists(Path.Combine(CharacterSave.TestFolder!, "world")) || Directory.GetFiles(Path.Combine(CharacterSave.TestFolder!, "world"), "*", SearchOption.AllDirectories).Length == 0, "and so are the zones of single player");
             await Picture("5-stopped", .5);
 
-            // The next day, without the code. The zone has slept long enough for the dead to come back.
+            // The next day. The zone has slept long enough for the dead to come back.
             string sleeping = Path.Combine(files, "zones", zone + ".json"), kept = File.ReadAllText(sleeping);
             var sleep = System.Text.Json.Nodes.JsonNode.Parse(kept)!;
             Check(sleep["Actors"]![prey]?["Dead"]?.GetValue<bool>() == true, "the server remembers who is dead");
@@ -646,7 +662,7 @@ internal static class OnlineChecks
             Check(app.Online == null, "a wrong password is refused: " + app.LoginPage?.Status);
             await Wait(2);
             await TryLogin("Paula", Password, "", false);
-            Check(app.Online != null, "the server is known without its code " + app.LoginPage?.Status);
+            Check(app.Online != null, "the player logs in again " + app.LoginPage?.Status);
             await Until(() => app.SelectReady && app.Menu?.Select != null && app.Stage?.Draft?.Name == "Firsty", "the character of yesterday");
             Check(app.Stage!.ZoneCode == far, "the character is where they were");
             Press("EnterWorld");

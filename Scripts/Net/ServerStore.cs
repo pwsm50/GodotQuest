@@ -27,8 +27,8 @@ internal sealed class ServerSettings
     /// <summary>A name of duckdns.org that follows the address of this home, and the password for it.</summary>
     public string DuckName { get; set; } = "";
     public string DuckToken { get; set; } = "";
-    /// <summary>The first part of the server code. Whoever has it can make an account.</summary>
-    public string Secret { get; set; } = "";
+    /// <summary>What a new player has to know to make an account. Empty, as it is unless the host sets one: anybody can.</summary>
+    public string JoinPassword { get; set; } = "";
 }
 
 /// <summary>Deaths and coin that wait for somebody to come back, by character.</summary>
@@ -81,8 +81,7 @@ internal sealed partial class ServerStore
         Directory.CreateDirectory(folder);
         Settings = Load<ServerSettings>("server") ?? new ServerSettings();
         if (Settings.World == "") Settings.World = Guid.NewGuid().ToString("N");
-        if (Settings.Secret.Length != Wire.SecretLetters) NewSecret();
-        else Put("server", Settings);
+        Put("server", Settings);
         foreach (var account in Load<List<Account>>("accounts") ?? []) _accounts[account.Name] = account;
         _guilds = Load<List<Guild>>("guilds") ?? [];
         foreach (var guild in _guilds) guild.Complete();
@@ -94,11 +93,11 @@ internal sealed partial class ServerStore
     internal Feuds Feuds { get; }
     internal void SaveFeuds() => Put("feuds", Feuds);
 
-    internal void NewSecret()
-    {
-        Settings.Secret = Wire.Spell(RandomNumberGenerator.GetBytes(8), Wire.SecretLetters);
-        Put("server", Settings);
-    }
+    internal static string? WhyNotJoinPassword(string password) => password.Length is > 0 and < 4 or > 40 ? "A server password has 4 to 40 characters." : null;
+
+    /// <summary>Whether somebody with this server password may make an account.</summary>
+    internal bool Admits(string password)
+        => Settings.JoinPassword == "" || CryptographicOperations.FixedTimeEquals(System.Text.Encoding.UTF8.GetBytes(password.Trim()), System.Text.Encoding.UTF8.GetBytes(Settings.JoinPassword));
 
     // A damaged accounts file must stop the server. Starting without it would write an empty one over it.
     private T? Load<T>(string name) where T : class
