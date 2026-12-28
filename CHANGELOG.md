@@ -3,6 +3,7 @@
 ## Unreleased — The cursor stays when you zone
 
 - Crossing a zone line with a mouse button held down no longer hides the cursor until the next click.
+
 ## Unreleased — Names in con colors
 
 - The name of the creature you target takes its con color, over its head and in the target window, and gets its usual color back afterwards. Names of players keep theirs.
