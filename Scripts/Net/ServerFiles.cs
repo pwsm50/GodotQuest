@@ -55,7 +55,8 @@ internal static class ServerFiles
             GD.Print($"{zones.Count} zones, {bytes / 1048576.0:0} MB, are in\n  {target}");
             if (dry.Count > 0) GD.Print($"No regions file, so creatures only stand near their real places: {string.Join(", ", dry)}");
             foreach (string problem in problems) GD.PrintErr("Not prepared: " + problem);
-            GD.Print($"Copy that folder to the server's computer, into\n  %APPDATA%\\Godot\\app_userdata\\Camp Check\\server\nso that it is called {GameServer.WorldFolder} there. Then restart the server.");
+            if (!Path.GetFullPath(opts.ServerFiles!).Equals(Path.GetFullPath(ProjectSettings.GlobalizePath("user://server")), StringComparison.OrdinalIgnoreCase))
+                GD.Print($"Copy that folder to the server's computer, into\n  %APPDATA%\\Godot\\app_userdata\\Camp Check\\server\nso that it is called {GameServer.WorldFolder} there. Then restart the server.");
             return 0;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException)
@@ -79,6 +80,8 @@ internal static class ServerFiles
 
     private static void Copy(string from, string to)
     {
+        // A copy keeps the time of its original.
+        if (new FileInfo(to) is { Exists: true } there && new FileInfo(from) is var here && there.Length == here.Length && there.LastWriteTimeUtc == here.LastWriteTimeUtc) return;
         Directory.CreateDirectory(Path.GetDirectoryName(to)!);
         File.Copy(from, to, overwrite: true);
     }

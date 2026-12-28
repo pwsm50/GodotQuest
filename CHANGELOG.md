@@ -13,6 +13,7 @@
 - **Game Files** on the first screen changes the folder later, and can check every file against a list.
 - `package.cmd` makes one setup file with the game and the server, which needs no other program. It can carry a server's address and code.
 - The server can open its port on the router (`internet on`) and keep a DuckDNS name up to date (`duckdns`).
+- **Host a server** is one script. It asks four questions the first time and does the rest: firewall, zones, router, starting with Windows, staying awake, daily backups, and starting again after a crash or an update.
 - Spell effects are read from the EverQuest installation like everything else.
 - See [host a server and play together](docs/hosting.md) and [packaging](docs/reference/packaging.md).
 

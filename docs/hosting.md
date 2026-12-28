@@ -10,34 +10,37 @@ This guide is for somebody who has never done this. It has four parts: [set up t
 
 ## 1. Set up the server
 
-### Install it 🔸
+One file to install and one to double-click. 🔸
 
-1. Run the setup file on the server computer, the same one that players get. It needs no administrator rights.
+1. Run the setup file on the server computer, the same one that players get.
 2. In the Start menu, choose **EverQuest Fan Game → Host a server**.
-3. If Windows asks whether it may use the network, allow it, with **Private networks** ticked.
-4. The window shows the **server code**, 20 letters and digits. Every new player needs it once.
+3. Answer four questions: the server's name, whether anybody plays from outside your home, whether the server starts when you sign in, and whether it keeps running with the lid closed.
+4. Allow it when Windows asks for permission. That is for the firewall and the lid.
+5. If the computer has none of the game's files yet, a window asks for a folder. Choose an EverQuest installation, prepared files, or a `world` folder (below).
 
-Leave the window open. Closing it stops the server. From the project's own folder, `server.cmd` starts the same server.
+The rest happens by itself. The window ends with the **server code**, 20 letters and digits. Every new player needs it once. Leave the window open: closing it stops the server.
 
-### Give the server its zones
+**Host a server** always starts the server, also the next time. It asks again only when you type `setup` in the server window. It also does this without being told:
 
-The server needs to know the ground, walls and water of every zone. Without these files players still see each other, but everybody fights creatures of their own.
+- prepares the zones, and prepares them again after an update
+- opens the port on the router, and keeps the DuckDNS name up to date
+- keeps the computer from going to sleep
+- makes a backup every day, and keeps the last seven
+- starts the server again if it crashes
 
-- **The server computer also has the game's files:** start **Prepare zones for the server** in the folder `host` of the game. The first time takes about ten minutes. 🔸
-- **They are on another computer:** start it there. At the end, copy the folder `world` from `%APPDATA%\Godot\app_userdata\Camp Check\server` to the same place on the server computer. It has 2.3 GB. From the project's own folder, `server-files.cmd` does the same and opens the folder. 🔸
+**A laptop without EverQuest** only needs the ground of the zones, 2.3 GB instead of about 19. On the computer that has the project and the game's files, double-click `server-files.cmd`. It opens a folder with `world` in it. Copy `world` to a USB stick and choose it in step 5. These files come from EverQuest, so do not put them on GitHub or anywhere public.
 
-Then type `stop` in the server window and start it again. It says how many zones have shared creatures. It should be about 176. These files come from EverQuest. Do not put them on GitHub or anywhere public.
+### What no script can do 🔸
 
-### Let players in from outside your home 🔸
+| You do this yourself | When |
+| --- | --- |
+| Make a free name at [DuckDNS](https://www.duckdns.org) and paste its name and token | Once, for players outside your home. The script opens the page |
+| On the router, pass UDP port **27960** on to the server computer | Only if the server window says that the router refuses. Look for *port forwarding*, and give the computer a fixed address there |
+| Ask your internet provider for a public address | Only if the server window says that your router's address cannot be reached from the internet. The other way is a small rented Windows computer |
+| Press **More info → Run anyway** | When Windows warns about the setup file, which has no paid signature |
+| Sign in to Windows | After it has restarted for its own updates. Then the server starts by itself |
 
-Players at home need nothing more. For everybody else the router must pass UDP port **27960** on to the server computer.
-
-1. Type `internet on` in the server window. The server asks the router to open the port, and says whether that worked and which address players use. `internet off` closes it again. It does so by itself when the server stops.
-2. **If the router refuses**, open its settings page, look for *port forwarding*, and pass UDP port 27960 on to the server computer. Give that computer a fixed address there too.
-3. **If the server says that your provider shares one address between several homes**, no setting on the router helps. Ask the provider for a public address of your own, or run the server on a small rented Windows computer.
-4. A home address can change. A free name from [DuckDNS](https://www.duckdns.org) keeps pointing at it: make one there, then type `duckdns yourname your-token` in the server window. Players use `yourname.duckdns.org`.
-
-What this exposes: anybody on the internet can send something to that one port. The connection is encrypted, an account needs the server code, and the server cuts off whoever does not log in. Nothing else on the computer is reachable through it.
+What an open port exposes: anybody on the internet can send something to that one port. The connection is encrypted, an account needs the server code, and the server cuts off whoever does not log in. Nothing else on the computer is reachable through it.
 
 ### Choose the expansions 🔸
 
@@ -48,24 +51,13 @@ A new server has only the classic game open.
 
 [What each one opens](reference/expansions.md).
 
-### Keep the laptop awake 🔸
-
-- **Settings → System → Power**: never sleep while plugged in.
-- **Control Panel → Power Options → Choose what closing the lid does**: do nothing while plugged in.
-- Windows restarts by itself for updates and does not start the server again. After a restart, sign in and choose **Host a server** again.
-
 ## 2. Make the setup file
 
 Do this on the computer that has the project.
 
-1. Double-click `package.cmd`. The first time it downloads two free tools, about 1 GB, and it takes some minutes. 🔸
-2. To put the server into it, run it once from PowerShell like this. It remembers both for the next time, outside the project:
-
-   ```powershell
-   .\tools\package.ps1 -Address yourname.duckdns.org -Code ABCDEFGHJKLMNPQRSTUV -ServerName "Our server"
-   ```
-
-3. The file `EverQuest-Setup-<date>.exe` is in the folder `dist`. Hand it out yourself. Anybody who has it also has the address and the code.
+1. Double-click `package.cmd`. The first time it downloads two free tools, about 1.2 GB. 🔸
+2. It asks for the address, the code and the name of your server, and remembers them outside the project. With them, players do not have to type anything. Leave the address empty for a setup without a server.
+3. A folder opens with `EverQuest-Setup-<date>.exe`. Hand it out yourself. Anybody who has it also has the address and the code.
 
 [Packaging](reference/packaging.md) explains what is in it.
 
@@ -106,6 +98,8 @@ Type these in the server window:
 | `zones` | The zones in use |
 | `settings` | Opens the page with the checkboxes for the expansions |
 | `expansions kunark` | The same without the page. `expansions` alone shows what is open |
+| `setup` | Stops the server, asks the four questions again and starts it |
+| `backup` | Makes a backup now |
 | `internet on`, `internet off` | Opens or closes the port on the router |
 | `duckdns name token` | Keeps a DuckDNS name pointing at this server |
 | `help` | All of these |
@@ -114,23 +108,17 @@ Always end the server with `stop`. If the laptop loses power, players lose at mo
 
 ### Updates
 
-Make a new setup file and hand it out. It installs over the old one, and keeps characters, settings and prepared files. The host types `stop`, runs it, and starts the server again. After an update that changes online play, server and players must all have the new one. If somebody forgets, the game says whether the game or the server is too old.
+Make a new setup file with `package.cmd`, and run it on the server computer and on every player's. It installs over the old one, and keeps characters, settings and prepared files. A running server saves, stops, and starts again by itself when the setup is done. 🔸
 
-On a computer with the project, `server.cmd` and `play.cmd` fetch the latest version each time they start.
+After an update that changes online play, server and players must all have the new one. If somebody forgets, the game says whether the game or the server is too old.
 
-Prepare the zones for the server again only when the [changelog](../CHANGELOG.md) says that zones are read again.
+On a computer with the project, `server.cmd` and `play.cmd` fetch the latest version each time they start. `server.cmd` is the same as **Host a server**.
 
 ### Backups 🔸
 
-Everything is in `%APPDATA%\Godot\app_userdata\Camp Check\server`. Type `stop`, then paste this in PowerShell on the server computer. It makes a small file with the date in your Documents, without the big `world` folder:
+The server makes one when it starts and then every day, in the folder `backups` in `%APPDATA%\Godot\app_userdata\Camp Check\server`. Type `backup` for one right now. Copy one to another computer or a USB stick now and then: the seven on the laptop are lost with the laptop. Keep it private, because it holds the server's key and the accounts.
 
-```powershell
-Compress-Archive (Get-ChildItem "$env:APPDATA\Godot\app_userdata\Camp Check\server" -Exclude world) "$HOME\Documents\eq-server-$(Get-Date -Format yyyy-MM-dd-HHmm).zip"
-```
-
-Copy that file to another computer or a USB stick now and then, and always before you change something. Keep it private: it holds the server's key and the accounts.
-
-- **To go back:** type `stop`, delete everything in the server folder except `world`, unzip the backup into it, and start the server.
+- **To go back:** type `stop`, delete everything in the server folder except `world` and `backups`, unzip the backup into it, and start the server.
 - **To move to another computer:** set that one up with part 1, start and stop the server there once, then do the same.
 - **Only one character is broken:** the folder `characters` has a `.bak` file next to each character, from the save before. Stop the server, rename the broken file, and take `.bak` off the end of the other one.
 
@@ -147,7 +135,7 @@ Look at what the game says:
 | The server code is not right | The host may have made a new one. Ask for it |
 | The account name or password is not right | The host types `password name newpassword` |
 | This game is older than the server | Install the newest setup file |
-| The server is older than this game | The host types `stop`, installs the newest setup file and starts the server |
+| The server is older than this game | The host runs the newest setup file |
 | The server is full | It takes 12 players. `MaxPlayers` in `server.json` changes that, while the server is stopped |
 
 **The server does not answer.** Go through these in order:
@@ -158,4 +146,4 @@ Look at what the game says:
 4. **At home:** Windows may be blocking it. Open **Windows Security → Firewall & network protection → Allow an app through firewall**, and look for EverQuest (or Godot, when it runs from the project). **Private** must be ticked. The home network must also be set to **Private network** in **Settings → Network & internet**. The game uses UDP port 27960.
 5. **Away from home:** type `internet on` again and read what the server says. Compare the address it names with what the DuckDNS name points to. Try from a phone's hotspot, not from the home network.
 
-If the connection works but **creatures are not shared**, the server has no files for that zone. Its window names the zone. Do [Give the server its zones](#give-the-server-its-zones) again.
+If the connection works but **creatures are not shared**, the server has no files for that zone. Its window names the zone. Type `setup` and choose a folder that has it.

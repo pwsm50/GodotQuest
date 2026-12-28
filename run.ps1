@@ -9,7 +9,9 @@ param(
     [string]$Cache = "",
     [string]$Assets = "",
     [switch]$Rebake,
-    [switch]$NoQuit
+    [switch]$NoQuit,
+    # Started by Windows after signing in. For the server.
+    [switch]$Auto
 )
 
 $ErrorActionPreference = "Stop"
@@ -110,11 +112,13 @@ if (-not (Test-Path -LiteralPath $convProj -PathType Leaf)) {
     Fail "Converter project not found at $convProj. Pull the latest main branch first."
 }
 
-# The server has no pictures, so it does not need the converter.
-if ($Mode -ne "server") {
-    Write-Step "Building converter (Release)"
-    & dotnet build $convProj -c Release --nologo -v:minimal
-    if ($LASTEXITCODE -ne 0) { Fail "Converter build failed." }
+# The server needs the converter too, to prepare its zones.
+Write-Step "Building converter (Release)"
+& dotnet build $convProj -c Release --nologo -v:minimal
+if ($LASTEXITCODE -ne 0) { Fail "Converter build failed." }
+if ($Mode -eq "server") {
+    & dotnet build (Join-Path $root "tools\EqExtractor") -c Release --nologo -v:minimal
+    if ($LASTEXITCODE -ne 0) { Fail "Extractor build failed." }
 }
 
 Write-Step "Building Godot project (Debug)"
@@ -123,10 +127,8 @@ if ($LASTEXITCODE -ne 0) { Fail "Godot C# build failed." }
 
 if ($Mode -eq "server") {
     Write-Step "Starting the server. Type stop in this window to end it."
-    $a = @("--headless", "--path", $root, "--", "--server")
-    & $godotExe @a
-    if ($LASTEXITCODE -ne 0) { Fail "Server exited with code $LASTEXITCODE" }
-    exit 0
+    & (Join-Path $root "tools\setup\host.ps1") -Program $godotExe -Project $root -Version (& git -C $root rev-parse --short HEAD) -Auto:$Auto
+    exit $LASTEXITCODE
 }
 
 if ($Mode -eq "server-files") {

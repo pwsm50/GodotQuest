@@ -115,6 +115,8 @@ internal sealed partial class GameServer : Node
             SweepCalls();
             Sweep(now);
             if (now >= _nextName) UpdateName();
+            if (now >= _nextBackup) Backup();
+            if (File.Exists(UpdateFile)) { File.Delete(UpdateFile); GD.Print("A newer version is being installed."); Stop(ForUpdate); }
         }
         if (_stopAt is not { } end || now < end && _guests.Count > 0) return;
         // The router is told to close the port, but a slow one does not hold up the end.
@@ -125,7 +127,7 @@ internal sealed partial class GameServer : Node
         _page?.Dispose();
         _host.Destroy();
         Log("The server has stopped.");
-        Stopped?.Invoke(0);
+        Stopped?.Invoke(_ending);
     }
 
     private void Receive()
@@ -464,9 +466,14 @@ internal sealed partial class GameServer : Node
         foreach (var action in later) action();
     }
 
-    internal void Stop()
+    /// <summary>What host.ps1 does after the server: nothing, ask its questions again, or leave the rest to the setup file.</summary>
+    private const int ForSetup = 10, ForUpdate = 11;
+    private int _ending;
+
+    internal void Stop(int ending = 0)
     {
         if (_stopAt != null) return;
+        _ending = ending;
         _stopAt = Now + 8;
         if (_store.Settings.Internet) CloseDoor();
         Log(_guests.Count > 0 ? "Stopping. Players save first." : "Stopping.");
@@ -486,7 +493,7 @@ internal sealed partial class GameServer : Node
         switch (parts[0].ToLowerInvariant())
         {
             case "help":
-                GD.Print("who                      Who is playing\ncode                     Show the server code\nnewcode                  Make a new server code. Accounts keep working\naccounts                 List the accounts\npassword <name> <new>    Give an account a new password\nkick <name>              Send a player away\nsay <text>               Tell everyone something\nzones                    Show the zones that are awake\nexpansions [name]        Show or change which expansions are open\nsettings                 Open the page with the checkboxes\ninternet on|off          Let players in from outside your home, or not\nduckdns <name> <token>   Keep a free name of duckdns.org on this home's address\nstop                     Save and stop the server");
+                GD.Print("who                      Who is playing\ncode                     Show the server code\nnewcode                  Make a new server code. Accounts keep working\naccounts                 List the accounts\npassword <name> <new>    Give an account a new password\nkick <name>              Send a player away\nsay <text>               Tell everyone something\nzones                    Show the zones that are awake\nexpansions [name]        Show or change which expansions are open\nsettings                 Open the page with the checkboxes\ninternet on|off          Let players in from outside your home, or not\nduckdns <name> <token>   Keep a free name of duckdns.org on this home's address\nbackup                   Make a backup now. One is made every day\nsetup                    Ask the questions of the first start again\nstop                     Save and stop the server");
                 break;
             case "who":
                 GD.Print($"{Playing} playing.");
@@ -523,6 +530,8 @@ internal sealed partial class GameServer : Node
                 UpdateName(true);
                 break;
             case "zones": ListZones(); break;
+            case "backup": Backup(); break;
+            case "setup": Stop(ForSetup); break;
             case "say": if (arg != "") Tell(_guests.Values.Where(g => g.Playing), "The host says, “" + arg + "”"); break;
             case "stop": case "exit": case "quit": Stop(); break;
             default: GD.Print("Unknown command. Type help."); break;
@@ -585,6 +594,8 @@ internal sealed partial class GameServer : Node
         string folder = opts.ServerData ?? ProjectSettings.GlobalizePath("user://server");
         try
         {
+            Directory.CreateDirectory(folder);
+            File.Delete(Path.Combine(folder, UpdateFileName));
             var server = new GameServer(new ServerStore(folder), opts);
             if (opts.Port is { } port) server._store.Settings.Port = port;
             if (server.Open() is { } problem)
@@ -595,6 +606,7 @@ internal sealed partial class GameServer : Node
             }
             // Thirty rounds a second are plenty, and an idle server should cost nothing.
             Engine.MaxFps = 30;
+            StayAwake();
             server.Stopped += leave;
             host.AddChild(server);
             GD.Print($"\n{server._store.Settings.Name} is open on UDP port {server._store.Settings.Port}. Protocol {Wire.Protocol}.\nFiles: {folder}");

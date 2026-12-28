@@ -11,6 +11,15 @@
 - `EqTools` starts the extractor and the converter: from `tools` beside the packaged game, otherwise from their build folders.
 - Licences are in `licenses`. The quest scripts are GPLv3, so their text goes along as `quest-scripts.zip`.
 
+## Host a server
+
+`tools/setup/host.ps1` is the one script for hosts. The installed game starts it with `host/Host a server.cmd`, and the project with `server.cmd`.
+
+- Its answers go into `server.json`. `host.json` beside it says that the questions were asked and for which version the zones were prepared.
+- It reads the exit code of the server: 0 ends, 10 asks the questions again (`setup`), 11 leaves the rest to a running setup file, anything else starts the server again after ten seconds, unless it ran for less than a minute.
+- `setup.nsi` ends a running server with the file `stop-for-update` in the server's folder, and starts it again afterward.
+- Backups and staying awake are in `Scripts/Net/GameServer.Upkeep.cs`.
+
 ## The first launch
 
 `SetupPage` asks for one folder before the character and server pages, when there are no prepared files or the chosen folder is gone. `AssetFolder.Look` decides what it is:
