@@ -386,7 +386,8 @@ internal static class ClassSpellChecks
         var (_, quiet) = Caster(ClassId.Wizard, 65);
         CombatMob angry = Custom(quiet, ClassId.Warrior, 60);
         quiet.Anger(angry, 1000f);
-        Cast(quiet, "wizard_concussion", angry);
+        // The creature strikes back meanwhile, and a blow can break the spell.
+        for (int i = 0; i < 5 && angry.Threat[quiet] >= 1000f; i++) { Cast(quiet, "wizard_concussion", angry); quiet.Tick(5f); }
         Check(angry.Threat[quiet] is >= 1f and < 1000f, $"Concussion lowers a threat of 1000 to {angry.Threat[quiet]:0}");
 
         var (bard, song) = Caster(ClassId.Bard, 65);

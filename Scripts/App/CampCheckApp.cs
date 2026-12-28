@@ -191,7 +191,7 @@ public abstract partial class CampCheckApp : Node3D
         }
 
         // Checks begin with the classic game, whatever this computer's private world has.
-        if (!opts.SelfTest) Expansions.Set(Expansions.Private);
+        if (!opts.SelfTest) { Expansions.Set(Expansions.Private); RecoveryRates.Set(RecoveryRates.Private); }
         // And with characters who can do everything of their level.
         CampCheck.Game.Combat.Training.FullKits = opts.SelfTest || WindowSetup.IsCheck;
         GameIcons.UseAssets(EqAssetsIndex.ResolveAssetsRoot(opts.Assets)); // The loading screen shows art before the world sets this.

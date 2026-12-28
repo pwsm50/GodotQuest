@@ -5,13 +5,16 @@ using Godot;
 namespace CampCheck.UI;
 
 /// <summary>
-/// The window with a checkbox for every expansion. The player opens and closes them for the private world of this computer. On a server
-/// it shows what the host has opened.
+/// The settings of the world: a checkbox for every expansion, and how fast health and mana come back. The player sets them for the private
+/// world of this computer. On a server it shows what the host has chosen.
 /// </summary>
 internal sealed partial class ExpansionsPage : Control
 {
-    private const int W = 1040, H = 800, RowHeight = 92;
+    private const int W = 1040, H = 960, RowHeight = 92;
+    /// <summary>A click goes on to the next of these.</summary>
+    private static readonly int[] Rates = [100, 150, 200, 300, 500, 1000, 2000, 5000, 10000];
     private readonly List<Button> _boxes = [];
+    private readonly List<Label> _rates = [];
 
     internal event Action? Closed;
 
@@ -25,10 +28,10 @@ internal sealed partial class ExpansionsPage : Control
         dim.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         var box = Box(this, 0, 0, W, H, "101219", "433a2c", 16);
         Corners(box, W, H);
-        Txt(box, "Expansions", 60, 36, 900, 72, 48, Gold, true);
+        Txt(box, "World Settings", 60, 36, 900, 72, 48, Gold, true);
         Rule(box, 60, 116, W - 120);
         Txt(box, server == null ? "Check an expansion to open it in this world. Each one needs those above it."
-            : $"The host of {server} decides which expansions are open there.", 60, 132, W - 120, 40, 22, "d8d0c0");
+            : $"The host of {server} decides these settings.", 60, 132, W - 120, 40, 22, "d8d0c0");
         for (int i = 0; i < Expansions.Names.Length; i++)
         {
             int expansion = i;
@@ -42,6 +45,18 @@ internal sealed partial class ExpansionsPage : Control
             Txt(tick, "✓", 0, 0, 38, 36, 27, Gold, bold: true, align: Center).Name = "Tick";
             _boxes.Add(row);
         }
+        Txt(box, "Health and mana recovery" + (server == null ? ". Click to change." : ""), 60, 658, W - 120, 36, 22, "d8d0c0");
+        for (int i = 0; i < RecoveryRates.Names.Length; i++)
+        {
+            int which = i;
+            var row = Btn(box, "", 60 + i % 2 * 465, 700 + i / 2 * 68, 455, 60, () => Hasten(which));
+            row.Name = $"Recovery{i}";
+            row.Disabled = server != null;
+            Txt(row, RecoveryRates.Names[i], 24, 0, 300, 58, 23, White);
+            var rate = Txt(row, "", 310, 0, 121, 58, 25, Gold, bold: true, align: Right);
+            rate.Name = "Rate";
+            _rates.Add(rate);
+        }
         Btn(box, "Done", W - 250, H - 106, 190, 68, () => Closed?.Invoke(), true, 26).Name = "Done";
         void Arrange()
         {
@@ -51,7 +66,9 @@ internal sealed partial class ExpansionsPage : Control
         Resized += Arrange;
         Show(Expansions.Open);
         Expansions.Changed += Follow;
-        TreeExited += () => Expansions.Changed -= Follow;
+        RecoveryRates.Changed += ShowRates;
+        TreeExited += () => { Expansions.Changed -= Follow; RecoveryRates.Changed -= ShowRates; };
+        ShowRates();
     }
 
     public override void _Ready() => SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
@@ -64,6 +81,19 @@ internal sealed partial class ExpansionsPage : Control
         int open = Expansions.Has(expansion) ? expansion - 1 : expansion;
         Expansions.Private = open;
         Expansions.Set(open);
+    }
+
+    private static void Hasten(int which)
+    {
+        int now = RecoveryRates.Current.At(which);
+        var rates = RecoveryRates.Current.With(which, Rates.FirstOrDefault(r => r > now, Rates[0]));
+        RecoveryRates.Private = rates;
+        RecoveryRates.Set(rates);
+    }
+
+    private void ShowRates()
+    {
+        for (int i = 0; i < _rates.Count; i++) _rates[i].Text = RecoveryRates.Current.At(i) + "%";
     }
 
     private void Show(int open)

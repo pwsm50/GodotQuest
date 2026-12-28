@@ -150,7 +150,7 @@ public static class SkillDatabase
         Add(AlcoholTolerance, "Alcohol Tolerance", SkillCategory.Utility, "STA", "Sober up sooner after a drink.");
         Add(SenseHeading, "Sense Heading", SkillCategory.Utility, "WIS", "Sense the compass direction.");
         Add(BindWound, "Bind Wound", SkillCategory.Defense, "WIS", "Bandage wounds with a delay.");
-        Add(Meditate, "Meditate", SkillCategory.Defense, "INT", "Sit and recover mana faster.");
+        Add(Meditate, "Meditate", SkillCategory.Defense, "INT", "Recover mana faster, sitting or not.");
         Add(Channeling, "Channeling", SkillCategory.Defense, "CON", "Keep a spell cast when struck.");
         Add(Backstab, "Backstab", SkillCategory.Weapon, "DEX", "Rogue backstab.");
         Add(Sneak, "Sneak", SkillCategory.Utility, "AGI", "Move quietly.");

@@ -86,7 +86,7 @@ internal sealed partial class CharacterSelectPage : ScenePage
         var folder = Plain(_left, "Game Files", Margin + 430, 0, 220, 64, files, 25);
         folder.Name = "GameFiles";
         folder.Alignment = HorizontalAlignment.Left;
-        var unlocks = Plain(_left, "Expansions", Margin + 640, 0, 220, 64, expansions, 25);
+        var unlocks = Plain(_left, "World Settings", Margin + 640, 0, 220, 64, expansions, 25);
         unlocks.Name = "Expansions";
         unlocks.Alignment = HorizontalAlignment.Left;
         Resized += Arrange;

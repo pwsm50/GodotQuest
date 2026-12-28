@@ -1014,16 +1014,9 @@ public sealed class CharacterState
 
     // ----------------------------------------------------------------- derived stats
 
-    private int HpContribution(int stamina)
-        => ClassDef.BaseHp + (Level - 1) * ClassDef.HpPerLevel + Math.Max(0, stamina - 75) * Level / 10;
+    private int HpContribution(int stamina) => LifePools.Health(Class, Level, stamina);
 
-    private int ManaContribution(int manaAttribute)
-    {
-        if (!ClassDef.ManaStat.HasValue) return 0;
-        if (ClassDef.IsHybrid && Level < 9) return 0;
-        int levels = Level - (ClassDef.IsHybrid ? 8 : 0);
-        return (int)(ClassDef.ManaPerStat * manaAttribute + levels * ClassDef.ManaPerLevel);
-    }
+    private int ManaContribution(int manaAttribute) => ClassDef.ManaStat.HasValue ? LifePools.Mana(Level, manaAttribute, ClassDef.IsHybrid) : 0;
 
     private int EnduranceContribution(int stamina)
         => 100 + (Level - 1) * 8 + Math.Max(0, stamina - 75);

@@ -230,12 +230,12 @@ public partial class GameplaySession
         Nearby(b.Actor,ChatKind.Combat,$"{b.Actor.Name} has fallen.");
     }
 
-    /// <summary>Everyone sits when there is nothing to do, and casters also in a fight, as long as no enemy is after them.</summary>
+    /// <summary>Whoever is wounded sits when there is nothing to do. Mana comes back as fast standing.</summary>
     private static bool Sits(TestPlayer b,Band band)
     {
         var (s,engine)=(b.State,b.Engine);
-        if(engine.PlayerMoving || engine.IsCasting || engine.IsAutoAttacking || engine.IsFeigned || s.IsHelpless || s.Hp>=s.MaxHp && s.Mana>=s.MaxMana) return false;
-        return !band.Fighting || s.MaxMana>0 && !SummonGear.Fights(b.Class) && !band.Foes.Any(m=>m.Holder==engine);
+        if(engine.PlayerMoving || engine.IsCasting || engine.IsAutoAttacking || engine.IsFeigned || s.IsHelpless) return false;
+        return !band.Fighting && s.Hp<s.MaxHp;
     }
 
     private void Move(TestPlayer b,Band band,Vector3 at,float dt)

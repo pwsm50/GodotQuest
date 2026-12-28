@@ -76,6 +76,7 @@ internal sealed partial class GameServer : Node
         Name = "GameServer";
         _store = store;
         Expansions.Set(store.Settings.Expansions);
+        RecoveryRates.Set(new(store.Settings.HealthRecovery, store.Settings.ManaRecovery, store.Settings.HealthRecoveryInCombat, store.Settings.ManaRecoveryInCombat));
         _opts = opts;
         (_cache, _assets) = ZoneFolders(store.Folder, opts);
         OpenParties();
@@ -434,6 +435,7 @@ internal sealed partial class GameServer : Node
             w.Write(_store.Settings.World);
             w.Write(GameClock.Exact);
             w.Write((byte)Expansions.Open);
+            RecoveryRates.Current.Write(w);
             w.Write(account.Debug);
             w.Write(key);
             w.Write(own.Count);
@@ -762,6 +764,7 @@ internal sealed partial class GameServer : Node
                 break;
             case "internet": SetInternet(arg); break;
             case "expansions" or "expansion": SetExpansion(arg); break;
+            case "recovery" or "regen": SetRecovery(arg); break;
             case "killing" or "pvp": SetKilling(arg); break;
             case "settings":
                 if (_page == null) GD.Print("The settings page could not be opened when the server started. Use the command expansions.");
