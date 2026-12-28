@@ -218,7 +218,18 @@ public partial class GameplaySession
         double start = Math.Max(past.Time, to.Time - SendSeconds * 2000);
         float part = a.DistanceTo(b) > PeerJumpMeters ? 0f : (float)Math.Clamp((then - start) / Math.Max(1, to.Time - start), 0, 1);
         var at = a.Lerp(b, part);
-        Pose(peer.Actor, past with { X = at.X, Y = at.Y, Z = at.Z, Yaw = Mathf.LerpAngle(past.Yaw, to.Yaw, part) });
+        Pose(peer.Actor, past with { X = at.X, Y = at.Y, Z = at.Z, Yaw = past.Yaw + TurnBetween(past, to) * part });
+    }
+
+    /// <summary>
+    /// How far they turned from one position to the next. The turn keys count on past a full circle, so a fast spin keeps
+    /// its direction where messages were late or lost. More than anybody can turn in the time is a new heading, reached the short way.
+    /// </summary>
+    internal static float TurnBetween(PlayerMove past, PlayerMove to)
+    {
+        float turned = to.Yaw - past.Yaw, seconds = (to.Time - (float)past.Time) / 1000f;
+        float most = seconds is > 0f and < .5f ? PlayerController.TurnRate(PlayerController.MinTurnRadius, true) * (seconds + .05f) : 0f;
+        return MathF.Abs(turned) <= most ? turned : Mathf.AngleDifference(past.Yaw, to.Yaw);
     }
 
     private void Pose(SpawnedNpc actor, PlayerMove move)

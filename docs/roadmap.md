@@ -24,7 +24,7 @@ What EverQuest had, what this game has, and what is left to build. Written 2026-
 | Items | About 26,900 items, loot, merchants, effects, bags | Some clicks do nothing |
 | Quests and factions | 5,548 quest scripts and 508 factions through Planes of Power | Nobody has played the scripted battles |
 | Tradeskills | Crafting window, stations, kits, foraging and fishing | Not played on screen |
-| Other people | Shared creatures, doors, quests, loot, groups, one raid, guilds, duels, trading, resurrection, gear and pets of others, test players | Not tried on two computers |
+| Other people | Shared creatures, doors, quests, loot, groups, raids, guilds, duels, trading, resurrection, gear and pets of others, test players | Not tried on two computers |
 | World feel | Day and night, weather, zone moods, water, lava, fires that light the dark, zone music and ambience | Some lamps of the later zones are missing |
 
 ## Not gaps: Paul's choices
@@ -80,7 +80,6 @@ Do not "fix" these.
 | --- | --- | --- | --- | --- |
 | **Books and notes** cannot be read. | missing | S | Classic | The texts |
 | **Bane damage and focus effects** of range and resistance do nothing. | missing | S | Velious on | None |
-| **128 items whose spell is missing.** See [item catalog](reference/item-catalog.md#known-gaps). | partial | M | Classic | Matching spells |
 
 ## 6. Quests, epics and raids
 
@@ -105,16 +104,14 @@ Do not "fix" these.
 
 Plan and the rules for new code: [online-play.md](online-play.md).
 
-Done: the headless server, accounts, the server list, shared creatures, doors, corpses, quests, things on the ground, time and weather, groups, one raid, guilds with a window, duels, trading, resurrection, consent, tells and `/who`, the gear and pets of others, backups, and one setup file for the game and the server.
+Done: the headless server, accounts, bans, the server list with player counts, reconnecting, shared creatures, doors, corpses, quests, things on the ground, time and weather, groups, raids, guilds with a window, duels, trading, resurrection, consent, tells and `/who`, the gear and pets of others, backups, and one setup file for the game and the server.
 
 | Gap | State | Size | Depends on |
 | --- | --- | --- | --- |
 | **A first evening on two computers.** The setup file and the hosting script were tried on one PC. Joining from another computer, the router, the firewall rule and starting with Windows were not. | in progress | S | Paul's laptop |
-| **More than one raid at a time.** | missing | S | None |
 | **Away, looking for group and zone chat.** Friends and ignoring work. | partial | S | None |
 | **Player killing** works through the Priest of Discord or for a whole server, see [player killing](reference/player-killing.md). Teams, taking an item and pets as targets are missing. | partial | S | None |
 | **Languages.** Everyone understands everything. | missing | S | None |
-| **Server list with status**, reconnecting after a drop, ban. | missing | S | None |
 
 ## 9. Later expansions
 
@@ -142,10 +139,10 @@ Made on 2026-12-27.
 
 1. **Play it.** A first evening on two computers, then zones, raids, quests, crafting and epics on screen. Fix what breaks.
 2. **Skills and spells to learn.** Done, see [skills and training](reference/skill-training.md).
-3. **Items with rules.** Missing item spells, books.
+3. **Items with rules.** Books.
 4. **Living creatures.** Riding lifts, scripted battles with everyone taking part.
-5. **Everyday comfort.** The remaining commands, button sounds, server status and reconnecting.
-6. **The rest.** Player killing, languages, several raids, resurrection sickness and the small rows above.
+5. **Everyday comfort.** The remaining commands, button sounds.
+6. **The rest.** Player killing, languages, resurrection sickness and the small rows above.
 
 **Rule for all steps:** follow the rules for new code in [online-play.md](online-play.md), so that a server can run it without a screen.
 

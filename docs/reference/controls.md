@@ -35,7 +35,7 @@ Escape, Controls, Turn Radius: how wide a circle the turn keys make while runnin
 - On the spot, the keys turn at the same rate, but never slower than 2.8 rad/s (2.2 s for a full turn), so that a high setting does not leave anyone stuck facing one way.
 - The mouse, `/follow`, fear and the flying eye do not use it.
 - It is saved in `settings.cfg` as `turn_radius`, for all characters of the computer.
-- Online it belongs to each player's game. The server passes on where a player faces, ten times a second. At 1 to 4 a lost message can make the spin look uneven to others.
+- Online it belongs to each player's game. The server passes on where a player faces, ten times a second. `GameplaySession.TurnBetween` keeps a fast spin going the right way round for others when a message is late or lost.
 
 ## First person
 

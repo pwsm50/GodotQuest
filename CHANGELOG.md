@@ -1,5 +1,14 @@
 # EverQuest changelog
 
+## Unreleased — Reconnecting, bans and several raids
+
+- When the connection to a server breaks off, the game finds its way back by itself. You are where you were, and your group and raid have waited.
+- The server list shows how many are playing, or that a server is offline.
+- The host can ban players (`ban`, `unban`, `bans`).
+- Several raids can run on one server at the same time.
+- Server and players have to update together.
+- See [online play](docs/reference/online.md#when-the-connection-breaks-off).
+
 ## Unreleased — The layout holds on every screen
 
 - Windows keep their places at the edges and to each other when the game moves to another screen.
@@ -34,6 +43,14 @@
 - The experience bar left the character sheet. Drag it anywhere, and pull its edges or corners to any width and height.
 - Debt is the red part after your progress. While you put experience into advancement points, a second bar shows the next point.
 - Point at it for the exact numbers.
+
+## Unreleased — Every item click works
+
+- The last items whose spell did nothing work: Identify, resurrection, Bind Affinity, Translocate, Concussion, Screech Immunity and the Arx Key.
+- Pet spells from items, such as Burnout, reach the pet. They landed on the player.
+- Cry of Fire, Pestilence Shock and Soul Claw from items set off their second spell in a fight.
+- Server and players have to update together.
+- See [item effects](docs/reference/item-effects.md#special-effects).
 
 ## Unreleased — Armor on every body
 
