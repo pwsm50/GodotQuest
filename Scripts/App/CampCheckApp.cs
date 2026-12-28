@@ -622,6 +622,14 @@ public abstract partial class CampCheckApp : Node3D
                 catch (Exception e) { GD.Print("INV failed "+e); Leave(1); }
                 return;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_WINDOW_THREADS") != "")
+            {
+                await StartWorldAsync(opts,false,CreateDefaultDraft(),null,null,"Window checks");
+                if (_session?.Gameplay is not {} threadGame) { Leave(1); return; }
+                await WindowThreadChecks.Run(this,threadGame,_session.AssetsRoot);
+                Leave(0);
+                return;
+            }
             string summons = OS.GetEnvironment("CAMP_CHECK_SUMMON_ONLY");
             if (summons != "")
             {

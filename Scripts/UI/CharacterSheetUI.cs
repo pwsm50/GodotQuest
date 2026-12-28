@@ -219,7 +219,7 @@ public partial class CharacterSheetUI : CanvasLayer
             _wornCounts[slot].Count(c.EquippedCount(slot));
             b.Modulate = item == null || _carriedGear == slot ? new Color(1, 1, 1, .26f) : Colors.White;
             if (_worn[slot].Id == item?.Id && _wornIcons == GameIcons.Version) continue;
-            _worn[slot].Icon.QueueFree();
+            Folio.Discard(_worn[slot].Icon);
             var (symbol, tone) = item == null ? Symbol(slot) : ItemSymbol(item);
             _worn[slot] = (item?.Id, Icon(b, symbol, 0, 0, 108, tone));
         }

@@ -1,5 +1,9 @@
 # EverQuest changelog
 
+## Unreleased — A rare crash while entering a zone
+
+- The game no longer closes by itself now and then on a loading screen, while the character window and the hotbars are prepared.
+
 ## Unreleased — More chat commands
 
 - `/afk`, `/lfg`, `/anonymous`, `/roleplay`, `/surname` (from level 20, once), `/played`, `/yell` for help nearby, and `/general` for the whole zone.
