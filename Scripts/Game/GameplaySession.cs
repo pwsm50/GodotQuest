@@ -266,6 +266,7 @@ public partial class GameplaySession : Node
             WorldChanged?.Invoke();
         };
         Sheet.Notice+=text=>ShowMessage(text);
+        WireDropping();
         bool hudVisible = true, barVisible = true, covered = false;
         void UpdateOverlays()
         {
@@ -705,6 +706,7 @@ public partial class GameplaySession : Node
             if (Sheet.IsCarrying && TradeWith(npc) || GiveToPet(npc) || HandOver(npc)) return;
             SelectTarget(npc);
         }
+        else if (Sheet.DropOnGround()) return;
         else if (!ClickCorpse(screenPos) && !ClickGround(screenPos) && !ClickDoor(screenPos) && !ClickBoat(screenPos)) ClickPlatform(screenPos);
     }
 
@@ -1188,6 +1190,7 @@ public partial class GameplaySession : Node
         Content.Tick(step);
         TickShared(step);
         TickQuests(step);
+        TickDropped(step);
         if (Character.IsAlive) Macros.Tick(delta,Combat.IsCasting);
         else Macros.Stop();
 

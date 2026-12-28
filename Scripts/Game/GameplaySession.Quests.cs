@@ -426,6 +426,7 @@ public partial class GameplaySession
     {
         if (thing.Taken || _ground.PlaceOf(thing) is not { } at || !Character.IsAlive) return false;
         if (_world.Player is { } player && player.GlobalPosition.DistanceTo(at) > GrabMeters) { ShowMessage("You are too far away to pick that up."); return true; }
+        if (TakeDropped(thing)) return true;
         if (Character.Inventory.Refuses(ItemId(thing.Item))) { ShowMessage(ItemDatabase.Get(ItemId(thing.Item))!.AlreadyOwned); return true; }
         if (IsShared) { ReachFor(thing); return true; }
         if (Character.Inventory.Gain(ItemId(thing.Item)) > 0) { ShowMessage("Your inventory is full."); return true; }

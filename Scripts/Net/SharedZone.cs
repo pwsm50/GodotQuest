@@ -114,6 +114,7 @@ internal sealed partial class SharedZone : IZoneEar
         if (bodies.Count > 0) Send(id, Msg.Bodies, w => WriteBodies(w, bodies));
         if (_doors.Moved.ToArray() is { Length: > 0 } moved) Send(id, Msg.Doors, w => WriteDoors(w, moved));
         if (_game.Things is { Count: > 0 } things) Send(id, Msg.Things, w => WriteThings(w, things));
+        if (_game.Dropped.Count > 0) TellDropped(w => Send(id, Msg.Dropped, w), _game.Dropped);
         foreach (var npc in _known.Select(k => k.Npc).Where(n => n.Number != 0 && n.IsAlive))
         {
             var (copper, items) = npc.Stolen;
@@ -174,6 +175,8 @@ internal sealed partial class SharedZone : IZoneEar
             else _doors.Use(door);
             return;
         }
+        if (kind == Msg.LayDown) { _game.LayServed(id, new Vector3(r.ReadFinite(), r.ReadFinite(), r.ReadFinite()), r.ReadText()); return; }
+        if (kind == Msg.TakeDropped) { _game.TakeServed(id, r.ReadInt32()); return; }
         ushort number = r.ReadUInt16();
         if (number == 0 || number > _known.Count) return;
         var npc = _known[number - 1].Npc;
@@ -468,6 +471,12 @@ internal sealed partial class SharedZone : IZoneEar
     {
         if (_here.Contains(to)) Send(to, Msg.Deed, w => { w.Write((byte)deed); body(w); });
     }
+
+    private static void TellDropped(Action<Action<BinaryWriter>> tell, IReadOnlyCollection<KeyValuePair<int, DroppedThing>> things)
+        => tell(w => { w.Write((byte)DropNews.Lies); GameplaySession.WriteDropped(w, things); });
+    public void Dropped(int number, DroppedThing thing) => TellDropped(w => All(Msg.Dropped, w), [new(number, thing)]);
+    public void Undropped(int number) => All(Msg.Dropped, w => { w.Write((byte)DropNews.Gone); w.Write(number); });
+    public void HandDropped(ushort to, InventoryItem what) => Send(to, Msg.Dropped, w => { w.Write((byte)DropNews.Yours); GameplaySession.WriteDropped(w, what); });
 
     public void Laid(int number, int item, Vector3 at) => All(Msg.Things, w => WriteThings(w, [(number, item, at)]));
     public void Lifted(int number) => All(Msg.ThingGone, w => w.Write(number));

@@ -11,6 +11,13 @@
 - P, or Items in the pet window, shows the eight things your pet can carry. Drop an item there to give it away for good.
 - A pet no longer takes a bag, which used to lose what was in it.
 - See [pets](docs/reference/pets.md#in-a-fight).
+## Unreleased — Drop and delete items
+
+- Pick up an item and click the ground, or drag it out of the window, to drop it. Anybody can pick it up, and after 30 minutes it is gone.
+- Options, Gameplay has a switch for the question before dropping.
+- The character window has a Delete button, which also takes No Drop items. It always asks.
+- Server and players have to update together.
+- See [items on the ground](docs/reference/ground-items.md).
 
 ## Unreleased — Creatures ride lifts
 
