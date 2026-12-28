@@ -293,6 +293,10 @@ internal static class ClassSpellChecks
         AbilityDef blast = AbilityDatabase.All.First(a => a.ClassName == "WIZARD" && a.TargetType == AbilityTarget.PBAE && a.Level <= 50 && a.DamageMax > 0);
         for (int i = 0; i < 5 && near.Hp == near.MaxHp; i++) { Cast(wizard, blast.Id); wizard.Tick(60f); }
         Check(near.Hp < near.MaxHp && hidden.Hp == hidden.MaxHp, $"{blast.Name} spares who stands behind a wall");
+        ItemDef burst = ItemDatabase.All.First(i => i.InWorld && i.Click is { Rule: ItemClickRule.Anywhere } click && ItemSpells.Get(click.SpellId) is { IsBeneficial: false, IsAroundCaster: true, IsDirectDamage: true, OnlyKind: 0 });
+        near.Hp = near.MaxHp;
+        for (int i = 0; i < 10 && near.Hp == near.MaxHp; i++) { wizard.TryUseItem(new ItemUse(burst, false, () => 5, () => { })); wizard.Tick(20f); }
+        Check(near.Hp < near.MaxHp && hidden.Hp == hidden.MaxHp, $"so does the spell in {burst.Name}");
     }
 
     private static void Pets()
