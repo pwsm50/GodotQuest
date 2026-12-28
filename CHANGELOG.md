@@ -24,6 +24,12 @@
 - Right-click a trader to see their goods. A step ends the stall.
 - Server and players have to update together.
 - See [the Bazaar](docs/reference/bazaar.md).
+## Unreleased — Reagents
+
+- Spells use up their components: bone chips, malachite, peridots, bat wings and so on. Merchants sell most of them.
+- The tooltips on the hotbar and in the spell book say what a spell needs.
+- A fizzle or a broken cast costs nothing. Test players need none.
+- See [item rules](docs/reference/item-rules.md#reagents).
 
 ## Unreleased — Test players on a server
 

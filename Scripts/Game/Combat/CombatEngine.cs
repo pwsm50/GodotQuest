@@ -374,7 +374,7 @@ public sealed partial class CombatEngine
             reason = "Already casting.";
             return false;
         }
-        if ((WhyNoSpell(ability, Target) ?? WhyNoStrike(ability, Target)) is { } hindrance) { reason = hindrance; return false; }
+        if ((WhyNoSpell(ability, Target) ?? WhyNoStrike(ability, Target) ?? WhyNoReagents(ability)) is { } hindrance) { reason = hindrance; return false; }
         if (NeedsEnemy(ability, Target))
         {
             CombatMob? target = Target;
@@ -418,7 +418,7 @@ public sealed partial class CombatEngine
             if (IsMelee(ability) && !IsFacing(resolved)) { Message?.Invoke(FacingMessage); return false; }
         }
 
-        if ((WhyNoSpell(ability, target ?? Target) ?? WhyNoStrike(ability, target ?? Target)) is { } hindrance) { Message?.Invoke(hindrance); return false; }
+        if ((WhyNoSpell(ability, target ?? Target) ?? WhyNoStrike(ability, target ?? Target) ?? WhyNoReagents(ability)) is { } hindrance) { Message?.Invoke(hindrance); return false; }
         if (ability.LendsGoodwill && FriendTarget?.Invoke(ability.IsSong ? 100f : 200f) is { } unfriendly) { Message?.Invoke(unfriendly); return false; }
         if (ability.TargetType != AbilityTarget.SingleAlly || ally is not { _player.IsAlive: true }) ally = null;
         else if (DistanceTo(ally) > ReachOf(ability)) { Message?.Invoke("Your target is too far away."); return false; }
@@ -511,6 +511,7 @@ public sealed partial class CombatEngine
         }
 
         // Instant ability / spell.
+        UseReagents(ability);
         ExecuteAbility(ability, _castTarget ?? target ?? Target, pulse: false);
         StartCooldown(ability);
         AbilityCast?.Invoke(ability);
@@ -761,6 +762,9 @@ public sealed partial class CombatEngine
             return;
         }
 
+        // They may have been given away since the cast began.
+        if (WhyNoReagents(ability) is { } missing) { Message?.Invoke(missing); return; }
+        UseReagents(ability);
         ExecuteAbility(ability, target ?? Target, pulse: false);
         StartCooldown(ability);
         AbilityCast?.Invoke(ability);

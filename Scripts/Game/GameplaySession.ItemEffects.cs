@@ -26,6 +26,7 @@ public partial class GameplaySession
         Combat.PlayerGated += () => TravelBySpell(QuestRecord.Bind?.Zone ?? _start.ZoneCode, QuestRecord.Bind);
         Combat.PlayerShadowStepped += ShadowStep;
         Combat.ItemSummoned += _ => { Sheet.UpdateBag(); WorldChanged?.Invoke(); };
+        Combat.ReagentsUsed += () => { Sheet.UpdateBag(); WorldChanged?.Invoke(); };
         Sheet.ItemUsed += use => Combat.TryUseItem(use);
         Combat.ItemSpent += () => { Sheet.UpdateBag(); WorldChanged?.Invoke(); };
         TreeExiting += () =>

@@ -452,6 +452,7 @@ public partial class ActionBarUI : CanvasLayer
             $"{ability.Name}  (L{ability.Level} {ability.Kind})",
         };
         if (ability.ManaCost > 0f) lines.Add($"Mana: {ability.ManaCost:0}");
+        if (SpellReagents.Line(ability) is { } reagents) lines.Add(reagents + ".");
         if (ability.CastTimeSeconds > 0.001f) lines.Add($"Cast time: {ability.CastTimeSeconds:0.#}s");
         else lines.Add("Instant");
         if (ability.RecastSeconds > 0.001f) lines.Add($"Recast: {ability.RecastSeconds:0.#}s");

@@ -16,9 +16,18 @@ Which items a character may own, wear and keep. The marks come from the same TAK
 - Items in the two shared bank places do not count for Lore and do not expire.
 - A few summoned weapons and the Shadowed weapons have no race at all in the source. Only creatures carry them.
 
+## Reagents
+
+- 185 class spells use up their components, such as bone chips for a necromancer's pet, and 10 only need theirs carried or worn, such as a Fire Beetle Eye. The tooltips on the hotbar and in the spell book name them.
+- They are checked when the cast begins and again when it ends, and used up at the end. A fizzle or a broken cast costs none. Focus items of the Conservation kind spare a piece now and then, except Essence Emeralds.
+- Not needed: a bard's instrument, which the song checks by itself, and the focus items that only make a magician's pet stronger. Small Portal Fragments for Translocate are not asked for, because nothing here gives them.
+- Test players and the debug option for all spells need no reagents. Neither do clicks on items.
+
+`SpellReagents.json` comes from `tools/import-reagents.cjs`. The rules are in `CombatEngine.Reagents.cs`.
+
 ## Online
 
-Bags and gear belong to each player's game, so these rules run there, the same way on a server and in a private world. A trade is refused before it is accepted when it would bring a second Lore item. The server does not check any of it.
+Bags and gear belong to each player's game, so these rules and the reagents run there, the same way on a server and in a private world. A trade is refused before it is accepted when it would bring a second Lore item. The server does not check any of it.
 
 ## Code
 

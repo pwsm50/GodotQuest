@@ -105,7 +105,7 @@ public partial class GameplaySession : Node
         Character.SetEquipmentSet(GearTier.Starter);
         SkillDatabase.SetAllSkillsToCap(Character);
 
-        PopulateZone(new CombatEngine(Character, 20261221));
+        PopulateZone(new CombatEngine(Character, 20261221) { NeedsReagents = true });
         MakeOverlays(save);
     }
 
