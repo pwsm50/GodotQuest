@@ -7,7 +7,8 @@ namespace CampCheck.Net;
 // with an id of their own. docs/reference/online.md.
 internal sealed partial class GameServer
 {
-    private const int MostBots = 60;
+    /// <summary>On the whole server: two full raids.</summary>
+    private const int MostBots = 2 * GameplaySession.MostBots;
     /// <summary>How long a group waits for the test players of somebody who changes zones.</summary>
     private const double FellowSeconds = 120;
 

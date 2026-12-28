@@ -27,7 +27,7 @@ internal sealed partial class GameServer
     /// <summary>Whether they stay behind. False when they were in no fight, and may simply go.</summary>
     private bool StaysBehind(Guest guest, int word)
     {
-        if (guest is not { Look.Red: true, Move: { Health: > 0 } at, Condition: { Length: >= 8 } body, Closing: false, Body: null } || _stopAt != null
+        if (guest is not { Look: { } look, Move: { Health: > 0 } at, Condition: { Length: >= 8 } body, Closing: false, Body: null } || _stopAt != null || !look.Red && !IsAtWar(guest)
             || !_fought.TryGetValue(guest.Id, out double last) || last < Now - FightSeconds) return false;
         guest.Body = new Fugitive(BitConverter.ToInt32(body, 0), BitConverter.ToInt32(body, 4), word, Now + StaySeconds);
         DismissBots(guest);

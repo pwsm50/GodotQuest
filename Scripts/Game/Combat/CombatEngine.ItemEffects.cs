@@ -260,7 +260,7 @@ public sealed partial class CombatEngine
 
         void Fall(float x, float y, float z)
         {
-            foreach (CombatMob mob in _mobs.Where(m => m.IsAlive && m.IsAttackable && !m.IsCharmed && m.DistanceTo(x, y, z) <= spell.AreaMeters + m.BodyRadius).ToList())
+            foreach (CombatMob mob in _mobs.Where(m => m.IsAlive && m.IsAttackable && !m.IsCharmed && m.DistanceTo(x, y, z) <= spell.AreaMeters + m.BodyRadius && HasClearPath?.Invoke(x, y, z, m) != false).ToList())
             {
                 if (!_player.IsAlive) return;
                 LandOnMob(spell, mob);

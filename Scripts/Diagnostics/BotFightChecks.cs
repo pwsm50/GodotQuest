@@ -3,12 +3,13 @@ using CampCheck.Game.Combat;
 using CampCheck.Game.Content;
 using CampCheck.Game.Items;
 using CampCheck.UI;
+using CampCheck.World;
 using Godot;
 
 namespace CampCheck.Diagnostics;
 
 /// <summary>Lets summoned groups and raids fight practice mobs at every gear level. Run with CAMP_CHECK_BOTS_ONLY=1,
-/// or with gear, classes, player, raid or named for one part.</summary>
+/// or with gear, later, laterraid, speed, classes, player, raid or named for one part. later:<name> has a full raid fight one creature.</summary>
 internal static class BotFightChecks
 {
     private sealed class Tally
@@ -18,6 +19,45 @@ internal static class BotFightChecks
         public readonly Dictionary<string,int> Damage=[],Swings=[];
         public int Kills,Deaths,Slept,Left;
         public float Seconds,TankTime,HeldTime;
+    }
+
+    /// <summary>The mobs stand east of the player, so the way there has to be level and free, with no guard near who would join in.</summary>
+    internal static void StandInTheOpen(WorldSession world)
+    {
+        var space=world.WorldRoot.GetWorld3D().DirectSpaceState;
+        var others=world.Gameplay!.Content.Npcs.Where(n=>n.IsAlive).Select(n=>new Vector3(n.WorldX,n.WorldY,n.WorldZ)).ToArray();
+        bool Free(Vector3 from,float quiet)
+        {
+            if(others.Any(o=>o.DistanceTo(from+Vector3.Right*10)<quiet)) return false;
+            foreach(float side in new[]{0f,3f,6f})
+            {
+                var last=from+new Vector3(0,0,side);
+                for(int x=0;x<=28;x+=2)
+                {
+                    var at=from+new Vector3(x,0,side);
+                    at.Y=world.ClosestFloor(at.X,at.Z,last.Y,1.2f,float.NaN);
+                    // What the feet stand on has to be the ground, not something above it.
+                    if(!float.IsFinite(at.Y) || Math.Abs(at.Y-from.Y)>3f || Math.Abs(world.ClosestFloor(at.X,at.Z,from.Y,50f,float.NaN)-at.Y)>.1f) return false;
+                    using var ray=PhysicsRayQueryParameters3D.Create(last+Vector3.Up,at+Vector3.Up,1);
+                    if(x>0 && space.IntersectRay(ray).Count>0) return false;
+                    last=at;
+                }
+            }
+            return true;
+        }
+        var start=world.Player!.GlobalPosition;
+        foreach(float quiet in new[]{70f,45f,30f})
+        for(int ring=0;ring<40;ring++)
+            for(int i=0;i<Math.Max(1,ring*6);i++)
+            {
+                var at=start+Vector3.Right.Rotated(Vector3.Up,i*Mathf.Tau/Math.Max(1,ring*6))*ring*8;
+                at.Y=world.ClosestFloor(at.X,at.Z,start.Y,50f,float.NaN);
+                if(!float.IsFinite(at.Y) || !Free(at,quiet)) continue;
+                world.Player.TeleportTo(at+Vector3.Up*.05f);
+                GD.Print($"BOTS info stands at {at}, nobody within {quiet} m");
+                return;
+            }
+        GD.Print("BOTS info no level ground near the start");
     }
 
     internal static bool Run(GameplaySession game,string part)
@@ -95,6 +135,52 @@ internal static class BotFightChecks
             }
             Check(game.Character.Experience==xp,"strangers' kills give the player nothing");
 
+            if(Does("later")) Gear(Check);
+            // Bosses of each expansion against raids of its time, and one by name.
+            if(Does("laterraid")) foreach(var (open,order,name) in new[]{(1,"/summonraid best 60","Trakanon"),(2,"/summonraid large best 60","Lord Yelinak"),(3,"/summonraid full best 60","Lord Inquisitor Seru"),(4,"/summonraid full best 65","Rallos Zek")})
+                Boss(open,order,name);
+            if(part.StartsWith("later:")) { var p=part.Split(':'); Boss(p.Length>3 ? int.Parse(p[3]) : 4,p.Length>2 ? p[2] : "/summonraid full best 65",p[1]); }
+            void Boss(int open,string order,string name)
+            {
+                Expansions.Set(open);
+                game.Escape.SetDebugEnabled(true);
+                game.ChatInput("/bot clear");
+                if(MobCatalog.Catalog.Find(name,1,out _) is not [var entry]) { Check(false,$"{name} is in the catalog"); return; }
+                game.ChatInput(order);
+                var made=game.Summon(entry.Item,1);
+                var clock=System.Diagnostics.Stopwatch.StartNew();
+                var t=Fight(made,600);
+                GD.Print($"BOTS info {Expansions.Names[open]}, {order} against {entry.Label} (level {made[0].Def.Level} {made[0].MaxHp} hp): {Tell(t)}, left {t.Left} hp, {clock.Elapsed.TotalMilliseconds/(t.Seconds*10):0.00} ms per tick");
+                Check(t.Damage.Values.Sum()>0,$"{name} is fought");
+                GD.Print("BOTS info hands: "+string.Join(" | ",game.TestPlayers.Where(b=>SummonGear.Fights(b.State.Class)).DistinctBy(b=>b.State.Class).Select(b=>$"{b.State.ClassName} {b.State.GetEquippedItem(EquipSlot.MainHand)?.Name} + {b.State.GetEquippedItem(EquipSlot.OffHand)?.Name}")));
+                foreach(var m in made.Where(m=>m.IsAlive)) game.RemoveForTest(m);
+                game.ChatInput("/bot clear");
+                game.Character.RestoreAll();
+                Expansions.Set(Expansions.Classic);
+            }
+
+            // What a full raid costs in each frame of a fight, 60 times a second.
+            if(Does("speed"))
+            {
+                Expansions.Set(Expansions.PlanesOfPower);
+                foreach(string size in new[]{"","large ","full "})
+                {
+                    var arrival=System.Diagnostics.Stopwatch.StartNew();
+                    game.ChatInput($"/summonraid {size}best 65");
+                    GD.Print($"BOTS info {game.TestPlayers.Count()} test players came in {arrival.ElapsedMilliseconds} ms");
+                    var boss=Mob(65,int.MaxValue/2,200,600,20,0,"Practice dragon");
+                    boss.Def.IsRaidBoss=true;
+                    game.TickForTest(70,700);
+                    var times=new List<double>();
+                    for(int i=0;i<900;i++) { var clock=System.Diagnostics.Stopwatch.StartNew(); game.TickForTest(1/60f,1); times.Add(clock.Elapsed.TotalMilliseconds); }
+                    times.Sort();
+                    GD.Print($"BOTS info {game.TestPlayers.Count()} test players in a fight: {times.Average():0.00} ms a frame, {times[(int)(times.Count*.99)]:0.00} ms in the worst hundredth, focus {game.Combat.Mobs.Any(m=>m.DefId==boss.Id && m.Aggroed)}");
+                    game.RemoveForTest(boss);
+                }
+                game.ChatInput("/bot clear");
+                Expansions.Set(Expansions.Classic);
+            }
+
             // Every class, alone among a changing company, so that each shows what it does.
             if(Does("classes")) foreach(string company in new[]{"paladin shaman bard ranger necromancer","warrior cleric rogue wizard bard","shadowknight druid enchanter monk magician"})
                 foreach(int level in new[]{12,34,50})
@@ -166,7 +252,7 @@ internal static class BotFightChecks
                 foreach(var m in made.Where(m=>m.IsAlive)) game.RemoveForTest(m);
                 game.Character.RestoreAll();
             }
-            if(Does("classes")) foreach(var cls in Enum.GetValues<ClassId>())
+            if(Does("classes")) foreach(var cls in Enum.GetValues<ClassId>().Where(c=>Expansions.Has(ClassicCharacterData.Era(c))))
             {
                 var known=AbilityDatabase.ForClass(cls.ToString()).Where(a=>a.Kind!=AbilityKind.Instrument && a.Id!="bard_melody").ToArray();
                 var used=all.Used.GetValueOrDefault(cls)??[];
@@ -177,8 +263,47 @@ internal static class BotFightChecks
             game.ChatInput("/bot clear");
             Check(!game.TestPlayers.Any() && game.Combat.Mobs.All(m=>m.Holder==null && m.Threat.Count==0),"nothing remembers dismissed test players");
         }
-        finally { folder.Delete(true); }
+        finally { folder.Delete(true); Expansions.Set(Expansions.Classic); }
         GD.Print($"BOTS finished, {wrong} issues");
         return wrong==0;
+    }
+
+    /// <summary>What each class wears with each expansion open: nothing from a later one, nothing it cannot wear, and more than before.</summary>
+    private static void Gear(Action<bool,string> check)
+    {
+        CharacterState Dressed(ClassId cls,int level,GearTier tier)
+        {
+            var state=new CharacterState(PetChecks.Draft(cls));
+            state.SetLevel(level);
+            SkillDatabase.SetAllSkillsToCap(state);
+            SummonGear.Dress(state,tier);
+            return state;
+        }
+        try
+        {
+            foreach(var tier in new[]{GearTier.Medium,GearTier.BestInSlot}) foreach(var cls in Enum.GetValues<ClassId>())
+            {
+                int before=0;
+                for(int open=Math.Max(0,ClassicCharacterData.Era(cls));open<=Expansions.PlanesOfPower;open++)
+                {
+                    Expansions.Set(open);
+                    int level=ClassicLeveling.MaxLevel;
+                    var s=Dressed(cls,level,tier);
+                    var worn=s.EquippedItems().ToArray();
+                    int empty=Enum.GetValues<EquipSlot>().Count(slot=>slot!=EquipSlot.Ammo && s.GetEquippedItem(slot)==null);
+                    int worth=s.MaxHp+s.MaxMana+s.ArmorClass;
+                    // The hand-written sets hold two of some Lore items' mirrors and made-up pieces without a source.
+                    var late=worn.Where(i=>SummonGear.SourceOf(i) is {} from && from.Era>open).ToArray();
+                    var high=worn.Where(i=>tier==GearTier.Medium && level>50 && SummonGear.SourceOf(i) is {} from && from.Level>level-5).ToArray();
+                    if(late.Length>0 || high.Length>0 || empty>(level>50 ? 0 : 2) || s.GetEquippedItem(EquipSlot.MainHand)==null || worth<before) check(false,$"{tier} {cls} at {level}, expansion {open}: later {string.Join(", ",late.Select(i=>i.Name))}, too high {string.Join(", ",high.Select(i=>i.Name))}, {empty} slots empty, worth {worth} after {before}");
+                    GD.Print($"BOTS info {tier} {cls} {level} {Expansions.Names[open]}: {s.MaxHp} hp {s.ArmorClass} ac {s.AttackPower} atk {s.MaxMana} mana {s.HastePct:0}% haste, {empty} empty, "+
+                        string.Join(" / ",new[]{EquipSlot.MainHand,EquipSlot.OffHand,EquipSlot.Chest,EquipSlot.Finger1}.Select(slot=>s.GetEquippedItem(slot)?.Name??"-")));
+                    before=worth;
+                    if(open>0 && !Dressed(cls,50,tier).EquippedItems().All(i=>SummonGear.SourceOf(i) is not {} from || from.Era==0)) check(false,$"{tier} {cls} at 50 wears later gear");
+                }
+            }
+            check(true,"every class was dressed for every expansion");
+        }
+        finally { Expansions.Set(Expansions.Classic); }
     }
 }

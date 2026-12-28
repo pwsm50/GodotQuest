@@ -112,7 +112,7 @@ internal sealed partial class CombatSounds : Node3D
     /// <summary>EverQuest has no sounds for lava or sludge, so they borrow those of water, deeper and slower.</summary>
     private static float Thickness(ZoneRegions liquid, Vector3 at) => liquid.IsSludge(at) ? .7f : liquid.IsLava(at) ? .62f : 1f;
 
-    private AudioStreamPlayer3D? Play(string name, Vector3 at, float volume, string bus = "Master", float vary = .04f, float pitch = 1f)
+    private AudioStreamPlayer3D? Play(string name, Vector3 at, float volume, string bus = GameSettings.CombatBus, float vary = .04f, float pitch = 1f)
     {
         if (name.Length == 0 || _playing >= 16 || DisplayServer.GetName() == "headless" || ClassicSounds.Shared is not { } sounds) return null;
         if (sounds.Get(name) is not { } sound) return null;

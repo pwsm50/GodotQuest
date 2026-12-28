@@ -48,6 +48,9 @@ internal sealed partial class ZoneSky : Node3D
     /// <summary>How much rain lies on the ground.</summary>
     internal float Wet { get; private set; }
     internal DirectionalLight3D Sun => _sun;
+    /// <summary>In percent, from the settings.</summary>
+    internal int Brightness { set => _env.TonemapExposure = EnvironmentBuilder.Exposure(value); }
+    internal float ExposureForTest => _env.TonemapExposure;
     /// <summary>The roofs, once rain or snow has needed them.</summary>
     internal RoofMap? Cover => _cover;
     /// <summary>How often the zone was relit from a changed sky, for the checks.</summary>

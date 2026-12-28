@@ -37,7 +37,7 @@ internal sealed partial class CombatSounds
     private void LevelCue(int level)
     {
         if (_world.Player is { } player)
-            Play("levelup", player.GlobalPosition + Vector3.Up, -3, vary: 0);
+            Play("levelup", player.GlobalPosition + Vector3.Up, -3, "Master", vary: 0);
     }
 
     private void CastCue(AbilityDef ability)

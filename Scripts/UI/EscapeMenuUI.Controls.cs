@@ -9,6 +9,10 @@ public partial class EscapeMenuUI
     private (GameAction Action, int Choice)? _listening;
 
     internal HSlider TurnRadiusForTest => _turnRadiusSlider;
+    internal HSlider MusicVolumeForTest => _musicVolumeSlider;
+    internal HSlider CombatVolumeForTest => _combatVolumeSlider;
+    internal HSlider BrightnessForTest => _brightnessSlider;
+    internal HSlider ChatTextForTest => _chatTextSlider;
     internal bool IsListening => _listening != null;
     internal Button KeyButtonForTest(GameAction action, int choice) => _keyButtons.First(k => k.Action == action && k.Choice == choice).Button;
 

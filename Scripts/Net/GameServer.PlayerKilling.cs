@@ -18,7 +18,7 @@ internal sealed partial class GameServer
     internal static readonly string[] KillingNames = ["Nobody can be attacked", "Only those who chose it", "Everyone from level 6"];
     private static readonly string[] KillingAbout =
     [
-        "Players fight each other in duels only.",
+        "Players fight each other in duels only. There are no guild wars either.",
         "Whoever gives the Tome of Order and Discord to a Priest of Discord can attack, and be attacked by, others who did the same. Nothing changes for anybody else.",
         "Every player can attack others who are up to four levels above or below. Beginners are safe until level 6.",
     ];
@@ -51,8 +51,8 @@ internal sealed partial class GameServer
 
     /// <summary>Whether the two may attack each other here and now.</summary>
     private bool AreRivals(Guest a, Guest b)
-        => a != b && a.Zone == b.Zone && a.Look is { Red: true, Trades: false } one && b.Look is { Red: true, Trades: false } other && Math.Abs(one.Level - other.Level) <= PlayerTeams.Reach(Teams)
-            && (Teams == TeamRule.None || PlayerTeams.AreApart(Teams, one, other))
+        => a != b && a.Zone == b.Zone && a.Look is { Trades: false } one && b.Look is { Trades: false } other
+            && (AtWar(a, b) || one.Red && other.Red && Math.Abs(one.Level - other.Level) <= PlayerTeams.Reach(Teams) && (Teams == TeamRule.None || PlayerTeams.AreApart(Teams, one, other)))
             && !(DuelOf(a.Id) is { } duel && duel.Other(a.Id) == b.Id)
             && !(_people.TryGetValue(a.Id, out var me) && _people.TryGetValue(b.Id, out var them) && With(me).Contains(them));
 
@@ -157,13 +157,14 @@ internal sealed partial class GameServer
     {
         foreach (var late in _spoils.Where(s => s.Value.Until < Now).Select(s => s.Key).ToList()) _spoils.Remove(late);
         foreach (var old in _struck.Where(s => s.Value < Now).Select(s => s.Key).ToList()) _struck.Remove(old);
-        var reds = _guests.Values.Where(g => g.Playing && g.Look!.Red).ToList();
+        var reds = _guests.Values.Where(g => g.Playing && (g.Look!.Red || IsAtWar(g))).ToList();
         foreach (var guest in _guests.Values.Where(g => g.Playing).ToList())
         {
             bool red = guest.Look!.Red;
-            ushort[] rivals = red ? reds.Where(g => AreRivals(guest, g)).Select(g => g.Id).Order().ToArray() : [];
+            bool wars = IsAtWar(guest);
+            ushort[] rivals = red || wars ? reds.Where(g => AreRivals(guest, g)).Select(g => g.Id).Order().ToArray() : [];
             if (guest.Body != null) { guest.Rivals = rivals; continue; }
-            var now = (Killing, Teams, _store.Settings.KillingItems, red);
+            var now = (Killing, Teams, _store.Settings.KillingItems, red, wars ? WarsNow(guest.Look.Guild) : "");
             bool arrives = guest.KillingTold == null;
             if (guest.KillingTold == now && rivals.SequenceEqual(guest.Rivals)) continue;
             var fresh = rivals.Except(guest.Rivals).ToList();
@@ -172,11 +173,14 @@ internal sealed partial class GameServer
             {
                 w.Write((byte)Killing); w.Write((byte)Teams); w.Write(_store.Settings.KillingItems); w.Write(red); w.Write((ushort)rivals.Length);
                 foreach (ushort id in rivals) w.Write(id);
+                w.Write(now.Item5);
             });
             foreach (ushort id in fresh) if (GuestOf(id) is { } other) SendCondition(guest, other);
             if (arrives) Reckon(guest);
         }
     }
+
+    private string WarsNow(string guild) => string.Join(", ", _wars.Where(w => w.Item1 == guild).Select(w => w.Item2).Order());
 
     /// <summary>Those who keep to Order cannot help those who left it, as in EverQuest. Otherwise somebody nobody can attack would decide the fight.</summary>
     private bool MayHelp(Guest helper, Guest helped)

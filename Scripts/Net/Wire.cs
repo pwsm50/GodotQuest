@@ -59,7 +59,7 @@ internal enum Msg : byte
 internal static class Wire
 {
     /// <summary>Raise this whenever a message changes. Game and server have to agree on it.</summary>
-    internal const int Protocol = 51;
+    internal const int Protocol = 54;
     internal const int DefaultPort = 27960;
     internal const uint Magic = 0x43435145;
     /// <summary>The certificate carries this name, whatever the address of the server.</summary>
@@ -267,6 +267,19 @@ internal readonly record struct PlayerMove(uint Time, float X, float Y, float Z,
 }
 
 internal enum CastPhase : byte { Begun, Done, Broken }
+
+/// <summary>Where a creature's area spell strikes. The game of everybody near works out what it does to them.</summary>
+internal readonly record struct AreaCast(float X, float Y, float Z, int ResistAdjust)
+{
+    internal static void Write(BinaryWriter w, AreaCast? area)
+    {
+        w.Write(area != null);
+        if (area is not { } a) return;
+        w.Write(a.X); w.Write(a.Y); w.Write(a.Z); w.Write((short)a.ResistAdjust);
+    }
+
+    internal static AreaCast? Read(BinaryReader r) => r.ReadBoolean() ? new(r.ReadFinite(), r.ReadFinite(), r.ReadFinite(), r.ReadInt16()) : null;
+}
 
 /// <summary>On whom a spell takes hold. The number that goes with it is a creature's or a player's.</summary>
 /// <remarks>Whoever is helped learns of it with the help itself, so their game shows a friend's spell without this.</remarks>

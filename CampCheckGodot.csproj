@@ -33,6 +33,7 @@
     <EmbeddedResource Include="Scripts\Game\Content\CreatureWords.json" LogicalName="CreatureWords.json" />
     <EmbeddedResource Include="Scripts\Game\Content\ItemSpells.json" LogicalName="ItemSpells.json" />
     <EmbeddedResource Include="Scripts\Game\Content\Items.json" LogicalName="Items.json" />
+    <EmbeddedResource Include="Scripts\Game\Content\ItemSources.json" LogicalName="ItemSources.json" />
     <EmbeddedResource Include="Scripts\Game\Content\ItemLights.json" LogicalName="ItemLights.json" />
     <EmbeddedResource Include="Scripts\Game\Content\Loot.items.json" LogicalName="Loot.items.json" />
     <EmbeddedResource Include="Scripts\Game\Content\Loot.tables.json" LogicalName="Loot.tables.json" />

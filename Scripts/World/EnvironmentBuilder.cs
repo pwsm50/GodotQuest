@@ -5,13 +5,18 @@ namespace CampCheck.World;
 /// <summary>What stays the same about air and light in every zone. <see cref="ZoneSky"/> sets the rest from the hour, the weather and the zone.</summary>
 internal static class EnvironmentBuilder
 {
+    /// <summary>What <see cref="Exposure"/> gives for the brightness of the settings at 100.</summary>
+    private const float UsualExposure = 1.02f;
+    /// <summary>Light grows faster than what the eye makes of it, so the slider goes by the eye.</summary>
+    internal static float Exposure(int brightnessPercent) => UsualExposure * MathF.Pow(brightnessPercent / 100f, 2.2f);
+
     internal static ZoneSky Build(Node parent, string zone, bool shadows, bool pinned = false)
     {
         var env = new Godot.Environment
         {
             AmbientLightEnergy = 0.95f,
             TonemapMode = Godot.Environment.ToneMapper.Filmic,
-            TonemapExposure = 1.02f,
+            TonemapExposure = UsualExposure,
             FogEnabled = true,
             FogMode = Godot.Environment.FogModeEnum.Exponential,
             FogLightEnergy = 0.9f,

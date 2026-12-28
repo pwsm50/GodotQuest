@@ -9,6 +9,7 @@ public enum GameAction
     NextTarget, TargetSelf, Attack, Talk, UseDoor,
     Slot1, Slot2, Slot3, Slot4, Slot5, Slot6, Slot7, Slot8, Slot9, Slot10, Slot11, Slot12, PreviousHotbar, NextHotbar,
     CharacterSheet, SpellBook, Journal, WorldMap, Crafting, EditInterface, DebugWindow, Chat, ChatCommand, Advancement, Guild, Autorun, Friends, PetInventory,
+    TargetGroup1, TargetGroup2, TargetGroup3, TargetGroup4, TargetGroup5, NearestPlayer, NearestVillager, LastTarget, Help,
 }
 
 /// <summary>One key or extra mouse button, with the modifiers that have to be held.</summary>
@@ -110,6 +111,10 @@ public static class KeyBindings
         new(GameAction.FirstPerson, "Movement", "First-person view on or off", K(Key.F9)),
         new(GameAction.NextTarget, "Combat and people", "Next target", K(Key.Tab)),
         new(GameAction.TargetSelf, "Combat and people", "Target yourself", K(Key.F1)),
+        .. Enumerable.Range(0, 5).Select(i => new Entry(GameAction.TargetGroup1 + i, "Combat and people", $"Target group member {i + 2}", K(Key.F2 + i))),
+        new(GameAction.NearestPlayer, "Combat and people", "Target the nearest player, again for the next", K(Key.F7)),
+        new(GameAction.NearestVillager, "Combat and people", "Target the nearest merchant, guard or other villager, again for the next", K(Key.F10)),
+        new(GameAction.LastTarget, "Combat and people", "Back to your last target", K(Key.T)),
         new(GameAction.Attack, "Combat and people", "Auto-attack on or off", K(Key.Q), K(Key.F)),
         new(GameAction.Talk, "Combat and people", "Talk to the target", K(Key.H)),
         new(GameAction.UseDoor, "Combat and people", "Open the nearest door, pull its lever, or board or leave a ship", K(Key.U)),
@@ -128,6 +133,7 @@ public static class KeyBindings
         new(GameAction.Crafting, "Windows", "Crafting", K(Key.C), Alone: true),
         new(GameAction.Chat, "Windows", "Type in the chat", K(Key.Enter), Alone: true),
         new(GameAction.ChatCommand, "Windows", "Type a command", K(Key.Slash), Alone: true),
+        new(GameAction.Help, "Windows", "Help", K(Key.F11)),
         new(GameAction.EditInterface, "Windows", "Arrange the interface", K(Key.K)),
         new(GameAction.DebugWindow, "Windows", "Debug window, in debug mode", K(Key.F8)),
     ];

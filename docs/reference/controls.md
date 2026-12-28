@@ -18,6 +18,34 @@ For new code:
 - An entry marked `Alone` does not react while Ctrl or Alt is down. The others do, because Ctrl and Shift are held to strafe and walk.
 - Do not rename an action. Its name is in the saved settings.
 
+## Targets
+
+| Key | Target |
+| --- | --- |
+| F1 | Yourself |
+| F2 to F6 | The others in your group, in the order of the group window |
+| F7 | The nearest player or test player within 70 m. Again takes the next one further out |
+| F10 | The nearest merchant, guard or other villager, in the same way |
+| T | The target before this one. Again swaps the two |
+| Tab | The next creature in front of you |
+
+- T skips whoever has died, left the zone or can no longer be seen. The last eight targets are remembered until you change zones.
+- Targets belong to each player's own game, on a server too. A group member in another zone cannot be targeted.
+- Code: `Scripts/Game/GameplaySession.Targets.cs`.
+
+## Volumes, brightness and text size
+
+Escape, Settings. All of it is saved in `settings.cfg` for all characters of the computer, and none of it reaches other players.
+
+- Audio: Music, Combat (swings, hits, cries, spells and songs) and Environment (footsteps, doors, water, weather, birds), each on top of the master volume. Clicks of buttons and the sound of a new level follow only the master volume. Before music had its own slider it followed Environment, so the first start after the update takes that value over.
+- Graphics, Brightness: 50 to 150%. It changes the exposure of the world (`EnvironmentBuilder.Exposure`), so windows and texts stay as they are and it costs nothing.
+- Graphics, Chat Text Size: 10 to 28, 14 at first, for all chat windows. The line to type in grows with it.
+- For new sounds: use `GameSettings.MusicBus`, `CombatBus` or `EnvironmentBus`.
+
+## Help window
+
+F11, `/help` or Escape, Help: first steps, all keys as they are now, and all chat commands. The keys come from `KeyBindings.All` and the commands from `ChatSuggestions.cs`, so a new command needs only its name and a hint there. A new character is told about it on entering the world. Code: `Scripts/UI/HelpWindow.cs`.
+
 ## Cooldowns on the hotbar
 
 A spell, song, skill, discipline or bought ability that has to wait is covered by a shade. The shade draws back from the bottom to the top with a hard edge, and the time left stands in the top left corner as minutes and seconds, 144:00 for the longest. The bottom right corner belongs to the number on a stack.

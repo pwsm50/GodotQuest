@@ -16,6 +16,7 @@ namespace CampCheck.Diagnostics;
 /// <summary>
 /// Looks for the quests that nobody can finish: trades for which some item has no source in the game.
 /// CAMP_CHECK_QUESTS_ONLY=supply counts them, with the number of an expansion behind a colon for a world that ends there.
+/// CAMP_CHECK_QUESTS_ONLY=supply:gear=<file> writes ItemSources.json, the gear that test players may wear.
 /// CAMP_CHECK_QUESTS_ONLY=later:<zone> opens every expansion while the zone runs, alone and on a server, and looks at who comes.
 /// </summary>
 internal static partial class SupplyChecks
@@ -27,11 +28,39 @@ internal static partial class SupplyChecks
 
     internal static bool Run(string mode)
     {
+        if (mode.StartsWith("supply:gear=")) return WriteSources(mode[(mode.IndexOf('=') + 1)..]);
         int open = mode.Contains(':') ? int.Parse(mode.Split(':')[1]) : Expansions.PlanesOfPower;
         int before = Expansions.Open;
         Expansions.Set(open);
         try { return Count(open); }
         finally { Expansions.Set(before); }
+    }
+
+    /// <summary>For everything that can be worn and had: the first expansion that has it, and the lowest level of an ordinary creature that drops it
+    /// with each expansion open, 0 when only a raid boss, a quest, a craft or a merchant has it.</summary>
+    private static bool WriteSources(string file)
+    {
+        int before = Expansions.Open;
+        var found = new SortedDictionary<int, int[]>();
+        try
+        {
+            for (int open = Expansions.Classic; open <= Expansions.PlanesOfPower; open++)
+            {
+                Expansions.Set(open);
+                var dropped = new ConcurrentDictionary<int, int>();
+                var had = new HashSet<int>();
+                Count(open, had, dropped);
+                foreach (int item in had.Where(i => DroppedItems.FindId(i) is { } id && ItemDatabase.Get(id) is { Kind: not ItemKind.Other, IsNoRent: false }))
+                {
+                    if (!found.TryGetValue(item, out var row)) found[item] = row = [open, 0];
+                    if (row[1] == 0) row[1] = dropped.GetValueOrDefault(item);
+                }
+            }
+        }
+        finally { Expansions.Set(before); }
+        File.WriteAllText(file, "{\n" + string.Join(",\n", found.Select(f => $"\"{f.Key}\":[{f.Value[0]},{f.Value[1]}]")) + "\n}\n");
+        GD.Print($"SUPPLY wrote {found.Count} items: {string.Join(", ", found.Values.GroupBy(r => r[0]).OrderBy(g => g.Key).Select(g => $"{g.Count()} {Expansions.Names[g.Key]}"))}");
+        return found.Count > 0;
     }
 
     // ---- whether the later creatures come, CAMP_CHECK_QUESTS_ONLY=later:<zone>
@@ -91,7 +120,9 @@ internal static partial class SupplyChecks
         GD.Print($"LATER {zone} {where}: {late.Count} kinds, {Here().Count} came after {field.Clock / 60:0} minutes, {carried} of {Here().Count * 400} rolls held what quests want");
     }
 
-    private static bool Count(int open)
+    /// <param name="had">Takes everything that has a source.</param>
+    /// <param name="dropped">Takes the lowest level of an ordinary creature that drops an item.</param>
+    private static bool Count(int open, HashSet<int>? had = null, ConcurrentDictionary<int, int>? dropped = null)
     {
         var zones = ZonePopulation.Codes.Append("gfaydark").Distinct().Where(z => ZoneExits.Era(z) <= open).Order().ToList();
         var sources = new ConcurrentDictionary<int, string>();
@@ -115,6 +146,7 @@ internal static partial class SupplyChecks
             foreach (var kind in population.Types.Values)
             {
                 bool here = Present(kind.Id);
+                if (here && !kind.Raid && kind.Level > 0) foreach (int item in LootTables.Possible(zone, Kind(kind))) dropped?.AddOrUpdate(item, kind.Level, (_, low) => Math.Min(low, kind.Level));
                 foreach (int item in LootTables.Possible(zone, Kind(kind))) if (here) Has(item, $"dropped by {kind.Name} in {zone}"); else Could(item, $"dropped by {kind.Name} in {zone}, who never appears");
                 if (here) foreach (var offer in MerchantStock.For(zone, Kind(kind))) Has(DroppedItems.NumberOf(offer.Item.Id) ?? 0, $"sold by {kind.Name} in {zone}");
             }
@@ -124,7 +156,11 @@ internal static partial class SupplyChecks
                     foreach (var offer in MerchantStock.For(zone, new NpcDef { Id = "supply", Name = name })) Has(DroppedItems.NumberOf(offer.Item.Id) ?? 0, $"sold by {name} in {zone}");
                 foreach (int type in LootTables.InZone(zone))
                     if (LootTables.Creatures[type] is var other)
-                        foreach (int item in LootTables.Possible(zone, new NpcDef { Id = "supply", Name = other.Name, Level = other.MinLevel })) Has(item, $"dropped by {other.Name} in {zone}");
+                        foreach (int item in LootTables.Possible(zone, new NpcDef { Id = "supply", Name = other.Name, Level = other.MinLevel }))
+                        {
+                            Has(item, $"dropped by {other.Name} in {zone}");
+                            dropped?.AddOrUpdate(item, other.MinLevel, (_, low) => Math.Min(low, other.MinLevel));
+                        }
             }
             foreach (var thing in population.Ground) Has(thing.Item, $"on the ground in {zone}");
 
@@ -190,6 +226,8 @@ internal static partial class SupplyChecks
                 if (deal.Present && Possible(deal, sources))
                     foreach (int item in deal.Gives) more |= sources.TryAdd(item, $"given by {deal.Giver} in {deal.Zone}");
         }
+
+        if (had != null) { had.UnionWith(sources.Keys); return true; }
 
         foreach (var recipe in recipes)
             foreach (int item in recipe.Success.Keys)

@@ -8,7 +8,7 @@ public enum CorpseView { None, All, AllButGroup, Looted }
 /// <summary>
 /// Persistent graphics/audio/interface options. UI edits the properties, then calls Save() and Apply().
 /// Apply() changes the engine settings it can reach directly and raises Changed; WorldSession/Hud listen
-/// to Changed to apply Shadows, FovDegrees, ViewDistanceMeters, UiScalePercent and ShowFps.
+/// to Changed to apply Shadows, FovDegrees, ViewDistanceMeters, BrightnessPercent, ChatTextSize, UiScalePercent and ShowFps.
 /// </summary>
 public sealed class GameSettings
 {
@@ -81,6 +81,17 @@ public sealed class GameSettings
     public const float MaxViewDistanceMeters = 1800f;
     public const int DefaultEnvironmentVolumePercent = 100;
     public const string EnvironmentBus = "Environment";
+    public const string MusicBus = "Music";
+    /// <summary>Swings, hits, cries, spells and songs.</summary>
+    public const string CombatBus = "Combat";
+    public const int DefaultMusicVolumePercent = 100;
+    public const int DefaultCombatVolumePercent = 100;
+    public const int DefaultBrightnessPercent = 100;
+    public const int MinBrightnessPercent = 50;
+    public const int MaxBrightnessPercent = 150;
+    public const int DefaultChatTextSize = 14;
+    public const int MinChatTextSize = 10;
+    public const int MaxChatTextSize = 28;
     public const int MinMasterVolumePercent = 0;
     public const int MaxMasterVolumePercent = 100;
     public const int MinUiScalePercent = 75;
@@ -98,6 +109,10 @@ public sealed class GameSettings
     private float _viewDistanceMeters = DefaultViewDistanceMeters;
     private int _masterVolumePercent = DefaultMasterVolumePercent;
     private int _environmentVolumePercent = DefaultEnvironmentVolumePercent;
+    private int _musicVolumePercent = DefaultMusicVolumePercent;
+    private int _combatVolumePercent = DefaultCombatVolumePercent;
+    private int _brightnessPercent = DefaultBrightnessPercent;
+    private int _chatTextSize = DefaultChatTextSize;
     private int _uiScalePercent = DefaultUiScalePercent;
     private bool _showFps = DefaultShowFps;
     private int _maxFps = DefaultMaxFps;
@@ -154,6 +169,31 @@ public sealed class GameSettings
         set => _environmentVolumePercent = Math.Clamp(value, MinMasterVolumePercent, MaxMasterVolumePercent);
     }
 
+    public int MusicVolumePercent
+    {
+        get => _musicVolumePercent;
+        set => _musicVolumePercent = Math.Clamp(value, MinMasterVolumePercent, MaxMasterVolumePercent);
+    }
+
+    public int CombatVolumePercent
+    {
+        get => _combatVolumePercent;
+        set => _combatVolumePercent = Math.Clamp(value, MinMasterVolumePercent, MaxMasterVolumePercent);
+    }
+
+    /// <summary>How light the world is drawn. Windows and texts stay as they are.</summary>
+    public int BrightnessPercent
+    {
+        get => _brightnessPercent;
+        set => _brightnessPercent = Math.Clamp(value, MinBrightnessPercent, MaxBrightnessPercent);
+    }
+
+    public int ChatTextSize
+    {
+        get => _chatTextSize;
+        set => _chatTextSize = Math.Clamp(value, MinChatTextSize, MaxChatTextSize);
+    }
+
     public int MasterVolumePercent
     {
         get => _masterVolumePercent;
@@ -200,6 +240,11 @@ public sealed class GameSettings
             ViewDistanceMeters = (float)config.GetValue(Section, "view_distance_meters", DefaultViewDistanceMeters).AsDouble();
             MasterVolumePercent = config.GetValue(Section, "master_volume_percent", DefaultMasterVolumePercent).AsInt32();
             EnvironmentVolumePercent = config.GetValue(Section, "environment_volume_percent", DefaultEnvironmentVolumePercent).AsInt32();
+            // Music followed the environment volume before it had its own.
+            MusicVolumePercent = config.GetValue(Section, "music_volume_percent", EnvironmentVolumePercent).AsInt32();
+            CombatVolumePercent = config.GetValue(Section, "combat_volume_percent", DefaultCombatVolumePercent).AsInt32();
+            BrightnessPercent = config.GetValue(Section, "brightness_percent", DefaultBrightnessPercent).AsInt32();
+            ChatTextSize = config.GetValue(Section, "chat_text_size", DefaultChatTextSize).AsInt32();
             UiScalePercent = config.GetValue(Section, "ui_scale_percent", DefaultUiScalePercent).AsInt32();
             ShowFps = config.GetValue(Section, "show_fps", DefaultShowFps).AsBool();
             MaxFps = config.GetValue(Section, "max_fps", DefaultMaxFps).AsInt32();
@@ -237,6 +282,10 @@ public sealed class GameSettings
             config.SetValue(Section, "view_distance_meters", ViewDistanceMeters);
             config.SetValue(Section, "master_volume_percent", MasterVolumePercent);
             config.SetValue(Section, "environment_volume_percent", EnvironmentVolumePercent);
+            config.SetValue(Section, "music_volume_percent", MusicVolumePercent);
+            config.SetValue(Section, "combat_volume_percent", CombatVolumePercent);
+            config.SetValue(Section, "brightness_percent", BrightnessPercent);
+            config.SetValue(Section, "chat_text_size", ChatTextSize);
             config.SetValue(Section, "ui_scale_percent", UiScalePercent);
             config.SetValue(Section, "show_fps", ShowFps);
             config.SetValue(Section, "max_fps", MaxFps);
@@ -299,13 +348,16 @@ public sealed class GameSettings
 
         try
         {
-            if (AudioServer.GetBusIndex(EnvironmentBus) < 0)
+            foreach (string name in new[] { EnvironmentBus, MusicBus, CombatBus })
             {
+                if (AudioServer.GetBusIndex(name) >= 0) continue;
                 AudioServer.AddBus();
-                AudioServer.SetBusName(AudioServer.BusCount - 1, EnvironmentBus);
+                AudioServer.SetBusName(AudioServer.BusCount - 1, name);
                 AudioServer.SetBusSend(AudioServer.BusCount - 1, "Master");
             }
             SetVolume("Master", MasterVolumePercent);
+            SetVolume(MusicBus, MusicVolumePercent);
+            SetVolume(CombatBus, CombatVolumePercent);
             SetVolume(EnvironmentBus, EnvironmentVolumePercent);
         }
         catch (Exception ex)
@@ -333,7 +385,9 @@ public sealed class GameSettings
         RenderScalePercent = DefaultRenderScalePercent;
         FovDegrees = DefaultFovDegrees;
         ViewDistanceMeters = DefaultViewDistanceMeters;
+        BrightnessPercent = DefaultBrightnessPercent;
         UiScalePercent = DefaultUiScalePercent;
+        ChatTextSize = DefaultChatTextSize;
         ShowFps = DefaultShowFps;
         MaxFps = DefaultMaxFps;
         Apply();

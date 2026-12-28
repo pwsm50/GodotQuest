@@ -34,6 +34,7 @@ function spellRow(spell) {
     };
     // A rain falls once every 2.5 seconds for this long. Shorter times mean nothing.
     if (spell.AEDuration >= 2500 && spell.targettype === areaAroundTarget) row.areaDuration = spell.AEDuration;
+    if (spell.npc_no_los) row.ignoresWalls = 1;
     // Zone, then x, y, z and heading in EverQuest's own coordinates.
     if (hasEffect(spell, teleport))
         row.to = [spell.teleport_zone, spell.effect_base_value2, spell.effect_base_value1, spell.effect_base_value3, spell.effect_base_value4];
