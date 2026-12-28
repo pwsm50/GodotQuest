@@ -1,5 +1,9 @@
 # EverQuest changelog
 
+## Unreleased — No freeze at a kill
+
+- A kill no longer stops the game when a lot of loot is unclaimed. The loot window built a row for every waiting item, twice at each kill: 1.3 seconds with 276 corpses. It now builds only the rows in view, which leaves about 4 ms.
+
 ## Unreleased — The host opens the expansions
 
 - A server has a settings page with a checkbox for each expansion. Type `settings` in the server window. The private world has the same under "Expansions" on the first screen.

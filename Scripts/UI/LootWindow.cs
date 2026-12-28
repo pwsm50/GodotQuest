@@ -1,3 +1,4 @@
+using CampCheck.Game.Characters;
 using CampCheck.Game.Items;
 using Godot;
 using static CampCheck.UI.Folio;
@@ -7,7 +8,7 @@ namespace CampCheck.UI;
 internal partial class LootWindow : CanvasLayer
 {
     private readonly LootLedger _loot;
-    private readonly VBoxContainer _rows;
+    private readonly Control _rows;
     private readonly ScrollContainer _scroll;
     private readonly Label _status;
     private readonly Control _filters;
@@ -15,7 +16,13 @@ internal partial class LootWindow : CanvasLayer
     private readonly Button _toggle,_all,_assigned;
     private bool _rules,_configured,_automatic;
     private int _page;
-    private const int PageSize=32;
+    private const int PageSize=32,Gap=8;
+
+    /// <summary>One row of the list. Shown holds whatever its looks depend on, so an unchanged row can stay.</summary>
+    private readonly record struct Entry(int Y,int Height,object Shown,Func<Control> Build);
+    private List<Entry> _entries=[];
+    /// <summary>Only the rows in view exist. A long session leaves hundreds of items, and building them all took over a second at every kill.</summary>
+    private Dictionary<object,Control> _built=[];
 
     internal LootWindow(LootLedger loot)
     {
@@ -40,7 +47,9 @@ internal partial class LootWindow : CanvasLayer
         },size:22);
         Btn(_filters,"‹",642,0,80,66,()=>{_page--; RefreshList();},size:36);
         Btn(_filters,"›",736,0,80,66,()=>{_page++; RefreshList();},size:36);
-        _scroll=Scroll(p,24,116,824,592,out _rows);
+        _scroll=Scroll(p,24,116,824,592,out var list,Gap);
+        list.AddChild(_rows=new Control{MouseFilter=Control.MouseFilterEnum.Pass});
+        _scroll.GetVScrollBar().ValueChanged+=_=>ShowRows();
         Rule(p,24,724,824);
         _status=Txt(p,"",30,732,816,52,21,Muted);
         Hide();
@@ -73,7 +82,7 @@ internal partial class LootWindow : CanvasLayer
 
     internal void RefreshList()
     {
-        Clear(_rows);
+        _entries=[];
         if(_rules)
         {
             Mark(_assigned,_configured);
@@ -81,42 +90,77 @@ internal partial class LootWindow : CanvasLayer
                 i.Name.Contains(_search.Text.Trim(),StringComparison.OrdinalIgnoreCase)).OrderBy(i=>i.Name).ToArray();
             int pages=Math.Max(1,(items.Length+PageSize-1)/PageSize);
             _page=Math.Clamp(_page,0,pages-1);
-            foreach(var item in items.Skip(_page*PageSize).Take(PageSize)) ItemRow(item,null,null);
+            foreach(var item in items.Skip(_page*PageSize).Take(PageSize)) AddItem(item,null,null,false);
             _status.Text=$"Page {_page+1}/{pages}   ·   {items.Length} items   ·   Rules apply to future drops.";
             _scroll.ScrollVertical=0;
+            ShowRows();
             return;
         }
-        if(_automatic && _loot.Pending.Count==0) { Close(); return; }
-        foreach(var corpse in _loot.Pending.Concat(_loot.Free))
-        {
-            var header=new Control{CustomMinimumSize=new Vector2(0,58)};
-            _rows.AddChild(header);
-            bool assign=_loot.Assignable(corpse);
-            Txt(header,_loot.Free.Contains(corpse)?corpse.Name+"  ·  free for all":corpse.Name,8,0,assign?282:532,58,27,Gold,true);
-            if(assign)
-            {
-                var select=At(header,new OptionButton(),294,2,238,54);
-                Field(select,20);
-                select.AddItem("Assign loot…");
-                var members=_loot.Roster!.Raiders.ToArray();
-                foreach(var member in members) select.AddItem(member.Name);
-                select.ItemSelected+=n=>{ if(n>0) _loot.Award(corpse,members[(int)n-1]); };
-            }
-            if(corpse.Copper>0)
-                Btn(header,Currency.Format(corpse.Copper),544,2,244,54,()=>_loot.Take(corpse,null),size:22).Disabled=_loot.NeedsLeader(corpse);
-            foreach(var drop in corpse.Drops)
-                if(ItemDatabase.Get(drop.Id) is {} item) ItemRow(item,corpse,drop);
-        }
+        if(_automatic && _loot.Pending.Count==0) { ShowRows(); Close(); return; }
+        foreach(var corpse in _loot.Pending) AddCorpse(corpse,false);
+        foreach(var corpse in _loot.Free) AddCorpse(corpse,true);
+        ShowRows();
         _all.Disabled=_loot.Free.Count==0 && _loot.Pending.All(_loot.NeedsLeader);
         if(_all.Disabled && _loot.Pending.Count>0) { _status.Text="Assign each kill to a raid member above."; return; }
         _status.Text=_all.Disabled ? "No unclaimed loot in this zone." :
             $"{_loot.Pending.Count+_loot.Free.Count} remaining   ·   Click, or drag to a slot, to collect   ·   /loot";
     }
 
-    private void ItemRow(ItemDef item,Remains? corpse,InventoryItem? drop)
+    private void Add(int height,object shown,Func<Control> build)
+        =>_entries.Add(new(_entries.Count==0 ? 0 : _entries[^1].Y+_entries[^1].Height+Gap,height,shown,build));
+
+    private void AddCorpse(Remains corpse,bool free)
+    {
+        var members=_loot.Assignable(corpse) ? _loot.Roster!.Raiders.ToArray() : null;
+        bool locked=_loot.NeedsLeader(corpse);
+        Add(58,(corpse,free,corpse.Copper,locked,members==null ? null : string.Join('\n',members.Select(m=>m.Name))),()=>CorpseRow(corpse,free,members));
+        foreach(var drop in corpse.Drops)
+            if(ItemDatabase.Get(drop.Id) is {} item) AddItem(item,corpse,drop,free);
+    }
+
+    private void AddItem(ItemDef item,Remains? corpse,InventoryItem? drop,bool free)
+        =>Add(72,(item.Id,corpse,free,drop,drop?.Count,_loot.Rules.GetValueOrDefault(item.Id),corpse!=null && _loot.NeedsLeader(corpse)),()=>ItemRow(item,corpse,drop));
+
+    /// <summary>Builds the rows that have come into view, and drops those that left it or have changed.</summary>
+    private void ShowRows()
+    {
+        int total=_entries.Count==0 ? 0 : _entries[^1].Y+_entries[^1].Height;
+        _rows.CustomMinimumSize=new Vector2(0,total);
+        float view=_scroll.Size.Y,top=Math.Clamp(_scroll.ScrollVertical,0,Math.Max(0,total-view));
+        var kept=new Dictionary<object,Control>();
+        foreach(var entry in _entries)
+        {
+            if(entry.Y+entry.Height<top) continue;
+            if(entry.Y>top+view) break;
+            if(!_built.Remove(entry.Shown,out var row)) _rows.AddChild(row=entry.Build());
+            row.Position=new Vector2(0,entry.Y);
+            kept[entry.Shown]=row;
+        }
+        foreach(var gone in _built.Values) { _rows.RemoveChild(gone); gone.QueueFree(); }
+        _built=kept;
+    }
+
+    private Control CorpseRow(Remains corpse,bool free,CharacterState[]? members)
+    {
+        var header=new Control{CustomMinimumSize=new Vector2(0,58)};
+        bool assign=members!=null;
+        Txt(header,free?corpse.Name+"  ·  free for all":corpse.Name,8,0,assign?282:532,58,27,Gold,true);
+        if(assign)
+        {
+            var select=At(header,new OptionButton(),294,2,238,54);
+            Field(select,20);
+            select.AddItem("Assign loot…");
+            foreach(var member in members!) select.AddItem(member.Name);
+            select.ItemSelected+=n=>{ if(n>0) _loot.Award(corpse,members[(int)n-1]); };
+        }
+        if(corpse.Copper>0)
+            Btn(header,Currency.Format(corpse.Copper),544,2,244,54,()=>_loot.Take(corpse,null),size:22).Disabled=_loot.NeedsLeader(corpse);
+        return header;
+    }
+
+    private Control ItemRow(ItemDef item,Remains? corpse,InventoryItem? drop)
     {
         var row=new Control{CustomMinimumSize=new Vector2(0,72)};
-        _rows.AddChild(row);
         string title=item.Name+(drop?.Count>1?$"  ×{drop.Count}":"");
         var b=Btn(row,"",4,0,524,68,()=>{if(corpse!=null) _loot.Take(corpse,drop);});
         var (symbol,tone)=CharacterSheetUI.ItemSymbol(item);
@@ -137,5 +181,6 @@ internal partial class LootWindow : CanvasLayer
             _loot.SetRule(item.Id,(LootRule)n);
             Callable.From(RefreshList).CallDeferred();
         };
+        return row;
     }
 }
