@@ -129,7 +129,7 @@ internal sealed class Tracker
         // Reading a name word by word takes longer than all the rest, and it only changes with the occupant.
         if (_kinds.TryGetValue(npc.Id, out var known) && ReferenceEquals(known.Name, def.Name) && known.Attackable == def.IsAttackable) return known.Kind;
         var kind = def.IsUndead ? ContactKind.Undead
-            : def.Kind != NpcKind.Mob || def.IsMerchant || !def.IsAttackable ? ContactKind.Folk
+            : def.Kind != NpcKind.Mob || def.IsMerchant || def.IsBanker || !def.IsAttackable ? ContactKind.Folk
             : IsBeast(def) ? ContactKind.Beast : ContactKind.Foe;
         _kinds[npc.Id] = (def.Name, def.IsAttackable, kind);
         return kind;

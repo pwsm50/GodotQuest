@@ -493,6 +493,9 @@ public abstract partial class CampCheckApp
             world.Gameplay!.GiveStartingMeals();
         }
         yield return "place";
+        string home = _online?.World ?? "";
+        world.Gameplay!.Character.Vault.Share((_online?.Characters() ?? CharacterSave.Read(CharacterSave.DirectoryPath)).Where(s => s.World == home).Select(s => s.Bank));
+        yield return "bank";
         _save = save ?? new CharacterSave { World = _online?.World ?? "" };
         if (_online != null) world.Gameplay!.GoOnline(_online);
         world.Gameplay!.BindChat(_save.Id);

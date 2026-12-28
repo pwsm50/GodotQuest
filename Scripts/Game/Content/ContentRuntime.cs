@@ -683,7 +683,7 @@ public sealed partial class ContentRuntime
                     visible = Quests.IsActive(option.QuestId) && Quests.IsReadyToTurnIn(option.QuestId);
                     break;
                 case DialogAction.OpenVendor:
-                    visible = DialogNpc.Def.IsMerchant;
+                    visible = DialogNpc.Def.IsMerchant || DialogNpc.Def.IsBanker;
                     break;
                 case DialogAction.Trade:
                     visible = CanTrade?.Invoke(option) == true;

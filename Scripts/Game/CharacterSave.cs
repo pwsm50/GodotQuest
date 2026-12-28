@@ -95,6 +95,8 @@ public sealed class CharacterSave
     public Dictionary<string,string> Abilities { get; set; } = new();
     public string[] Bag { get; set; } = [];
     public Inventory? Pack {get;set;}
+    /// <summary>Missing in older saves.</summary>
+    public Vault? Bank { get; set; }
     public Dictionary<string,List<Remains>> ZoneLoot {get;set;}=new();
     /// <summary>The character's corpses in every zone. Missing in older saves.</summary>
     public List<PlayerCorpse>? Corpses {get;set;}
@@ -145,6 +147,7 @@ public sealed class CharacterSave
         Cooldowns = game.Combat.SnapshotCooldowns();
         Pack = c.Inventory;
         Bag = Pack.AllIds().ToArray();
+        Bank = c.Vault.Stamped();
         ZoneLoot[Zone] = game.Loot.Pending;
         LootRules = game.Loot.Rules;
         Corpses = game.Graves.All;

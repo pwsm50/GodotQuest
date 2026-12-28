@@ -84,7 +84,7 @@ public sealed class NpcDef
     /// <summary>The group a quest script moved it to. Zero means none. Lasts until it comes up again.</summary>
     internal int? Allegiance { get; set; }
     /// <summary>Attacks other creatures whose faction its group hates. Those who offer a service never leave their spot for it.</summary>
-    internal bool Quarrels => !IsMerchant && !IsGuildMaster && !IsRaidBoss && (Creature != null ? FactionTable.Quarrels(NpcTypeId) : FactionTable.FaydarkQuarrels(NpcTypeId));
+    internal bool Quarrels => !IsMerchant && !IsGuildMaster && !IsBanker && !IsRaidBoss && (Creature != null ? FactionTable.Quarrels(NpcTypeId) : FactionTable.FaydarkQuarrels(NpcTypeId));
     internal bool IsBold => Creature != null && FactionTable.IsBold(NpcTypeId);
     internal float HearingMeters => Creature != null ? FactionTable.HearingMeters(NpcTypeId) : 0f;
     internal NpcDef Copy() => (NpcDef)MemberwiseClone();
@@ -152,7 +152,7 @@ public sealed class NpcDef
         (result.EqX, result.EqY, result.EqZ, result.SpawnYaw) = (point.EqX, point.EqY, point.EqZ, point.SpawnYaw);
         result.RespawnSeconds = point.RespawnSeconds;
         // Those who offer a service stay on their spot.
-        result.RoamPathId = IsGuildMaster || IsMerchant ? null : point.RoamPathId;
+        result.RoamPathId = IsGuildMaster || IsMerchant || point.IsBanker ? null : point.RoamPathId;
         return result.As(point.Creature!, point.Level);
     }
     /// <summary>
@@ -243,6 +243,7 @@ public sealed class NpcDef
     public string Notes { get; set; } = "";
 
     public bool IsMerchant => Kind == NpcKind.Merchant || SellsItems.Count > 0 || !string.IsNullOrEmpty(SellsSpells);
+    internal bool IsBanker => Bankers.Has(NpcTypeId);
     /// <summary>Everything except orcs leaves strangers alone here, as in classic Greater Faydark.</summary>
     public bool OnlyOrcsAttack { get; set; }
 

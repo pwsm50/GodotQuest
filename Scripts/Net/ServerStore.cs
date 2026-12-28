@@ -147,7 +147,7 @@ internal sealed class ServerStore
     /// <summary>Everyone begins at level 1 with nothing earned.</summary>
     private static bool IsNew(CharacterSave save)
     {
-        if (save.Level != 1 || save.Xp != 0 || save.Copper != 0 || save.Completed.Length > 0 || save.ClassLoadouts is not { Count: 0 }) return false;
+        if (save.Level != 1 || save.Xp != 0 || save.Copper != 0 || save.Completed.Length > 0 || save.ClassLoadouts is not { Count: 0 } || save.Bank is { IsEmpty: false }) return false;
         var fresh = new CharacterState(save.Draft);
         fresh.SetEquipmentSet(GearTier.Starter);
         return save.Gear.All(g => fresh.EquippedItemIds.GetValueOrDefault(g.Key) == g.Value);
