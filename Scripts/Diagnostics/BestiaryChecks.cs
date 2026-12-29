@@ -373,6 +373,19 @@ internal static class BestiaryChecks
         book.Find("");
         await Frames();
         await Scrolls(book.ListForTest.GetParent().GetParent<ScrollContainer>(), "the list of creatures");
+        // The loot window changes the size of its list in the same way.
+        book.Close();
+        for (int i = 0; i < 3; i++)
+        {
+            game.LootPanel.Open();
+            await Frames();
+            game.LootPanel.Open(rules: true);
+            await Frames();
+            var bar = game.LootPanel.ListForTest.GetVScrollBar();
+            if (bar.MaxValue <= bar.Page) check(false, $"the item rules in the loot window scroll ({bar.MaxValue} in {bar.Page})");
+        }
+        await Scrolls(game.LootPanel.ListForTest, "the item rules in the loot window");
+        game.LootPanel.Close();
     }
 
     /// <summary>Pictures of real models, for those who have them: CAMP_CHECK_BESTIARY_PART=models.</summary>
