@@ -43,7 +43,7 @@ internal static partial class ChatLines
     private static partial Regex Blow();
     [GeneratedRegex(@"^(Your|The) target is |^Target is |^You (cannot act|cannot see your target|cannot use|must be|must stand|must wear|need |have no (valid )?target|have not learned|are already casting|are silenced|do not have (a pet|enough))|^Insufficient mana|^Your spell did not take hold|is not an attackable enemy|^No matching target|^No available assist|^Select a target")]
     private static partial Regex Refusal();
-    [GeneratedRegex(@"^Your faction standing with |^.+ is dead\.$| raised to \d+\.$")]
+    [GeneratedRegex(@"^.+ is dead\.$| raised to \d+\.$")]
     private static partial Regex Chatter();
 
     [GeneratedRegex(@"(?<!\w)\d+(?!\w)")] private static partial Regex Amounts();

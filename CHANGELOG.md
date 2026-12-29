@@ -1,5 +1,9 @@
 # EverQuest changelog
 
+## Unreleased — Faction messages you can see
+
+After a kill, the chat now says first who died and how much experience you got, then which standings changed, then the loot. Before, the faction lines came first and got lost above the loot and the sales. They are green now and have their own kind, Faction, which each chat window can show or hide. A kill that gives no experience is named as well.
+
 ## Unreleased — The last creatures without their own class data
 
 - 32 summoned pets of the Plane of Sky and 12 people of Neriak and Halas now have the class, resists, mana and spells of their source. The game had guessed their class from their names, or taken it from the guild they train for.

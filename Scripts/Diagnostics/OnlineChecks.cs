@@ -1609,10 +1609,13 @@ internal static class OnlineChecks
         await Until(() => known.DistanceTo(new Vector3(prey.WorldX, prey.WorldY, prey.WorldZ)) < 40f, "the server to know that the player is near", 10);
         long experience = game.Character.Experience;
         hunted = prey.Number;
+        var hated = FactionTable.Hits(prey.Def.FactionGroup);
+        int heard = game.Chat.Texts.Count();
         friend.Tell(Msg.Hit, w => { w.Write(prey.Number); w.Write(1_000_000); w.Write(false); w.Write(false); w.Write(false); });
         await Until(() => !prey.IsAlive && end != null, "the kill", 5);
         await Wait(.3);
         Check(game.Character.Experience > experience && prey.LootIsOthers && end is { Credited: true, Loot: true }, $"a friend's kill nearby teaches both ({game.Character.Experience - experience}, {prey.Name} of level {prey.Def.Level}), and the loot is the friend's");
+        Check(hated.Keys.All(f => game.Chat.Texts.Skip(heard).Any(t => t.StartsWith($"Your faction standing with {FactionTable.Name(f)} "))), $"and moves the player's standings as well, with a line for each ({hated.Count})");
         game.Character.SetLevel(8);
 
         // A guard at peace has the server's numbers in every game, and turns on whoever hits it. One press is enough.
