@@ -5,6 +5,11 @@
 - The search of the spell book also finds spells by what they do, in the usual words: charm, mes or mez, root, snare, slow, haste, stun, fear, nuke, dot, heal, invis, sow, port, rez, stats and resists such as "str" or "fire resist". Words can be combined, such as "group haste". Names work as before, also without apostrophes. See [spell book search](docs/reference/spell-search.md).
 - The category Crowd Control no longer leaves out Charm, Mesmerize and others that stop working on high creatures.
 
+## Unreleased — The fire giants are a raid for 12
+
+- In the private copy of the Fire Giant Castle the giants are stronger: King Tranix, Warlord Skarlon and Magi Rokyl have 75% more health and hit two to four times as hard, their giants 25% more health and twice as hard. In the open world nothing has changed. See [raid tuning](docs/reference/raid-tuning.md).
+- A creature that ran out of a test player's sight kept its fear and other spells forever. Their time goes on now.
+
 ## Unreleased — Debuffs and buffs say all they do
 
 - The text of a debuff now names every effect. New are blindness, which turns the view almost black, and poison, disease and curse with the counters a cure has to remove. An example is the Itraer Vius Touch in the Akheva Ruins.

@@ -14,6 +14,32 @@ The numbers are the same in the open world, in [private copies](raid-copies.md) 
 
 A raid in better gear, or one that stays out of area spells, has it easier. The [fight with both dragons in the Arena](dragon-flight.md) has rules of its own and is not tuned here.
 
+## The fire giants, a raid for 12
+
+They are ordinary creatures in the open part of Nagafen's Lair and stay so. In the private copy of their castle `RaidTuning.InCopy` makes them stronger, by the key of the copy (`giants`). The server and the game of each player do the same sum.
+
+| | Health | Blows and spells | In the copy |
+|---|---|---|---|
+| King Tranix | ×1.75 | ×4 | 27,125 health, blows up to 580 |
+| Warlord Skarlon | ×1.75 | ×2.5 | 32,179, up to 372 |
+| Magi Rokyl | ×1.75 | ×2 | 15,121, up to 298 |
+| fire giant warriors and wizards | ×1.25 | ×2 | 16,320 and 9,008 at level 47, up to 258 |
+
+Measured with 12 test players of level 50, "new" are the slower ones described under Measuring:
+
+| Fight | Gear | Knows it | New |
+|---|---|---|---|
+| Tranix and 2 giants | ordinary magic | 6 of 6 | 6 of 6 |
+| Skarlon and 2 giants | ordinary magic | 5 of 6 | 6 of 6 |
+| Rokyl and 2 giants | ordinary magic | 6 of 6 | 6 of 6 |
+| 4 giants | ordinary magic | 6 of 6 | 4 of 6 |
+| Tranix, Skarlon and 4 giants at once | ordinary magic | 0 of 4 | 0 of 4 |
+| Tranix, Skarlon and 4 giants at once | the best | 2 of 4 | 2 of 4 |
+| Skarlon and 2 giants | poor | 0 of 6 | 0 of 6 |
+| Rokyl and 2 giants | poor | 0 of 6 | 1 of 6 |
+
+Slower reactions cost little in these fights. What a new raid has to learn is the castle: whoever wakes both lords loses. The test players fight one group on open ground, so how often a new raid of people does that is not measured.
+
 ## Rules for every tuned boss
 
 - **No stuns and no sleep.** A raid of 12 kept Phinigel stunned until he died. Most bosses were immune already. The exception is [Terrorantula](terrorantula.md): he can be stunned in the first ten seconds of a fight, as in EverQuest II.
