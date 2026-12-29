@@ -153,7 +153,7 @@ public partial class GameplaySession
         AddChild(Gate);
         foreach (var gate in RaidGates.In(_world.ZoneCode))
         {
-            if (gate.Crystal is not { } spot || _mapper == null || _world.Gate is { } own && own != gate) continue;
+            if ((_world.Gate == gate ? gate.Exit ?? gate.Crystal : gate.Crystal) is not { } spot || _mapper == null || _world.Gate is { } own && own != gate) continue;
             var crystal = new DragonEgg(crystal: true);
             _world.WorldRoot.AddChild(crystal);
             Vector3 at = _mapper.ToWorld(spot.X, spot.Y, spot.Z);
@@ -162,7 +162,7 @@ public partial class GameplaySession
             crystal.Position = at;
             _crystals.Add((gate, crystal, at));
         }
-        if (_world.Gate is { } here) Say(ChatKind.System, $"{here.Name}, private." + $" {(here.FallsOut ? "Falling off the islands" : here.Crystal != null || here.Whole ? "The crystal" : "The entrance")} leads back out.");
+        if (_world.Gate is { } here) Say(ChatKind.System, $"{here.Name}, private." + $" {(here.FallsOut ? "Falling off the islands" : here.Crystal != null || here.Exit != null || here.Whole ? "The crystal" : "The entrance")} leads back out.");
     }
 
     /// <summary>
@@ -233,7 +233,8 @@ public partial class GameplaySession
         if (!Character.IsAlive || _world.Player is not { } player) return false;
         if (_world.Copy != null)
         {
-            if (gate.Key != _world.Gate?.Key || gate.Whole) return false;
+            // With a crystal as the way out, the entrance is a door like any other in there.
+            if (gate.Key != _world.Gate?.Key || gate.Whole || gate.Exit != null && open != null) return false;
             LeaveCopy();
             return true;
         }
@@ -250,6 +251,7 @@ public partial class GameplaySession
         if (gate.Door == 0 || ZoneDoorData.Load(gate.Out.Zone).FirstOrDefault(d => d.Id == gate.Door) is not { } def || _world.Places is not { } places)
             return at.DistanceTo(inside) < at.DistanceTo(outside);
         Vector3 door = Doors?.Find(gate.Door) is { } placed ? placed.Rest * placed.Model.Bounds.GetCenter() : places.ToWorld(def.X, def.Y, def.Z);
+        if (gate.Step is { } step && _world.Landing(step) is var (before, _)) inside = door + (door - before);
         Vector3 way = (inside - door) with { Y = 0f };
         return way.Dot((at - door) with { Y = 0f }) > 0f;
     }
