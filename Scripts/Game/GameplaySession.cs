@@ -489,6 +489,7 @@ public partial class GameplaySession : Node
         WireMobAbilities();
         WireRaids();
         WireItemEffects();
+        WireRaidGear();
         WireWorldSpells();
         WireSurvival();
         WireBank();
@@ -1366,6 +1367,7 @@ public partial class GameplaySession : Node
         TickSocial(step);
         TickGiving();
         TickPersona(step);
+        TickRaidGear(step);
         TickWorldSpells(step);
         ShowBlindness();
 

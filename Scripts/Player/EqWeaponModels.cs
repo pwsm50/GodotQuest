@@ -116,6 +116,11 @@ public static class EqWeaponModels
     {
         error = "";
         missingCode = Candidates(visual).FirstOrDefault() ?? "";
+        if (OwnModel(missingCode) is { } own)
+        {
+            resolvedCode = missingCode;
+            return own;
+        }
         EqAssetsIndex? index = LoadIndex(assetsRoot);
         EqEquipmentRef? equipment = ResolveEquipment(index, visual, out resolvedCode);
         if (equipment == null)
@@ -149,6 +154,40 @@ public static class EqWeaponModels
             var middle = bounds.GetCenter();
             wrapper.AddChild(new HeldFlame { Name = "Flame", Size = new Vector2(wide * .75f, wide * 3f), Position = new Vector3(bounds.End.X - wide * .55f, middle.Y, middle.Z) });
         }
+        return wrapper;
+    }
+
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, byte[]?> OwnFiles = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>Whether the model comes with this game instead of EverQuest's files.</summary>
+    internal static bool IsOwn(string? code) => !string.IsNullOrEmpty(code) && typeof(EqWeaponModels).Assembly.GetManifestResourceInfo($"models.{code.ToLowerInvariant()}.glb") != null;
+
+    /// <summary>
+    /// A model that this game brings along for its own raid loot, from Models/RaidGear. It is laid out as the extractor leaves EverQuest's
+    /// models without bones: turned half around, with the head at -X. tools/raid-gear/models.py draws them.
+    /// </summary>
+    private static Node3D? OwnModel(string code)
+    {
+        byte[]? file = code == "" ? null : OwnFiles.GetOrAdd(code, static name =>
+        {
+            using var stream = typeof(EqWeaponModels).Assembly.GetManifestResourceStream($"models.{name}.glb");
+            if (stream == null) return null;
+            var all = new byte[stream.Length];
+            stream.ReadExactly(all);
+            return all;
+        });
+        if (file == null) return null;
+        using var reader = new GltfDocument();
+        using var state = new GltfState();
+        if (reader.AppendFromBuffer(file, "", state) != Error.Ok || reader.GenerateScene(state) is not Node3D scene) return null;
+        EqGltfLoader.ApplyMatteMaterials(scene);
+        // A shield's outside stays at +Z, where the extractor leaves it.
+        if (!IsShield(code)) scene.Basis = new Basis(Vector3.Up, MathF.PI);
+        var wrapper = new Node3D { Name = "EqWeapon_" + code };
+        wrapper.SetMeta("eq_code", code);
+        wrapper.SetMeta("eq_blade_dir", Vector3.Left);
+        wrapper.SetMeta("eq_blade_axis", 0);
+        wrapper.AddChild(scene);
         return wrapper;
     }
 

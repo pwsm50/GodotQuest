@@ -324,6 +324,7 @@ internal sealed partial class SharedZone : IZoneEar
             case Msg.Heal: CombatEngine.Healed(mob, r.ReadInt32()); break;
             case Msg.Drain: CombatEngine.Drained(mob, r.ReadInt32()); break;
             case Msg.Banish: engine.Banish(mob); break;
+            case Msg.Drag: engine.Drag(mob); break;
             case Msg.Push: _game.PushBack(mob, engine); break;
             case Msg.Swing:
                 if (!holds) break;
@@ -678,7 +679,7 @@ internal sealed partial class SharedZone : IZoneEar
     public void Struck(SpawnedNpc npc, ushort by, int amount, string source)
     {
         // They have seen their own blow already, but not what their spells do over time.
-        if (npc.Number != 0) All(Msg.Struck, w => { w.Write(npc.Number); w.Write(by); w.Write(amount); w.WriteSource(source); }, but: _striking ? by : (ushort)0);
+        if (npc.Number != 0) All(Msg.Struck, w => { w.Write(npc.Number); w.Write(by); w.Write(amount); w.WriteSource(source); }, but: _striking && _game.Fighters.GetValueOrDefault(by)?.Engine.Carries != true ? by : (ushort)0);
     }
 
     public void Cast(SpawnedNpc npc, int spell, CastPhase phase)

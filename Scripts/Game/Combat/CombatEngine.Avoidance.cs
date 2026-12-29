@@ -59,11 +59,11 @@ public sealed partial class CombatEngine
         if (ActiveDiscipline is { NeverHit: true }) return 0f;
         int evasion = Evasion(_player.GetSkill(SkillDatabase.Defense), _player.GetStat(StatId.Agility), _player.Level);
         evasion = evasion * (100 + Learned(AaEffect.Avoidance)) / 100;
-        return HitChance(Aim(mob), evasion * (100 + (ActiveDiscipline?.Evasion ?? 0)) / 100);
+        return HitChance(Aim(mob), evasion * (100 + (ActiveDiscipline?.Evasion ?? 0)) / 100) * Blinded(mob);
     }
 
     /// <summary>The same against a pet, which evades as any creature of its level.</summary>
-    private static float MobHitChance(CombatMob mob, PetState pet) => HitChance(Aim(mob), Math.Min(pet.Level <= 50 ? 400 : 460, pet.Level * 9 + 5));
+    private static float MobHitChance(CombatMob mob, PetState pet) => HitChance(Aim(mob), Math.Min(pet.Level <= 50 ? 400 : 460, pet.Level * 9 + 5)) * Blinded(mob);
 
     /// <summary>How well a creature aims. Those of the Planes of Power are better at it.</summary>
     internal static int Aim(CombatMob mob)

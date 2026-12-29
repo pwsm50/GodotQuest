@@ -610,8 +610,8 @@ public abstract partial class CampCheckApp : Node3D
             {
                 try
                 {
-                    bool passed = ItemEffectChecks.RunRules();
-                    if (itemEffects != "1")
+                    bool passed = itemEffects == "gear" ? ItemEffectChecks.RunGear() : ItemEffectChecks.RunRules();
+                    if (itemEffects is not ("1" or "gear"))
                     {
                         await StartWorldAsync(opts,false,CreateDefaultDraft(),itemEffects,null,"Item effect checks");
                         if (_session?.Gameplay is not {} effectGame) { Leave(1); return; }
@@ -1204,6 +1204,16 @@ public abstract partial class CampCheckApp : Node3D
                 if (_session?.Gameplay is null) { Leave(1); return; }
                 try { Leave(await DragonChecks.Run(this,_session,DisplayServer.GetName()=="headless" ? null : CaptureAsync) ? 0 : 1); }
                 catch (Exception e) { GD.Print("DRAGONS failed "+e); Leave(1); }
+                return;
+            }
+            if (feel == "raidgear")
+            {
+                CharacterSave.TestFolder ??= Path.Combine(Path.GetTempPath(), "camp-check-raidgear", Guid.NewGuid().ToString("N"));
+                await StartWorldAsync(opts,false,CreateDefaultDraft(ClassId.Warrior),opts.Zone ?? "gfaydark",null,"Raid gear");
+                if (_session?.Gameplay is not {} gearGame) { Leave(1); return; }
+                await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
+                try { Leave(await RaidGearChecks.World(gearGame,_session) & await RaidGearChecks.Slip(gearGame,_session) ? 0 : 1); }
+                catch (Exception e) { GD.Print("RAIDGEAR failed "+e); Leave(1); }
                 return;
             }
             if (feel == "terrorantula")

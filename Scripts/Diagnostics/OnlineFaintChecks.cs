@@ -18,7 +18,7 @@ internal static class OnlineFaintChecks
         await Until(() => player.IsLying, "the player to fall", 5);
         await Until(() => seen.LastOrDefault() is { State: (byte)AvatarAnimState.Death, Health: 1 }, "the friend to see it", 5);
         Check(game.Character.IsUnconscious && game.Graves.All.Count == 0, "the player lies unconscious, and the friend sees them on the ground with a last bit of health");
-        friend.Tell(Msg.Aid, w => { w.Write(me); w.Write((byte)AidKind.Heal); w.Write(heal.Id); w.Write(40); });
+        friend.Tell(Msg.Aid, w => { w.Write(me); w.Write((byte)AidKind.Heal); w.Write(heal.Id); w.Write(40); w.Write(false); });
         await Until(() => !game.Character.IsUnconscious, "the friend's heal", 5);
         await Until(() => !player.IsLying && seen.LastOrDefault().State != (byte)AvatarAnimState.Death, "the player to get up", 5);
         Check(game.Character.Hp is > 0 and < 45, $"the friend's heal brings them back, with {game.Character.Hp} health");

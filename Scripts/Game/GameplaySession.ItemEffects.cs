@@ -152,13 +152,16 @@ public partial class GameplaySession
     private const string InTheSaddle = "You are in the saddle. Remove the mount from your effects to get off.";
     private MountDef? _shownMount;
 
+    /// <summary>The idol of Terrorantula makes a spider of 1.3 m, which others see by the size that the game tells them.</summary>
+    private const float IdolFeet = 1.3f / EqRaceHeights.CharacterMetersPerFoot;
+
     internal void ShowIllusion(PlayerController player, int race)
     {
         _shownRace = race;
         _spellSize = 0f;
         player.Ground = Actors.Ground;
         if (race == 0) player.EndIllusion();
-        else if (IllusionLook(race) is var (look, size)) player.ShowIllusion(look, size, ActorModels.HidesGear(IllusionBody(race, _draft.Gender)!.Value.Code));
+        else if (IllusionLook(race) is var (look, size)) player.ShowIllusion(look, Character.IsSpider ? _spellSize = IdolFeet : size, ActorModels.HidesGear(IllusionBody(race, _draft.Gender)!.Value.Code));
         Equipment?.Refresh(Character);
         Actors.InvalidateMarker();
 

@@ -16,7 +16,7 @@ The only source found is [his page on the EverQuest II wiki](https://eq2.fandom.
 | Can be stunned right at the pull | In the first 10 seconds of a fight |
 | Resists spells on the mind | Immune to mesmerizing, charm, fear, pacifying and snares |
 
-Filled in, because the page is silent: the numbers of his spells, 25 m, 24 and 10 seconds, his size, that he summons whoever runs away, and that he comes back after 3 days. His four terrorantulings on death are from EverQuest. The ordinary creatures that shared his place no longer come up there, and he walks only a little around it.
+Filled in, because the page is silent: the numbers of his spells, 25 m, 24 and 10 seconds, his size, that he summons whoever runs away, and that he comes back after 3 days. His four terrorantulings on death are from EverQuest. His loot is on [its own page](raid-gear.md). The ordinary creatures that shared his place no longer come up there, and he walks only a little around it.
 
 His blows reach 8 m farther than those of a creature of ordinary size, and so do blows against him, so that one can fight under his legs.
 

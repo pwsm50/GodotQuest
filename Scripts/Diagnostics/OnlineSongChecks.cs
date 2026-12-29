@@ -62,7 +62,7 @@ internal static class OnlineSongChecks
 
         // The singer's game says how strong the song is, and the game of whoever hears it works it out.
         var selo = AbilityDatabase.Get("bard_selos_accelerando")!;
-        void Hear(float power) => friend.Tell(Net.Msg.Aid, w => { w.Write(app.Online!.Id); w.Write((byte)Net.AidKind.Spell); w.Write(selo.Id); w.Write(power); w.Write(false); w.Write(0); w.Write(0); w.Write(0); });
+        void Hear(float power) => friend.Tell(Net.Msg.Aid, w => { w.Write(app.Online!.Id); w.Write((byte)Net.AidKind.Spell); w.Write(selo.Id); w.Write(power); w.Write(false); w.Write(0); w.Write(0); w.Write(0); w.Write(false); });
         float Running() => game.Character.ActiveEffects.FirstOrDefault(e => e.Id == "song:" + selo.Id)?.RunSpeedPct ?? 0f;
         Hear(1f);
         await Until(() => Running() > 0f, "a friend's running song", 5);

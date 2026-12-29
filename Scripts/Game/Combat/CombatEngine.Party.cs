@@ -322,6 +322,7 @@ public sealed partial class CombatEngine
         }
         int healed = friend.ApplyHealing(amount, friend == this ? ability.Name : Of(_player.Name, ability.Name), always: !ability.IsSong);
         HealThreat(friend, healed);
+        SpinSilk(friend, ability, amount - healed);
         if (friend == this) return;
         if (healed > 0 || !ability.IsSong) Message?.Invoke(HealingLine(ability.Name, healed, friend._player.Name));
         AllyReached?.Invoke(ability, friend);

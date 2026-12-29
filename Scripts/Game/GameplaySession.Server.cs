@@ -116,6 +116,7 @@ public partial class GameplaySession
     internal Fighter AddFighter(ushort id, PlayerLook look, Vector3 at)
     {
         var fighter = _fighters[id] = new Fighter(id, look.Name, new CombatEngine(StandIn(look), Combat));
+        fighter.Engine.MobDragged += PullTo;
         MoveFighter(fighter, at);
         return fighter;
     }

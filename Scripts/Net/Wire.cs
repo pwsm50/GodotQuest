@@ -50,6 +50,8 @@ internal enum Msg : byte
     Pet = 160, PetMoves, PetGift, Holding,
     // A player knocks a creature back.
     Push = 165,
+    /// <summary>A player's silk drags a creature to them.</summary>
+    Drag = 166,
     // Test players of a player.
     BotAsk = 170, BotGrant, BotCome, BotMoves, BotAct, BotClear,
     // The stalls of player traders in the Bazaar.
@@ -79,12 +81,14 @@ internal enum Msg : byte
     Proven = 252,
     /// <summary>To the server: a creature loses mana, by its own spell or by one that drains it.</summary>
     Drain = 253,
+    /// <summary>Both ways: a picture that a player's raid gear leaves in the world, see GearSight.</summary>
+    Gear = 254,
 }
 
 internal static class Wire
 {
     /// <summary>Raise this whenever a message changes. Game and server have to agree on it.</summary>
-    internal const int Protocol = 77;
+    internal const int Protocol = 78;
     internal const int DefaultPort = 27960;
     internal const uint Magic = 0x43435145;
     /// <summary>The certificate carries this name, whatever the address of the server.</summary>

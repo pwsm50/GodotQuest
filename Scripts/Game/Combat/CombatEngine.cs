@@ -75,7 +75,11 @@ public sealed partial class CombatMob
     public bool IsRooted => Effects.Any(e => e.IsRoot);
     public bool IsCharmed => Effects.Any(e => e.IsCharm);
     public bool IsLulled => Effects.Any(e => e.IsLull);
-    public bool IsControlled => IsStunned || IsMezzed || IsFeared;
+    public bool IsControlled => IsStunned || IsMezzed || IsFeared || IsBusy;
+    /// <summary>It fights an empty skin, see CombatEngine.RaidGear.cs.</summary>
+    internal bool IsBusy => Effects.Any(e => e.IsBusy);
+    internal bool IsSpider { get; set; }
+    internal bool IsBoss { get; set; }
     public float SlowPercent => Math.Clamp(Effects.Where(e => !e.OnlySlowsFeet).Select(e => e.SlowPct).DefaultIfEmpty().Max(), 0f, 85f);
     public float SnarePercent => Math.Clamp(Effects.Where(e => e.IsSnare).Select(e => e.FeetSlowPct).DefaultIfEmpty().Max(), 0f, 85f);
     /// <summary>Held in place, but a rooted mob can still swing at anything in reach.</summary>
@@ -407,6 +411,7 @@ public sealed partial class CombatEngine
         if (ability.Id == "bard_melody") return ToggleMelody();
         if (_player.IsHelpless) { Message?.Invoke("You cannot act."); return false; }
         if (_player.IsInvulnerable) { Message?.Invoke(InvulnerableMessage); return false; }
+        if (_player.IsSpider && ability.Kind == AbilityKind.Spell) { Message?.Invoke("A spider cannot cast spells."); return false; }
         StopFeigning();
         if (ability.Kind is AbilityKind.Spell or AbilityKind.Song && _player.IsSilenced) { Message?.Invoke("You are silenced."); return false; }
         if (_casting != null && ability.Kind == AbilityKind.Spell) { Message?.Invoke("You are already casting."); return false; }
@@ -1072,6 +1077,7 @@ public sealed partial class CombatEngine
         int before = mob.Hp;
         DamageMob(mob, damage, skillId, melee: true);
         DeliverPoison(mob, hand, damage);
+        TryLayEgg(mob, hand);
         if (ActiveDiscipline is { Leech: > 0 } style) ApplyHealing(Math.Max(1, Math.Min(before, damage) * style.Leech / 100), style.Name);
         int shield = mob.Effects.Sum(e => e.DamageShield);
         // The game of a foe in a duel sends what its shield does.
@@ -1123,6 +1129,7 @@ public sealed partial class CombatEngine
         Show(mob, kind, -applied, source);
         DamageDealt?.Invoke(mob, applied);
         _world?.OtherHit?.Invoke(this, mob, applied, by != null ? $"pet {source}".TrimEnd() : source);
+        PassOn(mob, applied);
         if (mob.Hp > 0) { Rouse(mob, by?.Level ?? _player.Level, jolts); return; }
         if (_world != null) _world.FinishKill(mob, this);
         else HandleMobDeath(mob, source);
@@ -1178,6 +1185,7 @@ public sealed partial class CombatEngine
         mob.Casting = null;
         mob.EnrageRemaining = 0f;
         int xp = credited ? Share(mob) : 0;
+        foreach (CombatEngine one in (Everyone?.Invoke() ?? []).Append(this).Distinct().Where(e => e.Aid == null).ToList()) one.Hatch(mob, credited);
         mob.PlayerDamage = 0;
         mob.Effects.Clear();
         mob.Aggroed = false;
@@ -1329,11 +1337,16 @@ public sealed partial class CombatEngine
         }
         foreach (string asleep in _player.ActiveEffects.Where(e => e.IsMez).Select(e => e.Id).ToList()) _player.RemoveEffect(asleep);
         damage = Spare(mob, damage);
+        if ((damage = SoakWithSilk(damage)) <= 0) { Show(null, "Absorbed", 0, Of(mob.Name, with)); return; }
+        damage = ShareWithSilk(damage);
+        if (TryShed(mob, damage)) return;
+        int before = _player.Hp;
         Show(null, "Damage", -Math.Min(_player.TrueHp - CharacterState.LeastHp + 1, damage), Of(mob.Name, with));
         bool died = _player.TakeDamage(damage);
         DamageReceived?.Invoke(mob, damage);
         if (died) { OnCharacterDied(); return; }
         TryDeathSave();
+        TryHairs(before);
         WatchConsciousness();
         OnPlayerDamagedDuringCast();
     }
@@ -1522,6 +1535,7 @@ public sealed partial class CombatEngine
         }
 
         TickRecovery(dt);
+        TickGear(dt);
         WatchConsciousness();
         WatchFrenzy();
         WatchDiscipline();

@@ -100,6 +100,7 @@ public partial class GameplaySession
         if (kind == Msg.Stolen) { HearTheft(r); return; }
         if (kind == Msg.PetGift) { HearGift(r); return; }
         if (kind == Msg.Egg) { HearFight(r); return; }
+        if (kind == Msg.Gear) { HearGear(r); return; }
         if (kind == Msg.DragonMoves)
         {
             var deed = new DragonDeed(r.ReadByte(), (DragonMove)r.ReadByte(), r.ReadBoolean(), r.ReadFinite(), r.ReadFinite(), r.ReadFinite(), r.ReadFinite(), Math.Clamp(r.ReadFinite(), 0f, 100f));
@@ -459,6 +460,7 @@ public partial class GameplaySession
         void IFarFights.Uncharm(CombatMob mob) => Tell(Msg.Uncharm, mob);
         void IFarFights.Drain(CombatMob mob, int amount) => Tell(Msg.Drain, mob, w => w.Write(amount));
         void IFarFights.Banish(CombatMob mob) => Tell(Msg.Banish, mob);
+        void IFarFights.Drag(CombatMob mob) => Tell(Msg.Drag, mob);
         void IFarFights.Push(CombatMob mob) => Tell(Msg.Push, mob);
         void IFarFights.Enchant(CombatMob mob, ActiveEffect effect, bool own)
         {

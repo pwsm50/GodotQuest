@@ -1,5 +1,10 @@
 # EverQuest changelog
 
+## Unreleased — Terrorantula's loot
+
+- Terrorantula drops 1 to 3 of twelve new items, two new consumables, 20 Terrorantula Silk, and his tarantula leg or heart. Among them: a dagger that lays eggs in wounds, a shield whose hairs blind enemies, a tunic that is left behind instead of its wearer, and a bag that stays with the dead.
+- Their looks: five new low-poly models, and tinted EverQuest armor. See [the list](docs/reference/raid-gear.md).
+
 ## Unreleased — Themes for the interface
 
 - Settings has a Themes tab with twelve looks for all windows, menus and the HUD: Old Norrath, Adventurer's Journal, Kelethin, Neriak, Kaladim, Felwithe, Cabilis, Ak'Anon, Velious, Plane of Fear, 8-Bit Quest and Clean Slate. A click changes everything at once.

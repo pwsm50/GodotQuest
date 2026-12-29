@@ -11,6 +11,7 @@ namespace CampCheck.Diagnostics;
 /// sizes:list prints every raid boss.
 /// sizes:run:[part/parts]:[times]:[which] fights them as they are now, or as in EverQuest when RAID_SIZE_EQ is set.
 /// sizes:tune:[part/parts]:[which] looks for health and damage that make the raid work for its victory, and prints them.
+/// RAID_SIZE_SILK=all or a list of item numbers gives everyone who can the loot of Terrorantula.
 /// Which: creature types or zones with commas. RAID_SIZE_PLAYERS=12 or 24 has another size of raid fight. docs/reference/raid-tuning.md.
 /// </summary>
 internal static class RaidSizeChecks
@@ -97,6 +98,7 @@ internal static class RaidSizeChecks
         if(game.TestPlayers.Count()!=players) throw new InvalidOperationException($"{game.TestPlayers.Count()} came instead of {players}");
         for(float t=0;t<Prepare;t+=5) { Empty(game); game.TickForTest(5,25); }
         Empty(game);
+        if(OS.GetEnvironment("RAID_SIZE_SILK") is {Length:>0} pieces) foreach(var (_,state) in game.TestPlayers) RaidGearChecks.Outfit(state,pieces);
         foreach(var (_,state) in game.TestPlayers) state.RestoreAll();
         if(MobCatalog.Catalog.ByType(boss.Zone,type) is not {} mob) throw new InvalidOperationException("not in the catalog");
         if(game.Summon(mob,1) is not [var npc]) throw new InvalidOperationException("no room");

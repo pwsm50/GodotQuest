@@ -71,7 +71,7 @@ public sealed partial class CombatEngine
         CombatMob? target = null;
         string? problem = poison ? WhyNoPoison(item) : WhyNoUse(use, click!, spell);
         problem ??= use.Left() == 0 ? $"{item.Name} has no charges left." : null;
-        if (problem == null && !poison) problem = FindTarget(spell, out target);
+        if (problem == null && !poison) problem = FindTarget(spell, out target) ?? WhyNoGear(spell, target);
         if (problem != null) { Message?.Invoke(problem); return false; }
 
         StopFeigning();
@@ -94,6 +94,7 @@ public sealed partial class CombatEngine
             BreakInvisibility();
             StopSneaking();
             use.Spend();
+            BeginWait(item, spell);
             ItemSpent?.Invoke();
             LandItemSpell(spell, target);
             return true;
@@ -128,6 +129,7 @@ public sealed partial class CombatEngine
         if (click.Rule != ItemClickRule.Anywhere && !click.UsedUp && click.CastSeconds > 0f && _player.Level < click.Level)
             return $"You must be level {click.Level} to use {use.Item.Name}.";
         if (!spell.Effects.Any(e => e.Kind == 83 ? spell.Destination != null : Works.Contains(e.Kind))) return $"{spell.Name} does nothing in this game yet.";
+        if (WhyNotYet(use.Item) is { } early) return early;
         if ((WhyNoMount(spell) ?? WhyNoSummon(spell)) is { } hindrance) return hindrance;
         if (spell.PetType != "" && _pet is { IsAlive: true }) return OnePet;
         if ((spell.TargetType == PetTarget || spell.Has(68, CallCompanion)) && _pet is not { IsAlive: true }) return "You do not have a pet.";
@@ -143,7 +145,7 @@ public sealed partial class CombatEngine
         0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 18, GoodwillEffect, Mounts.Summons, 20, 21, 22, 23, 24, 26, 27, 28, 29, 30, 31, 32, 33, 35, 36, 40, Destroys, 42, 46, 47, 48, 49, 50, 55, 57, 58, 59,
         63, 64, 65, 66, 68, 69, 71, 74, 77, 79, 78, 83, 85, 86, 87, 96, 97, 99, 100, 101, 110, 111, 112, 114, 115, 116, 117, 118, 121, 124, 125, 126, 127, 128, 129, 130, 131, 132, 150, 154,
         SenseUndead, SenseSummoned, SenseAnimals, TrueNorth, FlyingEye, BindSight, Sentinel, Evacuate, ChangeSize, SummonCorpse, EndRain, CallCompanion, LendVoice, ShowFamiliar, Fearless,
-        Bind, Identify, RaiseSpells.Effect, Hate, Translocate, SpellEffects.Screech,
+        Bind, Identify, RaiseSpells.Effect, Hate, Translocate, SpellEffects.Screech, SpiderKin, SilkTrail, CocoonFriend, ShareSilk, DragHere,
     };
 
     internal const int SenseUndead = 52, SenseSummoned = 53, SenseAnimals = 54, TrueNorth = 56, FlyingEye = 67, BindSight = 73, Sentinel = 76, CallHero = 82, Evacuate = 88,
@@ -234,6 +236,7 @@ public sealed partial class CombatEngine
 
     internal void LandItemSpell(MobSpell spell, CombatMob? target)
     {
+        if (LandGear(spell, target)) return;
         if (spell.Has(GoodwillEffect))
         {
             VisualEffect?.Invoke(spell.Look, null, false);
@@ -402,6 +405,7 @@ public sealed partial class CombatEngine
             if (by != null) lasting.IsDebuff = true;
             bool holds = PlaceOn(mob, lasting);
             if (holds && lasting.IsCharm) { BeginCharm(mob); return; }
+            if (holds && by != null) NoteSpell(mob, lasting);
             if (!holds) Message?.Invoke(NoHold);
             else if (by != null && spell.IsLifetap) TakeOpposite(lasting);
             SyncHpBonus(mob);
@@ -510,6 +514,7 @@ public sealed partial class CombatEngine
         if (hand == EquipSlot.MainHand)
             foreach (int spell in _player.ActiveEffects.Where(e => e.ProcSpell > 0).Select(e => e.ProcSpell).ToList())
                 if (mob.IsAlive && _rng.NextSingle() < chance) Proc(new ItemEffect(BlessingOf(spell), 0), mob);
+        if (mob.IsAlive && RaidGear.Is(weapon, RaidGear.Leg) && _rng.NextSingle() < chance) TryLink(mob);
         if (weapon.Proc is not { } proc || !mob.IsAlive || _rng.NextSingle() >= chance) return;
         if (_player.Level < proc.Level) { Message?.Invoke("Your will is not sufficient to command this weapon."); return; }
         Proc(proc, mob);
