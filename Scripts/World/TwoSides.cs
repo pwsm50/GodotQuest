@@ -13,9 +13,9 @@ namespace CampCheck.World;
 internal static class TwoSides
 {
     private const float Touching = .02f, Opposite = -.98f, Along = .9f, Bucket = 4f;
-    private static readonly Vector3[] Samples = [new(1 / 3f, 1 / 3f, 1 / 3f), new(.8f, .1f, .1f), new(.1f, .8f, .1f), new(.1f, .1f, .8f)];
+    internal static readonly Vector3[] Samples = [new(1 / 3f, 1 / 3f, 1 / 3f), new(.8f, .1f, .1f), new(.1f, .8f, .1f), new(.1f, .1f, .8f)];
 
-    private sealed record Sheet(MeshSurfaceData Surface, int First, Vector3 A, Vector3 B, Vector3 C, Vector3 Way)
+    internal sealed record Sheet(MeshSurfaceData Surface, int First, Vector3 A, Vector3 B, Vector3 C, Vector3 Way)
     {
         /// <summary>Which of the samples have another sheet right behind them.</summary>
         public int Backed;
@@ -129,7 +129,7 @@ internal static class TwoSides
             if (sheets[t].Cloth) normals.Slice(t * 3, 3).Fill(sheets[t].Way);
     }
 
-    private static IEnumerable<Sheet> Sheets(MeshSurfaceData s)
+    internal static IEnumerable<Sheet> Sheets(MeshSurfaceData s)
     {
         for (int i = 0; i + 2 < s.Indices.Length; i += 3)
         {
@@ -145,7 +145,8 @@ internal static class TwoSides
         return new Vector3(s.Positions[at], s.Positions[at + 1], s.Positions[at + 2]);
     }
 
-    private static bool Covers(Sheet o, Vector3 at)
+    /// <summary>Whether a place lies on a sheet.</summary>
+    internal static bool Covers(Sheet o, Vector3 at)
     {
         if (MathF.Abs((at - o.A).Dot(o.Way)) > Touching) return false;
         return Inside(o.A, o.B) && Inside(o.B, o.C) && Inside(o.C, o.A);

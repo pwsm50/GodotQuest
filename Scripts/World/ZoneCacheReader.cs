@@ -108,6 +108,8 @@ public static class ZoneCacheReader
         var all = materials.ToList();
         int sheets = TwoSides.Part(cells, all);
         materials = [.. all];
+        foreach (var (at, spray, triangles) in Waterfalls.Spray(Waterfalls.Shape(cells, id => id >= 0 && id < materials.Length && WaterSurface.IsFall(materials[id])), meta.CellSize))
+            result.Add(new ZoneBlock(Mathf.FloorToInt(at.X / meta.CellSize), Mathf.FloorToInt(at.Z / meta.CellSize), spray, triangles, false, []));
         if (sheets > 0) GD.Print($"EverQuest: {sheets:N0} sheets with holes have their other side, {watch.ElapsedMilliseconds} ms");
         for (int c = 0; c < cells.Length; c++)
         {

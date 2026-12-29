@@ -14,15 +14,17 @@ internal static partial class WaterSurface
     // The same for the zones from Velious to Planes of Power.
     [GeneratedRegex(@"^((new|gnew|icy|b)wat1|(grn|koi|tim)wat01|(blu|fnt)wat00|vkwater01|gdw1|stwt01|foam1)$")]
     private static partial Regex LaterPool();
-    // Two pools whose beds have the texture of their surface. Only the see-through one is water.
-    [GeneratedRegex(@"^t\d+_(vewater1|redagua1)$")]
+    // Pools whose beds or banks have the texture of their surface. Only the see-through one is water.
+    [GeneratedRegex(@"^t\d+_(vewater1|redagua1|charpoop1)$")]
     private static partial Regex OverItsOwnBed();
     [GeneratedRegex(@"^(guk|eru|crush|char|dro|p)?falls?[01]$|^(blufall01|vkfall01|sgfall1|waterfall1)$")]
     private static partial Regex Fall();
     [GeneratedRegex(@"^(d|tm|ta|tau|t\d+)_")]
     private static partial Regex Prefix();
 
-    private const string PoolMark = "pool";
+    private const string PoolMark = "pool", FallMark = "fall";
+    /// <summary>A waterfall that <see cref="Waterfalls"/> prepares. Those with a painting of their own run along that.</summary>
+    internal static bool IsFall(Material? material) => material is ShaderMaterial && material.HasMeta(FallMark);
     /// <summary>Still water, which can have waves.</summary>
     internal static bool IsPool(Material? material) => material is ShaderMaterial && material.HasMeta(PoolMark);
 
@@ -75,7 +77,19 @@ internal static partial class WaterSurface
         return levels.Count == 0 ? null : levels.GroupBy(l => MathF.Round(l * 4f)).MaxBy(g => g.Count())!.Average();
     }
 
-    private const string ShaderPath = "res://Shaders/water.gdshader";
+    private const string ShaderPath = "res://Shaders/water.gdshader", FallPath = "res://Shaders/waterfall.gdshader";
+    private static ShaderMaterial? _spray;
+    /// <summary>Foam and spray where waterfalls land, one for all zones.</summary>
+    internal static ShaderMaterial Spray
+    {
+        get
+        {
+            if (_spray != null) return _spray;
+            var made = new ShaderMaterial { ResourceName = "spray", Shader = GD.Load<Shader>("res://Shaders/spray.gdshader"), RenderPriority = 2 };
+            made.SetShaderParameter("foam_tex", Foam);
+            return _spray = made;
+        }
+    }
     private static Texture2D? _rippleA, _rippleB, _foam;
 
     /// <summary>The engine paints the first version of a noise texture on the main thread, which takes a while.</summary>
@@ -84,6 +98,7 @@ internal static partial class WaterSurface
         _rippleA ??= Noise(11, .012f, true);
         _rippleB ??= Noise(23, .02f, true);
         _ = Foam;
+        _ = Spray;
     }
 
     internal static Texture2D Foam => _foam ??= Noise(37, .03f, false);
@@ -103,7 +118,10 @@ internal static partial class WaterSurface
         if (kind == Kind.None) return null;
         _rippleA ??= Noise(11, .012f, true);
         _rippleB ??= Noise(23, .02f, true);
-        var material = new ShaderMaterial { ResourceName = meta.Name, Shader = GD.Load<Shader>(ShaderPath) };
+        // The painting of the Planes also covers streams, which bend and hardly slope. The solid one is a stream on nearly level ground.
+        var frames = meta.Name.Contains("blufall01", StringComparison.OrdinalIgnoreCase) ? MovingFrames.Frames(meta.OriginalTexturePath, "01", 16) : null;
+        bool plain = kind == Kind.Fall && frames == null;
+        var material = new ShaderMaterial { ResourceName = meta.Name, Shader = GD.Load<Shader>(plain ? FallPath : ShaderPath) };
         material.SetShaderParameter("ripple_a", _rippleA);
         material.SetShaderParameter("ripple_b", _rippleB);
         material.SetShaderParameter("foam_tex", Foam);
@@ -111,12 +129,17 @@ internal static partial class WaterSurface
         Color deep = Average(painted);
         material.SetShaderParameter("deep_color", deep);
         float most = MathF.Max(.001f, MathF.Max(deep.R, MathF.Max(deep.G, deep.B)));
-        material.SetShaderParameter("absorption", new Vector3(Soak(deep.R), Soak(deep.G), Soak(deep.B)));
+        if (!plain) material.SetShaderParameter("absorption", new Vector3(Soak(deep.R), Soak(deep.G), Soak(deep.B)));
         if (kind == Kind.Pool) material.SetMeta(PoolMark, true);
-        if (kind == Kind.Fall) material.SetShaderParameter("fall_speed", 5f);
-        // The painting of the Planes also covers streams, which bend and hardly slope. The solid one is a stream on nearly level ground.
-        if (meta.Name.Contains("blufall01", StringComparison.OrdinalIgnoreCase) && MovingFrames.Frames(meta.OriginalTexturePath, "01", 16) is { } frames)
+        if (plain)
         {
+            material.SetMeta(FallMark, true);
+            // Over the pools, which would hide a fall behind them or be hidden by it, whichever came last.
+            material.RenderPriority = 1;
+        }
+        if (frames != null)
+        {
+            material.SetShaderParameter("fall_speed", 5f);
             material.SetShaderParameter("painting", frames);
             material.SetShaderParameter("painted_flow", meta.Name.StartsWith("d_", StringComparison.OrdinalIgnoreCase) ? .05f : .35f);
         }

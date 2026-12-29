@@ -26,6 +26,17 @@ Large waters have [waves](waves.md).
 - `to_shore` in `water.gdshader` works out the distance to the waterline from the slope of the bed behind the surface. The older foam went by the depth along the line of sight, which made it a wide white band on flat ground and a thin line at everything else.
 - Each player's own game draws it. Nothing is sent, and two players may see different patches.
 
+## Waterfalls
+
+- `Waterfalls.cs` prepares them while the game joins the ground, so no zone has to be prepared again. `Shaders/waterfall.gdshader` draws them: clear at the crest, torn into soft strands that stretch as they fall, see-through in between, and white where they land.
+- EverQuest builds a fall of up to four sheets in one place, front and back, solid and see-through. Only one is kept. A sheet behind another, such as the far side of a thick fall, stays.
+- Each corner stores in its texture coordinates how far it is below the crest and above the landing. An edge counts as the end of a fall only if no other piece goes on from there.
+- Where a fall of 1.5 m or more lands it gets foam on the water and drifting spray (`Shaders/spray.gdshader`), one mesh for each cell of the zone.
+- All falls that `WaterSurface.Fall` names share this look, in the color of their own painting. The streams and falls of the later Planes (`blufall01`) keep their own, which follows the painting, and those of sludge and lava have theirs.
+- The see-through sewage in Chardok (`charpoop1`), into which its waterfalls fall, is drawn as water. Before, its upper and lower side were both drawn as solid pictures in one place and flickered. The solid pieces of the same name keep their painting.
+- It is only a picture, made by each player's own game. Nothing is sent.
+- `CAMP_CHECK_FEEL_ONLY=falls` with `--self-test --zone` checks a zone and, with a display, takes pictures (`CAMP_CHECK_VIEWS=near,upper` picks views in `chardok`). `CAMP_CHECK_FALLS_CLIP=60` with `--fixed-fps 15` also saves that many frames. `CAMP_CHECK_ONLINE_ONLY=falls` checks falls and [banners](texture-looks.md#sheets-back-to-back) on a server, and needs the real `chardok`.
+
 ## Zones and gaps
 
 - The volumes come from `<zone>_regions.json`, in whichever folder the zone was extracted to (`EqAssetsIndex.RegionsFile`). Until 2026-12-27 only `world` was searched, so the 74 zones from the second installation had no water, lava or zone lines.

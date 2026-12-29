@@ -1,5 +1,10 @@
 # EverQuest changelog
 
+## Unreleased — Softer waterfalls
+
+- Waterfalls are soft strands of water that one can see through, instead of a wall of hard flecks, with foam and drifting spray where they land. This goes for Chardok, Crushbone, Guk, Erudin, the Hole and all others with plain falling water. See [waterfalls](docs/reference/water.md#waterfalls).
+- The water at the foot of Chardok's waterfalls no longer flickers. It moves, mirrors and can be looked into, like other water.
+
 ## Unreleased — Chardok's banners no longer flicker
 
 - The lower part of the banners in Chardok flickered between light and dark, because their front and back were drawn in the same spot. Now each side shows only from its own side, in every zone that has such banners, fences or pools. No zone has to be prepared again. See [sheets back to back](docs/reference/texture-looks.md#sheets-back-to-back).
