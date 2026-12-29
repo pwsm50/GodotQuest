@@ -16,7 +16,7 @@ internal static class FightLimits
     /// <summary>Mana Burn and Lifeburn, which need a long time to come back.</summary>
     internal const int BurnFrom = 59, BurnDamage = 12_000;
     internal const float BurnSeconds = 45f;
-    private const int Most = ClassicLeveling.LastLevel;
+    internal const int Most = ClassicLeveling.LastLevel;
 
     private sealed record Table(int[] Spell, int[] Tick);
 

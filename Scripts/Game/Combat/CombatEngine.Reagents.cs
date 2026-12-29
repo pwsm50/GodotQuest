@@ -18,7 +18,7 @@ public sealed partial class CombatEngine
     /// <summary>What the caster lacks for a spell, or null.</summary>
     private string? WhyNoReagents(AbilityDef ability)
     {
-        if (!NeedsReagents || _player.AllAbilities || SpellReagents.Of(ability) is not { Count: > 0 } needs) return null;
+        if (!NeedsReagents || _player.IsEffortless || SpellReagents.Of(ability) is not { Count: > 0 } needs) return null;
         return needs.FirstOrDefault(n => HeldOf(n) < n.Count) is { } missing ? $"{ability.Name} needs {missing}." : null;
     }
 
@@ -28,7 +28,7 @@ public sealed partial class CombatEngine
     /// <summary>A focus item may spare each piece.</summary>
     private void UseReagents(AbilityDef ability)
     {
-        if (!NeedsReagents || _player.AllAbilities) return;
+        if (!NeedsReagents || _player.IsEffortless) return;
         // Elemental Pact: the pieces must be there, but they stay.
         if (ability.Spell is { PetType: not "" } spell && spell.Has(SummonsPet) && _player.Class == ClassId.Magician && _player.Alternate.Rank(Aa.ElementalPact) > 0) return;
         var needs = SpellReagents.Of(ability).Where(n => n.IsUsedUp).ToList();

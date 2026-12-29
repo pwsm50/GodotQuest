@@ -522,7 +522,7 @@ public sealed partial class CharacterState
         foreach (var pair in save.Skills) _skills[pair.Key] = pair.Value;
         // Characters from before there was swimming to learn.
         if (!_skills.ContainsKey(SkillDatabase.Swimming)) _skills[SkillDatabase.Swimming] = SkillDatabase.StartingSwimming(Race);
-        if (save.DebugEnabled && save.DebugSkills != null)
+        if (save.DebugSkills != null)
             foreach (var (id, value) in save.DebugSkills) SetDebugSkill(id, value);
         _knownAbilities.Clear();
         _abilitySources.Clear();
@@ -1367,11 +1367,29 @@ public sealed partial class CharacterState
 
     // ----------------------------------------------------------------- abilities, skills, quests
 
-    /// <summary>Debug: every ability of every class works, free of level, mana and fizzles. What was learned is untouched.</summary>
+    /// <summary>Every ability of every class works at any level. Given in debug mode, and kept without it. What was learned is untouched.</summary>
     internal bool AllAbilities { get; private set; }
+
+    /// <summary>Debug mode is off: all abilities stay, but they cost what they cost anybody.</summary>
+    internal bool PaysForAll { get; set; }
+
+    /// <summary>Debug mode is on: no mana, no reagents, no fizzles.</summary>
+    internal bool IsEffortless => AllAbilities && !PaysForAll;
+
+    /// <summary>Only debug mode gave it to them: it is another class's, never learned or above their level.</summary>
+    internal bool IsBorrowed(Combat.AbilityDef ability) => AllAbilities && !(ability.Level <= _level && HasLearned(ability.Id));
+
+    /// <summary>What it costs them. A borrowed spell never asks for more than they can hold, so a warrior casts for nothing.</summary>
+    internal int ManaFor(Combat.AbilityDef ability)
+    {
+        if (IsEffortless || ability.ManaCost <= 0f) return 0;
+        int cost = (int)MathF.Ceiling(ability.ManaCost);
+        return IsBorrowed(ability) ? Math.Min(cost, MaxMana) : cost;
+    }
 
     internal void SetAllAbilities(bool on)
     {
+        PaysForAll = false;
         if (AllAbilities == on) return;
         AllAbilities = on;
         NotifyChanged();
