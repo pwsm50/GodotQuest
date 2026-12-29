@@ -25,28 +25,38 @@ Apart from [Vox's heals](#vox-heals) nothing of the single fights is used here: 
 
 | Move | Whom it strikes | Damage | Notice | Every |
 | --- | --- | --- | --- | --- |
-| Breath | 35 degrees to both sides of where it looks, 45 m. Everybody else within 60 m gets a quarter, also under the belly | 350, less with resistance, at least a quarter of it | 1.8 s | 14 to 18 s |
-| Snapped breath | The head turns to somebody it is not fighting. 20 degrees to both sides, the same quarter for the others | 350, the same | 1.2 s | 17 to 24 s |
-| Wing buffet | 100 degrees to both sides, 20 m. Throws back | 140 | 0.9 s | 20 to 28 s |
-| Tail rake | Behind it, 22 m. Throws back | 250 | 0.9 s | 12 to 18 s |
+| Breath | 35 degrees to both sides of where it looks, 45 m. Everybody else within 60 m gets a quarter, also under the belly | 140, less with resistance, at least a quarter of it | 1.8 s | 16 s, first at 4 s |
+| Snapped breath | The head turns to somebody it is not fighting. 20 degrees to both sides, the same quarter for the others | 140, the same | 1.2 s | 24 s, first at 8 s |
+| Wing buffet | 100 degrees to both sides, 20 m. Throws back | 56 | 0.9 s | 24 s, first at 16 s |
+| Tail rake | Behind it, 22 m. Throws back | 100 | 0.9 s | 16 s, first at 12 s |
 | Too close | Everybody within 130 m, while the two are less than 30 m apart. Begins after 1.5 s | 8% of one's own health, then 1.5% more each time: dead with the 8th | A shout | 1 s |
 | Uneven | The same, while one has over 2% more health than the other, also after one has died. Begins after 3 s | 7%, then 1% more each time: dead with the 10th | A shout | 2.5 s |
 
+- Those are Nagafen's times, counted from the start of the fight. Vox does each move 2 seconds after him. Nothing about them is random, and they come whether or not somebody stands there. A move that has to wait for a spell of hers is left out after 2 seconds. Each has [a chat line that never changes](raid-timers.md#nagafen-and-vox-in-the-arena).
 - The flanks, between wings and tail, are the safe place.
 - Moving them apart or bringing them level ends the last two at once.
 - Neither falls below 1% while the other has more than 2%.
-- Each has 25,000 health. Of three raids of 23 test players of level 50 in the best gear one won, in 332 seconds with 29 deaths; before Vox could heal it was three of five. Their healers run out of mana after about 90 seconds. 23 of level 60 won in 93 seconds without a death.
+- Each has 22,000 health, and their bites and claws do 40% of what they do in their lairs. Until 2026-12-29 it was 25,000 health, full blows, 350 for a breath, 140 for the wings and 250 for the tail. With those the healers of a raid in ordinary gear ran out of mana after 90 seconds.
+
+| Test raids of 24, level 50 | Won |
+| --- | --- |
+| Know the fight, best gear | 2 of 2, in about 130 seconds |
+| Know the fight, ordinary magic gear | 7 of 9, in about 200 seconds, mostly with 0 to 3 deaths |
+| New to the fight, best gear, slow to react | 0 of 6, dead after about a minute |
+
+- Paul's aim is 9.9 of 10 for raids that know the fight and 1.5 of 10 for new ones. Both defeats in ordinary gear came from a single heal of Vox.
+- Weapons that are not magic cannot hurt the dragons, so a raid in really poor gear has no chance.
 
 ### Vox heals
 
 Paul, 2026-12-29: she heals herself as in her lair, so the raid has to take her mana from the start and keep it from her. Nothing in the dialog hints at it.
 
-- From half her health down she casts Complete Healing (10,000 health, 400 mana, 10 seconds) or Superior Healing (about 550 health, 250 mana, 4.5 seconds), with 2,300 mana. All as at home. Of 25,000 health a complete heal is 40%, which sets off the blasts for uneven wounds at once.
+- From half her health down she casts Complete Healing (10,000 health, 400 mana, 10 seconds) or Superior Healing (about 550 health, 250 mana, 4.5 seconds), with 2,300 mana. All as at home. Of 22,000 health a complete heal is 45%, which sets off the blasts for uneven wounds at once.
 - She regains 9 mana every 6 seconds in a fight, enough for one more complete heal in about four and a half minutes. After a lost fight she has all of it again.
 - She begins no other move while she casts, and blows can break the spell, as with every creature.
 - Her resistance to magic is high, so spells that nothing resists count most, above all the enchanter's Mana Sieve: 310 mana at level 50.
 - She does not heal Nagafen, and he does not heal at all.
-- An enchanter among the test players drains her first, and her half does not hurt her below 63% until that is done or the enchanter has no mana left. Drained like that she never got a complete heal in. Raids that brought her to half health with mana left were usually wiped out by one.
+- An enchanter among the test players drains her first, and her half does not hurt her below 63% until that is done, or until the enchanters have no mana left and the healers have less than half of theirs. Drained like that she never got a complete heal in. Raids that brought her to half health with mana left were usually wiped out by one.
 
 The numbers, the time of rest and the distances are choices, not checked with a raid of real players.
 
