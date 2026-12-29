@@ -21,10 +21,7 @@ internal static class IceChecks
             var box = block.GetAabb();
             var material = (ShaderMaterial)block.Mesh.SurfaceGetMaterial(0);
             int[] ends = material.GetShaderParameter("ends").AsInt32Array();
-            var planes = material.GetShaderParameter("planes").AsVector4Array();
-            var points = block.Mesh.SurfaceGetArrays(0)[(int)Mesh.ArrayType.Vertex].AsVector3Array();
-            // The shader takes each chunk for bulging everywhere. How far do its corners stick out of its own sides?
-            float dent = points.Max(p => Enumerable.Range(0, (int)material.GetShaderParameter("chunks")).Min(c => Enumerable.Range(c == 0 ? 0 : ends[c - 1], ends[c] - (c == 0 ? 0 : ends[c - 1])).Max(i => p.Dot(new Vector3(planes[i].X, planes[i].Y, planes[i].Z)) - planes[i].W)));
+            float dent = material.GetShaderParameter("dents").AsFloat32Array().Max();
             GD.Print($"ICE block at map {-box.GetCenter().X / .3048f:F0}, {box.GetCenter().Z / .3048f:F0}, {box.Size:F1} m, {(int)material.GetShaderParameter("chunks")} chunks, {ends.Max()} sides, dented by {dent * 100:F0} cm");
             int stops = Enumerable.Range(0, 8).Count(i =>
             {

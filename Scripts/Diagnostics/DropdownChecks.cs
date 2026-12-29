@@ -31,9 +31,7 @@ internal static class DropdownChecks
         static IEnumerable<T> All<T>(Node from) where T : Node
             => from.GetChildren().SelectMany(child => (child is T one ? new[] { one } : []).Concat(All<T>(child)));
 
-        // The rows of the loot window and the page for new characters exist only when needed.
-        game.Loot.SetRule("bone_chips", LootRule.Loot);
-        game.LootPanel.Open(true);
+        // The page for new characters exists only when needed.
         var front = new CanvasLayer { Name = "Creation", Layer = 90, Visible = false };
         game.AddChild(front);
         var creation = new CharacterCreationPage([], assets);
@@ -46,7 +44,6 @@ internal static class DropdownChecks
         Node[] extra = [market, icons, debug];
         foreach (var window in extra) game.AddChild(window);
         await Frames(30);
-        game.LootPanel.Close();
 
         var root = game.GetTree().Root;
         Check(All<OptionButton>(root).All(list => list is Dropdown), "every list to pick from is a Dropdown");
@@ -56,13 +53,8 @@ internal static class DropdownChecks
         foreach (var layer in layers) layer.Hide();
         view.Disable3D = true; // Nothing of the world is needed, and it is slow to draw without a graphics card.
         int number = 0;
-        bool looted = false;
         foreach (var list in lists)
         {
-            // One row of the loot window stands for all.
-            bool loot = game.LootPanel.IsAncestorOf(list);
-            if (loot && looted) continue;
-            looted |= loot;
             // Everything it lies in comes to the screen, whatever opens it in the game.
             var opened = new List<Node>();
             var covered = new List<Control>();

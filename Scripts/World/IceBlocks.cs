@@ -88,12 +88,23 @@ internal static partial class IceBlocks
             }
             var planes = new List<Vector4>();
             var ends = new List<int>();
+            var dents = new List<float>();
             foreach (var chunk in block)
             {
                 var own = new List<Vector4>();
                 foreach (var side in chunk.Sides)
                     if (!own.Any(p => new Vector3(p.X, p.Y, p.Z).Dot(side.Out) > .999f && MathF.Abs(side.A.Dot(side.Out) - p.W) < .02f))
                         own.Add(new(side.Out.X, side.Out.Y, side.Out.Z, side.A.Dot(side.Out)));
+                // Some are dented a little, but the shader takes every chunk for bulging. So its sides move out until all corners are within.
+                var points = chunk.Sides.SelectMany(s => new[] { s.A, s.B, s.C }).ToList();
+                float dent = 0;
+                for (int i = 0; i < own.Count; i++)
+                {
+                    float far = points.Max(p => p.Dot(new Vector3(own[i].X, own[i].Y, own[i].Z)));
+                    dent = MathF.Max(dent, far - own[i].W);
+                    own[i] = own[i] with { W = far };
+                }
+                dents.Add(dent);
                 planes.AddRange(own);
                 ends.Add(planes.Count);
             }
@@ -106,6 +117,7 @@ internal static partial class IceBlocks
             mine.SetShaderParameter("planes", planes.Concat(Enumerable.Repeat(Vector4.Zero, MostSides - planes.Count)).ToArray());
             mine.SetShaderParameter("ends", ends.Concat(Enumerable.Repeat(planes.Count, 4 - ends.Count)).ToArray());
             mine.SetShaderParameter("chunks", ends.Count);
+            mine.SetShaderParameter("dents", dents.Concat(Enumerable.Repeat(0f, 4 - dents.Count)).ToArray());
             var all = block.SelectMany(c => c.Sides).ToList();
             result.Add((new MeshSurfaceData
             {

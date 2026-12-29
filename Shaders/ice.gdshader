@@ -10,6 +10,7 @@ global uniform vec3 zone_light;
 uniform vec4 planes[48]; // the sides: which way each looks, and how far from the origin it lies
 uniform int ends[4]; // where the sides of each chunk end
 uniform int chunks = 0;
+uniform float dents[4]; // how far the surface of each chunk can lie within its own sides
 uniform float frosted_rim = 0.0;
 uniform vec3 milk : source_color = vec3(0.72, 0.88, 0.94);
 uniform vec3 absorption = vec3(0.20, 0.055, 0.035); // a meter
@@ -55,7 +56,7 @@ float way_out(vec3 from, vec3 way, out vec3 side) {
 	return reach;
 }
 
-// How deep a point lies in the chunk that holds it deepest. Below zero is outside of all.
+// How deep a point lies in the chunk that holds it deepest, below its dents. Below zero is outside of all.
 float depth_in(vec3 at) {
 	float deepest = -1e6;
 	int first = 0;
@@ -63,7 +64,7 @@ float depth_in(vec3 at) {
 		float own = 1e6;
 		for (int i = first; i < ends[c]; i++) own = min(own, planes[i].w - dot(planes[i].xyz, at));
 		first = ends[c];
-		deepest = max(deepest, own);
+		deepest = max(deepest, own - dents[c]);
 	}
 	return deepest;
 }
@@ -117,9 +118,9 @@ void fragment() {
 	float reach = 0.0;
 	bool met = false;
 	vec2 seen = SCREEN_UV;
-	vec2 grain = fract(vec2(52.9829189, 41.31) * fract(dot(FRAGCOORD.xy, vec2(0.06711056, 0.00583715))));
 	float cloud = 0.0;
 	float crack = 0.0;
+	float before = noise(world * vec3(0.09, 0.055, 0.075) + 0.61) - 0.5;
 	for (int i = 0; i < STEPS; i++) {
 		float last = reach;
 		reach = stride * (float(i) + 1.0);
@@ -130,7 +131,7 @@ void fragment() {
 		// Deeper than the block is thick means passed behind something in front of the ice.
 		if (past > 0.0 && past < stride + 0.25 && all(greaterThan(uv, vec2(0.0))) && all(lessThan(uv, vec2(1.0)))) {
 			float low = last, high = reach;
-			for (int k = 0; k < 4; k++) {
+			for (int k = 0; k < 6; k++) {
 				float middle = (low + high) * 0.5;
 				at = world + inward * middle;
 				clip = PROJECTION_MATRIX * (VIEW_MATRIX * vec4(at, 1.0));
@@ -141,12 +142,13 @@ void fragment() {
 			seen = uv;
 			met = true;
 		}
-		vec3 here = world + inward * mix(last, reach, grain.x);
+		vec3 here = world + inward * reach;
 		float puff = noise(here * vec3(0.16, 0.10, 0.16) + 0.17) * 0.7 + noise(here * 0.55) * 0.3;
 		cloud += smoothstep(0.52, 0.80, puff) * (reach - last);
-		// Cracks are thin bent sheets in the ice, broken off here and there.
-		float sheet = noise(here * vec3(0.09, 0.055, 0.075) + 0.61);
-		crack += (1.0 - smoothstep(0.0, 0.012, abs(sheet - 0.5))) * smoothstep(0.45, 0.62, noise(here * 0.21 + 0.4)) * (reach - last);
+		// Cracks are thin bent sheets in the ice, broken off here and there. The view crossed one where this changes sign.
+		float sheet = noise(here * vec3(0.09, 0.055, 0.075) + 0.61) - 0.5;
+		if (sheet * before < 0.0) crack += 0.05 * smoothstep(0.45, 0.62, noise(here * 0.21 + 0.4));
+		before = sheet;
 		if (met) break;
 	}
 	if (!met) {
