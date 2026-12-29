@@ -115,10 +115,28 @@ internal static class GuardChecks
             tick(.2f);
         }
 
-        // A spell starts the fight as well.
         var peaceful = Mob();
         game.Combat.StopAutoAttack();
         peaceful.Aggroed = false;
+
+        // A bard's area song passes over it, by hand and each time it sounds again, until it fights.
+        game.Character.SetAllAbilities(true);
+        peaceful.Hp = guard.CurrentHp = peaceful.MaxHp;
+        int sounded = 0;
+        void Sound(AbilityDef ability, float reach, bool again) { if (ability.Id == "bard_chords_of_dissonance") sounded++; }
+        game.Combat.AreaStruck += Sound;
+        for (int i = 0; i < 40 && sounded < 3; i++)
+        {
+            player.TeleportTo(Beside());
+            if (!game.Combat.HasActiveSong && !game.Combat.IsSongCasting) game.Combat.TryUseAbility("bard_chords_of_dissonance");
+            tick(.5f);
+        }
+        game.Combat.AreaStruck -= Sound;
+        game.Combat.StopSong();
+        check(sounded >= 3 && !Mob().Aggroed && Mob().Hp == Mob().MaxHp && !Mob().Effects.Any(e => e.Id == "song:bard_chords_of_dissonance"), $"an area song that sounded {sounded} times reached {guard.Name}: {Mob().Hp}/{Mob().MaxHp}, fighting {Mob().Aggroed}");
+        calm();
+
+        // A spell starts the fight as well.
         player.TeleportTo(Beside());
         game.SelectTarget(guard);
         game.Character.SetAllAbilities(true);

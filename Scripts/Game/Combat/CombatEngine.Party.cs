@@ -103,6 +103,18 @@ public sealed partial class CombatEngine
     internal IReadOnlyList<CombatMob> OwnFights()
         => _mobs.All(m => m.Holder == null) ? _mobs : _mobs.Where(m => m.Holder == null || m.Threat.ContainsKey(this) || IsAlly?.Invoke(m.Holder) == true).ToList();
 
+    /// <summary>Whether the creature is in a fight with this character, their group or raid, or a pet of one of them.</summary>
+    internal bool FightsOurSide(CombatMob mob)
+    {
+        if (!mob.Aggroed) return false;
+        if (TakesPart(mob)) return true;
+        CombatEngine world = _world ?? this;
+        var friends = Group?.Invoke().ToHashSet();
+        bool Ours(CombatEngine who) => who == this || friends?.Contains(who) == true
+            || (_world == null || world.IsAlly?.Invoke(this) == true) && (who == world || world.IsAlly?.Invoke(who) == true);
+        return Ours(mob.Holder ?? world) || mob.Threat.Keys.Any(Ours) || mob.PetThreat.Keys.Any(Ours);
+    }
+
     /// <summary>Time goes on for spells and timers of mobs while the player lies dead.</summary>
     internal void PassTime(float dt) => _clock += dt;
 

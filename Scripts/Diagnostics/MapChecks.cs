@@ -114,6 +114,11 @@ internal static class MapChecks
     internal static bool Rules()
     {
         _passed = true;
+        foreach (var zooms in new[] { MapChrome.Zooms, MapChrome.MiniZooms })
+        {
+            var dots = zooms.Select(z => ZoneMapView.DotPixels(zooms, z)).ToArray();
+            Check(MathF.Abs(dots[0] - 4) < .01f && MathF.Abs(dots[^1] - 15) < .01f && dots.Zip(dots.Skip(1)).All(d => d.First < d.Second), "dots grow with the zoom: " + string.Join(", ", dots.Select(d => d.ToString("0.0"))) + " pixels");
+        }
         foreach (var cls in Enum.GetValues<ClassId>())
         {
             var race = Enum.GetValues<RaceId>().First(r => CharacterCreationRules.GetAvailableDeities(r, cls).Count > 0);
@@ -244,7 +249,14 @@ internal static class MapChecks
     internal static async Task<bool> World(GameplaySession game, WorldSession world, bool tracks, Func<string, double, Task> capture)
     {
         // Without a display everything but the pictures still runs.
-        if (DisplayServer.GetName() == "headless") capture = (_, _) => Task.CompletedTask;
+        if (DisplayServer.GetName() == "headless")
+        {
+            capture = (_, _) => Task.CompletedTask;
+            // It starts at 64 pixels, where a dot of 4 pixels would cover half the map.
+            game.GetTree().Root.Size = new Vector2I(3440, 1440);
+            await game.ToSignal(game.GetTree(), SceneTree.SignalName.ProcessFrame);
+            GD.Print($"MAP window {game.GetTree().Root.Size}, {(game.GetViewport().GetFinalTransform() * world.Hud.Minimap.GetGlobalTransformWithCanvas()).Scale.X:0.00} pixels a unit");
+        }
         _passed = true;
         var hud = world.Hud;
         var mini = hud.Minimap;
@@ -342,6 +354,15 @@ internal static class MapChecks
         // A creature may walk on a little between two looks of the tracker.
         Check(game.Tracker.Contacts.All(c => new Vector2(c.X - self.X, c.Z - self.Z).Length() <= game.Tracker.Range + 5), $"zoomed out, all {game.Tracker.Contacts.Count} creatures shown are within {game.Tracker.Range:0} m");
         await capture($"play-{who}-mini-far", .1);
+        Check(MathF.Abs(mini.View.DotOnScreen - 4) < .05f, $"the dots are {mini.View.DotOnScreen:0.0} pixels wide furthest out");
+        if (tracks)
+        {
+            for (int i = 0; i < 20 && !mini.ZoomIn.Disabled; i++) await Click(mini.ZoomIn.GetGlobalRect().GetCenter());
+            await Seconds(.3);
+            Check(MathF.Abs(mini.View.DotOnScreen - 15) < .05f, $"and {mini.View.DotOnScreen:0.0} closest in");
+            await capture($"play-{who}-mini-close", .1);
+            for (int i = 0; i < 20 && mini.View.Zoom > start; i++) await Click(mini.ZoomOut.GetGlobalRect().GetCenter());
+        }
         for (int i = 0; i < 20 && mini.View.Zoom < start; i++) await Click(mini.ZoomIn.GetGlobalRect().GetCenter());
         Check(mini.View.Zoom == start, $"and back in to {mini.View.Zoom}x");
 
@@ -469,15 +490,17 @@ internal static class MapChecks
             void Press(Vector2 to, bool down) => view.PushInput(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = down, Position = to, GlobalPosition = to, ButtonMask = down ? MouseButtonMask.Left : 0 }, true);
             game.FollowTrail(null);
             await Seconds(.3);
-            foreach (var (map, what) in new[] { (big.View, "full"), (mini.View, "mini") })
+            float near = mini.View.Zoom;
+            foreach (var (map, what) in new[] { (big.View, "full"), (mini.View, "mini"), (mini.View, "zoomed out mini") })
             {
+                if (what.StartsWith("zoomed")) { map.Zoom = MapChrome.MiniZooms[0]; await Seconds(.3); }
                 var inside = new Rect2(map.Size * .2f, map.Size * .6f);
                 var c = game.Tracker.Contacts.FirstOrDefault(c => c.Distance > 14 && inside.HasPoint(map.SpotOf(c)));
                 if (c.Id == null) { Check(false, $"a creature is on the {what} map"); continue; }
                 Vector2 Spot() => map.GetGlobalTransform() * map.SpotOf(game.Tracker.Contacts.First(o => o.Id == c.Id));
                 Move(Spot(), Vector2.One, false);
                 await Seconds(.2);
-                Check(map.Under.Any(u => u.Contact.Id == c.Id), $"pointing at {c.Name} on the {what} map names it, with {map.Under.Count - 1} more");
+                Check(map.Under.Any(u => u.Contact.Id == c.Id), $"pointing at {c.Name} on the {what} map names it, with {map.Under.Count - 1} more, on a dot of {map.DotOnScreen:0.0} pixels");
                 await capture($"play-dot-{what}", .2);
                 string wanted = map.Pointed?.Id ?? "";
                 Press(Spot(), true);
@@ -495,6 +518,7 @@ internal static class MapChecks
                 await Seconds(.3);
                 Check(game.Tracker.FollowedId == null, "and a second click lets it go");
             }
+            mini.View.Zoom = near;
             float zoom = big.View.Zoom;
             big.View.Zoom = 4;
             await Seconds(.4);

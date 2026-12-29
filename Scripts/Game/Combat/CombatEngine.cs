@@ -24,6 +24,8 @@ public sealed partial class CombatMob
     /// <summary>At home in a zone of the Planes of Power, where creatures aim better.</summary>
     public bool OfLatePlanes { get; set; }
     public bool IsAttackable { get; set; } = true;
+    /// <summary>One of a city's guards, whom bard songs around the singer or a target leave out until there is a fight.</summary>
+    public bool IsGuard { get; set; }
     public float X { get; set; }
     public float Y { get; set; }
     public float Z { get; set; }
@@ -1117,7 +1119,7 @@ public sealed partial class CombatEngine
         if (by != null) AngerAtPet(mob, applied); else Anger(mob, applied);
         Show(mob, kind, -applied, source);
         DamageDealt?.Invoke(mob, applied);
-        _world?.OtherHit?.Invoke(this, mob, applied, by != null ? $"pet {source}" : source);
+        _world?.OtherHit?.Invoke(this, mob, applied, by != null ? $"pet {source}".TrimEnd() : source);
         if (mob.Hp > 0) { Rouse(mob, by?.Level ?? _player.Level, jolts); return; }
         if (_world != null) _world.FinishKill(mob, this);
         else HandleMobDeath(mob, source);

@@ -179,6 +179,62 @@ internal static class ClassSpellChecks
         foreach (int still in new[] { 723, 1287 }) Check(SkillDatabase.SongPower(Song(still), Singer(Epic).Item1) == 1f, $"{Song(still).Name} is the same with any instrument");
     }
 
+    /// <summary>Area songs pass over guards who do not fight the singer's side. Other spells, and songs aimed at one, do not.</summary>
+    private static void SongsSpareGuards()
+    {
+        AbilityDef[] songs = AbilityDatabase.All.Where(a => a is { IsSong: true, TargetsEnemy: true, Spell: not null } && (a.TargetType == AbilityTarget.PBAE || a.Spell.TargetType == CombatEngine.AreaAroundTarget)).ToArray();
+        Check(songs.Length >= 12, $"{songs.Length} songs strike an area");
+        foreach (AbilityDef song in songs)
+        {
+            var (_, engine) = Caster(ClassId.Bard, 65);
+            CombatMob orc = Custom(engine, ClassId.Warrior, 20), guard = Custom(engine, ClassId.Warrior, 20);
+            guard.IsGuard = true;
+            orc.Hp = orc.MaxHp = guard.Hp = guard.MaxHp = 100000;
+            bool Touched(CombatMob mob) => mob.Effects.Count > 0 || mob.Hp < mob.MaxHp;
+            for (int i = 0; i < 20 && !Touched(orc); i++) { Cast(engine, song.Id, orc); engine.Tick(1f); }
+            Check(Touched(orc) && !Touched(guard) && !guard.Aggroed && !guard.Threat.ContainsKey(engine), $"{song.Name} reaches an orc and leaves the guard beside it alone");
+            engine.Anger(guard);
+            for (int i = 0; i < 20 && !Touched(guard); i++) { Cast(engine, song.Id, orc); engine.Tick(1f); }
+            Check(Touched(guard), $"{song.Name} reaches a guard who fights the bard");
+        }
+
+        // Whose fight it is.
+        var (_, bard) = Caster(ClassId.Bard, 65);
+        CombatEngine friend = new(MobClassChecks.Player(ClassId.Warrior, 50), bard), stranger = new(MobClassChecks.Player(ClassId.Warrior, 50), bard);
+        bard.IsAlly = who => who == friend;
+        CombatMob post = Custom(bard, ClassId.Warrior, 20);
+        post.IsGuard = true;
+        post.Hp = post.MaxHp = 100000;
+        bool Sung(string song = "bard_chords_of_dissonance", CombatMob? at = null)
+        {
+            post.Effects.Clear();
+            for (int i = 0; i < 20 && post.Effects.Count == 0 && post.Hp == post.MaxHp; i++) { Cast(bard, song, at); bard.Tick(1f); }
+            bool hit = post.Effects.Count > 0 || post.Hp < post.MaxHp;
+            post.Hp = post.MaxHp;
+            post.Effects.Clear();
+            return hit;
+        }
+        stranger.Anger(post);
+        Check(post.Aggroed && !Sung(), "an area song spares a guard who fights a stranger");
+        post.Aggroed = false;
+        friend.Anger(post);
+        Check(Sung(), "but not one who fights a friend");
+        post.Aggroed = false;
+        post.Aggroed = true;
+        (post.Holder, post.AggroPet) = (friend, true);
+        post.PetThreat[friend] = 1f;
+        Check(Sung(), "nor one who fights a friend's pet");
+        post.Aggroed = false;
+        Check(!Sung(), "once the fight is over it is spared again");
+        Check(Sung("bard_denons_desperate_dirge", post), "Denon's Desperate Dirge aimed at a peaceful guard hits it");
+        var (_, wizard) = Caster(ClassId.Wizard);
+        CombatMob watch = Custom(wizard, ClassId.Warrior, 30);
+        watch.IsGuard = true;
+        AbilityDef blast = AbilityDatabase.All.First(a => a.ClassName == "WIZARD" && a.TargetType == AbilityTarget.PBAE && a.Level <= 50 && a.DamageMax > 0);
+        for (int i = 0; i < 5 && watch.Hp == watch.MaxHp; i++) { Cast(wizard, blast.Id); wizard.Tick(60f); }
+        Check(watch.Hp < watch.MaxHp, $"{blast.Name} of a wizard still hits a peaceful guard");
+    }
+
     /// <summary>A wounding song hurts as it lands and every six seconds from then on, and singing it again gives nothing extra.</summary>
     private static void SongsBiteAtOnce()
     {
@@ -560,6 +616,7 @@ internal static class ClassSpellChecks
         Check(SkillDatabase.SongPowerMultiplier(BardInstrument.Singing, bard) > voiceless, $"Amplification: singing goes from {voiceless:0.#} to {SkillDatabase.SongPowerMultiplier(BardInstrument.Singing, bard):0.#}");
 
         SongsWound();
+        SongsSpareGuards();
         SongsBiteAtOnce();
         InstrumentsReachEverySong();
 

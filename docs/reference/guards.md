@@ -6,6 +6,7 @@ Code: `GuardBook.cs` (numbers), `ContentDefs.cs` (`IsAttackable`, `IsPeacefulGua
 
 - Guards are creatures like any other: one press of attack, a spell or a pet starts the fight. Other peaceful [townspeople](factions.md) still take a second press.
 - Area spells hit guards who stand in them, peaceful or not. Test players hold back an area spell that would.
+- **Area songs of bards are the exception** (Paul, 2026-12-28): they pass over a guard who is not fighting the bard, the bard's group or raid, or a pet of theirs. A guard who fights an orc or a stranger is passed over too, because the song would turn it on the bard. The guard keeps its health, takes no effect and is not angered. This holds for each time a song sounds, by hand or from Melody, and also for Denon's Desperate Dirge, except for the guard it is aimed at. Songs aimed at a guard work as before. Code: `CombatEngine.Overlooks` and `FightsOurSide`. Online, the bard's game picks whom a song reaches, as with every spell, and goes by what the server says about whom the guard fights.
 - Killing one gives experience, loot and the faction changes of its group. Friends within their watch distance help it.
 - A guard with nothing against the player has a green name, with level and health. Tab picks it only when there is nothing else. It turns red once it hates or fights the player.
 - Hailing a guard and handing it things work until it fights.
@@ -33,4 +34,4 @@ The patch of 12 May 2000, three weeks after Kunark, made the guards at city gate
 
 ## Tests
 
-`CAMP_CHECK_FACTION_ONLY=1` checks the numbers and that every guard can be fought, a zone code instead of `1` fights one there. `CAMP_CHECK_ONLINE_ONLY=1` does it on a server.
+`CAMP_CHECK_FACTION_ONLY=1` checks the numbers and that every guard can be fought, a zone code instead of `1` fights one there. `CAMP_CHECK_ONLINE_ONLY=1` does it on a server. `CAMP_CHECK_ONLINE_ONLY=songguards` sings beside one on a server, and `CAMP_CHECK_SPELLS_ONLY=1` tries every area song.
