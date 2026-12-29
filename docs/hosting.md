@@ -46,10 +46,11 @@ What an open port exposes: anybody on the internet can send something to that on
 
 A server has none until you set one. Type `serverpassword` and the password in the server window, such as `serverpassword blue crow`, or use the page that `settings` opens. New players then need it once, to make their account. Whoever has an account is not asked. `serverpassword off` takes it away again.
 
+The number of players has no limit. When a server gets too slow for all of them, it needs a stronger computer, or a second server beside it. `load` shows how busy it is.
+
 Without a password, strangers who find the address can make accounts too. What limits them:
 
 - 6 new accounts a day from one internet address, and 50 a day in total. Your own home counts only toward the 50. The numbers are estimates.
-- 12 players at the same time (`MaxPlayers`). Strangers can fill those places.
 - `ban`, which also stops new accounts from that address. With another address they can come back, and the server tells you when somebody looks like them.
 
 Players still have a password of their own for their account.
@@ -162,7 +163,6 @@ Look at what the game says:
 | The account name or password is not right | The host types `password name newpassword`. The player can then choose their own with **Change Password** above their characters |
 | This game is older than the server | Install the newest setup file |
 | The server is older than this game | The host runs the newest setup file |
-| The server is full | It takes 12 players. `MaxPlayers` in `server.json` changes that, while the server is stopped |
 
 **The server does not answer.** Go through these in order:
 

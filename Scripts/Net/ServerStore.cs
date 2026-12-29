@@ -14,7 +14,6 @@ internal sealed class ServerSettings
     /// <summary>Tells this world from all others. Its characters carry it and are worth nothing elsewhere.</summary>
     public string World { get; set; } = "";
     public int Port { get; set; } = Wire.DefaultPort;
-    public int MaxPlayers { get; set; } = 12;
     /// <summary>Whether the server asks the router to let players in from the internet. The host's command "internet on".</summary>
     public bool Internet { get; set; }
     /// <summary>The last expansion that is open: 0 classic, 1 Kunark, 2 Velious, 3 Luclin, 4 Planes of Power. The host changes it on the page.</summary>

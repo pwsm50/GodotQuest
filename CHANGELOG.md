@@ -1,5 +1,11 @@
 # EverQuest changelog
 
+## Unreleased — No limit on players
+
+- A server takes as many players as its computer can carry. It stopped at 12 before. The old `MaxPlayers` in `server.json` does nothing any more.
+- `/who` and the list of traders in the Bazaar name everybody. They stopped at 255.
+- Game and server have to be updated together.
+
 ## Unreleased — Private raids belong to a raid or guild
 
 - The window at a raid's entrance shows which private copy you can join and how many are inside, such as "Join your raid (14 inside)".

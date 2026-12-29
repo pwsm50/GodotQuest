@@ -242,7 +242,7 @@ internal sealed partial class OnlineClient : Node
         int protocol = r.ReadInt32();
         Server.Name = r.ReadShort(200);
         string sent = r.ReadString();
-        if (protocol == Wire.Protocol) (Players, Room, Locked) = (r.ReadInt32(), r.ReadInt32(), r.ReadBoolean());
+        if (protocol == Wire.Protocol) (Players, Locked) = (r.ReadInt32(), r.ReadBoolean());
         else
             throw new OnlineException(protocol > Wire.Protocol ? "This game is older than the server. " + (EqTools.Packaged ? "Ask the host for the newest zip." : "Close it and start it with play.cmd to update.")
                 : "The server is older than this game. " + (EqTools.Packaged ? "The host has to update it with the newest zip." : "It has to be restarted with server.cmd to update."), final: true);
@@ -369,7 +369,7 @@ internal sealed partial class OnlineClient : Node
             case Msg.Chat: Heard?.Invoke((UI.ChatKind)r.ReadByte(), r.ReadString(), r.ReadString(), Tongue.Read(r)); break;
             case Msg.Who:
                 var all = new List<(PlayerLook, string)>();
-                for (int n = r.ReadByte(); n > 0; n--) all.Add((PlayerLook.Read(r), r.ReadString()));
+                for (int n = r.ReadUInt16(); n > 0; n--) all.Add((PlayerLook.Read(r), r.ReadString()));
                 Listed?.Invoke(all);
                 break;
             case Msg.RainEnds:

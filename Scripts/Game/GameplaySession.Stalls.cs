@@ -125,7 +125,7 @@ public partial class GameplaySession
                 break;
             case Msg.StallGoods:
                 var all = new List<StallOffer>();
-                for (int i = r.ReadByte(); i > 0; i--)
+                for (int i = r.ReadUInt16(); i > 0; i--)
                 {
                     ushort id = r.ReadUInt16();
                     string name = _peers.GetValueOrDefault(id)?.Actor.Name ?? "";

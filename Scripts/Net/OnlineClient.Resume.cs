@@ -9,7 +9,6 @@ internal sealed partial class OnlineClient
     private string _key = "";
     /// <summary>How many were playing when the server was greeted, and how many can.</summary>
     internal int Players { get; private set; }
-    internal int Room { get; private set; }
     /// <summary>New players need the server's password.</summary>
     internal bool Locked { get; private set; }
     /// <summary>The connection broke off, and nobody ended it on purpose.</summary>
@@ -45,8 +44,8 @@ internal sealed partial class OnlineClient
         }
     }
 
-    /// <summary>Who plays on a server that this computer knows: the count and the room. Throws when it does not answer.</summary>
-    internal static async Task<(int Players, int Room)> AskAsync(Node parent, KnownServer server)
+    /// <summary>Who plays on a server that this computer knows: the count. Throws when it does not answer.</summary>
+    internal static async Task<int> AskAsync(Node parent, KnownServer server)
     {
         var copy = new KnownServer { Address = server.Address, Port = server.Port, Certificate = server.Certificate };
         var client = new OnlineClient(copy);
@@ -54,7 +53,7 @@ internal sealed partial class OnlineClient
         try
         {
             await client.GreetAsync(trusted: true);
-            return (client.Players, client.Room);
+            return client.Players;
         }
         finally { if (IsInstanceValid(client)) client.Close(); }
     }

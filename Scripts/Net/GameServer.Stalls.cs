@@ -63,10 +63,10 @@ internal sealed partial class GameServer
     private void ShowStalls(Guest guest)
     {
         if (guest.Look == null) return;
-        var open = _stalls.Where(s => s.Key != guest.Id && GuestOf(s.Key)?.Zone == guest.Zone).Take(255).ToList();
+        var open = _stalls.Where(s => s.Key != guest.Id && GuestOf(s.Key)?.Zone == guest.Zone).ToList();
         Send(guest, Msg.StallGoods, w =>
         {
-            w.Write((byte)open.Count);
+            w.Write((ushort)open.Count);
             foreach (var (id, stall) in open) { w.Write(id); StallRow.WriteAll(w, stall.Rows); }
         });
     }
