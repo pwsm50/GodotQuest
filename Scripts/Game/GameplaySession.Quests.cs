@@ -734,6 +734,10 @@ public partial class GameplaySession
             BringUnseen();
         }
 
+        /// <summary>Whether somebody whom a script took away has to stay away: what it brought instead is still here.</summary>
+        internal bool KeepsAway(SpawnedNpc npc) => (npc.Cleared || _sentAway.Contains(npc)) && Content.Npcs.Any(n => n.IsAlive && Made(n));
+        internal void CameBack() => _sentAway.RemoveWhere(n => n.IsAlive);
+
         private static bool Made(SpawnedNpc npc) => IsScripted(npc);
         /// <summary>Tells the scripts of a death.</summary>
         internal virtual void Fell(SpawnedNpc npc)

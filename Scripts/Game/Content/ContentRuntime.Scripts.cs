@@ -49,6 +49,32 @@ public sealed partial class ContentRuntime
         else Roll(npc);
     }
 
+    /// <summary>
+    /// Fills every place of the zone whose creature is dead, without waiting for its timer. The living stay as they are, and so does what
+    /// scripts have brought. Not safe while something walks the spawn lists.
+    /// </summary>
+    /// <param name="waits">Those who stay away, because a script still needs their place.</param>
+    /// <returns>How many came back.</returns>
+    internal int Repopulate(Func<SpawnedNpc, bool> waits)
+    {
+        // Only the zone's own places. Anything made while playing never comes back by itself.
+        var dead = _zone.Npcs.Select(n => _byId.GetValueOrDefault(n.Id)).OfType<SpawnedNpc>().Where(n => !n.IsAlive && !n.Off && !n.IsRemote && !waits(n)).ToList();
+        foreach (var npc in dead)
+        {
+            if (npc.IsAlive) continue;
+            if (npc.Def.Point is not { } point) { Respawn(npc); continue; }
+            // What a death or a word brings only comes that way.
+            if (point.Event != null || !IsActive(point) || point.Group.Entries.Any(e => Barred.Contains(e.Type))) continue;
+            npc.Cleared = false;
+            if (point.Group.Limit > 0) npc.RespawnTimer = Idle;
+            else Roll(npc);
+        }
+        foreach (var group in _limited.Values) FillGroup(group);
+        foreach (var e in _population?.Events.Where(e => e.Cycle > 0 && !e.Sets.Any(s => s.Types.Any(Barred.Contains))).ToList() ?? [])
+            if (PointsOf(e) is { Count: > 0 } places && places.All(n => !n.IsAlive && !n.Off && !waits(n))) ReturnSet(e);
+        return dead.Count(n => n.IsAlive);
+    }
+
     internal void SetCondition(int id, int value)
     {
         if (_population == null || !_population.Conditions.TryGetValue(id, out var c)) return;
