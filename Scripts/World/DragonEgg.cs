@@ -9,13 +9,12 @@ namespace CampCheck.World;
 internal sealed partial class DragonEgg : StaticBody3D
 {
     internal const float Height = 2f;
-    private const float Wide = .74f, Floats = .18f, NameMeters = 16f, SeenMeters = 250f;
+    private const float Wide = .74f, Floats = .18f, SeenMeters = 250f;
 
     private readonly Node3D _body = new() { Name = "Body" };
     private readonly ShaderMaterial _shell, _inside, _aura, _pool;
     private readonly OmniLight3D _light;
     private readonly GpuParticles3D _sparks, _motes;
-    private readonly Label3D _label;
     private float _life = 1f, _now;
 
     /// <summary>It can be woken.</summary>
@@ -103,11 +102,6 @@ internal sealed partial class DragonEgg : StaticBody3D
             ScaleMin = .6f, ScaleMax = 1.4f,
         }));
         AddChild(_light = new OmniLight3D { Position = Vector3.Up * 1.4f, OmniRange = 11f, OmniAttenuation = 1.2f, LightSpecular = .4f, ShadowEnabled = false, DistanceFadeEnabled = true, DistanceFadeBegin = 70f, DistanceFadeLength = 25f });
-        AddChild(_label = new Label3D
-        {
-            Name = "NameLabel", Text = "Prismatic Egg", FontSize = 96, PixelSize = .0026f, OutlineSize = 10, Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
-            Position = Vector3.Up * (Height + Floats + .5f), VisibilityRangeEnd = NameMeters, Modulate = new Color(.88f, .93f, 1f),
-        });
     }
 
     private static GpuParticles3D Particles(int amount, float life, float size, ParticleProcessMaterial way)
