@@ -41,43 +41,32 @@ internal sealed partial class DragonEgg : StaticBody3D
         AddChild(_body);
         const GeometryInstance3D.ShadowCastingSetting off = GeometryInstance3D.ShadowCastingSetting.Off;
         _shell = new ShaderMaterial { Shader = new Shader { Code = "shader_type spatial;\nrender_mode specular_schlick_ggx;\nuniform float life = 1.0;\nvarying vec3 at;\n" + Rainbow + """
-            void vertex() { at = VERTEX; }
+            varying flat vec3 middle;
+            varying flat float own;
+            void vertex() { at = VERTEX; middle = vec3(UV, UV2.x); own = UV2.y; }
             void fragment() {
-                vec3 n = normalize(NORMAL), v = normalize(VIEW);
-                // Cut like a gem: the surface breaks into small crystal faces, each with a slant of its own.
-                vec3 q = at * 3.4, base = floor(q), cell = base;
-                float first = 9.0, second = 9.0;
-                for (int i = 0; i < 27; i++) {
-                    vec3 c = base + vec3(float(i % 3), float((i / 3) % 3), float(i / 9)) - 1.0;
-                    vec3 to = c + vec3(hash(c), hash(c + 7.0), hash(c + 13.0)) - q;
-                    float d = dot(to, to);
-                    if (d < first) { second = first; first = d; cell = c; } else if (d < second) { second = d; }
-                }
-                float edge = 1.0 - smoothstep(0.0, 0.07, sqrt(second) - sqrt(first));
-                vec3 slant = vec3(hash(cell + 3.0), hash(cell + 5.0), hash(cell + 11.0)) - 0.5;
-                vec3 face = normalize(n + slant * 0.5);
-                float facing = clamp(dot(face, v), 0.0, 1.0);
-                float rim = pow(1.0 - clamp(dot(n, v), 0.0, 1.0), 2.5);
-                // Clouds of light that drift deep inside.
-                vec3 deep = at - (inverse(MODEL_MATRIX) * INV_VIEW_MATRIX * vec4(v, 0.0)).xyz * 0.35;
-                float swirl = noise(deep * 3.0 + vec3(0.0, -TIME * 0.35, TIME * 0.12)) * 0.65 + noise(deep * 7.0 + vec3(TIME * 0.3, -TIME * 0.5, 0.0)) * 0.35;
-                vec3 color = mix(vec3(0.75), rainbow(facing * 0.9 + at.y * 0.3 + swirl * 0.6 + hash(cell) * 0.12 + TIME * 0.045), 0.8);
-                float glint = pow(clamp(dot(face, normalize(v + vec3(0.25, 0.4, 0.1))), 0.0, 1.0), 60.0) * step(0.45, hash(cell + floor(TIME * 1.5 + hash(cell) * 5.0)));
-                float awake = life;
-                ALBEDO = mix(vec3(0.13, 0.14, 0.19) * (0.75 + 0.5 * hash(cell)), color * 0.5, awake);
-                NORMAL = face;
-                METALLIC = 0.35;
-                ROUGHNESS = mix(0.4, 0.07, awake);
-                EMISSION = awake * (color * (0.12 + 0.75 * swirl * swirl) + mix(color, vec3(1.0), 0.45) * (rim * 0.9 + edge * 0.3) + vec3(2.5) * glint)
-                    + (1.0 - awake) * color * (0.05 * rim + 0.03 * edge);
+                // Each face has one color, which changes with the angle from which it is seen and with the light that drifts inside.
+                vec3 n = normalize(NORMAL);
+                vec3 v = normalize(-(VIEW_MATRIX * MODEL_MATRIX * vec4(middle, 1.0)).xyz);
+                float facing = clamp(dot(n, v), 0.0, 1.0);
+                float swirl = noise(middle * 2.6 + vec3(0.0, -TIME * 0.35, TIME * 0.2));
+                vec3 color = mix(vec3(0.7), rainbow(facing * 0.8 + middle.y * 0.3 + swirl * 0.5 + own * 0.22 + TIME * 0.045), 0.8);
+                // Now and then a face catches the light.
+                float glint = pow(max(0.0, sin(TIME * 0.9 + own * 40.0)), 24.0);
+                float rim = pow(1.0 - facing, 2.0);
+                ALBEDO = mix(vec3(0.13, 0.14, 0.19) * (0.7 + 0.6 * own), color * 0.55, life);
+                ROUGHNESS = 1.0;
+                SPECULAR = 0.0;
+                EMISSION = life * (color * (0.08 + 0.38 * swirl) + mix(color, vec3(1.0), 0.4) * (rim * 0.2 + glint * 0.7)) + (1.0 - life) * color * 0.04 * rim;
             }
             """ } };
-        _body.AddChild(new MeshInstance3D { Name = "Shell", Mesh = Lathe(1f), MaterialOverride = _shell, VisibilityRangeEnd = SeenMeters });
-        _aura = new ShaderMaterial { RenderPriority = 3, Shader = new Shader { Code = "shader_type spatial;\nrender_mode unshaded, blend_add, depth_draw_never, shadows_disabled;\nuniform float life = 1.0;\nvarying vec3 at;\n" + Rainbow + """
+        _body.AddChild(new MeshInstance3D { Name = "Shell", Mesh = Cut(), MaterialOverride = _shell, VisibilityRangeEnd = SeenMeters });
+        _aura = new ShaderMaterial { RenderPriority = 3, Shader = new Shader { Code = "shader_type spatial;\nrender_mode unshaded, blend_add, depth_draw_never, cull_front, shadows_disabled;\nuniform float life = 1.0;\nvarying vec3 at;\n" + Rainbow + """
             void vertex() { at = VERTEX; }
             void fragment() {
                 // Brightest near the egg and gone at the edge of this larger shell, torn by rising wisps.
-                float facing = clamp(dot(normalize(NORMAL), normalize(VIEW)), 0.0, 1.0);
+                // Only its far side is drawn, so that the glow never blurs the flat faces of the egg.
+                float facing = abs(dot(normalize(NORMAL), normalize(VIEW)));
                 float angle = atan(at.z, at.x);
                 float wisps = noise(vec3(cos(angle) * 2.2, at.y * 1.6 - TIME * 0.7, sin(angle) * 2.2)) * noise(vec3(cos(angle) * 5.0, at.y * 3.0 - TIME * 1.3, sin(angle) * 5.0 + 4.0));
                 float glow = pow(facing, 2.0);
@@ -148,7 +137,48 @@ internal sealed partial class DragonEgg : StaticBody3D
         };
     }
 
-    /// <summary>An egg, standing on its blunt end.</summary>
+    /// <summary>The egg itself, from as few flat faces as EverQuest's own models have. Each knows its middle and a number of its own.</summary>
+    private static ArrayMesh Cut()
+    {
+        const int around = 8, rings = 5;
+        var tool = new SurfaceTool();
+        tool.Begin(Mesh.PrimitiveType.Triangles);
+        // Every second ring is turned by half a side, so that the sides are triangles.
+        Vector3 At(int ring, int side)
+        {
+            float turn = MathF.PI * ring / (rings + 1), u = -MathF.Cos(turn), r = Wide * MathF.Sin(turn) * (1f - .2f * u), a = MathF.Tau * (side + (ring % 2) * .5f) / around;
+            return new Vector3(MathF.Cos(a) * r, Height / 2f * u, MathF.Sin(a) * r);
+        }
+        int faces = 0;
+        void Face(Vector3 a, Vector3 b, Vector3 c)
+        {
+            Vector3 middle = (a + b + c) / 3f, normal = (b - a).Cross(c - a).Normalized();
+            if (normal.Dot(middle) < 0f) (b, c, normal) = (c, b, -normal);
+            float own = ++faces * .618034f % 1f;
+            // Godot's front is where the corners go around with the clock.
+            foreach (var corner in new[] { a, c, b })
+            {
+                tool.SetNormal(normal);
+                tool.SetUV(new Vector2(middle.X, middle.Y));
+                tool.SetUV2(new Vector2(middle.Z, own));
+                tool.AddVertex(corner);
+            }
+        }
+        for (int side = 0; side < around; side++)
+        {
+            Face(At(0, 0), At(1, side), At(1, side + 1));
+            Face(At(rings + 1, 0), At(rings, side), At(rings, side + 1));
+            for (int ring = 1; ring < rings; ring++)
+            {
+                int shift = ring % 2;
+                Face(At(ring, side), At(ring, side + 1), At(ring + 1, side + shift));
+                Face(At(ring + 1, side), At(ring + 1, side + 1), At(ring, side + 1 - shift));
+            }
+        }
+        return tool.Commit();
+    }
+
+    /// <summary>The same shape, round and larger, for the glow around it.</summary>
     private static ArrayMesh Lathe(float grown)
     {
         const int around = 48, up = 32;
