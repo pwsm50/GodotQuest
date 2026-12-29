@@ -38,6 +38,9 @@ internal sealed class WorldSave
     /// <summary>Merchants whose shelves differ from their lists.</summary>
     public Dictionary<string, Game.Items.ShopShelf>? Shops { get; set; }
 
+    /// <summary>When the egg in the Arena wakes again, or 0.</summary>
+    public long EggReadyMs { get; set; }
+
     // Offsets use the same zone origin as Spawn.X/Z. A saved pursuit is a
     // return journey, never a reference to a character in another session.
     public sealed record ReturnPoint(float X,float Y,float Z,float Yaw,long StartedMs);
@@ -182,7 +185,7 @@ public partial class GameplaySession
     internal WorldSave CaptureWorld(string characterId)
     {
         var save = new WorldSave { Zone = _world.ZoneCode, CharacterId = characterId, SavedMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),
-            PopulationRevision = _world.ZoneCode == "gfaydark" ? 1 : Content.Population != null ? ZonePopulation.Revision : 0, Shops = Shops.Save(), Dropped = CaptureDropped() };
+            PopulationRevision = _world.ZoneCode == "gfaydark" ? 1 : Content.Population != null ? ZonePopulation.Revision : 0, Shops = Shops.Save(), Dropped = CaptureDropped(), EggReadyMs = _fight?.ReadyMs ?? 0 };
         foreach (var npc in Content.Npcs)
         {
             bool created = npc.Id.StartsWith("debug_", StringComparison.Ordinal);
@@ -220,6 +223,7 @@ public partial class GameplaySession
         if (save == null) return;
         Shops.Restore(save.Shops);
         RestoreDropped(save.Dropped);
+        if (_fight != null) _fight.ReadyMs = save.EggReadyMs;
         float slept = save.SleptMs > 0 ? MathF.Max(0f, (DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() - save.SleptMs) / 1000f) : 0f;
         float rested = save.SavedMs > 0 ? Math.Clamp((DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() - save.SavedMs) / 1000f / CombatEngine.EffectTickSeconds * CombatEngine.RestPercent / 100f, 0f, 1f) : 0f;
         foreach (var (id,state) in save.Actors)

@@ -1154,6 +1154,15 @@ public abstract partial class CampCheckApp : Node3D
                 catch (Exception e) { GD.Print("SHOTS failed "+e); Leave(1); }
                 return;
             }
+            if (feel == "dragons")
+            {
+                CharacterSave.TestFolder ??= Path.Combine(Path.GetTempPath(), "camp-check-dragons", Guid.NewGuid().ToString("N"));
+                await StartWorldAsync(opts,false,CreateDefaultDraft(ClassId.Warrior),opts.Zone ?? ArenaFight.Zone,null,"Dragons");
+                if (_session?.Gameplay is null) { Leave(1); return; }
+                try { Leave(await DragonChecks.Run(this,_session,DisplayServer.GetName()=="headless" ? null : CaptureAsync) ? 0 : 1); }
+                catch (Exception e) { GD.Print("DRAGONS failed "+e); Leave(1); }
+                return;
+            }
             if (feel == "swing")
             {
                 CharacterSave.TestFolder ??= Path.Combine(Path.GetTempPath(), "camp-check-swing", Guid.NewGuid().ToString("N"));

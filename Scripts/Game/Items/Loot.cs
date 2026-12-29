@@ -28,6 +28,8 @@ public sealed class Remains
     /// <summary>What a player's corpse wears and holds, see <see cref="Player.WornGear"/>. Null for creatures.</summary>
     public string? Worn {get;set;}
     public byte Face {get;set;}
+    /// <summary>It got away and left a chest instead of a body, see <see cref="ArenaFight.Escapes"/>. Missing in older saves.</summary>
+    public bool Chest {get;set;}
     /// <summary>The id of the creature that it was, while the game runs.</summary>
     [System.Text.Json.Serialization.JsonIgnore] internal string Source="";
     /// <summary>The player has taken something from it.</summary>
@@ -38,11 +40,11 @@ public sealed class Remains
     {
         var (skin,head)=World.ActorModels.LookOf(zone,npc.Def);
         return new() {Name=npc.Name,Model=npc.Def.ModelCode,Height=npc.Def.HeightFeet,X=npc.WorldX,Y=npc.WorldY,Z=npc.WorldZ,Yaw=npc.Yaw,
-            Source=npc.Id,Held=LootTables.InHands(zone,npc),Skin=(byte)skin,Head=(byte)head,Kind=CreatureGear.TypeOf(zone,npc.Def)};
+            Source=npc.Id,Held=LootTables.InHands(zone,npc),Skin=(byte)skin,Head=(byte)head,Kind=CreatureGear.TypeOf(zone,npc.Def),Chest=ArenaFight.Escapes(npc)};
     }
 
     /// <summary>The same body without what is on it, for those who may not take it.</summary>
-    internal Remains Bare() => new() {Id=Id,Name=Name,Model=Model,Height=Height,X=X,Y=Y,Z=Z,Yaw=Yaw,Held=Held,Skin=Skin,Head=Head,Kind=Kind,Worn=Worn,Face=Face};
+    internal Remains Bare() => new() {Id=Id,Name=Name,Model=Model,Height=Height,X=X,Y=Y,Z=Z,Yaw=Yaw,Held=Held,Skin=Skin,Head=Head,Kind=Kind,Worn=Worn,Face=Face,Chest=Chest};
 }
 
 /// <summary>All of one item that waits in the zone, whoever dropped it.</summary>

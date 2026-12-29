@@ -1,3 +1,4 @@
+using CampCheck.Game;
 using CampCheck.Game.Characters;
 using CampCheck.Game.Combat;
 using CampCheck.Game.Content;
@@ -98,6 +99,7 @@ public partial class GameplaySession
         }
         if (kind == Msg.Stolen) { HearTheft(r); return; }
         if (kind == Msg.PetGift) { HearGift(r); return; }
+        if (kind == Msg.Egg) { HearFight(r); return; }
         if (kind == Msg.Holding) { HearHolding(r); return; }
         if (kind == Msg.Dropped) { HearDropped(r); return; }
         if (kind == Msg.Things) { ReceiveThings(r); return; }
@@ -187,6 +189,12 @@ public partial class GameplaySession
     private void Receive(CreatureState state)
     {
         var npc = Content.FindNpc(state.Id);
+        if (npc == null && ArenaFight.Of(state.Id) is { } dragon)
+        {
+            if (!state.Alive || DragonDef(dragon) is not { } def) return;
+            var at = new Vector3(state.X, state.Y, state.Z);
+            npc = PlaceDragon(def, state.Id, at, at + new Vector3(MathF.Sin(state.Yaw), 0f, MathF.Cos(state.Yaw)));
+        }
         if (npc == null && state.Id.StartsWith(ContentRuntime.QuestPrefix, StringComparison.Ordinal))
         {
             if (!state.Alive || Content.Zone.Scripted is not { } zone || zone.Types.GetValueOrDefault(state.Type) is not { Unseen: false } kind) return;

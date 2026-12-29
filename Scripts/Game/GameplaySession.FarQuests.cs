@@ -140,7 +140,7 @@ public partial class GameplaySession
             case Deed.Move: world.Move(r.ReadInt32(), ReadPlace(r)); break;
             case Deed.Bind: world.BindHere(r.ReadInt32(), ReadPlace(r)); break;
             case Deed.Standing: world.ChangeStanding(r.ReadInt32(), r.ReadInt32()); break;
-            case Deed.Memory: if (JsonSerializer.Deserialize<QuestMemory>(r.ReadString()) is { } memory) QuestRecord.Memory = memory; break;
+            case Deed.Memory: if (JsonSerializer.Deserialize<QuestMemory>(r.ReadString()) is { } memory) TakeMemory(memory); break;
             case Deed.Found:
                 int item = r.ReadInt32();
                 if (Character.Inventory.Refuses(ItemId(item))) { Say(ChatKind.Loot, ItemDatabase.Get(ItemId(item))!.AlreadyOwned); WorldChanged?.Invoke(); break; }
@@ -152,6 +152,13 @@ public partial class GameplaySession
                 break;
             case Deed.Done: EndTalk(r.ReadBoolean()); break;
         }
+    }
+
+    /// <summary>The dragons that the player has beaten are noted here and not on the server, whose copy may be older.</summary>
+    private void TakeMemory(QuestMemory memory)
+    {
+        foreach (var dragon in ArenaFight.Both) if (ArenaFight.HasBeaten(QuestRecord.Memory, dragon)) ArenaFight.Note(memory, dragon.Type);
+        QuestRecord.Memory = memory;
     }
 
     private static EqPlace ReadPlace(BinaryReader r) => new(r.ReadFinite(), r.ReadFinite(), r.ReadFinite(), r.ReadFinite());
