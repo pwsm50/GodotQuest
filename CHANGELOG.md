@@ -1,5 +1,14 @@
 # EverQuest changelog
 
+## Unreleased — Focus items for every class
+
+- **Items that strengthen pets work.** Wear one while you summon, and the pet keeps the bonus: the four Staffs of Elemental Mastery, Broom of Trilon, Shovel of Ponz, Torch of Alna, Stein of Ulissa, Encyclopedia Necrotheurgia, Gloves of Dark Summoning and Symbol of Ancient Summoning. The item card says what each one adds.
+- Focus items for more damage no longer strengthen area spells, and now strengthen blasts that also stun.
+- Affliction Haste and Affliction Efficiency also quicken and cheapen slows and other harmful spells without damage.
+- Shields with Furious Bash make a creature angrier at you, and Innoruuk's Sarcasm makes it less angry.
+- When you heal or bless a friend's pet, your own focus items count and not those of its owner.
+- A critical blast no longer multiplies what a focus item adds.
+
 ## Unreleased — Dots on the maps follow the zoom
 
 - The dots of creatures on the mini map and the full map are 4 pixels wide furthest out and grow to 15 pixels closest in. Small dots are as easy to point at and click as large ones.

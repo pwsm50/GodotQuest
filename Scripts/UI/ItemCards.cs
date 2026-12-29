@@ -156,6 +156,7 @@ internal static class ItemCards
         }
         if (item.Worn is { } worn) yield return ($"Worn effect: {Name(worn.SpellId)}", About(worn.SpellId, worn.Level));
         if (item.FocusSpell != 0) yield return ($"Focus effect: {Name(item.FocusSpell)}", About(item.FocusSpell, 1));
+        if (PetFocus.About(item.EqNumber) is { } pets) yield return pets;
         if (item.Element.Amount > 0) yield return ($"{item.Element.Type} damage {item.Element.Amount}", "");
         if (item.Bane.Amount > 0) yield return ($"Damage {item.Bane.Amount} against {DroppedItems.BaneTarget(item.Bane.Race, item.Bane.Body)}", "");
     }

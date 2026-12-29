@@ -391,7 +391,7 @@ public sealed partial class CombatEngine
     private void PetBlow(PetState pet, CombatMob mob, bool off = false)
     {
         if (!mob.IsAlive || !pet.IsAlive || !StillServes(pet) || !PetHits(pet, mob, off)) return;
-        StrikeByPet(pet, mob, CreatureBlow(pet.Level, pet.DamageMin, pet.HighestBlow(off), mob, pet.Strength));
+        StrikeByPet(pet, mob, CreatureBlow(pet.Level, pet.DamageMin, pet.HighestBlow(off), mob, pet.Strength, pet.FocusAttack));
         if (mob.IsAlive && pet.InHand(off) is { Proc: { } proc } weapon && pet.Level >= proc.Level && _rng.NextSingle() < ProcChance(75, weapon.WeaponDelay)) PetProc(pet, proc.SpellId, mob);
         if (mob.IsAlive && pet.Shown.FirstOrDefault(e => e.ProcSpell > 0) is { } gift && Roll(PetProcPercent)) PetProc(pet, gift.ProcSpell, mob);
         if (mob.IsAlive && pet.Profile.Spells is { Proc: { } own } list && Roll(list.ProcChance)) PetSpellLands(pet, own, mob);
@@ -408,7 +408,7 @@ public sealed partial class CombatEngine
         if (!PetHits(pet, mob, off: false)) return;
         var (min, max) = ClassAttackDamage(attack, pet.Level, pet.Skill(1), pet.DamageMin);
         if (attack.Name == "backstabs" && !IsBehind(mob, pet)) (min, max) = (pet.DamageMin, pet.DamageMax);
-        StrikeByPet(pet, mob, CreatureBlow(pet.Level, min, max, mob, pet.Strength));
+        StrikeByPet(pet, mob, CreatureBlow(pet.Level, min, max, mob, pet.Strength, pet.FocusAttack));
         if (attack.Name != "bashes" || !mob.IsAlive || mob.IsDuelist || !Roll(Math.Clamp(45 + (pet.Level - mob.Level) * 5, 2, 90))) return;
         var stun = new ActiveEffect { Id = "pet:bash", Name = "Stunned", Source = pet.Name, IsDebuff = true, IsStun = true, DurationSeconds = PetStunSeconds, RemainingSeconds = PetStunSeconds, IconGlyph = "!", Caster = this };
         if (mob.Profile.Has(MobSpecial.StunImmune) || !PlaceOn(mob, stun)) return;

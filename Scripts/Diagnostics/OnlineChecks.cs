@@ -181,7 +181,7 @@ internal static class OnlineChecks
 
             // The first player's character is made on the server.
             app.Menu!.ShowCreation();
-            app.Menu.SetDraft(Make("Firsty", "gfaydark", OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") switch { "melody" => ClassId.Bard, "recovery" => ClassId.Cleric, _ => ClassId.Warrior }).Draft);
+            app.Menu.SetDraft(Make("Firsty", "gfaydark", OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") switch { "melody" => ClassId.Bard, "recovery" => ClassId.Cleric, "focus" => ClassId.Magician, _ => ClassId.Warrior }).Draft);
             await Until(() => app.SelectReady, "the set of the new character");
             Check(app.Menu.ConfirmDraftForTest(), "a new character is accepted");
             await Until(() => app.World?.Gameplay != null && !app.Entering, "the game");
@@ -277,6 +277,11 @@ internal static class OnlineChecks
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "pets")
             {
                 await Pets(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until, Wait, Picture);
+                return failures == 0;
+            }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "focus")
+            {
+                await Focus(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until, Wait);
                 return failures == 0;
             }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "swing")
@@ -1761,6 +1766,84 @@ internal static class OnlineChecks
             camera.QueueFree();
             app.World.CameraRig.Camera.Current = true;
         }
+    }
+
+    /// <summary>What focus items do for others: the stronger pet that they see, and longer spells in both directions.</summary>
+    private static async Task Focus(CampCheckApp app, OnlineClient friend, Action<Vector3> walk, Action<bool, string> Check, Func<Func<bool>, string, double, Task> Until, Func<double, Task> Wait)
+    {
+        var game = app.World!.Gameplay!;
+        PetLook? seen = null;
+        friend.PetSeen += (_, _, look) => seen = look;
+        var aid = new List<(AidKind Kind, string Ability, int Longer)>();
+        friend.Partied += (kind, r) =>
+        {
+            if (kind != Msg.Aid) return;
+            r.BaseStream.Position = 5;
+            var (what, spell) = ((AidKind)r.ReadByte(), r.ReadString());
+            if (what is not (AidKind.Spell or AidKind.PetSpell)) return;
+            r.ReadSingle(); r.ReadBoolean(); r.ReadInt32();
+            aid.Add((what, spell, r.ReadInt32()));
+        };
+        var me = game.Character;
+        var here = app.World.Player!.GlobalPosition;
+        var beside = here + (Room(app, here, 10)?.Way ?? Vector3.Right) * 3;
+        for (int i = 0; i < 10; i++) { walk(beside); await Wait(.1); }
+        me.SetLevel(50);
+        me.SetAllAbilities(true);
+        me.RestoreAll();
+        var call = AbilityDatabase.All.First(a => a.Spell?.Name == "Greater Conjuration: Earth");
+        async Task<PetLook> Summon()
+        {
+            game.Combat.DismissPet();
+            await Until(() => seen is null or { Name: "" }, "no pet at the friend's", 5);
+            for (int i = 0; i < 5 && game.Combat.Pet == null; i++) { game.Combat.TryUseAbility(call.Id); await Wait(game.Combat.CastTotal + 1); }
+            await Until(() => seen is { Name: not "" }, "the player's pet at the friend's", 5);
+            return seen!;
+        }
+        me.Unequip(EquipSlot.MainHand);
+        me.Unequip(EquipSlot.OffHand);
+        var plain = await Summon();
+        int health = game.Combat.Pet!.MaxHp;
+        var staff = ItemDatabase.Get(DroppedItems.FindId(11567)!)!;
+        Check(me.Equip(staff.Id), $"a magician wields {staff.Name}: {me.CannotEquip(staff, EquipSlot.MainHand)}");
+        var strong = await Summon();
+        Check(strong.Level == plain.Level + 1 && strong.Health == 100 && game.Combat.Pet!.MaxHp == health + health * 6 / 100, $"the friend sees a pet of level {strong.Level} instead of {plain.Level}, with {game.Combat.Pet!.MaxHp} health instead of {health}");
+        me.Unequip(EquipSlot.MainHand);
+        await Wait(1);
+        Check(seen!.Level == strong.Level && game.Combat.Pet!.Level == strong.Level, "it stays that strong without the staff");
+
+        // The player's longer spells reach the friend and the friend's pet with what the item adds.
+        var blessing = AbilityDatabase.Get("cleric_courage")!;
+        var longer = ItemDatabase.All.First(i => i.FocusSpell != 0 && i.Slots.Any() && me.CannotEquip(i, i.Slot) == null && ItemSpells.Get(i.FocusSpell) is { } f && f.Effects[0].Kind == 128 && CombatEngine.Allows(f, blessing, 50, 128));
+        int percent = ItemSpells.Get(longer.FocusSpell)!.Effects[0].Base;
+        Check(me.Equip(longer.Id), $"wears {longer.Name}, {percent}% longer");
+        friend.Tell(Msg.Pet, w => { w.Write((byte)0); new PetLook("Skeleton", "ske", 0, 12, 70, 5, false, 0).Write(w); });
+        await Until(() => game.OtherPets.Any(), "the friend's pet", 5);
+        foreach (var (kind, who) in new[] { (AidKind.Spell, game.OtherPlayers.Single()), (AidKind.PetSpell, game.OtherPets.Single()) })
+        {
+            game.SelectTarget(who);
+            for (int i = 0; i < 5 && !aid.Any(a => a.Kind == kind); i++) { game.Combat.TryUseAbility(blessing.Id); await Wait(blessing.CastTimeSeconds + 2); }
+            Check(aid.Any(a => a == (kind, blessing.Id, percent)), $"{blessing.Name} on {who.Name} goes out with {percent}% more: {string.Join(", ", aid)} | {string.Join(" | ", game.Chat.Texts.TakeLast(2))}");
+        }
+        game.SelectTarget(null);
+        foreach (EquipSlot slot in longer.Slots) me.Unequip(slot);
+
+        // And the friend's arrive that way.
+        float usual = blessing.Spell!.Duration(50);
+        void Aid(AidKind kind, AbilityDef spell, int healing, int more) => friend.Tell(Msg.Aid, w => { w.Write(app.Online!.Id); w.Write((byte)kind); w.Write(spell.Id); w.Write(1f); w.Write(false); w.Write(healing); w.Write(more); w.Write(0); });
+        me.ClearEffects();
+        var pet = game.Combat.Pet!;
+        Aid(AidKind.PetSpell, blessing, 0, 50);
+        Aid(AidKind.Spell, blessing, 0, 50);
+        await Until(() => pet.Effects.Any(e => e.Name == blessing.Name) && me.ActiveEffects.Any(e => e.Name == blessing.Name), "the friend's spells", 5);
+        float own = me.ActiveEffects.First(e => e.Name == blessing.Name).DurationSeconds, its = pet.Effects.Find(e => e.Name == blessing.Name)!.DurationSeconds;
+        Check(own > 0 && Math.Abs(own - its) < 1f && Math.Abs(own / 1.5f % 6f) < .1f, $"a friend's focus makes the spell last {own:0} s on the player and {its:0} s on their pet, up to {usual * 1.5f:0}");
+        var heal = AbilityDatabase.All.First(a => a.IsSpell && a.Spell?.Name == "Healing" && a.Id.StartsWith("cleric"));
+        var healed = new List<int>();
+        foreach (int more in new[] { 0, 30 }) { pet.Hp = 500; Aid(AidKind.PetSpell, heal, more, 0); await Until(() => pet.Hp > 540, "the friend's healing", 5); healed.Add(pet.Hp - 500); }
+        Check(healed[1] >= healed[0] * 1.2f, $"and heals the pet by {healed[1]} instead of {healed[0]}");
+        me.SetAllAbilities(false);
+        game.Combat.DismissPet();
     }
 
     /// <summary>The pet of one player, as the other sees it.</summary>

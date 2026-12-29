@@ -539,7 +539,7 @@ public sealed partial class CombatEngine
 
         if (ability.Spell != null)
         {
-            if (ability.IsSpell) _spellHate = Math.Max(0f, 1f + _player.Alternate.Value(AaEffect.SpellHate) / 100f);
+            if (ability.IsSpell) _spellHate = Math.Max(0f, 1f + (_player.Alternate.Value(AaEffect.SpellHate) + Focus(MoreHate, ability)) / 100f);
             CastClassSpell(ability, target, songPower, pulse);
             _spellHate = 1f;
             SpendPreparation(ability);
@@ -606,8 +606,7 @@ public sealed partial class CombatEngine
             if (ability.DamageMax > 0f)
             {
                 int direct = (int)MathF.Round(RollRange(ability.DamageMin, ability.DamageMax) * songPower);
-                direct += direct * Focus(MoreDamage, ability) / 100;
-                direct = Fury(direct, null, ability);
+                direct = Fury(direct, null, ability, direct * Focus(MoreDamage, ability) / 100);
                 if (ability.TargetType == AbilityTarget.SingleEnemy)
                 {
                     if (target != null && target.IsAlive)

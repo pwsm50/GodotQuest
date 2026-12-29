@@ -117,8 +117,9 @@ public sealed partial class CombatEngine
             {
                 if (friend.Aid is { } far)
                 {
-                    far.Land(this, ability, power, pulse, Focus(MoreHealing, ability), Focus(LongerSpell, ability), again: _player.Alternate.Value(AaEffect.DeathPact));
-                    if (ClassSpells.Direct(spell, _player.Level).Healing is var healing and > 0) HealedFar(friend, by.Scaled(healing));
+                    int better = Focus(MoreHealing, ability);
+                    far.Land(this, ability, power, pulse, better, Focus(LongerSpell, ability), again: _player.Alternate.Value(AaEffect.DeathPact));
+                    if (ClassSpells.Direct(spell, _player.Level).Healing is var healing and > 0) HealedFar(friend, by.Scaled(healing + healing * better / 100));
                     if (!pulse) Message?.Invoke($"{spell.Name} lands on {friend._player.Name}.");
                 }
                 else friend.LandOnPlayer(spell, by);
@@ -266,6 +267,7 @@ public sealed partial class CombatEngine
             TemplateId = templateId, Level = pet.Level, Hp = pet.Hp, MaxHp = pet.Hp, DamageMin = pet.DamageMin, DamageMax = pet.DamageMax,
             AttackDelaySeconds = pet.Delay / 10f, Name = PetNames(type, name), ModelCode = model, IsUndead = pet.Race is 60 or 85, Left = type == Decoy ? DecoySeconds : 0f,
         };
+        Strengthen(_pet, type);
         Message?.Invoke($"{_pet.Name} answers your call.");
     }
 
@@ -294,14 +296,14 @@ public sealed partial class CombatEngine
         // Its owner sees through its eyes.
         if (spell.Has(BindSight)) { LandOnPlayer(spell, by); return; }
         foreach (MobSpellEffect fx in spell.Effects.Where(e => e.Kind == ChangeSize)) PetResized?.Invoke(pet, fx.Base);
-        int healing = ClassSpells.Direct(spell, _player.Level).Healing;
+        int healing = ClassSpells.Direct(spell, by.Caster.CasterLevel(by.Ability)).Healing;
         if (healing > 0)
         {
-            healing = Math.Min(pet.MaxHp - pet.Hp, healing + healing * Focus(MoreHealing, by.Ability) / 100);
+            healing = Math.Min(pet.MaxHp - pet.Hp, healing + healing * by.Caster.Focus(MoreHealing, by.Ability) / 100);
             pet.Hp += healing;
             if (healing > 0) Message?.Invoke(HealingLine(by.Ability.Name, healing, pet.Name));
         }
-        if (LastingPart(by, pet.Level, onPlayer: true) is { } lasting && !PlaceOnPet(pet, lasting)) Message?.Invoke(NoHold);
+        if (by.Caster.LastingPart(by, pet.Level, onPlayer: true) is { } lasting && !PlaceOnPet(pet, lasting)) Message?.Invoke(NoHold);
     }
 
     private const string NoHold = "Your spell did not take hold.";

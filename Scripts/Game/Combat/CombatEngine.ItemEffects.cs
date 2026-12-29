@@ -390,9 +390,10 @@ public sealed partial class CombatEngine
             else if (fx.Kind == Hate) hate += value;
             else if (fx.HasLevelLimit && mob.Level > fx.LevelLimit) Message?.Invoke($"{mob.Name} is too powerful for {spell.Name}.");
         }
-        if (by != null) damage = by.Scaled(damage + damage * Focus(MoreDamage, by.Ability) / 100);
+        int focused = 0;
+        if (by != null) (damage, focused) = (by.Scaled(damage), by.Scaled(damage) * Focus(MoreDamage, by.Ability) / 100);
         else if (SoulBlows.Contains(spell.Id)) damage += damage * _player.Alternate.Value(AaEffect.WeaponSpellDamage) / 100;
-        damage = Fury(damage, spell, by?.Ability);
+        damage = Fury(damage, spell, by?.Ability, focused);
         ActiveEffect? lasting = by != null ? LastingPart(by, mob.Level, onPlayer: mob.IsDuelist) : SpellEffects.Build(spell, level, mob.Level, onPlayer: mob.IsDuelist, _rng);
         if (lasting != null && TrimForImmunity(mob, lasting))
         {

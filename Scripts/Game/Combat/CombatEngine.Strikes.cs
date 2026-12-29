@@ -113,7 +113,9 @@ public sealed partial class CombatEngine
         if (!lands) return;
         int damage = trained ? PlayerBlow(mob, skillId, strength, least: least) : 1;
         damage += damage * harder / 100;
+        if (name == "Bash") _spellHate = 1f + BashHate() / 100f;
         DamageMob(mob, damage, name, melee: true);
+        _spellHate = 1f;
         if (!mob.IsAlive) return;
         if (name == "Dragon Punch" && !again) ForceBack(mob);
         if (!mob.IsAlive) return;

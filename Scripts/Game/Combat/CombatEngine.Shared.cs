@@ -99,7 +99,7 @@ public sealed partial class CombatEngine
         Dictionary<CombatEngine, float> hate = pet ? mob.PetThreat : mob.Threat;
         hate[this] = hate.GetValueOrDefault(this) + shown;
         // The server knows of the damage, but not how much the creature minds it.
-        if (!pet && (_player.HatePct != 0 || _spellHate < 1f)) Far?.Anger(mob, Minded(shown) - shown);
+        if (!pet && (_player.HatePct != 0 || _spellHate != 1f)) Far?.Anger(mob, Minded(shown) - shown);
         Show(mob, kind, -shown, source);
         DamageDealt?.Invoke(mob, shown);
         _world?.OtherHit?.Invoke(this, mob, shown, pet ? $"pet {source}".TrimEnd() : source);

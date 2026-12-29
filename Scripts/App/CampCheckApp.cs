@@ -578,6 +578,11 @@ public abstract partial class CampCheckApp : Node3D
                 catch (Exception e) { GD.Print("SKILLS failed "+e); Leave(1); }
                 return;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_FOCUS_ONLY") is { Length: > 0 } focusPart)
+            {
+                Leave(FocusChecks.Rules(focusPart) ? 0 : 1);
+                return;
+            }
             string itemEffects = OS.GetEnvironment("CAMP_CHECK_ITEMFX_ONLY");
             if (itemEffects != "")
             {

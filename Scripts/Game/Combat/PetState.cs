@@ -106,7 +106,10 @@ public sealed class PetState
     internal float HastePct => On.Select(e => e.HastePct).DefaultIfEmpty().Max() + CarriedGear.Haste(Items);
     internal float SwingSpeed => (1f + HastePct / 100f) * (1f - SlowPercent / 100f);
     internal int Strength => On.Sum(e => e.StatModifiers.GetValueOrDefault(StatId.Strength));
-    internal int Armor => 10 + Level * 3 + On.Sum(e => e.AcModifier) + CarriedGear.Sum(Items, "AC");
+    /// <summary>Armor and attack from the item that its owner wore when they called it.</summary>
+    public int FocusArmor { get; set; }
+    public int FocusAttack { get; set; }
+    internal int Armor => 10 + Level * 3 + FocusArmor + On.Sum(e => e.AcModifier) + CarriedGear.Sum(Items, "AC");
 
     internal int HighestBlow(bool off) => CarriedGear.HighestBlow(InHand(off), Level, DamageMax);
 

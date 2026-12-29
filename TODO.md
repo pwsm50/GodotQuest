@@ -31,7 +31,7 @@ Reported by earlier work. Paul has not ranked these.
 - **Later zone leftovers.** A few creatures have no body or place. See [later zones](docs/reference/later-zones.md#known-gaps).
 - **An evil eye has no body.** One of the kinds in the Gorge of King Xorbb (type 16000) is drawn with the invisible man, so only its name shows. See [shadowmen](docs/reference/shadowmen.md#creatures-without-a-body).
 - **A few gear looks are missing.** 14 hand-written items have no match in EverQuest. See [equipment looks](docs/reference/equipment-looks.md#not-matched).
-- **Item catalog leftovers.** Focus effects for range and resistance, and bane damage against some later races, do nothing. See [item catalog](docs/reference/item-catalog.md#known-gaps).
+- **Item catalog leftovers.** See [item catalog](docs/reference/item-catalog.md#known-gaps).
 - **Door leftovers.** Creatures ride the lifts of Kelethin and Mistmoore, but not yet those of Paineel, the Acrylia Caverns, Echo Caverns and the Plane of Knowledge, which have to be measured. The speed of doors and lifts is an estimate. See [doors](docs/reference/doors.md#where-the-game-differs-or-guesses).
 - **Eleven zone line volumes lead nowhere.** No source names their destination. See [the research](docs/research/zone-lines/README.md#volumes-without-a-known-destination).
 - **Group travel spells take no test players.** Real players in the group come along. See [zone lines](docs/reference/zone-lines.md#travel-spells).
