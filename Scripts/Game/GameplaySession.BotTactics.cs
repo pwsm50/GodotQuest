@@ -566,7 +566,7 @@ public partial class GameplaySession
         AbilityDef? pick=
             // Weaken it, stop its spells and keep it from running.
             spells.Where(a=>!Area(a) && Weakens(a,foe) && !Weakened(foe,a)).OrderByDescending(a=>a.SlowPct>0f).ThenByDescending(a=>a.Level).FirstOrDefault() ??
-            (foe.Casting!=null ? spells.LastOrDefault(a=>!Area(a) && a.HasFlag("stun") && !foe.Profile.Has(MobSpecial.StunImmune)) : null) ??
+            (foe.Casting!=null ? spells.LastOrDefault(a=>!Area(a) && a.HasFlag("stun") && !foe.ShrugsOffStuns) : null) ??
             (left<.35f && !foe.Profile.Has(MobSpecial.SnareImmune) && !foe.Effects.Any(e=>e.IsSnare || e.IsRoot) ? spells.LastOrDefault(a=>!Area(a) && a.HasFlag("snare") && !a.HasFlag("root")) : null) ??
             (left>.3f ? spells.Where(a=>!Area(a) && a.HpPerTick<0 && !Controls(a)).OrderBy(a=>a.HpPerTick).Take(4).FirstOrDefault(a=>!Has(foe,a)) : null) ??
             spells.LastOrDefault(a=>Area(a) && a.DamageMax>0f && Pays(a));

@@ -31,6 +31,11 @@ public sealed partial class CombatMob
     }
 
     internal void EndRaidFight() => ResetRaid();
+
+    /// <summary>How long this fight has lasted. Ending it starts over.</summary>
+    [System.Text.Json.Serialization.JsonIgnore] internal float FightSeconds { get; set; }
+    /// <summary>Some bosses reel only at the very start.</summary>
+    internal bool ShrugsOffStuns => Profile.Has(MobSpecial.StunImmune) || Raid is { StunnableSeconds: > 0f and var early } && FightSeconds > early;
 }
 
 // Death touch, calls across the zone and being thrown about. docs/reference/raid-bosses.md has the rules.
@@ -53,6 +58,7 @@ public sealed partial class CombatEngine
     private void TickRaid(CombatMob mob, float dt)
     {
         if (mob.Raid is not { } rules) return;
+        if (!mob.IsRemote) PassFightTime(mob, dt);
         bool present = _player.IsAlive && Faces(mob);
         bool fighting = mob.Aggroed && present && !mob.IsCharmed;
 
@@ -80,6 +86,21 @@ public sealed partial class CombatEngine
         RaidShout?.Invoke(mob, rules.IdleShout);
         foreach (CombatMob other in AllMobs.Where(m => m.IsAlive && m != mob && Hears(rules, m) && DistanceToPlayer(m) <= HearMeters).DistinctBy(m => m.Name))
             Message?.Invoke($"{other.Name} says, '{rules.IdleAnswer}'");
+    }
+
+    /// <summary>
+    /// Time in a boss's fight. Whoever owns the creature also lets it forget: everybody counts the same again, so the next
+    /// real blow or taunt decides whom it goes for. The fight goes on, and whoever has it keeps it until then.
+    /// </summary>
+    internal void PassFightTime(CombatMob mob, float dt)
+    {
+        if (!mob.Aggroed || mob.Raid is not { } rules) return;
+        float before = mob.FightSeconds;
+        mob.FightSeconds += dt;
+        if (mob.IsRemote || rules.ForgetsSeconds <= 0f || (int)(before / rules.ForgetsSeconds) == (int)(mob.FightSeconds / rules.ForgetsSeconds)) return;
+        foreach (CombatEngine who in mob.Threat.Keys.ToList()) mob.Threat[who] = LeastThreat;
+        foreach (CombatEngine who in mob.PetThreat.Keys.ToList()) mob.PetThreat[who] = LeastThreat;
+        Near(mob, $"{mob.Name} rears up and forgets its quarrels.");
     }
 
     private void CallZone(CombatMob mob, RaidRules rules)

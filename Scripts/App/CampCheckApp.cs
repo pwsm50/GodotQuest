@@ -1195,6 +1195,16 @@ public abstract partial class CampCheckApp : Node3D
                 catch (Exception e) { GD.Print("DRAGONS failed "+e); Leave(1); }
                 return;
             }
+            if (feel == "terrorantula")
+            {
+                CharacterSave.TestFolder ??= Path.Combine(Path.GetTempPath(), "camp-check-terrorantula", Guid.NewGuid().ToString("N"));
+                await StartWorldAsync(opts,false,CreateDefaultDraft(ClassId.Warrior),opts.Zone ?? "sro",null,"Terrorantula");
+                if (_session?.Gameplay is null) { Leave(1); return; }
+                await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
+                try { Leave(await TerrorantulaChecks.Run(this,_session) ? 0 : 1); }
+                catch (Exception e) { GD.Print("TERRORANTULA failed "+e); Leave(1); }
+                return;
+            }
             if (feel == "copies")
             {
                 CharacterSave.TestFolder ??= Path.Combine(Path.GetTempPath(), "camp-check-copies", Guid.NewGuid().ToString("N"));

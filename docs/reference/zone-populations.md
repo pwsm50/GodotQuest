@@ -44,6 +44,7 @@ Code: `ContentRuntime.Heights.cs`, for the game and the server alike.
 - **Chases.** Everyone else climbs out after the player and swims home afterwards.
 - **Routes through rock.** Many round trips close with a straight line through solid rock. A creature on such a route turns back at its end. Where a route picks its next point at random, it picks one with ground on the way. Someone whose own place has no way to the route begins on it. Gaps of under 4 m are crossed.
 - **Steep roofs** count as ground for whoever stands on them, as in the Plane of Hate.
+- **Changed on purpose.** `types` and `groups` in `population-rules.json` replace values of a creature or a spawn group. So far only [Terrorantula](terrorantula.md), who stands alone at his old place.
 - **Places outside the map.** One that never walks and has no ground within 60 m does not come up. The check lists these as "left out". A place with an obvious correction gets a `move` rule in `population-rules.json`, with `estimate` when no source confirms it: so far only A Guardian of the Arx in Sanctus Seru (352280), whose listed height is under the city. Left out: a bandit in East Karana (329564), one of the places of the Lower Guk basilisk (11449460), and those in [later zones](later-zones.md#known-gaps). Our own quest animals wander near the closest researched creature when their made-up place has no ground.
 - **Saves.** A creature that an older save left in the air comes down when the zone loads.
 

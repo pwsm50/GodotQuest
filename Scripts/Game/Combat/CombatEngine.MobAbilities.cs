@@ -848,7 +848,7 @@ public sealed partial class CombatEngine
     {
         MobProfile p = mob.Profile;
         bool blocked = false;
-        if (effect.IsStun && p.Has(MobSpecial.StunImmune)) { effect.IsStun = false; blocked = true; }
+        if (effect.IsStun && mob.ShrugsOffStuns) { effect.IsStun = false; blocked = true; }
         if (effect.IsMez && p.Has(MobSpecial.MezImmune)) { effect.IsMez = false; blocked = true; }
         if (effect.IsCharm && p.Has(MobSpecial.CharmImmune)) { effect.IsCharm = false; blocked = true; }
         if (effect.IsFear && p.Has(MobSpecial.FearImmune)) { effect.IsFear = false; blocked = true; }

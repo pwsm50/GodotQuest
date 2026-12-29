@@ -1,0 +1,45 @@
+# Terrorantula
+
+The named spider of South Ro is a raid boss made after the one in EverQuest II. Type 35144, at his old place.
+
+## The fight
+
+The only source found is [his page on the EverQuest II wiki](https://eq2.fandom.com/wiki/Terrorantula).
+
+| From EverQuest II | Here |
+| --- | --- |
+| Level 64, for four groups | Level 50 (Paul's choice), [tuned](raid-tuning.md) for 24 players |
+| Forgets everybody every 60 seconds | The same. All hate falls to the least, and the fight goes on |
+| Poison damage and stun, about every 45 seconds | "Paralyzing Venom" on whoever holds him: 900 damage and 4 seconds of stun, times the tuning |
+| Venomous cloud around him | "Venomous Cloud", 25 m, every 24 seconds or so, poison over time that can be cured |
+| Warriors cannot taunt him, a Bruiser tanks him | Warriors cannot. Everybody else who can taunt may. The nearest to a Bruiser is a Monk |
+| Can be stunned right at the pull | In the first 10 seconds of a fight |
+| Resists spells on the mind | Immune to mesmerizing, charm, fear, pacifying and snares |
+
+Filled in, because the page is silent: the numbers of his spells, 25 m, 24 and 10 seconds, his size, that he summons whoever runs away, and that he comes back after 3 days. His four terrorantulings on death are from EverQuest. The ordinary creatures that shared his place no longer come up there, and he walks only a little around it.
+
+His blows reach 8 m farther than those of a creature of ordinary size, and so do blows against him, so that one can fight under his legs.
+
+## The legs
+
+`SpiderLegs.cs` changes the skeleton after the animation. It works on the model `spi` at any size.
+
+- A foot on the ground stays where it is. Eight legs step in two sets of four, and one set always stands. A foot looks for real ground and steps shorter at a pit.
+- The body's height and lean come from the feet, softened. The abdomen lags behind. The knees are bent by the FABRIK method within the length of the leg.
+- A strike lifts a front leg, casting lifts both. In death the feet stay near and the body sinks. A corpse takes over the stance.
+- Small spiders have quicker legs than big ones. In a jump, in water and in the air the legs hang.
+- Used by Terrorantula, his corpse and every player who looks like a spider: the ordinary illusion effect with race 38. Other spiders keep their own animation. `ContentWorldRenderer.Legs.cs` and `PlayerController.BuildAvatar` add them.
+
+The legs are only a picture, so each game steps for itself, and feet differ a little between two players' games. The server owns his place, health, hate, forgetting and the stun window. The game of the player who holds him casts his spells, as with every creature.
+
+## Files
+
+`RaidMobs.cs` (rules and spells), `CombatEngine.Raid.cs` (forgetting, stuns), `RaidTuning.json` (strength), `tools/population-rules.json` (place, size, respawn).
+
+## Checks
+
+- `CAMP_CHECK_FEEL_ONLY=terrorantula` with `--zone sro`, best with `--fixed-fps 30`: size, fight, legs, corpse, a player as a spider. With a display, `CAMP_CHECK_CLIP=walk`, `turn`, `fight`, `death` or `illusion` writes the pictures of a film to `BenchmarkResults/visual/`.
+- `CAMP_CHECK_ONLINE_ONLY=terrorantula` with `--zone sro`: the same with two players on a server.
+- `CAMP_CHECK_BOTS_ONLY=sizes:run::5:35144` with `--zone gfaydark`: five raids of 24. All won, in 248 to 260 seconds, with one death in all.
+
+Not tried: a raid of real players, and the raid on the real dunes.

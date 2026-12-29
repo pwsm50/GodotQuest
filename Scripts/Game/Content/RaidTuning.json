@@ -1,5 +1,6 @@
 {
 "32040":{"name":"Lord Nagafen","zone":"soldungb","players":24,"minutes":4.0,"eq":{"hp":32000,"min":83,"max":225},"ours":{"hp":20000,"min":38,"max":103},"spells":0.458},
+"35144":{"name":"Terrorantula","zone":"sro","players":24,"minutes":5.0,"eq":{"hp":32000,"min":60,"max":220},"ours":{"hp":134000,"min":67,"max":246},"spells":1.12},
 "39138":{"name":"Master Yael","zone":"hole","players":24,"minutes":4.0,"eq":{"hp":32000,"min":53,"max":161},"ours":{"hp":56279,"min":53,"max":161},"spells":1.0},
 "64001":{"name":"Phinigel Autropos","zone":"kedge","players":12,"minutes":3.0,"eq":{"hp":9550,"min":57,"max":152},"ours":{"hp":32462,"min":81,"max":218},"spells":1.436},
 "71012":{"name":"The Spiroc Lord","zone":"airplane","players":24,"minutes":4.0,"after":["71057","71059","71021","71075","71013"],"eq":{"hp":32000,"min":92,"max":320},"ours":{"hp":19000,"min":46,"max":160},"spells":0.5},

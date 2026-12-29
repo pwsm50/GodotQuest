@@ -73,7 +73,8 @@ public partial class GameplaySession
         if (mob.IsTuned && RaidTuning.Find(def.NpcTypeId) is { } boss)
         {
             mob.SpellPower = boss.Spells;
-            mob.Profile = RaidTuning.Steady(mob.Profile);
+            // One who reels at the start of a fight has a rule of his own for that.
+            if (mob.Raid is not { StunnableSeconds: > 0f }) mob.Profile = RaidTuning.Steady(mob.Profile);
         }
         else mob.SpellPower = 1f;
         if (ArenaFight.Flies(def.Id)) mob.Profile = ArenaFight.Bare(mob.Profile);
