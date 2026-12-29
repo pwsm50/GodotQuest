@@ -680,7 +680,7 @@ public partial class GameplaySession
         internal void BringUnseen()
         {
             // In a lair only those come who take part in the fight. Others would fill it with their creatures.
-            var gate = _game._world.Gate is { Whole: false, Everybody: false } lair ? lair : null;
+            var gate = _game._world.Gate is { Whole: false } lair ? lair : null;
             foreach (var def in Scripted!.Triggers) if (gate == null || gate.Keep.Contains(def.Creature!.Id)) Bring(def);
         }
 

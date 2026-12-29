@@ -1,5 +1,11 @@
 # EverQuest changelog
 
+## Unreleased — Whole planes in private
+
+- The Planes of Disease, Innovation, Valor, Torment and Tactics, the Crypt of Decay, the Bastion of Thunder and the Tower of Solusek Ro are whole private zones now, like Fear and Hate. The way in asks for the open zone or a private one, and all raid bosses of the plane are in the same one. The crystals inside are gone.
+- Lockouts from a former lair count for its plane.
+- Game and server have to be updated together.
+
 ## Unreleased — Not for sale
 
 - Each item on a merchant's Sell tab has a "Not for sale" button. It keeps every item of that kind from all merchants and from auto-sell until it is clicked again. The character remembers it. See [merchants](docs/reference/merchants.md#prices).

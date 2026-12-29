@@ -29,8 +29,6 @@ internal sealed record RaidGate(string Key, string Zone, string Name, SpellDesti
     internal bool Whole { get; init; }
     /// <summary>The copy needs no crystal, because whoever falls off is outside.</summary>
     internal bool FallsOut { get; init; }
-    /// <summary>Everybody lives in the copy of a place with an entrance of its own, because the fight needs them.</summary>
-    internal bool Everybody { get; init; }
     /// <summary>Others who take part in the fight. All the rest of the zone stays away.</summary>
     internal int[] Keep { get; init; } = [];
     /// <summary>Bosses who come only during the fight, in their order.</summary>
@@ -42,7 +40,7 @@ internal sealed record RaidGate(string Key, string Zone, string Name, SpellDesti
     /// <summary>The bosses who are there from the start.</summary>
     internal IEnumerable<int> First => Bosses.Where(b => !Later.Any(s => s.Boss == b));
     /// <summary>How many players a private copy holds: as many as its biggest boss is tuned for.</summary>
-    internal int Most => Holds > 0 ? Holds : _most > 0 ? _most : _most = Bosses.Select(b => RaidTuning.Find(b)?.Players ?? 0).DefaultIfEmpty().Max() is > 0 and var most ? most : PartyRoster.MostRaiders;
+    internal int Most => Holds > 0 ? Holds : Whole ? PartyRoster.MostRaiders : _most > 0 ? _most : _most = Bosses.Select(b => RaidTuning.Find(b)?.Players ?? 0).DefaultIfEmpty().Max() is > 0 and var most ? most : PartyRoster.MostRaiders;
     private int _most;
     /// <summary>How many it holds when its bosses' own numbers don't say, or 0.</summary>
     internal int Holds { get; init; }
@@ -129,23 +127,7 @@ internal static class RaidGates
         Lair("burrower", "thedeep", "The Burrower's Cave", new(1477, -130, -60.5f), new(1466, -134.5f, -60.5f)) with { Bosses = [164011], Keep = [164098, 164116], Later = [new(0, 164011, 1790, 20, -77, 250)] },
         Lair("zelnithak", "umbral", "Zelnithak's Lair", new(1178, 513, 25), new(1189, 508.5f, 25)) with { Bosses = [176089] },
         // The Planes of Power.
-        Lair("grummus", "podisease", "Grummus' Lair", new(1853, 9, 370.5f), new(1853, 21, 370.5f)) with { Bosses = [205091] },
-        Lair("behemoth", "poinnovation", "The Weapon Chamber", new(1013, 0, 0), new(1001, 0, 0)) with { Bosses = [206046], Keep = [206197] },
-        Lair("aerindar", "povalor", "Aerin`Dar's Lair", new(287, 1794, 164), new(278.5f, 1785.5f, 164), new(352, 2172, 33)) with { Bosses = [208074], Keep = [208175, 208176], Item = 25596 },
         Lair("hammer", "pojustice", "The Seventh Hammer", new(473, 699, 5), new(464.5f, 690.5f, 5), new(76, 1310, 10)) with { Bosses = [201074], Keep = [201423, 201427], Item = 31599 },
-        Lair("bertoxxulous", "codecay", "The Crypt of Bertoxxulous", new(-235, 0, -279), new(-223, 0, -279)) with { Bosses = [200226], Brings = new(200226, 0, 280, -243, 0, 58) },
-        Lair("saryrn", "potorment", "Saryrn's Tower", new(-39, -86, 448), new(-30.5f, -94.5f, 448), new(-62, -134, 580)) with { Bosses = [207001], Keep = [207052] },
-        Lair("sorrows", "potorment", "The Keeper of Sorrows", new(-179, 688, -776), new(-168, 683.5f, -776), new(-175, 479, -760)) with { Bosses = [207015] },
-        Lair("agnarr", "bothunder", "Agnarr's Tower", new(195, 249, -644), new(207, 249, -644), new(-765, -1735, 1270)) with { Bosses = [209054, 209053, 209026], Keep = [209122, 209102, 209034], WakeUnits = 200, Item = 9433 },
-        Lair("solusek", "solrotower", "Solusek Ro's Chamber", new(108, -786, 240), new(98, -782, 240)) with { Bosses = [212025], Keep = [212041] },
-        Lair("jiva", "solrotower", "Jiva's Chamber", new(-2215, -18, -1104), new(-2215, -30, -1104)) with { Bosses = [212014] },
-        Lair("arlyxir", "solrotower", "Arlyxir's Chamber", new(1717, 1212, 624), new(1730, 1206, 624)) with { Bosses = [212023] },
-        Lair("rizlona", "solrotower", "Rizlona's Chamber", new(-1087, 2031, -912), new(-1087, 2019, -912)) with { Bosses = [212026] },
-        Lair("xuzl", "solrotower", "Xuzl's Chamber", new(1900, -866, 288), new(1895.5f, -855, 288)) with { Bosses = [212055] },
-        Lair("dresolik", "solrotower", "The Protector of Dresolik", new(1050, 1626, -168), new(1039, 1621.5f, -168)) with { Bosses = [212408], Keep = [212046], Later = [new(212046, 212408, 606, 1584, -152, 64)] },
-        Lair("tallon", "potactics", "Tallon Zek's Hall", new(-362, -1574, 136), new(-353.5f, -1565.5f, 136)) with { Bosses = [214026], WakeUnits = 150 },
-        Lair("vallon", "potactics", "Vallon Zek's Hall", new(-474, 1854, 192), new(-486, 1854, 192)) with { Bosses = [214317], Keep = [214316], Later = [new(214316, 214317, -625, 1980, 204.5f, 64)] },
-        Lair("rallos", "potactics", "Rallos Zek's Throne Room", new(299, 403, 154), new(307.5f, 394.5f, 154)) with { Bosses = [214312], Later = [new(0, 214312, 500, 20, 194, 130)], Everybody = true },
         // Raid zones, asked for on the way in. They have no entrance of their own, only a place in front, where the way out leads or the way in begins.
         WholeZone("fear", "fearplane", "Plane of Fear", new("feerrott", 2605, -2288, 1, 462)),
         // No way leads out of Hate. East Freeport is where those who fall from the Plane of Sky land.
@@ -156,6 +138,16 @@ internal static class RaidGates
         WholeZone("temple", "templeveeshan", "Temple of Veeshan", new("westwastes", 695, 1283, -192, 256)),
         WholeZone("sleeper", "sleeper", "Sleeper's Tomb", new("eastwastes", 133, -7279, 161, 204)),
         WholeZone("vexthal", "vexthal", "Vex Thal", new("umbral", -741, -1451, 12, 253)),
+        // In these planes groups hunt too, so many come only for the open one. Only their raid bosses count, not their other named ones.
+        WholeZone("grummus", "podisease", "Plane of Disease", new("potranquility", -1451, 1790, -770, 256)) with { Bosses = [205091] },
+        WholeZone("behemoth", "poinnovation", "Plane of Innovation", new("potranquility", 245, -1549, -919, 124)) with { Bosses = [206046] },
+        WholeZone("aerindar", "povalor", "Plane of Valor", new("potranquility", -50, -181, -616, 153)) with { Bosses = [208074] },
+        WholeZone("bertoxxulous", "codecay", "Crypt of Decay", new("potranquility", -1140, 1925, -877, 185)) with { Bosses = [200226], Brings = new(200226, 0, 280, -243, 0, 58) },
+        WholeZone("torment", "potorment", "Plane of Torment", new("potranquility", -1647, 686, -911, 504)) with { Bosses = [207015, 207001] },
+        WholeZone("agnarr", "bothunder", "Bastion of Thunder", new("potranquility", 1740, -720, -931, 348)) with { Bosses = [209054, 209053, 209026] },
+        // No way leads out of the tower but the one into the Plane of Fire.
+        WholeZone("solusek", "solrotower", "Tower of Solusek Ro", new("potranquility", -4, -191, -628, 149)) with { Bosses = [212023, 212014, 212026, 212055, 212408, 212025], Later = [new(212046, 212408, 606, 1584, -152, 64)] },
+        WholeZone("tactics", "potactics", "Drunder, the Fortress of Zek", new("potranquility", -4, -191, -628, 149)) with { Bosses = [214026, 214317, 214312], Later = [new(214316, 214317, -625, 1980, 204.5f, 64), new(0, 214312, 500, 20, 194, 130)] },
         WholeZone("terris", "nightmareb", "Lair of Terris Thule", new("ponightmare", -1904, 198, 126, 379)),
         WholeZone("marr", "hohonorb", "Temple of Marr", new("hohonora", 104, 2, 4, 128)),
         WholeZone("fire", "pofire", "Plane of Fire", new("potranquility", -2100, 255, -928, 128)),
@@ -185,7 +177,15 @@ internal static class RaidGates
     internal static RaidGate? ByZone(string zone) => WholeZones.GetValueOrDefault(zone);
     /// <summary>The raid that this boss belongs to.</summary>
     internal static RaidGate? With(int boss) => All.FirstOrDefault(g => g.Bosses.Contains(boss));
-    internal static RaidGate? Of(string key) => All.FirstOrDefault(g => g.Key == key);
+    internal static RaidGate? Of(string key) => Moved.GetValueOrDefault(key, key) is var now ? All.FirstOrDefault(g => g.Key == now) : null;
+    /// <summary>For the checks: the planes that had lairs before.</summary>
+    internal static readonly string[] Planes = ["grummus", "behemoth", "aerindar", "bertoxxulous", "torment", "agnarr", "solusek", "tactics"];
+    /// <summary>Lairs that are part of a whole zone now. Copies from before still go by their names.</summary>
+    private static readonly Dictionary<string, string> Moved = new()
+    {
+        ["saryrn"] = "torment", ["sorrows"] = "torment", ["tallon"] = "tactics", ["vallon"] = "tactics", ["rallos"] = "tactics",
+        ["jiva"] = "solusek", ["arlyxir"] = "solusek", ["rizlona"] = "solusek", ["xuzl"] = "solusek", ["dresolik"] = "solusek",
+    };
     internal static IEnumerable<RaidGate> In(string zone) => All.Where(g => !g.Whole && g.Out.Zone == zone);
 }
 
