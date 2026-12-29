@@ -3,10 +3,16 @@
 ## Unreleased — What walls hide is not drawn
 
 - Ground, buildings, trees and creatures behind walls, floors or hills are left out, inside buildings of outdoor zones as in dungeons. They are there in the same frame in which they come into view, and their shadows stay. F12 in debug mode shows what is left out. See [leaving out what is behind walls](docs/reference/wall-culling.md).
+## Unreleased — Softer waterfalls
+
+- Waterfalls are soft strands of water that one can see through, instead of a wall of hard flecks, with foam and drifting spray where they land. This goes for Chardok, Crushbone, Guk, Erudin, the Hole and all others with plain falling water. See [waterfalls](docs/reference/water.md#waterfalls).
+- The water at the foot of Chardok's waterfalls no longer flickers. It moves, mirrors and can be looked into, like other water.
+
 ## Unreleased — Blizzards, thunderstorms and dust storms
 
 - About once an hour each open zone gets a great storm of 5 to 9 minutes: blizzards where it snows, thunderstorms with great bolts of lightning elsewhere, dust storms in the deserts. They hide most of the land, but not what is near. Everyone on a server has the same storm and sees the same bolts.
 - Graphics settings turn storms and lightning flashes down. In debug mode `/weather storm` starts one. A server's host can ask `weather` when the next one comes. See [great storms](docs/reference/storms.md).
+
 ## Unreleased — Keys on the hotbar
 
 - The main hotbar shows the key of each slot in its top right corner, and follows changes under Escape, Controls.
@@ -15,6 +21,7 @@
 ## Unreleased — Chardok's banners no longer flicker
 
 - The lower part of the banners in Chardok flickered between light and dark, because their front and back were drawn in the same spot. Now each side shows only from its own side, in every zone that has such banners, fences or pools. No zone has to be prepared again. See [sheets back to back](docs/reference/texture-looks.md#sheets-back-to-back).
+
 ## Unreleased — No targets through walls
 
 - Tab and the keys for the nearest player and villager no longer find anybody behind walls, ground or closed doors. In debug mode they still do. See [controls](docs/reference/controls.md#targets).
@@ -27,6 +34,7 @@
 ## Unreleased — The meteorite in the Burning Woods smolders
 
 - The meteorite in its crater is dark crust over glowing cracks now, on burnt ground. It lights the crater, smokes and throws embers, and the air over it shimmers. It is only a look and hurts nobody. See [the meteorite](docs/reference/meteorite.md).
+
 ## Unreleased — Creatures behind you cost less
 
 - The animation of creatures out of view stops, unless their shadow could be seen. They come back into view in the pose they would have had. Blows, sounds and Terrorantula's legs are as before.

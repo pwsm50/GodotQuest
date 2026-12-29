@@ -185,9 +185,9 @@ internal static class OnlineChecks
             await Picture("2b-servers", .5);
             app.LoginPage!.FindChildren("*", "Button", true, false).OfType<Button>().First(b => b.Text == "Back").EmitSignal(BaseButton.SignalName.Pressed);
 
-            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "meteorite")
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") is "meteorite" or "falls")
             {
-                Tell("expansions kunark"); // the Burning Woods are closed on a new server
+                Tell("expansions kunark"); // the Burning Woods and Chardok are closed on a new server
                 await Until(() => friend.Expansion == Expansions.Kunark, "word of the opened expansion", 10);
             }
 
@@ -393,6 +393,13 @@ internal static class OnlineChecks
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "portal")
             {
                 Check(await FearPortalChecks.RunIn(game, app.World, Check), "every race runs into the portal to the Plane of Fear on a server");
+                return failures == 0;
+            }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "falls")
+            {
+                Check(await TwoSidesChecks.Run(game, app.World, (name, wait) => Picture(name, (float)wait)), "banners show each side from its own side on a server");
+                Check(await WaterfallChecks.Run(game, app.World, (name, wait) => Picture(name, (float)wait)), "waterfalls fall on a server");
+                Check(game.OtherPlayers.Any(), "with another player in the zone");
                 return failures == 0;
             }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "meteorite")
