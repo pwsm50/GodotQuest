@@ -408,6 +408,12 @@ internal static class OnlineChecks
                 Check(true, "after a lost connection the tombstone is back");
                 return failures == 0;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "animations")
+            {
+                await Until(() => game.HasCreatures, "the server's creatures", 30);
+                await AnimationDistanceChecks.World(game, app.World!, Check, name => Picture(name, .4));
+                return failures == 0;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "maptarget")
             {
                 await Until(() => game.HasCreatures, "the server's creatures", 30);

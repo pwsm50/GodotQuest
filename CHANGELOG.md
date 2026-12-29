@@ -7,6 +7,12 @@
 - Turning back frees the memory again. Only one zone at a time is loaded ahead.
 - Whole raid zones still use the loading screen, because the game first asks which copy you want.
 
+## Unreleased — Choose how far away creatures are animated
+
+- Settings, Graphics has a new slider, Animation Distance, from 40 to 500 m. Creatures and other players further away than that glide without moving their legs. Your target and blows always show.
+- The presets set it too: Low 120 m, Medium and High 140 m, Best 200 m. Until now it was always 120 m.
+- A horse or drogmor stops its legs together with its rider.
+
 ## Unreleased — Every way out has its name on the map
 
 - The portal to the Plane of Fear is named on the map of the Feerrott. So are other zone lines that are thin or stand above the floor.
