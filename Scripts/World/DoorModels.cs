@@ -48,7 +48,7 @@ internal sealed class DoorModels
                 for (int i = 0; i + 2 < part.Triangles.Length; i += 3) RainbowVolumes.Place(rainbows, Of(i), Of(i + 1), Of(i + 2), picture);
                 if (!RainbowVolumes.KeepPainted) continue;
             }
-            var arrays = new Godot.Collections.Array();
+            using var arrays = new Godot.Collections.Array();
             arrays.Resize((int)Mesh.ArrayType.Max);
             arrays[(int)Mesh.ArrayType.Vertex] = positions;
             arrays[(int)Mesh.ArrayType.Normal] = part.Normals.Select(n => Turn(n)).Select(n => n.LengthSquared() > 1e-6f ? n.Normalized() : Vector3.Up).ToArray();

@@ -185,7 +185,9 @@ internal static class CopyChecks
                     {
                         app.World.Player!.TeleportTo(At(helper) + new Vector3(12, 1, 0));
                         await Until(() => Game().MobOf(helper) != null, helper.Name, 10);
-                        Game().Combat.DebugKill(Game().MobOf(helper)!);
+                        // Vallon's shadow gives way at half its health and does not die.
+                        if (gate.Key == "vallon") Game().MobOf(helper)!.Hp = Game().MobOf(helper)!.MaxHp * 45 / 100;
+                        else Game().Combat.DebugKill(Game().MobOf(helper)!);
                         await Until(() => !helper.IsAlive, "its end", 10);
                     }
                     if (stage.After == 0) Game().BringStage(stage);
@@ -195,9 +197,15 @@ internal static class CopyChecks
                         Game().ComeToGate(gate, null);
                         await Arrive(gate.Out.Zone);
                         Check(await Enter() == place, "back between two bosses");
+                        Game().Character.DebugUnkillable = true;
                     }
                     await Until(() => Game().IsAliveHere(boss), "the next boss " + boss, 260);
                     Check(true, Game().Content.Npcs.First(n => n.IsAlive && n.Def.NpcTypeId == boss).Name + " comes");
+                    if (gate.Key == "shei")
+                    {
+                        await Wait(3);
+                        Check(!Game().FightsHere(boss) && Game().Character.IsAlive, "and leaves whoever comes back in alone at first");
+                    }
                 }
                 var npc = Bosses(Game(), gate).First(n => n.IsAlive && n.Def.NpcTypeId == boss);
                 app.World.Player!.TeleportTo(At(npc) + new Vector3(12, 1, 0));
@@ -366,8 +374,12 @@ internal static class CopyChecks
             await Arrive(w => w.Place == gate.Out.Zone, "the zone in front");
             return;
         }
+        // Lockouts of the zones before this one.
+        foreach (int old in Game().RaidWaits.Keys.Except(gate.Bosses).ToList()) Game().RaidWaits.Remove(old);
         int others = Bosses(Game(), gate).Count(n => n.IsAlive);
         var small = Game().Content.Npcs.First(n => n is { IsAlive: true, Def: { IsRaidBoss: false, Kind: NpcKind.Mob, Point.Event: null } } && !gate.Bosses.Contains(n.Def.NpcTypeId));
+        // The Spiroc Guardian of the Plane of Sky comes back as long as his lord stands idle.
+        bool Gone(SpawnedNpc npc) => !npc.IsAlive && (npc.RespawnTimer < 0f || npc.Def.NpcTypeId == 71013);
         foreach (var npc in new[] { small, boss })
         {
             app.World.Player!.TeleportTo(At(npc) + new Vector3(6, 1, 0));
@@ -375,7 +387,7 @@ internal static class CopyChecks
             Game().Combat.DebugKill(Game().MobOf(npc)!);
             await until(() => !npc.IsAlive, "its end", 10);
         }
-        check(Game().RaidWaits.Keys.SequenceEqual([boss.Def.NpcTypeId]) && small.RespawnTimer < 0f && boss.RespawnTimer < 0f, $"the player waits for {boss.Name} only, and nothing comes back, neither it nor {small.Name}");
+        check(Game().RaidWaits.Keys.SequenceEqual([boss.Def.NpcTypeId]) && Gone(small) && Gone(boss), $"the player waits for {boss.Name} only, and nothing comes back, neither it nor {small.Name}");
         await Window(Game(), gate, check, wait);
         check(Game().CrystalsForTest.ToList() is [var exit] && app.World.Landing(gate.In) is var (arrival, _) && exit.DistanceTo(arrival) is > 2f and < 9f, "a crystal stands where players arrive");
         var window = Game().Gate;
@@ -431,7 +443,7 @@ internal static class CopyChecks
     }
 
     /// <summary>The server closes an empty copy after CAMPCHECK_COPY_SECONDS here.</summary>
-    internal static async Task Online(CampCheckApp app, OnlineClient friend, string character, PlayerLook look, Action<string> tell, Func<string, bool> said, Action<bool, string> check, Func<Func<bool>, string, double, Task> until, Func<double, Task> wait)
+    internal static async Task Online(CampCheckApp app, OnlineClient friend, string character, PlayerLook look, List<PlayerMove> moves, Action<string> tell, Func<string, bool> said, Action<bool, string> check, Func<Func<bool>, string, double, Task> until, Func<double, Task> wait)
     {
         var gate = Prepared(app.World!).First();
         GameplaySession Game() => app.World!.Gameplay!;
@@ -493,6 +505,11 @@ internal static class CopyChecks
             app.World.Player!.SetDebugMovement(true, true);
             check((await Ask()).Place == shared && await friend.EnterAsync(character, shared, look, Game().MoveNow()) == null, "the friend is led into the same one: " + shared);
             await until(() => Game().OtherPlayers.Any(), "the two to see each other", 10);
+            if (gate.Zone == "fearplane" && app.World.Regions is { } fire && LavaChecks.Spots(app.World, fire.Burns).Count > 0)
+            {
+                await OnlineFireChecks.InFire(app, friend, moves, check, until, wait);
+                app.World.Player.SetDebugMovement(true, true);
+            }
             int expected = 0;
             if (egg)
             {

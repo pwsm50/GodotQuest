@@ -9,7 +9,7 @@ Select an NPC or mob and type `/moblog standing below the lift instead of on the
 - `/logs` shows the actual report and character log paths. In a default Windows installation, look under `%APPDATA%\Godot\app_userdata\Camp Check\logs`. The folder keeps the game's earlier name so that saves and settings stay where they are.
 - `/moblogclear` moves the complete current report file to a unique UTC-stamped file under `logs/archive`. The next report creates a fresh active file. No time-based rotation or deletion. To archive manually, move the active report to a new, unused name in that archive folder. Never truncate it.
 - `/clear` only clears the selected window's view. Filters, closing a window and clearing the view never affect files.
-- Every roster character has one append-only text log in `logs/characters/<save-id>.log`, including timestamps, character name, zone and channel. Each message is logged once regardless of routing. Test sessions use isolated folders. The recent on-screen buffer and input history are session-local.
+- Every roster character has one append-only text log in `logs/characters/<save-id>.log`, including timestamps, character name, zone and channel. Each message is logged once regardless of routing. Test sessions use isolated folders. The lines on screen, the input history, a half-typed line and how far each window is scrolled last until the player logs out to character select or quits. Every zone builds new chat windows, and `UI/ChatUI.Talk.cs` hands all of it to them in `BindChat`, also after a death, in private raid copies and after a lost connection. Test: `CAMP_CHECK_SELECT_ONLY=chat` and `CAMP_CHECK_ONLINE_ONLY=chat`.
 
 ## Windows and commands
 
@@ -20,6 +20,8 @@ Right-click a line to hide all lines like it, to hide its kind in this window, o
 Each window shows Everything, Normal or Quiet, set under Filters. This only concerns Combat and System. Changes of a standing have a kind of their own, Faction, in green, and always show. Normal is where every window starts, and leaves out routine lines such as sitting down. Quiet also leaves out single blows, heals and what did not work. The patterns are in `UI/ChatLines.cs`. **A new line that comes all the time belongs in one of them.**
 
 Show labels under Filters takes away the "[Combat]" in front of each line, for that window. The color still tells the kinds apart.
+
+The Chat tab of the settings has the color of each kind of line and of item links. Default brings one back, Reset All Colors brings back all. They are saved with the character's chat windows, so `/ui` and the default for new characters take them along. Only chosen colors are written, by the name of the kind. The code is in `UI/ChatUI.Colors.cs`. **A new kind in `ChatKind` needs a color there**, and is then in the settings by itself.
 
 Damage, heals and misses name what did it, how much and to whom: "Chords of Dissonance - 13 damage to orc centurion", "orc oracle's Light Healing - 31 healing to orc centurion", "Kick missed orc centurion." An ordinary swing has the name of its weapon skill. Creatures and pets go by their own names, and what another player does starts with theirs: "Kessa's Lifetap", "Kessa's pet Gabarab". `CombatEngine.Blows.cs` writes these lines, so new kinds of damage go through `Show` with a source. On a server the name of the source travels with the blow (`Wire.WriteSource`).
 

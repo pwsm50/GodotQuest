@@ -39,6 +39,7 @@ public partial class EscapeMenuUI : CanvasLayer
     private VBoxContainer _graphicsTab = null!;
     private VBoxContainer _audioTab = null!;
     private VBoxContainer _gameplayTab = null!;
+    private VBoxContainer _chatTab = null!;
     private VBoxContainer _controlsTab = null!;
     private string _activeTab = "graphics";
 
@@ -64,7 +65,6 @@ public partial class EscapeMenuUI : CanvasLayer
     private CheckButton _melodyOnce = null!;
     internal CheckButton MelodyOnceForTest => _melodyOnce;
     internal CheckButton AskForTest(Question kind) => _asks[kind];
-    private HSlider _animationSpeedSlider = null!;
     private HSlider _turnRadiusSlider = null!;
     private Label _optionsStatus = null!;
     private Label _diagnosticsStatus = null!;
@@ -176,12 +176,13 @@ public partial class EscapeMenuUI : CanvasLayer
     public void SelectTab(string tabId)
     {
         string id = (tabId ?? "").Trim().ToLowerInvariant();
-        if (id != "graphics" && id != "audio" && id != "gameplay" && id != "controls") id = "graphics";
+        if (id != "graphics" && id != "audio" && id != "gameplay" && id != "chat" && id != "controls") id = "graphics";
         _activeTab = id;
         StopListening();
         _graphicsTab.Visible = id == "graphics";
         _audioTab.Visible = id == "audio";
         _gameplayTab.Visible = id == "gameplay";
+        _chatTab.Visible = id == "chat";
         _controlsTab.Visible = id == "controls";
         foreach (KeyValuePair<string, Button> pair in _tabButtons)
             StyleTab(pair.Value, string.Equals(pair.Key, id, StringComparison.OrdinalIgnoreCase));
@@ -433,6 +434,7 @@ public partial class EscapeMenuUI : CanvasLayer
         tabs.AddChild(MakeTabButton("Graphics", "graphics"));
         tabs.AddChild(MakeTabButton("Audio", "audio"));
         tabs.AddChild(MakeTabButton("Gameplay", "gameplay"));
+        tabs.AddChild(MakeTabButton("Chat", "chat"));
         tabs.AddChild(MakeTabButton("Controls", "controls"));
         tabs.AddChild(UiKit.Spacer());
         box.AddChild(tabs);
@@ -453,13 +455,16 @@ public partial class EscapeMenuUI : CanvasLayer
         _graphicsTab = BuildGraphicsTab();
         _audioTab = BuildAudioTab();
         _gameplayTab = BuildGameplayTab();
+        _chatTab = BuildChatTab();
         _controlsTab = BuildControlsTab();
         host.AddChild(_graphicsTab);
         host.AddChild(_audioTab);
         host.AddChild(_gameplayTab);
+        host.AddChild(_chatTab);
         host.AddChild(_controlsTab);
         _audioTab.Visible = false;
         _gameplayTab.Visible = false;
+        _chatTab.Visible = false;
         _controlsTab.Visible = false;
 
         _optionsStatus = UiKit.Label("", 17, UiKit.Muted, false);
@@ -583,18 +588,6 @@ public partial class EscapeMenuUI : CanvasLayer
             CommitSettings();
         };
         tab.AddChild(_combatLabels);
-        _animationSpeedSlider = AddSliderRow(tab, "Animation Speed", "Walk and run animation speed. Clips also scale with the real movement speed.",
-            25, 300, 5, v => $"{v / 100.0:0.00}x",
-            v => { _settings.AnimationSpeedScale = (float)Math.Round(v / 100.0, 2); CommitSettings(); }, out _);
-        var row = new HBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
-        row.AddThemeConstantOverride("separation", 12);
-        var note = UiKit.Label("Adjust the pace of walk and run animations without changing movement speed.", 17, UiKit.Muted, false);
-        note.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-        note.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        row.AddChild(note);
-        Button copy = MakeButton("Copy Value", CopyAnimationSpeedValue, 19, minHeight: 44, paddingH: 18);
-        row.AddChild(copy);
-        tab.AddChild(row);
         tab.AddChild(SectionTitle("QUESTIONS"));
         foreach (var (kind, option) in ConfirmPrompt.All)
         {
@@ -710,14 +703,6 @@ public partial class EscapeMenuUI : CanvasLayer
         return box;
     }
 
-    private void CopyAnimationSpeedValue()
-    {
-        string value = $"AnimationSpeedScale={_settings.AnimationSpeedScale:0.00}";
-        try { DisplayServer.ClipboardSet(value); } catch { }
-        if (_optionsStatus != null) _optionsStatus.Text = $"Copied '{value}' to clipboard. Paste it in chat.";
-        GD.Print("EverQuest: " + value);
-    }
-
     private void OnDiagnosticsPressed()
     {
         CopyDiagnostics();
@@ -764,7 +749,6 @@ public partial class EscapeMenuUI : CanvasLayer
     {
         return "EVERQUEST DIAGNOSTICS REPORT\n" +
                $"Generated (UTC): {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss}\n" +
-               $"AnimationSpeedScale={_settings.AnimationSpeedScale:0.00}\n" +
                $"FPS (engine): {Engine.GetFramesPerSecond():0.0}\n";
     }
 
@@ -935,6 +919,7 @@ public partial class EscapeMenuUI : CanvasLayer
     private void SyncControlsFromSettings()
     {
         if (_fullscreenToggle == null) return;
+        ShowChatColors();
         _syncing = true;
         _fullscreenToggle.ButtonPressed = _settings.Fullscreen;
         _vsyncToggle.ButtonPressed = _settings.VSync;
@@ -952,7 +937,6 @@ public partial class EscapeMenuUI : CanvasLayer
         _combatLabels.ButtonPressed = _settings.CombatTextLabels;
         _melodyOnce.ButtonPressed = _settings.MelodyHeardOnce;
         _turnRadiusSlider.Value = _settings.TurnRadius;
-        _animationSpeedSlider.Value = _settings.AnimationSpeedScale * 100.0;
         _masterVolumeSlider.Value = _settings.MasterVolumePercent;
         _musicVolumeSlider.Value = _settings.MusicVolumePercent;
         _combatVolumeSlider.Value = _settings.CombatVolumePercent;

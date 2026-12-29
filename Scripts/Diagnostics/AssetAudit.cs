@@ -10,7 +10,7 @@ using CampCheck.Shared;
 namespace CampCheck.Diagnostics;
 
 /// <summary>
-/// Runtime audit of the local EverQuest asset folder (%APPDATA%\CampCheck\eq-assets). It reads only from
+/// Runtime audit of the local EverQuest asset folder (EqPlace). It reads only from
 /// disk, never copies EQ files into the repository, and writes a plain-text report to
 /// &lt;cacheRoot&gt;/asset-audit.txt with counts and every glTF/texture/buffer URI that could not be resolved.
 /// </summary>

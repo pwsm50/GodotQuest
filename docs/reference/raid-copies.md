@@ -22,7 +22,7 @@ At the entrance of a raid the player chooses between the open world and a privat
 | Phinigel Autropos | A crystal in the water of the passage beside his chamber | His own 30 m |
 | Nagafen and Vox together | The prismatic egg, for those who have beaten both. In the private Arena a click calls them, and leads out once they are beaten. The egg of the open world does not rest then. Players who have not beaten both are hunted in there, see [Nagafen and Vox in the air](dragon-flight.md) | - |
 
-All later bosses have a crystal, because their rooms could not be looked at yet. Later testing may move them or turn doors into entrances.
+All later bosses have a crystal. Each stands on ground that players can walk to, with room around it, and out of sight of the creatures there as far as the place allows. Later testing may still move them or turn doors into entrances.
 
 | Zone | Bosses | Remarks |
 |---|---|---|
@@ -73,12 +73,12 @@ Whole zones, by the way in: Plane of Fear, Plane of Hate, Plane of Sky, Veeshan'
 
 `CAMP_CHECK_FEEL_ONLY=copies` with `--self-test --zone soldungb` in a private world, `CAMP_CHECK_ONLINE_ONLY=copies` with `--zone gfaydark` for two players on a server. Both need the real zones with their regions files, and run through every raid whose zone is prepared (the second only the first of them). `CAMP_CHECK_COPIES=nagafen,vox` names the ones to look at. Under the check a server closes empty copies after 12 seconds (`CAMPCHECK_COPY_SECONDS`).
 
-Whole zones and the Arena also pass with stand-ins for the zones. Bosses that need the real water or come from a script are not killed there: Plane of Water, Ragrax and Plane of Time.
+Whole zones and the Arena pass on their real ground, played alone. Bosses that need the real water or come from a script are not killed there: Plane of Water, Ragrax and Plane of Time.
 
-The later lairs pass with stand-ins that have a floor wherever a creature stands. With two players on a server only the Avatar of War was run, all three stages of it. So the fights, the stages and the waits are checked, but not whether the crystals stand in good places, whether a wall or a door is in the way, or how it looks.
+The later lairs pass on the real ground of their zones, without its doors and other objects. With two players on a server only the Avatar of War was run, all three stages of it. The places of the crystals were measured in the zones' files: floor, walls, ceiling, water, a way on foot to creatures nearby, and who can see them. Nobody has looked at them on screen.
 
 The crystal and the window were looked at with software rendering, posed in Permafrost.
 
 Cost on the server, measured with nobody inside: 23 MB for a copy of Vox's lair with its real ground, 30 MB and 0.3% of one core for a Plane of Fear with 160 creatures on stand-in ground. The server itself takes about 540 MB. Raids that fight inside were not measured.
 
-Not tried: a raid of real players, the entrances with a real graphics card, and these with their real zones: all whole zones, the Arena, everything with a crystal but Phinigel.
+Not tried: a raid of real players, the entrances with a real graphics card, and the bosses of the Planes of Water and Time and of Ragrax.

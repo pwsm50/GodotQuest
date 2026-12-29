@@ -51,8 +51,18 @@ Scripts can move a character to another faction group, or to none, until it come
 ## In chat
 
 - `/con` starts with the target's reaction.
+- A death comes first, then the standings it changed, then the loot. The lines have the chat kind Faction, in green.
 - `/faction` lists earned standings and `/faction guards of qeynos` looks one up.
 - `/faction Guards of Qeynos +500` changes one in debug mode. The name must be complete.
+
+## The window
+
+**R**, the Factions button on the character sheet or `/factions` opens it (`UI/FactionWindow.cs`).
+
+- The last changes come first, with their points and age. Those of the latest kill are highlighted. A standing that could not move any further says "at its limit".
+- The top names the faction of the target, or of the last one, and what killing it changes. Names that only the data uses, such as "KOS_animal", count as no faction (`FactionTable.IsNamed`).
+- Hovering a row shows what the number is made of and who in this zone belongs to the faction.
+- The last change of each standing is saved with the character (`FactionChanges`). Changes from before 2026-12-29 have no points and no age.
 
 ## Known gaps
 
@@ -67,4 +77,4 @@ Scripts can move a character to another faction group, or to none, until it come
 
 ## Checking
 
-`CAMP_CHECK_FACTION_ONLY=1` with `--self-test` checks the rules, including that no starting character is hated by its own city. A zone code instead of `1` checks merchants, guards, grudges and kills in that zone.
+`CAMP_CHECK_FACTION_ONLY=1` with `--self-test` checks the rules, including that no starting character is hated by its own city. A zone code instead of `1` checks merchants, guards, grudges and kills in that zone. `feerrott` checks the lines after a kill, and `window` the window (`CAMP_CHECK_ONLINE_ONLY=factions` on a server).

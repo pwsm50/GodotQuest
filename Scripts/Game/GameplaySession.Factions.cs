@@ -32,6 +32,14 @@ public partial class GameplaySession
         Factions.IsFighting = npc => _combatMobs.TryGetValue(npc.Id, out var mob) && mob.IsAlive && mob.Aggroed;
     }
 
+    internal FactionWindow Standings { get; private set; } = null!;
+
+    private void MakeStandings()
+    {
+        AddChild(Standings = new FactionWindow(Factions, () => Target, () => Content.Npcs));
+        Sheet.OpenFactions += Standings.Toggle;
+    }
+
     private void SettleFactions()
     {
         foreach (var npc in _called) if (npc.IsAlive) Provoke(npc);

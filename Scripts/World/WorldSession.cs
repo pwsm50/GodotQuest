@@ -254,7 +254,8 @@ public sealed partial class WorldSession
         var fire = new FireVolumes();
         var smoke = new SmokeVolumes();
         var rainbows = new RainbowVolumes();
-        var zoneMaterials = MakeMaterials(meta, meta.Materials, textures, fire, smoke, rainbows, zoneCode);
+        var portal = new FearPortal();
+        var zoneMaterials = MakeMaterials(meta, meta.Materials, textures, fire, smoke, rainbows, portal, zoneCode);
         var farMaterials = MakeFarMaterials(meta, textures);
 
         loading?.SetStatus("Building zone meshes and far-mob LOD...", 0.66, $"{meta.Cells.Count} cells, {meta.Mob.Materials.Count} mob material(s)");
@@ -265,7 +266,7 @@ public sealed partial class WorldSession
         ZoneWalls walls = null!;
         Task<List<ZoneBlock>> meshTask = EngineWork.Run(() =>
         {
-            var cells = ZoneCacheReader.BuildBlocks(cellBytes, meta, zoneMaterials, out undersides, out walls, s => fire.Take(s) || smoke.Take(s) || rainbows.Take(s));
+            var cells = ZoneCacheReader.BuildBlocks(cellBytes, meta, zoneMaterials, out undersides, out walls, s => fire.Take(s) || smoke.Take(s) || rainbows.Take(s) || portal.Take(s));
             fire.ReadEmitters(assetsRoot, zoneCode, meta.UnitScale);
             fire.Solve();
             smoke.Solve();
@@ -315,6 +316,7 @@ public sealed partial class WorldSession
         session.Zone = new ZoneRenderer { Name = "Zone" };
         session.WorldRoot.AddChild(session.Zone);
         session.Zone.Build(blocks, undersides, walls);
+        portal.Hang(session.Zone);
 
         session.Fire = fire;
         session.WorldRoot.AddChild(fire.Build(walls));
@@ -340,7 +342,7 @@ public sealed partial class WorldSession
     }
 
     /// <summary>The materials by their id. Fire, smoke and rainbows learn which ones are theirs.</summary>
-    private static Material[] MakeMaterials(ZoneCacheMeta meta, List<MaterialMeta> used, Dictionary<string, Texture2D> textures, FireVolumes fire, SmokeVolumes smoke, RainbowVolumes rainbows, string zoneCode)
+    private static Material[] MakeMaterials(ZoneCacheMeta meta, List<MaterialMeta> used, Dictionary<string, Texture2D> textures, FireVolumes fire, SmokeVolumes smoke, RainbowVolumes rainbows, FearPortal portal, string zoneCode)
     {
         int maxMaterialId = -1;
         foreach (MaterialMeta m in meta.Materials) maxMaterialId = Math.Max(maxMaterialId, m.Id);
@@ -351,6 +353,7 @@ public sealed partial class WorldSession
             tex = fire.Register(m, tex, zoneCode);
             smoke.Register(m, zoneCode);
             rainbows.Register(m, tex, zoneCode);
+            portal.Register(m, tex, zoneCode);
             zoneMaterials[m.Id] = WaterSurface.TryCreate(m, tex, zoneCode) ?? LavaSurface.TryCreate(m) ?? SludgeSurface.TryCreate(m, zoneCode) ?? GlassPanes.TryCreate(m, tex, zoneCode) ?? IceBlocks.TryCreate(m, tex) ?? GlassFire.TryCreate(m, zoneCode) ?? MovingFrames.TryCreate(m) ?? (Material)TextureFactory.CreateMaterial(m, tex);
         }
         return zoneMaterials;

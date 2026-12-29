@@ -7,7 +7,7 @@
 // A row with a fourth value of 1 had no idle clip and was measured in its rest pose.
 // See docs/reference/model-sizes.md for the rule and its sources.
 const fs = require('node:fs'), path = require('node:path');
-const ROOT = process.argv[2] ?? path.join(process.env.APPDATA, 'CampCheck', 'eq-assets');
+const ROOT = process.argv[2] ?? require('./eq-assets.cjs');
 const OUT = path.join(__dirname, '../Scripts/Game/Content/ModelSizes.json');
 const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'manifest.json'), 'utf8'));
 const IDLE = ['p01', 'o01', 'p08', 'o02', 'p02', 'p06', 'l09'];

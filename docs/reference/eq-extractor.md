@@ -1,6 +1,6 @@
 # The EverQuest extractor
 
-`tools/EqExtractor` reads EverQuest's archives and writes zones, creature models, held items and armor textures to `%APPDATA%\CampCheck\eq-assets`, where the game and `tools/CampCheck.Converter` find them. The installation is only read. Nothing it writes belongs in this repository.
+`tools/EqExtractor` reads EverQuest's archives and writes zones, creature models, held items and armor textures to `eq-files\eq-assets` in the project (see [where the files are](packaging.md#where-the-files-are)), where the game and `tools/CampCheck.Converter` find them. The installation is only read. Nothing it writes belongs in this repository.
 
 It joins the two extractors of the Minecraft project: the one for player races and items (`tools/eq-extractor` there) and EqBulk for zones and creatures, which was only on Paul's computer. LanternExtractor (MIT) does the reading. It is in the `Lantern` folder, with a few changes listed in `VENDORED.txt`.
 

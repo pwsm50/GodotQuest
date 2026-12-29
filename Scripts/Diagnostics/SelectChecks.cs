@@ -89,6 +89,11 @@ internal static partial class SelectChecks
                 await Ladders();
                 return failures == 0;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_SELECT_ONLY") == "portal")
+            {
+                await BleedingPortal();
+                return failures == 0;
+            }
             // Quits in the middle of everything that loads for a new character.
             if (OS.GetEnvironment("CAMP_CHECK_SELECT_ONLY") == "quit")
             {
@@ -163,6 +168,13 @@ internal static partial class SelectChecks
             Check(app.Stage!.Draft!.Name == "Thessaly" && app.Stage.Player!.GlobalPosition.DistanceTo(spot) < .1f, "quick changes end on the last choice, in the same spot");
             Check(Files() == before, "choosing characters writes no file");
 
+            if (OS.GetEnvironment("CAMP_CHECK_SELECT_ONLY") == "chat")
+            {
+                Press("EnterWorld");
+                await Until(() => app.World?.Gameplay != null && !app.Entering, "the game");
+                await TalkChecks.Run(app, Check, (done, what) => Until(done, what), Wait, () => Press("EnterWorld"));
+                return failures == 0;
+            }
             for (int round = 0; round < 2; round++)
             {
                 spot = app.Stage!.Player!.GlobalPosition;
@@ -279,6 +291,23 @@ internal static partial class SelectChecks
             await Wait(4);
             Key(false);
             Check(player.GlobalPosition.Y > ladder.Top.Y - .5f, $"the W key climbs out of the water, from {at.Y:F1} m to {player.GlobalPosition.Y:F1} m, debug mode {player.DebugMovement}");
+        }
+
+        // Someone who logged out before the portal to the Plane of Fear sees it bleed at character select, and once in the game.
+        async Task BleedingPortal()
+        {
+            var save = Make("Dread", RaceId.Human, ClassId.Cleric, GenderId.Female, 50, "feerrott");
+            save.Location = [709f, 1.2f, 793.6f, 0f];
+            save.Write(CharacterSave.DirectoryPath);
+            _ = select();
+            await Until(() => app.SelectReady && app.Stage?.Draft?.Name == "Dread", "character select");
+            Check(World.NearMobTemplate.FindAll<World.PortalNode>(app.Stage!.WorldRoot).Count == 1, "the portal bleeds at character select");
+            await Picture("portal-select");
+            Press("EnterWorld");
+            await Until(() => app.World?.Gameplay != null && !app.Entering, "the game");
+            await Wait(.5);
+            Check(World.NearMobTemplate.FindAll<World.PortalNode>(app.World!.WorldRoot).Count == 1, "there is one portal in the game");
+            await Picture("portal-playing", .3);
         }
 
         async Task Speed()

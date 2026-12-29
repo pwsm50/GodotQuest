@@ -131,6 +131,27 @@ internal static class SkyChecks
                     await wait(.2);
                     await capture($"canopy-{zone}-{hour:0.#}-{name}{(dark ? "" : "-without")}");
                 }
+                if (name != "up" || sheet == null) continue;
+                // Hot air bends a copy of the screen that the sheet is not in. The dark air must not have a hole there.
+                var hot = new MeshInstance3D { Mesh = FireVolumes.UnitBox(FireVolumes.HotAir()), Scale = new Vector3(4, 14, 4) };
+                game.AddChild(hot);
+                hot.GlobalPosition = camera.GlobalPosition - camera.Basis.Z * 9 + Vector3.Down * 7;
+                double Middle()
+                {
+                    using var shot = game.GetViewport().GetTexture().GetImage();
+                    double sum = 0;
+                    int n = 0;
+                    for (int y = shot.GetHeight() * 4 / 10; y < shot.GetHeight() * 6 / 10; y += 2)
+                        for (int x = shot.GetWidth() * 46 / 100; x < shot.GetWidth() * 54 / 100; x += 2, n++) sum += shot.GetPixel(x, y).Luminance * 255;
+                    return sum / n;
+                }
+                await wait(.4);
+                double bent = Middle();
+                await capture($"canopy-{zone}-{hour:0.#}-{name}-hot");
+                hot.QueueFree();
+                await wait(.4);
+                double plain = Middle();
+                Check(Math.Abs(bent - plain) < 2.5, $"{zone} at {hour:0.#}: hot air leaves the dark air whole, brightness {bent:F1} and {plain:F1} without it");
             }
         }
         return _ok;
@@ -224,7 +245,7 @@ internal static class SkyChecks
             async Task<double> Gpu(bool sky, bool rain, bool wet)
             {
                 if (ground != null) ground.Position = Vector3.Up * (wet ? 0f : -1e6f);
-                if (clouds != null) clouds.Layers = sky ? 1u : 0u;
+                world.Sky.HeavensForTest = sky;
                 if (drops != null) drops.Layers = rain ? 1u : 0u;
                 var times = new List<double>();
                 for (int i = 0; i < 26; i++)

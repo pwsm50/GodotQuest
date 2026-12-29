@@ -11,6 +11,8 @@ internal sealed partial class ZoneSky
     private MeshInstance3D? _crownSheet;
     private ShaderMaterial? _crown;
     private Task<LowGround?>? _low;
+    private LowGround? _hills;
+    private static LowGround? _shared; // kept, because the shaders still hold its picture after its zone is gone
     /// <summary>Shown once the height of the ground is known, which is before the loading screen goes.</summary>
     internal bool CanopyForTest => _crownSheet is { Visible: true };
 
@@ -30,7 +32,7 @@ internal sealed partial class ZoneSky
         if (_crown == null)
         {
             _crown = new ShaderMaterial { Shader = GD.Load<Shader>("res://Shaders/canopy.gdshader"), RenderPriority = (int)Material.RenderPriorityMin };
-            _crown.SetShaderParameter("noise_tex", Noise);
+            _crown.SetShaderParameter("crown_noise", Noise);
             _crown.SetShaderParameter("begins", crowns.From);
             _crown.SetShaderParameter("closed", crowns.Closed);
             AddChild(_crownSheet = Everywhere(new MeshInstance3D { Name = "Canopy", Mesh = new QuadMesh { Size = Vector2.One, Material = _crown } }));
@@ -39,12 +41,15 @@ internal sealed partial class ZoneSky
         _crown.SetShaderParameter("ground_from", ground.From);
         _crown.SetShaderParameter("ground_size", ground.Size);
         _crown.SetShaderParameter("ground_low", ground.Lowest);
+        _hills = ground;
         Darken(Look);
     }
 
     /// <summary>The color goes by the hour, the weather and the eyes, like the zone's own fog.</summary>
     private void Darken(SkyLook look)
     {
+        // Hot air shows a copy of the screen without the sheet, and lays it over that by itself. Under water there is none.
+        if (!_aside && (_hills == null || _murk != null)) RenderingServer.GlobalShaderParameterSet("crown_layer", Vector4.Zero);
         if (_crown == null) return;
         _crownSheet!.Visible = _murk == null;
         var air = look.Fog.SrgbToLinear() * _env.FogLightEnergy;
@@ -54,6 +59,17 @@ internal sealed partial class ZoneSky
         var dark = air.Lerp(new Color(gray, gray, gray), .5f) * Mathf.Max(1f, day / Mathf.Max(gray, .001f));
         _crown.SetShaderParameter("dark_color", new Vector3(dark.R, dark.G, dark.B));
         _crown.SetShaderParameter("haze", look.FogDensity);
+        if (_aside || _murk != null || _hills is not { } hills || Mood.Canopy is not { } crowns) return;
+        if (_shared != hills)
+        {
+            RenderingServer.GlobalShaderParameterSet("crown_ground", hills.Texture);
+            RenderingServer.GlobalShaderParameterSet("crown_swell", Noise);
+            RenderingServer.GlobalShaderParameterSet("crown_field", new Vector4(hills.From.X, hills.From.Y, hills.Size.X, hills.Size.Y));
+            _shared = hills;
+        }
+        RenderingServer.GlobalShaderParameterSet("crown_haze", new Vector3(air.R, air.G, air.B));
+        RenderingServer.GlobalShaderParameterSet("crown_dark", new Vector3(dark.R, dark.G, dark.B));
+        RenderingServer.GlobalShaderParameterSet("crown_layer", new Vector4(hills.Lowest, crowns.From, crowns.Closed, look.FogDensity));
     }
 }
 
