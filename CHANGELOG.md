@@ -1,5 +1,10 @@
 # EverQuest changelog
 
+## Unreleased — Trees are solid everywhere
+
+- One could run through the trees of the Burning Woods and 20 other zones of Kunark, Velious and later. Their trunks now stop players and creatures, and hide targets. Leaves and bushes stay open. Totems, posts, crates and barrels that were open are solid as well.
+- No zone has to be prepared again. A server on a computer without EverQuest needs `server-files.cmd` once more. See [solid trees](docs/reference/solid-trees.md).
+
 ## Unreleased — Game masters
 
 - The host of a server can make characters Guides, Senior Guides or GMs: `gm <character> [guide, senior, gm or off]` in the server's window, or on the settings page. Others see the rank at the name and in `/who`.

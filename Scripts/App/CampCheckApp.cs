@@ -319,6 +319,11 @@ public abstract partial class CampCheckApp : Node3D
                 Leave(await PathChecks.RunAll(this, opts, opts.Cache, EqAssetsIndex.ResolveAssetsRoot(opts.Assets), walks) ? 0 : 1);
                 return;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_TRUNKS") is { Length: > 0 } woodlands)
+            {
+                Leave(await TrunkChecks.RunAll(this, opts, opts.Cache, EqAssetsIndex.ResolveAssetsRoot(opts.Assets), woodlands) ? 0 : 1);
+                return;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_LIFTS") is { Length: > 0 } lifts)
             {
                 Leave(await LiftChecks.RunAll(this, opts, opts.Cache, EqAssetsIndex.ResolveAssetsRoot(opts.Assets), lifts) ? 0 : 1);
@@ -1360,6 +1365,16 @@ public abstract partial class CampCheckApp : Node3D
                 await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
                 try { Leave(await GraphicsChecks.Run(graphicsGame,_session,DisplayServer.GetName()=="headless" ? null : CaptureAsync) ? 0 : 1); }
                 catch (Exception e) { GD.Print("GRAPHICS failed "+e); Leave(1); }
+                return;
+            }
+            if (feel == "trunks")
+            {
+                CharacterSave.TestFolder ??= Path.Combine(Path.GetTempPath(), "camp-check-trunks", Guid.NewGuid().ToString("N"));
+                await StartWorldAsync(opts,false,CreateDefaultDraft(race: RaceId.Human),opts.Zone ?? "burningwood",null,"Trunks");
+                if (_session?.Gameplay is not {} woods) { Leave(1); return; }
+                await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
+                try { Leave(await TrunkChecks.Walk(woods,_session,DisplayServer.GetName()=="headless" ? null : CaptureAsync) ? 0 : 1); }
+                catch (Exception e) { GD.Print("TRUNKS failed "+e); Leave(1); }
                 return;
             }
             if (feel == "sway")

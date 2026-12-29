@@ -74,7 +74,7 @@ public sealed partial class WorldSession
     {
         if (Places is not { } places) return null;
         Vector3 at = places.ToWorld(place.X, place.Y, place.Z);
-        return Map.Contains(at.X, at.Z) ? (Footing(at, place.AnyHeight), GameplaySession.YawOf(place.Heading)) : null;
+        return Map.Contains(at.X, at.Z) ? (OutOfTrunk(Footing(at, place.AnyHeight)), GameplaySession.YawOf(place.Heading)) : null;
     }
 
     /// <summary>
