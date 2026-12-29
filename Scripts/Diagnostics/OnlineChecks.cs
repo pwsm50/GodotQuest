@@ -694,6 +694,11 @@ internal static class OnlineChecks
                 await EffectGiverChecks.Online(app, friend, Tell, Check, Until);
                 return failures == 0;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "repop")
+            {
+                await RepopChecks.Online(app, friend, Tell, Check, Until);
+                return failures == 0;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "bosses")
             {
                 await OnlineBossChecks.Run(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until);

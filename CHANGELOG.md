@@ -1,5 +1,9 @@
 # EverQuest changelog
 
+## Unreleased — Repopulate a zone
+
+- `/repop` in debug mode brings back every dead creature of the zone at once, raid bosses too. The living stay as they are. On a server it needs the debug tools from the host, and everyone in the zone sees the creatures return.
+
 ## Unreleased — Themes for the interface
 
 - Settings has a Themes tab with twelve looks for all windows, menus and the HUD: Old Norrath, Adventurer's Journal, Kelethin, Neriak, Kaladim, Felwithe, Cabilis, Ak'Anon, Velious, Plane of Fear, 8-Bit Quest and Clean Slate. A click changes everything at once.

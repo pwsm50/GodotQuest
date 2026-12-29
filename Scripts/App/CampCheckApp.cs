@@ -738,6 +738,14 @@ public abstract partial class CampCheckApp : Node3D
                 catch (Exception e) { GD.Print("SUMMON failed "+e); Leave(1); }
                 return;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_REPOP_ONLY") is { Length: > 0 } emptied)
+            {
+                await StartWorldAsync(opts,false,CreateDefaultDraft(),emptied,null,"Repopulation checks");
+                if (_session?.Gameplay is not {} emptyGame) { Leave(1); return; }
+                try { RepopChecks.Run(emptyGame); Leave(0); }
+                catch (Exception e) { GD.Print("REPOP failed "+e); Leave(1); }
+                return;
+            }
             string creatures = OS.GetEnvironment("CAMP_CHECK_BESTIARY_ONLY");
             if (creatures != "")
             {
