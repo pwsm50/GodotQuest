@@ -24,6 +24,9 @@ public static class ZoneCacheReader
         if (meta.FormatVersion != CacheFormat.Version)
             throw new InvalidDataException($"Cache format {meta.FormatVersion} does not match runtime format {CacheFormat.Version}. Re-run the converter.");
         if (meta.Cells.Count == 0) throw new InvalidDataException("Zone cache has no cells.");
+        string assets = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(cacheRoot)) ?? "", EqPlace.Assets);
+        if (!Directory.Exists(assets)) assets = EqAssetsIndex.ResolveAssetsRoot();
+        foreach (var material in meta.Materials.Concat(meta.Mob?.Materials ?? [])) material.OriginalTexturePath = EqPlace.Moved(material.OriginalTexturePath, assets);
         return meta;
     }
 

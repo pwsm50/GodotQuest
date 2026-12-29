@@ -48,6 +48,11 @@ internal static class FolderChecks
             Directory.CreateDirectory(Path.Combine(own, EqPlace.Assets));
             Check(EqPlace.Choose(project, shared) == own && EqPlace.Choose(null, shared) == shared, "files in the project come first, and only for the project");
 
+            string picture = Path.Combine(own, EqPlace.Assets, "world", "a.png"), before = Path.Combine(root, "gone", EqPlace.Assets, "world", "a.png");
+            Directory.CreateDirectory(Path.GetDirectoryName(picture)!);
+            File.WriteAllText(picture, "");
+            Check(EqPlace.Moved(before, Path.Combine(own, EqPlace.Assets)) == picture && EqPlace.Moved(picture, shared) == picture && EqPlace.Moved(before, shared) == before, "a picture is found again after its folder has moved");
+
             using var list = new MemoryStream();
             using (var writer = new StreamWriter(new GZipStream(list, CompressionLevel.Fastest, true)))
             {

@@ -26,6 +26,16 @@ public static class EqPlace
         return Directory.Exists(Path.Combine(own, Assets)) || !Directory.Exists(Path.Combine(shared, Assets)) ? own : shared;
     }
 
+    /// <summary>Converted zones and saved bodies name their pictures by full path. This finds one after eq-assets has moved.</summary>
+    public static string? Moved(string? file, string assetsRoot)
+    {
+        if (string.IsNullOrEmpty(file) || file.StartsWith(assetsRoot, StringComparison.OrdinalIgnoreCase)) return file;
+        int at = file.Replace('\\', '/').LastIndexOf("/" + Assets + "/", StringComparison.OrdinalIgnoreCase);
+        if (at < 0 || File.Exists(file)) return file;
+        string now = Path.Combine(assetsRoot, file[(at + Assets.Length + 2)..]);
+        return File.Exists(now) ? now : file;
+    }
+
     public static string? Above(string? folder)
     {
         for (; !string.IsNullOrEmpty(folder); folder = Path.GetDirectoryName(folder))
