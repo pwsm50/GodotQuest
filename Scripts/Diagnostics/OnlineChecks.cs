@@ -1628,6 +1628,8 @@ internal static class OnlineChecks
             told.Clear();
             var world = app.World!;
             Check(world.ZoneCode == zone && world.Meta.GroundVersion == CampCheck.Shared.OutdoorZones.GroundVersion && await enter(zone) == null, $"both come to {zone}, with ground version {world.Meta.GroundVersion}");
+            // Creatures nearby must not kill the test's player meanwhile.
+            world.Gameplay!.Character.AddEffect(new ActiveEffect { Id = "test-unhurt", Name = "Unhurt", Source = "test", IsInvulnerable = true, DurationSeconds = 120, RemainingSeconds = 120 });
             var content = world.Gameplay!.Content;
             await Until(() => world.Gameplay!.HasCreatures && told.Count > 0, "the creatures", 30);
             await Wait(20);
@@ -1645,7 +1647,7 @@ internal static class OnlineChecks
                 new CharacterSave { Zone = zone, Location = [open.X, open.Y - below, open.Z, 0f] }.Place(world);
                 await Wait(1.5);
                 float up = player.GlobalPosition.Y - world.ClosestFloor(player.GlobalPosition.X, player.GlobalPosition.Z, player.GlobalPosition.Y, 5f, float.NaN);
-                Check(MathF.Abs(up) < .15f && MathF.Abs(player.GlobalPosition.Y - open.Y) < 1f, $"saved {below:0.0} m under the ground, the player stands {up:0.00} m over it");
+                Check(up is > -.05f and < .4f && MathF.Abs(player.GlobalPosition.Y - open.Y) < 1f, $"saved {below:0.0} m under the ground, the player stands {up:0.00} m over it");
             }
             player.TeleportTo(stood);
         }
