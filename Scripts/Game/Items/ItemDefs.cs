@@ -171,6 +171,8 @@ public sealed class ItemDef
     public (int Race, int Body, int Amount) Bane { get; set; }
     /// <summary>The spell that makes the wearer's own spells better, or 0.</summary>
     public int FocusSpell { get; set; }
+    /// <summary>The kind of songs that it strengthens, by EverQuest's numbers, and what it makes of them in tenths.</summary>
+    public (int Kind, int Tenths) Tune { get; set; }
 
     public int Ac => Stat("AC");
     public bool IsWeapon => Slot is EquipSlot.MainHand or EquipSlot.OffHand or EquipSlot.Range && WeaponDamage > 0;

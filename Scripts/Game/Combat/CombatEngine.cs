@@ -526,8 +526,7 @@ public sealed partial class CombatEngine
         float songPower = 1f;
         if (ability.Kind == AbilityKind.Song)
         {
-            // Instrument resonance (1.5 basic drum/lute/flute/horn, 2.0, 2.4) scaled by instrument skill versus cap.
-            songPower = Math.Max(SkillDatabase.SongPowerMultiplier(ability.InstrumentType, _player), ActiveDiscipline?.SongPower ?? 0f) + SongMastery(ability);
+            songPower = SongPower(ability);
         }
         if (ability.IsAlternate && !pulse && UseAlternate(ability, target)) return;
         if (ability.Kind == AbilityKind.Ability && UseMeleeAbility(ability, target)) return;
@@ -2096,10 +2095,6 @@ public sealed partial class CombatEngine
         Check(SkillDatabase.GetCap("BARD", 1, SkillDatabase.Percussion) == 0, "Bard percussion should be unavailable before level 5");
         Check(SkillDatabase.GetCap("BARD", 5, SkillDatabase.Percussion) > 0, "Bard percussion should be available at level 5");
         Check(SkillDatabase.FizzleChance(5, 1, 75) > SkillDatabase.FizzleChance(100, 1, 100), "higher skill/stat should lower fizzle chance");
-        Check(MathF.Abs(SkillDatabase.InstrumentMultiplier(BardInstrument.Singing, 1.5f, 100, 200) - 1.0f) < 0.001f, "singing should have 1.0 instrument multiplier");
-        Check(MathF.Abs(SkillDatabase.InstrumentMultiplier(BardInstrument.Percussion, 1.5f, 200, 200) - 1.5f) < 0.001f, "basic drum at skill cap should be x1.5");
-        Check(MathF.Abs(SkillDatabase.InstrumentMultiplier(BardInstrument.Percussion, 2.4f, 200, 200) - 2.4f) < 0.001f, "best drum at skill cap should be x2.4");
-        Check(MathF.Abs(SkillDatabase.InstrumentMultiplier(BardInstrument.Percussion, 1.5f, 0, 200) - 1.0f) < 0.001f, "no instrument skill should be x1.0");
         var skillRng = new Random(777);
         CharacterState trainee = NewChar(RaceId.WoodElf, ClassId.Warrior, "Trainee");
         trainee.SetSkill(SkillDatabase.OneHandSlash, 0);

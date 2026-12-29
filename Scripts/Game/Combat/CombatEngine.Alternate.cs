@@ -52,11 +52,7 @@ public sealed partial class CombatEngine
 
     private float SongReach => (1f + _player.Alternate.Value(AaEffect.SongRange) / 100f);
 
-    /// <summary>What Instrument and Singing Mastery add to the strength of a song.</summary>
-    private float SongMastery(AbilityDef song) => _player.Alternate.Value(AaEffect.Instrument, song.InstrumentType switch
-    {
-        BardInstrument.Wind => 23, BardInstrument.Stringed => 24, BardInstrument.Brass => 25, BardInstrument.Percussion => 26, _ => 50,
-    }) / 10f;
+    private float SongPower(AbilityDef song) => SkillDatabase.SongPower(song.InstrumentType, _player, ActiveDiscipline?.SongPower ?? 0f);
 
     private bool NeverFizzles(AbilityDef ability) => ability.IsAlternate || ability.IsSpell && ability.Level <= _player.Alternate.Most(AaEffect.NoFizzle);
 

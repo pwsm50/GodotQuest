@@ -104,7 +104,7 @@ Code: `dev.rpgmmo.progression` (server), `dev.rpgmmo.progression.client` (new-ch
   instruments Singing 1, Percussion 5, Stringed 8, Brass 11, Wind 14, max 235. Fizzle % = 10 - (skill - 5 x spell
   level)/4 - (prime stat - 75)/20, clamped 1..95, rolled when the cast starts; a fizzle burns half the mana; a bard
   "misses a note" (no cost). Channeling keeps a cast when hit: 0.6 x skill/200. Instrument bonus scaled by
-  instrument skill vs cap. Meditate skipped (no sitting; WoW-style regen). Pre-0.33 characters start at cap.
+  instrument skill vs cap (no longer, see [bard songs](class-spells.md#bard-songs)). Meditate skipped (no sitting; WoW-style regen). Pre-0.33 characters start at cap.
 - Racial: Ultravision, Slam, Regeneration, Sneak, Forage, Unshakable (knockback), Aquatic, Sure-Footed, Stoic.
 
 ## Commands

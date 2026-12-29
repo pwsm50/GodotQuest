@@ -1,5 +1,12 @@
 # EverQuest changelog
 
+## Unreleased — Instruments at full strength
+
+- Instruments strengthen bard songs by EverQuest's own numbers: a common lute or horn doubles a song instead of adding half, and the best ones reach 2.4 times and more. A low instrument skill no longer weakens them.
+- Everything counts that did so in EverQuest, such as mandolins, the Singing Short Sword and some armor.
+- The item card shows it ("Brass songs ×2.3"), and a song's card shows what it takes every six seconds with what you wear.
+- Angstlich's Assonance hurts for a minute, not 18 seconds.
+
 ## Unreleased — Ladders work with the debug tools on
 
 - With debug mode on, no ladder could be climbed. Now they can, except while you fly.
