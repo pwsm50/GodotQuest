@@ -13,7 +13,8 @@ public partial class EscapeMenuUI
     {
         var tab = MakeTabContent();
         tab.AddChild(SectionTitle("THEMES"));
-        var grid = new GridContainer { Columns = 3, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+        // Three beside each other, and more when the player makes the window wider.
+        var grid = new HFlowContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         grid.AddThemeConstantOverride("h_separation", 12);
         grid.AddThemeConstantOverride("v_separation", 8);
         foreach (var theme in Enum.GetValues<UiTheme>())

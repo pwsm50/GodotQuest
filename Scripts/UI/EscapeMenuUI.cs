@@ -27,6 +27,9 @@ public partial class EscapeMenuUI : CanvasLayer
     private Control _root = null!;
     private PanelContainer _mainPage = null!;
     private PanelContainer _optionsPage = null!;
+    private ScrollContainer _optionsScroll = null!;
+    internal Control OptionsForTest => _optionsPage;
+    internal ScrollContainer OptionsScrollForTest => _optionsScroll;
     private Label _characterSummary = null!;
     private PanelContainer _debugPanel = null!;
     private Label _debugLevelLabel = null!;
@@ -294,7 +297,18 @@ public partial class EscapeMenuUI : CanvasLayer
         _optionsPage = BuildOptionsPage();
         _optionsPage.Visible=false;
         _root.AddChild(_optionsPage);
-        _ = new FloatingPanel(_root,_optionsPage,"options",.76f,new(.5f,.44f),false);
+        _optionsPage.Size=new(OptionsWide,0);
+        _ = new FloatingPanel(_root,_optionsPage,"options",.76f,new(.5f,.44f),false,
+            free:new(OptionsWide,8000,(540,4000,SetOptionsHeight),OneScale:true));
+    }
+
+    private const float OptionsWide=1326;
+
+    /// <summary>Only the list in the middle gets higher or lower. 0 is the usual height.</summary>
+    private void SetOptionsHeight(float high)
+    {
+        _optionsScroll.CustomMinimumSize=new(_optionsScroll.CustomMinimumSize.X,high>0 ? 200 : 560);
+        _optionsPage.Size=new(_optionsPage.Size.X,high);
     }
 
     private PanelContainer BuildMainPage()
@@ -450,6 +464,7 @@ public partial class EscapeMenuUI : CanvasLayer
         var host = new VBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         host.AddThemeConstantOverride("separation", 0);
         var scroll = new ScrollContainer {CustomMinimumSize=new Vector2(1220,560),HorizontalScrollMode=ScrollContainer.ScrollMode.Disabled};
+        _optionsScroll = scroll;
         contentPanel.AddChild(scroll);
         var clear = new MarginContainer { MouseFilter = Control.MouseFilterEnum.Ignore, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         clear.AddThemeConstantOverride("margin_right", 14); // Room between the values and the scroll bar.
@@ -477,7 +492,7 @@ public partial class EscapeMenuUI : CanvasLayer
         _optionsStatus = UiKit.Label("", 17, UiKit.Muted, false);
         box.AddChild(_optionsStatus);
 
-        return WrapPage(box, new Vector2(1280, 0), 30);
+        return WrapPage(box, new Vector2(OptionsWide, 0), 30);
     }
 
     private VBoxContainer BuildGraphicsTab()
