@@ -149,6 +149,7 @@ public static class ZoneCacheReader
 
     private static ArrayMesh? BuildMesh(List<MeshSurfaceData> surfaces, Material[] materials)
     {
+        EngineWork.StopIfClosing();
         var mesh = new ArrayMesh();
         int added = 0;
         foreach (MeshSurfaceData s in surfaces)

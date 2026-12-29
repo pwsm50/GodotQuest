@@ -7,6 +7,13 @@
 - The item card shows it ("Brass songs ×2.3"), and a song's card shows what it takes every six seconds with what you wear.
 - Angstlich's Assonance hurts for a minute, not 18 seconds.
 
+## Unreleased — Faster race switching
+
+- Another race on the create screen appears much sooner. All races are made ready in the background while you are at character select, and stay ready while you create a character.
+- A race you click before it is ready goes to the front of the line.
+- The area around a new character is smaller, with the mist closing at 46 m instead of 60 m. The game keeps these areas on disk, so only the first visit ever to a zone has to cut them.
+- Entering the world lets go of all of this again. Quitting while races load does not wait for them.
+
 ## Unreleased — Target windows can be resized
 
 - Pull the left or right side of the player, target or target's target frame to make only the bars longer or shorter. A corner still scales the whole frame.

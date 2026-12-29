@@ -13,6 +13,12 @@ internal static class EngineWork
     /// <summary>Cancelled when the game is closing. Long work ends early then.</summary>
     internal static CancellationToken Closing => Ending.Token;
 
+    /// <summary>
+    /// Gives up when the game is closing, with an exception that nobody needs to see. For the steps of long work: each thing made
+    /// for the graphics card can take a whole frame, and quitting waits for the work to end.
+    /// </summary>
+    internal static void StopIfClosing() => Ending.Token.ThrowIfCancellationRequested();
+
     internal static void Stop() => Ending.Cancel();
 
     internal static Task<T> Run<T>(Func<T> work)

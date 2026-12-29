@@ -100,8 +100,11 @@ public sealed partial class WorldSession
         SetFloor(all, IndexFloor(all));
     }
 
-    private static Dictionary<(int X, int Z), List<int>> IndexFloor(Vector3[] faces)
+    private static Dictionary<(int X, int Z), List<int>> IndexFloor(Vector3[] faces, Rect2? only = null)
     {
+        // Large triangles reach far beyond a small set.
+        var (fromX, toX) = only is { } x0 ? (Cell(x0.Position.X), Cell(x0.End.X)) : (int.MinValue, int.MaxValue);
+        var (fromZ, toZ) = only is { } z0 ? (Cell(z0.Position.Y), Cell(z0.End.Y)) : (int.MinValue, int.MaxValue);
         var grid = new Dictionary<(int X, int Z), List<int>>();
         // Match the query's edge allowance so points on cell boundaries see both triangles.
         for (int i = 0; i + 2 < faces.Length; i += 3)
@@ -109,8 +112,8 @@ public sealed partial class WorldSession
             var a = faces[i]; var b = faces[i+1]; var c = faces[i+2];
             var min = a.Min(b).Min(c);
             var max = a.Max(b).Max(c);
-            for (int x = Cell(min.X - .02f); x <= Cell(max.X + .02f); x++)
-            for (int z = Cell(min.Z - .02f); z <= Cell(max.Z + .02f); z++)
+            for (int x = Math.Max(fromX, Cell(min.X - .02f)), lastX = Math.Min(toX, Cell(max.X + .02f)); x <= lastX; x++)
+            for (int z = Math.Max(fromZ, Cell(min.Z - .02f)), lastZ = Math.Min(toZ, Cell(max.Z + .02f)); z <= lastZ; z++)
             {
                 if (!grid.TryGetValue((x,z), out var bucket))
                     grid[(x,z)] = bucket = new List<int>();
@@ -534,6 +537,9 @@ public sealed partial class WorldSession
             catch (Exception ex) { GD.PushWarning($"EverQuest: {ZoneCode} was not loaded ahead: {ex.Message}"); }
         });
     }
+
+    /// <summary>True once <see cref="WarmUp"/> has nothing left to load.</summary>
+    internal bool Warmed => _warming is not { IsCompleted: false };
 
     /// <summary>Ends the loading ahead.</summary>
     internal void StopWarming() => _leaving.Cancel();
