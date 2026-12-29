@@ -31,6 +31,9 @@ internal sealed partial class PetitionWindow : CanvasLayer, ILook
     internal required Action<string> Command { get; init; }
     internal required Action<bool> Watch { get; init; }
     internal required Action<string> Whisper { get; init; }
+    /// <summary>The player picks tells for this petition, or takes them back.</summary>
+    internal required Action<int> ShareTells { get; init; }
+    internal required Action<int> TakeBack { get; init; }
     internal LineEdit EntryForTest => _entry;
     internal StaffView ViewForTest => _view;
     internal int ChosenForTest => _chosen;
@@ -150,9 +153,17 @@ internal sealed partial class PetitionWindow : CanvasLayer, ILook
         _title.Text = c == null ? "" : IsStaff ? $"{c.Title}  ·  {c.Name}" : c.Title;
         _about.Text = c == null ? "" : $"{c.Opened.ToLocalTime():MMMM d, HH:mm}  ·  {c.Place}{(IsStaff ? c.Online ? "  ·  online" : "  ·  offline" : "")}{(c.IsOpen ? "" : $"  ·  {c.Outcome}")}";
         foreach (var line in c?.Lines ?? []) Paragraph($"{line.From}:  {line.Text}", line.Staff ? Gold : White, 24);
-        if (IsStaff && c?.Heard.Count > 0)
+        if (c is { Shared.Count: > 0 })
         {
-            Paragraph($"What {c.Name} had heard", "d3ac5c", 21);
+            string with = string.Join(", ", c.Shared.Select(s => $"{s.Name} ({s.Count}, {s.From.ToLocalTime():HH:mm} to {s.To.ToLocalTime():HH:mm})"));
+            Paragraph(IsStaff ? $"{c.Name} lets you read private tells with {with}" : $"The staff can read these private tells of yours: {with}", IsStaff ? "d3ac5c" : "ff6b5e", 21);
+            if (!IsStaff) Paragraph(c.ReadBy.Count == 0 ? "Nobody has opened them yet" : $"Opened by {string.Join(", ", c.ReadBy)}", Muted, 20);
+            foreach (string tell in c.Tells ?? []) Paragraph(tell, White, 20);
+        }
+        else if (c is { IsOpen: true }) Paragraph(IsStaff ? $"{c.Name} has shared no private tells" : "The staff cannot read any of your private tells", Muted, 20);
+        if (c?.Heard.Count > 0)
+        {
+            Paragraph(IsStaff ? $"What {c.Name} had heard in open chat" : "Open chat that went along", "d3ac5c", 21);
             foreach (string heard in c.Heard) Paragraph(heard, Muted, 20);
         }
         _entry.Visible = _send.Visible = !IsStaff || c is { IsOpen: true };
@@ -160,13 +171,21 @@ internal sealed partial class PetitionWindow : CanvasLayer, ILook
         if (c is not { IsOpen: true }) return;
         int x = 0;
         void Order(string text, int wide, string line) { Btn(_orders, text, x, 0, wide, 54, () => Command(line), size: 21); x += wide + 10; }
-        if (!IsStaff) { if (c.About == "") Order("Withdraw", 150, "/petition delete"); return; }
+        void Decide(string text, int wide, Action click) { Btn(_orders, text, x, 0, wide, 54, click, size: 21); x += wide + 10; }
+        if (!IsStaff)
+        {
+            if (c.About == "") Order("Withdraw", 150, "/petition delete");
+            Decide(c.Shared.Count == 0 ? "Share private tells…" : "Change shared tells…", 270, () => ShareTells(c.Number));
+            if (c.Shared.Count > 0) Decide("Take tells back", 200, () => TakeBack(c.Number));
+            return;
+        }
         Order(c.Taker == "" ? "Take" : "Let go", 120, $"/petitions {c.Number} take");
         if (c.Online)
         {
             Order("Go to", 120, $"/goto {c.Name}");
             Order("Summon", 130, $"/summon {c.Name}");
         }
+        if (c.Shared.Count > 0 && c.Tells == null) Order("Read tells", 150, $"/petitions {c.Number} tells");
         Order("Pass on", 130, $"/petitions {c.Number} up");
         Order("Close", 120, $"/petitions {c.Number} close");
     }

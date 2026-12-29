@@ -110,7 +110,7 @@ Whole zones, by the way in: Plane of Fear, Plane of Hate, Plane of Sky, Veeshan'
 
 Whole zones and the Arena pass on their real ground, played alone. Bosses that need the real water or come from a script are not killed there: Plane of Water, Ragrax and Plane of Time.
 
-These dungeons were cleared of their raid bosses alone: Nagafen's Lair, Permafrost, Kedge, the Hole, Sebilis, Karnor's Castle, Chardok, Kael, Skyshrine, Velketor's Labyrinth, Icewell Keep, the Necropolis, Seru, Ssraeshza, Akheva, Grieg's End and the Deep. Guk, Crushbone, Unrest, Solusek's Eye and the Planes of Nightmare, Storms and Mischief and the Halls of Honor were entered, left and entered again. With two players on a server: Crushbone, Permafrost, Nagafen's Lair, Ssraeshza and Gorenaire. The other dungeons follow the same rule and were not entered one by one. Their data was checked: each has creatures and a place in front. For the Planes of Storms and Mischief there was no real ground to test on.
+Every dungeon was entered, left and entered again alone, on the ground of its real zone, and those with raid bosses were cleared of them. With two players on a server: Crushbone, Unrest, Permafrost, Nagafen's Lair, Ssraeshza and Gorenaire. The way out of Lower Guk and of the Fungus Grove leads into another dungeon, which asks as well. The crystal leads into its open version without a question.
 
 The crystal and the window were looked at with software rendering, posed in Permafrost.
 
