@@ -52,9 +52,11 @@ Which creature stands where is ProjectEQ's word, a later rebuild too. The dungeo
 
 - **Hornets of the Burning Wood.** Paul's wish of 2026-12-29: half of the roaming hornets, 30 of 60, come up in the burned forests of the southwest and roam all of them, server x 50 to 2850 and y -2600 to -800. The other half and the three in the nest stay where the data has them. The data does not say this. The rule is `ranges` in `tools/population-rules.json`. The builder applies it at its end, and `node tools/move-spawns.cjs burningwood` applies it to the file alone.
 - **Under the land.** ProjectEQ walks nine creatures of the Dreadlands on the bottom of the invisible box around the zone, and TAKP lists one there and one in the Overthere. `raise` in the rules puts them and their routes on the ground above (`tools/raise-spawns.cjs`). Two hornets of the Burning Wood were there too and are among those that moved.
+- **Listed under the ground.** Six creatures of Velious, Luclin and Planes of Power were listed under the ground, behind a wall or in the water below the land: the Stonegrabber in the Letalis Mountains (340105), Xi Vius in the Maiden's Eye (340690 and 340691), two mud burrowers in the Paludal Caverns (344346 and 344347) and Ilia Hightree in Sanctus Seru (352177). `move` puts them on the nearest open floor at that place, an estimate. `stops` corrects two routes: stop 8 of route 30 in the Plane of Mischief had a lost sign (-74 for 74), and stop 9 of route 1 in Vex Thal lies under the floor and is taken out. `node tools/move-spawns.cjs <zone>` applies both to the file alone.
+- **Walking under the ground.** Most of it was not in the data. See [under the ground](zone-populations.md#under-the-ground).
 - **Saves.** Whoever an older save left outside its range or under the land goes to its new place when the zone loads (`ContentRuntime.HasLeftRange`).
 
-`CAMP_CHECK_HEIGHTS` looks for creatures under the land and tries such a save. `CAMP_CHECK_ONLINE_ONLY=hornets` looks at the burned forests with two players and needs the real Burning Wood.
+`CAMP_CHECK_HEIGHTS` looks for creatures under the land and tries such a save. `CAMP_CHECK_ONLINE_ONLY=underground` does so with two players in the Twilight Sea and the Swamp of No Hope, and needs both zones. `CAMP_CHECK_ONLINE_ONLY=hornets` looks at the burned forests with two players and needs the real Burning Wood.
 
 ## Known gaps
 
@@ -68,6 +70,8 @@ Which creature stands where is ProjectEQ's word, a later rebuild too. The dungeo
 | Cabilis, Shar Vahl and other later cities | Guild masters stand there and answer, but have no guild hall or scroll shop of their own as those of the old cities do |
 | Timorous Deep, Firiona Vie, Overthere, Cabilis, Iceclad | The [ships](boats.md) sail. |
 | Charasis, City of Mist, Dalnir, Droga, Karnor, Kurn, Veeshan's Peak | One to five walkers each cross a gap in the floor for a moment |
+| Sanctus Seru, Great Divide, Dreadlands | A few walkers pass through a bridge or the foot of a hill for some seconds, on EverQuest's own routes |
+| Plane of Storms, Letalis, Jaggedpine | Some walkers step onto a rock or a ledge above them for a moment, where their route cuts through it |
 | Jaggedpine | The spirits of wind and flame have no body |
 | Ssraeshza Temple | A level 62 copy of Rhag`Zhezum (352884) is listed outside the map and left out. The boss himself (361451) is there |
 | Plane of Tactics | One Gladiator (369363) is listed at 10000, 0, far outside the map, and left out |

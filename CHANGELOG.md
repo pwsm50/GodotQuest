@@ -1,5 +1,10 @@
 # EverQuest changelog
 
+## Unreleased — Nobody walks under the ground
+
+- About 60 creatures of the Twilight Sea, 45 of the Swamp of No Hope and some 30 in other zones walked or swam under the land, where nobody could see or reach them. They keep to the ground now, alone and on servers, and saved worlds are repaired when the zone loads.
+- Six creatures of Velious, Luclin and Planes of Power that were listed under the ground, and two routes that led there, are corrected. See [under the ground](docs/reference/zone-populations.md#under-the-ground).
+
 ## Unreleased — Hornets of the burned forests
 
 - Half of the roaming hornets of the Burning Woods now live in the burned forests of the southwest and roam all of them, also in worlds that were saved before.
