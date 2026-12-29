@@ -56,6 +56,15 @@ internal static class InventoryChecks
         var root=inv.Root;
         Array.Clear(root.Slots);
         inv.Overflow.Clear();
+        if(OS.GetEnvironment("CAMP_CHECK_INVENTORY_ONLY")=="carry")
+        {
+            sheet.Open();
+            await Frames();
+            var ground=DropChecks.Ground(game,to=>Motion(to));
+            await CoinChecks.Carry(game,Check,Click,()=>{ Motion(ground); Press(true); Press(false); },to=>Motion(to),Frames,capture);
+            GD.Print("INV passed");
+            return;
+        }
         inv.Store("bone_chip",5);
         inv.Store("field_pouch",2);
         sheet.Open();

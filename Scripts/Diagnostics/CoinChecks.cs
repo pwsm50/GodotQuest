@@ -8,6 +8,140 @@ namespace CampCheck.Diagnostics;
 /// <summary>Coin pictures beside money. Part of CAMP_CHECK_INVENTORY_ONLY=1, alone with =coins.</summary>
 internal static class CoinChecks
 {
+    /// <summary>Coins on the pointer: from the purse and the bank to the ground, a creature, a trade and back. Part of <see cref="DropChecks"/>.</summary>
+    internal static async Task Carry(GameplaySession game, Action<bool, string> Check, Action<Control, MouseButton> click, Action world, Action<Vector2> point, Func<Task> frames, Func<string, Task> capture)
+    {
+        var (sheet, combat, sure, prompt) = (game.Sheet, game.Combat, game.SureForTest, game.Sheet.CoinPromptForTest);
+        var pack = game.Character.Inventory;
+        combat.TrySpendCoins(combat.CoinsCopper);
+        combat.AddCoins(12_345);
+        sheet.Open();
+        await frames();
+        var money = sheet.MoneyForTest;
+        void Left(Control on) => click(on, MouseButton.Left);
+        void Enter(int p, int g, int s, int c)
+        {
+            Left(money);
+            foreach (var (n, i) in new[] { p, g, s, c }.Select((n, i) => (n, i))) prompt.CoinForTest(i).Text = n > 0 ? n.ToString() : "";
+        }
+        string Shown() => Coins.Without(money.Text);
+
+        Enter(0, 0, 0, 0);
+        Check(prompt.Visible && !sheet.IsCarrying, "a click on the money asks how much");
+        Left(prompt.TakeForTest);
+        Check(prompt.Visible, "nothing is no answer");
+        prompt.CoinForTest(1).Text = "999";
+        prompt.CoinForTest(1).EmitSignal(LineEdit.SignalName.TextChanged, "999");
+        Check(prompt.CoinForTest(0).Text == "12" && prompt.CoinForTest(3).Text == "5", "nobody takes more than they have");
+        await capture("coins-ask");
+        Enter(0, 0, 0, 0);
+        prompt.Close();
+        var font = money.GetThemeFont("font");
+        float last = font.GetStringSize("  " + money.Text.Split("  ")[3], fontSize: money.GetThemeFontSize("font_size")).X;
+        var spot = money.GetGlobalRect();
+        var copper = spot.Position + new Vector2(spot.Size.X * (1 - last / money.Size.X / 2), spot.Size.Y / 2);
+        point(copper);
+        var view = game.GetViewport();
+        foreach (bool down in new[] { true, false }) view.PushInput(new InputEventMouseButton { Position = copper, GlobalPosition = copper, ButtonIndex = MouseButton.Left, Pressed = down }, true);
+        Check(prompt.Visible && view.GuiGetFocusOwner() == prompt.CoinForTest(3), "a click on the copper asks for copper first");
+        prompt.Close();
+
+        Enter(2, 3, 0, 0);
+        Left(prompt.TakeForTest);
+        Check(sheet.CarriedCoins == 2300 && combat.CoinsCopper == 12_345 && Shown() == Currency.Format(10_045, true), $"the coins are on the pointer, and the line shows the rest ({Shown()})");
+        await frames();
+        await capture("coins-pointer");
+        var copy = System.Text.Json.JsonSerializer.Deserialize<CharacterSave>(System.Text.Json.JsonSerializer.Serialize(new CharacterSave { Copper = combat.CoinsCopper }))!;
+        Check(copy.Copper == 12_345, "a save still has them in the purse");
+        Left(money);
+        Check(!sheet.IsCarrying && Shown() == Currency.Format(12_345, true), "a click on the money puts them back");
+        Enter(1, 0, 0, 0); Left(prompt.TakeForTest);
+        Check(sheet.PutBack() && !sheet.IsCarrying && combat.CoinsCopper == 12_345, "Escape does as well");
+        Enter(1, 0, 0, 0); Left(prompt.TakeForTest);
+        Left(sheet.CellForTest(5));
+        Check(!sheet.IsCarrying && combat.CoinsCopper == 12_345, "and a click on an inventory slot");
+        Enter(1, 0, 0, 0); Left(prompt.TakeForTest);
+        sheet.Close();
+        Check(!sheet.IsCarrying && combat.CoinsCopper == 12_345, "and closing the window");
+        sheet.Open();
+        await frames();
+        Enter(12, 0, 0, 0); Left(prompt.TakeForTest);
+        combat.TrySpendCoins(1000);
+        sheet.UpdateBag();
+        Check(!sheet.IsCarrying && combat.CoinsCopper == 11_345, "coins that were spent elsewhere leave the pointer");
+        combat.AddCoins(1000);
+
+        // The ground.
+        int lying = game.Dropped.Count;
+        Enter(1, 0, 5, 0); Left(prompt.TakeForTest);
+        world();
+        Check(sure.Visible && sure.TitleForTest == $"Drop {Coins.Of(1050)}?" && combat.CoinsCopper == 12_345, "over the ground the game asks first");
+        await capture("coins-drop");
+        Left(sure.NoForTest);
+        Check(!sheet.IsCarrying && combat.CoinsCopper == 12_345 && game.Dropped.Count == lying, "no keeps them");
+        Enter(1, 0, 5, 0); Left(prompt.TakeForTest);
+        world();
+        Left(sure.YesForTest);
+        var (number, thing) = game.Dropped.MaxBy(d => d.Key);
+        Check(!sheet.IsCarrying && combat.CoinsCopper == 11_295 && game.Dropped.Count == lying + 1 && thing.Copper == 1050, "yes puts them there");
+        Check(!game.GroundWordsForTest(game.DroppedThingForTest(number)).Any(), "in a bag that does not say what it holds");
+        var saved = System.Text.Json.JsonSerializer.Deserialize<WorldSave>(System.Text.Json.JsonSerializer.Serialize(game.CaptureWorld("test")))!;
+        Check(saved.Dropped!.Count(d => d.Copper == 1050) == 1, "the zone's save has them");
+        game.PickUp(game.DroppedThingForTest(number));
+        Check(sheet.CarriedCoins == 1050 && combat.CoinsCopper == 12_345 && game.Dropped.Count == lying, "picked up they are on the pointer");
+        Left(sheet.DeleteForTest);
+        Check(sure.Visible && sure.TitleForTest == $"Destroy {Coins.Of(1050)}?", "the button that destroys asks");
+        Left(sure.YesForTest);
+        Check(!sheet.IsCarrying && combat.CoinsCopper == 11_295, "and destroys them");
+
+        // The bank.
+        var vault = game.Character.Vault;
+        int stored = vault.Copper;
+        vault.Copper = 5000;
+        pack.Vault = vault;
+        var kept = game.Bank.MoneyForTest(true);
+        game.Bank.Open(vault, "Banker", true);
+        // The game only moves money while a banker is there, so this counts what it is told.
+        int moved = 0;
+        void Count(int copper) => moved += copper;
+        sheet.CoinsBanked += Count;
+        await frames();
+        Left(kept); prompt.CoinForTest(0).Text = "3"; Left(prompt.TakeForTest);
+        await frames();
+        Check(sheet.CarriedCoins == 3000 && Coins.Without(kept.Text) == Currency.Format(2000, true) && Shown() == Currency.Format(11_295, true), "coins come out of the bank onto the pointer");
+        await capture("coins-from-bank");
+        world();
+        Check(!sure.Visible && sheet.CarriedCoins == 3000, "from there they do not go on the ground");
+        Left(kept);
+        Check(!sheet.IsCarrying && moved == 0, "but back");
+        Left(kept); prompt.CoinForTest(0).Text = "3"; Left(prompt.TakeForTest);
+        Left(money);
+        Check(!sheet.IsCarrying && moved == -3000, "or into the purse");
+        Enter(4, 0, 0, 0); Left(prompt.TakeForTest);
+        Left(kept);
+        Check(!sheet.IsCarrying && moved == 1000, "and coins of the purse go into the bank");
+        sheet.CoinsBanked -= Count;
+        game.Bank.Hide();
+        (pack.Vault, vault.Copper) = (null, stored);
+
+        // To a creature.
+        pack.Handing = new InventoryItem { Slots = new InventoryItem?[GiveWindow.Places] };
+        game.Giving.Open("Guard");
+        await frames();
+        Enter(1, 2, 0, 0); Left(prompt.TakeForTest);
+        Left(game.Giving.CellForTest(1));
+        Check(!sheet.IsCarrying && game.Giving.Copper == 1200 && combat.CoinsCopper == 11_295, "a click into the window for giving fills in the coins");
+        Enter(1, 2, 0, 0); Left(prompt.TakeForTest);
+        Left(game.Giving.CoinForTest(2));
+        Check(!sheet.IsCarrying && game.Giving.Copper == 2400, "more come on top");
+        await capture("coins-given");
+        game.Giving.Hide();
+        pack.Handing = null;
+        combat.TrySpendCoins(combat.CoinsCopper);
+        combat.AddCoins(1_234_321);
+        sheet.UpdateBag();
+    }
+
     internal static async Task Run(GameplaySession game, Action<bool, string> Check, Func<string, Task> capture)
     {
         // As it is shown, with the first letter of the metal in brackets for each coin.

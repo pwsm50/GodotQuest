@@ -31,7 +31,7 @@ internal interface IZoneEar
     void UseDoor(int id, bool open);
     void Dropped(int number, DroppedThing thing);
     void Undropped(int number);
-    void HandDropped(ushort to, InventoryItem what);
+    void HandDropped(ushort to, InventoryItem? what, int copper);
     /// <summary>A quest script changes a spawn condition of another zone.</summary>
     void Order(string zone, int condition, int value) { }
     /// <summary>How high a lift is, from 0 to 1, and whether it moves.</summary>

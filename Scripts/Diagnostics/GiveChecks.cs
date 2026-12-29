@@ -119,6 +119,13 @@ internal static class GiveChecks
         Press(game.Giving.GiveForTest);
         Check(Has(bound.Id) == 1 && game.Combat.CoinsCopper == purse + 1234 && pack.Handing == null, "who gives things and coins straight back");
 
+        // Coins on the pointer.
+        purse = game.Combat.CoinsCopper;
+        game.Sheet.CarryCoins(700);
+        Check(game.HandOver(mute) && game.Giving.Visible && game.Giving.Copper == 700 && !game.Sheet.IsCarrying, "coins on the pointer go into the window");
+        Press(game.Giving.GiveForTest);
+        Check(game.Combat.CoinsCopper == purse, "and come back from who has no use for them");
+
         // Walking away.
         Pick(bound.Id);
         game.HandOver(mute);

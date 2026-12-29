@@ -36,6 +36,8 @@ public partial class GameplaySession
         AddChild(_sure = new ConfirmPrompt(Settings));
         Sheet.PutDown += AskToDrop;
         Sheet.ThrownAway += AskToDelete;
+        Sheet.CoinsDown += AskToDrop;
+        Sheet.CoinsThrownAway += AskToDelete;
     }
 
     // ------------------------------------------------------------------------------------------------ the player's side
@@ -50,9 +52,14 @@ public partial class GameplaySession
     private string? WhyNotDrop(DraggedItem held, int count)
     {
         if (held.Out?.Invoke(count, false) is not { } what) return CharacterSheetUI.OutOfReach;
-        if (!Character.IsAlive) return "The dead cannot do that.";
         if (Inventory.IsBound(what)) return what.Contents().Any() ? "Something in it is No Drop. Take that out first." : $"{DroppedThing.NameOf(what)} is No Drop. You can only destroy it, in the character window.";
         if (Inventory.HoldsFilled(what)) return $"The {DroppedThing.NameOf(what)} has a filled bag in it. Take that one out first.";
+        return WhyNotHere();
+    }
+
+    private string? WhyNotHere()
+    {
+        if (!Character.IsAlive) return "The dead cannot do that.";
         if (Online != null && (!_zoneKnown || IsShared && !HasCreatures)) return "The zone is still waking up. Try again in a moment.";
         // The character is on the server and the ground would be on this computer, and the two do not always agree afterwards.
         if (Online != null && !IsShared) return "Nothing can be put down here, because the server does not run this zone.";
@@ -95,8 +102,36 @@ public partial class GameplaySession
         var at = DropPlace()!.Value;
         var what = held.Out!(count, true)!;
         Say(ChatKind.Loot, $"You drop {DroppedThing.NameOf(what)}.");
-        if (!PutDown(what, at)) { Character.Inventory.Receive(what); ShowMessage("The server is not listening. Try again in a moment."); }
+        if (!PutDown(what, 0, at)) { Character.Inventory.Receive(what); ShowMessage("The server is not listening. Try again in a moment."); }
         Sheet.Removed();
+    }
+
+    private void AskToDrop(int copper)
+    {
+        if (WhyNotHere() is { } why) { ShowMessage(why); return; }
+        _sure.Ask(Question.DropItem, $"Drop {Coins.Of(copper)}?", $"Anybody can pick it up. After {DroppedThing.Minutes} minutes it is gone.", "Drop", "Keep it", () =>
+        {
+            string? not = WhyNotHere();
+            if (not != null || !Combat.TrySpendCoins(copper)) { Sheet.PutBack(); if (not != null) ShowMessage(not); return; }
+            Say(ChatKind.Loot, $"You drop {Currency.Format(copper)}.");
+            if (!PutDown(null, copper, DropPlace()!.Value)) { Combat.AddCoins(copper); ShowMessage("The server is not listening. Try again in a moment."); }
+            CoinsGone();
+        }, () => Sheet.PutBack());
+    }
+
+    private void AskToDelete(int copper)
+        => _sure.Ask(Question.DeleteItem, $"Destroy {Coins.Of(copper)}?", "You cannot get it back.", "Destroy", "Keep it", () =>
+        {
+            if (!Combat.TrySpendCoins(copper)) { Sheet.PutBack(); return; }
+            Say(ChatKind.Loot, $"You destroy {Currency.Format(copper)}.");
+            CoinsGone();
+        }, () => Sheet.PutBack());
+
+    private void CoinsGone()
+    {
+        Sheet.Removed();
+        Weigh();
+        WorldChanged?.Invoke();
     }
 
     internal void DropForTest(int slot)
@@ -106,11 +141,11 @@ public partial class GameplaySession
     }
 
     /// <summary>False when the server cannot take it now.</summary>
-    private bool PutDown(InventoryItem what, Vector3 at)
+    private bool PutDown(InventoryItem? what, int copper, Vector3 at)
     {
         if (IsShared) TellPlace();
-        if (IsShared) return GiveAway(Msg.LayDown, w => { WriteAt(w, at); w.WriteText(JsonSerializer.Serialize(what, DroppedFormat)); }, [what]);
-        Lay(DroppedThing.Fresh(what, at));
+        if (IsShared) return GiveAway(Msg.LayDown, w => { WriteAt(w, at); WriteDropped(w, what, copper); }, what == null ? [] : [what], copper);
+        Lay(DroppedThing.Fresh(what, copper, at));
         return true;
     }
 
@@ -134,9 +169,10 @@ public partial class GameplaySession
         if (!_dropped.TryGetValue(number, out var thing)) return false;
         _reachedFor = thing.At;
         if (IsShared) { TellPlace(); Online?.Tell(Msg.TakeDropped, w => w.Write(number)); return true; }
-        if (HasTwinOf(thing.What)) { ShowMessage(CannotCarry); return true; }
+        if (thing.Copper == 0 && HasTwinOf(thing.What)) { ShowMessage(CannotCarry); return true; }
         Unlay(number);
-        Take(thing.What);
+        if (thing.Copper > 0) Take(thing.Copper);
+        else Take(thing.What);
         return true;
     }
 
@@ -146,6 +182,17 @@ public partial class GameplaySession
     {
         Say(ChatKind.Loot, $"You pick up {DroppedThing.NameOf(what)}.");
         LiftUp(what);
+    }
+
+    private void Take(int copper)
+    {
+        copper = Math.Min(copper, int.MaxValue - Combat.CoinsCopper);
+        Say(ChatKind.Loot, $"You pick up {Currency.Format(copper)}.");
+        Combat.AddCoins(copper);
+        if (!Sheet.IsCarrying && copper > 0) Sheet.CarryCoins(copper);
+        else Sheet.UpdateBag();
+        Weigh();
+        WorldChanged?.Invoke();
     }
 
     /// <summary>Something from the ground comes up on the pointer. When that has something already, it goes into the bags.</summary>
@@ -207,27 +254,35 @@ public partial class GameplaySession
     private void RestoreDropped(List<DroppedThing>? saved)
     {
         foreach (var thing in saved ?? [])
-            if (thing.UntilMs > DroppedThing.Now && float.IsFinite(thing.X + thing.Y + thing.Z) && Inventory.Sound(thing.What) is { } what) { thing.What = what; Lay(thing); }
+            if (thing.UntilMs > DroppedThing.Now && float.IsFinite(thing.X + thing.Y + thing.Z) && (thing.Copper > 0 ? new() : Inventory.Sound(thing.What)) is { } what) { thing.What = what; Lay(thing); }
     }
 
     // ------------------------------------------------------------------------------------------------ over the server
 
     /// <summary>On the server: a player puts something down. What cannot lie here goes back to them.</summary>
-    internal void LayServed(ushort id, Vector3 at, string text)
+    internal void LayServed(ushort id, Vector3 at, InventoryItem? what, int copper)
     {
-        if (!_fighters.TryGetValue(id, out var fighter) || ReadDropped(text) is not { } what) return;
-        if (_dropped.Count >= DroppedThing.Most || Inventory.HoldsFilled(what)) { Ear?.HandDropped(id, what); return; }
+        if (!_fighters.TryGetValue(id, out var fighter) || what == null && copper <= 0) return;
+        if (_dropped.Count >= DroppedThing.Most || Inventory.HoldsFilled(what)) { Ear?.HandDropped(id, what, copper); return; }
         Vector3 off = at - fighter.At;
         // Only somebody who floats high up lets things fall far.
         bool near = new Vector2(off.X, off.Z).Length() <= ServedReach && off.Y is <= ServedReach and >= -FallMeters - ServedReach;
-        Lay(DroppedThing.Fresh(what, near ? at : fighter.At));
+        Lay(DroppedThing.Fresh(what, copper, near ? at : fighter.At));
     }
 
     internal void TakeServed(ushort id, int number)
     {
         if (!_fighters.TryGetValue(id, out var fighter) || !_dropped.TryGetValue(number, out var thing) || fighter.At.DistanceTo(thing.At) > ServedReach) return;
         Unlay(number);
-        Ear?.HandDropped(id, thing.What);
+        Ear?.HandDropped(id, thing.What, thing.Copper);
+    }
+
+    /// <summary>An item, or else coins.</summary>
+    internal static (InventoryItem? What, int Copper) ReadDropped(BinaryReader r)
+    {
+        int copper = Math.Max(0, r.ReadInt32());
+        string text = r.ReadText();
+        return copper > 0 ? (null, copper) : (ReadDropped(text), 0);
     }
 
     internal static InventoryItem? ReadDropped(string text)
@@ -236,7 +291,11 @@ public partial class GameplaySession
         catch (JsonException) { return null; }
     }
 
-    internal static void WriteDropped(BinaryWriter w, InventoryItem what) => w.WriteText(JsonSerializer.Serialize(what, DroppedFormat));
+    internal static void WriteDropped(BinaryWriter w, InventoryItem? what, int copper)
+    {
+        w.Write(copper);
+        w.WriteText(copper > 0 ? "" : JsonSerializer.Serialize(what, DroppedFormat));
+    }
     private static void WriteAt(BinaryWriter w, Vector3 at) { w.Write(at.X); w.Write(at.Y); w.Write(at.Z); }
 
     internal static void WriteDropped(BinaryWriter w, IReadOnlyCollection<KeyValuePair<int, DroppedThing>> things)
@@ -258,10 +317,12 @@ public partial class GameplaySession
                 break;
             case DropNews.Gone: Hide(r.ReadInt32()); break;
             case DropNews.Yours:
-                if (ReadDropped(r.ReadText()) is not { } mine) break;
+                var (yours, coins) = ReadDropped(r);
+                if (coins > 0) Take(coins);
+                if (yours is not { } mine) break;
                 // Only now does this game know what it is. What the player cannot carry goes back to where it lay.
                 var spot = _reachedFor is { } reached && reached.DistanceTo(_world.Player!.GlobalPosition) < ServedReach ? reached : DropPlace();
-                if (HasTwinOf(mine) && spot is { } at && _dropped.Count < DroppedThing.Most && PutDown(mine, at)) ShowMessage(CannotCarry);
+                if (HasTwinOf(mine) && spot is { } at && _dropped.Count < DroppedThing.Most && PutDown(mine, 0, at)) ShowMessage(CannotCarry);
                 else Take(mine);
                 break;
         }

@@ -1,5 +1,12 @@
 # EverQuest changelog
 
+## Unreleased — Pick up coins
+
+- A click on your money in the character window, or on either amount in the bank, asks how much platinum, gold, silver and copper to take. The coins then hang on the pointer.
+- Click the ground to drop them, another player to trade them, a creature to give them, or the bank to store them. A click on your money or Escape puts them back.
+- Dropped coins lie there as the same small bag as everything else, and whoever picks it up finds out what is in it.
+- Game and server have to be updated together.
+
 ## Unreleased — Flat ladders are run up
 
 - Ladders of 65 degrees or flatter, such as the leaning one in Permafrost, are run up and down like a hill instead of climbed. There are seven: in Permafrost, both parts of Guk and Ak'Anon.

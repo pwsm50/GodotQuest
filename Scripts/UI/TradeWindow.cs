@@ -9,17 +9,16 @@ internal partial class TradeWindow : CanvasLayer
 {
     internal const int Places=8;
     private const int Pitch=126, Left=24, RightSide=554;
-    private static readonly (string Name,int Worth)[] Units=[("p",1000),("g",100),("s",10),("c",1)];
     private readonly Label _title,_theirName,_theirCoins,_status;
     private readonly Button _accept;
     private readonly Panel _theirs;
-    private readonly LineEdit[] _coins=new LineEdit[4];
+    private readonly CoinFields _coins;
     private readonly ItemCell[] _give=new ItemCell[Places],_get=new ItemCell[Places];
     private readonly Func<int> _purse;
     private Inventory _pack;
     private readonly InventoryItem _none=new(){Slots=new InventoryItem?[Places]};
     private InventoryItem _shown;
-    private bool _filling,_theyAccept;
+    private bool _theyAccept;
 
     internal ushort Partner {get;private set;}
     internal string PartnerName {get;private set;}="";
@@ -51,13 +50,7 @@ internal partial class TradeWindow : CanvasLayer
             _give[i]=sheet.MakeCell(p,Left+x,y,128,()=>_pack.Offer??_none,i);
             _get[i]=sheet.MakeView(p,RightSide+x,y,128,()=>_shown,i);
         }
-        for(int i=0;i<4;i++)
-        {
-            _coins[i]=At(p,new LineEdit{MaxLength=6,PlaceholderText="0"},Left+i*Pitch,418,88,52);
-            Field(_coins[i],22);
-            _coins[i].TextChanged+=_=>Price();
-            Txt(p,Coins.For(Units[i].Name)+Units[i].Name,Left+i*Pitch+90,418,28,52,16,Gold);
-        }
+        _coins=new(p,Left,418,Pitch,Price,()=>sheet.DropCoins(_pack.Offer));
         _theirCoins=Txt(p,"",RightSide+4,418,486,52,24,Gold);
         Rule(p,24,492,1030);
         _status=Txt(p,"",28,504,700,80,20,Muted,wrap:true);
@@ -69,9 +62,7 @@ internal partial class TradeWindow : CanvasLayer
     {
         (_pack,Partner,PartnerName)=(pack,partner,name);
         _title.Text=$"Trade with {name}";
-        _filling=true;
-        foreach(var coin in _coins) coin.Text="";
-        _filling=false;
+        _coins.Clear();
         Show([],0,false);
         Show();
     }
@@ -93,24 +84,21 @@ internal partial class TradeWindow : CanvasLayer
         foreach(var cell in _give) cell.Update(false);
         foreach(var cell in _get) cell.Update(false);
         bool closed=_pack.Sealed;
-        foreach(var coin in _coins) if(coin.Editable==closed) { coin.Editable=!closed; if(closed) coin.ReleaseFocus(); }
+        for(int i=0;i<4;i++) if(_coins[i] is var coin && coin.Editable==closed) { coin.Editable=!closed; if(closed) coin.ReleaseFocus(); }
         _accept.Text=closed ? "Take back" : "Accept";
         _status.Text=closed ? $"Waiting for {PartnerName}." : "Any change means that both have to accept again.";
     }
 
     private void Price()
     {
-        if(_filling) return;
-        long sum=0;
-        for(int i=0;i<4;i++) if(int.TryParse(_coins[i].Text,out int n) && n>0) sum+=(long)n*Units[i].Worth;
-        int most=_pack.OfferCopper+_purse();
-        if(sum>most)
-        {
-            sum=most;
-            _filling=true;
-            for(int i=0,left=most;i<4;left%=Units[i++].Worth) _coins[i].Text=left/Units[i].Worth is >0 and var n ? n.ToString() : "";
-            _filling=false;
-        }
-        Priced?.Invoke((int)sum);
+        _coins.Limit(_pack.OfferCopper+_purse());
+        Priced?.Invoke((int)_coins.Typed);
+    }
+
+    /// <summary>Coins from the pointer come on top of what is offered.</summary>
+    internal void AddCoins(int copper)
+    {
+        _coins.Fill((int)Math.Min((long)_pack.OfferCopper+copper,int.MaxValue));
+        Price();
     }
 }

@@ -53,7 +53,8 @@ internal static class ItemDrag
 internal partial class DragPicture : Control
 {
     private const int Side=64;
-    private readonly TextureRect _icon;
+    private readonly Control _icon;
+    private readonly Vector2 _middle=Vector2.One*Side/2;
 
     internal DragPicture(ItemDef item,int count=0)
     {
@@ -67,10 +68,25 @@ internal partial class DragPicture : Control
         new StackBadge(_icon,Side).Count(count);
     }
 
+    /// <summary>An amount of coins. The first of them is under the pointer.</summary>
+    internal DragPicture(int copper)
+    {
+        MouseFilter=MouseFilterEnum.Ignore;
+        var layer=new CanvasLayer{Layer=50};
+        AddChild(layer);
+        var top=new Control{MouseFilter=MouseFilterEnum.Ignore};
+        layer.AddChild(top);
+        var amount=Folio.Txt(top,Coins.Of(copper),0,0,500,40,28,Folio.Gold,bold:true);
+        amount.AddThemeColorOverride("font_outline_color",Colors.Black);
+        amount.AddThemeConstantOverride("outline_size",7);
+        _icon=amount;
+        _middle=new(14,20);
+    }
+
     public override void _Ready()=>Follow(GetViewport().GetMousePosition());
     public override void _Input(InputEvent input)
     {
         if(input is InputEventMouseMotion motion) Follow(motion.Position);
     }
-    private void Follow(Vector2 pointer)=>_icon.Position=pointer-Vector2.One*Side/2;
+    private void Follow(Vector2 pointer)=>_icon.Position=pointer-_middle;
 }

@@ -33,7 +33,7 @@ public partial class GameplaySession
     private bool IsTrading => Character.Inventory.Offer != null;
 
     /// <summary>Asks the server to open a trade. An item on the pointer becomes the first thing offered.</summary>
-    private bool TradeWith(SpawnedNpc? actor)
+    internal bool TradeWith(SpawnedNpc? actor)
     {
         if (Online == null || actor == null || _peers.FirstOrDefault(p => p.Value.Actor == actor) is not { Value: not null, Key: var id }) return false;
         if (IsTrading) { if (Trading.Partner == id) Sheet.DropCarried(Character.Inventory.Offer!); else ShowMessage("You are already trading."); return true; }

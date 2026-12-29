@@ -18,6 +18,7 @@ public partial class GameplaySession
     {
         AddChild(Bank = new BankWindow(Sheet, () => Combat.CoinsCopper));
         Bank.Moved += MoveCoins;
+        Sheet.CoinsBanked += MoveCoins;
         Bank.Closed += CloseBank;
         Combat.PlayerDied += CloseBank;
     }

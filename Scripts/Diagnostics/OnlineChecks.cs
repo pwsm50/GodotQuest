@@ -578,6 +578,11 @@ internal static class OnlineChecks
                 await GhostChecks.Online(app.World, friend, p => Now(p, AvatarAnimState.Idle), Check, Until, Wait, Picture);
                 return failures == 0;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "trades")
+            {
+                await Trades(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until, Wait, Picture);
+                return failures == 0;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "social")
             {
                 await SocialChecks.Online(app, friend, look, (p, veiled) => friend.Move(Now(p, AvatarAnimState.Idle) with { Veiled = veiled }), Check, Until, Wait, Picture);
@@ -2753,7 +2758,11 @@ internal static class OnlineChecks
         Press(game.Sheet.CellForTest(8)); Press(game.Trading.GiveForTest(2));
         game.Sheet.PutBack();
         var line = game.Trading.CoinForTest(0);
-        line.Text = "2"; line.EmitSignal(LineEdit.SignalName.TextChanged, "2");
+        line.Text = "1"; line.EmitSignal(LineEdit.SignalName.TextChanged, "1");
+        game.Sheet.CarryCoins(700); Press(game.Trading.GiveForTest(5));
+        Check(!game.Sheet.IsCarrying && pack.OfferCopper == 1700 && line.Text == "1" && game.Trading.CoinForTest(1).Text == "7", "coins on the pointer come on top of the offer");
+        game.Sheet.CarryCoins(300); game.SelectTarget(game.OtherPlayers.Single());
+        Check(game.TradeWith(game.OtherPlayers.Single()) && !game.Sheet.IsCarrying, "also with a click on the player");
         await Until(() => copper == 2000 && goods.Contains(plain[0].Id) && goods.Contains(plain[1].Id), "the player's offer", 5);
         Check(!goods.Contains(bound.Id) && Held(bound.Id) == bounds, "No Drop items stay, in a bag as well");
         Check(game.Combat.CoinsCopper == purse - 2000 && Held(plain[0].Id) == first - 1, "what is offered is set aside");
@@ -2768,6 +2777,8 @@ internal static class OnlineChecks
         Press(game.Sheet.CellForTest(10));
         Press(game.Trading.GiveForTest(0));
         Check(!game.Sheet.IsCarrying && pack.Offer!.Slots[0]?.Id == plain[0].Id, "after a yes the offer is closed");
+        game.Sheet.CarryCoins(100); Press(game.Trading.GiveForTest(5));
+        Check(!game.Sheet.IsCarrying && pack.OfferCopper == 2000 && game.Combat.CoinsCopper == purse - 2000, "for coins too");
         int old = version;
         Offer(300, new InventoryItem { Id = plain[2].Id });
         await Until(() => !theirs && !pack.Sealed && version > old, "the new offer", 5);
@@ -2811,8 +2822,10 @@ internal static class OnlineChecks
         await Until(() => ends == 1 && !game.Trading.Visible, "the server to end it", 5);
         Check(why.Contains("filled bag") && pack.Offer == null, "the server refuses a bag with a filled bag in it");
         serial = 0; trade = 0;
-        game.ChatInput("/trade");
+        game.Sheet.CarryCoins(500);
+        game.TradeWith(game.OtherPlayers.Single());
         await Until(() => game.Trading.Visible && trade > 0, "the third trade", 5);
+        Check(pack.OfferCopper == 500, "coins on the pointer are offered as the trade opens");
         Press(game.Sheet.CellForTest(6)); Press(game.Trading.GiveForTest(5));
         if (pack.Offer!.Slots.All(s => s == null)) { Press(game.Sheet.CellForTest(Array.FindIndex(pack.Root.Slots, s => s?.Id == plain[0].Id))); Press(game.Trading.GiveForTest(5)); }
         await Wait(.2);

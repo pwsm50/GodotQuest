@@ -19,6 +19,12 @@ public partial class GameplaySession
         Giving = new GiveWindow(Sheet, Character, () => Character.Inventory.Handing, () => Combat.CoinsCopper);
         AddChild(Giving);
         Giving.Given += Give;
+        Sheet.CoinsGiven += (copper, offer) =>
+        {
+            if (!offer) Giving.AddCoins(copper);
+            else if (Character.Inventory.Sealed) ShowMessage("You have accepted this trade. Take that back first.");
+            else Trading.AddCoins(copper);
+        };
         Giving.Cancelled += CancelGiving;
     }
 

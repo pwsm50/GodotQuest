@@ -246,6 +246,7 @@ public partial class GameplaySession
     /// <summary>Hands what is under the pointer to the player's own pet.</summary>
     internal bool GiveToPet(SpawnedNpc npc)
     {
+        if (Sheet.CarriedCoins > 0 && Combat.Pet != null && PetAt(npc)?.Pet == Combat.Pet) { ShowMessage($"{npc.Name} has no use for coins."); return true; }
         if (Sheet.CarriedId is not { } carried || PetAt(npc) is not { } known || known.Pet != Combat.Pet) return false;
         GiveToPet(carried);
         return true;

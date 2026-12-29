@@ -3,42 +3,28 @@ using static CampCheck.UI.Folio;
 
 namespace CampCheck.UI;
 
-/// <summary>Asks how many of a stack to pick up. Enter accepts. Escape or a click elsewhere cancels.</summary>
-internal partial class AmountPrompt : CanvasLayer
+/// <summary>Asks how many of a stack to pick up. Enter accepts.</summary>
+internal partial class AmountPrompt : PointerPrompt
 {
-    private readonly Control _root;
-    private readonly Panel _box;
-    private readonly Label _title;
     private readonly LineEdit _amount;
     private int _most;
     private Action<int>? _chosen;
     internal LineEdit FieldForTest=>_amount;
 
-    internal AmountPrompt()
+    internal AmountPrompt() : base("AmountRoot",300)
     {
-        Layer=49;
-        _root=Root(this,"AmountRoot");
-        _root.MouseFilter=Control.MouseFilterEnum.Stop;
-        _root.GuiInput+=e=>{ if(e is InputEventMouseButton {Pressed:true}) Close(); };
-        _box=Box(_root,0,0,300,124,"101219","77603a",14);
-        _box.MouseFilter=Control.MouseFilterEnum.Stop;
-        _title=Txt(_box,"",16,8,268,40,20,Gold);
-        _amount=At(_box,new LineEdit{MaxLength=4,SelectAllOnFocus=true},14,54,170,54);
+        _amount=At(Frame,new LineEdit{MaxLength=4,SelectAllOnFocus=true},14,54,170,54);
         Field(_amount);
         _amount.TextSubmitted+=_=>Accept();
-        Btn(_box,"Take",194,54,92,54,Accept,size:21);
-        Hide();
+        Btn(Frame,"Take",194,54,92,54,Accept,size:21);
     }
 
     internal void Ask(string name,int most,Action<int> chosen)
     {
         (_most,_chosen)=(most,chosen);
-        _title.Text=$"{name}  ·  1 to {most}";
+        Title.Text=$"{name}  ·  1 to {most}";
         _amount.Text=most.ToString();
-        Show();
-        _box.Position=(_root.GetLocalMousePosition()+new Vector2(12,12)).Clamp(Vector2.Zero,(_root.Size-_box.Size).Max(Vector2.Zero));
-        _amount.GrabFocus();
-        _amount.SelectAll();
+        Open(_amount);
     }
 
     private void Accept()
@@ -48,18 +34,40 @@ internal partial class AmountPrompt : CanvasLayer
         Close();
         chosen?.Invoke(Math.Min(count,_most));
     }
+}
 
-    internal void Close()
+/// <summary>Asks how many coins to pick up, of each kind. Enter accepts.</summary>
+internal partial class CoinPrompt : PointerPrompt
+{
+    private readonly CoinFields _coins;
+    private int _most;
+    private Action<int>? _chosen;
+    internal LineEdit CoinForTest(int i)=>_coins[i];
+    internal Button TakeForTest {get;}
+    internal Button AllForTest {get;}
+
+    internal CoinPrompt() : base("CoinPromptRoot",720)
     {
-        _chosen=null;
-        _amount.ReleaseFocus();
-        Hide();
+        _coins=new(Frame,14,54,126,()=>_coins!.Limit(_most));
+        for(int i=0;i<4;i++) _coins[i].TextSubmitted+=_=>Take(_coins.Typed);
+        TakeForTest=Btn(Frame,"Take",522,54,92,54,()=>Take(_coins.Typed),size:21);
+        AllForTest=Btn(Frame,"All",622,54,84,54,()=>Take(_most),size:21);
     }
 
-    public override void _Input(InputEvent input)
+    /// <param name="unit">Which kind the player typed at first: 0 for platinum to 3 for copper.</param>
+    internal void Ask(int most,int unit,Action<int> chosen)
     {
-        if(!Visible || input is not InputEventKey {Pressed:true} key || (key.Keycode!=Key.Escape && key.PhysicalKeycode!=Key.Escape)) return;
+        (_most,_chosen)=(most,chosen);
+        Title.Text=$"Up to {Coins.Of(most)}";
+        _coins.Clear();
+        Open(_coins[unit]);
+    }
+
+    private void Take(long copper)
+    {
+        if(copper<=0) return;
+        var chosen=_chosen;
         Close();
-        GetViewport().SetInputAsHandled();
+        chosen?.Invoke((int)Math.Min(copper,_most));
     }
 }

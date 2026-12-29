@@ -82,7 +82,7 @@ public partial class CharacterSheetUI
     internal Button CellForTest(int i)=>_cells[i].Button;
     internal AmountPrompt PromptForTest=>_prompt;
     internal Label MoneyForTest=>_money;
-    internal bool IsCarrying=>_carried!=null;
+    internal bool IsCarrying=>_carried!=null || _coinsHeld>0;
     internal string? CarriedId=>_carried?.Id;
 
     internal static (string,int) ItemSymbol(ItemDef item)=>GameIcons.Item(item.Id) is {} icon ? (icon,0) :
@@ -91,10 +91,11 @@ public partial class CharacterSheetUI
     private void BuildInventory(Control p)
     {
         AddChild(_prompt);
+        AddChild(_coinPrompt);
         Txt(p,"INVENTORY",964,928,340,56,30,Gold,true);
         _money=Txt(p,"",1306,928,442,56,25,Gold,align:Right);
-        _money.MouseFilter=Control.MouseFilterEnum.Stop;
-        HoverCard.Attach(_money,()=>CampCheck.UI.Coins.Weights(Coins?.Invoke()??0));
+        TakeCoinsFrom(_money,false);
+        HoverCard.Attach(_money,()=>IsCarrying ? [] : CampCheck.UI.Coins.Weights(Coins?.Invoke()??0));
         Rule(p,964,988,788);
         _delete=Btn(p,"Destroy",1632,998,112,56,DeleteCarried,size:21);
         ItemDrag.Source(_delete,()=>null,item=>ThrownAway?.Invoke(item,Input.IsKeyPressed(Key.Shift) ? 1 : 0));
@@ -154,7 +155,7 @@ public partial class CharacterSheetUI
     /// <summary>Puts the carried item in the first free slot of a container.</summary>
     internal void DropCarried(InventoryItem into)
     {
-        if(_carried is not {} held) return;
+        if(DropCoins(into) || _carried is not {} held) return;
         int free=Array.IndexOf(into.Slots,null);
         if(into==_character.Inventory.Handing)
         {
@@ -280,6 +281,7 @@ public partial class CharacterSheetUI
     private void ClickCell(ItemCell cell)
     {
         HideItem();
+        if(DropCoins(cell.Bag)) return;
         if(_carried is {} held) { Drop(held,cell,_carriedCount); return; }
         if(cell.Stack is not {} stack || ItemDatabase.Get(stack.Id) is not {} item) return;
         if(Input.IsKeyPressed(Key.Shift) && item.Kind!=ItemKind.Other)
@@ -307,6 +309,7 @@ public partial class CharacterSheetUI
     private void ClickGear(EquipSlot slot)
     {
         HideItem();
+        if(_coinsHeld>0) { PutBack(); return; }
         if(_carried is {} held)
         {
             if(!Fits(held,slot)) Notice?.Invoke(NotThere);
@@ -342,6 +345,7 @@ public partial class CharacterSheetUI
     internal void StopCarrying()
     {
         _prompt.Close();
+        _coinPrompt.Close();
         PutDownOwn();
     }
 
@@ -407,7 +411,7 @@ public partial class CharacterSheetUI
         _carried=null;
         _source=_carriedStack=null;
         _carriedGear=null;
-        _carriedCount=0;
+        _carriedCount=_coinsHeld=0;
         _picture?.QueueFree();
         _picture=null;
     }
@@ -478,6 +482,7 @@ public partial class CharacterSheetUI
     /// <summary>The world was clicked. False when nothing was carried.</summary>
     internal bool DropOnGround()
     {
+        if(LeaveCoins(CoinsDown)) return true;
         if(_carried is not {} held) return false;
         PutDown?.Invoke(held,_carriedCount);
         return true;
@@ -488,7 +493,7 @@ public partial class CharacterSheetUI
 
     private void DeleteCarried()
     {
-        if(_carried is {} held) ThrownAway?.Invoke(held,_carriedCount);
+        if(!LeaveCoins(CoinsThrownAway) && _carried is {} held) ThrownAway?.Invoke(held,_carriedCount);
     }
 
     public override void _Notification(int what)
@@ -541,7 +546,9 @@ public partial class CharacterSheetUI
 
     internal void UpdateBag()
     {
-        _money.Text=CampCheck.UI.Coins.Of(Coins?.Invoke()??0,true);
+        // Something else may have used up the coins.
+        if(_coinsHeld>CoinsIn(_coinsOfBank)) LetGo();
+        _money.Text=CampCheck.UI.Coins.Of(CoinsLeftIn(false),true);
         // Another class loadout or a sale elsewhere can take the carried item away.
         if(_carriedStack!=null && (_source!.Slots[_index]!=_carriedStack || !_character.Inventory.Holds(_source)) ||
             _carriedGear is {} slot && _character.GetEquippedItem(slot)?.Id!=_carried?.Id || InHand && _carriedStack!.Count!=_pictured) LetGo();

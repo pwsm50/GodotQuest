@@ -236,6 +236,37 @@ internal static class DupeChecks
         await Back();
         Check(Lying() + Has(plain[3]) == 1, $"dropped while the cable is pulled, too ({Lying()} on the ground, {Has(plain[3])} in the bags)");
 
+        // ---- coins, on the pointer and on the ground
+        others = Game().Dropped.Count;
+        int coins = Game().Combat.CoinsCopper;
+        Game().Sheet.CarryCoins(600);
+        app.Online!.CutForTest();
+        await Back();
+        Check(Game().Combat.CoinsCopper == coins && !Game().Sheet.IsCarrying, $"coins on the pointer when the cable is pulled are in the purse, once ({Game().Combat.CoinsCopper - coins})");
+        async Task DropCoins(bool answer)
+        {
+            Game().Settings.ConfirmDrop = false;
+            Game().Sheet.CarryCoins(600);
+            if (!Game().Sheet.DropOnGround()) throw new InvalidOperationException("no coins were dropped");
+            if (answer) await app.Online!.CutAnswersForTest();
+            else app.Online!.CutForTest();
+            await Back();
+        }
+        await DropCoins(true);
+        Check(Lying() == 1 && Game().Combat.CoinsCopper == coins - 600, $"coins dropped while the answer gets lost lie there once ({Lying()}, {Game().Combat.CoinsCopper - coins})");
+        Game().PickUp(Game().DroppedThingForTest(Newest()));
+        await app.Online!.CutAnswersForTest();
+        await Back();
+        Check(Lying() == 0 && Game().Combat.CoinsCopper == coins, $"picked up while the answer gets lost, they come once ({Lying()}, {Game().Combat.CoinsCopper - coins})");
+        await DropCoins(false);
+        Check(Lying() * 600 + Game().Combat.CoinsCopper == coins, $"dropped while the cable is pulled, they are in one place ({Lying()}, {Game().Combat.CoinsCopper - coins})");
+        if (Lying() == 1)
+        {
+            Game().PickUp(Game().DroppedThingForTest(Newest()));
+            await Until(() => Lying() == 0 && Game().Combat.CoinsCopper == coins, "the coins back", 5);
+        }
+        Game().Sheet.PutBack();
+
         // ---- a quest
         await app.TravelAsync(app.World!, "gfaydark", null);
         await Until(() => app.World?.Gameplay is { HasCreatures: true } && app.World.ZoneCode == "gfaydark", "the quest's zone", 60);

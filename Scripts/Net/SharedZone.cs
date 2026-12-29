@@ -252,7 +252,7 @@ internal sealed partial class SharedZone : IZoneEar
             if (!_rowed.Do(id, what, boat)) Send(id, Msg.Rowed, w => RowBook.Write(w, false, [_rowed.At(boat.Boat)]));
             return;
         }
-        if (kind == Msg.LayDown) { _game.LayServed(id, new Vector3(r.ReadFinite(), r.ReadFinite(), r.ReadFinite()), r.ReadText()); return; }
+        if (kind == Msg.LayDown) { var at = new Vector3(r.ReadFinite(), r.ReadFinite(), r.ReadFinite()); var (what, copper) = GameplaySession.ReadDropped(r); _game.LayServed(id, at, what, copper); return; }
         if (kind == Msg.TakeDropped) { _game.TakeServed(id, r.ReadInt32()); return; }
         ushort number = r.ReadUInt16();
         if (number == 0 || number > _known.Count) return;
@@ -614,7 +614,7 @@ internal sealed partial class SharedZone : IZoneEar
         => tell(w => { w.Write((byte)DropNews.Lies); GameplaySession.WriteDropped(w, things); });
     public void Dropped(int number, DroppedThing thing) => TellDropped(w => All(Msg.Dropped, w), [new(number, thing)]);
     public void Undropped(int number) => All(Msg.Dropped, w => { w.Write((byte)DropNews.Gone); w.Write(number); });
-    public void HandDropped(ushort to, InventoryItem what) => Send(to, Msg.Dropped, w => { w.Write((byte)DropNews.Yours); GameplaySession.WriteDropped(w, what); });
+    public void HandDropped(ushort to, InventoryItem? what, int copper) => Send(to, Msg.Dropped, w => { w.Write((byte)DropNews.Yours); GameplaySession.WriteDropped(w, what, copper); });
 
     public void Holds(SpawnedNpc npc) { if (npc.Number != 0) All(Msg.Holding, w => WriteHolding(w, npc)); }
     private static void WriteHolding(BinaryWriter w, SpawnedNpc npc)

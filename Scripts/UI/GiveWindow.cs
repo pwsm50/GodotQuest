@@ -10,10 +10,9 @@ internal partial class GiveWindow : CanvasLayer
 {
     internal const int Places=4;
     private const int Pitch=126, Left=24, Small=44, MostShown=11;
-    private static readonly (string Name,int Worth)[] Units=[("p",1000),("g",100),("s",10),("c",1)];
     private readonly Label _title,_holds;
     private readonly Button _give;
-    private readonly LineEdit[] _coins=new LineEdit[4];
+    private readonly CoinFields _coins;
     private readonly ItemCell[] _cells=new ItemCell[Places];
     private readonly Control _held;
     private readonly Func<int> _purse;
@@ -23,7 +22,6 @@ internal partial class GiveWindow : CanvasLayer
     private IReadOnlyList<int> _holding=[];
     private string _shown="";
     private int _icons=-1;
-    private bool _filling;
 
     internal event Action? Given, Cancelled;
     internal Button GiveForTest=>_give;
@@ -45,13 +43,7 @@ internal partial class GiveWindow : CanvasLayer
         Btn(p,"×",476,18,56,56,()=>Cancelled?.Invoke(),size:32);
         Rule(p,24,84,504);
         for(int i=0;i<Places;i++) _cells[i]=sheet.MakeCell(p,Left+i*Pitch,100,128,()=>_things()??_none,i);
-        for(int i=0;i<4;i++)
-        {
-            _coins[i]=At(p,new LineEdit{MaxLength=6,PlaceholderText="0"},Left+i*Pitch,242,88,52);
-            Field(_coins[i],22);
-            _coins[i].TextChanged+=_=>Clamp();
-            Txt(p,Coins.For(Units[i].Name)+Units[i].Name,Left+i*Pitch+90,242,28,52,16,Gold);
-        }
+        _coins=new(p,Left,242,Pitch,()=>_coins!.Limit(_purse()),()=>sheet.DropCoins(_things()));
         Rule(p,24,310,504);
         _holds=Txt(p,"",28,318,496,36,20,Muted);
         _held=At(p,new Control{MouseFilter=Control.MouseFilterEnum.Ignore},Left,358,504,Small);
@@ -65,9 +57,7 @@ internal partial class GiveWindow : CanvasLayer
     {
         _title.Text=$"Give to {name}";
         _title.TooltipText=name;
-        _filling=true;
-        foreach(var coin in _coins) coin.Text="";
-        _filling=false;
+        _coins.Clear();
         _shown="";
         _icons=-1;
         Show();
@@ -93,32 +83,14 @@ internal partial class GiveWindow : CanvasLayer
         }
     }
 
-    internal int Copper
-    {
-        get
-        {
-            long sum=0;
-            for(int i=0;i<4;i++) if(int.TryParse(_coins[i].Text,out int n) && n>0) sum+=(long)n*Units[i].Worth;
-            return (int)Math.Min(sum,_purse());
-        }
-    }
+    internal int Copper=>(int)Math.Min(_coins.Typed,_purse());
+    /// <summary>Coins from the pointer come on top of what is there.</summary>
+    internal void AddCoins(int copper)=>_coins.Fill((int)Math.Min((long)Copper+copper,_purse()));
 
     public override void _Process(double delta)
     {
         if(!Visible) return;
         foreach(var cell in _cells) cell.Update(false);
         _give.Disabled=Copper==0 && _things()?.Slots.Any(s=>s!=null)!=true;
-    }
-
-    /// <summary>Nobody can give more than they have.</summary>
-    private void Clamp()
-    {
-        if(_filling) return;
-        long sum=0;
-        for(int i=0;i<4;i++) if(int.TryParse(_coins[i].Text,out int n) && n>0) sum+=(long)n*Units[i].Worth;
-        if(sum<=_purse()) return;
-        _filling=true;
-        for(int i=0,left=_purse();i<4;left%=Units[i++].Worth) _coins[i].Text=left/Units[i].Worth is >0 and var n ? n.ToString() : "";
-        _filling=false;
     }
 }

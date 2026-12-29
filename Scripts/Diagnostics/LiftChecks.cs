@@ -37,7 +37,7 @@ internal static class LiftChecks
         public void Lifted(int number) { }
         public void Dropped(int number, DroppedThing thing) { }
         public void Undropped(int number) { }
-        public void HandDropped(ushort to, InventoryItem what) { }
+        public void HandDropped(ushort to, InventoryItem? what, int copper) { }
         public void UseDoor(int id, bool open) => book.Force(id, open);
         public (float Height, bool Moves)? LiftAt(int id) => book.LiftAt(id);
     }

@@ -59,9 +59,12 @@ The planning checkpoint was pushed as 1e334b7. The implementation below is in th
 - The coins are four characters of a small colored font, `Textures/coins.ttf`, drawn by `python3 tools/build-coins.py`. Every font of the game falls back to it, so a new font has to go through `Coins.Teach`.
 - Amounts always go platinum, gold, silver, copper. Only the ids of saved quest notes keep the old order (`QuestRecord.IdOf`).
 - The pointer over the money in the character window, or over "With you" in the bank, tells what those coins weigh (`Coins.Weights`), by the same rule as the [load](survival.md#weight).
+- A click on that money, or on either amount in the bank, asks how much to take (`CoinPrompt`), and the coins hang on the pointer. A click puts them on the ground, into a trade, to a creature or into the bank, and on the inventory or with Escape they go back.
+- Coins on the pointer are only an amount (`Scripts/UI/Sheet/CarriedCoins.cs`). The purse or the bank has them until they are put somewhere, so nothing can lose or double them when a connection breaks. Coins from the bank go only to the purse or back.
+- Windows in which players type an amount use `CoinFields`.
 - Saves, messages to the server and log files keep the plain text of `Currency.Format`. Put coins in only where a text goes on the screen, and take them out of input fields with `Coins.Without`.
 - `Coins.In` also finds what players and creatures write, such as "75pp" or "20 gold pieces". A lone "5s" counts as silver unless it follows "in", "every", "after" or "lasts".
-- `CAMP_CHECK_INVENTORY_ONLY=coins` with `--self-test` checks this. With a display it saves pictures of the windows.
+- `CAMP_CHECK_INVENTORY_ONLY=coins` with `--self-test` checks this, and `=carry` the coins on the pointer. With a display both save pictures. `CAMP_CHECK_ONLINE_ONLY=trades`, `=drops` and `=dupes` cover coins between players.
 
 ### Gear slots
 

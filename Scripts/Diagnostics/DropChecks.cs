@@ -11,6 +11,20 @@ namespace CampCheck.Diagnostics;
 /// <summary>Items that the player drops on the ground or deletes. InventoryChecks runs Local, OnlineChecks runs Online.</summary>
 internal static class DropChecks
 {
+    /// <summary>A place in the picture without windows and creatures.</summary>
+    internal static Vector2 Ground(GameplaySession game, Action<Vector2> point)
+    {
+        var view = game.GetViewport();
+        var size = view.GetVisibleRect().Size;
+        for (float y = .9f; y > .1f; y -= .05f)
+            for (float x = .95f; x > .3f; x -= .05f)
+            {
+                point(size * new Vector2(x, y));
+                if (view.GuiGetHoveredControl() == null && game.Actors.PickVisible(view.GetCamera3D(), size * new Vector2(x, y)) == null) return size * new Vector2(x, y);
+            }
+        return default;
+    }
+
     internal static async Task Local(GameplaySession game, Action<bool, string> Check, Action<Control, MouseButton> click, Action<Control, Vector2> drag, Action<Vector2> point, Action<bool> press, Func<Task> frames, Func<string, Task> capture)
     {
         var sheet = game.Sheet;
@@ -31,16 +45,7 @@ internal static class DropChecks
         sheet.Open();
         await frames();
 
-        // A place in the picture without windows and creatures.
-        var view = game.GetViewport();
-        Vector2 ground = default;
-        var size = view.GetVisibleRect().Size;
-        for (float y = .9f; y > .1f && ground == default; y -= .05f)
-            for (float x = .95f; x > .3f && ground == default; x -= .05f)
-            {
-                point(size * new Vector2(x, y));
-                if (view.GuiGetHoveredControl() == null && game.Actors.PickVisible(view.GetCamera3D(), size * new Vector2(x, y)) == null) ground = size * new Vector2(x, y);
-            }
+        var ground = Ground(game, point);
         Check(ground != default, "some of the world is in sight");
         void World() { point(ground); press(true); press(false); }
         DroppedThing Last() => game.Dropped.MaxBy(d => d.Key).Value;
@@ -225,6 +230,10 @@ internal static class DropChecks
         World();
         Check(character.GetEquippedItem(EquipSlot.Head) == null && Last().What.Id == worn.Id, "worn gear can be dropped as well");
 
+        game.Settings.ConfirmDrop = true;
+        game.Settings.SetAsks(Question.DeleteItem, true);
+        await CoinChecks.Carry(game, Check, click, World, point, frames, capture);
+
         foreach (var thing in game.Dropped.Values) thing.UntilMs = DroppedThing.Now - 1;
         for (int i = 0; i < 8; i++) game.Tick(.25);
         Check(game.Dropped.Count == 0, "after its time it is gone");
@@ -244,6 +253,7 @@ internal static class DropChecks
         await Until(() => game.OtherPlayers.FirstOrDefault() is { } other && Math.Abs(other.WorldX - spot.X - 2) < 1, "the second player close by", 5);
         var lies = new Dictionary<int, Vector3>();
         InventoryItem? got = null;
+        int gotCoins = 0;
         void Hear(Msg kind, BinaryReader r)
         {
             if (kind != Msg.Dropped) return;
@@ -254,11 +264,11 @@ internal static class DropChecks
                     if (r.BaseStream.Position != r.BaseStream.Length) lies[-1] = default;
                     break;
                 case DropNews.Gone: lies.Remove(r.ReadInt32()); break;
-                case DropNews.Yours: got = GameplaySession.ReadDropped(r.ReadText()); break;
+                case DropNews.Yours: (got, gotCoins) = GameplaySession.ReadDropped(r); break;
             }
         }
         friend.Shared += Hear;
-        void Lay(string text, Vector3 at) => friend.Tell(Msg.LayDown, w => { w.Write(at.X); w.Write(at.Y); w.Write(at.Z); w.WriteText(text); });
+        void Lay(string text, Vector3 at) => friend.Tell(Msg.LayDown, w => { w.Write(at.X); w.Write(at.Y); w.Write(at.Z); w.Write(0); w.WriteText(text); });
 
         bool asks = game.Settings.ConfirmDrop;
         game.Settings.ConfirmDrop = false;
@@ -335,12 +345,37 @@ internal static class DropChecks
         pack.Root.Slots[0] = null;
         game.Sheet.UpdateBag();
 
+        // Coins.
+        int money = game.Combat.CoinsCopper;
+        game.Combat.AddCoins(5000);
+        game.Sheet.CarryCoins(3210);
+        Check(game.Sheet.DropOnGround() && game.Combat.CoinsCopper == money + 1790 && !game.Sheet.IsCarrying, "the first player drops coins");
+        await Until(() => game.Dropped.Count == 2 && lies.Count == 2, "both to see them", 5);
+        number = lies.Keys.Max();
+        Check(!lies.ContainsKey(-1) && game.Dropped[number] is { Copper: 0, What.Id: "" }, "and are not told that they are coins");
+        (got, gotCoins) = (null, 0);
+        friend.Tell(Msg.TakeDropped, w => w.Write(number));
+        game.PickUp(game.DroppedThingForTest(number));
+        await Until(() => lies.Count == 1 && (gotCoins > 0) != game.Sheet.IsCarrying, "one of them to have the coins", 5);
+        Check(got == null && gotCoins + game.Sheet.CarriedCoins == 3210 && game.Combat.CoinsCopper == money + 1790 + game.Sheet.CarriedCoins, $"both reach for them and one gets them ({gotCoins}, {game.Sheet.CarriedCoins})");
+        game.Sheet.PutBack();
+        void LayCoins(int copper, string text) => friend.Tell(Msg.LayDown, w => { w.Write(spot.X + 1); w.Write(spot.Y); w.Write(spot.Z); w.Write(copper); w.WriteText(text); });
+        LayCoins(-500, "");
+        LayCoins(0, "");
+        LayCoins(77, """{"Id":"bone_chip","Count":5}""");
+        await Until(() => game.Dropped.Count == 2, "the second player's coins", 5);
+        money = game.Combat.CoinsCopper;
+        game.PickUp(game.DroppedThingForTest(game.Dropped.Keys.Max()));
+        await Until(() => game.Sheet.CarriedCoins == 77, "them on the pointer", 5);
+        Check(game.Combat.CoinsCopper == money + 77 && pack.CountOf("bone_chip") == 0 && game.Dropped.Count == 1, "less than nothing is not kept, and coins are only coins");
+        game.Sheet.PutBack();
+
         // From afar the server hands out nothing.
         got = null;
         walk(spot + new Vector3(60, 0, 0));
         await Until(() => game.OtherPlayers.Single().WorldX > spot.X + 40, "the second to leave", 5);
         friend.Tell(Msg.TakeDropped, w => w.Write(thread.Key));
-        friend.Tell(Msg.LayDown, w => { w.Write(spot.X + 60); w.Write(spot.Y); w.Write(spot.Z); w.WriteText("""{"Id":"bone_chip","Count":1}"""); });
+        friend.Tell(Msg.LayDown, w => { w.Write(spot.X + 60); w.Write(spot.Y); w.Write(spot.Z); w.Write(0); w.WriteText("""{"Id":"bone_chip","Count":1}"""); });
         await Until(() => lies.Count == 2, "the answer", 5);
         Check(got == null && game.Dropped.ContainsKey(thread.Key), "nobody picks things up from afar");
         friend.Shared -= Hear;
