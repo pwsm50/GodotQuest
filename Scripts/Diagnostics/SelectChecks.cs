@@ -344,6 +344,7 @@ internal static partial class SelectChecks
                     await Until(() => app.SelectReady, $"{race}");
                     waits.Add(clock.Elapsed.TotalMilliseconds);
                     Check(app.Stage!.Draft!.Race == race, $"{(round == 0 ? "first" : "second")} visit {race}: {waits[^1]:0} ms");
+                    if (app.Stage.HomeSpawn is not { } home || home.DistanceTo(app.Stage.Player!.GlobalPosition) > 1) Check(false, $"{race} would return to {app.Stage.HomeSpawn}, not to where they stand");
                 }
                 GD.Print($"SELECT ahead {(round == 0 ? "first" : "second")} visit: {waits.Average():0} ms on average, {waits.Max():0} at most");
                 if (wait > 1) Check(waits.Max() < 1000, "no race takes a second");

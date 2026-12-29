@@ -21,6 +21,8 @@ internal sealed class StageLibrary
     /// <summary>On the create screen every spare core helps. At character select the picture must stay smooth and entering comes first.</summary>
     private static readonly int MostWorkers = Math.Clamp(System.Environment.ProcessorCount / 2, 2, 4);
 
+    private static readonly int WorkersAside = System.Environment.ProcessorCount >= 8 ? 2 : 1;
+
     private readonly Node _host;
     private readonly CmdLineOptions _opts;
     private readonly string _cache;
@@ -127,7 +129,7 @@ internal sealed class StageLibrary
 
     private void Fill()
     {
-        while (_jobs.Count < (_aside ? 1 : MostWorkers)) if (!Next()) break;
+        while (_jobs.Count < (_aside ? WorkersAside : MostWorkers)) if (!Next()) break;
         WorldTextures.OnlySeen = Busy;
     }
 
@@ -175,6 +177,8 @@ internal sealed class StageLibrary
         draft.SetBonus(StatId.Stamina, CharacterCreationRules.BonusAttributePoints);
         var start = Start(look);
         var sets = _sets[Zone(look)];
+        // Together they take no more of a frame than one would.
+        int share = _aside ? WorkersAside : 1;
         string assets = EqAssetsIndex.ResolveAssetsRoot(_opts.Assets);
         // Somebody waits: the place and the body at once.
         if (job == null)
@@ -189,7 +193,7 @@ internal sealed class StageLibrary
         {
             job.Thread = Thread.CurrentThread;
             if (job.Wanted) Thread.CurrentThread.Priority = ThreadPriority.Normal;
-            return Guarded(() => Pace.Gently(() => sets.Get(start).MakeCast(draft, look.Outfit), () => job.Wanted));
+            return Guarded(() => Pace.Gently(() => sets.Get(start).MakeCast(draft, look.Outfit), () => job.Wanted, share));
         });
 
         Cast? Guarded(Func<Cast?> make)

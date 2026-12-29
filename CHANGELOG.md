@@ -26,6 +26,7 @@
 - A race you click before it is ready goes to the front of the line.
 - The area around a new character is smaller, with the mist closing at 46 m instead of 60 m. The game keeps these areas on disk, so only the first visit ever to a zone has to cut them.
 - Entering the world lets go of all of this again. Quitting while races load does not wait for them.
+- A new character's starting point was sometimes saved as the middle of the map. It is now where they stand.
 
 ## Unreleased — Target windows can be resized
 

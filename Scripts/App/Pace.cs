@@ -15,12 +15,13 @@ internal static class Pace
     /// <summary>Set by the checks: steps on the main thread that take long are printed.</summary>
     internal static bool Report;
 
-    private sealed class Budget { internal double Spent; internal ulong Frame; internal Func<bool>? Hurry; }
+    private sealed class Budget { internal double Spent; internal ulong Frame; internal Func<bool>? Hurry; internal double Most = MsPerFrame; }
 
     /// <param name="hurry">Once this is true, somebody waits for the result and the work no longer stops.</param>
-    internal static T Gently<T>(Func<T> work, Func<bool>? hurry = null)
+    /// <param name="share">How many such works run side by side and have to share a frame.</param>
+    internal static T Gently<T>(Func<T> work, Func<bool>? hurry = null, int share = 1)
     {
-        Current.Value = new Budget { Hurry = hurry };
+        Current.Value = new Budget { Hurry = hurry, Most = MsPerFrame / share };
         try { return work(); }
         finally { Current.Value = null; }
     }
@@ -39,7 +40,7 @@ internal static class Pace
             ulong now = Engine.GetProcessFrames();
             if (now != budget.Frame) (budget.Frame, budget.Spent) = (now, 0);
             budget.Spent += ms;
-            if (budget.Spent < MsPerFrame) return;
+            if (budget.Spent < budget.Most) return;
             // The main thread may itself be waiting for this work, so never for long.
             for (var clock = Stopwatch.StartNew(); Engine.GetProcessFrames() == now && clock.ElapsedMilliseconds < 60 && !EngineWork.Closing.IsCancellationRequested;) Thread.Sleep(1);
         }
