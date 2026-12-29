@@ -170,7 +170,8 @@ public partial class GameplaySession
         {
             ushort by = _game._slayer;
             var slayer = _game._striker;
-            _game.Quests!.Later(() =>
+            _game.Quests!.Falls(npc);
+            _game.Quests.Later(() =>
             {
                 With(by, null, () => Tell(npc, by != 0, slayer));
                 _partners.Remove(npc);

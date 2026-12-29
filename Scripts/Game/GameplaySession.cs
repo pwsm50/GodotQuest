@@ -915,7 +915,7 @@ public partial class GameplaySession : Node
     internal HotbarSave[] OtherHotbars = [];
     internal string[] OtherMelody = [];
 
-    /// <summary>Debug: allows every ability of every class, or goes back to what the character learned.</summary>
+    /// <summary>Debug: gives every ability of every class for good, or goes back to what the character learned.</summary>
     internal void SetAllAbilities(bool on)
     {
         if (on == Character.AllAbilities || on && !Escape.DebugEnabled) return;
@@ -939,7 +939,7 @@ public partial class GameplaySession : Node
         SpellBook.Redraw();
         Sheet.Refresh();
         RefreshHudNow();
-        ShowMessage(on ? "Debug: every spell, song and ability of every class is yours to use. They need no level or mana."
+        ShowMessage(on ? "Debug: every spell, song and ability of every class is yours, also after debug mode."
             : "Debug: back to the abilities you have learned.");
         WorldChanged?.Invoke();
     }
@@ -959,6 +959,7 @@ public partial class GameplaySession : Node
     {
         _world.Player?.SetDebugMovement(enabled, enabled);
         _resumeDebug = enabled;
+        Character.PaysForAll = !enabled;
         if (enabled) MobCatalog.Warm();
         if (enabled)
         {
@@ -967,11 +968,10 @@ public partial class GameplaySession : Node
         }
         if (!enabled)
         {
+            // Abilities and skills that the player gave themselves stay.
             DetachCamera(false);
-            SetAllAbilities(false);
             IconPicker?.Close();
             SkillTuner?.Hide();
-            Character.ResetDebugSkills();
             _tracker.LookSoon();
             DebugTools?.SetProtection(false, false);
             foreach (var mob in _combatMobs.Values) mob.DebugUnkillable = false;

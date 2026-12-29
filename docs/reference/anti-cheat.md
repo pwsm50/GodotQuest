@@ -25,7 +25,7 @@ Every report has a folder in `reports` beside the server's other files. `report.
 - **likely**: the game as it is cannot do this, as far as the server knows.
 - **unclear**: worth a look. An unusual way to play or a mistake in the game may explain it.
 
-Accounts with the debug tools (`debug name`) may do everything and are not watched.
+Accounts with the debug tools (`debug name`) may do everything and are not watched. A character who gave themselves [all abilities or other skills](debug-abilities.md) with them keeps those afterwards. The server notes that in `Account.Gifted`, watches the character again and measures their blows by the highest level. A save that claims such gifts without that note is reported.
 
 ## On the player's computer
 

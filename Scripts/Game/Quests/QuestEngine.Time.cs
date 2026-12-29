@@ -63,7 +63,8 @@ internal sealed partial class QuestEngine
         World.Memory.Forget(Request, 0, 0);
         string[] parts = request.Split(';');
         if (parts.Length < 4) return;
-        string instance = parts[3];
+        // The dial outside knows nothing of what this copy has noted.
+        string instance = World.CopyName != "" ? Recall("time_instance") ?? "0" : parts[3];
         World.Devote(_keeper);
         Signal(_keeper, DynValue.NewNumber(StepsThrough), DynValue.NewString($"{parts[0]};{parts[1]};{Raid};{instance}"));
         if (_timeBegun) return;
@@ -76,6 +77,16 @@ internal sealed partial class QuestEngine
         }));
     }
 
+    private const char CopyMark = '@';
+    /// <summary>
+    /// What the plane notes about who is dead, for up to 6.5 days. Each private copy has notes of its own. Otherwise the next copy would
+    /// begin with the dead of the last one.
+    /// </summary>
+    private string Named(string name) => World.CopyName != "" && (name == "time_instance" || name.StartsWith(Kills, StringComparison.Ordinal) || name.StartsWith("time_timers_", StringComparison.Ordinal)) ? name + CopyMark + World.CopyName : name;
+    private IEnumerable<(string Name, string Value)> Marks(int type)
+        => World.Memory.For(type, World.ZoneId, World.Date).Where(m => m.Name.Contains(CopyMark) ? m.Name.EndsWith(CopyMark + World.CopyName, StringComparison.Ordinal) && World.CopyName != "" : Named(m.Name) == m.Name)
+            .Select(m => (m.Name.Split(CopyMark)[0], m.Value));
+
     private string? Recall(string name, int type = 0)
-        => World.Memory.For(type, World.ZoneId, World.Date).Where(m => m.Name == name).Select(m => m.Value).FirstOrDefault();
+        => Marks(type).Where(m => m.Name == name).Select(m => m.Value).FirstOrDefault();
 }

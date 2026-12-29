@@ -86,6 +86,8 @@ internal sealed class Account
     public string BanReason { get; set; } = "";
     /// <summary>The host lets them use the debug tools, which give anything and open every zone.</summary>
     public bool Debug { get; set; }
+    /// <summary>Ids of the characters who gave themselves abilities or skills with those tools. They keep them.</summary>
+    public HashSet<string> Gifted { get; set; } = [];
     /// <summary>Where the last login came from. Whoever is banned makes no new account from there.</summary>
     public string Address { get; set; } = "";
     /// <summary>Ids of their characters.</summary>
@@ -252,6 +254,11 @@ internal sealed partial class ServerStore
     {
         account.Debug = may;
         PutAccounts();
+    }
+
+    internal void MarkGifted(Account account, string character, bool gifted)
+    {
+        if (gifted ? account.Gifted.Add(character) : account.Gifted.Remove(character)) PutAccounts();
     }
 
     /// <summary>A home network looks like one address, and so does everybody behind a provider that shares them.</summary>
