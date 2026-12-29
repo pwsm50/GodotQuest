@@ -1,3 +1,4 @@
+using CampCheck.Shared;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -43,6 +44,10 @@ internal static class ZoneDoorData
     /// <summary>Everything the server places in a zone, also what is not there in this era. Empty for a zone without any.</summary>
     internal static DoorDef[] Load(string zone)
     {
+        // Each part gives the doors that stand on its own ground.
+        if (JoinedZones.Find(zone) is { } joined)
+            return [.. joined.Parts.SelectMany(p => Load(p.Code).Select(d => d with { Id = joined.Number(p, d.Id), Trigger = joined.Number(p, d.Trigger), X = d.X + p.ShiftX, Y = d.Y + p.ShiftY })
+                .Where(d => joined.At(d.X, d.Y) == p))];
         using var stream = typeof(ZoneDoorData).Assembly.GetManifestResourceStream($"Doors.{zone}.json");
         return stream == null ? [] : JsonSerializer.Deserialize<DoorDef[]>(stream, Format)!;
     }

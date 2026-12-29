@@ -183,6 +183,7 @@ internal sealed class RehearsalWorld(QuestWorld real) : QuestWorld
 
     public override string Zone => real.Zone;
     public override int ZoneId => real.ZoneId;
+    public override int NumberOf(string zone) => real.NumberOf(zone);
     public override ZonePopulation? Scripted => real.Scripted;
     public override IEnumerable<SpawnedNpc> Living => real.Living;
     public override int TypeOf(SpawnedNpc npc) => real.TypeOf(npc);

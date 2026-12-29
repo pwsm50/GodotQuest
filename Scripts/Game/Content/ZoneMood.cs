@@ -1,3 +1,4 @@
+using CampCheck.Shared;
 using System.Text.Json;
 
 namespace CampCheck.Game.Content;
@@ -57,7 +58,7 @@ internal sealed record ZoneMood
 
     internal static ZoneMood Of(string zone)
     {
-        zone = zone.ToLowerInvariant();
+        zone = JoinedZones.Like(zone.ToLowerInvariant());
         if (!Data.Value.TryGetValue(zone, out var row)) return new();
         static Chance[] Chances(int[]? percent, int[]? hours) => percent == null ? [] : percent.Zip(hours!, (p, h) => new Chance(p, h)).ToArray();
         var mood = new ZoneMood

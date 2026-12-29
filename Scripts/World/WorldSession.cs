@@ -484,6 +484,10 @@ public sealed partial class WorldSession
             }).ToList();
     }
 
+    /// <summary>EverQuest's own zone at a place. Only a joined zone has more than one.</summary>
+    internal string OldZoneAt(Vector3? at) => JoinedZones.Find(ZoneCode) is not { } joined ? ZoneCode
+        : at is { } place && Places?.ToEq(place) is { } there ? joined.At(there.X, there.Y).Code : joined.Parts[0].Code;
+
     internal EqZoneMapper? Places => _places ??= EqZoneMapper.TryLoad(AssetsRoot, ZoneCode, Meta.UnitScale);
 
     /// <summary>Puts another character into this zone. Only for a zone where nothing lives yet.</summary>

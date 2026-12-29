@@ -1,3 +1,4 @@
+using CampCheck.Shared;
 using System.Buffers.Binary;
 using System.Globalization;
 using Godot;
@@ -29,6 +30,12 @@ internal static class ZoneEmitters
     /// <summary>The first folder that knows the zone counts. Where the sounds come from is for the checks.</summary>
     internal static (List<Emitter> All, string From) Read(IEnumerable<string> folders, string zone)
     {
+        if (JoinedZones.Find(zone) is { } joined)
+        {
+            var parts = joined.Parts.Select(p => (Part: p, Read: Read(folders, p.Code))).ToArray();
+            return ([.. parts.SelectMany(r => r.Read.All.Select(e => e with { At = e.At + new System.Numerics.Vector3(r.Part.ShiftX, r.Part.ShiftY, 0f) }).Where(e => joined.At(e.At.X, e.At.Y) == r.Part))],
+                string.Join(", ", parts.Select(r => r.Read.From).Where(f => f != "")));
+        }
         if (zone.Length == 0 || !zone.All(c => char.IsAsciiLetterOrDigit(c) || c == '_')) return ([], "");
         foreach (string folder in folders)
         {
