@@ -74,11 +74,23 @@ public static class ZoneCacheReader
         Parallel.For(0, cells.Length, c => { foreach (var s in cells[c]) ZoneNormals.Mend(s, s.MaterialId >= 0 && s.MaterialId < cutout.Length && cutout[s.MaterialId]); });
         Parallel.For(0, cells.Length, c => Interlocked.Add(ref added, OpenFloors.Close(cells[c], id => id >= 0 && id < oneSided.Length && oneSided[id])));
         undersides = added;
-        bool Alone(int id) => id >= 0 && id < materials.Length && (GlassPanes.IsGlass(materials[id]) || GlassFire.IsFire(materials[id]));
+        bool Alone(int id) => id >= 0 && id < materials.Length && (GlassPanes.IsGlass(materials[id]) || GlassFire.IsFire(materials[id]) || IceBlocks.IsIce(materials[id]));
         foreach (var glass in cells.SelectMany(c => c).Where(s => Alone(s.MaterialId)).GroupBy(s => s.MaterialId))
+        {
+            if (IceBlocks.IsIce(materials[glass.Key]))
+            {
+                foreach (var (ice, own) in IceBlocks.Blocks(Join(glass.Key, [.. glass]), (ShaderMaterial)materials[glass.Key]))
+                    if (BuildMesh([ice], materials) is { } block)
+                    {
+                        block.SurfaceSetMaterial(0, own);
+                        result.Add(new ZoneBlock(Mathf.FloorToInt(ice.Positions[0] / meta.CellSize), Mathf.FloorToInt(ice.Positions[2] / meta.CellSize), block, ice.TriangleCount, false, []));
+                    }
+                continue;
+            }
             foreach (var tile in GlassFire.IsFire(materials[glass.Key]) ? GlassFire.Strips(Join(glass.Key, [.. glass])) : GlassPanes.Tiles(Join(glass.Key, [.. glass])))
                 if (BuildMesh([tile], materials) is { } pane)
                     result.Add(new ZoneBlock(Mathf.FloorToInt(tile.Positions[0] / meta.CellSize), Mathf.FloorToInt(tile.Positions[2] / meta.CellSize), pane, tile.TriangleCount, false, []));
+        }
         foreach (var surfaces in cells) surfaces.RemoveAll(s => Alone(s.MaterialId));
         // Leaves and bars throw no shadow from a lamp: they would need their pictures for it.
         walls = new ZoneWalls(cells, id => !Clear(id) && !(id >= 0 && id < cutout.Length && cutout[id]));
