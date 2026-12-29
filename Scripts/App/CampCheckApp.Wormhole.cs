@@ -35,6 +35,7 @@ public abstract partial class CampCheckApp
     }
 
     private Destination? _destination;
+    internal ZoneSky? SkyThereForTest => _destination?.World?.Sky;
     private Wormhole? _wormhole;
     private bool _passing, _jumping;
     /// <summary>The player has left the zone that is still on screen, so nothing happens there any more.</summary>
@@ -134,6 +135,7 @@ public abstract partial class CampCheckApp
             var player = world.Player!;
             var spot = player.Position;
             world.Sky.Aside = true;
+            if (from.Gameplay is { } there) world.SeeAs(there.Character, there.Settings);
             var rig = from.CameraRig;
             world.Sun.ShadowEnabled = from.Sun.ShadowEnabled;
             world.CameraRig.Camera.Far = rig.Camera.Far;
@@ -279,6 +281,7 @@ public abstract partial class CampCheckApp
             far.Holder.RemoveChild(world.WorldRoot);
             world.Parked = false;
             world.Sky.Aside = false;
+            world.SeeAs(before.Character, before.Settings);
             far.Holder.QueueFree();
             var player = world.Player!;
             player.Visible = true;
