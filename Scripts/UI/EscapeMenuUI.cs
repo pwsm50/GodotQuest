@@ -65,7 +65,6 @@ public partial class EscapeMenuUI : CanvasLayer
     private CheckButton _melodyOnce = null!;
     internal CheckButton MelodyOnceForTest => _melodyOnce;
     internal CheckButton AskForTest(Question kind) => _asks[kind];
-    private HSlider _animationSpeedSlider = null!;
     private HSlider _turnRadiusSlider = null!;
     private Label _optionsStatus = null!;
     private Label _diagnosticsStatus = null!;
@@ -589,18 +588,6 @@ public partial class EscapeMenuUI : CanvasLayer
             CommitSettings();
         };
         tab.AddChild(_combatLabels);
-        _animationSpeedSlider = AddSliderRow(tab, "Animation Speed", "Walk and run animation speed. Clips also scale with the real movement speed.",
-            25, 300, 5, v => $"{v / 100.0:0.00}x",
-            v => { _settings.AnimationSpeedScale = (float)Math.Round(v / 100.0, 2); CommitSettings(); }, out _);
-        var row = new HBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
-        row.AddThemeConstantOverride("separation", 12);
-        var note = UiKit.Label("Adjust the pace of walk and run animations without changing movement speed.", 17, UiKit.Muted, false);
-        note.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-        note.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        row.AddChild(note);
-        Button copy = MakeButton("Copy Value", CopyAnimationSpeedValue, 19, minHeight: 44, paddingH: 18);
-        row.AddChild(copy);
-        tab.AddChild(row);
         tab.AddChild(SectionTitle("QUESTIONS"));
         foreach (var (kind, option) in ConfirmPrompt.All)
         {
@@ -716,14 +703,6 @@ public partial class EscapeMenuUI : CanvasLayer
         return box;
     }
 
-    private void CopyAnimationSpeedValue()
-    {
-        string value = $"AnimationSpeedScale={_settings.AnimationSpeedScale:0.00}";
-        try { DisplayServer.ClipboardSet(value); } catch { }
-        if (_optionsStatus != null) _optionsStatus.Text = $"Copied '{value}' to clipboard. Paste it in chat.";
-        GD.Print("EverQuest: " + value);
-    }
-
     private void OnDiagnosticsPressed()
     {
         CopyDiagnostics();
@@ -770,7 +749,6 @@ public partial class EscapeMenuUI : CanvasLayer
     {
         return "EVERQUEST DIAGNOSTICS REPORT\n" +
                $"Generated (UTC): {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss}\n" +
-               $"AnimationSpeedScale={_settings.AnimationSpeedScale:0.00}\n" +
                $"FPS (engine): {Engine.GetFramesPerSecond():0.0}\n";
     }
 
@@ -959,7 +937,6 @@ public partial class EscapeMenuUI : CanvasLayer
         _combatLabels.ButtonPressed = _settings.CombatTextLabels;
         _melodyOnce.ButtonPressed = _settings.MelodyHeardOnce;
         _turnRadiusSlider.Value = _settings.TurnRadius;
-        _animationSpeedSlider.Value = _settings.AnimationSpeedScale * 100.0;
         _masterVolumeSlider.Value = _settings.MasterVolumePercent;
         _musicVolumeSlider.Value = _settings.MusicVolumePercent;
         _combatVolumeSlider.Value = _settings.CombatVolumePercent;

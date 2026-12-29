@@ -89,8 +89,8 @@ public partial class PlayerController : CharacterBody3D
 
     /// <summary>The player's own setting from 1 to 100.</summary>
     internal int TurnRadius { get; set; } = DefaultTurnRadius;
-    /// <summary>Base multiplier for walk/run clip playback; the options slider changes it at runtime.</summary>
-    public const float DefaultAnimationSpeedMultiplier = 1.90f;
+    /// <summary>How fast walk/run clips play, for everyone; the real movement speed is applied on top.</summary>
+    public const float AnimationSpeedMultiplier = 1.90f;
     /// <summary>Fall animation only shows after dropping this far below the airborne apex (a jump stays in Jump).</summary>
     public const float FallAnimationDropMeters = 2.0f;
 
@@ -184,8 +184,6 @@ public partial class PlayerController : CharacterBody3D
     private float _modelLift;
 
     public float FacingYaw { get; private set; }
-    /// <summary>Options slider value: scales walk/run animation speed (movement-speed scaling is applied on top).</summary>
-    public float AnimationSpeedMultiplier { get; set; } = DefaultAnimationSpeedMultiplier;
     public float CurrentAnimationSpeedScale => _currentSpeedScale;
     public float VisualHeightMeters => _visualHeight;
     public float ModelScale => _modelScale;
@@ -1261,7 +1259,7 @@ public partial class PlayerController : CharacterBody3D
         if (Gait != null && (want is AvatarAnimState.Walk or AvatarAnimState.Run))
         {
             var (gait, rate, seek) = Gait.Move(planarSpeed, dt, _baseSeconds > .2f);
-            rate *= Mathf.Clamp(AnimationSpeedMultiplier, 0.25f, 3f);
+            rate *= AnimationSpeedMultiplier;
             double? stride = (_baseState is AvatarAnimState.Jump or AvatarAnimState.Fall) && _currentClip != null && _currentClip != gait
                 ? Gait.Closest(_currentClip, _animPlayers[0].CurrentAnimation == _currentClip ? _animPlayers[0].CurrentAnimationPosition : _animPlayers[0].GetAnimation(_currentClip).Length)
                 : null;
@@ -1279,13 +1277,13 @@ public partial class PlayerController : CharacterBody3D
         string? clip = ResolveClip(want, ref speedScale);
         if (clip == null) return;
         if (want == AvatarAnimState.Climb) speedScale = _climbed / ClimbClipSpeed;
-        if (want == AvatarAnimState.CrouchWalk && _clips.ContainsKey(want)) speedScale = CrouchRate(planarSpeed) * Mathf.Clamp(AnimationSpeedMultiplier, 0.25f, 3f);
+        if (want == AvatarAnimState.CrouchWalk && _clips.ContainsKey(want)) speedScale = CrouchRate(planarSpeed) * AnimationSpeedMultiplier;
         if (want is AvatarAnimState.Walk or AvatarAnimState.Run && planarSpeed > 0.05f)
         {
-            // Walk/run clips play at the model's real ground speed, times the options multiplier.
+            // Walk/run clips play at the model's real ground speed, times the fixed multiplier.
             float natural = want == AvatarAnimState.Walk ? WalkSpeed : RunSpeed;
             float ratio = Mathf.Clamp(planarSpeed / natural, 0.35f, 2.5f);
-            speedScale *= ratio * Mathf.Clamp(AnimationSpeedMultiplier, 0.25f, 3f);
+            speedScale *= ratio * AnimationSpeedMultiplier;
         }
         if (want != AvatarAnimState.Idle && _clips.TryGetValue(AvatarAnimState.Idle, out string? idle) && clip == idle)
         {

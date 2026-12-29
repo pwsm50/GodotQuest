@@ -1,5 +1,9 @@
 # EverQuest changelog
 
+## Unreleased — No animation speed slider
+
+- The Animation Speed slider and its Copy Value button are gone from the options. Everyone walks and runs at the former default of 1.90x, whatever was saved before.
+
 ## Unreleased — The ring of fire in the Plane of Fear
 
 - The flames end in uneven, see-through tips instead of a straight line.

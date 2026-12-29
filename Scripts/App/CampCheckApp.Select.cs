@@ -515,7 +515,6 @@ public abstract partial class CampCheckApp
         world.SeeAs(new CharacterState(cast.Draft), _settings);
         WorldEffects.Shade(world.Sun, _settings.SunShadows);
         world.CameraRig.Camera.Far = _settings.ViewDistanceMeters;
-        world.Player!.AnimationSpeedMultiplier = _settings.AnimationSpeedScale;
         world.Parked = false;
         before?.QueueFree();
         world.WorldRoot.AddChild(_shot = new CharacterShot(world, before, cast.Front));
@@ -566,7 +565,6 @@ public abstract partial class CampCheckApp
         settings.ApplyLook();
         WorldEffects.Shade(world.Sun, settings.SunShadows);
         world.CameraRig.Camera.Far = settings.ViewDistanceMeters;
-        player.AnimationSpeedMultiplier = settings.AnimationSpeedScale;
         player.InputEnabled = false;
         var wearer = PreviewGear.Model(world.Draft!, role.Outfit);
         if (save != null) wearer.RestoreSave(save.Copy());
