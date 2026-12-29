@@ -33,6 +33,8 @@ internal sealed record RaidGate(string Key, string Zone, string Name, SpellDesti
     internal int[] Keep { get; init; } = [];
     /// <summary>Bosses who come only during the fight, in their order.</summary>
     internal RaidStage[] Later { get; init; } = [];
+    /// <summary>Events that lead to a boss. One that was not over when the copy went to sleep can begin again.</summary>
+    internal RaidEvent[] Events { get; init; } = [];
     /// <summary>A boss who stands ready in the copy, although only a long event brings it in the open world.</summary>
     internal RaidArrival? Brings { get; init; }
     /// <summary>What somebody must carry to open a copy, because the way to the boss asks for it too, or 0.</summary>
@@ -53,6 +55,21 @@ internal sealed record RaidGate(string Key, string Zone, string Name, SpellDesti
         var types = (ZonePopulation.Load(zone) ?? ZonePopulation.LoadQuests(zone)).Types.Values;
         return types.Where(t => t.Raid || RaidMobs.Find(t.Id) != null).Select(t => t.Id).Order().ToArray();
     }
+}
+
+/// <summary>
+/// An event that its script counts in its head, so that it is forgotten when a copy goes to sleep. Whoever begins it stands there again then,
+/// unless it is over.
+/// </summary>
+/// <param name="Begins">Their deaths begin it.</param>
+/// <param name="Ends">Whoever comes at its end. It is over when one of them is dead.</param>
+/// <param name="Teller">Counts several events and hears again of those that are over, or 0.</param>
+/// <param name="Signal">What it hears.</param>
+/// <param name="Sum">Whoever comes when all of them are over, or 0.</param>
+internal sealed record RaidEvent(int[] Begins, int[] Ends, int Teller = 0, int Signal = 0, int Sum = 0)
+{
+    /// <summary>Its dead are told to the living instead, by the numbers of their places, as long as anybody lives.</summary>
+    internal bool Counts { get; init; }
 }
 
 /// <summary>Where a boss comes who is not there from the start, in EverQuest's places.</summary>
@@ -150,11 +167,19 @@ internal static class RaidGates
         WholeZone("tactics", "potactics", "Drunder, the Fortress of Zek", new("potranquility", -4, -191, -628, 149)) with { Bosses = [214026, 214317, 214312], Later = [new(214316, 214317, -625, 1980, 204.5f, 64), new(0, 214312, 500, 20, 194, 130)] },
         WholeZone("terris", "nightmareb", "Lair of Terris Thule", new("ponightmare", -1904, 198, 126, 379)),
         WholeZone("marr", "hohonorb", "Temple of Marr", new("hohonora", 104, 2, 4, 128)),
-        WholeZone("fire", "pofire", "Plane of Fire", new("potranquility", -2100, 255, -928, 128)),
+        WholeZone("fire", "pofire", "Plane of Fire", new("potranquility", -2100, 255, -928, 128)) with { Events = [new([217050], [217440])] },
         WholeZone("air", "poair", "Plane of Air", new("potranquility", -1507, 701, -877, 48)),
         WholeZone("water", "powater", "Plane of Water", new("potranquility", 1030, -1200, -778, 183)),
-        WholeZone("earth", "poeartha", "Plane of Earth", new("potranquility", 2167, -1337, -715, 132)),
-        WholeZone("ragrax", "poearthb", "Ragrax, Stronghold of the Twelve", new("poeartha", -1153, 201, 71, 260)),
+        WholeZone("earth", "poeartha", "Plane of Earth", new("potranquility", 2167, -1337, -715, 132)) with
+        {
+            // The rings of stone, mud, vines and dust. The Arbitor comes after all four.
+            Events =
+            [
+                new([218029, 218030, 218031, 218032, 218033], [218373, 218374], 218393, 1, 218375), new([218317], [218360, 218365], 218393, 2, 218375),
+                new([218019], [218363, 218364], 218393, 3, 218375), new([218022], [218413, 218415], 218393, 4, 218375),
+            ],
+        },
+        WholeZone("ragrax", "poearthb", "Ragrax, Stronghold of the Twelve", new("poeartha", -1153, 201, 71, 260)) with { Events = [new([222003, 222039], [222040]) { Counts = true }] },
         WholeZone("time", "potimeb", "Plane of Time", new("potimea", -110, 0, 5, 231)),
     ];
 

@@ -40,6 +40,12 @@ internal sealed class WorldSave
 
     /// <summary>In a private copy: the bosses that have been beaten there.</summary>
     public int[]? Fallen { get; set; }
+    /// <summary>In a private copy: the ends of events that have been reached there, by creature type.</summary>
+    public int[]? Passed { get; set; }
+    /// <summary>In a private copy: those whom a script brought and who wait for the raid, such as whoever gives the flag for a dead boss.</summary>
+    public Helper[]? Helpers { get; set; }
+    /// <param name="Safe">Nobody can fight it, or not yet.</param>
+    public sealed record Helper(int Type, float X, float Y, float Z, float Heading, bool Safe);
     /// <summary>In a private copy of a private world: until when somebody is locked to it, in milliseconds since 1970.</summary>
     public long KeptUntilMs { get; set; }
 
@@ -193,7 +199,7 @@ public partial class GameplaySession
     {
         var save = new WorldSave { Zone = _world.Place, CharacterId = characterId, SavedMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),
             PopulationRevision = _world.ZoneCode == "gfaydark" ? 1 : Content.Population != null ? ZonePopulation.Revision : 0, Shops = Shops.Save(), Dropped = CaptureDropped(), EggReadyMs = _fight?.ReadyMs ?? 0, Dragons = DragonsLeft(),
-            Fallen = _world.Copy != null && Fallen.Count > 0 ? [.. Fallen] : null, KeptUntilMs = _world.Copy != null ? _keptUntil : 0 };
+            Fallen = _world.Copy != null && Fallen.Count > 0 ? [.. Fallen] : null, Passed = _world.Copy != null && _passed.Count > 0 ? [.. _passed] : null, Helpers = CaptureHelpers(), KeptUntilMs = _world.Copy != null ? _keptUntil : 0 };
         foreach (var npc in Content.Npcs)
         {
             bool created = npc.Id.StartsWith("debug_", StringComparison.Ordinal);

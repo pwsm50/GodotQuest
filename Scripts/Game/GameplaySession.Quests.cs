@@ -103,6 +103,7 @@ public partial class GameplaySession
         foreach (var npc in Content.Npcs) if (npc.IsAlive) Quests!.Arrive(npc);
         _questWorld.BringUnseen();
         _questWorld.LayGround();
+        WakeHelpers();
         if (!IsServer) Quests!.Later(() => Quests.FirePlayer("enter_zone"));
     }
 
@@ -744,7 +745,8 @@ public partial class GameplaySession
         {
             bool mine = npc.KillCredited;
             var slayer = _game._striker;
-            _game.Quests!.Later(() => Tell(npc, mine, slayer));
+            _game.Quests!.Falls(npc);
+            _game.Quests.Later(() => Tell(npc, mine, slayer));
         }
         protected void Tell(SpawnedNpc npc, bool byPlayer, SpawnedNpc? slayer)
         {
@@ -990,6 +992,12 @@ public partial class GameplaySession
         public override int StandingWith(SpawnedNpc npc) => _game.Factions.Value(FactionTable.Primary(npc.Def.FactionGroup));
         public override void ChangeStanding(int faction, int amount) => _game.Factions.Add(faction, amount);
         public override bool IsCopy => _game._world.Copy != null;
+        public override string CopyName => _game._world.Copy?.Split('~')[^1] ?? "";
+        public override void Remember()
+        {
+            _game.Changed = true;
+            _game.WorldChanged?.Invoke();
+        }
         public override QuestMemory Memory => _game.QuestRecord.Memory;
 
         // ---- things

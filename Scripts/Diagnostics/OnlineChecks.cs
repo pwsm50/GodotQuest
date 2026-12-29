@@ -417,6 +417,12 @@ internal static class OnlineChecks
                 Check(true, "after a lost connection the tombstone is back");
                 return failures == 0;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "cull")
+            {
+                await Until(() => game.HasCreatures, "the server's creatures", 30);
+                await CullChecks.Online(app, Tell, Check, Until, name => Picture(name, .4));
+                return failures == 0;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "animations")
             {
                 await Until(() => game.HasCreatures, "the server's creatures", 30);
@@ -503,7 +509,7 @@ internal static class OnlineChecks
             }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "copies")
             {
-                await CopyChecks.Online(app, friend, guest.Id, look, moves, Tell, Said, Check, Until, Wait);
+                await CopyChecks.Online(app, friend, guest.Id, look, moves, Tell, Said, Check, Until, Wait, files);
                 return failures == 0;
             }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "crowd")

@@ -23,6 +23,10 @@ internal sealed class Life(SpawnedNpc npc, int type, int id)
     public Life? Follows { get; set; }
     public bool FollowsPlayer { get; set; }
     public bool Safe { get; set; }
+    /// <summary>In a private copy it waits for the raid, also while the copy sleeps.</summary>
+    public bool Waits { get; set; }
+    /// <summary>It is back after the copy slept and no longer knows whose victory it was.</summary>
+    public bool Forgot { get; set; }
     /// <summary>How it walks a route that its script puts together.</summary>
     public WanderKind Wander { get; set; }
     public PauseKind Pause { get; set; }
@@ -95,6 +99,7 @@ internal sealed partial class QuestEngine
     private void End(Life life)
     {
         life.Gone = true;
+        if (life.Waits) World.Remember();
         _byId.Remove(life.Id);
         if (_lives.GetValueOrDefault(life.Npc) == life) _lives.Remove(life.Npc);
         _clocks.RemoveAll(c => c.Owner == life);
@@ -214,9 +219,18 @@ internal sealed partial class QuestEngine
         if (npc.IsAlive) Fire(npc, "waypoint_depart", e => { e["wp"] = stop; e["gridid"] = Grid(npc); });
     });
 
+    private readonly HashSet<SpawnedNpc> _falling = [];
+    /// <summary>
+    /// Has died, and its script will hear of it. Several can die at the same moment. Each of them then has to find the others that are still to
+    /// come, or everyone would be the last one.
+    /// </summary>
+    internal void Falls(SpawnedNpc npc) => _falling.Add(npc);
+    internal bool IsLeft(int type) => OfType(type).Any() || _falling.Any(n => World.TypeOf(n) == type);
+
     /// <param name="slayer">The creature that killed it, if one did.</param>
     internal void Die(SpawnedNpc npc, bool byPlayer, SpawnedNpc? slayer = null)
     {
+        _falling.Remove(npc);
         if (!_lives.TryGetValue(npc, out var life)) life = LifeOf(npc);
         // The point may hold someone else by the next tick, so the end is told now and only its results wait.
         void Tell(Table e)
@@ -365,11 +379,38 @@ internal sealed partial class QuestEngine
             Fire(life.Npc, "proximity_say", e => { e["message"] = words; e["language"] = World.Tongue; });
     }
 
+    /// <summary>
+    /// Whoever gives a flag was told of the killer when it came, and that does not survive a pause. In a copy everybody counts as one group, so
+    /// whoever speaks first will do.
+    /// </summary>
+    private Life Reminded(SpawnedNpc npc)
+    {
+        var life = LifeOf(npc);
+        if (!life.Forgot) return life;
+        life.Forgot = false;
+        if (QuestScripts.Read(life.Script!)?.Contains("GetClientByID(e.signal)") == true) Signal(npc, ClientThing.PlayerId);
+        return life;
+    }
+
+    /// <summary>Those who wait for the raid while a private copy sleeps.</summary>
+    internal IEnumerable<Life> Waiting(Func<SpawnedNpc, bool> also) => _lives.Values.Where(l => !l.Gone && l.Npc.IsAlive && (l.Waits || also(l.Npc))).ToList();
+
+    /// <summary>One of them is back. It stands open to attack, or does not, as before.</summary>
+    internal void Return(SpawnedNpc npc, bool safe)
+    {
+        LifeOf(npc).Forgot = LifeOf(npc).Script != null;
+        Later(() =>
+        {
+            var life = LifeOf(npc);
+            if (npc.IsAlive && life.Safe != safe) World.SetSafe(npc, life.Safe = safe);
+        });
+    }
+
     /// <summary>The way up to Agnarr. The one merchant whose window does something else, so a greeting does it here.</summary>
     private const int Vortex = 209158;
 
     internal bool Say(SpawnedNpc npc, string words)
-        => LifeOf(npc).Type == Vortex ? FirePlayer("click_merchant", e => e["merchant_type_id"] = Vortex)
+        => Reminded(npc).Type == Vortex ? FirePlayer("click_merchant", e => e["merchant_type_id"] = Vortex)
             : Fire(npc, "say", e => { e["message"] = words; e["language"] = World.Tongue; })
                 | (words.StartsWith("hail", StringComparison.OrdinalIgnoreCase) && Utter(npc, WordsWhen.Greeted));
 

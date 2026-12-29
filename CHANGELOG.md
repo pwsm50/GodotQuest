@@ -6,6 +6,10 @@
 - Without debug mode they cost what they normally do: mana, reagents, casting and reuse times. A spell that you never learned does not fizzle and takes no more mana than you can hold, so a warrior casts for nothing.
 - On a server they also stay after the host has taken the debug tools back, and the server does not take them for cheating. See [abilities from debug mode](docs/reference/debug-abilities.md).
 
+## Unreleased — See what the camera skips
+
+- F12 in debug mode detaches the camera. A second one flies freely and shows what the main camera skips, hidden or in red, with the outline of its view, counts and the boxes that decide. On a server it needs the host's word, like all debug tools. See [the detached camera](docs/reference/detached-camera.md).
+
 ## Unreleased — Search the spell book by effect
 
 - The search of the spell book also finds spells by what they do, in the usual words: charm, mes or mez, root, snare, slow, haste, stun, fear, nuke, dot, heal, invis, sow, port, rez, stats and resists such as "str" or "fire resist". Words can be combined, such as "group haste". Names work as before, also without apostrophes. See [spell book search](docs/reference/spell-search.md).
@@ -15,6 +19,12 @@
 
 - In the private copy of the Fire Giant Castle the giants are stronger: King Tranix, Warlord Skarlon and Magi Rokyl have 75% more health and hit two to four times as hard, their giants 25% more health and twice as hard. In the open world nothing has changed. See [raid tuning](docs/reference/raid-tuning.md).
 - A creature that ran out of a test player's sight kept its fear and other spells forever. Their time goes on now.
+
+## Unreleased — Flags that wait for the raid
+
+- In a private copy whoever gives a flag stays as long as somebody is locked to it, also when it was empty for hours or the server was started again. Events that were already won, such as a ring of the Plane of Earth, stay won.
+- Private copies of the Plane of Time each keep their own dead. Before, a new copy could begin without the gods beaten in the last one.
+- Coirnav can no longer be hurt before his guards are dead, and events that wait for several creatures to die also notice when they die in the same moment. See [planar flags](docs/reference/planar-flags.md).
 
 ## Unreleased — Debuffs and buffs say all they do
 

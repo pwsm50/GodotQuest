@@ -150,6 +150,7 @@ All characters in the local roster share one world. Each visited zone has a save
 ## Debug controls
 
 Start with `.\run.cmd game`. Open **Esc → Debug mode** and resume. **F8** hides or shows the movable window. Hiding it keeps debug movement active. Turn debug mode off in the Escape menu to restore normal movement.
+- **F12** detaches the camera and shows what the main one skips. See [the detached camera](docs/reference/detached-camera.md).
 
 With debug mode enabled, target a living attackable mob and enter `/kill`. This bypasses practice protection for one hit. The usual XP, quest credit, loot tables, party rules, corpse and respawn logic apply. Summoned enemy pets still grant no reward.
 

@@ -131,6 +131,9 @@ internal sealed partial class ZoneSky : Node3D
         return ImageTexture.CreateFromImage(image);
     }
 
+    /// <summary>Something laid over the whole picture, other than the sky itself.</summary>
+    internal static bool IsSheet(Node node) => node.GetParent() is ZoneSky sky && (node == sky._crownSheet || node == sky._raySheet);
+
     private static MeshInstance3D Everywhere(MeshInstance3D node)
     {
         node.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
