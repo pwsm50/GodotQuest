@@ -187,7 +187,7 @@ internal sealed partial class ZoneAmbience : Node3D
         Wind = under ? 0f : .05f + .06f * slow + falls.Strength * falls.Force / 3f * .3f;
         // The wind that leads up to the Plane of Sky.
         _draft ??= _world.Zone.GetNodeOrNull<Node3D>(SkyDraft.Name);
-        if (!under && _draft is { } draft) Wind += .3f * Mathf.SmoothStep(70f, 12f, new Vector2(ear.X - draft.GlobalPosition.X, ear.Z - draft.GlobalPosition.Z).Length());
+        if (!under && _draft is { } draft) Wind += .15f * Mathf.SmoothStep(70f, 12f, new Vector2(ear.X - draft.GlobalPosition.X, ear.Z - draft.GlobalPosition.Z).Length());
         if (_wind == null)
         {
             if (Loop("wind_lp1") is not { } stream) return;

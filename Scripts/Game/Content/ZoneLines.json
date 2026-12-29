@@ -191,7 +191,7 @@
   {"name":"Velious","zone":"nexus","at":[387,-25,-48],"reach":17,"to":{"to":"greatdivide","x":-2643,"y":-1887,"z":-47,"h":128}},
   {"name":"Veksar","zone":"lakeofillomen","at":[-70,-380,-196],"reach":12,"to":{"to":"veksar","x":1,"y":-486,"z":-27,"h":256}},
   {"name":"the Plane of Hate","zone":"oasis","at":[411.2,-379,131.5],"reach":5,"atOnce":true,"up":27,"to":{"to":"hateplane","x":-353,"y":-362,"z":6,"h":0}},
-  {"name":"the Plane of Sky","zone":"freporte","at":[-1212,-418,-70],"reach":28,"atOnce":true,"down":45,"up":300,"to":{"to":"airplane","x":539,"y":1384,"z":-664,"h":0}}
+  {"name":"the Plane of Sky","zone":"freporte","at":[-1212,-418,-70],"reach":28,"atOnce":true,"down":45,"up":80,"to":{"to":"airplane","x":539,"y":1384,"z":-664,"h":0}}
  ],
  "spells": [
   {"name":"Gate","class":"CLERIC","level":5,"mana":70,"cast":5,"recast":8,"group":false},
