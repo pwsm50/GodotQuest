@@ -199,7 +199,7 @@ public partial class GameplaySession : Node
         UiEdit = new UiEditController();
         Escape.DiagnosticsReportProvider = BuildDiagnosticsReport;
         _logs = new ChatLog(UserFolder.File("logs"));
-        Chat = new ChatUI();
+        Escape.Chat = Chat = new ChatUI();
         MacroEditor = new MacroWindow(Macros, Character, () => _sure);
         Loot = new LootLedger(Character,Combat,Content.Zone.ZoneCode);
         LootPanel = new LootWindow(Loot);
@@ -841,6 +841,7 @@ public partial class GameplaySession : Node
             case GameAction.Help: HelpPanel.Toggle(); return true;
             case GameAction.Bestiary: Creatures.Toggle(); return true;
             case GameAction.Lockouts: Lockouts.Toggle(); return true;
+            case GameAction.Factions: Standings.Toggle(); return true;
             case GameAction.Macros: MacroEditor.Toggle(); return true;
             case GameAction.PetInventory: PetItems.Toggle(); return true;
         }
@@ -1142,6 +1143,7 @@ public partial class GameplaySession : Node
                 (HelpPanel.Visible,HelpPanel.Layer,HelpPanel.Hide),
                 (Creatures.Visible,Creatures.Layer,Creatures.Close),
                 (Lockouts.Visible,Lockouts.Layer,Lockouts.Hide),
+                (Standings.Visible,Standings.Layer,Standings.Hide),
                 (PetItems.Visible,PetItems.Layer,PetItems.Hide),
                 (InspectPanel.Visible,InspectPanel.Layer,InspectPanel.Hide),
                 (Reading.Visible,Reading.Layer,Reading.Hide),
@@ -1423,7 +1425,7 @@ public partial class GameplaySession : Node
                 mob.ResetAbilities();
                 Combat.AddMob(mob);
             }
-            if (npc.IsAlive && mob.IsAlive) npc.CurrentHp = mob.Hp;
+            if (npc.IsAlive && mob.IsAlive) (npc.CurrentHp, npc.ManaPart) = (mob.Hp, mob.MaxMana > 0 ? (float)mob.Mana / mob.MaxMana : -1f);
             if (npc.IsRemote) TickRemote(npc, mob, step);
             else TickPursuit(npc, mob, step);
             NoteBearings(npc, mob);

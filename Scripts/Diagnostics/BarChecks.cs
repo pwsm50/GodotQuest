@@ -6,12 +6,12 @@ using Godot;
 namespace CampCheck.Diagnostics;
 
 /// <summary>
-/// The looks of the bars: the setting, the pale trail of lost health, and where the texts stand. CAMP_CHECK_BARS_ONLY=1 with
-/// --self-test. With a display it takes a picture of the interface in each look.
+/// The looks of the bars: the setting, the pale trail of lost health, and where the texts stand. CAMP_CHECK_BARS_ONLY=1, or
+/// names for only those below the names of creatures, with --self-test. With a display it takes a picture of the interface in each look.
 /// </summary>
 internal static class BarChecks
 {
-    internal static async Task<bool> Run(WorldSession world, Func<string, Task> capture)
+    internal static async Task<bool> Run(WorldSession world, Func<string, Task> capture, string only = "")
     {
         int wrong = 0;
         void Check(bool ok, string name) { GD.Print($"BARS {(ok ? "ok" : "ISSUE")} {name}"); if (!ok) wrong++; }
@@ -33,6 +33,35 @@ internal static class BarChecks
         Choose(GaugeLook.Slim);
         await Frames();
         Check(new GameSettings().BarLook == GaugeLook.Slim && bars().All(b => b.LookForTest == GaugeLook.Slim), $"a choice counts at once for all {bars().Count()} bars and is saved");
+
+        // Below the names of creatures.
+        var town = game.Content.Npcs.Where(n => n.IsAlive && n.Def.IsAttackable && !n.IsPlayer).ToArray();
+        var plain = town.First(n => game.MobOf(n) is { MaxMana: 0 });
+        var mage = town.FirstOrDefault(n => game.MobOf(n) is { MaxMana: > 0 });
+        foreach (var npc in new[] { plain, mage }.OfType<Game.Content.SpawnedNpc>())
+        {
+            var mob = game.MobOf(npc)!;
+            var player = world.Player!;
+            player.SetDebugMovement(true, false);
+            player.TeleportTo(new Vector3(npc.WorldX + 3, npc.WorldY + .1f, npc.WorldZ));
+            player.SetFacingYaw(-MathF.PI / 2);
+            await Frames(20);
+            mob.Hp = Math.Max(1, mob.MaxHp * 6 / 10);
+            mob.Mana = mob.MaxMana / 2;
+            await Frames(5);
+            string name = game.Actors.NameForTest(npc.Id);
+            var shown = game.Actors.BarsForTest(npc.Id);
+            Check(name.Contains(npc.Name) && name.Contains("[Lv") && !name.Contains('/'), "no numbers of health in a name: " + name);
+            Check(shown is { } s && Math.Abs(s.Health - mob.Hp / (float)mob.MaxHp) < .05f && (npc == plain ? s.Mana < 0 : Math.Abs(s.Mana - .5f) < .1f), $"bars of {npc.Name}: {shown}");
+            foreach (GaugeLook look in Enum.GetValues<GaugeLook>())
+            {
+                Choose(look);
+                await Frames();
+                await capture($"name-bars-{(npc == plain ? "health" : "mana")}-{look}");
+            }
+        }
+
+        if (only == "names") { Choose(Gauge.DefaultLook); GD.Print($"BARS finished, {wrong} issues"); return wrong == 0; }
 
         // Lost health.
         var bar = new Gauge(GaugeKind.Health, 16) { Size = new(420, 18), Position = new(400, 300) };

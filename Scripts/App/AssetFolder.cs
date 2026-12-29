@@ -26,11 +26,12 @@ internal static class AssetFolder
 
     /// <summary>A check reads the player's choice until it makes its own, because it needs the EverQuest files.</summary>
     private static string File => UserFolder.File("assets.json") is var own && System.IO.File.Exists(own) ? own : Path.Combine(UserFolder.Players, "assets.json");
-    private static string Home => Path.GetDirectoryName(EqAssetsIndex.DefaultAssetsRoot)!;
+    private static string Home => EqPlace.Home;
 
     /// <summary>Points the game at the remembered folder. False when there is one and it is gone.</summary>
     internal static bool Apply()
     {
+        EqPlace.Project = EqTools.Packaged ? null : ProjectSettings.GlobalizePath("res://");
         try
         {
             if (!System.IO.File.Exists(File) || JsonSerializer.Deserialize<Choice>(System.IO.File.ReadAllText(File)) is not { } choice) return true;

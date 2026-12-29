@@ -120,7 +120,7 @@ internal static class DropdownChecks
         view.Disable3D = false;
 
         // Toggles, sliders and scroll bars.
-        foreach (string tab in new[] { "graphics", "audio", "gameplay", "controls" })
+        foreach (string tab in new[] { "graphics", "audio", "gameplay", "chat", "controls" })
         {
             game.Escape.OpenOptions();
             game.Escape.SelectTab(tab);

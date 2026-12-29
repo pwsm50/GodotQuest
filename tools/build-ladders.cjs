@@ -141,7 +141,7 @@ function measure(dir, zone) {
   });
 }
 
-const assets = process.argv[2] ?? path.join(process.env.APPDATA, 'CampCheck', 'eq-assets'), only = process.argv[3]?.split(','), rows = [];
+const assets = process.argv[2] ?? require('./eq-assets.cjs'), only = process.argv[3]?.split(','), rows = [];
 let count = 0, left = 0;
 
 /** Ladders that go on where another one ends, on the same side, are one ladder. */

@@ -9,7 +9,7 @@ const [, , SOURCE, DUMP] = process.argv, ROOT = path.join(__dirname, '..');
 const SCRIPTS = path.join(ROOT, 'Quests'), DATA = path.join(ROOT, 'Scripts/Game/Quests/Data');
 const POPULATIONS = path.join(ROOT, 'Scripts/Game/Content/Populations');
 const research = require('./zone-research.cjs'), Mesh = require('../docs/research/zone-populations/tools/mesh.cjs');
-const ASSETS = process.env.CAMPCHECK_EQ_ASSETS || path.join(process.env.APPDATA || '', 'CampCheck', 'eq-assets');
+const ASSETS = require('./eq-assets.cjs');
 const RULES = JSON.parse(fs.readFileSync(path.join(__dirname, 'population-rules.json'), 'utf8'));
 // Planes of Power is expansion 4.
 const LAST_EXPANSION = 4;

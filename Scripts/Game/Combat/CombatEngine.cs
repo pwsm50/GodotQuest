@@ -1189,18 +1189,22 @@ public sealed partial class CombatEngine
         if (_pet != null && ReferenceEquals(_pet.Target, mob)) EndPetFight(_pet);
         if (ReferenceEquals(_castTarget, mob)) { _castTarget = null; }
 
+        // The chat tells the death first, then what follows from it: standings, loot, sales.
+        if (credited && _player.IsAlive)
+        {
+            if (xp > 0)
+            {
+                bool owing = _player.ExperienceDebt > 0;
+                long gained = _player.AddExperience(xp);
+                XpGained?.Invoke(gained);
+                Message?.Invoke($"{mob.Name} dies! You gain {gained} experience{(owing ? ", less for your debt" : "")}.");
+                SyncLearnedAbilities();
+            }
+            else Message?.Invoke($"{mob.Name} dies!");
+        }
         MobKilled?.Invoke(mob);
         if (mob.Pet is { IsAlive: true } pet) DismissMob(pet);
         mob.Pet = null;
-        if (!credited) return;
-        if (_player.IsAlive && xp > 0)
-        {
-            bool owing = _player.ExperienceDebt > 0;
-            long gained = _player.AddExperience(xp);
-            XpGained?.Invoke(gained);
-            Message?.Invoke($"{mob.Name} dies! You gain {gained} experience{(owing ? ", less for your debt" : "")}.");
-            SyncLearnedAbilities();
-        }
     }
 
     /// <summary>Grants any missing auto-learned class abilities for the current level (capped at 20).</summary>

@@ -15,7 +15,7 @@ const RULES = JSON.parse(fs.readFileSync(path.join(__dirname, 'population-rules.
 
 const MODELS = require('./eq-race-models.cjs'), { inExpansion, isBoss } = require('./zone-research.cjs');
 const research = require('./zone-research.cjs')(table), Mesh = require('../docs/research/zone-populations/tools/mesh.cjs'), fillGaps = require('./fill-gaps.cjs');
-const ASSETS = process.env.CAMPCHECK_EQ_ASSETS || path.join(process.env.APPDATA || '', 'CampCheck', 'eq-assets');
+const ASSETS = require('./eq-assets.cjs');
 const BOATS = new Set([72, 73, 114, 141]);
 // Races that make up a town's population, against animals and raiders who happen to be inside the walls.
 const FOLK = new Set(RULES.folk);

@@ -2,9 +2,9 @@
 // Usage: node tools/build-zone-lines.cjs <folder with zone.json, zone_points.json, doors.json and spells_new.json> <folder with the dated spdat files> [--keep-lines]
 // --keep-lines leaves the zone lines as they are and only makes portals and spells again. It needs no zone files.
 // Those four files are tables of the TAKP database, parsed by docs/research/zone-populations/tools/parse-dump.cjs after adding
-// doors and spells_new to its list. The zone files come from %APPDATA%/CampCheck/eq-assets and are only read.
+// doors and spells_new to its list. The zone files come from tools/eq-assets.cjs and are only read.
 const fs = require('fs'), path = require('path');
-const [, , tables, spellFiles] = process.argv, root = path.join(__dirname, '..'), assets = path.join(process.env.APPDATA ?? '', 'CampCheck/eq-assets'), keepLines = process.argv.includes('--keep-lines');
+const [, , tables, spellFiles] = process.argv, root = path.join(__dirname, '..'), assets = require('./eq-assets.cjs'), keepLines = process.argv.includes('--keep-lines');
 const spellEra = require('./spell-eras.cjs')(spellFiles), target = path.join(root, 'Scripts/Game/Content/ZoneLines.json');
 const table = n => { const { cols, rows } = JSON.parse(fs.readFileSync(path.join(tables, n + '.json'))); return rows.map(r => Object.fromEntries(cols.map((c, i) => [c, r[i]]))); };
 const zones = table('zone').filter(z => z.expansion <= 4), byId = new Map(zones.map(z => [z.zoneidnumber, z.short_name.toLowerCase()])), points = table('zone_points');

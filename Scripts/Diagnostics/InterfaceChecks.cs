@@ -15,7 +15,7 @@ internal static class InterfaceChecks
         game.Escape.Open();
         await picture("menu");
         game.Escape.OpenOptions();
-        foreach (string tab in new[] { "graphics", "audio" })
+        foreach (string tab in new[] { "graphics", "audio", "chat" })
         {
             game.Escape.SelectTab(tab);
             await picture("settings-" + tab);
@@ -113,16 +113,16 @@ internal static class InterfaceChecks
         await Finds("zoom");
         await picture("controls-search-mouse");
         await Finds("b", GameAction.Bags);
-        await Finds("r");
+        await Finds(";");
         await picture("controls-search-none");
         KeyBindings.Bind(GameAction.CharacterSheet, 1, new KeyChord(Key.E, Ctrl: true));
         await Finds("ctrl", GameAction.CharacterSheet, GameAction.StrafeHold);
         await Finds("ctrl e", GameAction.CharacterSheet);
         await Finds("journal", GameAction.Journal);
         menu.KeyButtonForTest(GameAction.Journal, 0).EmitSignal(BaseButton.SignalName.Pressed);
-        await tap(Key.R);
-        Check(KeyBindings.Get(GameAction.Journal, 0).Key == Key.R && menu.ActionsShownForTest.SequenceEqual([GameAction.Journal]), "a key found by a search can be changed there");
-        await Finds("r", GameAction.Journal);
+        await tap(Key.Semicolon);
+        Check(KeyBindings.Get(GameAction.Journal, 0).Key == Key.Semicolon && menu.ActionsShownForTest.SequenceEqual([GameAction.Journal]), "a key found by a search can be changed there");
+        await Finds(";", GameAction.Journal);
         KeyBindings.Reset();
         // Typed with real keys.
         await Find("");

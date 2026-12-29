@@ -17,9 +17,11 @@ Use + to open a window with ready filters: Combat, Talk, Group and raid, Loot an
 
 Right-click a line to hide all lines like it, to hide its kind in this window, or to move its kind to a window of its own or to another open one. Two lines are alike when only names and numbers differ (`ChatLines.Sort`). Of blows and heals, only those of the same spell or attack are alike. Hidden lines lists one of each sort, and a click brings it back.
 
-Each window shows Everything, Normal or Quiet, set under Filters. This only concerns Combat and System. Normal is where every window starts, and leaves out routine lines such as sitting down. Quiet also leaves out single blows, heals and what did not work. The patterns are in `UI/ChatLines.cs`. **A new line that comes all the time belongs in one of them.**
+Each window shows Everything, Normal or Quiet, set under Filters. This only concerns Combat and System. Changes of a standing have a kind of their own, Faction, in green, and always show. Normal is where every window starts, and leaves out routine lines such as sitting down. Quiet also leaves out single blows, heals and what did not work. The patterns are in `UI/ChatLines.cs`. **A new line that comes all the time belongs in one of them.**
 
 Show labels under Filters takes away the "[Combat]" in front of each line, for that window. The color still tells the kinds apart.
+
+The Chat tab of the settings has the color of each kind of line and of item links. Default brings one back, Reset All Colors brings back all. They are saved with the character's chat windows, so `/ui` and the default for new characters take them along. Only chosen colors are written, by the name of the kind. The code is in `UI/ChatUI.Colors.cs`. **A new kind in `ChatKind` needs a color there**, and is then in the settings by itself.
 
 Damage, heals and misses name what did it, how much and to whom: "Chords of Dissonance - 13 damage to orc centurion", "orc oracle's Light Healing - 31 healing to orc centurion", "Kick missed orc centurion." An ordinary swing has the name of its weapon skill. Creatures and pets go by their own names, and what another player does starts with theirs: "Kessa's Lifetap", "Kessa's pet Gabarab". `CombatEngine.Blows.cs` writes these lines, so new kinds of damage go through `Show` with a source. On a server the name of the source travels with the blow (`Wire.WriteSource`).
 

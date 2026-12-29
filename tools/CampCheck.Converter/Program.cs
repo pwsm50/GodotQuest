@@ -299,8 +299,8 @@ Usage:
 Options:
   --zone <code|auto>     Zone key from manifest.json. If omitted, prompts when several zones exist.
   --mob <code|auto>      Mob/race model key. Default auto: 'hum' race, else first mob.
-  --assets <dir>         EQ asset folder (default: CAMPCHECK_EQ_ASSETS, else %APPDATA%\CampCheck\eq-assets).
-  --cache <dir>          Local cache folder (default: CAMPCHECK_GODOT_CACHE, else %APPDATA%\CampCheck\godot-cache).
+  --assets <dir>         EQ asset folder (default: CAMPCHECK_EQ_ASSETS, else eq-files/eq-assets in the project, or %APPDATA%\CampCheck\eq-assets).
+  --cache <dir>          Local cache folder (default: CAMPCHECK_GODOT_CACHE, else godot-cache beside the default eq-assets).
   --cell-size <m>        Zone cell size in meters (default 64).
   --scale <m/unit>       Override meters per transformed glTF scene unit. Default: 3.048 (0.3048 m/EQ foot,
                          extractor scene unit = 10 EQ units). Character/NPC heights use the EQ race height table.

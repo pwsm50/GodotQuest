@@ -27,7 +27,7 @@
 | In the folder, or directly below it | What happens |
 | --- | --- |
 | `manifest.json` (or `eq-assets/manifest.json`) | Used as it is |
-| `global_chr.s3d`, in up to two folders | `EqSetup` prepares it: extractor, icons, loading art, class art, spell effects. The result goes to `%APPDATA%\CampCheck\eq-assets`, or to `eq-assets-<id>` when that already holds something else |
+| `global_chr.s3d`, in up to two folders | `EqSetup` prepares it: extractor, icons, loading art, class art, spell effects. The result goes to the usual `eq-assets` (see below), or to `eq-assets-<id>` when that already holds something else |
 
 - An interrupted preparation goes on where it stopped, when the same folder is picked.
 - Two folders can be anywhere and come in either order. A choice of both is written with a semicolon between them, also in `assets.json`. `EqObjectModels.Folders` takes it apart.
@@ -36,6 +36,14 @@
 - Sounds, music and doors come from the installations themselves (`EqObjectModels.SoundFolders` and `Installations`): first those in the chosen folder, then those in the manifest.
 - **Game Files** in the menu shows the same window. Another folder restarts the game.
 - `--prepare "<dir>;<dir>"` does it without a window, and `--prepare-only gfaydark,global` only a few archives.
+
+### Where the files are
+
+`Shared/EqPlace.cs` decides. `run.ps1`, `tools/setup/host.ps1` and `tools/eq-assets.cjs` repeat its rule.
+
+- The installed game uses `%APPDATA%\CampCheck\eq-assets`, with the converted zones beside it in `godot-cache`.
+- A game that runs from the project uses `eq-files\eq-assets` and `eq-files\godot-cache` in the project folder. If that has no `eq-assets` and `%APPDATA%\CampCheck` does, it goes on with the ones there. So an older project copy needs no move, and a test copy reads the files of the main project.
+- Git, Godot's importer (`.gdignore`), the build and the export all leave `eq-files` out. `git clean -x` would delete it: never run that in a project with files in it.
 
 ## The list of files
 
