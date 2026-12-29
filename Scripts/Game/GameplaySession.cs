@@ -157,10 +157,11 @@ public partial class GameplaySession : Node
         Content = new ContentRuntime(def, ox, oz, GroundHeight, _world.Meta.Focus.Y,
             epic: OS.GetEnvironment("CAMP_CHECK_EPIC_SPAWNS") == "1", savedType: SavedType,
             probe: new WorldProbe((x, z, y, reach) => _world.ClosestFloor(x, z, y, reach, float.NaN),
-                (x, z) => _world.Map.Contains(x, z) ? _world.Map.SampleHeight(x, z, float.NaN) : float.NaN,
+                (x, z) => _world.OpenGround(x, z, hills: true),
                 p => _world.Water?.Contains(new Vector3(p.X, p.Y, p.Z)) == true,
                 (p, way) => Blocked(new Vector3(p.X, p.Y, p.Z), new Vector3(way.X, way.Y, way.Z))) 
             {
+                Ground = (x, z) => _world.OpenGround(x, z),
                 Steep = _world.ClosestSlope,
                 Way = (from, to, fish) => ZonePaths.IsOff ? null : _world.Paths?.Patrol(from, to, fish),
             },

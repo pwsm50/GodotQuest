@@ -97,6 +97,7 @@ public sealed partial class WorldSession
             Ladders = [.. from ladder in Ladder.In(ZoneCode) where ladder.Off != null select new ZonePaths.Climb(ladder.Foot, ladder.Top, ladder.Off.Value, ladder.Toward, ladder.IsRamp)],
         };
         Sky?.Under(faces, Map, Zone);
+        FindLand(faces);
     }
 
     /// <summary>For checks: more ground than the zone has.</summary>

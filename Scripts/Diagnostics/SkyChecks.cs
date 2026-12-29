@@ -65,6 +65,18 @@ internal static class SkyChecks
         double red = Enumerable.Range(1000, 40).SelectMany(c => Weather.Of("fearplane", c)).Sum(s => s.To - s.From) / (40 * 7 * 1440);
         Check(ZoneMood.Of("fearplane").RainColor is { R: > .4f, G: < .1f } && red is > .05 and < .4, $"it rains red in Fear, {red:P0} of the time");
 
+        // The dark air over giant forests follows the ground, not the trees and platforms on it.
+        var slope = LowGround.Of([.. Slab(0, 400), .. Slab(60, 90), .. Slab(-9990, 400)])!;
+        Check(slope.Lowest == 0 && slope.At(40, 40) == 0 && slope.At(390, 390) == 0, "a platform and a floor far below are not taken for the ground");
+        var hill = LowGround.Of([new(0, 0, 0), new(400, 80, 0), new(0, 0, 400), new(400, 80, 0), new(400, 80, 400), new(0, 0, 400)])!;
+        Check(Mathf.Abs(hill.At(200, 200) - 40) < 8 && hill.At(380, 200) > 60, $"it climbs with a hill, {hill.At(200, 200):F0} m halfway up");
+        foreach (string zone in new[] { "tox", "kithicor", "feerrott", "lfaydark", "nektulos", "gfaydark" })
+        {
+            var mood = ZoneMood.Of(zone);
+            Check(mood.Canopy is { Sun: < .5f } crowns && crowns.Closed > crowns.From && SkyLook.Of(mood, 13, default).ShineEnergy < .5f * SkyLook.Of(mood with { Canopy = null }, 13, default).ShineEnergy, $"{zone}: its crowns keep out the sun");
+        }
+        Check(ZoneMood.Of("gfaydark").Canopy!.Value.From > 60 && ZoneMood.Of("qeytoqrg").Canopy == null, "Kelethin lies below the dark air, and open land has none");
+
         // No jump anywhere in a day: the light must not change by more than an eye notices in a few seconds.
         foreach (string zone in new[] { "qeytoqrg", "gfaydark", "fearplane", "nro" })
         {
@@ -80,13 +92,68 @@ internal static class SkyChecks
             Check(worst < .03f, $"{zone}: the light changes by at most {worst:F3} in three seconds, horizon {dark:F2} to {bright:F2}");
         }
         // A floor of 20 by 20 meters with a roof over one corner.
-        static Vector3[] Slab(float y, float side) => [new(0, y, 0), new(side, y, 0), new(0, y, side), new(side, y, 0), new(side, y, side), new(0, y, side)];
         var roof = RoofMap.Of([.. Slab(0, 20), .. Slab(5, 8)])!;
         Check(roof.At(4, 4) == 5 && roof.At(7.6f, 7.6f) == 5 && roof.At(12, 12) == 0 && roof.At(-3, 4) < -1e6f, "rain knows where the roofs are");
         // The same under an invisible ceiling. The map shows the floor and the roof only.
         var seen = new CampCheck.Shared.MapFileData { Width = 40, Height = 40, MinX = 0, MinZ = 0, MaxX = 20, MaxZ = 20, Heights = Enumerable.Range(0, 1600).Select(i => i % 40 < 16 && i / 40 < 16 ? 5f : 0f).ToArray() };
         var ceiling = RoofMap.Of([.. Slab(0, 20), .. Slab(5, 8), .. Slab(140, 20)], seen)!;
         Check(ceiling.At(4, 4) == 5 && ceiling.At(12, 12) == 0, "an invisible ceiling keeps no rain off");
+        return _ok;
+    }
+
+    private static Vector3[] Slab(float y, float side) => [new(0, y, 0), new(side, y, 0), new(0, y, side), new(side, y, 0), new(side, y, side), new(0, y, side)];
+
+    /// <summary>The treetops of a giant forest from below, with and without the dark air. CAMP_CHECK_SKY_CANOPY=1, or a place as x:z, or x:z:y to look for the floor from that height down, not from 25.</summary>
+    private static async Task<bool> Canopy(GameplaySession game, WorldSession world, Camera3D camera, double[] hours, Func<double, Task> wait, Func<string, Task> capture)
+    {
+        string zone = world.ZoneCode, place = OS.GetEnvironment("CAMP_CHECK_SKY_CANOPY");
+        for (int i = 0; i < 40 && !world.Sky.CanopyForTest; i++) await wait(.25);
+        Check(world.Sky.CanopyForTest == (world.Sky.Mood.Canopy != null), $"{zone}: dark air over the forest {world.Sky.CanopyForTest}");
+        var at = world.PlayerSpawn;
+        if (place.Split(':') is [var px, var pz, .. var height])
+        {
+            at = new Vector3(float.Parse(px, System.Globalization.CultureInfo.InvariantCulture), height.Length > 0 ? float.Parse(height[0]) - 25 : 0, float.Parse(pz, System.Globalization.CultureInfo.InvariantCulture));
+            if (game.GetViewport().World3D.DirectSpaceState.IntersectRay(PhysicsRayQueryParameters3D.Create(at + Vector3.Up * 25, at + Vector3.Down * 300, 1)) is { Count: > 0 } hit) at = (Vector3)hit["position"];
+        }
+        world.Player!.TeleportTo(at + Vector3.Up * .1f);
+        var sheet = world.Sky.GetNodeOrNull<MeshInstance3D>("Canopy");
+        foreach (double hour in hours)
+        {
+            GameClock.SkipTo(hour);
+            await wait(.8);
+            foreach (var (name, pitch, turn, high) in new[] { ("ahead", 6f, 30f, 2.2f), ("up", 38f, 30f, 1.2f), ("steep", 70f, 150f, 1.2f) })
+            {
+                camera.Basis = Basis.FromEuler(new Vector3(Mathf.DegToRad(pitch), Mathf.DegToRad(turn), 0));
+                camera.GlobalPosition = at + Vector3.Up * high + camera.Basis.Z with { Y = 0 } * 4f;
+                foreach (bool dark in name == "up" ? new[] { false, true } : [true])
+                {
+                    if (sheet != null) sheet.Layers = dark ? 1u : 0u;
+                    await wait(.2);
+                    await capture($"canopy-{zone}-{hour:0.#}-{name}{(dark ? "" : "-without")}");
+                }
+                if (name != "up" || sheet == null) continue;
+                // Hot air bends a copy of the screen that the sheet is not in. The dark air must not have a hole there.
+                var hot = new MeshInstance3D { Mesh = FireVolumes.UnitBox(FireVolumes.HotAir()), Scale = new Vector3(4, 14, 4) };
+                game.AddChild(hot);
+                hot.GlobalPosition = camera.GlobalPosition - camera.Basis.Z * 9 + Vector3.Down * 7;
+                double Middle()
+                {
+                    using var shot = game.GetViewport().GetTexture().GetImage();
+                    double sum = 0;
+                    int n = 0;
+                    for (int y = shot.GetHeight() * 4 / 10; y < shot.GetHeight() * 6 / 10; y += 2)
+                        for (int x = shot.GetWidth() * 46 / 100; x < shot.GetWidth() * 54 / 100; x += 2, n++) sum += shot.GetPixel(x, y).Luminance * 255;
+                    return sum / n;
+                }
+                await wait(.4);
+                double bent = Middle();
+                await capture($"canopy-{zone}-{hour:0.#}-{name}-hot");
+                hot.QueueFree();
+                await wait(.4);
+                double plain = Middle();
+                Check(Math.Abs(bent - plain) < 2.5, $"{zone} at {hour:0.#}: hot air leaves the dark air whole, brightness {bent:F1} and {plain:F1} without it");
+            }
+        }
         return _ok;
     }
 
@@ -109,6 +176,15 @@ internal static class SkyChecks
         var camera = new Camera3D { Fov = 68, Far = 1800 };
         game.AddChild(camera);
         camera.MakeCurrent();
+
+        if (OS.GetEnvironment("CAMP_CHECK_SKY_CANOPY") != "")
+        {
+            Weather.Force(zone, Falling.Dry, 1);
+            bool good = await Canopy(game, world, camera, hours, Wait, capture);
+            Weather.Release(zone);
+            camera.QueueFree();
+            return good;
+        }
 
         // Rain first, because it needs the map of roofs that the places are chosen by.
         var falls = mood.Snow.Length > 0 ? Falling.Snow : Falling.Rain;

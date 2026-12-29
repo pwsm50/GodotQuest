@@ -3,12 +3,15 @@ using System.Numerics;
 namespace CampCheck.Game.Content;
 
 /// <summary>What the spawn code needs to know about the ground. Missing answers are NaN.</summary>
+/// <param name="Surface">The ground in the open, never a treetop or a roof. Also the top of what may be a castle or a loose hill.</param>
 internal sealed record WorldProbe(
     Func<float, float, float, float, float> Floor,
     Func<float, float, float> Surface,
     Func<Vector3, bool> IsWet,
     Func<Vector3, Vector3, bool> IsBlocked)
 {
+    /// <summary>Like Surface, but no answer where it is not certain that it is the ground.</summary>
+    public Func<float, float, float> Ground { get; init; } = Surface;
     /// <summary>Like Floor, but also finds ground as steep as a church roof.</summary>
     public Func<float, float, float, float, float> Steep { get; init; } = (_, _, _, _) => float.NaN;
     /// <summary>The way from one place to another on a patrol, for a fish or for anything else. Null where nobody knows any.</summary>
@@ -435,12 +438,12 @@ public sealed partial class ContentRuntime
         }
         else if (point.Box is { } box && _openCountry)
         {
-            // In open country a roamer comes up anywhere in its range.
-            for (int i = 0; i < 6; i++)
+            // In open country a roamer comes up anywhere in its range where there is ground.
+            for (int i = 0; i < 12; i++)
             {
                 float x = float.Lerp(box.X1, box.X2, _rolls.NextSingle()), z = float.Lerp(box.Z1, box.Z2, _rolls.NextSingle());
                 float y = Floats(npc) ? HeightAt(npc, OriginX + x, OriginZ + z, npc.WorldY, npc.WorldY, 1.2f)
-                    : _probe?.Surface(OriginX + x, OriginZ + z) ?? float.NaN;
+                    : _probe?.Ground(OriginX + x, OriginZ + z) ?? float.NaN;
                 if (float.IsNaN(y) || (Floats(npc) ? !IsDeep(npc, OriginX + x, y, OriginZ + z) : _probe!.IsWet(new Vector3(OriginX + x, y + .6f, OriginZ + z)))) continue;
                 if (!Floats(npc) && float.IsNaN(_probe!.Floor(OriginX + x, OriginZ + z, y, .5f))) continue;
                 (npc.OffsetX, npc.OffsetZ, npc.WorldY) = (x, z, y);
@@ -487,7 +490,8 @@ public sealed partial class ContentRuntime
         "dawnshroud", "grimling", "hollowshade", "jaggedpine", "letalis", "maiden", "mseru", "scarlet", "shadeweaver", "tenebrous", "thegrey", "twilight", "umbral",
         "hohonora", "poair", "podisease", "ponightmare", "poeartha", "pofire", "postorms", "potranquility", "povalor",
     };
-    private bool _openCountry => OpenCountry.Contains(_zone.ZoneCode);
+    private bool _openCountry => IsOpenCountry(_zone.ZoneCode);
+    internal static bool IsOpenCountry(string zone) => OpenCountry.Contains(zone);
 
     /// <summary>Whether something solid stands within an arm's length of a spot, in one direction.</summary>
     internal bool IsWalled(Vector3 at, Vector3 way) => _probe?.IsBlocked(at, way) == true;
@@ -780,6 +784,8 @@ public sealed partial class ContentRuntime
                 // Land creatures turn back at the water's edge unless they already stand in it.
                 stop |= float.IsNaN(floor) || wet && !_probe!.IsWet(new Vector3(npc.WorldX, y + .6f, npc.WorldZ));
                 y = floor;
+                // Some low branches, rocks and roofs can be walked up from a slope. A roamer turns back there.
+                stop |= !stop && IsOnTop(npc, x, y, z) && !IsOnTop(npc);
             }
             if (!stop)
             {

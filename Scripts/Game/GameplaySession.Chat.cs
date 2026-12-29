@@ -30,6 +30,11 @@ public partial class GameplaySession
         InitializeLooks();
     }
 
+    /// <summary>What was said since the character came into the world, for the next zone.</summary>
+    private static (string Id,ChatUI.Talk Talk)? _chatSoFar;
+    /// <summary>Somebody enters from the character select, with an empty chat.</summary>
+    internal static void EndTalk() => _chatSoFar=null;
+
     /// <param name="fresh">The character was just created.</param>
     internal void BindChat(string id, string? testFolder = null, bool fresh = false)
     {
@@ -40,6 +45,8 @@ public partial class GameplaySession
         bool changed=UiLooks.Open(id,fresh,out var bars);
         if (changed) ReadLook(bars);
         else { Chat.LoadLayout(UiLooks.ChatFile(id)); if (bars!=null) ActionBar.Arrange(bars); }
+        if (_chatSoFar is { } said && said.Id==id) Chat.Continue(said.Talk);
+        _chatSoFar=(id,Chat.Spoken);
         Say(ChatKind.System,$"{Character.Name} entered {_world.Meta.ZoneName}. {(Online==null ? "Social chat is local." : "You are on "+Online.Server.Name+".")}");
     }
 

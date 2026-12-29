@@ -11,7 +11,7 @@ namespace CampCheck.Diagnostics;
 /// </summary>
 internal static class HeightChecks
 {
-    private enum Place { Ground, Liquid, Air, Ashore }
+    private enum Place { Ground, Liquid, Air, Ashore, Treetop }
 
     private static bool IsFish(SpawnedNpc n) => n.Def.Creature is { Swims: true } || n.Def.IsAquatic;
 
@@ -23,7 +23,7 @@ internal static class HeightChecks
         if (fish && !float.IsFinite(world.ClosestFloor(at.X, at.Z, at.Y, 1.5f, float.NaN))) return Place.Ashore;
         if (float.IsFinite(world.ClosestSlope(at.X, at.Z, at.Y, 1.5f))) return Place.Ground;
         // Floors leave out steep ground. The height map has it, but also the surface of lakes.
-        if (world.Map.Contains(at.X, at.Z) && world.Map.SampleHeight(at.X, at.Z, float.NaN) is var top && MathF.Abs(top - at.Y) < 1.5f
+        if (world.OpenGround(at.X, at.Z, hills: true) is var top && MathF.Abs(top - at.Y) < 1.5f
             && world.Water?.Contains(new Vector3(at.X, top - .5f, at.Z)) != true) return Place.Ground;
         return Place.Air;
     }
@@ -75,14 +75,18 @@ internal static class HeightChecks
             for (float d = 0; d < 200 && float.IsNaN(over); d += 1) over = world.ClosestFloor(n.WorldX, n.WorldZ, n.WorldY + d, .6f, float.NaN);
             return $"floor {floor - n.WorldY:0.0} and {over - n.WorldY:+0.0} m";
         }
+        // Higher than the ground, and higher than its data puts it anywhere: on a tree or a roof.
+        bool OnTop(SpawnedNpc n) => !n.Swimming && content.IsOnTop(n);
+        var tops = new HashSet<SpawnedNpc>();
         void Look(SpawnedNpc n, string when)
         {
             var place = PlaceOf(world, n);
+            if (place == Place.Ground && OnTop(n)) { place = Place.Treetop; tops.Add(n); }
             // The sirens of the Ocean of Tears sit on their island. Nothing else that swims may leave the water.
             if (place == Place.Ground && IsFish(n) && (n.Def.Point is { InWater: true } || moved.Contains(n))) place = Place.Ashore;
-            if (place is not (Place.Air or Place.Ashore)) return;
+            if (place is not (Place.Air or Place.Ashore or Place.Treetop)) return;
             var old = wrong.GetValueOrDefault(n);
-            wrong[n] = (old.Seen + 1, old.Where ?? $"{n.Name} {n.Def.ModelCode} {n.Def.RoamPathId} {when} {(place == Place.Air ? "in the air" : "out of the water")} at {Loc(n.WorldPosition)}, {Under(n)}");
+            wrong[n] = (old.Seen + 1, old.Where ?? $"{n.Name} {n.Def.ModelCode} {n.Def.RoamPathId} {when} {(place == Place.Air ? "in the air" : place == Place.Treetop ? "on a treetop or roof" : "out of the water")} at {Loc(n.WorldPosition)}, {Under(n)}");
         }
 
         // ----- Every creature that can come up on every point.
@@ -139,12 +143,63 @@ internal static class HeightChecks
                 places++;
                 if (PlaceOf(world, new Vector3(content.OriginX + p.OffsetX, p.FloorHint ?? 0, content.OriginZ + p.OffsetZ), false) == Place.Air) dry++;
             }
+        // Where roamers may come up: how much of it has something above the ground, and where the ground cannot be told.
+        var dice = new Random(1);
+        int tried = 0, covered = 0, unsure = 0;
+        var asked = new System.Diagnostics.Stopwatch();
+        var boxes = content.Populated.Where(n => n.Def.Point!.Box != null).Select(n => n.Def.Point!.Box!.Value).ToList();
+        for (int i = 0; i < 2000 && boxes.Count > 0; i++)
+        {
+            var box = boxes[dice.Next(boxes.Count)];
+            float x = content.OriginX + float.Lerp(box.X1, box.X2, dice.NextSingle()), z = content.OriginZ + float.Lerp(box.Z1, box.Z2, dice.NextSingle());
+            if (!world.Map.Contains(x, z) || float.IsNaN(world.ClosestFloor(x, z, world.Map.SampleHeight(x, z, float.NaN), 500f, float.NaN))) continue;
+            asked.Start();
+            float ground = world.OpenGround(x, z);
+            asked.Stop();
+            tried++;
+            if (float.IsNaN(ground)) unsure++;
+            else if (world.HighestFloor(x, z, ground, 0f, MathF.Max(0f, world.Map.SampleHeight(x, z, ground) + 1.5f - ground)) > ground + 3f) covered++;
+        }
+        // An older save can have left somebody on a treetop.
+        int left = 0, still = 0;
+        void Put(SpawnedNpc n, System.Numerics.Vector3 at)
+        {
+            (n.OffsetX, n.OffsetZ) = (at.X - content.OriginX, at.Z - content.OriginZ);
+            (n.WorldX, n.WorldY, n.WorldZ) = (at.X, at.Y, at.Z);
+        }
+        foreach (var n in content.Populated.Where(n => n.IsAlive && n.Def.Point!.Box != null).Take(200).ToList())
+        {
+            var was = n.WorldPosition;
+            var box = n.Def.Point!.Box!.Value;
+            for (int i = 0; i < 40 && !content.IsOnTop(n); i++)
+            {
+                float x = content.OriginX + float.Lerp(box.X1, box.X2, dice.NextSingle()), z = content.OriginZ + float.Lerp(box.Z1, box.Z2, dice.NextSingle());
+                float top = world.Map.Contains(x, z) ? world.HighestFloor(x, z, world.Map.SampleHeight(x, z, 0f), 2f, 2f) : float.NaN;
+                if (float.IsFinite(top)) Put(n, new System.Numerics.Vector3(x, top, z));
+            }
+            if (content.IsOnTop(n))
+            {
+                left++;
+                content.ComeDown(n);
+                if (OnTop(n) || PlaceOf(world, n) is Place.Air)
+                {
+                    still++;
+                    GD.Print($"HEIGHT {world.ZoneCode} did not come down: {n.Name} {n.Id} at {Loc(n.WorldPosition)}, {Under(n)}, ground {world.OpenGround(n.WorldX, n.WorldZ) - n.WorldY:0.0}, listed {n.Def.GroundHintY - n.WorldY:0.0}, {PlaceOf(world, n)}");
+                }
+            }
+            else Put(n, was);
+        }
+        if (left > 0) GD.Print($"HEIGHT {world.ZoneCode} {(still == 0 ? "ok" : "ISSUE")}: {left} left on a treetop as by an old save, {still} still up there after it loads");
+        if (tried > 0) GD.Print($"HEIGHT {world.ZoneCode} roaming area: {covered * 100f / tried:0.0}% has a treetop or roof above the ground, {unsure * 100f / tried:0.0}% unsure and not used, {asked.Elapsed.TotalMicroseconds / tried:0} us each");
         int often = wrong.Values.Sum(w => w.Seen);
-        GD.Print($"HEIGHT {world.ZoneCode} {(wrong.Count == 0 ? "ok" : "FAIL")}: {all.Count} points, {stood} stood, {spawns} of them wrong, {wrong.Count} creatures wrong, {often} of {samples} samples, "
+        GD.Print($"HEIGHT {world.ZoneCode} {(wrong.Count == 0 ? "ok" : "FAIL")}: {all.Count} points, {stood} stood, {spawns} of them wrong, {wrong.Count} creatures wrong, {tops.Count} on treetops or roofs, {often} of {samples} samples, "
             + $"{swimming} swimming, {liars} swimming on land, {stuck} of {fish} fish stuck, {dry} of {places} route points in the air, tick {tick.Elapsed.TotalMilliseconds / Steps:0.00} ms, {clock.Elapsed.TotalSeconds:0} s");
+        // Our own people and animals have no height from the data to compare with. Those on a bridge or a floor of a house are fine.
+        foreach (var n in all.Where(n => n.IsAlive && n.Def.Point == null && n.WorldY > world.OpenGround(n.WorldX, n.WorldZ) + 3f))
+            GD.Print($"HEIGHT {world.ZoneCode} of our own, above the ground: {n.Name} {n.Id} at {Loc(n.WorldPosition)}, listed {n.Def.GroundHintY / .3048f:0}, ground {world.OpenGround(n.WorldX, n.WorldZ) / .3048f:0}");
         foreach (var n in all.Where(n => n.Lost))
             GD.Print($"HEIGHT {world.ZoneCode} left out, no ground anywhere near: {content.Population!.Types.GetValueOrDefault(n.Def.Point!.Group.Entries.First().Type)?.Name} {n.Id} at {Loc(new System.Numerics.Vector3(content.OriginX + n.OffsetX, n.Def.GroundHintY ?? 0, content.OriginZ + n.OffsetZ))}");
         foreach (var (seen, where) in wrong.Values.OrderByDescending(w => w.Seen).Take(6)) GD.Print($"HEIGHT {world.ZoneCode} ISSUE {seen}x {where}");
-        return wrong.Count;
+        return wrong.Count + still;
     }
 }
