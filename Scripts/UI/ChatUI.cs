@@ -393,8 +393,8 @@ internal partial class ChatUI : CanvasLayer
         var options = Btn(panel,"Filters",0,4,66,24,()=>Menu(p,false),size:13);
         options.TooltipText = "Channels and window settings";
         options.Name="Filters";
-        p.Feed = At(panel,new RichTextLabel { ScrollFollowing=true, SelectionEnabled=true,
-            BbcodeEnabled=false, ContextMenuEnabled=false, MouseFilter=Control.MouseFilterEnum.Pass },10,33,420,140);
+        p.Feed = At(panel,Skin.Feed(new RichTextLabel { ScrollFollowing=true, SelectionEnabled=true,
+            BbcodeEnabled=false, ContextMenuEnabled=false, MouseFilter=Control.MouseFilterEnum.Pass }),10,33,420,140);
         p.Feed.AddThemeConstantOverride("line_separation",2);
         p.Feed.MetaUnderlined=false;
         ItemSight? link=null;

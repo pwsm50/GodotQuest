@@ -39,7 +39,7 @@ public partial class EscapeMenuUI
         {
             var row = new HBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
             row.AddThemeConstantOverride("separation", 12);
-            var sample = UiKit.Label(name, 21, UiKit.Text, false);
+            var sample = Skin.Meant(UiKit.Label(name, 21, UiKit.Text, false));
             sample.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
             sample.VerticalAlignment = VerticalAlignment.Center;
             row.AddChild(sample);

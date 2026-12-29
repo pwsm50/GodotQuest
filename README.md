@@ -218,7 +218,7 @@ Or from Windows with the helper script: `.\play.cmd asset-audit` (pulls main, th
 
 The audit counts races, mobs, zones, equipment and spell files, checks playable male/female race glTFs, armor/face textures and every glTF image/buffer URI, then writes `<cache>\asset-audit.txt`. Send that file back.
 
-Controls (Escape, Controls changes any key, see [keys and views](docs/reference/controls.md). Windows keep their places on every screen, see [window layout](docs/reference/window-layout.md)):
+Controls (Escape, Controls changes any key, see [keys and views](docs/reference/controls.md). Windows keep their places on every screen, see [window layout](docs/reference/window-layout.md). Settings, Themes changes how all of them look, see [themes](docs/reference/ui-themes.md)):
 
 | Key | Action |
 | --- | --- |

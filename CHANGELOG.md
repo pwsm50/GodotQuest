@@ -1,5 +1,10 @@
 # EverQuest changelog
 
+## Unreleased — Themes for the interface
+
+- Settings has a Themes tab with twelve looks for all windows, menus and the HUD: Old Norrath, Adventurer's Journal, Kelethin, Neriak, Kaladim, Felwithe, Cabilis, Ak'Anon, Velious, Plane of Fear, 8-Bit Quest and Clean Slate. A click changes everything at once.
+- The look so far stays the default, unchanged. Every player on a server chooses for themselves. See [themes](docs/reference/ui-themes.md).
+
 ## Unreleased — Terrorantula is a raid boss
 
 - Terrorantula in South Ro is now the raid spider of EverQuest II: level 50, 15 m high and 55 m from foot to foot, at his old place. He is meant for 24 players and comes back after three days.

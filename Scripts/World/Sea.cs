@@ -13,8 +13,8 @@ internal sealed partial class Sea : Node3D
     private const int Spokes = 288;
     /// <summary>Waves are felt less and less below the surface.</summary>
     private const float FeltMeters = 3f;
-    /// <summary>How close together a low deck is compared with the waves, and how far over them it stays.</summary>
-    private const float DryMeters = 1f, DryBy = .12f, LowDeck = 3f;
+    /// <summary>Decks lower than this over the calm water are kept dry, with so much to spare.</summary>
+    private const float LowDeckMeters = 2.2f, SpareMeters = .3f;
 
     private static ArrayMesh? _disc;
     private static Shader? _sheetShader;
@@ -148,8 +148,8 @@ internal sealed partial class Sea : Node3D
         => _rolls && Map is { } map && MathF.Abs(map.LevelAt(seen.X, seen.Z) - seen.Y) < 4f ? seen + Vector3.Down * LiftAt(seen.X, seen.Z) : seen;
 
     /// <summary>A hull on the waves, turned and lifted from its place on the calm water. The longer it is, the less it moves.</summary>
-    /// <param name="deck">The height of a deck close over the water, in the hull's own space. It rides so high that no crest reaches it.</param>
-    internal Transform3D Afloat(Transform3D place, Aabb hull, float? deck = null)
+    /// <param name="deck">How high its deck is over its keel line. A low one is lifted as far as it takes to keep crests off it.</param>
+    internal Transform3D Afloat(Transform3D place, Aabb hull, float deck = float.MaxValue)
     {
         if (!_rolls || Map is not { } map || map.SizeAt(place.Origin.X, place.Origin.Z) <= 0f) return place;
         // The plane through the water along and across the hull.
@@ -169,17 +169,18 @@ internal sealed partial class Sea : Node3D
             }
         var tilt = new Basis(Vector3.Back, Math.Clamp(MathF.Atan(pitch / spread / length), -.3f, .3f)) * new Basis(Vector3.Right, Math.Clamp(-MathF.Atan(roll / (2 * along) / side), -.2f, .2f));
         var ride = new Transform3D(tilt, middle - tilt * middle + Vector3.Up * sum / (2 * along));
-        ride = place * ride;
-        // No crest reaches the deck of a big ship.
-        if (deck is not { } dry || (ride * new Vector3(0f, dry, 0f)).Y - map.LevelAt(place.Origin.X, place.Origin.Z) > LowDeck) return ride;
-        float over = 0f;
-        int far = (int)MathF.Ceiling(hull.Size.X / 2f / DryMeters), wide = (int)MathF.Ceiling(hull.Size.Z / 2f / DryMeters);
-        for (int i = -far; i <= far; i++)
-            for (int k = -wide; k <= wide; k++)
-            {
-                Vector3 at = ride * (hull.GetCenter() with { Y = dry } + new Vector3(hull.Size.X / 2f * i / far, 0f, hull.Size.Z / 2f * k / wide));
-                over = MathF.Max(over, map.LevelAt(at.X, at.Z) + LiftAt(at.X, at.Z) + DryBy - at.Y);
-            }
-        return ride.Translated(Vector3.Up * over);
+        float free = place.Origin.Y + deck - map.LevelAt(place.Origin.X, place.Origin.Z);
+        if (free < LowDeckMeters)
+        {
+            float over = 0f;
+            for (int i = 0; i <= 12; i++)
+                for (int k = 0; k <= 4; k++)
+                {
+                    Vector3 spot = middle + new Vector3((i / 12f - .5f) * hull.Size.X, 0f, (k / 4f - .5f) * hull.Size.Z), at = place * spot;
+                    over = MathF.Max(over, LiftAt(at.X, at.Z) - (ride * spot).Y);
+                }
+            ride.Origin += Vector3.Up * MathF.Max(0f, over - MathF.Max(0f, free - SpareMeters));
+        }
+        return place * ride;
     }
 }

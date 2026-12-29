@@ -75,6 +75,8 @@ public partial class Ferries : Node3D
         internal float Rides = 1f;
         /// <summary>Where the waves hold it, worked out once a frame.</summary>
         internal ((ulong Frame, Transform3D Drawn) When, Transform3D At)? Floats;
+        /// <summary>How high the deck of a sailing ship is, in metres over its own middle.</summary>
+        internal float Deck = float.MaxValue;
         internal BoatSpot Spot;
         /// <summary>Whether it is in this zone now.</summary>
         internal bool Here;
@@ -180,7 +182,7 @@ public partial class Ferries : Node3D
             }
         _all.Add(new Ship
         {
-            Small = small, Def = boat, Leg = leg, Route = new BoatRoute(boat, leg), Body = body, Look = look, Hull = hull, Solids = [solid], Moves = moves, Clips = shape.Moves, Size = shape.Size * _scale, Plank = shape.Plank * _scale,
+            Small = small, Def = boat, Leg = leg, Route = new BoatRoute(boat, leg), Body = body, Look = look, Hull = hull, Solids = [solid], Moves = moves, Clips = shape.Moves, Size = shape.Size * _scale, Deck = small == null ? shape.Size.Y * _scale : float.MaxValue, Plank = shape.Plank * _scale,
             // In front of the bow is +x here, whatever the model says.
             Spots = shape.Spots.Select(s => new Vector3(s.X, s.Z, s.Y) * _scale).ToArray(),
         });
@@ -413,7 +415,7 @@ public partial class Ferries : Node3D
         // Everybody on deck asks as well.
         var now = (Engine.GetProcessFrames(), ship.Drawn);
         if (ship.Floats is not { } known || known.When != now)
-            ship.Floats = known = (now, ship.Rides > 0f && Sea?.Invoke()?.Afloat(ship.Drawn, ship.Hull, ship.Small == null ? ship.Size.Y : null) is { } ride ? ship.Drawn.InterpolateWith(ride, ship.Rides) : ship.Drawn);
+            ship.Floats = known = (now, ship.Rides > 0f && Sea?.Invoke()?.Afloat(ship.Drawn, ship.Hull, ship.Deck) is { } ride ? ship.Drawn.InterpolateWith(ride, ship.Rides) : ship.Drawn);
         return known.At;
     }
 
