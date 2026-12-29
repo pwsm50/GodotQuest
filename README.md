@@ -74,8 +74,8 @@ No EverQuest assets are in this repository. Assets and caches stay local and dis
 | Engine | **Godot 4.8 .NET** (`Godot_v4.8-stable_mono_win64.zip`) |
 | SDK | **.NET 10 SDK** (Godot 4.8 targets `net10.0`) |
 | Git | **Git for Windows** on `PATH` (used by `.\play.cmd` to get the latest code) |
-| Local EQ assets | Output of [the extractor](docs/reference/eq-extractor.md) in `%APPDATA%\CampCheck\eq-assets` (override with `CAMPCHECK_EQ_ASSETS` or `-Assets`) |
-| Cache | `%APPDATA%\CampCheck\godot-cache` (override with `CAMPCHECK_GODOT_CACHE` or `-Cache`), safe to delete any time |
+| Local EQ assets | Output of [the extractor](docs/reference/eq-extractor.md) in `eq-files\eq-assets`, which Git and Godot ignore, or in `%APPDATA%\CampCheck\eq-assets`: see [where the files are](docs/reference/packaging.md#where-the-files-are) (override with `CAMPCHECK_EQ_ASSETS` or `-Assets`) |
+| Cache | `eq-files\godot-cache`, always beside the default `eq-assets` (override with `CAMPCHECK_GODOT_CACHE` or `-Cache`), safe to delete any time |
 
 ---
 
@@ -205,13 +205,13 @@ dotnet run --project tools/CampCheck.Converter -c Release -- --zone gfaydark --m
 # or simply: & $godot --path .
 ```
 
-EQ asset audit (no EQ files are stored in the repo; they are read at runtime from `%APPDATA%\CampCheck\eq-assets`):
+EQ asset audit (no EQ files are stored in the repo; they are read at runtime from `eq-files\eq-assets`):
 
 ```powershell
 # from the repo root, with the Godot 4.8 .NET editor binary on PATH or in tools\
 & $godot --headless --path . -- --asset-audit
 # optional explicit folders:
-& $godot --headless --path . -- --asset-audit --assets "C:\Users\<you>\AppData\Roaming\CampCheck\eq-assets" --cache "C:\Users\<you>\AppData\Roaming\CampCheck\godot-cache"
+& $godot --headless --path . -- --asset-audit --assets eq-files\eq-assets --cache eq-files\godot-cache
 ```
 
 Or from Windows with the helper script: `.\play.cmd asset-audit` (pulls main, then runs the audit) or `.\run.cmd asset-audit` without a pull.
@@ -319,7 +319,7 @@ printf '/*\n!/docs/research/*\n/docs/research/zone-lines/\n' | git sparse-checko
 git checkout main
 ```
 
-- Leave `--cache` away, so that the checks read the shared cache in `%APPDATA%\CampCheck\godot-cache`. Only a change to `tools/CampCheck.Converter` or `Shared` needs a cache of its own, and then only for the zones under test.
+- Leave `--assets` and `--cache` away. A copy without files of its own reads those of the main project through `%APPDATA%\CampCheck`, see [where the files are](docs/reference/packaging.md#where-the-files-are). Only a change to `tools/CampCheck.Converter` or `Shared` needs a cache of its own, and then only for the zones under test.
 - To compare with an older version, use the same copy, or remove the second one right after.
 - When the work is pushed, run `node tools/clean-temp.cjs --mine <scratch folder> --delete`. It removes game copies, zone caches and test profiles there, and keeps a copy with changes, stashes or commits that are not on `main`, and files it does not recognise.
 - `node tools/clean-temp.cjs` lists what is left in the whole Temp folder and has not changed for 12 hours. Add `--delete` to remove it.

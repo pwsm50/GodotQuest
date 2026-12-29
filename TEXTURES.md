@@ -2,7 +2,7 @@
 
 ## What the game loads
 
-The project reads local runtime assets from `%APPDATA%\CampCheck\eq-assets` by default. The existing audit at `%APPDATA%\CampCheck\godot-cache\asset-audit.txt` is dated 2026-12-21 14:52 UTC. These are its manifest counts, not a fresh scan of the installed game.
+The project reads local runtime assets from `eq-files\eq-assets` by default. The existing audit at `eq-files\godot-cache\asset-audit.txt` is dated 2026-12-21 14:52 UTC. These are its manifest counts, not a fresh scan of the installed game.
 
 | Source | Content | Format and count |
 | --- | --- | --- |

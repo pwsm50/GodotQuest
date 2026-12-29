@@ -9,6 +9,7 @@
     <NoWarn>CA1416;CS0618;CS0168;CS0219;CS0414;CS0649;CS0169;SYSLIB0011;NU1701;NU1903;NU1902;NU1904</NoWarn>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="..\..\Shared\EqPlace.cs" Link="Shared\EqPlace.cs" />
     <EmbeddedResource Include="..\..\Scripts\Game\Content\ZoneLines.json" LogicalName="ZoneLines.json" />
   </ItemGroup>
   <!-- What LanternExtractor (Lantern\, MIT) needs. -->

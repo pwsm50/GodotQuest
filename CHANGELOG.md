@@ -1,5 +1,9 @@
 # EverQuest changelog
 
+## Unreleased — EverQuest's files inside the project
+
+- A game that runs from the project folder keeps the prepared EverQuest files and zones in `eq-files` there, left out of GitHub. Copies that have them in `%APPDATA%\CampCheck` go on using those, and so does the installed game. See [where the files are](docs/reference/packaging.md#where-the-files-are).
+
 ## Unreleased — The sky behind the fire
 
 - Clouds, sun, moon and stars no longer vanish in the hot air over a fire. The same goes for the sky seen through ice and water.

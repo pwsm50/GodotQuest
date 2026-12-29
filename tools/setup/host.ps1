@@ -41,6 +41,8 @@ function Has-Zones { return Test-Path -Path (Join-Path $Data "world\cache\*\zone
 # The folder that the game on this computer reads its files from, or nothing.
 function Get-Prepared {
     $folder = Join-Path $env:APPDATA "CampCheck\eq-assets"
+    # A project keeps them inside itself, see Shared/EqPlace.cs.
+    if ($Project -and ((Test-Path -LiteralPath (Join-Path $Project "eq-files\eq-assets")) -or -not (Test-Path -LiteralPath $folder))) { $folder = Join-Path $Project "eq-files\eq-assets" }
     if ($env:CAMPCHECK_EQ_ASSETS) { $folder = $env:CAMPCHECK_EQ_ASSETS }
     else {
         $choice = Join-Path (Split-Path -Parent $standard) "assets.json"

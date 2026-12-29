@@ -1,4 +1,5 @@
 using System.IO.Compression;
+using CampCheck.Shared;
 using CampCheck.UI;
 using Godot;
 
@@ -37,6 +38,15 @@ internal static class FolderChecks
             Check(!AssetFolder.Look($"{legends};{Path.Combine(root, "none")}").Usable, "a second folder that does not exist is refused");
             Check(AssetFolder.Look(legends).Installations is [var one] && AssetFolder.Same(one, legends), "one installation is found when its own folder is picked");
             Check(!AssetFolder.Look(empty).Usable && !AssetFolder.Look(Path.Combine(root, "none")).Usable && !AssetFolder.Look("").Usable, "an empty folder, one that does not exist and no folder are refused");
+
+            // Where a project and an installed game keep the prepared files.
+            string project = Path.Combine(root, "project"), shared = Path.Combine(root, "shared"), own = Path.Combine(project, EqPlace.FolderName);
+            Check(EqPlace.Choose(project, shared) == own && EqPlace.Choose(null, shared) == shared, "a new project keeps its files inside itself, an installed game does not");
+            Directory.CreateDirectory(Path.Combine(shared, EqPlace.Assets));
+            Directory.CreateDirectory(own);
+            Check(EqPlace.Choose(project, shared) == shared, "a project whose files are in the old place goes on with them");
+            Directory.CreateDirectory(Path.Combine(own, EqPlace.Assets));
+            Check(EqPlace.Choose(project, shared) == own && EqPlace.Choose(null, shared) == shared, "files in the project come first, and only for the project");
 
             using var list = new MemoryStream();
             using (var writer = new StreamWriter(new GZipStream(list, CompressionLevel.Fastest, true)))
