@@ -408,12 +408,12 @@ public sealed partial class WorldSession
         (Map, Zone, Fire, Smoke, Rainbows, Regions, _farMesh) = (rest.Map, rest.Zone, rest.Fire, rest.Smoke, rest.Rainbows, rest.Regions, rest.Far);
         (TextureCount, TextureFallbackCount) = (rest.Textures, rest.Missing);
         if (_ground == null) SetFloor(rest.Faces, rest.Grid);
-        else Pace.Step("sky", () => Sky.Under(rest.Faces, rest.Map, rest.Zone));
+        else Pace.Step("sky", () => { Sky.Under(rest.Faces, rest.Map, rest.Zone); RollSea(rest.Faces); });
         _ground = null;
         CameraRig.Map = Map;
         (Player!.Water, Player.Regions, Player.Ladders) = (Water, Regions, Ladder.In(ZoneCode));
         Pace.Step("map", () => DrawMap(null));
-        if (Water != null) WorldRoot.AddChild(new UnderwaterView(Water, Sky, ZoneCode));
+        if (Water != null) WorldRoot.AddChild(new UnderwaterView(Water, Sky, ZoneCode, () => Sea));
         IsSet = false;
         await NextFrame(_host);
         _setFaces = null;

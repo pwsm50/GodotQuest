@@ -6,6 +6,15 @@
 - Trees that carry something to stand on, such as those of Kelethin, stay still, and so does everything one can touch.
 - Escape, Graphics, Swaying Trees turns it off. See [wind](docs/reference/wind.md).
 
+## Unreleased — Waves
+
+- Large waters have waves. The larger the water, the higher they get, up to a limit for the open sea. Ponds and rivers stay flat.
+- Clear weather leaves the sea a bit rough, rain makes it rougher, and in a storm the crests of the open sea reach about two meters and carry some foam. The sea takes about a minute to follow the weather.
+- Waves run out before shores, piers and rocks.
+- Swimmers, creatures in the water and boats rise and fall with them, and small boats tilt. Swimming, breath, boarding and steering work as before.
+- Everybody on a server sees the same waves. They can be turned off in the graphics settings. See [waves](docs/reference/waves.md).
+- The bed of the sea no longer shows as a green or brown reflection at the edges of the screen.
+
 ## Unreleased — The next zone loads before you get there
 
 - From 30 m before a zone line, the next zone loads out of sight, with its creatures and windows. Crossing then takes a fraction of a second and shows no loading screen. The same goes for doors and stones that lead to another zone, and for ships.

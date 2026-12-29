@@ -106,7 +106,10 @@ public static class ZoneCacheReader
             var cell = meta.Cells[c];
             var surfaces = cells[c];
             var clear = surfaces.Where(s => Clear(s.MaterialId)).ToList();
-            if (BuildMesh(clear, materials) is { } own) result.Add(new ZoneBlock(cell.X, cell.Z, own, clear.Sum(s => s.TriangleCount), false, Tops(clear.Where(s => s.MaterialId >= 0 && s.MaterialId < materials.Length && materials[s.MaterialId] is ShaderMaterial))));
+            if (BuildMesh(clear, materials) is { } own) result.Add(new ZoneBlock(cell.X, cell.Z, own, clear.Sum(s => s.TriangleCount), false, Tops(clear.Where(s => s.MaterialId >= 0 && s.MaterialId < materials.Length && materials[s.MaterialId] is ShaderMaterial)))
+            {
+                Waters = clear.Where(s => s.MaterialId >= 0 && s.MaterialId < materials.Length && WaterSurface.IsPool(materials[s.MaterialId])).Select(s => ((ShaderMaterial)materials[s.MaterialId], Tops([s]))).ToList(),
+            });
             var key = (Mathf.FloorToInt((float)cell.X / side), Mathf.FloorToInt((float)cell.Z / side));
             foreach (var s in surfaces.Where(s => !Clear(s.MaterialId)))
             {

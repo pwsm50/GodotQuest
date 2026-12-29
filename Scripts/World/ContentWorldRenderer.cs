@@ -30,6 +30,7 @@ public partial class ContentWorldRenderer : Node3D
         public float HeightMeters = 1.8f;
         public float CenterY;
         public float Span;
+        public WaveRide Waves;
         /// <summary>The health and mana below its name.</summary>
         public NameBars? Bars;
         /// <summary>What its name was last written and colored for, the player's level first.</summary>
@@ -550,9 +551,24 @@ public partial class ContentWorldRenderer : Node3D
     internal Node3D? BodyOf(string id) => _actors.TryGetValue(id,out var actor) ? actor.Model : null;
     public float GetActorHeight(string npcId) => _actors.TryGetValue(npcId, out Actor? a) ? a.HeightMeters : 1.8f;
 
-    /// <summary>How far above the floor somebody who levitates is drawn, with the sway.</summary>
+    /// <summary>The waves of the zone, and the lift of the deck below somebody who is aboard a boat.</summary>
+    internal Func<Sea?>? Sea { get; init; }
+    internal Func<SpawnedNpc, float?>? DeckLift { get; init; }
+
+    private void RideWaves(Actor a, float distance2, float delta)
+    {
+        var npc = a.Npc;
+        if (Sea?.Invoke() is not { Map: not null } sea || distance2 > 400f * 400f) { npc.WaveLift = 0f; return; }
+        var at = new Vector3(npc.WorldX, npc.WorldY, npc.WorldZ);
+        if (DeckLift?.Invoke(npc) is { } deck) a.Waves.Step(WaveRide.On.Deck, deck, delta);
+        else if (npc.Swimming || npc.Def.Point is { InWater: true } || npc.Hover > 0f && Water?.Contains(at + Vector3.Down * .2f) == true) a.Waves.Step(WaveRide.On.Water, sea.LiftOf(at), delta);
+        else a.Waves.Step(WaveRide.On.Land, 0f, delta);
+        npc.WaveLift = a.Waves.Lift;
+    }
+
+    /// <summary>How far above their place somebody is drawn who levitates, with the sway, or who rides the waves.</summary>
     internal static float HoverOf(SpawnedNpc npc)
-        => npc.Hover <= 0f ? 0f : npc.Hover + Hover.Sway(Time.GetTicksMsec() / 1000.0, npc.Hover, npc.Id.Sum(c => c));
+        => npc.Hover <= 0f ? npc.WaveLift : npc.WaveLift + npc.Hover + Hover.Sway(Time.GetTicksMsec() / 1000.0, npc.Hover, npc.Id.Sum(c => c));
     internal float HoverOf(string id) => _actors.TryGetValue(id, out var actor) ? HoverOf(actor.Npc) : 0f;
 
     public Vector3 GetActorCenter(SpawnedNpc npc)
@@ -626,7 +642,7 @@ public partial class ContentWorldRenderer : Node3D
         if (speed >= .15f) a.Swum = velocity;
         else if (a.Still >= .08f) a.Swum = Vector3.Zero;
         if (!a.Npc.Swimming && tilt.IsLevel) return;
-        bool atSurface = Water?.Contains(a.Holder.Position + Vector3.Up * a.HeightMeters * .65f) == false;
+        bool atSurface = Water?.Contains(a.Holder.Position + Vector3.Up * (a.HeightMeters * .65f - a.Npc.WaveLift)) == false;
         tilt.Step(a.Npc.Swimming ? shape : null, a.Swum, atSurface, false, delta);
         a.Model.Rotation = new Vector3(0f, 0f, tilt.Pitch);
         a.Model.Position = a.Rest + tilt.Shift(shape, a.Rest.Y, a.Model.Scale.X);
@@ -672,6 +688,7 @@ public partial class ContentWorldRenderer : Node3D
                 (a.LootSeed, a.Disarmed, a.Gifts) = (npc.LootSeed, npc.Disarmed, npc.Gifts.Count);
                 if (npc.Gear == null) FillHands(a, LootTables.InHands(_models.Zone, npc));
             }
+            RideWaves(a, distance2, delta);
             position.Y += HoverOf(npc);
             if (a.Holder.Position != position) a.Holder.Position = position;
             var rotation = new Vector3(0f, npc.Yaw + ModelYawOffset, 0f);
@@ -687,7 +704,7 @@ public partial class ContentWorldRenderer : Node3D
                 a.Veiled = npc.Veiled;
                 Write(a.Label, npc);
             }
-            if (npc.Ghostly || a.Ghost != null) (a.Ghost ??= new()).Step(a.Holder, npc.Ghostly, Water?.Contains(position + Vector3.Up * .1f) == true, delta);
+            if (npc.Ghostly || a.Ghost != null) (a.Ghost ??= new()).Step(a.Holder, npc.Ghostly, Water?.Contains(position + Vector3.Up * (.1f - npc.WaveLift)) == true, delta);
             bool show = ShowNames && distance2 < 90f * 90f;
             if (a.Label.Visible != show) a.Label.Visible = show;
             ShowHolding(a);

@@ -87,7 +87,7 @@ internal sealed partial class ZoneAmbience : Node3D
         _wait = Often;
         if (!Loaded) { if (!_reading.IsCompleted) return; Settle(); }
         if (Ear is not { } ear) return;
-        bool under = _world.Water?.Contains(ear) == true;
+        bool under = _world.LooksUnderWater(ear);
         // Under water little of the world comes through.
         _hush = under ? .12f : 1f;
         bool day = GameClock.Hour is >= 6 and < 20;

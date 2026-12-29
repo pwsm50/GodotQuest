@@ -23,11 +23,24 @@ uniform float sea_level = 0.0; // Only the surface at this height moves. Ponds a
 uniform float painted_flow = 0.0;
 uniform sampler2DArray painting : source_color, repeat_enable, filter_linear_mipmap_anisotropic; // its 16 frames, 100 ms each
 
+#include "res://Shaders/waves.gdshaderinc"
+uniform float wave_pool = 0.0; // the sheet of waves takes the place of this material only
+
 varying vec3 world;
+varying float still; // the height of the surface without waves
 varying vec3 face;
 
 void vertex() {
+#ifdef WAVE_SHEET
+	// The sheet stays around the camera.
+	world = VERTEX + vec3(CAMERA_POSITION_WORLD.x, 0.0, CAMERA_POSITION_WORLD.z);
+	still = wave_level_at(world.xz).x;
+	world.y = still + wave_lift(world.xz, wave_size_at(world.xz), length(VERTEX.xz));
+	VERTEX = world;
+#else
 	world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	still = world.y;
+#endif
 	face = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 }
 
@@ -71,18 +84,20 @@ float surf(vec2 place, float shore, float turn, float size) {
 	return smoothstep(worn, worn + 0.2, lace) * band * life * strong;
 }
 
-vec4 beyond(vec2 border, float away, mat4 inv_projection) {
+vec4 beyond(vec2 border, float away, mat4 inv_projection, mat4 to_world, float surface) {
 	float solid = 0.0;
 	for (int i = -2; i <= 2; i++) {
 		vec2 uv = clamp(border + vec2(float(i)) * vec2(0.03, 0.05) * (abs(border - 0.5).x > 0.499 ? vec2(0.0, 1.0) : vec2(1.0, 0.0)), vec2(0.001), vec2(0.999));
 		// Only what stands farther than the ray has come. Anything nearer lies in front of it.
-		solid += textureLod(depth_tex, uv, 0.0).r > 0.0 && scene_distance(uv, inv_projection) > away * 0.7 ? 0.2 : 0.0;
+		// The bed of the water is there too, and is no reflection.
+		vec3 there = (to_world * vec4(bed_at(uv, inv_projection), 1.0)).xyz;
+		solid += textureLod(depth_tex, uv, 0.0).r > 0.0 && there.y > surface - 0.3 && scene_distance(uv, inv_projection) > away * 0.7 ? 0.2 : 0.0;
 	}
 	return vec4(textureLod(screen_tex, clamp(border, vec2(0.02), vec2(0.98)), 4.0).rgb, solid);
 }
 
 // What the picture shows where a ray from the surface meets something, and how sure that is. Only what is on the screen can be mirrored.
-vec4 mirrored(vec3 from, vec3 way, mat4 projection, mat4 inv_projection, float start) {
+vec4 mirrored(vec3 from, vec3 way, mat4 projection, mat4 inv_projection, mat4 to_world, float surface, float start) {
 	if (way.z > 0.2) return vec4(0.0);
 	float ahead = 1.0 - smoothstep(-0.2, 0.2, way.z);
 	float reach = 0.0;
@@ -97,7 +112,7 @@ vec4 mirrored(vec3 from, vec3 way, mat4 projection, mat4 inv_projection, float s
 		if (clip.w <= 0.0) return vec4(0.0);
 		vec2 uv = clip.xy / clip.w * 0.5 + 0.5;
 		// Out of the picture: what is at its border goes on beyond it, blurred, unless that is the sky.
-		if (any(lessThan(uv, vec2(0.0))) || any(greaterThan(uv, vec2(1.0)))) return beyond(clamp(uv, vec2(0.0), vec2(1.0)), length(at), inv_projection) * vec4(vec3(1.0), ahead);
+		if (any(lessThan(uv, vec2(0.0))) || any(greaterThan(uv, vec2(1.0)))) return beyond(clamp(uv, vec2(0.0), vec2(1.0)), length(at), inv_projection, to_world, surface) * vec4(vec3(1.0), ahead);
 		float behind = length(at) - scene_distance(uv, inv_projection);
 		if (behind <= 0.0) continue;
 		// Passed behind something thin in the foreground, not into it.
@@ -118,7 +133,23 @@ vec4 mirrored(vec3 from, vec3 way, mat4 projection, mat4 inv_projection, float s
 
 void fragment() {
 	bool falling = fall_speed > 0.0;
+	float high = 0.0; // how much of the waves this place gets
+	if (waves) {
+		high = wave_size_at(world.xz);
+		vec2 level = wave_level_at(world.xz);
+		bool sheet = high > WAVE_EDGE && distance(world.xz, CAMERA_POSITION_WORLD.xz) < WAVE_REACH;
+#ifdef WAVE_SHEET
+		if (!sheet || level.y != wave_pool) discard;
+#else
+		if (abs(world.y - level.x) > 0.1) high = 0.0; // other water, over or under the sea
+		else if (sheet) discard;
+#endif
+	}
+#ifdef WAVE_SHEET
+	bool below = !FRONT_FACING;
+#else
 	bool below = !falling && CAMERA_POSITION_WORLD.y < world.y;
+#endif
 	float surface_distance = length(VERTEX);
 
 	vec3 up = falling ? normalize(vec3(face.x, 0.0, face.z) + vec3(0.0001)) : vec3(0.0, 1.0, 0.0);
@@ -143,7 +174,12 @@ void fragment() {
 	}
 	// Fine ripples turn into noise far away.
 	slope *= ripple_strength * mix(1.0, 0.25, smoothstep(30.0, 350.0, surface_distance));
-	vec3 bumpy = normalize(up + side * slope.x + along * slope.y);
+	vec2 leaning = slope;
+	if (high > 0.0) {
+		slope *= 1.0 + high * wave_chop;
+		leaning = slope - wave_slope(world.xz, high);
+	}
+	vec3 bumpy = normalize(up + side * leaning.x + along * leaning.y);
 	if (below) bumpy = -bumpy;
 	if (falling && dot(bumpy, INV_VIEW_MATRIX[3].xyz - world) < 0.0) bumpy = -bumpy;
 	NORMAL = normalize((VIEW_MATRIX * vec4(bumpy, 0.0)).xyz);
@@ -171,13 +207,23 @@ void fragment() {
 	}
 
 	float foam = 0.0;
-	if (swell > 0.0 && !below && !falling && painted_flow <= 0.0 && straight < 12.0 && surface_distance < 140.0 && abs(world.y - sea_level) < 0.4) {
+	if (swell > 0.0 && !below && !falling && painted_flow <= 0.0 && straight < 12.0 && surface_distance < 140.0 && abs(still - sea_level) < 0.4) {
 		vec2 shore = to_shore(VERTEX, SCREEN_UV, 1.0 / VIEWPORT_SIZE, INV_PROJECTION_MATRIX, INV_VIEW_MATRIX);
 		// Nothing gathers at walls, trunks, posts and hulls.
 		float beach = smoothstep(0.75, 0.88, shore.y) * (1.0 - smoothstep(70.0, 140.0, surface_distance));
 		float size = mix(0.3, 1.0, swell);
 		if (beach > 0.0 && shore.x < 6.0 * size) foam = max(surf(world.xz, shore.x, 0.0, size), surf(world.xz, shore.x, 0.47, size) * 0.8) * beach * mix(0.09, 0.44, swell);
 	}
+#ifdef WAVE_SHEET
+	// The highest crests break in a strong wind.
+	float crest = below ? 0.0 : smoothstep(0.5, 1.0, wave_chop) * smoothstep(0.5, 1.4, world.y - still);
+	if (crest > 0.0) {
+		vec2 blow = normalize(wave[0].xy + vec2(0.0001)), place = vec2(dot(world.xz, blow), dot(world.xz, vec2(-blow.y, blow.x)));
+		float patchy = smoothstep(0.42, 0.62, texture(foam_tex, place * vec2(0.021, 0.013) + 0.004 * TIME).r);
+		float lace = texture(foam_tex, place * vec2(0.62, 0.34) + slope * 0.2).r * 0.6 + texture(foam_tex, place * vec2(1.9, 1.1) - slope * 0.2).r * 0.4;
+		foam = max(foam, crest * patchy * smoothstep(0.40, 0.66, lace) * 0.32 * (1.0 - smoothstep(60.0, 260.0, surface_distance)));
+	}
+#endif
 	if (painted_flow > 0.0) {
 		// The streaks of the painting are the foam. From one frame to the next they slide down a little, so both are moved to meet halfway.
 		float at = mod(TIME * 10.0, 16.0);
@@ -199,7 +245,7 @@ void fragment() {
 		// Flatter than the ripples themselves, or the picture would fall apart.
 		vec3 calm = normalize((VIEW_MATRIX * vec4(normalize(vec3(bumpy.x * 0.35, bumpy.y, bumpy.z * 0.35)), 0.0)).xyz);
 		float start = fract(52.9829189 * fract(dot(FRAGCOORD.xy, vec2(0.06711056, 0.00583715))));
-		shore = mirrored(VERTEX, reflect(-VIEW, calm), PROJECTION_MATRIX, INV_PROJECTION_MATRIX, start);
+		shore = mirrored(VERTEX, reflect(-VIEW, calm), PROJECTION_MATRIX, INV_PROJECTION_MATRIX, INV_VIEW_MATRIX, still, start);
 		shore.a *= (1.0 - smoothstep(150.0, 250.0, surface_distance)) * smoothstep(0.03, 0.06, mirror);
 	}
 
