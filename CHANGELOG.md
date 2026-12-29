@@ -6,6 +6,11 @@
 - The books and stones of the Plane of Knowledge, the spires to the Nexus and other objects that lead to another zone are named too, once their expansion is open. A click on such a name sets a waypoint, as at a zone line.
 - Where many names would lie on each other, only the mark is drawn. Point at it or zoom in to read the name.
 
+## Unreleased — Tab targets twice as far
+
+- Tab reaches creatures up to 140 m away instead of 70 m. The nearest in front of you still comes first, and a distant fight does not go before a creature close by.
+- The smallest creatures show up to 140 m away instead of 120 m, so Tab never targets one you cannot see for its size.
+
 ## Unreleased — Ways up to the Planes of Hate and Sky
 
 - Walking into the flame at the top of the spectres' tower in Oasis takes you to the Plane of Hate.

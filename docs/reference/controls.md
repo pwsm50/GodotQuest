@@ -28,7 +28,7 @@ For new code:
 | F7 | The nearest player or test player within 70 m. Again takes the next one further out |
 | F10 | The nearest merchant, guard or other villager, in the same way |
 | T | The target before this one. Again swaps the two |
-| Tab | The next creature in front of you |
+| Tab | The next creature in front of you, up to 140 m away. A fight within 70 m goes first |
 
 - T skips whoever has died, left the zone or can no longer be seen. The last eight targets are remembered until you change zones.
 - Targets belong to each player's own game, on a server too. A group member in another zone cannot be targeted.
