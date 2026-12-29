@@ -24,7 +24,7 @@ internal partial class DebugWindow : CanvasLayer, ILook
     private readonly Button _protectPlayer, _protectSpawns, _abilities;
     public event Action<bool>? AllAbilitiesChanged;
     public event Action? PickIcons;
-    internal event Action? TuneSkills;
+    internal event Action? TuneSkills, Detach;
     internal Button AllAbilitiesForTest => _abilities;
 
     public void ShowAllAbilities(bool on)
@@ -82,6 +82,7 @@ internal partial class DebugWindow : CanvasLayer, ILook
         var speed=At(p,new SpinBox {MinValue=1,MaxValue=150,Step=1,Value=_player.DebugSpeed},295,350,211,60);
         Field(speed.GetLineEdit());
         speed.ValueChanged+=v=>_player.DebugSpeed=(float)v;
+        Btn(p,"Detach camera",64,427,442,60,()=>Detach?.Invoke());
         Section(p,"CHARACTER",64,513,442);
         OptionButton Choice(string label,int y)
         {

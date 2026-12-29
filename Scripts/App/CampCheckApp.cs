@@ -1290,6 +1290,16 @@ public abstract partial class CampCheckApp : Node3D
                 catch (Exception e) { GD.Print("LOOKS failed "+e); Leave(1); }
                 return;
             }
+            if (feel == "cull")
+            {
+                CharacterSave.TestFolder ??= Path.Combine(Path.GetTempPath(), "camp-check-cull", Guid.NewGuid().ToString("N"));
+                await StartWorldAsync(opts,false,CreateDefaultDraft(race: RaceId.Human),opts.Zone ?? "gfaydark",null,"Culling");
+                if (_session?.Gameplay is not {} cullGame) { Leave(1); return; }
+                int wrongs=0;
+                try { await CullChecks.World(cullGame,_session,(ok,what)=>{ GD.Print($"CULL {(ok ? "ok  " : "FAIL")} {what}"); if(!ok) wrongs++; },name=>DisplayServer.GetName()=="headless" ? Task.CompletedTask : CaptureAsync(name,.3)); Leave(wrongs==0 ? 0 : 1); }
+                catch (Exception e) { GD.Print("CULL failed "+e); Leave(1); }
+                return;
+            }
             if (feel == "animations")
             {
                 CharacterSave.TestFolder ??= Path.Combine(Path.GetTempPath(), "camp-check-animations", Guid.NewGuid().ToString("N"));

@@ -1,5 +1,9 @@
 # EverQuest changelog
 
+## Unreleased — See what the camera skips
+
+- F12 in debug mode detaches the camera. A second one flies freely and shows what the main camera skips, hidden or in red, with the outline of its view, counts and the boxes that decide. On a server it needs the host's word, like all debug tools. See [the detached camera](docs/reference/detached-camera.md).
+
 ## Unreleased — Debuffs and buffs say all they do
 
 - The text of a debuff now names every effect. New are blindness, which turns the view almost black, and poison, disease and curse with the counters a cure has to remove. An example is the Itraer Vius Touch in the Akheva Ruins.
