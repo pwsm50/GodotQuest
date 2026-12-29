@@ -80,7 +80,7 @@ internal static class OnlineChecks
             server.BeginErrorReadLine();
             await Until(() => Said("Type help for commands"), "the server's start");
             // The second player of the other checks kills with a single blow and is here and there at once, which the server would not let happen.
-            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") != "cheats") Tell("cheating off");
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") is not ("cheats" or "lifts")) Tell("cheating off");
             await Wait(.3);
         }
         void Tell(string command) => server!.StandardInput.WriteLine(command);
@@ -561,6 +561,11 @@ internal static class OnlineChecks
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "ladders")
             {
                 await LadderChecks.Online(app.World, friend, (p, state) => friend.Move(Now(p, state)), Check, Until, Wait);
+                return failures == 0;
+            }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "lifts")
+            {
+                await OnlineLiftChecks.Run(app, friend, p => Now(p, AvatarAnimState.Idle), files, Check, Until, Wait);
                 return failures == 0;
             }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "levitate")
