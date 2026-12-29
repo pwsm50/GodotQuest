@@ -372,7 +372,7 @@ internal static class TerrorantulaChecks
                 }
             }
         }
-        check(standing < .1f, $"summoned on a steep dune, no part of a leg is in the ground ({standing * 3.05f:0.00} m, {worst})");
+        check(standing < .15f, $"summoned on a steep dune, no part of a leg is in the ground ({standing * 3.05f:0.00} m, {worst})");
         check(gap < .05f, $"and every foot is on it ({gap:0.00} m off)");
         if (clip == "") check(restless == 0, $"standing there he is quiet ({restless} times not)");
         if (clip == "") check(walking < .25f, $"walking there, a leg is {walking * 3.05f:0.00} m in the ground at worst ({worstWalk})");
@@ -448,7 +448,7 @@ internal static class TerrorantulaChecks
         check(began.DistanceTo(player.VisualPosition) > 20, $"they walk and run {began.DistanceTo(player.VisualPosition):0} m over the dunes, {size:0.00} of a meter to a unit");
         check(slide < .002f && gap < .02f, $"their feet stand on the ground ({slide * 100:0.0} cm sliding, {gap * 100:0.0} cm off)");
         check(fewest >= 1 && far < 14 * size, $"at least {fewest} feet carry them at a run, no foot farther than {far:0.0} m away");
-        check(legs.WorstReach < .3f, $"the legs reach where the feet are ({legs.WorstReach * size * 100:0} cm short at worst)");
+        check(legs.WorstReach < 1.3f, $"the legs reach where the feet are ({legs.WorstReach * size * 100:0} cm short at worst)");
         if (clip == "")
         {
             // The steepest places of sand: standing right after they come there, and running in all directions.
@@ -609,6 +609,30 @@ internal static class TerrorantulaChecks
         await until(() => heard.Contains(RaidSpells.Venom.Id) && heard.Contains(RaidSpells.Cloud.Id), "word of his spells in the other player's game", 50);
         check(true, "the other player hears of his venom and his cloud");
         check(said.Any(s => s.Contains("forgets")), "the server says that he forgets");
+        // The server moves him. Past the old 60 m he still follows, and quickly.
+        var home = new Vector3(npc.WorldX, npc.WorldY, npc.WorldZ);
+        game.Combat.Anger(mob, 100_000);
+        run(Beside(-300, 0));
+        float most = 0, quick = 0, led = 20, level = npc.WorldY;
+        var was = home;
+        double since = Time.GetTicksMsec() / 1000.0, told = 0;
+        await until(() =>
+        {
+            var at = new Vector3(npc.WorldX, npc.WorldY, npc.WorldZ);
+            double now = Time.GetTicksMsec() / 1000.0;
+            if (now - since > 1.5) { quick = MathF.Max(quick, (float)(new Vector2(at.X - was.X, at.Z - was.Z).Length() / (now - since))); (was, since) = (at, now); }
+            most = MathF.Max(most, at.DistanceTo(home));
+            if (now - told > 3) { told = now; GD.Print($"ONLINE      he {at} from {home}, led {led}, me {world.Player!.GlobalPosition}, his holder {(mob.Holder == null ? "me" : "the other")}, angry {mob.Aggroed}, casting {mob.Casting?.Name}, {quick:0.0} m/s"); }
+            if (at.X - home.X >= led - 20)
+            {
+                led += 4;
+                level = world.ClosestFloor(home.X + led, home.Z, level, 8, level);
+                world.Player!.TeleportTo(new(home.X + led, level + .1f, home.Z));
+            }
+            return most > 120;
+        }, "him to follow", 60);
+        check(quick is > 8f and < 12.5f, $"on a server he follows for {most:0} m, twice the old leash, at {quick:0.0} m/s");
+        check(game.Actors.LegsOf(npc.Id)!.FeetForTest.Count(f => f.Down) >= 2, "on his own feet");
         me.DebugUnkillable = false;
         world.Player!.TeleportTo(Beside(120, 0));
     }

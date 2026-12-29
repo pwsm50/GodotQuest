@@ -19,7 +19,7 @@ Nagafen and Vox do not die in their lairs but fly away, and can be fought togeth
 | Shouts, thrown and frightened players in the world | `Scripts/Game/GameplaySession.Raid.cs` |
 | Breath, roar, lifetap, procs, summoning, enrage, immunities, resists | [Mob classes and abilities](mob-classes.md) |
 
-A boss is known only by its type id (`NpcDef.NpcTypeId`), because later versions share its name. The spawn data needs no mark: the game sets `IsRaidBoss` itself, which turns on the 60 m leash.
+A boss is known only by its type id (`NpcDef.NpcTypeId`), because later versions share its name. The spawn data needs no mark: the game sets `IsRaidBoss` itself, which turns on the 60 m leash. Terrorantula has 240 m (`LeashMeters`).
 
 ## Rules
 
