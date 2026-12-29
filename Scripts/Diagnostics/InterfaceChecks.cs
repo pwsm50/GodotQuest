@@ -15,7 +15,7 @@ internal static class InterfaceChecks
         game.Escape.Open();
         await picture("menu");
         game.Escape.OpenOptions();
-        foreach (string tab in new[] { "graphics", "audio" })
+        foreach (string tab in new[] { "graphics", "audio", "chat" })
         {
             game.Escape.SelectTab(tab);
             await picture("settings-" + tab);

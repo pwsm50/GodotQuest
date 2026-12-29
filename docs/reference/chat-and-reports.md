@@ -21,6 +21,8 @@ Each window shows Everything, Normal or Quiet, set under Filters. This only conc
 
 Show labels under Filters takes away the "[Combat]" in front of each line, for that window. The color still tells the kinds apart.
 
+The Chat tab of the settings has the color of each kind of line and of item links. Default brings one back, Reset All Colors brings back all. They are saved with the character's chat windows, so `/ui` and the default for new characters take them along. Only chosen colors are written, by the name of the kind. The code is in `UI/ChatUI.Colors.cs`. **A new kind in `ChatKind` needs a color there**, and is then in the settings by itself.
+
 Damage, heals and misses name what did it, how much and to whom: "Chords of Dissonance - 13 damage to orc centurion", "orc oracle's Light Healing - 31 healing to orc centurion", "Kick missed orc centurion." An ordinary swing has the name of its weapon skill. Creatures and pets go by their own names, and what another player does starts with theirs: "Kessa's Lifetap", "Kessa's pet Gabarab". `CombatEngine.Blows.cs` writes these lines, so new kinds of damage go through `Show` with a source. On a server the name of the source travels with the blow (`Wire.WriteSource`).
 
 The same line within 30 seconds counts on, "(×3)", instead of standing there again. Speech and lines with numbers only do so when they follow each other directly.

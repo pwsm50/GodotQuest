@@ -10,8 +10,6 @@ internal enum ChatKind { Say, Emote, Shout, Ooc, Auction, Group, Guild, Tell, Co
 
 internal partial class ChatUI : CanvasLayer
 {
-    private static readonly string[] ColorsByKind = ["eee8da","e3b9ee","ff9382","99d7fc","fdc16c","85e3da","95db86","eda5ff","e7ad98","ffe098","b1d995","b9c6db","ffe398","caa3ff","a8e0c8","ff6f5e","c8b6e6"];
-    private const string LinkColor="ff9df5";
     private static readonly ChatKind[] Kinds = Enum.GetValues<ChatKind>();
     private sealed class Layout
     {
@@ -48,6 +46,7 @@ internal partial class ChatUI : CanvasLayer
     {
         public List<Layout> Windows { get; set; } = [];
         public List<Hidden> Hidden { get; set; } = [];
+        public Dictionary<string,string> Colors { get; set; } = [];
     }
     /// <summary>A new window that already shows the right lines.</summary>
     private sealed record Ready(string Title,ChatKind Send,params ChatKind[] Shows)
@@ -86,6 +85,8 @@ internal partial class ChatUI : CanvasLayer
     private sealed record Line(long Seq, DateTimeOffset Time, ChatKind Kind, string Text)
     {
         public string? Sort;
+        /// <summary>As it was written last.</summary>
+        public Color Drawn;
     }
     private readonly List<Pane> _panes = new();
     private readonly Queue<Line> _lines = new();
@@ -152,6 +153,7 @@ internal partial class ChatUI : CanvasLayer
             foreach (var p in _panes) { p.Panel.Hide(); p.Panel.QueueFree(); }
             _panes.Clear();
             _hidden=(saved!.Hidden ?? []).Where(h=>h is { Sort: not null, Text: not null }).ToList();
+            _colors=Valid(saved.Colors);
             foreach (var stack in layouts.GroupBy(d=>d.Stack))
             {
                 var front=stack.FirstOrDefault(d=>!d.Back) ?? stack.First();
@@ -177,6 +179,7 @@ internal partial class ChatUI : CanvasLayer
         foreach (var p in _panes) { p.Panel.Hide(); p.Panel.QueueFree(); }
         _panes.Clear();
         _hidden=[];
+        _colors=[];
         _file=null;
         NewWindow();
         _file=path;
@@ -189,7 +192,7 @@ internal partial class ChatUI : CanvasLayer
         {
             Directory.CreateDirectory(Path.GetDirectoryName(_file)!);
             foreach (var p in _panes) p.Data.Known=Kinds.Length;
-            File.WriteAllText(_file,JsonSerializer.Serialize(new Saved { Windows=_panes.Select(p=>p.Data).ToList(), Hidden=_hidden }));
+            File.WriteAllText(_file,JsonSerializer.Serialize(new Saved { Windows=_panes.Select(p=>p.Data).ToList(), Hidden=_hidden, Colors=_colors }));
         }
         catch (Exception ex) { GD.PushWarning("Chat layout save failed: "+ex.Message); }
     }
@@ -305,8 +308,8 @@ internal partial class ChatUI : CanvasLayer
             b.TooltipText=tab.Data.Title;
             if (tab.News is { } kind)
             {
-                At(b,new ColorRect { Color=new Color(ColorsByKind[(int)kind]), MouseFilter=Control.MouseFilterEnum.Ignore },6,20,wide-15,2);
-                b.AddThemeColorOverride("font_color",new Color(ColorsByKind[(int)kind]));
+                At(b,new ColorRect { Color=ColorOf(kind), MouseFilter=Control.MouseFilterEnum.Ignore },6,20,wide-15,2);
+                b.AddThemeColorOverride("font_color",ColorOf(kind));
             }
             Vector2 press=default;
             b.GuiInput+=e=>
@@ -708,13 +711,13 @@ internal partial class ChatUI : CanvasLayer
             p.Feed.AddText(line.Time.ToString("HH:mm")+"  ");
             p.Feed.Pop();
         }
-        p.Feed.PushColor(new Color(ColorsByKind[(int)line.Kind]));
+        p.Feed.PushColor(line.Drawn=ColorOf(line.Kind));
         if (p.Data.Labels) p.Feed.AddText($"[{line.Kind}] ");
         foreach (var (text,id) in ItemLinks.Pieces(line.Text))
         {
             if (id==null) { p.Feed.AddText(Coins.In(text)); continue; }
             p.Feed.PushMeta(id);
-            p.Feed.PushColor(new Color(LinkColor));
+            p.Feed.PushColor(ColorOf(Links));
             p.Feed.AddText(text);
             p.Feed.Pop();
             p.Feed.Pop();
@@ -769,6 +772,7 @@ internal partial class ChatUI : CanvasLayer
         if (at<0) return null;
         return p.Feed.GetGlobalTransform()*new Vector2(60,p.Feed.GetParagraphOffset(at)-(float)p.Feed.GetVScrollBar().Value+p.Feed.GetThemeStylebox("normal").GetMargin(Side.Top)+8);
     }
+    internal Color LineColorForTest(int window,string text)=>_panes[window].Shown.Find(s=>s.Line.Text.Contains(text)).Line.Drawn;
     internal void DropForTest(int window,int other)=>Join(_panes[window],_panes[other]);
     internal string TabsForTest(int window)=>string.Join("|",_panes[window].Tabs.GetChildren().OfType<Button>().Select(b=>b.Text+(b.GetChildCount()>0 ? "*" : "")));
     internal string DraftForTest { get=>_active.Input.Text; set=>_active.Input.Text=value; }

@@ -1,5 +1,10 @@
 # EverQuest changelog
 
+## Unreleased — Chat colors
+
+- The settings have a Chat tab with the color of each kind of chat line and of item links. Each can go back to its default, or all at once.
+- Every character keeps its own colors, and `/ui` copies them with the rest of the interface.
+
 ## Unreleased — The last creatures without their own class data
 
 - 32 summoned pets of the Plane of Sky and 12 people of Neriak and Halas now have the class, resists, mana and spells of their source. The game had guessed their class from their names, or taken it from the guild they train for.
