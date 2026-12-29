@@ -15,6 +15,8 @@ It follows the emulator: every 200 of Norrath's minutes a dry zone throws one of
 
 `Weather.Wet(zone)` is how much rain lies on the ground, computed the same way. A storm fills the puddles in about 3 minutes, and full ones dry in about 8. Light rain fills them more slowly and only partly. Snow leaves none.
 
+Now and then a [great storm](storms.md) comes on top of it: a blizzard, a thunderstorm or a dust storm.
+
 ## Moods
 
 `ZoneMood` holds a zone's kind, sky, fog, fixed hour, brightness and weather chances.
@@ -60,7 +62,7 @@ Hot air over fires and torches bends a copy of the screen that the dark air is n
 
 ## Try it
 
-In debug mode: `/time 9 pm`, `/weather rain 3`, `/weather snow`, `/weather clear`, `/weather auto`. Setting the hour also moves the spawns that depend on it.
+In debug mode: `/time 9 pm`, `/weather rain 3`, `/weather snow`, `/weather storm`, `/weather clear`, `/weather auto`. Setting the hour also moves the spawns that depend on it.
 
 `CAMP_CHECK_SKY_ONLY=1` with `--self-test` checks the rules. Zone codes instead of 1, such as `unrest,gfaydark`, also take pictures. `CAMP_CHECK_SKY_HOURS=13,0` picks the hours. The pictures show an open place, the sky, a place under a roof in the rain, puddles and streams by day and night, a shore and the edge of a roof in the rain, water from above and below, and the moon. `CAMP_CHECK_SKY_TIMING=1` with `CAMP_CHECK_OFFSCREEN=full` prints the GPU time of clouds, heavy rain and wet ground instead, looking ahead and down. Start Godot with `--disable-vsync` for it, or an idle graphics card slows its clock and the times grow. The check also prints the longest frame as the first rain falls. `CAMP_CHECK_SKY_RAIN=1` makes it rain in the benchmark.
 

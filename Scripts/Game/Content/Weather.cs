@@ -2,13 +2,14 @@ using System.Collections.Concurrent;
 
 namespace CampCheck.Game.Content;
 
-internal enum Falling { Dry, Rain, Snow }
+internal enum Falling { Dry, Rain, Snow, Dust }
 
-/// <summary>What falls from the sky. Strength runs from 0 to 1 and fades in and out. Force is 1 to 3; 3 is a storm.</summary>
-internal readonly record struct WeatherNow(Falling Kind, int Force, float Strength)
-{
-    public bool Storm => Kind == Falling.Rain && Force == 3;
-}
+/// <summary>The great storm that a zone can have, see <see cref="ZoneMood.Storm"/>.</summary>
+internal enum StormKind { None, Thunder, Blizzard, Dust }
+
+/// <summary>What falls from the sky. Strength runs from 0 to 1 and fades in and out. Force is 1 to 3, heavy rain
+/// or snow. Rage is above 0 only in a great storm, and 1 at its height.</summary>
+internal readonly record struct WeatherNow(Falling Kind, float Force, float Strength, float Rage = 0f);
 
 /// <summary>
 /// The weather of every zone, computed from the clock alone. Two computers with the same clock see the same rain, so only a
@@ -21,7 +22,16 @@ internal static class Weather
     /// <summary>How long it takes to come and to go: about 20 seconds.</summary>
     internal const double FadeMinutes = 7;
 
-    internal readonly record struct Spell(double From, double To, Falling Kind, int Force);
+    internal readonly record struct Spell(double From, double To, Falling Kind, int Force, bool Storm = false);
+
+    /// <summary>One great storm may come in each of these: every 24 minutes. A little less than half of them have one.</summary>
+    internal const int StormEvery = 480;
+    private const double StormChance = .45;
+    /// <summary>It builds up and dies down in 75 seconds, and lasts 5 to 9 minutes with that.</summary>
+    internal const double StormRise = 25;
+    private const int ShortestStorm = 100, LongestStorm = 180;
+    /// <summary>One that is set by hand is there after 8 seconds.</summary>
+    private const double RiseByHand = 2.7;
 
     private static readonly ConcurrentDictionary<string, Spell> Forced = new();
     /// <summary>How wet the ground was when somebody last changed the weather by hand.</summary>
@@ -34,6 +44,15 @@ internal static class Weather
         Left[zone] = (GameClock.Exact, Wet(zone));
         Forced[zone] = new Spell(GameClock.Exact, double.MaxValue, kind, Math.Clamp(force, 1, 3));
     }
+
+    /// <summary>The same with the great storm of one kind.</summary>
+    internal static void Force(string zone, StormKind storm)
+    {
+        Left[zone] = (GameClock.Exact, Wet(zone));
+        Forced[zone] = new Spell(GameClock.Exact, double.MaxValue, Brings(storm), 3, true);
+    }
+
+    internal static Falling Brings(StormKind storm) => storm switch { StormKind.Thunder => Falling.Rain, StormKind.Blizzard => Falling.Snow, StormKind.Dust => Falling.Dust, _ => Falling.Dry };
 
     internal static void Release(string zone)
     {
@@ -68,10 +87,55 @@ internal static class Weather
 
     internal static WeatherNow At(string zone, double minutes)
     {
-        if (Forced.TryGetValue(zone, out var set)) return Now(set, minutes);
+        if (Forced.TryGetValue(zone, out var set)) return set.Storm ? Rising(default, set.Kind, Math.Clamp((minutes - set.From) / RiseByHand, 0, 1)) : Now(set, minutes);
         long cycle = (long)Math.Floor(minutes / Cycle);
-        foreach (var spell in Of(zone, cycle).Select(s => Cut(zone, s))) if (minutes >= spell.From && minutes < spell.To) return Now(spell, minutes);
-        return default;
+        WeatherNow calm = default;
+        foreach (var spell in Of(zone, cycle).Select(s => Cut(zone, s))) if (minutes >= spell.From && minutes < spell.To) { calm = Now(spell, minutes); break; }
+        return StormOf(zone, (long)Math.Floor(minutes / StormEvery)) is { } storm ? Rising(calm, storm.Kind, Height(zone, storm, minutes)) : calm;
+    }
+
+    /// <summary>The great storm in one of those stretches of <see cref="StormEvery"/> minutes, if it has one.</summary>
+    internal static Spell? StormOf(string zone, long stretch)
+    {
+        var kind = ZoneMood.Of(zone).Storm;
+        if (kind == StormKind.None) return null;
+        var dice = new Random(Seed(zone, stretch) ^ 0x53746f72);
+        if (dice.NextDouble() >= StormChance) return null;
+        int length = dice.Next(ShortestStorm, LongestStorm + 1), from = dice.Next(StormEvery - length);
+        double at = stretch * (double)StormEvery + from;
+        return new Spell(at, at + length, Brings(kind), 3, true);
+    }
+
+    /// <summary>The storm that rages there or comes next, for the host of a server. Nothing where there are none.</summary>
+    internal static string Outlook(string zone, double minutes)
+    {
+        string kind = ZoneMood.Of(zone).Storm switch { StormKind.Thunder => "thunderstorm", StormKind.Blizzard => "blizzard", StormKind.Dust => "dust storm", _ => "" };
+        if (kind == "") return "no storms";
+        var next = Enumerable.Range(0, 400).Select(i => StormOf(zone, (long)Math.Floor(minutes / StormEvery) + i)).OfType<Spell>().Select(s => Cut(zone, s)).First(s => s.To > minutes);
+        static string Span(double span) => $"{Math.Ceiling(span / 20):0} min";
+        return next.From <= minutes ? $"a {kind} for another {Span(next.To - minutes)}" : $"a {kind} in {Span(next.From - minutes)}";
+    }
+
+    private static double Height(string zone, Spell storm, double minutes)
+    {
+        double Then(double at) => Math.Clamp(Math.Min(at - storm.From, storm.To - at) / StormRise, 0, 1);
+        // A spell that clears the sky lets it die down from wherever it was.
+        if (Ended.TryGetValue(zone, out double end) && end >= storm.From && end < storm.To && minutes >= end) return Then(end) * Math.Clamp(1 - (minutes - end) / FadeMinutes, 0, 1);
+        return Then(minutes);
+    }
+
+    // Goes on from whatever falls already. Rain has to stop before a blizzard can come, and the other way round.
+    private static WeatherNow Rising(WeatherNow calm, Falling kind, double height)
+    {
+        float up = (float)height;
+        if (up <= 0f) return calm;
+        if (calm.Kind != Falling.Dry && calm.Kind != kind)
+        {
+            const float change = .3f;
+            if (up < change) return calm with { Strength = calm.Strength * (1f - up / change) };
+            (calm, up) = (default, (up - change) / (1f - change));
+        }
+        return calm.Kind == Falling.Dry ? new(kind, 3f, up, up) : new(kind, calm.Force + (3f - calm.Force) * up, calm.Strength + (1f - calm.Strength) * up, up);
     }
 
     private static WeatherNow Now(Spell spell, double minutes)
@@ -97,7 +161,23 @@ internal static class Weather
             at = spell.To;
         }
         if (minutes > at) wet = Math.Max(0, wet - (minutes - at) / DryMinutes);
-        return (float)Math.Max(wet, left.Wet - (minutes - left.At) / DryMinutes);
+        return (float)Math.Max(Math.Max(wet, StormWet(zone, minutes)), left.Wet - (minutes - left.At) / DryMinutes);
+    }
+
+    /// <summary>What the last great storms left on the ground.</summary>
+    private static double StormWet(string zone, double minutes)
+    {
+        if (ZoneMood.Of(zone).Storm != StormKind.Thunder) return 0;
+        double wet = 0, at = double.MinValue;
+        long stretch = (long)Math.Floor(minutes / StormEvery);
+        for (long s = stretch - 1; s <= stretch; s++)
+        {
+            if (StormOf(zone, s) is not { } storm || storm.From >= minutes) continue;
+            storm = Cut(zone, storm);
+            wet = Soak(Math.Max(0, wet - Math.Max(0, storm.From - at) / DryMinutes), storm, storm.From, Math.Min(storm.To, minutes));
+            at = storm.To;
+        }
+        return minutes > at ? Math.Max(0, wet - (minutes - at) / DryMinutes) : wet;
     }
 
     // Light rain fills the puddles more slowly, and never as far.

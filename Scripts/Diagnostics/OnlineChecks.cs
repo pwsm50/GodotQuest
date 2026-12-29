@@ -68,6 +68,7 @@ internal static class OnlineChecks
             foreach (string name in start.Environment.Keys.Where(k => k.StartsWith("CAMP_CHECK_")).ToList()) start.Environment.Remove(name);
             start.Environment["CAMPCHECK_USER_FOLDER"] = Path.Combine(folder.FullName, "server-user");
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") is "copies" or "raids") start.Environment["CAMPCHECK_COPY_SECONDS"] = "12";
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "storms") start.Environment["CAMPCHECK_CLOCK_AHEAD"] = StormChecks.UntilStorm("gfaydark").ToString(System.Globalization.CultureInfo.InvariantCulture);
             server = Process.Start(start)!;
             void Hear(object _, DataReceivedEventArgs line)
             {
@@ -580,6 +581,11 @@ internal static class OnlineChecks
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "waves")
             {
                 await WaveChecks.Online(app, friend, guest.Id, look, Check, Until, Wait);
+                return failures == 0;
+            }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "storms")
+            {
+                await StormChecks.Online(app, friend, Tell, Said, Check, Until, Wait);
                 return failures == 0;
             }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "rowing")

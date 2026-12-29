@@ -20,10 +20,13 @@ internal static class Wind
 
     internal static float Of(WeatherNow weather)
     {
-        float full = (weather.Kind, weather.Force) switch
+        // The force goes up without steps while a storm builds up.
+        float Between(float light, float steady, float heavy) => weather.Force < 2f ? light + (steady - light) * Math.Max(0f, weather.Force - 1f) : steady + (heavy - steady) * Math.Min(1f, weather.Force - 2f);
+        float full = weather.Kind switch
         {
-            (Falling.Rain, >= 3) => 1f, (Falling.Rain, 2) => .6f, (Falling.Rain, _) => .4f,
-            (Falling.Snow, >= 3) => .8f, (Falling.Snow, 2) => .5f, (Falling.Snow, _) => .35f,
+            Falling.Rain => Between(.4f, .6f, 1f),
+            Falling.Snow => Between(.35f, .5f, .8f) is var snow ? snow + (1f - snow) * weather.Rage : 0f,
+            Falling.Dust => 1f,
             _ => Calm,
         };
         return Calm + (full - Calm) * Math.Clamp(weather.Strength, 0f, 1f);

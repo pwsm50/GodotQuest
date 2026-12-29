@@ -98,7 +98,7 @@ internal static class SkyChecks
         var seen = new CampCheck.Shared.MapFileData { Width = 40, Height = 40, MinX = 0, MinZ = 0, MaxX = 20, MaxZ = 20, Heights = Enumerable.Range(0, 1600).Select(i => i % 40 < 16 && i / 40 < 16 ? 5f : 0f).ToArray() };
         var ceiling = RoofMap.Of([.. Slab(0, 20), .. Slab(5, 8), .. Slab(140, 20)], seen)!;
         Check(ceiling.At(4, 4) == 5 && ceiling.At(12, 12) == 0, "an invisible ceiling keeps no rain off");
-        return _ok;
+        return StormChecks.Rules() && _ok;
     }
 
     private static Vector3[] Slab(float y, float side) => [new(0, y, 0), new(side, y, 0), new(0, y, side), new(side, y, 0), new(side, y, side), new(0, y, side)];
@@ -159,6 +159,7 @@ internal static class SkyChecks
 
     internal static async Task<bool> RunZone(GameplaySession game, WorldSession world, Func<string, Task> capture)
     {
+        if (OS.GetEnvironment("CAMP_CHECK_SKY_STORM") != "") return await StormChecks.Run(game, world, capture);
         _ok = true;
         string zone = world.ZoneCode;
         async Task Wait(double seconds) => await game.ToSignal(game.GetTree().CreateTimer(seconds), SceneTreeTimer.SignalName.Timeout);

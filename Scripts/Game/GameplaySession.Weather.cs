@@ -50,16 +50,20 @@ public partial class GameplaySession
             switch (words[0])
             {
                 case "rain": Weather.Force(zone, Falling.Rain, force); break;
-                case "storm": Weather.Force(zone, Falling.Rain, 3); break;
+                case "storm" when _world.Sky.Mood.Storm != StormKind.None: Weather.Force(zone, _world.Sky.Mood.Storm); break;
+                case "storm": case "thunderstorm": case "thunder": Weather.Force(zone, StormKind.Thunder); break;
+                case "blizzard": Weather.Force(zone, StormKind.Blizzard); break;
+                case "dust": case "duststorm": Weather.Force(zone, StormKind.Dust); break;
                 case "snow": Weather.Force(zone, Falling.Snow, force); break;
                 case "clear": case "dry": Weather.Force(zone, Falling.Dry, 1); break;
                 case "auto": Weather.Release(zone); break;
-                default: Say(ChatKind.System, "Usage: /weather rain, snow, clear or auto [1-3]"); return;
+                default: Say(ChatKind.System, "Usage: /weather rain or snow [1-3], storm, blizzard, thunderstorm, dust, clear or auto"); return;
             }
         }
         if (_world.Sky.Mood.Indoors) { Say(ChatKind.System, "There is no weather in here."); return; }
         var now = Weather.At(zone);
-        string much = now.Force switch { 1 => "light ", 3 => "heavy ", _ => "" };
-        Say(ChatKind.System, $"Weather: {(now.Kind == Falling.Dry ? "dry" : much + now.Kind.ToString().ToLowerInvariant())}{(Weather.IsForced(zone) ? ", set by hand (/weather auto undoes it)" : "")}");
+        string much = now.Force switch { < 1.5f => "light ", > 2.5f => "heavy ", _ => "" };
+        string what = now.Rage > 0f ? now.Kind switch { Falling.Snow => "a blizzard", Falling.Dust => "a dust storm", _ => "a thunderstorm" } : now.Kind == Falling.Dry ? "dry" : much + now.Kind.ToString().ToLowerInvariant();
+        Say(ChatKind.System, $"Weather: {what}{(Weather.IsForced(zone) ? ", set by hand (/weather auto undoes it)" : "")}");
     }
 }
