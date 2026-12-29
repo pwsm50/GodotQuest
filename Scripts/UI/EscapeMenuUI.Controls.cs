@@ -40,8 +40,12 @@ public partial class EscapeMenuUI
             v => { _settings.TurnRadius = (int)v; CommitSettings(); }, out _);
         _controlGroups.Add(([turning], [([_turnRadiusSlider.GetParent<Control>()], s => KeyBindings.Matches(s, "Turning", "Turn Radius"))]));
         var top = new HBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
-        top.AddChild(UiKit.Label("Click a key, then press the new one. Right-click removes it. Ctrl, Alt and Shift combinations and extra mouse buttons work too.", 18, UiKit.Muted, false));
-        top.AddChild(UiKit.Spacer());
+        top.AddThemeConstantOverride("separation", 14);
+        var how = UiKit.Label("Click a key, then press the new one. Right-click removes it. Ctrl, Alt and Shift combinations and extra mouse buttons work too.", 18, UiKit.Muted, false);
+        // It wraps, or this page would make the whole window wider than the others do.
+        how.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        how.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+        top.AddChild(how);
         top.AddChild(MakeButton("Reset All Keys", ResetKeys, 19, minHeight: 44, paddingH: 18));
         tab.AddChild(top);
         foreach (var group in KeyBindings.All.GroupBy(e => e.Group))

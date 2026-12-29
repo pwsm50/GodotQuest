@@ -117,7 +117,8 @@ internal sealed class FloatingPanel
         _ = new FloatingPanel(root,panel,key,scale,Vector2.Zero,false,clicked,growsDown,grip:grip,ownButtons:true,original:original,stretch:stretch,free:free);
     }
 
-    private float Fitting=>Math.Min(Math.Min(_root.Size.X/_panel.Size.X,_root.Size.Y/_panel.Size.Y),Math.Clamp(_places.Current.Scale,_defaultScale*.65f,_defaultScale*2f));
+    private float Fitting=>Math.Min(Math.Min(_root.Size.X/_panel.Size.X,_root.Size.Y/_panel.Size.Y),WantedScale);
+    private float WantedScale=>_free is { OneScale: true } ? _defaultScale : Math.Clamp(_places.Current.Scale,_defaultScale*.65f,_defaultScale*2f);
     /// <summary>The size the player gave a stretched panel. A small screen may squeeze it, which is never saved.</summary>
     private Vector2 Chosen=>new Vector2(_places.Current.Width,_places.Current.Height).Clamp(_stretch!.Value.Least,_stretch.Value.Most);
     private void Stretch(Vector2 corner,Vector2 direction,Vector2 size)
@@ -133,12 +134,12 @@ internal sealed class FloatingPanel
     {
         if(_free is not {} free || _shaping) return;
         var place=_places.Current;
-        float room=_root.Size.X/Math.Clamp(place.Scale,_defaultScale*.65f,_defaultScale*2f);
-        float wide=Math.Min(place.Width>0 ? Math.Clamp(place.Width,free.Least,free.Most) : _usualWidth,Math.Max(free.Least,room));
+        var room=_root.Size/WantedScale;
+        float wide=Math.Min(place.Width>0 ? Math.Clamp(place.Width,free.Least,free.Most) : _usualWidth,Math.Max(free.Least,room.X));
         _shaping=true;
         try
         {
-            if(free.High is {} high) high.Set(place.Height>0 ? Math.Clamp(place.Height,high.Least,high.Most) : 0);
+            if(free.High is {} high) high.Set(place.Height>0 ? Math.Max(high.Least,Math.Min(Math.Min(place.Height,high.Most),room.Y)) : 0);
             if(!Mathf.IsEqualApprox(_panel.Size.X,wide)) _panel.Size=new(wide,_panel.Size.Y);
         }
         finally { _shaping=false; }
@@ -281,4 +282,5 @@ internal sealed class FloatingPanel
 
 /// <summary>A window whose width the player chooses without a change to its text, in its own units.</summary>
 /// <param name="High">Its height is free too. Set gets the chosen one, or 0 for as high as what is in it.</param>
-internal sealed record FreeSize(float Least,float Most,(float Least,float Most,Action<float> Set)? High=null);
+/// <param name="OneScale">It could be scaled in the past. A scale saved then no longer counts.</param>
+internal sealed record FreeSize(float Least,float Most,(float Least,float Most,Action<float> Set)? High=null,bool OneScale=false);
