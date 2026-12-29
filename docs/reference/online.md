@@ -174,4 +174,6 @@ A player's computer keeps `online.json` (addresses, account names and certificat
 
 `tools/dev/stress.py` lets a server and several real games play for hours. The players fight, trade, drop, loot, bank, cast, group, travel and lose their connection at random (`Scripts/Diagnostics/StressPlayer.cs`). Now and then the server or a game is killed, as in a power cut. After every round it compares each character on the server with what the game had, and counts items that are only ever handed on, so none may vanish or double. `load.csv` shows memory, processor time and the longest pause for every minute. Plan about 1.5 GB of memory for each player. `--net 60,2` plays over a poor connection: 60 ms each way, and 2 of 100 packets lost.
 
+`CAMP_CHECK_ONLINE_ONLY=ground` (give it `--cache`) checks the [rounded ground](ground-rounding.md) in the Oasis and Butcherblock: creatures stand on it for both players, and characters saved below it come up.
+
 `CAMP_CHECK_ZONE_MEMORY=butcher,freportw` with `--self-test` goes back and forth between zones and prints what stays in memory.
