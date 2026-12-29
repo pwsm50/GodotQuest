@@ -699,6 +699,11 @@ internal static class OnlineChecks
                 await OnlineBossChecks.Run(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until);
                 return failures == 0;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "terrorantula")
+            {
+                await TerrorantulaChecks.Online(app, friend, look, p => friend.Move(Now(p, AvatarAnimState.Run)), Check, Until);
+                return failures == 0;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "holds")
             {
                 await OnlineHoldChecks.Run(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until);

@@ -158,6 +158,8 @@ public sealed partial class CombatEngine
     internal void Enchanted(CombatMob mob, ActiveEffect effect, bool own)
     {
         if (!mob.IsAlive) return;
+        // A game that has only just seen the fight may think it still reels.
+        if (effect.IsStun && !own && mob.ShrugsOffStuns) effect.IsStun = false;
         effect.Caster = own ? null : this;
         if (SpellStacking.Place(mob.Effects, effect))
         {
@@ -210,6 +212,7 @@ public sealed partial class CombatEngine
             if (!mob.IsAlive || mob.Holder == null) continue;
             TickMobEffects(mob, dt);
             if (!mob.IsAlive) continue;
+            PassFightTime(mob, dt);
             SyncHpBonus(mob);
             if ((mob.RegenWait -= dt) <= 0f) { mob.RegenWait = EffectTickSeconds; RegainMana(mob); }
             // The game that casts says when it is done. This only guards against one that has gone.

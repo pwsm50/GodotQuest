@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using CampCheck.Game.Characters;
 
 namespace CampCheck.Game.Combat;
 
@@ -31,6 +32,16 @@ public sealed record RaidRules(int TypeId, string Name)
     public IReadOnlyList<int> Deaf { get; init; } = Array.Empty<int>();
     public IReadOnlyList<MobSpecial> Gains { get; init; } = Array.Empty<MobSpecial>();
     public IReadOnlyList<MobSpecial> Loses { get; init; } = Array.Empty<MobSpecial>();
+    /// <summary>Spells of its own instead of those of its class, cast whenever they are ready.</summary>
+    public IReadOnlyList<MobSpellEntry> Spells { get; init; } = Array.Empty<MobSpellEntry>();
+    /// <summary>How thick its body is, for a boss whose legs reach much farther than that. 0 works it out from the size.</summary>
+    public float BodyMeters { get; init; }
+    /// <summary>Forgets every that long whom it hates, and by how much. 0 never forgets.</summary>
+    public float ForgetsSeconds { get; init; }
+    /// <summary>Can only be stunned that long after the fight began. 0 for the usual rules.</summary>
+    public float StunnableSeconds { get; init; }
+    /// <summary>The one class whose taunts it ignores. Everybody else's work.</summary>
+    public ClassId? IgnoresTauntsOf { get; init; }
 }
 
 /// <summary>
@@ -40,6 +51,8 @@ public sealed record RaidRules(int TypeId, string Name)
 public static class RaidMobs
 {
     public const int CazicThule = 72005;
+    /// <summary>EverQuest II's raid spider of the desert, in place of the named one. docs/reference/terrorantula.md.</summary>
+    public const int Terrorantula = 35144;
     private const int CazicTouchId = 982, AvatarPowerId = 808, LifeDrainId = 931;
     // The December 2000 patch notes call these new.
     private static readonly MobSpecial[] LaterAbilities = { MobSpecial.Rampage, MobSpecial.AreaRampage, MobSpecial.Flurry };
@@ -76,6 +89,12 @@ public static class RaidMobs
         new RaidRules(71034, "Overseer of Air") { AggroMeters = 21f, DeathTouchSeconds = 45f },
         new RaidRules(71060, "the Hand of Veeshan") { AggroMeters = 60f, DeathTouchSeconds = 45f },
         new RaidRules(71065, "Eye of Veeshan") { AggroMeters = 21f, DeathTouchSeconds = 45f },
+        new RaidRules(Terrorantula, "Terrorantula")
+        {
+            Level = 50, AggroMeters = 24f, BodyMeters = 8f, ForgetsSeconds = 60f, StunnableSeconds = 10f, IgnoresTauntsOf = ClassId.Warrior,
+            Gains = [MobSpecial.MezImmune, MobSpecial.CharmImmune, MobSpecial.FearImmune, MobSpecial.PacifyImmune, MobSpecial.SnareImmune, MobSpecial.NeverFlees, MobSpecial.Summon],
+            Spells = [new(RaidSpells.Venom, MobSpellUse.Nuke, 1, 255, 0, 0, 45, 0), new(RaidSpells.Cloud, MobSpellUse.Nuke, 1, 255, 0, 0, 24, 0)],
+        },
     }.ToDictionary(r => r.TypeId);
 
     public static IReadOnlyCollection<RaidRules> All => ByType.Values;
@@ -96,6 +115,32 @@ public static class RaidMobs
             LifeDrainId when rules.TypeId == 76006 => e with { Spell = e.Spell with { Resist = ResistType.Poison, TargetType = MobSpell.LifetapTarget } },
             _ => e,
         }).ToArray();
-        return profile with { Specials = specials, Spells = profile.Spells with { Entries = entries } };
+        return profile with { Specials = specials, Spells = profile.Spells with { Entries = rules.Spells.Count > 0 ? rules.Spells : entries } };
     }
+}
+
+/// <summary>Spells that EverQuest does not have. The creature spells know them by their numbers, so that a server can name them.</summary>
+public static class RaidSpells
+{
+    private const int Damage = 0, Stun = 21, PoisonCounter = 36;
+
+    /// <summary>A bite for the one it fights, which stuns.</summary>
+    public static readonly MobSpell Venom = Make(new MobSpell
+    {
+        Id = 9001, Name = "Paralyzing Venom", CastSeconds = 2.5f, RecoverySeconds = 1f, RecastSeconds = 45f, RangeMeters = 45f, TargetType = 5, Resist = ResistType.Poison, ResistAdjust = -50,
+        OnYou = "Venom burns through your veins and locks your limbs.", OnOther = " is paralyzed by venom.",
+        Effects = [new(Damage, -900, 0, 100), new(Stun, 4000, 0, 100)],
+    });
+
+    /// <summary>A cloud around it, for everybody who stands near.</summary>
+    public static readonly MobSpell Cloud = Make(new MobSpell
+    {
+        Id = 9002, Name = "Venomous Cloud", RecoverySeconds = 1f, RecastSeconds = 24f, AreaMeters = 25f, TargetType = 4, Resist = ResistType.Poison, IgnoresWalls = true,
+        DurationFormula = 7, DurationLimit = 3, OnYou = "A venomous cloud fills your lungs.", OnOther = " chokes on a venomous cloud.",
+        Effects = [new(Damage, -80, 0, 100), new(PoisonCounter, 9, 0, 100)],
+    });
+
+    public static IReadOnlyList<MobSpell> All => [Venom, Cloud];
+
+    private static MobSpell Make(MobSpell spell) => spell with { Look = MobClassDatabase.LookOf(spell) };
 }

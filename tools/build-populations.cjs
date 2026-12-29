@@ -87,7 +87,7 @@ for (const zone of [...research.classic, ...research.later].filter(wanted)) {
         if (row.k === 'Mob' && isBoss(n, expansion)) row.raid = true;
         if (n.underwater || [24, 61, 74, 103, 105, 110, 116, 35].includes(t.race)) row.swim = true;
         if (n.flymode > 0 && n.flymode !== 2 || RULES.flyers[zone]?.includes(t.name)) row.fly = true;
-        types[id] = row;
+        types[id] = Object.assign(row, rules.types?.[id]);
         return true;
     };
     for (const p of src.points) {
@@ -115,6 +115,7 @@ for (const zone of [...research.classic, ...research.later].filter(wanted)) {
             if (g.roamBox) o.box = [g.roamBox.minX, g.roamBox.maxX, g.roamBox.minY, g.roamBox.maxY, g.roamBox.minDelayMs / 1000, g.roamBox.delayMs / 1000];
             if (g.startsAtRandomWaypoint) o.anyStart = true;
             if (g.despawnSeconds) o.despawn = g.despawnSeconds;
+            Object.assign(o, rules.groups?.[g.id]);
         }
         const row = { id: Number(p.id.replace('takp:', '')), g: g.id.replace('takp:g', ''), at: [num(p.server.x), num(p.server.y), num(p.server.z), num(p.heading.value * 512 / p.heading.unitsPerTurn)], s: p.respawnSeconds };
         // A place outside the map, corrected by hand. "estimate" in the rule says that no source confirms it.

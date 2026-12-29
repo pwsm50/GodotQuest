@@ -152,10 +152,11 @@ public partial class GameplaySession
     private const string InTheSaddle = "You are in the saddle. Remove the mount from your effects to get off.";
     private MountDef? _shownMount;
 
-    private void ShowIllusion(PlayerController player, int race)
+    internal void ShowIllusion(PlayerController player, int race)
     {
         _shownRace = race;
         _spellSize = 0f;
+        player.Ground = Actors.Ground;
         if (race == 0) player.EndIllusion();
         else if (IllusionLook(race) is var (look, size)) player.ShowIllusion(look, size, ActorModels.HidesGear(IllusionBody(race, _draft.Gender)!.Value.Code));
         Equipment?.Refresh(Character);
@@ -171,7 +172,7 @@ public partial class GameplaySession
         // Trees are not creatures in the EverQuest files. A treant is the nearest.
         string code = def?.ModelCode(gender) ?? race switch
         {
-            14 => "wer", 27 => "fmt.frog", 42 or 120 => "wol", 43 => "bea", 46 => "imp", 60 => "ske", 75 => "ele", 82 => "sca", 85 => "spe", 143 => "tre", _ => "",
+            14 => "wer", 27 => "fmt.frog", 42 or 120 => "wol", 43 => "bea", 46 => "imp", 38 => "spi", 60 => "ske", 75 => "ele", 82 => "sca", 85 => "spe", 143 => "tre", _ => "",
         };
         return code == "" ? null : (code, def?.HeightFeet ?? (EqRaceHeights.TryGetFeet(code, null, out float feet, out _) ? feet : 6f));
     }

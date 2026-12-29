@@ -108,7 +108,7 @@ public partial class GameplaySession
     private int _trailStart { get => _walk.Start; set => _walk.Start = value; }
 
     internal static float BodyRadius(NpcDef def)
-        => Math.Clamp(MathF.Max(EqModelSizes.Height(def.ModelCode, def.HeightFeet) * .22f, EqModelSizes.Length(def.ModelCode, def.HeightFeet) * .18f), .2f, 4.5f);
+        => RaidMobs.Find(def.NpcTypeId) is { BodyMeters: > 0f } boss ? boss.BodyMeters : Math.Clamp(MathF.Max(EqModelSizes.Height(def.ModelCode, def.HeightFeet) * .22f, EqModelSizes.Length(def.ModelCode, def.HeightFeet) * .18f), .2f, 4.5f);
 
     /// <summary>In water or lava, or in fire that one swims in.</summary>
     internal bool IsWet(Vector3 feet) => _world.Regions?.Carries(feet + Vector3.Up * WadeMeters) == true;

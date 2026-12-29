@@ -72,6 +72,12 @@ public partial class ContentWorldRenderer
         if(named) { actor.Label.Text=record.Name; actor.Label.Position=Vector3.Up*1.2f; }
         var holder=actor.Holder;
         _corpses.Add(record.Id,actor);
+        if(actor.Legs is {} legs)
+        {
+            legs.Collapse(restored ? null : _actors.Values.FirstOrDefault(a=>a.Legs!=null && a.Npc.Name==record.Name && a.Npc.WorldX==record.X && a.Npc.WorldZ==record.Z)?.Legs,restored);
+            if(!restored) holder.SetMeta("death_end",(long)Time.GetTicksMsec()+(long)(SpiderLegs.DeathSeconds*1000)+40);
+            return;
+        }
         float duration=0;
         var last=_actors.Values.FirstOrDefault(a=>a.Npc.Name==record.Name && a.Npc.WorldX==record.X && a.Npc.WorldZ==record.Z)?.AnimPlayers.FirstOrDefault();
         foreach(var ap in actor.AnimPlayers)

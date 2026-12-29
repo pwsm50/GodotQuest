@@ -19,6 +19,7 @@ public sealed partial class CombatMob
         {
             _aggroed = value;
             if (value) return;
+            FightSeconds = 0f;
             Holder = null;
             Threat.Clear();
             PetThreat.Clear();
@@ -221,9 +222,9 @@ public sealed partial class CombatEngine
     }
 
     /// <summary>A taunt puts the character just above everyone else. It may fail against someone else's mob.</summary>
-    private void Taunt(CombatMob mob, bool always = false)
+    internal void Taunt(CombatMob mob, bool always = false)
     {
-        if (mob.Profile.Has(MobSpecial.TauntImmune))
+        if (mob.Profile.Has(MobSpecial.TauntImmune) || mob.Raid?.IgnoresTauntsOf == _player.Class)
         {
             Message?.Invoke($"{mob.Name} ignores your taunts.");
             Anger(mob);
