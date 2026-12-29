@@ -419,7 +419,7 @@ internal sealed partial class OnlineClient : Node
             case >= Msg.StallOpen and <= Msg.StallSold: Stalled?.Invoke(kind, r); break;
             case Msg.ShopShelf or Msg.ShopTaken: Shopped?.Invoke(kind, r); break;
             case >= Msg.DuelAsk and <= Msg.DuelEnd: Dueled?.Invoke(kind, r); break;
-            case >= Msg.Staff and <= Msg.StaffHeal: Staffed?.Invoke(kind, r); break;
+            case >= Msg.Staff and <= Msg.TellSent: Staffed?.Invoke(kind, r); break;
             case >= Msg.RoomJoin and <= Msg.RoomInvite: Roomed?.Invoke(kind, r); break;
             case >= Msg.Split and <= Msg.Inspected: Socialized?.Invoke(kind, r); break;
             // On the way between two zones nobody listens, and an item or a death must not get lost.

@@ -10,7 +10,8 @@ namespace CampCheck.World;
 /// </summary>
 internal sealed class ZoneWalls
 {
-    private readonly record struct Piece(Vector3[] Points, int[] Corners, Aabb Box, Tiles Tiles);
+    /// <param name="Sways">Which points the wind moves. Null when none.</param>
+    private readonly record struct Piece(Vector3[] Points, int[] Corners, Aabb Box, Tiles Tiles, bool[]? Sways = null);
 
     /// <summary>Which triangles touch which tile of a piece, seen from above. Tile t has List[First[t]] up to List[First[t + 1]].</summary>
     private sealed record Tiles(int[] First, int[] List)
@@ -74,17 +75,19 @@ internal sealed class ZoneWalls
             if (parts.Count == 0) return;
             var points = new Vector3[parts.Sum(p => p.VertexCount)];
             var corners = new int[parts.Sum(p => p.Indices.Length)];
+            bool[]? sways = parts.Any(p => p.Sway.Length > 0) ? new bool[points.Length] : null;
             int first = 0, at = 0;
             foreach (var part in parts)
             {
                 for (int i = 0; i < part.VertexCount; i++) points[first + i] = FireVolumes.At(part, i);
+                for (int i = 0; i * 2 + 1 < part.Sway.Length; i++) sways![first + i] = part.Sway[i * 2] != 0f || part.Sway[i * 2 + 1] != 0f;
                 foreach (int i in part.Indices) corners[at++] = first + i;
                 first += part.VertexCount;
             }
             Vector3 low = points[0], high = points[0];
             foreach (var p in points) (low, high) = (low.Min(p), high.Max(p));
             var box = new Aabb(low, high - low);
-            pieces[c] = new Piece(points, corners, box, Tiles.Sort(points, corners, box));
+            pieces[c] = new Piece(points, corners, box, Tiles.Sort(points, corners, box), sways);
         });
         _pieces = pieces.OfType<Piece>().ToArray();
     }
@@ -111,7 +114,7 @@ internal sealed class ZoneWalls
     {
         Vector3 from = around.Position, to = around.End;
         _known.Clear();
-        foreach (var (points, corners, box, tiles) in _pieces)
+        foreach (var (points, corners, box, tiles, _) in _pieces)
         {
             Vector3 most = box.End;
             if (box.Position.X > to.X || box.Position.Y > to.Y || box.Position.Z > to.Z || most.X < from.X || most.Y < from.Y || most.Z < from.Z) continue;
@@ -137,6 +140,46 @@ internal sealed class ZoneWalls
         }
     }
 
+    /// <summary>
+    /// Hands over every triangle above or below a rectangle of the ground, for <see cref="Daylight"/>. Trees that sway are left
+    /// out: a crown is no roof. Some come more than once. Any thread may call this.
+    /// </summary>
+    internal void Over(Rect2 ground, Action<Vector3, Vector3, Vector3> each)
+    {
+        Vector3 from = new(ground.Position.X, 0f, ground.Position.Y), to = new(ground.End.X, 0f, ground.End.Y);
+        foreach (var (points, corners, box, tiles, sways) in _pieces)
+        {
+            if (box.Position.X > to.X || box.Position.Z > to.Z || box.End.X < from.X || box.End.Z < from.Z) continue;
+            // All of a piece in its own order comes without repeats.
+            bool whole = box.Position.X >= from.X && box.Position.Z >= from.Z && box.End.X <= to.X && box.End.Z <= to.Z;
+            if (whole)
+            {
+                for (int i = 0; i + 2 < corners.Length; i += 3) One(i);
+                continue;
+            }
+            var (left, top, right, bottom) = Tiles.Span(box, from, to);
+            for (int z = top; z <= bottom; z++)
+            for (int x = left; x <= right; x++)
+            for (int k = tiles.First[z * Tiles.Side + x]; k < tiles.First[z * Tiles.Side + x + 1]; k++) One(tiles.List[k]);
+
+            void One(int i)
+            {
+                int a = corners[i], b = corners[i + 1], c = corners[i + 2];
+                if (sways == null || !(sways[a] || sways[b] || sways[c])) each(points[a], points[b], points[c]);
+            }
+        }
+    }
+
+    internal Rect2 Ground
+    {
+        get
+        {
+            if (_pieces.Length == 0) return default;
+            var all = _pieces.Select(p => p.Box).Aggregate((a, b) => a.Merge(b));
+            return new Rect2(all.Position.X, all.Position.Z, all.Size.X, all.Size.Z);
+        }
+    }
+
     /// <summary>For the checks: more surfaces than the zone has.</summary>
     internal void AddForTest(Vector3[] corners)
     {
@@ -149,7 +192,7 @@ internal sealed class ZoneWalls
     /// <summary>One piece as a mesh. May run on any thread. Null when nothing is left of it.</summary>
     internal ArrayMesh? Mesh(int piece)
     {
-        var (points, corners, box, _) = _pieces[piece];
+        var (points, corners, box, _, _) = _pieces[piece];
         var fires = FiresIn(box);
         var kept = new List<int>(corners.Length);
         for (int i = 0; i + 2 < corners.Length; i += 3)
@@ -172,7 +215,7 @@ internal sealed class ZoneWalls
     {
         var near = new List<(Vector3 A, Vector3 B, Vector3 C)>();
         var around = new Aabb(light - Vector3.One * Close, Vector3.One * Close * 2f);
-        foreach (var (points, corners, box, _) in _pieces)
+        foreach (var (points, corners, box, _, _) in _pieces)
         {
             if (!box.Intersects(around)) continue;
             var fires = FiresIn(box);

@@ -54,6 +54,7 @@ public partial class GameplaySession
         AddWindow(Creatures);
         AddLockouts();
         AddWindow(Petitions);
+        AddWindow(Sharing);
         AddStandings();
         Escape.HelpRequested += () => HelpPanel.Open(HelpWindow.Page.Steps);
     }
