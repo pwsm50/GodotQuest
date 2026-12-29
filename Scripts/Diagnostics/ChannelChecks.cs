@@ -25,8 +25,9 @@ internal static class ChannelChecks
     }
 
     /// <summary>New chat windows with ready filters: what moves there, where they open, what comes back, and that they are saved.</summary>
-    private static async Task Windows(GameplaySession game, Action<bool, string> check, Func<double, Task> wait, Func<Task> picture)
+    private static async Task Windows(GameplaySession game, Action<bool, string> check, Func<double, Task> wait, Func<string, Task> shoot)
     {
+        Task picture() => shoot("chat-windows");
         var chat = game.Chat;
         string file = Path.Combine(Directory.CreateTempSubdirectory("CampCheck-windows-").FullName, "layout.json");
         chat.LoadLayout(file);
@@ -49,7 +50,7 @@ internal static class ChannelChecks
         check(chat.WindowCount == start + 1 && Shows(combat, "old-Combat.") && Shows(combat, "new-Combat.") && !Shows(combat, "new-Say.") && !Shows(0, "Combat.") && Shows(0, "new-System."), "a Combat window takes the lines of the fight out of the first one, also the old ones");
         foreach (string title in new[] { "Talk", "Group and raid", "Loot and quests", "System" }) await Pick(0, "New", title);
         Write("late");
-        var missing = Enum.GetValues<UI.ChatKind>().Where(k => Enumerable.Range(0, chat.WindowCount).Count(w => Shows(w, $"late-{k}.")) != (k is UI.ChatKind.System or UI.ChatKind.Reports ? 2 : 1)).ToList();
+        var missing = Enum.GetValues<UI.ChatKind>().Where(k => Enumerable.Range(0, chat.WindowCount).Count(w => Shows(w, $"late-{k}.")) != (k is UI.ChatKind.System or UI.ChatKind.Reports or UI.ChatKind.Faction ? 2 : 1)).ToList();
         check(chat.WindowCount == start + 5 && missing.Count == 0, $"with all of them each kind of line is in one window, and the first keeps the last of its own {string.Join(", ", missing)}");
         var places = chat.PanelsForTest.Select(p => p.GetRect()).ToList();
         var bar = game.ActionBar.SlotButtonForTest(0).GetParent<Control>();
@@ -70,7 +71,7 @@ internal static class ChannelChecks
         check(Shows(0, "late-Combat."), "and everything is as before");
         File.Delete(file);
         await Tidy(game, check, wait, file, Pick, picture);
-        await Colored(game, check, wait, file, picture);
+        await Colored(game, check, wait, file, () => shoot("chat-colors"));
         await LookChecks.Run(game, check, wait, picture);
         while (chat.WindowCount > start) await Pick(chat.WindowCount - 1, "Filters", "Close window");
         File.Delete(file);
@@ -91,17 +92,15 @@ internal static class ChannelChecks
         void Choose(string name, Color color)
         {
             var picker = menu.ChatColorForTest(name).Picker;
+            picker.GetPopup().Popup();
             picker.Color = color;
             picker.EmitSignal(ColorPickerButton.SignalName.ColorChanged, color);
-            picker.EmitSignal(ColorPickerButton.SignalName.PopupClosed);
+            picker.GetPopup().Hide();
         }
         var (combat, own, other) = (chat.ColorOf("Combat"), new Color("12ab34"), new Color("3456ff"));
         Choose("Combat", own);
         Choose("Tell", other);
         check(chat.LineColorForTest(0, "A colored line.") == own && menu.ChatColorForTest("Combat").Sample.GetThemeColor("font_color") == own && !menu.ChatColorForTest("Combat").Default.Disabled && menu.ChatColorForTest("Say").Default.Disabled, "a chosen color is in the chat at once, also on older lines");
-        // With the window to pick a color.
-        menu.ChatColorForTest("Combat").Picker.EmitSignal(BaseButton.SignalName.Pressed);
-        await wait(.2);
         await picture();
         string elsewhere = file + ".other";
         chat.Reread(elsewhere);
@@ -263,7 +262,7 @@ internal static class ChannelChecks
     {
         bool Said(string text) => game.Chat.Texts.Any(t => t.Contains(text));
         Once(game, Check);
-        await Windows(game, Check, Wait, () => Picture("chat-windows"));
+        await Windows(game, Check, Wait, Picture);
         game.ChatInput("/join friends");
         game.ChatInput("/1 hello");
         Check(Said("Channels need a server"), "channels say that they need a server");
@@ -315,7 +314,7 @@ internal static class ChannelChecks
     {
         var game = app.World!.Gameplay!;
         Once(game, Check);
-        await Windows(game, Check, Wait, () => Picture("chat-windows", .4));
+        await Windows(game, Check, Wait, name => Picture(name, .4));
         bool Said(string text) => app.World!.Gameplay!.Chat.Texts.Any(t => t.Contains(text));
         var heard = new List<string>();
         string joined = "", left = "", invited = "";

@@ -6,7 +6,7 @@ using static CampCheck.UI.Folio;
 
 namespace CampCheck.UI;
 
-internal enum ChatKind { Say, Emote, Shout, Ooc, Auction, Group, Guild, Tell, Combat, Loot, Quest, System, Reports, Raid, General, Yell, Channel }
+internal enum ChatKind { Say, Emote, Shout, Ooc, Auction, Group, Guild, Tell, Combat, Loot, Quest, System, Reports, Raid, General, Yell, Channel, Faction }
 
 internal partial class ChatUI : CanvasLayer
 {
@@ -58,7 +58,7 @@ internal partial class ChatUI : CanvasLayer
         new("Talk",ChatKind.Say,ChatKind.Say,ChatKind.Emote,ChatKind.Shout,ChatKind.Ooc,ChatKind.Auction,ChatKind.General,ChatKind.Yell,ChatKind.Tell,ChatKind.Guild,ChatKind.Channel),
         new("Group and raid",ChatKind.Group,ChatKind.Group,ChatKind.Raid),
         new("Loot and quests",ChatKind.Say,ChatKind.Loot,ChatKind.Quest),
-        new("System",ChatKind.Say,ChatKind.System,ChatKind.Reports),
+        new("System",ChatKind.Say,ChatKind.System,ChatKind.Reports,ChatKind.Faction),
         new("Empty",ChatKind.Say)];
     private sealed class Pane(Layout layout)
     {
@@ -152,7 +152,8 @@ internal partial class ChatUI : CanvasLayer
             if (layouts == null || layouts.Count == 0 || layouts.Any(d => d == null || d.Send < ChatKind.Say || !MaySend(d.Send))) return;
             foreach (var p in _panes) { p.Panel.Hide(); p.Panel.QueueFree(); }
             _panes.Clear();
-            _hidden=(saved!.Hidden ?? []).Where(h=>h is { Sort: not null, Text: not null }).ToList();
+            _hidden=(saved!.Hidden ?? []).Where(h=>h is { Sort: not null, Text: not null })
+                .Select(h=>h.Kind==ChatKind.System && h.Text.StartsWith("Your faction standing with ") ? h with { Kind=ChatKind.Faction } : h).ToList();
             _colors=Valid(saved.Colors);
             foreach (var stack in layouts.GroupBy(d=>d.Stack))
             {
@@ -162,7 +163,9 @@ internal partial class ChatUI : CanvasLayer
             }
             foreach (var d in layouts) { 
                 if(d.Mask==(1<<(int)ChatKind.Raid)-1) d.Mask|=1<<(int)ChatKind.Raid;
-                if((d.Mask & 1<<(int)ChatKind.Shout)!=0) foreach(var kind in Kinds.Where(k=>k>ChatKind.Raid && (int)k>=d.Known)) d.Mask|=1<<(int)kind;
+                if((d.Mask & 1<<(int)ChatKind.Shout)!=0) foreach(var kind in Kinds.Where(k=>k is > ChatKind.Raid and not ChatKind.Faction && (int)k>=d.Known)) d.Mask|=1<<(int)kind;
+                // Standings were System lines before they had a kind of their own.
+                if((int)ChatKind.Faction>=d.Known && (d.Mask & 1<<(int)ChatKind.System)!=0) d.Mask|=1<<(int)ChatKind.Faction;
                 Create(d);
             }
             // Whoever has a window for talking types there.

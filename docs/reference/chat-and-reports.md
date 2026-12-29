@@ -17,7 +17,7 @@ Use + to open a window with ready filters: Combat, Talk, Group and raid, Loot an
 
 Right-click a line to hide all lines like it, to hide its kind in this window, or to move its kind to a window of its own or to another open one. Two lines are alike when only names and numbers differ (`ChatLines.Sort`). Of blows and heals, only those of the same spell or attack are alike. Hidden lines lists one of each sort, and a click brings it back.
 
-Each window shows Everything, Normal or Quiet, set under Filters. This only concerns Combat and System. Normal is where every window starts, and leaves out routine lines such as sitting down. Quiet also leaves out single blows, heals and what did not work. The patterns are in `UI/ChatLines.cs`. **A new line that comes all the time belongs in one of them.**
+Each window shows Everything, Normal or Quiet, set under Filters. This only concerns Combat and System. Changes of a standing have a kind of their own, Faction, in green, and always show. Normal is where every window starts, and leaves out routine lines such as sitting down. Quiet also leaves out single blows, heals and what did not work. The patterns are in `UI/ChatLines.cs`. **A new line that comes all the time belongs in one of them.**
 
 Show labels under Filters takes away the "[Combat]" in front of each line, for that window. The color still tells the kinds apart.
 
