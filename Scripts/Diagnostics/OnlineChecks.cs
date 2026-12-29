@@ -615,7 +615,8 @@ internal static class OnlineChecks
             }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "settings")
             {
-                await SettingsKeepChecks.Run(app, Check, (done, what) => Until(done, what, 120), Wait, () => Press("EnterWorld"));
+                if (OS.GetEnvironment("CAMP_CHECK_SETTINGS") != "restart") await SettingsKeepChecks.Run(app, Check, (done, what) => Until(done, what, 120), Wait, () => Press("EnterWorld"));
+                await RestartChecks.Run(app, Path.Combine(folder.FullName, "restart"), Check, $"{Port}|{Password}|open sesame");
                 return failures == 0;
             }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "factions")

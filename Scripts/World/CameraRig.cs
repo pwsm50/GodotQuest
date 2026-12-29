@@ -378,6 +378,8 @@ public partial class CameraRig : Node3D
         }
     }
 
+    internal void ZoomForTest(float factor) => Zoom(factor);
+
     private void Zoom(float factor)
     {
         if (_wantsFirst)

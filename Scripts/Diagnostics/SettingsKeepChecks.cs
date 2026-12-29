@@ -1,4 +1,5 @@
 using System.Reflection;
+using System.Text.Json;
 using CampCheck.Game;
 using CampCheck.Game.Content;
 using CampCheck.Net;
@@ -15,30 +16,36 @@ namespace CampCheck.Diagnostics;
 /// Every property of <see cref="GameSettings"/> is found by itself, and so is everything in <see cref="KeptChoices"/>, so a new one is checked
 /// without a line in here.
 /// </summary>
-internal static class SettingsKeepChecks
+internal sealed class SettingsKeepChecks(CampCheckApp app, Action<bool, string> check)
 {
+    /// <summary>What the player chose. The check of a restart hands it to the next program in a file.</summary>
+    internal sealed class Kept
+    {
+        public SortedDictionary<string, string> Settings { get; set; } = [];
+        public SortedDictionary<string, string> Choices { get; set; } = [];
+        public SortedDictionary<string, string> Places { get; set; } = [];
+    }
+
+    private Kept _kept = new();
+    private GameplaySession Game() => app.World!.Gameplay!;
+    internal void Write(string file) => File.WriteAllText(file, JsonSerializer.Serialize(_kept));
+    internal void Read(string file) => _kept = JsonSerializer.Deserialize<Kept>(File.ReadAllText(file))!;
+
     internal static async Task Run(CampCheckApp app, Action<bool, string> check, Func<Func<bool>, string, Task> until, Func<double, Task> wait, Action enter)
     {
-        GameplaySession Game() => app.World!.Gameplay!;
-        async Task In(string zone)
-        {
-            await until(() => app.World is { Gameplay: not null } w && w.ZoneCode == zone && !app.Passing && !app.Entering && !app.ChangingForTest && app.LoadingForTest == null && w.Gameplay.Character.IsAlive, "the way to " + zone);
-            await wait(.6);
-        }
         string? places = FloatingPanel.TestFolder;
         FloatingPanel.TestFolder = Directory.CreateTempSubdirectory("camp-kept-").FullName;
-        try { await Everywhere(); }
+        try { await new SettingsKeepChecks(app, check).Everywhere(until, wait, enter); }
         finally
         {
             Directory.Delete(FloatingPanel.TestFolder, true);
             FloatingPanel.TestFolder = places;
         }
+    }
 
-        async Task Everywhere()
-        {
-        string home = app.World!.ZoneCode, cache = app.World.CacheRoot;
-        string away = new[] { "butcher", "gfaydark" }.First(z => z != home && CacheLayout.IsCacheCurrent(cache, z));
-
+    /// <summary>Changes everything that a player can choose.</summary>
+    internal async Task Change(Func<double, Task> wait)
+    {
         var usual = State(new GameSettings(false));
         var stuck = Scramble(Game().Settings);
         check(stuck.Count == 0, $"every setting can be changed{(stuck.Count > 0 ? ", but not " + string.Join(", ", stuck) : "")}");
@@ -47,56 +54,54 @@ internal static class SettingsKeepChecks
         KeyBindings.Bind(GameAction.Journal, 1, new KeyChord(Key.F12));
         Game().Settings.Save();
         await wait(.2);
-        var wanted = State(Game().Settings);
-        var chosen = new SortedDictionary<string, string>();
+        _kept.Settings = State(Game().Settings);
         Choose(Game().Online == null ? 11 : 12);
-        var same = wanted.Where(w => usual[w.Key] == w.Value).Select(w => w.Key).ToList();
-        check(same.Count == 0, $"{wanted.Count} settings differ from their usual values{(same.Count > 0 ? ", but not " + string.Join(", ", same) : "")}");
+        var same = _kept.Settings.Where(w => usual[w.Key] == w.Value).Select(w => w.Key).ToList();
+        check(same.Count == 0, $"{_kept.Settings.Count} settings differ from their usual values{(same.Count > 0 ? ", but not " + string.Join(", ", same) : "")}");
+        // Every window a little aside. Those that hang together may move more than once.
+        var before = Places();
+        foreach (var (panel, handle) in FloatingPanel.AllForTest)
+        {
+            handle.MoveTo(panel.Position + new Vector2(panel.Position.X > 200 ? -48 : 48, panel.Position.Y > 200 ? -32 : 32));
+            handle.Save();
+        }
+        await wait(.2);
+        _kept.Places = Places();
+        int moved = _kept.Places.Count(p => before.GetValueOrDefault(p.Key) != p.Value);
+        check(moved > 15, $"{moved} of {_kept.Places.Count} windows were moved");
         Same("at first");
+    }
 
-        void Same(string how)
-        {
-            Compare("in the game", State(Game().Settings));
-            Compare("in the file", State(new GameSettings()));
-            check(KeyBindings.Get(GameAction.Journal, 1).Key == Key.F12, $"{how}: the keys");
-            var settings = Game().Settings;
-            var player = app.World!.Player!;
-            var rig = app.World.CameraRig;
-            check(rig.DistanceBehind == settings.CameraDistance && rig.FirstPerson == settings.FirstPerson && rig.Camera.Far == settings.ViewDistanceMeters && rig.RecenterOnForward == settings.RecenterOnForward,
-                $"{how}: the camera, {rig.DistanceBehind:0.0} m behind, first person {rig.FirstPerson}, sees {rig.Camera.Far:0} m");
-            check(Game().Chat.TextSize == settings.ChatTextSize && Game().Actors.AnimationMeters == settings.AnimationDistanceMeters && UI.Skin.Current?.Id == settings.Theme && Gauge.Look == settings.BarLook, $"{how}: chat, creatures and windows look as chosen");
-            check(player.TurnRadius == int.Parse(wanted["TurnRadius"]), $"{how}: the player turns with radius {player.TurnRadius}, set was {wanted["TurnRadius"]}");
-            var kept = Choices(Game(), app.World!.Hud).SelectMany(k => k.All.Select(c => (Name: $"{k.Window}: {c.Key}", Value: c.Get()))).ToDictionary(c => c.Name, c => c.Value);
-            var lost = chosen.Where(c => kept.GetValueOrDefault(c.Key) != c.Value).Select(c => $"{c.Key} {kept.GetValueOrDefault(c.Key, "missing")} instead of {c.Value}").ToList();
-            check(lost.Count == 0, $"{how}: all {chosen.Count} tabs, filters and orders of windows{(lost.Count > 0 ? ": " + string.Join(", ", lost) : "")}");
-            void Compare(string where, SortedDictionary<string, string> now)
-            {
-                var other = wanted.Where(w => now[w.Key] != w.Value).Select(w => $"{w.Key} {now[w.Key]} instead of {w.Value}").ToList();
-                check(other.Count == 0, $"{how}: all {wanted.Count} settings {where}{(other.Count > 0 ? ": " + string.Join(", ", other) : "")}");
-            }
-        }
+    /// <summary>The wheel, a moment before the game is closed.</summary>
+    internal void ZoomLate()
+    {
+        // The first turn only leads out of the first person view.
+        if (Game().Settings.FirstPerson) app.World!.CameraRig.ZoomForTest(1.1f);
+        app.World!.CameraRig.ZoomForTest(.8f);
+        check(Game().Settings.CameraDistance == app.World.CameraRig.DistanceBehind, $"the wheel brings the camera to {Game().Settings.CameraDistance:0.0} m");
+        _kept.Settings = State(Game().Settings);
+    }
 
-        // Picks something else in every window there is.
-        void Choose(int least)
+    /// <summary>Where each window is, in the way it is saved.</summary>
+    private SortedDictionary<string, string> Places()
+    {
+        Choices(Game(), app.World!.Hud);
+        var all = new SortedDictionary<string, string>();
+        foreach (var (_, handle) in FloatingPanel.AllForTest)
+            if (handle.PlacesForTest.Current is { } at) all[handle.KeyForTest] = string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{at.X:0.000} {at.Y:0.000} {at.Scale:0.00} {at.Width:0} {at.Height:0}");
+        return all;
+    }
+
+    private async Task Everywhere(Func<Func<bool>, string, Task> until, Func<double, Task> wait, Action enter)
+    {
+        async Task In(string zone)
         {
-            var all = Choices(Game(), app.World!.Hud);
-            foreach (var window in all)
-            {
-                foreach (var choice in window.All)
-                {
-                    string before = choice.Get();
-                    foreach (string other in choice.Others().Where(o => o != before))
-                    {
-                        choice.Set(other);
-                        if (choice.Get() != before) break;
-                    }
-                    check(choice.Get() != before, $"{window.Window}: {choice.Key} can be changed, from '{before}' to '{choice.Get()}'");
-                    chosen[$"{window.Window}: {choice.Key}"] = choice.Get();
-                }
-                window.Keep();
-            }
-            check(all.Count >= least, $"{all.Count} windows with choices: {string.Join(", ", all.Select(w => w.Window))}");
+            await until(() => app.World is { Gameplay: not null } w && w.ZoneCode == zone && !app.Passing && !app.Entering && !app.ChangingForTest && app.LoadingForTest == null && w.Gameplay.Character.IsAlive, "the way to " + zone);
+            await wait(.6);
         }
+        string home = app.World!.ZoneCode, cache = app.World.CacheRoot;
+        string away = new[] { "butcher", "gfaydark" }.First(z => z != home && CacheLayout.IsCacheCurrent(cache, z));
+        await Change(wait);
 
         CampCheckApp.AheadInChecks = CampCheckApp.WormholeInChecks = true;
         async Task Near(string to)
@@ -135,6 +140,9 @@ internal static class SettingsKeepChecks
         await In(home);
         Same("by teleport");
 
+        if (new[] { "feerrott", "fearplane" }.All(z => CacheLayout.IsCacheCurrent(cache, z))) await Raid();
+        else GD.Print("KEEP the private raid was left out: feerrott and fearplane are not prepared");
+
         var was = app.World;
         Game().Character.TakeDamage(10_000_000);
         await until(() => !Game().Character.IsAlive || app.World != was, "death");
@@ -156,6 +164,40 @@ internal static class SettingsKeepChecks
         check(Game() is { Character.DebugUnkillable: true, DebugTools.ProtectSpawns: true }, "in debug mode, after logging out and in: both protections");
         Game().Escape.SetDebugEnabled(false);
 
+        async Task Raid()
+        {
+            var gate = RaidGates.All.First(g => g.Key == "fear");
+            CampCheckApp.WormholeInChecks = false;
+            void Safe()
+            {
+                Game().Character.DebugUnkillable = true;
+                // The stand-ins have places without a floor.
+                app.World!.Player!.SetDebugMovement(true, true);
+            }
+            Safe();
+            await app.TravelAsync(app.World!, gate.Out.Zone, gate.Out);
+            await In(gate.Out.Zone);
+            Safe();
+            PlaneAccess.SetAll(Game().QuestRecord.Memory, true);
+            Game().Character.SetLevel(60);
+            // The server hears of the level with the next look of the player.
+            await wait(2);
+            Game().AskForCopy(gate);
+            await until(() => app.World is { Gameplay: not null, Copy: not null } && !app.Entering, "the private raid");
+            await wait(.6);
+            Safe();
+            Same("in a private raid");
+            Game().UseCrystal(gate);
+            await until(() => app.World is { Copy: null }, "the way out of the raid");
+            await In(gate.Out.Zone);
+            Safe();
+            Same("after leaving the private raid");
+            await app.TravelAsync(app.World!, home, null);
+            await In(home);
+            app.World!.Player!.SetDebugMovement(false, false);
+            Game().Character.DebugUnkillable = false;
+        }
+
         async Task Relog()
         {
             Game().Escape.CampToRoster();
@@ -164,14 +206,60 @@ internal static class SettingsKeepChecks
             await until(() => app.World?.Gameplay != null && !app.Entering, "the game again");
             await wait(.4);
         }
+    }
+
+    internal void Same(string how)
+    {
+        Compare("in the game", State(Game().Settings));
+        Compare("in the file", State(new GameSettings()));
+        check(KeyBindings.Get(GameAction.Journal, 1).Key == Key.F12, $"{how}: the keys");
+        var settings = Game().Settings;
+        var player = app.World!.Player!;
+        var rig = app.World.CameraRig;
+        check(rig.DistanceBehind == settings.CameraDistance && rig.FirstPerson == settings.FirstPerson && rig.Camera.Far == settings.ViewDistanceMeters && rig.RecenterOnForward == settings.RecenterOnForward,
+            $"{how}: the camera, {rig.DistanceBehind:0.0} m behind, first person {rig.FirstPerson}, sees {rig.Camera.Far:0} m");
+        check(Game().Chat.TextSize == settings.ChatTextSize && Game().Actors.AnimationMeters == settings.AnimationDistanceMeters && UI.Skin.Current?.Id == settings.Theme && Gauge.Look == settings.BarLook, $"{how}: chat, creatures and windows look as chosen");
+        check(player.TurnRadius == int.Parse(_kept.Settings["TurnRadius"]), $"{how}: the player turns with radius {player.TurnRadius}, set was {_kept.Settings["TurnRadius"]}");
+        var kept = Choices(Game(), app.World!.Hud).SelectMany(k => k.All.Select(c => (Name: $"{k.Window}: {c.Key}", Value: c.Get()))).ToDictionary(c => c.Name, c => c.Value);
+        var lost = _kept.Choices.Where(c => kept.GetValueOrDefault(c.Key) != c.Value).Select(c => $"{c.Key} {kept.GetValueOrDefault(c.Key, "missing")} instead of {c.Value}").ToList();
+        check(lost.Count == 0, $"{how}: all {_kept.Choices.Count} tabs, filters and orders of windows{(lost.Count > 0 ? ": " + string.Join(", ", lost) : "")}");
+        var places = Places();
+        var moved = _kept.Places.Where(p => places.GetValueOrDefault(p.Key) != p.Value).Select(p => $"{p.Key} {places.GetValueOrDefault(p.Key, "missing")} instead of {p.Value}").ToList();
+        check(moved.Count == 0, $"{how}: all {_kept.Places.Count} windows in their places{(moved.Count > 0 ? ": " + string.Join(", ", moved) : "")}");
+        void Compare(string where, SortedDictionary<string, string> now)
+        {
+            var other = _kept.Settings.Where(w => now[w.Key] != w.Value).Select(w => $"{w.Key} {now[w.Key]} instead of {w.Value}").ToList();
+            check(other.Count == 0, $"{how}: all {_kept.Settings.Count} settings {where}{(other.Count > 0 ? ": " + string.Join(", ", other) : "")}");
         }
+    }
+
+    // Picks something else in every window there is.
+    private void Choose(int least)
+    {
+        var all = Choices(Game(), app.World!.Hud);
+        foreach (var window in all)
+        {
+            foreach (var choice in window.All)
+            {
+                string before = choice.Get();
+                foreach (string other in choice.Others().Where(o => o != before))
+                {
+                    choice.Set(other);
+                    if (choice.Get() != before) break;
+                }
+                check(choice.Get() != before, $"{window.Window}: {choice.Key} can be changed, from '{before}' to '{choice.Get()}'");
+                _kept.Choices[$"{window.Window}: {choice.Key}"] = choice.Get();
+            }
+            window.Keep();
+        }
+        check(all.Count >= least, $"{all.Count} windows with choices: {string.Join(", ", all.Select(w => w.Window))}");
     }
 
     /// <summary>Every window's choices, found by looking through all nodes of the game.</summary>
     private static List<KeptChoices> Choices(GameplaySession game, Node hud)
     {
         game.AddAllWaiting();
-        if (game.ItemPanels.All.Count == 0) game.ItemPanels.Open(new(game.Character, Game.Items.ItemDatabase.All.First(i => i.InWorld), null, []));
+        if (game.ItemPanels.All.Count == 0) game.ItemPanels.Open(new(game.Character, CampCheck.Game.Items.ItemDatabase.All.First(i => i.InWorld), null, []));
         var all = new List<KeptChoices>();
         Look(game);
         Look(hud);

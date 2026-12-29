@@ -21,6 +21,7 @@ internal static partial class SelectChecks
 
     internal static async Task<bool> RunAsync(CampCheckApp app, Func<Task> select, Func<string, double, Task> capture)
     {
+        if (RestartChecks.IsPart) return await RestartChecks.Play(app, select);
         var folder = Directory.CreateTempSubdirectory("eq-select-");
         CharacterSave.TestFolder = folder.FullName;
         int failures = 0;
@@ -92,6 +93,11 @@ internal static partial class SelectChecks
             if (OS.GetEnvironment("CAMP_CHECK_SELECT_ONLY") == "portal")
             {
                 await BleedingPortal();
+                return failures == 0;
+            }
+            if (OS.GetEnvironment("CAMP_CHECK_SELECT_ONLY") == "restart")
+            {
+                await RestartChecks.Run(app, Path.Combine(folder.FullName, "restart"), Check);
                 return failures == 0;
             }
             // Quits in the middle of everything that loads for a new character.
@@ -767,7 +773,7 @@ internal static partial class SelectChecks
         }
     }
 
-    private static CharacterSave Make(string name, RaceId race, ClassId profession, GenderId gender, int level, string zone)
+    internal static CharacterSave Make(string name, RaceId race, ClassId profession, GenderId gender, int level, string zone)
     {
         var draft = new CharacterDraft { Name = name, Race = race, Class = profession, Gender = gender, Deity = CharacterCreationRules.GetAvailableDeities(race, profession)[0] };
         draft.SetBonus(StatId.Stamina, CharacterCreationRules.BonusAttributePoints);

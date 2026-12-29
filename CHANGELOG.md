@@ -32,6 +32,7 @@
 - The camera keeps its distance in every zone and after a restart.
 - Windows open as you left them, in every zone and after a restart: tabs, filters and sort orders of the spell book, journal, bestiary, guild, Bazaar, factions, skills, friends, advancement, loot rules, tracking list and icon pickers, the zoom of the map, and Compare in item windows. A search is still empty in the next zone.
 - The unkillable switches of debug mode stay on after logging out.
+- The window for picking an interface (`/ui`) stays where it was put after a restart.
 - A settings file that was damaged, for example by a power cut, is replaced by the one before it. See [settings](docs/reference/settings.md).
 
 ## Unreleased — Merchants cannot be attacked

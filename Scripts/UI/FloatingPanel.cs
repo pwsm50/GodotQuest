@@ -29,6 +29,9 @@ internal sealed class FloatingPanel
     internal bool Held=>_gesture.Held;
     internal WindowGesture Gesture=>_gesture;
     internal ScreenPlaces PlacesForTest=>_places;
+    internal string KeyForTest=>_key;
+    /// <summary>All that are in the scene now.</summary>
+    internal static IReadOnlyList<(Control Panel,FloatingPanel Handle)> AllForTest=>Panels.Where(p=>GodotObject.IsInstanceValid(p.Key) && p.Key.IsInsideTree()).Select(p=>(p.Key,p.Value)).ToList();
     /// <summary>The player has moved it at some time.</summary>
     internal bool Placed {get;private set;}
     /// <param name="original">Where it starts, if that is not a part of the screen as in anchor.</param>
@@ -95,12 +98,12 @@ internal sealed class FloatingPanel
         return [new() { X=old.X,Y=old.Y,Scale=(float)config.GetValue(_key,"scale",_defaultScale).AsDouble(),Width=_stretch==null ? 0 : wide.X,Height=_stretch==null ? 0 : wide.Y }];
     }
 
-    /// <summary>All windows go where the file has them now, except the one in which the player picks an interface.</summary>
+    /// <summary>All windows go where the file has them now, except the one in which the player picks an interface while it is open.</summary>
     internal static void ReadAll()
     {
         var config=new ConfigFile();
         config.Load(FileName);
-        var all=Panels.Where(p=>GodotObject.IsInstanceValid(p.Key) && p.Key.IsInsideTree() && p.Value._key!=LookWindow.RootName).Select(p=>p.Value).ToList();
+        var all=Panels.Where(p=>GodotObject.IsInstanceValid(p.Key) && p.Key.IsInsideTree() && (p.Value._key!=LookWindow.RootName || !p.Key.IsVisibleInTree())).Select(p=>p.Value).ToList();
         foreach(var one in all) one._places.Replace(one.Read(config));
         // Those that touch each other move as one, so all places have to be known first.
         foreach(var one in all) one.Layout();

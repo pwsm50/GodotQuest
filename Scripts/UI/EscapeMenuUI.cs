@@ -1000,6 +1000,7 @@ public partial class EscapeMenuUI : CanvasLayer
         ResumeRequested?.Invoke();
     }
 
+    internal void ExitForTest() => OnExit();
     private void OnExit()
     {
         ExitRequested?.Invoke();
