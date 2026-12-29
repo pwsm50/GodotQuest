@@ -11,6 +11,12 @@
 - Nagafen and Vox do each of their moves at fixed times in the Arena, Vox always two seconds after Nagafen, whether or not somebody stands there. Each move has a chat line that never changes and that everybody in the fight gets. Two lines are new: one when the dragons are too close, one when their wounds are uneven. See [timed attacks](docs/reference/raid-timers.md).
 - Their damage there is 60% lower and their health 22,000 instead of 25,000, so that a raid in ordinary gear can win once it knows the fight. The blasts for uneven wounds and for dragons too close are as deadly as before. In their lairs nothing has changed.
 
+## Unreleased — Flags for the whole raid
+
+- In a private copy everybody who is there gets the flag for a dead boss, also without a group. In the open world raid members without a group get it too, and so do groups that form only inside the plane.
+- In a private copy whoever gives the flag, or leads on to the next boss, no longer leaves after a while. They are gone only when the empty copy has gone to sleep. See [planar flags](docs/reference/planar-flags.md).
+- Rizlona's second form counts as a boss of the Tower of Solusek Ro, with a lockout like the others.
+
 ## Unreleased — Open water without a grid, and whitecaps
 
 - Large waters no longer look like a grid of straight lines. Crests are curved, and they swell and die away.

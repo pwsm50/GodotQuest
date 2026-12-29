@@ -137,6 +137,14 @@ internal sealed partial class QuestEngine
         return any;
     }
 
+    /// <summary>For the checks: every timer of this name is up. Returns how many there were.</summary>
+    internal int Hurry(string timer)
+    {
+        var due = _clocks.Where(c => c.Name == timer).ToList();
+        foreach (var clock in due) clock.Due = World.Now;
+        return due.Count;
+    }
+
     /// <summary>For the checks: lets a creature do a line of script.</summary>
     internal void Run(SpawnedNpc npc, string lua)
     {

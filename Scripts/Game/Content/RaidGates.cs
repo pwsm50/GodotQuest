@@ -146,7 +146,7 @@ internal static class RaidGates
         WholeZone("torment", "potorment", "Plane of Torment", new("potranquility", -1647, 686, -911, 504)) with { Bosses = [207015, 207001] },
         WholeZone("agnarr", "bothunder", "Bastion of Thunder", new("potranquility", 1740, -720, -931, 348)) with { Bosses = [209054, 209053, 209026] },
         // No way leads out of the tower but the one into the Plane of Fire.
-        WholeZone("solusek", "solrotower", "Tower of Solusek Ro", new("potranquility", -4, -191, -628, 149)) with { Bosses = [212023, 212014, 212026, 212055, 212408, 212025], Later = [new(212046, 212408, 606, 1584, -152, 64)] },
+        WholeZone("solusek", "solrotower", "Tower of Solusek Ro", new("potranquility", -4, -191, -628, 149)) with { Bosses = [212023, 212014, 212026, 212407, 212055, 212408, 212025], Later = [new(212046, 212408, 606, 1584, -152, 64), new(212026, 212407, -1103, 2384, -905, 128)] },
         WholeZone("tactics", "potactics", "Drunder, the Fortress of Zek", new("potranquility", -4, -191, -628, 149)) with { Bosses = [214026, 214317, 214312], Later = [new(214316, 214317, -625, 1980, 204.5f, 64), new(0, 214312, 500, 20, 194, 130)] },
         WholeZone("terris", "nightmareb", "Lair of Terris Thule", new("ponightmare", -1904, 198, 126, 379)),
         WholeZone("marr", "hohonorb", "Temple of Marr", new("hohonora", 104, 2, 4, 128)),

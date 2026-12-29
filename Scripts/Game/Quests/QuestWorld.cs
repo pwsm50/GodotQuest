@@ -133,6 +133,11 @@ internal abstract class QuestWorld
     public virtual int PlayerHp => 100;
     public virtual int PlayerMaxHp => 100;
     public virtual int Companions => 0;
+    /// <summary>
+    /// Whether the scripts see the player in a group. They give flags to the killer's group or raid. In a private copy everybody who is there
+    /// belongs to it, and in the open world a raid counts, also for those who are in none of its groups.
+    /// </summary>
+    public virtual bool InParty => IsCopy || Companions > 0;
     public virtual EqPlace PlayerPlace => default;
     public virtual int SkillOf(int eqSkill) => 0;
     /// <summary>The language that the player is talking in, by EverQuest's numbers.</summary>

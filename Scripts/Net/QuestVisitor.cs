@@ -15,6 +15,7 @@ internal sealed class QuestVisitor
     public int Hp { get; set; } = 1;
     public int MaxHp { get; set; } = 1;
     public int Companions { get; set; }
+    public bool InRaid { get; set; }
     public bool Debug { get; set; }
     /// <summary>Tradeskills by EverQuest's numbers.</summary>
     public Dictionary<int, int> Skills { get; set; } = [];
