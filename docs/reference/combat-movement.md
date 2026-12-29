@@ -47,7 +47,7 @@ Code: `GameplaySession.Pursuit.cs` (chasing, guards, going home), `CombatEngine.
 ## Temper
 
 - `NpcDef.AttacksOnSight` decides who starts fights. In Greater Faydark only orcs do, following the [Project 1999 wiki](https://wiki.project1999.com/Greater_Faydark). Elsewhere it is a guess from the name: the undead, orcs, goblins, gnolls, kobolds, bandits, lizardmen and minotaurs.
-- A mob more than 5 levels below the player leaves them alone, unless undead. Sight range is 9 m in Greater Faydark and needs line of sight.
+- A mob below level 18 that is [gray](experience-and-death.md#con-colors) to the player leaves them alone, unless they sit. From level 18 on, mobs attack players of any level. The undead and raid bosses always do. Rule: `NpcDef.LeavesAlone`, from `CheckWillAggro` of the EQMacEmu server. Sight range is 9 m in Greater Faydark and needs line of sight.
 - A mob the player has hurt calls mobs of the same `NpcDef.SocialGroup` within 12 m. Those only call others once they are hurt too. Animals have no group.
 - A mob flees at 20% health if no friend is fighting within 15 m, and returns above 30%. The undead, raid bosses, golems and elementals never flee. A mob that is stuck, or rooted, turns and fights.
 

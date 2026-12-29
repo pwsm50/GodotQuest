@@ -4,7 +4,7 @@ using CampCheck.Game.Characters;
 
 namespace CampCheck.Game.Combat;
 
-public enum ConColor { Green, LightBlue, Blue, White, Yellow, Red }
+public enum ConColor { Gray, Green, LightBlue, Blue, White, Yellow, Red }
 
 /// <summary>What a kill teaches, by the rules of Project 1999, except that the first 20 levels go faster (<see cref="Pace"/>). Sources and guesses: docs/reference/experience-and-death.md.</summary>
 public static class Experience
@@ -28,22 +28,6 @@ public static class Experience
     /// <summary>No single kill gives more of a level than this, times <see cref="Pace"/>.</summary>
     private const decimal MostOfALevel = .11m;
     private const int BonusPerFriend = 2, LargestGroup = 6;
-
-    /// <summary>The lowest level that is still blue, by the player's level. From 51 on: GetLevelCon of the EQMacEmu server.</summary>
-    private static readonly int[] LowestBlue =
-    {
-        1, 1, 1, 1, 2, 3, 4, 5, 6, 7, 8, 9, 9, 10, 11, 12, 13, 13, 14, 15, 16, 16, 17, 18, 19,
-        19, 20, 21, 22, 22, 23, 24, 25, 25, 26, 27, 28, 28, 29, 30, 31, 31, 32, 33, 34, 34, 35, 36, 37, 37,
-        38, 39, 39, 40, 41, 42, 42, 43, 44, 45, 48, 51, 53, 54, 55,
-    };
-
-    /// <summary>The lowest light blue level, at the player levels that have any.</summary>
-    private static readonly Dictionary<int, int> LowestLightBlue = new()
-    {
-        [5] = 1, [6] = 1, [7] = 1, [8] = 1, [9] = 4, [10] = 5, [11] = 6, [22] = 15, [23] = 16, [27] = 19, [28] = 20, [29] = 20, [30] = 21,
-        [31] = 22, [32] = 23, [36] = 26, [37] = 26, [38] = 27, [39] = 28, [40] = 29, [41] = 29, [42] = 30, [43] = 31, [44] = 32, [45] = 32,
-        [51] = 34, [52] = 35, [53] = 35, [54] = 36, [55] = 36, [56] = 37, [57] = 37, [58] = 38, [59] = 39, [60] = 40, [61] = 43, [62] = 46, [63] = 48, [64] = 49, [65] = 50,
-    };
 
     /// <summary>Zones that teach more or less than the usual. Those without a known number are in <see cref="Unlisted"/>.</summary>
     private static readonly Dictionary<string, int> Zones = new()
@@ -74,21 +58,26 @@ public static class Experience
     public static int ZoneModifier(string zone)
         => Zones.TryGetValue(zone, out int known) ? known : Unlisted.Contains(zone) ? UnlistedZone : UsualZone;
 
+    /// <summary>
+    /// How hard a creature is for a player, in the seven colors EverQuest has used since 19 September 2006, by the formula of the EQEmu server.
+    /// Before that there was no gray: green meant what gray does now, light blue what green does, and one blue covered both blues.
+    /// </summary>
     public static ConColor Con(int player, int mob)
     {
-        if (mob >= player + 3) return ConColor.Red;
-        if (mob > player) return ConColor.Yellow;
-        if (mob == player) return ConColor.White;
-        int at = Math.Clamp(player, 1, LowestBlue.Length);
-        if (mob >= LowestBlue[at - 1]) return ConColor.Blue;
-        return LowestLightBlue.TryGetValue(at, out int light) && mob >= light ? ConColor.LightBlue : ConColor.Green;
+        int above = mob - player;
+        if (above > 3) return ConColor.Red;
+        if (above > 0) return ConColor.Yellow;
+        if (above == 0) return ConColor.White;
+        if (above >= -5) return ConColor.Blue;
+        if (player <= 15 || mob <= player - (player + 5) / 3) return ConColor.Gray;
+        return mob <= player - (player + 7) / 4 ? ConColor.Green : ConColor.LightBlue;
     }
 
     /// <summary>What one member of a group learns from a kill.</summary>
     /// <param name="sharing">How many share the kill, the learner included.</param>
     public static int ForKill(CharacterState learner, int mobLevel, int zoneModifier, int sharing)
     {
-        decimal share = Con(learner.Level, mobLevel) switch { ConColor.Green => 0m, ConColor.LightBlue => .5m, _ => 1m };
+        decimal share = Con(learner.Level, mobLevel) switch { ConColor.Gray => 0m, ConColor.Green => .5m, _ => 1m };
         if (share == 0m) return 0;
         int level = Math.Max(1, mobLevel), among = Math.Max(1, sharing);
         decimal pace = Pace(learner.Level), xp = (decimal)level * level * zoneModifier * share * pace;

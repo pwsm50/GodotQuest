@@ -1102,6 +1102,7 @@ internal static class OnlineChecks
             Check(shown.LevelText == $"Level {usual + 3}", $"a changed level of {fixedOne.Name} from the server is shown: {shown.LevelText}");
             var tint = ContentWorldRenderer.ColorOf(Experience.Con(game.Character.Level, usual + 3));
             Check(shown.NameColor == tint && game.Actors.NameColorForTest(fixedOne.Id) == tint, "both of its names have the color of that level");
+            Check(mine.Where(n => n.IsAlive && !n.IsPlayer).All(n => game.Actors.NameColorForTest(n.Id) is not { } ink || ink == ContentWorldRenderer.ColorOf(Experience.Con(game.Character.Level, n.Def.Level))), "and so have all creatures that are not targeted");
             Rank(usual);
             game.SelectTarget(prey);
             await Wait(.5);
@@ -1640,7 +1641,7 @@ internal static class OnlineChecks
             friend.Tell(Msg.Hit, w => { w.Write(guard.Number); w.Write(1_000_000); w.Write(false); w.Write(false); w.Write(false); });
             await Until(() => !guard.IsAlive, "the guard's end", 5);
             await Wait(.3);
-            Check(game.Character.Experience > learned || Experience.Con(game.Character.Level, guard.Def.Level) == ConColor.Green, $"{guard.Name} gives experience like any other creature ({game.Character.Experience - learned})");
+            Check(game.Character.Experience > learned || Experience.Con(game.Character.Level, guard.Def.Level) == ConColor.Gray, $"{guard.Name} gives experience like any other creature ({game.Character.Experience - learned})");
             // Another guard may stand close enough to avenge this one while the spells are tried.
             game.Character.DebugUnkillable = true;
             game.SelectTarget(null);
@@ -2184,7 +2185,7 @@ internal static class OnlineChecks
             await Wait(.25);
         }
         Check(ended && hitters.Count >= 2 && acted.Count >= 2, $"the player and {hitters.Count} test players kill {prey.Name} of level {prey.Def.Level}, and the friend sees {acted.Count} of them act");
-        await Until(() => game.Character.Experience > learned || Experience.Con(game.Character.Level, prey.Def.Level) == ConColor.Green, "the player's share of the experience", 5);
+        await Until(() => game.Character.Experience > learned || Experience.Con(game.Character.Level, prey.Def.Level) == ConColor.Gray, "the player's share of the experience", 5);
         Check(!prey.LootIsOthers, "the loot is their keeper's");
         game.Combat.StopAutoAttack();
         game.SelectTarget(null);

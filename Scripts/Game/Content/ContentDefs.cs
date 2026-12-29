@@ -90,6 +90,8 @@ public sealed class NpcDef
     /// <summary>Attacks other creatures whose faction its group hates. Those who offer a service never leave their spot for it.</summary>
     internal bool Quarrels => !IsMerchant && !IsGuildMaster && !IsBanker && !IsRaidBoss && (Creature != null ? FactionTable.Quarrels(NpcTypeId) : FactionTable.FaydarkQuarrels(NpcTypeId));
     internal bool IsBold => Creature != null && FactionTable.IsBold(NpcTypeId);
+    /// <summary>EverQuest's rule: a creature below level 18 does not attack somebody it is gray to. The undead, raid bosses and bold townspeople attack anybody, and so does every creature once a player sits.</summary>
+    internal bool LeavesAlone(int level) => Level < 18 && !IsUndead && !IsRaidBoss && !IsBold && Combat.Experience.Con(level, Level) == Combat.ConColor.Gray;
     internal float HearingMeters => Creature != null ? FactionTable.HearingMeters(NpcTypeId) : 0f;
     internal NpcDef Copy() => (NpcDef)MemberwiseClone();
     /// <summary>Guild masters and quest givers keep their name and role whatever the point rolls.</summary>
