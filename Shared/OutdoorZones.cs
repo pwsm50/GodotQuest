@@ -24,13 +24,16 @@ public static class OutdoorZones
     /// <summary>Outdoor zones where creatures have fixed places, so they are not open country.</summary>
     private static readonly HashSet<string> Others = new(StringComparer.OrdinalIgnoreCase)
     {
-        "gfaydark", "rivervale", "qrg", "arena", "unrest", "mistmoore",
+        "gfaydark", "qrg", "arena", "unrest", "mistmoore",
     };
+
+    /// <summary>Cities under the open sky. Their ground is walls and streets, with almost nothing to round.</summary>
+    private static readonly HashSet<string> Cities = new(StringComparer.OrdinalIgnoreCase) { "qeynos2", "freporte", "freportw" };
 
     /// <summary>Wide land where creatures roam.</summary>
     public static bool IsOpenCountry(string zone) => Country.Contains(zone);
 
-    public static bool HasRoundedGround(string zone) => Country.Contains(zone) || Others.Contains(zone);
+    public static bool HasRoundedGround(string zone) => Country.Contains(zone) && !Cities.Contains(zone) || Others.Contains(zone);
 
     /// <summary>What zone.json has to say for the ground of a zone to be up to date.</summary>
     public static int GroundVersionOf(string zone) => HasRoundedGround(zone) ? GroundVersion : 0;
