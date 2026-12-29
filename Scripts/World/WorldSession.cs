@@ -311,6 +311,7 @@ public sealed partial class WorldSession
 
         session.Sky = EnvironmentBuilder.Build(session.WorldRoot, zoneCode, opts.Shadows, benchmarkMode);
         session.Regions = ZoneRegions.TryLoad(assetsRoot, zoneCode, meta.UnitScale);
+        WaterSurface.Stir(zoneMaterials, session.Water, meta.Bounds, zoneCode);
         if (session.Water != null) session.WorldRoot.AddChild(new UnderwaterView(session.Water, session.Sky, zoneCode));
 
         session.Zone = new ZoneRenderer { Name = "Zone" };

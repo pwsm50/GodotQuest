@@ -154,6 +154,7 @@ public partial class Ferries : Node3D
         look.AddChild(model);
         var hull = new Aabb(turned * faces[0], Vector3.Zero);
         for (int i = 0; i < faces.Count; i++) hull = hull.Expand(faces[i] = turned * faces[i]);
+        if (small != null && BoatLid.Over(faces, LidUnits * _scale) is { } lid) look.AddChild(lid);
         var concave = new ConcavePolygonShape3D { BackfaceCollision = true };
         concave.SetFaces(faces.ToArray());
         var solid = new CollisionShape3D { Name = "Hull", Shape = concave };

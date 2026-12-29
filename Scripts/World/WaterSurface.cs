@@ -22,6 +22,56 @@ internal static partial class WaterSurface
     [GeneratedRegex(@"^(d|tm|ta|tau|t\d+)_")]
     private static partial Regex Prefix();
 
+    // Where the main water of a zone is the open sea, and where it is a lake big enough for small waves. All other water lies
+    // still, and still water has no foam: swamps, ponds, rivers, canals and fountains.
+    private static readonly HashSet<string> Seas = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "oot", "erudsxing", "erudnext", "qeynos", "freporte", "butcher", "nro", "oasis", "kerraridge", "tox",
+        "timorous", "firiona", "overthere", "fieldofbone", "iceclad", "cobaltscar", "stonebrunt", "powater",
+    };
+    private static readonly HashSet<string> Lakes = new(StringComparer.OrdinalIgnoreCase) { "lakerathe", "lakeofillomen", "cauldron", "twilight" };
+    private const float LakeSwell = .35f;
+
+    internal static float Swell(string zone) => Seas.Contains(zone) ? 1f : Lakes.Contains(zone) ? LakeSwell : 0f;
+
+    /// <summary>
+    /// Lets the sea or the lake of a zone foam at its beaches. It is the level at which most of the zone's water lies, so that ponds
+    /// and fountains elsewhere in the zone stay still.
+    /// </summary>
+    internal static void Stir(IEnumerable<Material> materials, ZoneRegions? water, BoundsDto bounds, string zone)
+    {
+        float swell = Swell(zone);
+        if (swell <= 0f || water == null || MainLevel(water, bounds) is not { } level) return;
+        foreach (var material in materials.OfType<ShaderMaterial>().Where(m => m.Shader?.ResourcePath == ShaderPath))
+        {
+            material.SetShaderParameter("swell", swell);
+            material.SetShaderParameter("sea_level", level);
+        }
+    }
+
+    internal static float? MainLevel(ZoneRegions water, BoundsDto bounds)
+    {
+        const int Across = 24;
+        const float Step = 2f, Most = 150f;
+        float top = MathF.Min(bounds.MaxY, Most), bottom = MathF.Max(bounds.MinY, -Most);
+        var levels = new List<float>();
+        for (int i = 0; i < Across * Across; i++)
+        {
+            var at = new Vector3(Mathf.Lerp(bounds.MinX, bounds.MaxX, (i % Across + .5f) / Across), top, Mathf.Lerp(bounds.MinZ, bounds.MaxZ, (i / Across + .5f) / Across));
+            while (at.Y > bottom && !water.Contains(at)) at.Y -= Step;
+            if (at.Y <= bottom || water.IsLava(at) || water.IsSlime(at)) continue;
+            float wet = at.Y, dry = at.Y + Step;
+            for (int k = 0; k < 8; k++)
+            {
+                float middle = (wet + dry) / 2f;
+                if (water.Contains(at with { Y = middle })) wet = middle; else dry = middle;
+            }
+            levels.Add(wet);
+        }
+        return levels.Count == 0 ? null : levels.GroupBy(l => MathF.Round(l * 4f)).MaxBy(g => g.Count())!.Average();
+    }
+
+    private const string ShaderPath = "res://Shaders/water.gdshader";
     private static Texture2D? _rippleA, _rippleB, _foam;
 
     /// <summary>The engine paints the first version of a noise texture on the main thread, which takes a while.</summary>
@@ -49,7 +99,7 @@ internal static partial class WaterSurface
         if (kind == Kind.None) return null;
         _rippleA ??= Noise(11, .012f, true);
         _rippleB ??= Noise(23, .02f, true);
-        var material = new ShaderMaterial { ResourceName = meta.Name, Shader = GD.Load<Shader>("res://Shaders/water.gdshader") };
+        var material = new ShaderMaterial { ResourceName = meta.Name, Shader = GD.Load<Shader>(ShaderPath) };
         material.SetShaderParameter("ripple_a", _rippleA);
         material.SetShaderParameter("ripple_b", _rippleB);
         material.SetShaderParameter("foam_tex", Foam);

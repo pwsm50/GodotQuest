@@ -3,7 +3,7 @@
 Code: `WaterSurface.cs` and `Shaders/water.gdshader` (surface), `UnderwaterView.cs` and `Shaders/underwater.gdshader` (view under water), `ZoneRegions.cs` (volumes), `PlayerController.cs` (swimming).
 
 - Zone materials are matched by texture name when the zone loads, so no new bake is needed. Lava has its own surface, see below. Slime, blood and stone keep their textures. New zones may need a name added in `WaterSurface.Classify`. The names of Velious to Planes of Power are in, except the sludge, which has its own surface too, and the beds that share their pool's texture. The maps use the same names to draw water.
-- The shader works in world space: moving ripples, refraction, colour that deepens with distance through the water, sky reflection and foam where water meets something. The colour comes from the average of the painted texture, so each zone keeps its hue.
+- The shader works in world space: moving ripples, refraction, colour that deepens with distance through the water, and sky reflection. The colour comes from the average of the painted texture, so each zone keeps its hue.
 - Under water the fog thickens and a full-screen shader moves the picture by about 0.2% to 0.3% of its size. Interface panels are not affected.
 - Swimming starts with water at 70% of body height. The controls match debug flying without the double tap: level movement, Space up, Shift down. Speed is 70% of normal, more with the Swimming skill, and air runs out (see [survival](survival.md#breath)). Shift does not slow the swimmer. Space stops with only the head above the surface, and stands up where the bottom is within reach.
 - The body tips toward the real movement (`SwimTilt.cs`), around its middle and for looks only: collision, camera and name stay level. It runs between 83 degrees down and up. Backward and sideways tip like forward, so nothing flips. Sinking after a fall does not tip it.
@@ -14,6 +14,14 @@ Code: `WaterSurface.cs` and `Shaders/water.gdshader` (surface), `UnderwaterView.
 - `WaterSplashes.cs` makes the splashes for the player and for mobs within 70 m. Entering water faster than 2.5 m/s makes a big one sized by speed and body. Moving through water shallower than 72% of body height makes a small one for each stride. Sounds are `waterin` and `wattrd_1/2`. Every wading step is heard, quietly and with random pitch, volume, spacing and spray so no two sound or look alike, but swimming at the surface sounds only every 2.4 s.
 - A fall never carries the player more than about 3 m under, whatever the height (`PlungeSpeed`).
 - Water sounds play on the `Environment` audio bus, which has its own slider in the audio settings. `GameSettings.Apply` creates the bus.
+
+## Foam at the shore
+
+- Most water lies still and has no foam at all: swamps, ponds, rivers, canals and fountains. `WaterSurface.Swell` says how much the water of a zone moves: 1 in the `Seas`, 0.35 in the `Lakes`, else 0. A new zone with a coast or a big lake needs its name added there.
+- Only the main level of such a zone moves (`WaterSurface.MainLevel`, the height at which most of its water lies), so a pond or a fountain behind the beach stays still.
+- The foam comes in small torn patches that run up the beach, linger and dissolve. Noise decides where and when, so most of a shore has none at any moment. There is none at walls, trunks, posts and hulls, only where the ground is fairly level.
+- `to_shore` in `water.gdshader` works out the distance to the waterline from the slope of the bed behind the surface. The older foam went by the depth along the line of sight, which made it a wide white band on flat ground and a thin line at everything else.
+- Each player's own game draws it. Nothing is sent, and two players may see different patches.
 
 ## Zones and gaps
 
