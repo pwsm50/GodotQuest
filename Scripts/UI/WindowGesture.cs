@@ -10,6 +10,10 @@ internal partial class WindowGesture : Node
     private Vector2 _press, _origin, _fixedCorner, _direction;
     private Vector2 _startSize;
     public Action<Vector2,Vector2,Vector2,Vector2>? Reflow;
+    /// <summary>Reflow is only for the left and right side. A corner scales the whole panel.</summary>
+    public bool SidesOnly;
+    /// <summary>How near a side the pointer has to be to pull it.</summary>
+    public float Reach=6;
     private float _startScale;
     private bool _held;
     public float MinScale, MaxScale;
@@ -51,7 +55,7 @@ internal partial class WindowGesture : Node
         var edge=rect.Size/2-offset.Abs();
         if (edge.X<=13 && edge.Y<=13) return offset.Sign();
         if (Reflow==null) return Vector2.Zero;
-        return new Vector2(edge.X<=6 ? Math.Sign(offset.X) : 0,edge.Y<=6 ? Math.Sign(offset.Y) : 0);
+        return new Vector2(edge.X<=Reach ? Math.Sign(offset.X) : 0,edge.Y<=Reach && !SidesOnly ? Math.Sign(offset.Y) : 0);
     }
 
     private void ResetCursor()
@@ -211,7 +215,7 @@ internal partial class WindowGesture : Node
         var scale = _startScale;
         if (_direction != Vector2.Zero)
         {
-            if (Reflow != null)
+            if (Reflow != null && !(SidesOnly && _direction.Y != 0))
             {
                 Reflow(_fixedCorner, _direction, _startSize, delta * _direction);
                 WindowSnap.Resizing(_panel);

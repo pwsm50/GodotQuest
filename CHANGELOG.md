@@ -1,5 +1,11 @@
 # EverQuest changelog
 
+## Unreleased — Target windows can be resized
+
+- Pull the left or right side of the player, target or target's target frame to make only the bars longer or shorter. A corner still scales the whole frame.
+- The Extended Targets window resizes in width and height by itself. Text and rows keep their size, and more height shows more targets.
+- A frame that is snapped above or below another window takes its width without larger text.
+
 ## Unreleased — Snapped frames no longer cover the target's effects
 
 - A window snapped above or below the target frame leaves room for the effect icons. Groups you already made correct themselves.

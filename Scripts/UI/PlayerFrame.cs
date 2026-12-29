@@ -10,6 +10,7 @@ internal partial class PlayerFrame : PanelContainer, ILook
     private static string FileName => UiLooks.FrameFile;
     private const int BarHeight = 18, BarStep = 21, FirstBar = 40, PortraitSize = 92, LevelSize = 20, TextSize = 16;
     private static readonly string[] Titles = ["HP", "Mana", "Stamina"];
+    internal static readonly FreeSize Free=new(270,1600);
     private float _rowWidth = 420;
     private readonly Control _body, _dismiss;
     private readonly Panel _menu;

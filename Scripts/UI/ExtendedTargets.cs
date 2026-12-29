@@ -6,7 +6,7 @@ namespace CampCheck.UI;
 
 internal partial class ExtendedTargets : Panel, ILook
 {
-    private readonly Label _count;
+    private readonly Label _title, _count;
     private readonly ScrollContainer _scroll;
     private readonly VBoxContainer _list;
     private readonly Dictionary<CombatMob,(Button Row, Gauge Hp, Label Value)> _rows = new();
@@ -21,7 +21,7 @@ internal partial class ExtendedTargets : Panel, ILook
     public ExtendedTargets()
     {
         Paint();
-        Txt(this,"Extended Targets",14,3,240,28,16,Gold,true);
+        _title=Txt(this,"Extended Targets",14,3,240,28,16,Gold,true);
         _count=Txt(this,"0",260,3,46,28,15,Muted,align:Right);
         _scroll=Scroll(this,10,34,300,1,out _list,4);
         var layer = new CanvasLayer { Layer=28 };
@@ -33,9 +33,36 @@ internal partial class ExtendedTargets : Panel, ILook
         _menu=Box(_dismiss,0,0,300,162,"101219","77603a");
         _menu.MouseFilter=MouseFilterEnum.Stop;
         GuiInput += Context;
+        Resized += Arrange;
         VisibilityChanged += ()=>{ if (!IsVisibleInTree()) _dismiss.Hide(); };
         _scroll.Hide();
         Hide();
+    }
+
+    private const int RowHigh=52,Gap=4,Around=44;
+    private float _high;
+    private int _shown=-1;
+    /// <summary>At least one row, and names of some length.</summary>
+    internal FreeSize Free=>new(200,1600,(Around+RowHigh,Around+20*(RowHigh+Gap),high=>{ _high=high; Arrange(); }));
+
+    /// <summary>As high as the player made it, or as its rows, up to five of them.</summary>
+    private void Arrange()
+    {
+        float high=_high>0 ? _high : _rows.Count==0 ? 36 : Around+Math.Min(5,_rows.Count)*(RowHigh+Gap)-Gap;
+        if (!Mathf.IsEqualApprox(Size.Y,high)) { Size=new(Size.X,high); if (!Mathf.IsEqualApprox(Size.Y,high)) return; }
+        float wide=Size.X-20;
+        _title.Size=new(Math.Max(0,Size.X-68),_title.Size.Y);
+        _count.Position=new(Size.X-60,_count.Position.Y);
+        _scroll.Size=new(wide+BarWide,Math.Max(1,high-Around));
+        foreach (var widgets in _rows.Values) FitRow(widgets.Row,widgets.Hp,widgets.Value,wide);
+    }
+
+    private static void FitRow(Button row,Gauge hp,Label value,float wide)
+    {
+        var name=row.GetChild<Label>(0);
+        name.Size=new(wide-87,name.Size.Y);
+        value.Position=new(wide-76,value.Position.Y);
+        hp.Size=new(wide-37,hp.Size.Y);
     }
 
     public void ReadLook()
@@ -107,13 +134,14 @@ internal partial class ExtendedTargets : Panel, ILook
             if (!Engaged(mob)) continue;
             if (!_rows.TryGetValue(mob,out var widgets))
             {
-                var row=Row(_list,52,()=>Selected?.Invoke(mob.DefId),mob==selected);
+                var row=Row(_list,RowHigh,()=>Selected?.Invoke(mob.DefId),mob==selected);
                 row.GuiInput+=Context;
                 Txt(row,mob.Name,10,1,213,30,18,White,true);
                 var value=Txt(row,"",224,1,49,30,16,Gold,align:Right);
                 var hp=At(row,new Gauge(GaugeKind.Health),10,33,263,10);
                 widgets=(row,hp,value);
                 _rows.Add(mob,widgets);
+                FitRow(row,hp,value,Size.X-20);
                 PaintRow(row,mob==selected);
             }
             else if (_selected!=selected) PaintRow(widgets.Row,mob==selected);
@@ -125,7 +153,6 @@ internal partial class ExtendedTargets : Panel, ILook
         _count.Text=_rows.Count.ToString();
         Visible = _rows.Count > 0;
         _scroll.Visible=Visible;
-        _scroll.Size=new(300+BarWide,Math.Max(1,Math.Min(5,_rows.Count)*56-4));
-        Size=new(320,_rows.Count==0 ? 36 : 44+_scroll.Size.Y);
+        if (_shown!=_rows.Count) { _shown=_rows.Count; Arrange(); }
     }
 }

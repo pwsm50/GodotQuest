@@ -1,5 +1,6 @@
 using CampCheck.Game;
 using CampCheck.Game.Characters;
+using CampCheck.Game.Combat;
 using CampCheck.Game.Items;
 using CampCheck.UI;
 using CampCheck.World;
@@ -202,7 +203,7 @@ internal static class SnapChecks
         game.UiEdit.ExitEditMode(); await Frames();
 
         // The effects of a target hang outside of its frame, and what is snapped there leaves them room.
-        await Put(target,new(1300,700));
+        await Put(target,new(1400,700));
         var frame=(PlayerFrame)target;
         var effects=(List<ActiveEffect>)game.Character.ActiveEffects;
         // The frame shows them a little later, and then the group moves for a moment.
@@ -237,6 +238,59 @@ internal static class SnapChecks
             check(!WindowSnap.Grouped(player),$"and it comes off again {where}");
         }
         await Show(0); frame.PlaceEffectsForTest(false);
+
+        // The sides of a frame change its width and nothing else, a corner its scale.
+        var text=target.Scale;
+        var size=Area(target);
+        await Haul(new(size.End.X-4,size.GetCenter().Y),new(150,0));
+        check(Near(Area(target).Size.X,size.Size.X+150) || Math.Abs(Area(target).Size.X-size.Size.X-150)<5,$"the right side makes the target frame wider  {size} to {Area(target)}");
+        check(Math.Abs(target.Scale.Y-text.Y)<.001f && Math.Abs(target.Scale.X-text.X)<.02f && Near(Area(target).Size.Y,size.Size.Y) && Area(target).Position==size.Position,$"and leaves its text and height  {text} to {target.Scale}");
+        size=Area(target);
+        await Haul(new(size.Position.X+4,size.GetCenter().Y),new(40,0));
+        check(Math.Abs(Area(target).End.X-size.End.X)<5 && Math.Abs(Area(target).Size.X-size.Size.X+40)<5,$"the left side leaves the right one where it is  {size} to {Area(target)}");
+        size=Area(target);
+        await Haul(size.End-new Vector2(4,4),new(60,20));
+        check(Area(target).Size.Y>size.Size.Y+5 && target.Scale.Y>text.Y+.05f,$"a corner scales it  {size} to {Area(target)}");
+        size=Area(target);
+        FloatingPanel.ReadAll(); await Frames();
+        check(Area(target).IsEqualApprox(size),$"the size comes back from the file  {Area(target)}");
+        // Snapped below, another frame gets as wide without larger text.
+        text=player.Scale;
+        await Put(player,new(Area(target).Position.X+6,Area(target).End.Y+9),true);
+        check(WindowSnap.Together(player,target) && Near(Area(player).Size.X,Area(target).Size.X) && Math.Abs(player.Scale.Y-text.Y)<.02f,$"a snapped frame gets as wide without larger text  {text} to {player.Scale}, {Area(player)} under {Area(target)}");
+        size=Area(target);
+        await Haul(new(size.End.X-4,size.GetCenter().Y),new(-90,0));
+        check(Area(target).Size.X<size.Size.X-80 && Near(Area(player).Size.X,Area(target).Size.X) && Math.Abs(player.Scale.Y-text.Y)<.02f,$"and follows its width  {Area(player)} under {Area(target)}");
+        await picture("snap-frames");
+        await Put(player,new(100,1100),true);
+        await Put(target,new(1400,700));
+
+        // The list of targets: width and height by themselves.
+        var list=new ExtendedTargets();
+        target.GetParent().AddChild(list);
+        list.Size=new(320,44);
+        FloatingPanel.AttachHud(list,"extended_check",.88f,free:list.Free);
+        var mobs=Enumerable.Range(1,7).Select(i=>new CombatMob { Name="An orc pawn "+i,DefId="orc"+i,Aggroed=true }).ToList();
+        list.Sync(mobs.Take(2).ToList(),mobs[0]);
+        Place(list,new(1800,300)); await Frames();
+        size=Area(list);
+        float RowText()=>list.FindChildren("*","Button",true,false).OfType<Button>().First().GetGlobalRect().Size.Y;
+        float text2=RowText();
+        await Haul(new(size.End.X-3,size.GetCenter().Y),new(200,0));
+        check(Math.Abs(Area(list).Size.X-size.Size.X-200)<6 && Math.Abs(Area(list).Size.Y-size.Size.Y)<1 && Math.Abs(RowText()-text2)<1.5f,$"the side of the target list only makes it wider  {size} to {Area(list)}, rows {text2} to {RowText()}");
+        size=Area(list);
+        await Haul(new(size.GetCenter().X,size.End.Y-3),new(0,200));
+        check(Math.Abs(Area(list).Size.Y-size.Size.Y-200)<6 && Math.Abs(Area(list).Size.X-size.Size.X)<1 && Math.Abs(RowText()-text2)<1.5f,$"its lower side only makes it higher  {size} to {Area(list)}");
+        size=Area(list);
+        await Haul(size.End-new Vector2(4,4),new(-120,60));
+        check(Math.Abs(Area(list).Size.X-size.Size.X+120)<6 && Math.Abs(Area(list).Size.Y-size.Size.Y-60)<6 && Math.Abs(RowText()-text2)<1.5f,$"a corner changes both, not the text  {size} to {Area(list)}");
+        size=Area(list);
+        list.Sync(mobs,mobs[1]); await Frames();
+        check(Area(list).IsEqualApprox(size),"more targets leave the size that was chosen");
+        await picture("target-list");
+        FloatingPanel.ReadAll(); await Frames();
+        check(Area(list).IsEqualApprox(size),$"which comes back from the file  {Area(list)}");
+        list.Hide();
 
         // A bag that is closed and opened again.
         var pouch=new InventoryItem { Id="field_pouch",Count=1 };

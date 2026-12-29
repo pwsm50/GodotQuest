@@ -13,6 +13,9 @@ internal sealed class FloatingPanel
     internal static bool InTest => TestFolder==null && OS.GetCmdlineUserArgs().Any(a=>a is "--visual-test" or "--self-test");
     private readonly Control _panel, _root;
     private readonly string _key;
+    private readonly FreeSize? _free;
+    private readonly float _usualWidth;
+    private bool _shaping;
     private readonly float _defaultScale;
     private readonly ScreenPlaces _places;
     private readonly ScreenPlace _original;
@@ -29,9 +32,11 @@ internal sealed class FloatingPanel
     /// <summary>The player has moved it at some time.</summary>
     internal bool Placed {get;private set;}
     /// <param name="original">Where it starts, if that is not a part of the screen as in anchor.</param>
-    public FloatingPanel(Control root, Control panel, string key, float scale, Vector2 anchor, bool stack=true, Action<Control>? clicked=null, bool growsDown=false, Func<Vector2,Vector2>? grip=null, bool ownButtons=false, ScreenPlace? original=null, (Vector2 Least,Vector2 Most)? stretch=null)
+    public FloatingPanel(Control root, Control panel, string key, float scale, Vector2 anchor, bool stack=true, Action<Control>? clicked=null, bool growsDown=false, Func<Vector2,Vector2>? grip=null, bool ownButtons=false, ScreenPlace? original=null, (Vector2 Least,Vector2 Most)? stretch=null, FreeSize? free=null)
     {
         _stretch=stretch;
+        _free=free;
+        _usualWidth=panel.Size.X;
         _root=root;
         _panel=panel;
         _key=key;
@@ -59,7 +64,10 @@ internal sealed class FloatingPanel
                 var size=Apply(pos);
                 _places.MoveTo(pos,size);
             },
-            Reflow=stretch==null ? null : (corner,direction,start,delta)=>Stretch(corner,direction,start+delta),
+            Reflow=free!=null ? (corner,direction,start,delta)=>Widen(corner,direction,start+delta) :
+                stretch==null ? null : (corner,direction,start,delta)=>Stretch(corner,direction,start+delta),
+            SidesOnly=free is { High: null },
+            Reach=free!=null ? 9 : 6,
             Finished=Save,
             // With a click handler the whole panel is a handle, frames included.
             EmptySlot=_=>clicked!=null && !ownButtons,
@@ -67,7 +75,7 @@ internal sealed class FloatingPanel
         };
         _gesture.Bind(panel,stack);
         root.Resized+=Layout;
-        if(stretch==null) panel.Resized+=Layout;
+        if(stretch==null) panel.Resized+=()=>{ if(!_shaping) Layout(); };
         // These cover the game, or come and go by themselves.
         if(key is not ("escape" or "options" or "levelup" or LookWindow.RootName))
             WindowSnap.Add(new() { Key=key,Root=root,Panel=panel,Places=_places,Flat=key is "compass" or "Experience" or "castbar" or "fps",Hud=!stack,Fitted=Fitted,Fit=Fit,Save=Save });
@@ -99,14 +107,14 @@ internal sealed class FloatingPanel
         WindowSnap.Reread();
     }
 
-    public static void AttachHud(Control panel,string key,float scale,Func<Vector2,Vector2>? grip=null,Action<Control>? clicked=null,(Vector2 Least,Vector2 Most)? stretch=null,bool growsDown=false)
+    public static void AttachHud(Control panel,string key,float scale,Func<Vector2,Vector2>? grip=null,Action<Control>? clicked=null,(Vector2 Least,Vector2 Most)? stretch=null,bool growsDown=false,FreeSize? free=null)
     {
         var root=panel.GetParent<Control>();
         var size=panel.Size;
         var original=ScreenPlaces.From(root.Size,panel.Position,growsDown ? new(size.X*scale,0) : size*scale);
         panel.SetAnchorsPreset(Control.LayoutPreset.TopLeft);
         panel.Size=size;
-        _ = new FloatingPanel(root,panel,key,scale,Vector2.Zero,false,clicked,growsDown,grip:grip,ownButtons:true,original:original,stretch:stretch);
+        _ = new FloatingPanel(root,panel,key,scale,Vector2.Zero,false,clicked,growsDown,grip:grip,ownButtons:true,original:original,stretch:stretch,free:free);
     }
 
     private float Fitting=>Math.Min(Math.Min(_root.Size.X/_panel.Size.X,_root.Size.Y/_panel.Size.Y),Math.Clamp(_places.Current.Scale,_defaultScale*.65f,_defaultScale*2f));
@@ -118,6 +126,38 @@ internal sealed class FloatingPanel
         size=WindowGesture.GridSize(_root,size.Clamp(_stretch!.Value.Least,_stretch.Value.Most).Min(room));
         Resize(size);
         MoveTo(corner-size*(-direction).Max(Vector2.Zero));
+    }
+
+    /// <summary>The width that the player chose, or the usual one, in the units of the panel. Its text keeps its size.</summary>
+    private void Shape()
+    {
+        if(_free is not {} free || _shaping) return;
+        var place=_places.Current;
+        float room=_root.Size.X/Math.Clamp(place.Scale,_defaultScale*.65f,_defaultScale*2f);
+        float wide=Math.Min(place.Width>0 ? Math.Clamp(place.Width,free.Least,free.Most) : _usualWidth,Math.Max(free.Least,room));
+        _shaping=true;
+        try
+        {
+            if(free.High is {} high) high.Set(place.Height>0 ? Math.Clamp(place.Height,high.Least,high.Most) : 0);
+            if(!Mathf.IsEqualApprox(_panel.Size.X,wide)) _panel.Size=new(wide,_panel.Size.Y);
+        }
+        finally { _shaping=false; }
+    }
+
+    private void Widen(Vector2 corner,Vector2 direction,Vector2 size)
+    {
+        var free=_free!;
+        float scale=Fitting;
+        var room=new Vector2(direction.X<0 ? corner.X : _root.Size.X-corner.X,direction.Y<0 ? corner.Y : _root.Size.Y-corner.Y);
+        var least=new Vector2(free.Least,free.High?.Least ?? 0)*scale;
+        var most=new Vector2(free.Most,free.High?.Most ?? _root.Size.Y)*scale;
+        size=WindowGesture.GridSize(_root,size.Clamp(least,most).Min(room));
+        var place=_places.Edit();
+        place.Exact=false;
+        if(direction.X!=0) place.Width=size.X/scale;
+        if(direction.Y!=0 && free.High!=null) place.Height=size.Y/scale;
+        Shape();
+        MoveTo(corner-Rounded(_panel.Size*Fitting)*(-direction).Max(Vector2.Zero));
     }
 
     private void Resize(Vector2 size)
@@ -136,11 +176,20 @@ internal sealed class FloatingPanel
             size=wide ? new(length,_panel.Size.Y) : new(_panel.Size.X,length);
             if(size!=size.Clamp(limits.Least,limits.Most)) return null;
         }
+        else if(_free is {} free && (wide || free.High!=null))
+        {
+            float own=length/Fitting;
+            var (least,most)=wide ? (free.Least,free.Most) : (free.High!.Value.Least,free.High.Value.Most);
+            if(own<least || own>most) return null;
+            size=wide ? new(length,_panel.Size.Y*Fitting) : new(_panel.Size.X*Fitting,length);
+        }
         else
         {
             float scale=length/(wide ? _panel.Size.X : _panel.Size.Y);
             if(scale<_defaultScale*.65f || scale>_defaultScale*2) return null;
             size=_panel.Size*scale;
+            // It gets higher by larger text, but not wider.
+            if(_free is {} loose) size.X=Math.Clamp(_panel.Size.X*Fitting/scale,loose.Least,loose.Most)*scale;
         }
         return size.X<=_root.Size.X && size.Y<=_root.Size.Y ? size : null;
     }
@@ -151,6 +200,13 @@ internal sealed class FloatingPanel
         var place=_places.Edit();
         place.Exact=true;
         if(_stretch!=null) (place.Width,place.Height)=(size.X,size.Y);
+        else if(_free!=null)
+        {
+            if(!wide && _free.High==null) place.Scale=length/_panel.Size.Y;
+            float factor=Math.Clamp(place.Scale,_defaultScale*.65f,_defaultScale*2);
+            if(wide || _free.High==null) place.Width=size.X/factor;
+            else place.Height=size.Y/factor;
+        }
         else place.Scale=size.X/_panel.Size.X;
         Placed=true;
         _places.MoveTo(_panel.Position,Apply(_panel.Position));
@@ -167,6 +223,7 @@ internal sealed class FloatingPanel
 
     private Vector2 Apply(Vector2? desired)
     {
+        Shape();
         var size=Rounded(_stretch==null ? _panel.Size*Fitting : Chosen);
         if(_stretch==null) _panel.Scale=size/_panel.Size;
         else _panel.Size=size;
@@ -193,6 +250,12 @@ internal sealed class FloatingPanel
         // Moving rounds the size to the grid, which is no wish for another one.
         if(size is {} wish && (wish-now).Abs() is var by && Math.Max(by.X,by.Y)>=UiEditController.GridStep)
         {
+            if(_free!=null && pull!=default && (pull.X==0 || pull.Y==0 || _free.High!=null))
+            {
+                var start=_panel.Position;
+                Widen(new(pull.X<0 ? start.X+now.X : start.X,pull.Y<0 ? start.Y+now.Y : start.Y),pull,wish);
+                return;
+            }
             if(_stretch is {} limit) Resize(wish.Clamp(limit.Least,limit.Most));
             else
             {
@@ -215,3 +278,7 @@ internal sealed class FloatingPanel
 
     internal void Save()=>_places.Save(_key);
 }
+
+/// <summary>A window whose width the player chooses without a change to its text, in its own units.</summary>
+/// <param name="High">Its height is free too. Set gets the chosen one, or 0 for as high as what is in it.</param>
+internal sealed record FreeSize(float Least,float Most,(float Least,float Most,Action<float> Set)? High=null);
