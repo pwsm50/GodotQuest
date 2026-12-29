@@ -4,6 +4,15 @@
 
 - A bard's area songs no longer hit city guards, unless the guard is already fighting you, your group or raid, or one of your pets. So you can walk into a city singing. A song aimed at a guard still hits it.
 
+## Unreleased — Dots on the maps follow the zoom
+
+- The dots of creatures on the mini map and the full map are 4 pixels wide furthest out and grow to 15 pixels closest in. Small dots are as easy to point at and click as large ones.
+- The red ring of your target and the ring of the creature you follow keep their size.
+
+## Unreleased — Bard songs hurt at once
+
+- A bard's damage song hurts as soon as it lands, if it isn't resisted, and every six seconds from then on. Singing it again only makes it last longer, with no extra damage.
+
 ## Unreleased — What your coins weigh
 
 - Point at the money in your inventory to see how much it weighs, in all and for each kind of coin.

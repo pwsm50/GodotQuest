@@ -62,6 +62,7 @@ Online, each player's game marks its own target from the creature positions it a
 - The footprints on the mini map and above the list turn tracking off and on: dots, ring, line, trail and the dot on the compass. The Track ability turns it on again.
 - "Hide map" leaves only the tracking list, a window with a place and a size of its own. Only those who can track have it. Without the skill the whole map comes back.
 - The mini map zooms from 0.25x (1200 m across) to 8x, the full map from 1x (the whole zone) to 8x. The steps are in `MapChrome`. Zoom changes only what is drawn. The dots come from the `Tracker`, so they never reach beyond the tracking range.
+- A creature's dot is 4 pixels wide at the furthest step and 15 at the closest, outline included, in real pixels at any UI Scale (`ZoneMapView.SizeDots`). The pointer finds a dot from 12 pixels away. The rings of the target and the followed creature, the player's arrow, tombstones and waypoints keep their size.
 - The compass (`CompassBar`) is for every class. It moves and resizes like the other parts of the screen. The dot is the followed creature, with an arrow at the end when it is behind the player.
 - What was chosen is kept in `floating-panels.cfg`, beside the places of the windows.
 

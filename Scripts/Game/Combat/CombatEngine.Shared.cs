@@ -159,6 +159,13 @@ public sealed partial class CombatEngine
         effect.Caster = own ? null : this;
         if (SpellStacking.Place(mob.Effects, effect))
         {
+            if (effect.BiteIn != null)
+            {
+                // It bites as it lands, so a changed game must not get it to end early and land again.
+                effect.IsDebuff = true;
+                effect.IsMez = effect.IsRoot = false;
+                effect.DurationSeconds = effect.RemainingSeconds = Math.Max(SongDurationSeconds, effect.DurationSeconds);
+            }
             SyncHpBonus(mob);
             if (effect.IsCharm && !own) BeginCharm(mob);
         }

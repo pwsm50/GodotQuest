@@ -47,7 +47,11 @@ internal static class OnlineSongChecks
             return most;
         }
         if (game.Character.GetEquippedItem(EquipSlot.OffHand) != null) game.Character.Unequip(EquipSlot.OffHand);
-        int voice = await Sing(), taken = await Lost();
+        int whole = mob.Hp, voice = await Sing();
+        ulong landed = Time.GetTicksMsec();
+        await Until(() => mob.Hp <= whole - voice, "the first wound, with the song's landing", 2);
+        Check(true, $"the song wounds as it lands, {Time.GetTicksMsec() - landed} ms after this game sang it");
+        int taken = await Lost();
         Check(voice == 14 && taken == 14, $"Chords of Dissonance by voice takes {taken} of {voice} from {npc.Name} on the server");
         game.Combat.StopSong();
         Check(game.Character.Equip(mandolin.Id), "the player takes a mandolin");

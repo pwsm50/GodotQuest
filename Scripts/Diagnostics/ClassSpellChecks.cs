@@ -168,6 +168,70 @@ internal static class ClassSpellChecks
         Check(watch.Hp < watch.MaxHp, $"{blast.Name} of a wizard still hits a peaceful guard");
     }
 
+    /// <summary>A wounding song hurts as it lands and every six seconds from then on, and singing it again gives nothing extra.</summary>
+    private static void SongsBiteAtOnce()
+    {
+        foreach (var (song, wound) in new[] { ("bard_chords_of_dissonance", 14), ("bard_denons_discord", 16), ("bard_tuyens_flame", 26) })
+        {
+            // How often the creature is hurt, and when, over the given seconds. The song is begun again every so many seconds, or never.
+            List<double> Bites(double seconds, double again, float shared = 0f)
+            {
+                var (bard, engine) = Caster(ClassId.Bard);
+                foreach (EquipSlot slot in Enum.GetValues<EquipSlot>()) if (bard.GetEquippedItem(slot) != null) bard.Unequip(slot);
+                CombatMob orc = Custom(engine, ClassId.Warrior, 10);
+                orc.MaxHp = orc.Hp = 30000;
+                orc.EffectTickAccum = shared;
+                for (int i = 0; i < 20 && !orc.Effects.Any(e => e.HpPerTick < 0); i++)
+                {
+                    orc.Hp = orc.MaxHp;
+                    engine.TryUseAbility(song, orc);
+                    while (engine.IsCasting) engine.Tick(.1f);
+                }
+                engine.StopSong();
+                var when = new List<double>();
+                int hp = orc.MaxHp;
+                for (int step = 0; step * .1 < seconds; step++)
+                {
+                    if (orc.Hp < hp) { when.Add(Math.Round(step * .1, 1)); Check(hp - orc.Hp == wound, $"a bite takes {hp - orc.Hp} of {wound}"); }
+                    hp = orc.Hp;
+                    if (again > 0 && step > 0 && step % (int)(again * 10) == 0)
+                    {
+                        ActiveEffect fresh = orc.Effects.First(e => e.HpPerTick < 0).Clone();
+                        fresh.RemainingSeconds = fresh.DurationSeconds;
+                        engine.Enchanted(orc, fresh, own: false);
+                    }
+                    engine.Tick(.1f);
+                }
+                return when;
+            }
+            string Told(List<double> when) => string.Join(", ", when);
+            var once = Bites(30, 0);
+            Check(once.Count == 3 && once[0] <= .1 && Math.Abs(once[1] - once[0] - 6) < .15 && Math.Abs(once[2] - once[0] - 12) < .15, $"{song} sung once wounds at once and then every six seconds, three times: {Told(once)}");
+            var late = Bites(10, 0, 5.5f);
+            Check(late.Count == 2 && late[0] <= .1 && Math.Abs(late[1] - late[0] - 6) < .15, $"whatever the creature's own six seconds are at: {Told(late)}");
+            var often = Bites(29.5, 1);
+            Check(often.Count == 5 && often[0] <= .1, $"landing anew every second gives no more bites: {Told(often)}");
+        }
+        CharacterState victim = MobClassChecks.Player(ClassId.Warrior, 50);
+        int full = victim.Hp;
+        ActiveEffect Song() => new() { Id = "song:bard_chords_of_dissonance", Name = "Chords of Dissonance", IsDebuff = true, HpPerTick = -10, DurationSeconds = 18, RemainingSeconds = 18 };
+        victim.AddEffect(Song());
+        victim.TickEffects(.1f);
+        int first = full - victim.Hp;
+        victim.AddEffect(Song());
+        victim.TickEffects(.1f);
+        int second = full - victim.Hp;
+        for (int i = 0; i < 60; i++) victim.TickEffects(.1f);
+        Check(first == 10 && second == 10 && full - victim.Hp == 20, $"on another player it is the same: {first} at once, {second} when sung again, {full - victim.Hp} after six seconds");
+        ActiveEffect poison = Song();
+        poison.Id = "shaman_sicken";
+        int before = victim.Hp;
+        victim.RemoveEffect("song:bard_chords_of_dissonance");
+        victim.AddEffect(poison);
+        victim.TickEffects(.1f);
+        Check(victim.Hp == before && poison.BiteIn == null, "other spells over time still wait for the next six seconds");
+    }
+
     private static (CharacterState, CombatEngine) Caster(ClassId cls, int level = 50)
     {
         // The tester is human, and there are no human shamans.
@@ -486,6 +550,7 @@ internal static class ClassSpellChecks
 
         SongsWound();
         SongsSpareGuards();
+        SongsBiteAtOnce();
 
         var (_, necro) = Caster(ClassId.Necromancer, 65);
         CombatMob victim = Custom(necro, ClassId.Warrior, 40);

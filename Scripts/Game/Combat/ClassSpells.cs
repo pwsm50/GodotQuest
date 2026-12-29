@@ -233,6 +233,8 @@ internal static class SpellStacking
 
     internal static int Taken(IEnumerable<ActiveEffect> effects) => effects.Count(TakesPlace);
 
+    private static bool IsWoundingSong(ActiveEffect e) => e.HpPerTick < 0 && e.Id.StartsWith("song:", StringComparison.Ordinal) && AbilityDatabase.ForEffect(e.Id) != null;
+
     internal static bool Place(List<ActiveEffect> effects, ActiveEffect next) => Place(effects, next, int.MaxValue, out _);
 
     /// <summary>
@@ -252,6 +254,8 @@ internal static class SpellStacking
             if (pushedOut == null) return false;
             effects.Remove(pushedOut);
         }
+        // A wounding song bites at once where it is new. Sung again it keeps its time, so that singing faster wounds no faster.
+        next.BiteIn = IsWoundingSong(next) ? effects.Where(Replaced).Max(e => e.BiteIn) ?? 0f : null;
         effects.RemoveAll(e => !Same(e) && Compare(e, next) == Outcome.Stronger);
         int index = effects.FindIndex(Same);
         if (index >= 0) effects[index] = next;
