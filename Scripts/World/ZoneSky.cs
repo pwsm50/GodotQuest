@@ -138,6 +138,8 @@ internal sealed partial class ZoneSky : Node3D
         set { if (_eyes != value) (_eyes, _wait) = (value, 0); }
     }
     private NightSight _eyes;
+    /// <summary>What the zone is drawn for right now, for the checks.</summary>
+    internal float ShownLightForTest => _env.AmbientLightEnergy;
 
     public override void _EnterTree() => (_first, _wait) = (true, 0);
 

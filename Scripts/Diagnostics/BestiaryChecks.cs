@@ -234,6 +234,8 @@ internal static class BestiaryChecks
         var smith = MobCatalog.Catalog.Mobs.Single(m => m.Zone == "neriakb" && m.Name.StartsWith("Syrn L"));
         check(Book.Open(smith).Places == 1 && Book.Of(smith).IsMerchant, "Syrn L`Crit stands in the list once, as a merchant with a place");
 
+        await Scrolling(game, check);
+
         // ----- the chat, the target and Escape
         book.Close();
         var standing = game.Content.Npcs.First(n => n.IsAlive && n.Def.Name != home.Mob.Name && BestiaryWindow.Lookup(n.Def, here) != null);
@@ -248,6 +250,142 @@ internal static class BestiaryChecks
         check(unknown.Count == 0, "the book knows everybody who stands in the zone" + (unknown.Count == 0 ? "" : ", but not " + string.Join(", ", unknown.Take(6))));
         await Press(Key.Escape);
         check(!book.Visible, "Escape closes it");
+    }
+
+    /// <summary>Everything that is longer than its place scrolls, with the wheel over any part of it and with its bar.</summary>
+    internal static async Task Scrolling(GameplaySession game, Action<bool, string> check)
+    {
+        var book = game.Creatures;
+        var view = game.GetViewport();
+        async Task Frames(int count = 3) { for (int i = 0; i < count; i++) await game.ToSignal(game.GetTree(), SceneTree.SignalName.ProcessFrame); }
+        async Task Mouse(Vector2 at, MouseButton button = MouseButton.None, bool? down = null)
+        {
+            view.PushInput(down is { } pressed
+                ? new InputEventMouseButton { Position = at, GlobalPosition = at, ButtonIndex = button, Pressed = pressed, Factor = 1 }
+                : new InputEventMouseMotion { Position = at, GlobalPosition = at, ButtonMask = button == MouseButton.Left ? MouseButtonMask.Left : 0 }, true);
+            await Frames(1);
+        }
+        async Task<bool> Scrolls(ScrollContainer area, string what)
+        {
+            var bar = area.GetVScrollBar();
+            if (bar.MaxValue <= bar.Page + 1) { check(false, $"{what} is too short to try ({bar.MaxValue} in {bar.Page})"); return false; }
+            var bad = new List<string>();
+            var room = area.GetGlobalTransformWithCanvas();
+            foreach (float across in new[] { .02f, .2f, .5f, .75f, .93f })
+                foreach (float down in new[] { .1f, .4f, .8f })
+                {
+                    area.ScrollVertical = 0;
+                    await Frames(1);
+                    var at = room * (area.Size * new Vector2(across, down));
+                    await Mouse(at);
+                    // A description comes up in the meantime.
+                    await Frames(2);
+                    foreach (bool pressed in new[] { true, false }) await Mouse(at, MouseButton.WheelDown, pressed);
+                    await Frames(1);
+                    if (area.ScrollVertical <= 0) bad.Add($"wheel at {across}, {down} over {view.GuiGetHoveredControl()?.GetType().Name} {view.GuiGetHoveredControl()?.GetPath()}");
+                }
+            area.ScrollVertical = 0;
+            await Frames(1);
+            var grip = bar.GetGlobalTransformWithCanvas();
+            Vector2 from = grip * new Vector2(bar.Size.X / 2, 8), to = grip * new Vector2(bar.Size.X / 2, bar.Size.Y * .8f);
+            await Mouse(from);
+            await Mouse(from, MouseButton.Left, true);
+            await Mouse(to, MouseButton.Left);
+            await Mouse(to, MouseButton.Left, false);
+            if (area.ScrollVertical <= 0) bad.Add($"bar, over {view.GuiGetHoveredControl()?.GetType().Name}");
+            area.ScrollVertical = 0;
+            check(bad.Count == 0, $"{what} scrolls" + (bad.Count == 0 ? "" : $", but not with {bad.Count}: {string.Join("; ", bad.Take(4))}"));
+            return bad.Count == 0;
+        }
+        var all = MobCatalog.Catalog.Mobs.Select(Book.Open).ToList();
+        async Task On(BestiaryPage page, BestiaryWindow.Page tab)
+        {
+            book.Open(page.Mob);
+            book.Turn(tab);
+            while (book.IsBusy) await Frames(1);
+            await Frames();
+        }
+        async Task Tab(BestiaryWindow.Page tab)
+        {
+            var button = book.TabForTest(tab);
+            var at = button.GetGlobalTransformWithCanvas() * (button.Size / 2);
+            await Mouse(at);
+            foreach (bool down in new[] { true, false }) await Mouse(at, MouseButton.Left, down);
+            await Frames();
+        }
+        // The area has to know how high its page is, after every way between two tabs.
+        string Wrong()
+        {
+            var bar = book.BodyForTest.GetVScrollBar();
+            float high = book.BodyForTest.GetChild<Control>(0).GetCombinedMinimumSize().Y;
+            return Math.Abs(bar.MaxValue - Math.Max(high, book.BodyForTest.Size.Y)) > 2 && Math.Abs(bar.MaxValue - high) > 2 ? $"{bar.MaxValue} instead of {high}" : "";
+        }
+        BestiaryWindow.Page[] tabs = [BestiaryWindow.Page.Spawns, BestiaryWindow.Page.Loot, BestiaryWindow.Page.Abilities, BestiaryWindow.Page.People, BestiaryWindow.Page.Goods];
+        var tried = new[] { all.First(p => p.Drops.Count is > 30 and < 100 && p.Sells.Count == 0), all.MaxBy(p => p.Drops.Count)!, all.MaxBy(p => p.Sells.Count)!, all.MaxBy(p => p.Places)!, all.First(p => p.Places == 0) };
+        var lost = new List<string>();
+        foreach (var page in tried)
+        {
+            var has = tabs.Where(t => t != BestiaryWindow.Page.Goods || page.Sells.Count > 0).ToArray();
+            await On(page, BestiaryWindow.Page.Spawns);
+            foreach (var from in has)
+                foreach (var to in has)
+                {
+                    await Tab(from);
+                    if (Wrong() is { Length: > 0 } first) lost.Add($"{page.Mob.Name} to {from}: {first}");
+                    await Tab(to);
+                    if (Wrong() is { Length: > 0 } then) lost.Add($"{page.Mob.Name} {from} to {to}: {then}");
+                }
+        }
+        check(lost.Count == 0, "every way between two tabs leaves a page that scrolls" + (lost.Count == 0 ? "" : $", but not {lost.Count}: {string.Join("; ", lost.Take(8))}"));
+        // The ways to open the window, which start on the tab that was open last.
+        foreach (string way in new[] { "key", "target", "name" })
+        {
+            await On(tried[0], BestiaryWindow.Page.Loot);
+            book.Close();
+            if (way == "key") book.Toggle();
+            else if (way == "name") game.ChatInput("/bestiary " + tried[0].Mob.Name);
+            else { game.SelectTarget(game.Content.Npcs.First(n => n.IsAlive && BestiaryWindow.Lookup(n.Def, game.World.ZoneCode) != null)); game.ChatInput("/bestiary"); }
+            await Frames();
+            check(Wrong() == "", $"opened by {way}, the loot knows its height {Wrong()}");
+            await Tab(BestiaryWindow.Page.Spawns);
+            await Tab(BestiaryWindow.Page.Loot);
+            check(Wrong() == "", $"and after another tab {Wrong()}");
+        }
+        await On(tried[0], BestiaryWindow.Page.Abilities);
+        await Tab(BestiaryWindow.Page.Loot);
+        await Scrolls(book.BodyForTest, $"the loot of {book.OpenForTest!.Mob.Name}, after another tab,");
+        await On(tried[1], BestiaryWindow.Page.Loot);
+        await Scrolls(book.BodyForTest, $"the long loot of {book.OpenForTest!.Mob.Name}");
+        await On(tried[2], BestiaryWindow.Page.Goods);
+        await Scrolls(book.BodyForTest, "the list of goods");
+        await On(tried[3], BestiaryWindow.Page.Loot);
+        await Tab(BestiaryWindow.Page.Spawns);
+        await Scrolls(book.BodyForTest, "the list of places");
+        await On(all.MaxBy(p => p.Sets.Sum(s => s.Occupants.Count))!, BestiaryWindow.Page.Spawns);
+        await Scrolls(book.BodyForTest, "the list of placeholders");
+        var map = book.MapForTest;
+        float before = map.AcrossForTest;
+        var middle = map.GetGlobalTransformWithCanvas() * (map.Size / 2);
+        await Mouse(middle);
+        await Mouse(middle, MouseButton.WheelUp, true);
+        await Mouse(middle, MouseButton.WheelUp, false);
+        check(map.AcrossForTest < before, "the wheel zooms the map");
+        book.Find("");
+        await Frames();
+        await Scrolls(book.ListForTest.GetParent().GetParent<ScrollContainer>(), "the list of creatures");
+        // The loot window changes the size of its list in the same way.
+        book.Close();
+        for (int i = 0; i < 3; i++)
+        {
+            game.LootPanel.Open();
+            await Frames();
+            game.LootPanel.Open(rules: true);
+            await Frames();
+            var bar = game.LootPanel.ListForTest.GetVScrollBar();
+            if (bar.MaxValue <= bar.Page) check(false, $"the item rules in the loot window scroll ({bar.MaxValue} in {bar.Page})");
+        }
+        await Scrolls(game.LootPanel.ListForTest, "the item rules in the loot window");
+        game.LootPanel.Close();
     }
 
     /// <summary>Pictures of real models, for those who have them: CAMP_CHECK_BESTIARY_PART=models.</summary>
