@@ -9,6 +9,7 @@
 - The prismatic egg leads to a private Arena. There the lockout is each character's own.
 - In the Arena both dragons go for players who have not beaten both of them in their lairs before anybody else, and hit them four times as hard. No taunt helps. Beating each once is enough for good.
 - After a victory the egg of the open world stays dark for 3 days instead of one.
+- The rock at the top of the ramp to Lady Vox now offers the private lair. It was on another rock, far from her.
 - Raid bosses attack players of any level. Nagafen, Vox and other bosses below level 60 ignored characters who were 6 or more levels above them.
 - After a victory everybody who was there is locked out of fighting that boss in private for 3 days. Lockouts end 2 hours early, so raids can keep to the same hour.
 - New window: Lockouts. It shows the time left on each and the day and time when you may return. Open it with the button at the top of the character sheet, with I, or with `/lockouts`.

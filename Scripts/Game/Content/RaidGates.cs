@@ -61,8 +61,8 @@ internal static class RaidGates
     [
         // The bridge to his room is about 100 units long, and its middle is 146 away from him.
         new("nagafen", Nagafen, "Nagafen's Lair", new(Nagafen, -824, -1187, 75, 256), new(Nagafen, -824, -1155, 69, 0)) { Bosses = [32040], Door = 4, WakeUnits = 146 },
-        // Behind the rock is a long tunnel. The mouth of her room is about 120 away from her.
-        new("vox", Vox, "Vox's Lair", new(Vox, -324, 308, 0, 128), new(Vox, -368, 308, 0, 384)) { Bosses = [73057], Door = 28, WakeUnits = 110 },
+        // The rock at the top of the ramp, among the icy terrors. Another one that opens, door 28, is far away from her. The mouth of her room is about 120 away from her.
+        new("vox", Vox, "Vox's Lair", new(Vox, -112, 1020, 0, 384), new(Vox, -69, 948, -2, 256)) { Bosses = [73057], Door = 34, WakeUnits = 110 },
         // In the passage above the shaft that leads down to his room, where he notices nobody.
         new("phinigel", Phinigel, "Phinigel's Chamber", new(Phinigel, 46, 0, -77, 128), new(Phinigel, 33, 24, -77, 256)) { Bosses = [64001], Crystal = new(Phinigel, 33, 0, -77, 0) },
         // The rock at the bottom of the Hole. He is about 240 away from it.

@@ -17,7 +17,7 @@ At the entrance of a raid the player chooses between the open world and a privat
 | Raid | Entrance | The line |
 |---|---|---|
 | Lord Nagafen | The portcullis of his lair | Halfway over the bridge, 146 units from him |
-| Lady Vox | The rock in front of her tunnel, the only one that opens | The mouth of her room, 110 units from her |
+| Lady Vox | The dark rock at the top of the ramp, among the icy terrors (door 34). Door 28 is another such rock far from her | The mouth of her room, 110 units from her |
 | Master Yael | The rock at the bottom of the Hole | 120 units from him, half of the way |
 | Phinigel Autropos | A crystal in the water of the passage beside his chamber | His own 30 m |
 | Nagafen and Vox together | The prismatic egg, for those who have beaten both. In the private Arena a click calls them, and leads out once they are beaten. The egg of the open world does not rest then. Players who have not beaten both are hunted in there, see [Nagafen and Vox in the air](dragon-flight.md) | - |

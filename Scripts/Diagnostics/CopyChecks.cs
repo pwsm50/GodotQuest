@@ -98,6 +98,10 @@ internal static class CopyChecks
                 Check(!Game().ComeToGate(gate, () => { }), "from behind it is only a way out");
                 app.World.Player.TeleportTo(feet);
             }
+            // Everywhere somebody can stand in front of the rock: on the ramp, beside it and in the tunnel across.
+            if (gate.Key == "vox" && app.World.Places is { } map)
+                foreach (var (x, y, behind) in new[] { (-62f, 990f, false), (-55f, 1012f, false), (-50f, 1028f, false), (-72f, 985f, false), (-104f, 1018f, true), (-125f, 1022f, true) })
+                    Check(Game().IsBehind(gate, map.ToWorld(x, y, 0f)) == behind, $"{x}, {y} is {(behind ? "behind" : "in front of")} the rock");
             Game().ComeToGate(gate, null);
             app.World.Player.TeleportTo(feet + new Vector3(20, 0, 0));
             await Wait(.3);
