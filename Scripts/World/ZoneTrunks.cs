@@ -15,7 +15,7 @@ internal static partial class ZoneTrunks
 {
     internal const string FileName = "trunks.bin";
     // Goes up when other things become solid. Raise Wire.Protocol with it: game and server need the same walls.
-    private const int Version = 1;
+    private const int Version = 2;
 
     /// <summary>A trunk thinner than this is a bush. In meters, at chest height.</summary>
     private const float Thin = .25f;

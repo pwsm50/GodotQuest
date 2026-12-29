@@ -25,6 +25,8 @@ public static class ZoneCacheReader
             throw new InvalidDataException($"Cache format {meta.FormatVersion} does not match runtime format {CacheFormat.Version}. Re-run the converter.");
         if (meta.GroundVersion != OutdoorZones.GroundVersionOf(zoneCode))
             throw new InvalidDataException($"The ground of {zoneCode} has version {meta.GroundVersion}, not {OutdoorZones.GroundVersionOf(zoneCode)}. Re-run the converter.");
+        if (meta.ObjectsVersion != RestoredZones.VersionOf(zoneCode))
+            throw new InvalidDataException($"The objects of {zoneCode} have version {meta.ObjectsVersion}, not {RestoredZones.VersionOf(zoneCode)}. Re-run the converter.");
         if (meta.Cells.Count == 0) throw new InvalidDataException("Zone cache has no cells.");
         string assets = assetsRoot ?? Path.Combine(Path.GetDirectoryName(Path.GetFullPath(cacheRoot)) ?? "", EqPlace.Assets);
         if (!Directory.Exists(assets)) assets = EqAssetsIndex.ResolveAssetsRoot();

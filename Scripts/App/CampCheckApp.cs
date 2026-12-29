@@ -2711,6 +2711,7 @@ public abstract partial class CampCheckApp : Node3D
     {
         try
         {
+            await ZoneRestorer.RestoreAsync(assetsRoot, zone);
             var start = EqTools.Converter("--zone", zone.Code, "--mob", "hum", "--assets", assetsRoot, "--cache", cacheRoot);
             using var job = System.Diagnostics.Process.Start(start)!;
             if (ahead) { SetPriority(job, System.Diagnostics.ProcessPriorityClass.BelowNormal); _aheadJob = job; }

@@ -31,7 +31,8 @@ namespace LanternExtractor.EQ.Wld.Helpers
             if (singularBoneIndex > -1)
             {
                 var bone = skeleton.Skeleton[singularBoneIndex].CleanedName;
-                if (!tracks.ContainsKey(bone)) return originalVertices;
+                // Camp Check patch: the pose of a placed object is in the bone itself. Two bones may share a name.
+                if (!tracks.ContainsKey(bone) && (isCharacterAnimation || animName != "pos")) return originalVertices;
                 var modelMatrix = skeleton.GetBoneMatrix(singularBoneIndex, animName, frame, isCharacterAnimation);
                 originalVertices.AddRange(ShiftMeshVerticesWithIndices(
                     0, mesh.Vertices.Count - 1, mesh, modelMatrix, isCharacterAnimation));
@@ -44,7 +45,7 @@ namespace LanternExtractor.EQ.Wld.Helpers
                 var boneIndex = mobVertexPiece.Key;
                 var bone = skeleton.Skeleton[boneIndex].CleanedName;
 
-                if (!tracks.ContainsKey(bone)) continue;
+                if (!tracks.ContainsKey(bone) && (isCharacterAnimation || animName != "pos")) continue;
 
                 var modelMatrix = skeleton.GetBoneMatrix(boneIndex, animName, frame, isCharacterAnimation);
 

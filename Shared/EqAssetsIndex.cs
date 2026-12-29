@@ -326,7 +326,8 @@ public static class CacheLayout
             return doc.RootElement.TryGetProperty("formatVersion", out JsonElement version)
                 && version.ValueKind == JsonValueKind.Number
                 && version.GetInt32() == CacheFormat.Version
-                && (doc.RootElement.TryGetProperty("groundVersion", out JsonElement ground) ? ground.GetInt32() : 0) == OutdoorZones.GroundVersionOf(zoneCode);
+                && (doc.RootElement.TryGetProperty("groundVersion", out JsonElement ground) ? ground.GetInt32() : 0) == OutdoorZones.GroundVersionOf(zoneCode)
+                && (doc.RootElement.TryGetProperty("objectsVersion", out JsonElement objects) ? objects.GetInt32() : 0) == RestoredZones.VersionOf(zoneCode);
         }
         catch
         {

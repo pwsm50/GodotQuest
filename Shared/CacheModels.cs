@@ -136,6 +136,8 @@ public sealed class ZoneCacheMeta
     public int FormatVersion { get; set; } = CacheFormat.Version;
     /// <summary>How the ground was rounded, 0 when it was not. See OutdoorZones.</summary>
     public int GroundVersion { get; set; }
+    /// <summary>See RestoredZones.</summary>
+    public int ObjectsVersion { get; set; }
     public string ZoneCode { get; set; } = "";
     public string ZoneName { get; set; } = "";
     public string ZoneEra { get; set; } = "";

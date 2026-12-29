@@ -115,6 +115,7 @@ internal static class Program
         ZoneCacheMeta meta = zoneBake.Meta;
         // A trial with other settings counts as well, so that the game can show it.
         meta.GroundVersion = rounding != null ? OutdoorZones.GroundVersionOf(zoneCode) : 0;
+        meta.ObjectsVersion = RestoredZones.VersionOf(zoneCode);
         meta.Mob = mobBake.meta;
         meta.Mob.Materials = mobMaterials.Materials;
         meta.SourceStamp = BuildSourceStamp(zone, mob, assetsRoot);

@@ -88,7 +88,7 @@ if (what != "index")
                 var archive = Path.Combine(eq, zone + ".s3d");
                 var folder = Path.Combine(world, zone, "Zone");
                 var gltf = Path.Combine(folder, zone + ".gltf");
-                if (File.Exists(gltf)) File.Delete(gltf);
+                foreach (var old in new[] { gltf, Path.Combine(folder, CampCheck.Shared.RestoredZones.Mark) }) if (File.Exists(old)) File.Delete(old);
                 // Waving banners and the like stay still: the game does not play them, they made the Plane of Air 1 GB, and some break the glTF writer.
                 ZoneSafe.SkipMorphs = true;
                 try { ArchiveExtractor.Extract(archive, root, log, s); }
@@ -96,6 +96,7 @@ if (what != "index")
                 if (!File.Exists(gltf)) throw new Exception("no zone glTF written");
                 Collision.Build(eq, zone, gltf, Path.Combine(folder, zone + "_collision.obj"), log, s, false);
                 Regions.Build(eq, zone, gltf, Path.Combine(folder, zone + "_regions.json"), log, s);
+                CampCheck.Shared.RestoredZones.SetMark(gltf);
             });
         }
 
