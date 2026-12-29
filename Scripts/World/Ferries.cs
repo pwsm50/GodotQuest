@@ -38,7 +38,8 @@ public partial class Ferries : Node3D
         ["ship"] = new(["world/ship/Characters/ship.gltf"], -1, [new(25, 18, 16.5f), new(25, -18, 16.5f)], ["sail", "arm"], new(19.9f, 22f), null, new(230, 16.4f, 72), new(17, 23.5f, 50)),
         ["els"] = new(["world/ship/Characters/els.gltf"], 1, [new(100, 20, 40.4f), new(100, -20, 40.4f)], ["sail", "spar"], default, new("l02", "p01", "l01", true), new(440, 38, 110), new(48, 38, 112)),
         ["gns"] = new(["world/ship/Characters/gns.gltf"], 1, [new(30, 20, 36.8f), new(30, -20, 36.8f)], ["gnomarm"], default, new("l02", "p01", "l01", false), new(190, 36.8f, 62), new(20, 24, 62)),
-        ["launch"] = new(["quarm/timorous/Characters/launch.gltf", "world/l/Characters/erlaunch.gltf"], -1, [new(0, 13, 5), new(0, -13, 5), new(0, 0, 20.2f)], [], default, null, new(80, 5, 28), new(9, 6, 44)),
+        // Two pontoons carry a platform, which is the deck.
+        ["launch"] = new(["quarm/timorous/Characters/launch.gltf", "world/l/Characters/erlaunch.gltf"], -1, [new(0, 6, 20.2f), new(0, -6, 20.2f), new(20, 0, 20.2f)], [], default, null, new(80, 20.1f, 28), new(9, 6, 44)),
         ["launchm"] = new(["quarm/timorous/Characters/launchm.gltf", "world/l/Characters/launchf.gltf"], -1, [new(-16, 3, 8.1f), new(-16, -3, 8.1f), new(16, 0, 8.1f), new(0, 0, 20.1f)], [], default, null, new(60, 7.3f, 19), new(5, 5, 34)),
         // The sides are lower than they look, so that everyone can jump out.
         ["boat"] = new(["world/boat/Characters/boat.gltf", "world/global/Characters/boat.gltf"], 1, [new(0, 0, .75f), new(-7, 0, .75f), new(6, 0, .75f)], [], new(2.4f, 5f), null, new(27, .7f, 5.6f)),
@@ -282,7 +283,7 @@ public partial class Ferries : Node3D
     }
 
     /// <summary>From the deck over the rail to the nearest edge of the pier, if a person fits through on the way.</summary>
-    private static Vector3[]? Span(Ship ship, float x, float side, float start, Func<Vector3, Vector3, uint, Vector3?> hit)
+    private Vector3[]? Span(Ship ship, float x, float side, float start, Func<Vector3, Vector3, uint, Vector3?> hit)
     {
         float deck = ship.Size.Y;
         Vector3 inside = new(x, deck, side * start);
@@ -292,6 +293,8 @@ public partial class Ferries : Node3D
         {
             Vector3 outside = new(x, deck, side * far);
             edge = hit(outside + Vector3.Up * 4.5f, outside + Vector3.Down * 2.5f, 1);
+            // The ground under water is no place to go ashore.
+            if (edge is { } low && _water?.Contains(ship.Place * low + Vector3.Up * .1f) == true) edge = null;
         }
         if (edge is not { } top) return null;
         top += new Vector3(0, .12f, side * .35f);

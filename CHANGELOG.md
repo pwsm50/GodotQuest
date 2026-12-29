@@ -1,5 +1,10 @@
 # EverQuest changelog
 
+## Unreleased — The Barrel Barge lies in the water
+
+- The Barrel Barge and the Muckskimmer no longer hang over the water. In the Oasis their top level is as high as the dock, and you walk straight onto it. Boarding by click or U puts you there too.
+- The Pirate Runners' Skiff, and the Bloated Belly in Timorous Deep, hung over the water as well and lie lower now.
+
 ## Unreleased — Run straight into the portal to the Plane of Fear
 
 - Nobody has to jump onto the sill of the portal in the Feerrott any more. Every race, from gnome to ogre, just runs in, from the front, from behind and along the pillars.

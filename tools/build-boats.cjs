@@ -12,7 +12,10 @@ const speed = v => ((v * 40) >> 2 << 2) * .58;
 const at = (h, m = 1) => (h * 60 + m) * 3, r1 = v => Math.round(v * 10) / 10;
 
 // ---- where ships stop. go: other seconds than the database, from the start of the leg. to: moved, because this ship's hull would stand
-// in the pier or out of reach. pier: a dry spot beside the ship for those who arrive too late. h: 256 to a circle, 0 along y, 64 along x.
+// in the pier or out of reach. z: the keel, where the database would hang the hull over the water. pier: a dry spot beside the ship for those who arrive too late. h: 256 to a circle, 0 along y, 64 along x.
+// A launch's platform lies 20.1 over its keel. This far under the water the keel brings it level with the dock in the Oasis, 0.8 m over the
+// water. Sabrina and The Gwenavyne lie higher, because Erudin's pier and the banks at Halas do.
+const RAFT = -17.4;
 const BUTCHER = [3230, 1355, 5.9], EAST = [3129, 860, 9.9];
 const shuttle = (n, out, back, wait, ship) => ({
   name: 'Shuttle ' + n, model: 'launchm', era: 1, npc: 'Shuttle_I', period: 360, legs: [
@@ -31,7 +34,7 @@ const BOATS = [
     stops: { 0: { go: 15, h: 192, pier: [-350, 85, 18] }, 1: { go: 135, name: 'the ship' } } }] },
   ...['Barrel Barge', 'Muckskimmer'].map((name, i) => ({
     name, model: 'launch', era: 1, npc: 'Barrel_Barge', period: 360, shift: i * 180, legs: [
-      { zone: 'oasis', start: at(12), way: [[1]], stops: { 5: { pier: [-760, 868, 3] } } }, { zone: 'timorous', start: at(15), way: [[5]], skip: ['5:21'], stops: { 22: { pier: [3290, 6960, 6] } } }] })),
+      { zone: 'oasis', start: at(12), way: [[1]], z: RAFT - 6.4, stops: { 5: { pier: [-760, 884, 3] } } }, { zone: 'timorous', start: at(15), way: [[5]], skip: ['5:21'], z: RAFT - 4.3, stops: { 22: { pier: [3290, 6960, 6] } } }] })),
   { name: "Maiden's Voyage", model: 'els', era: 1, npc: 'Maidens_Voyage', period: 360, legs: [
     { zone: 'timorous', start: at(15), way: [[2]], skip: ['2:18'], stops: { 4: { name: 'the ferry to the elven docks' }, 19: { name: 'the shuttles to Butcherblock' } } },
     { zone: 'firiona', start: at(12), way: [[18]], skip: ['18:2', '18:3', '18:4', '18:5'], stops: { 12: { to: [1315, -4487], pier: [1400, -4405, -104.7] } } }] },
@@ -40,9 +43,9 @@ const BOATS = [
   shuttle('I', 16, 20, [-7580, 3620], [[-6320, 3957], [-6205, 4044], [-6320, 4057]]), shuttle('II', 17, 21, [-7580, 3580], [[-6141, 3542], [-6037, 4053], [-6141, 3542]]),
   shuttle('III', 18, 22, [-7680, 3580], [[-6141, 3470], [-6037, 3964], [-6141, 3470]]), shuttle('IV', 19, 23, [-7680, 3620], [[-6320, 3850], [-6205, 3960], [-6340, 3990]]),
   { name: 'Bloated Belly', model: 'ship', era: 1, npc: 'Bloated_Belly', period: 360, legs: [
-    { zone: 'timorous', start: at(15), way: [[15]], stops: { 40: { pier: [3770, 6158, 10] } } }, { zone: 'overthere', start: at(12), way: [[15]], stops: { 13: { to: [2754, 3501], pier: [2732, 3440, -159.7] } } }] },
+    { zone: 'timorous', start: at(15), way: [[15]], z: -6.6, stops: { 40: { pier: [3770, 6158, 10] } } }, { zone: 'overthere', start: at(12), way: [[15]], stops: { 13: { to: [2754, 3501], pier: [2732, 3440, -159.7] } } }] },
   { name: "Pirate Runners' Skiff", model: 'launch', era: 2, npc: 'pirate_runners_skiff', period: 240, legs: [
-    { zone: 'nro', start: at(14), way: [[3]], z: -5.5, stops: { 6: { pier: [-810, 800, 1] } } }, { zone: 'iceclad', start: at(16), way: [[2]], stops: { 5: { pier: [-20320, 3945, -27] } } }] },
+    { zone: 'nro', start: at(14), way: [[3]], z: RAFT - 6.4, stops: { 6: { pier: [-810, 800, 1] } } }, { zone: 'iceclad', start: at(16), way: [[2]], z: RAFT - 40.2, stops: { 5: { pier: [-20320, 3945, -27] } } }] },
   { name: 'Icebreaker', model: 'gns', era: 2, npc: 'Icebreaker', legs: [{ zone: 'iceclad', start: 0, way: [[1]], z: -52,
     stops: { 1: { to: [292, 5368], pier: [345, 5320, -18], name: 'the eastern shore' }, 71: { to: [-19105, 4035], pier: [-19165, 4100, -18], name: 'the western shore' }, 111: { to: [292, 5368], h: 0 } } }] },
   { name: 'The Gwenavyne', model: 'launch', era: 0, npc: 'The_Gwenavyne', legs: [{ zone: 'halas', start: 0, points: [[12, -441], [12, -100], [12, -441]], z: -4,
