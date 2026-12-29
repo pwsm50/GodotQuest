@@ -14,6 +14,12 @@
 - In the private copy of the Fire Giant Castle the giants are stronger: King Tranix, Warlord Skarlon and Magi Rokyl have 75% more health and hit two to four times as hard, their giants 25% more health and twice as hard. In the open world nothing has changed. See [raid tuning](docs/reference/raid-tuning.md).
 - A creature that ran out of a test player's sight kept its fear and other spells forever. Their time goes on now.
 
+## Unreleased — Flags that wait for the raid
+
+- In a private copy whoever gives a flag stays as long as somebody is locked to it, also when it was empty for hours or the server was started again. Events that were already won, such as a ring of the Plane of Earth, stay won.
+- Private copies of the Plane of Time each keep their own dead. Before, a new copy could begin without the gods beaten in the last one.
+- Coirnav can no longer be hurt before his guards are dead, and events that wait for several creatures to die also notice when they die in the same moment. See [planar flags](docs/reference/planar-flags.md).
+
 ## Unreleased — Debuffs and buffs say all they do
 
 - The text of a debuff now names every effect. New are blindness, which turns the view almost black, and poison, disease and curse with the counters a cure has to remove. An example is the Itraer Vius Touch in the Akheva Ruins.

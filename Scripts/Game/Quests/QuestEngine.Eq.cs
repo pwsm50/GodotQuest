@@ -22,16 +22,26 @@ internal sealed partial class QuestEngine
     }
 
     private object? Owner => (object?)_current ?? _encounter;
-    /// <summary>Whoever gives a flag for a dead boss.</summary>
-    private static bool GivesFlags(object owner) => owner is Life { Script: { } script } && QuestScripts.Read(script)?.Contains("a character flag") == true;
+    /// <summary>Whoever gives a flag for a dead boss, or a piece of the key to the Plane of Time.</summary>
+    private static bool GivesFlags(Life who) => who.Script is { } script && QuestScripts.Read(script) is { } text && (text.Contains("a character flag") || text.Contains("ClientCanFlag"));
     /// <summary>Planes where a chain of creatures leads to the boss, and each of them comes only once.</summary>
-    private static readonly string[] Chains = ["codecay", "bothunder", "solrotower"];
+    private static readonly string[] Chains = ["codecay", "bothunder", "solrotower", "poair", "poearthb"];
+    /// <summary>The Mystical Arbitor of Earth. The events before him may still run out of time, and then begin anew.</summary>
+    private const int Arbitor = 218375;
     /// <summary>
     /// In a private copy nothing comes back. So the next one of a chain waits however long the raid takes, and whoever gives the flag waits for
     /// everybody who should get it.
     /// </summary>
     private bool Stays(object owner, string timer, double seconds)
-        => World.IsCopy && timer == "depop" && owner is Life && (seconds >= 1800 && Chains.Contains(World.Zone) || seconds >= 600 && GivesFlags(owner));
+    {
+        if (!World.IsCopy || owner is not Life who) return false;
+        // The one who began the way to Fennin Ro is dead for good.
+        if (timer == "fail" && World.Zone == "pofire") return true;
+        if (timer != "depop" || !(seconds >= 1800 && (Chains.Contains(World.Zone) || who.Type == Arbitor) || seconds >= 600 && GivesFlags(who))) return false;
+        who.Waits = true;
+        World.Remember();
+        return true;
+    }
     private static readonly DynValue Nothing = DynValue.Nil;
 
     private DynValue? Eq(string name, LuaArgs a)
@@ -135,12 +145,12 @@ internal sealed partial class QuestEngine
             // ---- what a character's quests remember
             case "set_global": Remember(a.Text(0), a.Text(1), a.Int(2), a.Text(3)); return Nothing;
             case "target_global": Remember(a.Text(0), a.Text(1), 5, a.Text(2)); return Nothing;
-            case "delete_global": if (!World.IsCopy || !ForEverybody.Contains(a.Text(0))) World.Memory.Forget(a.Text(0), _current?.Type ?? 0, World.ZoneId); return Nothing;
+            case "delete_global": if (!World.IsCopy || !ForEverybody.Contains(a.Text(0))) World.Memory.Forget(Named(a.Text(0)), _current?.Type ?? 0, World.ZoneId); return Nothing;
             case "get_qglobals":
             {
                 int type = (a.Creature(0) ?? _current)?.Type ?? 0;
                 var marks = new Table(_lua);
-                foreach (var (key, value) in World.Memory.For(type, World.ZoneId, World.Date)) marks[key] = value;
+                foreach (var (key, value) in Marks(type)) marks[key] = value;
                 return DynValue.NewTable(marks);
             }
 
@@ -224,6 +234,7 @@ internal sealed partial class QuestEngine
         return _clocks.Find(c => c.Owner.Equals(Owner) && c.Name == name);
     }
 
+    internal void Signal(SpawnedNpc npc, int what) => Signal(npc, DynValue.NewNumber(what));
     internal void Signal(SpawnedNpc npc, DynValue what, DynValue? data = null) => Fire(npc, "signal", e => { e["signal"] = what; e["data"] = data ?? DynValue.Nil; });
 
     private DynValue Spawn(LuaArgs a)
@@ -251,6 +262,6 @@ internal sealed partial class QuestEngine
         if (World.IsCopy && ForEverybody.Contains(name)) return;
         long now = World.Date, unit = lasts.Length == 0 ? 0 : char.ToUpperInvariant(lasts[0]) switch { 'S' => 1, 'M' => 60, 'H' => 3600, 'D' => 86400, 'Y' => 31536000, _ => 0 };
         long ends = unit > 0 && long.TryParse(lasts[1..], out long count) ? now + count * unit : 0;
-        World.Memory.Set(name, value, (scope & 1) != 0 ? 0 : _current?.Type ?? 0, (scope & 4) != 0 ? 0 : World.ZoneId, ends);
+        World.Memory.Set(Named(name), value, (scope & 1) != 0 ? 0 : _current?.Type ?? 0, (scope & 4) != 0 ? 0 : World.ZoneId, ends);
     }
 }

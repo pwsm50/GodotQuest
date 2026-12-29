@@ -509,7 +509,7 @@ internal static class OnlineChecks
             }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "copies")
             {
-                await CopyChecks.Online(app, friend, guest.Id, look, moves, Tell, Said, Check, Until, Wait);
+                await CopyChecks.Online(app, friend, guest.Id, look, moves, Tell, Said, Check, Until, Wait, files);
                 return failures == 0;
             }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "crowd")

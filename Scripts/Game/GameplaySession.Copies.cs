@@ -72,6 +72,61 @@ public partial class GameplaySession
         }
     }
 
+    // ---- what waits for the raid while the copy sleeps
+
+    private readonly HashSet<int> _passed = [];
+    private WorldSave.Helper[] _helpers = [];
+
+    private WorldSave.Helper[]? CaptureHelpers()
+    {
+        if (_world.Gate is not { } gate || Quests == null) return null;
+        // Before the scripts run, they are still where the last save says.
+        if (!_questsRun) return _helpers.Length > 0 ? _helpers : null;
+        var ends = gate.Events.SelectMany(e => e.Ends).ToHashSet();
+        var all = Quests.Waiting(n => IsScripted(n) && ends.Contains(n.Def.NpcTypeId)).Select(l =>
+        {
+            var at = _questWorld.PlaceOf(l.Npc);
+            return new WorldSave.Helper(l.Type, at.X, at.Y, at.Z, at.Heading, l.Safe);
+        }).ToArray();
+        return all.Length > 0 ? all : null;
+    }
+
+    /// <summary>The scripts have begun in a copy that was asleep. Whoever waited for the raid is there again, and so is the way to what is left.</summary>
+    private void WakeHelpers()
+    {
+        if (_world.Gate is not { } gate || Quests == null) return;
+        foreach (var helper in _helpers)
+        {
+            if (Quests.OfType(helper.Type).Any() || Fallen.Contains(helper.Type) || _passed.Contains(helper.Type)) continue;
+            if (_questWorld.Spawn(helper.Type, 0, new(helper.X, helper.Y, helper.Z, helper.Heading)) is { } npc) Quests.Return(npc, helper.Safe);
+        }
+        _helpers = [];
+        foreach (var e in gate.Events)
+        {
+            bool Reached(int type) => _passed.Contains(type) || Fallen.Contains(type) || Quests.OfType(type).Any();
+            if (e.Sum != 0 && Reached(e.Sum)) continue;
+            if (e.Ends.Any(t => _passed.Contains(t) || Fallen.Contains(t)))
+            {
+                if (e.Teller != 0) Quests.Later(() => { foreach (var teller in Quests.OfType(e.Teller).ToList()) Quests.Signal(teller, e.Signal); });
+                continue;
+            }
+            if (e.Ends.Any(Reached)) continue;
+            var places = Content.Npcs.Where(n => n.Def.Point is { } p && p.Event == null && !IsScripted(n) && p.Group.Entries.Any(t => e.Begins.Contains(t.Type))).ToList();
+            var living = places.Where(n => n.IsAlive).DistinctBy(n => n.Def.NpcTypeId).ToList();
+            foreach (var dead in places.Where(n => !n.IsAlive).ToList())
+                if (!e.Counts || living.Count == 0) Content.Refill(dead);
+                else Quests.Later(() => { foreach (var one in living.Where(n => n.IsAlive)) Quests.Signal(one, dead.Def.Point!.Id); });
+        }
+    }
+
+    /// <summary>Somebody has died in a private copy whom an event waited for.</summary>
+    private void NotePassed(int type)
+    {
+        if (_world.Gate is not { } gate || Online != null || !gate.Events.Any(e => e.Sum == type || e.Ends.Contains(type)) || !_passed.Add(type)) return;
+        Changed = true;
+        WorldChanged?.Invoke();
+    }
+
     internal bool CarriesForTest(int item) => _questWorld.Has(item);
     internal void BringStage(RaidStage stage) => _questWorld.Spawn(stage.Boss, 0, new(stage.X, stage.Y, stage.Z, stage.Heading));
 
@@ -85,6 +140,8 @@ public partial class GameplaySession
         if (_world.Copy is not { } place || _world.Gate is not { } gate || Online != null) return;
         Fallen.UnionWith(save?.Fallen ?? []);
         _keptUntil = save?.KeptUntilMs ?? 0;
+        _passed.UnionWith(save?.Passed ?? []);
+        _helpers = save?.Helpers ?? [];
         if (!IsServer && !Escape.DebugEnabled && RaidPlaces.GetValueOrDefault(gate.Key) == place) Fallen.UnionWith(gate.Bosses.Where(RaidWaits.ContainsKey));
         RemoveBosses(Fallen);
     }
@@ -109,6 +166,7 @@ public partial class GameplaySession
             TurnFight(ArenaPhase.Quiet);
         }
         Fallen.Clear();
+        _passed.Clear();
         FallenForgotten?.Invoke();
         Changed = true;
     }
@@ -487,6 +545,7 @@ public partial class GameplaySession
     /// <summary>A boss has fallen in a private copy.</summary>
     private void NoteWait(int boss)
     {
+        NotePassed(boss);
         if (Online != null || _world.Gate is not { } gate || !gate.Bosses.Contains(boss)) return;
         Fallen.Add(boss);
         // The server keeps the lockouts itself.
