@@ -12,7 +12,7 @@ internal sealed partial class DragonEgg : StaticBody3D
     private const float Wide = .74f, Floats = .18f, NameMeters = 16f, SeenMeters = 250f;
 
     private readonly Node3D _body = new() { Name = "Body" };
-    private readonly ShaderMaterial _shell, _aura, _pool;
+    private readonly ShaderMaterial _shell, _inside, _aura, _pool;
     private readonly OmniLight3D _light;
     private readonly GpuParticles3D _sparks, _motes;
     private readonly Label3D _label;
@@ -40,7 +40,8 @@ internal sealed partial class DragonEgg : StaticBody3D
         AddChild(new CollisionShape3D { Shape = new CapsuleShape3D { Radius = Wide, Height = Height + Floats }, Position = Vector3.Up * (Height + Floats) / 2f });
         AddChild(_body);
         const GeometryInstance3D.ShadowCastingSetting off = GeometryInstance3D.ShadowCastingSetting.Off;
-        _shell = new ShaderMaterial { Shader = new Shader { Code = "shader_type spatial;\nrender_mode specular_schlick_ggx;\nuniform float life = 1.0;\nvarying vec3 at;\n" + Rainbow + """
+        // The egg is see-through. Its far side is drawn first and the near side over it, so that no face is ever drawn in the wrong order.
+        ShaderMaterial Faces(string hidden, int order) => new() { RenderPriority = order, Shader = new Shader { Code = "shader_type spatial;\nrender_mode depth_draw_never, " + hidden + ";\nuniform float life = 1.0;\nvarying vec3 at;\n" + Rainbow + """
             varying flat vec3 middle;
             varying flat float own;
             void vertex() { at = VERTEX; middle = vec3(UV, UV2.x); own = UV2.y; }
@@ -48,7 +49,7 @@ internal sealed partial class DragonEgg : StaticBody3D
                 // Each face has one color, which changes with the angle from which it is seen and with the light that drifts inside.
                 vec3 n = normalize(NORMAL);
                 vec3 v = normalize(-(VIEW_MATRIX * MODEL_MATRIX * vec4(middle, 1.0)).xyz);
-                float facing = clamp(dot(n, v), 0.0, 1.0);
+                float facing = abs(dot(n, v));
                 float swirl = noise(middle * 2.6 + vec3(0.0, -TIME * 0.35, TIME * 0.2));
                 vec3 color = mix(vec3(0.7), rainbow(facing * 0.8 + middle.y * 0.3 + swirl * 0.5 + own * 0.22 + TIME * 0.045), 0.8);
                 // Now and then a face catches the light.
@@ -58,8 +59,13 @@ internal sealed partial class DragonEgg : StaticBody3D
                 ROUGHNESS = 1.0;
                 SPECULAR = 0.0;
                 EMISSION = life * (color * (0.08 + 0.38 * swirl) + mix(color, vec3(1.0), 0.4) * (rim * 0.2 + glint * 0.7)) + (1.0 - life) * color * 0.04 * rim;
+                // Faces seen from the side are denser, as in glass.
+                ALPHA = mix(0.75, clamp(0.42 + 0.4 * rim + 0.3 * glint, 0.0, 1.0), life);
             }
             """ } };
+        _inside = Faces("cull_front", 4);
+        _shell = Faces("cull_back", 5);
+        _body.AddChild(new MeshInstance3D { Name = "Inside", Mesh = Cut(), MaterialOverride = _inside, CastShadow = off, VisibilityRangeEnd = SeenMeters });
         _body.AddChild(new MeshInstance3D { Name = "Shell", Mesh = Cut(), MaterialOverride = _shell, VisibilityRangeEnd = SeenMeters });
         _aura = new ShaderMaterial { RenderPriority = 3, Shader = new Shader { Code = "shader_type spatial;\nrender_mode unshaded, blend_add, depth_draw_never, cull_front, shadows_disabled;\nuniform float life = 1.0;\nvarying vec3 at;\n" + Rainbow + """
             void vertex() { at = VERTEX; }
@@ -114,7 +120,7 @@ internal sealed partial class DragonEgg : StaticBody3D
             DrawPass1 = new QuadMesh
             {
                 Size = Vector2.One * size,
-                Material = new ShaderMaterial { RenderPriority = 4, Shader = new Shader { Code = """
+                Material = new ShaderMaterial { RenderPriority = 6, Shader = new Shader { Code = """
                     shader_type spatial;
                     render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabled;
                     varying float twinkle;
@@ -215,7 +221,7 @@ internal sealed partial class DragonEgg : StaticBody3D
         if (_life != wanted)
         {
             _life = Mathf.MoveToward(_life, wanted, dt / 1.5f);
-            foreach (var part in new[] { _shell, _aura, _pool }) part.SetShaderParameter("life", _life);
+            foreach (var part in new[] { _shell, _inside, _aura, _pool }) part.SetShaderParameter("life", _life);
         }
         if (_sparks.Emitting != Awake) _sparks.Emitting = _motes.Emitting = Awake;
         // Dark, it settles on the ground.
