@@ -184,6 +184,12 @@ internal static class OnlineChecks
             await Picture("2b-servers", .5);
             app.LoginPage!.FindChildren("*", "Button", true, false).OfType<Button>().First(b => b.Text == "Back").EmitSignal(BaseButton.SignalName.Pressed);
 
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "meteorite")
+            {
+                Tell("expansions kunark"); // the Burning Woods are closed on a new server
+                await Until(() => friend.Expansion == Expansions.Kunark, "word of the opened expansion", 10);
+            }
+
             // The first player's character is made on the server.
             app.Menu!.ShowCreation();
             app.Menu.SetDraft(Make("Firsty", "gfaydark", OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") switch { "melody" => ClassId.Bard, "recovery" => ClassId.Cleric, "focus" => ClassId.Magician, _ => ClassId.Warrior }).Draft);
@@ -379,6 +385,11 @@ internal static class OnlineChecks
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "portal")
             {
                 Check(await FearPortalChecks.RunIn(game, app.World, Check), "every race runs into the portal to the Plane of Fear on a server");
+                return failures == 0;
+            }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "meteorite")
+            {
+                Check(await MeteoriteChecks.Run(game, app.World, (name, wait) => Picture(name, (float)wait)), "the meteorite smolders on a server");
                 return failures == 0;
             }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "melody")

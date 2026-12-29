@@ -1,5 +1,9 @@
 # EverQuest changelog
 
+## Unreleased — The meteorite in the Burning Woods smolders
+
+- The meteorite in its crater is dark crust over glowing cracks now, on burnt ground. It lights the crater, smokes and throws embers, and the air over it shimmers. It is only a look and hurts nobody. See [the meteorite](docs/reference/meteorite.md).
+
 ## Unreleased — Search the spell book by effect
 
 - The search of the spell book also finds spells by what they do, in the usual words: charm, mes or mez, root, snare, slow, haste, stun, fear, nuke, dot, heal, invis, sow, port, rez, stats and resists such as "str" or "fire resist". Words can be combined, such as "group haste". Names work as before, also without apostrophes. See [spell book search](docs/reference/spell-search.md).
