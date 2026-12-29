@@ -1,5 +1,9 @@
 # EverQuest changelog
 
+## Unreleased — Test players stay down until the fight is over
+
+- Test players who fell could stand up with full health in the middle of a fight, when their enemy was out of their reach for a moment. The ten seconds now begin when the fight is over.
+
 ## Unreleased — Terrorantula's loot
 
 - Terrorantula drops 1 to 3 of twelve new items, two new consumables, 20 Terrorantula Silk, and his tarantula leg or heart. Among them: a dagger that lays eggs in wounds, a shield whose hairs blind enemies, a tunic that is left behind instead of its wearer, and a bag that stays with the dead.
