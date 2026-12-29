@@ -13,7 +13,7 @@ public partial class ContentWorldRenderer
     private const float Foot = .3048f;
     /// <summary>How they are struck, before they get away.</summary>
     private const string Struck = "d02";
-    private const float ChestSize = 60f, ChestFallMeters = 6f, ChestFallSeconds = .75f;
+    private const float ChestSize = .6f, ChestFallMeters = 6f, ChestFallSeconds = .75f;
 
     private sealed class Flight
     {
@@ -232,16 +232,15 @@ public partial class ContentWorldRenderer
     // ------------------------------------------------------------------------------------------------ the chest
 
     private Task<Mesh?>? _chest;
-    /// <summary>The iron-bound chest that stands in Nagafen's own lair. Null when EverQuest's files are not there.</summary>
+    /// <summary>The iron-bound chest that stands in Nagafen's own lair. Null when that zone has not been prepared.</summary>
     private Task<Mesh?> Chest() => _chest ??= EngineWork.Run(() =>
     {
         try
         {
-            if (_assetsRoot == null) return null;
-            var models = EqObjectModels.Load(EqObjectModels.Installations(_assetsRoot, "soldungb"), "soldungb", new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "CHEST3" });
-            return (Mesh?)new DoorModels(models, Foot).Get("CHEST3", ChestSize, true)?.Mesh;
+            if (_assetsRoot == null || !EqAssetsIndex.Load(_assetsRoot).Zones.TryGetValue("soldungb", out var lair) || !File.Exists(lair.FileFull)) return null;
+            return (Mesh?)ZoneObjectMesh.Read(lair.FileFull, "chest3", Foot * ChestSize);
         }
-        catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException or ArgumentException or InvalidOperationException)
+        catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException or ArgumentException or InvalidOperationException or System.Text.Json.JsonException or KeyNotFoundException)
         {
             GD.PushWarning($"EverQuest: the dragons' chest cannot be read: {ex.Message}");
             return null;
@@ -268,6 +267,8 @@ public partial class ContentWorldRenderer
         foreach (float z in new[] { -.95f, 0f, .95f }) Box(new(1.84f, 1.24f, .16f), new(0f, .62f, z), bands);
         return mesh;
     }
+
+    internal bool IsChest(string id) => _corpses.TryGetValue(id, out var body) && body.Holder.Name.ToString().StartsWith("Chest_", StringComparison.Ordinal);
 
     private void ShowChest(CampCheck.Game.Items.Remains record)
     {

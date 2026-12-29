@@ -79,6 +79,14 @@ public partial class GameplaySession
         return true;
     }
 
+    /// <summary>A beaten dragon's chest opens with either button.</summary>
+    private bool ClickChest(Vector2 screen)
+    {
+        if (Actors.PickCorpse(_world.CameraRig.Camera, screen) is not { } id || !Actors.IsChest(id)) return false;
+        OpenCorpse(id);
+        return true;
+    }
+
     internal void TouchEgg()
     {
         if (_fight == null || _world.Player is not { } player || !Character.IsAlive || Character.IsUnconscious) return;

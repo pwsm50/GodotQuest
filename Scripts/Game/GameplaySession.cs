@@ -752,7 +752,7 @@ public partial class GameplaySession : Node
         return true;
     }
 
-    private void TrySelectByClick(Vector2 screenPos)
+    internal void TrySelectByClick(Vector2 screenPos)
     {
         if (Actors.PickVisible(_world.CameraRig.Camera, screenPos) is { } npc)
         {
@@ -760,7 +760,7 @@ public partial class GameplaySession : Node
             SelectTarget(npc);
         }
         else if (Sheet.DropOnGround()) return;
-        else if (!ClickCorpse(screenPos) && !ClickGround(screenPos) && !ClickEgg(screenPos) && !ClickDoor(screenPos) && !ClickBoat(screenPos)) ClickPlatform(screenPos);
+        else if (!ClickCorpse(screenPos) && !ClickChest(screenPos) && !ClickGround(screenPos) && !ClickEgg(screenPos) && !ClickDoor(screenPos) && !ClickBoat(screenPos)) ClickPlatform(screenPos);
     }
 
     /// <summary>A right-click on a corpse opens what is on it. On a merchant or a guild master it goes straight to business, past any conversation.</summary>
@@ -777,7 +777,7 @@ public partial class GameplaySession : Node
     {
         if (Graves.All.Find(c => c.Id == id) is { } own) LootCorpse(own);
         else if (Loot.Pending.Concat(Loot.Free).Any(c => c.Id == id)) LootPanel.Open();
-        else if (!_bodies.TryGetValue(id, out var theirs)) ShowMessage("There is nothing left on this corpse.");
+        else if (!_bodies.TryGetValue(id, out var theirs)) ShowMessage(Actors.IsChest(id) ? "The chest is empty." : "There is nothing left on this corpse.");
         else ShowMessage(theirs.Named ? "Only its owner can take what is on this corpse." : "This loot belongs to someone else for now.");
     }
 

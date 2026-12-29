@@ -4,6 +4,8 @@
 
 The 168 bosses of the later expansions are [found by the data](later-zones.md) and use the general rules only.
 
+Nagafen and Vox do not die in their lairs but fly away, and can be fought together in the Arena: [Nagafen and Vox in the air](dragon-flight.md).
+
 ## Where the parts are
 
 | Part | File |

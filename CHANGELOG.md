@@ -1,5 +1,12 @@
 # EverQuest changelog
 
+## Unreleased — Nagafen and Vox, together
+
+- Lord Nagafen and Lady Vox no longer die in their lairs. Beaten, they fly out through the hole in the ceiling and leave a large iron chest with the loot. Click it to open the loot window.
+- A prismatic egg stands in the gate of the Arena. Characters who have beaten both dragons can click it. Both fly in, circle once and wait over the platform, and then have to be fought at the same time. Kills from before this update do not count. Debug mode opens the egg for everyone.
+- Rules and choices: [Nagafen and Vox in the air](docs/reference/dragon-flight.md).
+- Game and server have to be updated together.
+
 ## Unreleased — Flat ladders are run up
 
 - Ladders of 65 degrees or flatter, such as the leaning one in Permafrost, are run up and down like a hill instead of climbed. There are seven: in Permafrost, both parts of Guk and Ak'Anon.

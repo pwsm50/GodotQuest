@@ -82,6 +82,14 @@ internal static class DragonChecks
         camera.QueueFree();
     }
 
+    /// <summary>A click at a place in the world, seen from beside it.</summary>
+    private static void Click(WorldSession world, GameplaySession game, Vector3 at, Vector3 from)
+    {
+        var camera = world.CameraRig.Camera;
+        camera.LookAtFromPosition(at + from, at);
+        game.TrySelectByClick(camera.UnprojectPosition(at));
+    }
+
     private static async Task Lair(WorldSession world, Action<bool, string> check, Func<Func<bool>, string, double, Task> until, Func<string, double, Task>? capture)
     {
         var game = world.Gameplay!;
@@ -116,8 +124,9 @@ internal static class DragonChecks
         var chest = game.Actors.CorpseOf(left!.Id)!.GetNode<Node3D>("Model");
         check(chest.Visible && MathF.Abs(chest.Position.Y) < .01f, "the chest lies on the ground");
         await Picture(world, capture, $"dragon-{name}-chest", at + new Vector3(5, 3, 4), at + Vector3.Up * .6f);
-        var camera = world.CameraRig.Camera;
-        world.Player.TeleportTo(at + new Vector3(6, .5f, 0));
+        game.LootPanel.Close();
+        Click(world, game, chest.GlobalPosition + Vector3.Up * .5f, new Vector3(5, 4, 1));
+        check(game.LootPanel.Visible, "a click on the chest opens the loot window");
         var saved = System.Text.Json.JsonSerializer.Deserialize<Game.Items.Remains>(System.Text.Json.JsonSerializer.Serialize(left))!;
         check(saved.Chest && saved.Bare().Chest, "saves and other players' games know that it is a chest");
         game.Loot.TakeAll();
@@ -147,7 +156,7 @@ internal static class DragonChecks
         game.TouchEgg();
         check(fight.Phase == ArenaPhase.Quiet, "nor somebody far away");
         player.TeleportTo(egg + new Vector3(3, .3f, 3));
-        game.TouchEgg();
+        Click(world, game, egg + Vector3.Up * 1.1f, new Vector3(-2, 1, 5));
         check(fight.Phase == ArenaPhase.Arriving && game.Actors.ComingCount == 2, "whoever has beaten both calls them");
         int shot = 0;
         Vector3 middle = game.RingMiddle;
