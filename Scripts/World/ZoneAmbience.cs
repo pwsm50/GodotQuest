@@ -69,7 +69,7 @@ internal sealed partial class ZoneAmbience : Node3D
         Loaded = true;
         if (!_reading.IsCompletedSuccessfully) { GD.PushWarning("The sounds of this zone cannot be read. " + _reading.Exception?.GetBaseException().Message); return; }
         (var all, From) = _reading.Result;
-        if (all.Count > 0 && EqZoneMapper.TryLoad(_world.AssetsRoot, _world.ZoneCode, _world.Meta.UnitScale) is { } map) Place(all, map.ToWorld);
+        if (all.Count > 0 && _world.Places is { } map) Place(all, map.ToWorld);
     }
 
     internal void Place(IEnumerable<Emitter> all, Func<float, float, float, Vector3> toWorld)

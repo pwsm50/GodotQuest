@@ -35,7 +35,7 @@ public partial class GameplaySession
     private void LoadFerries()
     {
         if (IsServer || Sailings.SmallBoats(_world.ZoneCode).Length == 0 && !Sailings.All.Any(b => b.Legs.Any(l => l.Zone == _world.ZoneCode) && Sailings.Sails(b, _world.ZoneCode))
-            || EqZoneMapper.TryLoad(_world.AssetsRoot, _world.ZoneCode, _world.Meta.UnitScale) is not { } mapper) return;
+            || _world.Places is not { } mapper) return;
         Ferries = new Ferries(mapper, _world.AssetsRoot, _world.ZoneCode, _world.Meta.UnitScale, _world.Water);
     }
 

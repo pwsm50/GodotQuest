@@ -21,6 +21,8 @@ public partial class GameplaySession
     /// <summary>Set while everything is put into the scene in one long frame.</summary>
     internal bool WindowsLater;
     internal int WindowsWaiting => _later.Count;
+    /// <summary>Quest scripts begin in the third frame after a crossing. The windows follow two frames later.</summary>
+    private bool Settled => _later.Count == 0 || _settle < 2;
 
     private void AddWindow(CanvasLayer window)
     {

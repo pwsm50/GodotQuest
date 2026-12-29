@@ -140,7 +140,7 @@ public partial class GameplaySession : Node
         float oz = _world.Meta.Focus.Z;
         var focus = new Vector3(ox, _world.Meta.Focus.Y, oz);
         string placementNote;
-        _mapper = EqZoneMapper.TryLoad(_world.AssetsRoot, _world.ZoneCode, _world.Meta.UnitScale);
+        _mapper = _world.Places;
         if (_mapper != null)
         {
             int placed = ZoneEqPlacement.Apply(def, _mapper, focus, out int unresolved);

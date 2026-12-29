@@ -142,7 +142,7 @@ public partial class GameplaySession
         if (_portals == null)
         {
             var here = ZoneExits.Portals.Where(p => p.Zone == _world.ZoneCode).ToArray();
-            _portals = here.Length > 0 && EqZoneMapper.TryLoad(_world.AssetsRoot, _world.ZoneCode, _world.Meta.UnitScale) is { } mapper
+            _portals = here.Length > 0 && _world.Places is { } mapper
                 ? here.Select(p => (p, mapper.ToWorld(p.At[0], p.At[1], p.At[2]), p.Reach * Unit(mapper), p.Down * Unit(mapper), p.Up * Unit(mapper))).ToArray() : [];
             static float Unit(EqZoneMapper mapper) => mapper.ToWorld(1f, 0f, 0f).DistanceTo(mapper.ToWorld(0f, 0f, 0f));
         }

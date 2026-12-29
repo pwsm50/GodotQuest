@@ -207,6 +207,7 @@ internal static class AheadChecks
                 if (finished == 0 && done()) finished = (now - start) / 1e6;
                 if (now - start > 90e6) throw new TimeoutException(what);
             }
+            Pace.PrintMarks();
             var sorted = frames.Order().ToList();
             GD.Print($"PACE {app.World?.ZoneCode} {what}: done after {finished:0.00} s; {frames.Count} frames, mean {frames.Average():0.0} ms, 99% under {sorted[(int)(sorted.Count * .99)]:0.0}, longest {sorted[^1]:0.0}, over 25 ms {frames.Count(f => f > 25)}, over 50 ms {frames.Count(f => f > 50)}; most main thread work {works.Max():0} ms; {WormholeChecks.Compiled() - compiled} pipelines; {Memory()}");
         }

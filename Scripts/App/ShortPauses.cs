@@ -22,6 +22,11 @@ internal static class ShortPauses
     /// </summary>
     internal static void SweepSoon() => _sweepAt = Environment.TickCount64 + SweepAfterMs;
 
+    private static long _notBefore;
+
+    /// <summary>For moments in which a pause would come on top of a long frame.</summary>
+    internal static void Hold(int ms) => _notBefore = Environment.TickCount64 + ms;
+
     /// <summary>Once in every frame.</summary>
     internal static void Tick()
     {
@@ -31,7 +36,7 @@ internal static class ShortPauses
             // On a thread of its own, beside the game.
             GC.Collect(2, GCCollectionMode.Forced, blocking: false);
         }
-        if (_busy) return;
+        if (_busy || Environment.TickCount64 < _notBefore) return;
         long made = GC.GetTotalAllocatedBytes();
         if (GC.CollectionCount(0) is var count && count != _seen) (_seen, _last) = (count, made);
         if (made - _last < Pile) return;

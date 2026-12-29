@@ -41,7 +41,7 @@ public partial class GameplaySession
         if (defs.Length == 0) return;
         var installations = EqObjectModels.Installations(_world.AssetsRoot, _world.ZoneCode);
         if (installations.Count == 0
-            || EqZoneMapper.TryLoad(_world.AssetsRoot, _world.ZoneCode, _world.Meta.UnitScale) is not { } mapper)
+            || _world.Places is not { } mapper)
         {
             GD.PushWarning($"EverQuest: {_world.ZoneCode} has doors, but the EverQuest installation or the zone's regions map was not found, so none are shown.");
             return;

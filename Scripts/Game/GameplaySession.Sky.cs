@@ -28,7 +28,7 @@ public partial class GameplaySession
             WorldChanged?.Invoke();
         };
         if (_world.ZoneCode != SkyPlatforms.Zone) return;
-        if (EqZoneMapper.TryLoad(_world.AssetsRoot, _world.ZoneCode, _world.Meta.UnitScale) is not { } mapper)
+        if (_world.Places is not { } mapper)
         {
             GD.PushWarning("EverQuest: no regions map for the Plane of Sky, so its runed platforms cannot be placed.");
             return;

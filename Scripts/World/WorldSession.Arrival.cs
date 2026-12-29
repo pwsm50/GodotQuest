@@ -119,7 +119,7 @@ public sealed partial class WorldSession
             if (later) detached.Add(node);
             else node.QueueFree();
         }
-        await Empty(false);
+        await Empty(false, later);
         if (later) await ClearAwayAsync(detached);
         Pace.Step("free the old zone", root.Free);
     }

@@ -147,7 +147,7 @@ public partial class GameplaySession
     {
         if (Quests == null) return;
         // On a server the scripts wait until it has said who runs this zone.
-        if (!_questsRun && !IsShared && (Online == null || _zoneKnown)) BeginQuests();
+        if (!_questsRun && Settled && !IsShared && (Online == null || _zoneKnown)) BeginQuests();
         if (_questsRun)
         {
             _questWorld.Tick(dt);

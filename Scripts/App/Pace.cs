@@ -8,7 +8,7 @@ namespace CampCheck;
 /// thread at the start of the next frame, all of it at once. Work inside <see cref="Gently"/> therefore stops when it has made
 /// enough for one frame. Everything else runs as fast as it can.
 /// </summary>
-internal static class Pace
+internal static partial class Pace
 {
     private const double MsPerFrame = 5;
     private static readonly AsyncLocal<Budget?> Current = new();
@@ -47,7 +47,20 @@ internal static class Pace
     }
 
     /// <summary>For finding out what a slow frame was busy with.</summary>
-    internal static void Mark(string text) { if (Report) GD.Print($"EverQuest: step at {Time.GetTicksMsec()} {text}"); }
+    internal static void Mark(string text) { if (Report) Marks.Enqueue($"EverQuest: step at {Time.GetTicksMsec()} {text}"); }
+
+    private static readonly System.Collections.Concurrent.ConcurrentQueue<string> Marks = new();
+
+    /// <summary>Printing takes 2 to 3 ms a line on Windows, so the lines wait until nothing is being measured.</summary>
+    internal static void PrintMarks() { while (Marks.TryDequeue(out var line)) GD.Print(line); }
+
+    private sealed partial class Probe : Node { public override void _Process(double delta) => Lap("up to the end of " + GetParent().Name); }
+
+    /// <summary>Says how long each child and everything in it took to process, for a node of the scene.</summary>
+    internal static void Watch(Node node)
+    {
+        if (Report) foreach (var child in node.GetChildren()) child.AddChild(new Probe());
+    }
 
     private static ulong _lap;
 
@@ -56,7 +69,7 @@ internal static class Pace
     {
         if (!Report) return;
         ulong took = Time.GetTicksUsec() - _lap;
-        if (took > 5000) Mark($"{name} took {took / 1000} ms");
+        if (took > 1500) Mark($"{name} took {took / 1000.0:0.0} ms");
         _lap = Time.GetTicksUsec();
     }
 

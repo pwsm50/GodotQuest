@@ -594,7 +594,7 @@ public sealed partial class WorldSession
     internal void Depopulate() => _ = Empty(true);
 
     /// <param name="stays">False when the zone goes too, so the next one who comes here needs nothing ready.</param>
-    private Task Empty(bool stays)
+    private Task Empty(bool stays, bool later = false)
     {
         var gone = new List<Node>();
         // Its windows go a few at a time, so nothing that the server says may still reach it.
@@ -616,7 +616,7 @@ public sealed partial class WorldSession
             node.ProcessMode = Node.ProcessModeEnum.Disabled;
             foreach (var layer in node.GetChildren().Append(node).OfType<CanvasLayer>()) layer.Visible = false;
         }
-        var clearing = ClearAwayAsync(gone);
+        var clearing = ClearAwayAsync(gone, later);
         Player = null;
         if (!stays) return clearing;
         // The creatures took their shared model with them.
@@ -629,9 +629,13 @@ public sealed partial class WorldSession
         return clearing;
     }
 
+    private const int FramesFirst = 6;
+
     /// <summary>Frees a few nodes each frame. A crowded zone takes a quarter of a second to take apart, which would show.</summary>
-    private async Task ClearAwayAsync(List<Node> roots)
+    /// <param name="later">Leaves the first frames in the next zone alone. They have enough to do.</param>
+    private async Task ClearAwayAsync(List<Node> roots, bool later = false)
     {
+        for (int i = 0; later && i < FramesFirst; i++) await NextFrame(_host);
         var clock = Stopwatch.StartNew();
         foreach (var root in roots)
             foreach (Node node in root.GetChildren().Append(root))

@@ -40,11 +40,11 @@ internal static partial class WormholeChecks
 
         public override void _Ready()
         {
-            var last = new Late { ProcessPriority = 100000, Do = () => _at[2] = Time.GetTicksUsec() };
+            var last = new Late { ProcessPriority = 100000, Do = () => { _at[2] = Time.GetTicksUsec(); Pace.Lap("last nodes"); } };
             ProcessPriority = -100000;
             AddChild(last);
-            RenderingServer.Singleton.FramePreDraw += () => _at[3] = Time.GetTicksUsec();
-            RenderingServer.Singleton.FramePostDraw += () => _at[4] = Time.GetTicksUsec();
+            RenderingServer.Singleton.FramePreDraw += () => { _at[3] = Time.GetTicksUsec(); Pace.Lap("deferred work before drawing"); };
+            RenderingServer.Singleton.FramePostDraw += () => { _at[4] = Time.GetTicksUsec(); Pace.Lap("drawing"); };
         }
 
         /// <summary>At the start of a frame: what the one before spent its time on.</summary>
@@ -53,10 +53,16 @@ internal static partial class WormholeChecks
             ulong now = Time.GetTicksUsec();
             Text = $"steps {(_at[1] - _at[0]) / 1000}, nodes {(_at[2] - _at[1]) / 1000}, rest {(_at[3] - _at[2]) / 1000}, drawing {(_at[4] - _at[3]) / 1000}, after {(now - _at[4]) / 1000}";
             _at[0] = now;
-            Pace.Lap("end of the frame");
+            Pace.Lap("physics and what comes after");
         }
 
-        public override void _Process(double delta) => _at[1] = Time.GetTicksUsec();
+        public override void _Process(double delta)
+        {
+            _at[1] = Time.GetTicksUsec();
+            Pace.Lap("deferred work");
+        }
+
+        public override void _PhysicsProcess(double delta) => Pace.Lap("before a physics step");
     }
 
     private sealed partial class Late : Node
@@ -287,6 +293,7 @@ internal static partial class WormholeChecks
                 await Measure(() => !app.Passing, "passage");
                 Check(app.World?.ZoneCode == zone && app.World.Gameplay != null, $"{zone}: longest frame {worst:0.0} ms, most work {busiest:0} ms, {(Time.GetTicksMsec() - begun) / 1000.0:0.0} s in all, {string.Join("; ", app.PortTimes)}");
                 foreach (string s in slow) GD.Print($"WORMHOLE {zone} slow frame {s}");
+                Pace.PrintMarks();
                 if (mode == "times") await Ready();
             }
         }

@@ -42,21 +42,6 @@ public abstract partial class CampCheckApp
     /// <summary>How far before a way into another zone loading begins for somebody who runs this fast.</summary>
     internal static float AheadMeters(float speed) => Math.Clamp(speed * SecondsBefore, NearestMeters, FurthestMeters);
 
-    /// <summary>For measuring: how long the next few pictures take to draw.</summary>
-    private static void MarkDraws(int left)
-    {
-        RenderingServer.FramePreDraw += Before;
-        RenderingServer.FramePostDraw += After;
-        static void Before() => Pace.Mark("drawing");
-        void After()
-        {
-            Pace.Mark("drawn");
-            if (--left > 0) return;
-            RenderingServer.FramePreDraw -= Before;
-            RenderingServer.FramePostDraw -= After;
-        }
-    }
-
     private void LookAhead()
     {
         if (_opts!.SelfTest && !AheadInChecks) return;
@@ -142,12 +127,16 @@ public abstract partial class CampCheckApp
             }
             // A step of the old zone may have called this, and still needs what is about to go.
             await Frame();
+            // The next one is due in one of the short frames that follow.
+            ShortPauses.Hold(600);
+            Pace.Lap("until the crossing");
             if (!SaveNow())
             {
                 Stop();
                 before.ShowMessage("Your character could not be saved, so you stay here.");
                 return;
             }
+            Pace.Lap("save");
             var snapshot = _save;
             if (snapshot == null) (snapshot = new CharacterSave()).Capture(old);
             bool debug = before.Escape.DebugEnabled;
@@ -172,8 +161,10 @@ public abstract partial class CampCheckApp
             double freed = 0;
             bool runs = !waits && body.Autorun;
             var rig = old.CameraRig;
+            Pace.Lap("copy");
             var leaving = old.LeaveBehindAsync(later: true);
             freed = clock.Elapsed.TotalMilliseconds;
+            Pace.Lap("leaving");
             far.Holder.RemoveChild(world.WorldRoot);
             world.Hurry = null;
             world.Parked = false;
@@ -186,6 +177,7 @@ public abstract partial class CampCheckApp
             world.CameraRig.Match(rig);
             if (place.Deck == null && world.Landing(place) is var (at, yaw)) world.ExpectAt(at, yaw);
             world.CameraRig.Camera.MakeCurrent();
+            Pace.Lap("swap");
             double swapped = clock.Elapsed.TotalMilliseconds;
             // Until all of it is there, the screen shows the last picture of the old zone.
             await world.PopulateAsync(this, _opts!, false, null, new Arrival(_ => { }, () => { },
@@ -195,7 +187,9 @@ public abstract partial class CampCheckApp
                     world.Gameplay.Entering = false;
                     player.SetPhysicsProcess(true);
                     player.Autorun = runs;
-                    if (Pace.Report) MarkDraws(6);
+                    Pace.Watch(this);
+                    Pace.Watch(world.WorldRoot);
+                    Pace.Watch(world.Gameplay);
                     CrossedForTest = $"{far.Zone}: {(waits ? "waited" : "at once")}, left {freed:0} ms, swapped {swapped:0} ms, filled {clock.Elapsed.TotalMilliseconds:0} ms, {world.Gameplay.Actors.Following} creatures and {world.Gameplay.WindowsWaiting} windows follow";
                 }), snapshot, null, AtOnce: true));
             _loading?.QueueFree();
