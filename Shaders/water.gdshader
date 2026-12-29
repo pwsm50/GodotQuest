@@ -288,7 +288,7 @@ void fragment() {
 		ALBEDO = mix(ALBEDO, algae, film);
 		EMISSION *= 1.0 - film;
 		ROUGHNESS = mix(ROUGHNESS, 0.55, film);
-		SPECULAR = mix(SPECULAR, 0.35, film);
+		SPECULAR *= mix(0.3, 0.12, film); // slime lies under roofs, where the sun or moon must not gleam on it
 	}
 	METALLIC = 0.0;
 	// Fade the last few centimetres so the shoreline has no hard cut.
