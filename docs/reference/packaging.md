@@ -44,7 +44,7 @@
 - The installed game uses `%APPDATA%\CampCheck\eq-assets`, with the converted zones beside it in `godot-cache`.
 - A game that runs from the project uses `eq-files\eq-assets` and `eq-files\godot-cache` in the project folder. If that has no `eq-assets` and `%APPDATA%\CampCheck` does, it goes on with the ones there. So an older project copy needs no move, and a test copy reads the files of the main project.
 - Converted zones and saved bodies name pictures by full path. `EqPlace.Moved` finds those again after `eq-assets` has moved.
-- On Paul's computer both folders in `%APPDATA%\CampCheck` are to be links (junctions) to `eq-files`, for the installed game. To take one away without its files, use `cmd /c rmdir "%APPDATA%\CampCheck\eq-assets"` without `/s`. Never delete a link with `Remove-Item -Recurse` or `rmdir /s`. The uninstaller leaves `%APPDATA%\CampCheck` alone.
+- On Paul's computer both folders in `%APPDATA%\CampCheck` are links (junctions) to `eq-files` since 2026-12-29, for the installed game. To take one away without its files, use `cmd /c rmdir "%APPDATA%\CampCheck\eq-assets"` without `/s`. Never delete a link with `Remove-Item -Recurse` or `rmdir /s`. The uninstaller leaves `%APPDATA%\CampCheck` alone.
 - Git, Godot's importer (`.gdignore`), the build and the export all leave `eq-files` out. `git clean -x` would delete it: never run that in a project with files in it.
 
 ## The list of files

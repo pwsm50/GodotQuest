@@ -6,6 +6,12 @@
 - The presets set it too: Low 120 m, Medium and High 140 m, Best 200 m. Until now it was always 120 m.
 - A horse or drogmor stops its legs together with its rider.
 
+## Unreleased — Every way out has its name on the map
+
+- The portal to the Plane of Fear is named on the map of the Feerrott. So are other zone lines that are thin or stand above the floor.
+- The books and stones of the Plane of Knowledge, the spires to the Nexus and other objects that lead to another zone are named too, once their expansion is open. A click on such a name sets a waypoint, as at a zone line.
+- Where many names would lie on each other, only the mark is drawn. Point at it or zoom in to read the name.
+
 ## Unreleased — Tab targets twice as far
 
 - Tab reaches creatures up to 140 m away instead of 70 m. The nearest in front of you still comes first, and a distant fight does not go before a creature close by.

@@ -117,7 +117,9 @@ internal static class WaypointChecks
         if (exits.Count == 0) GD.Print("WAYPOINT this zone has no zone lines, so its labels are not checked");
         else
         {
-            int exit = Enumerable.Range(0, exits.Count).FirstOrDefault(i => big.View.LabelSpot(i) != null);
+            // CAMP_CHECK_MAP_EXIT=fearplane picks the way to that zone.
+            string to = OS.GetEnvironment("CAMP_CHECK_MAP_EXIT");
+            int exit = Enumerable.Range(0, exits.Count).First(i => big.View.LabelSpot(i) != null && (to == "" || exits[i].To == to));
             var label = OnBig(big.View.LabelSpot(exit)!.Value);
             await Click(label);
             string name = Game.Content.ZoneExits.NameOf(exits[exit].To);

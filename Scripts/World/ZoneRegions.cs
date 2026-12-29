@@ -127,6 +127,78 @@ internal sealed class ZoneRegions
     internal bool Burns(Vector3 world) => LiquidAt(world).Burns;
     internal Line? LineAt(Vector3 world) => LeafAt(world).Line;
 
+    /// <summary>Every volume of a zone line inside a box. The tree cuts one line into many pieces.</summary>
+    internal List<(ZoneExit Exit, Aabb Around)> LineVolumes(Aabb within)
+    {
+        var found = new List<(ZoneExit, Aabb)>();
+        var leads = new bool[_nodes.Length];
+        var ways = new Stack<(int Node, bool Done)>([(0, false)]);
+        while (ways.TryPop(out var way))
+        {
+            if (way.Node < 0 || way.Node >= _nodes.Length) continue;
+            ref readonly Region n = ref _nodes[way.Node];
+            if (n.Leaf) leads[way.Node] = n.Line?.Exit != null;
+            else if (way.Done) leads[way.Node] = Leads(n.Front) || Leads(n.Back);
+            else { ways.Push((way.Node, true)); ways.Push((n.Front, false)); ways.Push((n.Back, false)); }
+        }
+        Vector3 a = within.Position, b = within.End;
+        Vector3 P(int i) => new((i & 1) == 0 ? a.X : b.X, (i & 2) == 0 ? a.Y : b.Y, (i & 4) == 0 ? a.Z : b.Z);
+        int[][] sides = [[0, 1, 3, 2], [4, 5, 7, 6], [0, 1, 5, 4], [2, 3, 7, 6], [0, 2, 6, 4], [1, 3, 7, 5]];
+        var open = new Stack<(int Node, List<Vector3[]> Body)>([(0, sides.Select(s => s.Select(P).ToArray()).ToList())]);
+        while (open.TryPop(out var at))
+        {
+            if (!Leads(at.Node)) continue;
+            ref readonly Region n = ref _nodes[at.Node];
+            if (n.Leaf)
+            {
+                var around = new Aabb(at.Body[0][0], Vector3.Zero);
+                foreach (var side in at.Body) foreach (var corner in side) around = around.Expand(corner);
+                found.Add((n.Line!.Exit!, around));
+                continue;
+            }
+            // The plane in the world: the transform only turns, mirrors and scales.
+            var normal = new Vector3(n.Normal.Dot(_toEq.Basis.X), n.Normal.Dot(_toEq.Basis.Y), n.Normal.Dot(_toEq.Basis.Z));
+            float size = normal.Length(), d = (n.Normal.Dot(_toEq.Origin) + n.D) / size;
+            if (Cut(at.Body, normal / size, d) is { } front) open.Push((n.Front, front));
+            if (Cut(at.Body, -normal / size, -d) is { } back) open.Push((n.Back, back));
+        }
+        return found;
+
+        bool Leads(int node) => node >= 0 && node < leads.Length && leads[node];
+    }
+
+    /// <summary>What of a convex body lies in front of a plane, or null when that is nothing.</summary>
+    private static List<Vector3[]>? Cut(List<Vector3[]> body, Vector3 normal, float d)
+    {
+        const float thin = .001f;
+        var kept = new List<Vector3[]>();
+        var edge = new List<Vector3>();
+        bool inFront = false;
+        foreach (var side in body)
+        {
+            var part = new List<Vector3>();
+            for (int i = 0; i < side.Length; i++)
+            {
+                Vector3 p = side[i], q = side[(i + 1) % side.Length];
+                float from = normal.Dot(p) + d, to = normal.Dot(q) + d;
+                if (from > thin) inFront = true;
+                if (from >= 0) part.Add(p);
+                if (from >= 0 != to >= 0) { var cross = p.Lerp(q, from / (from - to)); part.Add(cross); edge.Add(cross); }
+            }
+            if (part.Count > 2) kept.Add([.. part]);
+        }
+        if (!inFront || kept.Count == 0) return null;
+        if (edge.Count > 2)
+        {
+            // The cut itself becomes a side.
+            var middle = edge.Aggregate(Vector3.Zero, (sum, p) => sum + p) / edge.Count;
+            var across = normal.Cross(MathF.Abs(normal.Y) < .9f ? Vector3.Up : Vector3.Right).Normalized();
+            var up = normal.Cross(across);
+            kept.Add([.. edge.OrderBy(p => MathF.Atan2((p - middle).Dot(up), (p - middle).Dot(across)))]);
+        }
+        return kept;
+    }
+
     /// <summary>Server coordinates of a point in the world.</summary>
     internal Vector3 ToServer(Vector3 world)
     {
