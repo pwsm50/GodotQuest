@@ -1,5 +1,9 @@
 # EverQuest changelog
 
+## Unreleased — What your coins weigh
+
+- Point at the money in your inventory to see how much it weighs, in all and for each kind of coin.
+
 ## Unreleased — Instruments at full strength
 
 - Instruments strengthen bard songs by EverQuest's own numbers: a common lute or horn doubles a song instead of adding half, and the best ones reach 2.4 times and more. A low instrument skill no longer weakens them.
