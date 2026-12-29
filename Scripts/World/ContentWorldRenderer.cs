@@ -30,9 +30,10 @@ public partial class ContentWorldRenderer : Node3D
         public float HeightMeters = 1.8f;
         public float CenterY;
         public float Span;
-        public int LastHp = -1;
-        /// <summary>The levels of the player and the creature that its name is colored for.</summary>
-        public (int Mine, int Its) Ranked;
+        /// <summary>The health and mana below its name.</summary>
+        public NameBars? Bars;
+        /// <summary>What its name was last written and colored for, the player's level first.</summary>
+        public (int Mine, int Its, string Name, int Loot, bool Foe) Named;
         public bool Veiled;
         public GhostLook? Ghost;
         public MeleeSwing? Swing;
@@ -172,11 +173,28 @@ public partial class ContentWorldRenderer : Node3D
 
     private const int LabelFont = 30;
 
+    /// <summary>Whether somebody has bars below the name: every creature that can be fought. Players show theirs in the group and target windows.</summary>
+    private static bool HasBars(SpawnedNpc npc) => npc.Def.IsAttackable && !npc.IsPlayer;
+
+    private static void ShowBars(Actor a, float delta)
+    {
+        if (!HasBars(a.Npc))
+        {
+            a.Bars?.Remove();
+            a.Bars = null;
+            return;
+        }
+        (a.Bars ??= new(a.Label)).Show(a.Label, Math.Clamp(a.Npc.CurrentHp / (float)Math.Max(1, a.Npc.MaxHp), 0f, 1f), a.Npc.ManaPart, delta);
+    }
+
+    /// <summary>For the checks: how full its bars are. Mana is below zero without one.</summary>
+    internal (float Health, float Mana)? BarsForTest(string id) => _actors.TryGetValue(id, out var a) && a.Label.Visible && a.Bars is { } bars ? (bars.HealthPart, bars.ManaPart) : null;
+
     /// <summary>The name of a player has their guild below it, and then sits a line higher.</summary>
     private static void Write(Label3D label, SpawnedNpc npc)
     {
         label.Text = BuildLabelText(npc);
-        label.Offset = npc.Title == "" ? new Vector2(0, HeldLift(npc.Holding.Count) / label.PixelSize) : new Vector2(0, LabelFont * .6f);
+        label.Offset = npc.Title == "" ? new Vector2(0, HeldLift(npc) / label.PixelSize) : new Vector2(0, LabelFont * .6f);
     }
 
     private static string BuildLabelText(SpawnedNpc npc)
@@ -184,7 +202,7 @@ public partial class ContentWorldRenderer : Node3D
         if (npc.IsPlayer) return (npc.Marks.HasFlag(PlayerMarks.Away) ? "AFK " : "") + (npc.Veiled ? $"({npc.Name})" : npc.Name) + (npc.Surname == "" ? "" : " " + npc.Surname) + (npc.Marks.HasFlag(PlayerMarks.Seeking) ? "  LFG" : "")
             + (npc.Trades ? "  (Trader)" : "") + (npc.Title == "" ? "" : $"\n<{npc.Title}>");
         if (npc.Def.IsAttackable)
-            return $"{(npc.LootSeed == SpawnedNpc.NoLoot ? "Shadow of " : "")}{npc.Name}  [Lv {npc.Def.Level}]  {Math.Max(0, npc.CurrentHp)}/{npc.MaxHp}";
+            return $"{(npc.LootSeed == SpawnedNpc.NoLoot ? "Shadow of " : "")}{npc.Name}  [Lv {npc.Def.Level}]";
         string role = npc.Def.Kind switch
         {
             NpcKind.GuildMaster => $"<{npc.Def.GuildClass} Guild Master>",
@@ -624,6 +642,7 @@ public partial class ContentWorldRenderer : Node3D
             }
             if (!npc.IsAlive)
             {
+                a.Bars?.Forget();
                 if (a.Lunging)
                 {
                     a.Lunging = false;
@@ -645,11 +664,10 @@ public partial class ContentWorldRenderer : Node3D
             if (a.Holder.Position != position) a.Holder.Position = position;
             var rotation = new Vector3(0f, npc.Yaw + ModelYawOffset, 0f);
             if (!a.Holder.Rotation.IsEqualApprox(rotation)) a.Holder.Rotation = rotation;
-            var ranks = (_characterState?.Level ?? 0, npc.Def.Level);
-            if (a.Ranked != ranks) (a.Ranked, a.Label.Modulate) = (ranks, LabelColor(npc));
-            if (npc.Def.IsAttackable && a.LastHp != npc.CurrentHp)
+            var named = (_characterState?.Level ?? 0, npc.Def.Level, npc.Name, npc.LootSeed, npc.Def.IsAttackable);
+            if (a.Named != named)
             {
-                a.LastHp = npc.CurrentHp;
+                (a.Named, a.Label.Modulate) = (named, LabelColor(npc));
                 Write(a.Label, npc);
             }
             if (a.Veiled != npc.Veiled)
@@ -661,6 +679,7 @@ public partial class ContentWorldRenderer : Node3D
             bool show = ShowNames && distance2 < 90f * 90f;
             if (a.Label.Visible != show) a.Label.Visible = show;
             ShowHolding(a);
+            if (show) ShowBars(a, delta);
             if (sleep) { a.HasLastPosition = false; continue; }
             if (a.Gathers > 0f) a.Gathers -= delta;
             if (delta > 0f && a.ShotRemaining > 0f)

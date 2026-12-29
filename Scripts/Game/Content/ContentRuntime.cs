@@ -40,6 +40,8 @@ public sealed class SpawnedNpc
     /// <summary>Fighting, chasing or walking home. Patrol movement waits until this clears.</summary>
     internal bool Busy { get; set; }
     internal bool Swimming { get; set; }
+    /// <summary>How much of its mana a creature has left, from 0 to 1, or below zero if it has none at all.</summary>
+    internal float ManaPart { get; set; } = -1;
     /// <summary>How far above the floor a player who levitates is drawn. Rules use WorldY, which stays on the floor.</summary>
     internal float Hover { get; set; }
     /// <summary>Its place lies outside the map, where nobody could see or reach it, so it never comes up.</summary>

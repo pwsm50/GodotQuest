@@ -1425,7 +1425,7 @@ public partial class GameplaySession : Node
                 mob.ResetAbilities();
                 Combat.AddMob(mob);
             }
-            if (npc.IsAlive && mob.IsAlive) npc.CurrentHp = mob.Hp;
+            if (npc.IsAlive && mob.IsAlive) (npc.CurrentHp, npc.ManaPart) = (mob.Hp, mob.MaxMana > 0 ? (float)mob.Mana / mob.MaxMana : -1f);
             if (npc.IsRemote) TickRemote(npc, mob, step);
             else TickPursuit(npc, mob, step);
             NoteBearings(npc, mob);
