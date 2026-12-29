@@ -58,7 +58,7 @@ internal static class HoverChecks
         text = cards.Count > 1 ? cards[1].TextForTest : "";
         Check(cards.Count == 2 && text.Contains($"{sword.Name} + {shield.Name}") && text.Contains($"{shield.Ac} AC") && text.Contains($"{sword.WeaponDamage} → {scythe.WeaponDamage}"), "a two-handed weapon is compared with both hands");
         Label Line(string end) => cards[1].GetChildren().OfType<Label>().First(l => l.Text.EndsWith(end));
-        Color Of(string end) => Line(end).GetThemeColor("font_color");
+        Color Of(string end) => Dresser.InkForTest(Line(end));
         string Sign(string end) => cards[1].GetChildren().OfType<Label>().First(l => l.Text is "+" or "−" && Math.Abs(l.Position.Y - Line(end).Position.Y) < 3).Text;
         Color good = new(Folio.Green), bad = new(Card.Bad);
         Check(Sign(" AC") == "−" && Of(" AC") == bad && Sign(" Damage") == "+" && Of(" Damage") == good, "more damage is green with a plus, less armor red with a minus");
@@ -233,7 +233,7 @@ internal static class HoverChecks
         var card = Over("STA")[0];
         Label Value(string text) => card.GetChildren().OfType<Label>().First(l => l.Text == text);
         Check(card.TextForTest.Contains(who.RaceName) && card.TextForTest.Contains("Strength of Stone") && card.FindChildren("*", "Label", true, false).OfType<Label>().Any(l => l.Text == line.Value)
-            && Value("+12").GetThemeColor("font_color") == new Color(Folio.Green) && Value("−30").GetThemeColor("font_color") == new Color(Card.Bad), "stamina lists race, spells and total, green for more and red for less: " + card.TextForTest.Replace('\n', '|'));
+            && Dresser.InkForTest(Value("+12")) == new Color(Folio.Green) && Dresser.InkForTest(Value("−30")) == new Color(Card.Bad), "stamina lists race, spells and total, green for more and red for less: " + card.TextForTest.Replace('\n', '|'));
         if (capture != null) await capture("hover-stamina");
         Over("RUN_SPEED");
         if (capture != null) await capture("hover-run-speed");

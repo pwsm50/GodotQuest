@@ -25,7 +25,7 @@ internal sealed partial class BestiaryWindow
     }
 
     private static int HighOf(string text, int wide, int size)
-        => (int)MathF.Ceiling(Typeface(false, false, 0).GetMultilineStringSize(Coins.In(text), HorizontalAlignment.Left, wide, size).Y);
+        => (int)MathF.Ceiling(Skin.Face(false).GetMultilineStringSize(Coins.In(text), HorizontalAlignment.Left, wide, size).Y);
 
     private void Line(string text, string color = "d6cebf")
     {

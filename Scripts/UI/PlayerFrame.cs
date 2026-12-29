@@ -102,8 +102,8 @@ internal partial class PlayerFrame : PanelContainer, ILook
         MouseFilter = MouseFilterEnum.Stop;
         _body = new Control { MouseFilter = MouseFilterEnum.Ignore };
         AddChild(_body);
-        _name = Txt(_body, "", 18, 3, 420, 34, 26, Gold, true);
-        _level = Txt(_body, "", 438, 3, 0, 34, LevelSize, White, align:Right, bold:true);
+        _name = Skin.Meant(Txt(_body, "", 18, 3, 420, 34, 26, Gold, true));
+        _level = Skin.Meant(Txt(_body, "", 438, 3, 0, 34, LevelSize, White, align:Right, bold:true));
         GaugeKind[] kinds = [GaugeKind.Health, GaugeKind.Mana, GaugeKind.Stamina];
         for (int i = 0; i < kinds.Length; i++)
         {

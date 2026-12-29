@@ -1,5 +1,10 @@
 # EverQuest changelog
 
+## Unreleased — Themes for the interface
+
+- Settings has a Themes tab with twelve looks for all windows, menus and the HUD: Old Norrath, Adventurer's Journal, Kelethin, Neriak, Kaladim, Felwithe, Cabilis, Ak'Anon, Velious, Plane of Fear, 8-Bit Quest and Clean Slate. A click changes everything at once.
+- The look so far stays the default, unchanged. Every player on a server chooses for themselves. See [themes](docs/reference/ui-themes.md).
+
 ## Unreleased — No more creatures on treetops
 
 - Roaming creatures come up on the ground below the trees. In Feerrott and Toxxulia Forest most of them could come up on the solid roof of leaves, and in 18 other zones a few did.

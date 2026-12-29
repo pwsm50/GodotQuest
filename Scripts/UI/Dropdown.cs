@@ -11,8 +11,14 @@ namespace CampCheck.UI;
 internal sealed partial class Dropdown : OptionButton
 {
     private static readonly ConcurrentDictionary<int, Theme> Themes = new();
-    private static readonly Lazy<Texture2D> Arrow = new(() =>
-        BaseTheme.Picture(18, 18, """<path d="M4 7L12 16L20 7" fill="none" stroke="#c9a45c" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>""", 24));
+    private static readonly Lazy<Texture2D> Arrow = new(() => ArrowOf("c9a45c"));
+    private static readonly ConcurrentDictionary<UiTheme, Texture2D> Arrows = new();
+    private static Texture2D ArrowOf(string color) =>
+        BaseTheme.Picture(18, 18, $"""<path d="M4 7L12 16L20 7" fill="none" stroke="#{color}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>""", 24);
+    internal static Texture2D ArrowFor(Skin skin) => Arrows.GetOrAdd(skin.Id, _ => ArrowOf(skin.Tones.Section));
+
+    /// <summary>After another theme was chosen. Every list asks for its look when it opens.</summary>
+    internal static void Forget() => Themes.Clear();
 
     internal Dropdown()
     {
@@ -44,18 +50,21 @@ internal sealed partial class Dropdown : OptionButton
         const string menu = "PopupMenu";
         var look = new Theme();
         var panel = Style("0c0e14", "77603a", Math.Max(6, size / 2), 1);
+        if (Skin.Current is { } skin) { (panel.BgColor, panel.BorderColor) = (new Color(skin.Solid), new Color(skin.ButtonEdge)); panel.SetCornerRadiusAll(skin.InsetRound); }
         panel.SetContentMarginAll(Math.Max(4, size / 3));
         panel.ShadowColor = new Color(0, 0, 0, .5f);
         panel.ShadowSize = 10;
         look.SetStylebox("panel", menu, panel);
-        look.SetStylebox("hover", menu, Style("30291f", "806435", Math.Max(4, size / 3), 1));
-        look.SetStylebox("separator", menu, new StyleBoxLine { Color = new Color("4a403288"), Thickness = 1 });
-        look.SetFont("font", menu, Typeface(false, false, 0));
+        var hover = Style("30291f", "806435", Math.Max(4, size / 3), 1);
+        if (Skin.Current is { } chosen) { (hover.BgColor, hover.BorderColor) = (new Color(chosen.Chosen), new Color(chosen.Accent)); hover.SetCornerRadiusAll(Math.Min(chosen.InsetRound, size / 3)); }
+        look.SetStylebox("hover", menu, hover);
+        look.SetStylebox("separator", menu, new StyleBoxLine { Color = Skin.Lines("4a403288"), Thickness = 1 });
+        look.SetFont("font", menu, Skin.Current?.Typeface(false, false, 0) ?? Typeface(false, false, 0));
         look.SetFontSize("font_size", menu, size);
-        look.SetColor("font_color", menu, new Color("cdc5b5"));
-        look.SetColor("font_hover_color", menu, new Color(Gold));
-        look.SetColor("font_disabled_color", menu, new Color("625e56"));
-        look.SetColor("font_accelerator_color", menu, new Color(Muted));
+        look.SetColor("font_color", menu, Skin.Ink("cdc5b5"));
+        look.SetColor("font_hover_color", menu, new Color(Skin.Current?.ChosenInk ?? Gold));
+        look.SetColor("font_disabled_color", menu, Skin.Ink("625e56"));
+        look.SetColor("font_accelerator_color", menu, Skin.Ink(Muted));
         look.SetConstant("v_separation", menu, size / 2);
         look.SetConstant("h_separation", menu, size / 2);
         look.SetConstant("item_start_padding", menu, size / 2);
@@ -64,7 +73,7 @@ internal sealed partial class Dropdown : OptionButton
         // One of several: a gem beside the chosen one, nothing beside the others.
         Texture2D Mark(string shapes) => BaseTheme.Picture(Math.Max(8, size * 4 / 5), Math.Max(8, size * 4 / 5), shapes, 24);
         const string gem = """<path d="M12 3L20 12L12 21L4 12Z" """;
-        look.SetIcon("radio_checked", menu, Mark(gem + """fill="#f6d68b" stroke="#ad8955" stroke-width="2"/>"""));
+        look.SetIcon("radio_checked", menu, Mark(gem + $"""fill="#{Skin.Current?.Accent ?? "f6d68b"}" stroke="#{Skin.Current?.Edge ?? "ad8955"}" stroke-width="2"/>"""));
         look.SetIcon("radio_checked_disabled", menu, Mark(gem + """fill="#625e56"/>"""));
         // Any number of them: boxes.
         int side = Math.Max(8, size * 4 / 5);
