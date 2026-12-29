@@ -1,5 +1,11 @@
 # EverQuest changelog
 
+## Unreleased — The portal to the Plane of Fear bleeds
+
+- Thick blood pours down the portal in the Feerrott, over its sill and out onto the ground. Screaming faces and hands press through it from behind and sink back.
+- The eye above it is bloodshot and looks about. Eye, blood and a red light on the stones pulse with a slow heartbeat.
+- Details: [the portal to the Plane of Fear](docs/reference/fear-portal.md).
+
 ## Unreleased — The last creatures without their own class data
 
 - 32 summoned pets of the Plane of Sky and 12 people of Neriak and Halas now have the class, resists, mana and spells of their source. The game had guessed their class from their names, or taken it from the guild they train for.
