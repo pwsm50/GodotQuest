@@ -1,5 +1,10 @@
 # EverQuest changelog
 
+## Unreleased — Icons of buffs and debuffs
+
+- Buffs and debuffs cast by creatures, pets and items show the icon of their spell, in the target window and everywhere else. Before, they all had the same shield or bolt.
+- Stuns from a bash, Disarm, Sneak, Hide and the weakness after a resurrection have an icon too.
+
 ## Unreleased — Private raids
 
 - Nagafen, Vox, Phinigel and Master Yael can be fought in private. Click the portcullis of Nagafen's lair, the rock in front of Vox's tunnel, the new crystal in the water beside Phinigel's chamber, or the rock at the bottom of the Hole, and choose Private. Your raid or group clicks the same entrance and joins you.

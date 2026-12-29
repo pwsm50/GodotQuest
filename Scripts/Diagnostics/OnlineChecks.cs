@@ -1137,6 +1137,13 @@ internal static class OnlineChecks
         game.Combat.Far!.Enchant(mob, new ActiveEffect { Id = "test_burn", Name = "Test Burn", HpPerTick = -1, IsDebuff = true, DurationSeconds = 30, RemainingSeconds = 30 }, own: false);
         await Until(() => Wrote($"{whose}'s Test Root - 1 damage to {prey.Name}") && Wrote($"Test Burn - 1 damage to {prey.Name}"), "the lines about both spells", 15);
         Check(!Wrote($"'s Test Burn - 1 damage to {prey.Name}"), "what spells do over time has their names, and the other player's");
+        using (var sheets = new EffectIconChecks.Sheets())
+        {
+            var burning = Game.Combat.SpellEffects.Build(MobClassDatabase.Spells.First(s => s.Id == 6), 10, 10, onPlayer: false, new Random(1))!;
+            Ask(Msg.Enchant, prey, w => { w.Write(false); SharedZone.WriteEffect(w, burning); });
+            await Until(() => shown.EffectSymbolsForTest.Contains(GameIcons.Effect(burning.Id)!), $"the icon of {burning.Name}", 5);
+            Check(GameIcons.Effect(burning.Id) is { } its && its.StartsWith("spells/"), $"the target window shows {burning.Name} from the server with its own icon");
+        }
 
         // Both hurt it, and the second one more.
         long experience = game.Character.Experience;

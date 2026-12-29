@@ -770,6 +770,17 @@ public abstract partial class CampCheckApp : Node3D
                 catch (Exception e) { GD.Print("LOADING failed "+e); Leave(1); }
                 return;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_ICONS_ONLY") == "effects")
+            {
+                await StartWorldAsync(opts,false,CreateDefaultDraft(ClassId.Bard),"gfaydark",null,"Effect icon checks");
+                if (_session?.Gameplay is not {} effectGame) { Leave(1); return; }
+                bool shown = !DisplayServer.GetName().Equals("headless",StringComparison.OrdinalIgnoreCase);
+                int wrong = 0;
+                void Check(bool ok,string what) { GD.Print($"EFFECT ICONS {(ok ? "ok" : "FAILED")}: {what}"); if (!ok) wrong++; }
+                try { await EffectIconChecks.Run(effectGame,Check,name => shown ? CaptureAsync(name) : Task.CompletedTask); GD.Print($"EFFECT ICONS done, {wrong} failures"); Leave(wrong==0 ? 0 : 1); }
+                catch (Exception e) { GD.Print("EFFECT ICONS failed "+e); Leave(1); }
+                return;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_ICONS_ONLY") == "1")
             {
                 await StartWorldAsync(opts,false,CreateDefaultDraft(ClassId.Bard),"gfaydark",null,"Icon checks");
