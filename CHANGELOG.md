@@ -1,5 +1,12 @@
 # EverQuest changelog
 
+## Unreleased — The next zone loads before you get there
+
+- From 30 m before a zone line, the next zone loads out of sight, with its creatures and windows. Crossing then takes a fraction of a second and shows no loading screen. The same goes for doors and stones that lead to another zone, and for ships.
+- Whoever is faster than the loading sees the loading screen only for what is still missing.
+- Turning back frees the memory again. Only one zone at a time is loaded ahead.
+- Whole raid zones still use the loading screen, because the game first asks which copy you want.
+
 ## Unreleased — Zoning starts right at the zone line
 
 - The loading screen comes the moment you touch a zone line. "Preparing the zone for the first visit" is now part of it, instead of running while you stand at the line. Clicked doors, ships, deaths, private raids and teleports to a zone nobody has visited do the same.

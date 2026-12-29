@@ -28,9 +28,9 @@ public partial class GameplaySession : Node
     private readonly StartLocationDef _start;
     private readonly bool _startFallback;
     private readonly string _zoneNotice;
-    private readonly Vector3 _spawnPosition;
+    private Vector3 _spawnPosition;
     /// <summary>Where the player stood when this began. The scene cannot be asked from another thread.</summary>
-    private readonly Vector3 _from;
+    private Vector3 _from;
     private readonly Dictionary<string, CombatMob> _combatMobs = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<int, SpawnedNpc> _candidateToNpc = new();
     private readonly Dictionary<string, int> _npcToCandidateId = new(StringComparer.OrdinalIgnoreCase);
@@ -98,6 +98,14 @@ public partial class GameplaySession : Node
         _zoneNotice = zoneNotice ?? "";
         _spawnPosition = world.PlayerSpawn;
         _from = world.Player?.GlobalPosition ?? world.PlayerSpawn;
+    }
+
+    /// <summary>The player arrives somewhere else than this session was made for.</summary>
+    internal void ComeFrom()
+    {
+        _spawnPosition = _world.PlayerSpawn;
+        _from = _world.Player?.GlobalPosition ?? _spawnPosition;
+        Combat.SetPlayerPosition(_from.X, _from.Y, _from.Z);
     }
 
     /// <summary>

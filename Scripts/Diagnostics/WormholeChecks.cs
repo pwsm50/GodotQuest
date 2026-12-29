@@ -19,13 +19,13 @@ internal static partial class WormholeChecks
     [System.Runtime.InteropServices.DllImport("kernel32.dll")]
     private static extern nint GetCurrentThread();
 
-    private static ulong Compiled() => new[]
+    internal static ulong Compiled() => new[]
     {
         RenderingServer.RenderingInfo.PipelineCompilationsCanvas, RenderingServer.RenderingInfo.PipelineCompilationsMesh, RenderingServer.RenderingInfo.PipelineCompilationsSurface,
         RenderingServer.RenderingInfo.PipelineCompilationsDraw, RenderingServer.RenderingInfo.PipelineCompilationsSpecialization,
     }.Aggregate(0ul, (sum, kind) => sum + RenderingServer.GetRenderingInfo(kind));
 
-    private static double MainThreadMs()
+    internal static double MainThreadMs()
     {
         if (!OperatingSystem.IsWindows()) return 0;
         GetThreadTimes(GetCurrentThread(), out _, out _, out long kernel, out long user);

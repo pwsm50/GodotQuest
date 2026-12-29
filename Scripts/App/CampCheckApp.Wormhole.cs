@@ -21,15 +21,22 @@ public abstract partial class CampCheckApp
     private const float OpensAtOnce = .55f, OpensHere = .3f;
 
     /// <summary>A zone that loads out of sight.</summary>
-    private sealed class Destination(string key, SubViewport holder)
+    private sealed class Destination(string key, string zone, string who, SubViewport holder)
     {
-        internal readonly string Key = key;
+        internal readonly string Key = key, Zone = zone, Who = who;
         internal readonly SubViewport Holder = holder;
         internal WorldSession? World;
         /// <summary>The camera behind the character who lands there.</summary>
         internal Transform3D Look;
         internal Task Work = Task.CompletedTask;
         internal bool Shown, Whole, Dropped, Used;
+        /// <summary>Loaded because the player is close to a way there, and not for a wormhole.</summary>
+        internal bool Ahead;
+        /// <summary>Creatures and windows have been made too, out of files that looked like this.</summary>
+        internal bool Filled;
+        internal string? Stamp;
+        /// <summary>Somebody waits for it now, so it no longer spares the frames.</summary>
+        internal volatile bool Hurry;
         internal string? Problem;
         internal double KeptUntil = double.MaxValue;
     }
@@ -101,14 +108,27 @@ public abstract partial class CampCheckApp
 
     // ------------------------------------------------------------------------------------------------ loading
 
-    private void Load(WorldSession from, Port port, bool middle)
+    private static string WhoIs(WorldSession world) => $"{world.Draft!.Race}|{world.Draft.Gender}|{world.Draft.FaceIndex}|{world.Draft.Class}";
+
+    private void Load(WorldSession from, Port port, bool middle, bool ahead = false)
     {
-        string key = $"{port.Zone}|{port.Place}|{middle}|{from.Draft!.Race}|{from.Draft.Gender}|{from.Draft.FaceIndex}|{from.Draft.Class}";
-        if (_destination is { Dropped: false, Problem: null } ready && ready.Key == key) { ready.KeptUntil = double.MaxValue; return; }
+        string who = WhoIs(from), key = $"{port.Zone}|{port.Place}|{middle}|{who}";
+        if (_destination is { Dropped: false, Problem: null } ready && (ready.Stamp == null || ready.Stamp == StampOf(ready.Zone)))
+        {
+            // The whole zone is good for any spot in it.
+            if (ready.Key != key && ready.Whole && ready.Zone == port.Zone && ready.Who == who && port.Place is { } other && ready.World!.Landing(other) is var (at, yaw))
+            {
+                ready.World.ExpectAt(at, yaw);
+                ready.Look = ViewBehind(ready.World, at, yaw);
+                (ready.KeptUntil, ready.Ahead) = (double.MaxValue, ahead);
+                return;
+            }
+            if (ready.Key == key) { (ready.KeptUntil, ready.Ahead) = (double.MaxValue, ahead); return; }
+        }
         DropDestination();
         var holder = new SubViewport { Name = "Destination", OwnWorld3D = true, Size = Vector2I.One * 2, RenderTargetUpdateMode = SubViewport.UpdateMode.Disabled, HandleInputLocally = false, GuiDisableInput = true };
         AddChild(holder);
-        var next = _destination = new Destination(key, holder);
+        var next = _destination = new Destination(key, port.Zone, who, holder) { Ahead = ahead };
         next.Work = LoadAsync(next, from, port, middle);
     }
 
@@ -124,12 +144,13 @@ public abstract partial class CampCheckApp
             if (!await EngineWork.Run(() => CacheLayout.IsCacheCurrent(cache, code)))
             {
                 if (!EqAssetsIndex.Load(assets).Zones.TryGetValue(code, out var zone)) throw new InvalidOperationException($"The zone {port.Zone} is not in the local EverQuest files.");
-                await PrepareAsync(assets, cache, zone);
+                await PrepareAsync(assets, cache, zone, ahead: next.Ahead);
                 if (!CacheLayout.IsCacheCurrent(cache, code)) throw new InvalidOperationException($"Could not prepare {zone.Name}. See the game log for details.");
             }
             if (next.Dropped || _ending) return;
-            var world = await EngineWork.Run(() => Pace.Gently(() => WorldSession.MakeArrival(this, opts, port.Zone, draft, port.Place, port.Place == null && !middle, gear)));
+            var world = await EngineWork.Run(() => Pace.Gently(() => WorldSession.MakeArrival(this, opts, port.Zone, draft, port.Place, port.Place == null && !middle, gear), () => next.Hurry));
             next.World = world;
+            world.Hurry = () => next.Hurry;
             if (next.Dropped || _ending) return;
             var player = world.Player!;
             var spot = player.Position;
@@ -166,11 +187,16 @@ public abstract partial class CampCheckApp
             next.Whole = true;
             PortTimed($"{port.Zone}, whole zone", clock);
             ShowDestination();
+            if (!next.Ahead || AheadStage < 3) return;
+            next.Stamp = StampOf(next.Zone);
+            await world.FillAheadAsync(this, opts, gear);
+            next.Filled = true;
+            PortTimed($"{port.Zone}, creatures and windows made", clock);
         }
         catch (Exception ex)
         {
             next.Problem = ex.Message;
-            GD.PushWarning($"EverQuest: {port.Zone} could not be loaded behind the wormhole: {ex}");
+            GD.PushWarning($"EverQuest: {port.Zone} could not be loaded out of sight: {ex}");
         }
         finally { if (next.Dropped) Discard(next); }
     }
@@ -178,7 +204,7 @@ public abstract partial class CampCheckApp
     private void PortTimed(string step, Stopwatch clock)
     {
         PortTimes.Add($"{step}: {clock.ElapsedMilliseconds} ms");
-        GD.Print($"EverQuest: wormhole, {PortTimes[^1]}");
+        GD.Print($"EverQuest: {(_destination is { Ahead: true } ? "ahead" : "wormhole")}, {PortTimes[^1]}");
     }
 
     /// <summary>The character as they are now.</summary>
@@ -201,6 +227,7 @@ public abstract partial class CampCheckApp
     private static void Discard(Destination gone)
     {
         if (gone.Used || !IsInstanceValid(gone.Holder)) return;
+        if (gone.World is { } world && (gone.Ahead || gone.Stamp != null)) { _ = world.DismantleAsync(gone.Holder); return; }
         gone.World?.DropRest();
         gone.World?.DisposeWorld();
         gone.Holder.QueueFree();
@@ -360,7 +387,7 @@ public abstract partial class CampCheckApp
         }
     }
 
-    private IEnumerable<string> ArriveParts(WorldSession world, GameplaySession before, CharacterSave snapshot, SpellDestination? place, WorldEntrance entrance, bool debug, bool protectPlayer, bool protectSpawns)
+    private IEnumerable<string> ArriveParts(WorldSession world, GameplaySession before, CharacterSave snapshot, SpellDestination? place, WorldEntrance? entrance, bool debug, bool protectPlayer, bool protectSpawns, Action? done = null)
     {
         var game = world.Gameplay!;
         foreach (string part in snapshot.RestoreParts(world, travel: true)) yield return part;
@@ -377,10 +404,11 @@ public abstract partial class CampCheckApp
         }
         if (debug) game.DebugTools!.SetProtection(protectPlayer, protectSpawns);
         foreach (var living in world.Living.OfType<Node3D>())
-            if (living != game.Actors) entrance.AddCreature(living);
+            if (living != game.Actors) entrance?.AddCreature(living);
         _session = world;
         _still = false;
         WireGameplay();
+        done?.Invoke();
     }
 
     // ------------------------------------------------------------------------------------------------ inside one zone

@@ -298,12 +298,12 @@ public abstract partial class CampCheckApp
     }
 
     /// <summary>Converts a zone unless that has been done. Two of these never work on the same zone. Returns what went wrong, or null.</summary>
-    private async Task<string?> PrepareAsync(string assets, string cache, EqZoneRef zone)
+    private async Task<string?> PrepareAsync(string assets, string cache, EqZoneRef zone, bool ahead = false)
     {
         await _converting.WaitAsync();
         try
         {
-            if (!CacheLayout.IsCacheCurrent(cache, zone.Code) && await ConvertZoneAsync(assets, cache, zone) is { } error)
+            if (!CacheLayout.IsCacheCurrent(cache, zone.Code) && await ConvertZoneAsync(assets, cache, zone, ahead) is { } error)
             {
                 GD.PushWarning(error);
                 return error;

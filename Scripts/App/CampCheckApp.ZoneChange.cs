@@ -134,6 +134,7 @@ public abstract partial class CampCheckApp
         // The converter does not say how far it is, so the bar slows down the longer it takes.
         ulong start = Time.GetTicksMsec();
         double Seconds() => (Time.GetTicksMsec() - start) / 1000.0;
+        HurryConverter();
         var work = UnpreparedForTest == zone.Code ? Task.FromResult<string?>("The check wants this to fail.") : PrepareAsync(from.AssetsRoot, from.CacheRoot, zone);
         while (!work.IsCompleted || Seconds() < SlowForTest)
         {

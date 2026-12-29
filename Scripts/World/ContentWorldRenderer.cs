@@ -133,6 +133,15 @@ public partial class ContentWorldRenderer : Node3D
         Sync(0f, null);
     }
 
+    /// <summary>Frees the creatures of a zone that nobody entered. The rest goes with this node.</summary>
+    internal void DropWaiting()
+    {
+        if (_waiting is not { } unused) return;
+        _waiting = null;
+        foreach (var holder in unused) if (IsInstanceValid(holder)) holder.Free();
+        _models.Free();
+    }
+
     /// <summary>Raised for each creature that <see cref="AttachAll"/> puts into the scene, before anyone sees it.</summary>
     internal event Action<Node3D>? Attached;
 

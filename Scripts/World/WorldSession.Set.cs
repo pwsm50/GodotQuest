@@ -327,7 +327,7 @@ public sealed partial class WorldSession
     {
         if (!IsSet) return;
         if (_rest != null) { await _rest; return; }
-        var mine = _rest = EngineWork.Run(() => _ground != null ? Pace.Gently(ReadRest) : ReadRest());
+        var mine = _rest = EngineWork.Run(() => _ground != null ? Pace.Gently(ReadRest, Hurry) : ReadRest());
         var rest = await mine;
         if (_rest != mine) return;
         NearTemplate = rest.Near;
