@@ -67,12 +67,14 @@ internal enum Msg : byte
     // Against cheating: which copy of the game this is, what it noticed about itself, that something of the game moved the player at once,
     // from the server where to stand instead, and a question about the reports from somebody whom the host lets see them. docs/reference/anti-cheat.md.
     Vouch, Tampered, Jumped, PutBack, Reports,
+    // The egg that calls the dragons into the Arena: a player touches it, and from the server how the fight stands.
+    Egg = 250,
 }
 
 internal static class Wire
 {
     /// <summary>Raise this whenever a message changes. Game and server have to agree on it.</summary>
-    internal const int Protocol = 68;
+    internal const int Protocol = 69;
     internal const int DefaultPort = 27960;
     internal const uint Magic = 0x43435145;
     /// <summary>The certificate carries this name, whatever the address of the server.</summary>

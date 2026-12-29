@@ -7,6 +7,13 @@
 - Dropped coins lie there as the same small bag as everything else, and whoever picks it up finds out what is in it.
 - Game and server have to be updated together.
 
+## Unreleased — Nagafen and Vox, together
+
+- Lord Nagafen and Lady Vox no longer die in their lairs. Beaten, they fly out through the hole in the ceiling and leave a large iron chest with the loot. Click it to open the loot window.
+- A prismatic egg stands in the gate of the Arena. Characters who have beaten both dragons can click it. Both fly in, circle once and wait over the platform, and then have to be fought at the same time. Kills from before this update do not count. Debug mode opens the egg for everyone.
+- Rules and choices: [Nagafen and Vox in the air](docs/reference/dragon-flight.md).
+- Game and server have to be updated together.
+
 ## Unreleased — Flat ladders are run up
 
 - Ladders of 65 degrees or flatter, such as the leaning one in Permafrost, are run up and down like a hill instead of climbed. There are seven: in Permafrost, both parts of Guk and Ak'Anon.
@@ -139,7 +146,8 @@ A lift that catches you, such as the arm of Kelethin's lifts, now puts you on th
 
 - Levitation keeps you about a meter above the ground or the water, with a slow sway. You drop lower to fit under a door.
 - Rising ground does not lift you. Running up a hill you come down to it, and once you stop or reach the top you are slowly pushed up again.
-- You glide into motion and glide on for about a meter after you let go of the key. Jumps are as high as before but slower, and off a ledge you drift down until you float again.
+- You glide into motion and glide on for about a meter after you let go of the key. Jumps are as high as before but slower, and off an edge you drift down a meter a second until you float again.
+- Down a hill you do not follow the slope. You glide out over it and lose height slowly.
 - On a server the others see you float. Servers and games need to be updated together.
 
 ## Unreleased — Bestiary

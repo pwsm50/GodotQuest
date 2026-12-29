@@ -460,6 +460,11 @@ internal static class OnlineChecks
                 await BoatChecks.Online(app, friend, guest.Id, look, Check, Until, Wait);
                 return failures == 0;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "dragons")
+            {
+                await DragonChecks.Online(app, friend, guest.Id, look, Tell, Check, Until, Wait);
+                return failures == 0;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "rowing")
             {
                 await BoatChecks.OnlineSmall(app, friend, guest.Id, look, Check, Until, Wait);

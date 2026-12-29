@@ -28,6 +28,8 @@ internal interface IZoneEar
     void Lifted(int number);
     /// <summary>A creature holds something else for its quests than before.</summary>
     void Holds(SpawnedNpc npc) { }
+    /// <summary>The fight in the Arena has come to its next part.</summary>
+    void FightTurned() { }
     void UseDoor(int id, bool open);
     void Dropped(int number, DroppedThing thing);
     void Undropped(int number);
@@ -84,6 +86,7 @@ public partial class GameplaySession
         game.Combat.MobKilled += game.OnMobKilledServed;
         game.WireMobActions(game.Combat);
         game.LoadQuests();
+        game.LoadDragons();
         if (game.Quests != null) game.FollowQuestCreatures();
         // The first zone save needs all of this. Reading it now, on this thread, keeps the server from standing still then.
         foreach (var npc in game.Content.Npcs) LootTables.InHands(world.ZoneCode, npc);
@@ -223,6 +226,7 @@ public partial class GameplaySession
         foreach (var fighter in _fighters.Values) fighter.Engine.WatchCharm();
         TickQuests(dt);
         TickDropped(dt);
+        TickFight(dt);
     }
 
     private void Act(string id, AvatarAnimState state)

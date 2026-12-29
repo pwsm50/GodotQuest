@@ -1,4 +1,5 @@
 using CampCheck.Game.Combat;
+using CampCheck.Game;
 using CampCheck.Game.Content;
 using CampCheck.Net;
 using CampCheck.World;
@@ -206,6 +207,7 @@ public partial class GameplaySession
         _petTypes.Remove(npc.Id);
         _wounds.Remove(npc.Id);
         Ear?.Removed(npc);
+        if (npc.IsAlive && ArenaFight.Flies(npc.Id)) Actors?.FlyAway(npc, struck: false);
         Actors?.RemoveActor(npc.Id);
     }
 

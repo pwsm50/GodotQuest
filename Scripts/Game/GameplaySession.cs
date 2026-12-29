@@ -212,6 +212,7 @@ public partial class GameplaySession : Node
             if (save.DebugEnabled) MakeDebugTools();
         }
         bodies.GetAwaiter().GetResult();
+        LoadDragons();
     }
 
     /// <summary>
@@ -222,6 +223,7 @@ public partial class GameplaySession : Node
     {
         MobCatalog.Here = _world.ZoneCode;
         _world.WorldRoot.AddChild(Actors);
+        PlaceEgg();
         yield return "creatures";
         foreach (var _ in Actors.AttachAll(_from)) yield return "creatures";
 
@@ -267,8 +269,10 @@ public partial class GameplaySession : Node
             if(LootPanel.Visible) LootPanel.RefreshList();
         };
         Content.NpcKilled+=(npc,_)=>{
+            if(ArenaFight.Escapes(npc)) Actors.FlyAway(npc);
             if(!npc.KillCredited) { Actors.ShowUnclaimedCorpse(npc); return; }
             Factions.Kill(npc.Def.FactionGroup);
+            NoteDragon(npc);
             if(npc.LootIsOthers) { Actors.ShowUnclaimedCorpse(npc); return; }
             Loot.Kill(npc);
             LootPanel.OpenForKill();
@@ -748,7 +752,7 @@ public partial class GameplaySession : Node
         return true;
     }
 
-    private void TrySelectByClick(Vector2 screenPos)
+    internal void TrySelectByClick(Vector2 screenPos)
     {
         if (Actors.PickVisible(_world.CameraRig.Camera, screenPos) is { } npc)
         {
@@ -756,7 +760,7 @@ public partial class GameplaySession : Node
             SelectTarget(npc);
         }
         else if (Sheet.DropOnGround()) return;
-        else if (!ClickCorpse(screenPos) && !ClickGround(screenPos) && !ClickDoor(screenPos) && !ClickBoat(screenPos)) ClickPlatform(screenPos);
+        else if (!ClickCorpse(screenPos) && !ClickChest(screenPos) && !ClickGround(screenPos) && !ClickEgg(screenPos) && !ClickDoor(screenPos) && !ClickBoat(screenPos)) ClickPlatform(screenPos);
     }
 
     /// <summary>A right-click on a corpse opens what is on it. On a merchant or a guild master it goes straight to business, past any conversation.</summary>
@@ -773,7 +777,7 @@ public partial class GameplaySession : Node
     {
         if (Graves.All.Find(c => c.Id == id) is { } own) LootCorpse(own);
         else if (Loot.Pending.Concat(Loot.Free).Any(c => c.Id == id)) LootPanel.Open();
-        else if (!_bodies.TryGetValue(id, out var theirs)) ShowMessage("There is nothing left on this corpse.");
+        else if (!_bodies.TryGetValue(id, out var theirs)) ShowMessage(Actors.IsChest(id) ? "The chest is empty." : "There is nothing left on this corpse.");
         else ShowMessage(theirs.Named ? "Only its owner can take what is on this corpse." : "This loot belongs to someone else for now.");
     }
 
@@ -1305,6 +1309,7 @@ public partial class GameplaySession : Node
         TickShared(step);
         TickQuests(step);
         TickDropped(step);
+        TickFight(step);
         if (Character.IsAlive) Macros.Tick(delta,Combat.IsCasting);
         else Macros.Stop();
 

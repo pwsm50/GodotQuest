@@ -1,3 +1,4 @@
+using CampCheck.Game;
 using CampCheck.Game.Content;
 using CampCheck.Game.Items;
 using CampCheck.Player;
@@ -47,7 +48,11 @@ public partial class ContentWorldRenderer
             lying.Fade.Kill();
             _corpses.Add(record.Id,body);
         }
-        else ShowCorpse(record,true,named);
+        else
+        {
+            if(record.Source.Length==0) record.Source=source;
+            ShowCorpse(record,true,named);
+        }
     }
 
     internal void ShowCorpse(Remains record,bool restored)=>ShowCorpse(record,restored,named:false);
@@ -55,6 +60,7 @@ public partial class ContentWorldRenderer
     private void ShowCorpse(Remains record,bool restored,bool named)
     {
         if(_corpses.ContainsKey(record.Id)) return;
+        if(record.Chest) { ShowChest(record); return; }
         // Older saves did not note the armor. Whoever has the same name here wears the same.
         (int,int)? look=record.Skin is {} skin ? (skin,record.Head)
             : _runtime.Npcs.FirstOrDefault(n=>n.Name==record.Name && n.Def.ModelCode==record.Model) is {} alike ? ActorModels.LookOf(_models.Zone,alike.Def) : null;
@@ -75,6 +81,7 @@ public partial class ContentWorldRenderer
             if(!ap.Clips.TryGetValue(AvatarAnimState.Death,out var clip)) continue;
             double end=NearMobTemplate.ConfigureClip(player,clip,loop:false);
             if(end<=0) continue;
+            if(!restored && last is {} winged && winged.Player.CurrentAnimation.ToString().StartsWith("flight/",StringComparison.Ordinal)) DragonFlight.Teach(player,actor.Rig);
             // Fall from whatever the creature was doing.
             if(!restored && last is {Player: var from} && from.CurrentAnimation!="" && from.CurrentAnimation!=clip && player.HasAnimation(from.CurrentAnimation))
             {
@@ -109,6 +116,11 @@ public partial class ContentWorldRenderer
             if(restored) Fall(1);
             else holder.CreateTween().TweenMethod(Callable.From<float>(Fall),0f,1f,duration).SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.In);
         }
+        if(!restored && ArenaFight.Flies(record.Source) && _runtime.FindNpc(record.Source) is {Hover: > 0} flew)
+        {
+            holder.Position+=Vector3.Up*flew.Hover;
+            holder.CreateTween().TweenProperty(holder,"position:y",record.Y,.85f).SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.In);
+        }
         // Even instant auto-loot should let the death animation finish.
         if(!restored) holder.SetMeta("death_end",(long)Time.GetTicksMsec()+(long)(duration*1000)+40);
     }
@@ -116,6 +128,8 @@ public partial class ContentWorldRenderer
     /// <summary>A body nobody can loot. It fades from the world by itself.</summary>
     internal void ShowUnclaimedCorpse(SpawnedNpc npc)
     {
+        // Only whoever may loot it finds something that it left.
+        if(ArenaFight.Escapes(npc)) return;
         var record=Remains.Of(_models.Zone,npc);
         ShowCorpse(record,false);
         var tween=_corpses[record.Id].Holder.CreateTween();

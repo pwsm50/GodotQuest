@@ -47,6 +47,8 @@ public partial class ContentWorldRenderer : Node3D
         public ClipLayer? Shot;
         public Skeleton3D? Rig;
         public bool Splits = true;
+        /// <summary>It is always in the air and moves as in <see cref="DragonFlight"/>.</summary>
+        public bool Flies;
         /// <summary>Set for those whose body follows the way they swim.</summary>
         public SwimTilt? Tilt;
         public SwimShape? Shape;
@@ -263,7 +265,8 @@ public partial class ContentWorldRenderer : Node3D
 
     internal void SpawnActor(SpawnedNpc npc)
     {
-        _actors[npc.Id]=BuildActor(npc);
+        var actor=_actors[npc.Id]=BuildActor(npc);
+        if (actor.Flies) TakeOver(actor);
         if (npc.Gear != null) Dress(npc);
     }
 
@@ -362,6 +365,7 @@ public partial class ContentWorldRenderer : Node3D
             CenterY = height * .58f, Span = height, LootSeed = npc.LootSeed, Gifts = npc.Gifts.Count
         };
         FillHands(actor, held ?? LootTables.InHands(_models.Zone, npc));
+        if (CampCheck.Game.ArenaFight.Flies(npc.Id)) GiveWings(actor);
 
         template.FitStandingPose(modelRoot, sole =>
         {
@@ -498,6 +502,7 @@ public partial class ContentWorldRenderer : Node3D
             bool clipLooping = state == AvatarAnimState.Idle || clip != ap.Clips.GetValueOrDefault(state) || clip == ap.Clips.GetValueOrDefault(AvatarAnimState.Idle)
                 || NearMobTemplate.Repeats(ap.Player, clip, state);
             NearMobTemplate.ConfigureClip(ap.Player, clip, loop: clipLooping);
+            if (actor.Flies) rate = 1f;
             ap.Player.SpeedScale = rate;
             if (ap.CurrentClip == clip) continue;
             // Walking into a run, or back, keeps the feet in step.
@@ -509,7 +514,7 @@ public partial class ContentWorldRenderer : Node3D
                 seek = Mathf.PosMod(ap.Player.CurrentAnimationPosition / old.Length + lead, 1.0) * next.Length;
             }
             bool swims = state is AvatarAnimState.Swim or AvatarAnimState.SwimIdle || from is AvatarAnimState.Swim or AvatarAnimState.SwimIdle;
-            ap.Player.Play(clip, (swims ? .3 : seek == null ? 0.15 : 0.2) * rate); // Godot runs the fade at the clip's speed
+            ap.Player.Play(clip, (actor.Flies ? .4 : swims ? .3 : seek == null ? 0.15 : 0.2) * rate); // Godot runs the fade at the clip's speed
             if (seek is { } time) ap.Player.Seek(time);
             ap.CurrentClip = clip;
         }
@@ -609,6 +614,8 @@ public partial class ContentWorldRenderer : Node3D
     /// <summary>Syncs actor transforms, labels, visibility and target ring from ContentRuntime.</summary>
     public void Sync(float delta, Vector3? cameraPosition)
     {
+        TickFlights(delta);
+        TickArrival(delta);
         foreach (Actor a in _actors.Values)
         {
             SpawnedNpc npc = a.Npc;

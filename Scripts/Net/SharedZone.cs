@@ -1,4 +1,5 @@
 using System.Text.Json;
+using CampCheck.Game;
 using CampCheck.Game.Characters;
 using CampCheck.Game.Combat;
 using CampCheck.Game.Content;
@@ -175,6 +176,7 @@ internal sealed partial class SharedZone : IZoneEar
         if (bodies.Count > 0) Send(id, Msg.Bodies, w => WriteBodies(w, bodies));
         if (_doors.Moved.ToArray() is { Length: > 0 } moved) Send(id, Msg.Doors, w => WriteDoors(w, moved));
         Send(id, Msg.Rowed, w => RowBook.Write(w, true, _rowed.Away.ToArray()));
+        if (_game.DragonFight != null) Send(id, Msg.Egg, _game.WriteFight);
         if (_game.Things is { Count: > 0 } things) Send(id, Msg.Things, w => WriteThings(w, things));
         if (_game.Dropped.Count > 0) TellDropped(w => Send(id, Msg.Dropped, w), _game.Dropped);
         foreach (var npc in _known.Select(k => k.Npc).Where(n => n.Number != 0 && n.IsAlive))
@@ -250,6 +252,12 @@ internal sealed partial class SharedZone : IZoneEar
             if (boat.Boat >= Sailings.SmallBoats(Zone).Length) return;
             // Whoever is refused hears who has the boat.
             if (!_rowed.Do(id, what, boat)) Send(id, Msg.Rowed, w => RowBook.Write(w, false, [_rowed.At(boat.Boat)]));
+            return;
+        }
+        if (kind == Msg.Egg)
+        {
+            var beaten = ArenaFight.Both.Select(_ => r.ReadBoolean()).ToArray();
+            if (_game.EggTouched(id, beaten, r.ReadBoolean() && MayDebug(id)) is { } no) Send(id, Msg.Told, w => { w.Write((byte)ChatKind.System); w.Write(no); });
             return;
         }
         if (kind == Msg.LayDown) { var at = new Vector3(r.ReadFinite(), r.ReadFinite(), r.ReadFinite()); var (what, copper) = GameplaySession.ReadDropped(r); _game.LayServed(id, at, what, copper); return; }
@@ -625,6 +633,7 @@ internal sealed partial class SharedZone : IZoneEar
         foreach (int item in items) w.Write(item);
     }
 
+    public void FightTurned() => All(Msg.Egg, _game.WriteFight);
     public void Laid(int number, int item, Vector3 at) => All(Msg.Things, w => WriteThings(w, [(number, item, at)]));
     public void Lifted(int number) => All(Msg.ThingGone, w => w.Write(number));
 
