@@ -100,7 +100,8 @@ A lift that catches you, such as the arm of Kelethin's lifts, now puts you on th
 
 ## Unreleased — Levitation floats
 
-- Levitation keeps you about a meter above the ground or the water, with a slow sway. It evens out stairs and slopes, and you drop lower to fit under a door.
+- Levitation keeps you about a meter above the ground or the water, with a slow sway. You drop lower to fit under a door.
+- Rising ground does not lift you. Running up a hill you come down to it, and once you stop or reach the top you are slowly pushed up again.
 - You glide into motion and glide on for about a meter after you let go of the key. Jumps are as high as before but slower, and off a ledge you drift down until you float again.
 - On a server the others see you float. Servers and games need to be updated together.
 

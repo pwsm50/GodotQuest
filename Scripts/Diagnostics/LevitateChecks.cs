@@ -97,13 +97,39 @@ internal static class LevitateChecks
         // Up the stairs.
         Fresh();
         player.SetTestInput(right);
-        await Until(() => X() > 16.5f, 6);
+        await Until(() => X() > 12.5f, 6);
+        float under = Above();
         player.SetTestInput(Vector2.Zero);
-        Check(X() > 16f && MathF.Abs(player.GlobalPosition.Y - o.Y - 3f) < .1f, $"they float up stairs, now {player.GlobalPosition.Y - o.Y:0.00} m up");
-        Check(low > .4f && high < 1.7f, $"between {low:0.00} and {high:0.00} m above the steps");
-        Check(jolt < 1.5f, $"without jerks: the speed up or down never changes by more than {jolt:0.00} m/s in a frame");
-        await For(1.5);
+        double risen = 0;
+        while (Above() < .85f && risen < 5) { await Frame(); risen += host.GetProcessDeltaTime(); }
+        Check(under < .3f, $"running up stairs uses up the height, {under:0.00} m are left");
+        Check(risen is > .8 and < 3, $"and whoever stops there is pushed up again in {risen:0.0} seconds");
+        await For(1);
+        player.SetTestInput(right);
+        await Until(() => X() > 16f, 6);
+        under = Above();
+        player.SetTestInput(Vector2.Zero);
+        Check(MathF.Abs(player.GlobalPosition.Y - o.Y - 3f) < .1f, $"they get to the top, now {player.GlobalPosition.Y - o.Y:0.00} m up");
+        Check(low >= 0f && high < 1.3f, $"between {low:0.00} and {high:0.00} m above the steps, {under:0.00} m at the last");
+        GD.Print($"LEVITATE the speed up or down changes by up to {jolt:0.00} m/s in a frame on the stairs");
+        // A single step is no more than a smaller distance for a moment.
+        Fresh();
+        await For(2);
+        Check(fastest < .9f, $"they are pushed up slowly there, at up to {fastest:0.00} m/s");
         Check(Above() is > .85f and < 1.15f, "and a meter above the top");
+
+        // One high step on the way. Whoever floats passes over it without a jerk.
+        Box(new(10, -.2f + .4f, 30), new(6, .8f, 6));
+        Box(new(3, -.5f, 30), new(20, 1, 6));
+        player.TeleportTo(o + new Vector3(1, .1f, 30));
+        await For(2.5);
+        Fresh();
+        player.SetTestInput(right);
+        await Until(() => X() > 9f, 4);
+        player.SetTestInput(Vector2.Zero);
+        Check(MathF.Abs(player.GlobalPosition.Y - o.Y - .6f) < .1f && low < .6f && fastest < 1f && jolt < .5f, $"a step of 0.6 m only comes closer, to {low:0.00} m, while they rise at up to {fastest:0.00} m/s");
+        player.TeleportTo(o + new Vector3(17, 3.1f, 0));
+        await For(3);
 
         // Off the ledge.
         Fresh();

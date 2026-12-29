@@ -9,20 +9,26 @@ namespace CampCheck.World;
 internal sealed class Hover
 {
     internal const float Height = 1f;
-    /// <summary>They follow the ground this softly, but never closer than this share of the height.</summary>
-    private const float Stiffness = 5.5f, Damping = .7f, Least = .45f, Most = .6f, GroundSeconds = .12f;
+    private const float Stiffness = 5.5f, Damping = .7f, Most = .6f, GroundSeconds = .12f;
+    /// <summary>Nothing pushes them up faster than this, in meters a second. Ground that rises faster uses up the height.</summary>
+    internal const float PushSpeed = .7f;
+    /// <summary>This close to rising ground they begin to slide along it, so that they do not hit each step of a stair hard.</summary>
+    private const float Touch = .15f, TouchStiffness = 30f;
 
     /// <summary>Meters above the place where they stand, without the sway.</summary>
     internal float Offset { get; private set; }
+    /// <summary>How much they sway. A step below them changes the height at once, and this only slowly.</summary>
+    internal float Ease { get; private set; }
     private float _speed, _ground, _groundSpeed;
     private bool _known;
 
     /// <param name="ground">Where they stand.</param>
     /// <param name="wanted">How high they should be above it, or 0 to come down.</param>
-    internal void Step(float ground, float wanted, float dt)
+    /// <param name="leaps">They rise by themselves, as in a jump. Otherwise it is the ground that comes up toward them.</param>
+    internal void Step(float ground, float wanted, float dt, bool leaps = false)
     {
         if (dt <= 0f) return;
-        if (Offset <= 0f && wanted <= 0f) { (Offset, _speed, _groundSpeed, _known) = (0f, 0f, 0f, false); return; }
+        if (Offset <= 0f && wanted <= 0f) { (Offset, Ease, _speed, _groundSpeed, _known) = (0f, 0f, 0f, 0f, false); return; }
         float moved = _known ? ground - _ground : 0f;
         (_ground, _known) = (ground, true);
         // Put somewhere else at once.
@@ -32,14 +38,18 @@ internal sealed class Hover
         float part = dt / steps, rise = moved / dt;
         for (int i = 0; i < steps; i++)
         {
-            // They keep the pace of a slope or a lift once they have it, and only sway where it changes.
             _groundSpeed += (rise - _groundSpeed) * (1f - MathF.Exp(-part / GroundSeconds));
-            _speed += (Stiffness * Stiffness * (wanted - Offset) + 2f * Damping * Stiffness * (_groundSpeed - _speed)) * part;
-            float low = MathF.Min(Offset, wanted * Least), high = MathF.Max(Offset, wanted + Most);
-            float next = Offset + (_speed - rise) * part;
-            Offset = Math.Clamp(next, low, high);
-            if (Offset != next) _speed = rise;
+            // Down a slope they keep its pace. Up a slope they do not, so the ground comes closer until it carries them.
+            float along = leaps ? _groundSpeed : MathF.Min(_groundSpeed, 0f);
+            _speed += (Stiffness * Stiffness * (wanted - Offset) + 2f * Damping * Stiffness * (along - _speed)) * part;
+            if (!leaps) _speed = MathF.Min(_speed, PushSpeed);
+            float carried = MathF.Min((MathF.Min(Touch, wanted) - Offset) * TouchStiffness, _groundSpeed);
+            float next = Offset + (MathF.Max(_speed, carried) - rise) * part;
+            Offset = Math.Clamp(next, 0f, MathF.Max(Offset, wanted + Most));
+            if (Offset < next) _speed = rise;
+            else if (Offset > next) _speed = MathF.Max(_speed, 0f);
         }
+        Ease = MathF.Min(Ease + (Offset - Ease) * (1f - MathF.Exp(-dt / .6f)), Offset * 5f);
         if (wanted <= 0f && Offset < .004f) Offset = 0f;
     }
 

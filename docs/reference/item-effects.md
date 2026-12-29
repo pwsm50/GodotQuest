@@ -49,7 +49,7 @@ Code: `Scripts/UI/ActionBarUI.Items.cs`.
 Paul asked for a meter off the ground at all times, and a very floaty feel (2026-12-28). All numbers here are set by feel.
 
 - Only the picture floats. The body that bumps into things stays on the ground or the surface of the water, so stairs, ships, saved places, corpses and the reach of creatures work as for anybody else. `PlayerController.FloorPosition` is that place as drawn, `VisualPosition` the floating one.
-- `Hover.cs` holds the height with a soft spring. It keeps the pace of a slope or a lift and smooths each step. On stairs the height varies between about 0.45 and 1.5 m. The sway of up to 8.5 cm comes on top.
+- `Hover.cs` holds the height with a soft spring. Ground that rises does not lift them (Paul, 2026-12-28): it uses up the height until they touch it and slide along, and a push of at most 0.7 m/s (`PushSpeed`) brings them back up. So nobody floats who runs up a hill, until they stop or reach the top, and a step of half a meter only comes closer. Down a slope they keep its pace, and jumps take the height along. The sway of up to 8.5 cm comes on top.
 - Under a low ceiling, and before a low door, `HoverRoom` takes them down so far that the head fits.
 - Speed changes gradually (`LevitateGlide`), and they glide on for about 0.9 m. A jump is 1.6 m high as always, with a third of the gravity. The sinking speed is 2.5 m/s until they float above the next ground.
 - Sitting works in the air. The dead, those who feign death, climbers and swimmers do not float.

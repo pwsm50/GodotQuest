@@ -230,9 +230,11 @@ public partial class PlayerController : CharacterBody3D
     private readonly Hover _hover = new();
     private double _swayTime;
     private float _hoverRoom, _hoverFloor;
+    /// <summary>In the air by a jump or a throw, which takes the height they float at along.</summary>
+    private bool _leaping;
     /// <summary>How far above the floor levitation holds them now, without the sway.</summary>
     internal float HoverMeters => _hover.Offset;
-    internal float Sway => Hover.Sway(_swayTime, _hover.Offset);
+    internal float Sway => Hover.Sway(_swayTime, _hover.Ease);
 
     /// <summary>How high they can float here and a few steps ahead, so that nobody puts their head through a lintel.</summary>
     private float HoverRoom()
@@ -259,7 +261,7 @@ public partial class PlayerController : CharacterBody3D
     {
         _swayTime += delta;
         _hoverFloor = FloorPosition.Y;
-        _hover.Step(_hoverFloor, _hoverRoom, (float)delta);
+        _hover.Step(_hoverFloor, _hoverRoom, (float)delta, _leaping);
         bool swims = _baseState is AvatarAnimState.Swim or AvatarAnimState.SwimIdle;
         _eyes = Mathf.MoveToward(_eyes, _sitting ? .5f : _crouching ? .62f : .9f, (float)delta * 1.4f);
         _tilt.Step(swims ? _swimShape : null, _swum, _atSurface, _onBed, (float)delta);
@@ -845,8 +847,10 @@ public partial class PlayerController : CharacterBody3D
             Velocity = new Vector3(horizontal.X, Velocity.Y, horizontal.Z);
         }
 
+        if (IsGrounded || _swimming || climbs || Flying) _leaping = false;
         if (!Flying && jumpPressed && grounded && !_dead && !_sitting && !_lying)
         {
+            _leaping = true;
             Velocity = new Vector3(Velocity.X, IsLevitating ? LevitateJumpSpeed : JumpSpeed, Velocity.Z);
             grounded = false;
         }
@@ -863,6 +867,7 @@ public partial class PlayerController : CharacterBody3D
         if (_launch is { } launch)
         {
             _launch = null;
+            _leaping = true;
             Velocity = launch;
             _ledge = null;
             grounded = false;
