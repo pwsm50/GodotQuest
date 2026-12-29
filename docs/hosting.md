@@ -109,6 +109,7 @@ Type these in the server window:
 | `password name newpassword` | For somebody who forgot theirs |
 | `kick name` | Sends a player away |
 | `zones` | The zones in use |
+| `weather`, `weather everfrost` | The [storm](reference/storms.md) that rages in the zones in use, or in that one, or when the next one comes |
 | `load` | How busy the server is: memory, the longest pause, and what took the time |
 | `settings` | Opens the page with the expansions, the server password, how fast health and mana come back, the rule for player killing, and the reports about cheating |
 | `expansions kunark` | The same without the page. `expansions` alone shows what is open |

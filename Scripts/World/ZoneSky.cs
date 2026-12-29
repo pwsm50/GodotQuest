@@ -39,7 +39,7 @@ internal sealed partial class ZoneSky : Node3D
     private AudioStreamPlayer? _patter;
     private SkyLook _drawn;
     private bool _first = true;
-    private double _wait, _nextFlash = 25, _flash;
+    private double _wait;
     private (Color Color, float Density)? _murk;
 
     /// <summary>Another zone is on screen, and the colors that all shaders share are its own.</summary>
@@ -149,6 +149,7 @@ internal sealed partial class ZoneSky : Node3D
         _ground?.QueueFree();
         _ground = zone == null || Mood.Indoors ? null : new WetGround(zone, Mood.RainColor);
         if (_ground != null) AddChild(_ground);
+        Prepare();
         // One card that is never seen. It makes the graphics driver prepare the drops while the zone loads, not as it starts to rain.
         if (_ground == null || _pinned || _drops != null || _sample != null) return;
         AddChild(_sample = Everywhere(new MeshInstance3D { Name = "DropSample", Mesh = Cards(1) }));
@@ -175,13 +176,14 @@ internal sealed partial class ZoneSky : Node3D
     {
         RenderingServer.GlobalShaderParameterSet("sky_time", Time.GetTicksMsec() / 1000f);
         if (!_aside) SwayingTrees.Blow(_zone, Mood.Indoors ? 0f : Wind.Of(Falls));
-        Lightning(delta);
+        Rage((float)delta);
         Dress();
         Shade();
         if ((_wait -= delta) > 0) return;
         _wait = Often;
         Falls = _pinned ? Measured : Weather.At(_zone);
-        var look = SkyLook.Of(Mood, _pinned ? Mood.Hour ?? 13f : Mood.HourNow, Falls);
+        _shown = Tamed(Falls);
+        var look = SkyLook.Of(Mood, _pinned ? Mood.Hour ?? 13f : Mood.HourNow, _shown);
         // Fires go by the hour, not by who looks at them.
         if (!_aside) FireLights.Follow(look.Light);
         Show(_pinned ? look : look.For(Eyes));
@@ -271,36 +273,13 @@ internal sealed partial class ZoneSky : Node3D
     private void Air(SkyLook look)
     {
         _env.FogLightColor = _murk?.Color ?? look.Fog;
-        _env.FogDensity = _murk?.Density ?? look.FogDensity;
+        _env.FogDensity = _murk?.Density ?? Thickness(look);
         _env.FogSkyAffect = _murk != null ? 1f : look.FogSky;
         Darken(look);
         if (_aside) return;
         var haze = look.Fog.SrgbToLinear() * _env.FogLightEnergy;
         RenderingServer.GlobalShaderParameterSet("zone_fog", new Vector3(haze.R, haze.G, haze.B));
-        RenderingServer.GlobalShaderParameterSet("zone_haze", look.FogDensity);
-    }
-
-    // The flicker of a far storm, not a strobe: soft, and seldom.
-    private void Lightning(double delta)
-    {
-        if (Falls is { Storm: true, Strength: > .9f } && (_nextFlash -= delta) <= 0)
-        {
-            (_flash, _nextFlash) = (1, 18 + Random.Shared.NextDouble() * 40);
-            Thunder(1 + Random.Shared.NextDouble() * 4);
-        }
-        if (_flash <= 0) return;
-        _flash = Math.Max(0, _flash - delta * 1.6);
-        float bright = (float)(_flash * _flash);
-        _flare = bright * .5f;
-        _dome?.SetShaderParameter("flash", _flare);
-        if (_dome != null && !_aside) Share(Look);
-        _env.AmbientLightEnergy = Look.AmbientEnergy + bright * .35f;
-    }
-
-    private async void Thunder(double later)
-    {
-        await ToSignal(GetTree().CreateTimer(later), SceneTreeTimer.SignalName.Timeout);
-        if (IsInstanceValid(this) && IsInsideTree() && ClassicSounds.Shared?.Get(ClassicSounds.Shared.Has("thunder2") && Random.Shared.Next(2) == 0 ? "thunder2" : "thunder1") is { } sound) Sound(sound, -6f, true);
+        RenderingServer.GlobalShaderParameterSet("zone_haze", Thickness(look));
     }
 
     private AudioStreamPlayer Sound(AudioStream stream, float volume, bool once)
@@ -324,9 +303,12 @@ internal sealed partial class ZoneSky : Node3D
         if (_drops != null) _drops.Visible = falls && _cover != null;
         Patter(falls && Falls.Kind == Falling.Rain ? Falls.Strength : 0f);
         if (!falls || _cover == null) return;
+        if (_drops != null && _dropsFor != WorldEffects.Now.StormDetail) { _drops.QueueFree(); _drops = null; }
         if (_drops == null)
         {
-            AddChild(_drops = Everywhere(new MeshInstance3D { Name = "Drops", Mesh = Cards(5200) }));
+            _dropsFor = WorldEffects.Now.StormDetail;
+            _cards = WorldEffects.Now.StormDetail switch { StormDetail.High => 10000, StormDetail.Medium => 7500, _ => UsualCards };
+            AddChild(_drops = Everywhere(new MeshInstance3D { Name = "Drops", Mesh = Cards(_cards) }));
             var drops = new ShaderMaterial { Shader = GD.Load<Shader>("res://Shaders/falling.gdshader") };
             if (Mood.RainColor is { } own) drops.SetShaderParameter("rain_color", new Vector3(own.R, own.G, own.B) * 3.4f);
             _drops.Mesh.SurfaceSetMaterial(0, drops);
@@ -334,14 +316,22 @@ internal sealed partial class ZoneSky : Node3D
             _sample = null;
         }
         var look = (ShaderMaterial)_drops.Mesh.SurfaceGetMaterial(0);
-        bool snow = Falls.Kind == Falling.Snow;
+        bool snow = Falls.Kind == Falling.Snow, dust = Falls.Kind == Falling.Dust;
+        float rage = _shown.Rage;
         look.SetShaderParameter("roof_tex", _cover.Texture);
         look.SetShaderParameter("roof_from", _cover.From);
         look.SetShaderParameter("roof_size", _cover.Size);
         look.SetShaderParameter("snow", snow ? 1f : 0f);
-        look.SetShaderParameter("box", snow ? new Vector3(22f, 14f, 22f) : new Vector3(30f, 18f, 30f));
-        look.SetShaderParameter("fall", snow ? new Vector3(.5f, -1.5f, .3f) * (.8f + .2f * Falls.Force) : new Vector3(.9f * Falls.Force, -19f, .5f * Falls.Force));
-        look.SetShaderParameter("amount", Falls.Strength * Falls.Force / 3f);
+        look.SetShaderParameter("dust", dust ? 1f : 0f);
+        look.SetShaderParameter("rage", rage);
+        look.SetShaderParameter("air", new Vector3(Look.Fog.R, Look.Fog.G, Look.Fog.B));
+        look.SetShaderParameter("box", _box = snow || dust ? new Vector3(22f, 14f, 22f) : new Vector3(30f, 18f, 30f));
+        var (x, z) = Wind.Way(_zone);
+        var usual = snow ? new Vector3(.5f, -1.5f, .3f) * (.8f + .2f * Falls.Force) : new Vector3(.9f * Falls.Force, -19f, .5f * Falls.Force);
+        var stormy = snow ? new Vector3(x * 13f, -2.6f, z * 13f) : dust ? new Vector3(x * 17f, -.7f, z * 17f) : new Vector3(x * 7f, -21f, z * 7f);
+        look.SetShaderParameter("fall", _fall = dust ? stormy : usual.Lerp(stormy, rage));
+        // The more cards there are, the smaller the share that ordinary rain takes.
+        look.SetShaderParameter("amount", Mathf.Lerp(dust ? 0f : Falls.Strength * Falls.Force / 3f * UsualCards / _cards, 1f, rage));
     }
 
     // Quieter under a roof.

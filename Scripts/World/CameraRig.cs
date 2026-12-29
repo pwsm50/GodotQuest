@@ -59,6 +59,7 @@ public partial class CameraRig : Node3D
     public Vector3 Target => _target;
     public float Yaw => _yaw;
     public float Elevation => _elevation;
+    internal float TiltForTest { set => _elevation = value; }
     public bool IsFollowingPlayer => _follow != null;
     public float Distance => Elsewhere is { } other ? other.Inside ? 0f : _distance : FirstPerson ? 0f : _distance;
 

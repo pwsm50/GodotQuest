@@ -25,6 +25,7 @@ global uniform vec3 crown_dark;
 #define dark_color crown_dark
 #include "res://Shaders/canopy.gdshaderinc"
 
+global uniform float storm_rage;
 uniform float rooted = 1.0; // 0 for a fire that is carried, or the ripples would race as it moves
 
 varying flat vec3 eye;
@@ -66,5 +67,6 @@ void fragment() {
 		vec4 air = crown_air(CAMERA_POSITION_WORLD, normalize(way), length(way));
 		ALBEDO = mix(ALBEDO, air.rgb, air.a);
 	}
-	ALPHA = smoothstep(0.0, 0.25, heat);
+	// The gusts of a storm are not in that copy either. Its wind tears the hot air apart.
+	ALPHA = smoothstep(0.0, 0.25, heat) * (1.0 - storm_rage * smoothstep(6.0, 20.0, away));
 }

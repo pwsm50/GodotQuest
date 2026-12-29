@@ -24,6 +24,7 @@ internal sealed class SettingsKeepChecks(CampCheckApp app, Action<bool, string> 
         public SortedDictionary<string, string> Settings { get; set; } = [];
         public SortedDictionary<string, string> Choices { get; set; } = [];
         public SortedDictionary<string, string> Places { get; set; } = [];
+        public int MainHotbar { get; set; }
     }
 
     private Kept _kept = new();
@@ -56,6 +57,11 @@ internal sealed class SettingsKeepChecks(CampCheckApp app, Action<bool, string> 
         await wait(.2);
         _kept.Settings = State(Game().Settings);
         Choose(Game().Online == null ? 11 : 12);
+        var bars = Game().ActionBar.Snapshot().ToList();
+        while (bars.Count < 3) bars.Add(new HotbarSave { X = .2f, Y = .3f + bars.Count * .15f });
+        Game().ActionBar.Restore(bars.ToArray(), []);
+        SwitchHotbar();
+        check(_kept.MainHotbar > 0, $"hotbar {_kept.MainHotbar + 1} of {bars.Count} is the main one");
         var same = _kept.Settings.Where(w => usual[w.Key] == w.Value).Select(w => w.Key).ToList();
         check(same.Count == 0, $"{_kept.Settings.Count} settings differ from their usual values{(same.Count > 0 ? ", but not " + string.Join(", ", same) : "")}");
         // Every window a little aside. Those that hang together may move more than once.
@@ -70,6 +76,16 @@ internal sealed class SettingsKeepChecks(CampCheckApp app, Action<bool, string> 
         int moved = _kept.Places.Count(p => before.GetValueOrDefault(p.Key) != p.Value);
         check(moved > 15, $"{moved} of {_kept.Places.Count} windows were moved");
         Same("at first");
+    }
+
+    /// <summary>Makes the next hotbar the main one, with its key.</summary>
+    private void SwitchHotbar()
+    {
+        int before = Game().ActionBar.MainForTest;
+        var key = KeyBindings.Get(GameAction.NextHotbar, 0).Key;
+        Game().ActionBar._UnhandledInput(new InputEventKey { Keycode = key, PhysicalKeycode = key, Pressed = true });
+        _kept.MainHotbar = Game().ActionBar.MainForTest;
+        check(_kept.MainHotbar != before, $"the key turns to hotbar {_kept.MainHotbar + 1}");
     }
 
     /// <summary>The wheel, a moment before the game is closed.</summary>
@@ -128,6 +144,8 @@ internal sealed class SettingsKeepChecks(CampCheckApp app, Action<bool, string> 
         Same("over a line after turning back once");
         await wait(1.5);
         await Near(home);
+        // The zone ahead has been loaded with the old one.
+        SwitchHotbar();
         await Cross(home);
         Same("back over the line");
 
@@ -223,6 +241,8 @@ internal sealed class SettingsKeepChecks(CampCheckApp app, Action<bool, string> 
         var kept = Choices(Game(), app.World!.Hud).SelectMany(k => k.All.Select(c => (Name: $"{k.Window}: {c.Key}", Value: c.Get()))).ToDictionary(c => c.Name, c => c.Value);
         var lost = _kept.Choices.Where(c => kept.GetValueOrDefault(c.Key) != c.Value).Select(c => $"{c.Key} {kept.GetValueOrDefault(c.Key, "missing")} instead of {c.Value}").ToList();
         check(lost.Count == 0, $"{how}: all {_kept.Choices.Count} tabs, filters and orders of windows{(lost.Count > 0 ? ": " + string.Join(", ", lost) : "")}");
+        var bar = Game().ActionBar;
+        check(bar.MainForTest == _kept.MainHotbar && bar.KeyForTest(0, _kept.MainHotbar).Visible && !bar.KeyForTest(0, _kept.MainHotbar == 0 ? 1 : 0).Visible, $"{how}: hotbar {bar.MainForTest + 1} is the main one, set was {_kept.MainHotbar + 1}");
         var places = Places();
         var moved = _kept.Places.Where(p => places.GetValueOrDefault(p.Key) != p.Value).Select(p => $"{p.Key} {places.GetValueOrDefault(p.Key, "missing")} instead of {p.Value}").ToList();
         check(moved.Count == 0, $"{how}: all {_kept.Places.Count} windows in their places{(moved.Count > 0 ? ": " + string.Join(", ", moved) : "")}");

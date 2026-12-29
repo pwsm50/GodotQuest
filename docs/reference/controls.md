@@ -50,6 +50,16 @@ Escape, Settings. All of it is saved in `settings.cfg` for all characters of the
 
 F11, `/help` or Escape, Help: first steps, all keys as they are now, and all chat commands. The keys come from `KeyBindings.All` and the commands from `ChatSuggestions.cs`, so a new command needs only its name and a hint there. Code: `Scripts/UI/HelpWindow.cs`.
 
+## Keys on the hotbar
+
+The keys 1 to = work on one hotbar, the main one. Page Up and Page Down choose it. Only the main hotbar shows its keys, in the top right corner of each slot, and among several hotbars its frame is golden.
+
+- The labels are the keys as they are set now, and change with Escape, Controls. A slot without a key has no label.
+- Combinations and long names are short: `C1` is Ctrl+1, `A` stands for Alt, `S` for Shift, `M4` for Mouse 4, `N5` for the 5 of the number pad (`KeyChord.Short`). The tooltip has the whole name.
+- A long wait, such as 144:00, needs the room of the label, which comes back when the time is shorter.
+- The main hotbar is saved with the character (`HotbarSave.Main`), on a server too. Until 29 December 2026 it was the first one again in every zone. Trying on another character's interface does not change it.
+- Code: `Scripts/UI/KeyLabel.cs`, `ActionBarUI.MarkMain`. Test: `CAMP_CHECK_INVENTORY_ONLY=hotbars` with `--self-test`, `CAMP_CHECK_ONLINE_ONLY=waits` on a server. That it stays the main one is part of the [settings check](settings.md#check).
+
 ## Cooldowns on the hotbar
 
 A spell, song, skill, discipline or bought ability that has to wait is covered by a shade. The shade draws back from the bottom to the top with a hard edge, and the time left stands in the top left corner as minutes and seconds, 144:00 for the longest. The bottom right corner belongs to the number on a stack.

@@ -60,7 +60,7 @@ internal partial class ChatUI
         "/summonmob"=>"debug · any creature by name [count]",
         "/repop"=>"debug · bring back every dead creature of the zone",
         "/time"=>"the hour in Norrath · debug: 9 pm sets it",
-        "/weather"=>"the weather here · debug: rain / snow / clear / auto [1-3]",
+        "/weather"=>"the weather here · debug: storm / blizzard / thunderstorm / dust / rain / snow [1-3] / clear / auto",
         "/macro"=>"name · run saved macro",
         "/macros"=>"open editor",
         "/pause"=>"seconds · wait before the next step",

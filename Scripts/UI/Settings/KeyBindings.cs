@@ -54,6 +54,25 @@ public readonly record struct KeyChord(Key Key, MouseButton Button = MouseButton
         }
     }
 
+    /// <summary>The same for the corner of a small picture: "C1" for Ctrl+1, "M4" for Mouse 4, "PU" for Page Up.</summary>
+    internal string Short
+    {
+        get
+        {
+            if (IsNone) return "";
+            string name = (this with { Ctrl = false, Alt = false, Shift = false }).Label;
+            name = name switch
+            {
+                "Middle Mouse" => "M3", "Page Up" => "PU", "Page Down" => "PD", "Space" => "Spc", "Enter" => "Ent", "Backspace" => "Bsp",
+                "Insert" => "Ins", "Delete" => "Del", "Num Lock" => "NL",
+                _ when name.StartsWith("Mouse ", StringComparison.Ordinal) => "M" + name[6..],
+                _ when name.StartsWith("Kp ", StringComparison.Ordinal) => "N" + name[3..] switch { "Add" => "+", "Subtract" => "-", "Multiply" => "*", "Divide" => "/", "Period" => ".", var digit => digit },
+                _ => name.Length > 4 ? name[..4] : name,
+            };
+            return (Ctrl ? "C" : "") + (Alt ? "A" : "") + (Shift ? "S" : "") + name;
+        }
+    }
+
     private static Key Printed(Key key)
     {
         if (key is < Key.A or > Key.Z || DisplayServer.GetName() == "headless") return key;
@@ -160,6 +179,9 @@ public static class KeyBindings
         var chord = _now[action].FirstOrDefault(c => !c.IsNone);
         return chord.IsNone ? "no key" : chord.Label;
     }
+
+    /// <summary>The key for a label on a small picture, or nothing when the action has none.</summary>
+    internal static string Short(GameAction action) => _now[action].FirstOrDefault(c => !c.IsNone).Short;
 
     /// <summary>Whether a key of this action is down now.</summary>
     public static bool Held(GameAction action) => _now[action][0].IsHeld || _now[action][1].IsHeld;

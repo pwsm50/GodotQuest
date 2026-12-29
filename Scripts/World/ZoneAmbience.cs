@@ -115,7 +115,7 @@ internal sealed partial class ZoneAmbience : Node3D
 
     /// <summary>Birds and insects keep quiet in the rain.</summary>
     private float Calm(string sound)
-        => _world.Sky.Falls is { Kind: Falling.Rain, Strength: var rain } && (sound.Contains("bird") || sound.Contains("crick") || sound.Contains("cicad") || sound.Contains("insect")) ? 1f - .8f * rain : 1f;
+        => (_world.Sky.Falls is { Kind: Falling.Rain, Strength: var rain } || (rain = _world.Sky.Falls.Rage) > 0f) && (sound.Contains("bird") || sound.Contains("crick") || sound.Contains("cicad") || sound.Contains("insect")) ? 1f - .8f * rain : 1f;
 
     private void PlaySometimes(Voice voice, string sound, float loud, float pause, bool here)
     {
@@ -184,7 +184,7 @@ internal sealed partial class ZoneAmbience : Node3D
         if (_world.Sky.Mood.Indoors) return;
         var falls = _world.Sky.Falls;
         float slow = .5f + .5f * Mathf.Sin((float)_time * .11f) * Mathf.Sin((float)_time * .047f + 1f);
-        Wind = under ? 0f : .05f + .06f * slow + falls.Strength * falls.Force / 3f * .3f;
+        Wind = under ? 0f : .05f + .06f * slow + falls.Strength * falls.Force / 3f * .3f + falls.Rage * (falls.Kind == Falling.Rain ? .15f : .5f);
         // The wind that leads up to the Plane of Sky.
         _draft ??= _world.Zone.GetNodeOrNull<Node3D>(SkyDraft.Name);
         if (!under && _draft is { } draft) Wind += .15f * Mathf.SmoothStep(70f, 12f, new Vector2(ear.X - draft.GlobalPosition.X, ear.Z - draft.GlobalPosition.Z).Length());
