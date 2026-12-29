@@ -20,7 +20,9 @@ internal sealed partial class FaceGallery : Node
     private World3D? _studio;
     private readonly Dictionary<(RaceId, GenderId), Texture2D[]> _done = new();
     private readonly SemaphoreSlim _drawing = new(1, 1);
-    private bool _ended;
+    private bool _gone;
+    /// <summary>Nobody needs the portraits any more. When the game closes, it waits until nothing loads.</summary>
+    private bool Ended => _gone || EngineWork.Closing.IsCancellationRequested;
 
     internal FaceGallery(string assetsRoot)
     {
@@ -38,7 +40,7 @@ internal sealed partial class FaceGallery : Node
         await _drawing.WaitAsync();
         try
         {
-            if (_ended) return null;
+            if (Ended) return null;
             if (Ready(race, gender) is { } made) return made;
             string code = ClassicCharacterData.GetRace(race).ModelCode(gender);
             var faces = CharacterCreationRules.GetFaces(race, gender);
@@ -48,7 +50,7 @@ internal sealed partial class FaceGallery : Node
             string[] files = faces.Select(f => Path.Combine(folder, $"v{Version}{WorldTextures.Look}_{code}_{model.Length}_{model.LastWriteTimeUtc.Ticks}_{f}.png")).ToArray();
             var pictures = await EngineWork.Run(() => files.All(File.Exists) ? Array.ConvertAll(files, Read) : null);
             if (pictures == null || pictures.Contains(null)) pictures = await DrawAsync(info.ModelPath, code, faces, files);
-            if (pictures == null || _ended) return null;
+            if (pictures == null || Ended) return null;
             return _done[(race, gender)] = pictures!;
         }
         finally { _drawing.Release(); }
@@ -64,7 +66,7 @@ internal sealed partial class FaceGallery : Node
         foreach (var gender in CharacterCreationRules.GetGenders())
             foreach (var race in CharacterCreationRules.GetAvailableRaces())
             {
-                if (_ended) return;
+                if (Ended) return;
                 try { await TakeAsync(race, gender); }
                 catch (Exception ex) { GD.PushWarning($"EverQuest: no portraits of {race}: {ex.Message}"); }
             }
@@ -96,17 +98,29 @@ internal sealed partial class FaceGallery : Node
         if (_views.Count == 0) AddView();
         var pictures = new Texture2D[faces.Count];
         Aabb head = default;
+        Node3D? model = null;
+        var looks = new List<(BaseMaterial3D Material, string File)>();
         for (int i = 0; i < faces.Count; i++)
         {
             int face = faces[i];
-            var model = await EngineWork.Run(() => EqGltfLoader.LoadScene(path, face, code, _ => { }, out string _, animations: ["p01"], follow: false) is { } made ? Finished(made) : null);
-            if (model == null || _ended)
+            // The faces share their shape and differ in a few pictures. Reading the model for each of them takes much longer.
+            var swapped = model == null ? null : await EngineWork.Run(() => Swap(looks, code, face));
+            if (swapped != null && !Ended)
+                for (int m = 0; m < looks.Count; m++) looks[m].Material.AlbedoTexture = swapped[m];
+            bool fresh = swapped == null;
+            if (fresh)
             {
                 model?.Free();
-                return null;
+                model = await EngineWork.Run(() => EqGltfLoader.LoadScene(path, face, code, _ => { }, out string _, animations: ["p01"], follow: false) is { } made ? Finished(made) : null);
+                if (Ended) model?.Free();
             }
+            if (model == null || Ended) return null;
             var view = _views[0];
-            view.AddChild(model);
+            if (fresh)
+            {
+                looks = WorldTextures.Materials(model).Where(m => EqGltfLoader.EqFaceSwapName(Path.GetFileName(m.File), code, face) != "").DistinctBy(m => m.Material.GetInstanceId()).ToList();
+                view.AddChild(model);
+            }
             foreach (var player in NearMobTemplate.FindAll<AnimationPlayer>(model))
                 if (player.GetAnimationList().FirstOrDefault(n => n != "RESET") is { } pose)
                 {
@@ -124,9 +138,8 @@ internal sealed partial class FaceGallery : Node
             (camera.Near, camera.Far) = (size * .5f, size * 20f);
             view.RenderTargetUpdateMode = SubViewport.UpdateMode.Once;
             for (int f = 0; f < 2; f++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
-            if (_ended) return null;
+            if (Ended) return null;
             var image = view.GetTexture().GetImage();
-            model.QueueFree();
             string file = files[i];
             pictures[i] = await EngineWork.Run(() =>
             {
@@ -135,7 +148,18 @@ internal sealed partial class FaceGallery : Node
                 return Texture(image);
             });
         }
+        model?.QueueFree();
         return pictures;
+    }
+
+    /// <summary>The pictures of another face for the same model, or null when one of them does not lie beside the others.</summary>
+    private static Texture2D[]? Swap(List<(BaseMaterial3D Material, string File)> looks, string code, int face)
+    {
+        var files = looks.Select(l => Path.Combine(Path.GetDirectoryName(l.File)!, EqGltfLoader.EqFaceSwapName(Path.GetFileName(l.File), code, face))).ToArray();
+        if (files.Length == 0 || !files.All(File.Exists)) return null;
+        var pictures = new Texture2D?[files.Length];
+        Parallel.For(0, files.Length, i => pictures[i] = WorldTextures.Portrait(files[i]));
+        return pictures.Contains(null) ? null : pictures!;
     }
 
     private void Build()
@@ -201,5 +225,5 @@ internal sealed partial class FaceGallery : Node
         return space ?? new Aabb(new Vector3(-.5f, 5f, -.5f), Vector3.One);
     }
 
-    public override void _ExitTree() => _ended = true;
+    public override void _ExitTree() => _gone = true;
 }

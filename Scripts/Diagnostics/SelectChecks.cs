@@ -64,6 +64,16 @@ internal static partial class SelectChecks
                 await Switch();
                 return failures == 0;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_SELECT_ONLY") == "casts")
+            {
+                await Casts();
+                return failures == 0;
+            }
+            if (OS.GetEnvironment("CAMP_CHECK_SELECT_ONLY") == "ahead")
+            {
+                await Ahead();
+                return failures == 0;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_SELECT_ONLY") == "liquid")
             {
                 await Liquid();
@@ -79,6 +89,15 @@ internal static partial class SelectChecks
                 await Wait(double.TryParse(OS.GetEnvironment("CAMP_CHECK_QUIT_AFTER"), System.Globalization.CultureInfo.InvariantCulture, out double after) ? after : 1.6);
                 app.Menu.Creation.Pick(RaceId.Gnome);
                 await Wait(.05);
+                return true;
+            }
+            // Quits while the races are made ready behind a saved character.
+            if (OS.GetEnvironment("CAMP_CHECK_SELECT_ONLY") == "quitahead")
+            {
+                Make("Thessaly", RaceId.WoodElf, ClassId.Ranger, GenderId.Female, 24, "gfaydark").Write(CharacterSave.DirectoryPath);
+                _ = select();
+                await Until(() => app.Library is { Busy: true, Waiting: < 12 }, "the first races");
+                GD.Print($"SELECT leaving with {app.Library!.Waiting} races still to make");
                 return true;
             }
             if (OS.GetEnvironment("CAMP_CHECK_SELECT_ONLY") is "create" or "races")
@@ -258,22 +277,107 @@ internal static partial class SelectChecks
             meter.Begin("");
         }
 
+        // How long it takes to make each race with its usual class and place, one after the other with nothing else going on.
+        async Task Casts()
+        {
+            Expansions.Private = Expansions.PlanesOfPower;
+            Expansions.Set(Expansions.PlanesOfPower);
+            await CampCheck.World.EffectShaders.PrepareAsync(app);
+            for (int round = 0; round < 2; round++)
+            {
+                var library = new StageLibrary(app, CmdLineOptions.Parse(OS.GetCmdlineUserArgs()));
+                double total = 0;
+                foreach (var race in Enum.GetValues<RaceId>())
+                {
+                    var draft = new CharacterDraft { Name = "Newcomer", Race = race, Class = CharacterCreationRules.GetDefaultClass(race), DeityHome = true };
+                    draft.Deity = CharacterCreationRules.GetAvailableDeities(race, draft.Class)[0];
+                    var clock = System.Diagnostics.Stopwatch.StartNew();
+                    var cast = await library.Get(draft, PreviewGear.Usual);
+                    double ms = clock.Elapsed.TotalMilliseconds;
+                    total += ms;
+                    Check(cast != null, $"cast {round} {race} in {StartLocationResolver.Get(draft).ZoneCode}: {ms:0} ms");
+                }
+                GD.Print($"SELECT casts {round}: {total:0} ms for every race, {GC.GetTotalMemory(true) / 1048576} MB in C#, {OS.GetStaticMemoryUsage() / 1048576} MB in the engine");
+                library.Close(null);
+                await Wait(2);
+            }
+        }
+
+        // Races are made ready behind character select, shown at once on the create screen, and gone after entering.
+        async Task Ahead()
+        {
+            Expansions.Private = Expansions.PlanesOfPower;
+            Expansions.Set(Expansions.PlanesOfPower);
+            Make("Thessaly", RaceId.WoodElf, ClassId.Ranger, GenderId.Female, 24, "gfaydark").Write(CharacterSave.DirectoryPath);
+            _ = select();
+            await Until(() => app.SelectReady, "the first character");
+            var clock = System.Diagnostics.Stopwatch.StartNew();
+            double wait = double.TryParse(OS.GetEnvironment("CAMP_CHECK_SWITCH_AFTER"), System.Globalization.CultureInfo.InvariantCulture, out double after) ? after : 60;
+            var frames = new List<double>();
+            double last = 0, ready = 0;
+            var paused = GC.GetTotalPauseDuration();
+            while (clock.Elapsed.TotalSeconds < wait && ready == 0)
+            {
+                await app.ToSignal(app.GetTree(), SceneTree.SignalName.ProcessFrame);
+                double now = clock.Elapsed.TotalMilliseconds;
+                // The first half second belongs to the character on screen.
+                if (now > 600) frames.Add(now - last);
+                if (now > 600 && now - last > 40) GD.Print($"SELECT ahead: a frame of {now - last:0} ms after {now:0} ms, {app.Library?.Waiting} still to do, {(GC.GetTotalPauseDuration() - paused).TotalMilliseconds:0} ms of it C# tidying up");
+                last = now;
+                paused = GC.GetTotalPauseDuration();
+                if (app.Library is { Waiting: 0 }) ready = now;
+            }
+            frames.Sort();
+            if (frames.Count > 0) GD.Print($"SELECT ahead: {(ready > 0 ? $"every race ready after {ready:0} ms" : "not waited for")}, frames {frames[frames.Count / 2]:0.0} ms, 99 of 100 under {frames[(int)(frames.Count * .99)]:0.0}, longest {frames[^1]:0.0}, {OS.GetStaticMemoryUsage() / 1048576} MB in the engine, {GC.GetTotalMemory(false) / 1048576} MB in C#");
+            var page = app.Menu!.Creation;
+            app.Menu.ShowCreation();
+            await Until(() => app.SelectReady && app.Stage is { IsSet: true }, "the create screen");
+            // Twice, as somebody does who compares them.
+            for (int round = 0; round < 2; round++)
+            {
+                var waits = new List<double>();
+                foreach (var race in Enum.GetValues<RaceId>())
+                {
+                    if (race == page.Draft.Race) continue;
+                    clock.Restart();
+                    page.Pick(race);
+                    await Until(() => app.SelectReady, $"{race}");
+                    waits.Add(clock.Elapsed.TotalMilliseconds);
+                    Check(app.Stage!.Draft!.Race == race, $"{(round == 0 ? "first" : "second")} visit {race}: {waits[^1]:0} ms");
+                }
+                GD.Print($"SELECT ahead {(round == 0 ? "first" : "second")} visit: {waits.Average():0} ms on average, {waits.Max():0} at most");
+                if (wait > 1) Check(waits.Max() < 1000, "no race takes a second");
+            }
+            var library = app.Library;
+            app.Menu.ShowTitle();
+            await Until(() => app.SelectReady && app.Stage is { IsSet: false }, "character select again");
+            await Wait(1);
+            Press("EnterWorld");
+            await Until(() => app.World?.Gameplay != null && !app.Entering, "the game");
+            Check(app.Library == null && library is { Busy: false }, "nothing is made ahead in the game");
+            await Wait(3);
+            GC.Collect();
+            GD.Print($"SELECT ahead in the game: {OS.GetStaticMemoryUsage() / 1048576} MB in the engine, {GC.GetTotalMemory(true) / 1048576} MB in C#, {Performance.GetMonitor(Performance.Monitor.ObjectOrphanNodeCount):0} nodes outside the scene");
+        }
+
         // How long the create screen needs for another race, gender and face, and the longest stop of the picture meanwhile.
         async Task Switch()
         {
+            Expansions.Private = Expansions.PlanesOfPower;
+            Expansions.Set(Expansions.PlanesOfPower);
             _ = select();
             await Until(() => app.Menu != null, "the welcome page");
             var page = app.Menu!.Creation;
             app.Menu.ShowCreation();
             await Until(() => app.SelectReady && page.FacesReady, "the first set");
             await Wait(double.TryParse(OS.GetEnvironment("CAMP_CHECK_SWITCH_AFTER"), System.Globalization.CultureInfo.InvariantCulture, out double after) ? after : 8);
-            foreach (string what in new[] { "race", "gender", "class", "face" })
+            foreach (string what in new[] { "race", "race again", "gender", "class", "face" })
             {
                 var waits = new List<double>();
                 var stops = new List<double>();
                 foreach (var race in Enum.GetValues<RaceId>())
                 {
-                    if (what != "race")
+                    if (!what.StartsWith("race"))
                     {
                         page.Pick(race);
                         await Until(() => app.SelectReady && page.FacesReady, $"{race}");
@@ -281,7 +385,7 @@ internal static partial class SelectChecks
                     }
                     var clock = System.Diagnostics.Stopwatch.StartNew();
                     double longest = 0, last = 0, ready = 0;
-                    if (what == "race") page.Pick(race);
+                    if (what.StartsWith("race")) page.Pick(race);
                     else if (what == "gender") page.Pick(page.Draft.Gender == GenderId.Male ? GenderId.Female : GenderId.Male);
                     else if (what == "face") page.PickFace(page.Draft.FaceIndex == 3 ? 4 : 3);
                     else page.Pick(CharacterCreationRules.GetAvailableClasses(race).First(c => c != page.Draft.Class));

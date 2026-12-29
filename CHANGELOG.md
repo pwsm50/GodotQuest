@@ -9,6 +9,13 @@
 - Some blows and heals had two lines, one with the spell and one with the number. They have one now.
 - Servers and games need to be updated together.
 
+## Unreleased — Faster race switching
+
+- Another race on the create screen appears much sooner. All races are made ready in the background while you are at character select, and stay ready while you create a character.
+- A race you click before it is ready goes to the front of the line.
+- The area around a new character is smaller, with the mist closing at 46 m instead of 60 m. The game keeps these areas on disk, so only the first visit ever to a zone has to cut them.
+- Entering the world lets go of all of this again. Quitting while races load does not wait for them.
+
 ## Unreleased — Target windows can be resized
 
 - Pull the left or right side of the player, target or target's target frame to make only the bars longer or shorter. A corner still scales the whole frame.
