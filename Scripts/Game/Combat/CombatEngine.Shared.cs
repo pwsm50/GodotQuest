@@ -19,7 +19,8 @@ internal interface IFarFights
 {
     /// <param name="pet">The player's pet does it, and draws the hate.</param>
     /// <param name="jolts">A spell that can tear roots.</param>
-    void Hit(CombatMob mob, int amount, bool melee, bool pet = false, bool jolts = false);
+    /// <param name="source">What the chat calls it.</param>
+    void Hit(CombatMob mob, int amount, bool melee, bool pet = false, bool jolts = false, string source = "");
     void Anger(CombatMob mob, float threat, bool pet = false);
     void Taunt(CombatMob mob, bool pet = false);
     /// <summary>The player ducks out of the fight and is hated less.</summary>
@@ -83,13 +84,13 @@ public sealed partial class CombatEngine
 
     // ------------------------------------------------------------------------------------------------ in a player's game
 
-    private void HitFar(CombatMob mob, int amount, string kind, bool melee, bool pet, bool jolts)
+    private void HitFar(CombatMob mob, int amount, string source, string kind, bool melee, bool pet, bool jolts)
     {
         bool soaks = melee || kind == "Pet";
         int shown = soaks ? SoakWithRune(mob.Effects, amount) : amount;
-        Far?.Hit(mob, amount, soaks, pet, jolts);
+        Far?.Hit(mob, amount, soaks, pet, jolts, source);
         // The server counts every point of damage as hate.
-        if (shown <= 0) { CombatText?.Invoke(mob, "Absorbed", 0); return; }
+        if (shown <= 0) { Show(mob, "Absorbed", 0, source); return; }
         shown = Math.Min(mob.Hp, shown);
         // It wakes there as well. Whether roots give way only the server knows.
         mob.Effects.RemoveAll(e => e.IsMez);
@@ -99,9 +100,9 @@ public sealed partial class CombatEngine
         hate[this] = hate.GetValueOrDefault(this) + shown;
         // The server knows of the damage, but not how much the creature minds it.
         if (!pet && (_player.HatePct != 0 || _spellHate < 1f)) Far?.Anger(mob, Minded(shown) - shown);
-        CombatText?.Invoke(mob, kind, -shown);
+        Show(mob, kind, -shown, source);
         DamageDealt?.Invoke(mob, shown);
-        _world?.OtherHit?.Invoke(this, mob, shown);
+        _world?.OtherHit?.Invoke(this, mob, shown, pet ? $"pet {source}" : source);
     }
 
     /// <summary>Puts an effect on a creature, and on the server's as well when that owns it.</summary>
@@ -142,7 +143,7 @@ public sealed partial class CombatEngine
 
     // ------------------------------------------------------------------------------------------------ on the server
 
-    internal void Struck(CombatMob mob, int amount, bool melee, bool pet, bool jolts = false) => DamageMob(mob, amount, _player.Name, melee: melee, by: pet ? _pet : null, jolts: jolts);
+    internal void Struck(CombatMob mob, int amount, bool melee, bool pet, bool jolts = false, string source = "") => DamageMob(mob, amount, source, melee: melee, by: pet ? _pet : null, jolts: jolts);
 
     internal void Taunted(CombatMob mob, bool pet)
     {

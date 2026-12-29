@@ -272,13 +272,13 @@ public partial class GameplaySession
     private bool Notable(TestPlayer bot,CombatMob? mob)
         =>!Parties.InRaid(bot.State) || Parties.Own!=null && Parties.Of(bot.State)==Parties.Own || mob!=null && mob.DefId==Target?.Id;
 
-    private void ShowOtherHit(CombatEngine engine,CombatMob mob,int amount)
+    private void ShowOtherHit(CombatEngine engine,CombatMob mob,int amount,string source)
     {
         if(_bots.FirstOrDefault(b=>b.Engine==engine) is not {} bot) return;
         if(mob.IsAlive) Actors.PlayOneShot(mob.DefId,AvatarAnimState.Damage);
         if(!Notable(bot,mob) || !Combat.InTextRange(mob)) return;
         Feedback.Float(mob,"Damage",-amount);
-        Say(ChatKind.Combat,$"{bot.Actor.Name} hits {mob.Name} for {amount}.");
+        Say(ChatKind.Combat,CombatEngine.DamageLine(CombatEngine.Of(bot.Actor.Name,source),amount,mob.Name));
     }
 
     private void ShowAlly(AbilityDef spell,CombatEngine friend)

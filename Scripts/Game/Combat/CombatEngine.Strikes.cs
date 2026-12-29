@@ -109,7 +109,7 @@ public sealed partial class CombatEngine
         if (name == "Flying Kick") least = Math.Max(1, _player.Level * 4 / 5);
         // Readied for this very blow, and gone with it whether it lands or not.
         int harder = again ? 0 : TakeReadied(name);
-        bool lands = BlowLands(mob, skillId, StrikeSlot(name), practices: trained && !again);
+        bool lands = BlowLands(mob, skillId, StrikeSlot(name), practices: trained && !again, name: name);
         if (!lands) return;
         int damage = trained ? PlayerBlow(mob, skillId, strength, least: least) : 1;
         damage += damage * harder / 100;
@@ -223,13 +223,13 @@ public sealed partial class CombatEngine
         if (Roll(skill))
         {
             bool great = Roll(Learned(AaEffect.MendTwice));
-            ApplyHealing(great ? amount * 2 : amount);
+            ApplyHealing(great ? amount * 2 : amount, "Mend");
             Message?.Invoke(great ? "You magically mend your wounds and heal considerable damage." : "You mend your wounds and heal some damage.");
         }
         else if (skill <= 50 && _rng.Next(skill, 101) < 50 && _rng.Next(3) == 0)
         {
             int lost = Math.Min(amount, _player.Hp - 1);
-            if (lost > 0) { CombatText?.Invoke(null, "Damage", -lost); _player.TakeDamage(lost); }
+            if (lost > 0) { Show(null, "Damage", -lost, "Mend"); _player.TakeDamage(lost); }
             Message?.Invoke("You have worsened your wounds!");
         }
         else Message?.Invoke("You have failed to mend your wounds.");

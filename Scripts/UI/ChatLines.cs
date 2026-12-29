@@ -18,11 +18,16 @@ internal static partial class ChatLines
         _=>true
     };
 
+    /// <summary>Whether there is an amount in it. The one in "1H Slash" is part of a name.</summary>
+    internal static bool Counts(string text)=>Amounts().IsMatch(text);
+
     /// <summary>What a line has in common with others of its sort: no numbers, and a star for each name.</summary>
     internal static string Sort(string text,IEnumerable<string> names)
     {
         foreach (string name in names.Where(n=>n.Length>1 && text.Contains(n,StringComparison.OrdinalIgnoreCase)).Distinct().OrderByDescending(n=>n.Length))
             text=Regex.Replace(text,$@"(?<!\w){Regex.Escape(name)}(?!\w)","*",RegexOptions.IgnoreCase);
+        // Which spell it was matters, unlike whom it hit.
+        if (Deed().Match(text) is { Success: true } deed) return Amounts().Replace(deed.Groups[1].Value,"#")+"*";
         text=Number().Replace(Item().Replace(text,"*"),"#");
         return LaterName().Replace(Doer().Replace(FirstName().Replace(text,"*"),"*"),"*");
     }
@@ -34,13 +39,15 @@ internal static partial class ChatLines
     private static partial Regex RoutineSystem();
 
     // Left out with Quiet: every single blow and heal, what did not work, and what happens all the time.
-    [GeneratedRegex(@" · \w+ [+-]?\d+$|^Attack missed |^A rune protects |^You (dodge|parry|block|riposte)|(dodges|parries|blocks|ripostes) your attack!$|\(\d+\)$| for \d+( points of damage)?\.$|^You unleash a flurry| (casts|sings|uses) | lands on |fizzles!| misses a note\.$|has no effect on ")]
+    [GeneratedRegex(@" - \d+ (damage|healing) to |^\S.* missed .+\.$| cannot hurt .+\.$|^A rune protects |^You (dodge|parry|block|riposte)|(dodges|parries|blocks|ripostes) your attack!$|\(\d+\)$| for \d+( points of damage)?\.$|^You unleash a flurry| (casts|sings|uses) | lands on |fizzles!| misses a note\.$|has no effect on ")]
     private static partial Regex Blow();
     [GeneratedRegex(@"^(Your|The) target is |^Target is |^You (cannot act|cannot see your target|cannot use|must be|must stand|must wear|need |have no (valid )?target|have not learned|are already casting|are silenced|do not have (a pet|enough))|^Insufficient mana|^Your spell did not take hold|is not an attackable enemy|^No matching target|^No available assist|^Select a target")]
     private static partial Regex Refusal();
     [GeneratedRegex(@"^Your faction standing with |^.+ is dead\.$| raised to \d+\.$")]
     private static partial Regex Chatter();
 
+    [GeneratedRegex(@"(?<!\w)\d+(?!\w)")] private static partial Regex Amounts();
+    [GeneratedRegex(@"^(.+ - \d+ (?:damage|healing) to |.+ missed )\S.*$")] private static partial Regex Deed();
     [GeneratedRegex(@"\[[^\[\]]+\]")] private static partial Regex Item();
     [GeneratedRegex(@"\d+([.,:]\d+)*")] private static partial Regex Number();
     // One capital at the start only begins the sentence. Two of them are a name.

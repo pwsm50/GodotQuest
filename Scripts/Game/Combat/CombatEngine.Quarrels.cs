@@ -81,9 +81,9 @@ public sealed partial class CombatEngine
         }
         if (damage > 0)
         {
-            TellClose(foe, $"{mob.Name}'s {spell.Name} hits {foe.Name} for {Math.Min(damage, foe.Hp)} points of damage.");
+            TellClose(foe, DamageLine(Of(mob.Name, spell.Name), Math.Min(damage, foe.Hp), foe.Name));
             HurtByCreature(foe, damage, mob.Name, shares: true);
-            if (spell.IsLifetap && mob.IsAlive) HealMob(mob, damage);
+            if (spell.IsLifetap && mob.IsAlive) HealMob(mob, damage, Of(mob.Name, spell.Name));
         }
         return true;
     }

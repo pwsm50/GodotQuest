@@ -80,7 +80,7 @@ public sealed partial class CombatEngine
     /// <summary>A helpful spell reached somebody else.</summary>
     internal event Action<AbilityDef, CombatEngine>? AllyReached;
     /// <summary>A test player hurt a mob.</summary>
-    internal event Action<CombatEngine, CombatMob, int>? OtherHit;
+    internal event Action<CombatEngine, CombatMob, int, string>? OtherHit;
 
     internal IReadOnlyList<CombatMob> AllMobs => (_world ?? this)._mobs;
     /// <summary>What <see cref="CombatMob.Holder"/> says when a mob is after this character.</summary>
@@ -295,11 +295,10 @@ public sealed partial class CombatEngine
             AllyReached?.Invoke(ability, friend);
             return;
         }
-        int healed = friend.ApplyHealing(amount);
+        int healed = friend.ApplyHealing(amount, friend == this ? ability.Name : Of(_player.Name, ability.Name), always: !ability.IsSong);
         HealThreat(friend, healed);
-        Message?.Invoke($"{ability.Name} heals {friend._player.Name} for {healed}.");
         if (friend == this) return;
-        friend.Message?.Invoke($"{_player.Name}'s {ability.Name} heals you for {healed}.");
+        if (healed > 0 || !ability.IsSong) Message?.Invoke(HealingLine(ability.Name, healed, friend._player.Name));
         AllyReached?.Invoke(ability, friend);
     }
 

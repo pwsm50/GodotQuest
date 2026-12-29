@@ -72,7 +72,7 @@ internal enum Msg : byte
 internal static class Wire
 {
     /// <summary>Raise this whenever a message changes. Game and server have to agree on it.</summary>
-    internal const int Protocol = 65;
+    internal const int Protocol = 66;
     internal const int DefaultPort = 27960;
     internal const uint Magic = 0x43435145;
     /// <summary>The certificate carries this name, whatever the address of the server.</summary>
@@ -165,6 +165,15 @@ internal static class Wire
         string text = reader.ReadString();
         return text.Length <= most ? text : throw new InvalidDataException("A name is too long.");
     }
+
+    private const int MostSource = 100;
+
+    /// <summary>What a blow was, for the chat. It always comes last in a message.</summary>
+    internal static void WriteSource(this BinaryWriter writer, string source) => writer.Write(source.Length <= MostSource ? source : source[..MostSource]);
+
+    /// <summary>Others read it, so nothing in it can pass for an item link or a second line. Empty when the message ends before it.</summary>
+    internal static string ReadSource(this BinaryReader reader)
+        => reader.BaseStream.Position >= reader.BaseStream.Length ? "" : string.Concat(reader.ReadShort(MostSource).Where(c => !char.IsControl(c) && c is not ('[' or ']')));
 
     internal static float ReadFinite(this BinaryReader reader)
     {

@@ -1017,11 +1017,14 @@ internal static class OnlineChecks
         await Wait(1);
         int full = mob.Hp;
         GD.Print($"ONLINE      fighting {prey.Name}, level {prey.Def.Level}, {full} health, {prey.WorldX:0} {prey.WorldY:0} {prey.WorldZ:0}");
-        Ask(Msg.Hit, prey, w => { w.Write(5); w.Write(true); w.Write(false); w.Write(false); });
+        Ask(Msg.Hit, prey, w => { w.Write(5); w.Write(true); w.Write(false); w.Write(false); w.WriteSource("Test [Strike]"); });
         await Until(() => mob.Hp < full && mob.Aggroed && vitals.GetValueOrDefault(prey.Number).Hp < full, "the friend's blow", 5);
         Check(mob.Hp == full - 5 && mob.Holder != null && vitals.GetValueOrDefault(prey.Number).Hp == full - 5, "the second player's blow is seen by both, and the creature turns on them");
         await Wait(1);
         Check(!game.Combat.InFightWith(mob), "the first player is not in that fight");
+        string whose = game.OtherPlayers.Single().Name;
+        bool Wrote(string line) => game.Chat.Texts.Any(t => t.EndsWith(line));
+        Check(Wrote($"{whose}'s Test Strike - 5 damage to {prey.Name}"), "the chat says whose blow it was and which");
 
         // The target window has the server's level, also after a quest there has changed it.
         var shown = game.TargetFrameForTest;
@@ -1067,9 +1070,12 @@ internal static class OnlineChecks
         await Picture("3b-fight", .2);
 
         // Effects from one are on it for both.
-        Ask(Msg.Enchant, prey, w => { w.Write(false); SharedZone.WriteEffect(w, new ActiveEffect { Id = "test_root", Name = "Test Root", IsDebuff = true, DurationSeconds = 30, RemainingSeconds = 30 }); });
+        Ask(Msg.Enchant, prey, w => { w.Write(false); SharedZone.WriteEffect(w, new ActiveEffect { Id = "test_root", Name = "Test Root", HpPerTick = -1, IsDebuff = true, DurationSeconds = 30, RemainingSeconds = 30 }); });
         await Until(() => mob.Effects.Any(e => e.Id == "test_root") && effects.GetValueOrDefault(prey.Number) == 1, "the effect", 5);
         Check(mob.Effects.Single().Caster is { } caster && caster != game.Combat, "the second player's spell is on it for both");
+        game.Combat.Far!.Enchant(mob, new ActiveEffect { Id = "test_burn", Name = "Test Burn", HpPerTick = -1, IsDebuff = true, DurationSeconds = 30, RemainingSeconds = 30 }, own: false);
+        await Until(() => Wrote($"{whose}'s Test Root - 1 damage to {prey.Name}") && Wrote($"Test Burn - 1 damage to {prey.Name}"), "the lines about both spells", 15);
+        Check(!Wrote($"'s Test Burn - 1 damage to {prey.Name}"), "what spells do over time has their names, and the other player's");
 
         // Both hurt it, and the second one more.
         long experience = game.Character.Experience;
@@ -1578,7 +1584,7 @@ internal static class OnlineChecks
         game.Character.SetHp(5);
         friend.Tell(Msg.Aid, w => { w.Write(me); w.Write((byte)AidKind.Heal); w.Write(heal.Id); w.Write(12); });
         await Until(() => game.Character.Hp >= 17, "the heal", 5);
-        Check(game.Chat.Texts.Any(t => t.Contains("heals you for 12")), "a friend's heal arrives and says from whom");
+        Check(game.Chat.Texts.Any(t => t.Contains($"'s {heal.Name} - 12 healing to {game.Character.Name}")), "a friend's heal arrives and says from whom");
         var ward = AbilityDatabase.All.First(a => a.Spell is { IsBeneficial: true, Destination: null } s && a.TargetType == AbilityTarget.SingleAlly && s.Effects.Any(e => e.Kind == 1) && a.Level <= 20);
         int armor = game.Character.ActiveEffects.Count;
         friend.Tell(Msg.Aid, w => { w.Write(me); w.Write((byte)AidKind.Spell); w.Write(ward.Id); w.Write(1f); w.Write(false); w.Write(0); w.Write(0); w.Write(0); });
