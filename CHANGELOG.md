@@ -1,5 +1,9 @@
 # EverQuest changelog
 
+## Unreleased — Night vision from the first moment
+
+- Night vision from your race, worn items and lasting spells already shows at character select and in the zone behind a wormhole. The world no longer jumps from dark to bright when you enter. The brightness setting counts there too.
+
 ## Unreleased — The Bestiary scrolls again after you change tabs
 
 - Loot, spawns, abilities, factions and goods could stop scrolling after a click on another tab, until you chose another creature.

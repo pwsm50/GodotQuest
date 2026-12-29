@@ -320,6 +320,25 @@ internal static class OnlineChecks
                 await CastEffectChecks.Online(app, friend, Check, Until, Wait, Picture);
                 return failures == 0;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "sight")
+            {
+                game.Character.AddEffect(new ActiveEffect { Id = "sight_check", Name = "Sight", Source = "Spell", NightSight = NightSight.Ultravision, DurationSeconds = 3000, RemainingSeconds = 3000 });
+                app.World!.Gameplay!.Escape.Open();
+                app.World.Gameplay.Escape.CampToRoster();
+                await Until(() => app.SelectReady && app.World == null && app.Menu?.Select != null, "character select on the server");
+                var sky = app.Stage!.Sky;
+                Check(app.Online != null && sky.Eyes == NightSight.Ultravision, $"character select on a server is seen with {sky.Eyes}");
+                Press("EnterWorld");
+                int frames = 0, wrong = 0;
+                for (ulong start = Time.GetTicksMsec(), there = 0; Time.GetTicksMsec() - start < 60000 && (there == 0 || Time.GetTicksMsec() - there < 1500); frames++)
+                {
+                    await app.ToSignal(app.GetTree(), SceneTree.SignalName.ProcessFrame);
+                    if (sky.Eyes != NightSight.Ultravision) wrong++;
+                    if (there == 0 && app.World?.Gameplay != null && !app.Entering) there = Time.GetTicksMsec();
+                }
+                Check(app.World?.Sky == sky && wrong == 0, $"and nothing changes on entering: {wrong} of {frames} frames differ");
+                return failures == 0;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "places")
             {
                 friend.Close();

@@ -55,9 +55,10 @@ In debug mode: `/time 9 pm`, `/weather rain 3`, `/weather snow`, `/weather clear
 
 - Spells and items give sight through effect 65 (infravision) and 66 (ultravision). An illusion lends the eyes of its race. The best one counts (`CharacterState.NightSight`), and the character window names it.
 - `SkyLook.For` changes the light, the fog and the light of shaders that color themselves. The darker the zone, the more it helps, in dungeons too. In full daylight nothing changes. The night itself is as bright as before, so everyone can still play in it.
+- The sight of race, worn items and lasting spells already counts at character select and in a zone seen through a wormhole (`WorldSession.SeeAs`), so nothing changes on entering. New code that shows a zone before its game runs calls it too. A new character is shown with the sight of the race alone.
 - Only the player at this computer sees it. Fires go by the hour and not by the eyes.
 - Who has which sight comes from the EverQuest Legends wiki and Allakhazam. How much brighter each one is, is an estimate.
-- `CAMP_CHECK_FEEL_ONLY=looks` checks it and takes the same picture with each kind of eyes.
+- `CAMP_CHECK_FEEL_ONLY=looks` checks it and takes the same picture with each kind of eyes. `CAMP_CHECK_SELECT_ONLY=sight`, `CAMP_CHECK_ONLINE_ONLY=sight` and `CAMP_CHECK_WORMHOLE=sight:commons` watch every frame of entering the world, also on a server, and of changing zones.
 
 ## Shadows
 

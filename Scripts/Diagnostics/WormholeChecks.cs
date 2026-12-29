@@ -159,6 +159,32 @@ internal static partial class WormholeChecks
             GD.Print($"WORMHOLE fellows: {failures} failures");
             return failures == 0;
         }
+        if (mode == "sight")
+        {
+            // A human who sees in the dark through a spell. What waits beyond the wormhole is drawn for the same eyes.
+            var held = GameClock.Fixed;
+            GameClock.Fixed = 0;
+            Game().Character.AddEffect(new ActiveEffect { Id = "sight_check", Name = "Sight", Source = "Spell", NightSight = NightSight.Ultravision, DurationSeconds = 3000, RemainingSeconds = 3000 });
+            await Wait(.5);
+            foreach (string zone in zones)
+            {
+                var from = app.World;
+                Port(zone, 2f);
+                Check(await Until(() => app.SkyThereForTest != null) && app.SkyThereForTest!.Eyes == NightSight.Ultravision, $"{zone} is seen through the wormhole with {app.SkyThereForTest?.Eyes}");
+                app.TakePortForTest(new Port(zone, null, 0f));
+                int frames = 0, wrong = 0;
+                for (ulong start = Time.GetTicksMsec(), there = 0; Time.GetTicksMsec() - start < 60000 && (there == 0 || Time.GetTicksMsec() - there < 1500); frames++)
+                {
+                    await Frame();
+                    if (app.World is { } at && at.Sky.Eyes != NightSight.Ultravision) wrong++;
+                    if (there == 0 && app.World != from && app.World?.Gameplay != null && !app.Passing && !app.Entering) there = Time.GetTicksMsec();
+                }
+                Check(app.World?.ZoneCode == zone && wrong == 0, $"and nothing changes on the way in: {wrong} of {frames} frames differ");
+            }
+            GameClock.Fixed = held;
+            GD.Print($"WORMHOLE sight: {failures} failures");
+            return failures == 0;
+        }
         if (mode == "pictures")
         {
             string zone = zones[0];
