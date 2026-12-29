@@ -315,8 +315,8 @@ public partial class GameplaySession
         float aggro = npc.Def.AggroRangeMeters > 0.1f ? npc.Def.AggroRangeMeters : 8f;
         if (mob.IsCharmed || mob.IsControlled || mob.IsLulled || mob.Aggroed && mob.Threat.ContainsKey(Combat) || Combat.GoesUnnoticedBy(mob)) return;
         aggro *= Combat.NoticedFrom(npc.Def.IsUndead || npc.Def.IsRaidBoss);
-        // Creatures far below the player's level know better, unless the player sits. The undead do not, and seasoned townspeople do not care.
-        if (!Combat.PlayerSitting && npc.Def.Level - Character.Level < -5 && !npc.Def.IsUndead && !npc.Def.IsBold && (npc.Def.Kind == NpcKind.Mob || npc.Def.Level < 18)) return;
+        // Creatures far below the player's level know better, unless the player sits. The undead do not, and raid bosses and seasoned townspeople do not care.
+        if (!Combat.PlayerSitting && npc.Def.Level - Character.Level < -5 && !npc.Def.IsRaidBoss && !npc.Def.IsUndead && !npc.Def.IsBold && (npc.Def.Kind == NpcKind.Mob || npc.Def.Level < 18)) return;
         // On land a mob notices what is on its own level. In water it can look up and down as well.
         bool near = IsWet(at) && IsWet(player)
             ? at.DistanceTo(player) <= aggro
@@ -336,7 +336,7 @@ public partial class GameplaySession
         if (mob.IsCharmed || mob.IsControlled || mob.IsLulled) return;
         foreach (TestPlayer b in _bots)
         {
-            if (!b.Up || mob.Aggroed && mob.Threat.ContainsKey(b.Engine) || b.Engine.IsFeigned || b.Engine.GoesUnnoticedBy(mob) || !b.Engine.PlayerSitting && npc.Def.Level - b.State.Level < -5 && !npc.Def.IsUndead && !npc.Def.IsBold) continue;
+            if (!b.Up || mob.Aggroed && mob.Threat.ContainsKey(b.Engine) || b.Engine.IsFeigned || b.Engine.GoesUnnoticedBy(mob) || !b.Engine.PlayerSitting && npc.Def.Level - b.State.Level < -5 && !npc.Def.IsRaidBoss && !npc.Def.IsUndead && !npc.Def.IsBold) continue;
             Vector3 there = At(b.Actor);
             float aggro = usual * b.Engine.NoticedFrom(npc.Def.IsUndead || npc.Def.IsRaidBoss);
             if (Planar(at, there) > aggro || MathF.Abs(at.Y - there.Y) > AggroVerticalMeters + Planar(at, there) * 0.4f || !HasLineOfSight(npc, there)) continue;
