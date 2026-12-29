@@ -255,7 +255,7 @@ public partial class ContentWorldRenderer
         var bands = new StandardMaterial3D { AlbedoColor = new Color(.16f, .15f, .14f), Metallic = .3f, Roughness = .6f };
         void Box(Vector3 size, Vector3 at, Material look)
         {
-            var arrays = new BoxMesh { Size = size }.GetMeshArrays();
+            using var arrays = new BoxMesh { Size = size }.GetMeshArrays();
             var points = arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
             for (int i = 0; i < points.Length; i++) points[i] += at;
             arrays[(int)Mesh.ArrayType.Vertex] = points;

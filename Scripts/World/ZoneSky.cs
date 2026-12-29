@@ -357,7 +357,7 @@ internal sealed partial class ZoneSky : Node3D
             int[] card = [0, 1, 2, 2, 1, 3];
             for (int k = 0; k < 6; k++) order[i * 6 + k] = i * 4 + card[k];
         }
-        var arrays = new Godot.Collections.Array();
+        using var arrays = new Godot.Collections.Array();
         arrays.Resize((int)Mesh.ArrayType.Max);
         arrays[(int)Mesh.ArrayType.Vertex] = points;
         arrays[(int)Mesh.ArrayType.TexUV] = corners;

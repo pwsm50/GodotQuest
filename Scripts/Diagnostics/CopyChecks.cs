@@ -185,7 +185,9 @@ internal static class CopyChecks
                     {
                         app.World.Player!.TeleportTo(At(helper) + new Vector3(12, 1, 0));
                         await Until(() => Game().MobOf(helper) != null, helper.Name, 10);
-                        Game().Combat.DebugKill(Game().MobOf(helper)!);
+                        // Vallon's shadow gives way at half its health and does not die.
+                        if (gate.Key == "vallon") Game().MobOf(helper)!.Hp = Game().MobOf(helper)!.MaxHp * 45 / 100;
+                        else Game().Combat.DebugKill(Game().MobOf(helper)!);
                         await Until(() => !helper.IsAlive, "its end", 10);
                     }
                     if (stage.After == 0) Game().BringStage(stage);
@@ -195,9 +197,15 @@ internal static class CopyChecks
                         Game().ComeToGate(gate, null);
                         await Arrive(gate.Out.Zone);
                         Check(await Enter() == place, "back between two bosses");
+                        Game().Character.DebugUnkillable = true;
                     }
                     await Until(() => Game().IsAliveHere(boss), "the next boss " + boss, 260);
                     Check(true, Game().Content.Npcs.First(n => n.IsAlive && n.Def.NpcTypeId == boss).Name + " comes");
+                    if (gate.Key == "shei")
+                    {
+                        await Wait(3);
+                        Check(!Game().FightsHere(boss) && Game().Character.IsAlive, "and leaves whoever comes back in alone at first");
+                    }
                 }
                 var npc = Bosses(Game(), gate).First(n => n.IsAlive && n.Def.NpcTypeId == boss);
                 app.World.Player!.TeleportTo(At(npc) + new Vector3(12, 1, 0));

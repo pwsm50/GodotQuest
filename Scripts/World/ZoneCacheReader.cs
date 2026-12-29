@@ -185,7 +185,7 @@ public static class ZoneCacheReader
                 indices[i + 2] = sourceIndices[i + 1];
             }
 
-            var arrays = new Godot.Collections.Array();
+            using var arrays = new Godot.Collections.Array();
             arrays.Resize((int)Mesh.ArrayType.Max);
             arrays[(int)Mesh.ArrayType.Vertex] = vertices;
             arrays[(int)Mesh.ArrayType.Normal] = normals;

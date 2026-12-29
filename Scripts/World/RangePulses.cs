@@ -141,7 +141,7 @@ internal sealed partial class RangePulses : Node3D
             int[] corners = [v, v + 1, v + 2, v + 2, v + 1, v + 3];
             corners.CopyTo(index, i * 6);
         }
-        var arrays = new Godot.Collections.Array();
+        using var arrays = new Godot.Collections.Array();
         arrays.Resize((int)Mesh.ArrayType.Max);
         arrays[(int)Mesh.ArrayType.Vertex] = at;
         arrays[(int)Mesh.ArrayType.TexUV] = uv;

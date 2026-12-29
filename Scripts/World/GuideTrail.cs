@@ -176,7 +176,7 @@ internal sealed partial class GuideTrail : Node3D
             }
             index.AddRange([v - 4, v - 3, v - 2, v - 2, v - 3, v - 1]);
         }
-        var arrays = new Godot.Collections.Array();
+        using var arrays = new Godot.Collections.Array();
         arrays.Resize((int)Mesh.ArrayType.Max);
         arrays[(int)Mesh.ArrayType.Vertex] = at;
         arrays[(int)Mesh.ArrayType.Normal] = ahead;
