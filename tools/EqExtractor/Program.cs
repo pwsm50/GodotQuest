@@ -15,7 +15,7 @@ if (Option("eq") is not { } eq || !File.Exists(Path.Combine(eq, "global_chr.s3d"
     return 1;
 }
 eq = Path.GetFullPath(eq).TrimEnd('\\', '/') + Path.DirectorySeparatorChar; // Lantern concatenates folder + name
-var assets = Path.GetFullPath(Option("assets", Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "CampCheck", "eq-assets")));
+var assets = Path.GetFullPath(Option("assets", Path.Combine(CampCheck.Shared.EqPlace.Home, CampCheck.Shared.EqPlace.Assets)));
 var what = Option("what", "all");
 var into = Option("into", what == "held" ? "held" : "world");
 var only = Option("only")?.Split(',').ToHashSet(StringComparer.OrdinalIgnoreCase);

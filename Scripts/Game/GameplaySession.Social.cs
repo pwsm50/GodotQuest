@@ -40,6 +40,7 @@ public partial class GameplaySession
         AddChild(HelpPanel = new HelpWindow());
         MakeBestiary();
         MakeLockouts();
+        MakeStandings();
         Escape.HelpRequested += () => HelpPanel.Open(HelpWindow.Page.Steps);
     }
 

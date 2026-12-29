@@ -25,8 +25,9 @@ internal static class ChannelChecks
     }
 
     /// <summary>New chat windows with ready filters: what moves there, where they open, what comes back, and that they are saved.</summary>
-    private static async Task Windows(GameplaySession game, Action<bool, string> check, Func<double, Task> wait, Func<Task> picture)
+    private static async Task Windows(GameplaySession game, Action<bool, string> check, Func<double, Task> wait, Func<string, Task> shoot)
     {
+        Task picture() => shoot("chat-windows");
         var chat = game.Chat;
         string file = Path.Combine(Directory.CreateTempSubdirectory("CampCheck-windows-").FullName, "layout.json");
         chat.LoadLayout(file);
@@ -70,8 +71,54 @@ internal static class ChannelChecks
         check(Shows(0, "late-Combat."), "and everything is as before");
         File.Delete(file);
         await Tidy(game, check, wait, file, Pick, picture);
+        await Colored(game, check, wait, file, () => shoot("chat-colors"));
         await LookChecks.Run(game, check, wait, picture);
         while (chat.WindowCount > start) await Pick(chat.WindowCount - 1, "Filters", "Close window");
+        File.Delete(file);
+    }
+
+    /// <summary>The colors in the settings: every kind has one, a change reaches the lines, is saved, belongs to the character and can be taken back.</summary>
+    private static async Task Colored(GameplaySession game, Action<bool, string> check, Func<double, Task> wait, string file, Func<Task> picture)
+    {
+        var chat = game.Chat;
+        var menu = game.Escape;
+        chat.Reread(file);
+        chat.Write(UI.ChatKind.Combat, "A colored line.", DateTimeOffset.Now);
+        menu.OpenOptions();
+        menu.SelectTab("chat");
+        await wait(.1);
+        var names = Enum.GetNames<UI.ChatKind>().Append("Item links").ToList();
+        check(names.All(n => menu.ChatColorForTest(n) is var row && row.Picker.IsVisibleInTree() && row.Default.Disabled && row.Picker.Color == chat.ColorOf(n)) && menu.AllChatColorsForTest.Disabled, $"each of {names.Count} kinds of chat has a color in the settings");
+        void Choose(string name, Color color)
+        {
+            var picker = menu.ChatColorForTest(name).Picker;
+            picker.GetPopup().Popup();
+            picker.Color = color;
+            picker.EmitSignal(ColorPickerButton.SignalName.ColorChanged, color);
+            picker.GetPopup().Hide();
+        }
+        var (combat, own, other) = (chat.ColorOf("Combat"), new Color("12ab34"), new Color("3456ff"));
+        Choose("Combat", own);
+        Choose("Tell", other);
+        check(chat.LineColorForTest(0, "A colored line.") == own && menu.ChatColorForTest("Combat").Sample.GetThemeColor("font_color") == own && !menu.ChatColorForTest("Combat").Default.Disabled && menu.ChatColorForTest("Say").Default.Disabled, "a chosen color is in the chat at once, also on older lines");
+        await picture();
+        string elsewhere = file + ".other";
+        chat.Reread(elsewhere);
+        check(!chat.HasOwnColor("Combat") && chat.LineColorForTest(0, "A colored line.") != own, "another character keeps its own colors");
+        chat.Reread(file);
+        await wait(.1);
+        check(chat.ColorOf("Combat") == own && chat.ColorOf("Tell") == other && !chat.HasOwnColor("Say"), "the colors are saved");
+        menu.OpenOptions();
+        menu.ChatColorForTest("Combat").Default.EmitSignal(BaseButton.SignalName.Pressed);
+        chat.Write(UI.ChatKind.Combat, "A line as before.", DateTimeOffset.Now);
+        check(chat.LineColorForTest(0, "A line as before.") == combat && chat.ColorOf("Tell") == other, "Default brings back the color of one kind");
+        menu.AllChatColorsForTest.EmitSignal(BaseButton.SignalName.Pressed);
+        chat.Reread(file);
+        check(names.All(n => !chat.HasOwnColor(n)), "and Reset All Colors those of all");
+        menu.Close();
+        chat.Reread(elsewhere);
+        chat.LoadLayout(file);
+        await wait(.1);
         File.Delete(file);
     }
 
@@ -215,7 +262,7 @@ internal static class ChannelChecks
     {
         bool Said(string text) => game.Chat.Texts.Any(t => t.Contains(text));
         Once(game, Check);
-        await Windows(game, Check, Wait, () => Picture("chat-windows"));
+        await Windows(game, Check, Wait, Picture);
         game.ChatInput("/join friends");
         game.ChatInput("/1 hello");
         Check(Said("Channels need a server"), "channels say that they need a server");
@@ -267,7 +314,7 @@ internal static class ChannelChecks
     {
         var game = app.World!.Gameplay!;
         Once(game, Check);
-        await Windows(game, Check, Wait, () => Picture("chat-windows", .4));
+        await Windows(game, Check, Wait, name => Picture(name, .4));
         bool Said(string text) => app.World!.Gameplay!.Chat.Texts.Any(t => t.Contains(text));
         var heard = new List<string>();
         string joined = "", left = "", invited = "";

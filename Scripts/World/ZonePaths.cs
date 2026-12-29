@@ -455,7 +455,7 @@ internal sealed class ZonePaths
         return false;
     }
 
-    private bool IsWet(Vector3 feet) => _regions() is { } r && r.Contains(feet + Vector3.Up * Wade);
+    private bool IsWet(Vector3 feet) => _regions() is { } r && r.Carries(feet + Vector3.Up * Wade);
 
     /// <summary>For checks: whether a step leads through something solid at chest height.</summary>
     internal bool IsThroughWall(Vector3 from, Vector3 to)
@@ -538,12 +538,12 @@ internal sealed class ZonePaths
             // Needs room to stand. Of two layers of the same floor the upper one counts.
             if (above - y < Chest) continue;
             Vector3 feet = new(x, y, z);
-            bool wet = regions?.Contains(feet + Vector3.Up * Wade) == true;
-            byte kind = (byte)(!wet ? 0 : regions!.IsLava(feet + Vector3.Up * Wade) ? 5 : 1);
+            bool wet = regions?.Carries(feet + Vector3.Up * Wade) == true;
+            byte kind = (byte)(!wet ? 0 : regions!.CarriesAndBurns(feet + Vector3.Up * Wade) ? 5 : 1);
             if (all[i].Walk) floors.Add((y, kind));
             if (!wet) continue;
             float top = y;
-            while (top + .5f + Chest < above && top - y < 80f && regions!.Contains(new Vector3(x, top + .5f + Wade, z))) top += .5f;
+            while (top + .5f + Chest < above && top - y < 80f && regions!.Carries(new Vector3(x, top + .5f + Wade, z))) top += .5f;
             if (top - y > .9f && floors.Count < Index) floors.Add((top, (byte)(kind | 2)));
         }
         while (square.Floors + floors.Count > square.Heights.Length)

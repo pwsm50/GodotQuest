@@ -4,6 +4,7 @@ render_mode unshaded, blend_add, cull_disabled, depth_draw_never, depth_test_dis
 // Rays of the sun or the moon past whatever stands in front of the sky. Each pixel looks along the way to the sun on the
 // screen and gathers the open sky it finds there. With the sun behind the camera or behind a cloud, nothing is drawn.
 #include "res://Shaders/clouds.gdshaderinc"
+global uniform float sky_time;
 
 uniform sampler2D depth_tex : hint_depth_texture, repeat_disable, filter_nearest;
 uniform sampler2D noise_tex : repeat_enable, filter_linear_mipmap;
@@ -24,7 +25,7 @@ void vertex() {
 	// How far the sun is outside the picture.
 	float outside = length(max(abs(source - 0.5) - 0.5, vec2(0.0)));
 	power = clip.w > 0.0 ? strength * (1.0 - smoothstep(0.05, 0.45, outside)) * smoothstep(-0.02, 0.06, from_dir.y) : 0.0;
-	if (power > 0.0) power *= 1.0 - 0.6 * cloud_solid(cloud_at(noise_tex, from_dir, stretch, TIME), cloud_edge(cover), from_dir.y);
+	if (power > 0.0) power *= 1.0 - 0.6 * cloud_solid(cloud_at(noise_tex, from_dir, stretch, sky_time), cloud_edge(cover), from_dir.y);
 	POSITION = power > 0.001 ? vec4(VERTEX.xy * 2.0, 0.5, 1.0) : vec4(2.0, 2.0, 0.5, 1.0);
 }
 

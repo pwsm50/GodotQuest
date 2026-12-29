@@ -68,11 +68,9 @@ public sealed class EqAssetsIndex
     /// <summary>The game's own choice, see AssetFolder. The other programs are told with --assets and --cache.</summary>
     public static void Choose(string? folder, string? assets, string? cache) => (ChosenFolder, _assets, _cache) = (folder, assets, cache);
 
-    public static string DefaultAssetsRoot => OperatingSystem.IsWindows()
-        ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "CampCheck", "eq-assets")
-        : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".campcheck", "eq-assets");
+    public static string DefaultAssetsRoot => Path.Combine(EqPlace.Home, EqPlace.Assets);
 
-    public static string DefaultCacheRoot => Path.Combine(Path.GetDirectoryName(DefaultAssetsRoot)!, "godot-cache");
+    public static string DefaultCacheRoot => Path.Combine(EqPlace.Home, EqPlace.Cache);
 
     public static string ResolveCacheRoot(string? overridePath = null)
     {

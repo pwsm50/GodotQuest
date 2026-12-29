@@ -31,7 +31,7 @@ public partial class GameplaySession
     private const float AllyMeters = 15f;
     private const float CallMeters = 12f;
     /// <summary>Everyone is slower in water and lava, so the chase stays as close as it is on land.</summary>
-    private float SwimPace(SpawnedNpc npc) => _world.Water?.IsLava(At(npc) + Vector3.Up * WadeMeters) == true ? PlayerController.LavaSwimSpeedFactor : PlayerController.SwimSpeedFactor;
+    private float SwimPace(SpawnedNpc npc) => _world.Regions?.CarriesAndBurns(At(npc) + Vector3.Up * WadeMeters) == true ? PlayerController.LavaSwimSpeedFactor : PlayerController.SwimSpeedFactor;
 
     private sealed class Pursuit
     {
@@ -108,8 +108,8 @@ public partial class GameplaySession
     internal static float BodyRadius(NpcDef def)
         => Math.Clamp(MathF.Max(EqModelSizes.Height(def.ModelCode, def.HeightFeet) * .22f, EqModelSizes.Length(def.ModelCode, def.HeightFeet) * .18f), .2f, 4.5f);
 
-    /// <summary>In water or lava.</summary>
-    internal bool IsWet(Vector3 feet) => _world.Water?.Contains(feet + Vector3.Up * WadeMeters) == true;
+    /// <summary>In water or lava, or in fire that one swims in.</summary>
+    internal bool IsWet(Vector3 feet) => _world.Regions?.Carries(feet + Vector3.Up * WadeMeters) == true;
     internal SpawnedNpc? FoeOf(string npcId) => _pursuits.GetValueOrDefault(npcId)?.Foe;
     internal bool IsBusy(string npcId) => Content.FindNpc(npcId)?.Busy == true;
 

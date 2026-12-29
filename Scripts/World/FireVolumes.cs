@@ -368,6 +368,9 @@ internal sealed partial class FireVolumes
         return one;
     }
 
+    /// <summary>How far the flames of a ring leap over its height, and sway out of it in halves of its width. The same as in fire_wall.gdshader.</summary>
+    private const float RingTop = 1.5f, RingSway = 1.5f;
+
     /// <param name="walls">What stands in the way of the light.</param>
     internal Node3D Build(ZoneWalls walls)
     {
@@ -409,11 +412,11 @@ internal sealed partial class FireVolumes
             material.SetShaderParameter("outer_radius", ring.Outer);
             material.SetShaderParameter("height", ring.Height);
             material.SetShaderParameter("hue", new Vector3(ring.Hue.R, ring.Hue.G, ring.Hue.B));
-            float tall = ring.Height * 1.2f;
+            float tall = ring.Height * RingTop, wide = ring.Inner + ring.Outer + (ring.Outer - ring.Inner) * RingSway;
             root.AddChild(new MeshInstance3D
             {
                 Name = "FireRing", CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
-                Mesh = new BoxMesh { Size = new Vector3(ring.Outer * 2, tall, ring.Outer * 2), Material = material },
+                Mesh = new BoxMesh { Size = new Vector3(wide, tall, wide), Material = material },
                 Position = ring.Base + Vector3.Up * tall * .5f,
             });
             var air = HotAir("heat_wall");

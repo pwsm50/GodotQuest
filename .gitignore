@@ -11,6 +11,8 @@ obj/
 
 # Local cache and reports (no EQ assets are ever committed)
 Cache/
+/eq-files/*
+!/eq-files/.gdignore
 BenchmarkResults/
 *.log
 

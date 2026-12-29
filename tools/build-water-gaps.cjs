@@ -137,7 +137,7 @@ function gaps(dir, zone) {
 }
 
 if (isMainThread) {
-  const assets = process.argv[2] ?? path.join(process.env.APPDATA, 'CampCheck', 'eq-assets'), only = process.argv[3]?.split(','), work = [], found = {}, probes = [];
+  const assets = process.argv[2] ?? require('./eq-assets.cjs'), only = process.argv[3]?.split(','), work = [], found = {}, probes = [];
   for (const from of fs.readdirSync(assets)) for (const zone of fs.statSync(path.join(assets, from)).isDirectory() ? fs.readdirSync(path.join(assets, from)) : []) {
     const dir = path.join(assets, from, zone, 'Zone');
     if (fs.existsSync(path.join(dir, zone + '_regions.json')) && !SKIP.has(zone) && (!only || only.includes(zone))) work.push({ dir, zone, size: fs.statSync(path.join(dir, zone + '_collision.obj')).size });

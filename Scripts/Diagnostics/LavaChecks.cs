@@ -27,6 +27,7 @@ internal static class LavaChecks
         var spots = Spots(world, world.Regions is { } r ? r.Burns : null);
         Check(liquid != null && spots.Count > 0, $"{zone}: {spots.Count} places in lava");
         if (spots.Count == 0) return false;
+        bool carries = liquid!.Carries(spots[0].Bed + Vector3.Up * .5f); // the ring of fire in the Plane of Fear
         foreach (var ring in world.Fire.Rings) GD.Print($"LAVA fire ring {ring}");
         foreach (var level in spots.GroupBy(s => MathF.Round(s.Top)).OrderByDescending(g => g.Count()).Take(8))
             GD.Print($"LAVA surface near {level.Key} m, {level.Count()} places, deepest {level.Max(s => s.Top - s.Bed.Y):F1} m, at {level.First().Bed}");
@@ -37,13 +38,28 @@ internal static class LavaChecks
         var health = game.Content.Npcs.Where(n => n.IsAlive).ToDictionary(n => n, n => n.CurrentHp);
         var bathed = new HashSet<SpawnedNpc>(natives);
         world.Player!.TeleportTo(world.PlayerSpawn);
-        for (int i = 0; i < 1200; i++)
+        // How long each stays in the lava at a time. In the Plane of Fear patrols walk through the ring, and must come out again.
+        var stay = new Dictionary<SpawnedNpc, int>();
+        var longest = new Dictionary<SpawnedNpc, int>();
+        for (int i = 0; i < (carries && world.Water == null ? 12000 : 1200); i++)
         {
             game.Content.Tick(.1f);
-            foreach (var n in game.Content.Npcs) if (n.IsAlive && liquid!.Burns(At(n) + Vector3.Up * .3f)) bathed.Add(n);
+            foreach (var n in game.Content.Npcs)
+            {
+                if (!n.IsAlive || !liquid.Burns(At(n) + Vector3.Up * .3f)) { stay.Remove(n); continue; }
+                bathed.Add(n);
+                stay[n] = stay.GetValueOrDefault(n) + 1;
+                longest[n] = Math.Max(longest.GetValueOrDefault(n), stay[n]);
+            }
         }
         Check(bathed.All(n => n.IsAlive && (!health.TryGetValue(n, out int hp) || n.CurrentHp >= hp)),
-            $"{natives.Length} creatures start in lava and {bathed.Count} go through it within two minutes, all unharmed: {string.Join(", ", bathed.GroupBy(n => n.Def.Name).Select(g => $"{g.Key} x{g.Count()}"))}");
+            $"{natives.Length} creatures start in lava and {bathed.Count} go through it, all unharmed: {string.Join(", ", bathed.GroupBy(n => n.Def.Name).Select(g => $"{g.Key} x{g.Count()}"))}");
+
+        if (carries && world.Water == null)
+        {
+            foreach (var (n, ticks) in longest) GD.Print($"LAVA {n.Def.Name} {(n.Route != null ? "patrols" : "stands")}, {ticks / 10f:F0} s in the fire at the longest, now at {At(n)}, {At(n).Y - world.ClosestFloor(n.WorldX, n.WorldZ, n.WorldY, 60, float.NaN):F2} m over the ground");
+            Check(longest.Where(l => !natives.Contains(l.Key)).All(l => l.Value < 1200), $"within 20 minutes nobody gets stuck in the fire");
+        }
 
         var player = world.Player!;
         var me = game.Character;
@@ -60,7 +76,7 @@ internal static class LavaChecks
         player.TeleportTo(new Vector3(deep.Bed.X, MathF.Max(deep.Bed.Y + .1f, wall ? deep.Bed.Y : deep.Top - 2.2f), deep.Bed.Z));
         await Wait(5);
         int expect = CombatEngine.LavaDamage(most, 25 + me.GetResist("SV_FIRE"));
-        Check(player.IsBurning && (wall ? !player.IsSwimming : depth < 1.6f || player.IsSwimming), $"stands or swims in lava {depth:F1} m deep, swimming {player.IsSwimming}");
+        Check(player.IsBurning && (wall && !carries ? !player.IsSwimming : depth < 1.6f || player.IsSwimming), $"stands or swims in lava {depth:F1} m deep, swimming {player.IsSwimming}");
         Check(hits.Count == 3 && hits.All(h => h.Damage == expect), $"5 s in lava: {string.Join(' ', hits.Select(h => h.Damage))}, expected {expect} three times");
         if (player.IsSwimming)
         {
@@ -78,7 +94,7 @@ internal static class LavaChecks
         me.DebugUnkillable = true;
         player.TeleportTo(new Vector3(deep.Bed.X, MathF.Max(deep.Bed.Y + .1f, wall ? deep.Bed.Y : deep.Top - 1.4f), deep.Bed.Z));
         var near = spots.Where(s => Mathf.Abs(s.Top - deep.Top) < .5f && Flat(s.Bed, deep.Bed) is > 5 and < 25).OrderBy(s => Flat(s.Bed, deep.Bed)).FirstOrDefault();
-        if (near != default && !wall)
+        if (near != default && (!wall || carries))
         {
             var hunter = CombatFeelChecks.Spawn(game, near.Bed + Vector3.Up * .1f, "ele", 60, hp: 5000);
             game.Combat.Mobs.Single(m => m.DefId == hunter.Id).Aggroed = true;
@@ -86,6 +102,43 @@ internal static class LavaChecks
             for (int i = 0; i < 200; i++) { game.TickForTest(.1f, 2); closest = MathF.Min(closest, At(hunter).DistanceTo(player.GlobalPosition)); }
             Check(closest < 5 && hunter.IsAlive && hunter.CurrentHp >= 5000, $"a creature {gap:F0} m off in the lava came within {closest:F1} m, from {near.Bed} to {At(hunter)} after {player.GlobalPosition}, and is unharmed, at {hunter.CurrentHp}");
             game.Content.NotifyNpcKilled(hunter.Id);
+        }
+
+        if (wall && carries)
+        {
+            // Fire is no liquid: there is air in it, and its upper end is far above the ground.
+            Check(!player.IsUnderWater, "nobody drowns in fire");
+            player.TeleportTo(deep.Bed + Vector3.Up * .1f);
+            await Wait(.5);
+            float low = player.GlobalPosition.Y;
+            player.SetTestInput(Vector2.Zero, true);
+            await Wait(3);
+            player.SetTestInput(Vector2.Zero);
+            float high = player.GlobalPosition.Y;
+            await Wait(1);
+            Check(player.IsSwimming && high > low + 4 && MathF.Abs(player.GlobalPosition.Y - high) < .5f, $"swims {high - low:F1} m up in 3 s and stays there, now {player.GlobalPosition.Y - high:F2} m off");
+            // Whoever hangs up there is no safer than on the ground.
+            var climber = CombatFeelChecks.Spawn(game, near.Bed + Vector3.Up * .1f, "ele", 60, hp: 5000);
+            game.Combat.Mobs.Single(m => m.DefId == climber.Id).Aggroed = true;
+            float closest = 999;
+            for (int i = 0; i < 300; i++) { game.TickForTest(.1f, 2); closest = MathF.Min(closest, At(climber).DistanceTo(player.GlobalPosition)); }
+            Check(closest < 5 && climber.Swimming, $"a creature swims up to within {closest:F1} m, at {At(climber)}");
+            // When the player is gone it comes down again.
+            player.TeleportTo(world.PlayerSpawn);
+            game.Combat.Mobs.Single(m => m.DefId == climber.Id).Aggroed = false;
+            for (int i = 0; i < 600; i++) game.TickForTest(.1f, 2);
+            float floor = world.ClosestFloor(climber.WorldX, climber.WorldZ, climber.WorldY, 60, float.NaN);
+            Check(climber.IsAlive && climber.CurrentHp >= 5000 && Flat(At(climber), near.Bed) < 3 && MathF.Abs(climber.WorldY - floor) < .6f, $"and goes home unharmed, {Flat(At(climber), near.Bed):F1} m from its place, {climber.WorldY - floor:F2} m over the ground");
+            game.Content.NotifyNpcKilled(climber.Id);
+            me.Heal(100000);
+            // Swimming out of the side of the ring ends in a fall.
+            player.TeleportTo(deep.Bed + Vector3.Up * 3f);
+            player.SetTestInput(new Vector2(0, 1));
+            bool swam = false, left = false;
+            for (int i = 0; i < 80 && !left; i++) { await Wait(.1); swam |= player.IsSwimming; left = swam && !player.IsSwimming && !player.IsBurning && player.IsGrounded; }
+            player.SetTestInput(Vector2.Zero);
+            Check(left, "swims out of the fire and walks again");
+            player.TeleportTo(new Vector3(deep.Bed.X, deep.Bed.Y + .1f, deep.Bed.Z));
         }
 
         var view = world.WorldRoot.GetNodeOrNull<UnderwaterView>("UnderwaterView");

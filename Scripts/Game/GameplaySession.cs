@@ -200,7 +200,7 @@ public partial class GameplaySession : Node
         UiEdit = new UiEditController();
         Escape.DiagnosticsReportProvider = BuildDiagnosticsReport;
         _logs = new ChatLog(UserFolder.File("logs"));
-        Chat = new ChatUI();
+        Escape.Chat = Chat = new ChatUI();
         MacroEditor = new MacroWindow(Macros, Character, () => _sure);
         Loot = new LootLedger(Character,Combat,Content.Zone.ZoneCode);
         LootPanel = new LootWindow(Loot);
@@ -842,6 +842,7 @@ public partial class GameplaySession : Node
             case GameAction.Help: HelpPanel.Toggle(); return true;
             case GameAction.Bestiary: Creatures.Toggle(); return true;
             case GameAction.Lockouts: Lockouts.Toggle(); return true;
+            case GameAction.Factions: Standings.Toggle(); return true;
             case GameAction.Macros: MacroEditor.Toggle(); return true;
             case GameAction.PetInventory: PetItems.Toggle(); return true;
         }
@@ -1143,6 +1144,7 @@ public partial class GameplaySession : Node
                 (HelpPanel.Visible,HelpPanel.Layer,HelpPanel.Hide),
                 (Creatures.Visible,Creatures.Layer,Creatures.Close),
                 (Lockouts.Visible,Lockouts.Layer,Lockouts.Hide),
+                (Standings.Visible,Standings.Layer,Standings.Hide),
                 (PetItems.Visible,PetItems.Layer,PetItems.Hide),
                 (InspectPanel.Visible,InspectPanel.Layer,InspectPanel.Hide),
                 (Reading.Visible,Reading.Layer,Reading.Hide),
@@ -1545,12 +1547,8 @@ public partial class GameplaySession : Node
         if (Chat != null) Chat.TextSize = Settings.ChatTextSize;
         _world.Hud.SetShowFps(Settings.ShowFps);
         _world.Hud.SetUiScale(Settings.UiScalePercent);
-        if (_world.Player != null) (_world.Player.AnimationSpeedMultiplier, _world.Player.TurnRadius) = (Settings.AnimationSpeedScale, Settings.TurnRadius);
-        if (Actors != null)
-        {
-            Actors.AnimationSpeedMultiplier = Settings.AnimationSpeedScale;
-            Actors.ConfigureMarker(Settings, Character);
-        }
+        if (_world.Player != null) _world.Player.TurnRadius = Settings.TurnRadius;
+        Actors?.ConfigureMarker(Settings, Character);
     }
 
     /// <summary>Full text report copied to the clipboard by the Escape menu diagnostics button.</summary>
@@ -1560,18 +1558,15 @@ public partial class GameplaySession : Node
         sb.AppendLine("EVERQUEST DIAGNOSTICS + TELEMETRY REPORT");
         sb.AppendLine($"Generated (UTC): {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss}");
         sb.AppendLine();
-        sb.AppendLine("=== ANIMATION SPEED ===");
-        sb.AppendLine($"AnimationSpeedScale={Settings.AnimationSpeedScale:0.00}");
-        sb.AppendLine($"AnimationSpeedScale raw = {Settings.AnimationSpeedScale:R}");
-        sb.AppendLine($"Code default = {PlayerController.DefaultAnimationSpeedMultiplier:0.00}, range {GameSettings.MinAnimationSpeedScale:0.00}..{GameSettings.MaxAnimationSpeedScale:0.00}");
+        sb.AppendLine("=== ANIMATION ===");
         PlayerController? player = _world.Player;
         if (player != null)
         {
-            sb.AppendLine($"Player: state={player.CurrentState} clip='{player.CurrentClip}' speedScale={player.CurrentAnimationSpeedScale:0.000} multiplier={player.AnimationSpeedMultiplier:0.00}");
+            sb.AppendLine($"Player: state={player.CurrentState} clip='{player.CurrentClip}' speedScale={player.CurrentAnimationSpeedScale:0.000}");
             sb.AppendLine($"Player: facingYaw={player.FacingYaw:0.000} speed={player.MoveSpeedMetersPerSecond:0.0} m/s grounded={player.IsGrounded} dead={player.IsDead}");
             sb.AppendLine($"Player: height={player.VisualHeightMeters:0.00}m modelScale={player.ModelScale:0.0000} clips idle='{player.IdleClip}' walk='{player.WalkClip}' run='{player.RunClip}'");
         }
-        if (Actors != null) sb.AppendLine($"Actor animation multiplier = {Actors.AnimationSpeedMultiplier:0.00}, actors alive {Actors.AliveActorCount}/{Actors.ActorCount}");
+        if (Actors != null) sb.AppendLine($"Actors alive {Actors.AliveActorCount}/{Actors.ActorCount}");
         sb.AppendLine();
         sb.AppendLine("=== PERFORMANCE TELEMETRY ===");
         sb.AppendLine($"Engine FPS now: {Engine.GetFramesPerSecond():0.0}");
@@ -1593,7 +1588,7 @@ public partial class GameplaySession : Node
         sb.AppendLine($"Fullscreen={Settings.Fullscreen} VSync={Settings.VSync} Shadows={Settings.SunShadows} Preset={GraphicsPreset.Of(Settings)?.Name ?? "Custom"} EdgeSmoothing={Settings.EdgeSmoothing} {Settings.Effects} RenderScale={Settings.RenderScalePercent}%");
         sb.AppendLine($"FOV={Settings.FovDegrees:0} ViewDistance={Settings.ViewDistanceMeters:0}m MaxFps={Settings.MaxFps} ShowFps={Settings.ShowFps} MasterVolume={Settings.MasterVolumePercent}%");
         sb.AppendLine($"RecenterOnForward={Settings.RecenterOnForward}");
-        sb.AppendLine($"AnimationSpeedScale={Settings.AnimationSpeedScale:0.00} UI scale={Settings.UiScalePercent}%");
+        sb.AppendLine($"UI scale={Settings.UiScalePercent}%");
         sb.AppendLine($"Command line: shadows={_opts.Shadows} vsync={_opts.Vsync} near={_opts.NearLimit} mobs={_opts.Mobs} zone={_opts.Zone ?? "(default)"}");
         sb.AppendLine();
         sb.AppendLine("=== MACHINE ===");

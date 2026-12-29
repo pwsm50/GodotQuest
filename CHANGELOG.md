@@ -1,5 +1,38 @@
 # EverQuest changelog
 
+## Unreleased — No animation speed slider
+
+- The Animation Speed slider and its Copy Value button are gone from the options. Everyone walks and runs at the former default of 1.90x, whatever was saved before.
+
+## Unreleased — The ring of fire in the Plane of Fear
+
+- The flames end in uneven, see-through tips instead of a straight line.
+- You swim in the fire, up to its top, as slowly as in lava. It burns as before, and nobody drowns in it. Swimming out high up ends in a fall.
+- Creatures that hunt you swim up after you. The fire does not hurt them. The same holds on a server and in private copies.
+
+## Unreleased — The portal to the Plane of Fear bleeds
+
+- Thick blood pours down the portal in the Feerrott, over its sill and out onto the ground. Screaming faces and hands press through it from behind and sink back.
+- The eye above it is bloodshot and looks about. Eye, blood and a red light on the stones pulse with a slow heartbeat.
+- Details: [the portal to the Plane of Fear](docs/reference/fear-portal.md).
+
+## Unreleased — EverQuest's files inside the project
+
+- A game that runs from the project folder keeps the prepared EverQuest files and zones in `eq-files` there, left out of GitHub. Copies that have them in `%APPDATA%\CampCheck` go on using those, and so does the installed game. See [where the files are](docs/reference/packaging.md#where-the-files-are).
+
+## Unreleased — A window for your factions
+
+Press R, use the Factions button on the character sheet or type `/factions`. The standings that changed last come first, with how much and how long ago, and those of the latest kill are highlighted. The top shows which faction your target, or your last one, belongs to and what killing it changes. All lists every faction, and the search looks through all of them. Hover a faction to see what its number is made of and who in the zone belongs to it.
+
+## Unreleased — Chat colors
+
+- The settings have a Chat tab with the color of each kind of chat line and of item links. Each can go back to its default, or all at once.
+- Every character keeps its own colors, and `/ui` copies them with the rest of the interface.
+
+## Unreleased — The sky behind the fire
+
+- Clouds, sun, moon and stars no longer vanish in the hot air over a fire. The same goes for the sky seen through ice and water.
+
 ## Unreleased — Faction messages you can see
 
 After a kill, the chat now says first who died and how much experience you got, then which standings changed, then the loot. Before, the faction lines came first and got lost above the loot and the sales. They are green now and have their own kind, Faction, which each chat window can show or hide. A kill that gives no experience is named as well.
@@ -44,6 +77,8 @@ After a kill, the chat now says first who died and how much experience you got, 
 - In the Arena both dragons go for players who have not beaten both of them in their lairs before anybody else, and hit them four times as hard. No taunt helps. Beating each once is enough for good.
 - After a victory the egg of the open world stays dark for 3 days instead of one.
 - The rock at the top of the ramp to Lady Vox now offers the private lair. It was on another rock, far from her.
+- The crystals of the later raid bosses stand in better places. Many were in walls, in the air or beside creatures that attack.
+- A likely cause of rare crashes while a zone loads is gone.
 - Raid bosses attack players of any level. Nagafen, Vox and other bosses below level 60 ignored characters who were 6 or more levels above them.
 - After a victory everybody who was there is locked out of fighting that boss in private for 3 days. Lockouts end 2 hours early, so raids can keep to the same hour.
 - New window: Lockouts. It shows the time left on each and the day and time when you may return. Open it with the button at the top of the character sheet, with I, or with `/lockouts`.

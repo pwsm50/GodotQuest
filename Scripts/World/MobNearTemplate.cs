@@ -268,6 +268,9 @@ public sealed class NearMobTemplate
                 template.Free();
                 (template, fromCache) = (null, false);
             }
+            if (template != null)
+                foreach (var (material, file) in WorldTextures.Materials(template))
+                    if (file.Length > 0 && EqPlace.Moved(file, assetsRoot) is { } now && now != file) material.SetMeta("body_image", now);
         }
 
         if (template == null)

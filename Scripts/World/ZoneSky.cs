@@ -26,7 +26,10 @@ internal sealed partial class ZoneSky : Node3D
     private readonly bool _pinned;
     private readonly ShaderMaterial? _gradient, _dome;
     private readonly DirectionalLight3D? _fill;
-    private MeshInstance3D? _drops, _sample;
+    private MeshInstance3D? _drops, _sample, _sheet;
+    private bool _alive;
+    private float _flare;
+    private bool _sheetOnly;
     private WetGround? _ground;
     private Vector3[]? _faces;
     private MapFileData? _seen;
@@ -76,7 +79,7 @@ internal sealed partial class ZoneSky : Node3D
             env.Sky = new Godot.Sky { SkyMaterial = _gradient, ProcessMode = Godot.Sky.ProcessModeEnum.Incremental };
             env.AmbientLightSource = Godot.Environment.AmbientSource.Sky;
             env.ReflectedLightSource = Godot.Environment.ReflectionSource.Sky;
-            if (Mood.Sky != 0) AddChild(Dome(_dome = new ShaderMaterial { Shader = GD.Load<Shader>("res://Shaders/sky_dome.gdshader"), RenderPriority = (int)Material.RenderPriorityMin }));
+            if (Mood.Sky != 0) AddChild(_sheet = Dome(_dome = new ShaderMaterial { Shader = GD.Load<Shader>("res://Shaders/sky_dome.gdshader"), RenderPriority = (int)Material.RenderPriorityMin }));
         }
     }
 
@@ -88,9 +91,12 @@ internal sealed partial class ZoneSky : Node3D
 
     private MeshInstance3D Dome(ShaderMaterial look)
     {
-        look.SetShaderParameter("noise_tex", Noise);
-        look.SetShaderParameter("moon_tex", _moon ??= Picture("moon.png"));
-        if (Mood.Sky == 4) look.SetShaderParameter("stretch", new Vector2(.35f, 1.5f));
+        foreach (var one in new[] { look, _gradient! })
+        {
+            one.SetShaderParameter("noise_tex", Noise);
+            one.SetShaderParameter("moon_tex", _moon ??= Picture("moon.png"));
+            if (Mood.Sky == 4) one.SetShaderParameter("stretch", new Vector2(.35f, 1.5f));
+        }
         return Everywhere(new MeshInstance3D { Name = "Dome", Mesh = new QuadMesh { Size = Vector2.One, Material = look } });
     }
 
@@ -145,6 +151,7 @@ internal sealed partial class ZoneSky : Node3D
 
     public override void _Process(double delta)
     {
+        RenderingServer.GlobalShaderParameterSet("sky_time", Time.GetTicksMsec() / 1000f);
         Lightning(delta);
         Dress();
         if ((_wait -= delta) > 0) return;
@@ -193,6 +200,9 @@ internal sealed partial class ZoneSky : Node3D
         }
         if (_dome != null)
         {
+            // The sheet has values of its own. The sky takes those that all shaders share, which are the ones of the zone on screen.
+            _sheet!.Visible = _aside || _sheetOnly;
+            if (_alive == _aside) _gradient!.SetShaderParameter("alive", (_alive = !_aside) ? 1f : 0f);
             _dome.SetShaderParameter("sun_dir", look.ToSun);
             _dome.SetShaderParameter("sun_color", look.SunColor);
             _dome.SetShaderParameter("sun_amount", look.SunDisc);
@@ -202,12 +212,30 @@ internal sealed partial class ZoneSky : Node3D
             _dome.SetShaderParameter("cloud_lit", look.CloudLit);
             _dome.SetShaderParameter("cloud_shade", look.CloudShade);
             _dome.SetShaderParameter("cover", look.Cover);
+            if (!_aside) Share(look);
         }
         var light = look.Light.SrgbToLinear();
         if (!_aside) RenderingServer.GlobalShaderParameterSet("zone_light", new Vector3(light.R, light.G, light.B));
         _first = false;
         Shine();
     }
+
+    private void Share(SkyLook look)
+    {
+        static Vector4 Plain(Color color, float more) { var c = color.SrgbToLinear(); return new(c.R, c.G, c.B, more); }
+        static Vector4 Way(Vector3 to, float amount) => new(to.X, to.Y, to.Z, amount);
+        RenderingServer.GlobalShaderParameterSet("sky_sun", Way(look.ToSun, look.SunDisc));
+        RenderingServer.GlobalShaderParameterSet("sky_sun_color", Plain(look.SunColor, _flare));
+        RenderingServer.GlobalShaderParameterSet("sky_moon", Way(look.ToMoon, look.MoonDisc));
+        RenderingServer.GlobalShaderParameterSet("sky_cloud_lit", Plain(look.CloudLit, look.Cover));
+        RenderingServer.GlobalShaderParameterSet("sky_cloud_shade", Plain(look.CloudShade, look.Stars));
+    }
+
+    /// <summary>Clouds, sun, moon and stars, for the checks.</summary>
+    internal bool HeavensForTest { set { if (_dome != null) _gradient!.SetShaderParameter("alive", value ? 1f : 0f); } }
+
+    /// <summary>The same as the sheet that a zone seen through a wormhole has.</summary>
+    internal void SheetForTest(bool on) { HeavensForTest = !(_sheetOnly = on); if (_sheet != null) _sheet.Visible = on; }
 
     private static void Aim(DirectionalLight3D light, SkyLook look)
     {
@@ -238,7 +266,9 @@ internal sealed partial class ZoneSky : Node3D
         if (_flash <= 0) return;
         _flash = Math.Max(0, _flash - delta * 1.6);
         float bright = (float)(_flash * _flash);
-        _dome?.SetShaderParameter("flash", bright * .5f);
+        _flare = bright * .5f;
+        _dome?.SetShaderParameter("flash", _flare);
+        if (_dome != null && !_aside) Share(Look);
         _env.AmbientLightEnergy = Look.AmbientEnergy + bright * .35f;
     }
 
@@ -327,7 +357,7 @@ internal sealed partial class ZoneSky : Node3D
             int[] card = [0, 1, 2, 2, 1, 3];
             for (int k = 0; k < 6; k++) order[i * 6 + k] = i * 4 + card[k];
         }
-        var arrays = new Godot.Collections.Array();
+        using var arrays = new Godot.Collections.Array();
         arrays.Resize((int)Mesh.ArrayType.Max);
         arrays[(int)Mesh.ArrayType.Vertex] = points;
         arrays[(int)Mesh.ArrayType.TexUV] = corners;
