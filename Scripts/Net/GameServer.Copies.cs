@@ -40,6 +40,7 @@ internal sealed partial class GameServer
         string? problem = null;
         if (RaidGates.Of(key) is not { } gate || !gate.Whole && guest.Zone != gate.Out.Zone) problem = "You are not at that entrance.";
         else if (WhyClosed(guest, guest.Zone, gate.Zone) is { } closed) problem = closed;
+        else if (gate.Whole && guest.Account?.Debug != true && PlaneAccess.TooLow(gate.Zone, guest.Look.Level) is { } low) problem = low;
         else if (!WorldSession.CanServe(_cache, gate.Zone)) problem = "The server has no files for this zone, so nobody can enter it in private.";
         else
         {

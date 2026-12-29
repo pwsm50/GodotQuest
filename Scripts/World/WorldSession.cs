@@ -319,6 +319,7 @@ public sealed partial class WorldSession
         session.WorldRoot.AddChild(session.Zone);
         session.Zone.Build(blocks, undersides, walls);
         portal.Hang(session.Zone);
+        SkyDraft.Hang(session.Zone, session.ZoneCode, assetsRoot, meta.UnitScale);
 
         session.Fire = fire;
         session.WorldRoot.AddChild(fire.Build(walls));
