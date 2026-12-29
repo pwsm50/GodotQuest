@@ -385,7 +385,7 @@ public sealed partial class CombatEngine
             if (fx.Kind == 63) forgets |= Roll(value);
             if (fx.Kind is 0 or 79 && value < 0 && (spell.DurationFormula == 0 || fx.Kind == 79)) damage += Math.Max(1, -value * strength / 100);
             else if (fx.Kind == 0 && value > 0 && spell.DurationFormula == 0) HealMob(mob, value, spell.Name);
-            else if (fx.Kind == 15 && spell.DurationFormula == 0 && value < 0) mob.Mana = Math.Max(0, mob.Mana + value);
+            else if (fx.Kind == 15 && spell.DurationFormula == 0 && value < 0) mob.Mana = Math.Max(0, mob.Mana + (by?.Scaled(value) ?? value));
             else if (fx.Kind == 27) DispelMob(mob, value);
             else if (fx.Kind == Hate) hate += value;
             else if (fx.HasLevelLimit && mob.Level > fx.LevelLimit) Message?.Invoke($"{mob.Name} is too powerful for {spell.Name}.");

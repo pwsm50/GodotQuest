@@ -607,7 +607,12 @@ internal static class OnlineChecks
             }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "songs")
             {
-                await OnlineSongChecks.Run(app, Check, Until);
+                await OnlineSongChecks.Run(app, Check, Until, friend, p => Now(p, AvatarAnimState.Idle));
+                return failures == 0;
+            }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "songguards")
+            {
+                await OnlineSongChecks.Guards(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until);
                 return failures == 0;
             }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "holds")

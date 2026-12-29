@@ -24,6 +24,8 @@ public sealed partial class CombatMob
     /// <summary>At home in a zone of the Planes of Power, where creatures aim better.</summary>
     public bool OfLatePlanes { get; set; }
     public bool IsAttackable { get; set; } = true;
+    /// <summary>One of a city's guards, whom bard songs around the singer or a target leave out until there is a fight.</summary>
+    public bool IsGuard { get; set; }
     public float X { get; set; }
     public float Y { get; set; }
     public float Z { get; set; }
@@ -73,7 +75,7 @@ public sealed partial class CombatMob
     public bool IsLulled => Effects.Any(e => e.IsLull);
     public bool IsControlled => IsStunned || IsMezzed || IsFeared;
     public float SlowPercent => Math.Clamp(Effects.Where(e => !e.OnlySlowsFeet).Select(e => e.SlowPct).DefaultIfEmpty().Max(), 0f, 85f);
-    public float SnarePercent => Math.Clamp(Effects.Where(e => e.IsSnare).Select(e => e.SlowPct).DefaultIfEmpty().Max(), 0f, 85f);
+    public float SnarePercent => Math.Clamp(Effects.Where(e => e.IsSnare).Select(e => e.FeetSlowPct).DefaultIfEmpty().Max(), 0f, 85f);
     /// <summary>Held in place, but a rooted mob can still swing at anything in reach.</summary>
     public bool CanMove => !IsControlled && !IsRooted && !IsCharmed;
 

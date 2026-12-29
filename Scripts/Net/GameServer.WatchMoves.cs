@@ -14,7 +14,7 @@ internal sealed partial class GameServer
     private const double WindowSeconds = 3, ClockWindow = 10, ClockGain = .5;
     private const int ClockWindows = 6, FastWindows = 3;
     /// <summary>Nothing runs faster, whatever carries it or is cast on it.</summary>
-    private const float TopSpeed = CharacterState.BaseRunSpeedMetersPerSecond * 3f;
+    internal const float TopSpeed = CharacterState.BaseRunSpeedMetersPerSecond * 3f;
     private const int MostLongJumps = 15;
     private const double LongJumpsSeconds = 600;
 

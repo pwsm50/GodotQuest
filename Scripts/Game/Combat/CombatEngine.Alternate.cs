@@ -52,7 +52,7 @@ public sealed partial class CombatEngine
 
     private float SongReach => (1f + _player.Alternate.Value(AaEffect.SongRange) / 100f);
 
-    private float SongPower(AbilityDef song) => SkillDatabase.SongPower(song.InstrumentType, _player, ActiveDiscipline?.SongPower ?? 0f);
+    private float SongPower(AbilityDef song) => SkillDatabase.SongPower(song, _player, ActiveDiscipline?.SongPower ?? 0f);
 
     private bool NeverFizzles(AbilityDef ability) => ability.IsAlternate || ability.IsSpell && ability.Level <= _player.Alternate.Most(AaEffect.NoFizzle);
 

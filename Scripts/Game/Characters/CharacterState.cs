@@ -46,6 +46,9 @@ public sealed class ActiveEffect
     public float SlowPct { get; set; }
     /// <summary>The slow also reduces how fast the target moves, not only how fast it attacks.</summary>
     public bool IsSnare { get; set; }
+    /// <summary>How much it slows the feet, when it slows the hands by another amount.</summary>
+    public float SnarePct { get; set; }
+    internal float FeetSlowPct => SnarePct > 0f ? SnarePct : SlowPct;
     public bool IsRoot { get; set; }
     public bool IsMez { get; set; }
     public bool IsStun { get; set; }
@@ -173,6 +176,7 @@ public sealed class ActiveEffect
         ExtraHastePct = ExtraHastePct,
         SlowPct = SlowPct,
         IsSnare = IsSnare,
+        SnarePct = SnarePct,
         IsRoot = IsRoot,
         IsMez = IsMez,
         IsStun = IsStun,
@@ -1090,6 +1094,9 @@ public sealed partial class CharacterState
         NotifyChanged();
     }
 
+    /// <summary>However strong the song, a bard runs at most 2.57 times and others 2.28 times as fast as without, as in _GetRunSpeed of the TAKP server. Fleet of Foot raises it.</summary>
+    private float FastestRunPercent => (Class == ClassId.Bard ? 157f : 128f) + Alternate.Value(AaEffect.SongRunSpeed);
+
     public float RunSpeedPercent
     {
         get
@@ -1099,9 +1106,9 @@ public sealed partial class CharacterState
                 if (item.RunSpeedPct > best) best = item.RunSpeedPct;
             foreach (ActiveEffect effect in _effects)
                 if (effect.RunSpeedPct > best) best = effect.RunSpeedPct;
-            float slow = _effects.Sum(e => Math.Max(0f, e.SlowPct));
+            float slow = _effects.Sum(e => Math.Max(0f, e.FeetSlowPct));
             // Neither spells on the rider nor their own feet change how fast a mount runs.
-            float percent = Mount is { } mount ? mount.SpeedPercent : Math.Clamp(best - slow, -90f, 200f);
+            float percent = Mount is { } mount ? mount.SpeedPercent : Math.Clamp(Math.Min(best, FastestRunPercent) - slow, -90f, 200f);
             return Overload > 0f ? (100f + percent) * Load.SpeedFactor(Overload) - 100f : percent;
         }
     }
