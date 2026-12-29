@@ -34,7 +34,10 @@ internal static class AbilityCards
         if (a.Spell != null)
         {
             // The description has the numbers for every level, these are the player's.
-            if (a.DamageAt(level) > 0) facts.Add(("Damage", $"{a.DamageAt(level):0}"));
+            // A song counts the instrument that the bard wears now.
+            float power = a.IsSong && who.Class == ClassId.Bard ? SkillDatabase.SongPower(a.InstrumentType, who) : 1f;
+            if (a.DamageAt(level) > 0) facts.Add(("Damage", $"{MathF.Floor(a.DamageAt(level) * power + .01f):0}"));
+            if (a.IsSong && a.TargetsEnemy && a.LastingAt(level).HpPerTick is < 0 and var wound) facts.Add(("Damage / 6 s", $"{MathF.Floor(-wound * power + .01f):0}"));
             if (a.HealAt(level) > 0) facts.Add(("Heals", $"{a.HealAt(level):0}"));
         }
         else

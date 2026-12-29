@@ -39,12 +39,30 @@ Gate, rings, circles and portals are not in these numbers. They come from the [z
 - Spells for animals, the undead or summoned creatures refuse anything else.
 - Lifetaps give the caster what they take, at once or over time. Shadow Knights and necromancers can also give their own health or strength away.
 - Pets have the level, health and damage of their TAKP counterparts. Haste, strength, armor and healing spells work on them. The spells made for [pets](pets.md#spells-for-pets) are in `PetSpells.json`, written by hand from the Project 1999 wiki and Allakhazam.
-- Better instruments strengthen a song's damage, healing, armor, attributes and resistances, but not haste, slows or mana.
+- **Instruments** multiply a song's damage, healing, armor, attributes and resistances, but not haste, slows or mana. See [bard songs](#bard-songs).
 - Buffs learned after level 50 are too powerful for low friends: whoever they are cast on needs half the level of the spell plus 15, so 45 for Aegolism (60). Songs, spells for a whole group, pets and your own buffs on yourself have no such limit. The rule is that of the TAKP server.
 - Illusions end when you change zones or log out, unless you have [Permanent Illusion](alternate-advancement.md#rare-and-special-ones).
 - A shadow knight's weapon blessings, such as Shroud of Death, cast the spell after the one that the data names, as on the TAKP server.
 - Every spell has its own range, usually 200 EverQuest units (61 m) for harm and 100 (30 m) for help. Group spells reach as far as their area. What spells use up is in [item rules](item-rules.md#reagents).
 - Sleep, charm, fear and stuns do nothing above the level limit of the spell. Without one of its own, a stun works up to level 55. Nothing above level 52 can be frightened.
+
+## Bard songs
+
+What each song takes every six seconds from everyone it reaches, for a level 50 bard:
+
+| Song | Kind | Voice alone | Common instrument (×2) | Best for level 50 |
+| --- | --- | --- | --- | --- |
+| Chords of Dissonance | String | 14 | 28 | 33 (Kelin's Seven Stringed Lute, ×2.4) |
+| Denon's Disruptive Discord | Brass | 16 | 32 | 36 (McVaxius' Horn of War, ×2.3) |
+| Selo's Chords of Cessation | String | 27 | 54 | 64 (Kelin's Seven Stringed Lute) |
+| Tuyen's Chants, one target | Drum | 26 | 52 | 62 (Selo's Drums of the March, ×2.4) |
+
+- The multiplier is EverQuest's own number of the item (`bardtype` and `bardvalue` in the TAKP database, `tune` in `Items.json`). The best worn thing counts, in any slot. The Singing Short Sword makes every song 1.8 times as strong.
+- The bard has to know how to play the instrument, but the height of the skill does not matter. So it is in `GetInstrumentMod` of the TAKP server, and players measured the same: [7 June 1999](https://github.com/dbsanfte/eq-archives/blob/master/mailing-lists/eqbards/html/1586.html), level 24 with a brass skill of 76, Denon's 9 by voice and 19 with a horn. [March 2000](https://github.com/dbsanfte/eq-archives/blob/master/mailing-lists/eqbards/html/15824.html), level 48: Chords 32, Denon's 33 and Cessation 50 with instruments.
+- Instrument Mastery and Singing Mastery add to it. All together stop at 3.6, and Ayonae's Tutelage raises that to 3.9.
+- A song lasts 18 seconds. One that wounds for longer in EverQuest, such as Angstlich's Assonance with a minute, does so here too.
+- Checks: `CAMP_CHECK_SPELLS_ONLY=1`, and `CAMP_CHECK_ONLINE_ONLY=songs` on a server.
+- Not as in EverQuest: Denon's Desperate Dirge costs no mana (800 there), because [bards have none here](balance.md), and a drum does not make Selo's faster.
 
 ## Spells that move or change someone in the world
 

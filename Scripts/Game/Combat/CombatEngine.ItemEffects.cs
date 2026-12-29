@@ -305,13 +305,13 @@ public sealed partial class CombatEngine
                 case 0 when !instant: break;
                 case 0 or 79:
                     if (value > 0 && by != null) by.Caster.HealFriend(this, by.Ability, by.Scaled(value + value * by.Caster.Focus(MoreHealing, by.Ability) / 100));
-                    else if (value > 0) ApplyHealing(value);
-                    else if (value < 0) { CombatText?.Invoke(null, "Damage", -Math.Min(_player.TrueHp - CharacterState.LeastHp + 1, -value)); _player.TakeDamage(-value); }
+                    else if (value > 0) ApplyHealing(value, spell.Name);
+                    else if (value < 0) { Show(null, "Damage", -Math.Min(_player.TrueHp - CharacterState.LeastHp + 1, -value), by != null && by.Caster != this ? Of(by.Caster._player.Name, spell.Name) : spell.Name); _player.TakeDamage(-value); }
                     break;
                 case HealShare:
                     int share = Math.Min(fx.Max, _player.MaxHp * fx.Base / 100);
                     if (by != null) by.Caster.HealFriend(this, by.Ability, share);
-                    else ApplyHealing(share);
+                    else ApplyHealing(share, spell.Name);
                     break;
                 case 15 when instant: _player.RestoreMana(value); break;
                 case 20 when instant: Cure(e => e.IsBlind); break;
@@ -330,7 +330,7 @@ public sealed partial class CombatEngine
                 case 68: ReclaimPet(); break;
                 case CallCompanion: CallPet(); break;
                 case 74: DoFeignDeath(); break;
-                case 101: ApplyHealing(_player.MaxHp); break;
+                case 101: ApplyHealing(_player.MaxHp, spell.Name); break;
                 case 77: CorpseSought?.Invoke(); break;
                 case 154: Cure(e => e.IsDebuff); break;
                 default:
@@ -384,7 +384,7 @@ public sealed partial class CombatEngine
             int value = fx.Value(level, _rng);
             if (fx.Kind == 63) forgets |= Roll(value);
             if (fx.Kind is 0 or 79 && value < 0 && (spell.DurationFormula == 0 || fx.Kind == 79)) damage += Math.Max(1, -value * strength / 100);
-            else if (fx.Kind == 0 && value > 0 && spell.DurationFormula == 0) HealMob(mob, value);
+            else if (fx.Kind == 0 && value > 0 && spell.DurationFormula == 0) HealMob(mob, value, spell.Name);
             else if (fx.Kind == 15 && spell.DurationFormula == 0 && value < 0) mob.Mana = Math.Max(0, mob.Mana + value);
             else if (fx.Kind == 27) DispelMob(mob, value);
             else if (fx.Kind == Hate) hate += value;
@@ -411,7 +411,7 @@ public sealed partial class CombatEngine
         if (damage <= 0) return;
         int taken = Math.Min(damage, mob.Hp);
         DamageMob(mob, damage, spell.Name, jolts: !spell.Has(RootEffect));
-        if (spell.IsLifetap && _player.IsAlive) ApplyHealing(taken);
+        if (spell.IsLifetap && _player.IsAlive) ApplyHealing(taken, spell.Name);
     }
 
     /// <summary>The creature is gone without a reward for anybody.</summary>

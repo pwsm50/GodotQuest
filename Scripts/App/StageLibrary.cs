@@ -18,30 +18,52 @@ internal sealed class StageLibrary
 
     /// <summary>More than are ever wanted at once, so going back is quick too.</summary>
     private const int CastsKept = 72;
-    private const int Workers = 2;
+    /// <summary>On the create screen every spare core helps. At character select the picture must stay smooth and entering comes first.</summary>
+    private static readonly int MostWorkers = Math.Clamp(System.Environment.ProcessorCount / 2, 2, 4);
 
     private readonly Node _host;
     private readonly CmdLineOptions _opts;
     private readonly string _cache;
-    private readonly Dictionary<string, Lazy<Dictionary<string, WorldSession>>> _sets = new();
+    private readonly Dictionary<string, WorldSession.Starts> _sets = new();
     private readonly Dictionary<Look, Task<Cast?>> _casts = new();
     private readonly List<Look> _recent = new();
     private readonly HashSet<string> _converted = new();
     private List<Look> _order = new();
-    private int _working;
-    private bool _closed;
+    private readonly List<Job> _jobs = new();
+    private bool _closed, _paused, _aside;
+
+    /// <summary>Something that is made ahead. Its thread gives way to the game until somebody waits for it.</summary>
+    private sealed class Job(Look look)
+    {
+        internal readonly Look Look = look;
+        internal volatile Thread? Thread;
+        internal volatile bool Wanted;
+    }
 
     internal StageLibrary(Node host, CmdLineOptions opts)
     {
         (_host, _opts, _cache) = (host, opts, EqAssetsIndex.ResolveCacheRoot(opts.Cache));
         foreach (var zone in StartLocationResolver.Everywhere.GroupBy(s => EqAssetsIndex.CleanKey(s.ZoneCode)))
-        {
-            var starts = zone.ToList();
-            _sets[zone.Key] = new(() => WorldSession.MakeSets(host, opts, starts));
-        }
+            _sets[zone.Key] = new(host, opts, zone.Key, zone.ToList());
     }
 
     internal int Waiting => _order.Count(l => !_casts.TryGetValue(l, out var made) || !made.IsCompleted);
+
+    /// <summary>True while another race is still being made ahead, or could be.</summary>
+    internal bool Busy => !_closed && !_paused && _jobs.Count > 0;
+
+    /// <summary>Starts nothing new while this is true, because something else needs the computer.</summary>
+    internal bool Paused
+    {
+        set
+        {
+            _paused = value;
+            Fill();
+        }
+    }
+
+    /// <summary>Another zone has been converted, so there may be more to do.</summary>
+    internal void Continue() => Fill();
 
     internal bool Converted(CharacterDraft draft) => IsConverted(Zone(Of(draft, PreviewGear.Usual)));
 
@@ -56,12 +78,26 @@ internal sealed class StageLibrary
         var look = Of(draft, outfit);
         _recent.Remove(look);
         _recent.Add(look);
-        return _casts.TryGetValue(look, out var made) ? made : Make(look, EngineWork.Run);
+        if (!_casts.TryGetValue(look, out var made)) return Make(look, null);
+        // Whoever works on it, or keeps its zone busy, now does so at full speed.
+        foreach (var job in _jobs)
+            if (job.Look == look || Zone(job.Look) == Zone(look)) Hurry(job);
+        return made;
+    }
+
+    private static void Hurry(Job job)
+    {
+        job.Wanted = true;
+        try { if (job.Thread is { IsAlive: true } thread) thread.Priority = ThreadPriority.Normal; }
+        // It came to its end in this moment.
+        catch (ThreadStateException) { }
     }
 
     /// <summary>Makes ready whatever is one click away from this choice.</summary>
-    internal void Focus(CharacterDraft draft, Outfit outfit)
+    /// <param name="aside">Only the races, and with less effort, while another character is on screen.</param>
+    internal void Focus(CharacterDraft draft, Outfit outfit, bool aside = false)
     {
+        _aside = aside;
         var now = Of(draft, outfit);
         var other = now.Gender == GenderId.Male ? GenderId.Female : GenderId.Male;
         // The page keeps the deity as long as it can, see CharacterCreationPage.Sanitize.
@@ -72,15 +108,27 @@ internal sealed class StageLibrary
             return Same(new Look(race, profession, gender, faces.Contains(face) ? face : faces[0], draft.Deity, now.Outfit, now.Era));
         }
         var order = new List<Look> { now, As(now.Race, now.Class, other, now.Face) };
-        order.AddRange(Enum.GetValues<Outfit>().Where(o => PreviewGear.WhyClosed(o) == null).Select(o => Of(draft, o)));
         var races = CharacterCreationRules.GetAvailableRaces();
         order.AddRange(races.Select(race => As(race, now.Class, now.Gender, now.Face)));
+        if (aside)
+        {
+            _order = order.Distinct().ToList();
+            Fill();
+            return;
+        }
+        order.AddRange(Enum.GetValues<Outfit>().Where(o => PreviewGear.WhyClosed(o) == null).Select(o => Of(draft, o)));
         order.AddRange(CharacterCreationRules.GetFaces(now.Race, now.Gender).Select(face => now with { Face = face }));
         order.AddRange(CharacterCreationRules.GetAvailableClasses(now.Race).Select(c => As(now.Race, c, now.Gender, now.Face)));
         order.AddRange(CharacterCreationRules.GetAvailableDeities(now.Race, now.Class).Select(god => Same(now with { Deity = god })));
         order.AddRange(races.Select(race => As(race, now.Class, other, now.Face)));
         _order = order.Distinct().ToList();
-        while (_working < Workers) if (!Next()) break;
+        Fill();
+    }
+
+    private void Fill()
+    {
+        while (_jobs.Count < (_aside ? 1 : MostWorkers)) if (!Next()) break;
+        WorldTextures.OnlySeen = Busy;
     }
 
     // The gear of a legend depends on the open expansions, which the host can change meanwhile.
@@ -101,7 +149,7 @@ internal sealed class StageLibrary
 
     private bool Next()
     {
-        if (_closed || EngineWork.Closing.IsCancellationRequested) return false;
+        if (_closed || _paused || EngineWork.Closing.IsCancellationRequested) return false;
         foreach (var look in _order)
         {
             if (_casts.ContainsKey(look) || !IsConverted(Zone(look))) continue;
@@ -113,28 +161,47 @@ internal sealed class StageLibrary
 
     private async Task Work(Look look)
     {
-        _working++;
-        try { await Make(look, EngineWork.RunQuietly); }
-        finally { _working--; }
+        var job = new Job(look);
+        _jobs.Add(job);
+        try { await Make(look, job); }
+        finally { _jobs.Remove(job); }
         Tidy();
-        Next();
+        Fill();
     }
 
-    private Task<Cast?> Make(Look look, Func<Func<Cast?>, Task<Cast?>> run)
+    private Task<Cast?> Make(Look look, Job? job)
     {
         var draft = new CharacterDraft { Name = "Newcomer", Race = look.Race, Class = look.Class, Gender = look.Gender, FaceIndex = look.Face, Deity = look.Deity, DeityHome = true };
         draft.SetBonus(StatId.Stamina, CharacterCreationRules.BonusAttributePoints);
         var start = Start(look);
         var sets = _sets[Zone(look)];
-        return _casts[look] = run(() =>
+        string assets = EqAssetsIndex.ResolveAssetsRoot(_opts.Assets);
+        // Somebody waits: the place and the body at once.
+        if (job == null)
+            return _casts[look] = EngineWork.Run(() => Guarded(() =>
+            {
+                NearMobTemplate? body = null;
+                WorldSession set = null!;
+                Parallel.Invoke(() => set = sets.Get(start), () => body = WorldSession.MakeBody(draft, assets));
+                return set.MakeCast(draft, look.Outfit, body);
+            }));
+        return _casts[look] = EngineWork.RunQuietly(() =>
         {
-            try { return sets.Value[WorldSession.PlaceKey(start)].MakeCast(draft, look.Outfit); }
+            job.Thread = Thread.CurrentThread;
+            if (job.Wanted) Thread.CurrentThread.Priority = ThreadPriority.Normal;
+            return Guarded(() => Pace.Gently(() => sets.Get(start).MakeCast(draft, look.Outfit), () => job.Wanted));
+        });
+
+        Cast? Guarded(Func<Cast?> make)
+        {
+            try { return make(); }
+            catch (Exception) when (EngineWork.Closing.IsCancellationRequested) { return null; }
             catch (Exception ex)
             {
                 GD.PushWarning($"EverQuest: no set for {look}: {ex.Message}");
                 return null;
             }
-        });
+        }
     }
 
     private void Tidy()
@@ -153,6 +220,7 @@ internal sealed class StageLibrary
     {
         if (_closed) return;
         _closed = true;
+        WorldTextures.OnlySeen = false;
         _ = Free();
 
         async Task Free()
@@ -167,8 +235,7 @@ internal sealed class StageLibrary
             }
             foreach (var zone in _sets.Values)
             {
-                if (!zone.IsValueCreated) continue;
-                foreach (var set in zone.Value.Values)
+                foreach (var set in zone.Made)
                 {
                     if (set == keep) continue;
                     set.DropRest();

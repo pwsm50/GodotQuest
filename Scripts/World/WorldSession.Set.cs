@@ -22,8 +22,8 @@ internal sealed record Cast(CharacterDraft Draft, WorldSession World, NearMobTem
 // completely on other threads, so showing one takes a single frame. Entering loads the rest of the zone into the same session.
 public sealed partial class WorldSession
 {
-    /// <summary>What is cut out of the zone. The mist is closed a little before it ends.</summary>
-    private const float SetMeters = 68f;
+    /// <summary>What is cut out of the zone around a starting place, and around the far end of a wormhole. The mist is closed a little before it ends.</summary>
+    private const float SetMeters = 50f, ArrivalMeters = 64f, MistMargin = 4f;
 
     /// <summary>The shapes of a whole zone in memory, from which sets are cut.</summary>
     private sealed record Source(ZoneCacheMeta Meta, string Dir, List<MeshSurfaceData>[] Cells, Vector3[] Collision);
@@ -43,71 +43,194 @@ public sealed partial class WorldSession
 
     internal static string PlaceKey(StartLocationDef start) => $"{EqAssetsIndex.CleanKey(start.ZoneCode)} {start.EqX} {start.EqY} {start.EqZ}";
 
-    /// <summary>Builds the sets around several starting places of one zone. For another thread than the main one.</summary>
-    internal static Dictionary<string, WorldSession> MakeSets(Node host, CmdLineOptions opts, IReadOnlyList<StartLocationDef> starts)
+    /// <summary>A set as it is cut out of a zone, before anything of it is made for the graphics card.</summary>
+    /// <param name="Light">How much open sky is above the place, up to 1.</param>
+    private sealed record Piece(List<MeshSurfaceData>[] Cells, Vector3[] Faces, float LowestCollisionY, float Light);
+
+    /// <summary>
+    /// The sets around the starting places of one zone. Each is made when it is first asked for. What was cut out of the zone is
+    /// kept beside its converted files, so that later only this small piece is read and not the whole zone.
+    /// For other threads than the main one.
+    /// </summary>
+    internal sealed class Starts(Node host, CmdLineOptions opts, string code, IReadOnlyList<StartLocationDef> starts)
     {
-        string cacheRoot = EqAssetsIndex.ResolveCacheRoot(opts.Cache), assetsRoot = EqAssetsIndex.ResolveAssetsRoot(opts.Assets);
-        string code = EqAssetsIndex.CleanKey(starts[0].ZoneCode);
-        var meta = ZoneCacheReader.LoadMeta(cacheRoot, code);
-        string dir = ZoneCacheReader.ZoneDir(cacheRoot, code);
-        var places = EqZoneMapper.TryLoad(assetsRoot, code, meta.UnitScale) ?? throw new InvalidDataException($"{code} has no coordinates.");
-        var bytes = ZoneCacheReader.ReadCellFiles(dir, meta);
-        var cells = new List<MeshSurfaceData>[bytes.Length];
-        for (int i = 0; i < bytes.Length; i++) cells[i] = ZoneCacheReader.Surfaces(bytes[i]);
-        var source = new Source(meta, dir, cells, Points(ZoneCacheReader.LoadCollision(dir, meta)));
-        var textures = new Dictionary<string, Texture2D>(StringComparer.Ordinal);
-        var sets = new Dictionary<string, WorldSession>();
-        foreach (var start in starts)
-            if (!sets.ContainsKey(PlaceKey(start)))
-                sets[PlaceKey(start)] = MakeSet(host, opts, source, textures, places.ToWorld(start.EqX, start.EqY, start.EqZ), start, cacheRoot, assetsRoot);
-        return sets;
+        // Goes up when a piece comes out differently.
+        private const int Version = 1;
+
+        private readonly object _gate = new();
+        private readonly Dictionary<string, WorldSession> _made = new();
+        private readonly Dictionary<string, Texture2D> _textures = new(StringComparer.Ordinal);
+        private readonly string _cacheRoot = EqAssetsIndex.ResolveCacheRoot(opts.Cache), _assetsRoot = EqAssetsIndex.ResolveAssetsRoot(opts.Assets);
+        private ZoneCacheMeta? _meta;
+        private EqZoneMapper? _places;
+
+        internal List<WorldSession> Made { get { lock (_gate) return [.. _made.Values]; } }
+
+        internal WorldSession Get(StartLocationDef start)
+        {
+            string key = PlaceKey(start);
+            lock (_gate)
+            {
+                if (_made.TryGetValue(key, out var known)) return known;
+                string dir = ZoneCacheReader.ZoneDir(_cacheRoot, code);
+                _meta ??= ZoneCacheReader.LoadMeta(_cacheRoot, code);
+                _places ??= EqZoneMapper.TryLoad(_assetsRoot, code, _meta.UnitScale) ?? throw new InvalidDataException($"{code} has no coordinates.");
+                var piece = Read(FileOf(dir, start), dir) ?? CutAll(dir, start);
+                return _made[key] = Build(host, opts, _meta, dir, piece, SetMeters, _textures, Middle(start), start, _cacheRoot, _assetsRoot, null, _places);
+            }
+        }
+
+        private Vector3 Middle(StartLocationDef start) => _places!.ToWorld(start.EqX, start.EqY, start.EqZ);
+
+        private static string FileOf(string dir, StartLocationDef start)
+            => Path.Combine(dir, "starts", FormattableString.Invariant($"{start.EqX}_{start.EqY}_{start.EqZ}.bin"));
+
+        /// <summary>Changes when the zone is converted anew.</summary>
+        private static (long, long) Stamp(string dir) => new FileInfo(Path.Combine(dir, CacheFormat.ZoneMetaFileName)) is var file ? (file.Length, file.LastWriteTimeUtc.Ticks) : default;
+
+        /// <summary>Reads the whole zone once and cuts out all of its starting places.</summary>
+        private Piece CutAll(string dir, StartLocationDef wanted)
+        {
+            var bytes = ZoneCacheReader.ReadCellFiles(dir, _meta!);
+            var cells = new List<MeshSurfaceData>[bytes.Length];
+            for (int i = 0; i < bytes.Length; i++) cells[i] = ZoneCacheReader.Surfaces(bytes[i]);
+            var collision = Points(ZoneCacheReader.LoadCollision(dir, _meta!));
+            float lowest = collision.Length > 0 ? collision.Min(p => p.Y) : _meta!.Bounds.MinY;
+            Piece? found = null;
+            foreach (var start in starts.DistinctBy(PlaceKey))
+            {
+                var middle = Middle(start);
+                var piece = new Piece([.. cells.Select(c => c.Select(s => Cut(s, middle, SetMeters)).OfType<MeshSurfaceData>().ToList())],
+                    Cut(collision, middle, SetMeters), lowest, Openness(Cut(collision, middle, 64f), middle));
+                Write(FileOf(dir, start), dir, piece);
+                if (PlaceKey(start) == PlaceKey(wanted)) found = piece;
+            }
+            return found!;
+        }
+
+        private static void Write(string file, string dir, Piece piece)
+        {
+            try
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(file)!);
+                // Two programs may do this at once, and nobody may read half a file.
+                string draft = $"{file}.{System.Environment.ProcessId}.tmp";
+                using (var stream = File.Create(draft))
+                using (var to = new BinaryWriter(stream))
+                {
+                    var (length, changed) = Stamp(dir);
+                    to.Write(Version);
+                    to.Write(SetMeters);
+                    to.Write(length);
+                    to.Write(changed);
+                    to.Write(piece.LowestCollisionY);
+                    to.Write(piece.Light);
+                    to.Write(piece.Faces.Length);
+                    to.Write(System.Runtime.InteropServices.MemoryMarshal.AsBytes(piece.Faces.AsSpan()));
+                    to.Write(piece.Cells.Length);
+                    for (int i = 0; i < piece.Cells.Length; i++)
+                    {
+                        if (piece.Cells[i].Count == 0) continue;
+                        using var cell = new MemoryStream();
+                        ZoneBinary.WriteCell(cell, [new MeshLodData { Surfaces = piece.Cells[i] }]);
+                        to.Write(i);
+                        to.Write((int)cell.Length);
+                        to.Write(cell.GetBuffer(), 0, (int)cell.Length);
+                    }
+                    to.Write(-1);
+                }
+                File.Move(draft, file, true);
+            }
+            // Then it is cut again next time.
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { GD.PushWarning($"EverQuest: {Path.GetFileName(file)} was not kept: {ex.Message}"); }
+        }
+
+        private static Piece? Read(string file, string dir)
+        {
+            if (!File.Exists(file)) return null;
+            try
+            {
+                using var from = new BinaryReader(new MemoryStream(File.ReadAllBytes(file)));
+                var (length, changed) = Stamp(dir);
+                if (from.ReadInt32() != Version || from.ReadSingle() != SetMeters || from.ReadInt64() != length || from.ReadInt64() != changed) return null;
+                float lowest = from.ReadSingle(), light = from.ReadSingle();
+                var faces = new Vector3[from.ReadInt32()];
+                from.BaseStream.ReadExactly(System.Runtime.InteropServices.MemoryMarshal.AsBytes(faces.AsSpan()));
+                var cells = new List<MeshSurfaceData>[from.ReadInt32()];
+                for (int i = 0; i < cells.Length; i++) cells[i] = [];
+                for (int i = from.ReadInt32(); i >= 0; i = from.ReadInt32()) cells[i] = ZoneCacheReader.Surfaces(from.ReadBytes(from.ReadInt32()));
+                return new Piece(cells, faces, lowest, light);
+            }
+            catch (Exception ex)
+            {
+                GD.PushWarning($"EverQuest: {Path.GetFileName(file)} is damaged and made anew: {ex.Message}");
+                return null;
+            }
+        }
     }
 
-    private static WorldSession MakeSet(Node host, CmdLineOptions opts, Source source, Dictionary<string, Texture2D> textures, Vector3 middle, StartLocationDef start, string cacheRoot, string assetsRoot, Ground? ground = null)
+    private static WorldSession MakeSet(Node host, CmdLineOptions opts, Source source, Dictionary<string, Texture2D> textures, Vector3 middle, StartLocationDef start, string cacheRoot, string assetsRoot, Ground ground)
     {
-        var meta = source.Meta;
-        var area = new Rect2(middle.X - SetMeters, middle.Z - SetMeters, SetMeters * 2f, SetMeters * 2f);
-        var cells = source.Cells.Select(c => c.Select(s => Cut(s, area)).OfType<MeshSurfaceData>().ToList()).ToArray();
+        var cells = source.Cells.Select(c => c.Select(s => Cut(s, middle, ArrivalMeters)).OfType<MeshSurfaceData>().ToList()).ToArray();
+        float lowest = source.Collision.Length > 0 ? source.Collision.Min(p => p.Y) : source.Meta.Bounds.MinY;
+        var piece = new Piece(cells, ground.Faces, lowest, Openness(Cut(source.Collision, middle, 64f), middle));
+        return Build(host, opts, source.Meta, source.Dir, piece, ArrivalMeters, textures, middle, start, cacheRoot, assetsRoot, ground, null);
+    }
+
+    private static WorldSession Build(Node host, CmdLineOptions opts, ZoneCacheMeta meta, string dir, Piece piece, float meters, Dictionary<string, Texture2D> textures, Vector3 middle, StartLocationDef start,
+        string cacheRoot, string assetsRoot, Ground? ground, EqZoneMapper? places)
+    {
+        var cells = piece.Cells;
         var used = cells.SelectMany(c => c).Select(s => s.MaterialId).ToHashSet();
         var materials = meta.Materials.Where(m => used.Contains(m.Id)).ToList();
-        var images = TextureFactory.LoadImages(TextureFactory.BuildJobs(materials, source.Dir).Where(j => !textures.ContainsKey(j.Key)).ToList(), 1);
+        var images = TextureFactory.LoadImages(TextureFactory.BuildJobs(materials, dir).Where(j => !textures.ContainsKey(j.Key)).ToList(), 1);
         foreach (var (key, texture) in TextureFactory.CreateTextures(images)) textures[key] = texture;
 
+        EngineWork.StopIfClosing();
         var bounds = meta.Bounds;
         var session = new WorldSession
         {
             Meta = meta, ZoneCode = EqAssetsIndex.CleanKey(meta.ZoneCode), CacheRoot = cacheRoot, AssetsRoot = assetsRoot, StartLocation = start, IsSet = true,
             // Enough to know what lies in the zone. The heights come with the rest.
             Map = ground?.Map ?? new MapFileData { MinX = bounds.MinX, MaxX = bounds.MaxX, MinZ = bounds.MinZ, MaxZ = bounds.MaxZ },
-            _ground = ground, Regions = ground?.Regions,
+            _ground = ground, _places = places, Regions = ground?.Regions,
             _host = host, _parked = true, _loadClock = System.Diagnostics.Stopwatch.StartNew(), _sharedBody = true,
             WorldRoot = new Node3D { Name = "World" },
         };
         session.WorldRoot.TreeExiting += () => { if (!session._parked) session.FreePlayerTemplate(); };
         session.Sky = EnvironmentBuilder.Build(session.WorldRoot, session.ZoneCode, opts.Shadows);
 
+        EngineWork.StopIfClosing();
         (session.Fire, session.Smoke, session.Rainbows) = (new FireVolumes(), new SmokeVolumes(), new RainbowVolumes());
         var painted = MakeMaterials(meta, materials, textures, session.Fire, session.Smoke, session.Rainbows, session.ZoneCode);
         session.Zone = new ZoneRenderer { Name = "Zone" };
         session.Zone.Build(ZoneCacheReader.BuildBlocks(cells, meta, painted, out int undersides, out var walls, s => session.Fire.Take(s) || session.Smoke.Take(s) || session.Rainbows.Take(s)), undersides, walls);
+        EngineWork.StopIfClosing();
         session.Fire.Solve();
         session.Smoke.Solve();
         session.Rainbows.Solve();
 
-        var faces = ground?.Faces ?? Cut(source.Collision, area);
-        session.LowestCollisionY = source.Collision.Length > 0 ? source.Collision.Min(p => p.Y) : bounds.MinY;
-        session.SetFloor(faces, ground?.Grid ?? IndexFloor(faces));
+        EngineWork.StopIfClosing();
+        var faces = piece.Faces;
+        session.LowestCollisionY = piece.LowestCollisionY;
+        session.SetFloor(faces, ground?.Grid ?? IndexFloor(faces, new Rect2(middle.X - meters, middle.Z - meters, meters * 2f, meters * 2f)));
         session._setFaces = ground == null ? faces : null;
         var (body, shape) = ground == null ? SolidBody(faces) : SolidParts(faces);
         session.CollisionShape = shape;
         session._setNodes = [session.Zone, session.Fire.Build(session.Zone.Walls), session.Smoke.Build(), session.Rainbows.Build(), body];
         foreach (var node in session._setNodes) session.WorldRoot.AddChild(node);
 
+        EngineWork.StopIfClosing();
         session.CameraRig = new CameraRig(session.Map, middle, false);
         session.WorldRoot.AddChild(session.CameraRig);
         var place = ground != null ? middle : session.Home(start).Place;
-        if (ground != null) faces = Cut(faces, new Rect2(place.X - 60f, place.Z - 60f, 120f, 120f));
-        // The mist is as bright as the place: pale under the sky, dim in a cave.
+        session.WorldRoot.AddChild(session.Mist = new Mist(place, piece.Light, meters - MistMargin));
+        return session;
+    }
+
+    /// <summary>The mist is as bright as the place: pale under the sky, dim in a cave.</summary>
+    private static float Openness(Vector3[] faces, Vector3 place)
+    {
         int open = 0;
         const int ways = 48;
         for (int i = 0; i < ways; i++)
@@ -115,8 +238,7 @@ public sealed partial class WorldSession
             float up = (i + .5f) / ways, wide = MathF.Sqrt(1f - up * up), turn = i * 2.4f;
             if (Reach(faces, place + Vector3.Up * 1.6f, new Vector3(MathF.Cos(turn) * wide, up, MathF.Sin(turn) * wide), 60f) >= 60f) open++;
         }
-        session.WorldRoot.AddChild(session.Mist = new Mist(place, Math.Min(1f, open * 4f / ways)));
-        return session;
+        return Math.Min(1f, open * 4f / ways);
     }
 
     /// <summary>
@@ -154,20 +276,24 @@ public sealed partial class WorldSession
     }
 
     /// <summary>Makes a character for this set, dressed and ready. For another thread than the main one.</summary>
-    internal Cast MakeCast(CharacterDraft draft, Game.Items.Outfit outfit)
+    /// <param name="made">The body from <see cref="MakeBody"/>, if it is there already.</param>
+    internal Cast MakeCast(CharacterDraft draft, Game.Items.Outfit outfit, NearMobTemplate? made = null)
     {
-        void Log(string text) { }
-        var body = TryLoadRaceTemplate(draft, AssetsRoot, Log) ?? NearMobTemplate.Load(Meta.Mob, AssetsRoot, Log);
+        var body = made ?? MakeBody(draft, AssetsRoot) ?? NearMobTemplate.Load(Meta.Mob, AssetsRoot, _ => { });
         var (place, yaw) = Home(StartLocationResolver.Get(draft));
+        EngineWork.StopIfClosing();
         // They stand still from the first moment, so nothing is left to fall.
         place.Y -= .09f;
         var player = new PlayerController(Meta, LowestCollisionY, body, CameraRig, place, yaw) { InputEnabled = false };
         player.SetRaceSize(ClassicCharacterData.GetRace(draft.Race).HeightFeet);
+        EngineWork.StopIfClosing();
         var equipment = new PlayerEquipmentVisuals(player, AssetsRoot) { Bareheaded = true };
         equipment.Refresh(Game.Items.PreviewGear.Model(draft, outfit));
         var front = _fronts.GetOrAdd((place, player.VisualHeightMeters), _ => CharacterShot.Front(this, place, yaw, player.VisualHeightMeters));
         return new Cast(draft, this, body, player, equipment, yaw, front);
     }
+
+    internal static NearMobTemplate? MakeBody(CharacterDraft draft, string assetsRoot) => TryLoadRaceTemplate(draft, assetsRoot, _ => { });
 
     /// <summary>Puts a character on the set, in place of the one who stands there. That one stays usable.</summary>
     internal void Show(Cast cast)
@@ -365,23 +491,52 @@ public sealed partial class WorldSession
         => Math.Max(a.X, Math.Max(b.X, c.X)) >= area.Position.X && Math.Min(a.X, Math.Min(b.X, c.X)) <= area.End.X
             && Math.Max(a.Z, Math.Max(b.Z, c.Z)) >= area.Position.Y && Math.Min(a.Z, Math.Min(b.Z, c.Z)) <= area.End.Y;
 
-    private static Vector3[] Cut(Vector3[] faces, Rect2 area)
+    /// <summary>Whether any of the triangle is within reach. Nothing further away shows through the mist.</summary>
+    private static bool Near(Vector3 middle, float reach, Vector3 a, Vector3 b, Vector3 c)
+    {
+        var low = a.Min(b).Min(c);
+        var high = a.Max(b).Max(c);
+        if (middle.DistanceSquaredTo(middle.Clamp(low, high)) > reach * reach) return false;
+        return middle.DistanceSquaredTo(Closest(middle, a, b, c)) <= reach * reach;
+    }
+
+    /// <summary>The point of a triangle that is closest to another point (C. Ericson, Real-Time Collision Detection, 5.1.5).</summary>
+    private static Vector3 Closest(Vector3 p, Vector3 a, Vector3 b, Vector3 c)
+    {
+        Vector3 ab = b - a, ac = c - a, ap = p - a, bp = p - b, cp = p - c;
+        float d1 = ab.Dot(ap), d2 = ac.Dot(ap), d3 = ab.Dot(bp), d4 = ac.Dot(bp), d5 = ab.Dot(cp), d6 = ac.Dot(cp);
+        if (d1 <= 0f && d2 <= 0f) return a;
+        if (d3 >= 0f && d4 <= d3) return b;
+        if (d6 >= 0f && d5 <= d6) return c;
+        float vc = d1 * d4 - d3 * d2, vb = d5 * d2 - d1 * d6, va = d3 * d6 - d5 * d4;
+        if (vc <= 0f && d1 >= 0f && d3 <= 0f && d1 > d3) return a + ab * (d1 / (d1 - d3));
+        if (vb <= 0f && d2 >= 0f && d6 <= 0f && d2 > d6) return a + ac * (d2 / (d2 - d6));
+        if (va <= 0f && d4 >= d3 && d5 >= d6 && d4 - d3 + d5 - d6 > 0f) return b + (c - b) * ((d4 - d3) / (d4 - d3 + d5 - d6));
+        float all = va + vb + vc;
+        return all > 1e-12f ? a + ab * (vb / all) + ac * (vc / all) : a;
+    }
+
+    private static Vector3[] Cut(Vector3[] faces, Rect2 area) => Cut(faces, (a, b, c) => Touches(area, a, b, c));
+
+    private static Vector3[] Cut(Vector3[] faces, Vector3 middle, float reach) => Cut(faces, (a, b, c) => Near(middle, reach, a, b, c));
+
+    private static Vector3[] Cut(Vector3[] faces, Func<Vector3, Vector3, Vector3, bool> wanted)
     {
         var kept = new List<Vector3>();
         for (int i = 0; i + 2 < faces.Length; i += 3)
-            if (Touches(area, faces[i], faces[i + 1], faces[i + 2])) kept.AddRange([faces[i], faces[i + 1], faces[i + 2]]);
+            if (wanted(faces[i], faces[i + 1], faces[i + 2])) kept.AddRange([faces[i], faces[i + 1], faces[i + 2]]);
         return kept.ToArray();
     }
 
-    /// <summary>The triangles that touch the area, or null when there are none.</summary>
-    private static MeshSurfaceData? Cut(MeshSurfaceData s, Rect2 area)
+    /// <summary>The triangles within reach, or null when there are none.</summary>
+    private static MeshSurfaceData? Cut(MeshSurfaceData s, Vector3 middle, float reach)
     {
         var at = System.Runtime.InteropServices.MemoryMarshal.Cast<float, Vector3>(s.Positions.AsSpan());
         var fresh = new Dictionary<int, int>();
         var indices = new List<int>();
         for (int i = 0; i + 2 < s.Indices.Length; i += 3)
         {
-            if (!Touches(area, at[s.Indices[i]], at[s.Indices[i + 1]], at[s.Indices[i + 2]])) continue;
+            if (!Near(middle, reach, at[s.Indices[i]], at[s.Indices[i + 1]], at[s.Indices[i + 2]])) continue;
             for (int k = 0; k < 3; k++)
             {
                 int old = s.Indices[i + k];

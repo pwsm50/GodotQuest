@@ -8,15 +8,18 @@ namespace CampCheck.World;
 /// </summary>
 internal sealed partial class Mist : MeshInstance3D
 {
+    private const float Begins = 9f;
+
     /// <summary>From here on nothing can be seen.</summary>
-    private const float Closed = 60f, Begins = 9f;
+    private readonly float _closed;
 
     private static Shader? _shader;
     private readonly ShaderMaterial _look = new();
     private float _open = -1f, _seconds;
 
-    internal Mist(Vector3 middle, float light)
+    internal Mist(Vector3 middle, float light, float closed)
     {
+        _closed = closed;
         Name = "Mist";
         _look.Shader = _shader ??= new Shader { Code = Code };
         _look.RenderPriority = (int)Material.RenderPriorityMax;
@@ -57,7 +60,7 @@ internal sealed partial class Mist : MeshInstance3D
     {
         float t = Mathf.SmoothStep(0f, 1f, open), wide = MathF.Pow(30f, t);
         _look.SetShaderParameter("begins", Begins * wide);
-        _look.SetShaderParameter("closed", Closed * wide);
+        _look.SetShaderParameter("closed", _closed * wide);
         _look.SetShaderParameter("amount", 1f - Mathf.SmoothStep(.45f, 1f, open));
     }
 

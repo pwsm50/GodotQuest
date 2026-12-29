@@ -25,7 +25,9 @@ internal static class WorldTextures
     private static List<Entry> _all = [];
     private static int _tidyAt = 1000;
     // Bodies first: they are what the player looks at from close up.
-    private static readonly Queue<Entry> Bodies = new(), Places = new();
+    // What is on screen goes before both.
+    private static readonly Queue<Entry> Bodies = new(), Places = new(), Seen = new();
+    private static bool _onlySeen;
     private static readonly Dictionary<string, WeakReference<ImageTexture>> ByFile = new(StringComparer.OrdinalIgnoreCase);
     private static readonly ConditionalWeakTable<Texture2D, TextureJob> Jobs = new();
     private static readonly int MostWorkers = Math.Clamp(System.Environment.ProcessorCount / 4, 1, 3);
@@ -36,7 +38,7 @@ internal static class WorldTextures
     private static readonly Lazy<bool> Packs = new(() => RenderingServer.HasOsFeature("s3tc"));
 
     /// <summary>Pictures that do not look as chosen yet.</summary>
-    internal static int Pending { get { lock (Gate) return Bodies.Count + Places.Count + _workers; } }
+    internal static int Pending { get { lock (Gate) return Seen.Count + Bodies.Count + Places.Count + _workers; } }
 
     /// <summary>What the player chose. Changing it changes every picture that is in use.</summary>
     internal static TextureLook Look
@@ -117,7 +119,16 @@ internal static class WorldTextures
         }
     }
 
-    private static IEnumerable<(BaseMaterial3D Material, string File)> Materials(Node root)
+    /// <summary>One picture of a model that is only photographed.</summary>
+    internal static ImageTexture? Portrait(string file)
+    {
+        if (Load(file) is not { } picture) return null;
+        if (EqGltfLoader.IsHeadTexture(Path.GetFileName(file)) && Make(picture, Look, true, 4) is { } made) picture = made;
+        else picture.GenerateMipmaps();
+        return EngineWork.Texture(picture);
+    }
+
+    internal static IEnumerable<(BaseMaterial3D Material, string File)> Materials(Node root)
     {
         foreach (var mesh in NearMobTemplate.FindAll<MeshInstance3D>(root))
             for (int i = 0; mesh.Mesh != null && i < mesh.Mesh.GetSurfaceCount(); i++)
@@ -134,11 +145,51 @@ internal static class WorldTextures
         return image == null || image.IsEmpty() ? null : image;
     }
 
+    /// <summary>
+    /// While this is true, only pictures from <see cref="Prefer"/> are enlarged. The create screen makes many characters ahead,
+    /// and enlarging the pictures of all of them would take the processor away from that.
+    /// </summary>
+    internal static bool OnlySeen
+    {
+        set
+        {
+            lock (Gate)
+            {
+                if (_onlySeen == value) return;
+                _onlySeen = value;
+                if (value) return;
+                for (int i = Math.Min(MostWorkers, Bodies.Count + Places.Count); i > 0; i--) StartWorker();
+            }
+        }
+    }
+
+    /// <summary>Enlarges the pictures of what is on screen before all others.</summary>
+    internal static void Prefer(Node root)
+    {
+        if (!Drawn.Value) return;
+        var shown = new HashSet<ImageTexture>();
+        foreach (var mesh in NearMobTemplate.FindAll<MeshInstance3D>(root))
+            for (int i = 0; mesh.Mesh != null && i < mesh.Mesh.GetSurfaceCount(); i++)
+                if (mesh.GetActiveMaterial(i) is BaseMaterial3D { AlbedoTexture: ImageTexture picture }) shown.Add(picture);
+        lock (Gate)
+            foreach (var texture in shown)
+                if (Known.TryGetValue(texture, out var entry) && entry.Waiting)
+                {
+                    Seen.Enqueue(entry);
+                    StartWorker();
+                }
+    }
+
     private static void Queue(Entry entry)
     {
         if (entry.Waiting || entry.Shown == _look) return;
         entry.Waiting = true;
         (entry.Body ? Bodies : Places).Enqueue(entry);
+        if (!_onlySeen) StartWorker();
+    }
+
+    private static void StartWorker()
+    {
         if (_workers >= MostWorkers || EngineWork.Closing.IsCancellationRequested) return;
         _workers++;
         _ = EngineWork.RunQuietly(Work);
@@ -152,11 +203,13 @@ internal static class WorldTextures
             TextureLook look;
             lock (Gate)
             {
-                if (EngineWork.Closing.IsCancellationRequested || !Bodies.TryDequeue(out entry) && !Places.TryDequeue(out entry))
+                if (EngineWork.Closing.IsCancellationRequested || !Seen.TryDequeue(out entry) && (_onlySeen || !Bodies.TryDequeue(out entry) && !Places.TryDequeue(out entry)))
                 {
                     _workers--;
                     return true;
                 }
+                // It stands in two rows when it came on screen.
+                if (!entry.Waiting) continue;
                 entry.Waiting = false;
                 look = _look;
                 if (entry.Shown == look || !entry.Texture.TryGetTarget(out _)) continue;

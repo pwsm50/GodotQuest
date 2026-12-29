@@ -22,7 +22,8 @@ public sealed partial class CombatEngine
     private sealed record ClassCast(CombatEngine Caster, AbilityDef Ability, float Power, bool Pulse)
     {
         public string EffectId => Ability.IsSong ? "song:" + Ability.Id : Ability.Id;
-        public int Scaled(int value) => (int)MathF.Round(value * Power);
+        /// <summary>EverQuest counts the power in tenths and drops the rest.</summary>
+        public int Scaled(int value) => value * (int)MathF.Round(Power * 10f) / 10;
     }
 
     /// <summary>The waves of a rain that are still to fall.</summary>
@@ -185,7 +186,7 @@ public sealed partial class CombatEngine
         effect.Source = by.Ability.IsSong ? "Bard song" : "Spell";
         if (effect.DeathSave > 0) effect.SecondSave = Aid != null ? _aidFocus.Again : _player.Alternate.Value(AaEffect.DeathPact);
         if (effect.IsRoot) effect.RootHold = _player.Alternate.Value(AaEffect.RootHolds);
-        if (by.Ability.IsSong && !effect.IsStun) effect.DurationSeconds = effect.RemainingSeconds = SongDurationSeconds;
+        if (by.Ability.IsSong && !effect.IsStun) effect.DurationSeconds = effect.RemainingSeconds = effect.HpPerTick < 0 ? Math.Max(SongDurationSeconds, effect.DurationSeconds) : SongDurationSeconds;
         else if (effect.DurationSeconds > 0f && !effect.IsStun)
             effect.DurationSeconds = effect.RemainingSeconds = effect.DurationSeconds * (1f + Focus(LongerSpell, by.Ability) / 100f);
         if (by.Power != 1f)
@@ -223,7 +224,7 @@ public sealed partial class CombatEngine
         if (HealthCost(spell) is var cost and > 0)
         {
             cost = Math.Min(cost, _player.Hp - 1);
-            CombatText?.Invoke(null, "Damage", -cost);
+            Show(null, "Damage", -cost, by.Ability.Name);
             _player.TakeDamage(cost);
         }
         if (LastingPart(by, _player.Level, onPlayer: true) is { } given) TakeOpposite(given);
@@ -298,7 +299,7 @@ public sealed partial class CombatEngine
         {
             healing = Math.Min(pet.MaxHp - pet.Hp, healing + healing * Focus(MoreHealing, by.Ability) / 100);
             pet.Hp += healing;
-            if (healing > 0) Message?.Invoke($"{by.Ability.Name} heals {pet.Name} for {healing}.");
+            if (healing > 0) Message?.Invoke(HealingLine(by.Ability.Name, healing, pet.Name));
         }
         if (LastingPart(by, pet.Level, onPlayer: true) is { } lasting && !PlaceOnPet(pet, lasting)) Message?.Invoke(NoHold);
     }

@@ -597,7 +597,7 @@ public static class SkillDatabase
     }
 
     private static bool Holds(CharacterState bard, BardInstrument type)
-        => new[] { EquipSlot.MainHand, EquipSlot.OffHand, EquipSlot.Range }.Any(slot => InstrumentItemBonus(bard.GetEquippedItem(slot), type) > NoInstrumentBonus);
+        => new[] { EquipSlot.MainHand, EquipSlot.OffHand, EquipSlot.Range }.Any(slot => InstrumentItemBonus(bard.GetEquippedItem(slot), type) > NoInstrument);
 
     /// <summary>Channeling chance to keep a spell cast after taking damage: 0.6 * skill / 200 (clamped 0..0.9).</summary>
     public static float ChannelingKeepChance(CharacterState ch)
@@ -643,53 +643,40 @@ public static class SkillDatabase
 
     // ------------------------------------------------------------------ bard instruments
 
-    public const float NoInstrumentBonus = 1.0f;
-    public const float BasicInstrumentBonus = 1.5f;
-    public const float FineInstrumentBonus = 2.0f;
-    public const float BestInstrumentBonus = 2.4f;
-    public static readonly float[] InstrumentBonusTiers = { NoInstrumentBonus, BasicInstrumentBonus, FineInstrumentBonus, BestInstrumentBonus };
+    private const float NoInstrument = 1f;
+    /// <summary>The most that instruments, voice and mastery make of a song together.</summary>
+    internal const float MostSongPower = 3.6f;
 
     /// <summary>
-    /// Returns the held-item resonance bonus for a bard instrument matching the song type (1.0 when none).
-    /// Classic bonus tiers are 1.5 (basic), 2.0 and 2.4 (boss/rare instruments); exact item stats are not in
-    /// ItemDatabase yet, so names are matched loosely to the classic instrument families.
+    /// What a worn thing makes of songs of this kind, by EverQuest's item data: 2 for a common lute, 2.4 for Kelin's Seven Stringed Lute.
+    /// Some strengthen one kind of instrument, some the voice, and the bard's epic every song.
     /// </summary>
-    public static float InstrumentItemBonus(ItemDef? item, BardInstrument type)
-    {
-        if (item == null || type is BardInstrument.None or BardInstrument.Singing) return NoInstrumentBonus;
-        string name = item.Name.ToLowerInvariant();
-        bool matches = type switch
-        {
-            BardInstrument.Percussion => name.Contains("drum") || name.Contains("tambourine") || name.Contains("bongo"),
-            BardInstrument.Stringed => name.Contains("lute") || name.Contains("harp") || name.Contains("lyre"),
-            BardInstrument.Wind => name.Contains("flute") || name.Contains("pipe") || name.Contains("whistle"),
-            BardInstrument.Brass => name.Contains("horn") || name.Contains("trumpet") || name.Contains("cornet"),
-            _ => false,
-        };
-        if (!matches) return NoInstrumentBonus;
-        if (name.Contains("beast") || name.Contains("choirmaster") || name.Contains("selo's drums")) return BestInstrumentBonus;
-        if (name.Contains("mistmoore") || name.Contains("gypsy") || name.Contains("lute of the howler") || name.Contains("kelin")) return FineInstrumentBonus;
-        return BasicInstrumentBonus;
-    }
+    internal static float InstrumentItemBonus(ItemDef? item, BardInstrument type)
+        => item is { Tune: { Tenths: > 0 } tune } && (tune.Kind == EverySong || tune.Kind == TuneOf(type)) ? tune.Tenths / 10f : NoInstrument;
 
     /// <summary>
-    /// Bard instrument multiplier: no instrument / singing = 1.0; otherwise the instrument item bonus (1.5 basic,
-    /// 2.0, 2.4) is scaled by instrument skill versus its current cap (mod rule: instrument bonus scaled by skill).
+    /// What a song is multiplied by, as in GetInstrumentMod of the TAKP server: the best instrument or a discipline, with Instrument or
+    /// Singing Mastery on top, up to a limit that Ayonae's Tutelage raises.
     /// </summary>
-    public static float InstrumentMultiplier(BardInstrument type, float instrumentItemBonus, int instrumentSkill, int skillCap)
-    {
-        if (type is BardInstrument.None or BardInstrument.Singing) return NoInstrumentBonus;
-        if (instrumentItemBonus <= NoInstrumentBonus + 0.001f) return NoInstrumentBonus;
-        float skillFactor = skillCap > 0 ? Math.Clamp((float)instrumentSkill / skillCap, 0f, 1f) : 1f;
-        return NoInstrumentBonus + (instrumentItemBonus - NoInstrumentBonus) * skillFactor;
-    }
+    internal static float SongPower(BardInstrument type, CharacterState bard, float discipline = 0f)
+        => Math.Min(Math.Max(SongPowerMultiplier(type, bard), discipline) + bard.Alternate.Value(AaEffect.Instrument, TuneOf(type)) / 10f,
+            MostSongPower + bard.Alternate.Value(AaEffect.InstrumentLimit) / 10f);
 
+    private const int EverySong = 51;
+
+    /// <summary>EverQuest's number for the kind of instrument.</summary>
+    private static int TuneOf(BardInstrument type) => type switch
+    {
+        BardInstrument.Wind => 23, BardInstrument.Stringed => 24, BardInstrument.Brass => 25, BardInstrument.Percussion => 26, _ => 50,
+    };
+
+    /// <summary>
+    /// What the best instrument makes of a song. The bard has to know how to play it, but how well makes no difference to its strength:
+    /// a bard of 1999 with a horn skill of 76 of 125 got the full double from Denon's Disruptive Discord. docs/reference/class-spells.md
+    /// </summary>
     public static float SongPowerMultiplier(BardInstrument type, CharacterState bard)
     {
-        if (type is BardInstrument.None or BardInstrument.Singing) return NoInstrumentBonus + bard.SingingSkill / 10f;
-        float itemBonus = new[] { EquipSlot.MainHand, EquipSlot.OffHand, EquipSlot.Range }
-            .Max(slot => InstrumentItemBonus(bard.GetEquippedItem(slot), type));
-        string skillId = type switch
+        string skill = type switch
         {
             BardInstrument.Percussion => Percussion,
             BardInstrument.Stringed => Stringed,
@@ -697,6 +684,7 @@ public static class SkillDatabase
             BardInstrument.Brass => Brass,
             _ => Singing,
         };
-        return InstrumentMultiplier(type, itemBonus, bard.GetSkill(skillId), GetCap(bard, skillId));
+        float best = bard.GetSkill(skill) > 0 ? bard.EquippedItems().Select(i => InstrumentItemBonus(i, type)).DefaultIfEmpty(NoInstrument).Max() : NoInstrument;
+        return skill == Singing ? best + bard.SingingSkill / 10f : best;
     }
 }

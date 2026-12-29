@@ -423,6 +423,9 @@ internal sealed partial class CharacterCreationPage : ScenePage
         _ = _gallery.TakeAllAsync();
     }
 
+    /// <summary>Gets everybody's portraits ready before this page is open.</summary>
+    internal Task PrepareFacesAsync() => _gallery.TakeAllAsync();
+
     /// <summary>A line above the title, for a zone that has to be prepared or did not load.</summary>
     internal void Report(string text) => _status.Text = text;
 

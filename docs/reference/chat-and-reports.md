@@ -15,9 +15,13 @@ Select an NPC or mob and type `/moblog standing below the lift instead of on the
 
 Use + to open a window with ready filters: Combat, Talk, Group and raid, Loot and quests, System, or an empty one. `/newchat Combat` does the same, and any other name gives a window that shows everything. The new window takes its lines out of the one it was made from, unless that one shows nothing else. Closing it gives them back, except what you had switched off in it. The list is `ChatUI.ReadyWindows`.
 
-Right-click a line to hide all lines like it, to hide its kind in this window, or to move its kind to a window of its own or to another open one. Two lines are alike when only names and numbers differ (`ChatLines.Sort`). Hidden lines lists one of each sort, and a click brings it back.
+Right-click a line to hide all lines like it, to hide its kind in this window, or to move its kind to a window of its own or to another open one. Two lines are alike when only names and numbers differ (`ChatLines.Sort`). Of blows and heals, only those of the same spell or attack are alike. Hidden lines lists one of each sort, and a click brings it back.
 
 Each window shows Everything, Normal or Quiet, set under Filters. This only concerns Combat and System. Normal is where every window starts, and leaves out routine lines such as sitting down. Quiet also leaves out single blows, heals and what did not work. The patterns are in `UI/ChatLines.cs`. **A new line that comes all the time belongs in one of them.**
+
+Show labels under Filters takes away the "[Combat]" in front of each line, for that window. The color still tells the kinds apart.
+
+Damage, heals and misses name what did it, how much and to whom: "Chords of Dissonance - 13 damage to orc centurion", "orc oracle's Light Healing - 31 healing to orc centurion", "Kick missed orc centurion." An ordinary swing has the name of its weapon skill. Creatures and pets go by their own names, and what another player does starts with theirs: "Kessa's Lifetap", "Kessa's pet Gabarab". `CombatEngine.Blows.cs` writes these lines, so new kinds of damage go through `Show` with a source. On a server the name of the source travels with the blow (`Wire.WriteSource`).
 
 The same line within 30 seconds counts on, "(×3)", instead of standing there again. Speech and lines with numbers only do so when they follow each other directly.
 

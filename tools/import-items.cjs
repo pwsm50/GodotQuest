@@ -40,6 +40,8 @@ function extras(i){
   // Race, body type, damage. Only one of the two is set.
   if(i.banedmgamt>0&&(i.banedmgrace>0||i.banedmgbody>0)) o.bane=[Math.max(0,i.banedmgrace),Math.max(0,i.banedmgbody),i.banedmgamt];
   if(i.focustype===FOCUS&&known(i.focuseffect)) o.focus=i.focuseffect;
+  // The songs it strengthens and what it makes of them, in tenths. Ten changes nothing.
+  if(i.bardtype>0&&i.bardvalue>10) o.tune=[i.bardtype,i.bardvalue];
   return o;
 }
 

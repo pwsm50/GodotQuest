@@ -4,6 +4,29 @@
 
 - Loot, spawns, abilities, factions and goods could stop scrolling after a click on another tab, until you chose another creature.
 
+## Unreleased — Instruments at full strength
+
+- Instruments strengthen bard songs by EverQuest's own numbers: a common lute or horn doubles a song instead of adding half, and the best ones reach 2.4 times and more. A low instrument skill no longer weakens them.
+- Everything counts that did so in EverQuest, such as mandolins, the Singing Short Sword and some armor.
+- The item card shows it ("Brass songs ×2.3"), and a song's card shows what it takes every six seconds with what you wear.
+- Angstlich's Assonance hurts for a minute, not 18 seconds.
+
+## Unreleased — The chat says what hit whom
+
+- Every line about damage names its source: "Chords of Dissonance - 13 damage to orc centurion" instead of "orc centurion · DoT -13". This goes for spells, songs, item effects, damage shields, pets and weapon skills.
+- Heals, misses and damage to you and your pet do the same, such as "orc oracle's Light Healing - 31 healing to orc oracle" and "orc centurion missed Mani."
+- What other players and their pets do starts with the player's name.
+- **Show labels** in the Filters menu of a chat window hides the "[Combat]" in front of each line.
+- Some blows and heals had two lines, one with the spell and one with the number. They have one now.
+- Servers and games need to be updated together.
+
+## Unreleased — Faster race switching
+
+- Another race on the create screen appears much sooner. All races are made ready in the background while you are at character select, and stay ready while you create a character.
+- A race you click before it is ready goes to the front of the line.
+- The area around a new character is smaller, with the mist closing at 46 m instead of 60 m. The game keeps these areas on disk, so only the first visit ever to a zone has to cut them.
+- Entering the world lets go of all of this again. Quitting while races load does not wait for them.
+
 ## Unreleased — Target windows can be resized
 
 - Pull the left or right side of the player, target or target's target frame to make only the bars longer or shorter. A corner still scales the whole frame.

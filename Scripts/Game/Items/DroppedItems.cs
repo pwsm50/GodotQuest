@@ -14,7 +14,7 @@ internal static class DroppedItems
         Dictionary<string, int>? Stats = null, int Damage = 0, int Delay = 0, int Range = 0, string? Model = null, int Material = 0,
         string? Color = null, int Stack = 1, int Bag = 0, int Size = 0, int Fits = 0, int Book = 0, string? Text = null, string? Story = null, int Deity = 0, string? Classes = null, string? Races = null,
         int Haste = 0, int[]? Worn = null, int[]? Click = null, int[]? Proc = null, string? Flags = null,
-        int Level = 0, int Best = 0, int[]? Element = null, int[]? Bane = null, int Focus = 0,
+        int Level = 0, int Best = 0, int[]? Element = null, int[]? Bane = null, int Focus = 0, int[]? Tune = null,
         int Weight = 0, int Lighter = 0, int Meal = 0);
 
     /// <param name="More">What Loot.items.json leaves out about its own items, by EverQuest number.</param>
@@ -78,7 +78,7 @@ internal static class DroppedItems
         foreach (var (listed, inWorld) in rows.Select(r => (r, true)).Concat(catalog.Items.Select(r => (r, false))))
         {
             Row row = inWorld && catalog.More.TryGetValue(listed.Eq, out Row? more)
-                ? listed with { Level = more.Level, Best = more.Best, Element = more.Element, Bane = more.Bane, Focus = more.Focus } : listed;
+                ? listed with { Level = more.Level, Best = more.Best, Element = more.Element, Bane = more.Bane, Focus = more.Focus, Tune = more.Tune } : listed;
             ItemDef item = Build(row);
             item.InWorld = inWorld;
             if (byName.TryGetValue(row.Name, out ItemDef? known) && (known.Kind == ItemKind.Other) == (item.Kind == ItemKind.Other)
@@ -134,7 +134,7 @@ internal static class DroppedItems
         known.AllowedClasses = source.AllowedClasses;
         known.EqNumber = source.EqNumber;
         (known.LevelRequirement, known.RecommendedLevel) = (source.LevelRequirement, source.RecommendedLevel);
-        (known.Element, known.Bane, known.FocusSpell) = (source.Element, source.Bane, source.FocusSpell);
+        (known.Element, known.Bane, known.FocusSpell, known.Tune) = (source.Element, source.Bane, source.FocusSpell, source.Tune);
         known.ValueCopper = source.ValueCopper;
         known.Size = source.Size;
         if (source.BagSlots > 0) known.BagFits = source.BagFits;
@@ -216,6 +216,7 @@ internal static class DroppedItems
             Element = row.Element is { } element ? ((Combat.ResistType)element[0], element[1]) : default,
             Bane = row.Bane is { } bane ? (bane[0], bane[1], bane[2]) : default,
             FocusSpell = row.Focus,
+            Tune = row.Tune is { } tune ? (tune[0], tune[1]) : default,
             Click = row.Click is not { } c ? null : new(c[0], (ItemClickRule)c[1], c[2] / 1000f, c[3], c[4], c[5] != 0, row.Classes?.Split(' ') ?? []),
         };
         if (held)

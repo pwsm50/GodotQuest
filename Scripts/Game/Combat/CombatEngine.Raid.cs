@@ -106,7 +106,7 @@ public sealed partial class CombatEngine
         }
         bool before = mob.AggroPet;
         mob.AggroPet = pet != null;
-        DamagePlayerSide(mob, DeathTouchDamage);
+        DamagePlayerSide(mob, DeathTouchDamage, with: "Cazic Touch");
         if (pet == null) mob.AggroPet = before;
     }
 

@@ -30,6 +30,8 @@ internal partial class ChatUI : CanvasLayer
         public int Known { get; set; }
         public bool Locked { get; set; }
         public bool Times { get; set; } = true;
+        /// <summary>The kind in brackets before each line. Its color tells it as well.</summary>
+        public bool Labels { get; set; } = true;
         public Amount Amount { get; set; }
         /// <summary>Windows with the same number lie in one place as tabs. 0 is a window by itself.</summary>
         public int Stack { get; set; }
@@ -208,7 +210,7 @@ internal partial class ChatUI : CanvasLayer
         int took=from.Data.Mask & ready.Mask;
         if (took==from.Data.Mask) took=0;
         from.Data.Mask&=~took;
-        Create(new Layout { Title=ready.Title, Mask=ready.Mask, Took=took, Send=ready.Send, Amount=from.Data.Amount, Times=from.Data.Times, Places=[Placed(FreeSpot(from),from.Panel.Size,_root.Size)] });
+        Create(new Layout { Title=ready.Title, Mask=ready.Mask, Took=took, Send=ready.Send, Amount=from.Data.Amount, Times=from.Data.Times, Labels=from.Data.Labels, Places=[Placed(FreeSpot(from),from.Panel.Size,_root.Size)] });
         // The key for chatting stays with the window in which the player sees what they say.
         if (!_active.Accepts(_active.Data.Send)) _active=from;
         if (took!=0) Replay(from);
@@ -527,6 +529,7 @@ internal partial class ChatUI : CanvasLayer
             _menu.AddSeparator();
             if (_hidden.Count>0) _menu.AddItem("Hidden lines",104);
             Check("Show timestamps",100,d.Times);
+            Check("Show labels",105,d.Labels);
             Check("Lock window",101,d.Locked);
             _menu.AddItem("New window",102);
             _menu.AddItem("Close window",103);
@@ -553,6 +556,7 @@ internal partial class ChatUI : CanvasLayer
             else
             {
                 if (id==100) d.Times=!d.Times;
+                else if (id==105) d.Labels=!d.Labels;
                 else if (id==101) d.Locked=!d.Locked;
                 else d.Mask ^= 1<<id;
                 int index=_menu.GetItemIndex(id);
@@ -687,7 +691,7 @@ internal partial class ChatUI : CanvasLayer
         if (!p.Accepts(line.Kind) || line.Seq<=p.Cleared || !ChatLines.Fits(p.Data.Amount,line.Kind,line.Text)) return false;
         if (_hidden.Exists(h=>h.Kind==line.Kind) && SortOf(line) is var sort && _hidden.Exists(h=>h.Kind==line.Kind && h.Sort==sort)) return false;
         // The same thing again counts on. What somebody says, or how hard a blow was, stays in its order.
-        int times=1,back=ChatLines.Spoken(line.Kind) || line.Text.Any(char.IsDigit) ? 1 : 8;
+        int times=1,back=ChatLines.Spoken(line.Kind) || ChatLines.Counts(line.Text) ? 1 : 8;
         for (int i=p.Shown.Count-1;i>=0 && i>=p.Shown.Count-back;i--)
         {
             var (old,count)=p.Shown[i];
@@ -705,7 +709,7 @@ internal partial class ChatUI : CanvasLayer
             p.Feed.Pop();
         }
         p.Feed.PushColor(new Color(ColorsByKind[(int)line.Kind]));
-        p.Feed.AddText($"[{line.Kind}] ");
+        if (p.Data.Labels) p.Feed.AddText($"[{line.Kind}] ");
         foreach (var (text,id) in ItemLinks.Pieces(line.Text))
         {
             if (id==null) { p.Feed.AddText(Coins.In(text)); continue; }

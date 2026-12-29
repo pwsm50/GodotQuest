@@ -124,7 +124,7 @@ internal static class ClassSpells
                 _ => spell.IsBeneficial && !spell.Has(18, 27, 30, 63, 86) ? AbilityTarget.SingleAlly : AbilityTarget.SingleEnemy,
             },
             ManaCost = song ? 0 : spell.Mana, CastTimeSeconds = song ? CombatEngine.SongCastSeconds : spell.CastSeconds, RecastSeconds = song ? 0 : spell.RecastSeconds,
-            DurationSeconds = lasting == null ? 0f : song ? CombatEngine.SongDurationSeconds : lasting.DurationSeconds,
+            DurationSeconds = lasting == null ? 0f : song ? lasting.HpPerTick < 0 ? Math.Max(CombatEngine.SongDurationSeconds, lasting.DurationSeconds) : CombatEngine.SongDurationSeconds : lasting.DurationSeconds,
             School = song ? MagicSchool.None : school, SkillId = song ? instrument.ToString() : school.ToString(), InstrumentType = song ? instrument : BardInstrument.None,
             DamageMin = Math.Min(hurtLow, hurtHigh), DamageMax = hurtHigh, HealMin = Math.Min(healLow, healHigh), HealMax = healHigh,
             HpPerTick = lasting?.HpPerTick ?? 0, ManaPerTick = lasting?.ManaPerTick ?? 0, RunSpeedPct = lasting?.RunSpeedPct ?? 0f, HastePct = lasting?.HastePct ?? 0f,

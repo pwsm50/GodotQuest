@@ -80,6 +80,33 @@ internal static class ClassSpellChecks
     }
 
     /// <summary>A caster who knows everything of the class and never runs dry or fizzles.</summary>
+    /// <summary>What the songs of a level 50 bard take from a creature every six seconds, by voice alone and with instruments.</summary>
+    private static void SongsWound()
+    {
+        foreach (var (song, voice, tool, played) in new[]
+        {
+            ("bard_chords_of_dissonance", 14, "Lute", 28), ("bard_chords_of_dissonance", 14, "Kelin's Seven Stringed Lute", 33), ("bard_selos_cessation", 27, "Mandolin", 54),
+            ("bard_denons_discord", 16, "Horn", 32), ("bard_denons_discord", 16, "McVaxius' Horn of War", 36), ("bard_tuyens_flame", 26, "Mistmoore Battle Drums", 54),
+            ("bard_tuyens_frost", 26, "Singing Short Sword", 46), ("bard_denons_discord", 16, "Lute", 16),
+        })
+        {
+            ItemDef item = ItemDatabase.All.First(i => i.Name == tool && i.Tune.Tenths > 0);
+            int Tick(bool play, int skill)
+            {
+                var (bard, engine) = Caster(ClassId.Bard);
+                foreach (ItemDef worn in bard.EquippedItems().ToList()) foreach (EquipSlot slot in Enum.GetValues<EquipSlot>()) if (bard.GetEquippedItem(slot) == worn) bard.Unequip(slot);
+                bard.SetSkill(SkillDatabase.CastingSkillFor(AbilityDatabase.Get(song)!), skill);
+                if (play) Check(bard.Equip(item.Id), "the bard takes the " + tool);
+                CombatMob orc = Custom(engine, ClassId.Warrior, 10);
+                for (int i = 0; i < 20 && !orc.Effects.Any(e => e.HpPerTick < 0); i++) Cast(engine, song, orc);
+                return -orc.Effects.Where(e => e.HpPerTick < 0).Select(e => e.HpPerTick).FirstOrDefault();
+            }
+            int sung = Tick(false, 235), strung = Tick(true, 235), rough = Tick(true, 1), unlearned = Tick(true, 0);
+            Check(sung == voice && strung == played && rough == played && unlearned == voice,
+                $"{AbilityDatabase.Get(song)!.Name} takes {sung} by voice ({voice}), {strung} with {tool} ({played}), {rough} with little practice, {unlearned} without any");
+        }
+    }
+
     private static (CharacterState, CombatEngine) Caster(ClassId cls, int level = 50)
     {
         // The tester is human, and there are no human shamans.
@@ -395,6 +422,8 @@ internal static class ClassSpellChecks
         song.TryUseAbility("bard_amplification");
         for (int i = 0; i < 100 && bard.SingingSkill == 0; i++) song.Tick(.1f);
         Check(SkillDatabase.SongPowerMultiplier(BardInstrument.Singing, bard) > voiceless, $"Amplification: singing goes from {voiceless:0.#} to {SkillDatabase.SongPowerMultiplier(BardInstrument.Singing, bard):0.#}");
+
+        SongsWound();
 
         var (_, necro) = Caster(ClassId.Necromancer, 65);
         CombatMob victim = Custom(necro, ClassId.Warrior, 40);

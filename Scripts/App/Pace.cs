@@ -15,11 +15,12 @@ internal static class Pace
     /// <summary>Set by the checks: steps on the main thread that take long are printed.</summary>
     internal static bool Report;
 
-    private sealed class Budget { internal double Spent; internal ulong Frame; }
+    private sealed class Budget { internal double Spent; internal ulong Frame; internal Func<bool>? Hurry; }
 
-    internal static T Gently<T>(Func<T> work)
+    /// <param name="hurry">Once this is true, somebody waits for the result and the work no longer stops.</param>
+    internal static T Gently<T>(Func<T> work, Func<bool>? hurry = null)
     {
-        Current.Value = new Budget();
+        Current.Value = new Budget { Hurry = hurry };
         try { return work(); }
         finally { Current.Value = null; }
     }
@@ -32,7 +33,7 @@ internal static class Pace
     /// <summary>Says how long the main thread will need for what was just made, and waits when that is enough for now.</summary>
     private static void Spend(double ms)
     {
-        if (Current.Value is not { } budget) return;
+        if (Current.Value is not { } budget || budget.Hurry?.Invoke() == true) return;
         lock (budget)
         {
             ulong now = Engine.GetProcessFrames();
