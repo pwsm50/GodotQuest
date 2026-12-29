@@ -1207,6 +1207,7 @@ public partial class GameplaySession : Node
                 (Creatures.Visible,Creatures.Layer,Creatures.Close),
                 (Lockouts.Visible,Lockouts.Layer,Lockouts.Hide),
                 (Petitions.Visible,Petitions.Layer,Petitions.Close),
+                (Sharing.Visible,Sharing.Layer,Sharing.Close),
                 (Standings.Visible,Standings.Layer,Standings.Hide),
                 (PetItems.Visible,PetItems.Layer,PetItems.Hide),
                 (InspectPanel.Visible,InspectPanel.Layer,InspectPanel.Hide),
