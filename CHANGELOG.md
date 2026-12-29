@@ -1,5 +1,10 @@
 # EverQuest changelog
 
+## Unreleased — Buttons for loot actions
+
+- Auto-loot, auto-sell and auto-destroy are buttons on each row of the loot window and of the item rules, instead of a dropdown. A click on the lit one turns it off.
+- The item rules no longer jump back to the top when you set one.
+
 ## Unreleased — Nobody gets stuck in a lift
 
 A lift that catches you, such as the arm of Kelethin's lifts, now puts you on the nearest safe spot above or below. This also frees characters who are already stuck in one.

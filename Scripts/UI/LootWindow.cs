@@ -21,6 +21,8 @@ internal partial class LootWindow : CanvasLayer
     internal ScrollContainer ListForTest=>_scroll;
     private bool _rules,_configured,_automatic;
     private int _page;
+    /// <summary>What the page of the rules showed last. It starts at the top when that changes, and stays in place when a rule does.</summary>
+    private (int Page,string Search,bool Configured) _top=(0,"",false);
     private const int PageSize=32,Gap=8;
 
     /// <summary>One row of the list. Shown holds whatever its looks depend on, so an unchanged row can stay.</summary>
@@ -78,6 +80,7 @@ internal partial class LootWindow : CanvasLayer
     {
         _automatic=false;
         HideSources();
+        if(rules!=_rules) _scroll.ScrollVertical=0;
         _rules=rules;
         if(!rules) _search.ReleaseFocus();
         _toggle.Text=rules ? "Back to loot" : "Item rules";
@@ -101,7 +104,8 @@ internal partial class LootWindow : CanvasLayer
             _page=Math.Clamp(_page,0,pages-1);
             foreach(var item in items.Skip(_page*PageSize).Take(PageSize)) AddItem(item,null);
             _status.Text=$"Page {_page+1}/{pages}   ·   {items.Length} items   ·   Rules apply at once, and to future drops.";
-            _scroll.ScrollVertical=0;
+            if(_page!=_top.Page || _search.Text!=_top.Search || _configured!=_top.Configured) _scroll.ScrollVertical=0;
+            _top=(_page,_search.Text,_configured);
             ShowRows();
             return;
         }
@@ -177,12 +181,12 @@ internal partial class LootWindow : CanvasLayer
     {
         var row=new Control{CustomMinimumSize=new Vector2(0,72)};
         bool loot=count!=null;
-        var b=Btn(row,"",4,0,524,68,()=>{ if(loot) Collect(item,count!.Value); });
+        var b=Btn(row,"",4,0,372,68,()=>{ if(loot) Collect(item,count!.Value); });
         var (symbol,tone)=CharacterSheetUI.ItemSymbol(item);
         Icon(b,symbol,5,5,58,tone);
         if(count>1) new StackBadge(At(b,new Control{MouseFilter=Control.MouseFilterEnum.Ignore},5,5,58,58),58).Count(count.Value);
-        Txt(b,item.Name,78,0,count==0?284:438,68,23,"d6cebf",bold:true);
-        if(count==0 && held>0) Txt(b,$"{held} to assign",370,0,138,68,19,Muted,align:Right);
+        Txt(b,item.Name,76,0,count==0 && held>0?186:288,68,21,"d6cebf",bold:true,wrap:true);
+        if(count==0 && held>0) Txt(b,$"{held} to assign",264,0,98,68,19,Muted,align:Right);
         HoverCard.Attach(b,()=>ItemCards.For(_loot.Owner,item,notes:Price(item)),()=>_sources.Visible ? _sources.GetGlobalRect() : null);
         if(!loot)
         {
@@ -194,17 +198,29 @@ internal partial class LootWindow : CanvasLayer
             if(count==0) b.Disabled=true;
             else ItemDrag.Source(b,()=>new(item.Id,(bag,slot,most)=>_loot.TakeTo(item.Id,bag,slot,most)));
         }
-        var options=At(row,new Dropdown {AllowReselect=true},544,0,244,68);
-        Field(options,22);
-        foreach(var label in new[]{"Manual","Auto-loot","Auto-sell","Auto-destroy"}) options.AddItem(label);
-        options.SetItemDisabled(2,LootLedger.AutoPrice(item)<=0);
-        options.Select((int)_loot.Rules.GetValueOrDefault(item.Id));
-        options.TooltipText="Applies at once to all of these in the loot window, and to future drops";
-        options.ItemSelected+=n=>{
-            _loot.SetRule(item.Id,(LootRule)n);
-            Callable.From(RefreshList).CallDeferred();
-        };
+        var set=_loot.Rules.GetValueOrDefault(item.Id);
+        for(int i=0;i<Actions.Length;i++)
+        {
+            var (rule,name)=Actions[i];
+            var action=Btn(row,name,384+i*130,0,rule==LootRule.Destroy ? 156 : 126,68,()=>Choose(item.Id,rule),set==rule,18);
+            action.TooltipText=set==rule ? "Click to turn this off" : "Now, and whenever it drops";
+            action.Disabled=rule==LootRule.Sell && LootLedger.AutoPrice(item)<=0;
+        }
         return row;
+    }
+
+    private static readonly (LootRule Rule,string Name)[] Actions=[(LootRule.Loot,"Auto-loot"),(LootRule.Sell,"Auto-sell"),(LootRule.Destroy,"Auto-destroy")];
+    /// <summary>The next item moves under the mouse when one is dealt with. The second half of a double-click must not hit it.</summary>
+    private const ulong ActionPause=200;
+    private ulong _acted;
+
+    /// <summary>A second click on the same action goes back to none.</summary>
+    private void Choose(string id,LootRule rule)
+    {
+        ulong now=Time.GetTicksMsec();
+        if(_acted>0 && now-_acted<ActionPause) return;
+        _acted=now;
+        _loot.SetRule(id,_loot.Rules.GetValueOrDefault(id)==rule ? LootRule.Manual : rule);
     }
 
     private void Collect(ItemDef item,int count)

@@ -139,20 +139,26 @@ internal static class LootWindowChecks
         Check(ledger.Pending.Count == 2 && window.Visible, "corpses with something else stay");
 
         // Default actions, chosen in the window.
-        void Choose(string id, LootRule rule) => window.RowForTest(id)!.GetChild<OptionButton>(1).EmitSignal(OptionButton.SignalName.ItemSelected, (int)rule);
+        Button Action(string id, LootRule rule) => window.RowForTest(id)!.GetChild<Button>((int)rule);
+        void Choose(string id, LootRule rule) { Motion(Middle(Action(id, rule))); Click(); }
         ledger.Restore([Body("a rat", 3, 3, (Silk, 2)), Body("a bat", 3, -3, (Silk, 3), (Bone, 4)), Body("a wolf", -3, 3, (Pouch, 1))], new());
         window.RefreshList();
         await Wait(.1);
         int purse = game.Combat.CoinsCopper;
         var silk = ItemDatabase.Get(Silk)!;
         long price = LootLedger.AutoPrice(silk, 2) + LootLedger.AutoPrice(silk, 3);
+        await picture("loot-actions");
         Choose(Silk, LootRule.Sell);
+        Click();
         await Wait(.1);
         Check(price > 0 && game.Combat.CoinsCopper == purse + price && ledger.Piles().All(p => p.Id != Silk) && ledger.Rules[Silk] == LootRule.Sell, "auto-sell sells all that waits, at once");
+        Check(ledger.Rules.Count == 1, "a double-click leaves the item that moved up alone");
+        await Wait(.25);
         int chips = Have(Bone);
         Choose(Bone, LootRule.Destroy);
         await Wait(.1);
         Check(ledger.Piles().All(p => p.Id != Bone) && Have(Bone) == chips, "auto-destroy destroys what waits and nothing that is carried");
+        await Wait(.25);
         Choose(Pouch, LootRule.Loot);
         await Wait(.1);
         Check(Have(Pouch) == 1 && ledger.Pending.Count == 0, "auto-loot loots all that waits");
@@ -166,9 +172,27 @@ internal static class LootWindowChecks
         inventory.Root = full;
         window.RefreshList();
         await Wait(.1);
+        await Wait(.25);
         Choose(Silk, LootRule.Loot);
+        await Wait(.3);
+        Check(!ledger.Rules.ContainsKey(Silk) && ledger.Pending.Count == 1, "a click on the chosen action turns it off");
+        Choose(Silk, LootRule.Loot);
+        await Wait(.3);
+        Check(Have(Silk) == 2 && ledger.Pending.Count == 0, "and another click tries again");
+
+        // The page of the rules keeps its place.
+        window.Open(true);
         await Wait(.1);
-        Check(Have(Silk) == 2 && ledger.Pending.Count == 0, "and choosing it again tries again");
+        window.ListForTest.ScrollVertical = 700;
+        await Wait(.1);
+        var middle = window.ListForTest.GetGlobalRect();
+        var action = window.ListForTest.FindChildren("*", "Button", true, false).OfType<Button>().First(b => b.Text == "Auto-loot" && middle.Encloses(b.GetGlobalRect()));
+        int had = ledger.Rules.Count;
+        Motion(Middle(action));
+        Click();
+        await Wait(.1);
+        Check(ledger.Rules.Count == had + 1 && window.ListForTest.ScrollVertical == 700, "choosing an action keeps the place in the item rules");
+        await picture("loot-rules");
 
         // The player's own corpse still gives everything back.
         window.Close();
