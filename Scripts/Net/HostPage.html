@@ -159,6 +159,11 @@ function staff(now) {
       more.className = 'log';
       row.append(more);
     }
+    if (p.tells) {
+      row.append(part('small', (p.tells === 1 ? '1 private tell' : p.tells + ' private tells') + ' with ' + p.with + ' may be read. The player hears when you open them.  '));
+      if (p.opened) { const said = document.createElement('div'); said.className = 'log'; said.append(...p.opened.map(l => part('div', l))); row.append(said); }
+      else row.append(button('Open', 'The player hears that the host has opened them.', () => tell('/petition', p.number + ' tells')));
+    }
     form.className = 'line';
     answer.maxLength = 400;
     answer.placeholder = answer.ariaLabel = 'Answer';

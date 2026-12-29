@@ -1383,6 +1383,16 @@ public abstract partial class CampCheckApp : Node3D
                 catch (Exception e) { GD.Print("ANIMATIONS failed "+e); Leave(1); }
                 return;
             }
+            if (feel == "daylight")
+            {
+                CharacterSave.TestFolder ??= Path.Combine(Path.GetTempPath(), "camp-check-daylight", Guid.NewGuid().ToString("N"));
+                await StartWorldAsync(opts,false,CreateDefaultDraft(race: RaceId.Human),opts.Zone ?? "gfaydark",null,"Daylight");
+                if (_session?.Gameplay is not {} dayGame) { Leave(1); return; }
+                int wrongs=0;
+                try { await DaylightChecks.World(dayGame,_session,(ok,what)=>{ GD.Print($"DAYLIGHT {(ok ? "ok  " : "FAIL")} {what}"); if(!ok) wrongs++; }); Leave(wrongs==0 ? 0 : 1); }
+                catch (Exception e) { GD.Print("DAYLIGHT failed "+e); Leave(1); }
+                return;
+            }
             if (feel == "graphics")
             {
                 CharacterSave.TestFolder ??= Path.Combine(Path.GetTempPath(), "camp-check-graphics", Guid.NewGuid().ToString("N"));
