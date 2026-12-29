@@ -1220,7 +1220,8 @@ internal static class OnlineChecks
             await Until(() => game.LeftOn(rich).Copper == 0, "word of it", 5);
             Check(!rich.Def.Provoked && rich.IsAlive, "and nobody has to fight for it");
         }
-        else Check(false, "somebody here can be robbed");
+        else Check(false, "somebody here can be robbed: " + string.Join(" | ", game.Content.Npcs.Where(n => n.Def.Kind != NpcKind.Mob && n.Def.FactionGroup != 0 && game.LeftOn(n).Copper > 0)
+            .Select(n => $"{n.Name}, level {n.Def.Level}, {game.LeftOn(n).Copper} copper, alive {n.IsAlive}, remote {n.IsRemote}, provoked {n.Def.Provoked}, {game.Factions.Regard(n.Def)}")));
         game.SkillLuck = Random.Shared;
 
         // A fight that the first player leaves to the second.
@@ -1842,6 +1843,8 @@ internal static class OnlineChecks
         friend.Shared += (kind, r) =>
         {
             if (kind == Msg.Vitals) for (int n = r.ReadUInt16(); n > 0; n--) vitals[r.ReadUInt16()] = CreatureVitals.Read(r);
+            // A creature that was at peace until the first blow comes whole, not only with its vitals.
+            if (kind == Msg.Creatures) { r.ReadBoolean(); for (int n = r.ReadUInt16(); n > 0; n--) { var s = CreatureState.Read(r); vitals[s.Number] = s.Vitals; } }
         };
         friend.PetsMoved += (_, _, all) => moves += all.Count;
         // Everything here happens on open, level ground next to a creature. Behind a wall or over a hole the player would fall.

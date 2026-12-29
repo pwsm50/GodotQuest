@@ -102,7 +102,7 @@ public sealed partial class CombatEngine
         if (!pet && (_player.HatePct != 0 || _spellHate < 1f)) Far?.Anger(mob, Minded(shown) - shown);
         Show(mob, kind, -shown, source);
         DamageDealt?.Invoke(mob, shown);
-        _world?.OtherHit?.Invoke(this, mob, shown, pet ? $"pet {source}" : source);
+        _world?.OtherHit?.Invoke(this, mob, shown, pet ? $"pet {source}".TrimEnd() : source);
     }
 
     /// <summary>Puts an effect on a creature, and on the server's as well when that owns it.</summary>
