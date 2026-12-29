@@ -359,7 +359,7 @@ public partial class SpellVendorUI : CanvasLayer
 
     /// <summary>An item with its price and a button for one, and for a stack when it has more than one. What it can do is in its description under the pointer.</summary>
     /// <param name="note">Something about this offer and not about the item, or empty.</param>
-    private Control BuildItemRow(ItemDef item, InventoryItem shown, int held, string note, int price, string verb, string? refusal, int stack, Action<int> trade)
+    private Control BuildItemRow(ItemDef item, InventoryItem shown, int held, string note, int price, string verb, string? refusal, int stack, Action<int> trade, Action<HBoxContainer>? extra = null, bool kept = false)
     {
         var row = new PanelContainer { MouseFilter = Control.MouseFilterEnum.Pass, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         row.AddThemeStyleboxOverride("panel", RowStyle());
@@ -374,7 +374,8 @@ public partial class SpellVendorUI : CanvasLayer
         icon.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
         new StackBadge(icon, IconSide).Count(held);
 
-        AddName(line, item.Name, refusal == null, note);
+        AddName(line, item.Name, refusal == null && !kept, note);
+        extra?.Invoke(line);
         AddPrice(line, price);
         var buttons = new HBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore, CustomMinimumSize = new Vector2(228, 0), SizeFlagsVertical = Control.SizeFlags.ShrinkCenter };
         buttons.AddThemeConstantOverride("separation", 8);
@@ -382,8 +383,8 @@ public partial class SpellVendorUI : CanvasLayer
         {
             Button buy = MakeButton(refusal ?? (count > 1 ? $"{verb} {count}" : verb), 15);
             buy.CustomMinimumSize = new Vector2(refusal == null ? 110 : 228, 38);
-            buy.Disabled = refusal != null;
-            if (refusal == null) buy.TooltipText = $"{verb} {count} for {FormatCoins((int)Math.Min(int.MaxValue, (long)price * count))}.";
+            buy.Disabled = refusal != null || kept;
+            if (!buy.Disabled) buy.TooltipText = $"{verb} {count} for {FormatCoins((int)Math.Min(int.MaxValue, (long)price * count))}.";
             buy.Pressed += () => trade(count);
             buttons.AddChild(buy);
         }

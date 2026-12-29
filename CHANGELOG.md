@@ -1,5 +1,9 @@
 # EverQuest changelog
 
+## Unreleased — Not for sale
+
+- Each item on a merchant's Sell tab has a "Not for sale" button. It keeps every item of that kind from all merchants and from auto-sell until it is clicked again. The character remembers it. See [merchants](docs/reference/merchants.md#prices).
+
 ## Unreleased — Terrorantula's cloud
 
 - Terrorantula swells with venom, and four seconds later a poison cloud bursts. Whoever is still within 25 m loses 45% of all health every six seconds until a poison cure ends it. Nothing but a stun in the first ten seconds breaks it off.

@@ -153,6 +153,27 @@ internal static class LootWindowChecks
         await Wait(.1);
         Check(price > 0 && game.Combat.CoinsCopper == purse + price && ledger.Piles().All(p => p.Id != Silk) && ledger.Rules[Silk] == LootRule.Sell, "auto-sell sells all that waits, at once");
         Check(ledger.Rules.Count == 1, "a double-click leaves the item that moved up alone");
+
+        // Marked as not for sale at a merchant.
+        purse = game.Combat.CoinsCopper;
+        ledger.Owner.SetNotForSale(Silk, true);
+        ledger.SetRule(Silk, LootRule.Manual);
+        var roll = ledger.Roll;
+        ledger.Roll = _ => new(0, [new() { Id = Silk, Count = 2 }]);
+        ledger.SetRule(Silk, LootRule.Sell);
+        ledger.Kill(game.Content.Npcs[0]);
+        ledger.Roll = roll;
+        window.RefreshList();
+        await Wait(.1);
+        Check(game.Combat.CoinsCopper == purse && ledger.Piles().Single(p => p.Id == Silk).Count == 2, "auto-sell leaves what is marked as not for sale");
+        ledger.SetRule(Silk, LootRule.Manual);
+        await Wait(.1);
+        Check(Action(Silk, LootRule.Sell).Disabled && !Action(Silk, LootRule.Loot).Disabled, "and cannot be chosen for it");
+        ledger.Owner.SetNotForSale(Silk, false);
+        await Wait(.1);
+        Check(!Action(Silk, LootRule.Sell).Disabled, "until the mark is gone");
+        ledger.SetRule(Silk, LootRule.Sell);
+        Check(game.Combat.CoinsCopper == purse + LootLedger.AutoPrice(silk, 2) && ledger.Piles().All(p => p.Id != Silk), "then it is sold");
         await Wait(.25);
         int chips = Have(Bone);
         Choose(Bone, LootRule.Destroy);
