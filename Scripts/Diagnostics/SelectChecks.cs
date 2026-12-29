@@ -318,6 +318,7 @@ internal static partial class SelectChecks
             await Until(() => app.SelectReady, "the first character");
             var clock = System.Diagnostics.Stopwatch.StartNew();
             double wait = double.TryParse(OS.GetEnvironment("CAMP_CHECK_SWITCH_AFTER"), System.Globalization.CultureInfo.InvariantCulture, out double after) ? after : 60;
+            _ = double.TryParse(OS.GetEnvironment("CAMP_CHECK_SWITCH_PACE"), System.Globalization.CultureInfo.InvariantCulture, out double pace);
             var frames = new List<double>();
             double last = 0, ready = 0;
             var paused = GC.GetTotalPauseDuration();
@@ -344,6 +345,8 @@ internal static partial class SelectChecks
                 foreach (var race in Enum.GetValues<RaceId>())
                 {
                     if (race == page.Draft.Race) continue;
+                    // Somebody who looks at each of them for a moment.
+                    if (pace > 0) await Wait(pace);
                     clock.Restart();
                     page.Pick(race);
                     await Until(() => app.SelectReady, $"{race}");
