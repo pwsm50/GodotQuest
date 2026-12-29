@@ -1119,7 +1119,7 @@ public sealed partial class CombatEngine
         if (by != null) AngerAtPet(mob, applied); else Anger(mob, applied);
         Show(mob, kind, -applied, source);
         DamageDealt?.Invoke(mob, applied);
-        _world?.OtherHit?.Invoke(this, mob, applied, by != null ? $"pet {source}" : source);
+        _world?.OtherHit?.Invoke(this, mob, applied, by != null ? $"pet {source}".TrimEnd() : source);
         if (mob.Hp > 0) { Rouse(mob, by?.Level ?? _player.Level, jolts); return; }
         if (_world != null) _world.FinishKill(mob, this);
         else HandleMobDeath(mob, source);
