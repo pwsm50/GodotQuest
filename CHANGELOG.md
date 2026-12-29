@@ -6,6 +6,11 @@
 - Creatures that a saved world left on a treetop go back to their own place when the zone loads.
 - Whoever belongs up high stays there, such as the people of Kelethin. See [treetops](docs/reference/zone-populations.md#treetops).
 
+## Unreleased — Dark treetops in giant forests
+
+- Toxxulia Forest, Kithicor, Feerrott, Greater and Lesser Faydark and Nektulos have thick, dark fog at the tops of their trees. The trunks fade into it, and the sky is gone. In Greater Faydark it begins above Kelethin.
+- Little sun comes through: a quarter of what it was. The days in Toxxulia and Feerrott are darker as a whole, too.
+
 ## Unreleased — The chat stays when you zone
 
 - All chat lines stay through every change of zone, also after a death and in private raids. So do the scroll position, a half-typed line and what you typed before. Only logging out or quitting empties the chat.
