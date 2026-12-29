@@ -1,5 +1,9 @@
 # EverQuest changelog
 
+## Unreleased — The fire giants' castle
+
+- King Tranix, Warlord Skarlon, Magi Rokyl and their 17 giants in Nagafen's Lair have a private copy of their own, for 12 players and with the usual lockout. A click on the castle's front gate asks for it.
+
 ## Unreleased — Raids of 24
 
 - A raid holds 24 players in four groups. It held 72 before.
