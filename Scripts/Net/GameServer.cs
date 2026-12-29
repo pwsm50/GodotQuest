@@ -104,7 +104,7 @@ internal sealed partial class GameServer : Node
         int port = _store.Settings.Port;
         // For tests: only this computer reaches the server, so Windows does not ask about its firewall.
         string reach = OS.GetEnvironment("CAMP_CHECK_LOCAL_SERVER") != "" ? "127.0.0.1" : "*";
-        var error = _host.CreateHostBound(reach, port, Math.Clamp(_store.Settings.MaxPlayers, 1, 64) + 8, Wire.Channels);
+        var error = _host.CreateHostBound(reach, port, Wire.MostConnections, Wire.Channels);
         if (error != Error.Ok) return $"UDP port {port} could not be opened ({error}). Is the server running already?";
         error = _host.DtlsServerSetup(TlsOptions.Server(key, certificate));
         if (error != Error.Ok) return $"Encryption could not be set up ({error}).";
@@ -251,7 +251,7 @@ internal sealed partial class GameServer : Node
                 if (r.ReadUInt32() != Wire.Magic) throw new InvalidDataException("It is not from this game.");
                 int protocol = r.ReadInt32();
                 guest.Greeted = true;
-                Send(guest, Msg.Welcome, w => { w.Write(Wire.Protocol); w.Write(_store.Settings.Name); w.Write(_certificate); w.Write(Playing); w.Write(_store.Settings.MaxPlayers); w.Write(_store.Settings.JoinPassword != ""); });
+                Send(guest, Msg.Welcome, w => { w.Write(Wire.Protocol); w.Write(_store.Settings.Name); w.Write(_certificate); w.Write(Playing); w.Write(_store.Settings.JoinPassword != ""); });
                 if (protocol != Wire.Protocol) CloseSoon(guest);
                 break;
             case Msg.Login: Login(guest, r.ReadShort(), r.ReadShort(100), r.ReadShort(), r.ReadBoolean()); break;
@@ -308,8 +308,8 @@ internal sealed partial class GameServer : Node
                 Send(guest, Msg.Who, w =>
                 {
                     var all = _guests.Values.Where(g => g.Playing).ToList();
-                    w.Write((byte)Math.Min(255, all.Count));
-                    foreach (var g in all.Take(255)) { g.Look!.Listed.Write(w); w.Write(g.Look.Hides ? "" : g.Zone); }
+                    w.Write((ushort)all.Count);
+                    foreach (var g in all) { g.Look!.Listed.Write(w); w.Write(g.Look.Hides ? "" : g.Zone); }
                 });
                 break;
             case >= Msg.Hit and <= Msg.TakeDropped or >= Msg.ShopOpen and <= Msg.ShopGive or Msg.PetGift or Msg.Push or Msg.Drag or Msg.Drain or Msg.Row or Msg.Egg or Msg.Proven or Msg.Repop:
@@ -361,7 +361,6 @@ internal sealed partial class GameServer : Node
                 ?? (_store.Find(name) != null ? "That account name is taken." : _newcomers.Admit(guest.Address, Now));
             if (problem != null) { Send(guest, Msg.Refused, w => w.Write(problem)); return; }
         }
-        else if (Playing >= _store.Settings.MaxPlayers) { Send(guest, Msg.Refused, w => w.Write("The server is full.")); return; }
         guest.Checking = true;
         var account = _store.Find(name);
         // Checking a password is slow on purpose, so other threads do it, a few at a time.
