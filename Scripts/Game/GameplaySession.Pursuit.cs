@@ -320,7 +320,7 @@ public partial class GameplaySession
     {
         float aggro = npc.Def.AggroRangeMeters > 0.1f ? npc.Def.AggroRangeMeters : 8f;
         if (mob.IsCharmed || mob.IsControlled || mob.IsLulled || mob.Aggroed && mob.Threat.ContainsKey(Combat) || Combat.GoesUnnoticedBy(mob)) return;
-        aggro *= Combat.NoticedFrom(npc.Def.IsUndead || npc.Def.IsRaidBoss);
+        aggro *= Combat.NoticedFrom(npc.Def.IsUndead || npc.Def.IsRaidBoss) * Combat.NoticeShare(mob);
         if (!Combat.PlayerSitting && npc.Def.LeavesAlone(Character.Level)) return;
         // On land a mob notices what is on its own level. In water it can look up and down as well.
         bool near = IsWet(at) && IsWet(player)
@@ -343,7 +343,7 @@ public partial class GameplaySession
         {
             if (!b.Up || mob.Aggroed && mob.Threat.ContainsKey(b.Engine) || b.Engine.IsFeigned || b.Engine.GoesUnnoticedBy(mob) || !b.Engine.PlayerSitting && npc.Def.LeavesAlone(b.State.Level)) continue;
             Vector3 there = At(b.Actor);
-            float aggro = usual * b.Engine.NoticedFrom(npc.Def.IsUndead || npc.Def.IsRaidBoss);
+            float aggro = usual * b.Engine.NoticedFrom(npc.Def.IsUndead || npc.Def.IsRaidBoss) * b.Engine.NoticeShare(mob);
             if (Planar(at, there) > aggro || MathF.Abs(at.Y - there.Y) > AggroVerticalMeters + Planar(at, there) * 0.4f || !HasLineOfSight(npc, there)) continue;
             if (mob.IsRemote) { AskForFight(mob, b.Engine); return; }
             b.Engine.Anger(mob);

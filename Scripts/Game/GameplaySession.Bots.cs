@@ -251,6 +251,7 @@ public partial class GameplaySession
         engine.WorldTouched+=touch=>TouchWorld(bot,touch);
         engine.RaidShout+=ShowRaidShout;
         engine.MobPushed+=PushBack;
+        WireBotGear(bot);
         engine.PlayerSummoned+=mob=>Place(actor,new Vector3(mob.X,mob.Y,mob.Z));
         engine.PlayerThrown+=(mob,outward,_)=>{
             var at=At(actor);

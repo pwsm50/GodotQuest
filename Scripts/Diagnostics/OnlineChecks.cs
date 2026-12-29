@@ -31,7 +31,7 @@ internal static class OnlineChecks
     {
         var folder = Directory.CreateTempSubdirectory("eq-online-");
         CharacterSave.TestFolder = Path.Combine(folder.FullName, "player");
-        if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") is "layout" or "snap") ScreenLayoutChecks.Prepare();
+        if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") is "layout" or "snap" or "options") ScreenLayoutChecks.Prepare();
         string files = Path.Combine(folder.FullName, "server");
         int failures = 0;
         bool pictures = OS.GetEnvironment("CAMP_CHECK_ONLINE_PICTURES") == "1";
@@ -67,7 +67,7 @@ internal static class OnlineChecks
             // The server must not start checks of its own.
             foreach (string name in start.Environment.Keys.Where(k => k.StartsWith("CAMP_CHECK_")).ToList()) start.Environment.Remove(name);
             start.Environment["CAMPCHECK_USER_FOLDER"] = Path.Combine(folder.FullName, "server-user");
-            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "copies") start.Environment["CAMPCHECK_COPY_SECONDS"] = "12";
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") is "copies" or "raids") start.Environment["CAMPCHECK_COPY_SECONDS"] = "12";
             server = Process.Start(start)!;
             void Hear(object _, DataReceivedEventArgs line)
             {
@@ -114,6 +114,12 @@ internal static class OnlineChecks
             // Somebody who already plays alone. Nothing of theirs may change.
             Make("Loner", "gfaydark").Write(CharacterSave.DirectoryPath);
             string alone = File.ReadAllText(Directory.GetFiles(CharacterSave.DirectoryPath).Single());
+            int seats = OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "raids" ? 40 : 12;
+            if (seats != 12)
+            {
+                Directory.CreateDirectory(files);
+                File.WriteAllText(Path.Combine(files, "server.json"), $"{{\"MaxPlayers\":{seats}}}");
+            }
             await StartServer();
             var form = new LoginForm("127.0.0.1", Port, "friend", Password, "", true);
             // Both players of this check share one computer. The one who cheats and is banned gets another.
@@ -175,7 +181,7 @@ internal static class OnlineChecks
             Check(true, "characters of single player are not offered on the server");
             await Picture("2-online", 1);
             app.OpenLogin();
-            await Until(() => app.LoginPage!.FindChildren("*", "Label", true, false).OfType<Label>().Any(l => l.Text.StartsWith("Paula") && l.Text.Contains(" of 12 playing")), "the count in the list of servers", 5);
+            await Until(() => app.LoginPage!.FindChildren("*", "Label", true, false).OfType<Label>().Any(l => l.Text.StartsWith("Paula") && l.Text.Contains($" of {seats} playing")), "the count in the list of servers", 5);
             Check(true, "the list of servers says how many are playing");
             await Picture("2b-servers", .5);
             app.LoginPage!.FindChildren("*", "Button", true, false).OfType<Button>().First(b => b.Text == "Back").EmitSignal(BaseButton.SignalName.Pressed);
@@ -497,6 +503,24 @@ internal static class OnlineChecks
                 await CopyChecks.Online(app, friend, guest.Id, look, moves, Tell, Said, Check, Until, Wait);
                 return failures == 0;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "raids")
+            {
+                async Task Restart()
+                {
+                    Tell("stop");
+                    await Until(() => server!.HasExited, "the server's end", 40);
+                    await Until(() => app.Online == null && app.SelectReady, "the way back to single player", 30);
+                    await StartServer();
+                    app.OpenLogin();
+                    await TryLogin("Paula", Password, "", false);
+                    await Until(() => app.SelectReady && app.Menu?.Select != null && app.Stage?.Draft?.Name == "Firsty", "the character");
+                    Press("EnterWorld");
+                    await Until(() => app.World?.Gameplay != null && !app.Entering, "the game after the restart");
+                }
+                Tell("serverpassword off");
+                await RaidGroupChecks.RunAsync(app, form, files, Restart, Tell, Said, Check, Until, Wait, Picture);
+                return failures == 0;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "fire")
             {
                 await OnlineFireChecks.Run(app, friend, guest.Id, look, Tell, moves, Check, Until, Wait);
@@ -610,6 +634,11 @@ internal static class OnlineChecks
                 await SnapChecks.Run(app.World!, Check, name => Picture(name, .4));
                 return failures == 0;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "options")
+            {
+                await OptionsSizeChecks.Run(app.World!, Check, name => Picture(name, .4));
+                return failures == 0;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "killing")
             {
                 await KillingChecks.Online(app, friend, look, () => OnlineClient.LogInAsync(app, new LoginForm("127.0.0.1", Port, "friend", Password, "", false)),
@@ -707,6 +736,11 @@ internal static class OnlineChecks
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "bosses")
             {
                 await OnlineBossChecks.Run(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until);
+                return failures == 0;
+            }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "raidgear")
+            {
+                await RaidGearChecks.Online(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until);
                 return failures == 0;
             }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "terrorantula")
@@ -1759,12 +1793,12 @@ internal static class OnlineChecks
         // Spells from the friend.
         var heal = AbilityDatabase.Get("cleric_minor_healing")!;
         game.Character.SetHp(5);
-        friend.Tell(Msg.Aid, w => { w.Write(me); w.Write((byte)AidKind.Heal); w.Write(heal.Id); w.Write(12); });
+        friend.Tell(Msg.Aid, w => { w.Write(me); w.Write((byte)AidKind.Heal); w.Write(heal.Id); w.Write(12); w.Write(false); });
         await Until(() => game.Character.Hp >= 17, "the heal", 5);
         Check(game.Chat.Texts.Any(t => t.Contains($"'s {heal.Name} - 12 healing to {game.Character.Name}")), "a friend's heal arrives and says from whom");
         var ward = AbilityDatabase.All.First(a => a.Spell is { IsBeneficial: true, Destination: null } s && a.TargetType == AbilityTarget.SingleAlly && s.Effects.Any(e => e.Kind == 1) && a.Level <= 20);
         int armor = game.Character.ActiveEffects.Count;
-        friend.Tell(Msg.Aid, w => { w.Write(me); w.Write((byte)AidKind.Spell); w.Write(ward.Id); w.Write(1f); w.Write(false); w.Write(0); w.Write(0); w.Write(0); });
+        friend.Tell(Msg.Aid, w => { w.Write(me); w.Write((byte)AidKind.Spell); w.Write(ward.Id); w.Write(1f); w.Write(false); w.Write(0); w.Write(0); w.Write(0); w.Write(false); });
         await Until(() => game.Character.ActiveEffects.Any(e => e.Id == ward.Id), "the ward", 5);
         Check(game.Character.ActiveEffects.Count == armor + 1, $"so does a buff: {ward.Name}");
         game.Character.RemoveEffect(ward.Id);
@@ -1982,7 +2016,7 @@ internal static class OnlineChecks
 
         // And the friend's arrive that way.
         float usual = blessing.Spell!.Duration(50);
-        void Aid(AidKind kind, AbilityDef spell, int healing, int more) => friend.Tell(Msg.Aid, w => { w.Write(app.Online!.Id); w.Write((byte)kind); w.Write(spell.Id); w.Write(1f); w.Write(false); w.Write(healing); w.Write(more); w.Write(0); });
+        void Aid(AidKind kind, AbilityDef spell, int healing, int more) => friend.Tell(Msg.Aid, w => { w.Write(app.Online!.Id); w.Write((byte)kind); w.Write(spell.Id); w.Write(1f); w.Write(false); w.Write(healing); w.Write(more); w.Write(0); w.Write(false); });
         me.ClearEffects();
         var pet = game.Combat.Pet!;
         Aid(AidKind.PetSpell, blessing, 0, 50);
@@ -2307,7 +2341,7 @@ internal static class OnlineChecks
         // A single word about a place can get lost.
         for (int i = 0; i < 5; i++) { walk(app.World.Player.GlobalPosition + new Vector3(3, 0, 0)); await Wait(.1); }
         tank.RemoveEffect(ward.Id);
-        friend.Tell(Msg.Aid, w => { w.Write(tankId); w.Write((byte)AidKind.Spell); w.Write(ward.Id); w.Write(1f); w.Write(false); w.Write(0); w.Write(0); w.Write(0); });
+        friend.Tell(Msg.Aid, w => { w.Write(tankId); w.Write((byte)AidKind.Spell); w.Write(ward.Id); w.Write(1f); w.Write(false); w.Write(0); w.Write(0); w.Write(0); w.Write(false); });
         await Until(() => tank.ActiveEffects.Any(e => e.Id == ward.Id) || Shown("did not take hold"), $"the friend's ward on {tank.Name}, {tank.Hp} of {tank.MaxHp} health", 5);
         Check(tank.ActiveEffects.Any(e => e.Id == ward.Id) && game.Character.ActiveEffects.All(e => e.Id != ward.Id), $"a friend's {ward.Name} lands on a test player and on nobody else");
         // Nobody can speak for the test players of others.

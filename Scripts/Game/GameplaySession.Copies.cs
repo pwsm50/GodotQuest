@@ -21,8 +21,11 @@ public partial class GameplaySession
     internal GatePrompt Gate { get; } = new();
     /// <summary>Until when the character waits before fighting a boss in a copy again, by creature type, in milliseconds since 1970.</summary>
     internal Dictionary<int, long> RaidWaits { get; private set; } = new();
-    internal void RestoreWaits(Dictionary<int, long>? saved)
+    /// <summary>In a private world: the last private copy of each raid, by the key of its entrance.</summary>
+    internal Dictionary<string, string> RaidPlaces { get; private set; } = new();
+    internal void RestoreWaits(Dictionary<int, long>? saved, Dictionary<string, string>? places)
     {
+        RaidPlaces = places != null ? new(places) : new();
         long now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
         RaidWaits = saved?.Where(w => w.Value > now).ToDictionary(w => w.Key, w => w.Value) ?? new();
     }
@@ -54,16 +57,16 @@ public partial class GameplaySession
     private const int ReadyPoint = 90000;
 
     /// <summary>
-    /// The scripts of a copy in a private world start anew when the player comes back into it. The next boss of a fight whose first ones are
+    /// The scripts of a copy start anew when the zone is loaded again. The next boss of a fight whose first ones are
     /// already dead would never come then, so it is there at once.
     /// </summary>
     private void ResumeFight()
     {
-        if (_world.Gate is not { Later.Length: > 0 } gate || Online != null || IsServer) return;
-        bool Fell(int type) => Content.Npcs.Where(n => n.Def.NpcTypeId == type).ToList() is { Count: > 0 } all ? all.All(n => !n.IsAlive) : RaidWaits.ContainsKey(type);
+        if (_world.Gate is not { Later.Length: > 0 } gate || Online != null) return;
+        bool Fell(int type) => Content.Npcs.Where(n => n.Def.NpcTypeId == type).ToList() is { Count: > 0 } all && all.All(n => !n.IsAlive) || Fallen.Contains(type);
         foreach (var stage in gate.Later)
         {
-            if (stage.After == 0 || IsAliveHere(stage.Boss) || RaidWaits.ContainsKey(stage.Boss) || !Fell(stage.After)) continue;
+            if (stage.After == 0 || IsAliveHere(stage.Boss) || Fallen.Contains(stage.Boss) || !Fell(stage.After)) continue;
             BringStage(stage);
             return;
         }
@@ -72,10 +75,42 @@ public partial class GameplaySession
     internal bool CarriesForTest(int item) => _questWorld.Has(item);
     internal void BringStage(RaidStage stage) => _questWorld.Spawn(stage.Boss, 0, new(stage.X, stage.Y, stage.Z, stage.Heading));
 
-    /// <summary>A private copy has just been made. Bosses that the character has to wait for are not in it.</summary>
-    private void BeginCopy()
+    /// <summary>In a private copy: the bosses that have been beaten there.</summary>
+    internal HashSet<int> Fallen { get; } = [];
+    private long _keptUntil;
+
+    /// <summary>A private copy is there as it was left. Whoever has fallen in it stays dead, also when the last save is older than that.</summary>
+    private void SettleCopy(WorldSave? save)
     {
-        if (!IsServer && _world.Copy != null && Online == null && !Escape.DebugEnabled) RemoveBosses(RaidCopies.Waits(_world.Gate!, RaidWaits).Select(w => w.Boss));
+        if (_world.Copy is not { } place || _world.Gate is not { } gate || Online != null) return;
+        Fallen.UnionWith(save?.Fallen ?? []);
+        _keptUntil = save?.KeptUntilMs ?? 0;
+        if (!IsServer && !Escape.DebugEnabled && RaidPlaces.GetValueOrDefault(gate.Key) == place) Fallen.UnionWith(gate.Bosses.Where(RaidWaits.ContainsKey));
+        RemoveBosses(Fallen);
+    }
+
+    /// <summary>On a server: what it has noted about this copy itself.</summary>
+    internal void KnowFallen(IEnumerable<int> bosses)
+    {
+        Fallen.UnionWith(bosses);
+        RemoveBosses(Fallen);
+        ResumeFight();
+    }
+
+    /// <summary>The dead of this copy come back, its bosses too. Lockouts stay.</summary>
+    internal event Action? FallenForgotten;
+    internal void ForgetFallen()
+    {
+        if (_world.Copy == null) return;
+        Content.Barred.ExceptWith(Fallen);
+        if (_fight is { Phase: ArenaPhase.Quiet } && Fallen.Contains(RaidGates.BothDragons))
+        {
+            _fight.ReadyMs = 0;
+            TurnFight(ArenaPhase.Quiet);
+        }
+        Fallen.Clear();
+        FallenForgotten?.Invoke();
+        Changed = true;
     }
 
     internal void RemoveBosses(IEnumerable<int> types)
@@ -236,38 +271,58 @@ public partial class GameplaySession
         return true;
     }
 
+    /// <summary>Where the window at the entrance leads, and what is carried for it.</summary>
+    private (RaidGate Gate, bool Able)? _askedGate;
+
     private void AskWhere(RaidGate gate, SpellDestination? spot, Action? open)
     {
         Vector3 at = _world.Player!.GlobalPosition;
-        string who = Parties.InRaid(Character) ? "for your raid" : Parties.Own is { Members.Count: > 1 } ? "for your group" : "for you alone";
-        var waits = Escape.DebugEnabled ? [] : RaidCopies.Waits(gate, RaidWaits);
-        string detail = $"Private is a copy {who}.";
-        if (waits.Count > 0 && (waits.Count == gate.Bosses.Length || gate.Later.Length > 0)) detail += $" Your wait there ends in {Game.Social.Persona.Span(RaidCopies.Left(gate, waits))}.";
-        else if (waits.Count > 0) detail += $" {waits.Count} of its {gate.Bosses.Length} bosses would be missing, because you have beaten {(waits.Count == 1 ? "it" : "them")}.";
-        Gate.Ask(gate.Name, detail, open != null ? "Open World" : "Stay", () => AskForCopy(gate, spot), () => open?.Invoke(),
-            () => Character.IsAlive && _world.Player is { } p && p.GlobalPosition.DistanceTo(at) < 12f);
+        _askedGate = (gate, IsAbleToOpen(gate));
+        Gate.Ask(gate.Name, open != null ? "Open World" : "Stay", pick => AskForCopy(gate, spot, pick), () => open?.Invoke(),
+            () => Character.IsAlive && _world.Player is { } p && p.GlobalPosition.DistanceTo(at) < 12f, LookForCopies);
+        LookForCopies();
     }
 
-    /// <summary>Wants to go into a private copy, a new one or the one of their friends.</summary>
+    private bool IsAbleToOpen(RaidGate gate) => gate.Item == 0 || Escape.DebugEnabled || _questWorld.Has(gate.Item);
+
+    /// <summary>Fills the window at the entrance. On a server it asks again while the window is open, because others come and go.</summary>
+    private void LookForCopies()
+    {
+        if (_askedGate is not var (gate, able)) return;
+        if (Online != null) { Online.Tell(Msg.CopyAsk, w => { w.Write(gate.Key); w.Write(able); w.Write((byte)CopyPick.Look); }); return; }
+        bool kept = KeptCopy(gate) != null;
+        long until = LockedUntil(gate);
+        OfferCopies(gate, until > 0 && !kept ? RaidCopies.Wait(gate, until) : "", until > 0 && !kept ? [] : [new(kept ? CopyPick.Own : CopyPick.Party, CopyKind.Alone, kept, 0)]);
+    }
+
+    private long LockedUntil(RaidGate gate) => Escape.DebugEnabled ? 0 : RaidCopies.LockedUntil(gate, RaidWaits);
+
+    private void OfferCopies(RaidGate gate, string why, IReadOnlyList<CopyChoice> choices)
+    {
+        long until = LockedUntil(gate);
+        Gate.Offer(why != "" ? why : until > 0 ? $"You are locked to this copy until {RaidCopies.When(until)}." : "", choices);
+    }
+
+    /// <summary>Wants to go into a private copy, a new one or one that is there already.</summary>
     /// <param name="spot">Where they want to arrive, or null for the usual place.</param>
-    internal void AskForCopy(RaidGate gate, SpellDestination? spot = null)
+    internal void AskForCopy(RaidGate gate, SpellDestination? spot = null, CopyPick pick = CopyPick.Any)
     {
         if (!Character.IsAlive || _asksCopy) return;
         _copySpot = spot;
         if ((WhyNotGo(gate.Zone) ?? TooLowFor(gate.Zone, Character.Level)) is { } closed) { ShowMessage(closed, 4.0); return; }
-        bool able = gate.Item == 0 || Escape.DebugEnabled || _questWorld.Has(gate.Item);
+        bool able = IsAbleToOpen(gate);
         if (Online != null)
         {
             _asksCopy = true;
-            Online.Tell(Msg.CopyAsk, w => { w.Write(gate.Key); w.Write(able); });
+            Online.Tell(Msg.CopyAsk, w => { w.Write(gate.Key); w.Write(able); w.Write((byte)pick); });
             return;
         }
         string? place = KeptCopy(gate);
         if (place == null)
         {
-            if (!able) { ShowMessage(RaidCopies.Lacks(gate), 6.0); Say(ChatKind.System, RaidCopies.Lacks(gate)); return; }
-            if (!Escape.DebugEnabled && RaidCopies.WhyNotOpen(gate, RaidWaits) is { } no) { ShowMessage(no, 6.0); Say(ChatKind.System, no); return; }
-            place = ZoneCopy.Make(gate);
+            string? no = LockedUntil(gate) is > 0 and var until ? RaidCopies.Wait(gate, until) : able ? null : RaidCopies.Lacks(gate);
+            if (no != null) { ShowMessage(no, 6.0); Say(ChatKind.System, no); return; }
+            RaidPlaces[gate.Key] = place = ZoneCopy.Make(gate);
         }
         GoTo(place, spot ?? gate.In);
     }
@@ -300,7 +355,12 @@ public partial class GameplaySession
                 if (why != "") { ShowMessage(why, 6.0); Say(ChatKind.System, why); }
                 else if (ZoneCopy.GateOf(place) is { } gate && Character.IsAlive) GoTo(place, _copySpot ?? gate.In);
                 break;
-            case Msg.CopyGone: EndCopy(r.ReadString()); break;
+            case Msg.CopyList:
+                string key = r.ReadString(), reason = r.ReadString();
+                var choices = Enumerable.Range(0, r.ReadByte()).Select(_ => new CopyChoice((CopyPick)r.ReadByte(), (CopyKind)r.ReadByte(), r.ReadBoolean(), r.ReadUInt16())).ToList();
+                if (Gate.Visible && _askedGate is var (asked, _) && asked.Key == key) OfferCopies(asked, reason, choices);
+                break;
+            case Msg.CopyGone: EndCopy(r.ReadString(), r.ReadString()); break;
             case Msg.RaidWaits:
                 // The two clocks may differ. What counts is how long it still takes.
                 long ahead = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() - r.ReadInt64();
@@ -315,10 +375,11 @@ public partial class GameplaySession
     }
 
     /// <summary>A copy has closed. Corpses that lay in it lie in front of the entrance now.</summary>
-    private void EndCopy(string place)
+    /// <param name="why">Shown to somebody who is still in there.</param>
+    private void EndCopy(string place, string why = RaidCopies.Gone)
     {
         if (!ZoneCopy.Is(place)) return;
-        if (place == _world.Copy) { ShowMessage(RaidCopies.Gone, 5.0); LeaveCopy(); return; }
+        if (place == _world.Copy) { ShowMessage(why, 5.0); Say(ChatKind.System, why); LeaveCopy(); return; }
         if (ZoneCopy.GateOf(place) is { } left)
         {
             // A zone that this computer has not prepared gives no place to put them. Then they lie where they fell, in the open world.
@@ -333,7 +394,7 @@ public partial class GameplaySession
                 var step = new Vector3(MathF.Cos(yaw), 0f, -MathF.Sin(yaw)) * (n / 2 * (n % 2 == 0 ? -1f : 1f));
                 Graves.Move(corpse, front.X + step.X, front.Y, front.Z + step.Z);
             }
-            if (n > 0) Say(ChatKind.System, $"{left.Name} has closed. {(n == 1 ? "Your corpse lies" : "Your corpses lie")} in {ZoneNames.Of(outside?.Zone ?? left.Zone)}.");
+            if (n > 0) Say(ChatKind.System, $"{(why == "" ? "" : left.Name + " has closed. ")}{(n == 1 ? "Your corpse lies" : "Your corpses lie")} in {ZoneNames.Of(outside?.Zone ?? left.Zone)}.");
             _gravesChanged |= n > 0;
         }
         CopyClosed?.Invoke(place);
@@ -342,7 +403,7 @@ public partial class GameplaySession
 
     private void SayLockout(int boss, long until)
     {
-        if (RaidGates.With(boss) is { } gate) Say(ChatKind.System, $"You are locked out of private fights against {RaidCopies.NameOf(gate, boss)} until {RaidCopies.When(until)}.");
+        if (RaidGates.With(boss) is { } gate) Say(ChatKind.System, $"{RaidCopies.NameOf(gate, boss)} {(boss == RaidGates.BothDragons ? "have" : "has")} fallen. You are locked to that private copy until {RaidCopies.When(until)}.");
     }
 
     private void AddLockouts()
@@ -354,15 +415,23 @@ public partial class GameplaySession
     // ------------------------------------------------------------------------------------------------ in a private world
 
     /// <summary>The player's own copy that can still be entered, or null.</summary>
-    private string? KeptCopy(RaidGate gate)
-        => KeptCopies().Where(c => ZoneCopy.GateOf(c) == gate && ZoneCopy.MadeAt(c) > DateTimeOffset.UnixEpoch).MaxBy(ZoneCopy.MadeAt);
+    private string? KeptCopy(RaidGate gate) => RaidPlaces.GetValueOrDefault(gate.Key) is { } place && ZoneCopy.GateOf(place) == gate && IsKept(Path.Combine(WorldSave.DirectoryPath, place + ".json"), LockedUntil(gate) > 0) ? place : null;
 
-    /// <summary>A copy is a saved zone. Its file is written for as long as somebody is in it.</summary>
+    /// <summary>A copy is a saved zone. Its file is written for as long as somebody is in it, and says how long somebody is locked to it.</summary>
     private static List<string> KeptCopies()
+        => !Directory.Exists(WorldSave.DirectoryPath) ? [] : Directory.GetFiles(WorldSave.DirectoryPath, "*~*.json").Where(f => IsKept(f, true)).Select(f => Path.GetFileNameWithoutExtension(f)!).ToList();
+
+    private static bool IsKept(string file, bool locked)
     {
-        if (!Directory.Exists(WorldSave.DirectoryPath)) return [];
-        return Directory.GetFiles(WorldSave.DirectoryPath, "*~*.json").Where(f => (DateTime.UtcNow - File.GetLastWriteTimeUtc(f)).TotalSeconds < RaidCopies.KeptSeconds)
-            .Select(f => Path.GetFileNameWithoutExtension(f)!).ToList();
+        if (!File.Exists(file)) return false;
+        if ((DateTime.UtcNow - File.GetLastWriteTimeUtc(file)).TotalSeconds < RaidCopies.KeptSeconds) return true;
+        if (!locked) return false;
+        try
+        {
+            using var save = System.Text.Json.JsonDocument.Parse(File.ReadAllBytes(file));
+            return save.RootElement.TryGetProperty(nameof(WorldSave.KeptUntilMs), out var until) && until.GetInt64() > DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+        }
+        catch (Exception ex) when (ex is System.Text.Json.JsonException or IOException or UnauthorizedAccessException) { return false; }
     }
 
     private bool _levelSeen;
@@ -410,8 +479,12 @@ public partial class GameplaySession
     /// <summary>A boss has fallen in a private copy.</summary>
     private void NoteWait(int boss)
     {
-        if (IsServer || Online != null || _world.Gate is not { } gate || !gate.Bosses.Contains(boss)) return;
-        SayLockout(boss, RaidWaits[boss] = RaidCopies.Until(RaidCopies.WaitHours));
+        if (Online != null || _world.Gate is not { } gate || !gate.Bosses.Contains(boss)) return;
+        Fallen.Add(boss);
+        // The server keeps the lockouts itself.
+        if (IsServer) return;
+        SayLockout(boss, _keptUntil = RaidWaits[boss] = RaidCopies.Until(RaidCopies.WaitHours));
+        RaidPlaces[gate.Key] = _world.Copy!;
         Lockouts.Know(RaidWaits);
         WorldChanged?.Invoke();
     }

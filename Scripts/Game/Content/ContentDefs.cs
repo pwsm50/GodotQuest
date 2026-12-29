@@ -315,6 +315,8 @@ public sealed class NpcDef
     private bool Named(params string[] words) => HasWord(Name, words);
     internal static bool HasWord(string name, params string[] words) => words.Any(w => System.Text.RegularExpressions.Regex.IsMatch(name, @"\b" + w, System.Text.RegularExpressions.RegexOptions.IgnoreCase));
 
+    /// <summary>One of the spiders, big and small.</summary>
+    internal bool IsSpider => ModelCode.StartsWith("spi", StringComparison.OrdinalIgnoreCase) || HasWord(Name, "spider", "tarantula", "arachn", "widow\\b");
     public bool IsUndead => SoundsUndead(Name);
     internal static bool SoundsUndead(string name) => HasWord(name, "skeleton", "zombie", "ghoul", "ghost", "spectre", "spectral", "wraith", "mummy", "undead", "lich", "revenant");
 

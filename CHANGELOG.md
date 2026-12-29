@@ -1,5 +1,28 @@
 # EverQuest changelog
 
+## Unreleased — Private raids belong to a raid or guild
+
+- The window at a raid's entrance shows which private copy you can join and how many are inside, such as "Join your raid (14 inside)".
+- Each copy belongs to one raid, group or guild. A guest who was with another raid no longer leads everyone into that raid's copy. Whoever is removed is sent out, and whoever leaves has a minute to come back.
+- Beating a boss locks you to that copy for 3 days. You can return to it until then, and to no other copy of the same raid. It keeps its dead and its corpses while it is empty and when the server is started again. No copy lacks bosses any more because of who clicked first.
+- Guilds have private raids of their own. A new permission in the guild's ranks decides who may open one. Every member who comes to the entrance is then led there, also alone. In guilds that exist already, every rank that may remove members has it.
+- The lockout window has one line for each raid.
+- Game and server have to be updated together. Rules: [Private copies of raids](docs/reference/raid-copies.md).
+
+## Unreleased — Test players stay down until the fight is over
+
+- Test players who fell could stand up with full health in the middle of a fight, when their enemy was out of their reach for a moment. The ten seconds now begin when the fight is over.
+
+## Unreleased — Terrorantula's loot
+
+- Terrorantula drops 1 to 3 of twelve new items, two new consumables, 20 Terrorantula Silk, and his tarantula leg or heart. Among them: a dagger that lays eggs in wounds, a shield whose hairs blind enemies, a tunic that is left behind instead of its wearer, and a bag that stays with the dead.
+- Their looks: five new low-poly models, and tinted EverQuest armor. See [the list](docs/reference/raid-gear.md).
+
+## Unreleased — A settings window of any size
+
+- Pull a side or a corner of the settings window to make it wider or higher. The text keeps its size, long pages show more lines and the themes lie more to a row. The size is remembered with the other windows of the character, for each shape of screen.
+- The Controls page no longer makes the window wider than the other pages do.
+
 ## Unreleased — Themes can be clicked
 
 - A click on a theme in the settings chooses it. Until now the settings window took the click as the start of a drag.

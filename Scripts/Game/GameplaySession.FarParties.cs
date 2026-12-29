@@ -207,18 +207,21 @@ public partial class GameplaySession
             if (game.MayHelp(to)) game.TellFor(game.BotIdOf(by), Msg.Aid, w => { w.Write(to); w.Write((byte)kind); w.Write(ability.Id); body(w); });
         }
 
-        void IFarAid.Heal(CombatEngine by, AbilityDef ability, int amount) => Send(by, AidKind.Heal, ability, w => w.Write(amount));
+        void IFarAid.Heal(CombatEngine by, AbilityDef ability, int amount) => Send(by, AidKind.Heal, ability, w => { w.Write(amount); w.Write(by.HasDistaff); });
         void IFarAid.Strengthen(CombatEngine by, AbilityDef ability, ActiveEffect effect) => Send(by, AidKind.Effect, ability, w => SharedZone.WriteEffect(w, effect));
         void IFarAid.Land(CombatEngine by, AbilityDef ability, float power, bool pulse, int healing, int longer, bool pet, int again)
-            => Send(by, pet ? AidKind.PetSpell : AidKind.Spell, ability, w => { w.Write(power); w.Write(pulse); w.Write(healing); w.Write(longer); w.Write(again); });
+            => Send(by, pet ? AidKind.PetSpell : AidKind.Spell, ability, w => { w.Write(power); w.Write(pulse); w.Write(healing); w.Write(longer); w.Write(again); w.Write(by.HasDistaff); });
 
         void IFarAid.Shield(CombatEngine by, bool begins) => Cover(by, begins ? AidKind.Shield : AidKind.Unshield);
         void IFarAid.ShieldBlow(CombatEngine from, CombatMob mob, int share)
             => Cover(from, AidKind.ShieldBlow, w => { w.Write((ushort)(game.Content.FindNpc(mob.DefId)?.Number ?? 0)); w.Write(mob.Name); w.Write(mob.Level); w.Write(share); });
 
+        void IFarAid.Silk(CombatEngine by, SilkHelp what, int amount)
+            => Cover(by, what switch { SilkHelp.Cocoon => AidKind.Cocoon, SilkHelp.Tie => AidKind.Tie, SilkHelp.Untie => AidKind.Untie, _ => AidKind.SilkShare }, w => w.Write(amount));
+
         internal void Cover(CombatEngine by, AidKind kind, Action<BinaryWriter>? body = null)
         {
-            if (kind != AidKind.Shield || game.MayHelp(to)) game.TellFor(game.BotIdOf(by), Msg.Aid, w => { w.Write(to); w.Write((byte)kind); body?.Invoke(w); });
+            if (kind is not (AidKind.Shield or AidKind.Cocoon or AidKind.Tie) || game.MayHelp(to)) game.TellFor(game.BotIdOf(by), Msg.Aid, w => { w.Write(to); w.Write((byte)kind); body?.Invoke(w); });
         }
 
         internal bool IsPerson => game._peers.TryGetValue(to, out var peer) && peer.Look.Keeper == "";
@@ -237,6 +240,10 @@ public partial class GameplaySession
                 (other.Aid as FarAid)?.Cover(own, AidKind.ShieldRefused);
                 break;
             case AidKind.Unshield: own.LoseCover(other); break;
+            case AidKind.Cocoon: if (own != Combat || _reviveTimer <= 0f) own.WrapIn(other); break;
+            case AidKind.Tie: own.TieTo(other); break;
+            case AidKind.Untie: own.Untie(other, false); break;
+            case AidKind.SilkShare: own.TakeShare(other, Math.Clamp(r.ReadInt32(), 0, 100_000)); break;
             case AidKind.ShieldRefused: own.ShieldRefused(other); break;
             case AidKind.ShieldBlow:
                 var (number, name, level, share) = (r.ReadUInt16(), r.ReadShort(100), Math.Clamp(r.ReadInt32(), 1, 255), Math.Clamp(r.ReadInt32(), 0, 100_000));
@@ -254,7 +261,7 @@ public partial class GameplaySession
         var bot = BotOf(r.ReadUInt16());
         var helped = bot?.Engine ?? Combat;
         var kind = (AidKind)r.ReadByte();
-        if (kind is >= AidKind.Shield and <= AidKind.ShieldBlow)
+        if (kind is >= AidKind.Shield and <= AidKind.SilkShare)
         {
             if (_peers.TryGetValue(from, out var other)) ReceiveCover(FriendOf(from, other), helped, kind, r);
             return;
@@ -275,7 +282,11 @@ public partial class GameplaySession
         bool pulse = false;
         switch (kind)
         {
-            case AidKind.Heal: helped.HealedBy(friend, ability, Math.Clamp(r.ReadInt32(), -100_000, 100_000)); break;
+            case AidKind.Heal:
+                int healed = Math.Clamp(r.ReadInt32(), -100_000, 100_000);
+                friend.SpinsFrom(r.ReadBoolean());
+                helped.HealedBy(friend, ability, healed);
+                break;
             case AidKind.Effect: friend.StrengthenFriend(helped, ability, SharedZone.ReadEffect(r)); break;
             case AidKind.PetSpell:
             case AidKind.Spell:
@@ -287,7 +298,9 @@ public partial class GameplaySession
                     helped.LandOnPetFrom(friend, ability, power, healing, longer);
                     return;
                 }
-                helped.LandFrom(friend, ability, power, pulse, healing, longer, Math.Clamp(r.ReadInt32(), 0, 100));
+                int again = Math.Clamp(r.ReadInt32(), 0, 100);
+                friend.SpinsFrom(r.ReadBoolean());
+                helped.LandFrom(friend, ability, power, pulse, healing, longer, again);
                 break;
         }
         if (!pulse) ShowAlly(ability, helped);

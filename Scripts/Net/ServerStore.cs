@@ -42,7 +42,7 @@ internal sealed class ServerSettings
     /// <summary>What a new player has to know to make an account. Empty, as it is unless the host sets one: anybody can.</summary>
     public string JoinPassword { get; set; } = "";
     /// <summary>Hours until somebody who has beaten a raid boss may fight it in a private copy again.</summary>
-    public int RaidWaitHours { get; set; } = RaidCopies.WaitHours;
+    public int RaidWaitHours { get; set; } = Game.Content.RaidCopies.WaitHours;
     /// <summary>How many private copies there may be at once, or 0 for as many as players open.</summary>
     public int MostCopies { get; set; }
 }
@@ -57,6 +57,22 @@ internal sealed class Feuds
     public Dictionary<string, End> Slain { get; set; } = new();
     /// <summary>Copper that a victim has given up while its winner was away.</summary>
     public Dictionary<string, int> Owed { get; set; } = new();
+}
+
+/// <summary>A private copy of a raid, and whose it is. docs/reference/raid-copies.md.</summary>
+internal sealed class SavedCopy
+{
+    /// <summary>Its name, such as soldungb~nagafen~6b3337600007.</summary>
+    public string Place { get; set; } = "";
+    /// <summary>The guild that it belongs to. Empty for one of a raid, a group or a single player.</summary>
+    public string Guild { get; set; } = "";
+    /// <summary>The characters who have been let in and still belong to it.</summary>
+    public HashSet<string> Members { get; set; } = [];
+    /// <summary>Removed from its raid, group or guild. They stay outside, even if they are locked to it, until they belong to it again.</summary>
+    public HashSet<string> Out { get; set; } = [];
+    /// <summary>Until when each character may fight this raid nowhere else, in milliseconds since 1970.</summary>
+    public Dictionary<string, long> Locked { get; set; } = [];
+    public HashSet<int> Fallen { get; set; } = [];
 }
 
 internal sealed class Account
@@ -104,6 +120,7 @@ internal sealed partial class ServerStore
         foreach (var guild in _guilds) guild.Complete();
         Feuds = Load<Feuds>("feuds") ?? new();
         RaidWaits = Load<Dictionary<string, Dictionary<int, long>>>("raidwaits") ?? [];
+        RaidCopies = Load<List<SavedCopy>>("raidcopies") ?? [];
         _traces = Load<Dictionary<string, Trace>>("traces") ?? [];
         ForgetTraces();
         foreach (var save in CharacterSave.Read(CharacterFolder).Where(s => s.World == Settings.World)) _characters[save.Id] = save;
@@ -115,6 +132,11 @@ internal sealed partial class ServerStore
     /// <summary>By character and creature type: until when somebody waits before fighting a boss in a private copy again.</summary>
     internal Dictionary<string, Dictionary<int, long>> RaidWaits { get; }
     internal void SaveRaidWaits() => Put("raidwaits", RaidWaits);
+    /// <summary>Private copies that somebody is locked to. They are kept while nobody is there, and when the server stops.</summary>
+    internal List<SavedCopy> RaidCopies { get; }
+    internal void SaveRaidCopies() => Put("raidcopies", RaidCopies);
+    /// <summary>The id of a character, whether they are online or not.</summary>
+    internal string? CharacterNamed(string name) => _characters.Values.FirstOrDefault(c => c.Draft.Name.Equals(name, StringComparison.OrdinalIgnoreCase))?.Id;
 
     // ------------------------------------------------------------------------------------------------ whom a computer reminds of
 

@@ -90,6 +90,7 @@ internal sealed partial class GameServer : Node
         _opts = opts;
         (_cache, _assets) = ZoneFolders(store.Folder, opts);
         OpenParties();
+        LoadCopies();
     }
 
     private static void Log(string text) => GD.Print($"{DateTime.Now:HH:mm:ss}  {text}");
@@ -287,6 +288,7 @@ internal sealed partial class GameServer : Node
                 if (guest.Look != null) ShowGesture(guest, gesture);
                 break;
             case Msg.Reach: ShowReach(guest, r); break;
+            case Msg.Gear: ShowGear(guest, r); break;
             case Msg.Landed: ShowLanding(guest, r); break;
             case Msg.Appeared:
                 var look = PlayerLook.Read(r);
@@ -310,7 +312,7 @@ internal sealed partial class GameServer : Node
                     foreach (var g in all.Take(255)) { g.Look!.Listed.Write(w); w.Write(g.Look.Hides ? "" : g.Zone); }
                 });
                 break;
-            case >= Msg.Hit and <= Msg.TakeDropped or >= Msg.ShopOpen and <= Msg.ShopGive or Msg.PetGift or Msg.Push or Msg.Drain or Msg.Row or Msg.Egg or Msg.Proven or Msg.Repop:
+            case >= Msg.Hit and <= Msg.TakeDropped or >= Msg.ShopOpen and <= Msg.ShopGive or Msg.PetGift or Msg.Push or Msg.Drag or Msg.Drain or Msg.Row or Msg.Egg or Msg.Proven or Msg.Repop:
                 if (guest.Look != null && _zones.TryGetValue(guest.Zone, out var zone)) zone.Handle(guest.Id, kind, r);
                 break;
             case Msg.RainEnds:
@@ -319,7 +321,7 @@ internal sealed partial class GameServer : Node
                 foreach (var near in _guests.Values.Where(g => g.Playing && ZoneCopy.CodeOf(g.Zone) == ZoneCopy.CodeOf(guest.Zone))) TellRain(near);
                 break;
             case >= Msg.Party and <= Msg.Aid: HandleParty(guest, kind, r); break;
-            case Msg.CopyAsk: AskForCopy(guest, r.ReadShort(), r.ReadBoolean()); break;
+            case Msg.CopyAsk: AskForCopy(guest, r.ReadShort(), r.ReadBoolean(), (CopyPick)r.ReadByte()); break;
             case >= Msg.Graves and <= Msg.Consent: HandleGrave(guest, kind, r); break;
             case >= Msg.TradeAsk and <= Msg.TradeEnd: HandleTrade(guest, kind, r); break;
             case >= Msg.StallOpen and <= Msg.StallSold: HandleStall(guest, kind, r); break;
@@ -487,7 +489,7 @@ internal sealed partial class GameServer : Node
         if (!Enum.IsDefined((RaceId)look.Race) || !Enum.IsDefined((ClassId)look.Class) || !Enum.IsDefined((GenderId)look.Gender)) problem ??= "This server does not know such a character.";
         problem ??= _guests.Values.Any(g => g != guest && g.Playing && g.Look!.Name.Equals(look.Name, StringComparison.OrdinalIgnoreCase)) || _bots.Values.Any(b => b.Called.Equals(look.Name, StringComparison.OrdinalIgnoreCase)) ? "That name is already in use on this server." : null;
         problem ??= WhyClosed(guest, guest.Zone != "" && guest.Character == character ? guest.Zone : _store.Of(guest.Account!).FirstOrDefault(c => c.Id == character)?.Zone ?? "", zone);
-        problem ??= WhyNotCopy(character, zone);
+        problem ??= WhyNotCopy(guest, character, zone);
         Send(guest, Msg.Entered, w => w.Write(problem ?? ""));
         if (problem != null) { Log($"{Describe(guest)} may not enter: {problem}"); return; }
         bool arrives = guest.Look == null, back = _held.Remove(guest.Account!.Name, out var place) && place.Name == look.Name;
@@ -560,6 +562,15 @@ internal sealed partial class GameServer : Node
         foreach (var other in Near(who)) Send(other, news, steady: false);
     }
 
+    /// <summary>Web, an empty skin or a cocoon that a player's gear leaves in the world.</summary>
+    private void ShowGear(Guest who, BinaryReader r)
+    {
+        var (sight, x, y, z) = (r.ReadByte(), r.ReadFinite(), r.ReadFinite(), r.ReadFinite());
+        if (who.Look == null || !Enum.IsDefined((GearSight)sight)) return;
+        byte[] news = Wire.Pack(Msg.Gear, w => { w.Write(who.Id); w.Write(sight); w.Write(x); w.Write(y); w.Write(z); });
+        foreach (var other in Near(who)) Send(other, news, steady: (GearSight)sight != GearSight.Web);
+    }
+
     /// <summary>The effect of a spell where it takes hold.</summary>
     private void ShowLanding(Guest who, BinaryReader r)
     {
@@ -593,7 +604,7 @@ internal sealed partial class GameServer : Node
 
     /// <summary>What a game says about the zone its player is in.</summary>
     private static bool IsOfZone(Msg kind) => kind is >= Msg.Move and <= Msg.Landed or >= Msg.Hit and <= Msg.TakeDropped or >= Msg.ShopOpen and <= Msg.ShopGive or >= Msg.TradeAsk and <= Msg.TradeEnd
-        or >= Msg.StallOpen and <= Msg.StallSold or >= Msg.Pet and <= Msg.BotClear or Msg.RainEnds or Msg.Row or Msg.Egg or Msg.Proven or Msg.Drain or Msg.Repop or Msg.Jumped or Msg.RivalBlow;
+        or >= Msg.StallOpen and <= Msg.StallSold or >= Msg.Pet and <= Msg.BotClear or Msg.RainEnds or Msg.Row or Msg.Egg or Msg.Proven or Msg.Drain or Msg.Gear or Msg.Repop or Msg.Jumped or Msg.RivalBlow;
 
     /// <summary>The player is behind the loading screen. They keep their group and stay online, but have left the zone.</summary>
     private void StepOut(Guest guest)

@@ -6,7 +6,7 @@ namespace CampCheck.Net;
 internal enum PartyAct : byte { CreateGroup, Invite, Kick, Leave, Promote, CreateRaid, RaidInvite, RaidKick, Move, Loot, Dice, Disband }
 
 /// <summary>Help from one player to another. The game of whoever gets it works it out.</summary>
-internal enum AidKind : byte { Heal, Effect, Spell, PetSpell, PortOpened, PortClosed, PortTaken, Sacrificed, Shield, Unshield, ShieldRefused, ShieldBlow }
+internal enum AidKind : byte { Heal, Effect, Spell, PetSpell, PortOpened, PortClosed, PortTaken, Sacrificed, Shield, Unshield, ShieldRefused, ShieldBlow, Cocoon, Tie, Untie, SilkShare }
 
 // Groups and raids of real people, over all zones. The rules are those of PartyRoster, which the games use for test players too.
 internal sealed partial class GameServer
@@ -117,6 +117,8 @@ internal sealed partial class GameServer
         var target = Find(name);
         var parties = RosterOf(me);
         if (target == null && act is PartyAct.Kick or PartyAct.Promote or PartyAct.RaidKick or PartyAct.Move) { Tell([guest], $"{name} is not online."); return; }
+        var parting = act is PartyAct.Kick or PartyAct.RaidKick ? target : act == PartyAct.Leave ? me : null;
+        var fellows = parting == null ? [] : With(parting);
         bool done = act switch
         {
             PartyAct.CreateGroup => parties.CreateGroup(me),
@@ -132,6 +134,12 @@ internal sealed partial class GameServer
             _ => throw new InvalidDataException("That is nothing a group can do."),
         };
         SortRaids();
+        if (done && parting != null)
+        {
+            fellows.ExceptWith(With(parting));
+            fellows.Remove(parting);
+            if (fellows.Count > 0) LeavePartyCopies(parting, fellows, kicked: act != PartyAct.Leave);
+        }
         if (!done) Tell([guest], _partyNews);
         else News(before.Union(With(me)).Append(me).Distinct());
         TellParties();

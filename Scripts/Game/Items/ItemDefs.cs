@@ -149,6 +149,8 @@ public sealed class ItemDef
     public bool IsDrink => MealSeconds > 0 && ItemType == "Drink";
     public bool IsEdible => MealSeconds > 0 || IsAlcohol;
     public string Description { get; set; } = "";
+    /// <summary>For an item that this game made up: when its own effect works, and what it does.</summary>
+    public (string When, string What)? Special { get; set; }
     public List<string> AllowedClasses { get; set; } = new();
     /// <summary>The races that may wear it, or null for all.</summary>
     public IReadOnlySet<Characters.RaceId>? Races { get; set; }

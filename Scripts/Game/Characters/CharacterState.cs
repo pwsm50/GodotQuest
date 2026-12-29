@@ -134,6 +134,17 @@ public sealed class ActiveEffect
     public bool LendsVoice { get; set; }
     /// <summary>A familiar walks along with the character.</summary>
     public bool CallsFamiliar { get; set; }
+    // For the loot of this game's own bosses, see CombatEngine.RaidGear.cs.
+    /// <summary>Eggs in a wound, or the damage that silk or web still takes.</summary>
+    public int Count { get; set; }
+    /// <summary>The creature or player at the other end of a thread.</summary>
+    public string? TiedTo { get; set; }
+    /// <summary>How many percent of the creature's hits miss.</summary>
+    public int MissPct { get; set; }
+    /// <summary>The creature is busy with something that is not there.</summary>
+    public bool IsBusy { get; set; }
+    /// <summary>The character is a spider to other spiders, and webs do not hold them.</summary>
+    public bool IsSpider { get; set; }
     /// <summary>Slot, kind and strength of everything another spell could compete with, see SpellStacking.</summary>
     public int[][] Lines { get; set; } = [];
     /// <summary>Whose spell it is, when it works on a mob.</summary>
@@ -229,6 +240,11 @@ public sealed class ActiveEffect
         LendsVoice = LendsVoice,
         StopsScreech = StopsScreech,
         CallsFamiliar = CallsFamiliar,
+        Count = Count,
+        TiedTo = TiedTo,
+        MissPct = MissPct,
+        IsBusy = IsBusy,
+        IsSpider = IsSpider,
         Lines = Lines,
     };
 }
@@ -421,6 +437,9 @@ public sealed partial class CharacterState
     public bool HasMagicHands => _effects.Any(e => e.HasMagicHands);
     /// <summary>Illusions do not come along to another zone, except those of Permanent Illusion.</summary>
     internal static bool StaysBehind(ActiveEffect e) => e.IllusionRace != 0 && !e.IsWorn && !e.OutlastsZoning;
+    /// <summary>The idol of Terrorantula makes more of a character than the look of a spider.</summary>
+    internal bool IsSpider => _effects.Any(e => e.IsSpider);
+    private static bool IsWeb(string spell) => spell.Contains("web", StringComparison.OrdinalIgnoreCase) || spell.Contains("silk", StringComparison.OrdinalIgnoreCase);
     public bool SharesSight => _effects.Any(e => e.SharesSight);
     public int IllusionRace => _effects.LastOrDefault(e => e.IllusionRace != 0)?.IllusionRace ?? 0;
     /// <summary>What the character rides, or null.</summary>
@@ -779,6 +798,9 @@ public sealed partial class CharacterState
         Inventory.ReturnHanding();
         corpse.Pack = Inventory;
         Inventory = new();
+        // The Silken Egg Sac stays with its owner.
+        for (int i = 0; i < corpse.Pack.Root.Slots.Length && i < Inventory.Root.Slots.Length; i++)
+            if (corpse.Pack.Root.Slots[i] is { } bag && DroppedItems.NumberOf(bag.Id) == RaidGear.EggSac) (Inventory.Root.Slots[i], corpse.Pack.Root.Slots[i]) = (bag, null);
         // A trade that is still open does not go to the corpse. It is returned.
         (Inventory.Offer, Inventory.OfferCopper, Inventory.Sealed) = (corpse.Pack.Offer, corpse.Pack.OfferCopper, corpse.Pack.Sealed);
         corpse.Pack.CloseOffer();
@@ -877,6 +899,7 @@ public sealed partial class CharacterState
         // The rest of the spell that killed must not follow the character back to life.
         if (effect == null || string.IsNullOrWhiteSpace(effect.Id) || !IsAlive) return false;
         if (effect.IsFear && (_effects.Any(e => e.IsFearless) || Shrugs(AaEffect.FearResist)) || effect.IsStun && effect.IsDebuff && Shrugs(AaEffect.StunResist)) return false;
+        if ((effect.IsRoot || effect.IsSnare) && IsSpider && IsWeb(effect.Name)) return false;
         if (effect.DurationSeconds > 0f && effect.RemainingSeconds <= 0f)
             effect.RemainingSeconds = effect.DurationSeconds;
         if (!SpellStacking.Place(_effects, effect, MaxBuffs, out ActiveEffect? pushedOut)) return false;

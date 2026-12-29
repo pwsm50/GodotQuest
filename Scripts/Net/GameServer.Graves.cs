@@ -64,7 +64,7 @@ internal sealed partial class GameServer
                 var now = Enumerable.Range(0, count).Select(_ => Grave.Read(r)).Select(g => g with { Name = guest.Look.Name + "'s corpse" }).ToList();
                 var before = _graves.GetValueOrDefault(guest.Look.Name) ?? [];
                 _graves[guest.Look.Name] = now;
-                foreach (string gone in now.Select(g => g.Zone).Where(z => ZoneCopy.Is(z) && !_copies.ContainsKey(z)).Distinct()) Send(guest, Msg.CopyGone, w => w.Write(gone));
+                foreach (string gone in now.Select(g => g.Zone).Where(z => ZoneCopy.Is(z) && WhyNotCopy(guest, guest.Character, z) != null).Distinct()) SayGone(guest, gone, "");
                 foreach (var old in before) if (now.Find(g => g.Id == old.Id) is not { } same || same.Zone != old.Zone) ShowGrave(guest.Look.Name, old.Zone, null, old.Id);
                 foreach (var grave in now)
                     if (before.Find(g => g.Id == grave.Id) is not { } known || known with { CanRaise = grave.CanRaise } != grave) ShowGrave(guest.Look.Name, grave.Zone, grave, grave.Id);

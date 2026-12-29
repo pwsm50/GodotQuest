@@ -210,19 +210,23 @@ internal static class RaidCopies
     internal static long Until(int hours) => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + Real(hours) * 3_600_000L;
     internal static int Real(int hours) => hours >= 24 ? hours - EarlyHours : hours;
 
-    /// <summary>When somebody may open the raid again, in seconds. Bosses who follow one another are one fight.</summary>
-    internal static double Left(RaidGate gate, List<(int Boss, double Seconds)> waits) => gate.Later.Length > 0 ? waits.Max(w => w.Seconds) : waits.Min(w => w.Seconds);
+    /// <summary>When the last lockout of a raid ends, or 0. Until then a character fights it only in the copy where they won.</summary>
+    internal static long LockedUntil(RaidGate gate, IReadOnlyDictionary<int, long>? until)
+    {
+        long last = gate.Bosses.Select(b => until?.GetValueOrDefault(b) ?? 0).DefaultIfEmpty().Max();
+        return last > DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() ? last : 0;
+    }
 
     /// <summary>The day and time on this computer's clock, never earlier than it really is.</summary>
     internal static string When(long until)
         => DateTimeOffset.FromUnixTimeMilliseconds((until + 59_999) / 60_000 * 60_000).ToLocalTime().ToString("dddd, MMMM d, h:mm tt", System.Globalization.CultureInfo.InvariantCulture);
 
-    /// <summary>What somebody is locked out of: one entry for each boss, or for all bosses of one fight. The first to end comes first.</summary>
+    /// <summary>What somebody is locked out of: one entry for each raid. The first to end comes first.</summary>
     internal static List<(RaidGate Gate, int[] Bosses, long Until)> Lockouts(IReadOnlyDictionary<int, long> until)
     {
         long now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
         return until.Where(w => w.Value > now).Select(w => (Gate: RaidGates.With(w.Key), Boss: w.Key, Until: w.Value)).Where(w => w.Gate != null)
-            .GroupBy(w => w.Gate!.Later.Length > 0 ? w.Gate.Key : w.Boss.ToString())
+            .GroupBy(w => w.Gate!.Key)
             .Select(g => (g.First().Gate!, g.Select(w => w.Boss).OrderBy(b => Array.IndexOf(g.First().Gate!.Bosses, b)).ToArray(), g.Max(w => w.Until)))
             .OrderBy(w => w.Item3).ToList();
     }
@@ -240,23 +244,43 @@ internal static class RaidCopies
         }
     }
 
-    /// <summary>Which of the bosses somebody still has to wait for, and how long, in seconds.</summary>
-    internal static List<(int Boss, double Seconds)> Waits(RaidGate gate, IReadOnlyDictionary<int, long>? until)
-    {
-        long now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
-        return gate.Bosses.Where(b => until?.GetValueOrDefault(b) > now).Select(b => (b, (until![b] - now) / 1000.0)).ToList();
-    }
-
-    /// <summary>Why somebody cannot open a new copy, or null. It is enough that one boss is left for them.</summary>
-    internal static string? WhyNotOpen(RaidGate gate, IReadOnlyDictionary<int, long>? until)
-    {
-        var waits = Waits(gate, until);
-        // Bosses who follow one another are one fight.
-        return gate.Bosses.Length > 0 && (gate.Later.Length > 0 ? waits.Count > 0 : waits.Count == gate.Bosses.Length) ? Wait(gate, waits) : null;
-    }
-
     internal static string Lacks(RaidGate gate) => $"Somebody has to carry {Quests.QuestRecord.NameOf(gate.Item)} to open {gate.Name} in private.";
 
-    internal static string Wait(RaidGate gate, List<(int Boss, double Seconds)> waits)
-        => $"You have beaten {(gate.Key == RaidGates.Egg ? "both dragons" : gate.Bosses.Length == 1 ? "this boss" : "a boss of this place")}. You can enter {gate.Name} in private again in {Social.Persona.Span(Left(gate, waits))}.";
+    /// <summary>Somebody is locked, and the copy where they won is not there for them.</summary>
+    internal static string Wait(RaidGate gate, long until) => $"You are locked out of {gate.Name} until {When(until)}.";
+    internal const string Parted = "You no longer belong to that private raid.";
+}
+
+/// <summary>Which private copy somebody wants.</summary>
+internal enum CopyPick : byte
+{
+    /// <summary>None yet. They only want to know what there is.</summary>
+    Look,
+    /// <summary>The first of the choices.</summary>
+    Any,
+    /// <summary>The one that they are locked to.</summary>
+    Own,
+    /// <summary>The one of their raid or group, or their own.</summary>
+    Party,
+    Guild,
+    /// <summary>Another one for the guild, while an older one is still there.</summary>
+    NewGuild,
+}
+
+internal enum CopyKind : byte { Alone, Group, Raid, Guild }
+
+/// <summary>One of the private copies that somebody at an entrance can go to.</summary>
+/// <param name="Open">It is there already.</param>
+internal readonly record struct CopyChoice(CopyPick Pick, CopyKind Kind, bool Open, int Inside)
+{
+    internal string Text
+    {
+        get
+        {
+            string whose = Kind.ToString().ToLowerInvariant();
+            if (Pick == CopyPick.NewGuild) return "Open a new one for your guild";
+            if (!Open) return Kind == CopyKind.Alone ? "Private" : $"Open for your {whose}";
+            return (Kind == CopyKind.Alone ? "Return to your copy" : $"Join your {whose}") + (Kind == CopyKind.Alone && Inside == 0 ? "" : $" ({Inside} inside)");
+        }
+    }
 }

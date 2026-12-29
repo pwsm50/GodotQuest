@@ -50,6 +50,8 @@ public partial class GameplaySession
     private bool _botsHold;
     /// <summary>For the raid checks: a raid that has fallen has lost.</summary>
     internal static bool FallenStayForTest;
+    /// <summary>For checks: how many times slower than usual they decide. Above 1 they also lose the thread for four seconds now and then, and healers do not know what the others are casting.</summary>
+    internal static float SlownessForTest=1f;
     private double _botClock;
 
     private static bool IsTank(ClassId cls)=>cls is ClassId.Warrior or ClassId.Paladin or ClassId.ShadowKnight;
@@ -224,6 +226,8 @@ public partial class GameplaySession
         var band=b.Band;
         if(!b.Up)
         {
+            // Only after the fight, and not at once: a boss who is out of the band's sight for a moment brings nobody back.
+            if(band.Fighting) b.Revive=ReviveSeconds;
             if((b.Revive-=dt)>0f || band.Fighting || FallenStayForTest) return;
             Place(b.Actor,band.Camp);
             b.State.ClearEffects();
@@ -239,7 +243,8 @@ public partial class GameplaySession
         engine.PlayerMoving=false;
         if((b.Think-=dt)<=0f)
         {
-            b.Think=ThinkSeconds+_botRandom.NextSingle()*.15f;
+            b.Think=(ThinkSeconds+_botRandom.NextSingle()*.15f)*SlownessForTest;
+            if(SlownessForTest>1f && _botRandom.NextSingle()<.07f) b.Think=4f;
             engine.PlayerSitting=false;
             Think(b,band);
         }
@@ -440,7 +445,7 @@ public partial class GameplaySession
         {
             if(ally!=b.Engine && Between(ally,b.Engine)>CombatEngine.SongRangeMeters-1f) continue;
             // Count what is already on its way, so that a raid's healers spread out.
-            float coming=band.Members.Where(o=>o!=b && o.Engine.CastAlly==ally).Sum(o=>o.Engine.ActiveCast is {} cast ? HealFor(o,cast,ally.Player) : 0f);
+            float coming=SlownessForTest>1f ? 0f : band.Members.Where(o=>o!=b && o.Engine.CastAlly==ally).Sum(o=>o.Engine.ActiveCast is {} cast ? HealFor(o,cast,ally.Player) : 0f);
             float hp=(ally.Player.Hp+coming)/ally.Player.MaxHp;
             bool tanking=band.Foes.Any(m=>(m.Holder??Combat)==ally);
             float limit=!band.Fighting ? .85f : healer ? tanking?.75f:.6f : alone?.55f:.35f;

@@ -232,7 +232,7 @@ internal static class SpellStacking
 
     /// <summary>Whether it takes one of a player's places. What is worn, learned or drunk does not, nor does a discipline, which has a place of its own.</summary>
     internal static bool TakesPlace(ActiveEffect e)
-        => !e.IsWorn && !(e.IsStun && e.Lines.Length == 0) && e.Source is not ("Skill" or "Discipline" or "Alternate advancement" or "Alcohol");
+        => !e.IsWorn && !(e.IsStun && e.Lines.Length == 0) && e.Source is not ("Skill" or "Discipline" or "Alternate advancement" or "Alcohol" or "Gear");
 
     internal static int Taken(IEnumerable<ActiveEffect> effects) => effects.Count(TakesPlace);
 

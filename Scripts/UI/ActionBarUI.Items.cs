@@ -48,6 +48,7 @@ public partial class ActionBarUI
     {
         var (symbol,tone)=CharacterSheetUI.ItemSymbol(item);
         bar.Images[slot]=Icon(bar.Buttons[slot],symbol,0,0,Cell,tone);
+        if(item.Click!=null) bar.Waits[slot]=new CooldownShade(bar.Images[slot]!,Cell);
         bar.Counts[slot]=new StackBadge(bar.Images[slot]!,Cell);
         _nextCount=0;
     }

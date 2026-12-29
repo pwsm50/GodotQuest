@@ -179,7 +179,7 @@ internal static class KillingChecks
         friend.Tell(Msg.PartyAnswer, w => w.Write(true));
         await Until(() => !game.Rivals.Any() && rivals.Length == 0, "peace in a group", 5);
         Check(!Other().Def.IsAttackable, "members of a group cannot attack each other");
-        void Help() => app.Online!.Tell(Msg.Aid, w => { w.Write(friend.Id); w.Write((byte)AidKind.Heal); w.Write("minor_healing"); w.Write(5); });
+        void Help() => app.Online!.Tell(Msg.Aid, w => { w.Write(friend.Id); w.Write((byte)AidKind.Heal); w.Write("minor_healing"); w.Write(5); w.Write(false); });
         Help();
         await Until(() => helped == 1, "help among the same", 5);
         me.FollowsDiscord = false;
@@ -466,7 +466,7 @@ internal static class KillingChecks
             await Until(() => Shown("belongs to another team"), "the refusal", 5);
             Check(true, "different teams do not group");
             int was = helped;
-            app.Online!.Tell(Msg.Aid, w => { w.Write(friend.Id); w.Write((byte)AidKind.Heal); w.Write("minor_healing"); w.Write(5); });
+            app.Online!.Tell(Msg.Aid, w => { w.Write(friend.Id); w.Write((byte)AidKind.Heal); w.Write("minor_healing"); w.Write(5); w.Write(false); });
             await Wait(.5);
             Check(helped == was, "nor help each other");
             friend.Look(look = look with { Level = 29 });

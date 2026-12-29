@@ -20,7 +20,7 @@ public static class ItemSpells
     {
         var spells = new Dictionary<int, MobSpell>();
         var pets = new Dictionary<string, ItemPet>();
-        foreach (string name in new[] { "ItemSpells.json", "Items.json" })
+        foreach (string name in new[] { "ItemSpells.json", "RaidGear.json", "Items.json" })
         {
             using var stream = typeof(ItemSpells).Assembly.GetManifestResourceStream(name) ?? throw new InvalidOperationException(name + " is not embedded");
             using var json = JsonDocument.Parse(stream);

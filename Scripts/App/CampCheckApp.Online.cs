@@ -106,7 +106,7 @@ public abstract partial class CampCheckApp
         {
             if (canReturn && net.Connected) return problem;
             // Outside of a private copy that has closed the world goes on.
-            if (world.Copy != null && net.Connected) _closedCopy = world;
+            if (world.Copy != null && net.Connected) (_closedCopy, _closedWhy) = (world, problem);
             else _lost ??= problem;
         }
         else if (IsInstanceValid(game)) game.ReturnToRooms();
@@ -115,13 +115,14 @@ public abstract partial class CampCheckApp
 
     /// <summary>The private copy that the server did not let the player into.</summary>
     private WorldSession? _closedCopy;
+    private string _closedWhy = "";
 
     private void LeaveClosedCopy()
     {
         if (_closedCopy is not { } world || _changingZone || Passing || Entering || _reconnect != null) return;
         _closedCopy = null;
         if (world != _session || world.Gate is not { } gate) return;
-        world.Gameplay?.ShowMessage(RaidCopies.Gone, 5.0);
+        world.Gameplay?.ShowMessage(_closedWhy, 5.0);
         _ = ChangeZoneAsync(gate.Out.Zone, ZoneNames.Of(gate.Out.Zone), arrival: gate.Out);
     }
 

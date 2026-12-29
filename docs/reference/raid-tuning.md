@@ -56,10 +56,13 @@ To change a boss by hand, edit its line and run the check below.
 | `sizes:list` | Every raid boss that the game knows, with its data |
 | `sizes:run:<part>/<parts>:<times>:<types or zones>` | Fights with the game's numbers. `RAID_SIZE_EQ=1` takes EverQuest's, `RAID_SIZE_PLAYERS=12` another size |
 | `sizes:tune:<part>/<parts>:<types or zones>` | Looks for health and damage until the raid wins three times in a row, in about the wanted time and with at most a fifth of it dead |
+| `sizes:fair::<times>:<types or zones>` | Whether test players play by the rules: the same character with a player's engine and with a test player's, then a fight watched for revivals, reach, sight, mana and damage by class |
 
 `BOT_TRACE=1` prints the fight every five seconds. Whoever falls stays down. The search sets health by the time and damage by the deaths, in smaller and smaller steps, because the same fight can go very differently twice.
 
 `/summonraid small` brings the 11 test players for a fight of 12.
+
+`RAID_SIZE_HARDER=1.2,1.1` adds a fifth to a boss's health and a tenth to its blows and spells. `RAID_SIZE_SLOW=4` makes a raid that is still learning: four times slower decisions, moments of doing nothing, and healers who do not know what the others cast.
 
 ## The numbers
 

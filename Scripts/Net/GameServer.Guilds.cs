@@ -186,6 +186,7 @@ internal sealed partial class GameServer
                 if (!text.Equals(guild.Name, StringComparison.OrdinalIgnoreCase)) return $"This ends the guild for all {guild.Members.Count} members. Type /guilddelete {guild.Name} to do it.";
                 All($"{me.Name} has ended the guild {guild.Name}.");
                 _store.Disband(guild);
+                FreeGuildCopies(guild);
                 Log($"{me.Name} ends the guild {guild.Name}.");
                 foreach (string character in _guildOffers.Where(o => o.Value.Guild == guild.Name).Select(o => o.Key).ToList()) WithdrawGuild(character);
                 Retitle(guild.Members.Select(m => m.Character));
@@ -211,6 +212,7 @@ internal sealed partial class GameServer
                 if (member != me && !below) return $"You cannot remove {member.Name}. Their rank is not below yours.";
                 All(member == me ? $"{member.Name} has left the guild." : $"{me.Name} has removed {member.Name} from the guild.");
                 _store.LeaveGuild(member.Character);
+                LeaveGuildCopies(guild, member.Character, kicked: member != me);
                 Did(member == me ? $"{member.Name} left." : $"{me.Name} removed {member.Name}.");
                 Retitle(guild.Members.Select(m => m.Character).Append(member.Character));
                 return null;

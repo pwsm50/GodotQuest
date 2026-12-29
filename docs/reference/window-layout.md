@@ -47,7 +47,7 @@ It all happens in the player's own game. A server only keeps hotbars and bags, a
 `Scripts/UI/ScreenPlaces.cs` holds the rule and `Scripts/Game/ScreenPlace.cs` what is saved. Do not save or restore positions any other way.
 
 - A window made with `Folio.Window`, `FloatingPanel` or `FloatingPanel.AttachHud` has it already.
-- `free` (`FreeSize`) on `FloatingPanel` or `AttachHud` is for a window whose text keeps its size when the player pulls a side. Player, target and target's target: left and right side change the width, a corner scales. Extended Targets: every side and corner changes width and height, and without a chosen height it is as high as its rows, up to five. `ScreenPlace.Width` and `Height` hold it in units of the panel, 0 for the usual one.
+- `free` (`FreeSize`) on `FloatingPanel` or `AttachHud` is for a window whose text keeps its size when the player pulls a side. Player, target and target's target: left and right side change the width, a corner scales. Extended Targets: every side and corner changes width and height, and without a chosen height it is as high as its rows, up to five. The settings window does the same, and only its list gets the height. `OneScale` there drops a scale saved when its corners still scaled it. `ScreenPlace.Width` and `Height` hold it in units of the panel, 0 for the usual one.
 - `stretch` on `FloatingPanel` or `AttachHud` gives the smallest and largest size of a window whose width and height are free, such as the experience bar.
 - A window with a layout of its own, such as chat with its panes, makes a `ScreenPlaces`. `ChatUI.Create` is the example. Read the size from `Current` and the position from `Position(size)`, again at each `Resized` of its root. After a drag, change what `Edit()` returns and call `MoveTo`.
 - Such a window also registers with `WindowSnap.Add` and calls `WindowSnap.Touch` when it has laid itself out. `FloatingPanel` does both by itself.
@@ -70,4 +70,4 @@ Older saves have no screen. They count as made on a maximized window of a 3440x1
 
 ## Check
 
-`CAMP_CHECK_LAYOUT_ONLY=1` with `--self-test` takes a layout to seven screen sizes and back. `CAMP_CHECK_ONLINE_ONLY=layout` does it on a server. Both need a display, because they resize the game's window. With `snap` instead of `1` or `layout` they check the snapping (`SnapChecks`), with real drags.
+`CAMP_CHECK_LAYOUT_ONLY=1` with `--self-test` takes a layout to seven screen sizes and back. `CAMP_CHECK_ONLINE_ONLY=layout` does it on a server. Both need a display, because they resize the game's window. With `snap` instead of `1` or `layout` they check the snapping (`SnapChecks`), with real drags, and with `options` the size of the settings window (`OptionsSizeChecks`).
