@@ -1,10 +1,27 @@
-# Rounding sharp ground
+# Rounded ground
 
-A trial from 2026-12-29, not used by the game. `--round-ground 3` makes the converter round the edges of open ground over about 3 m (`tools/CampCheck.Converter/GroundRounding.cs`). `3,down` only takes ground away, `light` only changes the light.
+The sharp edges in the ground of the outdoor zones are rounded over about 3 m when a zone is converted (`tools/CampCheck.Converter/GroundRounding.cs`). Which zones these are is in `Shared/OutdoorZones.cs`. Cities, dungeons and zones without open ground stay as they were.
 
-- **One change for both grounds.** What is drawn and what is solid are split and moved together, before the zone is cut into cells. Everything that reads the converted zone, the server too, gets the same ground.
-- **What stays:** anything that is not land, slopes over 72 degrees, loose edges, caves, and the ground within about 2 m of walls, objects, trees and shores. From there the change grows over 6 m. No place moves more than 2.5 m, because creatures look for their floor within that distance.
-- **Gaps:** triangles are only split along edges they share, always on both sides. The converter prints the number of open edges before and after, and they must be equal.
-- **Before it could be used:** every player and the server need zones converted with the same setting, and nothing compares that yet. Only Oasis was tried.
+- **One change for everything.** What is drawn and what is solid are split and moved together, before the zone is cut into cells. The game, the server, the paths of creatures and the maps read the same converted zone.
+- **What stays:** anything that is not land, slopes over 72 degrees, loose edges, caves, water and what lies under it, and the ground within about 2 m of walls, objects, trees and shores. From there the change grows over 6 m. No place moves more than 2.5 m, because creatures look for their floor within that distance. Folds that would change by less than 20 cm are left alone.
+- **No gaps:** triangles are only split along edges they share, always on both sides. The converter prints the number of open edges before and after, and that number must not grow noticeably. "Loose edges moved" and "folded triangles" must be 0.
+- **What is solid but not seen** is no ground: EverQuest shuts its zones in a box, and in some of them its lid touches the land. What is seen but not solid is water.
 
-Oasis: 26,403 to 127,377 drawn triangles, 23,687 to 124,519 solid ones, down at most 2.12 m, up at most 2.35 m. Checked with `CAMP_CHECK_PATHS=oasis` and `CAMP_CHECK_HEIGHTS=oasis`.
+## Converting again
+
+`zone.json` holds a `groundVersion` beside the format version. `CacheLayout.IsCacheCurrent` compares both, so an outdoor zone from before is converted once more when it is needed next, in the place of the old one. All other zones stay valid.
+
+**After a change to the rounding raise `OutdoorZones.GroundVersion`, and `Wire.Protocol` with it.** Otherwise a player and the server could stand on different ground. A server that got its zones from `server-files.cmd` needs that run again. It says at its start how many zones are too old.
+
+Somebody who logged out on the old ground, or left a corpse there, could be below the new one. `WorldSession.AboveNewGround` lifts them.
+
+## Trying other settings
+
+`--round-ground 4` sets another width, `3,down` only takes ground away, `light` only changes the light, and `off` leaves the ground alone. The game takes a zone made with `off` for an old one.
+
+## Checks
+
+- The converter's own numbers, see above.
+- `CAMP_CHECK_PATHS=zone,zone` and `CAMP_CHECK_HEIGHTS=zone,zone`, for creatures.
+- `CAMP_CHECK_ONLINE_ONLY=ground`: two players on a server in the Oasis and Butcherblock, and characters saved on the old ground.
+- `CAMP_CHECK_GRAPHICS_AT=name:hour,eyeX,Y,Z,towardX,Y,Z;...` with `CAMP_CHECK_FEEL_ONLY=graphics` for pictures of the same spot before and after.

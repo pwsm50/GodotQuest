@@ -1,5 +1,11 @@
 # EverQuest changelog
 
+## Unreleased — Round hills and dunes
+
+- The ground of the outdoor zones no longer has sharp points and edges. Dunes, hills and ridges are round, both to look at and to walk on. Ground beside walls, trees, buildings and shores stays as it was, and so do steep cliffs.
+- Each outdoor zone is prepared once more on the first visit after this update, which takes some seconds. Players and servers have to update together, and a server without EverQuest needs `server-files.cmd` run again.
+- Whoever logged out on the old ground stands on the new one. See [rounded ground](docs/reference/ground-rounding.md).
+
 ## Unreleased — Out of the water
 
 - Swim against a dock, a wall or a ramp and your character climbs out. It reaches edges up to a meter over the water, with every race. Until now nobody got over an upright edge, not even one level with the water.
