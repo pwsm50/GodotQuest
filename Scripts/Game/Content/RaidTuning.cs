@@ -58,4 +58,19 @@ internal static class RaidTuning
     }
 
     internal static Boss? Find(int type) => Bosses.Value.GetValueOrDefault(type);
+
+    /// <summary>How much stronger a creature is in a private copy than in the open world: its health, and its blows with the damage of its spells.</summary>
+    internal readonly record struct Growth(float Health, float Blows);
+
+    /// <summary>
+    /// The fire giants of Nagafen's Lair are ordinary creatures that a few groups fight. In the private copy of their castle they are a raid for 12.
+    /// </summary>
+    internal static Growth? InCopy(string? gate, int type) => gate != "giants" ? null : type switch
+    {
+        32022 => new(1.75f, 4f),    // King Tranix
+        32020 => new(1.75f, 2.5f),  // Warlord Skarlon
+        32000 => new(1.75f, 2f),    // Magi Rokyl
+        32002 or 32054 => new(1.25f, 2f),
+        _ => null,
+    };
 }

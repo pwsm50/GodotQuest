@@ -117,6 +117,7 @@ internal static class CopyChecks
             Check(!Game().Gate.Visible, "the question goes when the player does");
             app.World.Player.TeleportTo(feet);
 
+            Check(Game().Content.Npcs.All(n => !n.Def.Grown), "nobody is stronger in the open world");
             // With a group of test players.
             Game().ChatInput("/bot 3");
             await Until(() => Game().TestPlayers.Count() == 3, "test players", 20);
@@ -129,6 +130,13 @@ internal static class CopyChecks
             Check(ZoneCopy.GateOf(place) == gate && app.World.ZoneCode == gate.Zone && app.World.Gate == gate, "a private copy is another place in the same zone: " + place);
             Check(Game().Content.Npcs.All(n => gate.Bosses.Contains(n.Def.NpcTypeId) || gate.Keep.Contains(n.Def.NpcTypeId)), $"only its bosses are there ({string.Join(", ", Game().Content.Npcs.Select(n => n.Name).Take(6))}, outside {before})");
             Check(gate.First.All(b => Game().IsAliveHere(b)), "all of them live" + (gate.Keep.Length > 0 ? $", with {Game().Content.Npcs.Count(n => n.IsAlive && gate.Keep.Contains(n.Def.NpcTypeId))} others who take part" : ""));
+            foreach (var giant in Game().Content.Npcs.Where(n => RaidTuning.InCopy(gate.Key, n.Def.NpcTypeId) != null).GroupBy(n => n.Def.NpcTypeId).Select(g => g.First()))
+            {
+                var (now, plain, growth) = (giant.Def, new NpcDef().As(giant.Def.Creature!, giant.Def.Level), RaidTuning.InCopy(gate.Key, giant.Def.NpcTypeId)!.Value);
+                var fighter = Game().Combat.Mobs.First(m => m.DefId == giant.Id);
+                Check(Math.Abs(now.MaxHp - plain.MaxHp * growth.Health) <= 1 && Math.Abs(now.DamageMax - plain.DamageMax * growth.Blows) <= 1 && fighter.MaxHp >= now.MaxHp && fighter.DamageMax == now.DamageMax && fighter.SpellPower == growth.Blows && giant.CurrentHp == now.MaxHp,
+                    $"{giant.Name} is a raid's foe here: {now.MaxHp} health, blows up to {now.DamageMax}, {plain.MaxHp} and {plain.DamageMax} in the open world");
+            }
             Check(Game().TestPlayers.Count() == 3, "the test players came along");
             Game().ChatInput("/bot clear");
             var stands = app.World.Player!.GlobalPosition;
@@ -858,6 +866,12 @@ internal static class CopyChecks
             await wait(2);
         }
         var foe = Game().MobOf(boss);
+        if (RaidTuning.InCopy(gate.Key, boss.Def.NpcTypeId) is { } growth && foe != null)
+        {
+            var plain = new NpcDef().As(boss.Def.Creature!, boss.Def.Level);
+            check(Math.Abs(boss.Def.MaxHp - plain.MaxHp * growth.Health) <= 1 && Math.Abs(foe.DamageMax - plain.DamageMax * growth.Blows) <= 1 && foe.SpellPower == growth.Blows,
+                $"{boss.Name} is a raid's foe in the player's game as well: {boss.Def.MaxHp} health, blows up to {foe.DamageMax}, {plain.MaxHp} and {plain.DamageMax} in the open world");
+        }
         // The statue of Rallos Zek notices from 0.3 m.
         if (foe is { AttacksOnSight: false } || boss.Def.AggroRangeMeters is > .1f and < 3f) check(true, $"{boss.Name} waits for the first blow");
         else check(Game().FightsHere(boss.Def.NpcTypeId), $"{boss.Name} attacks whoever comes near (notices from {boss.Def.AggroRangeMeters:0} m, player {At(boss).DistanceTo(app.World!.Player!.GlobalPosition):0.0} m away)");

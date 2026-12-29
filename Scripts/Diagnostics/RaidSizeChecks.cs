@@ -43,7 +43,9 @@ internal static class RaidSizeChecks
             GameplaySession.FallenStayForTest=GameplaySession.NoLeashForTest=true;
             // Whoever lives here would only disturb.
             Empty(game);
-            var bosses=RaidTuning.All.Where(b=>which.Length==0 || which.Contains(b.Key.ToString()) || which.Contains(b.Value.Zone)).OrderBy(b=>b.Key).Where((_,i)=>i%share[1]==share[0]-1).ToList();
+            var bosses=RaidTuning.All.Where(b=>which.Length==0 || which.Contains(b.Key.ToString()) || which.Contains(b.Value.Zone)).OrderBy(b=>Array.IndexOf(which,b.Key.ToString())).ThenBy(b=>b.Key).Where((_,i)=>i%share[1]==share[0]-1).ToList();
+            if(what=="giants") Giants(game,times);
+            if(what is "giants") bosses.Clear();
             if(what=="fair") RaidFairChecks.Same(game,50);
             foreach(var (type,boss) in bosses)
             {
@@ -101,7 +103,7 @@ internal static class RaidSizeChecks
             .Select(DroppedItems.FindId).OfType<string>().ToHashSet();
     }
 
-    internal static Outcome Fight(GameplaySession game,int type,RaidTuning.Boss boss,int players,RaidTuning.Strength strength,float spells)
+    internal static Outcome Fight(GameplaySession game,int type,RaidTuning.Boss boss,int players,RaidTuning.Strength strength,float spells,Func<int,RaidTuning.Growth>? grow=null)
     {
         int era=ZoneExits.Era(boss.Zone);
         game.ChatInput("/bot clear");
@@ -125,8 +127,10 @@ internal static class RaidSizeChecks
         foreach(var (npc,foe) in all)
         {
         // Growth with the level is part of the creature, so only the ratio to today's strength counts.
-        (npc.Def.MaxHp,foe.MaxHp,foe.Hp,npc.CurrentHp)=(strength.Hp,strength.Hp,strength.Hp,strength.Hp);
-        (foe.DamageMin,foe.DamageMax,foe.SpellPower)=(strength.Min,strength.Max,spells);
+        var (now,power)=(strength,spells);
+        if(grow?.Invoke(npc.Def.NpcTypeId) is {} grown) (now,power)=(new((int)(foe.MaxHp*grown.Health),(int)(foe.DamageMin*grown.Blows),(int)(foe.DamageMax*grown.Blows)),grown.Blows);
+        (npc.Def.MaxHp,foe.MaxHp,foe.Hp,npc.CurrentHp)=(now.Hp,now.Hp,now.Hp,now.Hp);
+        (foe.DamageMin,foe.DamageMax,foe.SpellPower)=(now.Min,now.Max,power);
         npc.Def.IsRaidBoss=true;
         npc.Def.IsAttackable=foe.IsAttackable=true;
         npc.Def.Kind=NpcKind.Mob;
@@ -229,6 +233,22 @@ internal static class RaidSizeChecks
             if(power<.4f && target>least && (turns>1 || rounds>5)) { float less=Math.Max(least,target*.65f); hp*=less/target; target=less; power=Math.Max(power,.45f); }
         }
         GD.Print(FormattableString.Invariant($"SIZES TUNED {type}|{boss.Name}|{good}|{hp:0}|{power:0.000}|{target:0}|{(last!.Won ? "won" : "lost")}|{last.Seconds:0}|{last.Deaths}|{last.Dealt/Math.Max(1,last.Seconds):0}"));
+    }
+
+    /// <summary>sizes:giants::[times]: the groups in which the fire giants of the private castle come, or the one that GIANTS_PACK names. GIANTS=lords' health,blows,others' health,blows.</summary>
+    private static void Giants(GameplaySession game,int times)
+    {
+        var tried=OS.GetEnvironment("GIANTS").Split(',') is [var a,var b,var c,var d] ? new[] {a,b,c,d}.Select(w=>w.ToFloat()).ToArray() : null;
+        RaidTuning.Growth Of(int type)=>tried==null ? RaidTuning.InCopy("giants",type)!.Value : type is 32002 or 32054 ? new(tried[2],tried[3]) : new(tried[0],tried[1]);
+        foreach(var (name,pack) in new (string,int[])[] { ("two giants",[32002,32054]), ("King Tranix and two",[32022,32002,32002]), ("Warlord Skarlon and two",[32020,32002,32054]), ("Magi Rokyl and two",[32000,32002,32002]), ("four giants",[32002,32002,32002,32054]), ("both lords and four",[32022,32020,32002,32002,32002,32054]) })
+            for(int i=0,again=0;i<times && name.Contains(OS.GetEnvironment("GIANTS_PACK"));i++)
+            {
+                var row=new RaidTuning.Boss { Name=name,Zone="soldungb",Players=12,Minutes=4,Together=pack };
+                var o=Fight(game,pack[0],row,12,new(1,1,1),1,Of);
+                // A frightened giant ran out of everybody's sight, which the castle's walls prevent.
+                if(o.Reset && again++<times) { i--; continue; }
+                Tell("GIANTS",pack[0],row,12,o);
+            }
     }
 
     /// <summary>
