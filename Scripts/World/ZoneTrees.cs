@@ -233,7 +233,7 @@ internal static partial class ZoneTrees
     }
 
     /// <summary>The zone file lies beside the folder of its pictures.</summary>
-    private static string? SourceOf(ZoneCacheMeta meta)
+    internal static string? SourceOf(ZoneCacheMeta meta)
     {
         foreach (var material in meta.Materials)
         {
@@ -290,7 +290,7 @@ internal static partial class ZoneTrees
         for (int i = 0, count = accessor.GetProperty("count").GetInt32(); i < count; i++) to.Add(MemoryMarshal.Read<Vector3>(data.AsSpan(start + i * step, 12)));
     }
 
-    private static Transform3D Place(JsonElement node, float unitScale)
+    internal static Transform3D Place(JsonElement node, float unitScale)
     {
         float[] Numbers(string name, float[] otherwise) => node.TryGetProperty(name, out var value) ? value.EnumerateArray().Select(v => v.GetSingle()).ToArray() : otherwise;
         Transform3D placed;

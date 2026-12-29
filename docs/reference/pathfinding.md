@@ -17,7 +17,7 @@ How creatures get around walls, trees, fences and water. Code: `ZonePaths.cs` (f
 
 ## How it works
 
-- The ground is a grid of 0.6 m squares with up to 31 floors above each other. It is worked out from the zone's collision mesh, square by square, when somebody needs a way there. So there are no files to prepare, and `server-files.cmd` and the setup file need nothing new.
+- The ground is a grid of 0.6 m squares with up to 31 floors above each other. It is worked out from the zone's collision mesh with its [solid trees](solid-trees.md), square by square, when somebody needs a way there. So there are no files to prepare, and `server-files.cmd` and the setup file need nothing new.
 - Neighbouring squares that are connected form areas of at most 9.6 m. A search first plans from area to area, which also shows quickly when no way exists, and then runs an A* over the squares of the areas on that plan and next to it. The result is pulled straight wherever a body 0.7 m wide fits.
 - Searches run on a thread of their own, one at a time for each zone, chases before patrols: a patrol's search stops and starts over when a chase needs a way. The game never waits for them. A creature stands for at most a quarter of a second until its first way is known.
 - Whoever moves a creature finds its way: the server for a shared zone, the game for a private world. Nothing about ways is sent, so players see only where creatures are.

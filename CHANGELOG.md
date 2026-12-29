@@ -1,5 +1,10 @@
 # EverQuest changelog
 
+## Unreleased — Trees are solid everywhere
+
+- One could run through the trees of the Burning Woods and 20 other zones of Kunark, Velious and later. Their trunks now stop players and creatures, and hide targets. Leaves and bushes stay open. Totems, posts, crates and barrels that were open are solid as well.
+- No zone has to be prepared again. A server on a computer without EverQuest needs `server-files.cmd` once more. See [solid trees](docs/reference/solid-trees.md).
+
 ## Unreleased — Every dungeon offers a private copy
 
 - Every dungeon now asks at its entrance: the open world or a private copy, for a single player, a group, a raid or a guild. See [the list](docs/reference/raid-copies.md).
