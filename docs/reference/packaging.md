@@ -22,7 +22,7 @@
 
 ## The first launch
 
-`SetupPage` asks for one folder before the character and server pages, when there are no prepared files or the chosen folder is gone. `AssetFolder.Look` decides what it is:
+`SetupPage` asks for a folder, and if wanted a second one, before the character and server pages, when there are no prepared files or the chosen folder is gone. `AssetFolder.Look` decides what it is:
 
 | In the folder, or directly below it | What happens |
 | --- | --- |
@@ -30,6 +30,7 @@
 | `global_chr.s3d`, in up to two folders | `EqSetup` prepares it: extractor, icons, loading art, class art, spell effects. The result goes to `%APPDATA%\CampCheck\eq-assets`, or to `eq-assets-<id>` when that already holds something else |
 
 - An interrupted preparation goes on where it stopped, when the same folder is picked.
+- Two folders can be anywhere and come in either order. A choice of both is written with a semicolon between them, also in `assets.json`. `EqObjectModels.Folders` takes it apart.
 - The choice is in `assets.json` in the save folder. `run.ps1` reads it too. `--assets` and `CAMPCHECK_EQ_ASSETS` go before it.
 - Files from another folder get a zone cache of their own, `godot-cache-<id>`.
 - Sounds, music and doors come from the installations themselves (`EqObjectModels.SoundFolders` and `Installations`): first those in the chosen folder, then those in the manifest.

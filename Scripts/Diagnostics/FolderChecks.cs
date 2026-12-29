@@ -28,6 +28,13 @@ internal static class FolderChecks
             var both = AssetFolder.Look(Path.Combine(root, "both"));
             Check(both.Ready == null && both.Installations.Count == 2, "two installations side by side are both found");
             Check(both.Has.Contains("music") && both.Has.Contains("sounds") && both.Missing.Contains("icons"), $"they have {string.Join(", ", both.Has)} and lack {string.Join(", ", both.Missing)}");
+            // Two folders in different places, in either order.
+            string elsewhere = Path.Combine(root, "elsewhere", "Quarm");
+            Directory.CreateDirectory(elsewhere);
+            foreach (string name in new[] { "global_chr.s3d", "sleeper.s3d", "gfaydark.xmi" }) File.WriteAllText(Path.Combine(elsewhere, name), "older " + name);
+            foreach (string choice in new[] { $"{legends};{elsewhere}", $"{elsewhere}; \"{legends}\"" })
+                Check(AssetFolder.Look(choice) is { Ready: null, Installations.Count: 2 } apart && apart.Has.Contains("music") && apart.Has.Contains("sounds"), "two installations in different places are both found");
+            Check(!AssetFolder.Look($"{legends};{Path.Combine(root, "none")}").Usable, "a second folder that does not exist is refused");
             Check(AssetFolder.Look(legends).Installations is [var one] && AssetFolder.Same(one, legends), "one installation is found when its own folder is picked");
             Check(!AssetFolder.Look(empty).Usable && !AssetFolder.Look(Path.Combine(root, "none")).Usable && !AssetFolder.Look("").Usable, "an empty folder, one that does not exist and no folder are refused");
 
@@ -51,6 +58,18 @@ internal static class FolderChecks
             app.AddChild(page);
             page.Use(empty);
             Check(page.Status.Contains("cannot use"), $"the window says so: {page.Status}");
+            page.Use($"{legends};{elsewhere}");
+            Check(page.Found is { Installations.Count: 2 } && page.Status.StartsWith("2 EverQuest") && ((LineEdit)page.FindChild("Second", true, false)).Text == elsewhere, $"the window takes two folders: {page.Status}");
+            page.Use($"{legends};{empty}");
+            Check(page.Status.Contains(empty) && ((Button)page.FindChild("UseFolder", true, false)).Disabled, $"a useless second folder is named: {page.Status}");
+            if (OS.GetEnvironment("CAMP_CHECK_PICTURES") is { Length: > 0 } pictures && DisplayServer.GetName() != "headless")
+            {
+                page.Use($"{legends};{elsewhere}");
+                await app.ToSignal(app.GetTree().CreateTimer(1.5), SceneTreeTimer.SignalName.Timeout);
+                await app.ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+                using var image = app.GetViewport().GetTexture().GetImage();
+                image.SavePng(Path.Combine(pictures, "game-files.png"));
+            }
             page.Use(prepared);
             await page.BeginAsync();
             Check(page.Finished.IsCompleted && page.Finished.Result?.Assets == Path.GetFullPath(prepared), "Use This Folder takes prepared files at once");

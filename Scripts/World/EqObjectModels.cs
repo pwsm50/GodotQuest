@@ -61,10 +61,15 @@ internal sealed class EqObjectModels
         catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException or InvalidOperationException) { return []; }
     }
 
-    /// <summary>A folder itself and those directly in it.</summary>
-    internal static IReadOnlyList<string> Inside(string? folder)
+    /// <summary>The folders of a choice, which is one folder, or two with a semicolon between them.</summary>
+    internal static IReadOnlyList<string> Folders(string? choice)
+        => string.IsNullOrWhiteSpace(choice) ? [] : Directory.Exists(choice) ? [choice]
+            : [.. choice.Split(';').Select(f => f.Trim().Trim('"')).Where(f => f.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase)];
+
+    /// <summary>The chosen folders themselves and those directly in them.</summary>
+    internal static IReadOnlyList<string> Inside(string? choice)
     {
-        try { return folder != null && Directory.Exists(folder) ? [folder, .. Directory.GetDirectories(folder).Order(StringComparer.OrdinalIgnoreCase)] : []; }
+        try { return [.. Folders(choice).Where(Directory.Exists).SelectMany(folder => Directory.GetDirectories(folder).Order(StringComparer.OrdinalIgnoreCase).Prepend(folder))]; }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return []; }
     }
 
@@ -75,7 +80,8 @@ internal sealed class EqObjectModels
     /// <summary>Where sounds and music are looked for, in this order. The older client has the older sounds, so it goes first.</summary>
     internal static IReadOnlyList<string> SoundFolders(string assetsRoot)
     {
-        var chosen = Local(Inside(EqAssetsIndex.ChosenFolder)).OrderBy(f => f.Contains("Legends", StringComparison.OrdinalIgnoreCase));
+        // Two chosen folders come in any order, and an older client can be called anything.
+        var chosen = Local(Inside(EqAssetsIndex.ChosenFolder)).OrderBy(f => !EqSetup.IsOlder(f)).ThenBy(f => f.Contains("Legends", StringComparison.OrdinalIgnoreCase));
         return [.. chosen.Append(@"C:\TAKPv22").Append(Path.Combine(assetsRoot, "music")).Concat(Installations(assetsRoot, ""))
             .Append(@"C:\Users\Public\Daybreak Game Company\Installed Games\EverQuest Legends").Distinct(StringComparer.OrdinalIgnoreCase).Where(Directory.Exists)];
     }

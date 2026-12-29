@@ -55,7 +55,8 @@ internal class NameSearch<T> : INameSearch where T : class
     }
 
     /// <summary>Best matches first: the exact name, then names that start with the text, words that do, and names that contain all of its words.</summary>
-    internal List<Entry> Find(string text,int most,out int total)
+    /// <param name="only">Leaves out everything else.</param>
+    internal List<Entry> Find(string text,int most,out int total,Func<T,bool>? only=null)
     {
         string key=Fold(text);
         var words=key.Split(' ',StringSplitOptions.RemoveEmptyEntries);
@@ -64,6 +65,7 @@ internal class NameSearch<T> : INameSearch where T : class
         foreach(var entry in _entries)
         {
             if(!Array.TrueForAll(words,w=>entry.Text.Contains(w,StringComparison.Ordinal))) continue;
+            if(only?.Invoke(entry.Item)==false) continue;
             int rank=entry.Name==key || entry.Key==key ? 0 : entry.Key.StartsWith(key,StringComparison.Ordinal) ? 1 : entry.Key.Contains(" "+key,StringComparison.Ordinal) ? 2 : 3;
             ranks[rank*2+(Prefer?.Invoke(entry.Item)==false ? 1 : 0)].Add(entry);
         }

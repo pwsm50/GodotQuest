@@ -6,6 +6,20 @@
 - Others see it as well, if they can see you at all. Who can see whom has not changed.
 - Game and server have to be updated together.
 
+## Unreleased — Set up another computer with one file
+
+- `new-computer.cmd` installs Git, .NET and Godot where they are missing, gets the project, puts EverQuest on the desktop and starts the game. See [new computer](docs/reference/new-computer.md).
+- **Game Files** takes two EverQuest folders from different places, such as EverQuest Legends and Project Quarm. They used to have to lie side by side in one folder.
+
+## Unreleased — Give yourself any effect in debug mode
+
+- The debug window (F8) has a tab "Effects" with every buff and debuff of the classes, items and creatures. Search by name or by what an effect does, and filter by buff or debuff, type and source. "Remove all" ends them again.
+
+## Unreleased — Frozen in real ice
+
+- The ice blocks in Permafrost are solid, clear ice instead of a painted box. You can see the goblin and the two barbarians frozen inside, bent and shifted as through a thick chunk, with rime on the edges and faint clouds and cracks within.
+- The block with the crown, axe and armor in Icewell Keep is made the same way.
+
 ## Unreleased — Buttons for loot actions
 
 - Auto-loot, auto-sell and auto-destroy are buttons on each row of the loot window and of the item rules, instead of a dropdown. A click on the lit one turns it off.

@@ -10,9 +10,9 @@ public abstract partial class CampCheckApp
     /// <summary>Asks for the folder with the game's files, when there is none yet or it is gone. False when the player quits instead.</summary>
     private async Task<bool> PrepareEverQuestAsync(CmdLineOptions opts)
     {
-        bool gone = opts.Assets == null && EqAssetsIndex.ChosenFolder is { } chosen && !Directory.Exists(chosen);
+        bool gone = opts.Assets == null && EqAssetsIndex.ChosenFolder is { } chosen && !AssetFolder.Exists(chosen);
         if (!gone && !new EqSetup(EqAssetsIndex.ResolveAssetsRoot(opts.Assets)).Needed) return true;
-        if (await AskForFolderAsync(gone ? "" : EqSetup.Suggested(), gone ? $"The folder that the game used is not there any more: {EqAssetsIndex.ChosenFolder}" : null, true) is not { } pick)
+        if (await AskForFolderAsync(gone ? "" : EqSetup.Suggested(), gone ? $"The folder that the game used is not there any more: {EqAssetsIndex.ChosenFolder!.Replace(";", " and ")}" : null, true) is not { } pick)
         {
             Leave(0);
             return false;
