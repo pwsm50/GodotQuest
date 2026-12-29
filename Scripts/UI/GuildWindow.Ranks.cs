@@ -20,6 +20,7 @@ internal sealed partial class GuildWindow
         (GuildMay.OfficerNotes, "Read and write officer notes"),
         (GuildMay.Events, "Add events, and change their own"),
         (GuildMay.AllEvents, "Change and cancel everyone's events"),
+        (GuildMay.Raids, "Open private raids for the guild"),
     ];
     private VBoxContainer _rankList = null!;
     private Draft _rankName = null!;
@@ -48,12 +49,12 @@ internal sealed partial class GuildWindow
         for (int i = 0; i < Permissions.Length; i++)
         {
             var (may, text) = Permissions[i];
-            var b = _permissions[i] = Btn(p, "", 692, 100 + i * 54, 994, 50, () => { _rankMay ^= may; ShowRankButtons(); });
+            var b = _permissions[i] = Btn(p, "", 692, 100 + i * 50, 994, 46, () => { _rankMay ^= may; ShowRankButtons(); });
             b.AddThemeStyleboxOverride("normal", Style("ffffff06", "ffffff00"));
             b.AddThemeStyleboxOverride("disabled", Style("ffffff02", "ffffff00"));
             b.AddThemeStyleboxOverride("hover", Highlight());
-            _permissionTexts[i] = Txt(b, text, 64, 0, 900, 50, 23);
-            _ticks[i] = Txt(b, "", 12, 0, 44, 50, 25, Green, align: Center, bold: true);
+            _permissionTexts[i] = Txt(b, text, 64, 0, 900, 46, 23);
+            _ticks[i] = Txt(b, "", 12, 0, 44, 46, 25, Green, align: Center, bold: true);
         }
         _saveRank = Btn(p, "Save changes", 692, 712, 320, 62, SaveRank, true, 22);
         _addRank = Btn(p, "Add a rank below", 1030, 712, 320, 62, () =>

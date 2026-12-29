@@ -114,6 +114,9 @@ internal sealed partial class SharedZone : IZoneEar
         return visitor;
     }
 
+    /// <summary>A private copy that players are locked to and will come back to.</summary>
+    internal bool Kept { get; set; }
+
     /// <summary>Seconds since the zone was last put on the disk.</summary>
     internal double Unsaved { get; private set; }
 
@@ -121,8 +124,8 @@ internal sealed partial class SharedZone : IZoneEar
     internal void Save()
     {
         Unsaved = 0;
-        // A private copy ends with the server.
-        if (_world.Copy != null) { _game.Changed = false; return; }
+        // A private copy in which no boss has fallen ends with the server.
+        if (_world.Copy != null && !Kept) { _game.Changed = false; return; }
         try { _game.WriteServed(); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {

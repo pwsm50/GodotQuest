@@ -1,5 +1,14 @@
 # EverQuest changelog
 
+## Unreleased — Private raids belong to a raid or guild
+
+- The window at a raid's entrance shows which private copy you can join and how many are inside, such as "Join your raid (14 inside)".
+- Each copy belongs to one raid, group or guild. A guest who was with another raid no longer leads everyone into that raid's copy. Whoever is removed is sent out, and whoever leaves has a minute to come back.
+- Beating a boss locks you to that copy for 3 days. You can return to it until then, and to no other copy of the same raid. It keeps its dead and its corpses while it is empty and when the server is started again. No copy lacks bosses any more because of who clicked first.
+- Guilds have private raids of their own. A new permission in the guild's ranks decides who may open one. Every member who comes to the entrance is then led there, also alone. In guilds that exist already, every rank that may remove members has it.
+- The lockout window has one line for each raid.
+- Game and server have to be updated together. Rules: [Private copies of raids](docs/reference/raid-copies.md).
+
 ## Unreleased — Test players stay down until the fight is over
 
 - Test players who fell could stand up with full health in the middle of a fight, when their enemy was out of their reach for a moment. The ten seconds now begin when the fight is over.

@@ -118,6 +118,8 @@ public sealed class CharacterSave
     public List<PlayerCorpse>? Corpses {get;set;}
     /// <summary>In a private world: until when the character waits before fighting a boss in a private copy again, by creature type. A server keeps this itself.</summary>
     public Dictionary<int,long>? RaidWaits {get;set;}
+    /// <summary>In a private world: the last private copy of each raid, by the key of its entrance.</summary>
+    public Dictionary<string,string>? RaidPlaces {get;set;}
     /// <summary>On a server: up to which number the character has what the server owed it, what it has given away since the server last said that it got it, and the number of the last of those.</summary>
     public int Settled {get;set;}
     public List<Handed>? Given {get;set;}
@@ -218,8 +220,8 @@ public sealed class CharacterSave
         Bag = Pack.AllIds().ToArray();
         Bank = c.Vault.Stamped();
         ZoneLoot[world.Place] = game.Loot.Pending;
-        foreach (string old in ZoneLoot.Keys.Where(k => k != world.Place && ZoneCopy.Is(k) && DateTimeOffset.UtcNow - ZoneCopy.MadeAt(k) > TimeSpan.FromDays(7)).ToList()) ZoneLoot.Remove(old);
-        if (game.Online == null) RaidWaits = game.RaidWaits.Count > 0 ? new(game.RaidWaits) : null;
+        foreach (string old in ZoneLoot.Keys.Where(k => k != world.Place && ZoneCopy.Is(k) && DateTimeOffset.UtcNow - ZoneCopy.MadeAt(k) > TimeSpan.FromHours(Content.RaidCopies.MostWaitHours + 24)).ToList()) ZoneLoot.Remove(old);
+        if (game.Online == null) (RaidWaits, RaidPlaces) = (game.RaidWaits.Count > 0 ? new(game.RaidWaits) : null, game.RaidPlaces.Count > 0 ? new(game.RaidPlaces) : null);
         LootRules = game.Loot.Rules;
         Corpses = game.Graves.All;
         Gear = new(c.EquippedItemIds);
@@ -275,7 +277,7 @@ public sealed class CharacterSave
         yield return "quests";
         g.Loot.Restore(ZoneLoot.GetValueOrDefault(world.Place)??[],LootRules);
         g.Graves.Restore(Corpses);
-        g.RestoreWaits(RaidWaits);
+        g.RestoreWaits(RaidWaits, RaidPlaces);
         yield return "corpses";
         long passed = CooldownsAt is { } noted ? Math.Max(0, DateTimeOffset.UtcNow.ToUnixTimeSeconds() - noted) : 0;
         if (passed > NoRentSeconds) g.Character.Expire();

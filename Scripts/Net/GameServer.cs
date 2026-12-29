@@ -90,6 +90,7 @@ internal sealed partial class GameServer : Node
         _opts = opts;
         (_cache, _assets) = ZoneFolders(store.Folder, opts);
         OpenParties();
+        LoadCopies();
     }
 
     private static void Log(string text) => GD.Print($"{DateTime.Now:HH:mm:ss}  {text}");
@@ -320,7 +321,7 @@ internal sealed partial class GameServer : Node
                 foreach (var near in _guests.Values.Where(g => g.Playing && ZoneCopy.CodeOf(g.Zone) == ZoneCopy.CodeOf(guest.Zone))) TellRain(near);
                 break;
             case >= Msg.Party and <= Msg.Aid: HandleParty(guest, kind, r); break;
-            case Msg.CopyAsk: AskForCopy(guest, r.ReadShort(), r.ReadBoolean()); break;
+            case Msg.CopyAsk: AskForCopy(guest, r.ReadShort(), r.ReadBoolean(), (CopyPick)r.ReadByte()); break;
             case >= Msg.Graves and <= Msg.Consent: HandleGrave(guest, kind, r); break;
             case >= Msg.TradeAsk and <= Msg.TradeEnd: HandleTrade(guest, kind, r); break;
             case >= Msg.StallOpen and <= Msg.StallSold: HandleStall(guest, kind, r); break;
@@ -488,7 +489,7 @@ internal sealed partial class GameServer : Node
         if (!Enum.IsDefined((RaceId)look.Race) || !Enum.IsDefined((ClassId)look.Class) || !Enum.IsDefined((GenderId)look.Gender)) problem ??= "This server does not know such a character.";
         problem ??= _guests.Values.Any(g => g != guest && g.Playing && g.Look!.Name.Equals(look.Name, StringComparison.OrdinalIgnoreCase)) || _bots.Values.Any(b => b.Called.Equals(look.Name, StringComparison.OrdinalIgnoreCase)) ? "That name is already in use on this server." : null;
         problem ??= WhyClosed(guest, guest.Zone != "" && guest.Character == character ? guest.Zone : _store.Of(guest.Account!).FirstOrDefault(c => c.Id == character)?.Zone ?? "", zone);
-        problem ??= WhyNotCopy(character, zone);
+        problem ??= WhyNotCopy(guest, character, zone);
         Send(guest, Msg.Entered, w => w.Write(problem ?? ""));
         if (problem != null) { Log($"{Describe(guest)} may not enter: {problem}"); return; }
         bool arrives = guest.Look == null, back = _held.Remove(guest.Account!.Name, out var place) && place.Name == look.Name;
