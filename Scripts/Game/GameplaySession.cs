@@ -272,7 +272,7 @@ public partial class GameplaySession : Node
             if(LootPanel.Visible) LootPanel.RefreshList();
         };
         Content.NpcKilled+=(npc,_)=>{
-            NoteWait(npc);
+            NoteWait(npc.Def.NpcTypeId);
             if(ArenaFight.Escapes(npc)) { Actors.FlyAway(npc); SayFarewell(npc); }
             if(!npc.KillCredited) { Actors.ShowUnclaimedCorpse(npc); return; }
             Factions.Kill(npc.Def.FactionGroup);

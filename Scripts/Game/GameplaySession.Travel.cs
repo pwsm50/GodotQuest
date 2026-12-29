@@ -102,7 +102,11 @@ public partial class GameplaySession
         string zone = EqAssetsIndex.CleanKey(place.Zone), here = EqAssetsIndex.CleanKey(_world.ZoneCode);
         if (WhyNotGo(zone) is { } why) { ShowMessage(why, 4.0); return false; }
         if (zone == here) return onFoot ? Arrive(place) : JumpTo(place);
-        if (onFoot) TravelRequested?.Invoke(zone, place);
+        if (onFoot)
+        {
+            void Go() => TravelRequested?.Invoke(zone, place);
+            if (!ComeToRaidZone(zone, place, Go)) Go();
+        }
         else TakePort(zone, place);
         return true;
     }

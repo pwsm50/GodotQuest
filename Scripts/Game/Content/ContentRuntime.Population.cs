@@ -48,6 +48,8 @@ public sealed partial class ContentRuntime
     private ZonePopulation? _population;
     /// <summary>Set in a private copy. There every boss is present, and nothing comes back after its death.</summary>
     private readonly RaidGate? _copy;
+    /// <summary>Bosses that whoever opened this copy has to wait for. No death brings them.</summary>
+    internal HashSet<int> Barred { get; } = [];
     private float _clockTimer;
     internal readonly Dictionary<int, float> _eventLocks = new();
 
@@ -163,7 +165,7 @@ public sealed partial class ContentRuntime
             var point = npc.Def.Point!;
             if (!npc.IsAlive)
             {
-                if (npc.Off || npc.Cleared || point.Group.Limit > 0 || _copy != null && point.Event is not { Cycle: <= 0 }) continue;
+                if (npc.Off || npc.Cleared || point.Group.Limit > 0) continue;
                 if (point.Event != null)
                 {
                     if (npc.RespawnTimer < 0f) continue;
@@ -174,6 +176,8 @@ public sealed partial class ContentRuntime
                     else Occupy(npc, point.Zone.Types[point.Event.Spawn[0]], point.Event.Attacks);
                     continue;
                 }
+                // Killed in a private copy.
+                if (_copy != null && npc.RespawnTimer < 0f) continue;
                 npc.RespawnTimer = MathF.Max(0f, npc.RespawnTimer - dt);
                 if (npc.RespawnTimer <= 0f && IsActive(point)) Roll(npc);
                 continue;
@@ -217,6 +221,8 @@ public sealed partial class ContentRuntime
         }
         else if (point != null && GuardBook.Find(dead.Def.OccupantType)?.RespawnSeconds is > 0 and var soon) dead.RespawnTimer = soon;
         else if (point != null && dead.Def.Creature is { RespawnSeconds: > 0 and var timer }) dead.RespawnTimer = timer;
+        // Nothing comes back to a private copy, except what a script or another death brings.
+        if (_copy != null && point != null) dead.RespawnTimer = Idle;
         foreach (var e in _population!.Events)
         {
             if (Array.IndexOf(e.On, dead.Def.OccupantType) < 0) continue;
@@ -227,6 +233,7 @@ public sealed partial class ContentRuntime
             }
             if (e.Last && _populated.Any(n => n.IsAlive && n != dead && e.On.Contains(n.Def.OccupantType)) || _rolls.NextSingle() * 100f >= e.Chance) continue;
             int type = e.Spawn[_rolls.Next(e.Spawn.Length)];
+            if (Barred.Contains(type)) continue;
             if (e.Unique && _populated.Any(n => n.IsAlive && n.Def.OccupantType == type)) continue;
             var free = PointsOf(e).Where(n => !n.IsAlive && n != dead).ToList();
             if (e.DelayMax > 0f)
@@ -263,6 +270,7 @@ public sealed partial class ContentRuntime
         foreach (var e in _population!.Events.Where(e => e.Say != 0 && e.Say == speaker.Def.OccupantType))
         {
             int type = e.Spawn[0];
+            if (Barred.Contains(type)) continue;
             if (e.Unique && _populated.Any(n => n.IsAlive && n.Def.OccupantType == type)) continue;
             if (PointsOf(e).FirstOrDefault(n => !n.IsAlive) is { } free) Occupy(free, _population.Types[type], e.Attacks);
         }

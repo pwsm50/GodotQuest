@@ -37,7 +37,7 @@ internal sealed partial class GameServer
         if (guest.Look == null) return;
         string place = "";
         string? problem = null;
-        if (RaidGates.Of(key) is not { } gate || guest.Zone != gate.Out.Zone) problem = "You are not at that entrance.";
+        if (RaidGates.Of(key) is not { } gate || !gate.Whole && guest.Zone != gate.Out.Zone) problem = "You are not at that entrance.";
         else if (WhyClosed(guest, guest.Zone, gate.Zone) is { } closed) problem = closed;
         else if (!WorldSession.CanServe(_cache, gate.Zone)) problem = "The server has no files for this zone, so nobody can enter it in private.";
         else
@@ -51,7 +51,9 @@ internal sealed partial class GameServer
             if (copy != null)
             {
                 bool Lives(int boss) => _zones.TryGetValue(copy.Place, out var zone) ? zone.Game.IsAliveHere(boss) : !copy.Absent.Contains(boss);
-                if (waits.Where(w => Lives(w.Boss)).ToList() is { Count: > 0 } still) problem = RaidCopies.Wait(gate, still);
+                // Somebody may help with what they need not wait for, and look at what is already beaten.
+                var alive = gate.Bosses.Where(Lives).ToList();
+                if (alive.Count > 0 && waits.Where(w => alive.Contains(w.Boss)).ToList() is var still && still.Count == alive.Count) problem = RaidCopies.Wait(gate, still);
             }
             else if (RaidCopies.WhyNotOpen(gate, WaitsOf(guest)) is { } no) problem = no;
             else if (_store.Settings.MostCopies > 0 && _copies.Count >= _store.Settings.MostCopies) problem = "The host allows no more private raids at the moment.";
@@ -84,6 +86,7 @@ internal sealed partial class GameServer
         copy.Opened = true;
         zone.Game.RemoveBosses(copy.Absent);
         zone.Game.Content.NpcKilled += (npc, _) => BossFell(copy, npc.Def.NpcTypeId);
+        zone.Game.CopyWon += boss => BossFell(copy, boss);
     }
 
     private IEnumerable<string> PresentIn(Copy copy) => _guests.Values.Where(g => g.Playing && g.Zone == copy.Place).Select(g => g.Character);
@@ -114,7 +117,7 @@ internal sealed partial class GameServer
         if (!copy.Gate.Bosses.Contains(boss)) return;
         var all = PresentIn(copy).ToHashSet();
         if (copy.Fought.Remove(boss, out var fought)) all.UnionWith(fought);
-        long now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(), until = now + _store.Settings.RaidWaitHours * 3_600_000L;
+        long now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(), until = now + (copy.Gate.WaitHours > 0 ? copy.Gate.WaitHours : _store.Settings.RaidWaitHours) * 3_600_000L;
         foreach (string character in all)
         {
             if (!_store.RaidWaits.TryGetValue(character, out var waits)) _store.RaidWaits[character] = waits = [];
@@ -127,7 +130,7 @@ internal sealed partial class GameServer
         }
         _store.SaveRaidWaits();
         foreach (var guest in _guests.Values.Where(g => g.Playing && all.Contains(g.Character))) TellWaits(guest);
-        Log($"A boss has fallen in {ZoneName(copy.Place)}. {all.Count} players took part.");
+        Log($"A raid boss has fallen in {ZoneName(copy.Place)}. {all.Count} players took part.");
     }
 
     private void TellWaits(Guest guest)

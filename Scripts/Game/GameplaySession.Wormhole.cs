@@ -101,6 +101,11 @@ public partial class GameplaySession
 
     private void TakePort(string zone, SpellDestination? place)
     {
+        if (!ComeToRaidZone(zone, place, () => StartPort(zone, place))) StartPort(zone, place);
+    }
+
+    private void StartPort(string zone, SpellDestination? place)
+    {
         _leftAt = RealSeconds;
         if (PortTaken != null) PortTaken(new Port(zone, place, 0f));
         else TravelRequested?.Invoke(zone, place);

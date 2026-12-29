@@ -79,7 +79,7 @@ public partial class GameplaySession
         if (player is CollisionObject3D body) query.Exclude = [body.GetRid()];
         var hit = _world.WorldRoot.GetWorld3D().DirectSpaceState.IntersectRay(query);
         if (hit.Count == 0 || hit["collider"].AsGodotObject() != _egg) return false;
-        TouchEgg();
+        ComeToEgg();
         return true;
     }
 
@@ -89,6 +89,16 @@ public partial class GameplaySession
         if (Actors.PickCorpse(_world.CameraRig.Camera, screen) is not { } id || !Actors.IsChest(id)) return false;
         OpenCorpse(id);
         return true;
+    }
+
+    /// <summary>In the open world the egg asks whether to fight in private. In a private Arena it calls the dragons, and leads out once they are beaten.</summary>
+    internal void ComeToEgg()
+    {
+        if (_fight == null || _world.Player is not { } player || !Character.IsAlive || Character.IsUnconscious) return;
+        bool near = player.GlobalPosition.DistanceTo(_eggAt) <= EggReachMeters;
+        if (near && _world.Copy != null && _fight.Phase == ArenaPhase.Quiet && (IsShared ? _eggRests : _fight.Rests)) LeaveCopy();
+        else if (near && _world.Copy == null && RaidGates.Of(RaidGates.Egg) is { } gate && (Escape.DebugEnabled || ArenaFight.Both.All(d => ArenaFight.HasBeaten(QuestRecord.Memory, d)))) AskWhere(gate, null, TouchEgg);
+        else TouchEgg();
     }
 
     internal void TouchEgg()
@@ -226,6 +236,11 @@ public partial class GameplaySession
     {
         _fight!.ReadyMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + ArenaFight.RestMs;
         TurnFight(ArenaPhase.Quiet);
+        if (_world.Copy != null)
+        {
+            NoteWait(RaidGates.BothDragons);
+            CopyWon?.Invoke(RaidGates.BothDragons);
+        }
         if (IsServer) Changed = true;
         else WorldChanged?.Invoke();
     }

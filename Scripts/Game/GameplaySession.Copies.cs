@@ -25,6 +25,8 @@ public partial class GameplaySession
 
     private readonly List<(RaidGate Gate, DragonEgg Crystal, Vector3 At)> _crystals = new();
     private bool _copiesSwept, _asksCopy;
+    /// <summary>Where the player wants to arrive in the copy that they have asked for.</summary>
+    private SpellDestination? _copySpot;
 
     // ------------------------------------------------------------------------------------------------ the copy itself
 
@@ -44,12 +46,18 @@ public partial class GameplaySession
 
     internal void RemoveBosses(IEnumerable<int> types)
     {
-        foreach (int type in types)
+        foreach (int type in types.ToList())
+        {
+            Content.Barred.Add(type);
             foreach (var npc in Content.Npcs.Where(n => n.IsAlive && n.Def.NpcTypeId == type).ToList()) Content.Vanish(npc);
+        }
     }
 
-    internal bool IsAliveHere(int type) => Content.Npcs.Any(n => n.IsAlive && n.Def.NpcTypeId == type);
-    internal bool FightsHere(int type) => Content.Npcs.Any(n => n.IsAlive && n.Def.NpcTypeId == type && MobOf(n)?.Aggroed == true);
+    /// <summary>In a copy of the Arena: both dragons have been beaten.</summary>
+    internal event Action<int>? CopyWon;
+
+    internal bool IsAliveHere(int type) => type == RaidGates.BothDragons ? _fight is { Rests: false } : Content.Npcs.Any(n => n.IsAlive && n.Def.NpcTypeId == type);
+    internal bool FightsHere(int type) => type == RaidGates.BothDragons ? _fight?.Phase == ArenaPhase.Fighting : Content.Npcs.Any(n => n.IsAlive && n.Def.NpcTypeId == type && MobOf(n)?.Aggroed == true);
 
     /// <summary>
     /// Whether going to this zone means staying in this place. A spell that leads to somewhere in the same zone takes the player out of a
@@ -85,7 +93,7 @@ public partial class GameplaySession
             crystal.Position = at;
             _crystals.Add((gate, crystal, at));
         }
-        if (_world.Gate is { } here) Say(ChatKind.System, $"{here.Name}, private. {(here.Crystal != null ? "The crystal" : "The entrance")} leads back out.");
+        if (_world.Gate is { } here) Say(ChatKind.System, $"{here.Name}, private." + (here.Whole ? "" : $" {(here.Crystal != null ? "The crystal" : "The entrance")} leads back out."));
     }
 
     internal IEnumerable<Vector3> CrystalsForTest => _crystals.Select(c => c.At);
@@ -113,26 +121,52 @@ public partial class GameplaySession
         if (!Character.IsAlive || _world.Player is not { } player) return false;
         if (_world.Copy != null)
         {
-            if (gate.Key != _world.Gate?.Key) return false;
+            if (gate.Key != _world.Gate?.Key || gate.Whole) return false;
             LeaveCopy();
             return true;
         }
         // From behind it is the way out for whoever is in there in the open world.
         if (open != null && _world.Landing(gate.In) is var (inside, _) && _world.Landing(gate.Out) is var (outside, _)
             && player.GlobalPosition.DistanceTo(inside) < player.GlobalPosition.DistanceTo(outside)) return false;
-        Vector3 at = player.GlobalPosition;
-        string who = Parties.InRaid(Character) ? "for your raid" : Parties.Own is { Members.Count: > 1 } ? "for your group" : "for you alone";
-        var waits = Escape.DebugEnabled ? [] : RaidCopies.Waits(gate, RaidWaits);
-        string detail = $"Private is a copy {who}." + (waits.Count > 0 ? " " + (gate.Bosses.Length == 1 ? "Your wait" : "Your shortest wait") + $" there ends in {Game.Social.Persona.Span(waits.Min(w => w.Seconds))}." : "");
-        Gate.Ask(gate.Name, detail, open != null ? "Open World" : "Stay", () => AskForCopy(gate), () => open?.Invoke(),
-            () => Character.IsAlive && _world.Player is { } p && p.GlobalPosition.DistanceTo(at) < 12f);
+        AskWhere(gate, null, open);
         return true;
     }
 
+    /// <summary>
+    /// On the way into a whole raid zone, by foot, portal or spell, the player chooses between the open world and a private copy. False when
+    /// the zone is none, or when this is already the way back into a copy.
+    /// </summary>
+    /// <param name="open">Goes on into the open world.</param>
+    private bool ComeToRaidZone(string zone, SpellDestination? place, Action open)
+    {
+        if (ZoneCopy.Is(zone) || RaidGates.ByZone(EqAssetsIndex.CleanKey(zone)) is not { } gate || !Character.IsAlive || _world.Player == null || TravelRequested == null) return false;
+        AskWhere(gate, place, () =>
+        {
+            // The test players whom the spell has taken along have waited for the answer too.
+            for (int i = 0; i < _boundAway.Count; i++) if (_boundAway[i].Place == place) _boundAway[i] = _boundAway[i] with { At = RealSeconds };
+            open();
+        });
+        return true;
+    }
+
+    private void AskWhere(RaidGate gate, SpellDestination? spot, Action? open)
+    {
+        Vector3 at = _world.Player!.GlobalPosition;
+        string who = Parties.InRaid(Character) ? "for your raid" : Parties.Own is { Members.Count: > 1 } ? "for your group" : "for you alone";
+        var waits = Escape.DebugEnabled ? [] : RaidCopies.Waits(gate, RaidWaits);
+        string detail = $"Private is a copy {who}.";
+        if (waits.Count == gate.Bosses.Length && waits.Count > 0) detail += $" Your wait there ends in {Game.Social.Persona.Span(waits.Min(w => w.Seconds))}.";
+        else if (waits.Count > 0) detail += $" {waits.Count} of its {gate.Bosses.Length} bosses would be missing, because you have beaten {(waits.Count == 1 ? "it" : "them")}.";
+        Gate.Ask(gate.Name, detail, open != null ? "Open World" : "Stay", () => AskForCopy(gate, spot), () => open?.Invoke(),
+            () => Character.IsAlive && _world.Player is { } p && p.GlobalPosition.DistanceTo(at) < 12f);
+    }
+
     /// <summary>Wants to go into a private copy, a new one or the one of their friends.</summary>
-    internal void AskForCopy(RaidGate gate)
+    /// <param name="spot">Where they want to arrive, or null for the usual place.</param>
+    internal void AskForCopy(RaidGate gate, SpellDestination? spot = null)
     {
         if (!Character.IsAlive || _asksCopy) return;
+        _copySpot = spot;
         if (WhyNotGo(gate.Zone) is { } closed) { ShowMessage(closed, 4.0); return; }
         if (Online != null)
         {
@@ -146,7 +180,7 @@ public partial class GameplaySession
             if (!Escape.DebugEnabled && RaidCopies.WhyNotOpen(gate, RaidWaits) is { } no) { ShowMessage(no, 6.0); Say(ChatKind.System, no); return; }
             place = ZoneCopy.Make(gate);
         }
-        GoTo(place, gate.In);
+        GoTo(place, spot ?? gate.In);
     }
 
     private void LeaveCopy()
@@ -175,7 +209,7 @@ public partial class GameplaySession
                 _asksCopy = false;
                 string place = r.ReadString(), why = r.ReadString();
                 if (why != "") { ShowMessage(why, 6.0); Say(ChatKind.System, why); }
-                else if (ZoneCopy.GateOf(place) is { } gate && Character.IsAlive) GoTo(place, gate.In);
+                else if (ZoneCopy.GateOf(place) is { } gate && Character.IsAlive) GoTo(place, _copySpot ?? gate.In);
                 break;
             case Msg.CopyGone: EndCopy(r.ReadString()); break;
             case Msg.RaidWaits:
@@ -189,18 +223,21 @@ public partial class GameplaySession
     {
         if (!ZoneCopy.Is(place)) return;
         if (place == _world.Copy) { ShowMessage(RaidCopies.Gone, 5.0); LeaveCopy(); return; }
-        if (OutsideOf(place) is { } outside)
+        if (ZoneCopy.GateOf(place) is { } left)
         {
+            // A zone that this computer has not prepared gives no place to put them. Then they lie where they fell, in the open world.
+            var outside = OutsideOf(place);
             int n = 0;
             foreach (var corpse in Graves.All.Where(c => c.Zone == place).ToList())
             {
-                corpse.Zone = outside.Zone;
-                // Side by side, so that each can be clicked.
-                var step = new Vector3(MathF.Cos(outside.Yaw), 0f, -MathF.Sin(outside.Yaw)) * ((n + 1) / 2 * (n % 2 == 0 ? 1f : -1f));
+                corpse.Zone = outside?.Zone ?? left.Zone;
                 n++;
-                Graves.Move(corpse, outside.At.X + step.X, outside.At.Y, outside.At.Z + step.Z);
+                if (outside is not var (_, front, yaw)) { Graves.Move(corpse, corpse.X, corpse.Y, corpse.Z); continue; }
+                // Side by side, so that each can be clicked.
+                var step = new Vector3(MathF.Cos(yaw), 0f, -MathF.Sin(yaw)) * (n / 2 * (n % 2 == 0 ? -1f : 1f));
+                Graves.Move(corpse, front.X + step.X, front.Y, front.Z + step.Z);
             }
-            if (n > 0) Say(ChatKind.System, $"{ZoneCopy.GateOf(place)!.Name} has closed. {(n == 1 ? "Your corpse lies" : "Your corpses lie")} in front of the entrance.");
+            if (n > 0) Say(ChatKind.System, $"{left.Name} has closed. {(n == 1 ? "Your corpse lies" : "Your corpses lie")} in {ZoneNames.Of(outside?.Zone ?? left.Zone)}.");
             _gravesChanged |= n > 0;
         }
         CopyClosed?.Invoke(place);
@@ -240,10 +277,10 @@ public partial class GameplaySession
     }
 
     /// <summary>A boss has fallen in a private copy.</summary>
-    private void NoteWait(SpawnedNpc npc)
+    private void NoteWait(int boss)
     {
-        if (Online != null || _world.Gate is not { } gate || !gate.Bosses.Contains(npc.Def.NpcTypeId)) return;
-        RaidWaits[npc.Def.NpcTypeId] = DateTimeOffset.UtcNow.AddHours(RaidCopies.WaitHours).ToUnixTimeMilliseconds();
+        if (IsServer || Online != null || _world.Gate is not { } gate || !gate.Bosses.Contains(boss)) return;
+        RaidWaits[boss] = DateTimeOffset.UtcNow.AddHours(gate.WaitHours > 0 ? gate.WaitHours : RaidCopies.WaitHours).ToUnixTimeMilliseconds();
         WorldChanged?.Invoke();
     }
 }

@@ -45,7 +45,9 @@ internal static class CopyChecks
         Rules(Check);
         foreach (var gate in Prepared(app.World!).ToList())
         {
-            GD.Print($"COPIES -- {gate.Name}");
+            GD.Print($"COPIES -- {gate.Name}, {gate.Bosses.Length} bosses");
+            if (gate.Key == RaidGates.Egg) { await Arena(app, gate, Check, Until, Wait); continue; }
+            if (gate.Whole) { await Zone(app, gate, Check, Until, Wait); continue; }
             GameplaySession Game() => app.World!.Gameplay!;
             async Task Arrive(string place) => await Until(() => app.World is { Gameplay: not null } w && w.Place == place && !app.Entering, "the way to " + place, 90);
             async Task Outside()
@@ -186,6 +188,121 @@ internal static class CopyChecks
         return passed;
     }
 
+    /// <summary>The egg in the Arena, which has a fight of its own.</summary>
+    private static async Task Arena(CampCheckApp app, RaidGate gate, Action<bool, string> check, Func<Func<bool>, string, double, Task> until, Func<double, Task> wait)
+    {
+        GameplaySession Game() => app.World!.Gameplay!;
+        async Task Arrive(Func<WorldSession, bool> there, string what)
+        {
+            await until(() => app.World is { Gameplay: not null } w && there(w) && !app.Entering, what, 90);
+            Game().Character.DebugUnkillable = true;
+            await wait(.5);
+        }
+        await app.TravelAsync(app.World!, gate.Out.Zone, gate.Out);
+        await Arrive(w => w.Place == "arena", "the Arena");
+        Game().ComeToEgg();
+        check(!Game().Gate.Visible && Game().DragonFight!.Phase == ArenaPhase.Quiet, "the egg offers nothing to somebody who has not beaten both");
+        foreach (var d in ArenaFight.Both) ArenaFight.Note(Game().QuestRecord.Memory, d.Type);
+        Game().ComeToEgg();
+        check(Game().Gate.Visible, "to others it offers a private Arena: " + Game().Gate.DetailForTest);
+        Game().Gate.PrivateForTest.EmitSignal(BaseButton.SignalName.Pressed);
+        await Arrive(w => w.Copy != null, "the private Arena");
+        Game().ComeToEgg();
+        check(!Game().Gate.Visible && Game().DragonFight!.Phase == ArenaPhase.Arriving, "in there it calls them at once");
+        await until(() => Game().FightsHere(RaidGates.BothDragons), "the dragons", 60);
+        foreach (var d in ArenaFight.Both)
+        {
+            var npc = Game().Content.FindNpc(d.Id)!;
+            await until(() => Game().MobOf(npc) != null, d.Name, 10);
+            Game().Combat.DebugKill(Game().MobOf(npc)!);
+            await wait(.5);
+        }
+        await until(() => Game().RaidWaits.ContainsKey(RaidGates.BothDragons), "the end of the fight", 20);
+        double hours = (Game().RaidWaits[RaidGates.BothDragons] - DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()) / 3_600_000.0;
+        check(hours is > 23.9 and <= 24 && Game().RaidWaits.Count == 1, $"the player waits {hours:0.0} hours, and not for the lairs");
+        app.World!.Player!.SetDebugMovement(true, true);
+        app.World.Player.TeleportTo(Game().EggAt + new Vector3(3, .3f, 3));
+        await wait(.2);
+        Game().ComeToEgg();
+        await Arrive(w => w.Copy == null, "the way out");
+        check(!Game().DragonFight!.Rests, "the egg of the open world does not rest");
+    }
+
+    /// <summary>A whole raid zone. It may be a stand-in, because nobody has to walk anywhere.</summary>
+    private static async Task Zone(CampCheckApp app, RaidGate gate, Action<bool, string> check, Func<Func<bool>, string, double, Task> until, Func<double, Task> wait)
+    {
+        GameplaySession Game() => app.World!.Gameplay!;
+        async Task Arrive(Func<WorldSession, bool> there, string what)
+        {
+            await until(() => app.World is { Gameplay: not null } w && there(w) && !app.Entering, what, 90);
+            Game().Character.DebugUnkillable = true;
+            // The stand-ins have places without a floor.
+            app.World!.Player!.SetDebugMovement(true, true);
+            await wait(.5);
+        }
+        var door = gate.In with { X = gate.In.X + 40 };
+        async Task Outside()
+        {
+            await app.TravelAsync(app.World!, gate.Out.Zone, gate.Out);
+            await Arrive(w => w.Place == gate.Out.Zone, "the zone in front");
+            // Whoever wants to go to such a place is strong enough, and Kunark and its followers are open.
+            PlaneAccess.SetAll(Game().QuestRecord.Memory, true);
+            Game().Character.SetLevel(65);
+        }
+        await Outside();
+        check(Game().Travel(door, onFoot: true) && Game().Gate.Visible && app.World!.Place == gate.Out.Zone, "the way in asks where to: " + Game().Gate.DetailForTest);
+        Game().Gate.OpenForTest.EmitSignal(BaseButton.SignalName.Pressed);
+        await Arrive(w => w.Place == gate.Zone, "the open world's zone");
+        int all = Game().Content.Npcs.Count;
+        await Outside();
+        var ground = app.World!.Player!.GlobalPosition;
+        bool company = float.IsFinite(app.World.ClosestFloor(ground.X, ground.Z, ground.Y, 4f, float.NaN));
+        if (company)
+        {
+            Game().ChatInput("/bot 2");
+            await until(() => Game().TestPlayers.Count() == 2, "test players", 20);
+        }
+        Game().Travel(door, onFoot: true);
+        Game().Gate.PrivateForTest.EmitSignal(BaseButton.SignalName.Pressed);
+        await Arrive(w => w.Copy != null, "the copy");
+        string place = app.World!.Place;
+        check(ZoneCopy.GateOf(place) == gate && Game().Content.Npcs.Count == all, $"all {all} creatures of the zone are in the copy");
+        check(!company || app.World.Landing(door) is not var (spot, _) || !float.IsFinite(app.World.ClosestFloor(spot.X, spot.Z, spot.Y, 4f, float.NaN)) || new Vector2(spot.X - app.World.Player!.GlobalPosition.X, spot.Z - app.World.Player.GlobalPosition.Z).Length() < 3f, "the player arrives where the way in leads");
+        // They need ground, which a stand-in does not have everywhere.
+        var feet = app.World.Player!.GlobalPosition;
+        if (company && float.IsFinite(app.World.ClosestFloor(feet.X, feet.Z, feet.Y, 4f, float.NaN))) await until(() => Game().TestPlayers.Count() == 2, "the test players to come along", 10);
+        Game().ChatInput("/bot clear");
+        var boss = Bosses(Game(), gate).Where(n => n.IsAlive).OrderBy(n => n.Def.Level).FirstOrDefault();
+        if (boss == null)
+        {
+            GD.Print("COPIES      its bosses need the real water, or come from a script");
+            await app.TravelAsync(app.World!, gate.Out.Zone, gate.Out);
+            await Arrive(w => w.Place == gate.Out.Zone, "the zone in front");
+            return;
+        }
+        int others = Bosses(Game(), gate).Count(n => n.IsAlive);
+        var small = Game().Content.Npcs.First(n => n is { IsAlive: true, Def: { IsRaidBoss: false, Kind: NpcKind.Mob, Point.Event: null } } && !gate.Bosses.Contains(n.Def.NpcTypeId));
+        foreach (var npc in new[] { small, boss })
+        {
+            app.World.Player!.TeleportTo(At(npc) + new Vector3(6, 1, 0));
+            await until(() => Game().MobOf(npc) != null, npc.Name, 10);
+            Game().Combat.DebugKill(Game().MobOf(npc)!);
+            await until(() => !npc.IsAlive, "its end", 10);
+        }
+        check(Game().RaidWaits.Keys.SequenceEqual([boss.Def.NpcTypeId]) && small.RespawnTimer < 0f && boss.RespawnTimer < 0f, $"the player waits for {boss.Name} only, and nothing comes back, neither it nor {small.Name}");
+        var window = Game().Gate;
+        check(Game().Travel(gate.Out, onFoot: true) && !window.Visible, "nobody is asked on the way out");
+        await Arrive(w => w.Place == gate.Out.Zone, "the zone in front");
+        foreach (string file in Directory.GetFiles(WorldSave.DirectoryPath, place + ".json*")) File.SetLastWriteTimeUtc(file, DateTime.UtcNow.AddMinutes(-31));
+        Game().Travel(door);
+        check(Game().Gate.Visible && (gate.Bosses.Length == 1 || Game().Gate.DetailForTest.Contains($"1 of its {gate.Bosses.Length} bosses")), "a port asks too: " + Game().Gate.DetailForTest);
+        if (gate.Bosses.Length == 1) { Game().Gate.Hide(); return; }
+        Game().Gate.PrivateForTest.EmitSignal(BaseButton.SignalName.Pressed);
+        await Arrive(w => w.Copy != null && w.Place != place, "another copy");
+        check(!Game().IsAliveHere(boss.Def.NpcTypeId) && Bosses(Game(), gate).Count(n => n.IsAlive) == others - 1, $"{boss.Name} is missing from it, everybody else is there");
+        Game().RaidWaits.Clear();
+    }
+
     private static void Rules(Action<bool, string> check)
     {
         foreach (var gate in RaidGates.All)
@@ -232,6 +349,77 @@ internal static class CopyChecks
         {
             await app.TravelAsync(app.World!, gate.Out.Zone, gate.Out);
             await Arrive(w => w.Place == gate.Out.Zone, "the zone outside");
+        }
+
+        if (gate.Whole)
+        {
+            await Outside();
+            Game().Character.SetLevel(60);
+            Game().ChatInput("/invite " + look.Name);
+            check(await friend.EnterAsync(character, gate.Out.Zone, look, Game().MoveNow()) == null, "the friend comes along");
+            if (offer == "") { await wait(1); Game().ChatInput("/invite " + look.Name); }
+            await until(() => offer != "", "the invitation", 5);
+            friend.Tell(Msg.PartyAnswer, w => w.Write(true));
+            await until(() => Game().Parties.Own?.Members.Count == 2, "the group", 5);
+            bool egg = gate.Key == RaidGates.Egg;
+            if (egg)
+            {
+                foreach (var d in ArenaFight.Both) ArenaFight.Note(Game().QuestRecord.Memory, d.Type);
+                Game().ComeToEgg();
+            }
+            else Game().Travel(gate.In, onFoot: true);
+            check(Game().Gate.DetailForTest.Contains("your group"), Game().Gate.DetailForTest);
+            Game().Gate.PrivateForTest.EmitSignal(BaseButton.SignalName.Pressed);
+            await Arrive(w => w.Copy != null, "the copy");
+            string shared = app.World!.Place;
+            app.World.Player!.SetDebugMovement(true, true);
+            check((await Ask()).Place == shared && await friend.EnterAsync(character, shared, look, Game().MoveNow()) == null, "the friend is led into the same one: " + shared);
+            await until(() => Game().OtherPlayers.Any(), "the two to see each other", 10);
+            int expected = 0;
+            if (egg)
+            {
+                app.World.Player.TeleportTo(Game().EggAt + new Vector3(3, .3f, 3));
+                await wait(.5);
+                Game().ComeToEgg();
+                await until(() => ArenaFight.Both.All(d => Game().Content.FindNpc(d.Id) is { IsAlive: true }), "the dragons", 60);
+                app.World.Player.TeleportTo(Game().RingMiddle + new Vector3(0, .5f, 12));
+                await until(() => ArenaFight.Both.All(d => Game().MobOf(Game().Content.FindNpc(d.Id)!) != null), "both", 10);
+                await wait(1.5);
+                var both = ArenaFight.Both.Select(d => Game().Content.FindNpc(d.Id)!).ToArray();
+                foreach (var npc in both) Game().Combat.DamageMob(Game().MobOf(npc)!, (int)(ArenaFight.Health * .985f), "a check");
+                await until(() => both.All(n => Game().MobOf(n)!.Hp <= ArenaFight.Health * .02f), "both to be nearly beaten", 10);
+                foreach (var npc in both)
+                {
+                    Game().Combat.DebugKill(Game().MobOf(npc)!);
+                    await until(() => !npc.IsAlive, "a dragon's end", 10);
+                }
+                expected = RaidGates.BothDragons;
+            }
+            else
+            {
+                var weak = Bosses(Game(), gate).Where(n => n.IsAlive).OrderBy(n => n.Def.Level).First();
+                app.World.Player.TeleportTo(At(weak) + new Vector3(6, 1, 0));
+                await until(() => Game().MobOf(weak) != null, weak.Name, 10);
+                Game().Combat.DebugKill(Game().MobOf(weak)!);
+                await until(() => !weak.IsAlive, "its end", 10);
+                expected = weak.Def.NpcTypeId;
+            }
+            await until(() => waits.Count > 0 && Game().RaidWaits.Count > 0, "word of the wait to both", 20);
+            double left = (waits.Values.First() - DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()) / 3_600_000.0;
+            check(waits.Keys.SequenceEqual([expected]) && Game().RaidWaits.Keys.SequenceEqual([expected]) && Math.Ceiling(left) == (egg ? 24 : 72), $"both wait {left:0.0} hours, for that victory only");
+            tell("load");
+            var again = await Ask();
+            check(again.Place == shared, "they may go back to it, because " + (egg ? "it is over" : "other bosses live there"));
+            if (egg)
+            {
+                app.World.Player.TeleportTo(Game().EggAt + new Vector3(3, .3f, 3));
+                await wait(.5);
+                Game().ComeToEgg();
+            }
+            else Game().Travel(gate.Out, onFoot: true);
+            await Arrive(w => w.Place == gate.Out.Zone, "the way out");
+            check(!egg || Game().DragonFight is { Phase: ArenaPhase.Quiet } fight && Game().Egg is { Awake: true } or null, "outside nothing has changed");
+            return;
         }
 
         check((await Ask()).Why.Contains("not at that entrance"), "nobody opens a raid from somewhere else");
