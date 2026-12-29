@@ -1,5 +1,9 @@
 # EverQuest changelog
 
+## Unreleased — What walls hide is not drawn
+
+- Ground, buildings, trees and creatures behind walls, floors or hills are left out, inside buildings of outdoor zones as in dungeons. They are there in the same frame in which they come into view, and their shadows stay. F12 in debug mode shows what is left out. See [leaving out what is behind walls](docs/reference/wall-culling.md).
+
 ## Unreleased — The meteorite in the Burning Woods smolders
 
 - The meteorite in its crater is dark crust over glowing cracks now, on burnt ground. It lights the crater, smokes and throws embers, and the air over it shimmers. It is only a look and hurts nobody. See [the meteorite](docs/reference/meteorite.md).

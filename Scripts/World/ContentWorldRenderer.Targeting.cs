@@ -256,6 +256,7 @@ public partial class ContentWorldRenderer
             return;
         }
 
+        if (_target != null) Unwall(_target.Id);
         var model = _playerTarget?.ModelRoot;
         if (_target != null && _actors.TryGetValue(_target.Id,out var actor)) model = actor.Model;
         if (model == null) return;

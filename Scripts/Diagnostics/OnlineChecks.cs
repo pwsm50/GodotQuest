@@ -434,6 +434,12 @@ internal static class OnlineChecks
                 await UnseenChecks.World(game, app.World!, Check);
                 return failures == 0;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "walls")
+            {
+                await Until(() => game.HasCreatures, "the server's creatures", 30);
+                await WallChecks.World(game, app.World!, Check, name => Picture(name, .4));
+                return failures == 0;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "cull")
             {
                 await Until(() => game.HasCreatures, "the server's creatures", 30);

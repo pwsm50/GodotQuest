@@ -9,6 +9,9 @@ internal sealed record ZoneBlock(int X, int Z, ArrayMesh Mesh, int Triangles, bo
 {
     /// <summary>The still water in it, by material.</summary>
     internal List<(ShaderMaterial Look, Vector3[] Tops)> Waters { get; init; } = [];
+    /// <summary>For a solid block, what its mesh was made of, surface by surface.</summary>
+    internal CampCheck.Shared.MeshSurfaceData[] Surfaces { get; init; } = [];
+    internal Material[] Materials { get; init; } = [];
 }
 
 /// <summary>
@@ -35,6 +38,8 @@ public partial class ZoneRenderer : Node3D
 
     /// <summary>What keeps the light of fires and lamps in.</summary>
     internal ZoneWalls Walls { get; private set; } = null!;
+    /// <summary>Leaves out what walls hide from the camera.</summary>
+    internal WallCulling Culling { get; private set; } = null!;
     /// <summary>The bleeding portal in the Feerrott.</summary>
     internal PortalNode? FearPortal { get; set; }
 
@@ -46,9 +51,11 @@ public partial class ZoneRenderer : Node3D
         Ground = blocks.Where(b => b.Solid && b.Ground.Length > 0).Select(b => b.Ground).ToArray();
         Pools = blocks.Where(b => !b.Solid).SelectMany(b => b.Ground).ToArray();
         Waters = blocks.SelectMany(b => b.Waters).GroupBy(w => w.Look).Select(g => (g.Key, g.SelectMany(w => w.Tops).ToArray())).ToList();
+        Culling = new WallCulling();
         foreach (var block in blocks)
         {
-            AddChild(new MeshInstance3D
+            MeshInstance3D drawn;
+            AddChild(drawn = new MeshInstance3D
             {
                 Name = $"Block_{block.X}_{block.Z}_{(block.Solid ? "solid" : "clear")}",
                 Mesh = block.Mesh,
@@ -57,9 +64,11 @@ public partial class ZoneRenderer : Node3D
                 ExtraCullMargin = 3f,
                 CastShadow = block.Solid ? GeometryInstance3D.ShadowCastingSetting.On : GeometryInstance3D.ShadowCastingSetting.Off,
             });
+            Culling.Take(drawn, block);
             BlockCount++;
             DrawCount += block.Mesh.GetSurfaceCount();
             Triangles += block.Triangles;
         }
+        AddChild(Culling);
     }
 }

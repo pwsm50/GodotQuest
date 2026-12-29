@@ -136,8 +136,8 @@ public static class ZoneCacheReader
         foreach (var (at, block) in solid)
         {
             // Godot drops what goes over 256 surfaces in one mesh, and Qeynos has more materials than that in a block.
-            foreach (var joined in block.Select(b => Join(b.Key, b.Value)).Chunk(256))
-                if (BuildMesh([.. joined], materials) is { } mesh) result.Add(new ZoneBlock(at.X, at.Z, mesh, joined.Sum(s => s.TriangleCount), true, Tops(joined.Where(s => s.MaterialId < 0 || s.MaterialId >= materials.Length || materials[s.MaterialId] is StandardMaterial3D { Transparency: BaseMaterial3D.TransparencyEnum.Disabled }))));
+            foreach (var joined in block.Select(b => Join(b.Key, b.Value)).Where(s => s.VertexCount > 0 && s.Indices.Length >= 3).Chunk(256))
+                if (BuildMesh([.. joined], materials) is { } mesh) result.Add(new ZoneBlock(at.X, at.Z, mesh, joined.Sum(s => s.TriangleCount), true, Tops(joined.Where(s => s.MaterialId < 0 || s.MaterialId >= materials.Length || materials[s.MaterialId] is StandardMaterial3D { Transparency: BaseMaterial3D.TransparencyEnum.Disabled }))) { Surfaces = joined, Materials = materials });
         }
         return result;
     }
@@ -185,7 +185,7 @@ public static class ZoneCacheReader
         return BuildMesh(surfaces, materials);
     }
 
-    private static ArrayMesh? BuildMesh(List<MeshSurfaceData> surfaces, Material[] materials)
+    internal static ArrayMesh? BuildMesh(List<MeshSurfaceData> surfaces, Material[] materials)
     {
         EngineWork.StopIfClosing();
         var mesh = new ArrayMesh();

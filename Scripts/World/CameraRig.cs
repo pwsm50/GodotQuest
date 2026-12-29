@@ -121,6 +121,7 @@ public partial class CameraRig : Node3D
             Near = 0.1f,
             Far = 1800f,
             Current = true,
+            CullMask = 0xFFFFFu & ~WallCulling.HiddenLayer,
         };
         AddChild(Camera);
         UpdateCamera();

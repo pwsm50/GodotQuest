@@ -46,6 +46,9 @@ public partial class ContentWorldRenderer : Node3D
         public bool Resting;
         public double Missed;
         public float Busy;
+        /// <summary>For how long walls have been in front of all of it, and what of it is left out since.</summary>
+        public float Covered;
+        public List<(GeometryInstance3D Part, uint Layers)>? Walled;
         public NearMobTemplate Template = null!;
         public List<ActorPlayer> AnimPlayers = new();
         public AvatarAnimState AnimState = AvatarAnimState.Idle;

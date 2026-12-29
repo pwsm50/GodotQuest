@@ -278,7 +278,10 @@ internal sealed partial class DetachedCamera : Node
         if (node.VisibilityRangeEnd > 0f || node.VisibilityRangeBegin > 0f)
             RenderingServer.InstanceGeometrySetVisibilityRange(piece.Rid, 0f, 0f, 0f, 0f, RenderingServer.VisibilityRangeFadeMode.Disabled);
         piece.Marked = !piece.Seen;
-        if (piece.Seen || Skipped == Show.All) return;
+        if (piece.Seen) return;
+        // What walls hide is on a layer that no camera sees.
+        if (piece.Walled && Skipped != Show.Hidden) RenderingServer.InstanceSetLayerMask(piece.Rid, OwnLayer);
+        if (Skipped == Show.All) return;
         if (Skipped == Show.Red) RenderingServer.InstanceGeometrySetMaterialOverlay(piece.Rid, _red.GetRid());
         // Its shadow can still fall into the view, so that stays.
         else if (node.CastShadow == GeometryInstance3D.ShadowCastingSetting.Off) RenderingServer.InstanceSetLayerMask(piece.Rid, 0);
@@ -303,7 +306,8 @@ internal sealed partial class DetachedCamera : Node
         {
             var some = _watch.Pieces.Where(p => kind == null || p.Kind == kind).ToList();
             int seen = some.Count(p => p.Seen);
-            return $"{name}:  {seen:N0} drawn,  {some.Count - seen:N0} skipped";
+            int walled = some.Count(p => p.Walled);
+            return $"{name}:  {seen:N0} drawn,  {some.Count - seen:N0} skipped" + (kind == null && walled > 0 ? $"  ({walled:N0} by walls)" : "");
         }
         long all = _watch.Pieces.Sum(p => (long)p.Triangles), drawn = _watch.Pieces.Where(p => p.Seen).Sum(p => (long)p.Triangles);
         _counts.Text = string.Join("\n", Line("Pieces", null), Line("Zone", CullWatch.Kind.Zone), $"Zone triangles:  {(all == 0 ? 0 : 100 * drawn / all)}% drawn",

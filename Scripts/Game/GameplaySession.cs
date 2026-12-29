@@ -191,7 +191,7 @@ public partial class GameplaySession : Node
     private void MakeOverlays(CharacterSave? save)
     {
         Actors = new ContentWorldRenderer(Content, _world.TakeModels(), _world.AssetsRoot) { Water = _world.Water, Sea = () => _world.Sea, DeckLift = LiftOnDeck, Surfaces = () => _world.Zone?.Walls,
-            Sunlight = () => _world.Sun, Lamps = () => LightShadows.Casting,
+            Sunlight = () => _world.Sun, Lamps = () => LightShadows.Casting, Walls = () => _world.Zone?.Culling,
             Ground = (x, z, y) => _world.ClosestFloor(x, z, y, ContentWorldRenderer.LegReachMeters, float.NaN) };
         // By far the most work, and nothing below needs it.
         var bodies = EngineWork.Run(Actors.SpawnAll);

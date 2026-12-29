@@ -14,7 +14,7 @@ internal sealed partial class LightShadows : Node3D
     internal const uint ZoneLayer = 1u << 10;
     internal const uint WallLayer = 1u << 11;
     /// <summary>Whoever carries a light that has a shadow. They would stand in it themselves.</summary>
-    private const uint BearerLayer = 1u << 12;
+    internal const uint BearerLayer = 1u << 12;
     private const float Often = .15f, Fade = .5f, Stay = 5f, Reach = 38f;
     /// <summary>In daylight fires are too weak for a shadow that anybody would see.</summary>
     private const float Dim = .4f;
@@ -104,7 +104,7 @@ internal sealed partial class LightShadows : Node3D
             {
                 // First what it falls on.
                 if (!Ready(cast.Light)) continue;
-                cast.Light.ShadowCasterMask = 1u | WallLayer | (cast.Bearer == null ? BearerLayer : 0u);
+                cast.Light.ShadowCasterMask = 1u | WallLayer | WallCulling.HiddenLayer | (cast.Bearer == null ? BearerLayer : 0u);
                 cast.Light.ShadowOpacity = 0f;
                 cast.Light.ShadowEnabled = true;
             }

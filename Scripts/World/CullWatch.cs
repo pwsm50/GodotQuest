@@ -16,6 +16,8 @@ internal sealed class CullWatch
     {
         internal required GeometryInstance3D Node { get; init; }
         internal required Rid Rid { get; init; }
+        /// <summary>Walls are in front of it.</summary>
+        internal bool Walled;
         internal required Kind Kind { get; init; }
         internal int Triangles;
         internal bool Seen = true, Marked, Still;
@@ -58,7 +60,7 @@ internal sealed class CullWatch
 
     // What only throws a shadow is never drawn itself.
     private static bool Counts(GeometryInstance3D node, uint mask)
-        => (node.Layers & mask) != 0 && node.CastShadow != GeometryInstance3D.ShadowCastingSetting.ShadowsOnly && node is not MeshInstance3D { Mesh: null };
+        => (node.Layers & (mask | WallCulling.HiddenLayer)) != 0 && node.CastShadow != GeometryInstance3D.ShadowCastingSetting.ShadowsOnly && node is not MeshInstance3D { Mesh: null };
 
     private static Kind KindOf(Node node)
     {
@@ -82,7 +84,8 @@ internal sealed class CullWatch
         {
             if (!GodotObject.IsInstanceValid(piece.Node)) continue;
             if (!piece.Still || piece.Box.Size == Vector3.Zero) piece.Box = BoxOf(piece.Node);
-            piece.Seen = Touches(planes, piece.Box) && InRange(piece.Node, piece.Box, eye);
+            piece.Walled = piece.Node.Layers == WallCulling.HiddenLayer;
+            piece.Seen = !piece.Walled && Touches(planes, piece.Box) && InRange(piece.Node, piece.Box, eye);
         }
     }
 
