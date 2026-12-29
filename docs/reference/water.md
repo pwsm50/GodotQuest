@@ -15,6 +15,8 @@ Code: `WaterSurface.cs` and `Shaders/water.gdshader` (surface), `UnderwaterView.
 - A fall never carries the player more than about 3 m under, whatever the height (`PlungeSpeed`).
 - Water sounds play on the `Environment` audio bus, which has its own slider in the audio settings. `GameSettings.Apply` creates the bus.
 
+Large waters have [waves](waves.md).
+
 ## Foam at the shore
 
 - Most water lies still and has no foam at all: swamps, ponds, rivers, canals and fountains. `WaterSurface.Swell` says how much the water of a zone moves: 1 in the `Seas`, 0.35 in the `Lakes`, else 0. A new zone with a coast or a big lake needs its name added there.

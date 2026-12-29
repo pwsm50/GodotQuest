@@ -262,6 +262,7 @@ public sealed class GameSettings
                 BouncedLight = config.GetValue(Section, "bounced_light", usual.Effects.BouncedLight).AsBool(),
                 LitAir = config.GetValue(Section, "lit_air", usual.Effects.LitAir).AsBool(),
                 WaterReflections = config.GetValue(Section, "water_reflections", usual.Effects.WaterReflections).AsBool(),
+                Waves = config.GetValue(Section, "waves", usual.Effects.Waves).AsBool(),
                 RichColors = config.GetValue(Section, "rich_colors", usual.Effects.RichColors).AsBool(),
             };
             LightShadows = config.GetValue(Section, "light_shadows", DefaultLightShadows).AsInt32();
@@ -325,6 +326,7 @@ public sealed class GameSettings
             Chosen("bounced_light", Effects.BouncedLight, Effects.BouncedLight == usual.Effects.BouncedLight);
             Chosen("lit_air", Effects.LitAir, Effects.LitAir == usual.Effects.LitAir);
             Chosen("water_reflections", Effects.WaterReflections, Effects.WaterReflections == usual.Effects.WaterReflections);
+            Chosen("waves", Effects.Waves, Effects.Waves == usual.Effects.Waves);
             Chosen("rich_colors", Effects.RichColors, Effects.RichColors == usual.Effects.RichColors);
             void Chosen(string name, Variant value, bool untouched) { if (!untouched) config.SetValue(Section, name, value); }
             config.SetValue(Section, "render_scale_percent", RenderScalePercent);

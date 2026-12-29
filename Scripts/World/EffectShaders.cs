@@ -20,7 +20,7 @@ internal static class EffectShaders
             Pace.Step(file, () => Kept.Add(GD.Load<Shader>("res://Shaders/" + file)));
             await host.ToSignal(host.GetTree(), SceneTree.SignalName.ProcessFrame);
         }
-        foreach (Action noise in new Action[] { WaterSurface.PrepareNoise, LavaSurface.PrepareNoise, () => FireVolumes.Material("fire").Dispose() })
+        foreach (Action noise in new Action[] { WaterSurface.PrepareNoise, LavaSurface.PrepareNoise, () => _ = Sea.SheetShader, () => FireVolumes.Material("fire").Dispose() })
         {
             noise();
             await host.ToSignal(host.GetTree(), SceneTree.SignalName.ProcessFrame);

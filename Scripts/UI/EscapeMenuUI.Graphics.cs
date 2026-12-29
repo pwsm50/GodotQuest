@@ -66,6 +66,7 @@ public partial class EscapeMenuUI
         Effect("Bounced Light", "Lit surfaces lend some of their color to those beside them.", e => e.BouncedLight, (e, on) => e with { BouncedLight = on });
         Effect("Light in the Air", "Fires and lamps glow in the air around them, and sunlight falls in shafts between trees.", e => e.LitAir, (e, on) => e with { LitAir = on });
         Effect("Water Reflections", "Water mirrors the shore and whoever stands there, not only the sky.", e => e.WaterReflections, (e, on) => e with { WaterReflections = on });
+        Effect("Waves", "Lakes and seas rise and fall, more in rain and most in a storm.", e => e.Waves, (e, on) => e with { Waves = on });
         Effect("Rich Colors", "Slightly stronger colors and contrast.", e => e.RichColors, (e, on) => e with { RichColors = on });
 
         static string Percent(double v) => v < 1 ? "Off" : $"{v:0}%";

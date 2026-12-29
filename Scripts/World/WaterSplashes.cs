@@ -29,6 +29,8 @@ internal sealed partial class WaterSplashes : Node3D
         public required MeshInstance3D Ring;
         public required ShaderMaterial Foam, Water, Haze;
         public float Age = 1f, Life = 1f;
+        /// <summary>Its place on the calm water.</summary>
+        public Vector3 At;
     }
 
     private readonly WorldSession _world;
@@ -165,6 +167,8 @@ internal sealed partial class WaterSplashes : Node3D
     /// <summary>A few drops and a small ring where a bubble bursts.</summary>
     internal void Burst(Vector3 at, float size) => Show(at, Vector3.Zero, Math.Clamp(size * 1.1f, .1f, .5f), false);
 
+    private Vector3 OnWaves(Vector3 at) => _world.Sea is { } sea ? at + Vector3.Up * sea.LiftAt(at.X, at.Z) : at;
+
     private static float Between(float low, float high) => Mathf.Lerp(low, high, Random.Shared.NextSingle());
 
     /// <summary>The top of the water above a wet point.</summary>
@@ -183,12 +187,13 @@ internal sealed partial class WaterSplashes : Node3D
     private void Show(Vector3 at, Vector3 travel, float force, bool fall)
     {
         Last = at;
+        Vector3 seen = OnWaves(at);
         if (_pool.Count == 0) return;
         Splash s = _pool[_next];
         _next = (_next + 1) % _pool.Count;
         float up = fall ? 3.2f + 2.2f * force : 1.1f + 2.2f * force;
-        s.Water.SetShaderParameter("surface", at.Y);
-        s.Haze.SetShaderParameter("surface", at.Y);
+        s.Water.SetShaderParameter("surface", seen.Y);
+        s.Haze.SetShaderParameter("surface", seen.Y);
         bool lava = _water.IsLava(at + Vector3.Down * .1f), slime = _water.IsSlime(at + Vector3.Down * .1f), sludge = _water.IsSludge(at + Vector3.Down * .1f);
         if (sludge) lava = false;
         var filth = SludgeSurface.Of(_world.ZoneCode);
@@ -201,7 +206,7 @@ internal sealed partial class WaterSplashes : Node3D
 
         void Emit(CpuParticles3D d, int amount, float speed)
         {
-            d.GlobalPosition = at;
+            d.GlobalPosition = seen;
             d.Amount = amount;
             d.EmissionSphereRadius = fall ? .28f * force : .07f;
             d.InitialVelocityMin = speed * .25f;
@@ -215,7 +220,8 @@ internal sealed partial class WaterSplashes : Node3D
 
         s.Age = 0f;
         s.Life = fall ? 1.5f + .4f * force : .9f;
-        s.Ring.GlobalPosition = at + Vector3.Up * .02f;
+        s.At = at;
+        s.Ring.GlobalPosition = seen + Vector3.Up * .02f;
         float size = fall ? 1.3f + 1.4f * force : .4f + .8f * force;
         s.Ring.Scale = fall ? Vector3.One * size : new Vector3(size * Between(.75f, 1.25f), 1f, size * Between(.75f, 1.25f));
         s.Ring.Rotation = new Vector3(0f, Between(0f, Mathf.Tau), 0f);
@@ -234,6 +240,7 @@ internal sealed partial class WaterSplashes : Node3D
             if (!s.Ring.Visible) continue;
             s.Age += (float)delta / s.Life;
             s.Ring.Visible = s.Age < 1f;
+            s.Ring.GlobalPosition = OnWaves(s.At) + Vector3.Up * .02f;
             s.Foam.SetShaderParameter("age", MathF.Min(1f, s.Age));
         }
     }

@@ -25,6 +25,8 @@ public readonly record struct WorldEffects
     /// <summary>Fires glow in the air around them, and the sun falls in shafts between trees.</summary>
     public bool LitAir { get; init; }
     public bool WaterReflections { get; init; }
+    /// <summary>Lakes and seas rise and fall.</summary>
+    public bool Waves { get; init; }
     public bool RichColors { get; init; }
 
     /// <summary>Plain until the settings are applied, so that the benchmark still compares with older ones.</summary>
