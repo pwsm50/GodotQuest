@@ -31,10 +31,17 @@ internal sealed class GroundRounding
     }
 
     private const float Cell = .75f, GroundSlope = .3f, LandMeters = 200f, Weld = 100f, ShortestEdge = 2.5f;
-    private const int MostRounds = 12;
+    /// <summary>After about six rounds only needles are left, rows of corners that are almost in one line. Cutting them goes on forever.</summary>
+    private const int MostRounds = 10;
 
     private struct Corner { public int Point; public Vector3 Normal; public Vector2 Uv; }
-    private struct Tri { public Corner A, B, C; public int Source; }
+    private struct Tri
+    {
+        public Corner A, B, C;
+        public int Source;
+        /// <summary>Fits the round shape already.</summary>
+        public bool Fits;
+    }
 
     private readonly Settings _set;
     private readonly Action<string> _log;
@@ -91,9 +98,10 @@ internal sealed class GroundRounding
             mended = MendJoints(work);
             _tris = [.. work, .. others];
             Measure(i => i < work.Count && MathF.Abs(Way(_tris[i]).Y) > GroundSlope, [.. OpenEdges(work, true), .. OpenEdges(work, false)]);
+            var known = new HashSet<(int, int)>();
             for (; rounds < MostRounds; rounds++)
             {
-                var split = Marks(work);
+                var split = Marks(work, known);
                 if (split.Count == 0) break;
                 work = Split(work, split);
             }
@@ -292,10 +300,14 @@ internal sealed class GroundRounding
         for (int i = 0; i < height.Length; i++) if (float.IsNaN(height[i])) stay[i] = true;
 
         // Everything else that comes near the ground holds it where it is.
-        for (int i = 0; i < _tris.Count; i++)
+        float low = float.MaxValue, high = float.MinValue;
+        foreach (float h in height) if (!float.IsNaN(h)) (low, high) = (MathF.Min(low, h), MathF.Max(high, h));
+        Parallel.For(0, _tris.Count, i =>
         {
-            if (ground(i)) continue;
+            if (ground(i)) return;
             Vector3 a = _points[_tris[i].A.Point], b = _points[_tris[i].B.Point], c = _points[_tris[i].C.Point];
+            // Most of all the unseen box around the zone, whose sides are huge.
+            if (MathF.Min(a.Y, MathF.Min(b.Y, c.Y)) > high + 1f || MathF.Max(a.Y, MathF.Max(b.Y, c.Y)) < low - 1f) return;
             float longest = MathF.Max(Vector3.Distance(a, b), MathF.Max(Vector3.Distance(b, c), Vector3.Distance(c, a)));
             int steps = Math.Clamp((int)MathF.Ceiling(longest / Cell), 1, 3000);
             for (int s = 0; s <= steps; s++)
@@ -307,7 +319,7 @@ internal sealed class GroundRounding
                     float h = height[z * _wide + x];
                     if (at.Y > h - 1f && at.Y < h + 1f) stay[z * _wide + x] = true;
                 }
-        }
+        });
 
         // A loose edge has nothing beside it that would move along.
         foreach (var (from, to) in open)
@@ -444,40 +456,16 @@ internal sealed class GroundRounding
             list.Add(p);
         }
         int mended = 0;
+        var seen = new HashSet<(int, int)>();
         for (int round = 0; round < 24; round++)
         {
+            // An edge without a corner on it stays that way, because no new corners come up here.
+            var edges = new List<(int, int)>();
+            foreach (var t in tris) foreach (var e in Edges(t)) if (e.Item1 != e.Item2 && seen.Add(e)) edges.Add(e);
+            var found = new int[edges.Count];
+            Parallel.For(0, found.Length, i => found[i] = On(edges[i]));
             var split = new Dictionary<(int, int), int>();
-            var seen = new HashSet<(int, int)>();
-            foreach (var t in tris)
-                foreach (var e in ((int, int)[])[Edge(t.A.Point, t.B.Point), Edge(t.B.Point, t.C.Point), Edge(t.C.Point, t.A.Point)])
-                {
-                    if (e.Item1 == e.Item2 || !seen.Add(e)) continue;
-                    Vector3 a = _points[e.Item1], b = _points[e.Item2], way = b - a;
-                    float length = way.Length();
-                    if (length < .1f) continue;
-                    int best = -1;
-                    float middle = 1f;
-                    int steps = (int)(length / bucket * 2) + 1;
-                    var visited = new HashSet<(int, int)>();
-                    for (int s = 0; s <= steps; s++)
-                    {
-                        var at = a + way * ((float)s / steps);
-                        for (int ox = -1; ox <= 1; ox += 2)
-                            for (int oz = -1; oz <= 1; oz += 2)
-                            {
-                                var key = ((int)MathF.Floor((at.X + ox * .05f) / bucket), (int)MathF.Floor((at.Z + oz * .05f) / bucket));
-                                if (!visited.Add(key) || !near.TryGetValue(key, out var list)) continue;
-                                foreach (int p in list)
-                                {
-                                    if (p == e.Item1 || p == e.Item2) continue;
-                                    float along = Vector3.Dot(_points[p] - a, way) / (length * length);
-                                    if (along * length < .02f || (1 - along) * length < .02f || Vector3.DistanceSquared(a + way * along, _points[p]) > .015f * .015f) continue;
-                                    if (MathF.Abs(along - .5f) < middle) (best, middle) = (p, MathF.Abs(along - .5f));
-                                }
-                            }
-                    }
-                    if (best >= 0) split[e] = best;
-                }
+            for (int i = 0; i < found.Length; i++) if (found[i] >= 0) { split[edges[i]] = found[i]; seen.Remove(edges[i]); }
             if (split.Count == 0) break;
             mended += split.Count;
             var next = Split(tris, split);
@@ -485,35 +473,80 @@ internal sealed class GroundRounding
             tris.AddRange(next);
         }
         return mended;
+
+        // The corner nearest to the middle of an edge, or -1.
+        int On((int, int) e)
+        {
+            Vector3 a = _points[e.Item1], b = _points[e.Item2], way = b - a;
+            float length = way.Length();
+            if (length < .1f) return -1;
+            int best = -1;
+            float middle = 1f;
+            int steps = (int)(length / bucket * 2) + 1;
+            var visited = new HashSet<(int, int)>();
+            for (int s = 0; s <= steps; s++)
+            {
+                var at = a + way * ((float)s / steps);
+                for (int ox = -1; ox <= 1; ox += 2)
+                    for (int oz = -1; oz <= 1; oz += 2)
+                    {
+                        var key = ((int)MathF.Floor((at.X + ox * .05f) / bucket), (int)MathF.Floor((at.Z + oz * .05f) / bucket));
+                        if (!visited.Add(key) || !near.TryGetValue(key, out var list)) continue;
+                        foreach (int p in list)
+                        {
+                            if (p == e.Item1 || p == e.Item2) continue;
+                            float along = Vector3.Dot(_points[p] - a, way) / (length * length);
+                            if (along * length < .02f || (1 - along) * length < .02f || Vector3.DistanceSquared(a + way * along, _points[p]) > .015f * .015f) continue;
+                            if (MathF.Abs(along - .5f) < middle) (best, middle) = (p, MathF.Abs(along - .5f));
+                        }
+                    }
+            }
+            return best;
+        }
     }
 
     /// <summary>The edges that are too straight for the round shape, each with its new corner.</summary>
-    private Dictionary<(int, int), int> Marks(List<Tri> tris)
+    /// <param name="known">The edges that were looked at in earlier rounds. They are cut and gone, or they fit.</param>
+    private Dictionary<(int, int), int> Marks(List<Tri> tris, HashSet<(int, int)> known)
     {
         var split = new Dictionary<(int, int), int>();
-        var seen = new HashSet<(int, int)>();
         // Always a new corner. Taking one that happens to lie close by could leave a sliver open.
-        void Mark((int, int) e) { if (!split.TryAdd(e, _points.Count)) return; _points.Add((_points[e.Item1] + _points[e.Item2]) / 2); }
-        foreach (var t in tris)
+        void Mark((int, int) e) { if (split.TryAdd(e, _points.Count)) _points.Add((_points[e.Item1] + _points[e.Item2]) / 2); }
+        var open = new List<int>();
+        var edges = new List<(int, int)>();
+        for (int i = 0; i < tris.Count; i++)
         {
-            if (MathF.Abs(Way(t).Y) <= GroundSlope) continue;
+            var t = tris[i];
+            if (t.Fits) continue;
+            if (MathF.Abs(Way(t).Y) <= GroundSlope) { t.Fits = true; tris[i] = t; continue; }
+            open.Add(i);
+            foreach (var e in Edges(t)) if (known.Add(e) && Long(e) > ShortestEdge * ShortestEdge) edges.Add(e);
+        }
+        var bent = new bool[edges.Count];
+        Parallel.For(0, bent.Length, i => bent[i] = Bent(_points[edges[i].Item1], _points[edges[i].Item2]));
+        for (int i = 0; i < bent.Length; i++) if (bent[i]) Mark(edges[i]);
+
+        // All edges fit, but the middle may not.
+        var middle = new bool[open.Count];
+        Parallel.For(0, middle.Length, i =>
+        {
+            var t = tris[open[i]];
+            if (Edges(t).Any(split.ContainsKey) || Long(Longest(t)) <= ShortestEdge * ShortestEdge) return;
             Vector3 a = _points[t.A.Point], b = _points[t.B.Point], c = _points[t.C.Point];
-            (int, int) ab = Edge(t.A.Point, t.B.Point), bc = Edge(t.B.Point, t.C.Point), ca = Edge(t.C.Point, t.A.Point), longest = ab;
-            foreach (var e in ((int, int)[])[ab, bc, ca])
-            {
-                if (Long(e) > Long(longest)) longest = e;
-                if (seen.Add(e) && Long(e) > ShortestEdge * ShortestEdge && Bent(_points[e.Item1], _points[e.Item2])) Mark(e);
-            }
-            if (split.ContainsKey(ab) || split.ContainsKey(bc) || split.ContainsKey(ca) || Long(longest) <= ShortestEdge * ShortestEdge) continue;
-            // All edges fit, but the middle does not.
             float da = Change(a), db = Change(b), dc = Change(c);
             foreach (var (u, v) in ((float, float)[])[(1 / 3f, 1 / 3f), (.6f, .2f), (.2f, .6f), (.2f, .2f)])
-                if (MathF.Abs(Change(a * (1 - u - v) + b * u + c * v) - (da * (1 - u - v) + db * u + dc * v)) > _set.Error * 1.5f) { Mark(longest); break; }
-        }
+                middle[i] |= MathF.Abs(Change(a * (1 - u - v) + b * u + c * v) - (da * (1 - u - v) + db * u + dc * v)) > _set.Error * 1.5f;
+        });
+        for (int i = 0; i < middle.Length; i++) if (middle[i]) Mark(Longest(tris[open[i]]));
+        foreach (int i in open)
+            if (tris[i] is var t && !Edges(t).Any(split.ContainsKey)) { t.Fits = true; tris[i] = t; }
         return split;
 
         float Long((int, int) e) => Vector3.DistanceSquared(_points[e.Item1], _points[e.Item2]);
+        (int, int) Longest(in Tri t) { var e = Edges(t); var most = e[0]; foreach (var other in e) if (Long(other) > Long(most)) most = other; return most; }
     }
+
+    private static (int, int)[] Edges(in Tri t) => [Edge(t.A.Point, t.B.Point), Edge(t.B.Point, t.C.Point), Edge(t.C.Point, t.A.Point)];
 
     private bool Bent(Vector3 a, Vector3 b)
     {
