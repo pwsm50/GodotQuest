@@ -53,6 +53,7 @@
     <EmbeddedResource Include="Scripts\Net\HostPage.html" LogicalName="HostPage.html" />
     <EmbeddedResource Include="Textures\moon.png" LogicalName="moon.png" />
     <EmbeddedResource Include="Textures\coins.ttf" LogicalName="coins.ttf" />
+    <EmbeddedResource Include="Textures\themes\**\*.webp;Textures\themes\**\*.svg;Textures\themes\**\*.ttf" LogicalName="themes.%(Filename)%(Extension)" />
     <EmbeddedResource Include="Scripts\Game\Content\Recipes.json" LogicalName="Recipes.json" />
     <EmbeddedResource Include="Scripts\Game\Content\Books.json" LogicalName="Books.json" />
     <EmbeddedResource Include="Scripts\Game\Content\SpellReagents.json" LogicalName="SpellReagents.json" />

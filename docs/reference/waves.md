@@ -22,6 +22,7 @@ Everything follows from the clock that the server hands to every game and from t
 
 ## Limits
 
+- Ships with a deck close to the water, such as the Barrel Barge, are lifted a little by crests that would wash over it.
 - Under [ships](boats.md) the sea may rise and fall by more than the ship does, because long hulls hardly move.
 - The cost on a real graphics card has not been measured yet.
 

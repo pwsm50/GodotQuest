@@ -150,7 +150,7 @@ internal static class RaidChecks
 
     private static void Data()
     {
-        Check(RaidMobs.All.Count == 22, $"{RaidMobs.All.Count} raid bosses");
+        Check(RaidMobs.All.Count == 23, $"{RaidMobs.All.Count} raid bosses");
         foreach (RaidRules rules in RaidMobs.All)
         {
             MobProfile profile = MobClassDatabase.Find(rules.TypeId, "", rules.Name, 55);

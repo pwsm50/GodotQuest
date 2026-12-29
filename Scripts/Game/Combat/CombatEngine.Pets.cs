@@ -411,7 +411,7 @@ public sealed partial class CombatEngine
         StrikeByPet(pet, mob, CreatureBlow(pet.Level, min, max, mob, pet.Strength, pet.FocusAttack));
         if (attack.Name != "bashes" || !mob.IsAlive || mob.IsDuelist || !Roll(Math.Clamp(45 + (pet.Level - mob.Level) * 5, 2, 90))) return;
         var stun = new ActiveEffect { Id = "pet:bash", Name = "Stunned", Source = pet.Name, IsDebuff = true, IsStun = true, DurationSeconds = PetStunSeconds, RemainingSeconds = PetStunSeconds, IconGlyph = "!", Caster = this };
-        if (mob.Profile.Has(MobSpecial.StunImmune) || !PlaceOn(mob, stun)) return;
+        if (mob.ShrugsOffStuns || !PlaceOn(mob, stun)) return;
         if (mob.Casting != null) InterruptMobCast(mob);
     }
 

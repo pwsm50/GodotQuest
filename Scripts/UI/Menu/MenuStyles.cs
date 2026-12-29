@@ -93,7 +93,7 @@ internal static class MenuStyles
     /// <summary>The light of <see cref="Glass"/>, as a child that keeps the panel's width.</summary>
     internal static void Shine(Control panel, int height)
     {
-        var light = Picture(Ramp(new Color(.90f, .70f, .33f, .17f), new Vector2(0, 0), new Vector2(.75f, 1)));
+        var light = Skin.Own(Picture(Ramp(new Color(.90f, .70f, .33f, .17f), new Vector2(0, 0), new Vector2(.75f, 1))));
         panel.AddChild(light);
         light.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.TopWide);
         // Clear of the edge and of its round corners.

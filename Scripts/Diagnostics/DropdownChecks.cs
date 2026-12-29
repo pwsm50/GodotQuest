@@ -100,7 +100,7 @@ internal static class DropdownChecks
                     void Chosen(long index) => chosen = index;
                     list.ItemSelected += Chosen;
                     // The last one lies at the bottom of the list, unless it is closed to choice.
-                    var panel = (StyleBoxFlat)popup.GetThemeStylebox("panel");
+                    var panel = UI.SkinBox.Plain(popup.GetThemeStylebox("panel"));
                     var inner = area.Grow(-(panel.ShadowSize + panel.ContentMarginTop) * scale);
                     float row = inner.Size.Y / list.ItemCount;
                     await Click(new Vector2(inner.GetCenter().X, inner.Position.Y + row * (item + .5f)));
@@ -144,7 +144,7 @@ internal static class DropdownChecks
         var own = input.GetMenu();
         own.Popup(new Rect2I(1500, 560, 0, 0));
         await Frames();
-        Check(own.GetThemeColor("font_hover_color") == new Color(Folio.Gold), "the menu of a text field has the look too");
+        Check(own.GetThemeColor("font_hover_color") == new Color(UI.Skin.Current?.ChosenInk ?? Folio.Gold), "the menu of a text field has the look too");
         await capture("dropdown-text-field");
         own.Hide();
         game.Chat.OpenFiltersForTest();

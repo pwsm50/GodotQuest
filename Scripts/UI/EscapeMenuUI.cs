@@ -178,10 +178,11 @@ public partial class EscapeMenuUI : CanvasLayer
     public void SelectTab(string tabId)
     {
         string id = (tabId ?? "").Trim().ToLowerInvariant();
-        if (id != "graphics" && id != "audio" && id != "gameplay" && id != "chat" && id != "controls") id = "graphics";
+        if (id != "graphics" && id != "themes" && id != "audio" && id != "gameplay" && id != "chat" && id != "controls") id = "graphics";
         _activeTab = id;
         StopListening();
         _graphicsTab.Visible = id == "graphics";
+        _themesTab.Visible = id == "themes";
         _audioTab.Visible = id == "audio";
         _gameplayTab.Visible = id == "gameplay";
         _chatTab.Visible = id == "chat";
@@ -434,6 +435,7 @@ public partial class EscapeMenuUI : CanvasLayer
         var tabs = new HBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         tabs.AddThemeConstantOverride("separation", 8);
         tabs.AddChild(MakeTabButton("Graphics", "graphics"));
+        tabs.AddChild(MakeTabButton("Themes", "themes"));
         tabs.AddChild(MakeTabButton("Audio", "audio"));
         tabs.AddChild(MakeTabButton("Gameplay", "gameplay"));
         tabs.AddChild(MakeTabButton("Chat", "chat"));
@@ -455,15 +457,18 @@ public partial class EscapeMenuUI : CanvasLayer
         clear.AddChild(host);
 
         _graphicsTab = BuildGraphicsTab();
+        _themesTab = BuildThemesTab();
         _audioTab = BuildAudioTab();
         _gameplayTab = BuildGameplayTab();
         _chatTab = BuildChatTab();
         _controlsTab = BuildControlsTab();
         host.AddChild(_graphicsTab);
+        host.AddChild(_themesTab);
         host.AddChild(_audioTab);
         host.AddChild(_gameplayTab);
         host.AddChild(_chatTab);
         host.AddChild(_controlsTab);
+        _themesTab.Visible = false;
         _audioTab.Visible = false;
         _gameplayTab.Visible = false;
         _chatTab.Visible = false;
@@ -929,6 +934,7 @@ public partial class EscapeMenuUI : CanvasLayer
         _fullscreenToggle.ButtonPressed = _settings.Fullscreen;
         _vsyncToggle.ButtonPressed = _settings.VSync;
         _barLooks.Select((int)_settings.BarLook);
+        ShowTheme();
         SyncGraphics();
         _showFpsToggle.ButtonPressed = _settings.ShowFps;
         _renderScaleSlider.Value = _settings.RenderScalePercent;

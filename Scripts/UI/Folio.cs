@@ -175,8 +175,8 @@ internal static class Folio
                 {
                     int len = i == 0 ? 44 : 18;
                     int a = x + dx * i * 8, b = y + dy * i * 8;
-                    At(win, new ColorRect { Color = new("a18a58"), MouseFilter = Control.MouseFilterEnum.Ignore }, a + (dx < 0 ? -len : 0), b, len, 2);
-                    At(win, new ColorRect { Color = new("a18a58"), MouseFilter = Control.MouseFilterEnum.Ignore }, a, b + (dy < 0 ? -len : 0), 2, len);
+                    At(win, Skin.Own(new ColorRect { Color = new("a18a58"), MouseFilter = Control.MouseFilterEnum.Ignore }), a + (dx < 0 ? -len : 0), b, len, 2);
+                    At(win, Skin.Own(new ColorRect { Color = new("a18a58"), MouseFilter = Control.MouseFilterEnum.Ignore }), a, b + (dy < 0 ? -len : 0), 2, len);
                 }
             }
     }
@@ -191,7 +191,7 @@ internal static class Folio
             FillTo = new(.2f, 1),
             Gradient = new Gradient { Colors = [new Color(a), new Color(b)] }
         };
-        At(p, new TextureRect { Texture = t, ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, MouseFilter = Control.MouseFilterEnum.Ignore }, x, y, w, h);
+        At(p, Skin.Own(new TextureRect { Texture = t, ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, MouseFilter = Control.MouseFilterEnum.Ignore }), x, y, w, h);
     }
 
     /// <summary>The width of a scroll bar, see <see cref="BaseTheme"/>.</summary>

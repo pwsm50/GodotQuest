@@ -479,7 +479,15 @@ public partial class PlayerController : CharacterBody3D
         if (_swimShape.TreadsLying && _clips.TryGetValue(AvatarAnimState.Swim, out string? stroke)) _clips[AvatarAnimState.SwimIdle] = stroke;
         PlayClip(_idleClip, 1f, force: true);
         _baseState = _currentState = AvatarAnimState.Idle;
+        Legs = null;
+        if (Ground == null || NearMobTemplate.FindFirst<Skeleton3D>(avatar) is not { } rig || !SpiderLegs.Fits(rig)) return;
+        rig.AddChild(Legs = new SpiderLegs(() => new(VisualPosition, BodyYaw + ModelFacingOffsetYaw, _swimming, _dead || _lying), Ground));
     }
+
+    /// <summary>In a spider's shape: legs that step on the real ground.</summary>
+    internal SpiderLegs? Legs { get; private set; }
+    /// <summary>The ground at a place, nearest to a height. NaN where there is none.</summary>
+    internal Func<float, float, float, float>? Ground { get; set; }
 
     private MountBody? _mount;
     // How much further forward (X) and up than on foot the body is.
@@ -1426,6 +1434,7 @@ public partial class PlayerController : CharacterBody3D
 
     public bool PlayOneShot(AvatarAnimState state, float speedScale = 1f)
     {
+        Legs?.Act(state);
         Gestured?.Invoke(state);
         if (state == AvatarAnimState.Death) _dead = true;
         if (!_clips.TryGetValue(state, out string? clip))

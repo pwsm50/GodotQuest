@@ -55,6 +55,8 @@ public partial class ContentWorldRenderer : Node3D
         public bool Flies;
         /// <summary>For such a dragon: what bends its neck and tail, and how long it is still busy with a move.</summary>
         public DragonPose? Pose;
+        /// <summary>For Terrorantula: the legs that step on the real ground.</summary>
+        public SpiderLegs? Legs;
         public Tween? PoseWay;
         public float Gathers;
         /// <summary>Set for those whose body follows the way they swim.</summary>
@@ -92,6 +94,8 @@ public partial class ContentWorldRenderer : Node3D
     internal ZoneRegions? Water { get; init; }
     /// <summary>What the target's ring is drawn on.</summary>
     internal Func<ZoneWalls?>? Surfaces { get; init; }
+    /// <summary>The ground at a place, nearest to a height. NaN where there is none.</summary>
+    internal Func<float, float, float, float>? Ground { get; init; }
 
     public int NativeAttacks { get; private set; }
     public int FallbackAttacks { get; private set; }
@@ -388,6 +392,7 @@ public partial class ContentWorldRenderer : Node3D
         };
         FillHands(actor, held ?? LootTables.InHands(_models.Zone, npc));
         if (CampCheck.Game.ArenaFight.Flies(npc.Id)) GiveWings(actor);
+        GiveLegs(actor);
 
         template.FitStandingPose(modelRoot, sole =>
         {
@@ -438,6 +443,7 @@ public partial class ContentWorldRenderer : Node3D
             if (state == AvatarAnimState.Attack) NativeAttacks++;
             return true;
         }
+        actor.Legs?.Act(state);
         double maxLength = 0;
         bool played = false;
         foreach (ActorPlayer ap in actor.AnimPlayers)
@@ -661,7 +667,8 @@ public partial class ContentWorldRenderer : Node3D
             if (a.Holder.Visible != seen) a.Holder.Visible = seen;
             var position = new Vector3(npc.WorldX, npc.WorldY, npc.WorldZ);
             float distance2 = cameraPosition?.DistanceSquaredTo(position) ?? 0;
-            bool sleep = !npc.IsAlive || (distance2 > AnimationMeters * AnimationMeters && !a.Flies && a.ShotRemaining <= 0 && npc != _target);
+            float moves = a.Legs != null ? LegsMeters : AnimationMeters;
+            bool sleep = !npc.IsAlive || (distance2 > moves * moves && !a.Flies && a.ShotRemaining <= 0 && npc != _target);
             if (sleep != a.Sleeping)
             {
                 a.Sleeping = sleep;
@@ -784,6 +791,8 @@ public partial class ContentWorldRenderer : Node3D
                     if (a.AnimPlayers.Any(ap => ap.Clips.ContainsKey(AvatarAnimState.CrouchWalk)))
                         (want, scale) = (AvatarAnimState.CrouchWalk, PlayerController.CrouchRate(speed) * PlayerController.AnimationSpeedMultiplier);
                 }
+                // Its legs find their own way, and the body rides on them.
+                if (a.Legs != null) (want, scale) = (AvatarAnimState.Idle, 1f);
                 bool settled = want is AvatarAnimState.Death or AvatarAnimState.Sit or AvatarAnimState.Crouch or AvatarAnimState.Kneel && !known && a.AnimState != want;
                 SetActorState(a, want, scale);
                 // Whoever lies or sits there already has not just gone down.

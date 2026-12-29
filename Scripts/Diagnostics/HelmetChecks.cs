@@ -17,7 +17,7 @@ internal static class HelmetChecks
     /// <summary>A helmet that casts something for whoever wears it.</summary>
     private static ItemDef Helmet(CharacterState who) => ItemDatabase.All.First(i => i.Fits(EquipSlot.Head) && i is { IsUsable: true, Click: not null, ArmorVisual: not null } && i.Stats.Count > 0 && who.CannotEquip(i, EquipSlot.Head) == null);
 
-    private static bool IsLit(CharacterSheetUI sheet) => ((StyleBoxFlat)sheet.HelmetLightForTest.GetThemeStylebox("panel")).ShadowSize > 0;
+    private static bool IsLit(CharacterSheetUI sheet) => UI.SkinBox.Plain(sheet.HelmetLightForTest.GetThemeStylebox("panel")).ShadowSize > 0;
 
     private static string Numbers(CharacterState who) => string.Join(" ", who.GetAttributeLines().Select(l => l.Key + l.Value));
 
