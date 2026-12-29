@@ -16,7 +16,7 @@ A raid in better gear, or one that stays out of area spells, has it easier. The 
 
 ## Rules for every tuned boss
 
-- **No stuns and no sleep.** A raid of 12 kept Phinigel stunned until he died. Most bosses were immune already.
+- **No stuns and no sleep.** A raid of 12 kept Phinigel stunned until he died. Most bosses were immune already. The exception is [Terrorantula](terrorantula.md): he can be stunned in the first ten seconds of a fight, as in EverQuest II.
 - **Room to breathe.** The fear, stun, sleep, charm or silence of a boss's spell lasts 8 seconds at most, and for 16 seconds after it no other one takes hold on that player. The damage of the spell stays. Severilous used to hold a whole raid for 35 of the first 40 seconds, so a fight was either easy or lost, whatever his strength.
 - **Spells follow the blows.** The damage of a boss's harmful spells is multiplied like its blows, also against pets. So is a damage shield. Death touches, and spells that work in percent, stay as they are.
 
@@ -63,7 +63,7 @@ To change a boss by hand, edit its line and run the check below.
 
 ## The numbers
 
-254 bosses: 162 for 24 players and 92 for 12. Every one was found by test raids of that size, on open ground.
+255 bosses: 163 for 24 players and 92 for 12. Every one was found by test raids of that size, on open ground.
 
 ### Classic
 
@@ -91,6 +91,7 @@ To change a boss by hand, edit its line and run the check below.
 | Phinigel Autropos | kedge | 12 | 9,550 | 32,462 | 152 | 218 |
 | Lady Vox | permafrost | 24 | 32,000 | 14,055 | 205 | 57 |
 | Lord Nagafen | soldungb | 24 | 32,000 | 20,000 | 225 | 103 |
+| Terrorantula | sro | 24 | 32,000 (made up) | 134,000 | 220 (made up) | 246 |
 
 ### Kunark
 

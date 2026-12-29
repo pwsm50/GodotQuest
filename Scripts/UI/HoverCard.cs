@@ -176,7 +176,7 @@ internal sealed partial class Card : Panel
     internal static Card Hint(string text) => new Card(Width(text, false) + 2 * Side + 2).Text(text);
 
     /// <summary>Whether a text fits in one line below the title.</summary>
-    internal static bool FitsHeading(string text) => Typeface(false, false, 0).GetStringSize(text, fontSize: 15).X <= 336 - IconSide - 10 - 2 * Side;
+    internal static bool FitsHeading(string text) => Skin.Face(false).GetStringSize(text, fontSize: 15).X <= 336 - IconSide - 10 - 2 * Side;
 
     /// <summary>A label as high as its text needs. Returns the height.</summary>
     private int Wrapped(string text, int x, int y, int w, int size, string color, bool serif = false, bool bold = false)
@@ -193,7 +193,7 @@ internal sealed partial class Card : Panel
     private static int High(string text, int w, int size, bool serif = false, bool bold = false)
     {
         const TextServer.LineBreakFlag Breaks = TextServer.LineBreakFlag.Mandatory | TextServer.LineBreakFlag.WordBound | TextServer.LineBreakFlag.Adaptive;
-        return (int)MathF.Ceiling(Typeface(serif, bold, 0).GetMultilineStringSize(text, width: w, fontSize: size, brkFlags: Breaks).Y);
+        return (int)MathF.Ceiling(Skin.Face(bold, serif).GetMultilineStringSize(text, width: w, fontSize: size, brkFlags: Breaks).Y);
     }
 
     /// <summary>Green for what begins with a plus, red for a minus, or else the usual color.</summary>
@@ -219,7 +219,7 @@ internal sealed partial class Card : Panel
         foreach (Match gain in gains)
         {
             rich.AddText(text[at..gain.Index]);
-            rich.PushColor(new Color(Tint(gain.Value, color)));
+            rich.PushColor(Skin.Ink(Tint(gain.Value, color)));
             rich.AddText(gain.Value);
             rich.Pop();
             at = gain.Index + gain.Length;
@@ -228,7 +228,7 @@ internal sealed partial class Card : Panel
         return high;
     }
 
-    private static int Width(string text, bool bold) => (int)MathF.Ceiling(Typeface(false, bold, 0).GetStringSize(text, fontSize: Body).X);
+    private static int Width(string text, bool bold) => (int)MathF.Ceiling(Skin.Face(bold).GetStringSize(text, fontSize: Body).X);
 
     private void Fit() => Size = new Vector2(_wide, _y + 8);
 

@@ -21,6 +21,8 @@ internal sealed record RaidGate(string Key, string Zone, string Name, SpellDesti
     internal SpellDestination? Crystal { get; init; }
     /// <summary>Everybody lives in the copy, not only the bosses.</summary>
     internal bool Whole { get; init; }
+    /// <summary>The copy needs no crystal, because whoever falls off is outside.</summary>
+    internal bool FallsOut { get; init; }
     /// <summary>Everybody lives in the copy of a place with an entrance of its own, because the fight needs them.</summary>
     internal bool Everybody { get; init; }
     /// <summary>Others who take part in the fight. All the rest of the zone stays away.</summary>
@@ -131,7 +133,7 @@ internal static class RaidGates
         WholeZone("fear", "fearplane", "Plane of Fear", new("feerrott", 2605, -2288, 1, 462)),
         // No way leads out of Hate. East Freeport is where those who fall from the Plane of Sky land.
         WholeZone("hate", "hateplane", "Plane of Hate", new("oasis", 265, -480, 15, 128)),
-        WholeZone("sky", "airplane", "Plane of Sky", new("freporte", -1066, -350, -60, 384)),
+        WholeZone("sky", "airplane", "Plane of Sky", new("freporte", -1066, -350, -60, 384)) with { FallsOut = true },
         WholeZone("veeshan", "veeshan", "Veeshan's Peak", new("skyfire", 785, -3095, -158, 462)),
         WholeZone("growth", "growthplane", "Plane of Growth", new("wakening", -1040, 468, -25, 379)),
         WholeZone("temple", "templeveeshan", "Temple of Veeshan", new("westwastes", 695, 1283, -192, 256)),

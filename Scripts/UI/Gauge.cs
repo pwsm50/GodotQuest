@@ -141,7 +141,7 @@ internal partial class Gauge : Control
         if ((label?.Text ?? "") == text) return false;
         if (label == null)
         {
-            label = Txt(this, "", 0, 0, 10, 10, 16, "ffffff", align: align, bold: true);
+            label = Skin.Colored(Txt(this, "", 0, 0, 10, 10, 16, "ffffff", align: align, bold: true));
             label.ClipText = false;
             label.AddThemeColorOverride("font_outline_color", new Color("04050ad9"));
             label.AddThemeConstantOverride("outline_size", 5);

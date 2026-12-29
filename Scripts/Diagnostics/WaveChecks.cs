@@ -131,6 +131,39 @@ internal static class WaveChecks
         float lift = sea.LiftAt(at.X, at.Y);
         Check(world.LooksUnderWater(wave + Vector3.Up * (lift - .25f)) && !world.LooksUnderWater(wave + Vector3.Up * (lift + .25f)), "the eye is under water exactly below the wave");
 
+        foreach (var ship in game.Ferries?.Fleet.Where(s => s.Small == null).DistinctBy(s => s.Def.Model) ?? [])
+        {
+            // On the roughest water of the zone, as deep as its route has it.
+            var place = new Transform3D(new Basis(Vector3.Up, .7f), new Vector3(at.X, EqZoneMapper.TryLoad(world.AssetsRoot, world.ZoneCode, world.Meta.UnitScale)!.ToWorld(0, 0, ship.Leg.Z).Y, at.Y));
+            float Wash(Transform3D ride)
+            {
+                float over = -99f;
+                for (float x = -.5f; x <= .5f; x += .03f)
+                    for (float z = -.5f; z <= .5f; z += .1f)
+                    {
+                        Vector3 spot = ride * new Vector3(ship.Size.X * x, ship.Size.Y, ship.Size.Z * z);
+                        over = MathF.Max(over, map.LevelAt(spot.X, spot.Z) + sea.LiftAt(spot.X, spot.Z) - spot.Y);
+                    }
+                return over;
+            }
+            float washed = -99f, kept = -99f, rise = 0f, fastest = 0f;
+            float? height = null;
+            ulong started = Time.GetTicksMsec(), step = started;
+            while (Time.GetTicksMsec() < started + 8000)
+            {
+                await Frames(1);
+                float seconds = MathF.Max(.016f, (Time.GetTicksMsec() - step) / 1000f);
+                step = Time.GetTicksMsec();
+                var ride = sea.Afloat(place, ship.Hull, ship.Deck);
+                washed = MathF.Max(washed, Wash(sea.Afloat(place, ship.Hull)));
+                kept = MathF.Max(kept, Wash(ride));
+                rise = MathF.Max(rise, ride.Origin.Y - place.Origin.Y);
+                if (height is { } was) fastest = MathF.Max(fastest, MathF.Abs(ride.Origin.Y - was) / seconds);
+                height = ride.Origin.Y;
+            }
+            Check(kept < -.02f && fastest < 4f, $"{ship.Def.Name}: in a storm the highest crest stays {-kept:F2} m below the deck ({-washed:F2} without the extra lift), it rises up to {rise:F1} m at most {fastest:F1} m/s");
+        }
+
         foreach (var ship in game.Ferries?.Fleet.Where(s => s.Small != null && s.Here).Take(3) ?? [])
         {
             // Out where the waves are.
@@ -152,6 +185,27 @@ internal static class WaveChecks
             Check(ship.Look.GetNodeOrNull("Lid") != null, $"small boat {ship.Small!.Number + 1}: a sheet keeps the sea out of the picture of its floor");
             Check(worst < Ferries.LidUnits * .3048f && tilt < .4f, $"small boat {ship.Small!.Number + 1} tilts up to {Mathf.RadToDeg(tilt):F0} degrees, and the water comes {worst:F2} m up its sides, under the rim");
         }
+
+        // The Barrel Barge: its deck is 0.8 m over the calm water.
+        var raft = new Aabb(new Vector3(-12.2f, 0f, -4.3f), new Vector3(24.4f, 6f, 8.6f));
+        float wet = -9f, plain = -9f, hop = 0f, before2 = float.NaN;
+        for (int i = 0; i < 1200; i++)
+        {
+            // Every tenth of a second, from another time each minute.
+            sea.Waves.Set(i * .1 + i / 100 * 977, 1f);
+            var flat = new Transform3D(new Basis(Vector3.Up, i / 100 * .7f), new Vector3(at.X, calm - 5.2f, at.Y));
+            Transform3D ride = sea.Afloat(flat, raft, 6f), low = sea.Afloat(flat, raft);
+            for (int k = 0; k < 9 * 25; k++)
+            {
+                var spot = new Vector3(raft.Position.X + k % 25 / 24f * raft.Size.X, 6f, raft.Position.Z + k / 25 / 8f * raft.Size.Z);
+                Vector3 deck = ride * spot, bare = low * spot;
+                wet = MathF.Max(wet, calm + sea.LiftAt(deck.X, deck.Z) - deck.Y);
+                plain = MathF.Max(plain, calm + sea.LiftAt(bare.X, bare.Z) - bare.Y);
+            }
+            if (i % 100 != 0) hop = MathF.Max(hop, MathF.Abs(ride.Origin.Y - before2) * 10f);
+            before2 = ride.Origin.Y;
+        }
+        Check(wet < 0f && hop < 3f, $"a barge keeps its deck {-wet:F2} m over the crests of a storm (without help {-plain:F2} m), and moves at most {hop:F1} m/s");
 
         var effects = WorldEffects.Now;
         WorldEffects.Use(effects with { Waves = false });

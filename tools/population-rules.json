@@ -5,7 +5,7 @@
   "outposts": ["firiona","overthere","shadeweaver","hollowshade"],
   "dungeons": ["airplane","befallen","blackburrow","cazicthule","crushbone","fearplane","gukbottom","guktop","hateplane","hole","kedge","mistmoore","najena","paw","permafrost","runnyeye","soldunga","soldungb","unrest","beholder"],
   "townsfolk": ["citizen","noble","beggar","drunk","patron","traveler","commoner","squire","student","apprentice","acolyte","halfling","mechanic","accountant","^a maid","drudge","lady in waiting","catfisher"],
-  "about": "Judgements the research data cannot make by itself. Events come from the death scripts of the TAKP quest repository; a chance or place without a 1999 source stays a reconstruction.",
+  "about": "types and groups overwrite what the database says, for creatures that this game changes on purpose. Judgements the research data cannot make by itself. Events come from the death scripts of the TAKP quest repository; a chance or place without a 1999 source stays a reconstruction.",
   "runners": {"butcher":["Qued","orc centurion","orc pawn","orc runner"],"eastkarana":["Droon","Proon"],"everfrost":["Arnis McLish","Tundra Jack"],"freportw":["Krazen Loosh"],"qey2hh1":["Basil","Paglan"],"qeynos":["a sewer rat"],"qeynos2":["Fippy Darkpaw","Grarrax Darkpaw","Nixx Darkpaw"],"rathemtn":["Hasten Bootstrutter"]},
   "respawn": {"blackburrow":{"an elite gnoll guard":360,"Lord Elgnub":360}},
   "flyers": {"airplane":["an azarack","a windrider drake","a fatestealer drake","a heartsbane drake","a watchful guard","a gorgalask","Gorgalosk","a shimmering meteor","a sprited harpie","an essence harvester","a blade storm","Bzzazzt","Bazzzazzt","Bazzazzt","Bizazzzt","Bzzzt","Bazzt Zzzt"]},
@@ -51,7 +51,7 @@
       {"on":"a keeper","spawn":80040},
       {"on":"a ward of ro","spawn":80005,"n":[1,2]}
     ] },
-    "sro": { "events": [
+    "sro": { "types": {"35144":{"lv":50,"sz":50,"hp":32000,"d":[60,220,20],"r":80,"rt":259200,"raid":true}}, "groups": {"takp:g222280":{"e":[[35144,100]],"box":[285,455,580,720,15,45]}}, "events": [
       {"on":"Terrorantula","spawn":35069,"n":[4,4],"grid":15}
     ] },
     "guktop": { "events": [

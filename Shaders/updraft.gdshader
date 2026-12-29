@@ -38,25 +38,23 @@ void fragment() {
 	for (int i = 0; i < steps; i++, t += dt) {
 		vec3 p = eye + ray * t;
 		float up = p.y * size.y;
-		// It is widest at the water, narrows over the rock and opens again towards the sky.
-		float wide = 0.6 + 0.4 * exp(-up * 0.3) + 0.3 * smoothstep(0.1, 1.0, p.y);
+		float wide = 0.72 + 0.26 * smoothstep(0.1, 1.0, p.y);
 		float r = length(p.xz) / wide;
 		if (r >= 1.0) continue;
-		float turn = up * 0.1 - TIME * 0.8;
+		float turn = up * 0.1 - TIME * 0.45;
 		vec2 q = mat2(vec2(cos(turn), sin(turn)), vec2(-sin(turn), cos(turn))) * p.xz;
-		float climb = up * 0.021 - TIME * 0.26;
+		float climb = up * 0.021 - TIME * 0.13;
 		float band = texture(noise_tex, vec3(q.x * 0.75, climb, q.y * 0.75)).r;
 		float fine = texture(noise_tex, vec3(q.x * 1.9, climb * 1.7 + 0.31, q.y * 1.9)).r;
-		float shell = smoothstep(0.12, 0.62, r) * smoothstep(1.0, 0.72, r);
-		// Mist that the wind tears off the water.
-		float spray = exp(-up * 0.55) * smoothstep(1.0, 0.7, r);
-		float ends = smoothstep(1.0, 0.35, p.y);
-		float strand = smoothstep(0.5, 0.82, band * 0.72 + fine * 0.42);
-		float thick = (strand * 1.5 + 0.07) * (shell + 0.12) * ends + spray * (0.5 + 2.4 * strand);
+		float shell = smoothstep(0.0, 0.55, r) * smoothstep(1.0, 0.45, r);
+		// Neither end has an edge: it gathers over the water and is lost long before the top.
+		float ends = smoothstep(0.0, 0.3, p.y) * smoothstep(1.0, 0.3, p.y);
+		float strand = smoothstep(0.42, 0.95, band * 0.72 + fine * 0.42);
+		float thick = (strand * 0.85 + 0.03) * shell * ends;
 		vec3 hue = mix(vec3(0.42, 0.66, 1.0), vec3(0.88, 0.97, 1.0), smoothstep(0.35, 0.9, fine + strand * 0.35));
-		float stop = exp(-thick * dl * 0.85);
+		float stop = exp(-thick * dl * 1.05);
 		// It has a little light of its own, so it is seen at night as well.
-		light += clear * (1.0 - stop) * hue * (0.34 + 0.75 * zone_light);
+		light += clear * (1.0 - stop) * hue * (0.12 + 0.95 * zone_light);
 		clear *= stop;
 		if (clear < 0.05) break;
 	}

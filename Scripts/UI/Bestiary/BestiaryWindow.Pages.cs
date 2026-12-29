@@ -25,7 +25,7 @@ internal sealed partial class BestiaryWindow
     }
 
     private static int HighOf(string text, int wide, int size)
-        => (int)MathF.Ceiling(Typeface(false, false, 0).GetMultilineStringSize(Coins.In(text), HorizontalAlignment.Left, wide, size).Y);
+        => (int)MathF.Ceiling(Skin.Face(false).GetMultilineStringSize(Coins.In(text), HorizontalAlignment.Left, wide, size).Y);
 
     private void Line(string text, string color = "d6cebf")
     {
@@ -253,6 +253,9 @@ internal sealed partial class BestiaryWindow
             // Creatures of these levels don't summon, whatever their data says.
             .Where(s => s != MobSpecial.Summon || _open.Raid != null || high.Level > 50 || low.Level < 48).Select(s => Special(profile, s)).OfType<string>().ToList();
         if (_open.Raid is { DeathTouchSeconds: > 0 and var touch }) specials.Insert(0, $"Death touch: kills one enemy every {touch:0} seconds");
+        if (_open.Raid is { ForgetsSeconds: > 0 and var forgets }) specials.Add($"Every {forgets:0} seconds it forgets whom it hates");
+        if (_open.Raid is { StunnableSeconds: > 0 and var reels }) specials.Add($"Can be stunned only in the first {reels:0} seconds of a fight");
+        if (_open.Raid?.IgnoresTauntsOf is { } deafTo) specials.Add($"Ignores the taunts of {deafTo}s");
         if (_open.Raid is { CallsZone.Length: > 0 }) specials.Insert(0, "Calls every creature of the zone to its side");
         if (low.IsAttackable && !low.RunsWhenHurt && !profile.Has(MobSpecial.NeverFlees) && !profile.Has(MobSpecial.FleesAt)) specials.Add("Fights to the end");
         Head("Special abilities");

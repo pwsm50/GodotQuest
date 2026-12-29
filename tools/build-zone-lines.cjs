@@ -95,7 +95,7 @@ out.portals.push({ name: 'Veksar', zone: 'lakeofillomen', at: [-70, -380, -196],
 // Paul's own ways up, for everybody and at once: the flame on top of the spectres' tower in Oasis, and the wind around the lone rock in the
 // bay of East Freeport. They end where the wizards' Alter Plane does. Places measured in the zone files.
 out.portals.push({ name: 'the Plane of Hate', zone: 'oasis', at: [411.2, -379, 131.5], reach: 5, atOnce: true, up: 27, to: { to: 'hateplane', x: -353, y: -362, z: 6, h: 0 } },
-  { name: 'the Plane of Sky', zone: 'freporte', at: [-1212, -418, -70], reach: 28, atOnce: true, down: 45, up: 300, to: { to: 'airplane', x: 539, y: 1384, z: -664, h: 0 } });
+  { name: 'the Plane of Sky', zone: 'freporte', at: [-1212, -418, -70], reach: 28, atOnce: true, down: 45, up: 80, to: { to: 'airplane', x: 539, y: 1384, z: -664, h: 0 } });
 
 // ---- travel spells of the player classes
 const CLASSES = { 2: 'CLERIC', 6: 'DRUID', 10: 'SHAMAN', 11: 'NECROMANCER', 12: 'WIZARD', 13: 'MAGICIAN', 14: 'ENCHANTER' }, spells = [], spellTsv = [];

@@ -210,6 +210,7 @@ public abstract partial class CampCheckApp : Node3D
         {
             AddChild(new ButtonSounds(EqAssetsIndex.ResolveAssetsRoot(opts.Assets)));
             BaseTheme.Apply();
+            UI.Skin.Use(new GameSettings().Theme);
         }
         if (benchmark || opts.SelfTest || opts.VisualTest || opts.SkipMenu || WindowSetup.IsCheck) WindowSetup.Silence();
         GD.Print($"EverQuest: mode={(benchmark ? "benchmark" : "game")}, mobs={opts.Mobs}, " +
@@ -965,6 +966,16 @@ public abstract partial class CampCheckApp : Node3D
                 catch (Exception e) { GD.Print("BARS failed "+e); Leave(1); }
                 return;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_THEMES_ONLY") is { Length: > 0 } themes)
+            {
+                await StartWorldAsync(opts,false,CreateDefaultDraft(),opts.Zone ?? "gfaydark",null,"Theme checks");
+                if (_session?.Gameplay == null) { Leave(1); return; }
+                await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
+                bool seen = DisplayServer.GetName() != "headless";
+                try { Leave(await ThemeChecks.Run(_session,EqAssetsIndex.ResolveAssetsRoot(opts.Assets) ?? "",name => seen ? CaptureAsync(name,.1) : Task.CompletedTask,themes) ? 0 : 1); }
+                catch (Exception e) { GD.Print("THEMES failed "+e); Leave(1); }
+                return;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_DROPDOWNS_ONLY") == "1")
             {
                 await StartWorldAsync(opts,false,CreateDefaultDraft(),opts.Zone ?? "gfaydark",null,"Dropdown checks");
@@ -1193,6 +1204,16 @@ public abstract partial class CampCheckApp : Node3D
                 if (_session?.Gameplay is null) { Leave(1); return; }
                 try { Leave(await DragonChecks.Run(this,_session,DisplayServer.GetName()=="headless" ? null : CaptureAsync) ? 0 : 1); }
                 catch (Exception e) { GD.Print("DRAGONS failed "+e); Leave(1); }
+                return;
+            }
+            if (feel == "terrorantula")
+            {
+                CharacterSave.TestFolder ??= Path.Combine(Path.GetTempPath(), "camp-check-terrorantula", Guid.NewGuid().ToString("N"));
+                await StartWorldAsync(opts,false,CreateDefaultDraft(ClassId.Warrior),opts.Zone ?? "sro",null,"Terrorantula");
+                if (_session?.Gameplay is null) { Leave(1); return; }
+                await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
+                try { Leave(await TerrorantulaChecks.Run(this,_session) ? 0 : 1); }
+                catch (Exception e) { GD.Print("TERRORANTULA failed "+e); Leave(1); }
                 return;
             }
             if (feel == "copies")

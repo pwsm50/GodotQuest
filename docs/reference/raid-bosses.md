@@ -6,6 +6,8 @@ Their health and blows are not EverQuest's: every raid boss is tuned for 24 play
 
 The 168 bosses of the later expansions are [found by the data](later-zones.md) and use the general rules only.
 
+Terrorantula in South Ro is a 23rd, made after EverQuest II: [Terrorantula](terrorantula.md).
+
 Nagafen and Vox do not die in their lairs but fly away, and can be fought together in the Arena: [Nagafen and Vox in the air](dragon-flight.md).
 
 ## Where the parts are

@@ -38,7 +38,8 @@ public partial class Ferries : Node3D
         ["ship"] = new(["world/ship/Characters/ship.gltf"], -1, [new(25, 18, 16.5f), new(25, -18, 16.5f)], ["sail", "arm"], new(19.9f, 22f), null, new(230, 16.4f, 72), new(17, 23.5f, 50)),
         ["els"] = new(["world/ship/Characters/els.gltf"], 1, [new(100, 20, 40.4f), new(100, -20, 40.4f)], ["sail", "spar"], default, new("l02", "p01", "l01", true), new(440, 38, 110), new(48, 38, 112)),
         ["gns"] = new(["world/ship/Characters/gns.gltf"], 1, [new(30, 20, 36.8f), new(30, -20, 36.8f)], ["gnomarm"], default, new("l02", "p01", "l01", false), new(190, 36.8f, 62), new(20, 24, 62)),
-        ["launch"] = new(["quarm/timorous/Characters/launch.gltf", "world/l/Characters/erlaunch.gltf"], -1, [new(0, 13, 5), new(0, -13, 5), new(0, 0, 20.2f)], [], default, null, new(80, 5, 28), new(9, 6, 44)),
+        // Two pontoons carry a platform, which is the deck.
+        ["launch"] = new(["quarm/timorous/Characters/launch.gltf", "world/l/Characters/erlaunch.gltf"], -1, [new(0, 6, 20.2f), new(0, -6, 20.2f), new(20, 0, 20.2f)], [], default, null, new(80, 20.1f, 28), new(9, 6, 44)),
         ["launchm"] = new(["quarm/timorous/Characters/launchm.gltf", "world/l/Characters/launchf.gltf"], -1, [new(-16, 3, 8.1f), new(-16, -3, 8.1f), new(16, 0, 8.1f), new(0, 0, 20.1f)], [], default, null, new(60, 7.3f, 19), new(5, 5, 34)),
         // The sides are lower than they look, so that everyone can jump out.
         ["boat"] = new(["world/boat/Characters/boat.gltf", "world/global/Characters/boat.gltf"], 1, [new(0, 0, .75f), new(-7, 0, .75f), new(6, 0, .75f)], [], new(2.4f, 5f), null, new(27, .7f, 5.6f)),
@@ -72,6 +73,10 @@ public partial class Ferries : Node3D
         internal Transform3D Place, Before;
         /// <summary>From 0, held fast at a pier so that the gangplank fits, to 1, riding the waves.</summary>
         internal float Rides = 1f;
+        /// <summary>Where the waves hold it, worked out once a frame.</summary>
+        internal ((ulong Frame, Transform3D Drawn) When, Transform3D At)? Floats;
+        /// <summary>How high the deck of a sailing ship is, in metres over its own middle.</summary>
+        internal float Deck = float.MaxValue;
         internal BoatSpot Spot;
         /// <summary>Whether it is in this zone now.</summary>
         internal bool Here;
@@ -184,7 +189,7 @@ public partial class Ferries : Node3D
             }
         _all.Add(new Ship
         {
-            Small = small, Def = boat, Leg = leg, Route = new BoatRoute(boat, leg), Body = body, Look = look, Hull = hull, Solids = [solid], Moves = moves, Clips = shape.Moves, Size = shape.Size * _scale, Plank = shape.Plank * _scale,
+            Small = small, Def = boat, Leg = leg, Route = new BoatRoute(boat, leg), Body = body, Look = look, Hull = hull, Solids = [solid], Moves = moves, Clips = shape.Moves, Size = shape.Size * _scale, Deck = small == null ? shape.Size.Y * _scale : float.MaxValue, Plank = shape.Plank * _scale,
             // In front of the bow is +x here, whatever the model says.
             Spots = shape.Spots.Select(s => new Vector3(s.X, s.Z, s.Y) * _scale).ToArray(),
         });
@@ -297,7 +302,7 @@ public partial class Ferries : Node3D
     }
 
     /// <summary>From the deck over the rail to the nearest edge of the pier, if a person fits through on the way.</summary>
-    private static Vector3[]? Span(Ship ship, float x, float side, float start, Func<Vector3, Vector3, uint, Vector3?> hit)
+    private Vector3[]? Span(Ship ship, float x, float side, float start, Func<Vector3, Vector3, uint, Vector3?> hit)
     {
         float deck = ship.Size.Y;
         Vector3 inside = new(x, deck, side * start);
@@ -307,6 +312,8 @@ public partial class Ferries : Node3D
         {
             Vector3 outside = new(x, deck, side * far);
             edge = hit(outside + Vector3.Up * 4.5f, outside + Vector3.Down * 2.5f, 1);
+            // The ground under water is no place to go ashore.
+            if (edge is { } low && _water?.Contains(ship.Place * low + Vector3.Up * .1f) == true) edge = null;
         }
         if (edge is not { } top) return null;
         top += new Vector3(0, .12f, side * .35f);
@@ -411,7 +418,13 @@ public partial class Ferries : Node3D
 
     /// <summary>Where it is drawn on the waves. Decks, hulls and everybody on them stay on calm water for all rules.</summary>
     private Transform3D Afloat(Ship ship)
-        => ship.Rides > 0f && Sea?.Invoke()?.Afloat(ship.Drawn, ship.Hull) is { } ride ? ship.Drawn.InterpolateWith(ride, ship.Rides) : ship.Drawn;
+    {
+        // Everybody on deck asks as well.
+        var now = (Engine.GetProcessFrames(), ship.Drawn);
+        if (ship.Floats is not { } known || known.When != now)
+            ship.Floats = known = (now, ship.Rides > 0f && Sea?.Invoke()?.Afloat(ship.Drawn, ship.Hull, ship.Deck) is { } ride ? ship.Drawn.InterpolateWith(ride, ship.Rides) : ship.Drawn);
+        return known.At;
+    }
 
     /// <summary>How far the waves hold a place on deck above where it is on calm water.</summary>
     /// <param name="at">In the ship's own space.</param>

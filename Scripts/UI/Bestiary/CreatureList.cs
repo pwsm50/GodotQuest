@@ -50,18 +50,18 @@ internal sealed partial class CreatureList : Control
 
     public override void _Draw()
     {
-        Font plain = Typeface(false, false, 0), bold = Typeface(false, true, 0);
+        Font plain = Skin.Face(false), bold = Skin.Face(true);
         int first = Math.Max(0, _scroll.ScrollVertical / RowHigh), last = Math.Min(Rows.Count, (int)((_scroll.ScrollVertical + _scroll.Size.Y) / RowHigh) + 1);
         for (int i = first; i < last; i++)
         {
             var mob = Rows[i];
             float y = i * RowHigh;
             bool chosen = mob == Chosen;
-            if (chosen || i == _hover) DrawRect(new Rect2(0, y + 2, Size.X, RowHigh - 4), new Color(chosen ? "3a2f1d" : "1c1b1e"));
-            if (chosen) DrawRect(new Rect2(0, y + 2, 5, RowHigh - 4), new Color(Gold));
-            DrawString(bold, new Vector2(18, y + 26), mob.Name, HorizontalAlignment.Left, Size.X - 130, 22, new Color(chosen || Game.Content.Bestiary.IsNamed(mob) ? Gold : "e2dbcd"));
-            DrawString(plain, new Vector2(18, y + 49), mob.ZoneName, HorizontalAlignment.Left, Size.X - 40, 18, new Color("8d8475"));
-            DrawString(plain, new Vector2(Size.X - 112, y + 26), mob.Levels, HorizontalAlignment.Right, 98, 20, new Color("b9b0a0"));
+            if (chosen || i == _hover) DrawRect(new Rect2(0, y + 2, Size.X, RowHigh - 4), Skin.RowMark(chosen));
+            if (chosen) DrawRect(new Rect2(0, y + 2, 5, RowHigh - 4), Skin.Lines(Gold));
+            DrawString(bold, new Vector2(18, y + 26), mob.Name, HorizontalAlignment.Left, Size.X - 130, 22, Skin.Ink(chosen || Game.Content.Bestiary.IsNamed(mob) ? Gold : "e2dbcd"));
+            DrawString(plain, new Vector2(18, y + 49), mob.ZoneName, HorizontalAlignment.Left, Size.X - 40, 18, Skin.Ink("8d8475"));
+            DrawString(plain, new Vector2(Size.X - 112, y + 26), mob.Levels, HorizontalAlignment.Right, 98, 20, Skin.Ink("b9b0a0"));
         }
     }
 
@@ -109,13 +109,13 @@ internal sealed partial class PlaceGrid : Control
 
     public override void _Draw()
     {
-        var font = Typeface(false, false, 0);
+        var font = Skin.Face(false);
         float wide = Size.X / Columns;
         for (int i = 0; i < _texts.Count; i++)
         {
             var box = new Rect2(i % Columns * wide, i / Columns * High, wide - 6, High - 4);
-            if (i == _chosen || i == _hover) DrawRect(box, new Color(i == _chosen ? "3a2f1d" : "1c1b1e"));
-            DrawString(font, box.Position + new Vector2(10, 22), _texts[i], HorizontalAlignment.Left, wide - 20, 19, new Color(i == _chosen ? Gold : "cdc5b5"));
+            if (i == _chosen || i == _hover) DrawRect(box, Skin.RowMark(i == _chosen));
+            DrawString(font, box.Position + new Vector2(10, 22), _texts[i], HorizontalAlignment.Left, wide - 20, 19, Skin.Ink(i == _chosen ? Gold : "cdc5b5"));
         }
     }
 

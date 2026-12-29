@@ -75,6 +75,10 @@ public sealed class GameSettings
     public TextureLook TextureLook { get; set; } = TextureLook.Redrawn;
     /// <summary>How health, mana, experience and every other bar is drawn.</summary>
     public GaugeLook BarLook { get; set; } = Gauge.DefaultLook;
+    /// <summary>How all windows look.</summary>
+    public UiTheme Theme { get; set; } = FirstTheme;
+    /// <summary>CAMP_CHECK_THEME runs any check in that theme.</summary>
+    private static readonly UiTheme FirstTheme = WindowSetup.IsCheck && Enum.TryParse(OS.GetEnvironment("CAMP_CHECK_THEME"), out UiTheme named) ? named : UiTheme.EverQuest;
     /// <summary>Ask before an item is dropped on the ground.</summary>
     internal bool ConfirmDrop { get => Asks(Question.DropItem); set => SetAsks(Question.DropItem, value); }
     /// <summary>Words such as DOT behind the numbers over heads. Without them the color tells the kind.</summary>
@@ -294,6 +298,7 @@ public sealed class GameSettings
             if (!config.GetValue(Section, "confirm_drop", true).AsBool()) ConfirmDrop = false;
             TextureLook = (TextureLook)Math.Clamp(config.GetValue(Section, "texture_look", 0).AsInt32(), 0, 4);
             BarLook = (GaugeLook)Math.Clamp(config.GetValue(Section, "bar_look", (int)Gauge.DefaultLook).AsInt32(), 0, (int)GaugeLook.Plain);
+            Theme = Enum.TryParse(config.GetValue(Section, "theme", "").AsString(), out UiTheme theme) && Enum.IsDefined(theme) ? theme : FirstTheme;
             CombatTextLabels = config.GetValue(Section, "combat_text_labels", false).AsBool();
             FirstPerson = config.GetValue(Section, "first_person", false).AsBool();
             TurnRadius = config.GetValue(Section, "turn_radius", CampCheck.Player.PlayerController.DefaultTurnRadius).AsInt32();
@@ -355,6 +360,7 @@ public sealed class GameSettings
             config.SetValue(Section, "never_ask", string.Join(',', _neverAsk));
             config.SetValue(Section, "texture_look", (int)TextureLook);
             config.SetValue(Section, "bar_look", (int)BarLook);
+            if (Theme != UiTheme.EverQuest) config.SetValue(Section, "theme", Theme.ToString());
             config.SetValue(Section, "combat_text_labels", CombatTextLabels);
             config.SetValue(Section, "first_person", FirstPerson);
             config.SetValue(Section, "turn_radius", TurnRadius);
@@ -392,6 +398,7 @@ public sealed class GameSettings
         try
         {
             Gauge.Look = BarLook;
+            Skin.Use(Theme);
             Engine.MaxFps = MaxFps;
         }
         catch (Exception ex)

@@ -130,7 +130,7 @@ public sealed partial class CombatEngine
     private void StunOrInterrupt(CombatMob mob)
     {
         int above = _player.Level - mob.Level;
-        bool canStun = mob.Level <= UnstunnableAbove && !mob.Profile.Has(MobSpecial.StunImmune);
+        bool canStun = mob.Level <= UnstunnableAbove && !mob.ShrugsOffStuns;
         if (canStun && Roll(Math.Max(2, (_player.Level > 60 ? 40 : 45) + Math.Sign(above) * above * above / 2)))
         {
             if (!PlaceOn(mob, new ActiveEffect { Id = "bash", Name = "Stunned", Source = _player.Name, IsDebuff = true, IsStun = true, DurationSeconds = 2f, RemainingSeconds = 2f, IconGlyph = "!", Caster = this })) return;
