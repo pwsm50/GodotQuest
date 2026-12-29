@@ -30,6 +30,8 @@ internal interface IFarFights
     void Enchant(CombatMob mob, ActiveEffect effect, bool own);
     void Dispel(CombatMob mob, ActiveEffect effect);
     void Heal(CombatMob mob, int amount);
+    /// <summary>It loses mana, by its own spell or by one of the player.</summary>
+    void Drain(CombatMob mob, int amount);
     void Banish(CombatMob mob);
     /// <summary>A blow of the player knocks it back.</summary>
     void Push(CombatMob mob);
@@ -187,6 +189,11 @@ public sealed partial class CombatEngine
         if (mob.IsAlive && amount > 0) mob.Hp = Math.Min(mob.MaxHp, mob.Hp + Math.Min(amount, mob.MaxHp));
     }
 
+    internal static void Drained(CombatMob mob, int amount)
+    {
+        if (mob.IsAlive && amount > 0) mob.Mana = Math.Max(0, mob.Mana - Math.Min(amount, mob.MaxMana));
+    }
+
     internal void GoAway(bool away)
     {
         if (Away == away) return;
@@ -204,6 +211,7 @@ public sealed partial class CombatEngine
             TickMobEffects(mob, dt);
             if (!mob.IsAlive) continue;
             SyncHpBonus(mob);
+            if ((mob.RegenWait -= dt) <= 0f) { mob.RegenWait = EffectTickSeconds; RegainMana(mob); }
             // The game that casts says when it is done. This only guards against one that has gone.
             if (mob.Casting != null && (mob.CastRemaining -= dt) < -3f) mob.Casting = null;
         }

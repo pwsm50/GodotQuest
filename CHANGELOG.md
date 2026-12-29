@@ -1,5 +1,12 @@
 # EverQuest changelog
 
+## Unreleased — Vox heals in the Arena too
+
+- Lady Vox heals herself in the Arena as in her lair, with the same spells and the same 2,300 mana. A complete heal gives her 40% of her health and throws off the balance with Nagafen, so empty her mana early and keep it empty.
+- On a server a creature has one pool of mana for everybody. Until now a spell that drained it only worked for the player it was fighting.
+- An enchanter among the test players drains her first.
+- Game and server have to be updated together.
+
 ## Unreleased — Private raids
 
 - Nagafen, Vox, Phinigel and Master Yael can be fought in private. Click the portcullis of Nagafen's lair, the rock in front of Vox's tunnel, the new crystal in the water beside Phinigel's chamber, or the rock at the bottom of the Hole, and choose Private. Your raid or group clicks the same entrance and joins you.

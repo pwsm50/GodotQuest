@@ -140,7 +140,8 @@ public partial class GameplaySession
         if (alive.Count == 1)
         {
             var mob = alive[0].Mob;
-            if (mob.Hp > _lastHp) mob.Hp = alive[0].Npc.CurrentHp = _lastHp;
+            // Rest does not heal it. Vox's own spells do.
+            if (!mob.Aggroed && mob.Hp > _lastHp) mob.Hp = alive[0].Npc.CurrentHp = _lastHp;
             _lastHp = mob.Hp;
         }
 
@@ -182,6 +183,7 @@ public partial class GameplaySession
         {
             _minds[who] = NewMind();
             mob.Effects.Clear();
+            mob.Mana = mob.MaxMana;
             if (alive.Count < 2) continue;
             mob.Hp = npc.CurrentHp = mob.MaxHp;
             mob.PlayerDamage = 0;
@@ -205,7 +207,8 @@ public partial class GameplaySession
             Move(who, npc, gathers, true, mind.Aim ?? LooksForTest ?? npc.Yaw);
             return;
         }
-        if (!mob.Aggroed || mob.IsControlled) return;
+        // A spell takes all its attention, as at home.
+        if (!mob.Aggroed || mob.IsControlled || mob.Casting != null) return;
         if (LooksForTest is { } looks) npc.Yaw = looks;
         var at = At(npc);
         var here = Challengers().ToList();

@@ -81,7 +81,7 @@ internal static class DragonChecks
         {
             var home = Game.Combat.MobClassDatabase.Find(d.Type, d.Key.Split('/')[0], d.Name, 55);
             var bare = ArenaFight.Bare(home);
-            check(home.Spells.Entries.Count > 0 && home.Has(Game.Combat.MobSpecial.Summon) && bare.Spells.Entries.Count == 0 && bare.Spells.Proc == null && !bare.Has(Game.Combat.MobSpecial.Summon) && !bare.Has(Game.Combat.MobSpecial.NoSpellsFromAfar),
+            check(home.Spells.Entries.Count > 0 && home.Has(Game.Combat.MobSpecial.Summon) && bare.Spells.Entries.Count == (d.Type == ArenaFight.Vox ? 2 : 0) && bare.Spells.Entries.All(e => e.Use == Game.Combat.MobSpellUse.Heal) && (d.Type != ArenaFight.Vox || bare.MaxMana(55) == home.MaxMana(55)) && bare.Spells.Proc == null && !bare.Has(Game.Combat.MobSpecial.Summon) && !bare.Has(Game.Combat.MobSpecial.NoSpellsFromAfar),
                 $"{d.Name} brings none of the abilities from home ({string.Join(", ", home.Specials.Keys)}; here {string.Join(", ", bare.Specials.Keys)})");
         }
     }
@@ -244,11 +244,12 @@ internal static class DragonChecks
         check(away > 130f && !wings.Where((w, i) => !w.Active || w.CurrentAnimationPosition == before[i]).Any(), $"their wings beat although the player is {away:0} m away");
         check(both.All(n => game.MobOf(n) is { Aggroed: false }), "nobody fights yet");
         check(game.Heard.Count(l => l.Contains("shouts, '")) >= ArenaFight.Welcome.Length, "they have said all their lines on the way in");
-        check(both.All(n => game.MobOf(n) is { MaxHp: ArenaFight.Health, Profile.Spells.Entries.Count: 0 }), "they have their own strength and none of the spells from home");
+        check(both.All(n => game.MobOf(n) is { MaxHp: ArenaFight.Health }) && game.MobOf(both[0])!.Spells.Count == 0 && game.MobOf(both[1]) is { Spells.Count: 2, Mana: 2300, MaxMana: 2300 }, "they have their own strength, and only Vox her heals and mana from home");
         check(game.CaptureWorld("").Dragons is [1f, 1f], "the save of the zone knows that they are here");
         await Unproven(world, game, both, check, until);
         await Moves(world, game, both, check, until, capture);
         void Cut(int i, float to) => game.Combat.DamageMob(game.MobOf(both[i])!, (int)(game.MobOf(both[i])!.Hp - ArenaFight.Health * to / 100f), "a check");
+        game.MobOf(both[1])!.Mana = 0;
         Cut(0, 1.8f);
         Cut(1, 1.9f);
         await until(() => game.MobOf(both[0])!.LeastHp == 0 && game.MobOf(both[1])!.LeastHp == 0, "both to be nearly beaten", 5);
@@ -261,9 +262,9 @@ internal static class DragonChecks
         await until(() => game.MobOf(both[1])!.LeastHp == 0, "a tick", 1);
         game.TickForTest(.05f, 1);
         int left = game.MobOf(both[1])!.Hp;
-        game.MobOf(both[1])!.Hp += 5000;
-        await until(() => game.MobOf(both[1])!.Hp <= left, "Vox not to heal", 3);
-        check(true, "whoever is left does not heal");
+        game.MobOf(both[1])!.Mana = 400;
+        await until(() => game.MobOf(both[1])!.Hp > left + 5000, "her last heal", 25);
+        check(true, "with mana left she still heals after Nagafen has fallen");
         game.Combat.DebugKill(game.MobOf(both[1])!);
         await until(() => fight.Phase == ArenaPhase.Quiet, "the end", 3);
         check(fight.Rests && game.CaptureWorld("").EggReadyMs == fight.ReadyMs, "the egg rests, and the save of the zone knows");
@@ -364,6 +365,18 @@ internal static class DragonChecks
         game.Combat.DamageMob(game.MobOf(both[1])!, ArenaFight.Health * 40 / 1000, "a check");
         await until(() => !game.DragonsUneven, "even wounds", 3);
         check(true, "even again they stop");
+        // Vox heals herself as at home, for as long as she has mana.
+        var vox = game.MobOf(both[1])!;
+        vox.Hp = ArenaFight.Health * 45 / 100;
+        await until(() => vox.Casting is { Id: 13 or 9 }, "her heal", 10);
+        check(vox.Casting!.Id == 13 && vox.CastRemaining > 9f, "at half her health Vox begins Complete Healing");
+        int full = vox.Mana;
+        await until(() => vox.Casting == null, "the end of her spell", 14);
+        check(vox.Hp >= ArenaFight.Health * 80 / 100 && vox.Mana <= full - 380, $"it gives her {vox.Hp - ArenaFight.Health * 45 / 100} health and takes her {full - vox.Mana} mana");
+        (vox.Hp, vox.Mana) = (ArenaFight.Health * 45 / 100, 0);
+        now = Time.GetTicksMsec();
+        await until(() => Time.GetTicksMsec() - now > 24000 || vox.Casting != null, "a moment", 30);
+        check(vox.Casting == null && vox.Hp <= ArenaFight.Health * 45 / 100, "without mana she cannot");
         game.Combat.DamageMob(game.MobOf(both[0])!, 500_000, "a check");
         check(both[0].IsAlive && game.MobOf(both[0])!.Hp == ArenaFight.Health / 100, "one cannot be killed while the other is strong");
         // Far from home, and then left alone.
@@ -393,6 +406,8 @@ internal static class DragonChecks
         world.Player!.TeleportTo(camp + Vector3.Up * .1f);
         await until(() => world.Player.IsGrounded, "the ground", 10);
         game.TickForTest(.5f, 5);
+        // Or both dragons would hunt the player before anybody else.
+        foreach (var d in ArenaFight.Both) ArenaFight.Note(game.QuestRecord.Memory, d.Type);
         game.ChatInput("/summonraid " + order);
         check(game.TestPlayers.Count() >= 23, $"{game.TestPlayers.Count()} test players");
         // They dress for the fight first.
@@ -410,14 +425,17 @@ internal static class DragonChecks
         var began = Time.GetTicksMsec();
         while (fight.Phase == ArenaPhase.Fighting && seconds < 1200 && deaths < 40 && Time.GetTicksMsec() - began < 90_000)
         {
+            var (cast, hpBefore) = (game.MobOf(both[1])?.Casting, game.MobOf(both[1])?.Hp ?? 0);
             game.TickForTest(.5f, 5);
             seconds += .5f;
+            if (game.MobOf(both[1]) is { IsAlive: true } she && she.Casting != cast)
+                GD.Print($"DRAGONS info {seconds} s: enchanters {string.Join("+", game.TestPlayers.Where(b => b.State.Class == ClassId.Enchanter).Select(b => b.State.Mana))}, Vox {(she.Casting != null ? "begins " + she.Casting.Name : $"ends {cast!.Name}, health {hpBefore} to {she.Hp}")}, {she.Mana} mana, {she.HitsWhileCasting} hits");
             foreach (var (_, state) in game.TestPlayers) { if (up.GetValueOrDefault(state) && !state.IsAlive) { deaths++; fell[state.Class] = fell.GetValueOrDefault(state.Class) + 1; } up[state] = state.IsAlive; }
             float[] left = both.Select(n => game.MobOf(n) is { IsAlive: true } m ? 100f * m.Hp / m.MaxHp : 0f).ToArray();
             if (both.All(n => game.MobOf(n) is { Aggroed: true })) closest = MathF.Min(closest, new Vector2(both[0].WorldX - both[1].WorldX, both[0].WorldZ - both[1].WorldZ).Length());
             worst = MathF.Max(worst, MathF.Abs(left[0] - left[1]));
             if (seconds == 90) GD.Print("DRAGONS info " + string.Join(", ", game.TestPlayers.Select(b => $"{b.State.Class} {b.State.MaxHp} {b.State.Mana}/{b.State.MaxMana}")) + "; fallen: " + string.Join(", ", fell));
-            if (seconds % 10 == 0 && (seconds < 60 || seconds % 30 == 0)) GD.Print($"DRAGONS info {seconds} s: Nagafen {left[0]:0.0}%, Vox {left[1]:0.0}%, {new Vector2(both[0].WorldX - both[1].WorldX, both[0].WorldZ - both[1].WorldZ).Length():0} m apart, {game.TestPlayers.Count(b => b.State.IsAlive)} up, {deaths} deaths, {game.TestPlayers.Count(b => new Vector2(b.Actor.WorldX - middle.X, b.Actor.WorldZ - middle.Z).Length() < 75)} near, {string.Join(" ", moves.Select(m => $"{m.Key} {m.Value}"))}");
+            if (seconds % 10 == 0 && (seconds < 60 || seconds % 30 == 0)) GD.Print($"DRAGONS info {seconds} s: Nagafen {left[0]:0.0}%, Vox {left[1]:0.0}%, {new Vector2(both[0].WorldX - both[1].WorldX, both[0].WorldZ - both[1].WorldZ).Length():0} m apart, Vox's mana {game.MobOf(both[1])?.Mana}, {game.TestPlayers.Count(b => b.State.IsAlive)} up, {deaths} deaths, {game.TestPlayers.Count(b => new Vector2(b.Actor.WorldX - middle.X, b.Actor.WorldZ - middle.Z).Length() < 75)} near, {string.Join(" ", moves.Select(m => $"{m.Key} {m.Value}"))}");
         }
         check(fight.Phase == ArenaPhase.Quiet && both.All(n => !n.IsAlive), $"a raid ({order}) beats both in {seconds:0} s with {deaths} deaths, at most {worst:0.0} percent apart and never nearer than {closest:0} m: {string.Join(", ", moves.Select(m => $"{m.Value} {m.Key}"))}");
     }
@@ -504,6 +522,17 @@ internal static class DragonChecks
         await until(() => moves.Any(m => !m.Lands) && moves.Any(m => m.Lands), "a move at the friend's", 30);
         check(true, $"the friend's game hears of their moves ({string.Join(", ", moves.Select(m => $"{m.Move}{(m.Lands ? "" : " begins")}").Distinct())})");
         check(shouts.Count(t => t.Contains("shouts, '")) >= 4, "and of what they shout");
+        // Her mana is the same for everybody, whoever drains it.
+        var vox = game.MobOf(both[1])!;
+        int had = vox.Mana;
+        friend.Tell(Msg.Drain, w => { w.Write(both[1].Number); w.Write(1800); });
+        await until(() => vox.Mana <= had - 1700, "word of the drained mana", 5);
+        check(true, $"when the friend drains Vox, she has {vox.Mana} of {vox.MaxMana} mana in the player's game too");
+        game.Combat.DamageMob(vox, (int)(ArenaFight.Health * .55f), "a check");
+        await until(() => vox.Mana < 200 && vox.Hp > ArenaFight.Health * 6 / 10, "her heal on the server", 40);
+        check(true, $"she heals to {vox.Hp} on the server and has {vox.Mana} mana left");
+        friend.Tell(Msg.Drain, w => { w.Write(both[1].Number); w.Write(2300); });
+        await until(() => vox.Mana == 0, "the last of her mana", 5);
         // The friend has not beaten both, stands there and does nothing.
         await until(() => both.All(n => game.MobOf(n)!.Holder == null), "both to be after the player, about whom the server knows both victories", 10);
         friend.Move(game.MoveNow());
@@ -513,7 +542,7 @@ internal static class DragonChecks
         check(both.All(n => game.MobOf(n)!.Holder != null), "and to stay with them, whatever the player does");
         check(shouts.Any(t => t.Contains(look.Name)), "they say why");
         friend.Tell(Msg.Proven, w => w.Write(true));
-        foreach (var dragon in both) game.Combat.DamageMob(game.MobOf(dragon)!, (int)(ArenaFight.Health * .985f), "a check");
+        foreach (var dragon in both) game.Combat.DamageMob(game.MobOf(dragon)!, game.MobOf(dragon)!.Hp - (int)(ArenaFight.Health * .015f), "a check");
         await until(() => both.All(n => game.MobOf(n)!.Hp <= ArenaFight.Health * .02f), "both to be nearly beaten", 10);
         foreach (var dragon in both)
         {

@@ -17,11 +17,11 @@ Not EverQuest's: Paul's own version of the two old dragons. Beaten in their lair
 - **The fight.** A raid of 24 is meant to split into two halves that talk about health all the time. Their wings beat however far away the player is, while other creatures stand still beyond 120 m. They fly all the time, drawn 4 m above the ground, and count as standing on it, like bats. Both attack whoever comes within 60 m, and whoever fights one fights both: the other one takes whoever is nearest to it. They never give up and go home, however far they are led.
 - **Only for those who have beaten both** (Paul, 2026-12-29). Beating each once in its lair is enough for good. Others may come along, but both dragons go for them before anybody else, from 130 m around the ring and even if they do nothing. No threat and no taunt helps, the snapped breath prefers them too, and all damage to them is four times as high. Their pets are treated like any other. The dragon says why. Test players count as if they had beaten both, and so does debug mode.
 - **They stay.** Nothing makes them leave. When nobody has fought them for 10 seconds, both are whole again and wait for the next raid. They are still there after everybody has left the zone or the server was started again. As long as they are there the egg does nothing.
-- **The end.** Here they die and leave ordinary bodies. The survivor does not heal, not even after a rest. After both are dead the egg rests for 3 days, dark, and wakes 2 hours early like every lockout. That is for everybody in this world, and nobody gets a lockout of their own from it. In a [private copy](raid-copies.md) it is the other way round.
+- **The end.** Here they die and leave ordinary bodies. The survivor does not recover by resting, but Vox still heals herself with what mana she has. After both are dead the egg rests for 3 days, dark, and wakes 2 hours early like every lockout. That is for everybody in this world, and nobody gets a lockout of their own from it. In a [private copy](raid-copies.md) it is the other way round.
 
 ### Their moves
 
-Nothing of the single fights is used here: no spells, no summoning, no immunity against spells from afar, none of the other abilities, and not Nagafen's rule against characters above level 52. Resistances and the immunity against sleep, charm, stun and fear stay. In their lairs nothing has changed.
+Apart from [Vox's heals](#vox-heals) nothing of the single fights is used here: no other spells, no summoning, no immunity against spells from afar, none of the other abilities, and not Nagafen's rule against characters above level 52. Resistances and the immunity against sleep, charm, stun and fear stay. In their lairs nothing has changed.
 
 | Move | Whom it strikes | Damage | Notice | Every |
 | --- | --- | --- | --- | --- |
@@ -35,7 +35,18 @@ Nothing of the single fights is used here: no spells, no summoning, no immunity 
 - The flanks, between wings and tail, are the safe place.
 - Moving them apart or bringing them level ends the last two at once.
 - Neither falls below 1% while the other has more than 2%.
-- Each has 25,000 health. 23 test players of level 50 in the best gear won three times out of five, in 190 to 338 seconds with 11 to 30 deaths. Their healers run out of mana after about 90 seconds. With more health (40,000) and stronger moves (500 for a breath) 23 of level 60 won in 117 seconds without a death.
+- Each has 25,000 health. Of three raids of 23 test players of level 50 in the best gear one won, in 332 seconds with 29 deaths; before Vox could heal it was three of five. Their healers run out of mana after about 90 seconds. 23 of level 60 won in 93 seconds without a death.
+
+### Vox heals
+
+Paul, 2026-12-29: she heals herself as in her lair, so the raid has to take her mana from the start and keep it from her. Nothing in the dialog hints at it.
+
+- From half her health down she casts Complete Healing (10,000 health, 400 mana, 10 seconds) or Superior Healing (about 550 health, 250 mana, 4.5 seconds), with 2,300 mana. All as at home. Of 25,000 health a complete heal is 40%, which sets off the blasts for uneven wounds at once.
+- She regains 9 mana every 6 seconds in a fight, enough for one more complete heal in about four and a half minutes. After a lost fight she has all of it again.
+- She begins no other move while she casts, and blows can break the spell, as with every creature.
+- Her resistance to magic is high, so spells that nothing resists count most, above all the enchanter's Mana Sieve: 310 mana at level 50.
+- She does not heal Nagafen, and he does not heal at all.
+- An enchanter among the test players drains her first, and her half does not hurt her below 63% until that is done or the enchanter has no mana left. Drained like that she never got a complete heal in. Raids that brought her to half health with mana left were usually wiped out by one.
 
 The numbers, the time of rest and the distances are choices, not checked with a raid of real players.
 
@@ -44,6 +55,7 @@ The numbers, the time of rest and the distances are choices, not checked with a 
 | | Owner |
 | --- | --- |
 | Whether the egg answers, when they come, the egg's rest, whether they are still there | The server. It is in its save of the zone (`EggReadyMs`, `Dragons` with the health left of each). |
+| Vox's mana | The server, like that of every creature. Her spells and those that drain it tell it with `Msg.Drain`, and every game hears it with her health |
 | Every move: which, when, where to, and what they say in the Arena | The server |
 | What a move does to a player, their test players and pets | The player's game, from where they stand when it lands |
 | What they say on their escape | Each game by itself |

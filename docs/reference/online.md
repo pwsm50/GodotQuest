@@ -12,6 +12,7 @@ Everyone sees the [pets](pets.md) of all players walk and fight.
 
 - A creature attacks whoever it hates most, and everyone sees whom it hits.
 - Everyone who hurt it shares the experience. The loot goes to whoever did the most damage. If they leave it lying for 3 minutes while somebody else is in the zone, it becomes free for all: everyone finds it in the loot window (`/loot` or a right-click on the corpse), and the first to take something gets the whole corpse. The 3 minutes are an estimate.
+- A creature's mana belongs to the server. The game that casts for it and every game whose player drains it send `Msg.Drain`, and all hear what is left with its health (`CreatureVitals`).
 - A creature's area spell reaches everyone who stands there. The game of the player it fights tells the others where the spell went off (`AreaCast`), and each game decides for its own player, test players and pets whether they are hit and whether they resist.
 - A push (`Msg.Push`) is decided in the game of whoever strikes, and carried out by whoever moves the creature. With `/shield` the friend's game works out each blow and sends the warrior their half (`AidKind.ShieldBlow`).
 - Whether a creature attacks on sight depends on each player's own level and faction.
