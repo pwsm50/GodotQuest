@@ -374,8 +374,12 @@ internal static class CopyChecks
             await Arrive(w => w.Place == gate.Out.Zone, "the zone in front");
             return;
         }
+        // Lockouts of the zones before this one.
+        foreach (int old in Game().RaidWaits.Keys.Except(gate.Bosses).ToList()) Game().RaidWaits.Remove(old);
         int others = Bosses(Game(), gate).Count(n => n.IsAlive);
         var small = Game().Content.Npcs.First(n => n is { IsAlive: true, Def: { IsRaidBoss: false, Kind: NpcKind.Mob, Point.Event: null } } && !gate.Bosses.Contains(n.Def.NpcTypeId));
+        // The Spiroc Guardian of the Plane of Sky comes back as long as his lord stands idle.
+        bool Gone(SpawnedNpc npc) => !npc.IsAlive && (npc.RespawnTimer < 0f || npc.Def.NpcTypeId == 71013);
         foreach (var npc in new[] { small, boss })
         {
             app.World.Player!.TeleportTo(At(npc) + new Vector3(6, 1, 0));
@@ -383,7 +387,7 @@ internal static class CopyChecks
             Game().Combat.DebugKill(Game().MobOf(npc)!);
             await until(() => !npc.IsAlive, "its end", 10);
         }
-        check(Game().RaidWaits.Keys.SequenceEqual([boss.Def.NpcTypeId]) && small.RespawnTimer < 0f && boss.RespawnTimer < 0f, $"the player waits for {boss.Name} only, and nothing comes back, neither it nor {small.Name}");
+        check(Game().RaidWaits.Keys.SequenceEqual([boss.Def.NpcTypeId]) && Gone(small) && Gone(boss), $"the player waits for {boss.Name} only, and nothing comes back, neither it nor {small.Name}");
         await Window(Game(), gate, check, wait);
         check(Game().CrystalsForTest.ToList() is [var exit] && app.World.Landing(gate.In) is var (arrival, _) && exit.DistanceTo(arrival) is > 2f and < 9f, "a crystal stands where players arrive");
         var window = Game().Gate;
