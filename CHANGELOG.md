@@ -5,6 +5,17 @@
 - 32 summoned pets of the Plane of Sky and 12 people of Neriak and Halas now have the class, resists, mana and spells of their source. The game had guessed their class from their names, or taken it from the guild they train for.
 - Every creature with data from Kunark to the Planes of Power had its class already. See [mob classes](docs/reference/mob-classes.md).
 
+## Unreleased — Vox heals in the Arena too
+
+- Lady Vox heals herself in the Arena as in her lair, with the same spells and the same 2,300 mana. A complete heal gives her 40% of her health and throws off the balance with Nagafen, so empty her mana early and keep it empty.
+- On a server a creature has one pool of mana for everybody. Until now a spell that drained it only worked for the player it was fighting.
+- An enchanter among the test players drains her first.
+
+## Unreleased — Icons of buffs and debuffs
+
+- Buffs and debuffs cast by creatures, pets and items show the icon of their spell, in the target window and everywhere else. Before, they all had the same shield or bolt.
+- Stuns from a bash, Disarm, Sneak, Hide and the weakness after a resurrection have an icon too.
+
 ## Unreleased — Con colors
 
 - Creatures can be gray, and all seven colors follow EverQuest: red is 4 or more levels above you, yellow 1 to 3 above, white your level, dark blue 1 to 5 below, then light blue, green and gray. Where those three begin depends on your level.

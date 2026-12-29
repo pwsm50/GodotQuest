@@ -322,6 +322,7 @@ internal sealed partial class SharedZone : IZoneEar
                 break;
             case Msg.Dispel: CombatEngine.Dispelled(mob, r.ReadShort(200)); break;
             case Msg.Heal: CombatEngine.Healed(mob, r.ReadInt32()); break;
+            case Msg.Drain: CombatEngine.Drained(mob, r.ReadInt32()); break;
             case Msg.Banish: engine.Banish(mob); break;
             case Msg.Push: _game.PushBack(mob, engine); break;
             case Msg.Swing:
@@ -462,7 +463,7 @@ internal sealed partial class SharedZone : IZoneEar
     {
         if (!npc.IsAlive) return default;
         if (_game.MobOf(npc) is not { } mob) return new(npc.CurrentHp, npc.MaxHp, 0, false, false, false);
-        return new(Math.Max(1, mob.Hp), mob.MaxHp, mob.Aggroed ? IdOf(mob.Holder) : (ushort)0, mob.Fleeing, mob.Cornered, mob.IsShielded, mob.Aggroed && mob.AggroPet, mob.Astray);
+        return new(Math.Max(1, mob.Hp), mob.MaxHp, mob.Aggroed ? IdOf(mob.Holder) : (ushort)0, mob.Fleeing, mob.Cornered, mob.IsShielded, mob.Aggroed && mob.AggroPet, mob.Astray, mob.Mana);
     }
 
     private ushort IdOf(CombatEngine? engine)

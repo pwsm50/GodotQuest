@@ -518,7 +518,8 @@ public partial class GameplaySession
     {
         var engine=b.Engine;
         if(IsTank(b.Class) && band.Tank!=b && engine.Target is {IsAlive:true,Aggroed:true,IsMezzed:false} own && own.Holder==engine) foe=own;
-        if(band.Dragon>=0 && WaitsForOther(foe))
+        if((IsTank((foe.Holder??Combat).Player.Class) || band.FightTime>5f) && DrainsHealer(b,foe)) return;
+        if(band.Dragon>=0 && WaitsForOther(band,foe))
         {
             if(engine.IsAutoAttacking) engine.StopAutoAttack();
             if(engine.Pet is {IsAlive:true}) engine.CommandPetFollow();

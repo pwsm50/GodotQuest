@@ -276,7 +276,7 @@ public partial class GameplaySession
         if (v.Holder != 0) Provoke(npc);
         if (!_combatMobs.TryGetValue(npc.Id, out var mob)) return;
         mob.IsRemote = true;
-        (mob.Hp, mob.MaxHp) = (Math.Max(1, v.Hp), Math.Max(1, v.MaxHp));
+        (mob.Hp, mob.MaxHp, mob.Mana) = (Math.Max(1, v.Hp), Math.Max(1, v.MaxHp), v.Mana);
         (mob.Fleeing, mob.Cornered, mob.Shield, mob.Astray) = (v.Flees, v.Cornered, v.Shielded, v.Astray);
         if (v.Holder == 0 && v.Hp >= v.MaxHp) mob.PlayerDamage = 0;
         bool own = v.Holder != 0 && v.Holder == Online?.Id, before = mob.Aggroed && mob.Holder == null;
@@ -456,6 +456,7 @@ public partial class GameplaySession
         void IFarFights.Forget(CombatMob mob, bool pet) => Tell(Msg.Forget, mob, w => w.Write(pet));
         void IFarFights.Wound(CombatMob mob, int amount) => Tell(Msg.Wound, mob, w => w.Write(amount));
         void IFarFights.Uncharm(CombatMob mob) => Tell(Msg.Uncharm, mob);
+        void IFarFights.Drain(CombatMob mob, int amount) => Tell(Msg.Drain, mob, w => w.Write(amount));
         void IFarFights.Banish(CombatMob mob) => Tell(Msg.Banish, mob);
         void IFarFights.Push(CombatMob mob) => Tell(Msg.Push, mob);
         void IFarFights.Enchant(CombatMob mob, ActiveEffect effect, bool own)

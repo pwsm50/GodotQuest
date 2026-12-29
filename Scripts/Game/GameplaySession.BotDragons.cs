@@ -44,8 +44,25 @@ public partial class GameplaySession
 
     internal float PostFloor(int who,float meters)=>PostAt(who,meters).Y;
 
-    private bool WaitsForOther(CombatMob foe)
+    private static int HealCost(CombatMob foe)=>foe.Profile.Spells.Entries.Where(e=>e.Use==MobSpellUse.Heal).Select(e=>e.Mana).DefaultIfEmpty().Min();
+
+    /// <summary>Whoever can takes the mana of a boss that heals itself.</summary>
+    private bool DrainsHealer(TestPlayer b,CombatMob foe)
     {
+        if(foe.Raid==null || b.Class!=ClassId.Enchanter) return false;
+        if(HealCost(foe) is not (> 0 and var cost) || foe.Mana<cost/4) return false;
+        if(b.Abilities.LastOrDefault(a=>a.TargetsEnemy && Affords(b,a) && a.Spell is {DurationFormula:0} spell && spell.Effects.Any(e=>e.Kind==15 && e.Base<=-10)
+            && !spell.Effects.Any(e=>e.Kind==21) && !Blast(a) && a.TargetType!=AbilityTarget.PBAE) is {} drain && Use(b,drain,foe)) return true;
+        // What it has left is for the next one.
+        return foe.Mana>=cost && b.State.Mana<b.State.MaxMana*.8f;
+    }
+
+    /// <summary>Vox heals from half her health on. While somebody can still empty her mana first, she is not hurt that far.</summary>
+    private const float DrainFirst=63f;
+
+    private bool WaitsForOther(Band band,CombatMob foe)
+    {
+        if(Percent(foe)<DrainFirst && Percent(foe)>50f && HealCost(foe) is > 0 and var cost && foe.Mana>=cost && band.Members.Any(b=>b.Up && b.Class==ClassId.Enchanter && b.State.Mana>=150)) return true;
         int who=Array.FindIndex(ArenaFight.Both,d=>d.Id==foe.DefId);
         return who>=0 && DragonAlive(1-who) is {} other && Percent(foe)<Percent(other)-HoldBack;
     }

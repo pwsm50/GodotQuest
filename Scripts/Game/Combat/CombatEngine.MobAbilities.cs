@@ -265,7 +265,7 @@ public sealed partial class CombatEngine
             MobCastInterrupted?.Invoke(mob, spell);
             return;
         }
-        mob.Mana = Math.Max(0, mob.Mana - mob.CastMana);
+        TakeMana(mob, mob.CastMana);
         MobCastNow(mob, spell, target, mob.CastResistAdjust);
     }
 
@@ -571,9 +571,8 @@ public sealed partial class CombatEngine
         mob.RegenWait -= dt;
         if (mob.RegenWait > 0f) return;
         mob.RegenWait = EffectTickSeconds;
-        if (mob.Mana < mob.MaxMana)
-            mob.Mana = Math.Min(mob.MaxMana, mob.Mana + (mob.Aggroed ? mob.Level / 10 + 4 : Math.Max(mob.Level / 10 + 4, mob.MaxMana * RestPercent / 100)));
-        mob.Mana = Math.Clamp(mob.Mana + mob.Effects.Sum(e => e.ManaPerTick), 0, mob.MaxMana);
+        // The server keeps the mana of its creatures, whoever they fight.
+        if (!mob.IsRemote) RegainMana(mob);
         if (mob.Hp < mob.MaxHp && !mob.Aggroed && !mob.IsQuarreling && !mob.IsCharmed && !mob.IsRemote)
         {
             mob.Hp = Math.Min(mob.MaxHp, mob.Hp + Math.Max(1, mob.MaxHp * RestPercent / 100));
@@ -581,6 +580,23 @@ public sealed partial class CombatEngine
             if (mob.Hp == mob.MaxHp) mob.PlayerDamage = 0;
         }
         if (mob.Stamina < mob.MaxStamina) mob.Stamina = Math.Min(mob.MaxStamina, mob.Stamina + 2 + (mob.Aggroed ? mob.Level / 10 : mob.MaxStamina / 10));
+    }
+
+    /// <summary>Six seconds have passed for a creature's mana.</summary>
+    private static void RegainMana(CombatMob mob)
+    {
+        if (mob.Mana < mob.MaxMana)
+            mob.Mana = Math.Min(mob.MaxMana, mob.Mana + (mob.Aggroed ? mob.Level / 10 + 4 : Math.Max(mob.Level / 10 + 4, mob.MaxMana * RestPercent / 100)));
+        mob.Mana = Math.Clamp(mob.Mana + mob.Effects.Sum(e => e.ManaPerTick), 0, mob.MaxMana);
+    }
+
+    /// <summary>A spell of the creature, or one that drains it. On a server everybody's game has to know.</summary>
+    private void TakeMana(CombatMob mob, int amount)
+    {
+        amount = Math.Min(amount, mob.Mana);
+        if (amount <= 0) return;
+        mob.Mana -= amount;
+        if (mob.IsRemote && !mob.IsDuelist) Far?.Drain(mob, amount);
     }
 
     private void TickMobSpecials(CombatMob mob, float dt)

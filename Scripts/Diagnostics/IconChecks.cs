@@ -44,6 +44,8 @@ internal static class IconChecks
         GD.Print($"ICONS thin: {string.Join(", ",thin)}");
         GD.Print($"ICONS ok: {kinds.Distinct().Count()} different icons, none empty");
 
+        EffectIconChecks.CheckTable(Check);
+
         string assets=GameIcons.AssetsRoot;
         GameIcons.UseAssets(assets+"-missing");
         Check(AbilityDatabase.All.All(a=>!SpellBookUI.Symbol(a).Item1.Contains('/')) && ItemDatabase.All.All(i=>!CharacterSheetUI.ItemSymbol(i).Item1.Contains('/')),

@@ -84,7 +84,7 @@ internal sealed partial class ArenaFight
     }
 
     /// <summary>
-    /// The creature without what it does at home: no spells, no roar, no summoning, no strikes of a class, and no need to stand under its
+    /// The creature without what it does at home: no spells but Vox's heals, no roar, no summoning, no strikes of a class, and no need to stand under its
     /// belly for a spell to reach it. What it cannot be subdued by stays.
     /// </summary>
     internal static MobProfile Bare(MobProfile profile)
@@ -92,7 +92,9 @@ internal sealed partial class ArenaFight
         MobSpecial[] gone = [MobSpecial.Summon, MobSpecial.Enrage, MobSpecial.Rampage, MobSpecial.AreaRampage, MobSpecial.Flurry, MobSpecial.NoSpellsFromAfar,
             MobSpecial.TurnsToNearest, MobSpecial.WarriorSkills, MobSpecial.SlowQuickens, MobSpecial.AlwaysFlees, MobSpecial.FleesAt, MobSpecial.TauntImmune];
         // A wizard is the class that has no strike, block or parry of its own.
-        return profile with { Class = ClassId.Wizard, Spells = MobSpellList.None, Specials = profile.Specials.Where(s => !gone.Contains(s.Key)).ToDictionary(s => s.Key, s => s.Value) };
+        // Vox heals herself as she does at home, with the same spells and the same mana (Paul, 2026-12-29). Nobody else, and nothing else.
+        var spells = profile.TypeId != Vox ? MobSpellList.None : profile.Spells with { Proc = null, AllyChance = 0, Entries = profile.Spells.Entries.Where(e => e.Use == MobSpellUse.Heal).ToList() };
+        return profile with { Class = ClassId.Wizard, Spells = spells, Specials = profile.Specials.Where(s => !gone.Contains(s.Key)).ToDictionary(s => s.Key, s => s.Value) };
     }
 
     // ---- what they say. Each line holds a hint.
