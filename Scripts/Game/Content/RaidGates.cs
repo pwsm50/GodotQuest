@@ -130,8 +130,8 @@ internal static class RaidGates
         // Raid zones, asked for on the way in. They have no entrance of their own, only a place in front, where the way out leads or the way in begins.
         WholeZone("fear", "fearplane", "Plane of Fear", new("feerrott", 2605, -2288, 1, 462)),
         // No way leads out of Hate. East Freeport is where those who fall from the Plane of Sky land.
-        WholeZone("hate", "hateplane", "Plane of Hate", new("freporte", -1570, -25, 20, 0)),
-        WholeZone("sky", "airplane", "Plane of Sky", new("freporte", -1570, -25, 20, 0)),
+        WholeZone("hate", "hateplane", "Plane of Hate", new("oasis", 265, -480, 15, 128)),
+        WholeZone("sky", "airplane", "Plane of Sky", new("freporte", -1066, -350, -60, 384)),
         WholeZone("veeshan", "veeshan", "Veeshan's Peak", new("skyfire", 785, -3095, -158, 462)),
         WholeZone("growth", "growthplane", "Plane of Growth", new("wakening", -1040, 468, -25, 379)),
         WholeZone("temple", "templeveeshan", "Temple of Veeshan", new("westwastes", 695, 1283, -192, 256)),

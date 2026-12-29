@@ -1,5 +1,61 @@
 # EverQuest changelog
 
+## Unreleased — Trees sway in the wind
+
+- Leaves, branches and the tops of trunks move in the wind, gently on a dry day, harder in rain and most in a storm. Everybody on a server sees the same gusts.
+- Trees that carry something to stand on, such as those of Kelethin, stay still, and so does everything one can touch.
+- Escape, Graphics, Swaying Trees turns it off. See [wind](docs/reference/wind.md).
+
+## Unreleased — Waves
+
+- Large waters have waves. The larger the water, the higher they get, up to a limit for the open sea. Ponds and rivers stay flat.
+- Clear weather leaves the sea a bit rough, rain makes it rougher, and in a storm the crests of the open sea reach about two meters and carry some foam. The sea takes about a minute to follow the weather.
+- Waves run out before shores, piers and rocks.
+- Swimmers, creatures in the water and boats rise and fall with them, and small boats tilt. Swimming, breath, boarding and steering work as before.
+- Everybody on a server sees the same waves. They can be turned off in the graphics settings. See [waves](docs/reference/waves.md).
+- The bed of the sea no longer shows as a green or brown reflection at the edges of the screen.
+
+## Unreleased — The next zone loads before you get there
+
+- From 30 m before a zone line, the next zone loads out of sight, with its creatures and windows. Crossing then takes a fraction of a second and shows no loading screen. The same goes for doors and stones that lead to another zone, and for ships.
+- Whoever is faster than the loading sees the loading screen only for what is still missing.
+- Turning back frees the memory again. Only one zone at a time is loaded ahead.
+- Whole raid zones still use the loading screen, because the game first asks which copy you want.
+
+## Unreleased — Choose how far away creatures are animated
+
+- Settings, Graphics has a new slider, Animation Distance, from 40 to 500 m. Creatures and other players further away than that glide without moving their legs. Your target and blows always show.
+- The presets set it too: Low 120 m, Medium and High 140 m, Best 200 m. Until now it was always 120 m.
+- A horse or drogmor stops its legs together with its rider.
+
+## Unreleased — Every way out has its name on the map
+
+- The portal to the Plane of Fear is named on the map of the Feerrott. So are other zone lines that are thin or stand above the floor.
+- The books and stones of the Plane of Knowledge, the spires to the Nexus and other objects that lead to another zone are named too, once their expansion is open. A click on such a name sets a waypoint, as at a zone line.
+- Where many names would lie on each other, only the mark is drawn. Point at it or zoom in to read the name.
+
+## Unreleased — Tab targets twice as far
+
+- Tab reaches creatures up to 140 m away instead of 70 m. The nearest in front of you still comes first, and a distant fight does not go before a creature close by.
+- The smallest creatures show up to 140 m away instead of 120 m, so Tab never targets one you cannot see for its size.
+
+## Unreleased — Ways up to the Planes of Hate and Sky
+
+- Walking into the flame at the top of the spectres' tower in Oasis takes you to the Plane of Hate.
+- A pale wind rises around the lone rock in the bay of East Freeport. Swimming into it takes you to the Plane of Sky.
+- Both ask whether you want the open world or a private copy, like the wizards' spells, which still work.
+- The Planes of Hate, Sky, Fear and Growth ask for level 46, by every way in and for test players too. Whoever is inside below that level wakes up outside of it.
+- The crystals out of the private Planes of Hate and Sky lead back beside these entrances.
+
+## Unreleased — Raid bosses for 24 players
+
+- No raid boss needs more than 24 players any more, and 92 smaller ones like Phinigel are made for 12. That is true for all 254 up to the Planes of Power, in the open world, in private copies and on a server. EverQuest's own numbers stay beside ours in the data.
+- A boss that nothing stands in front of expects good gear from ordinary creatures. One behind a key expects the drops of the bosses on the way there. None needs the best gear of its time.
+- Raid bosses cannot be stunned or put to sleep. Their own fears, stuns and charms last 8 seconds at most and leave you alone for 16 seconds after.
+- A boss that flees no longer runs so far that it comes back with full health.
+- `/summonraid small` brings 11 test players, for a raid of 12 with you.
+- Tables and rules: [Raid tuning](docs/reference/raid-tuning.md). Game and server have to be updated together.
+
 ## Unreleased — Run straight into the portal to the Plane of Fear
 
 - Nobody has to jump onto the sill of the portal in the Feerrott any more. Every race, from gnome to ogre, just runs in, from the front, from behind and along the pillars.

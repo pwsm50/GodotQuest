@@ -69,10 +69,12 @@ public partial class GameplaySession
         def.IsRaidBoss = true;
         if (rules.AggroMeters > 0f) def.AggroRangeMeters = rules.AggroMeters;
         if (rules.Level > 0) def.Level = rules.Level;
-        if (rules.Hp <= 0 || def.MaxHp == rules.Hp) return;
+        // The dragons of the Arena have their own.
+        int health = rules.Health;
+        if (health <= 0 || def.MaxHp == health || Game.ArenaFight.Flies(def.Id)) return;
         // A saved fight keeps its share of health.
-        npc.CurrentHp = (int)Math.Ceiling(npc.CurrentHp * (double)rules.Hp / Math.Max(1, def.MaxHp));
-        def.MaxHp = rules.Hp;
+        npc.CurrentHp = (int)Math.Ceiling(npc.CurrentHp * (double)health / Math.Max(1, def.MaxHp));
+        def.MaxHp = health;
     }
 
     /// <summary>A frightened player runs about, mostly away from whatever is near, and has no say in it.</summary>

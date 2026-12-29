@@ -2,6 +2,8 @@
 
 22 creatures in the launch zones are raid bosses. They fight as they did around March 2000, just before Kunark. Evidence, conflicts and choices per boss are in [the research](../research/raid-mobs/README.md).
 
+Their health and blows are not EverQuest's: every raid boss is tuned for 24 players at most, or 12. See [raid tuning](raid-tuning.md), also for stuns and fears.
+
 The 168 bosses of the later expansions are [found by the data](later-zones.md) and use the general rules only.
 
 Nagafen and Vox do not die in their lairs but fly away, and can be fought together in the Arena: [Nagafen and Vox in the air](dragon-flight.md).

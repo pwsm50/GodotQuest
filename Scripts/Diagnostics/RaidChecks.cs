@@ -308,7 +308,8 @@ internal static class RaidChecks
         };
         SpawnedNpc phinigel = game.SpawnForTest(Def(64001, "Phinigel Autropos", 53, 16250));
         CombatMob wizard = game.Combat.Mobs.Single(m => m.DefId == phinigel.Id);
-        Check(phinigel.Def.IsRaidBoss && wizard.Raid != null && wizard is { Level: 50, MaxHp: 9550, Hp: 9550 } && phinigel.CurrentHp == 9550, "Phinigel is a raid boss with level 50 and 9,550 health");
+        Check(phinigel.Def.IsRaidBoss && wizard.Raid != null && wizard.Level == 50 && wizard.MaxHp == RaidTuning.Find(64001)!.Now.Hp && wizard.Hp == wizard.MaxHp && phinigel.CurrentHp == wizard.MaxHp, $"Phinigel is a raid boss with level 50 and {wizard.MaxHp} health");
+        Check(wizard.IsTuned && wizard.Profile.Has(MobSpecial.StunImmune) && wizard.SpellPower == RaidTuning.Find(64001)!.Spells, "nobody can stun him, and his spells are as strong as his blows");
         game.Combat.DismissMob(wizard);
         SpawnedNpc imitation = game.SpawnForTest(Def(0, "Lord Nagafen", 55, 32000));
         Check(!imitation.Def.IsRaidBoss, "a name alone makes no raid boss");
@@ -425,7 +426,7 @@ internal static class RaidChecks
                 SpawnedNpc npc = Up(rules.TypeId)!;
                 CombatMob? mob = Fighter(npc);
                 if (mob == null) { Check(false, $"{rules.Name} has no fight (visit {visit})"); break; }
-                int level = rules.Level > 0 ? rules.Level : type.Level, hp = rules.Hp > 0 ? rules.Hp : type.Hp;
+                int level = rules.Level > 0 ? rules.Level : type.Level, hp = rules.Health > 0 ? rules.Health : type.Hp;
                 MobProfile expected = RaidMobs.Adjust(MobClassDatabase.Find(rules.TypeId, "", rules.Name, level), rules);
                 bool same = npc.Def.IsRaidBoss && mob.Raid?.TypeId == rules.TypeId && (rules.AggroMeters <= 0f || npc.Def.AggroRangeMeters == rules.AggroMeters)
                     && mob.Level == level && npc.MaxHp == hp && mob.DamageMax == type.DamageMax && mob.Name == rules.Name

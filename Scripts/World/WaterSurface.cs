@@ -22,6 +22,10 @@ internal static partial class WaterSurface
     [GeneratedRegex(@"^(d|tm|ta|tau|t\d+)_")]
     private static partial Regex Prefix();
 
+    private const string PoolMark = "pool";
+    /// <summary>Still water, which can have waves.</summary>
+    internal static bool IsPool(Material? material) => material is ShaderMaterial && material.HasMeta(PoolMark);
+
     // Where the main water of a zone is the open sea, and where it is a lake big enough for small waves. All other water lies
     // still, and still water has no foam: swamps, ponds, rivers, canals and fountains.
     private static readonly HashSet<string> Seas = new(StringComparer.OrdinalIgnoreCase)
@@ -108,6 +112,7 @@ internal static partial class WaterSurface
         material.SetShaderParameter("deep_color", deep);
         float most = MathF.Max(.001f, MathF.Max(deep.R, MathF.Max(deep.G, deep.B)));
         material.SetShaderParameter("absorption", new Vector3(Soak(deep.R), Soak(deep.G), Soak(deep.B)));
+        if (kind == Kind.Pool) material.SetMeta(PoolMark, true);
         if (kind == Kind.Fall) material.SetShaderParameter("fall_speed", 5f);
         // The painting of the Planes also covers streams, which bend and hardly slope. The solid one is a stream on nearly level ground.
         if (meta.Name.Contains("blufall01", StringComparison.OrdinalIgnoreCase) && MovingFrames.Frames(meta.OriginalTexturePath, "01", 16) is { } frames)

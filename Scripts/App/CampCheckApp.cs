@@ -329,14 +329,14 @@ public abstract partial class CampCheckApp : Node3D
                 try
                 {
                     bool passed = ZoneLineChecks.RunRules();
-                    if (zoneLines == "first")
+                    if (zoneLines is "first" or "ahead" || zoneLines.StartsWith("pace:"))
                     {
                         WormholeInChecks = true;
                         CharacterSave.TestFolder ??= Path.Combine(Path.GetTempPath(), "camp-check-zoning", Guid.NewGuid().ToString("N"));
-                        await StartWorldAsync(opts,false,CreateDefaultDraft(ClassId.Druid),"gfaydark",null,"Zone change checks");
+                        await StartWorldAsync(opts,false,CreateDefaultDraft(ClassId.Druid),zoneLines.StartsWith("pace:") ? opts.Zone : "gfaydark",null,"Zone change checks");
                         if (_session?.Gameplay == null) { Leave(1); return; }
                         KeepForTest();
-                        passed &= await ZoneChangeChecks.RunAsync(this);
+                        passed &= zoneLines == "ahead" ? await AheadChecks.RunAsync(this) : zoneLines.StartsWith("pace:") ? await AheadChecks.PaceAsync(this, zoneLines[5..].Split(',')) : await ZoneChangeChecks.RunAsync(this);
                         StopSaving();
                     }
                     else if (zoneLines != "1")
@@ -545,6 +545,12 @@ public abstract partial class CampCheckApp : Node3D
             if (maps == "rules")
             {
                 try { Leave(MapChecks.Rules() ? 0 : 1); }
+                catch (Exception e) { GD.Print("MAP failed " + e); Leave(1); }
+                return;
+            }
+            if (maps == "ways" || maps.StartsWith("ways:"))
+            {
+                try { Leave(await MapChecks.Ways(this, opts, maps.Length > 5 ? maps[5..] : "") ? 0 : 1); }
                 catch (Exception e) { GD.Print("MAP failed " + e); Leave(1); }
                 return;
             }
@@ -1017,7 +1023,7 @@ public abstract partial class CampCheckApp : Node3D
                 DeathChecks.StandOnGround(_session);
                 BotFightChecks.StandInTheOpen(_session);
                 botGame.TickForTest(1,10);
-                try { Leave(BotFightChecks.Run(botGame,botPart) ? 0 : 1); }
+                try { Leave(botPart.StartsWith("sizes") ? RaidSizeChecks.Run(botGame,botPart) ? 0 : 1 : BotFightChecks.Run(botGame,botPart) ? 0 : 1); }
                 catch (Exception e) { GD.Print("BOTS failed "+e); Leave(1); }
                 return;
             }
@@ -1238,6 +1244,16 @@ public abstract partial class CampCheckApp : Node3D
                 catch (Exception e) { GD.Print("LOOKS failed "+e); Leave(1); }
                 return;
             }
+            if (feel == "animations")
+            {
+                CharacterSave.TestFolder ??= Path.Combine(Path.GetTempPath(), "camp-check-animations", Guid.NewGuid().ToString("N"));
+                await StartWorldAsync(opts,false,CreateDefaultDraft(race: RaceId.Human),opts.Zone ?? "gfaydark",null,"Animation distance");
+                if (_session?.Gameplay is not {} animationGame) { Leave(1); return; }
+                int wrongs=0;
+                try { await AnimationDistanceChecks.World(animationGame,_session,(ok,what)=>{ GD.Print($"ANIMATIONS {(ok ? "ok  " : "FAIL")} {what}"); if(!ok) wrongs++; },name=>DisplayServer.GetName()=="headless" ? Task.CompletedTask : CaptureAsync(name,.3)); Leave(wrongs==0 ? 0 : 1); }
+                catch (Exception e) { GD.Print("ANIMATIONS failed "+e); Leave(1); }
+                return;
+            }
             if (feel == "graphics")
             {
                 CharacterSave.TestFolder ??= Path.Combine(Path.GetTempPath(), "camp-check-graphics", Guid.NewGuid().ToString("N"));
@@ -1246,6 +1262,16 @@ public abstract partial class CampCheckApp : Node3D
                 await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
                 try { Leave(await GraphicsChecks.Run(graphicsGame,_session,DisplayServer.GetName()=="headless" ? null : CaptureAsync) ? 0 : 1); }
                 catch (Exception e) { GD.Print("GRAPHICS failed "+e); Leave(1); }
+                return;
+            }
+            if (feel == "sway")
+            {
+                CharacterSave.TestFolder ??= Path.Combine(Path.GetTempPath(), "camp-check-sway", Guid.NewGuid().ToString("N"));
+                await StartWorldAsync(opts,false,CreateDefaultDraft(race: RaceId.Human),opts.Zone ?? "gfaydark",null,"Sway");
+                if (_session?.Gameplay is not {} windyGame) { Leave(1); return; }
+                await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
+                try { Leave(await SwayChecks.Run(windyGame,_session,DisplayServer.GetName()=="headless" ? null : CaptureAsync) ? 0 : 1); }
+                catch (Exception e) { GD.Print("SWAY failed "+e); Leave(1); }
                 return;
             }
             if (feel == "textures")
@@ -1291,7 +1317,7 @@ public abstract partial class CampCheckApp : Node3D
             if (feel != "")
             {
                 if (feel is "glass" or "fearportal" or "glassfire" or "moving" or "sludge" or "ice" or "skybehind") CharacterSave.TestFolder ??= Path.Combine(Path.GetTempPath(), "camp-check-glass", Guid.NewGuid().ToString("N"));
-                await StartWorldAsync(opts,false,CreateDefaultDraft(),feel is "floors" ? opts.Zone ?? "freportn" : feel is "fire" or "shadows" or "ambience" or "smoke" or "rainbow" or "click" or "kill" or "lava" or "slime" or "sludge" or "liquid" or "swimmers" or "jump" ? opts.Zone ?? "gfaydark" : feel is "glass" or "moving" ? opts.Zone ?? "potorment" : feel is "skybehind" ? opts.Zone ?? "fearplane" : feel is "ice" ? opts.Zone ?? "permafrost" : feel is "glassfire" ? opts.Zone ?? "poearthb" : feel is "fearportal" ? opts.Zone ?? "feerrott" : feel is "swim" or "dive" or "water" or "swimpose" ? "butcher" : "gfaydark",null,"Combat checks");
+                await StartWorldAsync(opts,false,CreateDefaultDraft(),feel is "floors" ? opts.Zone ?? "freportn" : feel is "fire" or "shadows" or "ambience" or "smoke" or "rainbow" or "click" or "kill" or "lava" or "slime" or "sludge" or "liquid" or "waves" or "swimmers" or "jump" ? opts.Zone ?? "gfaydark" : feel is "glass" or "moving" ? opts.Zone ?? "potorment" : feel is "skybehind" ? opts.Zone ?? "fearplane" : feel is "ice" ? opts.Zone ?? "permafrost" : feel is "glassfire" ? opts.Zone ?? "poearthb" : feel is "fearportal" ? opts.Zone ?? "feerrott" : feel is "swim" or "dive" or "water" or "swimpose" ? "butcher" : "gfaydark",null,"Combat checks");
                 if (_session?.Gameplay is not {} feelGame) { Leave(1); return; }
                 await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
                 if (feel=="dive") { Leave(await CheckDivingAsync() ? 0 : 1); return; }
@@ -1373,6 +1399,12 @@ public abstract partial class CampCheckApp : Node3D
                 {
                     try { Leave(await LiquidChecks.Run(feelGame,_session,CaptureAsync) ? 0 : 1); }
                     catch (Exception e) { GD.Print("LIQUID failed "+e); Leave(1); }
+                    return;
+                }
+                if (feel=="waves")
+                {
+                    try { Leave(await WaveChecks.Run(feelGame,_session,DisplayServer.GetName()=="headless" ? null : CaptureAsync) ? 0 : 1); }
+                    catch (Exception e) { GD.Print("WAVES failed "+e); Leave(1); }
                     return;
                 }
                 if (feel=="sludge")
@@ -2365,9 +2397,11 @@ public abstract partial class CampCheckApp : Node3D
         int wrong = BoatChecks.RunRules();
         if (what == "rules") return wrong;
         Expansions.Set(Expansions.PlanesOfPower);
-        if (what.StartsWith("voyage:"))
+        if (what.StartsWith("voyage:") || what.StartsWith("ahead:"))
         {
-            var boat = Sailings.Find(what[7..]) ?? throw new ArgumentException("no ship " + what[7..]);
+            string ship = what[(what.IndexOf(':') + 1)..];
+            AheadInChecks = what.StartsWith("ahead:");
+            var boat = Sailings.Find(ship) ?? throw new ArgumentException("no ship " + ship);
             await StartWorldAsync(opts, false, CreateDefaultDraft(), boat.Legs[0].Zone, null, "Boat checks");
             for (int i = 0; i <= boat.Legs.Length && _session?.Gameplay is { } game; i++)
             {
@@ -2482,7 +2516,8 @@ public abstract partial class CampCheckApp : Node3D
     internal async Task TravelAsync(WorldSession world, string to, SpellDestination? place)
     {
         if (_changingZone || world != _session || world.Gameplay == null) return;
-        await ChangeZoneAsync(to, ZoneNames.Of(to), arrival: place, toHome: place == null);
+        if (AheadFor(world, to, place) is { } far) await StepOverAsync(world, far, ZoneNames.Of(to), place!);
+        else await ChangeZoneAsync(to, ZoneNames.Of(to), arrival: place, toHome: place == null);
     }
 
     /// <summary>Makes a zone ready while the player is still on the way there.</summary>
@@ -2491,19 +2526,34 @@ public abstract partial class CampCheckApp : Node3D
         if (_changingZone || world != _session || CacheLayout.IsCacheCurrent(world.CacheRoot, code)
             || !EqAssetsIndex.Load(world.AssetsRoot).Zones.TryGetValue(code, out EqZoneRef? zone)) return;
         GD.Print($"EverQuest: preparing {zone.Name} ahead of the first visit");
-        await PrepareAsync(world.AssetsRoot, world.CacheRoot, zone);
+        await PrepareAsync(world.AssetsRoot, world.CacheRoot, zone, ahead: true);
+    }
+
+    private static volatile System.Diagnostics.Process? _aheadJob;
+
+    /// <summary>Somebody waits for the zone that is being converted.</summary>
+    private static void HurryConverter() { if (_aheadJob is { } job) SetPriority(job, System.Diagnostics.ProcessPriorityClass.Normal); }
+
+    private static void SetPriority(System.Diagnostics.Process job, System.Diagnostics.ProcessPriorityClass to)
+    {
+        // It may have ended meanwhile, and not every system allows raising it again.
+        try { job.PriorityClass = to; }
+        catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception or NotSupportedException) { }
     }
 
     /// <summary>Runs the converter for one zone. Returns what went wrong, or null.</summary>
-    internal static async Task<string?> ConvertZoneAsync(string assetsRoot, string cacheRoot, EqZoneRef zone)
+    /// <param name="ahead">Nobody waits for it, so it gives way to the game.</param>
+    internal static async Task<string?> ConvertZoneAsync(string assetsRoot, string cacheRoot, EqZoneRef zone, bool ahead = false)
     {
         try
         {
             var start = EqTools.Converter("--zone", zone.Code, "--mob", "hum", "--assets", assetsRoot, "--cache", cacheRoot);
             using var job = System.Diagnostics.Process.Start(start)!;
+            if (ahead) { SetPriority(job, System.Diagnostics.ProcessPriorityClass.BelowNormal); _aheadJob = job; }
             var output = job.StandardOutput.ReadToEndAsync();
             var error = job.StandardError.ReadToEndAsync();
             await Task.WhenAll(job.WaitForExitAsync(), output, error);
+            if (_aheadJob == job) _aheadJob = null;
             return job.ExitCode == 0 && CacheLayout.IsCacheCurrent(cacheRoot, zone.Code) ? null : $"{zone.Name} was not converted. {await error}";
         }
         catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException or IOException)
@@ -2520,6 +2570,7 @@ public abstract partial class CampCheckApp : Node3D
         // Between two zones the old one stands still. The new one starts once it is complete.
         if (!_still && _reconnect == null) _session?.Process(delta);
         ForgetOldDestination();
+        LookAhead();
         if (_save != null && !_changingZone && !Entering && (_saveTimer += delta) >= (_worldChanged ? 1 : 15))
         {
             _saveTimer = 0;

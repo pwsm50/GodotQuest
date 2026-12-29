@@ -82,3 +82,13 @@ Online, each player's game marks its own target from the creature positions it a
 - `CAMP_CHECK_FEEL_ONLY=map` plays a Ranger, `mapplain` a Warrior, `mapwaypoint` sets and clears waypoints, `maptombstone` dies and loots the corpse, `maptarget` targets creatures as a Warrior and `maptargetranger` as a Ranger, and `maptime` measures. `CAMP_CHECK_ONLINE_ONLY=waypoint`, `tombstone` and `maptarget` do the same on a server. Add `--zone code` for another zone.
 
 Measured 2026-12-27 in Greater Faydark at 3440 x 1440, with 272 of 382 creatures in reach: 14.3 to 15.0 ms a frame without tracking and 13.5 to 14.1 ms with it, which is noise. The tracker's own work is 0.005 ms a frame. The graphics card needs about 0.6 ms more for the trail and 1 to 2 ms more for the full map with everything on it.
+
+## Ways to other zones
+
+Both maps mark every way to another zone, and the full map names it (`ZoneMap.FindExits`).
+
+- **Zone lines** come from the volumes. The floors show where people walk in. A line that no floor touches, because it is thin or stands on a sill like the portal to the Plane of Fear, is placed by its volume (`ZoneRegions.LineVolumes`).
+- **Books, stones and other teleporters** come from the doors, and **spires** from `ZoneLines.json`. They show once their expansion is open.
+- Ways to the same zone within 48 m are one. Teleporters within a zone and the void below the Plane of Sky have no mark. Ships move and have none either.
+- Names never lie on each other. A mark without room for its name shows it under the pointer.
+- `CAMP_CHECK_MAP_ONLY=ways` with `--self-test` compares the maps with the zone line research, the doors and the spires. `ways:feerrott,nexus` takes only these zones and `ways:2/4` the second quarter. Zones have to be prepared.

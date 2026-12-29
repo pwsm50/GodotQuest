@@ -489,13 +489,42 @@ public sealed partial class CombatEngine
         return chance + adjust;
     }
 
+    /// <summary>What a tuned boss's poison does with each bite.</summary>
+    private static void Weaken(ActiveEffect effect, CombatMob mob)
+    {
+        if (mob.SpellPower == 1f || effect.HpPerTick >= 0) return;
+        effect.HpPerTick = Math.Min(-1, (int)(effect.HpPerTick * mob.SpellPower));
+        effect.HpPerTickGrowth = (int)(effect.HpPerTickGrowth * mob.SpellPower);
+    }
+
+    private const float LongestHold = 8f, BreathAfterHold = 16f;
+    private double _breathUntil;
+
+    /// <summary>
+    /// The roars and breaths of a raid boss took a whole raid out of the fight for most of the time, so whether it won was luck. A boss made for 24
+    /// or 12 holds nobody longer than some seconds, and then not again for a while. False when nothing is left of the effect.
+    /// </summary>
+    private bool LeavesBreath(ActiveEffect effect, MobSpell spell)
+    {
+        if (!(effect.IsFear || effect.IsStun || effect.IsMez || effect.IsSilence || effect.IsCharm)) return true;
+        if (_clock >= _breathUntil)
+        {
+            if (effect.DurationSeconds > LongestHold || effect.DurationSeconds < 0f) effect.DurationSeconds = effect.RemainingSeconds = LongestHold;
+            _breathUntil = _clock + effect.DurationSeconds + BreathAfterHold;
+            return true;
+        }
+        effect.IsFear = effect.IsStun = effect.IsMez = effect.IsSilence = effect.IsCharm = false;
+        Message?.Invoke($"You hold out against the {spell.Name} spell.");
+        return effect.HpPerTick < 0 || effect.ManaPerTick < 0 || effect.SlowPct > 0f || effect.StatModifiers.Count > 0 || effect.IsRoot || effect.IsSnare;
+    }
+
     private void ApplyToPlayer(CombatMob mob, MobSpell spell, int strength)
     {
         int damage = 0;
         foreach (MobSpellEffect fx in spell.Effects)
         {
             int value = fx.Value(mob.Level, _rng);
-            if (fx.Kind is 0 or 79 && value < 0 && (spell.DurationFormula == 0 || fx.Kind == 79)) damage += Math.Max(1, -value * strength / 100);
+            if (fx.Kind is 0 or 79 && value < 0 && (spell.DurationFormula == 0 || fx.Kind == 79)) damage += Math.Max(1, (int)(-value * mob.SpellPower * strength / 100));
             else if (fx.Kind == 15 && spell.DurationFormula == 0 && value < 0) _player.SpendMana(Math.Min(_player.Mana, -value));
             else if (fx.Kind == 27) DispelPlayer(value);
         }
@@ -508,7 +537,8 @@ public sealed partial class CombatEngine
         }
         if (lasting != null)
         {
-            _player.AddEffect(lasting);
+            Weaken(lasting, mob);
+            if (!mob.IsTuned || LeavesBreath(lasting, spell)) _player.AddEffect(lasting);
             if (_player.IsHelpless) { StopAutoAttack(); InterruptCast("Your spell is interrupted."); }
         }
         if (damage <= 0) return;

@@ -48,6 +48,8 @@ public partial class GameplaySession
     private readonly List<Band> _bands=[];
     private bool _bandsChanged=true;
     private bool _botsHold;
+    /// <summary>For the raid checks: a raid that has fallen has lost.</summary>
+    internal static bool FallenStayForTest;
     private double _botClock;
 
     private static bool IsTank(ClassId cls)=>cls is ClassId.Warrior or ClassId.Paladin or ClassId.ShadowKnight;
@@ -102,6 +104,9 @@ public partial class GameplaySession
         bot.Actor.Hover=bot.Hover.Offset;
         bot.Actor.Ghostly=bot.Engine.IsGhostly;
     }
+
+    /// <summary>What the bands are up to, for the traces of checks.</summary>
+    internal string BandsForTest=>string.Join(" / ",_bands.Select(b=>$"{b.Members.Count} prey {b.Prey!=null} {b.PullTime:0} focus {b.Focus?.Name} fight {b.FightTime:0} foes {b.Foes.Count} away {(b.Focus is {} f ? new Vector3(f.X,f.Y,f.Z).DistanceTo(b.Camp) : -1):0} swings {b.Members.Count(m=>m.Engine.IsAutoAttacking)} casts {string.Join(",",b.Members.Select(m=>m.Engine.ActiveCast?.Name).OfType<string>().Distinct())}"));
 
     private void TickBand(Band band,List<CombatMob> fights,float dt)
     {
@@ -181,7 +186,7 @@ public partial class GameplaySession
         {
             if(!npc.IsAlive || npc.Busy || npc.Def.Kind!=NpcKind.Mob || !npc.Def.IsAttackable) continue;
             // Only a real raid takes on a raid boss.
-            if(npc.Def.IsRaidBoss ? !band.Raid || size<12 || npc.Def.Level>level+15 : npc.Def.Level>level+above) continue;
+            if(npc.Def.IsRaidBoss ? !band.Raid || size+band.Guests.Count<12 || npc.Def.Level>level+20 : npc.Def.Level>level+above) continue;
             var at=At(npc);
             float away=at.DistanceTo(band.Camp);
             if(away>(npc.Def.IsRaidBoss ? BossReach : BotRadius) || Math.Abs(at.Y-band.Camp.Y)>5f || band.Avoid.GetValueOrDefault(npc.Id)>_botClock) continue;
@@ -219,7 +224,7 @@ public partial class GameplaySession
         var band=b.Band;
         if(!b.Up)
         {
-            if((b.Revive-=dt)>0f || band.Fighting) return;
+            if((b.Revive-=dt)>0f || band.Fighting || FallenStayForTest) return;
             Place(b.Actor,band.Camp);
             b.State.ClearEffects();
             b.State.RestoreAll();

@@ -7,6 +7,10 @@ public sealed partial class CombatMob
 {
     /// <summary>Set for raid bosses only.</summary>
     [System.Text.Json.Serialization.JsonIgnore] public RaidRules? Raid { get; private set; }
+    /// <summary>What its harmful spells do, as a share of EverQuest's. Raid bosses are tuned to smaller raids: RaidTuning.</summary>
+    internal float SpellPower { get; set; } = 1f;
+    /// <summary>A raid boss whose strength is made for a raid of 24 or 12. See RaidTuning.</summary>
+    internal bool IsTuned { get; set; }
     internal float TouchWait, CallWait, IdleShoutWait;
 
     /// <summary>Turns this mob into a raid boss, or back into an ordinary mob with null.</summary>

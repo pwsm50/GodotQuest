@@ -326,7 +326,14 @@ internal sealed partial class ZoneMapView : Control
     /// <summary>The way to another zone whose label or mark is under the pointer.</summary>
     internal ZoneMap.Exit? PointedExit => _exit >= 0 && _under.Count == 0 && _map is { } map && _exit < map.Exits.Count ? map.Exits[_exit] : null;
     /// <summary>The middle of the label of a way to another zone, or null where it is not on the map. For the checks.</summary>
-    internal Vector2? LabelSpot(int exit) => LabelOf(_map!.Exits[exit]) is { } label ? label.Around.GetCenter() : null;
+    internal Vector2? LabelSpot(int exit) => Labels()[exit] is { } label ? label.Around.GetCenter() : null;
+    /// <summary>How many names are written, and how many of those lie on another. For the checks.</summary>
+    internal (int Written, int Hidden, int Crossing) LabelsForTest()
+    {
+        var all = Labels().OfType<Label>().ToArray();
+        var written = all.Where(l => l.Written).ToArray();
+        return (written.Length, all.Length - written.Length, written.Where((l, i) => written.Skip(i + 1).Any(o => o.Around.Intersects(l.Around))).Count());
+    }
     internal Vector2? WaypointSpot => _waypoint?.Place is { } place ? OnMap(ZoneMap.Flat(place.At.X, place.At.Z)) : null;
 
     /// <summary>Whether a spot on this control is on the waypoint, or on the label of the zone line it stands at.</summary>
@@ -354,25 +361,53 @@ internal sealed partial class ZoneMapView : Control
     internal WaypointPlace PlaceOf(ZoneMap.Exit exit) =>
         new(exit.At, _map!.GroundNear(exit.At.X, exit.At.Z, 4)?.Floors ?? [exit.At.Y], Game.Content.ZoneExits.NameOf(exit.To));
 
-    /// <summary>The label goes to the side that has room.</summary>
-    private (string Text, Vector2 At, int Size, Rect2 Around)? LabelOf(ZoneMap.Exit exit)
+    private readonly record struct Label(string Text, Vector2 At, int Size, Rect2 Around, bool Written);
+
+    /// <summary>
+    /// The names of the ways to other zones, null for those off the map. A name goes to the side that has room. Where it would lie on another
+    /// one on both sides, only its mark is drawn, and the pointer brings the name.
+    /// </summary>
+    private Label?[] Labels()
     {
-        var at = OnMap(ZoneMap.Flat(exit.At.X, exit.At.Z));
-        if (!_whole || !Shows(at, 12 * _bold)) return null;
-        string text = "To " + Game.Content.ZoneExits.NameOf(exit.To);
+        var exits = _map!.Exits;
+        var labels = new Label?[exits.Count];
+        if (!_whole) return labels;
         int size = (int)(23 * _bold);
-        float wide = Folio.Typeface(true, true, 0).GetStringSize(text, fontSize: size).X;
-        var start = new Vector2(at.X > Size.X * .62f ? at.X - wide - 20 * _bold : at.X + 20 * _bold, at.Y + 8 * _bold);
-        var box = new Rect2(start.X, at.Y - 17 * _bold, wide, 34 * _bold).Merge(new Rect2(at - Vector2.One * 15 * _bold, Vector2.One * 30 * _bold));
-        return (text, start, size, box);
+        var font = Folio.Typeface(true, true, 0);
+        Vector2 Spot(int i) => OnMap(ZoneMap.Flat(exits[i].At.X, exits[i].At.Z));
+        Rect2 Mark(Vector2 at) => new(at - Vector2.One * 15 * _bold, Vector2.One * 30 * _bold);
+        for (int i = 0; i < labels.Length; i++)
+        {
+            var at = Spot(i);
+            if (!Shows(at, 12 * _bold)) continue;
+            string text = "To " + Game.Content.ZoneExits.NameOf(exits[i].To);
+            float wide = font.GetStringSize(text, fontSize: size).X;
+            bool left = at.X > Size.X * .62f;
+            Label? first = null, free = null;
+            foreach (bool side in new[] { left, !left })
+            {
+                var start = new Vector2(side ? at.X - wide - 20 * _bold : at.X + 20 * _bold, at.Y + 8 * _bold);
+                var words = new Rect2(start.X, at.Y - 17 * _bold, wide, 34 * _bold);
+                var label = new Label(text, start, size, words.Merge(Mark(at)), true);
+                first ??= label;
+                if (side != left && (start.X < 0 || start.X + wide > Size.X)) continue;
+                if (labels.Any(l => l is { } other && other.Around.Intersects(label.Around))) continue;
+                if (Enumerable.Range(0, labels.Length).Any(k => k != i && Mark(Spot(k)).Intersects(words))) continue;
+                free = label;
+                break;
+            }
+            labels[i] = free ?? first!.Value with { Around = Mark(at), Written = false };
+        }
+        return labels;
     }
 
     private int ExitAt(Vector2 at)
     {
         if (!_whole || _map == null || !Shows(at, 0)) return -1;
         // The last label drawn lies on top.
-        for (int i = _map.Exits.Count - 1; i >= 0; i--)
-            if (LabelOf(_map.Exits[i]) is { } label && label.Around.HasPoint(at)) return i;
+        var labels = Labels();
+        for (int i = labels.Length - 1; i >= 0; i--)
+            if (labels[i] is { } label && label.Around.HasPoint(at)) return i;
         return -1;
     }
 
@@ -410,13 +445,15 @@ internal sealed partial class ZoneMapView : Control
         var serif = Folio.Typeface(true, true, 0);
         if (_map != null)
         {
-            for (int i = 0; i < _map.Exits.Count; i++)
+            var labels = Labels();
+            // The one under the pointer comes last and lies on top.
+            foreach (int i in Enumerable.Range(0, labels.Length).OrderBy(i => i == _exit))
             {
                 var exit = _map.Exits[i];
                 var at = OnMap(ZoneMap.Flat(exit.At.X, exit.At.Z));
                 if (!Shows(at, 12 * _bold)) continue;
                 Diamond(on, at, 11 * _bold);
-                if (LabelOf(exit) is { } label) Write(on, serif, label.Text, label.At, label.Size, IsWaypoint(exit) ? Wisp : new Color(i == _exit ? "ffe9ad" : "dcd2bd"));
+                if (labels[i] is { } label && (label.Written || i == _exit)) Write(on, serif, label.Text, label.At, label.Size, IsWaypoint(exit) ? Wisp : new Color(i == _exit ? "ffe9ad" : "dcd2bd"));
             }
             if (_whole)
                 foreach (var place in _places)

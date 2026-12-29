@@ -44,6 +44,12 @@ internal sealed partial class MountBody : Node3D
         Move(0f, 1f);
     }
 
+    /// <summary>Stands still in its pose while its rider is too far away to be animated.</summary>
+    internal void Rest(bool still)
+    {
+        foreach (var (player, _) in _players) player.Active = !still;
+    }
+
     /// <summary>How high above the ground the rider sits now.</summary>
     internal float SeatHeight => _model.Position.Y + Reach(_rig, _model, SaddleBone).Y;
 

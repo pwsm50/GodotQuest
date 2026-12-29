@@ -64,6 +64,53 @@ internal static class MapChecks
         return _passed;
     }
 
+    /// <summary>
+    /// Every way to another zone has a name on the map: the zone lines of the research, the books and other objects, and the spires.
+    /// The void below the Plane of Sky, which leads to East Freeport, has none.
+    /// CAMP_CHECK_MAP_ONLY=ways checks all zones, ways:feerrott,nexus only these, and ways:2/4 the second quarter.
+    /// </summary>
+    internal static async Task<bool> Ways(Node host, CmdLineOptions opts, string which)
+    {
+        _passed = true;
+        string cache = EqAssetsIndex.ResolveCacheRoot(opts.Cache), assets = EqAssetsIndex.ResolveAssetsRoot(opts.Assets);
+        var lines = File.ReadLines(ProjectSettings.GlobalizePath("res://docs/research/zone-lines/zone-lines.tsv")).Skip(1).Select(l => l.Split('\t')).Where(c => c.Length > 8 && c[3] != "").ToLookup(c => c[1]);
+        var zones = ZoneExits.Zones.Order(StringComparer.Ordinal).ToArray();
+        if (which.Split('/') is [var part, var parts]) zones = zones.Where((_, i) => i % int.Parse(parts) == int.Parse(part) - 1).ToArray();
+        else if (which != "") zones = which.Split(',');
+        int before = Expansions.Open, all = 0, drawn = 0;
+        foreach (string zone in zones)
+        {
+            if (!File.Exists(Path.Combine(ZoneCacheReader.ZoneDir(cache, zone), "zone.json")) && !Directory.Exists(ZoneCacheReader.ZoneDir(cache, zone))) { GD.Print($"MAP {zone} is not prepared on this computer"); continue; }
+            var meta = ZoneCacheReader.LoadMeta(cache, zone);
+            string dir = ZoneCacheReader.ZoneDir(cache, zone);
+            var cells = ZoneCacheReader.ReadCellFiles(dir, meta);
+            var map = await EngineWork.Run(() => ZoneMap.Build(cells, meta, dir, assets, ZoneRegions.TryLoad(assets, zone, meta.UnitScale)));
+            if (EqZoneMapper.TryLoad(assets, zone, meta.UnitScale) is not { } mapper) { GD.Print($"MAP {zone} has no coordinates"); continue; }
+            Vector3 At(string text) { var c = text.Split(',').Select(v => float.Parse(v, System.Globalization.CultureInfo.InvariantCulture)).ToArray(); return mapper.ToWorld(c[0], c[1], c[2]); }
+            Expansions.Set(Expansions.PlanesOfPower);
+            var wanted = lines[zone].Where(c => c[5] != zone && ZoneExits.Knows(c[5]) && !c[8].Contains("does nothing") && !c[8].StartsWith("no volume") && !(zone == "airplane" && c[5] == "freporte")).Select(c => (To: c[5], A: At(c[3]), B: At(c[4])))
+                .Concat(ZoneDoorData.Load(zone).Where(d => d is { Kind: DoorKind.Teleporter, Present: true, Usable: true, To: not null } && d.To.Zone != zone).Select(d => (To: d.To!.Zone, A: mapper.ToWorld(d.X, d.Y, d.Z), B: mapper.ToWorld(d.X, d.Y, d.Z))))
+                .Concat(ZoneExits.Portals.Where(p => p.Zone == zone).Select(p => (To: p.To.To, A: mapper.ToWorld(p.At[0], p.At[1], p.At[2]), B: mapper.ToWorld(p.At[0], p.At[1], p.At[2])))).ToArray();
+            var missing = wanted.Where(w => !map.Exits.Any(e => e.To == w.To
+                && e.At.X > MathF.Min(w.A.X, w.B.X) - 60 && e.At.X < MathF.Max(w.A.X, w.B.X) + 60 && e.At.Z > MathF.Min(w.A.Z, w.B.Z) - 60 && e.At.Z < MathF.Max(w.A.Z, w.B.Z) + 60)).Select(w => $"{w.To} at {w.A:0}").ToArray();
+            all += wanted.Length;
+            drawn += map.Exits.Count;
+            Check(missing.Length == 0, $"{zone}: {wanted.Length} ways out, named on the map: {string.Join(", ", map.Exits.Select(e => $"{ZoneExits.NameOf(e.To)}{(e.Era > 0 ? $" ({Expansions.Names[e.Era]})" : "")}"))}{(missing.Length > 0 ? "; MISSING " + string.Join(", ", missing) : "")}");
+            var view = new ZoneMapView(true) { Size = new(1700, 1360) };
+            host.AddChild(view);
+            view.SetMap(map, []);
+            view.Follow(new Vector3(meta.Focus.X, meta.Focus.Y, meta.Focus.Z), 0);
+            var (written, hidden, crossing) = view.LabelsForTest();
+            Check(crossing == 0, $"{zone}: {written} names written, {hidden} marks without room for one, no name lies on another");
+            view.QueueFree();
+            Expansions.Set(Expansions.Classic);
+            Check(map.Exits.All(e => e.Era == 0), $"{zone}: {map.Exits.Count} of them in the classic game");
+        }
+        Expansions.Set(before);
+        GD.Print($"MAP {all} ways out in {zones.Length} zones, {drawn} names");
+        return _passed;
+    }
+
     /// <summary>Walks straight across a zone on many lines and counts how often the maps change between roof and sky.</summary>
     private static void Walks(string zone, ZoneMap map)
     {

@@ -38,6 +38,7 @@ public partial class GameplaySession
             || EqZoneMapper.TryLoad(_world.AssetsRoot, _world.ZoneCode, _world.Meta.UnitScale) is not { } mapper) return;
         Ferries = new Ferries(mapper, _world.AssetsRoot, _world.ZoneCode, _world.Meta.UnitScale, _world.Water);
         Ferries.Sailed += RideShips;
+        Ferries.Sea = () => _world.Sea;
         _world.WorldRoot.AddChild(Ferries);
     }
 
@@ -66,6 +67,11 @@ public partial class GameplaySession
         player.CollisionMask = (world ? PlayerController.Solids : 0) & ~Ferries.HullLayer | (hulls ? Ferries.HullLayer : 0);
     }
 
+    /// <summary>How far the waves hold the deck below somebody, or null on land. Everybody's place on deck is that on calm water.</summary>
+    private float? LiftOnDeck(SpawnedNpc actor) => _decks.TryGetValue(actor, out var deck) ? Ferries?.LiftOn(deck.Ship, deck.At) : null;
+
+    private float LiftBelow(Vector3 feet) => Ferries?.Carrier is { } ship ? Ferries.LiftOn(ship, ship.Drawn.AffineInverse() * feet) : 0f;
+
     private void LeaveShip()
     {
         LetGo();
@@ -86,6 +92,7 @@ public partial class GameplaySession
 
     private void TickShips(float dt)
     {
+        if (_world.Player is { } rider) (rider.Sea, rider.DeckLift) = (_world.Sea, Ferries == null ? null : LiftBelow);
         if (Ferries is not { } ships || _world.Player is not { } player) return;
         TickOars(dt);
         var ship = ships.Carrier;
