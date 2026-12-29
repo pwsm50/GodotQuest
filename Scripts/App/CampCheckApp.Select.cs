@@ -613,6 +613,7 @@ public abstract partial class CampCheckApp
         yield return "bank";
         _save = save ?? new CharacterSave { World = _online?.World ?? "" };
         if (_online != null) world.Gameplay!.GoOnline(_online);
+        GameplaySession.EndTalk();
         world.Gameplay!.BindChat(_save.Id, fresh: save == null);
         yield return "chat history";
         world.Gameplay.RestoreWorld(WorldSave.DirectoryPath, _save.Id);
