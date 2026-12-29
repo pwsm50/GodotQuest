@@ -788,7 +788,21 @@ public abstract partial class CampCheckApp : Node3D
                 if (_session?.Gameplay is not {} bardGame) { Leave(1); return; }
                 await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
                 bool shown = !DisplayServer.GetName().Equals("headless",StringComparison.OrdinalIgnoreCase);
-                try { await MelodyChecks.Run(bardGame,_session,name => shown ? CaptureAsync(name) : Task.CompletedTask); Leave(0); }
+                int wrong = 0;
+                void Check(bool ok, string text) { if (!ok) wrong++; GD.Print($"MELODY {(ok ? "ok" : "FAIL")}: {text}"); }
+                async Task Until(Func<bool> done, string what, double seconds)
+                {
+                    ulong end = Time.GetTicksMsec() + (ulong)(seconds * 1000);
+                    while (!done()) { if (Time.GetTicksMsec() > end) throw new TimeoutException(what); await Frame(); }
+                }
+                try
+                {
+                    await MelodyChecks.Run(bardGame,_session,name => shown ? CaptureAsync(name) : Task.CompletedTask);
+                    // Without a saved character only the debug tools take one along to the next zone.
+                    _session.Gameplay!.Escape.SetDebugEnabled(true);
+                    await SongTravelChecks.Run(this, Check, Until, teleports: true);
+                    Leave(wrong == 0 ? 0 : 1);
+                }
                 catch (Exception e) { GD.Print("MELODY failed "+e); Leave(1); }
                 return;
             }
@@ -2377,7 +2391,7 @@ public abstract partial class CampCheckApp : Node3D
         world.Gameplay.DebugCharacterRequested += next => _ = ChangeZoneAsync(world.ZoneCode, world.Meta.ZoneName, next);
     }
 
-    private async Task DebugTravelAsync(WorldSession world, EqZoneRef zone)
+    internal async Task DebugTravelAsync(WorldSession world, EqZoneRef zone)
     {
         if (_changingZone || world != _session || world.Gameplay?.DebugTools is not { } panel) return;
         if (!CacheLayout.IsCacheCurrent(world.CacheRoot, zone.Code))
@@ -2513,6 +2527,7 @@ public abstract partial class CampCheckApp : Node3D
             {
                 game.DebugTools!.SetProtection(protectPlayer, protectSpawns);
             }
+            if (next == null && left != null) _session.Gameplay?.Combat.SingOn(left.Combat);
             await JoinAsync();
             // Whom the server does not let in there has not arrived.
             if (_lost == null) SaveNow();

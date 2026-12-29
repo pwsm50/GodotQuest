@@ -64,6 +64,9 @@ What each song takes every six seconds from everyone it reaches, for a level 50 
 - Songs that slow both hands and feet, such as Selo's Consonant Chain, keep the two apart. The feet slow by 85% at most.
 - Instrument Mastery and Singing Mastery add to it. All together stop at 3.6, and Ayonae's Tutelage raises that to 3.9.
 - A wounding song hurts as it lands, if it isn't resisted, and every six seconds from that moment (Paul's choice, 2026-12-28). Sung again while it is still on the target it only lasts longer and keeps its time, so singing faster does not wound faster. Sung once, it hurts three times. The same goes for songs with one target and in duels. Other classes' damage over time waits for the creature's next six seconds, as before. The server keeps the time for its creatures (`ActiveEffect.BiteIn`).
+- **Selo's Song of Travel** keeps its speed, levitation and invisibility while Melody plays songs that help. A harmful song or an attack ends only the invisibility, until the Song of Travel is sung again. Selo's Accelerando does not replace it while it is at least as fast. In EverQuest any other song makes the bard visible, and that [ends the whole song](https://wiki.project1999.com/Selo%27s_Song_of_Travel).
+- The song and Melody [go on in the next zone](player-sounds.md#melody).
+- With debug movement on, the speed set in the debug window counts and running songs change nothing.
 - A song lasts 18 seconds. One that wounds for longer in EverQuest, such as Angstlich's Assonance with a minute, does so here too.
 - Checks: `CAMP_CHECK_SPELLS_ONLY=1`, and `CAMP_CHECK_ONLINE_ONLY=songs` on a server.
 - Not as in EverQuest: Denon's Desperate Dirge costs no mana (800 there), because [bards have none here](balance.md).

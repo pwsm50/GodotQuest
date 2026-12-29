@@ -33,6 +33,7 @@ internal sealed class StageLibrary
     private List<Look> _order = new();
     private readonly List<Job> _jobs = new();
     private bool _closed, _paused, _aside;
+    private int _awaited;
 
     /// <summary>Something that is made ahead. Its thread gives way to the game until somebody waits for it.</summary>
     private sealed class Job(Look look)
@@ -80,11 +81,25 @@ internal sealed class StageLibrary
         var look = Of(draft, outfit);
         _recent.Remove(look);
         _recent.Add(look);
-        if (!_casts.TryGetValue(look, out var made)) return Make(look, null);
+        if (!_casts.TryGetValue(look, out var made))
+        {
+            made = Make(look, null);
+            _ = Awaited(made);
+            return made;
+        }
         // Whoever works on it, or keeps its zone busy, now does so at full speed.
         foreach (var job in _jobs)
             if (job.Look == look || Zone(job.Look) == Zone(look)) Hurry(job);
         return made;
+    }
+
+    /// <summary>Nothing new is made ahead while somebody waits for this one.</summary>
+    private async Task Awaited(Task made)
+    {
+        _awaited++;
+        try { await made; }
+        finally { _awaited--; }
+        Fill();
     }
 
     private static void Hurry(Job job)
@@ -151,7 +166,7 @@ internal sealed class StageLibrary
 
     private bool Next()
     {
-        if (_closed || _paused || EngineWork.Closing.IsCancellationRequested) return false;
+        if (_closed || _paused || _awaited > 0 || EngineWork.Closing.IsCancellationRequested) return false;
         foreach (var look in _order)
         {
             if (_casts.ContainsKey(look) || !IsConverted(Zone(look))) continue;

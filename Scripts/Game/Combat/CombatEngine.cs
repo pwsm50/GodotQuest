@@ -200,6 +200,8 @@ public sealed partial class CombatEngine
     public bool IsMelodyEnabled => _melodyEnabled;
     /// <summary>Counts how often Melody was started.</summary>
     internal int MelodyStarts { get; private set; }
+    /// <summary>The songs that could be heard since Melody was started.</summary>
+    internal HashSet<string> MelodyHeard { get; } = new();
     public bool IsFeigned => _feigned;
     private Guarded _coins;
     public int CoinsCopper { get => (int)_coins.Get("Coins"); private set => _coins.Set(value); }
@@ -452,7 +454,7 @@ public sealed partial class CombatEngine
         if (!ability.HasFlag(ClassSkills.Quiet))
         {
             if (IsBandaging) InterruptCast(BandageBroken);
-            BreakInvisibility();
+            BreakInvisibility(ability);
             if (ability.Kind != AbilityKind.Ability || ability.HasFlag(ClassSkills.StealFlag)) StopSneaking();
         }
 
@@ -1652,10 +1654,23 @@ public sealed partial class CombatEngine
         }
         _melodyEnabled = true;
         MelodyStarts++;
+        MelodyHeard.Clear();
         _melodyIndex = 0;
         _melodyTimer = 0f;
         Message?.Invoke("You begin your melody.");
         return true;
+    }
+
+    /// <summary>Goes on with what the character sang in the zone they come from, at the song after the last one.</summary>
+    internal void SingOn(CombatEngine before)
+    {
+        if (!_player.IsAlive || _player.Class != ClassId.Bard) return;
+        _activeSong = before.CurrentSong is { } song && _player.KnowsAbility(song.Id) ? song : null;
+        _songPulseTimer = Math.Min(before._songPulseTimer, 1f);
+        if (!before._melodyEnabled || !_melody.Any(id => id.Length > 0 && _player.KnowsAbility(id))) return;
+        _melodyEnabled = true;
+        (_melodyIndex, _melodySlot) = (before._melodyIndex, before._melodySlot);
+        MelodyHeard.UnionWith(before.MelodyHeard);
     }
 
     /// <summary>Stops the current pulsing song (effects already on targets expire normally) and cancels melody.</summary>

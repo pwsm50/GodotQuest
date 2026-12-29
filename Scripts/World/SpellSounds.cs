@@ -9,8 +9,6 @@ internal sealed partial class CombatSounds
     private Vector3? _previousStep;
     private float _walked;
     private bool _left;
-    private readonly HashSet<string> _melodyHeard = new();
-    private int _melodyStart;
     /// <summary>How many songs of the player were meant to be heard.</summary>
     internal int SongCues { get; private set; }
 
@@ -18,8 +16,7 @@ internal sealed partial class CombatSounds
     private bool Heard(AbilityDef song)
     {
         if (!_game.Combat.IsMelodyEnabled) return true;
-        if (_melodyStart != _game.Combat.MelodyStarts) { _melodyStart = _game.Combat.MelodyStarts; _melodyHeard.Clear(); }
-        return _melodyHeard.Add(song.Id) || !_game.Settings.MelodyHeardOnce;
+        return _game.Combat.MelodyHeard.Add(song.Id) || !_game.Settings.MelodyHeardOnce;
     }
 
     public override void _EnterTree()
