@@ -312,7 +312,7 @@ public partial class UiEditController : CanvasLayer
             cfg.SetValue(entry.Id, "locked", entry.Locked);
             cfg.SetValue(entry.Id, "hidden", entry.Hidden);
         }
-        Error err = cfg.Save(LayoutStoragePath);
+        Error err = cfg.SaveSafely(LayoutStoragePath);
         if (err != Error.Ok)
             GD.PushWarning($"EverQuest UI edit: could not save {LayoutStoragePath} ({err}).");
         _savedConfig = cfg;

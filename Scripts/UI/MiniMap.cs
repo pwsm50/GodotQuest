@@ -93,7 +93,7 @@ internal sealed partial class MiniMap : Control, ILook
         config.Load(FloatingPanel.FileName);
         config.SetValue(Section, "round", View.Round);
         config.SetValue(Section, "zoom", View.Zoom);
-        if (config.Save(FloatingPanel.FileName) != Error.Ok) GD.PushWarning("Could not save the mini map's shape.");
+        if (config.SaveSafely(FloatingPanel.FileName) != Error.Ok) GD.PushWarning("Could not save the mini map's shape.");
     }
 
     internal void SetTracker(Tracker tracker)

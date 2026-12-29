@@ -64,7 +64,7 @@ internal static class MapChrome
         var config = new ConfigFile();
         config.Load(FloatingPanel.FileName);
         config.SetValue("tracking", key, value);
-        if (config.Save(FloatingPanel.FileName) != Error.Ok) GD.PushWarning("Could not save the choice for the maps.");
+        if (config.SaveSafely(FloatingPanel.FileName) != Error.Ok) GD.PushWarning("Could not save the choice for the maps.");
     }
 
     internal static string Text(float zoom) => zoom.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) + "x";

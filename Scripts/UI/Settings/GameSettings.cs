@@ -85,6 +85,13 @@ public sealed class GameSettings
     public bool CombatTextLabels { get; set; }
     /// <summary>The view the player used last.</summary>
     public bool FirstPerson { get; set; }
+    private float _cameraDistance = CameraRig.FollowDistance;
+    /// <summary>How far behind the character the player has moved the camera.</summary>
+    public float CameraDistance
+    {
+        get => _cameraDistance;
+        set => _cameraDistance = Math.Clamp(value, CameraRig.FollowMinDistance, CameraRig.FollowMaxDistance);
+    }
 
     public const int MinRenderScalePercent = 50;
     public const int MaxRenderScalePercent = 200;
@@ -133,6 +140,15 @@ public sealed class GameSettings
 
     /// <summary>Raised after Apply() changes engine settings so the scene/HUD can apply the rest.</summary>
     public event Action? Changed;
+
+    private static GameSettings? _mine;
+    /// <summary>
+    /// The one that the game uses, from its start to its end. It is read from the file once, so that no zone, death or login can
+    /// bring back an older value. Only checks make another one, to see what the file says. docs/reference/settings.md.
+    /// </summary>
+    internal static GameSettings Mine => _mine ??= new GameSettings();
+    /// <summary>Counts whenever something changes that windows and creatures are made with.</summary>
+    internal int Version { get; private set; }
 
     public GameSettings(bool loadSaved = true)
     {
@@ -251,7 +267,11 @@ public sealed class GameSettings
         try
         {
             var config = new ConfigFile();
-            if (config.Load(ConfigPath) != Error.Ok) return;
+            if (config.Load(ConfigPath) != Error.Ok)
+            {
+                if (!File.Exists(ConfigPath) || config.Load(ConfigPath + SafeFile.Before) != Error.Ok) return;
+                GD.PushWarning("EverQuest settings: the file is damaged, so the one before it counts.");
+            }
             Fullscreen = config.GetValue(Section, "fullscreen", DefaultFullscreen).AsBool();
             VSync = config.GetValue(Section, "vsync", DefaultVSync).AsBool();
             var usual = GraphicsPreset.Usual;
@@ -288,7 +308,6 @@ public sealed class GameSettings
             RingSize = Math.Clamp(config.GetValue(Section,"ring_size",100).AsInt32(),40,250);
             Ring.Load(config,"target_ring");
             Outline.Load(config,"target_outline");
-            KeyBindings.Load(config);
             TellSound = config.GetValue(Section, "tell_sound", true).AsBool();
             HiddenCorpses = (CorpseView)Math.Clamp(config.GetValue(Section, "hidden_corpses", 0).AsInt32(), 0, 3);
             MelodyHeardOnce = config.GetValue(Section, "melody_heard_once", true).AsBool();
@@ -301,11 +320,14 @@ public sealed class GameSettings
             Theme = Enum.TryParse(config.GetValue(Section, "theme", "").AsString(), out UiTheme theme) && Enum.IsDefined(theme) ? theme : FirstTheme;
             CombatTextLabels = config.GetValue(Section, "combat_text_labels", false).AsBool();
             FirstPerson = config.GetValue(Section, "first_person", false).AsBool();
+            CameraDistance = (float)config.GetValue(Section, "camera_distance", CameraRig.FollowDistance).AsDouble();
             TurnRadius = config.GetValue(Section, "turn_radius", CampCheck.Player.PlayerController.DefaultTurnRadius).AsInt32();
             RecenterOnForward = config.GetValue(Section, "recenter_on_forward", false).AsBool();
             // Whoever chose a preset before December 29, 2026 still has it.
             var preset = Array.Find(GraphicsPreset.All, p => p.FitsWithoutAnimations(this)) ?? usual;
             AnimationDistanceMeters = (float)config.GetValue(Section, "animation_distance_meters", preset.AnimationDistance).AsDouble();
+            // Last, because it tells others, and nothing they do may keep a setting from being read.
+            KeyBindings.Load(config);
         }
         catch (Exception ex)
         {
@@ -314,6 +336,13 @@ public sealed class GameSettings
     }
 
     public void Save()
+    {
+        Version++;
+        SaveView();
+    }
+
+    /// <summary>The same for the camera, which no window or creature is made with.</summary>
+    internal void SaveView()
     {
         try
         {
@@ -363,9 +392,10 @@ public sealed class GameSettings
             if (Theme != UiTheme.EverQuest) config.SetValue(Section, "theme", Theme.ToString());
             config.SetValue(Section, "combat_text_labels", CombatTextLabels);
             config.SetValue(Section, "first_person", FirstPerson);
+            config.SetValue(Section, "camera_distance", CameraDistance);
             config.SetValue(Section, "turn_radius", TurnRadius);
             config.SetValue(Section, "recenter_on_forward", RecenterOnForward);
-            Error err = config.Save(ConfigPath);
+            Error err = config.SaveSafely(ConfigPath);
             if (err != Error.Ok) GD.PushWarning($"EverQuest settings: could not save {ConfigPath} ({err}).");
         }
         catch (Exception ex)

@@ -175,6 +175,13 @@ internal static partial class SelectChecks
                 await TalkChecks.Run(app, Check, (done, what) => Until(done, what), Wait, () => Press("EnterWorld"));
                 return failures == 0;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_SELECT_ONLY") == "settings")
+            {
+                Press("EnterWorld");
+                await Until(() => app.World?.Gameplay != null && !app.Entering, "the game");
+                await SettingsKeepChecks.Run(app, Check, (done, what) => Until(done, what), Wait, () => Press("EnterWorld"));
+                return failures == 0;
+            }
             for (int round = 0; round < 2; round++)
             {
                 spot = app.Stage!.Player!.GlobalPosition;
