@@ -1,3 +1,4 @@
+using CampCheck.Game.Content;
 using CampCheck.Game.Items;
 using CampCheck.UI;
 using Godot;
@@ -10,8 +11,9 @@ public partial class ContentWorldRenderer
     private const float HeldMeters = .24f, HeldGap = .02f;
     private const int HeldInRow = 8, HeldRows = 3;
 
-    /// <summary>The rows stand between the head and the name, which moves up for them.</summary>
-    private static float HeldLift(int count) => Math.Clamp((count + HeldInRow - 1) / HeldInRow, 0, HeldRows) * (HeldMeters + HeldGap) is > 0 and var rows ? rows - .16f : 0;
+    /// <summary>The rows stand between the head and the name, which moves up for them, and a bit more for its bars.</summary>
+    private static float HeldLift(SpawnedNpc npc) => Math.Clamp((npc.Holding.Count + HeldInRow - 1) / HeldInRow, 0, HeldRows) * (HeldMeters + HeldGap) is > 0 and var rows
+        ? rows - .16f + (HasBars(npc) ? NameBars.Room : 0) : 0;
 
     private static void ShowHolding(Actor a)
     {

@@ -169,7 +169,7 @@ internal static class SkyChecks
             async Task<double> Gpu(bool sky, bool rain, bool wet)
             {
                 if (ground != null) ground.Position = Vector3.Up * (wet ? 0f : -1e6f);
-                if (clouds != null) clouds.Layers = sky ? 1u : 0u;
+                world.Sky.HeavensForTest = sky;
                 if (drops != null) drops.Layers = rain ? 1u : 0u;
                 var times = new List<double>();
                 for (int i = 0; i < 26; i++)

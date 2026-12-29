@@ -16,7 +16,7 @@ internal enum GaugeKind { Health, Mana, Stamina, Experience, Points, Cast, Breat
 internal partial class Gauge : Control
 {
     internal const GaugeLook DefaultLook = GaugeLook.Gold;
-    private const float TrailWaits = .4f, TrailDrains = .6f, LowPart = .25f;
+    internal const float TrailWaits = .4f, TrailDrains = .6f, LowPart = .25f;
     private const float Beside = 14, Narrowest = 90; // The slim look keeps its texts on a bar that would get shorter than this.
 
     private static GaugeLook _look = DefaultLook;
@@ -217,7 +217,15 @@ internal partial class Gauge : Control
 
     private void Dress()
     {
-        var (hi, mid, lo, flat) = _kind switch
+        Tint(_paint, _kind, Mine);
+        Arrange();
+    }
+
+    /// <summary>Gives a material of either bar shader its look and colors.</summary>
+    /// <param name="lift">Brightens the fill, for bars of a few pixels.</param>
+    internal static void Tint(ShaderMaterial paint, GaugeKind kind, GaugeLook look, float lift = 0)
+    {
+        var (hi, mid, lo, flat) = kind switch
         {
             GaugeKind.Health => ("ff8f7d", "c8332f", "6d1115", "b84544"),
             GaugeKind.Mana => ("8fd0ff", "2f78cf", "123a78", "427ebf"),
@@ -229,12 +237,11 @@ internal partial class Gauge : Control
             GaugeKind.FadingSong => ("ffb0a4", "e0584c", "7a2018", "e0584c"),
             _ => ("fff0b8", "d3ac5c", "74501a", "d3ac5c")
         };
-        _paint.SetShaderParameter("look", (int)Mine);
-        _paint.SetShaderParameter("hi", new Color(hi));
-        _paint.SetShaderParameter("mid", new Color(mid));
-        _paint.SetShaderParameter("lo", new Color(lo));
-        _paint.SetShaderParameter("flat_fill", new Color(flat));
-        Arrange();
+        paint.SetShaderParameter("look", (int)look);
+        paint.SetShaderParameter("hi", new Color(hi));
+        paint.SetShaderParameter("mid", new Color(mid).Lerp(new Color(hi), lift));
+        paint.SetShaderParameter("lo", new Color(lo).Lerp(new Color(hi), lift));
+        paint.SetShaderParameter("flat_fill", new Color(flat).Lerp(new Color(hi), lift));
     }
 
     // Windows are built off the main thread, but enter the tree on it.
