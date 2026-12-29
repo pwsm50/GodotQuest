@@ -16,6 +16,7 @@ public partial class GameplaySession
     private void WireRaids()
     {
         Combat.RaidShout += ShowRaidShout;
+        Combat.RaidNoise += (_, line) => Say(ChatKind.Emote, line);
         Combat.MobPushed += PushBack;
         Combat.PlayerThrown += (mob, outward, upward) =>
         {

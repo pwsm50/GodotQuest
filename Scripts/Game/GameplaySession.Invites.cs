@@ -112,7 +112,9 @@ public partial class GameplaySession
     {
         SummonParty(true,(small ? "small " : "")+order);
         var leader=_bots[^5].State;
+        _playerWatches=true;
         BotCommand($"1 {order} {last}");
+        _playerWatches=false;
         Parties.Quiet=true;
         Parties.Invite(leader,_bots[^1].State);
         Parties.Quiet=false;

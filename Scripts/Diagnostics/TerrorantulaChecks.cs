@@ -49,6 +49,15 @@ internal static class TerrorantulaChecks
         // Loading holds the drawing back until the game has gone on for a moment.
         RenderingServer.RenderLoopEnabled = true;
         float Ground(float x, float z, float near) => world.ClosestFloor(x, z, near, 14f, near);
+        var view = ViewFrom(clip);
+        if (clip == "walk" && Steeps(world, new(npc.WorldX, npc.WorldY, npc.WorldZ), 12).FirstOrDefault(p => p.Steep < .85f) is { Steep: > 0 } dune)
+        {
+            // Up over the steepest dune.
+            var foot = dune.At - new Vector3(MathF.Sin(dune.Up), 0, MathF.Cos(dune.Up)) * 14;
+            (npc.WorldX, npc.WorldY, npc.WorldZ, npc.Yaw) = (foot.X, Ground(foot.X, foot.Z, dune.At.Y - 8), foot.Z, dune.Up);
+            // Seen from below, half from the side.
+            view = new Vector3(MathF.Sin(dune.Up + 2.1f), .25f, MathF.Cos(dune.Up + 2.1f)) * 46;
+        }
         var start = new Vector3(npc.WorldX, npc.WorldY, npc.WorldZ);
         var camera = new Camera3D { Fov = 60, Far = 4000 };
         world.WorldRoot.AddChild(camera);
@@ -104,7 +113,7 @@ internal static class TerrorantulaChecks
         void View(float t)
         {
             var at = new Vector3(npc.WorldX, npc.WorldY, npc.WorldZ);
-            var from = start + ViewFrom(clip) + (at - start) * .75f;
+            var from = start + view + (at - start) * .75f;
             from.Y = MathF.Max(from.Y, Ground(from.X, from.Z, at.Y) + 2.2f);
             camera.LookAtFromPosition(from, at + Vector3.Up * 5f);
         }
@@ -510,11 +519,16 @@ internal static class TerrorantulaChecks
         check(mob.Profile.Has(MobSpecial.MezImmune) && mob.Profile.Has(MobSpecial.CharmImmune) && !mob.Profile.Has(MobSpecial.TauntImmune) && mob.Profile.Spells.Entries.Count == 2, "spells on the mind do nothing to him, taunts may");
         var said = new List<string>();
         var cast = new List<(string Name, float At)>();
-        float clock = 0;
+        float clock = 0, bite = 0;
+        int counters = 0, warned = game.WarningsForTest;
         game.Combat.Message += said.Add;
+        var noises = new List<string>();
+        game.Combat.RaidNoise += (_, line) => noises.Add(line);
+        var begun = new List<(MobSpell Spell, float At)>();
+        game.Combat.MobCastStarted += (m, s, _) => { if (m == mob) begun.Add((s, m.FightSeconds)); };
         game.Combat.MobCastFinished += (m, s, _, _) => { if (m == mob) cast.Add((s.Name, clock)); };
         Stand(9);
-        void Pass(float seconds) { for (float t = 0; t < seconds; t += .1f) { game.TickForTest(.1f, 1); clock += .1f; me.RestoreAll(); } }
+        void Pass(float seconds) { for (float t = 0; t < seconds; t += .1f) { game.TickForTest(.1f, 1); clock += .1f; me.RestoreAll(); if (me.ActiveEffects.FirstOrDefault(e => e.Name == RaidSpells.Cloud.Name) is { } caught) (bite, counters) = (-caught.HpPerTick * 100f / me.MaxHp, caught.PoisonCounters); } }
         Pass(.5f);
         check(mob.Aggroed, "he goes for whoever stands under him");
         check(!mob.ShrugsOffStuns, "he can be stunned right at the start");
@@ -525,12 +539,16 @@ internal static class TerrorantulaChecks
         Pass(40);
         check(mob.Threat.GetValueOrDefault(game.Combat) >= hate, "he remembers for a while whom he hates");
         Pass(12);
-        check(mob.Aggroed && mob.Threat.GetValueOrDefault(game.Combat) < hate && said.Any(s => s.Contains("forgets")), "after a minute he has forgotten, and the fight goes on");
+        check(mob.Aggroed && mob.Threat.GetValueOrDefault(game.Combat) < hate && noises.Count == 1, "after a minute he has forgotten, and the fight goes on");
         Pass(62);
-        check(said.Count(s => s.Contains("forgets")) == 2, "and again a minute later");
+        check(noises.Count == 2 && noises.All(n => n == $"{npc.Name} {mob.Raid!.ForgetsNoise}"), "and again a minute later, with the same noise in the chat");
         var stuns = cast.Where(c => c.Name == RaidSpells.Venom.Name).ToList();
         var clouds = cast.Where(c => c.Name == RaidSpells.Cloud.Name).ToList();
-        check(stuns.Count is 2 or 3 && clouds.Count is >= 4 and <= 6, $"his venom came at {string.Join(", ", stuns.Select(c => $"{c.At:0}"))} s, his cloud at {string.Join(", ", clouds.Select(c => $"{c.At:0}"))} s");
+        check(stuns.Count == 3 && clouds.Count == 4, $"his venom came at {string.Join(", ", stuns.Select(c => $"{c.At:0}"))} s, his cloud at {string.Join(", ", clouds.Select(c => $"{c.At:0}"))} s");
+        check(RaidMobs.Find(RaidMobs.Terrorantula)!.Timed.All(t => begun.Where(b => b.Spell == t.Spell).Select((b, i) => MathF.Abs(b.At - t.First - i * t.Every)).DefaultIfEmpty(99f).Max() < .3f), $"each of them comes at its fixed time ({string.Join(", ", begun.Select(b => $"{b.Spell.Name} {b.At:0.0}"))})");
+        check(RaidSpells.All.Select(s => s.Noise).Append(mob.Raid!.ForgetsNoise).Where(n => n != "").Distinct().Count() == 3, "each has a noise of its own");
+        check(game.WarningsForTest > warned && RaidSpells.Cloud.CastSeconds >= 4f, $"a warning stands on the screen four seconds before a cloud");
+        check(bite is > 44f and < 46f && counters == 1, $"each bite of the cloud takes {bite:0}% of all health, and one cure ends it");
         check(RaidSpells.Cloud.AreaMeters < 30f && MobClassDatabase.Spell(RaidSpells.Cloud.Id) == RaidSpells.Cloud, "a server knows his spells by number");
         game.Combat.Taunt(mob, always: true);
         check(me.Class == ClassId.Warrior && said[^1].Contains("ignores your taunts") && mob.Raid!.IgnoresTauntsOf == ClassId.Warrior, "a warrior taunts him in vain");
@@ -557,10 +575,14 @@ internal static class TerrorantulaChecks
         me.DebugUnkillable = true;
         Vector3 Beside(float x, float z) { float wx = npc.WorldX + x, wz = npc.WorldZ + z; return new(wx, world.ClosestFloor(wx, wz, npc.WorldY, 12f, npc.WorldY) + .1f, wz); }
 
-        // A second player who looks like a spider.
+        // A second player who looks like a spider. The stand-ins of the cloud have no model with such legs.
+        bool legged = game.Actors.LegsOf(npc.Id) != null;
+        if (!legged) GD.Print("TERRORANTULA skipped: no model with legs here");
         friend.Look(look with { Illusion = 38 });
         world.Player!.TeleportTo(Beside(70, 0));
         run(Beside(76, -12));
+        if (legged)
+        {
         await until(() => PeerLegs() != null, "the other player's spider legs", 15);
         var legs = PeerLegs()!;
         for (int i = 0; i < 60; i++)
@@ -571,16 +593,20 @@ internal static class TerrorantulaChecks
         check(legs.StepsForTest > 8 && legs.ScaleForTest < 1f, $"the other player walks as a spider on their own feet ({legs.StepsForTest} steps)");
         friend.Look(look);
         await until(() => PeerLegs() == null, "their own shape", 10);
+        }
+        else friend.Look(look);
         SpiderLegs? PeerLegs() => game.OtherPlayers.Select(n => game.Actors.LegsOf(n.Id)).FirstOrDefault(l => l != null);
 
         // Both stand under him. The other one has angered him far more.
         var heard = new List<int>();
+        var starts = new List<(int Spell, double At)>();
         friend.Shared += (kind, r) =>
         {
             if (kind != Msg.Cast) return;
             r.BaseStream.Position = 1;
             r.ReadUInt16();
             heard.Add(r.ReadInt32());
+            if ((CastPhase)r.ReadByte() == CastPhase.Begun) starts.Add((heard[^1], Time.GetTicksMsec() / 1000.0));
         };
         world.Player!.TeleportTo(Beside(7, 0));
         run(Beside(-7, 0));
@@ -595,12 +621,16 @@ internal static class TerrorantulaChecks
             r.BaseStream.Position = 2;
             said.Add(r.ReadString());
         };
-        check(npc.IsAlive && game.Actors.LegsOf(npc.Id) != null, "and he has his legs in a player's game");
+        check(npc.IsAlive && (!legged || game.Actors.LegsOf(npc.Id) != null), "and he has his legs in a player's game");
         game.Combat.Anger(mob, 2000);
         await until(() => mob.ShrugsOffStuns, "him to be steady", 15);
         double steady = Time.GetTicksMsec() / 1000.0 - began;
         check(steady is > 5 and < 13, $"he can be stunned for the first {steady:0} s on a server too");
         await Task.Delay(3000);
+        int before = game.WarningsForTest;
+        friend.Tell(Msg.CastPhase, w => { w.Write(npc.Number); w.Write(RaidSpells.Cloud.Id); w.Write((byte)CastPhase.Begun); AreaCast.Write(w, null); });
+        await until(() => game.WarningsForTest > before, "his shout before a cloud, when he fights the other player", 5);
+        check(true, "everybody near hears his shout before the cloud, whoever holds him");
         check(mob.Holder != null, "2,000 hate do not turn him from the other player");
         // The other player has a hundred thousand. Only a wipe lets a little more take him over.
         await until(() => { if (mob.Holder != null && Time.GetTicksMsec() / 1000.0 - began > 58) game.Combat.Anger(mob, 100); return mob.Holder == null; }, "his forgetting", 80);
@@ -608,7 +638,10 @@ internal static class TerrorantulaChecks
         check(turned is > 57 and < 72, $"after {turned:0} s he has forgotten the other player's hate");
         await until(() => heard.Contains(RaidSpells.Venom.Id) && heard.Contains(RaidSpells.Cloud.Id), "word of his spells in the other player's game", 50);
         check(true, "the other player hears of his venom and his cloud");
-        check(said.Any(s => s.Contains("forgets")), "the server says that he forgets");
+        check(said.Any(s => s.EndsWith(mob.Raid!.ForgetsNoise)), "the server sends the noise that comes with his forgetting");
+        await until(() => starts.Count(s => s.Spell == RaidSpells.Cloud.Id) >= 2, "a second cloud", 40);
+        var clouds = starts.Where(s => s.Spell == RaidSpells.Cloud.Id).ToList();
+        check(Math.Abs(clouds[^1].At - clouds[^2].At - 30) < 1.5, $"{clouds[^1].At - clouds[^2].At:0.0} s from one cloud to the next, though he has turned to somebody else");
         // The server moves him. Past the old 60 m he still follows, and quickly.
         var home = new Vector3(npc.WorldX, npc.WorldY, npc.WorldZ);
         game.Combat.Anger(mob, 100_000);
@@ -632,7 +665,7 @@ internal static class TerrorantulaChecks
             return most > 120;
         }, "him to follow", 60);
         check(quick is > 8f and < 12.5f, $"on a server he follows for {most:0} m, twice the old leash, at {quick:0.0} m/s");
-        check(game.Actors.LegsOf(npc.Id)!.FeetForTest.Count(f => f.Down) >= 2, "on his own feet");
+        if (legged) check(game.Actors.LegsOf(npc.Id)!.FeetForTest.Count(f => f.Down) >= 2, "on his own feet");
         me.DebugUnkillable = false;
         world.Player!.TeleportTo(Beside(120, 0));
     }
