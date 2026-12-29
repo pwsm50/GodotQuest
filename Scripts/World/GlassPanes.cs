@@ -16,6 +16,15 @@ internal static partial class GlassPanes
     private static Shader? _shader;
     private static Texture2D? _clouds;
 
+    internal static void PrepareNoise()
+    {
+        _clouds ??= new NoiseTexture2D
+        {
+            Width = 256, Height = 256, Seamless = true, SeamlessBlendSkirt = .3f, GenerateMipmaps = true,
+            Noise = new FastNoiseLite { Seed = 19, Frequency = .012f, NoiseType = FastNoiseLite.NoiseTypeEnum.SimplexSmooth, FractalOctaves = 2 },
+        };
+    }
+
     internal static bool IsGlass(string material, string zone) => Zones.Contains(zone) && Names().IsMatch(material.Trim().ToLowerInvariant());
 
     internal static bool IsGlass(Material? material) => material is ShaderMaterial own && own.Shader == _shader && _shader != null;
@@ -23,11 +32,7 @@ internal static partial class GlassPanes
     internal static ShaderMaterial? TryCreate(MaterialMeta meta, Texture2D? painted, string zone)
     {
         if (!IsGlass(meta.Name, zone)) return null;
-        _clouds ??= new NoiseTexture2D
-        {
-            Width = 256, Height = 256, Seamless = true, SeamlessBlendSkirt = .3f, GenerateMipmaps = true,
-            Noise = new FastNoiseLite { Seed = 19, Frequency = .012f, NoiseType = FastNoiseLite.NoiseTypeEnum.SimplexSmooth, FractalOctaves = 2 },
-        };
+        PrepareNoise();
         var material = new ShaderMaterial { ResourceName = meta.Name, Shader = _shader ??= GD.Load<Shader>("res://Shaders/glass.gdshader") };
         material.SetShaderParameter("clouds", _clouds);
         // The emblem in the floors of the Plane of Justice.

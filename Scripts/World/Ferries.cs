@@ -128,6 +128,13 @@ public partial class Ferries : Node3D
         foreach (Ship ship in _all.Where(s => s.Small == null)) Steer(ship, true);
     }
 
+    /// <summary>Puts every ship where it is by now. Its zone may have been loaded a while ago.</summary>
+    internal void CatchUp()
+    {
+        _clock = Sailings.Now;
+        foreach (Ship ship in _all.Where(s => s.Small == null)) Steer(ship, true);
+    }
+
     private void Launch(Boat boat, BoatLeg leg, string assetsRoot, SmallBoat? small = null)
     {
         Shape shape = Shapes[boat.Model];

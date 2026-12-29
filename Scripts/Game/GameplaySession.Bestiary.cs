@@ -11,7 +11,7 @@ public partial class GameplaySession
 {
     internal BestiaryWindow Creatures { get; private set; } = null!;
 
-    private void MakeBestiary() => AddChild(Creatures = new BestiaryWindow(new()
+    private void MakeBestiary() => Creatures = new BestiaryWindow(new()
     {
         Who = Character,
         Factions = Factions,
@@ -21,7 +21,7 @@ public partial class GameplaySession
         Maps = () => (_world.CacheRoot, _world.AssetsRoot, _world.MapTask),
         Trades = TradesOf,
         Guide = GuideToSpawn,
-    }));
+    });
 
     /// <summary>/bestiary with a name searches for it, and without one it opens at the target.</summary>
     private void BestiaryCommand(string name)

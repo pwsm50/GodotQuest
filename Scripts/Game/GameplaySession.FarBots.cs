@@ -20,7 +20,7 @@ public partial class GameplaySession
     private void ShareBots(OnlineClient net)
     {
         net.BotsGranted += HearGrant;
-        TreeExiting += () => net.BotsGranted -= HearGrant;
+        WentOffline += () => net.BotsGranted -= HearGrant;
     }
 
     /// <param name="names">What they were called before. The server gives them those again if it can.</param>

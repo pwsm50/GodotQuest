@@ -345,9 +345,9 @@ public partial class GameplaySession
         if (RaidGates.With(boss) is { } gate) Say(ChatKind.System, $"You are locked out of private fights against {RaidCopies.NameOf(gate, boss)} until {RaidCopies.When(until)}.");
     }
 
-    private void MakeLockouts()
+    private void AddLockouts()
     {
-        AddChild(Lockouts = new LockoutWindow(() => RaidWaits));
+        AddWindow(Lockouts);
         Sheet.OpenLockouts += Lockouts.Toggle;
     }
 

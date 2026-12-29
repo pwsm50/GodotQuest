@@ -11,7 +11,7 @@ Every way out of a zone uses EverQuest's own places. The full tables, up to and 
 - The front of your body counts too, so a jump against a portal on a high sill is enough. The one to the Plane of Fear has [ramps](fear-portal.md), so nobody has to jump there.
 - After arriving, lines do nothing until you have stood clear of all of them. This keeps you from being sent straight back.
 - Some lines stay in the same zone, such as the teleporters in Erudin, Felwithe and Paineel.
-- From 30 m before a line the next zone loads out of sight, see [below](#loading-ahead). Whoever crosses once it is there sees no loading screen.
+- From 30 to 100 m before a line, depending on how fast you are, the next zone loads out of sight, see [below](#loading-ahead). Whoever crosses once it is there sees no loading screen.
 - Otherwise the loading screen comes the moment you touch a line. On the first visit to a zone it also covers preparing that zone, with one bar for both.
 - Falling out of the Plane of Sky leads to East Freeport.
 
@@ -19,13 +19,15 @@ Every way out of a zone uses EverQuest's own places. The full tables, up to and 
 
 `CampCheckApp.Ahead.cs` looks four times a second for the closest way into another zone (`GameplaySession.WayNear`): zone lines, doors and stones to click, the spires while you wait in them, and the ship you are on during its last 45 seconds in this zone.
 
-1. **Within 30 m** the zone loads as behind a [wormhole](wormhole.md), in a 3D world of its own: first its surroundings, then all of it, then creatures and windows (`WorldSession.FillAheadAsync`). None of the last two is in the scene yet. A zone nobody has visited is converted first, at low priority.
-2. **Crossing** (`StepOverAsync`) saves, swaps the two zones and puts creatures and windows into the scene in one long frame. The screen shows the last picture of the old zone until then. Autorun goes on. If something is still missing, it loads behind the loading screen, without sparing the frames.
-3. **Going away** drops the zone after ten seconds beyond 45 m, or at once beyond 90 m. There is never more than one. Between two lines, the other zone takes over when its line is 6 m closer.
+1. **Within seven seconds of running**, but at least 30 m and at most 100 m (`AheadMeters`), the zone loads as behind a [wormhole](wormhole.md), in a 3D world of its own: first its surroundings, then all of it, then creatures and windows (`WorldSession.FillAheadAsync`). None of the last two is in the scene yet. A zone nobody has visited is converted first, at low priority.
+2. **Crossing** (`StepOverAsync`) saves, swaps the two zones and puts creatures and windows into the scene in one long frame. The screen shows the last picture of the old zone until then. Autorun goes on. Closed windows wait: they follow in the next second, about 60 nodes in each frame, and all at once when a key or button is pressed (`GameplaySession.AddWindow`). If something is still missing, it loads behind the loading screen, without sparing the frames.
+3. **Going away** drops the zone after ten seconds beyond one and a half times that distance, or at once beyond three times. There is never more than one. Between two lines, the other zone takes over when its line is 6 m closer.
 
 Whoever has just arrived stands beside the way back. That zone loads only once they come 2 m closer to the line again.
 
-Everything about the character, such as wounds, gear and quests, is taken at the crossing. Windows and creatures come from files: when a window is moved, a setting changes or the zone's saved world is written, the zone is loaded again (`StampOf`). **A new file that windows or creatures read while they are made belongs in there.** A window that is made ahead must not take the place of the one on screen before it enters the scene.
+Everything about the character, such as wounds, gear and quests, is taken at the crossing. Windows and creatures come from files: when a window is moved, a setting changes or the zone's saved world is written, the zone is loaded again (`StampOf`). **A new file that windows or creatures read while they are made belongs in there.** A window that is made ahead must not take the place of the one on screen before it enters the scene. **Make a new window in `MakeOverlays` and put it into the scene with `AddWindow`**, so that the crossing stays short. Whatever listens to the server stops in `WentOffline`, because the old zone's windows are freed a few at a time.
+
+`CAMP_CHECK_ZONELINES_ONLY=pace:<zone>` measures frames, memory and the crossing. It prints every step of more than 5 ms.
 
 Not loaded ahead: whole raid zones, where the game asks first which copy you want, private copies, zones that are closed to the character, and the way home after a death.
 

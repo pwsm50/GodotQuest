@@ -61,7 +61,7 @@ public partial class GameplaySession
         Loot.Roster = null;
         Combat.Sharers = null;
         net.Partied += HearParty;
-        TreeExiting += () => net.Partied -= HearParty;
+        WentOffline += () => net.Partied -= HearParty;
         _partyUi.Whereabouts = member => _elsewhere.TryGetValue(member, out string? zone) ? zone == "" ? "Disconnected" : ZoneNames.Of(zone) : null;
     }
 

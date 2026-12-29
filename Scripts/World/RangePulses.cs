@@ -24,6 +24,9 @@ internal sealed partial class RangePulses : Node3D
 
     private readonly WorldSession _world;
     private readonly List<Pulse> _pool = new();
+    private static Mesh? _scatter;
+    private Mesh _mesh = null!;
+    private Shader _shader = null!;
     private readonly Vector2[] _ground = new Vector2[Ways * Rings];
 
     /// <summary>For the checks.</summary>
@@ -43,15 +46,18 @@ internal sealed partial class RangePulses : Node3D
 
     public override void _Ready()
     {
-        var mesh = Scatter();
-        var shader = GD.Load<Shader>("res://Shaders/range_pulse.gdshader");
-        for (int i = 0; i < Most; i++)
-        {
-            var light = new ShaderMaterial { Shader = shader, RenderPriority = 3 };
-            var body = new MeshInstance3D { Mesh = mesh, MaterialOverride = light, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, Visible = false };
-            AddChild(body);
-            _pool.Add(new Pulse { Body = body, Light = light });
-        }
+        _mesh = _scatter ??= Scatter();
+        _shader = GD.Load<Shader>("res://Shaders/range_pulse.gdshader");
+        AddOne();
+    }
+
+    /// <summary>All of them at once would be felt when a zone begins, so the others follow one by one.</summary>
+    private void AddOne()
+    {
+        var light = new ShaderMaterial { Shader = _shader, RenderPriority = 3 };
+        var body = new MeshInstance3D { Mesh = _mesh, MaterialOverride = light, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, Visible = false };
+        AddChild(body);
+        _pool.Add(new Pulse { Body = body, Light = light });
     }
 
     internal static float SecondsFor(float meters) => Math.Clamp(.8f + meters * .025f, .9f, 2.6f);
@@ -85,6 +91,7 @@ internal sealed partial class RangePulses : Node3D
 
     public override void _Process(double delta)
     {
+        if (_pool.Count < Most) AddOne();
         foreach (var pulse in _pool)
         {
             if (!pulse.Runs) continue;

@@ -19,7 +19,7 @@ public partial class GameplaySession
     {
         AddChild(Chat);
         Chat.Submitted += ChatInput;
-        AddChild(MacroEditor);
+        AddWindow(MacroEditor);
         Macros.Command+=line=>ChatInput(line);
         Macros.Message+=message=>Say(ChatKind.System,message);
         ActionBar.Macros=Macros;

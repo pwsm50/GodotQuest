@@ -20,10 +20,13 @@ internal static class EffectShaders
             Pace.Step(file, () => Kept.Add(GD.Load<Shader>("res://Shaders/" + file)));
             await host.ToSignal(host.GetTree(), SceneTree.SignalName.ProcessFrame);
         }
-        foreach (Action noise in new Action[] { WaterSurface.PrepareNoise, LavaSurface.PrepareNoise, () => _ = Sea.SheetShader, () => FireVolumes.Material("fire").Dispose() })
+        foreach (Action noise in Noises)
         {
             noise();
             await host.ToSignal(host.GetTree(), SceneTree.SignalName.ProcessFrame);
         }
     }
+
+    /// <summary>The engine calculates the first version of each on the main thread, which takes up to a tenth of a second.</summary>
+    internal static readonly Action[] Noises = [ WaterSurface.PrepareNoise, LavaSurface.PrepareNoise, GlassPanes.PrepareNoise, () => _ = Sea.SheetShader, () => FireVolumes.Material("fire").Dispose()];
 }

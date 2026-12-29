@@ -18,7 +18,7 @@ public partial class GameplaySession
     /// <summary>The next list of members goes to the chat, because the player typed for it.</summary>
     private bool _listGuild;
 
-    private void MakeGuildWindow() => AddChild(GuildPanel = new GuildWindow
+    private void MakeGuildWindow() => GuildPanel = new GuildWindow
     {
         Me = () => Character.Name,
         Sure = () => _sure,
@@ -27,14 +27,14 @@ public partial class GameplaySession
         Whisper = name => { Chat.Begin($"/tell {name} "); UpdateInputState(); },
         Nearby = name => _persons.Values.Any(p => p.Name.Equals(name, StringComparison.OrdinalIgnoreCase)),
         InviteToGroup = name => ChatInput("/invite " + name),
-    });
+    };
 
     private void ShareGuilds(OnlineClient net)
     {
         AddChild(GuildPrompt);
         GuildPrompt.Answered += AnswerGuild;
         net.Guilded += HearGuild;
-        TreeExiting += () => net.Guilded -= HearGuild;
+        WentOffline += () => net.Guilded -= HearGuild;
     }
 
     private void AnswerGuild(bool joins)

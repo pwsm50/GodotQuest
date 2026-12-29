@@ -32,11 +32,17 @@ public partial class GameplaySession
     /// <summary>Others on deck: their place there, and where in the world that was when they were last drawn.</summary>
     private readonly Dictionary<SpawnedNpc, (Ferries.Ship Ship, Vector3 At, Vector3 World)> _decks = new();
 
-    private void WireFerries()
+    private void LoadFerries()
     {
         if (IsServer || Sailings.SmallBoats(_world.ZoneCode).Length == 0 && !Sailings.All.Any(b => b.Legs.Any(l => l.Zone == _world.ZoneCode) && Sailings.Sails(b, _world.ZoneCode))
             || EqZoneMapper.TryLoad(_world.AssetsRoot, _world.ZoneCode, _world.Meta.UnitScale) is not { } mapper) return;
         Ferries = new Ferries(mapper, _world.AssetsRoot, _world.ZoneCode, _world.Meta.UnitScale, _world.Water);
+    }
+
+    private void WireFerries()
+    {
+        if (Ferries == null) return;
+        Ferries.CatchUp();
         Ferries.Sailed += RideShips;
         Ferries.Sea = () => _world.Sea;
         _world.WorldRoot.AddChild(Ferries);

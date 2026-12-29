@@ -39,7 +39,7 @@ public partial class GameplaySession
             }
             return result;
         });
-        AddChild(_craft);
+        AddWindow(_craft);
         Sheet.InventoryChanged+=_craft.InventoryUpdated;
         if(stations.Count==0) return;
         var timer=new Godot.Timer { WaitTime=.25,Autostart=true };

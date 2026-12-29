@@ -40,9 +40,12 @@
 
 ## Unreleased — The next zone loads before you get there
 
-- From 30 m before a zone line, the next zone loads out of sight, with its creatures and windows. Crossing then takes a fraction of a second and shows no loading screen. The same goes for doors and stones that lead to another zone, and for ships.
+- Before you reach a zone line, the next zone loads out of sight, with its creatures and windows. This begins 30 to 100 m away: the faster you run, the earlier. Crossing then takes a fraction of a second and shows no loading screen. The same goes for doors and stones that lead to another zone, and for ships.
 - Whoever is faster than the loading sees the loading screen only for what is still missing.
 - Turning back frees the memory again. Only one zone at a time is loaded ahead.
+- The picture stands still for less time at the crossing, because closed windows follow right after it.
+- Cleaning up memory no longer holds up the picture for up to a tenth of a second now and then.
+- Online, the guild window of the zone you left no longer gets in the way of the next one's.
 - Whole raid zones still use the loading screen, because the game first asks which copy you want.
 
 ## Unreleased — Choose how far away creatures are animated
