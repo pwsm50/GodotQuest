@@ -47,6 +47,32 @@ zone_haze={
 "value": 0.0009
 }
 
+; Also set there, for zone_sky.gdshader: clouds, sun, moon and stars, which must not count as a change of the sky.
+sky_time={
+"type": "float",
+"value": 0.0
+}
+sky_sun={
+"type": "vec4",
+"value": Vector4(0, 1, 0, 0)
+}
+sky_sun_color={
+"type": "vec4",
+"value": Vector4(1, 0.8, 0.45, 0)
+}
+sky_moon={
+"type": "vec4",
+"value": Vector4(0, -1, 0, 0)
+}
+sky_cloud_lit={
+"type": "vec4",
+"value": Vector4(1, 1, 1, 0)
+}
+sky_cloud_shade={
+"type": "vec4",
+"value": Vector4(0.3, 0.3, 0.3, 0)
+}
+
 ; Set by Scripts/World/WorldEffects.cs from the settings: whether water mirrors what stands around it.
 water_mirror={
 "type": "float",

@@ -1,5 +1,9 @@
 # EverQuest changelog
 
+## Unreleased — The sky behind the fire
+
+- Clouds, sun, moon and stars no longer vanish in the hot air over a fire. The same goes for the sky seen through ice and water.
+
 ## Unreleased — The last creatures without their own class data
 
 - 32 summoned pets of the Plane of Sky and 12 people of Neriak and Halas now have the class, resists, mana and spells of their source. The game had guessed their class from their names, or taken it from the guild they train for.
