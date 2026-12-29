@@ -32,7 +32,7 @@ internal readonly record struct DragonDeed(byte Who, DragonMove Move, bool Lands
 // game: docs/reference/dragon-flight.md.
 internal sealed partial class ArenaFight
 {
-    /// <summary>Each. Tried with 23 test players of level 50 in the best gear, who win narrowly in about three minutes.</summary>
+    /// <summary>Each. Tried with 23 test players of level 50 in the best gear, who won three times out of five.</summary>
     internal const int Health = 25_000;
 
     internal const float ConeMeters = 45f, SplashMeters = 60f, SplashShare = .25f, ConeDegrees = 35f, SnapDegrees = 20f;

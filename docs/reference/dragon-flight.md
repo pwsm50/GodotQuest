@@ -34,7 +34,7 @@ Nothing of the single fights is used here: no spells, no summoning, no immunity 
 - The flanks, between wings and tail, are the safe place.
 - Moving them apart or bringing them level ends the last two at once.
 - Neither falls below 1% while the other has more than 2%.
-- Each has 25,000 health. 23 test players of level 50 in the best gear won narrowly, in 190 seconds with 11 deaths. With more health (40,000) and stronger moves (500 for a breath) 23 of level 60 won in 117 seconds without a death.
+- Each has 25,000 health. 23 test players of level 50 in the best gear won three times out of five, in 190 to 338 seconds with 11 to 30 deaths. Their healers run out of mana after about 90 seconds. With more health (40,000) and stronger moves (500 for a breath) 23 of level 60 won in 117 seconds without a death.
 
 The numbers, the time of rest and the distances are choices, not checked with a raid of real players.
 
@@ -68,4 +68,4 @@ One message, `Msg.Egg`, goes both ways: a game sends which dragons its character
 
 ## Check
 
-`CAMP_CHECK_FEEL_ONLY=dragons` with `--self-test --zone soldungb`, `permafrost` or `arena`, and `CAMP_CHECK_ONLINE_ONLY=dragons` with two players. They need the real zones and the model `dra`. With a display the first one takes pictures named `egg-*`, `arrival-*`, `fight-*`, `move-*`, `clash` and `dragon-*`. `CAMP_CHECK_DRAGONS="best 50"` with the Arena lets a raid of test players fight them instead.
+`CAMP_CHECK_FEEL_ONLY=dragons` with `--self-test --zone soldungb`, `permafrost` or `arena`, and `CAMP_CHECK_ONLINE_ONLY=dragons` with two players. They need the real zones and the model `dra`. With a display the first one takes pictures named `egg-*`, `arrival-*`, `fight-*`, `move-*`, `clash` and `dragon-*`. `CAMP_CHECK_DRAGONS="best 50"` with the Arena lets a raid of test players fight them instead. That is a measurement: at level 50 a loss is no fault.
