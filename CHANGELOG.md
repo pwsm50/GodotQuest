@@ -1,5 +1,15 @@
 # EverQuest changelog
 
+## Unreleased — Run straight into the portal to the Plane of Fear
+
+- Nobody has to jump onto the sill of the portal in the Feerrott any more. Every race, from gnome to ogre, just runs in, from the front, from behind and along the pillars.
+
+## Unreleased — Foam only where water would foam
+
+- The white band along every shore is gone, and so is the thin line around trees, posts and hulls.
+- Swamps, ponds and rivers have no foam. On sea beaches small torn patches run up, linger and dissolve, here and there. Big lakes have a faint version.
+- The sea no longer shows inside small boats.
+
 ## Unreleased — Zoning starts right at the zone line
 
 - The loading screen comes the moment you touch a zone line. "Preparing the zone for the first visit" is now part of it, instead of running while you stand at the line. Clicked doors, ships, deaths, private raids and teleports to a zone nobody has visited do the same.

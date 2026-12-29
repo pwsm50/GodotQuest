@@ -45,7 +45,7 @@ internal static partial class BoatChecks
         game.Character.SetLevel(50);
         Vector3 Deck(Ferries.Ship s) => s.Place.AffineInverse() * player.GlobalPosition;
         // The floor just dry, the keel wet.
-        bool Afloat(Ferries.Ship s) => water.Contains(s.Place.Origin + Vector3.Up * .02f) && !water.Contains(s.Place * new Vector3(0, .24f, 0));
+        bool Afloat(Ferries.Ship s) => water.Contains(s.Place.Origin + Vector3.Up * .02f) && !water.Contains(s.Place * new Vector3(0, .204f, 0));
         bool first = true;
         foreach (var ship in ships.Fleet.Where(s => s.Small != null).ToList())
         {
@@ -63,6 +63,18 @@ internal static partial class BoatChecks
             if (capture != null && first) await Picture(world, capture, $"small-{zone}", ship, null);
             game.Board(ship);
             await Steps(tree, 20);
+            Check(ship.Look.GetNodeOrNull("Lid") != null, $"{name}: a sheet keeps the sea out of the picture of its floor");
+            if (capture != null && first)
+                foreach (var (from, view) in new[] { (new Vector3(-3.5f, 4.5f, 0), "above"), (new Vector3(-9f, 1.6f, 4f), "beside") })
+                {
+                    var camera = new Camera3D { Fov = 60, Far = 600 };
+                    world.WorldRoot.AddChild(camera);
+                    camera.LookAtFromPosition(ship.Drawn * from, ship.Drawn * new Vector3(.3f, .2f, 0));
+                    camera.MakeCurrent();
+                    await capture($"small-{zone}-{view}", .3);
+                    world.CameraRig.Camera.MakeCurrent();
+                    camera.QueueFree();
+                }
             Check(ships.Carrier == ship && player.IsGrounded && !player.IsSwimming && game.Steers == null, $"{name}: the player stands in it, dry, at {Deck(ship)}");
             game.UseNearestDoor();
             await Steps(tree, 3);

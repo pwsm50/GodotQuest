@@ -1,4 +1,5 @@
 using CampCheck.Game;
+using CampCheck.Game.Characters;
 using CampCheck.World;
 using Godot;
 
@@ -27,6 +28,7 @@ internal static class FearPortalChecks
         GD.Print($"FEARPORTAL stands at {foot}, {blood.Size} m, blood on {portal.GetNodeOrNull<MeshInstance3D>("Spill")?.Mesh.GetFaces().Length / 3} triangles of the ground");
         Check(portal.HasNode("Eye") && portal.HasNode("Spill"), "it has its eye, and blood on the ground");
         Check(Enumerable.Range(0, 2200).Select(i => FearPortal.Heart(i / 1000.0)).ToList() is var heart && heart.Max() > .9f && heart.Min() < .05f, "its heart beats");
+        ok &= await RunIn(game, world, Check);
         if (DisplayServer.GetName().Equals("headless", StringComparison.OrdinalIgnoreCase)) return ok;
 
         world.Player!.InputEnabled = false;
@@ -86,5 +88,57 @@ internal static class FearPortalChecks
         foreach (var list in times) list.Sort();
         GD.Print($"FEARPORTAL frame on the graphics card: {times[0][times[0].Count / 2]:F2} ms with it, {times[1][times[1].Count / 2]:F2} ms without, at {game.GetViewport().GetVisibleRect().Size}");
         return ok;
+    }
+
+    /// <summary>The smallest and the largest race run into the portal from everywhere on its steps, with nothing but the key for forward.</summary>
+    internal static async Task<bool> RunIn(GameplaySession game, WorldSession world, Action<bool, string> Check)
+    {
+        var player = world.Player!;
+        var tree = player.GetTree();
+        var blood = world.Zone.GetNode<MeshInstance3D>("FearPortal/Blood").GetAabb();
+        var foot = blood.GetCenter() with { Y = blood.Position.Y };
+        game.Character.DebugUnkillable = true;
+        foreach (var mob in game.Combat.Mobs) mob.AttacksOnSight = false;
+        var races = ClassicCharacterData.Races.Values.OrderBy(r => r.HeightFeet).ToList();
+        bool all = true;
+        // From where to where, seen from the foot of the portal: up the ramp in front, beside its edges, askew, and from the ledge behind.
+        (string Name, Vector2 From, Vector2 To)[] ways =
+        [
+            ("from the ground", new(-24, 0), new(0, 0)), ("left", new(-9, -5), new(0, -5)), ("right", new(-9, 5), new(0, 5)), ("at the left pillar", new(-4, -6.6f), new(0, -6.6f)), ("at the right pillar", new(-4, 6.6f), new(0, 6.6f)),
+            ("askew", new(-4.2f, -6), new(0, 4)), ("askew the other way", new(-4.2f, 6), new(0, -4)), ("behind", new(3.3f, 0), new(0, 0)), ("behind, left", new(3.3f, -5), new(0, -5)), ("behind, right", new(3.3f, 5), new(0, 5)),
+        ];
+        foreach (var race in new[] { races[0], races[races.Count / 2], races[^1] })
+        {
+            player.SetRaceSize(race.HeightFeet);
+            foreach (var (name, from, to) in ways)
+            {
+                player.ClearTestInput();
+                game.Gate.Visible = false;
+                var start = new Vector3(foot.X + from.X, world.SampleFloorNear(foot.X + from.X, foot.Z + from.Y, foot.Y - .7f, 8f, 1f, foot.Y), foot.Z + from.Y);
+                player.TeleportTo(start + Vector3.Up * .05f);
+                for (int i = 0; i < 20; i++) await player.ToSignal(tree, SceneTree.SignalName.PhysicsFrame);
+                world.CameraRig.AddYaw(-world.CameraRig.Yaw);
+                var way = (to - from).Normalized();
+                player.SetTestInput(new Vector2(way.X, -way.Y));
+                // The question whether to go to the open world or a private copy is how the way to this plane begins.
+                bool inside = false;
+                int ticks = 0, limit = (int)((to - from).Length() / player.MoveSpeedMetersPerSecond * Engine.PhysicsTicksPerSecond * 1.5f) + 20;
+                float leap = 0f, height = player.GlobalPosition.Y;
+                for (; ticks < limit && !inside; ticks++)
+                {
+                    await player.ToSignal(tree, SceneTree.SignalName.PhysicsFrame);
+                    leap = MathF.Max(leap, player.GlobalPosition.Y - height);
+                    height = player.GlobalPosition.Y;
+                    inside = game.Gate.Visible;
+                }
+                player.ClearTestInput();
+                var at = player.GlobalPosition - foot;
+                all &= inside;
+                Check(inside, $"{race.Name} runs in {name}: {ticks / (float)Engine.PhysicsTicksPerSecond:0.0} s, at most {leap:0.00} m up in one step, ends at {at:0.0}");
+            }
+        }
+        game.Gate.Visible = false;
+        player.SetRaceSize(ClassicCharacterData.GetRace(world.Draft!.Race).HeightFeet);
+        return all;
     }
 }
