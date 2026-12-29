@@ -14,7 +14,7 @@ const byKey = (rows, key) => { const m = new Map(); for (const r of rows) (m.get
 const RULES = JSON.parse(fs.readFileSync(path.join(__dirname, 'population-rules.json'), 'utf8'));
 
 const MODELS = require('./eq-race-models.cjs'), { inExpansion, isBoss } = require('./zone-research.cjs');
-const research = require('./zone-research.cjs')(table), Mesh = require('../docs/research/zone-populations/tools/mesh.cjs'), fillGaps = require('./fill-gaps.cjs');
+const research = require('./zone-research.cjs')(table), Mesh = require('../docs/research/zone-populations/tools/mesh.cjs'), fillGaps = require('./fill-gaps.cjs'), moveSpawns = require('./move-spawns.cjs'), raiseSpawns = require('./raise-spawns.cjs');
 const ASSETS = require('./eq-assets.cjs');
 const BOATS = new Set([72, 73, 114, 141]);
 // Races that make up a town's population, against animals and raiders who happen to be inside the walls.
@@ -181,6 +181,8 @@ for (const zone of [...research.classic, ...research.later].filter(wanted)) {
     });
     if (events.length) out.events = events;
     if (RULES.repops[zone]) out.repop = RULES.repops[zone];
+    moveSpawns(rules.ranges, out.groups, points);
+    if (rules.raise) raiseSpawns(points, grids, out.groups, mesh);
     // One creature, group or point to a line keeps later changes readable in a diff.
     const lines = o => '{\n' + Object.entries(o).map(([k, v]) => JSON.stringify(k) + ':' + JSON.stringify(v)).join(',\n') + '\n}';
     const text = `{"zone":${JSON.stringify(zone)},"source":${JSON.stringify(out.source)},\n"types":${lines(types)},\n"groups":${lines(out.groups)},\n"grids":${lines(grids)},\n`
