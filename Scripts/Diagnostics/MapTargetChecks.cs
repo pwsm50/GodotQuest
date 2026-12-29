@@ -5,7 +5,7 @@ using Godot;
 
 namespace CampCheck.Diagnostics;
 
-/// <summary>The mark of the target on both maps. CAMP_CHECK_FEEL_ONLY=maptarget plays a Warrior and maptargetranger a Ranger in a private world, CAMP_CHECK_ONLINE_ONLY=maptarget does the same on a server.</summary>
+/// <summary>The mark of the target on both maps, and how far Tab reaches. CAMP_CHECK_FEEL_ONLY=maptarget plays a Warrior and maptargetranger a Ranger in a private world, CAMP_CHECK_ONLINE_ONLY=maptarget does the same on a server.</summary>
 internal static class MapTargetChecks
 {
     internal static async Task World(GameplaySession game, WorldSession world, Action<bool, string> check, Func<string, Task> capture)
@@ -74,6 +74,23 @@ internal static class MapTargetChecks
         game.SelectTarget(null);
         await Frames(2);
         check(mini.AimSpot == null, "letting go of the target takes the mark away");
+
+        // Tab from a spot whose nearest creature is further away than Tab once reached.
+        var hostile = game.Content.Npcs.Where(n => n is { IsAlive: true, IsPlayer: false, Unseen: false } && n.Def.IsAttackable && !n.Def.IsPeacefulGuard).ToArray();
+        float Nearest(Vector2 at) => hostile.Min(n => at.DistanceTo(new(n.WorldX, n.WorldZ)));
+        var lonely = hostile.SelectMany(n => Enumerable.Range(0, 16).Select(i => (Mob: n, At: new Vector2(n.WorldX, n.WorldZ) + Vector2.FromAngle(i * Mathf.Tau / 16) * 105)))
+            .FirstOrDefault(s => Nearest(s.At) is > 95 and < 115);
+        check(lonely.Mob != null, "there is a spot with no creature within 95 m");
+        if (lonely.Mob != null)
+        {
+            player.TeleportTo(new Vector3(lonely.At.X, world.ClosestFloor(lonely.At.X, lonely.At.Y, lonely.Mob.WorldY, 1e5f, lonely.Mob.WorldY) + .05f, lonely.At.Y));
+            await Frames(20);
+            bool found = game.CycleTarget();
+            var eye = world.CameraRig.Camera.GlobalPosition;
+            float reach = game.Target is { } far ? new Vector2(eye.X, eye.Z).DistanceTo(new(far.WorldX, far.WorldZ)) : 0;
+            check(found && reach is > 70 and <= 141, $"Tab targets {game.Target?.Name} {reach:0} m away");
+            game.SelectTarget(null);
+        }
         player.InputEnabled = true;
     }
 }

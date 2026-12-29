@@ -1,5 +1,10 @@
 # EverQuest changelog
 
+## Unreleased — Tab targets twice as far
+
+- Tab reaches creatures up to 140 m away instead of 70 m. The nearest in front of you still comes first, and a distant fight does not go before a creature close by.
+- The smallest creatures show up to 140 m away instead of 120 m, so Tab never targets one you cannot see for its size.
+
 ## Unreleased — Run straight into the portal to the Plane of Fear
 
 - Nobody has to jump onto the sill of the portal in the Feerrott any more. Every race, from gnome to ogre, just runs in, from the front, from behind and along the pillars.
