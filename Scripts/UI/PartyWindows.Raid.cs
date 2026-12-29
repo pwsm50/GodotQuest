@@ -16,12 +16,9 @@ internal partial class PartyWindows
     private static readonly string[] LootNames=["Free for all","Leader assigned","Round robin","Random","Best roll out of"];
     // Groups side by side, and members side by side within a group.
     private static readonly (int Across,int Inner)[] Layouts=
-        (from across in new[]{1,2,3,4,6} from inner in new[]{1,2,3,6} select (across,inner)).ToArray();
+        (from across in new[]{1,2,3,4} from inner in new[]{1,2,3,6} select (across,inner)).ToArray();
 
     private readonly Panel[] _groups=new Panel[PartyRoster.RaidGroups];
-    /// <summary>The usual groups are always there. More appear as the raid grows, and its leader sees an empty one to drag members to.</summary>
-    private const int UsualGroups=4;
-    private int _shown=UsualGroups;
     private readonly List<Control>[] _rows=Enumerable.Range(0,Loose+1).Select(_=>new List<Control>()).ToArray();
     /// <summary>The rows of those without a group come after those of the groups.</summary>
     private const int Loose=PartyRoster.RaidGroups;
@@ -113,7 +110,7 @@ internal partial class PartyWindows
     private int LooseColumns((int Across,int Inner) l)=>Math.Max(1,(int)(GroupsSize(l).X-2*Pad)/CellW);
     private Vector2 GroupsSize((int Across,int Inner) l)
     {
-        int across=Math.Min(l.Across,_shown),down=(_shown+across-1)/across;
+        int across=l.Across,down=(_groups.Length+across-1)/across;
         return BlockSize(l.Inner)*new Vector2(across,down)+new Vector2(across-1,down-1)*Gap;
     }
 
@@ -127,20 +124,20 @@ internal partial class PartyWindows
 
     private IEnumerable<(int Across,int Inner)> Fitting()
     {
-        var fit=Layouts.Where(l=>l.Across<=_shown && RaidSize(l) is var s && s.X<=_root.Size.X && s.Y<=_root.Size.Y).ToArray();
+        var fit=Layouts.Where(l=>RaidSize(l) is var s && s.X<=_root.Size.X && s.Y<=_root.Size.Y).ToArray();
         return fit.Length>0 ? fit : Layouts;
     }
 
     private void ArrangeRaid(Vector2 preview=default)
     {
         if(_root.Size.X<1 || _root.Size.Y<1 || _groups[0]==null || !_raid.Visible) return;
-        // From the player's choice each time, so that a small screen or a full raid changes it only for as long as it lasts.
+        // From the player's choice each time, so that a small screen changes it only for as long as it lasts.
         var chosen=(_raidPlaces.Current.Columns,_raidPlaces.Current.Rows);
         _layout=Layouts.Contains(chosen) ? chosen : (2,1);
         if(!Fitting().Contains(_layout)) _layout=Fitting().MinBy(l=>Math.Abs(RaidSize(l).X-RaidSize(_layout).X));
         var (across,inner)=_layout;
         var block=BlockSize(inner);
-        for(int g=0;g<_shown;g++)
+        for(int g=0;g<_groups.Length;g++)
         {
             _groups[g].Position=new Vector2(Margin,Margin)+(block+Vector2.One*Gap)*new Vector2(g%across,g/across);
             _groups[g].Size=block;
@@ -219,10 +216,7 @@ internal partial class PartyWindows
     private void BuildRaid()
     {
         foreach(var rows in _rows) rows.Clear();
-        int used=Array.FindLastIndex(_roster.Groups,g=>g.Members.Count>0)+1;
-        if(_roster.RaidLeader==_roster.Local && _roster.Groups.Take(used).All(g=>g.Members.Count>0)) used++;
-        _shown=Math.Clamp(used,UsualGroups,_groups.Length);
-        for(int g=0;g<_shown;g++)
+        for(int g=0;g<_groups.Length;g++)
         {
             int index=g;
             var panel=_groups[g]=Box(_raid,0,0,CellW,CellH,"0a0c12","2f291f",8);

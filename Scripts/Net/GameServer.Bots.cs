@@ -1,3 +1,4 @@
+using CampCheck.Game.Content;
 using CampCheck.Game.Characters;
 using Godot;
 
@@ -7,8 +8,8 @@ namespace CampCheck.Net;
 // with an id of their own. docs/reference/online.md.
 internal sealed partial class GameServer
 {
-    /// <summary>On the whole server: two full raids.</summary>
-    private const int MostBots = 2 * GameplaySession.MostBots;
+    /// <summary>On the whole server: six full raids.</summary>
+    private const int MostBots = 6 * GameplaySession.MostBots;
     /// <summary>How long a group waits for the test players of somebody who changes zones.</summary>
     private const double FellowSeconds = 120;
 
@@ -87,7 +88,8 @@ internal sealed partial class GameServer
         var row = wanted.Take(count).Select(n => kept.Remove(n) ? n : null).Concat(Enumerable.Repeat<string?>(null, count)).Take(count).ToList();
         free = row.Select(n => n ?? (others.TryDequeue(out string? next) ? next : null)).OfType<string>().ToList();
         string? problem = count == 0 || _bots.Values.Count(b => b.Keeper == guest) + count > GameplaySession.MostBots ? $"You can have up to {GameplaySession.MostBots} test players."
-            : _bots.Count + count > MostBots || free.Count < count ? "There are too many test players on this server already." : null;
+            : _bots.Count + count > MostBots || free.Count < count ? "There are too many test players on this server already."
+            : _copies.TryGetValue(guest.Zone, out var copy) && TakenIn(copy) + count > copy.Gate.Most ? RaidCopies.NoRoom(copy.Gate) : null;
         if (problem != null) { Tell([guest], problem); free.Clear(); }
         var made = new List<Guest>();
         foreach (string name in free)

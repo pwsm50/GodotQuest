@@ -102,22 +102,10 @@ public partial class GameplaySession
         ClassId.ShadowKnight,ClassId.Cleric,ClassId.Bard,ClassId.Enchanter,ClassId.Necromancer,ClassId.Magician,
         ClassId.Warrior,ClassId.Cleric,ClassId.Wizard,ClassId.Wizard,ClassId.Magician];
 
-    /// <summary>One more group for a larger raid. Beastlords come with Luclin.</summary>
-    private static ClassId[] MoreRaiders(int group)=>(group%4) switch
-    {
-        0=>[ClassId.Warrior,ClassId.Cleric,ClassId.Shaman,ClassId.Bard,ClassId.Rogue,Expansions.Has(ClassicCharacterData.Era(ClassId.Beastlord)) ? ClassId.Beastlord : ClassId.Monk],
-        1=>[ClassId.Paladin,ClassId.Cleric,ClassId.Druid,ClassId.Enchanter,ClassId.Ranger,ClassId.Monk],
-        2=>[ClassId.ShadowKnight,ClassId.Cleric,ClassId.Bard,ClassId.Necromancer,ClassId.Magician,ClassId.Wizard],
-        _=>[ClassId.Warrior,ClassId.Cleric,ClassId.Druid,ClassId.Enchanter,ClassId.Rogue,ClassId.Wizard]
-    };
-
     /// <summary>Two groups for the smaller bosses.</summary>
     private static readonly ClassId[] SmallRaidMix=[
         ClassId.Warrior,ClassId.Cleric,ClassId.Shaman,ClassId.Bard,ClassId.Rogue,ClassId.Monk,
         ClassId.Paladin,ClassId.Cleric,ClassId.Druid,ClassId.Enchanter,ClassId.Wizard];
-
-    /// <summary>Two groups, the usual four, eight or all twelve, each time with a free spot in the last one.</summary>
-    private static ClassId[] RaidOf(int groups)=>groups==2 ? SmallRaidMix : [..Enumerable.Range(4,groups-4).SelectMany(MoreRaiders),..RaidMix];
 
     /// <summary>For the raid checks: a raid without a free spot, because one more test player takes it.</summary>
     internal void SummonWholeRaidForTest(bool small,string order,ClassId last)
@@ -135,25 +123,24 @@ public partial class GameplaySession
     {
         void Info(string text)=>Say(ChatKind.System,text);
         string command=raid ? "/summonraid" : "/summongroup";
-        int groups=4;
+        int groups=PartyRoster.RaidGroups;
         if(raid)
         {
             var words=arg.Split(' ',StringSplitOptions.RemoveEmptyEntries).ToList();
             if(words.RemoveAll(w=>w.Equals("small",StringComparison.OrdinalIgnoreCase))>0) groups=2;
-            if(words.RemoveAll(w=>w.Equals("large",StringComparison.OrdinalIgnoreCase))>0) groups=8;
-            if(words.RemoveAll(w=>w.Equals("full",StringComparison.OrdinalIgnoreCase))>0) groups=PartyRoster.RaidGroups;
             arg=string.Join(' ',words);
         }
         int need=raid ? groups*PartyRoster.GroupSize-1 : 5;
         if(ReadOrder(arg,counted:false) is not {} order || order.Classes.Length>need)
-        { Info($"Use {command} [{(raid ? "small, large or full · " : "")}{SummonHelp}], such as {command} best 50."); return; }
+        { Info($"Use {command} [{(raid ? "small · " : "")}{SummonHelp}], such as {command} best 50."); return; }
         if(raid && (Parties.Own!=null || Parties.InRaid(Character)))
         { Info("Leave your group with /leave before you summon a raid."); return; }
         if(raid) ClearBots();
-        else if(MostBots-_bots.Count<need) { Info("Too many test players are here already. Use /bot clear first."); return; }
+        if(WhyNoBots(need) is {} full) { Info(full); return; }
+        if(MostBots-_bots.Count<need) { Info("Too many test players are here already. Use /bot clear first."); return; }
 
         // Classes that were asked for take the places of the least important ones.
-        var mix=raid ? RaidOf(groups).ToList() : GroupMix().ToList();
+        var mix=raid ? (groups==2 ? SmallRaidMix : RaidMix).ToList() : GroupMix().ToList();
         foreach(var cls in order.Classes) if(!mix.Remove(cls)) mix.RemoveAt(mix.Count-1);
         SummonBots(order,order.Classes.Concat(mix).ToArray(),()=>GatherParty(raid,order,need));
     }

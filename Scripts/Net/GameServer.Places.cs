@@ -16,6 +16,8 @@ internal sealed partial class GameServer
     {
         if (guest.Look == null || guest.Account == null || guest.Closing || word == Wire.Goodbye) return false;
         _held[guest.Account.Name] = (guest.Id, guest.Look.Name, Now + PlaceSeconds);
+        // Nobody else takes their place in a private raid.
+        if (_copies.TryGetValue(guest.Zone, out var copy)) copy.Coming[guest.Character] = Now + PlaceSeconds;
         Depart(guest, dropped: true);
         return true;
     }

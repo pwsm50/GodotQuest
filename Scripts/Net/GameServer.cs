@@ -488,7 +488,7 @@ internal sealed partial class GameServer : Node
         if (!Enum.IsDefined((RaceId)look.Race) || !Enum.IsDefined((ClassId)look.Class) || !Enum.IsDefined((GenderId)look.Gender)) problem ??= "This server does not know such a character.";
         problem ??= _guests.Values.Any(g => g != guest && g.Playing && g.Look!.Name.Equals(look.Name, StringComparison.OrdinalIgnoreCase)) || _bots.Values.Any(b => b.Called.Equals(look.Name, StringComparison.OrdinalIgnoreCase)) ? "That name is already in use on this server." : null;
         problem ??= WhyClosed(guest, guest.Zone != "" && guest.Character == character ? guest.Zone : _store.Of(guest.Account!).FirstOrDefault(c => c.Id == character)?.Zone ?? "", zone);
-        problem ??= WhyNotCopy(guest, character, zone);
+        problem ??= WhyNotCopy(guest, character, zone) ?? (_copies.TryGetValue(zone, out var copy) && IsFullFor(copy, character) ? RaidCopies.NoRoom(copy.Gate) : null);
         Send(guest, Msg.Entered, w => w.Write(problem ?? ""));
         if (problem != null) { Log($"{Describe(guest)} may not enter: {problem}"); return; }
         bool arrives = guest.Look == null, back = _held.Remove(guest.Account!.Name, out var place) && place.Name == look.Name;
@@ -496,6 +496,7 @@ internal sealed partial class GameServer : Node
         // The first visit to a zone can take longer than their test players would wait.
         if (guest.Underway && guest.Fellows is { } fellows) guest.Fellows = (fellows.Names, Now + FellowSeconds);
         guest.Underway = false;
+        foreach (var other in _copies.Values) other.Coming.Remove(character);
         (guest.Discord, guest.Rivals, guest.KillingTold, guest.Condition) = (look.Red, [], null, null);
         (guest.Character, guest.Zone, guest.Look, guest.Move, guest.Moved) = (character, zone, Titled(character, look with { Trades = false, Red = IsRed(look.Red, look.Level) }), move, true);
         foreach (var other in Near(guest))

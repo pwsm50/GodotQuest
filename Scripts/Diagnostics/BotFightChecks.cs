@@ -137,9 +137,9 @@ internal static class BotFightChecks
 
             if(Does("later")) Gear(Check);
             // Bosses of each expansion against raids of its time, and one by name.
-            if(Does("laterraid")) foreach(var (open,order,name) in new[]{(1,"/summonraid best 60","Trakanon"),(2,"/summonraid large best 60","Lord Yelinak"),(3,"/summonraid full best 60","Lord Inquisitor Seru"),(4,"/summonraid full best 65","Rallos Zek")})
+            if(Does("laterraid")) foreach(var (open,order,name) in new[]{(1,"/summonraid best 60","Trakanon"),(2,"/summonraid best 60","Lord Yelinak"),(3,"/summonraid best 60","Lord Inquisitor Seru"),(4,"/summonraid best 65","Rallos Zek")})
                 Boss(open,order,name);
-            if(part.StartsWith("later:")) { var p=part.Split(':'); Boss(p.Length>3 ? int.Parse(p[3]) : 4,p.Length>2 ? p[2] : "/summonraid full best 65",p[1]); }
+            if(part.StartsWith("later:")) { var p=part.Split(':'); Boss(p.Length>3 ? int.Parse(p[3]) : 4,p.Length>2 ? p[2] : "/summonraid best 65",p[1]); }
             void Boss(int open,string order,string name)
             {
                 Expansions.Set(open);
@@ -163,7 +163,7 @@ internal static class BotFightChecks
             if(Does("speed"))
             {
                 Expansions.Set(Expansions.PlanesOfPower);
-                foreach(string size in new[]{"","large ","full "})
+                foreach(string size in new[]{"small ",""})
                 {
                     var arrival=System.Diagnostics.Stopwatch.StartNew();
                     game.ChatInput($"/summonraid {size}best 65");
