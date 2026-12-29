@@ -1,5 +1,11 @@
 # EverQuest changelog
 
+## Unreleased — The slime and the orb of Cazic-Thule
+
+- The green slime of the Temple of Cazic-Thule and of Runnyeye is murky water with drifting algae now, instead of a flat bright picture. Its falls in Runnyeye run like other waterfalls.
+- The ball of water in the temple, where the Avatar of Fear waits, is round and clear like crystal, bends the view, glints and lights the room around it. Inside one sees clearly. One swims in it as before.
+- The water of Upper and Lower Guk, and the pools of Sebilis and Cazic-Thule that were still flat pictures, move, mirror and can be looked into like other water.
+
 ## Unreleased — Trees are solid everywhere
 
 - One could run through the trees of the Burning Woods and 20 other zones of Kunark, Velious and later. Their trunks now stop players and creatures, and hide targets. Leaves and bushes stay open. Totems, posts, crates and barrels that were open are solid as well.

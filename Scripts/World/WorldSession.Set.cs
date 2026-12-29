@@ -204,11 +204,13 @@ public sealed partial class WorldSession
         (session.Fire, session.Smoke, session.Rainbows) = (new FireVolumes(), new SmokeVolumes(), new RainbowVolumes());
         var portal = new FearPortal();
         var meteorite = new Meteorite();
+        var orb = new CrystalOrb(meta, session.ZoneCode);
         var painted = MakeMaterials(meta, materials, textures, session.Fire, session.Smoke, session.Rainbows, portal, meteorite, session.ZoneCode);
         session.Zone = new ZoneRenderer { Name = "Zone" };
-        session.Zone.Build(ZoneCacheReader.BuildBlocks(cells, dir, meta, painted, out int undersides, out var walls, s => session.Fire.Take(s) || session.Smoke.Take(s) || session.Rainbows.Take(s) || portal.Take(s) || meteorite.Take(s)), undersides, walls);
+        session.Zone.Build(ZoneCacheReader.BuildBlocks(cells, dir, meta, painted, out int undersides, out var walls, s => session.Fire.Take(s) || session.Smoke.Take(s) || session.Rainbows.Take(s) || portal.Take(s) || meteorite.Take(s) || orb.Take(s)), undersides, walls);
         portal.Hang(session.Zone);
         meteorite.Hang(session.Zone);
+        orb.Hang(session.Zone);
         SkyDraft.Hang(session.Zone, session.ZoneCode, assetsRoot, meta.UnitScale);
         EngineWork.StopIfClosing();
         session.Fire.Solve();
@@ -369,10 +371,12 @@ public sealed partial class WorldSession
                 far = ZoneCacheReader.BuildMobFarMesh(ZoneCacheReader.LoadMobFarBytes(dir, Meta.Mob), MakeFarMaterials(Meta, textures));
                 var portal = new FearPortal();
                 var meteorite = new Meteorite();
+                var orb = new CrystalOrb(Meta, ZoneCode);
                 var materials = MakeMaterials(Meta, Meta.Materials, textures, fire, smoke, rainbows, portal, meteorite, ZoneCode);
-                zone.Build(ZoneCacheReader.BuildBlocks(ZoneCacheReader.ReadCellFiles(dir, Meta), dir, Meta, materials, out int undersides, out var walls, s => fire.Take(s) || smoke.Take(s) || rainbows.Take(s) || portal.Take(s) || meteorite.Take(s)), undersides, walls);
+                zone.Build(ZoneCacheReader.BuildBlocks(ZoneCacheReader.ReadCellFiles(dir, Meta), dir, Meta, materials, out int undersides, out var walls, s => fire.Take(s) || smoke.Take(s) || rainbows.Take(s) || portal.Take(s) || meteorite.Take(s) || orb.Take(s)), undersides, walls);
                 portal.Hang(zone);
                 meteorite.Hang(zone);
+                orb.Hang(zone);
                 SkyDraft.Hang(zone, ZoneCode, AssetsRoot, Meta.UnitScale);
                 Pace.Mark("zone made");
                 fire.ReadEmitters(AssetsRoot, ZoneCode, Meta.UnitScale);

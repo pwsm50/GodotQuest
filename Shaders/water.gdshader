@@ -23,6 +23,10 @@ uniform float sea_level = 0.0; // Only the surface at this height moves. Ponds a
 uniform float painted_flow = 0.0;
 uniform sampler2DArray painting : source_color, repeat_enable, filter_linear_mipmap_anisotropic; // its 16 frames, 100 ms each
 
+// Slime: patches of algae that drift slowly on it, lit like the ground.
+uniform float scum = 0.0;
+uniform vec3 scum_color : source_color = vec3(0.24, 0.30, 0.08);
+
 #include "res://Shaders/waves.gdshaderinc"
 uniform float wave_pool = 0.0; // the sheet of waves takes the place of this material only
 
@@ -268,6 +272,24 @@ void fragment() {
 	EMISSION = (body * (1.0 - mirror) + shore.rgb * mirror * shore.a) * (1.0 - foam);
 	ROUGHNESS = mix(0.06, 0.6, foam);
 	SPECULAR = below ? 0.0 : 0.5 * (1.0 - shore.a); // the sky is not seen where the shore is
+	if (scum > 0.0 && !below) {
+		// Too thick to mirror like clear water.
+		EMISSION = mix(EMISSION, body, 0.45);
+		// The ripples tug at the edges. Close to the walls and in the shallows it gathers.
+		vec2 at = world.xz + leaning * 0.8 + vec2(sin(TIME * 0.11), cos(TIME * 0.09)) * 0.25;
+		vec2 wander = vec2(0.0011, -0.0007) * TIME;
+		float broad = texture(foam_tex, at * 0.011 + wander).r * 0.55 + texture(foam_tex, at.yx * 0.031 - wander * 2.0).r * 0.30 + texture(foam_tex, at * 0.13 + wander * 3.0).r * 0.15;
+		float grain = texture(foam_tex, at * 0.42).r, crumb = texture(foam_tex, at.yx * 1.35 + 0.3).r;
+		float thick = broad + (grain - 0.5) * 0.10 + (crumb - 0.5) * 0.07 + 0.05 * (1.0 - smoothstep(0.0, 0.7, straight));
+		float film = smoothstep(0.40, 0.48, thick), mat = smoothstep(0.475, 0.52, thick);
+		// Crumbs come loose from the edges.
+		film = max(film * 0.55, mat) * mix(0.75, 1.0, crumb);
+		vec3 algae = scum_color * mix(vec3(0.75, 0.85, 0.55), vec3(2.3, 2.2, 1.2), clamp(grain * 0.6 + crumb * 0.8 - 0.25, 0.0, 1.0)) * mix(0.75, 1.15, smoothstep(0.48, 0.64, thick));
+		ALBEDO = mix(ALBEDO, algae, film);
+		EMISSION *= 1.0 - film;
+		ROUGHNESS = mix(ROUGHNESS, 0.55, film);
+		SPECULAR = mix(SPECULAR, 0.35, film);
+	}
 	METALLIC = 0.0;
 	// Fade the last few centimetres so the shoreline has no hard cut.
 	ALPHA = below ? 1.0 : smoothstep(0.0, 0.08, straight);
