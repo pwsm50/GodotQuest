@@ -1023,7 +1023,7 @@ public abstract partial class CampCheckApp : Node3D
                 DeathChecks.StandOnGround(_session);
                 BotFightChecks.StandInTheOpen(_session);
                 botGame.TickForTest(1,10);
-                try { Leave(BotFightChecks.Run(botGame,botPart) ? 0 : 1); }
+                try { Leave(botPart.StartsWith("sizes") ? RaidSizeChecks.Run(botGame,botPart) ? 0 : 1 : BotFightChecks.Run(botGame,botPart) ? 0 : 1); }
                 catch (Exception e) { GD.Print("BOTS failed "+e); Leave(1); }
                 return;
             }

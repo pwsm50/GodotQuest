@@ -32,6 +32,15 @@
 - The Planes of Hate, Sky, Fear and Growth ask for level 46, by every way in and for test players too. Whoever is inside below that level wakes up outside of it.
 - The crystals out of the private Planes of Hate and Sky lead back beside these entrances.
 
+## Unreleased — Raid bosses for 24 players
+
+- No raid boss needs more than 24 players any more, and 92 smaller ones like Phinigel are made for 12. That is true for all 254 up to the Planes of Power, in the open world, in private copies and on a server. EverQuest's own numbers stay beside ours in the data.
+- A boss that nothing stands in front of expects good gear from ordinary creatures. One behind a key expects the drops of the bosses on the way there. None needs the best gear of its time.
+- Raid bosses cannot be stunned or put to sleep. Their own fears, stuns and charms last 8 seconds at most and leave you alone for 16 seconds after.
+- A boss that flees no longer runs so far that it comes back with full health.
+- `/summonraid small` brings 11 test players, for a raid of 12 with you.
+- Tables and rules: [Raid tuning](docs/reference/raid-tuning.md). Game and server have to be updated together.
+
 ## Unreleased — Run straight into the portal to the Plane of Fear
 
 - Nobody has to jump onto the sill of the portal in the Feerrott any more. Every race, from gnome to ogre, just runs in, from the front, from behind and along the pillars.
