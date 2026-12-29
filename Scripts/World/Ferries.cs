@@ -73,6 +73,8 @@ public partial class Ferries : Node3D
         internal Transform3D Place, Before;
         /// <summary>From 0, held fast at a pier so that the gangplank fits, to 1, riding the waves.</summary>
         internal float Rides = 1f;
+        /// <summary>How high the deck of a sailing ship is, in metres over its own middle.</summary>
+        internal float Deck = float.MaxValue;
         internal BoatSpot Spot;
         /// <summary>Whether it is in this zone now.</summary>
         internal bool Here;
@@ -178,7 +180,7 @@ public partial class Ferries : Node3D
             }
         _all.Add(new Ship
         {
-            Small = small, Def = boat, Leg = leg, Route = new BoatRoute(boat, leg), Body = body, Look = look, Hull = hull, Solids = [solid], Moves = moves, Clips = shape.Moves, Size = shape.Size * _scale, Plank = shape.Plank * _scale,
+            Small = small, Def = boat, Leg = leg, Route = new BoatRoute(boat, leg), Body = body, Look = look, Hull = hull, Solids = [solid], Moves = moves, Clips = shape.Moves, Size = shape.Size * _scale, Deck = small == null ? shape.Size.Y * _scale : float.MaxValue, Plank = shape.Plank * _scale,
             // In front of the bow is +x here, whatever the model says.
             Spots = shape.Spots.Select(s => new Vector3(s.X, s.Z, s.Y) * _scale).ToArray(),
         });
@@ -407,7 +409,7 @@ public partial class Ferries : Node3D
 
     /// <summary>Where it is drawn on the waves. Decks, hulls and everybody on them stay on calm water for all rules.</summary>
     private Transform3D Afloat(Ship ship)
-        => ship.Rides > 0f && Sea?.Invoke()?.Afloat(ship.Drawn, ship.Hull) is { } ride ? ship.Drawn.InterpolateWith(ride, ship.Rides) : ship.Drawn;
+        => ship.Rides > 0f && Sea?.Invoke()?.Afloat(ship.Drawn, ship.Hull, ship.Deck) is { } ride ? ship.Drawn.InterpolateWith(ride, ship.Rides) : ship.Drawn;
 
     /// <summary>How far the waves hold a place on deck above where it is on calm water.</summary>
     /// <param name="at">In the ship's own space.</param>
