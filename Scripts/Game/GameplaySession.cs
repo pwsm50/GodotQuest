@@ -245,7 +245,7 @@ public partial class GameplaySession : Node
         PlaceEgg();
         WireCopies();
         yield return "creatures";
-        foreach (var _ in Actors.AttachAll(_from)) yield return "creatures";
+        foreach (var _ in Actors.AttachAll(_from, WindowsLater ? NearCreatures : float.MaxValue)) yield return "creatures";
 
         // ----- Player look: weapon mesh and armor tint from the equipped starter set.
         if (_world.Player != null)

@@ -10,6 +10,9 @@ public partial class GameplaySession
     /// <summary>The first frames after a crossing have enough to do.</summary>
     private const int FramesFirst = 4;
 
+    /// <summary>Creatures this close are there at once after a crossing. The others follow within about a tenth of a second.</summary>
+    private const float NearCreatures = 40f;
+
     /// <summary>Something that waits for its turn, with its place among the children of the parent.</summary>
     private readonly record struct Waiting(Node Node, Node Parent, Node Place);
 

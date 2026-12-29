@@ -121,7 +121,9 @@ internal static class AheadChecks
         await Cross(app, There, Check, Until, atOnce: true);
         Check(app.World!.Gameplay!.Character.Hp >= hp && app.World.Gameplay.Character.Hp < app.World.Gameplay.Character.MaxHp && MobCatalog.Here == There && app.World.Hud.IsInsideTree() && app.World.Gameplay.ActionBar.IsInsideTree(), "with their wounds, windows and the right creatures");
         int waiting = app.World.Gameplay!.WindowsWaiting;
+        int far = app.World.Gameplay.Actors.Following;
         await Until(() => app.World.Gameplay.WindowsWaiting == 0, "all windows", 3);
+        Check(app.World.Gameplay.Actors.Following == 0 && app.World.Gameplay.Actors.AllThereForTest, $"and so do the creatures, {far} of them after the first pictures");
         await Wait(.2);
         var here = Windows(app.World);
         var differ = windows.Except(here).Concat(here.Except(windows)).ToList();

@@ -19,6 +19,65 @@ public sealed partial class WorldSession
         CameraRig.Snap();
     }
 
+    private const int StepFrames = 2;
+    private static readonly float[] DrawnUpTo = [5f, 20f, 60f, 200f, float.MaxValue];
+
+    /// <summary>
+    /// Draws the zone in a tiny picture that nobody sees. The graphics card gets everything ready for the first picture of a
+    /// zone, which would hold up the crossing. In steps, first the light and then ever further away, none of them is felt.
+    /// </summary>
+    /// <param name="skyFollows">It goes on with the sky that is on screen now, see <see cref="ZoneSky.Follow"/>.</param>
+    internal async Task DrawAheadAsync(SubViewport view, bool skyFollows, Func<bool> stop)
+    {
+        if (DisplayServer.GetName() == "headless" || WorldRoot.GetNodeOrNull<WorldEnvironment>("WorldEnvironment") is not { } air) return;
+        var (camera, screen) = (CameraRig.Camera, _host.GetViewport());
+        var (usual, far, lit) = (air.Environment, camera.Far, Sun.Visible);
+        view.Size = Vector2I.One * 64;
+        view.Msaa3D = screen.Msaa3D;
+        view.ScreenSpaceAA = screen.ScreenSpaceAA;
+        camera.MakeCurrent();
+        using var plain = new Godot.Environment();
+        using var low = (Godot.Environment)usual.Duplicate();
+        (air.Environment, camera.Far, Sun.Visible) = (plain, .2f, false);
+        await NextFrame(_host);
+        view.RenderTargetUpdateMode = SubViewport.UpdateMode.Always;
+        try
+        {
+            if (!await Seen()) return;
+            Sun.Visible = lit;
+            if (!await Seen()) return;
+            low.Sky = null;
+            (low.BackgroundMode, low.AmbientLightSource, low.ReflectedLightSource) = (Godot.Environment.BGMode.Color, Godot.Environment.AmbientSource.Color, Godot.Environment.ReflectionSource.Disabled);
+            air.Environment = low;
+            if (!await Seen()) return;
+            // A new sky takes long, wherever it is drawn first.
+            if (!skyFollows) air.Environment = usual;
+            foreach (float reach in DrawnUpTo)
+            {
+                camera.Far = MathF.Min(reach, far);
+                if (!await Seen()) return;
+            }
+        }
+        finally
+        {
+            if (GodotObject.IsInstanceValid(view)) view.RenderTargetUpdateMode = SubViewport.UpdateMode.Disabled;
+            if (GodotObject.IsInstanceValid(air)) air.Environment = usual;
+            if (GodotObject.IsInstanceValid(camera)) camera.Far = far;
+            if (GodotObject.IsInstanceValid(Sun)) Sun.Visible = lit;
+        }
+
+        async Task<bool> Seen()
+        {
+            for (int i = 0; i < StepFrames; i++)
+            {
+                if (stop() || !GodotObject.IsInstanceValid(view)) return false;
+                await NextFrame(_host);
+                Pace.Mark("drawn ahead");
+            }
+            return !stop();
+        }
+    }
+
     /// <summary>Frees a zone that nobody entered, a little each frame, because the player goes on in another one.</summary>
     internal async Task DismantleAsync(Node holder)
     {

@@ -153,9 +153,16 @@ public partial class ContentWorldRenderer : Node3D
     internal event Action<Node3D>? Attached;
 
     /// <summary>Puts the actors into the scene, the nearest first. Stops now and then, so that a frame can be drawn in between.</summary>
-    internal IEnumerable<object?> AttachAll(Vector3 from)
+    /// <param name="near">Those further away follow in the next frames, see <see cref="Follow"/>.</param>
+    internal IEnumerable<object?> AttachAll(Vector3 from, float near = float.MaxValue)
     {
         var all = _waiting!.OrderBy(h => h.Position.DistanceSquaredTo(from)).ToList();
+        int now = all.FindIndex(h => h.Position.DistanceTo(from) > near);
+        if (now >= 0)
+        {
+            for (int i = now; i < all.Count; i++) _following.Enqueue(all[i]);
+            all.RemoveRange(now, all.Count - now);
+        }
         _waiting = null;
         var clock = System.Diagnostics.Stopwatch.StartNew();
         foreach (var holder in all)
@@ -168,6 +175,24 @@ public partial class ContentWorldRenderer : Node3D
         }
     }
 
+    private const double FollowMs = 2;
+    private readonly Queue<Node3D> _following = [];
+    internal int Following => _following.Count;
+    internal bool AllThereForTest => _actors.Values.All(a => a.Holder.IsInsideTree());
+
+    private void Follow()
+    {
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        while (_following.Count > 0 && clock.Elapsed.TotalMilliseconds < FollowMs)
+        {
+            var holder = _following.Dequeue();
+            // Its creature may have died or gone meanwhile.
+            if (!IsInstanceValid(holder) || holder.IsQueuedForDeletion() || holder.GetParent() != null) continue;
+            AddChild(holder);
+            Attached?.Invoke(holder);
+        }
+    }
+
     /// <summary>How many times its own height away a creature can be seen. At this distance it is about five pixels high.</summary>
     private const float SeenHeights = 200f;
     /// <summary>Even the smallest creature shows as far as Tab can target it.</summary>
@@ -176,7 +201,12 @@ public partial class ContentWorldRenderer : Node3D
     /// <summary>EQ glTF models face local +X; world yaw uses the +Z convention, so rotate by -90 degrees.</summary>
     public const float ModelYawOffset = -MathF.PI * 0.5f;
 
-    public override void _ExitTree() => _models.Free();
+    public override void _ExitTree()
+    {
+        foreach (var holder in _following) if (IsInstanceValid(holder) && holder.GetParent() == null) holder.Free();
+        _following.Clear();
+        _models.Free();
+    }
 
     /// <summary>How hard a creature is for this character. Players keep their own colors, which say who can be attacked.</summary>
     private Color LabelColor(SpawnedNpc npc)
@@ -660,8 +690,10 @@ public partial class ContentWorldRenderer : Node3D
         TickFlights(delta);
         TickArrival(delta);
         TickJets(delta);
+        if (_following.Count > 0) Follow();
         foreach (Actor a in _actors.Values)
         {
+            if (_following.Count > 0 && !a.Holder.IsInsideTree()) continue;
             SpawnedNpc npc = a.Npc;
             bool seen = npc.IsAlive && !npc.Unseen && npc.Id != SeenThrough;
             if (a.Holder.Visible != seen) a.Holder.Visible = seen;

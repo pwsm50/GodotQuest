@@ -184,6 +184,11 @@ public abstract partial class CampCheckApp
             world.Mist?.QueueFree();
             await Frame();
             if (next.Dropped || _ending) return;
+            if (next.Ahead)
+            {
+                await world.DrawAheadAsync(next.Holder, from.Sky.IsOpen, () => next.Hurry || next.Dropped || _ending);
+                if (next.Dropped || _ending) return;
+            }
             next.Whole = true;
             PortTimed($"{port.Zone}, whole zone", clock);
             ShowDestination();

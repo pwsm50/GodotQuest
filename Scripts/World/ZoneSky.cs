@@ -24,7 +24,8 @@ internal sealed partial class ZoneSky : Node3D
     private readonly Godot.Environment _env;
     private readonly DirectionalLight3D _sun;
     private readonly bool _pinned;
-    private readonly ShaderMaterial? _gradient, _dome;
+    private ShaderMaterial? _gradient;
+    private readonly ShaderMaterial? _dome;
     private readonly DirectionalLight3D? _fill;
     private MeshInstance3D? _drops, _sample, _sheet;
     private bool _alive;
@@ -58,6 +59,23 @@ internal sealed partial class ZoneSky : Node3D
     internal RoofMap? Cover => _cover;
     /// <summary>How often the zone was relit from a changed sky, for the checks.</summary>
     internal int Relit { get; private set; }
+
+    /// <summary>A sky that <see cref="Follow"/> can go on with.</summary>
+    internal bool IsOpen => _env.Sky != null;
+
+    /// <summary>
+    /// Goes on with the sky of the zone that is being left, in this zone's colors. The first picture of a new sky takes long,
+    /// because all its reflections are worked out at once. Those of a sky that only changes follow over several frames.
+    /// </summary>
+    internal void Follow(ZoneSky before)
+    {
+        if (!IsOpen || before._env.Sky is not { } sky || before._gradient is not { } gradient) return;
+        gradient.SetShaderParameter("noise_tex", Noise);
+        gradient.SetShaderParameter("moon_tex", _moon ??= Picture("moon.png"));
+        gradient.SetShaderParameter("stretch", Mood.Sky == 4 ? new Vector2(.35f, 1.5f) : Vector2.One);
+        gradient.SetShaderParameter("alive", 0f);
+        (_gradient, _env.Sky, _alive, _first) = (gradient, sky, false, true);
+    }
 
     /// <param name="pinned">Always early afternoon and dry, so that measurements compare.</param>
     internal ZoneSky(string zone, Godot.Environment env, DirectionalLight3D sun, bool pinned)

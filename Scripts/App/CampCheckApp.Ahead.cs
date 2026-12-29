@@ -42,6 +42,21 @@ public abstract partial class CampCheckApp
     /// <summary>How far before a way into another zone loading begins for somebody who runs this fast.</summary>
     internal static float AheadMeters(float speed) => Math.Clamp(speed * SecondsBefore, NearestMeters, FurthestMeters);
 
+    /// <summary>For measuring: how long the next few pictures take to draw.</summary>
+    private static void MarkDraws(int left)
+    {
+        RenderingServer.FramePreDraw += Before;
+        RenderingServer.FramePostDraw += After;
+        static void Before() => Pace.Mark("drawing");
+        void After()
+        {
+            Pace.Mark("drawn");
+            if (--left > 0) return;
+            RenderingServer.FramePreDraw -= Before;
+            RenderingServer.FramePostDraw -= After;
+        }
+    }
+
     private void LookAhead()
     {
         if (_opts!.SelfTest && !AheadInChecks) return;
@@ -163,6 +178,7 @@ public abstract partial class CampCheckApp
             world.Hurry = null;
             world.Parked = false;
             world.Sky.Aside = false;
+            world.Sky.Follow(old.Sky);
             world.SeeAs(before.Character, before.Settings);
             far.Holder.QueueFree();
             var player = world.Player!;
@@ -179,7 +195,8 @@ public abstract partial class CampCheckApp
                     world.Gameplay.Entering = false;
                     player.SetPhysicsProcess(true);
                     player.Autorun = runs;
-                    CrossedForTest = $"{far.Zone}: {(waits ? "waited" : "at once")}, left {freed:0} ms, swapped {swapped:0} ms, filled {clock.Elapsed.TotalMilliseconds:0} ms";
+                    if (Pace.Report) MarkDraws(6);
+                    CrossedForTest = $"{far.Zone}: {(waits ? "waited" : "at once")}, left {freed:0} ms, swapped {swapped:0} ms, filled {clock.Elapsed.TotalMilliseconds:0} ms, {world.Gameplay.Actors.Following} creatures and {world.Gameplay.WindowsWaiting} windows follow";
                 }), snapshot, null, AtOnce: true));
             _loading?.QueueFree();
             _loading = null;
