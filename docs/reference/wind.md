@@ -10,7 +10,7 @@
 
 ## Trees
 
-Trees and larger plants bend in this wind, trunks too, and their leaves flutter. Only the picture moves. Walls, paths, clicks and everything the server knows stay where they are, so nothing about it is sent.
+Trees and larger plants bend in this wind, trunks too, and their leaves flutter. Only the picture moves. [Solid trunks](solid-trees.md), walls, paths, clicks and everything the server knows stay where they are, so nothing about it is sent.
 
 - **Which ones:** EverQuest places trees as objects. The prepared zone has them joined with everything else, so `ZoneTrees` looks them up in the extracted zone file (`<zone>.gltf`, beside the folder of its pictures) by the names of their models, `IsTree`. What it finds is kept as `trees.bin` in the prepared zone. Without either file nothing sways.
 - **How far:** each corner gets two numbers, how many meters it bends and flutters in a storm. The bend grows with the square of the height, from nothing at the ground to `Bend(height)` at the top, 1.8 m at most.

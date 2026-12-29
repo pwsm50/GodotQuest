@@ -18,7 +18,7 @@ The rank belongs to the character, not to the account. It works while they are o
 ## For every player
 
 - `/petition text` asks for help. More text adds to the open petition, `/petition` alone shows it, `/petition delete` withdraws it. Answers come in the chat, or at the next login.
-- `/report name text` reports somebody. The last 30 lines that the reporter heard and said go with it. The server keeps those lines only in memory until then.
+- `/report name text` reports somebody. The last 30 lines of open chat (say, shout, `/ooc`, auction, emotes) that the reporter heard and said go with it. Tells, group, guild, raid and channel chat never do. The server keeps those lines only in memory until then.
 - `/who gm` lists the staff who do not hide.
 
 A muted player can still petition, and can write tells to staff who are not hidden.
@@ -59,6 +59,7 @@ A targeted player can stand in for the name. Times are written `30m`, `12h` or `
 - A report about somebody of the staff goes only to a higher rank, or to the host.
 - Everything is in `gmlog.txt`, and what was done to a player also in `/gmhistory`.
 - GMs do not get the debug tools. The host gives those with `debug name`.
+- GMs alone may enter [Sunset Home](sunset-home.md), where armor, weapons and tools wait for them: `/gmzone cshome`. `/gmgive` does not give those to anybody else.
 
 ## What EverQuest had
 

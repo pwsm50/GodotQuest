@@ -1,5 +1,6 @@
 using System.Text.Json;
 using CampCheck.Game.Content;
+using CampCheck.Game.Items;
 using CampCheck.Shared;
 using Godot;
 
@@ -75,9 +76,14 @@ internal sealed partial class GameServer
     }
 
     /// <summary>Why somebody cannot be in a zone, or null. Each game asks this before it sets out. The server asks again, because it only has the game's word for it.</summary>
+    /// <param name="character">Whom they are about to play, when that is not the one they play now.</param>
     /// <param name="from">Where they were last. Whoever is behind a closed way can stay and move around there.</param>
-    private static string? WhyClosed(Guest guest, string from, string to)
-        => guest.Account?.Debug == true || ZoneExits.IsOpen(EqAssetsIndex.CleanKey(ZoneCopy.CodeOf(from)), EqAssetsIndex.CleanKey(to = ZoneCopy.CodeOf(to))) ? null : $"The host has not opened {Expansions.Names[Math.Clamp(ZoneExits.Era(EqAssetsIndex.CleanKey(to)), 0, Expansions.Names.Length - 1)]} yet.";
+    private string? WhyClosed(Guest guest, string from, string to, string? character = null)
+        => EqAssetsIndex.CleanKey(ZoneCopy.CodeOf(to)) == StaffShops.Zone && EqAssetsIndex.CleanKey(ZoneCopy.CodeOf(from)) != StaffShops.Zone && !IsStaff(guest.Account, character ?? guest.Character) ? StaffShops.Closed
+            : guest.Account?.Debug == true || ZoneExits.IsOpen(EqAssetsIndex.CleanKey(ZoneCopy.CodeOf(from)), EqAssetsIndex.CleanKey(to = ZoneCopy.CodeOf(to))) ? null : $"The host has not opened {Expansions.Names[Math.Clamp(ZoneExits.Era(EqAssetsIndex.CleanKey(to)), 0, Expansions.Names.Length - 1)]} yet.";
+
+    /// <summary>Who may enter Sunset Home and use the gear from there: a character of the highest rank, and whoever has the host's debug tools.</summary>
+    private bool IsStaff(Account? account, string character) => account?.Debug == true || character != "" && _store.RankOf(character) >= StaffRank.GameMaster;
 
     /// <summary>Gives a player the debug tools or takes them away.</summary>
     private void LetDebug(string name)

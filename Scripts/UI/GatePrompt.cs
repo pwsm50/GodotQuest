@@ -4,10 +4,10 @@ using static CampCheck.UI.Folio;
 
 namespace CampCheck.UI;
 
-/// <summary>The window at the entrance of a raid: into one of the private copies that are open to the player, or on into the open world. It goes away when the player does. docs/reference/raid-copies.md</summary>
+/// <summary>The window at the entrance of a dungeon or raid: into one of the private copies that are open to the player, or on into the open world. It goes away when the player does. docs/reference/raid-copies.md</summary>
 internal partial class GatePrompt : CanvasLayer
 {
-    private const int Wide = 520, Row = 62;
+    private const int Wide = 520, Row = 62, LineLetters = 50;
     private const double LookSeconds = 2;
     private readonly Control _root;
     private readonly Panel _box;
@@ -43,7 +43,10 @@ internal partial class GatePrompt : CanvasLayer
 
     private void Arrange()
     {
-        float y = _detail.Text != "" ? 120 : 68;
+        // Two lines have room as it is, a third needs more.
+        int lines = _detail.Text.Split('\n').Sum(l => (l.Length + LineLetters - 1) / LineLetters);
+        float y = lines == 0 ? 68 : 120 + Math.Max(0, lines - 2) * 26;
+        _detail.Size = new(Wide - 40, y - 64);
         foreach (var button in _private) { button.Position = new(20, y); y += Row; }
         _open.Position = new(20, y);
         _box.Size = new(Wide, y + Row + 8);

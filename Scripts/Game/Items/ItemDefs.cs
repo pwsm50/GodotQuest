@@ -114,6 +114,8 @@ public sealed class ItemDef
     public bool IsNoDrop { get; set; }
     /// <summary>A character owns at most one, whether worn, carried or in the bank.</summary>
     public bool IsLore { get; set; }
+    /// <summary>Gear of the game masters. Nobody else can wear or use it, and what is worn already gives them nothing.</summary>
+    public bool IsStaffOnly { get; set; }
     /// <summary>It is gone when its owner has been away for a while.</summary>
     public bool IsNoRent { get; set; }
     public int WeaponDelay { get; set; }

@@ -36,6 +36,8 @@ internal sealed partial class GameServer
         internal bool Claimed;
         internal readonly Queue<string> Events = new();
         internal double Seen;
+        /// <summary>When they were last a game master. What they took in Sunset Home may be in the next save only.</summary>
+        internal double StaffAt = double.MinValue;
         /// <summary>Since the last save: the hardest blow with a weapon, and the hardest other one that only an item can explain.</summary>
         internal (int Amount, string On)? Hardest, Strongest;
         internal readonly Dictionary<SpawnedNpc, (double From, double Sum)> Fights = new();
@@ -169,6 +171,7 @@ internal sealed partial class GameServer
         var record = RecordOf(id);
         record.Seen = Now;
         if (guest.Account!.Debug) record.Blind = Math.Max(record.Blind, 1);
+        if (IsStaff(guest.Account, id)) record.StaffAt = Now;
         if (guest.OwnCreatures) record.Blind = Math.Max(record.Blind, 2);
         bool blind = record.Blind > 0;
         if (blind) record.Blind--;
@@ -182,8 +185,10 @@ internal sealed partial class GameServer
             if (before != null && !blind)
             {
                 var shared = (_vaults.GetValueOrDefault(account.Name) ?? before.Save.Bank, Newest(account, reading));
-                foreach (var finding in SaveAudit.Compare(before, reading, record.Earned, record.Unexplained, Now, shared, id => QuestDatabase(id)))
+                List<string>? taken = Now - record.StaffAt < 60 ? [] : null;
+                foreach (var finding in SaveAudit.Compare(before, reading, record.Earned, record.Unexplained, Now, shared, id => QuestDatabase(id), taken))
                     Suspect(guest, finding.Kind, finding.Grade, finding.Text, false, before.Text == "" ? null : before.Text, reading.Text);
+                if (taken?.Count > 0) NoteDeed(guest, "takes from Sunset Home", null, string.Join(", ", taken), "");
                 bool gifted = account.Gifted.Contains(id);
                 int hard = Math.Max(gifted ? FightLimits.Blow(FightLimits.Most) : before.Blow, reading.Blow);
                 int strong = Math.Max(FightLimits.Blow(gifted ? FightLimits.Most : reading.Save.Level), Math.Max(before.Magic, reading.Magic));

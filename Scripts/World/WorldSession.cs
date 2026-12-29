@@ -883,6 +883,40 @@ public sealed partial class WorldSession
         => OutdoorZones.HasRoundedGround(ZoneCode) && float.IsNaN(ClosestFloor(feet.X, feet.Z, feet.Y, .3f, float.NaN))
             && ClosestFloor(feet.X, feet.Z, feet.Y, 2.6f, float.NaN) is var floor && floor > feet.Y ? feet with { Y = floor } : feet;
 
+    private ZoneTrunks.Trunk[]? _trunks;
+
+    /// <summary>The trees whose trunks EverQuest left open.</summary>
+    internal ZoneTrunks.Trunk[] Trunks => _trunks ??= ZoneTrunks.In(ZoneCacheReader.ZoneDir(CacheRoot, ZoneCode), Meta);
+
+    /// <summary>Whether a place is inside one of those trunks, where nobody could get out.</summary>
+    internal bool IsInTrunk(Vector3 feet) => TrunkAt(feet) != null;
+
+    internal ZoneTrunks.Trunk? TrunkAt(Vector3 feet)
+    {
+        foreach (var trunk in Trunks)
+        {
+            float x = feet.X - trunk.Middle.X, z = feet.Z - trunk.Middle.Y, wide = trunk.Radius + .2f;
+            if (trunk.Radius > 0f && x * x + z * z < wide * wide && feet.Y + 1.5f > trunk.Low && feet.Y < trunk.High) return trunk;
+        }
+        return null;
+    }
+
+    /// <summary>The closest ground beside a trunk for a place inside it, such as one saved before the trees were solid. Otherwise the place itself.</summary>
+    internal Vector3 OutOfTrunk(Vector3 feet)
+    {
+        if (TrunkAt(feet) is not { } trunk) return feet;
+        float away = MathF.Atan2(feet.Z - trunk.Middle.Y, feet.X - trunk.Middle.X);
+        for (float room = .8f; room < 6f; room += 1.2f)
+            for (int i = 0; i < 16; i++)
+            {
+                float angle = away + (i + 1) / 2 * MathF.Tau / 16f * (i % 2 == 0 ? 1f : -1f);
+                float x = trunk.Middle.X + MathF.Cos(angle) * (trunk.Radius + room), z = trunk.Middle.Y + MathF.Sin(angle) * (trunk.Radius + room);
+                float floor = ClosestFloor(x, z, feet.Y, 3f, float.NaN);
+                if (!float.IsNaN(floor) && TrunkAt(new Vector3(x, floor, z)) == null) return new Vector3(x, floor, z);
+            }
+        return feet;
+    }
+
     /// <summary>Like ClosestFloor, but steep roofs and slopes count too. NaN when there is nothing.</summary>
     internal float ClosestSlope(float x, float z, float hint, float tolerance)
         => _collisionFaces != null && _floorGrid.TryGetValue((Cell(x), Cell(z)), out var candidates)

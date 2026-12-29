@@ -42,6 +42,8 @@ internal sealed class ServerSettings
     public string JoinPassword { get; set; } = "";
     /// <summary>Hours until somebody who has beaten a raid boss may fight it in a private copy again.</summary>
     public int RaidWaitHours { get; set; } = Game.Content.RaidCopies.WaitHours;
+    /// <summary>Hours for which whoever enters a private copy is locked to it.</summary>
+    public int VisitHours { get; set; } = Game.Content.RaidCopies.VisitHours;
     /// <summary>How many private copies there may be at once, or 0 for as many as players open.</summary>
     public int MostCopies { get; set; }
 }

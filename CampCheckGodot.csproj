@@ -64,6 +64,7 @@
     <EmbeddedResource Include="Scripts\Game\Content\Forage.json" LogicalName="Forage.json" />
     <EmbeddedResource Include="Scripts\Game\Content\AssetList.gz" LogicalName="AssetList.gz" Condition="Exists('Scripts\Game\Content\AssetList.gz')" />
     <EmbeddedResource Include="Scripts\Game\Content\Merchants.json" LogicalName="Merchants.json" />
+    <EmbeddedResource Include="Scripts\Game\Content\StaffShops.json" LogicalName="StaffShops.json" />
     <EmbeddedResource Include="Scripts\Game\Quests\Data\*.json" LogicalName="Quests.%(Filename)%(Extension)" />
     <!-- Runs the quest scripts, which are Lua. -->
     <PackageReference Include="MoonSharp" Version="2.0.0" />
