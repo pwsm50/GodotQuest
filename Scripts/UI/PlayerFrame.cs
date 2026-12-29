@@ -41,7 +41,7 @@ internal partial class PlayerFrame : PanelContainer, ILook
 
     public string DisplayName => _name.Text;
     internal string LevelText => _level.Text;
-    internal Color NameColor => Dresser.InkForTest(_name);
+    internal Color NameColor => Dresser.OwnInk(_name);
     internal Color LevelColor => _level.GetThemeColor("font_color");
 
     // Group members share the window's background, and their effects always have a row of their own.

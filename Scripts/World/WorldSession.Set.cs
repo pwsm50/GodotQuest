@@ -205,7 +205,7 @@ public sealed partial class WorldSession
         var portal = new FearPortal();
         var painted = MakeMaterials(meta, materials, textures, session.Fire, session.Smoke, session.Rainbows, portal, session.ZoneCode);
         session.Zone = new ZoneRenderer { Name = "Zone" };
-        session.Zone.Build(ZoneCacheReader.BuildBlocks(cells, meta, painted, out int undersides, out var walls, s => session.Fire.Take(s) || session.Smoke.Take(s) || session.Rainbows.Take(s) || portal.Take(s)), undersides, walls);
+        session.Zone.Build(ZoneCacheReader.BuildBlocks(cells, dir, meta, painted, out int undersides, out var walls, s => session.Fire.Take(s) || session.Smoke.Take(s) || session.Rainbows.Take(s) || portal.Take(s)), undersides, walls);
         portal.Hang(session.Zone);
         SkyDraft.Hang(session.Zone, session.ZoneCode, assetsRoot, meta.UnitScale);
         EngineWork.StopIfClosing();
@@ -367,7 +367,7 @@ public sealed partial class WorldSession
                 far = ZoneCacheReader.BuildMobFarMesh(ZoneCacheReader.LoadMobFarBytes(dir, Meta.Mob), MakeFarMaterials(Meta, textures));
                 var portal = new FearPortal();
                 var materials = MakeMaterials(Meta, Meta.Materials, textures, fire, smoke, rainbows, portal, ZoneCode);
-                zone.Build(ZoneCacheReader.BuildBlocks(ZoneCacheReader.ReadCellFiles(dir, Meta), Meta, materials, out int undersides, out var walls, s => fire.Take(s) || smoke.Take(s) || rainbows.Take(s) || portal.Take(s)), undersides, walls);
+                zone.Build(ZoneCacheReader.BuildBlocks(ZoneCacheReader.ReadCellFiles(dir, Meta), dir, Meta, materials, out int undersides, out var walls, s => fire.Take(s) || smoke.Take(s) || rainbows.Take(s) || portal.Take(s)), undersides, walls);
                 portal.Hang(zone);
                 SkyDraft.Hang(zone, ZoneCode, AssetsRoot, Meta.UnitScale);
                 Pace.Mark("zone made");
@@ -408,12 +408,12 @@ public sealed partial class WorldSession
         (Map, Zone, Fire, Smoke, Rainbows, Regions, _farMesh) = (rest.Map, rest.Zone, rest.Fire, rest.Smoke, rest.Rainbows, rest.Regions, rest.Far);
         (TextureCount, TextureFallbackCount) = (rest.Textures, rest.Missing);
         if (_ground == null) SetFloor(rest.Faces, rest.Grid);
-        else Pace.Step("sky", () => Sky.Under(rest.Faces, rest.Map, rest.Zone));
+        else Pace.Step("sky", () => { Sky.Under(rest.Faces, rest.Map, rest.Zone); RollSea(rest.Faces); });
         _ground = null;
         CameraRig.Map = Map;
         (Player!.Water, Player.Regions, Player.Ladders) = (Water, Regions, Ladder.In(ZoneCode));
         Pace.Step("map", () => DrawMap(null));
-        if (Water != null) WorldRoot.AddChild(new UnderwaterView(Water, Sky, ZoneCode));
+        if (Water != null) WorldRoot.AddChild(new UnderwaterView(Water, Sky, ZoneCode, () => Sea));
         IsSet = false;
         await NextFrame(_host);
         _setFaces = null;

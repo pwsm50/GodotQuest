@@ -502,6 +502,11 @@ internal static class OnlineChecks
                 await OnlineFireChecks.Run(app, friend, guest.Id, look, Tell, moves, Check, Until, Wait);
                 return failures == 0;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "waves")
+            {
+                await WaveChecks.Online(app, friend, guest.Id, look, Check, Until, Wait);
+                return failures == 0;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "rowing")
             {
                 await BoatChecks.OnlineSmall(app, friend, guest.Id, look, Check, Until, Wait);
@@ -654,6 +659,11 @@ internal static class OnlineChecks
                 await RecoveryChecks.Online(app, () => OnlineClient.LogInAsync(app, new LoginForm("127.0.0.1", Port, "friend", Password, "", false)), () => File.ReadAllText(Path.Combine(files, "server.json")), Tell, Check, Until);
                 return failures == 0;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "wind")
+            {
+                SwayChecks.Online(app.World!, friend, Check);
+                return failures == 0;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "sitting")
             {
                 await OnlineSitChecks.Run(app, friend, (p, state) => friend.Move(Now(p, state)), Check, Until);
@@ -687,6 +697,11 @@ internal static class OnlineChecks
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "bosses")
             {
                 await OnlineBossChecks.Run(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until);
+                return failures == 0;
+            }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "terrorantula")
+            {
+                await TerrorantulaChecks.Online(app, friend, look, p => friend.Move(Now(p, AvatarAnimState.Run)), Check, Until);
                 return failures == 0;
             }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "holds")

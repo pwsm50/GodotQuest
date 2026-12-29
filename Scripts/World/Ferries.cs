@@ -38,7 +38,8 @@ public partial class Ferries : Node3D
         ["ship"] = new(["world/ship/Characters/ship.gltf"], -1, [new(25, 18, 16.5f), new(25, -18, 16.5f)], ["sail", "arm"], new(19.9f, 22f), null, new(230, 16.4f, 72), new(17, 23.5f, 50)),
         ["els"] = new(["world/ship/Characters/els.gltf"], 1, [new(100, 20, 40.4f), new(100, -20, 40.4f)], ["sail", "spar"], default, new("l02", "p01", "l01", true), new(440, 38, 110), new(48, 38, 112)),
         ["gns"] = new(["world/ship/Characters/gns.gltf"], 1, [new(30, 20, 36.8f), new(30, -20, 36.8f)], ["gnomarm"], default, new("l02", "p01", "l01", false), new(190, 36.8f, 62), new(20, 24, 62)),
-        ["launch"] = new(["quarm/timorous/Characters/launch.gltf", "world/l/Characters/erlaunch.gltf"], -1, [new(0, 13, 5), new(0, -13, 5), new(0, 0, 20.2f)], [], default, null, new(80, 5, 28), new(9, 6, 44)),
+        // Two pontoons carry a platform, which is the deck.
+        ["launch"] = new(["quarm/timorous/Characters/launch.gltf", "world/l/Characters/erlaunch.gltf"], -1, [new(0, 6, 20.2f), new(0, -6, 20.2f), new(20, 0, 20.2f)], [], default, null, new(80, 20.1f, 28), new(9, 6, 44)),
         ["launchm"] = new(["quarm/timorous/Characters/launchm.gltf", "world/l/Characters/launchf.gltf"], -1, [new(-16, 3, 8.1f), new(-16, -3, 8.1f), new(16, 0, 8.1f), new(0, 0, 20.1f)], [], default, null, new(60, 7.3f, 19), new(5, 5, 34)),
         // The sides are lower than they look, so that everyone can jump out.
         ["boat"] = new(["world/boat/Characters/boat.gltf", "world/global/Characters/boat.gltf"], 1, [new(0, 0, .75f), new(-7, 0, .75f), new(6, 0, .75f)], [], new(2.4f, 5f), null, new(27, .7f, 5.6f)),
@@ -70,6 +71,8 @@ public partial class Ferries : Node3D
         internal bool Sails;
         /// <summary>Where it is since the last physics step, and where it was before.</summary>
         internal Transform3D Place, Before;
+        /// <summary>From 0, held fast at a pier so that the gangplank fits, to 1, riding the waves.</summary>
+        internal float Rides = 1f;
         internal BoatSpot Spot;
         /// <summary>Whether it is in this zone now.</summary>
         internal bool Here;
@@ -131,6 +134,7 @@ public partial class Ferries : Node3D
         AddChild(look);
         var turned = Basis.FromEuler(new Vector3(0, shape.Bow < 0 ? MathF.PI : 0, 0)).Scaled(Vector3.One * _scale);
         Node3D model;
+        var seen = new List<Vector3>();
         AnimationPlayer? moves = null;
         var faces = new List<Vector3>();
         string? file = shape.Files.Select(f => Path.Combine([assetsRoot, .. f.Split('/')])).FirstOrDefault(File.Exists);
@@ -139,7 +143,12 @@ public partial class Ferries : Node3D
         {
             model = scene;
             moves = NearMobTemplate.FindFirst<AnimationPlayer>(scene);
-            foreach (var part in NearMobTemplate.FindAll<MeshInstance3D>(scene)) Collect(part, scene, shape, faces);
+            foreach (var part in NearMobTemplate.FindAll<MeshInstance3D>(scene))
+            {
+                Collect(part, scene, shape, faces);
+                // With the sides as high as they look.
+                if (small != null) Collect(part, scene, shape with { Rail = default }, seen);
+            }
         }
         else
         {
@@ -154,7 +163,7 @@ public partial class Ferries : Node3D
         look.AddChild(model);
         var hull = new Aabb(turned * faces[0], Vector3.Zero);
         for (int i = 0; i < faces.Count; i++) hull = hull.Expand(faces[i] = turned * faces[i]);
-        if (small != null && BoatLid.Over(faces, LidUnits * _scale) is { } lid) look.AddChild(lid);
+        if (small != null && BoatLid.Over(seen.Select(v => turned * v).ToList(), LidUnits * _scale) is { } lid) look.AddChild(lid);
         var concave = new ConcavePolygonShape3D { BackfaceCollision = true };
         concave.SetFaces(faces.ToArray());
         var solid = new CollisionShape3D { Name = "Hull", Shape = concave };
@@ -282,7 +291,7 @@ public partial class Ferries : Node3D
     }
 
     /// <summary>From the deck over the rail to the nearest edge of the pier, if a person fits through on the way.</summary>
-    private static Vector3[]? Span(Ship ship, float x, float side, float start, Func<Vector3, Vector3, uint, Vector3?> hit)
+    private Vector3[]? Span(Ship ship, float x, float side, float start, Func<Vector3, Vector3, uint, Vector3?> hit)
     {
         float deck = ship.Size.Y;
         Vector3 inside = new(x, deck, side * start);
@@ -292,6 +301,8 @@ public partial class Ferries : Node3D
         {
             Vector3 outside = new(x, deck, side * far);
             edge = hit(outside + Vector3.Up * 4.5f, outside + Vector3.Down * 2.5f, 1);
+            // The ground under water is no place to go ashore.
+            if (edge is { } low && _water?.Contains(ship.Place * low + Vector3.Up * .1f) == true) edge = null;
         }
         if (edge is not { } top) return null;
         top += new Vector3(0, .12f, side * .35f);
@@ -385,8 +396,22 @@ public partial class Ferries : Node3D
     public override void _Process(double delta)
     {
         foreach (Ship ship in _all)
-            if (ship.Here) ship.Look.Transform = ship.Drawn;
+            if (ship.Here)
+            {
+                ship.Rides = Mathf.MoveToward(ship.Rides, ship.IsStill && ship.Stop?.Pier != null ? 0f : 1f, (float)delta / 4f);
+                ship.Look.Transform = Afloat(ship);
+            }
     }
+
+    internal Func<Sea?>? Sea { get; set; }
+
+    /// <summary>Where it is drawn on the waves. Decks, hulls and everybody on them stay on calm water for all rules.</summary>
+    private Transform3D Afloat(Ship ship)
+        => ship.Rides > 0f && Sea?.Invoke()?.Afloat(ship.Drawn, ship.Hull) is { } ride ? ship.Drawn.InterpolateWith(ride, ship.Rides) : ship.Drawn;
+
+    /// <summary>How far the waves hold a place on deck above where it is on calm water.</summary>
+    /// <param name="at">In the ship's own space.</param>
+    internal float LiftOn(Ship ship, Vector3 at) => (Afloat(ship) * at).Y - (ship.Drawn * at).Y;
 
     /// <summary>The ship under somebody's feet, unless they stand on something else.</summary>
     /// <param name="land">They stand on something else.</param>
@@ -416,6 +441,15 @@ public partial class Ferries : Node3D
     {
         using var query = PhysicsRayQueryParameters3D.Create(origin, origin + ray * far, 1 | ZoneDoors.SolidLayer | HullLayer);
         var hit = GetWorld3D().DirectSpaceState.IntersectRay(query);
-        return hit.Count == 0 ? null : _all.FirstOrDefault(s => s.Here && s.Body.GetRid() == hit["rid"].AsRid());
+        if (hit.Count > 0 && _all.FirstOrDefault(s => s.Here && s.Body.GetRid() == hit["rid"].AsRid()) is { } ship) return ship;
+        // A boat on a wave is seen somewhere else than where its hull is.
+        float reach = hit.Count == 0 ? far : origin.DistanceTo(hit["position"].AsVector3()) + .5f;
+        foreach (var small in All.Where(s => s.Small != null && s.Away(origin) < 150f))
+        {
+            var back = small.Place * Afloat(small).AffineInverse();
+            using var again = PhysicsRayQueryParameters3D.Create(back * origin, back * (origin + ray * reach), HullLayer);
+            if (GetWorld3D().DirectSpaceState.IntersectRay(again) is { Count: > 0 } seen && seen["rid"].AsRid() == small.Body.GetRid()) return small;
+        }
+        return null;
     }
 }

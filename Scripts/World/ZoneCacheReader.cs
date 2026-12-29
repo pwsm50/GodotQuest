@@ -48,18 +48,19 @@ public static class ZoneCacheReader
     /// because it is drawn in order of distance. Surfaces that EverQuest never shows are left out, and floors it left open from
     /// below get an underside.
     /// </summary>
-    internal static List<ZoneBlock> BuildBlocks(byte[][] cellBytes, ZoneCacheMeta meta, Material[] materials, out int undersides, out ZoneWalls walls, Predicate<MeshSurfaceData>? replaced = null)
+    internal static List<ZoneBlock> BuildBlocks(byte[][] cellBytes, string folder, ZoneCacheMeta meta, Material[] materials, out int undersides, out ZoneWalls walls, Predicate<MeshSurfaceData>? replaced = null)
     {
         var cells = new List<MeshSurfaceData>[cellBytes.Length];
         Parallel.For(0, cells.Length, c => cells[c] = Surfaces(cellBytes[c]));
-        return BuildBlocks(cells, meta, materials, out undersides, out walls, replaced);
+        return BuildBlocks(cells, folder, meta, materials, out undersides, out walls, replaced);
     }
 
     /// <summary>What a baked cell shows in full detail.</summary>
     internal static List<MeshSurfaceData> Surfaces(byte[] cell) => ZoneBinary.ReadCell(cell).Lods.First(l => l.Tier == 0).Surfaces;
 
     /// <param name="cells">The surfaces of each cell, in the order of the zone's cells. The lists are used up.</param>
-    internal static List<ZoneBlock> BuildBlocks(List<MeshSurfaceData>[] cells, ZoneCacheMeta meta, Material[] materials, out int undersides, out ZoneWalls walls, Predicate<MeshSurfaceData>? replaced = null)
+    /// <param name="folder">Where the prepared zone lies.</param>
+    internal static List<ZoneBlock> BuildBlocks(List<MeshSurfaceData>[] cells, string folder, ZoneCacheMeta meta, Material[] materials, out int undersides, out ZoneWalls walls, Predicate<MeshSurfaceData>? replaced = null)
     {
         var solid = new Dictionary<(int X, int Z), Dictionary<int, List<MeshSurfaceData>>>();
         var result = new List<ZoneBlock>();
@@ -77,6 +78,9 @@ public static class ZoneCacheReader
         Parallel.For(0, cells.Length, c => { foreach (var s in cells[c]) ZoneNormals.Mend(s, s.MaterialId >= 0 && s.MaterialId < cutout.Length && cutout[s.MaterialId]); });
         Parallel.For(0, cells.Length, c => Interlocked.Add(ref added, OpenFloors.Close(cells[c], id => id >= 0 && id < oneSided.Length && oneSided[id])));
         undersides = added;
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        var trees = ZoneTrees.Weigh(cells, ZoneTrees.Read(folder, meta), cutout);
+        if (trees.Trees > 0) GD.Print($"EverQuest: {trees.Swaying:N0} of {trees.Trees:N0} trees sway, {trees.Carrying:N0} carry something, {watch.ElapsedMilliseconds} ms");
         bool Alone(int id) => id >= 0 && id < materials.Length && (GlassPanes.IsGlass(materials[id]) || GlassFire.IsFire(materials[id]) || IceBlocks.IsIce(materials[id]));
         foreach (var glass in cells.SelectMany(c => c).Where(s => Alone(s.MaterialId)).GroupBy(s => s.MaterialId))
         {
@@ -102,7 +106,10 @@ public static class ZoneCacheReader
             var cell = meta.Cells[c];
             var surfaces = cells[c];
             var clear = surfaces.Where(s => Clear(s.MaterialId)).ToList();
-            if (BuildMesh(clear, materials) is { } own) result.Add(new ZoneBlock(cell.X, cell.Z, own, clear.Sum(s => s.TriangleCount), false, Tops(clear.Where(s => s.MaterialId >= 0 && s.MaterialId < materials.Length && materials[s.MaterialId] is ShaderMaterial))));
+            if (BuildMesh(clear, materials) is { } own) result.Add(new ZoneBlock(cell.X, cell.Z, own, clear.Sum(s => s.TriangleCount), false, Tops(clear.Where(s => s.MaterialId >= 0 && s.MaterialId < materials.Length && materials[s.MaterialId] is ShaderMaterial)))
+            {
+                Waters = clear.Where(s => s.MaterialId >= 0 && s.MaterialId < materials.Length && WaterSurface.IsPool(materials[s.MaterialId])).Select(s => ((ShaderMaterial)materials[s.MaterialId], Tops([s]))).ToList(),
+            });
             var key = (Mathf.FloorToInt((float)cell.X / side), Mathf.FloorToInt((float)cell.Z / side));
             foreach (var s in surfaces.Where(s => !Clear(s.MaterialId)))
             {
@@ -151,6 +158,7 @@ public static class ZoneCacheReader
         }
         return new MeshSurfaceData
         {
+            Sway = parts.Any(p => p.Sway.Length > 0) ? parts.SelectMany(p => p.Sway.Length > 0 ? p.Sway : new float[p.VertexCount * 2]).ToArray() : [],
             MaterialId = material, Indices = indices,
             Positions = parts.SelectMany(p => p.Positions).ToArray(), Normals = parts.SelectMany(p => p.Normals).ToArray(), Uvs = parts.SelectMany(p => p.Uvs).ToArray(),
         };
@@ -192,12 +200,15 @@ public static class ZoneCacheReader
             arrays[(int)Mesh.ArrayType.TexUV] = uvs;
             arrays[(int)Mesh.ArrayType.Index] = indices;
 
+            var own = s.MaterialId >= 0 && s.MaterialId < materials.Length ? materials[s.MaterialId] : null;
+            var windy = s.Sway.Length > 0 && own is StandardMaterial3D plain ? SwayingTrees.Material(plain) : null;
+            if (windy != null) arrays[(int)Mesh.ArrayType.Custom0] = SwayingTrees.Pack(s.Sway);
+
             int before = mesh.GetSurfaceCount();
-            mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
+            mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays, flags: windy != null ? SwayingTrees.Format : 0);
             if (mesh.GetSurfaceCount() > before)
             {
-                if (s.MaterialId >= 0 && s.MaterialId < materials.Length)
-                    mesh.SurfaceSetMaterial(before, materials[s.MaterialId]);
+                if (own != null) mesh.SurfaceSetMaterial(before, windy ?? own);
                 added++;
             }
             Pace.Mesh(vertices.Length + indices.Length / 3);

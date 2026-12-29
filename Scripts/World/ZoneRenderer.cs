@@ -5,7 +5,11 @@ namespace CampCheck.World;
 /// <summary>A square of the zone as one mesh, with one surface for each material.</summary>
 /// <param name="Solid">False for what light passes through, such as water. It casts no shadow.</param>
 /// <param name="Ground">What rain can lie on or run down, three points for each triangle. For water, its surface.</param>
-internal sealed record ZoneBlock(int X, int Z, ArrayMesh Mesh, int Triangles, bool Solid, Vector3[] Ground);
+internal sealed record ZoneBlock(int X, int Z, ArrayMesh Mesh, int Triangles, bool Solid, Vector3[] Ground)
+{
+    /// <summary>The still water in it, by material.</summary>
+    internal List<(ShaderMaterial Look, Vector3[] Tops)> Waters { get; init; } = [];
+}
 
 /// <summary>
 /// Draws the zone. A whole EverQuest zone has fewer triangles than one modern character, but thousands of small pieces,
@@ -26,6 +30,9 @@ public partial class ZoneRenderer : Node3D
     internal Vector3[][] Ground { get; private set; } = [];
     internal Vector3[] Pools { get; private set; } = [];
 
+    /// <summary>All still water by material, for the waves.</summary>
+    internal List<(ShaderMaterial Look, Vector3[] Tops)> Waters { get; private set; } = [];
+
     /// <summary>What keeps the light of fires and lamps in.</summary>
     internal ZoneWalls Walls { get; private set; } = null!;
     /// <summary>The bleeding portal in the Feerrott.</summary>
@@ -38,6 +45,7 @@ public partial class ZoneRenderer : Node3D
         Name = "Zone";
         Ground = blocks.Where(b => b.Solid && b.Ground.Length > 0).Select(b => b.Ground).ToArray();
         Pools = blocks.Where(b => !b.Solid).SelectMany(b => b.Ground).ToArray();
+        Waters = blocks.SelectMany(b => b.Waters).GroupBy(w => w.Look).Select(g => (g.Key, g.SelectMany(w => w.Tops).ToArray())).ToList();
         foreach (var block in blocks)
         {
             AddChild(new MeshInstance3D
@@ -45,6 +53,8 @@ public partial class ZoneRenderer : Node3D
                 Name = $"Block_{block.X}_{block.Z}_{(block.Solid ? "solid" : "clear")}",
                 Mesh = block.Mesh,
                 Layers = LightShadows.ZoneLayer,
+                // Trees at its border lean out of it.
+                ExtraCullMargin = 3f,
                 CastShadow = block.Solid ? GeometryInstance3D.ShadowCastingSetting.On : GeometryInstance3D.ShadowCastingSetting.Off,
             });
             BlockCount++;

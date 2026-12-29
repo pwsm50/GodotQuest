@@ -416,6 +416,7 @@ public partial class GameplaySession
     private void TickRemote(SpawnedNpc npc, CombatMob mob, float dt)
     {
         CombatEngine.FadeEffects(mob, dt);
+        Combat.PassFightTime(mob, dt);
         if (!HasCreatures || !npc.IsAlive || !mob.IsAlive || mob.Aggroed && !(mob.Holder != null && mob.Profile.Has(MobSpecial.TurnsToNearest)) || !mob.AttacksOnSight && !mob.Wary) return;
         if (Combat.CanFight && _reviveTimer <= 0f) TryAggro(npc, mob, At(npc), new Vector3(Combat.PlayerX, Combat.PlayerY, Combat.PlayerZ));
         if (!mob.Aggroed && mob.AttacksOnSight && _bots.Count > 0) NoticeBots(npc, mob, At(npc));

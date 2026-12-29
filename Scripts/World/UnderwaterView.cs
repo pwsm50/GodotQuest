@@ -18,6 +18,7 @@ internal sealed partial class UnderwaterView : CanvasLayer
 
     private readonly ZoneRegions _water;
     private readonly ZoneSky _sky;
+    private readonly Func<Sea?> _sea;
     private readonly ShaderMaterial _shader = new();
     private readonly ColorRect _screen = new();
     private float _amount, _thinned, _portrait, _drip;
@@ -29,8 +30,9 @@ internal sealed partial class UnderwaterView : CanvasLayer
     internal bool InSlime { get; private set; }
     internal bool InSludge { get; private set; }
 
-    internal UnderwaterView(ZoneRegions water, ZoneSky sky, string zone)
+    internal UnderwaterView(ZoneRegions water, ZoneSky sky, string zone, Func<Sea?> sea)
     {
+        _sea = sea;
         Name = "UnderwaterView";
         // Over the 3D view, under every panel.
         Layer = -10;
@@ -73,7 +75,8 @@ internal sealed partial class UnderwaterView : CanvasLayer
         var subject = portrait > 0f ? ((CharacterShot)camera).Subject + Vector3.Up * .3f : default;
         ThinLava(portrait > 0f && (_water.IsLava(subject) || _water.IsSludge(subject)) ? portrait : 0f);
 
-        bool wet = _water.Contains(camera.GlobalPosition), sludge = wet && _water.IsSludge(camera.GlobalPosition), lava = wet && !sludge && _water.IsLava(camera.GlobalPosition), slime = wet && _water.IsSlime(camera.GlobalPosition);
+        var eye = _sea()?.Calm(camera.GlobalPosition) ?? camera.GlobalPosition;
+        bool wet = _water.Contains(eye), sludge = wet && _water.IsSludge(eye), lava = wet && !sludge && _water.IsLava(eye), slime = wet && _water.IsSlime(eye);
         if (wet != Submerged || lava != InLava || slime != InSlime || sludge != InSludge || wet && portrait != _portrait)
         {
             // The murk switches at once: a fade would show clear water for a moment.

@@ -32,7 +32,7 @@ A window made with `Folio` or `UiKit` needs nothing. Except:
 - `Skin.Own(part)`: an ornament of the default look that themes leave out.
 - `Skin.Dim` and `Skin.Alone`: see their comments.
 
-Never compare a style box or a color with the one a window set, as a theme may have replaced it. `SkinBox.Plain` and `Dresser.InkForTest` give checks the original.
+Never compare a style box or a color with the one a window set, as a theme may have replaced it. `SkinBox.Plain` and `Dresser.OwnInk` give checks the original.
 
 ## Fonts and frames
 

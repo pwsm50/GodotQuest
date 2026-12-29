@@ -38,7 +38,7 @@ internal static class Dresser
     private static bool _busy, _listening, _leaving;
     internal static int CountForTest => All.Count;
     /// <summary>The color that a window gave to a text, whatever theme is on.</summary>
-    internal static Color InkForTest(Control text) => All.TryGetValue(text.GetInstanceId(), out var worn) && worn.Inks.TryGetValue(FontColor, out var ink) ? ink.Own : text.GetThemeColor(FontColor);
+    internal static Color OwnInk(Control text) => All.TryGetValue(text.GetInstanceId(), out var worn) && worn.Inks.TryGetValue(FontColor, out var ink) ? ink.Own : text.GetThemeColor(FontColor);
 
     /// <summary>After another theme was chosen: takes off the old one, and puts on the new one if there is one.</summary>
     internal static void Refresh()

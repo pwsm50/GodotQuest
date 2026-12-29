@@ -98,7 +98,21 @@ public sealed partial class WorldSession
             Ladders = [.. from ladder in Ladder.In(ZoneCode) where ladder.Off != null select new ZonePaths.Climb(ladder.Foot, ladder.Top, ladder.Off.Value, ladder.Toward, ladder.IsRamp)],
         };
         Sky?.Under(faces, Map, Zone);
+        RollSea(faces);
         FindLand(faces);
+    }
+
+    /// <summary>The waves. Null on a server, which draws nothing.</summary>
+    internal Sea? Sea { get; private set; }
+
+    /// <summary>Whether a place is under the water that one sees, with its waves. For pictures and sounds, never for rules.</summary>
+    internal bool LooksUnderWater(Vector3 at) => Water?.Contains(Sea?.Calm(at) ?? at) == true;
+
+    private void RollSea(Vector3[] faces)
+    {
+        if (Sea != null || Zone == null || Zone.Waters.Count == 0) return;
+        WaterSurface.Stir(Zone.Waters.Select(w => w.Look), Water, Meta.Bounds, ZoneCode);
+        WorldRoot.AddChild(Sea = new Sea(Zone, faces, ZoneCode));
     }
 
     /// <summary>For checks: more ground than the zone has.</summary>
@@ -268,7 +282,7 @@ public sealed partial class WorldSession
         ZoneWalls walls = null!;
         Task<List<ZoneBlock>> meshTask = EngineWork.Run(() =>
         {
-            var cells = ZoneCacheReader.BuildBlocks(cellBytes, meta, zoneMaterials, out undersides, out walls, s => fire.Take(s) || smoke.Take(s) || rainbows.Take(s) || portal.Take(s));
+            var cells = ZoneCacheReader.BuildBlocks(cellBytes, zoneDir, meta, zoneMaterials, out undersides, out walls, s => fire.Take(s) || smoke.Take(s) || rainbows.Take(s) || portal.Take(s));
             fire.ReadEmitters(assetsRoot, zoneCode, meta.UnitScale);
             fire.Solve();
             smoke.Solve();
@@ -313,8 +327,7 @@ public sealed partial class WorldSession
 
         session.Sky = EnvironmentBuilder.Build(session.WorldRoot, zoneCode, opts.Shadows, benchmarkMode);
         session.Regions = ZoneRegions.TryLoad(assetsRoot, zoneCode, meta.UnitScale);
-        WaterSurface.Stir(zoneMaterials, session.Water, meta.Bounds, zoneCode);
-        if (session.Water != null) session.WorldRoot.AddChild(new UnderwaterView(session.Water, session.Sky, zoneCode));
+        if (session.Water != null) session.WorldRoot.AddChild(new UnderwaterView(session.Water, session.Sky, zoneCode, () => session.Sea));
 
         session.Zone = new ZoneRenderer { Name = "Zone" };
         session.WorldRoot.AddChild(session.Zone);

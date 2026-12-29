@@ -281,6 +281,7 @@ public static class MobClassDatabase
             MobSpell spell = ReadSpell(int.Parse(row.Name), row.Value);
             data.Spells[spell.Id] = spell;
         }
+        foreach (MobSpell own in RaidSpells.All) data.Spells[own.Id] = own;
         foreach (JsonProperty row in root.GetProperty("lists").EnumerateObject())
         {
             MobSpellList list = ReadList(int.Parse(row.Name), row.Value, data);
@@ -319,9 +320,7 @@ public static class MobClassDatabase
             .Select(e => new MobSpellEffect(e[0].GetInt32(), e[1].GetInt32(), e[2].GetInt32(), e[3].GetInt32(), e.GetArrayLength() > 5 ? e[5].GetInt32() : -1)).ToArray();
         bool good = Int("good") != 0;
         var resist = (ResistType)Math.Clamp(Int("resist"), 0, 5);
-        int hp = effects.Where(e => e.Kind is 0 or 79 or 100 or 101).Sum(e => Math.Sign(e.Base));
-        bool lasts = Int("durationFormula") != 0;
-        return new MobSpell
+        var spell = new MobSpell
         {
             Id = id, Name = Text("name"), CastSeconds = Int("cast") / 1000f, RecoverySeconds = Int("recovery") / 1000f, RecastSeconds = Int("recast") / 1000f,
             Mana = Int("mana"), RangeMeters = Int("range") * MetersPerUnit, AreaMeters = Int("area") * MetersPerUnit, RainSeconds = row.TryGetProperty("areaDuration", out JsonElement rain) ? rain.GetSingle() / 1000f : 0f, IgnoresWalls = row.TryGetProperty("ignoresWalls", out _), TargetType = Int("target"),
@@ -329,12 +328,19 @@ public static class MobClassDatabase
             OnYou = Text("onYou"), OnOther = Text("onOther"), PetType = Text("pet"), RecourseId = Int("recourse"), Push = Int("push"), Effects = effects,
             Destination = row.TryGetProperty("to", out JsonElement to)
                 ? new(to[0].GetString()!, to[1].GetSingle(), to[2].GetSingle(), to[3].GetSingle(), to[4].GetSingle()) : null,
-            Look = new AbilityDef
-            {
-                Id = "mob:" + id, Name = Text("name"), Kind = AbilityKind.Spell, Resist = resist, IsDebuff = !good, CastTimeSeconds = Int("cast") / 1000f,
-                TargetType = good ? AbilityTarget.Self : AbilityTarget.SingleEnemy,
-                DamageMax = !lasts && hp < 0 ? 1 : 0, HealMax = !lasts && hp > 0 ? 1 : 0, HpPerTick = lasts ? hp : 0,
-            },
+        };
+        return spell with { Look = LookOf(spell) };
+    }
+
+    internal static AbilityDef LookOf(MobSpell spell)
+    {
+        int hp = spell.Effects.Where(e => e.Kind is 0 or 79 or 100 or 101).Sum(e => Math.Sign(e.Base));
+        bool lasts = spell.DurationFormula != 0;
+        return new AbilityDef
+        {
+            Id = spell.EffectId, Name = spell.Name, Kind = AbilityKind.Spell, Resist = spell.Resist, IsDebuff = !spell.IsBeneficial, CastTimeSeconds = spell.CastSeconds,
+            TargetType = spell.IsBeneficial ? AbilityTarget.Self : AbilityTarget.SingleEnemy,
+            DamageMax = !lasts && hp < 0 ? 1 : 0, HealMax = !lasts && hp > 0 ? 1 : 0, HpPerTick = lasts ? hp : 0,
         };
     }
 

@@ -52,6 +52,8 @@ A ship appears only while its [expansion](expansions.md) is open. A round trip t
 ## Where the game differs
 
 - The routes and stops are EverQuest's, from the TAKP data of 2026-11-18. The waits at the piers are adjusted so that ships that meet do meet.
+- The Barrel Barge, the Muckskimmer and the Pirate Runners' Skiff lie 4.9 to 6 m lower than the database says, where their hulls hung in the air. Their model is a platform on two pontoons, and the platform is the deck. It now floats 0.8 m over the water, level with the dock in the Oasis, and the pontoons are under water (`RAFT` in `tools/build-boats.cjs`). At that dock they stand partly in the lake bed. Sabrina and The Gwenavyne have the same model but keep their height, because the pier at Erudin and the banks in Halas are as high as their platform.
+- The Bloated Belly lies 1.4 m lower in Timorous Deep, as deep in the water as the ships at Butcherblock.
 - Gangplanks are new. EverQuest's decks lie 1.4 m below the piers, and people jumped.
 - Icebreaker's western stop and some landing points on the shore are chosen by hand, at the nearest dry ground.
 - You are not harmed by a hull. It lets a swimmer in its way through.
@@ -63,8 +65,10 @@ A ship appears only while its [expansion](expansions.md) is open. A round trip t
 ## Code and checks
 
 - `tools/build-boats.cjs` writes `Scripts/Game/Content/Boats.json` and `RowBoats.json` from the TAKP dump. Stops and piers are in tables at its top. Change the script, not its output.
+- Gangplanks only lead to dry ground, never to the ground under water.
 - `Sailings` turns the clock into a place, `Ferries` holds the ships of a zone, their hulls and gangplanks, and `GameplaySession.Boats.cs` does the riding. `Ferries.Small.cs`, `GameplaySession.SmallBoats.cs` and `RowBook.cs` are for the small boats.
 - The Maiden's Voyage and the Icebreaker have animations (`Clips` in `Ferries`): `p01` at rest, `l02` repeats under way, and `l01` plays once between them. `l01` opens the sails of the Maiden's Voyage, but lifts the paddle wheel of the Icebreaker out of the water, so there it plays backwards when the ship leaves. Each game works this out from the ship's place, so nothing is sent for it.
-- The floor of a small boat lies 2 cm over the water. `BoatLid` lays an invisible sheet across the inside of the hull, which marks the picture (stencil value 1), and `water.gdshader` draws nothing there. It hides any water below the sheet, whatever its height, and moves with the boat. Ships have decks high over the water and need none.
+- The floor of a small boat lies 2 cm over the water. `BoatLid` lays an invisible sheet across the inside of the hull, which marks the picture (stencil value 1), and `water.gdshader` draws nothing there. It lies at 2.5 of the model's units, close under the rim, so that waves outside stay below it. It hides any water below the sheet, whatever its height, and moves with the boat. Ships have decks high over the water and need none.
+- On [waves](waves.md) boats are only drawn bobbing and tilting (`Ferries.Afloat`). A ship at a pier lies still, so that its gangplank fits. Their place, hull and deck stay on the calm water.
 - A ship that turns up in a zone already carries whoever stood on it (`Aboard` in `SpellDestination` and in the save).
 - `CAMP_CHECK_BOATS=rules` with `--self-test` checks the timetables. A list of zones, such as `CAMP_CHECK_BOATS=freporte,oot`, boards, rides and leaves every ship there, and steers every small boat. `CAMP_CHECK_ONLINE_ONLY=rowing` has two players share one. `CAMP_CHECK_BOATS="voyage:Stormbreaker"` rides one ship through all its zones. `CAMP_CHECK_BOATS_WALK=1` limits a zone run to the gangplanks and the key.

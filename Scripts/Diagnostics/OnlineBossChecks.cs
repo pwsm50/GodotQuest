@@ -21,8 +21,8 @@ internal static class OnlineBossChecks
         foreach (var npc in found)
         {
             var (mob, boss) = (game.MobOf(npc)!, RaidTuning.Find(npc.Def.NpcTypeId)!);
-            check(npc.Def.IsRaidBoss && mob.MaxHp == boss.Now.Hp && mob.Hp == mob.MaxHp && mob.DamageMax == boss.Now.Max && mob.SpellPower == boss.Spells && mob.IsTuned && mob.Profile.Has(MobSpecial.StunImmune),
-                $"{npc.Name} has {mob.MaxHp} health of {boss.Now.Hp}, hits to {mob.DamageMax} of {boss.Now.Max}, spells times {mob.SpellPower}, and cannot be stunned");
+            check(npc.Def.IsRaidBoss && mob.MaxHp == boss.Now.Hp && mob.Hp == mob.MaxHp && mob.DamageMax == boss.Now.Max && mob.SpellPower == boss.Spells && mob.IsTuned && (mob.Profile.Has(MobSpecial.StunImmune) || mob.Raid is { StunnableSeconds: > 0f }),
+                $"{npc.Name} has {mob.MaxHp} health of {boss.Now.Hp}, hits to {mob.DamageMax} of {boss.Now.Max}, spells times {mob.SpellPower}, and is steady");
         }
         if (found.Count == 0) return;
 
