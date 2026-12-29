@@ -1,5 +1,10 @@
 # EverQuest changelog
 
+## Unreleased — Dots on the maps follow the zoom
+
+- The dots of creatures on the mini map and the full map are 4 pixels wide furthest out and grow to 15 pixels closest in. Small dots are as easy to point at and click as large ones.
+- The red ring of your target and the ring of the creature you follow keep their size.
+
 ## Unreleased — Night vision from the first moment
 
 - Night vision from your race, worn items and lasting spells already shows at character select and in the zone behind a wormhole. The world no longer jumps from dark to bright when you enter. The brightness setting counts there too.
