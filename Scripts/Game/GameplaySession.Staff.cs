@@ -30,7 +30,7 @@ public partial class GameplaySession
         {
             w.Write(number);
             w.Write((ushort)tells.Count);
-            foreach (var t in tells) { w.Write(t.With); w.Write(t.Mine); w.Write(t.Text!); }
+            foreach (var t in tells) { w.Write(t.With); w.Write(t.Mine); w.Write(t.Text); }
         });
 
     private PetitionWindow NewPetitions() => new()

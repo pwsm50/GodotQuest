@@ -4,7 +4,8 @@ using static CampCheck.UI.Folio;
 namespace CampCheck.UI;
 
 /// <summary>
-/// Where a player picks the private tells that the staff of a server may read: whose, how far back, and line by line. Nothing is picked at
+/// Where a player picks the private tells that the staff of a server may read: whose and how far back. A conversation goes along whole, so
+/// that nobody can show only one side of it. Nothing is picked at
 /// first, nothing is remembered for the next time, and the right side is exactly what the staff gets. The warning and the last question
 /// cannot be turned off. docs/reference/game-masters.md, "Private tells".
 /// </summary>
@@ -20,7 +21,6 @@ internal sealed partial class ShareTellsWindow : CanvasLayer
     private readonly Button _share, _yes, _no;
     private readonly Control _asking;
     private readonly Dictionary<string, int> _spans = new(StringComparer.OrdinalIgnoreCase);
-    private readonly HashSet<KeptTell> _left = new(ReferenceEqualityComparer.Instance);
     private List<KeptTell> _tells = [];
     private DateTime _now;
     private int _number;
@@ -64,10 +64,9 @@ internal sealed partial class ShareTellsWindow : CanvasLayer
         // What arrives from now on stays out of it, so that nothing slips in while the player reads.
         (_number, _tells, _now) = (number, tells, DateTime.UtcNow);
         _spans.Clear();
-        _left.Clear();
         _badge.Text = number == 0 ? "For your newest petition" : $"For petition {number}";
-        _warning.Text = "Every Guide, Senior Guide and GM who looks after your petition, and the host of this server, can open what stands on the right. They get nothing else: no other tells, and no group, guild, raid or channel chat. "
-            + "A player whom you report does not see it. You are told who opens it. You can take it back at any time, but whoever has read it knows it.";
+        _warning.Text = "Every Guide and GM who looks after your petition, and the host, can open what stands on the right: every tell with that person since then, theirs and yours. "
+            + "They get no other tells, and no group, guild, raid or channel chat. A player whom you report sees none of it. You are told who opens it, and can take it back at any time, but not out of anybody's memory.";
         _asking.Hide();
         ShowPeople();
         ShowSeen();
@@ -81,7 +80,6 @@ internal sealed partial class ShareTellsWindow : CanvasLayer
         // Nothing of it stays behind.
         (_tells, _number) = ([], 0);
         _spans.Clear();
-        _left.Clear();
         Clear(_people);
         Clear(_seen);
     }
@@ -94,15 +92,7 @@ internal sealed partial class ShareTellsWindow : CanvasLayer
         ShowSeen();
     }
 
-    internal void LeaveOut(KeptTell tell)
-    {
-        if (!_left.Remove(tell)) _left.Add(tell);
-        _asking.Hide();
-        ShowSeen();
-    }
-
-    private IEnumerable<KeptTell> InReach => _tells.Where(t => Spans[_spans.GetValueOrDefault(t.With)].Minutes is var m && m > 0 && (_now - t.At).TotalMinutes <= m);
-    internal List<KeptTell> Picked => InReach.Where(t => t.Text != null && !_left.Contains(t)).ToList();
+    internal List<KeptTell> Picked => _tells.Where(t => Spans[_spans.GetValueOrDefault(t.With)].Minutes is var m && m > 0 && (_now - t.At).TotalMinutes <= m).ToList();
 
     private void ShowPeople()
     {
@@ -125,31 +115,21 @@ internal sealed partial class ShareTellsWindow : CanvasLayer
     private void ShowSeen()
     {
         Clear(_seen);
-        foreach (var tell in InReach)
-        {
-            bool shared = tell.Text != null && !_left.Contains(tell);
-            var row = new HBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
-            row.AddThemeConstantOverride("separation", 12);
-            _seen.AddChild(row);
-            string words = tell.Text == null ? "(in a language you do not fully know, stays private)" : shared ? tell.Text : "(left out: they see that something is missing here, but not what)";
-            var label = Txt(row, $"{tell.At.ToLocalTime():HH:mm}  {(tell.Mine ? $"You to {tell.With}" : $"{tell.With} to you")}: {words}", 0, 0, 10, 10, 21, shared ? White : "7d776c", wrap: true);
-            label.ClipText = false;
-            label.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-            label.CustomMinimumSize = new(SeenWide - 140, 0);
-            if (tell.Text == null) continue;
-            var button = Btn(row, shared ? "Leave out" : "Put back", 0, 0, 120, 40, () => LeaveOut(tell), size: 18);
-            button.CustomMinimumSize = new(120, 40);
-            button.SizeFlagsVertical = Control.SizeFlags.ShrinkBegin;
-        }
         var picked = Picked;
+        foreach (var tell in picked)
+        {
+            var label = Txt(_seen, $"{tell.At.ToLocalTime():HH:mm}  {(tell.Mine ? $"You to {tell.With}" : $"{tell.With} to you")}{(tell.Note == "" ? "" : $" ({tell.Note})")}: {tell.Text}", 0, 0, 10, 10, 21, White, wrap: true);
+            label.ClipText = false;
+            label.CustomMinimumSize = new(SeenWide, 0);
+        }
         string count = picked.Count == 1 ? "1 private tell" : $"{picked.Count} private tells";
         string names = string.Join(", ", picked.Select(t => t.With).Distinct(StringComparer.OrdinalIgnoreCase));
-        _none.Text = _tells.Count == 0 ? "You have no tells since you started the game" : _seen.GetChildCount() == 0 ? "Nothing. All of your tells are private" : "";
+        _none.Text = _tells.Count == 0 ? "You have no tells since you started the game" : picked.Count == 0 ? "Nothing. All of your tells are private" : "";
         _count.Text = picked.Count == 0 ? "" : $"The staff will read {count}";
         _share.Text = picked.Count == 0 ? "Nothing picked" : $"Share {count}";
         _share.Disabled = picked.Count == 0;
         _question.Text = $"Let the staff read {count} with {names}?";
-        _detail.Text = "The Guides and GMs who look after your petition and the host of this server will be able to read every word that you have picked, both what you wrote and what was written to you. If anything in it is too personal, go back and leave it out.";
+        _detail.Text = "The Guides and GMs who look after your petition and the host of this server will be able to read every word that you have picked, both what you wrote and what was written to you. Single tells cannot be left out. If anything in it is too personal, go back and pick a shorter time.";
         _yes.Text = $"Yes, let them read {(picked.Count == 1 ? "it" : $"these {picked.Count}")}";
     }
 
