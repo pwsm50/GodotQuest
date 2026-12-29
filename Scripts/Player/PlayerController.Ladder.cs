@@ -53,7 +53,7 @@ public partial class PlayerController
     {
         free = false;
         bool was = _ladder != null;
-        if (_dead || _sitting || _lying || Flying || DebugMovement || _mount != null || _launch != null)
+        if (_dead || _sitting || _lying || Flying || _mount != null || _launch != null)
         {
             if (was) LetGo();
             free = was;
@@ -67,7 +67,8 @@ public partial class PlayerController
         }
         var ladder = _ladder!;
         var at = GlobalPosition;
-        if (jump)
+        // Whoever jumps or swims up against a ladder means to catch it.
+        if (jump && was)
         {
             LetGo();
             Velocity = ladder.Toward * -2.5f + Vector3.Up * 2.5f;

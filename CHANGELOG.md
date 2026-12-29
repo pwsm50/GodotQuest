@@ -9,6 +9,26 @@
 - Some blows and heals had two lines, one with the spell and one with the number. They have one now.
 - Servers and games need to be updated together.
 
+## Unreleased — Target windows can be resized
+
+- Pull the left or right side of the player, target or target's target frame to make only the bars longer or shorter. A corner still scales the whole frame.
+- The Extended Targets window resizes in width and height by itself. Text and rows keep their size, and more height shows more targets.
+- A frame that is snapped above or below another window takes its width without larger text.
+
+## Unreleased — Snapped frames no longer cover the target's effects
+
+- A window snapped above or below the target frame leaves room for the effect icons. Groups you already made correct themselves.
+
+## Unreleased — Windows snap only with Ctrl
+
+- Hold Ctrl while you drag a window to snap it to another one. Without Ctrl nothing snaps. Ctrl still pulls a window out of its group, and it can snap somewhere else in the same drag.
+- A bag that is snapped to another window no longer gets larger or smaller slots. It stretches along the edge by whole rows or columns. Bags that were already snapped go back to normal slots by themselves.
+
+## Unreleased — Ladders work with the debug tools on
+
+- With debug mode on, no ladder could be climbed. Now they can, except while you fly.
+- Holding jump while you swim or leap at a ladder no longer makes you miss it.
+
 ## Unreleased — Creatures on the mini map no longer flicker
 
 - With the mini map at the top edge of the screen, everything marked on it flickered while you ran south, and at the left edge while you ran east. The full map could lose its marks when part of it was off the screen.
@@ -47,9 +67,9 @@
 
 ## Unreleased — Windows that snap together
 
-- Drag a window near an edge of another one and let go: it lies against that edge and takes its width or height. An outline shows where it will go. This works for chat, hotbars, bags, frames, the maps and all other windows.
+- Hold Ctrl, drag a window near an edge of another one and let go: it lies against that edge and takes its width or height. An outline shows where it will go. This works for chat, hotbars, bags, frames, the maps and all other windows.
 - Windows that are snapped together move as one, and pulling one to another size takes its neighbors along.
-- Hold Ctrl while you drag to move one window out of its group, or to place a window without snapping.
+- Hold Ctrl while you drag to move one window out of its group.
 - The compass, the experience bar, the cast bar and the performance strip only snap above or below other windows.
 - Groups belong to each character, and `/ui` copies them too.
 

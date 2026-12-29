@@ -10,12 +10,14 @@ internal partial class PlayerFrame : PanelContainer, ILook
     private static string FileName => UiLooks.FrameFile;
     private const int BarHeight = 18, BarStep = 21, FirstBar = 40, PortraitSize = 92, LevelSize = 20, TextSize = 16;
     private static readonly string[] Titles = ["HP", "Mana", "Stamina"];
+    internal static readonly FreeSize Free=new(270,1600);
     private float _rowWidth = 420;
     private readonly Control _body, _dismiss;
     private readonly Panel _menu;
     private readonly Label _name, _level;
     private readonly Gauge[] _bars = new Gauge[3];
     private object? _who;
+    private bool _newTarget;
     private readonly StyleBoxFlat _skin = Style("101219ed", "78613b", 16);
     private CharacterState? _character;
     private string? _assets;
@@ -86,6 +88,7 @@ internal partial class PlayerFrame : PanelContainer, ILook
         ReadChoices();
         LayoutFrame();
         PlaceEffects();
+        if (_effects!=null) KeepRoom();
         Paint();
     }
 
@@ -171,6 +174,7 @@ internal partial class PlayerFrame : PanelContainer, ILook
                 SavePreference(_key,"above",_above);
                 _dismiss.Hide();
                 PlaceEffects();
+                KeepRoom();
             },size:20);
         _menu.Position = at.Clamp(Vector2.Zero,(_dismiss.Size-_menu.Size).Max(Vector2.Zero));
         _dismiss.Show();
@@ -311,6 +315,32 @@ internal partial class PlayerFrame : PanelContainer, ILook
     /// <summary>Where the frame starts in its slot. The effects' row keeps its place while it is empty.</summary>
     internal float SpaceAbove=>_above ? EffectRoom : 0;
 
+    /// <summary>What the icons of a target take outside of the frame, so that a window snapped there leaves them room.
+    /// One row is always kept free, or everything would jump with the first effect.</summary>
+    internal (float Above,float Below) Outside=>_effects==null || _member ? (0,0) : _above ? (_room,0) : (0,_room);
+    internal Rect2 EffectsForTest=>_effects!.GetGlobalRect();
+    internal void PlaceEffectsForTest(bool above) { _above=above; PlaceEffects(); KeepRoom(); }
+    private float _room=EffectStrip.RoomFor(1);
+    private int _roomRows=1;
+    private bool _roomAbove;
+    private Tween? _opening;
+
+    /// <summary>Opens for further rows, and closes again only for another target.</summary>
+    private void KeepRoom()
+    {
+        if (_member) return;
+        if (_roomAbove!=_above) { _roomAbove=_above; WindowSnap.Touch(this); }
+        int rows=Math.Max(_effects!.Rows,_newTarget ? 1 : _roomRows);
+        _newTarget=false;
+        if (rows==_roomRows) return;
+        _roomRows=rows;
+        _opening?.Kill();
+        void Open(float room) { _room=room; WindowSnap.Touch(this); }
+        if (!IsInsideTree()) { Open(EffectStrip.RoomFor(rows)); return; }
+        _opening=CreateTween();
+        _opening.TweenMethod(Callable.From<float>(Open),_room,EffectStrip.RoomFor(rows),.2);
+    }
+
     private void PlaceEffects()
     {
         if (_effects==null) return;
@@ -326,6 +356,7 @@ internal partial class PlayerFrame : PanelContainer, ILook
         {
             // Somebody else with less health has not lost any.
             _who=who;
+            _newTarget=true;
             foreach (var bar in _bars) bar.Forget();
         }
         int rows=player!=null ? 3 : max>0 ? 1 : 0;
@@ -353,6 +384,7 @@ internal partial class PlayerFrame : PanelContainer, ILook
         if(level>0 && LevelColor!=(levelColor??Colors.White)) _level.AddThemeColorOverride("font_color",levelColor??Colors.White);
         _effects?.Sync(effects??Array.Empty<ActiveEffect>());
         PlaceEffects();
+        if (_effects!=null) KeepRoom();
     }
 
     public void Refresh()
