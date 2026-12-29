@@ -51,7 +51,6 @@ internal static class GmChecks
         await picture("gm-share-nothing");
         ((Dropdown)game.Sharing.FindChildren("*", "OptionButton", true, false)[0]).Selected = 3;
         game.Sharing.Pick("Grimtooth", 3);
-        game.Sharing.LeaveOut(tells[4]);
         await picture("gm-share");
         game.Sharing.ShareForTest.EmitSignal(BaseButton.SignalName.Pressed);
         await picture("gm-share-sure");
@@ -213,8 +212,8 @@ internal static class GmChecks
         Check(sharing.Visible && sharing.Picked.Count == 0 && sharing.ShareForTest.Disabled && sharing.WarningForTest.Contains("GM"), "the window to share tells warns, and picks nothing by itself");
         sharing.Pick("Second", 6);
         int all = sharing.Picked.Count;
-        sharing.LeaveOut(sharing.Picked.Single(t => t.Text == "my secret word"));
-        Check(all >= 4 && sharing.Picked.Count == all - 1, $"the player picks a person, how far back, and leaves out single lines ({all - 1} of {all})");
+        Check(all >= 4 && sharing.Picked.Any(t => t.Mine) && sharing.Picked.Any(t => !t.Mine), $"the player picks a person and how far back, and both sides go along ({all} tells)");
+        var missing = sharing.Picked.Where(t => t.Text != "my secret word").ToList();
         await Picture("gm-6-share", .5);
         sharing.ShareForTest.EmitSignal(BaseButton.SignalName.Pressed);
         Check(sharing.AsksForTest, "then the game asks once more");
@@ -224,18 +223,18 @@ internal static class GmChecks
         Check(!File.Exists(shares) && sharing.Visible && !sharing.AsksForTest, "a no shares nothing");
         friend.Say(ChatKind.Tell, first, "too late for this");
         await Until(() => Shows("too late for this"), "one more tell", 5);
-        Check(sharing.Picked.Count == all - 1, "and what arrives meanwhile does not slip in");
+        Check(sharing.Picked.Count == all, "and what arrives meanwhile does not slip in");
         sharing.ShareForTest.EmitSignal(BaseButton.SignalName.Pressed);
         sharing.YesForTest.EmitSignal(BaseButton.SignalName.Pressed);
-        await Until(() => Shows($"The staff can now read {all - 1} private tells with Second"), "the sharing", 5);
+        await Until(() => Shows($"The staff can now read {all} private tells with Second"), "the sharing", 5);
         await Until(() => view.Contains("\"Shared\":[{"), "word of it in the Guide's window", 5);
         string kept = File.ReadAllText(shares);
-        Check(kept.Contains("another secret") && !kept.Contains("my secret word") && !kept.Contains("too late"), "the server has exactly those");
+        Check(kept.Contains("another secret") && kept.Contains("my secret word") && !kept.Contains("too late"), "the server has exactly those");
         Check(!view.Contains("another secret"), "the Guide sees that there are some, but no text before opening them");
         Do("petitions", "1 tells");
         await Until(() => view.Contains("another secret"), "the text", 5);
         await Until(() => Shows("Second, Guide, has opened the"), "word to the player", 5);
-        Check(!view.Contains("my secret word") && view.Contains("left out here by"), "opening them shows no more than that, and where something is missing, and the player hears of it");
+        Check(view.Contains("my secret word") && !view.Contains("too late") && view.Contains("1 newer with Second"), "opening them shows no more than that, and that one came meanwhile, and the player hears of it");
         server("petitions 1 tells");
         await Until(() => Said("Private tells are not shown in this window"), "the refusal in the server's window", 5);
         server("backup");
@@ -244,8 +243,12 @@ internal static class GmChecks
         using (var zip = System.IO.Compression.ZipFile.OpenRead(Directory.GetFiles(Path.Combine(files, "backups"), "*.zip").Order().Last()))
             Check(zip.Entries.Any(e => e.Name == "petitions.json") && !zip.Entries.Any(e => e.Name.Contains("sharedtells")), "backups leave them out");
         app.Online!.Tell(Msg.ShareTells, w => { w.Write(1); w.Write((ushort)1); w.Write("Second"); w.Write(false); w.Write("I hate you all"); });
-        await Until(() => Shows("could not confirm any"), "the refusal of a made-up tell", 5);
+        await Until(() => Shows("could not confirm these tells"), "the refusal of a made-up tell", 5);
         Check(!File.ReadAllText(shares).Contains("hate"), "nobody can make up a tell");
+        // A changed game leaves one out: only what comes after the hole is a whole conversation.
+        app.Online.Tell(Msg.ShareTells, w => { w.Write(1); w.Write((ushort)missing.Count); foreach (var t in missing) { w.Write(t.With); w.Write(t.Mine); w.Write(t.Text); } });
+        await Until(() => Shows("could not confirm") && Shows("older ones"), "the server's answer", 5);
+        Check(File.ReadAllText(shares) is var rest && !rest.Contains("my secret word") && !rest.Contains("I am with you") && rest.Contains("another secret"), "nobody can leave a tell out of the middle: what lies before the hole is not taken");
         friend.Tell(Msg.ShareTells, w => { w.Write(1); w.Write((ushort)0); });
         await Wait(.3);
         Check(File.Exists(shares), "nor change what somebody else shares");

@@ -58,10 +58,10 @@ A targeted player can stand in for the name. Times are written `30m`, `12h` or `
 Tells can hold very personal things, so this is a hard line (Paul, December 29, 2026): the staff reads only what the player has picked, and the player is warned plainly before.
 
 - Nothing private ever goes along by itself. A report brings open chat only.
-- **Share private tells** at a petition or report, or `/sharetells`, opens a window with a red warning. The player picks for each person how far back: nothing (always the start), 5, 15 or 30 minutes, an hour, 3 hours, or everything since the game was started. Single lines can be left out. The right side is exactly what the staff gets.
+- **Share private tells** at a petition or report, or `/sharetells`, opens a window with a red warning. The player picks for each person how far back: nothing (always the start), 5, 15 or 30 minutes, an hour, 3 hours, or everything since the game was started. Every tell with that person since then goes along, from both sides, also from somebody they ignore or in a language they do not know. Single ones cannot be left out, so that nobody can show only one side (Paul, December 29, 2026). The right side is exactly what the staff gets.
 - The game asks once more. This question has no "Never ask again", and no choice is remembered for the next time.
 - The staff sees with whom, how many and from when, and has to open the text. The player hears each time who has opened it, and the petition lists them.
-- Where a line was left out, the staff sees that something is missing, but not what.
+- The server checks that nothing is missing in between. If a changed game leaves a tell out, only what comes after it is taken. Tells that arrive while the player decides stay out, and the staff sees how many.
 - **Take tells back** or `/sharetells off` deletes them from the server at once. So does closing or withdrawing the petition. What somebody has read, they know.
 - A player who is reported does not see the report or the tells. Every rank that can open the petition can open its tells, and so can the host, on the settings page.
 - Tells can be shared only for one's own open petition.

@@ -4,7 +4,7 @@ using System.Text;
 namespace CampCheck.Net;
 
 // Private tells are nobody's business but the players'. The server keeps no text of them. Somebody who asks the staff for help can let it read
-// tells that they pick themselves, line by line. The staff never gets to see anything else, and the player hears who has opened them.
+// their tells with somebody, whole, from a moment that they choose. The staff never gets to see anything else, and the player hears who has opened them.
 // docs/reference/game-masters.md, "Private tells".
 internal sealed partial class GameServer
 {
@@ -50,25 +50,29 @@ internal sealed partial class GameServer
         string me = guest.Look.Name;
         var marks = _tellMarks.GetValueOrDefault(guest.Character) ?? [];
         var found = new List<(int At, SharedTell Tell)>();
-        int next = 0;
-        foreach (var (with, mine, text) in wanted)
+        // Whoever shares a conversation shares all of it since some moment, both sides. Something missing in between, which only a changed game
+        // could send, or a line that was never written, and the older part is not taken.
+        foreach (var talk in wanted.GroupBy(t => t.With, StringComparer.OrdinalIgnoreCase))
         {
-            byte[] mark = mine ? MarkOf(me, with, text) : MarkOf(with, me, text);
-            int at = marks.FindIndex(Math.Min(next, marks.Count), m => m.Mark.AsSpan().SequenceEqual(mark));
-            if (at < 0) continue;
-            next = at + 1;
-            found.Add((at, new(marks[at].At, marks[at].With, mine, text, 0)));
+            var whole = Enumerable.Range(0, marks.Count).Where(i => marks[i].With.Equals(talk.Key, StringComparison.OrdinalIgnoreCase)).ToList();
+            var said = talk.Select(t => (Tell: t, Mark: t.Mine ? MarkOf(me, t.With, t.Text) : MarkOf(t.With, me, t.Text))).ToList();
+            for (int skip = 0; skip < said.Count; skip++)
+            {
+                int many = said.Count - skip, first = whole.Count - many;
+                while (first >= 0 && !Enumerable.Range(0, many).All(k => marks[whole[first + k]].Mark.AsSpan().SequenceEqual(said[skip + k].Mark))) first--;
+                if (first < 0) continue;
+                // Mostly tells that came while the player was still deciding.
+                int newer = whole.Count - first - many;
+                for (int k = 0; k < many; k++)
+                {
+                    var (at, with, _) = marks[whole[first + k]];
+                    found.Add((whole[first + k], new(at, with, said[skip + k].Tell.Mine, said[skip + k].Tell.Text, k == many - 1 ? newer : 0)));
+                }
+                break;
+            }
         }
-        if (found.Count == 0) { Say("The server could not confirm any of these tells, so nothing was shared. It cannot confirm tells from before its last start."); return; }
-        // Whoever reads them has to know where the player left something out, but not what.
-        for (int i = 0; i < found.Count; i++)
-        {
-            var (at, tell) = found[i];
-            int before = found.Take(i).ToList().FindLastIndex(f => f.Tell.With == tell.With);
-            if (before < 0) continue;
-            int skipped = Enumerable.Range(found[before].At + 1, at - found[before].At - 1).Count(k => marks[k].With == tell.With);
-            found[i] = (at, tell with { LeftOut = skipped });
-        }
+        found.Sort((a, b) => a.At.CompareTo(b.At));
+        if (found.Count == 0) { Say("The server could not confirm these tells, so nothing was shared. It cannot confirm tells from before its last start."); return; }
         _store.Share(one.Number, found.ConvertAll(f => f.Tell));
         Unread(one.Number);
         one.ReadBy.Clear();
@@ -76,7 +80,7 @@ internal sealed partial class GameServer
         string names = string.Join(", ", found.Select(f => f.Tell.With).Distinct());
         NoteDeed(guest, "lets the staff read tells for", null, $"petition {one.Number}", $"{found.Count}, with {names}");
         Tell(StaffHere.Where(g => g != guest && SeenBy(g).Contains(one)).ToList(), $"{me} lets you read {Tells(found.Count)} with {names} for petition {one.Number}.");
-        Say($"The staff can now read {Tells(found.Count)} with {names} for petition {one.Number}, and no others.{(found.Count < wanted.Count ? $" The server could not confirm {wanted.Count - found.Count}, so those stay private." : "")} /sharetells off takes them back.");
+        Say($"The staff can now read {Tells(found.Count)} with {names} for petition {one.Number}, and no others.{(found.Count < wanted.Count ? $" The server could not confirm {wanted.Count - found.Count} older ones, so those stay private." : "")} /sharetells off takes them back.");
     }
 
     private static string Tells(int count) => count == 1 ? "1 private tell" : $"{count} private tells";
@@ -119,8 +123,8 @@ internal sealed partial class GameServer
         var lines = new List<string>();
         foreach (var t in shared)
         {
-            if (t.LeftOut > 0) lines.Add($"({t.LeftOut} with {t.With} left out here by {one.Name})");
             lines.Add($"{t.At:yyyy-MM-dd HH:mm:ss} UTC  {(t.Mine ? one.Name : t.With)} to {(t.Mine ? t.With : one.Name)}: {t.Text}");
+            if (t.Newer > 0) lines.Add($"({t.Newer} newer with {t.With} are not among these)");
         }
         return lines;
     }

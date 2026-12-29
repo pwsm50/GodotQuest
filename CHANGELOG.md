@@ -23,7 +23,7 @@
 
 - The host of a server can make characters Guides, Senior Guides or GMs: `gm <character> [guide, senior, gm or off]` in the server's window, or on the settings page. Others see the rank at the name and in `/who`.
 - Players ask for help with `/petition` and report somebody with `/report`, which takes the last 30 lines of open chat along, and never tells, group, guild, raid or channel chat. The staff answers in a window (`/petitions`), the host on the settings page.
-- The staff can read private tells only if the player picks them with `/sharetells`: whose, how far back, and line by line, after a plain warning. The player hears who opens them and can take them back.
+- The staff can read private tells only if the player picks them with `/sharetells`: whose and how far back, after a plain warning. Both sides of a conversation go along whole. The player hears who opens them and can take them back.
 - The staff can find, go to and summon players, hide, warn, mute, freeze, send away, suspend and ban, call the dead back, bring corpses, and give back lost items. Each rank has its own limits, the server checks every command, and everything is written down. See [game masters](docs/reference/game-masters.md).
 - Servers and games have to be updated together.
 
