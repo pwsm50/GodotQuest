@@ -11,7 +11,7 @@ System.Text.Encoding.RegisterProvider(System.Text.CodePagesEncodingProvider.Inst
 string Option(string name, string fallback = null) { int i = Array.IndexOf(args, "--" + name); return i >= 0 && i + 1 < args.Length ? args[i + 1] : fallback; }
 if (Option("eq") is not { } eq || !File.Exists(Path.Combine(eq, "global_chr.s3d")))
 {
-    Console.WriteLine("Usage: EqExtractor --eq <EverQuest folder> [--into <name>] [--what zones|mobs|items|held|all|index] [--only a,b] [--part 1/4] [--resume] [--assets <folder>]");
+    Console.WriteLine("Usage: EqExtractor --eq <EverQuest folder> [--into <name>] [--what zones|mobs|items|held|all|index|poses] [--only a,b] [--part 1/4] [--resume] [--assets <folder>]");
     return 1;
 }
 eq = Path.GetFullPath(eq).TrimEnd('\\', '/') + Path.DirectorySeparatorChar; // Lantern concatenates folder + name
@@ -22,6 +22,12 @@ var only = Option("only")?.Split(',').ToHashSet(StringComparer.OrdinalIgnoreCase
 var part = Option("part", "1/1").Split('/').Select(int.Parse).ToArray();
 var world = Path.Combine(assets, into);
 var root = world + Path.DirectorySeparatorChar;
+if (what == "poses")
+{
+    var quiet = new Settings("", new EmptyLogger());
+    typeof(Settings).GetProperty("EverQuestDirectory").SetValue(quiet, eq);
+    return Poses.Run(eq, world, only, Console.Out, new EmptyLogger(), quiet) > 0 ? 2 : 0;
+}
 Directory.CreateDirectory(world);
 
 var manifestPath = Path.Combine(assets, "manifest.json");
