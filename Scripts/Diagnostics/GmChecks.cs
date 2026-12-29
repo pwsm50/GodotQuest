@@ -28,9 +28,9 @@ internal static class GmChecks
         Petition.Line Line(string from, string text, bool staff = false) => new(now, from, text, staff);
         List<StaffView.Case> cases =
         [
-            new(14, "Thessaly", "Petition", "", "Greater Faydark, 104, 86", now, true, "Firsty", "", true, [Line("Thessaly", "My corpse fell through the floor under Kelethin and I cannot reach it. It has all of my armor on it."), Line("Firsty", "I am on my way.", true), Line("Thessaly", "Thank you!")], []),
-            new(13, "Brannoc", "Report about Grimtooth", "Grimtooth", "East Commonlands", now, true, "", "", false, [Line("Brannoc", "Shouts insults at everybody at the tunnel")], [.. Enumerable.Range(1, 12).Select(i => $"22:51:{i:00} UTC  Shout Grimtooth: something rude, line {i}")]),
-            new(9, "Mira", "Petition", "", "Qeynos", now, false, "Firsty", "closed by Firsty", true, [Line("Mira", "How do I bind?")], []),
+            new(14, "Thessaly", "Petition", "", "Greater Faydark, 104, 86", now, true, "Firsty", "", true, [Line("Thessaly", "My corpse fell through the floor under Kelethin and I cannot reach it. It has all of my armor on it."), Line("Firsty", "I am on my way.", true), Line("Thessaly", "Thank you!")], [], [], [], null),
+            new(13, "Brannoc", "Report about Grimtooth", "Grimtooth", "East Commonlands", now, true, "", "", false, [Line("Brannoc", "Shouts insults at everybody at the tunnel")], [.. Enumerable.Range(1, 12).Select(i => $"22:51:{i:00} UTC  Shout Grimtooth: something rude, line {i}")], [new("Grimtooth", 3, now.AddMinutes(-20), now)], ["Firsty, GM"], null),
+            new(9, "Mira", "Petition", "", "Qeynos", now, false, "Firsty", "closed by Firsty", true, [Line("Mira", "How do I bind?")], [], [], [], null),
         ];
         List<StaffView.Person> people = [new("Brannoc", "12 Paladin", "East Commonlands", "", StaffRank.None), new("Firsty", "50 Warrior", "Greater Faydark", "hidden", StaffRank.GameMaster), new("Grimtooth", "14 Shaman", "East Commonlands", "frozen, muted", StaffRank.None), new("Thessaly", "22 Druid", "Greater Faydark", "", StaffRank.Guide)];
         var window = game.Petitions;
@@ -45,6 +45,17 @@ internal static class GmChecks
         window.Know(new(StaffRank.None, [], [], []));
         await picture("gm-player-empty");
         window.Close();
+        KeptTell Tell(int ago, string with, bool mine, string text) => new(now.AddMinutes(-ago), with, mine, text);
+        List<KeptTell> tells = [Tell(70, "Mira", false, "are you still coming tonight?"), Tell(69, "Mira", true, "yes, after dinner"), Tell(26, "Grimtooth", false, "give me that sword or you will regret it"), Tell(25, "Grimtooth", true, "I looted it fairly"), Tell(24, "Grimtooth", true, "my daughter is at the hospital, leave me alone tonight"), Tell(22, "Grimtooth", false, "I will train every guard in the zone onto you and I will do it again every single evening until you hand it over")];
+        game.Sharing.Open(13, tells);
+        await picture("gm-share-nothing");
+        ((Dropdown)game.Sharing.FindChildren("*", "OptionButton", true, false)[0]).Selected = 3;
+        game.Sharing.Pick("Grimtooth", 3);
+        game.Sharing.LeaveOut(tells[4]);
+        await picture("gm-share");
+        game.Sharing.ShareForTest.EmitSignal(BaseButton.SignalName.Pressed);
+        await picture("gm-share-sure");
+        game.Sharing.Close();
     }
 
     internal static async Task Online(CampCheckApp app, OnlineClient friend, string friendId, PlayerLook look, LoginForm form, string files, Action<string> server, Func<string, bool> Said, Func<string> Page, Action<bool, string> Check,
@@ -56,12 +67,14 @@ internal static class GmChecks
         var (rank, frozen, hidden) = (StaffRank.None, false, false);
         var journeys = new List<(string Place, Vector3? At)>();
         var owed = new List<Msg>();
+        string view = "";
         void Listen(OnlineClient to)
         {
             to.Heard += (kind, from, text, _) => told.Add($"{kind} {from}: {text}");
             to.Staffed += (kind, r) =>
             {
                 if (kind == Msg.Staff) { rank = (StaffRank)r.ReadByte(); r.ReadBoolean(); (hidden, frozen) = (r.ReadBoolean(), r.ReadBoolean()); }
+                if (kind == Msg.Petitions) view = r.ReadText();
                 if (kind == Msg.StaffMove) journeys.Add((r.ReadString(), r.ReadBoolean() ? new Vector3(r.ReadSingle(), r.ReadSingle(), r.ReadSingle()) : null));
             };
         }
@@ -189,6 +202,66 @@ internal static class GmChecks
         Check(petitions.Contains("something very rude"), "a report brings what was said in the open");
         Check(!petitions.Contains("secret") && !petitions.Contains("[Tell]"), "and no tell at all");
         Check(!(await Answer("petitions")).Contains("rude"), "whoever it is about does not get to see it");
+
+        // Private tells: only what the player picks, only after a second question, and only until they take it back.
+        string shares = Path.Combine(files, "sharedtells.json");
+        Do("watch", "on");
+        await Until(() => view.Contains("stuck in a tree"), "the Guide's window", 5);
+        Check((await Answer("petitions", "1 tells")).Contains("has not let anybody") && !view.Contains("secret"), "a Guide gets no tell that the player has not allowed");
+        var sharing = Game().Sharing;
+        Game().Petitions.ShareTells(1);
+        Check(sharing.Visible && sharing.Picked.Count == 0 && sharing.ShareForTest.Disabled && sharing.WarningForTest.Contains("GM"), "the window to share tells warns, and picks nothing by itself");
+        sharing.Pick("Second", 6);
+        int all = sharing.Picked.Count;
+        sharing.LeaveOut(sharing.Picked.Single(t => t.Text == "my secret word"));
+        Check(all >= 4 && sharing.Picked.Count == all - 1, $"the player picks a person, how far back, and leaves out single lines ({all - 1} of {all})");
+        await Picture("gm-6-share", .5);
+        sharing.ShareForTest.EmitSignal(BaseButton.SignalName.Pressed);
+        Check(sharing.AsksForTest, "then the game asks once more");
+        await Picture("gm-7-sure", .5);
+        sharing.NoForTest.EmitSignal(BaseButton.SignalName.Pressed);
+        await Wait(.3);
+        Check(!File.Exists(shares) && sharing.Visible && !sharing.AsksForTest, "a no shares nothing");
+        friend.Say(ChatKind.Tell, first, "too late for this");
+        await Until(() => Shows("too late for this"), "one more tell", 5);
+        Check(sharing.Picked.Count == all - 1, "and what arrives meanwhile does not slip in");
+        sharing.ShareForTest.EmitSignal(BaseButton.SignalName.Pressed);
+        sharing.YesForTest.EmitSignal(BaseButton.SignalName.Pressed);
+        await Until(() => Shows($"The staff can now read {all - 1} private tells with Second"), "the sharing", 5);
+        await Until(() => view.Contains("\"Shared\":[{"), "word of it in the Guide's window", 5);
+        string kept = File.ReadAllText(shares);
+        Check(kept.Contains("another secret") && !kept.Contains("my secret word") && !kept.Contains("too late"), "the server has exactly those");
+        Check(!view.Contains("another secret"), "the Guide sees that there are some, but no text before opening them");
+        Do("petitions", "1 tells");
+        await Until(() => view.Contains("another secret"), "the text", 5);
+        await Until(() => Shows("Second, Guide, has opened the"), "word to the player", 5);
+        Check(!view.Contains("my secret word") && view.Contains("left out here by"), "opening them shows no more than that, and where something is missing, and the player hears of it");
+        server("petitions 1 tells");
+        await Until(() => Said("Private tells are not shown in this window"), "the refusal in the server's window", 5);
+        server("backup");
+        await Until(() => Said("Backup of "), "a backup", 10);
+        await Wait(.5);
+        using (var zip = System.IO.Compression.ZipFile.OpenRead(Directory.GetFiles(Path.Combine(files, "backups"), "*.zip").Order().Last()))
+            Check(zip.Entries.Any(e => e.Name == "petitions.json") && !zip.Entries.Any(e => e.Name.Contains("sharedtells")), "backups leave them out");
+        app.Online!.Tell(Msg.ShareTells, w => { w.Write(1); w.Write((ushort)1); w.Write("Second"); w.Write(false); w.Write("I hate you all"); });
+        await Until(() => Shows("could not confirm any"), "the refusal of a made-up tell", 5);
+        Check(!File.ReadAllText(shares).Contains("hate"), "nobody can make up a tell");
+        friend.Tell(Msg.ShareTells, w => { w.Write(1); w.Write((ushort)0); });
+        await Wait(.3);
+        Check(File.Exists(shares), "nor change what somebody else shares");
+        Game().Petitions.TakeBack(1);
+        await Until(() => Shows("are private again") && !view.Contains("another secret"), "the end of it", 5);
+        Check(!File.Exists(shares) && !File.Exists(shares + ".bak"), "taking them back deletes them from the server, and the Guide's window loses them");
+        Game().Petitions.ShareTells(1);
+        sharing.Pick("Second", 1);
+        sharing.ShareForTest.EmitSignal(BaseButton.SignalName.Pressed);
+        sharing.YesForTest.EmitSignal(BaseButton.SignalName.Pressed);
+        await Until(() => File.Exists(shares), "sharing again", 5);
+        Do("petitions", "1 close all done");
+        await Until(() => Shows("are deleted from the server"), "the closed petition", 5);
+        Check(!File.Exists(shares) && !File.Exists(shares + ".bak"), "closing the petition deletes them too");
+        Check(!Directory.GetFiles(files).Any(f => File.ReadAllText(f).Contains("secret")) && !Page().Contains("secret"), "no file or window of the server has kept a word");
+        Do("watch", "off");
 
         // The host's own game master.
         server($"gm {first}");

@@ -33,7 +33,9 @@ internal sealed partial class GameServer
                     foreach (string path in Directory.EnumerateFiles(folder, "*", SearchOption.AllDirectories))
                     {
                         string name = Path.GetRelativePath(folder, path).Replace('\\', '/');
-                        if (name.StartsWith(WorldFolder + "/") || name.StartsWith(BackupFolder + "/") || name.EndsWith(".tmp")) continue;
+                        if (name.StartsWith(WorldFolder + "/") || name.StartsWith(BackupFolder + "/") || name.EndsWith(".tmp")
+                            // Private tells must be gone when their player takes them back.
+                            || name.StartsWith(ServerStore.SharedTellsFile)) continue;
                         // Saves replace whole files, so what is read here is never half of one.
                         byte[] bytes;
                         try

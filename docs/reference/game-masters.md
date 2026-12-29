@@ -19,6 +19,7 @@ The rank belongs to the character, not to the account. It works while they are o
 
 - `/petition text` asks for help. More text adds to the open petition, `/petition` alone shows it, `/petition delete` withdraws it. Answers come in the chat, or at the next login.
 - `/report name text` reports somebody. The last 30 lines of open chat (say, shout, `/ooc`, auction, emotes) that the reporter heard and said go with it. Tells, group, guild, raid and channel chat never do. The server keeps those lines only in memory until then.
+- `/sharetells` lets the staff read private tells that you pick, see [private tells](#private-tells). Without it they see none.
 - `/who gm` lists the staff who do not hide.
 
 A muted player can still petition, and can write tells to staff who are not hidden.
@@ -27,7 +28,7 @@ A muted player can still petition, and can write tells to staff who are not hidd
 
 | Command | From rank | What it does |
 | --- | --- | --- |
-| `/petitions` | Guide | The window with petitions, players and (for GMs) the log. `/petitions 3 take`, `reply text`, `up` (to the next rank) or `close text` |
+| `/petitions` | Guide | The window with petitions, players and (for GMs) the log. `/petitions 3 take`, `reply text`, `tells` (those the player has shared), `up` (to the next rank) or `close text` |
 | `/gmplayers`, `/find name` | Guide | Who is online and where, or one of them |
 | `/goto name`, `/summon name` | Guide | Go to a player or bring one, also to another zone |
 | `/hideme` | Guide | Players no longer see you, in the world, in `/who`, in tells and in announcements. Creatures ignore you, nothing hurts you, and you cannot fight |
@@ -52,6 +53,25 @@ A muted player can still petition, and can write tells to staff who are not hidd
 
 A targeted player can stand in for the name. Times are written `30m`, `12h` or `3d`. The host has the same commands in the server's window without the slash, except those that need somebody in the world.
 
+## Private tells
+
+Tells can hold very personal things, so this is a hard line (Paul, December 29, 2026): the staff reads only what the player has picked, and the player is warned plainly before.
+
+- Nothing private ever goes along by itself. A report brings open chat only.
+- **Share private tells** at a petition or report, or `/sharetells`, opens a window with a red warning. The player picks for each person how far back: nothing (always the start), 5, 15 or 30 minutes, an hour, 3 hours, or everything since the game was started. Single lines can be left out. The right side is exactly what the staff gets.
+- The game asks once more. This question has no "Never ask again", and no choice is remembered for the next time.
+- The staff sees with whom, how many and from when, and has to open the text. The player hears each time who has opened it, and the petition lists them.
+- Where a line was left out, the staff sees that something is missing, but not what.
+- **Take tells back** or `/sharetells off` deletes them from the server at once. So does closing or withdrawing the petition. What somebody has read, they know.
+- A player who is reported does not see the report or the tells. Every rank that can open the petition can open its tells, and so can the host, on the settings page.
+- Tells can be shared only for one's own open petition.
+
+Where they are: each game remembers its own tells in memory until it is closed (up to 500 for each character). The server keeps no text of tells. It keeps a mark of each (an HMAC with a key that is new at each start), so nobody can make up a tell. Tells from before the server's last start cannot be confirmed and so cannot be shared. Shared ones are in `sharedtells.json`, which never goes into a backup and has no `.bak`. They are not written to the log, the chat or the server's window.
+
+The host owns the computer that the server runs on. This holds for the server as it is, not for one that somebody has changed.
+
+Code rule: nothing that is said in private may go to `Overhear`, `Log`, `NoteDeed` or `GD.Print`.
+
 ## Rules
 
 - The server looks up the rank for every command. What a player's game claims does not count.
@@ -73,13 +93,13 @@ The three ranks, their limits, the 30 minutes and the 30 lines are made up for t
 
 ## What is not there
 
-- `/snoop`, reading along with private tells. Left out on purpose. `/report` brings what the reporter heard.
+- `/snoop`, reading along with private tells. Left out on purpose, see [private tells](#private-tells).
 - Renaming, moving characters between accounts, resetting factions, playing a creature, and looking into somebody's bags.
 - A changed game can ignore a freeze on its own screen, but the server sends it back, shows others no movement and refuses its blows.
 
 ## In the code
 
-`Staff` (ranks and what each needs), `ServerStore` in `Staff.cs`, `GameServer.Staff.cs`, `GameServer.Petitions.cs`, `GameplaySession.Staff.cs`, `PetitionWindow`.
+`Staff` (ranks and what each needs), `ServerStore` in `Staff.cs`, `GameServer.Staff.cs`, `GameServer.Petitions.cs`, `GameplaySession.Staff.cs`, `PetitionWindow`. Private tells: `GameServer.Tells.cs`, `TellMemory`, `ShareTellsWindow`.
 
 - On the server, `RankOf(guest)` is the rank of the character that somebody plays. A GM is `RankOf(guest) >= StaffRank.GameMaster`. In a game, `GameplaySession.StaffRank` is only for what to show.
 - A new command goes into `Staff.Needs`, `Staff.Commands`, `GameServer.StaffCommand` and `ChatSuggestions`.
