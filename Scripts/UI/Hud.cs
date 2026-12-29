@@ -359,10 +359,10 @@ public partial class Hud : CanvasLayer, ILook
 
     internal void EnableWindowHandles()
     {
-        FloatingPanel.AttachHud(_playerPanel,"player",.88f);
-        FloatingPanel.AttachHud(_targetPanel,"target",.88f);
-        FloatingPanel.AttachHud(_targetOfTarget,"targetOfTarget",.88f);
-        FloatingPanel.AttachHud(_extended,"extended",.88f);
+        FloatingPanel.AttachHud(_playerPanel,"player",.88f,free:PlayerFrame.Free);
+        FloatingPanel.AttachHud(_targetPanel,"target",.88f,free:PlayerFrame.Free);
+        FloatingPanel.AttachHud(_targetOfTarget,"targetOfTarget",.88f,free:PlayerFrame.Free);
+        FloatingPanel.AttachHud(_extended,"extended",.88f,free:_extended.Free);
         FloatingPanel.AttachHud(_buffs,"buffs",.88f);
         FloatingPanel.AttachHud(_debuffs,"debuffs",.88f);
         FloatingPanel.AttachHud(_songs,"songs",1f);

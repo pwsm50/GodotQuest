@@ -365,10 +365,9 @@ internal static class MapChecks
             string[] points = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
             Check(points[(int)MathF.Round(compass.Heading / 45) % 8] == MapChrome.Facing(yaw), $"compass and map both say {MapChrome.Facing(yaw)}");
         }
-        // It may snap to a window near where it is let go.
         var bar = compass.GetGlobalRect();
         await Pull(bar.GetCenter(), new Vector2(-220, 10));
-        Check(compass.GetGlobalRect().Position.DistanceTo(bar.Position + new Vector2(-220, 10)) < 12 + WindowSnap.Near, $"the compass can be dragged, from {bar.Position} to {compass.GetGlobalRect().Position}");
+        Check(compass.GetGlobalRect().Position.DistanceTo(bar.Position + new Vector2(-220, 10)) < 12, $"the compass can be dragged, from {bar.Position} to {compass.GetGlobalRect().Position}");
         await Pull(compass.GetGlobalRect().GetCenter(), new Vector2(220, -10));
         if (!tracks) return _passed;
 

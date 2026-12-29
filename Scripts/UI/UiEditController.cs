@@ -74,6 +74,7 @@ public partial class UiEditController : CanvasLayer
     private Entry? _dragEntry;
     private Vector2 _resizeDirection;
     private Vector2 _dragStartMouse;
+    private Vector2 _dragMouse;
     private Rect2 _dragStartRect;
 
     public bool IsEditing { get; private set; }
@@ -387,13 +388,21 @@ public partial class UiEditController : CanvasLayer
     {
         if (!IsEditing) return;
 
+        // Ctrl counts at once, also while the mouse stands still.
+        if (@event is InputEventKey { Keycode: Key.Ctrl, Echo: false } ctrl && _dragEntry != null && _resizeDirection == Vector2.Zero && _dragMouse != _dragStartMouse)
+            Drag(_dragEntry, _dragMouse, ctrl.Pressed);
+
         if (@event is InputEventMouseButton button)
         {
             Vector2 pos = button.Position;
 
             if (_dragEntry != null)
             {
-                if (button.ButtonIndex == MouseButton.Left && !button.Pressed) EndDrag(save: true);
+                if (button.ButtonIndex == MouseButton.Left && !button.Pressed)
+                {
+                    if (!button.CtrlPressed) WindowSnap.Loose();
+                    EndDrag(save: true);
+                }
                 GetViewport().SetInputAsHandled();
                 return;
             }
@@ -417,7 +426,7 @@ public partial class UiEditController : CanvasLayer
                         var edge = rect.Size / 2 - offset.Abs();
                         _dragEntry = hit;
                         _resizeDirection = edge.X <= GripHitSize && edge.Y <= GripHitSize ? offset.Sign() : Vector2.Zero;
-                        _dragStartMouse = pos;
+                        _dragStartMouse = _dragMouse = pos;
                         _dragStartRect = rect;
                         SetStatus(_resizeDirection != Vector2.Zero
                             ? $"Resizing '{hit.DisplayName}' (5 unit grid)..."
@@ -441,26 +450,7 @@ public partial class UiEditController : CanvasLayer
         {
             if (_dragEntry != null)
             {
-                if (IsInstanceValid(_dragEntry.Target) && !_dragEntry.Locked)
-                {
-                    Vector2 delta = motion.Position - _dragStartMouse;
-                    var rect = new Rect2(_dragStartRect.Position + delta, _dragStartRect.Size);
-                    if (_resizeDirection != Vector2.Zero)
-                    {
-                        var size = (_dragStartRect.Size + delta * _resizeDirection).Max(new Vector2(MinPanelWidth,MinPanelHeight));
-                        var shift = (_dragStartRect.Size - size) * (Vector2.One - _resizeDirection) / 2;
-                        rect = new Rect2(_dragStartRect.Position + shift, size);
-                    }
-                    Rect2 snapped = SnapRect(rect);
-                    bool moves = _resizeDirection == Vector2.Zero;
-                    if (moves) snapped.Position = WindowSnap.Carry(_dragEntry.Target, snapped.Position, motion.CtrlPressed, delta.Length());
-                    SetTargetGlobalRect(_dragEntry, snapped, _resizeDirection);
-                    if (moves) WindowSnap.Carried(_dragEntry.Target);
-                    else WindowSnap.Resizing(_dragEntry.Target);
-                    _dragEntry.Customized = true;
-                    _dragEntry.StoredRect = snapped;
-                    UpdateSelectionOverlay();
-                }
+                Drag(_dragEntry, _dragMouse = motion.Position, motion.CtrlPressed);
                 GetViewport().SetInputAsHandled();
                 return;
             }
@@ -788,6 +778,28 @@ public partial class UiEditController : CanvasLayer
     {
         Control? focus = GetViewport().GuiGetFocusOwner();
         return focus is LineEdit or TextEdit;
+    }
+
+    private void Drag(Entry entry, Vector2 mouse, bool ctrl)
+    {
+        if (!IsInstanceValid(entry.Target) || entry.Locked) return;
+        Vector2 delta = mouse - _dragStartMouse;
+        var rect = new Rect2(_dragStartRect.Position + delta, _dragStartRect.Size);
+        if (_resizeDirection != Vector2.Zero)
+        {
+            var size = (_dragStartRect.Size + delta * _resizeDirection).Max(new Vector2(MinPanelWidth,MinPanelHeight));
+            var shift = (_dragStartRect.Size - size) * (Vector2.One - _resizeDirection) / 2;
+            rect = new Rect2(_dragStartRect.Position + shift, size);
+        }
+        Rect2 snapped = SnapRect(rect);
+        bool moves = _resizeDirection == Vector2.Zero;
+        if (moves) snapped.Position = WindowSnap.Carry(entry.Target, snapped.Position, ctrl, delta.Length());
+        SetTargetGlobalRect(entry, snapped, _resizeDirection);
+        if (moves) WindowSnap.Carried(entry.Target);
+        else WindowSnap.Resizing(entry.Target);
+        entry.Customized = true;
+        entry.StoredRect = snapped;
+        UpdateSelectionOverlay();
     }
 
     private void EndDrag(bool save)
