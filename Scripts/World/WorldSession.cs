@@ -313,12 +313,14 @@ public sealed partial class WorldSession
 
         session.Sky = EnvironmentBuilder.Build(session.WorldRoot, zoneCode, opts.Shadows, benchmarkMode);
         session.Regions = ZoneRegions.TryLoad(assetsRoot, zoneCode, meta.UnitScale);
+        WaterSurface.Stir(zoneMaterials, session.Water, meta.Bounds, zoneCode);
         if (session.Water != null) session.WorldRoot.AddChild(new UnderwaterView(session.Water, session.Sky, zoneCode));
 
         session.Zone = new ZoneRenderer { Name = "Zone" };
         session.WorldRoot.AddChild(session.Zone);
         session.Zone.Build(blocks, undersides, walls);
         portal.Hang(session.Zone);
+        SkyDraft.Hang(session.Zone, session.ZoneCode, assetsRoot, meta.UnitScale);
 
         session.Fire = fire;
         session.WorldRoot.AddChild(fire.Build(walls));

@@ -45,6 +45,7 @@ public partial class GameplaySession
             return;
         }
         var state = bot.State;
+        if (TooLowFor(place.Zone, state.Level) != null) { Say(UI.ChatKind.System, $"{state.Name} is too low for {ZoneExits.NameOf(EqAssetsIndex.CleanKey(ZoneCopy.CodeOf(place.Zone)))} and stays behind."); return; }
         // What their gear and their class give comes back by itself.
         var effects = state.ActiveEffects.Where(e => SpellStacking.TakesPlace(e) && !CharacterState.StaysBehind(e)).Select(e => e.Clone()).ToList();
         _boundAway.RemoveAll(b => b.Who.Draft.Name == state.Name);

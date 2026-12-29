@@ -758,7 +758,7 @@ public partial class GameplaySession : Node
         float yaw = _world.CameraRig.Yaw;
         float fx = -MathF.Sin(yaw);
         float fz = -MathF.Cos(yaw);
-        TargetCandidate? pick = TabTargetSelector.PickNext(candidates, currentId, camPos.X, camPos.Z, fx, fz, 70f);
+        TargetCandidate? pick = TabTargetSelector.PickNext(candidates, currentId, camPos.X, camPos.Z, fx, fz, TabTargetSelector.TabRangeMeters);
         if (pick == null) return false;
         if (!_candidateToNpc.TryGetValue(pick.Id, out SpawnedNpc? next)) return false;
         SelectTarget(next);

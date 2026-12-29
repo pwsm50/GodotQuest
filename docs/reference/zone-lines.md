@@ -8,7 +8,7 @@ Every way out of a zone uses EverQuest's own places. The full tables, up to and 
 - Each volume either names its destination or has a number that `ZoneLines.json` looks up.
 - A line can keep one of your coordinates. Along a wide border you arrive at the point where you crossed.
 - You face the way EverQuest says, or keep facing the way you were going.
-- The front of your body counts too, so a jump against a portal on a high sill is enough. The one to the Plane of Fear stands on such a sill.
+- The front of your body counts too, so a jump against a portal on a high sill is enough. The one to the Plane of Fear has [ramps](fear-portal.md), so nobody has to jump there.
 - After arriving, lines do nothing until you have stood clear of all of them. This keeps you from being sent straight back.
 - Some lines stay in the same zone, such as the teleporters in Erudin, Felwithe and Paineel.
 - From 30 m before a line the next zone loads out of sight, see [below](#loading-ahead). Whoever crosses once it is there sees no loading screen.
@@ -48,7 +48,19 @@ Ships sail between the zones on a timetable, with their passengers on deck. See 
 
 Clerics, druids, shamans, necromancers, wizards, magicians and enchanters have Gate, which leads home. Druids have their rings and circles, wizards their gates and portals, and both have the spells that evacuate to another zone. Wizards reach the Planes of Hate and Sky with Alter Plane at level 46. Levels, mana, cast times and landing spots come from the spell data. Spells up to level 20 are learned automatically and later ones are sold as scrolls, like all others.
 
-The Plane of Fear is entered through its portal in the Feerrott, which is a zone line.
+## The old planes
+
+| Plane | Way in for everybody |
+| --- | --- |
+| Hate | the flame on the top floor of the spectres' tower in the Oasis of Marr, at (411, -379, 131). Walking into it is enough. |
+| Sky | the [wind around the lone rock](sky-updraft.md) in the bay of East Freeport, at (-1212, -418) |
+| Fear | its portal in the Feerrott, which is a zone line |
+| Growth | its portal in the Wakening Land |
+
+- All four ask for level 46, by every way in: on foot, by spell, with somebody else's spell, into a private copy, and for test players. Debug Mode passes. EverQuest limited [Fear](../research/raid-mobs/fear.md) to 46 on 10 August 1999, and [Growth](https://eqlwiki.com/Plane_of_Growth) asked for the same. `PlaneAccess.TooLow` holds the levels.
+- A character below 46 who wakes up in one of them is brought out: beside the entrance for Hate and Sky, otherwise where the way out leads.
+- The flame and the wind end where the wizards' Alter Plane does, and ask whether it shall be the open world or a [private copy](raid-copies.md).
+- The other raid zones of Velious and Luclin have no level, because no reliable source was found. The Planes of Power [have their own](planar-flags.md).
 
 ## Later expansions
 
@@ -57,6 +69,7 @@ Their ways stay closed until the host [opens them](expansions.md). Someone alrea
 ## Where the game differs
 
 - Alter Plane does not use up its component.
+- The flame and the wind did not lead anywhere in EverQuest. Only wizards could bring people to Hate and Sky.
 - Spells that take a group take the real players in it. Test players stay behind.
 - Eleven volumes have no known destination and do nothing. They are listed in the research.
 - The road between East Freeport and North Ro is shifted sideways by 1,047 units, because the two zones do not line up in the newer client's files.

@@ -254,7 +254,7 @@ public partial class GameplaySession
     {
         if (!Character.IsAlive || _asksCopy) return;
         _copySpot = spot;
-        if (WhyNotGo(gate.Zone) is { } closed) { ShowMessage(closed, 4.0); return; }
+        if ((WhyNotGo(gate.Zone) ?? TooLowFor(gate.Zone, Character.Level)) is { } closed) { ShowMessage(closed, 4.0); return; }
         bool able = gate.Item == 0 || Escape.DebugEnabled || _questWorld.Has(gate.Item);
         if (Online != null)
         {
@@ -365,8 +365,30 @@ public partial class GameplaySession
             .Select(f => Path.GetFileNameWithoutExtension(f)!).ToList();
     }
 
+    private bool _levelSeen;
+    /// <summary>Checks start in any zone with a new character, so only the one that looks at this rule has it.</summary>
+    internal static bool SendsOutForTest;
+    private double _sentOut;
+
+    /// <summary>Whoever is in one of the older planes since before it asked for a level finds themselves outside of it.</summary>
+    private void SendOutTooLow()
+    {
+        if (_levelSeen || Entering || IsServer || !Character.IsAlive || _world.Player == null || TravelRequested == null || RealSeconds < _sentOut) return;
+        string zone = EqAssetsIndex.CleanKey(_world.ZoneCode);
+        if (Escape.DebugEnabled || UserFolder.Test != null && !SendsOutForTest || PlaneAccess.TooLow(zone, Character.Level) is not { } why || RaidGates.ByZone(zone) is not { } gate) { _levelSeen = true; return; }
+        if (_sentOut == 0)
+        {
+            ShowMessage(why, 6.0);
+            Say(ChatKind.System, why);
+        }
+        // The app takes no journey while it is still busy with the last one, so this asks again.
+        _sentOut = RealSeconds + 2;
+        GoTo(gate.Out.Zone, gate.Out);
+    }
+
     private void TickCopies(float dt)
     {
+        SendOutTooLow();
         if (_copiesSwept || Entering) return;
         _copiesSwept = true;
         PlaceExit();

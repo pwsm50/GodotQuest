@@ -367,6 +367,11 @@ internal static class OnlineChecks
                 await AheadChecks.Online(app, friend, () => seen, () => said, Check, Until);
                 return failures == 0;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "portal")
+            {
+                Check(await FearPortalChecks.RunIn(game, app.World, Check), "every race runs into the portal to the Plane of Fear on a server");
+                return failures == 0;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "melody")
             {
                 await MelodyChecks.Run(game, app.World, name => Picture(name, .2));

@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode cull_disabled, specular_schlick_ggx;
+stencil_mode read, compare_not_equal, 1; // not inside a small boat, see BoatLid.cs
 
 // Zone water: ripples, refraction, colour that deepens with distance through the water, and a soft shoreline.
 // World space drives everything, so the baked texture coordinates are not used.
@@ -15,6 +16,9 @@ uniform vec3 deep_color : source_color = vec3(0.02, 0.13, 0.17);
 uniform vec3 absorption = vec3(0.42, 0.16, 0.12);
 uniform float ripple_strength = 0.16;
 uniform float fall_speed = 0.0;
+// How much the water moves at its shores: 1 for the sea, less for big lakes, and 0 for still water, which has no foam at all.
+uniform float swell = 0.0;
+uniform float sea_level = 0.0; // Only the surface at this height moves. Ponds and fountains of the same zone lie still.
 // Water that runs along the painting instead of straight down, for streams that bend and slope: how many pictures it runs a second.
 uniform float painted_flow = 0.0;
 uniform sampler2DArray painting : source_color, repeat_enable, filter_linear_mipmap_anisotropic; // its 16 frames, 100 ms each
@@ -31,6 +35,40 @@ void vertex() {
 float scene_distance(vec2 uv, mat4 inv_projection) {
 	vec4 p = inv_projection * vec4(uv * 2.0 - 1.0, texture(depth_tex, uv).r, 1.0);
 	return length(p.xyz / p.w);
+}
+
+vec3 bed_at(vec2 uv, mat4 inv_projection) {
+	vec4 p = inv_projection * vec4(uv * 2.0 - 1.0, textureLod(depth_tex, uv, 0.0).r, 1.0);
+	return p.xyz / p.w;
+}
+
+// Metres over the water to where it meets the ground, and how level that ground is. It takes the bed seen through the water for a
+// slope that goes on up to the surface, so the answer does not depend on where one looks from.
+vec2 to_shore(vec3 at, vec2 uv, vec2 pixel, mat4 inv_projection, mat4 to_world) {
+	vec3 bed = bed_at(uv, inv_projection);
+	vec3 right = bed_at(uv + vec2(pixel.x, 0.0), inv_projection) - bed, left = bed - bed_at(uv - vec2(pixel.x, 0.0), inv_projection);
+	vec3 down = bed_at(uv + vec2(0.0, pixel.y), inv_projection) - bed, up = bed - bed_at(uv - vec2(0.0, pixel.y), inv_projection);
+	// The nearer neighbours, or the edge of whatever stands in the water would count as a slope.
+	vec3 across = cross(abs(right.z) < abs(left.z) ? right : left, abs(down.z) < abs(up.z) ? down : up);
+	vec3 slope = normalize(mat3(to_world) * across);
+	return vec2(abs(dot(mat3(to_world) * (at - bed), slope)) / max(length(slope.xz), 0.02), abs(slope.y));
+}
+
+// One wave after the other runs up the shore, lingers and dissolves, never along a whole shore at once.
+float surf(vec2 place, float shore, float turn, float size) {
+	float when = TIME * 0.13 + turn + texture(foam_tex, place * 0.0065 + turn).r * 5.0;
+	float age = fract(when);
+	vec2 shift = vec2(floor(when) * 0.37, turn);
+	// Many waves break without any foam, and here and there only.
+	float strong = smoothstep(0.46, 0.68, texture(foam_tex, place * 0.006 + shift).r);
+	shore += (texture(foam_tex, place * 0.07 + shift).r - 0.5) * 2.2 * size;
+	float front = mix(2.8, 0.15, 1.0 - pow(1.0 - min(age / 0.45, 1.0), 2.0)) * size;
+	float back = front + mix(0.35, 1.7, age) * size;
+	float band = smoothstep(front - 0.12 * size, front + 0.06 * size, shore) * (1.0 - smoothstep(front, back, shore));
+	float life = smoothstep(0.0, 0.3, age) * (1.0 - smoothstep(0.45, 1.0, age));
+	float lace = texture(foam_tex, place * 0.55 + shift).r * 0.6 + texture(foam_tex, place * 1.7 - shift).r * 0.4;
+	float worn = mix(0.60, 0.40, band * life);
+	return smoothstep(worn, worn + 0.2, lace) * band * life * strong;
 }
 
 vec4 beyond(vec2 border, float away, mat4 inv_projection) {
@@ -132,9 +170,14 @@ void fragment() {
 		body = behind * clear + deep * (1.0 - clear);
 	}
 
-	float speckle = texture(foam_tex, flat_uv * 0.35 * stretch + drift * 0.09 + slope * 0.4).r;
-	float edge = below ? 0.0 : 1.0 - smoothstep(0.05, 0.55, straight);
-	float foam = edge * smoothstep(0.42, 0.62, speckle + edge * 0.25) * 0.4;
+	float foam = 0.0;
+	if (swell > 0.0 && !below && !falling && painted_flow <= 0.0 && straight < 12.0 && surface_distance < 140.0 && abs(world.y - sea_level) < 0.4) {
+		vec2 shore = to_shore(VERTEX, SCREEN_UV, 1.0 / VIEWPORT_SIZE, INV_PROJECTION_MATRIX, INV_VIEW_MATRIX);
+		// Nothing gathers at walls, trunks, posts and hulls.
+		float beach = smoothstep(0.75, 0.88, shore.y) * (1.0 - smoothstep(70.0, 140.0, surface_distance));
+		float size = mix(0.3, 1.0, swell);
+		if (beach > 0.0 && shore.x < 6.0 * size) foam = max(surf(world.xz, shore.x, 0.0, size), surf(world.xz, shore.x, 0.47, size) * 0.8) * beach * mix(0.09, 0.44, swell);
+	}
 	if (painted_flow > 0.0) {
 		// The streaks of the painting are the foam. From one frame to the next they slide down a little, so both are moved to meet halfway.
 		float at = mod(TIME * 10.0, 16.0);
@@ -144,9 +187,12 @@ void fragment() {
 		float spray = texture(foam_tex, run * vec2(9.0, 3.0) - vec2(0.0, painted_flow * 2.0 * TIME)).r;
 		float steep = 1.0 - smoothstep(0.5, 0.97, abs(up.y));
 		float white = dot(streaks, vec3(0.45, 0.4, 0.15)) * mix(0.75, 1.25, spray);
-		foam = max(foam * 0.4, smoothstep(0.015, 0.30, white) * mix(0.45, 0.85, steep));
+		foam = smoothstep(0.015, 0.30, white) * mix(0.45, 0.85, steep);
 		mirror *= 0.4;
-	} else if (falling) foam = max(foam, smoothstep(0.45, 0.7, speckle) * 0.6);
+	} else if (falling) {
+		float speckle = texture(foam_tex, flat_uv * 0.35 * stretch + drift * 0.09 + slope * 0.4).r;
+		foam = smoothstep(0.45, 0.7, speckle) * 0.6;
+	}
 
 	vec4 shore = vec4(0.0);
 	if (water_mirror > 0.0 && !below && !falling && painted_flow <= 0.0 && mirror > 0.03 && surface_distance < 250.0) { // looking down there is nothing to see of it

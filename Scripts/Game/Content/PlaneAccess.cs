@@ -45,6 +45,13 @@ internal static class PlaneAccess
     internal static Plane? Of(string zone) => ByZone.GetValueOrDefault(zone);
     internal static int IdOf(string zone) => Of(zone)?.Id ?? 0;
 
+    /// <summary>The older planes that ask for a level and nothing else. Fear has done so since the patch of 10 August 1999.</summary>
+    private static readonly Dictionary<string, int> Lowest = new() { ["fearplane"] = 46, ["hateplane"] = 46, ["airplane"] = 46, ["growthplane"] = 46 };
+
+    /// <summary>Why a character of this level is too low for one of the older planes, or null. By every way in, and for test players too.</summary>
+    internal static string? TooLow(string zone, int level)
+        => level < Lowest.GetValueOrDefault(zone) ? $"You must be level {Lowest[zone]} to enter the {ZoneExits.NameOf(zone)}." : null;
+
     /// <summary>Why the character may not walk in, or null.</summary>
     internal static string? WhyNot(string zone, int level, QuestMemory memory)
     {

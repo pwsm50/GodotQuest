@@ -163,6 +163,8 @@ public partial class ContentWorldRenderer : Node3D
 
     /// <summary>How many times its own height away a creature can be seen. At this distance it is about five pixels high.</summary>
     private const float SeenHeights = 200f;
+    /// <summary>Even the smallest creature shows as far as Tab can target it.</summary>
+    private const float LeastSeenMeters = Game.Combat.TabTargetSelector.TabRangeMeters;
 
     /// <summary>EQ glTF models face local +X; world yaw uses the +Z convention, so rotate by -90 degrees.</summary>
     public const float ModelYawOffset = -MathF.PI * 0.5f;
@@ -409,7 +411,7 @@ public partial class ContentWorldRenderer : Node3D
         foreach (var part in NearMobTemplate.FindAll<MeshInstance3D>(modelRoot))
             if (part.Mesh != null) template.ShapeOf(part.Mesh);
         // Further away they are a few pixels high and still cost as much to draw as close by.
-        foreach (var part in NearMobTemplate.FindAll<GeometryInstance3D>(instance)) part.VisibilityRangeEnd = MathF.Max(120f, height * SeenHeights);
+        foreach (var part in NearMobTemplate.FindAll<GeometryInstance3D>(instance)) part.VisibilityRangeEnd = MathF.Max(LeastSeenMeters, height * SeenHeights);
         return actor;
     }
 
