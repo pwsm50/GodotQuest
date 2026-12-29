@@ -311,8 +311,9 @@ public sealed partial class ContentRuntime
 
     internal ContentRuntime(ZoneContentDef zone, float originX = 0f, float originZ = 0f, Func<float, float, float, float>? groundHeight = null, float originY = 0f,
         Random? rolls = null, bool epic = false, Func<string,int?>? savedType = null,
-        WorldProbe? probe = null, Func<NpcDef, FactionCon>? regard = null, Func<string, WorldSave.Spawn?>? saved = null)
+        WorldProbe? probe = null, Func<NpcDef, FactionCon>? regard = null, Func<string, WorldSave.Spawn?>? saved = null, RaidGate? copy = null)
     {
+        _copy = copy;
         _probe = probe;
         _regard = regard;
         _rolls = rolls ?? Random.Shared;
@@ -450,7 +451,7 @@ public sealed partial class ContentRuntime
             if (npc.Def.Point != null || npc.IsRemote) continue;
             if (!npc.IsAlive)
             {
-                if (npc.Off) continue;
+                if (npc.Off || _copy != null) continue;
                 npc.RespawnTimer -= dt;
                 if (npc.RespawnTimer <= 0f) Respawn(npc);
                 continue;

@@ -36,7 +36,7 @@ public partial class GameplaySession
         Combat.CorpseSought += () => ShowMessage(Whereabouts(), 6.0);
     }
 
-    private bool IsHere(PlayerCorpse corpse) => EqAssetsIndex.CleanKey(corpse.Zone) == EqAssetsIndex.CleanKey(_world.ZoneCode);
+    internal bool IsHere(PlayerCorpse corpse) => ZoneCopy.KeyOf(corpse.Zone) == ZoneCopy.KeyOf(_world.Place);
     private static Vector3 At(PlayerCorpse corpse) => new(corpse.X, corpse.Y, corpse.Z);
     private float Away(PlayerCorpse corpse) => (_world.Player?.GlobalPosition ?? Vector3.Zero).DistanceTo(At(corpse));
     private PlayerCorpse? Nearest(Func<PlayerCorpse, bool>? fits = null)
@@ -70,7 +70,7 @@ public partial class GameplaySession
         RaceDef race = ClassicCharacterData.GetRace(_draft.Race);
         var corpse = new PlayerCorpse
         {
-            Owner = Character.Name, Zone = _world.ZoneCode, Model = race.ModelCode(_draft.Gender), Height = race.HeightFeet, Face = (byte)_draft.FaceIndex,
+            Owner = Character.Name, Zone = _world.Place, Model = race.ModelCode(_draft.Gender), Height = race.HeightFeet, Face = (byte)_draft.FaceIndex,
             X = at.X, Y = at.Y, Z = at.Z, Yaw = _world.Player?.FacingYaw ?? 0f, Debt = fell ? 0 : Character.OweForDeath(), Copper = Combat.CoinsCopper,
         };
         Combat.TrySpendCoins(corpse.Copper);
@@ -164,9 +164,10 @@ public partial class GameplaySession
         _exhausted = still;
     }
 
-    private void BindHere()
+    internal void BindHere()
     {
         if (_world.Player is not { } player || _mapper is not { } mapper) { ShowMessage("You cannot bind here."); return; }
+        if (_world.Copy != null) { ShowMessage("You cannot bind in a private place."); return; }
         Vector3 eq = mapper.ToEq(player.GlobalPosition);
         QuestRecord.Bind = new SpellDestination(_world.ZoneCode, eq.X, eq.Y, eq.Z, HeadingOf(player.FacingYaw));
         ShowMessage($"You are bound here, in {_world.Meta.ZoneName}.", 5.0);
@@ -237,6 +238,6 @@ public partial class GameplaySession
             string where = Direction(At(here));
             return $"Your corpse lies {way.Length():F0} m away{(where == "" ? "" : " to the " + where)}.";
         }
-        return Graves.All.LastOrDefault() is { } other ? $"Your corpse lies in {ZoneExits.NameOf(EqAssetsIndex.CleanKey(other.Zone))}." : "You have no corpse.";
+        return Graves.All.LastOrDefault() is { } other ? $"Your corpse lies in {ZoneNames.Of(ZoneCopy.KeyOf(other.Zone))}." : "You have no corpse.";
     }
 }

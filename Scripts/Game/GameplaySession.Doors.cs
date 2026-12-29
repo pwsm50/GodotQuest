@@ -84,7 +84,8 @@ public partial class GameplaySession
     }
 
     /// <param name="onFoot">Walked into, as an entrance, instead of clicked.</param>
-    internal bool UseDoor(ZoneDoors.Placed door, Vector3 at, bool onFoot = false)
+    /// <param name="open">The player has already said that they want to go on in the open world.</param>
+    internal bool UseDoor(ZoneDoors.Placed door, Vector3 at, bool onFoot = false, bool open = false)
     {
         if (_world.Player is not { } player || !Character.IsAlive || Character.IsUnconscious || _reviveTimer > 0f || !door.Def.Usable && !IsQuestDoor) return false;
         if (player.GlobalPosition.DistanceTo(at) > DoorReachMeters) { ShowMessage("You are too far away."); return false; }
@@ -100,6 +101,7 @@ public partial class GameplaySession
             AskQuestDoor(door.Def.Id, () => EnterPlane(new SpellDestination(away.Zone, away.X, away.Y, away.Z, away.Heading), onFoot));
             return true;
         }
+        if (!open && RaidGates.In(_world.ZoneCode).FirstOrDefault(g => g.Door == door.Def.Id) is { } gate && ComeToGate(gate, () => UseDoor(door, at, onFoot, open: true))) return true;
         AskQuestDoor(door.Def.Id);
         if (door.Def.Kind != DoorKind.Teleporter) return Doors!.Use(door);
         DoorDestination to = door.Def.To!;

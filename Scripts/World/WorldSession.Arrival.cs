@@ -25,6 +25,8 @@ public sealed partial class WorldSession
     /// <param name="place">Where they land. Without it they come home, or to the middle of the zone.</param>
     internal static WorldSession MakeArrival(Node host, CmdLineOptions opts, string code, CharacterDraft draft, SpellDestination? place, bool toHome, CharacterSave? wearing)
     {
+        string? copy = ZoneCopy.Is(code) ? code : null;
+        code = ZoneCopy.CodeOf(code);
         string cacheRoot = EqAssetsIndex.ResolveCacheRoot(opts.Cache), assetsRoot = EqAssetsIndex.ResolveAssetsRoot(opts.Assets);
         var meta = ZoneCacheReader.LoadMeta(cacheRoot, code);
         string dir = ZoneCacheReader.ZoneDir(cacheRoot, code);
@@ -50,6 +52,7 @@ public sealed partial class WorldSession
         var (at, yaw) = (place != null ? finder.Landing(place) : null)
             ?? (toHome ? atHome ? finder.Home(start) : (finder.GuildHall(draft.Class), YawOf(start)) : (middle, YawOf(start)));
         var session = MakeSet(host, opts, new Source(meta, dir, cells, faces), new Dictionary<string, Texture2D>(StringComparer.Ordinal), at, start, cacheRoot, assetsRoot, ground);
+        session.Copy = copy;
         (session.Draft, session._playerTemplate, session._sharedBody) = (draft, body!, false);
         (session.PlayerSpawn, session.HomeSpawn) = (at, atHome ? finder.Home(start).Place : null);
         var player = session.Player = new PlayerController(meta, session.LowestCollisionY, body!, session.CameraRig, at, yaw) { InputEnabled = false, Water = session.Water, Regions = regions };

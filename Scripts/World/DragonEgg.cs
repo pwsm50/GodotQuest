@@ -5,6 +5,7 @@ namespace CampCheck.World;
 /// <summary>
 /// The egg of prismatic light in the gate of the Arena. Its colors come from the angle at which light meets it, so they change as the
 /// player walks around it. While the dragons are here or it rests, it is dark. docs/reference/dragon-flight.md.
+/// A smaller, longer one floats in front of raids without a door, see docs/reference/raid-copies.md.
 /// </summary>
 internal sealed partial class DragonEgg : StaticBody3D
 {
@@ -32,9 +33,12 @@ internal sealed partial class DragonEgg : StaticBody3D
         }
         """;
 
-    internal DragonEgg()
+    private const float CrystalScale = .6f;
+
+    internal DragonEgg(bool crystal = false)
     {
-        Name = "DragonEgg";
+        Name = crystal ? "RaidCrystal" : "DragonEgg";
+        if (crystal) Scale = Vector3.One * CrystalScale;
         (CollisionLayer, CollisionMask) = (1, 0);
         AddChild(new CollisionShape3D { Shape = new CapsuleShape3D { Radius = Wide, Height = Height + Floats }, Position = Vector3.Up * (Height + Floats) / 2f });
         AddChild(_body);
@@ -64,8 +68,8 @@ internal sealed partial class DragonEgg : StaticBody3D
             """ } };
         _inside = Faces("cull_front", 4);
         _shell = Faces("cull_back", 5);
-        _body.AddChild(new MeshInstance3D { Name = "Inside", Mesh = Cut(), MaterialOverride = _inside, CastShadow = off, VisibilityRangeEnd = SeenMeters });
-        _body.AddChild(new MeshInstance3D { Name = "Shell", Mesh = Cut(), MaterialOverride = _shell, VisibilityRangeEnd = SeenMeters });
+        _body.AddChild(new MeshInstance3D { Name = "Inside", Mesh = Cut(crystal), MaterialOverride = _inside, CastShadow = off, VisibilityRangeEnd = SeenMeters });
+        _body.AddChild(new MeshInstance3D { Name = "Shell", Mesh = Cut(crystal), MaterialOverride = _shell, VisibilityRangeEnd = SeenMeters });
         _aura = new ShaderMaterial { RenderPriority = 3, Shader = new Shader { Code = "shader_type spatial;\nrender_mode unshaded, blend_add, depth_draw_never, cull_front, shadows_disabled;\nuniform float life = 1.0;\nvarying vec3 at;\n" + Rainbow + """
             void vertex() { at = VERTEX; }
             void fragment() {
@@ -138,14 +142,20 @@ internal sealed partial class DragonEgg : StaticBody3D
     }
 
     /// <summary>The egg itself, from as few flat faces as EverQuest's own models have. Each knows its middle and a number of its own.</summary>
-    private static ArrayMesh Cut()
+    /// <param name="crystal">A pillar of six sides with a point at each end instead.</param>
+    private static ArrayMesh Cut(bool crystal)
     {
-        const int around = 8, rings = 5;
+        int around = crystal ? 6 : 8, rings = crystal ? 2 : 5;
         var tool = new SurfaceTool();
         tool.Begin(Mesh.PrimitiveType.Triangles);
         // Every second ring is turned by half a side, so that the sides are triangles.
         Vector3 At(int ring, int side)
         {
+            if (crystal)
+            {
+                float side_ = MathF.Tau * side / around, thick = ring is 0 or 3 ? 0f : ring == 1 ? Wide * .62f : Wide * .72f;
+                return new Vector3(MathF.Cos(side_) * thick, Height / 2f * (ring switch { 0 => -1f, 1 => -.5f, 2 => .45f, _ => 1f }), MathF.Sin(side_) * thick);
+            }
             float turn = MathF.PI * ring / (rings + 1), u = -MathF.Cos(turn), r = Wide * MathF.Sin(turn) * (1f - .2f * u), a = MathF.Tau * (side + (ring % 2) * .5f) / around;
             return new Vector3(MathF.Cos(a) * r, Height / 2f * u, MathF.Sin(a) * r);
         }

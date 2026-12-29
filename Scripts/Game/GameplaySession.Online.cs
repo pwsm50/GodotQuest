@@ -85,6 +85,7 @@ public partial class GameplaySession
         ShareSocial(net);
         ShareKilling(net);
         ShareRooms(net);
+        net.Copied += HearCopy;
         net.PutBack += GoBack;
         if (_world.Player != null)
         {
@@ -114,6 +115,7 @@ public partial class GameplaySession
         net.Listed -= ListPlayers;
         net.SaveRefused -= WarnUnsaved;
         net.Shared -= HearZone;
+        net.Copied -= HearCopy;
         Combat.Far = null;
         net.PutBack -= GoBack;
         if (_world.Player != null && IsInstanceValid(_world.Player))

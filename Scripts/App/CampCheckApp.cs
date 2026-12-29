@@ -1163,6 +1163,16 @@ public abstract partial class CampCheckApp : Node3D
                 catch (Exception e) { GD.Print("DRAGONS failed "+e); Leave(1); }
                 return;
             }
+            if (feel == "copies")
+            {
+                CharacterSave.TestFolder ??= Path.Combine(Path.GetTempPath(), "camp-check-copies", Guid.NewGuid().ToString("N"));
+                await StartWorldAsync(opts,false,CreateDefaultDraft(ClassId.Warrior),opts.Zone ?? "soldungb",null,"Copies");
+                if (_session?.Gameplay is null) { Leave(1); return; }
+                Begin(null);
+                try { Leave(await CopyChecks.Alone(this) ? 0 : 1); }
+                catch (Exception e) { GD.Print("COPIES failed "+e); Leave(1); }
+                return;
+            }
             if (feel == "swing")
             {
                 CharacterSave.TestFolder ??= Path.Combine(Path.GetTempPath(), "camp-check-swing", Guid.NewGuid().ToString("N"));
@@ -2418,7 +2428,8 @@ public abstract partial class CampCheckApp : Node3D
         world.Gameplay.TravelRequested += (zone, place) => _ = TravelAsync(world, zone, place);
         world.Gameplay.ZoneAhead += zone => _ = PrepareAheadAsync(world, zone);
         WireWormhole(world);
-        world.Gameplay.DebugCharacterRequested += next => _ = ChangeZoneAsync(world.ZoneCode, world.Meta.ZoneName, next);
+        world.Gameplay.DebugCharacterRequested += next => _ = ChangeZoneAsync(world.Place, world.Meta.ZoneName, next);
+        world.Gameplay.CopyClosed += place => _save?.ZoneLoot.Remove(place);
     }
 
     internal async Task DebugTravelAsync(WorldSession world, EqZoneRef zone)
@@ -2430,13 +2441,15 @@ public abstract partial class CampCheckApp : Node3D
             panel.Report($"{zone.Name} ready.", false);
             if (!world.Gameplay.Escape.DebugEnabled) return;
         }
-        if ((!_opts!.SelfTest || WormholeInChecks) && EqAssetsIndex.CleanKey(zone.Code) != EqAssetsIndex.CleanKey(world.ZoneCode))
+        if ((!_opts!.SelfTest || WormholeInChecks) && EqAssetsIndex.CleanKey(zone.Code) != ZoneCopy.KeyOf(world.Place))
             await PassAsync(world, new Port(EqAssetsIndex.CleanKey(zone.Code), null, 0f), middle: true);
         else await ChangeZoneAsync(zone.Code, zone.Name);
     }
 
-    internal async Task TravelAsync(WorldSession world, string code, SpellDestination? place)
+    /// <param name="to">A zone, or a private copy of one.</param>
+    internal async Task TravelAsync(WorldSession world, string to, SpellDestination? place)
     {
+        string code = ZoneCopy.CodeOf(to);
         if (_changingZone || _preparing || world != _session || world.Gameplay is not { } game) return;
         if (!EqAssetsIndex.Load(world.AssetsRoot).Zones.TryGetValue(code, out EqZoneRef? zone))
         {
@@ -2444,7 +2457,7 @@ public abstract partial class CampCheckApp : Node3D
             return;
         }
         if (!CacheLayout.IsCacheCurrent(world.CacheRoot, code) && !await PrepareZoneAsync(world, zone, (text, _) => game.ShowMessage(text, 5.0))) return;
-        await ChangeZoneAsync(code, zone.Name, arrival: place, toHome: place == null);
+        await ChangeZoneAsync(to, ZoneCopy.GateOf(to)?.Name ?? zone.Name, arrival: place, toHome: place == null);
     }
 
     /// <summary>Makes a zone ready while the player is still on the way there.</summary>
@@ -2543,6 +2556,8 @@ public abstract partial class CampCheckApp : Node3D
                 snapshot.ApplyDebugDraft(next);
                 snapshot.Location = [position.X, position.Y, position.Z, yaw];
             }
+            // Whoever lost the connection in a private copy is still in it, although the save says that they are outside.
+            if (again && snapshot != null && _session.Copy != null) (snapshot.Zone, snapshot.Location) = (_session.ZoneCode, [position.X, position.Y, position.Z, yaw]);
             snapshot?.Restore(_session, travel: next == null && !again);
             if (arrival != null && _session.Gameplay?.Arrive(arrival) == false)
                 GD.Print($"EverQuest: no map to place the arrival in {to}; using the zone's middle.");
@@ -2579,6 +2594,7 @@ public abstract partial class CampCheckApp : Node3D
     {
         ShortPauses.Tick();
         LeaveLostServer();
+        LeaveClosedCopy();
         // Between two zones the old one stands still. The new one starts once it is complete.
         if (!_still && _reconnect == null) _session?.Process(delta);
         ForgetOldDestination();

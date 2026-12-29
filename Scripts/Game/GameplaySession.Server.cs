@@ -91,7 +91,7 @@ public partial class GameplaySession
         if (game.Quests != null) game.FollowQuestCreatures();
         // The first zone save needs all of this. Reading it now, on this thread, keeps the server from standing still then.
         foreach (var npc in game.Content.Npcs) LootTables.InHands(world.ZoneCode, npc);
-        new WorldSave { Zone = world.ZoneCode, Actors = { ["warm"] = new() } }.Writer(folder);
+        new WorldSave { Zone = world.Place, Actors = { ["warm"] = new() } }.Writer(folder);
         return game;
     }
 

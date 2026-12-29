@@ -12,7 +12,12 @@ namespace CampCheck;
 internal sealed record Fellow(CharacterDraft Draft, GearTier Gear, int Level, int Hp, int Mana, int Endurance, IReadOnlyList<ActiveEffect> Effects);
 
 /// <param name="Group">The names of the player's group in order, its leader first. Empty on a server, which knows by itself.</param>
-internal sealed record Fellows(IReadOnlyList<Fellow> All, IReadOnlyList<string> Group, bool Hold);
+internal sealed record Fellows(IReadOnlyList<Fellow> All, IReadOnlyList<string> Group, bool Hold)
+{
+    /// <summary>In a private world: the names in each group of the player's raid, or null outside of one.</summary>
+    internal IReadOnlyList<IReadOnlyList<string>>? Raid { get; init; }
+    internal RaidLoot Mode { get; init; }
+}
 
 // Group travel spells take the player's test players along. Every zone has a GameplaySession of its own, so the old one writes
 // down who comes, and the app hands that to the new one. See docs/reference/test-players.md.
@@ -30,10 +35,11 @@ public partial class GameplaySession
     private static double RealSeconds => Time.GetTicksMsec() / 1000.0;
 
     /// <summary>A travel spell has reached one of the player's test players.</summary>
-    private void SendAway(TestPlayer bot, SpellDestination place)
+    /// <param name="elsewhere">Into a private copy or out of one, so to another place although the zone is the same.</param>
+    private void SendAway(TestPlayer bot, SpellDestination place, bool elsewhere = false)
     {
         if (!bot.Up) return;
-        if (EqAssetsIndex.CleanKey(place.Zone) == EqAssetsIndex.CleanKey(_world.ZoneCode))
+        if (!elsewhere && StaysHere(place.Zone))
         {
             if (LandingHere(place) is { } spot) Bring(bot, spot.At, spot.Yaw);
             return;
@@ -50,7 +56,10 @@ public partial class GameplaySession
     {
         var all = _boundAway.Where(b => b.Place == place && Math.Abs(b.At - _leftAt) < SameSpellSeconds).Select(b => b.Who).ToList();
         if (all.Count == 0) return null;
-        return new(all, Online != null || Parties.InRaid(Character) ? [] : Parties.Own?.Members.Select(m => m.Name).ToList() ?? [], _botsHold);
+        return new(all, Online != null || Parties.InRaid(Character) ? [] : Parties.Own?.Members.Select(m => m.Name).ToList() ?? [], _botsHold)
+        {
+            Raid = Online == null && Parties.RaidLeader == Character ? Parties.Groups.Select(g => g.Members.Select(m => m.Name).ToList()).ToList() : null, Mode = Parties.Mode,
+        };
     }
 
     /// <summary>They arrive as soon as the player stands here and the zone is ready.</summary>
@@ -90,8 +99,19 @@ public partial class GameplaySession
         _botsHold = fellows.Hold;
         _bandsChanged = true;
         // A server puts them back into the group itself.
-        if (Online == null) Regroup(fellows.Group);
+        if (Online == null && fellows.Raid != null) RegroupRaid(fellows.Raid, fellows.Mode);
+        else if (Online == null) Regroup(fellows.Group);
         Say(UI.ChatKind.System, $"{string.Join(", ", fellows.All.Select(f => f.Draft.Name))} came along.");
+    }
+
+    /// <summary>The player leads a raid of test players, which is the same in the next zone.</summary>
+    private void RegroupRaid(IReadOnlyList<IReadOnlyList<string>> groups, RaidLoot mode)
+    {
+        if (Parties.Own != null || Parties.RaidLeader != null) return;
+        List<CharacterState> People(IReadOnlyList<string> names) => names.Select(n => n == Character.Name ? Character : _bots.Find(b => b.State.Name == n)?.State).OfType<CharacterState>().ToList();
+        var made = Enumerable.Range(0, PartyRoster.RaidGroups).Select(i => i < groups.Count ? People(groups[i]) : []).ToList();
+        if (made.All(g => !g.Contains(Character)) || made.Sum(g => g.Count) < 2) return;
+        Parties.Mirror([], [], made, [], Character, mode, 100);
     }
 
     private void Regroup(IReadOnlyList<string> names)

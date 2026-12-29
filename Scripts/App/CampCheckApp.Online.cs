@@ -100,8 +100,25 @@ public abstract partial class CampCheckApp
     private async Task JoinAsync()
     {
         if (_online is not { } net || _save == null || _session is not { Gameplay: { } game, Player: not null } world) return;
-        if (await net.EnterAsync(_save.Id, world.ZoneCode, game.LookNow(), game.MoveNow()) is { } problem) _lost ??= problem;
+        if (await net.EnterAsync(_save.Id, world.Place, game.LookNow(), game.MoveNow()) is { } problem)
+        {
+            // Outside of a private copy that has closed the world goes on.
+            if (world.Copy != null && net.Connected) _closedCopy = world;
+            else _lost ??= problem;
+        }
         else if (IsInstanceValid(game)) game.ReturnToRooms();
+    }
+
+    /// <summary>The private copy that the server did not let the player into.</summary>
+    private WorldSession? _closedCopy;
+
+    private void LeaveClosedCopy()
+    {
+        if (_closedCopy is not { } world || _changingZone || Passing || Entering || _reconnect != null) return;
+        _closedCopy = null;
+        if (world != _session || world.Gate is not { } gate) return;
+        world.Gameplay?.ShowMessage(RaidCopies.Gone, 5.0);
+        _ = ChangeZoneAsync(gate.Out.Zone, ZoneNames.Of(gate.Out.Zone), arrival: gate.Out);
     }
 
     /// <summary>After the connection has ended. A change of zone or character finishes first.</summary>

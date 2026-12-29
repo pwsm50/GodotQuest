@@ -34,6 +34,9 @@ internal enum Msg : byte
     Debugging,
     // The host changes how fast health and mana come back.
     Recovery,
+    // Private copies of raids: a game asks to go into one, and from the server which one or why not, that one has closed, and how long
+    // the player has to wait for each boss. docs/reference/raid-copies.md.
+    CopyAsk, CopyOpen, CopyGone, RaidWaits,
     // The shared places in the bank, both ways.
     Bank = 140,
     // Guilds.
@@ -76,7 +79,7 @@ internal enum Msg : byte
 internal static class Wire
 {
     /// <summary>Raise this whenever a message changes. Game and server have to agree on it.</summary>
-    internal const int Protocol = 70;
+    internal const int Protocol = 71;
     internal const int DefaultPort = 27960;
     internal const uint Magic = 0x43435145;
     /// <summary>The certificate carries this name, whatever the address of the server.</summary>

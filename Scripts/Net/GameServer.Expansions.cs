@@ -68,7 +68,7 @@ internal sealed partial class GameServer
     /// <summary>Why somebody cannot be in a zone, or null. Each game asks this before it sets out. The server asks again, because it only has the game's word for it.</summary>
     /// <param name="from">Where they were last. Whoever is behind a closed way can stay and move around there.</param>
     private static string? WhyClosed(Guest guest, string from, string to)
-        => guest.Account?.Debug == true || ZoneExits.IsOpen(EqAssetsIndex.CleanKey(from), EqAssetsIndex.CleanKey(to)) ? null : $"The host has not opened {Expansions.Names[Math.Clamp(ZoneExits.Era(EqAssetsIndex.CleanKey(to)), 0, Expansions.Names.Length - 1)]} yet.";
+        => guest.Account?.Debug == true || ZoneExits.IsOpen(EqAssetsIndex.CleanKey(ZoneCopy.CodeOf(from)), EqAssetsIndex.CleanKey(to = ZoneCopy.CodeOf(to))) ? null : $"The host has not opened {Expansions.Names[Math.Clamp(ZoneExits.Era(EqAssetsIndex.CleanKey(to)), 0, Expansions.Names.Length - 1)]} yet.";
 
     /// <summary>Gives a player the debug tools or takes them away.</summary>
     private void LetDebug(string name)

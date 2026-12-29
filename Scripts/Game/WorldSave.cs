@@ -169,10 +169,10 @@ public partial class GameplaySession
 
     private WorldSave? ReadWorld(string directory)
     {
-        try { return WorldSave.Read(directory, _world.ZoneCode); }
+        try { return WorldSave.Read(directory, _world.Place); }
         catch (Exception ex)
         {
-            if (IsServer && WorldSave.SetAside(directory, _world.ZoneCode))
+            if (IsServer && WorldSave.SetAside(directory, _world.Place))
             {
                 // Otherwise nothing that is put down here would ever be kept again.
                 GD.PushError($"{ex.Message} The damaged files now end in .damaged, and the zone starts afresh.");
@@ -186,7 +186,7 @@ public partial class GameplaySession
 
     internal WorldSave CaptureWorld(string characterId)
     {
-        var save = new WorldSave { Zone = _world.ZoneCode, CharacterId = characterId, SavedMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),
+        var save = new WorldSave { Zone = _world.Place, CharacterId = characterId, SavedMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),
             PopulationRevision = _world.ZoneCode == "gfaydark" ? 1 : Content.Population != null ? ZonePopulation.Revision : 0, Shops = Shops.Save(), Dropped = CaptureDropped(), EggReadyMs = _fight?.ReadyMs ?? 0, Dragons = DragonsLeft() };
         foreach (var npc in Content.Npcs)
         {
@@ -222,7 +222,7 @@ public partial class GameplaySession
     {
         var save = _initialWorld ?? ReadWorld(directory);
         _initialWorld = null;
-        if (save == null) return;
+        if (save == null) { BeginCopy(); return; }
         Shops.Restore(save.Shops);
         RestoreDropped(save.Dropped);
         if (_fight != null) (_fight.ReadyMs, _dragonsWait) = (save.EggReadyMs, save.Dragons);

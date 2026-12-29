@@ -11,8 +11,10 @@ public sealed partial class WorldSession
         => zoneCode == EqAssetsIndex.CleanKey(zoneCode) && !zoneCode.Contains("..") && CacheLayout.IsCacheCurrent(cacheRoot, zoneCode);
 
     /// <summary>The ground and walls of a zone in a space of their own, with nothing to look at. The root is not in the scene yet.</summary>
-    internal static async Task<WorldSession> BuildShellAsync(string cacheRoot, string assetsRoot, string zoneCode)
+    /// <param name="place">A zone, or a private copy of one.</param>
+    internal static async Task<WorldSession> BuildShellAsync(string cacheRoot, string assetsRoot, string place)
     {
+        string zoneCode = Game.Content.ZoneCopy.CodeOf(place);
         // Other zones go on meanwhile, so the main thread gets the ground in small pieces.
         var (meta, map, faces, grid, solid, regions) = await EngineWork.Run(() => Pace.Gently(() =>
         {
@@ -22,7 +24,7 @@ public sealed partial class WorldSession
             (StaticBody3D? Body, ConcavePolygonShape3D? Shape) made = points.Length > 0 ? SolidParts(points) : default;
             return (read, ZoneCacheReader.LoadMap(folder, read), points, IndexFloor(points), made, ZoneRegions.TryLoad(assetsRoot, zoneCode, read.UnitScale));
         }));
-        var session = new WorldSession { Meta = meta, Map = map, ZoneCode = zoneCode, CacheRoot = cacheRoot, AssetsRoot = assetsRoot };
+        var session = new WorldSession { Meta = meta, Map = map, ZoneCode = zoneCode, Copy = Game.Content.ZoneCopy.Is(place) ? place : null, CacheRoot = cacheRoot, AssetsRoot = assetsRoot };
         session.Regions = regions;
         session.WorldRoot = new Node3D { Name = "World" };
         session.LowestCollisionY = meta.Bounds.MinY;

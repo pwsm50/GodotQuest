@@ -46,6 +46,8 @@ public sealed partial class ContentRuntime
     private readonly WorldProbe? _probe;
     private readonly Func<NpcDef, FactionCon>? _regard;
     private ZonePopulation? _population;
+    /// <summary>Set in a private copy. There every boss is present, and nothing comes back after its death.</summary>
+    private readonly RaidGate? _copy;
     private float _clockTimer;
     internal readonly Dictionary<int, float> _eventLocks = new();
 
@@ -144,7 +146,7 @@ public sealed partial class ContentRuntime
             foreach (var npc in _populated)
                 if (npc.IsAlive && !npc.Busy && !npc.Off && npc.Def.Point!.Event == null && IsClosed(npc)) Vanish(npc, waits: false);
         }
-        foreach (var group in _limited.Values)
+        foreach (var group in _copy == null ? _limited.Values.ToArray() : [])
         {
             foreach (var npc in group.Points)
             {
@@ -161,7 +163,7 @@ public sealed partial class ContentRuntime
             var point = npc.Def.Point!;
             if (!npc.IsAlive)
             {
-                if (npc.Off || npc.Cleared || point.Group.Limit > 0) continue;
+                if (npc.Off || npc.Cleared || point.Group.Limit > 0 || _copy != null && point.Event is not { Cycle: <= 0 }) continue;
                 if (point.Event != null)
                 {
                     if (npc.RespawnTimer < 0f) continue;
@@ -324,6 +326,7 @@ public sealed partial class ContentRuntime
             open.Add(e);
             total += e.Weight;
         }
+        if (_copy != null && point.Group.Entries.Where(e => _copy.Bosses.Contains(e.Type)).ToList() is { Count: > 0 } bosses) (open, total) = (bosses, bosses.Sum(e => e.Weight));
         float roll = _rolls.NextSingle() * total;
         int type = 0;
         foreach (var e in open)

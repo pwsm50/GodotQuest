@@ -116,6 +116,8 @@ public sealed class CharacterSave
     public Dictionary<string,List<Remains>> ZoneLoot {get;set;}=new();
     /// <summary>The character's corpses in every zone. Missing in older saves.</summary>
     public List<PlayerCorpse>? Corpses {get;set;}
+    /// <summary>In a private world: until when the character waits before fighting a boss in a private copy again, by creature type. A server keeps this itself.</summary>
+    public Dictionary<int,long>? RaidWaits {get;set;}
     /// <summary>On a server: up to which number the character has what the server owed it, what it has given away since the server last said that it got it, and the number of the last of those.</summary>
     public int Settled {get;set;}
     public List<Handed>? Given {get;set;}
@@ -184,6 +186,8 @@ public sealed class CharacterSave
             var p = player.GlobalPosition;
             Location = [p.X, p.Y, p.Z, player.FacingYaw];
         }
+        // Whoever logs out in a private copy comes back in front of it.
+        if (world.Copy != null && game.OutsideOf(world.Place) is { } outside) (Zone, Location) = (outside.Zone, [outside.At.X, outside.At.Y, outside.At.Z, outside.Yaw]);
         // A small boat may be somewhere else when the character comes back.
         Deck = c.IsAlive && game.Ferries?.Carrier is { Small: null } ? game.AboardNow : null;
         if (!c.IsAlive) Location = [];
@@ -211,7 +215,9 @@ public sealed class CharacterSave
         Pack = c.Inventory;
         Bag = Pack.AllIds().ToArray();
         Bank = c.Vault.Stamped();
-        ZoneLoot[Zone] = game.Loot.Pending;
+        ZoneLoot[world.Place] = game.Loot.Pending;
+        foreach (string old in ZoneLoot.Keys.Where(k => k != world.Place && ZoneCopy.Is(k) && DateTimeOffset.UtcNow - ZoneCopy.MadeAt(k) > TimeSpan.FromDays(7)).ToList()) ZoneLoot.Remove(old);
+        if (game.Online == null) RaidWaits = game.RaidWaits.Count > 0 ? new(game.RaidWaits) : null;
         LootRules = game.Loot.Rules;
         Corpses = game.Graves.All;
         Gear = new(c.EquippedItemIds);
@@ -264,8 +270,9 @@ public sealed class CharacterSave
             g.Combat.AddCoins(g.Character.Inventory.ReturnPledge());
         }
         yield return "quests";
-        g.Loot.Restore(ZoneLoot.GetValueOrDefault(world.ZoneCode)??[],LootRules);
+        g.Loot.Restore(ZoneLoot.GetValueOrDefault(world.Place)??[],LootRules);
         g.Graves.Restore(Corpses);
+        g.RestoreWaits(RaidWaits);
         yield return "corpses";
         long passed = CooldownsAt is { } noted ? Math.Max(0, DateTimeOffset.UtcNow.ToUnixTimeSeconds() - noted) : 0;
         if (passed > NoRentSeconds) g.Character.Expire();

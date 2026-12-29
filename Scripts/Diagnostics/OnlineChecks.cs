@@ -67,6 +67,7 @@ internal static class OnlineChecks
             // The server must not start checks of its own.
             foreach (string name in start.Environment.Keys.Where(k => k.StartsWith("CAMP_CHECK_")).ToList()) start.Environment.Remove(name);
             start.Environment["CAMPCHECK_USER_FOLDER"] = Path.Combine(folder.FullName, "server-user");
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "copies") start.Environment["CAMPCHECK_COPY_SECONDS"] = "12";
             server = Process.Start(start)!;
             void Hear(object _, DataReceivedEventArgs line)
             {
@@ -463,6 +464,11 @@ internal static class OnlineChecks
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "dragons")
             {
                 await DragonChecks.Online(app, friend, guest.Id, look, Tell, Check, Until, Wait);
+                return failures == 0;
+            }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "copies")
+            {
+                await CopyChecks.Online(app, friend, guest.Id, look, Tell, Said, Check, Until, Wait);
                 return failures == 0;
             }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "rowing")

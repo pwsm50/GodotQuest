@@ -311,10 +311,11 @@ internal sealed partial class GameServer : Node
                 break;
             case Msg.RainEnds:
                 if (guest.Look == null) break;
-                Weather.End(guest.Zone, _rainEnds[guest.Zone] = GameClock.Exact);
-                foreach (var near in _guests.Values.Where(g => g.Playing && g.Zone == guest.Zone)) TellRain(near);
+                Weather.End(ZoneCopy.CodeOf(guest.Zone), _rainEnds[ZoneCopy.CodeOf(guest.Zone)] = GameClock.Exact);
+                foreach (var near in _guests.Values.Where(g => g.Playing && ZoneCopy.CodeOf(g.Zone) == ZoneCopy.CodeOf(guest.Zone))) TellRain(near);
                 break;
             case >= Msg.Party and <= Msg.Aid: HandleParty(guest, kind, r); break;
+            case Msg.CopyAsk: AskForCopy(guest, r.ReadShort()); break;
             case >= Msg.Graves and <= Msg.Consent: HandleGrave(guest, kind, r); break;
             case >= Msg.TradeAsk and <= Msg.TradeEnd: HandleTrade(guest, kind, r); break;
             case >= Msg.StallOpen and <= Msg.StallSold: HandleStall(guest, kind, r); break;
@@ -482,6 +483,7 @@ internal sealed partial class GameServer : Node
         if (!Enum.IsDefined((RaceId)look.Race) || !Enum.IsDefined((ClassId)look.Class) || !Enum.IsDefined((GenderId)look.Gender)) problem ??= "This server does not know such a character.";
         problem ??= _guests.Values.Any(g => g != guest && g.Playing && g.Look!.Name.Equals(look.Name, StringComparison.OrdinalIgnoreCase)) || _bots.Values.Any(b => b.Called.Equals(look.Name, StringComparison.OrdinalIgnoreCase)) ? "That name is already in use on this server." : null;
         problem ??= WhyClosed(guest, guest.Zone != "" && guest.Character == character ? guest.Zone : _store.Of(guest.Account!).FirstOrDefault(c => c.Id == character)?.Zone ?? "", zone);
+        problem ??= WhyNotCopy(character, zone);
         Send(guest, Msg.Entered, w => w.Write(problem ?? ""));
         if (problem != null) { Log($"{Describe(guest)} may not enter: {problem}"); return; }
         bool arrives = guest.Look == null, back = _held.Remove(guest.Account!.Name, out var place) && place.Name == look.Name;
@@ -498,6 +500,7 @@ internal sealed partial class GameServer : Node
         SendDues(guest);
         OfferRaise(guest);
         TellRain(guest);
+        TellWaits(guest);
         JoinGuild(guest, arrives);
         StartWatch(guest);
         ShareZone(guest);
@@ -510,7 +513,7 @@ internal sealed partial class GameServer : Node
 
     private void TellRain(Guest guest)
     {
-        if (_rainEnds.TryGetValue(guest.Zone, out double at)) Send(guest, Msg.RainEnds, w => { w.Write(guest.Zone); w.Write(at); });
+        if (_rainEnds.TryGetValue(ZoneCopy.CodeOf(guest.Zone), out double at)) Send(guest, Msg.RainEnds, w => { w.Write(ZoneCopy.CodeOf(guest.Zone)); w.Write(at); });
     }
 
     private void Delete(Guest guest, string character)
@@ -753,7 +756,7 @@ internal sealed partial class GameServer : Node
         switch (parts[0].ToLowerInvariant())
         {
             case "help":
-                GD.Print("who                      Who is playing\nserverpassword <words>   Ask new players for this password. \"off\" asks for none, as at first\naccounts                 List the accounts\npassword <name> <new>    Give an account a new password\nkick <name>              Send a player away\nban <name> [reason]      Send a player away for good. The name of the account or a character\nunban <name>             Let them play again\ndebug <name>             Give a player the debug tools, or take them away. Without a name: who has them\nbans                     List who is banned\nreports [number]         Show the reports about cheating, or read one\nreports <number> <what>  Decide: dismiss, warn [text], kick, undo or ban\nreports copies           Show which copy of the game each player has\ncheating [mode]          What to do about cheating: off, report or prevent\nalerts <name>            Let a player hear of reports in the game and decide there, or not\nsay <text>               Tell everyone something\nzones                    Show the zones that are awake\nload                     Show how busy the server is\nexpansions [name]        Show or change which expansions are open\nsettings                 Open the page with the checkboxes\ninternet on|off          Let players in from outside your home, or not\nduckdns <name> <token>   Keep a free name of duckdns.org on this home's address\nbackup                   Make a backup now. One is made every day\nsetup                    Ask the questions of the first start again\nstop                     Save and stop the server");
+                GD.Print("who                      Who is playing\nserverpassword <words>   Ask new players for this password. \"off\" asks for none, as at first\naccounts                 List the accounts\npassword <name> <new>    Give an account a new password\nkick <name>              Send a player away\nban <name> [reason]      Send a player away for good. The name of the account or a character\nunban <name>             Let them play again\ndebug <name>             Give a player the debug tools, or take them away. Without a name: who has them\nbans                     List who is banned\nreports [number]         Show the reports about cheating, or read one\nreports <number> <what>  Decide: dismiss, warn [text], kick, undo or ban\nreports copies           Show which copy of the game each player has\ncheating [mode]          What to do about cheating: off, report or prevent\nalerts <name>            Let a player hear of reports in the game and decide there, or not\nsay <text>               Tell everyone something\nzones                    Show the zones that are awake\nraidwait <hours>         How long whoever beats a raid boss in private waits before the next time. \"clear\" ends every wait\ncopies <number>          At most so many private raids at once. \"off\" for no limit, as at first\nload                     Show how busy the server is\nexpansions [name]        Show or change which expansions are open\nsettings                 Open the page with the checkboxes\ninternet on|off          Let players in from outside your home, or not\nduckdns <name> <token>   Keep a free name of duckdns.org on this home's address\nbackup                   Make a backup now. One is made every day\nsetup                    Ask the questions of the first start again\nstop                     Save and stop the server");
                 break;
             case "who":
                 GD.Print($"{Playing} playing.");
@@ -804,6 +807,8 @@ internal sealed partial class GameServer : Node
                 UpdateName(true);
                 break;
             case "zones": ListZones(); break;
+            case "raidwait": SetRaidWait(arg); break;
+            case "copies": SetMostCopies(arg); break;
             case "load": ShowLoad(); break;
             case "backup": Backup(); break;
             case "setup": Stop(ForSetup); break;

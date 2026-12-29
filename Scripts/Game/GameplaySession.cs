@@ -126,6 +126,7 @@ public partial class GameplaySession : Node
     {
         ZoneContentDef? zoneDef = ClassicZoneContentDatabase.GetZone(_world.ZoneCode);
         ZoneContentDef def = ZonePopulation.Merge(_world.ZoneCode, _world.Meta.ZoneName, zoneDef);
+        if (_world.Gate is { } gate) KeepBosses(def, gate);
         bool populated = _world.ZoneCode != "gfaydark" && def.Npcs.Any(n => n.Point != null);
         float ox = _world.Meta.Focus.X;
         float oz = _world.Meta.Focus.Z;
@@ -165,7 +166,8 @@ public partial class GameplaySession : Node
             },
             // Each player's own game knows who dislikes them. To the server everyone is a stranger.
             regard: IsServer ? null : def => Factions.Regard(def),
-            saved: id => populated && _initialWorld is { } old && old.PopulationRevision >= ZonePopulation.Revision ? old.Actors.GetValueOrDefault(id) : null);
+            saved: id => populated && _initialWorld is { } old && old.PopulationRevision >= ZonePopulation.Revision ? old.Actors.GetValueOrDefault(id) : null,
+            copy: _world.Gate);
 
         Combat = combat;
         Combat.SetPlayerPosition(_from.X, _from.Y, _from.Z);
@@ -224,6 +226,7 @@ public partial class GameplaySession : Node
         MobCatalog.Here = _world.ZoneCode;
         _world.WorldRoot.AddChild(Actors);
         PlaceEgg();
+        WireCopies();
         yield return "creatures";
         foreach (var _ in Actors.AttachAll(_from)) yield return "creatures";
 
@@ -269,6 +272,7 @@ public partial class GameplaySession : Node
             if(LootPanel.Visible) LootPanel.RefreshList();
         };
         Content.NpcKilled+=(npc,_)=>{
+            NoteWait(npc);
             if(ArenaFight.Escapes(npc)) { Actors.FlyAway(npc); SayFarewell(npc); }
             if(!npc.KillCredited) { Actors.ShowUnclaimedCorpse(npc); return; }
             Factions.Kill(npc.Def.FactionGroup);
@@ -760,7 +764,7 @@ public partial class GameplaySession : Node
             SelectTarget(npc);
         }
         else if (Sheet.DropOnGround()) return;
-        else if (!ClickCorpse(screenPos) && !ClickChest(screenPos) && !ClickGround(screenPos) && !ClickEgg(screenPos) && !ClickDoor(screenPos) && !ClickBoat(screenPos)) ClickPlatform(screenPos);
+        else if (!ClickCorpse(screenPos) && !ClickChest(screenPos) && !ClickGround(screenPos) && !ClickEgg(screenPos) && !ClickCrystal(screenPos) && !ClickDoor(screenPos) && !ClickBoat(screenPos)) ClickPlatform(screenPos);
     }
 
     /// <summary>A right-click on a corpse opens what is on it. On a merchant or a guild master it goes straight to business, past any conversation.</summary>
@@ -1310,6 +1314,7 @@ public partial class GameplaySession : Node
         TickQuests(step);
         TickDropped(step);
         TickFight(step);
+        TickCopies(step);
         TickFarewell(step);
         if (Character.IsAlive) Macros.Tick(delta,Combat.IsCasting);
         else Macros.Stop();

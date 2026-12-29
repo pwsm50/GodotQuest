@@ -52,6 +52,12 @@ public sealed partial class WorldSession
     public int TextureCount { get; private set; }
     public int TextureFallbackCount { get; private set; }
     public string ZoneCode { get; private set; } = "";
+    /// <summary>The name of the private copy that this is, or null in the open world.</summary>
+    internal string? Copy { get; private set; }
+    /// <summary>What tells this place from all others. For anything about the zone itself use <see cref="ZoneCode"/>.</summary>
+    internal string Place => Copy ?? ZoneCode;
+    /// <summary>The entrance that led into this private copy.</summary>
+    internal Game.Content.RaidGate? Gate => Copy == null ? null : Game.Content.ZoneCopy.GateOf(Copy);
     public string CacheRoot { get; private set; } = "";
     public string AssetsRoot { get; private set; } = "";
     public double LoadSeconds { get; private set; }
@@ -170,7 +176,7 @@ public sealed partial class WorldSession
         string? zoneCode;
         if (!string.IsNullOrWhiteSpace(zoneOverride))
         {
-            string wantOverride = EqAssetsIndex.CleanKey(zoneOverride);
+            string wantOverride = EqAssetsIndex.CleanKey(Game.Content.ZoneCopy.CodeOf(zoneOverride));
             if (CacheLayout.IsCacheCurrent(cacheRoot, wantOverride))
             {
                 zoneCode = wantOverride;
@@ -280,6 +286,7 @@ public sealed partial class WorldSession
             Meta = meta,
             Map = map,
             ZoneCode = zoneCode,
+            Copy = zoneOverride != null && Game.Content.ZoneCopy.Is(zoneOverride) && Game.Content.ZoneCopy.CodeOf(zoneOverride) == zoneCode ? zoneOverride : null,
             CacheRoot = cacheRoot,
             AssetsRoot = assetsRoot,
             CacheReadMs = cacheReadMs,

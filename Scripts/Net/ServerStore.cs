@@ -1,3 +1,4 @@
+using CampCheck.Game.Content;
 using System.Security.Cryptography;
 using System.Text.Json;
 using CampCheck.Game;
@@ -40,6 +41,10 @@ internal sealed class ServerSettings
     public string TraceKey { get; set; } = "";
     /// <summary>What a new player has to know to make an account. Empty, as it is unless the host sets one: anybody can.</summary>
     public string JoinPassword { get; set; } = "";
+    /// <summary>Hours until somebody who has beaten a raid boss may fight it in a private copy again.</summary>
+    public int RaidWaitHours { get; set; } = RaidCopies.WaitHours;
+    /// <summary>How many private copies there may be at once, or 0 for as many as players open.</summary>
+    public int MostCopies { get; set; }
 }
 
 /// <summary>Deaths and coin that wait for somebody to come back, by character.</summary>
@@ -98,6 +103,7 @@ internal sealed partial class ServerStore
         _guilds = Load<List<Guild>>("guilds") ?? [];
         foreach (var guild in _guilds) guild.Complete();
         Feuds = Load<Feuds>("feuds") ?? new();
+        RaidWaits = Load<Dictionary<string, Dictionary<int, long>>>("raidwaits") ?? [];
         _traces = Load<Dictionary<string, Trace>>("traces") ?? [];
         ForgetTraces();
         foreach (var save in CharacterSave.Read(CharacterFolder).Where(s => s.World == Settings.World)) _characters[save.Id] = save;
@@ -106,6 +112,9 @@ internal sealed partial class ServerStore
     internal void SaveSettings() => Put("server", Settings);
     internal Feuds Feuds { get; }
     internal void SaveFeuds() => Put("feuds", Feuds);
+    /// <summary>By character and creature type: until when somebody waits before fighting a boss in a private copy again.</summary>
+    internal Dictionary<string, Dictionary<int, long>> RaidWaits { get; }
+    internal void SaveRaidWaits() => Put("raidwaits", RaidWaits);
 
     // ------------------------------------------------------------------------------------------------ whom a computer reminds of
 

@@ -1,3 +1,4 @@
+using CampCheck.Game.Content;
 using CampCheck.Shared;
 using Godot;
 
@@ -37,7 +38,7 @@ internal sealed partial class GameServer
     private void ShareZone(Guest guest)
     {
         string zone = guest.Zone;
-        bool shared = WorldSession.CanServe(_cache, zone);
+        bool shared = WorldSession.CanServe(_cache, ZoneCopy.CodeOf(zone));
         Send(guest, Msg.Zone, w => w.Write(shared));
         guest.OwnCreatures = !shared;
         if (!shared) { Log($"There are no files for {ZoneName(zone)}, so {guest.Look?.Name} gets creatures of their own there. Prepare the zones for the server again."); return; }
@@ -56,13 +57,14 @@ internal sealed partial class GameServer
         {
             if (!IsProcessing()) { CloseZone(awake); return; }
             _zones[zone] = awake;
+            OpenCopy(awake);
             awake.MayDebug = id => _guests.Values.Any(g => g.Id == id && g.Account?.Debug == true);
             (awake.Allies, awake.Looter, awake.Graves) = (AlliesOf, LooterOf, id => GravesFor(id, zone));
             (awake.Judge, awake.JudgeEffect) = (Judge, Judge);
             awake.Credit = (npc, shares, looter, extra, left) => Credit(npc, zone, shares, looter, extra, left);
             awake.Bought = (id, item, count) => { if (GuestOf(id) is { } buyer) RecordOf(buyer).Earned.Item(Now, item, count); };
             awake.Stole = (id, copper, item) => { if (GuestOf(id) is { } thief) { RecordOf(thief).Earned.Coins(Now, copper); RecordOf(thief).Earned.Item(Now, item); } };
-            awake.Orders = (other, condition, value) => _zones.GetValueOrDefault(other)?.Obey(condition, value);
+            if (!ZoneCopy.Is(zone)) awake.Orders = (other, condition, value) => _zones.GetValueOrDefault(other)?.Obey(condition, value);
             Log($"{ZoneName(zone)} is awake with {awake.Creatures} creatures.");
         }
         foreach (var guest in _guests.Values.Where(g => g.Playing && g.Zone == zone).ToList())
@@ -92,15 +94,18 @@ internal sealed partial class GameServer
                 GD.PushError($"{ZoneName(zone.Zone)} had to stop: {ex}");
                 _zones.Remove(zone.Zone);
                 zone.Drop();
+                if (EndCopy(zone.Zone)) continue;
                 foreach (var guest in _guests.Values.Where(g => g.Playing && g.Zone == zone.Zone)) { guest.OwnCreatures = true; Send(guest, Msg.Zone, w => w.Write(false)); }
                 continue;
             }
-            if (zone.Empty < SleepSeconds) continue;
+            if (zone.Empty < (ZoneCopy.Is(zone.Zone) ? CopySeconds : SleepSeconds)) continue;
             _zones.Remove(zone.Zone);
             CloseZone(zone);
             ShortPauses.SweepSoon();
+            if (EndCopy(zone.Zone)) continue;
             Log($"{ZoneName(zone.Zone)} sleeps.");
         }
+        TickCopies();
         // What somebody has put down, taken or sold is on the disk before their game says so, or soon after.
         foreach (var zone in _zones.Values) zone.SaveChanged(delta);
         // One in each round, so that several zones do not hold up the server together.

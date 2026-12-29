@@ -159,7 +159,7 @@ public partial class GameplaySession
         if(_world.Player is not {} player) return null;
         var home=player.GlobalPosition;
         // Aboard a ship the deck will do.
-        if(Ferries?.Carrier==null) home.Y=_world.ClosestFloor(home.X,home.Z,home.Y,4,float.NaN);
+        if(Ferries?.Carrier==null) home.Y=_world.ClosestFloor(home.X,home.Z,home.Y,IsWet(home)?40:4,float.NaN);
         return home;
     }
 

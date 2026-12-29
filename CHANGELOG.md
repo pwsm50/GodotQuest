@@ -1,5 +1,14 @@
 # EverQuest changelog
 
+## Unreleased — Private raids
+
+- Nagafen, Vox and Phinigel can be fought in private. Click the portcullis of Nagafen's lair, the rock in front of Vox's tunnel, or the new crystal in the water beside Phinigel's chamber, and choose Private. Your raid or group clicks the same entrance and joins you.
+- Only the boss is in there, and it waits until somebody comes close: halfway over Nagafen's bridge, or the mouth of Vox's room.
+- After a victory everybody who was there waits 3 days before fighting that boss in private again. The bosses of the open world are as before.
+- Hosts can change the wait with `raidwait` and set a limit with `copies`. There is none at first.
+- More raids follow. Rules: [Private copies of raids](docs/reference/raid-copies.md).
+- Game and server have to be updated together.
+
 ## Unreleased — A fight for two halves of a raid
 
 - In the Arena, Nagafen and Vox have their own moves instead of those from their lairs: a breath in a cone that splashes on everybody near, a head that snaps around to breathe at somebody else, a wing buffet and a tail rake. Hiding under the belly no longer helps.

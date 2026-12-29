@@ -158,7 +158,7 @@ public partial class GameplaySession
                 ushort id = r.ReadUInt16();
                 var person = PersonOf(id, PlayerLook.Read(r));
                 string zone = r.ReadString();
-                if (zone != _world.ZoneCode && person != Character) _elsewhere[person] = zone;
+                if (zone != _world.Place && person != Character) _elsewhere[person] = zone;
                 all.Add(person);
             }
             return all;

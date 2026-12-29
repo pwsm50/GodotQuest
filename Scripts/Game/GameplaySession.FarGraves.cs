@@ -1,3 +1,4 @@
+using CampCheck.Game.Content;
 using CampCheck.Game.Combat;
 using CampCheck.Game.Items;
 using CampCheck.Net;
@@ -42,7 +43,7 @@ public partial class GameplaySession
         Online?.Tell(Msg.Graves, w =>
         {
             w.Write((byte)all.Count);
-            foreach (var c in all) new Grave(c.Id, EqAssetsIndex.CleanKey(c.Zone), c.Name, c.Model, c.Height, At(c), c.Yaw, c.CanRaise, Player.WornGear.Of(c).Items, c.Face).Write(w);
+            foreach (var c in all) new Grave(c.Id, ZoneCopy.KeyOf(c.Zone), c.Name, c.Model, c.Height, At(c), c.Yaw, c.CanRaise, Player.WornGear.Of(c).Items, c.Face).Write(w);
         });
     }
 
@@ -68,7 +69,7 @@ public partial class GameplaySession
         }
         _raiseCall = (by, corpse, spell);
         string back = ability.RestoresPercent > 0 && mine.Debt > 0 ? $"  ·  takes away {ability.RestoresPercent}% of its debt" : "";
-        RaisePrompt.Ask($"{by} wants to resurrect you", ZoneNames.Of(EqAssetsIndex.CleanKey(mine.Zone)) + back, "Return", "Stay here");
+        RaisePrompt.Ask($"{by} wants to resurrect you", ZoneNames.Of(ZoneCopy.KeyOf(mine.Zone)) + back, "Return", "Stay here");
     }
 
     private void AnswerRaise(bool yes)

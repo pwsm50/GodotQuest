@@ -54,7 +54,15 @@ public partial class GameplaySession
     }
 
     /// <summary>Raid bosses are known by their type, so the spawn data needs no mark for them.</summary>
-    private static void PrepareRaidBoss(SpawnedNpc npc)
+    private void PrepareRaidBoss(SpawnedNpc npc)
+    {
+        PrepareKnownBoss(npc);
+        // Players gather inside a private copy, so its boss notices nobody before they have crossed a line.
+        if (_world.Gate is { WakeUnits: > 0 } gate && gate.Bosses.Contains(npc.Def.NpcTypeId))
+            npc.Def.AggroRangeMeters = MathF.Min(npc.Def.AggroRangeMeters > .1f ? npc.Def.AggroRangeMeters : 8f, gate.WakeUnits * MobClassDatabase.MetersPerUnit);
+    }
+
+    private static void PrepareKnownBoss(SpawnedNpc npc)
     {
         if (RaidMobs.Find(npc.Def.NpcTypeId) is not { } rules) return;
         NpcDef def = npc.Def;

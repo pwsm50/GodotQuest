@@ -51,7 +51,8 @@ internal sealed partial class SharedZone : IZoneEar
     private const int MostBodies = 300;
     private readonly Dictionary<string, (ushort Owner, SharedBody Body)> _bodies = new();
 
-    internal string Zone => _world.ZoneCode;
+    /// <summary>The zone's code, or the name of the private copy.</summary>
+    internal string Zone => _world.Place;
     internal int Creatures => _game.Content.Npcs.Count(n => n.IsAlive);
     /// <summary>What there is of everything, to see whether something piles up.</summary>
     internal string Tally => $"{_here.Count} players, {Creatures} of {_game.Content.Npcs.Count} creatures alive, {_known.Count} numbers given, {_bodies.Count + _game.FreeCorpses.Count} corpses, {_game.Dropped.Count} things dropped; {_game.Tally}";
@@ -120,6 +121,8 @@ internal sealed partial class SharedZone : IZoneEar
     internal void Save()
     {
         Unsaved = 0;
+        // A private copy ends with the server.
+        if (_world.Copy != null) { _game.Changed = false; return; }
         try { _game.WriteServed(); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {

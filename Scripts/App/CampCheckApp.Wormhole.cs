@@ -74,7 +74,7 @@ public abstract partial class CampCheckApp
         CloseWormhole();
         LastStep = "opening";
         Pace.Step("wormhole", () => AddChild(_wormhole = new Wormhole(world, port.Seconds > 0f ? port.Seconds : OpensAtOnce)));
-        if (EqAssetsIndex.CleanKey(world.ZoneCode) == port.Zone)
+        if (ZoneCopy.KeyOf(world.Place) == port.Zone)
         {
             if (world.Gameplay!.LandingHere(port.Place) is { } spot) ShowHere(world, _wormhole, spot.At, spot.Yaw);
             return;
@@ -118,15 +118,15 @@ public abstract partial class CampCheckApp
         {
             var clock = Stopwatch.StartNew();
             var (opts, draft) = (_opts!, from.Draft!.Clone());
-            string assets = from.AssetsRoot, cache = from.CacheRoot;
+            string assets = from.AssetsRoot, cache = from.CacheRoot, code = ZoneCopy.CodeOf(port.Zone);
             CharacterSave gear = null!;
             Pace.Step("gear", () => gear = Worn(from).Copy());
-            if (!await EngineWork.Run(() => CacheLayout.IsCacheCurrent(cache, port.Zone)))
+            if (!await EngineWork.Run(() => CacheLayout.IsCacheCurrent(cache, code)))
             {
-                if (!EqAssetsIndex.Load(assets).Zones.TryGetValue(port.Zone, out var zone)) throw new InvalidOperationException($"The zone {port.Zone} is not in the local EverQuest files.");
+                if (!EqAssetsIndex.Load(assets).Zones.TryGetValue(code, out var zone)) throw new InvalidOperationException($"The zone {port.Zone} is not in the local EverQuest files.");
                 from.Gameplay?.ShowMessage($"Preparing {zone.Name} for the first visit…", 5.0);
                 await PrepareAsync(assets, cache, zone);
-                if (!CacheLayout.IsCacheCurrent(cache, port.Zone)) throw new InvalidOperationException($"Could not prepare {zone.Name}. See the game log for details.");
+                if (!CacheLayout.IsCacheCurrent(cache, code)) throw new InvalidOperationException($"Could not prepare {zone.Name}. See the game log for details.");
             }
             if (next.Dropped || _ending) return;
             var world = await EngineWork.Run(() => Pace.Gently(() => WorldSession.MakeArrival(this, opts, port.Zone, draft, port.Place, port.Place == null && !middle, gear)));
@@ -230,7 +230,7 @@ public abstract partial class CampCheckApp
             hole = _wormhole;
             var far = _destination;
             // The first visit to a zone can take a minute, and the game goes on until then.
-            while (!far.Shown && far.Problem == null && !CacheLayout.IsCacheCurrent(old.CacheRoot, port.Zone))
+            while (!far.Shown && far.Problem == null && !CacheLayout.IsCacheCurrent(old.CacheRoot, ZoneCopy.CodeOf(port.Zone)))
             {
                 await Frame();
                 if (old != _session || !before.Character.IsAlive) { CloseWormhole(); return; }

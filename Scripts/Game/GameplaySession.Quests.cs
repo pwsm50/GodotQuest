@@ -95,7 +95,7 @@ public partial class GameplaySession
     private void BeginQuests()
     {
         _questsRun = true;
-        if ((IsServer || !_opts.SelfTest || CharacterSave.TestFolder != null) && ZoneOrders.For(_serverFolder ?? WorldSave.DirectoryPath, _world.ZoneCode) is { } order)
+        if (_world.Copy == null && (IsServer || !_opts.SelfTest || CharacterSave.TestFolder != null) && ZoneOrders.For(_serverFolder ?? WorldSave.DirectoryPath, _world.ZoneCode) is { } order)
         {
             foreach (var set in order.Set) Content.SetCondition(set[0], set[1]);
             _startsOverMs = order.EndsMs;
@@ -774,7 +774,8 @@ public partial class GameplaySession
         public override void SetCondition(int id, int value) => Content.SetCondition(id, value);
         public override void SetConditionIn(string zone, int id, int value)
         {
-            if (!ZoneOrders.Has(zone, id)) return;
+            // What happens in a private copy changes nothing in the world outside.
+            if (_game._world.Copy != null || !ZoneOrders.Has(zone, id)) return;
             // Checks must not empty a town in somebody's own world.
             if (_game.IsServer || !_game._opts.SelfTest || CharacterSave.TestFolder != null) ZoneOrders.Add(_game._serverFolder ?? WorldSave.DirectoryPath, zone, id, value);
             _game.Ear?.Order(zone, id, value);

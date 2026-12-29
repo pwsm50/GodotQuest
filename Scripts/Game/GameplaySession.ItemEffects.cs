@@ -65,12 +65,11 @@ public partial class GameplaySession
     }
 
     /// <summary>Why no spell, item or corpse takes the player to a zone, or null. The way there over land asks the same.</summary>
-    private string? WhyNotGo(string zone)
-        => !ZoneExits.IsOpen(EqAssetsIndex.CleanKey(_world.ZoneCode), EqAssetsIndex.CleanKey(zone)) ? $"The way to {ZoneExits.NameOf(EqAssetsIndex.CleanKey(zone))} is not open yet." : null;
+    private string? WhyNotGo(string to) => ZoneCopy.CodeOf(to) is var zone && !ZoneExits.IsOpen(EqAssetsIndex.CleanKey(_world.ZoneCode), EqAssetsIndex.CleanKey(zone)) ? $"The way to {ZoneExits.NameOf(EqAssetsIndex.CleanKey(zone))} is not open yet." : null;
 
     /// <summary>The same with the flags of the Planes of Power, which the ways over land ask for by themselves.</summary>
     private string? WhyNotPort(string zone)
-        => WhyNotGo(zone) ?? (EqAssetsIndex.CleanKey(zone) == EqAssetsIndex.CleanKey(_world.ZoneCode) ? null : PlaneAccess.WhyNot(EqAssetsIndex.CleanKey(zone), Character.Level, QuestRecord.Memory));
+        => WhyNotGo(zone) ?? (EqAssetsIndex.CleanKey(ZoneCopy.CodeOf(zone)) == EqAssetsIndex.CleanKey(_world.ZoneCode) ? null : PlaneAccess.WhyNot(EqAssetsIndex.CleanKey(ZoneCopy.CodeOf(zone)), Character.Level, QuestRecord.Memory));
 
     /// <summary>Where the player is bound. When that expansion has been closed since, where they began, and otherwise here.</summary>
     internal (string Zone, SpellDestination? Place) Home
@@ -79,9 +78,9 @@ public partial class GameplaySession
     /// <param name="quietly">After a death, which is no teleport to look at.</param>
     private void TravelBySpell(string zone, SpellDestination? place, bool quietly = false)
     {
-        zone = EqAssetsIndex.CleanKey(zone);
+        zone = ZoneCopy.KeyOf(zone);
         if (WhyNotPort(zone) is { } why) { ShowMessage(why, 4.0); return; }
-        if (zone != EqAssetsIndex.CleanKey(_world.ZoneCode))
+        if (!StaysHere(zone))
         {
             if (quietly) TravelRequested?.Invoke(zone, place);
             else TakePort(zone, place);
