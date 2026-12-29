@@ -66,7 +66,7 @@ public partial class GameplaySession
         if (MobCatalog.Catalog.ByKey(dragon.Key)?.Make(new Random(1)) is not { } def) return null;
         def.MaxHp = ArenaFight.Health;
         // Their fight here is balanced by itself.
-        if (RaidTuning.Find(def.NpcTypeId)?.Eq is { } eq) (def.DamageMin, def.DamageMax) = (eq.Min, eq.Max);
+        if (RaidTuning.Find(def.NpcTypeId)?.Eq is { } eq) (def.DamageMin, def.DamageMax) = ((int)(eq.Min * ArenaFight.Blows), (int)(eq.Max * ArenaFight.Blows));
         return def;
     }
 
@@ -127,10 +127,10 @@ public partial class GameplaySession
         return null;
     }
 
-    private void TellArena(string text)
+    private void TellArena(string text, ChatKind kind = ChatKind.Shout)
     {
-        if (IsServer) Ear?.Told(_eggAt, ChatKind.Shout, text);
-        else Say(ChatKind.Shout, text);
+        if (IsServer) Ear?.Told(_eggAt, kind, text, float.MaxValue);
+        else Say(kind, text);
         if (UserFolder.Test != null) Heard.Add(text);
     }
 

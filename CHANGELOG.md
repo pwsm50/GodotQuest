@@ -1,5 +1,16 @@
 # EverQuest changelog
 
+## Unreleased — Debuffs and buffs say all they do
+
+- The text of a debuff now names every effect. New are blindness, which turns the view almost black, and poison, disease and curse with the counters a cure has to remove. An example is the Itraer Vius Touch in the Akheva Ruins.
+- Buffs gained words too, such as for mounts, focus spells, weapon spells and seeing farther. So did what players do to creatures: calmed, distracted, missing attacks, hurting themselves.
+- Items with a focus on range, reagents or bashing now say so. See [tooltips](docs/reference/tooltips.md).
+
+## Unreleased — The dragons of the Arena keep time
+
+- Nagafen and Vox do each of their moves at fixed times in the Arena, Vox always two seconds after Nagafen, whether or not somebody stands there. Each move has a chat line that never changes and that everybody in the fight gets. Two lines are new: one when the dragons are too close, one when their wounds are uneven. See [timed attacks](docs/reference/raid-timers.md).
+- Their damage there is 60% lower and their health 22,000 instead of 25,000, so that a raid in ordinary gear can win once it knows the fight. The blasts for uneven wounds and for dragons too close are as deadly as before. In their lairs nothing has changed.
+
 ## Unreleased — Open water without a grid, and whitecaps
 
 - Large waters no longer look like a grid of straight lines. Crests are curved, and they swell and die away.

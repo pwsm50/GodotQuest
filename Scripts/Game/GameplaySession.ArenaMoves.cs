@@ -13,10 +13,15 @@ public partial class GameplaySession
     /// <summary>The same line is not shouted again before this.</summary>
     private const float QuietSeconds = 12f, TauntPercent = 35f;
 
-    /// <summary>One dragon in the fight: when it can do each of its moves again, and what it is gathering for.</summary>
+    /// <summary>One dragon in the fight: how often it has had each of its moves, and what it is gathering for.</summary>
     private sealed class DragonMind
     {
-        internal readonly float[] Wait = new float[4];
+        /// <summary>Seconds of the fight.</summary>
+        internal float Clock;
+        internal readonly int[] Turns = new int[4];
+        /// <summary>For the checks: only this move, at once.</summary>
+        internal DragonMove? Only;
+        internal bool Idle;
         internal DragonMove? Next;
         internal float Left;
         /// <summary>Where the head has snapped to. Everything else goes where the dragon looks when it lands.</summary>
@@ -67,20 +72,12 @@ public partial class GameplaySession
 
     private void BeginFight()
     {
-        _minds = [NewMind(), NewMind()];
+        _minds = [new(), new()];
         (_near, _uneven, _nearBlasts, _unevenBlasts, _lastHp, _engaged) = (0f, 0f, 0, 0, int.MaxValue, false);
         _fight!.Idle = 0f;
         TurnFight(ArenaPhase.Fighting);
         if (IsServer) Changed = true;
         else WorldChanged?.Invoke();
-    }
-
-    /// <summary>They never begin with everything at once.</summary>
-    private static DragonMind NewMind()
-    {
-        var mind = new DragonMind();
-        for (int i = 0; i < mind.Wait.Length; i++) mind.Wait[i] = 4f + i * 2.5f + Random.Shared.NextSingle() * 6f;
-        return mind;
     }
 
     /// <summary>For the save of the zone. They are not lost when a server stops or a player leaves the private world's Arena.</summary>
@@ -150,7 +147,7 @@ public partial class GameplaySession
         if (!_engaged)
         {
             _engaged = true;
-            foreach (var (who, _, _) in alive) _minds[who] = NewMind();
+            foreach (var (who, _, _) in alive) _minds[who] = new();
         }
         // Whoever fights one fights both, and whoever survives one has the other to deal with.
         // The second one takes whoever is nearest to it, so that a raid that stands ready in two halves is not mixed up at once.
@@ -181,7 +178,7 @@ public partial class GameplaySession
         (_near, _uneven, _nearBlasts, _unevenBlasts) = (0f, 0f, 0, 0);
         foreach (var (who, npc, mob) in alive)
         {
-            _minds[who] = NewMind();
+            _minds[who] = new();
             mob.Effects.Clear();
             mob.Mana = mob.MaxMana;
             if (alive.Count < 2) continue;
@@ -195,15 +192,11 @@ public partial class GameplaySession
     private void TickMind(int who, SpawnedNpc npc, CombatMob mob, float dt)
     {
         var mind = _minds[who];
-        for (int i = 0; i < mind.Wait.Length; i++) mind.Wait[i] -= dt;
+        mind.Clock += dt;
         if (mind.Next is { } gathers)
         {
             if ((mind.Left -= dt) > 0f) return;
             mind.Next = null;
-            var (least, most) = ArenaFight.Pause(gathers);
-            mind.Wait[(int)gathers] = least + Random.Shared.NextSingle() * (most - least);
-            // A moment between two moves, so that each can be told from the next.
-            for (int i = 0; i < mind.Wait.Length; i++) mind.Wait[i] = MathF.Max(mind.Wait[i], 1.5f);
             Move(who, npc, gathers, true, mind.Aim ?? LooksForTest ?? npc.Yaw);
             return;
         }
@@ -212,11 +205,13 @@ public partial class GameplaySession
         if (LooksForTest is { } looks) npc.Yaw = looks;
         var at = At(npc);
         var here = Challengers().ToList();
-        bool Feels(DragonMove move) => here.Any(c => ArenaFight.Share(new DragonDeed((byte)who, move, true, at.X, at.Y, at.Z, npc.Yaw, 0f), c.At.X, c.At.Z) >= 1f);
-        for (int i = 0; i < mind.Wait.Length; i++)
+        for (int i = 0; i < mind.Turns.Length; i++)
         {
             var move = (DragonMove)i;
-            if (mind.Wait[i] > 0f || (move is DragonMove.Buffet or DragonMove.Rake) && !Feels(move)) continue;
+            var (first, every) = ArenaFight.Times(move);
+            float since = mind.Clock - first - who * ArenaFight.VoxLater;
+            int turn = since < 0f ? 0 : 1 + (int)(since / every);
+            if (mind.Idle || mind.Only != null ? mind.Only != move : turn <= mind.Turns[i] || since - (turn - 1) * every > ArenaFight.Patience) continue;
             string target = "";
             mind.Aim = null;
             if (move == DragonMove.Snap)
@@ -231,8 +226,9 @@ public partial class GameplaySession
                 target = chosen.Name;
                 mind.Aim = MathF.Atan2(chosen.At.X - at.X, chosen.At.Z - at.Z);
             }
-            (mind.Next, mind.Left) = (move, ArenaFight.WindUp(move));
-            Tell(at, ChatKind.Emote, ArenaFight.Sign(who, move, target));
+            (mind.Next, mind.Left, mind.Turns[i]) = (move, ArenaFight.WindUp(move), turn);
+            if (mind.Only != null) (mind.Only, mind.Idle) = (null, true);
+            Tell(at, ChatKind.Emote, ArenaFight.Sign(who, move, target), ArenaFight.PunishMeters);
             // Not every time, or two dragons would never be quiet.
             if (_taunted <= 0f && Random.Shared.Next(100) < TauntPercent)
             {
@@ -248,7 +244,7 @@ public partial class GameplaySession
     {
         if (Planar(At(a), At(b)) < ArenaFight.TooCloseMeters)
         {
-            if (_near == 0f) { int who = Random.Shared.Next(2); Shout(who, ArenaFight.Taunt(who, DragonMove.Clash, "")); }
+            if (_near == 0f) { int who = Random.Shared.Next(2); Shout(who, ArenaFight.Taunt(who, DragonMove.Clash, "")); TellArena(ArenaFight.ClashSign, ChatKind.Emote); }
             _near += dt;
             if (_near < ArenaFight.ClashFirst + _nearBlasts * ArenaFight.ClashEvery) return;
             // Fire and frost in turn.
@@ -272,15 +268,17 @@ public partial class GameplaySession
             return;
         }
         if (_uneven == 0f && _quiet <= 0f) { _quiet = QuietSeconds; Shout(healthier, ArenaFight.UnevenLine(healthier)); }
+        bool told = _uneven >= ArenaFight.UnevenSignAfter;
         _uneven += dt;
+        if (!told && _uneven >= ArenaFight.UnevenSignAfter) TellArena(ArenaFight.UnevenSign, ChatKind.Emote);
         if (_uneven < ArenaFight.UnevenFirst + _unevenBlasts * ArenaFight.UnevenEvery) return;
         int who = b == null ? healthier : _unevenBlasts % 2;
         Move(who, b != null && who == 1 ? b : a, DragonMove.Uneven, true, 0f, ArenaFight.UnevenPercent(_unevenBlasts++));
     }
 
-    private void Tell(Vector3 at, ChatKind kind, string text)
+    private void Tell(Vector3 at, ChatKind kind, string text, float within = 0f)
     {
-        if (IsServer) Ear?.Told(at, kind, text);
+        if (IsServer) Ear?.Told(at, kind, text, within);
         else Say(kind, text);
     }
 
@@ -296,7 +294,7 @@ public partial class GameplaySession
     /// <summary>For the checks: this move comes next, and no other for a while.</summary>
     internal void HastenMove(int who, DragonMove? move)
     {
-        for (int i = 0; i < 4; i++) _minds[who].Wait[i] = move == (DragonMove)i ? 0f : 600f;
+        (_minds[who].Only, _minds[who].Idle) = (move, true);
         if (move != null) _minds[who].Next = null;
     }
 

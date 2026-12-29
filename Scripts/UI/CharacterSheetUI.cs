@@ -5,6 +5,7 @@ using System.Globalization;
 using System.Linq;
 using System.Text;
 using CampCheck.Game.Characters;
+using CampCheck.Game.Combat;
 using CampCheck.Game.Items;
 using Godot;
 
@@ -343,8 +344,39 @@ public partial class CharacterSheetUI : CanvasLayer
         if (effect.IsMez) parts.Add("Mezzed");
         if (effect.IsStun) parts.Add("Stunned");
         if (effect.IsSilence) parts.Add("Silenced");
+        if (effect.IsBlind) parts.Add("Blinded");
         if (effect.IsCharm) parts.Add("Charmed");
         if (effect.IsFear) parts.Add("Feared");
+        if (effect.IsLull) parts.Add("Calmed");
+        if (effect.IsBusy) parts.Add("Distracted");
+        if (effect.MissPct != 0) parts.Add($"{effect.MissPct}% of its attacks miss");
+        if (effect.RecoilDamage != 0) parts.Add($"Hurts itself for {effect.RecoilDamage} with every hit");
+        if (effect.HpPerTickGrowth != 0) parts.Add($"{effect.HpPerTickGrowth:+0;−0} more HP with every tick");
+        if (effect.IsFearless) parts.Add("Cannot be frightened");
+        if (effect.StopsScreech) parts.Add("Immune to screeches");
+        if (effect.IsSpider) parts.Add("Webs do not hold you, no spells");
+        if (effect.LendsVoice) parts.Add("Speaks for its owner");
+        if (effect.MountSpell != 0) parts.Add("Mounted");
+        if (effect.ZoomPercent != 0) parts.Add("Sees farther");
+        if (effect.ProcSpell != 0) parts.Add(CombatEngine.ProcSpell(effect.ProcSpell) is { } proc ? $"Weapon may cast {proc.Name}" : "Weapon has a spell of its own");
+        if (effect.FocusSpell != 0) parts.Add((ClassSpells.Get(effect.FocusSpell)?.Spell ?? ItemSpells.Get(effect.FocusSpell)) is { } focus ? ClassSpells.Describe(focus, 1, 1).TrimEnd('.') : "Strengthens other spells");
+        if (effect.TiedTo != null) parts.Add("Shares damage through a thread");
+        if (effect.Count != 0) parts.Add(effect.Id switch
+        {
+            CombatEngine.SilkEffect => $"Absorbs {effect.Count}",
+            CombatEngine.LinkEffect => $"{effect.Count} damage left to pass on",
+            CombatEngine.EggsEffect => $"{effect.Count} of {CombatEngine.EggsToHatch} eggs",
+            _ => $"{effect.Count} left",
+        });
+        // What some effects do is in the code that knows their name.
+        if (effect.Id == CombatEngine.WrappedEffect) parts.Add("No other cocoon yet");
+        else if (effect.Id == CombatEngine.EggsEffect && effect.Count == 0) parts.Add("No eggs take hold");
+        else if (effect.Id == ClassSkills.HideEffect) parts.Add("Hidden from most creatures");
+        // What a cure has to remove comes last.
+        void Cure(string what, int counters) { if (counters > 0) parts.Add($"{what} ({counters} {(counters == 1 ? "counter" : "counters")})"); }
+        Cure("Poison", effect.PoisonCounters);
+        Cure("Disease", effect.DiseaseCounters);
+        Cure("Curse", effect.CurseCounters);
         return parts;
     }
 

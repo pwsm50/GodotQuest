@@ -238,6 +238,7 @@ public partial class GameplaySession
         Actors?.RemoveActor(npc.Id);
     }
 
+    internal bool SeesNothingForTest => _blindness is { Visible: true };
     /// <summary>Blindness hides the world and leaves the windows.</summary>
     private void ShowBlindness()
     {

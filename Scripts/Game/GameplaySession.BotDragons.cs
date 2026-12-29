@@ -61,13 +61,22 @@ public partial class GameplaySession
     private const float DrainFirst=63f;
 
     /// <summary>What it will have left, in percent, when the poisons and fires already on it have burned for a while.</summary>
-    private static float Soon(CombatMob foe)
-        =>100f*(foe.Hp+foe.Effects.Where(e=>e.HpPerTick<0).Sum(e=>e.HpPerTick*(float)Math.Floor(Math.Min(18f,e.RemainingSeconds)/6f)))/Math.Max(1,foe.MaxHp);
+    private static float Soon(CombatMob foe,float seconds=18f)
+        =>100f*(foe.Hp+foe.Effects.Where(e=>e.HpPerTick<0).Sum(e=>e.HpPerTick*(float)Math.Floor(Math.Min(seconds,e.RemainingSeconds)/6f)))/Math.Max(1,foe.MaxHp);
+
+    /// <summary>Enchanters gather new mana for the next drain while nearly everybody still stands and is well.</summary>
+    private static bool MayWait(Band band)
+    {
+        if(!band.Members.Any(b=>b.Up && b.Class==ClassId.Enchanter)) return false;
+        if(band.Members.Any(b=>b.Up && b.Class==ClassId.Enchanter && b.State.Mana>=150)) return true;
+        var up=band.Members.Where(b=>b.Up).ToList();
+        return up.Count>=band.Members.Count*.8f && up.Average(b=>(float)b.State.Hp/Math.Max(1,b.State.MaxHp))>.6f;
+    }
 
     private bool WaitsForOther(Band band,CombatMob foe)
     {
         if(LoreForTest==Lore.New) return false;
-        if(Percent(foe)<DrainFirst && Percent(foe)>50f && HealCost(foe) is > 0 and var cost && foe.Mana>=cost && band.Members.Any(b=>b.Up && b.Class==ClassId.Enchanter && b.State.Mana>=150)) return true;
+        if(Soon(foe,90f)<DrainFirst-3f && Percent(foe)>50f && HealCost(foe) is > 0 and var cost && foe.Mana>=cost && MayWait(band)) return true;
         int who=Array.FindIndex(ArenaFight.Both,d=>d.Id==foe.DefId);
         return who>=0 && DragonAlive(1-who) is {} other && (Percent(foe)<Percent(other)-HoldBack || Soon(foe)<Soon(other)-HoldBack);
     }

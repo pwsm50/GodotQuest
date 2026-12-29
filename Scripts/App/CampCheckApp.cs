@@ -610,8 +610,8 @@ public abstract partial class CampCheckApp : Node3D
             {
                 try
                 {
-                    bool passed = itemEffects == "gear" ? ItemEffectChecks.RunGear() : ItemEffectChecks.RunRules();
-                    if (itemEffects is not ("1" or "gear"))
+                    bool passed = itemEffects == "gear" ? ItemEffectChecks.RunGear() : itemEffects == "texts" ? ItemEffectChecks.RunTexts() : ItemEffectChecks.RunRules();
+                    if (itemEffects is not ("1" or "gear" or "texts"))
                     {
                         await StartWorldAsync(opts,false,CreateDefaultDraft(),itemEffects,null,"Item effect checks");
                         if (_session?.Gameplay is not {} effectGame) { Leave(1); return; }
@@ -780,7 +780,14 @@ public abstract partial class CampCheckApp : Node3D
                 await StartWorldAsync(opts,false,CreateDefaultDraft(),"gfaydark",null,"Effect giver checks");
                 if (_session?.Gameplay is not {} effectGame) { Leave(1); return; }
                 bool shown = DisplayServer.GetName() != "headless";
-                try { await EffectGiverChecks.Run(effectGame,name => shown ? CaptureAsync(name) : Task.CompletedTask); Leave(0); }
+                try
+                {
+                    await EffectGiverChecks.Run(effectGame,name => shown ? CaptureAsync(name) : Task.CompletedTask);
+                    KeepForTest();
+                    bool sees = true;
+                    await EffectTextChecks.Sight(this,(ok,text) => { GD.Print($"EFFECTS {(ok ? "ok" : "FAIL")}: {text}"); sees &= ok; },null);
+                    Leave(sees ? 0 : 1);
+                }
                 catch (Exception e) { GD.Print("EFFECTS failed "+e); Leave(1); }
                 return;
             }

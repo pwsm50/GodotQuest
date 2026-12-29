@@ -33,20 +33,32 @@ internal readonly record struct DragonDeed(byte Who, DragonMove Move, bool Lands
 internal sealed partial class ArenaFight
 {
     /// <summary>Each. Tried with 23 test players of level 50 in the best gear, who won three times out of five.</summary>
-    internal const int Health = 25_000;
+    internal const int Health = 22_000;
+    /// <summary>Their bites and claws, as a share of those in their lairs.</summary>
+    internal const float Blows = .4f;
 
     internal const float ConeMeters = 45f, SplashMeters = 60f, SplashShare = .25f, ConeDegrees = 35f, SnapDegrees = 20f;
     internal const float BuffetMeters = 20f, BuffetDegrees = 100f, RakeMeters = 22f, RakeDegrees = 130f;
-    internal const int BreathDamage = 350, BuffetDamage = 140, RakeDamage = 250;
+    internal const int BreathDamage = 140, BuffetDamage = 56, RakeDamage = 100;
     /// <summary>However well somebody resists, this much of the breath gets through.</summary>
     internal const int LeastPercent = 25;
     /// <summary>How long a dragon gathers before a move lands. A breath takes longest, and the snap leaves just enough to step aside.</summary>
     internal static float WindUp(DragonMove move) => move switch { DragonMove.Breath => 1.8f, DragonMove.Snap => 1.2f, DragonMove.Buffet => .9f, DragonMove.Rake => .9f, _ => 0f };
-    /// <summary>Seconds between two of the same move of one dragon.</summary>
-    internal static (float Least, float Most) Pause(DragonMove move) => move switch
+    /// <summary>
+    /// When Nagafen gathers for a move: that many seconds after the fight began, and then every so many. Nothing about it is random, so that a raid can
+    /// plan, and no two of these ever fall together. Vox does everything two seconds after him.
+    /// </summary>
+    internal static (float First, float Every) Times(DragonMove move) => move switch
     {
-        DragonMove.Breath => (14f, 18f), DragonMove.Snap => (17f, 24f), DragonMove.Buffet => (20f, 28f), _ => (12f, 18f),
+        DragonMove.Breath => (4f, 16f), DragonMove.Snap => (8f, 24f), DragonMove.Buffet => (16f, 24f), _ => (12f, 16f),
     };
+    internal const float VoxLater = 2f;
+    /// <summary>A move that has to wait for a spell or a stun is left out after so many seconds. The later ones keep their times.</summary>
+    internal const float Patience = 2f;
+    /// <summary>The line for the two punishments, always the same. Both come a moment before the first blast.</summary>
+    internal const string ClashSign = "Fire and frost rush together between the dragons!", UnevenSign = "The air trembles, for one dragon bleeds more than the other!";
+    /// <summary>So long wounds have to be uneven before the line comes, because a raid crosses the border now and then.</summary>
+    internal const float UnevenSignAfter = .5f;
 
     /// <summary>Closer than this, from middle to middle, fire and frost meet.</summary>
     internal const float TooCloseMeters = 30f;
