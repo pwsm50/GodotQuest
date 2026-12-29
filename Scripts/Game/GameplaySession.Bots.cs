@@ -116,6 +116,7 @@ public partial class GameplaySession
             Info($"Use /bot [count] [{SummonHelp}], /bot list, /bot hold, /bot hunt or /bot clear. Up to {MostBots} local test players.");
             return;
         }
+        if(WhyNoBots(order.Count) is {} full) { Info(full); return; }
         var classes=order.Classes.Concat(Enumerable.Range(0,order.Count).SelectMany(_=>Shuffled(OpenClasses()))).Take(order.Count).ToArray();
         SummonBots(order,classes,()=>Info("Test players hunt within 60 m. Their kills affect the zone. Use /bot clear to dismiss them."));
     }

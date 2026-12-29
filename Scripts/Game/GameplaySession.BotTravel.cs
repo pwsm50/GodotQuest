@@ -75,6 +75,13 @@ public partial class GameplaySession
         if ((on.Left -= dt) <= 0f) { _following = null; return; }
         _following = on;
         if (on.Asked || Online != null && (!_zoneKnown || IsShared && !HasCreatures) || BotHome() is not { } home || !float.IsFinite(home.Y)) return;
+        // Whoever finds no room in a private copy has stayed behind.
+        if (BotRoom < on.Who.All.Count)
+        {
+            Say(UI.ChatKind.System, $"{RaidCopies.NoRoom(_world.Gate!)} {on.Who.All.Count - BotRoom} of your test players stay behind.");
+            if (BotRoom == 0) { _following = null; return; }
+            on = on with { Who = on.Who with { All = on.Who.All.Take(BotRoom).ToList() } };
+        }
         if (Online == null) { BringFellows(on.Who, null); return; }
         if (_botsAsked != null) return;
         _following = on with { Asked = true };

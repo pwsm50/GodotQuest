@@ -19,6 +19,12 @@ internal sealed record RaidGate(string Key, string Zone, string Name, SpellDesti
     /// <summary>The door that is clicked, or 0 for a crystal in front of the entrance.</summary>
     internal int Door { get; init; }
     internal SpellDestination? Crystal { get; init; }
+    /// <summary>
+    /// A crystal that stands only in the copy and leads out, for a raid that begins before the door. The door opens like any other there.
+    /// </summary>
+    internal SpellDestination? Exit { get; init; }
+    /// <summary>A place close before the door, where players arrive farther away than that. It tells the two sides of the door apart.</summary>
+    internal SpellDestination? Step { get; init; }
     /// <summary>Everybody lives in the copy, not only the bosses.</summary>
     internal bool Whole { get; init; }
     /// <summary>The copy needs no crystal, because whoever falls off is outside.</summary>
@@ -35,6 +41,11 @@ internal sealed record RaidGate(string Key, string Zone, string Name, SpellDesti
     internal int Item { get; init; }
     /// <summary>The bosses who are there from the start.</summary>
     internal IEnumerable<int> First => Bosses.Where(b => !Later.Any(s => s.Boss == b));
+    /// <summary>How many players a private copy holds: as many as its biggest boss is tuned for.</summary>
+    internal int Most => Holds > 0 ? Holds : _most > 0 ? _most : _most = Bosses.Select(b => RaidTuning.Find(b)?.Players ?? 0).DefaultIfEmpty().Max() is > 0 and var most ? most : PartyRoster.MostRaiders;
+    private int _most;
+    /// <summary>How many it holds when its bosses' own numbers don't say, or 0.</summary>
+    internal int Holds { get; init; }
     /// <summary>In a copy the boss notices nobody farther away than this, in EverQuest's units, or 0 for its usual range.</summary>
     internal float WakeUnits { get; init; }
 
@@ -63,6 +74,12 @@ internal static class RaidGates
     [
         // The bridge to his room is about 100 units long, and its middle is 146 away from him.
         new("nagafen", Nagafen, "Nagafen's Lair", new(Nagafen, -824, -1187, 75, 256), new(Nagafen, -824, -1155, 69, 0)) { Bosses = [32040], Door = 4, WakeUnits = 146 },
+        // The giants of the castle before his room, without him. Players arrive at the foot of the ramp, where neither the guards of the cave
+        // behind them nor those at the gate notice them, and leave to the same place. The two sides of the gate are told apart close to it.
+        new("giants", Nagafen, "Fire Giant Castle", new(Nagafen, -215, -1275, -52, 384), new(Nagafen, -215, -1275, -52, 384))
+        {
+            Bosses = [32022, 32020, 32000], Keep = [32002, 32054], Door = 1, Holds = 12, Exit = new(Nagafen, -200, -1262, -54, 0), Step = new(Nagafen, -369, -1325, -5, 0),
+        },
         // The rock at the top of the ramp, among the icy terrors. Another one that opens, door 28, is far away from her. The mouth of her room is about 120 away from her.
         new("vox", Vox, "Vox's Lair", new(Vox, -112, 1020, 0, 384), new(Vox, -69, 948, -2, 256)) { Bosses = [73057], Door = 34, WakeUnits = 110 },
         // In the passage above the shaft that leads down to his room, where he notices nobody.
@@ -248,6 +265,7 @@ internal static class RaidCopies
 
     /// <summary>Somebody is locked, and the copy where they won is not there for them.</summary>
     internal static string Wait(RaidGate gate, long until) => $"You are locked out of {gate.Name} until {When(until)}.";
+    internal static string NoRoom(RaidGate gate) => $"{gate.Name} holds {gate.Most} players, and there is no room left.";
     internal const string Parted = "You no longer belong to that private raid.";
 }
 
@@ -271,7 +289,8 @@ internal enum CopyKind : byte { Alone, Group, Raid, Guild }
 
 /// <summary>One of the private copies that somebody at an entrance can go to.</summary>
 /// <param name="Open">It is there already.</param>
-internal readonly record struct CopyChoice(CopyPick Pick, CopyKind Kind, bool Open, int Inside)
+/// <param name="Most">How many it holds.</param>
+internal readonly record struct CopyChoice(CopyPick Pick, CopyKind Kind, bool Open, int Inside, int Most)
 {
     internal string Text
     {
@@ -280,7 +299,7 @@ internal readonly record struct CopyChoice(CopyPick Pick, CopyKind Kind, bool Op
             string whose = Kind.ToString().ToLowerInvariant();
             if (Pick == CopyPick.NewGuild) return "Open a new one for your guild";
             if (!Open) return Kind == CopyKind.Alone ? "Private" : $"Open for your {whose}";
-            return (Kind == CopyKind.Alone ? "Return to your copy" : $"Join your {whose}") + (Kind == CopyKind.Alone && Inside == 0 ? "" : $" ({Inside} inside)");
+            return (Kind == CopyKind.Alone ? "Return to your copy" : $"Join your {whose}") + (Kind == CopyKind.Alone && Inside == 0 ? "" : $" ({Inside} of {Most} inside)");
         }
     }
 }

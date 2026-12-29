@@ -24,7 +24,7 @@ Everyone sees the [pets](pets.md) of all players walk and fight.
 ## Groups, raids and help
 
 - Click a player and use the menu of the target frame, or type `/invite name`. They get the Join/Deny window and have a minute to answer. A name works in every zone.
-- `/kick`, `/leave`, `/groupleader`, `/raidinvite`, `/raidkick`, `/raidloot` and `/raiddisband` work as with test players. A raid takes a whole group when its leader accepts. A server can have several raids at once, each of up to 72. Nobody is in two.
+- `/kick`, `/leave`, `/groupleader`, `/raidinvite`, `/raidkick`, `/raidloot` and `/raiddisband` work as with test players. A raid takes a whole group when its leader accepts. A server can have several raids at once, each of up to 24. Nobody is in two.
 - The group lasts when somebody changes zones. The window then shows their zone. Logging out leaves the group.
 - `/g` and `/raid` reach the group and the raid in every zone.
 - Whoever is in the group and within 100 m of a kill shares its experience. The loot goes to the group that did the most damage, and in it to whoever did the most. In a raid the loot rule decides instead.
@@ -62,7 +62,7 @@ Following, sharing coin, inspecting, friends and ignored players: [social](socia
 
 [Test players](test-players.md) work on a server too, with the same commands.
 
-- Everyone in the zone sees them, with `X's test player` under their name. The server chooses the names, so that each is there once. A player can have 71, a server 142.
+- Everyone in the zone sees them, with `X's test player` under their name. The server chooses the names, so that each is there once. A player can have 23, a server 138.
 - They fight the server's creatures and can be healed and buffed by anyone. What is left on a creature that only they fought goes to whoever summoned them.
 - They are in groups and in the raid like everyone else, count toward the 6 and the 24, and accept every invitation at once.
 - They run on the computer of whoever summoned them. They are gone when that player changes zones (unless a group travel spell takes them along), logs out or types `/bot clear`.

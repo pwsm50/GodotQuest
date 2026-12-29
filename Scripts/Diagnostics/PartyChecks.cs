@@ -66,7 +66,7 @@ internal static class PartyChecks
         ui._Process(.2);
         game.ChatInput($"/bot {GameplaySession.MostBots-3}");
         foreach(var player in game.TestPlayers.Skip(3)) r.RaidInvite(me,player.State);
-        Check(r.Raiders.Distinct().Count()==72 && !r.RaidInvite(me,new CharacterState(me.Draft)) && r.Groups.All(g=>g.Members.Count==6),"full raid");
+        Check(r.Raiders.Distinct().Count()==24 && !r.RaidInvite(me,new CharacterState(me.Draft)) && r.Groups.All(g=>g.Members.Count==6),"full raid");
         Check(!r.Move(me,a,1) && r.Move(me,a,1,c) && r.Of(c)==r.Own,"full swap");
         ui._Process(.2);
         Check(r.RaidKick(me,a) && !r.InRaid(a),"raid removal");
@@ -114,7 +114,7 @@ internal static class PartyChecks
 
         game.ChatInput("/summonraid");
         check(game.TestPlayers.Count()==23 && r.Raiders.Count()==23 && !r.InRaid(me) &&
-            r.Groups.Select(g=>g.Members.Count).Take(5).SequenceEqual([6,6,6,5,0]) && r.Groups.Take(4).All(g=>g.Leader!=null),"summoned raid");
+            r.Groups.Select(g=>g.Members.Count).SequenceEqual([6,6,6,5]) && r.Groups.All(g=>g.Leader!=null),"summoned raid");
         var open=r.Groups[3];
         game.ChatInput($"/tell {open.Members[1].Name} invite please");
         check(game.Invitation.JoinForTest.Text=="Join Group" && game.Invitation.TitleForTest.Contains(open.Leader!.Name),"group invite inside a raid");
@@ -135,17 +135,12 @@ internal static class PartyChecks
         game.ChatInput($"/tell {next.Name} invite please");
         game.ChatInput("/bot clear");
         check(!game.Invitation.Visible && r.RaidLeader==null && r.Own==null,"lapsed invite");
-        foreach(var (size,count) in new[]{("large",47),("full",71)})
-        {
-            game.ChatInput($"/summonraid {size} basic 20 bard");
-            int groups=(count+1)/6;
-            check(game.TestPlayers.Count()==count && r.Raiders.Count()==count && r.Groups.Count(g=>g.Members.Count==6)==groups-1 && r.Groups[groups-1].Members.Count==5 &&
-                game.TestPlayers.Select(b=>b.State.Name).Distinct().Count()==count,$"summoned {size} raid");
-            game.ChatInput($"/tell {r.Groups[groups-1].Members[1].Name} invite please");
-            Press(game.Invitation.JoinForTest);
-            check(r.Own==r.Groups[groups-1] && r.Raiders.Count()==count+1,$"join a {size} raid");
-            game.ChatInput("/leave");
-        }
+        game.ChatInput("/summonraid small basic 20 bard");
+        check(game.TestPlayers.Count()==11 && r.Raiders.Count()==11 && r.Groups.Select(g=>g.Members.Count).SequenceEqual([6,5,0,0]),"summoned small raid");
+        game.ChatInput($"/tell {r.Groups[1].Members[1].Name} invite please");
+        Press(game.Invitation.JoinForTest);
+        check(r.Own==r.Groups[1] && r.Raiders.Count()==12,"join a small raid");
+        game.ChatInput("/leave");
         game.ChatInput("/bot clear");
     }
 }

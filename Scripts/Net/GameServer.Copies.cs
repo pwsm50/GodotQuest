@@ -26,6 +26,8 @@ internal sealed partial class GameServer
         /// <summary>Who has left the raid or group, and when they have to go.</summary>
         internal readonly Dictionary<string, double> Parting = [];
         internal readonly Dictionary<string, double> SentOut = [];
+        /// <summary>Who still loads the zone, or has lost the connection in there, and how long their place waits for them.</summary>
+        internal readonly Dictionary<string, double> Coming = [];
         internal double EnterBy;
 
         internal bool Has(string character) => !Saved.Out.Contains(character) && (Members.Contains(character) || IsLocked(character));
@@ -81,6 +83,11 @@ internal sealed partial class GameServer
 
     private IEnumerable<string> PresentIn(Copy copy) => _guests.Values.Where(g => g.Playing && g.Zone == copy.Place).Select(g => g.Character);
 
+    /// <summary>The places in a copy that are taken, by players and test players who are there and by those on the way.</summary>
+    private int TakenIn(Copy copy, string but = "")
+        => PresentIn(copy).Concat(copy.Coming.Where(c => c.Value > Now).Select(c => c.Key)).Distinct().Count(c => c != but) + _bots.Values.Count(b => b.Playing && b.Zone == copy.Place);
+    private bool IsFullFor(Copy copy, string character) => TakenIn(copy, character) >= copy.Gate.Most;
+
     /// <summary>
     /// The copy that belongs to this raid, group or single player. One where a boss has fallen is theirs only if at least half of them belong
     /// to it, so that a single guest from another raid does not lead everyone there.
@@ -112,7 +119,7 @@ internal sealed partial class GameServer
         var kind = party.Count == 1 ? CopyKind.Alone : _people.TryGetValue(guest.Id, out var me) && InRaid(me) ? CopyKind.Raid : CopyKind.Group;
         var guild = _store.GuildOf(guest.Character);
         var (shared, own) = (GuildCopy(gate, guild), PartyCopy(gate, party));
-        (CopyChoice, Copy?) Make(CopyPick pick, CopyKind whose, Copy? copy) => (new CopyChoice(pick, whose, copy != null, copy == null ? 0 : PresentIn(copy).Count()), copy);
+        (CopyChoice, Copy?) Make(CopyPick pick, CopyKind whose, Copy? copy) => (new CopyChoice(pick, whose, copy != null, copy == null ? 0 : PresentIn(copy).Count(), gate.Most), copy);
         long until = RaidCopies.LockedUntil(gate, WaitsOf(guest, guest.Character));
         if (until > 0)
         {
@@ -124,9 +131,10 @@ internal sealed partial class GameServer
         List<(CopyChoice, Copy?)> all = [];
         bool opens = guild != null && MayOf(guild, guest.Character).HasFlag(GuildMay.Raids);
         if (shared != null) all.Add(Make(CopyPick.Guild, CopyKind.Guild, shared));
-        if (own != null || shared == null) all.Add(Make(CopyPick.Party, kind, own));
+        // A guild with more people than fit in one copy fills another with its raids.
+        if (own != null || shared == null || IsFullFor(shared, guest.Character)) all.Add(Make(CopyPick.Party, kind, own));
         if (opens && shared == null) all.Add(Make(CopyPick.Guild, CopyKind.Guild, null));
-        if (opens && shared is { Saved.Fallen.Count: > 0 } && !PresentIn(shared).Any()) all.Add((new CopyChoice(CopyPick.NewGuild, CopyKind.Guild, false, 0), null));
+        if (opens && shared is { Saved.Fallen.Count: > 0 } && !PresentIn(shared).Any()) all.Add((new CopyChoice(CopyPick.NewGuild, CopyKind.Guild, false, 0, gate.Most), null));
         return (all, "");
     }
 
@@ -146,8 +154,9 @@ internal sealed partial class GameServer
             if (why != "") problem = why;
             else if (pick != CopyPick.Look)
             {
-                int at = pick == CopyPick.Any ? 0 : all.FindIndex(c => c.Choice.Pick == pick);
+                int at = pick == CopyPick.Any ? Math.Max(0, all.FindIndex(c => c.Copy == null || !IsFullFor(c.Copy, guest.Character))) : all.FindIndex(c => c.Choice.Pick == pick);
                 if (at < 0) problem = "That private raid is no longer there.";
+                else if (all[at].Copy is { } full && IsFullFor(full, guest.Character)) problem = RaidCopies.NoRoom(gate);
                 else if (all[at].Copy is { } there) place = LetIn(guest, there);
                 else if (!able) problem = RaidCopies.Lacks(gate);
                 else if (_store.Settings.MostCopies > 0 && _copies.Values.Count(IsBusy) >= _store.Settings.MostCopies) problem = "The host allows no more private raids at the moment.";
@@ -187,7 +196,7 @@ internal sealed partial class GameServer
         copy.Members.Add(who);
         copy.Saved.Out.Remove(who);
         copy.Parting.Remove(who);
-        copy.EnterBy = Now + CopyOpenSeconds;
+        copy.Coming[who] = copy.EnterBy = Now + CopyOpenSeconds;
         if (copy.Kept) SaveCopies();
         // It wakes while the player is still loading.
         if (!_zones.ContainsKey(copy.Place) && _waking.Add(copy.Place)) _ = WakeAsync(copy.Place);
@@ -239,6 +248,7 @@ internal sealed partial class GameServer
     {
         copy.Members.Remove(character);
         copy.Parting.Remove(character);
+        copy.Coming.Remove(character);
         copy.Saved.Out.Add(character);
         if (copy.Kept) SaveCopies();
     }

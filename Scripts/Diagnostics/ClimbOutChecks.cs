@@ -118,7 +118,7 @@ internal static class ClimbOutChecks
             // A game that stands still for ten seconds loses its server.
             if (watch.ElapsedMilliseconds > 50)
             {
-                await world.ToSignal(world.GetTree(), SceneTree.SignalName.PhysicsFrame);
+                await world.WorldRoot.ToSignal(world.WorldRoot.GetTree(), SceneTree.SignalName.PhysicsFrame);
                 watch.Restart();
             }
             var p = new Vector3(Mathf.Lerp(b.MinX, b.MaxX, rng.NextSingle()), Mathf.Lerp(b.MinY, b.MaxY, rng.NextSingle()), Mathf.Lerp(b.MinZ, b.MaxZ, rng.NextSingle()));

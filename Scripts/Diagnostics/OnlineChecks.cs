@@ -2434,19 +2434,19 @@ internal static class OnlineChecks
         friend.Tell(Msg.BotClear, _ => { });
         await Until(() => game.OtherPlayers.Count() == 1 && game.Parties.Own == null, "the end of the friend's", 5);
         Check(true, "they go when they are sent away, and leave their groups");
-        // A full raid, as large as EverQuest's, and a second one of the friend's.
-        game.ChatInput("/summonraid full best");
+        // A full raid, and a second one of the friend's.
+        game.ChatInput("/summonraid best");
         var gathering = Stopwatch.StartNew();
-        // Long, because 71 bodies take a while on a busy computer.
+        // Long, because the bodies take a while on a busy computer.
         for (int i = 0; i < 600 && !(Theirs().Count == GameplaySession.MostBots && game.Parties.Raiders.Count() == GameplaySession.MostBots); i++) await Wait(.1);
-        Check(Theirs().Count == GameplaySession.MostBots && game.Parties.Raiders.Count() == GameplaySession.MostBots, $"71 test players in a raid, {gathering.Elapsed.TotalSeconds:0.0} s ({Theirs().Count} there, {game.Parties.Raiders.Count()} in the raid)");
+        Check(Theirs().Count == GameplaySession.MostBots && game.Parties.Raiders.Count() == GameplaySession.MostBots, $"23 test players in a raid, {gathering.Elapsed.TotalSeconds:0.0} s ({Theirs().Count} there, {game.Parties.Raiders.Count()} in the raid)");
         var full = game.TestPlayers.Select(t => t.State).ToList();
         moved.Clear();
         game.ChatInput($"/tell {game.Parties.Groups[^1].Members[1].Name} invite please");
         await Until(() => game.Invitation.Visible, "their invitation", 5);
         game.Invitation.JoinForTest.EmitSignal(BaseButton.SignalName.Pressed);
         await Until(() => game.Parties.InRaid(game.Character), "the player in their raid", 5);
-        Check(game.Parties.Raiders.Count() == PartyRoster.MostRaiders && game.Parties.Groups.All(g => g.Members.Count == PartyRoster.GroupSize) && full.All(game.Parties.InRaid), "the server keeps a raid of twelve full groups");
+        Check(game.Parties.Raiders.Count() == PartyRoster.MostRaiders && game.Parties.Groups.All(g => g.Members.Count == PartyRoster.GroupSize) && full.All(game.Parties.InRaid), "the server keeps a raid of four full groups");
         await Until(() => Theirs().Count(t => moved.ContainsKey(t.Id)) >= GameplaySession.MostBots / 2, "the steps of a raid", 15);
         await Picture("3q-full-raid", .5);
         // The raid's camp follows the player only on the ground, so land where there is something to hunt, and go on if nothing comes of it.

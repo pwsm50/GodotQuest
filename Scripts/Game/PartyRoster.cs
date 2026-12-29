@@ -15,8 +15,8 @@ internal sealed class Party
 internal sealed class PartyRoster(CharacterState local)
 {
     private readonly List<Party> _parties=[];
-    internal const int GroupSize=6,RaidGroups=12;
-    /// <summary>Twelve full groups, as many as EverQuest's raid window held.</summary>
+    internal const int GroupSize=6,RaidGroups=4;
+    /// <summary>Four full groups. Every raid boss is tuned for that many players at most.</summary>
     internal const int MostRaiders=RaidGroups*GroupSize;
     internal readonly Party[] Groups=Enumerable.Range(0,RaidGroups).Select(_=>new Party()).ToArray();
     internal CharacterState? RaidLeader {get;private set;}

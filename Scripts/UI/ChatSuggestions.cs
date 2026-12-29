@@ -79,7 +79,7 @@ internal partial class ChatUI
         "/kill"=>"debug · defeat targeted mob",
         "/bot"=>"[count] [gear] [level] [classes] · list · hold · hunt · clear",
         "/summongroup"=>"basic / medium / best · level · classes · five test players",
-        "/summonraid"=>"small / large / full · basic / medium / best · level · 11, 23, 47 or 71 test players",
+        "/summonraid"=>"small · basic / medium / best · level · 11 or 23 test players",
         "/leave"=>"leave group or raid · number or name of a channel",
         "/join"=>"name[:password] · open or enter a chat channel",
         "/list"=>"your channels · [number] who is there",
