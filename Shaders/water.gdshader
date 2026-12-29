@@ -131,6 +131,12 @@ vec4 mirrored(vec3 from, vec3 way, mat4 projection, mat4 inv_projection, mat4 to
 	return vec4(0.0);
 }
 
+vec2 turned_ripple(sampler2D ripple, vec2 at, float angle, float fine, vec2 speed) {
+	float s = sin(angle), c = cos(angle);
+	vec2 lean = texture(ripple, vec2(c * at.x + s * at.y, c * at.y - s * at.x) * fine + speed * TIME).xy - 0.5;
+	return vec2(c * lean.x - s * lean.y, s * lean.x + c * lean.y);
+}
+
 void fragment() {
 	bool falling = fall_speed > 0.0;
 	float high = 0.0; // how much of the waves this place gets
@@ -159,9 +165,16 @@ void fragment() {
 	vec2 drift = falling ? vec2(0.0, fall_speed * TIME) : vec2(0.0);
 	vec2 stretch = falling ? vec2(1.0, 0.25) : vec2(1.0);
 
-	vec2 slope = (texture(ripple_a, (flat_uv * 0.045 + drift * 0.045) * stretch + vec2(0.011, 0.007) * TIME).xy
-		+ texture(ripple_b, (flat_uv * 0.13 + drift * 0.13) * stretch - vec2(0.013, 0.021) * TIME).xy
-		+ texture(ripple_a, (flat_uv.yx * 0.31 + drift.yx * 0.31) * stretch.yx + vec2(-0.03, 0.026) * TIME).xy * 0.6) - vec2(1.3);
+	vec2 slope;
+	if (falling) {
+		slope = (texture(ripple_a, (flat_uv * 0.045 + drift * 0.045) * stretch + vec2(0.011, 0.007) * TIME).xy
+			+ texture(ripple_b, (flat_uv * 0.13 + drift * 0.13) * stretch - vec2(0.013, 0.021) * TIME).xy
+			+ texture(ripple_a, (flat_uv.yx * 0.31 + drift.yx * 0.31) * stretch.yx + vec2(-0.03, 0.026) * TIME).xy * 0.6) - vec2(1.3);
+	} else {
+		// Each layer lies at another angle, so that their repeats never line up.
+		slope = turned_ripple(ripple_a, flat_uv, 0.6, 0.045, vec2(0.011, 0.007)) + turned_ripple(ripple_b, flat_uv, 2.2, 0.117, vec2(-0.013, -0.021))
+			+ turned_ripple(ripple_a, flat_uv, 4.1, 0.29, vec2(-0.03, 0.026)) * 0.6;
+	}
 	vec2 run = UV - vec2(0.0, painted_flow * TIME);
 	if (painted_flow > 0.0) {
 		// Whole numbers only, because the painting starts over at every whole coordinate.
@@ -175,9 +188,11 @@ void fragment() {
 	// Fine ripples turn into noise far away.
 	slope *= ripple_strength * mix(1.0, 0.25, smoothstep(30.0, 350.0, surface_distance));
 	vec2 leaning = slope;
+	vec4 shape = vec4(0.0);
 	if (high > 0.0) {
 		slope *= 1.0 + high * wave_chop;
-		leaning = slope - wave_slope(world.xz, high);
+		shape = wave_shape(world.xz, high);
+		leaning = slope - shape.xy;
 	}
 	vec3 bumpy = normalize(up + side * leaning.x + along * leaning.y);
 	if (below) bumpy = -bumpy;
@@ -214,16 +229,19 @@ void fragment() {
 		float size = mix(0.3, 1.0, swell);
 		if (beach > 0.0 && shore.x < 6.0 * size) foam = max(surf(world.xz, shore.x, 0.0, size), surf(world.xz, shore.x, 0.47, size) * 0.8) * beach * mix(0.09, 0.44, swell);
 	}
-#ifdef WAVE_SHEET
-	// The highest crests break in a strong wind.
-	float crest = below ? 0.0 : smoothstep(0.5, 1.0, wave_chop) * smoothstep(0.5, 1.4, world.y - still);
-	if (crest > 0.0) {
+	if (high > 0.05 && !below) {
+		// Whitecaps on the open water: thick where a crest breaks, a thinning net where it was, and gone soon after.
+		float wild = clamp(wave_chop, 0.0, 1.0) * (0.3 + 0.7 * high);
+		float rare = mix(1.75, 1.1, smoothstep(0.1, 1.0, wild)) + 0.6 * (1.0 - high);
 		vec2 blow = normalize(wave[0].xy + vec2(0.0001)), place = vec2(dot(world.xz, blow), dot(world.xz, vec2(-blow.y, blow.x)));
-		float patchy = smoothstep(0.42, 0.62, texture(foam_tex, place * vec2(0.021, 0.013) + 0.004 * TIME).r);
-		float lace = texture(foam_tex, place * vec2(0.62, 0.34) + slope * 0.2).r * 0.6 + texture(foam_tex, place * vec2(1.9, 1.1) - slope * 0.2).r * 0.4;
-		foam = max(foam, crest * patchy * smoothstep(0.40, 0.66, lace) * 0.32 * (1.0 - smoothstep(60.0, 260.0, surface_distance)));
+		float ragged = texture(foam_tex, place * vec2(0.041, 0.029)).r - 0.5;
+		float lace = texture(foam_tex, place * vec2(0.27, 0.15) + slope * 0.15).r * 0.4 + texture(foam_tex, place.yx * vec2(0.71, 0.93) - slope * 0.2).r * 0.35 + texture(foam_tex, place * vec2(2.3, 1.7)).r * 0.25;
+		float cap = smoothstep(rare - 0.1, rare + 1.2, shape.z + ragged * 1.6), trail = smoothstep(rare - 0.2, rare + 1.2, shape.w + ragged * 1.6) * 0.5;
+		// The stronger it breaks, the closer the net.
+		float net = mix(0.70, 0.34, max(cap, trail));
+		float white = smoothstep(net, net + 0.24, lace) * smoothstep(0.0, 0.2, max(cap, trail)) * mix(0.35, 0.75, cap);
+		foam = max(foam, white * mix(0.75, 0.9, wave_chop) * smoothstep(0.05, 0.35, high));
 	}
-#endif
 	if (painted_flow > 0.0) {
 		// The streaks of the painting are the foam. From one frame to the next they slide down a little, so both are moved to meet halfway.
 		float at = mod(TIME * 10.0, 16.0);

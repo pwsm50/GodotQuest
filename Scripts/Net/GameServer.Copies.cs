@@ -48,7 +48,12 @@ internal sealed partial class GameServer
     private void LoadCopies()
     {
         foreach (var saved in _store.RaidCopies)
-            if (ZoneCopy.GateOf(saved.Place) is { } gate && new Copy(saved, gate) is { Kept: true } copy) _copies[saved.Place] = copy;
+        {
+            if (ZoneCopy.GateOf(saved.Place) is not { } gate || new Copy(saved, gate) is not { Kept: true } copy) continue;
+            // Of several lairs that have become one zone only one copy goes on, and whoever was beaten in the others stays dead there too.
+            foreach (string character in saved.Locked.Keys.Where(copy.IsLocked)) saved.Fallen.UnionWith(gate.Bosses.Where(b => _store.RaidWaits.GetValueOrDefault(character)?.ContainsKey(b) == true));
+            _copies[saved.Place] = copy;
+        }
         SaveCopies();
         if (!Directory.Exists(ZoneSaves)) return;
         foreach (string place in Directory.GetFiles(ZoneSaves, "*~*.json*").Select(f => Path.GetFileName(f).Split('.')[0]).Distinct().Where(p => !_copies.ContainsKey(p)).ToList()) DropCopyFiles(place);

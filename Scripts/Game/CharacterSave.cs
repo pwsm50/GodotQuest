@@ -127,6 +127,8 @@ public sealed class CharacterSave
     public List<Handed>? Given {get;set;}
     public int GivenNumber {get;set;}
     public Dictionary<string,LootRule> LootRules {get;set;}=new();
+    /// <summary>Kinds of items marked as not for sale. Missing in older saves.</summary>
+    public string[]? NotForSale {get;set;}
     public HotbarSave[] Hotbars {get;set;}=[];
     public string[] Melody {get;set;}=[];
     // Version 1 saves may only have the old gem array.
@@ -227,6 +229,7 @@ public sealed class CharacterSave
         foreach (string old in ZoneLoot.Keys.Where(k => k != world.Place && ZoneCopy.Is(k) && DateTimeOffset.UtcNow - ZoneCopy.MadeAt(k) > TimeSpan.FromHours(Content.RaidCopies.MostWaitHours + 24)).ToList()) ZoneLoot.Remove(old);
         if (game.Online == null) (RaidWaits, RaidPlaces) = (game.RaidWaits.Count > 0 ? new(game.RaidWaits) : null, game.RaidPlaces.Count > 0 ? new(game.RaidPlaces) : null);
         LootRules = game.Loot.Rules;
+        NotForSale = c.NotForSale.Count > 0 ? c.NotForSale.Order().ToArray() : null;
         Corpses = game.Graves.All;
         Gear = new(c.EquippedItemIds);
         HidesHelmet = c.HidesHelmet;

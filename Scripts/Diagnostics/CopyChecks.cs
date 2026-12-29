@@ -49,7 +49,6 @@ internal static class CopyChecks
         {
             GD.Print($"COPIES -- {gate.Name}, {gate.Bosses.Length} bosses");
             if (gate.Key == RaidGates.Egg) { await Arena(app, gate, Check, Until, Wait); continue; }
-            if (gate.Everybody) { await Throne(app, gate, Check, Until, Wait); continue; }
             if (gate.Whole) { await Zone(app, gate, Check, Until, Wait); continue; }
             GameplaySession Game() => app.World!.Gameplay!;
             async Task Arrive(string place) => await Until(() => app.World is { Gameplay: not null } w && w.Place == place && !app.Entering, "the way to " + place, 90);
@@ -123,7 +122,7 @@ internal static class CopyChecks
             string place = app.World!.Place;
             await Wait(1);
             Check(ZoneCopy.GateOf(place) == gate && app.World.ZoneCode == gate.Zone && app.World.Gate == gate, "a private copy is another place in the same zone: " + place);
-            Check(gate.Whole || gate.Everybody || Game().Content.Npcs.All(n => gate.Bosses.Contains(n.Def.NpcTypeId) || gate.Keep.Contains(n.Def.NpcTypeId)), $"only its bosses are there ({string.Join(", ", Game().Content.Npcs.Select(n => n.Name).Take(6))}, outside {before})");
+            Check(Game().Content.Npcs.All(n => gate.Bosses.Contains(n.Def.NpcTypeId) || gate.Keep.Contains(n.Def.NpcTypeId)), $"only its bosses are there ({string.Join(", ", Game().Content.Npcs.Select(n => n.Name).Take(6))}, outside {before})");
             Check(gate.First.All(b => Game().IsAliveHere(b)), "all of them live" + (gate.Keep.Length > 0 ? $", with {Game().Content.Npcs.Count(n => n.IsAlive && gate.Keep.Contains(n.Def.NpcTypeId))} others who take part" : ""));
             Check(Game().TestPlayers.Count() == 3, "the test players came along");
             Game().ChatInput("/bot clear");
@@ -135,7 +134,7 @@ internal static class CopyChecks
                 Check(!Game().ComeToGate(gate, () => { }) && !app.Entering, "and the entrance is a door like any other");
                 Check(gate.Most == 12, $"there is room for {gate.Most}");
             }
-            var near = Game().Content.Npcs.Where(n => n.IsAlive && (gate.Bosses.Contains(n.Def.NpcTypeId) || gate.Keep.Contains(n.Def.NpcTypeId) || gate.Everybody && !n.Def.Kind.Equals(NpcKind.Npc))).MinBy(n => At(n).DistanceTo(stands))!;
+            var near = Game().Content.Npcs.Where(n => n.IsAlive && (gate.Bosses.Contains(n.Def.NpcTypeId) || gate.Keep.Contains(n.Def.NpcTypeId))).MinBy(n => At(n).DistanceTo(stands))!;
             await Wait(5);
             Check(!gate.Bosses.Any(Game().FightsHere), $"nobody attacks, {near.Name} is {At(near).DistanceTo(stands):0} m away");
             if (gate.WakeUnits > 0)
@@ -196,9 +195,7 @@ internal static class CopyChecks
                     {
                         app.World.Player!.TeleportTo(At(helper) + new Vector3(12, 1, 0));
                         await Until(() => Game().MobOf(helper) != null, helper.Name, 10);
-                        // Vallon's shadow gives way at half its health and does not die.
-                        if (gate.Key == "vallon") Game().MobOf(helper)!.Hp = Game().MobOf(helper)!.MaxHp * 45 / 100;
-                        else Game().Combat.DebugKill(Game().MobOf(helper)!);
+                        Game().Combat.DebugKill(Game().MobOf(helper)!);
                         await Until(() => !helper.IsAlive, "its end", 10);
                     }
                     if (stage.After == 0) Game().BringStage(stage);
@@ -507,36 +504,6 @@ internal static class CopyChecks
         check(!Game().DragonFight!.Rests, "the egg of the open world does not rest");
     }
 
-    /// <summary>A crystal that leads into a copy of the whole zone. Its creatures attack at once, so only the way and the end are tried.</summary>
-    private static async Task Throne(CampCheckApp app, RaidGate gate, Action<bool, string> check, Func<Func<bool>, string, double, Task> until, Func<double, Task> wait)
-    {
-        GameplaySession Game() => app.World!.Gameplay!;
-        async Task Arrive(Func<WorldSession, bool> there, string what)
-        {
-            await until(() => app.World is { Gameplay: not null } w && there(w) && !app.Entering, what, 90);
-            Game().Character.DebugUnkillable = true;
-            await wait(.5);
-        }
-        await app.TravelAsync(app.World!, gate.Out.Zone, gate.Out);
-        await Arrive(w => w.Place == gate.Out.Zone, gate.Out.Zone);
-        Game().Character.SetLevel(60);
-        Game().Character.RestoreAll();
-        check(Game().CrystalsForTest.Any(c => c.DistanceTo(app.World!.Landing(gate.Out)!.Value.At) < 8f), "the crystal is in front");
-        Game().AskForCopy(gate);
-        await Arrive(w => w.Copy != null, "the copy");
-        check(Game().Content.Npcs.Count(n => n.IsAlive) > 50, $"everybody is there, {Game().Content.Npcs.Count(n => n.IsAlive)} creatures");
-        Game().BringStage(gate.Later[^1]);
-        await until(() => Game().IsAliveHere(gate.Bosses[^1]), "the boss", 10);
-        var npc = Bosses(Game(), gate).First(n => n.IsAlive);
-        app.World!.Player!.TeleportTo(At(npc) + new Vector3(12, 1, 0));
-        await until(() => Game().MobOf(npc) != null, npc.Name, 10);
-        Game().Combat.DebugKill(Game().MobOf(npc)!);
-        await until(() => Game().RaidWaits.ContainsKey(gate.Bosses[^1]), "the wait", 20);
-        Game().ComeToGate(gate, null);
-        await Arrive(w => w.Copy == null, "the way out");
-        check(app.World!.ZoneCode == gate.Out.Zone, "outside again");
-    }
-
     /// <summary>A whole raid zone. It may be a stand-in, because nobody has to walk anywhere.</summary>
     private static async Task Zone(CampCheckApp app, RaidGate gate, Action<bool, string> check, Func<Func<bool>, string, double, Task> until, Func<double, Task> wait)
     {
@@ -575,7 +542,7 @@ internal static class CopyChecks
         Game().Gate.PrivateForTest.EmitSignal(BaseButton.SignalName.Pressed);
         await Arrive(w => w.Copy != null, "the copy");
         string place = app.World!.Place;
-        check(ZoneCopy.GateOf(place) == gate && Game().Content.Npcs.Count == all, $"all {all} creatures of the zone are in the copy");
+        check(ZoneCopy.GateOf(place) == gate && Game().Content.Npcs.Count == all + (gate.Brings != null ? 1 : 0) && gate.Most == 24, $"all {all} creatures of the zone are in the copy");
         check(!company || app.World.Landing(door) is not var (spot, _) || !float.IsFinite(app.World.ClosestFloor(spot.X, spot.Z, spot.Y, 4f, float.NaN)) || new Vector2(spot.X - app.World.Player!.GlobalPosition.X, spot.Z - app.World.Player.GlobalPosition.Z).Length() < 3f, "the player arrives where the way in leads");
         // They need ground, which a stand-in does not have everywhere.
         var feet = app.World.Player!.GlobalPosition;
@@ -618,7 +585,39 @@ internal static class CopyChecks
         Game().Gate.PrivateForTest.EmitSignal(BaseButton.SignalName.Pressed);
         await Arrive(w => w.Place == place, "the same copy");
         check(!Game().IsAliveHere(boss.Def.NpcTypeId) && Bosses(Game(), gate).Count(n => n.IsAlive) == others - 1, $"{boss.Name} is still dead there, everybody else is still alive");
+        if (RaidGates.Planes.Contains(gate.Key)) await AllOfThem(app, gate, check, until, wait);
         Game().RaidWaits.Clear();
+    }
+
+    /// <summary>Every boss of a plane falls in the one copy, also those whom a script brings.</summary>
+    private static async Task AllOfThem(CampCheckApp app, RaidGate gate, Action<bool, string> check, Func<Func<bool>, string, double, Task> until, Func<double, Task> wait)
+    {
+        GameplaySession Game() => app.World!.Gameplay!;
+        foreach (int boss in gate.Bosses.Where(b => !Game().RaidWaits.ContainsKey(b)))
+        {
+            if (gate.Later.FirstOrDefault(s => s.Boss == boss) is { } stage)
+            {
+                foreach (var helper in Game().Content.Npcs.Where(n => n.IsAlive && n.Def.NpcTypeId == stage.After).ToList())
+                {
+                    app.World!.Player!.TeleportTo(At(helper) + new Vector3(12, 1, 0));
+                    await until(() => Game().MobOf(helper) != null, helper.Name, 10);
+                    // Vallon's shadow gives way at half its health and does not die.
+                    if (stage.After == 214316) Game().MobOf(helper)!.Hp = Game().MobOf(helper)!.MaxHp * 45 / 100;
+                    else Game().Combat.DebugKill(Game().MobOf(helper)!);
+                    await until(() => !helper.IsAlive, "its end", 10);
+                }
+                if (stage.After == 0) Game().BringStage(stage);
+            }
+            await until(() => Game().IsAliveHere(boss), RaidCopies.NameOf(gate, boss), 15);
+            var npc = Bosses(Game(), gate).First(n => n.IsAlive && n.Def.NpcTypeId == boss);
+            app.World!.Player!.TeleportTo(At(npc) + new Vector3(12, 1, 0));
+            await until(() => Game().MobOf(npc) != null, npc.Name, 10);
+            Game().Combat.DebugKill(Game().MobOf(npc)!);
+            await until(() => Game().RaidWaits.ContainsKey(boss), "the wait", 20);
+        }
+        await wait(2);
+        check(gate.Bosses.All(b => Game().RaidWaits.ContainsKey(b) && !Game().IsAliveHere(b)), $"all {gate.Bosses.Length} raid bosses fall in the same copy: {string.Join(", ", gate.Bosses.Select(b => RaidCopies.NameOf(gate, b)))}");
+        check(RaidCopies.Lockouts(Game().RaidWaits).Count(l => l.Gate == gate) == 1, "and count as one lockout");
     }
 
     /// <summary>The window of lockouts shows every boss who has just fallen, how long it lasts, and the day and time.</summary>
@@ -653,6 +652,9 @@ internal static class CopyChecks
         }
         check(RaidCopies.Real(168) == 166 && RaidCopies.Real(72) == 70 && RaidCopies.Real(24) == 22 && RaidCopies.Real(5) == 5 && RaidCopies.Real(0) == 0, "a lockout of a day or more ends 2 hours early");
         long later = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+        check(ZoneCopy.GateOf("potorment~saryrn~6b3413aa0001") is { Key: "torment" } && ZoneCopy.GateOf("solrotower~jiva~6b3413aa0001") is { Key: "solusek" } && ZoneCopy.GateOf("podisease~grummus~6b3413aa0001") is { Whole: true },
+            "a copy of a former lair belongs to its whole plane now");
+        check(RaidCopies.Lockouts(new Dictionary<int, long> { [207001] = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + 3_600_000 }) is [{ Gate.Key: "torment" }], "and so does the lockout");
         var war = RaidGates.Of("war")!;
         check(RaidCopies.Lockouts(new Dictionary<int, long> { [war.Bosses[0]] = later + 3_600_000, [war.Bosses[1]] = later + 7_200_000, [32040] = later + 60_000, [73057] = later - 1 }) is [{ Gate.Key: "nagafen" }, { Gate.Key: "war" } both]
             && both.Bosses.Length == 2 && both.Until == later + 7_200_000, "bosses of one fight share a lockout, the first to end comes first, and old ones are gone");
@@ -701,8 +703,11 @@ internal static class CopyChecks
 
         if (gate.Whole)
         {
+            tell("expansions planes");
+            await wait(.5);
             await Outside();
             Game().Character.SetLevel(60);
+            PlaneAccess.SetAll(Game().QuestRecord.Memory, true);
             Game().ChatInput("/invite " + look.Name);
             check(await friend.EnterAsync(character, gate.Out.Zone, look, Game().MoveNow()) == null, "the friend comes along");
             if (offer == "") { await wait(1); Game().ChatInput("/invite " + look.Name); }
