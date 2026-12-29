@@ -835,6 +835,12 @@ internal static class OnlineChecks
                 await RepopChecks.Online(app, friend, Tell, Check, Until);
                 return failures == 0;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "gms")
+            {
+                string Page() { lock (said) return string.Join("\n", said); }
+                await GmChecks.Online(app, friend, guest.Id, look, form, files, Tell, Said, Page, Check, Until, Wait, Picture);
+                return failures == 0;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "bosses")
             {
                 await OnlineBossChecks.Run(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until);
@@ -3210,7 +3216,7 @@ internal static class OnlineChecks
         friend.Rescued += (kind, r) =>
         {
             if (kind == Msg.RaiseOffer) by = r.ReadString();
-            else { r.ReadString(); dragged = new Vector3(r.ReadSingle(), r.ReadSingle(), r.ReadSingle()); }
+            else { r.ReadString(); r.ReadString(); dragged = new Vector3(r.ReadSingle(), r.ReadSingle(), r.ReadSingle()); }
         };
         friend.Shared += (kind, r) =>
         {

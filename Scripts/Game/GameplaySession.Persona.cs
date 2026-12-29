@@ -107,7 +107,7 @@ public partial class GameplaySession
         string name = (look.Marks.HasFlag(PlayerMarks.Away) ? "AFK " : "") + look.Name + (look.Surname == "" ? "" : " " + look.Surname);
         string about = look.Level == 0 ? look.Marks.HasFlag(PlayerMarks.Roleplaying) ? "roleplaying" : "anonymous"
             : $"{look.Level} {ClassicCharacterData.GetRace((RaceId)look.Race).Name} {ClassicCharacterData.GetClass((ClassId)look.Class).Name}";
-        return $"{name} · {about}{(zone == "" ? "" : $" · {ZoneNames.Of(zone)}")}{(look.Guild == "" ? "" : $" · <{look.Guild}>")}{(look.Marks.HasFlag(PlayerMarks.Seeking) ? " · LFG" : "")}";
+        return $"{Net.Staff.Tag(look.Staff)}{name} · {about}{(zone == "" ? "" : $" · {ZoneNames.Of(zone)}")}{(look.Guild == "" ? "" : $" · <{look.Guild}>")}{(look.Marks.HasFlag(PlayerMarks.Seeking) ? " · LFG" : "")}";
     }
 
     /// <summary>Whether somebody fits what was asked: words that all have to be in their line, a level, or two for a range.</summary>
@@ -119,6 +119,7 @@ public partial class GameplaySession
         return words.All(w => int.TryParse(w, out _) || w.ToLowerInvariant() switch
         {
             "friend" or "friends" => SocialLists.Has(Social.Friends, look.Name),
+            "gm" => look.Staff != 0,
             "lfg" => look.Marks.HasFlag(PlayerMarks.Seeking),
             "afk" => look.Marks.HasFlag(PlayerMarks.Away),
             _ => line.Contains(w, StringComparison.OrdinalIgnoreCase),

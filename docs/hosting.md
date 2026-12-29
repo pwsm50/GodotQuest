@@ -115,6 +115,10 @@ Type these in the server window:
 | `expansions kunark` | The same without the page. `expansions` alone shows what is open |
 | `recovery mana 300`, `recovery mana combat 200`, `recovery health rest 500` | How fast players get health or mana back, from 100 (EverQuest's pace) to 10000 percent: always, in combat only, or out of combat only. `recovery` alone shows the rates, `recovery normal` sets all to 100. The page has them too |
 | `debug name` | Gives an account, or whoever plays that character, the debug tools, or takes them back. `debug` alone lists who has them. Nobody else can use them on a server |
+| `gm name`, `gm name guide`, `gm name senior`, `gm name off` | Makes a character a [game master](reference/game-masters.md), or ends it. `gms` lists them. The page has it too |
+| `petitions`, `petitions 3` | What players ask for, and one petition in full. `petitions 3 reply text` or `close text` answers it. The page has it too |
+| `gmlog` | What the game masters have done |
+| `mute`, `freeze`, `suspend name 2d reason`, `warn` and others | [What a game master can do](reference/game-masters.md#commands) works here without the slash |
 | `reports`, `reports 3` | What looks like cheating, and one report in full. `reports 3 dismiss`, `warn`, `kick`, `undo` or `ban` decides, see [cheating](reference/anti-cheat.md). The page has it too |
 | `cheating off`, `cheating report` or `cheating prevent` | What the server does about cheating. A new server prevents what it can and reports the rest |
 | `alerts name` | That player hears of reports in the game and can decide there with `/reports` |

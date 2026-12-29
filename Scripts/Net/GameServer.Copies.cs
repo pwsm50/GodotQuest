@@ -86,7 +86,7 @@ internal sealed partial class GameServer
     /// <summary>The characters of the raid or group who are online, with the player.</summary>
     private HashSet<string> PartyFor(Guest guest) => AlliesOf(guest.Id).Select(id => GuestOf(id)?.Character).OfType<string>().Append(guest.Character).ToHashSet();
 
-    private IEnumerable<string> PresentIn(Copy copy) => _guests.Values.Where(g => g.Playing && g.Zone == copy.Place).Select(g => g.Character);
+    private IEnumerable<string> PresentIn(Copy copy) => _guests.Values.Where(g => g.Playing && g.Zone == copy.Place && !Visits(g.Character, copy.Place)).Select(g => g.Character);
 
     /// <summary>The places in a copy that are taken, by players and test players who are there and by those on the way.</summary>
     private int TakenIn(Copy copy, string but = "")
@@ -213,6 +213,7 @@ internal sealed partial class GameServer
     {
         if (!ZoneCopy.Is(place)) return null;
         if (!_copies.TryGetValue(place, out var copy)) return RaidCopies.Gone;
+        if (Visits(character, place)) return null;
         if (copy.Saved.Out.Contains(character)) return RaidCopies.Parted;
         if (RaidCopies.LockedUntil(copy.Gate, WaitsOf(guest, character)) is > 0 and var until) return LockedTo(character, copy.Gate) == copy ? null : RaidCopies.Wait(copy.Gate, until);
         return copy.Members.Contains(character) && (copy.Saved.Guild == "" || _store.GuildOf(character)?.Name == copy.Saved.Guild) ? null : RaidCopies.Parted;

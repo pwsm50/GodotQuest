@@ -96,7 +96,7 @@ Nothing left to build. [Ladders](reference/ladders.md), ships, falls, drowning a
 
 Plan and the rules for new code: [online-play.md](online-play.md).
 
-Done: the headless server, accounts, bans, the server list with player counts, reconnecting, shared creatures, doors, corpses, quests, things on the ground, time and weather, groups, raids, guilds with a window, duels, trading, resurrection, consent, tells and `/who`, the gear and pets of others, backups, and one setup file for the game and the server.
+Done: the headless server, accounts, bans, [game masters](reference/game-masters.md) with petitions, the server list with player counts, reconnecting, shared creatures, doors, corpses, quests, things on the ground, time and weather, groups, raids, guilds with a window, duels, trading, resurrection, consent, tells and `/who`, the gear and pets of others, backups, and one setup file for the game and the server.
 
 | Gap | State | Size | Depends on |
 | --- | --- | --- | --- |
@@ -104,6 +104,7 @@ Done: the headless server, accounts, bans, the server list with player counts, r
 | **Player killing** works through the Priest of Discord or for a whole server, with teams and item taking as settings, see [player killing](reference/player-killing.md). Charmed creatures of a rival and test players cannot be attacked. | partial | S | None |
 | **Traps, arrows and mounted gestures** only show, or only hurt, in the player's own game. | partial | S | None |
 | **Cheating** that stays below the limits, a changed game that takes no damage, and forged items that anybody could have bought are not noticed. Closing that needs the character rules on the server. A banned player with another computer, address and name is not recognized. Looking for Cheat Engine inside the game and telling computers apart were not tried on Windows yet. See [cheating](reference/anti-cheat.md#what-still-gets-through). | partial | L | None |
+| **Game masters** cannot rename characters, move a character to another account, reset factions or run events as a creature (`/becomenpc`), which EverQuest's could. See [what is not there](reference/game-masters.md#what-is-not-there). | partial | S | None |
 | **Automatic coin split and group buffs on others' groups** (`/autosplit`, `/tgb`) are missing. | missing | S | None |
 | **Bazaar search** has no race, stat or price fields, and prices cannot change while a stall is open. | partial | S | None |
 

@@ -58,6 +58,10 @@ Sources: the [Project 1999 wiki](https://wiki.project1999.com/Invisibility), and
 
 Following, sharing coin, inspecting, friends and ignored players: [social](social.md).
 
+## Game masters
+
+The host appoints characters who help and keep order: see [game masters](game-masters.md). Players ask them with `/petition` and report others with `/report`.
+
 ## Test players
 
 [Test players](test-players.md) work on a server too, with the same commands.
@@ -126,6 +130,7 @@ They are in `%APPDATA%\Godot\app_userdata\Camp Check\server`, or where `--server
 | `accounts.json` | Accounts with salted password hashes, which characters are theirs, bans, and the address of the last login |
 | `raidcopies.json` | Private raids that players are locked to: whose they are, who is locked and which bosses are dead. `raidwaits.json` has the lockouts |
 | `guilds.json` | Guilds with their members, ranks, permissions, events, wars and history |
+| `staff.json`, `petitions.json`, `conduct.json`, `gmlog.txt` | [Game masters](game-masters.md), petitions, what was done to whom, and the log of the staff |
 | `characters` | One file per character, with a `.bak` of the one before |
 | `zones` | The creatures of each zone as they were last, saved every 2 minutes, soon after something was put down, taken, sold or killed, and when the server stops |
 | `world` | The zone files copied from a computer with the game |

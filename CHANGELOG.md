@@ -1,8 +1,16 @@
 # EverQuest changelog
 
+## Unreleased — Game masters
+
+- The host of a server can make characters Guides, Senior Guides or GMs: `gm <character> [guide, senior, gm or off]` in the server's window, or on the settings page. Others see the rank at the name and in `/who`.
+- Players ask for help with `/petition` and report somebody with `/report`, which takes the last 30 lines of their chat along. The staff answers in a window (`/petitions`), the host on the settings page.
+- The staff can find, go to and summon players, hide, warn, mute, freeze, send away, suspend and ban, call the dead back, bring corpses, and give back lost items. Each rank has its own limits, the server checks every command, and everything is written down. See [game masters](docs/reference/game-masters.md).
+- Servers and games have to be updated together.
+
 ## Unreleased — What walls hide is not drawn
 
 - Ground, buildings, trees and creatures behind walls, floors or hills are left out, inside buildings of outdoor zones as in dungeons. They are there in the same frame in which they come into view, and their shadows stay. F12 in debug mode shows what is left out. See [leaving out what is behind walls](docs/reference/wall-culling.md).
+
 ## Unreleased — Softer waterfalls
 
 - Waterfalls are soft strands of water that one can see through, instead of a wall of hard flecks, with foam and drifting spray where they land. This goes for Chardok, Crushbone, Guk, Erudin, the Hole and all others with plain falling water. See [waterfalls](docs/reference/water.md#waterfalls).

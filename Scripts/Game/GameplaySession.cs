@@ -1205,6 +1205,7 @@ public partial class GameplaySession : Node
                 (HelpPanel.Visible,HelpPanel.Layer,HelpPanel.Hide),
                 (Creatures.Visible,Creatures.Layer,Creatures.Close),
                 (Lockouts.Visible,Lockouts.Layer,Lockouts.Hide),
+                (Petitions.Visible,Petitions.Layer,Petitions.Close),
                 (Standings.Visible,Standings.Layer,Standings.Hide),
                 (PetItems.Visible,PetItems.Layer,PetItems.Hide),
                 (InspectPanel.Visible,InspectPanel.Layer,InspectPanel.Hide),
@@ -1607,14 +1608,14 @@ Pace.Lap("actors");
         bool typing = focus is LineEdit or TextEdit && focus.IsVisibleInTree();
         if (_world.Player != null)
         {
-            bool canMove = !Entering && !typing && Character.IsAlive && _reviveTimer <= 0f &&
+            bool canMove = !Entering && !typing && !IsFrozen && Character.IsAlive && _reviveTimer <= 0f &&
                            !Character.IsHelpless && !Character.IsRooted && !_fliesEye && FreeCamera is not { Flies: true };
             _world.Player.InputEnabled = canMove;
-            _world.Player.GoesOn = canMove || (typing || FreeCamera is { Flies: true }) && !Entering && Character.IsAlive && _reviveTimer <= 0f && !Character.IsHelpless && !Character.IsRooted && !_fliesEye;
+            _world.Player.GoesOn = canMove || (typing || FreeCamera is { Flies: true }) && !Entering && !IsFrozen && Character.IsAlive && _reviveTimer <= 0f && !Character.IsHelpless && !Character.IsRooted && !_fliesEye;
             if (!canMove && !typing && !_fliesEye) _world.CameraRig.ReleaseDrag();
             RunInFear();
         }
-        if (ActionBar != null) ActionBar.HotkeysEnabled = !typing && !Escape.IsOpen && !UiEdit.IsEditing && !Dialog.IsShowing && Character.IsAlive && _reviveTimer <= 0f;
+        if (ActionBar != null) ActionBar.HotkeysEnabled = !typing && !Escape.IsOpen && !UiEdit.IsEditing && !Dialog.IsShowing && !IsFrozen && Character.IsAlive && _reviveTimer <= 0f;
     }
 
     private static Action? _followsSettings;

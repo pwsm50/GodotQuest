@@ -21,9 +21,11 @@
   article a { color: #e6c47c; margin-right: 12px; }
   article button { margin: 0 8px 8px 0; padding: 6px 14px; border: 1px solid #5a4a30; border-radius: 4px; background: #1a1712; color: #f2ece0; font: inherit; font-size: 16px; cursor: pointer; }
   article button:hover { border-color: #c9a662; }
-  #join { display: flex; gap: 12px; }
-  #join input { flex: 1; width: auto; height: auto; margin: 0; padding: 10px 12px; background: #05070a; color: #f2ece0; border: 1px solid #433a2c; border-radius: 8px; font: inherit; cursor: text; }
-  #join button { padding: 10px 20px; background: #2a2318; color: #e6c47c; border: 1px solid #c9a662; border-radius: 8px; font: inherit; cursor: pointer; }
+  #join, .line { display: flex; gap: 12px; margin-bottom: 12px; }
+  .line select { padding: 0 12px; background: #05070a; color: #f2ece0; border: 1px solid #433a2c; border-radius: 8px; font: inherit; }
+  .log { color: #a79e8f; font-size: 16px; overflow-wrap: anywhere; }
+  #join input, .line input { flex: 1; width: auto; height: auto; margin: 0; padding: 10px 12px; background: #05070a; color: #f2ece0; border: 1px solid #433a2c; border-radius: 8px; font: inherit; cursor: text; }
+  #join button, .line button { padding: 10px 20px; background: #2a2318; color: #e6c47c; border: 1px solid #c9a662; border-radius: 8px; font: inherit; cursor: pointer; }
   input.rate { width: 90px; height: 32px; margin: 0; padding: 0 8px; background: #14171f; color: #f2ece0; border: 1px solid #433a2c; font: inherit; }
   #said { min-height: 26px; margin-top: 24px; color: #b9d59a; }
   #said.bad { color: #e8a27a; }
@@ -47,6 +49,14 @@
   <form id="teams"></form>
   <h3>Belongings</h3>
   <form id="items"></form>
+  <h2>Game masters</h2>
+  <p>Characters who may help other players and keep order. A Guide helps, warns, mutes and freezes. A Senior Guide can also suspend for up to a week and end creatures. A GM can also ban, give back lost items and decide about reports of cheating.</p>
+  <div id="staff"></div>
+  <form id="appoint" class="line"><input id="who" maxlength="40" placeholder="Name of a character" aria-label="Name of a character" autocomplete="off"><select id="rank" aria-label="Rank"></select><button>Appoint</button></form>
+  <h3>Open petitions</h3>
+  <div id="petitions"></div>
+  <h3>What the game masters have done</h3>
+  <div id="stafflog" class="log"></div>
   <h2>Cheating</h2>
   <p>The server never punishes anybody by itself. It writes a report, and you decide.</p>
   <form id="cheating"></form>
@@ -77,6 +87,7 @@ function show(state) {
   if (password.value === (password.dataset.kept || '')) password.value = state.password || '';
   password.dataset.kept = state.password || '';
   if (state.recovery) rates(state.recovery);
+  if (state.staff) staff(state.staff);
   if (!state.killing) return;
   radios(killing, state.killing, '/killing');
   radios(document.getElementById('teams'), state.killing.teams, '/teams');
@@ -111,6 +122,52 @@ function reports(cases) {
     return row;
   }));
   if (!cases.length) box.textContent = 'None.';
+}
+function part(tag, text) { const e = document.createElement(tag); e.textContent = text; return e; }
+function button(text, about, click) {
+  const b = part('button', text);
+  b.type = 'button';
+  b.title = about;
+  b.addEventListener('click', click);
+  return b;
+}
+async function tell(path, words) {
+  try { const state = await ask(path, { method: 'POST', body: JSON.stringify(words) }); show(state); say(state.staff && state.staff.said || 'Saved.'); return true; }
+  catch (e) { say(e instanceof TypeError ? 'The server does not answer. Is it still running?' : e.message, true); return false; }
+}
+let staffShown = '';
+function staff(now) {
+  const rank = document.getElementById('rank');
+  if (!rank.childElementCount) now.ranks.forEach(r => { const o = part('option', r.name); o.value = r.word; rank.append(o); });
+  // An answer that the host is writing stays where it is.
+  const seen = JSON.stringify([now.members, now.petitions, now.log]);
+  if (seen === staffShown || document.getElementById('petitions').contains(document.activeElement) && document.activeElement.value) return;
+  staffShown = seen;
+  document.getElementById('staff').replaceChildren(...now.members.map(m => {
+    const row = document.createElement('article');
+    row.append(part('b', m.name), part('small', m.rank + (m.online ? ', online' : '') + '  '), button('Dismiss', 'The character becomes a player like any other.', () => tell('/staff', m.name + ' off')));
+    return row;
+  }));
+  const box = document.getElementById('petitions');
+  box.replaceChildren(...now.petitions.map(p => {
+    const row = document.createElement('article'), form = document.createElement('form'), answer = document.createElement('input');
+    row.append(part('b', p.number + '  ' + p.title), part('small', p.when), ...p.lines.map(l => part('p', l)));
+    if (p.heard.length) {
+      const more = document.createElement('details');
+      more.append(part('summary', 'What they had heard in the chat'), ...p.heard.map(l => part('div', l)));
+      more.className = 'log';
+      row.append(more);
+    }
+    form.className = 'line';
+    answer.maxLength = 400;
+    answer.placeholder = answer.ariaLabel = 'Answer';
+    form.append(answer, part('button', 'Send'), button('Close', 'The petition is done. What stands in the field goes with it.', async () => { if (await tell('/petition', p.number + ' close ' + answer.value)) answer.value = ''; }));
+    form.addEventListener('submit', async e => { e.preventDefault(); const words = answer.value; answer.value = ''; if (words.trim()) await tell('/petition', p.number + ' reply ' + words); });
+    row.append(form);
+    return row;
+  }));
+  if (!now.petitions.length) box.textContent = 'None.';
+  document.getElementById('stafflog').replaceChildren(...now.log.slice().reverse().map(l => part('div', l)));
 }
 function rates(all) {
   const form = document.getElementById('recovery');
@@ -160,6 +217,11 @@ async function allow(path, rule) {
   try { show(await ask(path, { method: 'POST', body: JSON.stringify(rule) })); say('Saved.'); }
   catch (e) { say(e instanceof TypeError ? 'The server does not answer. Is it still running?' : e.message, true); refresh(true); }
 }
+document.getElementById('appoint').addEventListener('submit', async event => {
+  event.preventDefault();
+  const who = document.getElementById('who');
+  if (who.value.trim() && await tell('/staff', who.value.trim() + ' ' + document.getElementById('rank').value)) who.value = '';
+});
 document.getElementById('join').addEventListener('submit', async event => {
   event.preventDefault();
   const password = document.getElementById('password');

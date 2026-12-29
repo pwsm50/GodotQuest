@@ -107,6 +107,25 @@ internal sealed partial class SharedZone : IZoneEar
     /// <summary>Whether the host lets a player use the debug tools.</summary>
     internal Func<ushort, bool> MayDebug = _ => false;
 
+    /// <summary>Whether the staff keeps a player apart: hidden or frozen. Creatures leave them alone.</summary>
+    internal Func<ushort, bool> IsApart = _ => false;
+
+    internal void StandApart(ushort id)
+    {
+        if (_game.Fighters.TryGetValue(id, out var fighter)) fighter.Engine.GoAway(fighter.Lies || IsApart(id));
+    }
+
+    /// <summary>A game master ends a creature. Nobody gets anything for it. Returns its name, or nothing, and what to say.</summary>
+    internal (string Name, string Answer) Slay(ushort number)
+    {
+        if (number > _known.Count || _known[number - 1].Npc is not { IsAlive: true } npc || _game.Content.FindNpc(npc.Id) != npc || _game.MobOf(npc) is not { IsAlive: true } mob) return ("", "That creature is gone.");
+        if (!npc.Def.IsAttackable) return ("", $"{npc.Name} is no creature to fight.");
+        // Everybody there would be locked out of the raid, and nobody would have the loot.
+        if (npc.Def.IsRaidBoss) return ("", $"{npc.Name} is a raid boss, which nobody ends this way.");
+        _game.Combat.DismissMob(mob);
+        return (npc.Name, $"{npc.Name} is dead. There is no loot and no experience for it.");
+    }
+
     private QuestVisitor Visitor(ushort id, BinaryReader r)
     {
         var visitor = QuestVisitor.Read(r);
@@ -169,6 +188,7 @@ internal sealed partial class SharedZone : IZoneEar
     {
         Empty = 0;
         _game.AddFighter(id, look, new Vector3(at.X, at.Y, at.Z));
+        StandApart(id);
         Notice();
         _here.Add(id);
         Send(id, Msg.Creatures, w =>
@@ -242,7 +262,7 @@ internal sealed partial class SharedZone : IZoneEar
     {
         if (!_game.Fighters.TryGetValue(id, out var fighter)) return;
         var engine = fighter.Engine;
-        if (kind == Msg.Standing) { engine.GoAway(!r.ReadBoolean()); return; }
+        if (kind == Msg.Standing) { fighter.Lies = !r.ReadBoolean(); StandApart(id); return; }
         if (kind is Msg.Body or Msg.BodyGone or Msg.ClaimBody) { HandleBody(id, kind, r); return; }
         if (kind is >= Msg.QuestEnter and <= Msg.PickThing) { HandleQuest(id, kind, r); return; }
         if (kind == Msg.UseDoor)

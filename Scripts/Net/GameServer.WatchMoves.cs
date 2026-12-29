@@ -120,7 +120,7 @@ internal sealed partial class GameServer
     private float MostSpeed(Guest guest)
     {
         var record = RecordOf(guest);
-        if (record.Speeds.Count == 0 || guest.Look!.Class == (byte)ClassId.Bard || IsGifted(guest) || Near(guest).Concat(_bots.Values.Where(b => b.Playing && b.Zone == guest.Zone)).Any(g => g.Look!.Class == (byte)ClassId.Bard || IsGifted(g))) return TopSpeed;
+        if (record.Speeds.Count == 0 || guest.Look!.Class == (byte)ClassId.Bard || IsGifted(guest) || InZone(guest).Concat(_bots.Values.Where(b => b.Playing && b.Zone == guest.Zone)).Any(g => g.Look!.Class == (byte)ClassId.Bard || IsGifted(g))) return TopSpeed;
         return record.Speeds.Max();
     }
 

@@ -69,7 +69,7 @@ public partial class GameplaySession
 
     /// <summary>The same with the flags of the Planes of Power, which the ways over land ask for by themselves.</summary>
     private string? WhyNotPort(string zone)
-        => WhyNotGo(zone) ?? TooLowFor(zone, Character.Level) ?? (IsThisZone(zone) ? null : PlaneAccess.WhyNot(EqAssetsIndex.CleanKey(ZoneCopy.CodeOf(zone)), Character.Level, QuestRecord.Memory));
+        => (IsFrozen ? "You are frozen." : null) ?? WhyNotGo(zone) ?? TooLowFor(zone, Character.Level) ?? (IsThisZone(zone) ? null : PlaneAccess.WhyNot(EqAssetsIndex.CleanKey(ZoneCopy.CodeOf(zone)), Character.Level, QuestRecord.Memory));
 
     private bool IsThisZone(string zone) => EqAssetsIndex.CleanKey(ZoneCopy.CodeOf(zone)) == EqAssetsIndex.CleanKey(_world.ZoneCode);
 

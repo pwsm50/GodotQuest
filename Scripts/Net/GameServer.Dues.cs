@@ -48,7 +48,7 @@ internal sealed partial class GameServer
         if (number <= ledger.Heard || data.Length == 0) return;
         var kind = (Msg)data[0];
         if (kind is not (Msg.LayDown or Msg.QuestTrade or Msg.PetGift or Msg.RivalGift)) throw new InvalidDataException("That is nothing to give away.");
-        bool can = guest.Look != null && (kind == Msg.RivalGift || _zones.ContainsKey(guest.Zone));
+        bool can = guest.Look != null && !IsApart(guest) && (kind == Msg.RivalGift || _zones.ContainsKey(guest.Zone));
         if (can)
         {
             ledger.Heard = number;

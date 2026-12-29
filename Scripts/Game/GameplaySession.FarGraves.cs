@@ -52,9 +52,10 @@ public partial class GameplaySession
         if (!IsInstanceValid(RaisePrompt)) return;
         if (kind == Msg.GraveMoved)
         {
-            string id = r.ReadString();
+            string id = r.ReadString(), zone = r.ReadString();
             Vector3 to = new(r.ReadFinite(), r.ReadFinite(), r.ReadFinite());
             if (Graves.All.Find(c => c.Id == id) is not { } moved) return;
+            moved.Zone = zone;
             Graves.Move(moved, to.X, to.Y, to.Z);
             WorldChanged?.Invoke();
             return;

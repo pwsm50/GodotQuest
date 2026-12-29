@@ -165,6 +165,7 @@ public partial class GameplaySession
         }
         try
         {
+            if (StaffInput(cmd,arg)) return;
             switch (cmd)
             {
                 case "": Social(channel); break;

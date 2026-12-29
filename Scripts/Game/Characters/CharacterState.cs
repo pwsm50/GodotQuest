@@ -336,6 +336,8 @@ public sealed partial class CharacterState
     internal int AttackBonus => EquipmentStatTotal("ATK") + _effects.Sum(e => e.AttackModifier);
     public float HastePct => _hastePct;
     internal bool DebugUnkillable { get; set; }
+    /// <summary>The staff of the server keeps them out of everything: hidden, or frozen. Never saved.</summary>
+    internal bool Warded { get; set; }
     public bool IsAlive => _hp > DeadHp;
     /// <summary>Alive, but without health: lies on the ground and can do nothing.</summary>
     public bool IsUnconscious => IsAlive && _hp <= 0;
@@ -991,7 +993,7 @@ public sealed partial class CharacterState
     /// <summary>What an effect does to the health every six seconds.</summary>
     private void ChangeHealth(ActiveEffect effect)
     {
-        if (effect.HpPerTick == 0 || !IsAlive || (DebugUnkillable || IsInvulnerable) && effect.HpPerTick < 0) return;
+        if (effect.HpPerTick == 0 || !IsAlive || (DebugUnkillable || Warded || IsInvulnerable) && effect.HpPerTick < 0) return;
         int previous = _hp;
         if (effect.HpPerTick < 0) LastWound = (effect.Source ?? "", Environment.TickCount64);
         // What is left of a duel does not kill.
@@ -1193,7 +1195,7 @@ public sealed partial class CharacterState
     /// <summary>Applies damage. Returns true when the character is dead (health fell below <see cref="LeastHp"/>, now or before).</summary>
     public bool TakeDamage(int amount)
     {
-        if (amount <= 0 || DebugUnkillable) return !IsAlive;
+        if (amount <= 0 || DebugUnkillable || Warded) return !IsAlive;
         bool wasAlive = IsAlive;
         _hp = Math.Max(DeadHp, _hp - amount);
         NotifyChanged();

@@ -111,6 +111,7 @@ internal static class ControlChecks
         await Send(Key.Up, false);
         Check(from.DistanceTo(body.GlobalPosition) > 1f, $"the arrow key walks ({from.DistanceTo(body.GlobalPosition):0.0} m)");
         await Turning(game, world, Send, Check);
+        GmChecks.Alone(game, Check);
         await ChannelChecks.Alone(game, world, Check, async seconds => await tree.ToSignal(tree.CreateTimer(seconds), SceneTreeTimer.SignalName.Timeout), picture);
         await SocialChecks.Alone(game, world, key => Tap(key), async key => { world.Player!.InputEnabled = true; await Send(key, true); for (int i = 0; i < 12; i++) await tree.ToSignal(tree, SceneTree.SignalName.PhysicsFrame); await Send(key, false); }, Check, picture);
         KeyBindings.Reset();

@@ -84,6 +84,12 @@ internal sealed class Account
     public string Session { get; set; } = "";
     public bool Banned { get; set; }
     public string BanReason { get; set; } = "";
+    /// <summary>Until when they may not talk, and until when they may not log in. In UTC, both by the staff.</summary>
+    public DateTime MutedUntil { get; set; }
+    public DateTime SuspendedUntil { get; set; }
+    public string SuspendReason { get; set; } = "";
+    /// <summary>What the staff wrote to them while they were away.</summary>
+    public List<string> Notices { get; set; } = [];
     /// <summary>The host lets them use the debug tools, which give anything and open every zone.</summary>
     public bool Debug { get; set; }
     /// <summary>Ids of the characters who gave themselves abilities or skills with those tools. They keep them.</summary>
@@ -124,6 +130,7 @@ internal sealed partial class ServerStore
         RaidCopies = Load<List<SavedCopy>>("raidcopies") ?? [];
         _traces = Load<Dictionary<string, Trace>>("traces") ?? [];
         ForgetTraces();
+        LoadStaff();
         foreach (var save in CharacterSave.Read(CharacterFolder).Where(s => s.World == Settings.World)) _characters[save.Id] = save;
     }
 
@@ -301,6 +308,7 @@ internal sealed partial class ServerStore
         _characters.Remove(id);
         DropLedger(id);
         LeaveGuild(id);
+        Appoint(id, StaffRank.None);
         PutAccounts();
         return null;
     }

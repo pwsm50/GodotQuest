@@ -44,8 +44,12 @@ internal sealed partial class GameServer
             case Msg.RoomSay:
                 string text = Plainly(r.ReadShort(Wire.MaxChat));
                 if (string.IsNullOrWhiteSpace(text) || !MayTalk(guest)) break;
+                Overhear(guest, $"[{room.Name}] {guest.Look.Name}: {text}");
                 foreach (var g in room.Seats.Where(s => s != seat).Select(Sitting).OfType<Guest>().ToList())
+                {
+                    Overhear(g, $"[{room.Name}] {guest.Look.Name}: {text}");
                     Send(g, Msg.RoomSay, w => { w.Write(room.Name); w.Write(guest.Look.Name); w.Write(text); });
+                }
                 break;
             case Msg.RoomList:
                 var here = room.Seats.Where(s => Sitting(s) != null).Select(s => s == room.Seats[0] ? s.Name + " (owner)" : s.Name).ToList();
@@ -86,7 +90,7 @@ internal sealed partial class GameServer
         void Say(string text) => Tell([guest], text);
         if (rule == RoomRule.Invite)
         {
-            if (_guests.Values.FirstOrDefault(g => g.Playing && g.Body == null && g.Look!.Name.Equals(about, StringComparison.OrdinalIgnoreCase)) is not { } wanted) Say($"{about} is not online.");
+            if (_guests.Values.FirstOrDefault(g => g.Playing && g.Body == null && g.Look!.Name.Equals(about, StringComparison.OrdinalIgnoreCase)) is not { } wanted || !Sees(guest, wanted)) Say($"{about} is not online.");
             else if (!MayTalk(guest)) return;
             else
             {

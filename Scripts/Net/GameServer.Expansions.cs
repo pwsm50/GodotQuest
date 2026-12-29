@@ -30,7 +30,12 @@ internal sealed partial class GameServer
             int which = i;
             choices["/recovery" + i] = (RecoveryRates.IsRate, $"Enter a whole number from {RecoveryRates.Least} to {RecoveryRates.Most}.", percent => _due.Enqueue(() => ChangeRecovery(RecoveryRates.Current.With(which, percent))));
         }
-        var page = new HostPage(PageState, choices, new() { ["/password"] = (ServerStore.WhyNotJoinPassword, password => _due.Enqueue(() => AskNewPlayers(password))) }, ReportText);
+        var page = new HostPage(PageState, choices, new()
+        {
+            ["/password"] = (ServerStore.WhyNotJoinPassword, password => _due.Enqueue(() => AskNewPlayers(password))),
+            ["/staff"] = (words => words.Length is 0 or > 80 ? "Enter the name of a character." : null, FromPage(Appoint)),
+            ["/petition"] = (words => words.Length > Staff.MostArg ? "That is too long." : null, FromPage((words, say) => StaffCommand(null, "petitions", Plainly(words), 0, say))),
+        }, ReportText);
         if (!page.Start(_store.Settings.Port + 1)) { GD.Print("The settings page could not be opened, because its ports are taken."); return; }
         _page = page;
         GD.Print($"Settings page, on this computer only: {page.Address}");
@@ -48,8 +53,12 @@ internal sealed partial class GameServer
             _due.Enqueue(done.Set);
             done.Wait(2000);
         }
+        object? staff = null;
+        var asked = new ManualResetEventSlim();
+        _due.Enqueue(() => { try { staff = StaffPage(); } finally { asked.Set(); } });
+        asked.Wait(2000);
         int open = Expansions.Open;
-        return JsonSerializer.Serialize(new { name = _store.Settings.Name, password = _store.Settings.JoinPassword, open, says = Expansions.Describe(open), expansions = Expansions.Names.Select((n, i) => new { name = n, about = Expansions.Brings[i] }), killing = KillingState(), cheating = CheatState(),
+        return JsonSerializer.Serialize(new { name = _store.Settings.Name, password = _store.Settings.JoinPassword, open, says = Expansions.Describe(open), expansions = Expansions.Names.Select((n, i) => new { name = n, about = Expansions.Brings[i] }), killing = KillingState(), cheating = CheatState(), staff,
             recovery = RecoveryRates.Names.Select((n, i) => new { name = n, percent = RecoveryRates.Current.At(i) }) });
     }
 

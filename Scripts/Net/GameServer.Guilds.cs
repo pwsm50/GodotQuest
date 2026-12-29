@@ -23,7 +23,7 @@ internal sealed partial class GameServer
     private PlayerLook Titled(string character, PlayerLook look)
     {
         var guild = _store.GuildOf(character);
-        return look with { Surname = Game.Social.Persona.IsSurname(look.Surname) ? look.Surname : "", Guild = guild?.Name ?? "", Rank = (byte)(guild?.Members.Find(m => m.Character == character)?.Rank ?? 0) };
+        return look with { Surname = Game.Social.Persona.IsSurname(look.Surname) ? look.Surname : "", Staff = StaffMark(character), Guild = guild?.Name ?? "", Rank = (byte)(guild?.Members.Find(m => m.Character == character)?.Rank ?? 0) };
     }
 
     /// <summary>Someone comes into a zone.</summary>
@@ -83,7 +83,7 @@ internal sealed partial class GameServer
     }
 
     private void ShowGuild(Guest guest, Guild guild)
-        => Send(guest, Msg.GuildList, w => GuildView.Write(w, guild, MayOf(guild, guest.Character).HasFlag(GuildMay.OfficerNotes), c => GuestPlaying(c)?.Zone ?? ""));
+        => Send(guest, Msg.GuildList, w => GuildView.Write(w, guild, MayOf(guild, guest.Character).HasFlag(GuildMay.OfficerNotes), c => GuestPlaying(c) is { } member && Sees(guest, member) ? member.Zone : ""));
 
     /// <summary>Tells their game which guild they are in and what they may do there.</summary>
     private void TellGuild(Guest guest)
@@ -134,9 +134,9 @@ internal sealed partial class GameServer
                 if (guest.WatchesGuild && guild != null) ShowGuild(guest, guild);
                 return;
             case GuildAct.Status:
-                if (GuestNamed(text) is not { } asked) Answer($"{text} is not online.");
+                if (GuestNamed(text) is not { } asked || !Sees(guest, asked)) Answer($"{text} is not online.");
                 else Answer(asked.Look!.Guild == "" ? $"{asked.Look.Name} is not in a guild." : $"{asked.Look.Name} is in {asked.Look.Guild}, with the rank {_store.GuildOf(asked.Character)!.Ranks[asked.Look.Rank].Name}.");
-                if (GuestNamed(text) is { } member && _store.GuildOf(member.Character) is { Wars.Count: > 0 } fights) Answer($"{fights.Name} is at war with {WarsOf(fights)}.");
+                if (GuestNamed(text) is { } member && Sees(guest, member) && _store.GuildOf(member.Character) is { Wars.Count: > 0 } fights) Answer($"{fights.Name} is at war with {WarsOf(fights)}.");
                 return;
             case GuildAct.Create:
                 string? wrong = guild != null ? $"You are already in {guild.Name}." : _store.Found(text, Member(guest));
@@ -164,7 +164,7 @@ internal sealed partial class GameServer
         {
             case GuildAct.Invite:
                 if (!May(GuildMay.Invite)) return "Your rank may not invite.";
-                if (GuestNamed(text) is not { } other) return $"{text} is not online.";
+                if (GuestNamed(text) is not { } other || !Sees(guest, other)) return $"{text} is not online.";
                 if (other == guest) return "You cannot invite yourself.";
                 if (other.Look!.Guild != "") return $"{other.Look.Name} is already in {(other.Look.Guild == guild.Name ? "your guild" : "a guild")}.";
                 if (guild.Members.Count >= Guild.MostMembers) return "Your guild is full.";
@@ -175,6 +175,7 @@ internal sealed partial class GameServer
             case GuildAct.Motto:
                 if (text == "") return guild.Motto == "" ? "Your guild has no message of the day." : $"Guild message of the day: {guild.Motto}";
                 if (!May(GuildMay.Motto)) return "Your rank may not change the message of the day.";
+                if (MuteText(guest) is { } muted) return muted;
                 // A dash takes it away.
                 guild.Motto = text == "-" ? "" : Short(text, Guild.MostMotto);
                 All(guild.Motto == "" ? $"{me.Name} clears the guild message of the day." : $"{me.Name} sets the guild message of the day: {guild.Motto}");

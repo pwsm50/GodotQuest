@@ -78,7 +78,7 @@ internal sealed partial class GameServer
             case Msg.DragGrave: Drag(guest, r.ReadShort(), r.ReadBoolean()); break;
             case Msg.Consent:
                 string name = r.ReadShort();
-                if (Named(name) is not { } friend || friend == guest) { Tell([guest], $"{name} is not online."); break; }
+                if (Named(name) is not { } friend || friend == guest || !Sees(guest, friend)) { Tell([guest], $"{name} is not online."); break; }
                 if (!_leave.TryGetValue(guest.Id, out var may)) _leave[guest.Id] = may = new(StringComparer.OrdinalIgnoreCase);
                 may.Add(friend.Look!.Name);
                 Tell([guest], $"{friend.Look.Name} may drag your corpses.");
@@ -128,7 +128,7 @@ internal sealed partial class GameServer
             return;
         }
         // Their game keeps the corpse, and tells everybody where it is now.
-        Send(owner, Msg.GraveMoved, w => { w.Write(corpse); w.Write(at.X); w.Write(at.Y); w.Write(at.Z); });
+        MoveGrave(owner, corpse, guest.Zone, At(at));
         Tell([owner], $"{guest.Look!.Name} {(summon ? "summons" : "drags")} your corpse.");
         Tell([guest], $"You {(summon ? "summon" : "drag")} {found.Owner}'s corpse to your feet.");
     }

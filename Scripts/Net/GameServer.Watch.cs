@@ -108,12 +108,20 @@ internal sealed partial class GameServer
                 break;
             case Msg.Reports:
                 string words = r.ReadShort(200);
-                if (guest.Account is not { } account || !_store.Settings.Watchers.Contains(account.Name, StringComparer.OrdinalIgnoreCase)) { Tell([guest], "Only the host sees the reports about cheating, and players whom the host has named."); break; }
+                if (guest.Account is not { } account || !HearsReports(guest)) { Tell([guest], "Only the host sees the reports about cheating, and players whom the host has named."); break; }
+                // Nobody decides about themselves, and a game master not about another one.
+                if (int.TryParse(words.Split(' ')[0], out int asked) && Book.Get(asked) is { } about && !MayJudge(guest, about.Account)) { Tell([guest], "That report is for the host."); break; }
                 Log($"{account.Name} asks for reports {words}".TrimEnd());
+                if (words.Contains(' ')) NoteDeed(guest, "decides about report", null, words, "");
                 Reports(words, text => { foreach (string line in text.Split('\n').Take(60)) Tell([guest], line); }, account.Name);
                 break;
         }
     }
+
+    /// <summary>Whoever the host has named with alerts, and characters who are a GM.</summary>
+    private bool HearsReports(Guest guest) => _store.Settings.Watchers.Contains(guest.Account!.Name, StringComparer.OrdinalIgnoreCase) || RankOf(guest) == StaffRank.GameMaster;
+    private bool MayJudge(Guest guest, string account)
+        => !account.Equals(guest.Account!.Name, StringComparison.OrdinalIgnoreCase) && (_store.Find(account) is not { } about || _store.HighestOf(about) < StaffRank.GameMaster || _store.Settings.Watchers.Contains(guest.Account.Name, StringComparer.OrdinalIgnoreCase));
 
     private void StartWatch(Guest guest)
     {
@@ -339,7 +347,7 @@ internal sealed partial class GameServer
         _told[one.Number] = Now;
         string line = $"Report {one.Number}: {name} ({one.Account}). {CaseBook.Title(kind)}, {CaseBook.Sure(one.Grade)}{(one.Times > 1 ? $", {one.Times} times" : "")}.";
         Log($"CHEATING? {line} {text}\n          Type report {one.Number} to read it.");
-        foreach (var watcher in _guests.Values.Where(g => g.Playing && g != guest && _store.Settings.Watchers.Contains(g.Account!.Name, StringComparer.OrdinalIgnoreCase)))
+        foreach (var watcher in _guests.Values.Where(g => g.Playing && g != guest && HearsReports(g) && MayJudge(g, one.Account)))
             Tell([watcher], $"{line} Type /reports {one.Number} to read it.");
     }
 

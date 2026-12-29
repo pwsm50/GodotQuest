@@ -58,6 +58,7 @@ internal sealed partial class GameServer
             if (!IsProcessing()) { CloseZone(awake); return; }
             _zones[zone] = awake;
             OpenCopy(awake);
+            awake.IsApart = id => GuestOf(id) is { } guest && IsApart(guest);
             awake.MayDebug = id => _guests.Values.Any(g => g.Id == id && g.Account?.Debug == true);
             (awake.Allies, awake.Looter, awake.Graves) = (AlliesOf, LooterOf, id => GravesFor(id, zone));
             (awake.Judge, awake.JudgeEffect) = (Judge, Judge);

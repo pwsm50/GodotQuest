@@ -1,0 +1,321 @@
+using CampCheck.Game.Characters;
+using CampCheck.Net;
+using CampCheck.UI;
+using CampCheck.World;
+using Godot;
+
+namespace CampCheck.Diagnostics;
+
+/// <summary>Game masters, petitions and moderation with two players on a server. CAMP_CHECK_ONLINE_ONLY=gms, see docs/reference/game-masters.md.</summary>
+internal static class GmChecks
+{
+    /// <summary>In a private world there is nobody to ask. Part of the check of the commands.</summary>
+    internal static void Alone(GameplaySession game, Action<bool, string> check)
+    {
+        foreach (string line in new[] { "/petition help", "/report Somebody bad", "/goto Somebody", "/ban Somebody", "/hideme" })
+        {
+            game.ChatInput(line);
+            check(game.Chat.Texts.Last().Contains("Only a server has game masters"), line + " says that only a server has game masters");
+        }
+        check(!game.Character.Warded && !game.IsFrozen && game.StaffRank == StaffRank.None, "and nothing else happens");
+        check(!ChatUI.Match("/goto").Any() && ChatUI.Match("/petition").Any(), "the chat offers petitions, but not the commands of the staff");
+    }
+
+    internal static async Task Online(CampCheckApp app, OnlineClient friend, string friendId, PlayerLook look, LoginForm form, string files, Action<string> server, Func<string, bool> Said, Func<string> Page, Action<bool, string> Check,
+        Func<Func<bool>, string, double, Task> Until, Func<double, Task> Wait, Func<string, double, Task> Picture)
+    {
+        GameplaySession Game() => app.World!.Gameplay!;
+        Vector3 Here() => app.World!.Player!.GlobalPosition;
+        var told = new List<string>();
+        var (rank, frozen, hidden) = (StaffRank.None, false, false);
+        var journeys = new List<(string Place, Vector3? At)>();
+        var owed = new List<Msg>();
+        void Listen(OnlineClient to)
+        {
+            to.Heard += (kind, from, text, _) => told.Add($"{kind} {from}: {text}");
+            to.Staffed += (kind, r) =>
+            {
+                if (kind == Msg.Staff) { rank = (StaffRank)r.ReadByte(); r.ReadBoolean(); (hidden, frozen) = (r.ReadBoolean(), r.ReadBoolean()); }
+                if (kind == Msg.StaffMove) journeys.Add((r.ReadString(), r.ReadBoolean() ? new Vector3(r.ReadSingle(), r.ReadSingle(), r.ReadSingle()) : null));
+            };
+        }
+        Listen(friend);
+        PlayerMove Now(Vector3 p) => new((uint)Time.GetTicksMsec(), p.X, p.Y, p.Z, 0, (byte)AvatarAnimState.Idle, 80);
+        void Do(string verb, string arg = "", ushort creature = 0) => friend.Tell(Msg.Staff, w => { w.Write(verb); w.Write(arg); w.Write(creature); });
+        async Task<string> Answer(string verb, string arg = "", ushort creature = 0)
+        {
+            told.Clear();
+            Do(verb, arg, creature);
+            await Until(() => told.Any(t => t.StartsWith("System")), "an answer to " + verb, 5);
+            return told.First(t => t.StartsWith("System"));
+        }
+        bool Shows(string text) => Game().Chat.Texts.Any(t => t.Contains(text));
+        await Until(() => Game().HasCreatures && Game().OtherPlayers.Any(), "the server's zone and the second player", 60);
+        string first = Game().Character.Name;
+        var start = Here();
+        friend.Move(Now(start + new Vector3(3, 0, 0)), steady: true);
+
+        // A changed game asks for everything.
+        var refused = new List<string>();
+        foreach (string verb in Staff.Needs.Keys) refused.Add(await Answer(verb, first + " 1d"));
+        Check(refused.All(r => r.Contains("Only the game masters")), $"a player without a rank is refused all {refused.Count} commands");
+        await Wait(.3);
+        Check(!Game().IsFrozen && journeys.Count == 0 && !hidden && rank == StaffRank.None && !File.Exists(Path.Combine(files, "gmlog.txt")), "and nothing has happened");
+
+        Game().ChatInput("/petition I am stuck in a tree");
+        await Until(() => Shows("Your petition has number 1") && Said("Petition 1:"), "the petition", 5);
+        Check(Shows("as soon as somebody is there"), "a petition without a game master waits, and the host hears of it");
+
+        server("gm Second guide");
+        await Until(() => rank == StaffRank.Guide, "the rank", 5);
+        await Until(() => Staff.Tag(Game().OtherPlayers.Single().Staff) == "[Guide] ", "the rank at the name", 5);
+        Check(true, "the host makes a character a Guide, which others see at the name");
+        await Picture("gm-1-name", .5);
+        Check((await Answer("petitions")).Contains("I am stuck"), "who reads the petition");
+        Do("petitions", "1 reply I am on my way");
+        await Until(() => Shows("Second, Guide, answers petition 1: I am on my way"), "the answer", 5);
+        Check(true, "and answers it");
+        foreach (string verb in new[] { "suspend", "ban", "restore", "travel", "announce" }) Check((await Answer(verb, first + " 1d")).Contains("Only a "), $"a Guide may not {verb}");
+        Check((await Answer("find", first)).Contains("level"), "a Guide finds a player: " + told.First());
+
+        // Moving people.
+        var spot = start + new Vector3(4, 0, 0);
+        friend.Move(Now(spot), steady: true);
+        app.World!.Player!.TeleportTo(start + new Vector3(-6, 0, 0));
+        await Wait(.5);
+        Do("summon", first);
+        await Until(() => Here().DistanceTo(spot) < 2f, "the summoned player", 5);
+        Check(Shows("summons you"), "a Guide brings a player to them");
+        app.World.Player.TeleportTo(start);
+        await Wait(.6);
+        Do("goto", first);
+        await Until(() => journeys.Any(j => j.At is { } at && at.DistanceTo(Here()) < 2f), "the way to the player", 5);
+        Check(journeys.All(j => j.Place == app.World.ZoneCode), "and goes to a player in the same zone at once");
+
+        // Talk.
+        Do("mute", first + " 10m shouting");
+        await Until(() => Shows("has muted you for 10 minutes. Shouting"), "the mute", 5);
+        told.Clear();
+        Game().ChatInput("/ooc can anybody hear me");
+        await Wait(2);
+        Game().ChatInput("/petition I am sorry");
+        await Until(() => told.Any(t => t.Contains("I am sorry")), "the petition of a muted player", 5);
+        Check(!told.Any(t => t.Contains("can anybody hear me")) && Shows("You may not talk for another 10 minutes"), "a muted player is heard only in a petition");
+        Check(File.ReadAllText(Path.Combine(files, "accounts.json")).Contains("MutedUntil"), "the server remembers it");
+        Do("unmute", first);
+        await Until(() => Shows("You may talk again"), "the end of it", 5);
+        Game().ChatInput("/ooc hello again");
+        await Until(() => told.Any(t => t.Contains("hello again")), "talk after it", 5);
+        Check(true, "and may talk again");
+
+        // Standing still.
+        Do("freeze", first + " wait here");
+        await Until(() => Game().IsFrozen, "the ice", 5);
+        await Wait(.4);
+        var held = Here();
+        int health = Game().Character.Hp;
+        Game().Character.TakeDamage(5);
+        Check(Game().Character.Hp == health && !app.World.Player.InputEnabled, "a frozen player cannot move, and nothing hurts them");
+        app.World.Player.TeleportTo(held + new Vector3(8, 0, 0));
+        await Until(() => Here().DistanceTo(held) < 2f, "the way back to the spot", 5);
+        Check(true, "and is brought back when their game moves them anyway");
+        var victim = Game().Content.Npcs.First(n => n.IsAlive && n.IsRemote && n.Def.IsAttackable && !n.Def.IsRaidBoss && n.Number != 0);
+        int whole = victim.CurrentHp;
+        app.Online!.Tell(Msg.Hit, w => { w.Write(victim.Number); w.Write(1); w.Write(false); w.Write(false); w.Write(false); w.Write(""); });
+        await Until(() => Shows("You are frozen."), "the refusal", 5);
+        Check(victim.CurrentHp == whole, "nor can they strike");
+        Do("unfreeze", first);
+        await Until(() => !Game().IsFrozen && app.World.Player.InputEnabled, "the thaw", 5);
+        Check(!Game().Character.Warded, "until they are let go");
+
+        // Out of sight.
+        Do("hide", "on");
+        await Until(() => hidden && !Game().OtherPlayers.Any(), "the hidden Guide's going", 5);
+        friend.Move(Now(spot + new Vector3(1, 0, 0)), steady: true);
+        friend.Gesture((byte)AvatarAnimState.Attack);
+        Game().ChatInput("/who all");
+        await Until(() => Shows("1 player on"), "the list of players", 5);
+        Game().ChatInput("/tell Second are you there");
+        await Until(() => Shows("Second is not online."), "the answer to a tell", 5);
+        Check(!Game().OtherPlayers.Any(), "a hidden Guide is seen nowhere, not in /who and not by a tell");
+        friend.Tell(Msg.Hit, w => { w.Write(victim.Number); w.Write(1); w.Write(false); w.Write(false); w.Write(false); w.Write(""); });
+        await Until(() => told.Any(t => t.Contains("while you are hidden")), "the refusal", 5);
+        Check(victim.CurrentHp == whole, "and cannot fight");
+        friend.Say(ChatKind.Tell, first, "I am with you");
+        await Until(() => Shows("I am with you"), "a word from nobody", 5);
+        Game().ChatInput("/tell Second good");
+        await Until(() => told.Any(t => t.Contains(": good")), "the answer to it", 5);
+        Check(true, "whoever hears from them can answer");
+        Do("hide", "off");
+        await Until(() => Game().OtherPlayers.Any(), "the Guide", 5);
+        Check(true, "and they come back into sight");
+
+        // A report takes along what was heard.
+        friend.Say(ChatKind.Ooc, "", "something very rude");
+        await Until(() => Shows("something very rude"), "the rude words", 5);
+        await Wait(2);
+        Game().ChatInput("/report Second rude words");
+        await Until(() => Shows("Your report about Second"), "the report", 8);
+        string petitions = File.ReadAllText(Path.Combine(files, "petitions.json"));
+        Check(petitions.Contains("something very rude"), "a report brings what the player has heard");
+        Check(!(await Answer("petitions")).Contains("rude"), "whoever it is about does not get to see it");
+
+        // The host's own game master.
+        server($"gm {first}");
+        await Until(() => Game().StaffRank == StaffRank.GameMaster, "the highest rank", 5);
+        Check((await Answer("mute", first)).Contains("your rank or above"), "a Guide cannot mute a GM");
+        Check(ChatUI.Match("/gmg").Any(), "the chat offers a GM their commands");
+        Game().ChatInput("/petitions");
+        await Until(() => Game().Petitions.ViewForTest.People.Count == 2, "the window", 5);
+        Check(Game().Petitions.Visible && Game().Petitions.ViewForTest.Cases.Count == 0, "the window has the players, but not what the GM wrote themselves");
+        friend.Tell(Msg.Staff, w => { w.Write("petition"); w.Write("my sword is gone"); w.Write((ushort)0); });
+        await Until(() => Game().Petitions.ViewForTest.Cases.Any(c => c.Name == "Second"), "the friend's petition", 5);
+        int number = Game().Petitions.ViewForTest.Cases.Single().Number;
+        await Picture("gm-2-petitions", .5);
+        Game().Petitions.Choose(PetitionTab.Players);
+        await Picture("gm-3-players", .5);
+        Game().Petitions.Choose(PetitionTab.Log);
+        await Picture("gm-4-log", .5);
+        Game().Petitions.Choose(PetitionTab.Petitions);
+        Game().Petitions.Close();
+
+        // A lost item, which comes the way of everything that the server owes somebody.
+        told.Clear();
+        friend.Shared += (kind, r) => { if (kind == Msg.Deed) { r.BaseStream.Position = 1; if ((Deed)r.ReadByte() == Deed.Give) owed.Add(kind); } };
+        Game().ChatInput("/gmgive Second bread cakes");
+        await Until(() => owed.Count > 0 && told.Any(t => t.Contains("gives you")), "the item", 5);
+        Game().ChatInput($"/gmgive {first} bread cakes");
+        await Until(() => Shows("cannot give anything to your own account"), "the refusal", 5);
+        Check(owed.Count == 1, "a GM gives a lost item back, but nothing to themselves");
+        Game().ChatInput($"/petitions {number} close here is another");
+        await Until(() => told.Any(t => t.Contains("is closed")), "the end of the petition", 5);
+        Check(told.Any(t => t.Contains("here is another")), "and closes the petition with an answer");
+
+        // Creatures and health.
+        Game().SelectTarget(victim);
+        Game().ChatInput("/kill");
+        await Until(() => !victim.IsAlive, "the creature's end", 5);
+        Check(!Game().Bodies.Any(b => b.What.Id.Contains(victim.Id)), "a GM ends a creature without loot");
+        Game().SelectTarget(null);
+        Game().ChatInput("/repop");
+        await Until(() => Shows("creature is back") || Shows("creatures are back"), "its return", 10);
+        Check(true, "and brings the zone back");
+        Game().Character.TakeDamage(20);
+        Game().ChatInput("/gmheal");
+        await Until(() => Game().Character.Hp == Game().Character.MaxHp, "the healing", 5);
+        Check(true, "and heals");
+        Game().ChatInput("/hideme on");
+        await Until(() => Game().StaffHidden, "the hiding", 5);
+        health = Game().Character.Hp;
+        Game().Character.TakeDamage(10);
+        Check(Game().Character.Hp == health && Game().OtherPlayers.Any(), "a hidden GM is not hurt, and still sees the others");
+        await Picture("gm-5-hidden", .5);
+        Game().ChatInput("/hideme off");
+        await Until(() => !Game().StaffHidden, "the end of it", 5);
+
+        // Death: called back, then the corpse itself. A Guide has no say over a GM.
+        Check((await Answer("summon", first)).Contains("your rank or above"), "a Guide cannot summon a GM");
+        server($"gm {first} off");
+        await Until(() => Game().StaffRank == StaffRank.None, "the end of the GM's duties", 5);
+        Game().Character.TakeDamage(1_000_000);
+        await Until(() => Game().Graves.All.Count == 1, "the corpse", 10);
+        await Until(() => Game().Character.IsAlive, "the bind point", 15);
+        await Wait(.6);
+        Do("revive", first);
+        await Until(() => Game().RaisePrompt.Visible, "the call", 5);
+        Game().RaisePrompt.JoinForTest.EmitSignal(BaseButton.SignalName.Pressed);
+        await Until(() => Game().Graves.All.Single().Raised, "the way back", 10);
+        Check(true, "a Guide calls the dead back to their corpse");
+        spot = start + new Vector3(5, 0, 2);
+        friend.Move(Now(spot), steady: true);
+        await Wait(.3);
+        string corpse = Game().Graves.All.Single().Id;
+        Do("corpse", first);
+        await Until(() => Game().Graves.All.Single() is { } c && new Vector2(c.X - spot.X, c.Z - spot.Z).Length() < 1f, "the corpse", 5);
+        Check(Game().Graves.All.Single().Id == corpse && Game().LootCorpse(Game().Graves.All.Single()), "and brings the corpse itself, with everything on it");
+
+        // From one zone to the other, both ways.
+        string zone = app.World.ZoneCode, away = zone == "butcher" ? "gfaydark" : "butcher";
+        friend.StepOut();
+        Check(await friend.EnterAsync(friendId, away, look, Now(new Vector3(20, 5, 20))) == null, "the Guide goes to another zone");
+        await Wait(.3);
+        Do("summon", first);
+        await Until(() => app.World is { } w && w.ZoneCode == away && w.Gameplay is { HasCreatures: true } && !app.Entering, "the journey to the Guide", 60);
+        await Until(() => new Vector2(Here().X - 20, Here().Z - 20).Length() < 3f, "the place of the Guide", 10);
+        Check(true, "a summoned player comes from another zone, to the very place");
+        server($"gm {first}");
+        await Until(() => Game().StaffRank == StaffRank.GameMaster, "the rank again", 5);
+        friend.StepOut();
+        Check(await friend.EnterAsync(friendId, zone, look, Now(start + new Vector3(3, 0, 0))) == null, "the Guide goes back");
+        await Wait(.3);
+        Game().ChatInput("/goto Second");
+        await Until(() => app.World is { } w && w.ZoneCode == zone && w.Gameplay is { HasCreatures: true } && !app.Entering && Game().OtherPlayers.Any(), "the journey to the player", 60);
+        await Until(() => Here().DistanceTo(start) < 12f, "the place of the player", 10);
+        Check(true, "and a GM goes to a player in another zone");
+
+        // Sent away, suspended, banned.
+        async Task<string> LogIn()
+        {
+            try
+            {
+                friend = await OnlineClient.LogInAsync(app, form with { Create = false });
+                Listen(friend);
+                return await friend.EnterAsync(friendId, zone, look, Now(start + new Vector3(3, 0, 0))) ?? "";
+            }
+            catch (OnlineException ex) { return ex.Message; }
+        }
+        string gone = "";
+        async Task Sent(string command)
+        {
+            gone = "";
+            friend.Lost += why => gone = why;
+            Game().ChatInput(command);
+            await Until(() => gone != "", "the end of the connection after " + command, 10);
+        }
+        server("gm Second off");
+        await Until(() => rank == StaffRank.None, "the end of the Guide's duties", 5);
+        Check((await Answer("find", first)).Contains("Only the game masters"), "whoever is dismissed can do nothing any more");
+        await Sent("/gmkick Second go outside");
+        Check(gone.Contains("Go outside") && await LogIn() == "", "a player who is sent away may come back: " + gone);
+        await Until(() => Game().OtherPlayers.Any(), "the player", 10);
+        await Sent("/suspend Second 2h cool down");
+        string no = await LogIn();
+        Check(gone.Contains("suspended") && no.Contains("another 2 hours") && no.Contains("Cool down"), "a suspended one may not, and is told for how long: " + no);
+        Game().ChatInput("/warn Second be kind");
+        Game().ChatInput("/unsuspend Second");
+        await Wait(.5);
+        told.Clear();
+        Check(await LogIn() == "", "until it is lifted");
+        await Until(() => told.Any(t => t.Contains("be kind")), "the warning from meanwhile", 10);
+        Check(true, "and then reads the warning from meanwhile");
+        await Sent("/ban Second enough");
+        no = await LogIn();
+        Check(gone != "" && no != "", "a banned one is kept out: " + no);
+        Game().ChatInput("/unban Second");
+        await Wait(.5);
+        Check(await LogIn() == "", "until that is lifted too");
+        Game().ChatInput("/gmhistory Second");
+        await Until(() => Shows("be kind") && Shows("enough"), "the history", 5);
+        string log = File.ReadAllText(Path.Combine(files, "gmlog.txt"));
+        Check(new[] { "mutes", "freezes", "gives to", "suspends", "bans", "unbans", "warns", "revive" }.Count(log.Contains) >= 7, "all of it is written down");
+
+        // The host's page.
+        var address = new System.Text.RegularExpressions.Regex(@"http://127\.0\.0\.1:\d+").Match(Page());
+        Check(address.Success, "the server says where its page is");
+        if (!address.Success) return;
+        using var web = new System.Net.Http.HttpClient(new System.Net.Http.SocketsHttpHandler { UseProxy = false });
+        async Task<string> Post(string path, string words)
+        {
+            using var ask = new System.Net.Http.HttpRequestMessage(System.Net.Http.HttpMethod.Post, address.Value + path) { Content = new System.Net.Http.StringContent(System.Text.Json.JsonSerializer.Serialize(words)) };
+            ask.Headers.Add("Origin", address.Value);
+            using var answer = await web.SendAsync(ask);
+            return await answer.Content.ReadAsStringAsync();
+        }
+        string state = await Post("/staff", "Second senior");
+        Check(state.Contains("Second is now a Senior Guide") && state.Contains("\"rank\":\"Senior Guide\""), "the host appoints on the page as well");
+        state = await Post("/petition", "2 close thank you");
+        Check(state.Contains("Petition 2 is closed"), "and answers petitions there");
+        if (OS.GetEnvironment("CAMP_CHECK_GMS_PAGE") is { Length: > 0 } wait) { GD.Print("ONLINE      page " + address.Value); await Wait(wait.ToFloat()); }
+        friend.Close();
+    }
+}

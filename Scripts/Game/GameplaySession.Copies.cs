@@ -510,7 +510,7 @@ public partial class GameplaySession
     {
         if (_levelSeen || Entering || IsServer || !Character.IsAlive || _world.Player == null || TravelRequested == null || RealSeconds < _sentOut) return;
         string zone = EqAssetsIndex.CleanKey(_world.ZoneCode);
-        if (Escape.DebugEnabled || UserFolder.Test != null && !SendsOutForTest || PlaneAccess.TooLow(zone, Character.Level) is not { } why || RaidGates.ByZone(zone) is not { } gate) { _levelSeen = true; return; }
+        if (Escape.DebugEnabled || StaffRank != Net.StaffRank.None || UserFolder.Test != null && !SendsOutForTest || PlaneAccess.TooLow(zone, Character.Level) is not { } why || RaidGates.ByZone(zone) is not { } gate) { _levelSeen = true; return; }
         if (_sentOut == 0)
         {
             ShowMessage(why, 6.0);

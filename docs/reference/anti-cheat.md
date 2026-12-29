@@ -19,6 +19,8 @@ A line that starts with `CHEATING?` appears in the server's window. The settings
 | `cheating off`, `report` or `prevent` | Does nothing, only writes reports, or also refuses what is impossible. `prevent` is how a new server starts |
 | `alerts name` | That player hears of reports in the game and can use all of the above there as `/reports`. The same again takes it away |
 
+[Game masters](game-masters.md) of the highest rank hear of reports and can use `/reports` without `alerts`. What other players do wrong, such as rude words, comes in with `/report` and is a petition, not one of these reports.
+
 Every report has a folder in `reports` beside the server's other files. `report.txt` says what was found and when, how sure the server is, how the player's connection and place were, what happened before, how it is probably done, what else could explain it, and where in the code to look. `character-before.json` and `character-after.json` are there when a save was the evidence. The same finding again is counted on the open report.
 
 - **certain**: nothing but a changed game or a tool explains it.
