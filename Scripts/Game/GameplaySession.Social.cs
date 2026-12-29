@@ -28,26 +28,38 @@ public partial class GameplaySession
 
     private void MakeSocial()
     {
-        AddChild(FriendPanel = new FriendWindow(Social)
+        FriendPanel = new FriendWindow(Social)
         {
             Whisper = name => { Chat.Begin($"/tell {name} "); UpdateInputState(); },
             InviteToGroup = name => ChatInput("/invite " + name),
             Changed = () => WorldChanged?.Invoke(),
-        });
-        AddChild(InspectPanel = new InspectWindow(Sheet));
-        AddChild(Reading = new BookWindow());
-        AddChild(ItemPanels = new ItemWindows(Sheet.Use));
-        AddChild(HelpPanel = new HelpWindow());
+        };
+        InspectPanel = new InspectWindow(Sheet);
+        Reading = new BookWindow();
+        ItemPanels = new ItemWindows(Sheet.Use);
+        HelpPanel = new HelpWindow();
         MakeBestiary();
-        MakeLockouts();
-        MakeStandings();
+        Lockouts = new LockoutWindow(() => RaidWaits);
+        Standings = new FactionWindow(Factions, () => Target, () => Content.Npcs);
+    }
+
+    private void AddSocial()
+    {
+        AddWindow(FriendPanel);
+        AddWindow(InspectPanel);
+        AddWindow(Reading);
+        AddChild(ItemPanels);
+        AddWindow(HelpPanel);
+        AddWindow(Creatures);
+        AddLockouts();
+        AddStandings();
         Escape.HelpRequested += () => HelpPanel.Open(HelpWindow.Page.Steps);
     }
 
     private void ShareSocial(OnlineClient net)
     {
         net.Socialized += HearSocial;
-        TreeExiting += () => net.Socialized -= HearSocial;
+        WentOffline += () => net.Socialized -= HearSocial;
     }
 
     private void HearSocial(Msg kind, BinaryReader r)

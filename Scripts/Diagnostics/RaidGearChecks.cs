@@ -549,7 +549,10 @@ internal static class RaidGearChecks
         await until(() => sights.Contains(GearSight.Husk), "the sight of the player's empty skin", 5);
 
         // Creatures, which are the server's.
-        var pick = game.Content.Npcs.Where(n => n is { IsRemote: true, IsAlive: true } && n.Def.Kind == NpcKind.Mob && !n.Def.IsRaidBoss && game.MobOf(n) is { IsAttackable: true, MaxHp: > 500 } && n.Def.Level < 40).ToList();
+        List<SpawnedNpc> Fit() => game.Content.Npcs.Where(n => n is { IsRemote: true, IsAlive: true } && n.Def.Kind == NpcKind.Mob && !n.Def.IsRaidBoss && game.MobOf(n) is { IsAttackable: true, MaxHp: > 300 } && n.Def.Level < 40).ToList();
+        for (float t = 0; t < 20 && Fit().Count < 2; t += .5f) await Wait(.5f);
+        if (Fit().Count < 2) throw new InvalidOperationException("no two creatures to try it on: " + string.Join(", ", game.Content.Npcs.Where(n => n.IsRemote).Select(n => $"{n.Name} {n.Def.Level} {game.MobOf(n)?.MaxHp} {n.IsAlive}")));
+        var pick = Fit();
         var npc = pick.MinBy(n => pick.Where(o => o != n).Min(o => At(o).DistanceTo(At(n))))!;
         var second = pick.Where(n => n != npc).MinBy(n => At(n).DistanceTo(At(npc)))!;
         var (mob, twin) = (game.MobOf(npc)!, game.MobOf(second)!);

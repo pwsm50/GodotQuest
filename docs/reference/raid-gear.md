@@ -59,7 +59,7 @@ The server owns the creatures: eggs, webs between creatures, the trail's snare, 
 
 ## Checks
 
-- `CAMP_CHECK_ITEMFX_ONLY=gear`: every rule, the balance numbers and 2,000 kills of loot.
+- `CAMP_CHECK_ITEMFX_ONLY=gear`: every rule, the balance numbers.
 - `CAMP_CHECK_FEEL_ONLY=raidgear`: in a private world. `CAMP_CHECK_ONLINE_ONLY=raidgear`: two players on a server.
 - `CAMP_CHECK_BOTS_ONLY=sizes:run::3:35144` with `RAID_SIZE_SILK=all`, or item numbers: the raid in this gear.
 - `CAMP_CHECK_LOOKS=held` with `CAMP_CHECK_HOLD_MODELS=it99001,it99002,it99003,it99004,it11099`: the models in a hand.

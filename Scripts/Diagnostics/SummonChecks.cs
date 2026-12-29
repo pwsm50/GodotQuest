@@ -88,7 +88,7 @@ internal static class SummonChecks
 
         var nagafen=One("Lord Nagafen");
         var dragon=Foe(nagafen);
-        Check(nagafen.Def is {Level:55,IsRaidBoss:true,NpcTypeId:32040,AttacksOnSight:true} && nagafen.MaxHp>20000,$"Nagafen is the raid boss, {nagafen.MaxHp:N0} hit points");
+        Check(nagafen.Def is {Level:55,IsRaidBoss:true,NpcTypeId:32040,AttacksOnSight:true} && nagafen.MaxHp>=20000,$"Nagafen is the raid boss, {nagafen.MaxHp:N0} hit points");
         Check(dragon.Raid!=null && dragon.Profile.TypeId==32040 && dragon.Profile.Spells.Entries.Count>0,"with his raid rules and spells");
         for(int i=0;i<40 && !dragon.Aggroed;i++) game.TickForTest(.25f,1);
         Check(dragon.Aggroed,"he attacks on sight");

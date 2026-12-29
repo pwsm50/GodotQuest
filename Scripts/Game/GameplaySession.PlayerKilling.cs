@@ -41,7 +41,7 @@ public partial class GameplaySession
         } });
         net.Quarrelled += HearKilling;
         net.HearAgain();
-        TreeExiting += () => net.Quarrelled -= HearKilling;
+        WentOffline += () => net.Quarrelled -= HearKilling;
     }
 
     private bool IsHostile(ushort id) => Combat.Foe?.DefId == PeerPrefix + id || _rivals.ContainsKey(id);

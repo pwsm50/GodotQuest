@@ -5,6 +5,18 @@
 - Terrorantula drops 1 to 3 of twelve new items, two new consumables, 20 Terrorantula Silk, and his tarantula leg or heart. Among them: a dagger that lays eggs in wounds, a shield whose hairs blind enemies, a tunic that is left behind instead of its wearer, and a bag that stays with the dead.
 - Their looks: five new low-poly models, and tinted EverQuest armor. See [the list](docs/reference/raid-gear.md).
 
+## Unreleased — Themes can be clicked
+
+- A click on a theme in the settings chooses it. Until now the settings window took the click as the start of a drag.
+
+## Unreleased — Repopulate a zone
+
+- `/repop` in debug mode brings back every dead creature of the zone at once, raid bosses too. The living stay as they are. On a server it needs the debug tools from the host, and everyone in the zone sees the creatures return.
+
+## Unreleased — Out of the water
+
+- Swim against a dock, a wall or a ramp and your character climbs out. It reaches edges up to a meter over the water, with every race. Until now nobody got over an upright edge, not even one level with the water.
+
 ## Unreleased — Themes for the interface
 
 - Settings has a Themes tab with twelve looks for all windows, menus and the HUD: Old Norrath, Adventurer's Journal, Kelethin, Neriak, Kaladim, Felwithe, Cabilis, Ak'Anon, Velious, Plane of Fear, 8-Bit Quest and Clean Slate. A click changes everything at once.
@@ -20,7 +32,8 @@
 ## Unreleased — The Barrel Barge lies in the water
 
 - The Barrel Barge and the Muckskimmer no longer hang over the water. In the Oasis their top level is as high as the dock, and you walk straight onto it. Boarding by click or U puts you there too.
-- The Pirate Runners' Skiff, and the Bloated Belly in Timorous Deep, hung over the water as well and lie lower now.
+- The Pirate Runners' Skiff hung over the water as well and lies lower now. The Bloated Belly in Timorous Deep lies deeper, so that its deck is as high as the pier.
+- Storm waves no longer wash over the decks of the barge and the Skiff. These ships ride up over the crests.
 
 
 ## Unreleased — Trees sway in the wind
@@ -40,9 +53,12 @@
 
 ## Unreleased — The next zone loads before you get there
 
-- From 30 m before a zone line, the next zone loads out of sight, with its creatures and windows. Crossing then takes a fraction of a second and shows no loading screen. The same goes for doors and stones that lead to another zone, and for ships.
+- Before you reach a zone line, the next zone loads out of sight, with its creatures and windows. This begins 30 to 100 m away: the faster you run, the earlier. Crossing then takes a fraction of a second and shows no loading screen. The same goes for doors and stones that lead to another zone, and for ships.
 - Whoever is faster than the loading sees the loading screen only for what is still missing.
 - Turning back frees the memory again. Only one zone at a time is loaded ahead.
+- The picture stands still for less time at the crossing, because closed windows follow right after it.
+- Cleaning up memory no longer holds up the picture for up to a tenth of a second now and then.
+- Online, the guild window of the zone you left no longer gets in the way of the next one's.
 - Whole raid zones still use the loading screen, because the game first asks which copy you want.
 
 ## Unreleased — Choose how far away creatures are animated

@@ -10,6 +10,9 @@ internal static class ShortPauses
     private const long Pile = 16 << 20;
     private static long _last;
     private static int _seen;
+    private static volatile bool _busy;
+    private static Thread? _cleaner;
+    private static readonly SemaphoreSlim Wanted = new(0);
     private const int SweepAfterMs = 3000;
     private static long? _sweepAt;
 
@@ -28,10 +31,31 @@ internal static class ShortPauses
             // On a thread of its own, beside the game.
             GC.Collect(2, GCCollectionMode.Forced, blocking: false);
         }
+        if (_busy) return;
         long made = GC.GetTotalAllocatedBytes();
         if (GC.CollectionCount(0) is var count && count != _seen) (_seen, _last) = (count, made);
         if (made - _last < Pile) return;
-        GC.Collect(1, GCCollectionMode.Forced, blocking: true);
-        (_seen, _last) = (GC.CollectionCount(0), made);
+        _busy = true;
+        if (_cleaner == null)
+        {
+            _cleaner = new Thread(Clean) { IsBackground = true, Name = "Short pauses", Priority = ThreadPriority.AboveNormal };
+            _cleaner.Start();
+        }
+        Wanted.Release();
+    }
+
+    /// <summary>
+    /// On a thread of its own, because whoever asks also waits for a clean-up of old things that is still going on. That
+    /// takes up to a tenth of a second, while everybody else only stops for the short one.
+    /// </summary>
+    private static void Clean()
+    {
+        while (true)
+        {
+            Wanted.Wait();
+            GC.Collect(1, GCCollectionMode.Forced, blocking: true);
+            (_seen, _last) = (GC.CollectionCount(0), GC.GetTotalAllocatedBytes());
+            _busy = false;
+        }
     }
 }

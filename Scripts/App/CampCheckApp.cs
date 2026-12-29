@@ -738,6 +738,14 @@ public abstract partial class CampCheckApp : Node3D
                 catch (Exception e) { GD.Print("SUMMON failed "+e); Leave(1); }
                 return;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_REPOP_ONLY") is { Length: > 0 } emptied)
+            {
+                await StartWorldAsync(opts,false,CreateDefaultDraft(),emptied,null,"Repopulation checks");
+                if (_session?.Gameplay is not {} emptyGame) { Leave(1); return; }
+                try { RepopChecks.Run(emptyGame); Leave(0); }
+                catch (Exception e) { GD.Print("REPOP failed "+e); Leave(1); }
+                return;
+            }
             string creatures = OS.GetEnvironment("CAMP_CHECK_BESTIARY_ONLY");
             if (creatures != "")
             {
@@ -1348,7 +1356,7 @@ public abstract partial class CampCheckApp : Node3D
             if (feel != "")
             {
                 if (feel is "glass" or "fearportal" or "glassfire" or "moving" or "sludge" or "ice" or "skybehind") CharacterSave.TestFolder ??= Path.Combine(Path.GetTempPath(), "camp-check-glass", Guid.NewGuid().ToString("N"));
-                await StartWorldAsync(opts,false,CreateDefaultDraft(),feel is "floors" ? opts.Zone ?? "freportn" : feel is "fire" or "shadows" or "ambience" or "smoke" or "rainbow" or "click" or "kill" or "lava" or "slime" or "sludge" or "liquid" or "waves" or "swimmers" or "jump" ? opts.Zone ?? "gfaydark" : feel is "glass" or "moving" ? opts.Zone ?? "potorment" : feel is "skybehind" ? opts.Zone ?? "fearplane" : feel is "ice" ? opts.Zone ?? "permafrost" : feel is "glassfire" ? opts.Zone ?? "poearthb" : feel is "fearportal" ? opts.Zone ?? "feerrott" : feel is "swim" or "dive" or "water" or "swimpose" ? "butcher" : "gfaydark",null,"Combat checks");
+                await StartWorldAsync(opts,false,CreateDefaultDraft(),feel is "floors" ? opts.Zone ?? "freportn" : feel is "fire" or "shadows" or "ambience" or "smoke" or "rainbow" or "click" or "kill" or "lava" or "slime" or "sludge" or "liquid" or "waves" or "climbout" or "swimmers" or "jump" ? opts.Zone ?? "gfaydark" : feel is "glass" or "moving" ? opts.Zone ?? "potorment" : feel is "skybehind" ? opts.Zone ?? "fearplane" : feel is "ice" ? opts.Zone ?? "permafrost" : feel is "glassfire" ? opts.Zone ?? "poearthb" : feel is "fearportal" ? opts.Zone ?? "feerrott" : feel is "swim" or "dive" or "water" or "swimpose" ? "butcher" : "gfaydark",null,"Combat checks");
                 if (_session?.Gameplay is not {} feelGame) { Leave(1); return; }
                 await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
                 if (feel=="dive") { Leave(await CheckDivingAsync() ? 0 : 1); return; }
@@ -1430,6 +1438,12 @@ public abstract partial class CampCheckApp : Node3D
                 {
                     try { Leave(await LiquidChecks.Run(feelGame,_session,CaptureAsync) ? 0 : 1); }
                     catch (Exception e) { GD.Print("LIQUID failed "+e); Leave(1); }
+                    return;
+                }
+                if (feel=="climbout")
+                {
+                    try { Leave(await ClimbOutChecks.Run(feelGame,_session) ? 0 : 1); }
+                    catch (Exception e) { GD.Print("CLIMBOUT failed "+e); Leave(1); }
                     return;
                 }
                 if (feel=="waves")

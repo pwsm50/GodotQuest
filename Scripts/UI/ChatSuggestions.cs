@@ -9,7 +9,7 @@ namespace CampCheck.UI;
 internal partial class ChatUI
 {
     private static readonly string[] Commands = (
-        "help ? kill give bot summonmob summongroup summonraid invite kick leave groupcreate raidcreate raidinvite raidkick groupleader raiddisband raidloot trade trader bazaar duel follow split inspect friend ignore join list chat tellsound hidecorpses reply r afk anonymous roleplay lfg played surname autorun turnradius surrender pvp consent guild guildlist guildevents guildrank guildcreate guildinvite guildremove guildleave guildpromote guilddemote guildleader guildmotd guildstatus guildwar guildpeace guilddelete raid rs loot lootrules macros macro stopmacro moblog logmob moblogclear clearmoblog logs log " +
+        "help ? kill give bot summonmob repop summongroup summonraid invite kick leave groupcreate raidcreate raidinvite raidkick groupleader raiddisband raidloot trade trader bazaar duel follow split inspect friend ignore join list chat tellsound hidecorpses reply r afk anonymous roleplay lfg played surname autorun turnradius surrender pvp consent guild guildlist guildevents guildrank guildcreate guildinvite guildremove guildleave guildpromote guilddemote guildleader guildmotd guildstatus guildwar guildpeace guilddelete raid rs loot lootrules macros macro stopmacro moblog logmob moblogclear clearmoblog logs log " +
         "say s em me emote sh shout ooc auc auction general yell y g gsay group gu guildsay t tell hail h " +
         "newchat renamechat clear ui tar target con consider faction factions assist ass attack autoattack cast doability melody stopsong " +
         "sit stand duck book inventory map bestiary journal lockouts loc location who w time weather random ran roll camp " +
@@ -70,6 +70,7 @@ internal partial class ChatUI
         _ when Lookup(cmd) is var (_,list,name)=>list.HintFor(name),
         "/give"=>"debug · item name [count]",
         "/summonmob"=>"debug · any creature by name [count]",
+        "/repop"=>"debug · bring back every dead creature of the zone",
         "/time"=>"the hour in Norrath · debug: 9 pm sets it",
         "/weather"=>"the weather here · debug: rain / snow / clear / auto [1-3]",
         "/macro"=>"name · run saved macro",

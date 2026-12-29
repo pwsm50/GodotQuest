@@ -82,13 +82,15 @@ internal enum Msg : byte
     /// <summary>To the server: a creature loses mana, by its own spell or by one that drains it.</summary>
     Drain = 253,
     /// <summary>Both ways: a picture that a player's raid gear leaves in the world, see GearSight.</summary>
-    Gear = 254,
+    Gear = 255,
+    /// <summary>To the server: bring back every dead creature of the zone. Only for those with the debug tools.</summary>
+    Repop = 254,
 }
 
 internal static class Wire
 {
     /// <summary>Raise this whenever a message changes. Game and server have to agree on it.</summary>
-    internal const int Protocol = 78;
+    internal const int Protocol = 79;
     internal const int DefaultPort = 27960;
     internal const uint Magic = 0x43435145;
     /// <summary>The certificate carries this name, whatever the address of the server.</summary>

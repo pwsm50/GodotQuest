@@ -14,8 +14,10 @@ namespace CampCheck;
 // creatures and windows. Crossing then only swaps the two. docs/reference/zone-lines.md.
 public abstract partial class CampCheckApp
 {
-    /// <summary>Loading begins this close, and what was loaded is kept until the player has been further away than the second for a while, or than the third.</summary>
-    private const float NearMeters = 30f, LeftMeters = 45f, FarMeters = 90f;
+    /// <summary>Loading takes four to six seconds, so it begins this long before the player can be there, within these distances.</summary>
+    private const float SecondsBefore = 7f, NearestMeters = 30f, FurthestMeters = 100f;
+    /// <summary>What was loaded is kept until the player has been so many times further away for a while, or at once from the second on.</summary>
+    private const float LeftTimes = 1.5f, FarTimes = 3f;
     private const double AwaySeconds = 10, LookSeconds = .25;
     /// <summary>Another zone takes over when it is this much closer.</summary>
     private const float CloserMeters = 6f;
@@ -35,17 +37,25 @@ public abstract partial class CampCheckApp
     private string _cameFrom = "";
     private float _wentAway;
     private string? _notAhead;
+    private static bool _knowsSaves;
+
+    /// <summary>How far before a way into another zone loading begins for somebody who runs this fast.</summary>
+    internal static float AheadMeters(float speed) => Math.Clamp(speed * SecondsBefore, NearestMeters, FurthestMeters);
 
     private void LookAhead()
     {
-        if (_opts!.SelfTest && !AheadInChecks || AheadStage == 0 || Clock < _aheadLook) return;
+        if (_opts!.SelfTest && !AheadInChecks) return;
+        // .NET takes a tenth of a second to get to know what a character is made of.
+        if (!_knowsSaves) { _knowsSaves = true; _ = EngineWork.RunQuietly(() => new CharacterSave().Copy()); }
+        if (AheadStage == 0 || Clock < _aheadLook) return;
         _aheadLook = Clock + LookSeconds;
         if (_session is not { Gameplay: { } game } world || _changingZone || Passing || Entering || _ending || _wormhole != null || _reconnect != null || _lost != null) return;
         var ready = _destination is { Ahead: true } ahead ? ahead : null;
-        var way = game.WayNear(NearMeters);
+        float near = AheadMeters(world.Player?.MoveSpeedMetersPerSecond ?? 0f);
+        var way = game.WayNear(near);
         string? zone = way is { } w ? EqAssetsIndex.CleanKey(w.Place.Zone) : null;
         float meters = way?.Meters ?? float.MaxValue;
-        if (zone != _cameFrom) _wentAway = NearMeters + TurnsBackMeters;
+        if (zone != _cameFrom) _wentAway = near + TurnsBackMeters;
         else if (ready?.Zone != zone)
         {
             _wentAway = MathF.Max(_wentAway, meters);
@@ -53,13 +63,13 @@ public abstract partial class CampCheckApp
         }
         if (ready != null)
         {
-            float still = game.WayNear(FarMeters, ready.Zone)?.Meters ?? float.MaxValue;
-            if (still < LeftMeters) _awaySince = double.MaxValue;
+            float still = game.WayNear(near * FarTimes, ready.Zone)?.Meters ?? float.MaxValue;
+            if (still < near * LeftTimes) _awaySince = double.MaxValue;
             else if (_awaySince == double.MaxValue) _awaySince = Clock;
             // Windows that have been moved and settings that have changed since then would come back as they were.
             bool stale = ready.Stamp != null && ready.Stamp != StampOf(ready.Zone) || ready.Who != WhoIs(world);
             bool other = zone != null && zone != ready.Zone && meters + CloserMeters < still;
-            if (!stale && !other && still < FarMeters && Clock - _awaySince < AwaySeconds) return;
+            if (!stale && !other && still < near * FarTimes && Clock - _awaySince < AwaySeconds) return;
             DropDestination();
         }
         if (zone == null || zone == _notAhead) return;
@@ -114,8 +124,9 @@ public abstract partial class CampCheckApp
             {
                 AddChild(_loading = new LoadingScreen($"TRAVELLING TO {name}"));
                 _loading.SetStatus($"Travelling to {name}...", .1);
-                await Frame();
             }
+            // A step of the old zone may have called this, and still needs what is about to go.
+            await Frame();
             if (!SaveNow())
             {
                 Stop();

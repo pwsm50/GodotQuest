@@ -24,6 +24,18 @@ Names shared by several creatures show their zone and level range, and the creat
 - Quest characters talk and take trades anywhere, but scripted scenes around them only run in their own zone.
 - Quest creatures of zones after the classic ones may have no loot yet, because the loot tables cover the classic zones.
 
+## Bringing back a whole zone
+
+`/repop` in debug mode fills every place whose creature is dead, without waiting for its timer.
+
+- Whoever lives stays as they are, also in a fight. Corpses and their loot stay.
+- Each place rolls anew who comes, with the usual chances. A rare one may come back as its placeholder. Raid bosses with a place of their own always come back.
+- Creatures that only come at certain hours, or that another death, words or a script bring, still come only that way. Summoned ones do not come back.
+- Raid lockouts stay. In a [private copy](raid-copies.md) the dead bosses come back too.
+- On a server the game sends `Msg.Repop`, and the server does it if the host has given that player the debug tools (`debug <name>`). Everyone in the zone sees it.
+
+The code is `ContentRuntime.Repopulate`. Checks: `CAMP_CHECK_REPOP_ONLY=<zone>` in a private world, `CAMP_CHECK_ONLINE_ONLY=repop` with two players.
+
 ## Code
 
 - `Scripts/Game/Content/MobCatalog.cs` builds the list from `ZonePopulation.Census` of every zone, about 7,500 entries from 161 zones, in half a second on another thread when debug mode is turned on. New creatures in the data show up by themselves.

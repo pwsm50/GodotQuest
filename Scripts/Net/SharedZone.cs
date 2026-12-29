@@ -264,6 +264,12 @@ internal sealed partial class SharedZone : IZoneEar
             return;
         }
         if (kind == Msg.Proven) { _game.HearProven(id, r.ReadBoolean()); return; }
+        if (kind == Msg.Repop)
+        {
+            string answer = MayDebug(id) ? _game.Repopulate() : "The host has not given you the debug tools.";
+            Send(id, Msg.Told, w => { w.Write((byte)ChatKind.System); w.Write(answer); });
+            return;
+        }
         if (kind == Msg.LayDown) { var at = new Vector3(r.ReadFinite(), r.ReadFinite(), r.ReadFinite()); var (what, copper) = GameplaySession.ReadDropped(r); _game.LayServed(id, at, what, copper); return; }
         if (kind == Msg.TakeDropped) { _game.TakeServed(id, r.ReadInt32()); return; }
         ushort number = r.ReadUInt16();

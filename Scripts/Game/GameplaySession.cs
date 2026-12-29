@@ -213,6 +213,13 @@ public partial class GameplaySession : Node
         MacroEditor = new MacroWindow(Macros, Character, () => _sure);
         Loot = new LootLedger(Character,Combat,Content.Zone.ZoneCode);
         LootPanel = new LootWindow(Loot);
+        Alternate = new AlternateWindow(Character, () => Escape.DebugEnabled);
+        MakeGuildWindow();
+        MakeSocial();
+        Bank = new BankWindow(Sheet, () => Combat.CoinsCopper);
+        Skills = new SkillsWindow(Character, () => Combat.CoinsCopper);
+        PetItems = new UI.PetInventoryWindow(Sheet, () => Combat.Pet, GiveToPet);
+        LoadFerries();
         LoadDoors();
         LoadQuests();
         if (save != null)
@@ -255,9 +262,9 @@ public partial class GameplaySession : Node
         }
 
         yield return "gear";
-        AddChild(Escape);
+        AddWindow(Escape);
         yield return "menu";
-        AddChild(Sheet);
+        AddWindow(Sheet);
         yield return "sheet";
         AddChild(ActionBar);
         yield return "action bar";
@@ -292,9 +299,9 @@ public partial class GameplaySession : Node
             LootPanel.OpenForKill();
         };
         SetupCrafting();
-        AddChild(Alternate = new AlternateWindow(Character, () => Escape.DebugEnabled));
-        MakeGuildWindow();
-        MakeSocial();
+        AddWindow(Alternate);
+        AddWindow(GuildPanel);
+        AddSocial();
         SetupGathering();
         WireClassSkills();
         Sheet.OpenLoot+=()=>LootPanel.Open();
@@ -326,12 +333,12 @@ public partial class GameplaySession : Node
         _world.Hud.Songs.Bind(Character, Combat, SpellBook);
         _world.Hud.Songs.Changed += () => WorldChanged?.Invoke();
         Sheet.OpenJournal += () => Journal.Open();
-        AddChild(SpellBook);
+        AddWindow(SpellBook);
         yield return "spell book";
         AddChild(Dialog);
-        AddChild(Journal);
+        AddWindow(Journal);
         yield return "journal";
-        AddChild(Vendor);
+        AddWindow(Vendor);
         AddChild(UiEdit);
         yield return "vendor";
 
@@ -347,7 +354,7 @@ public partial class GameplaySession : Node
         _world.Hud.EnableWindowHandles();
         _world.Hud.Cast.Bind(Combat, () => UiEdit.IsEditing);
         _world.Hud.LevelUp.Bind(Character, () => UiEdit.IsEditing);
-        AddChild(PetItems = new UI.PetInventoryWindow(Sheet, () => Combat.Pet, GiveToPet));
+        AddWindow(PetItems);
         _world.Hud.Pet.ItemsAsked += PetItems.Toggle;
         _world.Hud.Pet.Ordered += order => Combat.OrderPet(order);
         _world.Hud.Options.Pressed += () =>
@@ -1321,6 +1328,7 @@ public partial class GameplaySession : Node
         if (!_initialized) return;
         float step = (float)Math.Min(delta, 0.25);
         if (step <= 0f) return;
+        AddWaiting();
         SettleFactions();
         PlayerController? player = _world.Player;
         if (player != null) Content.Viewer = new(player.GlobalPosition.X, player.GlobalPosition.Y, player.GlobalPosition.Z);

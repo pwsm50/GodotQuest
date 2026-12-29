@@ -121,7 +121,7 @@ internal partial class WindowGesture : Node
 
     internal void Raise()
     {
-        if (!_panel.IsVisibleInTree()) return;
+        if (!IsInsideTree() || !_panel.IsVisibleInTree()) return;
         var layer = _panel.GetCanvasLayerNode();
         if (!layer.IsInGroup(Stack)) return;
         int z = 17;
@@ -146,7 +146,7 @@ internal partial class WindowGesture : Node
 
     public override void _Input(InputEvent input)
     {
-        if (!_panel.IsVisibleInTree()) return;
+        if (!IsInsideTree() || !_panel.IsVisibleInTree()) return;
         var viewport = GetViewport();
         if (input is InputEventMouseButton { ButtonIndex: MouseButton.Left } click)
         {

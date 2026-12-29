@@ -1,5 +1,6 @@
 using CampCheck.Game.Content;
 using CampCheck.Game.Combat;
+using CampCheck.Net;
 using CampCheck.UI;
 using Godot;
 
@@ -101,6 +102,30 @@ public partial class GameplaySession
     {
         TakeOut(npc);
         Content.RemoveCreated(npc);
+    }
+
+    private void RepopCommand(string text)
+    {
+        if (!Escape.DebugEnabled) Say(ChatKind.System, "Enable Debug Mode in the Escape menu to use /repop.");
+        else if (text.Length != 0) Say(ChatKind.System, "Usage: /repop brings back every dead creature of this zone.");
+        // The creatures belong to the server, which looks again whether this player may.
+        else if (IsShared) Online?.Tell(Msg.Repop, _ => { });
+        else Say(ChatKind.System, Repopulate());
+    }
+
+    /// <summary>Brings back every dead creature of the zone at once. Raid lockouts stay as they are.</summary>
+    /// <returns>What to tell whoever asked for it.</returns>
+    internal string Repopulate()
+    {
+        int count = Content.Repopulate(npc => Quests != null && _questWorld.KeepsAway(npc));
+        if (Quests != null) _questWorld.CameBack();
+        WorldChanged?.Invoke();
+        return count switch
+        {
+            0 => "Nobody is missing here.",
+            1 => "1 creature is back.",
+            _ => $"{count} creatures are back.",
+        };
     }
 
     private void SummonCommand(string text)
