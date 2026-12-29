@@ -9,6 +9,11 @@
 - Hold Ctrl while you drag a window to snap it to another one. Without Ctrl nothing snaps. Ctrl still pulls a window out of its group, and it can snap somewhere else in the same drag.
 - A bag that is snapped to another window no longer gets larger or smaller slots. It stretches along the edge by whole rows or columns. Bags that were already snapped go back to normal slots by themselves.
 
+## Unreleased — Ladders work with the debug tools on
+
+- With debug mode on, no ladder could be climbed. Now they can, except while you fly.
+- Holding jump while you swim or leap at a ladder no longer makes you miss it.
+
 ## Unreleased — Creatures on the mini map no longer flicker
 
 - With the mini map at the top edge of the screen, everything marked on it flickered while you ran south, and at the left edge while you ran east. The full map could lose its marks when part of it was off the screen.
