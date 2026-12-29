@@ -90,7 +90,7 @@ internal static class AheadChecks
         player.TeleportTo(Off(world, There, 60));
         await Wait(1);
         Check(app.AheadForTest == null, "60 m from the line nothing loads");
-        Check(CampCheckApp.AheadMeters(2) == 30 && CampCheckApp.AheadMeters(12) is > 80 and < 90 && CampCheckApp.AheadMeters(50) == 100, "it begins further away for somebody who runs faster, up to 100 m");
+        Check(CampCheckApp.AheadMeters(2) == 30 && CampCheckApp.AheadMeters(8) is > 75 and < 85 && CampCheckApp.AheadMeters(50) == 100, "it begins further away for somebody who runs faster, up to 100 m");
         int loose = Loose();
         var known = Roots();
         player.TeleportTo(Off(world, There, 25));
