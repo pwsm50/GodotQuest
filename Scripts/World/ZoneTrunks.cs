@@ -120,7 +120,14 @@ internal static partial class ZoneTrunks
         var accessors = root.GetProperty("accessors").EnumerateArray().ToArray();
         var views = root.GetProperty("bufferViews").EnumerateArray().ToArray();
         var materials = root.TryGetProperty("materials", out var list) ? list.EnumerateArray().ToArray() : [];
-        byte[] data = File.ReadAllBytes(Path.Combine(Path.GetDirectoryName(file)!, Uri.UnescapeDataString(root.GetProperty("buffers")[0].GetProperty("uri").GetString()!)));
+        // A joined zone keeps its corners in the files of the zones it is made of.
+        var known = new Dictionary<int, byte[]>();
+        byte[] Data(JsonElement accessor)
+        {
+            int buffer = views[accessor.GetProperty("bufferView").GetInt32()].TryGetProperty("buffer", out var which) ? which.GetInt32() : 0;
+            return known.TryGetValue(buffer, out var bytes) ? bytes
+                : known[buffer] = File.ReadAllBytes(Path.Combine(Path.GetDirectoryName(file)!, Uri.UnescapeDataString(root.GetProperty("buffers")[buffer].GetProperty("uri").GetString()!)));
+        }
         var found = new List<(Trunk, float[])>();
         foreach (var (mesh, tree, at) in placed.Values)
         {
@@ -129,8 +136,9 @@ internal static partial class ZoneTrunks
             {
                 // Leaves, and roots that are only a picture, have holes.
                 if (part.TryGetProperty("material", out var material) && materials[material.GetInt32()].TryGetProperty("alphaMode", out var mode) && mode.GetString() != "OPAQUE") continue;
-                var points = Points(accessors[part.GetProperty("attributes").GetProperty("POSITION").GetInt32()], views, data);
-                if (part.TryGetProperty("indices", out var corners)) shape.AddRange(Numbers(accessors[corners.GetInt32()], views, data).Select(c => points[c]));
+                var places = accessors[part.GetProperty("attributes").GetProperty("POSITION").GetInt32()];
+                var points = Points(places, views, Data(places));
+                if (part.TryGetProperty("indices", out var corners)) shape.AddRange(Numbers(accessors[corners.GetInt32()], views, Data(accessors[corners.GetInt32()])).Select(c => points[c]));
                 else shape.AddRange(points);
             }
             if (shape.Count < 3 || IsSolid(shape, at, solid)) continue;

@@ -3,9 +3,11 @@ using CampCheck.Game.Combat;
 using CampCheck.Game.Content;
 using CampCheck.Game.Items;
 using CampCheck.Game.Quests;
+using CampCheck.Net;
 using CampCheck.Shared;
 using CampCheck.World;
 using Godot;
+using Vector2 = System.Numerics.Vector2;
 using Vector3 = System.Numerics.Vector3;
 using EqPlace = CampCheck.Game.Quests.EqPlace;
 
@@ -56,6 +58,8 @@ internal static class JoinedZoneChecks
             var doors = ZoneDoorData.Load(code);
             foreach (var d in ZoneDoorData.Load(part.Code))
             {
+                // Where the zones overlap, both have the same door, and one is enough.
+                if (zone.At(d.X + part.ShiftX, d.Y + part.ShiftY) != part) continue;
                 bool lost = !doors.Any(x => x.Id == zone.Number(part, d.Id) && Near(x.X, d.X + part.ShiftX) && Near(x.Y, d.Y + part.ShiftY) && x.Z == d.Z);
                 if (lost) Check(false, $"door {d.Id} of {name} at {d.X} {d.Y}");
             }
@@ -91,6 +95,10 @@ internal static class JoinedZoneChecks
 
     private static bool Near(float a, float b) => MathF.Abs(a - b) < .01f;
 
+    /// <summary>What a script listens for.</summary>
+    private static IEnumerable<string> Said(string path)
+        => System.Text.RegularExpressions.Regex.Matches(QuestScripts.Read(path) ?? "", "findi\\(\"([^\"]+)\"\\)").Select(m => m.Groups[1].Value).Distinct();
+
     /// <summary>Lets every script run in its own zone and in the joined one, and compares where it sends, puts and brings things.</summary>
     private static (int Did, List<string> Differs) Scripts(JoinedZone zone, ZonePart part, ZonePopulation own)
     {
@@ -101,7 +109,7 @@ internal static class JoinedZoneChecks
             var wants = QuestScripts.WantedBy(QuestScripts.Find(part.Code, type.Id, type.Name)!).ToList();
             HashSet<(string, int, int, EqPlace)> Play(string code, float x, float y)
             {
-                var stage = new QuestChecks.Stage(code);
+                var stage = new QuestChecks.Stage(code) { Points = 1500 };
                 var engine = new QuestEngine(stage);
                 // Chance decides in some scripts, so each gets many tries.
                 for (int round = 0; round < 60; round++)
@@ -110,6 +118,7 @@ internal static class JoinedZoneChecks
                     stage.Stands = new EqPlace(x + 5, y, 3, 0);
                     engine.Fire(npc, "spawn");
                     engine.Say(npc, "Hail, " + npc.Name);
+                    foreach (string said in Said(QuestScripts.Find(part.Code, type.Id, type.Name)!)) engine.Say(npc, said);
                     foreach (int signal in (int[])[1, 2, 3]) engine.Fire(npc, "signal", e => { e["signal"] = signal; e["data"] = ""; });
                     for (int stop = 0; stop < 30 && round < 5; stop++) engine.Fire(npc, "waypoint_arrive", e => { e["wp"] = stop; e["gridid"] = round; });
                     foreach (int item in wants) engine.Trade(npc, [item, item, item, item], 0);
@@ -127,6 +136,140 @@ internal static class JoinedZoneChecks
             differs.AddRange(before.Except(after).Select(d => $"{type.Name}: only before {d}").Concat(after.Except(before).Select(d => $"{type.Name}: only now {d}")));
         }
         return (did, differs);
+    }
+
+    // ------------------------------------------------------------------------------------------------ to look at
+
+    /// <summary>
+    /// The old border in pictures, or what a frame costs at the same places, in a joined zone or in one that it is made of.
+    /// CAMP_CHECK_JOINED_ONLY=pictures:commonlands or frames:commons
+    /// </summary>
+    internal static async Task Look(GameplaySession game, WorldSession world, Func<string, double, Task>? capture)
+    {
+        var zone = JoinedZones.All.First(z => JoinedZones.Holds(z.Code, world.ZoneCode));
+        var shift = zone.Part(world.ZoneCode) is { } p && world.ZoneCode != zone.Code ? (X: p.ShiftX, Y: p.ShiftY) : (X: 0f, Y: 0f);
+        var map = world.Places!;
+        float seam = zone.Parts[0].From;
+        Godot.Vector3 At(float along, float across, float up)
+        {
+            var at = map.ToWorld(along - shift.X, across - shift.Y, 0);
+            return at with { Y = world.ClosestFloor(at.X, at.Z, -16, 80, -16) + up };
+        }
+        // Eye and goal, along the zone from the border and across it, in EverQuest's units, and meters over the ground.
+        (string Name, float[] Eye, float[] Goal)[] views =
+        [
+            ("road-east", [seam + 150, -40, 2.5f], [seam - 200, -40, 2]), ("road-west", [seam - 150, -40, 2.5f], [seam + 200, -40, 2]),
+            ("above", [seam + 500, 700, 70], [seam - 200, -200, 0]), ("above-east", [seam - 500, 700, 70], [seam + 200, -200, 0]), ("whole", [seam, 0, 900], [seam, 0, 0]),
+        ];
+        var player = world.Player!;
+        var tree = world.WorldRoot.GetTree();
+        game.ActionBar.Hide(); game.Chat.Hide(); world.Hud.Hide();
+        player.InputEnabled = false;
+        player.SetDebugMovement(true, true);
+        var camera = new Camera3D { Fov = 65, Far = 2500 };
+        world.WorldRoot.AddChild(camera);
+        GameClock.SkipTo(13);
+        foreach (var (name, eye, goal) in views)
+        {
+            if (name == "whole" && (capture == null || world.ZoneCode != zone.Code)) continue;
+            var from = At(eye[0], eye[1], eye[2]);
+            player.TeleportTo(from + Godot.Vector3.Up * 60);
+            camera.LookAtFromPosition(from, At(goal[0], goal[1], goal[2]));
+            if (name == "whole")
+            {
+                // From straight above, the old west on the left.
+                var box = world.Meta.Bounds;
+                camera.Projection = Camera3D.ProjectionType.Orthogonal;
+                camera.Size = (box.MaxZ - box.MinZ) * 1.03f * 9 / 16;
+                camera.LookAtFromPosition(new((box.MinX + box.MaxX) / 2, 900, (box.MinZ + box.MaxZ) / 2), new((box.MinX + box.MaxX) / 2, 0, (box.MinZ + box.MaxZ) / 2), Godot.Vector3.Left);
+            }
+            camera.MakeCurrent();
+            // Without a graphics card a frame takes a second, and nobody looks at these.
+            RenderingServer.RenderLoopEnabled = false;
+            await tree.ToSignal(tree.CreateTimer(2.5), SceneTreeTimer.SignalName.Timeout);
+            RenderingServer.RenderLoopEnabled = true;
+            if (capture != null) { await capture($"joined-{world.ZoneCode}-{name}", .2); continue; }
+            double work = 0;
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            for (int i = 0; i < 60; i++) { await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame); work += Performance.GetMonitor(Performance.Monitor.TimeProcess) * 1000 / 60; }
+            GD.Print($"FRAME {world.ZoneCode} {name}: {Performance.GetMonitor(Performance.Monitor.RenderTotalDrawCallsInFrame):0} draws, {Performance.GetMonitor(Performance.Monitor.RenderTotalPrimitivesInFrame):0} triangles, "
+                + $"game's own work {work:0.00} ms, frame {watch.Elapsed.TotalMilliseconds / 60:0.0} ms, pictures and models {Performance.GetMonitor(Performance.Monitor.RenderVideoMemUsed) / 1048576:0} MB, {game.Content.Npcs.Count(n => n.IsAlive)} creatures");
+        }
+        camera.QueueFree();
+    }
+
+    // ------------------------------------------------------------------------------------------------ on a server
+
+    /// <summary>Two players in the joined zone of a server, one in each of its old zones. CAMP_CHECK_ONLINE_ONLY=joined, with the real files of both.</summary>
+    internal static async Task Online(CampCheckApp app, OnlineClient friend, Func<string, Task<string?>> enter, Action<Godot.Vector3> move, Action<bool, string> check, Func<Func<bool>, string, double, Task> until, Func<double, Task> wait, Func<Task> again)
+    {
+        var zone = JoinedZones.All[0];
+        var told = new Dictionary<string, Vector3>();
+        friend.Shared += (kind, r) =>
+        {
+            if (kind != Msg.Creatures) return;
+            r.BaseStream.Position = 1; // Another listener has read it already.
+            r.ReadBoolean();
+            for (int n = r.ReadUInt16(); n > 0; n--) { var c = CreatureState.Read(r); if (c.Alive) told[c.Id] = new(c.X, c.Y, c.Z); }
+        };
+        await app.TravelAsync(app.World!, zone.Code, null);
+        told.Clear();
+        check(app.World!.ZoneCode == zone.Code && await enter(zone.Code) == null, "both come to " + zone.Name);
+        var game = app.World.Gameplay!;
+        await until(() => game.HasCreatures && told.Count > 0, "the creatures", 30);
+        await wait(3);
+        var map = app.World.Places!;
+        foreach (var part in zone.Parts)
+        {
+            // Those without a way or an area stand at their point in EverQuest's own numbers.
+            var own = ZonePopulation.Load(part.Code)!.Points.Where(p => p.RoamPathId == null && p.Point!.Group.Box == null && p.Point.Event == null).ToDictionary(p => p.SourcePoint!.Value);
+            var here = game.Content.Populated.Where(n => n.IsAlive && n.Def.SourcePoint is { } s && own.ContainsKey(s)).ToList();
+            var off = here.Where(n =>
+            {
+                var p = own[n.Def.SourcePoint!.Value];
+                var at = map.ToWorld(p.EqX + part.ShiftX, p.EqY + part.ShiftY, p.EqZ);
+                return !told.TryGetValue(n.Id, out var seen) || new Vector2(seen.X - at.X, seen.Z - at.Z).Length() > 1.5f;
+            }).ToList();
+            check(here.Count > 10 && off.Count == 0, $"{here.Count} standing creatures of {ZoneExits.NameOf(part.Code)} are for the second player where they belong, {off.Count} are not {string.Join(", ", off.Take(5).Select(n => n.Name))}");
+        }
+
+        // The road crosses the old border.
+        Godot.Vector3 Road(float x)
+        {
+            var at = map.ToWorld(x, -60, 0);
+            return at with { Y = app.World!.ClosestFloor(at.X, at.Z, -16, 60, float.NaN) };
+        }
+        float seam = zone.Parts[0].From;
+        var player = app.World.Player!;
+        player.TeleportTo(Road(seam + 40) + Godot.Vector3.Up * .1f);
+        move(Road(seam - 40));
+        await wait(1.5);
+        var other = game.OtherPlayers.Single();
+        static Godot.Vector3 There(SpawnedNpc n) => new(n.WorldPosition.X, n.WorldPosition.Y, n.WorldPosition.Z);
+        check(player.GlobalPosition.DistanceTo(There(other)) is > 20 and < 30 && There(other).DistanceTo(Road(seam - 40)) < 1, $"one stands in the old west, one in the old east, {player.GlobalPosition.DistanceTo(There(other)):0} m apart, and they see each other");
+        check(app.World.OldZoneAt(player.GlobalPosition) == zone.Parts[0].Code && app.World.OldZoneAt(There(other)) == zone.Parts[1].Code, "music and foraging know the old zones");
+        float low = float.MaxValue, high = float.MinValue;
+        for (float x = seam + 40; x >= seam - 40; x -= .5f)
+        {
+            player.TeleportTo(Road(x) + Godot.Vector3.Up * .1f);
+            await player.ToSignal(player.GetTree(), SceneTree.SignalName.PhysicsFrame);
+            float stands = player.GlobalPosition.Y - Road(x).Y;
+            (low, high) = (Math.Min(low, stands), Math.Max(high, stands));
+        }
+        check(low > -.1f && high < .3f && app.World.ZoneCode == zone.Code, $"the player crosses it on foot without a zone change, {low:0.00} to {high:0.00} m above the road");
+        await wait(1);
+        var left = player.GlobalPosition;
+
+        await again();
+        check(app.World!.ZoneCode == zone.Code && app.World.Player!.GlobalPosition.DistanceTo(left) < 1, $"after logging out and in the player stands where they were ({app.World.Player!.GlobalPosition.DistanceTo(left):0.0} m)");
+        map = app.World.Places!;
+        var ways = zone.Parts.SelectMany(p => ZoneExits.Of(zone.Code).Values).DistinctBy(e => e.To).ToList();
+        if (ways.Find(e => e.To == "nro") is not { } nro) { check(false, "a way to North Ro"); return; }
+        var (east, twin) = (zone.Parts[1], ZoneExits.Of("ecommons").Values.First(e => e.To == "nro"));
+        SpellDestination now = nro.From(500 + east.ShiftX, 900 + east.ShiftY, 0, 0), before = twin.From(500, 900, 0, 0);
+        check(now == before, $"the way to North Ro ends at the same place as from the old zone: {now}");
+        await app.TravelAsync(app.World, "nro", now);
+        check(app.World!.ZoneCode == "nro", "and the player gets there");
     }
 
     // ------------------------------------------------------------------------------------------------ the ground
@@ -194,7 +337,8 @@ internal static class JoinedZoneChecks
             check(water == 0 && lines == 0, $"waters and zone lines of {name}: {spots} spots in lines, {water} wrong in water, {lines} wrong at lines");
         }
 
-        // Across every seam: a floor everywhere, and no step.
+        // Across every seam: a floor everywhere, and no step that neither zone had there, such as a tree.
+        var olds = zone.Parts.Select(p => (Part: p, Floors: new Floors(cache, p.Code), Map: EqZoneMapper.TryLoad(assets, p.Code, meta.UnitScale)!)).ToList();
         for (int s = 0; s + 1 < zone.Parts.Length; s++)
         {
             float seam = zone.Parts[s].From == zone.Parts[s + 1].To ? zone.Parts[s].From : zone.Parts[s].To, step = 0, from = 0;
@@ -207,7 +351,9 @@ internal static class JoinedZoneChecks
                     var at = zone.AlongX ? map.ToWorld(seam + across, along, 200) : map.ToWorld(along, seam + across, 200);
                     float floor = ground.Under(at);
                     if (float.IsNaN(floor)) { if (!float.IsNaN(last)) holes++; continue; }
-                    if (!float.IsNaN(last) && MathF.Abs(floor - last) is var up && up > step) (step, from) = (up, along);
+                    if (!float.IsNaN(last) && MathF.Abs(floor - last) is var up && up > step
+                        && !olds.Any(o => MathF.Abs(o.Floors.Under(o.Map.ToWorld((zone.AlongX ? seam + across : along) - o.Part.ShiftX, (zone.AlongX ? along : seam + across) - o.Part.ShiftY, 200)) - floor) < .05f
+                            && MathF.Abs(o.Floors.Under(o.Map.ToWorld((zone.AlongX ? seam + across - .1f : along) - o.Part.ShiftX, (zone.AlongX ? along : seam + across - .1f) - o.Part.ShiftY, 200)) - last) < .05f)) (step, from) = (up, along);
                     last = floor;
                     spots++;
                 }

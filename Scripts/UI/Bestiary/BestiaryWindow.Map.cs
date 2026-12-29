@@ -19,9 +19,12 @@ internal sealed partial class BestiaryWindow
     /// <summary>The way of each place, or null where it stands still.</summary>
     private readonly List<SpawnMapView.Trail?> _ways = [];
 
+    /// <summary>The zone on the map. In a joined zone the creatures of its old zones are shown on the whole of it.</summary>
+    private string MapZone => _open!.Mob.Zone is var zone && JoinedZones.Holds(_game.Zone(), zone) ? _game.Zone() : zone;
+
     private void AskForMap()
     {
-        string zone = _open!.Mob.Zone;
+        string zone = MapZone;
         _sheet = _sheets.Find(s => s.Zone == zone);
         if (_sheet != null || _drawing != null) return;
         var (cache, assets, here) = _game.Maps();
@@ -57,12 +60,16 @@ internal sealed partial class BestiaryWindow
         _sheets.Insert(0, sheet);
         while (_sheets.Count > MostMaps) _sheets.RemoveAt(_sheets.Count - 1);
         if (_open == null) return;
-        if (sheet.Zone != _open.Mob.Zone) { AskForMap(); if (_sheet == null) return; }
+        if (sheet.Zone != MapZone) { AskForMap(); if (_sheet == null) return; }
         else _sheet = sheet;
         if (_page == Page.Spawns) PlaceMarks();
     }
 
-    private Vector3 WorldOf(float x, float y, float z) => _sheet?.Places is { } places ? places.ToWorld(x, y, z) : new Vector3(-y, z, x) * .3048f;
+    private Vector3 WorldOf(float x, float y, float z, string? from = null)
+    {
+        if (_open != null && JoinedZones.Find(MapZone)?.Part(from ?? _open.Mob.Zone) is { } part) (x, y) = (x + part.ShiftX, y + part.ShiftY);
+        return _sheet?.Places is { } places ? places.ToWorld(x, y, z) : new Vector3(-y, z, x) * .3048f;
+    }
 
     private Vector3? WorldOf(NpcDef def)
         => def.HasEqCoords ? WorldOf(def.EqX, def.EqY, def.EqZ) : _sheet?.Map != null ? _sheet.Focus + new Vector3(def.OffsetX, def.GroundHintY is { } y ? y - _sheet.Focus.Y : 0, def.OffsetZ) : null;
@@ -74,9 +81,9 @@ internal sealed partial class BestiaryWindow
         _spot = -1;
         _guide.Hide();
         if (_open == null || _open.Places == 0) return;
-        string zone = _open.Mob.Zone;
+        string zone = MapZone;
         var exits = _sheet?.Map?.Exits.Select(e => (Flat(e.At), "To " + ZoneExits.NameOf(e.To))).ToArray() ?? [];
-        _map.SetZone(_sheet?.Map, ZoneMood.Of(zone).Indoors, Book.Everyone(zone).Select(n => Flat(WorldOf(n)!.Value)).ToArray(), exits);
+        _map.SetZone(_sheet?.Map, ZoneMood.Of(zone).Indoors, (JoinedZones.Find(zone)?.Parts.Select(p => p.Code) ?? [zone]).SelectMany(z => Book.Everyone(z).Select(n => Flat(WorldOf(n.EqX, n.EqY, n.EqZ, z)))).ToArray(), exits);
         var marks = new List<SpawnMapView.Mark>();
         var known = new Dictionary<string, SpawnMapView.Trail>();
         _ways.Clear();
@@ -106,7 +113,7 @@ internal sealed partial class BestiaryWindow
     private void FollowPlayer()
     {
         // Their own place helps to find the way. No creature is shown.
-        var now = _open?.Mob.Zone == _game.Zone() && _sheet?.Map != null && _game.Stands() is var (feet, yaw) ? (Flat(feet), yaw) : ((Vector2, float)?)null;
+        var now = _open != null && MapZone == _game.Zone() && _sheet?.Map != null && _game.Stands() is var (feet, yaw) ? (Flat(feet), yaw) : ((Vector2, float)?)null;
         if (now is { } a && _you is { } b && a.Item1.DistanceSquaredTo(b.Item1) < .04f && MathF.Abs(a.Item2 - b.Item2) < .02f || now == null && _you == null) return;
         _map.SetYou(_you = now);
     }
@@ -120,7 +127,7 @@ internal sealed partial class BestiaryWindow
         foreach (var grid in _grids) grid.Choose(spot);
         if (fromMap && _grids.Find(g => spot >= g.First && spot < g.First + g.Count) is { } at)
             _bodyScroll.ScrollVertical = (int)(at.Position.Y + at.SpotOf(spot).Y - _bodyScroll.Size.Y / 2);
-        _guide.Visible = spot >= 0 && _sheet?.Map != null && _open!.Mob.Zone == _game.Zone();
+        _guide.Visible = spot >= 0 && _sheet?.Map != null && MapZone == _game.Zone();
     }
 
     private void Guide()
