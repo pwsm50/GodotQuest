@@ -50,7 +50,13 @@ public partial class GameplaySession
         Vector3 left = regions!.ToServer(feet);
         GD.Print($"EverQuest: zone line {line.Number} in {_world.ZoneCode} -> {exit.To}");
         var place = exit.From(left.X, left.Y, left.Z, HeadingOf(_world.Player!.FacingYaw));
-        if (PlaneAccess.Of(exit.To) is { } plane) AskQuestLeave(plane.Id, () => EnterPlane(place, onFoot: true));
+        Leave(exit.To, place);
+    }
+
+    /// <summary>On foot through a zone line. The script of the zone may give the flag for a plane first.</summary>
+    internal void Leave(string zone, SpellDestination place)
+    {
+        if (PlaneAccess.Of(zone) is { } plane) AskQuestLeave(plane.Id, () => EnterPlane(place, onFoot: true));
         else Travel(place, onFoot: true);
     }
 

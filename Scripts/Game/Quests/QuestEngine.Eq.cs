@@ -22,6 +22,16 @@ internal sealed partial class QuestEngine
     }
 
     private object? Owner => (object?)_current ?? _encounter;
+    /// <summary>Whoever gives a flag for a dead boss.</summary>
+    private static bool GivesFlags(object owner) => owner is Life { Script: { } script } && QuestScripts.Read(script)?.Contains("a character flag") == true;
+    /// <summary>Planes where a chain of creatures leads to the boss, and each of them comes only once.</summary>
+    private static readonly string[] Chains = ["codecay", "bothunder", "solrotower"];
+    /// <summary>
+    /// In a private copy nothing comes back. So the next one of a chain waits however long the raid takes, and whoever gives the flag waits for
+    /// everybody who should get it.
+    /// </summary>
+    private bool Stays(object owner, string timer, double seconds)
+        => World.IsCopy && timer == "depop" && owner is Life && (seconds >= 1800 && Chains.Contains(World.Zone) || seconds >= 600 && GivesFlags(owner));
     private static readonly DynValue Nothing = DynValue.Nil;
 
     private DynValue? Eq(string name, LuaArgs a)
@@ -55,6 +65,7 @@ internal sealed partial class QuestEngine
                 if (Rehearses || (a.Creature(2) ?? Owner) is not { } owner) return Nothing;
                 _clocks.RemoveAll(c => c.Owner.Equals(owner) && c.Name == a.Text(0));
                 double every = Math.Max(1, a.Number(1)) / 1000.0;
+                if (Stays(owner, a.Text(0), every)) return Nothing;
                 _clocks.Add(new Clock { Owner = owner, Name = a.Text(0), Every = every, Due = World.Now + every });
                 return Nothing;
             }

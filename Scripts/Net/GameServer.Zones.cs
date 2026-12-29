@@ -61,6 +61,7 @@ internal sealed partial class GameServer
             awake.MayDebug = id => _guests.Values.Any(g => g.Id == id && g.Account?.Debug == true);
             (awake.Allies, awake.Looter, awake.Graves) = (AlliesOf, LooterOf, id => GravesFor(id, zone));
             (awake.Judge, awake.JudgeEffect) = (Judge, Judge);
+            awake.Game.HasCompany = id => _people.TryGetValue(id, out var person) && (PartyOf(person) != null || InRaid(person));
             awake.Credit = (npc, shares, looter, extra, left) => Credit(npc, zone, shares, looter, extra, left);
             awake.Bought = (id, item, count) => { if (GuestOf(id) is { } buyer) RecordOf(buyer).Earned.Item(Now, item, count); };
             awake.Stole = (id, copper, item) => { if (GuestOf(id) is { } thief) { RecordOf(thief).Earned.Coins(Now, copper); RecordOf(thief).Earned.Item(Now, item); } };

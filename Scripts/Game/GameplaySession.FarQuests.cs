@@ -36,7 +36,7 @@ public partial class GameplaySession
         var visitor = new QuestVisitor
         {
             Level = _questWorld.Level, Race = _questWorld.Race, Class = _questWorld.Class, Deity = _questWorld.Deity, Gender = _questWorld.Gender,
-            Hp = Character.Hp, MaxHp = Character.MaxHp, Companions = _questWorld.Companions, Debug = _questWorld.InDebugMode, Memory = QuestRecord.Memory,
+            Hp = Character.Hp, MaxHp = Character.MaxHp, Companions = _questWorld.Companions, InRaid = Parties.InRaid(Character), Debug = _questWorld.InDebugMode, Memory = QuestRecord.Memory,
             Tongue = Character.Tongue, Languages = new(Character.Tongues),
         };
         foreach (int skill in AskedSkills) visitor.Skills[skill] = _questWorld.SkillOf(skill);

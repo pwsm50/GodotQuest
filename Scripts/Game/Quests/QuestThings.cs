@@ -277,7 +277,7 @@ internal sealed class ClientThing(QuestEngine engine, int who = 0) : BodyThing(e
             case "IsSitting": return Of(true);
             case "GetFeigned" or "GetAppearance": return command == "GetAppearance" ? Of(0) : Of(false);
             case "IsEngaged": return Of(false);
-            case "GetGroup": return World.Companions > 0 ? Engine.Wrap(new PartyThing(Engine)) : Engine.Nobody;
+            case "GetGroup": return World.InParty ? Engine.Wrap(new PartyThing(Engine)) : Engine.Nobody;
             // Everywhere else the scripts give the same to a raid as to the player.
             case "GetRaid": return World.Zone == "potimea" && World.Companions > 5 ? Engine.Wrap(new PartyThing(Engine)) : Engine.Nobody;
             case "GetTarget": return Engine.Nobody;

@@ -43,8 +43,13 @@ internal static class CopyChecks
                 await app.ToSignal(app.GetTree(), SceneTree.SignalName.ProcessFrame);
             }
         }
-        Rules(Check);
+        if (OS.GetEnvironment("CAMP_CHECK_COPIES_FLAGS") != "1") Rules(Check);
         if (OS.GetEnvironment("CAMP_CHECK_COPIES") == "ways") { await Ways(app, Check, Until, Wait); return passed; }
+        if (OS.GetEnvironment("CAMP_CHECK_COPIES_FLAGS") == "1")
+        {
+            foreach (var gate in Prepared(app.World!).Where(g => RaidGates.Planes.Contains(g.Key)).ToList()) await new CopyFlagChecks(app, Check, Until, Wait).Run(gate);
+            return passed;
+        }
         foreach (var gate in Prepared(app.World!).ToList())
         {
             GD.Print($"COPIES -- {gate.Name}, {gate.Bosses.Length} bosses");
@@ -584,7 +589,7 @@ internal static class CopyChecks
         if (gate.Bosses.Length == 1) { Game().Gate.Hide(); return; }
         Game().Gate.PrivateForTest.EmitSignal(BaseButton.SignalName.Pressed);
         await Arrive(w => w.Place == place, "the same copy");
-        check(!Game().IsAliveHere(boss.Def.NpcTypeId) && Bosses(Game(), gate).Count(n => n.IsAlive) == others - 1, $"{boss.Name} is still dead there, everybody else is still alive");
+        check(!Game().IsAliveHere(boss.Def.NpcTypeId) && Bosses(Game(), gate).Count(n => n.IsAlive) == others - 1 + gate.Later.Count(l => l.After == boss.Def.NpcTypeId), $"{boss.Name} is still dead there, everybody else is still alive");
         if (RaidGates.Planes.Contains(gate.Key)) await AllOfThem(app, gate, check, until, wait);
         Game().RaidWaits.Clear();
     }
@@ -677,10 +682,10 @@ internal static class CopyChecks
             else if (kind == Msg.RaidWaits && r.ReadInt64() > 0) waits = Enumerable.Range(0, r.ReadUInt16()).Select(_ => (r.ReadInt32(), r.ReadInt64())).ToDictionary(w => w.Item1, w => w.Item2);
         };
         friend.Partied += (kind, r) => { if (kind == Msg.PartyOffer) offer = r.ReadString(); };
-        async Task<(string Place, string Why)> Ask()
+        async Task<(string Place, string Why)> Ask(RaidGate? other = null)
         {
             answer = null;
-            friend.Tell(Msg.CopyAsk, w => { w.Write(gate.Key); w.Write(true); w.Write((byte)CopyPick.Any); });
+            friend.Tell(Msg.CopyAsk, w => { w.Write((other ?? gate).Key); w.Write(true); w.Write((byte)CopyPick.Any); });
             await until(() => answer != null, "the server's answer", 10);
             return answer!.Value;
         }
@@ -714,6 +719,11 @@ internal static class CopyChecks
             await until(() => offer != "", "the invitation", 5);
             friend.Tell(Msg.PartyAnswer, w => w.Write(true));
             await until(() => Game().Parties.Own?.Members.Count == 2, "the group", 5);
+            if (OS.GetEnvironment("CAMP_CHECK_COPIES_FLAGS") == "1")
+            {
+                await new CopyFlagChecks(app, check, until, wait) { Friend = friend, FriendId = character, FriendLook = look, FriendAsks = g => Ask(g) }.Run(gate);
+                return;
+            }
             bool egg = gate.Key == RaidGates.Egg;
             if (egg)
             {

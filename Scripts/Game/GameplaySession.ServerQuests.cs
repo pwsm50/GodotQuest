@@ -17,6 +17,8 @@ public partial class GameplaySession
 {
     private ServedQuestWorld Served => (ServedQuestWorld)_questWorld;
     private const float ListensSeconds = 8f;
+    /// <summary>Whether a player is in a group or raid now. What their game told may be from before they joined.</summary>
+    internal Func<ushort, bool> HasCompany { get; set; } = _ => false;
 
     internal void QuestEnter(ushort id, QuestVisitor visitor)
     {
@@ -258,6 +260,7 @@ public partial class GameplaySession
         public override int PlayerHp => Asked.Hp;
         public override int PlayerMaxHp => Asked.MaxHp;
         public override int Companions => Asked.Companions;
+        public override bool InParty => IsCopy || Companions > 0 || Asked.InRaid || _game.HasCompany(_who);
         public override EqPlace PlayerPlace => Body is { } b ? ToEq(b.At, 0) : new EqPlace(1e6f, 1e6f, 1e6f, 0);
         public override int Tongue => Asked.Tongue;
         public override int Speaks(int language) => Asked.Languages.GetValueOrDefault(language);
