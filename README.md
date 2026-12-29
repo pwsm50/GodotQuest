@@ -109,6 +109,7 @@ No arguments needed. `run.cmd` checks .NET 10, finds your Godot 4.8 .NET `.exe` 
 | Command | What it does |
 | --- | --- |
 | `.\play.cmd` | Get the latest `main` from GitHub, then play the game |
+| `new-computer.cmd` | Set up another computer to play from this project, see [new computer](docs/reference/new-computer.md) |
 | `.\package.cmd` | Make the setup file for other computers, see [packaging](docs/reference/packaging.md) |
 | `.\server.cmd` | Get the latest `main` from GitHub, then run a server for online play. See [host a server and play together](docs/hosting.md) |
 | `.\server-files.cmd` | Gather the zone files that a server on another computer needs. See [online play](docs/hosting.md#1-set-up-the-server) |

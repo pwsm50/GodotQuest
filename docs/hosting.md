@@ -79,7 +79,7 @@ Do this on the computer that has the project.
 
 1. Run the setup file. Windows may say *Windows protected your PC*, because the file has no paid signature. Press **More info → Run anyway**. 🔸
 2. The game starts and asks for its folder. Press **Choose Folder**. It takes either of these:
-   - **An EverQuest installation**, or a folder with several of them side by side. The game reads from it what it needs, once, which takes from ten minutes to an hour. It changes nothing there. Keep the folder: sounds, music and doors are read from it each time. 🔸
+   - **An EverQuest installation**, or two: EverQuest Legends in the first field and Project Quarm in the second. They can be in different places. The game reads from it what it needs, once, which takes from ten minutes to an hour. It changes nothing there. Keep the folder: sounds, music and doors are read from it each time. 🔸
    - **Files that are ready for this game.** These are used at once.
 
    The window lists what it found and what is missing. EverQuest Legends has the zones up to Kunark. Velious, Luclin and the Planes of Power come from the older client. **Game Files** on the first screen changes the folder later.

@@ -1,5 +1,10 @@
 # EverQuest changelog
 
+## Unreleased — Set up another computer with one file
+
+- `new-computer.cmd` installs Git, .NET and Godot where they are missing, gets the project, puts EverQuest on the desktop and starts the game. See [new computer](docs/reference/new-computer.md).
+- **Game Files** takes two EverQuest folders from different places, such as EverQuest Legends and Project Quarm. They used to have to lie side by side in one folder.
+
 ## Unreleased — Give yourself any effect in debug mode
 
 - The debug window (F8) has a tab "Effects" with every buff and debuff of the classes, items and creatures. Search by name or by what an effect does, and filter by buff or debuff, type and source. "Remove all" ends them again.

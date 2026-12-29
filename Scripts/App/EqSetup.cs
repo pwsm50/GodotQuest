@@ -19,14 +19,14 @@ internal sealed class EqSetup(string assets)
 
     internal bool Needed => !File.Exists(Path.Combine(assets, "manifest.json")) || File.Exists(Unfinished);
 
-    /// <summary>The folder to begin with: that of a setup that was interrupted, else EverQuest in its usual place, else empty.</summary>
+    /// <summary>The folder to begin with: that of a setup that was interrupted (or both, with a semicolon), else EverQuest in its usual place, else empty.</summary>
     internal static string Suggested()
     {
         try
         {
             string unfinished = UnfinishedFile(EqAssetsIndex.ResolveAssetsRoot());
             if (File.Exists(unfinished) && File.ReadAllLines(unfinished).Where(IsEverQuest).ToList() is { Count: > 0 } before)
-                return before.Count > 1 && Path.GetDirectoryName(before[0]) is { } both && before.All(f => Path.GetDirectoryName(f) == both) ? both : before[0];
+                return string.Join(";", before);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
         return IsEverQuest(Legends) ? Legends : "";
