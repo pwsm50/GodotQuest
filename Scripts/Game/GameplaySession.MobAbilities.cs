@@ -66,6 +66,7 @@ public partial class GameplaySession
     {
         mob.Profile = MobClassDatabase.Find(def.NpcTypeId, DataZone(def), def.Name, mob.Level, def.GuildClass);
         mob.IsGuard = def.Kind == NpcKind.Guard;
+        (mob.IsSpider, mob.IsBoss) = (def.IsSpider, def.IsRaidBoss);
         mob.OfLatePlanes = ZoneExits.Era(DataZone(def)) >= Expansions.PlanesOfPower;
         if (GuardBook.Find(def.NpcTypeId)?.At(def.Level) is { } guard) mob.Profile = guard.Adjust(mob.Profile);
         mob.SetRaid(RaidMobs.Find(def.NpcTypeId));
@@ -74,7 +75,7 @@ public partial class GameplaySession
         {
             mob.SpellPower = boss.Spells;
             // One who reels at the start of a fight has a rule of his own for that.
-            if (mob.Raid is not { StunnableSeconds: > 0f }) mob.Profile = RaidTuning.Steady(mob.Profile);
+            if (mob.Raid is not { StunnableSeconds: > 0f }) mob.Profile = RaidTuning.Steady(mob.Profile, boss);
         }
         else mob.SpellPower = 1f;
         if (ArenaFight.Flies(def.Id)) mob.Profile = ArenaFight.Bare(mob.Profile);

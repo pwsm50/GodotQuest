@@ -35,6 +35,8 @@ internal interface IFarFights
     void Banish(CombatMob mob);
     /// <summary>A blow of the player knocks it back.</summary>
     void Push(CombatMob mob);
+    /// <summary>Silk drags it to the player's feet.</summary>
+    void Drag(CombatMob mob);
     /// <summary>The creature that the player holds by a charm is hurt.</summary>
     void Wound(CombatMob mob, int amount);
     void Uncharm(CombatMob mob);
@@ -51,6 +53,8 @@ internal interface IFarAid
     void Shield(CombatEngine by, bool begins);
     /// <summary>The warrior in front takes a share of a blow against one of this game.</summary>
     void ShieldBlow(CombatEngine from, CombatMob mob, int share);
+    /// <summary>What a cocoon or a thread of silk does to them.</summary>
+    void Silk(CombatEngine by, SilkHelp what, int amount = 0);
 }
 
 // Creatures that a server and several games share. The server keeps their health, effects and hate, with one engine per
@@ -158,6 +162,8 @@ public sealed partial class CombatEngine
     internal void Enchanted(CombatMob mob, ActiveEffect effect, bool own)
     {
         if (!mob.IsAlive) return;
+        if (effect.Id == EggsEffect) { LayEgg(mob); return; }
+        if (effect.IsBusy && IsBoss(mob)) return;
         // A game that has only just seen the fight may think it still reels.
         if (effect.IsStun && !own && mob.ShrugsOffStuns) effect.IsStun = false;
         effect.Caster = own ? null : this;

@@ -50,6 +50,8 @@ internal static class ItemEffectChecks
         return said;
     }
 
+    internal static bool RunGear() => RaidGearChecks.Rules(Check);
+
     internal static bool RunRules()
     {
         _failures = 0;
@@ -61,6 +63,7 @@ internal static class ItemEffectChecks
         Procs();
         Worn();
         Hiding();
+        RaidGearChecks.Rules(Check);
         GD.Print($"ITEMFX rules: {_failures} failures");
         return _failures == 0;
     }

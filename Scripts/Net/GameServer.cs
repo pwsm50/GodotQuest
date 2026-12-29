@@ -287,6 +287,7 @@ internal sealed partial class GameServer : Node
                 if (guest.Look != null) ShowGesture(guest, gesture);
                 break;
             case Msg.Reach: ShowReach(guest, r); break;
+            case Msg.Gear: ShowGear(guest, r); break;
             case Msg.Landed: ShowLanding(guest, r); break;
             case Msg.Appeared:
                 var look = PlayerLook.Read(r);
@@ -310,7 +311,7 @@ internal sealed partial class GameServer : Node
                     foreach (var g in all.Take(255)) { g.Look!.Listed.Write(w); w.Write(g.Look.Hides ? "" : g.Zone); }
                 });
                 break;
-            case >= Msg.Hit and <= Msg.TakeDropped or >= Msg.ShopOpen and <= Msg.ShopGive or Msg.PetGift or Msg.Push or Msg.Drain or Msg.Row or Msg.Egg or Msg.Proven or Msg.Repop:
+            case >= Msg.Hit and <= Msg.TakeDropped or >= Msg.ShopOpen and <= Msg.ShopGive or Msg.PetGift or Msg.Push or Msg.Drag or Msg.Drain or Msg.Row or Msg.Egg or Msg.Proven or Msg.Repop:
                 if (guest.Look != null && _zones.TryGetValue(guest.Zone, out var zone)) zone.Handle(guest.Id, kind, r);
                 break;
             case Msg.RainEnds:
@@ -560,6 +561,15 @@ internal sealed partial class GameServer : Node
         foreach (var other in Near(who)) Send(other, news, steady: false);
     }
 
+    /// <summary>Web, an empty skin or a cocoon that a player's gear leaves in the world.</summary>
+    private void ShowGear(Guest who, BinaryReader r)
+    {
+        var (sight, x, y, z) = (r.ReadByte(), r.ReadFinite(), r.ReadFinite(), r.ReadFinite());
+        if (who.Look == null || !Enum.IsDefined((GearSight)sight)) return;
+        byte[] news = Wire.Pack(Msg.Gear, w => { w.Write(who.Id); w.Write(sight); w.Write(x); w.Write(y); w.Write(z); });
+        foreach (var other in Near(who)) Send(other, news, steady: (GearSight)sight != GearSight.Web);
+    }
+
     /// <summary>The effect of a spell where it takes hold.</summary>
     private void ShowLanding(Guest who, BinaryReader r)
     {
@@ -593,7 +603,7 @@ internal sealed partial class GameServer : Node
 
     /// <summary>What a game says about the zone its player is in.</summary>
     private static bool IsOfZone(Msg kind) => kind is >= Msg.Move and <= Msg.Landed or >= Msg.Hit and <= Msg.TakeDropped or >= Msg.ShopOpen and <= Msg.ShopGive or >= Msg.TradeAsk and <= Msg.TradeEnd
-        or >= Msg.StallOpen and <= Msg.StallSold or >= Msg.Pet and <= Msg.BotClear or Msg.RainEnds or Msg.Row or Msg.Egg or Msg.Proven or Msg.Drain or Msg.Repop or Msg.Jumped or Msg.RivalBlow;
+        or >= Msg.StallOpen and <= Msg.StallSold or >= Msg.Pet and <= Msg.BotClear or Msg.RainEnds or Msg.Row or Msg.Egg or Msg.Proven or Msg.Drain or Msg.Gear or Msg.Repop or Msg.Jumped or Msg.RivalBlow;
 
     /// <summary>The player is behind the loading screen. They keep their group and stay online, but have left the zone.</summary>
     private void StepOut(Guest guest)

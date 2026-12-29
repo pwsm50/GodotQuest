@@ -22,6 +22,8 @@ internal static class RaidTuning
         public int Players { get; init; } = 24;
         /// <summary>How long such a raid should need, in minutes.</summary>
         public float Minutes { get; init; }
+        /// <summary>For bosses who come as a crowd: these types, one of each entry, all fight at once. Such a crowd can be put to sleep, as far as EverQuest allows.</summary>
+        public int[] Together { get; init; } = [];
         /// <summary>Whose drops the raid wears, because they had to die on the way here: creature types, or a zone for all of its bosses. Empty for a raid
         /// to begin with, in good gear from ordinary creatures.</summary>
         public string[] After { get; init; } = [];
@@ -46,9 +48,9 @@ internal static class RaidTuning
 
     internal static IReadOnlyDictionary<int, Boss> All => Bosses.Value;
     /// <summary>No raid boss can be kept stunned or asleep. EverQuest gave that to most of them, but a raid of 12 held Phinigel still until he died.</summary>
-    internal static MobProfile Steady(MobProfile profile)
+    internal static MobProfile Steady(MobProfile profile, Boss boss)
     {
-        if (profile.Has(MobSpecial.StunImmune) && profile.Has(MobSpecial.MezImmune)) return profile;
+        if (boss.Together.Length > 0 || profile.Has(MobSpecial.StunImmune) && profile.Has(MobSpecial.MezImmune)) return profile;
         var specials = profile.Specials.ToDictionary(s => s.Key, s => s.Value);
         specials.TryAdd(MobSpecial.StunImmune, [1]);
         specials.TryAdd(MobSpecial.MezImmune, [1]);

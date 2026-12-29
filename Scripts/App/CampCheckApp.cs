@@ -610,8 +610,8 @@ public abstract partial class CampCheckApp : Node3D
             {
                 try
                 {
-                    bool passed = ItemEffectChecks.RunRules();
-                    if (itemEffects != "1")
+                    bool passed = itemEffects == "gear" ? ItemEffectChecks.RunGear() : ItemEffectChecks.RunRules();
+                    if (itemEffects is not ("1" or "gear"))
                     {
                         await StartWorldAsync(opts,false,CreateDefaultDraft(),itemEffects,null,"Item effect checks");
                         if (_session?.Gameplay is not {} effectGame) { Leave(1); return; }
@@ -921,14 +921,14 @@ public abstract partial class CampCheckApp : Node3D
                 catch (Exception e) { GD.Print("CONTROLS failed "+e); Leave(1); }
                 return;
             }
-            if (OS.GetEnvironment("CAMP_CHECK_LAYOUT_ONLY") is "1" or "snap")
+            if (OS.GetEnvironment("CAMP_CHECK_LAYOUT_ONLY") is "1" or "snap" or "options")
             {
                 ScreenLayoutChecks.Prepare();
                 await StartWorldAsync(opts,false,CreateDefaultDraft(),"gfaydark",null,"Layout checks");
                 if (_session?.Gameplay == null) { Leave(1); return; }
                 await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
                 int wrong = 0;
-                Func<WorldSession,Action<bool,string>,Func<string,Task>,Task> layoutCheck = OS.GetEnvironment("CAMP_CHECK_LAYOUT_ONLY") == "snap" ? SnapChecks.Run : ScreenLayoutChecks.Run;
+                Func<WorldSession,Action<bool,string>,Func<string,Task>,Task> layoutCheck = OS.GetEnvironment("CAMP_CHECK_LAYOUT_ONLY") switch { "snap" => SnapChecks.Run, "options" => OptionsSizeChecks.Run, _ => ScreenLayoutChecks.Run };
                 try { await layoutCheck(_session,(ok,text) => { GD.Print($"LAYOUT {(ok ? "ok  " : "FAIL")} {text}"); if (!ok) wrong++; },name => CaptureAsync(name,.4)); }
                 catch (Exception e) { GD.Print("LAYOUT failed "+e); wrong++; }
                 Leave(wrong == 0 ? 0 : 1);
@@ -1212,6 +1212,16 @@ public abstract partial class CampCheckApp : Node3D
                 if (_session?.Gameplay is null) { Leave(1); return; }
                 try { Leave(await DragonChecks.Run(this,_session,DisplayServer.GetName()=="headless" ? null : CaptureAsync) ? 0 : 1); }
                 catch (Exception e) { GD.Print("DRAGONS failed "+e); Leave(1); }
+                return;
+            }
+            if (feel == "raidgear")
+            {
+                CharacterSave.TestFolder ??= Path.Combine(Path.GetTempPath(), "camp-check-raidgear", Guid.NewGuid().ToString("N"));
+                await StartWorldAsync(opts,false,CreateDefaultDraft(ClassId.Warrior),opts.Zone ?? "gfaydark",null,"Raid gear");
+                if (_session?.Gameplay is not {} gearGame) { Leave(1); return; }
+                await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
+                try { Leave(await RaidGearChecks.World(gearGame,_session) & await RaidGearChecks.Slip(gearGame,_session) ? 0 : 1); }
+                catch (Exception e) { GD.Print("RAIDGEAR failed "+e); Leave(1); }
                 return;
             }
             if (feel == "terrorantula")

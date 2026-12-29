@@ -479,7 +479,7 @@ public partial class ActionBarUI : CanvasLayer
         {
             string id=b.Data.Slots[i];
             if(b.Images[i] is not {} image)continue;
-            if(ItemOn(id) is {} item) { image.Modulate=ItemTint(item,b.Counts[i]); continue; }
+            if(ItemOn(id) is {} item) { image.Modulate=ItemTint(item,b.Counts[i]); if(b.Waits[i] is {} rest) { var (left,share)=_engine.ItemWait(item); rest.Set(left,share); } continue; }
             if(OrderOn(id) is {} order) { image.Modulate=OrderTint(order); continue; }
             if(id.StartsWith("macro:"))continue;
             bool known=_character.KnowsAbility(id);

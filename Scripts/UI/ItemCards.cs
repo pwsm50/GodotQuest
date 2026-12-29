@@ -148,6 +148,7 @@ internal static class ItemCards
     {
         static string Name(int spell) => ItemSpells.Get(spell)?.Name ?? "unknown";
         static string About(int spell, int level) => ItemSpells.Get(spell) is { } known ? ClassSpells.Describe(known, Math.Max(1, level), Math.Max(1, level)) : "";
+        if (item.Special is var (when, does)) { yield return ($"{when}: {does}", ""); yield break; }
         if (item.Proc is { } proc) yield return ($"{(item.IsPoison ? "Poison" : "Combat effect")}: {Name(proc.SpellId)}{(proc.Level > 1 && !item.IsPoison ? $" from level {proc.Level}" : "")}", About(proc.SpellId, proc.Level));
         if (item.Click is { } click)
         {

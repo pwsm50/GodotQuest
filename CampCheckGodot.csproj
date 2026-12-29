@@ -42,6 +42,8 @@
     <EmbeddedResource Include="Scripts\Game\Content\ItemLights.json" LogicalName="ItemLights.json" />
     <EmbeddedResource Include="Scripts\Game\Content\Loot.items.json" LogicalName="Loot.items.json" />
     <EmbeddedResource Include="Scripts\Game\Content\Loot.tables.json" LogicalName="Loot.tables.json" />
+    <EmbeddedResource Include="Scripts\Game\Content\RaidGear.json" LogicalName="RaidGear.json" />
+    <EmbeddedResource Include="Models\RaidGear\*.glb" LogicalName="models.%(Filename)%(Extension)" />
     <EmbeddedResource Include="Scripts\Game\Content\QuestSupply.json" LogicalName="QuestSupply.json" />
     <EmbeddedResource Include="Scripts\Game\Content\CreatureLooks.json" LogicalName="CreatureLooks.json" />
     <EmbeddedResource Include="Scripts\Game\Content\ZoneLines.json" LogicalName="ZoneLines.json" />

@@ -6,6 +6,20 @@
 - Each outdoor zone is prepared once more on the first visit after this update, which takes some seconds. Players and servers have to update together, and a server without EverQuest needs `server-files.cmd` run again.
 - Whoever logged out on the old ground stands on the new one. See [rounded ground](docs/reference/ground-rounding.md).
 
+## Unreleased — Test players stay down until the fight is over
+
+- Test players who fell could stand up with full health in the middle of a fight, when their enemy was out of their reach for a moment. The ten seconds now begin when the fight is over.
+
+## Unreleased — Terrorantula's loot
+
+- Terrorantula drops 1 to 3 of twelve new items, two new consumables, 20 Terrorantula Silk, and his tarantula leg or heart. Among them: a dagger that lays eggs in wounds, a shield whose hairs blind enemies, a tunic that is left behind instead of its wearer, and a bag that stays with the dead.
+- Their looks: five new low-poly models, and tinted EverQuest armor. See [the list](docs/reference/raid-gear.md).
+
+## Unreleased — A settings window of any size
+
+- Pull a side or a corner of the settings window to make it wider or higher. The text keeps its size, long pages show more lines and the themes lie more to a row. The size is remembered with the other windows of the character, for each shape of screen.
+- The Controls page no longer makes the window wider than the other pages do.
+
 ## Unreleased — Themes can be clicked
 
 - A click on a theme in the settings chooses it. Until now the settings window took the click as the start of a drag.

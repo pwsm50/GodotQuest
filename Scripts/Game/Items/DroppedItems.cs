@@ -15,10 +15,13 @@ internal static class DroppedItems
         string? Color = null, int Stack = 1, int Bag = 0, int Size = 0, int Fits = 0, int Book = 0, string? Text = null, string? Story = null, int Deity = 0, string? Classes = null, string? Races = null,
         int Haste = 0, int[]? Worn = null, int[]? Click = null, int[]? Proc = null, string? Flags = null,
         int Level = 0, int Best = 0, int[]? Element = null, int[]? Bane = null, int Focus = 0, int[]? Tune = null,
-        int Weight = 0, int Lighter = 0, int Meal = 0);
+        int Weight = 0, int Lighter = 0, int Meal = 0, string[]? Special = null);
 
     /// <param name="More">What Loot.items.json leaves out about its own items, by EverQuest number.</param>
     private sealed record Catalog(List<Row> Items, Dictionary<int, Row> More);
+
+    /// <summary>The items that this game made up for its raid bosses: docs/reference/raid-gear.md.</summary>
+    private sealed record Own(List<Row> Items);
 
     private static T Read<T>(string name)
     {
@@ -75,7 +78,7 @@ internal static class DroppedItems
         byName["Bone Chips"] = byId["bone_chip"];
         // Correct() overwrites this for sourced items. Of the rest, everything with a bonus is magic in EverQuest.
         foreach (ItemDef item in items) item.IsMagic = item.Id == "jade_mace" || item.Stats.Any(s => s.Key != "AC");
-        foreach (var (listed, inWorld) in rows.Select(r => (r, true)).Concat(catalog.Items.Select(r => (r, false))))
+        foreach (var (listed, inWorld) in rows.Select(r => (r, true)).Concat(Read<Own>("RaidGear.json").Items.Select(r => (r, true))).Concat(catalog.Items.Select(r => (r, false))))
         {
             Row row = inWorld && catalog.More.TryGetValue(listed.Eq, out Row? more)
                 ? listed with { Level = more.Level, Best = more.Best, Element = more.Element, Bane = more.Bane, Focus = more.Focus, Tune = more.Tune } : listed;
@@ -207,6 +210,7 @@ internal static class DroppedItems
             Lighter = row.Lighter,
             MealSeconds = row.Meal * MealUnitSeconds,
             IsAlcohol = row.Type == 38,
+            Special = row.Special is [var when, var what] ? (when, what) : null,
             AllowedClasses = slot == null || row.Classes == null ? new() : row.Classes.Split(' ').ToList(),
             IconGlyph = "IT",
             IconColorHex = tint,
@@ -281,6 +285,7 @@ internal static class DroppedItems
         static string Named(int[] effect) => ItemSpells.Get(effect[0])!.Name;
         var parts = new List<string>();
         if (row.Flags != null) parts.Add(row.Flags + ".");
+        if (row.Special is [var when, var what]) return string.Join(" ", [.. parts, $"{when}: {what}."]);
         if (row.Proc != null) parts.Add($"Combat effect: {Named(row.Proc)}{(row.Proc[1] > 1 ? $" at level {row.Proc[1]}" : "")}.");
         if (row.Click != null) parts.Add($"Effect: {Named(row.Click)} ({HowToUse(row.Click)}).");
         if (row.Worn != null) parts.Add($"Worn effect: {Named(row.Worn)}.");

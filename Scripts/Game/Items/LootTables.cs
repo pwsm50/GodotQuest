@@ -36,6 +36,13 @@ internal static partial class LootTables
         var drops = data.Drops.ToDictionary(d => d.Key, d => d.Value.Select(e => new Entry((int)e[0], e[1], (int)e[2], (int)e[3])).ToArray());
         var tables = data.Tables.ToDictionary(t => t.Key, t => new Table(t.Value.Coin[0], t.Value.Coin[1], t.Value.Coin[2], t.Value.MinLevel,
             t.Value.Groups.Select(g => new Group(drops[(int)g[0]], (int)g[1], g[2], (int)g[3], (int)g[4], (int)g[5])).ToArray()));
+        foreach (var (type, own) in RaidGear.Tables)
+        {
+            // A boss of this game keeps his number and loses EverQuest's table.
+            int table = -type;
+            tables[table] = own;
+            data.Npcs[type] = [data.Npcs[type][0], data.Npcs[type][1], data.Npcs[type][2], JsonSerializer.SerializeToElement(table), .. data.Npcs[type].Skip(4)];
+        }
         var creatures = data.Npcs.ToDictionary(n => n.Key, n => new Creature(n.Key, n.Value[0].GetString()!, n.Value[1].GetInt32(),
             n.Value[2].GetInt32(), n.Value[3].GetInt32(), n.Value.Skip(4).Select(x => x.GetInt32()).ToArray()));
         var names = data.Zones.SelectMany(z => z.Value.Select(id => (Zone: z.Key, Npc: creatures[id])))

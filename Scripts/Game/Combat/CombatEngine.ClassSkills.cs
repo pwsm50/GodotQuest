@@ -31,7 +31,7 @@ public sealed partial class CombatEngine
 
     /// <summary>The creature does not notice the character, because of magic, hiding or quiet feet.</summary>
     internal bool GoesUnnoticedBy(CombatMob mob)
-        => mob.Overlooks(_player) || Unseen(mob.X, mob.Z, mob.Yaw, SeesHiding(mob) && _player.Alternate.Rank(Aa.ShroudOfStealth) == 0 || mob.Profile.SeesInvisible && _player.Class != ClassId.Rogue);
+        => mob.Overlooks(_player) || IsKin(mob) || Unseen(mob.X, mob.Z, mob.Yaw, SeesHiding(mob) && _player.Alternate.Rank(Aa.ShroudOfStealth) == 0 || mob.Profile.SeesInvisible && _player.Class != ClassId.Rogue);
 
     internal bool Unseen(float x, float z, float yaw, bool seesHiding = false)
         => IsHidden && !seesHiding || IsSneaking && !InFront(yaw, _playerX - x, _playerZ - z);

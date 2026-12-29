@@ -405,7 +405,7 @@ internal sealed partial class OnlineClient : Node
                 MayDebug = r.ReadBoolean();
                 DebugChanged?.Invoke();
                 break;
-            case >= Msg.Zone and <= Msg.Dropped or Msg.PetGift or Msg.Holding or Msg.Rowed or Msg.Egg or Msg.DragonMoves: Shared?.Invoke(kind, r); break;
+            case >= Msg.Zone and <= Msg.Dropped or Msg.PetGift or Msg.Holding or Msg.Rowed or Msg.Egg or Msg.DragonMoves or Msg.Gear: Shared?.Invoke(kind, r); break;
             case >= Msg.CopyOpen and <= Msg.RaidWaits: Copied?.Invoke(kind, r); break;
             case Msg.RaiseOffer or Msg.GraveMoved: Rescued?.Invoke(kind, r); break;
             case Msg.Bank: Banked?.Invoke(r.ReadBoolean(), r.ReadInt64(), r.ReadText()); break;

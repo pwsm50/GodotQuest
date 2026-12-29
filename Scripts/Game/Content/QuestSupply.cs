@@ -23,7 +23,7 @@ internal static class QuestSupply
     });
 
     /// <summary>What a creature drops besides its table, now.</summary>
-    internal static IEnumerable<LootTables.Group> Drops(int type) => Loaded.Value.Drops.GetValueOrDefault(type, []).Where(l => Expansions.Has(l.From)).Select(l => l.Group);
+    internal static IEnumerable<LootTables.Group> Drops(int type) => RaidGear.Tables.ContainsKey(type) ? [] : Loaded.Value.Drops.GetValueOrDefault(type, []).Where(l => Expansions.Has(l.From)).Select(l => l.Group);
 
     /// <summary>The later creatures of a zone, in the form of a population file.</summary>
     internal static JsonElement? In(string zone) => Loaded.Value.Zones.TryGetValue(zone, out var found) ? found : null;

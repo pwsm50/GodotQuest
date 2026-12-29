@@ -61,7 +61,7 @@ internal sealed class EquipmentLookChecks(Node parent, string? assets, Func<stri
             }
         foreach (ItemDef item in ItemDatabase.All)
         {
-            if (item.WeaponVisual is { } held && index != null &&
+            if (item.WeaponVisual is { } held && index != null && !EqWeaponModels.IsOwn(held.EqModelCode) &&
                 (EqWeaponModels.ResolveEquipment(index, held, out string code) == null || item.HasSourcedLook && !code.Equals(held.EqModelCode, StringComparison.OrdinalIgnoreCase)))
                 errors.Add($"{item.Name} has no model {held.EqModelCode}");
             if (item.ArmorVisual is { } worn && (worn.Look is < 0 or > 23 or (> 4 and < 10) || !Regex.IsMatch(worn.TintHex, "^#[0-9A-F]{6}$", RegexOptions.IgnoreCase)))
