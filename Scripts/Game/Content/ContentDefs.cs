@@ -152,12 +152,16 @@ public sealed class NpcDef
         Allegiance = null;
     }
 
+    /// <summary>Already as strong as it is in this private copy, see RaidTuning.InCopy.</summary>
+    [System.Text.Json.Serialization.JsonIgnore] internal bool Grown { get; set; }
+
     /// <summary>The same point occupied by another creature.</summary>
     internal NpcDef As(CreatureType type, int level)
     {
         var result = (NpcDef)MemberwiseClone();
         float growth = (float)Math.Max(1, level) / Math.Max(1, type.Level);
         result.Unshape();
+        result.Grown = false;
         result.Creature = type;
         result.OccupantType = type.Id;
         result.SourceType = type.Id;

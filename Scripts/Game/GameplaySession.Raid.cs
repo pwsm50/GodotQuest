@@ -58,9 +58,23 @@ public partial class GameplaySession
     private void PrepareRaidBoss(SpawnedNpc npc)
     {
         PrepareKnownBoss(npc);
+        GrowInCopy(npc);
         // Players gather inside a private copy, so its boss notices nobody before they have crossed a line.
         if (_world.Gate is { WakeUnits: > 0 } gate && gate.Bosses.Contains(npc.Def.NpcTypeId))
             npc.Def.AggroRangeMeters = MathF.Min(npc.Def.AggroRangeMeters > .1f ? npc.Def.AggroRangeMeters : 8f, gate.WakeUnits * MobClassDatabase.MetersPerUnit);
+    }
+
+    /// <summary>Some ordinary creatures are a raid of their own in a private copy.</summary>
+    private void GrowInCopy(SpawnedNpc npc)
+    {
+        if (npc.Def.Grown || RaidTuning.InCopy(_world.Gate?.Key, npc.Def.NpcTypeId) is not { } growth) return;
+        var def = npc.Def;
+        def.Grown = true;
+        // A saved fight keeps its share of health.
+        double share = (double)npc.CurrentHp / Math.Max(1, def.MaxHp);
+        def.MaxHp = Math.Max(1, (int)(def.MaxHp * growth.Health));
+        npc.CurrentHp = (int)Math.Ceiling(def.MaxHp * Math.Min(1, share));
+        (def.DamageMin, def.DamageMax) = (Math.Max(1, (int)(def.DamageMin * growth.Blows)), Math.Max(1, (int)(def.DamageMax * growth.Blows)));
     }
 
     private static void PrepareKnownBoss(SpawnedNpc npc)

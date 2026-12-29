@@ -94,7 +94,7 @@ public partial class GameplaySession
             // One who reels at the start of a fight has a rule of his own for that.
             if (mob.Raid is not { StunnableSeconds: > 0f }) mob.Profile = RaidTuning.Steady(mob.Profile, boss);
         }
-        else mob.SpellPower = 1f;
+        else mob.SpellPower = RaidTuning.InCopy(_world.Gate?.Key, def.NpcTypeId)?.Blows ?? 1f;
         if (ArenaFight.Flies(def.Id)) mob.Profile = ArenaFight.Bare(mob.Profile);
     }
 

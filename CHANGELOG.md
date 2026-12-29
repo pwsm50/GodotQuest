@@ -1,5 +1,10 @@
 # EverQuest changelog
 
+## Unreleased — The fire giants are a raid for 12
+
+- In the private copy of the Fire Giant Castle the giants are stronger: King Tranix, Warlord Skarlon and Magi Rokyl have 75% more health and hit two to four times as hard, their giants 25% more health and twice as hard. In the open world nothing has changed. See [raid tuning](docs/reference/raid-tuning.md).
+- A creature that ran out of a test player's sight kept its fear and other spells forever. Their time goes on now.
+
 ## Unreleased — Debuffs and buffs say all they do
 
 - The text of a debuff now names every effect. New are blindness, which turns the view almost black, and poison, disease and curse with the counters a cure has to remove. An example is the Itraer Vius Touch in the Akheva Ruins.
