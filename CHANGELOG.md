@@ -1,5 +1,10 @@
 # EverQuest changelog
 
+## Unreleased — Macros are quicker to write
+
+- The text box of a macro suggests commands while typing, as the chat does, with /pause and /timer too. See [macros](docs/reference/chat-and-reports.md#macros).
+- Duplicate, beside Delete, copies a macro with its icon.
+
 ## Unreleased — See what the camera skips
 
 - F12 in debug mode detaches the camera. A second one flies freely and shows what the main camera skips, hidden or in red, with the outline of its view, counts and the boxes that decide. On a server it needs the host's word, like all debug tools. See [the detached camera](docs/reference/detached-camera.md).

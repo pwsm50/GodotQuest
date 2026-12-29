@@ -640,6 +640,11 @@ internal static class OnlineChecks
                 await MacroIconChecks.Run(game, Check, Wait, name => Picture(name, .3));
                 return failures == 0;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "macrotext")
+            {
+                await MacroTextChecks.Run(game, Check, Wait, name => Picture(name, .3));
+                return failures == 0;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "fellows")
             {
                 await Fellows(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until);
