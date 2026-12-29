@@ -580,9 +580,10 @@ internal static class CopyChecks
         check(Game().RaidWaits.Keys.SequenceEqual(boss == null ? [gate.Visit] : [gate.Visit, boss.Def.NpcTypeId]) && Game().RaidWaits[gate.Visit] == visit && Gone(small) && (boss == null || Gone(boss)), $"nothing comes back, neither {boss?.Name ?? "a boss"} nor {small.Name}");
         if (boss != null) await Window(Game(), gate, check, wait);
         if (gate.FallsOut) check(!Game().CrystalsForTest.Any(), "no crystal stands there");
-        else check(Game().CrystalsForTest.ToList() is [var exit] && app.World.Landing(gate.In) is var (arrival, _) && exit.DistanceTo(arrival) is > 2f and < 9f, "a crystal stands where players arrive");
+        else check(Game().CrystalsForTest.ToList() is [var exit] && app.World.Landing(gate.In) is var (arrival, _) && exit.DistanceTo(arrival) is > 2f and < 9f, $"a crystal stands where players arrive: {string.Join(" ", Game().CrystalsForTest)}, {app.World.Landing(gate.In)}");
         var window = Game().Gate;
-        if (gate.Bosses.Length < 2) check(Game().Travel(gate.Out, onFoot: true) && !window.Visible, "nobody is asked on the way out");
+        // Out of Lower Guk one comes into Upper Guk, which asks by itself.
+        if (gate.Bosses.Length < 2 && RaidGates.ByZone(gate.Out.Zone) == null) check(Game().Travel(gate.Out, onFoot: true) && !window.Visible, "nobody is asked on the way out");
         else if (gate.FallsOut) { check(Game().Travel(ZoneExits.Of(gate.Zone)[0].From(0, 0, 0, 0), onFoot: true) && !window.Visible, "nobody is asked on the way out"); }
         else { Game().UseCrystal(gate); check(!window.Visible, "the crystal leads out without a question"); }
         await Arrive(w => w.Place == gate.Out.Zone, "the zone in front");
