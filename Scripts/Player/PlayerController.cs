@@ -100,7 +100,7 @@ public partial class PlayerController : CharacterBody3D
     internal float Stagger { get; set; }
     private double _swayClock;
     /// <summary>The head is well below the surface.</summary>
-    internal bool IsUnderWater => _swimming && Submerged(.85f);
+    internal bool IsUnderWater => _swimming && Water?.Contains(GlobalPosition + Vector3.Up * _visualHeight * .85f) == true;
     /// <summary>They came down on solid ground, so many metres below the highest point since they last had some hold.</summary>
     internal event Action<float>? Landed;
     private bool _falling, _fallCounts;
@@ -337,10 +337,10 @@ public partial class PlayerController : CharacterBody3D
     // Swimming starts with the water at the chest and ends well below that, so the edge does not flicker
     // and a swimmer lies near the surface.
     private bool Submerged(float bodyFraction, float lift = 0f)
-        => Water?.Contains(GlobalPosition + Vector3.Up * (_visualHeight * bodyFraction + lift)) == true;
+        => Regions?.Carries(GlobalPosition + Vector3.Up * (_visualHeight * bodyFraction + lift)) == true;
     /// <summary>Whether the feet are in lava or a wall of fire. A levitating character floats just above lava.</summary>
     internal bool IsBurning => !Flying && Regions?.Burns(GlobalPosition + Vector3.Up * _visualHeight * .1f) == true;
-    private bool LavaAt(float bodyFraction) => Water?.IsLava(GlobalPosition + Vector3.Up * _visualHeight * bodyFraction) == true;
+    private bool LavaAt(float bodyFraction) => Regions?.CarriesAndBurns(GlobalPosition + Vector3.Up * _visualHeight * bodyFraction) == true;
     /// <summary>Overlay that plays a bard's instrument over the walk, run or stand; null when the rig cannot split.</summary>
     public ClipLayer? Instrument { get; private set; }
     /// <summary>Swings, flinches and emotes, over the walk or run.</summary>

@@ -431,7 +431,7 @@ internal static class CopyChecks
     }
 
     /// <summary>The server closes an empty copy after CAMPCHECK_COPY_SECONDS here.</summary>
-    internal static async Task Online(CampCheckApp app, OnlineClient friend, string character, PlayerLook look, Action<string> tell, Func<string, bool> said, Action<bool, string> check, Func<Func<bool>, string, double, Task> until, Func<double, Task> wait)
+    internal static async Task Online(CampCheckApp app, OnlineClient friend, string character, PlayerLook look, List<PlayerMove> moves, Action<string> tell, Func<string, bool> said, Action<bool, string> check, Func<Func<bool>, string, double, Task> until, Func<double, Task> wait)
     {
         var gate = Prepared(app.World!).First();
         GameplaySession Game() => app.World!.Gameplay!;
@@ -493,6 +493,11 @@ internal static class CopyChecks
             app.World.Player!.SetDebugMovement(true, true);
             check((await Ask()).Place == shared && await friend.EnterAsync(character, shared, look, Game().MoveNow()) == null, "the friend is led into the same one: " + shared);
             await until(() => Game().OtherPlayers.Any(), "the two to see each other", 10);
+            if (gate.Zone == "fearplane" && app.World.Regions is { } fire && LavaChecks.Spots(app.World, fire.Burns).Count > 0)
+            {
+                await OnlineFireChecks.InFire(app, friend, moves, check, until, wait);
+                app.World.Player.SetDebugMovement(true, true);
+            }
             int expected = 0;
             if (egg)
             {

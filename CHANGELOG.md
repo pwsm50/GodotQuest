@@ -1,5 +1,11 @@
 # EverQuest changelog
 
+## Unreleased — The ring of fire in the Plane of Fear
+
+- The flames end in uneven, see-through tips instead of a straight line.
+- You swim in the fire, up to its top, as slowly as in lava. It burns as before, and nobody drowns in it. Swimming out high up ends in a fall.
+- Creatures that hunt you swim up after you. The fire does not hurt them. The same holds on a server and in private copies.
+
 ## Unreleased — The last creatures without their own class data
 
 - 32 summoned pets of the Plane of Sky and 12 people of Neriak and Halas now have the class, resists, mana and spells of their source. The game had guessed their class from their names, or taken it from the guild they train for.

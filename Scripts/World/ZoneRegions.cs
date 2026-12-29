@@ -17,8 +17,11 @@ internal sealed class ZoneRegions
 
     private readonly record struct Region(Vector3 Normal, float D, int Front, int Back, bool Leaf, bool Wet, bool Burns, bool Slime, Line? Line);
     // EverQuest also marks the ring of fire in the Plane of Fear and a thin glowing pane in North Freeport as lava.
-    // They burn, but there is nothing to swim in.
+    // They burn, but they are no liquid: nothing splashes, nobody drowns, and the view stays clear.
     private static readonly HashSet<string> OnlyFire = new(StringComparer.OrdinalIgnoreCase) { "fearplane", "freportn" };
+    /// <summary>The zone whose fire is thick enough to swim in, as in EverQuest.</summary>
+    private const string SwimmingFire = "fearplane";
+    private readonly bool _fireCarries;
     /// <summary>A pool that EverQuest painted but left without a volume, in the units of the extracted zone.</summary>
     private readonly record struct Gap(float MinX, float MinZ, float MaxX, float MaxZ, float Floor, float Top, Region Liquid);
     private static readonly Lazy<Dictionary<string, JsonElement[][]>> AllGaps = new(() =>
@@ -39,8 +42,9 @@ internal sealed class ZoneRegions
     private readonly Region[] _nodes;
     private readonly Transform3D _toEq;
 
-    private ZoneRegions(Region[] nodes, Transform3D toEq, Gap[] gaps, float unitScale)
+    private ZoneRegions(Region[] nodes, Transform3D toEq, Gap[] gaps, float unitScale, bool fireCarries)
     {
+        _fireCarries = fireCarries;
         _gaps = gaps;
         _unitScale = unitScale;
         _nodes = nodes;
@@ -77,7 +81,7 @@ internal sealed class ZoneRegions
             if (!water && !nodes.Any(n => n.Line != null || n.Burns)) return null;
             var toWorld = new Transform3D(new Vector3(m[0], m[1], m[2]), new Vector3(m[4], m[5], m[6]),
                 new Vector3(m[8], m[9], m[10]), new Vector3(m[12], m[13], m[14])).Scaled(Vector3.One * unitScale);
-            return new ZoneRegions(nodes, toWorld.AffineInverse(), gaps, unitScale) { HasWater = water, _filthy = Filthy.GetValueOrDefault(code) };
+            return new ZoneRegions(nodes, toWorld.AffineInverse(), gaps, unitScale, code.Equals(SwimmingFire, StringComparison.OrdinalIgnoreCase)) { HasWater = water, _filthy = Filthy.GetValueOrDefault(code) };
         }
         catch (Exception ex) when (ex is JsonException or KeyNotFoundException or InvalidOperationException or IOException or FormatException)
         {
@@ -115,6 +119,10 @@ internal sealed class ZoneRegions
     /// <summary>Whether there is sludge anywhere, and whether a point is in it. It is also water or lava, and acts like that.</summary>
     internal bool HasSludge => HasWater && _filthy != null;
     internal bool IsSludge(Vector3 world) => _filthy != null && (_filthy.Length == 0 || _filthy.Any(b => b.HasPoint(world))) && LiquidAt(world).Wet;
+    /// <summary>Whether one swims at a point: in any liquid, and in the ring of fire in the Plane of Fear.</summary>
+    internal bool Carries(Vector3 world) => LiquidAt(world) is var at && (at.Wet || at.Burns && _fireCarries);
+    /// <summary>The same, but only where it burns. One is slower there than in water.</summary>
+    internal bool CarriesAndBurns(Vector3 world) => LiquidAt(world) is { Burns: true } at && (at.Wet || _fireCarries);
     /// <summary>Whether a point is in lava or in a wall of fire.</summary>
     internal bool Burns(Vector3 world) => LiquidAt(world).Burns;
     internal Line? LineAt(Vector3 world) => LeafAt(world).Line;
