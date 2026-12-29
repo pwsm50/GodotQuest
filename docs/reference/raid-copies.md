@@ -76,4 +76,8 @@ Whole zones and the Arena also pass with stand-ins for the zones. Bosses that ne
 
 The later lairs pass with stand-ins that have a floor wherever a creature stands. With two players on a server only the Avatar of War was run, all three stages of it. So the fights, the stages and the waits are checked, but not whether the crystals stand in good places, whether a wall or a door is in the way, or how it looks.
 
+The crystal and the window were looked at with software rendering, posed in Permafrost.
+
+Cost on the server, measured with nobody inside: 23 MB for a copy of Vox's lair with its real ground, 30 MB and 0.3% of one core for a Plane of Fear with 160 creatures on stand-in ground. The server itself takes about 540 MB. Raids that fight inside were not measured.
+
 Not tried: a raid of real players, the entrances with a real graphics card, and these with their real zones: all whole zones, the Arena, everything with a crystal but Phinigel.
