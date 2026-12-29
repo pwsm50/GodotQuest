@@ -143,6 +143,11 @@ if ($Mode -eq "server-files") {
     exit 0
 }
 
+# The same rule as Shared/EqPlace.cs: in the project, or in %APPDATA% where the project has none and that one has.
+$eqHome = Join-Path $root "eq-files"
+$eqShared = Join-Path $env:APPDATA "CampCheck"
+if (-not (Test-Path -LiteralPath (Join-Path $eqHome "eq-assets")) -and (Test-Path -LiteralPath (Join-Path $eqShared "eq-assets"))) { $eqHome = $eqShared }
+
 # The folder that was picked in the game under "Game Files".
 $chosen = $null
 $choiceFile = Join-Path $env:APPDATA "Godot\app_userdata\Camp Check\assets.json"
@@ -155,11 +160,11 @@ if ($chosen -and $chosen.Assets) {
 }
 if ([string]::IsNullOrWhiteSpace($Assets)) {
     if (-not [string]::IsNullOrWhiteSpace($env:CAMPCHECK_EQ_ASSETS)) { $Assets = $env:CAMPCHECK_EQ_ASSETS }
-    else { $Assets = Join-Path $env:APPDATA "CampCheck\eq-assets" }
+    else { $Assets = Join-Path $eqHome "eq-assets" }
 }
 if ([string]::IsNullOrWhiteSpace($Cache)) {
     if (-not [string]::IsNullOrWhiteSpace($env:CAMPCHECK_GODOT_CACHE)) { $Cache = $env:CAMPCHECK_GODOT_CACHE }
-    else { $Cache = Join-Path $env:APPDATA "CampCheck\godot-cache" }
+    else { $Cache = Join-Path $eqHome "godot-cache" }
 }
 $Assets = [System.IO.Path]::GetFullPath($Assets)
 $Cache = [System.IO.Path]::GetFullPath($Cache)

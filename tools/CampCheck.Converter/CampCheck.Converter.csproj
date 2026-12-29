@@ -14,6 +14,7 @@
     <Compile Include="..\..\Shared\MapFileData.cs" Link="Shared\MapFileData.cs" />
     <Compile Include="..\..\Shared\ZoneBinary.cs" Link="Shared\ZoneBinary.cs" />
     <Compile Include="..\..\Shared\EqAssetsIndex.cs" Link="Shared\EqAssetsIndex.cs" />
+    <Compile Include="..\..\Shared\EqPlace.cs" Link="Shared\EqPlace.cs" />
     <Compile Include="..\..\Shared\EqAssetPaths.cs" Link="Shared\EqAssetPaths.cs" />
     <Compile Include="..\..\Shared\IconSheets.cs" Link="Shared\IconSheets.cs" />
   </ItemGroup>

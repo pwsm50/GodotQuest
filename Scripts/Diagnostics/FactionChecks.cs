@@ -130,6 +130,12 @@ internal static class FactionChecks
         var errors = new List<string>();
         void Check(bool ok, string what) { if (!ok) errors.Add(what); }
         var player = world.Player!;
+        // Has no peaceful town to test, but many kinds of creatures that move a standing.
+        if (world.ZoneCode == "feerrott")
+        {
+            KillLines(game, Check);
+            return Report(world.ZoneCode, errors) == 0;
+        }
         SpawnedNpc[] Folk() => game.Content.Npcs.Where(n => n.IsAlive && n.Def.Kind != NpcKind.Mob && n.Def.FactionGroup > 0).ToArray();
         var folk = Folk();
         var guard = folk.Where(n => n.Def.IsPeacefulGuard).OrderByDescending(n => FactionTable.Hits(n.Def.FactionGroup).Count).FirstOrDefault();
@@ -328,5 +334,31 @@ internal static class FactionChecks
         game.ChatInput("/faction");
         game.ChatInput("/con");
         return Report(world.ZoneCode, errors) == 0;
+    }
+
+    /// <summary>The chat tells a death first, then the standings, then the loot. Everything that moves a standing says so.</summary>
+    private static void KillLines(GameplaySession game, Action<bool, string> check)
+    {
+        var moving = game.Content.Npcs.Where(n => n.IsAlive && (n.Def.Kind is NpcKind.Mob or NpcKind.Guard) && game.Combat.Mobs.Any(m => m.DefId == n.Id) && FactionTable.Hits(n.Def.FactionGroup).Count > 0).OrderBy(n => n.Name != "Bouncer Flerb").DistinctBy(n => n.Def.FactionGroup).Take(6).ToList();
+        check(moving.Count > 0, "nobody here moves a standing");
+        foreach (var npc in moving)
+        {
+            var before = game.Factions.Snapshot();
+            var said = new List<string>();
+            int seen = game.Chat.Texts.Count();
+            game.Combat.DebugKill(game.Combat.Mobs.First(m => m.DefId == npc.Id));
+            said.AddRange(game.Chat.Texts.Skip(seen));
+            check(game.Chat.FeedForTest(0).Contains("[Faction] Your faction standing with "), "the chat window shows no line of the kind Faction");
+            var hits = FactionTable.Hits(npc.Def.FactionGroup);
+            foreach (var (faction, amount) in hits)
+            {
+                check(game.Factions.Earned(faction) - before.GetValueOrDefault(faction) == amount, $"{npc.Name}: {FactionTable.Name(faction)} should move by {amount}");
+                check(said.Any(t => t.StartsWith($"Your faction standing with {FactionTable.Name(faction)} ")), $"{npc.Name}: no line about {FactionTable.Name(faction)}");
+            }
+            int death = said.FindIndex(t => t.StartsWith(npc.Name + " dies!")), last = said.FindLastIndex(t => t.StartsWith("Your faction standing"));
+            int loot = said.FindIndex(t => t.StartsWith("You loot"));
+            check(death >= 0 && death < said.FindIndex(t => t.StartsWith("Your faction standing")) && (loot < 0 || last < loot), $"{npc.Name}: the order of the lines is {string.Join(" / ", said)}");
+            GD.Print($"FACTION {npc.Name}: {string.Join(" / ", said)}");
+        }
     }
 }

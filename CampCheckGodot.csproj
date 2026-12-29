@@ -8,6 +8,8 @@
     <RootNamespace>CampCheck</RootNamespace>
     <AssemblyName>CampCheckGodot</AssemblyName>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <!-- EverQuest's files, far too many to look through at every build. -->
+    <DefaultItemExcludes>$(DefaultItemExcludes);eq-files/**</DefaultItemExcludes>
     <!-- The game always runs as a Debug build. Without this, .NET leaves all of its code slow. -->
     <Optimize>true</Optimize>
   </PropertyGroup>

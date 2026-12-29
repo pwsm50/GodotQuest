@@ -117,8 +117,8 @@ K UI edit mode, X sit, Z crouch, Escape menu (Options sliders + Copy Diagnostics
   --skip-menu            Skip the main menu and start with a default Wood Elf Warrior (testing/quick start).
   --visual-test          Capture title, creation, world, Escape and character screens, then exit.
   --zone <code>          Converted zone code in the cache (default: last baked zone).
-  --cache <dir>          Local cache root (default: CAMPCHECK_GODOT_CACHE or %APPDATA%\CampCheck\godot-cache).
-  --assets <dir>         EQ asset root used to resolve the near mob glTF (default: CAMPCHECK_EQ_ASSETS or %APPDATA%\CampCheck\eq-assets).
+  --cache <dir>          Local cache root (default: CAMPCHECK_GODOT_CACHE or godot-cache beside the default eq-assets).
+  --assets <dir>         EQ asset root used to resolve the near mob glTF (default: CAMPCHECK_EQ_ASSETS or eq-files/eq-assets in the project, or %APPDATA%\CampCheck\eq-assets).
   --mobs <1..500>        Mob count (default 500, the top of the Phase 0 gate range).
   --near <0..64>         Maximum skinned near mobs (default 16); all remaining mobs use the far MultiMesh LOD.
   --near-distance <m>    Near-mob distance cap in meters (default 85).

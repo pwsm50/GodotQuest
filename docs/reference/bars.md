@@ -16,7 +16,13 @@ In every look but Plain, lost health stays pale for 0.4 seconds and drains in an
 ## How it works
 
 - `Scripts/UI/Gauge.cs` is the one bar of the whole interface: own, target, group, raid, pet and extended target frames, casting, breath, experience, advancement, songs, loading and setup.
-- `Shaders/bar.gdshader` draws it from distances, so it is sharp at any size and needs no pictures. The order of the looks there is that of `GaugeLook`.
+- `Shaders/bar.gdshader`, with the drawing in `bar.gdshaderinc`, draws it from distances, so it is sharp at any size and needs no pictures. The order of the looks there is that of `GaugeLook`.
+
+## Below the names of creatures
+
+Every creature that can be fought has a thin health bar below the name over its head, and a mana bar under that if it has mana. There are no numbers. `Scripts/World/NameBars.cs` sets them up, and `Shaders/name_bar.gdshader` draws them in the same looks. Both shaders share `bar.gdshaderinc`. They hide with the names, beyond 90 m.
+
+On a server the mana comes with the health (`CreatureVitals.Mana`).
 
 ## Rules for new code
 

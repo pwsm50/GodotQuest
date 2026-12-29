@@ -21,7 +21,7 @@ public partial class GameplaySession
 
     private void WireFactions()
     {
-        Factions.Message += text => Say(ChatKind.System, text);
+        Factions.Message += text => Say(ChatKind.Faction, text);
         // A kill can change standings while the spawns are being walked through, so this waits for the next tick.
         Factions.Changed += () => _reweigh = true;
         Character.EquipmentChanged += () => _reweigh = true;
@@ -30,6 +30,14 @@ public partial class GameplaySession
         Combat.FriendTarget = ChooseFriend;
         Combat.Befriended += Befriend;
         Factions.IsFighting = npc => _combatMobs.TryGetValue(npc.Id, out var mob) && mob.IsAlive && mob.Aggroed;
+    }
+
+    internal FactionWindow Standings { get; private set; } = null!;
+
+    private void MakeStandings()
+    {
+        AddChild(Standings = new FactionWindow(Factions, () => Target, () => Content.Npcs));
+        Sheet.OpenFactions += Standings.Toggle;
     }
 
     private void SettleFactions()

@@ -247,6 +247,7 @@ public partial class GameplaySession
                     }
                     else Info(TargetingSelf ? $"{Character.Name} · Level {Character.Level}" : "Select a target first.");
                     break;
+                case "/factions" when arg.Length==0: Standings.Toggle(); break;
                 case "/faction": case "/factions": FactionCommand(arg); break;
                 case "/assist": case "/ass":
                     if (TargetingSelf && Combat.Mobs.FirstOrDefault(m=>m.Aggroed && m.IsAlive && m.Holder==null && !m.AggroPet) is {} attacker)

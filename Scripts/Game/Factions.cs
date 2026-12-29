@@ -36,6 +36,8 @@ internal static class FactionTable
 
     internal static IEnumerable<int> Ids => Table.Factions.Keys;
     internal static string Name(int faction) => Table.Factions.TryGetValue(faction, out var f) ? f.N : "Faction" + faction;
+    /// <summary>Whether players know it by its name. The others are helpers of the data, such as "KOS_animal" or "Beta Neutral".</summary>
+    internal static bool IsNamed(int faction) => Exists(faction) && Name(faction) is var name && char.IsUpper(name[0]) && name != "Indifferent" && !name.Contains('_') && !name.Contains("KOS") && !name.StartsWith("Beta ");
     internal static bool Exists(int faction) => Table.Factions.ContainsKey(faction);
     /// <summary>The faction that judges the player for this group, or 0.</summary>
     internal static int Primary(int group) => Table.Groups.TryGetValue(group, out var g) ? Math.Max(0, g.P) : 0;
@@ -104,6 +106,10 @@ internal static class FactionTable
     };
 }
 
+/// <summary>The last time that a standing moved, or that it could not move any further, which is 0 points.</summary>
+/// <param name="When">Milliseconds since 1970.</param>
+public sealed record StandingChange(int Points, long When);
+
 /// <summary>One character's standing with every faction. Only what was earned is stored; race, class and deity are added when asked.</summary>
 public sealed class FactionBook
 {
@@ -111,6 +117,7 @@ public sealed class FactionBook
     private readonly Func<CharacterDraft> _draft;
     private readonly Func<int> _seenRace;
     private readonly Dictionary<int, int> _earned = new();
+    private readonly Dictionary<int, StandingChange> _changes = new();
     private (int Faction, int Points) _friendship;
 
     /// <summary>A line for the chat, such as "Your faction standing with Guards of Qeynos got better."</summary>
@@ -132,6 +139,8 @@ public sealed class FactionBook
     /// <summary>Points from kills and quests alone.</summary>
     public int Earned(int factionId) => _earned.GetValueOrDefault(factionId);
     internal IReadOnlyDictionary<int, int> AllEarned => _earned;
+    /// <summary>The last change of each standing.</summary>
+    internal IReadOnlyDictionary<int, StandingChange> Changes => _changes;
 
     internal (int Race, int Class, int Deity) Opinion(int factionId)
     {
@@ -197,7 +206,8 @@ public sealed class FactionBook
         string how = amount > 0 ? after == before ? "could not possibly get any better" : "got better"
             : after == before ? "could not possibly get any worse" : "got worse";
         Message?.Invoke($"Your faction standing with {FactionTable.Name(factionId)} {how}.");
-        if (after == before) return;
+        _changes[factionId] = new(after - before, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
+        if (after == before) { Changed?.Invoke(); return; }
         if (after == 0) _earned.Remove(factionId);
         else _earned[factionId] = after;
         Changed?.Invoke();
@@ -211,9 +221,11 @@ public sealed class FactionBook
 
     internal Dictionary<int, int> Snapshot() => new(_earned);
 
-    internal void Restore(IReadOnlyDictionary<int, int>? saved)
+    internal void Restore(IReadOnlyDictionary<int, int>? saved, IReadOnlyDictionary<int, StandingChange>? changes = null)
     {
         _earned.Clear();
+        _changes.Clear();
+        foreach (var (faction, change) in changes ?? new Dictionary<int, StandingChange>()) if (FactionTable.Exists(faction)) _changes[faction] = change;
         foreach (var (faction, points) in saved ?? new Dictionary<int, int>()) if (points != 0) _earned[faction] = points;
         Changed?.Invoke();
     }
