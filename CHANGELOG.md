@@ -1,5 +1,14 @@
 # EverQuest changelog
 
+## Unreleased — Every dungeon offers a private copy
+
+- Every dungeon now asks at its entrance: the open world or a private copy, for a single player, a group, a raid or a guild. See [the list](docs/reference/raid-copies.md).
+- Nothing in a private copy comes back to life. Whoever enters one is locked to it for 12 hours, and the window says so before they go in. They may leave and come back as often as they like. A raid boss killed in it makes that 3 days, as before. The open world stays unlimited. Raid planes follow the same rule.
+- The private lairs inside dungeons are gone, because their bosses are now in the copy of the whole dungeon. Nagafen's gate, the fire giants' gate, Vox's rock and the rock in the Hole are ordinary doors again. The crystals of bosses in open land stay.
+- The window of lockouts also shows dungeons. Lockouts from the old lairs count for their dungeon.
+- Hosts change the 12 hours with `copywait`.
+- A click on an exit right after changing zones no longer gets lost.
+
 ## Unreleased — Sunset Home for game masters
 
 - The 28 people of Sunset Home are back. 13 of them hand out what EverQuest's staff wore and used: 129 items, from the armor of Despair, Honor and the Seas to the Belt of Translocation. GM gear is free.

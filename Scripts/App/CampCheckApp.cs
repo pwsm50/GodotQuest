@@ -2645,6 +2645,14 @@ public abstract partial class CampCheckApp : Node3D
     /// <param name="to">A zone, or a private copy of one.</param>
     internal async Task TravelAsync(WorldSession world, string to, SpellDestination? place)
     {
+        // Right after a step into this zone the old one may still be on its way out. A click in that moment waits for it.
+        if (_changingZone && !_travelWaits && world == _session && world.Gameplay is { Entering: false })
+        {
+            _travelWaits = true;
+            double end = Clock + 5;
+            while (_changingZone && world == _session && Clock < end) await Frame();
+            _travelWaits = false;
+        }
         if (_changingZone || world != _session || world.Gameplay == null) return;
         if (AheadFor(world, to, place) is { } far) await StepOverAsync(world, far, ZoneNames.Of(to), place!);
         else await ChangeZoneAsync(to, ZoneNames.Of(to), arrival: place, toHome: place == null);
@@ -2659,6 +2667,7 @@ public abstract partial class CampCheckApp : Node3D
         await PrepareAsync(world.AssetsRoot, world.CacheRoot, zone, ahead: true);
     }
 
+    private bool _travelWaits;
     private static volatile System.Diagnostics.Process? _aheadJob;
 
     /// <summary>Somebody waits for the zone that is being converted.</summary>
