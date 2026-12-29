@@ -113,6 +113,28 @@ storm_rage={
 "value": 0.0
 }
 
+; Set by Scripts/World/Daylight.cs, for daylight.gdshaderinc: how much of the open sky reaches each spot around the camera, and the roofs of the whole zone.
+day_tex={
+"type": "sampler3D",
+"value": ""
+}
+day_from={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}
+day_roofs={
+"type": "sampler2D",
+"value": ""
+}
+day_field={
+"type": "vec4",
+"value": Vector4(0, 0, 1, 1)
+}
+day_ready={
+"type": "float",
+"value": 0.0
+}
+
 ; Set by Scripts/World/WorldEffects.cs from the settings: whether water mirrors what stands around it.
 water_mirror={
 "type": "float",
