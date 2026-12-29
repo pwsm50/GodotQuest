@@ -12,13 +12,12 @@ namespace CampCheck;
 // them and keeps the egg's rest. Each game shows the egg and their way in by itself. docs/reference/dragon-flight.md.
 public partial class GameplaySession
 {
-    private const float EggReachMeters = 7f, BodySeconds = 5f, JoinMeters = 55f;
+    private const float EggReachMeters = 7f, BodySeconds = 5f;
     private ArenaFight? _fight;
     private DragonEgg? _egg;
     /// <summary>The egg rests on the server.</summary>
     private bool _eggRests;
     private Vector3 _eggAt, _ringMiddle;
-    private bool _oneFell;
     private readonly Dictionary<string, float> _fallen = new();
 
     internal ArenaFight? DragonFight => _fight;
@@ -62,7 +61,12 @@ public partial class GameplaySession
         _egg.Position = _eggAt;
     }
 
-    private static NpcDef? DragonDef(ArenaFight.Dragon dragon) => MobCatalog.Catalog.ByKey(dragon.Key)?.Make(new Random(1));
+    private static NpcDef? DragonDef(ArenaFight.Dragon dragon)
+    {
+        if (MobCatalog.Catalog.ByKey(dragon.Key)?.Make(new Random(1)) is not { } def) return null;
+        def.MaxHp = ArenaFight.Health;
+        return def;
+    }
 
     // ------------------------------------------------------------------------------------------------ the egg
 
@@ -105,7 +109,7 @@ public partial class GameplaySession
     private string? WakeEgg(bool[] beaten, bool debug)
     {
         if (_fight!.WhyNot(d => beaten[Array.IndexOf(ArenaFight.Both, d)], debug) is { } no) return no;
-        (_fight.Since, _fight.Idle, _oneFell) = (0f, 0f, false);
+        (_fight.Since, _fight.Idle, _said) = (0f, 0f, 0);
         TurnFight(ArenaPhase.Arriving);
         TellArena("The prismatic egg blazes with light, and from far above two roars answer it.");
         return null;
@@ -115,11 +119,14 @@ public partial class GameplaySession
     {
         if (IsServer) Ear?.Told(_eggAt, ChatKind.Shout, text);
         else Say(ChatKind.Shout, text);
+        if (UserFolder.Test != null) Heard.Add(text);
     }
 
     private void TurnFight(ArenaPhase phase)
     {
         _fight!.Phase = phase;
+        // Test players split up for this fight.
+        _bandsChanged = true;
         if (IsServer) Ear?.FightTurned();
         else ShowFight();
     }
@@ -158,6 +165,12 @@ public partial class GameplaySession
         if (_egg != null) _egg.Awake = _fight.Phase == ArenaPhase.Quiet && !(IsShared ? _eggRests : _fight.Rests);
         if (_fight.Phase == ArenaPhase.Arriving) _fight.Since += dt;
         if (!RunsFight) return;
+        if (_dragonsWait != null) BringBack();
+        while (_fight.Phase == ArenaPhase.Arriving && _said < ArenaFight.Welcome.Length && ArenaFight.Welcome[_said].At <= _fight.Since)
+        {
+            var (_, who, text) = ArenaFight.Welcome[_said++];
+            Shout(who, text);
+        }
         // Whatever fell stays a moment, because its body lies down from the way it hung in the air.
         foreach (string id in _fallen.Keys.ToList())
         {
@@ -168,8 +181,8 @@ public partial class GameplaySession
         if (_fight.Phase == ArenaPhase.Arriving && _fight.Since >= ArenaFight.ArrivalSeconds)
         {
             foreach (var dragon in ArenaFight.Both) BringDragon(dragon);
-            _fight.Idle = 0f;
-            TurnFight(ArenaPhase.Fighting);
+            BeginFight();
+            TellArena(ArenaFight.Hurry);
         }
         else if (_fight.Phase == ArenaPhase.Fighting) RunFight(dt);
         // The egg wakes when its rest is over.
@@ -208,34 +221,10 @@ public partial class GameplaySession
         Content.RemoveScripted(npc);
     }
 
-    private void RunFight(float dt)
-    {
-        var alive = new List<(SpawnedNpc Npc, CombatMob Mob)>();
-        foreach (var dragon in ArenaFight.Both)
-        {
-            if (Content.FindNpc(dragon.Id) is { IsAlive: true } npc && _combatMobs.GetValueOrDefault(npc.Id) is { } mob) alive.Add((npc, mob));
-            else if (Content.FindNpc(dragon.Id) is { IsAlive: false } && _fallen.TryAdd(dragon.Id, BodySeconds)) _oneFell = true;
-        }
-        if (alive.Count == 0) { EndFight(); return; }
-        foreach (var (npc, mob) in alive)
-        {
-            if (!mob.Aggroed) continue;
-            _fight!.Idle = 0f;
-            // Whoever fights one of them fights both.
-            foreach (var (_, other) in alive)
-                if (!other.Aggroed && (mob.Holder ?? Combat) is { CanFight: true } foe && Engage(Content.FindNpc(other.DefId)!).Home.DistanceTo(new(foe.PlayerX, foe.PlayerY, foe.PlayerZ)) < JoinMeters) foe.Anger(other);
-        }
-        _fight!.Idle += dt;
-        if (_fight.Idle < (SomeoneNear(_ringMiddle, ArenaFight.NearMeters) ? ArenaFight.PatienceSeconds : ArenaFight.LonelySeconds)) return;
-        foreach (var (npc, _) in alive) RemoveDragon(npc);
-        TellArena("Nobody stands against the dragons. They rise from the Arena and are gone.");
-        EndFight();
-    }
-
-    /// <summary>The egg rests if at least one of them has fallen, or one could be killed over and over.</summary>
+    /// <summary>Both have fallen, and the egg rests.</summary>
     private void EndFight()
     {
-        _fight!.ReadyMs = _oneFell ? DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + ArenaFight.RestMs : 0;
+        _fight!.ReadyMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + ArenaFight.RestMs;
         TurnFight(ArenaPhase.Quiet);
         if (IsServer) Changed = true;
         else WorldChanged?.Invoke();

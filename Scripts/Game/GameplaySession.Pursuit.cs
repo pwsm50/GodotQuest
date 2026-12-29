@@ -252,7 +252,7 @@ public partial class GameplaySession
             if (!retreating && (mob.AttacksOnSight || mob.Wary)) TryAggro(npc, mob, at, player);
             if (!retreating && !mob.Aggroed && mob.AttacksOnSight && _bots.Count > 0) NoticeBots(npc, mob, at);
         }
-        else if (npc.Def.IsRaidBoss && at.DistanceTo(Engage(npc).Home) > RaidLeashMeters)
+        else if (npc.Def.IsRaidBoss && !ArenaFight.Flies(npc.Id) && at.DistanceTo(Engage(npc).Home) > RaidLeashMeters)
         {
             mob.Aggroed = false;
             mob.Effects.Clear();

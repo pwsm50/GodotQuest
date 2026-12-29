@@ -126,3 +126,28 @@ public sealed partial class CombatEngine
         }
     }
 }
+
+// The moves of the dragons in the Arena. docs/reference/dragon-flight.md.
+public sealed partial class CombatEngine
+{
+    /// <summary>A dragon's move reaches everybody this game plays: the player, their test players, and the pets of all of them.</summary>
+    /// <param name="percent">Of everybody's own health, instead of <paramref name="damage"/>.</param>
+    /// <param name="share">What part of it somebody feels who stands there.</param>
+    internal void DragonStrike(CombatMob mob, string name, ResistType resist, int damage, float percent, AbilityDef? look, Func<float, float, float, float> share, float outward, float upward)
+    {
+        int Of(int most, int strength, float part)
+            => (int)MathF.Ceiling((percent > 0f ? most * percent / 100f : damage * Math.Max(ArenaFight.LeastPercent, strength) / 100f) * part);
+        foreach (CombatEngine one in (Everyone?.Invoke() ?? []).Append(this).Distinct().Where(e => e.Aid == null && !e.Serves).ToList())
+        {
+            if (one._player.IsAlive && !one._feigned && !one.Away && share(one._playerX, one._playerY, one._playerZ) is > 0f and var part)
+            {
+                if (look != null) one.VisualEffect?.Invoke(look, null, false);
+                (one._hurtBy, one._hurtAt) = (mob, Environment.TickCount64);
+                one.HurtPlayer(mob, Of(one._player.MaxHp, one.SpellStrength(resist, one.PlayerResist(resist), mob.Level, one._player.Level, 0, true, targetIsPlayer: true), part), melee: false, magic: true, with: name);
+                if (outward > 0f && one._player.IsAlive && !one._player.IsInvulnerable) one.PlayerThrown?.Invoke(mob, outward, upward);
+            }
+            if (one._pet is { IsAlive: true } pet && pet.Creature != mob && (pet.Stands ? share(pet.X, pet.Y, pet.Z) : share(one._playerX, one._playerY, one._playerZ)) is > 0f and var its)
+                one.HurtPet(pet, mob, Of(pet.MaxHp, one.SpellStrength(resist, pet.Creature?.Resist(resist) ?? pet.Profile.Resists.GetValueOrDefault(resist, BaseResist), mob.Level, pet.Level, 0, true, targetIsPlayer: false), its), with: name);
+        }
+    }
+}

@@ -82,7 +82,7 @@ Nothing left to build. [Ladders](reference/ladders.md), ships, falls, drowning a
 | Gap | State | Size | From | Depends on |
 | --- | --- | --- | --- | --- |
 | **Raids playable by one person.** Up to 71 [test players](reference/test-players.md#raids-against-later-bosses) fill a raid, also on a server, in gear up to the Planes of Power. They beat seven bosses from Trakanon to Quarm on open ground. Nobody has tried it in the real zones, with helpers and scripts. | partial | M | Classic | On-screen tests |
-| **[Both dragons in the Arena](reference/dragon-flight.md).** Built and checked alone and on a server. The strength of the two together, the day of rest and the look with a real graphics card have not been tried. | partial | S | Own idea | A real raid |
+| **[Both dragons in the Arena](reference/dragon-flight.md).** Built and checked alone and on a server. Raids of test players have beaten them. A raid of real players on a server, the day of rest and the look with a real graphics card have not been tried. | partial | S | Own idea | A real raid |
 | **Epic weapons.** The scripts and the zones are in. Nobody has done one from start to end. | partial | M | Kunark | On-screen tests |
 | **The wars of Velious** come only from scripts that nobody has tested. The [Plane of Time](reference/plane-of-time.md) passes its check, but nobody has fought it. | partial | M | Velious on | On-screen tests |
 

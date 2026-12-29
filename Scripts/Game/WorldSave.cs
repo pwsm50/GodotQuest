@@ -40,6 +40,8 @@ internal sealed class WorldSave
 
     /// <summary>When the egg in the Arena wakes again, or 0.</summary>
     public long EggReadyMs { get; set; }
+    /// <summary>The dragons are in the Arena: what is left of the health of each, from 0 to 1.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] public float[]? Dragons { get; set; }
 
     // Offsets use the same zone origin as Spawn.X/Z. A saved pursuit is a
     // return journey, never a reference to a character in another session.
@@ -185,7 +187,7 @@ public partial class GameplaySession
     internal WorldSave CaptureWorld(string characterId)
     {
         var save = new WorldSave { Zone = _world.ZoneCode, CharacterId = characterId, SavedMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),
-            PopulationRevision = _world.ZoneCode == "gfaydark" ? 1 : Content.Population != null ? ZonePopulation.Revision : 0, Shops = Shops.Save(), Dropped = CaptureDropped(), EggReadyMs = _fight?.ReadyMs ?? 0 };
+            PopulationRevision = _world.ZoneCode == "gfaydark" ? 1 : Content.Population != null ? ZonePopulation.Revision : 0, Shops = Shops.Save(), Dropped = CaptureDropped(), EggReadyMs = _fight?.ReadyMs ?? 0, Dragons = DragonsLeft() };
         foreach (var npc in Content.Npcs)
         {
             bool created = npc.Id.StartsWith("debug_", StringComparison.Ordinal);
@@ -223,7 +225,7 @@ public partial class GameplaySession
         if (save == null) return;
         Shops.Restore(save.Shops);
         RestoreDropped(save.Dropped);
-        if (_fight != null) _fight.ReadyMs = save.EggReadyMs;
+        if (_fight != null) (_fight.ReadyMs, _dragonsWait) = (save.EggReadyMs, save.Dragons);
         float slept = save.SleptMs > 0 ? MathF.Max(0f, (DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() - save.SleptMs) / 1000f) : 0f;
         float rested = save.SavedMs > 0 ? Math.Clamp((DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() - save.SavedMs) / 1000f / CombatEngine.EffectTickSeconds * CombatEngine.RestPercent / 100f, 0f, 1f) : 0f;
         foreach (var (id,state) in save.Actors)

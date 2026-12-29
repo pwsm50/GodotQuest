@@ -633,6 +633,7 @@ internal sealed partial class SharedZone : IZoneEar
         foreach (int item in items) w.Write(item);
     }
 
+    public void DragonMoved(DragonDeed deed) => All(Msg.DragonMoves, deed.Write);
     public void FightTurned() => All(Msg.Egg, _game.WriteFight);
     public void Laid(int number, int item, Vector3 at) => All(Msg.Things, w => WriteThings(w, [(number, item, at)]));
     public void Lifted(int number) => All(Msg.ThingGone, w => w.Write(number));

@@ -30,6 +30,7 @@ internal interface IZoneEar
     void Holds(SpawnedNpc npc) { }
     /// <summary>The fight in the Arena has come to its next part.</summary>
     void FightTurned() { }
+    void DragonMoved(DragonDeed deed) { }
     void UseDoor(int id, bool open);
     void Dropped(int number, DroppedThing thing);
     void Undropped(int number);

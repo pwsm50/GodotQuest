@@ -49,6 +49,10 @@ public partial class ContentWorldRenderer : Node3D
         public bool Splits = true;
         /// <summary>It is always in the air and moves as in <see cref="DragonFlight"/>, however far away the player is.</summary>
         public bool Flies;
+        /// <summary>For such a dragon: what bends its neck and tail, and how long it is still busy with a move.</summary>
+        public DragonPose? Pose;
+        public Tween? PoseWay;
+        public float Gathers;
         /// <summary>Set for those whose body follows the way they swim.</summary>
         public SwimTilt? Tilt;
         public SwimShape? Shape;
@@ -405,6 +409,8 @@ public partial class ContentWorldRenderer : Node3D
         if (!_actors.TryGetValue(npcId, out Actor? actor)) return false;
         // A flinch never cuts off a swing that is already under way.
         if (state == AvatarAnimState.Damage && actor.ShotRemaining > 0f) return false;
+        // A dragon in the middle of a move neither bites nor flinches.
+        if (actor.Gathers > 0f && state is AvatarAnimState.Damage or AvatarAnimState.Attack && actor.Gathers > 0f) return true;
         if (Overlay(actor) is { } shot && ShotClip(actor.AnimPlayers[0], state) is { } swing)
         {
             double seconds = NearMobTemplate.ConfigureClip(actor.AnimPlayers[0].Player, swing, loop: false);
@@ -616,6 +622,7 @@ public partial class ContentWorldRenderer : Node3D
     {
         TickFlights(delta);
         TickArrival(delta);
+        TickJets(delta);
         foreach (Actor a in _actors.Values)
         {
             SpawnedNpc npc = a.Npc;
@@ -667,6 +674,7 @@ public partial class ContentWorldRenderer : Node3D
             if (a.Label.Visible != show) a.Label.Visible = show;
             ShowHolding(a);
             if (sleep) { a.HasLastPosition = false; continue; }
+            if (a.Gathers > 0f) a.Gathers -= delta;
             if (delta > 0f && a.ShotRemaining > 0f)
             {
                 a.ShotRemaining -= delta;

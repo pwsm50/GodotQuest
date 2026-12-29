@@ -36,6 +36,7 @@ A warrior in best gear has about 2,700 health at level 50, 4,200 at 60 with Kuna
 ## Behavior
 
 - Everyone in one group or raid shares a camp and one enemy to bring down first. When health, mana and buffs are up, one of them pulls a visible mob from within 60 m, up to three levels above the group. A raid goes six levels higher, and with 12 or more also takes on raid bosses up to 15 levels above. It takes a boss only from within 35 m, since one that is led 60 m from its home goes back and heals. A single test player roams and fights alone.
+- Against [both dragons in the Arena](dragon-flight.md#their-moves) a raid splits its groups into two halves. Each holds its own dragon far outside, and stops striking when that one is hurt more than the other.
 - Tanks hold and taunt, healers heal by need, enchanters, bards and necromancers put extra mobs to sleep, and wizards and others root them if nobody can. Everyone buffs the group and then the raid, you included once you have joined. Casters slow, snare and curse the enemy and hold back when they are about to draw it away from the tank. Pets fight along. Bards sing one melody in battle and one at rest.
 - Until you join, they leave alone whatever is after you, so step back from an aggressive mob you summon for them. An area spell of the mob that hits them brings them into the fight, unless you have already hurt it.
 - Once you join, the camp follows you, the group helps with what you attack, and `/assist Name` targets what someone fights. Click a test player to cast your healing and buffs on them.

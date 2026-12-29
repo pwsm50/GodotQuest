@@ -5,6 +5,7 @@ Not EverQuest's: Paul's own version of the two old dragons. Beaten in their lair
 ## In their lairs
 
 - A kill works as before: experience, faction, loot, respawn. Instead of a body, the dragon takes the last blow, flies out through the hole above its lair and is gone after about 13 seconds. That is only a picture, made in every player's game. Somewhere else, for example after `/summonmob`, it rises from where it was.
+- On the way out each of them curses the thieves three times, the last time from far above, with a hint at where they will meet: "where Discord reigns within".
 - The loot is in an iron chest that falls where the dragon was beaten. It is the chest from Nagafen's own lair (`chest3` in `soldungb`), read from the prepared zone, or a plain one without it. Either mouse button opens the loot window. To saves, looting rules and other players it is an ordinary corpse with `Remains.Chest` set.
 - Everyone who gets credit for the kill has "beaten" the dragon from then on. The character keeps that with its quest marks (`beaten_nagafen`, `beaten_vox`). Kills from before this existed do not count.
 
@@ -12,21 +13,44 @@ Not EverQuest's: Paul's own version of the two old dragons. Beaten in their lair
 
 - **The egg** stands in the inner gate, between the signs "Discord Reigns Within". A click from up to 7 m away calls the dragons, if that character has beaten both. In debug mode it always answers. On a server the host has to allow debug mode for the account.
 - **The arrival** takes 31 seconds: out of the sky, once around the ring, and over the platform, facing each other.
-- **The fight.** Their wings beat however far away the player is, while other creatures stand still beyond 120 m. They have the same strength, spells and loot as at home. They fly all the time, drawn 4 m above the ground, and count as standing on it, like bats. Both attack whoever comes within 60 m, and whoever fights one fights both. They stay within 60 m of their places, like all raid bosses. Nagafen's rule against characters above level 52 belongs to his lair and is not used here.
-- **The end.** Here they die and leave ordinary bodies. After that the egg rests for a day, dark. It also rests if only one of them died. If nobody fights them for 5 minutes, or for 45 seconds with nobody near, they fly off, and the egg can be used again at once unless one had died.
+- **The dialog.** While they come, both shout at whoever touched their egg, and each line holds a hint at a rule below. In the fight every move has a line that announces it, and some have a taunt.
+- **The fight.** A raid of 24 is meant to split into two halves that talk about health all the time. Their wings beat however far away the player is, while other creatures stand still beyond 120 m. They fly all the time, drawn 4 m above the ground, and count as standing on it, like bats. Both attack whoever comes within 60 m, and whoever fights one fights both: the other one takes whoever is nearest to it. They never give up and go home, however far they are led.
+- **They stay.** Nothing makes them leave. When nobody has fought them for 10 seconds, both are whole again and wait for the next raid, also for people who have beaten neither. They are still there after everybody has left the zone or the server was started again. As long as they are there the egg does nothing.
+- **The end.** Here they die and leave ordinary bodies. The survivor does not heal, not even after a rest. After both are dead the egg rests for a day, dark.
 
-The length of the rest, the waiting times and the unchanged strength are choices, not checked with a real raid.
+### Their moves
+
+Nothing of the single fights is used here: no spells, no summoning, no immunity against spells from afar, none of the other abilities, and not Nagafen's rule against characters above level 52. Resistances and the immunity against sleep, charm, stun and fear stay. In their lairs nothing has changed.
+
+| Move | Whom it strikes | Damage | Notice | Every |
+| --- | --- | --- | --- | --- |
+| Breath | 35 degrees to both sides of where it looks, 45 m. Everybody else within 60 m gets a quarter, also under the belly | 350, less with resistance, at least a quarter of it | 1.8 s | 14 to 18 s |
+| Snapped breath | The head turns to somebody it is not fighting. 20 degrees to both sides, the same quarter for the others | 350, the same | 1.2 s | 17 to 24 s |
+| Wing buffet | 100 degrees to both sides, 20 m. Throws back | 140 | 0.9 s | 20 to 28 s |
+| Tail rake | Behind it, 22 m. Throws back | 250 | 0.9 s | 12 to 18 s |
+| Too close | Everybody within 130 m, while the two are less than 30 m apart. Begins after 1.5 s | 8% of one's own health, then 1.5% more each time: dead with the 8th | A shout | 1 s |
+| Uneven | The same, while one has over 2% more health than the other, also after one has died. Begins after 3 s | 7%, then 1% more each time: dead with the 10th | A shout | 2.5 s |
+
+- The flanks, between wings and tail, are the safe place.
+- Moving them apart or bringing them level ends the last two at once.
+- Neither falls below 1% while the other has more than 2%.
+- Each has 25,000 health. 23 test players of level 50 in the best gear won narrowly, in 190 seconds with 11 deaths. With more health (40,000) and stronger moves (500 for a breath) 23 of level 60 won in 117 seconds without a death.
+
+The numbers, the time of rest and the distances are choices, not checked with a raid of real players.
 
 ## Who decides what online
 
 | | Owner |
 | --- | --- |
-| Whether the egg answers, when they come and leave, the egg's rest | The server. The rest is in its save of the zone (`EggReadyMs`). |
+| Whether the egg answers, when they come, the egg's rest, whether they are still there | The server. It is in its save of the zone (`EggReadyMs`, `Dragons` with the health left of each). |
+| Every move: which, when, where to, and what they say in the Arena | The server |
+| What a move does to a player, their test players and pets | The player's game, from where they stand when it lands |
+| What they say on their escape | Each game by itself |
 | The two creatures | The server, like all others. Ids `quest_arena_nagafen` and `quest_arena_vox`, so they are never saved. |
 | Which dragons a character has beaten | The player's game. The server says who gets credit for a kill. |
 | Egg, arrival, escape, chest | Each game draws them. Somebody who comes later sees the arrival where it is by then. |
 
-One message, `Msg.Egg`, goes both ways: a game sends which dragons its character has beaten, and the server sends phase, seconds since the start, and whether the egg rests.
+One message, `Msg.Egg`, goes both ways: a game sends which dragons its character has beaten, and the server sends phase, seconds since the start, and whether the egg rests. `Msg.DragonMoves` goes from the server to everybody in the zone, once when a dragon gathers and once when the move lands.
 
 ## Files
 
@@ -34,10 +58,14 @@ One message, `Msg.Egg`, goes both ways: a game sends which dragons its character
 | --- | --- |
 | Rules, places, times | `Scripts/Game/ArenaFight.cs` |
 | Egg, calling, fight, messages | `Scripts/Game/GameplaySession.Arena.cs` |
+| Moves, their numbers, all dialog | `Scripts/Game/ArenaFight.Moves.cs` |
+| When they use them, punishments, rest | `Scripts/Game/GameplaySession.ArenaMoves.cs` |
+| How test players split | `Scripts/Game/GameplaySession.BotDragons.cs` |
+| How the moves look | `Scripts/World/ContentWorldRenderer.DragonMoves.cs`, `Scripts/World/DragonPose.cs` |
 | Escape, arrival, chest | `Scripts/World/ContentWorldRenderer.Dragons.cs` |
 | The egg's look | `Scripts/World/DragonEgg.cs` |
 | Movements | `Scripts/World/DragonFlight.cs`, `Scripts/World/Animations/DragonFlight.json`, made by [tools/dragon-flight](../../tools/dragon-flight/README.md) |
 
 ## Check
 
-`CAMP_CHECK_FEEL_ONLY=dragons` with `--self-test --zone soldungb`, `permafrost` or `arena`, and `CAMP_CHECK_ONLINE_ONLY=dragons` with two players. They need the real zones and the model `dra`. With a display the first one takes pictures named `egg-*`, `arrival-*`, `fight-*` and `dragon-*`.
+`CAMP_CHECK_FEEL_ONLY=dragons` with `--self-test --zone soldungb`, `permafrost` or `arena`, and `CAMP_CHECK_ONLINE_ONLY=dragons` with two players. They need the real zones and the model `dra`. With a display the first one takes pictures named `egg-*`, `arrival-*`, `fight-*`, `move-*`, `clash` and `dragon-*`. `CAMP_CHECK_DRAGONS="best 50"` with the Arena lets a raid of test players fight them instead.

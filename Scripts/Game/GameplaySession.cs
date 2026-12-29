@@ -269,7 +269,7 @@ public partial class GameplaySession : Node
             if(LootPanel.Visible) LootPanel.RefreshList();
         };
         Content.NpcKilled+=(npc,_)=>{
-            if(ArenaFight.Escapes(npc)) Actors.FlyAway(npc);
+            if(ArenaFight.Escapes(npc)) { Actors.FlyAway(npc); SayFarewell(npc); }
             if(!npc.KillCredited) { Actors.ShowUnclaimedCorpse(npc); return; }
             Factions.Kill(npc.Def.FactionGroup);
             NoteDragon(npc);
@@ -1310,6 +1310,7 @@ public partial class GameplaySession : Node
         TickQuests(step);
         TickDropped(step);
         TickFight(step);
+        TickFarewell(step);
         if (Character.IsAlive) Macros.Tick(delta,Combat.IsCasting);
         else Macros.Stop();
 

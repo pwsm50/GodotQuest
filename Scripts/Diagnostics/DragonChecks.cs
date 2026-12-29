@@ -1,5 +1,6 @@
 using CampCheck.Game;
 using CampCheck.Game.Characters;
+using CampCheck.Game.Combat;
 using CampCheck.Game.Content;
 using CampCheck.Net;
 using CampCheck.World;
@@ -35,7 +36,8 @@ internal static class DragonChecks
         world.Gameplay!.Character.SetLevel(60);
         world.Gameplay.Character.RestoreAll();
         world.Gameplay.Character.DebugUnkillable = true;
-        if (world.ZoneCode == ArenaFight.Zone) await Arena(world, Check, Until, capture);
+        if (world.ZoneCode == ArenaFight.Zone && OS.GetEnvironment("CAMP_CHECK_DRAGONS") is { Length: > 0 } raid) await Raid(world, Check, Until, raid, capture);
+        else if (world.ZoneCode == ArenaFight.Zone) await Arena(world, Check, Until, capture);
         else await Lair(world, Check, Until, capture);
         return passed;
     }
@@ -68,6 +70,20 @@ internal static class DragonChecks
         check(fight.WhyNot(Beaten, false) == null, "whoever has beaten both can");
         fight.ReadyMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + ArenaFight.RestMs;
         check(fight.WhyNot(Beaten, false)?.Contains("24 hours") == true && fight.WhyNot(Beaten, true) == null, "after a victory the egg rests, except in debug mode");
+        float Feels(DragonMove move, float degrees, float meters) => ArenaFight.Share(move, meters * MathF.Cos(Mathf.DegToRad(degrees)), meters * MathF.Sin(Mathf.DegToRad(degrees)));
+        check(Feels(DragonMove.Breath, 30, 40) == 1f && Feels(DragonMove.Breath, -30, 40) == 1f && Feels(DragonMove.Breath, 60, 20) == .25f && Feels(DragonMove.Breath, 180, 2) == .25f && Feels(DragonMove.Breath, 0, 55) == .25f && Feels(DragonMove.Breath, 0, 70) == 0f,
+            "the breath strikes a cone, and a quarter of it everybody else near, also under the belly");
+        check(Feels(DragonMove.Snap, 15, 40) == 1f && Feels(DragonMove.Snap, 30, 20) == .25f, "the snapped breath is narrower");
+        check(Feels(DragonMove.Buffet, 90, 15) == 1f && Feels(DragonMove.Buffet, 115, 15) == 0f && Feels(DragonMove.Rake, 180, 15) == 1f && Feels(DragonMove.Rake, 115, 15) == 0f && Feels(DragonMove.Rake, 0, 5) == 0f, "wings strike ahead and beside, the tail behind, and the flank between them is free");
+        int Lasts(Func<int, float> percent) { float sum = 0; int n = 0; while (sum < 100f) sum += percent(n++); return n; }
+        check(Lasts(ArenaFight.ClashPercent) == 8 && Lasts(ArenaFight.UnevenPercent) == 10, "without healing 8 blasts kill when they are too close, and 10 when they are uneven");
+        foreach (var d in ArenaFight.Both)
+        {
+            var home = Game.Combat.MobClassDatabase.Find(d.Type, d.Key.Split('/')[0], d.Name, 55);
+            var bare = ArenaFight.Bare(home);
+            check(home.Spells.Entries.Count > 0 && home.Has(Game.Combat.MobSpecial.Summon) && bare.Spells.Entries.Count == 0 && bare.Spells.Proc == null && !bare.Has(Game.Combat.MobSpecial.Summon) && !bare.Has(Game.Combat.MobSpecial.NoSpellsFromAfar),
+                $"{d.Name} brings none of the abilities from home ({string.Join(", ", home.Specials.Keys)}; here {string.Join(", ", bare.Specials.Keys)})");
+        }
     }
 
     private static async Task Picture(WorldSession world, Func<string, double, Task>? capture, string name, Vector3 from, Vector3 to, float fov = 65)
@@ -119,7 +135,10 @@ internal static class DragonChecks
             await until(() => true, "", 1);
             await host(world);
         }
-        check(top > 38f && game.Actors.FlightCount == 0, $"it rose {top:0} m and is gone");
+        check(top > 38f && game.Actors.FlightCount == 0, $"it rose {top:0} m and is gone after {(Time.GetTicksMsec() - began) / 1000f:0.0} s");
+        int whose = Array.IndexOf(ArenaFight.Both, dragon);
+        await until(() => game.Heard.Count >= ArenaFight.Farewell[whose].Length, "its last words", 14);
+        check(game.Heard.Count == ArenaFight.Farewell[whose].Length && game.Heard.All(l => l.StartsWith(npc.Name)), $"it speaks {game.Heard.Count} times on its way out");
         await until(() => Time.GetTicksMsec() - began > 9500, "", 12);
         var chest = game.Actors.CorpseOf(left!.Id)!.GetNode<Node3D>("Model");
         check(chest.Visible && MathF.Abs(chest.Position.Y) < .01f, "the chest lies on the ground");
@@ -178,15 +197,26 @@ internal static class DragonChecks
         await until(() => Time.GetTicksMsec() - now > 300, "a moment", 5);
         check(away > 130f && !wings.Where((w, i) => !w.Active || w.CurrentAnimationPosition == before[i]).Any(), $"their wings beat although the player is {away:0} m away");
         check(both.All(n => game.MobOf(n) is { Aggroed: false }), "nobody fights yet");
-        player.TeleportTo(middle + new Vector3(0, .5f, 12));
-        await until(() => both.All(n => game.MobOf(n)!.Aggroed), "both to attack", 10);
-        check(true, "both attack whoever comes onto the platform");
-        if (capture != null) for (int i = 1; i < 9; i++) { await until(() => true, "", 1); await capture("wait", .35); await Picture(world, capture, $"fight-{i}", middle + new Vector3(12, 10, 42), player.GlobalPosition + Vector3.Up * 6f, 75); }
-        game.Combat.DebugKill(game.MobOf(both[0])!);
+        check(game.Heard.Count(l => l.Contains("shouts, '")) >= ArenaFight.Welcome.Length, "they have said all their lines on the way in");
+        check(both.All(n => game.MobOf(n) is { MaxHp: ArenaFight.Health, Profile.Spells.Entries.Count: 0 }), "they have their own strength and none of the spells from home");
+        check(game.CaptureWorld("").Dragons is [1f, 1f], "the save of the zone knows that they are here");
+        await Moves(world, game, both, check, until, capture);
+        void Cut(int i, float to) => game.Combat.DamageMob(game.MobOf(both[i])!, (int)(game.MobOf(both[i])!.Hp - ArenaFight.Health * to / 100f), "a check");
+        Cut(0, 1.8f);
+        Cut(1, 1.9f);
+        await until(() => game.MobOf(both[0])!.LeastHp == 0 && game.MobOf(both[1])!.LeastHp == 0, "both to be nearly beaten", 5);
+        game.Combat.DamageMob(game.MobOf(both[0])!, 5000, "a check");
         check(!both[0].IsAlive && game.Actors.FlightCount == 0 && game.Loot.Pending.Any(c => c is { Chest: false } && c.Name == both[0].Name), "here Nagafen dies and leaves his body");
         await Picture(world, capture, "fight-fall", middle + new Vector3(12, 10, 42), new Vector3(both[0].WorldX, both[0].WorldY + 4, both[0].WorldZ), 75);
-        if (capture != null) { await capture("wait", 3); await Picture(world, capture, "fight-body", new Vector3(both[0].WorldX, both[0].WorldY + 10, both[0].WorldZ + 26), new Vector3(both[0].WorldX, both[0].WorldY + 2, both[0].WorldZ), 75); }
+        await until(() => game.CaptureWorld("").Dragons is [0f, > 0f and < .02f], "the save to know who is left", 3);
         check(fight.Phase == ArenaPhase.Fighting && both[1].IsAlive, "Vox fights on");
+        await until(() => true, "", 1);
+        await until(() => game.MobOf(both[1])!.LeastHp == 0, "a tick", 1);
+        game.TickForTest(.05f, 1);
+        int left = game.MobOf(both[1])!.Hp;
+        game.MobOf(both[1])!.Hp += 5000;
+        await until(() => game.MobOf(both[1])!.Hp <= left, "Vox not to heal", 3);
+        check(true, "whoever is left does not heal");
         game.Combat.DebugKill(game.MobOf(both[1])!);
         await until(() => fight.Phase == ArenaPhase.Quiet, "the end", 3);
         check(fight.Rests && game.CaptureWorld("").EggReadyMs == fight.ReadyMs, "the egg rests, and the save of the zone knows");
@@ -196,16 +226,154 @@ internal static class DragonChecks
         check(fight.Phase == ArenaPhase.Quiet, "nobody can call them again now");
         await until(() => game.Egg!.Life == 0f, "the egg to go dark", 10);
         await Picture(world, capture, "egg-dark", egg + new Vector3(1.4f, 1.7f, 3.4f), egg + Vector3.Up * 1.1f, 55);
-        // Nobody fights them.
+        // A zone that stops with both of them there has them again when it starts.
         fight.ReadyMs = 0;
+        var saved = game.CaptureWorld("");
+        check(saved.Dragons == null, "a zone without them saves none");
+        game.BringBackForTest([.5f, .4f]);
+        await until(() => fight.Phase == ArenaPhase.Fighting && ArenaFight.Both.All(d => game.Content.FindNpc(d.Id) is { } n && game.MobOf(n)!.Hp == ArenaFight.Health), "both from the save", 5);
+        check(true, "both come back from the save, whole");
         game.TouchEgg();
-        await until(() => fight.Phase == ArenaPhase.Fighting, "the second arrival", 60);
-        fight.Idle = ArenaFight.PatienceSeconds;
-        await until(() => fight.Phase == ArenaPhase.Quiet, "them to lose patience", 5);
-        check(!fight.Rests && game.Actors.FlightCount == 2, "without a fight they fly off, and the egg does not rest");
-        await Picture(world, capture, "fight-leave", middle + new Vector3(8, 10, 60), middle + Vector3.Up * 14f, 75);
+        check(fight.Phase == ArenaPhase.Fighting, "the egg does nothing while they are here");
     }
 
+    /// <summary>Each move by itself, what it does to a player, and what the raid is punished for.</summary>
+    private static async Task Moves(WorldSession world, GameplaySession game, SpawnedNpc[] both, Action<bool, string> check, Func<Func<bool>, string, double, Task> until, Func<string, double, Task>? capture)
+    {
+        var fight = game.DragonFight!;
+        var player = world.Player!;
+        Vector3 middle = game.RingMiddle;
+        Vector3 At(int i) => new(both[i].WorldX, both[i].WorldY, both[i].WorldZ);
+        Vector3 Beside(int i, float degrees, float meters) => At(i) + new Vector3(MathF.Sin(both[i].Yaw + Mathf.DegToRad(degrees)), .02f, MathF.Cos(both[i].Yaw + Mathf.DegToRad(degrees))) * meters;
+        var deeds = new List<DragonDeed>();
+        var hurt = new List<int>();
+        var thrown = 0;
+        game.DragonActed += d => { deeds.Add(d); if (d.Lands && d.Percent == 0f) GD.Print($"DRAGONS info {ArenaFight.Both[d.Who].Name}: {d.Move}"); };
+        game.Combat.DamageReceived += (mob, amount) => { if (ArenaFight.Flies(mob.DefId)) hurt.Add(amount); };
+        game.Combat.PlayerThrown += (_, _, _) => thrown++;
+        player.TeleportTo(middle + new Vector3(0, .5f, 12));
+        await until(() => both.All(n => game.MobOf(n)!.Aggroed), "both to attack", 10);
+        check(true, "both attack whoever comes onto the platform");
+        // Held in place, so that only the moves count.
+        foreach (var n in both)
+        {
+            game.MobOf(n)!.AttackTimer = 600;
+            game.MobOf(n)!.Effects.Add(new ActiveEffect { Id = "check:root", Name = "Held", IsRoot = true, IsDebuff = true, DurationSeconds = 900, RemainingSeconds = 900 });
+        }
+        game.HastenMove(0, null);
+        game.HastenMove(1, null);
+        int number = 0;
+        foreach (var (move, degrees, meters, share) in new[]
+        {
+            (DragonMove.Breath, 0f, 25f, 1f), (DragonMove.Breath, 0f, 3f, 1f), (DragonMove.Snap, 0f, 24f, 1f), (DragonMove.Buffet, 0f, 12f, 1f), (DragonMove.Rake, 180f, 12f, 1f),
+        })
+        {
+            int who = number++ % 2;
+            game.LooksForTest = move == DragonMove.Rake ? both[who].Yaw : null;
+            var spot = Beside(who, degrees, meters);
+            player.TeleportTo(spot);
+            foreach (var n in both) game.MobOf(n)!.AttackTimer = 600;
+            await until(() => player.GlobalPosition.DistanceTo(spot) < 2f, "the player's place", 3);
+            deeds.Clear();
+            game.HastenMove(who, move);
+            float health = 0;
+            await until(() => deeds.Any(d => !d.Lands && d.Move == move), $"the warning of {move}", 8);
+            bool warned = !deeds.Any(d => d.Lands && d.Move == move);
+            player.TeleportTo(spot);
+            hurt.Clear();
+            if (capture != null && !deeds.Any(d => d.Lands)) await Picture(world, capture, $"move-{number}-{move}-a", At(who) + new Vector3(14, 12, 40), At(who) + Vector3.Up * 6f, 75);
+            await until(() => deeds.Any(d => d.Lands && d.Move == move), $"{move}", 8);
+            health = hurt.Sum();
+            if (capture != null) for (int shot = 0; shot < 2; shot++) { await capture("wait", .25); await Picture(world, capture, $"move-{number}-{move}-{(char)('b' + shot)}", At(who) + new Vector3(14, 12, 40), At(who) + Vector3.Up * 6f, 75); }
+            check(warned && health > 0, $"{move} by {both[who].Name}: a warning first, then {health:0} damage");
+            game.HastenMove(who, null);
+        }
+        game.LooksForTest = null;
+        check(thrown >= 2, "wings and tail throw the player back");
+        // Too close, and apart again.
+        deeds.Clear();
+        hurt.Clear();
+        game.PutDragon(both[0], middle + new Vector3(10, 0, 0));
+        game.PutDragon(both[1], middle - new Vector3(10, 0, 0));
+        player.TeleportTo(middle + new Vector3(0, .05f, 16));
+        await until(() => deeds.Count(d => d.Move == DragonMove.Clash) >= 4, "the blasts", 10);
+        var blasts = deeds.Where(d => d.Move == DragonMove.Clash).ToList();
+        check(blasts.Zip(blasts.Skip(1)).All(p => p.Second.Percent > p.First.Percent && p.First.Who != p.Second.Who) && hurt.Count >= 4 && hurt[^1] > hurt[0], $"too close to each other they strike everyone, harder each time ({string.Join(", ", hurt)} of {game.Character.MaxHp})");
+        await Picture(world, capture, "clash", middle + new Vector3(8, 14, 60), middle + Vector3.Up * 8f, 75);
+        game.PutDragon(both[0], middle + new Vector3(40, 0, 0));
+        await until(() => !game.DragonsClash, "peace between them", 3);
+        int count = deeds.Count(d => d.Move == DragonMove.Clash);
+        ulong now = Time.GetTicksMsec();
+        await until(() => Time.GetTicksMsec() - now > 2200, "a moment", 5);
+        check(deeds.Count(d => d.Move == DragonMove.Clash) == count, "apart they stop");
+        // Uneven wounds.
+        game.Combat.DamageMob(game.MobOf(both[0])!, ArenaFight.Health * 19 / 1000, "a check");
+        now = Time.GetTicksMsec();
+        await until(() => Time.GetTicksMsec() - now > 3600, "a moment", 6);
+        check(!deeds.Any(d => d.Move == DragonMove.Uneven), "1.9 percent apart they bear it");
+        game.Combat.DamageMob(game.MobOf(both[0])!, ArenaFight.Health * 30 / 1000, "a check");
+        await until(() => deeds.Count(d => d.Move == DragonMove.Uneven) >= 2, "the blasts for uneven wounds", 10);
+        check(true, "4.9 percent apart they strike everyone");
+        game.Combat.DamageMob(game.MobOf(both[1])!, ArenaFight.Health * 40 / 1000, "a check");
+        await until(() => !game.DragonsUneven, "even wounds", 3);
+        check(true, "even again they stop");
+        game.Combat.DamageMob(game.MobOf(both[0])!, 500_000, "a check");
+        check(both[0].IsAlive && game.MobOf(both[0])!.Hp == ArenaFight.Health / 100, "one cannot be killed while the other is strong");
+        // Far from home, and then left alone.
+        foreach (var n in both) game.MobOf(n)!.Effects.Clear();
+        int wounded = game.MobOf(both[1])!.Hp;
+        game.PutDragon(both[1], middle + new Vector3(-95, 0, 20));
+        player.TeleportTo(middle + new Vector3(-100, 1f, 20));
+        now = Time.GetTicksMsec();
+        await until(() => Time.GetTicksMsec() - now > 1500, "a moment", 5);
+        check(game.MobOf(both[1]) is { Aggroed: true } far && far.Hp == wounded, $"{Planar(At(1), middle):0} m from the middle it does not give up");
+        player.TeleportTo(game.EggAt + new Vector3(3, .3f, 3));
+        game.Combat.LoseAll();
+        await until(() => both.All(n => game.MobOf(n) is { Aggroed: false, Hp: ArenaFight.Health }), "both to be whole again", 40);
+        check(fight.Phase == ArenaPhase.Fighting && both.All(n => n.IsAlive), "when nobody is left they stay, whole again");
+        static float Planar(Vector3 a, Vector3 b) => new Vector2(a.X - b.X, a.Z - b.Z).Length();
+    }
+
+    /// <summary>A raid of test players fights both. CAMP_CHECK_DRAGONS is the order that brings them, such as "best 50".</summary>
+    private static async Task Raid(WorldSession world, Action<bool, string> check, Func<Func<bool>, string, double, Task> until, string order, Func<string, double, Task>? capture)
+    {
+        var game = world.Gameplay!;
+        var fight = game.DragonFight!;
+        if (int.TryParse(order.Split(' ')[^1], out int level) && level > 50) Expansions.Set(level > 60 ? Expansions.PlanesOfPower : Expansions.Velious);
+        Vector3 middle = game.RingMiddle;
+        var camp = game.EggAt.Lerp(middle, .45f);
+        camp.Y = world.ClosestFloor(camp.X, camp.Z, middle.Y, 40f, middle.Y);
+        world.Player!.TeleportTo(camp + Vector3.Up * .1f);
+        await until(() => world.Player.IsGrounded, "the ground", 10);
+        game.TickForTest(.5f, 5);
+        game.ChatInput("/summonraid " + order);
+        check(game.TestPlayers.Count() >= 23, $"{game.TestPlayers.Count()} test players");
+        // They dress for the fight first.
+        for (int i = 0; i < 120; i++) game.TickForTest(.5f, 5);
+        game.BringBackForTest([1f, 1f]);
+        game.TickForTest(.1f, 1);
+        var both = ArenaFight.Both.Select(d => game.Content.FindNpc(d.Id)!).ToArray();
+        var moves = new Dictionary<DragonMove, int>();
+        game.DragonActed += d => { if (d.Lands) moves[d.Move] = moves.GetValueOrDefault(d.Move) + 1; };
+        float seconds = 0, closest = 999, worst = 0;
+        int deaths = 0;
+        var fell = new Dictionary<ClassId, int>();
+        foreach (float m in new[] { 20f, 30f, 40f, 48f, 58f, 70f, 90f }) GD.Print($"DRAGONS info {m} m out the floor is {game.PostFloor(0, m):0.0} and {game.PostFloor(1, m):0.0}, in the middle {middle.Y:0.0}");
+        var up = game.TestPlayers.ToDictionary(b => b.State, _ => true);
+        var began = Time.GetTicksMsec();
+        while (fight.Phase == ArenaPhase.Fighting && seconds < 1200 && deaths < 40 && Time.GetTicksMsec() - began < 90_000)
+        {
+            game.TickForTest(.5f, 5);
+            seconds += .5f;
+            foreach (var (_, state) in game.TestPlayers) { if (up.GetValueOrDefault(state) && !state.IsAlive) { deaths++; fell[state.Class] = fell.GetValueOrDefault(state.Class) + 1; } up[state] = state.IsAlive; }
+            float[] left = both.Select(n => game.MobOf(n) is { IsAlive: true } m ? 100f * m.Hp / m.MaxHp : 0f).ToArray();
+            if (both.All(n => game.MobOf(n) is { Aggroed: true })) closest = MathF.Min(closest, new Vector2(both[0].WorldX - both[1].WorldX, both[0].WorldZ - both[1].WorldZ).Length());
+            worst = MathF.Max(worst, MathF.Abs(left[0] - left[1]));
+            if (seconds == 90) GD.Print("DRAGONS info " + string.Join(", ", game.TestPlayers.Select(b => $"{b.State.Class} {b.State.MaxHp} {b.State.Mana}/{b.State.MaxMana}")) + "; fallen: " + string.Join(", ", fell));
+            if (seconds % 10 == 0 && (seconds < 60 || seconds % 30 == 0)) GD.Print($"DRAGONS info {seconds} s: Nagafen {left[0]:0.0}%, Vox {left[1]:0.0}%, {new Vector2(both[0].WorldX - both[1].WorldX, both[0].WorldZ - both[1].WorldZ).Length():0} m apart, {game.TestPlayers.Count(b => b.State.IsAlive)} up, {deaths} deaths, {game.TestPlayers.Count(b => new Vector2(b.Actor.WorldX - middle.X, b.Actor.WorldZ - middle.Z).Length() < 75)} near, {string.Join(" ", moves.Select(m => $"{m.Key} {m.Value}"))}");
+        }
+        check(fight.Phase == ArenaPhase.Quiet && both.All(n => !n.IsAlive), $"a raid ({order}) beats both in {seconds:0} s with {deaths} deaths, at most {worst:0.0} percent apart and never nearer than {closest:0} m: {string.Join(", ", moves.Select(m => $"{m.Value} {m.Key}"))}");
+    }
 
     internal static async Task Online(CampCheckApp app, OnlineClient friend, string character, PlayerLook look, Action<string> tell, Action<bool, string> check, Func<Func<bool>, string, double, Task> until, Func<double, Task> wait)
     {
@@ -213,6 +381,8 @@ internal static class DragonChecks
         var bodies = new List<SharedBody>();
         (ArenaPhase Phase, float Since, bool Rests)? heard = null;
         var died = new List<bool>();
+        var moves = new List<DragonDeed>();
+        var shouts = new List<string>();
         string told = "";
         friend.Shared += (kind, r) =>
         {
@@ -220,7 +390,8 @@ internal static class DragonChecks
             else if (kind == Msg.Egg) heard = ((ArenaPhase)r.ReadByte(), r.ReadSingle(), r.ReadBoolean());
             else if (kind == Msg.Bodies) for (int n = r.ReadUInt16(); n > 0; n--) bodies.Add(SharedBody.Read(r));
             else if (kind == Msg.Died) { r.ReadUInt16(); r.ReadByte(); died.Add(r.ReadBoolean()); }
-            else if (kind == Msg.Told) { r.ReadByte(); told = r.ReadString(); }
+            else if (kind == Msg.Told) { r.ReadByte(); shouts.Add(told = r.ReadString()); }
+            else if (kind == Msg.DragonMoves) moves.Add(new(r.ReadByte(), (DragonMove)r.ReadByte(), r.ReadBoolean(), r.ReadSingle(), r.ReadSingle(), r.ReadSingle(), r.ReadSingle(), r.ReadSingle()));
         };
         // Nagafen first: the friend does nothing and is no friend in a group, so he has not beaten him.
         await app.TravelAsync(app.World!, "soldungb", null);
@@ -239,6 +410,8 @@ internal static class DragonChecks
         game.Combat.DebugKill(game.MobOf(npc)!);
         await until(() => !npc.IsAlive, "the server's word of his end", 10);
         check(game.Actors.FlightCount == 1 && ArenaFight.HasBeaten(game.QuestRecord.Memory, ArenaFight.Both[0]), "Nagafen flies away, and the player has beaten him");
+        await until(() => game.Heard.Count > 0, "what he shouts", 3);
+        check(game.Heard[0].Contains("ENOUGH!"), "in a shared zone he speaks as well");
         await until(() => bodies.Any(b => b.What.Chest) && died.Count > 0, "the chest at the friend's", 10);
         check(!died[0], "the friend, who did nothing, has not beaten him");
         // The server's copy of what quests remember must not wipe it out.
@@ -281,6 +454,11 @@ internal static class DragonChecks
         world.Player.TeleportTo(game.RingMiddle + new Vector3(0, .5f, 12));
         await until(() => both.All(n => game.MobOf(n)!.Aggroed), "both to attack", 15);
         check(true, "both attack");
+        await until(() => moves.Any(m => !m.Lands) && moves.Any(m => m.Lands), "a move at the friend's", 30);
+        check(true, $"the friend's game hears of their moves ({string.Join(", ", moves.Select(m => $"{m.Move}{(m.Lands ? "" : " begins")}").Distinct())})");
+        check(shouts.Count(t => t.Contains("shouts, '")) >= 4, "and of what they shout");
+        foreach (var dragon in both) game.Combat.DamageMob(game.MobOf(dragon)!, (int)(ArenaFight.Health * .985f), "a check");
+        await until(() => both.All(n => game.MobOf(n)!.Hp <= ArenaFight.Health * .02f), "both to be nearly beaten", 10);
         foreach (var dragon in both)
         {
             game.Combat.DebugKill(game.MobOf(dragon)!);

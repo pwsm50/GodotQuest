@@ -61,6 +61,8 @@ public sealed partial class CombatMob
     public List<ActiveEffect> Effects { get; } = new();
 
     internal bool DebugUnkillable { get; set; }
+    /// <summary>Its health does not fall below this, because something keeps it alive.</summary>
+    internal int LeastHp { get; set; }
     /// <summary>A quest script has decided whether players can hurt it. Without a word from one its own nature counts.</summary>
     internal bool? Shield { get; set; }
     /// <summary>It only watches, until a script lets it fight.</summary>
@@ -1114,7 +1116,7 @@ public sealed partial class CombatEngine
         if (amount <= 0) { if (by != null) AngerAtPet(mob, LeastThreat); else Anger(mob); Show(mob, "Absorbed", 0, source); return; }
         // Practice targets still trigger aggro, combat text and hit reactions.
         int applied = mob.DebugUnkillable ? amount : Math.Min(mob.Hp, amount);
-        if (!mob.DebugUnkillable) mob.Hp -= applied;
+        if (!mob.DebugUnkillable) mob.Hp = Math.Max(Math.Min(mob.Hp, mob.LeastHp), mob.Hp - applied);
         mob.PlayerDamage += applied;
         if (_world != null) mob.OthersDamage += applied;
         if (by != null) AngerAtPet(mob, applied); else Anger(mob, applied);
@@ -1152,6 +1154,7 @@ public sealed partial class CombatEngine
         try
         {
             mob.DebugUnkillable=false;
+            mob.LeastHp=0;
             DamageMob(mob,mob.Hp,_player.Name);
         }
         finally { mob.DebugUnkillable=protectedTarget; }

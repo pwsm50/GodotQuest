@@ -9,7 +9,7 @@ internal enum ArenaPhase : byte { Quiet, Arriving, Fighting }
 /// The fight against Lord Nagafen and Lady Vox together in the Arena. It is not EverQuest's. Whoever has beaten both of them can call them
 /// with the egg in the gate. This is what the owner of the zone keeps, a server or a private world. docs/reference/dragon-flight.md.
 /// </summary>
-internal sealed class ArenaFight
+internal sealed partial class ArenaFight
 {
     internal const string Zone = "arena";
     internal const int Nagafen = 32040, Vox = 73057;
@@ -21,8 +21,6 @@ internal sealed class ArenaFight
     internal const float FlightMeters = 4f;
     /// <summary>After a victory the egg rests for a day.</summary>
     internal const long RestMs = 24L * 3600 * 1000;
-    /// <summary>They leave when nobody has fought them for so long, or sooner when nobody is near.</summary>
-    internal const float PatienceSeconds = 300f, LonelySeconds = 45f, NearMeters = 170f;
 
     /// <summary>In EverQuest's own coordinates of the Arena: x, y and height. The signs hang on both sides of the inner gate.</summary>
     internal static readonly (float X, float Y, float Z) EggAt = (977f, -45f, 0f), Middle = (460f, -42f, 19.1f);
@@ -59,13 +57,14 @@ internal sealed class ArenaFight
     internal float Since { get; set; }
     /// <summary>When the egg wakes again, in milliseconds since 1970, or 0.</summary>
     internal long ReadyMs { get; set; }
+    /// <summary>For how long nobody has fought them.</summary>
     internal float Idle { get; set; }
     internal bool Rests => ReadyMs > DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
 
     /// <summary>Why somebody cannot call them now, or null.</summary>
     internal string? WhyNot(Func<Dragon, bool> beaten, bool debug)
     {
-        if (Phase != ArenaPhase.Quiet) return "The egg has gone dark. The dragons have already heard its call.";
+        if (Phase != ArenaPhase.Quiet) return "The egg is dark. The dragons have already answered its call.";
         if (debug) return null;
         var missing = Both.Where(d => !beaten(d)).Select(d => d.Name).ToList();
         if (missing.Count > 0) return $"The egg does not answer you. Only those who have defeated both dragons can wake it, and you have not defeated {string.Join(" or ", missing)}.";

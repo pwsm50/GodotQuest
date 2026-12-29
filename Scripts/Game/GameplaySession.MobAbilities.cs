@@ -69,6 +69,7 @@ public partial class GameplaySession
         mob.OfLatePlanes = ZoneExits.Era(DataZone(def)) >= Expansions.PlanesOfPower;
         if (GuardBook.Find(def.NpcTypeId)?.At(def.Level) is { } guard) mob.Profile = guard.Adjust(mob.Profile);
         mob.SetRaid(RaidMobs.Find(def.NpcTypeId));
+        if (ArenaFight.Flies(def.Id)) mob.Profile = ArenaFight.Bare(mob.Profile);
     }
 
     /// <summary>

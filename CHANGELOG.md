@@ -1,5 +1,16 @@
 # EverQuest changelog
 
+## Unreleased — A fight for two halves of a raid
+
+- In the Arena, Nagafen and Vox have their own moves instead of those from their lairs: a breath in a cone that splashes on everybody near, a head that snaps around to breathe at somebody else, a wing buffet and a tail rake. Hiding under the belly no longer helps.
+- Closer than 30 m to each other, or with more than 2% between their health, they strike the whole raid harder and harder until that ends.
+- They no longer leave, and they follow wherever they are led. After a lost fight they heal and wait for the next raid, whoever that is.
+- Both have a lot to say: when the egg is touched, during the fight, and when they escape from their lairs. Listen for hints.
+- A raid of test players splits into two halves by itself.
+- The prismatic egg is semi-transparent, has fewer and larger faces, and no longer has a name above it.
+- The fights in their lairs are as before. Rules and numbers: [Nagafen and Vox in the air](docs/reference/dragon-flight.md#their-moves).
+- Game and server have to be updated together.
+
 ## Unreleased — Pick up coins
 
 - A click on your money in the character window, or on either amount in the bank, asks how much platinum, gold, silver and copper to take. The coins then hang on the pointer.

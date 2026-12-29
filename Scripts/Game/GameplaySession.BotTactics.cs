@@ -30,6 +30,8 @@ public partial class GameplaySession
         /// <summary>The people of the group or raid, and other people's test players in it.</summary>
         public readonly List<CharacterState> Guests=[];
         public bool Raid;
+        /// <summary>The dragon of the Arena that this half of a raid fights, or -1.</summary>
+        public int Dragon=-1;
         /// <summary>Living mobs in a fight with someone of the band.</summary>
         public readonly List<CombatMob> Foes=[];
         public CombatMob? Focus;
@@ -58,11 +60,12 @@ public partial class GameplaySession
         _bandsChanged=false;
         var before=_bots.Where(b=>b.Band!=null).ToDictionary(b=>b,b=>b.Band);
         _bands.Clear();
-        foreach(var team in _bots.GroupBy(b=>Parties.InRaid(b.State) ? (object)"raid" : (object?)Parties.Of(b.State)??b))
+        foreach(var team in _bots.GroupBy(b=>Parties.InRaid(b.State) ? (object)("raid"+HalfOf(b.State)) : (object?)Parties.Of(b.State)??b))
         {
             var band=new Band {Raid=team.Key is string,Camp=team.First().Home};
+            if(band.Raid && _fight?.Phase==ArenaPhase.Fighting) band.Dragon=HalfOf(team.First().State);
             band.Members.AddRange(team);
-            band.Guests.AddRange((band.Raid ? Parties.Raiders : (team.Key as Party)?.Members??[]).Where(m=>BotOf(m)==null));
+            band.Guests.AddRange((band.Raid ? Parties.Raiders.Where(m=>HalfOf(m)==HalfOf(team.First().State)) : (team.Key as Party)?.Members??[]).Where(m=>BotOf(m)==null));
             band.WithPlayer=band.Guests.Contains(Character);
             for(int i=0;i<band.Members.Count;i++) { band.Members[i].Band=band; band.Members[i].Place=i; }
             // A change of members does not end a fight.
@@ -112,7 +115,8 @@ public partial class GameplaySession
         band.Think=ThinkSeconds;
 
         if(band.WithPlayer && _world.Player is {IsGrounded:true} player && band.Prey==null && !band.Fighting &&
-            player.GlobalPosition.DistanceTo(band.Camp)>FollowMeters) band.Camp=player.GlobalPosition;
+            player.GlobalPosition.DistanceTo(band.Camp)>FollowMeters && DragonPost(band)==null) band.Camp=player.GlobalPosition;
+        if(!band.Fighting && band.Prey==null && DragonPost(band) is {} place) band.Camp=place;
         // Without their own player they go along with somebody else's.
         if(!band.WithPlayer && band.Prey==null && !band.Fighting && band.Guests.Select(PeerOf).FirstOrDefault(p=>p is {Look.Keeper:""}) is {} guide &&
             At(guide.Actor).DistanceTo(band.Camp)>FollowMeters) band.Camp=At(guide.Actor);
@@ -122,6 +126,7 @@ public partial class GameplaySession
         foreach(var mob in fights)
         {
             if(!mob.IsAlive || !mob.Aggroed || mob.DebugUnkillable && mob.LocalDamage<=0 && mob.Holder==null) continue;
+            if(band.Dragon>=0 && ArenaFight.Flies(mob.DefId)) { if(mob==Assigned(band)) band.Foes.Add(mob); continue; }
             // A server's creature can come after somebody who has done nothing.
             bool ours=mob.Threat.Keys.Append(mob.Holder).Any(e=>band.Members.Any(b=>b.Engine==e));
             // Strangers leave the player's fights to the player.
@@ -145,6 +150,7 @@ public partial class GameplaySession
 
     private CombatMob? PickFocus(Band band)
     {
+        if(Assigned(band) is {Aggroed:true} dragon) return dragon;
         var open=band.Foes.Where(m=>!m.IsMezzed && !m.IsCharmed && !m.IsFeared).ToList();
         if(open.Count==0) return null;
         // The group helps with what the player attacks.
@@ -167,6 +173,8 @@ public partial class GameplaySession
     {
         int level=band.Members.Max(b=>b.State.Level),size=band.Members.Count;
         int above=band.Solo ? 0 : band.Raid ? 6 : size>=4 ? 3 : 1;
+        if(Assigned(band) is {} dragon)
+            return Content.FindNpc(dragon.DefId) is {} there && DragonPost(band)!=null && _bands.All(o=>o.Dragon<0 || Rested(o) && o.Members.All(b=>Planar(At(b.Actor),o.Camp)<14f)) ? there : null;
         SpawnedNpc? best=null;
         float bestScore=float.MaxValue;
         foreach(var npc in Content.Npcs)
@@ -189,17 +197,17 @@ public partial class GameplaySession
     }
 
     private static TestPlayer PickPuller(Band band)
-        =>band.Members.Where(b=>b.Up).MinBy(b=>b.Class switch {ClassId.Monk=>0,ClassId.Bard=>1,ClassId.Ranger=>2,ClassId.ShadowKnight=>3,_=>b==band.Tank?4:5})!;
+        =>band.Dragon>=0 && band.Tank!=null ? band.Tank : band.Members.Where(b=>b.Up).MinBy(b=>b.Class switch {ClassId.Monk=>0,ClassId.Bard=>1,ClassId.Ranger=>2,ClassId.ShadowKnight=>3,_=>b==band.Tank?4:5})!;
 
     /// <summary>The puller fetches the prey, and the others wait for it at the camp.</summary>
     private void FollowPull(Band band)
     {
         var mob=_combatMobs.GetValueOrDefault(band.Prey!.Id);
         bool gone=mob is not {IsAlive:true} || !band.Prey.IsAlive || mob.Aggroed && !band.Foes.Contains(mob);
-        bool arrived=mob is {Aggroed:true} && new Vector3(mob.X,mob.Y,mob.Z).DistanceTo(band.Camp)<14f;
+        bool arrived=mob is {Aggroed:true} && band.Dragon>=0 || mob is {Aggroed:true} && new Vector3(mob.X,mob.Y,mob.Z).DistanceTo(band.Camp)<14f;
         bool trouble=band.Puller is not {Up:true} puller || puller.State.Hp<puller.State.MaxHp/2 && mob?.Aggroed==true || band.Foes.Count(m=>m!=mob)>0;
         if(!gone && !arrived && !trouble && band.PullTime<PullSeconds && !(band.Solo && mob!.Aggroed)) return;
-        if(!gone && !mob!.Aggroed) band.Avoid[band.Prey.Id]=_botClock+60;
+        if(!gone && !mob!.Aggroed && band.Dragon<0) band.Avoid[band.Prey.Id]=_botClock+60;
         band.Prey=null;
         band.Puller=null;
     }
@@ -282,6 +290,7 @@ public partial class GameplaySession
             var target=new Vector3(foe.X,foe.Y,foe.Z);
             if(b.Engine.Target is {IsAlive:true,Aggroed:true} own && IsTank(b.Class)) target=new Vector3(own.X,own.Y,own.Z);
             bool held=foe.Holder==b.Engine;
+            if(band.Dragon>=0 && StandAtDragon(b,foe,held,at) is {} spot) { Go(spot,1.2f,speed); Face(b.Actor,target); return; }
             if(SummonGear.Fights(b.Class))
             {
                 float reach=CombatEngine.MeleeRange(foe);
@@ -509,6 +518,12 @@ public partial class GameplaySession
     {
         var engine=b.Engine;
         if(IsTank(b.Class) && band.Tank!=b && engine.Target is {IsAlive:true,Aggroed:true,IsMezzed:false} own && own.Holder==engine) foe=own;
+        if(band.Dragon>=0 && WaitsForOther(foe))
+        {
+            if(engine.IsAutoAttacking) engine.StopAutoAttack();
+            if(engine.Pet is {IsAlive:true}) engine.CommandPetFollow();
+            return;
+        }
         ChooseWeapons(b,foe);
         float away=Away(b,foe);
         bool mine=foe.Holder==engine,tanked=IsTank((foe.Holder??Combat).Player.Class);
