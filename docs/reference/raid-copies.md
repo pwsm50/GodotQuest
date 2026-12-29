@@ -23,6 +23,7 @@ At the entrance of a raid the player chooses between the open world and a privat
 | Raid | Entrance | The line |
 |---|---|---|
 | Lord Nagafen | The portcullis of his lair | Halfway over the bridge, 146 units from him |
+| King Tranix, Warlord Skarlon and Magi Rokyl, with the 17 fire giants of Nagafen's Lair | The front gate of the castle (door 1). Players arrive at the foot of the ramp before it, and a crystal beside them leads out, because the gate opens like any other in there. For 12 players | Their usual range. The guards at the gate stand 188 units from the arrival |
 | Lady Vox | The dark rock at the top of the ramp, among the icy terrors (door 34). Door 28 is another such rock far from her | The mouth of her room, 110 units from her |
 | Master Yael | The rock at the bottom of the Hole | 120 units from him, half of the way |
 | Phinigel Autropos | A crystal in the water of the passage beside his chamber | His own 30 m |
@@ -67,7 +68,7 @@ Whole zones, by the way in: Plane of Fear, Plane of Hate, Plane of Sky, Veeshan'
 
 ## How it works
 
-- A raid is a `RaidGate` in `Scripts/Game/Content/RaidGates.cs`: zone, the two places, bosses, door or crystal, the line. `Whole` keeps every creature of the zone. `Keep` names those who take part in the fight, `Later` the bosses whom a script brings, `Item` what the way in asks for. A new raid needs only a line there. `Lair` makes one with a crystal, and its places are where creatures stand or walk in the zone's data, so there is ground.
+- A raid is a `RaidGate` in `Scripts/Game/Content/RaidGates.cs`: zone, the two places, bosses, door or crystal, the line. `Whole` keeps every creature of the zone. `Keep` names those who take part in the fight, `Later` the bosses whom a script brings, `Item` what the way in asks for, `Exit` a crystal that leads out where the door in is needed inside, `Holds` the number of players when `RaidTuning.json` has none. A new raid needs only a line there. `Lair` makes one with a crystal, and its places are where creatures stand or walk in the zone's data, so there is ground.
 - Scripts start anew when a copy is loaded again. If the bosses come one after the other, `ResumeFight` then brings the one who is next. `Fallen` holds those who are dead for good. `ForgetFallen` empties it, for `/repop`.
 - A copy has a name such as `soldungb~nagafen~6b3337600007`: zone, raid, time. `WorldSession.ZoneCode` is still the zone, for everything about content, and `WorldSession.Place` is the copy, or the zone outside of one. **Whatever asks "is this the same place" uses `Place`, whatever asks "which zone is this" uses `ZoneCode`.** `ZoneCopy.CodeOf` and `ZoneCopy.KeyOf` turn a name that may be either into one of them.
 - In a copy nothing comes back after its death, except what the death of something else brings. `RaidGates.ByZone` finds a whole zone, and `ComeToRaidZone` asks on the way in. Their bosses are all creatures marked as raid bosses in the zone's data. A place shared by several creatures always holds the boss.

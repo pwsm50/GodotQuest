@@ -120,6 +120,19 @@ public static class ZoneCacheReader
                 parts.Add(s);
             }
         }
+        // Everything above asks for materials by their number in the zone. From here on there are copies behind them.
+        var all = materials.ToList();
+        var copies = new Dictionary<int, int>();
+        foreach (var (at, block) in solid)
+        {
+            foreach (int id in block.Keys.ToArray())
+            {
+                var parts = block[id].SelectMany(s => TileEdges.Split(s, all, copies)).ToLookup(s => s.MaterialId);
+                foreach (var part in parts) block[part.Key] = [.. part];
+                if (!parts.Contains(id)) block.Remove(id);
+            }
+        }
+        materials = [.. all];
         foreach (var (at, block) in solid)
         {
             // Godot drops what goes over 256 surfaces in one mesh, and Qeynos has more materials than that in a block.

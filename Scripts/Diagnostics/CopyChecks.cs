@@ -96,7 +96,7 @@ internal static class CopyChecks
             if (gate.Crystal != null) Check(Game().CrystalsForTest.Any(c => c.DistanceTo(feet) < 8f), "the crystal is in reach");
             if (!gate.Whole && gate.Door != 0)
             {
-                app.World.Player.TeleportTo(app.World.Landing(gate.In)!.Value.At);
+                app.World.Player.TeleportTo(gate.Key == "giants" ? app.World.Places!.ToWorld(-384, -1385, 7) : app.World.Landing(gate.In)!.Value.At);
                 Check(!Game().ComeToGate(gate, () => { }), "from behind it is only a way out");
                 app.World.Player.TeleportTo(feet);
             }
@@ -104,6 +104,9 @@ internal static class CopyChecks
             if (gate.Key == "vox" && app.World.Places is { } map)
                 foreach (var (x, y, behind) in new[] { (-62f, 990f, false), (-55f, 1012f, false), (-50f, 1028f, false), (-72f, 985f, false), (-104f, 1018f, true), (-125f, 1022f, true) })
                     Check(Game().IsBehind(gate, map.ToWorld(x, y, 0f)) == behind, $"{x}, {y} is {(behind ? "behind" : "in front of")} the rock");
+            if (gate.Key == "giants" && app.World.Places is { } castle)
+                foreach (var (x, y, behind) in new[] { (-369f, -1335f, false), (-380f, -1338f, false), (-358f, -1338f, false), (-330f, -1295f, false), (-369f, -1358f, true), (-460f, -1370f, true) })
+                    Check(Game().IsBehind(gate, castle.ToWorld(x, y, 0f)) == behind, $"{x}, {y} is {(behind ? "behind" : "in front of")} the castle's gate");
             Game().ComeToGate(gate, null);
             app.World.Player.TeleportTo(feet + new Vector3(20, 0, 0));
             await Wait(.3);
@@ -126,6 +129,12 @@ internal static class CopyChecks
             Game().ChatInput("/bot clear");
             var stands = app.World.Player!.GlobalPosition;
             Check(app.World.Landing(gate.In) is var (inside, _) && stands.DistanceTo(inside) < 2.5f, $"the player stands inside ({stands})");
+            if (gate.Exit != null)
+            {
+                Check(Game().CrystalsForTest.Count(c => c.DistanceTo(stands) < 8f) == 1, "the way out is beside them");
+                Check(!Game().ComeToGate(gate, () => { }) && !app.Entering, "and the entrance is a door like any other");
+                Check(gate.Most == 12, $"there is room for {gate.Most}");
+            }
             var near = Game().Content.Npcs.Where(n => n.IsAlive && (gate.Bosses.Contains(n.Def.NpcTypeId) || gate.Keep.Contains(n.Def.NpcTypeId) || gate.Everybody && !n.Def.Kind.Equals(NpcKind.Npc))).MinBy(n => At(n).DistanceTo(stands))!;
             await Wait(5);
             Check(!gate.Bosses.Any(Game().FightsHere), $"nobody attacks, {near.Name} is {At(near).DistanceTo(stands):0} m away");

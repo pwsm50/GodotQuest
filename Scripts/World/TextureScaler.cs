@@ -76,28 +76,38 @@ internal static class TextureScaler
     }
 
     /// <summary>
-    /// Whether the left edge goes on at the right one, and the top at the bottom. Only then may one bleed into the other:
-    /// where they meet, the step is about as large as between any two neighbors.
+    /// Whether the left edge goes on at the right one, and the top at the bottom. Only then may one bleed into the other. The edge is
+    /// looked at in pieces, because a picture may end in grass on one side and in half grass, half sand on the other.
     /// </summary>
-    private static (bool X, bool Y) Repeats(byte[] rgba, int width, int height)
+    /// <param name="strict">Also counts small differences, which only matter where the picture is shown once.</param>
+    internal static (bool X, bool Y) Repeats(byte[] rgba, int width, int height, bool strict = false)
     {
-        int Off(int a, int b) => Math.Abs(rgba[a * 4] - rgba[b * 4]) + Math.Abs(rgba[a * 4 + 1] - rgba[b * 4 + 1]) + Math.Abs(rgba[a * 4 + 2] - rgba[b * 4 + 2]);
-        long seam = 0, near = 0;
-        for (int y = 0; y < height; y++)
+        return (Meets(height, width, (along, deep) => (along * width + deep) * 4), Meets(width, height, (along, deep) => (deep * width + along) * 4));
+
+        bool Meets(int length, int depth, Func<int, int, int> at)
         {
-            int row = y * width;
-            seam += Off(row, row + width - 1) * 2;
-            near += Off(row, row + 1) + Off(row + width - 2, row + width - 1);
+            int piece = Math.Max(1, length / 16), strip = Math.Clamp(depth / 32, 1, 4);
+            for (int from = 0; from + piece <= length; from += piece)
+            {
+                // The average of a few pixels, so that grain does not count.
+                Vector3 Average(int first)
+                {
+                    var sum = Vector3.Zero;
+                    for (int a = from; a < from + piece; a++)
+                        for (int d = first; d < first + strip; d++)
+                        {
+                            int i = at(a, d);
+                            sum += new Vector3(rgba[i], rgba[i + 1], rgba[i + 2]);
+                        }
+                    return sum / (piece * strip);
+                }
+                Vector3 low = Average(0), high = Average(depth - strip);
+                if (depth < strip * 4) continue;
+                float near = MathF.Max(Vector3.Distance(low, Average(strip)), Vector3.Distance(high, Average(depth - 2 * strip)));
+                if (Vector3.Distance(low, high) > (strict ? 8f + near * 1.2f : 18f + near * 2f)) return false;
+            }
+            return true;
         }
-        bool x = seam <= near * 1.8 + height * 12;
-        (seam, near) = (0, 0);
-        for (int i = 0; i < width; i++)
-        {
-            int last = (height - 1) * width + i;
-            seam += Off(i, last) * 2;
-            near += Off(i, i + Math.Min(1, height - 1) * width) + Off(last - Math.Min(1, height - 1) * width, last);
-        }
-        return (x, seam <= near * 1.8 + width * 12);
     }
 
     /// <summary>Gives see-through pixels the color of what is next to them. Many are black or magenta, which would show as a rim.</summary>

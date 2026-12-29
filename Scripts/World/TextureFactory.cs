@@ -141,6 +141,7 @@ public static class TextureFactory
             var tex = ImageTexture.CreateFromImage(kv.Value);
             textures[kv.Key] = tex;
             if (loaded.Jobs.TryGetValue(kv.Key, out var job)) WorldTextures.Note(tex, job);
+            TileEdges.Note(tex, kv.Value);
             Pace.Texture(kv.Value);
         }
         return textures;

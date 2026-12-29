@@ -19,7 +19,13 @@ EverQuest's pictures are small: a gnome's face has 64 × 64 pixels, a wall about
 - Nothing is saved on disk and nothing is in the repository, except the small face portraits of the creation page, which are kept once for each look.
 - Enlarged pictures are packed (S3TC). A 256 × 256 picture takes less memory than before, enlarged and packed. Faces are not packed, because packing leaves faint blotches on skin.
 - See-through parts take on the color next to them before enlarging. Otherwise their hidden color, often black or magenta, would show as a rim.
-- A picture is treated as repeating only where its opposite edges fit together.
+- A picture is treated as repeating only where its opposite edges fit together. The edges are compared piece by piece.
+
+## Ground laid out of single pictures
+
+Paths, shores and the borders of grass and rock are pictures that are shown once per patch of ground. The graphics card repeats every picture and blends over its edge, so a hair of the opposite edge appeared where such a patch ended: a thin line of sand across the grass. It looks like a gap in the ground but isn't one, and it is older than the [rounded ground](ground-rounding.md).
+
+`Scripts/World/TileEdges.cs` finds pictures whose opposite edges differ and, while the game joins the ground, gives the triangles that show such a picture once a copy of the material that does not repeat. Triangles that show it several times one way, such as along a shore, keep the material, and their corners move 1/128 inside the picture the other way. Nothing in the prepared zone changes, and see-through materials are left alone. In the 18 zones where these pictures were compared, 1% of that ground shows a picture several times both ways and stays as it was. The Ocean of Tears gets 655 surfaces instead of 496, with the same number of triangles and corners.
 
 ## Rules for new code
 
