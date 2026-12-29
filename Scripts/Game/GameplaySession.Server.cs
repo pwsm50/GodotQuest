@@ -14,7 +14,7 @@ namespace CampCheck;
 internal interface IZoneEar
 {
     void Acted(SpawnedNpc npc, AvatarAnimState state);
-    void Told(Vector3 at, ChatKind kind, string text);
+    void Told(Vector3 at, ChatKind kind, string text, float within = 0f);
     void Struck(SpawnedNpc npc, ushort by, int amount, string source);
     void Cast(SpawnedNpc npc, int spell, CastPhase phase);
     /// <summary>A creature's spell takes hold of this one.</summary>
@@ -82,6 +82,7 @@ public partial class GameplaySession
         game.Character = new CharacterState(nobody);
         game.PopulateZone(new CombatEngine(game.Character, Random.Shared.Next()) { Serves = true });
         game.Combat.Overheard = (mob, text) => game.Ear?.Told(new Vector3(mob.X, mob.Y, mob.Z), ChatKind.Combat, text);
+        game.Combat.RaidNoise += (mob, line) => game.Ear?.Told(new Vector3(mob.X, mob.Y, mob.Z), ChatKind.Emote, line, WarnMeters);
         game.Combat.RaidShout += (mob, text) => game.Ear?.Told(new Vector3(mob.X, mob.Y, mob.Z), ChatKind.Shout, $"{mob.Name} shouts, '{text}'");
         game.Combat.OtherHit += game.NoteWound;
         game.Combat.MobKilled += game.OnMobKilledServed;

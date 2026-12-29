@@ -14,6 +14,7 @@ public partial class GameplaySession
 {
     /// <summary>A hair slower than an unbuffed player, so running works but never opens a gap quickly.</summary>
     internal const float ChaseSpeed = CharacterState.BaseRunSpeedMetersPerSecond * 0.96f;
+    internal static float ChaseSpeedOf(CombatMob mob) => mob.Raid is { RunsPercent: > 0f and var more } ? CharacterState.BaseRunSpeedMetersPerSecond * (1f + more / 100f) : ChaseSpeed;
     /// <summary>Guards match the player, so they can run down whatever is chasing one.</summary>
     internal const float GuardSpeed = CharacterState.BaseRunSpeedMetersPerSecond;
     internal const float GuardWatchMeters = 12f;
@@ -22,6 +23,7 @@ public partial class GameplaySession
     /// <summary>How long the body of a guard's kill lies there with the guard standing over it.</summary>
     internal const float GuardCorpseSeconds = 5f;
     private const float RaidLeashMeters = 60f;
+    private static float LeashOf(CombatMob mob) => mob.Raid is { LeashMeters: > 0f and var own } ? own : RaidLeashMeters;
     /// <summary>Open ground has no walls that keep a boss near its home.</summary>
     internal static bool NoLeashForTest;
     private const float StepMeters = 1.25f;
@@ -258,7 +260,7 @@ public partial class GameplaySession
             if (!retreating && (mob.AttacksOnSight || mob.Wary)) TryAggro(npc, mob, at, player);
             if (!retreating && !mob.Aggroed && mob.AttacksOnSight && _bots.Count > 0) NoticeBots(npc, mob, at);
         }
-        else if (npc.Def.IsRaidBoss && !ArenaFight.Flies(npc.Id) && !NoLeashForTest && at.DistanceTo(Engage(npc).Home) > RaidLeashMeters)
+        else if (npc.Def.IsRaidBoss && !ArenaFight.Flies(npc.Id) && !NoLeashForTest && at.DistanceTo(Engage(npc).Home) > LeashOf(mob))
         {
             mob.Aggroed = false;
             mob.Effects.Clear();
@@ -293,7 +295,7 @@ public partial class GameplaySession
             else if (mob.Fleeing) mob.Cornered = !mob.IsFeared;
             // Casting roots a mob to the spot.
             else if (mob.Casting != null) Face(npc, player);
-            else if (mob.CanMove) Chase(npc, p, player, CombatEngine.MeleeRange(mob), ChaseSpeed * (1f - mob.SnarePercent / 100f), dt, followTrail: pet == null && FollowWalk(p, foe));
+            else if (mob.CanMove) Chase(npc, p, player, CombatEngine.MeleeRange(mob), ChaseSpeedOf(mob) * (1f - mob.SnarePercent / 100f), dt, followTrail: pet == null && FollowWalk(p, foe));
             else if (!mob.IsControlled) Face(npc, player);
         }
         else if (p is { Foe: { } enemyOf } && (p.Hunts || p.ToDeath || enemyOf.Def.Kind != NpcKind.Guard))
@@ -313,7 +315,7 @@ public partial class GameplaySession
             p.SwingTimer = MathF.Max(0.5f, mob.AttackDelaySeconds);
             Act(npc.Id, AvatarAnimState.Attack);
         }
-        else if (npc.Busy && mob.CanMove && mob.Casting == null) GoHome(npc, Engage(npc), ChaseSpeed, dt);
+        else if (npc.Busy && mob.CanMove && mob.Casting == null) GoHome(npc, Engage(npc), ChaseSpeedOf(mob), dt);
     }
 
     private void TryAggro(SpawnedNpc npc, CombatMob mob, Vector3 at, Vector3 player)
@@ -358,7 +360,7 @@ public partial class GameplaySession
         int own = mob.Profile.Setting(MobSpecial.FleesAt, 0, 0);
         if (!npc.Def.RunsWhenHurt && own == 0 || mob.DebugUnkillable || mob.Owner != null || mob.Profile.Has(MobSpecial.NeverFlees)) return false;
         // A boss that ran past its leash would come back unhurt.
-        if (npc.Def.IsRaidBoss && at.DistanceTo(Engage(npc).Home) > RaidLeashMeters * .6f) return false;
+        if (npc.Def.IsRaidBoss && at.DistanceTo(Engage(npc).Home) > LeashOf(mob) * .6f) return false;
         float from = own > 0 ? own / 100f : FleeHealth;
         float health = (float)mob.Hp / Math.Max(1, mob.MaxHp);
         if (mob.Fleeing) return health <= from + 0.1f;
@@ -406,7 +408,7 @@ public partial class GameplaySession
     {
         if (p.Climb != null && (dt = ClimbOn(npc, p, dt)) <= 0f) return;
         // Nobody runs off a lift on its way.
-        if (p.Ride is { Aboard: true } && TakeLift(npc, p, player, ChaseSpeed, dt)) return;
+        if (p.Ride is { Aboard: true } && TakeLift(npc, p, player, ChaseSpeedOf(mob), dt)) return;
         p.Ride = null;
         Vector3 at = At(npc);
         p.Holding = false;

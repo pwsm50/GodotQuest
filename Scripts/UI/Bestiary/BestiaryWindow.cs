@@ -160,10 +160,12 @@ internal sealed partial class BestiaryWindow : CanvasLayer
         _bodyScroll = Scroll(_shown, PageX, Top + 64, PageWide - BarWide, Bottom - Top - 64, out _body, 6);
 
         MarkOrders();
-        Expansions.Changed += EraChanged;
-        TreeExiting += () => Expansions.Changed -= EraChanged;
         Hide();
     }
+
+    // Not before it is in the scene: one that was loaded ahead may never get there.
+    public override void _EnterTree() => Expansions.Changed += EraChanged;
+    public override void _ExitTree() => Expansions.Changed -= EraChanged;
 
     private static Dropdown Pick(Control p, int x, int y, int w) => At(p, new Dropdown(), x, y, w, 50);
 

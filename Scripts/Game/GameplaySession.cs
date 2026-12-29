@@ -198,7 +198,7 @@ public partial class GameplaySession : Node
         Content.Followed += OnFollowed;
 
         // ----- UI overlays (children of this node so a zone change frees them together).
-        Settings = new GameSettings();
+        Settings = GameSettings.Mine;
         Escape = new EscapeMenuUI(Character, Settings);
         Sheet = new CharacterSheetUI(Character, _world.AssetsRoot);
         ActionBar = new ActionBarUI(Character, Combat);
@@ -381,7 +381,10 @@ public partial class GameplaySession : Node
         _world.Hud.SetZoneNotice(notice);
         yield return "player frame";
         Escape.RefreshDebugLabels();
-        Settings.Changed += ApplySettings;
+        // The zone before this one may still be on its way out.
+        if (_followsSettings != null) Settings.Changed -= _followsSettings;
+        Settings.Changed += _followsSettings = ApplySettings;
+        TreeExiting += () => { Settings.Changed -= ApplySettings; KeepView(); };
         Settings.Apply();
         ApplySettings();
         RefreshHudNow();
@@ -534,7 +537,13 @@ public partial class GameplaySession : Node
         _world.CameraRig.ViewChanged += first =>
         {
             Settings.FirstPerson = first;
-            Settings.Save();
+            Settings.SaveView();
+        };
+        _world.CameraRig.Zoomed += meters =>
+        {
+            Settings.CameraDistance = meters;
+            // The wheel turns through many steps, and one file is enough for them.
+            _viewSaves = 1;
         };
         Vendor.Message += text => ShowMessage(text);
         Vendor.ItemPurchased += (id, count) =>
@@ -1325,6 +1334,8 @@ public partial class GameplaySession : Node
 
     public void Tick(double delta)
     {
+        if (_viewSaves > 0 && _viewSaves <= delta) KeepView();
+        else if (_viewSaves > 0) _viewSaves -= delta;
         if (!_initialized) return;
         float step = (float)Math.Min(delta, 0.25);
         if (step <= 0f) return;
@@ -1571,11 +1582,21 @@ Pace.Lap("actors");
         if (ActionBar != null) ActionBar.HotkeysEnabled = !typing && !Escape.IsOpen && !UiEdit.IsEditing && !Dialog.IsShowing && Character.IsAlive && _reviveTimer <= 0f;
     }
 
+    private static Action? _followsSettings;
+    private double _viewSaves;
+
+    private void KeepView()
+    {
+        if (_viewSaves > 0) Settings.SaveView();
+        _viewSaves = 0;
+    }
+
     private void ApplySettings()
     {
         if (Settings == null || _world == null) return;
         _world.CameraRig.RecenterOnForward = Settings.RecenterOnForward;
         _world.CameraRig.SetFirstPerson(Settings.FirstPerson);
+        _world.CameraRig.SetDistance(Settings.CameraDistance);
         WorldEffects.Shade(_world.Sun, Settings.SunShadows);
         Camera3D cam = _world.CameraRig.Camera;
         cam.Far = Settings.ViewDistanceMeters;

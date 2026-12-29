@@ -76,6 +76,18 @@ public partial class CameraRig : Node3D
     public bool FirstPerson => _wantsFirst && _follow is { IsDead: false };
     /// <summary>Raised when the player changes the view, so that it can be remembered.</summary>
     internal event Action<bool>? ViewChanged;
+    /// <summary>The same for the distance.</summary>
+    internal event Action<float>? Zoomed;
+
+    /// <summary>Also while the player looks through the character's eyes.</summary>
+    internal float DistanceBehind => _distance;
+
+    internal void SetDistance(float meters)
+    {
+        if (_benchmarkMode || _follow == null || meters == _distance) return;
+        _distance = meters;
+        UpdateCamera();
+    }
 
     /// <summary>What the camera looks at or from, above the character's feet.</summary>
     internal float PivotHeight => FirstPerson ? _follow!.EyeHeight : PlayerController.PivotHeight;
@@ -382,6 +394,7 @@ public partial class CameraRig : Node3D
         float max = _follow != null ? FollowMaxDistance : 260f;
         _distance = Mathf.Clamp(_distance * factor, min, max);
         UpdateCamera();
+        if (_follow != null) Zoomed?.Invoke(_distance);
     }
 
     private void UpdateCamera()

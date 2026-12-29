@@ -5,6 +5,33 @@
 - Large waters no longer look like a grid of straight lines. Crests are curved, and they swell and die away.
 - Waves break on open water, away from any shore: a few in clear weather on the ocean, more in rain, most in a storm, fewer on lakes. Everybody on a server sees the same ones. Shore foam is unchanged. See [waves](docs/reference/waves.md).
 
+## Unreleased — Whole planes in private
+
+- The Planes of Disease, Innovation, Valor, Torment and Tactics, the Crypt of Decay, the Bastion of Thunder and the Tower of Solusek Ro are whole private zones now, like Fear and Hate. The way in asks for the open zone or a private one, and all raid bosses of the plane are in the same one. The crystals inside are gone.
+- Lockouts from a former lair count for its plane.
+- Game and server have to be updated together.
+
+## Unreleased — Not for sale
+
+- Each item on a merchant's Sell tab has a "Not for sale" button. It keeps every item of that kind from all merchants and from auto-sell until it is clicked again. The character remembers it. See [merchants](docs/reference/merchants.md#prices).
+
+## Unreleased — Settings stay as they are
+
+- Turn radius and 20 other settings no longer go back to their first values after zoning. It happened after turning back from a zone line, and lasted until the game was started again.
+- The camera keeps its distance in every zone and after a restart.
+- A settings file that was damaged, for example by a power cut, is replaced by the one before it. See [settings](docs/reference/settings.md).
+
+## Unreleased — Merchants cannot be attacked
+
+- Nobody can attack a merchant any more, in a private world or on a server, and merchants join no fights. City guards can still be attacked. See [factions](docs/reference/factions.md).
+
+## Unreleased — Terrorantula's cloud
+
+- Terrorantula swells with venom, and four seconds later a poison cloud bursts. Whoever is still within 25 m loses 45% of all health every six seconds until a poison cure ends it. Nothing but a stun in the first ten seconds breaks it off.
+- He has 40% less health and hits 60% weaker in exchange. Knowing the fight now counts for more than gear. See [Terrorantula](docs/reference/terrorantula.md).
+- His cloud, his venom and his forgetting come at fixed times, each with a monster noise of its own in the chat and the chat log. The words never change, so that other programs can follow them. See [timed attacks](docs/reference/raid-timers.md).
+- Test players run out of the cloud and cure each other. Game and server have to be updated together.
+
 ## Unreleased — No thin lines across the ground
 
 - Thin light lines no longer cross grass, sand and paths where two pieces of ground meet, as on the islands of the Ocean of Tears. They were the edge of a ground picture, not gaps. No zone has to be prepared again. See [how textures are drawn](docs/reference/texture-looks.md).
@@ -77,6 +104,8 @@
 - Terrorantula in South Ro is now the raid spider of EverQuest II: level 50, 15 m high and 55 m from foot to foot, at his old place. He is meant for 24 players and comes back after three days.
 - Every minute he forgets whom he hates. His venom stuns whoever holds him, about every 45 seconds, and a poisonous cloud hits everybody within 25 m. Warriors cannot taunt him, and he can only be stunned in the first ten seconds.
 - His feet step on the ground as it is, and his body rises and leans with them. He strikes with his front legs, rears up to cast, and his legs give way when he dies.
+- His legs no longer go into steep dunes, whether he stands, walks or was just summoned.
+- He follows for 240 m instead of 60 m, and runs 10 m/s, halfway between a player on foot and the fastest bard.
 - A player in the shape of a spider walks the same way. See [Terrorantula](docs/reference/terrorantula.md).
 
 ## Unreleased — The Barrel Barge lies in the water
@@ -84,7 +113,6 @@
 - The Barrel Barge and the Muckskimmer no longer hang over the water. In the Oasis their top level is as high as the dock, and you walk straight onto it. Boarding by click or U puts you there too.
 - The Pirate Runners' Skiff hung over the water as well and lies lower now. The Bloated Belly in Timorous Deep lies deeper, so that its deck is as high as the pier.
 - Storm waves no longer wash over the decks of the barge and the Skiff. These ships ride up over the crests.
-
 
 ## Unreleased — Trees sway in the wind
 

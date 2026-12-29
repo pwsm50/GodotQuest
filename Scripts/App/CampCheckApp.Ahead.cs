@@ -92,9 +92,9 @@ public abstract partial class CampCheckApp
     /// <summary>What the player's files say that creatures and windows are made of.</summary>
     private static string StampOf(string zone)
     {
-        var files = new List<string> { GameSettings.ConfigPath, FloatingPanel.FileName, UiLooks.EditorFile, UiLooks.FrameFile };
+        var files = new List<string> { FloatingPanel.FileName, UiLooks.EditorFile, UiLooks.FrameFile };
         files.AddRange(new[] { ".json", ".json.bak" }.Select(end => Path.Combine(WorldSave.DirectoryPath, zone + end)));
-        return string.Join('|', files.Select(f => File.Exists(f) ? File.GetLastWriteTimeUtc(f).Ticks : 0));
+        return string.Join('|', files.Select(f => File.Exists(f) ? File.GetLastWriteTimeUtc(f).Ticks : 0).Append(GameSettings.Mine.Version));
     }
 
     /// <summary>Whether the zone behind this way is loaded or being loaded, for the character as they are.</summary>

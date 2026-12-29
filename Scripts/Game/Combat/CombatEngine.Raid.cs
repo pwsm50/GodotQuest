@@ -34,6 +34,8 @@ public sealed partial class CombatMob
 
     /// <summary>How long this fight has lasted. Ending it starts over.</summary>
     [System.Text.Json.Serialization.JsonIgnore] internal float FightSeconds { get; set; }
+    /// <summary>How often each spell at fixed times has had its turn in this fight, by the spell's number.</summary>
+    [System.Text.Json.Serialization.JsonIgnore] internal Dictionary<int, int> TimersDone { get; } = new();
     /// <summary>Some bosses reel only at the very start.</summary>
     internal bool ShrugsOffStuns => Profile.Has(MobSpecial.StunImmune) || Raid is { StunnableSeconds: > 0f and var early } && FightSeconds > early;
 }
@@ -52,6 +54,8 @@ public sealed partial class CombatEngine
 
     /// <summary>A boss shouts to the whole zone.</summary>
     public event Action<CombatMob, string>? RaidShout;
+    /// <summary>The chat line of an attack that comes at a fixed time.</summary>
+    public event Action<CombatMob, string>? RaidNoise;
     /// <summary>The player is thrown away from a mob: meters per second outward and upward.</summary>
     public event Action<CombatMob, float, float>? PlayerThrown;
 
@@ -100,8 +104,36 @@ public sealed partial class CombatEngine
         if (mob.IsRemote || rules.ForgetsSeconds <= 0f || (int)(before / rules.ForgetsSeconds) == (int)(mob.FightSeconds / rules.ForgetsSeconds)) return;
         foreach (CombatEngine who in mob.Threat.Keys.ToList()) mob.Threat[who] = LeastThreat;
         foreach (CombatEngine who in mob.PetThreat.Keys.ToList()) mob.PetThreat[who] = LeastThreat;
-        Near(mob, $"{mob.Name} rears up and forgets its quarrels.");
+        if (rules.ForgetsNoise != "") (_world ?? this).RaidNoise?.Invoke(mob, $"{mob.Name} {rules.ForgetsNoise}");
+        else Near(mob, $"{mob.Name} rears up and forgets its quarrels.");
     }
+
+    /// <summary>How long a spell waits for its turn when the creature is stunned or busy. After that it is left out until its next time.</summary>
+    private const float TimerPatience = 8f;
+
+    /// <summary>Casts what is due by the clock of the fight. Whoever holds the creature does it, and everybody's game keeps the same clock.</summary>
+    private bool TickTimers(CombatMob mob)
+    {
+        if (mob.Raid is not { Timed.Count: > 0 } rules || mob.IsControlled || mob.IsCharmed) return false;
+        foreach (RaidTimer timer in rules.Timed)
+        {
+            int turn = TurnOf(timer, mob.FightSeconds);
+            if (turn <= mob.TimersDone.GetValueOrDefault(timer.Spell.Id) || mob.FightSeconds - timer.First - (turn - 1) * timer.Every > TimerPatience) continue;
+            if (!timer.Spell.IsAroundCaster && DistanceToFoe(mob) > timer.Spell.ReachMeters + mob.BodyRadius) continue;
+            if (!MobBeginCast(mob, timer.Spell)) return false;
+            NoteTimer(mob, timer.Spell);
+            return true;
+        }
+        return false;
+    }
+
+    /// <summary>The spell has had its turn, in this game or another player's.</summary>
+    internal static void NoteTimer(CombatMob mob, MobSpell spell)
+    {
+        if (mob.Raid?.Timed.FirstOrDefault(t => t.Spell.Id == spell.Id) is { } timer) mob.TimersDone[spell.Id] = TurnOf(timer, mob.FightSeconds + 1f);
+    }
+
+    private static int TurnOf(RaidTimer timer, float seconds) => seconds < timer.First ? 0 : 1 + (int)((seconds - timer.First) / timer.Every);
 
     private void CallZone(CombatMob mob, RaidRules rules)
     {

@@ -489,7 +489,7 @@ internal sealed partial class SharedZone : IZoneEar
         var npc = k.Npc;
         ushort owner = _game.MobOf(npc)?.Owner is { } master && _game.Content.FindNpc(master.DefId) is { } found ? found.Number : (ushort)0;
         return new(npc.Number, npc.Id, npc.Def.OccupantType, (byte)Math.Clamp(npc.Def.Level, 1, 255), npc.IsAlive && npc.Number != 0, npc.Def.Provoked, VitalsOf(npc),
-            npc.WorldX, npc.WorldY, npc.WorldZ, npc.Yaw, _game.PetTypeOf(npc), owner, npc.Def.HeightFeet, npc.Def.Allegiance ?? -1, npc.LootSeed, npc.Def.Shape, RestOf(npc));
+            npc.WorldX, npc.WorldY, npc.WorldZ, npc.Yaw, _game.PetTypeOf(npc), owner, npc.Def.HeightFeet, npc.Def.Allegiance ?? -1, npc.LootSeed, npc.Def.Shape, RestOf(npc), _game.MobOf(npc) is { Aggroed: true } mob ? mob.FightSeconds : 0f);
     }
 
     /// <summary>Tells everyone about a creature's effects when others came, went or were renewed.</summary>
@@ -678,9 +678,9 @@ internal sealed partial class SharedZone : IZoneEar
         if (npc.Number != 0) All(Msg.Acted, w => { w.Write(npc.Number); w.Write((byte)state); }, steady: false);
     }
 
-    public void Told(Vector3 at, ChatKind kind, string text)
+    public void Told(Vector3 at, ChatKind kind, string text, float within = 0f)
     {
-        float reach = kind == ChatKind.Shout ? float.MaxValue : HearMeters;
+        float reach = within > 0f ? within : kind == ChatKind.Shout ? float.MaxValue : HearMeters;
         foreach (var f in _game.Fighters.Values)
             if (_here.Contains(f.Id) && f.At.DistanceTo(at) <= reach) Send(f.Id, Msg.Told, w => { w.Write((byte)kind); w.Write(text); });
     }

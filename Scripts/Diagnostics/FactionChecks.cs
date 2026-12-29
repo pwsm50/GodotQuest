@@ -12,6 +12,23 @@ namespace CampCheck.Diagnostics;
 /// <summary>Factions. CAMP_CHECK_FACTION_ONLY=1 checks the rules without a world, a zone code checks how that zone's people act on them.</summary>
 internal static class FactionChecks
 {
+    /// <summary>Attack keys, a player's blow, a quest script and a scripted duel all leave a merchant alone. Everything that hurts needs a place in combat, which a merchant never gets.</summary>
+    internal static void Untouchable(GameplaySession game, SpawnedNpc merchant, Action<bool, string> check)
+    {
+        game.Combat.StopAutoAttack();
+        game.SelectTarget(merchant);
+        for (int i = 0; i < 3; i++) game.ToggleAutoAttack();
+        check(!game.Combat.IsAutoAttacking && game.Combat.Target == null, $"{merchant.Name} was attacked");
+        game.Provoke(merchant);
+        check(game.Challenge(merchant) == null && game.MobOf(merchant) == null, $"{merchant.Name} got a place in combat");
+        // What an older version or a script may have left behind.
+        (bool provoked, bool? hostile) = (merchant.Def.Provoked, merchant.Def.Hostile);
+        (merchant.Def.Provoked, merchant.Def.Hostile) = (true, true);
+        check(!merchant.Def.IsAttackable, $"{merchant.Name} can be attacked once provoked");
+        (merchant.Def.Provoked, merchant.Def.Hostile) = (provoked, hostile);
+        game.SelectTarget(null);
+    }
+
     private const int Orcs = 234, Champions = 246;
 
     private static int Report(string part, List<string> errors)
@@ -180,6 +197,11 @@ internal static class FactionChecks
         game.TryTradeForTest(merchant);
         Check(game.Vendor.IsOpen, "a merchant refused a welcome customer");
         game.Vendor.Close();
+        Untouchable(game, merchant, Check);
+        Tick(1);
+        Check(!Fighting(merchant) && merchant.CurrentHp == merchant.MaxHp, "a merchant fought or was hurt");
+        foreach (var other in game.Content.Npcs.Where(n => n.IsAlive && n.Def.IsMerchant))
+            Check(!other.Def.IsAttackable && game.MobOf(other) == null, $"{other.Name} sells things and can be attacked");
 
         // Alliance lifts the target's regard, needs a target, and ends when another faction is won over.
         // Cast beside someone with no enemy of the player's in reach, who would interrupt it.
@@ -218,6 +240,7 @@ internal static class FactionChecks
         Tick(2);
         Check(!guard.Def.IsPeacefulGuard && guard.Def.AttacksOnSight && Fighting(guard), "a guard ignored someone it hates");
         Check(!merchant.Def.IsAttackable, "a merchant started a fight");
+        Untouchable(game, merchant, Check);
         // A whole city may have joined in. Wait out the walk back to the guild hall.
         Breathe();
         // A fight that has begun outlives the mended standing, so end it first.

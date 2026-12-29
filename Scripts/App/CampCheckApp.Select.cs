@@ -133,7 +133,7 @@ public abstract partial class CampCheckApp
         var (saves, menu) = ready != null ? await ready : MakeMenu(opts, null);
         if (_curtain == null) AddChild(_curtain = new Curtain());
         // Window mode and render scale change now rather than while entering.
-        if (DisplayServer.GetName() != "headless") new GameSettings().Apply();
+        if (DisplayServer.GetName() != "headless") GameSettings.Mine.Apply();
 
         LoadingScreen? loading = null;
         if (saves.Count > 0 && playing == null)
@@ -271,7 +271,7 @@ public abstract partial class CampCheckApp
 
     private StageLibrary OpenLibrary(CmdLineOptions opts)
     {
-        if (_library == null) (_library, _settings) = (new StageLibrary(this, opts), new GameSettings());
+        if (_library == null) (_library, _settings) = (new StageLibrary(this, opts), GameSettings.Mine);
         return _library;
     }
 
@@ -566,7 +566,7 @@ public abstract partial class CampCheckApp
     {
         var save = role.Save;
         var player = world.Player!;
-        var settings = new GameSettings();
+        var settings = GameSettings.Mine;
         settings.ApplyLook();
         WorldEffects.Shade(world.Sun, settings.SunShadows);
         world.CameraRig.Camera.Far = settings.ViewDistanceMeters;

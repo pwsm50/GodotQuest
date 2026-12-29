@@ -579,6 +579,12 @@ internal static class OnlineChecks
                 await ShopChecks.Online(game, app.World, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until);
                 return failures == 0;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "marks")
+            {
+                await MarkChecks.Window(game, game.Content.Npcs.First(n => n.Name == "Innkeep Larya"), Check, name => Picture(name, .2));
+                await MarkChecks.Keeps(app, ServerSaves, Check, (done, what) => Until(done, what, 120), () => Press("EnterWorld"));
+                return failures == 0;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "hover")
             {
                 await HoverChecks.Run(game, Check, name => Picture(name, .2));
@@ -605,6 +611,11 @@ internal static class OnlineChecks
             {
                 await ChannelChecks.Online(app, friend, Check, Until, Wait, Picture);
                 await TalkChecks.Run(app, Check, (done, what) => Until(done, what, 120), Wait, () => Press("EnterWorld"));
+                return failures == 0;
+            }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "settings")
+            {
+                await SettingsKeepChecks.Run(app, Check, (done, what) => Until(done, what, 120), Wait, () => Press("EnterWorld"));
                 return failures == 0;
             }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "factions")

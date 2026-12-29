@@ -267,6 +267,7 @@ public partial class GameplaySession
             Combat.AddMob(mob);
         }
         Apply(npc, state.Vitals);
+        if (mob is { Aggroed: true }) mob.FightSeconds = MathF.Max(mob.FightSeconds, state.Fought);
         if (returns) Content.Announce(npc);
     }
 
@@ -339,6 +340,11 @@ public partial class GameplaySession
 
     private void ShowCast(SpawnedNpc npc, CombatMob mob, int number, CastPhase phase, AreaCast? area)
     {
+        if (phase == CastPhase.Begun && MobClassDatabase.Spell(number) is { } coming)
+        {
+            CombatEngine.NoteTimer(mob, coming);
+            Warn(mob, coming);
+        }
         if (area is { } strikes && phase == CastPhase.Done && MobClassDatabase.Spell(number) is { } blast) Combat.Overwhelm(mob, blast, (strikes.X, strikes.Y, strikes.Z), strikes.ResistAdjust);
         // It has turned to the own player since.
         if (mob.Aggroed && mob.Holder == null || MobClassDatabase.Spell(number) is not { } spell) return;

@@ -191,6 +191,6 @@ internal sealed class ScreenPlaces
         var config=new ConfigFile();
         config.Load(FloatingPanel.FileName);
         config.SetValue(key,"places",JsonSerializer.Serialize(_list));
-        if(config.Save(FloatingPanel.FileName)!=Error.Ok) GD.PushWarning("Could not save window layout.");
+        if(config.SaveSafely(FloatingPanel.FileName)!=Error.Ok) GD.PushWarning("Could not save window layout.");
     }
 }

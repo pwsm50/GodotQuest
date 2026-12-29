@@ -52,6 +52,13 @@ public partial class GameplaySession
     internal static bool FallenStayForTest;
     /// <summary>For checks: how many times slower than usual they decide. Above 1 they also lose the thread for four seconds now and then, and healers do not know what the others are casting.</summary>
     internal static float SlownessForTest=1f;
+    /// <summary>For checks of the raids that are not EverQuest's. New ones have never heard of the rules: they let the dragons bleed unevenly, and with Terrorantula they
+    /// stay in his cloud, cure no poison and leave him to somebody whose taunts he ignores.</summary>
+    internal enum Lore { Usual, New }
+    internal static Lore LoreForTest;
+    private static bool Drilled(CombatMob? foe)=>LoreForTest!=Lore.New && foe?.Raid?.TypeId==RaidMobs.Terrorantula;
+    /// <summary>Just outside of the cloud, and still near enough to heal those who fight him.</summary>
+    private const float OutOfCloud=27f;
     private double _botClock;
 
     private static bool IsTank(ClassId cls)=>cls is ClassId.Warrior or ClassId.Paladin or ClassId.ShadowKnight;
@@ -142,7 +149,7 @@ public partial class GameplaySession
             if(new Vector3(mob.X,mob.Y,mob.Z).DistanceTo(band.Camp)<=BandReach) band.Foes.Add(mob);
             else foreach(var b in band.Members) b.Engine.Forget(mob);
         }
-        band.Tank=band.Members.Where(b=>b.Up && IsTank(b.Class)).MinBy(b=>(b.Class!=ClassId.Warrior,b.Place)) ??
+        band.Tank=band.Members.Where(b=>b.Up && IsTank(b.Class)).MinBy(b=>(b.Class!=ClassId.Warrior ^ band.Foes.Any(Drilled),b.Place)) ??
             band.Members.Where(b=>b.Up).OrderByDescending(b=>b.State.ArmorClass+b.State.MaxHp/10).FirstOrDefault();
         band.Focus=PickFocus(band);
 
@@ -301,6 +308,12 @@ public partial class GameplaySession
             if(b.Engine.Target is {IsAlive:true,Aggroed:true} own && IsTank(b.Class)) target=new Vector3(own.X,own.Y,own.Z);
             bool held=foe.Holder==b.Engine;
             if(band.Dragon>=0 && StandAtDragon(b,foe,held,at) is {} spot) { Go(spot,1.2f,speed); Face(b.Actor,target); return; }
+            // Out of the cloud before it bursts, all but the one he is after.
+            if(Drilled(foe) && !held && foe.Casting is {Warning:not ""} && at.DistanceTo(target)<OutOfCloud)
+            {
+                Go(target+((at-target) with {Y=0f}).Normalized()*(OutOfCloud+1f),0f,speed);
+                return;
+            }
             if(SummonGear.Fights(b.Class))
             {
                 float reach=CombatEngine.MeleeRange(foe);
@@ -309,6 +322,8 @@ public partial class GameplaySession
                     target-=new Vector3(MathF.Sin(foe.Yaw+(b.Place%5-2)*.35f),0,MathF.Cos(foe.Yaw+(b.Place%5-2)*.35f))*reach*.55f;
                 Go(target,IsTank(b.Class) || held || foe.Holder==null ? reach*.6f : .4f,speed);
             }
+            else if(Drilled(foe) && !held && at.DistanceTo(target)<OutOfCloud-.5f) Go(target+((at-target) with {Y=0f}).Normalized()*(OutOfCloud+.5f),0f,speed);
+            else if(Drilled(foe) && at.DistanceTo(target)>OutOfCloud+3f) Go(target,OutOfCloud+1f,speed);
             else if(at.DistanceTo(target)>CasterMeters || Content.FindNpc(foe.DefId) is {} npc && !HasLineOfSight(npc,at)) Go(target,8f,speed);
             var look=IsTank(b.Class) && b.Engine.Target is {IsAlive:true,Aggroed:true} t ? t : foe;
             Face(b.Actor,new Vector3(look.X,look.Y,look.Z));
@@ -349,7 +364,7 @@ public partial class GameplaySession
         if(band.Prey!=null && b==band.Puller) { Pull(b,band); return; }
         if(band.Fighting)
         {
-            if(Survive(b,band) || Heal(b,band) || Hold(b,band) || Subdue(b,band)) return;
+            if(Survive(b,band) || Drilled(band.Focus) && CurePoison(b,band) || Heal(b,band) || Hold(b,band) || Subdue(b,band)) return;
             if(band.Focus is {} foe && band.Prey==null) Attack(b,band,foe);
             else if(engine.IsAutoAttacking) engine.StopAutoAttack();
             return;
@@ -433,6 +448,14 @@ public partial class GameplaySession
     }
 
     private static float Between(CombatEngine a,CombatEngine b)=>new Vector3(a.PlayerX,a.PlayerY,a.PlayerZ).DistanceTo(new(b.PlayerX,b.PlayerY,b.PlayerZ));
+
+    private bool CurePoison(TestPlayer b,Band band)
+    {
+        if(b.Abilities.LastOrDefault(a=>a.IsSpell && a.TargetType==AbilityTarget.SingleAlly && a.Spell?.Effects.Any(e=>e.Kind==36 && e.Base<0)==true && Affords(b,a)) is not {} cure) return false;
+        static bool Sick(CombatEngine e)=>e.Player.ActiveEffects.Any(x=>x.PoisonCounters>0 && x.RemainingSeconds>5f);
+        return Allies(band).Where(e=>Sick(e) && Between(e,b.Engine)<CombatEngine.ReachOf(cure) && !band.Members.Any(o=>o!=b && o.Engine.CastAlly==e && o.Engine.ActiveCast?.Name==cure.Name))
+            .MinBy(e=>(float)e.Player.Hp/e.Player.MaxHp) is {} sick && b.Engine.TryCast(cure.Id,sick);
+    }
 
     private bool Heal(TestPlayer b,Band band)
     {

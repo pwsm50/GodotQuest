@@ -53,8 +53,19 @@ public sealed class Remains
 /// <param name="Bodies">The corpses that it lies on, and how many on each.</param>
 internal sealed record LootPile(string Id,int Count,int Held,List<(Remains Corpse,int Count)> Bodies);
 
-internal sealed class LootLedger(CharacterState character, CombatEngine combat, string zone)
+internal sealed class LootLedger
 {
+    private readonly CharacterState character;
+    private readonly CombatEngine combat;
+    private readonly string zone;
+
+    internal LootLedger(CharacterState character, CombatEngine combat, string zone)
+    {
+        (this.character,this.combat,this.zone)=(character,combat,zone);
+        Roll=npc=>LootTables.Left(zone,npc);
+        character.NotForSaleChanged+=()=>Changed?.Invoke();
+    }
+
     internal List<Remains> Pending {get;private set;}=[];
     internal Dictionary<string,LootRule> Rules {get;private set;}=new();
     internal event Action<Remains,bool>? Created;
@@ -154,7 +165,7 @@ internal sealed class LootLedger(CharacterState character, CombatEngine combat, 
     }
 
     /// <summary>What a kill yields. Checks replace it to get a known result.</summary>
-    internal Func<SpawnedNpc,LootRoll> Roll {get;set;}=npc=>LootTables.Left(zone,npc);
+    internal Func<SpawnedNpc,LootRoll> Roll {get;set;}
 
     internal void Kill(SpawnedNpc npc)
     {
@@ -221,7 +232,7 @@ internal sealed class LootLedger(CharacterState character, CombatEngine combat, 
 
     private void HandleAll(string id,LootRule rule,int most)
     {
-        if(ItemDatabase.Get(id) is not {} item || rule==LootRule.Sell && AutoPrice(item)<=0) return;
+        if(ItemDatabase.Get(id) is not {} item || rule==LootRule.Sell && !CanAutoSell(item)) return;
         var own=Pending.Where(c=>!NeedsLeader(c) && c.Drops.Any(d=>d.Id==id)).ToArray();
         var free=Free.Where(c=>c.Drops.Any(d=>d.Id==id)).ToArray();
         if(own.Length>0)
@@ -271,6 +282,9 @@ internal sealed class LootLedger(CharacterState character, CombatEngine combat, 
     internal static long AutoPrice(ItemDef item,int count=1)
         =>item.IsNoDrop || item.ValueCopper<=0 ? 0 : Math.Max(1,(long)item.ValueCopper*count/2);
 
+    /// <summary>What the player marked as not for sale stays on the corpse, like No Drop items.</summary>
+    internal bool CanAutoSell(ItemDef item)=>AutoPrice(item)>0 && !character.NotForSale.Contains(item.Id);
+
     private void Transfer(Remains corpse,InventoryItem drop,LootRule rule)
     {
         if(ItemDatabase.Get(drop.Id) is not {} item) return;
@@ -288,7 +302,7 @@ internal sealed class LootLedger(CharacterState character, CombatEngine combat, 
         if(rule==LootRule.Loot) count-=character.Inventory.Gain(drop.Id,most);
         else if(rule==LootRule.Sell)
         {
-            paid=AutoPrice(item,most);
+            paid=CanAutoSell(item) ? AutoPrice(item,most) : 0;
             if(paid<=0 || paid>int.MaxValue-combat.CoinsCopper) return (0,0);
             combat.AddCoins((int)paid);
         }

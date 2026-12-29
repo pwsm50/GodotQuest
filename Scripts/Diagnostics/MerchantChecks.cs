@@ -90,6 +90,7 @@ internal static class MerchantChecks
         Check(shop.IsSelling && shop.Wares.Count == 3 && each > 0 && each <= silk.ValueCopper, "the sell tab lists the bags");
         Check(MerchantStock.Paying(100, 1.25) == 80 && shop.Paying(sack) < sack.ValueCopper, "merchants pay less than the value");
         Check(!shop.Sell(Row(bound)) && !shop.Sell(Row(sack)) && game.Combat.CoinsCopper == purse && pack.Root.Slots[0] != null && pack.Root.Slots[1] == bag, "No Drop and filled bags stay");
+        MarkChecks.Local(game, seller, silk, Check);
         Check(shop.Sell(Row(silk)) && inner.Count == 2 && game.Combat.CoinsCopper == purse + each, "one of a stack");
         Check(!shop.Sell(Row(silk), 3) && inner.Count == 2, "no more than there is");
         Check(shop.Sell(Row(silk), 2) && bag.Slots[0] == null && Row(silk) < 0 && game.Combat.CoinsCopper == purse + each * 3, "the rest of a stack");

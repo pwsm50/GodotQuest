@@ -26,7 +26,7 @@ internal static class LiftChecks
     private sealed class Ear(DoorBook book) : IZoneEar
     {
         public void Acted(SpawnedNpc npc, AvatarAnimState state) { }
-        public void Told(Vector3 at, UI.ChatKind kind, string text) { }
+        public void Told(Vector3 at, UI.ChatKind kind, string text, float within = 0f) { }
         public void Struck(SpawnedNpc npc, ushort by, int amount, string source) { }
         public void Cast(SpawnedNpc npc, int spell, Net.CastPhase phase) { }
         public void Landed(SpawnedNpc npc, string spell) { }

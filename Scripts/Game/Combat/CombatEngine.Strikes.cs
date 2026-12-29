@@ -138,7 +138,7 @@ public sealed partial class CombatEngine
             if (mob.Casting != null) InterruptMobCast(mob);
             return;
         }
-        if (mob.Casting == null) return;
+        if (mob.Casting is not { Warning: "" }) return;
         int chance = 100 + Math.Min(0, above) * 10;
         chance = mob.Level > 65 ? 2 : mob.Level > 55 ? chance / 2 : mob.Level > 50 ? chance * 3 / 4 : chance;
         if (Roll(chance)) InterruptMobCast(mob);

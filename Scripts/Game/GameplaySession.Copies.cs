@@ -25,7 +25,8 @@ public partial class GameplaySession
     internal Dictionary<string, string> RaidPlaces { get; private set; } = new();
     internal void RestoreWaits(Dictionary<int, long>? saved, Dictionary<string, string>? places)
     {
-        RaidPlaces = places != null ? new(places) : new();
+        // The newest one, where several lairs have become one zone.
+        RaidPlaces = (places ?? []).GroupBy(p => RaidGates.Of(p.Key)?.Key ?? p.Key).ToDictionary(g => g.Key, g => g.MaxBy(p => ZoneCopy.MadeAt(p.Value)).Value);
         long now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
         RaidWaits = saved?.Where(w => w.Value > now).ToDictionary(w => w.Key, w => w.Value) ?? new();
     }
@@ -42,8 +43,7 @@ public partial class GameplaySession
     /// <summary>Leaves only the bosses in the zone, unless the copy is one of everybody.</summary>
     private static void KeepBosses(ZoneContentDef def, RaidGate gate)
     {
-        if (gate.Whole || gate.Everybody) return;
-        def.Npcs.RemoveAll(n => n.Point is not { } point
+        if (!gate.Whole) def.Npcs.RemoveAll(n => n.Point is not { } point
             || !(point.Event != null ? point.Event.Spawn.Concat(point.Event.Sets.SelectMany(s => s.Types)) : point.Group.Entries.Select(e => e.Type)).Any(t => gate.Bosses.Contains(t) || gate.Keep.Contains(t)));
         if (gate.Brings is not { } boss || def.Scripted?.Types.GetValueOrDefault(boss.Boss) is not { } type) return;
         var group = new SpawnGroup { Id = -ReadyPoint, Entries = [new(boss.Boss, 100, -1, -1)] };

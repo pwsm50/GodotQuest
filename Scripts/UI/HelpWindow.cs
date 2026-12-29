@@ -24,11 +24,12 @@ internal sealed partial class HelpWindow : CanvasLayer
         badge.GetParent<Control>().GetChild<Control>(badge.GetIndex() - 1).Hide();
         _tabs = [Btn(p, "First steps", 48, 184, 220, 58, () => Open(Page.Steps), size: 23), Btn(p, "Keys", 278, 184, 220, 58, () => Open(Page.Keys), size: 23), Btn(p, "Commands", 508, 184, 220, 58, () => Open(Page.Commands), size: 23)];
         _scroll = Scroll(p, 48, 262, Wide - 96, High - 262 - 96, out _list);
-        // A key can be changed while the window is open.
-        KeyBindings.Changed += Refresh;
-        TreeExiting += () => KeyBindings.Changed -= Refresh;
         Hide();
     }
+
+    // A key can be changed while the window is open. Not before it is in the scene: one that was loaded ahead may never get there.
+    public override void _EnterTree() => KeyBindings.Changed += Refresh;
+    public override void _ExitTree() => KeyBindings.Changed -= Refresh;
 
     internal void Toggle() { if (Visible) Hide(); else Open(_page); }
 
