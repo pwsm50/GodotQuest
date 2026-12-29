@@ -241,6 +241,7 @@ Controls (Escape, Controls changes any key, see [keys and views](docs/reference/
 | **U** | Use the nearest door or lever |
 | **Y** | Bestiary: every creature of every zone. `/bestiary` opens it at your target, `/bestiary name` searches |
 | **I** | Lockouts: when you may fight raid bosses in private again |
+| **R** | Factions: how each regards you, what changed last, and which one your target belongs to |
 | **J** | Quest journal |
 | **G** | Guild window, on a server |
 | **M** | World map (Esc closes) |

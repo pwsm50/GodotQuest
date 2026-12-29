@@ -4,6 +4,15 @@
 
 - A game that runs from the project folder keeps the prepared EverQuest files and zones in `eq-files` there, left out of GitHub. Copies that have them in `%APPDATA%\CampCheck` go on using those, and so does the installed game. See [where the files are](docs/reference/packaging.md#where-the-files-are).
 
+## Unreleased — A window for your factions
+
+Press R, use the Factions button on the character sheet or type `/factions`. The standings that changed last come first, with how much and how long ago, and those of the latest kill are highlighted. The top shows which faction your target, or your last one, belongs to and what killing it changes. All lists every faction, and the search looks through all of them. Hover a faction to see what its number is made of and who in the zone belongs to it.
+
+## Unreleased — Chat colors
+
+- The settings have a Chat tab with the color of each kind of chat line and of item links. Each can go back to its default, or all at once.
+- Every character keeps its own colors, and `/ui` copies them with the rest of the interface.
+
 ## Unreleased — The sky behind the fire
 
 - Clouds, sun, moon and stars no longer vanish in the hot air over a fire. The same goes for the sky seen through ice and water.

@@ -533,6 +533,11 @@ internal static class OnlineChecks
                 await ChannelChecks.Online(app, friend, Check, Until, Wait, Picture);
                 return failures == 0;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "factions")
+            {
+                await FactionWindowChecks.Run(game, Check, name => Picture(name, .3));
+                return failures == 0;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "bestiary")
             {
                 await BestiaryChecks.Window(game, app.World!, Check, name => Picture(name, .3));

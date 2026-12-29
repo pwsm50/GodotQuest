@@ -368,10 +368,15 @@ public abstract partial class CampCheckApp : Node3D
                     if (factions == "1") passed = FactionChecks.RunRules();
                     else
                     {
-                        await StartWorldAsync(opts,false,CreateDefaultDraft(),factions,null,"Faction checks");
+                        await StartWorldAsync(opts,false,CreateDefaultDraft(),factions == "window" ? opts.Zone ?? "gfaydark" : factions,null,"Faction checks");
                         if (_session?.Gameplay is not {} factionGame) { Leave(1); return; }
                         await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
-                        passed = FactionChecks.RunZone(factionGame,_session);
+                        if (factions == "window")
+                        {
+                            bool seen = DisplayServer.GetName() != "headless";
+                            await FactionWindowChecks.Run(factionGame,(ok,what) => { passed &= ok; GD.Print($"FACTION {(ok ? "ok  " : "FAIL")} {what}"); },name => seen ? CaptureAsync(name,.3) : Task.CompletedTask);
+                        }
+                        else passed = FactionChecks.RunZone(factionGame,_session);
                     }
                     Leave(passed ? 0 : 1);
                 }

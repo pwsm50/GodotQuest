@@ -129,6 +129,8 @@ public sealed class CharacterSave
     public string[] Gems { get; set; } = [];
     /// <summary>Earned standing by faction number, without race, class and deity. Missing in older saves.</summary>
     public Dictionary<int,int>? Factions { get; set; }
+    /// <summary>The last change of each standing, for the window of factions.</summary>
+    public Dictionary<int,StandingChange>? FactionChanges { get; set; }
     /// <summary>EverQuest's own quests: marks, keys and journal notes. Missing in older saves.</summary>
     public Quests.QuestRecord? QuestRecord { get; set; }
     public Dictionary<string,int[]> Quests { get; set; } = new();
@@ -225,6 +227,7 @@ public sealed class CharacterSave
         GearCounts = new(c.EquippedCounts);
         GearUsed = new(c.SpentCharges);
         Factions = game.Factions.Snapshot();
+        FactionChanges = new(game.Factions.Changes);
         QuestRecord = game.QuestRecord;
         Hotbars = game.ActionBar.Snapshot();
         Melody = game.Combat.MelodySlots.ToArray();
@@ -253,7 +256,7 @@ public sealed class CharacterSave
         g.DropSkyKeys();
         g.Character.SetAllAbilities(DebugEnabled && DebugAbilities);
         (g.OtherHotbars,g.OtherMelody) = (OtherHotbars ?? [],OtherMelody ?? []);
-        g.Factions.Restore(Factions);
+        g.Factions.Restore(Factions, FactionChanges);
         g.RestoreQuests(QuestRecord);
         g.Social.Restore(Friends, Ignored);
         g.Character.FollowsDiscord = FollowsDiscord;
