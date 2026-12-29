@@ -12,7 +12,7 @@ An interrupted cast, death or a change of mind makes the wormhole shrink into th
 
 Teleports without a cast, such as clicked stones, open a wormhole at once. A teleport inside the zone takes the short way of about two seconds.
 
-A zone that has never been visited must be converted first, which takes up to a minute. The game goes on until then.
+A zone that has never been visited must be converted first, which takes up to a minute. That begins with the cast. If it is not done when the spell is, the rest happens on a [loading screen](zone-lines.md#behind-the-loading-screen).
 
 ## How the light is bent
 

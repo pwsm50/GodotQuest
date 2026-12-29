@@ -13,7 +13,8 @@ internal enum Msg : byte
     // Characters.
     Enter = 10, Entered, Leave, Save, Saved, Kicked, Delete, Deleted, Password, PasswordSet,
     // Other players.
-    Move = 20, Moves, Appeared, Gone, Gesture, Reach, Landed,
+    // The last says that a player is behind the loading screen, on the way to another zone.
+    Move = 20, Moves, Appeared, Gone, Gesture, Reach, Landed, Underway,
     // Talk.
     Chat = 30, Who,
     // Creatures, from the server.
@@ -83,7 +84,7 @@ internal enum Msg : byte
 internal static class Wire
 {
     /// <summary>Raise this whenever a message changes. Game and server have to agree on it.</summary>
-    internal const int Protocol = 75;
+    internal const int Protocol = 76;
     internal const int DefaultPort = 27960;
     internal const uint Magic = 0x43435145;
     /// <summary>The certificate carries this name, whatever the address of the server.</summary>

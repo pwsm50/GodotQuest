@@ -49,6 +49,17 @@ Code: `ContentRuntime.Heights.cs`, for the game and the server alike.
 
 `CAMP_CHECK_HEIGHTS=zone,zone` with `--self-test` looks for creatures in the air and fish on land: every spawn point, every route and twenty minutes of walking. It needs converted zones but loads no pictures. `CAMP_CHECK_FEEL_ONLY=swimmers` with `--zone` checks animation and a chase, and takes pictures with a display.
 
+## Treetops
+
+Roamers have an area instead of a point and come up at a random place in it. The height map shows the highest surface there, which in a forest is the solid roof of leaves. `WorldSession.OpenGround` (`WorldSession.Ground.cs`) gives the ground instead, for the server and a private world alike.
+
+- **What counts as ground.** Triangles of the collision mesh that share corners form a piece. The land is one or a few pieces at least 200 m wide. Trees, houses and rocks are pieces of their own, the widest crown 160 m. EverQuest's invisible box around each zone is left out. A detailed piece between 100 and 200 m can be a hill, so nobody comes up there. This is worked out on another thread while the zone loads, in open country only.
+- **Up high on purpose.** Whoever has a listed height keeps it: lookouts on towers, the people of Kelethin.
+- **Walking.** Nobody on a random stroll steps onto something 3 m above the ground and above all heights listed for them. Creatures on EverQuest's own routes follow them, and now and then cross a rock or a bridge.
+- **Saves.** Whoever an older save left on a treetop goes back to where it comes up.
+
+`CAMP_CHECK_HEIGHTS` counts creatures "on treetops or roofs", says how much of the roaming area lies under something, and puts creatures on treetops to see them come down. `CAMP_CHECK_ONLINE_ONLY=treetops` looks at Feerrott and Toxxulia Forest with two players on a server, and needs both zones.
+
 ## Scripted arrivals
 
 `events` in the rules file. A death can bring something else, at the body or at fixed places, at once or after a delay. A set can return together, like the Upper Guk crocodiles. A living guard can call its companions back.

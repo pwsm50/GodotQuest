@@ -329,7 +329,17 @@ public abstract partial class CampCheckApp : Node3D
                 try
                 {
                     bool passed = ZoneLineChecks.RunRules();
-                    if (zoneLines != "1")
+                    if (zoneLines == "first")
+                    {
+                        WormholeInChecks = true;
+                        CharacterSave.TestFolder ??= Path.Combine(Path.GetTempPath(), "camp-check-zoning", Guid.NewGuid().ToString("N"));
+                        await StartWorldAsync(opts,false,CreateDefaultDraft(ClassId.Druid),"gfaydark",null,"Zone change checks");
+                        if (_session?.Gameplay == null) { Leave(1); return; }
+                        KeepForTest();
+                        passed &= await ZoneChangeChecks.RunAsync(this);
+                        StopSaving();
+                    }
+                    else if (zoneLines != "1")
                     {
                         bool travel = zoneLines == "travel";
                         await StartWorldAsync(opts,false,CreateDefaultDraft(),travel ? "gfaydark" : zoneLines,null,"Zone line checks");
@@ -2462,13 +2472,7 @@ public abstract partial class CampCheckApp : Node3D
 
     internal async Task DebugTravelAsync(WorldSession world, EqZoneRef zone)
     {
-        if (_changingZone || world != _session || world.Gameplay?.DebugTools is not { } panel) return;
-        if (!CacheLayout.IsCacheCurrent(world.CacheRoot, zone.Code))
-        {
-            if (!await PrepareZoneAsync(world, zone, panel.Report)) return;
-            panel.Report($"{zone.Name} ready.", false);
-            if (!world.Gameplay.Escape.DebugEnabled) return;
-        }
+        if (_changingZone || world != _session || world.Gameplay?.DebugTools == null) return;
         if ((!_opts!.SelfTest || WormholeInChecks) && EqAssetsIndex.CleanKey(zone.Code) != ZoneCopy.KeyOf(world.Place))
             await PassAsync(world, new Port(EqAssetsIndex.CleanKey(zone.Code), null, 0f), middle: true);
         else await ChangeZoneAsync(zone.Code, zone.Name);
@@ -2477,26 +2481,18 @@ public abstract partial class CampCheckApp : Node3D
     /// <param name="to">A zone, or a private copy of one.</param>
     internal async Task TravelAsync(WorldSession world, string to, SpellDestination? place)
     {
-        string code = ZoneCopy.CodeOf(to);
-        if (_changingZone || _preparing || world != _session || world.Gameplay is not { } game) return;
-        if (!EqAssetsIndex.Load(world.AssetsRoot).Zones.TryGetValue(code, out EqZoneRef? zone))
-        {
-            game.ShowMessage($"The zone {code} is not in the local EverQuest files.", 5.0);
-            return;
-        }
-        if (!CacheLayout.IsCacheCurrent(world.CacheRoot, code) && !await PrepareZoneAsync(world, zone, (text, _) => game.ShowMessage(text, 5.0))) return;
-        await ChangeZoneAsync(to, ZoneCopy.GateOf(to)?.Name ?? zone.Name, arrival: place, toHome: place == null);
+        if (_changingZone || world != _session || world.Gameplay == null) return;
+        await ChangeZoneAsync(to, ZoneNames.Of(to), arrival: place, toHome: place == null);
     }
 
     /// <summary>Makes a zone ready while the player is still on the way there.</summary>
     private async Task PrepareAheadAsync(WorldSession world, string code)
     {
-        if (_changingZone || _preparing || world != _session || CacheLayout.IsCacheCurrent(world.CacheRoot, code)
+        if (_changingZone || world != _session || CacheLayout.IsCacheCurrent(world.CacheRoot, code)
             || !EqAssetsIndex.Load(world.AssetsRoot).Zones.TryGetValue(code, out EqZoneRef? zone)) return;
-        await PrepareZoneAsync(world, zone, (text, _) => GD.Print("EverQuest: " + text));
+        GD.Print($"EverQuest: preparing {zone.Name} ahead of the first visit");
+        await PrepareAsync(world.AssetsRoot, world.CacheRoot, zone);
     }
-
-    private bool _preparing;
 
     /// <summary>Runs the converter for one zone. Returns what went wrong, or null.</summary>
     internal static async Task<string?> ConvertZoneAsync(string assetsRoot, string cacheRoot, EqZoneRef zone)
@@ -2513,108 +2509,6 @@ public abstract partial class CampCheckApp : Node3D
         catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException or IOException)
         {
             return ex.Message;
-        }
-    }
-
-    /// <summary>Converts a zone on its first visit. False when that failed or the player has gone elsewhere meanwhile.</summary>
-    private async Task<bool> PrepareZoneAsync(WorldSession world, EqZoneRef zone, Action<string, bool> report)
-    {
-        report($"Preparing {zone.Name} for the first visit…", true);
-        _preparing = true;
-        try
-        {
-            if (await ConvertZoneAsync(world.AssetsRoot, world.CacheRoot, zone) is { } problem) throw new InvalidOperationException(problem);
-        }
-        catch (Exception ex)
-        {
-            GD.PushWarning(ex.Message);
-            if (world == _session && !_changingZone)
-                report($"Could not prepare {zone.Name}. See the game log for details.", false);
-            return false;
-        }
-        finally { _preparing = false; }
-        return world == _session && !_changingZone;
-    }
-
-    private async Task ChangeZoneAsync(string to, string name, CharacterDraft? next = null, SpellDestination? arrival = null, bool toHome = false, bool again = false)
-    {
-        if (_changingZone || _session == null || _opts == null) return;
-        _changingZone = true;
-        // The camera is still swinging around the character in this zone.
-        while (Entering) await Frame();
-        CloseWormhole();
-        DropDestination();
-        // What the server still sends to this zone would come after the save. It sends it again in the next one.
-        if (_online != null) _online.Till = null;
-        if (_session == null || !SaveNow())
-        {
-            if (_online != null) _online.Till = _session?.Gameplay?.Till;
-            _changingZone = false;
-            return;
-        }
-        CmdLineOptions opts = _opts;
-        CharacterDraft? draft = next ?? _session.Draft;
-        bool debug = _session.Gameplay?.Escape.DebugEnabled == true;
-        var snapshot = _save;
-        if (debug && snapshot == null)
-        {
-            // Skip-menu and self-test sessions have no disk save.
-            snapshot = new CharacterSave();
-            snapshot.Capture(_session);
-        }
-        bool protectPlayer = _session.Gameplay?.Character.DebugUnkillable == true;
-        bool protectSpawns = _session.Gameplay?.DebugTools?.ProtectSpawns == true;
-        var position = _session.Player?.GlobalPosition ?? Vector3.Zero;
-        float yaw = _session.Player?.FacingYaw ?? 0;
-        var left = _session.Gameplay;
-        try
-        {
-            GD.Print($"EverQuest: zone travel -> {to}");
-            _loading = new LoadingScreen(again ? "CONNECTED AGAIN" : $"TRAVELLING TO {name.ToUpperInvariant()}");
-            AddChild(_loading);
-            _session.DisposeWorld();
-            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
-            _session = null;
-            _session = await WorldSession.BuildAsync(this, opts, false, _loading, draft, to, toHome ? null : Vector2.Zero);
-            _loading.QueueFree();
-            _loading = null;
-            WireGameplay();
-            if (next != null && snapshot != null)
-            {
-                snapshot.ApplyDebugDraft(next);
-                snapshot.Location = [position.X, position.Y, position.Z, yaw];
-            }
-            // Whoever lost the connection in a private copy is still in it, although the save says that they are outside.
-            if (again && snapshot != null && _session.Copy != null) (snapshot.Zone, snapshot.Location) = (_session.ZoneCode, [position.X, position.Y, position.Z, yaw]);
-            snapshot?.Restore(_session, travel: next == null && !again);
-            if (arrival != null && _session.Gameplay?.Arrive(arrival) == false)
-                GD.Print($"EverQuest: no map to place the arrival in {to}; using the zone's middle.");
-            _session.Gameplay?.Expect(left?.FellowsTo(arrival));
-            if (_save != null)
-            {
-                if (_online != null) _session.Gameplay!.GoOnline(_online);
-                _session.Gameplay!.BindChat(_save.Id);
-                _session.Gameplay.RestoreWorld(WorldSave.DirectoryPath, _save.Id);
-            }
-            if (debug && _session.Gameplay is { Escape.DebugEnabled: true } game)
-            {
-                game.DebugTools!.SetProtection(protectPlayer, protectSpawns);
-            }
-            if (next == null && left != null) _session.Gameplay?.Combat.SingOn(left.Combat);
-            await JoinAsync();
-            // Whom the server does not let in there has not arrived.
-            if (_lost == null) SaveNow();
-        }
-        catch (Exception ex)
-        {
-            GD.PrintErr("EverQuest zone travel failed: " + ex);
-            _loading?.ShowError("Could not travel to the other zone.", ex.Message);
-            Console.Error.WriteLine("CAMP_CHECK_ZONE_TRAVEL_FAILED: " + ex.Message);
-        }
-        finally
-        {
-            ShortPauses.SweepSoon();
-            _changingZone = false;
         }
     }
 

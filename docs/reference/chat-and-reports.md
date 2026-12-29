@@ -9,7 +9,7 @@ Select an NPC or mob and type `/moblog standing below the lift instead of on the
 - `/logs` shows the actual report and character log paths. In a default Windows installation, look under `%APPDATA%\Godot\app_userdata\Camp Check\logs`. The folder keeps the game's earlier name so that saves and settings stay where they are.
 - `/moblogclear` moves the complete current report file to a unique UTC-stamped file under `logs/archive`. The next report creates a fresh active file. No time-based rotation or deletion. To archive manually, move the active report to a new, unused name in that archive folder. Never truncate it.
 - `/clear` only clears the selected window's view. Filters, closing a window and clearing the view never affect files.
-- Every roster character has one append-only text log in `logs/characters/<save-id>.log`, including timestamps, character name, zone and channel. Each message is logged once regardless of routing. Test sessions use isolated folders. The recent on-screen buffer and input history are session-local.
+- Every roster character has one append-only text log in `logs/characters/<save-id>.log`, including timestamps, character name, zone and channel. Each message is logged once regardless of routing. Test sessions use isolated folders. The lines on screen, the input history, a half-typed line and how far each window is scrolled last until the player logs out to character select or quits. Every zone builds new chat windows, and `UI/ChatUI.Talk.cs` hands all of it to them in `BindChat`, also after a death, in private raid copies and after a lost connection. Test: `CAMP_CHECK_SELECT_ONLY=chat` and `CAMP_CHECK_ONLINE_ONLY=chat`.
 
 ## Windows and commands
 

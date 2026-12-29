@@ -32,6 +32,14 @@ internal sealed record ZoneMood
     /// <summary>Rain that is not water, or null.</summary>
     public (float R, float G, float B)? RainColor { get; init; }
 
+    /// <summary>
+    /// Thick dark air among the crowns of giant trees. It begins at one height over the ground and hides everything from the
+    /// other one on, in meters. Below it the sun gives only this share of its light.
+    /// </summary>
+    internal readonly record struct Crowns(float From, float Closed, float Sun);
+    /// <summary>The dark air at the treetops, or null where the sky can be seen.</summary>
+    public Crowns? Canopy { get; init; }
+
     /// <summary>The hour its light and sky follow. The clock itself runs on everywhere.</summary>
     public float HourNow => Hour ?? GameClock.TimeOfDay;
 
@@ -57,8 +65,19 @@ internal sealed record ZoneMood
         };
         // Black under an open sky means that nobody chose a color.
         if (mood.Indoors || row.Fog.Sum() > 0) mood = mood with { Fog = (row.Fog[0] / 255f, row.Fog[1] / 255f, row.Fog[2] / 255f) };
-        return Change(zone, mood);
+        return Change(zone, mood) with { Canopy = Roof(zone) };
     }
+
+    // Paul, 2026-12-29: heavy, dark fog at the tops of the giant trees, so that they seem to block out the sun almost completely.
+    // Measured in the zones: the crowns of the first group are 95 to 135 meters up. Those of the second go from 20 to 70.
+    // Greater Faydark's reach 135, but Kelethin with its people at up to 60 has to stay clear.
+    private static Crowns? Roof(string zone) => zone switch
+    {
+        "tox" or "kithicor" or "feerrott" => new(34f, 74f, .25f),
+        "lfaydark" or "nektulos" => new(24f, 54f, .25f),
+        "gfaydark" => new(66f, 100f, .25f),
+        _ => null,
+    };
 
     private const float Midnight = 0f;
 
@@ -73,6 +92,8 @@ internal sealed record ZoneMood
         "mistmoore" => mood with { Hour = Midnight, Glow = .4f },
         "lfaydark" => mood with { Light = .75f },
         "nektulos" or "kithicor" => mood with { Light = .6f },
+        // Bright yellow and green air under crowns that let no sun in would look wrong.
+        "tox" or "feerrott" => mood with { Light = .6f },
         _ => mood,
     };
 }
