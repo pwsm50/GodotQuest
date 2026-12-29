@@ -745,6 +745,15 @@ public abstract partial class CampCheckApp : Node3D
                 catch (Exception e) { GD.Print("GIVE failed "+e); Leave(1); }
                 return;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_EFFECTS_ONLY") == "1")
+            {
+                await StartWorldAsync(opts,false,CreateDefaultDraft(),"gfaydark",null,"Effect giver checks");
+                if (_session?.Gameplay is not {} effectGame) { Leave(1); return; }
+                bool shown = DisplayServer.GetName() != "headless";
+                try { await EffectGiverChecks.Run(effectGame,name => shown ? CaptureAsync(name) : Task.CompletedTask); Leave(0); }
+                catch (Exception e) { GD.Print("EFFECTS failed "+e); Leave(1); }
+                return;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_DEBUGTOOLS_ONLY") == "1")
             {
                 await StartWorldAsync(opts,false,CreateDefaultDraft(),"gfaydark",null,"Debug tool checks");

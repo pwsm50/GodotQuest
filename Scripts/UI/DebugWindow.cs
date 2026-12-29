@@ -1,4 +1,5 @@
 using CampCheck.Game.Characters;
+using CampCheck.Game.Combat;
 using CampCheck.Game.Content;
 using CampCheck.Game.Items;
 using CampCheck.Player;
@@ -249,23 +250,27 @@ internal partial class DebugWindow : CanvasLayer
             variant=0;
             cycle.Disabled=i<0 || variants[current].Count<=1;
         },cycle,p);
-        Control travel=Page(),items=Page();
+        Control travel=Page(),items=Page(),effects=Page();
         Browser(travel,1152,"",zones.Select(z=>z.Name).ToList(),"Teleport",i=>Travel?.Invoke(zones[i]));
         Txt(travel,"First visit prepares the zone locally.",1174,789,518,54,21,Muted);
         BuildItems(items);
-        var travelTab=Btn(p,"Teleport",1174,204,240,54,()=>{},true,21);
-        _giveTab=Btn(p,"Give items",1424,204,274,54,()=>{},false,21);
-        void Switch(bool giving)
+        BuildEffects(effects);
+        var travelTab=Btn(p,"Teleport",1174,204,164,54,()=>{},true,21);
+        _giveTab=Btn(p,"Give items",1346,204,172,54,()=>{},false,21);
+        _effectTab=Btn(p,"Effects",1526,204,172,54,()=>{},false,21);
+        (Button Tab,Control Page)[] pages=[(travelTab,travel),(_giveTab,items),(_effectTab,effects)];
+        void Switch(Control shown)
         {
-            Mark(travelTab,!giving);
-            Mark(_giveTab,giving);
-            travel.Visible=!giving;
-            items.Visible=giving;
-            if(giving && _items.ItemCount==0) FindItems("");
+            foreach(var (tab,page) in pages)
+            {
+                Mark(tab,page==shown);
+                page.Visible=page==shown;
+            }
+            if(shown==items && _items.ItemCount==0) FindItems("");
+            if(shown==effects && _effects.ItemCount==0) FindEffects();
         }
-        travelTab.Pressed+=()=>Switch(false);
-        _giveTab.Pressed+=()=>Switch(true);
-        Switch(false);
+        foreach(var (tab,page) in pages) tab.Pressed+=()=>Switch(page);
+        Switch(travel);
     }
 
     private readonly List<ItemDef> _found=[];

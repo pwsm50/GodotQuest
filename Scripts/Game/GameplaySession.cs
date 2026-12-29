@@ -948,6 +948,8 @@ public partial class GameplaySession : Node
         DebugTools.Travel += zone => DebugTravelRequested?.Invoke(zone);
         DebugTools.AllAbilitiesChanged += SetAllAbilities;
         DebugTools.Give += GiveItem;
+        DebugTools.Endow += GiveEffect;
+        DebugTools.EndEffects += RemoveEffects;
         DebugTools.Look += item => ItemPanels.Open(new(Character, item, null, []));
         DebugTools.PickIcons += () =>
         {

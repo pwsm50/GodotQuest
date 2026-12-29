@@ -1,5 +1,9 @@
 # EverQuest changelog
 
+## Unreleased — Give yourself any effect in debug mode
+
+- The debug window (F8) has a tab "Effects" with every buff and debuff of the classes, items and creatures. Search by name or by what an effect does, and filter by buff or debuff, type and source. "Remove all" ends them again.
+
 ## Unreleased — Buttons for loot actions
 
 - Auto-loot, auto-sell and auto-destroy are buttons on each row of the loot window and of the item rules, instead of a dropdown. A click on the lit one turns it off.
