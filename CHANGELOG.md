@@ -1,5 +1,9 @@
 # EverQuest changelog
 
+## Unreleased — Merchants cannot be attacked
+
+- Nobody can attack a merchant any more, in a private world or on a server, and merchants join no fights. City guards can still be attacked. See [factions](docs/reference/factions.md).
+
 ## Unreleased — Terrorantula's cloud
 
 - Terrorantula swells with venom, and four seconds later a poison cloud bursts. Whoever is still within 25 m loses 45% of all health every six seconds until a poison cure ends it. Nothing but a stun in the first ten seconds breaks it off.
