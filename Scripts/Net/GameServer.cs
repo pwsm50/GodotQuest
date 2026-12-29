@@ -42,6 +42,13 @@ internal sealed partial class GameServer : Node
         /// <summary>They have left their zone and still load the next one. Nobody sees or reaches them.</summary>
         internal bool Underway;
         internal double Talked;
+        /// <summary>For petitions: their window is open, what it shows, when they may write again, and what they have heard lately.</summary>
+        internal bool WatchesPetitions;
+        internal string PetitionsShown = "";
+        /// <summary>The petitions whose shared tells they have opened.</summary>
+        internal readonly HashSet<int> OpenedTells = [];
+        internal double Petitioned, Refused;
+        internal readonly Queue<string> Overheard = new();
         /// <summary>Their guild window is open.</summary>
         internal bool WatchesGuild;
         /// <summary>They follow Discord, whatever this server makes of it.</summary>
@@ -83,6 +90,8 @@ internal sealed partial class GameServer : Node
 
     internal GameServer(ServerStore store, CmdLineOptions opts)
     {
+        // Only for checks: another time of day and another weather.
+        if (double.TryParse(OS.GetEnvironment("CAMPCHECK_CLOCK_AHEAD"), System.Globalization.CultureInfo.InvariantCulture, out double ahead)) GameClock.Ahead = ahead;
         Name = "GameServer";
         _store = store;
         Expansions.Set(store.Settings.Expansions);
@@ -157,6 +166,7 @@ internal sealed partial class GameServer : Node
             SweepWars();
             SweepRivals();
             SweepWatch();
+            SweepStaff();
             Sweep(now);
             if (now >= _nextName) UpdateName();
             if (now >= _nextBackup) Backup();
@@ -236,7 +246,9 @@ internal sealed partial class GameServer : Node
         to.Peer.Send(steady ? Wire.Steady : Wire.Quick, data, steady ? (int)ENetPacketPeer.FlagReliable : 0);
     }
 
-    private IEnumerable<Guest> Near(Guest who) => _guests.Values.Where(g => g != who && g != who.Keeper && g.Playing && !g.Underway && g.Zone == who.Zone);
+    /// <summary>Everybody in the zone who may see them. Hidden game masters are seen only by others.</summary>
+    private IEnumerable<Guest> Near(Guest who) => InZone(who).Where(g => Sees(g, who));
+    private IEnumerable<Guest> InZone(Guest who) => _guests.Values.Where(g => g != who && g != who.Keeper && g.Playing && !g.Underway && g.Zone == who.Zone);
 
     private void Handle(Guest guest, byte[] data)
     {
@@ -244,14 +256,14 @@ internal sealed partial class GameServer : Node
         using var r = Wire.Open(data);
         var kind = (Msg)r.ReadByte();
         if (!guest.Greeted && kind != Msg.Hello || guest.Account == null && kind is not (Msg.Hello or Msg.Login or Msg.Resume)) throw new InvalidDataException("It came too early.");
-        if (guest.Underway && IsOfZone(kind)) return;
+        if (guest.Underway && IsOfZone(kind) || Refuses(guest, kind)) return;
         switch (kind)
         {
             case Msg.Hello:
                 if (r.ReadUInt32() != Wire.Magic) throw new InvalidDataException("It is not from this game.");
                 int protocol = r.ReadInt32();
                 guest.Greeted = true;
-                Send(guest, Msg.Welcome, w => { w.Write(Wire.Protocol); w.Write(_store.Settings.Name); w.Write(_certificate); w.Write(Playing); w.Write(_store.Settings.JoinPassword != ""); });
+                Send(guest, Msg.Welcome, w => { w.Write(Wire.Protocol); w.Write(_store.Settings.Name); w.Write(_certificate); w.Write(_guests.Values.Count(g => g is { Playing: true, Body: null } && !IsHidden(g.Character))); w.Write(_store.Settings.JoinPassword != ""); });
                 if (protocol != Wire.Protocol) CloseSoon(guest);
                 break;
             case Msg.Login: Login(guest, r.ReadShort(), r.ReadShort(100), r.ReadShort(), r.ReadBoolean()); break;
@@ -276,7 +288,7 @@ internal sealed partial class GameServer : Node
             case Msg.Move:
                 if (guest.Look == null) break;
                 var move = PlayerMove.Read(r);
-                if (!Believes(guest, move)) break;
+                if (Strays(guest, move) || !Believes(guest, move)) break;
                 // It was overtaken on the way. Without this the player would jump back for a moment.
                 if (guest.Move is { } known && unchecked(known.Time - move.Time) is > 0 and < 5000) break;
                 guest.Move = move;
@@ -302,12 +314,14 @@ internal sealed partial class GameServer : Node
                 TellParties();
                 break;
             case Msg.Chat: Talk(guest, r.ReadByte(), r.ReadShort(), r.ReadShort(Wire.MaxChat), Tongue.Read(r)); break;
+            case Msg.Staff: HandleStaff(guest, r); break;
+            case Msg.ShareTells: ShareTells(guest, r); break;
             case Msg.Bank: TellBank(guest); break;
             case Msg.Give: TakeGift(guest, r.ReadInt32(), r.ReadBlock()); break;
             case Msg.Who:
                 Send(guest, Msg.Who, w =>
                 {
-                    var all = _guests.Values.Where(g => g.Playing).ToList();
+                    var all = _guests.Values.Where(g => g.Playing && Sees(guest, g)).ToList();
                     w.Write((ushort)all.Count);
                     foreach (var g in all) { g.Look!.Listed.Write(w); w.Write(g.Look.Hides ? "" : g.Zone); }
                 });
@@ -383,6 +397,7 @@ internal sealed partial class GameServer : Node
                     }
                     if (!right) Fail(guest, "The account name or password is not right.");
                     else if (account!.Banned) Send(guest, Msg.Refused, w => w.Write(BanText(account)));
+                    else if (SuspendText(account) is { } suspended) Send(guest, Msg.Refused, w => w.Write(suspended));
                     else Accept(guest, account!);
                 });
             }
@@ -487,8 +502,8 @@ internal sealed partial class GameServer : Node
             ?? (CharacterCreationRules.ValidateName(look.Name) is { Length: > 0 } wrong ? wrong : null);
         if (!Enum.IsDefined((RaceId)look.Race) || !Enum.IsDefined((ClassId)look.Class) || !Enum.IsDefined((GenderId)look.Gender)) problem ??= "This server does not know such a character.";
         problem ??= _guests.Values.Any(g => g != guest && g.Playing && g.Look!.Name.Equals(look.Name, StringComparison.OrdinalIgnoreCase)) || _bots.Values.Any(b => b.Called.Equals(look.Name, StringComparison.OrdinalIgnoreCase)) ? "That name is already in use on this server." : null;
-        problem ??= WhyClosed(guest, guest.Zone != "" && guest.Character == character ? guest.Zone : _store.Of(guest.Account!).FirstOrDefault(c => c.Id == character)?.Zone ?? "", zone);
-        problem ??= WhyNotCopy(guest, character, zone) ?? (_copies.TryGetValue(zone, out var copy) && IsFullFor(copy, character) ? RaidCopies.NoRoom(copy.Gate) : null);
+        problem ??= WhyClosed(guest, guest.Zone != "" && guest.Character == character ? guest.Zone : _store.Of(guest.Account!).FirstOrDefault(c => c.Id == character)?.Zone ?? "", zone, character);
+        problem ??= WhyNotCopy(guest, character, zone) ?? (_copies.TryGetValue(zone, out var copy) && !Visits(character, zone) && IsFullFor(copy, character) ? RaidCopies.NoRoom(copy.Gate) : null);
         Send(guest, Msg.Entered, w => w.Write(problem ?? ""));
         if (problem != null) { Log($"{Describe(guest)} may not enter: {problem}"); return; }
         bool arrives = guest.Look == null, back = _held.Remove(guest.Account!.Name, out var place) && place.Name == look.Name;
@@ -499,11 +514,8 @@ internal sealed partial class GameServer : Node
         foreach (var other in _copies.Values) other.Coming.Remove(character);
         (guest.Discord, guest.Rivals, guest.KillingTold, guest.Condition) = (look.Red, [], null, null);
         (guest.Character, guest.Zone, guest.Look, guest.Move, guest.Moved) = (character, zone, Titled(character, look with { Trades = false, Red = IsRed(look.Red, look.Level) }), move, true);
-        foreach (var other in Near(guest))
-        {
-            Show(other, guest);
-            Show(guest, other);
-        }
+        foreach (var other in Near(guest)) Show(other, guest);
+        foreach (var other in InZone(guest).Where(g => Sees(guest, g))) Show(guest, other);
         foreach (var bot in _bots.Values.Where(b => b.Playing && b.Zone == zone)) Show(guest, bot);
         JoinParties(guest);
         SendDues(guest);
@@ -513,8 +525,9 @@ internal sealed partial class GameServer : Node
         JoinGuild(guest, arrives);
         StartWatch(guest);
         ShareZone(guest);
+        WelcomeStaff(guest, arrives);
         Log(arrives ? $"{look.Name} enters the world in {zone}." : $"{look.Name} is now in {zone}.");
-        if (arrives) Tell(_guests.Values.Where(g => g != guest && g.Playing), back ? $"{look.Name} is back." : $"{look.Name} has come online.");
+        if (arrives) Tell(MayHearOf(character).Where(g => g != guest).ToList(), back ? $"{look.Name} is back." : $"{look.Name} has come online.");
     }
 
     /// <summary>When a spell last ended the rain, for each zone where one has.</summary>
@@ -637,18 +650,19 @@ internal sealed partial class GameServer : Node
         if (quiet) return;
         guest.Underway = false;
         guest.WatchesGuild = false;
+        (guest.WatchesPetitions, guest.PetitionsShown) = (false, "");
         PartGuild(guest.Character);
         ForgetCalls(guest.Id);
         if (dropped)
         {
             TellParties();
             Log($"{name} has lost the connection.");
-            Tell(_guests.Values.Where(g => g.Playing), $"{name} has lost the connection.");
+            Tell(MayHearOf(guest.Character).ToList(), $"{name} has lost the connection.");
             return;
         }
         LeaveParties(guest.Id);
         Log($"{name} has left.");
-        Tell(_guests.Values.Where(g => g.Playing), $"{name} has gone offline.");
+        Tell(MayHearOf(guest.Character).ToList(), $"{name} has gone offline.");
     }
 
     private void SendMoves()
@@ -659,7 +673,7 @@ internal sealed partial class GameServer : Node
             if (moved.Count == 0) continue;
             foreach (var to in zone)
             {
-                foreach (var others in moved.Where(g => g != to && g.Keeper != to).Chunk(MovesInOne))
+                foreach (var others in moved.Where(g => g != to && g.Keeper != to && Sees(to, g)).Chunk(MovesInOne))
                     Send(to, Wire.Pack(Msg.Moves, w =>
                     {
                         w.Write((byte)others.Length);
@@ -678,8 +692,10 @@ internal sealed partial class GameServer : Node
     private static string Plainly(string text) => new(text.Select(c => char.IsControl(c) ? ' ' : c).ToArray());
 
     /// <summary>Eight lines at once, then two a second.</summary>
-    private bool MayTalk(Guest from)
+    /// <param name="to">Whoever is muted can still write to the staff.</param>
+    private bool MayTalk(Guest from, Guest? to = null)
     {
+        if (MuteText(from) is { } muted && (to == null || RankOf(to) == StaffRank.None || IsHidden(to.Character))) { Tell([from], muted); return false; }
         from.Talked = Math.Max(from.Talked, Now - 4) + .5;
         if (from.Talked <= Now) return true;
         Tell([from], "You are talking too fast. That was not sent.");
@@ -690,7 +706,7 @@ internal sealed partial class GameServer : Node
     {
         if (from.Look == null || !Enum.IsDefined((UI.ChatKind)channel) || string.IsNullOrWhiteSpace(text)) return;
         var kind = (UI.ChatKind)channel;
-        if (!MayTalk(from)) return;
+        if (!MayTalk(from, kind == UI.ChatKind.Tell ? Named(to) : null)) return;
         text = Plainly(text);
         IEnumerable<Guest> hear;
         string speaker = from.Look.Name;
@@ -699,13 +715,14 @@ internal sealed partial class GameServer : Node
             // Through Voice Graft it is the pet that speaks, and it is heard around the pet.
             case UI.ChatKind.Say when to == Wire.FromPet && _zones.TryGetValue(from.Zone, out var zone) && zone.VoiceOf(from.Id) is { } pet:
                 speaker = pet.Name;
-                hear = Near(from).Where(g => g.Move is { } m && new Vector3(m.X, m.Y, m.Z).DistanceTo(pet.At) <= SayMeters);
+                hear = InZone(from).Where(g => g.Move is { } m && new Vector3(m.X, m.Y, m.Z).DistanceTo(pet.At) <= SayMeters);
                 break;
-            case UI.ChatKind.Say or UI.ChatKind.Emote or UI.ChatKind.Yell: hear = Near(from).Where(g => Apart(g, from) <= SayMeters); break;
-            case UI.ChatKind.Shout or UI.ChatKind.Ooc or UI.ChatKind.Auction or UI.ChatKind.General: hear = Near(from); break;
+            case UI.ChatKind.Say or UI.ChatKind.Emote or UI.ChatKind.Yell: hear = InZone(from).Where(g => Apart(g, from) <= SayMeters); break;
+            case UI.ChatKind.Shout or UI.ChatKind.Ooc or UI.ChatKind.Auction or UI.ChatKind.General: hear = InZone(from); break;
             case UI.ChatKind.Tell:
                 var target = _guests.Values.FirstOrDefault(g => g.Playing && g.Look!.Name.Equals(to, StringComparison.OrdinalIgnoreCase));
-                if (target == null) { Tell([from], $"{to} is not online."); return; }
+                if (target == null || !Sees(from, target) && !_answerable.Contains((target.Character, from.Character))) { Tell([from], $"{to} is not online."); return; }
+                if (IsHidden(from.Character)) _answerable.Add((from.Character, target.Character));
                 hear = [target];
                 break;
             case UI.ChatKind.Group or UI.ChatKind.Raid:
@@ -721,7 +738,11 @@ internal sealed partial class GameServer : Node
                 break;
             default: return;
         }
-        foreach (var g in hear.ToList()) Send(g, Msg.Chat, w => { w.Write(channel); w.Write(speaker); w.Write(text); tongue.Write(w); });
+        // Only what is said in the open. Tells, groups, guilds and raids are private, and nothing private ever comes along with a report by itself.
+        string line = kind is UI.ChatKind.Say or UI.ChatKind.Emote or UI.ChatKind.Yell or UI.ChatKind.Shout or UI.ChatKind.Ooc or UI.ChatKind.Auction or UI.ChatKind.General ? $"[{kind}] {speaker}: {text}" : "";
+        Overhear(from, line);
+        foreach (var g in hear.ToList()) { Overhear(g, line); Say(g); if (kind == UI.ChatKind.Tell) MarkTell(from, g, text); }
+        void Say(Guest g) => Send(g, Msg.Chat, w => { w.Write(channel); w.Write(speaker); w.Write(text); tongue.Write(w); });
     }
 
     private static float Apart(Guest a, Guest b)
@@ -793,7 +814,7 @@ internal sealed partial class GameServer : Node
         switch (parts[0].ToLowerInvariant())
         {
             case "help":
-                GD.Print("who                      Who is playing\nserverpassword <words>   Ask new players for this password. \"off\" asks for none, as at first\naccounts                 List the accounts\npassword <name> <new>    Give an account a new password\nkick <name>              Send a player away\nban <name> [reason]      Send a player away for good. The name of the account or a character\nunban <name>             Let them play again\ndebug <name>             Give a player the debug tools, or take them away. Without a name: who has them\nbans                     List who is banned\nreports [number]         Show the reports about cheating, or read one\nreports <number> <what>  Decide: dismiss, warn [text], kick, undo or ban\nreports copies           Show which copy of the game each player has\ncheating [mode]          What to do about cheating: off, report or prevent\nalerts <name>            Let a player hear of reports in the game and decide there, or not\nsay <text>               Tell everyone something\nzones                    Show the zones that are awake\nraidwait <hours>         How long whoever beats a raid boss in private waits before the next time. \"clear\" ends every wait\ncopies <number>          At most so many private raids at once. \"off\" for no limit, as at first\nload                     Show how busy the server is\nexpansions [name]        Show or change which expansions are open\nsettings                 Open the page with the checkboxes\ninternet on|off          Let players in from outside your home, or not\nduckdns <name> <token>   Keep a free name of duckdns.org on this home's address\nbackup                   Make a backup now. One is made every day\nsetup                    Ask the questions of the first start again\nstop                     Save and stop the server");
+                GD.Print("who                      Who is playing\nserverpassword <words>   Ask new players for this password. \"off\" asks for none, as at first\naccounts                 List the accounts\npassword <name> <new>    Give an account a new password\nkick <name>              Send a player away\nban <name> [reason]      Send a player away for good. The name of the account or a character\nunban <name>             Let them play again\ndebug <name>             Give a player the debug tools, or take them away. Without a name: who has them\nbans                     List who is banned\ngm <character> [rank]    Make a character a game master: guide, senior or gm. \"off\" ends it\ngms                      List the game masters\ngmlog [lines]            What the game masters have done\npetitions [number]       Read what players ask for. After the number: take, reply <text>, up or close [text]\nwarn <name> <text>       A warning that they read at once, or when they come back\nmute <name> <time>       They cannot talk for a while, such as 30m, 2h or 3d. unmute ends it\nfreeze <name>            They have to stand still. unfreeze ends it\nsuspend <name> <time>    They cannot log in for a while. unsuspend ends it\nfind <name>              Where somebody is\nhistory <name>           What the game masters and you have done about somebody\nnote <name> <text>       Write something down in it\ngmgive <name> <item>     Give a character an item that they have lost\nreports [number]         Show the reports about cheating, or read one\nreports <number> <what>  Decide: dismiss, warn [text], kick, undo or ban\nreports copies           Show which copy of the game each player has\ncheating [mode]          What to do about cheating: off, report or prevent\nalerts <name>            Let a player hear of reports in the game and decide there, or not\nsay <text>               Tell everyone something\nzones                    Show the zones that are awake\nweather [zone]           The storm there now, or when the next one comes\nraidwait <hours>         How long whoever beats a raid boss in private waits before the next time. \"clear\" ends every wait\ncopywait <hours>         How long whoever enters a private dungeon or raid is locked to that copy\ncopies <number>          At most so many private raids at once. \"off\" for no limit, as at first\nload                     Show how busy the server is\nexpansions [name]        Show or change which expansions are open\nsettings                 Open the page with the checkboxes\ninternet on|off          Let players in from outside your home, or not\nduckdns <name> <token>   Keep a free name of duckdns.org on this home's address\nbackup                   Make a backup now. One is made every day\nsetup                    Ask the questions of the first start again\nstop                     Save and stop the server");
                 break;
             case "who":
                 GD.Print($"{Playing} playing.");
@@ -810,15 +831,24 @@ internal sealed partial class GameServer : Node
                 else if (ServerStore.WhyNotAccount(account.Name, words[1]) is { } wrong) GD.Print(wrong);
                 else { _store.ChangePassword(account, words[1]); GD.Print($"{account.Name} has a new password."); }
                 break;
+            case "gm": Appoint(arg, GD.Print); break;
+            case "gms": ListStaff(GD.Print); break;
+            case "gmlog": StaffCommand(null, "log", arg, 0, GD.Print); break;
+            case "gmgive": StaffCommand(null, "restore", arg, 0, GD.Print); break;
+            case "broadcast": StaffCommand(null, "announce", arg, 0, GD.Print); break;
+            case "petition": StaffCommand(null, "petitions", arg, 0, GD.Print); break;
+            case "petitions" or "warn" or "mute" or "unmute" or "freeze" or "unfreeze" or "suspend" or "unsuspend" or "find" or "history" or "note" or "revive" or "heal":
+                StaffCommand(null, parts[0].ToLowerInvariant(), arg, 0, GD.Print);
+                break;
             case "kick":
                 var gone = _guests.Values.Where(g => g.Account != null && (arg.Equals(g.Look?.Name, StringComparison.OrdinalIgnoreCase) || arg.Equals(g.Account.Name, StringComparison.OrdinalIgnoreCase))).ToList();
                 if (gone.Count == 0) GD.Print("Nobody of that name is here.");
-                foreach (var g in gone) Close(g, "The host has sent you away.");
+                foreach (var g in gone) { NoteDeed(null, "sends away", g.Account, g.Look?.Name ?? g.Account!.Name, ""); Close(g, "The host has sent you away."); }
                 break;
             case "ban": BanSomebody(arg); break;
             case "unban":
                 if (_store.Owner(arg) is not { Banned: true } free) GD.Print("Nobody of that name is banned.");
-                else { _store.Ban(free, false); GD.Print($"{free.Name} may play here again."); }
+                else { _store.Ban(free, false); NoteDeed(null, "unbans", free, free.Name, ""); GD.Print($"{free.Name} may play here again."); }
                 break;
             case "debug": LetDebug(arg); break;
             case "reports" or "report": Reports(arg, GD.Print); break;
@@ -844,7 +874,11 @@ internal sealed partial class GameServer : Node
                 UpdateName(true);
                 break;
             case "zones": ListZones(); break;
+            case "weather":
+                foreach (string zone in arg != "" ? [arg.ToLowerInvariant()] : _zones.Keys.Select(ZoneCopy.CodeOf).Distinct().ToArray()) GD.Print($"  {zone}: {Weather.Outlook(zone, GameClock.Exact)}");
+                break;
             case "raidwait": SetRaidWait(arg); break;
+            case "copywait": SetVisitHours(arg); break;
             case "copies": SetMostCopies(arg); break;
             case "load": ShowLoad(); break;
             case "backup": Backup(); break;

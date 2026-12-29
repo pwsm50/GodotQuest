@@ -46,6 +46,9 @@ public partial class ContentWorldRenderer : Node3D
         public bool Resting;
         public double Missed;
         public float Busy;
+        /// <summary>For how long walls have been in front of all of it, and what of it is left out since.</summary>
+        public float Covered;
+        public List<(GeometryInstance3D Part, uint Layers)>? Walled;
         public NearMobTemplate Template = null!;
         public List<ActorPlayer> AnimPlayers = new();
         public AvatarAnimState AnimState = AvatarAnimState.Idle;
@@ -249,7 +252,7 @@ public partial class ContentWorldRenderer : Node3D
 
     private static string BuildLabelText(SpawnedNpc npc)
     {
-        if (npc.IsPlayer) return (npc.Marks.HasFlag(PlayerMarks.Away) ? "AFK " : "") + (npc.Veiled ? $"({npc.Name})" : npc.Name) + (npc.Surname == "" ? "" : " " + npc.Surname) + (npc.Marks.HasFlag(PlayerMarks.Seeking) ? "  LFG" : "")
+        if (npc.IsPlayer) return Net.Staff.Tag(npc.Staff) + (npc.Marks.HasFlag(PlayerMarks.Away) ? "AFK " : "") + (npc.Veiled ? $"({npc.Name})" : npc.Name) + (npc.Surname == "" ? "" : " " + npc.Surname) + (npc.Marks.HasFlag(PlayerMarks.Seeking) ? "  LFG" : "")
             + (npc.Trades ? "  (Trader)" : "") + (npc.Title == "" ? "" : $"\n<{npc.Title}>");
         if (npc.Def.IsAttackable)
             return $"{(npc.LootSeed == SpawnedNpc.NoLoot ? "Shadow of " : "")}{npc.Name}  [Lv {npc.Def.Level}]";

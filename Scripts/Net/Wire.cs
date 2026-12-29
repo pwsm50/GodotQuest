@@ -17,6 +17,10 @@ internal enum Msg : byte
     Move = 20, Moves, Appeared, Gone, Gesture, Reach, Landed, Underway,
     // Talk.
     Chat = 30, Who,
+    // Support and moderation: a command to the server, and from it the player's own rank and what is done to them; the petitions for their window;
+    // a journey that the staff sends somebody on; and health and mana from the staff. docs/reference/game-masters.md.
+    // Then the private tells that a player lets the staff read, and word to a game that a tell has arrived.
+    Staff = 32, Petitions, StaffMove, StaffHeal, ShareTells, TellSent,
     // Creatures, from the server.
     Zone = 40, Creatures, Motions, Vitals, Effects, Acted, Struck, Died, Told, Cast, Removed, Doors, Bodies, Bereft, Granted, Deed, Things, ThingGone, Stolen, Dropped,
     // Creatures, from a game.
@@ -90,7 +94,7 @@ internal enum Msg : byte
 internal static class Wire
 {
     /// <summary>Raise this whenever a message changes. Game and server have to agree on it.</summary>
-    internal const int Protocol = 85;
+    internal const int Protocol = 89;
     internal const int DefaultPort = 27960;
     internal const uint Magic = 0x43435145;
     /// <summary>The certificate carries this name, whatever the address of the server.</summary>
@@ -212,11 +216,12 @@ internal static class Wire
 /// <param name="Guild">Only the server fills this in, and <paramref name="Rank"/>, which counts from the leader down.</param>
 /// <param name="Marks">What they say about themselves, such as being away.</param>
 /// <param name="Keeper">For a test player, whoever summoned them. Only the server fills this in too.</param>
-internal sealed record PlayerLook(string Name, byte Race, byte Class, byte Gender, byte Face, byte Level, string Gear = "", int Illusion = 0, string Guild = "", byte Rank = 0, float Size = 0f, int Mount = 0, string Keeper = "", bool Trades = false, bool Red = false, Game.Social.PlayerMarks Marks = 0, string Surname = "", byte Light = 0, byte Deity = 0)
+/// <param name="Staff">Their rank among the game masters, see <see cref="Net.Staff"/>. Only the server fills this in too.</param>
+internal sealed record PlayerLook(string Name, byte Race, byte Class, byte Gender, byte Face, byte Level, string Gear = "", int Illusion = 0, string Guild = "", byte Rank = 0, float Size = 0f, int Mount = 0, string Keeper = "", bool Trades = false, bool Red = false, Game.Social.PlayerMarks Marks = 0, string Surname = "", byte Light = 0, byte Deity = 0, byte Staff = 0)
 {
     internal void Write(BinaryWriter w)
     {
-        w.Write(Name); w.Write(Race); w.Write(Class); w.Write(Gender); w.Write(Face); w.Write(Level); w.Write(Gear); w.Write(Illusion); w.Write(Guild); w.Write(Rank); w.Write(Size); w.Write(Mount); w.Write(Keeper); w.Write(Trades); w.Write(Red); w.Write((byte)Marks); w.Write(Surname); w.Write(Light); w.Write(Deity);
+        w.Write(Name); w.Write(Race); w.Write(Class); w.Write(Gender); w.Write(Face); w.Write(Level); w.Write(Gear); w.Write(Illusion); w.Write(Guild); w.Write(Rank); w.Write(Size); w.Write(Mount); w.Write(Keeper); w.Write(Trades); w.Write(Red); w.Write((byte)Marks); w.Write(Surname); w.Write(Light); w.Write(Deity); w.Write(Staff);
     }
 
     /// <summary>For lists, where nobody sees their clothes.</summary>
@@ -226,10 +231,10 @@ internal sealed record PlayerLook(string Name, byte Race, byte Class, byte Gende
 
     /// <summary>For /who. Whoever hides comes without level, race and class, and an anonymous player without the guild too.</summary>
     internal PlayerLook Listed => !Hides ? Plain
-        : new(Name, 0, 0, 0, 0, 0, Guild: Marks.HasFlag(Game.Social.PlayerMarks.Anonymous) ? "" : Guild, Marks: Marks, Surname: Surname);
+        : new(Name, 0, 0, 0, 0, 0, Guild: Marks.HasFlag(Game.Social.PlayerMarks.Anonymous) ? "" : Guild, Marks: Marks, Surname: Surname, Staff: Staff);
 
     internal static PlayerLook Read(BinaryReader r)
-        => new(r.ReadShort(), r.ReadByte(), r.ReadByte(), r.ReadByte(), r.ReadByte(), r.ReadByte(), r.ReadShort(Player.WornGear.MostLetters), r.ReadInt32(), r.ReadShort(), r.ReadByte(), Math.Clamp(r.ReadFinite(), 0f, 12f), r.ReadInt32(), r.ReadShort(), r.ReadBoolean(), r.ReadBoolean(), (Game.Social.PlayerMarks)r.ReadByte(), r.ReadShort(), r.ReadByte(), r.ReadByte());
+        => new(r.ReadShort(), r.ReadByte(), r.ReadByte(), r.ReadByte(), r.ReadByte(), r.ReadByte(), r.ReadShort(Player.WornGear.MostLetters), r.ReadInt32(), r.ReadShort(), r.ReadByte(), Math.Clamp(r.ReadFinite(), 0f, 12f), r.ReadInt32(), r.ReadShort(), r.ReadBoolean(), r.ReadBoolean(), (Game.Social.PlayerMarks)r.ReadByte(), r.ReadShort(), r.ReadByte(), r.ReadByte(), r.ReadByte());
 }
 
 /// <summary>The pet of a player as others see it. Without a name there is none.</summary>

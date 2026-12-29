@@ -72,6 +72,8 @@ public sealed class SpawnedNpc
     /// <summary>What another player says about themselves, and their last name.</summary>
     internal Social.PlayerMarks Marks { get; set; }
     internal string Surname { get; set; } = "";
+    /// <summary>A game master, see <see cref="Net.Staff.Tag"/>.</summary>
+    internal byte Staff { get; set; }
     /// <summary>What someone does who stands still, such as sitting. Null for just standing.</summary>
     internal World.AvatarAnimState? Pose { get; set; }
     /// <summary>How it rests by EverQuest's numbers, see <see cref="CreatureLooks"/>. It gets up to walk and to fight.</summary>

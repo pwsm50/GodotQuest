@@ -18,6 +18,8 @@ internal sealed record WorldProbe(
     public Func<float, float, float, float, float> Steep { get; init; } = (_, _, _, _) => float.NaN;
     /// <summary>The way from one place to another on a patrol, for a fish or for anything else. Null where nobody knows any.</summary>
     public Func<Vector3, Vector3, bool, World.ZonePaths.Way?> Way { get; init; } = (_, _, _) => null;
+    /// <summary>The closest ground beside a tree for a place inside its trunk, otherwise the place itself.</summary>
+    public Func<Vector3, Vector3> OutOfTrunk { get; init; } = at => at;
 }
 
 /// <summary>A walk to one place, in offsets, and how many corners of the way lie behind.</summary>
@@ -448,6 +450,7 @@ public sealed partial class ContentRuntime
                     : _probe?.Ground(OriginX + x, OriginZ + z) ?? float.NaN;
                 if (float.IsNaN(y) || (Floats(npc) ? !IsDeep(npc, OriginX + x, y, OriginZ + z) : _probe!.IsWet(new Vector3(OriginX + x, y + .6f, OriginZ + z)))) continue;
                 if (!Floats(npc) && float.IsNaN(_probe!.Floor(OriginX + x, OriginZ + z, y, .5f))) continue;
+                if (_probe!.OutOfTrunk(new Vector3(OriginX + x, y, OriginZ + z)) != new Vector3(OriginX + x, y, OriginZ + z)) continue;
                 (npc.OffsetX, npc.OffsetZ, npc.WorldY) = (x, z, y);
                 Settle(npc, y);
                 break;
@@ -513,6 +516,11 @@ public sealed partial class ContentRuntime
         }
         if (found && !(npc.Def.Creature is { Flies: true } && hint - floor > 1.2f)) npc.WorldY = floor;
         npc.Swimming = !Flies(npc) && IsDeep(npc, npc.WorldX, npc.WorldY, npc.WorldZ);
+        // EverQuest puts a few creatures inside trees, where nobody could see or reach them.
+        Vector3 at = new(npc.WorldX, npc.WorldY, npc.WorldZ);
+        if (_probe?.OutOfTrunk(at) is not { } beside || beside == at) return;
+        (npc.WorldX, npc.WorldY, npc.WorldZ) = (beside.X, beside.Y, beside.Z);
+        (npc.OffsetX, npc.OffsetZ) = (beside.X - OriginX, beside.Z - OriginZ);
     }
 
     private void Settle(SpawnedNpc npc, float hint, float reach = 2.5f)

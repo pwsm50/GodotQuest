@@ -109,6 +109,10 @@ internal sealed partial class OnlineClient : Node
     internal event Action<int>? Unlocked;
     /// <summary>The host lets this account use the debug tools.</summary>
     internal bool MayDebug { get; private set; }
+    /// <summary>What the character is among the game masters. Null until the server says so, which it does right after they enter a zone.</summary>
+    internal StaffRank? Rank { get; set; }
+    /// <summary>May enter Sunset Home and use what they hand out there. The server decides about the way in by itself.</summary>
+    internal bool IsStaff => MayDebug || Rank is null or >= StaffRank.GameMaster;
     internal event Action? DebugChanged;
     /// <summary>Of whoever takes what the server owes. Null on the way between two zones: the server sends it again on arrival.</summary>
     internal Till? Till = new();
@@ -152,6 +156,8 @@ internal sealed partial class OnlineClient : Node
     internal event Action<ushort, IReadOnlyList<(ushort Id, string Name)>>? BotsGranted;
     internal event Action<Msg, BinaryReader>? Socialized;
     internal event Action<Msg, BinaryReader>? Roomed;
+    /// <summary>From the game masters: the own rank, petitions, journeys.</summary>
+    internal event Action<Msg, BinaryReader>? Staffed;
     internal event Action<Msg, BinaryReader>? Quarrelled;
     /// <summary>Something about the player's corpses.</summary>
     internal event Action<Msg, BinaryReader>? Rescued;
@@ -413,6 +419,7 @@ internal sealed partial class OnlineClient : Node
             case >= Msg.StallOpen and <= Msg.StallSold: Stalled?.Invoke(kind, r); break;
             case Msg.ShopShelf or Msg.ShopTaken: Shopped?.Invoke(kind, r); break;
             case >= Msg.DuelAsk and <= Msg.DuelEnd: Dueled?.Invoke(kind, r); break;
+            case >= Msg.Staff and <= Msg.TellSent: Staffed?.Invoke(kind, r); break;
             case >= Msg.RoomJoin and <= Msg.RoomInvite: Roomed?.Invoke(kind, r); break;
             case >= Msg.Split and <= Msg.Inspected: Socialized?.Invoke(kind, r); break;
             // On the way between two zones nobody listens, and an item or a death must not get lost.
@@ -562,16 +569,20 @@ internal sealed partial class OnlineClient : Node
     // ------------------------------------------------------------------------------------------------ in the world
 
     /// <summary>Comes into a zone, from character select or from another zone. Returns why not, or null.</summary>
+    private string _entered = "";
+
     internal async Task<string?> EnterAsync(string character, string zone, PlayerLook look, PlayerMove move)
     {
         try
         {
+            if (character != _entered) Rank = null;
             var answer = Await(Msg.Entered);
             Send(Msg.Enter, w => { w.Write(character); w.Write(zone); look.Write(w); move.Write(w); });
             using var r = Wire.Open(await answer);
             r.ReadByte();
             if (r.ReadString() is { Length: > 0 } problem) return problem;
             _holdSaves = false;
+            _entered = character;
             return null;
         }
         catch (OnlineException ex) { return ex.Message; }

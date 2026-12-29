@@ -13,10 +13,10 @@ namespace CampCheck.Diagnostics;
 /// </summary>
 internal static class WallGain
 {
-    private const int Wide = 960, High = 402;
+    internal const int Wide = 960, High = 402;
     private static readonly string[] Ways = ["all", "resting", "no hidden creatures", "no hidden walls either"];
 
-    private sealed record Surface(MeshInstance3D Block, int Index, Vector3[] Points, int[] Corners, bool Opaque, bool Both);
+    internal sealed record Surface(MeshInstance3D Block, int Index, Vector3[] Points, int[] Corners, bool Opaque, bool Both);
 
     internal static async Task Measure(GameplaySession game, WorldSession world, Action<bool, string> check)
     {
@@ -30,15 +30,7 @@ internal static class WallGain
         var rid = root.GetViewportRid();
         RenderingServer.ViewportSetMeasureRenderTime(rid, true);
 
-        var surfaces = new List<Surface>();
-        foreach (var block in world.Zone!.GetChildren().OfType<MeshInstance3D>())
-            for (int i = 0; block.Mesh is ArrayMesh mesh && i < mesh.GetSurfaceCount(); i++)
-            {
-                using var arrays = mesh.SurfaceGetArrays(i);
-                var look = mesh.SurfaceGetMaterial(i) as BaseMaterial3D;
-                surfaces.Add(new(block, i, arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array(), arrays[(int)Mesh.ArrayType.Index].AsInt32Array(),
-                    look is { Transparency: BaseMaterial3D.TransparencyEnum.Disabled }, look?.CullMode == BaseMaterial3D.CullModeEnum.Disabled));
-            }
+        var surfaces = SurfacesOf(world);
         int whole = surfaces.Sum(s => s.Corners.Length / 3);
 
         // Where people hunt: beside creatures all over the zone, looking four ways.
@@ -121,10 +113,26 @@ internal static class WallGain
         check(views > 0, "measured");
     }
 
+    internal static List<Surface> SurfacesOf(WorldSession world)
+    {
+        var surfaces = new List<Surface>();
+        foreach (var block in world.Zone!.GetChildren().OfType<MeshInstance3D>())
+            for (int i = 0; block.Mesh is ArrayMesh mesh && i < mesh.GetSurfaceCount(); i++)
+            {
+                using var arrays = mesh.SurfaceGetArrays(i);
+                var look = mesh.SurfaceGetMaterial(i) as BaseMaterial3D;
+                surfaces.Add(new(block, i, arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array(), arrays[(int)Mesh.ArrayType.Index].AsInt32Array(),
+                    look is { Transparency: BaseMaterial3D.TransparencyEnum.Disabled }, look?.CullMode == BaseMaterial3D.CullModeEnum.Disabled));
+            }
+        return surfaces;
+    }
+
     private static double Middle(IEnumerable<double> all) => all.Order().ElementAt(all.Count() / 2);
 
+    internal static (int Surface, int Triangle)[] LastWhose = [];
+
     /// <summary>One over the distance of the nearest opaque wall at each point of a view, and which triangles show in it.</summary>
-    private static (float[] Depth, bool[][] Kept) Draw(Camera3D camera, List<Surface> surfaces)
+    internal static (float[] Depth, bool[][] Kept) Draw(Camera3D camera, List<Surface> surfaces)
     {
         var depth = new float[Wide * High];
         var whose = new (int Surface, int Triangle)[Wide * High];
@@ -155,6 +163,7 @@ internal static class WallGain
         }
         var kept = surfaces.Select(s => new bool[s.Corners.Length / 3]).ToArray();
         foreach (var (s, t) in whose) if (s >= 0) kept[s][t] = true;
+        LastWhose = whose;
         return (depth, kept);
 
         void Fill(Vector3 a, Vector3 b, Vector3 c, int surface, int triangle)
@@ -179,7 +188,7 @@ internal static class WallGain
         }
     }
 
-    private static bool Behind(Camera3D camera, float[] depth, Vector3 center, float height)
+    internal static bool Behind(Camera3D camera, float[] depth, Vector3 center, float height)
     {
         var look = camera.GetCameraTransform().AffineInverse();
         float zoom = High / 2f / MathF.Tan(Mathf.DegToRad(camera.Fov) / 2), half = height * .6f + .3f;

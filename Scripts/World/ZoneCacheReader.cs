@@ -14,7 +14,7 @@ public static class ZoneCacheReader
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
     };
 
-    public static ZoneCacheMeta LoadMeta(string cacheRoot, string zoneCode)
+    public static ZoneCacheMeta LoadMeta(string cacheRoot, string zoneCode, string? assetsRoot = null)
     {
         string path = CacheLayout.ZoneMetaPath(cacheRoot, zoneCode);
         if (!File.Exists(path))
@@ -26,7 +26,7 @@ public static class ZoneCacheReader
         if (meta.GroundVersion != OutdoorZones.GroundVersionOf(zoneCode))
             throw new InvalidDataException($"The ground of {zoneCode} has version {meta.GroundVersion}, not {OutdoorZones.GroundVersionOf(zoneCode)}. Re-run the converter.");
         if (meta.Cells.Count == 0) throw new InvalidDataException("Zone cache has no cells.");
-        string assets = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(cacheRoot)) ?? "", EqPlace.Assets);
+        string assets = assetsRoot ?? Path.Combine(Path.GetDirectoryName(Path.GetFullPath(cacheRoot)) ?? "", EqPlace.Assets);
         if (!Directory.Exists(assets)) assets = EqAssetsIndex.ResolveAssetsRoot();
         foreach (var material in meta.Materials.Concat(meta.Mob?.Materials ?? [])) material.OriginalTexturePath = EqPlace.Moved(material.OriginalTexturePath, assets);
         return meta;
@@ -103,6 +103,14 @@ public static class ZoneCacheReader
         foreach (var surfaces in cells) surfaces.RemoveAll(s => Alone(s.MaterialId));
         // Leaves and bars throw no shadow from a lamp: they would need their pictures for it.
         walls = new ZoneWalls(cells, id => !Clear(id) && !(id >= 0 && id < cutout.Length && cutout[id]));
+        // Everything above asks for materials by their number in the zone. From here on there are copies behind them.
+        watch.Restart();
+        var all = materials.ToList();
+        int sheets = TwoSides.Part(cells, all);
+        materials = [.. all];
+        foreach (var (at, spray, triangles) in Waterfalls.Spray(Waterfalls.Shape(cells, id => id >= 0 && id < materials.Length && WaterSurface.IsFall(materials[id])), meta.CellSize))
+            result.Add(new ZoneBlock(Mathf.FloorToInt(at.X / meta.CellSize), Mathf.FloorToInt(at.Z / meta.CellSize), spray, triangles, false, []));
+        if (sheets > 0) GD.Print($"EverQuest: {sheets:N0} sheets with holes have their other side, {watch.ElapsedMilliseconds} ms");
         for (int c = 0; c < cells.Length; c++)
         {
             var cell = meta.Cells[c];
@@ -120,8 +128,6 @@ public static class ZoneCacheReader
                 parts.Add(s);
             }
         }
-        // Everything above asks for materials by their number in the zone. From here on there are copies behind them.
-        var all = materials.ToList();
         var copies = new Dictionary<int, int>();
         foreach (var (at, block) in solid)
         {
@@ -136,8 +142,8 @@ public static class ZoneCacheReader
         foreach (var (at, block) in solid)
         {
             // Godot drops what goes over 256 surfaces in one mesh, and Qeynos has more materials than that in a block.
-            foreach (var joined in block.Select(b => Join(b.Key, b.Value)).Chunk(256))
-                if (BuildMesh([.. joined], materials) is { } mesh) result.Add(new ZoneBlock(at.X, at.Z, mesh, joined.Sum(s => s.TriangleCount), true, Tops(joined.Where(s => s.MaterialId < 0 || s.MaterialId >= materials.Length || materials[s.MaterialId] is StandardMaterial3D { Transparency: BaseMaterial3D.TransparencyEnum.Disabled }))));
+            foreach (var joined in block.Select(b => Join(b.Key, b.Value)).Where(s => s.VertexCount > 0 && s.Indices.Length >= 3).Chunk(256))
+                if (BuildMesh([.. joined], materials) is { } mesh) result.Add(new ZoneBlock(at.X, at.Z, mesh, joined.Sum(s => s.TriangleCount), true, Tops(joined.Where(s => s.MaterialId < 0 || s.MaterialId >= materials.Length || materials[s.MaterialId] is StandardMaterial3D { Transparency: BaseMaterial3D.TransparencyEnum.Disabled }))) { Surfaces = joined, Materials = materials });
         }
         return result;
     }
@@ -185,7 +191,7 @@ public static class ZoneCacheReader
         return BuildMesh(surfaces, materials);
     }
 
-    private static ArrayMesh? BuildMesh(List<MeshSurfaceData> surfaces, Material[] materials)
+    internal static ArrayMesh? BuildMesh(List<MeshSurfaceData> surfaces, Material[] materials)
     {
         EngineWork.StopIfClosing();
         var mesh = new ArrayMesh();
@@ -248,7 +254,7 @@ public static class ZoneCacheReader
     public static float[] LoadCollision(string zoneDir, ZoneCacheMeta meta)
     {
         string full = Path.Combine(zoneDir, meta.Collision.File.Replace('/', Path.DirectorySeparatorChar));
-        return Ladder.WithRamps(Path.GetFileName(Path.TrimEndingDirectorySeparator(zoneDir)), ZoneBinary.ReadCollision(File.ReadAllBytes(full)));
+        return Ladder.WithRamps(Path.GetFileName(Path.TrimEndingDirectorySeparator(zoneDir)), ZoneTrunks.With(zoneDir, meta, ZoneBinary.ReadCollision(File.ReadAllBytes(full))));
     }
 
     public static byte[] LoadMobFarBytes(string zoneDir, MobMeta mob)

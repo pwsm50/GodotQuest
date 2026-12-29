@@ -16,6 +16,8 @@ internal readonly record struct SkyLook
     internal Color GroundHorizon { get; private init; }
     internal Color Fog { get; private init; }
     internal float FogDensity { get; private init; }
+    /// <summary>The same without the great storm, for those who stand under a roof.</summary>
+    internal float ClearDensity { get; private init; }
     /// <summary>How much of the fog lies over the sky.</summary>
     internal float FogSky { get; private init; }
     internal Color Ambient { get; private init; }
@@ -95,6 +97,23 @@ internal readonly record struct SkyLook
         float light = Mathf.Lerp(Mathf.Lerp(mood.Light, 1f, .6f), mood.Light, day);
         (top, horizon, haze) = (Times(top, light), Times(horizon, light), Times(haze, light));
 
+        // A great storm hides most of the land, but not what is near: something at 60 meters keeps two thirds of its colors.
+        float thick = density * (1f + 1.6f * wet + (weather.Kind == Falling.Snow ? 1.2f * wet : 0f)), clear = thick, over = open ? Mathf.Lerp(.15f, .5f, gloom) : .6f;
+        if (weather.Rage > 0f)
+        {
+            // At night about as bright as the ground, or snow and sand would look like soot before it.
+            float storms = light * Mathf.Lerp(.47f, 1f, day);
+            var cold = new Color(.80f, .93f, 1.18f).Lerp(Colors.White, day);
+            var (color, most, sky) = weather.Kind switch
+            {
+                Falling.Dust => (Times(new Color(.66f, .50f, .34f), storms), .0068f, .97f),
+                Falling.Snow => (Times(new Color(.76f * cold.R, .81f * cold.G, .86f * cold.B), storms), .0070f, .97f),
+                _ => (haze, .0050f, .60f),
+            };
+            (haze, horizon, top) = (haze.Lerp(color, weather.Rage), horizon.Lerp(color, weather.Rage), top.Lerp(Times(color, .9f), weather.Rage));
+            (thick, over) = (Mathf.Lerp(thick, Mathf.Max(thick, most), weather.Rage), Mathf.Lerp(over, Mathf.Max(over, sky), weather.Rage));
+        }
+
         // Under closed crowns the light comes from the sides, not from above.
         if (mood.Canopy != null) top = Times(top, .4f);
 
@@ -113,14 +132,15 @@ internal readonly record struct SkyLook
         {
             Top = top, Horizon = horizon,
             Ground = Times(new Color(.18f, .20f, .19f), level), GroundHorizon = horizon,
-            Fog = haze, FogDensity = density * (1f + 1.6f * wet + (weather.Kind == Falling.Snow ? 1.2f * wet : 0f)), FogSky = open ? Mathf.Lerp(.15f, .5f, gloom) : .6f,
-            Ambient = ambientNight.Lerp(Colors.White, day), AmbientEnergy = Mathf.Lerp(.94f, .95f, day) * Mathf.Lerp(1f, light, .8f), AmbientSky = Mathf.Lerp(.35f, .85f, day),
+            Fog = haze, FogDensity = thick, ClearDensity = clear, FogSky = over,
+            Ambient = ambientNight.Lerp(Colors.White, day), AmbientEnergy = Mathf.Lerp(.94f, .95f, day) * Mathf.Lerp(1f, light, .8f) * (1f - .25f * weather.Rage * (1f - day)), AmbientSky = Mathf.Lerp(.35f, .85f, day),
             Shine = sunUp ? -toSun : -toMoon, ShineColor = sunUp ? sunColor : new Color(.62f, .72f, 1f).Lerp(ambientNight, mood.Glow),
-            ShineEnergy = (sunUp ? sun : moon) * light * direct,
+            ShineEnergy = (sunUp ? sun : moon) * light * direct * (1f - .7f * weather.Rage),
             ToSun = toSun, ToMoon = toMoon, SunColor = sunColor,
             SunDisc = open ? Between(Dawn, Dawn + .6f, hour) * (1f - Between(Dusk - .6f, Dusk, hour)) * (1f - gloom) : 0f,
-            MoonDisc = open && mood.Sky != 5 ? (1f - day) * (1f - gloom) : 0f, Stars = open && mood.Sky != 5 ? Mathf.Pow(1f - day, 3f) * (1f - gloom) : 0f,
-            CloudLit = Clouds(1f), CloudShade = Clouds(.62f),
+            MoonDisc = open && mood.Sky != 5 ? (1f - day) * (1f - gloom) * (1f - weather.Rage) : 0f, Stars = open && mood.Sky != 5 ? Mathf.Pow(1f - day, 3f) * (1f - gloom) * (1f - weather.Rage) : 0f,
+            // The sky of a blizzard or a dust storm is one color. Over a thunderstorm the clouds are dark and still to be seen.
+            CloudLit = Clouds(1f).Lerp(haze, weather.Rage * (weather.Kind == Falling.Rain ? .35f : 1f)), CloudShade = Clouds(.62f).Lerp(haze, weather.Rage * (weather.Kind == Falling.Rain ? .15f : 1f)),
             Cover = Mathf.Lerp(mood.Sky switch { 0 => 0f, 2 => .22f, 3 => .5f, 4 => .55f, 5 => .8f, _ => .42f }, 1f, open ? gloom : 0f),
             Light = new Color(Mathf.Lerp(.20f, 1f, day), Mathf.Lerp(.24f, 1f, day), Mathf.Lerp(.34f, 1f, day)) is var l ? Times(l, (1f - .35f * gloom) * light) : default,
         };
@@ -165,7 +185,7 @@ internal readonly record struct SkyLook
         float level = (city ? .70f : .42f) * mood.Light;
         return new SkyLook
         {
-            Top = air, Horizon = air, Ground = air, GroundHorizon = air, Fog = air, FogDensity = density, FogSky = 1f,
+            Top = air, Horizon = air, Ground = air, GroundHorizon = air, Fog = air, FogDensity = density, ClearDensity = density, FogSky = 1f,
             Ambient = tint, AmbientEnergy = level, ShineColor = tint.Lerp(Colors.White, .5f), ShineEnergy = level * .55f, Shine = new Vector3(-.35f, -.85f, -.4f).Normalized(),
             ToSun = Vector3.Down, ToMoon = Vector3.Down, Light = Times(tint, level),
         };

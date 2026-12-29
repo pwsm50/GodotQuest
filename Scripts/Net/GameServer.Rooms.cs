@@ -86,7 +86,7 @@ internal sealed partial class GameServer
         void Say(string text) => Tell([guest], text);
         if (rule == RoomRule.Invite)
         {
-            if (_guests.Values.FirstOrDefault(g => g.Playing && g.Body == null && g.Look!.Name.Equals(about, StringComparison.OrdinalIgnoreCase)) is not { } wanted) Say($"{about} is not online.");
+            if (_guests.Values.FirstOrDefault(g => g.Playing && g.Body == null && g.Look!.Name.Equals(about, StringComparison.OrdinalIgnoreCase)) is not { } wanted || !Sees(guest, wanted)) Say($"{about} is not online.");
             else if (!MayTalk(guest)) return;
             else
             {

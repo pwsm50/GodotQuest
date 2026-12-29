@@ -55,6 +55,8 @@ public partial class GameplaySession
         internal Vector3? LastGround;
         internal readonly object Walk = new Walk();
         internal byte? PetSwings;
+        /// <summary>Dead, feigning death or not there yet, by the word of their game.</summary>
+        internal bool Lies;
     }
 
     private readonly Dictionary<ushort, Fighter> _fighters = new();

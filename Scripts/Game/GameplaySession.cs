@@ -173,6 +173,7 @@ public partial class GameplaySession : Node
                 Steep = _world.ClosestSlope,
                 GroundOver = _world.GroundOver,
                 Way = (from, to, fish) => ZonePaths.IsOff ? null : _world.Paths?.Patrol(from, to, fish),
+                OutOfTrunk = at => _world.OutOfTrunk(new Vector3(at.X, at.Y, at.Z)) is var beside ? new(beside.X, beside.Y, beside.Z) : at,
             },
             // Each player's own game knows who dislikes them. To the server everyone is a stranger.
             regard: IsServer ? null : def => Factions.Regard(def),
@@ -192,7 +193,7 @@ public partial class GameplaySession : Node
     private void MakeOverlays(CharacterSave? save)
     {
         Actors = new ContentWorldRenderer(Content, _world.TakeModels(), _world.AssetsRoot) { Water = _world.Water, Sea = () => _world.Sea, DeckLift = LiftOnDeck, Surfaces = () => _world.Zone?.Walls,
-            Sunlight = () => _world.Sun, Lamps = () => LightShadows.Casting,
+            Sunlight = () => _world.Sun, Lamps = () => LightShadows.Casting, Walls = () => _world.Zone?.Culling,
             Ground = (x, z, y) => _world.ClosestFloor(x, z, y, ContentWorldRenderer.LegReachMeters, float.NaN) };
         // By far the most work, and nothing below needs it.
         var bodies = EngineWork.Run(Actors.SpawnAll);
@@ -450,12 +451,18 @@ public partial class GameplaySession : Node
     private bool HasClearPath(Vector3 from, Vector3 at, float height)
     {
         if (!IsInsideTree() || _world == null) return true;
-        Vector3 eyes = from + Vector3.Up * 1.5f;
+        return IsOpenLine(from + Vector3.Up * EyeMeters, at, height, 1);
+    }
+
+    private const float EyeMeters = 1.5f;
+
+    private bool IsOpenLine(Vector3 eyes, Vector3 at, float height, uint walls)
+    {
         if (eyes.DistanceSquaredTo(at) < 1f) return true;
         var space = _world.WorldRoot.GetWorld3D().DirectSpaceState;
         foreach (float part in (ReadOnlySpan<float>)[.6f, .95f, .2f])
         {
-            using var query = PhysicsRayQueryParameters3D.Create(eyes, at + Vector3.Up * height * part, 1);
+            using var query = PhysicsRayQueryParameters3D.Create(eyes, at + Vector3.Up * height * part, walls);
             if (space.IntersectRay(query).Count == 0) return true;
         }
         return false;
@@ -765,6 +772,7 @@ public partial class GameplaySession : Node
         {
             if (!npc.IsAlive || npc.Unseen) continue;
             if (!_npcToCandidateId.TryGetValue(npc.Def.Id, out int id)) continue;
+            if (!IsInSight(npc, TabTargetSelector.TabRangeMeters)) continue;
             bool inCombat = npc.Def.IsAttackable && _combatMobs.TryGetValue(npc.Def.Id, out CombatMob? cm) && cm.Aggroed;
             candidates.Add(new TargetCandidate
             {
@@ -1199,6 +1207,8 @@ public partial class GameplaySession : Node
                 (HelpPanel.Visible,HelpPanel.Layer,HelpPanel.Hide),
                 (Creatures.Visible,Creatures.Layer,Creatures.Close),
                 (Lockouts.Visible,Lockouts.Layer,Lockouts.Hide),
+                (Petitions.Visible,Petitions.Layer,Petitions.Close),
+                (Sharing.Visible,Sharing.Layer,Sharing.Close),
                 (Standings.Visible,Standings.Layer,Standings.Hide),
                 (PetItems.Visible,PetItems.Layer,PetItems.Hide),
                 (InspectPanel.Visible,InspectPanel.Layer,InspectPanel.Hide),
@@ -1601,14 +1611,14 @@ Pace.Lap("actors");
         bool typing = focus is LineEdit or TextEdit && focus.IsVisibleInTree();
         if (_world.Player != null)
         {
-            bool canMove = !Entering && !typing && Character.IsAlive && _reviveTimer <= 0f &&
+            bool canMove = !Entering && !typing && !IsFrozen && Character.IsAlive && _reviveTimer <= 0f &&
                            !Character.IsHelpless && !Character.IsRooted && !_fliesEye && FreeCamera is not { Flies: true };
             _world.Player.InputEnabled = canMove;
-            _world.Player.GoesOn = canMove || (typing || FreeCamera is { Flies: true }) && !Entering && Character.IsAlive && _reviveTimer <= 0f && !Character.IsHelpless && !Character.IsRooted && !_fliesEye;
+            _world.Player.GoesOn = canMove || (typing || FreeCamera is { Flies: true }) && !Entering && !IsFrozen && Character.IsAlive && _reviveTimer <= 0f && !Character.IsHelpless && !Character.IsRooted && !_fliesEye;
             if (!canMove && !typing && !_fliesEye) _world.CameraRig.ReleaseDrag();
             RunInFear();
         }
-        if (ActionBar != null) ActionBar.HotkeysEnabled = !typing && !Escape.IsOpen && !UiEdit.IsEditing && !Dialog.IsShowing && Character.IsAlive && _reviveTimer <= 0f;
+        if (ActionBar != null) ActionBar.HotkeysEnabled = !typing && !Escape.IsOpen && !UiEdit.IsEditing && !Dialog.IsShowing && !IsFrozen && Character.IsAlive && _reviveTimer <= 0f;
     }
 
     private static Action? _followsSettings;

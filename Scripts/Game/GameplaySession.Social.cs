@@ -39,6 +39,7 @@ public partial class GameplaySession
         ItemPanels = new ItemWindows(Sheet.Use);
         HelpPanel = new HelpWindow();
         MakeBestiary();
+        MakePetitions();
         Lockouts = new LockoutWindow(() => RaidWaits);
         Standings = new FactionWindow(Factions, () => Target, () => Content.Npcs);
     }
@@ -52,6 +53,8 @@ public partial class GameplaySession
         AddWindow(HelpPanel);
         AddWindow(Creatures);
         AddLockouts();
+        AddWindow(Petitions);
+        AddWindow(Sharing);
         AddStandings();
         Escape.HelpRequested += () => HelpPanel.Open(HelpWindow.Page.Steps);
     }

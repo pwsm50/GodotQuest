@@ -28,6 +28,7 @@
 | Alt-click on an item | Writes a link to it in chat, in any window. Whoever points at a link reads about the item |
 | `/tellsound on`, `off` | Whether a tell plays two soft notes. On is the default |
 | `/hidecorpses all`, `allbutgroup`, `looted`, `none` | Which corpses you do not see. Your own always show, and loot stays in the loot window |
+| `/petition text`, `/report name text` | Ask the [game masters](game-masters.md) of a server for help, or tell them about somebody |
 
 The menu of another player has Follow, Inspect, Add friend and Ignore too.
 

@@ -227,8 +227,9 @@ internal static class SaveAudit
     /// <summary>Main thread. What the new save has that nothing explains.</summary>
     /// <param name="unexplained">Coins and experience of the last hour that nothing explained, but that were too little to say something.</param>
     /// <param name="shared">The places in the bank that the characters of the account share, before and after.</param>
+    /// <param name="taken">For a game master, who may have been to the merchants of Sunset Home: gets the names of what comes from there.</param>
     /// <param name="rewards">What a local quest that has just been completed brings.</param>
-    internal static List<Finding> Compare(Reading before, Reading after, Earnings earned, List<(double At, long Coins, double Level)> unexplained, double now, (Vault? Before, Vault? After) shared, Func<string, QuestDef?> rewards)
+    internal static List<Finding> Compare(Reading before, Reading after, Earnings earned, List<(double At, long Coins, double Level)> unexplained, double now, (Vault? Before, Vault? After) shared, Func<string, QuestDef?> rewards, List<string>? taken = null)
     {
         var found = new List<Finding>();
         var (old, save) = (before.Save, after.Save);
@@ -251,6 +252,7 @@ internal static class SaveAudit
             var item = ItemDatabase.Get(id);
             if (change < 0) { sold += (double)-change * Math.Max(0, item?.ValueCopper ?? 0) * MostForItems; continue; }
             if (change == 0 || (change = earned.UseItem(id, change)) == 0 || Common.Value.Contains(id)) continue;
+            if (taken != null && item?.EqNumber is > 0 and var number && StaffShops.Has(number)) { taken.Add(change == 1 ? item.Name : $"{change} {item.Name}"); continue; }
             strange.Add((item, id, change));
         }
         if (strange.Count > 0)

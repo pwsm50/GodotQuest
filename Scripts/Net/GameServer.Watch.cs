@@ -36,6 +36,8 @@ internal sealed partial class GameServer
         internal bool Claimed;
         internal readonly Queue<string> Events = new();
         internal double Seen;
+        /// <summary>When they were last a game master. What they took in Sunset Home may be in the next save only.</summary>
+        internal double StaffAt = double.MinValue;
         /// <summary>Since the last save: the hardest blow with a weapon, and the hardest other one that only an item can explain.</summary>
         internal (int Amount, string On)? Hardest, Strongest;
         internal readonly Dictionary<SpawnedNpc, (double From, double Sum)> Fights = new();
@@ -108,12 +110,20 @@ internal sealed partial class GameServer
                 break;
             case Msg.Reports:
                 string words = r.ReadShort(200);
-                if (guest.Account is not { } account || !_store.Settings.Watchers.Contains(account.Name, StringComparer.OrdinalIgnoreCase)) { Tell([guest], "Only the host sees the reports about cheating, and players whom the host has named."); break; }
+                if (guest.Account is not { } account || !HearsReports(guest)) { Tell([guest], "Only the host sees the reports about cheating, and players whom the host has named."); break; }
+                // Nobody decides about themselves, and a game master not about another one.
+                if (int.TryParse(words.Split(' ')[0], out int asked) && Book.Get(asked) is { } about && !MayJudge(guest, about.Account)) { Tell([guest], "That report is for the host."); break; }
                 Log($"{account.Name} asks for reports {words}".TrimEnd());
+                if (words.Contains(' ')) NoteDeed(guest, "decides about report", null, words, "");
                 Reports(words, text => { foreach (string line in text.Split('\n').Take(60)) Tell([guest], line); }, account.Name);
                 break;
         }
     }
+
+    /// <summary>Whoever the host has named with alerts, and characters who are a GM.</summary>
+    private bool HearsReports(Guest guest) => _store.Settings.Watchers.Contains(guest.Account!.Name, StringComparer.OrdinalIgnoreCase) || RankOf(guest) == StaffRank.GameMaster;
+    private bool MayJudge(Guest guest, string account)
+        => !account.Equals(guest.Account!.Name, StringComparison.OrdinalIgnoreCase) && (_store.Find(account) is not { } about || _store.HighestOf(about) < StaffRank.GameMaster || _store.Settings.Watchers.Contains(guest.Account.Name, StringComparer.OrdinalIgnoreCase));
 
     private void StartWatch(Guest guest)
     {
@@ -161,6 +171,7 @@ internal sealed partial class GameServer
         var record = RecordOf(id);
         record.Seen = Now;
         if (guest.Account!.Debug) record.Blind = Math.Max(record.Blind, 1);
+        if (IsStaff(guest.Account, id)) record.StaffAt = Now;
         if (guest.OwnCreatures) record.Blind = Math.Max(record.Blind, 2);
         bool blind = record.Blind > 0;
         if (blind) record.Blind--;
@@ -174,8 +185,10 @@ internal sealed partial class GameServer
             if (before != null && !blind)
             {
                 var shared = (_vaults.GetValueOrDefault(account.Name) ?? before.Save.Bank, Newest(account, reading));
-                foreach (var finding in SaveAudit.Compare(before, reading, record.Earned, record.Unexplained, Now, shared, id => QuestDatabase(id)))
+                List<string>? taken = Now - record.StaffAt < 60 ? [] : null;
+                foreach (var finding in SaveAudit.Compare(before, reading, record.Earned, record.Unexplained, Now, shared, id => QuestDatabase(id), taken))
                     Suspect(guest, finding.Kind, finding.Grade, finding.Text, false, before.Text == "" ? null : before.Text, reading.Text);
+                if (taken?.Count > 0) NoteDeed(guest, "takes from Sunset Home", null, string.Join(", ", taken), "");
                 bool gifted = account.Gifted.Contains(id);
                 int hard = Math.Max(gifted ? FightLimits.Blow(FightLimits.Most) : before.Blow, reading.Blow);
                 int strong = Math.Max(FightLimits.Blow(gifted ? FightLimits.Most : reading.Save.Level), Math.Max(before.Magic, reading.Magic));
@@ -339,7 +352,7 @@ internal sealed partial class GameServer
         _told[one.Number] = Now;
         string line = $"Report {one.Number}: {name} ({one.Account}). {CaseBook.Title(kind)}, {CaseBook.Sure(one.Grade)}{(one.Times > 1 ? $", {one.Times} times" : "")}.";
         Log($"CHEATING? {line} {text}\n          Type report {one.Number} to read it.");
-        foreach (var watcher in _guests.Values.Where(g => g.Playing && g != guest && _store.Settings.Watchers.Contains(g.Account!.Name, StringComparer.OrdinalIgnoreCase)))
+        foreach (var watcher in _guests.Values.Where(g => g.Playing && g != guest && HearsReports(g) && MayJudge(g, one.Account)))
             Tell([watcher], $"{line} Type /reports {one.Number} to read it.");
     }
 

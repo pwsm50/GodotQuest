@@ -2,7 +2,7 @@
 
 `Wind.cs` is the one place that says how the wind blows. It follows from the clock and the weather, so everybody on a server has the same wind and nothing is sent.
 
-- `Wind.At(zone)` runs from 0 to 1: 0.25 on a dry day, 0.4 and 0.6 in light and steady rain, 1 in a storm, 0.35 to 0.8 in snow, none indoors. It comes and goes with the rain itself, in about 20 seconds.
+- `Wind.At(zone)` runs from 0 to 1: 0.25 on a dry day, 0.4 and 0.6 in light and steady rain, 1 in heavy rain and in a [great storm](storms.md), 0.35 to 0.8 in snow, none indoors. It comes and goes with the rain itself, in about 20 seconds.
 - `Wind.At(zone, minutes)` gives it for another time of the clock.
 - `Wind.Way(zone)` is the direction, one for each zone.
 - The [waves](waves.md) follow it with the mean of the last minute.
@@ -10,7 +10,7 @@
 
 ## Trees
 
-Trees and larger plants bend in this wind, trunks too, and their leaves flutter. Only the picture moves. Walls, paths, clicks and everything the server knows stay where they are, so nothing about it is sent.
+Trees and larger plants bend in this wind, trunks too, and their leaves flutter. Only the picture moves. [Solid trunks](solid-trees.md), walls, paths, clicks and everything the server knows stay where they are, so nothing about it is sent.
 
 - **Which ones:** EverQuest places trees as objects. The prepared zone has them joined with everything else, so `ZoneTrees` looks them up in the extracted zone file (`<zone>.gltf`, beside the folder of its pictures) by the names of their models, `IsTree`. What it finds is kept as `trees.bin` in the prepared zone. Without either file nothing sways.
 - **How far:** each corner gets two numbers, how many meters it bends and flutters in a storm. The bend grows with the square of the height, from nothing at the ground to `Bend(height)` at the top, 1.8 m at most.

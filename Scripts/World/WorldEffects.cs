@@ -8,6 +8,9 @@ public enum SunShadows { Off, Near, Far, Finest }
 /// <summary>How the stairs along edges are smoothed: after the picture is done, or by drawing every edge four times.</summary>
 public enum EdgeSmoothing { Off, Fast, Fine, Finest }
 
+/// <summary>How much of the graphics card a great storm may take.</summary>
+public enum StormDetail { Low, Medium, High }
+
 /// <summary>
 /// What is added to the plain picture of the world, all of it a choice of the player at this computer. A server draws nothing.
 /// <see cref="ZoneSky"/> reads <see cref="Now"/> and applies it to its zone. docs/reference/graphics.md.
@@ -30,6 +33,16 @@ public readonly record struct WorldEffects
     public bool RichColors { get; init; }
     /// <summary>Trees and plants stand still, whatever the wind does.</summary>
     public bool StillTrees { get; init; }
+
+    /// <summary>How many percent of a great storm's air and drops are left out. The player's taste, so no preset changes it.</summary>
+    public int StormsLess { get; init; }
+    /// <summary>The same for the light that lightning throws over everything. At 100 only the bolts are left, and they fade slowly.</summary>
+    public int FlashesLess { get; init; }
+    /// <summary>How finely the air of a storm is drawn, and with how many drops.</summary>
+    public StormDetail StormDetail { get; init; }
+
+    /// <summary>These effects with what is a matter of taste taken from others.</summary>
+    internal WorldEffects WithTasteOf(WorldEffects other) => this with { StormsLess = other.StormsLess, FlashesLess = other.FlashesLess };
 
     /// <summary>Plain until the settings are applied, so that the benchmark still compares with older ones.</summary>
     internal static WorldEffects Now { get; private set; }

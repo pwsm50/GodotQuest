@@ -1,0 +1,409 @@
+using System.Diagnostics;
+using CampCheck.Shared;
+using Godot;
+
+namespace CampCheck.World;
+
+/// <summary>
+/// Leaves out what the camera cannot see because walls, floors or hills of the zone are in the way: parts of the zone, and
+/// creatures, who ask with <see cref="Hides"/>. It decides anew in every frame, after the camera has moved and before anything is
+/// drawn, so nothing appears late. What is left out moves to <see cref="HiddenLayer"/>, or is only drawn into shadows, because
+/// its shadow may still be in view. Doors, leaves, bars, water and glass hide nothing. docs/reference/wall-culling.md.
+/// </summary>
+internal sealed partial class WallCulling : Node3D
+{
+    /// <summary>What is on this layer alone, the game's camera leaves out, and lights with shadows do not.</summary>
+    internal const uint HiddenLayer = 1u << 16;
+    /// <summary>The checks turn it off to compare.</summary>
+    internal static bool On { get; set; } = true;
+
+    /// <summary>Leave out only what has been hidden for so long, or some things would come and go at every step.</summary>
+    private const float Patience = .3f;
+    /// <summary>How many triangles a leaf holds, how many a view looks at, and up to how far away.</summary>
+    private const int LeafTriangles = 64, Budget = 5000, LeastBudget = 800;
+    /// <summary>When it takes longer than this, it looks at fewer walls, which leaves out less but never too much.</summary>
+    private const double DearMilliseconds = 1.0;
+    private float _budget = Budget;
+    private const float ReachMeters = 500f;
+    private const float WaitSeconds = 1.5f;
+    private const int NodesPerFrame = 24;
+
+    private readonly record struct Wall(Vector3 A, Vector3 B, Vector3 C, bool Both);
+    private readonly record struct Leaf(Aabb Box, int First, int Count);
+
+    private sealed class Part
+    {
+        internal MeshInstance3D? Node;
+        internal ArrayMesh? Mesh;
+        internal Aabb Box;
+        internal int Surfaces;
+        internal float Covered;
+        internal bool Hidden, InView;
+    }
+
+    private sealed class Block
+    {
+        internal required MeshInstance3D Node;
+        internal required ZoneBlock Made;
+        internal Aabb Box;
+        internal Part[] Parts = [];
+        internal int Surfaces;
+        internal float Covered;
+        /// <summary>Its parts are drawn instead of it.</summary>
+        internal bool Split;
+        internal bool Hidden;
+    }
+
+    private readonly List<Block> _blocks = new();
+    private readonly WallView _view = new();
+    private Wall[] _walls = [];
+    private Leaf[] _leaves = [];
+    private float[] _distances = [];
+    private int[] _order = [];
+    private Task<(Wall[], Leaf[])>? _making;
+    private Queue<(Block Block, Part Part)>? _hanging;
+    private float _age;
+    private (Transform3D At, float Fov, float Near, Vector2I Size) _last;
+
+    /// <summary>The parts of the zone are ready, not only its walls.</summary>
+    internal bool Ready { get; private set; }
+    /// <summary>The view of this frame can be asked.</summary>
+    internal bool Works { get; private set; }
+    internal (double Milliseconds, int Triangles, int Leaves) Cost { get; private set; }
+    internal (int Whole, int Split, int Parts, int HiddenParts) Counts => (_blocks.Count(b => b is { Split: false, Hidden: false }), _blocks.Count(b => b.Split),
+        _blocks.Where(b => b.Split).Sum(b => b.Parts.Count(p => !p.Hidden)), _blocks.Where(b => b.Split).Sum(b => b.Parts.Count(p => p.Hidden)));
+
+    internal WallCulling()
+    {
+        Name = "WallCulling";
+        // After the camera and before the creatures ask.
+        ProcessPriority = 8900;
+    }
+
+    internal void Take(MeshInstance3D node, ZoneBlock block) => _blocks.Add(new Block
+    {
+        // Leaves at the border sway out of it, and water has waves.
+        Node = node, Made = block, Surfaces = block.Mesh.GetSurfaceCount(), Box = block.Mesh.GetAabb().Grow(3f),
+    });
+
+    /// <summary>Whether walls are in front of all of this box, in the picture that is about to be drawn.</summary>
+    internal bool Hides(Aabb box) => Works && _view.Hides(box);
+
+    public override void _Process(double delta)
+    {
+        Works = false;
+        // Whatever another camera may look at has to be there: at character select, and in the pictures of a wormhole.
+        if (!On || _pauses > 0 || !IsVisibleInTree() || GetViewport() is not Window || GetViewport().GetCamera3D() is not { } camera
+            || (camera.CullMask & HiddenLayer) != 0 || camera.GetWorld3D() != GetWorld3D()) { ShowAll(); return; }
+        if (!Prepare((float)delta)) return;
+        long start = Stopwatch.GetTimestamp();
+        Look(camera);
+        Works = true;
+        DrawingForTest = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
+        if (_drawn) _budget = Mathf.Clamp(_budget * (DrawingForTest > DearMilliseconds ? .9f : DrawingForTest < DearMilliseconds * .6 ? 1.05f : 1f), LeastBudget, Budget);
+        if (Ready) Sort(camera, (float)delta);
+        Cost = (Stopwatch.GetElapsedTime(start).TotalMilliseconds, Cost.Triangles, Cost.Leaves);
+    }
+
+    private static readonly List<WallCulling> InWorld = new();
+    private static int _pauses;
+
+    /// <summary>Shows everything while another camera looks at the world. Each call needs one of <see cref="Resume"/>.</summary>
+    internal static void Pause()
+    {
+        _pauses++;
+        foreach (var one in InWorld) one.ShowAll();
+    }
+    internal static void Resume() => _pauses--;
+
+    public override void _EnterTree() => InWorld.Add(this);
+    public override void _ExitTree() => InWorld.Remove(this);
+
+    private bool Prepare(float delta)
+    {
+        // Not while the zone is still coming up.
+        if ((_age += delta) < WaitSeconds) return false;
+        _making ??= EngineWork.Run(Make);
+        if (!_making.IsCompletedSuccessfully) return false;
+        if (_hanging == null)
+        {
+            (_walls, _leaves) = _making.Result;
+            (_distances, _order) = (new float[_leaves.Length], new int[_leaves.Length]);
+            _hanging = new(_blocks.SelectMany(b => b.Parts.Select(p => (b, p))));
+        }
+        for (int i = 0; i < NodesPerFrame && _hanging.TryDequeue(out var next); i++)
+        {
+            var part = next.Part;
+            AddChild(part.Node = new MeshInstance3D
+            {
+                Name = $"Part{GetChildCount()}", Mesh = part.Mesh, Layers = LightShadows.ZoneLayer, ExtraCullMargin = 3f, Visible = false,
+                // The block that it belongs to goes on throwing the shadow.
+                CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+            });
+        }
+        Ready = _hanging.Count == 0;
+        return true;
+    }
+
+    // ----- Once for each zone, on another thread.
+
+    private (Wall[], Leaf[]) Make()
+    {
+        var walls = new List<Wall>();
+        var solid = _blocks.Where(b => b.Made.Solid && b.Made.Surfaces.Length > 0).ToArray();
+        if (solid.Length == 0) return ([], []);
+        var whole = solid.Select(b => b.Box).Aggregate((a, b) => a.Merge(b));
+        // Small rooms in small zones, and not too many parts in large ones.
+        float side = whole.Size.X * whole.Size.Z > 1.2e6f ? 128f : 64f;
+        foreach (var block in solid)
+        {
+            EngineWork.StopIfClosing();
+            var made = block.Made;
+            foreach (var s in made.Surfaces) Gather(s, s.MaterialId >= 0 && s.MaterialId < made.Materials.Length ? made.Materials[s.MaterialId] : null, walls);
+            block.Parts = Cut(made, side);
+        }
+        var all = walls.ToArray();
+        var leaves = new List<Leaf>();
+        if (all.Length > 0) Halve(all, 0, all.Length, leaves);
+        return (all, leaves.ToArray());
+    }
+
+    /// <summary>Whether nothing at all can be seen through a material.</summary>
+    private static bool Blocks(Material? material) => material is StandardMaterial3D
+    {
+        Transparency: BaseMaterial3D.TransparencyEnum.Disabled, DistanceFadeMode: BaseMaterial3D.DistanceFadeModeEnum.Disabled, ProximityFadeEnabled: false,
+        NoDepthTest: false, Grow: false, BillboardMode: BaseMaterial3D.BillboardModeEnum.Disabled, CullMode: not BaseMaterial3D.CullModeEnum.Front,
+    };
+
+    private static void Gather(MeshSurfaceData s, Material? material, List<Wall> into)
+    {
+        if (!Blocks(material)) return;
+        bool both = ((StandardMaterial3D)material!).CullMode == BaseMaterial3D.CullModeEnum.Disabled;
+        for (int i = 0; i + 2 < s.Indices.Length; i += 3)
+        {
+            int a = s.Indices[i], b = s.Indices[i + 1], c = s.Indices[i + 2];
+            // What the wind moves is not always where it is stored.
+            if (s.Sway.Length > 0 && (Sways(a) || Sways(b) || Sways(c))) continue;
+            // As the mesh has them, see ZoneCacheReader.BuildMesh.
+            into.Add(new Wall(FireVolumes.At(s, a), FireVolumes.At(s, c), FireVolumes.At(s, b), both));
+        }
+        bool Sways(int at) => s.Sway[at * 2] != 0f || s.Sway[at * 2 + 1] != 0f;
+    }
+
+    /// <summary>Puts triangles that are close to each other together.</summary>
+    private static void Halve(Wall[] walls, int first, int count, List<Leaf> into)
+    {
+        Vector3 low = walls[first].A, high = low, least = Vector3.Inf, most = -Vector3.Inf;
+        for (int i = first; i < first + count; i++)
+        {
+            var (a, b, c, _) = walls[i];
+            (low, high) = (low.Min(a).Min(b).Min(c), high.Max(a).Max(b).Max(c));
+            var middle = a + b + c;
+            (least, most) = (least.Min(middle), most.Max(middle));
+        }
+        if (count <= LeafTriangles) { into.Add(new Leaf(new Aabb(low, high - low).Grow(.01f), first, count)); return; }
+        int axis = (int)(most - least).MaxAxisIndex();
+        var keys = new float[count];
+        for (int i = 0; i < count; i++) keys[i] = walls[first + i].A[axis] + walls[first + i].B[axis] + walls[first + i].C[axis];
+        keys.AsSpan().Sort(walls.AsSpan(first, count));
+        Halve(walls, first, count / 2, into);
+        Halve(walls, first + count / 2, count - count / 2, into);
+    }
+
+    private static Part[] Cut(ZoneBlock block, float side)
+    {
+        var cells = new Dictionary<(int, int, int), List<MeshSurfaceData>>();
+        foreach (var s in block.Surfaces)
+        {
+            var own = new Dictionary<(int, int, int), List<int>>();
+            for (int i = 0; i + 2 < s.Indices.Length; i += 3)
+            {
+                var middle = (FireVolumes.At(s, s.Indices[i]) + FireVolumes.At(s, s.Indices[i + 1]) + FireVolumes.At(s, s.Indices[i + 2])) / 3f;
+                var key = KeyOf(middle, side);
+                if (!own.TryGetValue(key, out var list)) own[key] = list = new();
+                list.AddRange([s.Indices[i], s.Indices[i + 1], s.Indices[i + 2]]);
+            }
+            foreach (var (key, corners) in own)
+            {
+                if (!cells.TryGetValue(key, out var some)) cells[key] = some = new();
+                some.Add(Only(s, corners));
+            }
+        }
+        // One part would be the block itself, but it can still be left out.
+        var parts = new List<Part>();
+        foreach (var some in cells.Values)
+        {
+            if (ZoneCacheReader.BuildMesh(some, block.Materials) is not { } mesh) continue;
+            parts.Add(new Part { Mesh = mesh, Box = mesh.GetAabb().Grow(some.Any(s => s.Sway.Length > 0) ? 3f : .05f), Surfaces = mesh.GetSurfaceCount() });
+        }
+        return parts.ToArray();
+    }
+
+    private static (int, int, int) KeyOf(Vector3 at, float side) => (Mathf.FloorToInt(at.X / side), Mathf.FloorToInt(at.Y / (side * .5f)), Mathf.FloorToInt(at.Z / side));
+
+    private static MeshSurfaceData Only(MeshSurfaceData s, List<int> corners)
+    {
+        var known = new Dictionary<int, int>();
+        var (indices, from) = (new int[corners.Count], new List<int>());
+        for (int i = 0; i < indices.Length; i++)
+        {
+            if (!known.TryGetValue(corners[i], out int at)) { known[corners[i]] = at = from.Count; from.Add(corners[i]); }
+            indices[i] = at;
+        }
+        float[] Take(float[] all, int each)
+        {
+            if (all.Length == 0) return [];
+            var some = new float[from.Count * each];
+            for (int i = 0; i < from.Count; i++) Array.Copy(all, from[i] * each, some, i * each, each);
+            return some;
+        }
+        return new MeshSurfaceData { MaterialId = s.MaterialId, Indices = indices, Positions = Take(s.Positions, 3), Normals = Take(s.Normals, 3), Uvs = Take(s.Uvs, 2), Sway = Take(s.Sway, 2) };
+    }
+
+    // ----- In every frame.
+
+    private Plane[] _planes = [];
+
+    /// <summary>Draws the walls, the nearest ones first, and skips those that others already cover.</summary>
+    private void Look(Camera3D camera)
+    {
+        _planes = camera.GetFrustum().ToArray();
+        var at = camera.GetCameraTransform();
+        var root = GetViewport();
+        var picture = ((Window)root).Size;
+        float scale = root.Scaling3DScale;
+        var size = new Vector2I(Math.Max(16, (int)(picture.X * scale)), Math.Max(16, (int)(picture.Y * scale)));
+        // Every second point of a very large picture.
+        while (size.X > 2000) size = (size + Vector2I.One) / 2;
+        var now = (at, camera.Fov, camera.Near, size);
+        _drawn = now != _last;
+        if (!_drawn) return;
+        _last = now;
+        _view.Begin(at, camera.Fov, camera.Near, size.X, size.Y);
+        int n = 0;
+        var eye = at.Origin;
+        for (int i = 0; i < _leaves.Length; i++)
+        {
+            var box = _leaves[i].Box;
+            float distance = eye.DistanceSquaredTo(eye.Clamp(box.Position, box.End));
+            if (distance > ReachMeters * ReachMeters || !CullWatch.Touches(_planes, box)) continue;
+            (_distances[n], _order[n++]) = (distance, i);
+        }
+        Array.Sort(_distances, _order, 0, n);
+        _ahead = n;
+        Parallel.For(0, _view.Bands.Length, _work ??= Fill);
+        int looked = _view.Bands.Max(b => b.Looked), leaves = _view.Bands.Max(b => b.Leaves);
+        Cost = (0, looked, leaves);
+    }
+
+    private bool _drawn;
+    private int _ahead;
+    private Action<int>? _work;
+
+    private void Fill(int number)
+    {
+        var band = _view.Bands[number];
+        (band.Looked, band.Leaves) = (0, 0);
+        for (int k = 0; k < _ahead && band.Looked < _budget; k++)
+        {
+            var leaf = _leaves[_order[k]];
+            if (_distances[k] > 1f && band.Skips(leaf.Box)) continue;
+            for (int i = leaf.First; i < leaf.First + leaf.Count; i++) { ref var w = ref _walls[i]; band.Add(w.A, w.B, w.C, w.Both); }
+            band.Looked += leaf.Count;
+            band.Leaves++;
+        }
+    }
+
+    private void Sort(Camera3D camera, float delta)
+    {
+        foreach (var block in _blocks)
+        {
+            if (!CullWatch.Touches(_planes, block.Box)) continue;
+            bool covered = _view.Hides(block.Box);
+            if (block.Parts.Length == 0)
+            {
+                // Water, glass and the like.
+                Wait(ref block.Covered, covered, delta);
+                bool hide = block.Covered >= Patience;
+                if (hide != block.Hidden) Hide(block, hide);
+                continue;
+            }
+            int surfaces = 0, hidden = 0;
+            foreach (var part in block.Parts)
+            {
+                part.InView = CullWatch.Touches(_planes, part.Box);
+                Wait(ref part.Covered, part.InView && (covered || _view.Hides(part.Box)), delta);
+                if (part.Covered >= Patience) hidden++;
+                else if (part.InView) surfaces += part.Surfaces;
+            }
+            // Not many more pieces to draw than the block has, because each costs the processor time.
+            bool split = hidden > 0 && surfaces <= block.Surfaces * (block.Split ? 1.5f : 1.25f);
+            if (split != block.Split) Split(block, split);
+            if (!split) continue;
+            foreach (var part in block.Parts)
+            {
+                bool hide = part.Covered >= Patience;
+                if (hide != part.Hidden) Hide(part, hide);
+            }
+        }
+    }
+
+    private static void Wait(ref float covered, bool now, float delta) => covered = now ? MathF.Min(covered + delta, Patience * 2f) : 0f;
+
+    private static void Hide(Block block, bool hide)
+    {
+        block.Hidden = hide;
+        if (block.Made.Solid) block.Node.CastShadow = hide ? GeometryInstance3D.ShadowCastingSetting.ShadowsOnly : GeometryInstance3D.ShadowCastingSetting.On;
+        else block.Node.Layers = hide ? HiddenLayer : LightShadows.ZoneLayer;
+    }
+
+    private static void Hide(Part part, bool hide)
+    {
+        part.Hidden = hide;
+        part.Node!.Layers = hide ? HiddenLayer : LightShadows.ZoneLayer;
+    }
+
+    private static void Split(Block block, bool split)
+    {
+        block.Split = split;
+        block.Node.CastShadow = split ? GeometryInstance3D.ShadowCastingSetting.ShadowsOnly : GeometryInstance3D.ShadowCastingSetting.On;
+        foreach (var part in block.Parts) part.Node!.Visible = split;
+    }
+
+    private void ShowAll()
+    {
+        foreach (var block in _blocks)
+        {
+            if (block.Split) Split(block, false);
+            if (block.Hidden) Hide(block, false);
+            if (block.Covered == 0f && block.Parts.Length == 0) continue;
+            block.Covered = 0f;
+            foreach (var part in block.Parts) part.Covered = 0f;
+        }
+    }
+
+    /// <summary>For the checks: how many triangles the camera draws of the zone, and how many it would without this.</summary>
+    internal (long Now, long Without) TrianglesForTest(Plane[] planes)
+    {
+        long now = 0, without = 0;
+        foreach (var block in _blocks)
+        {
+            if (!CullWatch.Touches(planes, block.Box)) continue;
+            without += block.Made.Triangles;
+            if (!block.Split) now += block.Hidden ? 0 : block.Made.Triangles;
+            else foreach (var part in block.Parts) if (!part.Hidden && CullWatch.Touches(planes, part.Box)) now += Enumerable.Range(0, part.Surfaces).Sum(i => part.Mesh!.SurfaceGetArrayIndexLen(i) / 3);
+        }
+        return (now, without);
+    }
+
+    internal Vector2I SizeForTest => _last.Size;
+    internal double DrawingForTest { get; private set; }
+    internal float CoverForTest => _view.Share;
+    /// <summary>For the checks: whether the triangle with this middle is left out now.</summary>
+    internal bool LeavesOut(MeshInstance3D node, Vector3 middle)
+    {
+        var block = _blocks.First(b => b.Node == node);
+        if (!block.Split) return block.Hidden;
+        return block.Parts.Where(p => p.Box.Grow(.1f).HasPoint(middle)).All(p => p.Hidden);
+    }
+}

@@ -1,6 +1,8 @@
 using CampCheck.Game.Characters;
 using CampCheck.Game.Combat;
 using CampCheck.Game.Content;
+using CampCheck.World;
+using Godot;
 
 namespace CampCheck;
 
@@ -53,17 +55,33 @@ public partial class GameplaySession
         return false;
     }
 
-    private bool TargetNearestPlayer()
+    /// <summary>
+    /// Whether the keys that look for somebody may find this one. Walls, ground and closed doors hide who is behind them, except in debug mode.
+    /// It is enough that the camera or the character sees some part of the body. What is drawn does not matter.
+    /// </summary>
+    private bool IsInSight(SpawnedNpc npc, float reach)
+    {
+        if (!IsInsideTree() || Escape.DebugEnabled) return true;
+        var at = new Vector3(npc.WorldX, npc.WorldY, npc.WorldZ);
+        var eye = _world.CameraRig.Camera.GlobalPosition;
+        // Whoever is out of reach of both is sorted out later and not worth a look.
+        if (Planar(at, eye) > reach + CameraRig.FollowMaxDistance) return true;
+        float height = MathF.Max(.5f, npc.IsPlayer ? PersonMeters : EqModelSizes.Height(npc.Def.ModelCode, npc.Def.HeightFeet));
+        const uint walls = 1 | ZoneDoors.SolidLayer;
+        return IsOpenLine(eye, at, height, walls) || _world.Player is { } player && IsOpenLine(player.GlobalPosition + Vector3.Up * EyeMeters, at, height, walls);
+    }
+
+    internal bool TargetNearestPlayer()
         => TargetNearest(_bots.Select(b => b.Actor).Concat(_peers.Values.Select(p => p.Actor)), "There is no other player nearby.");
 
-    private bool TargetNearestVillager()
+    internal bool TargetNearestVillager()
         => TargetNearest(Content.Npcs.Where(n => !n.IsPlayer && (!n.Def.IsAttackable || n.Def.IsPeacefulGuard)), "There is nobody nearby.");
 
     /// <summary>The nearest in any direction. Again takes the next one further out.</summary>
     private bool TargetNearest(IEnumerable<SpawnedNpc> people, string nobody)
     {
         if (_world.Player is not { } player) return false;
-        var near = people.Where(n => n.IsAlive && !n.Unseen).Distinct().ToList();
+        var near = people.Where(n => n.IsAlive && !n.Unseen && IsInSight(n, TabTargetSelector.DefaultMaxRangeMeters)).Distinct().ToList();
         var candidates = near.Select((n, i) => new TargetCandidate { Id = i, X = n.WorldX, Y = n.WorldY, Z = n.WorldZ, IsAttackable = false, IsNpc = true }).ToList();
         var at = player.GlobalPosition;
         if (TabTargetSelector.PickNext(candidates, Target == null ? -1 : near.IndexOf(Target), at.X, at.Z, 0f, 0f) is { } pick)

@@ -81,6 +81,7 @@ internal static class MerchantStock
     {
         static Offer Make(ItemDef item, int price)
             => new(item, Math.Max(1, price), Scrolls.Taught(item).Where(a => a.IsOpen).ToList());
+        if (StaffShops.For(npc) is { } gifts) return gifts;
         if (Find(zone, npc) is { } found)
             return Shelves(found[0]).Select(eq => Make(ItemDatabase.Get(DroppedItems.IdOf(eq))!, Source.Prices[eq])).ToList();
         return npc.SellsItems.Select(ItemDatabase.Get).OfType<ItemDef>().Select(item => Make(item, item.ValueCopper)).ToList();
@@ -125,5 +126,6 @@ internal static class MerchantStock
     /// <summary>What a merchant pays for one of the player's items: the same markup, turned around.</summary>
     internal static int Paying(int value, double markup) => (int)(value / markup + .5);
 
-    internal static int Asking(int price, double markup) => Math.Max(1, (int)Math.Round(price * markup));
+    /// <summary>What has no price is free, as in <see cref="StaffShops"/>.</summary>
+    internal static int Asking(int price, double markup) => price <= 0 ? 0 : Math.Max(1, (int)Math.Round(price * markup));
 }

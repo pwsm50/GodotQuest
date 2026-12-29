@@ -4,6 +4,7 @@ A debug tool that shows what the main camera skips. In debug mode press **F12**,
 
 - A second camera flies freely: the movement keys, jump and walk for up and down, a held mouse button to look around, the wheel for its speed (2 to 400 m/s).
 - The game goes on for the main camera. Yellow lines are the edges of its view, with cross sections at 10, 50, 100, 250, 500 and 1,000 m. The small picture is what it sees.
+- What [walls hide](wall-culling.md) counts as skipped too. The first line of the counts says how many pieces that is.
 - **Skipped**: hidden, red or shown. Hidden pieces still throw their shadow, because that can fall into the view.
 - **Boxes** draws what Godot tests, green for drawn and red for skipped.
 - **Shift+F12** switches the keys between this camera and the character. The character stands still while the camera has them, but autorun goes on.

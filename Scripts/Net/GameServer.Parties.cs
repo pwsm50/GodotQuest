@@ -157,7 +157,7 @@ internal sealed partial class GameServer
         // A raid takes whole groups, and their leader answers for them.
         if (raid && theirs?.Leader is { } leader && theirs != own) target = GuestOf(IdOf(leader)) != null ? leader : theirs.Members.Find(m => GuestOf(IdOf(m)) != null) ?? leader;
         string? problem =
-            target == null ? $"{name} is not online."
+            target == null || GuestOf(IdOf(target)) is { } unseen && !Sees(guest.Keeper ?? guest, unseen) ? $"{name} is not online."
             : SomeoneOf(IdOf(target)) == null ? $"{target.Name} has lost the connection."
             : target == me ? "You cannot invite yourself."
             : (guest.Keeper ?? guest).Look is { } asks && GuestOf(IdOf(target))?.Look is { } asked && PlayerTeams.AreApart(Teams, asks, asked) ? $"{target.Name} belongs to another team."

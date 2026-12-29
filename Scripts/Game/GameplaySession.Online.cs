@@ -45,6 +45,7 @@ public partial class GameplaySession
     /// <summary>On a server nobody has the debug tools without the host's word, also not a character who saved with them.</summary>
     private void HeedHost()
     {
+        HeedStaff();
         if (Online is not { MayDebug: false }) return;
         if (Escape.DebugEnabled) Escape.SetDebugEnabled(false);
         // What the player gave themselves with the tools stays theirs.
@@ -83,6 +84,7 @@ public partial class GameplaySession
         ShareDuels(net);
         ShareBots(net);
         ShareSocial(net);
+        ShareStaff(net);
         ShareKilling(net);
         ShareRooms(net);
         net.Copied += HearCopy;
@@ -209,7 +211,7 @@ public partial class GameplaySession
         if (!Enum.IsDefined((RaceId)look.Race) || !Enum.IsDefined((GenderId)look.Gender) || !Enum.IsDefined((ClassId)look.Class)) return;
         _peers.TryGetValue(id, out var old);
         bool targeted = old != null && Target == old.Actor;
-        if (old != null && look with { Level = old.Look.Level, Gear = old.Look.Gear, Guild = old.Look.Guild, Rank = old.Look.Rank, Mount = old.Look.Mount, Trades = old.Look.Trades, Red = old.Look.Red, Marks = old.Look.Marks, Surname = old.Look.Surname, Light = old.Look.Light, Deity = old.Look.Deity } == old.Look)
+        if (old != null && look with { Level = old.Look.Level, Gear = old.Look.Gear, Guild = old.Look.Guild, Rank = old.Look.Rank, Mount = old.Look.Mount, Trades = old.Look.Trades, Red = old.Look.Red, Marks = old.Look.Marks, Surname = old.Look.Surname, Light = old.Look.Light, Deity = old.Look.Deity, Staff = old.Look.Staff } == old.Look)
         {
             // The same body, only in other clothes.
             old.Look = look;
@@ -220,6 +222,7 @@ public partial class GameplaySession
             old.Actor.Trades = look.Trades;
             old.Actor.IsRed = look.Red;
             old.Actor.Light = look.Light;
+            old.Actor.Staff = look.Staff;
             (old.Actor.Marks, old.Actor.Surname) = (look.Marks, look.Surname);
             Actors.Dress(old.Actor);
             if (targeted) UpdateTargetFrame();
@@ -232,7 +235,7 @@ public partial class GameplaySession
         {
             Def = new NpcDef { Id = PeerPrefix + id, Name = look.Name, Kind = NpcKind.Npc, ModelCode = model, HeightFeet = size, Level = look.Level, MaxHp = 100, Face = look.Illusion == 0 ? look.Face : 0,
                 IsAttackable = IsHostile(id) },
-            CurrentHp = move.Health, IsPlayer = true, Gear = new(look.Gear, look.Face), Title = TitleOf(look), Mount = Mounts.Get(look.Mount), Trades = look.Trades, IsRed = look.Red, Marks = look.Marks, Surname = look.Surname, Light = look.Light,
+            CurrentHp = move.Health, IsPlayer = true, Gear = new(look.Gear, look.Face), Title = TitleOf(look), Mount = Mounts.Get(look.Mount), Trades = look.Trades, IsRed = look.Red, Marks = look.Marks, Surname = look.Surname, Light = look.Light, Staff = look.Staff,
         };
         if (old != null)
         {
@@ -380,14 +383,18 @@ public partial class GameplaySession
 
     private void Hear(ChatKind kind, string from, string text, Tongue tongue)
     {
-        if (kind != ChatKind.System && Social.Ignores(from)) return;
+        string heard = kind == ChatKind.System ? text : Languages.Heard(text, tongue.Skill, Character.Speaks(tongue.Language));
+        bool ignored = kind != ChatKind.System && Social.Ignores(from);
+        // Also what the player does not get to read, because a shared conversation has to be whole.
+        if (kind == ChatKind.Tell) TellMemory.Keep(TellOwner, new(DateTime.UtcNow, from, false, text, ignored ? "from somebody you ignore" : heard != text ? "in a language you do not fully know" : ""));
+        if (ignored) return;
         if (kind == ChatKind.Yell) { HearYell(from); return; }
         if (kind == ChatKind.Tell)
         {
             _toldBy = from;
             if (Settings.TellSound) _chime.Ring();
         }
-        Say(kind, kind == ChatKind.System ? text : Spoken(kind, from, Languages.Heard(text, tongue.Skill, Character.Speaks(tongue.Language)), InTongue(tongue.Language)));
+        Say(kind, kind == ChatKind.System ? text : Spoken(kind, from, heard, InTongue(tongue.Language)));
         if (kind == ChatKind.Group) LearnByHearing(tongue);
         if (kind == ChatKind.Tell) AnswerWhileAway(from, text);
     }

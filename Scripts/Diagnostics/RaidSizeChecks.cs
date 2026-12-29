@@ -239,7 +239,7 @@ internal static class RaidSizeChecks
     private static void Giants(GameplaySession game,int times)
     {
         var tried=OS.GetEnvironment("GIANTS").Split(',') is [var a,var b,var c,var d] ? new[] {a,b,c,d}.Select(w=>w.ToFloat()).ToArray() : null;
-        RaidTuning.Growth Of(int type)=>tried==null ? RaidTuning.InCopy("giants",type)!.Value : type is 32002 or 32054 ? new(tried[2],tried[3]) : new(tried[0],tried[1]);
+        RaidTuning.Growth Of(int type)=>tried==null ? RaidTuning.InCopy("soldungb",type)!.Value : type is 32002 or 32054 ? new(tried[2],tried[3]) : new(tried[0],tried[1]);
         foreach(var (name,pack) in new (string,int[])[] { ("two giants",[32002,32054]), ("King Tranix and two",[32022,32002,32002]), ("Warlord Skarlon and two",[32020,32002,32054]), ("Magi Rokyl and two",[32000,32002,32002]), ("four giants",[32002,32002,32002,32054]), ("both lords and four",[32022,32020,32002,32002,32002,32054]) })
             for(int i=0,again=0;i<times && name.Contains(OS.GetEnvironment("GIANTS_PACK"));i++)
             {

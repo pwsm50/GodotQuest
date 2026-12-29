@@ -5,6 +5,60 @@
 - About 60 creatures of the Twilight Sea, 45 of the Swamp of No Hope and some 30 in other zones walked or swam under the land, where nobody could see or reach them. They keep to the ground now, alone and on servers, and saved worlds are repaired when the zone loads.
 - Six creatures of Velious, Luclin and Planes of Power that were listed under the ground, and two routes that led there, are corrected. See [under the ground](docs/reference/zone-populations.md#under-the-ground).
 
+## Unreleased — Trees are solid everywhere
+
+- One could run through the trees of the Burning Woods and 20 other zones of Kunark, Velious and later. Their trunks now stop players and creatures, and hide targets. Leaves and bushes stay open. Totems, posts, crates and barrels that were open are solid as well.
+- No zone has to be prepared again. A server on a computer without EverQuest needs `server-files.cmd` once more. See [solid trees](docs/reference/solid-trees.md).
+
+## Unreleased — Every dungeon offers a private copy
+
+- Every dungeon now asks at its entrance: the open world or a private copy, for a single player, a group, a raid or a guild. See [the list](docs/reference/raid-copies.md).
+- Nothing in a private copy comes back to life. Whoever enters one is locked to it for 12 hours, and the window says so before they go in. They may leave and come back as often as they like. A raid boss killed in it makes that 3 days, as before. The open world stays unlimited. Raid planes follow the same rule.
+- The private lairs inside dungeons are gone, because their bosses are now in the copy of the whole dungeon. Nagafen's gate, the fire giants' gate, Vox's rock and the rock in the Hole are ordinary doors again. The crystals of bosses in open land stay.
+- The window of lockouts also shows dungeons. Lockouts from the old lairs count for their dungeon.
+- Hosts change the 12 hours with `copywait`.
+- A click on an exit right after changing zones no longer gets lost.
+
+## Unreleased — Sunset Home for game masters
+
+- The 28 people of Sunset Home are back. 13 of them hand out what EverQuest's staff wore and used: 129 items, from the armor of Despair, Honor and the Seas to the Belt of Translocation. GM gear is free.
+- On a server only GMs and those with the host's debug tools get in, and only for them the gear works. In a private world it is open to the player. See [Sunset Home](docs/reference/sunset-home.md).
+
+## Unreleased — Game masters
+
+- The host of a server can make characters Guides, Senior Guides or GMs: `gm <character> [guide, senior, gm or off]` in the server's window, or on the settings page. Others see the rank at the name and in `/who`.
+- Players ask for help with `/petition` and report somebody with `/report`, which takes the last 30 lines of open chat along, and never tells, group, guild, raid or channel chat. The staff answers in a window (`/petitions`), the host on the settings page.
+- The staff can read private tells only if the player picks them with `/sharetells`: whose and how far back, after a plain warning. Both sides of a conversation go along whole. The player hears who opens them and can take them back.
+- The staff can find, go to and summon players, hide, warn, mute, freeze, send away, suspend and ban, call the dead back, bring corpses, and give back lost items. Each rank has its own limits, the server checks every command, and everything is written down. See [game masters](docs/reference/game-masters.md).
+- Servers and games have to be updated together.
+
+## Unreleased — What walls hide is not drawn
+
+- Ground, buildings, trees and creatures behind walls, floors or hills are left out, inside buildings of outdoor zones as in dungeons. They are there in the same frame in which they come into view, and their shadows stay. F12 in debug mode shows what is left out. See [leaving out what is behind walls](docs/reference/wall-culling.md).
+
+## Unreleased — Softer waterfalls
+
+- Waterfalls are soft strands of water that one can see through, instead of a wall of hard flecks, with foam and drifting spray where they land. This goes for Chardok, Crushbone, Guk, Erudin, the Hole and all others with plain falling water. See [waterfalls](docs/reference/water.md#waterfalls).
+- The water at the foot of Chardok's waterfalls no longer flickers. It moves, mirrors and can be looked into, like other water.
+
+## Unreleased — Blizzards, thunderstorms and dust storms
+
+- About once an hour each open zone gets a great storm of 5 to 9 minutes: blizzards where it snows, thunderstorms with great bolts of lightning elsewhere, dust storms in the deserts. They hide what is far away, but not what is near. Everyone on a server has the same storm and sees the same bolts.
+- Graphics settings turn storms and lightning flashes down. In debug mode `/weather storm` starts one. A server's host can ask `weather` when the next one comes. See [great storms](docs/reference/storms.md).
+
+## Unreleased — Keys on the hotbar
+
+- The main hotbar shows the key of each slot in its top right corner, and follows changes under Escape, Controls.
+- The hotbar you choose with Page Up and Page Down stays the main one after zoning, dying, logging out and restarting. It used to go back to the first. With several hotbars its frame is always golden.
+
+## Unreleased — Chardok's banners no longer flicker
+
+- The lower part of the banners in Chardok flickered between light and dark, because their front and back were drawn in the same spot. Now each side shows only from its own side, in every zone that has such banners, fences or pools. No zone has to be prepared again. See [sheets back to back](docs/reference/texture-looks.md#sheets-back-to-back).
+
+## Unreleased — No targets through walls
+
+- Tab and the keys for the nearest player and villager no longer find anybody behind walls, ground or closed doors. In debug mode they still do. See [controls](docs/reference/controls.md#targets).
+
 ## Unreleased — Hornets of the burned forests
 
 - Half of the roaming hornets of the Burning Woods now live in the burned forests of the southwest and roam all of them, also in worlds that were saved before.
@@ -13,6 +67,7 @@
 ## Unreleased — The meteorite in the Burning Woods smolders
 
 - The meteorite in its crater is dark crust over glowing cracks now, on burnt ground. It lights the crater, smokes and throws embers, and the air over it shimmers. It is only a look and hurts nobody. See [the meteorite](docs/reference/meteorite.md).
+
 ## Unreleased — Creatures behind you cost less
 
 - The animation of creatures out of view stops, unless their shadow could be seen. They come back into view in the pose they would have had. Blows, sounds and Terrorantula's legs are as before.

@@ -4,7 +4,7 @@ using Godot;
 
 namespace CampCheck.Net;
 
-// Private copies of raids. The server opens them, knows who belongs to each, and keeps how long everyone waits after a victory.
+// Private copies of dungeons and raids. The server opens them, knows who belongs to each, and keeps how long everyone waits after a victory.
 // docs/reference/raid-copies.md.
 internal sealed partial class GameServer
 {
@@ -29,6 +29,8 @@ internal sealed partial class GameServer
         /// <summary>Who still loads the zone, or has lost the connection in there, and how long their place waits for them.</summary>
         internal readonly Dictionary<string, double> Coming = [];
         internal double EnterBy;
+        /// <summary>Their time in it is over, although they may still be inside. Once they leave it is no longer theirs.</summary>
+        internal bool IsOver(string character) => Saved.Locked.ContainsKey(character) && !IsLocked(character);
 
         internal bool Has(string character) => !Saved.Out.Contains(character) && (Members.Contains(character) || IsLocked(character));
         internal bool IsLocked(string character) => Saved.Locked.GetValueOrDefault(character) > DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
@@ -42,6 +44,8 @@ internal sealed partial class GameServer
 
     /// <summary>An empty copy closes after this, or sleeps if somebody is locked to it. The checks do not wait that long.</summary>
     private static double CopySeconds => double.TryParse(OS.GetEnvironment("CAMPCHECK_COPY_SECONDS"), out double short_) ? short_ : RaidCopies.KeptSeconds;
+    /// <summary>For a check that cannot wait until the lockout for coming in is over.</summary>
+    private static double? VisitSeconds => double.TryParse(OS.GetEnvironment("CAMPCHECK_VISIT_SECONDS"), out double short_) ? short_ : null;
     private string ZoneSaves => Path.Combine(_store.Folder, "zones");
 
     /// <summary>The copies that players are locked to are there again after a start of the server.</summary>
@@ -86,7 +90,7 @@ internal sealed partial class GameServer
     /// <summary>The characters of the raid or group who are online, with the player.</summary>
     private HashSet<string> PartyFor(Guest guest) => AlliesOf(guest.Id).Select(id => GuestOf(id)?.Character).OfType<string>().Append(guest.Character).ToHashSet();
 
-    private IEnumerable<string> PresentIn(Copy copy) => _guests.Values.Where(g => g.Playing && g.Zone == copy.Place).Select(g => g.Character);
+    private IEnumerable<string> PresentIn(Copy copy) => _guests.Values.Where(g => g.Playing && g.Zone == copy.Place && !Visits(g.Character, copy.Place)).Select(g => g.Character);
 
     /// <summary>The places in a copy that are taken, by players and test players who are there and by those on the way.</summary>
     private int TakenIn(Copy copy, string but = "")
@@ -139,7 +143,7 @@ internal sealed partial class GameServer
         // A guild with more people than fit in one copy fills another with its raids.
         if (own != null || shared == null || IsFullFor(shared, guest.Character)) all.Add(Make(CopyPick.Party, kind, own));
         if (opens && shared == null) all.Add(Make(CopyPick.Guild, CopyKind.Guild, null));
-        if (opens && shared is { Saved.Fallen.Count: > 0 } && !PresentIn(shared).Any()) all.Add((new CopyChoice(CopyPick.NewGuild, CopyKind.Guild, false, 0, gate.Most), null));
+        if (opens && shared != null && (gate.Locks || shared.Saved.Fallen.Count > 0) && !PresentIn(shared).Any()) all.Add((new CopyChoice(CopyPick.NewGuild, CopyKind.Guild, false, 0, gate.Most), null));
         return (all, "");
     }
 
@@ -186,6 +190,7 @@ internal sealed partial class GameServer
         {
             w.Write(key); w.Write(problem ?? ""); w.Write((byte)all.Count);
             foreach (var (choice, _) in all) { w.Write((byte)choice.Pick); w.Write((byte)choice.Kind); w.Write(choice.Open); w.Write((ushort)choice.Inside); }
+            w.Write((ushort)RaidCopies.Real(_store.Settings.VisitHours));
         });
         else Send(guest, Msg.CopyOpen, w => { w.Write(place); w.Write(problem ?? ""); });
     }
@@ -213,6 +218,7 @@ internal sealed partial class GameServer
     {
         if (!ZoneCopy.Is(place)) return null;
         if (!_copies.TryGetValue(place, out var copy)) return RaidCopies.Gone;
+        if (Visits(character, place)) return null;
         if (copy.Saved.Out.Contains(character)) return RaidCopies.Parted;
         if (RaidCopies.LockedUntil(copy.Gate, WaitsOf(guest, character)) is > 0 and var until) return LockedTo(character, copy.Gate) == copy ? null : RaidCopies.Wait(copy.Gate, until);
         return copy.Members.Contains(character) && (copy.Saved.Guild == "" || _store.GuildOf(character)?.Name == copy.Saved.Guild) ? null : RaidCopies.Parted;
@@ -286,6 +292,7 @@ internal sealed partial class GameServer
                 if (GuestPlaying(character) is { } back && PartyFor(back).Any(c => c != character && copy.Has(c))) continue;
                 copy.Members.Remove(character);
             }
+            if (copy.Gate.Locks) LockVisitors(copy);
             if (!_zones.TryGetValue(copy.Place, out var zone))
             {
                 // It sleeps, or it could not be opened.
@@ -306,6 +313,39 @@ internal sealed partial class GameServer
                 else copy.Fought[boss] = PresentIn(copy).ToHashSet();
             }
         }
+    }
+
+    /// <summary>
+    /// Whoever comes in is locked to this copy from then on. That time runs once, however often they come back. When it is over and they are
+    /// outside, the copy is no longer theirs, and they may open the next.
+    /// </summary>
+    private void LockVisitors(Copy copy)
+    {
+        var there = _guests.Values.Where(g => g.Playing && !g.Underway && g.Zone == copy.Place).ToList();
+        bool changed = false;
+        foreach (string character in copy.Saved.Locked.Keys.Where(copy.IsOver).ToList())
+        {
+            if (copy.Coming.GetValueOrDefault(character) > Now || there.Any(g => g.Character == character)) continue;
+            copy.Saved.Locked.Remove(character);
+            copy.Members.Remove(character);
+            changed = true;
+        }
+        int hours = _store.Settings.VisitHours;
+        if (hours > 0) foreach (var guest in there)
+        {
+            // The staff only looks after the players there.
+            if (copy.Saved.Locked.ContainsKey(guest.Character) || !copy.Has(guest.Character) && Visits(guest.Character, copy.Place) || WhyNotCopy(guest, guest.Character, copy.Place) != null) continue;
+            long until = VisitSeconds is { } s ? DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + (long)(s * 1000) : RaidCopies.Until(hours);
+            if (!_store.RaidWaits.TryGetValue(guest.Character, out var waits)) _store.RaidWaits[guest.Character] = waits = [];
+            foreach (int old in waits.Where(w => w.Value < DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()).Select(w => w.Key).ToList()) waits.Remove(old);
+            waits[copy.Gate.Visit] = copy.Saved.Locked[guest.Character] = until;
+            _store.SaveRaidWaits();
+            TellWaits(guest);
+            changed = true;
+        }
+        if (!changed) return;
+        SaveCopies();
+        if (_zones.TryGetValue(copy.Place, out var zone) && copy.Kept && !zone.Kept) (zone.Kept, zone.Game.Changed) = (true, true);
     }
 
     private void BossFell(Copy copy, int boss)
@@ -381,6 +421,16 @@ internal sealed partial class GameServer
             GD.Print("Nobody has to wait any more.");
         }
         GD.Print($"Whoever beats a raid boss in private is locked out for {_store.Settings.RaidWaitHours} hours{(RaidCopies.Real(_store.Settings.RaidWaitHours) is var real && real < _store.Settings.RaidWaitHours ? $", which ends {RaidCopies.EarlyHours} hours early, after {real}, so that raids can keep to the same time of day" : "")}. Use: raidwait <hours>, or raidwait clear");
+    }
+
+    private void SetVisitHours(string arg)
+    {
+        if (int.TryParse(arg, out int hours) && hours is >= 0 and <= RaidCopies.MostWaitHours)
+        {
+            _store.Settings.VisitHours = hours;
+            _store.SaveSettings();
+        }
+        GD.Print($"Whoever enters a private copy is locked to it for {RaidCopies.Real(_store.Settings.VisitHours)} hours. Use: copywait <hours>");
     }
 
     private void SetMostCopies(string arg)

@@ -1,0 +1,30 @@
+# Leaving out what is behind walls
+
+Godot only skips what lies outside of the camera's view. The game also skips what is in view but behind walls, floors or hills: ground, buildings, trees and creatures. So from inside a building most of the zone outside is not drawn, except through its doors and windows. There is no setting. Nothing visible may ever be missing, so in doubt it draws.
+
+## How it works
+
+- `WallView` draws the nearest opaque walls of the zone into a small depth picture on the processor, in tiles of 8 by 8 pixels of a picture half the size of the window. A tile only counts as covered when the walls cover all of it, and keeps their farthest depth. A box is hidden when every tile that it touches is covered by something nearer than the box.
+- `WallCulling` does this in every frame after the camera has moved, so nothing comes late through a door or around a corner. A thing is shown at once and left out only after it was hidden for 0.3 s.
+- The zone's blocks of 512 m stay whole while all of a block is in view. When some of it is hidden, smaller parts of 64 m, or 128 m in large zones, take its place. They are cut from the zone's present files 1.5 s after it appears, so no zone has to be prepared again.
+- Creatures are asked for with all that belongs to them, the name too. The target is never left out. Who is hidden also holds still, unless their shadow could be seen (see [graphics](graphics.md)).
+- Shadows stay: what is hidden goes to `WallCulling.HiddenLayer`, which the camera leaves out and lights do not.
+- When the walls take more than 1 ms, it looks at fewer of them. Then it leaves out less.
+
+Nothing is hidden by doors, lifts, leaves, bars, water, glass, or anything that moves or can be seen through.
+
+## Rules for new code
+
+- A camera or light with shadows that shows the zone needs `HiddenLayer` in its mask, or none of what walls hide will be there. If a camera other than the player's looks at the same world, call `WallCulling.Pause` and later `Resume`.
+- Code that changes `Layers` on a creature's parts and puts them back must call `Unwall` first.
+- A new material of the zone that can be seen through must not be an opaque `StandardMaterial3D`, or it hides what is behind it.
+
+## Online
+
+Each game decides for its own picture. Nothing is sent, and the server does not take part.
+
+## Checks
+
+`CAMP_CHECK_FEEL_ONLY=walls` with `--self-test --zone`, and `CAMP_CHECK_ONLINE_ONLY=walls` on a server. For each view it draws every triangle of the zone and every creature point by point and fails if one that shows was left out. With a display it also compares pictures with and without. `CAMP_CHECK_WALLS_SPOTS` sets the number of places, `CAMP_CHECK_WALLS_AT="x,y,z;…"` names them. `CAMP_CHECK_FEEL_ONLY=wallgain` measures the frame time with everything hidden that could be.
+
+[The detached camera](detached-camera.md) shows it in play.

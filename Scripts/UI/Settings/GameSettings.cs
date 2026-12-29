@@ -288,6 +288,9 @@ public sealed class GameSettings
                 WaterReflections = config.GetValue(Section, "water_reflections", usual.Effects.WaterReflections).AsBool(),
                 Waves = config.GetValue(Section, "waves", usual.Effects.Waves).AsBool(),
                 RichColors = config.GetValue(Section, "rich_colors", usual.Effects.RichColors).AsBool(),
+                StormsLess = Math.Clamp(config.GetValue(Section, "storms_less", 0).AsInt32(), 0, 100),
+                FlashesLess = Math.Clamp(config.GetValue(Section, "flashes_less", 0).AsInt32(), 0, 100),
+                StormDetail = (StormDetail)Math.Clamp(config.GetValue(Section, "storm_detail", (int)usual.Effects.StormDetail).AsInt32(), 0, 2),
                 StillTrees = config.GetValue(Section, "still_trees", usual.Effects.StillTrees).AsBool(),
             };
             LightShadows = config.GetValue(Section, "light_shadows", DefaultLightShadows).AsInt32();
@@ -363,6 +366,9 @@ public sealed class GameSettings
             Chosen("water_reflections", Effects.WaterReflections, Effects.WaterReflections == usual.Effects.WaterReflections);
             Chosen("waves", Effects.Waves, Effects.Waves == usual.Effects.Waves);
             Chosen("rich_colors", Effects.RichColors, Effects.RichColors == usual.Effects.RichColors);
+            Chosen("storms_less", Effects.StormsLess, Effects.StormsLess == 0);
+            Chosen("flashes_less", Effects.FlashesLess, Effects.FlashesLess == 0);
+            Chosen("storm_detail", (int)Effects.StormDetail, Effects.StormDetail == usual.Effects.StormDetail);
             Chosen("still_trees", Effects.StillTrees, Effects.StillTrees == usual.Effects.StillTrees);
             void Chosen(string name, Variant value, bool untouched) { if (!untouched) config.SetValue(Section, name, value); }
             config.SetValue(Section, "render_scale_percent", RenderScalePercent);
@@ -494,6 +500,7 @@ public sealed class GameSettings
         Fullscreen = DefaultFullscreen;
         VSync = DefaultVSync;
         GraphicsPreset.Usual.ApplyTo(this);
+        Effects = GraphicsPreset.Usual.Effects;
         FovDegrees = DefaultFovDegrees;
         BrightnessPercent = DefaultBrightnessPercent;
         BarLook = Gauge.DefaultLook;

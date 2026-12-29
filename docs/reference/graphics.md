@@ -17,6 +17,7 @@ Escape, Settings, Graphics. All of it concerns only the picture of the player at
 | Light Shadows | Off | 2 | 4 | 8 |
 | Bloom, Sun Rays | Off | 50% | 50% | 50% |
 | Waves | yes | yes | yes | yes |
+| Storm Detail | Low | Medium | High | High |
 | Rich Colors | | yes | yes | yes |
 | Contact Shading, Water Reflections | | | yes | yes |
 | Bounced Light, Light in the Air | | | | yes |
@@ -33,6 +34,7 @@ Fullscreen, V-Sync, field of view, brightness, interface size and frame cap are 
 - **Light in the Air:** Godot's volumetric fog, so thin that it hides nothing. Fires glow in it, and the sun throws shafts where something shades it. It covers the sky as well, or far trees would stand out from the sky in the color of the air. The sun and the moon count only at 0.12, because they light all of the air at once.
 - **Water Reflections:** the water shader follows the mirrored ray through the picture. It mirrors only what is on the screen. Past the border the blurred color of the border goes on, and otherwise the sky shows as before. Not on waterfalls, lava or slime. The global shader value `water_mirror` turns it off.
 - **Waves:** large waters move, see [waves](waves.md). On in every preset.
+- **Storms, Lightning Flashes, Storm Detail:** see [great storms](storms.md#settings). No preset changes the first two.
 - **Rich Colors:** saturation 1.12, contrast 1.04.
 - **Swaying Trees:** trees bend in the wind, see [wind](wind.md).
 
@@ -40,7 +42,7 @@ Fullscreen, V-Sync, field of view, brightness, interface size and frame cap are 
 
 Creatures, players and mounts further from the camera than this (40 to 500 m) hold their pose and glide. `ContentWorldRenderer.AnimationMeters` holds it. The target, blows and the flying dragons move at any distance. The smallest creatures are not drawn beyond 140 m, and a human not beyond about 490 m, so more than 500 m would show next to nothing. It costs time on the processor, not on the graphics card, and grows with the number of creatures within. That was not measured with the real models. It is part of each player's own picture: a server sends every creature of the zone regardless.
 
-Within that distance, whoever is out of the camera's view holds still too (`ContentWorldRenderer.Unseen.cs`). A step that runs after everything else tests a sphere around each body against the camera's view. In the very frame in which it comes into view, the body plays what it has missed, so its pose is the one it would have had. These always move: the target, blows until half a second after they end, flying dragons, Terrorantula and others with a spider's legs, riders with their mounts, bearers of weapons that shine, and everybody whose shadow, from the sun or from a lamp with a shadow, could fall into view. New code that starts a clip on a creature calls `CatchUp` first. Check: `CAMP_CHECK_FEEL_ONLY=unseen`, best with a display, and `CAMP_CHECK_ONLINE_ONLY=unseen`.
+What is [behind walls](wall-culling.md) is not drawn. Within that distance, whoever is out of the camera's view or behind a wall holds still too (`ContentWorldRenderer.Unseen.cs`). A step that runs after everything else tests a sphere around each body against the camera's view. In the very frame in which it comes into view, the body plays what it has missed, so its pose is the one it would have had. These always move: the target, blows until half a second after they end, flying dragons, Terrorantula and others with a spider's legs, riders with their mounts, bearers of weapons that shine, and everybody whose shadow, from the sun or from a lamp with a shadow, could fall into view. New code that starts a clip on a creature calls `CatchUp` first. Check: `CAMP_CHECK_FEEL_ONLY=unseen`, best with a display, and `CAMP_CHECK_ONLINE_ONLY=unseen`.
 
 Settings without `animation_distance_meters` get the distance of the preset that fits everything else, so an older choice of preset stays lit.
 

@@ -9,7 +9,9 @@ public partial class EscapeMenuUI
     private readonly Dictionary<string, Button> _presets = new();
     private Label _presetNote = null!, _smoothingNote = null!, _sunShadowsNote = null!;
     private OptionButton _smoothing = null!, _sunShadows = null!;
-    private HSlider _bloom = null!, _sunRays = null!;
+    private HSlider _bloom = null!, _sunRays = null!, _storms = null!, _flashes = null!;
+    private OptionButton _stormDetail = null!;
+    private Label _stormDetailNote = null!;
     private readonly List<(CheckButton Box, Func<WorldEffects, bool> Read)> _effects = new();
 
     internal IReadOnlyDictionary<string, Button> PresetsForTest => _presets;
@@ -23,6 +25,14 @@ public partial class EscapeMenuUI
         ("Fast", "Blurs the steps a little (FXAA)."),
         ("Fine", "Finds the edges and keeps the rest sharp (SMAA)."),
         ("Finest", "Draws every edge four times as well (4x MSAA with SMAA). Costs the most in dense forests."),
+    ];
+
+    // In the order of StormDetail.
+    private static readonly (string Name, string Note)[] StormNotes =
+    [
+        ("Low", "Even air, with as many drops as in heavy rain."),
+        ("Medium", "Gusts of snow and dust move through the air."),
+        ("High", "Finer gusts, and the most snow, rain and dust."),
     ];
 
     // In the order of SunShadows.
@@ -71,6 +81,12 @@ public partial class EscapeMenuUI
 
         Effect("Swaying Trees", "Trees and plants move in the wind, more in rain and storms.", e => !e.StillTrees, (e, on) => e with { StillTrees = !on });
 
+        _storms = AddSliderRow(tab, "Storms", "How thick the air is in blizzards, dust storms and thunderstorms.",
+            0, 100, 5, Percent, v => Change(e => e with { StormsLess = 100 - (int)Math.Round(v) }), out _);
+        _flashes = AddSliderRow(tab, "Lightning Flashes", "How much lightning lights up the land. When off, the bolts show faintly and nothing flashes.",
+            0, 100, 5, Percent, v => Change(e => e with { FlashesLess = 100 - (int)Math.Round(v) }), out _);
+        _stormDetail = AddChoiceRow(tab, "Storm Detail", StormNotes, index => _settings.Effects = _settings.Effects with { StormDetail = (StormDetail)index }, out _stormDetailNote);
+
         static string Percent(double v) => v < 1 ? "Off" : $"{v:0}%";
         void Change(Func<WorldEffects, WorldEffects> change)
         {
@@ -90,6 +106,8 @@ public partial class EscapeMenuUI
     {
         var effects = _settings.Effects;
         (_bloom.Value, _sunRays.Value) = (effects.Bloom, effects.SunRays);
+        (_storms.Value, _flashes.Value) = (100 - effects.StormsLess, 100 - effects.FlashesLess);
+        Pick(_stormDetail, _stormDetailNote, StormNotes, (int)effects.StormDetail);
         foreach (var (box, read) in _effects) box.ButtonPressed = read(effects);
         Pick(_textures, _texturesNote, TextureNotes, (int)_settings.TextureLook);
         Pick(_smoothing, _smoothingNote, SmoothingNotes, (int)_settings.EdgeSmoothing);

@@ -30,7 +30,7 @@ internal sealed partial class GameServer
                 for (int n = r.ReadByte(); n > 0; n--)
                 {
                     ushort id = r.ReadUInt16();
-                    var look = PlayerLook.Read(r);
+                    var look = PlayerLook.Read(r) with { Staff = 0 };
                     var move = PlayerMove.Read(r);
                     if (OwnBot(guest, id) is { Look: null } bot) BringBot(bot, look, move);
                 }

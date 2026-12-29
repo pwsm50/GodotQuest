@@ -253,9 +253,6 @@ void fragment() {
 		float white = dot(streaks, vec3(0.45, 0.4, 0.15)) * mix(0.75, 1.25, spray);
 		foam = smoothstep(0.015, 0.30, white) * mix(0.45, 0.85, steep);
 		mirror *= 0.4;
-	} else if (falling) {
-		float speckle = texture(foam_tex, flat_uv * 0.35 * stretch + drift * 0.09 + slope * 0.4).r;
-		foam = smoothstep(0.45, 0.7, speckle) * 0.6;
 	}
 
 	vec4 shore = vec4(0.0);

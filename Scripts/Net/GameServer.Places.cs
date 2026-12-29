@@ -29,7 +29,7 @@ internal sealed partial class GameServer
             _held.Remove(account);
             // They have logged in, but play somebody else or nobody yet.
             LeaveParties(place.Id);
-            Tell(_guests.Values.Where(g => g.Playing), $"{place.Name} has gone offline.");
+            Tell(MayHearOf(_store.CharacterNamed(place.Name) ?? "").ToList(), $"{place.Name} has gone offline.");
         }
     }
 
@@ -42,6 +42,7 @@ internal sealed partial class GameServer
             return;
         }
         if (account.Banned) { Send(guest, Msg.Refused, w => w.Write(BanText(account))); return; }
+        if (SuspendText(account) is { } suspended) { Send(guest, Msg.Refused, w => w.Write(suspended)); return; }
         Accept(guest, account, resumes: true);
     }
 
@@ -68,7 +69,7 @@ internal sealed partial class GameServer
         _store.Ban(account, true, reason.Length > 200 ? reason[..200] : reason);
         foreach (var g in _guests.Values.Where(g => g.Account == account).ToList()) Close(g, BanText(account));
         if (_held.TryGetValue(account.Name, out var place)) _held[account.Name] = place with { Until = 0 };
-        Log($"{account.Name} is banned.");
+        NoteDeed(null, "bans", account, words[0], reason);
         ShowAlike(account);
         GD.Print("They cannot make a new account from the same address either. From another one they still can.\nTo make that harder, type serverpassword and a password that they do not know. Existing players do not need it.");
     }

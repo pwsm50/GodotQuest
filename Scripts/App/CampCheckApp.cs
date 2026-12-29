@@ -319,6 +319,11 @@ public abstract partial class CampCheckApp : Node3D
                 Leave(await PathChecks.RunAll(this, opts, opts.Cache, EqAssetsIndex.ResolveAssetsRoot(opts.Assets), walks) ? 0 : 1);
                 return;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_TRUNKS") is { Length: > 0 } woodlands)
+            {
+                Leave(await TrunkChecks.RunAll(this, opts, opts.Cache, EqAssetsIndex.ResolveAssetsRoot(opts.Assets), woodlands) ? 0 : 1);
+                return;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_LIFTS") is { Length: > 0 } lifts)
             {
                 Leave(await LiftChecks.RunAll(this, opts, opts.Cache, EqAssetsIndex.ResolveAssetsRoot(opts.Assets), lifts) ? 0 : 1);
@@ -704,7 +709,7 @@ public abstract partial class CampCheckApp : Node3D
                 catch (Exception e) { GD.Print("SURVIVAL failed "+e); Leave(1); }
                 return;
             }
-            if (OS.GetEnvironment("CAMP_CHECK_INVENTORY_ONLY") is "1" or "coins" or "hover" or "hoverall" or "helmet" or "slots" or "windows" or "carry")
+            if (OS.GetEnvironment("CAMP_CHECK_INVENTORY_ONLY") is "1" or "coins" or "hotbars" or "hover" or "hoverall" or "helmet" or "slots" or "windows" or "carry")
             {
                 await StartWorldAsync(opts,false,CreateDefaultDraft(),"gfaydark",null,"Inventory checks");
                 if (_session?.Gameplay is not {} bagGame) { Leave(1); return; }
@@ -744,6 +749,14 @@ public abstract partial class CampCheckApp : Node3D
                 if (_session?.Gameplay is not {} emptyGame) { Leave(1); return; }
                 try { RepopChecks.Run(emptyGame); Leave(0); }
                 catch (Exception e) { GD.Print("REPOP failed "+e); Leave(1); }
+                return;
+            }
+            if (OS.GetEnvironment("CAMP_CHECK_STAFF_ONLY") == "1")
+            {
+                await StartWorldAsync(opts,false,CreateDefaultDraft(),CampCheck.Game.Items.StaffShops.Zone,null,"Sunset Home checks");
+                if (_session?.Gameplay is not {} staffGame) { Leave(1); return; }
+                try { StaffChecks.Run(staffGame); Leave(0); }
+                catch (Exception e) { GD.Print("STAFF failed "+e); Leave(1); }
                 return;
             }
             string creatures = OS.GetEnvironment("CAMP_CHECK_BESTIARY_ONLY");
@@ -1312,6 +1325,16 @@ public abstract partial class CampCheckApp : Node3D
                 catch (Exception e) { GD.Print("CULL failed "+e); Leave(1); }
                 return;
             }
+            if (feel == "walls")
+            {
+                CharacterSave.TestFolder ??= Path.Combine(Path.GetTempPath(), "camp-check-walls", Guid.NewGuid().ToString("N"));
+                await StartWorldAsync(opts,false,CreateDefaultDraft(race: RaceId.Human),opts.Zone ?? "gfaydark",null,"Hidden by walls");
+                if (_session?.Gameplay is not {} wallsGame) { Leave(1); return; }
+                int wrongs=0;
+                try { await WallChecks.World(wallsGame,_session,(ok,what)=>{ GD.Print($"WALLS {(ok ? "ok  " : "FAIL")} {what}"); if(!ok) wrongs++; },name=>DisplayServer.GetName()=="headless" ? Task.CompletedTask : CaptureAsync(name,.3)); Leave(wrongs==0 ? 0 : 1); }
+                catch (Exception e) { GD.Print("WALLS failed "+e); Leave(1); }
+                return;
+            }
             if (feel == "unseen")
             {
                 CharacterSave.TestFolder ??= Path.Combine(Path.GetTempPath(), "camp-check-unseen", Guid.NewGuid().ToString("N"));
@@ -1342,6 +1365,16 @@ public abstract partial class CampCheckApp : Node3D
                 catch (Exception e) { GD.Print("ANIMATIONS failed "+e); Leave(1); }
                 return;
             }
+            if (feel == "daylight")
+            {
+                CharacterSave.TestFolder ??= Path.Combine(Path.GetTempPath(), "camp-check-daylight", Guid.NewGuid().ToString("N"));
+                await StartWorldAsync(opts,false,CreateDefaultDraft(race: RaceId.Human),opts.Zone ?? "gfaydark",null,"Daylight");
+                if (_session?.Gameplay is not {} dayGame) { Leave(1); return; }
+                int wrongs=0;
+                try { await DaylightChecks.World(dayGame,_session,(ok,what)=>{ GD.Print($"DAYLIGHT {(ok ? "ok  " : "FAIL")} {what}"); if(!ok) wrongs++; }); Leave(wrongs==0 ? 0 : 1); }
+                catch (Exception e) { GD.Print("DAYLIGHT failed "+e); Leave(1); }
+                return;
+            }
             if (feel == "graphics")
             {
                 CharacterSave.TestFolder ??= Path.Combine(Path.GetTempPath(), "camp-check-graphics", Guid.NewGuid().ToString("N"));
@@ -1350,6 +1383,16 @@ public abstract partial class CampCheckApp : Node3D
                 await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
                 try { Leave(await GraphicsChecks.Run(graphicsGame,_session,DisplayServer.GetName()=="headless" ? null : CaptureAsync) ? 0 : 1); }
                 catch (Exception e) { GD.Print("GRAPHICS failed "+e); Leave(1); }
+                return;
+            }
+            if (feel == "trunks")
+            {
+                CharacterSave.TestFolder ??= Path.Combine(Path.GetTempPath(), "camp-check-trunks", Guid.NewGuid().ToString("N"));
+                await StartWorldAsync(opts,false,CreateDefaultDraft(race: RaceId.Human),opts.Zone ?? "burningwood",null,"Trunks");
+                if (_session?.Gameplay is not {} woods) { Leave(1); return; }
+                await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
+                try { Leave(await TrunkChecks.Walk(woods,_session,DisplayServer.GetName()=="headless" ? null : CaptureAsync) ? 0 : 1); }
+                catch (Exception e) { GD.Print("TRUNKS failed "+e); Leave(1); }
                 return;
             }
             if (feel == "sway")
@@ -1405,7 +1448,7 @@ public abstract partial class CampCheckApp : Node3D
             if (feel != "")
             {
                 if (feel is "glass" or "fearportal" or "glassfire" or "moving" or "sludge" or "ice" or "skybehind") CharacterSave.TestFolder ??= Path.Combine(Path.GetTempPath(), "camp-check-glass", Guid.NewGuid().ToString("N"));
-                await StartWorldAsync(opts,false,CreateDefaultDraft(),feel is "floors" ? opts.Zone ?? "freportn" : feel is "fire" or "shadows" or "ambience" or "smoke" or "rainbow" or "click" or "kill" or "lava" or "slime" or "sludge" or "liquid" or "waves" or "climbout" or "swimmers" or "jump" ? opts.Zone ?? "gfaydark" : feel is "glass" or "moving" ? opts.Zone ?? "potorment" : feel is "skybehind" ? opts.Zone ?? "fearplane" : feel is "ice" ? opts.Zone ?? "permafrost" : feel is "glassfire" ? opts.Zone ?? "poearthb" : feel is "fearportal" ? opts.Zone ?? "feerrott" : feel is "meteorite" ? opts.Zone ?? "burningwood" : feel is "swim" or "dive" or "water" or "swimpose" ? "butcher" : "gfaydark",null,"Combat checks");
+                await StartWorldAsync(opts,false,CreateDefaultDraft(),feel is "floors" ? opts.Zone ?? "freportn" : feel is "banners" or "falls" ? opts.Zone ?? "chardok" : feel is "fire" or "shadows" or "ambience" or "smoke" or "rainbow" or "click" or "kill" or "lava" or "slime" or "sludge" or "liquid" or "waves" or "climbout" or "swimmers" or "jump" ? opts.Zone ?? "gfaydark" : feel is "glass" or "moving" ? opts.Zone ?? "potorment" : feel is "skybehind" ? opts.Zone ?? "fearplane" : feel is "ice" ? opts.Zone ?? "permafrost" : feel is "glassfire" ? opts.Zone ?? "poearthb" : feel is "fearportal" ? opts.Zone ?? "feerrott" : feel is "meteorite" ? opts.Zone ?? "burningwood" : feel is "swim" or "dive" or "water" or "swimpose" ? "butcher" : "gfaydark",null,"Combat checks");
                 if (_session?.Gameplay is not {} feelGame) { Leave(1); return; }
                 await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
                 if (feel=="dive") { Leave(await CheckDivingAsync() ? 0 : 1); return; }
@@ -1433,6 +1476,18 @@ public abstract partial class CampCheckApp : Node3D
                 {
                     try { Leave(await OpenFloorChecks.Run(feelGame,_session,CaptureAsync) ? 0 : 1); }
                     catch (Exception e) { GD.Print("FLOORS failed "+e); Leave(1); }
+                    return;
+                }
+                if (feel=="banners")
+                {
+                    try { Leave(await TwoSidesChecks.Run(feelGame,_session,CaptureAsync) ? 0 : 1); }
+                    catch (Exception e) { GD.Print("BANNERS failed "+e); Leave(1); }
+                    return;
+                }
+                if (feel=="falls")
+                {
+                    try { Leave(await WaterfallChecks.Run(feelGame,_session,CaptureAsync) ? 0 : 1); }
+                    catch (Exception e) { GD.Print("FALLS failed "+e); Leave(1); }
                     return;
                 }
                 if (feel=="glassfire")
@@ -2615,6 +2670,14 @@ public abstract partial class CampCheckApp : Node3D
     /// <param name="to">A zone, or a private copy of one.</param>
     internal async Task TravelAsync(WorldSession world, string to, SpellDestination? place)
     {
+        // Right after a step into this zone the old one may still be on its way out. A click in that moment waits for it.
+        if (_changingZone && !_travelWaits && world == _session && world.Gameplay is { Entering: false })
+        {
+            _travelWaits = true;
+            double end = Clock + 5;
+            while (_changingZone && world == _session && Clock < end) await Frame();
+            _travelWaits = false;
+        }
         if (_changingZone || world != _session || world.Gameplay == null) return;
         if (AheadFor(world, to, place) is { } far) await StepOverAsync(world, far, ZoneNames.Of(to), place!);
         else await ChangeZoneAsync(to, ZoneNames.Of(to), arrival: place, toHome: place == null);
@@ -2629,6 +2692,7 @@ public abstract partial class CampCheckApp : Node3D
         await PrepareAsync(world.AssetsRoot, world.CacheRoot, zone, ahead: true);
     }
 
+    private bool _travelWaits;
     private static volatile System.Diagnostics.Process? _aheadJob;
 
     /// <summary>Somebody waits for the zone that is being converted.</summary>

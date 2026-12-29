@@ -29,6 +29,8 @@ internal sealed record ZoneMood
     public float Glow { get; init; }
     public Chance[] Rain { get; init; } = [];
     public Chance[] Snow { get; init; } = [];
+    /// <summary>The great storm that comes over the zone now and then.</summary>
+    public StormKind Storm { get; init; }
     /// <summary>Rain that is not water, or null.</summary>
     public (float R, float G, float B)? RainColor { get; init; }
 
@@ -65,8 +67,27 @@ internal sealed record ZoneMood
         };
         // Black under an open sky means that nobody chose a color.
         if (mood.Indoors || row.Fog.Sum() > 0) mood = mood with { Fog = (row.Fog[0] / 255f, row.Fog[1] / 255f, row.Fog[2] / 255f) };
-        return Change(zone, mood) with { Canopy = Roof(zone) };
+        mood = Change(zone, mood);
+        return mood with { Canopy = Roof(zone), Storm = mood.Indoors ? StormKind.None : Storms(zone, mood) };
     }
+
+    // Paul, 2026-12-29: blizzards in snowy zones, dust storms in deserts and rainstorms with huge lightning everywhere else.
+    private static StormKind Storms(string zone, ZoneMood mood) => zone switch
+    {
+        "nro" or "sro" or "oasis" or "scarlet" => StormKind.Dust,
+        // Luclin's bare plains of dust and rock, where EverQuest has no weather.
+        "mseru" or "letalis" or "maiden" => StormKind.Dust,
+        // Highlands and mountains that get both. Most of them are green.
+        "stonebrunt" or "tenebrous" or "umbral" or "timorous" or "postorms" => StormKind.Thunder,
+        // Open land and sea that EverQuest gave no weather, though it lies under an ordinary sky.
+        "oot" or "arena" or "dawnshroud" or "twilight" => StormKind.Thunder,
+        // Most of the ways through it lie inside a mountain or a building.
+        "highkeep" => StormKind.None,
+        _ when mood.Snow.Any(s => s.Percent > 0) => StormKind.Blizzard,
+        _ when mood.Rain.Any(r => r.Percent > 0) => StormKind.Thunder,
+        // The other planes, the airless Grey and the like stay as they are.
+        _ => StormKind.None,
+    };
 
     // Paul, 2026-12-29: heavy, dark fog at the tops of the giant trees, so that they seem to block out the sun almost completely.
     // Measured in the zones: the crowns of the first group are 95 to 135 meters up. Those of the second go from 20 to 70.

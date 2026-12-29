@@ -100,8 +100,11 @@ internal sealed partial class Wormhole : CanvasLayer
 
     private void Watch(Camera3D camera) => camera.Compositor = _watch = new Compositor { CompositorEffects = [_tap!] };
 
+    public override void _EnterTree() => WallCulling.Pause();
+
     public override void _ExitTree()
     {
+        WallCulling.Resume();
         // Another wormhole may have opened already.
         if (_watch != null && GodotObject.IsInstanceValid(_near.CameraRig) && _near.CameraRig.Camera.Compositor == _watch) _near.CameraRig.Camera.Compositor = null;
         _tap?.Release();

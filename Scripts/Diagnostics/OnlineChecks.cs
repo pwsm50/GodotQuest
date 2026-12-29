@@ -68,6 +68,8 @@ internal static class OnlineChecks
             foreach (string name in start.Environment.Keys.Where(k => k.StartsWith("CAMP_CHECK_")).ToList()) start.Environment.Remove(name);
             start.Environment["CAMPCHECK_USER_FOLDER"] = Path.Combine(folder.FullName, "server-user");
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") is "copies" or "raids") start.Environment["CAMPCHECK_COPY_SECONDS"] = "12";
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "storms") start.Environment["CAMPCHECK_CLOCK_AHEAD"] = StormChecks.UntilStorm("gfaydark").ToString(System.Globalization.CultureInfo.InvariantCulture);
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "raids") start.Environment["CAMPCHECK_VISIT_SECONDS"] = OS.GetEnvironment("CAMP_CHECK_COPIES") != "" ? "9999" : RaidGroupChecks.VisitSeconds.ToString();
             server = Process.Start(start)!;
             void Hear(object _, DataReceivedEventArgs line)
             {
@@ -81,7 +83,7 @@ internal static class OnlineChecks
             server.BeginErrorReadLine();
             await Until(() => Said("Type help for commands"), "the server's start");
             // The second player of the other checks kills with a single blow and is here and there at once, which the server would not let happen.
-            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") is not ("cheats" or "lifts" or "gifts")) Tell("cheating off");
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") is not ("cheats" or "lifts" or "gifts" or "staff")) Tell("cheating off");
             await Wait(.3);
         }
         void Tell(string command) => server!.StandardInput.WriteLine(command);
@@ -184,9 +186,9 @@ internal static class OnlineChecks
             await Picture("2b-servers", .5);
             app.LoginPage!.FindChildren("*", "Button", true, false).OfType<Button>().First(b => b.Text == "Back").EmitSignal(BaseButton.SignalName.Pressed);
 
-            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "meteorite")
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") is "meteorite" or "falls" or "trunks")
             {
-                Tell("expansions kunark"); // the Burning Woods are closed on a new server
+                Tell("expansions kunark"); // the Burning Woods and Chardok are closed on a new server
                 await Until(() => friend.Expansion == Expansions.Kunark, "word of the opened expansion", 10);
             }
 
@@ -401,6 +403,18 @@ internal static class OnlineChecks
                 Check(await FearPortalChecks.RunIn(game, app.World, Check), "every race runs into the portal to the Plane of Fear on a server");
                 return failures == 0;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "falls")
+            {
+                Check(await TwoSidesChecks.Run(game, app.World, (name, wait) => Picture(name, (float)wait)), "banners show each side from its own side on a server");
+                Check(await WaterfallChecks.Run(game, app.World, (name, wait) => Picture(name, (float)wait)), "waterfalls fall on a server");
+                Check(game.OtherPlayers.Any(), "with another player in the zone");
+                return failures == 0;
+            }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "trunks")
+            {
+                Check(await TrunkChecks.Walk(game, app.World, null), "trunks stop a player on a server, and its creatures stand beside them");
+                return failures == 0;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "meteorite")
             {
                 Check(await MeteoriteChecks.Run(game, app.World, (name, wait) => Picture(name, (float)wait)), "the meteorite smolders on a server");
@@ -448,6 +462,12 @@ internal static class OnlineChecks
                 await UnseenChecks.World(game, app.World!, Check);
                 return failures == 0;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "walls")
+            {
+                await Until(() => game.HasCreatures, "the server's creatures", 30);
+                await WallChecks.World(game, app.World!, Check, name => Picture(name, .4));
+                return failures == 0;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "cull")
             {
                 await Until(() => game.HasCreatures, "the server's creatures", 30);
@@ -463,7 +483,14 @@ internal static class OnlineChecks
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "maptarget")
             {
                 await Until(() => game.HasCreatures, "the server's creatures", 30);
-                await MapTargetChecks.World(game, app.World!, Check, name => Picture(name, .4));
+                await MapTargetChecks.World(game, app.World!, Check, name => Picture(name, .4), async () =>
+                {
+                    if (app.Online!.MayDebug) return;
+                    game.Escape.SetDebugEnabled(true);
+                    Check(!game.CycleTarget(), "without the host's word debug mode does not open the walls");
+                    Tell("debug " + game.Character.Name);
+                    await Until(() => app.Online!.MayDebug, "word of the debug tools", 5);
+                });
                 return failures == 0;
             }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "waypoint")
@@ -482,6 +509,7 @@ internal static class OnlineChecks
             }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "waits")
             {
+                await HotbarKeyChecks.Run(game, Check, name => Picture(name, .2));
                 await HotbarWaitChecks.Run(game, Check, name => Picture(name, .2));
                 // The server keeps the wait with the character.
                 game.ActionBar.SlotButtonForTest(0).EmitSignal(BaseButton.SignalName.Pressed);
@@ -579,6 +607,11 @@ internal static class OnlineChecks
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "waves")
             {
                 await WaveChecks.Online(app, friend, guest.Id, look, Check, Until, Wait);
+                return failures == 0;
+            }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "storms")
+            {
+                await StormChecks.Online(app, friend, Tell, Said, Check, Until, Wait);
                 return failures == 0;
             }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "rowing")
@@ -810,9 +843,20 @@ internal static class OnlineChecks
                 });
                 return failures == 0;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "staff")
+            {
+                await StaffChecks.Online(app, friend, guest, look, files, Tell, Check, Until, Wait);
+                return failures == 0;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "repop")
             {
                 await RepopChecks.Online(app, friend, Tell, Check, Until);
+                return failures == 0;
+            }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "gms")
+            {
+                string Page() { lock (said) return string.Join("\n", said); }
+                await GmChecks.Online(app, friend, guest.Id, look, form, files, Tell, Said, Page, Check, Until, Wait, Picture);
                 return failures == 0;
             }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "bosses")
@@ -3218,7 +3262,7 @@ internal static class OnlineChecks
         friend.Rescued += (kind, r) =>
         {
             if (kind == Msg.RaiseOffer) by = r.ReadString();
-            else { r.ReadString(); dragged = new Vector3(r.ReadSingle(), r.ReadSingle(), r.ReadSingle()); }
+            else { r.ReadString(); r.ReadString(); dragged = new Vector3(r.ReadSingle(), r.ReadSingle(), r.ReadSingle()); }
         };
         friend.Shared += (kind, r) =>
         {

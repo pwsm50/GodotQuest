@@ -18,6 +18,8 @@ public sealed class HotbarSave
     public float Scale {get;set;}=1;
     public HotbarView View {get;set;}
     public bool Locked {get;set;}
+    /// <summary>The keys work on this one. In a save from before it was kept there is none, then it is the first.</summary>
+    public bool Main {get;set;}
     /// <summary>A number of its own among the hotbars of the character, for the windows that are snapped to it.</summary>
     public int Id {get;set;}
     public string[] Slots {get;set;}=new string[12];
@@ -320,7 +322,7 @@ public sealed class CharacterSave
         if (Zone != world.ZoneCode || Location.Length != 4 || !Location.All(float.IsFinite)
             || !world.Map.Contains(Location[0], Location[2]) || world.Player is not { } player) return;
         if (Deck != null && world.Gameplay is { } game && (game.StepAboard(Deck) || game.LandBeside(Deck))) return;
-        player.TeleportTo(world.AboveNewGround(new Vector3(Location[0], Location[1], Location[2])) + Vector3.Up * .05f);
+        player.TeleportTo(world.OutOfTrunk(world.AboveNewGround(new Vector3(Location[0], Location[1], Location[2]))) + Vector3.Up * .05f);
         player.SetFacingYaw(Location[3]);
         world.CameraRig.AddYaw(Location[3] - Mathf.Pi - world.CameraRig.Yaw);
     }
