@@ -176,7 +176,11 @@ public partial class GameplaySession
         foreach (SpawnedNpc npc in Content.Npcs)
         {
             npc.Busy = npc.Swimming = false;
-            if (npc.IsAlive) Content.Rest(npc);
+            if (npc.IsAlive)
+            {
+                Content.ComeDown(npc);
+                Content.Rest(npc);
+            }
             if (!npc.IsAlive || !save.Actors.TryGetValue(npc.Id,out var state)) continue;
             var post=state.ReturnTo;
             bool displaced=npc.Route==null && npc.Def.Point?.Box==null && MathF.Abs(npc.OffsetX-npc.Def.OffsetX)+MathF.Abs(npc.OffsetZ-npc.Def.OffsetZ)>.5f;

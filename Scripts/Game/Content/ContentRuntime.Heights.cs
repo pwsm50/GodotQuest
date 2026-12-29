@@ -206,6 +206,30 @@ public sealed partial class ContentRuntime
         Sink(npc, y, y, 1.5f);
     }
 
+    /// <summary>
+    /// Whether it stands on a treetop, a roof or the like where nothing in its data puts it: well above the ground and above every
+    /// height listed for it.
+    /// </summary>
+    internal bool IsOnTop(SpawnedNpc npc) => IsOnTop(npc, npc.WorldX, npc.WorldY, npc.WorldZ);
+
+    private bool IsOnTop(SpawnedNpc npc, float x, float y, float z)
+    {
+        const float over = 3f;
+        if (_probe == null || !_openCountry || npc.Def.Point == null || Flies(npc) || IsFish(npc)) return false;
+        if (y < (npc.Def.GroundHintY ?? _originY) + over || npc.Route?.Points.Any(p => y < p.FloorHint + over) == true) return false;
+        return y > _probe.Ground(x, z) + over;
+    }
+
+    /// <summary>For a loaded save: whoever was left on a treetop goes back to where it comes up.</summary>
+    internal void ComeDown(SpawnedNpc npc)
+    {
+        if (npc.Swimming || !IsOnTop(npc)) return;
+        (npc.OffsetX, npc.OffsetZ) = (npc.Def.OffsetX, npc.Def.OffsetZ);
+        npc.Heading = null;
+        npc.Bypass = null;
+        PlaceAtPoint(npc);
+    }
+
     /// <summary>Where a fall ends that would otherwise go to the bed of a lake.</summary>
     internal float FallEnd(SpawnedNpc npc, float x, float z, float from, float ground)
         => IsDeep(npc, x, ground, z) ? UnderSurface(npc, x, z, ground, from) : ground;
