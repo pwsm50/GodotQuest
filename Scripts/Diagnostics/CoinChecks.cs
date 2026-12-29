@@ -47,7 +47,8 @@ internal static class CoinChecks
         await capture("coins-sheet");
         var view = game.GetViewport();
         var money = game.Sheet.MoneyForTest;
-        for (int i = 0; i < 3; i++) await game.ToSignal(game.GetTree(), SceneTree.SignalName.ProcessFrame);
+        // The load is weighed anew every now and then.
+        for (int i = 0; i < 50 && (i < 3 || !game.Character.GetAttributeLines().First(l => l.Key == "WEIGHT").Parts.Any(p => p.Source == "Coins")); i++) await game.ToSignal(game.GetTree().CreateTimer(.1), SceneTreeTimer.SignalName.Timeout);
         var over = money.GetGlobalRect().GetCenter() + new Vector2(money.GetGlobalRect().Size.X / 4, 0);
         view.PushInput(new InputEventMouseMotion { Position = over, GlobalPosition = over }, true);
         await game.ToSignal(game.GetTree(), SceneTree.SignalName.ProcessFrame);
