@@ -20,6 +20,7 @@ public sealed partial class CombatMob
             _aggroed = value;
             if (value) return;
             FightSeconds = 0f;
+            TimersDone.Clear();
             Holder = null;
             Threat.Clear();
             PetThreat.Clear();

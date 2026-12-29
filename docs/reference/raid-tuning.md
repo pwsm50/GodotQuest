@@ -55,6 +55,7 @@ To change a boss by hand, edit its line and run the check below.
 | --- | --- |
 | `sizes:list` | Every raid boss that the game knows, with its data |
 | `sizes:run:<part>/<parts>:<times>:<types or zones>` | Fights with the game's numbers. `RAID_SIZE_EQ=1` takes EverQuest's, `RAID_SIZE_PLAYERS=12` another size |
+| `sizes:fit:<part>/<parts>:<types or zones>` | Changes the health until a raid that is still learning wins 3 of 10, and one that knows the fight 9 of 10 |
 | `sizes:tune:<part>/<parts>:<types or zones>` | Looks for health and damage until the raid wins three times in a row, in about the wanted time and with at most a fifth of it dead |
 | `sizes:fair::<times>:<types or zones>` | Whether test players play by the rules: the same character with a player's engine and with a test player's, then a fight watched for revivals, reach, sight, mana and damage by class |
 
@@ -94,7 +95,7 @@ To change a boss by hand, edit its line and run the check below.
 | Phinigel Autropos | kedge | 12 | 9,550 | 32,462 | 152 | 218 |
 | Lady Vox | permafrost | 24 | 32,000 | 14,055 | 205 | 57 |
 | Lord Nagafen | soldungb | 24 | 32,000 | 20,000 | 225 | 103 |
-| Terrorantula | sro | 24 | 32,000 (made up) | 134,000 | 220 (made up) | 246 |
+| Terrorantula | sro | 24 | 32,000 (made up) | 80,000 | 220 (made up) | 98 |
 
 ### Kunark
 

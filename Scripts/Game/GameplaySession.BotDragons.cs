@@ -13,7 +13,7 @@ public partial class GameplaySession
     /// <summary>How far from the middle each half holds its dragon, and from where they go to fight.</summary>
     private const float HoldMeters=48f,DragonPull=140f;
     /// <summary>How much more its dragon may be hurt before a half stops striking, in percent.</summary>
-    private const float HoldBack=1.2f;
+    private const float HoldBack=.6f;
 
     private int HalfOf(CharacterState member)
     {
@@ -49,7 +49,7 @@ public partial class GameplaySession
     /// <summary>Whoever can takes the mana of a boss that heals itself.</summary>
     private bool DrainsHealer(TestPlayer b,CombatMob foe)
     {
-        if(foe.Raid==null || b.Class!=ClassId.Enchanter) return false;
+        if(foe.Raid==null || b.Class!=ClassId.Enchanter || LoreForTest==Lore.New) return false;
         if(HealCost(foe) is not (> 0 and var cost) || foe.Mana<cost/4) return false;
         if(b.Abilities.LastOrDefault(a=>a.TargetsEnemy && Affords(b,a) && a.Spell is {DurationFormula:0} spell && spell.Effects.Any(e=>e.Kind==15 && e.Base<=-10)
             && !spell.Effects.Any(e=>e.Kind==21) && !Blast(a) && a.TargetType!=AbilityTarget.PBAE) is {} drain && Use(b,drain,foe)) return true;
@@ -60,18 +60,23 @@ public partial class GameplaySession
     /// <summary>Vox heals from half her health on. While somebody can still empty her mana first, she is not hurt that far.</summary>
     private const float DrainFirst=63f;
 
+    /// <summary>What it will have left, in percent, when the poisons and fires already on it have burned for a while.</summary>
+    private static float Soon(CombatMob foe)
+        =>100f*(foe.Hp+foe.Effects.Where(e=>e.HpPerTick<0).Sum(e=>e.HpPerTick*(float)Math.Floor(Math.Min(18f,e.RemainingSeconds)/6f)))/Math.Max(1,foe.MaxHp);
+
     private bool WaitsForOther(Band band,CombatMob foe)
     {
+        if(LoreForTest==Lore.New) return false;
         if(Percent(foe)<DrainFirst && Percent(foe)>50f && HealCost(foe) is > 0 and var cost && foe.Mana>=cost && band.Members.Any(b=>b.Up && b.Class==ClassId.Enchanter && b.State.Mana>=150)) return true;
         int who=Array.FindIndex(ArenaFight.Both,d=>d.Id==foe.DefId);
-        return who>=0 && DragonAlive(1-who) is {} other && Percent(foe)<Percent(other)-HoldBack;
+        return who>=0 && DragonAlive(1-who) is {} other && (Percent(foe)<Percent(other)-HoldBack || Soon(foe)<Soon(other)-HoldBack);
     }
 
     /// <summary>The tank holds it outside, and everyone else stands at its flanks: not before its jaws and not behind its tail.</summary>
     private Vector3? StandAtDragon(TestPlayer b,CombatMob foe,bool held,Vector3 at)
     {
         int who=Array.FindIndex(ArenaFight.Both,d=>d.Id==foe.DefId);
-        if(who<0) return null;
+        if(who<0 || LoreForTest==Lore.New) return null;
         var post=PostAt(who,HoldMeters);
         if(held && IsTank(b.Class)) return post;
         var dragon=new Vector3(foe.X,foe.Y,foe.Z);

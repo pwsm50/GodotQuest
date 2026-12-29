@@ -408,8 +408,12 @@ internal static class DragonChecks
         game.TickForTest(.5f, 5);
         // Or both dragons would hunt the player before anybody else.
         foreach (var d in ArenaFight.Both) ArenaFight.Note(game.QuestRecord.Memory, d.Type);
-        game.ChatInput("/summonraid " + order);
-        check(game.TestPlayers.Count() >= 23, $"{game.TestPlayers.Count()} test players");
+        // RAID_SIZE_LORE=new: they do not know the rules of this fight. RAID_SIZE_SLOW as in RaidSizeChecks. Whoever falls stays down.
+        if (Enum.TryParse(OS.GetEnvironment("RAID_SIZE_LORE"), true, out GameplaySession.Lore lore)) GameplaySession.LoreForTest = lore;
+        if (float.TryParse(OS.GetEnvironment("RAID_SIZE_SLOW"), System.Globalization.CultureInfo.InvariantCulture, out float slow)) GameplaySession.SlownessForTest = slow;
+        GameplaySession.FallenStayForTest = true;
+        game.SummonWholeRaidForTest(false, order, ClassId.Monk);
+        check(game.TestPlayers.Count() >= 24, $"{game.TestPlayers.Count()} test players");
         // They dress for the fight first.
         for (int i = 0; i < 120; i++) game.TickForTest(.5f, 5);
         game.BringBackForTest([1f, 1f]);
@@ -423,7 +427,7 @@ internal static class DragonChecks
         foreach (float m in new[] { 20f, 30f, 40f, 48f, 58f, 70f, 90f }) GD.Print($"DRAGONS info {m} m out the floor is {game.PostFloor(0, m):0.0} and {game.PostFloor(1, m):0.0}, in the middle {middle.Y:0.0}");
         var up = game.TestPlayers.ToDictionary(b => b.State, _ => true);
         var began = Time.GetTicksMsec();
-        while (fight.Phase == ArenaPhase.Fighting && seconds < 1200 && deaths < 40 && Time.GetTicksMsec() - began < 90_000)
+        while (fight.Phase == ArenaPhase.Fighting && seconds < 1200 && deaths < game.TestPlayers.Count() && Time.GetTicksMsec() - began < 90_000)
         {
             var (cast, hpBefore) = (game.MobOf(both[1])?.Casting, game.MobOf(both[1])?.Hp ?? 0);
             game.TickForTest(.5f, 5);

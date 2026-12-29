@@ -13,6 +13,8 @@ public partial class GameplaySession
     private const float BotRadius=60f;
     /// <summary>How many a player can have.</summary>
     internal const int MostBots=PartyRoster.MostRaiders-1;
+    /// <summary>A check in which the player only looks on, so that a test player has their spot in the raid.</summary>
+    private bool _playerWatches;
     /// <summary>More than one player can have, because a server gives every name only once.</summary>
     internal static readonly string[] BotNames=["Kessa","Orlen","Tavin","Miriel","Jorin","Lysa","Doran","Vella","Arden","Bren","Cerys","Delia","Enid","Finn","Greta","Hale","Iris","Juno","Kira","Lorn","Mara","Nolan","Oren",
         "Alden","Bertram","Caspian","Dagan","Edric","Falk","Gavin","Hector","Ivar","Jasper","Kellan","Leoric","Magnus","Nestor","Osric","Perrin","Quill","Rowan","Soren","Torvin","Ulric","Varek","Wendel","Yorick","Zane","Aldric","Brom","Corwin","Darian","Emeric",
@@ -111,7 +113,7 @@ public partial class GameplaySession
             case "hold": _botsHold=true; Info("Test players stop pulling. They still defend themselves, you and their group."); return;
             case "hunt": _botsHold=false; Info("Test players hunt again."); return;
         }
-        if(ReadOrder(arg,counted:true) is not {} order || order.Count>MostBots-_bots.Count)
+        if(ReadOrder(arg,counted:true) is not {} order || order.Count>MostBots+(_playerWatches ? 1 : 0)-_bots.Count)
         {
             Info($"Use /bot [count] [{SummonHelp}], /bot list, /bot hold, /bot hunt or /bot clear. Up to {MostBots} local test players.");
             return;

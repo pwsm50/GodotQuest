@@ -232,10 +232,10 @@ public sealed partial class CombatEngine
 
     private void TickMobCast(CombatMob mob, float dt)
     {
-        if (mob.IsControlled || mob.IsCharmed || mob.Effects.Any(e => e.IsSilence)) { InterruptMobCast(mob); return; }
+        if (mob.IsControlled || mob.IsCharmed || mob.Casting!.Warning == "" && mob.Effects.Any(e => e.IsSilence)) { InterruptMobCast(mob); return; }
         mob.CastRemaining -= dt;
         if (mob.CastRemaining > 0f) return;
-        if (mob.HitsWhileCasting > 0 && !KeepsConcentration(mob)) { InterruptMobCast(mob); return; }
+        if (mob.HitsWhileCasting > 0 && mob.Casting!.Warning == "" && !KeepsConcentration(mob)) { InterruptMobCast(mob); return; }
         FinishMobCast(mob);
     }
 
@@ -281,6 +281,7 @@ public sealed partial class CombatEngine
         bool fighting = mob.Aggroed && Faces(mob) && _player.IsAlive;
         if (fighting) TickMobSpecials(mob, dt);
         if (!_player.IsAlive) return;
+        if (fighting && TickTimers(mob)) return;
         mob.NextLook -= dt;
         if (mob.NextLook > 0f || mob.IsControlled || mob.IsCharmed) return;
         // It stops running for this one.
@@ -345,6 +346,7 @@ public sealed partial class CombatEngine
         {
             MobSpell spell = entry.Spell;
             if ((entry.Use & uses) == 0 || (entry.Priority <= 0) != always) continue;
+            if (mob.Raid?.Timed.Any(t => t.Spell.Id == spell.Id) == true) continue;
             if (entry.Mana > mob.Mana && mob.Mana < mob.MaxMana) continue;
             if (mob.SpellReady.TryGetValue(spell.Id, out double ready) && ready > _clock) continue;
             if (target == null && DistanceToFoe(mob) > spell.ReachMeters + mob.BodyRadius) continue;
@@ -538,6 +540,7 @@ public sealed partial class CombatEngine
         if (lasting != null)
         {
             Weaken(lasting, mob);
+            if (spell.HealthPercent > 0) lasting.HpPerTick = -Math.Max(1, _player.MaxHp * spell.HealthPercent / 100);
             if (!mob.IsTuned || LeavesBreath(lasting, spell)) _player.AddEffect(lasting);
             if (_player.IsHelpless) { StopAutoAttack(); InterruptCast("Your spell is interrupted."); }
         }

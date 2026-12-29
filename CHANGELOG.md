@@ -1,5 +1,12 @@
 # EverQuest changelog
 
+## Unreleased — Terrorantula's cloud
+
+- Terrorantula swells with venom, and four seconds later a poison cloud bursts. Whoever is still within 25 m loses 45% of all health every six seconds until a poison cure ends it. Nothing but a stun in the first ten seconds breaks it off.
+- He has 40% less health and hits 60% weaker in exchange. Knowing the fight now counts for more than gear. See [Terrorantula](docs/reference/terrorantula.md).
+- His cloud, his venom and his forgetting come at fixed times, each with a monster noise of its own in the chat and the chat log. The words never change, so that other programs can follow them. See [timed attacks](docs/reference/raid-timers.md).
+- Test players run out of the cloud and cure each other. Game and server have to be updated together.
+
 ## Unreleased — No thin lines across the ground
 
 - Thin light lines no longer cross grass, sand and paths where two pieces of ground meet, as on the islands of the Ocean of Tears. They were the edge of a ground picture, not gaps. No zone has to be prepared again. See [how textures are drawn](docs/reference/texture-looks.md).
@@ -79,7 +86,6 @@
 - The Barrel Barge and the Muckskimmer no longer hang over the water. In the Oasis their top level is as high as the dock, and you walk straight onto it. Boarding by click or U puts you there too.
 - The Pirate Runners' Skiff hung over the water as well and lies lower now. The Bloated Belly in Timorous Deep lies deeper, so that its deck is as high as the pier.
 - Storm waves no longer wash over the decks of the barge and the Skiff. These ships ride up over the crests.
-
 
 ## Unreleased — Trees sway in the wind
 
