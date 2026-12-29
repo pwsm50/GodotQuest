@@ -234,7 +234,8 @@ public partial class ContentWorldRenderer
         ConColor.White => "ffffff",
         ConColor.Blue => "488cff",
         ConColor.LightBlue => "60dbff",
-        _ => "47df70"
+        ConColor.Green => "47df70",
+        _ => "9a9a9a"
     });
 
     private void RefreshMarker(float height)
@@ -243,7 +244,6 @@ public partial class ContentWorldRenderer
         _markerDirty = false;
         _markerLevel = _characterState?.Level ?? 0;
         _markerTargetLevel = _target?.Def.Level ?? 0;
-        if (_target != null) TintLabel(_target);
         var settings = _markerSettings ??= new GameSettings(false);
         var style = settings.OutlineTargets ? settings.Outline : settings.Ring;
         Color color = style.MatchCon && _target != null

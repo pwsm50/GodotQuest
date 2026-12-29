@@ -45,7 +45,7 @@ public partial class GameplaySession
             // Townspeople who live there cannot be killed, so two of them would never finish.
             if (townsperson && !CanFall(other)) continue;
             if (!FactionTable.Fights(npc.Def.FactionGroup, other.Def.FactionGroup)) continue;
-            if (npc.Def.Level < 18 && npc.Def.Level - other.Def.Level < -5 && !npc.Def.IsUndead && !npc.Def.IsBold) continue;
+            if (npc.Def.LeavesAlone(other.Def.Level)) continue;
             if (_combatMobs.TryGetValue(other.Id, out var foe) && (!foe.IsAlive || foe.IsCharmed || foe.Owner != null || foe.DebugUnkillable || foe.IsInvisible)) continue;
             float across = Planar(at, At(other));
             if (across > nearest || MathF.Abs(other.WorldY - at.Y) > AggroVerticalMeters + across * .4f || !HasLineOfSight(npc, At(other))) continue;

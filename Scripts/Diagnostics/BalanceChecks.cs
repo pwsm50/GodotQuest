@@ -198,7 +198,7 @@ internal static class BalanceChecks
             foreach(int level in levels)
             {
                 // The lowest level that is still worth full experience.
-                int blue=Enumerable.Range(1,level).First(l=>Experience.Con(level,l) is ConColor.Blue or ConColor.White);
+                int blue=Enumerable.Range(1,level).First(l=>Experience.Con(level,l) is ConColor.LightBlue or ConColor.Blue or ConColor.White);
                 if(!group)
                     foreach(var cls in classes)
                         Try(cls.ToString(),$"/bot 1 {gear} {level} {cls}",level,EraFor(level,cls),blue==level ? [("even",level,1)] : [("even",level,1),("blue",blue,1)]);

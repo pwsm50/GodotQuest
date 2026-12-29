@@ -1,5 +1,15 @@
 # EverQuest changelog
 
+## Unreleased — Con colors
+
+- Creatures can be gray, and all seven colors follow EverQuest: red is 4 or more levels above you, yellow 1 to 3 above, white your level, dark blue 1 to 5 below, then light blue, green and gray. Where those three begin depends on your level.
+- Gray creatures give no experience and no practice, green ones half the experience, light and dark blue ones all of it.
+- Creatures at the lower edge can give a little more or less than before. From level 61 on, more of them are worth full experience.
+- The names of all creatures and townspeople over their heads always show their con color, not only the target's. They follow when you gain a level. Names of players, their pets and test players keep their colors.
+- Creatures leave you alone only if they are gray to you and below level 18, as in EverQuest. From level 18 on, hostile creatures attack however high your level is. Before, everything 6 or more levels below you ignored you. Sitting still provokes the low ones too.
+- Table: [Con colors](docs/reference/experience-and-death.md#con-colors).
+- Game and server have to be updated together.
+
 ## Unreleased — Private raids
 
 - Nagafen, Vox, Phinigel and Master Yael can be fought in private. Click the portcullis of Nagafen's lair, the rock in front of Vox's tunnel, the new crystal in the water beside Phinigel's chamber, or the rock at the bottom of the Hole, and choose Private. Your raid or group clicks the same entrance and joins you.

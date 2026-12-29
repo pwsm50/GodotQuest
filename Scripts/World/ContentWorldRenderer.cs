@@ -31,6 +31,8 @@ public partial class ContentWorldRenderer : Node3D
         public float CenterY;
         public float Span;
         public int LastHp = -1;
+        /// <summary>The levels of the player and the creature that its name is colored for.</summary>
+        public (int Mine, int Its) Ranked;
         public bool Veiled;
         public GhostLook? Ghost;
         public MeleeSwing? Swing;
@@ -160,26 +162,12 @@ public partial class ContentWorldRenderer : Node3D
     public override void _ExitTree() => _models.Free();
 
     /// <summary>How hard a creature is for this character. Players keep their own colors, which say who can be attacked.</summary>
-    private Color LabelColor(SpawnedNpc npc) => npc == _target && !npc.IsPlayer && _characterState is { } me
-        ? ColorOf(Experience.Con(me.Level, npc.Def.Level)) : UsualColor(npc);
-
-    private void TintLabel(SpawnedNpc npc)
+    private Color LabelColor(SpawnedNpc npc)
     {
-        if (_actors.TryGetValue(npc.Id, out var actor)) actor.Label.Modulate = LabelColor(npc);
-    }
-
-    private static Color UsualColor(SpawnedNpc npc)
-    {
-        if (npc.Def.IsAttackable && !npc.Def.IsPeacefulGuard || npc.IsRed) return new Color(1.0f, 0.42f, 0.34f);
+        if (!npc.IsPlayer) return _characterState is { } me ? ColorOf(Experience.Con(me.Level, npc.Def.Level)) : Colors.White;
+        if (npc.Def.IsAttackable || npc.IsRed) return new Color(1.0f, 0.42f, 0.34f);
         if ((npc.Marks & (PlayerMarks.Anonymous | PlayerMarks.Roleplaying)) != 0) return new Color(0.78f, 0.55f, 1.0f);
-        return npc.Def.Kind switch
-        {
-            NpcKind.GuildMaster => new Color(1.0f, 0.84f, 0.36f),
-            NpcKind.Merchant => new Color(0.45f, 0.86f, 1.0f),
-            NpcKind.Guard => new Color(0.50f, 0.95f, 0.55f),
-            NpcKind.QuestNpc => new Color(0.92f, 0.86f, 0.45f),
-            _ => new Color(0.86f, 0.92f, 0.82f),
-        };
+        return new Color(0.86f, 0.92f, 0.82f);
     }
 
     private const int LabelFont = 30;
@@ -544,9 +532,7 @@ public partial class ContentWorldRenderer : Node3D
     public void SetTarget(SpawnedNpc? npc, CampCheck.Player.PlayerController? player = null)
     {
         _markerDirty = true;
-        var last = _target;
         _target = npc;
-        if (last != null) TintLabel(last);
         _playerTarget = player;
         UpdateMarker();
     }
@@ -659,6 +645,8 @@ public partial class ContentWorldRenderer : Node3D
             if (a.Holder.Position != position) a.Holder.Position = position;
             var rotation = new Vector3(0f, npc.Yaw + ModelYawOffset, 0f);
             if (!a.Holder.Rotation.IsEqualApprox(rotation)) a.Holder.Rotation = rotation;
+            var ranks = (_characterState?.Level ?? 0, npc.Def.Level);
+            if (a.Ranked != ranks) (a.Ranked, a.Label.Modulate) = (ranks, LabelColor(npc));
             if (npc.Def.IsAttackable && a.LastHp != npc.CurrentHp)
             {
                 a.LastHp = npc.CurrentHp;

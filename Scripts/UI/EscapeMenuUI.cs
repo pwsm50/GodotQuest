@@ -688,7 +688,7 @@ public partial class EscapeMenuUI : CanvasLayer
             CustomMinimumSize=new Vector2(155,44) };
         picker.ColorChanged += color => { style.Tint=color; CommitSettings(); };
         colorRow.AddChild(picker);
-        var con = MakeCheckButton("Match mob con color", "Green mobs are too easy to learn from. Light blue ones give half the experience, blue ones all of it. White is your level, yellow 1–2 above, red 3+ above. Self keeps the chosen color.");
+        var con = MakeCheckButton("Match mob con color", "Gray mobs are too easy to learn from. Green ones give half the experience, light blue ones all of it. Dark blue is up to 5 levels below you, white your level, yellow 1–3 above, red 4+ above. Self keeps the chosen color.");
         con.ButtonPressed = style.MatchCon;
         con.Toggled += on => { style.MatchCon=on; CommitSettings(); };
         colorRow.AddChild(con);
