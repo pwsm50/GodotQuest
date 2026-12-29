@@ -87,16 +87,17 @@ internal static class ClassSpellChecks
         {
             ("bard_chords_of_dissonance", 14, "Lute", 28), ("bard_chords_of_dissonance", 14, "Kelin's Seven Stringed Lute", 33), ("bard_selos_cessation", 27, "Mandolin", 54),
             ("bard_denons_discord", 16, "Horn", 32), ("bard_denons_discord", 16, "McVaxius' Horn of War", 36), ("bard_tuyens_flame", 26, "Mistmoore Battle Drums", 54),
+            ("bard_chords_of_dissonance", 14, "Singing Short Sword", 25), ("bard_denons_discord", 16, "Singing Short Sword", 28), ("bard_selos_cessation", 27, "Singing Short Sword", 48),
             ("bard_tuyens_frost", 26, "Singing Short Sword", 46), ("bard_denons_discord", 16, "Lute", 16),
         })
         {
             ItemDef item = ItemDatabase.All.First(i => i.Name == tool && i.Tune.Tenths > 0);
-            int Tick(bool play, int skill)
+            int Tick(bool play, int skill, EquipSlot? hand = null)
             {
                 var (bard, engine) = Caster(ClassId.Bard);
                 foreach (ItemDef worn in bard.EquippedItems().ToList()) foreach (EquipSlot slot in Enum.GetValues<EquipSlot>()) if (bard.GetEquippedItem(slot) == worn) bard.Unequip(slot);
                 bard.SetSkill(SkillDatabase.CastingSkillFor(AbilityDatabase.Get(song)!), skill);
-                if (play) Check(bard.Equip(item.Id), "the bard takes the " + tool);
+                if (play) Check(hand is { } h ? bard.Equip(item.Id, h) : bard.Equip(item.Id), "the bard takes the " + tool);
                 CombatMob orc = Custom(engine, ClassId.Warrior, 10);
                 for (int i = 0; i < 20 && !orc.Effects.Any(e => e.HpPerTick < 0); i++) Cast(engine, song, orc);
                 return -orc.Effects.Where(e => e.HpPerTick < 0).Select(e => e.HpPerTick).FirstOrDefault();
@@ -104,6 +105,10 @@ internal static class ClassSpellChecks
             int sung = Tick(false, 235), strung = Tick(true, 235), rough = Tick(true, 1), unlearned = Tick(true, 0);
             Check(sung == voice && strung == played && rough == played && unlearned == voice,
                 $"{AbilityDatabase.Get(song)!.Name} takes {sung} by voice ({voice}), {strung} with {tool} ({played}), {rough} with little practice, {unlearned} without any");
+            // A weapon that strengthens songs does so in either hand.
+            if (item.WeaponDamage <= 0) continue;
+            int right = Tick(true, 235, EquipSlot.MainHand), left = Tick(true, 235, EquipSlot.OffHand);
+            Check(right == played && left == played, $"and with {tool} {right} in the main hand, {left} in the off hand");
         }
     }
 
