@@ -10,7 +10,7 @@ using static CampCheck.UI.Folio;
 
 namespace CampCheck.UI;
 
-internal partial class DebugWindow : CanvasLayer
+internal partial class DebugWindow : CanvasLayer, ILook
 {
     private readonly PlayerController _player;
     private readonly Label _status, _state;

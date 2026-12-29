@@ -47,8 +47,6 @@ internal sealed partial class ItemWindow : CanvasLayer
 {
     private const int Gap = 6, RowHigh = 46, CloseSide = 28, ButtonWide = 120;
     private const double LookSeconds = .25;
-    /// <summary>The last choice counts for the windows opened after it.</summary>
-    private static bool _comparing = true;
     private readonly ItemSight _sight;
     private readonly Action<ItemUse> _use;
     private readonly Panel _frame;
@@ -56,7 +54,9 @@ internal sealed partial class ItemWindow : CanvasLayer
     private readonly Button _close, _useIt, _compare;
     private Card[] _cards = [];
     private InventoryItem? _stack;
-    private bool _compares = _comparing;
+    private bool _compares = true;
+    /// <summary>The last choice counts for the windows opened after it.</summary>
+    private readonly KeptChoices _kept;
     private string _shown = "";
     private double _nextLook;
 
@@ -75,7 +75,9 @@ internal sealed partial class ItemWindow : CanvasLayer
         _frame = Box(root, 0, 0, 336, 200, "0b0d13fa", "8d7443", 10);
         _close = Btn(_frame, "×", 0, 7, CloseSide, CloseSide, Close, size: 20);
         _useIt = Btn(_frame, ItemCards.Verb(sight.Item), 0, 0, ButtonWide, RowHigh - 10, Use, size: 18);
-        _compare = Btn(_frame, "Compare", 0, 0, ButtonWide, RowHigh - 10, () => { _compares = _comparing = !_compares; Refresh(); }, size: 18);
+        _compare = Btn(_frame, "Compare", 0, 0, ButtonWide, RowHigh - 10, () => { _compares = !_compares; _kept!.Keep(); Refresh(); }, size: 18);
+        _kept = new KeptChoices("item", Refresh).Flag("compare", () => _compares, v => _compares = v);
+        _kept.Read();
         Refresh();
         // Three beside each other with room for the comparison, in three rows, and further ones a little beside those.
         int at = number - 1, again = at / 9 % 4;

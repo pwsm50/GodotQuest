@@ -7,7 +7,7 @@ using static CampCheck.UI.Folio;
 namespace CampCheck.UI;
 
 /// <summary>Debug window that lists everything with an icon and lets the player pick one from the EverQuest sheets.</summary>
-internal partial class IconPickerUI : CanvasLayer
+internal partial class IconPickerUI : CanvasLayer, ILook
 {
     internal const int WindowLayer=24;
     private const int Columns=12,Rows=12,PerPage=Columns*Rows,Pitch=92,Side=84;
@@ -43,6 +43,7 @@ internal partial class IconPickerUI : CanvasLayer
     private int _state;
     private IconSet _set=IconSheets.Spells;
     private bool _sync;
+    private readonly KeptChoices _kept;
     internal event Action? Changed;
 
     internal ItemList ListForTest=>_list;
@@ -118,12 +119,16 @@ internal partial class IconPickerUI : CanvasLayer
             foreach(var group in table.Values.GroupBy(e=>e.Icon))
                 _names[$"{set.Name}/{group.Key}"]=string.Join(", ",group.Select(e=>e.Eq).Distinct().Take(6));
         Hide();
+        _kept=new KeptChoices("icons",()=>{ if(Visible) SetState(_state); }).Number("state",()=>_state,v=>_state=(int)v,0,States.Length-1).List("sort",_sort);
+        _kept.Read();
     }
 
     internal void Open()
     {
         Show();
-        SetState(_entries.Any(e=>In(e,_state)) ? _state : 3);
+        _kept.Back();
+        if(_entries.Any(e=>In(e,_state))) SetState(_state);
+        else _kept.Meanwhile(()=>SetState(3));
         GoTo(Page);
         if(Sheet(_set,1).Texture==null) _status.Text=EqTools.Packaged ? "The EverQuest icons were not found in your installation." : "The EverQuest icons are not on this computer yet. Start the game with play.cmd to copy them.";
     }
@@ -150,7 +155,13 @@ internal partial class IconPickerUI : CanvasLayer
 
     private Entry? Selected=>_list.GetSelectedItems() is [var i] && i<_shown.Count ? _shown[i] : null;
 
-    private void Filter()=>Fill(0);
+    public void ReadLook()=>_kept.Read();
+
+    private void Filter()
+    {
+        Fill(0);
+        _kept.Keep();
+    }
 
     private void Fill(int select)
     {

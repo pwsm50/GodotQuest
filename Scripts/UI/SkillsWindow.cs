@@ -7,7 +7,7 @@ using static CampCheck.UI.Folio;
 namespace CampCheck.UI;
 
 /// <summary>Every skill and language of the character. At a guild master each row also has a button for a lesson.</summary>
-internal sealed partial class SkillsWindow : CanvasLayer
+internal sealed partial class SkillsWindow : CanvasLayer, ILook
 {
     private const int Wide = 1180, High = 1200, RowHigh = 58;
     private static readonly (string Title, SkillCategory[] Holds)[] Groups =
@@ -23,6 +23,7 @@ internal sealed partial class SkillsWindow : CanvasLayer
     private readonly Button _skills, _languages;
     private readonly List<Line> _lines = [];
     private bool _showsLanguages;
+    private readonly KeptChoices _kept;
     private double? _markup;
     private string _state = "", _rows = "";
 
@@ -44,7 +45,11 @@ internal sealed partial class SkillsWindow : CanvasLayer
         _note = Txt(win, "", 480, 180, Wide - 530, 54, 21, Muted, align: Right);
         _scroll = Scroll(win, 38, 254, Wide - 76, High - 78 - 254 - 20, out _list, 6);
         Hide();
+        _kept = new KeptChoices("skills", () => { if (Visible) Display(); }).Flag("languages", () => _showsLanguages, v => _showsLanguages = v);
+        _kept.Read();
     }
+
+    public void ReadLook() => _kept.Read();
 
     internal void Toggle()
     {
@@ -77,6 +82,7 @@ internal sealed partial class SkillsWindow : CanvasLayer
         _showsLanguages = languages;
         _scroll.ScrollVertical = 0;
         Display();
+        _kept.Keep();
     }
 
     public override void _Process(double delta)

@@ -71,3 +71,5 @@ Older saves have no screen. They count as made on a maximized window of a 3440x1
 ## Check
 
 `CAMP_CHECK_LAYOUT_ONLY=1` with `--self-test` takes a layout to seven screen sizes and back. `CAMP_CHECK_ONLINE_ONLY=layout` does it on a server. Both need a display, because they resize the game's window. With `snap` instead of `1` or `layout` they check the snapping (`SnapChecks`), with real drags, and with `options` the size of the settings window (`OptionsSizeChecks`).
+
+Tabs, filters and sort orders are kept in the same file, see [settings](settings.md).

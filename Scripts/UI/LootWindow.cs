@@ -6,7 +6,7 @@ using static CampCheck.UI.Folio;
 namespace CampCheck.UI;
 
 /// <summary>What waits in this zone, one row for each item, however many corpses it lies on. The second page sets the item rules.</summary>
-internal partial class LootWindow : CanvasLayer
+internal partial class LootWindow : CanvasLayer, ILook
 {
     private readonly LootLedger _loot;
     private readonly Control _rows;
@@ -21,6 +21,7 @@ internal partial class LootWindow : CanvasLayer
     internal ScrollContainer ListForTest=>_scroll;
     private bool _rules,_configured,_automatic;
     private int _page;
+    private readonly KeptChoices _kept;
     /// <summary>What the page of the rules showed last. It starts at the top when that changes, and stays in place when a rule does.</summary>
     private (int Page,string Search,bool Configured) _top=(0,"",false);
     private const int PageSize=32,Gap=8;
@@ -63,7 +64,11 @@ internal partial class LootWindow : CanvasLayer
         AddChild(_prompt);
         _status=Txt(p,"",30,732,816,52,21,Muted);
         Hide();
+        _kept=new KeptChoices("loot",()=>{ _page=0; if(Visible && _rules) RefreshList(); }).Flag("assigned",()=>_configured,v=>_configured=v);
+        _kept.Read();
     }
+
+    public void ReadLook()=>_kept.Read();
 
     internal void Close() { _search.ReleaseFocus(); HideSources(); Hide(); }
     /// <summary>A kill opens the window by itself, and it then closes itself once everything is collected.</summary>
@@ -98,6 +103,7 @@ internal partial class LootWindow : CanvasLayer
         if(_rules)
         {
             Mark(_assigned,_configured);
+            _kept.Keep();
             var items=ItemDatabase.All.Where(i=>(_configured ? _loot.Rules.ContainsKey(i.Id) : i.InWorld) &&
                 i.Name.Contains(_search.Text.Trim(),StringComparison.OrdinalIgnoreCase)).OrderBy(i=>i.Name).ToArray();
             int pages=Math.Max(1,(items.Length+PageSize-1)/PageSize);

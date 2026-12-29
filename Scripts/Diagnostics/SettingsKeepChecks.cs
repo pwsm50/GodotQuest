@@ -12,7 +12,8 @@ namespace CampCheck.Diagnostics;
 /// <summary>
 /// No setting changes unless the player changes it: not in another zone, however they get there, not by dying and not by logging out.
 /// CAMP_CHECK_SELECT_ONLY=settings alone, CAMP_CHECK_ONLINE_ONLY=settings on a server. The character is in the world already.
-/// Every property of <see cref="GameSettings"/> is found by itself, so a new one is checked without a line in here.
+/// Every property of <see cref="GameSettings"/> is found by itself, and so is everything in <see cref="KeptChoices"/>, so a new one is checked
+/// without a line in here.
 /// </summary>
 internal static class SettingsKeepChecks
 {
@@ -24,6 +25,17 @@ internal static class SettingsKeepChecks
             await until(() => app.World is { Gameplay: not null } w && w.ZoneCode == zone && !app.Passing && !app.Entering && !app.ChangingForTest && app.LoadingForTest == null && w.Gameplay.Character.IsAlive, "the way to " + zone);
             await wait(.6);
         }
+        string? places = FloatingPanel.TestFolder;
+        FloatingPanel.TestFolder = Directory.CreateTempSubdirectory("camp-kept-").FullName;
+        try { await Everywhere(); }
+        finally
+        {
+            Directory.Delete(FloatingPanel.TestFolder, true);
+            FloatingPanel.TestFolder = places;
+        }
+
+        async Task Everywhere()
+        {
         string home = app.World!.ZoneCode, cache = app.World.CacheRoot;
         string away = new[] { "butcher", "gfaydark" }.First(z => z != home && CacheLayout.IsCacheCurrent(cache, z));
 
@@ -36,6 +48,8 @@ internal static class SettingsKeepChecks
         Game().Settings.Save();
         await wait(.2);
         var wanted = State(Game().Settings);
+        var chosen = new SortedDictionary<string, string>();
+        Choose(Game().Online == null ? 11 : 12);
         var same = wanted.Where(w => usual[w.Key] == w.Value).Select(w => w.Key).ToList();
         check(same.Count == 0, $"{wanted.Count} settings differ from their usual values{(same.Count > 0 ? ", but not " + string.Join(", ", same) : "")}");
         Same("at first");
@@ -52,11 +66,36 @@ internal static class SettingsKeepChecks
                 $"{how}: the camera, {rig.DistanceBehind:0.0} m behind, first person {rig.FirstPerson}, sees {rig.Camera.Far:0} m");
             check(Game().Chat.TextSize == settings.ChatTextSize && Game().Actors.AnimationMeters == settings.AnimationDistanceMeters && UI.Skin.Current?.Id == settings.Theme && Gauge.Look == settings.BarLook, $"{how}: chat, creatures and windows look as chosen");
             check(player.TurnRadius == int.Parse(wanted["TurnRadius"]), $"{how}: the player turns with radius {player.TurnRadius}, set was {wanted["TurnRadius"]}");
+            var kept = Choices(Game(), app.World!.Hud).SelectMany(k => k.All.Select(c => (Name: $"{k.Window}: {c.Key}", Value: c.Get()))).ToDictionary(c => c.Name, c => c.Value);
+            var lost = chosen.Where(c => kept.GetValueOrDefault(c.Key) != c.Value).Select(c => $"{c.Key} {kept.GetValueOrDefault(c.Key, "missing")} instead of {c.Value}").ToList();
+            check(lost.Count == 0, $"{how}: all {chosen.Count} tabs, filters and orders of windows{(lost.Count > 0 ? ": " + string.Join(", ", lost) : "")}");
             void Compare(string where, SortedDictionary<string, string> now)
             {
                 var other = wanted.Where(w => now[w.Key] != w.Value).Select(w => $"{w.Key} {now[w.Key]} instead of {w.Value}").ToList();
                 check(other.Count == 0, $"{how}: all {wanted.Count} settings {where}{(other.Count > 0 ? ": " + string.Join(", ", other) : "")}");
             }
+        }
+
+        // Picks something else in every window there is.
+        void Choose(int least)
+        {
+            var all = Choices(Game(), app.World!.Hud);
+            foreach (var window in all)
+            {
+                foreach (var choice in window.All)
+                {
+                    string before = choice.Get();
+                    foreach (string other in choice.Others().Where(o => o != before))
+                    {
+                        choice.Set(other);
+                        if (choice.Get() != before) break;
+                    }
+                    check(choice.Get() != before, $"{window.Window}: {choice.Key} can be changed, from '{before}' to '{choice.Get()}'");
+                    chosen[$"{window.Window}: {choice.Key}"] = choice.Get();
+                }
+                window.Keep();
+            }
+            check(all.Count >= least, $"{all.Count} windows with choices: {string.Join(", ", all.Select(w => w.Window))}");
         }
 
         CampCheckApp.AheadInChecks = CampCheckApp.WormholeInChecks = true;
@@ -103,12 +142,47 @@ internal static class SettingsKeepChecks
         await wait(.6);
         Same("after dying");
 
-        Game().Escape.CampToRoster();
-        await until(() => app.SelectReady && app.World == null, "character select");
-        enter();
-        await until(() => app.World?.Gameplay != null && !app.Entering, "the game again");
-        await wait(.4);
+        await Relog();
         Same("after logging out and in");
+        if (Game().Online != null) return;
+
+        // Debug mode, which there is not on a server.
+        Game().Escape.SetDebugEnabled(true);
+        Game().DebugTools!.SetProtection(true, true);
+        Choose(12);
+        await wait(.3);
+        await Relog();
+        Same("in debug mode, after logging out and in");
+        check(Game() is { Character.DebugUnkillable: true, DebugTools.ProtectSpawns: true }, "in debug mode, after logging out and in: both protections");
+        Game().Escape.SetDebugEnabled(false);
+
+        async Task Relog()
+        {
+            Game().Escape.CampToRoster();
+            await until(() => app.SelectReady && app.World == null, "character select");
+            enter();
+            await until(() => app.World?.Gameplay != null && !app.Entering, "the game again");
+            await wait(.4);
+        }
+        }
+    }
+
+    /// <summary>Every window's choices, found by looking through all nodes of the game.</summary>
+    private static List<KeptChoices> Choices(GameplaySession game, Node hud)
+    {
+        game.AddAllWaiting();
+        if (game.ItemPanels.All.Count == 0) game.ItemPanels.Open(new(game.Character, Game.Items.ItemDatabase.All.First(i => i.InWorld), null, []));
+        var all = new List<KeptChoices>();
+        Look(game);
+        Look(hud);
+        return all.DistinctBy(k => k.Window).ToList();
+        void Look(Node node)
+        {
+            for (var type = node.GetType(); type != null && type.Assembly == typeof(KeptChoices).Assembly; type = type.BaseType)
+                foreach (var field in type.GetFields(BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.DeclaredOnly).Where(f => f.FieldType == typeof(KeptChoices)))
+                    if (field.GetValue(node) is KeptChoices kept) all.Add(kept);
+            foreach (var child in node.GetChildren()) Look(child);
+        }
     }
 
     // ------------------------------------------------------------------------------------------------ any setting there is

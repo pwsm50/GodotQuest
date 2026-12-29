@@ -14,7 +14,7 @@ namespace CampCheck.UI;
 /// objective's progress, whether it is ready to turn in, rewards, and a completed-quests section.
 /// Mirrors the runtime QuestLog live while open.
 /// </summary>
-public partial class QuestJournalUI : CanvasLayer
+public partial class QuestJournalUI : CanvasLayer, ILook
 {
     private readonly ContentRuntime _runtime;
 
@@ -34,6 +34,9 @@ public partial class QuestJournalUI : CanvasLayer
         List<string> own = [];
         Tracked = () => own;
         BuildUi();
+        _kept = new KeptChoices("journal", () => _dirty = true).Number("status", () => _status, v => _status = (int)v, 0, _tabs.Length - 1)
+            .Add("zone", () => _from, v => _from = v, () => [AllZones, _runtime.Zone.ZoneName]);
+        _kept.Read();
         _runtime.QuestAccepted += OnQuestAccepted;
         _runtime.QuestProgress += OnQuestProgress;
         _runtime.QuestCompleted += OnQuestCompleted;
@@ -53,6 +56,10 @@ public partial class QuestJournalUI : CanvasLayer
     private OptionButton _zone = null!;
     private readonly Button[] _tabs = new Button[3];
     private int _status;
+    private const string AllZones = "All zones";
+    /// <summary>Stays when no quest of that zone is left for the moment.</summary>
+    private string _from = AllZones;
+    private readonly KeptChoices _kept;
     private Label _badge = null!;
     private Button _track = null!, _copy = null!;
     /// <summary>The followed quests, in the order they were picked. Saved with the character.</summary>
@@ -86,7 +93,7 @@ public partial class QuestJournalUI : CanvasLayer
         _search.TextChanged += _ => Refresh();
         _zone = At(p, new Dropdown { FitToLongestItem = false, ClipText = true }, 568, 226, 296, 72);
         Field(_zone, 23);
-        _zone.ItemSelected += _ => Refresh();
+        _zone.ItemSelected += i => { _from = _zone.GetItemText((int)i); Refresh(); };
         int left = 86;
         for (int i = 0; i < 3; i++)
         {
@@ -95,7 +102,7 @@ public partial class QuestJournalUI : CanvasLayer
             left += w + 5;
         }
         _countLabel = Txt(p, "", 466, 318, 280, 60, 22, Muted, align: Right);
-        Btn(p, "Reset", 770, 318, 94, 58, () => { _status = 0; _zone.Selected = 0; _search.Text = ""; Refresh(); }, size: 20);
+        Btn(p, "Reset", 770, 318, 94, 58, () => { Everything(); Refresh(); }, size: 20);
         Rule(p, 84, 402, 780);
         Scroll(p, 86, 418, 786, 1052, out _listBox);
         _details = Scroll(p, 976, 230, 858, 1120, out _detailBox);
@@ -114,7 +121,7 @@ public partial class QuestJournalUI : CanvasLayer
             _copy.Text = "Copied";
         });
         AddChild(_tracker);
-        _tracker.Chosen += id => { _status = 0; _zone.Selected = 0; _search.Text = ""; _selectedQuestId = id; Open(); };
+        _tracker.Chosen += id => { _kept!.Meanwhile(Everything); _selectedQuestId = id; Present(); };
         _root.Hide();
     }
 
@@ -174,13 +181,13 @@ public partial class QuestJournalUI : CanvasLayer
         _badge.Text = $"{_character.Name}   •   {_character.ClassName}   •   Level {_character.Level}";
         var all = Entries().ToList();
         var tracked = Tracked();
-        var old = _zone.Selected <= 0 ? "All zones" : _zone.Text;
+        _kept.Keep();
         _zone.Clear();
-        _zone.AddItem("All zones");
+        _zone.AddItem(AllZones);
         foreach (string area in all.Select(e => e.Zone.ZoneName).Distinct().Order())
         {
             _zone.AddItem(area);
-            if (area == old) _zone.Selected = _zone.ItemCount - 1;
+            if (area == _from) _zone.Selected = _zone.ItemCount - 1;
         }
         for (int i = 0; i < 3; i++) Mark(_tabs[i], _status == i);
         var visible = all.Where(e => (_zone.Selected <= 0 || e.Zone.ZoneName == _zone.Text)
@@ -275,7 +282,16 @@ public partial class QuestJournalUI : CanvasLayer
         canvas.CustomMinimumSize = new(820, y + 16);
     }
 
+    private void Everything() => (_status, _from, _search.Text) = (0, AllZones, "");
+    public void ReadLook() => _kept.Read();
+
     public void Open()
+    {
+        _kept.Back();
+        Present();
+    }
+
+    private void Present()
     {
         _root.Visible = true;
         _dirty = true;

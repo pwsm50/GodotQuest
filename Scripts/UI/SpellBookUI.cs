@@ -9,7 +9,7 @@ using Godot;
 
 namespace CampCheck.UI;
 
-public partial class SpellBookUI : CanvasLayer
+public partial class SpellBookUI : CanvasLayer, ILook
 {
 
     public const int SlotsPerPage = 8;
@@ -42,6 +42,7 @@ public partial class SpellBookUI : CanvasLayer
     private Action<string>? _picked;
     private string _prompt = "";
     private int _typeBefore;
+    private readonly KeptChoices _kept;
     private bool _closeAfterPick;
     private int _page => _scroll.ScrollVertical / (124 * SlotsPerSpread);
     public bool IsOpen => _open;
@@ -60,6 +61,12 @@ public partial class SpellBookUI : CanvasLayer
         Name = "SpellBookUI";
         Layer = 22;
         BuildUi();
+        // While a song is picked for something, the book shows only songs.
+        _kept = new KeptChoices("spells", ApplyFilters)
+            .Number("type", () => _picked != null ? _typeBefore : _type, v => { if (_picked != null) _typeBefore = (int)v; else _type = (int)v; }, 0, _types.Length - 1)
+            .List("category", _category).List("sort", _sort).Box("from", _min).Box("to", _max)
+            .Flag("every level", () => _showAll, v => _showAll = v).Flag("descending", () => _descending, v => _descending = v);
+        _kept.Read();
 
         _character.Changed += OnCharacterChanged;
         RefreshKnown();
@@ -185,6 +192,7 @@ public partial class SpellBookUI : CanvasLayer
         RefreshKnown();
         Callable.From(() => _scroll.ScrollVertical = at).CallDeferred();
     }
+    public void ReadLook() => _kept.Read();
     private bool Available(AbilityDef a) => _character.CanUse(a);
     private void ApplyFilters()
     {
@@ -214,6 +222,7 @@ public partial class SpellBookUI : CanvasLayer
         _count.Text = $"Showing  {_filtered.Count}  of  {all.Count}   ·   {_filtered.Count(Available)} available";
         _scroll.ScrollVertical = 0;
         RefreshBook();
+        _kept?.Keep();
     }
     internal void ResetFiltersForTest() => ResetFilters();
     public void SetNameFilterForTest(string text) { _search.Text = text; ApplyFilters(); }

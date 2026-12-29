@@ -13,7 +13,7 @@ internal sealed record StallOffer(ushort Trader, string Name, StallRow Row)
 }
 
 /// <summary>Player traders in the Bazaar: what all of them sell, and the player's own stall. docs/reference/bazaar.md</summary>
-internal sealed partial class BazaarWindow : CanvasLayer
+internal sealed partial class BazaarWindow : CanvasLayer, ILook
 {
     private const int RowHeight = 92, MostRows = 60;
     private static readonly (string Name, Func<ItemDef, bool> Fits)[] Kinds =
@@ -39,6 +39,7 @@ internal sealed partial class BazaarWindow : CanvasLayer
     private string _onlyName = "", _shown = "";
     private bool _isOpen, _cheapFirst = true, _forMe;
     private long _earned;
+    private readonly KeptChoices _kept;
 
     /// <summary>The window wants the goods of all traders.</summary>
     internal event Action? Asked;
@@ -85,7 +86,11 @@ internal sealed partial class BazaarWindow : CanvasLayer
         _scroll = Scroll(p, 62, 346, 1296, 582, out _list, 6);
         _status = Txt(p, "", 54, 952, 1310, 56, 23, Gold);
         Hide();
+        _kept = new KeptChoices("bazaar", Display).List("kind", _kind).Flag("for me", () => _forMe, v => _forMe = v).Flag("cheapest first", () => _cheapFirst, v => _cheapFirst = v);
+        _kept.Read();
     }
+
+    public void ReadLook() => _kept.Read();
 
     internal void Close() => Hide();
 
@@ -149,6 +154,7 @@ internal sealed partial class BazaarWindow : CanvasLayer
         _order.Text = _cheapFirst ? "Cheapest first" : "By name";
         if (Selling) ShowOwn();
         else ShowOffers();
+        _kept.Keep();
     }
 
     /// <summary>Whether the rows have to be made again. Making them takes the focus from a price and the place in the list.</summary>

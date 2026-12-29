@@ -7,7 +7,7 @@ using static CampCheck.UI.Folio;
 namespace CampCheck.UI;
 
 /// <summary>The player's friends with where they are, and those they do not want to hear.</summary>
-internal sealed partial class FriendWindow : CanvasLayer
+internal sealed partial class FriendWindow : CanvasLayer, ILook
 {
     private const int Wide = 1200, High = 1000;
     private readonly SocialLists _lists;
@@ -17,6 +17,7 @@ internal sealed partial class FriendWindow : CanvasLayer
     private readonly VBoxContainer _list;
     private Dictionary<string, (PlayerLook Look, string Zone)> _online = new(StringComparer.OrdinalIgnoreCase);
     private bool _showsIgnored, _connected;
+    private readonly KeptChoices _kept;
     private string _shown = "";
 
     internal required Action<string> Whisper { get; init; }
@@ -40,7 +41,11 @@ internal sealed partial class FriendWindow : CanvasLayer
         Scroll(p, 48, 262, Wide - 96, High - 262 - 100, out _list);
         lists.Changed += () => { if (Visible) Display(); };
         Hide();
+        _kept = new KeptChoices("friends", () => { if (Visible) Display(); }).Flag("ignored", () => _showsIgnored, v => _showsIgnored = v);
+        _kept.Read();
     }
+
+    public void ReadLook() => _kept.Read();
 
     internal void Toggle() { if (Visible) Close(); else Open(_showsIgnored); }
 
@@ -50,6 +55,7 @@ internal sealed partial class FriendWindow : CanvasLayer
         _shown = "";
         Show();
         Display();
+        _kept.Keep();
     }
 
     internal void Close() { _name.ReleaseFocus(); Hide(); }

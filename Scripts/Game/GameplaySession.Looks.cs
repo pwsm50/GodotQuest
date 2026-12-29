@@ -47,6 +47,8 @@ public partial class GameplaySession
         if (FloatingPanel.InTest) return;
         FloatingPanel.ReadAll();
         UiEdit.Reread();
+        // Closed windows may still wait for their turn to enter the scene.
+        AddAllWaiting();
         Read(this);
         Read(_world.Hud);
         static void Read(Node node)

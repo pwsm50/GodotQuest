@@ -9,7 +9,7 @@ namespace CampCheck.UI;
 /// The character's standings: which changed last and by how much, how each faction regards the character, and to which one the
 /// target belongs. docs/reference/factions.md
 /// </summary>
-internal sealed partial class FactionWindow : CanvasLayer
+internal sealed partial class FactionWindow : CanvasLayer, ILook
 {
     private const int Wide = 1200, High = 1000, Left = 48, RowWide = Wide - 2 * Left, RowHigh = 84, ListTop = 452, AboutHigh = 176;
     private const string Orange = "eda15c";
@@ -32,6 +32,7 @@ internal sealed partial class FactionWindow : CanvasLayer
     // The creature itself can become another one when it comes up again, so its record is kept.
     private (string Name, NpcDef Def)? _last;
     private bool _every, _stale = true;
+    private readonly KeptChoices _kept;
     private double _next;
 
     internal Button AllForTest => _all;
@@ -60,7 +61,11 @@ internal sealed partial class FactionWindow : CanvasLayer
         _none = Txt(p, "", Left, ListTop, RowWide, 240, 28, Muted, align: Center);
         _book.Changed += () => _stale = true;
         Hide();
+        _kept = new KeptChoices("factions", () => Choose(_every)).Flag("every", () => _every, v => _every = v);
+        _kept.Read();
     }
+
+    public void ReadLook() => _kept.Read();
 
     internal void Toggle()
     {
@@ -75,6 +80,7 @@ internal sealed partial class FactionWindow : CanvasLayer
         Mark(_changed, !every);
         Mark(_all, every);
         Again();
+        _kept.Keep();
     }
 
     private void Again()

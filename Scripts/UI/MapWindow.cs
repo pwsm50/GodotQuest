@@ -28,6 +28,7 @@ internal sealed partial class MapWindow : Control, ILook
     private int _counted = -1;
     private ulong _told;
     private Tracker? _tracker;
+    private KeptChoices? _kept;
     private readonly Panel _menu;
     private readonly Button _setWaypoint;
     private WaypointPlace? _wanted;
@@ -142,6 +143,12 @@ internal sealed partial class MapWindow : Control, ILook
     {
         _tracker = tracker;
         View.SetTracker(tracker);
+        var filter = tracker.Filter;
+        _kept = new KeptChoices("map", () => { ShowFilter(); ShowList(true); })
+            .Number("zoom", () => View.Zoom, v => SetZoom((float)v), MapChrome.Zooms[0], MapChrome.Zooms[^1])
+            .Option("order", () => filter.Order, v => filter.SortBy(v, filter.Reversed)).Flag("reversed", () => filter.Reversed, v => filter.SortBy(filter.Order, v));
+        foreach (var kind in Enum.GetValues<ContactKind>()) _kept.Flag(kind.ToString(), () => filter.Shows(kind), v => filter.Show(kind, v));
+        _kept.Read();
     }
 
     internal void SetWho(string name, int level, string profession)
@@ -165,6 +172,7 @@ internal sealed partial class MapWindow : Control, ILook
     {
         _folded = MapChrome.Chosen("folded");
         Fit(_range);
+        _kept?.Read();
     }
 
     private void Fold(bool folded)
@@ -181,6 +189,7 @@ internal sealed partial class MapWindow : Control, ILook
         change(_tracker.Filter);
         ShowFilter();
         ShowList(true);
+        _kept?.Keep();
     }
 
     private void ShowList(bool changed)
@@ -282,7 +291,11 @@ internal sealed partial class MapWindow : Control, ILook
         if (_tracker is { CanTrack: true } tracker && _counted != tracker.Version) ShowList(false);
     }
 
-    private void ZoomBy(int way) => SetZoom(MapChrome.Step(MapChrome.Zooms, View.Zoom, way));
+    private void ZoomBy(int way)
+    {
+        SetZoom(MapChrome.Step(MapChrome.Zooms, View.Zoom, way));
+        _kept?.Keep();
+    }
 
     private void SetZoom(float zoom)
     {

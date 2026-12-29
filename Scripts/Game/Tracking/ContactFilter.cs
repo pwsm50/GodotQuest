@@ -20,6 +20,9 @@ internal sealed class ContactFilter : IComparer<Contact>
     internal bool Shows(ContactKind kind) => (_kinds >> (int)kind & 1) != 0;
     internal void Toggle(ContactKind kind) => _kinds ^= 1 << (int)kind;
 
+    internal void Show(ContactKind kind, bool shown) { if (Shows(kind) != shown) Toggle(kind); }
+    internal void SortBy(ContactOrder order, bool reversed) => (Order, Reversed) = (order, reversed);
+
     /// <summary>Sorts by this. A second time turns the order around.</summary>
     internal void SortBy(ContactOrder order)
     {

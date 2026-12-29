@@ -12,7 +12,7 @@ internal enum GuildTab { Members, Events, Ranks, History }
 /// The guild of the player: members, calendar, ranks and history. It shows only the buttons that the player's rank may use,
 /// but that is a courtesy. The server checks every wish again. docs/reference/online.md
 /// </summary>
-internal sealed partial class GuildWindow : CanvasLayer
+internal sealed partial class GuildWindow : CanvasLayer, ILook
 {
     private const int Wide = 1760, High = 1240, PageTop = 346, PageHigh = 796;
     private readonly Label _badge, _name, _motto, _word, _nobody;
@@ -24,6 +24,7 @@ internal sealed partial class GuildWindow : CanvasLayer
     private Action<GuildView>? _waiting;
     private GuildView? _view;
     private GuildTab _tab;
+    private readonly KeptChoices _kept;
     private GuildMay _may;
     private int _rank;
     private string _guildName = "";
@@ -78,9 +79,14 @@ internal sealed partial class GuildWindow : CanvasLayer
         Field(_foundField);
         _foundField.TextSubmitted += _ => FoundGuild();
         _found = Btn(_alone, "Found guild", 730, 662, 300, 66, FoundGuild, true);
-
         Hide();
+        _kept = new KeptChoices("guild", () => { if (Visible) Display(); }).Option("tab", () => _tab, v => _tab = v)
+            .Flag("offline", () => _showOffline, v => _showOffline = v)
+            .Number("sort", () => _sort, v => _sort = (int)v, -1, Columns.Length - 1).Flag("backwards", () => _backwards, v => _backwards = v);
+        _kept.Read();
     }
+
+    public void ReadLook() => _kept.Read();
 
     // ------------------------------------------------------------------------------------------------ open and close
 
@@ -187,6 +193,7 @@ internal sealed partial class GuildWindow : CanvasLayer
 
     private void Display()
     {
+        _kept.Keep();
         bool online = IsOnline(), member = _guildName != "" && online;
         _guild.Visible = member;
         _alone.Visible = !member;

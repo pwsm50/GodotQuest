@@ -9,7 +9,7 @@ namespace CampCheck.UI;
 /// Every icon that this computer has, to pick one for a macro: EverQuest's sheets, the other pictures of its windows and the
 /// game's own symbols. There are many thousands, so only the rows in view have pictures, and those are read on another thread.
 /// </summary>
-internal partial class MacroIconPicker : CanvasLayer
+internal partial class MacroIconPicker : CanvasLayer, ILook
 {
     internal const int WindowLayer=24;
     private const int Columns=13,Rows=10,Cells=Columns*Rows,Pitch=86,Side=80,Left=372,Top=194,KeptPictures=3000;
@@ -31,6 +31,7 @@ internal partial class MacroIconPicker : CanvasLayer
     private CancellationTokenSource _reading=new();
     private string _sort="",_root="";
     private string? _current;
+    private readonly KeptChoices _kept;
     /// <summary>The player picked an icon, or null for the ordinary book.</summary>
     internal event Action<string?>? Picked;
 
@@ -73,6 +74,8 @@ internal partial class MacroIconPicker : CanvasLayer
         _bar.ValueChanged+=_=>Paint();
         _none=Txt(p,"No icon has that name.",Left,Top+300,Columns*Pitch,60,26,Muted,align:Center);
         Hide();
+        _kept=new KeptChoices("macro icons",()=>{ if(Visible) SetSort(_sort); }).Add("sort",()=>_sort,v=>{ if(Sorts.Any(s=>s.Id==v)) _sort=v; },()=>Sorts.Select(s=>s.Id));
+        _kept.Read();
     }
 
     /// <summary>Shows all icons with the current one marked and in view.</summary>
@@ -92,6 +95,7 @@ internal partial class MacroIconPicker : CanvasLayer
     }
 
     public override void _ExitTree()=>_reading.Cancel();
+    public void ReadLook()=>_kept.Read();
 
     /// <summary>Another icon became the current one.</summary>
     internal void Mark(string? current)
@@ -135,6 +139,7 @@ internal partial class MacroIconPicker : CanvasLayer
         _sort=id;
         for(int i=0;i<Sorts.Length;i++) Folio.Mark(_sorts[i],Sorts[i].Id==id);
         Filter();
+        _kept.Keep();
         int at=_current==null ? -1 : _shown.FindIndex(e=>e.Kind==_current);
         if(at>=0) _bar.Value=Math.Max(0,at/Columns-Rows/2);
     }

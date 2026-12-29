@@ -74,6 +74,8 @@ public sealed class CharacterSave
     public bool DebugEnabled { get; set; }
     public bool DebugPanelOpen { get; set; }
     public bool DebugFlying { get; set; }
+    public bool DebugUnkillable { get; set; }
+    public bool DebugUnkillableSpawns { get; set; }
     /// <summary>All abilities are allowed. Hotbars and Melody then hold the debug set and the Other ones the normal set.</summary>
     public bool DebugAbilities { get; set; }
     public HotbarSave[] OtherHotbars { get; set; } = [];
@@ -184,6 +186,8 @@ public sealed class CharacterSave
         DebugEnabled = game.Escape.DebugEnabled;
         DebugPanelOpen = DebugEnabled && game.DebugPanelOpen;
         DebugFlying = DebugEnabled && player.Flying;
+        DebugUnkillable = DebugEnabled && game.Character.DebugUnkillable;
+        DebugUnkillableSpawns = DebugEnabled && game.DebugTools?.ProtectSpawns == true;
         DebugSpeed = player.DebugSpeed;
         if (player.IsGrounded || Location.Length == 0)
         {
@@ -298,6 +302,7 @@ public sealed class CharacterSave
             g.Escape.SetDebugEnabled(true);
             debugPlayer.SetDebugMovement(true,DebugFlying);
             g.DebugTools!.Visible = DebugPanelOpen;
+            g.DebugTools.SetProtection(DebugUnkillable,DebugUnkillableSpawns);
         }
         else if (g.Escape.DebugEnabled) g.Escape.SetDebugEnabled(false);
         yield return "debug tools";

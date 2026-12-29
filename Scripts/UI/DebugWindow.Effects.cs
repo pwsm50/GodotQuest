@@ -18,6 +18,8 @@ internal partial class DebugWindow
     private readonly Button[] _effectKinds=new Button[3];
     private readonly List<EffectDef> _foundEffects=[];
     private int _effectKind;
+    private KeptChoices _effectChoices=null!;
+    public void ReadLook()=>_effectChoices.Read();
     internal (Button Tab,LineEdit Search,Button[] Kinds,OptionButton Sort,OptionButton Source,ItemList List,Button Give,Button End) EffectsForTest
         =>(_effectTab,_effectSearch,_effectKinds,_effectSort,_effectSource,_effects,_endow,_endAll);
 
@@ -47,7 +49,7 @@ internal partial class DebugWindow
             _effectKinds[i]=Btn(p,kinds[i],1174+i*177,337,170,48,()=>
             {
                 _effectKind=kind;
-                for(int k=0;k<_effectKinds.Length;k++) Mark(_effectKinds[k],k==kind);
+                MarkKinds();
                 FindEffects();
             },i==0,20);
         }
@@ -68,6 +70,15 @@ internal partial class DebugWindow
         _endow=Btn(p,"Give effect",1174,863,330,62,GiveEffect,true);
         _endAll=Btn(p,"Remove all",1514,863,184,62,()=>EndEffects?.Invoke(),size:21);
         _actions.AddRange([_endow,_endAll]);
+        // The list itself is first filled when its tab is opened.
+        _effectChoices=new KeptChoices("effects",()=>{ MarkKinds(); if(_effects.ItemCount>0) FindEffects(); })
+            .Number("kind",()=>_effectKind,v=>_effectKind=(int)v,0,_effectKinds.Length-1).List("sort",_effectSort).List("source",_effectSource);
+        _effectChoices.Read();
+    }
+
+    private void MarkKinds()
+    {
+        for(int k=0;k<_effectKinds.Length;k++) Mark(_effectKinds[k],k==_effectKind);
     }
 
     private void FindEffects()
@@ -76,6 +87,7 @@ internal partial class DebugWindow
         var fits=EffectSources[Math.Max(0,_effectSource.Selected)].Fits;
         var found=EffectSearch.Catalog.Find(_effectSearch.Text,MostRows,out int total,
             e=>(_effectKind==0 || e.IsDebuff==(_effectKind==2)) && (sort==0 || (e.Sorts & sort)!=0) && fits(e));
+        _effectChoices.Keep();
         _effects.Clear();
         _foundEffects.Clear();
         foreach(var entry in found)

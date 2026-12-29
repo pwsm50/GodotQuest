@@ -27,7 +27,7 @@ internal sealed class BestiaryLinks
 }
 
 /// <summary>Every creature of every zone, found by name, zone and kind, with all that is known about it. docs/reference/bestiary.md</summary>
-internal sealed partial class BestiaryWindow : CanvasLayer
+internal sealed partial class BestiaryWindow : CanvasLayer, ILook
 {
     private const int Wide = 2440, High = 1500, Top = 186, Bottom = High - 40;
     private const int ListX = 40, ListWide = 590, MidX = 664, MidWide = 580, PageX = 1276, PageWide = Wide - PageX - 40;
@@ -61,10 +61,14 @@ internal sealed partial class BestiaryWindow : CanvasLayer
     private Action? _afterReading;
     private bool _loot, _down, _setting;
     private Order _order = Order.Name;
-    private Page _page = Page.Spawns;
+    /// <summary>The page on screen, and the one the player picked. They differ while a creature has no goods.</summary>
+    private Page _page = Page.Spawns, _wanted = Page.Spawns;
     private BestiaryPage? _open;
     private readonly Stack<CatalogMob> _before = new();
     private readonly Button _back;
+    private readonly KeptChoices _kept;
+    /// <summary>The zone the player picked, "" for all. Without one the list begins where the player is.</summary>
+    private string? _picked;
 
     // For the checks.
     internal CreatureList ListForTest => _list;
@@ -118,6 +122,7 @@ internal sealed partial class BestiaryWindow : CanvasLayer
         _class = Pick(p, ListX, Top + 242, 240);
         _class.AddItem("All classes");
         foreach (var cls in Enum.GetValues<ClassId>()) _class.AddItem(ClassicCharacterData.GetClass(cls).Name);
+        _zone.ItemSelected += i => _picked = _zone.GetItemMetadata((int)i).AsString();
         foreach (var one in new[] { _zone, _era, _sort, _class }) one.ItemSelected += _ => Filter();
         Txt(p, "Level", ListX + 250, Top + 242, 56, 50, 20, Muted);
         _from = Number(p, ListX + 310, 1);
@@ -159,8 +164,25 @@ internal sealed partial class BestiaryWindow : CanvasLayer
         _guide = Btn(_mapFrame, "Set waypoint", PageWide - 392, 12, 160, 50, Guide, size: 20);
         _bodyScroll = Scroll(_shown, PageX, Top + 64, PageWide - BarWide, Bottom - Top - 64, out _body, 6);
 
-        MarkOrders();
+        const string here = "where I am";
         Hide();
+        _kept = new KeptChoices("bestiary", Arranged).Flag("loot", () => _loot, v => _loot = v).List("era", _era)
+            .Add("zone", () => _picked ?? here, v => _picked = v == here ? null : v, () => [here, "", _game.Zone()])
+            .List("kind", _sort).List("class", _class).Box("from", _from).Box("to", _to).Option("order", () => _order, v => _order = v).Flag("down", () => _down, v => _down = v)
+            .Option("page", () => _wanted, v => _wanted = v);
+        MarkOrders();
+        _kept.Read();
+    }
+
+    public void ReadLook() => _kept.Read();
+
+    /// <summary>Shows the choices as they are now.</summary>
+    private void Arranged()
+    {
+        MarkOrders();
+        if (Book.IsReady && _zone.ItemCount > 0) { FillZones(); ChooseZone(_picked ?? _game.Zone()); }
+        Look(_loot);
+        ShowPage();
     }
 
     // Not before it is in the scene: one that was loaded ahead may never get there.
@@ -191,7 +213,8 @@ internal sealed partial class BestiaryWindow : CanvasLayer
         Show();
         WhenRead(() =>
         {
-            if (_zone.ItemCount == 0) { FillZones(); ChooseZone(_game.Zone()); }
+            _kept.Back();
+            if (_zone.ItemCount == 0) { FillZones(); ChooseZone(_picked ?? _game.Zone()); }
             Filter();
             if (_open == null && _list.Rows.Count > 0) Open(_list.Rows[0]);
         });
@@ -203,9 +226,12 @@ internal sealed partial class BestiaryWindow : CanvasLayer
         Show();
         WhenRead(() =>
         {
-            Reset();
-            _search.Text = text;
-            Filter();
+            _kept.Meanwhile(() =>
+            {
+                Reset();
+                _search.Text = text;
+                Filter();
+            });
             // The search also finds zones, but whoever is called so comes first, then the one in this zone.
             if (_list.Rows.Count > 0) Open(_list.Rows.OrderByDescending(m => Plain(m.Name) == Plain(text)).ThenByDescending(m => Plain(m.Name).Contains(Plain(text))).ThenByDescending(m => m.Zone == _game.Zone()).First());
         });
@@ -219,9 +245,13 @@ internal sealed partial class BestiaryWindow : CanvasLayer
         Show();
         WhenRead(() =>
         {
-            Reset();
-            ChooseZone(mob.Zone);
-            Filter();
+            _kept.Meanwhile(() =>
+            {
+                Reset();
+                _picked = mob.Zone;
+                ChooseZone(mob.Zone);
+                Filter();
+            });
             _before.Clear();
             Open(mob);
         });
@@ -271,6 +301,7 @@ internal sealed partial class BestiaryWindow : CanvasLayer
         _to.Value = 99;
         _setting = false;
         Look(false);
+        _picked = "";
         FillZones();
         _zone.Select(0);
     }
@@ -373,6 +404,7 @@ internal sealed partial class BestiaryWindow : CanvasLayer
         _list.Reveal();
         _count.Text = rows.Count == 1 ? "1 creature" : $"{rows.Count:n0} creatures";
         _badge.Text = $"{MobCatalog.Catalog.Mobs.Count:n0} creatures";
+        _kept.Keep();
     }
 
     private void Return() { if (_before.TryPop(out var mob)) Open(mob); }
@@ -394,12 +426,11 @@ internal sealed partial class BestiaryWindow : CanvasLayer
         _name.Text = mob.Name;
         _about.Text = $"Level {(_open.Low.Level != _open.High.Level ? $"{_open.Low.Level}–{_open.High.Level}" : _open.Low.Level)}  ·  {ClassicCharacterData.GetClass(_open.Profile.Class).Name}  ·  {mob.ZoneName}";
         _tabs[(int)Page.Goods].Visible = _open.Sells.Count > 0;
-        if (_page == Page.Goods && _open.Sells.Count == 0) _page = Page.Spawns;
         Clear(_moves);
         _view.Show(_open.Low);
         FillFacts();
         AskForMap();
-        Turn(_page);
+        ShowPage();
     }
 
     private void ShowMoves()
@@ -419,7 +450,14 @@ internal sealed partial class BestiaryWindow : CanvasLayer
 
     internal void Turn(Page page)
     {
-        _page = page;
+        _wanted = page;
+        ShowPage();
+        _kept.Keep();
+    }
+
+    private void ShowPage()
+    {
+        var page = _page = _wanted == Page.Goods && _open?.Sells.Count == 0 ? Page.Spawns : _wanted;
         for (int i = 0; i < _tabs.Length; i++) Mark(_tabs[i], i == (int)page);
         if (_open == null) return;
         Clear(_body);

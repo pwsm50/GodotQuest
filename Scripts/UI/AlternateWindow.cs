@@ -7,7 +7,7 @@ using static CampCheck.UI.Folio;
 namespace CampCheck.UI;
 
 /// <summary>Alternate advancement: the share of experience, the points and everything they can buy. docs/reference/alternate-advancement.md</summary>
-internal sealed partial class AlternateWindow : CanvasLayer
+internal sealed partial class AlternateWindow : CanvasLayer, ILook
 {
     private static readonly (AaTab Tab, string Name)[] Tabs =
         [(AaTab.General, "General"), (AaTab.Archetype, "Archetype"), (AaTab.Class, "Class"), (AaTab.PowerAdvance, "Planar advance"), (AaTab.PowerAbility, "Planar ability")];
@@ -22,6 +22,7 @@ internal sealed partial class AlternateWindow : CanvasLayer
     private readonly Button[] _tabs;
     private readonly Control _debugRow;
     private AaTab _tab = AaTab.General;
+    private readonly KeptChoices _kept;
     private int _chosen;
     private string _shown = "";
 
@@ -52,7 +53,11 @@ internal sealed partial class AlternateWindow : CanvasLayer
         Btn(_debugRow, "Every rank", 240, 0, 164, 56, () => { _actor.Alternate.BuyAll(); Display(); }, size: 20);
         Btn(_debugRow, "Take back", 414, 0, 174, 56, () => { _actor.Alternate.Reset(); Display(); }, size: 20);
         Hide();
+        _kept = new KeptChoices("advancement", () => { _chosen = 0; if (Visible) Display(); }).Option("tab", () => _tab, v => _tab = v);
+        _kept.Read();
     }
+
+    public void ReadLook() => _kept.Read();
 
     internal void Close() => Hide();
     internal void Toggle()
@@ -67,6 +72,7 @@ internal sealed partial class AlternateWindow : CanvasLayer
         (_tab, _chosen) = (tab, 0);
         _scroll.ScrollVertical = 0;
         Display();
+        _kept.Keep();
     }
 
     internal void Choose(int ability) { _chosen = ability; Display(); }
