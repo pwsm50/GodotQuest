@@ -7,6 +7,12 @@
 - His feet step on the ground as it is, and his body rises and leans with them. He strikes with his front legs, rears up to cast, and his legs give way when he dies.
 - A player in the shape of a spider walks the same way. See [Terrorantula](docs/reference/terrorantula.md).
 
+## Unreleased — The Barrel Barge lies in the water
+
+- The Barrel Barge and the Muckskimmer no longer hang over the water. In the Oasis their top level is as high as the dock, and you walk straight onto it. Boarding by click or U puts you there too.
+- The Pirate Runners' Skiff, and the Bloated Belly in Timorous Deep, hung over the water as well and lie lower now.
+
+
 ## Unreleased — Trees sway in the wind
 
 - Leaves, branches and the tops of trunks move in the wind, gently on a dry day, harder in rain and most in a storm. Everybody on a server sees the same gusts.
