@@ -13,6 +13,8 @@ public partial class ContentWorldRenderer
 
     /// <summary>The checks turn this off to compare.</summary>
     internal static bool RestsUnseen { get; set; } = true;
+    /// <summary>For measuring what it would be worth to leave these out.</summary>
+    internal HashSet<string>? HiddenForTest { get; set; }
     /// <summary>What casts shadows. Those of unseen creatures may fall into view.</summary>
     internal Func<DirectionalLight3D?>? Sunlight { get; init; }
     internal Func<IEnumerable<OmniLight3D>>? Lamps { get; init; }
@@ -88,7 +90,7 @@ public partial class ContentWorldRenderer
             if (a.Sleeping) { a.Missed = 0; continue; }
             if (!a.Holder.IsInsideTree()) continue;
             a.Busy = a.ShotRemaining > 0f || a.Gathers > 0f ? SettleSeconds : MathF.Max(0f, a.Busy - delta);
-            bool rest = RestsUnseen && a.Busy <= 0f && a.Npc != _target && !a.Flies && a.Legs == null && a.Mount == null && Unseen(a);
+            bool rest = RestsUnseen && a.Busy <= 0f && a.Npc != _target && !a.Flies && a.Legs == null && a.Mount == null && (HiddenForTest?.Contains(a.Npc.Id) == true || Unseen(a));
             // The light of a burning weapon falls on what is in view.
             if (rest && !a.Resting && a.InHands.Count > 0 && a.InHands.Any(hand => IsInstanceValid(hand) && NearMobTemplate.FindFirst<OmniLight3D>(hand) != null)) rest = false;
             if (rest)

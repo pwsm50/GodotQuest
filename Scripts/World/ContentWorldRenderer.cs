@@ -701,7 +701,7 @@ public partial class ContentWorldRenderer : Node3D
         {
             if (_following.Count > 0 && !a.Holder.IsInsideTree()) continue;
             SpawnedNpc npc = a.Npc;
-            bool seen = npc.IsAlive && !npc.Unseen && npc.Id != SeenThrough;
+            bool seen = npc.IsAlive && !npc.Unseen && npc.Id != SeenThrough && HiddenForTest?.Contains(npc.Id) != true;
             if (a.Holder.Visible != seen) a.Holder.Visible = seen;
             var position = new Vector3(npc.WorldX, npc.WorldY, npc.WorldZ);
             float distance2 = cameraPosition?.DistanceSquaredTo(position) ?? 0;
