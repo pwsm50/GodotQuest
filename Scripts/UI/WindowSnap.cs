@@ -17,6 +17,8 @@ internal sealed class SnapWindow
     internal bool Flat {get;init;}
     /// <summary>A part of the screen that is always there, though it may be hidden for now. Others are opened and closed.</summary>
     internal bool Hud {get;init;}
+    /// <summary>It fits only whole slots, so it may end before the edge that it was made as long as.</summary>
+    internal bool Steps {get;init;}
     internal Func<bool>? Locked {get;init;}
     /// <summary>The size it would have with this width (true) or height, or null if it can't have that.</summary>
     internal required Func<bool,float,Vector2?> Fitted {get;init;}
@@ -31,6 +33,17 @@ internal sealed class SnapWindow
     internal Vector2 Size=>Panel.Size*Panel.Scale;
     internal float Factor=>Root.GetGlobalTransform().Scale.X;
     internal Rect2 Area=>Panel.GetGlobalRect();
+    /// <summary>What lies above and below the window but belongs to it: the effects of a target.</summary>
+    internal (float Above,float Below) Outside
+    {
+        get
+        {
+            if(Panel is not PlayerFrame frame) return (0,0);
+            var (above,below)=frame.Outside;
+            float scale=Panel.GetGlobalTransform().Scale.Y;
+            return (above*scale,below*scale);
+        }
+    }
     internal Vector2 ToScreen(Vector2 at)=>Root.GetGlobalTransform()*at;
     internal Vector2 FromScreen(Vector2 at)=>Root.GetGlobalTransform().AffineInverse()*at;
     /// <summary>The size on the screen it would have with this width or height on the screen.</summary>
@@ -38,8 +51,8 @@ internal sealed class SnapWindow
 }
 
 /// <summary>
-/// Windows that hold on to each other. A window dropped near an edge of another one lies against it and takes the width or height
-/// of that edge. From then on all that hang together move as one. Ctrl moves a window by itself and keeps it from snapping.
+/// Windows that hold on to each other. A window dropped near an edge of another one with Ctrl held lies against it and takes the width
+/// or height of that edge. From then on all that hang together move as one. A pull with Ctrl takes a window out of its group.
 /// Only the links are kept here, for each shape of screen. Where a group is comes from the place of one of its windows, the anchor,
 /// and the others are put around it whenever something changes. docs/reference/window-layout.md
 /// </summary>
@@ -192,7 +205,7 @@ internal static class WindowSnap
         foreach(var side in new[] { Side.Right,Side.Below })
         {
             var (from,to)=(Along(one,side),Along(two,side));
-            if(Math.Abs(Gap(one,two,side))<1 && Math.Min(from.End,to.End)-Math.Max(from.Start,to.Start)>1)
+            if(Math.Abs(Gap(one,two,side)-Free(a,b,side))<1 && Math.Min(from.End,to.End)-Math.Max(from.Start,to.Start)>1)
                 return new() { A=a.Key,B=b.Key,Side=side,Matched=Math.Abs(from.Length-to.Length)<1 && Math.Abs(from.Start-to.Start)<1,Offset=to.Start-from.Start };
         }
         return null;
@@ -228,10 +241,16 @@ internal static class WindowSnap
         Side.Right=>other.Position.X-of.End.X, Side.Left=>of.Position.X-other.End.X,
         Side.Below=>other.Position.Y-of.End.Y, _=>of.Position.Y-other.End.Y
     };
-    private static Rect2 Beside(Rect2 of,Vector2 size,Side side,float offset)=>new(side switch
+    /// <summary>What has to stay free between the two for what hangs outside of them.</summary>
+    private static float Free(SnapWindow of,SnapWindow other,Side side)=>side switch
+    {
+        Side.Below=>of.Outside.Below+other.Outside.Above, Side.Above=>of.Outside.Above+other.Outside.Below, _=>0
+    };
+    private static Rect2 Whole(SnapWindow window,Rect2 area)=>area.GrowIndividual(0,window.Outside.Above,0,window.Outside.Below);
+    private static Rect2 Beside(Rect2 of,Vector2 size,Side side,float offset,float free)=>new(side switch
     {
         Side.Right=>new(of.End.X,of.Position.Y+offset), Side.Left=>new(of.Position.X-size.X,of.Position.Y+offset),
-        Side.Below=>new(of.Position.X+offset,of.End.Y), _=>new Vector2(of.Position.X+offset,of.Position.Y-size.Y)
+        Side.Below=>new(of.Position.X+offset,of.End.Y+free), _=>new Vector2(of.Position.X+offset,of.Position.Y-size.Y-free)
     },size);
 
     /// <summary>Puts a group around one of its windows.</summary>
@@ -242,6 +261,8 @@ internal static class WindowSnap
         var links=Links(Screen(start));
         var areas=new Dictionary<SnapWindow,Rect2> { [start]=from };
         var next=new Queue<SnapWindow>([start]);
+        // How long the edges are that windows of whole slots were given, for those that lie on beside them.
+        var given=new Dictionary<SnapWindow,(bool Across,float Length)>();
         bool before=_busy;
         _busy=true;
         try
@@ -252,10 +273,13 @@ internal static class WindowSnap
                     if(Live(link.Other(one.Key)) is not {} other || areas.ContainsKey(other)) continue;
                     bool first=link.A==one.Key;
                     var side=first ? link.Side : Opposite(link.Side);
-                    float length=Along(areas[one],side).Length;
-                    if(refit && link.Matched && Math.Abs(Along(other.Area,side).Length-length)>.1f && other.Locked?.Invoke()!=true && other.FittedOnScreen(Across(side),length)!=null)
+                    float length=given.TryGetValue(one,out var edge) && edge.Across==Across(side) ? edge.Length : Along(areas[one],side).Length;
+                    // Nothing shrinks to a bag only because that ends before the edge it was put against.
+                    bool leads=first || !one.Steps;
+                    if(refit && link.Matched && leads && other.Steps) given[other]=(Across(side),length);
+                    if(refit && link.Matched && leads && Math.Abs(Along(other.Area,side).Length-length)>.1f && other.Locked?.Invoke()!=true && other.FittedOnScreen(Across(side),length)!=null)
                         other.Fit(Across(side),length/other.Factor);
-                    areas[other]=Beside(areas[one],other.Area.Size,side,link.Matched ? 0 : first ? link.Offset : -link.Offset);
+                    areas[other]=Beside(areas[one],other.Area.Size,side,link.Matched ? 0 : first ? link.Offset : -link.Offset,Free(one,other,side));
                     next.Enqueue(other);
                 }
             var shift=inside ? Inside(areas.Where(a=>a.Key.Hud || a.Key.Shown).Select(a=>a.Value),Screen(start)) : Vector2.Zero;
@@ -267,6 +291,15 @@ internal static class WindowSnap
             }
         }
         finally { _busy=before; }
+    }
+
+    /// <summary>Makes a window as long again as the one it was put against, if that is there.</summary>
+    internal static void FitAgain(Control panel)
+    {
+        if(Of(panel) is not {} window) return;
+        foreach(var link in Links(Screen(window)).Where(l=>l.Matched && l.B==window.Key))
+            if(Live(link.A) is {} other) window.Fit(Across(link.Side),Along(other.Area,link.Side).Length/window.Factor);
+        Touch(panel);
     }
 
     /// <summary>How far these have to move together to be on the screen.</summary>
@@ -322,7 +355,7 @@ internal static class WindowSnap
 
     // ---- The player's hand ----
 
-    /// <summary>The player is moving the window there, in units of the screen. Tells where it can go, and lets go of its group with Ctrl.</summary>
+    /// <summary>The player is moving the window there, in units of the screen. Tells where it can go. Only with Ctrl it lets go of its group and looks for an edge.</summary>
     /// <param name="pulled">How far the pointer has come since the button went down.</param>
     internal static Vector2 Carry(Control panel,Vector2 at,bool ctrl,float pulled)
     {
@@ -335,7 +368,7 @@ internal static class WindowSnap
         var by=at-area.Position;
         var moved=group.Where(w=>w.Hud || w.Shown).Select(w=>new Rect2(w.Area.Position+by,w.Area.Size)).ToList();
         if(group.Count>1) by+=Inside(moved,Screen(window));
-        Show(ctrl ? null : Find(window,group,by));
+        Show(ctrl && group.Count==1 ? Find(window,by) : null);
         return area.Position+by;
     }
 
@@ -353,6 +386,9 @@ internal static class WindowSnap
         Touch(panel);
     }
 
+    /// <summary>It stays where it is dropped, because Ctrl is not held any more.</summary>
+    internal static void Loose()=>Show(null);
+
     /// <summary>The player has let go of it.</summary>
     internal static void Drop(Control panel)
     {
@@ -363,9 +399,8 @@ internal static class WindowSnap
         {
             var (mover,target)=(landing.Mover,landing.Target);
             bool wide=Across(landing.Side);
-            bool alone=Group(mover).Count==1;
             _busy=true;
-            try { if(landing.Matched && alone) mover.Fit(wide,Along(target.Area,landing.Side).Length/mover.Factor); }
+            try { if(landing.Matched) mover.Fit(wide,Along(target.Area,landing.Side).Length/mover.Factor); }
             finally { _busy=false; }
             Edit(Screen(target)).Add(new() { A=target.Key,B=mover.Key,Side=landing.Side,Matched=landing.Matched,Offset=landing.Offset });
             Write();
@@ -392,50 +427,49 @@ internal static class WindowSnap
 
     // ---- Which edge ----
 
-    private static Landing? Find(SnapWindow window,List<SnapWindow> group,Vector2 by)
+    private static Landing? Find(SnapWindow window,Vector2 by)
     {
         var screen=new Rect2(Vector2.Zero,Screen(window)).Grow(.5f);
-        var into=group.Count==1 ? window.Into?.Invoke() : null;
+        var into=window.Into?.Invoke();
         if(into is {} deep && deep.Window.GetGlobalRect().Grow(-Near).HasPoint(deep.Pointer)) return null;
         var shown=All.Values.Where(w=>w.Alive && w.Shown && w.Panel.GetViewport()==window.Panel.GetViewport()).ToList();
-        var movers=group.Where(w=>w.Shown).ToList();
+        var area=new Rect2(window.Area.Position+by,window.Area.Size);
         Landing? best=null;
         foreach(var target in shown)
         {
-            if(group.Contains(target) || into is {} only && target.Panel!=only.Window) continue;
+            if(target==window || into is {} only && target.Panel!=only.Window) continue;
             var edge=target.Area;
-            var others=Group(target).Where(w=>w!=target && w.Shown).Select(w=>w.Area.Grow(-2)).ToList();
-            foreach(var mover in movers)
-                foreach(var side in Enum.GetValues<Side>())
+            var others=Group(target).Where(w=>w!=target && w.Shown).Select(w=>Whole(w,w.Area).Grow(-2)).ToList();
+            foreach(var side in Enum.GetValues<Side>())
+            {
+                if(window.Flat && !Across(side)) continue;
+                // Anywhere in the room for the effects is as good as right at its end.
+                float free=Free(target,window,side),gap=Gap(edge,area,side);
+                gap=gap<0 ? -gap : Math.Max(0,gap-free);
+                if(gap>Near) continue;
+                var (own,its)=(Along(area,side),Along(edge,side));
+                float common=Math.Min(own.End,its.End)-Math.Max(own.Start,its.Start),shorter=Math.Min(own.Length,its.Length);
+                if(common<Math.Min(Near,shorter/2)) continue;
+                // Of two that are as near, the one it is in line with.
+                float score=gap-Near*common/shorter+Math.Min(Near,Math.Abs(own.Start-its.Start)/100);
+                if(score>=best?.Score) continue;
+                foreach(var (matched,offset,size) in Ways(window,side,own,its,area.Size))
                 {
-                    if(mover.Flat && !Across(side)) continue;
-                    var area=new Rect2(mover.Area.Position+by,mover.Area.Size);
-                    float gap=Math.Abs(Gap(edge,area,side));
-                    if(gap>Near) continue;
-                    var (own,its)=(Along(area,side),Along(edge,side));
-                    float common=Math.Min(own.End,its.End)-Math.Max(own.Start,its.Start),shorter=Math.Min(own.Length,its.Length);
-                    if(common<Math.Min(Near,shorter/2)) continue;
-                    // Of two that are as near, the one it is in line with.
-                    float score=gap-Near*common/shorter+Math.Min(Near,Math.Abs(own.Start-its.Start)/100);
-                    if(score>=best?.Score) continue;
-                    foreach(var (matched,offset,size) in Ways(mover,group.Count==1,side,own,its,area.Size))
-                    {
-                        var there=Beside(edge,size,side,offset);
-                        var all=movers.Count==1 ? [there] : movers.Select(m=>new Rect2(m.Area.Position+by+there.Position-area.Position,m.Area.Size)).ToList();
-                        if(!all.TrueForAll(r=>screen.Encloses(r)) || all.Exists(r=>others.Exists(o=>o.Intersects(r))) || Covered(target,Middle(edge,there,side),shown,group)) continue;
-                        best=new(mover,target,side,matched,offset,there,score);
-                        break;
-                    }
+                    var there=Beside(edge,size,side,offset,free);
+                    if(!screen.Encloses(there) || others.Exists(o=>o.Intersects(Whole(window,there))) || Covered(target,Middle(edge,there,side),shown,window)) continue;
+                    best=new(window,target,side,matched,offset,there,score);
+                    break;
                 }
+            }
         }
         return best;
     }
 
     /// <summary>As long as the edge if the window can be, or else as it is, in line with one end if it is near.</summary>
-    private static IEnumerable<(bool Matched,float Offset,Vector2 Size)> Ways(SnapWindow mover,bool alone,Side side,Span own,Span its,Vector2 size)
+    private static IEnumerable<(bool Matched,float Offset,Vector2 Size)> Ways(SnapWindow mover,Side side,Span own,Span its,Vector2 size)
     {
         if(Math.Abs(own.Length-its.Length)<.5f) yield return (true,0,size);
-        else if(alone && mover.FittedOnScreen(Across(side),its.Length) is {} fitted) yield return (true,0,fitted);
+        else if(mover.FittedOnScreen(Across(side),its.Length) is {} fitted) yield return (true,0,fitted);
         float first=own.Start-its.Start,last=own.End-its.End;
         yield return (false,Math.Abs(first)<=Near ? 0 : Math.Abs(last)<=Near ? its.Length-own.Length : first,size);
     }
@@ -448,10 +482,10 @@ internal static class WindowSnap
     }
 
     /// <summary>Another window lies over the edge, so the player can't see it.</summary>
-    private static bool Covered(SnapWindow target,Vector2 at,List<SnapWindow> shown,List<SnapWindow> group)
+    private static bool Covered(SnapWindow target,Vector2 at,List<SnapWindow> shown,SnapWindow window)
     {
         int layer=target.Panel.GetCanvasLayerNode()?.Layer ?? 0;
-        return shown.Exists(w=>w!=target && !group.Contains(w) && (w.Panel.GetCanvasLayerNode()?.Layer ?? 0)>layer && w.Area.Grow(-2).HasPoint(at));
+        return shown.Exists(w=>w!=target && w!=window && (w.Panel.GetCanvasLayerNode()?.Layer ?? 0)>layer && w.Area.Grow(-2).HasPoint(at));
     }
 
     /// <summary>An outline where the window would go.</summary>
