@@ -53,7 +53,7 @@ All later bosses have a crystal. Each stands on ground that players can walk to,
 
 Left out are raid creatures who are not raids of their own: Ulump Pujluk, the Seer, Jaled Dar's shade, King Raja Kerrath, the Tribunal, the commanders in Ssraeshza Temple, the giants on the ground of the Bastion, and the lesser named of the Planes of Storms, Nightmare and Decay.
 
-Whole zones, by the way in: Plane of Fear, Plane of Hate, Plane of Sky, Veeshan's Peak, Plane of Growth, Temple of Veeshan, Sleeper's Tomb, Vex Thal, the Lair of Terris Thule, the Temple of Marr, the Planes of Fire, Air, Water and Earth, Ragrax, and the Plane of Time behind the sundials. Their places in front, for corpses and for logging in again, are where their exits lead. Hate has no exit, so it is East Freeport, as for the Plane of Sky.
+Whole zones, by the way in: Plane of Fear, Plane of Hate, Plane of Sky, Veeshan's Peak, Plane of Growth, Temple of Veeshan, Sleeper's Tomb, Vex Thal, the Lair of Terris Thule, the Temple of Marr, the Planes of Fire, Air, Water and Earth, Ragrax, and the Plane of Time behind the sundials. Their places in front, for corpses and for logging in again, are where their exits lead. Hate has no exit, so it is the foot of the tower in Oasis, and for Sky it is the shore across from the [wind](sky-updraft.md) in East Freeport.
 
 ## For the host of a server
 

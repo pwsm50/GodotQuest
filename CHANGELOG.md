@@ -5,6 +5,14 @@
 - Tab reaches creatures up to 140 m away instead of 70 m. The nearest in front of you still comes first, and a distant fight does not go before a creature close by.
 - The smallest creatures show up to 140 m away instead of 120 m, so Tab never targets one you cannot see for its size.
 
+## Unreleased — Ways up to the Planes of Hate and Sky
+
+- Walking into the flame at the top of the spectres' tower in Oasis takes you to the Plane of Hate.
+- A pale wind rises around the lone rock in the bay of East Freeport. Swimming into it takes you to the Plane of Sky.
+- Both ask whether you want the open world or a private copy, like the wizards' spells, which still work.
+- The Planes of Hate, Sky, Fear and Growth ask for level 46, by every way in and for test players too. Whoever is inside below that level wakes up outside of it.
+- The crystals out of the private Planes of Hate and Sky lead back beside these entrances.
+
 ## Unreleased — Run straight into the portal to the Plane of Fear
 
 - Nobody has to jump onto the sill of the portal in the Feerrott any more. Every race, from gnome to ogre, just runs in, from the front, from behind and along the pillars.

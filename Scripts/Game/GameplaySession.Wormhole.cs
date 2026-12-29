@@ -80,6 +80,7 @@ public partial class GameplaySession
         {
             // Their own spell comes first.
             if (_portCast != null) return;
+            if (WhyNotPort(place.Zone) is { } why) { ShowMessage(why, 4.0); return; }
             seconds = Math.Clamp(seconds, .5f, 30f);
             _farPort = (from, spell.Id, Time.GetTicksMsec() / 1000.0 + seconds + 5);
             ShowMessage($"{peer.Look.Name} is opening a way to {ZoneExits.NameOf(place.Zone)}.");
