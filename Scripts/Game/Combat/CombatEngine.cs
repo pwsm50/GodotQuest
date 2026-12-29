@@ -2167,6 +2167,11 @@ public sealed partial class CombatEngine
         Check(second?.Id == 11, $"second Tab should cycle to next front mob (got {second?.Id})");
         TargetCandidate? npc = TabTargetSelector.PickNext(candidates.Where(c => c.IsNpc).ToList(), -1, 0f, 0f, 0f, -1f);
         Check(npc?.Id == 13, "NPC should be selectable when no mobs are in range");
+        TargetCandidate? Tab(params TargetCandidate[] around) => TabTargetSelector.PickNext(around, -1, 0f, 0f, 0f, -1f, TabTargetSelector.TabRangeMeters);
+        Check(Tab(new TargetCandidate { Id = 14, Z = -139f })?.Id == 14, "Tab should reach a creature 139 m away");
+        Check(Tab(new TargetCandidate { Id = 14, Z = -141f }) == null, "Tab should not reach a creature 141 m away");
+        Check(Tab(new() { Id = 14, Z = -20f }, new() { Id = 15, Z = -60f, InCombat = true })?.Id == 15, "a fight close by should go before a nearer creature at rest");
+        Check(Tab(new() { Id = 14, Z = -20f }, new() { Id = 15, Z = -120f, InCombat = true })?.Id == 14, "a distant fight should not go before a creature close by");
         List<TargetCandidate> mobCandidates = candidates.Where(c => c.IsAttackable && !c.IsNpc).ToList();
         TargetCandidate? clicked = TabTargetSelector.PickClosestToScreenRay(mobCandidates, 0.5f, 0.5f,
             0f, 1f, 0f, 0f, 0f, -1f, 1f, 0f, 0f, 0f, 1f, 0f, 60f, 1.777f, 70f);

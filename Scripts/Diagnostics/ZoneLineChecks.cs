@@ -67,10 +67,11 @@ internal static class ZoneLineChecks
         string zone = world.ZoneCode;
         game.Character.DebugUnkillable = true;
         foreach (CombatMob mob in game.Combat.Mobs) mob.AttacksOnSight = false;
+        // The planes ask for a level.
+        game.Character.SetLevelToMax();
         if (PlaneAccess.Of(world.ZoneCode) != null)
         {
             Expansions.Set(Expansions.PlanesOfPower);
-            game.Character.SetLevelToMax();
             PlaneAccess.SetAll(game.QuestRecord.Memory, true);
         }
         var mapper = EqZoneMapper.TryLoad(world.AssetsRoot, zone, world.Meta.UnitScale)!;

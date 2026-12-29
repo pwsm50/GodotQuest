@@ -29,6 +29,10 @@ public sealed class TargetCandidate
 public static class TabTargetSelector
 {
     public const float DefaultMaxRangeMeters = 70f;
+    /// <summary>How far the Tab key reaches for creatures.</summary>
+    public const float TabRangeMeters = 140f;
+    /// <summary>Only a fight this close goes before nearer creatures at rest. Further away it is mostly someone else's.</summary>
+    private const float FightFirstMeters = 70f;
     /// <summary>Total frontal cone: 120 degrees (60 degrees either side of camera forward).</summary>
     public const float DefaultFrontConeDegrees = 120f;
     public const float DefaultScreenHitRadiusNdc = 0.16f;
@@ -76,7 +80,7 @@ public static class TabTargetSelector
                 float dot = ((c.X - cameraX) * fx + (c.Z - cameraZ) * fz) / distance;
                 inFront = dot >= coneDot;
             }
-            living.Add((c, distance, inFront, c.InCombat));
+            living.Add((c, distance, inFront, c.InCombat && distance <= FightFirstMeters));
         }
         if (living.Count == 0) return null;
 

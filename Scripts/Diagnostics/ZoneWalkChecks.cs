@@ -28,10 +28,11 @@ internal static class ZoneWalkChecks
         var mapper = EqZoneMapper.TryLoad(world.AssetsRoot, zone, world.Meta.UnitScale)!;
         game.Character.DebugUnkillable = true;
         foreach (CombatMob mob in game.Combat.Mobs) mob.AttacksOnSight = false;
+        // The planes ask for a level.
+        game.Character.SetLevelToMax();
         if (PlaneAccess.Of(world.ZoneCode) != null)
         {
             Expansions.Set(Expansions.PlanesOfPower);
-            game.Character.SetLevelToMax();
             PlaneAccess.SetAll(game.QuestRecord.Memory, true);
         }
         string? asked = null;

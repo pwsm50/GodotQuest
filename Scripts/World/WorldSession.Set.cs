@@ -207,6 +207,7 @@ public sealed partial class WorldSession
         session.Zone = new ZoneRenderer { Name = "Zone" };
         session.Zone.Build(ZoneCacheReader.BuildBlocks(cells, dir, meta, painted, out int undersides, out var walls, s => session.Fire.Take(s) || session.Smoke.Take(s) || session.Rainbows.Take(s) || portal.Take(s)), undersides, walls);
         portal.Hang(session.Zone);
+        SkyDraft.Hang(session.Zone, session.ZoneCode, assetsRoot, meta.UnitScale);
         EngineWork.StopIfClosing();
         session.Fire.Solve();
         session.Smoke.Solve();
@@ -368,6 +369,7 @@ public sealed partial class WorldSession
                 var materials = MakeMaterials(Meta, Meta.Materials, textures, fire, smoke, rainbows, portal, ZoneCode);
                 zone.Build(ZoneCacheReader.BuildBlocks(ZoneCacheReader.ReadCellFiles(dir, Meta), dir, Meta, materials, out int undersides, out var walls, s => fire.Take(s) || smoke.Take(s) || rainbows.Take(s) || portal.Take(s)), undersides, walls);
                 portal.Hang(zone);
+                SkyDraft.Hang(zone, ZoneCode, AssetsRoot, Meta.UnitScale);
                 Pace.Mark("zone made");
                 fire.ReadEmitters(AssetsRoot, ZoneCode, Meta.UnitScale);
                 fire.Solve();

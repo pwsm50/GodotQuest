@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
+using CampCheck.Game.Content;
 using CampCheck.Shared;
 using Godot;
 
@@ -19,7 +20,8 @@ internal sealed partial class ZoneMap
     private const float SameFloor = 1.6f;
     private const float Missing = -30000f;
 
-    internal readonly record struct Exit(string To, Vector3 At);
+    /// <param name="Era">The expansion that has to be open for it to be there.</param>
+    internal readonly record struct Exit(string To, Vector3 At, int Era = 0);
 
     internal int Width { get; private init; }
     internal int Height { get; private init; }
@@ -30,7 +32,18 @@ internal sealed partial class ZoneMap
     internal float Base { get; private init; }
     /// <summary>A dungeon or an underground city: most of it has a ceiling.</summary>
     internal bool Indoors { get; private set; }
-    internal IReadOnlyList<Exit> Exits { get; private set; } = [];
+    /// <summary>The ways to other zones that are there now: zone lines, portals, books and other objects that take one away.</summary>
+    internal IReadOnlyList<Exit> Exits
+    {
+        get
+        {
+            int era = Expansions.Open;
+            if (_exits.Era != era) _exits = (era, _allExits.Where(e => e.Era <= era).ToArray());
+            return _exits.Now;
+        }
+    }
+    private (int Era, Exit[] Now) _exits = (-1, []);
+    private List<Exit> _allExits = [];
     internal ImageTexture HeightTexture { get; private set; } = null!;
     internal ImageTexture GroundTexture { get; private set; } = null!;
     internal ImageTexture TreeTexture { get; private set; } = null!;
@@ -102,7 +115,7 @@ internal sealed partial class ZoneMap
             Base = meta.Focus.Y,
         };
         map.Draw(cells, meta, zoneDir, assetsRoot);
-        map.Exits = map.FindExits(regions, meta.ZoneCode);
+        map._allExits = map.FindExits(regions, meta, assetsRoot);
         map.HeightTexture = ImageTexture.CreateFromImage(Image.CreateFromData(map.Width, map.Height, false, Image.Format.Rgbah,
             System.Runtime.InteropServices.MemoryMarshal.AsBytes(map._heights.AsSpan()).ToArray()));
         map.GroundTexture = ImageTexture.CreateFromImage(Image.CreateFromData(map.Width, map.Height, false, Image.Format.Rgba8, map._ground));
@@ -347,10 +360,30 @@ internal sealed partial class ZoneMap
         static bool Read(string text, out float value) => float.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out value);
     }
 
-    /// <summary>Where the zone lines are. Pieces of one line that lie far apart are ways of their own.</summary>
-    private List<Exit> FindExits(ZoneRegions? regions, string zone)
+    /// <summary>Ways to the same zone that are closer than this are one.</summary>
+    private const float SameWay = 48;
+
+    private List<Exit> FindExits(ZoneRegions? regions, ZoneCacheMeta meta, string assetsRoot)
     {
-        if (regions == null) return [];
+        string zone = EqAssetsIndex.CleanKey(meta.ZoneCode);
+        var found = regions == null ? [] : FindLines(regions, zone, meta);
+        if (EqZoneMapper.TryLoad(assetsRoot, zone, meta.UnitScale) is not { } mapper) return found;
+        // Books, stones and other objects that take away whoever clicks or touches them, and the circles of the spires.
+        foreach (var door in ZoneDoorData.Load(zone))
+            if (door is { Kind: DoorKind.Teleporter, OutOfEra: false, Usable: true, To: { } to }) Add(to.Zone, mapper.ToWorld(door.X, door.Y, door.Z), door.From);
+        foreach (var portal in ZoneExits.Portals.Where(p => p.Zone == zone))
+            Add(portal.To.To, mapper.ToWorld(portal.At[0], portal.At[1], portal.At[2]), ZoneExits.Era(portal.To.To));
+        return found;
+
+        void Add(string to, Vector3 at, int era)
+        {
+            if (to != zone && !found.Any(e => e.To == to && e.Era <= era && Flat(e.At.X, e.At.Z).DistanceTo(Flat(at.X, at.Z)) < SameWay)) found.Add(new Exit(to, at, era));
+        }
+    }
+
+    /// <summary>Where the zone lines are. Pieces of one line that lie far apart are ways of their own.</summary>
+    private List<Exit> FindLines(ZoneRegions regions, string zone, ZoneCacheMeta meta)
+    {
         const float cell = 24;
         var spots = new Dictionary<(string To, int X, int Z), List<Vector3>>();
         int step = Math.Max(1, (int)(2.5f / PerPixel));
@@ -383,7 +416,34 @@ internal sealed partial class ZoneMap
             // A line can cover a wide strip behind a border. Its near side is where people walk in.
             found.Add(new Exit(to, piece.MinBy(p => Flat(p.X, p.Z).DistanceSquaredTo(middle))));
         }
+
+        // The floors miss a line that is thin or stands on a sill, like the portal to the Plane of Fear. Its volume shows it.
+        var within = new Aabb(new Vector3(MinX, meta.Bounds.MinY - 5, MinZ), new Vector3(Width * PerPixel, meta.Bounds.MaxY - meta.Bounds.MinY + 35, Height * PerPixel));
+        var missed = regions.LineVolumes(within).Where(v => !string.IsNullOrEmpty(v.Exit.To) && v.Exit.To != zone).Select(v => (v.Exit.To, v.Around)).ToList();
+        while (missed.Count > 0)
+        {
+            var (to, around) = missed[^1];
+            missed.RemoveAt(missed.Count - 1);
+            for (int i = missed.Count - 1; i >= 0; i--)
+                // Pieces that touch are one line.
+                if (missed[i].To == to && around.Grow(1).Intersects(missed[i].Around))
+                {
+                    around = around.Merge(missed[i].Around);
+                    missed.RemoveAt(i);
+                    i = missed.Count;
+                }
+            if (found.Any(e => e.To == to && Apart(around, e.At) < SameWay)) continue;
+            var center = around.GetCenter();
+            // Of a wide one, the side towards the zone.
+            var near = center;
+            if (around.Size.X > SameWay) near.X = Math.Clamp(middle.Y, around.Position.X, around.End.X);
+            if (around.Size.Z > SameWay) near.Z = Math.Clamp(-middle.X, around.Position.Z, around.End.Z);
+            found.Add(new Exit(to, near));
+        }
         return found;
+
+        static float Apart(Aabb box, Vector3 at)
+            => new Vector2(MathF.Max(0, MathF.Abs(box.GetCenter().X - at.X) - box.Size.X / 2), MathF.Max(0, MathF.Abs(box.GetCenter().Z - at.Z) - box.Size.Z / 2)).Length();
     }
 
     [GeneratedRegex(@"^(d|tm|ta|tau|t\d+)_")] private static partial Regex Prefix();

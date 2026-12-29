@@ -176,13 +176,19 @@ internal sealed partial class SpawnMapView : Control
             foreach (var at in _others) on.DrawCircle(OnMap(at), 3, new Color("7d7566"), true, -1, true);
         }
         var serif = Folio.Typeface(true, true, 0);
+        var written = new List<Rect2>();
         foreach (var (at, name) in _exits)
         {
             var spot = OnMap(at);
             if (!new Rect2(Vector2.Zero, Size).HasPoint(spot)) continue;
             on.DrawColoredPolygon([spot + new Vector2(0, -8), spot + new Vector2(8, 0), spot + new Vector2(0, 8), spot + new Vector2(-8, 0)], new Color("e3b968"));
             float wide = serif.GetStringSize(name, fontSize: 18).X;
-            Write(on, serif, name, spot + new Vector2(spot.X > Size.X * .65f ? -wide - 14 : 14, 6), 18, new Color("dcd2bd"));
+            var start = spot + new Vector2(spot.X > Size.X * .65f ? -wide - 14 : 14, 6);
+            var words = new Rect2(start - new Vector2(0, 18), new Vector2(wide, 24));
+            // Where many ways are close together, names must not lie on each other. Closer in there is room for more.
+            if (written.Any(w => w.Intersects(words))) continue;
+            written.Add(words);
+            Write(on, serif, name, start, 18, new Color("dcd2bd"));
         }
         foreach (var trail in _trails)
         {
