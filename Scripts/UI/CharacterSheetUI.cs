@@ -173,8 +173,8 @@ public partial class CharacterSheetUI : CanvasLayer
         Column(964, 488, ["STR", "STA", "AGI", "DEX", "WIS", "INT", "CHA"]);
         Column(1378, 190, ["SV_MAGIC", "SV_FIRE", "SV_COLD", "SV_DISEASE", "SV_POISON"], step);
         Column(1378, defense + 48, ["AC", "ATK", "HASTE", "WEIGHT", "FOOD", "DRINK"], step);
-        (string Name, Action Open)[] windows = [("Skills", () => OpenSkills?.Invoke()), ("Loot", () => OpenLoot?.Invoke()), ("Book", () => OpenBook?.Invoke()), ("Journal", () => OpenJournal?.Invoke())];
-        _windows = [.. windows.Select((w, i) => Btn(p, w.Name, 964 + i * 176, 68, 164, 54, w.Open, size: 21))];
+        (string Name, Action Open)[] windows = [("Skills", () => OpenSkills?.Invoke()), ("Loot", () => OpenLoot?.Invoke()), ("Book", () => OpenBook?.Invoke()), ("Journal", () => OpenJournal?.Invoke()), ("Lockouts", () => OpenLockouts?.Invoke())];
+        _windows = [.. windows.Select((w, i) => Btn(p, w.Name, 964 + i * 144, 68, 134, 54, w.Open, size: 21))];
         _close = Btn(p, "×", 1694, 66, 58, 58, Close, size: 32);
         _character.Changed += OnCharacterChanged;
         Refresh();

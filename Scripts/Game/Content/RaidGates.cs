@@ -21,8 +21,6 @@ internal sealed record RaidGate(string Key, string Zone, string Name, SpellDesti
     internal SpellDestination? Crystal { get; init; }
     /// <summary>Everybody lives in the copy, not only the bosses.</summary>
     internal bool Whole { get; init; }
-    /// <summary>The wait after a victory that the host cannot change, or 0 for the usual one.</summary>
-    internal int WaitHours { get; init; }
     /// <summary>Everybody lives in the copy of a place with an entrance of its own, because the fight needs them.</summary>
     internal bool Everybody { get; init; }
     /// <summary>Others who take part in the fight. All the rest of the zone stays away.</summary>
@@ -70,7 +68,7 @@ internal static class RaidGates
         // The rock at the bottom of the Hole. He is about 240 away from it.
         new("yael", "hole", "Master Yael's Lair", new("hole", 436, 644, -910, 384), new("hole", 512, 642, -910, 128)) { Bosses = [39138], Door = 181, WakeUnits = 120 },
         // Nagafen and Vox together. The prismatic egg is the entrance, and in the copy it calls them.
-        new(Egg, "arena", "The Arena", new("arena", 990, -32, 0, 384), new("arena", 990, -32, 0, 384)) { Bosses = [BothDragons], Whole = true, WaitHours = 24 },
+        new(Egg, "arena", "The Arena", new("arena", 990, -32, 0, 384), new("arena", 990, -32, 0, 384)) { Bosses = [BothDragons], Whole = true },
         // Kunark. The crystals of the dragons that roam stand clear of their whole routes, and in a copy they notice nobody from afar.
         Lair("trakanon", "sebilis", "Trakanon's Lair", new(-419, -1576, -177), new(-419, -1562, -177)) with { Bosses = [89154], WakeUnits = 150 },
         Lair("venril", "karnor", "Venril Sathir's Chamber", new(-650, 20, 38), new(-650, 34, 38), new(-664, -125, 34)) with { Bosses = [102010] },
@@ -166,6 +164,8 @@ internal static class RaidGates
     private static readonly Dictionary<string, RaidGate> WholeZones = All.Where(g => g is { Whole: true, Key: not Egg }).ToDictionary(g => g.Zone);
     /// <summary>The raid that fills this zone, or null.</summary>
     internal static RaidGate? ByZone(string zone) => WholeZones.GetValueOrDefault(zone);
+    /// <summary>The raid that this boss belongs to.</summary>
+    internal static RaidGate? With(int boss) => All.FirstOrDefault(g => g.Bosses.Contains(boss));
     internal static RaidGate? Of(string key) => All.FirstOrDefault(g => g.Key == key);
     internal static IEnumerable<RaidGate> In(string zone) => All.Where(g => !g.Whole && g.Out.Zone == zone);
 }
@@ -200,7 +200,43 @@ internal static class RaidCopies
     /// <summary>An empty copy stays this long, so that the dead can come back to it.</summary>
     internal const double KeptSeconds = 30 * 60;
     internal const int WaitHours = 72, MostWaitHours = 24 * 30;
+    /// <summary>A lockout of a day or more ends this much early, so that a raid may begin at the same hour every time.</summary>
+    internal const int EarlyHours = 2;
     internal const string Gone = "That private lair is no longer there.";
+
+    /// <summary>Until when a victory now locks somebody out, in milliseconds since 1970.</summary>
+    internal static long Until(int hours) => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + Real(hours) * 3_600_000L;
+    internal static int Real(int hours) => hours >= 24 ? hours - EarlyHours : hours;
+
+    /// <summary>When somebody may open the raid again, in seconds. Bosses who follow one another are one fight.</summary>
+    internal static double Left(RaidGate gate, List<(int Boss, double Seconds)> waits) => gate.Later.Length > 0 ? waits.Max(w => w.Seconds) : waits.Min(w => w.Seconds);
+
+    /// <summary>The day and time on this computer's clock, never earlier than it really is.</summary>
+    internal static string When(long until)
+        => DateTimeOffset.FromUnixTimeMilliseconds((until + 59_999) / 60_000 * 60_000).ToLocalTime().ToString("dddd, MMMM d, h:mm tt", System.Globalization.CultureInfo.InvariantCulture);
+
+    /// <summary>What somebody is locked out of: one entry for each boss, or for all bosses of one fight. The first to end comes first.</summary>
+    internal static List<(RaidGate Gate, int[] Bosses, long Until)> Lockouts(IReadOnlyDictionary<int, long> until)
+    {
+        long now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+        return until.Where(w => w.Value > now).Select(w => (Gate: RaidGates.With(w.Key), Boss: w.Key, Until: w.Value)).Where(w => w.Gate != null)
+            .GroupBy(w => w.Gate!.Later.Length > 0 ? w.Gate.Key : w.Boss.ToString())
+            .Select(g => (g.First().Gate!, g.Select(w => w.Boss).OrderBy(b => Array.IndexOf(g.First().Gate!.Bosses, b)).ToArray(), g.Max(w => w.Until)))
+            .OrderBy(w => w.Item3).ToList();
+    }
+
+    private static readonly Dictionary<int, string> Names = new();
+    internal static string NameOf(RaidGate gate, int boss)
+    {
+        if (boss == RaidGates.BothDragons) return "Lord Nagafen and Lady Vox";
+        lock (Names)
+        {
+            if (Names.TryGetValue(boss, out var name)) return name;
+            foreach (var (id, type) in (ZonePopulation.Load(gate.Zone) ?? ZonePopulation.LoadQuests(gate.Zone)).Types) if (gate.Bosses.Contains(id)) Names[id] = type.Name;
+            // The way into its zone tells it from others of that name, for example when the zone's data has changed.
+            return Names.TryGetValue(boss, out name) ? name : Names[boss] = gate.Name;
+        }
+    }
 
     /// <summary>Which of the bosses somebody still has to wait for, and how long, in seconds.</summary>
     internal static List<(int Boss, double Seconds)> Waits(RaidGate gate, IReadOnlyDictionary<int, long>? until)
@@ -220,5 +256,5 @@ internal static class RaidCopies
     internal static string Lacks(RaidGate gate) => $"Somebody has to carry {Quests.QuestRecord.NameOf(gate.Item)} to open {gate.Name} in private.";
 
     internal static string Wait(RaidGate gate, List<(int Boss, double Seconds)> waits)
-        => $"You have beaten {(gate.Key == RaidGates.Egg ? "both dragons" : gate.Bosses.Length == 1 ? "this boss" : "a boss of this place")}. You can enter {gate.Name} in private again in {Social.Persona.Span(waits.Min(w => w.Seconds))}.";
+        => $"You have beaten {(gate.Key == RaidGates.Egg ? "both dragons" : gate.Bosses.Length == 1 ? "this boss" : "a boss of this place")}. You can enter {gate.Name} in private again in {Social.Persona.Span(Left(gate, waits))}.";
 }

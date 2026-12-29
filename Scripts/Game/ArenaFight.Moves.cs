@@ -140,6 +140,11 @@ internal sealed partial class ArenaFight
         };
     }
 
+    /// <summary>To somebody who has not beaten both of them alone.</summary>
+    internal static string UnprovenLine(int who, string target) => who == 0
+        ? Pick([$"{target}! I do not know your scent. You never faced us in our lairs, and you dare stand HERE?", $"You have not EARNED this death, {target}! It will be all the quicker for it!"])
+        : Pick([$"Who let this one in? {target} has never stood before us both. Such a fragile little guest...", $"{target}, uninvited and unproven. You will shatter first."]);
+
     internal static string Taunt(int who, DragonMove move, string target) => move switch
     {
         DragonMove.Breath => who == 0

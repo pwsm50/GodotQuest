@@ -59,6 +59,7 @@ public partial class CharacterSheetUI
     public event Action? OpenJournal;
     internal event Action? OpenLoot;
     internal event Action? OpenSkills;
+    internal event Action? OpenLockouts;
     internal event Action<string>? Notice;
     public Func<int>? Coins { get; set; }
     private Button _delete=null!;

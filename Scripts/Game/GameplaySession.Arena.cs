@@ -97,7 +97,7 @@ public partial class GameplaySession
         if (_fight == null || _world.Player is not { } player || !Character.IsAlive || Character.IsUnconscious) return;
         bool near = player.GlobalPosition.DistanceTo(_eggAt) <= EggReachMeters;
         if (near && _world.Copy != null && _fight.Phase == ArenaPhase.Quiet && (IsShared ? _eggRests : _fight.Rests)) LeaveCopy();
-        else if (near && _world.Copy == null && RaidGates.Of(RaidGates.Egg) is { } gate && (Escape.DebugEnabled || ArenaFight.Both.All(d => ArenaFight.HasBeaten(QuestRecord.Memory, d)))) AskWhere(gate, null, TouchEgg);
+        else if (near && _world.Copy == null && RaidGates.Of(RaidGates.Egg) is { } gate && (Escape.DebugEnabled || ArenaFight.HasBeatenBoth(QuestRecord.Memory))) AskWhere(gate, null, TouchEgg);
         else TouchEgg();
     }
 
@@ -157,7 +157,29 @@ public partial class GameplaySession
         if (_fight == null || !Enum.IsDefined(phase)) return;
         (_fight.Since, _eggRests) = (since, rests);
         TurnFight(phase);
+        _toldProven = null;
     }
+
+    /// <summary>What the server was told last about the player's victories. Test players count as if they had beaten both.</summary>
+    private bool? _toldProven;
+
+    /// <summary>
+    /// Whoever has not beaten both dragons in their lairs is hunted here. Only the player's game knows the victories, so it tells the server,
+    /// which decides whom the dragons go for. The game itself makes their blows harder.
+    /// </summary>
+    private void KnowTheUnproven()
+    {
+        foreach (var dragon in ArenaFight.Both) if (_combatMobs.GetValueOrDefault(dragon.Id) is { } mob) mob.HatesUnproven = true;
+        if (IsServer) return;
+        bool proven = Escape.DebugEnabled || ArenaFight.HasBeatenBoth(QuestRecord.Memory);
+        Combat.Unproven = !proven;
+        if (!IsShared || _toldProven == proven) return;
+        _toldProven = proven;
+        Online?.Tell(Msg.Proven, w => w.Write(proven));
+    }
+
+    /// <summary>On the server: whether this player has beaten both.</summary>
+    internal void HearProven(ushort id, bool proven) { if (_fighters.TryGetValue(id, out var who)) who.Engine.Unproven = !proven; }
 
     private void ShowFight()
     {
@@ -172,6 +194,7 @@ public partial class GameplaySession
     private void TickFight(float dt)
     {
         if (_fight == null) return;
+        KnowTheUnproven();
         if (_egg != null) _egg.Awake = _fight.Phase == ArenaPhase.Quiet && !(IsShared ? _eggRests : _fight.Rests);
         if (_fight.Phase == ArenaPhase.Arriving) _fight.Since += dt;
         if (!RunsFight) return;

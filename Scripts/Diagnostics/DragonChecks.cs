@@ -69,7 +69,7 @@ internal static class DragonChecks
         ArenaFight.Note(memory, ArenaFight.Vox);
         check(fight.WhyNot(Beaten, false) == null, "whoever has beaten both can");
         fight.ReadyMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + ArenaFight.RestMs;
-        check(fight.WhyNot(Beaten, false)?.Contains("24 hours") == true && fight.WhyNot(Beaten, true) == null, "after a victory the egg rests, except in debug mode");
+        check(fight.WhyNot(Beaten, false)?.Contains("2 days") == true && fight.WhyNot(Beaten, true) == null, "after a victory the egg rests, except in debug mode");
         float Feels(DragonMove move, float degrees, float meters) => ArenaFight.Share(move, meters * MathF.Cos(Mathf.DegToRad(degrees)), meters * MathF.Sin(Mathf.DegToRad(degrees)));
         check(Feels(DragonMove.Breath, 30, 40) == 1f && Feels(DragonMove.Breath, -30, 40) == 1f && Feels(DragonMove.Breath, 60, 20) == .25f && Feels(DragonMove.Breath, 180, 2) == .25f && Feels(DragonMove.Breath, 0, 55) == .25f && Feels(DragonMove.Breath, 0, 70) == 0f,
             "the breath strikes a cone, and a quarter of it everybody else near, also under the belly");
@@ -153,6 +153,50 @@ internal static class DragonChecks
         static async Task host(WorldSession w) => await w.WorldRoot.ToSignal(w.WorldRoot.GetTree(), SceneTree.SignalName.ProcessFrame);
     }
 
+    /// <summary>They go for whoever has not beaten both alone, whatever a tank does, and strike them four times as hard.</summary>
+    private static async Task Unproven(WorldSession world, GameplaySession game, SpawnedNpc[] both, Action<bool, string> check, Func<Func<bool>, string, double, Task> until)
+    {
+        var marks = game.QuestRecord.Memory.Marks;
+        var key = marks.First(m => m.Key.StartsWith(ArenaFight.Both[1].Mark));
+        bool deathless = game.Character.DebugUnkillable;
+        game.Character.DebugUnkillable = true;
+        game.ChatInput("/bot 1 warrior");
+        await until(() => game.TestPlayers.Any(), "a tank", 20);
+        world.Player!.TeleportTo(game.RingMiddle + new Vector3(0, .5f, 14));
+        for (int i = 0; i < 2; i++) game.HastenMove(i, null);
+        game.Combat.Anger(game.MobOf(both[0])!);
+        await until(() => both.All(n => game.MobOf(n)!.Aggroed), "both to attack", 10);
+        var mob = game.MobOf(both[0])!;
+        var tank = game.TankForTest;
+        tank.Anger(mob, 5000f);
+        check(mob.Holder == tank, "with both beaten, a tank holds a dragon");
+        int blow = 0;
+        void Felt(CombatMob by, int damage) => blow = damage;
+        game.Combat.DamageReceived += Felt;
+        int Strike() { blow = 0; game.Combat.DragonStrike(mob, "a check", Game.Combat.ResistType.None, 40, 0f, null, (_, _, _) => 1f, 0f, 0f); return blow; }
+        int usual = Strike();
+        marks.Remove(key.Key);
+        game.TickForTest(.1f, 2);
+        check(both.All(n => game.MobOf(n)!.Holder == null), "whoever has not beaten both is hunted by both");
+        tank.Anger(mob, 50000f);
+        tank.Taunted(mob, false);
+        game.TickForTest(.1f, 2);
+        check(mob.Holder == null, "no taunt gets a dragon away from them");
+        int hard = Strike();
+        check(usual > 0 && hard == usual * 4, $"a blow of {usual} takes {hard}");
+        check(game.Heard.Any(l => l.Contains(game.Character.Name)), "the dragon says why: " + game.Heard.LastOrDefault(l => l.Contains(game.Character.Name)));
+        game.Combat.DamageReceived -= Felt;
+        marks[key.Key] = key.Value;
+        game.TickForTest(.1f, 2);
+        tank.Anger(mob, 1f);
+        check(mob.Holder == tank, "with the key it is as before");
+        game.ChatInput("/bot clear");
+        game.Character.DebugUnkillable = deathless;
+        game.Character.RestoreAll();
+        world.Player.TeleportTo(game.EggAt + new Vector3(3, .3f, 3));
+        await until(() => !both.Any(n => game.MobOf(n)!.Aggroed) || true, "", 1);
+    }
+
     private static async Task Arena(WorldSession world, Action<bool, string> check, Func<Func<bool>, string, double, Task> until, Func<string, double, Task>? capture)
     {
         var game = world.Gameplay!;
@@ -176,6 +220,8 @@ internal static class DragonChecks
         check(fight.Phase == ArenaPhase.Quiet, "nor somebody far away");
         player.TeleportTo(egg + new Vector3(3, .3f, 3));
         Click(world, game, egg + Vector3.Up * 1.1f, new Vector3(-2, 1, 5));
+        check(game.Gate.Visible && fight.Phase == ArenaPhase.Quiet, "the egg asks whether to fight in private");
+        game.Gate.OpenForTest.EmitSignal(BaseButton.SignalName.Pressed);
         check(fight.Phase == ArenaPhase.Arriving && game.Actors.ComingCount == 2, "whoever has beaten both calls them");
         int shot = 0;
         Vector3 middle = game.RingMiddle;
@@ -200,6 +246,7 @@ internal static class DragonChecks
         check(game.Heard.Count(l => l.Contains("shouts, '")) >= ArenaFight.Welcome.Length, "they have said all their lines on the way in");
         check(both.All(n => game.MobOf(n) is { MaxHp: ArenaFight.Health, Profile.Spells.Entries.Count: 0 }), "they have their own strength and none of the spells from home");
         check(game.CaptureWorld("").Dragons is [1f, 1f], "the save of the zone knows that they are here");
+        await Unproven(world, game, both, check, until);
         await Moves(world, game, both, check, until, capture);
         void Cut(int i, float to) => game.Combat.DamageMob(game.MobOf(both[i])!, (int)(game.MobOf(both[i])!.Hp - ArenaFight.Health * to / 100f), "a check");
         Cut(0, 1.8f);
@@ -457,6 +504,15 @@ internal static class DragonChecks
         await until(() => moves.Any(m => !m.Lands) && moves.Any(m => m.Lands), "a move at the friend's", 30);
         check(true, $"the friend's game hears of their moves ({string.Join(", ", moves.Select(m => $"{m.Move}{(m.Lands ? "" : " begins")}").Distinct())})");
         check(shouts.Count(t => t.Contains("shouts, '")) >= 4, "and of what they shout");
+        // The friend has not beaten both, stands there and does nothing.
+        await until(() => both.All(n => game.MobOf(n)!.Holder == null), "both to be after the player, about whom the server knows both victories", 10);
+        friend.Move(game.MoveNow());
+        friend.Tell(Msg.Proven, w => w.Write(false));
+        await until(() => both.All(n => game.MobOf(n)!.Holder != null), "both to turn to the friend, who has not beaten both", 10);
+        await wait(3);
+        check(both.All(n => game.MobOf(n)!.Holder != null), "and to stay with them, whatever the player does");
+        check(shouts.Any(t => t.Contains(look.Name)), "they say why");
+        friend.Tell(Msg.Proven, w => w.Write(true));
         foreach (var dragon in both) game.Combat.DamageMob(game.MobOf(dragon)!, (int)(ArenaFight.Health * .985f), "a check");
         await until(() => both.All(n => game.MobOf(n)!.Hp <= ArenaFight.Health * .02f), "both to be nearly beaten", 10);
         foreach (var dragon in both)

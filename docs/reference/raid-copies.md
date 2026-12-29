@@ -7,8 +7,9 @@ At the entrance of a raid the player chooses between the open world and a privat
 - Click the entrance. **Private** leads into a copy, the other button does what the entrance always did, or closes the window. Friends in the same raid or group click the same entrance and come to the same copy.
 - A copy of a single boss's lair holds only the boss. It notices nobody before they cross a line, but whoever hurts it or aims a harmful spell at it has begun the fight.
 - After a wipe the boss heals and waits. The dead come back through the entrance.
-- The same entrance leads out. A copy closes when nobody has been in it for 30 minutes. Corpses left in there then lie in front of the entrance. Loot left on a boss is lost.
-- Whoever was there while the boss fought waits 3 days before fighting it in a copy again. The open world has no such wait. A place with several bosses can be opened as long as one of them is free, and those that the opener waits for are missing from it. Friends may join as long as somebody lives there for whom they need not wait, or when everything is beaten.
+- The same entrance leads out. A whole raid zone and the private Arena have a crystal for that beside the place where players arrive. A copy closes when nobody has been in it for 30 minutes. Corpses left in there then lie in front of the entrance. Loot left on a boss is lost.
+- The moment a boss falls, everybody who was there while it fought is locked out of fighting it in a copy for 3 days. The lockout ends 2 hours early, after 2 days and 22 hours, so that a raid may begin at the same hour every time. The open world has no lockouts.
+- **Lockouts** at the top of the character sheet, the key **I** or `/lockouts` open a window with every lockout, the time left, and the day and time when it ends, on this computer's clock. The first to end comes first. Bosses who follow one another in one fight share a line. The chat names the day and time as well when a boss falls. A place with several bosses can be opened as long as one of them is free, and those that the opener waits for are missing from it. Friends may join as long as somebody lives there for whom they need not wait, or when everything is beaten.
 - Raid zones ask on the way in, whether by foot, portal or spell. Their copies are complete. Nothing in them comes back after its death.
 - Victories count like those outside: for flags, quests and the prismatic egg. Level limits, keys and flags for getting in are the same as well.
 - Whoever logs out in a copy comes back in front of it. Nobody can bind in one.
@@ -19,7 +20,7 @@ At the entrance of a raid the player chooses between the open world and a privat
 | Lady Vox | The rock in front of her tunnel, the only one that opens | The mouth of her room, 110 units from her |
 | Master Yael | The rock at the bottom of the Hole | 120 units from him, half of the way |
 | Phinigel Autropos | A crystal in the water of the passage beside his chamber | His own 30 m |
-| Nagafen and Vox together | The prismatic egg, for those who have beaten both. In the private Arena a click calls them, and leads out once they are beaten. The wait is always a day, for each character, and the egg of the open world does not rest | - |
+| Nagafen and Vox together | The prismatic egg, for those who have beaten both. In the private Arena a click calls them, and leads out once they are beaten. The egg of the open world does not rest then. Players who have not beaten both are hunted in there, see [Nagafen and Vox in the air](dragon-flight.md) | - |
 
 All later bosses have a crystal, because their rooms could not be looked at yet. Later testing may move them or turn doors into entrances.
 
@@ -56,7 +57,7 @@ Whole zones, by the way in: Plane of Fear, Plane of Hate, Plane of Sky, Veeshan'
 
 ## For the host of a server
 
-`raidwait <hours>` sets the wait, `raidwait clear` ends every wait. `copies <number>` limits how many there may be at once, `copies off` takes the limit away, which is the default. `zones` lists them, and `load` shows what they cost. Copies are not saved: when the server stops, the fight starts over, but loot in the bags and waits remain.
+`raidwait <hours>` sets the lockout, `raidwait clear` ends every lockout. Lockouts of a day or more end 2 hours early, so 168 hours are 6 days and 22 hours. Shorter ones last as long as they say. `copies <number>` limits how many there may be at once, `copies off` takes the limit away, which is the default. `zones` lists them, and `load` shows what they cost. Copies are not saved: when the server stops, the fight starts over, but loot in the bags and waits remain.
 
 ## How it works
 
@@ -64,7 +65,7 @@ Whole zones, by the way in: Plane of Fear, Plane of Hate, Plane of Sky, Veeshan'
 - Bosses who come one after the other are one fight: whoever waits for one of them cannot open it. In a private world the scripts start anew when the player comes back, so `ResumeFight` brings the boss who is next.
 - A copy has a name such as `soldungb~nagafen~6b3337600007`: zone, raid, time. `WorldSession.ZoneCode` is still the zone, for everything about content, and `WorldSession.Place` is the copy, or the zone outside of one. **Whatever asks "is this the same place" uses `Place`, whatever asks "which zone is this" uses `ZoneCode`.** `ZoneCopy.CodeOf` and `ZoneCopy.KeyOf` turn a name that may be either into one of them.
 - In a copy nothing comes back after its death, except what the death of something else brings. `RaidGates.ByZone` finds a whole zone, and `ComeToRaidZone` asks on the way in. Their bosses are all creatures marked as raid bosses in the zone's data. A place shared by several creatures always holds the boss.
-- On a server, `GameServer.Copies.cs` decides who may enter which copy. A game asks with `CopyAsk` and hears `CopyOpen` with the name or the reason. `Enter` checks it again. Each copy is a `SharedZone` of its own. `CopyGone` tells every game that one has closed, and each moves its own corpses. The server keeps the waits in `raidwaits` and tells them with `RaidWaits`.
+- On a server, `GameServer.Copies.cs` decides who may enter which copy. A game asks with `CopyAsk` and hears `CopyOpen` with the name or the reason. `Enter` checks it again. Each copy is a `SharedZone` of its own. `CopyGone` tells every game that one has closed, and each moves its own corpses. The server keeps the lockouts in `raidwaits` and tells them with `RaidWaits`, together with its own time, so that a wrong clock on a player's computer does not change how long one lasts. `RaidCopies.Lockouts` makes the list for `Scripts/UI/LockoutWindow.cs`.
 - In a private world `GameplaySession.Copies.cs` does the same. The copy is a saved zone in the world's folder, deleted half an hour after it was last written. The waits are in the character's file. Debug mode has no waits.
 - The window is `Scripts/UI/GatePrompt.cs`, the crystal a smaller, longer `DragonEgg`.
 

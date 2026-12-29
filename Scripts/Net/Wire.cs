@@ -74,12 +74,14 @@ internal enum Msg : byte
     Egg = 250,
     /// <summary>From the server: a dragon of the Arena gathers for a move, or the move lands.</summary>
     DragonMoves = 251,
+    /// <summary>To the server: whether the player in the Arena has beaten both dragons in their lairs, or may do without in debug mode.</summary>
+    Proven = 252,
 }
 
 internal static class Wire
 {
     /// <summary>Raise this whenever a message changes. Game and server have to agree on it.</summary>
-    internal const int Protocol = 72;
+    internal const int Protocol = 73;
     internal const int DefaultPort = 27960;
     internal const uint Magic = 0x43435145;
     /// <summary>The certificate carries this name, whatever the address of the server.</summary>

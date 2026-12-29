@@ -19,8 +19,10 @@ internal sealed partial class ArenaFight
     internal const float ArrivalSeconds = 31f;
     /// <summary>How high they are drawn above the ground that they fight on.</summary>
     internal const float FlightMeters = 4f;
-    /// <summary>After a victory the egg rests for a day.</summary>
-    internal const long RestMs = 24L * 3600 * 1000;
+    /// <summary>After a victory the egg rests for 3 days, and like every lockout it ends 2 hours early.</summary>
+    internal static readonly long RestMs = RaidCopies.Real(72) * 3600L * 1000;
+    /// <summary>What they do to somebody who has not beaten both of them in their lairs is as many times as hard.</summary>
+    internal const int UnprovenTimes = 4;
 
     /// <summary>In EverQuest's own coordinates of the Arena: x, y and height. The signs hang on both sides of the inner gate.</summary>
     internal static readonly (float X, float Y, float Z) EggAt = (977f, -45f, 0f), Middle = (460f, -42f, 19.1f);
@@ -48,6 +50,7 @@ internal sealed partial class ArenaFight
         if (Array.Find(Both, d => d.Type == type) is { } dragon) memory.Set(dragon.Mark, "1", 0, 0, 0);
     }
 
+    internal static bool HasBeatenBoth(QuestMemory memory) => Both.All(d => HasBeaten(memory, d));
     internal static bool HasBeaten(QuestMemory memory, Dragon dragon) => memory.Marks.ContainsKey($"{dragon.Mark}|0|0");
 
     // ---- the state
@@ -69,7 +72,6 @@ internal sealed partial class ArenaFight
         var missing = Both.Where(d => !beaten(d)).Select(d => d.Name).ToList();
         if (missing.Count > 0) return $"The egg does not answer you. Only those who have defeated both dragons can wake it, and you have not defeated {string.Join(" or ", missing)}.";
         if (!Rests) return null;
-        var left = TimeSpan.FromMilliseconds(ReadyMs - DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
-        return $"The egg is cold and dark. It will wake again in {(left.TotalHours >= 1.5 ? $"{Math.Round(left.TotalHours):0} hours" : left.TotalMinutes >= 1.5 ? $"{Math.Ceiling(left.TotalMinutes):0} minutes" : "a minute")}.";
+        return $"The egg is cold and dark. It will wake again in {Social.Persona.Span((ReadyMs - DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()) / 1000.0)}.";
     }
 }

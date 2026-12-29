@@ -6,9 +6,13 @@
 - Only the boss is in there, and it waits until somebody comes close: halfway over Nagafen's bridge, or the mouth of Vox's room.
 - Whole raid zones ask on the way in, and their private copies are complete: Fear, Hate, Sky, Veeshan's Peak, Growth, the Temple of Veeshan, the Sleeper's Tomb, Vex Thal, and in the Planes of Power Terris Thule's lair, the Temple of Marr, the elemental planes and the Plane of Time.
 - Crystals near the single raid bosses from Kunark to the Planes of Power lead to private copies as well: from Trakanon and the roaming dragons over the Avatar of War, the Emperor of Ssraeshza and Seru to Solusek Ro and the Zeks. They have only been tried in stand-in zones.
-- The prismatic egg leads to a private Arena. There the day of rest is each character's own.
+- The prismatic egg leads to a private Arena. There the lockout is each character's own.
+- In the Arena both dragons go for players who have not beaten both of them in their lairs before anybody else, and hit them four times as hard. No taunt helps. Beating each once is enough for good.
+- After a victory the egg of the open world stays dark for 3 days instead of one.
 - Raid bosses attack players of any level. Nagafen, Vox and other bosses below level 60 ignored characters who were 6 or more levels above them.
-- After a victory everybody who was there waits 3 days before fighting that boss in private again. The bosses of the open world are as before.
+- After a victory everybody who was there is locked out of fighting that boss in private for 3 days. Lockouts end 2 hours early, so raids can keep to the same hour.
+- New window: Lockouts. It shows the time left on each and the day and time when you may return. Open it with the button at the top of the character sheet, with I, or with `/lockouts`.
+- A crystal beside the arrival point leads out of private raid zones and the private Arena. The bosses of the open world are as before.
 - Hosts can change the wait with `raidwait` and set a limit with `copies`. There is none at first.
 - More raids follow. Rules: [Private copies of raids](docs/reference/raid-copies.md).
 - Game and server have to be updated together.

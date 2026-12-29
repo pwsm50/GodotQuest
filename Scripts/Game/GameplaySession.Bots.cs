@@ -67,6 +67,7 @@ public partial class GameplaySession
 
     private readonly List<TestPlayer> _bots=new();
     private readonly Random _botRandom=new();
+    internal CombatEngine TankForTest=>_bots[0].Engine;
     internal IEnumerable<(SpawnedNpc Actor,CharacterState State)> TestPlayers=>_bots.Select(b=>(b.Actor,b.State));
 
     private static string GearName(GearTier gear)=>gear switch {GearTier.Medium=>"medium gear",GearTier.BestInSlot=>"best-in-slot gear",_=>"basic gear"};

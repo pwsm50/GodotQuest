@@ -1308,6 +1308,7 @@ public sealed partial class CombatEngine
     private void HurtPlayer(CombatMob mob, int damage, bool melee, bool magic, string? with = null)
     {
         if (_player.IsInvulnerable) return;
+        if (IsPrey(mob)) damage *= ArenaFight.UnprovenTimes;
         if (melee)
         {
             int shield = _player.ActiveEffects.Sum(e => e.DamageShield);

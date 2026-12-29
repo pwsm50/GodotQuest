@@ -120,7 +120,7 @@ internal sealed partial class GameServer
         copy.Fallen.Add(boss);
         var all = PresentIn(copy).ToHashSet();
         if (copy.Fought.Remove(boss, out var fought)) all.UnionWith(fought);
-        long now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(), until = now + (copy.Gate.WaitHours > 0 ? copy.Gate.WaitHours : _store.Settings.RaidWaitHours) * 3_600_000L;
+        long now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(), until = RaidCopies.Until(_store.Settings.RaidWaitHours);
         foreach (string character in all)
         {
             if (!_store.RaidWaits.TryGetValue(character, out var waits)) _store.RaidWaits[character] = waits = [];
@@ -139,7 +139,7 @@ internal sealed partial class GameServer
     private void TellWaits(Guest guest)
     {
         var waits = _store.RaidWaits.GetValueOrDefault(guest.Character) ?? [];
-        Send(guest, Msg.RaidWaits, w => { w.Write((ushort)waits.Count); foreach (var (boss, until) in waits) { w.Write(boss); w.Write(until); } });
+        Send(guest, Msg.RaidWaits, w => { w.Write(DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()); w.Write((ushort)waits.Count); foreach (var (boss, until) in waits) { w.Write(boss); w.Write(until); } });
     }
 
     /// <summary>A copy is gone. Every game moves the corpses out that lay in it. False when this is no copy.</summary>
@@ -166,7 +166,7 @@ internal sealed partial class GameServer
             foreach (var guest in _guests.Values.Where(g => g.Playing)) TellWaits(guest);
             GD.Print("Nobody has to wait any more.");
         }
-        GD.Print($"Whoever beats a raid boss in private waits {_store.Settings.RaidWaitHours} hours before the next time. Use: raidwait <hours>, or raidwait clear");
+        GD.Print($"Whoever beats a raid boss in private is locked out for {_store.Settings.RaidWaitHours} hours{(RaidCopies.Real(_store.Settings.RaidWaitHours) is var real && real < _store.Settings.RaidWaitHours ? $", which ends {RaidCopies.EarlyHours} hours early, after {real}, so that raids can keep to the same time of day" : "")}. Use: raidwait <hours>, or raidwait clear");
     }
 
     private void SetMostCopies(string arg)

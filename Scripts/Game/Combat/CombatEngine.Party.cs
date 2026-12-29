@@ -27,6 +27,8 @@ public sealed partial class CombatMob
 
     /// <summary>The test player this mob is after, or null for the player.</summary>
     [JsonIgnore] public CombatEngine? Holder { get; internal set; }
+    /// <summary>A dragon of the Arena. It goes for whoever has not beaten both of them alone, before anybody else, and strikes them much harder.</summary>
+    [JsonIgnore] internal bool HatesUnproven { get; set; }
     /// <summary>How much the mob hates everyone in the fight.</summary>
     [JsonIgnore] internal Dictionary<CombatEngine, float> Threat { get; } = new();
 
@@ -155,7 +157,7 @@ public sealed partial class CombatEngine
         bool close = pet ? _pet is { Stands: true } own && own.Reaches(mob) : InMeleeRange(mob);
         bool nearer = mob.Profile.Has(MobSpecial.TurnsToNearest) && DistanceToFoe(mob, pet) < holder.DistanceToFoe(mob, mob.AggroPet);
         float needed = holder.HateFor(mob, mob.AggroPet) * (!close ? TurnFar : nearer ? 1f : TurnNear);
-        if (!holder.Fights(mob.AggroPet) || !mob.IsRooted && mine > needed) Take(mob, pet);
+        if (!holder.Fights(mob.AggroPet) || (!mob.IsRooted || !pet && IsPrey(mob)) && mine > needed) Take(mob, pet);
     }
 
     /// <summary>The strongest hate for anybody who can fight, without this character or without their pet.</summary>
@@ -165,9 +167,17 @@ public sealed partial class CombatEngine
 
     private const float LeastThreat = 1f;
 
+    /// <summary>In the Arena: this character has not beaten both dragons in their lairs.</summary>
+    internal bool Unproven { get; set; }
+    /// <summary>More than anybody can earn in a fight.</summary>
+    private const float UnprovenHate = 1e9f;
+    private bool IsPrey(CombatMob mob) => mob.HatesUnproven && Unproven;
+
     /// <summary>What a creature's hate counts for right now. It hates whoever sits a third more, and only while they sit.</summary>
     private float HateFor(CombatMob mob, bool pet)
-        => pet ? mob.PetThreat.GetValueOrDefault(this) : mob.Threat.GetValueOrDefault(this) * (PlayerSitting ? SittingHate : 1f);
+        => pet ? mob.PetThreat.GetValueOrDefault(this) : EarnedHate(mob) + (IsPrey(mob) ? UnprovenHate : 0f);
+
+    private float EarnedHate(CombatMob mob) => mob.Threat.GetValueOrDefault(this) * (PlayerSitting ? SittingHate : 1f);
 
     private const float SittingHate = 1.35f;
 
@@ -196,6 +206,8 @@ public sealed partial class CombatEngine
 
     private void Take(CombatMob mob, bool pet = false)
     {
+        // No taunt helps those who should not be there.
+        if (!mob.AggroPet && (pet || !IsPrey(mob)) && mob.Aggroed && (mob.Holder ?? _world ?? this) is var held && held.IsPrey(mob) && mob.Threat.ContainsKey(held) && held.CanFight) return;
         // What it was casting at rest, or at somebody else, ends there.
         if (_world?.Serves == true && mob.Holder != this) mob.Casting = null;
         mob.Holder = AsHolder;
@@ -233,7 +245,7 @@ public sealed partial class CombatEngine
         Message?.Invoke($"You taunt {mob.Name}!");
     }
 
-    private static float MostHate(CombatMob mob) => mob.Threat.Keys.Select(who => who.HateFor(mob, false)).Concat(mob.PetThreat.Values).DefaultIfEmpty().Max();
+    private static float MostHate(CombatMob mob) => mob.Threat.Keys.Select(who => who.EarnedHate(mob)).Concat(mob.PetThreat.Values).DefaultIfEmpty().Max();
 
     /// <summary>The mob forgets this character and turns to the next, or the fight is over.</summary>
     internal void Forget(CombatMob mob) => Lose(mob);

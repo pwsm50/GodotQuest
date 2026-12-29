@@ -21,6 +21,8 @@ public partial class GameplaySession
         internal float Left;
         /// <summary>Where the head has snapped to. Everything else goes where the dragon looks when it lands.</summary>
         internal float? Aim;
+        /// <summary>Whom it has shouted at for not having beaten both.</summary>
+        internal CombatEngine? Hunts;
     }
 
     private DragonMind[] _minds = [];
@@ -153,6 +155,15 @@ public partial class GameplaySession
         // The second one takes whoever is nearest to it, so that a raid that stands ready in two halves is not mixed up at once.
         foreach (var (_, npc, mob) in alive)
             if (!mob.Aggroed && Challengers().Where(c => Planar(c.At, _ringMiddle) < ArenaFight.PunishMeters).OrderBy(c => Planar(c.At, At(npc))).Select(c => c.Engine).FirstOrDefault() is { } foe) foe.Anger(mob);
+        // Those who have not beaten both need not do anything to be attacked.
+        foreach (var (who, _, mob) in alive)
+        {
+            foreach (var guest in Challengers().Where(c => c.Engine.Unproven && (!mob.Threat.ContainsKey(c.Engine) || !(mob.Holder ?? Combat).Unproven || mob.AggroPet) && Planar(c.At, _ringMiddle) < ArenaFight.PunishMeters)) guest.Engine.Anger(mob);
+            var held = mob.Holder ?? Combat;
+            if (!held.Unproven || mob.AggroPet || _minds[who].Hunts == held) continue;
+            _minds[who].Hunts = held;
+            if (Challengers().FirstOrDefault(c => c.Engine == held).Name is { } name) Shout(who, ArenaFight.UnprovenLine(who, name));
+        }
         foreach (var (who, npc, mob) in alive) TickMind(who, npc, mob, dt);
         if (alive.Count == 2) Punish(alive[0].Npc, alive[0].Mob, alive[1].Npc, alive[1].Mob, dt);
         else PunishUneven(alive[0].Who, Percent(alive[0].Mob), alive[0].Npc, null, dt);
@@ -211,6 +222,7 @@ public partial class GameplaySession
                 var all = here.Where(c => Planar(c.At, at) <= ArenaFight.ConeMeters).ToList();
                 var others = all.Where(c => c.Engine != (mob.Holder ?? Combat)).ToList();
                 if (others.Count > 0) all = others;
+                if (all.Any(c => c.Engine.Unproven)) all = all.Where(c => c.Engine.Unproven).ToList();
                 if (all.Count == 0) continue;
                 var chosen = all[Random.Shared.Next(all.Count)];
                 target = chosen.Name;

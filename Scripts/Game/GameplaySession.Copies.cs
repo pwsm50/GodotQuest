@@ -21,7 +21,13 @@ public partial class GameplaySession
     internal GatePrompt Gate { get; } = new();
     /// <summary>Until when the character waits before fighting a boss in a copy again, by creature type, in milliseconds since 1970.</summary>
     internal Dictionary<int, long> RaidWaits { get; private set; } = new();
-    internal void RestoreWaits(Dictionary<int, long>? saved) => RaidWaits = saved ?? new();
+    internal void RestoreWaits(Dictionary<int, long>? saved)
+    {
+        long now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+        RaidWaits = saved?.Where(w => w.Value > now).ToDictionary(w => w.Key, w => w.Value) ?? new();
+    }
+    internal LockoutWindow Lockouts { get; private set; } = null!;
+    private bool _waitsKnown;
 
     private readonly List<(RaidGate Gate, DragonEgg Crystal, Vector3 At)> _crystals = new();
     private bool _copiesSwept, _asksCopy;
@@ -121,7 +127,44 @@ public partial class GameplaySession
             crystal.Position = at;
             _crystals.Add((gate, crystal, at));
         }
-        if (_world.Gate is { } here) Say(ChatKind.System, $"{here.Name}, private." + (here.Whole ? "" : $" {(here.Crystal != null ? "The crystal" : "The entrance")} leads back out."));
+        if (_world.Gate is { } here) Say(ChatKind.System, $"{here.Name}, private." + $" {(here.Crystal != null || here.Whole ? "The crystal" : "The entrance")} leads back out.");
+    }
+
+    /// <summary>
+    /// A copy of a whole zone has a crystal beside the place where players arrive, because some zones have no way out on foot. Every game
+    /// finds the same spot for it, from the same ground.
+    /// </summary>
+    private void PlaceExit()
+    {
+        if (IsServer || _world.Gate is not { Whole: true } gate || _world.Landing(gate.In) is not var (middle, _)) return;
+        bool wet = IsWet(middle);
+        Vector3? found = null;
+        foreach (float far in new[] { 5f, 4f, 3f, 7f, 2.2f })
+        {
+            for (int i = 0; i < 16 && found == null; i++)
+            {
+                float angle = i * MathF.Tau / 16f;
+                var at = middle + new Vector3(MathF.Cos(angle), 0f, MathF.Sin(angle)) * far;
+                if (!wet) at.Y = _world.ClosestFloor(at.X, at.Z, middle.Y + .3f, 1.5f, float.NaN);
+                if (!float.IsFinite(at.Y) || IsWet(at) != wet || _egg != null && at.DistanceTo(_eggAt) < 5f) continue;
+                // Room around it, and nothing between it and the player.
+                var side = new Vector3(-MathF.Sin(angle), 0f, MathF.Cos(angle)) * .9f;
+                if (IsOpen(middle, at) && IsOpen(at, at + side) && IsOpen(at, at - side) && IsOpen(at, at + (at - middle).Normalized() * .9f)) found = at;
+            }
+            if (found != null) break;
+        }
+        // Better in an odd place than none at all.
+        var crystal = new DragonEgg(crystal: true);
+        _world.WorldRoot.AddChild(crystal);
+        crystal.Position = found ?? middle + new Vector3(0f, 0f, 2.2f);
+        _crystals.Add((gate, crystal, crystal.Position));
+    }
+
+    private bool IsOpen(Vector3 from, Vector3 to)
+    {
+        using var query = PhysicsRayQueryParameters3D.Create(from + Vector3.Up * 1.1f, to + Vector3.Up * 1.1f, 1);
+        if (_world.Player is CollisionObject3D body) query.Exclude = [body.GetRid()];
+        return _world.WorldRoot.GetWorld3D().DirectSpaceState.IntersectRay(query).Count == 0;
     }
 
     internal IEnumerable<Vector3> CrystalsForTest => _crystals.Select(c => c.At);
@@ -138,8 +181,14 @@ public partial class GameplaySession
         var node = hit["collider"].AsGodotObject();
         if (_crystals.FirstOrDefault(c => c.Crystal == node) is not { Gate: { } gate, At: var at }) return false;
         if (player.GlobalPosition.DistanceTo(at) > CrystalReachMeters) ShowMessage("You are too far away.");
-        else ComeToGate(gate, null);
+        else UseCrystal(gate);
         return true;
+    }
+
+    internal void UseCrystal(RaidGate gate)
+    {
+        if (_world.Copy != null && gate.Whole) { if (Character.IsAlive) LeaveCopy(); }
+        else ComeToGate(gate, null);
     }
 
     /// <summary>Somebody uses the entrance of a raid. False when it is only a door for them.</summary>
@@ -183,7 +232,7 @@ public partial class GameplaySession
         string who = Parties.InRaid(Character) ? "for your raid" : Parties.Own is { Members.Count: > 1 } ? "for your group" : "for you alone";
         var waits = Escape.DebugEnabled ? [] : RaidCopies.Waits(gate, RaidWaits);
         string detail = $"Private is a copy {who}.";
-        if (waits.Count > 0 && (waits.Count == gate.Bosses.Length || gate.Later.Length > 0)) detail += $" Your wait there ends in {Game.Social.Persona.Span(waits.Min(w => w.Seconds))}.";
+        if (waits.Count > 0 && (waits.Count == gate.Bosses.Length || gate.Later.Length > 0)) detail += $" Your wait there ends in {Game.Social.Persona.Span(RaidCopies.Left(gate, waits))}.";
         else if (waits.Count > 0) detail += $" {waits.Count} of its {gate.Bosses.Length} bosses would be missing, because you have beaten {(waits.Count == 1 ? "it" : "them")}.";
         Gate.Ask(gate.Name, detail, open != null ? "Open World" : "Stay", () => AskForCopy(gate, spot), () => open?.Invoke(),
             () => Character.IsAlive && _world.Player is { } p && p.GlobalPosition.DistanceTo(at) < 12f);
@@ -243,7 +292,14 @@ public partial class GameplaySession
                 break;
             case Msg.CopyGone: EndCopy(r.ReadString()); break;
             case Msg.RaidWaits:
-                RaidWaits = Enumerable.Range(0, r.ReadUInt16()).Select(_ => (r.ReadInt32(), r.ReadInt64())).ToDictionary(w => w.Item1, w => w.Item2);
+                // The two clocks may differ. What counts is how long it still takes.
+                long ahead = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() - r.ReadInt64();
+                var old = RaidWaits;
+                RaidWaits = Enumerable.Range(0, r.ReadUInt16()).Select(_ => (r.ReadInt32(), r.ReadInt64())).ToDictionary(w => w.Item1, w => w.Item2 + ahead);
+                // On the way into every zone the server repeats what is known already.
+                if (_waitsKnown) foreach (var (boss, until) in RaidWaits) if (until > old.GetValueOrDefault(boss) + 60_000) SayLockout(boss, until);
+                _waitsKnown = true;
+                Lockouts.Know(RaidWaits);
                 break;
         }
     }
@@ -274,6 +330,17 @@ public partial class GameplaySession
         WorldChanged?.Invoke();
     }
 
+    private void SayLockout(int boss, long until)
+    {
+        if (RaidGates.With(boss) is { } gate) Say(ChatKind.System, $"You are locked out of private fights against {RaidCopies.NameOf(gate, boss)} until {RaidCopies.When(until)}.");
+    }
+
+    private void MakeLockouts()
+    {
+        AddChild(Lockouts = new LockoutWindow(() => RaidWaits));
+        Sheet.OpenLockouts += Lockouts.Toggle;
+    }
+
     // ------------------------------------------------------------------------------------------------ in a private world
 
     /// <summary>The player's own copy that can still be entered, or null.</summary>
@@ -292,6 +359,7 @@ public partial class GameplaySession
     {
         if (_copiesSwept || Entering) return;
         _copiesSwept = true;
+        PlaceExit();
         ResumeFight();
         // The server says by itself which are gone, once it hears of the corpses.
         if (Online != null) return;
@@ -311,7 +379,8 @@ public partial class GameplaySession
     private void NoteWait(int boss)
     {
         if (IsServer || Online != null || _world.Gate is not { } gate || !gate.Bosses.Contains(boss)) return;
-        RaidWaits[boss] = DateTimeOffset.UtcNow.AddHours(gate.WaitHours > 0 ? gate.WaitHours : RaidCopies.WaitHours).ToUnixTimeMilliseconds();
+        SayLockout(boss, RaidWaits[boss] = RaidCopies.Until(RaidCopies.WaitHours));
+        Lockouts.Know(RaidWaits);
         WorldChanged?.Invoke();
     }
 }

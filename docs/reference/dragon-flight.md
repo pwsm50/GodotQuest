@@ -15,8 +15,9 @@ Not EverQuest's: Paul's own version of the two old dragons. Beaten in their lair
 - **The arrival** takes 31 seconds: out of the sky, once around the ring, and over the platform, facing each other.
 - **The dialog.** While they come, both shout at whoever touched their egg, and each line holds a hint at a rule below. In the fight every move has a line that announces it, and some have a taunt.
 - **The fight.** A raid of 24 is meant to split into two halves that talk about health all the time. Their wings beat however far away the player is, while other creatures stand still beyond 120 m. They fly all the time, drawn 4 m above the ground, and count as standing on it, like bats. Both attack whoever comes within 60 m, and whoever fights one fights both: the other one takes whoever is nearest to it. They never give up and go home, however far they are led.
-- **They stay.** Nothing makes them leave. When nobody has fought them for 10 seconds, both are whole again and wait for the next raid, also for people who have beaten neither. They are still there after everybody has left the zone or the server was started again. As long as they are there the egg does nothing.
-- **The end.** Here they die and leave ordinary bodies. The survivor does not heal, not even after a rest. After both are dead the egg rests for a day, dark.
+- **Only for those who have beaten both** (Paul, 2026-12-29). Beating each once in its lair is enough for good. Others may come along, but both dragons go for them before anybody else, from 130 m around the ring and even if they do nothing. No threat and no taunt helps, the snapped breath prefers them too, and all damage to them is four times as high. Their pets are treated like any other. The dragon says why. Test players count as if they had beaten both, and so does debug mode.
+- **They stay.** Nothing makes them leave. When nobody has fought them for 10 seconds, both are whole again and wait for the next raid. They are still there after everybody has left the zone or the server was started again. As long as they are there the egg does nothing.
+- **The end.** Here they die and leave ordinary bodies. The survivor does not heal, not even after a rest. After both are dead the egg rests for 3 days, dark, and wakes 2 hours early like every lockout. That is for everybody in this world, and nobody gets a lockout of their own from it. In a [private copy](raid-copies.md) it is the other way round.
 
 ### Their moves
 
@@ -50,7 +51,7 @@ The numbers, the time of rest and the distances are choices, not checked with a 
 | Which dragons a character has beaten | The player's game. The server says who gets credit for a kill. |
 | Egg, arrival, escape, chest | Each game draws them. Somebody who comes later sees the arrival where it is by then. |
 
-One message, `Msg.Egg`, goes both ways: a game sends which dragons its character has beaten, and the server sends phase, seconds since the start, and whether the egg rests. `Msg.DragonMoves` goes from the server to everybody in the zone, once when a dragon gathers and once when the move lands.
+One message, `Msg.Egg`, goes both ways: a game sends which dragons its character has beaten, and the server sends phase, seconds since the start, and whether the egg rests. `Msg.Proven` tells the server whether the player has beaten both, on arrival and whenever that changes. The server then decides whom the dragons go for (`CombatMob.HatesUnproven`, `CombatEngine.Unproven`), and the player's own game makes the damage four times as high. `Msg.DragonMoves` goes from the server to everybody in the zone, once when a dragon gathers and once when the move lands.
 
 ## Files
 

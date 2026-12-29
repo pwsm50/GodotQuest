@@ -840,6 +840,7 @@ public partial class GameplaySession : Node
             case GameAction.Friends: FriendPanel.Toggle(); return true;
             case GameAction.Help: HelpPanel.Toggle(); return true;
             case GameAction.Bestiary: Creatures.Toggle(); return true;
+            case GameAction.Lockouts: Lockouts.Toggle(); return true;
             case GameAction.Macros: MacroEditor.Toggle(); return true;
             case GameAction.PetInventory: PetItems.Toggle(); return true;
         }
@@ -1140,6 +1141,7 @@ public partial class GameplaySession : Node
                 (Looks.Visible,Looks.Layer,()=>Looks.Close(false)),
                 (HelpPanel.Visible,HelpPanel.Layer,HelpPanel.Hide),
                 (Creatures.Visible,Creatures.Layer,Creatures.Close),
+                (Lockouts.Visible,Lockouts.Layer,Lockouts.Hide),
                 (PetItems.Visible,PetItems.Layer,PetItems.Hide),
                 (InspectPanel.Visible,InspectPanel.Layer,InspectPanel.Hide),
                 (Reading.Visible,Reading.Layer,Reading.Hide),

@@ -240,6 +240,7 @@ Controls (Escape, Controls changes any key, see [keys and views](docs/reference/
 | **V** | Scrollable class spellbook with drag-to-hotbar assignment, optional locked entries, sorting and filters for name, type, level range and category (Buffs, Direct Damage, DoT, HoT, Heal, Debuff, Crowd Control, Pet, Utility, Song) |
 | **U** | Use the nearest door or lever |
 | **Y** | Bestiary: every creature of every zone. `/bestiary` opens it at your target, `/bestiary name` searches |
+| **I** | Lockouts: when you may fight raid bosses in private again |
 | **J** | Quest journal |
 | **G** | Guild window, on a server |
 | **M** | World map (Esc closes) |

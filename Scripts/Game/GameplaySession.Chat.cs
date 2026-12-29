@@ -285,6 +285,7 @@ public partial class GameplaySession
                 case "/inventory": Sheet.Toggle(); break;
                 case "/map": _world.Hud.ToggleWorldMap(); break;
                 case "/journal": Journal.Toggle(); break;
+                case "/lockouts": case "/lockout": Lockouts.Toggle(); break;
                 case "/skills": Skills.Toggle(); break;
                 case "/language": case "/lang": case "/languages": ChooseLanguage(arg); break;
                 case "/aa": case "/alternateadv": Alternate.Toggle(); break;

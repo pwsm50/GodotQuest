@@ -12,7 +12,7 @@ internal partial class ChatUI
         "help ? kill give bot summonmob summongroup summonraid invite kick leave groupcreate raidcreate raidinvite raidkick groupleader raiddisband raidloot trade trader bazaar duel follow split inspect friend ignore join list chat tellsound hidecorpses reply r afk anonymous roleplay lfg played surname autorun turnradius surrender pvp consent guild guildlist guildevents guildrank guildcreate guildinvite guildremove guildleave guildpromote guilddemote guildleader guildmotd guildstatus guildwar guildpeace guilddelete raid rs loot lootrules macros macro stopmacro moblog logmob moblogclear clearmoblog logs log " +
         "say s em me emote sh shout ooc auc auction general yell y g gsay group gu guildsay t tell hail h " +
         "newchat renamechat clear ui tar target con consider faction factions assist ass attack autoattack cast doability melody stopsong " +
-        "sit stand duck book inventory map bestiary journal loc location who w time weather random ran roll camp " +
+        "sit stand duck book inventory map bestiary journal lockouts loc location who w time weather random ran roll camp " +
         "1 2 3 4 5 6 7 8 9 10 11 12").Split(' ').Concat(CampCheck.Game.Social.Emotes.Names).Select(c=>"/"+c).ToArray();
     /// <summary>For the help window. Short forms and gestures are left out.</summary>
     internal static IEnumerable<(string Command,string Hint)> CommandList=>Commands
@@ -127,6 +127,7 @@ internal partial class ChatUI
         "/map"=>"map of the zone",
         "/bestiary"=>"[name] · every creature, or your target",
         "/journal"=>"quests",
+        "/lockouts"=>"when you may fight raid bosses in private again",
         "/skills"=>"your skills",
         "/language"=>"[name] · which language you speak",
         "/loc" or "/location"=>"where you stand",
