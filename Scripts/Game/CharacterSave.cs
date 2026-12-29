@@ -76,7 +76,7 @@ public sealed class CharacterSave
     public bool DebugFlying { get; set; }
     public bool DebugUnkillable { get; set; }
     public bool DebugUnkillableSpawns { get; set; }
-    /// <summary>All abilities are allowed. Hotbars and Melody then hold the debug set and the Other ones the normal set.</summary>
+    /// <summary>All abilities are allowed, in debug mode or after it. Hotbars and Melody then hold the debug set and the Other ones the normal set.</summary>
     public bool DebugAbilities { get; set; }
     public HotbarSave[] OtherHotbars { get; set; } = [];
     public string[] OtherMelody { get; set; } = [];
@@ -101,7 +101,7 @@ public sealed class CharacterSave
     /// <summary>Charges spent of worn items. Missing in older saves.</summary>
     public Dictionary<EquipSlot,int>? GearUsed { get; set; }
     public Dictionary<string,int> Skills { get; set; } = new();
-    /// <summary>Skills set with the debug buttons, for this class only. Missing in older saves.</summary>
+    /// <summary>Skills set with the debug buttons, for this class only. They stay without debug mode. Missing in older saves.</summary>
     public Dictionary<string,int>? DebugSkills { get; set; }
     /// <summary>Lessons still to be had from guild masters, and the highest level that gave any. Missing in saves from before there was training.</summary>
     public int? PracticePoints { get; set; }
@@ -171,7 +171,7 @@ public sealed class CharacterSave
     {
         Level = c.Level;
         Skills = c.OwnSkills();
-        DebugSkills = c.DebugSkills.Count > 0 ? new(c.DebugSkills) : null;
+        DebugSkills = c.DebugSkills.Count > 0 ? c.DebugSkills.Keys.ToDictionary(id => id, c.GetSkill) : null; // practice may have raised them since
         if (c.LearnsByDoing) (PracticePoints, PracticedLevel) = (c.PracticePoints, c.PracticedLevel);
         Languages = new(c.Tongues);
         Tongue = c.Tongue == 0 ? null : c.Tongue;
@@ -263,7 +263,8 @@ public sealed class CharacterSave
         world.SeeAs(g.Character, g.Settings);
         yield return "character";
         g.DropSkyKeys();
-        g.Character.SetAllAbilities(DebugEnabled && DebugAbilities);
+        g.Character.SetAllAbilities(DebugAbilities);
+        g.Character.PaysForAll = !DebugEnabled;
         (g.OtherHotbars,g.OtherMelody) = (OtherHotbars ?? [],OtherMelody ?? []);
         g.Factions.Restore(Factions, FactionChanges);
         g.RestoreQuests(QuestRecord);

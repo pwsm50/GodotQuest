@@ -1,5 +1,28 @@
 # EverQuest changelog
 
+## Unreleased — Hornets of the burned forests
+
+- Half of the roaming hornets of the Burning Woods now live in the burned forests of the southwest and roam all of them, also in worlds that were saved before.
+- Eleven creatures of the Dreadlands and the Overthere and two hornets walked under the land, where nobody could see them. They are on the ground now. See [later zones](docs/reference/later-zones.md#changed-on-purpose).
+
+## Unreleased — The meteorite in the Burning Woods smolders
+
+- The meteorite in its crater is dark crust over glowing cracks now, on burnt ground. It lights the crater, smokes and throws embers, and the air over it shimmers. It is only a look and hurts nobody. See [the meteorite](docs/reference/meteorite.md).
+## Unreleased — Creatures behind you cost less
+
+- The animation of creatures out of view stops, unless their shadow could be seen. They come back into view in the pose they would have had. Blows, sounds and Terrorantula's legs are as before.
+
+## Unreleased — Macros are quicker to write
+
+- The text box of a macro suggests commands while typing, as the chat does, with /pause and /timer too. See [macros](docs/reference/chat-and-reports.md#macros).
+- Duplicate, beside Delete, copies a macro with its icon.
+
+## Unreleased — Abilities from debug mode stay
+
+- What "Use all abilities" gives you stays when debug mode ends: every spell, song and ability of every class, your hotbars with them, and pets and buffs. Raised or lowered skills stay too. All of it lasts through zoning, logging out and restarts. To give it back, press the same button again, or Reset in the skill window.
+- Without debug mode they cost what they normally do: mana, reagents, casting and reuse times. A spell that you never learned does not fizzle and takes no more mana than you can hold, so a warrior casts for nothing.
+- On a server they also stay after the host has taken the debug tools back, and the server does not take them for cheating. See [abilities from debug mode](docs/reference/debug-abilities.md).
+
 ## Unreleased — See what the camera skips
 
 - F12 in debug mode detaches the camera. A second one flies freely and shows what the main camera skips, hidden or in red, with the outline of its view, counts and the boxes that decide. On a server it needs the host's word, like all debug tools. See [the detached camera](docs/reference/detached-camera.md).

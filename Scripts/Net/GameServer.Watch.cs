@@ -32,6 +32,8 @@ internal sealed partial class GameServer
         internal readonly List<double> LongJumps = [];
         /// <summary>The next saves only become the new beginning, because the server cannot know what happened before them.</summary>
         internal int Blind;
+        /// <summary>The host has heard that the character has gifts of the debug tools without ever having had those.</summary>
+        internal bool Claimed;
         internal readonly Queue<string> Events = new();
         internal double Seen;
         /// <summary>Since the last save: the hardest blow with a weapon, and the hardest other one that only an item can explain.</summary>
@@ -50,6 +52,23 @@ internal sealed partial class GameServer
     private bool Prevents => WatchMode == 2;
     /// <summary>Whoever has the debug tools from the host can do everything by right.</summary>
     private bool Watches(Guest guest) => WatchMode > 0 && guest is { Playing: true, Body: null, Account.Debug: false };
+
+    /// <summary>They gave themselves abilities or skills while they had the debug tools, and may use them at any level.</summary>
+    private static bool IsGifted(Guest guest) => guest.Account?.Gifted.Contains(guest.Character) == true;
+
+    /// <summary>A save has come. Only with the debug tools does anybody get all abilities or change skills.</summary>
+    private void NoteGifts(Guest guest)
+    {
+        var account = guest.Account!;
+        if (_store.Of(account).FirstOrDefault(c => c.Id == guest.Character) is not { } save) return;
+        bool has = save.DebugAbilities || save.DebugSkills is { Count: > 0 };
+        if (account.Debug) _store.MarkGifted(account, guest.Character, has);
+        else if (has && !IsGifted(guest) && WatchMode > 0 && RecordOf(guest) is { Claimed: false } record)
+        {
+            record.Claimed = true;
+            Suspect(guest, CheatKind.Character, CheatGrade.Certain, "The character has the abilities or skills of the debug tools, which the host never gave them.", false);
+        }
+    }
 
     private Record RecordOf(Guest guest) => RecordOf(guest.Character);
     private Record RecordOf(string character)
@@ -136,6 +155,7 @@ internal sealed partial class GameServer
     /// <summary>The server has kept a new save. Compares it with the one before.</summary>
     private void Audit(Guest guest, string text)
     {
+        NoteGifts(guest);
         if (WatchMode == 0) { _records.Remove(guest.Character); return; }
         string id = guest.Character;
         var record = RecordOf(id);
@@ -156,8 +176,9 @@ internal sealed partial class GameServer
                 var shared = (_vaults.GetValueOrDefault(account.Name) ?? before.Save.Bank, Newest(account, reading));
                 foreach (var finding in SaveAudit.Compare(before, reading, record.Earned, record.Unexplained, Now, shared, id => QuestDatabase(id)))
                     Suspect(guest, finding.Kind, finding.Grade, finding.Text, false, before.Text == "" ? null : before.Text, reading.Text);
-                int hard = Math.Max(before.Blow, reading.Blow);
-                int strong = Math.Max(FightLimits.Blow(reading.Save.Level), Math.Max(before.Magic, reading.Magic));
+                bool gifted = account.Gifted.Contains(id);
+                int hard = Math.Max(gifted ? FightLimits.Blow(FightLimits.Most) : before.Blow, reading.Blow);
+                int strong = Math.Max(FightLimits.Blow(gifted ? FightLimits.Most : reading.Save.Level), Math.Max(before.Magic, reading.Magic));
                 if (record.Strongest is { } spell && spell.Amount > strong)
                     Suspect(guest, CheatKind.Damage, CheatGrade.Likely, $"Struck {spell.On} for {spell.Amount:N0} with a spell. Nothing that the character can cast or has does more than {strong:N0}.", false, before.Text, reading.Text);
                 if (record.Hardest is { } blow && blow.Amount > hard)
@@ -203,7 +224,7 @@ internal sealed partial class GameServer
         var guest = someone?.Keeper ?? someone;
         if (guest == null || !Watches(guest) || amount <= 0) return amount;
         var record = RecordOf(guest);
-        int level = Math.Max(someone!.Look!.Level, pet ? npc.Def.Level : 0), usual = FightLimits.Blow(level), most = Math.Max(usual, FightLimits.AnyItem);
+        int level = someone == guest && IsGifted(guest) ? FightLimits.Most : Math.Max(someone!.Look!.Level, pet ? npc.Def.Level : 0), usual = FightLimits.Blow(level), most = Math.Max(usual, FightLimits.AnyItem);
         string name = npc.Def.Name;
         float far = at.DistanceTo(new Vector3(npc.WorldX, npc.WorldY, npc.WorldZ));
         if (far > FarMeters)
@@ -251,9 +272,9 @@ internal sealed partial class GameServer
         var someone = SomeoneOf(id);
         var guest = someone?.Keeper ?? someone;
         if (guest == null || !Watches(guest)) return;
-        int most = FightLimits.Tick(someone!.Look!.Level);
+        int level = someone == guest && IsGifted(guest) ? FightLimits.Most : someone!.Look!.Level, most = FightLimits.Tick(level);
         if (-effect.HpPerTick <= most) return;
-        Suspect(guest, CheatKind.Effect, CheatGrade.Certain, $"Put {Plainly(effect.Name)} on {npc.Def.Name}, which takes {-effect.HpPerTick:N0} every six seconds. At level {someone.Look.Level} no spell takes more than {most:N0}.", Prevents);
+        Suspect(guest, CheatKind.Effect, CheatGrade.Certain, $"Put {Plainly(effect.Name)} on {npc.Def.Name}, which takes {-effect.HpPerTick:N0} every six seconds. At level {level} no spell takes more than {most:N0}.", Prevents);
         if (Prevents) effect.HpPerTick = -most;
     }
 

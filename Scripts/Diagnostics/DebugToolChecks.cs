@@ -164,9 +164,52 @@ internal static class DebugToolChecks
         Check(combat.MelodySlots[0]=="bard_chant_of_battle","the Melody slots survive the reload");
         c.AddEffect(new ActiveEffect { Id="shaman_feet_like_cat",Name="Feet like Cat",DurationSeconds=60,RemainingSeconds=60 });
 
+        // Everything stays when debug mode ends, at ordinary costs.
+        c.SetDebugSkill(SkillDatabase.Swimming,c.GetSkill(SkillDatabase.Swimming)+20);
+        int swims=c.GetSkill(SkillDatabase.Swimming);
         game.Escape.SetDebugEnabled(false);
         await Frames();
-        Check(!c.AllAbilities && Slots()==slots,"turning debug mode off brings the hotbars and Melody back");
+        Check(c.AllAbilities && !c.IsEffortless && AbilityDatabase.All.All(c.CanUse) && game.ActionBar.Snapshot()[0].Slots[11]=="wizard_frost_bolt","without debug mode all abilities and the hotbar stay");
+        Check(c.GetSkill(SkillDatabase.Swimming)==swims && c.HasEffect("shaman_feet_like_cat"),"so do raised skills and buffs");
+        bool Bolt()
+        {
+            combat.StopSong();
+            while(combat.GetCooldownRemaining("wizard_frost_bolt")>0 || combat.IsCasting) combat.Tick(.1f);
+            (mob.X,mob.Y,mob.Z,mob.Hp)=(world.Player!.GlobalPosition.X,world.Player.GlobalPosition.Y,world.Player.GlobalPosition.Z,mob.MaxHp);
+            if(!combat.TryUseAbility("wizard_frost_bolt",mob)) return false;
+            for(int i=0;i<200 && combat.IsCasting;i++) { (mob.X,mob.Y,mob.Z)=(world.Player.GlobalPosition.X,world.Player.GlobalPosition.Y,world.Player.GlobalPosition.Z); combat.Tick(.1f); }
+            return mob.Hp<mob.MaxHp;
+        }
+        Check(c.MaxMana==0 && Bolt() && Bolt(),"a warrior casts a wizard's spell in normal play");
+        save=new CharacterSave();
+        save.Capture(world);
+        save=JsonSerializer.Deserialize<CharacterSave>(JsonSerializer.Serialize(save))!;
+        Check(!save.DebugEnabled && save.DebugAbilities,"the save has them without debug mode");
+        c.SetAllAbilities(false);
+        c.ResetDebugSkills();
+        save.Restore(world);
+        await Frames();
+        Check(!game.Escape.DebugEnabled && c.AllAbilities && !c.IsEffortless && c.GetSkill(SkillDatabase.Swimming)==swims && game.ActionBar.Snapshot()[0].Slots[11]=="wizard_frost_bolt" && Bolt(),"and brings them back");
+        var wizard=new CharacterDraft { Name="Tester",Race=RaceId.HighElf,Class=ClassId.Wizard };
+        wizard.Deity=CharacterCreationRules.GetAvailableDeities(wizard.Race,wizard.Class).FirstOrDefault();
+        wizard.SetBonus(StatId.Intelligence,CharacterCreationRules.BonusAttributePoints);
+        var mage=new CharacterState(wizard);
+        mage.SetLevel(10);
+        mage.SetAllAbilities(true);
+        var dear=AbilityDatabase.All.Where(a=>a.Kind==AbilityKind.Spell && !a.IsAlternate).MaxBy(a=>a.ManaCost)!;
+        Check(mage.ManaFor(dear)==0,"in debug mode nothing costs mana");
+        mage.PaysForAll=true;
+        Check(mage.MaxMana>0 && mage.ManaFor(dear)==mage.MaxMana && mage.ManaFor(AbilityDatabase.Get("wizard_frost_bolt")!)>0,$"after it {dear.Name} takes all {mage.MaxMana} mana of a level 10 wizard instead of {dear.ManaCost:0}");
+
+        // The button takes them back.
+        game.Escape.SetDebugEnabled(true);
+        Check(c.IsEffortless,"with debug mode they are free again");
+        c.ResetDebugSkills();
+        c.AddEffect(new ActiveEffect { Id="shaman_feet_like_cat",Name="Feet like Cat",DurationSeconds=60,RemainingSeconds=60 });
+        game.SetAllAbilities(false);
+        game.Escape.SetDebugEnabled(false);
+        await Frames();
+        Check(!c.AllAbilities && Slots()==slots,"turning Use all abilities off brings the hotbars and Melody back");
         Check(Math.Abs(game.ActionBar.Snapshot()[0].Scale-1.2f)<.01f,"a resized hotbar stays resized");
         Check(State()==before,"level, experience, skills, abilities and gear are unchanged");
         Check(combat.Pet==null && !combat.IsMelodyEnabled && c.ActiveEffects.All(e=>AbilityDatabase.ForEffect(e.Id) is not {} a || e.IsDebuff || c.HasLearned(a.Id)),"borrowed pets, songs and buffs end");

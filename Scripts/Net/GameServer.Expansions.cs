@@ -81,6 +81,8 @@ internal sealed partial class GameServer
         }
         var account = _guests.Values.FirstOrDefault(g => g.Look?.Name.Equals(name, StringComparison.OrdinalIgnoreCase) == true)?.Account ?? _store.Owner(name);
         if (account == null) { GD.Print("There is nobody of that name."); return; }
+        // Their last save may be older than what they have just given themselves.
+        if (account.Debug) foreach (var guest in _guests.Values.Where(g => g.Account == account && g.Playing)) _store.MarkGifted(account, guest.Character, true);
         _store.LetDebug(account, !account.Debug);
         foreach (var guest in _guests.Values.Where(g => g.Account == account)) Send(guest, Msg.Debugging, w => w.Write(account.Debug));
         Log($"{account.Name} {(account.Debug ? "now has" : "no longer has")} the debug tools.");

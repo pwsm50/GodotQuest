@@ -81,7 +81,7 @@ internal static class OnlineChecks
             server.BeginErrorReadLine();
             await Until(() => Said("Type help for commands"), "the server's start");
             // The second player of the other checks kills with a single blow and is here and there at once, which the server would not let happen.
-            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") is not ("cheats" or "lifts")) Tell("cheating off");
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") is not ("cheats" or "lifts" or "gifts")) Tell("cheating off");
             await Wait(.3);
         }
         void Tell(string command) => server!.StandardInput.WriteLine(command);
@@ -183,6 +183,12 @@ internal static class OnlineChecks
             Check(true, "the list of servers says how many are playing");
             await Picture("2b-servers", .5);
             app.LoginPage!.FindChildren("*", "Button", true, false).OfType<Button>().First(b => b.Text == "Back").EmitSignal(BaseButton.SignalName.Pressed);
+
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "meteorite")
+            {
+                Tell("expansions kunark"); // the Burning Woods are closed on a new server
+                await Until(() => friend.Expansion == Expansions.Kunark, "word of the opened expansion", 10);
+            }
 
             // The first player's character is made on the server.
             app.Menu!.ShowCreation();
@@ -388,6 +394,11 @@ internal static class OnlineChecks
                 Check(await FearPortalChecks.RunIn(game, app.World, Check), "every race runs into the portal to the Plane of Fear on a server");
                 return failures == 0;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "meteorite")
+            {
+                Check(await MeteoriteChecks.Run(game, app.World, (name, wait) => Picture(name, (float)wait)), "the meteorite smolders on a server");
+                return failures == 0;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "melody")
             {
                 await MelodyChecks.Run(game, app.World, name => Picture(name, .2));
@@ -422,6 +433,12 @@ internal static class OnlineChecks
                 await Until(() => app.World != old && app.World?.Gameplay != null && !app.Entering, "the way back", 60);
                 await Until(() => app.World!.Gameplay!.Tombstones.Places.SequenceEqual([marked]), "the tombstone after a lost connection", 10);
                 Check(true, "after a lost connection the tombstone is back");
+                return failures == 0;
+            }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "unseen")
+            {
+                await Until(() => game.HasCreatures, "the server's creatures", 30);
+                await UnseenChecks.World(game, app.World!, Check);
                 return failures == 0;
             }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "cull")
@@ -647,6 +664,11 @@ internal static class OnlineChecks
                 await MacroIconChecks.Run(game, Check, Wait, name => Picture(name, .3));
                 return failures == 0;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "macrotext")
+            {
+                await MacroTextChecks.Run(game, Check, Wait, name => Picture(name, .3));
+                return failures == 0;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "fellows")
             {
                 await Fellows(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until);
@@ -754,6 +776,18 @@ internal static class OnlineChecks
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "songguards")
             {
                 await OnlineSongChecks.Guards(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until);
+                return failures == 0;
+            }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "gifts")
+            {
+                await DebugGiftChecks.Online(app, friend, guest, files, Tell, Check, Until, async () =>
+                {
+                    app.World!.Gameplay!.Escape.Open();
+                    app.World.Gameplay.Escape.CampToRoster();
+                    await Until(() => app.SelectReady && app.World == null && app.Menu?.Select != null, "character select on the server");
+                    Press("EnterWorld");
+                    await Until(() => app.World?.Gameplay != null && !app.Entering, "the way back in");
+                });
                 return failures == 0;
             }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "effects")
