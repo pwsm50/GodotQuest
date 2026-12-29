@@ -735,7 +735,8 @@ internal sealed partial class GameServer : Node
                 break;
             default: return;
         }
-        string line = $"[{kind}] {speaker}{(kind == UI.ChatKind.Tell ? " to " + to : "")}: {text}";
+        // Only what is said in the open. Tells, groups, guilds and raids are private, and nothing private ever comes along with a report by itself.
+        string line = kind is UI.ChatKind.Say or UI.ChatKind.Emote or UI.ChatKind.Yell or UI.ChatKind.Shout or UI.ChatKind.Ooc or UI.ChatKind.Auction or UI.ChatKind.General ? $"[{kind}] {speaker}: {text}" : "";
         Overhear(from, line);
         foreach (var g in hear.ToList()) { Overhear(g, line); Say(g); }
         void Say(Guest g) => Send(g, Msg.Chat, w => { w.Write(channel); w.Write(speaker); w.Write(text); tongue.Write(w); });

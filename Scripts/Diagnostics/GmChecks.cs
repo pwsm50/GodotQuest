@@ -180,10 +180,14 @@ internal static class GmChecks
         friend.Say(ChatKind.Ooc, "", "something very rude");
         await Until(() => Shows("something very rude"), "the rude words", 5);
         await Wait(2);
+        friend.Say(ChatKind.Tell, first, "my secret word");
+        await Until(() => Shows("my secret word"), "the secret", 5);
+        Game().ChatInput("/tell Second another secret");
         Game().ChatInput("/report Second rude words");
         await Until(() => Shows("Your report about Second"), "the report", 8);
         string petitions = File.ReadAllText(Path.Combine(files, "petitions.json"));
-        Check(petitions.Contains("something very rude"), "a report brings what the player has heard");
+        Check(petitions.Contains("something very rude"), "a report brings what was said in the open");
+        Check(!petitions.Contains("secret") && !petitions.Contains("[Tell]"), "and no tell at all");
         Check(!(await Answer("petitions")).Contains("rude"), "whoever it is about does not get to see it");
 
         // The host's own game master.
