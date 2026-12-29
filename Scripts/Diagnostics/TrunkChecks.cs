@@ -61,6 +61,15 @@ internal static class TrunkChecks
         return world.WorldRoot.GetWorld3D().DirectSpaceState.IntersectRay(query).Count > 0;
     }
 
+    /// <summary>The ground beside a trunk. Its roots may end far below, and look like a floor there.</summary>
+    private static float Beside(WorldSession world, ZoneTrunks.Trunk t)
+    {
+        float floor = float.NaN;
+        for (int way = 0; way < 4 && float.IsNaN(floor); way++)
+            floor = world.OpenGround(t.Middle.X + (way < 2 ? way * 2 - 1 : 0) * (t.Radius + 1f), t.Middle.Y + (way < 2 ? 0 : way * 2 - 5) * (t.Radius + 1f));
+        return floor;
+    }
+
     private static (int Blocked, int Tried, int Hanging) Rays(WorldSession world)
     {
         int blocked = 0, tried = 0, hanging = 0;
@@ -68,10 +77,7 @@ internal static class TrunkChecks
         for (int k = 0; k < trees.Length; k += Math.Max(1, trees.Length / 300))
         {
             var t = trees[k];
-            // The ground beside it: roots may end far below, and look like a floor there.
-            float floor = float.NaN;
-            for (int way = 0; way < 4 && float.IsNaN(floor); way++)
-                floor = world.OpenGround(t.Middle.X + (way < 2 ? way * 2 - 1 : 0) * (t.Radius + 1f), t.Middle.Y + (way < 2 ? 0 : way * 2 - 5) * (t.Radius + 1f));
+            float floor = Beside(world, t);
             if (float.IsNaN(floor) || floor > t.High - 2f) continue;
             Vector3 middle = new(t.Middle.X, floor + 1.4f, t.Middle.Y), side = new(t.Radius + 1f, 0, 0);
             bool At(float up) => Hits(world, middle - side + Vector3.Up * up, middle + side + Vector3.Up * up);
@@ -116,7 +122,7 @@ internal static class TrunkChecks
         for (int k = 0; k < trees.Length && tried < 8; k += Math.Max(1, trees.Length / 40))
         {
             var t = trees[k];
-            float floor = world.ClosestFloor(t.Middle.X, t.Middle.Y, t.Low + 1f, 60f, float.NaN);
+            float floor = Beside(world, t);
             Vector3 from = new(t.Middle.X - t.Radius - 3f, 0, t.Middle.Y);
             from.Y = world.ClosestFloor(from.X, from.Z, floor, 2f, float.NaN);
             if (float.IsNaN(floor) || float.IsNaN(from.Y) || t.Low > floor + .5f || world.IsInTrunk(from)) continue;
@@ -141,7 +147,7 @@ internal static class TrunkChecks
             float went = new Vector2(player.GlobalPosition.X - start.X, player.GlobalPosition.Z - start.Z).Length();
             GD.Print($"TRUNKS      {t.Radius * 2:0.0} m wide: ran {went:0.0} m from {start}, no closer than {closest:0.0} m to its middle");
             if (went > .8f && closest > t.Radius * .6f && closest < t.Radius + 2f) stopped++;
-            if (tried == 1 && capture != null) await capture("trunk", .3);
+            if (tried <= 4 && capture != null) await capture($"trunk-{world.ZoneCode}-{tried}", .3);
         }
         Check(tried > 0 && stopped == tried, $"{stopped} of {tried} trunks stop the player");
 
@@ -149,7 +155,7 @@ internal static class TrunkChecks
         int free = 0, put = 0;
         for (int k = 0; k < trees.Length && put < 50; k += Math.Max(1, trees.Length / 50))
         {
-            float floor = world.ClosestFloor(trees[k].Middle.X, trees[k].Middle.Y, trees[k].Low + 1f, 60f, float.NaN);
+            float floor = Beside(world, trees[k]);
             Vector3 place = new(trees[k].Middle.X, floor, trees[k].Middle.Y);
             if (float.IsNaN(floor) || !world.IsInTrunk(place)) continue;
             put++;
