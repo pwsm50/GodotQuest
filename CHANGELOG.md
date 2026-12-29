@@ -4,6 +4,10 @@
 
 - Clouds, sun, moon and stars no longer vanish in the hot air over a fire. The same goes for the sky seen through ice and water.
 
+## Unreleased — Faction messages you can see
+
+After a kill, the chat now says first who died and how much experience you got, then which standings changed, then the loot. Before, the faction lines came first and got lost above the loot and the sales. They are green now and have their own kind, Faction, which each chat window can show or hide. A kill that gives no experience is named as well.
+
 ## Unreleased — The last creatures without their own class data
 
 - 32 summoned pets of the Plane of Sky and 12 people of Neriak and Halas now have the class, resists, mana and spells of their source. The game had guessed their class from their names, or taken it from the guild they train for.
@@ -19,6 +23,10 @@
 
 - Buffs and debuffs cast by creatures, pets and items show the icon of their spell, in the target window and everywhere else. Before, they all had the same shield or bolt.
 - Stuns from a bash, Disarm, Sneak, Hide and the weakness after a resurrection have an icon too.
+
+## Unreleased — Health and mana below names
+
+- The names over creatures no longer have health numbers. Thin bars below the name show health, and mana for those that have some. They follow the look chosen under Escape, Graphics, Bars.
 
 ## Unreleased — Con colors
 

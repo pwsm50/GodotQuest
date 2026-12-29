@@ -21,7 +21,7 @@ public partial class GameplaySession
 
     private void WireFactions()
     {
-        Factions.Message += text => Say(ChatKind.System, text);
+        Factions.Message += text => Say(ChatKind.Faction, text);
         // A kill can change standings while the spawns are being walked through, so this waits for the next tick.
         Factions.Changed += () => _reweigh = true;
         Character.EquipmentChanged += () => _reweigh = true;

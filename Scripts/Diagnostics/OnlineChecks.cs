@@ -1186,6 +1186,15 @@ internal static class OnlineChecks
             game.Combat.Anger(game.MobOf(mage)!, 500);
             await Until(() => casts > 0 || !game.Character.IsAlive, "a spell", 60);
             Check(casts > 0, $"{mage.Name}, level {mage.Def.Level}, casts at the first player and the second sees it");
+            // The server keeps its mana, and both games show the bar.
+            Check(mage.ManaPart >= 0 && game.Actors.BarsForTest(mage.Id) is { Mana: >= 0 }, "it has a mana bar below its name");
+            int most = game.MobOf(mage)!.MaxMana;
+            game.Combat.Far!.Drain(game.MobOf(mage)!, most / 2);
+            await Until(() => vitals.GetValueOrDefault(mage.Number) is { Mana: > 0 } v && v.Mana < most * 3 / 4 || !mage.IsAlive, "the mana it lost", 10);
+            await Wait(.3);
+            var bars = game.Actors.BarsForTest(mage.Id);
+            int left = vitals.GetValueOrDefault(mage.Number).Mana * 100 / most;
+            Check(left < 75 && bars is { } b && Math.Abs(b.Mana * 100 - left) < 15, $"the second player is told {left}% mana, and the first one's bar shows {bars?.Mana:P0}");
             GD.Print("ONLINE      " + string.Join(" | ", game.Chat.Texts.TakeLast(8)));
             Ask(Msg.Hit, mage, w => { w.Write(100000); w.Write(false); w.Write(false); w.Write(false); });
             await Until(() => !mage.IsAlive, "the caster's death", 5);
@@ -1609,10 +1618,13 @@ internal static class OnlineChecks
         await Until(() => known.DistanceTo(new Vector3(prey.WorldX, prey.WorldY, prey.WorldZ)) < 40f, "the server to know that the player is near", 10);
         long experience = game.Character.Experience;
         hunted = prey.Number;
+        var hated = FactionTable.Hits(prey.Def.FactionGroup);
+        int heard = game.Chat.Texts.Count();
         friend.Tell(Msg.Hit, w => { w.Write(prey.Number); w.Write(1_000_000); w.Write(false); w.Write(false); w.Write(false); });
         await Until(() => !prey.IsAlive && end != null, "the kill", 5);
         await Wait(.3);
         Check(game.Character.Experience > experience && prey.LootIsOthers && end is { Credited: true, Loot: true }, $"a friend's kill nearby teaches both ({game.Character.Experience - experience}, {prey.Name} of level {prey.Def.Level}), and the loot is the friend's");
+        Check(hated.Keys.All(f => game.Chat.Texts.Skip(heard).Any(t => t.StartsWith($"Your faction standing with {FactionTable.Name(f)} "))), $"and moves the player's standings as well, with a line for each ({hated.Count})");
         game.Character.SetLevel(8);
 
         // A guard at peace has the server's numbers in every game, and turns on whoever hits it. One press is enough.

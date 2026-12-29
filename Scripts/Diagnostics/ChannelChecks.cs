@@ -49,7 +49,7 @@ internal static class ChannelChecks
         check(chat.WindowCount == start + 1 && Shows(combat, "old-Combat.") && Shows(combat, "new-Combat.") && !Shows(combat, "new-Say.") && !Shows(0, "Combat.") && Shows(0, "new-System."), "a Combat window takes the lines of the fight out of the first one, also the old ones");
         foreach (string title in new[] { "Talk", "Group and raid", "Loot and quests", "System" }) await Pick(0, "New", title);
         Write("late");
-        var missing = Enum.GetValues<UI.ChatKind>().Where(k => Enumerable.Range(0, chat.WindowCount).Count(w => Shows(w, $"late-{k}.")) != (k is UI.ChatKind.System or UI.ChatKind.Reports ? 2 : 1)).ToList();
+        var missing = Enum.GetValues<UI.ChatKind>().Where(k => Enumerable.Range(0, chat.WindowCount).Count(w => Shows(w, $"late-{k}.")) != (k is UI.ChatKind.System or UI.ChatKind.Reports or UI.ChatKind.Faction ? 2 : 1)).ToList();
         check(chat.WindowCount == start + 5 && missing.Count == 0, $"with all of them each kind of line is in one window, and the first keeps the last of its own {string.Join(", ", missing)}");
         var places = chat.PanelsForTest.Select(p => p.GetRect()).ToList();
         var bar = game.ActionBar.SlotButtonForTest(0).GetParent<Control>();
