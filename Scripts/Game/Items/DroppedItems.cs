@@ -189,6 +189,7 @@ internal static class DroppedItems
             HastePct = row.Haste,
             IsMagic = flags.Contains("Magic"),
             IsNoDrop = flags.Contains("No Drop"),
+            IsStaffOnly = flags.Contains("No Drop") && StaffShops.Has(row.Eq),
             IsLore = flags.Contains("Lore"),
             IsNoRent = flags.Contains("No Rent"),
             Races = row.Races?.Split(", ", StringSplitOptions.RemoveEmptyEntries).Select(r => Enum.Parse<Characters.RaceId>(r.Replace(" ", ""))).ToHashSet(),

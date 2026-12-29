@@ -39,7 +39,7 @@ Spells are counted once for each class, with what came before. See [class spells
 
 A character of a race, class or level that has been closed again stays as it is. It can be played, but a server lets nobody new begin that way.
 
-Each also brings its portal spells for druids and wizards. With everything open 174 of the 176 zones can be reached. Sunset Home was for EverQuest's own staff, and the Plane of War never opened.
+Each also brings its portal spells for druids and wizards. With everything open 174 of the 176 zones can be reached. [Sunset Home](sunset-home.md) is for game masters, and the Plane of War never opened.
 
 ## Where the game differs
 

@@ -120,6 +120,7 @@ public sealed partial class CombatEngine
 
     private string? WhyNoUse(ItemUse use, ItemClick click, MobSpell spell)
     {
+        if (use.Item.IsStaffOnly && !_player.IsStaff) return StaffShops.NotYours;
         if (_player.IsHelpless) return "You cannot act.";
         if (_player.IsInvulnerable) return InvulnerableMessage;
         if (_player.IsSilenced) return "You are silenced.";
@@ -140,6 +141,7 @@ public sealed partial class CombatEngine
     }
 
     /// <summary>The effects that do something here, by EverQuest's numbers: at once (LandOnPlayer, LandOnMob) or for a while (SpellEffects).</summary>
+    internal static bool WorksForTest(int effect) => Works.Contains(effect);
     private static readonly HashSet<int> Works = new()
     {
         0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 18, GoodwillEffect, Mounts.Summons, 20, 21, 22, 23, 24, 26, 27, 28, 29, 30, 31, 32, 33, 35, 36, 40, Destroys, 42, 46, 47, 48, 49, 50, 55, 57, 58, 59,

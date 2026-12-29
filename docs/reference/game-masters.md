@@ -59,6 +59,7 @@ A targeted player can stand in for the name. Times are written `30m`, `12h` or `
 - A report about somebody of the staff goes only to a higher rank, or to the host.
 - Everything is in `gmlog.txt`, and what was done to a player also in `/gmhistory`.
 - GMs do not get the debug tools. The host gives those with `debug name`.
+- GMs alone may enter [Sunset Home](sunset-home.md), where armor, weapons and tools wait for them: `/gmzone cshome`. `/gmgive` does not give those to anybody else.
 
 ## What EverQuest had
 

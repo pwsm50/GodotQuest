@@ -524,6 +524,7 @@ public partial class GameplaySession
     private void TickCopies(float dt)
     {
         SendOutTooLow();
+        SendOutOfSunsetHome();
         if (_copiesSwept || Entering) return;
         _copiesSwept = true;
         PlaceExit();

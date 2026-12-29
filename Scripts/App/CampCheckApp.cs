@@ -746,6 +746,14 @@ public abstract partial class CampCheckApp : Node3D
                 catch (Exception e) { GD.Print("REPOP failed "+e); Leave(1); }
                 return;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_STAFF_ONLY") == "1")
+            {
+                await StartWorldAsync(opts,false,CreateDefaultDraft(),CampCheck.Game.Items.StaffShops.Zone,null,"Sunset Home checks");
+                if (_session?.Gameplay is not {} staffGame) { Leave(1); return; }
+                try { StaffChecks.Run(staffGame); Leave(0); }
+                catch (Exception e) { GD.Print("STAFF failed "+e); Leave(1); }
+                return;
+            }
             string creatures = OS.GetEnvironment("CAMP_CHECK_BESTIARY_ONLY");
             if (creatures != "")
             {

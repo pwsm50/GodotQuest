@@ -499,7 +499,7 @@ internal sealed partial class GameServer : Node
             ?? (CharacterCreationRules.ValidateName(look.Name) is { Length: > 0 } wrong ? wrong : null);
         if (!Enum.IsDefined((RaceId)look.Race) || !Enum.IsDefined((ClassId)look.Class) || !Enum.IsDefined((GenderId)look.Gender)) problem ??= "This server does not know such a character.";
         problem ??= _guests.Values.Any(g => g != guest && g.Playing && g.Look!.Name.Equals(look.Name, StringComparison.OrdinalIgnoreCase)) || _bots.Values.Any(b => b.Called.Equals(look.Name, StringComparison.OrdinalIgnoreCase)) ? "That name is already in use on this server." : null;
-        problem ??= WhyClosed(guest, guest.Zone != "" && guest.Character == character ? guest.Zone : _store.Of(guest.Account!).FirstOrDefault(c => c.Id == character)?.Zone ?? "", zone);
+        problem ??= WhyClosed(guest, guest.Zone != "" && guest.Character == character ? guest.Zone : _store.Of(guest.Account!).FirstOrDefault(c => c.Id == character)?.Zone ?? "", zone, character);
         problem ??= WhyNotCopy(guest, character, zone) ?? (_copies.TryGetValue(zone, out var copy) && !Visits(character, zone) && IsFullFor(copy, character) ? RaidCopies.NoRoom(copy.Gate) : null);
         Send(guest, Msg.Entered, w => w.Write(problem ?? ""));
         if (problem != null) { Log($"{Describe(guest)} may not enter: {problem}"); return; }

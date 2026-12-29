@@ -109,6 +109,10 @@ internal sealed partial class OnlineClient : Node
     internal event Action<int>? Unlocked;
     /// <summary>The host lets this account use the debug tools.</summary>
     internal bool MayDebug { get; private set; }
+    /// <summary>What the character is among the game masters. Null until the server says so, which it does right after they enter a zone.</summary>
+    internal StaffRank? Rank { get; set; }
+    /// <summary>May enter Sunset Home and use what they hand out there. The server decides about the way in by itself.</summary>
+    internal bool IsStaff => MayDebug || Rank is null or >= StaffRank.GameMaster;
     internal event Action? DebugChanged;
     /// <summary>Of whoever takes what the server owes. Null on the way between two zones: the server sends it again on arrival.</summary>
     internal Till? Till = new();
@@ -565,16 +569,20 @@ internal sealed partial class OnlineClient : Node
     // ------------------------------------------------------------------------------------------------ in the world
 
     /// <summary>Comes into a zone, from character select or from another zone. Returns why not, or null.</summary>
+    private string _entered = "";
+
     internal async Task<string?> EnterAsync(string character, string zone, PlayerLook look, PlayerMove move)
     {
         try
         {
+            if (character != _entered) Rank = null;
             var answer = Await(Msg.Entered);
             Send(Msg.Enter, w => { w.Write(character); w.Write(zone); look.Write(w); move.Write(w); });
             using var r = Wire.Open(await answer);
             r.ReadByte();
             if (r.ReadString() is { Length: > 0 } problem) return problem;
             _holdSaves = false;
+            _entered = character;
             return null;
         }
         catch (OnlineException ex) { return ex.Message; }

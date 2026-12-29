@@ -338,6 +338,18 @@ public sealed partial class CharacterState
     internal bool DebugUnkillable { get; set; }
     /// <summary>The staff of the server keeps them out of everything: hidden, or frozen. Never saved.</summary>
     internal bool Warded { get; set; }
+    private bool _isStaff = true;
+    /// <summary>May use the gear of the game masters. In a private world the player is the host. On a server its host decides.</summary>
+    internal bool IsStaff
+    {
+        get => _isStaff;
+        set
+        {
+            if (value == _isStaff) return;
+            _isStaff = value;
+            GearChanged();
+        }
+    }
     public bool IsAlive => _hp > DeadHp;
     /// <summary>Alive, but without health: lies on the ground and can do nothing.</summary>
     public bool IsUnconscious => IsAlive && _hp <= 0;
@@ -691,6 +703,7 @@ public sealed partial class CharacterState
     /// <summary>Why this character may not wear the item at all.</summary>
     internal string? NotFor(ItemDef item)
     {
+        if (item.IsStaffOnly && !IsStaff) return StaffShops.NotYours;
         if (!item.AllowsClass(Class.ToString())) return "Your class cannot equip that item.";
         if (item.Races?.Contains(Race) == false) return "Your race cannot equip that item.";
         if (item.Deities != 0 && (item.Deities & FactionTable.DeityBit(Deity)) == 0) return "Your deity does not allow that item.";
@@ -716,7 +729,7 @@ public sealed partial class CharacterState
 
     /// <summary>What is left of an item's number below its recommended level.</summary>
     internal int Scaled(ItemDef item, int value)
-        => _level >= item.RecommendedLevel ? value : (int)MathF.Round((float)value * _level / item.RecommendedLevel, MidpointRounding.AwayFromZero);
+        => item.IsStaffOnly && !IsStaff ? 0 : _level >= item.RecommendedLevel ? value : (int)MathF.Round((float)value * _level / item.RecommendedLevel, MidpointRounding.AwayFromZero);
 
     private int StatFrom(ItemDef item, string code) => Scaled(item, item.Stat(code));
 
@@ -963,7 +976,7 @@ public sealed partial class CharacterState
         var worn = new Dictionary<string, ActiveEffect>();
         foreach (ItemDef item in EquippedItems())
         {
-            if (item.Worn is not { } source || ItemSpells.Get(source.SpellId) is not { } spell) continue;
+            if (item.IsStaffOnly && !IsStaff || item.Worn is not { } source || ItemSpells.Get(source.SpellId) is not { } spell) continue;
             if (Combat.SpellEffects.Build(spell, source.Level > 0 ? source.Level : _level, _level, onPlayer: true, new Random(1)) is not { } effect) continue;
             effect.Id = ActiveEffect.WornPrefix + spell.Id;
             effect.Source = item.Name;

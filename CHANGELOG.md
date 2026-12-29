@@ -1,5 +1,10 @@
 # EverQuest changelog
 
+## Unreleased — Sunset Home for game masters
+
+- The 28 people of Sunset Home are back. 13 of them hand out what EverQuest's staff wore and used: 129 items, from the armor of Despair, Honor and the Seas to the Belt of Translocation. GM gear is free.
+- On a server only GMs and those with the host's debug tools get in, and only for them the gear works. In a private world it is open to the player. See [Sunset Home](docs/reference/sunset-home.md).
+
 ## Unreleased — Game masters
 
 - The host of a server can make characters Guides, Senior Guides or GMs: `gm <character> [guide, senior, gm or off]` in the server's window, or on the settings page. Others see the rank at the name and in `/who`.
