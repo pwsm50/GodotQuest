@@ -590,7 +590,11 @@ public static class SelfTestRunner
                 Check(game.StartZoneFallback && !string.IsNullOrEmpty(game.ZoneNotice), "unconverted start zone falls back with a HUD notice");
 
                 // Targeting + target ring.
+                // The guild hall's walls hide the creatures outside, except in debug mode.
+                bool inDebug = gs.Escape.DebugEnabled;
+                gs.Escape.SetDebugEnabled(true);
                 bool cycled = gs.CycleTarget();
+                gs.Escape.SetDebugEnabled(inDebug);
                 Check(cycled && gs.Target != null && gs.Target.Def.IsAttackable && (gs.Actors.TargetRingVisible || gs.Actors.TargetOutlineVisible),
                     $"Tab targeting picks an attackable mob ({gs.Target?.Name}) and shows the target ring");
 

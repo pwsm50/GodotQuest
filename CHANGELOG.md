@@ -3,6 +3,9 @@
 ## Unreleased — Chardok's banners no longer flicker
 
 - The lower part of the banners in Chardok flickered between light and dark, because their front and back were drawn in the same spot. Now each side shows only from its own side, in every zone that has such banners, fences or pools. No zone has to be prepared again. See [sheets back to back](docs/reference/texture-looks.md#sheets-back-to-back).
+## Unreleased — No targets through walls
+
+- Tab and the keys for the nearest player and villager no longer find anybody behind walls, ground or closed doors. In debug mode they still do. See [controls](docs/reference/controls.md#targets).
 
 ## Unreleased — Hornets of the burned forests
 
