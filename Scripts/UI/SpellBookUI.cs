@@ -82,7 +82,7 @@ public partial class SpellBookUI : CanvasLayer, ILook
         var cats = new List<string>();
         bool hasFlag(params string[] names) =>
             a.Flags.Any(f => names.Any(n => string.Equals(f, n, StringComparison.OrdinalIgnoreCase)));
-        bool crowdControl = hasFlag("stun", "mez", "root", "fear", "charm", "lull") || a.SlowPct > 0f;
+        bool crowdControl = hasFlag("stun", "mez", "root", "fear", "charm", "lull") || a.Spell?.Has(22, 23, 31) == true || a.SlowPct > 0f;
         bool dot = a.HpPerTick < 0;
         bool hot = a.HpPerTick > 0;
         bool directDamage = a.DamageMax > 0f || a.DamageMin > 0f || a.IsAttack || a.IsShot;
@@ -122,7 +122,7 @@ public partial class SpellBookUI : CanvasLayer, ILook
         _root = Root(this, "SpellBookRoot");
         var p = Window(_root, 1760, 1584, "SPELL BOOK", "Songs, spells and abilities of your calling", "book", Close,
             out _badge, out _, "■   Available      ▪   Locked until level", $"Levels 1–{ClassicLeveling.LastLevel}");
-        _search = At(p, new LineEdit { PlaceholderText = "Search songs and abilities…", ClearButtonEnabled = true }, 54, 192, 568, 72);
+        _search = At(p, new LineEdit { PlaceholderText = "Search by name or effect…", ClearButtonEnabled = true }, 54, 192, 568, 72);
         Field(_search);
         _search.TextChanged += _ => ApplyFilters();
         string[] names = ["All", "Spells", "Songs", "Abilities"];
@@ -205,9 +205,8 @@ public partial class SpellBookUI : CanvasLayer, ILook
         for (int i = 0; i < 4; i++) Mark(_types[i], _type == i);
         int lo = (int)Math.Min(_min.Value, _max.Value), hi = (int)Math.Max(_min.Value, _max.Value);
         var all = AbilityDatabase.For(_character);
-        string term = _search.Text.Trim();
-        var query = all.Where(a => a.Level >= lo && a.Level <= hi && (a.Name.Contains(term, StringComparison.OrdinalIgnoreCase)
-                || _character.AllAbilities && ClassLabel(a).Contains(term, StringComparison.OrdinalIgnoreCase))
+        var search = new AbilitySearch(_search.Text, all, _character.AllAbilities ? ClassLabel : null);
+        var query = all.Where(a => a.Level >= lo && a.Level <= hi && search.Fits(a)
             && (_showAll || a.Level <= _character.Level || _character.AllAbilities)
             && (_type == 0 || KindName(a) == KindOptions[_type] || _type == 3 && a.Kind == AbilityKind.Instrument)
             && (_category.Selected <= 0 || CategoriesFor(a).Contains(CategoryOptions[_category.Selected])));

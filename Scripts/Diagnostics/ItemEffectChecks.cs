@@ -56,6 +56,7 @@ internal static class ItemEffectChecks
     {
         _failures = 0;
         EffectTextChecks.Rules(Check);
+        AbilitySearchChecks.Rules(Check);
         return _failures == 0;
     }
 
@@ -72,6 +73,7 @@ internal static class ItemEffectChecks
         Hiding();
         RaidGearChecks.Rules(Check);
         EffectTextChecks.Rules(Check);
+        AbilitySearchChecks.Rules(Check);
         GD.Print($"ITEMFX rules: {_failures} failures");
         return _failures == 0;
     }
