@@ -10,6 +10,7 @@ namespace CampCheck.Diagnostics;
 /// Raids of exactly 24 or 12 test players against every raid boss, in the gear that fits the way to it. With CAMP_CHECK_BOTS_ONLY:
 /// sizes:list prints every raid boss.
 /// sizes:run:[part/parts]:[times]:[which] fights them as they are now, or as in EverQuest when RAID_SIZE_EQ is set.
+/// sizes:fit:[part/parts]:[which] changes the health until a raid that is still learning wins 3 of 10, and one that knows the fight 9 of 10.
 /// sizes:tune:[part/parts]:[which] looks for health and damage that make the raid work for its victory, and prints them.
 /// RAID_SIZE_SILK=all or a list of item numbers gives everyone who can the loot of Terrorantula.
 /// Which: creature types or zones with commas. RAID_SIZE_PLAYERS=12 or 24 has another size of raid fight. docs/reference/raid-tuning.md.
@@ -28,10 +29,11 @@ internal static class RaidSizeChecks
         string what=words.ElementAtOrDefault(1)??"run";
         if(what=="list") { List(); return true; }
         var share=(words.ElementAtOrDefault(2)??"") is {Length:>0} s ? s.Split('/').Select(int.Parse).ToArray() : [1,1];
-        int times=what=="tune" ? 1 : int.TryParse(words.ElementAtOrDefault(3),out int n) ? n : 1;
-        var which=(words.ElementAtOrDefault(what=="tune" ? 3 : 4)??"").Split(',',StringSplitOptions.RemoveEmptyEntries);
+        int times=what is "tune" or "fit" ? 1 : int.TryParse(words.ElementAtOrDefault(3),out int n) ? n : 1;
+        var which=(words.ElementAtOrDefault(what is "tune" or "fit" ? 3 : 4)??"").Split(',',StringSplitOptions.RemoveEmptyEntries);
         var folder=Directory.CreateTempSubdirectory("CampCheck-raidsizes-");
         if(float.TryParse(OS.GetEnvironment("RAID_SIZE_SLOW"),System.Globalization.CultureInfo.InvariantCulture,out float slow)) GameplaySession.SlownessForTest=slow;
+        if(Enum.TryParse(OS.GetEnvironment("RAID_SIZE_LORE"),true,out GameplaySession.Lore lore)) GameplaySession.LoreForTest=lore;
         bool fine=true;
         try
         {
@@ -48,13 +50,14 @@ internal static class RaidSizeChecks
                 try
                 {
                     if(what=="tune") Tune(game,type,boss);
+                    else if(what=="fit") Fit(game,type,boss);
                     else if(what=="fair") for(int i=0;i<times;i++) RaidFairChecks.Run(game,type,boss);
                     else for(int i=0;i<times;i++) Tell("RUN",type,boss,PlayersFor(boss),Fight(game,type,boss,PlayersFor(boss),OS.GetEnvironment("RAID_SIZE_EQ")!="" ? boss.Eq : Harder(boss.Now),OS.GetEnvironment("RAID_SIZE_EQ")!="" ? 1 : boss.Spells*Harder().Blows));
                 }
                 catch(Exception e) { fine=false; GD.Print($"SIZES failed {type} {boss.Name}: {e}"); }
             }
         }
-        finally { GameplaySession.FallenStayForTest=GameplaySession.NoLeashForTest=false; GameplaySession.SlownessForTest=1; SummonGear.SpoilsForTest=null; Expansions.Set(Expansions.Classic); folder.Delete(true); }
+        finally { GameplaySession.FallenStayForTest=GameplaySession.NoLeashForTest=false; GameplaySession.SlownessForTest=1; GameplaySession.LoreForTest=GameplaySession.Lore.Usual; SummonGear.SpoilsForTest=null; Expansions.Set(Expansions.Classic); folder.Delete(true); }
         GD.Print("SIZES finished");
         return fine;
     }
@@ -105,8 +108,9 @@ internal static class RaidSizeChecks
         Expansions.Set(era);
         SummonGear.SpoilsForTest=Spoils(boss);
         game.ChatInput("/bot hold");
-        game.SummonWholeRaidForTest(players<=12,$"medium {LevelOf(era)}",players<=12 ? ClassId.Ranger : ClassId.Monk);
+        game.SummonWholeRaidForTest(players<=12,$"{(OS.GetEnvironment("RAID_SIZE_GEAR") is {Length:>0} gear ? gear : "medium")} {LevelOf(era)}",players<=12 ? ClassId.Ranger : ClassId.Monk);
         if(game.TestPlayers.Count()!=players) throw new InvalidOperationException($"{game.TestPlayers.Count()} came instead of {players}");
+        var clock=System.Diagnostics.Stopwatch.StartNew();
         for(float t=0;t<Prepare;t+=5) { Empty(game); game.TickForTest(5,25); }
         Empty(game);
         if(OS.GetEnvironment("RAID_SIZE_SILK") is {Length:>0} pieces) foreach(var (_,state) in game.TestPlayers) RaidGearChecks.Outfit(state,pieces);
@@ -131,6 +135,7 @@ internal static class RaidSizeChecks
         foe.AttacksOnSight=false;
         foe.Wary=false;
         }
+        long prepared=clock.ElapsedMilliseconds;
         // Strangers leave alone what the player has targeted.
         game.SelectTarget(null);
         bool Lives((SpawnedNpc Npc,CombatMob Mob) m)=>m.Npc.IsAlive && m.Mob.IsAlive;
@@ -163,11 +168,12 @@ internal static class RaidSizeChecks
             int down=up.Values.Count(u=>!u);
             wiped=down==up.Count || calm>=2 && down*2>=up.Count;
             if(!wiped && calm>=20) { reset=true; break; }
-            if(OS.GetEnvironment("BOT_TRACE")!="" && seconds%5==0)
-                GD.Print($"T {seconds} {all.Count(Lives)} left <{game.BandsForTest}> boss {foe.Hp}/{foe.MaxHp} [{string.Join(",",foe.Effects.Select(e=>e.Name))}] aggro={foe.Aggroed} on {foe.Holder?.Player.ClassName} {foe.Holder?.Player.Hp} away {new Vector3(npc.WorldX,npc.WorldY,npc.WorldZ).DistanceTo(new(game.Combat.PlayerX,game.Combat.PlayerY,game.Combat.PlayerZ)):0} up {up.Values.Count(u=>u)}: "+
+            if(OS.GetEnvironment("BOT_TRACE")!="" && seconds%(OS.GetEnvironment("BOT_TRACE")=="2" ? .5f : 5f)==0)
+                GD.Print($"T {seconds} {all.Count(Lives)} left <{game.BandsForTest}> boss {foe.Hp}/{foe.MaxHp} [{string.Join(",",foe.Effects.Select(e=>e.Name))}] casts {foe.Casting?.Name} {foe.CastRemaining:0.0} aggro={foe.Aggroed} on {foe.Holder?.Player.ClassName} {foe.Holder?.Player.Hp} away {new Vector3(npc.WorldX,npc.WorldY,npc.WorldZ).DistanceTo(new(game.Combat.PlayerX,game.Combat.PlayerY,game.Combat.PlayerZ)):0} up {up.Values.Count(u=>u)}: "+
                     string.Join(" ",game.TestPlayers.Select(b=>$"{b.State.ClassName[..3]}{100*b.State.Hp/Math.Max(1,b.State.MaxHp)}/{(b.State.MaxMana>0 ? 100*b.State.Mana/b.State.MaxMana : 0)}{(b.State.IsFeared ? "F" : "")}{(b.State.IsStunned ? "S" : "")}")));
             if(npc.IsAlive && !game.Content.Npcs.Contains(npc)) break;
         }
+        if(OS.GetEnvironment("BOT_TRACE")!="") GD.Print($"T prepared in {prepared} ms, fought {seconds} s in {clock.ElapsedMilliseconds-prepared} ms");
         bool won=all.All(m=>!m.Mob.IsAlive),gone=!won && all.Any(m=>m.Mob.IsAlive && !game.Content.Npcs.Contains(m.Npc));
         long health=(long)strength.Hp*all.Count,rest=all.Sum(m=>(long)Math.Max(0,m.Mob.Hp));
         var result=new Outcome(won,wiped,gone,reset,seconds,deaths,won ? 0 : (float)rest/health,dealt,taken,Math.Max(0,dealt-(health-rest)),tank);
@@ -223,5 +229,55 @@ internal static class RaidSizeChecks
             if(power<.4f && target>least && (turns>1 || rounds>5)) { float less=Math.Max(least,target*.65f); hp*=less/target; target=less; power=Math.Max(power,.45f); }
         }
         GD.Print(FormattableString.Invariant($"SIZES TUNED {type}|{boss.Name}|{good}|{hp:0}|{power:0.000}|{target:0}|{(last!.Won ? "won" : "lost")}|{last.Seconds:0}|{last.Deaths}|{last.Dealt/Math.Max(1,last.Seconds):0}"));
+    }
+
+    /// <summary>
+    /// Finds the health at which a raid that is still learning wins 3 of 10, and one that knows the fight 9 of 10. A win makes the boss healthier and a defeat
+    /// weaker, by how clear it was. The blows grow only when the fight would last too long otherwise.
+    /// </summary>
+    private static void Fit(GameplaySession game,int type,RaidTuning.Boss boss)
+    {
+        // Seven minutes are enough for a boss that nobody fears. Rather harder blows than a longer fight.
+        const float Fiercest=6;
+        float most=Math.Min(420,boss.Minutes*60*2.5f),power=boss.Blows;
+        double size=Math.Log(boss.Now.Hp);
+        Outcome Try(float slow)
+        {
+            GameplaySession.SlownessForTest=slow;
+            for(int again=0;;again++)
+            {
+                var o=Fight(game,type,boss,boss.Players,new((int)Math.Exp(size),Math.Max(1,(int)(boss.Eq.Min*power)),Math.Max(2,(int)(boss.Eq.Max*power))),power);
+                if(o.Gone) throw new InvalidOperationException("it went away");
+                if(o.Reset && again<3) continue;
+                Tell(slow>1 ? "LEARNS" : "KNOWS",type,boss,boss.Players,o,FormattableString.Invariant($"|hp {Math.Exp(size):0}|power {power:0.00}"));
+                return o;
+            }
+        }
+        size+=.12;
+        double[] steps=[.3,.25,.22,.18,.15,.12,.1,.08];
+        List<double> late=[];
+        foreach(double step in steps)
+        {
+            var o=Try(4);
+            if(o.Won && o.Seconds>most && power<Fiercest) { power=Math.Min(Fiercest,power*1.25f); size+=Math.Log(Math.Clamp(most*.8/o.Seconds,.5,1)); late.Clear(); }
+            else size+=step*(o.Won ? .35+.65*(1-(double)o.Deaths/boss.Players) : -(.25+.75*Math.Min(1,o.Left*2)));
+            late.Add(size);
+        }
+        size=late.TakeLast(4).Average();
+        int knows=0,learns=0,length=0,tries=0;
+        double most9=double.MaxValue;
+        for(int round=0;round<6;round++)
+        {
+            knows=learns=length=tries=0;
+            while(tries<7 && tries-knows<2) { var o=Try(1); tries++; if(o.Won) { knows++; length+=(int)o.Seconds; } }
+            // Knowing the fight comes first: what is too much for that raid is the limit from now on.
+            if(tries-knows>=2) { most9=size; size-=knows<3 ? .1 : .05; continue; }
+            for(int i=0;i<6;i++) if(Try(4).Won) learns++;
+            if(learns is >0 and <4 || round==5) break;
+            double next=size+(learns==0 ? -.03 : learns==6 ? .09 : .04);
+            if(next>=most9-.02) break;
+            size=next;
+        }
+        GD.Print(FormattableString.Invariant($"SIZES FIT {type}|{boss.Name}|{Math.Exp(size):0}|{power:0.000}|knows {knows}/{tries}|learns {learns}/6|{length/Math.Max(1,knows)}|{Math.Exp(size)/boss.Now.Hp:0.00}"));
     }
 }

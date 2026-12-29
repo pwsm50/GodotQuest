@@ -101,6 +101,12 @@ public sealed record MobSpell
     public SpellDestination? Destination { get; init; }
     /// <summary>How hard the spell throws its target back.</summary>
     public int Push { get; init; }
+    /// <summary>A share of the player's whole health that each tick takes, instead of points. Gear and the tuning of the boss make no difference.</summary>
+    public int HealthPercent { get; init; }
+    /// <summary>The chat line that comes with the start of this spell, always the same words, so that players' own programs can count on it.</summary>
+    public string Noise { get; init; } = "";
+    /// <summary>What stands on the screen while it is cast, so that everybody can get away. Blows do not stop such a spell.</summary>
+    public string Warning { get; init; } = "";
     public IReadOnlyList<MobSpellEffect> Effects { get; init; } = Array.Empty<MobSpellEffect>();
     /// <summary>The same spell in the form the particle and sound code understands.</summary>
     public AbilityDef Look { get; init; } = new();

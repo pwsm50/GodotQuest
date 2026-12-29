@@ -47,6 +47,7 @@ public partial class GameplaySession
         engine.MobSwung += mob => Act(mob.DefId, AvatarAnimState.Attack);
         engine.MobPetSummoned += (mob, pet) => { if (mob.IsRemote) ReportPet(mob, pet); else SpawnMobPet(mob, pet); };
         engine.MobCastStarted += (mob, spell, _) => ReportCast(engine, mob, spell, CastPhase.Begun);
+        engine.MobCastStarted += (mob, spell, _) => Warn(mob, spell);
         engine.MobCastFinished += (mob, spell, _, _) => ReportCast(engine, mob, spell, CastPhase.Done);
         engine.MobCastFinished += (mob, spell, _, _) => ShowMobReach(mob, spell);
         engine.MobCastInterrupted += (mob, spell) => ReportCast(engine, mob, spell, CastPhase.Broken);
@@ -54,6 +55,22 @@ public partial class GameplaySession
         engine.MobSpecialAttack += (mob, _) => ReportSwing(mob);
         engine.MobSwung += ReportSwing;
         engine.MobCastFinished += (mob, spell, _, _) => { if (spell.Has(CombatEngine.GateEffect)) GateHome(mob); };
+    }
+
+    private (string Id, int Spell, ulong At) _warned;
+    private const float WarnMeters = 130f;
+    internal int WarningsForTest;
+
+    /// <summary>The chat line and the words on the screen that come with some spells. Every game shows them by itself.</summary>
+    private void Warn(CombatMob mob, MobSpell spell)
+    {
+        if (spell.Warning == "" && spell.Noise == "" || IsServer || _warned.Id == mob.DefId && _warned.Spell == spell.Id && Time.GetTicksMsec() - _warned.At < 2000) return;
+        if (new Vector3(mob.X, mob.Y, mob.Z).DistanceTo(new(Combat.PlayerX, Combat.PlayerY, Combat.PlayerZ)) > WarnMeters) return;
+        _warned = (mob.DefId, spell.Id, Time.GetTicksMsec());
+        if (spell.Noise != "") Say(UI.ChatKind.Emote, $"{mob.Name} {spell.Noise}");
+        if (spell.Warning == "") return;
+        WarningsForTest++;
+        ShowMessage($"{mob.Name} {spell.Warning}", spell.CastSeconds);
     }
 
     /// <summary>How far a creature's blast reaches. On a server every game shows it by itself.</summary>

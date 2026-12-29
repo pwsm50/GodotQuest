@@ -114,10 +114,10 @@ public partial class GameplaySession
         if (Target == npc) Combat.SetTarget(mob);
     }
 
-    /// <summary>A peaceful character becomes someone to fight, and a guard an enemy.</summary>
+    /// <summary>A peaceful character becomes someone to fight, and a guard an enemy. Merchants stay out of every fight.</summary>
     internal void Provoke(SpawnedNpc npc)
     {
-        if (npc.Def.IsAttackable && !npc.Def.IsPeacefulGuard) return;
+        if (npc.Def.IsMerchant || (npc.Def.IsAttackable && !npc.Def.IsPeacefulGuard)) return;
         npc.Def.Provoked = true;
         SyncFighter(npc);
         Actors?.RefreshLabel(npc);
@@ -127,7 +127,7 @@ public partial class GameplaySession
     private bool TurnOn(SpawnedNpc npc)
     {
         // Only researched characters have the hit points and factions for it.
-        if (npc.Def.FactionGroup == 0 || Content.FindNpc(npc.Id) != npc)
+        if (npc.Def.IsMerchant || npc.Def.FactionGroup == 0 || Content.FindNpc(npc.Id) != npc)
         {
             ShowMessage($"{npc.Name} is not an attackable enemy.");
             return false;

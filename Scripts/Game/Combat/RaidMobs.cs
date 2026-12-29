@@ -38,11 +38,18 @@ public sealed record RaidRules(int TypeId, string Name)
     public float BodyMeters { get; init; }
     /// <summary>Forgets every that long whom it hates, and by how much. 0 never forgets.</summary>
     public float ForgetsSeconds { get; init; }
+    /// <summary>The chat line that comes with it.</summary>
+    public string ForgetsNoise { get; init; } = "";
+    /// <summary>Spells of <see cref="Spells"/> that come at fixed times of the fight, so that a raid can plan with them.</summary>
+    public IReadOnlyList<RaidTimer> Timed { get; init; } = Array.Empty<RaidTimer>();
     /// <summary>Can only be stunned that long after the fight began. 0 for the usual rules.</summary>
     public float StunnableSeconds { get; init; }
     /// <summary>The one class whose taunts it ignores. Everybody else's work.</summary>
     public ClassId? IgnoresTauntsOf { get; init; }
 }
+
+/// <summary>A spell at fixed times: that many seconds after the fight began, and then every so many. The fight begins anew when the creature has nobody left to hate.</summary>
+public sealed record RaidTimer(MobSpell Spell, float First, float Every);
 
 /// <summary>
 /// The raid bosses of the launch zones, as they fought around March 2000, just before Kunark.
@@ -93,7 +100,9 @@ public static class RaidMobs
         {
             Level = 50, AggroMeters = 24f, BodyMeters = 8f, ForgetsSeconds = 60f, StunnableSeconds = 10f, IgnoresTauntsOf = ClassId.Warrior,
             Gains = [MobSpecial.MezImmune, MobSpecial.CharmImmune, MobSpecial.FearImmune, MobSpecial.PacifyImmune, MobSpecial.SnareImmune, MobSpecial.NeverFlees, MobSpecial.Summon],
-            Spells = [new(RaidSpells.Venom, MobSpellUse.Nuke, 1, 255, 0, 0, 45, 0), new(RaidSpells.Cloud, MobSpellUse.Nuke, 1, 255, 0, 0, 24, 0)],
+            Spells = [new(RaidSpells.Venom, MobSpellUse.Nuke, 1, 255, 0, 0, 45, 0), new(RaidSpells.Cloud, MobSpellUse.Nuke, 0, 255, 0, 0, 30, 0)],
+            Timed = [new(RaidSpells.Cloud, 12f, 30f), new(RaidSpells.Venom, 5f, 45f)],
+            ForgetsNoise = "rears up and shrieks: SKREEEEEAAAAGH!",
         },
     }.ToDictionary(r => r.TypeId);
 
@@ -127,17 +136,17 @@ public static class RaidSpells
     /// <summary>A bite for the one it fights, which stuns.</summary>
     public static readonly MobSpell Venom = Make(new MobSpell
     {
-        Id = 9001, Name = "Paralyzing Venom", CastSeconds = 2.5f, RecoverySeconds = 1f, RecastSeconds = 45f, RangeMeters = 45f, TargetType = 5, Resist = ResistType.Poison, ResistAdjust = -50,
+        Id = 9001, Name = "Paralyzing Venom", Noise = "clacks his fangs: KRRRK-TIK-TIK-TIK!", CastSeconds = 2.5f, RecoverySeconds = 1f, RecastSeconds = 45f, RangeMeters = 45f, TargetType = 5, Resist = ResistType.Poison, ResistAdjust = -50,
         OnYou = "Venom burns through your veins and locks your limbs.", OnOther = " is paralyzed by venom.",
         Effects = [new(Damage, -900, 0, 100), new(Stun, 4000, 0, 100)],
     });
 
-    /// <summary>A cloud around it, for everybody who stands near.</summary>
+    /// <summary>A cloud around it, for everybody who stands near when it bursts. Whoever is caught, not cured and not healed is dead after the third bite, six seconds each.</summary>
     public static readonly MobSpell Cloud = Make(new MobSpell
     {
-        Id = 9002, Name = "Venomous Cloud", RecoverySeconds = 1f, RecastSeconds = 24f, AreaMeters = 25f, TargetType = 4, Resist = ResistType.Poison, IgnoresWalls = true,
+        Id = 9002, Name = "Venomous Cloud", CastSeconds = 4f, HealthPercent = 45, Warning = "swells with venom!", Noise = "swells and gurgles: GRRRGLGLGLGL-HSSSSSSH!", RecoverySeconds = 1f, RecastSeconds = 24f, AreaMeters = 25f, TargetType = 4, Resist = ResistType.None, IgnoresWalls = true,
         DurationFormula = 7, DurationLimit = 3, OnYou = "A venomous cloud fills your lungs.", OnOther = " chokes on a venomous cloud.",
-        Effects = [new(Damage, -80, 0, 100), new(PoisonCounter, 9, 0, 100)],
+        Effects = [new(Damage, -80, 0, 100), new(PoisonCounter, 1, 0, 100)],
     });
 
     public static IReadOnlyList<MobSpell> All => [Venom, Cloud];
