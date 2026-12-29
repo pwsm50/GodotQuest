@@ -1,5 +1,11 @@
 # EverQuest changelog
 
+## Unreleased — Choose how far away creatures are animated
+
+- Settings, Graphics has a new slider, Animation Distance, from 40 to 500 m. Creatures and other players further away than that glide without moving their legs. Your target and blows always show.
+- The presets set it too: Low 120 m, Medium and High 140 m, Best 200 m. Until now it was always 120 m.
+- A horse or drogmor stops its legs together with its rider.
+
 ## Unreleased — Tab targets twice as far
 
 - Tab reaches creatures up to 140 m away instead of 70 m. The nearest in front of you still comes first, and a distant fight does not go before a creature close by.

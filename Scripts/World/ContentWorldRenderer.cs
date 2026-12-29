@@ -107,6 +107,8 @@ public partial class ContentWorldRenderer : Node3D
         }
     }
     public string? TargetId => _target?.Id;
+    /// <summary>Further away than this from the camera, bodies hold their pose. Targets, blows and flying dragons move anyway.</summary>
+    public float AnimationMeters { get; set; } = CampCheck.UI.GraphicsPreset.Usual.AnimationDistance;
     public bool ShowNames { get; set; } = true;
     public bool TargetRingVisible => _targetRing.Visible;
 
@@ -634,11 +636,12 @@ public partial class ContentWorldRenderer : Node3D
             if (a.Holder.Visible != seen) a.Holder.Visible = seen;
             var position = new Vector3(npc.WorldX, npc.WorldY, npc.WorldZ);
             float distance2 = cameraPosition?.DistanceSquaredTo(position) ?? 0;
-            bool sleep = !npc.IsAlive || (distance2 > 120f * 120f && !a.Flies && a.ShotRemaining <= 0 && npc != _target);
+            bool sleep = !npc.IsAlive || (distance2 > AnimationMeters * AnimationMeters && !a.Flies && a.ShotRemaining <= 0 && npc != _target);
             if (sleep != a.Sleeping)
             {
                 a.Sleeping = sleep;
                 foreach (var ap in a.AnimPlayers) ap.Player.Active = !sleep;
+                a.Mount?.Rest(sleep);
             }
             if (!npc.IsAlive)
             {

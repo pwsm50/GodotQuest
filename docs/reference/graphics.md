@@ -10,6 +10,7 @@ Escape, Settings, Graphics. All of it concerns only the picture of the player at
 |---|---|---|---|---|
 | Render Scale | 75% | 100% | 100% | 100% |
 | View Distance | 900 m | 1400 m | 1800 m | 1800 m |
+| Animation Distance | 120 m | 140 m | 140 m | 200 m |
 | Textures | Classic smooth | Redrawn | Redrawn | Redrawn |
 | Edge Smoothing | Fast (FXAA) | Fast | Fine (SMAA) | Finest (4x MSAA and SMAA) |
 | Sun Shadows | Off | Near, 110 m | Far, 200 m | Finest, 320 m |
@@ -31,6 +32,14 @@ Fullscreen, V-Sync, field of view, brightness, interface size and frame cap are 
 - **Light in the Air:** Godot's volumetric fog, so thin that it hides nothing. Fires glow in it, and the sun throws shafts where something shades it. It covers the sky as well, or far trees would stand out from the sky in the color of the air. The sun and the moon count only at 0.12, because they light all of the air at once.
 - **Water Reflections:** the water shader follows the mirrored ray through the picture. It mirrors only what is on the screen. Past the border the blurred color of the border goes on, and otherwise the sky shows as before. Not on waterfalls, lava or slime. The global shader value `water_mirror` turns it off.
 - **Rich Colors:** saturation 1.12, contrast 1.04.
+
+## Animation distance
+
+Creatures, players and mounts further from the camera than this (40 to 500 m) hold their pose and glide. `ContentWorldRenderer.AnimationMeters` holds it. The target, blows and the flying dragons move at any distance. The smallest creatures are not drawn beyond 140 m, and a human not beyond about 490 m, so more than 500 m would show next to nothing. It costs time on the processor, not on the graphics card, and grows with the number of creatures within. That was not measured with the real models. It is part of each player's own picture: a server sends every creature of the zone regardless.
+
+Settings without `animation_distance_meters` get the distance of the preset that fits everything else, so an older choice of preset stays lit.
+
+Check: `CAMP_CHECK_FEEL_ONLY=animations`, and `CAMP_CHECK_ONLINE_ONLY=animations` on a server.
 
 ## Cost
 

@@ -1548,6 +1548,7 @@ public partial class GameplaySession : Node
         _world.Hud.SetShowFps(Settings.ShowFps);
         _world.Hud.SetUiScale(Settings.UiScalePercent);
         if (_world.Player != null) _world.Player.TurnRadius = Settings.TurnRadius;
+        if (Actors != null) Actors.AnimationMeters = Settings.AnimationDistanceMeters;
         Actors?.ConfigureMarker(Settings, Character);
     }
 
@@ -1586,7 +1587,7 @@ public partial class GameplaySession : Node
         sb.AppendLine();
         sb.AppendLine("=== SETTINGS ===");
         sb.AppendLine($"Fullscreen={Settings.Fullscreen} VSync={Settings.VSync} Shadows={Settings.SunShadows} Preset={GraphicsPreset.Of(Settings)?.Name ?? "Custom"} EdgeSmoothing={Settings.EdgeSmoothing} {Settings.Effects} RenderScale={Settings.RenderScalePercent}%");
-        sb.AppendLine($"FOV={Settings.FovDegrees:0} ViewDistance={Settings.ViewDistanceMeters:0}m MaxFps={Settings.MaxFps} ShowFps={Settings.ShowFps} MasterVolume={Settings.MasterVolumePercent}%");
+        sb.AppendLine($"FOV={Settings.FovDegrees:0} ViewDistance={Settings.ViewDistanceMeters:0}m AnimationDistance={Settings.AnimationDistanceMeters:0}m MaxFps={Settings.MaxFps} ShowFps={Settings.ShowFps} MasterVolume={Settings.MasterVolumePercent}%");
         sb.AppendLine($"RecenterOnForward={Settings.RecenterOnForward}");
         sb.AppendLine($"UI scale={Settings.UiScalePercent}%");
         sb.AppendLine($"Command line: shadows={_opts.Shadows} vsync={_opts.Vsync} near={_opts.NearLimit} mobs={_opts.Mobs} zone={_opts.Zone ?? "(default)"}");
