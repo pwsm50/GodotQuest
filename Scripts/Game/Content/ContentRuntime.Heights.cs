@@ -231,6 +231,23 @@ public sealed partial class ContentRuntime
         PlaceAtPoint(npc);
     }
 
+    /// <summary>
+    /// For a loaded save: whether a place, in offsets, lies well outside the range of a roamer that always comes up inside it, or
+    /// far below everything listed for this creature, on the bottom of the box around the zone.
+    /// </summary>
+    internal bool HasLeftRange(SpawnedNpc npc, float x, float y, float z)
+    {
+        const float over = 30f;
+        if (!_openCountry || npc.Def.Point is not { Event: null } point) return false;
+        if (npc.Route == null && point.Box is { } box)
+        {
+            bool Outside(float px, float pz) => px < MathF.Min(box.X1, box.X2) - over || px > MathF.Max(box.X1, box.X2) + over || pz < MathF.Min(box.Z1, box.Z2) - over || pz > MathF.Max(box.Z1, box.Z2) + over;
+            // A few are listed outside their own range, and come up there when it has no free ground.
+            return Outside(x, z) && !Outside(npc.Def.OffsetX, npc.Def.OffsetZ);
+        }
+        return npc.Def.GroundHintY is { } own && y < MathF.Min(own, npc.Route?.Points.Min(p => p.FloorHint) ?? own) - over;
+    }
+
     /// <summary>Where a fall ends that would otherwise go to the bed of a lake.</summary>
     internal float FallEnd(SpawnedNpc npc, float x, float z, float from, float ground)
         => IsDeep(npc, x, ground, z) ? UnderSurface(npc, x, z, ground, from) : ground;

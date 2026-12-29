@@ -17,6 +17,8 @@ internal static class AnimationDistanceChecks
         player.InputEnabled = false;
         game.Character.DebugUnkillable = true;
         game.SelectTarget(null);
+        // Here only the distance counts. Whether they are in view is UnseenChecks' business.
+        ContentWorldRenderer.RestsUnseen = false;
 
         float Far(SpawnedNpc n) => world.CameraRig.Camera.GlobalPosition.DistanceTo(new(n.WorldX, n.WorldY, n.WorldZ));
         bool Moves(SpawnedNpc n) => actors.Animation(n.Id).Player.Active;
@@ -89,6 +91,7 @@ internal static class AnimationDistanceChecks
         for (Node? up = slider; up != null; up = up.GetParent()) if (up is ScrollContainer scroll) { scroll.EnsureControlVisible(slider); break; }
         await capture("animation-distance");
         game.Escape.Close();
+        ContentWorldRenderer.RestsUnseen = true;
         player.InputEnabled = true;
     }
 }

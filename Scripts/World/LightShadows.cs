@@ -40,6 +40,9 @@ internal sealed partial class LightShadows : Node3D
     private readonly ZoneWalls _walls;
     private readonly FireLights? _fires;
     private readonly List<Cast> _casts = new();
+    private static readonly List<LightShadows> InWorld = new();
+    /// <summary>The lights that may have a shadow now.</summary>
+    internal static IEnumerable<OmniLight3D> Casting => InWorld.SelectMany(s => s._casts).Select(c => c.Light);
     private readonly Dictionary<OmniLight3D, bool> _held = new();
     private readonly bool[] _made;
     private readonly StandardMaterial3D _plain = new() { CullMode = BaseMaterial3D.CullModeEnum.Disabled };
@@ -75,8 +78,11 @@ internal sealed partial class LightShadows : Node3D
         return body is PlayerController || body.GetParent() is ContentWorldRenderer ? body : part;
     }
 
+    public override void _EnterTree() => InWorld.Add(this);
+
     public override void _ExitTree()
     {
+        InWorld.Remove(this);
         foreach (var cast in _casts) End(cast);
         _casts.Clear();
     }

@@ -1,5 +1,17 @@
 # EverQuest changelog
 
+## Unreleased — Hornets of the burned forests
+
+- Half of the roaming hornets of the Burning Woods now live in the burned forests of the southwest and roam all of them, also in worlds that were saved before.
+- Eleven creatures of the Dreadlands and the Overthere and two hornets walked under the land, where nobody could see them. They are on the ground now. See [later zones](docs/reference/later-zones.md#changed-on-purpose).
+
+## Unreleased — The meteorite in the Burning Woods smolders
+
+- The meteorite in its crater is dark crust over glowing cracks now, on burnt ground. It lights the crater, smokes and throws embers, and the air over it shimmers. It is only a look and hurts nobody. See [the meteorite](docs/reference/meteorite.md).
+## Unreleased — Creatures behind you cost less
+
+- The animation of creatures out of view stops, unless their shadow could be seen. They come back into view in the pose they would have had. Blows, sounds and Terrorantula's legs are as before.
+
 ## Unreleased — Macros are quicker to write
 
 - The text box of a macro suggests commands while typing, as the chat does, with /pause and /timer too. See [macros](docs/reference/chat-and-reports.md#macros).

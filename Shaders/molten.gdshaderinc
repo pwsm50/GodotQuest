@@ -9,6 +9,11 @@ varying vec3 world;
 
 void vertex() {
 	world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+#ifdef OVER_GROUND
+	// Clear of the ground it is a copy of, more so from afar, where depth is coarse.
+	vec3 to = CAMERA_POSITION_WORLD - world;
+	VERTEX += NORMAL * 0.015 + normalize(to) * min(0.12, length(to) * 0.0009);
+#endif
 }
 
 // Deep red through orange to a hot yellow in the middle of the widest cracks.

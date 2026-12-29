@@ -42,6 +42,10 @@ public partial class ContentWorldRenderer : Node3D
         public Vector3 Rest;
         public bool Lunging;
         public bool Sleeping;
+        /// <summary>Out of view, for how long it has not moved, and how long it still has to after a blow.</summary>
+        public bool Resting;
+        public double Missed;
+        public float Busy;
         public NearMobTemplate Template = null!;
         public List<ActorPlayer> AnimPlayers = new();
         public AvatarAnimState AnimState = AvatarAnimState.Idle;
@@ -474,6 +478,7 @@ public partial class ContentWorldRenderer : Node3D
             return true;
         }
         actor.Legs?.Act(state);
+        CatchUp(actor);
         double maxLength = 0;
         bool played = false;
         foreach (ActorPlayer ap in actor.AnimPlayers)
@@ -565,6 +570,7 @@ public partial class ContentWorldRenderer : Node3D
             if (actor.Flies) rate = 1f;
             ap.Player.SpeedScale = rate;
             if (ap.CurrentClip == clip) continue;
+            CatchUp(actor);
             // Walking into a run, or back, keeps the feet in step.
             double? seek = null;
             if (actor.Rig != null && ap.CurrentClip is { } before && ap.Player.CurrentAnimation == before && Gaits(ap, before, clip)
@@ -695,7 +701,7 @@ public partial class ContentWorldRenderer : Node3D
         {
             if (_following.Count > 0 && !a.Holder.IsInsideTree()) continue;
             SpawnedNpc npc = a.Npc;
-            bool seen = npc.IsAlive && !npc.Unseen && npc.Id != SeenThrough;
+            bool seen = npc.IsAlive && !npc.Unseen && npc.Id != SeenThrough && HiddenForTest?.Contains(npc.Id) != true;
             if (a.Holder.Visible != seen) a.Holder.Visible = seen;
             var position = new Vector3(npc.WorldX, npc.WorldY, npc.WorldZ);
             float distance2 = cameraPosition?.DistanceSquaredTo(position) ?? 0;
@@ -704,7 +710,8 @@ public partial class ContentWorldRenderer : Node3D
             if (sleep != a.Sleeping)
             {
                 a.Sleeping = sleep;
-                foreach (var ap in a.AnimPlayers) ap.Player.Active = !sleep;
+                CatchUp(a);
+                Animate(a);
                 a.Mount?.Rest(sleep);
             }
             if (!npc.IsAlive)

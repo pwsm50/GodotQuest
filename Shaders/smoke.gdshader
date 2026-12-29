@@ -6,6 +6,7 @@ render_mode unshaded, blend_premul_alpha, cull_front, depth_test_disabled, depth
 #include "res://Shaders/smoke.gdshaderinc"
 
 uniform float even = 0.0; // 1 for a column that fills its height from floor to ceiling
+uniform vec3 under_glow = vec3(0.0); // light from what glows below it, whatever the hour
 
 varying flat vec3 eye;
 varying flat vec3 size;
@@ -67,7 +68,7 @@ void fragment() {
 		float sunward = texture(noise_tex, at + TO_SUN * 0.05).r;
 		float lit = clamp(0.55 + (n - sunward) * 2.6, 0.0, 1.0);
 		float stop = exp(-thick * dl * 2.1);
-		light += clear * (1.0 - stop) * mix(shade_color, lit_color, lit) * zone_light;
+		light += clear * (1.0 - stop) * (mix(shade_color, lit_color, lit) * zone_light + under_glow * exp(-h * 9.0) * (1.25 - lit));
 		clear *= stop;
 		if (clear < 0.04) break;
 	}

@@ -230,6 +230,13 @@ public partial class GameplaySession
         return save;
     }
 
+    /// <summary>Puts the zone into the state of a save, for the checks.</summary>
+    internal void RestoreWorld(WorldSave save)
+    {
+        _initialWorld = save;
+        RestoreWorld("", "");
+    }
+
     internal void RestoreWorld(string directory, string characterId)
     {
         var save = _initialWorld ?? ReadWorld(directory);
@@ -278,6 +285,14 @@ public partial class GameplaySession
             if (npc.Lost) continue;
             if (npc.Haunt is { } haunt && (state.X < haunt.X1 || state.X > haunt.X2 || state.Z < haunt.Z1 || state.Z > haunt.Z2))
                 (state.X, state.Y, state.Z) = (npc.OffsetX, npc.WorldY, npc.OffsetZ); // From before it had ground to stand on.
+            // Its range has moved since, or it walked under the land. It goes to its new place, and forgets a post at the old one.
+            if (state.Created == null && !state.Dead && (state.ReturnTo is { } old ? Content.HasLeftRange(npc, old.X, old.Y, old.Z) : Content.HasLeftRange(npc, state.X, state.Y, state.Z)))
+            {
+                (state.X, state.Y, state.Z) = (npc.OffsetX, npc.WorldY, npc.OffsetZ);
+                state.ReturnTo = null;
+                state.Aggro = state.AggroPet = false;
+                state.PathIndex = npc.PathIndex;
+            }
             if ((npc.Def.IsGuildMaster || npc.Def.IsMerchant) && npc.Route == null && state.Created == null)
             {
                 // They never leave their spot, so a save from before that spot was known is wrong.

@@ -194,12 +194,37 @@ internal static class HeightChecks
         int often = wrong.Values.Sum(w => w.Seen);
         GD.Print($"HEIGHT {world.ZoneCode} {(wrong.Count == 0 ? "ok" : "FAIL")}: {all.Count} points, {stood} stood, {spawns} of them wrong, {wrong.Count} creatures wrong, {tops.Count} on treetops or roofs, {often} of {samples} samples, "
             + $"{swimming} swimming, {liars} swimming on land, {stuck} of {fish} fish stuck, {dry} of {places} route points in the air, tick {tick.Elapsed.TotalMilliseconds / Steps:0.00} ms, {clock.Elapsed.TotalSeconds:0} s");
+        // ----- Nobody walks on the bottom of the box around the zone, and nobody stays there or outside its range after loading.
+        int under = 0;
+        float bottom = world.Bottom;
+        foreach (var n in all.Where(n => n.IsAlive && n.WorldY < bottom + 2f && world.OpenGround(n.WorldX, n.WorldZ) > bottom + 30f))
+        {
+            under++;
+            GD.Print($"HEIGHT {world.ZoneCode} ISSUE under the land: {n.Name} {n.Id} at {Loc(n.WorldPosition)}");
+        }
+        if (ContentRuntime.IsOpenCountry(world.ZoneCode) && content.Populated.Count > 0)
+        {
+            var save = game.CaptureWorld("");
+            var strays = content.Populated.Where(n => n.IsAlive && n.Def.Point!.Event == null && (n.Route != null || n.Def.Point.Box != null) && save.Actors.ContainsKey(n.Id)).ToList();
+            foreach (var n in strays)
+            {
+                var state = save.Actors[n.Id];
+                if (n.Route != null) state.Y = MathF.Min(n.Def.GroundHintY ?? 0f, n.Route.Points.Min(p => p.FloorHint) ?? 0f) - 60f;
+                else state.X = MathF.Max(n.Def.Point!.Box!.Value.X1, n.Def.Point.Box.Value.X2) + 500f;
+            }
+            game.RestoreWorld(save);
+            var astray = strays.Where(n => !n.IsAlive || content.HasLeftRange(n, n.OffsetX, n.WorldY, n.OffsetZ)).ToList();
+            foreach (var n in astray) GD.Print($"HEIGHT {world.ZoneCode} did not go back: {n.Name} {n.Id} at {Loc(n.WorldPosition)}");
+            int lost = astray.Count;
+            under += lost;
+            GD.Print($"HEIGHT {world.ZoneCode} {(lost == 0 ? "ok" : "ISSUE")}: {strays.Count} left outside their range or under the land as by an old save, {lost} still there after it loads");
+        }
         // Our own people and animals have no height from the data to compare with. Those on a bridge or a floor of a house are fine.
         foreach (var n in all.Where(n => n.IsAlive && n.Def.Point == null && n.WorldY > world.OpenGround(n.WorldX, n.WorldZ) + 3f))
             GD.Print($"HEIGHT {world.ZoneCode} of our own, above the ground: {n.Name} {n.Id} at {Loc(n.WorldPosition)}, listed {n.Def.GroundHintY / .3048f:0}, ground {world.OpenGround(n.WorldX, n.WorldZ) / .3048f:0}");
         foreach (var n in all.Where(n => n.Lost))
             GD.Print($"HEIGHT {world.ZoneCode} left out, no ground anywhere near: {content.Population!.Types.GetValueOrDefault(n.Def.Point!.Group.Entries.First().Type)?.Name} {n.Id} at {Loc(new System.Numerics.Vector3(content.OriginX + n.OffsetX, n.Def.GroundHintY ?? 0, content.OriginZ + n.OffsetZ))}");
         foreach (var (seen, where) in wrong.Values.OrderByDescending(w => w.Seen).Take(6)) GD.Print($"HEIGHT {world.ZoneCode} ISSUE {seen}x {where}");
-        return wrong.Count + still;
+        return wrong.Count + still + under;
     }
 }
