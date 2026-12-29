@@ -449,12 +449,18 @@ public partial class GameplaySession : Node
     private bool HasClearPath(Vector3 from, Vector3 at, float height)
     {
         if (!IsInsideTree() || _world == null) return true;
-        Vector3 eyes = from + Vector3.Up * 1.5f;
+        return IsOpenLine(from + Vector3.Up * EyeMeters, at, height, 1);
+    }
+
+    private const float EyeMeters = 1.5f;
+
+    private bool IsOpenLine(Vector3 eyes, Vector3 at, float height, uint walls)
+    {
         if (eyes.DistanceSquaredTo(at) < 1f) return true;
         var space = _world.WorldRoot.GetWorld3D().DirectSpaceState;
         foreach (float part in (ReadOnlySpan<float>)[.6f, .95f, .2f])
         {
-            using var query = PhysicsRayQueryParameters3D.Create(eyes, at + Vector3.Up * height * part, 1);
+            using var query = PhysicsRayQueryParameters3D.Create(eyes, at + Vector3.Up * height * part, walls);
             if (space.IntersectRay(query).Count == 0) return true;
         }
         return false;
@@ -764,6 +770,7 @@ public partial class GameplaySession : Node
         {
             if (!npc.IsAlive || npc.Unseen) continue;
             if (!_npcToCandidateId.TryGetValue(npc.Def.Id, out int id)) continue;
+            if (!IsInSight(npc, TabTargetSelector.TabRangeMeters)) continue;
             bool inCombat = npc.Def.IsAttackable && _combatMobs.TryGetValue(npc.Def.Id, out CombatMob? cm) && cm.Aggroed;
             candidates.Add(new TargetCandidate
             {

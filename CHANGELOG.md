@@ -1,5 +1,9 @@
 # EverQuest changelog
 
+## Unreleased — No targets through walls
+
+- Tab and the keys for the nearest player and villager no longer find anybody behind walls, ground or closed doors. In debug mode they still do. See [controls](docs/reference/controls.md#targets).
+
 ## Unreleased — Hornets of the burned forests
 
 - Half of the roaming hornets of the Burning Woods now live in the burned forests of the southwest and roam all of them, also in worlds that were saved before.
