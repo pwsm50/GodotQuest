@@ -68,6 +68,7 @@ internal static class OnlineChecks
             foreach (string name in start.Environment.Keys.Where(k => k.StartsWith("CAMP_CHECK_")).ToList()) start.Environment.Remove(name);
             start.Environment["CAMPCHECK_USER_FOLDER"] = Path.Combine(folder.FullName, "server-user");
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") is "copies" or "raids") start.Environment["CAMPCHECK_COPY_SECONDS"] = "12";
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "storms") start.Environment["CAMPCHECK_CLOCK_AHEAD"] = StormChecks.UntilStorm("gfaydark").ToString(System.Globalization.CultureInfo.InvariantCulture);
             server = Process.Start(start)!;
             void Hear(object _, DataReceivedEventArgs line)
             {
@@ -319,6 +320,13 @@ internal static class OnlineChecks
                 await OnTheGround(app, friend, there => friend.EnterAsync(guest.Id, there, look, Now(app.World!.Player!.GlobalPosition, AvatarAnimState.Idle)), Check, Until, Wait);
                 return failures == 0;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "hornets")
+            {
+                Tell("expansions kunark");
+                await Until(() => Expansions.Open == Expansions.Kunark && friend.Expansion == Expansions.Kunark, "word of the opened expansion", 10);
+                await Hornets(app, friend, there => friend.EnterAsync(guest.Id, there, look, Now(app.World!.Player!.GlobalPosition, AvatarAnimState.Idle)), Check, Until, Wait);
+                return failures == 0;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "ground")
             {
                 await OnRoundedGround(app, friend, there => friend.EnterAsync(guest.Id, there, look, Now(app.World!.Player!.GlobalPosition, AvatarAnimState.Idle)), Check, Until, Wait);
@@ -455,7 +463,14 @@ internal static class OnlineChecks
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "maptarget")
             {
                 await Until(() => game.HasCreatures, "the server's creatures", 30);
-                await MapTargetChecks.World(game, app.World!, Check, name => Picture(name, .4));
+                await MapTargetChecks.World(game, app.World!, Check, name => Picture(name, .4), async () =>
+                {
+                    if (app.Online!.MayDebug) return;
+                    game.Escape.SetDebugEnabled(true);
+                    Check(!game.CycleTarget(), "without the host's word debug mode does not open the walls");
+                    Tell("debug " + game.Character.Name);
+                    await Until(() => app.Online!.MayDebug, "word of the debug tools", 5);
+                });
                 return failures == 0;
             }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "waypoint")
@@ -474,6 +489,7 @@ internal static class OnlineChecks
             }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "waits")
             {
+                await HotbarKeyChecks.Run(game, Check, name => Picture(name, .2));
                 await HotbarWaitChecks.Run(game, Check, name => Picture(name, .2));
                 // The server keeps the wait with the character.
                 game.ActionBar.SlotButtonForTest(0).EmitSignal(BaseButton.SignalName.Pressed);
@@ -571,6 +587,11 @@ internal static class OnlineChecks
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "waves")
             {
                 await WaveChecks.Online(app, friend, guest.Id, look, Check, Until, Wait);
+                return failures == 0;
+            }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "storms")
+            {
+                await StormChecks.Online(app, friend, Tell, Said, Check, Until, Wait);
                 return failures == 0;
             }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "rowing")
@@ -1681,6 +1702,56 @@ internal static class OnlineChecks
         await Wait(60);
         int moved = walkers.Count(w => System.Numerics.Vector3.Distance(w.Key.WorldPosition, w.Value) > 1f);
         Check(moved > walkers.Count / 3, $"{moved} of {walkers.Count} with a route have walked on within a minute");
+    }
+
+    /// <summary>Half of the roaming hornets of the Burning Woods live in its burned forests, for both players. Needs the real zone.</summary>
+    private static async Task Hornets(CampCheckApp app, OnlineClient friend, Func<string, Task<string?>> enter, Action<bool, string> Check, Func<Func<bool>, string, double, Task> Until, Func<double, Task> Wait)
+    {
+        const string zone = "burningwood";
+        // Groups with a range of this game's own: tools/move-spawns.cjs.
+        const int firstMoved = 1_000_000_000;
+        var told = new Dictionary<string, System.Numerics.Vector3>();
+        var numbers = new Dictionary<ushort, string>();
+        friend.Shared += (kind, r) =>
+        {
+            if (kind == Msg.Motions)
+            {
+                r.BaseStream.Position = 1;
+                r.ReadUInt32();
+                for (int n = r.ReadByte(); n > 0; n--)
+                {
+                    ushort number = r.ReadUInt16();
+                    var at = new System.Numerics.Vector3(r.ReadFinite(), r.ReadFinite(), r.ReadFinite());
+                    r.ReadHalf();
+                    r.ReadBoolean();
+                    if (numbers.TryGetValue(number, out string? id)) told[id] = at;
+                }
+            }
+            if (kind != Msg.Creatures) return;
+            r.BaseStream.Position = 1; // Another listener has read it already.
+            r.ReadBoolean();
+            for (int n = r.ReadUInt16(); n > 0; n--) { var c = CreatureState.Read(r); numbers[c.Number] = c.Id; if (c.Alive) told[c.Id] = new(c.X, c.Y, c.Z); }
+        };
+        await app.TravelAsync(app.World!, zone, null);
+        told.Clear();
+        Check(app.World!.ZoneCode == zone && await enter(zone) == null, "both come to " + zone);
+        var game = app.World.Gameplay!;
+        var content = game.Content;
+        await Until(() => game.HasCreatures && told.Count > 0, "the creatures", 30);
+        await Wait(3);
+        var moved = content.Populated.Where(n => n.IsAlive && n.Name.Contains("hornet") && n.Def.Point!.Group.Id >= firstMoved).ToList();
+        bool Inside(SpawnedNpc n, System.Numerics.Vector3 at) => !content.HasLeftRange(n, at.X - content.OriginX, at.Y, at.Z - content.OriginZ);
+        Check(moved.Count == 30 && moved.All(n => Inside(n, n.WorldPosition)), $"{moved.Count} hornets are up in the burned forests");
+        Check(moved.All(n => told.TryGetValue(n.Id, out var at) && Inside(n, at)), "the second player hears of the same ones there");
+        // They only walk where a player is near.
+        var center = moved.MinBy(n => moved.Sum(o => System.Numerics.Vector3.Distance(n.WorldPosition, o.WorldPosition)))!.WorldPosition;
+        app.World.Player!.TeleportTo(new Vector3(center.X, center.Y + 1f, center.Z));
+        await Wait(3);
+        var near = moved.Where(n => System.Numerics.Vector3.Distance(n.WorldPosition, center) < 140f).ToDictionary(n => n, n => told[n.Id]);
+        await Wait(50);
+        int walked = near.Count(n => System.Numerics.Vector3.Distance(told[n.Key.Id], n.Value) > 2f);
+        Check(near.Count > 0 && walked > near.Count / 2, $"{walked} of the {near.Count} near the first player have walked on for the second one too");
+        Check(moved.Where(n => n.IsAlive).All(n => Inside(n, n.WorldPosition)), "all are still in the burned forests");
     }
 
     /// <summary>In two forests with solid treetops, nobody that the server tells either player of stands on one.</summary>

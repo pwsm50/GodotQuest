@@ -48,6 +48,14 @@ TAKP leaves stretches of 13 Kunark zones without anyone. East of the Lake of Ill
 
 Which creature stands where is ProjectEQ's word, a later rebuild too. The dungeons had no such gaps. Places where ProjectEQ only has creatures of a later time stay thin.
 
+## Changed on purpose
+
+- **Hornets of the Burning Wood.** Paul's wish of 2026-12-29: half of the roaming hornets, 30 of 60, come up in the burned forests of the southwest and roam all of them, server x 50 to 2850 and y -2600 to -800. The other half and the three in the nest stay where the data has them. The data does not say this. The rule is `ranges` in `tools/population-rules.json`. The builder applies it at its end, and `node tools/move-spawns.cjs burningwood` applies it to the file alone.
+- **Under the land.** ProjectEQ walks nine creatures of the Dreadlands on the bottom of the invisible box around the zone, and TAKP lists one there and one in the Overthere. `raise` in the rules puts them and their routes on the ground above (`tools/raise-spawns.cjs`). Two hornets of the Burning Wood were there too and are among those that moved.
+- **Saves.** Whoever an older save left outside its range or under the land goes to its new place when the zone loads (`ContentRuntime.HasLeftRange`).
+
+`CAMP_CHECK_HEIGHTS` looks for creatures under the land and tries such a save. `CAMP_CHECK_ONLINE_ONLY=hornets` looks at the burned forests with two players and needs the real Burning Wood.
+
 ## Known gaps
 
 ### By zone

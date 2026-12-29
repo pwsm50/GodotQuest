@@ -103,6 +103,12 @@ public static class ZoneCacheReader
         foreach (var surfaces in cells) surfaces.RemoveAll(s => Alone(s.MaterialId));
         // Leaves and bars throw no shadow from a lamp: they would need their pictures for it.
         walls = new ZoneWalls(cells, id => !Clear(id) && !(id >= 0 && id < cutout.Length && cutout[id]));
+        // Everything above asks for materials by their number in the zone. From here on there are copies behind them.
+        watch.Restart();
+        var all = materials.ToList();
+        int sheets = TwoSides.Part(cells, all);
+        materials = [.. all];
+        if (sheets > 0) GD.Print($"EverQuest: {sheets:N0} sheets with holes have their other side, {watch.ElapsedMilliseconds} ms");
         for (int c = 0; c < cells.Length; c++)
         {
             var cell = meta.Cells[c];
@@ -120,8 +126,6 @@ public static class ZoneCacheReader
                 parts.Add(s);
             }
         }
-        // Everything above asks for materials by their number in the zone. From here on there are copies behind them.
-        var all = materials.ToList();
         var copies = new Dictionary<int, int>();
         foreach (var (at, block) in solid)
         {

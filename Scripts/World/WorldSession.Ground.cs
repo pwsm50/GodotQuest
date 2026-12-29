@@ -53,6 +53,9 @@ public sealed partial class WorldSession
         return unsure <= best || float.IsNaN(unsure) ? best : hills ? unsure : float.NaN;
     }
 
+    /// <summary>The bottom of the box around the zone, or the lowest floor of a zone without one.</summary>
+    internal float Bottom => _collisionFaces is { Length: > 0 } faces ? faces.Min(f => f.Y) : float.NaN;
+
     /// <summary>Which triangles belong to the land, and which to trees, houses and other things on it.</summary>
     /// <param name="seen">The highest surface that one can see at a place.</param>
     internal static Kind[] LandOf(Vector3[] faces, Func<float, float, float, float> seen)

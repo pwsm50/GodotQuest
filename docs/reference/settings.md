@@ -10,7 +10,7 @@ No setting may change unless the player changes it: not in another zone, however
 | Window places, frames, maps | see [window layout](window-layout.md) | the character |
 | Tabs, filters and sort orders of windows, map zoom | `KeptChoices`, in the file of the window places | the character |
 | Chat windows, filters and colors | `logs/layout/<character>.json` | the character |
-| Hotbars, bags, Melody, helmet, loot rules, "Not for sale" marks, debug mode with its protections | the character's save | the character |
+| Hotbars and which one is the main one, bags, Melody, helmet, loot rules, "Not for sale" marks, debug mode with its protections | the character's save | the character |
 
 All of it stays with the player, on a server too. The server keeps only what is in the character's save.
 

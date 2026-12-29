@@ -45,6 +45,7 @@ public partial class ActionBarUI : CanvasLayer
         public TextureRect?[] Images=new TextureRect?[SlotsPerPage];
         public StackBadge?[] Counts=new StackBadge?[SlotsPerPage];
         public CooldownShade?[] Waits=new CooldownShade?[SlotsPerPage];
+        public KeyLabel[] Keys=new KeyLabel[SlotsPerPage];
     }
     public int TotalKnownCount=>_known.Count;
     public int PageCount=>_bars.Count;
@@ -86,7 +87,20 @@ public partial class ActionBarUI : CanvasLayer
     {
         if(_level!=_character.Level || _learned!=_character.KnownAbilityIds.Count)Refresh();
     }
-    public override void _ExitTree()=>_character.Changed-=OnChanged;
+    public override void _EnterTree() { KeyBindings.Changed+=MarkMain; MarkMain(); }
+    public override void _ExitTree() { KeyBindings.Changed-=MarkMain; _character.Changed-=OnChanged; }
+
+    /// <summary>The keys work on one hotbar, the main one. Only that one shows them, and among several its frame is golden.</summary>
+    private void MarkMain()
+    {
+        foreach(var b in _bars)
+        {
+            b.Frame.AddThemeStyleboxOverride("panel",Style("0e1018f4",b==_active && _bars.Count>1 ? Gold : "735d37",12));
+            for(int i=0;i<SlotsPerPage;i++)b.Keys[i].Write(b==_active ? KeyBindings.Short(GameAction.Slot1+i) : "");
+        }
+    }
+    internal int MainForTest=>_bars.FindIndex(b=>b==_active);
+    internal KeyLabel KeyForTest(int index,int bar=0)=>_bars[bar].Keys[index];
 
     public void Refresh()
     {
@@ -112,13 +126,13 @@ public partial class ActionBarUI : CanvasLayer
         if(free>=0) slots[free]=id;
     }
 
-    internal HotbarSave[] Snapshot()=>_bars.Select(b=>new HotbarSave{ Id=b.Data.Id,Places=b.Places.Copy(),X=b.Places.Current.X,Y=b.Places.Current.Y,Scale=b.Places.Current.Scale,Columns=b.Places.Current.Columns,Locked=b.Data.Locked,View=b.Data.View,Slots=b.Data.Slots.ToArray() }).ToArray();
-    /// <summary>The bars go where these are and look like them. What lies on them stays.</summary>
+    internal HotbarSave[] Snapshot()=>_bars.Select(b=>new HotbarSave{ Id=b.Data.Id,Places=b.Places.Copy(),X=b.Places.Current.X,Y=b.Places.Current.Y,Scale=b.Places.Current.Scale,Columns=b.Places.Current.Columns,Locked=b.Data.Locked,View=b.Data.View,Main=b==_active,Slots=b.Data.Slots.ToArray() }).ToArray();
+    /// <summary>The bars go where these are and look like them. What lies on them stays, and so does the main one.</summary>
     internal void Arrange(HotbarSave[] like)
     {
         var mine=Snapshot();
         var bars=like.Select((b,i)=>new HotbarSave { Id=b.Id,X=b.X,Y=b.Y,Scale=b.Scale,Columns=b.Columns,View=b.View,Locked=b.Locked,
-            Places=b.Places?.Select(p=>p.Copy()).ToList(),Slots=i<mine.Length ? mine[i].Slots : new string[SlotsPerPage] }).ToList();
+            Places=b.Places?.Select(p=>p.Copy()).ToList(),Main=i<mine.Length && mine[i].Main,Slots=i<mine.Length ? mine[i].Slots : new string[SlotsPerPage] }).ToList();
         // Nothing on a bar gets lost because the other character has fewer.
         bars.AddRange(mine.Skip(like.Length).Where(b=>b.Slots.Any(s=>!string.IsNullOrEmpty(s))));
         Restore(bars.ToArray(),[]);
@@ -143,7 +157,9 @@ public partial class ActionBarUI : CanvasLayer
             Array.Copy(legacy,first.Slots,Math.Min(legacy.Length,SlotsPerPage));
             AddBar(first);
         }
+        _active=_bars.Find(b=>b.Data.Main) ?? _bars.FirstOrDefault();
         Refresh();
+        MarkMain();
     }
 
     private bool Available(string? id)=>!string.IsNullOrEmpty(id) && AbilityDatabase.Get(id) is {} a && _character.CanUse(a);
@@ -249,6 +265,7 @@ public partial class ActionBarUI : CanvasLayer
         if(_active==b)_active=_bars[0];
         HideTip();
         foreach(var bar in _bars)Render(bar);
+        MarkMain();
     }
     internal static int ReflowColumns(float available,int gap,float pitch,bool vertical,int slots=SlotsPerPage)
     {
@@ -313,6 +330,7 @@ public partial class ActionBarUI : CanvasLayer
             int slot=i;
             var button=b.Buttons[i]=Btn(frame,"",0,0,Cell,Cell,()=>{ if(!TakePickedUp(b,slot)) Activate(b,slot); });
             button.AddToGroup(SlotGroup);
+            b.Keys[i]=new KeyLabel(button,Cell);
             HoverCard.Attach(button,()=>Describe(b,slot));
             button.GuiInput+=e=>Context(b,slot,e);
             button.SetDragForwarding(Callable.From<Vector2,Variant>(_=>BeginDrag(b,slot)),Callable.From<Vector2,Variant,bool>((_,payload)=>ReadDrop(payload)!=null),
@@ -329,6 +347,7 @@ public partial class ActionBarUI : CanvasLayer
         }
         SetView(b,data.View);
         Render(b);
+        MarkMain();
     }
     private string? ReadDrop(Variant data)
     {
@@ -478,6 +497,7 @@ public partial class ActionBarUI : CanvasLayer
         for(int i=0;i<SlotsPerPage;i++)
         {
             string id=b.Data.Slots[i];
+            b.Keys[i].Beside(b.Waits[i]?.Time ?? "");
             if(b.Images[i] is not {} image)continue;
             if(ItemOn(id) is {} item) { image.Modulate=ItemTint(item,b.Counts[i]); if(b.Waits[i] is {} rest) { var (left,share)=_engine.ItemWait(item); rest.Set(left,share); } continue; }
             if(OrderOn(id) is {} order) { image.Modulate=OrderTint(order); continue; }
@@ -497,7 +517,8 @@ public partial class ActionBarUI : CanvasLayer
         {
             int index=(_bars.IndexOf(_active)+(action==GameAction.PreviousHotbar?-1:1)+_bars.Count)%_bars.Count;
             _active=_bars[index];
-            foreach(var b in _bars)b.Frame.AddThemeStyleboxOverride("panel",Style("0e1018f4",b==_active?Gold:"735d37",18));
+            HideTip();
+            MarkMain();
         }
         else if(action is >=GameAction.Slot1 and <=GameAction.Slot12)Activate(_active,action-GameAction.Slot1);
         else return;

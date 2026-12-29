@@ -16,6 +16,7 @@ internal static class InventoryChecks
             GD.Print("INV ok: "+message);
         }
         if(OS.GetEnvironment("CAMP_CHECK_INVENTORY_ONLY")=="hoverall") { await HoverChecks.Every(game,Check,1); return; }
+        if(OS.GetEnvironment("CAMP_CHECK_INVENTORY_ONLY")=="hotbars") { await HotbarKeyChecks.Run(game,Check,capture); GD.Print("INV passed"); return; }
         if(OS.GetEnvironment("CAMP_CHECK_INVENTORY_ONLY")=="hover") { await HoverChecks.Run(game,Check,capture); return; }
         await SlotPictureChecks.Run(game,Check,capture);
         if(OS.GetEnvironment("CAMP_CHECK_INVENTORY_ONLY")=="slots") { GD.Print("INV passed"); return; }
@@ -337,6 +338,7 @@ internal static class InventoryChecks
         await Helmets();
         await HotbarItemChecks.Run(game,Check,Click,(from,to)=>Drag(Center(from),Center(to)),Frames);
         await BookChecks.Run(game,Check,Click,(from,to)=>Drag(Center(from),Center(to)),Frames,capture);
+        await HotbarKeyChecks.Run(game,Check,capture);
         await HotbarWaitChecks.Run(game,Check,capture);
         await SizeChecks.Run(game,Check,Click,(from,to)=>Drag(Center(from),Center(to)),Frames,capture);
         await BadgeChecks.Run(game,Check,Click,(from,to)=>Drag(Center(from),Center(to)),Frames,capture);

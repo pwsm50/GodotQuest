@@ -5,10 +5,10 @@ using Godot;
 
 namespace CampCheck.Diagnostics;
 
-/// <summary>The mark of the target on both maps, and how far Tab reaches. CAMP_CHECK_FEEL_ONLY=maptarget plays a Warrior and maptargetranger a Ranger in a private world, CAMP_CHECK_ONLINE_ONLY=maptarget does the same on a server.</summary>
+/// <summary>The mark of the target on both maps, how far Tab reaches, and that walls stop it. CAMP_CHECK_FEEL_ONLY=maptarget plays a Warrior and maptargetranger a Ranger in a private world, CAMP_CHECK_ONLINE_ONLY=maptarget does the same on a server.</summary>
 internal static class MapTargetChecks
 {
-    internal static async Task World(GameplaySession game, WorldSession world, Action<bool, string> check, Func<string, Task> capture)
+    internal static async Task World(GameplaySession game, WorldSession world, Action<bool, string> check, Func<string, Task> capture, Func<Task>? allowDebug = null)
     {
         var (hud, tracker, player) = (world.Hud, game.Tracker, world.Player!);
         var (big, mini) = (hud.WorldMap.View, hud.Minimap.View);
@@ -78,19 +78,74 @@ internal static class MapTargetChecks
         // Tab from a spot whose nearest creature is further away than Tab once reached.
         var hostile = game.Content.Npcs.Where(n => n is { IsAlive: true, IsPlayer: false, Unseen: false } && n.Def.IsAttackable && !n.Def.IsPeacefulGuard).ToArray();
         float Nearest(Vector2 at) => hostile.Min(n => at.DistanceTo(new(n.WorldX, n.WorldZ)));
-        var lonely = hostile.SelectMany(n => Enumerable.Range(0, 16).Select(i => (Mob: n, At: new Vector2(n.WorldX, n.WorldZ) + Vector2.FromAngle(i * Mathf.Tau / 16) * 105)))
-            .FirstOrDefault(s => Nearest(s.At) is > 95 and < 115);
-        check(lonely.Mob != null, "there is a spot with no creature within 95 m");
-        if (lonely.Mob != null)
+        var spots = hostile.SelectMany(n => Enumerable.Range(0, 16).Select(i => (Mob: n, At: new Vector2(n.WorldX, n.WorldZ) + Vector2.FromAngle(i * Mathf.Tau / 16) * 105)))
+            .Where(s => Nearest(s.At) is > 95 and < 115).Take(40).ToArray();
+        check(spots.Length > 0, "there is a spot with no creature within 95 m");
+        // A hill may hide the creature from one spot, so several are tried.
+        bool found = false;
+        foreach (var lonely in spots)
         {
             player.TeleportTo(new Vector3(lonely.At.X, world.ClosestFloor(lonely.At.X, lonely.At.Y, lonely.Mob.WorldY, 1e5f, lonely.Mob.WorldY) + .05f, lonely.At.Y));
             await Frames(20);
-            bool found = game.CycleTarget();
+            found = game.CycleTarget();
+            if (!found && lonely != spots[^1]) continue;
             var eye = world.CameraRig.Camera.GlobalPosition;
             float reach = game.Target is { } far ? new Vector2(eye.X, eye.Z).DistanceTo(new(far.WorldX, far.WorldZ)) : 0;
             check(found && reach is > 70 and <= 141, $"Tab targets {game.Target?.Name} {reach:0} m away");
             game.SelectTarget(null);
+            break;
         }
+        await Walls(game, world, check, Frames, allowDebug);
         player.InputEnabled = true;
+    }
+
+    /// <summary>The player in a closed room beside a creature, once with walls and once with closed doors around.</summary>
+    private static async Task Walls(GameplaySession game, WorldSession world, Action<bool, string> check, Func<int, Task> frames, Func<Task>? allowDebug)
+    {
+        var player = world.Player!;
+        async Task<bool> Beside(Func<SpawnedNpc, bool> whom, Func<bool> key)
+        {
+            foreach (var npc in game.Content.Npcs.Where(n => n is { IsAlive: true, IsPlayer: false, Unseen: false } && whom(n)).Take(25).ToArray())
+            {
+                float x = npc.WorldX + 14, z = npc.WorldZ, y = world.ClosestFloor(x, z, npc.WorldY, 6f, float.NaN);
+                if (float.IsNaN(y)) continue;
+                player.TeleportTo(new Vector3(x, y + .05f, z));
+                await frames(20);
+                game.SelectTarget(null);
+                if (key()) return true;
+            }
+            return false;
+        }
+        async Task Room(string who, Func<bool> key)
+        {
+            foreach (var (layer, name) in new[] { (1u, "walls"), (ZoneDoors.SolidLayer, "closed doors") })
+            {
+                var room = new StaticBody3D { CollisionLayer = layer, CollisionMask = 0 };
+                foreach (var side in new[] { Vector3.Right, Vector3.Left, Vector3.Up, Vector3.Down, Vector3.Back, Vector3.Forward })
+                    room.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = Vector3.One * 8 - side.Abs() * 7.8f }, Position = side * 4 });
+                world.WorldRoot.AddChild(room);
+                room.GlobalPosition = player.GlobalPosition + Vector3.Up * 3;
+                await frames(20);
+                game.SelectTarget(null);
+                check(!key() && game.Target == null, $"{who} behind {name} are not found");
+                if (allowDebug != null) await allowDebug();
+                game.Escape.SetDebugEnabled(true);
+                check(key() && game.Target != null, $"in debug mode they are ({game.Target?.Name})");
+                game.Escape.SetDebugEnabled(false);
+                game.SelectTarget(null);
+                check(!key(), "and not any more after debug mode");
+                room.Free();
+                await frames(20);
+                game.SelectTarget(null);
+                check(key(), $"without the {name} they are found");
+            }
+            game.SelectTarget(null);
+        }
+        bool mob = await Beside(n => n.Def.IsAttackable && !n.Def.IsPeacefulGuard, game.CycleTarget);
+        check(mob, "Tab finds a creature in plain sight");
+        if (mob) await Room("creatures", game.CycleTarget);
+        bool villager = await Beside(n => !n.Def.IsAttackable || n.Def.IsPeacefulGuard, game.TargetNearestVillager);
+        check(villager, "the villager key finds somebody in plain sight");
+        if (villager) await Room("villagers", game.TargetNearestVillager);
     }
 }

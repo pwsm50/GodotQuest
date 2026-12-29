@@ -35,6 +35,14 @@ Paths, shores and the borders of grass and rock are pictures that are shown once
 
 Not covered: water, lava, flames, moving pictures such as waterfalls of the planes, spell particles, and icons. They have shaders or drawing of their own and were never pixelated.
 
+## Sheets back to back
+
+- EverQuest draws every surface from its front only, so a banner, a fence or a see-through pool is two sheets in one place, back to back. The game shows pictures with holes from both sides, because many have no second sheet. Where there was one, both were drawn in the same spot, each with its own light, and they flickered through each other: the fringes of the banners in Chardok, for example.
+- `Scripts/World/TwoSides.cs` finds such pairs in every zone while the game joins the ground, and gives them a copy of their material that shows the front only. No zone has to be prepared again. Trees that sway are left alone, as their shader lights both sides alike.
+- Leaves take the light of the ground, but the fringe of a banner goes on from solid cloth and takes the light of its own side, or the two would differ in color.
+- It is only a picture, made by each player's own game, so nothing changes for a server.
+- `CAMP_CHECK_FEEL_ONLY=banners` with `--self-test` checks the rules and, with a display, takes pictures of the banners in the real `chardok`. The self-test checks the rules too.
+
 Check: `CAMP_CHECK_FEEL_ONLY=textures` with `--self-test --zone`. With a display it measures and takes pictures of a face in each look (`CAMP_CHECK_TEXTURE_RACE=elf` for another model).
 
 ## Measured

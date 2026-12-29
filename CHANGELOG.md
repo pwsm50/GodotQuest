@@ -3,6 +3,26 @@
 ## Unreleased — What walls hide is not drawn
 
 - Ground, buildings, trees and creatures behind walls, floors or hills are left out, inside buildings of outdoor zones as in dungeons. They are there in the same frame in which they come into view, and their shadows stay. F12 in debug mode shows what is left out. See [leaving out what is behind walls](docs/reference/wall-culling.md).
+## Unreleased — Blizzards, thunderstorms and dust storms
+
+- About once an hour each open zone gets a great storm of 5 to 9 minutes: blizzards where it snows, thunderstorms with great bolts of lightning elsewhere, dust storms in the deserts. They hide most of the land, but not what is near. Everyone on a server has the same storm and sees the same bolts.
+- Graphics settings turn storms and lightning flashes down. In debug mode `/weather storm` starts one. A server's host can ask `weather` when the next one comes. See [great storms](docs/reference/storms.md).
+## Unreleased — Keys on the hotbar
+
+- The main hotbar shows the key of each slot in its top right corner, and follows changes under Escape, Controls.
+- The hotbar you choose with Page Up and Page Down stays the main one after zoning, dying, logging out and restarting. It used to go back to the first. With several hotbars its frame is always golden.
+
+## Unreleased — Chardok's banners no longer flicker
+
+- The lower part of the banners in Chardok flickered between light and dark, because their front and back were drawn in the same spot. Now each side shows only from its own side, in every zone that has such banners, fences or pools. No zone has to be prepared again. See [sheets back to back](docs/reference/texture-looks.md#sheets-back-to-back).
+## Unreleased — No targets through walls
+
+- Tab and the keys for the nearest player and villager no longer find anybody behind walls, ground or closed doors. In debug mode they still do. See [controls](docs/reference/controls.md#targets).
+
+## Unreleased — Hornets of the burned forests
+
+- Half of the roaming hornets of the Burning Woods now live in the burned forests of the southwest and roam all of them, also in worlds that were saved before.
+- Eleven creatures of the Dreadlands and the Overthere and two hornets walked under the land, where nobody could see them. They are on the ground now. See [later zones](docs/reference/later-zones.md#changed-on-purpose).
 
 ## Unreleased — The meteorite in the Burning Woods smolders
 

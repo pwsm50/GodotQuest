@@ -30,7 +30,7 @@ Which items a character may own, wear and keep. The marks come from the same TAK
 - A filled bag needs one of the inventory's own slots, or one in the bank or a trade.
 - Saves from before this rule stay as they are. The inner bag comes out with everything in it and opens again. Until then recipes and quests still find what is in it.
 - A bag that still holds a filled one can neither be dropped nor traded. A server hands a dropped one back and ends such a trade, and both players keep their things.
-- `Inventory.Nests`, `IsInner` and `HoldsFilled` are the rule. New code that puts things into bags uses `Store`, `StoreAt` or `Move`. Test: `SizeChecks.cs`.
+- `Inventory.Nests`, `IsInner` and `HoldsFilled` are the rule. New code that puts things into bags uses `Store`, `StoreAt` or `Move`. Tests: `SizeChecks.cs`, and `LootChecks.cs` for refusing without losing or doubling anything.
 
 ## Reagents
 

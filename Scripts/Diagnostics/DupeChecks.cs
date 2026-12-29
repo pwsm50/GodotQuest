@@ -116,9 +116,10 @@ internal static class DupeChecks
             return new((uint)Time.GetTicksMsec(), p.X + meters, p.Y, p.Z, 0, (byte)AvatarAnimState.Idle, 80);
         }
         // The connection breaks without a word to the server, and the game comes back by itself.
+        // For a moment after the connection is back the old world is still there, before it is loaded anew.
         async Task Back()
         {
-            await Until(() => app.Reconnecting == null && app.Online is { Connected: true } && app.World?.Gameplay is { HasCreatures: true, Online: not null } game && game.OtherPlayers.Any(), "the player to be back", 60);
+            await Until(() => app.Reconnecting == null && !app.ChangingForTest && app.Online is { Connected: true } && app.World?.Gameplay is { HasCreatures: true, Online: not null } game && game.OtherPlayers.Any(), "the player to be back", 60);
             await Wait(1);
         }
         // What somebody finds who kills the game now and logs in again.
@@ -363,7 +364,7 @@ internal static class DupeChecks
         async Task CrashNow()
         {
             await crash();
-            await Until(() => app.Reconnecting == null && app.Online is { Connected: true } && app.World?.Gameplay is { HasCreatures: true }, "the player on the new server", 90);
+            await Until(() => app.Reconnecting == null && !app.ChangingForTest && app.Online is { Connected: true } && app.World?.Gameplay is { HasCreatures: true }, "the player on the new server", 90);
             for (int tries = 0; ; tries++)
                 try { if (friend.CanResume) await friend.ResumeAsync(); break; }
                 catch (OnlineException) when (tries < 10) { await Wait(1); }

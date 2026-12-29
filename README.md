@@ -233,7 +233,7 @@ Controls (Escape, Controls changes any key, see [keys and views](docs/reference/
 | **Space** / **Shift** | Jump / walk (the Fall animation shows only after a drop of about 2 m below the jump apex) |
 | **Wheel** | Zoom camera, all the way in for first person |
 | **F9** | First-person view on or off |
-| **Tab** / **left click** | Smart target (front cone, nearest hostile first, falls back to nearby NPCs); click a model or click empty ground to clear |
+| **Tab** / **left click** | Smart target (front cone, not through walls, nearest hostile first, falls back to nearby NPCs); click a model or click empty ground to clear |
 | **Q** or **F** | Start auto-attack on a nearby hostile target or stop it even without a target |
 | **H** | Talk to the targeted NPC (opens the dialog window; the window fits its content, with the responses under the NPC text; number keys 1–9 select) |
 | **1–0, -, =** / **PageUp/PageDown** | Use ability slot / switch the keyboard to another hotbar |
