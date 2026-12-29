@@ -1,10 +1,8 @@
 # EverQuest changelog
 
-<<<<<<< HEAD
 ## Unreleased — The meteorite in the Burning Woods smolders
 
 - The meteorite in its crater is dark crust over glowing cracks now, on burnt ground. It lights the crater, smokes and throws embers, and the air over it shimmers. It is only a look and hurts nobody. See [the meteorite](docs/reference/meteorite.md).
-=======
 ## Unreleased — Creatures behind you cost less
 
 - The animation of creatures out of view stops, unless their shadow could be seen. They come back into view in the pose they would have had. Blows, sounds and Terrorantula's legs are as before.
@@ -23,7 +21,6 @@
 ## Unreleased — See what the camera skips
 
 - F12 in debug mode detaches the camera. A second one flies freely and shows what the main camera skips, hidden or in red, with the outline of its view, counts and the boxes that decide. On a server it needs the host's word, like all debug tools. See [the detached camera](docs/reference/detached-camera.md).
->>>>>>> 543e877d3cabe5af3df9aabfbef15d0e48633752
 
 ## Unreleased — Search the spell book by effect
 
