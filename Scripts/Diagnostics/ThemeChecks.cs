@@ -32,10 +32,22 @@ internal static class ThemeChecks
         Check(new GameSettings(false).Theme == UiTheme.EverQuest && Skin.Current == null && samples.Single(s => s.IsChosen).Shown == UiTheme.EverQuest, "the first one is the game's own look");
         Check(Dresser.CountForTest == 0, "which nothing touches");
         await capture("themes-setting");
-        void Choose(UiTheme theme)
+        // With the mouse, as a player does it.
+        async Task Choose(UiTheme theme)
         {
             var sample = samples.Single(s => s.Shown == theme);
-            sample.EmitSignal(Control.SignalName.GuiInput, new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = true });
+            for (Node at = sample; at != null; at = at.GetParent()) if (at is ScrollContainer list) list.EnsureControlVisible(sample);
+            await Frames(3);
+            var spot = sample.GetGlobalTransformWithCanvas() * (sample.Size / 2);
+            root.PushInput(new InputEventMouseMotion { Position = spot, GlobalPosition = spot }, true);
+            await Frames(2);
+            var over = root.GuiGetHoveredControl();
+            if (over != sample) GD.Print($"THEMES      the mouse is over {over?.GetPath()} at {spot}");
+            foreach (bool down in new[] { true, false })
+            {
+                root.PushInput(new InputEventMouseButton { Position = spot, GlobalPosition = spot, ButtonIndex = MouseButton.Left, Pressed = down }, true);
+                await Frames(1);
+            }
         }
 
         var cut = new Dictionary<string, HashSet<string>>();
@@ -47,7 +59,7 @@ internal static class ThemeChecks
             game.Escape.SelectTab("themes");
             await Frames(2);
             ulong start = Time.GetTicksUsec();
-            Choose(theme);
+            await Choose(theme);
             float took = (Time.GetTicksUsec() - start) / 1000f;
             Check(Skin.Current?.Id == theme && new GameSettings().Theme == theme && samples.Single(s => s.IsChosen).Shown == theme, $"a click chooses {theme} and saves it, {took:0} ms for {Dresser.CountForTest} parts");
             await Frames(3);
@@ -63,7 +75,7 @@ internal static class ThemeChecks
 
         game.Escape.OpenOptions();
         game.Escape.SelectTab("themes");
-        Choose(UiTheme.EverQuest);
+        await Choose(UiTheme.EverQuest);
         await Frames();
         Check(Skin.Current == null && Dresser.CountForTest == 0, "back to the game's own look");
         // At one moment, so that nothing but the theme can change anything.

@@ -1,5 +1,9 @@
 # EverQuest changelog
 
+## Unreleased — Themes can be clicked
+
+- A click on a theme in the settings chooses it. Until now the settings window took the click as the start of a drag.
+
 ## Unreleased — Out of the water
 
 - Swim against a dock, a wall or a ramp and your character climbs out. It reaches edges up to a meter over the water, with every race. Until now nobody got over an upright edge, not even one level with the water.

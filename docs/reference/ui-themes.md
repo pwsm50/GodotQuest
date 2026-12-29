@@ -43,5 +43,5 @@ Never compare a style box or a color with the one a window set, as a theme may h
 
 ## Checks
 
-- `CAMP_CHECK_THEMES_ONLY=1` opens 18 windows in every theme, looks for texts that are cut off or hard to read, takes pictures, and makes sure that the default look comes back whole. A list of names such as `Journal,Fear` checks only those, `own` only takes pictures of the default. `CAMP_CHECK_THEME_WINDOWS` limits the windows.
+- `CAMP_CHECK_THEMES_ONLY=1` chooses every theme with real mouse clicks, opens 18 windows in it, looks for texts that are cut off or hard to read, takes pictures, and makes sure that the default look comes back whole. A list of names such as `Journal,Fear` checks only those, `own` only takes pictures of the default. `CAMP_CHECK_THEME_WINDOWS` limits the windows.
 - `CAMP_CHECK_THEME=Journal` runs any other check in that theme. It reads the setting only in checks.
