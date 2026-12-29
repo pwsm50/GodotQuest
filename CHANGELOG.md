@@ -4,6 +4,7 @@
 
 - Settings has a Themes tab with twelve looks for all windows, menus and the HUD: Old Norrath, Adventurer's Journal, Kelethin, Neriak, Kaladim, Felwithe, Cabilis, Ak'Anon, Velious, Plane of Fear, 8-Bit Quest and Clean Slate. A click changes everything at once.
 - The look so far stays the default, unchanged. Every player on a server chooses for themselves. See [themes](docs/reference/ui-themes.md).
+
 ## Unreleased — The next zone loads before you get there
 
 - From 30 m before a zone line, the next zone loads out of sight, with its creatures and windows. Crossing then takes a fraction of a second and shows no loading screen. The same goes for doors and stones that lead to another zone, and for ships.

@@ -20,6 +20,8 @@ internal static class Dresser
     private sealed class Worn
     {
         internal readonly Dictionary<StringName, (StyleBox Own, StyleBox Put)> Boxes = [];
+        /// <summary>What it lay in when it was dressed, or 0 while it still waits.</summary>
+        internal ulong In;
         internal readonly Dictionary<StringName, (Color Own, Color Put)> Inks = [];
         internal readonly Dictionary<StringName, (Font? Own, Font Put)> Faces = [];
         internal (Texture2D? Own, Texture2D? Put)? Picture, Arrow;
@@ -46,14 +48,15 @@ internal static class Dresser
             if (GodotObject.IsInstanceIdValid(id) && GodotObject.InstanceFromId(id) is Control control) Undress(control, worn);
             else foreach (var (_, put) in worn.Boxes.Values) (put as SkinBox)?.Drop();
         All.Clear();
+        Waiting.Clear();
         if (!_leaving) { _leaving = true; tree.Root.TreeExiting += () => { foreach (var worn in All.Values) foreach (var (_, put) in worn.Boxes.Values) (put as SkinBox)?.Drop(); }; }
         if (Skin.Current == null)
         {
-            if (_listening) { tree.NodeAdded -= Added; _listening = false; }
+            if (_listening) { tree.NodeAdded -= Added; tree.ProcessFrame -= DressSome; _listening = false; }
         }
         else
         {
-            if (!_listening) { tree.NodeAdded += Added; _listening = true; }
+            if (!_listening) { tree.NodeAdded += Added; tree.ProcessFrame += DressSome; _listening = true; }
             Walk(tree.Root, n => Added(n));
         }
         Walk(tree.Root, n => { if (n is CanvasItem item) item.QueueRedraw(); });
@@ -67,6 +70,8 @@ internal static class Dresser
 
     private static void Added(Node node)
     {
+        if (node is CanvasLayer { Visible: false } layer && Layers.Add(layer.GetInstanceId())) layer.VisibilityChanged += () => Show(layer);
+        else if (node is Window { Visible: false } window && Layers.Add(window.GetInstanceId())) window.VisibilityChanged += () => Show(window);
         if (node is not Control control) return;
         ulong id = control.GetInstanceId();
         if (!All.TryGetValue(id, out var worn))
@@ -79,7 +84,35 @@ internal static class Dresser
             worn.Later = () => { if (!_busy) Dress(control, mine); };
             control.ThemeChanged += worn.Later;
         }
+        // A window that is taken out and put back comes with all it has.
+        else if (worn.In != 0 && control.GetParent() is Control { } parent && parent.GetInstanceId() == worn.In) return;
+        if (worn.In == 0 && !control.IsVisibleInTree())
+        {
+            Waiting.Enqueue(control);
+            if (!control.Visible) control.VisibilityChanged += () => Show(control);
+            return;
+        }
         Dress(control, worn);
+    }
+
+    // Most windows are closed when a zone begins. They are dressed little by little, or at the moment they open.
+    private const double MsPerFrame = 1.5;
+    private static readonly Queue<Control> Waiting = [];
+
+    private static readonly HashSet<ulong> Layers = [];
+
+    /// <summary>Dresses what was closed until now.</summary>
+    internal static void Show(Node opened)
+    {
+        if (Waiting.Count > 0) Walk(opened, n => { if (n is Control control && All.TryGetValue(n.GetInstanceId(), out var worn) && worn.In == 0) Dress(control, worn); });
+    }
+
+    private static void DressSome()
+    {
+        if (Waiting.Count == 0) return;
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        while (clock.Elapsed.TotalMilliseconds < MsPerFrame && Waiting.TryDequeue(out var control))
+            if (GodotObject.IsInstanceValid(control) && All.TryGetValue(control.GetInstanceId(), out var worn) && worn.In == 0) Dress(control, worn);
     }
 
     private static void Sweep()
@@ -89,6 +122,7 @@ internal static class Dresser
             foreach (var (_, put) in worn.Boxes.Values) (put as SkinBox)?.Drop();
             All.Remove(id);
         }
+        Layers.RemoveWhere(id => !GodotObject.IsInstanceIdValid(id));
         _sweepAt = Math.Max(4000, All.Count * 2);
     }
 
@@ -125,6 +159,7 @@ internal static class Dresser
         try
         {
             string mark = control.HasMeta("skin") ? Skin.MarkOf(control) : "";
+            worn.In = control.GetParent()?.GetInstanceId() ?? 1;
             worn.Behind = BehindOf(control);
             Box(control, worn, skin, mark);
             if (control is Label or BaseButton or LineEdit or TextEdit or RichTextLabel) Text(control, worn, skin, mark);

@@ -300,6 +300,7 @@ internal static class HoverChecks
             foreach (var card in all[n].Cards())
             {
                 game.Sheet.AddChild(card);
+                Dresser.Show(card);
                 if (card.Size.Y > tallest) (tallest, tall) = (card.Size.Y, all[n].Name);
                 foreach (var label in card.GetChildren().OfType<Label>().Skip(1))
                 {

@@ -2,7 +2,7 @@
 
 Settings, Themes: twelve looks for all windows, menus and the HUD, next to the game's own. A click on a sample changes everything at once, without reloading.
 
-The choice belongs to the computer (`settings.json`, `theme`), so the menus before the world have it too. A server knows nothing of it, and players in one world can each use another. The look of the bars is a [setting of its own](bars.md), and a theme never changes the colors of the chat or the con colors.
+The choice belongs to the computer (`settings.cfg`, `theme`), so the menus before the world have it too. A server knows nothing of it, and players in one world can each use another. The look of the bars is a [setting of its own](bars.md), and a theme never changes the colors of the chat or the con colors.
 
 ## The game's own look
 
