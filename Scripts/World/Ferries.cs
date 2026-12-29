@@ -73,6 +73,8 @@ public partial class Ferries : Node3D
         internal Transform3D Place, Before;
         /// <summary>From 0, held fast at a pier so that the gangplank fits, to 1, riding the waves.</summary>
         internal float Rides = 1f;
+        /// <summary>Where the waves hold it, worked out once a frame.</summary>
+        internal ((ulong Frame, Transform3D Drawn) When, Transform3D At)? Floats;
         internal BoatSpot Spot;
         /// <summary>Whether it is in this zone now.</summary>
         internal bool Here;
@@ -407,7 +409,13 @@ public partial class Ferries : Node3D
 
     /// <summary>Where it is drawn on the waves. Decks, hulls and everybody on them stay on calm water for all rules.</summary>
     private Transform3D Afloat(Ship ship)
-        => ship.Rides > 0f && Sea?.Invoke()?.Afloat(ship.Drawn, ship.Hull) is { } ride ? ship.Drawn.InterpolateWith(ride, ship.Rides) : ship.Drawn;
+    {
+        // Everybody on deck asks as well.
+        var now = (Engine.GetProcessFrames(), ship.Drawn);
+        if (ship.Floats is not { } known || known.When != now)
+            ship.Floats = known = (now, ship.Rides > 0f && Sea?.Invoke()?.Afloat(ship.Drawn, ship.Hull, ship.Small == null ? ship.Size.Y : null) is { } ride ? ship.Drawn.InterpolateWith(ride, ship.Rides) : ship.Drawn);
+        return known.At;
+    }
 
     /// <summary>How far the waves hold a place on deck above where it is on calm water.</summary>
     /// <param name="at">In the ship's own space.</param>

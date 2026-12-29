@@ -22,10 +22,11 @@ Everything follows from the clock that the server hands to every game and from t
 
 ## Limits
 
-- Under [ships](boats.md) the sea may rise and fall by more than the ship does, because long hulls hardly move.
+- The raft of the Barrel Barge has its deck only 0.8 m over calm water. `Sea.Afloat` therefore lifts a ship with a low deck above every crest under it, in a storm on the open sea up to about 1 m. That too is only drawn.
+- Under other [ships](boats.md) the sea may rise and fall by more than the ship does, because long hulls hardly move.
 - The cost on a real graphics card has not been measured yet.
 
 ## Checks
 
-- `CAMP_CHECK_FEEL_ONLY=waves` with `--zone oot`, `lakerathe` or `freporte`: heights, distance to solid things, a swimmer, the eye, small boats. With a display it takes pictures; `CAMP_CHECK_WAVES=storm` limits them to one weather.
+- `CAMP_CHECK_FEEL_ONLY=waves` with `--zone oot`, `lakerathe` or `freporte`: heights, distance to solid things, a swimmer, the eye, small boats, and in `timorous` the decks of ships in a storm. With a display it takes pictures; `CAMP_CHECK_WAVES=storm` limits them to one weather.
 - `CAMP_CHECK_ONLINE_ONLY=waves`: two players in the Ocean of Tears on one server.

@@ -10,7 +10,8 @@
 ## Unreleased — The Barrel Barge lies in the water
 
 - The Barrel Barge and the Muckskimmer no longer hang over the water. In the Oasis their top level is as high as the dock, and you walk straight onto it. Boarding by click or U puts you there too.
-- The Pirate Runners' Skiff, and the Bloated Belly in Timorous Deep, hung over the water as well and lie lower now.
+- The Pirate Runners' Skiff hung over the water as well and lies lower now. The Bloated Belly in Timorous Deep lies deeper, so that its deck is as high as the pier.
+- Storm waves no longer wash over the decks of the barge and the Skiff. These ships ride up over the crests.
 
 
 ## Unreleased — Trees sway in the wind

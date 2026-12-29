@@ -131,6 +131,39 @@ internal static class WaveChecks
         float lift = sea.LiftAt(at.X, at.Y);
         Check(world.LooksUnderWater(wave + Vector3.Up * (lift - .25f)) && !world.LooksUnderWater(wave + Vector3.Up * (lift + .25f)), "the eye is under water exactly below the wave");
 
+        foreach (var ship in game.Ferries?.Fleet.Where(s => s.Small == null).DistinctBy(s => s.Def.Model) ?? [])
+        {
+            // On the roughest water of the zone, as deep as its route has it.
+            var place = new Transform3D(new Basis(Vector3.Up, .7f), new Vector3(at.X, EqZoneMapper.TryLoad(world.AssetsRoot, world.ZoneCode, world.Meta.UnitScale)!.ToWorld(0, 0, ship.Leg.Z).Y, at.Y));
+            float Wash(Transform3D ride)
+            {
+                float over = -99f;
+                for (float x = -.5f; x <= .5f; x += .03f)
+                    for (float z = -.5f; z <= .5f; z += .1f)
+                    {
+                        Vector3 spot = ride * new Vector3(ship.Size.X * x, ship.Size.Y, ship.Size.Z * z);
+                        over = MathF.Max(over, map.LevelAt(spot.X, spot.Z) + sea.LiftAt(spot.X, spot.Z) - spot.Y);
+                    }
+                return over;
+            }
+            float washed = -99f, kept = -99f, rise = 0f, fastest = 0f;
+            float? height = null;
+            ulong started = Time.GetTicksMsec(), step = started;
+            while (Time.GetTicksMsec() < started + 8000)
+            {
+                await Frames(1);
+                float seconds = MathF.Max(.016f, (Time.GetTicksMsec() - step) / 1000f);
+                step = Time.GetTicksMsec();
+                var ride = sea.Afloat(place, ship.Hull, ship.Size.Y);
+                washed = MathF.Max(washed, Wash(sea.Afloat(place, ship.Hull)));
+                kept = MathF.Max(kept, Wash(ride));
+                rise = MathF.Max(rise, ride.Origin.Y - place.Origin.Y);
+                if (height is { } was) fastest = MathF.Max(fastest, MathF.Abs(ride.Origin.Y - was) / seconds);
+                height = ride.Origin.Y;
+            }
+            Check(kept < -.02f && fastest < 4f, $"{ship.Def.Name}: in a storm the highest crest stays {-kept:F2} m below the deck ({-washed:F2} without the extra lift), it rises up to {rise:F1} m at most {fastest:F1} m/s");
+        }
+
         foreach (var ship in game.Ferries?.Fleet.Where(s => s.Small != null && s.Here).Take(3) ?? [])
         {
             // Out where the waves are.
