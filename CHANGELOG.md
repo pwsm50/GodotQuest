@@ -1,5 +1,9 @@
 # EverQuest changelog
 
+## Unreleased — Out of the water
+
+- Swim against a dock, a wall or a ramp and your character climbs out. It reaches edges up to a meter over the water, with every race. Until now nobody got over an upright edge, not even one level with the water.
+
 ## Unreleased — Terrorantula is a raid boss
 
 - Terrorantula in South Ro is now the raid spider of EverQuest II: level 50, 15 m high and 55 m from foot to foot, at his old place. He is meant for 24 players and comes back after three days.

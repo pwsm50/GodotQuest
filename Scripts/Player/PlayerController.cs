@@ -39,6 +39,8 @@ public partial class PlayerController : CharacterBody3D
     /// <summary>How far above the feet a ledge can be at the top of a jump and still be reached.</summary>
     public const float LedgeReach = 0.6f;
     private const float LedgeSpeed = 4f;
+    /// <summary>How far over the water an edge can be for a swimmer to get onto it. The same for every race.</summary>
+    internal const float OutOfWaterReach = 1f;
     public const float Gravity = 24f;
     /// <summary>Falling gets no faster than this, after about 19 m. Set by feel: no source gives a number.</summary>
     public const float MaxFallSpeed = 30f;
@@ -810,7 +812,8 @@ public partial class PlayerController : CharacterBody3D
         // Levitation lifts the feet out of the water, even off the bottom.
         if (IsLevitating && !_dead && Submerged(.05f)) grounded = false;
         // Shallow ground ends the swim.
-        _swimming = !climbs && !Flying && !IsLevitating && (_swimming ? Submerged(.1f) && (Submerged(.6f) || !CanStand(grounded)) : Submerged(.7f));
+        _swimming = !climbs && !Flying && !IsLevitating && !Hauling && (_swimming ? Submerged(.1f) && (Submerged(.6f) || !CanStand(grounded)) : Submerged(.7f));
+        if (Hauling) grounded = false;
         float runSpeed = MathF.Max(0.5f, MoveSpeedMetersPerSecond);
         // Shift dives while swimming, so it does not also slow the swimmer.
         float speed = DebugMovement ? DebugSpeed : walk && !_swimming ? WalkSpeed * (runSpeed / RunSpeed) : runSpeed;
@@ -897,7 +900,7 @@ public partial class PlayerController : CharacterBody3D
             _ledge = null;
             grounded = false;
         }
-        bool climbing = _ledge != null && ClimbLedge(wishDir * speed, grounded);
+        bool climbing = _ledge != null && ClimbLedge(wishDir * speed, grounded, dt);
 
         Vector3 before = GlobalPosition;
         bool runningOnGround = grounded && !Flying && horizontalBefore.LengthSquared() > 1e-6f;
@@ -916,7 +919,8 @@ public partial class PlayerController : CharacterBody3D
             MoveAndSlide();
             // The feet they show are higher than the body, which must not get caught on what they float over.
             if (IsLevitating && !grounded && !_dead && !Flying && IsOnWall() && wishDir != Vector3.Zero) TryStep(horizontalBefore * dt);
-            if (!climbing && !IsOnFloor() && !Flying && !_swimming && !_dead && !IsLevitating) LookForLedge(wishDir);
+            if (!climbing && !_dead && _swimming) LookForLedge(wishDir, _visualHeight * .7f + OutOfWaterReach);
+            else if (!climbing && !IsOnFloor() && !Flying && !_dead && !IsLevitating && MathF.Abs(Velocity.Y) <= 2f) LookForLedge(wishDir, LedgeReach);
         }
 
         _hoverRoom = HoverRoom();
@@ -1140,14 +1144,18 @@ public partial class PlayerController : CharacterBody3D
     }
 
     private float? _ledge;
+    /// <summary>On the way out of the water over an edge.</summary>
+    private bool Hauling => _ledge != null && _fromWater;
+    private bool _fromWater;
 
     /// <summary>
     /// At the top of a jump against a wall, looks for ground just above the feet. EverQuest lets the body slide over
-    /// such an edge, which is how its players get onto ledges a little higher than they can jump.
+    /// such an edge, which is how its players get onto ledges a little higher than they can jump. A swimmer, whose feet
+    /// hang far below even an edge that is level with the water, pulls themselves out the same way.
     /// </summary>
-    private void LookForLedge(Vector3 wish)
+    private void LookForLedge(Vector3 wish, float reach)
     {
-        if (MathF.Abs(Velocity.Y) > 2f || wish == Vector3.Zero) return;
+        if (wish == Vector3.Zero) return;
         for (int i = 0; i < GetSlideCollisionCount(); i++)
         {
             var into = -GetSlideCollision(i).GetNormal() with { Y = 0f };
@@ -1157,29 +1165,48 @@ public partial class PlayerController : CharacterBody3D
 
             var raised = GlobalTransform;
             float feet = raised.Origin.Y;
-            if (TestMove(raised, Vector3.Up * (LedgeReach + .05f))) continue;
-            raised.Origin += Vector3.Up * (LedgeReach + .05f);
             var over = into * (_capsuleRadiusMeters + .06f);
-            if (TestMove(raised, over)) continue;
-            using var ray = PhysicsRayQueryParameters3D.Create(raised.Origin + over, raised.Origin + over + Vector3.Down * LedgeReach, CollisionMask);
+            if (!_swimming)
+            {
+                if (TestMove(raised, Vector3.Up * (reach + .05f))) continue;
+                raised.Origin += Vector3.Up * (reach + .05f);
+                if (TestMove(raised, over)) continue;
+            }
+            using var ray = PhysicsRayQueryParameters3D.Create(raised.Origin with { Y = feet + reach + .05f } + over, raised.Origin with { Y = feet + .05f } + over, CollisionMask);
             var tread = GetWorld3D().DirectSpaceState.IntersectRay(ray);
             if (tread.Count == 0 || IsSteep(tread["normal"].AsVector3().Abs())) continue;
-            _ledge = tread["position"].AsVector3().Y;
+            float ledge = tread["position"].AsVector3().Y;
+            // The round bottom of the body lies higher over a ramp than over level ground.
+            if (_swimming) ledge += _capsuleRadiusMeters * (1f / MathF.Abs(tread["normal"].AsVector3().Y) - 1f);
+            if (_swimming)
+            {
+                // Only where they can stand up, not onto a rock on the bottom.
+                if (Regions?.Carries(new Vector3(raised.Origin.X, ledge + _visualHeight * .55f, raised.Origin.Z) + over) == true) continue;
+                var up = Vector3.Up * (ledge - feet + .05f);
+                if (TestMove(raised, up)) continue;
+                raised.Origin += up;
+                if (TestMove(raised, over)) continue;
+            }
+            _ledge = ledge;
+            (_ledgeReach, _ledgeSeconds, _fromWater) = (reach, 0f, _swimming);
             return;
         }
     }
 
+    private float _ledgeReach, _ledgeSeconds;
+
     /// <summary>Rises until the feet are over the ledge and then goes on at full speed. False once that is over.</summary>
-    private bool ClimbLedge(Vector3 wish, bool grounded)
+    private bool ClimbLedge(Vector3 wish, bool grounded, float dt)
     {
         float left = _ledge!.Value + .03f - GlobalPosition.Y;
-        if (grounded || wish == Vector3.Zero || left > LedgeReach + .1f || Flying || _swimming || _dead || IsLevitating || Phasing)
+        if (grounded || _ledgeSeconds > 1.5f || wish == Vector3.Zero || left > _ledgeReach + .1f || Flying || _swimming || _dead || IsLevitating || Phasing)
         {
             _ledge = null;
             return false;
         }
         if (left > 0f)
         {
+            _ledgeSeconds += dt;
             Velocity = wish with { Y = MathF.Min(LedgeSpeed, left * Engine.PhysicsTicksPerSecond + .01f) };
             return true;
         }
@@ -1580,6 +1607,7 @@ public partial class PlayerController : CharacterBody3D
     {
         if (_ladder != null) LetGo();
         GlobalPosition = position;
+        _ledge = null;
         Jumped?.Invoke(position, why);
         Velocity = Vector3.Zero;
         ForgetFall();
