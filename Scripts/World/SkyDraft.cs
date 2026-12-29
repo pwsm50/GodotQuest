@@ -11,8 +11,8 @@ namespace CampCheck.World;
 internal static class SkyDraft
 {
     internal const string Zone = "freporte", Name = "SkyDraft";
-    private const float Tall = 95f, SkyReach = 1.35f;
-    private const int Motes = 260;
+    private const float Tall = 24f, SkyReach = 1.35f;
+    private const int Motes = 60;
 
     internal static Portal? Way => ZoneExits.Portals.FirstOrDefault(p => p.Zone == Zone && p.To.To == "airplane");
 
@@ -29,7 +29,7 @@ internal static class SkyDraft
         });
         var motes = new ShaderMaterial { Shader = GD.Load<Shader>("res://Shaders/updraft_motes.gdshader") };
         motes.SetShaderParameter("wide", reach);
-        motes.SetShaderParameter("tall", Tall * .65f);
+        motes.SetShaderParameter("tall", Tall * .8f);
         node.AddChild(new MeshInstance3D
         {
             Name = "Motes", Mesh = Specks(motes), CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
@@ -37,7 +37,7 @@ internal static class SkyDraft
         });
         node.AddChild(new OmniLight3D
         {
-            Name = "Glow", Position = Vector3.Up * 9f, LightColor = new Color(.6f, .8f, 1f), LightEnergy = .7f, OmniRange = 24f, ShadowEnabled = false,
+            Name = "Glow", Position = Vector3.Up * 8f, LightColor = new Color(.6f, .8f, 1f), LightEnergy = .2f, OmniRange = 16f, ShadowEnabled = false,
             DistanceFadeEnabled = true, DistanceFadeBegin = 120f, DistanceFadeLength = 40f,
         });
         zone.AddChild(node);

@@ -113,7 +113,16 @@ public partial class GameplaySession
         if (zone == here) return onFoot ? Arrive(place) : JumpTo(place);
         if (onFoot)
         {
-            void Go() => TravelRequested?.Invoke(zone, place);
+            void Go()
+            {
+                // Out of a private copy all test players come along, as through its crystal.
+                if (_world.Copy != null)
+                {
+                    foreach (var bot in _bots) SendAway(bot, place, elsewhere: true);
+                    _leftAt = RealSeconds;
+                }
+                TravelRequested?.Invoke(zone, place);
+            }
             if (!ComeToRaidZone(zone, place, Go)) Go();
         }
         else TakePort(zone, place);

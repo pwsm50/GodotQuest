@@ -61,10 +61,10 @@
 ## Unreleased — Ways up to the Planes of Hate and Sky
 
 - Walking into the flame at the top of the spectres' tower in Oasis takes you to the Plane of Hate.
-- A pale wind rises around the lone rock in the bay of East Freeport. Swimming into it takes you to the Plane of Sky.
+- A faint wind rises around the lone rock in the bay of East Freeport. Swimming into it takes you to the Plane of Sky.
 - Both ask whether you want the open world or a private copy, like the wizards' spells, which still work.
 - The Planes of Hate, Sky, Fear and Growth ask for level 46, by every way in and for test players too. Whoever is inside below that level wakes up outside of it.
-- The crystals out of the private Planes of Hate and Sky lead back beside these entrances.
+- The crystal out of the private Plane of Hate leads to the foot of the tower. The private Plane of Sky has none: falling off its islands takes you to East Freeport.
 
 ## Unreleased — Raid bosses for 24 players
 
