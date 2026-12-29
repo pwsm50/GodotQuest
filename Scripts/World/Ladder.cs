@@ -28,6 +28,32 @@ internal sealed record Ladder(string Zone, Vector3 Foot, Vector3 Top, Vector3 To
             .ToLookup(r => r.Zone, r => new Ladder(r.Zone, At(r.Low), At(r.High), new Vector3(r.Face[0], 0f, r.Face[1]).Normalized(), r.Half, r.Off is { } off ? At(off) : null), StringComparer.OrdinalIgnoreCase);
     }
 
+    /// <summary>
+    /// Flat enough to run up like any hill, at full speed. Seven ladders are, between 48 and 63 degrees. The next one has 70.
+    /// </summary>
+    internal bool IsRamp { get; } = Mathf.RadToDeg(MathF.Atan2(Top.Y - Foot.Y, new Vector2(Top.X - Foot.X, Top.Z - Foot.Z).Length())) <= Player.PlayerController.FullSpeedDegrees;
+
+    /// <summary>How far the rungs are in front of the feet on the line, level.</summary>
+    private const float ToRungs = .36f;
+
+    /// <summary>
+    /// The ground of a zone with a smooth surface over the ladders that are run up. Only their rungs are solid, and small
+    /// races would stick between them.
+    /// </summary>
+    internal static float[] WithRamps(string zone, float[] ground)
+    {
+        var ramps = In(zone).Where(l => l.IsRamp).ToArray();
+        if (ramps.Length == 0) return ground;
+        var all = new List<float>(ground);
+        foreach (var l in ramps)
+        {
+            // It starts a little inside the ground.
+            Vector3 up = (l.Top - l.Foot).Normalized(), near = l.Foot - up * .5f + l.Toward * ToRungs, far = l.Top + l.Toward * ToRungs, wide = l.Side * l.Half;
+            foreach (var p in new[] { near - wide, near + wide, far + wide, near - wide, far + wide, far - wide }) all.AddRange([p.X, p.Y, p.Z]);
+        }
+        return [.. all];
+    }
+
     internal Vector3 Side => new(-Toward.Z, 0f, Toward.X);
     internal float Yaw => MathF.Atan2(Toward.X, Toward.Z);
 

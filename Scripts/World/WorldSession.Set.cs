@@ -405,7 +405,7 @@ public sealed partial class WorldSession
         else Pace.Step("sky", () => Sky.Under(rest.Faces, rest.Map, rest.Zone));
         _ground = null;
         CameraRig.Map = Map;
-        (Player!.Water, Player.Regions) = (Water, Regions);
+        (Player!.Water, Player.Regions, Player.Ladders) = (Water, Regions, Ladder.In(ZoneCode));
         Pace.Step("map", () => DrawMap(null));
         if (Water != null) WorldRoot.AddChild(new UnderwaterView(Water, Sky, ZoneCode));
         IsSet = false;

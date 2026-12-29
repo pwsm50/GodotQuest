@@ -1,5 +1,10 @@
 # EverQuest changelog
 
+## Unreleased — Flat ladders are run up
+
+- Ladders of 65 degrees or flatter, such as the leaning one in Permafrost, are run up and down like a hill instead of climbed. There are seven: in Permafrost, both parts of Guk and Ak'Anon.
+- Ladders also work after a teleport and for a brand new character. Until now nobody could climb in a zone they had entered that way.
+
 ## Unreleased — Give yourself any effect in debug mode
 
 - The debug window (F8) has a tab "Effects" with every buff and debuff of the classes, items and creatures. Search by name or by what an effect does, and filter by buff or debuff, type and source. "Remove all" ends them again.

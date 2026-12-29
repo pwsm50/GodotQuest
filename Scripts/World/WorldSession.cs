@@ -88,7 +88,7 @@ public sealed partial class WorldSession
         (_collisionFaces, _floorGrid, CollisionFaceCount) = (faces, grid, faces.Length / 3);
         Paths = new ZonePaths(faces, grid, () => Water)
         {
-            Ladders = [.. from ladder in Ladder.In(ZoneCode) where ladder.Off != null select new ZonePaths.Climb(ladder.Foot, ladder.Top, ladder.Off.Value, ladder.Toward)],
+            Ladders = [.. from ladder in Ladder.In(ZoneCode) where ladder.Off != null select new ZonePaths.Climb(ladder.Foot, ladder.Top, ladder.Off.Value, ladder.Toward, ladder.IsRamp)],
         };
         Sky?.Under(faces, Map, Zone);
     }

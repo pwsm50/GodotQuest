@@ -219,7 +219,7 @@ public static class ZoneCacheReader
     public static float[] LoadCollision(string zoneDir, ZoneCacheMeta meta)
     {
         string full = Path.Combine(zoneDir, meta.Collision.File.Replace('/', Path.DirectorySeparatorChar));
-        return ZoneBinary.ReadCollision(File.ReadAllBytes(full));
+        return Ladder.WithRamps(Path.GetFileName(Path.TrimEndingDirectorySeparator(zoneDir)), ZoneBinary.ReadCollision(File.ReadAllBytes(full)));
     }
 
     public static byte[] LoadMobFarBytes(string zoneDir, MobMeta mob)

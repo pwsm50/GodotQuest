@@ -34,7 +34,7 @@ With `--self-test`:
 
 ## Ladders
 
-A ladder is one more step between two places, for chases, walks home and pets. Patrols leave ladders alone. Climbing counts about twice as long as walking, so creatures take a near staircase first. On the way down they usually jump, as they do from any ledge.
+A ladder is one more step between two places, for chases, walks home and pets. Patrols leave ladders alone. A flat ladder (65 degrees or less) is run up at chase speed, without the climbing pose. Climbing counts about twice as long as walking, so creatures take a near staircase first. On the way down they usually jump, as they do from any ledge.
 
 - `Scripts/Game/Content/Climbers.json` lists the creature models that climb, one per line. Add or take away a line to change it. Pets always climb.
 - `GameplaySession.Climbing.cs` moves a creature along the ladder at the speed of players. Whoever owns the creature does it: the server in a shared zone, the owner's game for a pet.

@@ -32,6 +32,9 @@ public partial class PlayerController
     private float _handsOffFor;
     private float _climbed;
     private float _bodyTurn;
+    // For how long they have run without getting anywhere.
+    private float _stuckFor;
+    private Vector3 _wasAt;
 
     internal bool IsClimbing => _ladder != null;
     /// <summary>Where the body faces. On a ladder that is the ladder, wherever the player looks.</summary>
@@ -52,6 +55,8 @@ public partial class PlayerController
     private bool Climb(Vector3 wish, bool jump, bool slow, float dt, out bool free)
     {
         free = false;
+        _stuckFor = wish != Vector3.Zero && _ladder == null && new Vector2(GlobalPosition.X - _wasAt.X, GlobalPosition.Z - _wasAt.Z).Length() < .5f * dt ? _stuckFor + dt : 0f;
+        _wasAt = GlobalPosition;
         bool was = _ladder != null;
         if (_dead || _sitting || _lying || Flying || _mount != null || _launch != null)
         {
@@ -117,11 +122,13 @@ public partial class PlayerController
         foreach (var ladder in Ladders)
         {
             if (feet.Y < ladder.Foot.Y - Reach || feet.Y > ladder.Top.Y + 1f) continue;
+            // Those are run up like a hill. Only a body too wide for the hatch at the top has to climb the rest.
+            if (ladder.IsRamp && _stuckFor < .25f && !_swimming) continue;
             var apart = feet - ladder.At(feet.Y);
             apart.Y = 0f;
             if (apart.LengthSquared() > 9f) continue;
             float beside = MathF.Abs(apart.Dot(ladder.Side)), depth = apart.Dot(ladder.Toward);
-            if (ladder.Top.Y - feet.Y > .5f && heading.Dot(ladder.Toward) > .6f && beside <= ladder.Half + .2f
+            if (ladder.Top.Y - feet.Y > (ladder.IsRamp ? .05f : .5f) && heading.Dot(ladder.Toward) > .6f && beside <= ladder.Half + .2f
                 && depth > -MathF.Max(_capsuleRadiusMeters, CapsuleRadius) - .45f && depth < .4f && Velocity.Y > -CatchSpeed
                 && (feet.Y > ladder.Foot.Y - 1.2f || !IsBlocked(feet + Vector3.Up, ladder.Foot + Vector3.Up)))
             {
@@ -131,7 +138,7 @@ public partial class PlayerController
                 return true;
             }
             // Over the edge at the top.
-            if (!stands || ladder.Off is not { } off || MathF.Abs(feet.Y - ladder.Top.Y) > .6f) continue;
+            if (ladder.IsRamp || !stands || ladder.Off is not { } off || MathF.Abs(feet.Y - ladder.Top.Y) > .6f) continue;
             var edge = ladder.Top - feet;
             edge.Y = 0f;
             float gap = edge.Length();

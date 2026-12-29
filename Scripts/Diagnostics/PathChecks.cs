@@ -70,9 +70,16 @@ internal static class PathChecks
         world.Paths!.Immediate = true;
         world.Paths.Ladders = [made, .. own];
         Climb(made, "a made-up ladder", ground, ground + new Vector3(8, 9, 1));
-        foreach (var ladder in own)
+        foreach (var ladder in own.Where(l => !l.Ramp))
             if (world.Paths.Chase(ladder.Foot, ladder.Off, false, true) is { Arrives: true }) Climb(ladder, $"the ladder at {ladder.Foot.X:0},{ladder.Foot.Y:0},{ladder.Foot.Z:0}", ladder.Foot, ladder.Off);
             else GD.Print($"PATH {world.ZoneCode} no way leads up the ladder at {ladder.Foot.X:0},{ladder.Foot.Y:0},{ladder.Foot.Z:0}");
+        // Flat ladders are ground to them as well.
+        foreach (var ramp in Ladder.In(world.ZoneCode).Where(l => l is { IsRamp: true, Off: not null }))
+        {
+            var up = Follow(climber, ramp.Foot, ramp.Off!.Value);
+            var down = Follow(climber, ramp.Off!.Value, ramp.Foot);
+            Check(up is { There: true, Posed: false, Seconds: < 5f } && down is { There: true, Posed: false, Seconds: < 5f }, $"{climber.Name} runs up the flat ladder at {ramp.Foot.X:0},{ramp.Foot.Y:0},{ramp.Foot.Z:0} in {up.Seconds:0.0} s ({up.There}) and down in {down.Seconds:0.0} s ({down.There})");
+        }
         return failed;
 
         void Climb(ZonePaths.Climb ladder, string what, Vector3 low, Vector3 high)

@@ -48,7 +48,42 @@ internal static class LadderChecks
         static string Text(Vector3 v) => $"({v.X:F1} {v.Y:F1} {v.Z:F1})";
 
         Check(player.Ladders.Count > 0, $"has {player.Ladders.Count} ladders");
-        foreach (var ladder in player.Ladders)
+        async Task Press(Key key, bool down) { Input.ParseInputEvent(new InputEventKey { Keycode = key, PhysicalKeycode = key, Pressed = down }); Input.FlushBufferedEvents(); await Tick(); }
+
+        // Flat ones are run up and down with the W key, like a hill.
+        foreach (var ramp in player.Ladders.Where(l => l.IsRamp))
+        {
+            string name = $"the flat ladder at {Text(ramp.Foot)}, {ramp.Top.Y - ramp.Foot.Y:F1} m";
+            async Task<(bool There, float Climbed, float Fell, float Seconds)> Run(Vector3 from, Vector3 way, Func<bool> there)
+            {
+                await Place(from);
+                player.ClearTestInput();
+                player.InputEnabled = true;
+                player.SetFacingYaw(MathF.Atan2(way.X, way.Z));
+                await Press(Key.W, true);
+                float climbed = 0f, fell = 0f, last = player.GlobalPosition.Y;
+                int ticks = 0;
+                for (; ticks < 300 && !there(); ticks++)
+                {
+                    await Tick();
+                    float rise = player.GlobalPosition.Y - last;
+                    if (player.IsClimbing) climbed += MathF.Abs(rise);
+                    else if (player.CurrentState == AvatarAnimState.Fall) fell -= rise;
+                    last = player.GlobalPosition.Y;
+                }
+                await Press(Key.W, false);
+                return (there(), climbed, fell, ticks / 60f);
+            }
+            var up = await Run(Before(ramp), ramp.Toward, () => player.GlobalPosition.Y > ramp.Off!.Value.Y - .3f && (player.GlobalPosition - ramp.Top).Dot(ramp.Toward) > .3f && player.IsOnFloor());
+            // An ogre does not fit through the hatches of Ak'Anon and climbs the last bit.
+            Check(up.There && up.Climbed < .6f, $"runs up {name} in {up.Seconds:F1} s, climbing {up.Climbed:F1} m of it, at {Text(player.GlobalPosition)}");
+            int health = game.Character.Hp;
+            var down = await Run(ramp.Top + ramp.Toward * .45f, -ramp.Toward, () => player.GlobalPosition.Y < ramp.Foot.Y + .5f);
+            Check(down.There && down.Climbed == 0f && down.Fell < .5f && game.Character.Hp >= health, $"runs down {name} in {down.Seconds:F1} s, falling {down.Fell:F1} m, at {Text(player.GlobalPosition)}");
+        }
+        var steep = player.Ladders.Where(l => !l.IsRamp).ToList();
+
+        foreach (var ladder in steep)
         {
             void Trace(string way) { if (OS.GetEnvironment("LADDER_TRACE") == "1") GD.Print($"   {way} {ladder.Foot} at {player.GlobalPosition} off the line {(player.GlobalPosition - ladder.At(player.GlobalPosition.Y)).Dot(ladder.Toward):F2} beside {(player.GlobalPosition - ladder.At(player.GlobalPosition.Y)).Dot(ladder.Side):F2} climbs {player.IsClimbing} swims {player.IsSwimming} floor {player.IsOnFloor()} {player.CurrentState}"); }
             string name = $"{ladder.Top.Y - ladder.Foot.Y:F1} m at {Text(ladder.Foot)}";
@@ -99,16 +134,15 @@ internal static class LadderChecks
             bool ok = down && safe && player.GlobalPosition.Y > ladder.Foot.Y - 3f && game.Character.Hp >= health;
             Check(ok, $"down {name} in {ticks / 60f:F1} s{(walked ? ", walking" : "")}" + (ok ? "" : $": held {held}, let go {down} at {Text(there)}, then {Text(player.GlobalPosition)}, health {health} to {game.Character.Hp}"));
         }
-        if (player.Ladders.Count == 0) return false;
+        if (steep.Count == 0) return false;
 
         // Again with the real W and Space keys, the way people play: plain, with the debug tools on, and levitating.
-        async Task Press(Key key, bool down) { Input.ParseInputEvent(new InputEventKey { Keycode = key, PhysicalKeycode = key, Pressed = down }); Input.FlushBufferedEvents(); await Tick(); }
         foreach (string way in new[] { "plain", "debug", "levitating" })
         {
             player.SetDebugMovement(way == "debug", false);
             player.DebugSpeed = 10f;
             if (way == "levitating") game.Character.AddEffect(new() { Id = "test:levitation", Name = "Levitation", IsLevitating = true });
-            foreach (var ladder in player.Ladders)
+            foreach (var ladder in steep)
             {
                 await Place(Before(ladder));
                 player.ClearTestInput();
@@ -138,7 +172,7 @@ internal static class LadderChecks
             }
         }
         // Space twice still flies with the debug tools, also from a ladder, and no ladder holds a flyer.
-        var climbed = player.Ladders.MaxBy(l => l.Top.Y - l.Foot.Y)!;
+        var climbed = steep.MaxBy(l => l.Top.Y - l.Foot.Y)!;
         game.Character.RemoveEffect("test:levitation");
         player.SetDebugMovement(true, false);
         await Place(climbed.At(climbed.Foot.Y + 2f) - climbed.Toward * .3f);
@@ -158,7 +192,7 @@ internal static class LadderChecks
         if (failures > 0) return false;
 
         // The longest one: hang, look away, let go, and catch it again.
-        var longest = player.Ladders.MaxBy(l => l.Top.Y - l.Foot.Y)!;
+        var longest = steep.MaxBy(l => l.Top.Y - l.Foot.Y)!;
         await Place(Before(longest));
         Go(longest.Toward);
         for (int i = 0; i < 300 && !(player.IsClimbing && player.GlobalPosition.Y > longest.Foot.Y + 2f); i++)

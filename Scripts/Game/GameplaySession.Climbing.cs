@@ -53,7 +53,9 @@ public partial class GameplaySession
             p.Forget();
             return dt;
         }
-        float move = ClimbSpeed * dt;
+        float speed = climb.Ladder.Ramp ? ChaseSpeed : ClimbSpeed;
+        float move = speed * dt;
+        Vector3 before = at;
         while (climb.Next < climb.Points.Length)
         {
             Vector3 next = climb.Points[climb.Next];
@@ -64,14 +66,15 @@ public partial class GameplaySession
             climb.Next++;
         }
         Place(npc, at);
-        npc.Yaw = MathF.Atan2(climb.Ladder.Toward.X, climb.Ladder.Toward.Z);
+        if (!climb.Ladder.Ramp) npc.Yaw = MathF.Atan2(climb.Ladder.Toward.X, climb.Ladder.Toward.Z);
+        else if (Planar(at, before) > .01f) npc.Yaw = MathF.Atan2(at.X - before.X, at.Z - before.Z);
         // Climbing is no reason to look for another way.
         p.CheckTimer = 0f;
         p.CheckedAt = at;
         if (climb.Next < climb.Points.Length) return 0f;
         p.Climb = null;
         npc.Swimming = IsWet(at);
-        return move / ClimbSpeed;
+        return move / speed;
     }
 
     /// <summary>Shows who hangs on a ladder, also creatures that the server or another player moves.</summary>

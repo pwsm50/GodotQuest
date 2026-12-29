@@ -159,6 +159,21 @@ internal static partial class WormholeChecks
             GD.Print($"WORMHOLE fellows: {failures} failures");
             return failures == 0;
         }
+        // Whoever comes through can climb there.
+        if (mode == "ladders")
+        {
+            foreach (string zone in zones)
+            {
+                Port(zone, 2f);
+                await Until(() => app.SkyThereForTest != null);
+                app.TakePortForTest(new Port(zone, null, 0f));
+                await Until(() => app.World is { Gameplay: not null } now && now.ZoneCode == zone && !app.Passing && !app.Entering, 60);
+                int knows = app.World?.Player?.Ladders.Count ?? 0;
+                Check(app.World?.ZoneCode == zone && knows > 0 && knows == Ladder.In(zone).Count, $"in {app.World?.ZoneCode} with {knows} ladders to climb");
+            }
+            GD.Print($"WORMHOLE ladders: {failures} failures");
+            return failures == 0;
+        }
         if (mode == "sight")
         {
             // A human who sees in the dark through a spell. What waits beyond the wormhole is drawn for the same eyes.

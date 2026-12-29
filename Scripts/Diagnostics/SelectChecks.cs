@@ -84,6 +84,11 @@ internal static partial class SelectChecks
                 await Liquid();
                 return failures == 0;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_SELECT_ONLY") == "ladders")
+            {
+                await Ladders();
+                return failures == 0;
+            }
             // Quits in the middle of everything that loads for a new character.
             if (OS.GetEnvironment("CAMP_CHECK_SELECT_ONLY") == "quit")
             {
@@ -251,6 +256,29 @@ internal static partial class SelectChecks
             for (int i = 0; i < 2; i++) await app.ToSignal(app.GetTree(), SceneTree.SignalName.ProcessFrame);
             Check(app.World!.Player!.IsSwimming, "and still swims in the game");
             Check(app.World.Zone != null && World.LavaSurface.Of(app.World.Zone).All(m => !m.Shader.ResourcePath.Contains("veil")), "the lava is solid to the eye again");
+        }
+
+        // The zone entered from character select has its ladders too.
+        async Task Ladders()
+        {
+            var ladder = World.Ladder.In("crushbone")[0];
+            Vector3 at = ladder.At(ladder.Foot.Y + 2.5f) - ladder.Toward * .9f;
+            var save = Make("Rungs", RaceId.WoodElf, ClassId.Bard, GenderId.Male, 50, "crushbone");
+            (save.Location, save.DebugEnabled) = ([at.X, at.Y, at.Z, 0f], true);
+            save.Write(CharacterSave.DirectoryPath);
+            _ = select();
+            await Until(() => app.SelectReady && app.Stage?.Draft?.Name == "Rungs", "character select");
+            Press("EnterWorld");
+            await Until(() => app.World?.Gameplay != null && !app.Entering, "the game");
+            await Wait(.5);
+            var player = app.World!.Player!;
+            Check(player.Ladders.Count == World.Ladder.In("crushbone").Count, $"the player knows {player.Ladders.Count} ladders");
+            void Key(bool down) { Input.ParseInputEvent(new InputEventKey { Keycode = Godot.Key.W, PhysicalKeycode = Godot.Key.W, Pressed = down }); Input.FlushBufferedEvents(); }
+            player.SetFacingYaw(ladder.Yaw);
+            Key(true);
+            await Wait(4);
+            Key(false);
+            Check(player.GlobalPosition.Y > ladder.Top.Y - .5f, $"the W key climbs out of the water, from {at.Y:F1} m to {player.GlobalPosition.Y:F1} m, debug mode {player.DebugMovement}");
         }
 
         async Task Speed()

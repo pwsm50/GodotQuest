@@ -33,7 +33,8 @@ internal sealed class ZonePaths
     }
 
     /// <summary>A ladder: where the feet are at its lower and upper end, the spot on the floor at the top, and the direction of the rungs.</summary>
-    internal sealed record Climb(Vector3 Foot, Vector3 Top, Vector3 Off, Vector3 Toward);
+    /// <param name="Ramp">Flat enough to run up, without climbing.</param>
+    internal sealed record Climb(Vector3 Foot, Vector3 Top, Vector3 Off, Vector3 Toward, bool Ramp = false);
 
     /// <summary>The ladders of the zone. Set before anybody asks for a way.</summary>
     internal IReadOnlyList<Climb> Ladders { get; set; } = [];
@@ -248,7 +249,7 @@ internal sealed class ZonePaths
     internal static bool IsOn(Climb ladder, Vector3 feet)
     {
         float high = ladder.Top.Y - ladder.Foot.Y;
-        if (high < .1f || feet.Y < ladder.Foot.Y + .3f || feet.Y > ladder.Top.Y - .1f) return false;
+        if (ladder.Ramp || high < .1f || feet.Y < ladder.Foot.Y + .3f || feet.Y > ladder.Top.Y - .1f) return false;
         Vector3 at = ladder.Foot.Lerp(ladder.Top, (feet.Y - ladder.Foot.Y) / high);
         return new Vector2(feet.X - at.X, feet.Z - at.Z).LengthSquared() < .35f * .35f;
     }

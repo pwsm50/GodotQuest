@@ -42,7 +42,7 @@ public partial class PlayerController : CharacterBody3D
     public const float MaxFallSpeed = 30f;
     public const float StepHeight = 1.0f;
     private const float MaxSlopeDegrees = 80f;
-    private const float FullSpeedDegrees = 65f;
+    internal const float FullSpeedDegrees = 65f;
     public const float CapsuleRadius = 0.36f;
     public const float CapsuleHeight = 1.8f;
     public const float PivotHeight = 1.76f;
