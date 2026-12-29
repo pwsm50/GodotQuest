@@ -137,12 +137,14 @@ internal static class LevitateChecks
         await Until(() => X() > 21.6f, 3);
         player.SetTestInput(Vector2.Zero);
         double fell = 0;
-        while (!player.IsGrounded && fell < 5) { await Frame(); fell += host.GetProcessDeltaTime(); }
+        while (!player.IsGrounded && fell < 9) { await Frame(); fell += host.GetProcessDeltaTime(); }
         await For(1.5);
-        Check(fell > .8 && MathF.Abs(player.GlobalPosition.Y - o.Y) < .1f, $"off a ledge of 3 m they drift down for {fell:0.0} seconds");
-        Check(low > .4f && fastest < 3.4f && Above() is > .85f and < 1.15f, $"never lower than {low:0.00} m above the floor and no faster than {fastest:0.0} m/s, and end {Above():0.00} m above it");
+        Check(fell is > 2.5 and < 5 && MathF.Abs(player.GlobalPosition.Y - o.Y) < .1f, $"off a ledge of 3 m they drift down for {fell:0.0} seconds");
+        Check(low > .4f && fastest < 1.5f && Above() is > .85f and < 1.15f, $"never lower than {low:0.00} m above the floor and no faster than {fastest:0.0} m/s, and end {Above():0.00} m above it");
 
-        // Under the lintel.
+        // Under the lintel. They drifted a different way each time, so they start from one place.
+        player.TeleportTo(o + new Vector3(24, .1f, 0));
+        await For(2.5);
         Fresh();
         float poke = -9;
         player.SetTestInput(right);
@@ -164,7 +166,7 @@ internal static class LevitateChecks
         player.SetTestInput(Vector2.Zero, jumpHeld: true, walk: false);
         await For(.1);
         player.SetTestInput(Vector2.Zero);
-        while (!player.IsGrounded && air < 5) { await Frame(); air += host.GetProcessDeltaTime(); top = MathF.Max(top, player.GlobalPosition.Y - stood); }
+        while (!player.IsGrounded && air < 9) { await Frame(); air += host.GetProcessDeltaTime(); top = MathF.Max(top, player.GlobalPosition.Y - stood); }
         Check(top is > 1.45f and < 1.7f && air > 1, $"a jump is {top:0.00} m high and lasts {air:0.0} seconds");
         await For(1);
 
@@ -183,7 +185,55 @@ internal static class LevitateChecks
         float falling = player.Velocity.Y;
         Lift(world, true);
         await For(.6);
-        Check(falling < -15f && player.Velocity.Y is >= -2.6f and < -2f, $"the spell catches somebody who falls ({falling:0.0}, then {player.Velocity.Y:0.0} m/s)");
+        Check(falling < -15f && player.Velocity.Y is >= -1.1f and < -.8f, $"the spell catches somebody who falls ({falling:0.0}, then {player.Velocity.Y:0.0} m/s)");
+        Lift(world, false);
+        // Down a long hill and off a cliff, in debug mode too, where they are more than three times as fast.
+        void Ramp(Vector3 top, float degrees, float length)
+        {
+            var body = new StaticBody3D { CollisionLayer = 1, CollisionMask = 1 };
+            body.AddChild(new CollisionShape3D { Shape = new BoxShape3D { Size = new(length, 1, 12) } });
+            stage.AddChild(body);
+            var turn = new Basis(Vector3.Back, -Mathf.DegToRad(degrees));
+            body.GlobalTransform = new Transform3D(turn, o + top + turn * new Vector3(length / 2, -.5f, 0));
+        }
+        Box(new(0, -.5f, 60), new(20, 1, 12));
+        Ramp(new(10, 0, 60), 20, 60);
+        Box(new(200, -21.02f, 60), new(300, 1, 12));
+        Box(new(0, -.5f, -60), new(20, 1, 12));
+        Box(new(150, -20.5f, -60), new(400, 1, 12));
+        int hard = 0;
+        void Hit(float drop) { if (drop > .5f) hard++; }
+        player.Landed += Hit;
+        Lift(world, true);
+        foreach (bool debug in new[] { false, true })
+            foreach (bool cliff in new[] { false, true })
+            {
+                player.SetDebugMovement(debug, false);
+                player.TeleportTo(o + new Vector3(0, .1f, cliff ? -60 : 60));
+                await For(2.5);
+                Fresh();
+                hard = 0;
+                float fall = cliff ? 20f : 20.52f, begin = player.GlobalPosition.Y, highest = 0;
+                double took = 0;
+                player.SetTestInput(right);
+                bool Down() => player.IsGrounded && begin - player.GlobalPosition.Y > fall - .1f;
+                while (!Down() && took < 40)
+                {
+                    await Frame();
+                    took += host.GetProcessDeltaTime();
+                    float ground = cliff ? X() < 10 ? 0 : -20 : X() < 10 ? 0 : MathF.Max(-20.52f, -(X() - 10) * MathF.Tan(Mathf.DegToRad(20)));
+                    highest = MathF.Max(highest, Feet() - ground);
+                    // Then they stop and come down straight.
+                    if (X() > (cliff ? 14 : 100)) player.SetTestInput(Vector2.Zero);
+                }
+                player.SetTestInput(Vector2.Zero);
+                await For(2);
+                string where = (cliff ? "off a cliff of 20 m" : "down a hill of 20 m") + (debug ? " in debug mode" : "");
+                Check(took is > 15 and < 30 && highest > 8f, $"{where} they float out, up to {highest:0.0} m above the ground, and come down in {took:0} seconds");
+                Check(low > .6f && fastest < 1.4f && jolt < .5f && hard == 0 && Above() is > .85f and < 1.15f, $"at no more than {fastest:0.0} m/s and with changes of {jolt:0.00}, unhurt, to {Above():0.00} m above the floor");
+            }
+        player.SetDebugMovement(false, false);
+        player.Landed -= Hit;
         Lift(world, false);
         // Over water, if there is some below the stage that is wide enough.
         float Surface() { for (float y = o.Y; y > o.Y - 400f; y -= .1f) if (player.Water!.Contains(o with { Y = y })) return y; return float.NaN; }
@@ -231,6 +281,14 @@ internal static class LevitateChecks
         Lift(world, true);
         await wait(3);
         check(heard is { Hover: > 85 and < 115 } at && MathF.Abs(at.Y - player.GlobalPosition.Y) < .1f, $"the other game hears that the player floats {heard?.HoverMeters:0.00} m up");
+        // High in the air both see the same slow way down.
+        player.TeleportTo(player.GlobalPosition + Vector3.Up * 5f);
+        await wait(1.5);
+        var above = heard!.Value;
+        await wait(2);
+        float pace = (above.Y - heard!.Value.Y) / ((heard.Value.Time - above.Time) / 1000f);
+        check(pace is > .7f and < 1.2f && heard.Value.Hover > 85, $"and drifts down at {pace:0.0} m/s");
+        await wait(3);
         Lift(world, false);
         await wait(3);
         check(heard is { Hover: 0 }, "and that it is over");
