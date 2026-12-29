@@ -35,7 +35,7 @@ internal static class AssetFolder
         {
             if (!System.IO.File.Exists(File) || JsonSerializer.Deserialize<Choice>(System.IO.File.ReadAllText(File)) is not { } choice) return true;
             EqAssetsIndex.Choose(choice.Folder, choice.Assets, choice.Cache);
-            return Directory.Exists(choice.Folder);
+            return Exists(choice.Folder);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
         {
@@ -43,6 +43,9 @@ internal static class AssetFolder
             return true;
         }
     }
+
+    /// <summary>True when the chosen folder is there, or both of them.</summary>
+    internal static bool Exists(string choice) => EqObjectModels.Folders(choice) is { Count: > 0 } folders && folders.All(Directory.Exists);
 
     /// <summary>Remembers the folder. Zones that were converted from another one stay apart from its own.</summary>
     internal static void Remember(string folder, string assets)
@@ -62,16 +65,17 @@ internal static class AssetFolder
         return Path.Combine(Home, "eq-assets-" + Short(string.Join("|", installations)));
     }
 
-    /// <summary>Looks at a folder without changing anything in it.</summary>
+    /// <summary>Looks at a folder, or at two with a semicolon between them, without changing anything there.</summary>
     internal static Finding Look(string folder)
     {
         folder = folder.Trim().Trim('"');
         var none = new Finding(folder, null, [], [], []);
-        if (folder.Length == 0 || !Directory.Exists(folder)) return none;
-        folder = Path.GetFullPath(folder);
+        if (!Exists(folder)) return none;
+        var folders = EqObjectModels.Folders(folder).Select(Path.GetFullPath).ToList();
+        folder = string.Join(";", folders);
         try
         {
-            string? ready = new[] { folder, Path.Combine(folder, "eq-assets") }.FirstOrDefault(f => System.IO.File.Exists(Path.Combine(f, "manifest.json")) && !System.IO.File.Exists(EqSetup.UnfinishedFile(f)));
+            string? ready = folders.SelectMany(f => new[] { f, Path.Combine(f, "eq-assets") }).FirstOrDefault(f => System.IO.File.Exists(Path.Combine(f, "manifest.json")) && !System.IO.File.Exists(EqSetup.UnfinishedFile(f)));
             var inside = EqObjectModels.Inside(folder);
             var installs = inside.Where(EqSetup.IsEverQuest).ToList();
             List<string> has = [], missing = [];

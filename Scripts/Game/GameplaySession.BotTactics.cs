@@ -97,6 +97,7 @@ public partial class GameplaySession
         }
         bot.Hover.Step(at.Y,room,dt);
         bot.Actor.Hover=bot.Hover.Offset;
+        bot.Actor.Ghostly=bot.Engine.IsGhostly;
     }
 
     private void TickBand(Band band,List<CombatMob> fights,float dt)

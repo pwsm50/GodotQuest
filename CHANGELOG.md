@@ -5,6 +5,17 @@
 - Ladders of 65 degrees or flatter, such as the leaning one in Permafrost, are run up and down like a hill instead of climbed. There are seven: in Permafrost, both parts of Guk and Ak'Anon.
 - Ladders also work after a teleport and for a brand new character. Until now nobody could climb in a zone they had entered that way.
 
+## Unreleased — Invisible players look ghostly
+
+- Under any invisibility, including the ones against undead and animals and the Hide skill, your character turns paler and partly see-through, with slow wisps and no shadow. Gear, weapons and mount too.
+- Others see it as well, if they can see you at all. Who can see whom has not changed.
+- Game and server have to be updated together.
+
+## Unreleased — Set up another computer with one file
+
+- `new-computer.cmd` installs Git, .NET and Godot where they are missing, gets the project, puts EverQuest on the desktop and starts the game. See [new computer](docs/reference/new-computer.md).
+- **Game Files** takes two EverQuest folders from different places, such as EverQuest Legends and Project Quarm. They used to have to lie side by side in one folder.
+
 ## Unreleased — Give yourself any effect in debug mode
 
 - The debug window (F8) has a tab "Effects" with every buff and debuff of the classes, items and creatures. Search by name or by what an effect does, and filter by buff or debuff, type and source. "Remove all" ends them again.

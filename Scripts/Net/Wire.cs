@@ -72,7 +72,7 @@ internal enum Msg : byte
 internal static class Wire
 {
     /// <summary>Raise this whenever a message changes. Game and server have to agree on it.</summary>
-    internal const int Protocol = 66;
+    internal const int Protocol = 67;
     internal const int DefaultPort = 27960;
     internal const uint Magic = 0x43435145;
     /// <summary>The certificate carries this name, whatever the address of the server.</summary>
@@ -264,8 +264,9 @@ internal readonly record struct PetMove(byte Slot, float X, float Y, float Z, fl
 /// <param name="Boat">Counts from 1 in the list of ships, or 0 for someone on land. The place on its deck follows from Aboard.</param>
 /// <param name="Spell">The id of the spell or song they are casting, or nothing.</param>
 /// <param name="Veiled">Invisible or hidden. Each game decides whether its own player sees them.</param>
+/// <param name="Ghostly">Under any invisibility, also one that fools only the undead or animals. Whoever sees them sees a ghost.</param>
 /// <param name="Hover">How far above the place where they stand levitation holds them, in centimeters.</param>
-internal readonly record struct PlayerMove(uint Time, float X, float Y, float Z, float Yaw, byte State, byte Health, byte Boat = 0, float DeckX = 0, float DeckY = 0, float DeckZ = 0, float DeckYaw = 0, string Spell = "", bool Veiled = false, byte Hover = 0)
+internal readonly record struct PlayerMove(uint Time, float X, float Y, float Z, float Yaw, byte State, byte Health, byte Boat = 0, float DeckX = 0, float DeckY = 0, float DeckZ = 0, float DeckYaw = 0, string Spell = "", bool Veiled = false, byte Hover = 0, bool Ghostly = false)
 {
     /// <summary>Hover in meters.</summary>
     internal float HoverMeters => Hover / 100f;
@@ -273,14 +274,14 @@ internal readonly record struct PlayerMove(uint Time, float X, float Y, float Z,
 
     internal void Write(BinaryWriter w)
     {
-        w.Write(Time); w.Write(X); w.Write(Y); w.Write(Z); w.Write(Yaw); w.Write(State); w.Write(Health); w.Write(Spell); w.Write(Veiled); w.Write(Hover); w.Write(Boat);
+        w.Write(Time); w.Write(X); w.Write(Y); w.Write(Z); w.Write(Yaw); w.Write(State); w.Write(Health); w.Write(Spell); w.Write(Veiled); w.Write(Hover); w.Write(Ghostly); w.Write(Boat);
         if (Boat == 0) return;
         w.Write(DeckX); w.Write(DeckY); w.Write(DeckZ); w.Write(DeckYaw);
     }
 
     internal static PlayerMove Read(BinaryReader r)
     {
-        var move = new PlayerMove(r.ReadUInt32(), r.ReadFinite(), r.ReadFinite(), r.ReadFinite(), r.ReadFinite(), r.ReadByte(), r.ReadByte(), Spell: r.ReadShort(), Veiled: r.ReadBoolean(), Hover: r.ReadByte()) with { Boat = r.ReadByte() };
+        var move = new PlayerMove(r.ReadUInt32(), r.ReadFinite(), r.ReadFinite(), r.ReadFinite(), r.ReadFinite(), r.ReadByte(), r.ReadByte(), Spell: r.ReadShort(), Veiled: r.ReadBoolean(), Hover: r.ReadByte(), Ghostly: r.ReadBoolean()) with { Boat = r.ReadByte() };
         return move.Boat == 0 ? move : move with { DeckX = r.ReadFinite(), DeckY = r.ReadFinite(), DeckZ = r.ReadFinite(), DeckYaw = r.ReadFinite() };
     }
 }

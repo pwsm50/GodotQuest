@@ -84,6 +84,8 @@ public sealed class SpawnedNpc
     internal bool Unseen { get; set; }
     /// <summary>A player who is invisible or hides, whether or not this game's player sees them.</summary>
     internal bool Veiled { get; set; }
+    /// <summary>A player under any invisibility, who looks like a ghost to whoever sees them.</summary>
+    internal bool Ghostly { get; set; }
     internal float HomeX { get; set; }
     internal float HomeZ { get; set; }
     internal float HomeYaw { get; set; }

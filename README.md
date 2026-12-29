@@ -23,6 +23,7 @@ See [factions](docs/reference/factions.md) for how guards, merchants and creatur
 See [zone populations](docs/reference/zone-populations.md) for the spawns, timers and routes of the launch zones.
 
 See [shadowmen](docs/reference/shadowmen.md) for their ghostly look and what they hold.
+See [ghost look](docs/reference/ghost-look.md) for how players look under invisibility.
 
 See the [Greater Faydark population handoff](docs/reference/gfaydark-population.md) for sources, import steps, geometry checks and remaining work.
 
@@ -109,6 +110,7 @@ No arguments needed. `run.cmd` checks .NET 10, finds your Godot 4.8 .NET `.exe` 
 | Command | What it does |
 | --- | --- |
 | `.\play.cmd` | Get the latest `main` from GitHub, then play the game |
+| `new-computer.cmd` | Set up another computer to play from this project, see [new computer](docs/reference/new-computer.md) |
 | `.\package.cmd` | Make the setup file for other computers, see [packaging](docs/reference/packaging.md) |
 | `.\server.cmd` | Get the latest `main` from GitHub, then run a server for online play. See [host a server and play together](docs/hosting.md) |
 | `.\server-files.cmd` | Gather the zone files that a server on another computer needs. See [online play](docs/hosting.md#1-set-up-the-server) |
