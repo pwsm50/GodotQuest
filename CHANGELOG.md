@@ -1,5 +1,11 @@
 # EverQuest changelog
 
+## Unreleased — Trees sway in the wind
+
+- Leaves, branches and the tops of trunks move in the wind, gently on a dry day, harder in rain and most in a storm. Everybody on a server sees the same gusts.
+- Trees that carry something to stand on, such as those of Kelethin, stay still, and so does everything one can touch.
+- Escape, Graphics, Swaying Trees turns it off. See [wind](docs/reference/wind.md).
+
 ## Unreleased — Every way out has its name on the map
 
 - The portal to the Plane of Fear is named on the map of the Feerrott. So are other zone lines that are thin or stand above the floor.

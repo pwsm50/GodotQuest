@@ -643,6 +643,11 @@ internal static class OnlineChecks
                 await RecoveryChecks.Online(app, () => OnlineClient.LogInAsync(app, new LoginForm("127.0.0.1", Port, "friend", Password, "", false)), () => File.ReadAllText(Path.Combine(files, "server.json")), Tell, Check, Until);
                 return failures == 0;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "wind")
+            {
+                SwayChecks.Online(app.World!, friend, Check);
+                return failures == 0;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "sitting")
             {
                 await OnlineSitChecks.Run(app, friend, (p, state) => friend.Move(Now(p, state)), Check, Until);

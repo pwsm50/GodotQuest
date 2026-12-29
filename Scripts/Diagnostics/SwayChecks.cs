@@ -1,6 +1,7 @@
 using System.Runtime.InteropServices;
 using CampCheck.Game;
 using CampCheck.Game.Content;
+using CampCheck.Net;
 using CampCheck.World;
 using Godot;
 
@@ -13,6 +14,25 @@ namespace CampCheck.Diagnostics;
 /// </summary>
 internal static class SwayChecks
 {
+    /// <summary>CAMP_CHECK_ONLINE_ONLY=wind: two players of one server see the same gusts, each by the clock that the server told them.</summary>
+    internal static void Online(WorldSession world, OnlineClient friend, Action<bool, string> Check)
+    {
+        var (mine, other) = (new List<(double, float)>(), new List<(double, float)>());
+        double own = GameClock.Ahead;
+        foreach (var (ahead, seen) in new[] { (own, mine), (friend.ClockAhead, other) })
+        {
+            GameClock.Ahead = ahead;
+            for (int day = 0; day < 40; day++) seen.Add((0, Wind.At(world.ZoneCode, GameClock.Exact + day * 97)));
+            seen.Add((Wind.Clock, Wind.At(world.ZoneCode)));
+        }
+        GameClock.Ahead = own;
+        double apart = Math.Abs(mine[^1].Item1 - other[^1].Item1);
+        Check(Math.Min(apart, Wind.Round - apart) < .3, $"both players' gusts are {Math.Min(apart, Wind.Round - apart):F3} s apart");
+        Check(mine.Zip(other).All(p => MathF.Abs(p.First.Item2 - p.Second.Item2) < .02f) && mine.Select(m => m.Item2).Distinct().Count() > 1, $"both have the same wind now and later, from {mine.Min(m => m.Item2):F2} to {mine.Max(m => m.Item2):F2}");
+        int moving = world.Zone.GetChildren().OfType<MeshInstance3D>().Count(b => b.Mesh is ArrayMesh m && Enumerable.Range(0, m.GetSurfaceCount()).Any(i => SwayingTrees.Is(m.SurfaceGetMaterial(i))));
+        Check(moving > 0, $"{moving} parts of the zone sway on a server");
+    }
+
     internal static async Task<bool> Run(GameplaySession game, WorldSession world, Func<string, double, Task>? capture)
     {
         bool ok = true;

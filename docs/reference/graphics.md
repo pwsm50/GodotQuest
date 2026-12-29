@@ -31,6 +31,7 @@ Fullscreen, V-Sync, field of view, brightness, interface size and frame cap are 
 - **Light in the Air:** Godot's volumetric fog, so thin that it hides nothing. Fires glow in it, and the sun throws shafts where something shades it. It covers the sky as well, or far trees would stand out from the sky in the color of the air. The sun and the moon count only at 0.12, because they light all of the air at once.
 - **Water Reflections:** the water shader follows the mirrored ray through the picture. It mirrors only what is on the screen. Past the border the blurred color of the border goes on, and otherwise the sky shows as before. Not on waterfalls, lava or slime. The global shader value `water_mirror` turns it off.
 - **Rich Colors:** saturation 1.12, contrast 1.04.
+- **Swaying Trees:** trees bend in the wind, see [wind](wind.md).
 
 ## Cost
 
