@@ -319,6 +319,7 @@ internal partial class PlayerFrame : PanelContainer, ILook
     /// One row is always kept free, or everything would jump with the first effect.</summary>
     internal (float Above,float Below) Outside=>_effects==null || _member ? (0,0) : _above ? (_room,0) : (0,_room);
     internal Rect2 EffectsForTest=>_effects!.GetGlobalRect();
+    internal IReadOnlyList<string> EffectSymbolsForTest=>_effects!.SymbolsForTest;
     internal void PlaceEffectsForTest(bool above) { _above=above; PlaceEffects(); KeepRoom(); }
     private float _room=EffectStrip.RoomFor(1);
     private int _roomRows=1;

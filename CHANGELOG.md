@@ -5,6 +5,20 @@
 - Lady Vox heals herself in the Arena as in her lair, with the same spells and the same 2,300 mana. A complete heal gives her 40% of her health and throws off the balance with Nagafen, so empty her mana early and keep it empty.
 - On a server a creature has one pool of mana for everybody. Until now a spell that drained it only worked for the player it was fighting.
 - An enchanter among the test players drains her first.
+
+## Unreleased — Icons of buffs and debuffs
+
+- Buffs and debuffs cast by creatures, pets and items show the icon of their spell, in the target window and everywhere else. Before, they all had the same shield or bolt.
+- Stuns from a bash, Disarm, Sneak, Hide and the weakness after a resurrection have an icon too.
+
+## Unreleased — Con colors
+
+- Creatures can be gray, and all seven colors follow EverQuest: red is 4 or more levels above you, yellow 1 to 3 above, white your level, dark blue 1 to 5 below, then light blue, green and gray. Where those three begin depends on your level.
+- Gray creatures give no experience and no practice, green ones half the experience, light and dark blue ones all of it.
+- Creatures at the lower edge can give a little more or less than before. From level 61 on, more of them are worth full experience.
+- The names of all creatures and townspeople over their heads always show their con color, not only the target's. They follow when you gain a level. Names of players, their pets and test players keep their colors.
+- Creatures leave you alone only if they are gray to you and below level 18, as in EverQuest. From level 18 on, hostile creatures attack however high your level is. Before, everything 6 or more levels below you ignored you. Sitting still provokes the low ones too.
+- Table: [Con colors](docs/reference/experience-and-death.md#con-colors).
 - Game and server have to be updated together.
 
 ## Unreleased — Private raids
@@ -16,6 +30,7 @@
 - The prismatic egg leads to a private Arena. There the lockout is each character's own.
 - In the Arena both dragons go for players who have not beaten both of them in their lairs before anybody else, and hit them four times as hard. No taunt helps. Beating each once is enough for good.
 - After a victory the egg of the open world stays dark for 3 days instead of one.
+- The rock at the top of the ramp to Lady Vox now offers the private lair. It was on another rock, far from her.
 - Raid bosses attack players of any level. Nagafen, Vox and other bosses below level 60 ignored characters who were 6 or more levels above them.
 - After a victory everybody who was there is locked out of fighting that boss in private for 3 days. Lockouts end 2 hours early, so raids can keep to the same hour.
 - New window: Lockouts. It shows the time left on each and the day and time when you may return. Open it with the button at the top of the character sheet, with I, or with `/lockouts`.

@@ -8,10 +8,39 @@ Code: `Combat/Experience.cs` (what a kill gives), `CharacterState` (debt), `Item
 
 mob level² x zone modifier, then:
 
-- Green creatures give nothing, light blue ones half. The consider colors now follow Project 1999's table too.
+- Gray creatures give nothing, green ones half, all others everything. See [con colors](#con-colors).
 - In a group, 2% more per extra member, then divided by the members who share.
 - One kill gives at most 11% of a level.
 - At levels 1 to 20 everything above is then raised, see below.
+
+### Con colors
+
+| Color | The creature's level | Experience |
+| --- | --- | --- |
+| Red | 4 or more above yours | all |
+| Yellow | 1 to 3 above | all |
+| White | yours | all |
+| Dark blue | 1 to 5 below | all |
+| Light blue | 6 or more below, down to the green ones | all |
+| Green | `level - (level + 7) / 4` and below, from level 16 on | half |
+| Gray | `level - (level + 5) / 3` and below; up to level 15, everything 6 or more below | none, and no practice for skills |
+
+Divisions are rounded down. Light blue starts at level 21.
+
+| Your level | Gray | Green | Light blue | Dark blue |
+| ---: | --- | --- | --- | --- |
+| 10 | 1–4 | | | 5–9 |
+| 16 | 1–9 | 10 | | 11–15 |
+| 20 | 1–12 | 13–14 | | 15–19 |
+| 30 | 1–19 | 20–21 | 22–24 | 25–29 |
+| 40 | 1–25 | 26–29 | 30–34 | 35–39 |
+| 50 | 1–32 | 33–36 | 37–44 | 45–49 |
+| 60 | 1–39 | 40–44 | 45–54 | 55–59 |
+| 65 | 1–42 | 43–47 | 48–59 | 60–64 |
+
+EverQuest has had gray only since 19 September 2006 ([patch notes](https://everquest.allakhazam.com/story.html?story=7973)). In the Planes of Power era the same creatures had other colors: gray was green, green was light blue (new in November 2001), and both blues were one. Yellow went up to 2 levels above. The game used those older colors until 2026-12-29. The limits for experience are nearly the same in both, so the change moves the edges by a level or two up to level 60. From 61 to 65 blue now reaches further down, as EverQuest itself restored it on 11 June 2003.
+
+Formula: `Mob::GetLevelCon` of the [EQEmu server](https://github.com/EQEmu/Server/blob/master/zone/mob_ai.cpp). The older table: the same function of the [EQMacEmu server](https://github.com/EQMacEmu/Server/blob/main/zone/mob_ai.cpp). Code: `Experience.Con`. The server counts with the same function (protocol 74).
 
 ### The first 20 levels
 
@@ -76,7 +105,7 @@ Click your corpse from within 7 m to take everything back. `/corpse` drags a cor
 - Project 1999 wiki: [Experience](https://wiki.project1999.com/Experience), [zone modifiers](https://wiki.project1999.com/Zone_Experience_Modifier), [Consider](https://wiki.project1999.com/Consider), [Corpse](https://wiki.project1999.com/Corpse), [Bind Affinity](https://wiki.project1999.com/Bind_Affinity), [Revive](https://wiki.project1999.com/Revive), [Resuscitate](https://wiki.project1999.com/Resuscitate), [Resurrection](https://wiki.project1999.com/Resurrection), [Resurrection Effects](https://wiki.project1999.com/Resurrection_Effects).
 - The wiki calls its own zone modifiers almost entirely speculative.
 - Unconsciousness: [On Death and Dying](https://paullynch.org/Everquest/Death) says that you lie there from zero until about -11 and recover if you are left alone. A [beginner's guide on the Project 1999 wiki](https://wiki.project1999.com/Dumbledorf's_Norrath_in_a_Nutshell:_A_Beginner's_Guide) says that you slowly bleed to death instead. The game follows the first.
-- It names 50%, 25% or nothing for easy kills without saying which is when. Nothing for green and half for light blue is a reading of that.
+- It names 50%, 25% or nothing for easy kills without saying which is when. Nothing for gray and half for green, which that wiki calls green and light blue, is a reading of that. The EQEmu server gives 20% for green and 40% for light blue instead.
 - Levels, mana and casting times are those of the client file of 14 March 2000 (`tools/mob-classes/spells-2000-03-14.json`). It gives only the lowest class level, so 14 for priests with Bind Affinity comes from the wiki, and 9 for shadow knights with Locate Corpse is unconfirmed.
 
 ## Known gaps

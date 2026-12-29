@@ -84,7 +84,7 @@ internal sealed partial class BestiaryWindow
             var con = Experience.Con(_game.Who.Level, low.Level);
             int least = Experience.ForKill(_game.Who, low.Level, Experience.ZoneModifier(mob.Zone), 1), most = Experience.ForKill(_game.Who, high.Level, Experience.ZoneModifier(mob.Zone), 1);
             Add("For you", most == 0 ? "No experience" : $"{100.0 * least / Math.Max(1, _game.Who.ExperienceSpanForLevel):0.##}%{(most != least ? $" to {100.0 * most / Math.Max(1, _game.Who.ExperienceSpanForLevel):0.##}%" : "")} of a level",
-                con switch { ConColor.Green => Green, ConColor.LightBlue => "8fd6ff", ConColor.Blue => "6f9dff", ConColor.Yellow => "f1d454", ConColor.Red => "ff7060", _ => White });
+                con switch { ConColor.Gray => "9a9a9a", ConColor.Green => Green, ConColor.LightBlue => "8fd6ff", ConColor.Blue => "6f9dff", ConColor.Yellow => "f1d454", ConColor.Red => "ff7060", _ => White });
         }
         if (low.AggroRangeMeters > 0 && low.IsAttackable) Add("Notices from", $"{low.AggroRangeMeters:0} m");
         Add("Sees", string.Join(", ", new[] { profile.SeesInvisible ? "the invisible" : "", profile.SeesHiddenFromUndead ? "those hidden from undead" : "" }.Where(s => s != "")));

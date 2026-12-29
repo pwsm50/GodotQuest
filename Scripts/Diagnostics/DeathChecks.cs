@@ -76,9 +76,15 @@ internal static class DeathChecks
     internal static bool RunRules()
     {
         Fainting();
-        Check(Experience.Con(10, 13) == ConColor.Red && Experience.Con(10, 11) == ConColor.Yellow && Experience.Con(10, 10) == ConColor.White, "above and even");
-        Check(Experience.Con(10, 7) == ConColor.Blue && Experience.Con(10, 6) == ConColor.LightBlue && Experience.Con(10, 4) == ConColor.Green, "below at level 10");
-        Check(Experience.Con(50, 37) == ConColor.Blue && Experience.Con(50, 36) == ConColor.Green, "below at level 50");
+        Check(Experience.Con(10, 14) == ConColor.Red && Experience.Con(10, 13) == ConColor.Yellow && Experience.Con(10, 11) == ConColor.Yellow && Experience.Con(10, 10) == ConColor.White, "above and even");
+        Check(Experience.Con(10, 5) == ConColor.Blue && Experience.Con(10, 4) == ConColor.Gray, "below at level 10");
+        Check(Experience.Con(20, 15) == ConColor.Blue && Experience.Con(20, 14) == ConColor.Green && Experience.Con(20, 12) == ConColor.Gray, "below at level 20");
+        Check(Experience.Con(50, 45) == ConColor.Blue && Experience.Con(50, 44) == ConColor.LightBlue && Experience.Con(50, 37) == ConColor.LightBlue
+            && Experience.Con(50, 36) == ConColor.Green && Experience.Con(50, 33) == ConColor.Green && Experience.Con(50, 32) == ConColor.Gray, "below at level 50");
+        Check(Experience.Con(65, 48) == ConColor.LightBlue && Experience.Con(65, 47) == ConColor.Green && Experience.Con(65, 42) == ConColor.Gray, "below at level 65");
+        bool Ignores(int mob, int player, bool undead = false) => new Game.Content.NpcDef { Id = "x", Name = undead ? "a skeleton" : "a wolf", Kind = Game.Content.NpcKind.Mob, Level = mob }.LeavesAlone(player);
+        Check(Ignores(17, 60) && Ignores(12, 20) && Ignores(4, 10), "low creatures leave those alone they are gray to");
+        Check(!Ignores(18, 60) && !Ignores(30, 60) && !Ignores(13, 20) && !Ignores(5, 10) && !Ignores(17, 60, true), "creatures from level 18, green ones and the undead do not");
         for (int level = 2; level <= CharacterState.MaxLevel; level++)
             Check(Enumerable.Range(1, level + 3).Select(m => Experience.Con(level, m)).Zip(Enumerable.Range(2, level + 2).Select(m => Experience.Con(level, m))).All(p => p.First <= p.Second),
                 $"consider colors go up with the level at {level}");
@@ -92,9 +98,11 @@ internal static class DeathChecks
             Check((hero.ExperienceSpanForLevel + each - 1) / each == kills, $"{(hero.ExperienceSpanForLevel + each - 1) / each} kills for level {level}, expected {kills}");
         }
         hero.SetLevel(10);
-        Check(Experience.ForKill(hero, 10, 75, 1) == 15000 && Experience.ForKill(hero, 6, 75, 1) == 2700 && Experience.ForKill(hero, 4, 75, 1) == 0, "full, half and nothing");
+        Check(Experience.ForKill(hero, 10, 75, 1) == 15000 && Experience.ForKill(hero, 5, 75, 1) == 3750 && Experience.ForKill(hero, 4, 75, 1) == 0, "full and nothing");
         Check(Experience.ForKill(hero, 10, 75, 6) == 2750, "a group of six");
         Check(Experience.ForKill(hero, 40, 75, 1) == hero.ExperienceSpanForLevel * 22 / 100, "no more than 22% of a level up to level 10");
+        hero.SetLevel(50);
+        Check(Experience.ForKill(hero, 37, 75, 1) == 37 * 37 * 75 && Experience.ForKill(hero, 36, 75, 1) == 18 * 36 * 75 && Experience.ForKill(hero, 32, 75, 1) == 0, "light blue full, green half, gray nothing");
         hero.SetLevel(21);
         Check(Experience.ForKill(hero, 60, 75, 1) == hero.ExperienceSpanForLevel * 11 / 100, "no more than 11% of a level from 21 on");
         Check(Experience.Paced(10, 300) == 600 && Experience.Paced(11, 300) == 400 && Experience.Paced(20, 300) == 400 && Experience.Paced(21, 300) == 300, "rewards of quests follow the pace");

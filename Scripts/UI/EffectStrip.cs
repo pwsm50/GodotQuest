@@ -12,6 +12,7 @@ internal partial class EffectStrip : Panel, ILook
     private readonly string _key;
     private readonly Control _items;
     private readonly List<(ActiveEffect Effect, Label Timer)> _slots = new();
+    internal List<string> SymbolsForTest { get; } = new();
     private bool _names;
     private IReadOnlyList<ActiveEffect> _effects = [];
     private int _icons;
@@ -99,6 +100,7 @@ internal partial class EffectStrip : Panel, ILook
         _icons = GameIcons.Version;
         Clear(_items);
         _slots.Clear();
+        SymbolsForTest.Clear();
         bool player = _debuff.HasValue;
         int cell = player ? 40 : TargetCell;
         int columns = _names ? 1 : player ? 7 : _targetColumns;
@@ -124,7 +126,7 @@ internal partial class EffectStrip : Panel, ILook
             int x = (player ? 6 : 0) + (i%columns)*cell;
             int y = (player ? 6 : 0) + (i/columns)*cell;
             var ability = AbilityDatabase.ForEffect(e.Id);
-            var (symbol,tone) = ability != null ? SpellBookUI.Symbol(ability) : (e.IsDebuff ? "bolt" : "shield",e.IsDebuff ? 2 : 6);
+            var (symbol,tone) = GameIcons.Effect(e.Id) is {} own ? (own,0) : ability != null ? SpellBookUI.Symbol(ability) : (e.IsDebuff ? "bolt" : "shield",e.IsDebuff ? 2 : 6);
             var row = At(_items,new Control { MouseFilter=MouseFilterEnum.Pass },x,y,_names ? rowWidth : cell-3,cell-3);
             HoverCard.Attach(row,()=>AbilityCards.For(e,symbol,tone,ability?.Description,_debuff==false && !e.IsPermanent ? "Double-click to remove" : null));
             if (_debuff == false && !e.IsPermanent)
@@ -144,6 +146,7 @@ internal partial class EffectStrip : Panel, ILook
             timer.AddThemeConstantOverride("outline_size",5);
             timer.AddThemeColorOverride("font_outline_color",Colors.Black);
             _slots.Add((e,timer));
+            SymbolsForTest.Add(symbol);
         }
         if (player) Visible = _slots.Count>0;
         if (_slots.Count>0)

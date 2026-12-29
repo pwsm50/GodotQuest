@@ -85,12 +85,11 @@ internal static class PartyWindowChecks
         {
             var plain=game.Actors.NameColorForTest(npc.Id);
             game.SelectTarget(npc);
-            if(last!=null && game.Actors.NameColorForTest(last.Id)!=usual) Check(false,$"the name of {last.Name} goes back to its usual color");
             (last,usual)=(npc,plain);
             var con=Experience.Con(10,npc.Def.Level);
             if(target.LevelText!=$"Level {npc.Def.Level}" || target.LevelColor!=CampCheck.World.ContentWorldRenderer.ColorOf(con)) Check(false,$"level of {npc.Name}: {target.LevelText}");
             var tint=CampCheck.World.ContentWorldRenderer.ColorOf(con);
-            if(target.NameColor!=tint || plain!=null && game.Actors.NameColorForTest(npc.Id)!=tint) Check(false,$"name color of {npc.Name}");
+            if(target.NameColor!=tint || plain!=null && (plain!=tint || game.Actors.NameColorForTest(npc.Id)!=tint)) Check(false,$"name color of {npc.Name}");
             if(seen.Add(con)) { await Frames(); await capture("target-level-"+con); }
         }
         Check(seen.Count>=3,"levels in the target window, colored "+string.Join(", ",seen));
@@ -109,9 +108,11 @@ internal static class PartyWindowChecks
         await Frames(20);
         var now=CampCheck.World.ContentWorldRenderer.ColorOf(Experience.Con(60,last!.Def.Level));
         Check(target.NameColor==now && game.Actors.NameColorForTest(last.Id)==now,"both names follow the player's own level");
+        Check(game.Content.Npcs.Where(n=>n.IsAlive).All(n=>game.Actors.NameColorForTest(n.Id) is not {} ink || ink==CampCheck.World.ContentWorldRenderer.ColorOf(Experience.Con(60,n.Def.Level))),"the names of creatures that are not targeted do too");
         game.Character.SetLevel(10);
         game.SelectTarget(null,self:true);
-        Check(game.Actors.NameColorForTest(last.Id)==usual && target.NameColor==new Color(Folio.Gold),"both names go back");
+        await Frames(20);
+        Check(game.Actors.NameColorForTest(last.Id)==usual && target.NameColor==new Color(Folio.Gold),$"both names go back: {game.Actors.NameColorForTest(last.Id)} for {usual}, {target.NameColor}");
         Check(target.LevelText=="Level 10","own level in the target window");
         game.SelectTarget(game.Content.Npcs.Where(n=>n.IsAlive).MaxBy(n=>n.Name.Length));
         await Frames();

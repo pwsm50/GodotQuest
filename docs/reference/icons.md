@@ -11,6 +11,14 @@ Code: `IconExtractor.cs` (converter), `Shared/IconSheets.cs` (sheet layout), `Sc
 - A pick made by hand (below) wins over `Icons.json`.
 - `CAMP_CHECK_ICONS_ONLY=1` with `--self-test` checks every icon, the fallback, and takes pictures of each window.
 
+## Buffs and debuffs
+
+- `GameIcons.Effect` finds the icon of a lasting effect by its id, for every strip: target, player, pet, group and raid. A class spell looks as in the spell book.
+- Spells cast by creatures, pets and items have the id `mob:<spell number>`. If a class learns the same spell, they take its icon, with any pick made by hand. The rest come from `SpellIcons.json` (`node tools/build-spell-icons.cjs`), which holds the icon numbers of the TAKP spell table. A few spells without one there borrow from the closest spell.
+- Stuns from a bash, Disarm, Sneak and Hide show the icon of the skill, the weakness after a resurrection that of EverQuest's Resurrection Effects.
+- A server sends only the id of an effect, and each player's game finds the icon itself. So the wire format does not change.
+- `CAMP_CHECK_ICONS_ONLY=effects` with `--self-test` checks this, with stand-in sheets where there are none, `CAMP_CHECK_ONLINE_ONLY=fight` on a server.
+
 ## Empty equipment slots
 
 - An empty slot shows an ordinary item in muted grey on dark slate, with a light label of the slot's name in the middle: the cloth set, plain jewelry, a long sword, a shield, a bow and an arrow. The icon numbers are in `GameIcons.SlotIcons`, and the pictures come from the item sheets above.

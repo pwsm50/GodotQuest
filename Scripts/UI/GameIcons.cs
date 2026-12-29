@@ -117,6 +117,42 @@ internal static class GameIcons
     internal static string? Spell(string abilityId)=>Find(IconSheets.Spells,SpellTable,Choices.Spells,abilityId);
     internal static string? Item(string itemId)=>Find(IconSheets.Items,ItemTable,Choices.Items,itemId);
 
+    /// <summary>What EverQuest shows for a spell of its own number, for the spells of creatures and items that no class learns.</summary>
+    private static readonly Lazy<Dictionary<int,int>> Numbers=new(()=>{
+        using var stream=typeof(GameIcons).Assembly.GetManifestResourceStream("SpellIcons.json") ?? throw new InvalidOperationException("SpellIcons.json is not embedded");
+        using var json=JsonDocument.Parse(stream);
+        var icons=new Dictionary<int,int>();
+        foreach(var row in json.RootElement.GetProperty("spells").EnumerateObject())
+            foreach(var spell in row.Value.EnumerateArray()) icons[spell.GetInt32()]=int.Parse(row.Name);
+        return icons;
+    });
+    /// <summary>The players' own spell of each EverQuest number, so that it looks the same whoever casts it.</summary>
+    private static readonly Lazy<Dictionary<int,string>> Learned=new(()=>{
+        var ids=new Dictionary<int,string>();
+        foreach(var a in Game.Combat.AbilityDatabase.All)
+            if(a.Spell is {} spell) ids.TryAdd(spell.Id,a.Id);
+        return ids;
+    });
+    /// <summary>The skills behind effects that are not spells.</summary>
+    private static readonly Dictionary<string,string> SkillEffects=new()
+    {
+        ["bash"]="warrior_bash",["mob:bash"]="warrior_bash",["pet:bash"]="warrior_bash",
+        [Game.Combat.ClassSkills.DisarmEffect]="warrior_disarm",[Game.Combat.ClassSkills.SneakEffect]="rogue_sneak",[Game.Combat.ClassSkills.HideEffect]="rogue_hide",
+    };
+    private const int AfterResurrection=756;
+
+    /// <summary>The icon of whatever put a lasting effect on somebody: a spell or skill of a player, creature, pet or item. Null when it has none.</summary>
+    internal static string? Effect(string effectId)
+    {
+        if(Game.Combat.AbilityDatabase.ForEffect(effectId) is {} ability) return Spell(ability.Id);
+        if(SkillEffects.TryGetValue(effectId,out var skill)) return Spell(skill);
+        int number=effectId==Game.Combat.Experience.ExhaustionEffect ? AfterResurrection
+            : effectId.StartsWith("mob:",StringComparison.Ordinal) && int.TryParse(effectId.AsSpan(4),out int own) ? own : 0;
+        if(number==0) return null;
+        if(Learned.Value.TryGetValue(number,out var same) && Spell(same) is {} known) return known;
+        return Numbers.Value.TryGetValue(number,out int icon) ? Known($"{IconSheets.Spells.Name}/{icon}") : null;
+    }
+
     private const string SlotKind="slots/";
     /// <summary>The ordinary item that stands for each empty equipment slot: the cloth set, plain jewelry and simple weapons.</summary>
     private static readonly Dictionary<string,int> SlotIcons=new()

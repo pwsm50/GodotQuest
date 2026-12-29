@@ -461,7 +461,7 @@ public sealed partial class WorldSession
             }).ToList();
     }
 
-    private EqZoneMapper? Places => _places ??= EqZoneMapper.TryLoad(AssetsRoot, ZoneCode, Meta.UnitScale);
+    internal EqZoneMapper? Places => _places ??= EqZoneMapper.TryLoad(AssetsRoot, ZoneCode, Meta.UnitScale);
 
     /// <summary>Puts another character into this zone. Only for a zone where nothing lives yet.</summary>
     /// <param name="body">From <see cref="LoadBody"/>.</param>

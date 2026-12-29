@@ -203,10 +203,20 @@ public partial class GameplaySession
             return true;
         }
         // From behind it is the way out for whoever is in there in the open world.
-        if (open != null && _world.Landing(gate.In) is var (inside, _) && _world.Landing(gate.Out) is var (outside, _)
-            && player.GlobalPosition.DistanceTo(inside) < player.GlobalPosition.DistanceTo(outside)) return false;
+        if (open != null && IsBehind(gate, player.GlobalPosition)) return false;
         AskWhere(gate, null, open);
         return true;
+    }
+
+    /// <summary>On the inner side of the entrance. The spot in front of it can lie around a corner, so distances to the two spots don't tell.</summary>
+    internal bool IsBehind(RaidGate gate, Vector3 at)
+    {
+        if (_world.Landing(gate.In) is not var (inside, _) || _world.Landing(gate.Out) is not var (outside, _)) return false;
+        if (gate.Door == 0 || ZoneDoorData.Load(gate.Out.Zone).FirstOrDefault(d => d.Id == gate.Door) is not { } def || _world.Places is not { } places)
+            return at.DistanceTo(inside) < at.DistanceTo(outside);
+        Vector3 door = Doors?.Find(gate.Door) is { } placed ? placed.Rest * placed.Model.Bounds.GetCenter() : places.ToWorld(def.X, def.Y, def.Z);
+        Vector3 way = (inside - door) with { Y = 0f };
+        return way.Dot((at - door) with { Y = 0f }) > 0f;
     }
 
     /// <summary>

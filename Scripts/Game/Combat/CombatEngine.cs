@@ -860,7 +860,7 @@ public sealed partial class CombatEngine
     /// <param name="against">Weaklings and other players teach nothing.</param>
     private void RollSkillUp(string skillId, CombatMob? against = null, bool success = true, int harder = 0)
     {
-        if (against != null && (against.IsDuelist || Experience.Con(_player.Level, against.Level) == ConColor.Green)) return;
+        if (against != null && (against.IsDuelist || Experience.Con(_player.Level, against.Level) == ConColor.Gray)) return;
         if (SkillDatabase.TrySkillUp(_player, skillId, _rng, success, harder))
             SkillRaised?.Invoke(skillId, _player.GetSkill(skillId));
     }

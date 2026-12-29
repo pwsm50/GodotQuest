@@ -14,7 +14,7 @@ Sources: the game server source EQMacEmu (commit c905527) for the rules, and the
 ## Practice
 
 - One use raises the skill with a chance of `min(95, stat / difficulty)`% times `(100 - skill / 2)`%. The stat is Intelligence or Wisdom, or the skill's own stat when that is higher. The difficulty depends on skill and class. A failed try counts half.
-- Hits practice the weapon and Offense, misses of a creature practice Defense. Green creatures and duels teach nothing.
+- Hits practice the weapon and Offense, misses of a creature practice Defense. Gray creatures and duels teach nothing.
 - Casting practices the school, its specialization once learned, and Channeling, which rises mostly when a spell survives a blow.
 - The [cap of the level](skill-caps.md) still holds. One specialization can pass 50, the others stop there. A specialization saves mana and prevents fizzles in its school.
 
