@@ -149,6 +149,14 @@ internal static class CheatChecks
         player.TeleportTo(home + new Vector3(0, .1f, 0));
         await Wait(8);
         Check(Find(CheatKind.Teleport, me)?.Times == 1, "a jump by the game's own rules stays allowed");
+        // Off the edge of the map, where nothing holds them. The game brings back whoever falls out of the world, which explains only the way back.
+        int rescues = player.FallRescueCount;
+        from = player.GlobalPosition;
+        player.GlobalPosition += new Vector3(9000, 60, 0);
+        await Until(() => player.FallRescueCount > rescues, "the fall out of the world to end", 20);
+        for (int i = 0; i < 48 && Find(CheatKind.Teleport, me)?.Times < 2; i++) await Wait(.25);
+        Check(Find(CheatKind.Teleport, me)?.Times == 2, "coordinates over a place without ground are noticed too, although the game's own rescue follows");
+        await Until(() => new Vector2(player.GlobalPosition.X - from.X, player.GlobalPosition.Z - from.Z).Length() < 12, "the player to be back again", 10);
         for (int i = 0; i < 130 && Find(CheatKind.Speed, other) == null; i++) { friend.Move(Stand(place + new Vector3(i * 4f, 0, 0))); await Wait(.1); }
         var speed = await Caught(CheatKind.Speed, other, 2);
         Check(speed is { Grade: CheatGrade.Certain, Prevented: true }, "somebody who runs far too fast is noticed: " + speed?.Summary);

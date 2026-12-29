@@ -47,7 +47,7 @@ A changed game can keep quiet about all of the above, so the server also looks b
 | What | How | When it is sure |
 |---|---|---|
 | Speed | Way against time over three windows of three seconds, with 25% to spare. The last four saves say how fast the character can run. A bard in the zone allows the top speed | Beyond the top speed for anybody: the player is put back |
-| Jumps | More than 12 m that running cannot explain. The game announces every spell, door and rescue that moves the player. The server waits 6 seconds for that word | The player is put back |
+| Jumps | More than 12 m that running cannot explain. The game announces every spell, door and rescue that moves the player. The server waits 6 seconds for that word, which explains only a jump that ends where it says. So a fall rescue does not excuse the jump that led over the abyss | The player is put back |
 | Clock | The time in the messages gains on the server's for a minute. A poor connection makes messages late, never early | Reported only |
 | Blows | One blow against the strongest spells and weapons at that level, and all damage to one creature over 20 seconds. The next save shows whether the character's own weapons can do it | The blow does not count |
 | Reach | Five blows in a minute from more than 150 m | They do not count |

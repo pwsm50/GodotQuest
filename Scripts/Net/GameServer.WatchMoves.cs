@@ -143,7 +143,8 @@ internal sealed partial class GameServer
         if (guest.Look == null) return;
         var track = guest.Track;
         track.Announced = Now;
-        track.Jump = null;
+        // It explains only a jump that ends there. Whoever jumps to a place without ground is soon rescued by the game, and that says nothing about the jump.
+        if (track.Jump is { } jump && Flat(jump.To, to) <= JumpMeters * 2) track.Jump = null;
         if (!Watches(guest)) return;
         Remember(guest, $"moved to {Spot(to)} by {why}");
         // The answer to the server's own order says nothing new.
