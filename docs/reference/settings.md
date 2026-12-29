@@ -1,0 +1,30 @@
+# Settings stay as they are
+
+No setting may change unless the player changes it: not in another zone, however they get there, not by dying, reconnecting or logging out, and not when the game is started again.
+
+## Where things are kept
+
+| What | Where | Belongs to |
+| --- | --- | --- |
+| Everything in the Escape menu, keys, first person, camera zoom, `/tellsound`, `/hidecorpses`, "Never ask again" | `GameSettings`, in `settings.cfg` | the computer |
+| Window places, frames, maps | see [window layout](window-layout.md) | the character |
+| Chat windows, filters and colors | `logs/layout/<character>.json` | the character |
+| Hotbars, bags, Melody, helmet, loot rules, debug mode | the character's save | the character |
+
+All of it stays with the player, on a server too. The server keeps only what is in the character's save.
+
+## Rules for code
+
+- **There is one `GameSettings`, `GameSettings.Mine`.** It is read once, when the game starts. Every zone uses the same object, so there is no older copy that could come back. Never make another one in the game.
+- A new setting is a property there, with a line in `Load` and one in `Save`. If something in the zone needs its value, set it in `GameplaySession.ApplySettings`, which runs in every new zone and after every change.
+- **Whatever listens to something that outlives the zone** (`KeyBindings.Changed`, `Gauge.LookChanged`, `Expansions.Changed`) begins in `_EnterTree` and stops in `_ExitTree`, never in the constructor. A zone that was [loaded ahead](zone-lines.md#loading-ahead) may be dropped without ever being in the scene.
+- Files with choices are saved with `SaveSafely`. It writes a new file beside the old one and then swaps them, and keeps the one before as `.bak`. A damaged `settings.cfg` is read from there.
+- `GameSettings.Version` counts changes. A zone that was loaded ahead with an older one is loaded again.
+
+## What went wrong before
+
+Until 29 December 2026 each zone read `settings.cfg` anew. The help window of a zone that was loaded ahead and then dropped went on listening for changed keys. Reading the keys called it, it was gone, and the error ended the reading there. The 21 settings that come after the keys, turn radius among them, fell back to their first values, and the next change of any setting saved them like that.
+
+## Check
+
+`CAMP_CHECK_SELECT_ONLY=settings` with `--self-test` alone and `CAMP_CHECK_ONLINE_ONLY=settings` on a server (`SettingsKeepChecks`), with the zones gfaydark and butcher. It gives every setting another value and compares the game and the file after turning back from a zone line, crossing it, coming back, the loading screen, a teleport, death, and logging out and in. **It finds new properties of `GameSettings` by itself.**

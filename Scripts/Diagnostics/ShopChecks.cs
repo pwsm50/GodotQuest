@@ -86,6 +86,20 @@ internal static class ShopChecks
         await Until(() => seen != null, "the shelf", 5);
         Check(seen!.IsPlain, "a merchant on a server begins with their list");
 
+        // Nobody can attack one, not even a game that sends the blows anyway.
+        var wrong = new List<string>();
+        FactionChecks.Untouchable(game, seller, (ok, text) => { if (!ok) wrong.Add(text); });
+        friend.Tell(Msg.Hit, w => { w.Write(seller.Number); w.Write(5); w.Write(false); w.Write(false); w.Write(false); });
+        friend.Tell(Msg.Anger, w => { w.Write(seller.Number); w.Write(50f); w.Write(false); });
+        friend.Tell(Msg.Hit, w => { w.Write(seller.Number); w.Write(1_000_000); w.Write(false); w.Write(false); w.Write(false); });
+        // The server answers in order, so the shelf comes after whatever the blows did.
+        seen = null;
+        friend.Tell(Msg.ShopOpen, w => w.Write(seller.Number));
+        await Until(() => seen != null, "the shelf after the blows", 5);
+        await Task.Delay(1000);
+        Check(wrong.Count == 0 && seller.IsAlive && seller.CurrentHp == seller.MaxHp && !seller.Def.Provoked && !seller.Def.IsAttackable && game.MobOf(seller) == null,
+            $"{seller.Name} cannot be attacked by either player ({seller.CurrentHp}/{seller.MaxHp}, provoked {seller.Def.Provoked}) {string.Join(", ", wrong)}");
+
         var shop = game.Vendor;
         var pack = game.Character.Inventory;
         var whole = pack.Root;

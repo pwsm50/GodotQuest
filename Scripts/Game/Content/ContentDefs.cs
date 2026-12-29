@@ -270,10 +270,10 @@ public sealed class NpcDef
     /// <summary>EQ model/race code used for looking up a local model, e.g. hum, elf, gfm, orc, wolf.</summary>
     public string ModelCode { get; set; } = "hum";
     public float HeightFeet { get; set; } = 5.0f;
-    /// <summary>Guards can always be fought, other townspeople only while they hate the player or have been attacked.</summary>
+    /// <summary>Guards can always be fought, merchants never, other townspeople only while they hate the player or have been attacked.</summary>
     public bool IsAttackable
     {
-        get => _attackable || Provoked || Kind == NpcKind.Guard && FactionGroup != 0 || Kind != NpcKind.Mob && (Hostile == true || Wary);
+        get => !IsMerchant && (_attackable || Provoked || Kind == NpcKind.Guard && FactionGroup != 0 || Kind != NpcKind.Mob && (Hostile == true || Wary));
         set => _attackable = value;
     }
     /// <summary>A guard who has nothing against the player and whom nobody has attacked.</summary>

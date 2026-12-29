@@ -38,6 +38,13 @@ def ground(zone):
     return spots
 
 
+def leads(zone, lines):
+    """The number of a line to the other of the two usual zones, or else the zone's first one in ZoneLines.json."""
+    other = {"gfaydark": "butcher", "butcher": "gfaydark"}.get(zone)
+    ways = [number for number, line in lines.items() if other and f'"{other}"' in json.dumps(line)]
+    return min(ways or lines, key=int)
+
+
 def build(zone, out):
     spots = ground(zone)
     half = max(max(abs(x), abs(z)) for x, z, _ in spots) + 20
@@ -85,11 +92,11 @@ def build(zone, out):
             obj.write("v %.4f %.4f %.4f\n" % tuple(points[i * 3:i * 3 + 3]))
         for i in range(0, len(faces), 3):
             obj.write("f %d %d %d\n" % tuple(f + 1 for f in faces[i:i + 3]))
-    # A zone line along one edge, behind the last creature. Its number is the zone's first one in ZoneLines.json.
+    # A zone line along one edge, behind the last creature. It leads to the other stand-in zone if it can.
     lines = json.loads((CONTENT / "ZoneLines.json").read_text(encoding="utf-8"))["zones"].get(zone, {}).get("lines", {})
     nodes = [{"types": []}] if not lines else [
         {"n": [1, 0, 0], "d": (half - 8) * 10, "front": 1, "back": 2}, {"types": []},
-        {"types": ["zoneline"], "zoneline": {"type": "reference", "index": int(min(lines, key=int))}},
+        {"types": ["zoneline"], "zoneline": {"type": "reference", "index": int(leads(zone, lines))}},
     ]
     regions = world / zone / "Zone"
     regions.mkdir(parents=True, exist_ok=True)

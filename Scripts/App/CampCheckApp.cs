@@ -178,7 +178,7 @@ public abstract partial class CampCheckApp : Node3D
         }
 
         // The first loading screen has a bar already.
-        Gauge.Look = new GameSettings().BarLook;
+        Gauge.Look = GameSettings.Mine.BarLook;
 
         if (opts.AssetList != null || opts.AssetCheck != null)
         {
@@ -210,7 +210,7 @@ public abstract partial class CampCheckApp : Node3D
         {
             AddChild(new ButtonSounds(EqAssetsIndex.ResolveAssetsRoot(opts.Assets)));
             BaseTheme.Apply();
-            UI.Skin.Use(new GameSettings().Theme);
+            UI.Skin.Use(GameSettings.Mine.Theme);
         }
         if (benchmark || opts.SelfTest || opts.VisualTest || opts.SkipMenu || WindowSetup.IsCheck) WindowSetup.Silence();
         GD.Print($"EverQuest: mode={(benchmark ? "benchmark" : "game")}, mobs={opts.Mobs}, " +

@@ -1128,8 +1128,9 @@ public sealed partial class CharacterState
         NotifyChanged();
     }
 
+    internal const float FastestBardPercent = 157f;
     /// <summary>However strong the song, a bard runs at most 2.57 times and others 2.28 times as fast as without, as in _GetRunSpeed of the TAKP server. Fleet of Foot raises it.</summary>
-    private float FastestRunPercent => (Class == ClassId.Bard ? 157f : 128f) + Alternate.Value(AaEffect.SongRunSpeed);
+    private float FastestRunPercent => (Class == ClassId.Bard ? FastestBardPercent : 128f) + Alternate.Value(AaEffect.SongRunSpeed);
 
     public float RunSpeedPercent
     {

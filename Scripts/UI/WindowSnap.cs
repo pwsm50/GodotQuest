@@ -156,7 +156,7 @@ internal static class WindowSnap
         var config=new ConfigFile();
         config.Load(FloatingPanel.FileName);
         config.SetValue(Section,Entry,JsonSerializer.Serialize(_sets));
-        if(config.Save(FloatingPanel.FileName)!=Error.Ok) GD.PushWarning("Could not save which windows are snapped together.");
+        if(config.SaveSafely(FloatingPanel.FileName)!=Error.Ok) GD.PushWarning("Could not save which windows are snapped together.");
     }
 
     private static Vector2 Screen(SnapWindow window)=>window.Panel.GetViewport().GetVisibleRect().Size;

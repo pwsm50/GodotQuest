@@ -65,7 +65,7 @@ internal partial class PlayerFrame : PanelContainer, ILook
         var config = new ConfigFile();
         config.Load(FileName);
         config.SetValue(group,key,value);
-        if (config.Save(FileName)!=Error.Ok) GD.PushWarning("Could not save frame preferences.");
+        if (config.SaveSafely(FileName)!=Error.Ok) GD.PushWarning("Could not save frame preferences.");
     }
 
     private void ReadChoices()
@@ -192,7 +192,7 @@ internal partial class PlayerFrame : PanelContainer, ILook
         cfg.SetValue(_key,"attack_width",_rimWidth);
         cfg.SetValue(_key,"attack_glow",_strength);
         cfg.SetValue(_key,"attack_rate",_pulseRate);
-        if (cfg.Save(FileName)!=Error.Ok) GD.PushWarning("Could not save portrait highlight settings.");
+        if (cfg.SaveSafely(FileName)!=Error.Ok) GD.PushWarning("Could not save portrait highlight settings.");
     }
 
     private void OpenHighlight()

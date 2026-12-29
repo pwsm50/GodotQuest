@@ -3,6 +3,15 @@
 ## Unreleased — Not for sale
 
 - Each item on a merchant's Sell tab has a "Not for sale" button. It keeps every item of that kind from all merchants and from auto-sell until it is clicked again. The character remembers it. See [merchants](docs/reference/merchants.md#prices).
+## Unreleased — Settings stay as they are
+
+- Turn radius and 20 other settings no longer go back to their first values after zoning. It happened after turning back from a zone line, and lasted until the game was started again.
+- The camera keeps its distance in every zone and after a restart.
+- A settings file that was damaged, for example by a power cut, is replaced by the one before it. See [settings](docs/reference/settings.md).
+
+## Unreleased — Merchants cannot be attacked
+
+- Nobody can attack a merchant any more, in a private world or on a server, and merchants join no fights. City guards can still be attacked. See [factions](docs/reference/factions.md).
 
 ## Unreleased — Terrorantula's cloud
 
@@ -83,6 +92,8 @@
 - Terrorantula in South Ro is now the raid spider of EverQuest II: level 50, 15 m high and 55 m from foot to foot, at his old place. He is meant for 24 players and comes back after three days.
 - Every minute he forgets whom he hates. His venom stuns whoever holds him, about every 45 seconds, and a poisonous cloud hits everybody within 25 m. Warriors cannot taunt him, and he can only be stunned in the first ten seconds.
 - His feet step on the ground as it is, and his body rises and leans with them. He strikes with his front legs, rears up to cast, and his legs give way when he dies.
+- His legs no longer go into steep dunes, whether he stands, walks or was just summoned.
+- He follows for 240 m instead of 60 m, and runs 10 m/s, halfway between a player on foot and the fastest bard.
 - A player in the shape of a spider walks the same way. See [Terrorantula](docs/reference/terrorantula.md).
 
 ## Unreleased — The Barrel Barge lies in the water
