@@ -1300,6 +1300,16 @@ public abstract partial class CampCheckApp : Node3D
                 catch (Exception e) { GD.Print("CULL failed "+e); Leave(1); }
                 return;
             }
+            if (feel == "unseen")
+            {
+                CharacterSave.TestFolder ??= Path.Combine(Path.GetTempPath(), "camp-check-unseen", Guid.NewGuid().ToString("N"));
+                await StartWorldAsync(opts,false,CreateDefaultDraft(race: RaceId.Human),opts.Zone ?? "gfaydark",null,"Unseen creatures");
+                if (_session?.Gameplay is not {} unseenGame) { Leave(1); return; }
+                int wrongs=0;
+                try { await UnseenChecks.World(unseenGame,_session,(ok,what)=>{ GD.Print($"UNSEEN {(ok ? "ok  " : "FAIL")} {what}"); if(!ok) wrongs++; }); Leave(wrongs==0 ? 0 : 1); }
+                catch (Exception e) { GD.Print("UNSEEN failed "+e); Leave(1); }
+                return;
+            }
             if (feel == "animations")
             {
                 CharacterSave.TestFolder ??= Path.Combine(Path.GetTempPath(), "camp-check-animations", Guid.NewGuid().ToString("N"));

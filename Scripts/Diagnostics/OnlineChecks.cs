@@ -417,6 +417,12 @@ internal static class OnlineChecks
                 Check(true, "after a lost connection the tombstone is back");
                 return failures == 0;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "unseen")
+            {
+                await Until(() => game.HasCreatures, "the server's creatures", 30);
+                await UnseenChecks.World(game, app.World!, Check);
+                return failures == 0;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "cull")
             {
                 await Until(() => game.HasCreatures, "the server's creatures", 30);

@@ -1,5 +1,9 @@
 # EverQuest changelog
 
+## Unreleased — Creatures behind you cost less
+
+- The animation of creatures out of view stops, unless their shadow could be seen. They come back into view in the pose they would have had. Blows, sounds and Terrorantula's legs are as before.
+
 ## Unreleased — See what the camera skips
 
 - F12 in debug mode detaches the camera. A second one flies freely and shows what the main camera skips, hidden or in red, with the outline of its view, counts and the boxes that decide. On a server it needs the host's word, like all debug tools. See [the detached camera](docs/reference/detached-camera.md).
