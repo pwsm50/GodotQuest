@@ -87,7 +87,10 @@ internal sealed class GroundRounding
         bool Opaque(int source) => source < 0 || content.Primitives[source].MaterialIndex is var m
             && (m < 0 || m >= content.Materials.Count || content.Materials[m] is { AlphaMode: "OPAQUE" } mat && mat.BaseColorFactor[3] >= .99f);
         var water = Water(content.Primitives.Count, Opaque);
-        var land = Land(source => Opaque(source) && !(source >= 0 && water[source]));
+        // What is solid but not seen: EverQuest shuts its zones in a box, whose lid touches the land in some of them.
+        static (int, int, int) Corners(in Tri t) { int a = t.A.Point, b = t.B.Point, c = t.C.Point, low = Math.Min(a, Math.Min(b, c)), high = Math.Max(a, Math.Max(b, c)); return (low, a + b + c - low - high, high); }
+        var seen = _tris.Where(t => t.Source >= 0).Select(t => Corners(t)).ToHashSet();
+        var land = Land(t => Opaque(t.Source) && (t.Source < 0 ? seen.Contains(Corners(t)) : !water[t.Source]));
 
         // Triangles that are not land stay exactly as they are.
         var others = new List<Tri>();
@@ -228,10 +231,9 @@ internal sealed class GroundRounding
     }
 
     /// <summary>
-    /// The opaque triangles that hang together over a wide area. What is solid but never drawn does not count: EverQuest shuts its
-    /// zones in an unseen box, with a lid above everything and a bottom below the land.
+    /// The opaque triangles that hang together over a wide area.
     /// </summary>
-    private bool[] Land(Func<int, bool> opaque)
+    private bool[] Land(Func<Tri, bool> opaque)
     {
         var root = new int[_points.Count];
         for (int i = 0; i < root.Length; i++) root[i] = i;
@@ -239,7 +241,7 @@ internal sealed class GroundRounding
         var use = new bool[_tris.Count];
         for (int i = 0; i < use.Length; i++)
         {
-            if (!(use[i] = opaque(_tris[i].Source))) continue;
+            if (!(use[i] = opaque(_tris[i]))) continue;
             root[Find(_tris[i].A.Point)] = Find(_tris[i].B.Point);
             root[Find(_tris[i].B.Point)] = Find(_tris[i].C.Point);
         }
