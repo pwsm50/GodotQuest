@@ -28,7 +28,7 @@ internal sealed class GroundRounding
         public bool LightOnly { get; init; }
     }
 
-    private const float Cell = .75f, GroundSlope = .5f, LandMeters = 200f, Weld = 100f, ShortestEdge = 1.2f;
+    private const float Cell = .75f, GroundSlope = .3f, LandMeters = 200f, Weld = 100f, ShortestEdge = 1.2f;
     private const int MostRounds = 12;
 
     private struct Corner { public int Point; public Vector3 Normal; public Vector2 Uv; }
@@ -78,18 +78,17 @@ internal sealed class GroundRounding
         bool Opaque(int source) => source < 0 || content.Primitives[source].MaterialIndex is var m
             && (m < 0 || m >= content.Materials.Count || content.Materials[m] is { AlphaMode: "OPAQUE" } mat && mat.BaseColorFactor[3] >= .99f);
         var land = Land(Opaque);
-        bool Ground(int i) => land[i] && MathF.Abs(Way(_tris[i]).Y) > GroundSlope;
 
         // Triangles that are not land stay exactly as they are.
-        Measure(land, Ground);
         var others = new List<Tri>();
         var work = new List<Tri>();
         for (int i = 0; i < _tris.Count; i++) (land[i] ? work : others).Add(_tris[i]);
-        int mended = 0, rounds = 0;
-        int openDrawn = OpenEdges(work, true), openSolid = OpenEdges(work, false);
+        int openDrawn = OpenEdges(work, true).Count, openSolid = OpenEdges(work, false).Count, mended = 0, rounds = 0;
         if (!_set.LightOnly)
         {
             mended = MendJoints(work);
+            _tris = [.. work, .. others];
+            Measure(i => i < work.Count && MathF.Abs(Way(_tris[i]).Y) > GroundSlope, [.. OpenEdges(work, true), .. OpenEdges(work, false)]);
             for (; rounds < MostRounds; rounds++)
             {
                 var split = Marks(work);
@@ -97,7 +96,7 @@ internal sealed class GroundRounding
                 work = Split(work, split);
             }
         }
-        int openDrawnAfter = OpenEdges(work, true), openSolidAfter = OpenEdges(work, false);
+        int openDrawnAfter = OpenEdges(work, true).Count, openSolidAfter = OpenEdges(work, false).Count;
 
         // Which way the stored normals are turned, see ZoneNormals in the game.
         float straight = 0, turned = 0;
@@ -216,7 +215,10 @@ internal sealed class GroundRounding
         return _points.Count - 1;
     }
 
-    /// <summary>The opaque triangles that hang together over a wide area.</summary>
+    /// <summary>
+    /// The opaque triangles that hang together over a wide area. What is solid but never drawn does not count: EverQuest shuts its
+    /// zones in an unseen box, with a lid above everything and a bottom below the land.
+    /// </summary>
     private bool[] Land(Func<int, bool> opaque)
     {
         var root = new int[_points.Count];
@@ -230,21 +232,23 @@ internal sealed class GroundRounding
             root[Find(_tris[i].B.Point)] = Find(_tris[i].C.Point);
         }
         var box = new Dictionary<int, (Vector3 Low, Vector3 High)>();
+        var drawn = new HashSet<int>();
         for (int i = 0; i < use.Length; i++)
         {
             if (!use[i]) continue;
             var t = _tris[i];
             int r = Find(t.A.Point);
+            if (t.Source >= 0) drawn.Add(r);
             var b = box.GetValueOrDefault(r, (new Vector3(float.MaxValue), new Vector3(float.MinValue)));
             foreach (int p in (int[])[t.A.Point, t.B.Point, t.C.Point]) b = (Vector3.Min(b.Item1, _points[p]), Vector3.Max(b.Item2, _points[p]));
             box[r] = b;
         }
         for (int i = 0; i < use.Length; i++)
-            if (use[i]) { var b = box[Find(_tris[i].A.Point)]; use[i] = MathF.Max(b.High.X - b.Low.X, b.High.Z - b.Low.Z) >= LandMeters; }
+            if (use[i]) { int r = Find(_tris[i].A.Point); var b = box[r]; use[i] = drawn.Contains(r) && MathF.Max(b.High.X - b.Low.X, b.High.Z - b.Low.Z) >= LandMeters; }
         return use;
     }
 
-    private void Measure(bool[] land, Func<int, bool> ground)
+    private void Measure(Func<int, bool> ground, List<(int, int)> open)
     {
         float maxX = float.MinValue, maxZ = float.MinValue;
         (_minX, _minZ) = (float.MaxValue, float.MaxValue);
@@ -300,6 +304,19 @@ internal sealed class GroundRounding
                     float h = height[z * _wide + x];
                     if (at.Y > h - 1f && at.Y < h + 1f) stay[z * _wide + x] = true;
                 }
+        }
+
+        // A loose edge has nothing beside it that would move along.
+        foreach (var (from, to) in open)
+        {
+            Vector3 a = _points[from], b = _points[to];
+            int steps = Math.Clamp((int)MathF.Ceiling(Vector3.Distance(a, b) / Cell * 2), 1, 5000);
+            for (int s = 0; s <= steps; s++)
+            {
+                var at = Vector3.Lerp(a, b, (float)s / steps);
+                int x = Column(at.X + Cell / 2), z = Row(at.Z + Cell / 2);
+                if (x >= 0 && z >= 0 && x < _wide && z < _deep) stay[z * _wide + x] = true;
+            }
         }
 
         float[] far = Distances(stay);
@@ -396,7 +413,7 @@ internal sealed class GroundRounding
     private static (int, int) Edge(int a, int b) => a < b ? (a, b) : (b, a);
 
     /// <summary>Edges that belong to one triangle only: the rim of the land, and every place where one can look or fall through.</summary>
-    private static int OpenEdges(List<Tri> tris, bool drawn)
+    private static List<(int, int)> OpenEdges(List<Tri> tris, bool drawn)
     {
         var count = new Dictionary<(int, int), int>();
         foreach (var t in tris)
@@ -405,7 +422,7 @@ internal sealed class GroundRounding
             foreach (var e in ((int, int)[])[Edge(t.A.Point, t.B.Point), Edge(t.B.Point, t.C.Point), Edge(t.C.Point, t.A.Point)])
                 count[e] = count.GetValueOrDefault(e) + 1;
         }
-        return count.Values.Count(c => c == 1);
+        return count.Where(c => c.Value == 1).Select(c => c.Key).ToList();
     }
 
     /// <summary>
@@ -471,7 +488,8 @@ internal sealed class GroundRounding
     {
         var split = new Dictionary<(int, int), int>();
         var seen = new HashSet<(int, int)>();
-        void Mark((int, int) e) { if (!split.ContainsKey(e)) split[e] = PointAt((_points[e.Item1] + _points[e.Item2]) / 2); }
+        // Always a new corner. Taking one that happens to lie close by could leave a sliver open.
+        void Mark((int, int) e) { if (!split.TryAdd(e, _points.Count)) return; _points.Add((_points[e.Item1] + _points[e.Item2]) / 2); }
         foreach (var t in tris)
         {
             if (MathF.Abs(Way(t).Y) <= GroundSlope) continue;
