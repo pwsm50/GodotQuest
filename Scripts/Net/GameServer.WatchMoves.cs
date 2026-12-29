@@ -116,11 +116,11 @@ internal sealed partial class GameServer
         track.Fast = 0;
     }
 
-    /// <summary>What the last saves let them run at. Somebody near may have a song or a spell for them that no save has seen, so a bard counts for all around.</summary>
+    /// <summary>What the last saves let them run at. Somebody near may have a song or a spell for them that no save has seen, so a bard, or whoever has all songs from the debug tools, counts for all around.</summary>
     private float MostSpeed(Guest guest)
     {
         var record = RecordOf(guest);
-        if (record.Speeds.Count == 0 || guest.Look!.Class == (byte)ClassId.Bard || Near(guest).Concat(_bots.Values.Where(b => b.Playing && b.Zone == guest.Zone)).Any(g => g.Look!.Class == (byte)ClassId.Bard)) return TopSpeed;
+        if (record.Speeds.Count == 0 || guest.Look!.Class == (byte)ClassId.Bard || IsGifted(guest) || Near(guest).Concat(_bots.Values.Where(b => b.Playing && b.Zone == guest.Zone)).Any(g => g.Look!.Class == (byte)ClassId.Bard || IsGifted(g))) return TopSpeed;
         return record.Speeds.Max();
     }
 

@@ -117,7 +117,8 @@ internal sealed class NpcThing(QuestEngine engine, Life life) : BodyThing(engine
             case "SetBodyType": if (acts) SetSafe(a.Int(0) is 11 or 60 or 65 or 66 or 67); return Done;
             case "SetSpecialAbility":
                 // 24 attacks no one, 25 cannot be fought, 35 takes no harm from players.
-                if (acts && a.Int(0) is 25 or 35) SetSafe(a.Int(1) != 0);
+                // Whoever may be noticed again can still be out of reach, such as Coirnav while his minions live.
+                if (acts && (a.Int(0) == 35 || a.Int(0) == 25 && a.Int(1) != 0)) SetSafe(a.Int(1) != 0);
                 return Done;
             case "GetSpecialAbility": return Of(a.Int(0) is 25 or 35 && life.Safe ? 1 : 0);
             case "ModifyNPCStat":
@@ -405,7 +406,7 @@ internal sealed class EveryoneThing(QuestEngine engine) : LuaThing(engine)
         bool acts = !Engine.Rehearses;
         switch (command)
         {
-            case "IsMobSpawnedByNpcTypeID": return Of(Engine.OfType(a.Int(0)).Any());
+            case "IsMobSpawnedByNpcTypeID": return Of(Engine.IsLeft(a.Int(0)));
             case "GetMobByNpcTypeID" or "GetNPCByNPCTypeID": return Engine.Wrap(Engine.OfType(a.Int(0)).FirstOrDefault());
             case "IsMobSpawnedByEntityID": return Of(a.Int(0) == ClientThing.PlayerId || Engine.LifeById(a.Int(0)) is { Npc.IsAlive: true });
             case "GetClientByCharID":

@@ -47,7 +47,7 @@ public partial class GameplaySession
     {
         if (Online is not { MayDebug: false }) return;
         if (Escape.DebugEnabled) Escape.SetDebugEnabled(false);
-        SetAllAbilities(false);
+        // What the player gave themselves with the tools stays theirs.
         Character.DebugUnkillable = false;
         _world.Player?.SetDebugMovement(false, false);
     }
