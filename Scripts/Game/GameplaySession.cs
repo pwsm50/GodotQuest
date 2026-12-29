@@ -455,14 +455,7 @@ public partial class GameplaySession : Node
         Escape.DebugGearChanged += OnDebugGearChanged;
 
         Combat.Message += text => Say(text.StartsWith("You loot ") ? ChatKind.Loot : ChatKind.Combat,text);
-        Combat.CombatText += (mob,kind,value) => { if(mob==null || Combat.ShowsText(mob)) Tell(mob?.Name ?? Character.Name,kind,value); };
-        Combat.PetText += (pet,kind,value) => Tell(pet.Name,kind,value);
-        void Tell(string subject,string kind,int value)
-        {
-            // A resisted spell has its own message, and so has a blow turned aside.
-            if (kind=="Resist" || CombatEngine.IsAvoidance(kind)) return;
-            Say(ChatKind.Combat,kind=="Miss" ? $"Attack missed {subject}." : kind=="Absorbed" ? $"A rune protects {subject}." : $"{subject} · {kind} {value:+#;-#;0}");
-        }
+        Combat.BlowTold += (mob,line) => { if(mob==null || Combat.ShowsText(mob)) Say(ChatKind.Combat,line); };
         Content.DialogChanged += () =>
         {
             if (Content.DialogNpc is {} speaker && Content.DialogNode != null)

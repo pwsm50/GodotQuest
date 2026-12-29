@@ -122,17 +122,18 @@ public sealed partial class CombatEngine
     }
 
     /// <summary>Whether a blow gets through: aimed well, not turned aside, and with something that can hurt the creature.</summary>
-    private bool BlowLands(CombatMob mob, string skillId, EquipSlot with, bool ranged = false, bool practices = true)
+    private bool BlowLands(CombatMob mob, string skillId, EquipSlot with, bool ranged = false, bool practices = true, string? name = null)
     {
-        bool hit = _rng.NextDouble() <= PlayerHitChance(mob, skillId);
+        bool hit = _rng.NextDouble() <= PlayerHitChance(mob, skillId), told = false;
         if (hit && MobAvoids(mob, IsBehind(mob), ranged) is { } avoided && !Roll(Learned(AaEffect.StrikeThrough)))
         {
             hit = false;
+            told = true;
             Message?.Invoke($"{mob.Name} {avoided} your attack!");
             if (avoided == "ripostes") MobAttacksPlayer(mob);
             if (!_player.IsAlive) return false;
         }
-        if (!hit) { CombatText?.Invoke(mob, "Miss", 0); return false; }
+        if (!hit) { Show(mob, "Miss", 0, told ? "" : name ?? skillId); return false; }
         if (practices)
         {
             RollSkillUp(skillId, mob);

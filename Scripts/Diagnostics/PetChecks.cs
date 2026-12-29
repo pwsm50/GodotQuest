@@ -617,7 +617,8 @@ internal static class PetChecks
         pet.DamageMin = pet.DamageMax = 1;
         for (int i = 0; i < 40 && !(texts.Any(t => t.StartsWith("Damage")) && texts.Any(t => t.StartsWith("Miss"))); i++) { game.TickForTest(1, 10); await game.ToSignal(game.GetTree(), SceneTree.SignalName.ProcessFrame); }
         Check(texts.Any(t => t.StartsWith("Damage")) && texts.Any(t => t.StartsWith("Miss")) && over, $"blows and misses show over the pet: {string.Join(", ", texts.Take(6))}");
-        Check(others == 0 && felt == 0 && game.Chat.Texts.Any(t => t.Contains($"Attack missed {pet.Name}.")), "and nothing over its owner");
+        Check(others == 0 && felt == 0 && game.Chat.Texts.Any(t => t.Contains($" missed {pet.Name}.")), "and nothing over its owner");
+        Check(game.Chat.Texts.Any(t => t.Contains($"{pet.Name} - ") && t.EndsWith($" damage to {mob.Name}")) && game.Chat.Texts.Any(t => t.Contains($"{mob.Name} - ") && t.EndsWith($" damage to {pet.Name}")), "the chat names who hits whom: " + string.Join(" | ", game.Chat.Texts.TakeLast(6)));
         await picture("pets-2-text", .2);
         game.ChatInput("/pet back off");
         mob.Hp = 0;

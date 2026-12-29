@@ -223,7 +223,7 @@ public sealed partial class CombatEngine
         if (HealthCost(spell) is var cost and > 0)
         {
             cost = Math.Min(cost, _player.Hp - 1);
-            CombatText?.Invoke(null, "Damage", -cost);
+            Show(null, "Damage", -cost, by.Ability.Name);
             _player.TakeDamage(cost);
         }
         if (LastingPart(by, _player.Level, onPlayer: true) is { } given) TakeOpposite(given);
@@ -298,7 +298,7 @@ public sealed partial class CombatEngine
         {
             healing = Math.Min(pet.MaxHp - pet.Hp, healing + healing * Focus(MoreHealing, by.Ability) / 100);
             pet.Hp += healing;
-            if (healing > 0) Message?.Invoke($"{by.Ability.Name} heals {pet.Name} for {healing}.");
+            if (healing > 0) Message?.Invoke(HealingLine(by.Ability.Name, healing, pet.Name));
         }
         if (LastingPart(by, pet.Level, onPlayer: true) is { } lasting && !PlaceOnPet(pet, lasting)) Message?.Invoke(NoHold);
     }

@@ -620,7 +620,7 @@ public sealed partial class CombatEngine
                         if (ability.HealMax > 0f)
                         {
                             int heal = RollRange(ability.HealMin, ability.HealMax);
-                            heal = ApplyHealing(heal);
+                            heal = ApplyHealing(heal, ability.Name);
                         }
                     }
                 }
@@ -637,7 +637,7 @@ public sealed partial class CombatEngine
             {
                 // Pure lifetap (no damage roll defined falls back to heal roll).
                 int heal = RollRange(ability.HealMin, ability.HealMax);
-                heal = ApplyHealing(heal);
+                heal = ApplyHealing(heal, ability.Name);
             }
         }
 
@@ -665,12 +665,14 @@ public sealed partial class CombatEngine
         }
     }
 
-    private int ApplyHealing(int amount)
+    /// <param name="source">What the chat calls it. Empty when another line tells of it.</param>
+    /// <param name="always">Tells of it even when nothing was left to heal.</param>
+    private int ApplyHealing(int amount, string source, bool always = false)
     {
         int before = _player.Hp;
         _player.Heal(amount);
         int actual = _player.Hp - before;
-        CombatText?.Invoke(null,"Heal",actual);
+        Show(null, "Heal", actual, actual > 0 || always ? source : "");
         return actual;
     }
 
@@ -1064,12 +1066,12 @@ public sealed partial class CombatEngine
         int weaponDamage = weapon is { IsWeapon: true, WeaponDamage: > 0 } ? _player.Scaled(weapon, weapon.WeaponDamage) + ExtraDamage(weapon, mob) : FistDamage;
         int damage = PlayerBlow(mob, skillId, weaponDamage, hand == EquipSlot.MainHand ? DamageBonus(weapon) : 0);
         int before = mob.Hp;
-        DamageMob(mob, damage, "melee", melee: true);
+        DamageMob(mob, damage, skillId, melee: true);
         DeliverPoison(mob, hand, damage);
-        if (ActiveDiscipline is { Leech: > 0 } style) ApplyHealing(Math.Max(1, Math.Min(before, damage) * style.Leech / 100));
+        if (ActiveDiscipline is { Leech: > 0 } style) ApplyHealing(Math.Max(1, Math.Min(before, damage) * style.Leech / 100), style.Name);
         int shield = mob.Effects.Sum(e => e.DamageShield);
         // The game of a foe in a duel sends what its shield does.
-        if (shield > 0 && !mob.IsDuelist) DamagePlayerSide(mob, shield);
+        if (shield > 0 && !mob.IsDuelist) DamagePlayerSide(mob, shield, with: ShieldName(mob.Effects));
     }
 
     private int RollRange(float min, float max)
@@ -1105,18 +1107,18 @@ public sealed partial class CombatEngine
         if (mob == null || !mob.IsAlive || amount <= 0) return;
         mob.HitsWhileCasting++;
         Reveal(mob);
-        if (mob.IsRemote) { HitFar(mob, amount, kind, melee, by != null, jolts); return; }
+        if (mob.IsRemote) { HitFar(mob, amount, source, kind, melee, by != null, jolts); return; }
         if (melee || kind == "Pet") amount = SoakWithRune(mob.Effects, amount);
-        if (amount <= 0) { if (by != null) AngerAtPet(mob, LeastThreat); else Anger(mob); CombatText?.Invoke(mob,"Absorbed",0); return; }
+        if (amount <= 0) { if (by != null) AngerAtPet(mob, LeastThreat); else Anger(mob); Show(mob, "Absorbed", 0, source); return; }
         // Practice targets still trigger aggro, combat text and hit reactions.
         int applied = mob.DebugUnkillable ? amount : Math.Min(mob.Hp, amount);
         if (!mob.DebugUnkillable) mob.Hp -= applied;
         mob.PlayerDamage += applied;
         if (_world != null) mob.OthersDamage += applied;
         if (by != null) AngerAtPet(mob, applied); else Anger(mob, applied);
-        CombatText?.Invoke(mob,kind,-applied);
+        Show(mob, kind, -applied, source);
         DamageDealt?.Invoke(mob, applied);
-        _world?.OtherHit?.Invoke(this, mob, applied);
+        _world?.OtherHit?.Invoke(this, mob, applied, by != null ? $"pet {source}" : source);
         if (mob.Hp > 0) { Rouse(mob, by?.Level ?? _player.Level, jolts); return; }
         if (_world != null) _world.FinishKill(mob, this);
         else HandleMobDeath(mob, source);
@@ -1135,7 +1137,7 @@ public sealed partial class CombatEngine
         }
         Reveal(mob);
         int damage = Math.Min(mob.Hp, CreatureBlow(level, min, max, mob));
-        TellClose(mob, $"{guard} hits {mob.Name} for {damage} points of damage.");
+        TellClose(mob, DamageLine(guard, damage, mob.Name));
         HurtByCreature(mob, damage, guard, shares);
     }
 
@@ -1243,7 +1245,7 @@ public sealed partial class CombatEngine
         PlayerDied?.Invoke();
     }
 
-    /// <param name="verb">A special attack such as a kick, with its own damage. Null for an ordinary swing.</param>
+    /// <param name="verb">The name of a special attack such as Kick, with its own damage. Null for an ordinary swing.</param>
     /// <returns>Whether the blow landed.</returns>
     private bool MobAttacksPlayer(CombatMob mob, string? verb = null, int min = 0, int max = 0, bool off = false)
     {
@@ -1258,9 +1260,9 @@ public sealed partial class CombatEngine
         float hitChance = pet == null ? MobHitChance(mob) : MobHitChance(mob, pet);
         if (!sitting && _rng.NextDouble() >= hitChance)
         {
-            if (pet != null) { PetText?.Invoke(pet, "Miss", 0); return false; }
+            if (pet != null) { ShowOnPet(pet, "Miss", 0, Of(mob.Name, verb)); return false; }
             RollSkillUp(SkillDatabase.Defense, mob);
-            CombatText?.Invoke(null,"Miss",0);
+            Show(null, "Miss", 0, Of(mob.Name, verb));
             return false;
         }
 
@@ -1272,9 +1274,8 @@ public sealed partial class CombatEngine
         raw *= Math.Clamp(1f + power / 400f, 0.5f, 1.5f);
         int damage = Math.Max(1, (int)MathF.Round(raw * 100f / (100f + Math.Max(0, targetAc))));
         if (pet == null) damage = SoftenBlow(damage);
-        if (verb != null) Message?.Invoke($"{mob.Name} {verb} {pet?.Name ?? _player.Name} for {damage} points of damage.");
-        DamagePlayerSide(mob, ShareBlow(mob, damage), melee: true);
-        if (mob.Effects.Sum(e => e.RecoilDamage) is var recoil and > 0) DamageMob(mob, recoil, "recoil");
+        DamagePlayerSide(mob, ShareBlow(mob, damage), melee: true, with: verb);
+        if (mob.Effects.Sum(e => e.RecoilDamage) is var recoil and > 0) DamageMob(mob, recoil, Strongest(mob.Effects, e => e.RecoilDamage, "Recoil"));
         if (_player.IsAlive && mob.IsAlive) TryMobProc(mob, weapon);
         return true;
     }
@@ -1286,37 +1287,39 @@ public sealed partial class CombatEngine
     internal CombatMob? Slayer => Environment.TickCount64 - _hurtAt < SlayerMilliseconds ? _hurtBy : null;
 
     /// <summary>Damage from a mob to the player, or to the pet that holds its attention.</summary>
-    private void DamagePlayerSide(CombatMob mob, int damage, bool melee = false, bool magic = false)
+    /// <param name="with">The spell or special attack. Null for an ordinary blow.</param>
+    private void DamagePlayerSide(CombatMob mob, int damage, bool melee = false, bool magic = false, string? with = null)
     {
         if (damage <= 0 || !_player.IsAlive) return;
         (_hurtBy, _hurtAt) = (mob, Environment.TickCount64);
         if (PetGuards(mob) is { } pet)
         {
-            HurtPet(pet, mob, damage, melee);
+            HurtPet(pet, mob, damage, melee, with);
             return;
         }
-        HurtPlayer(mob, damage, melee, magic);
+        HurtPlayer(mob, damage, melee, magic, with);
     }
 
-    private void HurtPlayer(CombatMob mob, int damage, bool melee, bool magic)
+    private void HurtPlayer(CombatMob mob, int damage, bool melee, bool magic, string? with = null)
     {
         if (_player.IsInvulnerable) return;
         if (melee)
         {
             int shield = _player.ActiveEffects.Sum(e => e.DamageShield);
+            string thorns = ShieldName(_player.ActiveEffects);
             damage = SoakWithRune(_player.ActiveEffects, damage);
             foreach (string spent in _player.ActiveEffects.Where(e => e.Rune < 0).Select(e => e.Id).ToList()) _player.RemoveEffect(spent);
-            if (shield > 0) DamageMob(mob, shield, "damage shield");
-            if (damage <= 0) { CombatText?.Invoke(null,"Absorbed",0); return; }
+            if (shield > 0) DamageMob(mob, shield, thorns);
+            if (damage <= 0) { Show(null, "Absorbed", 0, Of(mob.Name, with)); return; }
         }
         if (magic)
         {
             damage = SoakWithSpellRune(damage);
-            if (damage <= 0) { CombatText?.Invoke(null,"Absorbed",0); return; }
+            if (damage <= 0) { Show(null, "Absorbed", 0, Of(mob.Name, with)); return; }
         }
         foreach (string asleep in _player.ActiveEffects.Where(e => e.IsMez).Select(e => e.Id).ToList()) _player.RemoveEffect(asleep);
         damage = Spare(mob, damage);
-        CombatText?.Invoke(null,"Damage",-Math.Min(_player.TrueHp - CharacterState.LeastHp + 1, damage));
+        Show(null, "Damage", -Math.Min(_player.TrueHp - CharacterState.LeastHp + 1, damage), Of(mob.Name, with));
         bool died = _player.TakeDamage(damage);
         DamageReceived?.Invoke(mob, damage);
         if (died) { OnCharacterDied(); return; }
@@ -1352,7 +1355,7 @@ public sealed partial class CombatEngine
             share = save.SecondSave;
         }
         _player.RemoveEffect(save.Id);
-        ApplyHealing((save.DeathSave >= 2 ? 8000 : 300) * share / 100);
+        ApplyHealing((save.DeathSave >= 2 ? 8000 : 300) * share / 100, save.Name);
         Message?.Invoke($"{save.Name} saves you from death.");
     }
 
@@ -1391,7 +1394,11 @@ public sealed partial class CombatEngine
             {
                 if (!mob.IsAlive) break;
                 if (Escapes(effect, mob.Resist(effect.RootResist), mob.Level, false)) { mob.Effects.Remove(effect); continue; }
-                if (effect.HpPerTick < 0 && effect.FromCreature is { } creature) HurtByCreature(mob, -effect.HpPerTick, creature, shares: true);
+                if (effect.HpPerTick < 0 && effect.FromCreature is { } creature)
+                {
+                    TellClose(mob, DamageLine(Of(creature, effect.Name), Math.Min(mob.Hp, -effect.HpPerTick), mob.Name));
+                    HurtByCreature(mob, -effect.HpPerTick, creature, shares: true);
+                }
                 else if (effect.HpPerTick < 0 && mob.IsAlive)
                     (effect.Caster ?? this).DamageMob(mob, -effect.HpPerTick, effect.Name, "DoT");
                 effect.HpPerTick += effect.HpPerTickGrowth;

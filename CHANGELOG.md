@@ -1,5 +1,14 @@
 # EverQuest changelog
 
+## Unreleased — The chat says what hit whom
+
+- Every line about damage names its source: "Chords of Dissonance - 13 damage to orc centurion" instead of "orc centurion · DoT -13". This goes for spells, songs, item effects, damage shields, pets and weapon skills.
+- Heals, misses and damage to you and your pet do the same, such as "orc oracle's Light Healing - 31 healing to orc oracle" and "orc centurion missed Mani."
+- What other players and their pets do starts with the player's name.
+- **Show labels** in the Filters menu of a chat window hides the "[Combat]" in front of each line.
+- Some blows and heals had two lines, one with the spell and one with the number. They have one now.
+- Servers and games need to be updated together.
+
 ## Unreleased — Creatures on the mini map no longer flicker
 
 - With the mini map at the top edge of the screen, everything marked on it flickered while you ran south, and at the left edge while you ran east. The full map could lose its marks when part of it was off the screen.
