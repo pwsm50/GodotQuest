@@ -241,6 +241,8 @@ public sealed class CharacterSave
     {
         var g = world.Gameplay!;
         g.Character.RestoreSave(this);
+        // Only now, because the game starts with a character that has neither its spells nor its gear.
+        world.SeeAs(g.Character, g.Settings);
         yield return "character";
         g.DropSkyKeys();
         g.Character.SetAllAbilities(DebugEnabled && DebugAbilities);

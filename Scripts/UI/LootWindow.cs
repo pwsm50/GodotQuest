@@ -18,6 +18,7 @@ internal partial class LootWindow : CanvasLayer
     private readonly Panel _panel;
     private readonly AmountPrompt _prompt=new();
     internal AmountPrompt PromptForTest=>_prompt;
+    internal ScrollContainer ListForTest=>_scroll;
     private bool _rules,_configured,_automatic;
     private int _page;
     private const int PageSize=32,Gap=8;
