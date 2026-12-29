@@ -171,6 +171,12 @@ internal static class DragonChecks
         Vector3 Ahead(SpawnedNpc n) => new(MathF.Sin(n.Yaw), 0, MathF.Cos(n.Yaw));
         check(Ahead(both[0]).Dot(Ahead(both[1])) < -.95f, "they face each other");
         await Picture(world, capture, "fight-0", middle + new Vector3(8, 10, 45), middle + Vector3.Up * 7f, 75);
+        float away = world.CameraRig.Camera.GlobalPosition.DistanceTo(middle);
+        var wings = both.Select(n => game.Actors.Animation(n.Id).Player).ToArray();
+        var before = wings.Select(w => w.CurrentAnimationPosition).ToArray();
+        ulong now = Time.GetTicksMsec();
+        await until(() => Time.GetTicksMsec() - now > 300, "a moment", 5);
+        check(away > 130f && !wings.Where((w, i) => !w.Active || w.CurrentAnimationPosition == before[i]).Any(), $"their wings beat although the player is {away:0} m away");
         check(both.All(n => game.MobOf(n) is { Aggroed: false }), "nobody fights yet");
         player.TeleportTo(middle + new Vector3(0, .5f, 12));
         await until(() => both.All(n => game.MobOf(n)!.Aggroed), "both to attack", 10);

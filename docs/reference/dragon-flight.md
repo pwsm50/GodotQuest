@@ -12,7 +12,7 @@ Not EverQuest's: Paul's own version of the two old dragons. Beaten in their lair
 
 - **The egg** stands in the inner gate, between the signs "Discord Reigns Within". A click from up to 7 m away calls the dragons, if that character has beaten both. In debug mode it always answers. On a server the host has to allow debug mode for the account.
 - **The arrival** takes 31 seconds: out of the sky, once around the ring, and over the platform, facing each other.
-- **The fight.** They have the same strength, spells and loot as at home. They fly all the time, drawn 4 m above the ground, and count as standing on it, like bats. Both attack whoever comes within 60 m, and whoever fights one fights both. They stay within 60 m of their places, like all raid bosses. Nagafen's rule against characters above level 52 belongs to his lair and is not used here.
+- **The fight.** Their wings beat however far away the player is, while other creatures stand still beyond 120 m. They have the same strength, spells and loot as at home. They fly all the time, drawn 4 m above the ground, and count as standing on it, like bats. Both attack whoever comes within 60 m, and whoever fights one fights both. They stay within 60 m of their places, like all raid bosses. Nagafen's rule against characters above level 52 belongs to his lair and is not used here.
 - **The end.** Here they die and leave ordinary bodies. After that the egg rests for a day, dark. It also rests if only one of them died. If nobody fights them for 5 minutes, or for 45 seconds with nobody near, they fly off, and the egg can be used again at once unless one had died.
 
 The length of the rest, the waiting times and the unchanged strength are choices, not checked with a real raid.

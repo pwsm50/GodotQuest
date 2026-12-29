@@ -47,7 +47,7 @@ public partial class ContentWorldRenderer : Node3D
         public ClipLayer? Shot;
         public Skeleton3D? Rig;
         public bool Splits = true;
-        /// <summary>It is always in the air and moves as in <see cref="DragonFlight"/>.</summary>
+        /// <summary>It is always in the air and moves as in <see cref="DragonFlight"/>, however far away the player is.</summary>
         public bool Flies;
         /// <summary>Set for those whose body follows the way they swim.</summary>
         public SwimTilt? Tilt;
@@ -623,7 +623,7 @@ public partial class ContentWorldRenderer : Node3D
             if (a.Holder.Visible != seen) a.Holder.Visible = seen;
             var position = new Vector3(npc.WorldX, npc.WorldY, npc.WorldZ);
             float distance2 = cameraPosition?.DistanceSquaredTo(position) ?? 0;
-            bool sleep = !npc.IsAlive || (distance2 > 120f * 120f && a.ShotRemaining <= 0 && npc != _target);
+            bool sleep = !npc.IsAlive || (distance2 > 120f * 120f && !a.Flies && a.ShotRemaining <= 0 && npc != _target);
             if (sleep != a.Sleeping)
             {
                 a.Sleeping = sleep;
