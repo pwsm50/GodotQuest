@@ -49,7 +49,9 @@ internal sealed partial class FearPortal
     /// <summary>Puts the portal into the zone it was taken from. Does nothing in every other zone.</summary>
     internal void Hang(ZoneRenderer zone)
     {
-        if (Build(zone.Walls) is { } portal) zone.AddChild(portal);
+        if (Build(zone.Walls) is not { } portal) return;
+        zone.AddChild(portal);
+        zone.FearPortal = portal;
     }
 
     private PortalNode? Build(ZoneWalls walls)
@@ -97,8 +99,10 @@ internal sealed partial class FearPortal
             materials.Add(spill);
             node.AddChild(Mesh("Spill", ground.ToArray(), (_, _) => Vector2.Zero, spill));
         }
+        Vector3 ahead = aside.Cross(Vector3.Up);
+        node.SetSteps(ground, foot, aside, ahead, half);
+
         // One light on each side, so that the stones of the frame are lit wherever one stands.
-        var ahead = aside.Cross(Vector3.Up);
         foreach (int side in new[] { -1, 1 })
             node.Shine(new OmniLight3D
             {
@@ -154,13 +158,65 @@ internal sealed partial class FearPortal
 internal sealed partial class PortalNode(List<ShaderMaterial> materials, Vector3 middle) : Node3D
 {
     private const float Seen = 400f;
+    /// <summary>How far the way up to the sill reaches out. Shorter, and it would be too steep to run up at full speed.</summary>
+    private const float RampMeters = 1f;
     private readonly List<OmniLight3D> _lights = new();
     private double _time;
+    private Vector3 _foot, _aside, _ahead;
+    private float _half, _sill;
 
     internal void Shine(OmniLight3D light)
     {
         _lights.Add(light);
         AddChild(light);
+    }
+
+    /// <summary>
+    /// The portal stands on a sill 1.2 to 1.4 m high, more than anybody steps over. Unseen ramps before and behind it let every race
+    /// run in without a jump. They are only a meter long, so that nobody seems to walk on air.
+    /// </summary>
+    internal void SetSteps(List<Vector3> ground, Vector3 foot, Vector3 aside, Vector3 ahead, float half)
+    {
+        // The level places within the width of the portal: the top of the sill just above its foot, and the platform below.
+        Vector3 Local(Vector3 p) => new((p - foot).Dot(ahead), p.Y - foot.Y, (p - foot).Dot(aside));
+        var level = new List<Vector3[]>();
+        for (int i = 0; i + 2 < ground.Count; i += 3)
+        {
+            if ((ground[i + 1] - ground[i]).Cross(ground[i + 2] - ground[i]).Normalized().Y < .98f) continue;
+            Vector3[] t = [Local(ground[i]), Local(ground[i + 1]), Local(ground[i + 2])];
+            if (t.Min(p => MathF.Abs(p.X)) < 5f && t.Min(p => MathF.Abs(p.Z)) < half) level.Add(t);
+        }
+        var sill = level.Where(t => t.All(p => p.Y is > 0f and < 1f)).SelectMany(t => t).ToList();
+        var below = level.Where(t => t.All(p => p.Y is < 0f and > -2f)).SelectMany(t => t).ToList();
+        if (sill.Count == 0 || below.Count == 0) return;
+        float floor = below.Max(p => p.Y), left = sill.Min(p => p.Z), right = sill.Max(p => p.Z);
+        var body = new StaticBody3D { Name = "Ramps", CollisionLayer = 1, CollisionMask = 3 };
+        foreach (int side in new[] { -1, 1 })
+        {
+            float edge = side * sill.Max(p => p.X * side);
+            float High(float z) => sill.Where(p => MathF.Abs(p.Z - z) < .1f).Max(p => p.Y);
+            Vector3 World(float x, float y, float z) => foot + ahead * x + Vector3.Up * y + aside * z;
+            var corners = new List<Vector3>();
+            foreach (float z in new[] { left, right })
+                corners.AddRange([World(edge, High(z), z), World(edge, floor - .05f, z), World(edge + side * RampMeters, floor - .05f, z)]);
+            body.AddChild(new CollisionShape3D { Shape = new ConvexPolygonShape3D { Points = corners.ToArray(), Margin = 0f } });
+        }
+        AddChild(body);
+        (_foot, _aside, _ahead, _half) = (foot, aside, ahead, half);
+        _sill = sill.Max(p => MathF.Abs(p.X));
+    }
+
+    /// <summary>
+    /// The place in the blood that somebody on the sill runs at, or null. The pillars bulge at the height of an ogre's shoulders and stop
+    /// the largest races two meters before the zone line, so beside the pillars being on the sill is enough.
+    /// </summary>
+    internal Vector3? Reached(Vector3 feet, Vector3 facing)
+    {
+        if (_sill <= 0f) return null;
+        var from = feet - _foot;
+        float x = from.Dot(_ahead), z = from.Dot(_aside);
+        if (from.Y is < .3f or > 2f || MathF.Abs(x) > _sill + .5f || MathF.Abs(z) > _half || MathF.Abs(z) < _half * .5f || facing.Dot(_ahead) * x >= 0f) return null;
+        return feet - _ahead * x;
     }
 
     public override void _Process(double delta)

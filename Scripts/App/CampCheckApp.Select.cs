@@ -297,13 +297,18 @@ public abstract partial class CampCheckApp
         });
     }
 
-    /// <summary>Converts a zone unless that has been done. Two of these never work on the same zone.</summary>
-    private async Task PrepareAsync(string assets, string cache, EqZoneRef zone)
+    /// <summary>Converts a zone unless that has been done. Two of these never work on the same zone. Returns what went wrong, or null.</summary>
+    private async Task<string?> PrepareAsync(string assets, string cache, EqZoneRef zone)
     {
         await _converting.WaitAsync();
         try
         {
-            if (!CacheLayout.IsCacheCurrent(cache, zone.Code) && await ConvertZoneAsync(assets, cache, zone) is { } error) GD.PushWarning(error);
+            if (!CacheLayout.IsCacheCurrent(cache, zone.Code) && await ConvertZoneAsync(assets, cache, zone) is { } error)
+            {
+                GD.PushWarning(error);
+                return error;
+            }
+            return null;
         }
         finally { _converting.Release(); }
     }
@@ -515,7 +520,6 @@ public abstract partial class CampCheckApp
         world.SeeAs(new CharacterState(cast.Draft), _settings);
         WorldEffects.Shade(world.Sun, _settings.SunShadows);
         world.CameraRig.Camera.Far = _settings.ViewDistanceMeters;
-        world.Player!.AnimationSpeedMultiplier = _settings.AnimationSpeedScale;
         world.Parked = false;
         before?.QueueFree();
         world.WorldRoot.AddChild(_shot = new CharacterShot(world, before, cast.Front));
@@ -566,7 +570,6 @@ public abstract partial class CampCheckApp
         settings.ApplyLook();
         WorldEffects.Shade(world.Sun, settings.SunShadows);
         world.CameraRig.Camera.Far = settings.ViewDistanceMeters;
-        player.AnimationSpeedMultiplier = settings.AnimationSpeedScale;
         player.InputEnabled = false;
         var wearer = PreviewGear.Model(world.Draft!, role.Outfit);
         if (save != null) wearer.RestoreSave(save.Copy());
@@ -615,6 +618,7 @@ public abstract partial class CampCheckApp
         yield return "bank";
         _save = save ?? new CharacterSave { World = _online?.World ?? "" };
         if (_online != null) world.Gameplay!.GoOnline(_online);
+        GameplaySession.EndTalk();
         world.Gameplay!.BindChat(_save.Id, fresh: save == null);
         yield return "chat history";
         world.Gameplay.RestoreWorld(WorldSave.DirectoryPath, _save.Id);

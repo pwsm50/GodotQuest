@@ -28,6 +28,8 @@ public partial class ZoneRenderer : Node3D
 
     /// <summary>What keeps the light of fires and lamps in.</summary>
     internal ZoneWalls Walls { get; private set; } = null!;
+    /// <summary>The bleeding portal in the Feerrott.</summary>
+    internal PortalNode? FearPortal { get; set; }
 
     internal void Build(List<ZoneBlock> blocks, int undersides, ZoneWalls walls)
     {

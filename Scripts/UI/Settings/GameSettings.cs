@@ -27,7 +27,6 @@ public sealed class GameSettings
     public const int DefaultUiScalePercent = 100;
     public const bool DefaultShowFps = true;
     public const int DefaultMaxFps = 0;
-    public const float DefaultAnimationSpeedScale = CampCheck.Player.PlayerController.DefaultAnimationSpeedMultiplier;
     public sealed class MarkerStyle(int defaultWidth)
     {
         public int Thickness = defaultWidth;
@@ -108,8 +107,6 @@ public sealed class GameSettings
     public const int MaxUiScalePercent = 150;
     public const int MinMaxFps = 0;
     public const int MaxMaxFps = 240;
-    public const float MinAnimationSpeedScale = 0.25f;
-    public const float MaxAnimationSpeedScale = 3.0f;
 
     private bool _fullscreen = DefaultFullscreen;
     private bool _vsync = DefaultVSync;
@@ -126,7 +123,6 @@ public sealed class GameSettings
     private int _uiScalePercent = DefaultUiScalePercent;
     private bool _showFps = DefaultShowFps;
     private int _maxFps = DefaultMaxFps;
-    private float _animationSpeedScale = DefaultAnimationSpeedScale;
 
     /// <summary>Raised after Apply() changes engine settings so the scene/HUD can apply the rest.</summary>
     public event Action? Changed;
@@ -236,13 +232,6 @@ public sealed class GameSettings
         set => _maxFps = Math.Clamp(value, MinMaxFps, MaxMaxFps);
     }
 
-    /// <summary>Multiplier for walk/run clip playback (movement-speed scaling is applied on top).</summary>
-    public float AnimationSpeedScale
-    {
-        get => _animationSpeedScale;
-        set => _animationSpeedScale = Math.Clamp(value, MinAnimationSpeedScale, MaxAnimationSpeedScale);
-    }
-
     public void Load()
     {
         try
@@ -297,7 +286,6 @@ public sealed class GameSettings
             FirstPerson = config.GetValue(Section, "first_person", false).AsBool();
             TurnRadius = config.GetValue(Section, "turn_radius", CampCheck.Player.PlayerController.DefaultTurnRadius).AsInt32();
             RecenterOnForward = config.GetValue(Section, "recenter_on_forward", false).AsBool();
-            AnimationSpeedScale = (float)config.GetValue(Section, "animation_speed_scale", DefaultAnimationSpeedScale).AsDouble();
         }
         catch (Exception ex)
         {
@@ -353,7 +341,6 @@ public sealed class GameSettings
             config.SetValue(Section, "first_person", FirstPerson);
             config.SetValue(Section, "turn_radius", TurnRadius);
             config.SetValue(Section, "recenter_on_forward", RecenterOnForward);
-            config.SetValue(Section, "animation_speed_scale", AnimationSpeedScale);
             Error err = config.Save(ConfigPath);
             if (err != Error.Ok) GD.PushWarning($"EverQuest settings: could not save {ConfigPath} ({err}).");
         }

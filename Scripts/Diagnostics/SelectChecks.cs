@@ -168,6 +168,13 @@ internal static partial class SelectChecks
             Check(app.Stage!.Draft!.Name == "Thessaly" && app.Stage.Player!.GlobalPosition.DistanceTo(spot) < .1f, "quick changes end on the last choice, in the same spot");
             Check(Files() == before, "choosing characters writes no file");
 
+            if (OS.GetEnvironment("CAMP_CHECK_SELECT_ONLY") == "chat")
+            {
+                Press("EnterWorld");
+                await Until(() => app.World?.Gameplay != null && !app.Entering, "the game");
+                await TalkChecks.Run(app, Check, (done, what) => Until(done, what), Wait, () => Press("EnterWorld"));
+                return failures == 0;
+            }
             for (int round = 0; round < 2; round++)
             {
                 spot = app.Stage!.Player!.GlobalPosition;

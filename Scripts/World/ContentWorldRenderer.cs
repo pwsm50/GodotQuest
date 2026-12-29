@@ -109,8 +109,6 @@ public partial class ContentWorldRenderer : Node3D
     public string? TargetId => _target?.Id;
     public bool ShowNames { get; set; } = true;
     public bool TargetRingVisible => _targetRing.Visible;
-    /// <summary>Base multiplier for actor walk/run clips; the options slider sets this at runtime.</summary>
-    public float AnimationSpeedMultiplier { get; set; } = PlayerController.DefaultAnimationSpeedMultiplier;
 
     internal ContentWorldRenderer(ContentRuntime runtime, ActorModels models, string? assetsRoot = null)
     {
@@ -737,7 +735,7 @@ public partial class ContentWorldRenderer : Node3D
                 float scale = want == AvatarAnimState.Swim && treads ? .5f : want is AvatarAnimState.Idle or AvatarAnimState.Ride
                     ? 1f
                     : want == AvatarAnimState.SwimIdle ? a.Shape is { TreadsLying: true } ? PlayerController.SwimIdleRate : 1f
-                    : Mathf.Clamp(speed / baseSpeed, 0.25f, 2.5f) * Mathf.Clamp(AnimationSpeedMultiplier, 0.25f, 3f);
+                    : Mathf.Clamp(speed / baseSpeed, 0.25f, 2.5f) * PlayerController.AnimationSpeedMultiplier;
                 // One frame without movement is not a stop. Changing back and forth would cut the fades short.
                 bool still = want is AvatarAnimState.Idle or AvatarAnimState.SwimIdle;
                 a.Still = still ? a.Still + delta : 0f;
@@ -753,7 +751,7 @@ public partial class ContentWorldRenderer : Node3D
                 {
                     foreach (var ap in a.AnimPlayers) ShotClip(ap, AvatarAnimState.CrouchWalk);
                     if (a.AnimPlayers.Any(ap => ap.Clips.ContainsKey(AvatarAnimState.CrouchWalk)))
-                        (want, scale) = (AvatarAnimState.CrouchWalk, PlayerController.CrouchRate(speed) * Mathf.Clamp(AnimationSpeedMultiplier, 0.25f, 3f));
+                        (want, scale) = (AvatarAnimState.CrouchWalk, PlayerController.CrouchRate(speed) * PlayerController.AnimationSpeedMultiplier);
                 }
                 bool settled = want is AvatarAnimState.Death or AvatarAnimState.Sit or AvatarAnimState.Crouch or AvatarAnimState.Kneel && !known && a.AnimState != want;
                 SetActorState(a, want, scale);

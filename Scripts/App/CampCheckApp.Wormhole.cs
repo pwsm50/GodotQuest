@@ -124,7 +124,6 @@ public abstract partial class CampCheckApp
             if (!await EngineWork.Run(() => CacheLayout.IsCacheCurrent(cache, code)))
             {
                 if (!EqAssetsIndex.Load(assets).Zones.TryGetValue(code, out var zone)) throw new InvalidOperationException($"The zone {port.Zone} is not in the local EverQuest files.");
-                from.Gameplay?.ShowMessage($"Preparing {zone.Name} for the first visit…", 5.0);
                 await PrepareAsync(assets, cache, zone);
                 if (!CacheLayout.IsCacheCurrent(cache, code)) throw new InvalidOperationException($"Could not prepare {zone.Name}. See the game log for details.");
             }
@@ -140,7 +139,7 @@ public abstract partial class CampCheckApp
             world.Sun.ShadowEnabled = from.Sun.ShadowEnabled;
             world.CameraRig.Camera.Far = rig.Camera.Far;
             world.CameraRig.Camera.CullMask = rig.Camera.CullMask;
-            if (from.Player != null) (player.AnimationSpeedMultiplier, player.TurnRadius) = (from.Player.AnimationSpeedMultiplier, from.Player.TurnRadius);
+            if (from.Player != null) player.TurnRadius = from.Player.TurnRadius;
             // They are not there yet.
             player.Visible = false;
             LastStep = "surroundings";
@@ -229,11 +228,12 @@ public abstract partial class CampCheckApp
             if (_wormhole == null || _destination == null) return;
             hole = _wormhole;
             var far = _destination;
-            // The first visit to a zone can take a minute, and the game goes on until then.
-            while (!far.Shown && far.Problem == null && !CacheLayout.IsCacheCurrent(old.CacheRoot, ZoneCopy.CodeOf(port.Zone)))
+            // The first visit to a zone can take a minute. That needs a loading screen.
+            if (!far.Shown && far.Problem == null && !CacheLayout.IsCacheCurrent(old.CacheRoot, ZoneCopy.CodeOf(port.Zone)))
             {
-                await Frame();
-                if (old != _session || !before.Character.IsAlive) { CloseWormhole(); return; }
+                _passing = false;
+                await ChangeZoneAsync(port.Zone, ZoneNames.Of(port.Zone), arrival: port.Place, toHome: port.Place == null && !middle);
+                return;
             }
             if (far.Problem != null)
             {
@@ -246,6 +246,7 @@ public abstract partial class CampCheckApp
             if (_online != null) _online.Till = null;
             var snapshot = Worn(old);
             SaveSoon();
+            var stay = StayOf(old);
             bool debug = before.Escape.DebugEnabled, protectPlayer = before.Character.DebugUnkillable, protectSpawns = before.DebugTools?.ProtectSpawns == true;
             var entered = new TaskCompletionSource();
             WorldEntrance? entrance = null;
@@ -306,10 +307,11 @@ public abstract partial class CampCheckApp
             }
             entrance.Panels(1f);
             _wormhole = null;
-            await JoinAsync();
-            if (_lost == null) SaveSoon();
+            string? refused = await JoinAsync(canReturn: true);
+            if (refused == null && _lost == null) SaveSoon();
             PortTimed("arrived", clock);
             await leaving;
+            if (refused != null) await ReturnAsync(new Leaving(world.Draft, snapshot, before, debug, protectPlayer, protectSpawns, false), stay, refused);
 
             // Creatures and windows are made while the player is still on the way.
             async Task FillAsync()

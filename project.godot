@@ -72,6 +72,30 @@ sky_cloud_shade={
 "type": "vec4",
 "value": Vector4(0.3, 0.3, 0.3, 0)
 }
+crown_ground={
+"type": "sampler2D",
+"value": ""
+}
+crown_swell={
+"type": "sampler2D",
+"value": ""
+}
+crown_field={
+"type": "vec4",
+"value": Vector4(0, 0, 1, 1)
+}
+crown_layer={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+crown_haze={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}
+crown_dark={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}
 
 ; Set by Scripts/World/WorldEffects.cs from the settings: whether water mirrors what stands around it.
 water_mirror={

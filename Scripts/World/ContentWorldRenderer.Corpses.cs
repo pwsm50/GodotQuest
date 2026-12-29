@@ -90,7 +90,7 @@ public partial class ContentWorldRenderer
                 player.Play(clip,.1);
             }
             else player.Play(clip,0);
-            player.SpeedScale=Math.Clamp(AnimationSpeedMultiplier,.25f,3f);
+            player.SpeedScale=PlayerController.AnimationSpeedMultiplier;
             duration=Math.Max(duration,(float)end/player.SpeedScale);
             void Freeze()
             {

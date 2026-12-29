@@ -6,6 +6,50 @@
 - The books and stones of the Plane of Knowledge, the spires to the Nexus and other objects that lead to another zone are named too, once their expansion is open. A click on such a name sets a waypoint, as at a zone line.
 - Where many names would lie on each other, only the mark is drawn. Point at it or zoom in to read the name.
 
+## Unreleased — Ways up to the Planes of Hate and Sky
+
+- Walking into the flame at the top of the spectres' tower in Oasis takes you to the Plane of Hate.
+- A pale wind rises around the lone rock in the bay of East Freeport. Swimming into it takes you to the Plane of Sky.
+- Both ask whether you want the open world or a private copy, like the wizards' spells, which still work.
+- The Planes of Hate, Sky, Fear and Growth ask for level 46, by every way in and for test players too. Whoever is inside below that level wakes up outside of it.
+- The crystals out of the private Planes of Hate and Sky lead back beside these entrances.
+
+## Unreleased — Run straight into the portal to the Plane of Fear
+
+- Nobody has to jump onto the sill of the portal in the Feerrott any more. Every race, from gnome to ogre, just runs in, from the front, from behind and along the pillars.
+
+## Unreleased — Foam only where water would foam
+
+- The white band along every shore is gone, and so is the thin line around trees, posts and hulls.
+- Swamps, ponds and rivers have no foam. On sea beaches small torn patches run up, linger and dissolve, here and there. Big lakes have a faint version.
+- The sea no longer shows inside small boats.
+
+## Unreleased — Zoning starts right at the zone line
+
+- The loading screen comes the moment you touch a zone line. "Preparing the zone for the first visit" is now part of it, instead of running while you stand at the line. Clicked doors, ships, deaths, private raids and teleports to a zone nobody has visited do the same.
+- Nothing can hit you, and you do not fall or run on, while the screen is up. On a server the others see you leave at once, and creatures let go of you.
+- If the zone cannot be prepared, or the server does not let you in, you come back to where you last stood, and the chat says why.
+- Server and players have to update together.
+
+## Unreleased — No more creatures on treetops
+
+- Roaming creatures come up on the ground below the trees. In Feerrott and Toxxulia Forest most of them could come up on the solid roof of leaves, and in 18 other zones a few did.
+- Creatures that a saved world left on a treetop go back to their own place when the zone loads.
+- Whoever belongs up high stays there, such as the people of Kelethin. See [treetops](docs/reference/zone-populations.md#treetops).
+
+## Unreleased — Dark treetops in giant forests
+
+- Toxxulia Forest, Kithicor, Feerrott, Greater and Lesser Faydark and Nektulos have thick, dark fog at the tops of their trees. The trunks fade into it, and the sky is gone. In Greater Faydark it begins above Kelethin.
+- Little sun comes through: a quarter of what it was. The days in Toxxulia and Feerrott are darker as a whole, too.
+
+## Unreleased — The chat stays when you zone
+
+- All chat lines stay through every change of zone, also after a death and in private raids. So do the scroll position, a half-typed line and what you typed before. Only logging out or quitting empties the chat.
+
+## Unreleased — No animation speed slider
+
+- The Animation Speed slider and its Copy Value button are gone from the options. Everyone walks and runs at the former default of 1.90x, whatever was saved before.
+
 ## Unreleased — The ring of fire in the Plane of Fear
 
 - The flames end in uneven, see-through tips instead of a straight line.
