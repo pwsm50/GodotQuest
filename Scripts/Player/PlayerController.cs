@@ -24,7 +24,9 @@ public partial class PlayerController : CharacterBody3D
     /// <summary>The fastest anyone sinks after a fall. It keeps every plunge to a few metres, whatever the height.</summary>
     private const float PlungeSpeed = 9f;
     /// <summary>How fast a levitating player sinks. No source gives a number, so it is set by feel.</summary>
-    private const float LevitateSinkSpeed = 2.5f;
+    private const float LevitateSinkSpeed = 1f;
+    /// <summary>How gently the sinking begins, off an edge or after a jump.</summary>
+    private const float LevitateSinkStart = 2f;
     private const float LevitateRiseSpeed = 2f;
     /// <summary>They jump as high as ever, but take their time about it.</summary>
     private const float LevitateGravity = 8f;
@@ -820,7 +822,7 @@ public partial class PlayerController : CharacterBody3D
         }
         else if (grounded)
         {
-            horizontalBefore = IsLevitating && !_dead && !DebugMovement ? Glide(wishDir * speed, dt) : wishDir * speed;
+            horizontalBefore = IsLevitating && !_dead ? Glide(wishDir * speed, dt) : wishDir * speed;
             if (legacyCameraRelative && wishDir.LengthSquared() > 1e-6f)
             {
                 float targetYaw = Mathf.Atan2(wishDir.X, wishDir.Z);
@@ -837,7 +839,7 @@ public partial class PlayerController : CharacterBody3D
             Vector3 horizontal = new(Velocity.X, 0f, Velocity.Z);
             if (wishDir.LengthSquared() > 1e-6f)
                 horizontal = horizontal.MoveToward(wishDir * speed, AirSteerAcceleration * dt);
-            if (IsLevitating && !_dead) horizontal = DebugMovement ? wishDir * speed : Glide(wishDir * speed, dt);
+            if (IsLevitating && !_dead) horizontal = Glide(wishDir * speed, dt);
             horizontalBefore = horizontal;
             if (legacyCameraRelative && horizontal.LengthSquared() > 0.09f)
             {
@@ -858,7 +860,7 @@ public partial class PlayerController : CharacterBody3D
         else if (IsLevitating && !Flying && !_dead && !grounded)
             Velocity = new Vector3(Velocity.X, Submerged(.05f) ? LevitateRiseSpeed : Submerged(-.02f) && Velocity.Y <= LevitateRiseSpeed ? 0f
                 : Velocity.Y < -LevitateSinkSpeed ? MathF.Min(Velocity.Y + LevitateCatch * dt, -LevitateSinkSpeed)
-                : MathF.Max(Velocity.Y - LevitateGravity * dt, -LevitateSinkSpeed), Velocity.Z);
+                : MathF.Max(Velocity.Y - (Velocity.Y > 0f ? LevitateGravity : LevitateSinkStart) * dt, -LevitateSinkSpeed), Velocity.Z);
         else if ((!Flying || _dead) && !grounded && !_swimming)
             Velocity = new Vector3(Velocity.X, MathF.Max(Velocity.Y - Gravity * dt, -MaxFallSpeed), Velocity.Z);
         else if (!Flying && !_swimming && Velocity.Y < 0f)
@@ -882,10 +884,15 @@ public partial class PlayerController : CharacterBody3D
         else if (_phased)
             GlobalPosition += Velocity * dt;
         else if (runningOnGround)
+        {
             MoveAlongGround(horizontalBefore, dt);
+            if (IsLevitating && before.Y - GlobalPosition.Y > LevitateSinkSpeed * dt) FloatOff(before, horizontalBefore, dt);
+        }
         else
         {
             MoveAndSlide();
+            // The feet they show are higher than the body, which must not get caught on what they float over.
+            if (IsLevitating && !grounded && !_dead && !Flying && IsOnWall() && wishDir != Vector3.Zero) TryStep(horizontalBefore * dt);
             if (!climbing && !IsOnFloor() && !Flying && !_swimming && !_dead && !IsLevitating) LookForLedge(wishDir);
         }
 
@@ -977,6 +984,18 @@ public partial class PlayerController : CharacterBody3D
         }
         (_stepFrom, _stepTo, _stepFrame) = (rescued ? GlobalPosition : _carriedFrom ?? before, GlobalPosition, Engine.GetPhysicsFrames());
         _carriedFrom = null;
+    }
+
+    /// <summary>The ground falls away faster than they sink, over a slope or an edge, so they leave it and drift down.</summary>
+    private void FloatOff(Vector3 from, Vector3 horizontal, float dt)
+    {
+        GlobalPosition = from;
+        Velocity = horizontal with { Y = -LevitateSinkStart * dt };
+        // Or the engine would pull the body back down to the ground.
+        float snap = FloorSnapLength;
+        FloorSnapLength = 0f;
+        MoveAndSlide();
+        FloorSnapLength = snap;
     }
 
     /// <summary>Without a foot on the ground nobody starts, stops or turns at once.</summary>
