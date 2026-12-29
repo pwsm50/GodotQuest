@@ -1,5 +1,9 @@
 # EverQuest changelog
 
+## Unreleased — Bard songs hurt at once
+
+- A bard's damage song hurts as soon as it lands, if it isn't resisted, and every six seconds from then on. Singing it again only makes it last longer, with no extra damage.
+
 ## Unreleased — What your coins weigh
 
 - Point at the money in your inventory to see how much it weighs, in all and for each kind of coin.

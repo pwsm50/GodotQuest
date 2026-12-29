@@ -311,12 +311,14 @@ public sealed partial class CombatEngine
     {
         foreach (ActiveEffect effect in pet.Effects) if (effect.DurationSeconds > 0f) effect.RemainingSeconds -= dt;
         pet.Effects.RemoveAll(e => e.DurationSeconds > 0f && e.RemainingSeconds <= 0f || e.Rune < 0);
+        foreach (ActiveEffect song in pet.Effects) if (song.Bites(dt)) { pet.Hp = Math.Min(pet.MaxHp, pet.Hp + song.HpPerTick); song.HpPerTick += song.HpPerTickGrowth; }
+        if (pet.Hp <= 0) { KillPet(pet); return false; }
         if ((pet.TickIn -= dt) > 0f) return true;
         pet.TickIn += EffectTickSeconds;
         int change = pet.Level < StrongPetLevel ? WeakPetHealing : StrongPetHealing;
         if (pet.Order == PetOrder.Sit && pet.Target == null && pet.Level < StrongPetLevel) change += change / 2;
         pet.Effects.RemoveAll(e => Escapes(e, pet.Profile.Resists.GetValueOrDefault(e.RootResist, BaseResist), pet.Level, false));
-        foreach (ActiveEffect effect in pet.Effects) { change += effect.HpPerTick; effect.HpPerTick += effect.HpPerTickGrowth; }
+        foreach (ActiveEffect effect in pet.Effects.Where(e => e.BiteIn == null)) { change += effect.HpPerTick; effect.HpPerTick += effect.HpPerTickGrowth; }
         pet.Hp = Math.Min(pet.MaxHp, pet.Hp + change);
         if (pet.Hp > 0) return true;
         KillPet(pet);

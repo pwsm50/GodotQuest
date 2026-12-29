@@ -1371,6 +1371,21 @@ public sealed partial class CombatEngine
         return damage;
     }
 
+    /// <summary>What an effect does to a creature's health every six seconds.</summary>
+    private void WorkOn(CombatMob mob, ActiveEffect effect)
+    {
+        if (effect.HpPerTick < 0 && effect.FromCreature is { } creature)
+        {
+            TellClose(mob, DamageLine(Of(creature, effect.Name), Math.Min(mob.Hp, -effect.HpPerTick), mob.Name));
+            HurtByCreature(mob, -effect.HpPerTick, creature, shares: true);
+        }
+        else if (effect.HpPerTick < 0 && mob.IsAlive)
+            (effect.Caster ?? this).DamageMob(mob, -effect.HpPerTick, effect.Name, "DoT");
+        effect.HpPerTick += effect.HpPerTickGrowth;
+        if (effect.HpPerTick > 0 && mob.IsAlive)
+            mob.Hp = Math.Min(mob.MaxHp, mob.Hp + effect.HpPerTick);
+    }
+
     private void TickMobEffects(CombatMob mob, float dt)
     {
         if (!mob.IsAlive || mob.Effects.Count == 0 || mob.IsRemote) return;
@@ -1393,18 +1408,11 @@ public sealed partial class CombatEngine
             {
                 if (!mob.IsAlive) break;
                 if (Escapes(effect, mob.Resist(effect.RootResist), mob.Level, false)) { mob.Effects.Remove(effect); continue; }
-                if (effect.HpPerTick < 0 && effect.FromCreature is { } creature)
-                {
-                    TellClose(mob, DamageLine(Of(creature, effect.Name), Math.Min(mob.Hp, -effect.HpPerTick), mob.Name));
-                    HurtByCreature(mob, -effect.HpPerTick, creature, shares: true);
-                }
-                else if (effect.HpPerTick < 0 && mob.IsAlive)
-                    (effect.Caster ?? this).DamageMob(mob, -effect.HpPerTick, effect.Name, "DoT");
-                effect.HpPerTick += effect.HpPerTickGrowth;
-                if (effect.HpPerTick > 0 && mob.IsAlive)
-                    mob.Hp = Math.Min(mob.MaxHp, mob.Hp + effect.HpPerTick);
+                if (effect.BiteIn == null) WorkOn(mob, effect);
             }
         }
+        foreach (ActiveEffect song in mob.Effects.Where(e => e.BiteIn != null).ToList())
+            if (mob.IsAlive && song.Bites(dt)) WorkOn(mob, song);
         if (mob.IsAlive) TurnToClosest(mob);
     }
 
