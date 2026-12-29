@@ -1322,6 +1322,16 @@ public abstract partial class CampCheckApp : Node3D
                 catch (Exception e) { GD.Print("UNSEEN failed "+e); Leave(1); }
                 return;
             }
+            if (feel == "wallgain")
+            {
+                CharacterSave.TestFolder ??= Path.Combine(Path.GetTempPath(), "camp-check-wallgain", Guid.NewGuid().ToString("N"));
+                await StartWorldAsync(opts,false,CreateDefaultDraft(race: RaceId.Human),opts.Zone ?? "gfaydark",null,"Behind walls");
+                if (_session?.Gameplay is not {} wallGame) { Leave(1); return; }
+                int wrongs=0;
+                try { await WallGain.Measure(wallGame,_session,(ok,what)=>{ GD.Print($"WALLS {(ok ? "ok  " : "FAIL")} {what}"); if(!ok) wrongs++; }); Leave(wrongs==0 ? 0 : 1); }
+                catch (Exception e) { GD.Print("WALLS failed "+e); Leave(1); }
+                return;
+            }
             if (feel == "animations")
             {
                 CharacterSave.TestFolder ??= Path.Combine(Path.GetTempPath(), "camp-check-animations", Guid.NewGuid().ToString("N"));
