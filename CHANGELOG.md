@@ -1,5 +1,11 @@
 # EverQuest changelog
 
+## Unreleased — Debuffs and buffs say all they do
+
+- The text of a debuff now names every effect. New are blindness, which turns the view almost black, and poison, disease and curse with the counters a cure has to remove. An example is the Itraer Vius Touch in the Akheva Ruins.
+- Buffs gained words too, such as for mounts, focus spells, weapon spells and seeing farther. So did what players do to creatures: calmed, distracted, missing attacks, hurting themselves.
+- Items with a focus on range, reagents or bashing now say so. See [tooltips](docs/reference/tooltips.md).
+
 ## Unreleased — Settings stay as they are
 
 - Turn radius and 20 other settings no longer go back to their first values after zoning. It happened after turning back from a zone line, and lasted until the game was started again.

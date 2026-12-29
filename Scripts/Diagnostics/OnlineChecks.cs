@@ -739,6 +739,14 @@ internal static class OnlineChecks
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "effects")
             {
                 await EffectGiverChecks.Online(app, friend, Tell, Check, Until);
+                await EffectTextChecks.Sight(app, Check, async () =>
+                {
+                    app.World!.Gameplay!.Escape.Open();
+                    app.World.Gameplay.Escape.CampToRoster();
+                    await Until(() => app.SelectReady && app.World == null && app.Menu?.Select != null, "character select on the server");
+                    Press("EnterWorld");
+                    await Until(() => app.World?.Gameplay != null && !app.Entering, "the way back in");
+                });
                 return failures == 0;
             }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "repop")

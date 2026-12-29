@@ -271,6 +271,8 @@ public sealed partial class CombatEngine
         }
     }
 
+    internal void LandForTest(MobSpell spell) => LandOnPlayer(spell);
+
     /// <param name="by">The class spell behind it, or null when an item casts.</param>
     private void LandOnPlayer(MobSpell spell, ClassCast? by = null)
     {

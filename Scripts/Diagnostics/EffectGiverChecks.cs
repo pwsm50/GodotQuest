@@ -44,6 +44,7 @@ internal static class EffectGiverChecks
         Check(catalog.Find("",int.MaxValue,out _).All(e=>catalog.Named(e.Label)==e),"every name in the list leads to its own effect");
         foreach(var sort in Enum.GetValues<EffectSort>()) GD.Print($"EFFECTS   {sort}: {all.Count(e=>(e.Sorts & sort)!=0)}, such as {string.Join(", ",all.Where(e=>(e.Sorts & sort)!=0).Take(4).Select(e=>e.Name))}");
         Check(catalog.Find("invisible",50,out _).Any(e=>e.Item.Name=="Invisibility versus Undead" || e.Item.Name=="Camouflage"),"what an effect does finds it too");
+        Check(catalog.Find("blinds",int.MaxValue,out _).Any(e=>e.Item.Name=="Itraer Vius Touch"),"so does the blindness of the Itraer Vius");
 
         // ----- each of them on the player
         var who=game.Character;
@@ -142,6 +143,10 @@ internal static class EffectGiverChecks
         Check(true,"Remove all ends both for the others too");
         game.GiveEffect(Named("Grasping Roots"));
         Check(game.Character.IsRooted,"a debuff works on a server as well");
+        game.RemoveEffects();
+        game.GiveEffect(EffectSearch.Catalog.Find("blinds",int.MaxValue,out _).First(e=>e.Item.Name=="Itraer Vius Touch").Item);
+        Check(game.Character.IsBlind && game.Character.ActiveEffects.Any(e=>e.IsBlind && CharacterSheetUI.EffectEffectParts(e).Contains("Blinded")),"what blinds a player says so");
+        game.RemoveEffects();
         server("debug Paula");
         await Until(()=>!game.Escape.DebugEnabled,"the end of the debug tools",5);
     }

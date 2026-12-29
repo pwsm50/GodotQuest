@@ -11,7 +11,7 @@ using static CampCheck.Diagnostics.MobClassChecks;
 namespace CampCheck.Diagnostics;
 
 /// <summary>
-/// Clicks, procs, poisons and worn effects. CAMP_CHECK_ITEMFX_ONLY=1 checks the rules without a world,
+/// Clicks, procs, poisons and worn effects. CAMP_CHECK_ITEMFX_ONLY=1 checks the rules without a world, "texts" only that every effect says what it does,
 /// any zone code also checks travel, illusions and levitation in that zone.
 /// </summary>
 internal static class ItemEffectChecks
@@ -52,6 +52,13 @@ internal static class ItemEffectChecks
 
     internal static bool RunGear() => RaidGearChecks.Rules(Check);
 
+    internal static bool RunTexts()
+    {
+        _failures = 0;
+        EffectTextChecks.Rules(Check);
+        return _failures == 0;
+    }
+
     internal static bool RunRules()
     {
         _failures = 0;
@@ -64,6 +71,7 @@ internal static class ItemEffectChecks
         Worn();
         Hiding();
         RaidGearChecks.Rules(Check);
+        EffectTextChecks.Rules(Check);
         GD.Print($"ITEMFX rules: {_failures} failures");
         return _failures == 0;
     }

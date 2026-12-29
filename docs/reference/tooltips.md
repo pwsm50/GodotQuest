@@ -7,6 +7,7 @@ Items, spells, songs, abilities and buffs all use the same card beside the point
 - `Card.Hint(text)` is a card with only a few words, for a button that does not explain itself.
 - `who` is always the player at this computer. Everything comes from data that the player's own game has, so nothing goes over the network. Another player's gear or goods are compared with the player's own.
 - `ItemCards` reads the fields of `ItemDef`. `ItemDef.Description` only appears for items that EverQuest does not have. A new field on an item needs a line in `Describe`, and one in `Effects` when it is something the item does.
+- `CharacterSheetUI.EffectEffectParts` has the words for everything a buff or debuff does. A new property of `ActiveEffect` needs a line there, and a new kind of spell effect one in `ClassSpells.Describe`. `CAMP_CHECK_ITEMFX_ONLY=texts` goes through all properties and all spells and fails when something has no words. It takes a few seconds and needs no zone. `CAMP_CHECK_EFFECTS_ONLY=1` and `CAMP_CHECK_ONLINE_ONLY=effects` also check that the view returns however blindness ends.
 
 ## Colors
 

@@ -33,6 +33,7 @@ Reported by earlier work. Paul has not ranked these.
 - **A few gear looks are missing.** 14 hand-written items have no match in EverQuest. See [equipment looks](docs/reference/equipment-looks.md#not-matched).
 - **Item catalog leftovers.** See [item catalog](docs/reference/item-catalog.md#known-gaps).
 - **Door leftovers.** Creatures ride the lifts of Kelethin and Mistmoore, but not yet those of Paineel, the Acrylia Caverns, Echo Caverns and the Plane of Knowledge, which have to be measured. The speed of doors and lifts is an estimate. See [doors](docs/reference/doors.md#where-the-game-differs-or-guesses).
+- **One raid debuff does nothing.** Balance of Zebuxoruk should change how much healing its target receives (effect 120), which the game does not know yet. So it does not appear among the debuffs either.
 - **Eleven zone line volumes lead nowhere.** No source names their destination. See [the research](docs/research/zone-lines/README.md#volumes-without-a-known-destination).
 - **Group travel spells take no test players.** Real players in the group come along. See [zone lines](docs/reference/zone-lines.md#travel-spells).
 - **Failing checks.** Run `.\run.cmd selftest` to see the current ones. The terrain check was replaced on 2026-12-27; whether the icon and swimming sound checks still fail was not looked at. Fix the cause and do not remove the checks.
