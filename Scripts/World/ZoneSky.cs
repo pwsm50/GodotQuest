@@ -167,6 +167,9 @@ internal sealed partial class ZoneSky : Node3D
         set { if (_eyes != value) (_eyes, _wait) = (value, 0); }
     }
     private NightSight _eyes;
+    /// <summary>Other eyes than the character's, which the game sets anew in every frame.</summary>
+    internal NightSight? EyesForTest { get => _borrowed; set => (_borrowed, _wait) = (value, 0); }
+    private NightSight? _borrowed;
     /// <summary>What the zone is drawn for right now, for the checks.</summary>
     internal float ShownLightForTest => _env.AmbientLightEnergy;
 
@@ -186,7 +189,7 @@ internal sealed partial class ZoneSky : Node3D
         var look = SkyLook.Of(Mood, _pinned ? Mood.Hour ?? 13f : Mood.HourNow, _shown);
         // Fires go by the hour, not by who looks at them.
         if (!_aside) FireLights.Follow(look.Light);
-        Show(_pinned ? look : look.For(Eyes));
+        Show(_pinned ? look : look.For(_borrowed ?? Eyes));
         Wet = Mood.Indoors ? 0f : _pinned ? Measured.Strength : Weather.Wet(_zone);
         if (Falls.Strength > 0f || Wet > 0f) FindCover();
         Drops();

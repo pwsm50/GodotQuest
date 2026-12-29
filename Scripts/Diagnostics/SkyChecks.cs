@@ -1,5 +1,7 @@
 using CampCheck.Game;
+using CampCheck.Game.Characters;
 using CampCheck.Game.Content;
+using CampCheck.Game.Items;
 using CampCheck.World;
 using Godot;
 
@@ -28,6 +30,13 @@ internal static class SkyChecks
         var missing = ZoneExits.Zones.Except(ZoneMood.Zones).ToArray();
         Check(missing.Length == 0, $"every zone has a sky {string.Join(' ', missing)}");
         Check(ZoneMood.Of("unrest").Hour == 0 && ZoneMood.Of("fearplane") is { Hour: 0, Sky: 5 } && ZoneMood.Of("gfaydark").Light < 1, "Unrest and Fear are always night, Greater Faydark is darker");
+        var mist = ZoneMood.Of("citymist");
+        // By day too. Eyes that see in the dark help, but do not make a day of it.
+        float Glare(string zone, float hour, NightSight eyes) => SkyLook.Of(ZoneMood.Of(zone), ZoneMood.Of(zone).Hour ?? hour, default).For(eyes) is var l ? (l.Ambient.R * .3f + l.Ambient.G * .59f + l.Ambient.B * .11f) * l.AmbientEnergy : 0;
+        Check(mist is { Hour: 0, Storm: StormKind.None } && Glare("citymist", 13, NightSight.None) is > .1f and var gloom && gloom < .4f * Glare("qeynos", 0, NightSight.None),
+            $"the City of Mist is always far darker than another city's night, {Glare("citymist", 13, NightSight.None):F2} and {Glare("qeynos", 0, NightSight.None):F2}, but not black");
+        Check(Glare("citymist", 13, NightSight.Ultravision) > 1.5f * Glare("citymist", 13, NightSight.None) && Glare("citymist", 13, NightSight.Ultravision) < Glare("qeynos", 0, NightSight.None), "ultravision helps in the City of Mist");
+        Check(ZoneMood.Of("cazicthule").Hour == 0, "the sky over the Temple of Cazic-Thule is always dark");
         Check(ZoneMood.Of("gukbottom").Indoors && !ZoneMood.Of("qeynos").Indoors, "dungeons lie under no sky, cities do");
 
         // Two weeks of weather, once computed and once again as another computer would.
@@ -157,6 +166,58 @@ internal static class SkyChecks
         return _ok;
     }
 
+    /// <summary>
+    /// How a zone looks as a whole: CAMP_CHECK_SKY_PLACES=6 goes to the arrival and to five creatures far apart and
+    /// looks along the longest free view. The last one also with eyes that see in the dark and with a light. Creatures walk about, so for a second
+    /// run with the same places give the list that the first one printed, as x:y:z,x:y:z. Two more numbers in a place are the way to
+    /// look, in degrees to the left and up.
+    /// </summary>
+    private static async Task Places(GameplaySession game, WorldSession world, Camera3D camera, string wanted, double[] hours, Func<double, Task> wait, Func<string, Task> capture)
+    {
+        var places = new List<Vector3> { world.PlayerSpawn };
+        float[][] views = [];
+        if (int.TryParse(wanted, out int count))
+        {
+            var stands = game.Combat.Mobs.Select(m => new Vector3(m.X, m.Y, m.Z)).ToArray();
+            while (places.Count < count && stands.Length > 0) places.Add(stands.MaxBy(s => places.Min(p => p.DistanceTo(s))));
+        }
+        else places = wanted.Split(',').Select(p => p.Split(':').Select(n => float.Parse(n, System.Globalization.CultureInfo.InvariantCulture)).ToArray()).ToArray() is var list ? (views = list).Select(n => new Vector3(n[0], n[1], n[2])).ToList() : places;
+        GD.Print(FormattableString.Invariant($"SKY {world.ZoneCode}: places {string.Join(',', places.Select(p => FormattableString.Invariant($"{p.X:F1}:{p.Y:F1}:{p.Z:F1}")))}"));
+        var space = game.GetViewport().World3D.DirectSpaceState;
+        world.Sky.EyesForTest = NightSight.None;
+        foreach (double hour in hours)
+        {
+            GameClock.SkipTo(hour);
+            string name = FormattableString.Invariant($"place-{world.ZoneCode}-{hour:0.#}-");
+            for (int i = 0; i < places.Count; i++)
+            {
+                var eye = places[i] + Vector3.Up * 2.2f;
+                float Free(Vector3 way) => space.IntersectRay(PhysicsRayQueryParameters3D.Create(eye, eye + way * 150f, 1)) is { Count: > 0 } hit ? ((Vector3)hit["position"]).DistanceTo(eye) : 150f;
+                var best = Enumerable.Range(0, 24).Select(k => Vector3.Forward.Rotated(Vector3.Up, k * Mathf.Pi / 12)).MaxBy(Free);
+                world.Player!.TeleportTo(places[i] + Vector3.Up * .1f);
+                camera.GlobalPosition = eye + best * 1.2f;
+                camera.Basis = Basis.LookingAt(best, Vector3.Up);
+                if (views.ElementAtOrDefault(i) is { Length: 5 } own) (camera.GlobalPosition, camera.Basis) = (eye, Basis.FromEuler(new Vector3(Mathf.DegToRad(own[4]), Mathf.DegToRad(own[3]), 0)));
+                await wait(.8);
+                await capture($"{name}{i}");
+                if (i < places.Count - 1) continue;
+                foreach (var eyes in new[] { NightSight.Infravision, NightSight.Ultravision })
+                {
+                    world.Sky.EyesForTest = eyes;
+                    await wait(.6);
+                    await capture($"{name}{i}-{eyes}");
+                }
+                world.Sky.EyesForTest = NightSight.None;
+                var slots = game.Character.Inventory.Root.Slots;
+                var first = slots[0];
+                slots[0] = new() { Id = ItemDatabase.All.First(item => item.EqNumber == 10400).Id };
+                await wait(.6);
+                await capture($"{name}{i}-lightstone");
+                slots[0] = first;
+            }
+        }
+    }
+
     internal static async Task<bool> RunZone(GameplaySession game, WorldSession world, Func<string, Task> capture)
     {
         if (OS.GetEnvironment("CAMP_CHECK_SKY_STORM") != "") return await StormChecks.Run(game, world, capture);
@@ -185,6 +246,15 @@ internal static class SkyChecks
             Weather.Release(zone);
             camera.QueueFree();
             return good;
+        }
+
+        if (OS.GetEnvironment("CAMP_CHECK_SKY_PLACES") is { Length: > 0 } spots)
+        {
+            Weather.Force(zone, OS.GetEnvironment("CAMP_CHECK_SKY_RAIN") == "1" ? Falling.Rain : Falling.Dry, 2);
+            await Places(game, world, camera, spots, hours, Wait, capture);
+            Weather.Release(zone);
+            camera.QueueFree();
+            return _ok;
         }
 
         // Rain first, because it needs the map of roofs that the places are chosen by.
