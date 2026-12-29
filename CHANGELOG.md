@@ -1,5 +1,10 @@
 # EverQuest changelog
 
+## Unreleased — Keys on the hotbar
+
+- The main hotbar shows the key of each slot in its top right corner, and follows changes under Escape, Controls.
+- The hotbar you choose with Page Up and Page Down stays the main one after zoning, dying, logging out and restarting. It used to go back to the first. With several hotbars its frame is always golden.
+
 ## Unreleased — Hornets of the burned forests
 
 - Half of the roaming hornets of the Burning Woods now live in the burned forests of the southwest and roam all of them, also in worlds that were saved before.

@@ -475,6 +475,7 @@ internal static class OnlineChecks
             }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "waits")
             {
+                await HotbarKeyChecks.Run(game, Check, name => Picture(name, .2));
                 await HotbarWaitChecks.Run(game, Check, name => Picture(name, .2));
                 // The server keeps the wait with the character.
                 game.ActionBar.SlotButtonForTest(0).EmitSignal(BaseButton.SignalName.Pressed);
