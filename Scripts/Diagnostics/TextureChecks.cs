@@ -1,3 +1,4 @@
+using CampCheck.Shared;
 using CampCheck.Game;
 using CampCheck.Game.Characters;
 using CampCheck.Game.Items;
@@ -163,5 +164,27 @@ internal static class TextureChecks
             Check(look == TextureLook.Pixels ? Step(k - 1, k) > 40 : most < 60, $"{look}: neighbors differ by {most} at most");
         }
         Check(TextureScaler.Factor(512, 512, TextureLook.Redrawn) == 1 && TextureScaler.Factor(256, 128, TextureLook.Redrawn) == 2, "large pictures do not grow further");
+        CheckEdges();
+    }
+
+    /// <summary>Grass that turns into sand toward the bottom, on triangles that show it once, several times along the shore, and all over.</summary>
+    private static void CheckEdges()
+    {
+        const int side = 64;
+        var shore = new byte[side * side * 4];
+        for (int i = 0; i < side * side; i++)
+            (shore[i * 4], shore[i * 4 + 1], shore[i * 4 + 2], shore[i * 4 + 3]) = i / side < side / 2 ? ((byte)40, (byte)90, (byte)30, (byte)255) : ((byte)220, (byte)190, (byte)120, (byte)255);
+        var image = Image.CreateFromData(side, side, false, Image.Format.Rgba8, shore);
+        var texture = ImageTexture.CreateFromImage(image);
+        TileEdges.Note(texture, image);
+        var materials = new List<Material> { new StandardMaterial3D { AlbedoTexture = texture } };
+        float[] uvs = [3, -2, 4, -2, 3, -1, /* along the shore */ 0, 5, 3, 5, 0, 6, /* all over */ 0, 0, 3, 0, 0, 3];
+        var surface = new MeshSurfaceData { Positions = Enumerable.Range(0, 27).Select(i => (float)i).ToArray(), Normals = new float[27], Uvs = uvs, Indices = [.. Enumerable.Range(0, 9)] };
+        var parts = TileEdges.Split(surface, materials, []).ToList();
+        Check(parts.Sum(p => p.TriangleCount) == 3 && parts.Count == 3 && materials.Count == 2, "a picture that ends: every triangle stays, in three groups");
+        var once = parts.Single(p => p.MaterialId == 1);
+        Check(!((StandardMaterial3D)materials[1]).TextureRepeat && once.Uvs.SequenceEqual(new float[] { 0, 0, 1, 0, 0, 1 }) && once.Positions.SequenceEqual(surface.Positions[..9]), "ground that shows it once ends at its edge");
+        var along = parts.Single(p => p.MaterialId == 0 && p.Uvs[1] > 0);
+        Check(along.Uvs[0] == 0 && along.Uvs[1] is > 0 and < .02f && along.Uvs[5] is < 1 and > .98f, "along a shore the corners stay inside the picture");
     }
 }

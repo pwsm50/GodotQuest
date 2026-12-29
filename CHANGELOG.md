@@ -1,5 +1,9 @@
 # EverQuest changelog
 
+## Unreleased — No thin lines across the ground
+
+- Thin light lines no longer cross grass, sand and paths where two pieces of ground meet, as on the islands of the Ocean of Tears. They were the edge of a ground picture, not gaps. No zone has to be prepared again. See [how textures are drawn](docs/reference/texture-looks.md).
+
 ## Unreleased — Round hills and dunes
 
 - The ground of the outdoor zones no longer has sharp points and edges. Dunes, hills and ridges are round, both to look at and to walk on. Ground beside walls, trees, buildings and shores stays as it was, and so do steep cliffs.
