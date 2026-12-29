@@ -412,6 +412,8 @@ internal static class DragonChecks
         if (Enum.TryParse(OS.GetEnvironment("RAID_SIZE_LORE"), true, out GameplaySession.Lore lore)) GameplaySession.LoreForTest = lore;
         if (float.TryParse(OS.GetEnvironment("RAID_SIZE_SLOW"), System.Globalization.CultureInfo.InvariantCulture, out float slow)) GameplaySession.SlownessForTest = slow;
         GameplaySession.FallenStayForTest = true;
+        // Whoever comes here has magic weapons. Plain steel, which medium gear at 50 would be otherwise, cannot hurt a dragon.
+        Game.Items.SummonGear.SpoilsForTest = new HashSet<string>();
         game.SummonWholeRaidForTest(false, order, ClassId.Monk);
         check(game.TestPlayers.Count() >= 24, $"{game.TestPlayers.Count()} test players");
         // They dress for the fight first.
@@ -420,8 +422,14 @@ internal static class DragonChecks
         game.TickForTest(.1f, 1);
         var both = ArenaFight.Both.Select(d => game.Content.FindNpc(d.Id)!).ToArray();
         var moves = new Dictionary<DragonMove, int>();
-        game.DragonActed += d => { if (d.Lands) moves[d.Move] = moves.GetValueOrDefault(d.Move) + 1; };
-        float seconds = 0, closest = 999, worst = 0;
+        float seconds = 0;
+        var gathered = new Dictionary<(int Who, DragonMove Move), List<float>>();
+        game.DragonActed += d =>
+        {
+            if (d.Lands) moves[d.Move] = moves.GetValueOrDefault(d.Move) + 1;
+            else (gathered.TryGetValue((d.Who, d.Move), out var times) ? times : gathered[(d.Who, d.Move)] = []).Add(seconds);
+        };
+        float closest = 999, worst = 0;
         int deaths = 0;
         var fell = new Dictionary<ClassId, int>();
         foreach (float m in new[] { 20f, 30f, 40f, 48f, 58f, 70f, 90f }) GD.Print($"DRAGONS info {m} m out the floor is {game.PostFloor(0, m):0.0} and {game.PostFloor(1, m):0.0}, in the middle {middle.Y:0.0}");
@@ -441,6 +449,8 @@ internal static class DragonChecks
             if (seconds == 90) GD.Print("DRAGONS info " + string.Join(", ", game.TestPlayers.Select(b => $"{b.State.Class} {b.State.MaxHp} {b.State.Mana}/{b.State.MaxMana}")) + "; fallen: " + string.Join(", ", fell));
             if (seconds % 10 == 0 && (seconds < 60 || seconds % 30 == 0)) GD.Print($"DRAGONS info {seconds} s: Nagafen {left[0]:0.0}%, Vox {left[1]:0.0}%, {new Vector2(both[0].WorldX - both[1].WorldX, both[0].WorldZ - both[1].WorldZ).Length():0} m apart, Vox's mana {game.MobOf(both[1])?.Mana}, {game.TestPlayers.Count(b => b.State.IsAlive)} up, {deaths} deaths, {game.TestPlayers.Count(b => new Vector2(b.Actor.WorldX - middle.X, b.Actor.WorldZ - middle.Z).Length() < 75)} near, {string.Join(" ", moves.Select(m => $"{m.Key} {m.Value}"))}");
         }
+        float Off((int Who, DragonMove Move) key, float at) { float every = ArenaFight.Times(key.Move).Every, over = (at - gathered[key][0]) % every; return MathF.Min(over, every - over); }
+        check(gathered.Count == 8 && gathered.All(g => g.Value.All(at => Off(g.Key, at) <= ArenaFight.Patience + .6f)), "every move comes at its fixed times: " + string.Join("; ", gathered.Select(g => $"{ArenaFight.Both[g.Key.Who].Name} {g.Key.Move} {string.Join(" ", g.Value.Take(5))}")));
         check(fight.Phase == ArenaPhase.Quiet && both.All(n => !n.IsAlive), $"a raid ({order}) beats both in {seconds:0} s with {deaths} deaths, at most {worst:0.0} percent apart and never nearer than {closest:0} m: {string.Join(", ", moves.Select(m => $"{m.Value} {m.Key}"))}");
     }
 

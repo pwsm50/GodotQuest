@@ -6,6 +6,26 @@
 - Buffs gained words too, such as for mounts, focus spells, weapon spells and seeing farther. So did what players do to creatures: calmed, distracted, missing attacks, hurting themselves.
 - Items with a focus on range, reagents or bashing now say so. See [tooltips](docs/reference/tooltips.md).
 
+## Unreleased — The dragons of the Arena keep time
+
+- Nagafen and Vox do each of their moves at fixed times in the Arena, Vox always two seconds after Nagafen, whether or not somebody stands there. Each move has a chat line that never changes and that everybody in the fight gets. Two lines are new: one when the dragons are too close, one when their wounds are uneven. See [timed attacks](docs/reference/raid-timers.md).
+- Their damage there is 60% lower and their health 22,000 instead of 25,000, so that a raid in ordinary gear can win once it knows the fight. The blasts for uneven wounds and for dragons too close are as deadly as before. In their lairs nothing has changed.
+
+## Unreleased — Open water without a grid, and whitecaps
+
+- Large waters no longer look like a grid of straight lines. Crests are curved, and they swell and die away.
+- Waves break on open water, away from any shore: a few in clear weather on the ocean, more in rain, most in a storm, fewer on lakes. Everybody on a server sees the same ones. Shore foam is unchanged. See [waves](docs/reference/waves.md).
+
+## Unreleased — Whole planes in private
+
+- The Planes of Disease, Innovation, Valor, Torment and Tactics, the Crypt of Decay, the Bastion of Thunder and the Tower of Solusek Ro are whole private zones now, like Fear and Hate. The way in asks for the open zone or a private one, and all raid bosses of the plane are in the same one. The crystals inside are gone.
+- Lockouts from a former lair count for its plane.
+- Game and server have to be updated together.
+
+## Unreleased — Not for sale
+
+- Each item on a merchant's Sell tab has a "Not for sale" button. It keeps every item of that kind from all merchants and from auto-sell until it is clicked again. The character remembers it. See [merchants](docs/reference/merchants.md#prices).
+
 ## Unreleased — Settings stay as they are
 
 - Turn radius and 20 other settings no longer go back to their first values after zoning. It happened after turning back from a zone line, and lasted until the game was started again.

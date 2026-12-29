@@ -168,6 +168,13 @@ internal static partial class SelectChecks
             Check(app.Stage!.Draft!.Name == "Thessaly" && app.Stage.Player!.GlobalPosition.DistanceTo(spot) < .1f, "quick changes end on the last choice, in the same spot");
             Check(Files() == before, "choosing characters writes no file");
 
+            if (OS.GetEnvironment("CAMP_CHECK_SELECT_ONLY") == "marks")
+            {
+                Press("EnterWorld");
+                await Until(() => app.World?.Gameplay != null && !app.Entering, "the game");
+                await MarkChecks.Keeps(app, () => string.Join("\n", Directory.GetFiles(folder.FullName, "*.json", SearchOption.AllDirectories).Select(File.ReadAllText)), Check, (done, what) => Until(done, what), () => Press("EnterWorld"));
+                return failures == 0;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_SELECT_ONLY") == "chat")
             {
                 Press("EnterWorld");

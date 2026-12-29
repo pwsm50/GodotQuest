@@ -156,7 +156,7 @@ internal partial class LootWindow : CanvasLayer
 
     /// <param name="pile">Null on the page of the rules.</param>
     private void AddItem(ItemDef item,LootPile? pile)
-        =>Add(72,(item.Id,pile?.Count,pile?.Held,_loot.Rules.GetValueOrDefault(item.Id)),()=>ItemRow(item,pile?.Count,pile?.Held??0));
+        =>Add(72,(item.Id,pile?.Count,pile?.Held,_loot.Rules.GetValueOrDefault(item.Id),_loot.Owner.NotForSale.Contains(item.Id)),()=>ItemRow(item,pile?.Count,pile?.Held??0));
 
     /// <summary>Builds the rows that have come into view, and drops those that left it or have changed.</summary>
     private void ShowRows()
@@ -204,7 +204,7 @@ internal partial class LootWindow : CanvasLayer
             var (rule,name)=Actions[i];
             var action=Btn(row,name,384+i*130,0,rule==LootRule.Destroy ? 156 : 126,68,()=>Choose(item.Id,rule),set==rule,18);
             action.TooltipText=set==rule ? "Click to turn this off" : "Now, and whenever it drops";
-            action.Disabled=rule==LootRule.Sell && LootLedger.AutoPrice(item)<=0;
+            action.Disabled=rule==LootRule.Sell && set!=rule && !_loot.CanAutoSell(item);
         }
         return row;
     }
@@ -229,5 +229,5 @@ internal partial class LootWindow : CanvasLayer
         else _loot.Take(item.Id);
     }
 
-    private static string? Price(ItemDef item)=>LootLedger.AutoPrice(item) is >0 and var half ? $"Auto-sell pays {Coins.Of((int)half)}" : null;
+    private string? Price(ItemDef item)=>_loot.Owner.NotForSale.Contains(item.Id) ? "Not for sale" : LootLedger.AutoPrice(item) is >0 and var half ? $"Auto-sell pays {Coins.Of((int)half)}" : null;
 }

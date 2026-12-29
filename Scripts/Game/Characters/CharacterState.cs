@@ -345,6 +345,15 @@ public sealed partial class CharacterState
     /// <summary>The player wears the helmet without showing it, to themselves or anybody else. Nothing but the look changes.</summary>
     public bool HidesHelmet { get; private set; }
 
+    private readonly HashSet<string> _notForSale = [];
+    /// <summary>Kinds of items that no merchant and no auto-sell gets, by item id.</summary>
+    internal IReadOnlySet<string> NotForSale => _notForSale;
+    internal event Action? NotForSaleChanged;
+    internal void SetNotForSale(string id, bool keep)
+    {
+        if (keep ? _notForSale.Add(id) : _notForSale.Remove(id)) NotForSaleChanged?.Invoke();
+    }
+
     internal void HideHelmet(bool hide)
     {
         if (HidesHelmet == hide) return;
@@ -486,6 +495,8 @@ public sealed partial class CharacterState
         _experience = Math.Max(0, save.Xp);
         ExperienceDebt = Math.Max(0, save.XpDebt ?? 0);
         HidesHelmet = save.HidesHelmet;
+        _notForSale.Clear();
+        _notForSale.UnionWith(save.NotForSale ?? []);
         Inventory=save.Pack??new();
         Vault = (save.Bank ?? new()).Settle();
         if(save.Pack==null) foreach(var id in save.Bag) Inventory.Keep(id);

@@ -24,6 +24,21 @@ The clock starts when he begins to fight. It starts anew only when he has nobody
 
 If he is stunned or busy, an attack waits up to 8 seconds, and after that it is left out. The later ones keep their times. A kick or bash can break off the venom, but not the cloud.
 
+## Nagafen and Vox in the Arena
+
+The clock starts when the [fight in the Arena](dragon-flight.md) begins, and anew when nobody has fought them for 10 seconds. Vox does each move 2 seconds after Nagafen.
+
+| Line | Attack | First | Then every |
+| --- | --- | --- | --- |
+| `Lord Nagafen draws a deep breath, and flames lick between his teeth.` `Lady Vox draws a deep breath, and frost creeps from her jaws.` | Breath, 1.8 seconds later | 4 s | 16 s |
+| `Lord Nagafen's head snaps toward <name>!` `Lady Vox's head snaps toward <name>!` | Breath at that player, 1.2 seconds later. Who it is stays random | 8 s | 24 s |
+| `Lord Nagafen's tail coils behind him.` `Lady Vox's tail coils behind her.` | Tail rake, 0.9 seconds later | 12 s | 16 s |
+| `Lord Nagafen rears back and spreads his wings wide.` `Lady Vox rears back and spreads her wings wide.` | Wing buffet, 0.9 seconds later | 16 s | 24 s |
+| `Fire and frost rush together between the dragons!` | They are too close. Blasts after 1.5 seconds | when it happens | 1 s |
+| `The air trembles, for one dragon bleeds more than the other!` | Their wounds are uneven. Blasts 2.5 seconds later | when it happens | 2.5 s |
+
+What they shout besides changes from time to time and means nothing for a program. For the last two there is one line at the start, not one for each blast.
+
 ## For new raids
 
-`RaidRules.Timed` in `RaidMobs.cs` holds the times, `MobSpell.Noise` and `RaidRules.ForgetsNoise` the lines. The game of the player who holds the creature casts, all games keep the same clock, and whoever comes later gets it from the server.
+`RaidRules.Timed` in `RaidMobs.cs` holds the times (`ArenaFight.Times` for the Arena), `MobSpell.Noise` and `RaidRules.ForgetsNoise` the lines. The game of the player who holds the creature casts, all games keep the same clock, and whoever comes later gets it from the server.

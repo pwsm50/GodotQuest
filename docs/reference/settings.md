@@ -9,7 +9,7 @@ No setting may change unless the player changes it: not in another zone, however
 | Everything in the Escape menu, keys, first person, camera zoom, `/tellsound`, `/hidecorpses`, "Never ask again" | `GameSettings`, in `settings.cfg` | the computer |
 | Window places, frames, maps | see [window layout](window-layout.md) | the character |
 | Chat windows, filters and colors | `logs/layout/<character>.json` | the character |
-| Hotbars, bags, Melody, helmet, loot rules, debug mode | the character's save | the character |
+| Hotbars, bags, Melody, helmet, loot rules, "Not for sale" marks, debug mode | the character's save | the character |
 
 All of it stays with the player, on a server too. The server keeps only what is in the character's save.
 

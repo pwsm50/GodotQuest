@@ -246,6 +246,13 @@ internal static class WaveChecks
                 }
                 var middle = new Vector3(at.X, calm, at.Y);
                 player.TeleportTo(middle + way * 6f + Vector3.Down * 1.2f);
+                if (OS.GetEnvironment("CAMP_CHECK_WAVES").Contains("wide"))
+                {
+                    // Only the open water, as somebody sees it who floats over it.
+                    await Shot("wide", middle + Vector3.Up * 17f, middle + way * 40f + Vector3.Up * 4f);
+                    await Shot("wide2", middle + Vector3.Up * 6f, middle - way.Rotated(Vector3.Up, 1f) * 40f + Vector3.Up * 1f);
+                    continue;
+                }
                 await Shot("low", middle + Vector3.Up * 2.2f, middle + way * 20f + Vector3.Up * .8f);
                 await Shot("high", middle + Vector3.Up * 14f, middle + way * 60f);
                 if (game.Ferries?.Fleet.FirstOrDefault(s => s.Small != null && s.Here) is { } boat)

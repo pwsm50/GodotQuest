@@ -48,19 +48,26 @@ All later bosses have a crystal. Each stands on ground that players can walk to,
 | Ssraeshza Temple | High Priest, Xerkizh, the Arch Lich | The Arch Lich is the third of three: Rhag`Zhezum, Rhag`Mozdezh, Arch Lich Rhag`Zadune |
 | Akheva Ruins | Shei Vinitras, the Insanity Crawler, the Itraer Vius, the Va`Dyn | Shei comes in two stages |
 | Grieg's End, the Deep, Umbral Plains | Grieg, the Overfiend, the Burrower, Zelnithak | The Burrower comes after waves of half an hour |
-| Plane of Disease | Grummus | |
-| Plane of Innovation | The Manaetic Behemoth | It wakes after ten of the clockwork devices |
-| Plane of Valor | Aerin`Dar | Whoever opens the copy carries the Crystalline Globe |
 | Plane of Justice | The Seventh Hammer | Whoever opens it carries the Mark of Justice |
-| Crypt of Decay | Bertoxxulous | He stands ready in the copy, without the long event before him |
-| Plane of Torment | Saryrn with Sorrowsong, the Keeper of Sorrows | |
-| Bastion of Thunder | Evynd, Emmerik and Agnarr in his tower | Whoever opens it carries the Symbol of Torden |
-| Tower of Solusek Ro | Solusek Ro, Jiva, Arlyxir, Rizlona, Xuzl, the Protector of Dresolik | The crystal for Solusek Ro stands behind the door that asks for his flags |
-| Drunder | Tallon Zek, Vallon Zek, Rallos Zek | The copy for Rallos holds the whole zone, because his fight needs it |
 
 Left out are raid creatures who are not raids of their own: Ulump Pujluk, the Seer, Jaled Dar's shade, King Raja Kerrath, the Tribunal, the commanders in Ssraeshza Temple, the giants on the ground of the Bastion, and the lesser named of the Planes of Storms, Nightmare and Decay.
 
-Whole zones, by the way in: Plane of Fear, Plane of Hate, Plane of Sky, Veeshan's Peak, Plane of Growth, Temple of Veeshan, Sleeper's Tomb, Vex Thal, the Lair of Terris Thule, the Temple of Marr, the Planes of Fire, Air, Water and Earth, Ragrax, and the Plane of Time behind the sundials. Their places in front, for corpses and for logging in again, are where their exits lead. Hate has no exit, so it is the foot of the tower in Oasis, and for Sky it is the shore across from the [wind](sky-updraft.md) in East Freeport.
+Every plane with a raid boss is a whole zone, so that the raid clears its way as in the open one, and holds 24 players. The exception is the Plane of Justice, whose Seventh Hammer keeps its lair, because the zone is one of trials for single groups. These planes have other named creatures too, who bring no lockout:
+
+| Plane | Raid bosses | Remarks |
+|---|---|---|
+| Plane of Disease | Grummus | |
+| Plane of Innovation | The Manaetic Behemoth | It wakes after ten of the clockwork devices |
+| Plane of Valor | Aerin`Dar | His portal asks for the Crystalline Globe, as in the open zone |
+| Crypt of Decay | Bertoxxulous | He stands ready in the copy, without the long event before him |
+| Plane of Torment | The Keeper of Sorrows, Saryrn | |
+| Bastion of Thunder | Evynd, Emmerik, Agnarr | The way to them asks for the Symbol of Torden, as in the open zone |
+| Tower of Solusek Ro | Arlyxir, Jiva, Rizlona, Xuzl, the Protector of Dresolik, Solusek Ro | |
+| Drunder | Tallon, Vallon and Rallos Zek | |
+
+These eight had lairs until December 29, 2026. Lockouts and copies from then count for the whole plane (`RaidGates.Moved`).
+
+Whole zones, by the way in: Plane of Fear, Plane of Hate, Plane of Sky, Veeshan's Peak, Plane of Growth, Temple of Veeshan, Sleeper's Tomb, Vex Thal, the Lair of Terris Thule, the Temple of Marr, the eight planes above, the Planes of Fire, Air, Water and Earth, Ragrax, and the Plane of Time behind the sundials. Their places in front, for corpses and for logging in again, are where their exits lead. Hate has no exit, so it is the foot of the tower in Oasis, and for Sky it is the shore across from the [wind](sky-updraft.md) in East Freeport.
 
 ## For the host of a server
 
