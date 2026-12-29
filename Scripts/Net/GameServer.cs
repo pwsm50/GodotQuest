@@ -310,7 +310,7 @@ internal sealed partial class GameServer : Node
                     foreach (var g in all.Take(255)) { g.Look!.Listed.Write(w); w.Write(g.Look.Hides ? "" : g.Zone); }
                 });
                 break;
-            case >= Msg.Hit and <= Msg.TakeDropped or >= Msg.ShopOpen and <= Msg.ShopGive or Msg.PetGift or Msg.Push or Msg.Drain or Msg.Row or Msg.Egg or Msg.Proven:
+            case >= Msg.Hit and <= Msg.TakeDropped or >= Msg.ShopOpen and <= Msg.ShopGive or Msg.PetGift or Msg.Push or Msg.Drain or Msg.Row or Msg.Egg or Msg.Proven or Msg.Repop:
                 if (guest.Look != null && _zones.TryGetValue(guest.Zone, out var zone)) zone.Handle(guest.Id, kind, r);
                 break;
             case Msg.RainEnds:
@@ -593,7 +593,7 @@ internal sealed partial class GameServer : Node
 
     /// <summary>What a game says about the zone its player is in.</summary>
     private static bool IsOfZone(Msg kind) => kind is >= Msg.Move and <= Msg.Landed or >= Msg.Hit and <= Msg.TakeDropped or >= Msg.ShopOpen and <= Msg.ShopGive or >= Msg.TradeAsk and <= Msg.TradeEnd
-        or >= Msg.StallOpen and <= Msg.StallSold or >= Msg.Pet and <= Msg.BotClear or Msg.RainEnds or Msg.Row or Msg.Egg or Msg.Proven or Msg.Drain or Msg.Jumped or Msg.RivalBlow;
+        or >= Msg.StallOpen and <= Msg.StallSold or >= Msg.Pet and <= Msg.BotClear or Msg.RainEnds or Msg.Row or Msg.Egg or Msg.Proven or Msg.Drain or Msg.Repop or Msg.Jumped or Msg.RivalBlow;
 
     /// <summary>The player is behind the loading screen. They keep their group and stay online, but have left the zone.</summary>
     private void StepOut(Guest guest)

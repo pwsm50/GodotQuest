@@ -6,6 +6,14 @@
 - Each outdoor zone is prepared once more on the first visit after this update, which takes some seconds. Players and servers have to update together, and a server without EverQuest needs `server-files.cmd` run again.
 - Whoever logged out on the old ground stands on the new one. See [rounded ground](docs/reference/ground-rounding.md).
 
+## Unreleased — Themes can be clicked
+
+- A click on a theme in the settings chooses it. Until now the settings window took the click as the start of a drag.
+
+## Unreleased — Repopulate a zone
+
+- `/repop` in debug mode brings back every dead creature of the zone at once, raid bosses too. The living stay as they are. On a server it needs the debug tools from the host, and everyone in the zone sees the creatures return.
+
 ## Unreleased — Out of the water
 
 - Swim against a dock, a wall or a ramp and your character climbs out. It reaches edges up to a meter over the water, with every race. Until now nobody got over an upright edge, not even one level with the water.
