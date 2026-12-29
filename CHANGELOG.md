@@ -1,5 +1,10 @@
 # EverQuest changelog
 
+## Unreleased — Melody goes on in the next zone
+
+- Melody and the song being sung no longer stop when you change zones, on foot or by any teleport. So the running speed no longer fades after zoning either.
+- Selo's Song of Travel keeps its levitation, invisibility and speed while Melody goes round. The next song used to end all of it, and Selo's Accelerando replaced it. Harmful songs and attacks now end only the invisibility.
+
 ## Unreleased — Focus items for every class
 
 - **Items that strengthen pets work.** Wear one while you summon, and the pet keeps the bonus: the four Staffs of Elemental Mastery, Broom of Trilon, Shovel of Ponz, Torch of Alna, Stein of Ulissa, Encyclopedia Necrotheurgia, Gloves of Dark Summoning and Symbol of Ancient Summoning. The item card says what each one adds.

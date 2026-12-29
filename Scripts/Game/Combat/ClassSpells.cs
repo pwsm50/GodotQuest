@@ -224,6 +224,9 @@ internal static class SpellStacking
                 if (line[2] < other[2]) return Outcome.Weaker;
                 meets = true;
             }
+        // Selo's Accelerando is as fast as the Song of Travel, but would take the floating and hiding away with it.
+        if (meets && (there.IsLevitating && !next.IsLevitating || there.IsInvisible && !next.IsInvisible) && there.RunSpeedPct > 0f && there.RunSpeedPct >= next.RunSpeedPct
+            && there.Id.StartsWith("song:", StringComparison.Ordinal) && next.Id.StartsWith("song:", StringComparison.Ordinal)) return Outcome.Weaker;
         return meets ? Outcome.Stronger : Outcome.Apart;
     }
 

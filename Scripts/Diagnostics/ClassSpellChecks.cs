@@ -235,6 +235,38 @@ internal static class ClassSpellChecks
         Check(watch.Hp < watch.MaxHp, $"{blast.Name} of a wizard still hits a peaceful guard");
     }
 
+    /// <summary>Selo's Song of Travel keeps its speed, floating and hiding while Melody goes round.</summary>
+    private static void SongOfTravelHolds()
+    {
+        string Of(int spell) => AbilityDatabase.All.First(a => a.IsSong && a.Spell?.Id == spell).Id;
+        string travel = Of(1750), run = Of(717), hymn = Of(7), chords = Of(703);
+        foreach (bool debug in new[] { true, false })
+        foreach (var (what, set, hides) in new[]
+        {
+            ("alone", new[] { travel }, true), ("with Selo's Accelerando", new[] { travel, run }, true), ("with Selo's Accelerando before it", new[] { run, travel }, true),
+            ("among songs that help", new[] { hymn, travel, Of(700), run }, true), ("with a song that wounds", new[] { travel, chords }, false),
+        })
+        {
+            CharacterState bard = MobClassChecks.Player(ClassId.Bard, 60);
+            SkillDatabase.SetAllSkillsToCap(bard);
+            bard.SetAllAbilities(debug);
+            if (!debug) foreach (string id in set) bard.LearnAbility(id);
+            CombatEngine engine = Engine(bard);
+            for (int i = 0; i < set.Length; i++) engine.SetMelodySlot(i, set[i]);
+            engine.ToggleMelody();
+            for (int i = 0; i < 600 && !bard.IsLevitating; i++) engine.Tick(.1f);
+            int slow = 0, sinks = 0, seen = 0;
+            for (int i = 0; i < 900; i++)
+            {
+                engine.Tick(.1f);
+                if (bard.RunSpeedPercent < 65) slow++;
+                if (!bard.IsLevitating) sinks++;
+                if (!bard.IsInvisible) seen++;
+            }
+            Check(engine.IsMelodyEnabled && slow == 0 && sinks == 0 && seen == 0 == hides, $"the Song of Travel in Melody {what}{(debug ? " in debug mode" : "")}: within 90 seconds {slow / 10f:0.0} s slow, {sinks / 10f:0.0} s on the ground, {seen / 10f:0.0} s visible");
+        }
+    }
+
     /// <summary>A wounding song hurts as it lands and every six seconds from then on, and singing it again gives nothing extra.</summary>
     private static void SongsBiteAtOnce()
     {
@@ -619,6 +651,7 @@ internal static class ClassSpellChecks
         SongsSpareGuards();
         SongsBiteAtOnce();
         InstrumentsReachEverySong();
+        SongOfTravelHolds();
 
         var (_, necro) = Caster(ClassId.Necromancer, 65);
         CombatMob victim = Custom(necro, ClassId.Warrior, 40);

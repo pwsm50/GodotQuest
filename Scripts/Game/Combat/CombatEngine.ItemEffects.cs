@@ -289,7 +289,7 @@ public sealed partial class CombatEngine
             }
             if (!_player.AddEffect(lasting))
             {
-                if (by is not { Pulse: true }) (by?.Caster ?? this).Message?.Invoke(NoHold);
+                if (by is not { Pulse: true } && !(by is { Ability.IsSong: true } && by.Caster._melodyEnabled)) (by?.Caster ?? this).Message?.Invoke(NoHold);
                 return;
             }
             if (lasting.IllusionRace != 0) Cure(e => e.IllusionRace != 0 && e.Id != lasting.Id);
@@ -471,13 +471,23 @@ public sealed partial class CombatEngine
         DismissPet();
     }
 
-    private void BreakInvisibility()
+    /// <summary>
+    /// A spell of invisibility ends as a whole. A song only loses that part: the rest of Selo's Song of Travel stays. In EverQuest all of it ends.
+    /// </summary>
+    /// <param name="sung">A song that is being started. One that helps leaves the invisibility of other songs alone, so that Melody can go round.</param>
+    private void BreakInvisibility(AbilityDef? sung = null)
     {
         StopHiding();
-        if (!_player.IsInvisible && !_player.HidesFromUndead && !_player.HidesFromAnimals) return;
-        Cure(e => e.IsInvisible || e.HidesFromUndead || e.HidesFromAnimals);
+        bool spares = sung is { IsSong: true, TargetsEnemy: false };
+        bool Hides(ActiveEffect e) => (e.IsInvisible || e.HidesFromUndead || e.HidesFromAnimals) && !(spares && IsSung(e));
+        if (!_player.ActiveEffects.Any(Hides)) return;
+        foreach (ActiveEffect song in _player.ActiveEffects.Where(e => Hides(e) && IsSung(e) && (e.IsLevitating || e.RunSpeedPct > 0f)))
+            song.IsInvisible = song.HidesFromUndead = song.HidesFromAnimals = false;
+        Cure(Hides);
         Message?.Invoke("You appear.");
     }
+
+    private static bool IsSung(ActiveEffect e) => e.Id.StartsWith("song:", StringComparison.Ordinal);
 
     // ------------------------------------------------------------------------------------------------ procs
 

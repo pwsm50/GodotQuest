@@ -355,6 +355,7 @@ internal static class OnlineChecks
             {
                 await MelodyChecks.Run(game, app.World, name => Picture(name, .2));
                 Check(true, "Melody works on a server");
+                await SongTravelChecks.Run(app, Check, Until, teleports: false);
                 return failures == 0;
             }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "levelup")
