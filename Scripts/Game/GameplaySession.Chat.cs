@@ -202,6 +202,7 @@ public partial class GameplaySession
                     break;
                 case "/give": GiveCommand(arg); break;
                 case "/summonmob": SummonCommand(arg); break;
+                case "/repop": RepopCommand(arg); break;
                 case "/bot": BotCommand(arg); break;
                 case "/summongroup": SummonParty(false,arg); break;
                 case "/summonraid": SummonParty(true,arg); break;

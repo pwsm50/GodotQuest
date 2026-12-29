@@ -2,8 +2,9 @@ using Godot;
 
 namespace CampCheck.UI;
 
-/// <summary>One theme in the settings: a small window that is drawn as that theme draws it. A click chooses it.</summary>
-internal sealed partial class ThemeSample : Control
+/// <summary>One theme in the settings: a small window that is drawn as that theme draws it. A click chooses it.
+/// It is a button without a picture, as the settings window is moved by whatever is not a button.</summary>
+internal sealed partial class ThemeSample : TextureButton
 {
     internal static readonly Vector2 Wanted = new(382, 178);
     private readonly Skin? _skin;
@@ -21,15 +22,11 @@ internal sealed partial class ThemeSample : Control
         _skin = Skin.All.FirstOrDefault(s => s.Id == theme);
         Skin.Alone(this);
         CustomMinimumSize = Wanted;
+        FocusMode = FocusModeEnum.None;
         MouseDefaultCursorShape = CursorShape.PointingHand;
         MouseEntered += () => { _over = true; QueueRedraw(); };
         MouseExited += () => { _over = false; QueueRedraw(); };
-        GuiInput += input =>
-        {
-            if (input is not InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left }) return;
-            AcceptEvent();
-            Chosen?.Invoke();
-        };
+        Pressed += () => Chosen?.Invoke();
     }
 
     /// <summary>Reads its files. One sample each frame, so that the page opens without a pause.</summary>

@@ -5,6 +5,14 @@
 - Pull a side or a corner of the settings window to make it wider or higher. The text keeps its size, long pages show more lines and the themes lie more to a row. The size is remembered with the other windows of the character, for each shape of screen.
 - The Controls page no longer makes the window wider than the other pages do.
 
+## Unreleased — Themes can be clicked
+
+- A click on a theme in the settings chooses it. Until now the settings window took the click as the start of a drag.
+
+## Unreleased — Repopulate a zone
+
+- `/repop` in debug mode brings back every dead creature of the zone at once, raid bosses too. The living stay as they are. On a server it needs the debug tools from the host, and everyone in the zone sees the creatures return.
+
 ## Unreleased — Out of the water
 
 - Swim against a dock, a wall or a ramp and your character climbs out. It reaches edges up to a meter over the water, with every race. Until now nobody got over an upright edge, not even one level with the water.
