@@ -20,6 +20,10 @@ After a kill, the chat now says first who died and how much experience you got, 
 - Buffs and debuffs cast by creatures, pets and items show the icon of their spell, in the target window and everywhere else. Before, they all had the same shield or bolt.
 - Stuns from a bash, Disarm, Sneak, Hide and the weakness after a resurrection have an icon too.
 
+## Unreleased — Health and mana below names
+
+- The names over creatures no longer have health numbers. Thin bars below the name show health, and mana for those that have some. They follow the look chosen under Escape, Graphics, Bars.
+
 ## Unreleased — Con colors
 
 - Creatures can be gray, and all seven colors follow EverQuest: red is 4 or more levels above you, yellow 1 to 3 above, white your level, dark blue 1 to 5 below, then light blue, green and gray. Where those three begin depends on your level.
