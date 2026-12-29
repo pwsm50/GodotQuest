@@ -45,6 +45,7 @@ public partial class GameplaySession
     /// <summary>On a server nobody has the debug tools without the host's word, also not a character who saved with them.</summary>
     private void HeedHost()
     {
+        HeedStaff();
         if (Online is not { MayDebug: false }) return;
         if (Escape.DebugEnabled) Escape.SetDebugEnabled(false);
         // What the player gave themselves with the tools stays theirs.
@@ -389,7 +390,9 @@ public partial class GameplaySession
             _toldBy = from;
             if (Settings.TellSound) _chime.Ring();
         }
-        Say(kind, kind == ChatKind.System ? text : Spoken(kind, from, Languages.Heard(text, tongue.Skill, Character.Speaks(tongue.Language)), InTongue(tongue.Language)));
+        string heard = kind == ChatKind.System ? text : Languages.Heard(text, tongue.Skill, Character.Speaks(tongue.Language));
+        if (kind == ChatKind.Tell) TellMemory.Keep(TellOwner, new(DateTime.UtcNow, from, false, heard == text ? text : null));
+        Say(kind, kind == ChatKind.System ? text : Spoken(kind, from, heard, InTongue(tongue.Language)));
         if (kind == ChatKind.Group) LearnByHearing(tongue);
         if (kind == ChatKind.Tell) AnswerWhileAway(from, text);
     }

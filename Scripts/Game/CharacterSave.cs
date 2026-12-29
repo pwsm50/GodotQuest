@@ -322,7 +322,7 @@ public sealed class CharacterSave
         if (Zone != world.ZoneCode || Location.Length != 4 || !Location.All(float.IsFinite)
             || !world.Map.Contains(Location[0], Location[2]) || world.Player is not { } player) return;
         if (Deck != null && world.Gameplay is { } game && (game.StepAboard(Deck) || game.LandBeside(Deck))) return;
-        player.TeleportTo(world.AboveNewGround(new Vector3(Location[0], Location[1], Location[2])) + Vector3.Up * .05f);
+        player.TeleportTo(world.OutOfTrunk(world.AboveNewGround(new Vector3(Location[0], Location[1], Location[2]))) + Vector3.Up * .05f);
         player.SetFacingYaw(Location[3]);
         world.CameraRig.AddYaw(Location[3] - Mathf.Pi - world.CameraRig.Yaw);
     }

@@ -11,6 +11,7 @@ internal static class Bankers
         11144, // Runnyeye
         19069, // Rivervale
         23062, 23063, 23064, // Erudin
+        26004, // Sunset Home
         29066, // Halas
         41039, // Neriak
         45054, // Qeynos Aqueducts

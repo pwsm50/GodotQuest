@@ -14,9 +14,29 @@ public partial class GameplaySession
     /// <summary>The staff has them stand still.</summary>
     internal bool IsFrozen { get; private set; }
     internal PetitionWindow Petitions { get; private set; } = null!;
+    internal ShareTellsWindow Sharing { get; private set; } = null!;
 
-    private void MakePetitions() => Petitions = new PetitionWindow
+    private void MakePetitions()
     {
+        Sharing = new ShareTellsWindow { Share = ShareTells };
+        Petitions = NewPetitions();
+    }
+
+    /// <summary>Whose tells this computer remembers: those of this character on this server.</summary>
+    private string TellOwner => $"{Online?.World} {Character.Name}";
+
+    private void ShareTells(int number, IReadOnlyList<KeptTell> tells)
+        => Online?.Tell(Msg.ShareTells, w =>
+        {
+            w.Write(number);
+            w.Write((ushort)tells.Count);
+            foreach (var t in tells) { w.Write(t.With); w.Write(t.Mine); w.Write(t.Text!); }
+        });
+
+    private PetitionWindow NewPetitions() => new()
+    {
+        ShareTells = number => Sharing.Open(number, TellMemory.Of(TellOwner)),
+        TakeBack = number => ShareTells(number, []),
         Command = line => ChatInput(line),
         Watch = on => { if (Online != null) TellStaff("watch", on ? "on" : "off"); },
         Whisper = name => { Chat.Begin($"/tell {name} "); UpdateInputState(); },
@@ -37,6 +57,13 @@ public partial class GameplaySession
     /// <summary>Petitions and the commands of the staff. False when it is none of them.</summary>
     private bool StaffInput(string cmd, string arg)
     {
+        if (cmd == "/sharetells")
+        {
+            if (Online == null) Say(ChatKind.System, "Only a server has game masters.");
+            else if (arg.Equals("off", StringComparison.OrdinalIgnoreCase)) ShareTells(0, []);
+            else Sharing.Open(0, TellMemory.Of(TellOwner));
+            return true;
+        }
         string? verb = cmd switch
         {
             "/petition" => "petition", "/report" => "report",
@@ -66,11 +93,16 @@ public partial class GameplaySession
                 r.ReadBoolean();
                 (StaffHidden, IsFrozen) = (r.ReadBoolean(), r.ReadBoolean());
                 ChatUI.Staff = StaffRank;
+                if (Online != null) Online.Rank = StaffRank;
+                HeedStaff();
                 // Nothing can hurt somebody who cannot fight back.
                 Character.Warded = StaffHidden || IsFrozen;
                 if (Character.Warded && Combat.IsAutoAttacking) Combat.StopAutoAttack();
                 if (IsFrozen) StopFollowing();
                 UpdateInputState();
+                break;
+            case Msg.TellSent:
+                TellMemory.Keep(TellOwner, new(DateTime.UtcNow, r.ReadString(), true, r.ReadString()));
                 break;
             case Msg.Petitions:
                 if (StaffView.Unpack(r.ReadText()) is { } view) Petitions.Know(view);

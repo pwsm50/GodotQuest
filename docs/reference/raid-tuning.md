@@ -16,7 +16,7 @@ A raid in better gear, or one that stays out of area spells, has it easier. The 
 
 ## The fire giants, a raid for 12
 
-They are ordinary creatures in the open part of Nagafen's Lair and stay so. In the private copy of their castle `RaidTuning.InCopy` makes them stronger, by the key of the copy (`giants`). The server and the game of each player do the same sum.
+They are ordinary creatures in the open part of Nagafen's Lair and stay so. In a private copy of the dungeon `RaidTuning.InCopy` makes them stronger, by the key of the copy (`soldungb`). The server and the game of each player do the same sum.
 
 | | Health | Blows and spells | In the copy |
 |---|---|---|---|

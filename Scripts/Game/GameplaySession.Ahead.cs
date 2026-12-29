@@ -45,11 +45,11 @@ public partial class GameplaySession
         bool Goes(string zone) => (only == null || EqAssetsIndex.CleanKey(zone) == only) && Leads(zone);
     }
 
-    /// <summary>Whether the player could walk into that zone now. Raids are left out, because the player is asked first which copy they want.</summary>
+    /// <summary>Whether the player could walk into that zone now. Raid zones are left out, because most players go into a copy of their own there. Of a dungeon the open one is loaded, and dropped if they choose otherwise.</summary>
     private bool Leads(string zone)
     {
         zone = EqAssetsIndex.CleanKey(zone);
-        return zone != EqAssetsIndex.CleanKey(_world.ZoneCode) && RaidGates.ByZone(zone) == null && WhyNotPort(zone) == null;
+        return zone != EqAssetsIndex.CleanKey(_world.ZoneCode) && RaidGates.ByZone(zone) is null or { IsDungeon: true } && WhyNotPort(zone) == null;
     }
 
     /// <summary>Everything that was made for a session that never began. Its windows are not in the scene yet, so nothing else frees them.</summary>

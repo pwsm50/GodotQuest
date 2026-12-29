@@ -172,6 +172,7 @@ public partial class GameplaySession : Node
                 Ground = (x, z) => _world.OpenGround(x, z),
                 Steep = _world.ClosestSlope,
                 Way = (from, to, fish) => ZonePaths.IsOff ? null : _world.Paths?.Patrol(from, to, fish),
+                OutOfTrunk = at => _world.OutOfTrunk(new Vector3(at.X, at.Y, at.Z)) is var beside ? new(beside.X, beside.Y, beside.Z) : at,
             },
             // Each player's own game knows who dislikes them. To the server everyone is a stranger.
             regard: IsServer ? null : def => Factions.Regard(def),
@@ -1206,6 +1207,7 @@ public partial class GameplaySession : Node
                 (Creatures.Visible,Creatures.Layer,Creatures.Close),
                 (Lockouts.Visible,Lockouts.Layer,Lockouts.Hide),
                 (Petitions.Visible,Petitions.Layer,Petitions.Close),
+                (Sharing.Visible,Sharing.Layer,Sharing.Close),
                 (Standings.Visible,Standings.Layer,Standings.Hide),
                 (PetItems.Visible,PetItems.Layer,PetItems.Hide),
                 (InspectPanel.Visible,InspectPanel.Layer,InspectPanel.Hide),

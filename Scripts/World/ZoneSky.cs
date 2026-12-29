@@ -32,6 +32,8 @@ internal sealed partial class ZoneSky : Node3D
     private float _flare;
     private bool _sheetOnly;
     private WetGround? _ground;
+    private Daylight? _day;
+    internal Daylight? DayForTest => _day;
     private Vector3[]? _faces;
     private MapFileData? _seen;
     private Task<RoofMap?>? _roof;
@@ -146,6 +148,9 @@ internal sealed partial class ZoneSky : Node3D
     {
         (_faces, _seen, _roof, _cover) = (faces, seen, null, null);
         Crown(zone);
+        _day?.QueueFree();
+        _day = zone == null || Mood.Indoors ? null : new Daylight(zone.Walls, () => _aside);
+        if (_day != null) AddChild(_day);
         _ground?.QueueFree();
         _ground = zone == null || Mood.Indoors ? null : new WetGround(zone, Mood.RainColor);
         if (_ground != null) AddChild(_ground);

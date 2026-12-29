@@ -94,14 +94,23 @@ internal sealed class Petition
     public List<Line> Lines { get; set; } = [];
     /// <summary>For a report: what the reporter had heard in the chat before.</summary>
     public List<string> Heard { get; set; } = [];
+    /// <summary>Who has opened the private tells that belong to it.</summary>
+    public List<string> ReadBy { get; set; } = [];
     internal bool IsReport => Against != "";
     internal string Title => IsReport ? $"Report about {AgainstName}" : "Petition";
 }
 
+/// <summary>A private tell that a player lets the staff read.</summary>
+/// <param name="LeftOut">How many tells with the same person before this one the player has kept to themselves.</param>
+public sealed record SharedTell(DateTime At, string With, bool Mine, string Text, int LeftOut);
+
 /// <summary>What the window of petitions shows.</summary>
 internal sealed record StaffView(StaffRank Rank, List<StaffView.Case> Cases, List<StaffView.Person> People, List<string> Log)
 {
-    public sealed record Case(int Number, string Name, string Title, string About, string Place, DateTime Opened, bool IsOpen, string Taker, string Outcome, bool Online, List<Petition.Line> Lines, List<string> Heard);
+    public sealed record Case(int Number, string Name, string Title, string About, string Place, DateTime Opened, bool IsOpen, string Taker, string Outcome, bool Online, List<Petition.Line> Lines, List<string> Heard,
+        List<SharedWith> Shared, List<string> ReadBy, List<string>? Tells);
+    /// <summary>With whom the shared tells are, without their text.</summary>
+    public sealed record SharedWith(string Name, int Count, DateTime From, DateTime To);
     public sealed record Person(string Name, string About, string Place, string State, StaffRank Rank);
 
     internal string Pack() => JsonSerializer.Serialize(this);
@@ -124,6 +133,10 @@ internal sealed partial class ServerStore
     {
         _staff = Load<List<StaffMember>>("staff") ?? [];
         _petitions = Load<List<Petition>>("petitions") ?? [];
+        // A petition that is closed takes its tells along.
+        _shared = Load<Dictionary<int, List<SharedTell>>>(SharedTellsFile) ?? [];
+        foreach (int number in _shared.Keys.Where(n => !_petitions.Any(p => p.Number == n && p.IsOpen)).ToList()) _shared.Remove(number);
+        if (File.Exists(Path.Combine(Folder, SharedTellsFile + ".json"))) SaveShared();
         _conduct = new(Load<Dictionary<string, List<ConductEntry>>>("conduct") ?? [], StringComparer.OrdinalIgnoreCase);
     }
 
@@ -158,6 +171,33 @@ internal sealed partial class ServerStore
     {
         foreach (var old in _petitions.Where(p => !p.IsOpen).OrderByDescending(p => p.Number).Skip(MostClosed).ToList()) _petitions.Remove(old);
         Put("petitions", _petitions);
+    }
+
+    // Private tells lie apart from everything else, so that they never get into a backup and are really gone when they are taken back.
+    internal const string SharedTellsFile = "sharedtells";
+    private Dictionary<int, List<SharedTell>> _shared = [];
+    internal IReadOnlyList<SharedTell> SharedFor(int petition) => _shared.GetValueOrDefault(petition) ?? [];
+    internal void Share(int petition, List<SharedTell> tells) { _shared[petition] = tells; SaveShared(); }
+    internal bool Unshare(int petition)
+    {
+        if (!_shared.Remove(petition)) return false;
+        SaveShared();
+        return true;
+    }
+
+    private void SaveShared()
+    {
+        string file = Path.Combine(Folder, SharedTellsFile + ".json");
+        if (_shared.Count > 0) Put(SharedTellsFile, _shared);
+        foreach (string old in _shared.Count > 0 ? new[] { file + ".bak" } : [file, file + ".bak"])
+            // On Windows a virus scanner can hold a file for a moment.
+            for (int left = 5; File.Exists(old); left--)
+                try { File.Delete(old); }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                {
+                    if (left == 0) { Godot.GD.PushError($"{old} could not be deleted, delete it by hand: {ex.Message}"); break; }
+                    Thread.Sleep(25);
+                }
     }
 
     internal IReadOnlyList<ConductEntry> ConductOf(Account account) => _conduct.GetValueOrDefault(account.Name) ?? [];
