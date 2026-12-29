@@ -1,5 +1,11 @@
 # EverQuest changelog
 
+## Unreleased — Every way out has its name on the map
+
+- The portal to the Plane of Fear is named on the map of the Feerrott. So are other zone lines that are thin or stand above the floor.
+- The books and stones of the Plane of Knowledge, the spires to the Nexus and other objects that lead to another zone are named too, once their expansion is open. A click on such a name sets a waypoint, as at a zone line.
+- Where many names would lie on each other, only the mark is drawn. Point at it or zoom in to read the name.
+
 ## Unreleased — The ring of fire in the Plane of Fear
 
 - The flames end in uneven, see-through tips instead of a straight line.

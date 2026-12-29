@@ -538,6 +538,12 @@ public abstract partial class CampCheckApp : Node3D
                 catch (Exception e) { GD.Print("MAP failed " + e); Leave(1); }
                 return;
             }
+            if (maps == "ways" || maps.StartsWith("ways:"))
+            {
+                try { Leave(await MapChecks.Ways(this, opts, maps.Length > 5 ? maps[5..] : "") ? 0 : 1); }
+                catch (Exception e) { GD.Print("MAP failed " + e); Leave(1); }
+                return;
+            }
             if (maps != "")
             {
                 try { Leave(await MapChecks.Pictures(this, opts, maps, CaptureAsync) ? 0 : 1); }
