@@ -137,7 +137,7 @@ internal sealed partial class CombatSounds : Node3D
             if (!_wasSwimming || Splashes == null || Splashes.PlayerFellAt + 1500 < Time.GetTicksMsec())
                 Play(_wasSwimming ? "waterin" : "waterout", body.GlobalPosition + Vector3.Up, -4f, GameSettings.EnvironmentBus, pitch: Thickness(water, body.GlobalPosition));
         }
-        bool submerged = water.Contains(_world.CameraRig.Camera.GlobalPosition);
+        bool submerged = _world.LooksUnderWater(_world.CameraRig.Camera.GlobalPosition);
         if (submerged == _wasSubmerged) return;
         _wasSubmerged = submerged;
         if (!submerged) { _underwater.Stop(); return; }

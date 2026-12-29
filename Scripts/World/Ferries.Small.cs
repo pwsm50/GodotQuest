@@ -12,7 +12,7 @@ public partial class Ferries
     /// <summary>So much of it is under water that the floor stays just dry.</summary>
     private const float DraftUnits = .6f;
     /// <summary>The height of the sheet that keeps the sea out of the picture of the floor: 15 cm over the water, under the rim.</summary>
-    internal const float LidUnits = DraftUnits + .5f;
+    internal const float LidUnits = 2.5f;
     private const float SnapMeters = 10f, SlideMeters = .05f;
 
     internal sealed class SmallBoat

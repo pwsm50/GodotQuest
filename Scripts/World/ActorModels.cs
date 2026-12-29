@@ -47,6 +47,16 @@ internal sealed class ActorModels(string zone, NearMobTemplate fallback, string?
         }
     }
 
+    /// <summary>What has to be freed, for whoever does it bit by bit.</summary>
+    internal List<Node> Release()
+    {
+        var all = _templates.Values.Distinct().Where(m => m != fallback && GodotObject.IsInstanceValid(m.Template)).Select(m => (Node)m.Template).ToList();
+        all.AddRange(_held.Values.OfType<Node>());
+        _templates.Clear();
+        _held.Clear();
+        return all;
+    }
+
     internal void Free()
     {
         foreach (var model in _templates.Values.Distinct())

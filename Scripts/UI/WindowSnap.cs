@@ -103,12 +103,19 @@ internal static class WindowSnap
     private static bool Across(Side side)=>side is Side.Above or Side.Below;
     private static Side Opposite(Side side)=>side switch { Side.Right=>Side.Left, Side.Left=>Side.Right, Side.Below=>Side.Above, _=>Side.Below };
 
+    /// <summary>A window that is still being made, maybe on another thread, takes the place of the one on screen when it enters the scene.</summary>
     internal static void Add(SnapWindow window)
+    {
+        ByPanel.AddOrUpdate(window.Panel,window);
+        window.Panel.VisibilityChanged+=()=>Touch(window.Panel);
+        if(window.Panel.IsInsideTree()) Enter(window);
+        else window.Panel.TreeEntered+=()=>Enter(window);
+    }
+
+    private static void Enter(SnapWindow window)
     {
         foreach(string gone in All.Where(w=>!GodotObject.IsInstanceValid(w.Value.Panel)).Select(w=>w.Key).ToList()) All.Remove(gone);
         All[window.Key]=window;
-        ByPanel.AddOrUpdate(window.Panel,window);
-        window.Panel.VisibilityChanged+=()=>Touch(window.Panel);
         Touch(window.Panel);
     }
 

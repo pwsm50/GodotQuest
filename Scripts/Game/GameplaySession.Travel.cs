@@ -109,7 +109,7 @@ public partial class GameplaySession
     internal bool Travel(SpellDestination place, bool onFoot = false)
     {
         string zone = EqAssetsIndex.CleanKey(place.Zone), here = EqAssetsIndex.CleanKey(_world.ZoneCode);
-        if (WhyNotGo(zone) is { } why) { ShowMessage(why, 4.0); return false; }
+        if ((WhyNotGo(zone) ?? TooLowFor(zone, Character.Level)) is { } why) { ShowMessage(why, 4.0); return false; }
         if (zone == here) return onFoot ? Arrive(place) : JumpTo(place);
         if (onFoot)
         {
@@ -121,7 +121,7 @@ public partial class GameplaySession
     }
 
     private const double PortalSeconds = 10;
-    private (Portal Def, Vector3 At, float Reach)[]? _portals;
+    private (Portal Def, Vector3 At, float Reach, float Down, float Up)[]? _portals;
     private Portal? _inPortal;
     private double _portalSince;
     /// <summary>Off after every arrival until the player has left the circle, like the zone lines.</summary>
@@ -134,21 +134,23 @@ public partial class GameplaySession
         {
             var here = ZoneExits.Portals.Where(p => p.Zone == _world.ZoneCode).ToArray();
             _portals = here.Length > 0 && EqZoneMapper.TryLoad(_world.AssetsRoot, _world.ZoneCode, _world.Meta.UnitScale) is { } mapper
-                ? here.Select(p => (p, mapper.ToWorld(p.At[0], p.At[1], p.At[2]), mapper.ToWorld(p.Reach, 0f, 0f).DistanceTo(mapper.ToWorld(0f, 0f, 0f)))).ToArray() : [];
+                ? here.Select(p => (p, mapper.ToWorld(p.At[0], p.At[1], p.At[2]), p.Reach * Unit(mapper), p.Down * Unit(mapper), p.Up * Unit(mapper))).ToArray() : [];
+            static float Unit(EqZoneMapper mapper) => mapper.ToWorld(1f, 0f, 0f).DistanceTo(mapper.ToWorld(0f, 0f, 0f));
         }
         Portal? inside = null;
-        foreach (var (def, at, reach) in _portals)
-            if (new Vector2(at.X - feet.X, at.Z - feet.Z).Length() <= reach && Math.Abs(at.Y - feet.Y) < 4f) inside = def;
+        foreach (var (def, at, reach, down, up) in _portals)
+            if (new Vector2(at.X - feet.X, at.Z - feet.Z).Length() <= reach && feet.Y > at.Y - down && feet.Y < at.Y + up) inside = def;
         if (inside == null) { (_inPortal, _portalArmed) = (null, true); return false; }
         if (!_portalArmed || !Character.IsAlive || !ZoneExits.IsOpen(inside.Zone, inside.To.To)) return false;
         double now = Time.GetTicksMsec() / 1000.0;
-        if (inside != _inPortal)
+        if (inside.AtOnce) GD.Print($"EverQuest: portal in {inside.Zone} -> {inside.To.To}");
+        else if (inside != _inPortal)
         {
             (_inPortal, _portalSince) = (inside, now);
             ShowMessage($"The portal to {inside.Name} opens in {PortalSeconds:0} seconds. Stay where you are to go through.", 6.0);
             return false;
         }
-        if (now - _portalSince < PortalSeconds) return false;
+        if (!inside.AtOnce && now - _portalSince < PortalSeconds) return false;
         (_inPortal, _portalArmed) = (null, false);
         return Travel(inside.To.From(0, 0, 0, 0), onFoot: true);
     }

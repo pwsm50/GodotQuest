@@ -11,8 +11,9 @@ internal sealed record ZoneExit(string To, float? X = null, float? Y = null, flo
         => new(To, X ?? x + ShiftX, Y ?? y, Z ?? z, H ?? heading, AnyHeight: Z == null);
 }
 
-/// <summary>A circle that takes whoever stands in it to another zone: the spires on Norrath and the platforms of the Nexus. Reach is in EverQuest units.</summary>
-internal sealed record Portal(string Name, string Zone, float[] At, float Reach, ZoneExit To);
+/// <summary>A circle that takes whoever stands in it to another zone: the spires on Norrath and the platforms of the Nexus. Lengths are in EverQuest units.</summary>
+/// <param name="AtOnce">It takes whoever touches it, like a zone line. The others wait for ten seconds.</param>
+internal sealed record Portal(string Name, string Zone, float[] At, float Reach, ZoneExit To, bool AtOnce = false, float Down = 13f, float Up = 13f);
 
 /// <summary>
 /// Every zone's name, expansion and ways out, and the travel spells, from ZoneLines.json. tools/build-zone-lines.cjs

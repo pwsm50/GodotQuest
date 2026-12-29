@@ -208,9 +208,10 @@ public partial class PlayerController : CharacterBody3D
         get
         {
             var floor = FloorPosition;
+            floor.Y += _waves.Lift;
             if (_hover.Offset <= 0f) return floor;
             // The height they float at changes once a frame. Whoever asks before that must not see the jump of a step below them.
-            float under = MathF.Abs(floor.Y - _hoverFloor) < 1.5f ? _hoverFloor : floor.Y;
+            float still = _hoverFloor + _waves.Lift, under = MathF.Abs(floor.Y - still) < 1.5f ? still : floor.Y;
             return floor with { Y = under + _hover.Offset + Sway };
         }
     }
@@ -225,6 +226,21 @@ public partial class PlayerController : CharacterBody3D
             if (at != _stepTo || Engine.GetPhysicsFrames() - _stepFrame > 1) return at;
             return _stepFrom.Lerp(at, Math.Clamp((float)Engine.GetPhysicsInterpolationFraction(), 0f, 1f));
         }
+    }
+
+    /// <summary>The waves of this zone, and how far the deck below the player is above its place on calm water. Both only change where they are drawn.</summary>
+    internal Sea? Sea { get; set; }
+    internal Func<Vector3, float>? DeckLift { get; set; }
+    private WaveRide _waves;
+    /// <summary>How far the waves hold them above the calm water now.</summary>
+    internal float WaveLift => _waves.Lift;
+
+    private void RideWaves(float dt)
+    {
+        var at = FloorPosition;
+        if (IsAboard && DeckLift != null) _waves.Step(WaveRide.On.Deck, DeckLift(at), dt);
+        else if (Sea != null && (_swimming || IsLevitating && !_dead && !IsGrounded && Submerged(-.15f))) _waves.Step(WaveRide.On.Water, Sea.LiftOf(at), dt);
+        else _waves.Step(WaveRide.On.Land, 0f, dt);
     }
 
     private readonly Hover _hover = new();
@@ -261,6 +277,7 @@ public partial class PlayerController : CharacterBody3D
     {
         _swayTime += delta;
         _hoverFloor = FloorPosition.Y;
+        RideWaves((float)delta);
         _hover.Step(_hoverFloor, _hoverRoom, (float)delta, _leaping);
         bool swims = _baseState is AvatarAnimState.Swim or AvatarAnimState.SwimIdle;
         _eyes = Mathf.MoveToward(_eyes, _sitting ? .5f : _crouching ? .62f : .9f, (float)delta * 1.4f);

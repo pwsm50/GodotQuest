@@ -35,8 +35,8 @@ internal static class BoatLid
         data[(int)Mesh.ArrayType.Index] = Enumerable.Range(1, points.Length - 2).SelectMany(i => new[] { 0, i, i + 1 }).ToArray();
         var mesh = new ArrayMesh();
         mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, data);
-        // Before the water, which has priority 0.
-        _look ??= new ShaderMaterial { Shader = GD.Load<Shader>("res://Shaders/boat_lid.gdshader"), RenderPriority = -1 };
+        // Before the water: the sheet of waves has priority -1 and flat water 0.
+        _look ??= new ShaderMaterial { Shader = GD.Load<Shader>("res://Shaders/boat_lid.gdshader"), RenderPriority = -2 };
         return new MeshInstance3D { Name = "Lid", Mesh = mesh, MaterialOverride = _look, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
     }
 }

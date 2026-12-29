@@ -35,6 +35,7 @@ internal sealed partial class ZoneAmbience : Node3D
     private readonly Dictionary<string, AudioStreamWav?> _loops = new();
     private Vector3[]? _flames;
     private AudioStreamPlayer? _wind;
+    private Node3D? _draft;
     private double _wait, _time;
     private float _hush = 1f;
 
@@ -86,7 +87,7 @@ internal sealed partial class ZoneAmbience : Node3D
         _wait = Often;
         if (!Loaded) { if (!_reading.IsCompleted) return; Settle(); }
         if (Ear is not { } ear) return;
-        bool under = _world.Water?.Contains(ear) == true;
+        bool under = _world.LooksUnderWater(ear);
         // Under water little of the world comes through.
         _hush = under ? .12f : 1f;
         bool day = GameClock.Hour is >= 6 and < 20;
@@ -105,7 +106,7 @@ internal sealed partial class ZoneAmbience : Node3D
             // The hour may have another sound. The old one fades out first.
             voice.Goal = voice.Playing == sound ? loud : 0f;
         }
-        Blow(under);
+        Blow(ear, under);
         Crackle(ear, under);
     }
 
@@ -178,12 +179,15 @@ internal sealed partial class ZoneAmbience : Node3D
     }
 
     /// <summary>A quiet wind outdoors, which rises with the weather and at night.</summary>
-    private void Blow(bool under)
+    private void Blow(Vector3 ear, bool under)
     {
         if (_world.Sky.Mood.Indoors) return;
         var falls = _world.Sky.Falls;
         float slow = .5f + .5f * Mathf.Sin((float)_time * .11f) * Mathf.Sin((float)_time * .047f + 1f);
         Wind = under ? 0f : .05f + .06f * slow + falls.Strength * falls.Force / 3f * .3f;
+        // The wind that leads up to the Plane of Sky.
+        _draft ??= _world.Zone.GetNodeOrNull<Node3D>(SkyDraft.Name);
+        if (!under && _draft is { } draft) Wind += .3f * Mathf.SmoothStep(70f, 12f, new Vector2(ear.X - draft.GlobalPosition.X, ear.Z - draft.GlobalPosition.Z).Length());
         if (_wind == null)
         {
             if (Loop("wind_lp1") is not { } stream) return;

@@ -111,8 +111,25 @@ public partial class GameplaySession
         _=>[ClassId.Warrior,ClassId.Cleric,ClassId.Druid,ClassId.Enchanter,ClassId.Rogue,ClassId.Wizard]
     };
 
-    /// <summary>The usual four groups, eight or all twelve, each time with a free spot in the last one.</summary>
-    private static ClassId[] RaidOf(int groups)=>[..Enumerable.Range(4,groups-4).SelectMany(MoreRaiders),..RaidMix];
+    /// <summary>Two groups for the smaller bosses.</summary>
+    private static readonly ClassId[] SmallRaidMix=[
+        ClassId.Warrior,ClassId.Cleric,ClassId.Shaman,ClassId.Bard,ClassId.Rogue,ClassId.Monk,
+        ClassId.Paladin,ClassId.Cleric,ClassId.Druid,ClassId.Enchanter,ClassId.Wizard];
+
+    /// <summary>Two groups, the usual four, eight or all twelve, each time with a free spot in the last one.</summary>
+    private static ClassId[] RaidOf(int groups)=>groups==2 ? SmallRaidMix : [..Enumerable.Range(4,groups-4).SelectMany(MoreRaiders),..RaidMix];
+
+    /// <summary>For the raid checks: a raid without a free spot, because one more test player takes it.</summary>
+    internal void SummonWholeRaidForTest(bool small,string order,ClassId last)
+    {
+        SummonParty(true,(small ? "small " : "")+order);
+        var leader=_bots[^5].State;
+        BotCommand($"1 {order} {last}");
+        Parties.Quiet=true;
+        Parties.Invite(leader,_bots[^1].State);
+        Parties.Quiet=false;
+        _bandsChanged=true;
+    }
 
     private void SummonParty(bool raid,string arg)
     {
@@ -122,13 +139,14 @@ public partial class GameplaySession
         if(raid)
         {
             var words=arg.Split(' ',StringSplitOptions.RemoveEmptyEntries).ToList();
+            if(words.RemoveAll(w=>w.Equals("small",StringComparison.OrdinalIgnoreCase))>0) groups=2;
             if(words.RemoveAll(w=>w.Equals("large",StringComparison.OrdinalIgnoreCase))>0) groups=8;
             if(words.RemoveAll(w=>w.Equals("full",StringComparison.OrdinalIgnoreCase))>0) groups=PartyRoster.RaidGroups;
             arg=string.Join(' ',words);
         }
         int need=raid ? groups*PartyRoster.GroupSize-1 : 5;
         if(ReadOrder(arg,counted:false) is not {} order || order.Classes.Length>need)
-        { Info($"Use {command} [{(raid ? "large or full · " : "")}{SummonHelp}], such as {command} best 50."); return; }
+        { Info($"Use {command} [{(raid ? "small, large or full · " : "")}{SummonHelp}], such as {command} best 50."); return; }
         if(raid && (Parties.Own!=null || Parties.InRaid(Character)))
         { Info("Leave your group with /leave before you summon a raid."); return; }
         if(raid) ClearBots();

@@ -49,6 +49,8 @@ public partial class EscapeMenuUI : CanvasLayer
     private HSlider _renderScaleSlider = null!;
     private HSlider _fovSlider = null!;
     private HSlider _viewDistanceSlider = null!;
+    private HSlider _animationDistanceSlider = null!;
+    internal HSlider AnimationDistanceForTest => _animationDistanceSlider;
     private HSlider _lightShadowsSlider = null!;
     private HSlider _uiScaleSlider = null!;
     private HSlider _maxFpsSlider = null!;
@@ -508,6 +510,9 @@ public partial class EscapeMenuUI : CanvasLayer
         _viewDistanceSlider = AddSliderRow(tab, "View Distance", "Far clip distance in meters. Lower shows less of the zone.",
             300, 1800, 50, v => $"{v:0} m", v => { _settings.ViewDistanceMeters = (float)v; CommitSettings(); }, out _);
 
+        _animationDistanceSlider = AddSliderRow(tab, "Animation Distance", "How far away creatures and other players still move their bodies. Beyond it they glide without steps. Your target and blows always show. Lower is faster.",
+            GameSettings.MinAnimationDistanceMeters, GameSettings.MaxAnimationDistanceMeters, 10, v => $"{v:0} m", v => { _settings.AnimationDistanceMeters = (float)v; CommitSettings(); }, out _);
+
         AddTextureRow(tab);
         _smoothing = AddChoiceRow(tab, "Edge Smoothing", SmoothingNotes, i => _settings.EdgeSmoothing = (CampCheck.World.EdgeSmoothing)i, out _smoothingNote);
         _sunShadows = AddChoiceRow(tab, "Sun Shadows", ShadowNotes, i => _settings.SunShadows = (CampCheck.World.SunShadows)i, out _sunShadowsNote);
@@ -930,6 +935,7 @@ public partial class EscapeMenuUI : CanvasLayer
         _fovSlider.Value = _settings.FovDegrees;
         _lightShadowsSlider.Value = _settings.LightShadows;
         _viewDistanceSlider.Value = _settings.ViewDistanceMeters;
+        _animationDistanceSlider.Value = _settings.AnimationDistanceMeters;
         _uiScaleSlider.Value = _settings.UiScalePercent;
         _maxFpsSlider.Value = _settings.MaxFps;
         _recenter.ButtonPressed = _settings.RecenterOnForward;

@@ -1,5 +1,6 @@
 using CampCheck.Game;
 using CampCheck.Game.Characters;
+using CampCheck.Game.Combat;
 using CampCheck.Game.Content;
 using CampCheck.Net;
 using CampCheck.Shared;
@@ -43,6 +44,7 @@ internal static class CopyChecks
             }
         }
         Rules(Check);
+        if (OS.GetEnvironment("CAMP_CHECK_COPIES") == "ways") { await Ways(app, Check, Until, Wait); return passed; }
         foreach (var gate in Prepared(app.World!).ToList())
         {
             GD.Print($"COPIES -- {gate.Name}, {gate.Bosses.Length} bosses");
@@ -250,6 +252,149 @@ internal static class CopyChecks
     }
 
     /// <summary>The egg in the Arena, which has a fight of its own.</summary>
+    /// <summary>
+    /// The flame in Oasis and the wind in East Freeport, and the level that the older planes ask for. CAMP_CHECK_COPIES=ways. It needs the real
+    /// oasis, freporte, hateplane and airplane. With a window it also takes pictures of the wind.
+    /// </summary>
+    private static async Task Ways(CampCheckApp app, Action<bool, string> check, Func<Func<bool>, string, double, Task> until, Func<double, Task> wait)
+    {
+        GameplaySession Game() => app.World!.Gameplay!;
+        async Task Arrive(Func<WorldSession, bool> there, string what)
+        {
+            await until(() => app.World is { Gameplay: not null } w && there(w) && !app.Entering, what, 90);
+            await wait(1);
+            Game().Character.DebugUnkillable = true;
+        }
+        // Frames that nobody looks at take almost all of the time where there is no graphics card. Look() draws what it needs.
+        RenderingServer.RenderLoopEnabled = false;
+        GameplaySession.SendsOutForTest = true;
+        string[] only = OS.GetEnvironment("CAMP_CHECK_WAYS").Split(',', StringSplitOptions.RemoveEmptyEntries);
+        foreach (var way in ZoneExits.Portals.Where(p => p.AtOnce && (only.Length == 0 || only.Contains(p.Zone))))
+        {
+            var gate = RaidGates.ByZone(way.To.To)!;
+            // Beside it, as somebody stands or swims who has come there on their own.
+            bool wet = way.Zone == "freporte";
+            async Task Come(int level)
+            {
+                await app.TravelAsync(app.World!, way.Zone, new SpellDestination(way.Zone, way.At[0] - way.Reach - (wet ? 25 : 7), way.At[1] - (wet ? 0 : 7), way.At[2] + 1, 128));
+                await Arrive(w => w.Place == way.Zone, "the way to " + way.Zone);
+                Game().Character.SetLevel(level);
+                Game().Character.RestoreAll();
+            }
+            // Step by step, through the real check of the zone lines.
+            async Task Walk()
+            {
+                var body = app.World!.Player!;
+                Vector3 from = body.GlobalPosition, to = app.World.Places!.ToWorld(way.At[0] - way.Reach * .5f, way.At[1], way.At[2] + 1);
+                for (int i = 1; i <= 30 && app.World is { } w && w.Place == way.Zone && !app.Entering && !Game().Gate.Visible; i++)
+                {
+                    body.TeleportTo(from.Lerp(to, i / 30f), "check");
+                    await wait(.05);
+                }
+                await wait(.3);
+            }
+            await Come(45);
+            var stands = app.World!.Player!.GlobalPosition;
+            check(!Game().Gate.Visible && app.World.Place == way.Zone, $"nothing happens beside the way to {way.Name} ({stands})");
+            if (wet) await Look(app, wait, check);
+            if (OS.GetEnvironment("CAMP_CHECK_WAYS_PICTURES") == "1") continue;
+            await Walk();
+            check(!Game().Gate.Visible && !app.Entering && app.World!.Place == way.Zone, $"level 45 stays in {way.Zone}");
+            Game().Teleported(way.To.From(0, 0, 0, 0));
+            await wait(.5);
+            check(!Game().Gate.Visible && !app.Entering && app.World!.Place == way.Zone, "no spell takes level 45 there either");
+            Game().AskForCopy(gate);
+            await wait(1);
+            check(!app.Entering && app.World!.Place == way.Zone, "nor a private copy");
+            if (Game().Online is { } net)
+            {
+                // Past the game's own rule. The server has one too.
+                await wait(2);
+                int heard = Game().Chat.Texts.Count(t => t.Contains("You must be level 46"));
+                net.Tell(Msg.CopyAsk, w => { w.Write(gate.Key); w.Write(true); });
+                await wait(1.5);
+                check(!app.Entering && Game().Chat.Texts.Count(t => t.Contains("You must be level 46")) > heard, "the server says the same");
+            }
+            Game().Character.SetLevel(46);
+            app.World!.Player!.TeleportTo(stands, "check");
+            await wait(.3);
+            await Walk();
+            check(Game().Gate.Visible && Game().Gate.TitleForTest == gate.Name, $"level 46 is asked where to: {Game().Gate.TitleForTest}, {Game().Gate.DetailForTest}");
+            Game().Gate.OpenForTest.EmitSignal(BaseButton.SignalName.Pressed);
+            await Arrive(w => w.Place == way.To.To, "the open world of " + way.Name);
+            var landed = app.World!.Player!.GlobalPosition;
+            check(app.World.Landing(way.To.From(0, 0, 0, 0)) is var (spot, _) && landed.DistanceTo(spot) < 3f, $"the way ends where the wizards' does ({landed})");
+
+            await Come(46);
+            if (!wet)
+            {
+                Game().ChatInput("/bot 2");
+                await until(() => Game().TestPlayers.Count() == 2, "test players", 20);
+                int nth = 0;
+                foreach (var (_, state) in Game().TestPlayers.ToList()) state.SetLevel(nth++ == 0 ? 45 : 46);
+            }
+            await Walk();
+            Game().Gate.PrivateForTest.EmitSignal(BaseButton.SignalName.Pressed);
+            await Arrive(w => ZoneCopy.GateOf(w.Place) == gate, "a private copy of " + way.Name);
+            check(app.World!.Copy != null, "and to a private copy: " + app.World.Place);
+            if (!wet)
+            {
+                await wait(2);
+                check(Game().TestPlayers.Count() == 1 && Game().TestPlayers.First().State.Level == 46, "of two test players the one of level 45 stays behind");
+                Game().ChatInput("/bot clear");
+            }
+            Game().UseCrystal(gate);
+            await Arrive(w => w.Place == gate.Out.Zone, "the way out");
+            await wait(1.5);
+            var outside = app.World!.Player!.GlobalPosition;
+            check(app.World.Landing(gate.Out) is var (foot, _) && outside.DistanceTo(foot) < 2.5f && !Game().Gate.Visible, $"its crystal leads back beside the entrance ({outside})");
+
+            // As after a login: the character is simply there.
+            Game().Character.SetLevel(45);
+            await app.TravelAsync(app.World!, way.To.To, way.To.From(0, 0, 0, 0));
+            await Arrive(w => w.Place == gate.Out.Zone, "the way out for level 45");
+            check(Game().Character.Level == 45, "level 45 that wakes up there finds itself outside");
+        }
+    }
+
+    /// <summary>Pictures of the wind over the lone rock.</summary>
+    private static async Task Look(CampCheckApp app, Func<double, Task> wait, Action<bool, string> check)
+    {
+        var world = app.World!;
+        var wind = world.Zone.GetNodeOrNull<Node3D>(SkyDraft.Name);
+        check(wind != null, "wind rises over the rock");
+        if (wind == null || DisplayServer.GetName().Equals("headless", StringComparison.OrdinalIgnoreCase)) return;
+        var game = world.Gameplay!;
+        foreach (var layer in game.FindChildren("*", "CanvasLayer", true, false).OfType<CanvasLayer>()) layer.Hide();
+        world.Hud.Hide();
+        game.ActionBar.Hide();
+        game.Chat.Hide();
+        var camera = new Camera3D { Fov = 70, Far = 1800 };
+        game.AddChild(camera);
+        camera.MakeCurrent();
+        var foot = wind.GlobalPosition;
+        string folder = ProjectSettings.GlobalizePath("res://BenchmarkResults/visual");
+        Directory.CreateDirectory(folder);
+        foreach (var (name, eye, look, hour) in new[]
+        {
+            ("day", new Vector3(30, 4, 34), new Vector3(0, 13, 0), 12.0), ("near", new Vector3(12, 2.2f, 10), new Vector3(0, 8, 0), 12.0), ("far", new Vector3(-20, 14, 150), new Vector3(0, 25, 0), 12.0),
+            ("inside", new Vector3(3, 2, 5), new Vector3(0, 20, -2), 12.0), ("night", new Vector3(30, 4, 34), new Vector3(0, 13, 0), 0.0),
+        })
+        {
+            GameClock.SkipTo(hour);
+            camera.GlobalPosition = foot + eye;
+            camera.LookAt(foot + look);
+            await wait(1.5);
+            RenderingServer.RenderLoopEnabled = true;
+            for (int i = 0; i < 4; i++) await app.ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+            RenderingServer.RenderLoopEnabled = false;
+            using var image = app.GetViewport().GetTexture().GetImage();
+            image.SaveJpg(Path.Combine(folder, $"updraft-{name}.jpg"), .92f);
+        }
+        camera.QueueFree();
+        world.CameraRig.Camera.MakeCurrent();
+    }
+
     private static async Task Arena(CampCheckApp app, RaidGate gate, Action<bool, string> check, Func<Func<bool>, string, double, Task> until, Func<double, Task> wait)
     {
         GameplaySession Game() => app.World!.Gameplay!;
@@ -445,6 +590,7 @@ internal static class CopyChecks
     /// <summary>The server closes an empty copy after CAMPCHECK_COPY_SECONDS here.</summary>
     internal static async Task Online(CampCheckApp app, OnlineClient friend, string character, PlayerLook look, List<PlayerMove> moves, Action<string> tell, Func<string, bool> said, Action<bool, string> check, Func<Func<bool>, string, double, Task> until, Func<double, Task> wait)
     {
+        if (OS.GetEnvironment("CAMP_CHECK_COPIES") == "ways") { await Ways(app, check, until, wait); return; }
         var gate = Prepared(app.World!).First();
         GameplaySession Game() => app.World!.Gameplay!;
         (string Place, string Why)? answer = null;

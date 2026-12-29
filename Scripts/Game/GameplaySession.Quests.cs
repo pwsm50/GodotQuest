@@ -868,6 +868,9 @@ public partial class GameplaySession
         public override void SetStat(SpawnedNpc npc, string stat, string value)
         {
             if (Mob(npc) is not { } mob || !float.TryParse(value, System.Globalization.CultureInfo.InvariantCulture, out float number)) return;
+            // The scripts have EverQuest's numbers.
+            if (RaidTuning.Find(npc.Def.NpcTypeId) is { } tuned)
+                number *= stat.ToLowerInvariant() switch { "max_hp" => tuned.Health, "min_hit" or "max_hit" => tuned.Blows, _ => 1f };
             switch (stat.ToLowerInvariant())
             {
                 case "max_hp": bool full = mob.Hp >= mob.MaxHp; mob.MaxHp = npc.Def.MaxHp = Math.Max(1, (int)number); mob.Hp = full ? mob.MaxHp : Math.Min(mob.Hp, mob.MaxHp); break;
