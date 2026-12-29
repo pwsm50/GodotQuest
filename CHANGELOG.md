@@ -1,5 +1,11 @@
 # EverQuest changelog
 
+## Unreleased — No more creatures on treetops
+
+- Roaming creatures come up on the ground below the trees. In Feerrott and Toxxulia Forest most of them could come up on the solid roof of leaves, and in 18 other zones a few did.
+- Creatures that a saved world left on a treetop go back to their own place when the zone loads.
+- Whoever belongs up high stays there, such as the people of Kelethin. See [treetops](docs/reference/zone-populations.md#treetops).
+
 ## Unreleased — No animation speed slider
 
 - The Animation Speed slider and its Copy Value button are gone from the options. Everyone walks and runs at the former default of 1.90x, whatever was saved before.

@@ -304,6 +304,11 @@ internal static class OnlineChecks
                 await Roamers(app, friend, there => friend.EnterAsync(guest.Id, there, look, Now(app.World!.Player!.GlobalPosition, AvatarAnimState.Idle)), Check, Until, Wait);
                 return failures == 0;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "treetops")
+            {
+                await OnTheGround(app, friend, there => friend.EnterAsync(guest.Id, there, look, Now(app.World!.Player!.GlobalPosition, AvatarAnimState.Idle)), Check, Until, Wait);
+                return failures == 0;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "fight")
             {
                 await SharedCreatures(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until, Wait, Picture);
@@ -1516,6 +1521,34 @@ internal static class OnlineChecks
         await Wait(60);
         int moved = walkers.Count(w => System.Numerics.Vector3.Distance(w.Key.WorldPosition, w.Value) > 1f);
         Check(moved > walkers.Count / 3, $"{moved} of {walkers.Count} with a route have walked on within a minute");
+    }
+
+    /// <summary>In two forests with solid treetops, nobody that the server tells either player of stands on one.</summary>
+    private static async Task OnTheGround(CampCheckApp app, OnlineClient friend, Func<string, Task<string?>> enter, Action<bool, string> Check, Func<Func<bool>, string, double, Task> Until, Func<double, Task> Wait)
+    {
+        var told = new Dictionary<string, System.Numerics.Vector3>();
+        friend.Shared += (kind, r) =>
+        {
+            if (kind != Msg.Creatures) return;
+            r.BaseStream.Position = 1; // Another listener has read it already.
+            r.ReadBoolean();
+            for (int n = r.ReadUInt16(); n > 0; n--) { var c = CreatureState.Read(r); if (c.Alive) told[c.Id] = new(c.X, c.Y, c.Z); }
+        };
+        foreach (string zone in new[] { "feerrott", "tox" })
+        {
+            await app.TravelAsync(app.World!, zone, null);
+            told.Clear();
+            Check(app.World!.ZoneCode == zone && await enter(zone) == null, "both come to " + zone);
+            var content = app.World.Gameplay!.Content;
+            await Until(() => app.World.Gameplay!.HasCreatures && told.Count > 0, "the creatures", 30);
+            await Wait(20);
+            var all = content.Populated.Where(n => n.IsAlive).ToList();
+            var high = all.Where(content.IsOnTop).ToList();
+            Check(all.Count > 100 && high.Count == 0, $"{all.Count} creatures are up in {zone}, {high.Count} of them on a treetop {string.Join(", ", high.Take(5).Select(n => n.Name))}");
+            var ids = content.Populated.ToDictionary(n => n.Id);
+            int above = told.Count(t => ids.TryGetValue(t.Key, out var n) && content.IsOnTop(n, t.Value.X, t.Value.Y, t.Value.Z));
+            Check(told.Count > 100 && above == 0, $"the second player hears of {told.Count}, {above} of them on a treetop");
+        }
     }
 
     /// <summary>A script brings a creature, and both players see it.</summary>

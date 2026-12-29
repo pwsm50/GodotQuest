@@ -212,7 +212,7 @@ public sealed partial class ContentRuntime
     /// </summary>
     internal bool IsOnTop(SpawnedNpc npc) => IsOnTop(npc, npc.WorldX, npc.WorldY, npc.WorldZ);
 
-    private bool IsOnTop(SpawnedNpc npc, float x, float y, float z)
+    internal bool IsOnTop(SpawnedNpc npc, float x, float y, float z)
     {
         const float over = 3f;
         if (_probe == null || !_openCountry || npc.Def.Point == null || Flies(npc) || IsFish(npc)) return false;
@@ -223,7 +223,8 @@ public sealed partial class ContentRuntime
     /// <summary>For a loaded save: whoever was left on a treetop goes back to where it comes up.</summary>
     internal void ComeDown(SpawnedNpc npc)
     {
-        if (npc.Swimming || !IsOnTop(npc)) return;
+        // Whether it swam at its spawn point says nothing about where the save left it.
+        if (!IsOnTop(npc) || IsDeep(npc, npc.WorldX, npc.WorldY, npc.WorldZ)) return;
         (npc.OffsetX, npc.OffsetZ) = (npc.Def.OffsetX, npc.Def.OffsetZ);
         npc.Heading = null;
         npc.Bypass = null;

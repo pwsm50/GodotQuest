@@ -160,6 +160,36 @@ internal static class HeightChecks
             if (float.IsNaN(ground)) unsure++;
             else if (world.HighestFloor(x, z, ground, 0f, MathF.Max(0f, world.Map.SampleHeight(x, z, ground) + 1.5f - ground)) > ground + 3f) covered++;
         }
+        // An older save can have left somebody on a treetop.
+        int left = 0, still = 0;
+        void Put(SpawnedNpc n, System.Numerics.Vector3 at)
+        {
+            (n.OffsetX, n.OffsetZ) = (at.X - content.OriginX, at.Z - content.OriginZ);
+            (n.WorldX, n.WorldY, n.WorldZ) = (at.X, at.Y, at.Z);
+        }
+        foreach (var n in content.Populated.Where(n => n.IsAlive && n.Def.Point!.Box != null).Take(200).ToList())
+        {
+            var was = n.WorldPosition;
+            var box = n.Def.Point!.Box!.Value;
+            for (int i = 0; i < 40 && !content.IsOnTop(n); i++)
+            {
+                float x = content.OriginX + float.Lerp(box.X1, box.X2, dice.NextSingle()), z = content.OriginZ + float.Lerp(box.Z1, box.Z2, dice.NextSingle());
+                float top = world.Map.Contains(x, z) ? world.HighestFloor(x, z, world.Map.SampleHeight(x, z, 0f), 2f, 2f) : float.NaN;
+                if (float.IsFinite(top)) Put(n, new System.Numerics.Vector3(x, top, z));
+            }
+            if (content.IsOnTop(n))
+            {
+                left++;
+                content.ComeDown(n);
+                if (OnTop(n) || PlaceOf(world, n) is Place.Air)
+                {
+                    still++;
+                    GD.Print($"HEIGHT {world.ZoneCode} did not come down: {n.Name} {n.Id} at {Loc(n.WorldPosition)}, {Under(n)}, ground {world.OpenGround(n.WorldX, n.WorldZ) - n.WorldY:0.0}, listed {n.Def.GroundHintY - n.WorldY:0.0}, {PlaceOf(world, n)}");
+                }
+            }
+            else Put(n, was);
+        }
+        if (left > 0) GD.Print($"HEIGHT {world.ZoneCode} {(still == 0 ? "ok" : "ISSUE")}: {left} left on a treetop as by an old save, {still} still up there after it loads");
         if (tried > 0) GD.Print($"HEIGHT {world.ZoneCode} roaming area: {covered * 100f / tried:0.0}% has a treetop or roof above the ground, {unsure * 100f / tried:0.0}% unsure and not used, {asked.Elapsed.TotalMicroseconds / tried:0} us each");
         int often = wrong.Values.Sum(w => w.Seen);
         GD.Print($"HEIGHT {world.ZoneCode} {(wrong.Count == 0 ? "ok" : "FAIL")}: {all.Count} points, {stood} stood, {spawns} of them wrong, {wrong.Count} creatures wrong, {tops.Count} on treetops or roofs, {often} of {samples} samples, "
@@ -170,6 +200,6 @@ internal static class HeightChecks
         foreach (var n in all.Where(n => n.Lost))
             GD.Print($"HEIGHT {world.ZoneCode} left out, no ground anywhere near: {content.Population!.Types.GetValueOrDefault(n.Def.Point!.Group.Entries.First().Type)?.Name} {n.Id} at {Loc(new System.Numerics.Vector3(content.OriginX + n.OffsetX, n.Def.GroundHintY ?? 0, content.OriginZ + n.OffsetZ))}");
         foreach (var (seen, where) in wrong.Values.OrderByDescending(w => w.Seen).Take(6)) GD.Print($"HEIGHT {world.ZoneCode} ISSUE {seen}x {where}");
-        return wrong.Count;
+        return wrong.Count + still;
     }
 }
