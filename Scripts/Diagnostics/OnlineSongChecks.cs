@@ -2,6 +2,7 @@ using CampCheck.Game.Characters;
 using CampCheck.Game.Combat;
 using CampCheck.Game.Content;
 using CampCheck.Game.Items;
+using CampCheck.Net;
 using Godot;
 
 namespace CampCheck.Diagnostics;
@@ -49,6 +50,52 @@ internal static class OnlineSongChecks
         int played = await Sing();
         taken = await Lost();
         Check(played == 28 && taken == 28, $"and with a mandolin {taken} of {played}");
+        game.Combat.StopSong();
+    }
+
+    /// <summary>An area song passes over a guard at peace and one who fights a stranger, but not one who fights the player. CAMP_CHECK_ONLINE_ONLY=songguards runs only this.</summary>
+    internal static async Task Guards(CampCheckApp app, OnlineClient friend, Action<Vector3> walk, Action<bool, string> Check, Func<Func<bool>, string, double, Task> Until)
+    {
+        const string Song = "bard_chords_of_dissonance";
+        var game = app.World!.Gameplay!;
+        await Until(() => game.HasCreatures, "the server's creatures", 30);
+        game.Character.SetAllAbilities(true);
+        game.Character.SetLevel(50);
+        SkillDatabase.SetAllSkillsToCap(game.Character);
+        game.Character.RestoreAll();
+        game.Character.DebugUnkillable = true;
+        var guard = game.Content.Npcs.Where(n => n.IsRemote && n.IsAlive && n.Def.IsPeacefulGuard && game.MobOf(n) is { IsGuard: true, Aggroed: false }).MinBy(n => n.Def.Level)!;
+        var law = game.MobOf(guard)!;
+        int sounded = 0, felt = 0;
+        game.Combat.AreaStruck += (ability, _, _) => { if (ability.Id == Song) sounded++; };
+        // A guard who resists was reached as well.
+        game.Combat.Message += text => { if (text.StartsWith(guard.Name + " resisted your ")) felt++; };
+        bool Reached() => felt > 0 || law.Effects.Any(e => e.Id == "song:" + Song);
+        void Beside() => app.World.Player!.TeleportTo(new Vector3(guard.WorldX - 2.5f, guard.WorldY + .1f, guard.WorldZ));
+        async Task Sing(int times)
+        {
+            sounded = 0;
+            await Until(() =>
+            {
+                Beside();
+                if (!game.Combat.HasActiveSong && !game.Combat.IsSongCasting) game.Combat.TryUseAbility(Song);
+                return sounded >= times || times > 3 && Reached();
+            }, "the song to sound", 40);
+        }
+        void Hit() => friend.Tell(Msg.Hit, w => { w.Write(guard.Number); w.Write(5); w.Write(false); w.Write(false); w.Write(false); });
+
+        await Sing(3);
+        Check(!Reached() && !law.Aggroed && law.Hp == law.MaxHp, $"an area song sounds {sounded} times beside {guard.Name} and leaves it alone, {law.Hp}/{law.MaxHp}");
+        walk(new Vector3(guard.WorldX + 3, guard.WorldY, guard.WorldZ));
+        await Task.Delay(600);
+        Hit();
+        await Until(() => law.Aggroed && law.Holder != null, "the guard to turn on the other player", 5);
+        await Sing(2);
+        Check(!Reached() && law.Aggroed && law.Holder != null, $"{guard.Name} fights a stranger, and the song passes over it");
+        // The player joins in, so now it may be hit.
+        game.Combat.DamageMob(law, 1, "melee", melee: true);
+        await Sing(5);
+        Check(Reached(), $"once the player fights {guard.Name}, the song reaches it");
         game.Combat.StopSong();
     }
 }

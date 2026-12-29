@@ -1,5 +1,9 @@
 # EverQuest changelog
 
+## Unreleased — Area songs leave guards alone
+
+- A bard's area songs no longer hit city guards, unless the guard is already fighting you, your group or raid, or one of your pets. So you can walk into a city singing. A song aimed at a guard still hits it.
+
 ## Unreleased — Night vision from the first moment
 
 - Night vision from your race, worn items and lasting spells already shows at character select and in the zone behind a wormhole. The world no longer jumps from dark to bright when you enter. The brightness setting counts there too.

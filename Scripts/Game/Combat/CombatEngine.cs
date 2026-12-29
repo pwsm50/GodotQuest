@@ -24,6 +24,8 @@ public sealed partial class CombatMob
     /// <summary>At home in a zone of the Planes of Power, where creatures aim better.</summary>
     public bool OfLatePlanes { get; set; }
     public bool IsAttackable { get; set; } = true;
+    /// <summary>One of a city's guards, whom bard songs around the singer or a target leave out until there is a fight.</summary>
+    public bool IsGuard { get; set; }
     public float X { get; set; }
     public float Y { get; set; }
     public float Z { get; set; }

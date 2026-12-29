@@ -142,8 +142,8 @@ public sealed partial class CombatEngine
             LandOnMob(spell, target, by);
             return;
         }
-        LetRain(spell, (target.X, target.Y, target.Z), (x, y, z) => Strike(by, x, y, z, AreaTargets));
-        Strike(by, target.X, target.Y, target.Z, AreaTargets);
+        LetRain(spell, (target.X, target.Y, target.Z), (x, y, z) => Strike(by, x, y, z, AreaTargets, target));
+        Strike(by, target.X, target.Y, target.Z, AreaTargets, target);
     }
 
     /// <summary>The first wave falls with the cast. This is for those that follow, on the same spot.</summary>
@@ -152,11 +152,18 @@ public sealed partial class CombatEngine
         if (spell is { Waves: > 1, IsBeneficial: false }) _rains.Add(new Rain { Fall = fall, X = at.X, Y = at.Y, Z = at.Z, Waves = spell.Waves - 1 });
     }
 
-    private void Strike(ClassCast by, float x, float y, float z, int most)
+    /// <summary>
+    /// A song that strikes an area passes over a guard who is not fighting the singer's side, so that nobody turns a city
+    /// against them by accident. A guard who fights an orc or a stranger counts as one of those.
+    /// </summary>
+    private bool Overlooks(AbilityDef ability, CombatMob mob) => ability.IsSong && mob.IsGuard && !FightsOurSide(mob);
+
+    /// <param name="aimed">Whom the caster chose as the target, if anybody.</param>
+    private void Strike(ClassCast by, float x, float y, float z, int most, CombatMob? aimed = null)
     {
         MobSpell spell = by.Ability.Spell!;
         float reach = Farther(by.Ability, spell.AreaMeters);
-        foreach (CombatMob mob in _mobs.Where(m => m.IsAlive && m.IsAttackable && !m.IsCharmed && m.DistanceTo(x, y, z) <= reach + m.BodyRadius && HasClearPath?.Invoke(x, y, z, m) != false)
+        foreach (CombatMob mob in _mobs.Where(m => m.IsAlive && m.IsAttackable && !m.IsCharmed && m.DistanceTo(x, y, z) <= reach + m.BodyRadius && HasClearPath?.Invoke(x, y, z, m) != false && (m == aimed || !Overlooks(by.Ability, m)))
                      .OrderBy(m => m.DistanceTo(x, y, z)).Take(most).ToList())
         {
             if (!_player.IsAlive) return;
