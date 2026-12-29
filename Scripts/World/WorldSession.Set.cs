@@ -305,7 +305,8 @@ public sealed partial class WorldSession
         }
         (Draft, _playerTemplate, Equipment) = (cast.Draft, cast.Body, cast.Equipment);
         StartLocation = StartLocationResolver.Get(cast.Draft);
-        HomeSpawn = PlayerSpawn = cast.Player.GlobalPosition;
+        // The set may still be outside the scene, where a global position reads as zero.
+        HomeSpawn = PlayerSpawn = cast.Player.Position;
         CameraRig.Follow(Player, cast.Facing);
     }
 
