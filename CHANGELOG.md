@@ -89,6 +89,8 @@
 - Terrorantula in South Ro is now the raid spider of EverQuest II: level 50, 15 m high and 55 m from foot to foot, at his old place. He is meant for 24 players and comes back after three days.
 - Every minute he forgets whom he hates. His venom stuns whoever holds him, about every 45 seconds, and a poisonous cloud hits everybody within 25 m. Warriors cannot taunt him, and he can only be stunned in the first ten seconds.
 - His feet step on the ground as it is, and his body rises and leans with them. He strikes with his front legs, rears up to cast, and his legs give way when he dies.
+- His legs no longer go into steep dunes, whether he stands, walks or was just summoned.
+- He follows for 240 m instead of 60 m, and runs 10 m/s, halfway between a player on foot and the fastest bard.
 - A player in the shape of a spider walks the same way. See [Terrorantula](docs/reference/terrorantula.md).
 
 ## Unreleased — The Barrel Barge lies in the water

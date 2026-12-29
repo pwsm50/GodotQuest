@@ -38,6 +38,10 @@ public sealed record RaidRules(int TypeId, string Name)
     public float BodyMeters { get; init; }
     /// <summary>Forgets every that long whom it hates, and by how much. 0 never forgets.</summary>
     public float ForgetsSeconds { get; init; }
+    /// <summary>How far from its home it follows before it gives up. 0 for the usual 60 m.</summary>
+    public float LeashMeters { get; init; }
+    /// <summary>How much faster than a player on foot it runs, in percent. 0 for the usual pace of creatures.</summary>
+    public float RunsPercent { get; init; }
     /// <summary>The chat line that comes with it.</summary>
     public string ForgetsNoise { get; init; } = "";
     /// <summary>Spells of <see cref="Spells"/> that come at fixed times of the fight, so that a raid can plan with them.</summary>
@@ -98,7 +102,9 @@ public static class RaidMobs
         new RaidRules(71065, "Eye of Veeshan") { AggroMeters = 21f, DeathTouchSeconds = 45f },
         new RaidRules(Terrorantula, "Terrorantula")
         {
-            Level = 50, AggroMeters = 24f, BodyMeters = 8f, ForgetsSeconds = 60f, StunnableSeconds = 10f, IgnoresTauntsOf = ClassId.Warrior,
+            Level = 50, AggroMeters = 24f, BodyMeters = 8f, LeashMeters = 240f,
+            // Halfway between a player on foot and the fastest a bard gets with a drum.
+            RunsPercent = Characters.CharacterState.FastestBardPercent / 2f, ForgetsSeconds = 60f, StunnableSeconds = 10f, IgnoresTauntsOf = ClassId.Warrior,
             Gains = [MobSpecial.MezImmune, MobSpecial.CharmImmune, MobSpecial.FearImmune, MobSpecial.PacifyImmune, MobSpecial.SnareImmune, MobSpecial.NeverFlees, MobSpecial.Summon],
             Spells = [new(RaidSpells.Venom, MobSpellUse.Nuke, 1, 255, 0, 0, 45, 0), new(RaidSpells.Cloud, MobSpellUse.Nuke, 0, 255, 0, 0, 30, 0)],
             Timed = [new(RaidSpells.Cloud, 12f, 30f), new(RaidSpells.Venom, 5f, 45f)],

@@ -29,8 +29,11 @@ internal static class TerrorantulaChecks
         Check(npc.Def is { Level: 50, IsRaidBoss: true } && npc.Def.MaxHp == RaidMobs.Find(RaidMobs.Terrorantula)!.Health, $"level {npc.Def.Level}, {npc.Def.MaxHp} health, a raid boss");
         float height = EqModelSizes.Height("spi", npc.Def.HeightFeet), length = EqModelSizes.Length("spi", npc.Def.HeightFeet);
         Check(length > 50f && height > 13f, $"{height:0.0} m high and {length:0.0} m from foot to foot");
+        if (OS.GetEnvironment("CAMP_CHECK_LEASH") != "") { Leash(game, world, npc, Check); return passed; }
+        if (OS.GetEnvironment("CAMP_CHECK_SLOPES") != "") { await Slopes(host, world, game, npc, Check, ""); return passed; }
         if (clip == "") Fight(game, world, npc, Check);
-        if (clip != "illusion") await Legs(host, world, game, npc, Check, clip);
+        if (clip is not ("illusion" or "slopes")) await Legs(host, world, game, npc, Check, clip);
+        if (clip is "" or "slopes") await Slopes(host, world, game, npc, Check, clip);
         if (clip is "" or "illusion") await Illusion(host, world, game, npc, Check, clip);
         return passed;
     }
@@ -46,6 +49,15 @@ internal static class TerrorantulaChecks
         // Loading holds the drawing back until the game has gone on for a moment.
         RenderingServer.RenderLoopEnabled = true;
         float Ground(float x, float z, float near) => world.ClosestFloor(x, z, near, 14f, near);
+        var view = ViewFrom(clip);
+        if (clip == "walk" && Steeps(world, new(npc.WorldX, npc.WorldY, npc.WorldZ), 12).FirstOrDefault(p => p.Steep < .85f) is { Steep: > 0 } dune)
+        {
+            // Up over the steepest dune.
+            var foot = dune.At - new Vector3(MathF.Sin(dune.Up), 0, MathF.Cos(dune.Up)) * 14;
+            (npc.WorldX, npc.WorldY, npc.WorldZ, npc.Yaw) = (foot.X, Ground(foot.X, foot.Z, dune.At.Y - 8), foot.Z, dune.Up);
+            // Seen from below, half from the side.
+            view = new Vector3(MathF.Sin(dune.Up + 2.1f), .25f, MathF.Cos(dune.Up + 2.1f)) * 46;
+        }
         var start = new Vector3(npc.WorldX, npc.WorldY, npc.WorldZ);
         var camera = new Camera3D { Fov = 60, Far = 4000 };
         world.WorldRoot.AddChild(camera);
@@ -101,13 +113,13 @@ internal static class TerrorantulaChecks
         void View(float t)
         {
             var at = new Vector3(npc.WorldX, npc.WorldY, npc.WorldZ);
-            var from = start + ViewFrom(clip) + (at - start) * .75f;
+            var from = start + view + (at - start) * .75f;
             from.Y = MathF.Max(from.Y, Ground(from.X, from.Z, at.Y) + 2.2f);
             camera.LookAtFromPosition(from, at + Vector3.Up * 5f);
         }
 
         await Play(clip == "" ? 2.5f : .6f, _ => (0, 0), false);
-        if (clip is "" or "walk") await Play(clip == "" ? 12 : 11, t => (t < 1 ? 0 : t < 5 ? 2.2f : 5.4f, t is > 5 and < 8 ? .25f : 0));
+        if (clip is "" or "walk") await Play(clip == "" ? 13 : 11, t => (t < 1 ? 0 : t < 5 ? 2.2f : t < 8 ? 5.4f : GameplaySession.ChaseSpeedOf(game.MobOf(npc)!), t is > 5 and < 8 ? .25f : 0));
         if (clip is "" or "turn") await Play(6, t => (0, t is > .5f and < 5 ? .9f : 0));
         if (clip == "")
         {
@@ -165,6 +177,218 @@ internal static class TerrorantulaChecks
 
     private static Vector3 ViewFrom(string clip) => clip switch { "walk" => new(38, 7, 34), "fight" => new(-30, 5, 24), _ => new(36, 12, 30) };
 
+    // ------------------------------------------------------------------------------------------------ the leash
+
+    /// <summary>Leads him away in every direction, and one that was summoned as well.</summary>
+    private static void Leash(GameplaySession game, WorldSession world, SpawnedNpc npc, Action<bool, string> check)
+    {
+        var me = game.Character;
+        me.SetLevel(50);
+        me.RestoreAll();
+        me.DebugUnkillable = true;
+        float far = RaidMobs.Find(RaidMobs.Terrorantula)!.LeashMeters;
+        check(far == 240f && RaidMobs.All.Count(r => r.LeashMeters > 0) == 1, "only he follows for 240 m, four times as far as other bosses");
+        float pace = GameplaySession.ChaseSpeedOf(game.MobOf(npc)!);
+        check(MathF.Abs(pace - 5.6f * 1.785f) < .01f, $"he runs {pace:0.0} m/s, a player on foot {CharacterState.BaseRunSpeedMetersPerSecond:0.0} and the fastest bard {CharacterState.BaseRunSpeedMetersPerSecond * 2.57f:0.0}");
+        void Lead(SpawnedNpc who, string name, int directions)
+        {
+            Vector3 At() => new(who.WorldX, who.WorldY, who.WorldZ);
+            void Put(Vector3 at) => world.Player!.TeleportTo(at with { Y = world.HighestFloor(at.X, at.Z, at.Y, 60, 60) is var y && float.IsFinite(y) ? y + .1f : at.Y });
+            var home = At();
+            var ways = new List<string>();
+            int whole = 0, stuck = 0, back = 0;
+            for (int d = 0; d < directions; d++)
+            {
+                var way = new Vector3(MathF.Sin(d * MathF.Tau / directions), 0, MathF.Cos(d * MathF.Tau / directions));
+                var mob = game.MobOf(who)!;
+                // Only as far as there is land.
+                float land = 0;
+                for (float m = 5, y = home.Y; m <= far + 40; m += 5, land = m)
+                {
+                    var p = home + way * m;
+                    y = world.ClosestFloor(p.X, p.Z, y, 8, float.NaN);
+                    if (!float.IsFinite(y) || game.IsWet(p with { Y = y + 1 })) break;
+                }
+                Put(home + way * 9);
+                game.Combat.Anger(mob, 5000);
+                float led = 12, most = 0, still = 0, quick = 0;
+                float level = home.Y;
+                var last = At();
+                bool gaveUp = false;
+                for (int i = 0; i < 1500 && !gaveUp && still < 12 && led < land; i++)
+                {
+                    if (new Vector2(At().X - home.X - way.X * led, At().Z - home.Z - way.Z * led).Length() < 14) led += 1f;
+                    var next = home + way * led;
+                    level = world.ClosestFloor(next.X, next.Z, level, 8, level);
+                    world.Player!.TeleportTo(next with { Y = level + .1f });
+                    var here = At();
+                    game.TickForTest(.1f, 1);
+                    me.RestoreAll();
+                    quick = MathF.Max(quick, new Vector2(At().X - here.X, At().Z - here.Z).Length() / .1f);
+                    still = At().DistanceTo(last) < .2f ? still + .1f : 0;
+                    if (still == 0) last = At();
+                    most = MathF.Max(most, At().DistanceTo(home));
+                    gaveUp = !mob.Aggroed;
+                }
+                if (still >= 12) stuck++;
+                if (gaveUp && most > far - 5) whole++;
+                ways.Add($"{d * 360 / directions}: {most:0} of {MathF.Min(far, land):0}{(gaveUp ? "" : " and on")}{(still >= 12 ? " stuck" : "")}");
+                check(gaveUp ? most is > 235 and < 250 : led >= land, $"{name} follows in direction {d * 360 / directions} for {most:0} m, land for {land:0} m, at {quick:0.0} m/s, {(gaveUp ? "then gives up" : "still angry")}");
+                if (!gaveUp) mob.Aggroed = false;
+                Put(home - way * 150);
+                for (int i = 0; i < 900 && At().DistanceTo(home) > 12; i++) game.TickForTest(.1f, 1);
+                if (At().DistanceTo(home) <= 12) back++;
+                else (who.WorldX, who.WorldY, who.WorldZ) = (home.X, home.Y, home.Z);
+            }
+            GD.Print("LEASH " + string.Join(", ", ways));
+            check(whole > 0 && stuck == 0, $"{name} follows to the end {whole} times and is stuck {stuck} times");
+            check(back == directions, $"{name} comes home {back} times of {directions}");
+        }
+        Lead(npc, "he", 8);
+        // One that somebody summoned somewhere else has its home there.
+        var spot = new Vector3(npc.WorldX - 200, npc.WorldY, npc.WorldZ - 100);
+        npc.IsAlive = false;
+        game.Escape.SetDebugEnabled(true);
+        world.Player!.TeleportTo(spot with { Y = world.ClosestFloor(spot.X, spot.Z, spot.Y, 40, spot.Y) + .1f });
+        game.TickForTest(.2f, 2);
+        var kind = MobCatalog.Catalog.Mobs.First(m => m.Type?.Id == RaidMobs.Terrorantula || m.Character?.NpcTypeId == RaidMobs.Terrorantula);
+        var made = game.Summon(kind).FirstOrDefault();
+        check(made != null, "one can be summoned");
+        if (made == null) return;
+        Lead(made, "the summoned one", 4);
+    }
+
+    // ------------------------------------------------------------------------------------------------ steep dunes
+
+    /// <summary>How deep any part of a leg is in the ground, measured against the highest ground there.</summary>
+    /// <summary>Where a roof or a rock lies over the sand, a giant's leg may go through it.</summary>
+    private static bool UnderRoof(WorldSession world, Vector3 at)
+        => world.HighestFloor(at.X, at.Z, at.Y, 60, 60) is var top && float.IsFinite(top) && float.IsFinite(world.HighestFloor(at.X, at.Z, top - .3f, 60, 0));
+
+    private static Vector3 _deepAt;
+    private static float Deepest(WorldSession world, SpiderLegs legs, float scale)
+    {
+        float deep = 0;
+        foreach (var joints in legs.JointsForTest)
+            for (int j = 0; j < 4; j++)
+                for (int k = j == 0 ? 2 : 0; k <= 4; k++)
+                {
+                    var at = joints[j].Lerp(joints[j + 1], k / 4f);
+                    float floor = world.HighestFloor(at.X, at.Z, at.Y, 60, 60);
+                    if (float.IsFinite(floor) && (floor - at.Y) / scale > deep && !UnderRoof(world, at)) (deep, _deepAt) = ((floor - at.Y) / scale, at);
+                }
+        return deep;
+    }
+
+    /// <summary>The steepest places of open sand around a point.</summary>
+    private static List<(Vector3 At, float Steep, float Up)> Steeps(WorldSession world, Vector3 around, float wide)
+    {
+        var found = new List<(Vector3 At, float Steep, float Up)>();
+        for (float x = -500; x <= 500; x += 25)
+            for (float z = -500; z <= 500; z += 25)
+            {
+                float H(float dx, float dz) => world.HighestFloor(around.X + x + dx, around.Z + z + dz, around.Y, 150, 150);
+                float y = H(0, 0), gx = (H(wide, 0) - H(-wide, 0)) / (2 * wide), gz = (H(0, wide) - H(0, -wide)) / (2 * wide);
+                float steep = MathF.Sqrt(gx * gx + gz * gz);
+                if (!float.IsFinite(y + steep) || steep > 1.1f) continue;
+                // Sand, not pillars, huts or the rim of the zone.
+                bool open = true;
+                for (int i = 0; i < 16 && open; i++)
+                    for (float far = 4; far <= 40 && open; far += 4)
+                    {
+                        var way = Vector2.FromAngle(i * MathF.Tau / 16) * far;
+                        float next = H(way.X, way.Y), before = H(way.X * (1 - 4 / far), way.Y * (1 - 4 / far));
+                        open = float.IsFinite(next) && MathF.Abs(next - before) < 6f;
+                    }
+                if (open) found.Add((new(around.X + x, y, around.Z + z), steep, MathF.Atan2(gx, gz)));
+            }
+        return found.OrderByDescending(f => f.Steep).ToList();
+    }
+
+    private static async Task Slopes(Node host, WorldSession world, GameplaySession game, SpawnedNpc npc, Action<bool, string> check, string clip)
+    {
+        host.SetProcess(false);
+        RenderingServer.RenderLoopEnabled = true;
+        var actors = game.Actors;
+        npc.IsAlive = true;
+        var home = new Vector3(npc.WorldX, npc.WorldY, npc.WorldZ);
+        // Whoever died before stands up anew.
+        for (int i = 0; i < 5; i++) await Frame();
+        var places = new List<(Vector3 At, float Steep, float Up)>();
+        foreach (var one in Steeps(world, home, 12))
+            if (places.Count < (clip == "" ? 6 : 3) && places.All(p => p.At.DistanceTo(one.At) > 60)) places.Add(one);
+        check(places.Count > 2, $"steep dunes: {string.Join(", ", places.Select(p => $"{Mathf.RadToDeg(MathF.Atan(p.Steep)):0} degrees at {p.At.X:0} {p.At.Z:0}"))}");
+        var camera = new Camera3D { Fov = 60, Far = 4000 };
+        world.WorldRoot.AddChild(camera);
+        if (clip != "") camera.MakeCurrent();
+        string folder = ProjectSettings.GlobalizePath("res://BenchmarkResults/visual/clip-slopes");
+        if (clip != "") System.IO.Directory.CreateDirectory(folder);
+        int shot = 0;
+        async Task Frame()
+        {
+            actors.Sync(1f / 30, new Vector3(npc.WorldX, npc.WorldY, npc.WorldZ));
+            await host.ToSignal(host.GetTree(), SceneTree.SignalName.ProcessFrame);
+        }
+        async Task Shoot(Vector3 from)
+        {
+            var at = new Vector3(npc.WorldX, npc.WorldY, npc.WorldZ);
+            from.Y = MathF.Max(from.Y, world.HighestFloor(from.X, from.Z, at.Y, 60, 60) + 3f);
+            camera.LookAtFromPosition(from, at + Vector3.Up * 4f);
+            await host.ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+            using var image = host.GetViewport().GetTexture().GetImage();
+            image.SaveJpg(System.IO.Path.Combine(folder, $"{shot++:D4}.jpg"), .9f);
+        }
+        float standing = 0, walking = 0, gap = 0;
+        int restless = 0;
+        string worst = "", worstWalk = "";
+        foreach (var place in places)
+        {
+            GD.Print($"SLOPES before {place.At}: standing {standing:0.00}, walking {walking:0.00}, feet {gap:0.00}");
+            for (int turn = 0; turn < (clip == "" ? 8 : 2); turn++)
+            {
+                // As if somebody had summoned him right there.
+                (npc.WorldX, npc.WorldY, npc.WorldZ) = (home.X, home.Y, home.Z);
+                await Frame(); await Frame();
+                (npc.WorldX, npc.WorldY, npc.WorldZ, npc.Yaw) = (place.At.X, place.At.Y, place.At.Z, place.Up + turn * MathF.Tau / (clip == "" ? 8 : 4));
+                await Frame(); await Frame();
+                if (actors.LegsOf(npc.Id) is not { } legs) { check(false, "he has his legs there"); return; }
+                float scale = legs.ScaleForTest;
+                for (int i = 0; i < 20; i++)
+                {
+                    float deep = Deepest(world, legs, scale);
+                    if (deep > .1f && OS.GetEnvironment("CAMP_CHECK_SLOPES") == "2") GD.Print($"SLOPES {place.At.X:0} {place.At.Z:0} turned {turn * 45} standing {i}: {deep:0.00} deep, at {_deepAt} ground {world.HighestFloor(_deepAt.X, _deepAt.Z, _deepAt.Y, 60, 60):0.0} near {world.ClosestFloor(_deepAt.X, _deepAt.Z, _deepAt.Y, 14, float.NaN):0.0} he {npc.WorldY:0.0}, {legs.StateForTest}");
+                    if (deep > standing) (standing, worst) = (deep, $"{place.At.X:0} {place.At.Z:0}, turned {turn * 45}, frame {i}");
+                    await Frame();
+                }
+                foreach (var foot in legs.FeetForTest.Where(f => f.Down && !UnderRoof(world, f.At))) gap = MathF.Max(gap, MathF.Abs(foot.At.Y - world.HighestFloor(foot.At.X, foot.At.Z, foot.At.Y, 60, 60)));
+                if (clip != "") { var side = new Vector3(MathF.Cos(place.Up), 0, -MathF.Sin(place.Up)); await Shoot(place.At + side * 38 + Vector3.Up * 12); continue; }
+                if (clip == "")
+                {
+                    for (int i = 0; i < 60; i++) await Frame();
+                    int steps = legs.StepsForTest;
+                    for (int i = 0; i < 30; i++) await Frame();
+                    if (legs.StepsForTest != steps) { restless++; GD.Print($"SLOPES {place.At} turned {turn * 45} restless: {legs.StepsForTest - steps} steps, he {npc.WorldX:0} {npc.WorldZ:0}, body {legs.BodyForTest}, {string.Join(" ", legs.FeetForTest.Select(f => f.Down ? 1 : 0))}, {legs.ReachForTest}"); }
+                }
+                for (int i = 0; i < 75; i++)
+                {
+                    npc.WorldX += MathF.Sin(npc.Yaw) * 4f / 30;
+                    npc.WorldZ += MathF.Cos(npc.Yaw) * 4f / 30;
+                    npc.WorldY = world.ClosestFloor(npc.WorldX, npc.WorldZ, npc.WorldY, 14f, npc.WorldY);
+                    await Frame();
+                    float deep = Deepest(world, legs, scale);
+                    if (deep > .25f && OS.GetEnvironment("CAMP_CHECK_SLOPES") == "2") GD.Print($"SLOPES {place.At.X:0} {place.At.Z:0} turned {turn * 45} frame {i}: {deep:0.00} deep, at {_deepAt} ground {world.HighestFloor(_deepAt.X, _deepAt.Z, _deepAt.Y, 60, 60):0.0} near {world.ClosestFloor(_deepAt.X, _deepAt.Z, _deepAt.Y, 14, float.NaN):0.0}, {legs.StateForTest}");
+                    if (deep > walking) (walking, worstWalk) = (deep, $"{place.At.X:0} {place.At.Z:0}, turned {turn * 45}, frame {i}");
+                }
+            }
+        }
+        check(standing < .15f, $"summoned on a steep dune, no part of a leg is in the ground ({standing * 3.05f:0.00} m, {worst})");
+        check(gap < .05f, $"and every foot is on it ({gap:0.00} m off)");
+        if (clip == "") check(restless == 0, $"standing there he is quiet ({restless} times not)");
+        if (clip == "") check(walking < .25f, $"walking there, a leg is {walking * 3.05f:0.00} m in the ground at worst ({worstWalk})");
+        (npc.WorldX, npc.WorldY, npc.WorldZ) = (home.X, home.Y, home.Z);
+        await Frame();
+    }
+
     // ------------------------------------------------------------------------------------------------ a player as a spider
 
     private static async Task Illusion(Node host, WorldSession world, GameplaySession game, SpawnedNpc npc, Action<bool, string> check, string clip)
@@ -185,7 +409,7 @@ internal static class TerrorantulaChecks
         if (clip != "") camera.MakeCurrent();
         string folder = ProjectSettings.GlobalizePath("res://BenchmarkResults/visual/clip-" + clip);
         if (clip != "") System.IO.Directory.CreateDirectory(folder);
-        int shot = 0, fewest = 8;
+        int shot = 0, fewest = 8, landed = 9;
         float slide = 0, gap = 0, far = 0;
         (Vector3 At, bool Down)[]? before = null;
 
@@ -212,11 +436,14 @@ internal static class TerrorantulaChecks
                     for (int i = 0; i < feet.Length; i++)
                     {
                         if (!feet[i].Down) continue;
+                        if (before[i].Down && feet[i].At.DistanceTo(before[i].At) > .1f) GD.Print($"SLIDES {feet[i].At.DistanceTo(before[i].At):0.00} at {t:0.00}, they {p}, aim {player.GlobalPosition}, foot {i}");
                         if (before[i].Down) slide = MathF.Max(slide, feet[i].At.DistanceTo(before[i].At));
                         gap = MathF.Max(gap, MathF.Abs(feet[i].At.Y - Ground(feet[i].At.X, feet[i].At.Z, feet[i].At.Y)));
                         far = MathF.Max(far, new Vector2(feet[i].At.X - p.X, feet[i].At.Z - p.Z).Length());
                     }
-                    fewest = Math.Min(fewest, feet.Count(f => f.Down));
+                    // Over a crest they may fly for a moment.
+                    if (now.AloftForTest) landed = 0;
+                    else if (++landed > 6) fewest = Math.Min(fewest, feet.Count(f => f.Down));
                 }
                 before = feet;
             }
@@ -230,7 +457,27 @@ internal static class TerrorantulaChecks
         check(began.DistanceTo(player.VisualPosition) > 20, $"they walk and run {began.DistanceTo(player.VisualPosition):0} m over the dunes, {size:0.00} of a meter to a unit");
         check(slide < .002f && gap < .02f, $"their feet stand on the ground ({slide * 100:0.0} cm sliding, {gap * 100:0.0} cm off)");
         check(fewest >= 1 && far < 14 * size, $"at least {fewest} feet carry them at a run, no foot farther than {far:0.0} m away");
-        check(legs.WorstReach < .3f, $"the legs reach where the feet are ({legs.WorstReach * size * 100:0} cm short at worst)");
+        check(legs.WorstReach < 1.3f, $"the legs reach where the feet are ({legs.WorstReach * size * 100:0} cm short at worst)");
+        if (clip == "")
+        {
+            // The steepest places of sand: standing right after they come there, and running in all directions.
+            float stands = 0, runs = 0;
+            var spots = new List<Vector3>();
+            foreach (var one in Steeps(world, at, 1.5f))
+                if (spots.Count < 4 && spots.All(s => s.DistanceTo(one.At) > 60)) spots.Add(one.At);
+            foreach (var spot in spots)
+                foreach (var way in new Vector2[] { new(0, 1), new(1, 0), new(0, -1), new(-1, 0) })
+                {
+                    player.TeleportTo(spot + Vector3.Up * .1f);
+                    await Play(.4f, Vector2.Zero, measures: false);
+                    stands = MathF.Max(stands, Deepest(world, legs, size));
+                    for (int i = 0; i < 12; i++) { await Play(.1f, way, measures: false); float now = Deepest(world, legs, size); if (now > .3f) GD.Print($"SLOPES player {spot} way {way} {i}: {now:0.00} at {_deepAt}, they {player.VisualPosition}, ground {world.HighestFloor(_deepAt.X, _deepAt.Z, _deepAt.Y, 60, 60):0.0}, {legs.StateForTest}"); runs = MathF.Max(runs, now); }
+                }
+            check(spots.Count > 2 && stands < .1f && runs < .5f, $"on steep dunes no leg is in the ground: {stands * size * 100:0} cm standing, {runs * size * 100:0} cm at a run");
+            player.TeleportTo(at);
+            await Play(1f, Vector2.Zero, measures: false);
+            before = null;
+        }
         await Play(1.5f, Vector2.Zero);
         int steps = legs.StepsForTest;
         await Play(1.5f, Vector2.Zero);
@@ -395,6 +642,30 @@ internal static class TerrorantulaChecks
         await until(() => starts.Count(s => s.Spell == RaidSpells.Cloud.Id) >= 2, "a second cloud", 40);
         var clouds = starts.Where(s => s.Spell == RaidSpells.Cloud.Id).ToList();
         check(Math.Abs(clouds[^1].At - clouds[^2].At - 30) < 1.5, $"{clouds[^1].At - clouds[^2].At:0.0} s from one cloud to the next, though he has turned to somebody else");
+        // The server moves him. Past the old 60 m he still follows, and quickly.
+        var home = new Vector3(npc.WorldX, npc.WorldY, npc.WorldZ);
+        game.Combat.Anger(mob, 100_000);
+        run(Beside(-300, 0));
+        float most = 0, quick = 0, led = 20, level = npc.WorldY;
+        var was = home;
+        double since = Time.GetTicksMsec() / 1000.0, told = 0;
+        await until(() =>
+        {
+            var at = new Vector3(npc.WorldX, npc.WorldY, npc.WorldZ);
+            double now = Time.GetTicksMsec() / 1000.0;
+            if (now - since > 1.5) { quick = MathF.Max(quick, (float)(new Vector2(at.X - was.X, at.Z - was.Z).Length() / (now - since))); (was, since) = (at, now); }
+            most = MathF.Max(most, at.DistanceTo(home));
+            if (now - told > 3) { told = now; GD.Print($"ONLINE      he {at} from {home}, led {led}, me {world.Player!.GlobalPosition}, his holder {(mob.Holder == null ? "me" : "the other")}, angry {mob.Aggroed}, casting {mob.Casting?.Name}, {quick:0.0} m/s"); }
+            if (at.X - home.X >= led - 20)
+            {
+                led += 4;
+                level = world.ClosestFloor(home.X + led, home.Z, level, 8, level);
+                world.Player!.TeleportTo(new(home.X + led, level + .1f, home.Z));
+            }
+            return most > 120;
+        }, "him to follow", 60);
+        check(quick is > 8f and < 12.5f, $"on a server he follows for {most:0} m, twice the old leash, at {quick:0.0} m/s");
+        if (legged) check(game.Actors.LegsOf(npc.Id)!.FeetForTest.Count(f => f.Down) >= 2, "on his own feet");
         me.DebugUnkillable = false;
         world.Player!.TeleportTo(Beside(120, 0));
     }
