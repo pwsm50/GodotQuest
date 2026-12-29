@@ -97,7 +97,7 @@ internal readonly record struct SkyLook
         float light = Mathf.Lerp(Mathf.Lerp(mood.Light, 1f, .6f), mood.Light, day);
         (top, horizon, haze) = (Times(top, light), Times(horizon, light), Times(haze, light));
 
-        // A great storm hides most of the land, but not what is near: something at 25 meters keeps more than half of its colors.
+        // A great storm hides most of the land, but not what is near: something at 60 meters keeps two thirds of its colors.
         float thick = density * (1f + 1.6f * wet + (weather.Kind == Falling.Snow ? 1.2f * wet : 0f)), clear = thick, over = open ? Mathf.Lerp(.15f, .5f, gloom) : .6f;
         if (weather.Rage > 0f)
         {
@@ -106,9 +106,9 @@ internal readonly record struct SkyLook
             var cold = new Color(.80f, .93f, 1.18f).Lerp(Colors.White, day);
             var (color, most, sky) = weather.Kind switch
             {
-                Falling.Dust => (Times(new Color(.66f, .50f, .34f), storms), .017f, .97f),
-                Falling.Snow => (Times(new Color(.76f * cold.R, .81f * cold.G, .86f * cold.B), storms), .018f, .97f),
-                _ => (haze, .0125f, .60f),
+                Falling.Dust => (Times(new Color(.66f, .50f, .34f), storms), .0068f, .97f),
+                Falling.Snow => (Times(new Color(.76f * cold.R, .81f * cold.G, .86f * cold.B), storms), .0070f, .97f),
+                _ => (haze, .0050f, .60f),
             };
             (haze, horizon, top) = (haze.Lerp(color, weather.Rage), horizon.Lerp(color, weather.Rage), top.Lerp(Times(color, .9f), weather.Rage));
             (thick, over) = (Mathf.Lerp(thick, Mathf.Max(thick, most), weather.Rage), Mathf.Lerp(over, Mathf.Max(over, sky), weather.Rage));

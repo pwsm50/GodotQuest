@@ -1,6 +1,6 @@
 # Great storms
 
-Paul wants blizzards in snowy zones, rainstorms with huge streaks of lightning elsewhere, and huge dust storms in deserts. Each hides most of the land, but nobody should be unable to see at all.
+Paul wants blizzards in snowy zones, rainstorms with huge streaks of lightning elsewhere, and huge dust storms in deserts. Each hides part of the land, but nobody should be unable to see at all. After seeing the first ones Paul wanted to see "a lot more" in all three, so they are two and a half times as clear now.
 
 ## Which zone gets what
 
@@ -28,9 +28,9 @@ It is a picture and hurts nobody.
 
 | | At 25 m | At 60 m | At 200 m |
 |---|---|---|---|
-| Blizzard | 64% | 34% | 3% |
-| Dust storm | about 65% | 36% | 3% |
-| Thunderstorm | 73% | 47% | 8% |
+| Blizzard | 84% | 66% | 25% |
+| Dust storm | 84% | 66% | 26% |
+| Thunderstorm | 88% | 74% | 37% |
 
 The share of a thing's own colors that is left in the fog. Gusts take some more for a moment, and thin in between. Names, bars, the target ring and spells are drawn after the gusts and stay clear. What creatures notice and how far spells reach does not change.
 
@@ -40,7 +40,7 @@ Under a roof the air is much clearer, and nothing falls there. Under water there
 
 - `SkyLook` thickens and colors the fog. At night the air is about as bright as the ground, or snow and sand would look like soot.
 - `ZoneSky.Storm.cs` moves the drops, the gusts, the bolts, the flash and the thunder.
-- `storm_air.gdshader` draws gusts and snow or sand running over the ground, one sheet over the screen before everything see-through. Hot air copies the screen without it, so `heat.gdshader` hides itself by `storm_rage`.
+- `storm_air.gdshader` draws gusts and snow or sand running over the ground, one sheet over the screen before everything see-through. Its noise is a room (`RoomNoise`), not a picture: a flat picture folds over in the round steps of the ray, which made the sky look like the inside of a tunnel. It never looks behind what ends the ray, or the storm over a hill would show on the walls of a tunnel in it. Hot air copies the screen without it, so `heat.gdshader` hides itself by `storm_rage`.
 - Both shaders are prepared while a zone with storms loads, so that nothing stops when the first one comes.
 
 ## Settings
@@ -55,7 +55,7 @@ In Options, Graphics. The first two are matters of taste, and no preset changes 
 
 - In debug mode, in the private world: `/weather storm` starts the zone's own, `/weather blizzard`, `/weather thunderstorm` and `/weather dust` any. `/weather auto` goes back.
 - On a server nobody can start one. The server's command `weather` says when the next one comes.
-- `CAMP_CHECK_SKY_ONLY=1` checks the rules, and `CAMP_CHECK_SKY_STORM=1` with zone codes also what is drawn, with pictures. `=film` with `--fixed-fps 15` saves every frame to `BenchmarkResults/film-<zone>`, `=scout` prints places for `CAMP_CHECK_SKY_PLACE=x:z:degrees`.
+- `CAMP_CHECK_SKY_ONLY=1` checks the rules, and `CAMP_CHECK_SKY_STORM=1` with zone codes also what is drawn, with pictures. `=film` with `--fixed-fps 15` saves every frame to `BenchmarkResults/film-<zone>`, `=up` and `=up-clear` do the same looking straight up, in the storm and in dry weather, `=scout` prints places for `CAMP_CHECK_SKY_PLACE=x:z:degrees`.
 - `CAMP_CHECK_ONLINE_ONLY=storms`: two players and a server in one thunderstorm.
 
 Open: its cost was not measured on a graphics card, and it was not seen in every zone.

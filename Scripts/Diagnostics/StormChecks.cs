@@ -9,7 +9,7 @@ namespace CampCheck.Diagnostics;
 /// <summary>
 /// Blizzards, thunderstorms and dust storms. The rules run with CAMP_CHECK_SKY_ONLY=1. With zone codes instead of 1 and
 /// CAMP_CHECK_SKY_STORM=1 it checks what is drawn there and takes pictures. CAMP_CHECK_SKY_STORM=film (with --fixed-fps 15) saves every
-/// frame of a run through the storm. docs/reference/storms.md
+/// frame of a run through the storm, =up and =up-clear a look straight up. docs/reference/storms.md
 /// </summary>
 internal static class StormChecks
 {
@@ -83,7 +83,7 @@ internal static class StormChecks
             {
                 var look = SkyLook.Of(ZoneMood.Of(zone), hour, new(kind, 3, 1f, 1f));
                 float Left(float meters) => Mathf.Exp(-meters * look.FogDensity);
-                Check(Left(25) > .55f && Left(200) < .2f && look.ClearDensity < look.FogDensity, $"{zone} at {hour}: {Left(25):P0} is left of something at 25 m, {Left(60):P0} at 60 m, {Left(200):P0} at 200 m");
+                Check(Left(25) > .8f && Left(60) > .62f && Left(200) is > .2f and < .4f && look.ClearDensity < look.FogDensity, $"{zone} at {hour}: {Left(25):P0} is left of something at 25 m, {Left(60):P0} at 60 m, {Left(200):P0} at 200 m");
             }
         return _ok;
     }
@@ -196,11 +196,12 @@ internal static class StormChecks
             return _ok;
         }
 
-        if (what == "film")
+        if (what is "film" or "up" or "up-clear")
         {
             // Every frame counts the same, however long it takes to draw.
             int fps = 15, frames = int.TryParse(OS.GetEnvironment("CAMP_CHECK_SKY_FRAMES"), out int wanted) ? wanted : 90;
-            Weather.Force(zone, kind);
+            if (what == "up-clear") Weather.Force(zone, Falling.Dry, 1);
+            else Weather.Force(zone, kind);
             double from = GameClock.Exact + 30;
             world.CameraRig.TiltForTest = kind == StormKind.Thunder ? .1f : .2f;
             // Begins shortly before a bolt that strikes ahead, by day, with another one ahead soon after.
@@ -218,18 +219,28 @@ internal static class StormChecks
                 if (s - first < 9 && s - first > 1) { from = (first - 1.2) / 3; GD.Print($"STORM bolts {s - first:F1} s apart"); break; }
                 first = s;
             }
-            var pictures = ProjectSettings.GlobalizePath($"res://BenchmarkResults/film-{zone}");
+            var pictures = ProjectSettings.GlobalizePath($"res://BenchmarkResults/{what}-{zone}");
             System.IO.Directory.CreateDirectory(pictures);
-            player.SetTestInput(new Vector2(0, 1));
+            Camera3D? eye = null;
+            if (what == "film") player.SetTestInput(new Vector2(0, 1));
+            else
+            {
+                game.AddChild(eye = new Camera3D { Fov = world.CameraRig.Camera.Fov, Far = world.CameraRig.Camera.Far });
+                eye.GlobalPosition = player.GlobalPosition + Vector3.Up * 2f;
+                eye.MakeCurrent();
+            }
             for (int i = -30; i < frames; i++)
             {
                 Hold(from + i / (double)fps / 3);
+                // Around the point straight above, which stays in the picture.
+                if (eye != null) eye.Rotation = new Vector3(Mathf.DegToRad(75), Mathf.Tau * .25f * i / frames, 0);
                 await game.ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
                 if (i < 0) continue;
                 using var image = game.GetViewport().GetTexture().GetImage();
                 image.SavePng($"{pictures}/{i:000}.png");
             }
             player.ClearTestInput();
+            eye?.QueueFree();
             Weather.Release(zone);
             return _ok;
         }
@@ -290,7 +301,7 @@ internal static class StormChecks
         await Picture("low");
         WorldEffects.Use(full with { StormsLess = 100 });
         await Wait(.6);
-        Check(!sky.GustsForTest && sky.AirForTest.FogDensity < air * .6f && sky.Falls.Rage == 1f, $"{zone}: turned off it leaves the air clear, {sky.AirForTest.FogDensity:F4} and not {air:F4}");
+        Check(!sky.GustsForTest && sky.AirForTest.FogDensity < air && sky.Falls.Rage == 1f, $"{zone}: turned off it leaves the air clear, {sky.AirForTest.FogDensity:F4} and not {air:F4}");
         await Picture("off");
         WorldEffects.Use(full);
 
@@ -301,7 +312,7 @@ internal static class StormChecks
         {
             player.TeleportTo(house + Vector3.Up * .2f);
             await Wait(4);
-            Check(sky.ShelterForTest > .9f && sky.AirForTest.FogDensity < air * .7f, $"{zone}: under a roof the air is {sky.AirForTest.FogDensity / air:P0} as thick");
+            Check(sky.ShelterForTest > .9f && sky.AirForTest.FogDensity < air, $"{zone}: under a roof the air is {sky.AirForTest.FogDensity / air:P0} as thick");
             await Picture("inside");
         }
         else GD.Print($"STORM {zone}: nobody stands under a roof");
