@@ -231,7 +231,7 @@ internal sealed partial class GameServer
     private bool _partiesChanged;
 
     /// <summary>
-    /// Everyone hears of it at the end of this round. A raid of 72 comes about in 71 steps, and its whole list after each of them
+    /// Everyone hears of it at the end of this round. A raid of 24 comes about in 23 steps, and its whole list after each of them
     /// would be more than a game can take in at once.
     /// </summary>
     private void TellParties() => _partiesChanged = true;

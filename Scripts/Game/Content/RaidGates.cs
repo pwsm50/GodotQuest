@@ -35,6 +35,9 @@ internal sealed record RaidGate(string Key, string Zone, string Name, SpellDesti
     internal int Item { get; init; }
     /// <summary>The bosses who are there from the start.</summary>
     internal IEnumerable<int> First => Bosses.Where(b => !Later.Any(s => s.Boss == b));
+    /// <summary>How many players a private copy holds: as many as its biggest boss is tuned for.</summary>
+    internal int Most => _most > 0 ? _most : _most = Bosses.Select(b => RaidTuning.Find(b)?.Players ?? 0).DefaultIfEmpty().Max() is > 0 and var most ? most : PartyRoster.MostRaiders;
+    private int _most;
     /// <summary>In a copy the boss notices nobody farther away than this, in EverQuest's units, or 0 for its usual range.</summary>
     internal float WakeUnits { get; init; }
 
@@ -248,6 +251,7 @@ internal static class RaidCopies
 
     /// <summary>Somebody is locked, and the copy where they won is not there for them.</summary>
     internal static string Wait(RaidGate gate, long until) => $"You are locked out of {gate.Name} until {When(until)}.";
+    internal static string NoRoom(RaidGate gate) => $"{gate.Name} holds {gate.Most} players, and there is no room left.";
     internal const string Parted = "You no longer belong to that private raid.";
 }
 
@@ -271,7 +275,8 @@ internal enum CopyKind : byte { Alone, Group, Raid, Guild }
 
 /// <summary>One of the private copies that somebody at an entrance can go to.</summary>
 /// <param name="Open">It is there already.</param>
-internal readonly record struct CopyChoice(CopyPick Pick, CopyKind Kind, bool Open, int Inside)
+/// <param name="Most">How many it holds.</param>
+internal readonly record struct CopyChoice(CopyPick Pick, CopyKind Kind, bool Open, int Inside, int Most)
 {
     internal string Text
     {
@@ -280,7 +285,7 @@ internal readonly record struct CopyChoice(CopyPick Pick, CopyKind Kind, bool Op
             string whose = Kind.ToString().ToLowerInvariant();
             if (Pick == CopyPick.NewGuild) return "Open a new one for your guild";
             if (!Open) return Kind == CopyKind.Alone ? "Private" : $"Open for your {whose}";
-            return (Kind == CopyKind.Alone ? "Return to your copy" : $"Join your {whose}") + (Kind == CopyKind.Alone && Inside == 0 ? "" : $" ({Inside} inside)");
+            return (Kind == CopyKind.Alone ? "Return to your copy" : $"Join your {whose}") + (Kind == CopyKind.Alone && Inside == 0 ? "" : $" ({Inside} of {Most} inside)");
         }
     }
 }

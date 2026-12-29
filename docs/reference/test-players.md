@@ -10,13 +10,11 @@ Test players are other characters you can summon to try group and raid play alon
 | `/summongroup best 50 warrior cleric bard` | The classes you name first, and a sensible mix for the rest |
 | `/summonraid best 50` | A raid of 23 with all 14 classes and a free spot. Test players already here leave first |
 | `/summonraid small medium 50` | A raid of 11 and a free spot, for the smaller bosses |
-| `/summonraid large best 60` | 47 of them, eight groups |
-| `/summonraid full best 65` | 71 of them, twelve groups |
 | `/bot list` | Health, mana, level, gear and what each one is doing |
 | `/bot hold`, `/bot hunt` | Stop pulling mobs, start again |
 | `/bot clear` | All leave |
 
-Gear is `basic`, `medium` or `best`. Level is 1 up to the highest that the open expansions allow. After the count of `/bot`, words may come in any order. Without them you get basic gear and your own level, but at least 6. At most 71 of your test players can be present, and 142 of all players on a server.
+Gear is `basic`, `medium` or `best`. Level is 1 up to the highest that the open expansions allow. After the count of `/bot`, words may come in any order. Without them you get basic gear and your own level, but at least 6. At most 23 of your test players can be present, and 138 of all players on a server. In a private raid they count as players, so those for whom there is no room stay behind.
 
 ## Gear levels
 
@@ -70,7 +68,7 @@ Test players buff only as far as they still have half of their mana for the next
 
 These times are older than [the tuning for 24 players](raid-tuning.md), with EverQuest's numbers.
 
-Measured on 2026-12-28, before players got [EverQuest's health and mana](balance.md#health-and-mana), with `CAMP_CHECK_BOTS_ONLY=laterraid`, one boss at a time on open ground without its helpers or its own zone. One run each.
+Measured on 2026-12-28, before players got [EverQuest's health and mana](balance.md#health-and-mana), with `CAMP_CHECK_BOTS_ONLY=laterraid`, one boss at a time on open ground without its helpers or its own zone. One run each. The raids of 47 and 71 are from the time when a raid could hold 72.
 
 | Boss | Raid | Time | Deaths |
 | --- | --- | --- | --- |
@@ -87,18 +85,18 @@ Those who fall get up again ten seconds later, once nothing fights the raid. A r
 
 Seru feels only bane weapons. Fighters in medium and best gear take the best ones of the open expansions against such a creature and their own again after the fight. The look in their hands does not change.
 
-A full raid in a fight takes 6 to 8 ms of each frame on the test computer, without drawing it. 23 take 2 to 3 ms.
+23 of them in a fight take 2 to 3 ms of each frame on the test computer, without drawing it.
 
 ## Groups and raids
 
 - Say has a 30 m radius and combat text a 20 m radius, including floating numbers. Your own fights always show, at any distance. Group and raid chat are zone-wide. Use `/g` and `/rs` or `/raid`. Chat filters include Raid.
 - `/invite Kessa` starts a group. `/raidinvite Orlen` starts a raid with your current group. Both commands accept the current target if no name follows. Right-click a bot's target frame for the same choices. `/groupcreate` and `/raidcreate` start solo. Bots automatically accept. Membership lasts for the zone session.
-- `/summongroup` brings five grouped test players and `/summonraid` a raid of 23, 47 or 71, each with one free spot. You do not join by yourself. Send any of them a tell that contains the word invite, such as `/tell Orlen invite please`. The leader of that group invites you. In a raid whose group is full, the raid leader invites you to the raid instead. An ungrouped test player starts a group with you. A window then offers Join Group or Join Raid, and Deny Invite. It closes by itself if the spot is gone. Other NPCs answer that they are not in a group.
+- `/summongroup` brings five grouped test players and `/summonraid` a raid of 23 or 11, each with one free spot. You do not join by yourself. Send any of them a tell that contains the word invite, such as `/tell Orlen invite please`. The leader of that group invites you. In a raid whose group is full, the raid leader invites you to the raid instead. An ungrouped test player starts a group with you. A window then offers Join Group or Join Raid, and Deny Invite. It closes by itself if the spot is gone. Other NPCs answer that they are not in a group.
 - For a whole-party invite, try `/bot 3`, `/bot group Orlen Tavin`, `/invite Kessa`, then `/raidinvite Tavin`. Orlen accepts on behalf of both bots. Existing groups take an empty raid group where possible. The full party must fit together.
-- Groups hold six, raids twelve groups and 72 in all, as in EverQuest. The raid window shows four groups and adds more as the raid grows. Its leader always finds an empty one to drag members to. A star identifies a group leader and a diamond the raid leader. The raid leader can drag members between groups, drop on a member to swap when full, and right-click a member to appoint group leaders or remove raiders. `/groupleader Name` promotes within the current group of the named player.
+- Groups hold six, raids four groups and 24 in all, because every raid boss is [tuned](raid-tuning.md) for that many at most. A star identifies a group leader and a diamond the raid leader. The raid leader can drag members between groups, drop on a member to swap when full, and right-click a member to appoint group leaders or remove raiders. `/groupleader Name` promotes within the current group of the named player.
 - Group leaders use `/kick Name` for their own members. Removed raiders remain ungrouped until moved or invited into a group. A group leader in a raid can invite outsiders to their own group while the raid has room. Only the raid leader can use `/raidinvite` and `/raidkick Name`. `/raiddisband` preserves parties. `/leave` exits the group and the raid, as does Leave group or Leave raid in the right-click menu of your own target frame. The next member in line takes over a free lead. A group or raid of one ends.
 - Right-click the raid window or use `/raidloot leader`, `/raidloot roundrobin`, `/raidloot free`, `/raidloot random` or `/raidloot roll 100`. Policies apply to new kills. Each corpse is one award including coin. Leader assignment uses the loot window dropdown and blocks bulk collection. Free for all is the default. Bots wait 10–20 seconds to claim leftovers. Rolls are independent from 1 through the selected maximum with a random tiebreak. Awards to temporary bots go to their own temporary inventory and wallet. They disappear with the bots. Disbanding releases unclaimed loot for normal collection.
-- Drag a side or corner of the raid window to rearrange it. Groups wrap from one to six side by side, and members from one to six side by side within a group. The rows never change size. Raiders without a group are in a red box below. The raid leader moves the window by the space around the members, everyone else by any part of it.
+- Drag a side or corner of the raid window to rearrange it. Groups wrap from one to four side by side, and members from one to six side by side within a group. The rows never change size. Raiders without a group are in a red box below. The raid leader moves the window by the space around the members, everyone else by any part of it.
 - PartyRoster enforces permissions, GameplaySession.Parties connects chat and target actions, GameplaySession.Invites answers tells and summons parties, PartyWindows builds frames and drag targets, and LootLedger handles distribution. PartyChecks runs inside BotChecks and covers thresholds, invites, roles, full group swaps, disbanding, loot, invites and changes of leader. CAMP_CHECK_PARTY_ONLY=1 with the self-test runs it alone, works both windows with real pointer events, and captures them when there is a display. On a server, `GameServer.Parties.cs` keeps the groups.
 
 ## Development

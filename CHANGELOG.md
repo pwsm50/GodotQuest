@@ -1,5 +1,12 @@
 # EverQuest changelog
 
+## Unreleased — Raids of 24
+
+- A raid holds 24 players in four groups. It held 72 before.
+- A private raid holds 24 players too, and those of the small raids, such as Phinigel's, hold 12. The window at the entrance shows how many of them are inside.
+- `/summonraid` brings 23 test players, and `/summonraid small` 11. `large` and `full` are gone.
+- Game and server have to be updated together.
+
 ## Unreleased — Round hills and dunes
 
 - The ground of the outdoor zones no longer has sharp points and edges. Dunes, hills and ridges are round, both to look at and to walk on. Ground beside walls, trees, buildings and shores stays as it was, and so do steep cliffs.

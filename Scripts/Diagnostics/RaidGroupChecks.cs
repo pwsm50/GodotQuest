@@ -38,7 +38,7 @@ internal static class RaidGroupChecks
                     case Msg.CopyList:
                         r.ReadString();
                         string why = r.ReadString();
-                        List = (why, Enumerable.Range(0, r.ReadByte()).Select(_ => new CopyChoice((CopyPick)r.ReadByte(), (CopyKind)r.ReadByte(), r.ReadBoolean(), r.ReadUInt16())).ToList());
+                        List = (why, Enumerable.Range(0, r.ReadByte()).Select(_ => new CopyChoice((CopyPick)r.ReadByte(), (CopyKind)r.ReadByte(), r.ReadBoolean(), r.ReadUInt16(), 24)).ToList());
                         break;
                     case Msg.CopyGone: Gone.Add((r.ReadString(), r.ReadString())); break;
                     case Msg.RaidWaits:
@@ -137,7 +137,8 @@ internal static class RaidGroupChecks
         check(all.Count == Count, $"{Count} players are on the server besides the game");
 
         // ---- a raid that comes at once
-        for (int i = 1; i < 23; i++) await Invite(all[0], all[i], raid: true);
+        var raid = all.Take(23).Where(r => r != all[12]).ToList();
+        foreach (var r in raid.Skip(1)) await Invite(all[0], r, raid: true);
         await app.TravelAsync(app.World!, vox.Out.Zone, vox.Out);
         async Task Real(Func<WorldSession, bool> there, string what)
         {
@@ -150,36 +151,41 @@ internal static class RaidGroupChecks
         Party(all[0], PartyAct.RaidInvite, Game().Character.Name);
         await wait(.5);
         app.Online!.Tell(Msg.PartyAnswer, w => w.Write(true));
-        await until(() => Game().Parties.Raiders.Count() == 24, "the raid of 24", 10);
+        await until(() => Game().Parties.Raiders.Count() == 23, "the raid", 10);
         Game().Invitation.Hide();
-        var raid = all.Take(23).ToList();
         var places = await Task.WhenAll(raid.Select(r => Ask(r, vox)));
         string place = places[0].Place;
-        check(place != "" && places.All(p => p.Place == place && p.Why == ""), "23 of a raid click in the same moment and come to one copy: " + place);
+        check(place != "" && places.All(p => p.Place == place && p.Why == ""), "22 of a raid click in the same moment and come to one copy: " + place);
         await EnterAll(raid, place);
         Game().ComeToGate(vox, null);
         await until(() => Game().Gate.ChoicesForTest.Count > 0, "the choices", 5);
-        check(Game().Gate.PrivateForTest.Text == "Join your raid (23 inside)" && Game().Gate.ChoicesForTest.Count == 1, "the real game is offered: " + Game().Gate.PrivateForTest.Text);
+        check(Game().Gate.PrivateForTest.Text == "Join your raid (22 of 24 inside)" && Game().Gate.ChoicesForTest.Count == 1, "the real game is offered: " + Game().Gate.PrivateForTest.Text);
         await picture("raids-join", .5);
-        Game().Gate.Offer("", [new(CopyPick.Guild, CopyKind.Guild, true, 14), new(CopyPick.Party, CopyKind.Raid, true, 9), new(CopyPick.NewGuild, CopyKind.Guild, false, 0)]);
+        Game().Gate.Offer("", [new(CopyPick.Guild, CopyKind.Guild, true, 14, 24), new(CopyPick.Party, CopyKind.Raid, true, 9, 24), new(CopyPick.NewGuild, CopyKind.Guild, false, 0, 24)]);
         await picture("raids-choice", .1);
-        Game().Gate.Offer($"You are locked to this copy until {RaidCopies.When(RaidCopies.Until(72))}.", [new(CopyPick.Own, CopyKind.Alone, true, 0)]);
+        Game().Gate.Offer($"You are locked to this copy until {RaidCopies.When(RaidCopies.Until(72))}.", [new(CopyPick.Own, CopyKind.Alone, true, 0, 24)]);
         await picture("raids-locked", .1);
         await EnterAll([all[1]], vox.Out.Zone);
-        await until(() => Game().Gate.PrivateForTest.Text == "Join your raid (22 inside)", "the new number", 6);
+        await until(() => Game().Gate.PrivateForTest.Text == "Join your raid (21 of 24 inside)", "the new number", 6);
         check(true, "the number follows while the window is open");
         await EnterAll([all[1]], place);
         Game().Gate.PrivateForTest.EmitSignal(BaseButton.SignalName.Pressed);
         await Real(w => w.Place == place, "the raid's copy");
-        await until(() => Game().OtherPlayers.Count() == 23, "all the others", 20);
-        check(true, "a raid of 24 stands in one copy, and the real game sees 23 others");
+        await until(() => Game().OtherPlayers.Count() == 22, "all the others", 20);
+        check(true, "the raid stands in one copy, and the real game sees 22 others");
 
         // ---- later ones
         check(Texts(await Look(all[23], vox)) == "Private", "somebody without a raid is offered a copy of their own");
         await Invite(all[0], all[23], raid: true);
-        check(Texts(await Look(all[23], vox)) == "Join your raid (24 inside)" && (await Ask(all[23], vox)).Place == place && await Enter(all[23], place) == null, "somebody invited later comes to the same copy");
+        check(Texts(await Look(all[23], vox)) == "Join your raid (23 of 24 inside)" && (await Ask(all[23], vox)).Place == place && await Enter(all[23], place) == null, "somebody invited later comes to the same copy");
         var alone = await Ask(all[24], vox);
         check(alone.Place != "" && alone.Place != place && await Enter(all[24], alone.Place) == null, "somebody who clicks before the invitation has a copy of their own");
+        all[0].Heard.Clear();
+        Party(all[0], PartyAct.RaidInvite, all[24].Name);
+        await until(() => all[0].Heard.Contains("The raid is full."), "the answer that the raid is full", 5);
+        check(all[24].Offer == "", "nobody can be invited into a raid of 24");
+        Party(all[11], PartyAct.Leave);
+        await EnterAll([all[11]], vox.Out.Zone);
         await Invite(all[0], all[24], raid: true);
         await EnterAll([all[24]], vox.Out.Zone);
         check((await Ask(all[24], vox)).Place == place && await Enter(all[24], place) == null, "and with the raid from then on, once they come out");
@@ -221,7 +227,7 @@ internal static class RaidGroupChecks
         await Kill(all[1], vox);
         var there = all.Where(r => r.Zone == place).ToList();
         await until(() => there.All(r => r.Waits.ContainsKey(vox.Bosses[0])) && Game().RaidWaits.Count == 1, "word of the lockout to all", 10);
-        check(there.Count == 23 && !all[22].Waits.ContainsKey(vox.Bosses[0]), $"{there.Count + 1} players are locked, those outside are not");
+        check(there.Count == 21 && !all[22].Waits.ContainsKey(vox.Bosses[0]), $"{there.Count + 1} players are locked, those outside are not");
         check(Texts(await Look(all[22], vox)) == "Private", "somebody who has left is free for another copy");
         await Invite(all[0], all[22], raid: true);
         check(Texts(await Look(all[22], vox)).StartsWith("Join your raid ("), "somebody who joins a raid that is locked is offered its copy");
@@ -259,6 +265,25 @@ internal static class RaidGroupChecks
         await EnterAll(all.Skip(6).Take(6).Where(r => r != all[7]), naggy.Out.Zone);
         check((await Task.WhenAll(all.Take(12).Where(r => r.Zone == naggy.Out.Zone).Select(r => Ask(r, naggy)))).All(a => a.Place == one.Place), "and so are all the rest");
 
+        // ---- a raid that is too big for a small boss
+        var phinigel = RaidGates.Of("phinigel")!;
+        await EnterAll(all.Take(13), phinigel.Out.Zone);
+        await Invite(all[0], all[12], raid: true);
+        await wait(.5);
+        var fit = await Task.WhenAll(all.Take(13).Select(r => Ask(r, phinigel)));
+        int late = Array.FindIndex(fit, a => a.Place == "");
+        check(phinigel.Most == 12 && vox.Most == 24 && fit.Count(a => a.Place != "") == 12 && fit[late].Why == RaidCopies.NoRoom(phinigel), "12 of a raid of 13 get a place at Phinigel's entrance: " + fit[Math.Max(0, late)].Why);
+        await EnterAll(all.Take(13).Where((_, i) => i != late), fit.First(a => a.Place != "").Place);
+        check((await Ask(all[late], phinigel)).Place == "", "it is still full once they are inside");
+        var cut = all.Take(12).First(r => r != all[late] && r != all[0]);
+        cut.Net.CutForTest();
+        await wait(1);
+        check((await Ask(all[late], phinigel)).Place == "", "the place of somebody who has lost the connection is not given away");
+        await cut.Net.ResumeAsync();
+        check(await Enter(cut, fit.First(a => a.Place != "").Place) == null, "and they come back to it");
+        await EnterAll([cut], phinigel.Out.Zone);
+        check((await Ask(all[late], phinigel)).Place != "" && (await Ask(cut, phinigel)).Place == "", "once somebody leaves, the last one gets in");
+
         // ---- guilds
         await EnterAll(all.Take(12), naggy.Out.Zone);
         Party(all[0], PartyAct.Disband);
@@ -276,12 +301,12 @@ internal static class RaidGroupChecks
         check(Texts(await Look(all[1], naggy)) == "Private, Open for your guild", "a rank with the permission may");
         var guilds = await Ask(all[1], naggy, CopyPick.Guild);
         check(guilds.Place != "" && await Enter(all[1], guilds.Place) == null && all[2].Heard.Any(t => t.Contains("has opened Nagafen's Lair for the guild")), "it is opened, and the guild hears of it");
-        check(Texts(await Look(all[2], naggy)) == "Join your guild (1 inside)" && (await Ask(all[2], naggy)).Place == guilds.Place && await Enter(all[2], guilds.Place) == null, "a member alone comes there with any click");
+        check(Texts(await Look(all[2], naggy)) == "Join your guild (1 of 24 inside)" && (await Ask(all[2], naggy)).Place == guilds.Place && await Enter(all[2], guilds.Place) == null, "a member alone comes there with any click");
         check(Texts(await Look(all[4], naggy)) == "Private", "nobody else is offered it");
         await Invite(all[4], all[3], raid: false);
         var party = await Ask(all[4], naggy);
         check(party.Place != guilds.Place && await Enter(all[4], party.Place) == null, "their friend from outside the guild opens one for the group");
-        check(Texts(await Look(all[3], naggy)) == "Join your guild (2 inside), Join your group (1 inside)", "who belongs to both chooses, the guild first: " + Texts(all[3].List!.Value));
+        check(Texts(await Look(all[3], naggy)) == "Join your guild (2 of 24 inside), Join your group (1 of 24 inside)", "who belongs to both chooses, the guild first: " + Texts(all[3].List!.Value));
         check((await Ask(all[3], naggy, CopyPick.Party)).Place == party.Place && (await Ask(all[3], naggy, CopyPick.Guild)).Place == guilds.Place, "and each button leads to its own");
         await Enter(all[3], guilds.Place);
         Guild(all[0], GuildAct.Remove, all[3].Name);
@@ -291,7 +316,7 @@ internal static class RaidGroupChecks
         await Kill(all[1], naggy);
         await until(() => all[2].Waits.ContainsKey(naggy.Bosses[0]), "word of the lockout", 5);
         await EnterAll([all[2]], naggy.Out.Zone);
-        check(Texts(await Look(all[2], naggy)) == "Join your guild (1 inside)" && Texts(await Look(all[0], naggy)) == "Private, Open for your guild", "the winners go back to it, and the others may open the next one");
+        check(Texts(await Look(all[2], naggy)) == "Join your guild (1 of 24 inside)" && Texts(await Look(all[0], naggy)) == "Private, Open for your guild", "the winners go back to it, and the others may open the next one");
         string stray = (await Ask(all[8], naggy)).Place;
 
         // ---- the server stops and starts again
@@ -304,12 +329,12 @@ internal static class RaidGroupChecks
         await until(() => all[1].Waits.ContainsKey(naggy.Bosses[0]) && all[13].Waits.ContainsKey(vox.Bosses[0]), "the lockouts after the restart", 10);
         check(Texts(await Look(all[13], vox)) == "Return to your copy" && (await Ask(all[13], vox)).Place == place && await Enter(all[13], place) == null, "after a restart the lockout leads to the same copy, without a raid too");
         check((await Ask(all[19], vox)).Place == "", "whoever was removed still waits outside");
-        check(Texts(await Look(all[1], naggy)) == "Join your guild (0 inside)" && (await Ask(all[1], naggy)).Place == guilds.Place, "the guild's copy is still there");
+        check(Texts(await Look(all[1], naggy)) == "Join your guild (0 of 24 inside)" && (await Ask(all[1], naggy)).Place == guilds.Place, "the guild's copy is still there");
         check(await Enter(all[8], stray) == RaidCopies.Gone && !File.Exists(Path.Combine(files, "zones", stray + ".json")), "a copy without a victory ended with the server");
         await EnterAll([all[8]], naggy.Out.Zone);
         for (int i = 14; i < 18; i++) await Invite(all[13], all[i], raid: false);
         await Invite(all[13], all[24], raid: false);
-        check(Texts(await Look(all[24], vox)) == "Join your group (1 inside)", "a new member of a group that is mostly locked goes with it");
+        check(Texts(await Look(all[24], vox)) == "Join your group (1 of 24 inside)", "a new member of a group that is mostly locked goes with it");
         await app.TravelAsync(app.World!, vox.Out.Zone, vox.Out);
         await Real(w => w.Place == vox.Out.Zone, "the entrance");
         Game().AskForCopy(vox);

@@ -292,15 +292,20 @@ public partial class GameplaySession
         if (Online != null) { Online.Tell(Msg.CopyAsk, w => { w.Write(gate.Key); w.Write(able); w.Write((byte)CopyPick.Look); }); return; }
         bool kept = KeptCopy(gate) != null;
         long until = LockedUntil(gate);
-        OfferCopies(gate, until > 0 && !kept ? RaidCopies.Wait(gate, until) : "", until > 0 && !kept ? [] : [new(kept ? CopyPick.Own : CopyPick.Party, CopyKind.Alone, kept, 0)]);
+        OfferCopies(gate, until > 0 && !kept ? RaidCopies.Wait(gate, until) : "", until > 0 && !kept ? [] : [new(kept ? CopyPick.Own : CopyPick.Party, CopyKind.Alone, kept, 0, gate.Most)]);
     }
+
+    /// <summary>How many more test players may come into this private copy.</summary>
+    private int BotRoom => _world.Copy != null && _world.Gate is { } gate ? Math.Max(0, gate.Most - 1 - _bots.Count - OtherPlayers.Count()) : int.MaxValue;
+    private string? WhyNoBots(int count) => count > BotRoom ? RaidCopies.NoRoom(_world.Gate!) : null;
 
     private long LockedUntil(RaidGate gate) => Escape.DebugEnabled ? 0 : RaidCopies.LockedUntil(gate, RaidWaits);
 
     private void OfferCopies(RaidGate gate, string why, IReadOnlyList<CopyChoice> choices)
     {
         long until = LockedUntil(gate);
-        Gate.Offer(why != "" ? why : until > 0 ? $"You are locked to this copy until {RaidCopies.When(until)}." : "", choices);
+        int raid = Parties.InRaid(Character) ? Parties.Raiders.Count() : 1;
+        Gate.Offer(why != "" ? why : until > 0 ? $"You are locked to this copy until {RaidCopies.When(until)}." : raid > gate.Most ? $"This raid is for {gate.Most} players. Yours has {raid}." : "", choices);
     }
 
     /// <summary>Wants to go into a private copy, a new one or one that is there already.</summary>
@@ -357,7 +362,8 @@ public partial class GameplaySession
                 break;
             case Msg.CopyList:
                 string key = r.ReadString(), reason = r.ReadString();
-                var choices = Enumerable.Range(0, r.ReadByte()).Select(_ => new CopyChoice((CopyPick)r.ReadByte(), (CopyKind)r.ReadByte(), r.ReadBoolean(), r.ReadUInt16())).ToList();
+                int most = RaidGates.Of(key)?.Most ?? 0;
+                var choices = Enumerable.Range(0, r.ReadByte()).Select(_ => new CopyChoice((CopyPick)r.ReadByte(), (CopyKind)r.ReadByte(), r.ReadBoolean(), r.ReadUInt16(), most)).ToList();
                 if (Gate.Visible && _askedGate is var (asked, _) && asked.Key == key) OfferCopies(asked, reason, choices);
                 break;
             case Msg.CopyGone: EndCopy(r.ReadString(), r.ReadString()); break;
