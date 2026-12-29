@@ -1,5 +1,9 @@
 # EverQuest changelog
 
+## Unreleased — A window for your factions
+
+Press R, use the Factions button on the character sheet or type `/factions`. The standings that changed last come first, with how much and how long ago, and those of the latest kill are highlighted. The top shows which faction your target, or your last one, belongs to and what killing it changes. All lists every faction, and the search looks through all of them. Hover a faction to see what its number is made of and who in the zone belongs to it.
+
 ## Unreleased — Faction messages you can see
 
 After a kill, the chat now says first who died and how much experience you got, then which standings changed, then the loot. Before, the faction lines came first and got lost above the loot and the sales. They are green now and have their own kind, Faction, which each chat window can show or hide. A kill that gives no experience is named as well.

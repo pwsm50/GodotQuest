@@ -122,7 +122,7 @@ internal static class HoverChecks
                 float width = sheet.IdentityForTest.GetThemeFont("font").GetStringSize(longest, fontSize: 22).X;
                 if (width > sheet.IdentityForTest.Size.X) Check(false, $"{longest} fits below the name");
             }
-        Check(sheet.WindowButtonsForTest.Select(b => b.Text).SequenceEqual(["Skills", "Loot", "Book", "Journal"]), "the buttons for the other windows have their names");
+        Check(sheet.WindowButtonsForTest.Select(b => b.Text).SequenceEqual(["Skills", "Loot", "Book", "Journal", "Lockouts", "Factions"]), "the buttons for the other windows have their names");
         var panel = (Control)sheet.CloseForTest.GetParent();
         var controls = sheet.WindowButtonsForTest.Append(sheet.CloseForTest).Append(sheet.DeleteForTest).Concat(Enumerable.Range(0, 12).Select(sheet.CellForTest)).ToList();
         Check(controls.All(a => panel.GetGlobalRect().Encloses(a.GetGlobalRect()) && controls.All(b => a == b || !a.GetGlobalRect().Intersects(b.GetGlobalRect()))) && sheet.RowsForTest.All(r => controls.All(b => !r.GetGlobalRect().Intersects(b.GetGlobalRect()))), "no button covers another or a number");
