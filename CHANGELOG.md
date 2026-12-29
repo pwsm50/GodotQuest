@@ -5,6 +5,13 @@
 - The main hotbar shows the key of each slot in its top right corner, and follows changes under Escape, Controls.
 - The hotbar you choose with Page Up and Page Down stays the main one after zoning, dying, logging out and restarting. It used to go back to the first. With several hotbars its frame is always golden.
 
+## Unreleased — Chardok's banners no longer flicker
+
+- The lower part of the banners in Chardok flickered between light and dark, because their front and back were drawn in the same spot. Now each side shows only from its own side, in every zone that has such banners, fences or pools. No zone has to be prepared again. See [sheets back to back](docs/reference/texture-looks.md#sheets-back-to-back).
+## Unreleased — No targets through walls
+
+- Tab and the keys for the nearest player and villager no longer find anybody behind walls, ground or closed doors. In debug mode they still do. See [controls](docs/reference/controls.md#targets).
+
 ## Unreleased — Hornets of the burned forests
 
 - Half of the roaming hornets of the Burning Woods now live in the burned forests of the southwest and roam all of them, also in worlds that were saved before.

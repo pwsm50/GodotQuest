@@ -30,6 +30,8 @@ For new code:
 | T | The target before this one. Again swaps the two |
 | Tab | The next creature in front of you, up to 140 m away. A fight within 70 m goes first |
 
+- Tab, F7 and F10 only find whom the camera or your character can see. Walls, ground and closed doors hide who is behind them, except in debug mode, which on a server takes the host's word. A target you have stays when it goes behind a wall, and T, F2 to F6 and the commands with a name still reach it.
+- An invisible barrier in the zone's own data hides creatures from Tab as it already stops spells. Leaves without collision do not hide anybody.
 - T skips whoever has died, left the zone or can no longer be seen. The last eight targets are remembered until you change zones.
 - Targets belong to each player's own game, on a server too. A group member in another zone cannot be targeted.
 - Code: `Scripts/Game/GameplaySession.Targets.cs`.

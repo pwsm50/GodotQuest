@@ -456,7 +456,14 @@ internal static class OnlineChecks
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "maptarget")
             {
                 await Until(() => game.HasCreatures, "the server's creatures", 30);
-                await MapTargetChecks.World(game, app.World!, Check, name => Picture(name, .4));
+                await MapTargetChecks.World(game, app.World!, Check, name => Picture(name, .4), async () =>
+                {
+                    if (app.Online!.MayDebug) return;
+                    game.Escape.SetDebugEnabled(true);
+                    Check(!game.CycleTarget(), "without the host's word debug mode does not open the walls");
+                    Tell("debug " + game.Character.Name);
+                    await Until(() => app.Online!.MayDebug, "word of the debug tools", 5);
+                });
                 return failures == 0;
             }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "waypoint")
