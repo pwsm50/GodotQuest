@@ -71,6 +71,8 @@ internal sealed partial class Sea : Node3D
         foreach (var material in _materials)
         {
             material.SetShaderParameter("wave", _waves.Waves);
+            material.SetShaderParameter("wave_bend", _waves.Bend);
+            material.SetShaderParameter("wave_group", _waves.Group);
             material.SetShaderParameter("wave_chop", _waves.Rough);
         }
     }

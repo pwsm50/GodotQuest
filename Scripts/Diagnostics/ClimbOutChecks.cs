@@ -38,7 +38,7 @@ internal static class ClimbOutChecks
         if (world.Water is not { } water) { GD.Print($"CLIMBOUT ok   {world.ZoneCode} has no water"); return true; }
         game.Character.DebugUnkillable = true;
         int failures = 0;
-        var shores = Shores(world, water);
+        var shores = await Shores(world, water);
         // By height over the water: what everybody must get onto, and what is too high.
         var kinds = new (string Name, Func<Shore, bool> Is, bool Must)[]
         {
@@ -99,10 +99,11 @@ internal static class ClimbOutChecks
     }
 
     /// <summary>Places at the surface of deep water, a little way off from something solid.</summary>
-    private static List<Shore> Shores(WorldSession world, ZoneRegions water)
+    private static async Task<List<Shore>> Shores(WorldSession world, ZoneRegions water)
     {
         var found = new List<Shore>();
         var rng = new Random(11);
+        var watch = System.Diagnostics.Stopwatch.StartNew();
         var b = world.Meta.Bounds;
         var space = world.WorldRoot.GetWorld3D().DirectSpaceState;
         bool Ray(Vector3 from, Vector3 to, out Vector3 at, out Vector3 normal)
@@ -114,6 +115,12 @@ internal static class ClimbOutChecks
         }
         for (int i = 0; i < 1500000 && found.Count < 600; i++)
         {
+            // A game that stands still for ten seconds loses its server.
+            if (watch.ElapsedMilliseconds > 50)
+            {
+                await world.ToSignal(world.GetTree(), SceneTree.SignalName.PhysicsFrame);
+                watch.Restart();
+            }
             var p = new Vector3(Mathf.Lerp(b.MinX, b.MaxX, rng.NextSingle()), Mathf.Lerp(b.MinY, b.MaxY, rng.NextSingle()), Mathf.Lerp(b.MinZ, b.MaxZ, rng.NextSingle()));
             if (!water.Contains(p)) continue;
             float top = p.Y;

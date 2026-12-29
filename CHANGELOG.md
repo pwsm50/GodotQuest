@@ -1,5 +1,10 @@
 # EverQuest changelog
 
+## Unreleased — Open water without a grid, and whitecaps
+
+- Large waters no longer look like a grid of straight lines. Crests are curved, and they swell and die away.
+- Waves break on open water, away from any shore: a few in clear weather on the ocean, more in rain, most in a storm, fewer on lakes. Everybody on a server sees the same ones. Shore foam is unchanged. See [waves](docs/reference/waves.md).
+
 ## Unreleased — Round hills and dunes
 
 - The ground of the outdoor zones no longer has sharp points and edges. Dunes, hills and ridges are round, both to look at and to walk on. Ground beside walls, trees, buildings and shores stays as it was, and so do steep cliffs.

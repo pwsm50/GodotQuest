@@ -21,6 +21,11 @@ internal sealed class SeaWaves(string zone)
 
     /// <summary>For each wave: the direction times 2 pi / length, the phase, and the height in metres.</summary>
     internal readonly Vector4[] Waves = new Vector4[Count];
+    /// <summary>What keeps a wave from being one straight crest after the other without end: Bend curves its crests by up to
+    /// <see cref="Bow"/>, and Group makes it swell and die away along and across them. Direction times 2 pi / length, and the phase.</summary>
+    internal readonly Vector4[] Bend = new Vector4[Count], Group = new Vector4[Count];
+    /// <summary>In radians of the wave.</summary>
+    private const float Bow = 1.7f;
     /// <summary>From nothing to one: how hard the wind has blown lately. A storm is 1.</summary>
     internal float Rough { get; private set; }
 
@@ -70,6 +75,17 @@ internal sealed class SeaWaves(string zone)
             // Deep water: long waves run faster than short ones.
             double phase = i * 2.4 - Math.Sqrt(9.81 * k) * seconds;
             Waves[i] = new Vector4((float)(Math.Cos(_way + turn) * k), (float)(Math.Sin(_way + turn) * k), (float)(phase - Math.Floor(phase / Math.Tau) * Math.Tau), share * (i < Long ? far : near));
+            // Both move with the energy of the wave, at half the speed of its crests.
+            double go = .5 * Math.Sqrt(9.81 / k) * seconds;
+            Bend[i] = Slow(k / (4.7 + .37 * i), 1.25 - .4 * (i % 3), 3.1 * i);
+            Group[i] = Slow(k / (3.1 + .23 * (i * 3 % 5)), -.95 + .45 * (i % 4), 1.7 * i + 1);
+
+            // Turned away from the way of the wave by so much, so mostly across it.
+            Vector4 Slow(double q, double aside, double start)
+            {
+                double angle = start - q * Math.Cos(aside) * go;
+                return new Vector4((float)(Math.Cos(_way + turn + aside) * q), (float)(Math.Sin(_way + turn + aside) * q), (float)(angle - Math.Floor(angle / Math.Tau) * Math.Tau), 0f);
+            }
         }
     }
 
@@ -82,8 +98,10 @@ internal sealed class SeaWaves(string zone)
         for (int i = 0; i < Count; i++)
         {
             var w = Waves[i];
-            float angle = w.X * x + w.Y * z + w.Z;
-            lift += w.W * (i < Long ? size * MathF.Sqrt(size) : size) * (MathF.Sin(angle) - .2f * MathF.Cos(2f * angle));
+            var (b, g) = (Bend[i], Group[i]);
+            float angle = w.X * x + w.Y * z + w.Z + Bow * MathF.Sin(b.X * x + b.Y * z + b.Z);
+            float swell = .7f + .5f * MathF.Sin(g.X * x + g.Y * z + g.Z);
+            lift += w.W * swell * (i < Long ? size * MathF.Sqrt(size) : size) * (MathF.Sin(angle) - .2f * MathF.Cos(2f * angle));
         }
         return lift;
     }
