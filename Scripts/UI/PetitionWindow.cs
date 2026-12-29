@@ -40,7 +40,7 @@ internal sealed partial class PetitionWindow : CanvasLayer, ILook
     {
         Layer = 24;
         var root = Root(this, "PetitionWindow");
-        var p = Window(root, Wide, High, "PETITIONS", "Help from the game masters", "note", Close, out _badge, out _);
+        var p = Window(root, Wide, High, "PETITIONS", "Help from the game masters", "book", Close, out _badge, out _);
         _tabs = Enum.GetValues<PetitionTab>().Select((tab, i) => Btn(p, tab.ToString(), Left + i * 210, Top, 200, 58, () => Choose(tab), size: 23)).ToArray();
         _cases = At(p, new Control { MouseFilter = Control.MouseFilterEnum.Ignore }, 0, 0, Wide, High);
         Scroll(_cases, Left, Top + 78, ListWide, Foot - Top - 78 + 66, out _list);
@@ -188,7 +188,7 @@ internal sealed partial class PetitionWindow : CanvasLayer, ILook
             row.AddThemeStyleboxOverride("panel", Style("ffffff06", "ffffff00"));
             _rows.AddChild(row);
             Txt(row, Staff.Tag((byte)one.Rank) + one.Name, 18, 0, 290, 62, 24, one.Rank == StaffRank.None ? White : Gold, true);
-            Txt(row, $"{one.About}  ·  {one.Place}{(one.State == "" ? "" : $"  ·  {one.State}")}", 320, 0, 490, 62, 21, Muted);
+            Txt(row, $"{(one.State == "" ? "" : $"{one.State}  ·  ")}{one.About}  ·  {one.Place}", 320, 0, 490, 62, 21, Muted);
             int x = 820;
             void Order(string text, int wide, Action click) { Btn(row, text, x, 8, wide, 46, click, size: 20); x += wide + 8; }
             Order("Tell", 80, () => Whisper(one.Name));
