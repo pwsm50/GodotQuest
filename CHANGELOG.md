@@ -3,6 +3,7 @@
 ## Unreleased — Not for sale
 
 - Each item on a merchant's Sell tab has a "Not for sale" button. It keeps every item of that kind from all merchants and from auto-sell until it is clicked again. The character remembers it. See [merchants](docs/reference/merchants.md#prices).
+
 ## Unreleased — Settings stay as they are
 
 - Turn radius and 20 other settings no longer go back to their first values after zoning. It happened after turning back from a zone line, and lasted until the game was started again.
