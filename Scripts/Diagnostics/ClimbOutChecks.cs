@@ -22,9 +22,10 @@ internal static class ClimbOutChecks
         await until(() => game.IsShared && game.HasCreatures, "the zone from the server", 120);
         check(await friend.EnterAsync(character, "freporte", look, game.MoveNow()) == null, "the friend comes to East Freeport");
         // The stand-in model has no swimming animation, so what counts is where they are.
-        int below = 0, above = 0;
-        friend.Moved += (_, move) => { if (app.World.Water!.Contains(new Vector3(move.X, move.Y + .5f, move.Z))) below++; else above++; };
+        var heard = new List<Vector3>();
+        friend.Moved += (_, move) => heard.Add(new(move.X, move.Y, move.Z));
         check(await Run(game, app.World, 3), "the player gets out of the water everywhere");
+        int below = heard.Count(p => app.World.Water!.Contains(p + Vector3.Up * .5f)), above = heard.Count - below;
         check(below > 5 && above > 5, $"the friend sees them in the water ({below} times) and out of it ({above} times)");
         check(app.Online is { } && player.FallRescueCount == 0, "and the server lets them");
     }

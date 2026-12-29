@@ -433,19 +433,19 @@ internal sealed partial class ContactList : Control
 
     public override void _Draw()
     {
-        var plain = Typeface(false, false, 0);
+        var plain = Skin.Face(false);
         int first = Math.Max(0, _scroll.ScrollVertical / RowHeight), last = Math.Min(_rows.Count, (int)((_scroll.ScrollVertical + _scroll.Size.Y) / RowHeight) + 1);
         for (int i = first; i < last; i++)
         {
             var c = _rows[i];
             float y = i * RowHeight;
             bool chosen = c.Id == _chosen;
-            if (chosen || i == _hover) DrawRect(new Rect2(6, y + 3, Size.X - 20, RowHeight - 6), new Color(chosen ? "3a2f1d" : "1c1b1e"));
-            if (chosen) DrawRect(new Rect2(6, y + 3, 5, RowHeight - 6), new Color(Gold));
+            if (chosen || i == _hover) DrawRect(new Rect2(6, y + 3, Size.X - 20, RowHeight - 6), Skin.RowMark(chosen));
+            if (chosen) DrawRect(new Rect2(6, y + 3, 5, RowHeight - 6), Skin.Lines(Gold));
             DrawTextureRect(ZoneMapView.Dot, new Rect2(16, y + 11, 38, 38), false, ZoneMapView.ToneOf(c.Kind));
-            DrawString(plain, new Vector2(60, y + 39), c.Name, HorizontalAlignment.Left, 292, 25, new Color(chosen ? Gold : "d9d2c4"));
-            DrawString(plain, new Vector2(362, y + 38), $"Lvl {c.Level}", HorizontalAlignment.Left, 80, 22, new Color("8d8475"));
-            DrawString(plain, new Vector2(Size.X - 136, y + 38), $"{c.Distance:0} m", HorizontalAlignment.Right, 110, 22, new Color("9e9585"));
+            DrawString(plain, new Vector2(60, y + 39), c.Name, HorizontalAlignment.Left, 292, 25, Skin.Ink(chosen ? Gold : "d9d2c4"));
+            DrawString(plain, new Vector2(362, y + 38), $"Lvl {c.Level}", HorizontalAlignment.Left, 80, 22, Skin.Ink("8d8475"));
+            DrawString(plain, new Vector2(Size.X - 136, y + 38), $"{c.Distance:0} m", HorizontalAlignment.Right, 110, 22, Skin.Ink("9e9585"));
         }
     }
 

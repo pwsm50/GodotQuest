@@ -119,7 +119,7 @@ internal partial class LevelUpOverlay : Control
         FloatingPanel.Of(this)?.Layout();
     }
 
-    private static float Width(string text, int size, bool bold) => Typeface(false, bold, 0).GetStringSize(text, fontSize: size).X;
+    private static float Width(string text, int size, bool bold) => Skin.Face(bold).GetStringSize(text, fontSize: size).X;
 
     private static Label Clear(Label label)
     {

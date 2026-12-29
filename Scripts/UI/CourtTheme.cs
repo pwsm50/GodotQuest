@@ -49,14 +49,17 @@ internal static class CourtTheme
         MouseFilter = Control.MouseFilterEnum.Ignore
     };
 
-    public static StyleBoxTexture Selection()
+    /// <param name="ground">A color for a theme, or null for the violet of the game's own look.</param>
+    public static StyleBoxTexture Selection(string? ground = null, string edge = "")
     {
+        string Tint(string own) => ground ?? own;
+        var (pale, bright, far) = ground == null ? ("f8f1ff", "b9a6ff", "7861ff") : (edge, edge, edge);
         var style = new StyleBoxTexture
         {
-            Texture = Vector(710, 80, """
+            Texture = Vector(710, 80, $"""
                 <defs>
-                <linearGradient id="band"><stop stop-color="#37246a"/><stop offset=".42" stop-color="#27194d" stop-opacity=".9"/><stop offset="1" stop-color="#211739" stop-opacity="0"/></linearGradient>
-                <linearGradient id="edge"><stop stop-color="#f8f1ff"/><stop offset=".28" stop-color="#b9a6ff"/><stop offset="1" stop-color="#7861ff" stop-opacity="0"/></linearGradient>
+                <linearGradient id="band"><stop stop-color="#{Tint("37246a")}"/><stop offset=".42" stop-color="#{Tint("27194d")}" stop-opacity=".9"/><stop offset="1" stop-color="#{Tint("211739")}" stop-opacity="0"/></linearGradient>
+                <linearGradient id="edge"><stop stop-color="#{pale}"/><stop offset=".28" stop-color="#{bright}"/><stop offset="1" stop-color="#{far}" stop-opacity="0"/></linearGradient>
                 </defs>
                 <path d="M706 8H40L8 40L40 72H706" fill="url(#band)" stroke="url(#edge)" stroke-width="2"/>
                 <path d="M675 4H38L2 40L38 76H675" fill="none" stroke="url(#edge)" opacity=".48"/>
@@ -126,7 +129,7 @@ internal static class CourtTheme
                 <path fill="url(#gold)" d="M8 8Q22 18 57 16Q36 20 31 31Q20 36 16 57Q18 22 8 8M24 24L70 19L41 26L26 41L19 70Z"/>
                 <path fill="#8643b6" stroke="#ffde94" stroke-width="2" d="M11 11L26 16L30 30L16 26Z"/>
                 """);
-            host.AddChild(corner);
+            host.AddChild(Skin.Own(corner));
             corner.AnchorLeft = corner.AnchorRight = x;
             corner.AnchorTop = corner.AnchorBottom = y;
             corner.OffsetLeft = x == 0 ? -12 : -100;

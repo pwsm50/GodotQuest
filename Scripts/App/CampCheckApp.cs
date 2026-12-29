@@ -210,6 +210,7 @@ public abstract partial class CampCheckApp : Node3D
         {
             AddChild(new ButtonSounds(EqAssetsIndex.ResolveAssetsRoot(opts.Assets)));
             BaseTheme.Apply();
+            UI.Skin.Use(new GameSettings().Theme);
         }
         if (benchmark || opts.SelfTest || opts.VisualTest || opts.SkipMenu || WindowSetup.IsCheck) WindowSetup.Silence();
         GD.Print($"EverQuest: mode={(benchmark ? "benchmark" : "game")}, mobs={opts.Mobs}, " +
@@ -963,6 +964,16 @@ public abstract partial class CampCheckApp : Node3D
                 bool seen = DisplayServer.GetName() != "headless";
                 try { Leave(await BarChecks.Run(_session,name => seen ? CaptureAsync(name,.2) : Task.CompletedTask, OS.GetEnvironment("CAMP_CHECK_BARS_ONLY")) ? 0 : 1); }
                 catch (Exception e) { GD.Print("BARS failed "+e); Leave(1); }
+                return;
+            }
+            if (OS.GetEnvironment("CAMP_CHECK_THEMES_ONLY") is { Length: > 0 } themes)
+            {
+                await StartWorldAsync(opts,false,CreateDefaultDraft(),opts.Zone ?? "gfaydark",null,"Theme checks");
+                if (_session?.Gameplay == null) { Leave(1); return; }
+                await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
+                bool seen = DisplayServer.GetName() != "headless";
+                try { Leave(await ThemeChecks.Run(_session,EqAssetsIndex.ResolveAssetsRoot(opts.Assets) ?? "",name => seen ? CaptureAsync(name,.1) : Task.CompletedTask,themes) ? 0 : 1); }
+                catch (Exception e) { GD.Print("THEMES failed "+e); Leave(1); }
                 return;
             }
             if (OS.GetEnvironment("CAMP_CHECK_DROPDOWNS_ONLY") == "1")

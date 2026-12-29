@@ -41,7 +41,7 @@ internal partial class PlayerFrame : PanelContainer, ILook
 
     public string DisplayName => _name.Text;
     internal string LevelText => _level.Text;
-    internal Color NameColor => _name.GetThemeColor("font_color");
+    internal Color NameColor => Dresser.OwnInk(_name);
     internal Color LevelColor => _level.GetThemeColor("font_color");
 
     // Group members share the window's background, and their effects always have a row of their own.
@@ -102,8 +102,8 @@ internal partial class PlayerFrame : PanelContainer, ILook
         MouseFilter = MouseFilterEnum.Stop;
         _body = new Control { MouseFilter = MouseFilterEnum.Ignore };
         AddChild(_body);
-        _name = Txt(_body, "", 18, 3, 420, 34, 26, Gold, true);
-        _level = Txt(_body, "", 438, 3, 0, 34, LevelSize, White, align:Right, bold:true);
+        _name = Skin.Meant(Txt(_body, "", 18, 3, 420, 34, 26, Gold, true));
+        _level = Skin.Meant(Txt(_body, "", 438, 3, 0, 34, LevelSize, White, align:Right, bold:true));
         GaugeKind[] kinds = [GaugeKind.Health, GaugeKind.Mana, GaugeKind.Stamina];
         for (int i = 0; i < kinds.Length; i++)
         {
