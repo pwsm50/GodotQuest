@@ -22,7 +22,7 @@ internal static class SwayChecks
         foreach (var (ahead, seen) in new[] { (own, mine), (friend.ClockAhead, other) })
         {
             GameClock.Ahead = ahead;
-            for (int day = 0; day < 40; day++) seen.Add((0, Wind.At(world.ZoneCode, GameClock.Exact + day * 97)));
+            for (int day = 0; day < 1000; day++) seen.Add((0, Wind.At(world.ZoneCode, GameClock.Exact + day * 97)));
             seen.Add((Wind.Clock, Wind.At(world.ZoneCode)));
         }
         GameClock.Ahead = own;

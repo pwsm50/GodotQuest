@@ -362,6 +362,11 @@ internal static class OnlineChecks
                 await ZoneChangeChecks.Online(app, friend, () => seen, () => said, Check, Until);
                 return failures == 0;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "ahead")
+            {
+                await AheadChecks.Online(app, friend, () => seen, () => said, Check, Until);
+                return failures == 0;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "portal")
             {
                 Check(await FearPortalChecks.RunIn(game, app.World, Check), "every race runs into the portal to the Plane of Fear on a server");
@@ -401,6 +406,12 @@ internal static class OnlineChecks
                 await Until(() => app.World != old && app.World?.Gameplay != null && !app.Entering, "the way back", 60);
                 await Until(() => app.World!.Gameplay!.Tombstones.Places.SequenceEqual([marked]), "the tombstone after a lost connection", 10);
                 Check(true, "after a lost connection the tombstone is back");
+                return failures == 0;
+            }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "animations")
+            {
+                await Until(() => game.HasCreatures, "the server's creatures", 30);
+                await AnimationDistanceChecks.World(game, app.World!, Check, name => Picture(name, .4));
                 return failures == 0;
             }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "maptarget")
@@ -676,6 +687,11 @@ internal static class OnlineChecks
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "effects")
             {
                 await EffectGiverChecks.Online(app, friend, Tell, Check, Until);
+                return failures == 0;
+            }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "bosses")
+            {
+                await OnlineBossChecks.Run(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until);
                 return failures == 0;
             }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "holds")

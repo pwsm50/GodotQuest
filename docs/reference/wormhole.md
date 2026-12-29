@@ -1,6 +1,6 @@
 # Wormholes
 
-Every teleport leads through a wormhole, and the destination loads behind it. There is no loading screen. Zone lines and boats still use one, since the player walks or sails there.
+Every teleport leads through a wormhole, and the destination loads behind it. There is no loading screen. Zone lines and boats [load the next zone ahead](zone-lines.md#loading-ahead) in the same way, without a wormhole.
 
 ## What the player sees
 

@@ -219,11 +219,12 @@ internal sealed class ZonePopulation
             var t = p.Value;
             var hit = t.GetProperty("d");
             int level = I(t, "lv", 1), id = int.Parse(p.Name);
+            var tuned = RaidTuning.Find(id)?.Ours;
             result.Types[id] = new CreatureType
             {
                 Id = id, Name = t.GetProperty("n").GetString()!, Model = t.GetProperty("m").GetString()!,
                 Kind = GuardBook.Find(id)?.IsGuard == true ? NpcKind.Guard : Enum.Parse<NpcKind>(t.GetProperty("k").GetString()!), Level = level, MaxLevel = I(t, "lx", level),
-                Size = F(t, "sz", 6), Hp = Math.Max(1, I(t, "hp", 10)), DamageMin = hit[0].GetInt32(), DamageMax = hit[1].GetInt32(),
+                Size = F(t, "sz", 6), Hp = tuned?.Hp ?? Math.Max(1, I(t, "hp", 10)), DamageMin = tuned?.Min ?? hit[0].GetInt32(), DamageMax = tuned?.Max ?? hit[1].GetInt32(),
                 AttackDelay = hit[2].GetInt32() * .1f, Pace = F(t, "w") * MetersPerSpeed, AggroMeters = F(t, "r") * MetersPerUnit,
                 Texture = I(t, "t"), Head = I(t, "h"), Faction = I(t, "f"), Limit = I(t, "lim"), RespawnSeconds = F(t, "rt"),
                 Raid = t.TryGetProperty("raid", out _), Swims = t.TryGetProperty("swim", out _), Flies = t.TryGetProperty("fly", out _),

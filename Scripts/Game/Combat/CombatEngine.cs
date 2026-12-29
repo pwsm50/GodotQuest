@@ -1075,7 +1075,7 @@ public sealed partial class CombatEngine
         if (ActiveDiscipline is { Leech: > 0 } style) ApplyHealing(Math.Max(1, Math.Min(before, damage) * style.Leech / 100), style.Name);
         int shield = mob.Effects.Sum(e => e.DamageShield);
         // The game of a foe in a duel sends what its shield does.
-        if (shield > 0 && !mob.IsDuelist) DamagePlayerSide(mob, shield, with: ShieldName(mob.Effects));
+        if (shield > 0 && !mob.IsDuelist) DamagePlayerSide(mob, Math.Max(1, (int)(shield * mob.SpellPower)), with: ShieldName(mob.Effects));
     }
 
     private int RollRange(float min, float max)

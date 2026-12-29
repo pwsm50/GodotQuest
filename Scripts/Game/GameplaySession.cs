@@ -28,9 +28,9 @@ public partial class GameplaySession : Node
     private readonly StartLocationDef _start;
     private readonly bool _startFallback;
     private readonly string _zoneNotice;
-    private readonly Vector3 _spawnPosition;
+    private Vector3 _spawnPosition;
     /// <summary>Where the player stood when this began. The scene cannot be asked from another thread.</summary>
-    private readonly Vector3 _from;
+    private Vector3 _from;
     private readonly Dictionary<string, CombatMob> _combatMobs = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<int, SpawnedNpc> _candidateToNpc = new();
     private readonly Dictionary<string, int> _npcToCandidateId = new(StringComparer.OrdinalIgnoreCase);
@@ -98,6 +98,14 @@ public partial class GameplaySession : Node
         _zoneNotice = zoneNotice ?? "";
         _spawnPosition = world.PlayerSpawn;
         _from = world.Player?.GlobalPosition ?? world.PlayerSpawn;
+    }
+
+    /// <summary>The player arrives somewhere else than this session was made for.</summary>
+    internal void ComeFrom()
+    {
+        _spawnPosition = _world.PlayerSpawn;
+        _from = _world.Player?.GlobalPosition ?? _spawnPosition;
+        Combat.SetPlayerPosition(_from.X, _from.Y, _from.Z);
     }
 
     /// <summary>
@@ -1548,6 +1556,7 @@ public partial class GameplaySession : Node
         _world.Hud.SetShowFps(Settings.ShowFps);
         _world.Hud.SetUiScale(Settings.UiScalePercent);
         if (_world.Player != null) _world.Player.TurnRadius = Settings.TurnRadius;
+        if (Actors != null) Actors.AnimationMeters = Settings.AnimationDistanceMeters;
         Actors?.ConfigureMarker(Settings, Character);
     }
 
@@ -1586,7 +1595,7 @@ public partial class GameplaySession : Node
         sb.AppendLine();
         sb.AppendLine("=== SETTINGS ===");
         sb.AppendLine($"Fullscreen={Settings.Fullscreen} VSync={Settings.VSync} Shadows={Settings.SunShadows} Preset={GraphicsPreset.Of(Settings)?.Name ?? "Custom"} EdgeSmoothing={Settings.EdgeSmoothing} {Settings.Effects} RenderScale={Settings.RenderScalePercent}%");
-        sb.AppendLine($"FOV={Settings.FovDegrees:0} ViewDistance={Settings.ViewDistanceMeters:0}m MaxFps={Settings.MaxFps} ShowFps={Settings.ShowFps} MasterVolume={Settings.MasterVolumePercent}%");
+        sb.AppendLine($"FOV={Settings.FovDegrees:0} ViewDistance={Settings.ViewDistanceMeters:0}m AnimationDistance={Settings.AnimationDistanceMeters:0}m MaxFps={Settings.MaxFps} ShowFps={Settings.ShowFps} MasterVolume={Settings.MasterVolumePercent}%");
         sb.AppendLine($"RecenterOnForward={Settings.RecenterOnForward}");
         sb.AppendLine($"UI scale={Settings.UiScalePercent}%");
         sb.AppendLine($"Command line: shadows={_opts.Shadows} vsync={_opts.Vsync} near={_opts.NearLimit} mobs={_opts.Mobs} zone={_opts.Zone ?? "(default)"}");

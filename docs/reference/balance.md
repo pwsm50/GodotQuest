@@ -67,7 +67,7 @@ The dip at 50 in medium gear has two causes. Medium gear up to 50 is Fine Steel 
 
 ## Raids
 
-Test raids of 23 in best gear beat Lord Nagafen (8 of 8 fights with these rules), Cazic Thule and Trakanon, and 47 beat Lord Yelinak. See [test players](test-players.md#raids-against-later-bosses).
+Bosses are tuned for 24 or 12 players in the gear that they have by then, see [raid tuning](raid-tuning.md). Before that, test raids of 23 in best gear beat Lord Nagafen (8 of 8 fights, but fewer since players have EverQuest's health and mana), Cazic Thule and Trakanon, and 47 beat Lord Yelinak. See [test players](test-players.md#raids-against-later-bosses).
 
 ## Health and mana
 

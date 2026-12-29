@@ -10,6 +10,8 @@ public sealed record RaidRules(int TypeId, string Name)
     /// <summary>Level and hit points that replace those of the spawn data, or 0.</summary>
     public int Level { get; init; }
     public int Hp { get; init; }
+    /// <summary>The same after our own tuning.</summary>
+    internal int Health => Content.RaidTuning.Find(TypeId)?.Ours?.Hp ?? Hp;
     /// <summary>How far away the boss notices the player.</summary>
     public float AggroMeters { get; init; }
     /// <summary>Sends away everyone above level 52, which its script does.</summary>

@@ -41,6 +41,7 @@ internal sealed class ZoneRegions
     private readonly float _unitScale;
     private readonly Region[] _nodes;
     private readonly Transform3D _toEq;
+    private readonly bool _hasLines;
 
     private ZoneRegions(Region[] nodes, Transform3D toEq, Gap[] gaps, float unitScale, bool fireCarries)
     {
@@ -49,6 +50,7 @@ internal sealed class ZoneRegions
         _unitScale = unitScale;
         _nodes = nodes;
         _toEq = toEq;
+        _hasLines = nodes.Any(n => n.Line != null);
     }
 
     /// <summary>Whether there is any liquid to swim in: water, slime or lava.</summary>
@@ -126,6 +128,35 @@ internal sealed class ZoneRegions
     /// <summary>Whether a point is in lava or in a wall of fire.</summary>
     internal bool Burns(Vector3 world) => LiquidAt(world).Burns;
     internal Line? LineAt(Vector3 world) => LeafAt(world).Line;
+
+    /// <summary>The closest zone line that leads somewhere, and about how far away it is. Around the corners of its volume it counts as a little closer than it is.</summary>
+    /// <param name="wanted">Lines that count.</param>
+    internal (ZoneExit Exit, float Meters)? LineNear(Vector3 world, float reach, Func<ZoneExit, bool> wanted)
+    {
+        if (!_hasLines || _nodes.Length == 0) return null;
+        Vector3 p = _toEq * world;
+        // From the units of the planes to metres.
+        float scale = 1f / (_toEq.Basis * Vector3.Right).Length();
+        (ZoneExit, float)? best = null;
+        float nearest = reach;
+        var open = new Stack<(int Node, float Meters, int Depth)>();
+        open.Push((0, 0f, 0));
+        while (open.TryPop(out var next))
+        {
+            if (next.Meters >= nearest || next.Node < 0 || next.Node >= _nodes.Length || next.Depth > 500) continue;
+            ref readonly Region n = ref _nodes[next.Node];
+            if (n.Leaf)
+            {
+                if (n.Line?.Exit is { } exit && wanted(exit)) (best, nearest) = ((exit, next.Meters), next.Meters);
+                continue;
+            }
+            float side = (n.Normal.Dot(p) + n.D) * scale / MathF.Max(n.Normal.Length(), 1e-6f);
+            // The side the point is on comes off the stack first, so that the reach shrinks early.
+            open.Push((side > 0f ? n.Back : n.Front, MathF.Max(next.Meters, MathF.Abs(side)), next.Depth + 1));
+            open.Push((side > 0f ? n.Front : n.Back, next.Meters, next.Depth + 1));
+        }
+        return best;
+    }
 
     /// <summary>Every volume of a zone line inside a box. The tree cuts one line into many pieces.</summary>
     internal List<(ZoneExit Exit, Aabb Around)> LineVolumes(Aabb within)

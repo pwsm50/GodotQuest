@@ -117,7 +117,7 @@ internal static class Bestiary
         def.IsRaidBoss = true;
         if (rules.AggroMeters > 0) def.AggroRangeMeters = rules.AggroMeters;
         if (rules.Level > 0) def.Level = rules.Level;
-        if (rules.Hp > 0) def.MaxHp = rules.Hp;
+        if (rules.Health > 0) def.MaxHp = rules.Health;
         return def;
     }
 

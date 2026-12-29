@@ -22,6 +22,8 @@ public partial class GameplaySession
     /// <summary>How long the body of a guard's kill lies there with the guard standing over it.</summary>
     internal const float GuardCorpseSeconds = 5f;
     private const float RaidLeashMeters = 60f;
+    /// <summary>Open ground has no walls that keep a boss near its home.</summary>
+    internal static bool NoLeashForTest;
     private const float StepMeters = 1.25f;
     private const float WadeMeters = 0.6f;
     private const float StuckSeconds = 0.6f;
@@ -256,7 +258,7 @@ public partial class GameplaySession
             if (!retreating && (mob.AttacksOnSight || mob.Wary)) TryAggro(npc, mob, at, player);
             if (!retreating && !mob.Aggroed && mob.AttacksOnSight && _bots.Count > 0) NoticeBots(npc, mob, at);
         }
-        else if (npc.Def.IsRaidBoss && !ArenaFight.Flies(npc.Id) && at.DistanceTo(Engage(npc).Home) > RaidLeashMeters)
+        else if (npc.Def.IsRaidBoss && !ArenaFight.Flies(npc.Id) && !NoLeashForTest && at.DistanceTo(Engage(npc).Home) > RaidLeashMeters)
         {
             mob.Aggroed = false;
             mob.Effects.Clear();
@@ -355,6 +357,8 @@ public partial class GameplaySession
     {
         int own = mob.Profile.Setting(MobSpecial.FleesAt, 0, 0);
         if (!npc.Def.RunsWhenHurt && own == 0 || mob.DebugUnkillable || mob.Owner != null || mob.Profile.Has(MobSpecial.NeverFlees)) return false;
+        // A boss that ran past its leash would come back unhurt.
+        if (npc.Def.IsRaidBoss && at.DistanceTo(Engage(npc).Home) > RaidLeashMeters * .6f) return false;
         float from = own > 0 ? own / 100f : FleeHealth;
         float health = (float)mob.Hp / Math.Max(1, mob.MaxHp);
         if (mob.Fleeing) return health <= from + 0.1f;

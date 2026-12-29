@@ -39,14 +39,18 @@ internal static class SummonGear
     /// <summary>Where an item comes from, for the checks.</summary>
     internal static Source? SourceOf(ItemDef item) => Sources.Value.Where(s => s.Item == item).Select(s => (Source?)s).FirstOrDefault();
 
+    /// <summary>For the raid checks: medium gear comes from ordinary creatures five levels below the wearer at every level, together with these items, which the
+    /// bosses dropped who had to die on the way.</summary>
+    internal static IReadOnlySet<string>? SpoilsForTest;
+
     internal static void Dress(CharacterState state, GearTier tier)
     {
         state.SetEquipmentSet(tier);
         if (tier == GearTier.Starter) return;
         if (!ForClass.TryGetValue(state.Class, out var all)) ForClass[state.Class] = all = Sources.Value.Where(s => s.Item.AllowsClass(state.Class.ToString())).ToArray();
-        bool best = tier == GearTier.BestInSlot, later = state.Level > ClassicLevel;
+        bool best = tier == GearTier.BestInSlot, later = state.Level > ClassicLevel || SpoilsForTest != null;
         int era = later ? Expansions.Open : Expansions.Classic, top = later ? state.Level - MediumBelow : MediumLevel;
-        var choice = all.Where(s => s.Era <= era && (best || s.Level > 0 && s.Level <= top) && state.NotFor(s.Item) == null).Select(s => s.Item).ToArray();
+        var choice = all.Where(s => s.Era <= era && (best || s.Level > 0 && s.Level <= top || SpoilsForTest?.Contains(s.Item.Id) == true) && state.NotFor(s.Item) == null).Select(s => s.Item).ToArray();
         if (later)
         {
             if (state.GetEquippedItem(EquipSlot.MainHand)?.IsTwoHanded == true && choice.Any(i => Holds(state, i) && !i.IsTwoHanded)) state.Unequip(EquipSlot.MainHand);

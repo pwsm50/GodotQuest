@@ -509,11 +509,12 @@ public sealed partial class CombatEngine
         foreach (MobSpellEffect fx in spell.Effects)
         {
             int value = fx.Value(mob.Level, _rng);
-            if (fx.Kind is 0 or 79 && value < 0 && (spell.DurationFormula == 0 || fx.Kind == 79)) damage += Math.Max(1, -value * strength / 100);
+            if (fx.Kind is 0 or 79 && value < 0 && (spell.DurationFormula == 0 || fx.Kind == 79)) damage += Math.Max(1, (int)(-value * mob.SpellPower * strength / 100));
         }
         if (SpellEffects.Build(spell, mob.Level, pet.Level, onPlayer: false, _rng) is { } lasting)
         {
             lasting.IsCharm = false;
+            Weaken(lasting, mob);
             PlaceOnPet(pet, lasting);
         }
         if (damage <= 0) return true;
