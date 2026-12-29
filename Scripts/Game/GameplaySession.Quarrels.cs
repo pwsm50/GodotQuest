@@ -177,7 +177,7 @@ public partial class GameplaySession
             }
             int damage = Math.Min(foe.CurrentHp, Random.Shared.Next(Math.Max(1, min), Math.Max(min, max) + 1));
             foe.CurrentHp -= damage;
-            Nearby(foe, ChatKind.Combat, $"{striker.Name} hits {foe.Name} for {damage} points of damage.");
+            Nearby(foe, ChatKind.Combat, CombatEngine.DamageLine(striker.Name, damage, foe.Name));
             if (foe.CurrentHp > 0) continue;
             Nearby(foe, ChatKind.Combat, $"{foe.Name} has been slain by {striker.Name}!");
             foe.Def.Provoked = true;

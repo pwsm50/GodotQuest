@@ -13,7 +13,7 @@ internal sealed partial class ZoneMapView : Control
 {
     internal readonly record struct Place(string Name, Vector2 At);
 
-    private static readonly Lazy<Texture2D> Glow = new(() => Spot(false)), Paper = new(Cloud);
+    private static readonly Lazy<Texture2D> Glow = new(() => Spot(true)), Bead = new(() => Spot(false)), Paper = new(Cloud);
     internal static Texture2D Grain => Paper.Value;
     private static readonly Color[] Tones = [new("f0b93c"), new("a9c6ff"), new("ef7d61"), new("9fc79a")];
     internal static Color ToneOf(ContactKind kind) => Tones[(int)kind];
@@ -45,6 +45,37 @@ internal sealed partial class ZoneMapView : Control
     private ulong _drawnAt;
     private float _zoom = 1;
 
+    /// <summary>How wide a creature's dot is on the screen, outline included: 4 pixels furthest out, 15 closest in.</summary>
+    internal const float SmallestDot = 4, LargestDot = 15;
+    /// <summary>How near the pointer must come to a dot, in pixels of the screen. The smallest dots are much too small to hit.</summary>
+    private const float Touch = 12;
+
+    /// <summary>The width of a dot in pixels of the screen. Each step of the zoom makes it larger by the same share.</summary>
+    internal static float DotPixels(float[] zooms, float zoom)
+    {
+        float way = MathF.Log(zoom / zooms[0]) / MathF.Log(zooms[^1] / zooms[0]);
+        return SmallestDot * MathF.Pow(LargestDot / SmallestDot, Math.Clamp(way, 0, 1));
+    }
+
+    // Pixels of the screen for each unit of this control, and a dot's width in those units.
+    private float _pixels = 1, _dot = 10;
+    /// <summary>A dot's width in pixels of the screen as it is drawn now, for the checks.</summary>
+    internal float DotOnScreen => _dot * _pixels;
+    private float DotRoom => _dot / 2 + 2;
+
+    // UI Scale, the size of the window and the scale of this map all change what a pixel is.
+    private void SizeDots()
+    {
+        float pixels = (GetViewport().GetFinalTransform() * GetGlobalTransformWithCanvas()).Scale.X;
+        if (!(pixels > .01f)) return;
+        float dot = DotPixels(_whole ? MapChrome.Zooms : MapChrome.MiniZooms, _zoom) / pixels;
+        _pixels = pixels;
+        if (MathF.Abs(dot - _dot) < .01f) return;
+        _dot = dot;
+        _stale = true;
+        _aim.QueueRedraw();
+    }
+
     /// <summary>A child that draws what its owner tells it to.</summary>
     private sealed partial class Sheet(Action<Sheet> draw) : Control
     {
@@ -60,8 +91,9 @@ internal sealed partial class ZoneMapView : Control
         ClipContents = true;
         _paint.SetShaderParameter("paper", Paper.Value);
         _ground = new ColorRect { Material = _paint, MouseFilter = MouseFilterEnum.Ignore };
-        _marks = new Sheet(DrawMarks) { MouseFilter = MouseFilterEnum.Ignore };
-        _aim = new Sheet(DrawAim) { MouseFilter = MouseFilterEnum.Ignore, Visible = false };
+        // The dots can be as small as 4 pixels, far less than their picture.
+        _marks = new Sheet(DrawMarks) { MouseFilter = MouseFilterEnum.Ignore, TextureFilter = TextureFilterEnum.LinearWithMipmaps };
+        _aim = new Sheet(DrawAim) { MouseFilter = MouseFilterEnum.Ignore, TextureFilter = TextureFilterEnum.LinearWithMipmaps, Visible = false };
         _you = new Sheet(DrawYou) { MouseFilter = MouseFilterEnum.Ignore };
         AddChild(_ground);
         AddChild(_marks);
@@ -148,8 +180,8 @@ internal sealed partial class ZoneMapView : Control
 
     private void DrawAim(Sheet on)
     {
-        float dot = 40 * _bold, r = 22 * _bold;
-        on.DrawTextureRect(Glow.Value, new Rect2(-Vector2.One * dot / 2, Vector2.One * dot), false, ToneOf(_aimKind));
+        float r = 22 * _bold;
+        DrawDot(on, Vector2.Zero, _aimKind);
         foreach (var (color, wide) in new[] { (new Color("07090ce6"), 7f), (Aim, 3.4f) })
         {
             on.DrawArc(Vector2.Zero, r, 0, MathF.Tau, 48, color, wide * _bold, true);
@@ -186,6 +218,7 @@ internal sealed partial class ZoneMapView : Control
         _yaw = yaw;
         _height = feet.Y;
         if (Size.X < 1 || Size.Y < 1) return;
+        SizeDots();
         float before = _across;
         // The player has dragged the map. It stays where they left it.
         if (_whole && _map is { } dragged && _look is { } look)
@@ -275,12 +308,12 @@ internal sealed partial class ZoneMapView : Control
         if (exit != _exit) (_exit, _stale) = (exit, true);
         if (_pointer is { } at && _tracker is { CanTrack: true } tracker && Shows(at, 0))
         {
-            float reach = 15 * _bold;
+            float reach = MathF.Max(15 * _bold, Touch / _pixels);
             for (int i = 0; i < tracker.Contacts.Count; i++)
             {
                 var spot = SpotOf(tracker.Contacts[i]);
                 float away = spot.DistanceTo(at);
-                if (away <= reach && Shows(spot, 9 * _bold)) _under.Add((away, tracker.Contacts[i]));
+                if (away <= reach && Shows(spot, DotRoom)) _under.Add((away, tracker.Contacts[i]));
             }
             _under.Sort(static (a, b) => a.Away.CompareTo(b.Away));
         }
@@ -442,10 +475,11 @@ internal sealed partial class ZoneMapView : Control
         on.DrawCircle(tip + new Vector2(0, -30) * _bold, 5.5f * _bold, new Color("0d2a30"), true, -1, true);
     }
 
+    private void DrawDot(Sheet on, Vector2 at, ContactKind kind) => on.DrawTextureRect(Bead.Value, new Rect2(at - Vector2.One * _dot / 2, Vector2.One * _dot), false, ToneOf(kind));
+
     private void DrawContacts(Sheet on, Tracker tracker, Font serif)
     {
         if (tracker.Followed is { } followed) DrawLead(on, OnMap(_player), OnMap(ZoneMap.Flat(followed.X, followed.Z)));
-        float dot = 40 * _bold;
         var contacts = tracker.Contacts;
         for (int i = contacts.Count - 1; i >= 0; i--)
         {
@@ -453,12 +487,13 @@ internal sealed partial class ZoneMapView : Control
             // The target has a dot of its own.
             if (c.Id == _aimId) continue;
             var at = OnMap(ZoneMap.Flat(c.X, c.Z));
-            if (Shows(at, 9 * _bold)) on.DrawTextureRect(Glow.Value, new Rect2(at - Vector2.One * dot / 2, Vector2.One * dot), false, Tones[(int)c.Kind]);
+            if (Shows(at, DotRoom)) DrawDot(on, at, c.Kind);
         }
         if (tracker.Followed is not { } chosen) return;
         var spot = OnMap(ZoneMap.Flat(chosen.X, chosen.Z));
         if (!Shows(spot, 9 * _bold)) return;
-        on.DrawTextureRect(Glow.Value, new Rect2(spot - Vector2.One * dot * .8f, Vector2.One * dot * 1.6f), false, Tones[(int)chosen.Kind]);
+        // The ring keeps its size, so that it is found at every zoom.
+        DrawDot(on, spot, chosen.Kind);
         on.DrawArc(spot, 17 * _bold, 0, MathF.Tau, 40, new Color("fff3cf"), 2.4f * _bold, true);
         if (_whole) Write(on, serif, chosen.Name, spot + new Vector2(24 * _bold, 8 * _bold), (int)(23 * _bold), new Color("fff3cf"));
     }
@@ -519,7 +554,7 @@ internal sealed partial class ZoneMapView : Control
         on.DrawPolyline([.. arrow, arrow[0]], new Color("0c1622"), 3.2f * _bold, true);
     }
 
-    private static ImageTexture Spot(bool _)
+    private static ImageTexture Spot(bool lit)
     {
         const int side = 96;
         var bytes = new byte[side * side * 4];
@@ -527,8 +562,9 @@ internal sealed partial class ZoneMapView : Control
             for (int x = 0; x < side; x++)
             {
                 float d = new Vector2(x + .5f - side / 2f, y + .5f - side / 2f).Length() / (side / 2f);
-                // A bright dot with a dark rim in a soft light of its own color.
-                float core = 1 - Mathf.SmoothStep(.36f, .41f, d), rim = 1 - Mathf.SmoothStep(.50f, .56f, d), halo = (1 - Mathf.SmoothStep(.5f, .96f, d)) * .30f;
+                // A bright dot with a dark rim, in a soft light of its own color or filling the whole picture.
+                if (!lit) d *= .56f;
+                float core = 1 - (lit ? Mathf.SmoothStep(.36f, .41f, d) : Mathf.SmoothStep(.44f, .48f, d)), rim = 1 - Mathf.SmoothStep(.50f, .56f, d), halo = lit ? (1 - Mathf.SmoothStep(.5f, .96f, d)) * .30f : 0;
                 float value = Mathf.Lerp(Mathf.Lerp(1, .06f, rim), 1, core), alpha = MathF.Max(halo, rim * .92f);
                 int i = (y * side + x) * 4;
                 bytes[i] = bytes[i + 1] = bytes[i + 2] = (byte)(value * 255);

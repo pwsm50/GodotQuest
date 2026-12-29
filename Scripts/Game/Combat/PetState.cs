@@ -100,13 +100,16 @@ public sealed class PetState
     internal IReadOnlyList<ActiveEffect> Shown => Creature?.Effects ?? Effects;
     internal bool IsHelpless => On.Any(e => e.IsStun || e.IsMez || e.IsFear);
     internal bool IsHeld => IsHelpless || On.Any(e => e.IsRoot);
-    internal float SnarePercent => Math.Clamp(On.Where(e => e.IsSnare).Select(e => e.SlowPct).DefaultIfEmpty().Max(), 0f, 85f);
+    internal float SnarePercent => Math.Clamp(On.Where(e => e.IsSnare).Select(e => e.FeetSlowPct).DefaultIfEmpty().Max(), 0f, 85f);
     private float SlowPercent => Math.Clamp(On.Where(e => !e.OnlySlowsFeet).Select(e => e.SlowPct).DefaultIfEmpty().Max(), 0f, 85f);
     /// <summary>The best haste of its spells and the best of what it wears.</summary>
     internal float HastePct => On.Select(e => e.HastePct).DefaultIfEmpty().Max() + CarriedGear.Haste(Items);
     internal float SwingSpeed => (1f + HastePct / 100f) * (1f - SlowPercent / 100f);
     internal int Strength => On.Sum(e => e.StatModifiers.GetValueOrDefault(StatId.Strength));
-    internal int Armor => 10 + Level * 3 + On.Sum(e => e.AcModifier) + CarriedGear.Sum(Items, "AC");
+    /// <summary>Armor and attack from the item that its owner wore when they called it.</summary>
+    public int FocusArmor { get; set; }
+    public int FocusAttack { get; set; }
+    internal int Armor => 10 + Level * 3 + FocusArmor + On.Sum(e => e.AcModifier) + CarriedGear.Sum(Items, "AC");
 
     internal int HighestBlow(bool off) => CarriedGear.HighestBlow(InHand(off), Level, DamageMax);
 

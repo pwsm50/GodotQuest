@@ -54,6 +54,11 @@ internal static partial class SelectChecks
                 await NewCharacter();
                 return failures == 0;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_SELECT_ONLY") == "sight")
+            {
+                await Sight();
+                return failures == 0;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_SELECT_ONLY") == "delete")
             {
                 await Delete();
@@ -344,6 +349,7 @@ internal static partial class SelectChecks
                     await Until(() => app.SelectReady, $"{race}");
                     waits.Add(clock.Elapsed.TotalMilliseconds);
                     Check(app.Stage!.Draft!.Race == race, $"{(round == 0 ? "first" : "second")} visit {race}: {waits[^1]:0} ms");
+                    if (app.Stage.HomeSpawn is not { } home || home.DistanceTo(app.Stage.Player!.GlobalPosition) > 1) Check(false, $"{race} would return to {app.Stage.HomeSpawn}, not to where they stand");
                 }
                 GD.Print($"SELECT ahead {(round == 0 ? "first" : "second")} visit: {waits.Average():0} ms on average, {waits.Max():0} at most");
                 if (wait > 1) Check(waits.Max() < 1000, "no race takes a second");
@@ -361,6 +367,80 @@ internal static partial class SelectChecks
         }
 
         // How long the create screen needs for another race, gender and face, and the longest stop of the picture meanwhile.
+        // At midnight, so that eyes make a difference. From character select until the game runs nothing may change.
+        async Task Sight()
+        {
+            var held = GameClock.Fixed;
+            GameClock.Fixed = 0;
+            string zone = OS.GetEnvironment("CAMP_CHECK_SELECT_ZONE") is { Length: > 0 } wanted ? wanted : "gfaydark";
+            Weather.Force(zone, Falling.Dry, 1);
+            var human = Make("Aldric", RaceId.Human, ClassId.Warrior, GenderId.Male, 50, zone);
+            var gifted = Make("Borin", RaceId.Human, ClassId.Warrior, GenderId.Male, 50, zone);
+            var elf = Make("Thessaly", RaceId.DarkElf, ClassId.Warrior, GenderId.Female, 50, zone);
+            var state = new CharacterState(gifted.Draft);
+            state.RestoreSave(gifted.Copy());
+            var lens = ItemDatabase.All.Where(i => i.Worn != null).FirstOrDefault(i => { state.RestoreSave(gifted.Copy()); return state.Equip(i.Id) && state.NightSight != NightSight.None; });
+            Check(lens != null, $"{lens?.Name} gives a human {state.NightSight}");
+            gifted.Gear = new(state.EquippedItemIds);
+            foreach (var (save, i) in new[] { human, gifted, elf }.Select((s, i) => (s, i)))
+            {
+                save.Write(CharacterSave.DirectoryPath);
+                File.SetLastWriteTimeUtc(Path.Combine(CharacterSave.DirectoryPath, save.Id + ".json"), DateTime.UtcNow.AddMinutes(-i - 1));
+            }
+            _ = select();
+            await Until(() => app.SelectReady, "the first character");
+            foreach (var (index, sight) in new[] { (0, NightSight.None), (2, NightSight.Ultravision), (0, NightSight.None), (1, state.NightSight) })
+            {
+                Press("Character" + index);
+                await Until(() => app.SelectReady, "a character");
+                await Wait(.6);
+                Check(app.Stage!.Sky.Eyes == sight, $"{app.Stage.Draft!.Name} sees with {app.Stage.Sky.Eyes} at character select, light {app.Stage.Sky.ShownLightForTest:F3}");
+            }
+            foreach (int index in new[] { 1, 2 })
+            {
+                Press("Character" + index);
+                await Until(() => app.SelectReady, "a character");
+                await Wait(.6);
+                var sky = app.Stage!.Sky;
+                var (eyes, light, frames) = (sky.Eyes, sky.ShownLightForTest, 0);
+                bool same = true;
+                Press("EnterWorld");
+                async Task Watch(Func<bool> done)
+                {
+                    for (ulong start = Time.GetTicksMsec(); !done() && Time.GetTicksMsec() - start < 90000; frames++)
+                    {
+                        await app.ToSignal(app.GetTree(), SceneTree.SignalName.ProcessFrame);
+                        bool now = sky.Eyes == eyes && Mathf.Abs(sky.ShownLightForTest - light) < .002f;
+                        if (same && !now) GD.Print($"SELECT changed in frame {frames}, entering {app.Entering}: {sky.Eyes}, light {light:F4} to {sky.ShownLightForTest:F4}");
+                        same &= now;
+                    }
+                }
+                await Watch(() => app.Entering);
+                await Watch(() => !app.Entering);
+                ulong more = Time.GetTicksMsec() + 1500;
+                await Watch(() => Time.GetTicksMsec() > more);
+                Check(app.World?.Sky == sky && same && eyes != NightSight.None, $"{app.World?.Draft?.Name}: {eyes} from select into the game, unchanged in {frames} frames");
+                if (index == 2) break;
+                app.World!.Gameplay!.Escape.Open();
+                app.World.Gameplay.Escape.CampToRoster();
+                await Until(() => app.SelectReady && app.World == null, "character select again");
+            }
+            app.World!.Gameplay!.Escape.Open();
+            app.World.Gameplay.Escape.CampToRoster();
+            await Until(() => app.SelectReady && app.World == null, "character select again");
+            var page = app.Menu!.Creation;
+            app.Menu.ShowCreation();
+            await Until(() => app.SelectReady && page.FacesReady, "the first set");
+            foreach (var race in new[] { RaceId.DarkElf, RaceId.Human, RaceId.Dwarf })
+            {
+                page.Pick(race);
+                await Until(() => app.SelectReady && page.FacesReady && app.Stage?.Draft?.Race == race, $"{race}");
+                await Wait(.3);
+                Check(app.Stage!.Sky.Eyes == ClassicCharacterData.SightOf(race), $"a new {race} is shown with {app.Stage.Sky.Eyes}");
+            }
+            GameClock.Fixed = held;
+        }
+
         async Task Switch()
         {
             Expansions.Private = Expansions.PlanesOfPower;

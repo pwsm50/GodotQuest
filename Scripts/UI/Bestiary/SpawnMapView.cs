@@ -36,6 +36,7 @@ internal sealed partial class SpawnMapView : Control
     internal bool HasTerrain => _map != null;
     internal IReadOnlyList<Mark> Spots => _spots;
     internal bool ShowsAllSpots => _spots.All(s => new Rect2(Vector2.Zero, Size).HasPoint(OnMap(s.At)));
+    internal float AcrossForTest => _across;
     internal int OthersForTest => _others.Length;
 
     private sealed partial class Sheet(Action<Control> draw) : Control

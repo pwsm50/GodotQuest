@@ -80,7 +80,7 @@ public sealed partial class CombatEngine
     /// <summary>A helpful spell reached somebody else.</summary>
     internal event Action<AbilityDef, CombatEngine>? AllyReached;
     /// <summary>A test player hurt a mob.</summary>
-    internal event Action<CombatEngine, CombatMob, int>? OtherHit;
+    internal event Action<CombatEngine, CombatMob, int, string>? OtherHit;
 
     internal IReadOnlyList<CombatMob> AllMobs => (_world ?? this)._mobs;
     /// <summary>What <see cref="CombatMob.Holder"/> says when a mob is after this character.</summary>
@@ -102,6 +102,18 @@ public sealed partial class CombatEngine
     /// <summary>The fights that matter to the player: their own and those of their group or raid.</summary>
     internal IReadOnlyList<CombatMob> OwnFights()
         => _mobs.All(m => m.Holder == null) ? _mobs : _mobs.Where(m => m.Holder == null || m.Threat.ContainsKey(this) || IsAlly?.Invoke(m.Holder) == true).ToList();
+
+    /// <summary>Whether the creature is in a fight with this character, their group or raid, or a pet of one of them.</summary>
+    internal bool FightsOurSide(CombatMob mob)
+    {
+        if (!mob.Aggroed) return false;
+        if (TakesPart(mob)) return true;
+        CombatEngine world = _world ?? this;
+        var friends = Group?.Invoke().ToHashSet();
+        bool Ours(CombatEngine who) => who == this || friends?.Contains(who) == true
+            || (_world == null || world.IsAlly?.Invoke(this) == true) && (who == world || world.IsAlly?.Invoke(who) == true);
+        return Ours(mob.Holder ?? world) || mob.Threat.Keys.Any(Ours) || mob.PetThreat.Keys.Any(Ours);
+    }
 
     /// <summary>Time goes on for spells and timers of mobs while the player lies dead.</summary>
     internal void PassTime(float dt) => _clock += dt;
@@ -295,11 +307,10 @@ public sealed partial class CombatEngine
             AllyReached?.Invoke(ability, friend);
             return;
         }
-        int healed = friend.ApplyHealing(amount);
+        int healed = friend.ApplyHealing(amount, friend == this ? ability.Name : Of(_player.Name, ability.Name), always: !ability.IsSong);
         HealThreat(friend, healed);
-        Message?.Invoke($"{ability.Name} heals {friend._player.Name} for {healed}.");
         if (friend == this) return;
-        friend.Message?.Invoke($"{_player.Name}'s {ability.Name} heals you for {healed}.");
+        if (healed > 0 || !ability.IsSong) Message?.Invoke(HealingLine(ability.Name, healed, friend._player.Name));
         AllyReached?.Invoke(ability, friend);
     }
 

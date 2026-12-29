@@ -21,7 +21,7 @@ Code: `dev.rpgmmo.progression` (server), `dev.rpgmmo.progression.client` (new-ch
 - Spirit of Wolf: +34% at level 9 rising evenly to +55% at 50. Run-speed buffs don't stack; the strongest applies. Sprint stacks on top. Works everywhere (no indoor rule).
 
 ## Bards (EverQuest classic rules; Paul asked 2026-12-18 for an exact match)
-- Every song: 3s cast, sing while moving, no mana, no recast, no global cooldown. Taking damage doesn't interrupt a song; a stun does.
+- Every song: 3s cast, sing while moving, no mana, no recast, no global cooldown. Taking damage doesn't interrupt a song. A stun does, and so does a creature's bash, or the kick of a warrior from level 55, that lands.
 - A song lasts 18s (3 EQ ticks) after it lands. Keep singing it and it pulses every 6s. Start another song and the old one wears off 18s later.
 - Twisting: pressing a new song mid-cast switches straight to it (EQ's /stopsong + cast macro in one press).
 - Melody (Paul, 2026-12-26) has five slots in the bard's song row above the hotbar (moved there from the character sheet on 2026-12-28, `UI/SongRow.cs`). Bards always see it.
@@ -104,7 +104,7 @@ Code: `dev.rpgmmo.progression` (server), `dev.rpgmmo.progression.client` (new-ch
   instruments Singing 1, Percussion 5, Stringed 8, Brass 11, Wind 14, max 235. Fizzle % = 10 - (skill - 5 x spell
   level)/4 - (prime stat - 75)/20, clamped 1..95, rolled when the cast starts; a fizzle burns half the mana; a bard
   "misses a note" (no cost). Channeling keeps a cast when hit: 0.6 x skill/200. Instrument bonus scaled by
-  instrument skill vs cap. Meditate skipped (no sitting; WoW-style regen). Pre-0.33 characters start at cap.
+  instrument skill vs cap (no longer, see [bard songs](class-spells.md#bard-songs)). Meditate skipped (no sitting; WoW-style regen). Pre-0.33 characters start at cap.
 - Racial: Ultravision, Slam, Regeneration, Sneak, Forage, Unshakable (knockback), Aquatic, Sure-Footed, Stoic.
 
 ## Commands

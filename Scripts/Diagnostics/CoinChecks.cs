@@ -45,6 +45,20 @@ internal static class CoinChecks
 
         game.Sheet.Open();
         await capture("coins-sheet");
+        var view = game.GetViewport();
+        var money = game.Sheet.MoneyForTest;
+        // The load is weighed anew every now and then.
+        for (int i = 0; i < 50 && (i < 3 || !game.Character.GetAttributeLines().First(l => l.Key == "WEIGHT").Parts.Any(p => p.Source == "Coins")); i++) await game.ToSignal(game.GetTree().CreateTimer(.1), SceneTreeTimer.SignalName.Timeout);
+        var over = money.GetGlobalRect().GetCenter() + new Vector2(money.GetGlobalRect().Size.X / 4, 0);
+        view.PushInput(new InputEventMouseMotion { Position = over, GlobalPosition = over }, true);
+        await game.ToSignal(game.GetTree(), SceneTree.SignalName.ProcessFrame);
+        int purse = game.Combat.CoinsCopper;
+        string weights = HoverCard.CardsForTest(game) is [var told] ? string.Join("\n", told.FindChildren("*", "Label", true, false).OfType<Label>().Select(l => l.Text)) : "";
+        var share = game.Character.GetAttributeLines().First(l => l.Key == "WEIGHT").Parts.First(p => p.Source == "Coins");
+        Check(purse == 1_234_321 && weights.Contains("124 pounds") && weights.Contains($"{Coins.Platinum} 1,234 Platinum\n123.4") && weights.Contains($"{Coins.Copper} 1 Copper\n0.1")
+            && Math.Abs(share.Amount - 124) < .01, $"the pointer over the money tells what it weighs, as the sheet counts it ({share.Amount}): {weights.Replace('\n', ' ')}");
+        await capture("coins-weight");
+        HoverCard.Hide(game);
         game.Sheet.Close();
         game.Bank.Open(game.Character.Vault, "Banker", true);
         await capture("coins-bank");

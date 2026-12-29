@@ -22,7 +22,9 @@ public sealed partial class CombatEngine
     private sealed record ClassCast(CombatEngine Caster, AbilityDef Ability, float Power, bool Pulse)
     {
         public string EffectId => Ability.IsSong ? "song:" + Ability.Id : Ability.Id;
-        public int Scaled(int value) => (int)MathF.Round(value * Power);
+        /// <summary>EverQuest counts the power in tenths and drops the rest.</summary>
+        public int Tenths => (int)MathF.Round(Power * 10f);
+        public int Scaled(int value) => value * Tenths / 10;
     }
 
     /// <summary>The waves of a rain that are still to fall.</summary>
@@ -116,8 +118,9 @@ public sealed partial class CombatEngine
             {
                 if (friend.Aid is { } far)
                 {
-                    far.Land(this, ability, power, pulse, Focus(MoreHealing, ability), Focus(LongerSpell, ability), again: _player.Alternate.Value(AaEffect.DeathPact));
-                    if (ClassSpells.Direct(spell, _player.Level).Healing is var healing and > 0) HealedFar(friend, by.Scaled(healing));
+                    int better = Focus(MoreHealing, ability);
+                    far.Land(this, ability, power, pulse, better, Focus(LongerSpell, ability), again: _player.Alternate.Value(AaEffect.DeathPact));
+                    if (ClassSpells.Direct(spell, _player.Level).Healing is var healing and > 0) HealedFar(friend, by.Scaled(healing + healing * better / 100));
                     if (!pulse) Message?.Invoke($"{spell.Name} lands on {friend._player.Name}.");
                 }
                 else friend.LandOnPlayer(spell, by);
@@ -141,8 +144,8 @@ public sealed partial class CombatEngine
             LandOnMob(spell, target, by);
             return;
         }
-        LetRain(spell, (target.X, target.Y, target.Z), (x, y, z) => Strike(by, x, y, z, AreaTargets));
-        Strike(by, target.X, target.Y, target.Z, AreaTargets);
+        LetRain(spell, (target.X, target.Y, target.Z), (x, y, z) => Strike(by, x, y, z, AreaTargets, target));
+        Strike(by, target.X, target.Y, target.Z, AreaTargets, target);
     }
 
     /// <summary>The first wave falls with the cast. This is for those that follow, on the same spot.</summary>
@@ -151,11 +154,18 @@ public sealed partial class CombatEngine
         if (spell is { Waves: > 1, IsBeneficial: false }) _rains.Add(new Rain { Fall = fall, X = at.X, Y = at.Y, Z = at.Z, Waves = spell.Waves - 1 });
     }
 
-    private void Strike(ClassCast by, float x, float y, float z, int most)
+    /// <summary>
+    /// A song that strikes an area passes over a guard who is not fighting the singer's side, so that nobody turns a city
+    /// against them by accident. A guard who fights an orc or a stranger counts as one of those.
+    /// </summary>
+    private bool Overlooks(AbilityDef ability, CombatMob mob) => ability.IsSong && mob.IsGuard && !FightsOurSide(mob);
+
+    /// <param name="aimed">Whom the caster chose as the target, if anybody.</param>
+    private void Strike(ClassCast by, float x, float y, float z, int most, CombatMob? aimed = null)
     {
         MobSpell spell = by.Ability.Spell!;
         float reach = Farther(by.Ability, spell.AreaMeters);
-        foreach (CombatMob mob in _mobs.Where(m => m.IsAlive && m.IsAttackable && !m.IsCharmed && m.DistanceTo(x, y, z) <= reach + m.BodyRadius && HasClearPath?.Invoke(x, y, z, m) != false)
+        foreach (CombatMob mob in _mobs.Where(m => m.IsAlive && m.IsAttackable && !m.IsCharmed && m.DistanceTo(x, y, z) <= reach + m.BodyRadius && HasClearPath?.Invoke(x, y, z, m) != false && (m == aimed || !Overlooks(by.Ability, m)))
                      .OrderBy(m => m.DistanceTo(x, y, z)).Take(most).ToList())
         {
             if (!_player.IsAlive) return;
@@ -179,25 +189,15 @@ public sealed partial class CombatEngine
     private ActiveEffect? LastingPart(ClassCast by, int targetLevel, bool onPlayer)
     {
         MobSpell spell = by.Ability.Spell!;
-        if (SpellEffects.Build(spell, CasterLevel(by.Ability), targetLevel, onPlayer, _rng) is not { } effect) return null;
+        if (SpellEffects.Build(spell, CasterLevel(by.Ability), targetLevel, onPlayer, _rng, by.Tenths) is not { } effect) return null;
         if (by.Ability.IsSong && effect.RunSpeedPct > 0f) effect.RunSpeedPct += _player.Alternate.Value(AaEffect.SongRunSpeed);
         effect.Id = by.EffectId;
         effect.Source = by.Ability.IsSong ? "Bard song" : "Spell";
         if (effect.DeathSave > 0) effect.SecondSave = Aid != null ? _aidFocus.Again : _player.Alternate.Value(AaEffect.DeathPact);
         if (effect.IsRoot) effect.RootHold = _player.Alternate.Value(AaEffect.RootHolds);
-        if (by.Ability.IsSong && !effect.IsStun) effect.DurationSeconds = effect.RemainingSeconds = SongDurationSeconds;
+        if (by.Ability.IsSong && !effect.IsStun) effect.DurationSeconds = effect.RemainingSeconds = effect.HpPerTick < 0 ? Math.Max(SongDurationSeconds, effect.DurationSeconds) : SongDurationSeconds;
         else if (effect.DurationSeconds > 0f && !effect.IsStun)
             effect.DurationSeconds = effect.RemainingSeconds = effect.DurationSeconds * (1f + Focus(LongerSpell, by.Ability) / 100f);
-        if (by.Power != 1f)
-        {
-            // Haste, slows, mana and speed depend on the singer and not on the instrument, except for running.
-            effect.HpPerTick = by.Scaled(effect.HpPerTick);
-            effect.AcModifier = by.Scaled(effect.AcModifier);
-            effect.AttackModifier = by.Scaled(effect.AttackModifier);
-            effect.DamageShield = by.Scaled(effect.DamageShield);
-            foreach (StatId stat in effect.StatModifiers.Keys.ToList()) effect.StatModifiers[stat] = by.Scaled(effect.StatModifiers[stat]);
-            foreach (string code in effect.ResistModifiers.Keys.ToList()) effect.ResistModifiers[code] = by.Scaled(effect.ResistModifiers[code]);
-        }
         if (effect.HpPerTick < 0) effect.HpPerTick += effect.HpPerTick * Focus(MoreDamage, by.Ability) / 100;
         return effect;
     }
@@ -223,7 +223,7 @@ public sealed partial class CombatEngine
         if (HealthCost(spell) is var cost and > 0)
         {
             cost = Math.Min(cost, _player.Hp - 1);
-            CombatText?.Invoke(null, "Damage", -cost);
+            Show(null, "Damage", -cost, by.Ability.Name);
             _player.TakeDamage(cost);
         }
         if (LastingPart(by, _player.Level, onPlayer: true) is { } given) TakeOpposite(given);
@@ -265,6 +265,7 @@ public sealed partial class CombatEngine
             TemplateId = templateId, Level = pet.Level, Hp = pet.Hp, MaxHp = pet.Hp, DamageMin = pet.DamageMin, DamageMax = pet.DamageMax,
             AttackDelaySeconds = pet.Delay / 10f, Name = PetNames(type, name), ModelCode = model, IsUndead = pet.Race is 60 or 85, Left = type == Decoy ? DecoySeconds : 0f,
         };
+        Strengthen(_pet, type);
         Message?.Invoke($"{_pet.Name} answers your call.");
     }
 
@@ -293,14 +294,14 @@ public sealed partial class CombatEngine
         // Its owner sees through its eyes.
         if (spell.Has(BindSight)) { LandOnPlayer(spell, by); return; }
         foreach (MobSpellEffect fx in spell.Effects.Where(e => e.Kind == ChangeSize)) PetResized?.Invoke(pet, fx.Base);
-        int healing = ClassSpells.Direct(spell, _player.Level).Healing;
+        int healing = ClassSpells.Direct(spell, by.Caster.CasterLevel(by.Ability)).Healing;
         if (healing > 0)
         {
-            healing = Math.Min(pet.MaxHp - pet.Hp, healing + healing * Focus(MoreHealing, by.Ability) / 100);
+            healing = Math.Min(pet.MaxHp - pet.Hp, healing + healing * by.Caster.Focus(MoreHealing, by.Ability) / 100);
             pet.Hp += healing;
-            if (healing > 0) Message?.Invoke($"{by.Ability.Name} heals {pet.Name} for {healing}.");
+            if (healing > 0) Message?.Invoke(HealingLine(by.Ability.Name, healing, pet.Name));
         }
-        if (LastingPart(by, pet.Level, onPlayer: true) is { } lasting && !PlaceOnPet(pet, lasting)) Message?.Invoke(NoHold);
+        if (by.Caster.LastingPart(by, pet.Level, onPlayer: true) is { } lasting && !PlaceOnPet(pet, lasting)) Message?.Invoke(NoHold);
     }
 
     private const string NoHold = "Your spell did not take hold.";

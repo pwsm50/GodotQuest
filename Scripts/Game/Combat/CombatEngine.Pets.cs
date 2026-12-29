@@ -311,12 +311,14 @@ public sealed partial class CombatEngine
     {
         foreach (ActiveEffect effect in pet.Effects) if (effect.DurationSeconds > 0f) effect.RemainingSeconds -= dt;
         pet.Effects.RemoveAll(e => e.DurationSeconds > 0f && e.RemainingSeconds <= 0f || e.Rune < 0);
+        foreach (ActiveEffect song in pet.Effects) if (song.Bites(dt)) { pet.Hp = Math.Min(pet.MaxHp, pet.Hp + song.HpPerTick); song.HpPerTick += song.HpPerTickGrowth; }
+        if (pet.Hp <= 0) { KillPet(pet); return false; }
         if ((pet.TickIn -= dt) > 0f) return true;
         pet.TickIn += EffectTickSeconds;
         int change = pet.Level < StrongPetLevel ? WeakPetHealing : StrongPetHealing;
         if (pet.Order == PetOrder.Sit && pet.Target == null && pet.Level < StrongPetLevel) change += change / 2;
         pet.Effects.RemoveAll(e => Escapes(e, pet.Profile.Resists.GetValueOrDefault(e.RootResist, BaseResist), pet.Level, false));
-        foreach (ActiveEffect effect in pet.Effects) { change += effect.HpPerTick; effect.HpPerTick += effect.HpPerTickGrowth; }
+        foreach (ActiveEffect effect in pet.Effects.Where(e => e.BiteIn == null)) { change += effect.HpPerTick; effect.HpPerTick += effect.HpPerTickGrowth; }
         pet.Hp = Math.Min(pet.MaxHp, pet.Hp + change);
         if (pet.Hp > 0) return true;
         KillPet(pet);
@@ -374,7 +376,7 @@ public sealed partial class CombatEngine
         // What a spell has called up hits as magic does, so only full immunity stops it, or a creature that takes a bane weapon.
         bool immune = mob.Profile.Has(MobSpecial.MeleeImmune) || mob.IsShielded || mob.Profile.Has(MobSpecial.BaneOnly) && !IsBaneOf(pet.InHand(off), mob);
         if (!immune && _rng.NextSingle() < Math.Clamp(.82f + (pet.Level - mob.Level) * .02f, .35f, .95f)) return true;
-        CombatText?.Invoke(mob, immune ? "Immune" : "Miss", 0);
+        Show(mob, immune ? "Immune" : "Miss", 0, pet.Name);
         // Being struck at is enough to start a fight.
         HatePetFor(pet, mob, LeastThreat);
         return false;
@@ -389,15 +391,15 @@ public sealed partial class CombatEngine
     private void PetBlow(PetState pet, CombatMob mob, bool off = false)
     {
         if (!mob.IsAlive || !pet.IsAlive || !StillServes(pet) || !PetHits(pet, mob, off)) return;
-        StrikeByPet(pet, mob, CreatureBlow(pet.Level, pet.DamageMin, pet.HighestBlow(off), mob, pet.Strength));
+        StrikeByPet(pet, mob, CreatureBlow(pet.Level, pet.DamageMin, pet.HighestBlow(off), mob, pet.Strength, pet.FocusAttack));
         if (mob.IsAlive && pet.InHand(off) is { Proc: { } proc } weapon && pet.Level >= proc.Level && _rng.NextSingle() < ProcChance(75, weapon.WeaponDelay)) PetProc(pet, proc.SpellId, mob);
         if (mob.IsAlive && pet.Shown.FirstOrDefault(e => e.ProcSpell > 0) is { } gift && Roll(PetProcPercent)) PetProc(pet, gift.ProcSpell, mob);
         if (mob.IsAlive && pet.Profile.Spells is { Proc: { } own } list && Roll(list.ProcChance)) PetSpellLands(pet, own, mob);
         int shield = mob.Effects.Sum(e => e.DamageShield);
-        if (shield > 0 && pet == _pet && !mob.IsDuelist) HurtPet(pet, mob, shield);
+        if (shield > 0 && pet == _pet && !mob.IsDuelist) HurtPet(pet, mob, shield, with: ShieldName(mob.Effects));
     }
 
-    private void StrikeByPet(PetState pet, CombatMob mob, int damage, string spell = "") => DamageMob(mob, damage, spell == "" ? pet.Name : spell, "Pet", by: pet == _pet ? pet : null, jolts: spell != "");
+    private void StrikeByPet(PetState pet, CombatMob mob, int damage, string spell = "") => DamageMob(mob, damage, Of(pet.Name, spell), "Pet", by: pet == _pet ? pet : null, jolts: spell != "");
 
     private void PetClassAttack(PetState pet, CombatMob mob)
     {
@@ -406,7 +408,7 @@ public sealed partial class CombatEngine
         if (!PetHits(pet, mob, off: false)) return;
         var (min, max) = ClassAttackDamage(attack, pet.Level, pet.Skill(1), pet.DamageMin);
         if (attack.Name == "backstabs" && !IsBehind(mob, pet)) (min, max) = (pet.DamageMin, pet.DamageMax);
-        StrikeByPet(pet, mob, CreatureBlow(pet.Level, min, max, mob, pet.Strength));
+        StrikeByPet(pet, mob, CreatureBlow(pet.Level, min, max, mob, pet.Strength, pet.FocusAttack));
         if (attack.Name != "bashes" || !mob.IsAlive || mob.IsDuelist || !Roll(Math.Clamp(45 + (pet.Level - mob.Level) * 5, 2, 90))) return;
         var stun = new ActiveEffect { Id = "pet:bash", Name = "Stunned", Source = pet.Name, IsDebuff = true, IsStun = true, DurationSeconds = PetStunSeconds, RemainingSeconds = PetStunSeconds, IconGlyph = "!", Caster = this };
         if (mob.Profile.Has(MobSpecial.StunImmune) || !PlaceOn(mob, stun)) return;
@@ -515,24 +517,24 @@ public sealed partial class CombatEngine
             PlaceOnPet(pet, lasting);
         }
         if (damage <= 0) return true;
-        HurtPet(pet, mob, damage);
+        HurtPet(pet, mob, damage, with: spell.Name);
         if (pet.IsAlive && !spell.Has(RootEffect)) TearPetRoots(pet, mob.Level);
-        if (spell.IsLifetap && mob.IsAlive) HealMob(mob, damage);
+        if (spell.IsLifetap && mob.IsAlive) HealMob(mob, damage, Of(mob.Name, spell.Name));
         return true;
     }
 
-    private void HurtPet(PetState pet, CombatMob mob, int damage, bool melee = false)
+    private void HurtPet(PetState pet, CombatMob mob, int damage, bool melee = false, string? with = null)
     {
         if (!pet.IsAlive) return;
         if (melee)
         {
             damage = SoakWithRune(pet.Shown, damage);
             int shield = pet.Shown.Sum(e => e.DamageShield);
-            if (shield > 0) DamageMob(mob, shield, "damage shield", by: pet);
+            if (shield > 0) DamageMob(mob, shield, Of(pet.Name, ShieldName(pet.Shown)), by: pet);
             if (!pet.IsAlive || pet != _pet) return;
         }
-        if (damage <= 0) { PetText?.Invoke(pet, "Absorbed", 0); return; }
-        PetText?.Invoke(pet, "Damage", -Math.Min(pet.Hp, damage));
+        if (damage <= 0) { ShowOnPet(pet, "Absorbed", 0, Of(mob.Name, with)); return; }
+        ShowOnPet(pet, "Damage", -Math.Min(pet.Hp, damage), Of(mob.Name, with));
         if (pet.Creature is { } creature)
         {
             creature.Effects.RemoveAll(e => e.IsMez);

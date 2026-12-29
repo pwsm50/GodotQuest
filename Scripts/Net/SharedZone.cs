@@ -284,9 +284,10 @@ internal sealed partial class SharedZone : IZoneEar
             case Msg.Hit:
                 int amount = Math.Clamp(r.ReadInt32(), 0, 1_000_000);
                 bool melee = r.ReadBoolean(), pet = r.ReadBoolean(), jolts = r.ReadBoolean();
+                string source = r.ReadSource();
                 if (amount > 0 && (amount = Judge(id, npc, mob.Hp, fighter.At, amount, melee, pet)) == 0) break;
                 _striking = true;
-                engine.Struck(mob, amount, melee, pet, jolts);
+                engine.Struck(mob, amount, melee, pet, jolts, source);
                 _striking = false;
                 break;
             case Msg.Anger: engine.Angered(mob, Math.Clamp(r.ReadFinite(), -100_000, 100_000), r.ReadBoolean()); break;
@@ -659,10 +660,10 @@ internal sealed partial class SharedZone : IZoneEar
             if (_here.Contains(f.Id) && f.At.DistanceTo(at) <= reach) Send(f.Id, Msg.Told, w => { w.Write((byte)kind); w.Write(text); });
     }
 
-    public void Struck(SpawnedNpc npc, ushort by, int amount)
+    public void Struck(SpawnedNpc npc, ushort by, int amount, string source)
     {
         // They have seen their own blow already, but not what their spells do over time.
-        if (npc.Number != 0) All(Msg.Struck, w => { w.Write(npc.Number); w.Write(by); w.Write(amount); }, but: _striking ? by : (ushort)0);
+        if (npc.Number != 0) All(Msg.Struck, w => { w.Write(npc.Number); w.Write(by); w.Write(amount); w.WriteSource(source); }, but: _striking ? by : (ushort)0);
     }
 
     public void Cast(SpawnedNpc npc, int spell, CastPhase phase)

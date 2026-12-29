@@ -52,11 +52,7 @@ public sealed partial class CombatEngine
 
     private float SongReach => (1f + _player.Alternate.Value(AaEffect.SongRange) / 100f);
 
-    /// <summary>What Instrument and Singing Mastery add to the strength of a song.</summary>
-    private float SongMastery(AbilityDef song) => _player.Alternate.Value(AaEffect.Instrument, song.InstrumentType switch
-    {
-        BardInstrument.Wind => 23, BardInstrument.Stringed => 24, BardInstrument.Brass => 25, BardInstrument.Percussion => 26, _ => 50,
-    }) / 10f;
+    private float SongPower(AbilityDef song) => SkillDatabase.SongPower(song, _player, ActiveDiscipline?.SongPower ?? 0f);
 
     private bool NeverFizzles(AbilityDef ability) => ability.IsAlternate || ability.IsSpell && ability.Level <= _player.Alternate.Most(AaEffect.NoFizzle);
 
@@ -88,25 +84,26 @@ public sealed partial class CombatEngine
             {
                 if (effects[i].Effect != kind || effects[i].Value <= best) continue;
                 var limits = effects.Skip(i + 1).TakeWhile(e => e.Effect != kind).Select(e => new MobSpellEffect(e.Effect, e.Value, 0, 0, -1)).ToArray();
-                if (Allows(new MobSpell { Effects = limits }, ability)) best = effects[i].Value;
+                if (Allows(new MobSpell { Effects = limits }, ability, _player.Level, kind)) best = effects[i].Value;
             }
         }
         return best;
     }
 
     /// <summary>Spell Casting Fury and its kin: a damage spell that hits harder, now and then.</summary>
-    private int Fury(int damage, MobSpell? spell, AbilityDef? ability)
+    /// <param name="focused">What a focus item adds. It isn't part of what a critical blast multiplies.</param>
+    private int Fury(int damage, MobSpell? spell, AbilityDef? ability, int focused = 0)
     {
         AlternateAdvancement alternate = _player.Alternate;
-        if (damage > 0 && spell is { Id: LeechTouch or ImprovedHarmTouch }) return StrongerTouch(damage, spell);
-        if (damage <= 0 || alternate.Ranks.Count == 0 || ability is { IsAlternate: true } or { IsSong: true }) return damage;
+        if (damage > 0 && spell is { Id: LeechTouch or ImprovedHarmTouch }) return StrongerTouch(damage, spell) + focused;
+        if (damage <= 0 || alternate.Ranks.Count == 0 || ability is { IsAlternate: true } or { IsSong: true }) return damage + focused;
         int fromItems = alternate.ValueOf(Aa.Ingenuity, AaEffect.SpellTwice);
         int chance = ability == null && spell != null ? fromItems : alternate.Value(AaEffect.SpellTwice) - fromItems;
         if (spell is { IsLifetap: true }) chance += alternate.ValueOf(Aa.TheftOfLife, AaEffect.HealTwice);
-        if (!Roll(chance)) return damage;
+        if (!Roll(chance)) return damage + focused;
         const int spellFury = 92;
         int stronger = alternate.Rank(spellFury) switch { 1 => 33, 2 => 66, _ => 100 };
-        damage += damage * stronger / 100;
+        damage += damage * stronger / 100 + focused;
         Message?.Invoke($"You deliver a critical blast! ({damage})");
         return damage;
     }
@@ -346,7 +343,7 @@ public sealed partial class CombatEngine
                 servant.Target = _mobs.FirstOrDefault(m => m.IsAlive && m.Aggroed && TakesPart(m) && !m.IsControlled && !m.IsCharmed && DistanceToPlayer(m) <= PetRangeMeters);
             if (servant.Target is not { } target || DistanceToPlayer(target) > PetRangeMeters || (servant.Pet.AttackTimer -= dt) > 0f) continue;
             servant.Pet.AttackTimer = Math.Max(.8f, servant.Pet.AttackDelaySeconds);
-            if (_rng.NextDouble() > .82) { CombatText?.Invoke(target, "Miss", 0); continue; }
+            if (_rng.NextDouble() > .82) { Show(target, "Miss", 0, servant.Pet.Name); continue; }
             DamageMob(target, CreatureBlow(servant.Pet.Level, servant.Pet.DamageMin, servant.Pet.DamageMax, target), servant.Pet.Name, "Pet");
         }
         if (_servants.RemoveAll(s => s.Left <= 0f) > 0 && _servants.Count == 0) Message?.Invoke("Your servants fade away.");

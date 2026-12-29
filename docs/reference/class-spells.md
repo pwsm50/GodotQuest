@@ -32,19 +32,41 @@ Gate, rings, circles and portals are not in these numbers. They come from the [z
 - Damage and healing grow with the caster's level by the spell's own formula, up to its limit. The spell window shows the range from the level where the spell is learned to the highest level of its expansion.
 - **Stacking** goes slot by slot, as in EverQuest. If two helpful spells change the same thing in the same slot, the stronger one stays, and a weaker one "did not take hold". The same holds for slows and lost resistance on a mob. Harmful spells that wound over time all work side by side. Of all haste from spells and songs only the best counts, plus the best worn haste. Songs such as Warsong of the Vah Shir add to it. Slows no longer add up, and a snare slows only the feet.
 - **Fifteen places.** A player can be under fifteen spells at once, as in EverQuest. Songs and harmful spells count too, and so do mounts and the exhaustion after a resurrection. Worn items, disciplines, sneaking, hiding, drink and short stuns do not. When all places are taken, a helpful spell "did not take hold", and a harmful one pushes out the first helpful one. If all fifteen are harmful, nothing more lands. Renewing a spell, or a stronger one in place of a weaker, needs no new place. The rule is that of the TAKP server. Creatures and pets have no limit here (30 on that server).
-- Rains fall three times, 2.5 seconds apart, on up to four enemies. Other spells aimed at an area also hit up to four, and those around the caster hit everyone in reach.
+- Rains fall three times, 2.5 seconds apart, on up to four enemies. Other spells aimed at an area also hit up to four, and those around the caster hit everyone in reach. Bard songs pass over [guards](guards.md#fighting-one) who are not in a fight with the bard's side.
 - **Sleep** ends with any damage: a blow, a poison, a damage shield, a pet or another creature.
 - **Roots** end early in two ways, as on the TAKP server. A spell that hurts at once breaks them 55% of the time, less if the target is below the caster's level, but at least 10%. Blows, poisons and damage shields do not. Every six seconds the one held also has three chances in four to try to resist the roots again. Players and pets get free in the same way. Enhanced Root and Viscid Roots make damage break the caster's roots less often. A rooted creature hits whoever stands closest, however much it hates somebody else.
 - **Walls.** A harmful spell on one target needs a clear path from the caster to some part of the target's body when the cast begins, and so do songs each time they sound. Area spells spare whoever is behind a wall from their center. Closed doors do not count, as with bows. Calming spells on one target work through walls, as in EverQuest.
 - Spells for animals, the undead or summoned creatures refuse anything else.
 - Lifetaps give the caster what they take, at once or over time. Shadow Knights and necromancers can also give their own health or strength away.
 - Pets have the level, health and damage of their TAKP counterparts. Haste, strength, armor and healing spells work on them. The spells made for [pets](pets.md#spells-for-pets) are in `PetSpells.json`, written by hand from the Project 1999 wiki and Allakhazam.
-- Better instruments strengthen a song's damage, healing, armor, attributes and resistances, but not haste, slows or mana.
+- **Instruments** multiply a song's damage, healing, armor, attributes and resistances, but not haste, slows or mana. See [bard songs](#bard-songs).
 - Buffs learned after level 50 are too powerful for low friends: whoever they are cast on needs half the level of the spell plus 15, so 45 for Aegolism (60). Songs, spells for a whole group, pets and your own buffs on yourself have no such limit. The rule is that of the TAKP server.
 - Illusions end when you change zones or log out, unless you have [Permanent Illusion](alternate-advancement.md#rare-and-special-ones).
 - A shadow knight's weapon blessings, such as Shroud of Death, cast the spell after the one that the data names, as on the TAKP server.
 - Every spell has its own range, usually 200 EverQuest units (61 m) for harm and 100 (30 m) for help. Group spells reach as far as their area. What spells use up is in [item rules](item-rules.md#reagents).
 - Sleep, charm, fear and stuns do nothing above the level limit of the spell. Without one of its own, a stun works up to level 55. Nothing above level 52 can be frightened.
+
+## Bard songs
+
+What each song takes every six seconds from everyone it reaches, for a level 50 bard:
+
+| Song | Kind | Voice alone | Singing Short Sword (×1.8) | Common instrument (×2) | Best for level 50 |
+| --- | --- | --- | --- | --- | --- |
+| Chords of Dissonance | String | 14 | 25 | 28 | 33 (Kelin's Seven Stringed Lute, ×2.4) |
+| Denon's Disruptive Discord | Brass | 16 | 28 | 32 | 36 (McVaxius' Horn of War, ×2.3) |
+| Selo's Chords of Cessation | String | 27 | 48 | 54 | 64 (Kelin's Seven Stringed Lute) |
+| Tuyen's Chants, one target | Drum | 26 | 46 | 52 | 62 (Selo's Drums of the March, ×2.4) |
+
+- The multiplier is EverQuest's own number of the item (`bardtype` and `bardvalue` in the TAKP database, `tune` in `Items.json`). The best worn thing counts, in any slot. The Singing Short Sword makes every song 1.8 times as strong, in either hand. All 95 items with such a number in the TAKP database count, 12 weapons with damage among them, such as the Rapier of Curses (string ×2).
+- The bard has to know how to play the instrument, but the height of the skill does not matter. So it is in `GetInstrumentMod` of the TAKP server, and players measured the same: [7 June 1999](https://github.com/dbsanfte/eq-archives/blob/master/mailing-lists/eqbards/html/1586.html), level 24 with a brass skill of 76, Denon's 9 by voice and 19 with a horn. [March 2000](https://github.com/dbsanfte/eq-archives/blob/master/mailing-lists/eqbards/html/15824.html), level 48: Chords 32, Denon's 33 and Cessation 50 with instruments.
+- An instrument strengthens the same effects of a song as in EverQuest (`IsInstrumentModdableSpellEffect` of the TAKP server): health, armor, attack, running, attributes, endurance, resistances, runes, damage shields and mana that is drained at once. Haste, slowed hands, mana over time, sleep, charm and fear stay the same, and so do Cinda's Charismatic Carillon, Cassindra's Chant of Clarity and Chorus of Clarity. The bard, the group and creatures all get the strengthened song, on a server as well: the singer's game sends the strength along.
+- Running: Selo's Accelerando makes a level 50 bard 65% faster by voice, 117% with the Singing Short Sword, 130% with a common drum. Running songs get at most 2.8 times as strong, and nobody runs faster than EverQuest allows: 157% extra for bards, 128% for others, plus up to 15% with Fleet of Foot. That stays below the server's own limit against cheats (200% extra).
+- Songs that slow both hands and feet, such as Selo's Consonant Chain, keep the two apart. The feet slow by 85% at most.
+- Instrument Mastery and Singing Mastery add to it. All together stop at 3.6, and Ayonae's Tutelage raises that to 3.9.
+- A wounding song hurts as it lands, if it isn't resisted, and every six seconds from that moment (Paul's choice, 2026-12-28). Sung again while it is still on the target it only lasts longer and keeps its time, so singing faster does not wound faster. Sung once, it hurts three times. The same goes for songs with one target and in duels. Other classes' damage over time waits for the creature's next six seconds, as before. The server keeps the time for its creatures (`ActiveEffect.BiteIn`).
+- A song lasts 18 seconds. One that wounds for longer in EverQuest, such as Angstlich's Assonance with a minute, does so here too.
+- Checks: `CAMP_CHECK_SPELLS_ONLY=1`, and `CAMP_CHECK_ONLINE_ONLY=songs` on a server.
+- Not as in EverQuest: Denon's Desperate Dirge costs no mana (800 there), because [bards have none here](balance.md).
 
 ## Spells that move or change someone in the world
 

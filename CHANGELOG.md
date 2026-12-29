@@ -1,11 +1,68 @@
 # EverQuest changelog
 
+## Unreleased — Focus items for every class
+
+- **Items that strengthen pets work.** Wear one while you summon, and the pet keeps the bonus: the four Staffs of Elemental Mastery, Broom of Trilon, Shovel of Ponz, Torch of Alna, Stein of Ulissa, Encyclopedia Necrotheurgia, Gloves of Dark Summoning and Symbol of Ancient Summoning. The item card says what each one adds.
+- Focus items for more damage no longer strengthen area spells, and now strengthen blasts that also stun.
+- Affliction Haste and Affliction Efficiency also quicken and cheapen slows and other harmful spells without damage.
+- Shields with Furious Bash make a creature angrier at you, and Innoruuk's Sarcasm makes it less angry.
+- When you heal or bless a friend's pet, your own focus items count and not those of its owner.
+- A critical blast no longer multiplies what a focus item adds.
+
+## Unreleased — A drum makes Selo's faster
+
+- Instruments now also strengthen running songs, runes, spell shields and endurance songs, as in EverQuest. Selo's Accelerando at level 50 makes you 65% faster by voice, 117% with the Singing Short Sword and 130% with a common drum. The group runs along, up to 128% faster.
+- A song's card shows what it gives with the instrument you hold: speed, armor, attributes, resistances and more.
+- Selo's Consonant Chain slows a creature's attacks by its own amount again, not as much as its feet.
+
+## Unreleased — Area songs leave guards alone
+
+- A bard's area songs no longer hit city guards, unless the guard is already fighting you, your group or raid, or one of your pets. So you can walk into a city singing. A song aimed at a guard still hits it.
+
+## Unreleased — Dots on the maps follow the zoom
+
+- The dots of creatures on the mini map and the full map are 4 pixels wide furthest out and grow to 15 pixels closest in. Small dots are as easy to point at and click as large ones.
+- The red ring of your target and the ring of the creature you follow keep their size.
+
+## Unreleased — Bard songs hurt at once
+
+- A bard's damage song hurts as soon as it lands, if it isn't resisted, and every six seconds from then on. Singing it again only makes it last longer, with no extra damage.
+
+## Unreleased — What your coins weigh
+
+- Point at the money in your inventory to see how much it weighs, in all and for each kind of coin.
+
+## Unreleased — Night vision from the first moment
+
+- Night vision from your race, worn items and lasting spells already shows at character select and in the zone behind a wormhole. The world no longer jumps from dark to bright when you enter. The brightness setting counts there too.
+
+## Unreleased — The Bestiary scrolls again after you change tabs
+
+- Loot, spawns, abilities, factions and goods could stop scrolling after a click on another tab, until you chose another creature.
+
+## Unreleased — Instruments at full strength
+
+- Instruments strengthen bard songs by EverQuest's own numbers: a common lute or horn doubles a song instead of adding half, and the best ones reach 2.4 times and more. A low instrument skill no longer weakens them.
+- Everything counts that did so in EverQuest, such as mandolins, the Singing Short Sword and some armor.
+- The item card shows it ("Brass songs ×2.3"), and a song's card shows what it takes every six seconds with what you wear.
+- Angstlich's Assonance hurts for a minute, not 18 seconds.
+
+## Unreleased — The chat says what hit whom
+
+- Every line about damage names its source: "Chords of Dissonance - 13 damage to orc centurion" instead of "orc centurion · DoT -13". This goes for spells, songs, item effects, damage shields, pets and weapon skills.
+- Heals, misses and damage to you and your pet do the same, such as "orc oracle's Light Healing - 31 healing to orc oracle" and "orc centurion missed Mani."
+- What other players and their pets do starts with the player's name.
+- **Show labels** in the Filters menu of a chat window hides the "[Combat]" in front of each line.
+- Some blows and heals had two lines, one with the spell and one with the number. They have one now.
+- Servers and games need to be updated together.
+
 ## Unreleased — Faster race switching
 
 - Another race on the create screen appears much sooner. All races are made ready in the background while you are at character select, and stay ready while you create a character.
 - A race you click before it is ready goes to the front of the line.
 - The area around a new character is smaller, with the mist closing at 46 m instead of 60 m. The game keeps these areas on disk, so only the first visit ever to a zone has to cut them.
 - Entering the world lets go of all of this again. Quitting while races load does not wait for them.
+- A new character's starting point was sometimes saved as the middle of the map. It is now where they stand.
 
 ## Unreleased — Target windows can be resized
 

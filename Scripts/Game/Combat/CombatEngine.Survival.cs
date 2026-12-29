@@ -35,7 +35,7 @@ public sealed partial class CombatEngine
         int damage = harmless || _player.IsInvulnerable ? 0 : FallDamage(drop, _player.GetSkill(SkillDatabase.SafeFall), _player.Overload);
         damage -= damage * AcrobaticsPercent / 100;
         Practice(SkillDatabase.SafeFall);
-        if (damage > 0) Suffer(damage, $"{_player.Name} takes {damage} points of damage from the fall.");
+        if (damage > 0) Suffer(damage, $"{_player.Name} takes {damage} points of damage from the fall.", "");
         return damage;
     }
 
@@ -53,7 +53,7 @@ public sealed partial class CombatEngine
         if (Breath > 0f || (_drowningTimer -= dt) > 0f) return 0;
         _drowningTimer = DrowningSeconds;
         int damage = 4 + _player.MaxHp / 20;
-        Suffer(damage, "You are drowning!");
+        Suffer(damage, "You are drowning!", "Drowning");
         return damage;
     }
 
@@ -64,9 +64,9 @@ public sealed partial class CombatEngine
         Practice(SkillDatabase.Swimming);
     }
 
-    private void Suffer(int damage, string text)
+    private void Suffer(int damage, string text, string source)
     {
-        CombatText?.Invoke(null, "Damage", -Math.Min(_player.TrueHp - CharacterState.LeastHp + 1, damage));
+        Show(null, "Damage", -Math.Min(_player.TrueHp - CharacterState.LeastHp + 1, damage), source);
         Message?.Invoke(text);
         if (_player.TakeDamage(damage)) OnCharacterDied();
         else OnPlayerDamagedDuringCast();

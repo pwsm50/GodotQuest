@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using CampCheck.Game.Characters;
 using CampCheck.Game.Items;
 using Godot;
 
@@ -37,6 +38,16 @@ internal static partial class Coins
 
     /// <summary>A text with a coin before every amount of money in it.</summary>
     internal static string In(string text) => Amount().Replace(text, m => For(m.Groups["unit"].Value) + m.Value);
+
+    /// <summary>What the coins that somebody carries weigh, in all and each kind.</summary>
+    internal static Card[] Weights(int copper)
+    {
+        var card = new Card("", 0, "Coins", "Ten coins weigh a pound.", corner: CharacterSheetUI.Pounds(Load.OfCoins(copper)) + " pounds");
+        if (copper > 0) card.Line();
+        foreach (var (coin, name, worth, count) in new[] { (Platinum, "Platinum", 1000, copper / 1000), (Gold, "Gold", 100, copper / 100 % 10), (Silver, "Silver", 10, copper / 10 % 10), (Copper, "Copper", 1, copper % 10) })
+            if (count > 0) card.Part($"{coin} {count:N0} {name}", CharacterSheetUI.Pounds(Load.OfCoins(count * worth)));
+        return [card];
+    }
 
     /// <summary>The text as it was before.</summary>
     internal static string Without(string text) => text.Replace(Copper, "").Replace(Silver, "").Replace(Gold, "").Replace(Platinum, "");

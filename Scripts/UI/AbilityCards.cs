@@ -34,8 +34,22 @@ internal static class AbilityCards
         if (a.Spell != null)
         {
             // The description has the numbers for every level, these are the player's.
-            if (a.DamageAt(level) > 0) facts.Add(("Damage", $"{a.DamageAt(level):0}"));
+            // A song counts the instrument that the bard wears now.
+            float power = a.IsSong && who.Class == ClassId.Bard ? SkillDatabase.SongPower(a, who) : 1f;
+            if (a.DamageAt(level) > 0) facts.Add(("Damage", $"{MathF.Floor(a.DamageAt(level) * power + .01f):0}"));
+            if (a.IsSong && a.TargetsEnemy && a.LastingAt(level).HpPerTick is < 0 and var wound) facts.Add(("Damage / 6 s", $"{MathF.Floor(-wound * power + .01f):0}"));
             if (a.HealAt(level) > 0) facts.Add(("Heals", $"{a.HealAt(level):0}"));
+            if (a.IsSong && SpellEffects.Build(a.Spell, level, level, !a.TargetsEnemy, new Random(1), (int)MathF.Round(power * 10f)) is { } sung)
+            {
+                if (sung.HpPerTick > 0) facts.Add(("Health / 6 s", $"+{sung.HpPerTick}"));
+                if (sung.RunSpeedPct > 0) facts.Add(("Run speed", $"+{sung.RunSpeedPct:0.#}%"));
+                if (sung.AcModifier != 0) facts.Add(("AC", $"{sung.AcModifier:+0;−0}"));
+                if (sung.AttackModifier != 0) facts.Add(("Attack", $"{sung.AttackModifier:+0;−0}"));
+                foreach (var (stat, by) in sung.StatModifiers.Where(s => s.Value != 0)) facts.Add((StatIds.Code(stat), $"{by:+0;−0}"));
+                foreach (var (code, by) in sung.ResistModifiers.Where(s => s.Value != 0)) facts.Add((code.Replace("SV_", "Resist ").ToLowerInvariant() is var name ? char.ToUpperInvariant(name[0]) + name[1..] : code, $"{by:+0;−0}"));
+                if (sung.DamageShield > 0) facts.Add(("Damage shield", $"{sung.DamageShield}"));
+                if (sung.Rune > 0) facts.Add(("Soaks up", $"{sung.Rune}"));
+            }
         }
         else
         {

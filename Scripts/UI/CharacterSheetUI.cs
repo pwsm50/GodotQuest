@@ -312,7 +312,8 @@ public partial class CharacterSheetUI : CanvasLayer
         if (effect.EndurancePerTick != 0) parts.Add($"Endurance {effect.EndurancePerTick:+0;−0}/tick");
         if (effect.RunSpeedPct != 0f) parts.Add($"Run Speed {effect.RunSpeedPct:+0.#;−0.#}%");
         if (effect.HastePct != 0f) parts.Add($"Haste {effect.HastePct:+0.#;−0.#}%");
-        if (effect.SlowPct != 0f) parts.Add($"{(effect.OnlySlowsFeet || effect.IsSnare ? "Run Speed" : "Attack Speed")} {-effect.SlowPct:+0.#;−0.#}%");
+        if (effect.SnarePct > 0f && !effect.OnlySlowsFeet) parts.Add($"Run Speed {-effect.SnarePct:0.#}%");
+        if (effect.SlowPct != 0f) parts.Add($"{(effect.OnlySlowsFeet || effect.IsSnare && effect.SnarePct == 0f ? "Run Speed" : "Attack Speed")} {-effect.SlowPct:+0.#;−0.#}%");
         if (effect.ExtraHastePct != 0f) parts.Add($"Extra haste {effect.ExtraHastePct:+0.#;−0.#}%");
         if (effect.AttackModifier != 0) parts.Add($"Attack {effect.AttackModifier:+0;−0}");
         if (effect.MaxHpModifier != 0) parts.Add($"Max HP {effect.MaxHpModifier:+0;−0}");

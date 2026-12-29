@@ -114,7 +114,7 @@ internal static class ItemCards
 
     private static string Whole(double v) => v.ToString("0", CultureInfo.InvariantCulture);
     private static string Percent(double v) => Whole(v) + "%";
-    private static bool IsBonus(Number n) => n.Name is not ("Damage" or "Delay" or "Ratio" or "Range" or "AC");
+    private static bool IsBonus(Number n) => n.Name is not ("Damage" or "Delay" or "Ratio" or "Range" or "AC") && !n.Name.EndsWith(" songs", StringComparison.Ordinal);
     private static string Signed(Number n) => (n.Value > 0 ? "+" : "−") + n.Write(Math.Abs(n.Value));
 
     /// <param name="scaled">What is left of a number for the player's level.</param>
@@ -132,6 +132,8 @@ internal static class ItemCards
             yield return new(Label(code), scaled(item.Stat(code)), Whole);
         yield return new("Haste", item.HastePct, Percent);
         yield return new("Run speed", item.RunSpeedPct, Percent);
+        yield return new(item.Tune.Kind switch { 23 => "Wind songs", 24 => "String songs", 25 => "Brass songs", 26 => "Drum songs", 50 => "Sung songs", _ => "All songs" },
+            item.Tune.Tenths / 10.0, v => "×" + v.ToString("0.#", CultureInfo.InvariantCulture));
     }
 
     private static string Label(string code) => code.ToUpperInvariant() switch
@@ -154,6 +156,7 @@ internal static class ItemCards
         }
         if (item.Worn is { } worn) yield return ($"Worn effect: {Name(worn.SpellId)}", About(worn.SpellId, worn.Level));
         if (item.FocusSpell != 0) yield return ($"Focus effect: {Name(item.FocusSpell)}", About(item.FocusSpell, 1));
+        if (PetFocus.About(item.EqNumber) is { } pets) yield return pets;
         if (item.Element.Amount > 0) yield return ($"{item.Element.Type} damage {item.Element.Amount}", "");
         if (item.Bane.Amount > 0) yield return ($"Damage {item.Bane.Amount} against {DroppedItems.BaneTarget(item.Bane.Race, item.Bane.Body)}", "");
     }

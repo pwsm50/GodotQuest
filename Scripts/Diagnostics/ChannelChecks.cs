@@ -116,25 +116,25 @@ internal static class ChannelChecks
 
         game.ChatInput("/clear");
         Write(UI.ChatKind.System, "You sit down and rest.", "Auto-attack off.", $"Attacking {foe}!", "A plain line.");
-        Write(UI.ChatKind.Combat, "A guard tries to hit a rat, but misses!", $"Attack missed {foe}.");
+        Write(UI.ChatKind.Combat, "A guard tries to hit a rat, but misses!", $"1H Slash missed {foe}.");
         Write(UI.ChatKind.Say, "Somebody says, 'You sit down and rest.'");
         string feed = chat.FeedForTest(0);
-        check(Count(0, "You sit down") == 1 && !feed.Contains("Auto-attack") && !feed.Contains("Attacking") && !feed.Contains("but misses") && feed.Contains("A plain line") && feed.Contains("Attack missed"), "routine lines are left out from the start");
+        check(Count(0, "You sit down") == 1 && !feed.Contains("Auto-attack") && !feed.Contains("Attacking") && !feed.Contains("but misses") && feed.Contains("A plain line") && feed.Contains("1H Slash missed"), "routine lines are left out from the start");
         await pick(0, "Filters", "Everything");
         feed = chat.FeedForTest(0);
         check(Count(0, "You sit down") == 2 && feed.Contains("Auto-attack") && feed.Contains("but misses"), "Everything shows them, also the old ones");
         await pick(0, "Filters", "Quiet");
-        Write(UI.ChatKind.Combat, $"{foe} · Damage -12", "Your target is too far away.", $"{foe} dies! You gain 40 experience.", "Root fades.");
+        Write(UI.ChatKind.Combat, $"Lifetap - 12 damage to {foe}", "Your target is too far away.", $"{foe} dies! You gain 40 experience.", "Root fades.");
         feed = chat.FeedForTest(0);
-        check(!feed.Contains("Damage") && !feed.Contains("Attack missed") && !feed.Contains("too far") && feed.Contains("You gain 40") && feed.Contains("Root fades") && feed.Contains("A plain line"), "Quiet leaves out the single blows and what did not work");
+        check(!feed.Contains("damage") && !feed.Contains("1H Slash missed") && !feed.Contains("too far") && feed.Contains("You gain 40") && feed.Contains("Root fades") && feed.Contains("A plain line"), "Quiet leaves out the single blows and what did not work");
         await pick(0, "Filters", "Normal");
 
         game.ChatInput("/clear");
-        for (int i = 0; i < 3; i++) Write(UI.ChatKind.Combat, "Your target is too far away, get closer!", $"Attack missed {foe}.");
-        Write(UI.ChatKind.Combat, $"{foe} · Damage -12", $"{foe} · Damage -7", $"{foe} · Damage -12", $"{foe} · Damage -12");
+        for (int i = 0; i < 3; i++) Write(UI.ChatKind.Combat, "Your target is too far away, get closer!", $"1H Slash missed {foe}.");
+        Write(UI.ChatKind.Combat, $"Lifetap - 12 damage to {foe}", $"Lifetap - 7 damage to {foe}", $"Lifetap - 12 damage to {foe}", $"Lifetap - 12 damage to {foe}");
         Write(UI.ChatKind.Say, "Hello", "Who?", "Hello");
         feed = chat.FeedForTest(0);
-        check(Count(0, "get closer!") == 1 && feed.Contains("get closer!  (×3)") && feed.Contains($"missed {foe}.  (×3)") && Count(0, "Damage -12") == 2 && feed.Contains("-12  (×2)") && Count(0, "Hello") == 2
+        check(Count(0, "get closer!") == 1 && feed.Contains("get closer!  (×3)") && feed.Contains($"missed {foe}.  (×3)") && Count(0, "- 12 damage") == 2 && feed.Contains($"- 12 damage to {foe}  (×2)") && Count(0, "Hello") == 2
             && feed.TrimEnd().Split('\n').Length == 8, "the same line again counts on, and talk and blows keep their order: " + feed.Replace('\n', '|'));
 
         game.ChatInput("/clear");
@@ -156,6 +156,22 @@ internal static class ChannelChecks
         foreach (int i in new[] { 0, 1 }) list.EmitSignal(PopupMenu.SignalName.IdPressed, list.GetItemId(i));
         list.Hide();
         check(Count(0, "come online") >= 4 && chat.FeedForTest(0).Contains("Wisdom"), "and brings them back");
+
+        game.ChatInput("/clear");
+        Write(UI.ChatKind.Combat, $"Chords of Dissonance - 13 damage to {foe}", $"1H Slash - 5 damage to {foe}");
+        await On(0, "Chords of", "Hide lines like this");
+        Write(UI.ChatKind.Combat, "Chords of Dissonance - 14 damage to a rat");
+        feed = chat.FeedForTest(0);
+        check(!feed.Contains("Chords of") && feed.Contains("1H Slash - 5"), "of blows, only those of the same spell");
+        check(feed.Contains("[Combat] 1H Slash"), "a label tells the kind of a line");
+        await pick(0, "Filters", "Show labels");
+        check(chat.FeedForTest(0) is var bare && !bare.Contains("[Combat]") && bare.Contains("1H Slash - 5"), "labels can be hidden");
+        chat.LoadLayout(file);
+        await wait(.1);
+        check(!chat.FeedForTest(0).Contains("[Combat]") && chat.FeedForTest(0).Contains("1H Slash - 5"), "that is saved");
+        await pick(0, "Filters", "Show labels");
+        game.ChatInput("/clear");
+        Write(UI.ChatKind.System, "Something else.");
 
         int first = chat.WindowCount;
         Write(UI.ChatKind.Loot, "You loot a stick.");

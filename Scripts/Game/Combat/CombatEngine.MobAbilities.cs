@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Text.Json.Serialization;
 using CampCheck.Game.Characters;
@@ -410,7 +411,7 @@ public sealed partial class CombatEngine
         if (target != null)
         {
             if (spell.OnOther != "") Near(target, target.Name + spell.OnOther);
-            ApplyToMob(target, spell, mob.Level);
+            ApplyToMob(target, spell, mob.Level, mob);
             return true;
         }
 
@@ -447,7 +448,7 @@ public sealed partial class CombatEngine
         }
         if (spell.OnYou != "") Message?.Invoke(spell.OnYou);
         ApplyToPlayer(mob, spell, strength);
-        if (spell.RecourseId > 0 && MobClassDatabase.Spell(spell.RecourseId) is { } recourse) ApplyToMob(mob, recourse, mob.Level);
+        if (spell.RecourseId > 0 && MobClassDatabase.Spell(spell.RecourseId) is { } recourse) ApplyToMob(mob, recourse, mob.Level, mob);
         return true;
     }
 
@@ -511,20 +512,20 @@ public sealed partial class CombatEngine
             if (_player.IsHelpless) { StopAutoAttack(); InterruptCast("Your spell is interrupted."); }
         }
         if (damage <= 0) return;
-        DamagePlayerSide(mob, damage, magic: true);
+        DamagePlayerSide(mob, damage, magic: true, with: spell.Name);
         if (lasting?.IsRoot != true) TearOwnRoots(mob.Level);
         // A lifetap gives the caster what it takes.
-        if (spell.IsLifetap && mob.IsAlive) HealMob(mob, damage);
+        if (spell.IsLifetap && mob.IsAlive) HealMob(mob, damage, Of(mob.Name, spell.Name));
     }
 
     /// <summary>Applies a mob's own or a friend's spell to a mob. The raid scripts can use it for buffs as well.</summary>
-    public void ApplyToMob(CombatMob target, MobSpell spell, int casterLevel)
+    public void ApplyToMob(CombatMob target, MobSpell spell, int casterLevel, CombatMob? by = null)
     {
         foreach (MobSpellEffect fx in spell.Effects)
         {
             int value = fx.Value(casterLevel, _rng);
             if (value > 0 && (fx.Kind == 101 || fx.Kind is 0 or 79 && (spell.DurationFormula == 0 || fx.Kind == 79 && !spell.Has(69))))
-                HealMob(target, fx.Kind == 101 ? target.MaxHp : value);
+                HealMob(target, fx.Kind == 101 ? target.MaxHp : value, by == null ? spell.Name : Of(by.Name, spell.Name));
         }
         ActiveEffect? lasting = SpellEffects.Build(spell, casterLevel, target.Level, onPlayer: false, _rng);
         if (lasting == null) return;
@@ -532,13 +533,13 @@ public sealed partial class CombatEngine
         SyncHpBonus(target);
     }
 
-    private void HealMob(CombatMob mob, int amount)
+    private void HealMob(CombatMob mob, int amount, string source)
     {
         int healed = Math.Min(amount, mob.MaxHp - mob.Hp);
         if (healed <= 0) return;
         if (mob.IsRemote) Far?.Heal(mob, healed);
         else mob.Hp += healed;
-        CombatText?.Invoke(mob, "Heal", healed);
+        Show(mob, "Heal", healed, source);
     }
 
     /// <summary>Extra health from a buff raises the pool while it lasts, wherever the effect is added or removed.</summary>
@@ -636,7 +637,7 @@ public sealed partial class CombatEngine
         // From the front a rogue only gets an ordinary stab in, and a pet is never stabbed from behind.
         if (attack.Name == "backstabs" && (PetGuards(mob) != null || !IsBehindPlayer(mob))) { MobAttacksPlayer(mob); return; }
         var (min, max) = ClassAttackDamage(attack, level, mob.Skill(1), mob.DamageMin);
-        bool hit = MobAttacksPlayer(mob, attack.Name, min, max);
+        bool hit = MobAttacksPlayer(mob, NameOf(attack.Name), min, max);
         if (attack.Name == "bashes" || attack.Name == "kicks" && level >= 55 && mob.Profile.Class == ClassId.Warrior) TryStunPlayer(mob, hit);
     }
 
@@ -654,6 +655,9 @@ public sealed partial class CombatEngine
             ClassId.Ranger or ClassId.Beastlord when level > 15 => ("kicks", 3, 8f),
             _ => null,
         };
+
+    /// <summary>"flying kicks" is a Flying Kick.</summary>
+    private static string NameOf(string attack) => CultureInfo.InvariantCulture.TextInfo.ToTitleCase(attack is "bashes" or "dragon punches" ? attack[..^2] : attack[..^1]);
 
     private static (int Min, int Max) ClassAttackDamage((string Name, int Base, float Wait) attack, int level, int skill, int least)
     {
@@ -803,15 +807,15 @@ public sealed partial class CombatEngine
         if (effect.IsCharm && p.Has(MobSpecial.CharmImmune)) { effect.IsCharm = false; blocked = true; }
         if (effect.IsFear && p.Has(MobSpecial.FearImmune)) { effect.IsFear = false; blocked = true; }
         if (effect.IsLull && p.Has(MobSpecial.PacifyImmune)) { effect.IsLull = false; blocked = true; }
-        if (effect.IsSnare && p.Has(MobSpecial.SnareImmune)) { effect.IsSnare = false; effect.SlowPct = 0f; blocked = true; }
+        if (effect.IsSnare && p.Has(MobSpecial.SnareImmune)) { effect.IsSnare = false; effect.SnarePct = 0f; if (effect.OnlySlowsFeet) effect.SlowPct = 0f; blocked = true; }
         if (effect.IsRoot && p.Has(MobSpecial.SnareImmune)) { effect.IsRoot = false; blocked = true; }
-        if (!effect.IsSnare && effect.SlowPct > 0f && p.Has(MobSpecial.SlowQuickens))
+        if (!effect.OnlySlowsFeet && effect.SlowPct > 0f && p.Has(MobSpecial.SlowQuickens))
         {
             effect.HastePct = 100f - effect.SlowPct;
             effect.SlowPct = 0f;
             if (tells) Message?.Invoke($"{mob.Name} seems to grow faster!");
         }
-        if (!effect.IsSnare && effect.SlowPct > 0f && p.Has(MobSpecial.SlowImmune)) { effect.SlowPct = 0f; blocked = true; }
+        if (!effect.OnlySlowsFeet && effect.SlowPct > 0f && p.Has(MobSpecial.SlowImmune)) { effect.SlowPct = 0f; blocked = true; }
         if (!blocked) return true;
         if (tells) Message?.Invoke($"{mob.Name} is immune to that.");
         return effect.IsStun || effect.IsMez || effect.IsCharm || effect.IsFear || effect.IsLull || effect.IsRoot || effect.IsSilence || effect.SlowPct > 0f

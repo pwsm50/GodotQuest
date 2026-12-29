@@ -124,7 +124,7 @@ public partial class GameplaySession
                 if ((AvatarAnimState)r.ReadByte() is var state && Enum.IsDefined(state) && npc.IsAlive) Actors.PlayOneShot(npc.Id, state);
                 break;
             case Msg.Struck:
-                if (mob is { IsAlive: true }) ShowStrike(npc, mob, r.ReadUInt16(), r.ReadInt32());
+                if (mob is { IsAlive: true }) ShowStrike(npc, mob, r.ReadUInt16(), r.ReadInt32(), r.ReadSource());
                 break;
             case Msg.Cast:
                 if (npc.IsAlive && mob != null) ShowCast(npc, mob, r.ReadInt32(), (CastPhase)r.ReadByte(), AreaCast.Read(r));
@@ -298,7 +298,7 @@ public partial class GameplaySession
         if (old.Count != mob.Effects.Count && Target?.Id == mob.DefId) UpdateTargetFrame();
     }
 
-    private void ShowStrike(SpawnedNpc npc, CombatMob mob, ushort by, int amount)
+    private void ShowStrike(SpawnedNpc npc, CombatMob mob, ushort by, int amount, string source)
     {
         mob.HitsWhileCasting++;
         if (by == Online?.Id)
@@ -306,20 +306,20 @@ public partial class GameplaySession
             // The own player's spell, at work on the server.
             mob.PlayerDamage += amount;
             Feedback.Float(mob, "DoT", -amount);
-            Say(ChatKind.Combat, $"{npc.Name} · DoT {-amount}");
+            Say(ChatKind.Combat, CombatEngine.DamageLine(source == "" ? "Your spell" : source, amount, npc.Name));
             return;
         }
         if (BotOf(by) is { } bot)
         {
             mob.PlayerDamage += amount;
             mob.OthersDamage += amount;
-            ShowOtherHit(bot.Engine, mob, amount);
+            ShowOtherHit(bot.Engine, mob, amount, source);
             return;
         }
         Actors.PlayOneShot(npc.Id, AvatarAnimState.Damage);
         if (!_peers.TryGetValue(by, out var peer) || !Combat.InTextRange(mob) && Target != npc) return;
         Feedback.Float(mob, "Damage", -amount);
-        Say(ChatKind.Combat, $"{peer.Look.Name} hits {npc.Name} for {amount}.");
+        Say(ChatKind.Combat, CombatEngine.DamageLine(CombatEngine.Of(peer.Look.Name, source), amount, npc.Name));
     }
 
     private void ShowCast(SpawnedNpc npc, CombatMob mob, int number, CastPhase phase, AreaCast? area)
@@ -432,9 +432,9 @@ public partial class GameplaySession
         private void Tell(Msg kind, CombatMob mob, Action<BinaryWriter>? body = null) => game.Tell(kind, mob, body, bot);
         private bool TellFoe(CombatMob mob, DuelBlow blow, Action<BinaryWriter> body) => bot == 0 && game.TellFoe(mob, blow, body);
 
-        void IFarFights.Hit(CombatMob mob, int amount, bool melee, bool pet, bool jolts)
+        void IFarFights.Hit(CombatMob mob, int amount, bool melee, bool pet, bool jolts, string source)
         {
-            if (!TellFoe(mob, DuelBlow.Hit, w => { w.Write(amount); w.Write(melee); w.Write(jolts); })) Tell(Msg.Hit, mob, w => { w.Write(amount); w.Write(melee); w.Write(pet); w.Write(jolts); });
+            if (!TellFoe(mob, DuelBlow.Hit, w => { w.Write(amount); w.Write(melee); w.Write(jolts); w.WriteSource(pet ? $"pet {source}" : source); })) Tell(Msg.Hit, mob, w => { w.Write(amount); w.Write(melee); w.Write(pet); w.Write(jolts); w.WriteSource(source); });
         }
         void IFarFights.Anger(CombatMob mob, float threat, bool pet) => Tell(Msg.Anger, mob, w => { w.Write(threat); w.Write(pet); });
         void IFarFights.Taunt(CombatMob mob, bool pet) => Tell(Msg.Taunt, mob, w => w.Write(pet));

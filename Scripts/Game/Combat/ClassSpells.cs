@@ -124,7 +124,7 @@ internal static class ClassSpells
                 _ => spell.IsBeneficial && !spell.Has(18, 27, 30, 63, 86) ? AbilityTarget.SingleAlly : AbilityTarget.SingleEnemy,
             },
             ManaCost = song ? 0 : spell.Mana, CastTimeSeconds = song ? CombatEngine.SongCastSeconds : spell.CastSeconds, RecastSeconds = song ? 0 : spell.RecastSeconds,
-            DurationSeconds = lasting == null ? 0f : song ? CombatEngine.SongDurationSeconds : lasting.DurationSeconds,
+            DurationSeconds = lasting == null ? 0f : song ? lasting.HpPerTick < 0 ? Math.Max(CombatEngine.SongDurationSeconds, lasting.DurationSeconds) : CombatEngine.SongDurationSeconds : lasting.DurationSeconds,
             School = song ? MagicSchool.None : school, SkillId = song ? instrument.ToString() : school.ToString(), InstrumentType = song ? instrument : BardInstrument.None,
             DamageMin = Math.Min(hurtLow, hurtHigh), DamageMax = hurtHigh, HealMin = Math.Min(healLow, healHigh), HealMax = healHigh,
             HpPerTick = lasting?.HpPerTick ?? 0, ManaPerTick = lasting?.ManaPerTick ?? 0, RunSpeedPct = lasting?.RunSpeedPct ?? 0f, HastePct = lasting?.HastePct ?? 0f,
@@ -233,6 +233,8 @@ internal static class SpellStacking
 
     internal static int Taken(IEnumerable<ActiveEffect> effects) => effects.Count(TakesPlace);
 
+    private static bool IsWoundingSong(ActiveEffect e) => e.HpPerTick < 0 && e.Id.StartsWith("song:", StringComparison.Ordinal) && AbilityDatabase.ForEffect(e.Id) != null;
+
     internal static bool Place(List<ActiveEffect> effects, ActiveEffect next) => Place(effects, next, int.MaxValue, out _);
 
     /// <summary>
@@ -252,6 +254,8 @@ internal static class SpellStacking
             if (pushedOut == null) return false;
             effects.Remove(pushedOut);
         }
+        // A wounding song bites at once where it is new. Sung again it keeps its time, so that singing faster wounds no faster.
+        next.BiteIn = IsWoundingSong(next) ? effects.Where(Replaced).Max(e => e.BiteIn) ?? 0f : null;
         effects.RemoveAll(e => !Same(e) && Compare(e, next) == Outcome.Stronger);
         int index = effects.FindIndex(Same);
         if (index >= 0) effects[index] = next;

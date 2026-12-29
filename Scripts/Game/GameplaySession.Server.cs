@@ -15,7 +15,7 @@ internal interface IZoneEar
 {
     void Acted(SpawnedNpc npc, AvatarAnimState state);
     void Told(Vector3 at, ChatKind kind, string text);
-    void Struck(SpawnedNpc npc, ushort by, int amount);
+    void Struck(SpawnedNpc npc, ushort by, int amount, string source);
     void Cast(SpawnedNpc npc, int spell, CastPhase phase);
     /// <summary>A creature's spell takes hold of this one.</summary>
     void Landed(SpawnedNpc npc, string spell);
@@ -233,13 +233,13 @@ public partial class GameplaySession
 
     // ------------------------------------------------------------------------------------------------ wounds and deaths
 
-    private void NoteWound(CombatEngine engine, CombatMob mob, int amount)
+    private void NoteWound(CombatEngine engine, CombatMob mob, int amount, string source)
     {
         if (_fighters.Values.FirstOrDefault(f => f.Engine == engine) is not { } fighter || Content.FindNpc(mob.DefId) is not { } npc) return;
         // Nothing counts from before it got away and healed.
         if (mob.PlayerDamage <= amount || !_wounds.TryGetValue(mob.DefId, out var all)) _wounds[mob.DefId] = all = new();
         all[fighter.Id] = all.GetValueOrDefault(fighter.Id) + amount;
-        Ear?.Struck(npc, fighter.Id, amount);
+        Ear?.Struck(npc, fighter.Id, amount, source);
     }
 
     private void OnMobKilledServed(CombatMob mob)

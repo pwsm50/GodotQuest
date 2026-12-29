@@ -80,6 +80,225 @@ internal static class ClassSpellChecks
     }
 
     /// <summary>A caster who knows everything of the class and never runs dry or fizzles.</summary>
+    /// <summary>What the songs of a level 50 bard take from a creature every six seconds, by voice alone and with instruments.</summary>
+    private static void SongsWound()
+    {
+        foreach (var (song, voice, tool, played) in new[]
+        {
+            ("bard_chords_of_dissonance", 14, "Lute", 28), ("bard_chords_of_dissonance", 14, "Kelin's Seven Stringed Lute", 33), ("bard_selos_cessation", 27, "Mandolin", 54),
+            ("bard_denons_discord", 16, "Horn", 32), ("bard_denons_discord", 16, "McVaxius' Horn of War", 36), ("bard_tuyens_flame", 26, "Mistmoore Battle Drums", 54),
+            ("bard_chords_of_dissonance", 14, "Singing Short Sword", 25), ("bard_denons_discord", 16, "Singing Short Sword", 28), ("bard_selos_cessation", 27, "Singing Short Sword", 48),
+            ("bard_tuyens_frost", 26, "Singing Short Sword", 46), ("bard_denons_discord", 16, "Lute", 16),
+        })
+        {
+            ItemDef item = ItemDatabase.All.First(i => i.Name == tool && i.Tune.Tenths > 0);
+            int Tick(bool play, int skill, EquipSlot? hand = null)
+            {
+                var (bard, engine) = Caster(ClassId.Bard);
+                foreach (ItemDef worn in bard.EquippedItems().ToList()) foreach (EquipSlot slot in Enum.GetValues<EquipSlot>()) if (bard.GetEquippedItem(slot) == worn) bard.Unequip(slot);
+                bard.SetSkill(SkillDatabase.CastingSkillFor(AbilityDatabase.Get(song)!), skill);
+                if (play) Check(hand is { } h ? bard.Equip(item.Id, h) : bard.Equip(item.Id), "the bard takes the " + tool);
+                CombatMob orc = Custom(engine, ClassId.Warrior, 10);
+                for (int i = 0; i < 20 && !orc.Effects.Any(e => e.HpPerTick < 0); i++) Cast(engine, song, orc);
+                return -orc.Effects.Where(e => e.HpPerTick < 0).Select(e => e.HpPerTick).FirstOrDefault();
+            }
+            int sung = Tick(false, 235), strung = Tick(true, 235), rough = Tick(true, 1), unlearned = Tick(true, 0);
+            Check(sung == voice && strung == played && rough == played && unlearned == voice,
+                $"{AbilityDatabase.Get(song)!.Name} takes {sung} by voice ({voice}), {strung} with {tool} ({played}), {rough} with little practice, {unlearned} without any");
+            // A weapon that strengthens songs does so in either hand.
+            if (item.WeaponDamage <= 0) continue;
+            int right = Tick(true, 235, EquipSlot.MainHand), left = Tick(true, 235, EquipSlot.OffHand);
+            Check(right == played && left == played, $"and with {tool} {right} in the main hand, {left} in the off hand");
+        }
+    }
+
+    /// <summary>What an instrument makes of the songs that wound nobody, on the bard, on a friend and on creatures. The numbers follow from EverQuest's spell data.</summary>
+    private static void InstrumentsReachEverySong()
+    {
+        AbilityDef Song(int spell) => AbilityDatabase.All.First(a => a.IsSong && a.Spell?.Id == spell);
+        ItemDef Tool(string name) => ItemDatabase.All.First(i => i.Name == name && i.Tune.Tenths > 0);
+        (CharacterState, CombatEngine) Singer(string? tool)
+        {
+            var (bard, engine) = Caster(ClassId.Bard);
+            foreach (EquipSlot slot in Enum.GetValues<EquipSlot>()) if (bard.GetEquippedItem(slot) != null) bard.Unequip(slot);
+            foreach (string skill in new[] { SkillDatabase.Singing, SkillDatabase.Percussion, SkillDatabase.Stringed, SkillDatabase.Brass, SkillDatabase.Wind }) bard.SetSkill(skill, 200);
+            if (tool != null) bard.Equip(Tool(tool).Id);
+            return (bard, engine);
+        }
+        const string Epic = "Singing Short Sword";
+        foreach (var (spell, tool, what, plain, played, read) in new (int, string, string, float, float, Func<ActiveEffect, float>)[]
+        {
+            (717, "Drum", "running", 65, 130, e => e.RunSpeedPct), (717, Epic, "running", 65, 117, e => e.RunSpeedPct), (717, "Lute", "running", 65, 65, e => e.RunSpeedPct),
+            (700, "Drum", "strength", 17, 34, e => e.StatModifiers[StatId.Strength]), (700, "Drum", "armor", 5, 11, e => e.AcModifier),
+            (710, "Drum", "fire resistance", 30, 60, e => e.ResistModifiers["SV_FIRE"]), (7, "Lute", "health", 9, 18, e => e.HpPerTick),
+            (1450, "Lute", "rune", 20, 40, e => e.Rune), (1450, "Lute", "spell rune", 20, 40, e => e.SpellRune), (722, "Drum", "endurance", 22, 44, e => e.EndurancePerTick),
+            (701, Epic, "strength", 30, 54, e => e.StatModifiers[StatId.Strength]), (701, Epic, "haste", 10, 10, e => e.HastePct), (712, Epic, "damage shield", 9, 16, e => e.DamageShield),
+            (747, Epic, "haste", 30, 30, e => e.HastePct), (749, Epic, "attack", 14, 25, e => e.AttackModifier),
+        })
+        {
+            float[] Get(string? held)
+            {
+                var (bard, engine) = Singer(held);
+                var (friend, near) = Caster(ClassId.Warrior);
+                engine.Group = () => [near];
+                AbilityDef song = Song(spell);
+                Cast(engine, song.Id);
+                float On(CharacterState who) => who.ActiveEffects.FirstOrDefault(e => e.Id == "song:" + song.Id) is { } e ? read(e) : -1;
+                return song.TargetType == AbilityTarget.Group ? [On(bard), On(friend)] : [On(bard)];
+            }
+            float[] voice = Get(null), with = Get(tool);
+            Check(voice.All(v => v == plain) && with.All(v => v == played), $"{Song(spell).Name}, {what}: {string.Join(" and ", voice)} by voice ({plain}), {string.Join(" and ", with)} with {tool} ({played}), on the bard and a friend");
+        }
+        // On creatures: chants that weaken, slow and snare.
+        foreach (var (spell, what, plain, played, read) in new (int, string, float, float, Func<ActiveEffect, float>)[]
+        {
+            (705, "armor", -10, -18, e => e.AcModifier), (705, "slowed hands", 30, 30, e => e.SlowPct), (738, "slowed feet", 80, 85, e => e.FeetSlowPct), (738, "slowed hands", 30, 30, e => e.SlowPct),
+        })
+        {
+            float On(string? held)
+            {
+                var (_, engine) = Singer(held);
+                CombatMob orc = Custom(engine, ClassId.Warrior, 10);
+                AbilityDef song = Song(spell);
+                for (int i = 0; i < 20 && !orc.Effects.Any(e => e.Id == "song:" + song.Id); i++) Cast(engine, song.Id, orc);
+                return orc.Effects.FirstOrDefault(e => e.Id == "song:" + song.Id) is { } e ? read(e) : -1;
+            }
+            float voice = On(null), with = On(Epic);
+            Check(voice == plain && with == played, $"{Song(spell).Name} on a creature, {what}: {voice} by voice ({plain}), {with} with {Epic} ({played})");
+        }
+        var plainSongs = AbilityDatabase.All.Where(a => a.IsSong && a.Spell == null && (a.HastePct != 0f || a.SlowPct != 0f || a.RunSpeedPct != 0f || a.HpPerTick != 0 || a.AcModifier != 0 || a.StatModifiers.Count > 0 || a.ResistModifiers.Count > 0)).Select(a => a.Name).ToList();
+        Check(plainSongs.Count == 0, "every song that strengthens, weakens or wounds follows EverQuest's own spell. Not: " + string.Join(", ", plainSongs));
+        // Nobody outruns what the server takes for possible.
+        var (runner, own) = Singer("Selo's Drums of the March");
+        var (follower, behind) = Caster(ClassId.Warrior);
+        own.Group = () => [behind];
+        Cast(own, Song(717).Id);
+        Check(Math.Abs(runner.RunSpeedPercent - 156) < .1 && Math.Abs(follower.RunSpeedPercent - 128) < .1, $"with the best drum for level 50 the bard runs {runner.RunSpeedPercent:0}% faster and a friend {follower.RunSpeedPercent:0}%");
+        float top = CharacterState.BaseRunSpeedMetersPerSecond * (1 + (157 + 15) / 100f);
+        Check(top <= Net.GameServer.TopSpeed, $"the fastest bard runs {top:0.0} m/s, and the server allows {Net.GameServer.TopSpeed:0.0}");
+        foreach (int still in new[] { 723, 1287 }) Check(SkillDatabase.SongPower(Song(still), Singer(Epic).Item1) == 1f, $"{Song(still).Name} is the same with any instrument");
+    }
+
+    /// <summary>Area songs pass over guards who do not fight the singer's side. Other spells, and songs aimed at one, do not.</summary>
+    private static void SongsSpareGuards()
+    {
+        AbilityDef[] songs = AbilityDatabase.All.Where(a => a is { IsSong: true, TargetsEnemy: true, Spell: not null } && (a.TargetType == AbilityTarget.PBAE || a.Spell.TargetType == CombatEngine.AreaAroundTarget)).ToArray();
+        Check(songs.Length >= 12, $"{songs.Length} songs strike an area");
+        foreach (AbilityDef song in songs)
+        {
+            var (_, engine) = Caster(ClassId.Bard, 65);
+            CombatMob orc = Custom(engine, ClassId.Warrior, 20), guard = Custom(engine, ClassId.Warrior, 20);
+            guard.IsGuard = true;
+            orc.Hp = orc.MaxHp = guard.Hp = guard.MaxHp = 100000;
+            bool Touched(CombatMob mob) => mob.Effects.Count > 0 || mob.Hp < mob.MaxHp;
+            for (int i = 0; i < 20 && !Touched(orc); i++) { Cast(engine, song.Id, orc); engine.Tick(1f); }
+            Check(Touched(orc) && !Touched(guard) && !guard.Aggroed && !guard.Threat.ContainsKey(engine), $"{song.Name} reaches an orc and leaves the guard beside it alone");
+            engine.Anger(guard);
+            for (int i = 0; i < 20 && !Touched(guard); i++) { Cast(engine, song.Id, orc); engine.Tick(1f); }
+            Check(Touched(guard), $"{song.Name} reaches a guard who fights the bard");
+        }
+
+        // Whose fight it is.
+        var (_, bard) = Caster(ClassId.Bard, 65);
+        CombatEngine friend = new(MobClassChecks.Player(ClassId.Warrior, 50), bard), stranger = new(MobClassChecks.Player(ClassId.Warrior, 50), bard);
+        bard.IsAlly = who => who == friend;
+        CombatMob post = Custom(bard, ClassId.Warrior, 20);
+        post.IsGuard = true;
+        post.Hp = post.MaxHp = 100000;
+        bool Sung(string song = "bard_chords_of_dissonance", CombatMob? at = null)
+        {
+            post.Effects.Clear();
+            for (int i = 0; i < 20 && post.Effects.Count == 0 && post.Hp == post.MaxHp; i++) { Cast(bard, song, at); bard.Tick(1f); }
+            bool hit = post.Effects.Count > 0 || post.Hp < post.MaxHp;
+            post.Hp = post.MaxHp;
+            post.Effects.Clear();
+            return hit;
+        }
+        stranger.Anger(post);
+        Check(post.Aggroed && !Sung(), "an area song spares a guard who fights a stranger");
+        post.Aggroed = false;
+        friend.Anger(post);
+        Check(Sung(), "but not one who fights a friend");
+        post.Aggroed = false;
+        post.Aggroed = true;
+        (post.Holder, post.AggroPet) = (friend, true);
+        post.PetThreat[friend] = 1f;
+        Check(Sung(), "nor one who fights a friend's pet");
+        post.Aggroed = false;
+        Check(!Sung(), "once the fight is over it is spared again");
+        Check(Sung("bard_denons_desperate_dirge", post), "Denon's Desperate Dirge aimed at a peaceful guard hits it");
+        var (_, wizard) = Caster(ClassId.Wizard);
+        CombatMob watch = Custom(wizard, ClassId.Warrior, 30);
+        watch.IsGuard = true;
+        AbilityDef blast = AbilityDatabase.All.First(a => a.ClassName == "WIZARD" && a.TargetType == AbilityTarget.PBAE && a.Level <= 50 && a.DamageMax > 0);
+        for (int i = 0; i < 5 && watch.Hp == watch.MaxHp; i++) { Cast(wizard, blast.Id); wizard.Tick(60f); }
+        Check(watch.Hp < watch.MaxHp, $"{blast.Name} of a wizard still hits a peaceful guard");
+    }
+
+    /// <summary>A wounding song hurts as it lands and every six seconds from then on, and singing it again gives nothing extra.</summary>
+    private static void SongsBiteAtOnce()
+    {
+        foreach (var (song, wound) in new[] { ("bard_chords_of_dissonance", 14), ("bard_denons_discord", 16), ("bard_tuyens_flame", 26) })
+        {
+            // How often the creature is hurt, and when, over the given seconds. The song is begun again every so many seconds, or never.
+            List<double> Bites(double seconds, double again, float shared = 0f)
+            {
+                var (bard, engine) = Caster(ClassId.Bard);
+                foreach (EquipSlot slot in Enum.GetValues<EquipSlot>()) if (bard.GetEquippedItem(slot) != null) bard.Unequip(slot);
+                CombatMob orc = Custom(engine, ClassId.Warrior, 10);
+                orc.MaxHp = orc.Hp = 30000;
+                orc.EffectTickAccum = shared;
+                for (int i = 0; i < 20 && !orc.Effects.Any(e => e.HpPerTick < 0); i++)
+                {
+                    orc.Hp = orc.MaxHp;
+                    engine.TryUseAbility(song, orc);
+                    while (engine.IsCasting) engine.Tick(.1f);
+                }
+                engine.StopSong();
+                var when = new List<double>();
+                int hp = orc.MaxHp;
+                for (int step = 0; step * .1 < seconds; step++)
+                {
+                    if (orc.Hp < hp) { when.Add(Math.Round(step * .1, 1)); Check(hp - orc.Hp == wound, $"a bite takes {hp - orc.Hp} of {wound}"); }
+                    hp = orc.Hp;
+                    if (again > 0 && step > 0 && step % (int)(again * 10) == 0)
+                    {
+                        ActiveEffect fresh = orc.Effects.First(e => e.HpPerTick < 0).Clone();
+                        fresh.RemainingSeconds = fresh.DurationSeconds;
+                        engine.Enchanted(orc, fresh, own: false);
+                    }
+                    engine.Tick(.1f);
+                }
+                return when;
+            }
+            string Told(List<double> when) => string.Join(", ", when);
+            var once = Bites(30, 0);
+            Check(once.Count == 3 && once[0] <= .1 && Math.Abs(once[1] - once[0] - 6) < .15 && Math.Abs(once[2] - once[0] - 12) < .15, $"{song} sung once wounds at once and then every six seconds, three times: {Told(once)}");
+            var late = Bites(10, 0, 5.5f);
+            Check(late.Count == 2 && late[0] <= .1 && Math.Abs(late[1] - late[0] - 6) < .15, $"whatever the creature's own six seconds are at: {Told(late)}");
+            var often = Bites(29.5, 1);
+            Check(often.Count == 5 && often[0] <= .1, $"landing anew every second gives no more bites: {Told(often)}");
+        }
+        CharacterState victim = MobClassChecks.Player(ClassId.Warrior, 50);
+        int full = victim.Hp;
+        ActiveEffect Song() => new() { Id = "song:bard_chords_of_dissonance", Name = "Chords of Dissonance", IsDebuff = true, HpPerTick = -10, DurationSeconds = 18, RemainingSeconds = 18 };
+        victim.AddEffect(Song());
+        victim.TickEffects(.1f);
+        int first = full - victim.Hp;
+        victim.AddEffect(Song());
+        victim.TickEffects(.1f);
+        int second = full - victim.Hp;
+        for (int i = 0; i < 60; i++) victim.TickEffects(.1f);
+        Check(first == 10 && second == 10 && full - victim.Hp == 20, $"on another player it is the same: {first} at once, {second} when sung again, {full - victim.Hp} after six seconds");
+        ActiveEffect poison = Song();
+        poison.Id = "shaman_sicken";
+        int before = victim.Hp;
+        victim.RemoveEffect("song:bard_chords_of_dissonance");
+        victim.AddEffect(poison);
+        victim.TickEffects(.1f);
+        Check(victim.Hp == before && poison.BiteIn == null, "other spells over time still wait for the next six seconds");
+    }
+
     private static (CharacterState, CombatEngine) Caster(ClassId cls, int level = 50)
     {
         // The tester is human, and there are no human shamans.
@@ -395,6 +614,11 @@ internal static class ClassSpellChecks
         song.TryUseAbility("bard_amplification");
         for (int i = 0; i < 100 && bard.SingingSkill == 0; i++) song.Tick(.1f);
         Check(SkillDatabase.SongPowerMultiplier(BardInstrument.Singing, bard) > voiceless, $"Amplification: singing goes from {voiceless:0.#} to {SkillDatabase.SongPowerMultiplier(BardInstrument.Singing, bard):0.#}");
+
+        SongsWound();
+        SongsSpareGuards();
+        SongsBiteAtOnce();
+        InstrumentsReachEverySong();
 
         var (_, necro) = Caster(ClassId.Necromancer, 65);
         CombatMob victim = Custom(necro, ClassId.Warrior, 40);

@@ -37,6 +37,25 @@ Magic that makes you invisible, also only to the undead or to animals, sends you
 
 You cannot have more than one pet at a time. To call or charm another, send the first one away. Rage of Zomm, servants and familiars do not count.
 
+## Items that strengthen pets
+
+Wear the item while the pet is summoned. The pet keeps the bonus when you take the item off, and it is saved with the pet. An item in a bag does nothing. Only the first item of this list that fits counts. The numbers are from the TAKP server (`zone/pets.cpp`), and the level is that of the pet without the item.
+
+| Item | Pets | Of level | Level | Lowest blow | Highest blow | Health | Armor | Attack |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Symbol of Ancient Summoning, from level 65 | Magician | 40 to 60 | +1 | +4 | +11 | +30% | +30 | +25 |
+| | Necromancer | 40 to 60 | +1 | +2 | +8 | +30% | +30 | +25 |
+| | Beastlord | 40 to 60 | +1 | +1 | +9 | +30% | +30 | +25 |
+| Gloves of Dark Summoning, from level 60 | Magician, Necromancer | 40 to 60 | +1 | +1 | +3, or +4 for the pet of the magician's epic staff | +15% | +20 | +20 |
+| Encyclopedia Necrotheurgia | Necromancer | 40 to 48 | +1 | | +2, or +4 for the Emissary of Thule | +6% | +5 | +5 |
+| Staff of Elemental Mastery | Magician, its own element | 40 to 48 | +1 | | +2 | +6% | +5 | +5 |
+| Broom of Trilon | Magician, air | 4 to 41 | | | | +20% | | +7 |
+| Shovel of Ponz | Magician, earth | 4 to 41 | | | | | | +10 |
+| Torch of Alna | Magician, fire | 4 to 41 | | | | +25% | | +5 |
+| Stein of Ulissa | Magician, water | 4 to 41 | | | | +10% | | +8 |
+
+Shamans, enchanters, shadow knights and the others have no such items up to Planes of Power. The table is in `CombatEngine.PetFocus.cs`. The pet belongs to its owner's game, so a server needs to know nothing of the item: its level and health go out as with any pet.
+
 ## Servants and familiars
 
 The creatures of Call of Xuzl, Servant of Ro, Host of the Elements, Wake the Dead and Spirit Call have bodies and run to their foe. Nothing can hurt them. A wizard's familiar walks along while its spell lasts. It neither fights nor can be hurt. Others on a server see all of them.

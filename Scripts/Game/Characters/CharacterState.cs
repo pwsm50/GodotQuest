@@ -32,6 +32,11 @@ public sealed class ActiveEffect
     public Dictionary<string, int> ResistModifiers { get; set; } = new(StringComparer.OrdinalIgnoreCase);
     public int AcModifier { get; set; }
     public int HpPerTick { get; set; }
+    /// <summary>
+    /// Seconds until a wounding song bites again. It bites as it lands and then keeps its own time. Null for everything else,
+    /// which follows the six seconds of whoever it is on. Only SpellStacking.Place sets it.
+    /// </summary>
+    public float? BiteIn { get; set; }
     public int ManaPerTick { get; set; }
     public int EndurancePerTick { get; set; }
     public float RunSpeedPct { get; set; }
@@ -41,6 +46,9 @@ public sealed class ActiveEffect
     public float SlowPct { get; set; }
     /// <summary>The slow also reduces how fast the target moves, not only how fast it attacks.</summary>
     public bool IsSnare { get; set; }
+    /// <summary>How much it slows the feet, when it slows the hands by another amount.</summary>
+    public float SnarePct { get; set; }
+    internal float FeetSlowPct => SnarePct > 0f ? SnarePct : SlowPct;
     public bool IsRoot { get; set; }
     public bool IsMez { get; set; }
     public bool IsStun { get; set; }
@@ -132,6 +140,17 @@ public sealed class ActiveEffect
     [System.Text.Json.Serialization.JsonIgnore] internal Combat.CombatEngine? Caster { get; set; }
 
     public bool IsPermanent => DurationSeconds <= 0f;
+
+    /// <summary>Lets time pass for a song that keeps its own. True when it bites now.</summary>
+    internal bool Bites(float dt)
+    {
+        if (BiteIn is not { } left) return false;
+        BiteIn = left -= dt;
+        if (left > 0f) return false;
+        BiteIn = left + CharacterState.EffectTickSeconds;
+        // In the moment it ends it is over: 18 seconds are three bites, not four.
+        return IsPermanent || RemainingSeconds > .05f;
+    }
     internal const string WornPrefix = "worn:";
     /// <summary>It comes from an item and lasts as long as the item is worn.</summary>
     public bool IsWorn => Id.StartsWith(WornPrefix, StringComparison.Ordinal);
@@ -149,6 +168,7 @@ public sealed class ActiveEffect
         ResistModifiers = new Dictionary<string, int>(ResistModifiers, StringComparer.OrdinalIgnoreCase),
         AcModifier = AcModifier,
         HpPerTick = HpPerTick,
+        BiteIn = BiteIn,
         ManaPerTick = ManaPerTick,
         EndurancePerTick = EndurancePerTick,
         RunSpeedPct = RunSpeedPct,
@@ -156,6 +176,7 @@ public sealed class ActiveEffect
         ExtraHastePct = ExtraHastePct,
         SlowPct = SlowPct,
         IsSnare = IsSnare,
+        SnarePct = SnarePct,
         IsRoot = IsRoot,
         IsMez = IsMez,
         IsStun = IsStun,
@@ -933,6 +954,19 @@ public sealed partial class CharacterState
         return was;
     }
 
+    /// <summary>What an effect does to the health every six seconds.</summary>
+    private void ChangeHealth(ActiveEffect effect)
+    {
+        if (effect.HpPerTick == 0 || !IsAlive || (DebugUnkillable || IsInvulnerable) && effect.HpPerTick < 0) return;
+        int previous = _hp;
+        if (effect.HpPerTick < 0) LastWound = (effect.Source ?? "", Environment.TickCount64);
+        // What is left of a duel does not kill.
+        bool spares = effect.Source == Combat.CombatEngine.DuelSource;
+        _spared |= spares && _hp + effect.HpPerTick <= 0;
+        _hp = Math.Clamp(_hp + effect.HpPerTick, spares ? 1 : DeadHp, _maxHp);
+        if (_hp != previous) PeriodicHealth?.Invoke(_hp - previous);
+    }
+
     /// <summary>
     /// Advances effect timers and applies HpPerTick/ManaPerTick once per EQ tick (6 seconds).
     /// DoTs can bring HP to 0 and raise Died; HoTs never exceed the maximum.
@@ -941,33 +975,24 @@ public sealed partial class CharacterState
     {
         if (dt <= 0f || _effects.Count == 0) return;
         _effectTickAccum += dt;
-        bool changed = false;
+        bool changed = false, wasAlive = IsAlive;
 
         if (_effectTickAccum >= EffectTickSeconds)
         {
             _effectTickAccum -= EffectTickSeconds;
             if (_effectTickAccum > EffectTickSeconds) _effectTickAccum = 0f;
-            bool wasAlive = IsAlive;
             foreach (ActiveEffect effect in _effects)
             {
-                if (effect.HpPerTick != 0 && IsAlive && !((DebugUnkillable || IsInvulnerable) && effect.HpPerTick < 0))
-                {
-                    int previous = _hp;
-                    if (effect.HpPerTick < 0) LastWound = (effect.Source ?? "", Environment.TickCount64);
-                    // What is left of a duel does not kill.
-                    bool spares = effect.Source == Combat.CombatEngine.DuelSource;
-                    _spared |= spares && _hp + effect.HpPerTick <= 0;
-                    _hp = Math.Clamp(_hp + effect.HpPerTick, spares ? 1 : DeadHp, _maxHp);
-                    if (_hp != previous) PeriodicHealth?.Invoke(_hp - previous);
-                }
+                if (effect.BiteIn == null) ChangeHealth(effect);
                 if (effect.ManaPerTick != 0)
                     _mana = Math.Clamp(_mana + effect.ManaPerTick, 0, _maxMana);
                 if (effect.EndurancePerTick != 0)
                     _endurance = Math.Clamp(_endurance + effect.EndurancePerTick, 0, _maxEndurance);
             }
             changed = true;
-            if (wasAlive && !IsAlive) Died?.Invoke();
         }
+        foreach (ActiveEffect effect in _effects) if (effect.Bites(dt)) { ChangeHealth(effect); changed = true; }
+        if (wasAlive && !IsAlive) Died?.Invoke();
 
         int expired = 0;
         foreach (ActiveEffect effect in _effects)
@@ -1069,6 +1094,9 @@ public sealed partial class CharacterState
         NotifyChanged();
     }
 
+    /// <summary>However strong the song, a bard runs at most 2.57 times and others 2.28 times as fast as without, as in _GetRunSpeed of the TAKP server. Fleet of Foot raises it.</summary>
+    private float FastestRunPercent => (Class == ClassId.Bard ? 157f : 128f) + Alternate.Value(AaEffect.SongRunSpeed);
+
     public float RunSpeedPercent
     {
         get
@@ -1078,9 +1106,9 @@ public sealed partial class CharacterState
                 if (item.RunSpeedPct > best) best = item.RunSpeedPct;
             foreach (ActiveEffect effect in _effects)
                 if (effect.RunSpeedPct > best) best = effect.RunSpeedPct;
-            float slow = _effects.Sum(e => Math.Max(0f, e.SlowPct));
+            float slow = _effects.Sum(e => Math.Max(0f, e.FeetSlowPct));
             // Neither spells on the rider nor their own feet change how fast a mount runs.
-            float percent = Mount is { } mount ? mount.SpeedPercent : Math.Clamp(best - slow, -90f, 200f);
+            float percent = Mount is { } mount ? mount.SpeedPercent : Math.Clamp(Math.Min(best, FastestRunPercent) - slow, -90f, 200f);
             return Overload > 0f ? (100f + percent) * Load.SpeedFactor(Overload) - 100f : percent;
         }
     }
