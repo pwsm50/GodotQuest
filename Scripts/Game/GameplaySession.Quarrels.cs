@@ -61,7 +61,7 @@ public partial class GameplaySession
     /// <param name="toDeath">Set by quest scripts: either side can die, townspeople included.</param>
     internal void StartQuarrel(SpawnedNpc npc, SpawnedNpc foe, bool toDeath = false)
     {
-        if (npc == foe || !npc.IsAlive || !foe.IsAlive || npc.IsRemote || foe.IsRemote) return;
+        if (npc == foe || !npc.IsAlive || !foe.IsAlive || npc.IsRemote || foe.IsRemote || npc.Def.IsMerchant || foe.Def.IsMerchant) return;
         // Told again to fight whom it fights already.
         if (_pursuits.GetValueOrDefault(npc.Id) is { Foe: { } now, Hunts: true } p0 && now == foe && p0.ToDeath == toDeath) return;
         void Turn(SpawnedNpc who, SpawnedNpc on)
