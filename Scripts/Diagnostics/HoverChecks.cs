@@ -167,6 +167,19 @@ internal static class HoverChecks
         var ability = game.SpellBook.FilteredAbilities[row];
         string book = Text(game.SpellBook.EntryForTest(row));
         await capture("hover-book");
+        bool every = who.AllAbilities;
+        who.SetAllAbilities(true);
+        foreach (var (typed, kind) in new[] { ("Charm", 22), ("Mes", 31) })
+        {
+            game.SpellBook.SetNameFilterForTest(typed);
+            await Frames();
+            var found = game.SpellBook.FilteredAbilities;
+            Check(found.Count > 10 && found.All(a => a.Spell?.Has(kind) == true || a.Name.Contains(typed, StringComparison.OrdinalIgnoreCase)), $"\"{typed}\" in the book finds {found.Count} with that effect");
+            await capture("book-search-" + typed.ToLowerInvariant());
+        }
+        game.SpellBook.SetNameFilterForTest("");
+        who.SetAllAbilities(every);
+        await Frames();
         game.SpellBook.Close();
         bar.Restore([new HotbarSave { Slots = [ability.Id, "item:" + wand.Id, "pet:" + PetWindow.Orders[0].Order, "", "", "", "", "", "", "", "", ""] }], []);
         await Frames();

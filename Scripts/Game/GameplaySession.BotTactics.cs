@@ -357,7 +357,8 @@ public partial class GameplaySession
         if(engine.IsFeigned && engine.HasLainLong) engine.StopFeigning();
         if(b.State.IsHelpless || engine.IsFeigned) return;
         // Area spells and songs reach the mobs of the fight and no others.
-        foreach(var stranger in engine.Mobs.Where(m=>!band.Foes.Contains(m) && m.DefId!=band.Prey?.Id).ToList()) engine.RemoveMob(stranger.Id);
+        // Whoever a creature is after keeps the time of its spells, also when it has run out of sight.
+        foreach(var stranger in engine.Mobs.Where(m=>!band.Foes.Contains(m) && !engine.Holds(m) && m.DefId!=band.Prey?.Id).ToList()) engine.RemoveMob(stranger.Id);
         foreach(var foe in band.Foes) engine.AddMob(foe);
         if(b.Class==ClassId.Bard) Sing(b,band.Fighting);
         if(engine.IsCasting && !engine.IsSongCasting) return;
