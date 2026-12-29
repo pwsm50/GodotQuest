@@ -3,6 +3,10 @@
 ## Unreleased — Give yourself any effect in debug mode
 
 - The debug window (F8) has a tab "Effects" with every buff and debuff of the classes, items and creatures. Search by name or by what an effect does, and filter by buff or debuff, type and source. "Remove all" ends them again.
+## Unreleased — Frozen in real ice
+
+- The ice blocks in Permafrost are solid, clear ice instead of a painted box. You can see the goblin and the two barbarians frozen inside, bent and shifted as through a thick chunk, with rime on the edges and faint clouds and cracks within.
+- The block with the crown, axe and armor in Icewell Keep is made the same way.
 
 ## Unreleased — Buttons for loot actions
 
