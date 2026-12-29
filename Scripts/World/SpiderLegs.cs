@@ -28,7 +28,9 @@ public partial class SpiderLegs : SkeletonModifier3D
     private const float Stands = 2.2f, Hangs = 1.8f, Lies = .98f;
     /// <summary>How much lower the clips hold the body than the skeleton at rest does.</summary>
     private const float Crouches = .62f;
-    private const float MostTilt = .5f;
+    private const float MostTilt = 1.1f;
+    /// <summary>How far the middle of a leg stays above the ground.</summary>
+    private const float Clear = .3f;
     /// <summary>It turns at most this fast, whatever the server says about where it looks.</summary>
     private const float TurnsPerSecond = 1.5f;
     internal const float DeathSeconds = 2.6f;
@@ -49,6 +51,10 @@ public partial class SpiderLegs : SkeletonModifier3D
         /// <summary>Where it joins the body now, and how long it is.</summary>
         internal Vector3 Joint;
         internal float Length;
+        /// <summary>How much higher its knees are held than at rest, so that they stay out of a slope.</summary>
+        internal float Arch;
+        /// <summary>For the ground under the knees and the checks: its joints and its end in the world.</summary>
+        internal readonly Vector3[] Joints = new Vector3[5];
         /// <summary>Held up to strike or to threaten.</summary>
         internal bool Raised;
         /// <summary>How far through a step, below zero while it waits for its turn, or null on the ground.</summary>
@@ -67,6 +73,7 @@ public partial class SpiderLegs : SkeletonModifier3D
     private Vector3 _place, _speed;
     private float _yaw, _turn;
     private float _height, _climb, _level;
+    private float _scale = 1f;
     private Vector2 _tilt, _tilting;
     private Vector2 _tail, _tailing;
     private Vector3 _sway;
@@ -83,11 +90,15 @@ public partial class SpiderLegs : SkeletonModifier3D
     internal float ClipShare { get; set; } = .5f;
     /// <summary>For the checks: where the feet are, whether each is on the ground, and where the body is.</summary>
     internal IReadOnlyList<(Vector3 At, bool Down)> FeetForTest => (_legs ?? []).Select(l => (l.At, !l.Swings && !l.Raised)).ToList();
+    internal string ReachForTest => string.Join(" ", (_legs ?? []).Select(l => $"{l.At.DistanceTo(l.Joint) / l.Length / _scale:0.00}"));
+    internal string StateForTest => $"tilt {_tilt.Length():0.00}, " + string.Join("; ", (_legs ?? []).Select((l, i) => (l, i, deep: Buried(l))).Where(x => x.deep > .3f).Select(x => $"leg {x.i} deep {x.deep:0.0} arch {x.l.Arch:0.0} step {x.l.Step:0.0} out {(x.l.At.DistanceTo(x.l.Joint) / x.l.Length / _scale):0.00} to {(x.l.To.DistanceTo(x.l.Joint) / x.l.Length / _scale):0.00}"));
+    internal IEnumerable<Vector3[]> JointsForTest => (_legs ?? []).Select(l => l.Joints);
     internal float ScaleForTest { get; private set; }
     internal Vector3 BodyForTest { get; private set; }
     internal Vector2 TiltForTest => _tilt;
     /// <summary>For the checks: how far the ends of the legs were from where the feet should be, at worst.</summary>
     internal float WorstReach { get; private set; }
+    internal bool AloftForTest => _aloft;
     internal int StepsForTest { get; private set; }
 
     /// <summary>What it does with its legs for a swing, a wound or a spell.</summary>
@@ -121,7 +132,10 @@ public partial class SpiderLegs : SkeletonModifier3D
         _legs = legs;
         (_body, _abdomen, _bodyRest, _stands) = (from._body, from._abdomen, from._bodyRest, true);
         (_place, _yaw, _height, _level, _tilt, _sway) = (from._place, from._yaw, from._height, from._level, from._tilt, from._sway);
+        _scale = from._scale;
         foreach (var leg in legs) if (leg.Swings) { leg.Step = null; leg.At.Y = Floor(leg.At); }
+        // They are the corpse's now. Whoever comes up again in the old body gets new ones.
+        (from._legs, from._stands) = (null, false);
     }
 
     private void Prepare(Skeleton3D rig)
@@ -148,24 +162,62 @@ public partial class SpiderLegs : SkeletonModifier3D
     internal static bool Fits(Skeleton3D rig)
         => rig.FindBone("pe") >= 0 && rig.FindBone("ab") >= 0 && Feet.All(f => new[] { "th", "ca", "bo", "to" }.All(b => rig.FindBone(b + f.Bones) >= 0));
 
-    /// <summary>The ground under a place: the one nearest to the slope that it stands on, never a treetop beside a raised foot.</summary>
-    private float Floor(Vector3 at)
+    /// <summary>
+    /// The ground under a place, followed from under the body outward. So it is neither a treetop beside a raised foot nor
+    /// missed on a steep slope. NaN where it breaks off.
+    /// </summary>
+    /// <param name="passed">Gets the ground on the way.</param>
+    private float Trace(Vector3 at, float scale, List<Vector3>? passed = null)
     {
-        float near = _level + _tilt.X * (at.X - _place.X) + _tilt.Y * (at.Z - _place.Z), y = _ground(at.X, at.Z, near);
-        return float.IsFinite(y) ? y : near;
+        Vector3 from = _place, way = Flat(at - from);
+        int steps = Math.Clamp((int)MathF.Ceiling(way.Length() / MathF.Max(1.2f * scale, .6f)), 1, 16);
+        float last = from.Y, y = last;
+        for (int i = passed == null ? 1 : 0; i <= steps; i++)
+        {
+            Vector3 spot = from + way * ((float)i / steps);
+            // A little above, so that it takes the top of a low rock and not the sand under it.
+            y = _ground(spot.X, spot.Z, last + .6f * scale);
+            if (!float.IsFinite(y)) continue;
+            last = y;
+            passed?.Add(spot with { Y = y });
+        }
+        _lastGround = last;
+        return y;
     }
 
-    /// <summary>The place nearest to the wanted one that has ground and that the leg reaches. At the edge of a pit it steps shorter.</summary>
+    private float _lastGround;
+    private readonly List<Vector3> _way = [];
+
+    private float Floor(Vector3 at) => Trace(at, _scale) is var y && float.IsFinite(y) ? y : _lastGround;
+
+    /// <summary>
+    /// The place nearest to the wanted one that has ground and that the leg reaches, over whatever lies between. At the edge of
+    /// a pit and before a steep rise it steps shorter.
+    /// </summary>
     private Vector3 Foothold(Leg leg, Vector3 at, float scale)
     {
-        foreach (float part in new[] { 1f, .85f, .7f, .55f, .4f })
+        Vector3 best = at;
+        float least = float.MaxValue, length = leg.Length * scale * .96f;
+        foreach (float part in new[] { 1f, .85f, .7f, .55f, .4f, .28f })
         {
             Vector3 spot = leg.Joint.Lerp(at, part);
-            float near = _level + _tilt.X * (spot.X - _place.X) + _tilt.Y * (spot.Z - _place.Z);
-            spot.Y = _ground(spot.X, spot.Z, near);
-            if (float.IsFinite(spot.Y) && spot.DistanceTo(leg.Joint) < leg.Length * scale * .96f) return spot;
+            _way.Clear();
+            spot.Y = Trace(spot, scale, _way);
+            bool lies = float.IsFinite(spot.Y);
+            if (!lies) spot.Y = _lastGround;
+            float far = spot.DistanceTo(leg.Joint);
+            foreach (Vector3 rise in _way)
+            {
+                // Only what lies between the hip and the foot.
+                Vector3 over = rise + Vector3.Up * (Clear * scale);
+                float along = Flat(over - leg.Joint).Dot(Flat(spot - leg.Joint)) / MathF.Max(.01f, Flat(spot - leg.Joint).LengthSquared());
+                if (along is > 0f and < .85f && over.Y > Mathf.Lerp(leg.Joint.Y, spot.Y, along)) far = MathF.Max(far, over.DistanceTo(leg.Joint) + over.DistanceTo(spot));
+            }
+            if (lies && far < length) return spot;
+            if (!lies) far += 100f * scale;
+            if (far < least) (best, least) = (spot, far);
         }
-        return at with { Y = Floor(at) };
+        return best;
     }
 
     private static Vector3 Flat(Vector3 v) => new(v.X, 0f, v.Z);
@@ -194,7 +246,7 @@ public partial class SpiderLegs : SkeletonModifier3D
         Transform3D world = rig.GlobalTransform;
         float scale = world.Basis.X.Length();
         if (scale < .001f) return;
-        ScaleForTest = scale;
+        ScaleForTest = _scale = scale;
         Stance stance = _stance();
         // A corpse of its own has begun to fall already. Players fall and get up in the same body.
         if (_fallen != stance.Dead)
@@ -204,8 +256,9 @@ public partial class SpiderLegs : SkeletonModifier3D
         }
         var holder = new Transform3D(new Basis(Vector3.Up, stance.Yaw), stance.Ground);
         Transform3D within = holder.AffineInverse() * world;
+        // Whoever runs up a steep slope is a little above it with their middle.
         float below = _ground(stance.Ground.X, stance.Ground.Z, stance.Ground.Y);
-        _aloft = _dying < 0f && (stance.Swims || !float.IsFinite(below) || stance.Ground.Y - below > .9f * scale);
+        _aloft = _dying < 0f && (stance.Swims || !float.IsFinite(below) || stance.Ground.Y - below > MathF.Max(.9f * scale, .5f));
         // The clips move the body as well, and the feet stay where they are.
         Transform3D plays = rig.GetBoneGlobalPose(_body);
         plays.Origin.Y += Crouches;
@@ -220,7 +273,8 @@ public partial class SpiderLegs : SkeletonModifier3D
         rig.SetBoneGlobalPose(_body, body);
         BodyForTest = world * body.Origin;
         Transform3D fromBody = body.AffineInverse() * inside;
-        foreach (Leg leg in _legs!) Reach(rig, leg, body, fromBody * leg.At);
+        foreach (Leg leg in _legs!) Reach(rig, leg, body, fromBody * leg.At, world, dt);
+        _arches = false;
         Drag(rig, dt);
     }
 
@@ -233,29 +287,42 @@ public partial class SpiderLegs : SkeletonModifier3D
             (_place, _yaw, _speed, _turn, _stands) = (holder.Origin, yaw, Vector3.Zero, 0f, true);
             var home = new Transform3D(new Basis(Vector3.Up, _yaw), _place) * within;
             (_level, _tilt) = (_place.Y, Vector2.Zero);
-            float sum = 0f;
-            foreach (Leg leg in _legs!)
+            (_height, _climb, _tilting, _sway) = (_place.Y + Stands * scale, 0f, Vector2.Zero, Vector3.Zero);
+            // Take the slope it stands on at once: the feet give the tilt, and the tilt gives better places for the feet.
+            for (int i = 0; i < 4; i++)
             {
-                Vector3 at = home * (_bodyRest + leg.Home);
-                leg.At = leg.From = leg.To = leg.Wanted = at with { Y = Floor(at) };
-                (leg.Step, leg.Drift) = (null, Vector3.Zero);
-                sum += leg.At.Y;
+                foreach (Leg leg in _legs!)
+                {
+                    Place(leg, home, scale);
+                    leg.At = leg.From = leg.To = Foothold(leg, leg.Wanted, scale);
+                    (leg.Step, leg.Drift, leg.Raised) = (null, Vector3.Zero, false);
+                }
+                _settle = true;
+                if (i < 3) Carry(home, scale, 0f);
             }
-            (_height, _climb, _tilt, _tilting, _sway) = (sum / _legs!.Length + Stands * scale, 0f, Vector2.Zero, Vector2.Zero, Vector3.Zero);
-            // Take the slope it stands on at once.
-            _settle = true;
+            _arches = true;
         }
         if (dt <= 0f || _dying >= 0f) return;
         Vector3 before = _place;
         _place += (holder.Origin - _place) * (1f - MathF.Exp(-6f * quick * dt));
-        _speed = _speed.Lerp((_place - before) / dt, 1f - MathF.Exp(-8f * quick * dt));
+        _speed = _speed.Lerp((_place - before) / dt, 1f - MathF.Exp(-8f * quick * dt)).LimitLength(20f);
         float left = Mathf.AngleDifference(_yaw, yaw);
         _turn = Mathf.Lerp(_turn, Mathf.Clamp(left * 4f * quick, -TurnsPerSecond * quick * quick, TurnsPerSecond * quick * quick), 1f - MathF.Exp(-8f * quick * dt));
         float by = _turn * dt;
         _yaw += MathF.Abs(by) > MathF.Abs(left) ? left : by;
     }
 
-    private bool _settle;
+    private bool _settle, _arches;
+
+    /// <summary>Where a foot belongs and where its leg begins, on the slope that the body lies on.</summary>
+    private void Place(Leg leg, Transform3D still, float scale)
+    {
+        Vector3 middle = still * _bodyRest;
+        var lean = new Basis(new Quaternion(Vector3.Up, new Vector3(-_tilt.X, 1f, -_tilt.Y).Normalized()));
+        Vector3 reach = Flat(still * (_bodyRest + leg.Home) - middle), hip = still * (_bodyRest + leg.Hip) - middle;
+        leg.Wanted = middle + Flat(lean * reach);
+        leg.Joint = (middle + _sway) with { Y = _height } + lean * hip;
+    }
 
     // ------------------------------------------------------------------------------------------------ the feet
 
@@ -264,11 +331,9 @@ public partial class SpiderLegs : SkeletonModifier3D
         float quickest = 0f;
         foreach (Leg leg in _legs!)
         {
-            Vector3 home = still * (_bodyRest + leg.Home);
+            Place(leg, still, scale);
             // How the place moves where this foot belongs. In a turn it differs from leg to leg.
-            leg.Drift = Flat(_speed) + Vector3.Up.Cross(Flat(home - _place)) * _turn;
-            leg.Wanted = home;
-            leg.Joint = (still * (_bodyRest + leg.Hip)) with { Y = _height };
+            leg.Drift = Flat(_speed) + Vector3.Up.Cross(Flat(leg.Wanted - _place)) * _turn;
             quickest = MathF.Max(quickest, leg.Drift.Length());
         }
         if (_dying >= 0f) { Crumple(still, scale, dt); return; }
@@ -285,7 +350,7 @@ public partial class SpiderLegs : SkeletonModifier3D
             var ready = _legs.Where(l => l.Odd == odd && !l.Swings && !(strikes && l.Pair == 0)).ToList();
             bool Behind(Leg l, float part)
             {
-                if (_still > .5f) return Flat(Foothold(l, l.Wanted, scale) - l.At).Length() > .3f * scale;
+                if (_still > .5f) return Flat(Foothold(l, l.Wanted, scale) - l.At).Length() > MathF.Min(1.5f, .2f + .8f * (_still - .5f)) * scale;
                 Vector3 off = Flat(l.Wanted - l.At);
                 float pace = l.Drift.Length(), reach = Stride(pace, scale);
                 return pace > .05f * scale && off.Dot(l.Drift / pace) > reach * part || off.Length() > reach * 1.4f * part;
@@ -298,7 +363,8 @@ public partial class SpiderLegs : SkeletonModifier3D
             break;
         }
         // Before a leg would have to stretch beyond its length, it lets go whatever the others do.
-        foreach (Leg leg in _legs.Where(l => !l.Swings && !l.Raised && l.At.DistanceTo(l.Joint) > l.Length * scale * .985f)) Lift(leg, scale, 6f, 0f);
+        // Standing still it sorts its feet instead, or it would trample where nothing is in reach.
+        if (_still <= .5f) foreach (Leg leg in _legs.Where(l => !l.Swings && !l.Raised && l.At.DistanceTo(l.Joint) > l.Length * scale * .985f)) Lift(leg, scale, 6f, 0f);
         foreach (Leg leg in _legs) Swing(leg, scale, dt);
         if (strikes) Threaten(still, scale, dt);
     }
@@ -377,6 +443,7 @@ public partial class SpiderLegs : SkeletonModifier3D
             Vector3 at = still * (_bodyRest + leg.Home * new Vector3(.8f, 1f, .8f));
             at.Y = _place.Y + .25f * scale * MathF.Sin(Time.GetTicksMsec() / 260f + leg.Pair * 1.6f + (leg.Odd ? 3.1f : 0f));
             leg.At += (at - leg.At) * (1f - MathF.Exp(-12f * dt));
+            leg.At.Y = MathF.Max(leg.At.Y, Floor(leg.At));
             (leg.From, leg.To, leg.Step, leg.Raised) = (leg.At, leg.At, null, true);
         }
     }
@@ -423,7 +490,9 @@ public partial class SpiderLegs : SkeletonModifier3D
         if (slope.Length() > MostTilt) slope = slope.Normalized() * MostTilt;
         float ground = my - a * mx - b * mz;
         _level = ground;
-        float goal = ground + Stands * scale - .07f * scale * _legs.Count(l => l.Swings);
+        // Measured upright, a body on a slope is higher over the ground.
+        float steep = MathF.Sqrt(1f + slope.LengthSquared());
+        float goal = ground + Stands * scale * steep - .07f * scale * _legs.Count(l => l.Swings);
 
         // Nothing under the belly may touch it.
         Vector3 ahead = Flat(still.Basis.X).Normalized();
@@ -434,7 +503,7 @@ public partial class SpiderLegs : SkeletonModifier3D
             under = MathF.Max(under, Floor(at) - (ahead.X * slope.X + ahead.Z * slope.Y) * along * scale);
         }
         if (_aloft) (under, slope) = (_place.Y, Vector2.Zero);
-        goal = MathF.Max(goal, under + Hangs * scale);
+        goal = MathF.Max(goal, under + Hangs * scale * steep);
 
         _rearing -= dt;
         _rear = Mathf.MoveToward(_rear, _rearing > 0f ? 1f : 0f, dt * (_rearing > 0f ? 1.6f : 2.4f));
@@ -442,7 +511,7 @@ public partial class SpiderLegs : SkeletonModifier3D
         if (_strike >= 0f) lifts += _strike < SlamAt ? .13f * Ease(_strike / .28f) : -.07f * (1f - Ease((_strike - SlamAt) / (1f - SlamAt)));
         slope += new Vector2(ahead.X, ahead.Z) * lifts;
         goal += lifts * 1.2f * scale;
-        float quick = (_strike >= 0f ? 9f : 6f) * Quick(scale);
+        float quick = (_aloft ? 20f : _strike >= 0f ? 9f : 6f) * Quick(scale);
 
         if (_dying >= 0f)
         {
@@ -462,7 +531,7 @@ public partial class SpiderLegs : SkeletonModifier3D
             _sway = _sway.Lerp(sway, 1f - MathF.Exp(-5f * dt));
         }
         // Hard stops, whatever the springs do: neither in the ground nor off its legs.
-        _height = MathF.Max(_height, under + (_dying >= 0f ? Lies * .93f : Hangs * .85f) * scale);
+        _height = MathF.Max(_height, under + (_dying >= 0f ? Lies * .93f : Hangs * .85f) * scale * steep);
 
         Vector3 normal = new Vector3(-_tilt.X, 1f, -_tilt.Y).Normalized();
         var lean = new Basis(new Quaternion(Vector3.Up, normal));
@@ -484,7 +553,7 @@ public partial class SpiderLegs : SkeletonModifier3D
 
     /// <summary>Bends one leg so that its end stands on the foot's place. All its joints lie in one upright plane.</summary>
     /// <param name="foot">The place, seen from the body.</param>
-    private void Reach(Skeleton3D rig, Leg leg, Transform3D body, Vector3 foot)
+    private void Reach(Skeleton3D rig, Leg leg, Transform3D body, Vector3 foot, Transform3D world, float dt)
     {
         Vector3 to = foot - leg.Hip;
         float azimuth = MathF.Atan2(to.Z, to.X);
@@ -492,9 +561,24 @@ public partial class SpiderLegs : SkeletonModifier3D
         if (new Vector2(to.X, to.Z).Length() < .8f) azimuth = leg.Azimuth;
         var goal = new Vector2(to.X * MathF.Cos(azimuth) + to.Z * MathF.Sin(azimuth), to.Y);
         Span<Vector2> joints = stackalloc Vector2[5];
-        Bend(leg.Rest, goal, joints);
-        WorstReach = MathF.Max(WorstReach, joints[4].DistanceTo(goal));
         var outward = new Vector3(MathF.Cos(azimuth), 0f, MathF.Sin(azimuth));
+        Span<Vector2> begins = stackalloc Vector2[5];
+        // Knees that would be in a slope go up. At once when it has just come, and softly after that.
+        for (int i = 0; ; i++)
+        {
+            for (int j = 0; j < 5; j++) begins[j] = leg.Rest[j] + new Vector2(0f, j is 0 or 4 ? 0f : leg.Arch);
+            Bend(begins, goal, joints);
+            Transform3D stands = world * body;
+            for (int j = 0; j < 5; j++) leg.Joints[j] = stands * (leg.Hip + outward * joints[j].X + Vector3.Up * joints[j].Y);
+            if (i > 10) break;
+            float deep = Buried(leg);
+            // Going up it never waits once a knee is really in the ground.
+            bool now = _arches || deep > Clear * .6f;
+            if (i > 0 && !now || deep <= 0f && (_arches || deep > -.3f)) break;
+            if (now) leg.Arch = MathF.Min(6f, leg.Arch + MathF.Max(.2f, deep));
+            else leg.Arch = Mathf.Clamp(leg.Arch + (deep > 0f ? MathF.Min(deep * 2f + .1f, 6f * dt * Quick(_scale)) : -dt * Quick(_scale)), 0f, 6f);
+        }
+        WorstReach = MathF.Max(WorstReach, joints[4].DistanceTo(goal));
         var turned = new Basis(Vector3.Up, leg.Azimuth - azimuth);
         Vector3 hinge = outward.Cross(Vector3.Up);
         for (int i = 0; i < 4; i++)
@@ -504,6 +588,18 @@ public partial class SpiderLegs : SkeletonModifier3D
             Vector3 at = leg.Hip + outward * joints[i].X + Vector3.Up * joints[i].Y;
             rig.SetBoneGlobalPose(leg.Bones[i], body * new Transform3D(new Basis(hinge, raised) * turned, at));
         }
+    }
+
+    /// <summary>How deep a knee, or the middle of a part between them, is in the ground, in units of the model. Below zero over it.</summary>
+    private float Buried(Leg leg)
+    {
+        float deep = float.MinValue;
+        void Look(Vector3 at, float clear) => deep = MathF.Max(deep, (Floor(at) - at.Y) / _scale + clear);
+        for (int j = 1; j < 4; j++) Look(leg.Joints[j], Clear);
+        Look(leg.Joints[1].Lerp(leg.Joints[2], .5f), Clear);
+        Look(leg.Joints[2].Lerp(leg.Joints[3], .5f), Clear);
+        Look(leg.Joints[3].Lerp(leg.Joints[4], .5f), .1f);
+        return deep;
     }
 
     /// <summary>

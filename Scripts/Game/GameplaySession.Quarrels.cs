@@ -140,7 +140,7 @@ public partial class GameplaySession
         Vector3 target = At(foe);
         float reach = MathF.Max(CombatEngine.MeleeRange(mob), other == null ? FistMeters : CombatEngine.MeleeRange(other));
         if (mob.Casting != null || !mob.CanMove) Face(npc, target);
-        else Chase(npc, p, target, reach, ChaseSpeed * (1f - mob.SnarePercent / 100f), dt, followTrail: false);
+        else Chase(npc, p, target, reach, ChaseSpeedOf(mob) * (1f - mob.SnarePercent / 100f), dt, followTrail: false);
         p.SwingTimer -= dt;
         if (p.SwingTimer > 0f || mob.Casting != null || At(npc).DistanceTo(target) > reach) return;
         p.SwingTimer = MathF.Max(.5f, mob.AttackDelaySeconds);
