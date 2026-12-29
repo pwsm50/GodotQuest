@@ -309,6 +309,11 @@ internal static class OnlineChecks
                 await OnTheGround(app, friend, there => friend.EnterAsync(guest.Id, there, look, Now(app.World!.Player!.GlobalPosition, AvatarAnimState.Idle)), Check, Until, Wait);
                 return failures == 0;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "ground")
+            {
+                await OnRoundedGround(app, friend, there => friend.EnterAsync(guest.Id, there, look, Now(app.World!.Player!.GlobalPosition, AvatarAnimState.Idle)), Check, Until, Wait);
+                return failures == 0;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "fight")
             {
                 await SharedCreatures(app, friend, p => friend.Move(Now(p, AvatarAnimState.Idle)), Check, Until, Wait, Picture);
@@ -1590,6 +1595,49 @@ internal static class OnlineChecks
             var ids = content.Populated.ToDictionary(n => n.Id);
             int above = told.Count(t => ids.TryGetValue(t.Key, out var n) && content.IsOnTop(n, t.Value.X, t.Value.Y, t.Value.Z));
             Check(told.Count > 100 && above == 0, $"the second player hears of {told.Count}, {above} of them on a treetop");
+        }
+    }
+
+    /// <summary>
+    /// Creatures that the server walks stand on the rounded ground that this game draws, for both players. And whoever logged out
+    /// before the ground was rounded does not come back below it. docs/reference/ground-rounding.md.
+    /// </summary>
+    private static async Task OnRoundedGround(CampCheckApp app, OnlineClient friend, Func<string, Task<string?>> enter, Action<bool, string> Check, Func<Func<bool>, string, double, Task> Until, Func<double, Task> Wait)
+    {
+        var told = new Dictionary<string, System.Numerics.Vector3>();
+        friend.Shared += (kind, r) =>
+        {
+            if (kind != Msg.Creatures) return;
+            r.BaseStream.Position = 1; // Another listener has read it already.
+            r.ReadBoolean();
+            for (int n = r.ReadUInt16(); n > 0; n--) { var c = CreatureState.Read(r); if (c.Alive) told[c.Id] = new(c.X, c.Y, c.Z); }
+        };
+        foreach (string zone in new[] { "oasis", "butcher" })
+        {
+            await app.TravelAsync(app.World!, zone, null);
+            told.Clear();
+            var world = app.World!;
+            Check(world.ZoneCode == zone && world.Meta.GroundVersion == CampCheck.Shared.OutdoorZones.GroundVersion && await enter(zone) == null, $"both come to {zone}, with ground version {world.Meta.GroundVersion}");
+            var content = world.Gameplay!.Content;
+            await Until(() => world.Gameplay!.HasCreatures && told.Count > 0, "the creatures", 30);
+            await Wait(20);
+            float Off(float x, float y, float z) => world.ClosestFloor(x, z, y, 6f, float.NaN) is var floor && float.IsNaN(floor) ? 0f : MathF.Abs(floor - y);
+            var walkers = content.Populated.Where(n => n.IsAlive && !n.Def.IsAquatic && !world.Gameplay.IsWet(new(n.WorldX, n.WorldY, n.WorldZ))).ToDictionary(n => n.Id);
+            int off = walkers.Values.Count(n => Off(n.WorldX, n.WorldY, n.WorldZ) > .3f), far = told.Count(t => walkers.ContainsKey(t.Key) && Off(t.Value.X, t.Value.Y, t.Value.Z) > .3f);
+            Check(walkers.Count > 50 && off <= walkers.Count / 50, $"{walkers.Count} creatures walk in {zone}, {off} of them more than 30 cm off the ground of this game");
+            Check(told.Count > 50 && far <= told.Count / 50, $"the second player hears of {told.Count}, {far} of them off the ground");
+
+            // Somebody who logged out on the old ground.
+            var player = world.Player!;
+            Vector3 stood = player.GlobalPosition, open = walkers.Values.Select(n => new Vector3(n.WorldX, n.WorldY, n.WorldZ)).First(p => Off(p.X, p.Y, p.Z) < .05f && MathF.Abs(world.HighestFloor(p.X, p.Z, p.Y, 1f, 30f) - p.Y) < .1f);
+            foreach (float below in new[] { .5f, 1.5f, 2.4f })
+            {
+                new CharacterSave { Zone = zone, Location = [open.X, open.Y - below, open.Z, 0f] }.Place(world);
+                await Wait(1.5);
+                float up = player.GlobalPosition.Y - world.ClosestFloor(player.GlobalPosition.X, player.GlobalPosition.Z, player.GlobalPosition.Y, 5f, float.NaN);
+                Check(MathF.Abs(up) < .15f && MathF.Abs(player.GlobalPosition.Y - open.Y) < 1f, $"saved {below:0.0} m under the ground, the player stands {up:0.00} m over it");
+            }
+            player.TeleportTo(stood);
         }
     }
 
