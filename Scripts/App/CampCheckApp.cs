@@ -1248,6 +1248,16 @@ public abstract partial class CampCheckApp : Node3D
                 catch (Exception e) { GD.Print("GRAPHICS failed "+e); Leave(1); }
                 return;
             }
+            if (feel == "sway")
+            {
+                CharacterSave.TestFolder ??= Path.Combine(Path.GetTempPath(), "camp-check-sway", Guid.NewGuid().ToString("N"));
+                await StartWorldAsync(opts,false,CreateDefaultDraft(race: RaceId.Human),opts.Zone ?? "gfaydark",null,"Sway");
+                if (_session?.Gameplay is not {} windyGame) { Leave(1); return; }
+                await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
+                try { Leave(await SwayChecks.Run(windyGame,_session,DisplayServer.GetName()=="headless" ? null : CaptureAsync) ? 0 : 1); }
+                catch (Exception e) { GD.Print("SWAY failed "+e); Leave(1); }
+                return;
+            }
             if (feel == "textures")
             {
                 CharacterSave.TestFolder ??= Path.Combine(Path.GetTempPath(), "camp-check-textures", Guid.NewGuid().ToString("N"));

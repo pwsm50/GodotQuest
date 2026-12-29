@@ -267,7 +267,7 @@ public sealed partial class WorldSession
         ZoneWalls walls = null!;
         Task<List<ZoneBlock>> meshTask = EngineWork.Run(() =>
         {
-            var cells = ZoneCacheReader.BuildBlocks(cellBytes, meta, zoneMaterials, out undersides, out walls, s => fire.Take(s) || smoke.Take(s) || rainbows.Take(s) || portal.Take(s));
+            var cells = ZoneCacheReader.BuildBlocks(cellBytes, zoneDir, meta, zoneMaterials, out undersides, out walls, s => fire.Take(s) || smoke.Take(s) || rainbows.Take(s) || portal.Take(s));
             fire.ReadEmitters(assetsRoot, zoneCode, meta.UnitScale);
             fire.Solve();
             smoke.Solve();

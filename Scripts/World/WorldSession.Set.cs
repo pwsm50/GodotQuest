@@ -205,7 +205,7 @@ public sealed partial class WorldSession
         var portal = new FearPortal();
         var painted = MakeMaterials(meta, materials, textures, session.Fire, session.Smoke, session.Rainbows, portal, session.ZoneCode);
         session.Zone = new ZoneRenderer { Name = "Zone" };
-        session.Zone.Build(ZoneCacheReader.BuildBlocks(cells, meta, painted, out int undersides, out var walls, s => session.Fire.Take(s) || session.Smoke.Take(s) || session.Rainbows.Take(s) || portal.Take(s)), undersides, walls);
+        session.Zone.Build(ZoneCacheReader.BuildBlocks(cells, dir, meta, painted, out int undersides, out var walls, s => session.Fire.Take(s) || session.Smoke.Take(s) || session.Rainbows.Take(s) || portal.Take(s)), undersides, walls);
         portal.Hang(session.Zone);
         EngineWork.StopIfClosing();
         session.Fire.Solve();
@@ -366,7 +366,7 @@ public sealed partial class WorldSession
                 far = ZoneCacheReader.BuildMobFarMesh(ZoneCacheReader.LoadMobFarBytes(dir, Meta.Mob), MakeFarMaterials(Meta, textures));
                 var portal = new FearPortal();
                 var materials = MakeMaterials(Meta, Meta.Materials, textures, fire, smoke, rainbows, portal, ZoneCode);
-                zone.Build(ZoneCacheReader.BuildBlocks(ZoneCacheReader.ReadCellFiles(dir, Meta), Meta, materials, out int undersides, out var walls, s => fire.Take(s) || smoke.Take(s) || rainbows.Take(s) || portal.Take(s)), undersides, walls);
+                zone.Build(ZoneCacheReader.BuildBlocks(ZoneCacheReader.ReadCellFiles(dir, Meta), dir, Meta, materials, out int undersides, out var walls, s => fire.Take(s) || smoke.Take(s) || rainbows.Take(s) || portal.Take(s)), undersides, walls);
                 portal.Hang(zone);
                 Pace.Mark("zone made");
                 fire.ReadEmitters(AssetsRoot, ZoneCode, Meta.UnitScale);

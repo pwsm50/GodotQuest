@@ -68,6 +68,8 @@ public partial class EscapeMenuUI
         Effect("Water Reflections", "Water mirrors the shore and whoever stands there, not only the sky.", e => e.WaterReflections, (e, on) => e with { WaterReflections = on });
         Effect("Rich Colors", "Slightly stronger colors and contrast.", e => e.RichColors, (e, on) => e with { RichColors = on });
 
+        Effect("Swaying Trees", "Trees and plants move in the wind, more in rain and storms.", e => !e.StillTrees, (e, on) => e with { StillTrees = !on });
+
         static string Percent(double v) => v < 1 ? "Off" : $"{v:0}%";
         void Change(Func<WorldEffects, WorldEffects> change)
         {

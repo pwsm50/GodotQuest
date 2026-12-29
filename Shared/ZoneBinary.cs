@@ -14,6 +14,8 @@ public sealed class MeshSurfaceData
     /// <summary>UV floats, length = VertexCount * 2. Same layout as Godot Vector2.</summary>
     public float[] Uvs { get; set; } = Array.Empty<float>();
     public int[] Indices { get; set; } = Array.Empty<int>();
+    /// <summary>How far each corner gives way to the wind, two floats, or empty for what stands still. Never stored.</summary>
+    public float[] Sway { get; set; } = Array.Empty<float>();
     public int VertexCount => Positions.Length / 3;
     public int TriangleCount => Indices.Length / 3;
 }

@@ -47,6 +47,16 @@ zone_haze={
 "value": 0.0009
 }
 
+; Set by Scripts/World/SwayingTrees.cs: where the wind blows to in x and z, how strong it is, how lively leaves are, and its clock.
+wind={
+"type": "vec4",
+"value": Vector4(1, 0, 0, 0)
+}
+wind_time={
+"type": "float",
+"value": 0.0
+}
+
 ; Also set there, for zone_sky.gdshader: clouds, sun, moon and stars, which must not count as a change of the sky.
 sky_time={
 "type": "float",

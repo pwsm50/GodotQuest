@@ -153,6 +153,7 @@ internal sealed partial class ZoneSky : Node3D
     public override void _Process(double delta)
     {
         RenderingServer.GlobalShaderParameterSet("sky_time", Time.GetTicksMsec() / 1000f);
+        if (!_aside) SwayingTrees.Blow(_zone, Mood.Indoors ? 0f : Wind.Of(Falls));
         Lightning(delta);
         Dress();
         Shade();

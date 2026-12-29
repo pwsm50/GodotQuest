@@ -26,6 +26,8 @@ public readonly record struct WorldEffects
     public bool LitAir { get; init; }
     public bool WaterReflections { get; init; }
     public bool RichColors { get; init; }
+    /// <summary>Trees and plants stand still, whatever the wind does.</summary>
+    public bool StillTrees { get; init; }
 
     /// <summary>Plain until the settings are applied, so that the benchmark still compares with older ones.</summary>
     internal static WorldEffects Now { get; private set; }

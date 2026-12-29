@@ -45,6 +45,8 @@ public partial class ZoneRenderer : Node3D
                 Name = $"Block_{block.X}_{block.Z}_{(block.Solid ? "solid" : "clear")}",
                 Mesh = block.Mesh,
                 Layers = LightShadows.ZoneLayer,
+                // Trees at its border lean out of it.
+                ExtraCullMargin = 3f,
                 CastShadow = block.Solid ? GeometryInstance3D.ShadowCastingSetting.On : GeometryInstance3D.ShadowCastingSetting.Off,
             });
             BlockCount++;
