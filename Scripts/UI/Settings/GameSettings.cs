@@ -9,7 +9,7 @@ public enum CorpseView { None, All, AllButGroup, Looted }
 /// <summary>
 /// Persistent graphics/audio/interface options. UI edits the properties, then calls Save() and Apply().
 /// Apply() changes the engine settings it can reach directly and raises Changed; WorldSession/Hud listen
-/// to Changed to apply Shadows, FovDegrees, ViewDistanceMeters, BrightnessPercent, ChatTextSize, UiScalePercent and ShowFps.
+/// to Changed to apply Shadows, FovDegrees, ViewDistanceMeters, AnimationDistanceMeters, BrightnessPercent, ChatTextSize, UiScalePercent and ShowFps.
 /// </summary>
 public sealed class GameSettings
 {
@@ -92,6 +92,8 @@ public sealed class GameSettings
     public const float MaxFovDegrees = 110f;
     public const float MinViewDistanceMeters = 300f;
     public const float MaxViewDistanceMeters = 1800f;
+    public const float MinAnimationDistanceMeters = 40f;
+    public const float MaxAnimationDistanceMeters = 500f;
     public const int DefaultEnvironmentVolumePercent = 100;
     public const string EnvironmentBus = "Environment";
     public const string MusicBus = "Music";
@@ -118,6 +120,7 @@ public sealed class GameSettings
     private int _renderScalePercent = DefaultRenderScalePercent;
     private float _fovDegrees = DefaultFovDegrees;
     private float _viewDistanceMeters = DefaultViewDistanceMeters;
+    private float _animationDistanceMeters = GraphicsPreset.Usual.AnimationDistance;
     private int _masterVolumePercent = DefaultMasterVolumePercent;
     private int _environmentVolumePercent = DefaultEnvironmentVolumePercent;
     private int _musicVolumePercent = DefaultMusicVolumePercent;
@@ -177,6 +180,13 @@ public sealed class GameSettings
     {
         get => _viewDistanceMeters;
         set => _viewDistanceMeters = Math.Clamp(value, MinViewDistanceMeters, MaxViewDistanceMeters);
+    }
+
+    /// <summary>How far away creatures and other players still move their bodies. Further out they hold their pose.</summary>
+    public float AnimationDistanceMeters
+    {
+        get => _animationDistanceMeters;
+        set => _animationDistanceMeters = Math.Clamp(value, MinAnimationDistanceMeters, MaxAnimationDistanceMeters);
     }
 
     /// <summary>Water and other sounds of the world, on top of the master volume.</summary>
@@ -291,6 +301,9 @@ public sealed class GameSettings
             FirstPerson = config.GetValue(Section, "first_person", false).AsBool();
             TurnRadius = config.GetValue(Section, "turn_radius", CampCheck.Player.PlayerController.DefaultTurnRadius).AsInt32();
             RecenterOnForward = config.GetValue(Section, "recenter_on_forward", false).AsBool();
+            // Whoever chose a preset before December 29, 2026 still has it.
+            var preset = Array.Find(GraphicsPreset.All, p => p.FitsWithoutAnimations(this)) ?? usual;
+            AnimationDistanceMeters = (float)config.GetValue(Section, "animation_distance_meters", preset.AnimationDistance).AsDouble();
         }
         catch (Exception ex)
         {
@@ -322,6 +335,7 @@ public sealed class GameSettings
             config.SetValue(Section, "render_scale_percent", RenderScalePercent);
             config.SetValue(Section, "fov_degrees", FovDegrees);
             config.SetValue(Section, "view_distance_meters", ViewDistanceMeters);
+            config.SetValue(Section, "animation_distance_meters", AnimationDistanceMeters);
             config.SetValue(Section, "master_volume_percent", MasterVolumePercent);
             config.SetValue(Section, "environment_volume_percent", EnvironmentVolumePercent);
             config.SetValue(Section, "music_volume_percent", MusicVolumePercent);

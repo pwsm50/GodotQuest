@@ -12,7 +12,7 @@ public sealed partial class LoadingScreen : CanvasLayer
 {
     private const int CardWidth = 1380, CardHeight = 344, Header = 176;
     private readonly Control _root;
-    private readonly Label _title;
+    private readonly Label _title, _subtitle;
     private readonly Label _status;
     private readonly Label _detail;
     private readonly Gauge _progress;
@@ -33,7 +33,7 @@ public sealed partial class LoadingScreen : CanvasLayer
 
         _card = Card(CardHeight);
         _title = Txt(_card, "EverQuest", 60, 16, CardWidth - 120, 102, 78, Gold, true, Center, space: 6);
-        Txt(_card, subtitle.ToUpperInvariant(), 60, 116, CardWidth - 120, 42, 25, "d3ac5c", align: Center, bold: true, space: 5);
+        _subtitle = Txt(_card, subtitle.ToUpperInvariant(), 60, 116, CardWidth - 120, 42, 25, "d3ac5c", align: Center, bold: true, space: 5);
         Box(_card, 86, 206, CardWidth - 172, 32, "080b10", "4a3d28", 8);
         _progress = At(_card, UiKit.Progress(GaugeKind.Progress, 24), 90, 210, CardWidth - 180, 24);
         _progress.Value = 3;
@@ -124,10 +124,17 @@ public sealed partial class LoadingScreen : CanvasLayer
         _card.Position = new Vector2(free.X / 2, HasArt ? Math.Max(free.Y / 2, free.Y - 72) : free.Y / 2);
     }
 
+    /// <summary>The part of the bar, up to 1, that was filled before the zone began to load.</summary>
+    internal double Before { get; set; }
+    internal double Filled => _progress.Value / 100.0;
+    internal string Status => _status.Text;
+
+    internal void Rename(string subtitle) => _subtitle.Text = subtitle.ToUpperInvariant();
+
     public void SetStatus(string status, double progress01, string? detail = null)
     {
         _status.Text = status;
-        _progress.Value = Math.Clamp(progress01 * 100.0, 0.0, 100.0);
+        _progress.Value = 100.0 * (Before + (1.0 - Before) * Math.Clamp(progress01, 0.0, 1.0));
         if (detail != null) _detail.Text = detail;
     }
 

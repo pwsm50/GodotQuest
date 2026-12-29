@@ -1,6 +1,6 @@
 # Wormholes
 
-Every teleport leads through a wormhole, and the destination loads behind it. There is no loading screen. Zone lines and boats still use one, since the player walks or sails there.
+Every teleport leads through a wormhole, and the destination loads behind it. There is no loading screen. Zone lines and boats [load the next zone ahead](zone-lines.md#loading-ahead) in the same way, without a wormhole.
 
 ## What the player sees
 
@@ -12,7 +12,7 @@ An interrupted cast, death or a change of mind makes the wormhole shrink into th
 
 Teleports without a cast, such as clicked stones, open a wormhole at once. A teleport inside the zone takes the short way of about two seconds.
 
-A zone that has never been visited must be converted first, which takes up to a minute. The game goes on until then.
+A zone that has never been visited must be converted first, which takes up to a minute. That begins with the cast. If it is not done when the spell is, the rest happens on a [loading screen](zone-lines.md#behind-the-loading-screen).
 
 ## How the light is bent
 

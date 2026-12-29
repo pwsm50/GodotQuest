@@ -16,7 +16,8 @@ namespace CampCheck;
 /// <param name="Begin">The last parts, once the session is complete.</param>
 /// <param name="Save">The character who will be restored, or null for a new one.</param>
 /// <param name="Entered">Nothing enters the scene before this. Until then the player is still in another zone.</param>
-internal sealed record Arrival(Action<Node3D> Creature, Action Added, Func<IEnumerable<string>> Begin, Game.CharacterSave? Save, Task? Entered = null);
+/// <param name="AtOnce">Everything goes into the scene in a single long frame, while the screen still shows the picture before.</param>
+internal sealed record Arrival(Action<Node3D> Creature, Action Added, Func<IEnumerable<string>> Begin, Game.CharacterSave? Save, Task? Entered = null, bool AtOnce = false);
 
 /// <summary>
 /// Builds and owns the runtime world: baked zone meshes, collision, sky/sun, camera, mobs, HUD and map.
@@ -312,12 +313,14 @@ public sealed partial class WorldSession
 
         session.Sky = EnvironmentBuilder.Build(session.WorldRoot, zoneCode, opts.Shadows, benchmarkMode);
         session.Regions = ZoneRegions.TryLoad(assetsRoot, zoneCode, meta.UnitScale);
+        WaterSurface.Stir(zoneMaterials, session.Water, meta.Bounds, zoneCode);
         if (session.Water != null) session.WorldRoot.AddChild(new UnderwaterView(session.Water, session.Sky, zoneCode));
 
         session.Zone = new ZoneRenderer { Name = "Zone" };
         session.WorldRoot.AddChild(session.Zone);
         session.Zone.Build(blocks, undersides, walls);
         portal.Hang(session.Zone);
+        SkyDraft.Hang(session.Zone, session.ZoneCode, assetsRoot, meta.UnitScale);
 
         session.Fire = fire;
         session.WorldRoot.AddChild(fire.Build(walls));
@@ -630,6 +633,37 @@ public sealed partial class WorldSession
     }
 
     private ArrayMesh _farMesh = null!;
+    private Task? _filling;
+
+    /// <summary>Makes creatures and windows for a zone that the player may enter soon. Nothing of it is in the scene before <see cref="PopulateAsync"/>.</summary>
+    internal Task FillAheadAsync(CampCheckApp host, CmdLineOptions opts, Game.CharacterSave save) => _filling ??= BuildLivingAsync(host, opts, false, true, save);
+
+    /// <summary>Everything that <see cref="PopulateAsync"/> then puts into the scene.</summary>
+    private async Task BuildLivingAsync(CampCheckApp host, CmdLineOptions opts, bool benchmarkMode, bool entering, Game.CharacterSave? save)
+    {
+        if (_warming != null) await _warming;
+        var (meta, map, template, draft, start) = (Meta, Map, NearTemplate, Draft, StartLocation);
+        Vector3 focus = new(meta.Focus.X, meta.Focus.Y, meta.Focus.Z);
+        // Gameplay overlays and classic character session exist only when a draft was confirmed in the main menu.
+        if (!benchmarkMode && draft != null && start != null)
+            Gameplay = new GameplaySession(host, this, opts, draft, start, StartZoneFallback, ZoneNotice) { Entering = entering };
+        bool Build()
+        {
+            // Gameplay sessions contain only the zone's own population; the benchmark stress-mob field is
+            // disabled there (benchmark mode and the legacy self-test session keep --mobs stress mobs).
+            int simMobCount = Gameplay != null ? 0 : opts.Mobs;
+            Simulation = new MobSimulation(simMobCount, new System.Numerics.Vector3(focus.X, 0f, focus.Z), focus.Y, map);
+            Mobs = new MobManager(Simulation, opts, CameraRig, meta, _farMesh, template);
+            Hud = new Hud(meta, this, Cities(), Simulation, opts, benchmarkMode, 0);
+            Gameplay?.Prepare(save);
+            return true;
+        }
+        // Never on the main thread: parts of this run side by side and need the main thread to answer the engine.
+        await EngineWork.Run(() => Hurry != null ? Pace.Gently(Build, Hurry) : Build());
+    }
+
+    /// <summary>Set while the zone loads ahead: whether somebody waits for it now.</summary>
+    internal Func<bool>? Hurry { get; set; }
     private double _startedAt;
     private Stopwatch _loadClock = null!;
 
@@ -639,27 +673,14 @@ public sealed partial class WorldSession
     {
         LongestPartMs = 0;
         if (arrival != null) _loadClock.Restart();
-        if (_warming != null) await _warming;
-        double warmed = _loadClock.Elapsed.TotalMilliseconds;
-        var (meta, map, template, draft, start) = (Meta, Map, NearTemplate, Draft, StartLocation);
-        Vector3 focus = new(meta.Focus.X, meta.Focus.Y, meta.Focus.Z);
-        // Gameplay overlays and classic character session exist only when a draft was confirmed in the main menu.
-        if (!benchmarkMode && draft != null && start != null)
-            Gameplay = new GameplaySession(host, this, opts, draft, start, StartZoneFallback, ZoneNotice) { Entering = arrival != null };
-        void Build()
-        {
-            // Gameplay sessions contain only the zone's own population; the benchmark stress-mob field is
-            // disabled there (benchmark mode and the legacy self-test session keep --mobs stress mobs).
-            int simMobCount = Gameplay != null ? 0 : opts.Mobs;
-            Simulation = new MobSimulation(simMobCount, new System.Numerics.Vector3(focus.X, 0f, focus.Z), focus.Y, map);
-            Mobs = new MobManager(Simulation, opts, CameraRig, meta, _farMesh, template);
-            Hud = new Hud(meta, this, Cities(), Simulation, opts, benchmarkMode, 0);
-            Gameplay?.Prepare(arrival?.Save);
-        }
-        // Never on the main thread: parts of this run side by side and need the main thread to answer the engine.
-        await EngineWork.Run(Build);
-        if (arrival?.Entered is { } entered) await entered;
-        double built = _loadClock.Elapsed.TotalMilliseconds, work = 0;
+        // What was made ahead was made for the spot where the player was expected.
+        bool ahead = _filling != null;
+        await (_filling ?? BuildLivingAsync(host, opts, benchmarkMode, arrival != null, arrival?.Save));
+        if (ahead) Gameplay?.ComeFrom();
+        double built = _loadClock.Elapsed.TotalMilliseconds;
+        if (arrival?.Entered is { } entered) { await entered; built = _loadClock.Elapsed.TotalMilliseconds; }
+        double work = 0;
+        var meta = Meta;
         int parts = 0;
         var slowest = new List<(double Ms, string Part)>();
 
@@ -686,12 +707,12 @@ public sealed partial class WorldSession
             parts++;
             if (clock.Elapsed.TotalMilliseconds > 8) slowest.Add((clock.Elapsed.TotalMilliseconds, part));
             Pace.Mark("after " + part);
-            await NextFrame(host);
+            if (!arrival.AtOnce) await NextFrame(host);
             clock.Restart();
         }
 
         if (arrival != null)
-            GD.Print($"EverQuest: {ZoneCode} filled: models {warmed:0} ms, prepared {built - warmed:0} ms, {parts} parts {_loadClock.Elapsed.TotalMilliseconds - built:0} ms, of which work {work:0} ms; " +
+            GD.Print($"EverQuest: {ZoneCode} filled: {(ahead ? "made ahead" : "prepared")}, waited {built:0} ms, {parts} parts {_loadClock.Elapsed.TotalMilliseconds - built:0} ms, of which work {work:0} ms; " +
                 string.Join(", ", slowest.OrderByDescending(s => s.Ms).Take(6).Select(s => $"{s.Part} {s.Ms:0}")));
 
         // Let the first frame (including UI layout and first draw) complete before stopping the load timer.

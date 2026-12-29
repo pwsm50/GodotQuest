@@ -44,7 +44,7 @@ public partial class ContentWorldRenderer
         foreach (var attachment in actor.InHands)
             foreach (var part in NearMobTemplate.FindAll<MeshInstance3D>(attachment))
             {
-                part.VisibilityRangeEnd = MathF.Max(120f, actor.HeightMeters * SeenHeights);
+                part.VisibilityRangeEnd = MathF.Max(LeastSeenMeters, actor.HeightMeters * SeenHeights);
                 if (part.Mesh != null) actor.Template.ShapeOf(part.Mesh);
             }
     }
@@ -72,7 +72,7 @@ public partial class ContentWorldRenderer
         FitHands(actor);
         foreach (var part in NearMobTemplate.FindAll<MeshInstance3D>(actor.Model))
         {
-            part.VisibilityRangeEnd = MathF.Max(120f, actor.HeightMeters * SeenHeights);
+            part.VisibilityRangeEnd = MathF.Max(LeastSeenMeters, actor.HeightMeters * SeenHeights);
             if (part.Mesh != null) actor.Template.ShapeOf(part.Mesh);
         }
 

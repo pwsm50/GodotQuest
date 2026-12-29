@@ -9,6 +9,7 @@ Test players are other characters you can summon to try group and raid play alon
 | `/summongroup medium 30` | A group of five with a free spot for you |
 | `/summongroup best 50 warrior cleric bard` | The classes you name first, and a sensible mix for the rest |
 | `/summonraid best 50` | A raid of 23 with all 14 classes and a free spot. Test players already here leave first |
+| `/summonraid small medium 50` | A raid of 11 and a free spot, for the smaller bosses |
 | `/summonraid large best 60` | 47 of them, eight groups |
 | `/summonraid full best 65` | 71 of them, twelve groups |
 | `/bot list` | Health, mana, level, gear and what each one is doing |
@@ -35,7 +36,7 @@ A warrior in best gear has about 2,700 health at level 50, 4,200 at 60 with Kuna
 
 ## Behavior
 
-- Everyone in one group or raid shares a camp and one enemy to bring down first. When health, mana and buffs are up, one of them pulls a visible mob from within 60 m, up to three levels above the group. A raid goes six levels higher, and with 12 or more also takes on raid bosses up to 15 levels above. It takes a boss only from within 35 m, since one that is led 60 m from its home goes back and heals. A single test player roams and fights alone.
+- Everyone in one group or raid shares a camp and one enemy to bring down first. When health, mana and buffs are up, one of them pulls a visible mob from within 60 m, up to three levels above the group. A raid goes six levels higher, and with 12 or more, you included, also takes on raid bosses up to 20 levels above. It takes a boss only from within 35 m, since one that is led 60 m from its home goes back and heals. A single test player roams and fights alone.
 - Against [both dragons in the Arena](dragon-flight.md#their-moves) a raid splits its groups into two halves. Each holds its own dragon far outside, and stops striking when that one is hurt more than the other.
 - Tanks hold and taunt, healers heal by need, enchanters, bards and necromancers put extra mobs to sleep, and wizards and others root them if nobody can. Everyone buffs the group and then the raid, you included once you have joined. Casters slow, snare and curse the enemy and hold back when they are about to draw it away from the tank. Pets fight along. Bards sing one melody in battle and one at rest.
 - Until you join, they leave alone whatever is after you, so step back from an aggressive mob you summon for them. An area spell of the mob that hits them brings them into the fight, unless you have already hurt it.
@@ -54,7 +55,7 @@ Measured in `BotFightChecks` on 2026-12-27, before and after creatures' armor, r
 | --- | --- | --- |
 | Raid of 23, basic gear, practice boss of 60,000 health | 517 s | 293 to 349 s |
 | The same in best gear | 323 s | 147 to 156 s |
-| Raid in best gear, Lord Nagafen (32,000) | 367 s | 130 to 139 s |
+| Raid in best gear, Lord Nagafen (32,000) | 367 s | 130 to 139 s, but 205 to 345 s and now and then a loss since players have EverQuest's health and mana |
 | Raid in best gear, Cazic Thule (32,000) | not killed in 300 s, 7 deaths | 114 to 127 s, 2 deaths |
 | Group of 5 in best gear, fire giant warrior (about 14,000) | 402 s | 136 to 193 s |
 | Group of 5 in best gear, four mobs of 3,750 at once | 3 killed in 400 s | all in 228 to 253 s |
@@ -66,6 +67,8 @@ Mana sets the pace of small groups now. Real level 50 spells cost 200 to 400 man
 Test players buff only as far as they still have half of their mana for the next fight, healers two thirds. Everyone gets health, speed and mana buffs, fighters also haste and strength, and tanks armor.
 
 ## Raids against later bosses
+
+These times are older than [the tuning for 24 players](raid-tuning.md), with EverQuest's numbers.
 
 Measured on 2026-12-28, before players got [EverQuest's health and mana](balance.md#health-and-mana), with `CAMP_CHECK_BOTS_ONLY=laterraid`, one boss at a time on open ground without its helpers or its own zone. One run each.
 

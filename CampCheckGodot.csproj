@@ -30,6 +30,7 @@
     <EmbeddedResource Include="Scripts\Game\Content\CreatureGear.json" LogicalName="CreatureGear.json" />
     <EmbeddedResource Include="Scripts\Game\Content\ItemLooks.json" LogicalName="ItemLooks.json" />
     <EmbeddedResource Include="Scripts\Game\Content\MobClasses.json" LogicalName="MobClasses.json" />
+    <EmbeddedResource Include="Scripts\Game\Content\RaidTuning.json" LogicalName="RaidTuning.json" />
     <EmbeddedResource Include="Scripts\Game\Content\ClassSpells.json" LogicalName="ClassSpells.json" />
     <EmbeddedResource Include="Scripts\Game\Content\PetSpells.json" LogicalName="PetSpells.json" />
     <EmbeddedResource Include="Scripts\Game\Content\AlternateAbilities.json" LogicalName="AlternateAbilities.json" />

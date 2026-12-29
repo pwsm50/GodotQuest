@@ -67,7 +67,7 @@ internal sealed partial class GameServer
             if (!ZoneCopy.Is(zone)) awake.Orders = (other, condition, value) => _zones.GetValueOrDefault(other)?.Obey(condition, value);
             Log($"{ZoneName(zone)} is awake with {awake.Creatures} creatures.");
         }
-        foreach (var guest in _guests.Values.Where(g => g.Playing && g.Zone == zone).ToList())
+        foreach (var guest in _guests.Values.Where(g => g.Playing && !g.Underway && g.Zone == zone).ToList())
             if (awake != null) awake.Join(guest.Id, guest.Look!, guest.Move!.Value);
             else { guest.OwnCreatures = true; Send(guest, Msg.Zone, w => w.Write(false)); }
     }

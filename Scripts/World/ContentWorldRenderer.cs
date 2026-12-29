@@ -107,6 +107,8 @@ public partial class ContentWorldRenderer : Node3D
         }
     }
     public string? TargetId => _target?.Id;
+    /// <summary>Further away than this from the camera, bodies hold their pose. Targets, blows and flying dragons move anyway.</summary>
+    public float AnimationMeters { get; set; } = CampCheck.UI.GraphicsPreset.Usual.AnimationDistance;
     public bool ShowNames { get; set; } = true;
     public bool TargetRingVisible => _targetRing.Visible;
 
@@ -133,6 +135,15 @@ public partial class ContentWorldRenderer : Node3D
         Sync(0f, null);
     }
 
+    /// <summary>Frees the creatures of a zone that nobody entered. The rest goes with this node.</summary>
+    internal void DropWaiting()
+    {
+        if (_waiting is not { } unused) return;
+        _waiting = null;
+        foreach (var holder in unused) if (IsInstanceValid(holder)) holder.Free();
+        _models.Free();
+    }
+
     /// <summary>Raised for each creature that <see cref="AttachAll"/> puts into the scene, before anyone sees it.</summary>
     internal event Action<Node3D>? Attached;
 
@@ -154,6 +165,8 @@ public partial class ContentWorldRenderer : Node3D
 
     /// <summary>How many times its own height away a creature can be seen. At this distance it is about five pixels high.</summary>
     private const float SeenHeights = 200f;
+    /// <summary>Even the smallest creature shows as far as Tab can target it.</summary>
+    private const float LeastSeenMeters = Game.Combat.TabTargetSelector.TabRangeMeters;
 
     /// <summary>EQ glTF models face local +X; world yaw uses the +Z convention, so rotate by -90 degrees.</summary>
     public const float ModelYawOffset = -MathF.PI * 0.5f;
@@ -400,7 +413,7 @@ public partial class ContentWorldRenderer : Node3D
         foreach (var part in NearMobTemplate.FindAll<MeshInstance3D>(modelRoot))
             if (part.Mesh != null) template.ShapeOf(part.Mesh);
         // Further away they are a few pixels high and still cost as much to draw as close by.
-        foreach (var part in NearMobTemplate.FindAll<GeometryInstance3D>(instance)) part.VisibilityRangeEnd = MathF.Max(120f, height * SeenHeights);
+        foreach (var part in NearMobTemplate.FindAll<GeometryInstance3D>(instance)) part.VisibilityRangeEnd = MathF.Max(LeastSeenMeters, height * SeenHeights);
         return actor;
     }
 
@@ -632,11 +645,12 @@ public partial class ContentWorldRenderer : Node3D
             if (a.Holder.Visible != seen) a.Holder.Visible = seen;
             var position = new Vector3(npc.WorldX, npc.WorldY, npc.WorldZ);
             float distance2 = cameraPosition?.DistanceSquaredTo(position) ?? 0;
-            bool sleep = !npc.IsAlive || (distance2 > 120f * 120f && !a.Flies && a.ShotRemaining <= 0 && npc != _target);
+            bool sleep = !npc.IsAlive || (distance2 > AnimationMeters * AnimationMeters && !a.Flies && a.ShotRemaining <= 0 && npc != _target);
             if (sleep != a.Sleeping)
             {
                 a.Sleeping = sleep;
                 foreach (var ap in a.AnimPlayers) ap.Player.Active = !sleep;
+                a.Mount?.Rest(sleep);
             }
             if (!npc.IsAlive)
             {

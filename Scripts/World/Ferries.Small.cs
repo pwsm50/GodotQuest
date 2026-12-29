@@ -11,6 +11,8 @@ public partial class Ferries
     private const float RowTurn = 50f * MathF.PI / 180f, RowRamp = 1.2f, Astern = .5f;
     /// <summary>So much of it is under water that the floor stays just dry.</summary>
     private const float DraftUnits = .6f;
+    /// <summary>The height of the sheet that keeps the sea out of the picture of the floor: 15 cm over the water, under the rim.</summary>
+    internal const float LidUnits = DraftUnits + .5f;
     private const float SnapMeters = 10f, SlideMeters = .05f;
 
     internal sealed class SmallBoat
@@ -133,7 +135,17 @@ public partial class Ferries
     {
         if (_water == null) return null;
         for (float up = 5f; up > -5f; up -= .05f)
-            if (_water.Contains(at + Vector3.Up * up)) return at.Y + up;
+        {
+            if (!_water.Contains(at + Vector3.Up * up)) continue;
+            // Exactly, since the floor is only 2 cm above it.
+            float wet = up, dry = up + .05f;
+            for (int i = 0; i < 6; i++)
+            {
+                float middle = (wet + dry) / 2f;
+                if (_water.Contains(at + Vector3.Up * middle)) wet = middle; else dry = middle;
+            }
+            return at.Y + wet;
+        }
         return null;
     }
 

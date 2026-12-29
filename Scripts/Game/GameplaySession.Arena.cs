@@ -65,6 +65,8 @@ public partial class GameplaySession
     {
         if (MobCatalog.Catalog.ByKey(dragon.Key)?.Make(new Random(1)) is not { } def) return null;
         def.MaxHp = ArenaFight.Health;
+        // Their fight here is balanced by itself.
+        if (RaidTuning.Find(def.NpcTypeId)?.Eq is { } eq) (def.DamageMin, def.DamageMax) = (eq.Min, eq.Max);
         return def;
     }
 

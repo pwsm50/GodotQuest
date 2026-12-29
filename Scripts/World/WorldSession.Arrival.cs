@@ -100,12 +100,14 @@ public sealed partial class WorldSession
     }
 
     /// <summary>Takes a zone apart that the player has left. It is gone from sight and touch at once, and from memory a little at a time.</summary>
-    internal async Task LeaveBehindAsync()
+    /// <param name="later">The next zone comes in the same frame, so only what is needed for that happens now.</param>
+    internal async Task LeaveBehindAsync(bool later = false)
     {
         Gameplay?.GoOffline();
         StopWarming();
         var root = WorldRoot;
         var scenery = _scenery.Append(Player).OfType<Node>().Where(GodotObject.IsInstanceValid).ToList();
+        var detached = new List<Node>();
         root.Visible = false;
         foreach (var node in scenery)
         {
@@ -113,10 +115,12 @@ public sealed partial class WorldSession
             if (node == Player) { root.RemoveChild(node); node.QueueFree(); Player = null; continue; }
             // The sky, the lights and the ground must not meet those of the next zone.
             root.RemoveChild(node);
-            node.QueueFree();
             _scenery.Remove(node);
+            if (later) detached.Add(node);
+            else node.QueueFree();
         }
         await Empty(false);
+        if (later) await ClearAwayAsync(detached);
         Pace.Step("free the old zone", root.Free);
     }
 }

@@ -69,7 +69,13 @@ public partial class GameplaySession
 
     /// <summary>The same with the flags of the Planes of Power, which the ways over land ask for by themselves.</summary>
     private string? WhyNotPort(string zone)
-        => WhyNotGo(zone) ?? (EqAssetsIndex.CleanKey(ZoneCopy.CodeOf(zone)) == EqAssetsIndex.CleanKey(_world.ZoneCode) ? null : PlaneAccess.WhyNot(EqAssetsIndex.CleanKey(ZoneCopy.CodeOf(zone)), Character.Level, QuestRecord.Memory));
+        => WhyNotGo(zone) ?? TooLowFor(zone, Character.Level) ?? (IsThisZone(zone) ? null : PlaneAccess.WhyNot(EqAssetsIndex.CleanKey(ZoneCopy.CodeOf(zone)), Character.Level, QuestRecord.Memory));
+
+    private bool IsThisZone(string zone) => EqAssetsIndex.CleanKey(ZoneCopy.CodeOf(zone)) == EqAssetsIndex.CleanKey(_world.ZoneCode);
+
+    /// <summary>The levels of the older planes, for whoever comes from outside. Debug Mode opens them.</summary>
+    private string? TooLowFor(string zone, int level)
+        => Escape.DebugEnabled || IsThisZone(zone) ? null : PlaneAccess.TooLow(EqAssetsIndex.CleanKey(ZoneCopy.CodeOf(zone)), level);
 
     /// <summary>Where the player is bound. When that expansion has been closed since, where they began, and otherwise here.</summary>
     internal (string Zone, SpellDestination? Place) Home

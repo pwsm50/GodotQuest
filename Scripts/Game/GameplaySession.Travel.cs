@@ -13,7 +13,7 @@ public partial class GameplaySession
 {
     /// <summary>A wider step than this between two looks is a teleport, not running.</summary>
     private const float LongestStepMeters = 10f;
-    private const float BodyReachMeters = .5f;
+    internal const float BodyReachMeters = .5f;
 
     /// <summary>The player leaves for another zone. Without a destination they go to their guild hall.</summary>
     internal event Action<string, SpellDestination?>? TravelRequested;
@@ -39,9 +39,7 @@ public partial class GameplaySession
         for (int i = 1; i <= steps && line == null && touched == null; i++)
         {
             Vector3 at = from.Lerp(to, (float)i / steps);
-            // One in the canals of Freeport lies flat on the bottom, so the feet count too.
-            // So does the front of the body: some portals stand on a sill that only a good jump reaches.
-            line = regions?.LineAt(at + Vector3.Up * .8f) ?? regions?.LineAt(at) ?? regions?.LineAt(at + ahead + Vector3.Up * .8f);
+            line = LineTouched(at, ahead);
             if (line?.Exit == null) touched = Doors?.Touched(at);
         }
         if (line == null && touched == null) { _lineArmed = true; return; }
@@ -54,6 +52,17 @@ public partial class GameplaySession
         var place = exit.From(left.X, left.Y, left.Z, HeadingOf(_world.Player!.FacingYaw));
         if (PlaneAccess.Of(exit.To) is { } plane) AskQuestLeave(plane.Id, () => EnterPlane(place, onFoot: true));
         else Travel(place, onFoot: true);
+    }
+
+    /// <summary>The zone line that somebody with these feet touches.</summary>
+    /// <param name="ahead">From the middle of the body to its front.</param>
+    internal ZoneRegions.Line? LineTouched(Vector3 at, Vector3 ahead)
+    {
+        if (_world.Regions is not { } regions) return null;
+        // One in the canals of Freeport lies flat on the bottom, so the feet count too.
+        // So does the front of the body: some portals stand on a sill that only a good jump reaches.
+        return regions.LineAt(at + Vector3.Up * .8f) ?? regions.LineAt(at) ?? regions.LineAt(at + ahead + Vector3.Up * .8f)
+            ?? (_world.Zone.FearPortal?.Reached(at, ahead) is { } blood ? regions.LineAt(blood + Vector3.Up * .8f) : null);
     }
 
     /// <summary>Through a portal or over a zone line into one of the Planes of Power, for those who may.</summary>
@@ -100,7 +109,7 @@ public partial class GameplaySession
     internal bool Travel(SpellDestination place, bool onFoot = false)
     {
         string zone = EqAssetsIndex.CleanKey(place.Zone), here = EqAssetsIndex.CleanKey(_world.ZoneCode);
-        if (WhyNotGo(zone) is { } why) { ShowMessage(why, 4.0); return false; }
+        if ((WhyNotGo(zone) ?? TooLowFor(zone, Character.Level)) is { } why) { ShowMessage(why, 4.0); return false; }
         if (zone == here) return onFoot ? Arrive(place) : JumpTo(place);
         if (onFoot)
         {
@@ -112,7 +121,7 @@ public partial class GameplaySession
     }
 
     private const double PortalSeconds = 10;
-    private (Portal Def, Vector3 At, float Reach)[]? _portals;
+    private (Portal Def, Vector3 At, float Reach, float Down, float Up)[]? _portals;
     private Portal? _inPortal;
     private double _portalSince;
     /// <summary>Off after every arrival until the player has left the circle, like the zone lines.</summary>
@@ -125,21 +134,23 @@ public partial class GameplaySession
         {
             var here = ZoneExits.Portals.Where(p => p.Zone == _world.ZoneCode).ToArray();
             _portals = here.Length > 0 && EqZoneMapper.TryLoad(_world.AssetsRoot, _world.ZoneCode, _world.Meta.UnitScale) is { } mapper
-                ? here.Select(p => (p, mapper.ToWorld(p.At[0], p.At[1], p.At[2]), mapper.ToWorld(p.Reach, 0f, 0f).DistanceTo(mapper.ToWorld(0f, 0f, 0f)))).ToArray() : [];
+                ? here.Select(p => (p, mapper.ToWorld(p.At[0], p.At[1], p.At[2]), p.Reach * Unit(mapper), p.Down * Unit(mapper), p.Up * Unit(mapper))).ToArray() : [];
+            static float Unit(EqZoneMapper mapper) => mapper.ToWorld(1f, 0f, 0f).DistanceTo(mapper.ToWorld(0f, 0f, 0f));
         }
         Portal? inside = null;
-        foreach (var (def, at, reach) in _portals)
-            if (new Vector2(at.X - feet.X, at.Z - feet.Z).Length() <= reach && Math.Abs(at.Y - feet.Y) < 4f) inside = def;
+        foreach (var (def, at, reach, down, up) in _portals)
+            if (new Vector2(at.X - feet.X, at.Z - feet.Z).Length() <= reach && feet.Y > at.Y - down && feet.Y < at.Y + up) inside = def;
         if (inside == null) { (_inPortal, _portalArmed) = (null, true); return false; }
         if (!_portalArmed || !Character.IsAlive || !ZoneExits.IsOpen(inside.Zone, inside.To.To)) return false;
         double now = Time.GetTicksMsec() / 1000.0;
-        if (inside != _inPortal)
+        if (inside.AtOnce) GD.Print($"EverQuest: portal in {inside.Zone} -> {inside.To.To}");
+        else if (inside != _inPortal)
         {
             (_inPortal, _portalSince) = (inside, now);
             ShowMessage($"The portal to {inside.Name} opens in {PortalSeconds:0} seconds. Stay where you are to go through.", 6.0);
             return false;
         }
-        if (now - _portalSince < PortalSeconds) return false;
+        if (!inside.AtOnce && now - _portalSince < PortalSeconds) return false;
         (_inPortal, _portalArmed) = (null, false);
         return Travel(inside.To.From(0, 0, 0, 0), onFoot: true);
     }

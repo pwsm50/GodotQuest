@@ -97,16 +97,20 @@ public abstract partial class CampCheckApp
     }
 
     /// <summary>Tells the server that the character is in this zone now. The world is complete by then.</summary>
-    private async Task JoinAsync()
+    /// <param name="canReturn">The player has a zone to go back to when the server does not let them in here.</param>
+    /// <returns>Why they have to go back there, or null.</returns>
+    private async Task<string?> JoinAsync(bool canReturn = false)
     {
-        if (_online is not { } net || _save == null || _session is not { Gameplay: { } game, Player: not null } world) return;
+        if (_online is not { } net || _save == null || _session is not { Gameplay: { } game, Player: not null } world) return null;
         if (await net.EnterAsync(_save.Id, world.Place, game.LookNow(), game.MoveNow()) is { } problem)
         {
+            if (canReturn && net.Connected) return problem;
             // Outside of a private copy that has closed the world goes on.
             if (world.Copy != null && net.Connected) _closedCopy = world;
             else _lost ??= problem;
         }
         else if (IsInstanceValid(game)) game.ReturnToRooms();
+        return null;
     }
 
     /// <summary>The private copy that the server did not let the player into.</summary>

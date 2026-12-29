@@ -4,6 +4,63 @@
 
 - Settings has a Themes tab with twelve looks for all windows, menus and the HUD: Old Norrath, Adventurer's Journal, Kelethin, Neriak, Kaladim, Felwithe, Cabilis, Ak'Anon, Velious, Plane of Fear, 8-Bit Quest and Clean Slate. A click changes everything at once.
 - The look so far stays the default, unchanged. Every player on a server chooses for themselves. See [themes](docs/reference/ui-themes.md).
+## Unreleased — The next zone loads before you get there
+
+- From 30 m before a zone line, the next zone loads out of sight, with its creatures and windows. Crossing then takes a fraction of a second and shows no loading screen. The same goes for doors and stones that lead to another zone, and for ships.
+- Whoever is faster than the loading sees the loading screen only for what is still missing.
+- Turning back frees the memory again. Only one zone at a time is loaded ahead.
+- Whole raid zones still use the loading screen, because the game first asks which copy you want.
+
+## Unreleased — Choose how far away creatures are animated
+
+- Settings, Graphics has a new slider, Animation Distance, from 40 to 500 m. Creatures and other players further away than that glide without moving their legs. Your target and blows always show.
+- The presets set it too: Low 120 m, Medium and High 140 m, Best 200 m. Until now it was always 120 m.
+- A horse or drogmor stops its legs together with its rider.
+
+## Unreleased — Every way out has its name on the map
+
+- The portal to the Plane of Fear is named on the map of the Feerrott. So are other zone lines that are thin or stand above the floor.
+- The books and stones of the Plane of Knowledge, the spires to the Nexus and other objects that lead to another zone are named too, once their expansion is open. A click on such a name sets a waypoint, as at a zone line.
+- Where many names would lie on each other, only the mark is drawn. Point at it or zoom in to read the name.
+
+## Unreleased — Tab targets twice as far
+
+- Tab reaches creatures up to 140 m away instead of 70 m. The nearest in front of you still comes first, and a distant fight does not go before a creature close by.
+- The smallest creatures show up to 140 m away instead of 120 m, so Tab never targets one you cannot see for its size.
+
+## Unreleased — Ways up to the Planes of Hate and Sky
+
+- Walking into the flame at the top of the spectres' tower in Oasis takes you to the Plane of Hate.
+- A pale wind rises around the lone rock in the bay of East Freeport. Swimming into it takes you to the Plane of Sky.
+- Both ask whether you want the open world or a private copy, like the wizards' spells, which still work.
+- The Planes of Hate, Sky, Fear and Growth ask for level 46, by every way in and for test players too. Whoever is inside below that level wakes up outside of it.
+- The crystals out of the private Planes of Hate and Sky lead back beside these entrances.
+
+## Unreleased — Raid bosses for 24 players
+
+- No raid boss needs more than 24 players any more, and 92 smaller ones like Phinigel are made for 12. That is true for all 254 up to the Planes of Power, in the open world, in private copies and on a server. EverQuest's own numbers stay beside ours in the data.
+- A boss that nothing stands in front of expects good gear from ordinary creatures. One behind a key expects the drops of the bosses on the way there. None needs the best gear of its time.
+- Raid bosses cannot be stunned or put to sleep. Their own fears, stuns and charms last 8 seconds at most and leave you alone for 16 seconds after.
+- A boss that flees no longer runs so far that it comes back with full health.
+- `/summonraid small` brings 11 test players, for a raid of 12 with you.
+- Tables and rules: [Raid tuning](docs/reference/raid-tuning.md). Game and server have to be updated together.
+
+## Unreleased — Run straight into the portal to the Plane of Fear
+
+- Nobody has to jump onto the sill of the portal in the Feerrott any more. Every race, from gnome to ogre, just runs in, from the front, from behind and along the pillars.
+
+## Unreleased — Foam only where water would foam
+
+- The white band along every shore is gone, and so is the thin line around trees, posts and hulls.
+- Swamps, ponds and rivers have no foam. On sea beaches small torn patches run up, linger and dissolve, here and there. Big lakes have a faint version.
+- The sea no longer shows inside small boats.
+
+## Unreleased — Zoning starts right at the zone line
+
+- The loading screen comes the moment you touch a zone line. "Preparing the zone for the first visit" is now part of it, instead of running while you stand at the line. Clicked doors, ships, deaths, private raids and teleports to a zone nobody has visited do the same.
+- Nothing can hit you, and you do not fall or run on, while the screen is up. On a server the others see you leave at once, and creatures let go of you.
+- If the zone cannot be prepared, or the server does not let you in, you come back to where you last stood, and the chat says why.
+- Server and players have to update together.
 
 ## Unreleased — No more creatures on treetops
 

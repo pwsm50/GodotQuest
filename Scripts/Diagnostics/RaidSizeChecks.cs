@@ -1,0 +1,198 @@
+using CampCheck.Game.Characters;
+using CampCheck.Game.Combat;
+using CampCheck.Game.Content;
+using CampCheck.Game.Items;
+using Godot;
+
+namespace CampCheck.Diagnostics;
+
+/// <summary>
+/// Raids of exactly 24 or 12 test players against every raid boss, in the gear that fits the way to it. With CAMP_CHECK_BOTS_ONLY:
+/// sizes:list prints every raid boss.
+/// sizes:run:[part/parts]:[times]:[which] fights them as they are now, or as in EverQuest when RAID_SIZE_EQ is set.
+/// sizes:tune:[part/parts]:[which] looks for health and damage that make the raid work for its victory, and prints them.
+/// Which: creature types or zones with commas. RAID_SIZE_PLAYERS=12 or 24 has another size of raid fight. docs/reference/raid-tuning.md.
+/// </summary>
+internal static class RaidSizeChecks
+{
+    private const float MostSeconds=900,Prepare=75;
+    private sealed record Outcome(bool Won,bool Wiped,bool Gone,bool Reset,float Seconds,int Deaths,float Left,long Dealt,long Taken,long Healed,int Tank);
+
+    /// <summary>Level cap when the expansion was the newest.</summary>
+    internal static int LevelOf(int era)=>era<=Expansions.Classic ? 50 : era<Expansions.PlanesOfPower ? 60 : 65;
+
+    internal static bool Run(GameplaySession game,string order)
+    {
+        var words=order.Split(':');
+        string what=words.ElementAtOrDefault(1)??"run";
+        if(what=="list") { List(); return true; }
+        var share=(words.ElementAtOrDefault(2)??"") is {Length:>0} s ? s.Split('/').Select(int.Parse).ToArray() : [1,1];
+        int times=what=="tune" ? 1 : int.TryParse(words.ElementAtOrDefault(3),out int n) ? n : 1;
+        var which=(words.ElementAtOrDefault(what=="tune" ? 3 : 4)??"").Split(',',StringSplitOptions.RemoveEmptyEntries);
+        var folder=Directory.CreateTempSubdirectory("CampCheck-raidsizes-");
+        bool fine=true;
+        try
+        {
+            game.BindChat("raidsizes",folder.FullName);
+            game.Escape.SetDebugEnabled(true);
+            game.Character.DebugUnkillable=true;
+            GameplaySession.FallenStayForTest=GameplaySession.NoLeashForTest=true;
+            // Whoever lives here would only disturb.
+            Empty(game);
+            var bosses=RaidTuning.All.Where(b=>which.Length==0 || which.Contains(b.Key.ToString()) || which.Contains(b.Value.Zone)).OrderBy(b=>b.Key).Where((_,i)=>i%share[1]==share[0]-1).ToList();
+            foreach(var (type,boss) in bosses)
+            {
+                try
+                {
+                    if(what=="tune") Tune(game,type,boss);
+                    else for(int i=0;i<times;i++) Tell("RUN",type,boss,PlayersFor(boss),Fight(game,type,boss,PlayersFor(boss),OS.GetEnvironment("RAID_SIZE_EQ")!="" ? boss.Eq : boss.Now,OS.GetEnvironment("RAID_SIZE_EQ")!="" ? 1 : boss.Spells));
+                }
+                catch(Exception e) { fine=false; GD.Print($"SIZES failed {type} {boss.Name}: {e}"); }
+            }
+        }
+        finally { GameplaySession.FallenStayForTest=GameplaySession.NoLeashForTest=false; SummonGear.SpoilsForTest=null; Expansions.Set(Expansions.Classic); folder.Delete(true); }
+        GD.Print("SIZES finished");
+        return fine;
+    }
+
+    private static int PlayersFor(RaidTuning.Boss boss)=>int.TryParse(OS.GetEnvironment("RAID_SIZE_PLAYERS"),out int n) ? n : boss.Players;
+
+    /// <summary>The death of a boss can bring the next one, who would come into the fight after.</summary>
+    private static void Empty(GameplaySession game)
+    {
+        foreach(var npc in game.Content.Npcs.Where(m=>m.IsAlive && m.Def.Kind==NpcKind.Mob).ToList()) game.RemoveForTest(npc);
+    }
+
+    private static void List()
+    {
+        var gates=RaidGates.All.SelectMany(g=>g.Bosses).ToHashSet();
+        foreach(var mob in MobCatalog.Catalog.Mobs.Where(m=>m.Type is {} t && (t.Raid || RaidMobs.Find(t.Id)!=null || gates.Contains(t.Id))).OrderBy(m=>m.Type!.Id))
+        {
+            var def=Bestiary.DefOf(mob,mob.Level);
+            var profile=MobClassDatabase.Find(def.NpcTypeId,mob.Zone,mob.Name,mob.Level,def.GuildClass);
+            GD.Print("SIZES boss "+System.Text.Json.JsonSerializer.Serialize(new {id=mob.Type!.Id,zone=mob.Zone,name=mob.Name,level=def.Level,hp=def.MaxHp,min=def.DamageMin,max=def.DamageMax,delay=def.AttackDelaySeconds,
+                era=ZoneExits.Era(mob.Zone),gate=gates.Contains(mob.Type.Id),raid=mob.Type.Raid,specials=profile.Specials.Keys.Select(k=>k.ToString()).ToArray(),spells=profile.Spells.Entries.Select(e=>e.Spell.Name).Distinct().ToArray()}));
+        }
+    }
+
+    private static readonly Dictionary<string,IReadOnlySet<string>> Known=[];
+    /// <summary>What the bosses drop who had to die on the way to this one.</summary>
+    private static IReadOnlySet<string> Spoils(RaidTuning.Boss boss)
+    {
+        string key=string.Join(',',boss.After);
+        if(Known.TryGetValue(key,out var known)) return known;
+        var types=boss.After.SelectMany(a=>int.TryParse(a,out int one) ? [one] : RaidTuning.All.Where(b=>b.Value.Zone==a).Select(b=>b.Key)).ToHashSet();
+        return Known[key]=MobCatalog.Catalog.Mobs.Where(m=>m.Type!=null && types.Contains(m.Type.Id)).SelectMany(m=>LootTables.Possible(m.Zone,Bestiary.DefOf(m,m.Level)))
+            .Select(DroppedItems.FindId).OfType<string>().ToHashSet();
+    }
+
+    private static Outcome Fight(GameplaySession game,int type,RaidTuning.Boss boss,int players,RaidTuning.Strength strength,float spells)
+    {
+        int era=ZoneExits.Era(boss.Zone);
+        game.ChatInput("/bot clear");
+        Expansions.Set(era);
+        SummonGear.SpoilsForTest=Spoils(boss);
+        game.ChatInput("/bot hold");
+        game.SummonWholeRaidForTest(players<=12,$"medium {LevelOf(era)}",players<=12 ? ClassId.Ranger : ClassId.Monk);
+        if(game.TestPlayers.Count()!=players) throw new InvalidOperationException($"{game.TestPlayers.Count()} came instead of {players}");
+        for(float t=0;t<Prepare;t+=5) { Empty(game); game.TickForTest(5,25); }
+        Empty(game);
+        foreach(var (_,state) in game.TestPlayers) state.RestoreAll();
+        if(MobCatalog.Catalog.ByType(boss.Zone,type) is not {} mob) throw new InvalidOperationException("not in the catalog");
+        if(game.Summon(mob,1) is not [var npc]) throw new InvalidOperationException("no room");
+        var foe=game.Combat.Mobs.First(m=>m.DefId==npc.Id);
+        // Growth with the level is part of the creature, so only the ratio to today's strength counts.
+        (npc.Def.MaxHp,foe.MaxHp,foe.Hp,npc.CurrentHp)=(strength.Hp,strength.Hp,strength.Hp,strength.Hp);
+        (foe.DamageMin,foe.DamageMax,foe.SpellPower)=(strength.Min,strength.Max,spells);
+        npc.Def.IsRaidBoss=true;
+        // Some cannot be touched until a script says so.
+        foe.Shield=false;
+        // Strangers leave alone what the player has targeted.
+        game.SelectTarget(null);
+        foe.AttacksOnSight=false;
+        foe.Wary=false;
+        long dealt=0,taken=0;
+        var up=game.TestPlayers.ToDictionary(b=>b.State,_=>true);
+        foreach(var (_,state) in game.TestPlayers)
+        {
+            var engine=game.EngineOf(state)!;
+            engine.DamageDealt+=(_,amount)=>dealt+=amount;
+            engine.DamageReceived+=(_,amount)=>taken+=amount<20000 ? amount : 0;
+        }
+        int tank=game.TestPlayers.Max(b=>b.State.MaxHp),deaths=0;
+        game.ChatInput("/bot hunt");
+        float waited=0,seconds=0,calm=0;
+        bool wiped=false,reset=false;
+        while(waited<60 && !foe.Aggroed) { game.TickForTest(.5f,5); waited+=.5f; }
+        if(!foe.Aggroed) throw new InvalidOperationException("the raid does not begin the fight");
+        while(npc.IsAlive && foe.IsAlive && seconds<MostSeconds && !wiped)
+        {
+            game.TickForTest(.5f,5);
+            seconds+=.5f;
+            foreach(var (_,state) in game.TestPlayers) { if(up[state] && !state.IsAlive) deaths++; up[state]=state.IsAlive; }
+            // Somebody who plays dead or stands far away may be left over.
+            calm=foe.Aggroed ? 0 : calm+.5f;
+            int down=up.Values.Count(u=>!u);
+            wiped=down==up.Count || calm>=2 && down*2>=up.Count;
+            if(!wiped && calm>=20) { reset=true; break; }
+            if(OS.GetEnvironment("BOT_TRACE")!="" && seconds%5==0)
+                GD.Print($"T {seconds} <{game.BandsForTest}> boss {foe.Hp}/{foe.MaxHp} [{string.Join(",",foe.Effects.Select(e=>e.Name))}] aggro={foe.Aggroed} on {foe.Holder?.Player.ClassName} {foe.Holder?.Player.Hp} away {new Vector3(npc.WorldX,npc.WorldY,npc.WorldZ).DistanceTo(new(game.Combat.PlayerX,game.Combat.PlayerY,game.Combat.PlayerZ)):0} up {up.Values.Count(u=>u)}: "+
+                    string.Join(" ",game.TestPlayers.Select(b=>$"{b.State.ClassName[..3]}{100*b.State.Hp/Math.Max(1,b.State.MaxHp)}/{(b.State.MaxMana>0 ? 100*b.State.Mana/b.State.MaxMana : 0)}{(b.State.IsFeared ? "F" : "")}{(b.State.IsStunned ? "S" : "")}")));
+            if(!game.Content.Npcs.Contains(npc)) break;
+        }
+        bool gone=foe.IsAlive && !game.Content.Npcs.Contains(npc),won=!foe.IsAlive && !gone;
+        var result=new Outcome(won,wiped,gone,reset,seconds,deaths,won ? 0 : (float)foe.Hp/Math.Max(1,foe.MaxHp),dealt,taken,Math.Max(0,dealt-(strength.Hp-Math.Max(0,foe.Hp))),tank);
+        Empty(game);
+        game.ChatInput("/bot clear");
+        game.Character.RestoreAll();
+        return result;
+    }
+
+    private static void Tell(string word,int type,RaidTuning.Boss boss,int players,Outcome o,string more="")
+        =>GD.Print(FormattableString.Invariant($"SIZES {word} {type}|{boss.Zone}|{boss.Name}|{players}|{(o.Won ? "won" : o.Wiped ? "wiped" : o.Gone ? "gone" : o.Reset ? "reset" : "time")}|{o.Seconds:0}|deaths {o.Deaths}|left {o.Left:P0}|{o.Dealt/Math.Max(1,o.Seconds):0} dps|{o.Taken/Math.Max(1,o.Seconds):0} taken|healed {o.Healed}|tank {o.Tank}{more}"));
+
+    /// <summary>
+    /// Health so that the raid needs the wanted minutes, and blows and spells so that a few of it fall but it wins. Never stronger than twice EverQuest's.
+    /// The death touch is no matter of numbers, so its victims do not count.
+    /// </summary>
+    // The boss's health follows from how long the fight should last, its blows from how many fall.
+    // Fights differ a lot from one time to the next, so every step is smaller than the last one.
+    private static void Tune(GameplaySession game,int type,RaidTuning.Boss boss)
+    {
+        float target=boss.Minutes*60,least=boss.Players<=12 ? 120 : 150,many=boss.Players/5f,touch=RaidMobs.Find(type)?.DeathTouchSeconds??0;
+        float hp=(boss.Ours??boss.Eq).Hp,power=boss.Ours!=null ? boss.Blows : 1f,step=.6f;
+        int good=0,resets=0,rounds=0,turns=0,way=0;
+        Outcome? last=null;
+        void Turn(int to) { if(way!=0 && to!=way) { turns++; step=MathF.Max(.12f,step*.6f); } way=to; }
+        while(rounds++<24 && good<3)
+        {
+            var o=last=Fight(game,type,boss,boss.Players,new((int)hp,Math.Max(1,(int)(boss.Eq.Min*power)),Math.Max(2,(int)(boss.Eq.Max*power))),power);
+            float fell=o.Deaths-(touch>0 ? o.Seconds/touch : 0);
+            if(o.Gone) { Tell("TRY",type,boss,boss.Players,o,"|gone"); break; }
+            if(o.Reset && resets++<3) { rounds--; continue; }
+            Tell("TRY",type,boss,boss.Players,o,FormattableString.Invariant($"|hp {hp:0}|power {power:0.00}|target {target:0}"));
+            if(o.Won)
+            {
+                bool time=o.Seconds>target*.65f && o.Seconds<target*1.4f;
+                if(fell<=many && time && (o.Deaths>=1 || power>=3 || good>0 || step<.2f)) { good++; continue; }
+                good=0;
+                if(!time) hp*=MathF.Pow(Math.Clamp(target/o.Seconds,.3f,6f),step<.3f ? .5f : .8f);
+                // Nobody is in danger: harder blows.
+                if(fell>many) { Turn(-1); power/=1+step*.5f; }
+                else if(time && power<3) { Turn(1); power=Math.Min(3,power*(1+step)); }
+            }
+            else
+            {
+                good=0;
+                if(!o.Wiped) hp*=Math.Clamp((1-o.Left)*target*1.2f/o.Seconds,.4f,.9f);
+                else if(o.Seconds>target*1.3f) hp*=.95f;
+                else if(o.Left>.6f && o.Dealt>0) hp=MathF.Max(hp*.7f,MathF.Min(hp,o.Dealt/o.Seconds*1.7f*target));
+                if(o.Wiped) { Turn(-1); power/=1+step; }
+            }
+            power=Math.Max(.05f,power);
+            // A shorter fight before the blows become a joke.
+            if(power<.5f && target>least && (turns>1 || rounds>7)) { hp*=least/target; target=least; power=Math.Max(power,.5f); }
+        }
+        GD.Print(FormattableString.Invariant($"SIZES TUNED {type}|{boss.Name}|{good}|{hp:0}|{power:0.000}|{target:0}|{(last!.Won ? "won" : "lost")}|{last.Seconds:0}|{last.Deaths}|{last.Dealt/Math.Max(1,last.Seconds):0}"));
+    }
+}
