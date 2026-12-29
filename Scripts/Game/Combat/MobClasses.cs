@@ -243,7 +243,8 @@ public static class MobClassDatabase
         return ClassId.Warrior;
     }
 
-    private static string Clean(string name) => name.TrimStart('#', '!').Replace('_', ' ').TrimEnd("0123456789 ".ToCharArray());
+    // The hand-written people have an apostrophe where the source has a grave accent.
+    private static string Clean(string name) => name.TrimStart('#', '!').Replace('_', ' ').Replace('`', '\'').TrimEnd("0123456789 ".ToCharArray());
     private static string Key(string zone, string name) => zone.ToLowerInvariant() + "|" + name.ToLowerInvariant();
 
     private sealed class Data

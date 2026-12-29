@@ -1,5 +1,10 @@
 # EverQuest changelog
 
+## Unreleased — The last creatures without their own class data
+
+- 32 summoned pets of the Plane of Sky and 12 people of Neriak and Halas now have the class, resists, mana and spells of their source. The game had guessed their class from their names, or taken it from the guild they train for.
+- Every creature with data from Kunark to the Planes of Power had its class already. See [mob classes](docs/reference/mob-classes.md).
+
 ## Unreleased — Con colors
 
 - Creatures can be gray, and all seven colors follow EverQuest: red is 4 or more levels above you, yellow 1 to 3 above, white your level, dark blue 1 to 5 below, then light blue, green and gray. Where those three begin depends on your level.

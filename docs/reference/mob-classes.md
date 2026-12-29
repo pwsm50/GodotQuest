@@ -27,7 +27,9 @@ The game shows the state of March 2000, so:
 
 `MobProfile.Source` says which source a creature has, and `SpellsInferred` is true when no source names a spell list and the usual list of the class stands in. A target report (debug mode) shows both.
 
-All creatures of the zone files are covered, and the ones that only events bring. In Greater Faydark one orc legionnaire and four merchants have no row and count as warriors by name.
+All creatures of the zone files are covered up to Planes of Power, and so are those that events, quests and spells bring. `CAMP_CHECK_MOBCLASS_ONLY=1` lists the ones whose class is a guess. On 29 December 2026 these were 39 of 15,351: 10 unseen, nameless helpers of events, and 29 hand-written creatures, 7 in Greater Faydark and 22 animals, skeletons and clockworks in the starting cities. They count as warriors, as such creatures do in the source.
+
+In the later zones 76 creatures have a name that suggests another class, such as a grimling high priest, but the source makes them warriors. Project Quarm's database says the same. They stay as they are.
 
 `tools/mob-classes/build.cjs` (with `spells-2000-03-14.json` and `pet-owners-2000-01.json` beside it) builds `Scripts/Game/Content/MobClasses.json` from the database dump and `docs/research/zone-populations`. Do not edit the JSON by hand.
 

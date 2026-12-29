@@ -68,6 +68,11 @@ internal static class MobClassChecks
         Check(all.Count > 6000, $"{all.Count} creatures loaded");
         MobProfile vox = MobClassDatabase.Find(73057, "permafrost", "Lady Vox", 55);
         Check(vox.Class == ClassId.Cleric && vox.Source == MobClassSource.Takp && vox.Spells.Entries.Any(e => e.Spell.Name == "Complete Healing"), "Lady Vox is a cleric with Complete Healing");
+        // Everything the game can put into a zone, with quest and event creatures.
+        var guessed = MobCatalog.Catalog.Mobs.Where(m => MobClassDatabase.Find(m.Type?.Id ?? (m.ChoiceType > 0 ? m.ChoiceType : m.Character?.NpcTypeId ?? 0), m.Zone, m.Name, m.Level, m.Character?.GuildClass ?? "").Source == MobClassSource.Inferred).ToList();
+        GD.Print($"MOBCLASS {MobCatalog.Catalog.Mobs.Count} creatures in the game, class guessed for {guessed.Count}: {string.Join(", ", guessed.Select(m => m.Key + " " + m.Name))}");
+        // Unseen helpers of events have no name, and a few hand-written creatures of the starting cities are in no source.
+        Check(!guessed.Any(m => m.Type != null && m.Name.Trim() != "" && m.Zone != "gfaydark"), "every creature that comes from the source has its class from there too");
         MobProfile oracle = MobClassDatabase.Find(54001, "gfaydark", "orc oracle", 5);
         string[] later = ["Annul Magic", "Rune V", "Tashanian", "Asphyxiate", "Fetter", "Calefaction"];
         // The first digits of a type number are its zone's. Zones of later expansions keep the creatures of their own time.

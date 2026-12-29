@@ -82,6 +82,19 @@ for (const zone of book.later) {
     const ids = new Set([...Object.keys(data.npcTypes).map(Number), ...[...npcs.keys()].filter(id => Math.floor(id / 1000) === data.zone.id)]);
     for (const id of ids) if (cleanName(npcs.get(id).name)) addType(zone, npcs.get(id));
 }
+// Creatures that quest scripts bring into a zone and that have a number of another zone, such as the pets of the Plane of Sky.
+const dataFile = name => JSON.parse(fs.readFileSync(path.join(root, name)));
+const questData = 'Scripts/Game/Quests/Data';
+const brought = [...fs.readdirSync(path.join(root, questData)).filter(file => /^[a-z]\w*\.json$/.test(file)).sort()
+    .map(file => [path.basename(file, '.json'), dataFile(`${questData}/${file}`)]),
+    ...Object.entries(dataFile('Scripts/Game/Content/QuestSupply.json').zones)];
+for (const [zone, data] of brought) {
+    expansion = book.expansionOf(zone);
+    for (const id of Object.keys(data.types ?? {})) {
+        const row = npcs.get(+id);
+        if (row && cleanName(row.name) && !types.has('takp' + id)) addType(zone, row);
+    }
+}
 
 // Summoned pets, and any list that a pet brings with it.
 const petRows = {};
