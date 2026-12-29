@@ -24,7 +24,7 @@ public static class OutdoorZones
     /// <summary>Outdoor zones where creatures have fixed places, so they are not open country.</summary>
     private static readonly HashSet<string> Others = new(StringComparer.OrdinalIgnoreCase)
     {
-        "gfaydark", "highpass", "rivervale", "qrg", "halas", "arena", "unrest", "mistmoore",
+        "gfaydark", "rivervale", "qrg", "arena", "unrest", "mistmoore",
     };
 
     /// <summary>Wide land where creatures roam.</summary>

@@ -30,7 +30,7 @@ internal sealed class GroundRounding
         public bool LightOnly { get; init; }
     }
 
-    private const float Cell = .75f, GroundSlope = .3f, LandMeters = 200f, Weld = 100f, ShortestEdge = 2.5f;
+    private const float GroundSlope = .3f, LandMeters = 200f, Weld = 100f, ShortestEdge = 2.5f;
     /// <summary>After about six rounds only needles are left, rows of corners that are almost in one line. Cutting them goes on forever.</summary>
     private const int MostRounds = 10;
 
@@ -48,7 +48,7 @@ internal sealed class GroundRounding
     private readonly List<Vector3> _points = [];
     private readonly Dictionary<(int, int, int), int> _byPlace = [];
     private List<Tri> _tris = [];
-    private float _minX, _minZ;
+    private float _minX, _minZ, _cell = .75f;
     private int _wide, _deep;
     private float[] _height = [], _smooth = [], _weight = [];
 
@@ -86,7 +86,8 @@ internal sealed class GroundRounding
 
         bool Opaque(int source) => source < 0 || content.Primitives[source].MaterialIndex is var m
             && (m < 0 || m >= content.Materials.Count || content.Materials[m] is { AlphaMode: "OPAQUE" } mat && mat.BaseColorFactor[3] >= .99f);
-        var land = Land(Opaque);
+        var water = Water(content.Primitives.Count, Opaque);
+        var land = Land(source => Opaque(source) && !(source >= 0 && water[source]));
 
         // Triangles that are not land stay exactly as they are.
         var others = new List<Tri>();
@@ -97,7 +98,7 @@ internal sealed class GroundRounding
         {
             mended = MendJoints(work);
             _tris = [.. work, .. others];
-            Measure(i => i < work.Count && MathF.Abs(Way(_tris[i]).Y) > GroundSlope, [.. OpenEdges(work, true), .. OpenEdges(work, false)]);
+            Measure(i => i < work.Count && MathF.Abs(Way(_tris[i]).Y) > GroundSlope, i => _tris[i].Source is >= 0 and var p && water[p] && MathF.Abs(Way(_tris[i]).Y) > .99f, [.. OpenEdges(work, true), .. OpenEdges(work, false)]);
             var known = new HashSet<(int, int)>();
             for (; rounds < MostRounds; rounds++)
             {
@@ -259,7 +260,19 @@ internal sealed class GroundRounding
         return use;
     }
 
-    private void Measure(Func<int, bool> ground, List<(int, int)> open)
+    /// <summary>What is seen but not solid, as water. It stays flat, and so does what lies under it.</summary>
+    private bool[] Water(int primitives, Func<int, bool> opaque)
+    {
+        bool collided = _tris.Any(t => t.Source < 0);
+        var solid = new bool[_points.Count];
+        foreach (var t in _tris) if (t.Source < 0) solid[t.A.Point] = solid[t.B.Point] = solid[t.C.Point] = true;
+        var (count, on) = (new int[primitives], new int[primitives]);
+        foreach (var t in _tris)
+            if (t.Source >= 0) foreach (int p in (int[])[t.A.Point, t.B.Point, t.C.Point]) { count[t.Source]++; if (solid[p]) on[t.Source]++; }
+        return [.. Enumerable.Range(0, primitives).Select(p => collided && opaque(p) && on[p] < count[p] * .5f)];
+    }
+
+    private void Measure(Func<int, bool> ground, Func<int, bool> water, List<(int, int)> open)
     {
         float maxX = float.MinValue, maxZ = float.MinValue;
         (_minX, _minZ) = (float.MaxValue, float.MaxValue);
@@ -273,29 +286,37 @@ internal sealed class GroundRounding
             }
         }
         if (maxX < _minX) { _wide = _deep = 0; return; }
-        (_wide, _deep) = ((int)((maxX - _minX) / Cell) + 2, (int)((maxZ - _minZ) / Cell) + 2);
-        if ((long)_wide * _deep > 60_000_000) throw new InvalidDataException("The ground is too wide to round.");
-        var height = new float[_wide * _deep];
+        // The largest zones get a coarser grid.
+        _cell = MathF.Max(_cell, MathF.Sqrt((maxX - _minX) * (maxZ - _minZ) / 50_000_000f));
+        (_wide, _deep) = ((int)((maxX - _minX) / _cell) + 2, (int)((maxZ - _minZ) / _cell) + 2);
+        var (height, sea) = (new float[_wide * _deep], new float[_wide * _deep]);
         var stay = new bool[_wide * _deep];
         Array.Fill(height, float.NaN);
-        for (int i = 0; i < _tris.Count; i++)
+        Array.Fill(sea, float.MinValue);
+        Each(ground, (at, y) => { if (!(height[at] >= y)) height[at] = y; });
+        Each(water, (at, y) => sea[at] = MathF.Max(sea[at], y));
+        // Two grounds above each other: a cave, a tunnel, a floor or a bridge. An island may stand on the bottom of the sea.
+        Each(ground, (at, y) => stay[at] |= height[at] - y > .15f && !(y < sea[at] && height[at] > sea[at] + 1f));
+        for (int i = 0; i < stay.Length; i++) stay[i] |= height[i] < sea[i] + 1f;
+
+        void Each(Func<int, bool> which, Action<int, float> put)
         {
-            if (!ground(i)) continue;
-            Vector3 a = _points[_tris[i].A.Point], b = _points[_tris[i].B.Point], c = _points[_tris[i].C.Point];
-            float area = (b.X - a.X) * (c.Z - a.Z) - (c.X - a.X) * (b.Z - a.Z);
-            if (MathF.Abs(area) < 1e-7f) continue;
-            for (int z = Row(MathF.Min(a.Z, MathF.Min(b.Z, c.Z))); z <= Row(MathF.Max(a.Z, MathF.Max(b.Z, c.Z))) + 1 && z < _deep; z++)
-                for (int x = Column(MathF.Min(a.X, MathF.Min(b.X, c.X))); x <= Column(MathF.Max(a.X, MathF.Max(b.X, c.X))) + 1 && x < _wide; x++)
-                {
-                    float px = _minX + x * Cell - a.X, pz = _minZ + z * Cell - a.Z;
-                    float v = (px * (c.Z - a.Z) - (c.X - a.X) * pz) / area, w = ((b.X - a.X) * pz - px * (b.Z - a.Z)) / area;
-                    if (v < -1e-4f || w < -1e-4f || v + w > 1.0001f) continue;
-                    float y = a.Y + v * (b.Y - a.Y) + w * (c.Y - a.Y);
-                    int at = z * _wide + x;
-                    // Two grounds above each other: a cave, a tunnel or a bridge.
-                    if (!float.IsNaN(height[at]) && MathF.Abs(height[at] - y) > .15f) stay[at] = true;
-                    if (!(height[at] >= y)) height[at] = y;
-                }
+            for (int i = 0; i < _tris.Count; i++)
+            {
+                if (!which(i)) continue;
+                Vector3 a = _points[_tris[i].A.Point], b = _points[_tris[i].B.Point], c = _points[_tris[i].C.Point];
+                float area = (b.X - a.X) * (c.Z - a.Z) - (c.X - a.X) * (b.Z - a.Z);
+                if (MathF.Abs(area) < 1e-7f) continue;
+                int toZ = Math.Min(_deep - 1, Row(MathF.Max(a.Z, MathF.Max(b.Z, c.Z))) + 1), toX = Math.Min(_wide - 1, Column(MathF.Max(a.X, MathF.Max(b.X, c.X))) + 1);
+                for (int z = Math.Max(0, Row(MathF.Min(a.Z, MathF.Min(b.Z, c.Z)))); z <= toZ; z++)
+                    for (int x = Math.Max(0, Column(MathF.Min(a.X, MathF.Min(b.X, c.X)))); x <= toX; x++)
+                    {
+                        float px = _minX + x * _cell - a.X, pz = _minZ + z * _cell - a.Z;
+                        float v = (px * (c.Z - a.Z) - (c.X - a.X) * pz) / area, w = ((b.X - a.X) * pz - px * (b.Z - a.Z)) / area;
+                        if (v < -1e-4f || w < -1e-4f || v + w > 1.0001f) continue;
+                        put(z * _wide + x, a.Y + v * (b.Y - a.Y) + w * (c.Y - a.Y));
+                    }
+            }
         }
         for (int i = 0; i < height.Length; i++) if (float.IsNaN(height[i])) stay[i] = true;
 
@@ -304,17 +325,17 @@ internal sealed class GroundRounding
         foreach (float h in height) if (!float.IsNaN(h)) (low, high) = (MathF.Min(low, h), MathF.Max(high, h));
         Parallel.For(0, _tris.Count, i =>
         {
-            if (ground(i)) return;
+            if (ground(i) || water(i)) return;
             Vector3 a = _points[_tris[i].A.Point], b = _points[_tris[i].B.Point], c = _points[_tris[i].C.Point];
             // Most of all the unseen box around the zone, whose sides are huge.
             if (MathF.Min(a.Y, MathF.Min(b.Y, c.Y)) > high + 1f || MathF.Max(a.Y, MathF.Max(b.Y, c.Y)) < low - 1f) return;
             float longest = MathF.Max(Vector3.Distance(a, b), MathF.Max(Vector3.Distance(b, c), Vector3.Distance(c, a)));
-            int steps = Math.Clamp((int)MathF.Ceiling(longest / Cell), 1, 3000);
+            int steps = Math.Clamp((int)MathF.Ceiling(longest / _cell), 1, 3000);
             for (int s = 0; s <= steps; s++)
                 for (int r = 0; r <= steps - s; r++)
                 {
                     var at = a + (b - a) * ((float)s / steps) + (c - a) * ((float)r / steps);
-                    int x = Column(at.X + Cell / 2), z = Row(at.Z + Cell / 2);
+                    int x = Column(at.X + _cell / 2), z = Row(at.Z + _cell / 2);
                     if (x < 0 || z < 0 || x >= _wide || z >= _deep) continue;
                     float h = height[z * _wide + x];
                     if (at.Y > h - 1f && at.Y < h + 1f) stay[z * _wide + x] = true;
@@ -325,11 +346,11 @@ internal sealed class GroundRounding
         foreach (var (from, to) in open)
         {
             Vector3 a = _points[from], b = _points[to];
-            int steps = Math.Clamp((int)MathF.Ceiling(Vector3.Distance(a, b) / Cell * 2), 1, 5000);
+            int steps = Math.Clamp((int)MathF.Ceiling(Vector3.Distance(a, b) / _cell * 2), 1, 5000);
             for (int s = 0; s <= steps; s++)
             {
                 var at = Vector3.Lerp(a, b, (float)s / steps);
-                int x = Column(at.X + Cell / 2), z = Row(at.Z + Cell / 2);
+                int x = Column(at.X + _cell / 2), z = Row(at.Z + _cell / 2);
                 if (x >= 0 && z >= 0 && x < _wide && z < _deep) stay[z * _wide + x] = true;
             }
         }
@@ -339,21 +360,21 @@ internal sealed class GroundRounding
         _weight = new float[far.Length];
         for (int i = 0; i < far.Length; i++)
         {
-            float w = Math.Clamp((far[i] - 2.2f * Cell) / _set.Taper, 0f, 1f);
+            float w = Math.Clamp((far[i] - 2.2f * _cell) / _set.Taper, 0f, 1f);
             _weight[i] = w * w * (3 - 2 * w);
         }
         _smooth = Blurred(height);
     }
 
-    private int Column(float x) => (int)MathF.Floor((x - _minX) / Cell);
-    private int Row(float z) => (int)MathF.Floor((z - _minZ) / Cell);
+    private int Column(float x) => (int)MathF.Floor((x - _minX) / _cell);
+    private int Row(float z) => (int)MathF.Floor((z - _minZ) / _cell);
 
     /// <summary>Meters to the nearest marked cell, exact enough for a taper (two sweeps).</summary>
     private float[] Distances(bool[] stay)
     {
         var d = new float[stay.Length];
         for (int i = 0; i < d.Length; i++) d[i] = stay[i] || i % _wide == 0 || i % _wide == _wide - 1 || i < _wide || i >= d.Length - _wide ? 0 : 1e6f;
-        const float side = Cell, corner = Cell * 1.41421f;
+        float side = _cell, corner = _cell * 1.41421f;
         for (int z = 1; z < _deep; z++)
             for (int x = 1; x < _wide - 1; x++)
             {
@@ -371,9 +392,9 @@ internal sealed class GroundRounding
 
     private float[] Blurred(float[] height)
     {
-        int reach = Math.Max(1, (int)MathF.Ceiling(_set.Blur * 2.5f / Cell));
+        int reach = Math.Max(1, (int)MathF.Ceiling(_set.Blur * 2.5f / _cell));
         var bell = new float[reach + 1];
-        for (int k = 0; k <= reach; k++) bell[k] = MathF.Exp(-.5f * k * k * Cell * Cell / (_set.Blur * _set.Blur));
+        for (int k = 0; k <= reach; k++) bell[k] = MathF.Exp(-.5f * k * k * _cell * _cell / (_set.Blur * _set.Blur));
         var values = new float[height.Length];
         var parts = new float[height.Length];
         for (int i = 0; i < height.Length; i++) if (!float.IsNaN(height[i])) (values[i], parts[i]) = (height[i], 1f);
@@ -404,7 +425,7 @@ internal sealed class GroundRounding
 
     private float Between(float[] grid, float x, float z)
     {
-        float gx = Math.Clamp((x - _minX) / Cell, 0, _wide - 1.001f), gz = Math.Clamp((z - _minZ) / Cell, 0, _deep - 1.001f);
+        float gx = Math.Clamp((x - _minX) / _cell, 0, _wide - 1.001f), gz = Math.Clamp((z - _minZ) / _cell, 0, _deep - 1.001f);
         int ix = (int)gx, iz = (int)gz, i = iz * _wide + ix;
         (gx, gz) = (gx - ix, gz - iz);
         return (grid[i] * (1 - gx) + grid[i + 1] * gx) * (1 - gz) + (grid[i + _wide] * (1 - gx) + grid[i + _wide + 1] * gx) * gz;
@@ -551,7 +572,7 @@ internal sealed class GroundRounding
     private bool Bent(Vector3 a, Vector3 b)
     {
         float from = Change(a), to = Change(b);
-        int steps = Math.Clamp((int)(Vector3.Distance(a, b) / Cell), 2, 400);
+        int steps = Math.Clamp((int)(Vector3.Distance(a, b) / _cell), 2, 400);
         for (int s = 1; s < steps; s++)
         {
             float at = (float)s / steps;
