@@ -43,6 +43,8 @@ public partial class GameplaySession : Node
     private int _nextMobId = 1;
     private float _reviveTimer;
     private float _hudTimer;
+    private readonly CampCheck.World.GhostLook _ghost = new();
+    internal bool? GhostWetForTest { get; set; }
     private double _lastCombatAnim;
     private string _lastZoneMsg = "";
 
@@ -1330,6 +1332,7 @@ public partial class GameplaySession : Node
         TickShips(step);
         // What shines may have come into the pack or left it.
         if (_world.Player is { } bearer) CarriedLight.On(bearer, bearer.IsDead ? 0 : ItemLight.Of(Character), bearer.VisualHeightMeters);
+        _ghost.Step(player, Combat.IsGhostly, GhostWetForTest ?? player?.Water?.Contains(player.GlobalPosition + Vector3.Up * .1f) == true, step);
         TickOnline(step);
         TickFollowing(step);
         TickCorpseView(step);

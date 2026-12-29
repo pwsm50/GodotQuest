@@ -1,5 +1,11 @@
 # EverQuest changelog
 
+## Unreleased — Invisible players look ghostly
+
+- Under any invisibility, including the ones against undead and animals and the Hide skill, your character turns paler and partly see-through, with slow wisps and no shadow. Gear, weapons and mount too.
+- Others see it as well, if they can see you at all. Who can see whom has not changed.
+- Game and server have to be updated together.
+
 ## Unreleased — Buttons for loot actions
 
 - Auto-loot, auto-sell and auto-destroy are buttons on each row of the loot window and of the item rules, instead of a dropdown. A click on the lit one turns it off.

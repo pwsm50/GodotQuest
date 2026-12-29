@@ -32,6 +32,7 @@ public partial class ContentWorldRenderer : Node3D
         public float Span;
         public int LastHp = -1;
         public bool Veiled;
+        public GhostLook? Ghost;
         public MeleeSwing? Swing;
         public Node3D Model = null!;
         public Vector3 Rest;
@@ -654,6 +655,7 @@ public partial class ContentWorldRenderer : Node3D
                 a.Veiled = npc.Veiled;
                 Write(a.Label, npc);
             }
+            if (npc.Ghostly || a.Ghost != null) (a.Ghost ??= new()).Step(a.Holder, npc.Ghostly, Water?.Contains(position + Vector3.Up * .1f) == true, delta);
             bool show = ShowNames && distance2 < 90f * 90f;
             if (a.Label.Visible != show) a.Label.Visible = show;
             ShowHolding(a);

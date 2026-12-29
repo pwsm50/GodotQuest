@@ -10,6 +10,8 @@ public sealed partial class CombatEngine
 {
     public bool IsSneaking => _player.HasEffect(SneakEffect);
     public bool IsHidden => _player.HasEffect(HideEffect);
+    /// <summary>Under any invisibility, also one that fools only the undead or animals, or hiding.</summary>
+    internal bool IsGhostly => _player.IsAlive && (_player.IsInvisible || _player.HidesFromUndead || _player.HidesFromAnimals || IsHidden);
     /// <summary>Lies on the ground after feigning death, whether or not anybody was fooled.</summary>
     internal bool IsLying => _lies || _player.IsUnconscious;
     private bool _lies;

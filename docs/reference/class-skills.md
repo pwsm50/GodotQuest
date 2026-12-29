@@ -39,7 +39,7 @@ Evade shares the timer of Hide, and Pick Pocket that of Beg.
 ## Different from EverQuest
 
 - Everyone is told whether Sneak and Hide worked. EverQuest told only rogues.
-- Other players still see a hidden player.
+- Other players do not see a hidden player, unless they see the invisible. They and the player see a [ghostly figure](ghost-look.md).
 - A trap hurts and is disarmed only in each player's own game.
 - Test players only use Feign Death, and get up after 12 seconds.
 

@@ -44,6 +44,13 @@ internal sealed class ArmorTextures
     /// <param name="worn">What is in each slot.</param>
     internal void Apply(Node root, Func<EquipSlot, ItemDef?> worn, int face)
     {
+        var ghost = GhostLook.Lift(root);
+        try { PutOn(root, worn, face); }
+        finally { GhostLook.Cover(ghost); }
+    }
+
+    private void PutOn(Node root, Func<EquipSlot, ItemDef?> worn, int face)
+    {
         foreach (var change in _changes)
             if (GodotObject.IsInstanceValid(change.Mesh))
                 change.Mesh.SetSurfaceOverrideMaterial(change.Index, change.Previous);

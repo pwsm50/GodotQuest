@@ -23,6 +23,7 @@ See [factions](docs/reference/factions.md) for how guards, merchants and creatur
 See [zone populations](docs/reference/zone-populations.md) for the spawns, timers and routes of the launch zones.
 
 See [shadowmen](docs/reference/shadowmen.md) for their ghostly look and what they hold.
+See [ghost look](docs/reference/ghost-look.md) for how players look under invisibility.
 
 See the [Greater Faydark population handoff](docs/reference/gfaydark-population.md) for sources, import steps, geometry checks and remaining work.
 
