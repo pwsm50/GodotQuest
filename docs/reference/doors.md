@@ -18,6 +18,7 @@ Every door, lever and lift that EverQuest's server places in a zone stands in th
 - The lifts of the City of Mist, Mistmoore and Acrylia have no time of their own in the data. They stay for 20 seconds, like Kelethin's.
 - A moving door passes through the player, and a lift coming down passes through whoever stands below. In that way nobody is pushed into a wall.
 - Closed doors stop the player, but not creatures, their sight or spells.
+- A lift that presses a player against a ceiling, or comes to rest around them, moves them up or down to the nearest place to stand (`ZoneDoors.FreePlayer`). The arms of Kelethin's lifts are hollow, so players used to get stuck inside. A player who logs in inside a lift gets out the same way.
 - Creatures take a lift when no way leads to their goal on foot: after you, or on their way home. They call it, step on and step off like you do, and give up after about 45 seconds of waiting. They do not use locked ones, such as the lift of the City of Mist.
 - Lockpicks work from the inventory. In EverQuest they had to be on the pointer.
 - Traps such as spears, pendulums and falling blocks are drawn. The pendulums swing and the blocks fall. The barrier in Sleeper's Tomb, which the data lists as a trap, harms nobody. What they do to those who touch them is in [class skills](class-skills.md).
@@ -32,4 +33,5 @@ Every door, lever and lift that EverQuest's server places in a zone stands in th
 - `CAMP_CHECK_LIFTS=gfaydark,paineel` lets creatures ride as on a server, `butcher:made` with a made-up lift, and `CAMP_CHECK_DOORS_ONLY=gfaydark:riders` in a private world.
 - Doors have physics layers of their own: `SolidLayer` stops the player and the camera, `PickLayer` is what the mouse sees.
 - A clicked object that leads to another zone calls `GameplaySession.Travel` with the destination in `DoorDef.To`. See [zone lines](zone-lines.md).
+- `CAMP_CHECK_DOORS_ONLY=gfaydark:-69` rides that lift up and down from everywhere on it and below it, and fails when somebody ends up caught. `:-1` does it for every lift of the zone.
 - `CAMP_CHECK_DOORS_ONLY=1` with `--self-test` checks the data. A zone code opens every door of that zone and rides its lifts, and `gfaydark:69` rides only that lift. `models` looks for the door models of every zone. A zone needs its EverQuest files.

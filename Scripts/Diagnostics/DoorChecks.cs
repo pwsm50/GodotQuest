@@ -4,6 +4,7 @@ using CampCheck.Game.Combat;
 using CampCheck.Game.Content;
 using CampCheck.Game.Items;
 using CampCheck.World;
+using CampCheck.Player;
 using Godot;
 
 namespace CampCheck.Diagnostics;
@@ -11,7 +12,7 @@ namespace CampCheck.Diagnostics;
 /// <summary>
 /// Doors, levers and lifts. CAMP_CHECK_DOORS_ONLY=1 checks the data without a world, models also looks for
 /// the door models of every extracted zone, any zone code also uses every door
-/// of that zone, a zone code with a number such as gfaydark:69 only rides that lift, and gfaydark:spots measures the lifts for LiftSpots.json. gfaydark:riders lets a creature ride them after the player.
+/// of that zone, a zone code with a number such as gfaydark:69 only rides that lift, gfaydark:-69 only looks for places where it catches the player, and gfaydark:spots measures the lifts for LiftSpots.json. gfaydark:riders lets a creature ride them after the player.
 /// A zone needs its door models, so it needs an EverQuest installation.
 /// </summary>
 internal static class DoorChecks
@@ -85,7 +86,8 @@ internal static class DoorChecks
         if (riders) return await LiftChecks.RunPrivate(game, world, Tick);
         if (spots) { await Spots(); return _failures == 0; }
         if (only == 0) await EveryDoor();
-        await Lifts();
+        if (only >= 0) await Lifts();
+        await Caught();
         GD.Print($"DOORS {world.ZoneCode}: {_failures} failures");
         return _failures == 0;
 
@@ -206,6 +208,65 @@ internal static class DoorChecks
                 await Tick(lift.Def.Stay is > 0f ? 25f : 0f);
                 if (lift.Def.Stay > 0f) Check(!lift.Open && !lift.IsMoving, $"{name} goes back by itself");
             }
+        }
+
+        // From everywhere on a lift and below it, up and down: nobody may end up caught in it.
+        async Task Caught()
+        {
+            const int fast = 25;
+            // The creatures of the zone would end the ride.
+            game.Character.DebugUnkillable = true;
+            var (ticks, steps) = (Engine.PhysicsTicksPerSecond, Engine.MaxPhysicsStepsPerFrame);
+            (Engine.TimeScale, Engine.PhysicsTicksPerSecond, Engine.MaxPhysicsStepsPerFrame) = (fast, ticks * fast, steps * fast);
+            async Task Wait(float seconds) { for (int i = (int)(seconds * ticks); i > 0; i--) await game.ToSignal(tree, SceneTree.SignalName.PhysicsFrame); }
+            foreach (var lift in doors.All.Where(d => d.Def.Kind == DoorKind.Lift && (only is 0 or -1 || d.Def.Id == Math.Abs(only))))
+            {
+                int runs = 0, pushed = 0;
+                var caught = new List<string>();
+                player.Jumped += Count;
+                void Count(Vector3 at, string why) { if (why == "FreePlayer") { pushed++; if (OS.HasEnvironment("CAMP_CHECK_LIFTS_TRACE")) GD.Print($"PUSH {lift.Def.Id} to {at}, the lift is at {lift.Moved:0.00}"); } }
+                foreach (bool rises in new[] { true, false })
+                {
+                    // Open is up, unless the lift rests at the top.
+                    async Task Set(bool high) { doors.Force(lift.Def.Id, high != lift.Def.Inverted); await Wait(lift.Seconds + .2f); }
+                    var spots = new List<Vector3>();
+                    player.TeleportTo(player.GlobalPosition + Vector3.Up * 400f);
+                    await Set(!rises);
+                    Aabb box = lift.Bounds;
+                    float step = MathF.Max(1f, MathF.Sqrt(box.Size.X * box.Size.Z / 70f));
+                    for (float x = box.Position.X + .3f; x < box.End.X; x += step)
+                        for (float z = box.Position.Z + .3f; z < box.End.Z; z += step)
+                        {
+                            var on = space.IntersectRay(PhysicsRayQueryParameters3D.Create(new Vector3(x, box.End.Y + .1f, z), new Vector3(x, box.Position.Y - .1f, z), ZoneDoors.PickLayer));
+                            if (on.Count == 0 || on["collider"].AsGodotObject() != lift.Body) continue;
+                            Vector3 top = on["position"].AsVector3();
+                            float floor = world.ClosestFloor(x, z, rises ? top.Y : top.Y - lift.Def.Travel * .3048f, 4f, float.NaN);
+                            foreach (float y in float.IsNaN(floor) || floor > top.Y - .1f ? new[] { top.Y } : [top.Y, floor])
+                            {
+                                var body = new PhysicsShapeQueryParameters3D { Shape = new CapsuleShape3D { Radius = player.CapsuleRadiusMeters, Height = player.CapsuleHeightMeters }, CollisionMask = PlayerController.Solids };
+                                body.Transform = new Transform3D(Basis.Identity, new Vector3(x, y + .06f + player.CapsuleHeightMeters / 2f, z));
+                                if (space.IntersectShape(body, 1).Count == 0) spots.Add(new Vector3(x, y + .05f, z));
+                            }
+                        }
+                    foreach (Vector3 spot in spots)
+                    {
+                        player.TeleportTo(player.GlobalPosition + Vector3.Up * 400f);
+                        await Set(!rises);
+                        player.TeleportTo(spot);
+                        await Wait(.2f);
+                        await Set(rises);
+                        await Wait(1.5f);
+                        runs++;
+                        // Free means that some way leads on, after a step up.
+                        Transform3D raised = player.GlobalTransform.Translated(Vector3.Up * .1f);
+                        bool walks = Enumerable.Range(0, 16).Any(k => !player.TestMove(raised, new Vector3(MathF.Sin(k * Mathf.Tau / 16f), 0f, MathF.Cos(k * Mathf.Tau / 16f)) * 1f));
+                        if (doors.Holds(lift) || !walks) caught.Add($"{spot} {(rises ? "up" : "down")} ended at {player.GlobalPosition}, {(walks ? "in the lift" : "cannot walk")}");
+                    }
+                }
+                player.Jumped -= Count;
+                Check(runs > 0 && caught.Count == 0, $"{lift.Def.Model} {lift.Def.Id} catches nobody in {runs} rides, {pushed} were pushed out{string.Concat(caught.Take(12).Select(c => "; " + c))}{(caught.Count > 12 ? $"; and {caught.Count - 12} more" : "")}");
+            }
+            (Engine.TimeScale, Engine.PhysicsTicksPerSecond, Engine.MaxPhysicsStepsPerFrame) = (1.0, ticks, steps);
         }
 
         // Where creatures stand on each lift and step off it, for LiftSpots.json. In EverQuest's coordinates.

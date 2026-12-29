@@ -1,4 +1,5 @@
 using CampCheck.Game.Content;
+using CampCheck.Player;
 using Godot;
 
 namespace CampCheck.World;
@@ -49,6 +50,8 @@ public partial class ZoneDoors : Node3D
     private readonly HashSet<Placed> _busy = new();
     private readonly List<Placed> _spinning = new();
     private readonly List<Placed> _byTouch = new();
+    // The lifts, which stay solid while they move.
+    private readonly List<Placed> _traps = new();
     private readonly Dictionary<Placed, (float Depth, float Since)> _falling = new();
     private readonly float _meters;
     private CharacterBody3D? _player;
@@ -99,6 +102,7 @@ public partial class ZoneDoors : Node3D
         _all.Add(placed);
         _byId[def.Id] = placed;
         if (def.ByTouch && def.Usable) _byTouch.Add(placed);
+        if (def.Kind == DoorKind.Lift) _traps.Add(placed);
         if (def.Kind == DoorKind.Spinner && def.Inverted || def.Type == 130) _spinning.Add(placed);
     }
 
@@ -248,6 +252,12 @@ public partial class ZoneDoors : Node3D
             if (_player == null || door.Rest.Origin.DistanceSquaredTo(_player.GlobalPosition) < ViewMeters * ViewMeters) door.Body.GlobalTransform = Spun(door);
         MoveFalling(dt);
         if (Ask == null) _book.Tick(dt);
+        MoveDoors(dt);
+        FreePlayer(dt);
+    }
+
+    private void MoveDoors(float dt)
+    {
         if (_busy.Count == 0) return;
         foreach (Placed door in _busy.ToArray())
         {
@@ -261,7 +271,7 @@ public partial class ZoneDoors : Node3D
             if (door.WaitsToBeSolid)
             {
                 // A swinging door passes through the player, so that it cannot push them into a wall.
-                bool solid = door.Def.Kind == DoorKind.Lift ? !Under(door) : !door.IsMoving && !Touches(door);
+                bool solid = door.Def.Kind == DoorKind.Lift ? !Under(door) && (door.IsMoving || !Holds(door)) : !door.IsMoving && !Touches(door) && !Holds(door);
                 door.Body.CollisionLayer = Layer(door, solid);
                 door.WaitsToBeSolid = !solid || door.IsMoving;
             }
@@ -292,6 +302,129 @@ public partial class ZoneDoors : Node3D
             var hit = GetWorld3D().DirectSpaceState.IntersectRay(ray);
             return hit.Count != 0 && hit["collider"].AsGodotObject() == door.Body;
         }
+    }
+
+    // ---------------------------------------------------------------- players caught in a lift
+
+    // Long enough that a lift can still lift somebody who stands on its edge.
+    private const float HeldSeconds = .1f, HeldAtRestSeconds = .4f;
+    private const float FreeUpMeters = 30f, FreeDownMeters = 90f;
+    private readonly Dictionary<Placed, float> _held = new();
+    private readonly Dictionary<DoorModel, (Vector3[] Faces, float Sign)> _faces = new();
+
+    /// <summary>
+    /// A lift can press the player against a ceiling, or come to rest around them, and its beams are hollow. Whoever is caught goes up or down to the
+    /// nearest place to stand. A lift that comes down passes through the player first and lets go at the end.
+    /// </summary>
+    private void FreePlayer(float dt)
+    {
+        if (_player is not PlayerController { Phasing: false } player) { _held.Clear(); return; }
+        foreach (Placed door in _traps)
+        {
+            bool falls = door.IsMoving && At(door, door.Open ? 1f : 0f).Origin.Y < door.Body.GlobalPosition.Y;
+            if (falls || !door.Bounds.Grow(1f).HasPoint(player.GlobalPosition) || !Holds(door)) { _held.Remove(door); continue; }
+            float held = _held[door] = _held.GetValueOrDefault(door) + dt;
+            if (held < (door.IsMoving ? HeldSeconds : HeldAtRestSeconds)) continue;
+            _held.Remove(door);
+            // The spot has to be clear of this lift too, also while it lets the player pass.
+            door.Body.CollisionLayer = Layer(door, true);
+            if (SafeSpot(player.GlobalPosition) is { } spot) player.TeleportTo(spot, nameof(FreePlayer));
+            else
+            {
+                // Nowhere to go: at least they can walk out.
+                door.Body.CollisionLayer = Layer(door, false);
+                door.WaitsToBeSolid = true;
+                _busy.Add(door);
+            }
+        }
+    }
+
+    /// <summary>The door cuts through the player's body, or the body is inside a hollow part of it.</summary>
+    internal bool Holds(Placed door)
+    {
+        if (_player?.GetNodeOrNull<CollisionShape3D>("PlayerCapsule")?.Shape is not CapsuleShape3D body) return false;
+        if (!door.Bounds.Grow(1f).HasPoint(_player.GlobalPosition) && !door.Bounds.HasPoint(_player.GlobalPosition + Vector3.Up * body.Height)) return false;
+        // Smaller than the body, because whoever stands on a lift or leans on it touches it too.
+        using var core = new CapsuleShape3D { Radius = body.Radius - .1f, Height = body.Height - .35f };
+        using var query = new PhysicsShapeQueryParameters3D
+        {
+            Shape = core, Transform = new Transform3D(Basis.Identity, _player.GlobalPosition + Vector3.Up * (.25f + core.Height / 2f)), CollisionMask = PickLayer,
+        };
+        return GetWorld3D().DirectSpaceState.IntersectShape(query).Any(hit => hit["collider"].AsGodotObject() == door.Body)
+            || Encloses(door, _player.GlobalPosition + Vector3.Up * body.Height / 2f);
+    }
+
+    /// <summary>The closest faces above and below both look away from the point.</summary>
+    private bool Encloses(Placed door, Vector3 point)
+    {
+        if (!door.Bounds.HasPoint(point)) return false;
+        if (!_faces.TryGetValue(door.Model, out var shape))
+        {
+            Vector3[] faces = door.Model.Shape.GetFaces();
+            float volume = 0f;
+            for (int i = 0; i + 2 < faces.Length; i += 3) volume += faces[i].Dot(faces[i + 1].Cross(faces[i + 2]));
+            _faces[door.Model] = shape = (faces, MathF.Sign(volume));
+        }
+        Transform3D into = door.Body.GlobalTransform.AffineInverse();
+        Vector3 at = into * point, up = (into.Basis * Vector3.Up).Normalized();
+        float above = float.MaxValue, below = float.MaxValue;
+        bool closedAbove = false, closedBelow = false;
+        for (int i = 0; i + 2 < shape.Faces.Length; i += 3)
+        {
+            Vector3 a = shape.Faces[i], ab = shape.Faces[i + 1] - a, ac = shape.Faces[i + 2] - a, normal = ab.Cross(ac);
+            float slope = normal.Dot(up);
+            if (MathF.Abs(slope) < 1e-6f) continue;
+            float far = normal.Dot(a - at) / slope;
+            Vector3 on = at + up * far - a;
+            float u = on.Cross(ac).Dot(normal) / normal.LengthSquared(), v = ab.Cross(on).Dot(normal) / normal.LengthSquared();
+            // The seam between two faces belongs to both.
+            if (u < -.001f || v < -.001f || u + v > 1.001f) continue;
+            bool outward = slope * shape.Sign * far > 0f;
+            if (far > 0f && far < above) (above, closedAbove) = (far, outward);
+            if (far < 0f && -far < below) (below, closedBelow) = (-far, outward);
+        }
+        return closedAbove && closedBelow;
+    }
+
+    /// <summary>The nearest floor above or below with room for the player, or one beside it when that is much closer.</summary>
+    private Vector3? SafeSpot(Vector3 feet)
+    {
+        if (_player?.GetNodeOrNull<CollisionShape3D>("PlayerCapsule")?.Shape is not CapsuleShape3D body) return null;
+        var space = GetWorld3D().DirectSpaceState;
+        const uint solids = PlayerController.Solids;
+        using var room = new CapsuleShape3D { Radius = body.Radius, Height = body.Height };
+        using var query = new PhysicsShapeQueryParameters3D { Shape = room, CollisionMask = solids };
+        Vector3? best = null;
+        float least = float.MaxValue;
+        foreach (float far in new[] { 0f, .5f, 1f, 1.5f, 2f, 3f, 4f, 6f })
+        {
+            // A step aside counts double.
+            if (far * 2f >= least) break;
+            for (int k = 0; k < (far == 0f ? 1 : 12); k++)
+            {
+                Vector3 side = new Vector3(MathF.Sin(k * Mathf.Tau / 12f), 0f, MathF.Cos(k * Mathf.Tau / 12f)) * far;
+                Vector3 from = feet + side + Vector3.Up * FreeUpMeters, end = feet + side + Vector3.Down * FreeDownMeters;
+                for (int i = 0; i < 40; i++)
+                {
+                    using var ray = PhysicsRayQueryParameters3D.Create(from, end, solids);
+                    var hit = space.IntersectRay(ray);
+                    if (hit.Count == 0) break;
+                    Vector3 floor = hit["position"].AsVector3();
+                    from = floor + Vector3.Down * .02f;
+                    float cost = MathF.Abs(floor.Y - feet.Y) + far * 2f;
+                    if (hit["normal"].AsVector3().Y < .7f || cost >= least) continue;
+                    // On a slope the round bottom of the body needs a little more.
+                    Vector3 spot = floor + Vector3.Up * (.05f + body.Radius * (1f / hit["normal"].AsVector3().Y - 1f));
+                    query.Transform = new Transform3D(Basis.Identity, spot + Vector3.Up * body.Height / 2f);
+                    if (space.IntersectShape(query, 1).Count != 0 || _traps.Any(d => Encloses(d, query.Transform.Origin))) continue;
+                    // Not into the trunk of a tree beside the lift.
+                    using var way = PhysicsRayQueryParameters3D.Create(query.Transform.Origin - side, query.Transform.Origin, 1);
+                    if (far > 0f && space.IntersectRay(way).Count != 0) continue;
+                    (best, least) = (spot, cost);
+                }
+            }
+        }
+        return best;
     }
 
     private bool Touches(Placed door)

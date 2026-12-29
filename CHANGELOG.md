@@ -1,5 +1,9 @@
 # EverQuest changelog
 
+## Unreleased — Nobody gets stuck in a lift
+
+A lift that catches you, such as the arm of Kelethin's lifts, now puts you on the nearest safe spot above or below. This also frees characters who are already stuck in one.
+
 ## Unreleased — Focus items for every class
 
 - **Items that strengthen pets work.** Wear one while you summon, and the pet keeps the bonus: the four Staffs of Elemental Mastery, Broom of Trilon, Shovel of Ponz, Torch of Alna, Stein of Ulissa, Encyclopedia Necrotheurgia, Gloves of Dark Summoning and Symbol of Ancient Summoning. The item card says what each one adds.
