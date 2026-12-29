@@ -21,7 +21,7 @@ internal static class ZoneBaker
     }
 
     public static ZoneBakeResult Bake(EqZoneRef zone, string zoneCode, string zoneDir, float unitScale, float cellSize,
-        int maxTexture, MaterialRegistry materials, Action<string> log)
+        int maxTexture, MaterialRegistry materials, Action<string> log, GroundRounding.Settings? rounding = null)
     {
         if (!File.Exists(zone.FileFull)) throw new FileNotFoundException($"Zone model not found: {zone.FileFull}");
         if (cellSize < 8f) throw new ArgumentException("Cell size must be at least 8 meters.");
@@ -31,6 +31,22 @@ internal static class ZoneBaker
         if (content.DoubledObjects > 0) log($"  left out {content.DoubledObjects:N0} objects that were placed twice");
         foreach (string w in content.Warnings) { warnings.Add(w); log("  glTF warning: " + w); }
         if (content.Primitives.Count == 0) throw new InvalidDataException($"Zone glTF has no triangle geometry: {zone.FileFull}");
+
+        float[] collisionTris;
+        bool fromObj = false;
+        int sourceCollisionTris = 0;
+        if (!string.IsNullOrWhiteSpace(zone.CollisionFull) && File.Exists(zone.CollisionFull))
+        {
+            collisionTris = ObjReader.Load(zone.CollisionFull, unitScale, out sourceCollisionTris);
+            collisionTris = DoubledObjects.TakeOut(collisionTris, content.Doubled, unitScale, out int removed);
+            if (removed > 0) log($"  and {removed:N0} of their triangles from the collision");
+            fromObj = collisionTris.Length >= 9;
+        }
+        else
+        {
+            collisionTris = Array.Empty<float>();
+        }
+        if (rounding != null) collisionTris = GroundRounding.Apply(content, collisionTris, unitScale, rounding, log);
 
         var materialIds = new Dictionary<int, int>();
         var cells = new SortedDictionary<(int X, int Z), CellBuilder>();
@@ -284,20 +300,6 @@ internal static class ZoneBaker
         stats.MinimapWidth = map.Width;
         stats.MinimapHeight = map.Height;
 
-        float[] collisionTris;
-        bool fromObj = false;
-        int sourceCollisionTris = 0;
-        if (!string.IsNullOrWhiteSpace(zone.CollisionFull) && File.Exists(zone.CollisionFull))
-        {
-            collisionTris = ObjReader.Load(zone.CollisionFull, unitScale, out sourceCollisionTris);
-            collisionTris = DoubledObjects.TakeOut(collisionTris, content.Doubled, unitScale, out int removed);
-            if (removed > 0) log($"  and {removed:N0} of their triangles from the collision");
-            fromObj = collisionTris.Length >= 9;
-        }
-        else
-        {
-            collisionTris = Array.Empty<float>();
-        }
         if (!fromObj)
         {
             collisionTris = FlattenTriangles(allTier0);

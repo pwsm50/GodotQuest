@@ -10,7 +10,8 @@ namespace CampCheck.Diagnostics;
 /// The presets and effects of the graphics settings. CAMP_CHECK_FEEL_ONLY=graphics with --zone. With a display it takes the same
 /// views with each preset: toward the sun, away from it, a fire at night and a shore. CAMP_CHECK_GRAPHICS=effects takes them
 /// with each effect alone instead, and =timing measures what presets and effects cost (with CAMP_CHECK_OFFSCREEN=full and
-/// --disable-vsync). CAMP_CHECK_GRAPHICS_VIEWS and _ONLY pick some by name. CAMP_CHECK_GRAPHICS_STAGE=1 puts trees, a pond and a glowing ball into a stand-in zone.
+/// --disable-vsync). CAMP_CHECK_GRAPHICS_VIEWS and _ONLY pick some by name. CAMP_CHECK_GRAPHICS_AT=name:hour,eye x,y,z,toward x,y,z;...
+/// takes these views instead. CAMP_CHECK_GRAPHICS_STAGE=1 puts trees, a pond and a glowing ball into a stand-in zone.
 /// </summary>
 internal static class GraphicsChecks
 {
@@ -63,7 +64,7 @@ internal static class GraphicsChecks
         game.AddChild(camera);
         camera.MakeCurrent();
         string mode = OS.GetEnvironment("CAMP_CHECK_GRAPHICS");
-        var views = OS.GetEnvironment("CAMP_CHECK_GRAPHICS_STAGE") == "1" ? Stage(world) : Find(game, world);
+        var views = OS.GetEnvironment("CAMP_CHECK_GRAPHICS_STAGE") == "1" ? Stage(world) : OS.GetEnvironment("CAMP_CHECK_GRAPHICS_AT") is { Length: > 0 } at ? At(at) : Find(game, world);
         if (OS.GetEnvironment("CAMP_CHECK_GRAPHICS_VIEWS") is { Length: > 0 } some) views = views.Where(v => some.Split(',').Contains(v.Name)).ToList();
         var mixes = new List<(string Name, Action Use)>();
         if (mode == "effects") Effects(settings, mixes);
@@ -89,6 +90,13 @@ internal static class GraphicsChecks
         }
         return _ok;
     }
+
+    private static List<View> At(string text) => text.Split(';', StringSplitOptions.RemoveEmptyEntries).Select(one =>
+    {
+        var (name, n) = (one.Split(':')[0], one.Split(':')[1].Split(',').Select(v => float.Parse(v, System.Globalization.CultureInfo.InvariantCulture)).ToArray());
+        var eye = new Vector3(n[1], n[2], n[3]);
+        return new View(name, n[0], eye, (new Vector3(n[4], n[5], n[6]) - eye).Normalized());
+    }).ToList();
 
     /// <summary>High without any effect, and with each one alone.</summary>
     private static void Effects(GameSettings settings, List<(string, Action)> mixes)
