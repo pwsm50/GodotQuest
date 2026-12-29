@@ -140,7 +140,7 @@ internal partial class DebugWindow : CanvasLayer, ILook
         ShowAllAbilities(false);
         Btn(p, "Raise or lower skills", 559, 1043, 350, 62, () => TuneSkills?.Invoke(), size: 22);
         Btn(p, "Pick icons", 925, 1043, 202, 62, () => PickIcons?.Invoke(), size: 22);
-        Txt(p, "Every class, any level. Stays without debug mode.", 1174, 1043, 518, 62, 21, Muted);
+        Txt(p, "Every class. Stays after debug mode.", 1174, 1043, 518, 62, 21, Muted);
         var status=Box(p,38,1124,1684,66);
         _status=Txt(status,"",18,0,1648,66,22,Gold);
         Report($"{zones.Count} zones");
