@@ -1,5 +1,9 @@
 # EverQuest changelog
 
+## Unreleased — Run straight into the portal to the Plane of Fear
+
+- Nobody has to jump onto the sill of the portal in the Feerrott any more. Every race, from gnome to ogre, just runs in, from the front, from behind and along the pillars.
+
 ## Unreleased — Foam only where water would foam
 
 - The white band along every shore is gone, and so is the thin line around trees, posts and hulls.

@@ -13,7 +13,7 @@ public partial class GameplaySession
 {
     /// <summary>A wider step than this between two looks is a teleport, not running.</summary>
     private const float LongestStepMeters = 10f;
-    private const float BodyReachMeters = .5f;
+    internal const float BodyReachMeters = .5f;
 
     /// <summary>The player leaves for another zone. Without a destination they go to their guild hall.</summary>
     internal event Action<string, SpellDestination?>? TravelRequested;
@@ -39,9 +39,7 @@ public partial class GameplaySession
         for (int i = 1; i <= steps && line == null && touched == null; i++)
         {
             Vector3 at = from.Lerp(to, (float)i / steps);
-            // One in the canals of Freeport lies flat on the bottom, so the feet count too.
-            // So does the front of the body: some portals stand on a sill that only a good jump reaches.
-            line = regions?.LineAt(at + Vector3.Up * .8f) ?? regions?.LineAt(at) ?? regions?.LineAt(at + ahead + Vector3.Up * .8f);
+            line = LineTouched(at, ahead);
             if (line?.Exit == null) touched = Doors?.Touched(at);
         }
         if (line == null && touched == null) { _lineArmed = true; return; }
@@ -54,6 +52,17 @@ public partial class GameplaySession
         var place = exit.From(left.X, left.Y, left.Z, HeadingOf(_world.Player!.FacingYaw));
         if (PlaneAccess.Of(exit.To) is { } plane) AskQuestLeave(plane.Id, () => EnterPlane(place, onFoot: true));
         else Travel(place, onFoot: true);
+    }
+
+    /// <summary>The zone line that somebody with these feet touches.</summary>
+    /// <param name="ahead">From the middle of the body to its front.</param>
+    internal ZoneRegions.Line? LineTouched(Vector3 at, Vector3 ahead)
+    {
+        if (_world.Regions is not { } regions) return null;
+        // One in the canals of Freeport lies flat on the bottom, so the feet count too.
+        // So does the front of the body: some portals stand on a sill that only a good jump reaches.
+        return regions.LineAt(at + Vector3.Up * .8f) ?? regions.LineAt(at) ?? regions.LineAt(at + ahead + Vector3.Up * .8f)
+            ?? (_world.Zone.FearPortal?.Reached(at, ahead) is { } blood ? regions.LineAt(blood + Vector3.Up * .8f) : null);
     }
 
     /// <summary>Through a portal or over a zone line into one of the Planes of Power, for those who may.</summary>
