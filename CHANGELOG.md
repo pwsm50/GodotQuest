@@ -1,5 +1,9 @@
 # EverQuest changelog
 
+## Unreleased — The Bestiary scrolls again after you change tabs
+
+- Loot, spawns, abilities, factions and goods could stop scrolling after a click on another tab, until you chose another creature.
+
 ## Unreleased — Target windows can be resized
 
 - Pull the left or right side of the player, target or target's target frame to make only the bars longer or shorter. A corner still scales the whole frame.
