@@ -4,6 +4,15 @@
 
 Press R, use the Factions button on the character sheet or type `/factions`. The standings that changed last come first, with how much and how long ago, and those of the latest kill are highlighted. The top shows which faction your target, or your last one, belongs to and what killing it changes. All lists every faction, and the search looks through all of them. Hover a faction to see what its number is made of and who in the zone belongs to it.
 
+## Unreleased — Chat colors
+
+- The settings have a Chat tab with the color of each kind of chat line and of item links. Each can go back to its default, or all at once.
+- Every character keeps its own colors, and `/ui` copies them with the rest of the interface.
+
+## Unreleased — The sky behind the fire
+
+- Clouds, sun, moon and stars no longer vanish in the hot air over a fire. The same goes for the sky seen through ice and water.
+
 ## Unreleased — Faction messages you can see
 
 After a kill, the chat now says first who died and how much experience you got, then which standings changed, then the loot. Before, the faction lines came first and got lost above the loot and the sales. They are green now and have their own kind, Faction, which each chat window can show or hide. A kill that gives no experience is named as well.

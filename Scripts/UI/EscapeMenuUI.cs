@@ -39,6 +39,7 @@ public partial class EscapeMenuUI : CanvasLayer
     private VBoxContainer _graphicsTab = null!;
     private VBoxContainer _audioTab = null!;
     private VBoxContainer _gameplayTab = null!;
+    private VBoxContainer _chatTab = null!;
     private VBoxContainer _controlsTab = null!;
     private string _activeTab = "graphics";
 
@@ -176,12 +177,13 @@ public partial class EscapeMenuUI : CanvasLayer
     public void SelectTab(string tabId)
     {
         string id = (tabId ?? "").Trim().ToLowerInvariant();
-        if (id != "graphics" && id != "audio" && id != "gameplay" && id != "controls") id = "graphics";
+        if (id != "graphics" && id != "audio" && id != "gameplay" && id != "chat" && id != "controls") id = "graphics";
         _activeTab = id;
         StopListening();
         _graphicsTab.Visible = id == "graphics";
         _audioTab.Visible = id == "audio";
         _gameplayTab.Visible = id == "gameplay";
+        _chatTab.Visible = id == "chat";
         _controlsTab.Visible = id == "controls";
         foreach (KeyValuePair<string, Button> pair in _tabButtons)
             StyleTab(pair.Value, string.Equals(pair.Key, id, StringComparison.OrdinalIgnoreCase));
@@ -433,6 +435,7 @@ public partial class EscapeMenuUI : CanvasLayer
         tabs.AddChild(MakeTabButton("Graphics", "graphics"));
         tabs.AddChild(MakeTabButton("Audio", "audio"));
         tabs.AddChild(MakeTabButton("Gameplay", "gameplay"));
+        tabs.AddChild(MakeTabButton("Chat", "chat"));
         tabs.AddChild(MakeTabButton("Controls", "controls"));
         tabs.AddChild(UiKit.Spacer());
         box.AddChild(tabs);
@@ -453,13 +456,16 @@ public partial class EscapeMenuUI : CanvasLayer
         _graphicsTab = BuildGraphicsTab();
         _audioTab = BuildAudioTab();
         _gameplayTab = BuildGameplayTab();
+        _chatTab = BuildChatTab();
         _controlsTab = BuildControlsTab();
         host.AddChild(_graphicsTab);
         host.AddChild(_audioTab);
         host.AddChild(_gameplayTab);
+        host.AddChild(_chatTab);
         host.AddChild(_controlsTab);
         _audioTab.Visible = false;
         _gameplayTab.Visible = false;
+        _chatTab.Visible = false;
         _controlsTab.Visible = false;
 
         _optionsStatus = UiKit.Label("", 17, UiKit.Muted, false);
@@ -935,6 +941,7 @@ public partial class EscapeMenuUI : CanvasLayer
     private void SyncControlsFromSettings()
     {
         if (_fullscreenToggle == null) return;
+        ShowChatColors();
         _syncing = true;
         _fullscreenToggle.ButtonPressed = _settings.Fullscreen;
         _vsyncToggle.ButtonPressed = _settings.VSync;

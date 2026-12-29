@@ -199,7 +199,7 @@ public partial class GameplaySession : Node
         UiEdit = new UiEditController();
         Escape.DiagnosticsReportProvider = BuildDiagnosticsReport;
         _logs = new ChatLog(UserFolder.File("logs"));
-        Chat = new ChatUI();
+        Escape.Chat = Chat = new ChatUI();
         MacroEditor = new MacroWindow(Macros, Character, () => _sure);
         Loot = new LootLedger(Character,Combat,Content.Zone.ZoneCode);
         LootPanel = new LootWindow(Loot);
