@@ -88,4 +88,4 @@ The three ranks, their limits, the 30 minutes and the 30 lines are made up for t
 
 ## Checks
 
-`CAMP_CHECK_ONLINE_ONLY=gms` with `--self-test --zone gfaydark`, needs butcher too. It tries every command as an ordinary player first. `CAMP_CHECK_ONLINE_PICTURES=1` also saves pictures of the window. `CAMP_CHECK_CONTROLS_ONLY=1` tries the commands in a private world. Run only with stand-in zones so far, not with two people at two computers.
+`CAMP_CHECK_ONLINE_ONLY=gms` with `--self-test --zone gfaydark`, needs butcher too. It tries every command as an ordinary player first. `CAMP_CHECK_ONLINE_PICTURES=1` also saves pictures. `CAMP_CHECK_CONTROLS_ONLY=1` with `CAMP_CHECK_GMS_PICTURES=1` and a display saves only those of the window, with made-up petitions. `CAMP_CHECK_CONTROLS_ONLY=1` tries the commands in a private world. Run only with stand-in zones so far, not with two people at two computers.

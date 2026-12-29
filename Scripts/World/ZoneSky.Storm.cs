@@ -88,6 +88,13 @@ internal sealed partial class ZoneSky
         AddChild(_boltSample = Everywhere(new MeshInstance3D { Name = "BoltSample", Mesh = Bolt(1), MaterialOverride = look }));
     }
 
+    private static NoiseTexture3D? _roomNoise;
+    private static NoiseTexture3D RoomNoise => _roomNoise ??= new NoiseTexture3D
+    {
+        Width = 64, Height = 64, Depth = 64, Seamless = true,
+        Noise = new FastNoiseLite { Seed = 23, Frequency = .065f, NoiseType = FastNoiseLite.NoiseTypeEnum.SimplexSmooth, FractalOctaves = 3 },
+    };
+
     private void Gusts(float rage, float step)
     {
         var detail = WorldEffects.Now.StormDetail;
@@ -98,12 +105,12 @@ internal sealed partial class ZoneSky
         if (_gusts == null)
         {
             _gust = new ShaderMaterial { Shader = GD.Load<Shader>("res://Shaders/storm_air.gdshader"), RenderPriority = (int)Material.RenderPriorityMin };
-            _gust.SetShaderParameter("noise_tex", Noise);
+            _gust.SetShaderParameter("room_noise", RoomNoise);
             var (x, z) = Wind.Way(_zone);
             _gust.SetShaderParameter("way", new Vector2(x, z));
             AddChild(_gusts = Everywhere(new MeshInstance3D { Name = "Gusts", Mesh = new QuadMesh { Size = Vector2.One, Material = _gust } }));
         }
-        var (speed, thickness, trails) = _shown.Kind switch { Falling.Snow => (17f, .034f, 8f), Falling.Dust => (19f, .075f, 5f), _ => (12f, .016f, 0f) };
+        var (speed, thickness, trails) = _shown.Kind switch { Falling.Snow => (17f, .015f, 11f), Falling.Dust => (19f, .032f, 7f), _ => (12f, .007f, 0f) };
         _blown = (_blown + speed * step) % GustRound;
         if (_cover != null)
         {

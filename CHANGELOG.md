@@ -23,7 +23,7 @@
 
 ## Unreleased — Blizzards, thunderstorms and dust storms
 
-- About once an hour each open zone gets a great storm of 5 to 9 minutes: blizzards where it snows, thunderstorms with great bolts of lightning elsewhere, dust storms in the deserts. They hide most of the land, but not what is near. Everyone on a server has the same storm and sees the same bolts.
+- About once an hour each open zone gets a great storm of 5 to 9 minutes: blizzards where it snows, thunderstorms with great bolts of lightning elsewhere, dust storms in the deserts. They hide what is far away, but not what is near. Everyone on a server has the same storm and sees the same bolts.
 - Graphics settings turn storms and lightning flashes down. In debug mode `/weather storm` starts one. A server's host can ask `weather` when the next one comes. See [great storms](docs/reference/storms.md).
 
 ## Unreleased — Keys on the hotbar
