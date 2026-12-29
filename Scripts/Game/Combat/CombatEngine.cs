@@ -73,7 +73,7 @@ public sealed partial class CombatMob
     public bool IsLulled => Effects.Any(e => e.IsLull);
     public bool IsControlled => IsStunned || IsMezzed || IsFeared;
     public float SlowPercent => Math.Clamp(Effects.Where(e => !e.OnlySlowsFeet).Select(e => e.SlowPct).DefaultIfEmpty().Max(), 0f, 85f);
-    public float SnarePercent => Math.Clamp(Effects.Where(e => e.IsSnare).Select(e => e.SlowPct).DefaultIfEmpty().Max(), 0f, 85f);
+    public float SnarePercent => Math.Clamp(Effects.Where(e => e.IsSnare).Select(e => e.FeetSlowPct).DefaultIfEmpty().Max(), 0f, 85f);
     /// <summary>Held in place, but a rooted mob can still swing at anything in reach.</summary>
     public bool CanMove => !IsControlled && !IsRooted && !IsCharmed;
 

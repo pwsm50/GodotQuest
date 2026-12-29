@@ -20,8 +20,15 @@ internal static class SpellEffects
         46 => ResistType.Fire, 47 => ResistType.Cold, 48 => ResistType.Poison, 49 => ResistType.Disease, _ => ResistType.Magic,
     };
 
+    /// <summary>
+    /// What an instrument strengthens in a song, as in IsInstrumentModdableSpellEffect of the TAKP server: health, armor, attack, running, attributes,
+    /// endurance, resistances, runes and damage shields. Haste, mana over time, sleep, charm and fear are the same with any instrument.
+    /// </summary>
+    internal static bool InstrumentsReach(int kind) => kind is >= 0 and <= 10 or 24 or >= 46 and <= 50 or 55 or 59 or 78 or 111;
+
     /// <param name="level">Level of the caster.</param>
-    public static ActiveEffect? Build(MobSpell spell, int level, int targetLevel, bool onPlayer, Random rng)
+    /// <param name="tenths">What the bard's instrument makes of a song, in tenths.</param>
+    public static ActiveEffect? Build(MobSpell spell, int level, int targetLevel, bool onPlayer, Random rng, int tenths = 10)
     {
         float seconds = spell.Duration(level), held = 0f;
         var effect = new ActiveEffect
@@ -38,6 +45,7 @@ internal static class SpellEffects
             int slot = fx.Slot >= 0 ? fx.Slot : ClassSpells.Get(spell.Id)?.Spell.Effects.Where(e => e.Kind == fx.Kind).Select(e => e.Slot).DefaultIfEmpty(-1).First() ?? -1;
             // An empty effect only fills a slot, and harmful spells that wound or weaken armor work side by side.
             if (slot >= 0 && value != 0 && !(fx.Kind is 0 or 1 && value < 0) && SpellStacking.Competes(fx.Kind)) lines.Add([slot, fx.Kind, fx.Kind is 11 or 98 ? Math.Abs(value - 100) : Math.Abs(value)]);
+            if (InstrumentsReach(fx.Kind)) value = value * tenths / 10;
             bool lasts = seconds != 0f, used = true;
             if (!onPlayer && fx.HasLevelLimit && targetLevel > fx.LevelLimit) continue;
             if (fx.Kind is 21 or 64) { effect.IsStun = true; held = Math.Max(held, Math.Clamp(value / 1000f, 0.5f, 12f)); any = true; continue; }
@@ -49,7 +57,7 @@ internal static class SpellEffects
                 case 0 or 100: effect.HpPerTick += value; break;
                 case 1: effect.AcModifier += value / 3; break;
                 case 2: effect.AttackModifier += value; break;
-                case 3: if (value < 0) { effect.SlowPct = Math.Max(effect.SlowPct, -value); effect.IsSnare = true; } else effect.RunSpeedPct = value; break;
+                case 3: if (value < 0) { effect.SnarePct = Math.Max(effect.SnarePct, Math.Min(85, -value)); effect.IsSnare = true; } else effect.RunSpeedPct = value; break;
                 case >= 4 and <= 10: AddStat(StatOf(fx.Kind), value); break;
                 // Percent of normal attack speed.
                 case 11: if (value >= 100) effect.HastePct = value - 100; else if (onPlayer) effect.HastePct = value - 100; else { effect.SlowPct = Math.Max(effect.SlowPct, 100 - value); slowsHands = true; } break;
@@ -110,6 +118,7 @@ internal static class SpellEffects
         if (!any) return null;
         effect.Lines = lines.ToArray();
         effect.OnlySlowsFeet = effect.IsSnare && !slowsHands;
+        if (effect.OnlySlowsFeet) effect.SlowPct = effect.SnarePct;
         // A stun has its own length. The rest of the spell, if it has any, lasts as long as the spell.
         effect.DurationSeconds = effect.RemainingSeconds = seconds == 0f ? held : seconds < 0f ? 0f : effect.IsStun ? held : seconds;
         // A mount stays until it is sent away.

@@ -662,6 +662,11 @@ public static class SkillDatabase
         => Math.Min(Math.Max(SongPowerMultiplier(type, bard), discipline) + bard.Alternate.Value(AaEffect.Instrument, TuneOf(type)) / 10f,
             MostSongPower + bard.Alternate.Value(AaEffect.InstrumentLimit) / 10f);
 
+    /// <summary>No instrument helps Cinda's Charismatic Carillon and the two songs of clarity, and running songs get at most 2.8 times as strong.</summary>
+    internal static float SongPower(AbilityDef song, CharacterState bard, float discipline = 0f)
+        => song.Spell?.Id is 708 or 723 or 1287 ? NoInstrument
+            : Math.Min(SongPower(song.InstrumentType, bard, discipline), song.Spell?.Effects.Any(e => e.Kind == 3) == true ? 2.8f : float.MaxValue);
+
     private const int EverySong = 51;
 
     /// <summary>EverQuest's number for the kind of instrument.</summary>

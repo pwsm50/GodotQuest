@@ -23,7 +23,8 @@ public sealed partial class CombatEngine
     {
         public string EffectId => Ability.IsSong ? "song:" + Ability.Id : Ability.Id;
         /// <summary>EverQuest counts the power in tenths and drops the rest.</summary>
-        public int Scaled(int value) => value * (int)MathF.Round(Power * 10f) / 10;
+        public int Tenths => (int)MathF.Round(Power * 10f);
+        public int Scaled(int value) => value * Tenths / 10;
     }
 
     /// <summary>The waves of a rain that are still to fall.</summary>
@@ -180,7 +181,7 @@ public sealed partial class CombatEngine
     private ActiveEffect? LastingPart(ClassCast by, int targetLevel, bool onPlayer)
     {
         MobSpell spell = by.Ability.Spell!;
-        if (SpellEffects.Build(spell, CasterLevel(by.Ability), targetLevel, onPlayer, _rng) is not { } effect) return null;
+        if (SpellEffects.Build(spell, CasterLevel(by.Ability), targetLevel, onPlayer, _rng, by.Tenths) is not { } effect) return null;
         if (by.Ability.IsSong && effect.RunSpeedPct > 0f) effect.RunSpeedPct += _player.Alternate.Value(AaEffect.SongRunSpeed);
         effect.Id = by.EffectId;
         effect.Source = by.Ability.IsSong ? "Bard song" : "Spell";
@@ -189,16 +190,6 @@ public sealed partial class CombatEngine
         if (by.Ability.IsSong && !effect.IsStun) effect.DurationSeconds = effect.RemainingSeconds = effect.HpPerTick < 0 ? Math.Max(SongDurationSeconds, effect.DurationSeconds) : SongDurationSeconds;
         else if (effect.DurationSeconds > 0f && !effect.IsStun)
             effect.DurationSeconds = effect.RemainingSeconds = effect.DurationSeconds * (1f + Focus(LongerSpell, by.Ability) / 100f);
-        if (by.Power != 1f)
-        {
-            // Haste, slows, mana and speed depend on the singer and not on the instrument, except for running.
-            effect.HpPerTick = by.Scaled(effect.HpPerTick);
-            effect.AcModifier = by.Scaled(effect.AcModifier);
-            effect.AttackModifier = by.Scaled(effect.AttackModifier);
-            effect.DamageShield = by.Scaled(effect.DamageShield);
-            foreach (StatId stat in effect.StatModifiers.Keys.ToList()) effect.StatModifiers[stat] = by.Scaled(effect.StatModifiers[stat]);
-            foreach (string code in effect.ResistModifiers.Keys.ToList()) effect.ResistModifiers[code] = by.Scaled(effect.ResistModifiers[code]);
-        }
         if (effect.HpPerTick < 0) effect.HpPerTick += effect.HpPerTick * Focus(MoreDamage, by.Ability) / 100;
         return effect;
     }

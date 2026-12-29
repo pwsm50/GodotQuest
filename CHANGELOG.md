@@ -1,5 +1,11 @@
 # EverQuest changelog
 
+## Unreleased — A drum makes Selo's faster
+
+- Instruments now also strengthen running songs, runes, spell shields and endurance songs, as in EverQuest. Selo's Accelerando at level 50 makes you 65% faster by voice, 117% with the Singing Short Sword and 130% with a common drum. The group runs along, up to 128% faster.
+- A song's card shows what it gives with the instrument you hold: speed, armor, attributes, resistances and more.
+- Selo's Consonant Chain slows a creature's attacks by its own amount again, not as much as its feet.
+
 ## Unreleased — Bard songs hurt at once
 
 - A bard's damage song hurts as soon as it lands, if it isn't resisted, and every six seconds from then on. Singing it again only makes it last longer, with no extra damage.

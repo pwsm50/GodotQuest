@@ -807,15 +807,15 @@ public sealed partial class CombatEngine
         if (effect.IsCharm && p.Has(MobSpecial.CharmImmune)) { effect.IsCharm = false; blocked = true; }
         if (effect.IsFear && p.Has(MobSpecial.FearImmune)) { effect.IsFear = false; blocked = true; }
         if (effect.IsLull && p.Has(MobSpecial.PacifyImmune)) { effect.IsLull = false; blocked = true; }
-        if (effect.IsSnare && p.Has(MobSpecial.SnareImmune)) { effect.IsSnare = false; effect.SlowPct = 0f; blocked = true; }
+        if (effect.IsSnare && p.Has(MobSpecial.SnareImmune)) { effect.IsSnare = false; effect.SnarePct = 0f; if (effect.OnlySlowsFeet) effect.SlowPct = 0f; blocked = true; }
         if (effect.IsRoot && p.Has(MobSpecial.SnareImmune)) { effect.IsRoot = false; blocked = true; }
-        if (!effect.IsSnare && effect.SlowPct > 0f && p.Has(MobSpecial.SlowQuickens))
+        if (!effect.OnlySlowsFeet && effect.SlowPct > 0f && p.Has(MobSpecial.SlowQuickens))
         {
             effect.HastePct = 100f - effect.SlowPct;
             effect.SlowPct = 0f;
             if (tells) Message?.Invoke($"{mob.Name} seems to grow faster!");
         }
-        if (!effect.IsSnare && effect.SlowPct > 0f && p.Has(MobSpecial.SlowImmune)) { effect.SlowPct = 0f; blocked = true; }
+        if (!effect.OnlySlowsFeet && effect.SlowPct > 0f && p.Has(MobSpecial.SlowImmune)) { effect.SlowPct = 0f; blocked = true; }
         if (!blocked) return true;
         if (tells) Message?.Invoke($"{mob.Name} is immune to that.");
         return effect.IsStun || effect.IsMez || effect.IsCharm || effect.IsFear || effect.IsLull || effect.IsRoot || effect.IsSilence || effect.SlowPct > 0f
