@@ -1,5 +1,8 @@
 # EverQuest changelog
 
+## Unreleased — The meteorite in the Burning Woods smolders
+
+- The meteorite in its crater is dark crust over glowing cracks now, on burnt ground. It lights the crater, smokes and throws embers, and the air over it shimmers. It is only a look and hurts nobody. See [the meteorite](docs/reference/meteorite.md).
 ## Unreleased — Creatures behind you cost less
 
 - The animation of creatures out of view stops, unless their shadow could be seen. They come back into view in the pose they would have had. Blows, sounds and Terrorantula's legs are as before.
