@@ -25,7 +25,7 @@ public partial class GameplaySession
         Graves.Appeared += (_, _) => _gravesChanged = true;
         Graves.Vanished += _ => _gravesChanged = true;
         net.Rescued += HearGraves;
-        TreeExiting += () => net.Rescued -= HearGraves;
+        WentOffline += () => net.Rescued -= HearGraves;
     }
 
     private void TickGraves()

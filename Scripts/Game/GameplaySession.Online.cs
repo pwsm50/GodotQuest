@@ -95,10 +95,18 @@ public partial class GameplaySession
         TreeExiting += GoOffline;
     }
 
+    /// <summary>
+    /// Whatever listens to the server stops here. The windows of a zone that was left are freed a few at a time, and one
+    /// that is gone must not get in the way of the next zone's.
+    /// </summary>
+    private event Action? WentOffline;
+
     internal void GoOffline()
     {
         if (Online is not { } net) return;
         Online = null;
+        WentOffline?.Invoke();
+        WentOffline = null;
         net.DebugChanged -= HeedHost;
         net.Appeared -= ShowPeer;
         net.Gone -= RemovePeer;

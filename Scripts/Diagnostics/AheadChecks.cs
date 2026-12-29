@@ -90,6 +90,7 @@ internal static class AheadChecks
         player.TeleportTo(Off(world, There, 60));
         await Wait(1);
         Check(app.AheadForTest == null, "60 m from the line nothing loads");
+        Check(CampCheckApp.AheadMeters(2) == 30 && CampCheckApp.AheadMeters(12) is > 80 and < 90 && CampCheckApp.AheadMeters(50) == 100, "it begins further away for somebody who runs faster, up to 100 m");
         int loose = Loose();
         var known = Roots();
         player.TeleportTo(Off(world, There, 25));
@@ -101,7 +102,7 @@ internal static class AheadChecks
         player.TeleportTo(Off(world, There, 60));
         await Wait(2);
         Check(app.AheadReady, "a short way off it stays");
-        player.TeleportTo(Off(world, There, 120));
+        player.TeleportTo(Off(world, There, 130));
         await Until(() => app.AheadForTest == null, "it to go", 2);
         await Freed(loose, known, 5, $"far away it is dropped, with all its {most - loose} parts");
 
@@ -116,8 +117,15 @@ internal static class AheadChecks
         // Over the line.
         world.Gameplay!.Character.TakeDamage(3);
         int hp = world.Gameplay.Character.Hp;
+        var windows = Windows(world);
         await Cross(app, There, Check, Until, atOnce: true);
         Check(app.World!.Gameplay!.Character.Hp >= hp && app.World.Gameplay.Character.Hp < app.World.Gameplay.Character.MaxHp && MobCatalog.Here == There && app.World.Hud.IsInsideTree() && app.World.Gameplay.ActionBar.IsInsideTree(), "with their wounds, windows and the right creatures");
+        int waiting = app.World.Gameplay!.WindowsWaiting;
+        await Until(() => app.World.Gameplay.WindowsWaiting == 0, "all windows", 3);
+        await Wait(.2);
+        var here = Windows(app.World);
+        var differ = windows.Except(here).Concat(here.Except(windows)).ToList();
+        Check(waiting > 10 && windows.SequenceEqual(here), $"{waiting} closed windows follow one by one, whole and in their usual order{(differ.Count > 0 ? ": " + string.Join("; ", differ) : "")}");
         if (moved != null) await moved();
         player = app.World.Player!;
         await Wait(1.5);
@@ -133,6 +141,13 @@ internal static class AheadChecks
         if (moved != null) await moved();
         await Wait(1);
         await Freed(loose, known, 20, "the old zones are freed");
+    }
+
+    /// <summary>The windows of a session in the order they are in the scene, each with how many parts of the engine's own it has. Lists that follow the zone are not counted.</summary>
+    private static List<string> Windows(WorldSession world)
+    {
+        return world.Gameplay!.GetChildren().OfType<CanvasLayer>().Select(w => $"{w.GetType().Name} {(w is UI.EscapeMenuUI or UI.HelpWindow or UI.GuildWindow ? Parts(w) : 0)}").ToList();
+        static int Parts(Node node) => 1 + node.GetChildren().Sum(Parts);
     }
 
     private static async Task Cross(CampCheckApp app, string to, Action<bool, string> Check, Func<Func<bool>, string, double, Task> Until, bool atOnce)
@@ -168,17 +183,18 @@ internal static class AheadChecks
             return $"{me.WorkingSet64 / 1048576} MB, of which C# {GC.GetTotalMemory(false) / 1048576}, graphics card {Performance.GetMonitor(Performance.Monitor.RenderVideoMemUsed) / 1048576:0} MB";
         }
         // Frames until something is done, and at least for some time.
-        async Task Measure(string what, Func<bool> done, double atLeast)
+        async Task Measure(string what, Func<bool> done, double atLeast, ulong since = 0)
         {
             var frames = new List<double>();
             var works = new List<double>();
-            ulong start = Time.GetTicksUsec(), last = start, compiled = WormholeChecks.Compiled();
+            ulong start = since != 0 ? since : Time.GetTicksUsec(), last = start, compiled = WormholeChecks.Compiled();
             double work = WormholeChecks.MainThreadMs(), finished = 0;
             while (finished == 0 || (last - start) / 1e6 < atLeast)
             {
                 await Frame();
                 ulong now = Time.GetTicksUsec();
                 frames.Add((now - last) / 1000.0);
+                if (now - last > 40000) Pace.Mark($"frame of {(now - last) / 1000} ms ended");
                 last = now;
                 double more = WormholeChecks.MainThreadMs();
                 works.Add(more - work);
@@ -199,11 +215,16 @@ internal static class AheadChecks
             var world = app.World!;
             var exit = world.Regions!.LineNear(world.Player!.GlobalPosition + Vector3.Up * .8f, 60, e => e.To == to)!.Value.Exit;
             var at = world.Regions.ToServer(world.Player.GlobalPosition);
+            // Most of the work happens in here.
+            ulong touched = Time.GetTicksUsec();
             world.Gameplay!.Travel(exit.From(at.X, at.Y, at.Z, 0), onFoot: true);
-            await Measure($"to {to}, crossing", () => app.World is { Player: { } p } now && now.ZoneCode == to && p.IsPhysicsProcessing() && p.InputEnabled && app.LoadingForTest == null, 3);
-            GD.Print($"PACE {app.CrossedForTest}");
+            await Measure($"to {to}, crossing", () => app.World is { Player: { } p } now && now.ZoneCode == to && p.IsPhysicsProcessing() && p.InputEnabled && app.LoadingForTest == null, 3, touched);
+            if (CampCheckApp.AheadStage > 0) GD.Print($"PACE {app.CrossedForTest}");
         }
         CampCheckApp.AheadInChecks = true;
+        Pace.Report = true;
+        // In play, the character select has done this.
+        foreach (var noise in EffectShaders.Noises) noise();
         if (zones[0] == "memory")
         {
             // To the zone and back, many times. What stays behind each time adds up.

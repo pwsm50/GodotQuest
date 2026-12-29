@@ -22,7 +22,7 @@ public partial class GameplaySession
         DuelPrompt.Answered += AnswerDuel;
         net.Dueled += HearDuel;
         Combat.DuelLost += YieldDuel;
-        TreeExiting += () => net.Dueled -= HearDuel;
+        WentOffline += () => net.Dueled -= HearDuel;
     }
 
     /// <summary>The fighter behind a target: a creature, the foe of a duel, or a rival.</summary>

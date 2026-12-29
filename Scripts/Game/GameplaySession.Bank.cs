@@ -16,7 +16,7 @@ public partial class GameplaySession
 
     private void WireBank()
     {
-        AddChild(Bank = new BankWindow(Sheet, () => Combat.CoinsCopper));
+        AddWindow(Bank);
         Bank.Moved += MoveCoins;
         Sheet.CoinsBanked += MoveCoins;
         Bank.Closed += CloseBank;

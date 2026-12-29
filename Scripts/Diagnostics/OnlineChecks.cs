@@ -507,6 +507,11 @@ internal static class OnlineChecks
                 await OnlineFireChecks.Run(app, friend, guest.Id, look, Tell, moves, Check, Until, Wait);
                 return failures == 0;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "climbout")
+            {
+                await ClimbOutChecks.Online(app, friend, guest.Id, look, Check, Until);
+                return failures == 0;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "waves")
             {
                 await WaveChecks.Online(app, friend, guest.Id, look, Check, Until, Wait);

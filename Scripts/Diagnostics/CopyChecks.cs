@@ -343,11 +343,43 @@ internal static class CopyChecks
                 check(Game().TestPlayers.Count() == 1 && Game().TestPlayers.First().State.Level == 46, "of two test players the one of level 45 stays behind");
                 Game().ChatInput("/bot clear");
             }
-            Game().UseCrystal(gate);
+            string left = app.World.Place;
+            bool closed = false;
+            if (gate.FallsOut)
+            {
+                check(!Game().CrystalsForTest.Any(), "no crystal stands in it");
+                Game().ChatInput("/bot 2");
+                await until(() => Game().TestPlayers.Count() == 2, "test players", 20);
+                // Off the edge of the first island, and the rest is falling.
+                var edge = app.World.Player!.GlobalPosition;
+                Vector3? air = null;
+                for (int i = 0; i < 32 && air == null; i++)
+                    foreach (float far in new[] { 80f, 120f, 160f })
+                    {
+                        var at = edge + new Vector3(MathF.Cos(i * MathF.Tau / 32), 0f, MathF.Sin(i * MathF.Tau / 32)) * far;
+                        if (float.IsNaN(app.World.ClosestFloor(at.X, at.Z, at.Y, 400f, float.NaN)) && app.World.Regions!.LineAt(at + Vector3.Down * 400) is null or { Exit: not null }) air ??= at;
+                    }
+                check(air != null, $"there is open air beside the island ({air})");
+                Game().Character.DebugUnkillable = false;
+                app.World.Player.TeleportTo(air ?? edge, "check");
+            }
+            else Game().UseCrystal(gate);
             await Arrive(w => w.Place == gate.Out.Zone, "the way out");
+            Game().CopyClosed += place => closed |= place == left;
             await wait(1.5);
             var outside = app.World!.Player!.GlobalPosition;
-            check(app.World.Landing(gate.Out) is var (foot, _) && outside.DistanceTo(foot) < 2.5f && !Game().Gate.Visible, $"its crystal leads back beside the entrance ({outside})");
+            if (gate.FallsOut)
+            {
+                check(app.World.Copy == null && !Game().Gate.Visible, $"falling off leads out of the copy to {app.World.Place} ({outside})");
+                await until(() => Game().TestPlayers.Count() == 2, "the test players to come along", 10);
+                Game().ChatInput("/bot clear");
+                if (Game().Online != null)
+                {
+                    await until(() => closed, "the empty copy to close", 40);
+                    check(closed, "the server closes the copy after everybody has fallen out of it");
+                }
+            }
+            else check(app.World.Landing(gate.Out) is var (foot, _) && outside.DistanceTo(foot) < 2.5f && !Game().Gate.Visible, $"its crystal leads back beside the entrance ({outside})");
 
             // As after a login: the character is simply there.
             Game().Character.SetLevel(45);
@@ -534,9 +566,11 @@ internal static class CopyChecks
         }
         check(Game().RaidWaits.Keys.SequenceEqual([boss.Def.NpcTypeId]) && Gone(small) && Gone(boss), $"the player waits for {boss.Name} only, and nothing comes back, neither it nor {small.Name}");
         await Window(Game(), gate, check, wait);
-        check(Game().CrystalsForTest.ToList() is [var exit] && app.World.Landing(gate.In) is var (arrival, _) && exit.DistanceTo(arrival) is > 2f and < 9f, "a crystal stands where players arrive");
+        if (gate.FallsOut) check(!Game().CrystalsForTest.Any(), "no crystal stands there");
+        else check(Game().CrystalsForTest.ToList() is [var exit] && app.World.Landing(gate.In) is var (arrival, _) && exit.DistanceTo(arrival) is > 2f and < 9f, "a crystal stands where players arrive");
         var window = Game().Gate;
         if (gate.Bosses.Length == 1) check(Game().Travel(gate.Out, onFoot: true) && !window.Visible, "nobody is asked on the way out");
+        else if (gate.FallsOut) { check(Game().Travel(ZoneExits.Of(gate.Zone)[0].From(0, 0, 0, 0), onFoot: true) && !window.Visible, "nobody is asked on the way out"); }
         else { Game().UseCrystal(gate); check(!window.Visible, "the crystal leads out without a question"); }
         await Arrive(w => w.Place == gate.Out.Zone, "the zone in front");
         foreach (string file in Directory.GetFiles(WorldSave.DirectoryPath, place + ".json*")) File.SetLastWriteTimeUtc(file, DateTime.UtcNow.AddMinutes(-31));

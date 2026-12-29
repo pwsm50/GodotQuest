@@ -704,6 +704,7 @@ public sealed partial class WorldSession
             Hud.SetMobManager(Mobs);
             yield return "hud";
             if (Gameplay == null) yield break;
+            Gameplay.WindowsLater = arrival?.AtOnce == true;
             host.AddChild(Gameplay);
             if (arrival != null) Gameplay.Actors.Attached += arrival.Creature;
             foreach (string part in Gameplay.Attach()) yield return part;
@@ -723,6 +724,7 @@ public sealed partial class WorldSession
             if (!arrival.AtOnce) await NextFrame(host);
             clock.Restart();
         }
+        if (Gameplay != null) Gameplay.WindowsLater = false;
 
         if (arrival != null)
             GD.Print($"EverQuest: {ZoneCode} filled: {(ahead ? "made ahead" : "prepared")}, waited {built:0} ms, {parts} parts {_loadClock.Elapsed.TotalMilliseconds - built:0} ms, of which work {work:0} ms; " +

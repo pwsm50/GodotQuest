@@ -127,7 +127,7 @@ public partial class GameplaySession
             crystal.Position = at;
             _crystals.Add((gate, crystal, at));
         }
-        if (_world.Gate is { } here) Say(ChatKind.System, $"{here.Name}, private." + $" {(here.Crystal != null || here.Whole ? "The crystal" : "The entrance")} leads back out.");
+        if (_world.Gate is { } here) Say(ChatKind.System, $"{here.Name}, private." + $" {(here.FallsOut ? "Falling off the islands" : here.Crystal != null || here.Whole ? "The crystal" : "The entrance")} leads back out.");
     }
 
     /// <summary>
@@ -136,7 +136,7 @@ public partial class GameplaySession
     /// </summary>
     private void PlaceExit()
     {
-        if (IsServer || _world.Gate is not { Whole: true } gate || _world.Landing(gate.In) is not var (middle, _)) return;
+        if (IsServer || _world.Gate is not { Whole: true, FallsOut: false } gate || _world.Landing(gate.In) is not var (middle, _)) return;
         bool wet = IsWet(middle);
         Vector3? found = null;
         foreach (float far in new[] { 5f, 4f, 3f, 7f, 2.2f })
@@ -345,9 +345,9 @@ public partial class GameplaySession
         if (RaidGates.With(boss) is { } gate) Say(ChatKind.System, $"You are locked out of private fights against {RaidCopies.NameOf(gate, boss)} until {RaidCopies.When(until)}.");
     }
 
-    private void MakeLockouts()
+    private void AddLockouts()
     {
-        AddChild(Lockouts = new LockoutWindow(() => RaidWaits));
+        AddWindow(Lockouts);
         Sheet.OpenLockouts += Lockouts.Toggle;
     }
 
