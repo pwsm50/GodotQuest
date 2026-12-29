@@ -21,7 +21,7 @@ Code: `dev.rpgmmo.progression` (server), `dev.rpgmmo.progression.client` (new-ch
 - Spirit of Wolf: +34% at level 9 rising evenly to +55% at 50. Run-speed buffs don't stack; the strongest applies. Sprint stacks on top. Works everywhere (no indoor rule).
 
 ## Bards (EverQuest classic rules; Paul asked 2026-12-18 for an exact match)
-- Every song: 3s cast, sing while moving, no mana, no recast, no global cooldown. Taking damage doesn't interrupt a song; a stun does.
+- Every song: 3s cast, sing while moving, no mana, no recast, no global cooldown. Taking damage doesn't interrupt a song. A stun does, and so does a creature's bash, or the kick of a warrior from level 55, that lands.
 - A song lasts 18s (3 EQ ticks) after it lands. Keep singing it and it pulses every 6s. Start another song and the old one wears off 18s later.
 - Twisting: pressing a new song mid-cast switches straight to it (EQ's /stopsong + cast macro in one press).
 - Melody (Paul, 2026-12-26) has five slots in the bard's song row above the hotbar (moved there from the character sheet on 2026-12-28, `UI/SongRow.cs`). Bards always see it.
