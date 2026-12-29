@@ -118,6 +118,7 @@ internal sealed partial class ZoneSky : Node3D
     internal void Under(Vector3[] faces, MapFileData? seen, ZoneRenderer? zone)
     {
         (_faces, _seen, _roof, _cover) = (faces, seen, null, null);
+        Crown(zone);
         _ground?.QueueFree();
         _ground = zone == null || Mood.Indoors ? null : new WetGround(zone, Mood.RainColor);
         if (_ground != null) AddChild(_ground);
@@ -147,6 +148,7 @@ internal sealed partial class ZoneSky : Node3D
     {
         Lightning(delta);
         Dress();
+        Shade();
         if ((_wait -= delta) > 0) return;
         _wait = Often;
         Falls = _pinned ? Measured : Weather.At(_zone);
@@ -221,6 +223,7 @@ internal sealed partial class ZoneSky : Node3D
         _env.FogLightColor = _murk?.Color ?? look.Fog;
         _env.FogDensity = _murk?.Density ?? look.FogDensity;
         _env.FogSkyAffect = _murk != null ? 1f : look.FogSky;
+        Darken(look);
         if (_aside) return;
         var haze = look.Fog.SrgbToLinear() * _env.FogLightEnergy;
         RenderingServer.GlobalShaderParameterSet("zone_fog", new Vector3(haze.R, haze.G, haze.B));

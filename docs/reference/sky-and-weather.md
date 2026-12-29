@@ -20,7 +20,7 @@ It follows the emulator: every 200 of Norrath's minutes a dry zone throws one of
 `ZoneMood` holds a zone's kind, sky, fog, fixed hour, brightness and weather chances.
 
 - **Source:** `ZoneSkies.json`, from the TAKP database of 2026-11-18, a later rebuild of early EverQuest. Rebuild it with `node tools/build-skies.cjs <dump.sql>`.
-- **By hand**, in `ZoneMood.Change`: Paul asked for a red sky and night in the Plane of Fear, a darker Greater Faydark and night in Unrest. Claude added night in Mistmoore, and darker light in Lesser Faydark, Nektulos and Kithicor.
+- **By hand**, in `ZoneMood.Change`: Paul asked for a red sky and night in the Plane of Fear, a darker Greater Faydark and night in Unrest. Claude added night in Mistmoore, and darker light in Lesser Faydark, Nektulos, Kithicor, Toxxulia and Feerrott.
 - **Red rain:** Paul asked for it in the Plane of Fear (`RainColor`). EverQuest's data lets it rain there for a minute at most, so Claude gave it 6 to 12 minutes at a time, about a fifth of the time.
 - **Indoor zones** have no sun, sky or weather. They get a dim light in the color of their fog. Indoor cities are brighter.
 - **Nights** are dark but playable without a torch. A zone with darker light loses less of it at night.
@@ -38,6 +38,23 @@ It follows the emulator: every 200 of Norrath's minutes a dry zone throws one of
 - Shaders that color themselves (water, smoke, splashes) read `zone_light`, `zone_fog` and `zone_haze`, or they would glow at night.
 - The benchmark is always early afternoon and dry.
 - Rain and thunder use `rainloop`, `thunder1` and `thunder2` from the EverQuest installation, when it has them.
+
+## Dark treetops
+
+Paul wants thick, heavy, dark fog at the tops of giant trees, so that they seem to block out the sun almost completely. `ZoneMood.Canopy` says from which height over the ground it begins, from which one it hides everything, and how much sun is left below.
+
+| Zones | Crowns | Begins | Closed |
+|---|---|---|---|
+| Toxxulia, Kithicor, Feerrott | 95 to 135 m | 34 m | 74 m |
+| Lesser Faydark, Nektulos | 20 to 70 m | 24 m | 54 m |
+| Greater Faydark | 10 to 135 m, Kelethin up to 60 m | 66 m | 100 m |
+
+- `ZoneSky.Canopy.cs` draws it with `canopy.gdshader`, one sheet over the screen that is drawn before all that is see-through. Names, fires and spells in front of it stay clear.
+- It follows the ground. `LowGround` takes the lowest visible surface in every 16 m and smooths it. The solid surfaces are no use for that: Toxxulia has an invisible floor 60 m below the ground.
+- Its color is a dark, grayer shade of the zone's fog, so it follows the hour, the weather and eyes that see in the dark. Far away the lighter air below the crowns lies before it.
+- Every player's own game draws it. A server is not involved.
+- `CAMP_CHECK_SKY_CANOPY=1` with `CAMP_CHECK_SKY_ONLY=tox` takes pictures at the starting place, with and without it. A place such as `0:200` instead of 1 goes there, and `-274:157:40` looks for the floor from 40 m down, as on Kelethin.
+- Open: its cost was not measured on a graphics card.
 
 ## Try it
 

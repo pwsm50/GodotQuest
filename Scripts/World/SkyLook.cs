@@ -95,13 +95,16 @@ internal readonly record struct SkyLook
         float light = Mathf.Lerp(Mathf.Lerp(mood.Light, 1f, .6f), mood.Light, day);
         (top, horizon, haze) = (Times(top, light), Times(horizon, light), Times(haze, light));
 
+        // Under closed crowns the light comes from the sides, not from above.
+        if (mood.Canopy != null) top = Times(top, .4f);
+
         bool sunUp = hour is >= Dawn and < Dusk;
         Vector3 toSun = sunUp ? Arc((hour - Dawn) / (Dusk - Dawn), 62f) : new Vector3(0f, -1f, 0f);
         Vector3 toMoon = sunUp ? new Vector3(0f, -1f, 0f) : Arc(((hour + 24f - Dusk) % 24f) / (24f - Dusk + Dawn), 55f);
         float sun = 1.35f * Between(Dawn, Dawn + 1.6f, hour) * (1f - Between(Dusk - 1.6f, Dusk, hour)) * (1f - .8f * gloom);
         float moon = sunUp ? 0f : .42f * Between(0f, 1f, (hour + 24f - Dusk) % 24f) * Between(0f, 1f, (Dawn + 24f - hour) % 24f) * (1f - .6f * gloom);
         // Fog lets less of a direct light through.
-        float direct = open ? 1f : .8f;
+        float direct = (open ? 1f : .8f) * (mood.Canopy?.Sun ?? 1f);
         var sunColor = new Color(1f, .95f, .84f).Lerp(new Color(1f, .55f, .28f), Mathf.Min(1f, glow));
 
         var ambientNight = new Color(.40f, .46f, .63f).Lerp(Gray(own) > 0f ? Times(own, 1f / Mathf.Max(own.R, Mathf.Max(own.G, own.B))) : Colors.White, mood.Glow * .9f);
