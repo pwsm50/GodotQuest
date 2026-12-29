@@ -257,7 +257,8 @@ public abstract partial class CampCheckApp
         bool Over() => mine != _racesAhead || _menu != menu || menu == null || Entering || _ending || _wanted is not { Save: not null };
         await Wait(.6);
         while (!Over() && !SelectReady) await Wait(.1);
-        for (int i = 0; i < 40 && !Over() && _stage is not { Warmed: true }; i++) await Wait(.1);
+        // Counted by the clock, since slow frames stretch every wait.
+        for (ulong end = Time.GetTicksMsec() + 1000; Time.GetTicksMsec() < end && !Over() && _stage is not { Warmed: true };) await Wait(.1);
         if (Over()) return;
         if (_stage != null) WorldTextures.Prefer(_stage.WorldRoot);
         PrepareStartingZones(opts);
@@ -510,6 +511,8 @@ public abstract partial class CampCheckApp
         var before = stays ? _shot : null;
         if (!stays) Park();
         world.Show(cast);
+        // What they wear here is only shown to them, so their race alone counts.
+        world.SeeAs(new CharacterState(cast.Draft), _settings);
         WorldEffects.Shade(world.Sun, _settings.SunShadows);
         world.CameraRig.Camera.Far = _settings.ViewDistanceMeters;
         world.Player!.AnimationSpeedMultiplier = _settings.AnimationSpeedScale;
@@ -569,6 +572,8 @@ public abstract partial class CampCheckApp
         if (save != null) wearer.RestoreSave(save.Copy());
         world.Equipment = new PlayerEquipmentVisuals(player, world.AssetsRoot) { Bareheaded = save == null };
         world.Equipment.Refresh(wearer);
+        // A new character is only shown in this gear and does not own it.
+        world.SeeAs(save != null ? wearer : new CharacterState(world.Draft!), settings);
     }
 
     /// <summary>Collision answers after a physics step, and the character has to come down on the ground.</summary>

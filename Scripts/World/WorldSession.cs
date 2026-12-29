@@ -471,6 +471,9 @@ public sealed partial class WorldSession
         PlacePlayer(null);
     }
 
+    /// <summary>Shows the zone as this character sees it, before the game itself starts. Later the sight follows its spells and gear.</summary>
+    internal void SeeAs(CharacterState who, UI.GameSettings settings) => (Sky.Eyes, Sky.Brightness) = (who.NightSight, settings.BrightnessPercent);
+
     /// <summary>The same body with another name, deity and attributes.</summary>
     internal void Recast(CharacterDraft draft)
     {

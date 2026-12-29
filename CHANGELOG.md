@@ -1,5 +1,26 @@
 # EverQuest changelog
 
+## Unreleased — Dots on the maps follow the zoom
+
+- The dots of creatures on the mini map and the full map are 4 pixels wide furthest out and grow to 15 pixels closest in. Small dots are as easy to point at and click as large ones.
+- The red ring of your target and the ring of the creature you follow keep their size.
+
+## Unreleased — Bard songs hurt at once
+
+- A bard's damage song hurts as soon as it lands, if it isn't resisted, and every six seconds from then on. Singing it again only makes it last longer, with no extra damage.
+
+## Unreleased — What your coins weigh
+
+- Point at the money in your inventory to see how much it weighs, in all and for each kind of coin.
+
+## Unreleased — Night vision from the first moment
+
+- Night vision from your race, worn items and lasting spells already shows at character select and in the zone behind a wormhole. The world no longer jumps from dark to bright when you enter. The brightness setting counts there too.
+
+## Unreleased — The Bestiary scrolls again after you change tabs
+
+- Loot, spawns, abilities, factions and goods could stop scrolling after a click on another tab, until you chose another creature.
+
 ## Unreleased — Instruments at full strength
 
 - Instruments strengthen bard songs by EverQuest's own numbers: a common lute or horn doubles a song instead of adding half, and the best ones reach 2.4 times and more. A low instrument skill no longer weakens them.
@@ -22,6 +43,7 @@
 - A race you click before it is ready goes to the front of the line.
 - The area around a new character is smaller, with the mist closing at 46 m instead of 60 m. The game keeps these areas on disk, so only the first visit ever to a zone has to cut them.
 - Entering the world lets go of all of this again. Quitting while races load does not wait for them.
+- A new character's starting point was sometimes saved as the middle of the map. It is now where they stand.
 
 ## Unreleased — Target windows can be resized
 

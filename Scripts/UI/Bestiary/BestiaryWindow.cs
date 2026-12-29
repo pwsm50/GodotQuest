@@ -68,6 +68,8 @@ internal sealed partial class BestiaryWindow : CanvasLayer
 
     // For the checks.
     internal CreatureList ListForTest => _list;
+    internal ScrollContainer BodyForTest => _bodyScroll;
+    internal ScrollContainer FactsForTest => _facts.GetParent<ScrollContainer>();
     internal CreatureView ViewForTest => _view;
     internal SpawnMapView MapForTest => _map;
     internal BestiaryPage? OpenForTest => _open;
@@ -422,10 +424,6 @@ internal sealed partial class BestiaryWindow : CanvasLayer
         _grids.Clear();
         bool map = page == Page.Spawns && _open.Places > 0;
         _mapFrame.Visible = map;
-        int from = Top + 64 + (map ? 654 : 0);
-        _bodyScroll.Position = new(PageX, from);
-        _bodyScroll.Size = new(PageWide, Bottom - from);
-        _bodyScroll.ScrollVertical = 0;
         switch (page)
         {
             case Page.Spawns: FillSpawns(); break;
@@ -434,5 +432,10 @@ internal sealed partial class BestiaryWindow : CanvasLayer
             case Page.People: FillPeople(); break;
             case Page.Goods: FillGoods(); break;
         }
+        // Only now: a new size measures what is in there, and measured while empty the page could not be scrolled.
+        int from = Top + 64 + (map ? 654 : 0);
+        _bodyScroll.Position = new(PageX, from);
+        _bodyScroll.Size = new(PageWide, Bottom - from);
+        _bodyScroll.ScrollVertical = 0;
     }
 }

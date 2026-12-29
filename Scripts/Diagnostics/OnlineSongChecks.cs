@@ -29,9 +29,13 @@ internal static class OnlineSongChecks
         int Wound() => -mob.Effects.Where(e => e.Id == "song:bard_chords_of_dissonance").Select(e => e.HpPerTick).FirstOrDefault();
         async Task<int> Sing()
         {
-            for (int i = 0; i < 100 && !game.Combat.TryUseAbility("bard_chords_of_dissonance"); i++) await Task.Delay(100);
             int before = Wound();
-            await Until(() => Wound() > 0 && Wound() != before, "the song to take hold", 20);
+            // A bash or a kick of the guards nearby breaks a song that is being started. The player begins again, as a person would.
+            await Until(() =>
+            {
+                if (!game.Combat.IsCasting && game.Combat.ActiveSongName == "") game.Combat.TryUseAbility("bard_chords_of_dissonance");
+                return Wound() > 0 && Wound() != before;
+            }, "the song to take hold", 40);
             return Wound();
         }
         // What the server takes from the creature. It heals a little between the ticks, so the largest step counts.
@@ -42,7 +46,11 @@ internal static class OnlineSongChecks
             return most;
         }
         if (game.Character.GetEquippedItem(EquipSlot.OffHand) != null) game.Character.Unequip(EquipSlot.OffHand);
-        int voice = await Sing(), taken = await Lost();
+        int whole = mob.Hp, voice = await Sing();
+        ulong landed = Time.GetTicksMsec();
+        await Until(() => mob.Hp <= whole - voice, "the first wound, with the song's landing", 2);
+        Check(true, $"the song wounds as it lands, {Time.GetTicksMsec() - landed} ms after this game sang it");
+        int taken = await Lost();
         Check(voice == 14 && taken == 14, $"Chords of Dissonance by voice takes {taken} of {voice} from {npc.Name} on the server");
         game.Combat.StopSong();
         Check(game.Character.Equip(mandolin.Id), "the player takes a mandolin");
