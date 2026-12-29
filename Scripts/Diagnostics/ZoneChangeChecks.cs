@@ -15,11 +15,22 @@ internal static class ZoneChangeChecks
 {
     private const string Here = "gfaydark", There = "butcher";
 
+    private static bool _wasOld;
+
     /// <summary>The next visit is the first one again. Only in a cache made for checks.</summary>
     private static void Unvisit(CampCheckApp app)
     {
         if (!OS.GetCmdlineUserArgs().Contains("--cache")) throw new InvalidOperationException("Give this check a cache of its own with --cache.");
-        File.Delete(CacheLayout.ZoneMetaPath(app.CacheForTest, There));
+        string meta = CacheLayout.ZoneMetaPath(app.CacheForTest, There);
+        // First a zone from before the rounded ground, then one that was never prepared.
+        if (!_wasOld && File.Exists(meta) && CacheLayout.IsCacheCurrent(app.CacheForTest, There))
+        {
+            _wasOld = true;
+            File.WriteAllText(meta, System.Text.RegularExpressions.Regex.Replace(File.ReadAllText(meta), "(\"groundVersion\"\\s*:\\s*)\\d+", "${1}0"));
+            GD.Print($"ZONING {There} has the old ground now, prepared: {CacheLayout.IsCacheCurrent(app.CacheForTest, There)}");
+            return;
+        }
+        File.Delete(meta);
     }
 
     private static bool Settled(CampCheckApp app, string zone) => app.World is { Gameplay: not null } w && w.ZoneCode == zone && app.LoadingForTest == null && !app.Passing && !app.Entering && !app.ChangingForTest;

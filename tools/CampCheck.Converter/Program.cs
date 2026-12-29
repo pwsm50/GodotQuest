@@ -14,6 +14,9 @@ internal sealed class ConvertOptions
     public float CellSize { get; set; } = 64f;
     public float? Scale { get; set; }
     public int MaxTexture { get; set; } = 1024;
+    /// <summary>Null: rounded in the outdoor zones and nowhere else.</summary>
+    public GroundRounding.Settings? Rounding { get; set; }
+    public bool NoRounding { get; set; }
     public bool List { get; set; }
     public bool Icons { get; set; }
     public bool LoadingArt { get; set; }
@@ -106,9 +109,12 @@ internal static class Program
         void Log(string message) => Console.WriteLine(message);
 
         var mobBake = MobBaker.Bake(mob, zoneDir, assetsRoot, unitScale, mobMaterials, Log);
-        ZoneBakeResult zoneBake = ZoneBaker.Bake(zone, zoneCode, zoneDir, unitScale, opts.CellSize, opts.MaxTexture, zoneMaterials, Log);
+        var rounding = opts.NoRounding ? null : opts.Rounding ?? (OutdoorZones.HasRoundedGround(zoneCode) ? new GroundRounding.Settings() : null);
+        ZoneBakeResult zoneBake = ZoneBaker.Bake(zone, zoneCode, zoneDir, unitScale, opts.CellSize, opts.MaxTexture, zoneMaterials, Log, rounding);
 
         ZoneCacheMeta meta = zoneBake.Meta;
+        // A trial with other settings counts as well, so that the game can show it.
+        meta.GroundVersion = rounding != null ? OutdoorZones.GroundVersionOf(zoneCode) : 0;
         meta.Mob = mobBake.meta;
         meta.Mob.Materials = mobMaterials.Materials;
         meta.SourceStamp = BuildSourceStamp(zone, mob, assetsRoot);
@@ -271,11 +277,21 @@ internal static class Program
                 case "cache": opts.Cache = Require(key, value); break;
                 case "cell-size": opts.CellSize = ParsePositiveFloat(key, value); break;
                 case "scale": opts.Scale = ParsePositiveFloat(key, value); break;
+                case "round-ground": if (value == "off") opts.NoRounding = true; else opts.Rounding = ParseRounding(value); break;
                 case "max-texture": opts.MaxTexture = (int)ParsePositiveFloat(key, value); break;
                 default: throw new ArgumentException($"Unknown option '--{key}'. Use --help.");
             }
         }
         return opts;
+    }
+
+    /// <summary>"light", or the width of the blur in meters, with ",down" to only take ground away.</summary>
+    private static GroundRounding.Settings ParseRounding(string? value)
+    {
+        var set = new GroundRounding.Settings();
+        foreach (string part in (value ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries))
+            set = part == "light" ? set with { LightOnly = true } : part == "down" ? set with { LowerOnly = true } : set with { Blur = ParsePositiveFloat("round-ground", part) };
+        return set;
     }
 
     private static string Require(string key, string? value)
@@ -305,6 +321,8 @@ Options:
   --scale <m/unit>       Override meters per transformed glTF scene unit. Default: 3.048 (0.3048 m/EQ foot,
                          extractor scene unit = 10 EQ units). Character/NPC heights use the EQ race height table.
   --max-texture <px>     Downscale textures above this size (default 1024).
+  --round-ground <m|off> Outdoor zones get round edges in the open ground, 3 m wide. For trials: another width, "3,down" never raises
+                         the ground, "light" only changes the light, "off" leaves it alone (the game then converts the zone again).
   --icons                Copy the spell and item icon sheets from the EverQuest install to <assets>\icons, then stop.
   --loading-art          Copy the loading screen painting from the EverQuest install to <assets>\screens, then stop.
   --class-art            Copy the moving class pictures from the EverQuest install to <assets>\classes, then stop.

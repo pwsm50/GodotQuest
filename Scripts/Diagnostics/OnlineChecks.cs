@@ -114,12 +114,10 @@ internal static class OnlineChecks
             // Somebody who already plays alone. Nothing of theirs may change.
             Make("Loner", "gfaydark").Write(CharacterSave.DirectoryPath);
             string alone = File.ReadAllText(Directory.GetFiles(CharacterSave.DirectoryPath).Single());
-            int seats = OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "raids" ? 40 : 12;
-            if (seats != 12)
-            {
-                Directory.CreateDirectory(files);
-                File.WriteAllText(Path.Combine(files, "server.json"), $"{{\"MaxPlayers\":{seats}}}");
-            }
+            // Servers once had a limit of 12. One that still has it in its file takes everybody.
+            Directory.CreateDirectory(files);
+            File.WriteAllText(Path.Combine(files, "server.json"), "{\"MaxPlayers\":1}");
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "crowd") CrowdChecks.Prepare(files, Password);
             await StartServer();
             var form = new LoginForm("127.0.0.1", Port, "friend", Password, "", true);
             // Both players of this check share one computer. The one who cheats and is banned gets another.
@@ -181,7 +179,7 @@ internal static class OnlineChecks
             Check(true, "characters of single player are not offered on the server");
             await Picture("2-online", 1);
             app.OpenLogin();
-            await Until(() => app.LoginPage!.FindChildren("*", "Label", true, false).OfType<Label>().Any(l => l.Text.StartsWith("Paula") && l.Text.Contains($" of {seats} playing")), "the count in the list of servers", 5);
+            await Until(() => app.LoginPage!.FindChildren("*", "Label", true, false).OfType<Label>().Any(l => l.Text.StartsWith("Paula") && l.Text.Contains(" playing")), "the count in the list of servers", 5);
             Check(true, "the list of servers says how many are playing");
             await Picture("2b-servers", .5);
             app.LoginPage!.FindChildren("*", "Button", true, false).OfType<Button>().First(b => b.Text == "Back").EmitSignal(BaseButton.SignalName.Pressed);
@@ -313,6 +311,11 @@ internal static class OnlineChecks
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "treetops")
             {
                 await OnTheGround(app, friend, there => friend.EnterAsync(guest.Id, there, look, Now(app.World!.Player!.GlobalPosition, AvatarAnimState.Idle)), Check, Until, Wait);
+                return failures == 0;
+            }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "ground")
+            {
+                await OnRoundedGround(app, friend, there => friend.EnterAsync(guest.Id, there, look, Now(app.World!.Player!.GlobalPosition, AvatarAnimState.Idle)), Check, Until, Wait);
                 return failures == 0;
             }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "fight")
@@ -501,6 +504,11 @@ internal static class OnlineChecks
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "copies")
             {
                 await CopyChecks.Online(app, friend, guest.Id, look, moves, Tell, Said, Check, Until, Wait);
+                return failures == 0;
+            }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "crowd")
+            {
+                await CrowdChecks.RunAsync(app, form, Tell, Check, Until, Wait);
                 return failures == 0;
             }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "raids")
@@ -1047,8 +1055,8 @@ internal static class OnlineChecks
                     raids[who] = all;
                 };
             var known = KnownServer.Read().First();
-            var (players, room) = await OnlineClient.AskAsync(app, known);
-            Check(players == 3 && room == 12, $"the list of servers can say that {players} of {room} are playing");
+            int players = await OnlineClient.AskAsync(app, known);
+            Check(players == 3, $"the list of servers can say that {players} are playing");
 
             var mine = app.World!.Gameplay!.Parties;
             mine.CreateRaid(app.World.Gameplay.Character);
@@ -1634,6 +1642,51 @@ internal static class OnlineChecks
             var ids = content.Populated.ToDictionary(n => n.Id);
             int above = told.Count(t => ids.TryGetValue(t.Key, out var n) && content.IsOnTop(n, t.Value.X, t.Value.Y, t.Value.Z));
             Check(told.Count > 100 && above == 0, $"the second player hears of {told.Count}, {above} of them on a treetop");
+        }
+    }
+
+    /// <summary>
+    /// Creatures that the server walks stand on the rounded ground that this game draws, for both players. And whoever logged out
+    /// before the ground was rounded does not come back below it. docs/reference/ground-rounding.md.
+    /// </summary>
+    private static async Task OnRoundedGround(CampCheckApp app, OnlineClient friend, Func<string, Task<string?>> enter, Action<bool, string> Check, Func<Func<bool>, string, double, Task> Until, Func<double, Task> Wait)
+    {
+        var told = new Dictionary<string, System.Numerics.Vector3>();
+        friend.Shared += (kind, r) =>
+        {
+            if (kind != Msg.Creatures) return;
+            r.BaseStream.Position = 1; // Another listener has read it already.
+            r.ReadBoolean();
+            for (int n = r.ReadUInt16(); n > 0; n--) { var c = CreatureState.Read(r); if (c.Alive) told[c.Id] = new(c.X, c.Y, c.Z); }
+        };
+        foreach (string zone in new[] { "oasis", "butcher" })
+        {
+            await app.TravelAsync(app.World!, zone, null);
+            told.Clear();
+            var world = app.World!;
+            Check(world.ZoneCode == zone && world.Meta.GroundVersion == CampCheck.Shared.OutdoorZones.GroundVersion && await enter(zone) == null, $"both come to {zone}, with ground version {world.Meta.GroundVersion}");
+            // Creatures nearby must not kill the test's player meanwhile.
+            world.Gameplay!.Character.AddEffect(new ActiveEffect { Id = "test-unhurt", Name = "Unhurt", Source = "test", IsInvulnerable = true, DurationSeconds = 120, RemainingSeconds = 120 });
+            var content = world.Gameplay!.Content;
+            await Until(() => world.Gameplay!.HasCreatures && told.Count > 0, "the creatures", 30);
+            await Wait(20);
+            float Off(float x, float y, float z) => world.ClosestFloor(x, z, y, 6f, float.NaN) is var floor && float.IsNaN(floor) ? 0f : MathF.Abs(floor - y);
+            var walkers = content.Populated.Where(n => n.IsAlive && !n.Def.IsAquatic && !world.Gameplay.IsWet(new(n.WorldX, n.WorldY, n.WorldZ))).ToDictionary(n => n.Id);
+            int off = walkers.Values.Count(n => Off(n.WorldX, n.WorldY, n.WorldZ) > .3f), far = told.Count(t => walkers.ContainsKey(t.Key) && Off(t.Value.X, t.Value.Y, t.Value.Z) > .3f);
+            Check(walkers.Count > 50 && off <= walkers.Count / 50, $"{walkers.Count} creatures walk in {zone}, {off} of them more than 30 cm off the ground of this game");
+            Check(told.Count > 50 && far <= told.Count / 50, $"the second player hears of {told.Count}, {far} of them off the ground");
+
+            // Somebody who logged out on the old ground.
+            var player = world.Player!;
+            Vector3 stood = player.GlobalPosition, open = walkers.Values.Select(n => new Vector3(n.WorldX, n.WorldY, n.WorldZ)).First(p => Off(p.X, p.Y, p.Z) < .05f && MathF.Abs(world.HighestFloor(p.X, p.Z, p.Y, 1f, 30f) - p.Y) < .1f);
+            foreach (float below in new[] { .5f, 1.5f, 2.4f })
+            {
+                new CharacterSave { Zone = zone, Location = [open.X, open.Y - below, open.Z, 0f] }.Place(world);
+                await Wait(1.5);
+                float up = player.GlobalPosition.Y - world.ClosestFloor(player.GlobalPosition.X, player.GlobalPosition.Z, player.GlobalPosition.Y, 5f, float.NaN);
+                Check(up is > -.05f and < .4f && MathF.Abs(player.GlobalPosition.Y - open.Y) < 1f, $"saved {below:0.0} m under the ground, the player stands {up:0.00} m over it");
+            }
+            player.TeleportTo(stood);
         }
     }
 

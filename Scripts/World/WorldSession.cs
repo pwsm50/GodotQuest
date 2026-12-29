@@ -864,6 +864,14 @@ public sealed partial class WorldSession
         return SampleTriangles(_collisionFaces, candidates, x, z, hint, tolerance, tolerance, missing ?? hint, true);
     }
 
+    /// <summary>
+    /// A place that was saved before the ground was rounded can lie up to 2.5 m under it now. Gives the floor above such a place,
+    /// and otherwise the place itself.
+    /// </summary>
+    internal Vector3 AboveNewGround(Vector3 feet)
+        => OutdoorZones.HasRoundedGround(ZoneCode) && float.IsNaN(ClosestFloor(feet.X, feet.Z, feet.Y, .3f, float.NaN))
+            && ClosestFloor(feet.X, feet.Z, feet.Y, 2.6f, float.NaN) is var floor && floor > feet.Y ? feet with { Y = floor } : feet;
+
     /// <summary>Like ClosestFloor, but steep roofs and slopes count too. NaN when there is nothing.</summary>
     internal float ClosestSlope(float x, float z, float hint, float tolerance)
         => _collisionFaces != null && _floorGrid.TryGetValue((Cell(x), Cell(z)), out var candidates)

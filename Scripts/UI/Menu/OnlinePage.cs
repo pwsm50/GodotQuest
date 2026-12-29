@@ -103,8 +103,7 @@ internal sealed partial class OnlinePage : Control
         string state;
         try
         {
-            var (players, room) = await OnlineClient.AskAsync(this, server);
-            state = $"{players} of {room} playing";
+            state = $"{await OnlineClient.AskAsync(this, server)} playing";
         }
         catch (OnlineException ex) { state = ex.Final ? "Another version" : "Offline"; }
         if (IsInstanceValid(says)) says.Text = $"{server.Account}   ·   {state}{more}";

@@ -90,13 +90,15 @@ internal enum Msg : byte
 internal static class Wire
 {
     /// <summary>Raise this whenever a message changes. Game and server have to agree on it.</summary>
-    internal const int Protocol = 80;
+    internal const int Protocol = 82;
     internal const int DefaultPort = 27960;
     internal const uint Magic = 0x43435145;
     /// <summary>The certificate carries this name, whatever the address of the server.</summary>
     internal const string CertificateName = "camp-check-server";
 
     internal const int Steady = 0, Quick = 1, Channels = 2;
+    /// <summary>As many as the network library can hold. It is no limit on players of the game's own: how many a server carries depends on its computer.</summary>
+    internal const int MostConnections = 4095;
     internal const int MaxBeforeLogin = 1024;
     internal const int MaxMessage = 2 * 1024 * 1024;
     /// <summary>The largest character, unpacked.</summary>

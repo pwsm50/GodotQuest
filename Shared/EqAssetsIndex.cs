@@ -315,7 +315,7 @@ public static class CacheLayout
     public static string ZoneMetaPath(string cacheRoot, string zoneCode)
         => Path.Combine(cacheRoot, zoneCode, CacheFormat.ZoneMetaFileName);
 
-    /// <summary>True when zone.json exists and was written by the current converter format.</summary>
+    /// <summary>True when zone.json exists and was written by the current converter format, with the ground as it is now.</summary>
     public static bool IsCacheCurrent(string cacheRoot, string zoneCode)
     {
         string path = ZoneMetaPath(cacheRoot, zoneCode);
@@ -325,7 +325,8 @@ public static class CacheLayout
             using JsonDocument doc = JsonDocument.Parse(File.ReadAllText(path));
             return doc.RootElement.TryGetProperty("formatVersion", out JsonElement version)
                 && version.ValueKind == JsonValueKind.Number
-                && version.GetInt32() == CacheFormat.Version;
+                && version.GetInt32() == CacheFormat.Version
+                && (doc.RootElement.TryGetProperty("groundVersion", out JsonElement ground) ? ground.GetInt32() : 0) == OutdoorZones.GroundVersionOf(zoneCode);
         }
         catch
         {

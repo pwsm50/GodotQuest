@@ -87,10 +87,10 @@ internal static class AheadChecks
         CampCheckApp.AheadInChecks = true;
         var world = app.World!;
         var player = world.Player!;
-        player.TeleportTo(Off(world, There, 60));
+        player.TeleportTo(Off(world, There, 75));
         await Wait(1);
-        Check(app.AheadForTest == null, "60 m from the line nothing loads");
-        Check(CampCheckApp.AheadMeters(2) == 30 && CampCheckApp.AheadMeters(12) is > 80 and < 90 && CampCheckApp.AheadMeters(50) == 100, "it begins further away for somebody who runs faster, up to 100 m");
+        Check(app.AheadForTest == null, "75 m from the line nothing loads");
+        Check(CampCheckApp.AheadMeters(2) == 30 && CampCheckApp.AheadMeters(8) is > 75 and < 85 && CampCheckApp.AheadMeters(50) == 100, "it begins further away for somebody who runs faster, up to 100 m");
         int loose = Loose();
         var known = Roots();
         player.TeleportTo(Off(world, There, 25));
@@ -99,10 +99,10 @@ internal static class AheadChecks
         await Until(() => app.AheadReady, "the zone ahead", 60);
         Check(app.World == world && player.InputEnabled && MobCatalog.Here == Here && app.LoadingForTest == null, $"{There} is loaded ahead in {(Time.GetTicksMsec() - began) / 1000.0:0.0} s, and the player goes on in {app.World!.ZoneCode}");
         int most = Loose();
-        player.TeleportTo(Off(world, There, 60));
+        player.TeleportTo(Off(world, There, 75));
         await Wait(2);
         Check(app.AheadReady, "a short way off it stays");
-        player.TeleportTo(Off(world, There, 130));
+        player.TeleportTo(Off(world, There, 180));
         await Until(() => app.AheadForTest == null, "it to go", 2);
         await Freed(loose, known, 5, $"far away it is dropped, with all its {most - loose} parts");
 
@@ -134,7 +134,7 @@ internal static class AheadChecks
         Check(app.AheadForTest == null, "the zone they came from does not load while they stand there");
 
         // Straight over, before the zone is there.
-        player.TeleportTo(Off(app.World, Here, 60));
+        player.TeleportTo(Off(app.World, Here, 75));
         await Wait(1);
         player.TeleportTo(Off(app.World, Here, 20));
         await Until(() => app.AheadForTest != null, "the way back to load", 3);
@@ -212,7 +212,7 @@ internal static class AheadChecks
         }
         async Task Leave(string to)
         {
-            app.World!.Player!.TeleportTo(Off(app.World, to, 120));
+            app.World!.Player!.TeleportTo(Off(app.World, to, 180));
             await Until(() => app.AheadForTest == null, "nothing ahead", 5);
         }
         async Task Cross(string to)
@@ -238,14 +238,14 @@ internal static class AheadChecks
             for (int i = 0; i < int.Parse(zones[2]) * 2; i++)
             {
                 string to = i % 2 == 0 ? zones[1] : start;
-                app.World!.Player!.TeleportTo(Off(app.World, to, 60));
+                app.World!.Player!.TeleportTo(Off(app.World, to, 75));
                 for (ulong end = Time.GetTicksMsec() + 600; Time.GetTicksMsec() < end;) await Frame();
                 app.World.Player.TeleportTo(Off(app.World, to, 20));
                 CampCheckApp.AheadStage = zones[3] == "usual" ? 0 : 3;
                 if (CampCheckApp.AheadStage > 0) await Until(() => app.AheadReady, "the zone ahead", 60);
                 if (zones[3] == "drop")
                 {
-                    app.World.Player.TeleportTo(Off(app.World, to, 120));
+                    app.World.Player.TeleportTo(Off(app.World, to, 180));
                     await Until(() => app.AheadForTest == null, "it to go", 5);
                     CampCheckApp.AheadStage = 0;
                     app.World.Player.TeleportTo(Off(app.World, to, 20));
@@ -278,7 +278,7 @@ internal static class AheadChecks
                 await Measure($"loading {to} ahead, {part}", () => app.AheadReady, 0);
                 await Measure($"standing with {to} ahead, {part}", () => true, 4);
                 if (stage == 3) break;
-                app.World.Player.TeleportTo(Off(app.World, to, 120));
+                app.World.Player.TeleportTo(Off(app.World, to, 180));
                 await Measure($"dropping {to}", () => app.AheadForTest == null, 2);
                 CampCheckApp.AheadStage = 0;
             }

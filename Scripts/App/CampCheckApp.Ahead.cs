@@ -14,8 +14,8 @@ namespace CampCheck;
 // creatures and windows. Crossing then only swaps the two. docs/reference/zone-lines.md.
 public abstract partial class CampCheckApp
 {
-    /// <summary>Loading takes four to six seconds, so it begins this long before the player can be there, within these distances.</summary>
-    private const float SecondsBefore = 7f, NearestMeters = 30f, FurthestMeters = 100f;
+    /// <summary>Loading takes four to seven seconds, so it begins this long before the player can be there, within these distances.</summary>
+    private const float SecondsBefore = 10f, NearestMeters = 30f, FurthestMeters = 100f;
     /// <summary>What was loaded is kept until the player has been so many times further away for a while, or at once from the second on.</summary>
     private const float LeftTimes = 1.5f, FarTimes = 3f;
     private const double AwaySeconds = 10, LookSeconds = .25;
