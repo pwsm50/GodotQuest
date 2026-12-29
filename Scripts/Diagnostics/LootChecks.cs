@@ -18,8 +18,13 @@ internal static class LootChecks
         var pouch=inv.Root.Slots[2]!;
         var child=inv.Root.Slots[3]!;
         Check(inv.Move(inv.Root,3,pouch,0) && !inv.Move(inv.Root,2,child,0),"nested bag cycle");
-        Check(inv.Move(inv.Root,0,child,0) && child.Slots[0]?.Count==20,"nested stack");
-        Check(inv.Store("silk_thread",500)==100,"full inventory remainder");
+        int Bones()=>inv.Root.Contents().Where(x=>x.Id=="bone_chip").Sum(x=>x.Count);
+        Check(!inv.Move(inv.Root,0,child,0) && !inv.Split(inv.Root,0,child,0,5) && child.Slots[0]==null && inv.Root.Slots[0]?.Count==20 && Bones()==21,"nothing goes into a bag inside a bag, and nothing is lost or doubled by trying");
+        // Saves from before that rule may have things in there. They stay and can be taken out.
+        (child.Slots[0],inv.Root.Slots[0])=(inv.Root.Slots[0],null);
+        Check(inv.Move(child,0,inv.Root,0) && child.Slots[0]==null && Bones()==21,"nested stack comes out");
+        (child.Slots[0],inv.Root.Slots[0])=(inv.Root.Slots[0],null);
+        Check(inv.Store("silk_thread",500)==200 && child.Slots.Skip(1).All(x=>x==null) && Bones()==21,"full inventory remainder");
         Check(Currency.Format(1234)=="1p  2g  3s  4c","currency");
         var game=world.Gameplay!;
         var ledger=game.Loot;
