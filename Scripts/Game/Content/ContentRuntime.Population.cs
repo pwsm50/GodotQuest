@@ -334,7 +334,7 @@ public sealed partial class ContentRuntime
             open.Add(e);
             total += e.Weight;
         }
-        if (_copy != null && point.Group.Entries.Where(e => _copy.Bosses.Contains(e.Type)).ToList() is { Count: > 0 } bosses) (open, total) = (bosses, bosses.Sum(e => e.Weight));
+        if (_copy != null && point.Group.Entries.Where(e => _copy.Bosses.Contains(e.Type) || _copy.Keep.Contains(e.Type)).ToList() is { Count: > 0 } bosses) (open, total) = (bosses, bosses.Sum(e => e.Weight));
         float roll = _rolls.NextSingle() * total;
         int type = 0;
         foreach (var e in open)

@@ -20,6 +20,7 @@ internal sealed partial class GameServer
         internal int[] Absent = [];
         /// <summary>Who was there while a boss fought.</summary>
         internal readonly Dictionary<int, HashSet<string>> Fought = [];
+        internal readonly HashSet<int> Fallen = [];
         internal double EnterBy;
         internal bool Opened;
     }
@@ -32,7 +33,7 @@ internal sealed partial class GameServer
 
     private IReadOnlyDictionary<int, long>? WaitsOf(Guest guest) => guest.Account?.Debug == true ? null : _store.RaidWaits.GetValueOrDefault(guest.Character);
 
-    private void AskForCopy(Guest guest, string key)
+    private void AskForCopy(Guest guest, string key, bool able)
     {
         if (guest.Look == null) return;
         string place = "";
@@ -50,12 +51,13 @@ internal sealed partial class GameServer
             var waits = RaidCopies.Waits(gate, WaitsOf(guest));
             if (copy != null)
             {
-                bool Lives(int boss) => _zones.TryGetValue(copy.Place, out var zone) ? zone.Game.IsAliveHere(boss) : !copy.Absent.Contains(boss);
+                bool Lives(int boss) => gate.Later.Any(s => s.Boss == boss) ? !copy.Fallen.Contains(boss) : _zones.TryGetValue(copy.Place, out var zone) ? zone.Game.IsAliveHere(boss) : !copy.Absent.Contains(boss);
                 // Somebody may help with what they need not wait for, and look at what is already beaten.
                 var alive = gate.Bosses.Where(Lives).ToList();
                 if (alive.Count > 0 && waits.Where(w => alive.Contains(w.Boss)).ToList() is var still && still.Count == alive.Count) problem = RaidCopies.Wait(gate, still);
             }
             else if (RaidCopies.WhyNotOpen(gate, WaitsOf(guest)) is { } no) problem = no;
+            else if (!able) problem = RaidCopies.Lacks(gate);
             else if (_store.Settings.MostCopies > 0 && _copies.Count >= _store.Settings.MostCopies) problem = "The host allows no more private raids at the moment.";
             else
             {
@@ -115,6 +117,7 @@ internal sealed partial class GameServer
     private void BossFell(Copy copy, int boss)
     {
         if (!copy.Gate.Bosses.Contains(boss)) return;
+        copy.Fallen.Add(boss);
         var all = PresentIn(copy).ToHashSet();
         if (copy.Fought.Remove(boss, out var fought)) all.UnionWith(fought);
         long now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(), until = now + (copy.Gate.WaitHours > 0 ? copy.Gate.WaitHours : _store.Settings.RaidWaitHours) * 3_600_000L;

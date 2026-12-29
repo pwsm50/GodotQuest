@@ -5,6 +5,7 @@
 - Nagafen, Vox, Phinigel and Master Yael can be fought in private. Click the portcullis of Nagafen's lair, the rock in front of Vox's tunnel, the new crystal in the water beside Phinigel's chamber, or the rock at the bottom of the Hole, and choose Private. Your raid or group clicks the same entrance and joins you.
 - Only the boss is in there, and it waits until somebody comes close: halfway over Nagafen's bridge, or the mouth of Vox's room.
 - Whole raid zones ask on the way in, and their private copies are complete: Fear, Hate, Sky, Veeshan's Peak, Growth, the Temple of Veeshan, the Sleeper's Tomb, Vex Thal, and in the Planes of Power Terris Thule's lair, the Temple of Marr, the elemental planes and the Plane of Time.
+- Crystals near the single raid bosses from Kunark to the Planes of Power lead to private copies as well: from Trakanon and the roaming dragons over the Avatar of War, the Emperor of Ssraeshza and Seru to Solusek Ro and the Zeks. They have only been tried in stand-in zones.
 - The prismatic egg leads to a private Arena. There the day of rest is each character's own.
 - After a victory everybody who was there waits 3 days before fighting that boss in private again. The bosses of the open world are as before.
 - Hosts can change the wait with `raidwait` and set a limit with `copies`. There is none at first.

@@ -679,7 +679,9 @@ public partial class GameplaySession
 
         internal void BringUnseen()
         {
-            foreach (var def in Scripted!.Triggers) Bring(def);
+            // In a lair only those come who take part in the fight. Others would fill it with their creatures.
+            var gate = _game._world.Gate is { Whole: false, Everybody: false } lair ? lair : null;
+            foreach (var def in Scripted!.Triggers) if (gate == null || gate.Keep.Contains(def.Creature!.Id)) Bring(def);
         }
 
         private void Bring(NpcDef def)
@@ -979,6 +981,7 @@ public partial class GameplaySession
         public override int Standing(int faction) => _game.Factions.Value(faction);
         public override int StandingWith(SpawnedNpc npc) => _game.Factions.Value(FactionTable.Primary(npc.Def.FactionGroup));
         public override void ChangeStanding(int faction, int amount) => _game.Factions.Add(faction, amount);
+        public override bool IsCopy => _game._world.Copy != null;
         public override QuestMemory Memory => _game.QuestRecord.Memory;
 
         // ---- things

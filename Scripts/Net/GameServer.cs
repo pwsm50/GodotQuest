@@ -315,7 +315,7 @@ internal sealed partial class GameServer : Node
                 foreach (var near in _guests.Values.Where(g => g.Playing && ZoneCopy.CodeOf(g.Zone) == ZoneCopy.CodeOf(guest.Zone))) TellRain(near);
                 break;
             case >= Msg.Party and <= Msg.Aid: HandleParty(guest, kind, r); break;
-            case Msg.CopyAsk: AskForCopy(guest, r.ReadShort()); break;
+            case Msg.CopyAsk: AskForCopy(guest, r.ReadShort(), r.ReadBoolean()); break;
             case >= Msg.Graves and <= Msg.Consent: HandleGrave(guest, kind, r); break;
             case >= Msg.TradeAsk and <= Msg.TradeEnd: HandleTrade(guest, kind, r); break;
             case >= Msg.StallOpen and <= Msg.StallSold: HandleStall(guest, kind, r); break;

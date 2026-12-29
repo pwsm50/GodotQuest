@@ -33,10 +33,38 @@ public partial class GameplaySession
     /// <summary>Leaves only the bosses in the zone, unless the copy is one of everybody.</summary>
     private static void KeepBosses(ZoneContentDef def, RaidGate gate)
     {
-        if (gate.Whole) return;
+        if (gate.Whole || gate.Everybody) return;
         def.Npcs.RemoveAll(n => n.Point is not { } point
-            || !(point.Event != null ? point.Event.Spawn.Concat(point.Event.Sets.SelectMany(s => s.Types)) : point.Group.Entries.Select(e => e.Type)).Any(gate.Bosses.Contains));
+            || !(point.Event != null ? point.Event.Spawn.Concat(point.Event.Sets.SelectMany(s => s.Types)) : point.Group.Entries.Select(e => e.Type)).Any(t => gate.Bosses.Contains(t) || gate.Keep.Contains(t)));
+        if (gate.Brings is not { } boss || def.Scripted?.Types.GetValueOrDefault(boss.Boss) is not { } type) return;
+        var group = new SpawnGroup { Id = -ReadyPoint, Entries = [new(boss.Boss, 100, -1, -1)] };
+        def.Npcs.Add(new NpcDef
+        {
+            Id = $"{gate.Zone}_ready_{boss.Boss}", HasEqCoords = true, EqX = boss.X, EqY = boss.Y, EqZ = boss.Z, SpawnYaw = boss.Heading * MathF.Tau / 512 - MathF.PI / 2, RespawnSeconds = 1e6f,
+            RoamPathId = boss.Route > 0 ? $"{gate.Zone}_grid_{boss.Route}" : null, Point = new SpawnPoint { Id = -ReadyPoint, Zone = def.Scripted, Group = group, RespawnSeconds = 1e6f },
+        }.As(type, type.Level));
     }
+
+    private const int ReadyPoint = 90000;
+
+    /// <summary>
+    /// The scripts of a copy in a private world start anew when the player comes back into it. The next boss of a fight whose first ones are
+    /// already dead would never come then, so it is there at once.
+    /// </summary>
+    private void ResumeFight()
+    {
+        if (_world.Gate is not { Later.Length: > 0 } gate || Online != null || IsServer) return;
+        bool Fell(int type) => Content.Npcs.Where(n => n.Def.NpcTypeId == type).ToList() is { Count: > 0 } all ? all.All(n => !n.IsAlive) : RaidWaits.ContainsKey(type);
+        foreach (var stage in gate.Later)
+        {
+            if (stage.After == 0 || IsAliveHere(stage.Boss) || RaidWaits.ContainsKey(stage.Boss) || !Fell(stage.After)) continue;
+            BringStage(stage);
+            return;
+        }
+    }
+
+    internal bool CarriesForTest(int item) => _questWorld.Has(item);
+    internal void BringStage(RaidStage stage) => _questWorld.Spawn(stage.Boss, 0, new(stage.X, stage.Y, stage.Z, stage.Heading));
 
     /// <summary>A private copy has just been made. Bosses that the character has to wait for are not in it.</summary>
     private void BeginCopy()
@@ -84,7 +112,7 @@ public partial class GameplaySession
         AddChild(Gate);
         foreach (var gate in RaidGates.In(_world.ZoneCode))
         {
-            if (gate.Crystal is not { } spot || _mapper == null) continue;
+            if (gate.Crystal is not { } spot || _mapper == null || _world.Gate is { } own && own != gate) continue;
             var crystal = new DragonEgg(crystal: true);
             _world.WorldRoot.AddChild(crystal);
             Vector3 at = _mapper.ToWorld(spot.X, spot.Y, spot.Z);
@@ -155,7 +183,7 @@ public partial class GameplaySession
         string who = Parties.InRaid(Character) ? "for your raid" : Parties.Own is { Members.Count: > 1 } ? "for your group" : "for you alone";
         var waits = Escape.DebugEnabled ? [] : RaidCopies.Waits(gate, RaidWaits);
         string detail = $"Private is a copy {who}.";
-        if (waits.Count == gate.Bosses.Length && waits.Count > 0) detail += $" Your wait there ends in {Game.Social.Persona.Span(waits.Min(w => w.Seconds))}.";
+        if (waits.Count > 0 && (waits.Count == gate.Bosses.Length || gate.Later.Length > 0)) detail += $" Your wait there ends in {Game.Social.Persona.Span(waits.Min(w => w.Seconds))}.";
         else if (waits.Count > 0) detail += $" {waits.Count} of its {gate.Bosses.Length} bosses would be missing, because you have beaten {(waits.Count == 1 ? "it" : "them")}.";
         Gate.Ask(gate.Name, detail, open != null ? "Open World" : "Stay", () => AskForCopy(gate, spot), () => open?.Invoke(),
             () => Character.IsAlive && _world.Player is { } p && p.GlobalPosition.DistanceTo(at) < 12f);
@@ -168,15 +196,17 @@ public partial class GameplaySession
         if (!Character.IsAlive || _asksCopy) return;
         _copySpot = spot;
         if (WhyNotGo(gate.Zone) is { } closed) { ShowMessage(closed, 4.0); return; }
+        bool able = gate.Item == 0 || Escape.DebugEnabled || _questWorld.Has(gate.Item);
         if (Online != null)
         {
             _asksCopy = true;
-            Online.Tell(Msg.CopyAsk, w => w.Write(gate.Key));
+            Online.Tell(Msg.CopyAsk, w => { w.Write(gate.Key); w.Write(able); });
             return;
         }
         string? place = KeptCopy(gate);
         if (place == null)
         {
+            if (!able) { ShowMessage(RaidCopies.Lacks(gate), 6.0); Say(ChatKind.System, RaidCopies.Lacks(gate)); return; }
             if (!Escape.DebugEnabled && RaidCopies.WhyNotOpen(gate, RaidWaits) is { } no) { ShowMessage(no, 6.0); Say(ChatKind.System, no); return; }
             place = ZoneCopy.Make(gate);
         }
@@ -262,6 +292,7 @@ public partial class GameplaySession
     {
         if (_copiesSwept || Entering) return;
         _copiesSwept = true;
+        ResumeFight();
         // The server says by itself which are gone, once it hears of the corpses.
         if (Online != null) return;
         var kept = KeptCopies();

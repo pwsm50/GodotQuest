@@ -124,7 +124,7 @@ internal sealed partial class QuestEngine
             // ---- what a character's quests remember
             case "set_global": Remember(a.Text(0), a.Text(1), a.Int(2), a.Text(3)); return Nothing;
             case "target_global": Remember(a.Text(0), a.Text(1), 5, a.Text(2)); return Nothing;
-            case "delete_global": World.Memory.Forget(a.Text(0), _current?.Type ?? 0, World.ZoneId); return Nothing;
+            case "delete_global": if (!World.IsCopy || !ForEverybody.Contains(a.Text(0))) World.Memory.Forget(a.Text(0), _current?.Type ?? 0, World.ZoneId); return Nothing;
             case "get_qglobals":
             {
                 int type = (a.Creature(0) ?? _current)?.Type ?? 0;
@@ -232,8 +232,12 @@ internal sealed partial class QuestEngine
     }
 
     /// <param name="scope">Adds up: 1 for every creature, 2 for every character, 4 for every zone.</param>
+    /// <summary>Notes that bring the next stage of a fight in Kael and in Ssraeshza Temple when the zone starts anew.</summary>
+    private static readonly HashSet<string> ForEverybody = ["Idol", "Avatar", "Rhag", "Lich"];
+
     private void Remember(string name, string value, int scope, string lasts)
     {
+        if (World.IsCopy && ForEverybody.Contains(name)) return;
         long now = World.Date, unit = lasts.Length == 0 ? 0 : char.ToUpperInvariant(lasts[0]) switch { 'S' => 1, 'M' => 60, 'H' => 3600, 'D' => 86400, 'Y' => 31536000, _ => 0 };
         long ends = unit > 0 && long.TryParse(lasts[1..], out long count) ? now + count * unit : 0;
         World.Memory.Set(name, value, (scope & 1) != 0 ? 0 : _current?.Type ?? 0, (scope & 4) != 0 ? 0 : World.ZoneId, ends);

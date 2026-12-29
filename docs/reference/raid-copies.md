@@ -19,8 +19,38 @@ At the entrance of a raid the player chooses between the open world and a privat
 | Lady Vox | The rock in front of her tunnel, the only one that opens | The mouth of her room, 110 units from her |
 | Master Yael | The rock at the bottom of the Hole | 120 units from him, half of the way |
 | Phinigel Autropos | A crystal in the water of the passage beside his chamber | His own 30 m |
-
 | Nagafen and Vox together | The prismatic egg, for those who have beaten both. In the private Arena a click calls them, and leads out once they are beaten. The wait is always a day, for each character, and the egg of the open world does not rest | - |
+
+All later bosses have a crystal, because their rooms could not be looked at yet. Later testing may move them or turn doors into entrances.
+
+| Zone | Bosses | Remarks |
+|---|---|---|
+| Old Sebilis | Trakanon | Before his lair. He notices nobody farther away than 150 units |
+| Karnor's Castle | Venril Sathir | |
+| Chardok | Overking Bathezid | On the gallery above his court |
+| Trakanon's Teeth | Emperor Ganak | |
+| Dreadlands, Emerald Jungle, Skyfire | Gorenaire, Severilous, Talendor | At least 850 units from the whole route of the dragon, which notices players from 600. In the copy from 150 |
+| Timorous Deep | Faydedar | In the water, 500 units from his route |
+| Kael | The Statue, the Idol and the Avatar of War | One fight in three stages. The last two come outside, in the city |
+| Kael | Derakor, King Tormax | Derakor has his two temple guards with him |
+| Icewell Keep, Skyshrine, Velketor's Labyrinth, Dragon Necropolis | The Dain, Yelinak, Velketor, Zlandicar | |
+| Cobalt Scar, Western Wastes, Wakening Land, Iceclad | Kelorek`Dar, Klandicar, Sontalak, Wuoshi, Lodizal | Clear of their routes |
+| Sanctus Seru | Lord Inquisitor Seru, the four Praesertums | |
+| Ssraeshza Temple | The Emperor | The Blood comes first, then he does after some minutes |
+| Ssraeshza Temple | High Priest, Xerkizh, the Arch Lich | The Arch Lich is the third of three: Rhag`Zhezum, Rhag`Mozdezh, Arch Lich Rhag`Zadune |
+| Akheva Ruins | Shei Vinitras, the Insanity Crawler, the Itraer Vius, the Va`Dyn | Shei comes in two stages |
+| Grieg's End, the Deep, Umbral Plains | Grieg, the Overfiend, the Burrower, Zelnithak | The Burrower comes after waves of half an hour |
+| Plane of Disease | Grummus | |
+| Plane of Innovation | The Manaetic Behemoth | It wakes after ten of the clockwork devices |
+| Plane of Valor | Aerin`Dar | Whoever opens the copy carries the Crystalline Globe |
+| Plane of Justice | The Seventh Hammer | Whoever opens it carries the Mark of Justice |
+| Crypt of Decay | Bertoxxulous | He stands ready in the copy, without the long event before him |
+| Plane of Torment | Saryrn with Sorrowsong, the Keeper of Sorrows | |
+| Bastion of Thunder | Evynd, Emmerik and Agnarr in his tower | Whoever opens it carries the Symbol of Torden |
+| Tower of Solusek Ro | Solusek Ro, Jiva, Arlyxir, Rizlona, Xuzl, the Protector of Dresolik | The crystal for Solusek Ro stands behind the door that asks for his flags |
+| Drunder | Tallon Zek, Vallon Zek, Rallos Zek | The copy for Rallos holds the whole zone, because his fight needs it |
+
+Left out are raid creatures who are not raids of their own: Ulump Pujluk, the Seer, Jaled Dar's shade, King Raja Kerrath, the Tribunal, the commanders in Ssraeshza Temple, the giants on the ground of the Bastion, and the lesser named of the Planes of Storms, Nightmare and Decay.
 
 Whole zones, by the way in: Plane of Fear, Plane of Hate, Plane of Sky, Veeshan's Peak, Plane of Growth, Temple of Veeshan, Sleeper's Tomb, Vex Thal, the Lair of Terris Thule, the Temple of Marr, the Planes of Fire, Air, Water and Earth, Ragrax, and the Plane of Time behind the sundials. Their places in front, for corpses and for logging in again, are where their exits lead. Hate has no exit, so it is East Freeport, as for the Plane of Sky.
 
@@ -30,7 +60,8 @@ Whole zones, by the way in: Plane of Fear, Plane of Hate, Plane of Sky, Veeshan'
 
 ## How it works
 
-- A raid is a `RaidGate` in `Scripts/Game/Content/RaidGates.cs`: zone, the two places, bosses, door or crystal, the line. `Whole` keeps every creature of the zone. A new raid needs only a line there.
+- A raid is a `RaidGate` in `Scripts/Game/Content/RaidGates.cs`: zone, the two places, bosses, door or crystal, the line. `Whole` keeps every creature of the zone. `Keep` names those who take part in the fight, `Later` the bosses whom a script brings, `Item` what the way in asks for. A new raid needs only a line there. `Lair` makes one with a crystal, and its places are where creatures stand or walk in the zone's data, so there is ground.
+- Bosses who come one after the other are one fight: whoever waits for one of them cannot open it. In a private world the scripts start anew when the player comes back, so `ResumeFight` brings the boss who is next.
 - A copy has a name such as `soldungb~nagafen~6b3337600007`: zone, raid, time. `WorldSession.ZoneCode` is still the zone, for everything about content, and `WorldSession.Place` is the copy, or the zone outside of one. **Whatever asks "is this the same place" uses `Place`, whatever asks "which zone is this" uses `ZoneCode`.** `ZoneCopy.CodeOf` and `ZoneCopy.KeyOf` turn a name that may be either into one of them.
 - In a copy nothing comes back after its death, except what the death of something else brings. `RaidGates.ByZone` finds a whole zone, and `ComeToRaidZone` asks on the way in. Their bosses are all creatures marked as raid bosses in the zone's data. A place shared by several creatures always holds the boss.
 - On a server, `GameServer.Copies.cs` decides who may enter which copy. A game asks with `CopyAsk` and hears `CopyOpen` with the name or the reason. `Enter` checks it again. Each copy is a `SharedZone` of its own. `CopyGone` tells every game that one has closed, and each moves its own corpses. The server keeps the waits in `raidwaits` and tells them with `RaidWaits`.
@@ -43,4 +74,6 @@ Whole zones, by the way in: Plane of Fear, Plane of Hate, Plane of Sky, Veeshan'
 
 Whole zones and the Arena also pass with stand-ins for the zones. Bosses that need the real water or come from a script are not killed there: Plane of Water, Ragrax and Plane of Time.
 
-Not tried: a raid of real players, the entrances with a real graphics card, and these with their real zones: all whole zones, the Arena.
+The later lairs pass with stand-ins that have a floor wherever a creature stands. With two players on a server only the Avatar of War was run, all three stages of it. So the fights, the stages and the waits are checked, but not whether the crystals stand in good places, whether a wall or a door is in the way, or how it looks.
+
+Not tried: a raid of real players, the entrances with a real graphics card, and these with their real zones: all whole zones, the Arena, everything with a crystal but Phinigel.

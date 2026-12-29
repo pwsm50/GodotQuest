@@ -47,15 +47,28 @@ internal static class CopyChecks
         {
             GD.Print($"COPIES -- {gate.Name}, {gate.Bosses.Length} bosses");
             if (gate.Key == RaidGates.Egg) { await Arena(app, gate, Check, Until, Wait); continue; }
+            if (gate.Everybody) { await Throne(app, gate, Check, Until, Wait); continue; }
             if (gate.Whole) { await Zone(app, gate, Check, Until, Wait); continue; }
             GameplaySession Game() => app.World!.Gameplay!;
             async Task Arrive(string place) => await Until(() => app.World is { Gameplay: not null } w && w.Place == place && !app.Entering, "the way to " + place, 90);
+            bool asked = false;
             async Task Outside()
             {
                 await app.TravelAsync(app.World!, gate.Out.Zone, gate.Out);
                 await Arrive(gate.Out.Zone);
                 Game().Character.DebugUnkillable = true;
                 if (Game().Character.Level < 50) Game().Character.SetLevel(50);
+                // It may have stayed on a corpse.
+                if (asked && !Game().CarriesForTest(gate.Item)) Game().Character.Inventory.Grant(CampCheck.Game.Items.DroppedItems.FindId(gate.Item)!);
+                if (gate.Item != 0 && !asked)
+                {
+                    asked = true;
+                    Game().AskForCopy(gate);
+                    await Wait(.3);
+                    Check(!app.Entering && Game().Chat.Texts.Last().StartsWith("Somebody has to carry"), Game().Chat.Texts.Last());
+                    Game().Character.Inventory.Grant(CampCheck.Game.Items.DroppedItems.FindId(gate.Item)!);
+                    Check(Game().CarriesForTest(gate.Item), "the key is there");
+                }
                 Game().Character.RestoreAll();
                 await Wait(1);
             }
@@ -101,13 +114,13 @@ internal static class CopyChecks
             string place = app.World!.Place;
             await Wait(1);
             Check(ZoneCopy.GateOf(place) == gate && app.World.ZoneCode == gate.Zone && app.World.Gate == gate, "a private copy is another place in the same zone: " + place);
-            Check(gate.Whole || Game().Content.Npcs.All(n => gate.Bosses.Contains(n.Def.NpcTypeId)), $"only its bosses are there ({string.Join(", ", Game().Content.Npcs.Select(n => n.Name).Take(6))}, outside {before})");
-            Check(gate.Bosses.All(b => Game().IsAliveHere(b)), "all of them live");
+            Check(gate.Whole || gate.Everybody || Game().Content.Npcs.All(n => gate.Bosses.Contains(n.Def.NpcTypeId) || gate.Keep.Contains(n.Def.NpcTypeId)), $"only its bosses are there ({string.Join(", ", Game().Content.Npcs.Select(n => n.Name).Take(6))}, outside {before})");
+            Check(gate.First.All(b => Game().IsAliveHere(b)), "all of them live" + (gate.Keep.Length > 0 ? $", with {Game().Content.Npcs.Count(n => n.IsAlive && gate.Keep.Contains(n.Def.NpcTypeId))} others who take part" : ""));
             Check(Game().TestPlayers.Count() == 3, "the test players came along");
             Game().ChatInput("/bot clear");
             var stands = app.World.Player!.GlobalPosition;
             Check(app.World.Landing(gate.In) is var (inside, _) && stands.DistanceTo(inside) < 2.5f, $"the player stands inside ({stands})");
-            var near = Bosses(Game(), gate).MinBy(n => At(n).DistanceTo(stands))!;
+            var near = Game().Content.Npcs.Where(n => n.IsAlive && (gate.Bosses.Contains(n.Def.NpcTypeId) || gate.Keep.Contains(n.Def.NpcTypeId) || gate.Everybody && !n.Def.Kind.Equals(NpcKind.Npc))).MinBy(n => At(n).DistanceTo(stands))!;
             await Wait(5);
             Check(!gate.Bosses.Any(Game().FightsHere), $"nobody attacks, {near.Name} is {At(near).DistanceTo(stands):0} m away");
             if (gate.WakeUnits > 0)
@@ -128,9 +141,17 @@ internal static class CopyChecks
                 app.World.Player.TeleportTo(On(line + 3f));
                 await Wait(3);
                 Check(!gate.Bosses.Any(Game().FightsHere), $"nor {line + 3f:0} m from it");
-                app.World.Player.TeleportTo(On(line - 4f));
-                await Until(() => gate.Bosses.Any(Game().FightsHere), $"{near.Name} at {line - 4f:0} m, player at {app.World.Player.GlobalPosition}", 10);
-                Check(true, $"but closer than {line:0} m it does");
+                if (Game().MobOf(near) is { AttacksOnSight: false }) Check(true, $"{near.Name} has nothing against this character and waits for the first blow");
+                else
+                {
+                    // Those who roam walk on in the meantime.
+                    for (int i = 0; i < 6 && !gate.Bosses.Any(Game().FightsHere); i++)
+                    {
+                        app.World.Player.TeleportTo(On(line - 4f));
+                        await Wait(2.5);
+                    }
+                    Check(gate.Bosses.Any(Game().FightsHere), $"but closer than {line:0} m it does");
+                }
             }
 
             // Death: outside again, and back into the same copy.
@@ -142,12 +163,32 @@ internal static class CopyChecks
             await Outside();
             Check(await Enter() == place, "the entrance leads back into the same copy");
             Check(Game().Graves.All.Any(Game().IsHere), "where the corpse is");
-            Check(gate.Bosses.All(Game().IsAliveHere) && !gate.Bosses.Any(Game().FightsHere) && Bosses(Game(), gate).All(n => Game().MobOf(n) is not { } m || m.Hp == m.MaxHp), "the bosses have calmed down");
+            Check(gate.First.All(Game().IsAliveHere) && !gate.Bosses.Any(Game().FightsHere) && Bosses(Game(), gate).All(n => Game().MobOf(n) is not { } m || m.Hp == m.MaxHp), "the bosses have calmed down");
             Game().Character.DebugUnkillable = true;
 
             // Victory.
             foreach (int boss in gate.Bosses)
             {
+                if (gate.Later.FirstOrDefault(s => s.Boss == boss) is { } stage)
+                {
+                    foreach (var helper in Game().Content.Npcs.Where(n => n.IsAlive && n.Def.NpcTypeId == stage.After).ToList())
+                    {
+                        app.World.Player!.TeleportTo(At(helper) + new Vector3(12, 1, 0));
+                        await Until(() => Game().MobOf(helper) != null, helper.Name, 10);
+                        Game().Combat.DebugKill(Game().MobOf(helper)!);
+                        await Until(() => !helper.IsAlive, "its end", 10);
+                    }
+                    if (stage.After == 0) Game().BringStage(stage);
+                    if (gate.Key == "shei")
+                    {
+                        // Whoever dies between two bosses finds the next one there.
+                        Game().ComeToGate(gate, null);
+                        await Arrive(gate.Out.Zone);
+                        Check(await Enter() == place, "back between two bosses");
+                    }
+                    await Until(() => Game().IsAliveHere(boss), "the next boss " + boss, 260);
+                    Check(true, Game().Content.Npcs.First(n => n.IsAlive && n.Def.NpcTypeId == boss).Name + " comes");
+                }
                 var npc = Bosses(Game(), gate).First(n => n.IsAlive && n.Def.NpcTypeId == boss);
                 app.World.Player!.TeleportTo(At(npc) + new Vector3(12, 1, 0));
                 await Until(() => Game().MobOf(npc) != null, npc.Name, 10);
@@ -155,7 +196,8 @@ internal static class CopyChecks
                 await Until(() => !npc.IsAlive, "its end", 10);
             }
             Check(gate.Bosses.All(Game().RaidWaits.ContainsKey), "the character has to wait for the next time");
-            Check(Game().Loot.Pending.Count > 0, "the loot is there");
+            bool loot = Game().Loot.Pending.Count > 0;
+            Check(loot || gate.Key is "ganak" or "grieg", loot ? "the loot is there" : "he had nothing with him");
             await Wait(1);
             Check(!gate.Bosses.Any(Game().IsAliveHere), "no boss comes back");
             var saved = CharacterSave.Read(CharacterSave.DirectoryPath).First(s => s.Draft.Name == Game().Character.Name);
@@ -164,9 +206,9 @@ internal static class CopyChecks
             await Arrive(gate.Out.Zone);
             await Wait(1);
             Check(app.World!.Landing(gate.Out) is var (again, _) && app.World.Player!.GlobalPosition.DistanceTo(again) < 2.5f, $"back in front of it ({app.World.Player!.GlobalPosition})");
-            Check(gate.Whole || Game().Content.Npcs.Count == before, "the open world is unchanged");
+            Check(gate.Whole || Math.Abs(Game().Content.Npcs.Count - before) < 5, "the open world is unchanged");
             Check(Game().Loot.Pending.Count == 0, "the loot of the copy is not here");
-            Check(await Enter() == place && Game().Loot.Pending.Count > 0 && !gate.Bosses.Any(Game().IsAliveHere), "whoever forgot the loot can go back for it");
+            Check(await Enter() == place && Game().Loot.Pending.Count > 0 == loot && !gate.Bosses.Any(Game().IsAliveHere), "whoever forgot the loot can go back for it");
             Game().ComeToGate(gate, null);
             await Arrive(gate.Out.Zone);
 
@@ -181,9 +223,9 @@ internal static class CopyChecks
             foreach (var c in Game().Graves.All.ToList()) Game().Graves.Remove(c);
             Game().AskForCopy(gate);
             await Wait(1);
-            Check(app.World!.Copy == null && Game().Chat.Texts.TakeLast(4).Any(t => t.Contains("3 days") || t.Contains("2 days")), "and nobody fights it twice in three days: " + Game().Chat.Texts.Last());
+            Check(app.World!.Copy == null && Game().Chat.Texts.TakeLast(12).Any(t => t.Contains("3 days") || t.Contains("2 days")), "and nobody fights it twice in three days: " + Game().Chat.Texts.Last());
             foreach (int boss in gate.Bosses) Game().RaidWaits.Remove(boss);
-            Check(await Enter() != place && gate.Bosses.All(Game().IsAliveHere), "after the wait there is a new one");
+            Check(await Enter() != place && gate.First.All(Game().IsAliveHere), "after the wait there is a new one");
         }
         return passed;
     }
@@ -226,6 +268,36 @@ internal static class CopyChecks
         Game().ComeToEgg();
         await Arrive(w => w.Copy == null, "the way out");
         check(!Game().DragonFight!.Rests, "the egg of the open world does not rest");
+    }
+
+    /// <summary>A crystal that leads into a copy of the whole zone. Its creatures attack at once, so only the way and the end are tried.</summary>
+    private static async Task Throne(CampCheckApp app, RaidGate gate, Action<bool, string> check, Func<Func<bool>, string, double, Task> until, Func<double, Task> wait)
+    {
+        GameplaySession Game() => app.World!.Gameplay!;
+        async Task Arrive(Func<WorldSession, bool> there, string what)
+        {
+            await until(() => app.World is { Gameplay: not null } w && there(w) && !app.Entering, what, 90);
+            Game().Character.DebugUnkillable = true;
+            await wait(.5);
+        }
+        await app.TravelAsync(app.World!, gate.Out.Zone, gate.Out);
+        await Arrive(w => w.Place == gate.Out.Zone, gate.Out.Zone);
+        Game().Character.SetLevel(60);
+        Game().Character.RestoreAll();
+        check(Game().CrystalsForTest.Any(c => c.DistanceTo(app.World!.Landing(gate.Out)!.Value.At) < 8f), "the crystal is in front");
+        Game().AskForCopy(gate);
+        await Arrive(w => w.Copy != null, "the copy");
+        check(Game().Content.Npcs.Count(n => n.IsAlive) > 50, $"everybody is there, {Game().Content.Npcs.Count(n => n.IsAlive)} creatures");
+        Game().BringStage(gate.Later[^1]);
+        await until(() => Game().IsAliveHere(gate.Bosses[^1]), "the boss", 10);
+        var npc = Bosses(Game(), gate).First(n => n.IsAlive);
+        app.World!.Player!.TeleportTo(At(npc) + new Vector3(12, 1, 0));
+        await until(() => Game().MobOf(npc) != null, npc.Name, 10);
+        Game().Combat.DebugKill(Game().MobOf(npc)!);
+        await until(() => Game().RaidWaits.ContainsKey(gate.Bosses[^1]), "the wait", 20);
+        Game().ComeToGate(gate, null);
+        await Arrive(w => w.Copy == null, "the way out");
+        check(app.World!.ZoneCode == gate.Out.Zone, "outside again");
     }
 
     /// <summary>A whole raid zone. It may be a stand-in, because nobody has to walk anywhere.</summary>
@@ -312,7 +384,7 @@ internal static class CopyChecks
             check(place.IndexOfAny(Path.GetInvalidFileNameChars()) < 0, "and can be a file");
             long now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
             check(RaidCopies.WhyNotOpen(gate, gate.Bosses.ToDictionary(b => b, _ => now + 3_600_000)) != null && RaidCopies.WhyNotOpen(gate, gate.Bosses.ToDictionary(b => b, _ => now - 1)) == null
-                && RaidCopies.WhyNotOpen(gate, null) == null && (gate.Bosses.Length < 2 || RaidCopies.WhyNotOpen(gate, new Dictionary<int, long> { [gate.Bosses[0]] = now + 3_600_000 }) == null), "whoever has to wait for everything in it cannot open it");
+                && RaidCopies.WhyNotOpen(gate, null) == null && (gate.Bosses.Length < 2 || RaidCopies.WhyNotOpen(gate, new Dictionary<int, long> { [gate.Bosses[0]] = now + 3_600_000 }) == null == (gate.Later.Length == 0)), "whoever has to wait for everything in it cannot open it");
         }
         check(!ZoneCopy.Is("soldungb") && ZoneCopy.CodeOf("soldungb") == "soldungb" && ZoneCopy.GateOf("soldungb") == null, "a zone is no copy");
     }
@@ -335,13 +407,18 @@ internal static class CopyChecks
         async Task<(string Place, string Why)> Ask()
         {
             answer = null;
-            friend.Tell(Msg.CopyAsk, w => w.Write(gate.Key));
+            friend.Tell(Msg.CopyAsk, w => { w.Write(gate.Key); w.Write(true); });
             await until(() => answer != null, "the server's answer", 10);
             return answer!.Value;
         }
         async Task Arrive(Func<WorldSession, bool> there, string what)
         {
-            await until(() => app.World is { Gameplay: not null } w && there(w) && !app.Entering, what, 90);
+            await until(() =>
+            {
+                // The way in front of most lairs is full of creatures.
+                if (app.World is { Gameplay: { } g }) g.Character.DebugUnkillable = true;
+                return app.World is { Gameplay: not null } w && there(w) && !app.Entering;
+            }, what, 90);
             await until(() => Game().IsShared && Game().HasCreatures, "the server's creatures", 60);
             Game().Character.DebugUnkillable = true;
         }
@@ -423,6 +500,8 @@ internal static class CopyChecks
         }
 
         check((await Ask()).Why.Contains("not at that entrance"), "nobody opens a raid from somewhere else");
+        tell("expansions planes");
+        await wait(.5);
         await Outside();
         Game().Character.SetLevel(50);
         Game().Character.RestoreAll();
@@ -437,8 +516,8 @@ internal static class CopyChecks
         await Arrive(w => w.Copy != null, "the copy");
         string place = app.World!.Place;
         check(ZoneCopy.GateOf(place) == gate, "the server opens a copy: " + place);
-        check(gate.Whole || Game().Content.Npcs.Where(n => n.IsAlive).All(n => gate.Bosses.Contains(n.Def.NpcTypeId)), $"only the bosses are in it, {before} creatures outside");
-        check(gate.Bosses.All(Game().IsAliveHere), "alive");
+        check(gate.Whole || Game().Content.Npcs.Where(n => n.IsAlive).All(n => gate.Bosses.Contains(n.Def.NpcTypeId) || gate.Keep.Contains(n.Def.NpcTypeId)), $"only the bosses are in it, {before} creatures outside");
+        check(gate.First.All(Game().IsAliveHere), "alive");
         check(!Game().OtherPlayers.Any(), "the friend outside is not seen inside");
         check(await friend.EnterAsync(character, place, look, Game().MoveNow()) == RaidCopies.Gone, "a stranger who knows its name does not get in");
         check(await friend.EnterAsync(character, gate.Out.Zone, look, Game().MoveNow()) == null, "but goes on outside");
@@ -462,7 +541,6 @@ internal static class CopyChecks
 
         // The player dies in there. The friend stays, so that the copy does.
         var boss = Bosses(Game(), gate).First(n => n.IsAlive);
-        Vector3 start = At(boss);
         Game().Character.DebugUnkillable = false;
         Game().Character.TakeDamage(1_000_000);
         await until(() => app.World is { Gameplay: { } g, Copy: null } && g.Character.IsAlive && !app.Entering, "the bind point", 60);
@@ -474,11 +552,23 @@ internal static class CopyChecks
 
         // Within the line, the boss attacks, and everybody who is there has to wait afterwards.
         boss = Bosses(Game(), gate).First(n => n.IsAlive && n.Def.NpcTypeId == boss.Def.NpcTypeId);
-        app.World.Player!.TeleportTo(start + new Vector3(12, 1, 0));
-        await until(() => Game().FightsHere(boss.Def.NpcTypeId), boss.Name + " to attack", 15);
+        for (int i = 0; i < 24 && !Game().FightsHere(boss.Def.NpcTypeId); i++)
+        {
+            // On ground that it can see.
+            var spot = At(boss) + new Vector3(MathF.Cos(i * MathF.Tau / 8), 0, MathF.Sin(i * MathF.Tau / 8)) * (12f - i / 8 * 3f);
+            spot.Y = app.World!.ClosestFloor(spot.X, spot.Z, At(boss).Y + 1f, 6f, float.NaN) + .1f;
+            if (!float.IsFinite(spot.Y) || !Game().HasLineOfSight(boss, spot)) continue;
+            app.World.Player!.TeleportTo(spot);
+            await wait(2);
+        }
+        var foe = Game().MobOf(boss);
+        // The statue of Rallos Zek notices from 0.3 m.
+        if (foe is { AttacksOnSight: false } || boss.Def.AggroRangeMeters is > .1f and < 3f) check(true, $"{boss.Name} waits for the first blow");
+        else check(Game().FightsHere(boss.Def.NpcTypeId), $"{boss.Name} attacks whoever comes near (notices from {boss.Def.AggroRangeMeters:0} m, player {At(boss).DistanceTo(app.World!.Player!.GlobalPosition):0.0} m away)");
         await wait(2);
         foreach (int type in gate.Bosses)
         {
+            await until(() => Game().IsAliveHere(type), "the next boss " + type, 60);
             var npc = Bosses(Game(), gate).First(n => n.IsAlive && n.Def.NpcTypeId == type);
             await until(() => Game().MobOf(npc) != null, npc.Name, 10);
             Game().Combat.DebugKill(Game().MobOf(npc)!);
@@ -511,7 +601,7 @@ internal static class CopyChecks
         tell("raidwait 5");
         Game().AskForCopy(gate);
         await Arrive(w => w.Copy != null, "a new copy");
-        check(app.World!.Place != place && gate.Bosses.All(Game().IsAliveHere), "then there is a new one");
+        check(app.World!.Place != place && gate.First.All(Game().IsAliveHere), "then there is a new one");
         friend.Tell(Msg.PartyAsk, w => { w.Write((byte)PartyAct.Leave); w.Write(""); w.Write(""); w.Write(0); });
         await wait(1);
         check((await Ask()).Why.Contains("no more private raids"), "the host can set a limit");

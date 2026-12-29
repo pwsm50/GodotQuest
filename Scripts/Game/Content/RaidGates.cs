@@ -14,7 +14,7 @@ namespace CampCheck.Game.Content;
 internal sealed record RaidGate(string Key, string Zone, string Name, SpellDestination In, SpellDestination Out)
 {
     /// <summary>The bosses, by creature type. Whoever has beaten one waits before fighting it in a copy again.</summary>
-    internal int[] Bosses { get => _bosses ??= Whole ? Everybody(Zone) : []; init => _bosses = value; }
+    internal int[] Bosses { get => _bosses ??= Whole ? AllOf(Zone) : []; init => _bosses = value; }
     private int[]? _bosses;
     /// <summary>The door that is clicked, or 0 for a crystal in front of the entrance.</summary>
     internal int Door { get; init; }
@@ -23,16 +23,33 @@ internal sealed record RaidGate(string Key, string Zone, string Name, SpellDesti
     internal bool Whole { get; init; }
     /// <summary>The wait after a victory that the host cannot change, or 0 for the usual one.</summary>
     internal int WaitHours { get; init; }
+    /// <summary>Everybody lives in the copy of a place with an entrance of its own, because the fight needs them.</summary>
+    internal bool Everybody { get; init; }
+    /// <summary>Others who take part in the fight. All the rest of the zone stays away.</summary>
+    internal int[] Keep { get; init; } = [];
+    /// <summary>Bosses who come only during the fight, in their order.</summary>
+    internal RaidStage[] Later { get; init; } = [];
+    /// <summary>A boss who stands ready in the copy, although only a long event brings it in the open world.</summary>
+    internal RaidArrival? Brings { get; init; }
+    /// <summary>What somebody must carry to open a copy, because the way to the boss asks for it too, or 0.</summary>
+    internal int Item { get; init; }
+    /// <summary>The bosses who are there from the start.</summary>
+    internal IEnumerable<int> First => Bosses.Where(b => !Later.Any(s => s.Boss == b));
     /// <summary>In a copy the boss notices nobody farther away than this, in EverQuest's units, or 0 for its usual range.</summary>
     internal float WakeUnits { get; init; }
 
     /// <summary>All raid bosses of a zone, also those that a script or another death brings.</summary>
-    private static int[] Everybody(string zone)
+    private static int[] AllOf(string zone)
     {
         var types = (ZonePopulation.Load(zone) ?? ZonePopulation.LoadQuests(zone)).Types.Values;
         return types.Where(t => t.Raid || RaidMobs.Find(t.Id) != null).Select(t => t.Id).Order().ToArray();
     }
 }
+
+/// <summary>Where a boss comes who is not there from the start, in EverQuest's places.</summary>
+/// <param name="After">Its script brings it when these are dead. 0 when something else does.</param>
+internal sealed record RaidStage(int After, int Boss, float X, float Y, float Z, float Heading);
+internal sealed record RaidArrival(int Boss, float X, float Y, float Z, float Heading, int Route);
 
 internal static class RaidGates
 {
@@ -54,6 +71,64 @@ internal static class RaidGates
         new("yael", "hole", "Master Yael's Lair", new("hole", 436, 644, -910, 384), new("hole", 512, 642, -910, 128)) { Bosses = [39138], Door = 181, WakeUnits = 120 },
         // Nagafen and Vox together. The prismatic egg is the entrance, and in the copy it calls them.
         new(Egg, "arena", "The Arena", new("arena", 990, -32, 0, 384), new("arena", 990, -32, 0, 384)) { Bosses = [BothDragons], Whole = true, WaitHours = 24 },
+        // Kunark. The crystals of the dragons that roam stand clear of their whole routes, and in a copy they notice nobody from afar.
+        Lair("trakanon", "sebilis", "Trakanon's Lair", new(-419, -1576, -177), new(-419, -1562, -177)) with { Bosses = [89154], WakeUnits = 150 },
+        Lair("venril", "karnor", "Venril Sathir's Chamber", new(-650, 20, 38), new(-650, 34, 38), new(-664, -125, 34)) with { Bosses = [102010] },
+        Lair("bathezid", "chardok", "Overking Bathezid's Court", new(1079, -827, -176), new(1079, -840, -176), new(1053, -791, -176)) with { Bosses = [103056] },
+        Lair("ganak", "trakanon", "Emperor Ganak's Tomb", new(2480, -3059, -308), new(2480, -3045, -308)) with { Bosses = [95034] },
+        Lair("gorenaire", "dreadlands", "Gorenaire's Hunting Ground", new(2986, 210, 476), new(2986, 224, 476)) with { Bosses = [86000], WakeUnits = 150 },
+        Lair("severilous", "emeraldjungle", "Severilous' Hunting Ground", new(3497, 2503, 5), new(3497, 2517, 5)) with { Bosses = [94002], WakeUnits = 150 },
+        Lair("talendor", "skyfire", "Talendor's Hunting Ground", new(-723, 2673, -86), new(-723, 2687, -86)) with { Bosses = [91093], WakeUnits = 150 },
+        Lair("faydedar", "timorous", "Faydedar's Waters", new(3921, -12602, -131.5f), new(3921, -12588, -131.5f)) with { Bosses = [96089] },
+        // Velious. The statue's fight goes on with the idol and the avatar, outside in the city.
+        Lair("war", "kael", "Temple of Rallos Zek", new(1380, 2556, -24), new(1380, 2542, -24)) with { Bosses = [113000, 113341, 113244], Keep = [113120, 113131, 113352], Later = [new(113000, 113341, 1289, 1300, -90, 259), new(113341, 113244, 1292, 1058, -95, 259)] },
+        Lair("derakor", "kael", "Derakor the Vindicator", new(1289, 1790, -23), new(1289, 1776, -23)) with { Bosses = [113118], Keep = [113120, 113352] },
+        Lair("tormax", "kael", "King Tormax's Throne Room", new(1700, -1738, -156), new(1700, -1724, -156), new(1706, -1669, -156)) with { Bosses = [113215] },
+        Lair("dain", "thurgadinb", "The Dain's Throne Room", new(5, 685, 62), new(5, 699, 62)) with { Bosses = [129003] },
+        Lair("yelinak", "skyshrine", "Lord Yelinak's Hall", new(1565, 2721, -148), new(1565, 2735, -148), new(1971, 2415, -148)) with { Bosses = [114618], WakeUnits = 150 },
+        Lair("velketor", "velketor", "Velketor's Chamber", new(235, 38, 5), new(235, 52, 5), new(132, 55, -38)) with { Bosses = [112025] },
+        Lair("zlandicar", "necropolis", "Zlandicar's Lair", new(-728, 171, -255), new(-728, 185, -255), new(-612, -452, -244)) with { Bosses = [123115], WakeUnits = 200 },
+        Lair("kelorek", "cobaltscar", "Kelorek`Dar's Waters", new(1547, 1087, -50), new(1547, 1101, -50)) with { Bosses = [117000] },
+        Lair("klandicar", "westwastes", "Klandicar's Lair", new(508, -2867, -196), new(508, -2853, -196)) with { Bosses = [120084], WakeUnits = 150 },
+        Lair("sontalak", "westwastes", "Sontalak's Lair", new(947, 1037, -21), new(947, 1051, -21)) with { Bosses = [120005], WakeUnits = 150 },
+        Lair("wuoshi", "wakening", "Wuoshi's Lair", new(-2475, -3121, 27), new(-2475, -3107, 27)) with { Bosses = [119112], WakeUnits = 150 },
+        Lair("lodizal", "iceclad", "Lodizal's Shore", new(2360, 543, -48), new(2360, 557, -48)) with { Bosses = [110003] },
+        // Luclin.
+        Lair("seru", "sseru", "Lord Inquisitor Seru's Chamber", new(-89, -431, 194), new(-89, -417, 194), new(-118, -431, 194)) with { Bosses = [159000] },
+        Lair("matpa", "sseru", "Praesertum Matpa's Hall", new(-620, -994, 158), new(-620, -1008, 158)) with { Bosses = [159035], WakeUnits = 100 },
+        Lair("bikun", "sseru", "Praesertum Bikun's Hall", new(290, 147, 157), new(280, 146, 157)) with { Bosses = [159052], WakeUnits = 100 },
+        Lair("rhugol", "sseru", "Praesertum Rhugol's Hall", new(-745, 146, 157), new(-736, 146, 157)) with { Bosses = [159054], WakeUnits = 100 },
+        Lair("vantorus", "sseru", "Praesertum Vantorus' Hall", new(313, -976, 158), new(326, -960, 158)) with { Bosses = [159055], WakeUnits = 100 },
+        Lair("emperor", "ssratemple", "Emperor Ssraeshza's Chamber", new(629, -292, 402), new(629, -306, 402)) with { Bosses = [162491], Keep = [162054, 162478, 162065, 162189, 162493, 162123, 162124, 162125, 162126, 162127, 162128, 162129, 162130], Later = [new(162189, 162491, 1000, -325, 421, 392)] },
+        Lair("highpriest", "ssratemple", "The High Priest's Chamber", new(76, 252, 250), new(76, 238, 250)) with { Bosses = [162076] },
+        Lair("xerkizh", "ssratemple", "Xerkizh's Chamber", new(256, 131, 250), new(256, 117, 250)) with { Bosses = [162190] },
+        Lair("lich", "ssratemple", "The Arch Lich", new(546, -326, -1), new(560, -326, -1)) with { Bosses = [162178, 162192, 162030], Later = [new(162178, 162192, 644, -280, 152, 196), new(162192, 162030, 420, -144, 270, 0)] },
+        Lair("shei", "akheva", "Shei Vinitras' Chamber", new(-1539, 1080, 14), new(-1539, 1094, 14), new(-1649, 1080, 18)) with { Bosses = [179017], Keep = [179032], Later = [new(179032, 179017, -1736, 1082, 23, 63)] },
+        Lair("crawler", "akheva", "The Insanity Crawler", new(-1042, -1396, 13), new(-1042, -1382, 13)) with { Bosses = [179001] },
+        Lair("itraer", "akheva", "The Itraer Vius", new(-467, -580, 17), new(-481, -580, 17)) with { Bosses = [179037] },
+        Lair("vadyn", "akheva", "The Va`Dyn", new(380, 64, 6), new(394, 64, 6)) with { Bosses = [179178] },
+        Lair("grieg", "griegsend", "Grieg Veneficus' Chamber", new(2377, 185, 116), new(2377, 171, 116), new(2344, 405, 155)) with { Bosses = [163156] },
+        Lair("overfiend", "thedeep", "The Overfiend's Cave", new(2264, -690, -54), new(2276, -676, -54)) with { Bosses = [164078], WakeUnits = 120 },
+        Lair("burrower", "thedeep", "The Burrower's Cave", new(1594, -64, -60), new(1594, -78, -60)) with { Bosses = [164011], Keep = [164098, 164116], Later = [new(0, 164011, 1790, 20, -77, 250)] },
+        Lair("zelnithak", "umbral", "Zelnithak's Lair", new(1122, 485, 28), new(1122, 499, 28)) with { Bosses = [176089] },
+        // The Planes of Power.
+        Lair("grummus", "podisease", "Grummus' Lair", new(1841, -3, 377), new(1825, -10, 377)) with { Bosses = [205091] },
+        Lair("behemoth", "poinnovation", "The Weapon Chamber", new(1013, 0, 2), new(1013, 14, 2)) with { Bosses = [206046], Keep = [206197] },
+        Lair("aerindar", "povalor", "Aerin`Dar's Lair", new(362, 1725, 168), new(362, 1711, 168), new(352, 2172, 33)) with { Bosses = [208074], Keep = [208175, 208176], Item = 25596 },
+        Lair("hammer", "pojustice", "The Seventh Hammer", new(473, 699, 10), new(473, 685, 10), new(76, 1310, 10)) with { Bosses = [201074], Keep = [201423, 201427], Item = 31599 },
+        Lair("bertoxxulous", "codecay", "The Crypt of Bertoxxulous", new(-235, 0, -270), new(-235, 14, -270)) with { Bosses = [200226], Brings = new(200226, 0, 280, -243, 0, 58) },
+        Lair("saryrn", "potorment", "Saryrn's Tower", new(-74, -51, 456), new(-74, -37, 456), new(-62, -134, 580)) with { Bosses = [207001], Keep = [207052] },
+        Lair("sorrows", "potorment", "The Keeper of Sorrows", new(-143, 652, -762), new(-143, 666, -762), new(-175, 479, -760)) with { Bosses = [207015] },
+        Lair("agnarr", "bothunder", "Agnarr's Tower", new(171, 191, -633), new(171, 205, -633), new(-765, -1735, 1270)) with { Bosses = [209054, 209053, 209026], Keep = [209122, 209102, 209034], WakeUnits = 200, Item = 9433 },
+        Lair("solusek", "solrotower", "Solusek Ro's Chamber", new(0, -815, 244), new(0, -830, 244), new(0, -847, 244)) with { Bosses = [212025], Keep = [212041] },
+        Lair("jiva", "solrotower", "Jiva's Chamber", new(-2249, 90, -1091), new(-2249, 104, -1091)) with { Bosses = [212014] },
+        Lair("arlyxir", "solrotower", "Arlyxir's Chamber", new(1728, 1344, 673), new(1728, 1358, 673)) with { Bosses = [212023] },
+        Lair("rizlona", "solrotower", "Rizlona's Chamber", new(-1100, 2124, -908), new(-1100, 2110, -908)) with { Bosses = [212026] },
+        Lair("xuzl", "solrotower", "Xuzl's Chamber", new(1835, -993, 294), new(1835, -1007, 294)) with { Bosses = [212055] },
+        Lair("dresolik", "solrotower", "The Protector of Dresolik", new(1059, 1584, -152), new(1059, 1598, -152)) with { Bosses = [212408], Keep = [212046], Later = [new(212046, 212408, 606, 1584, -152, 64)] },
+        Lair("tallon", "potactics", "Tallon Zek's Hall", new(-455, -1663, 170), new(-455, -1649, 170)) with { Bosses = [214026], WakeUnits = 150 },
+        Lair("vallon", "potactics", "Vallon Zek's Hall", new(-459, 1797, 204), new(-459, 1811, 204)) with { Bosses = [214317], Keep = [214316], Later = [new(214316, 214317, -625, 1980, 204.5f, 64)] },
+        Lair("rallos", "potactics", "Rallos Zek's Throne Room", new(284, 460, 166), new(284, 446, 166)) with { Bosses = [214312], Later = [new(0, 214312, 500, 20, 194, 130)], Everybody = true },
         // Raid zones, asked for on the way in. They have no entrance of their own, only a place in front, where the way out leads or the way in begins.
         WholeZone("fear", "fearplane", "Plane of Fear", new("feerrott", 2605, -2288, 1, 462)),
         // No way leads out of Hate. East Freeport is where those who fall from the Plane of Sky land.
@@ -73,6 +148,17 @@ internal static class RaidGates
         WholeZone("ragrax", "poearthb", "Ragrax, Stronghold of the Twelve", new("poeartha", -1153, 201, 71, 260)),
         WholeZone("time", "potimeb", "Plane of Time", new("potimea", -110, 0, 5, 231)),
     ];
+
+    private readonly record struct Spot(float X, float Y, float Z);
+    /// <summary>
+    /// The lair of one boss behind a crystal. The places are where creatures stand or walk in the zone's data, so there is ground, but most
+    /// of them have not been seen yet.
+    /// </summary>
+    private static RaidGate Lair(string key, string zone, string name, Spot crystal, Spot front, Spot? inside = null)
+    {
+        SpellDestination At(Spot s) => new(zone, s.X, s.Y, s.Z, 0);
+        return new(key, zone, name, At(inside ?? front), At(front)) { Crystal = At(crystal) };
+    }
 
     private static RaidGate WholeZone(string key, string zone, string name, SpellDestination front)
         => new(key, zone, name, ZoneExits.SafePoint(zone) ?? new(zone, 0, 0, 0, 0), front) { Whole = true };
@@ -127,8 +213,11 @@ internal static class RaidCopies
     internal static string? WhyNotOpen(RaidGate gate, IReadOnlyDictionary<int, long>? until)
     {
         var waits = Waits(gate, until);
-        return gate.Bosses.Length > 0 && waits.Count == gate.Bosses.Length ? Wait(gate, waits) : null;
+        // Bosses who follow one another are one fight.
+        return gate.Bosses.Length > 0 && (gate.Later.Length > 0 ? waits.Count > 0 : waits.Count == gate.Bosses.Length) ? Wait(gate, waits) : null;
     }
+
+    internal static string Lacks(RaidGate gate) => $"Somebody has to carry {Quests.QuestRecord.NameOf(gate.Item)} to open {gate.Name} in private.";
 
     internal static string Wait(RaidGate gate, List<(int Boss, double Seconds)> waits)
         => $"You have beaten {(gate.Key == RaidGates.Egg ? "both dragons" : gate.Bosses.Length == 1 ? "this boss" : "a boss of this place")}. You can enter {gate.Name} in private again in {Social.Persona.Span(waits.Min(w => w.Seconds))}.";

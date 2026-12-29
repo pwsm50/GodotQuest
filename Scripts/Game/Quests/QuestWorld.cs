@@ -26,6 +26,8 @@ internal abstract class QuestWorld
     // ---- the zone
     public abstract string Zone { get; }
     public abstract int ZoneId { get; }
+    /// <summary>A private copy of a zone. What is noted there for everybody, such as the next stage of a fight, must not reach the open world.</summary>
+    public virtual bool IsCopy => false;
     public abstract ZonePopulation? Scripted { get; }
     /// <summary>Everyone in the zone who is alive, with the unseen ones.</summary>
     public abstract IEnumerable<SpawnedNpc> Living { get; }
