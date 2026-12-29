@@ -15,7 +15,7 @@ public partial class GameplaySession
     private void ShareRooms(OnlineClient net)
     {
         net.Roomed += HearRoom;
-        TreeExiting += () => net.Roomed -= HearRoom;
+        WentOffline += () => net.Roomed -= HearRoom;
     }
 
     /// <summary>As soon as the player is in the world. The server may have started again, or forgotten somebody who was away for long.</summary>

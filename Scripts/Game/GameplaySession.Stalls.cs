@@ -32,7 +32,7 @@ public partial class GameplaySession
         Market.Sought += id => { if (_peers.TryGetValue(id, out var peer)) SelectTarget(peer.Actor); };
         Sheet.InventoryChanged += Market.Refresh;
         net.Stalled += HearStall;
-        TreeExiting += () => net.Stalled -= HearStall;
+        WentOffline += () => net.Stalled -= HearStall;
     }
 
     /// <summary>The window of the Bazaar, or a word on why there is none here.</summary>

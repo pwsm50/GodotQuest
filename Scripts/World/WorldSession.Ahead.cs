@@ -23,6 +23,8 @@ public sealed partial class WorldSession
     internal async Task DismantleAsync(Node holder)
     {
         StopWarming();
+        // It is taken apart over many frames, and nothing in it may look for a part that is gone.
+        holder.ProcessMode = Node.ProcessModeEnum.Disabled;
         DropRest();
         if (_filling is { } filling)
         {

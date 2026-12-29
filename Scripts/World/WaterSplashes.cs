@@ -40,6 +40,10 @@ internal sealed partial class WaterSplashes : Node3D
     private readonly Dictionary<string, Walker> _walkers = new();
     private readonly List<Splash> _pool = new();
     private int _next;
+    private const int Most = 28;
+    private QuadMesh _drop = null!, _mist = null!;
+    private Gradient _fade = null!;
+    private Shader _foamShader = null!, _dropShader = null!;
     private ulong _frame;
 
     /// <summary>Counters for the checks.</summary>
@@ -61,38 +65,40 @@ internal sealed partial class WaterSplashes : Node3D
 
     public override void _Ready()
     {
-        var drop = new QuadMesh { Size = new Vector2(.035f, .035f) };
-        var mist = new QuadMesh { Size = new Vector2(.42f, .42f) };
-        var fade = new Gradient { Offsets = [0f, .6f, 1f], Colors = [Colors.White, Colors.White, new Color(1, 1, 1, 0)] };
-        var foamShader = GD.Load<Shader>("res://Shaders/splash.gdshader");
-        var dropShader = GD.Load<Shader>("res://Shaders/splash_drop.gdshader");
-        for (int i = 0; i < 28; i++)
+        _drop = new QuadMesh { Size = new Vector2(.035f, .035f) };
+        _mist = new QuadMesh { Size = new Vector2(.42f, .42f) };
+        _fade = new Gradient { Offsets = [0f, .6f, 1f], Colors = [Colors.White, Colors.White, new Color(1, 1, 1, 0)] };
+        _foamShader = GD.Load<Shader>("res://Shaders/splash.gdshader");
+        _dropShader = GD.Load<Shader>("res://Shaders/splash_drop.gdshader");
+    }
+
+    /// <summary>All of them at once would be felt when a zone begins, so they follow one by one.</summary>
+    private void AddOne()
+    {
+        var foam = new ShaderMaterial { Shader = _foamShader, RenderPriority = 1 };
+        foam.SetShaderParameter("foam_tex", WaterSurface.Foam);
+        var water = new ShaderMaterial { Shader = _dropShader, RenderPriority = 2 };
+        var haze = new ShaderMaterial { Shader = _dropShader, RenderPriority = 2 };
+        haze.SetShaderParameter("opacity", .11f);
+        var splash = new Splash
         {
-            var foam = new ShaderMaterial { Shader = foamShader, RenderPriority = 1 };
-            foam.SetShaderParameter("foam_tex", WaterSurface.Foam);
-            var water = new ShaderMaterial { Shader = dropShader, RenderPriority = 2 };
-            var haze = new ShaderMaterial { Shader = dropShader, RenderPriority = 2 };
-            haze.SetShaderParameter("opacity", .11f);
-            var splash = new Splash
+            Foam = foam, Water = water, Haze = haze,
+            Drops = Emitter(_drop, water),
+            Mist = Emitter(_mist, haze),
+            Ring = new MeshInstance3D
             {
-                Foam = foam, Water = water, Haze = haze,
-                Drops = Emitter(drop, water),
-                Mist = Emitter(mist, haze),
-                Ring = new MeshInstance3D
-                {
-                    Mesh = new PlaneMesh { Size = Vector2.One * 2f }, MaterialOverride = foam, Visible = false,
-                    CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
-                },
-            };
-            AddChild(splash.Drops);
-            AddChild(splash.Mist);
-            AddChild(splash.Ring);
-            _pool.Add(splash);
-        }
+                Mesh = new PlaneMesh { Size = Vector2.One * 2f }, MaterialOverride = foam, Visible = false,
+                CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+            },
+        };
+        AddChild(splash.Drops);
+        AddChild(splash.Mist);
+        AddChild(splash.Ring);
+        _pool.Add(splash);
 
         CpuParticles3D Emitter(Mesh mesh, Material material) => new()
         {
-            Emitting = false, OneShot = true, Explosiveness = .9f, LocalCoords = false, Mesh = mesh, MaterialOverride = material, ColorRamp = fade,
+            Emitting = false, OneShot = true, Explosiveness = .9f, LocalCoords = false, Mesh = mesh, MaterialOverride = material, ColorRamp = _fade,
             Direction = Vector3.Up, Gravity = new Vector3(0, -9.8f, 0), ScaleAmountMin = .5f, ScaleAmountMax = 1.5f,
             EmissionShape = CpuParticles3D.EmissionShapeEnum.Sphere, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
         };
@@ -235,6 +241,7 @@ internal sealed partial class WaterSplashes : Node3D
 
     public override void _Process(double delta)
     {
+        if (_pool.Count < Most) AddOne();
         foreach (Splash s in _pool)
         {
             if (!s.Ring.Visible) continue;

@@ -29,7 +29,7 @@ public partial class GameplaySession
     private void ShareShops(OnlineClient net)
     {
         net.Shopped += HearShop;
-        TreeExiting += () => net.Shopped -= HearShop;
+        WentOffline += () => net.Shopped -= HearShop;
     }
 
     private void EnterShop(SpawnedNpc npc)

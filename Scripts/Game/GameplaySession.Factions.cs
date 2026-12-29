@@ -34,9 +34,9 @@ public partial class GameplaySession
 
     internal FactionWindow Standings { get; private set; } = null!;
 
-    private void MakeStandings()
+    private void AddStandings()
     {
-        AddChild(Standings = new FactionWindow(Factions, () => Target, () => Content.Npcs));
+        AddWindow(Standings);
         Sheet.OpenFactions += Standings.Toggle;
     }
 

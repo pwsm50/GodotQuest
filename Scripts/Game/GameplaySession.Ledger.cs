@@ -34,7 +34,7 @@ public partial class GameplaySession
         Character.Inventory.OnSale = true;
         net.Reckoned += Reckon;
         net.GiftHeard += HearGiven;
-        TreeExiting += () => { net.Reckoned -= Reckon; net.GiftHeard -= HearGiven; };
+        WentOffline += () => { net.Reckoned -= Reckon; net.GiftHeard -= HearGiven; };
     }
 
     /// <summary>Everything that the server still owed is here. What was set aside and has not changed hands goes back to the player.</summary>

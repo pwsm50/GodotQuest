@@ -16,7 +16,7 @@ public partial class GameplaySession
 
     private void WireTraining()
     {
-        AddChild(Skills = new SkillsWindow(Character, () => Combat.CoinsCopper));
+        AddWindow(Skills);
         Skills.SkillAsked += LearnSkill;
         Skills.LanguageAsked += LearnLanguage;
         Skills.Closed += () => _teacher = null;
