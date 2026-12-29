@@ -297,13 +297,18 @@ public abstract partial class CampCheckApp
         });
     }
 
-    /// <summary>Converts a zone unless that has been done. Two of these never work on the same zone.</summary>
-    private async Task PrepareAsync(string assets, string cache, EqZoneRef zone)
+    /// <summary>Converts a zone unless that has been done. Two of these never work on the same zone. Returns what went wrong, or null.</summary>
+    private async Task<string?> PrepareAsync(string assets, string cache, EqZoneRef zone)
     {
         await _converting.WaitAsync();
         try
         {
-            if (!CacheLayout.IsCacheCurrent(cache, zone.Code) && await ConvertZoneAsync(assets, cache, zone) is { } error) GD.PushWarning(error);
+            if (!CacheLayout.IsCacheCurrent(cache, zone.Code) && await ConvertZoneAsync(assets, cache, zone) is { } error)
+            {
+                GD.PushWarning(error);
+                return error;
+            }
+            return null;
         }
         finally { _converting.Release(); }
     }

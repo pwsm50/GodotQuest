@@ -580,6 +580,8 @@ internal sealed partial class OnlineClient : Node
     /// <summary>What the player does to creatures.</summary>
     internal void Tell(Msg kind, Action<BinaryWriter> body, bool steady = true) => Send(kind, body, steady);
     internal void Leave() => Send(Msg.Leave);
+    /// <summary>The player is on the way to another zone, and nothing can happen to them until they enter it.</summary>
+    internal void StepOut() => Send(Msg.Underway);
     /// <summary>For what is soon out of date. It may get lost.</summary>
     internal void Mention(Msg kind, Action<BinaryWriter> body) => Send(kind, body, steady: false);
     internal void Move(PlayerMove move, bool steady = false) => Send(Msg.Move, move.Write, steady);

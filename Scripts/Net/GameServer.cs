@@ -39,6 +39,8 @@ internal sealed partial class GameServer : Node
         internal readonly Dictionary<byte, PetLook> Pets = [];
         internal PlayerMove? Move;
         internal bool Moved;
+        /// <summary>They have left their zone and still load the next one. Nobody sees or reaches them.</summary>
+        internal bool Underway;
         internal double Talked;
         /// <summary>Their guild window is open.</summary>
         internal bool WatchesGuild;
@@ -233,7 +235,7 @@ internal sealed partial class GameServer : Node
         to.Peer.Send(steady ? Wire.Steady : Wire.Quick, data, steady ? (int)ENetPacketPeer.FlagReliable : 0);
     }
 
-    private IEnumerable<Guest> Near(Guest who) => _guests.Values.Where(g => g != who && g != who.Keeper && g.Playing && g.Zone == who.Zone);
+    private IEnumerable<Guest> Near(Guest who) => _guests.Values.Where(g => g != who && g != who.Keeper && g.Playing && !g.Underway && g.Zone == who.Zone);
 
     private void Handle(Guest guest, byte[] data)
     {
@@ -241,6 +243,7 @@ internal sealed partial class GameServer : Node
         using var r = Wire.Open(data);
         var kind = (Msg)r.ReadByte();
         if (!guest.Greeted && kind != Msg.Hello || guest.Account == null && kind is not (Msg.Hello or Msg.Login or Msg.Resume)) throw new InvalidDataException("It came too early.");
+        if (guest.Underway && IsOfZone(kind)) return;
         switch (kind)
         {
             case Msg.Hello:
@@ -254,6 +257,7 @@ internal sealed partial class GameServer : Node
             case Msg.Resume: Resume(guest, r.ReadShort()); break;
             case Msg.Enter: Enter(guest, r.ReadShort(), r.ReadShort(), PlayerLook.Read(r), PlayerMove.Read(r)); break;
             case Msg.Leave: Depart(guest); break;
+            case Msg.Underway: StepOut(guest); break;
             case Msg.Save:
                 string character = r.ReadShort();
                 uint number = r.ReadUInt32();
@@ -488,6 +492,9 @@ internal sealed partial class GameServer : Node
         if (problem != null) { Log($"{Describe(guest)} may not enter: {problem}"); return; }
         bool arrives = guest.Look == null, back = _held.Remove(guest.Account!.Name, out var place) && place.Name == look.Name;
         Depart(guest, quiet: true);
+        // The first visit to a zone can take longer than their test players would wait.
+        if (guest.Underway && guest.Fellows is { } fellows) guest.Fellows = (fellows.Names, Now + FellowSeconds);
+        guest.Underway = false;
         (guest.Discord, guest.Rivals, guest.KillingTold, guest.Condition) = (look.Red, [], null, null);
         (guest.Character, guest.Zone, guest.Look, guest.Move, guest.Moved) = (character, zone, Titled(character, look with { Trades = false, Red = IsRed(look.Red, look.Level) }), move, true);
         foreach (var other in Near(guest))
@@ -584,21 +591,40 @@ internal sealed partial class GameServer : Node
         foreach (var (slot, pet) in who.Pets) Send(to, Msg.Pet, w => { w.Write(who.Id); w.Write(slot); pet.Write(w); });
     }
 
+    /// <summary>What a game says about the zone its player is in.</summary>
+    private static bool IsOfZone(Msg kind) => kind is >= Msg.Move and <= Msg.Landed or >= Msg.Hit and <= Msg.TakeDropped or >= Msg.ShopOpen and <= Msg.ShopGive or >= Msg.TradeAsk and <= Msg.TradeEnd
+        or >= Msg.StallOpen and <= Msg.StallSold or >= Msg.Pet and <= Msg.BotClear or Msg.RainEnds or Msg.Row or Msg.Egg or Msg.Proven or Msg.Drain or Msg.Jumped or Msg.RivalBlow;
+
+    /// <summary>The player is behind the loading screen. They keep their group and stay online, but have left the zone.</summary>
+    private void StepOut(Guest guest)
+    {
+        if (guest.Look == null || guest.Underway || guest.Body != null) return;
+        LeaveZone(guest, moving: true);
+        guest.Pets.Clear();
+        (guest.Underway, guest.Moved) = (true, false);
+    }
+
+    private void LeaveZone(Guest guest, bool moving)
+    {
+        DismissBots(guest, moving);
+        foreach (var other in Near(guest)) Send(other, Msg.Gone, w => w.Write(guest.Id));
+        if (_zones.TryGetValue(guest.Zone, out var left)) left.Part(guest.Id);
+        LeaveTrade(guest);
+        _stalls.Remove(guest.Id);
+        LeaveDuel(guest);
+    }
+
     /// <param name="quiet">They only change zones.</param>
     /// <param name="dropped">They may come back in a moment, so their group waits for them.</param>
     private void Depart(Guest guest, bool quiet = false, bool dropped = false)
     {
         if (guest.Look == null) return;
-        DismissBots(guest, moving: quiet);
-        foreach (var other in Near(guest)) Send(other, Msg.Gone, w => w.Write(guest.Id));
-        if (_zones.TryGetValue(guest.Zone, out var left)) left.Part(guest.Id);
         string name = guest.Look.Name;
-        LeaveTrade(guest);
-        _stalls.Remove(guest.Id);
-        LeaveDuel(guest);
+        if (!guest.Underway) LeaveZone(guest, quiet);
         (guest.Look, guest.Move) = (null, null);
         guest.Pets.Clear();
         if (quiet) return;
+        guest.Underway = false;
         guest.WatchesGuild = false;
         PartGuild(guest.Character);
         ForgetCalls(guest.Id);

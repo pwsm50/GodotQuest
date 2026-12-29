@@ -1,5 +1,12 @@
 # EverQuest changelog
 
+## Unreleased — Zoning starts right at the zone line
+
+- The loading screen comes the moment you touch a zone line. "Preparing the zone for the first visit" is now part of it, instead of running while you stand at the line. Clicked doors, ships, deaths, private raids and teleports to a zone nobody has visited do the same.
+- Nothing can hit you, and you do not fall or run on, while the screen is up. On a server the others see you leave at once, and creatures let go of you.
+- If the zone cannot be prepared, or the server does not let you in, you come back to where you last stood, and the chat says why.
+- Server and players have to update together.
+
 ## Unreleased — No animation speed slider
 
 - The Animation Speed slider and its Copy Value button are gone from the options. Everyone walks and runs at the former default of 1.90x, whatever was saved before.

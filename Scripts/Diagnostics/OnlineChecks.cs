@@ -352,6 +352,11 @@ internal static class OnlineChecks
                 await Places(app, form, zone, () => said, Tell, Check, Until, Wait, Picture);
                 return failures == 0;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "zoning")
+            {
+                await ZoneChangeChecks.Online(app, friend, () => seen, () => said, Check, Until);
+                return failures == 0;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "melody")
             {
                 await MelodyChecks.Run(game, app.World, name => Picture(name, .2));
