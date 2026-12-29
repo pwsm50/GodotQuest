@@ -510,6 +510,7 @@ internal sealed partial class GameServer
         if (ItemSearch.Catalog.Resolve(what) is not { } found) { say($"There is no single item called {what}."); return; }
         var item = found.Entry.Item;
         if (DroppedItems.NumberOf(item.Id) is not { } number) { say($"{item.Name} cannot be given."); return; }
+        if (item.IsStaffOnly && !IsStaff(person.Account, person.Character)) { say($"{item.Name} is for game masters only, and {person.Name} is none."); return; }
         int count = Math.Clamp(found.Count, 1, MostGiven);
         byte[] deed = Wire.Pack(Msg.Deed, w => { w.Write((byte)Deed.Give); w.Write(number); w.Write(count); w.Write(0); });
         if (person.Here is { } here) Owe(here, deed);

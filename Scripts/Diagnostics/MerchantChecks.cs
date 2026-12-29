@@ -35,7 +35,7 @@ internal static class MerchantChecks
                 if (offers.Count == 0) { empty.Add($"{zone}: {npc.Name}"); continue; }
                 stocked++;
                 foreach (var offer in offers)
-                    Check(offer.Price > 0 && GameIcons.ItemTable.ContainsKey(offer.Item.Id), $"{npc.Name} sells {offer.Item.Name} without a price or icon");
+                    Check((offer.Price > 0 || offer.Price == 0 && StaffShops.IsKeeper(npc)) && GameIcons.ItemTable.ContainsKey(offer.Item.Id), $"{npc.Name} sells {offer.Item.Name} without a price or icon");
             }
         }
         GD.Print($"MERCHANTS {stocked} stocked, {empty.Count} empty: {string.Join(", ", empty)}");

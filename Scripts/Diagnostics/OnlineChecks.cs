@@ -69,6 +69,7 @@ internal static class OnlineChecks
             start.Environment["CAMPCHECK_USER_FOLDER"] = Path.Combine(folder.FullName, "server-user");
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") is "copies" or "raids") start.Environment["CAMPCHECK_COPY_SECONDS"] = "12";
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "storms") start.Environment["CAMPCHECK_CLOCK_AHEAD"] = StormChecks.UntilStorm("gfaydark").ToString(System.Globalization.CultureInfo.InvariantCulture);
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "raids") start.Environment["CAMPCHECK_VISIT_SECONDS"] = OS.GetEnvironment("CAMP_CHECK_COPIES") != "" ? "9999" : RaidGroupChecks.VisitSeconds.ToString();
             server = Process.Start(start)!;
             void Hear(object _, DataReceivedEventArgs line)
             {
@@ -82,7 +83,7 @@ internal static class OnlineChecks
             server.BeginErrorReadLine();
             await Until(() => Said("Type help for commands"), "the server's start");
             // The second player of the other checks kills with a single blow and is here and there at once, which the server would not let happen.
-            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") is not ("cheats" or "lifts" or "gifts")) Tell("cheating off");
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") is not ("cheats" or "lifts" or "gifts" or "staff")) Tell("cheating off");
             await Wait(.3);
         }
         void Tell(string command) => server!.StandardInput.WriteLine(command);
@@ -833,6 +834,11 @@ internal static class OnlineChecks
                     Press("EnterWorld");
                     await Until(() => app.World?.Gameplay != null && !app.Entering, "the way back in");
                 });
+                return failures == 0;
+            }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "staff")
+            {
+                await StaffChecks.Online(app, friend, guest, look, files, Tell, Check, Until, Wait);
                 return failures == 0;
             }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "repop")

@@ -384,7 +384,7 @@ public partial class SpellVendorUI : CanvasLayer
             Button buy = MakeButton(refusal ?? (count > 1 ? $"{verb} {count}" : verb), 15);
             buy.CustomMinimumSize = new Vector2(refusal == null ? 110 : 228, 38);
             buy.Disabled = refusal != null || kept;
-            if (!buy.Disabled) buy.TooltipText = $"{verb} {count} for {FormatCoins((int)Math.Min(int.MaxValue, (long)price * count))}.";
+            if (!buy.Disabled) buy.TooltipText = $"{verb} {count} for {(price == 0 ? "nothing" : FormatCoins((int)Math.Min(int.MaxValue, (long)price * count)))}.";
             buy.Pressed += () => trade(count);
             buttons.AddChild(buy);
         }
@@ -410,7 +410,7 @@ public partial class SpellVendorUI : CanvasLayer
 
     private static void AddPrice(HBoxContainer line, int price)
     {
-        var label = UiKit.Label(FormatCoins(price), 18, UiKit.Gold);
+        var label = UiKit.Label(price == 0 ? "Free" : FormatCoins(price), 18, UiKit.Gold);
         label.CustomMinimumSize = new Vector2(190, 0);
         (label.HorizontalAlignment, label.VerticalAlignment) = (HorizontalAlignment.Right, VerticalAlignment.Center);
         line.AddChild(label);
@@ -447,7 +447,7 @@ public partial class SpellVendorUI : CanvasLayer
     /// <summary>Hands over what there is, and takes the coin for what fits in the bags.</summary>
     private bool Deliver(Offer offer, int count, int there)
     {
-        int price = Asking(offer), bought = (int)Math.Min(there, _engine.CoinsCopper / price);
+        int price = Asking(offer), bought = price == 0 ? there : (int)Math.Min(there, _engine.CoinsCopper / price);
         bought -= _character.Inventory.Gain(offer.Item.Id, bought, offer.Used);
         // The rest goes back on the shelf.
         if (offer.Left != null && bought < there) Stocked?.Invoke(offer.Item.Id, there - bought, offer.Used);
@@ -459,7 +459,7 @@ public partial class SpellVendorUI : CanvasLayer
         LastPurchasePriceCopper = price * bought;
         _engine.TrySpendCoins(LastPurchasePriceCopper);
         _totalSpentCopper += LastPurchasePriceCopper;
-        _feedback = $"You bought {offer.Item.Name}{(bought > 1 ? $" x{bought}" : "")} for {FormatCoins(LastPurchasePriceCopper)}." +
+        _feedback = $"You {(price == 0 ? "receive" : "bought")} {offer.Item.Name}{(bought > 1 ? $" x{bought}" : "")}{(price == 0 ? "" : $" for {FormatCoins(LastPurchasePriceCopper)}")}." +
             (bought < there ? " The rest did not fit." : bought < count ? " There were no more." : "");
         Refresh();
         Message?.Invoke(_feedback);

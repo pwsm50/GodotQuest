@@ -65,7 +65,7 @@ public partial class GameplaySession
     }
 
     /// <summary>Why no spell, item or corpse takes the player to a zone, or null. The way there over land asks the same.</summary>
-    private string? WhyNotGo(string to) => ZoneCopy.CodeOf(to) is var zone && !ZoneExits.IsOpen(EqAssetsIndex.CleanKey(_world.ZoneCode), EqAssetsIndex.CleanKey(zone)) ? $"The way to {ZoneExits.NameOf(EqAssetsIndex.CleanKey(zone))} is not open yet." : null;
+    private string? WhyNotGo(string to) => WhyNotStaff(to) is { } staff ? staff : ZoneCopy.CodeOf(to) is var zone && !ZoneExits.IsOpen(EqAssetsIndex.CleanKey(_world.ZoneCode), EqAssetsIndex.CleanKey(zone)) ? $"The way to {ZoneExits.NameOf(EqAssetsIndex.CleanKey(zone))} is not open yet." : null;
 
     /// <summary>The same with the flags of the Planes of Power, which the ways over land ask for by themselves.</summary>
     private string? WhyNotPort(string zone)

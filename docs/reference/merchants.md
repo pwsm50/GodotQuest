@@ -2,6 +2,8 @@
 
 1,024 of the 1,037 merchants in the 73 launch zones and Greater Faydark sell what their EverQuest counterparts sold. With the [later zones](later-zones.md) it is 1,741 of 1,754. Right-click one within 14 m to open the shop. It closes 15 m away, like conversations, banks and lessons (GameplaySession.LeaveBusiness). Hailing (target one and press H) works too: those without lines of their own open their wares at once, the others offer them in the conversation.
 
+The merchants of [Sunset Home](sunset-home.md) are for game masters only and have lists of their own.
+
 ## Source
 
 - Stock, prices and greed come from the same TAKP database dump of 2026-11-18 as the [loot](loot-tables.md). It is a later rebuild. **No stock list from March 2000 was looked for, so none is confirmed from the period.**

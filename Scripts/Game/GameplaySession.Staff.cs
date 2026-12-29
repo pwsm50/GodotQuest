@@ -66,6 +66,8 @@ public partial class GameplaySession
                 r.ReadBoolean();
                 (StaffHidden, IsFrozen) = (r.ReadBoolean(), r.ReadBoolean());
                 ChatUI.Staff = StaffRank;
+                if (Online != null) Online.Rank = StaffRank;
+                HeedStaff();
                 // Nothing can hurt somebody who cannot fight back.
                 Character.Warded = StaffHidden || IsFrozen;
                 if (Character.Warded && Combat.IsAutoAttacking) Combat.StopAutoAttack();
