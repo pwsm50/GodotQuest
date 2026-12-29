@@ -82,17 +82,14 @@ internal partial class ChatUI : CanvasLayer
         public readonly List<(Line Line,int Times)> Shown = new();
         public bool Accepts(ChatKind kind) => (Data.Mask & (1 << (int)kind)) != 0;
     }
-    private sealed record Line(long Seq, DateTimeOffset Time, ChatKind Kind, string Text)
+    internal sealed record Line(long Seq, DateTimeOffset Time, ChatKind Kind, string Text)
     {
         public string? Sort;
         /// <summary>As it was written last.</summary>
         public Color Drawn;
     }
     private readonly List<Pane> _panes = new();
-    private readonly Queue<Line> _lines = new();
-    private readonly List<string> _history = new();
     private List<Hidden> _hidden = [];
-    private long _seq;
     private Pane _active = null!;
     private Control _root = null!;
     private readonly PopupMenu _menu = new() { HideOnCheckableItemSelection=false };
@@ -421,7 +418,7 @@ internal partial class ChatUI : CanvasLayer
         p.Input = At(panel,new LineEdit { MaxLength=500, PlaceholderText=$"{KeyBindings.Name(GameAction.Chat)} to chat  ·  /help" },84,0,300,29);
         Field(p.Input);
         Letter(p);
-        p.Input.FocusEntered += () => { Activate(p); p.History=_history.Count; };
+        p.Input.FocusEntered += () => { Activate(p); p.History=_talk.History.Count; };
         p.Input.TextChanged += Suggest;
         p.Input.FocusExited += () => _suggest.Hide();
         p.Input.TextSubmitted += text =>
@@ -430,8 +427,8 @@ internal partial class ChatUI : CanvasLayer
             p.Input.ReleaseFocus();
             text = text.Trim();
             if (text.Length==0) return;
-            if (_history.Count==0 || _history[^1]!=text) _history.Add(text);
-            if (_history.Count>100) _history.RemoveAt(0);
+            if (_talk.History.Count==0 || _talk.History[^1]!=text) _talk.History.Add(text);
+            if (_talk.History.Count>100) _talk.History.RemoveAt(0);
             if (d.Send==ChatKind.Channel && !text.StartsWith('/')) text=$"/{Array.IndexOf(Rooms?.Invoke() ?? [],d.Room)+1} {text}";
             Submitted?.Invoke(text,d.Send);
         };
@@ -669,15 +666,15 @@ internal partial class ChatUI : CanvasLayer
         Strip(_active);
         Save();
     }
-    internal void ClearView() { _active.Cleared=_seq; Replay(_active); }
+    internal void ClearView() { _active.Cleared=_talk.Seq; Replay(_active); }
 
-    internal IEnumerable<string> Texts => _lines.Select(l => l.Text);
+    internal IEnumerable<string> Texts => _talk.Lines.Select(l => l.Text);
 
     internal void Write(ChatKind kind,string text,DateTimeOffset time)
     {
-        var line=new Line(++_seq,time,kind,text);
-        _lines.Enqueue(line);
-        if (_lines.Count>550) { while (_lines.Count>500) _lines.Dequeue(); foreach (var p in _panes) Replay(p); return; }
+        var line=new Line(++_talk.Seq,time,kind,text);
+        _talk.Lines.Enqueue(line);
+        if (_talk.Lines.Count>550) { while (_talk.Lines.Count>500) _talk.Lines.Dequeue(); foreach (var p in _panes) Replay(p); return; }
         foreach (var p in _panes)
         {
             if (!Render(p,line) || !p.Data.Back || p.News==kind) continue;
@@ -689,7 +686,7 @@ internal partial class ChatUI : CanvasLayer
     {
         p.Feed.Clear();
         p.Shown.Clear();
-        foreach (var line in _lines) Render(p,line);
+        foreach (var line in _talk.Lines) Render(p,line);
     }
     /// <returns>Whether the window shows the line.</returns>
     private bool Render(Pane p,Line line)
@@ -744,9 +741,9 @@ internal partial class ChatUI : CanvasLayer
         if (key.Keycode==Key.Escape) { edit.Clear(); edit.ReleaseFocus(); }
         else if (key.Keycode is Key.Up or Key.Down)
         {
-            if (_active.History==_history.Count) _active.Draft=edit.Text;
-            _active.History=Math.Clamp(_active.History+(key.Keycode==Key.Up?-1:1),0,_history.Count);
-            edit.Text=_active.History==_history.Count ? _active.Draft : _history[_active.History];
+            if (_active.History==_talk.History.Count) _active.Draft=edit.Text;
+            _active.History=Math.Clamp(_active.History+(key.Keycode==Key.Up?-1:1),0,_talk.History.Count);
+            edit.Text=_active.History==_talk.History.Count ? _active.Draft : _talk.History[_active.History];
             edit.CaretColumn=edit.Text.Length;
             Suggest(edit.Text);
         }
@@ -776,6 +773,10 @@ internal partial class ChatUI : CanvasLayer
         return p.Feed.GetGlobalTransform()*new Vector2(60,p.Feed.GetParagraphOffset(at)-(float)p.Feed.GetVScrollBar().Value+p.Feed.GetThemeStylebox("normal").GetMargin(Side.Top)+8);
     }
     internal Color LineColorForTest(int window,string text)=>_panes[window].Shown.Find(s=>s.Line.Text.Contains(text)).Line.Drawn;
+    /// <summary>The line at the upper edge of a window that is scrolled up.</summary>
+    internal string UpperForTest(int window)=>Upper(_panes[window]).Top is { } top ? _panes[window].Shown.Find(s=>s.Line.Seq==top).Line.Text : "";
+    internal void ScrollForTest(int window,string text)=>_panes[window].Feed.GetVScrollBar().Value=_panes[window].Feed.GetParagraphOffset(_panes[window].Shown.FindIndex(s=>s.Line.Text.Contains(text)))+4;
+    internal string TypedForTest(int window,string? text=null)=>text==null ? _panes[window].Input.Text : _panes[window].Input.Text=text;
     internal void DropForTest(int window,int other)=>Join(_panes[window],_panes[other]);
     internal string TabsForTest(int window)=>string.Join("|",_panes[window].Tabs.GetChildren().OfType<Button>().Select(b=>b.Text+(b.GetChildCount()>0 ? "*" : "")));
     internal string DraftForTest { get=>_active.Input.Text; set=>_active.Input.Text=value; }

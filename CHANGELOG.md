@@ -1,5 +1,9 @@
 # EverQuest changelog
 
+## Unreleased — The chat stays when you zone
+
+- All chat lines stay through every change of zone, also after a death and in private raids. So do the scroll position, a half-typed line and what you typed before. Only logging out or quitting empties the chat.
+
 ## Unreleased — No animation speed slider
 
 - The Animation Speed slider and its Copy Value button are gone from the options. Everyone walks and runs at the former default of 1.90x, whatever was saved before.

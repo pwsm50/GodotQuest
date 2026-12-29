@@ -536,6 +536,7 @@ internal static class OnlineChecks
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "chat")
             {
                 await ChannelChecks.Online(app, friend, Check, Until, Wait, Picture);
+                await TalkChecks.Run(app, Check, (done, what) => Until(done, what, 120), Wait, () => Press("EnterWorld"));
                 return failures == 0;
             }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "factions")
