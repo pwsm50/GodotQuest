@@ -1,5 +1,10 @@
 # EverQuest changelog
 
+## Unreleased — Dark City of Mist and Temple of Cazic-Thule
+
+- The City of Mist is always dark and gloomy, with thick mist that hides the far end of its streets. Torches, lightstones and eyes that see in the dark help. It still rains there, but no great storm comes.
+- The sky over the Temple of Cazic-Thule is always dark, and so is the pool over the orb of the Avatar of Fear, which shone bright teal by day.
+
 ## Unreleased — Trees are solid everywhere
 
 - One could run through the trees of the Burning Woods and 20 other zones of Kunark, Velious and later. Their trunks now stop players and creatures, and hide targets. Leaves and bushes stay open. Totems, posts, crates and barrels that were open are solid as well.

@@ -124,7 +124,7 @@ internal sealed record ZoneMood
         "citymist" => mood with { Hour = Midnight, Light = .22f, DarkNight = 1f, Glow = .9f, Fog = (.55f, .64f, .50f), FogMeters = 25f },
         // Paul, 2026-12-29: the skies here should be dark. The bright teal over the orb of the Avatar of Fear was the pool above it, seen from below,
         // which shines with the light of the day.
-        "cazicthule" => mood with { Hour = Midnight, Light = .7f, Glow = .5f },
+        "cazicthule" => mood with { Hour = Midnight, Light = .55f, DarkNight = .7f, Glow = .12f },
         _ => mood,
     };
 }

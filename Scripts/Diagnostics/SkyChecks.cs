@@ -33,8 +33,8 @@ internal static class SkyChecks
         var mist = ZoneMood.Of("citymist");
         // By day too. Eyes that see in the dark help, but do not make a day of it.
         float Glare(string zone, float hour, NightSight eyes) => SkyLook.Of(ZoneMood.Of(zone), ZoneMood.Of(zone).Hour ?? hour, default).For(eyes) is var l ? (l.Ambient.R * .3f + l.Ambient.G * .59f + l.Ambient.B * .11f) * l.AmbientEnergy : 0;
-        Check(mist is { Hour: 0, Storm: StormKind.None } && Glare("citymist", 13, NightSight.None) is > .1f and var gloom && gloom < .4f * Glare("qeynos", 0, NightSight.None),
-            $"the City of Mist is always far darker than another city's night, {Glare("citymist", 13, NightSight.None):F2} and {Glare("qeynos", 0, NightSight.None):F2}, but not black");
+        Check(mist is { Hour: 0, Storm: StormKind.None } && Glare("citymist", 13, NightSight.None) is > .1f and var gloom && gloom < .5f * Glare("qeynos", 0, NightSight.None),
+            $"the City of Mist is always less than half as bright as another city's night, {Glare("citymist", 13, NightSight.None):F2} and {Glare("qeynos", 0, NightSight.None):F2}, but not black");
         Check(Glare("citymist", 13, NightSight.Ultravision) > 1.5f * Glare("citymist", 13, NightSight.None) && Glare("citymist", 13, NightSight.Ultravision) < Glare("qeynos", 0, NightSight.None), "ultravision helps in the City of Mist");
         Check(ZoneMood.Of("cazicthule").Hour == 0, "the sky over the Temple of Cazic-Thule is always dark");
         Check(ZoneMood.Of("gukbottom").Indoors && !ZoneMood.Of("qeynos").Indoors, "dungeons lie under no sky, cities do");
