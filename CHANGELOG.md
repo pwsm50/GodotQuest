@@ -4,6 +4,10 @@
 
 - A bard's area songs no longer hit city guards, unless the guard is already fighting you, your group or raid, or one of your pets. So you can walk into a city singing. A song aimed at a guard still hits it.
 
+## Unreleased — What your coins weigh
+
+- Point at the money in your inventory to see how much it weighs, in all and for each kind of coin.
+
 ## Unreleased — Night vision from the first moment
 
 - Night vision from your race, worn items and lasting spells already shows at character select and in the zone behind a wormhole. The world no longer jumps from dark to bright when you enter. The brightness setting counts there too.
@@ -34,6 +38,7 @@
 - A race you click before it is ready goes to the front of the line.
 - The area around a new character is smaller, with the mist closing at 46 m instead of 60 m. The game keeps these areas on disk, so only the first visit ever to a zone has to cut them.
 - Entering the world lets go of all of this again. Quitting while races load does not wait for them.
+- A new character's starting point was sometimes saved as the middle of the map. It is now where they stand.
 
 ## Unreleased — Target windows can be resized
 

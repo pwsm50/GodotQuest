@@ -30,9 +30,13 @@ internal static class OnlineSongChecks
         int Wound() => -mob.Effects.Where(e => e.Id == "song:bard_chords_of_dissonance").Select(e => e.HpPerTick).FirstOrDefault();
         async Task<int> Sing()
         {
-            for (int i = 0; i < 100 && !game.Combat.TryUseAbility("bard_chords_of_dissonance"); i++) await Task.Delay(100);
             int before = Wound();
-            await Until(() => Wound() > 0 && Wound() != before, "the song to take hold", 20);
+            // A bash or a kick of the guards nearby breaks a song that is being started. The player begins again, as a person would.
+            await Until(() =>
+            {
+                if (!game.Combat.IsCasting && game.Combat.ActiveSongName == "") game.Combat.TryUseAbility("bard_chords_of_dissonance");
+                return Wound() > 0 && Wound() != before;
+            }, "the song to take hold", 40);
             return Wound();
         }
         // What the server takes from the creature. It heals a little between the ticks, so the largest step counts.

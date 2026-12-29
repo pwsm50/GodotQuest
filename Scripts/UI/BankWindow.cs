@@ -46,6 +46,8 @@ internal partial class BankWindow : CanvasLayer
         _kept=Txt(_panel,"",196,386,330,40,23,Gold,align:Right);
         Txt(_panel,"With you",Left+4,426,170,40,23,Muted);
         _carried=Txt(_panel,"",196,426,330,40,23,Gold,align:Right);
+        _carried.MouseFilter=Control.MouseFilterEnum.Stop;
+        HoverCard.Attach(_carried,()=>Coins.Weights(_purse()));
         for(int i=0;i<4;i++)
         {
             _coins[i]=At(_panel,new LineEdit{MaxLength=7,PlaceholderText="0"},Left+i*Pitch,478,92,50);

@@ -50,14 +50,14 @@ Gate, rings, circles and portals are not in these numbers. They come from the [z
 
 What each song takes every six seconds from everyone it reaches, for a level 50 bard:
 
-| Song | Kind | Voice alone | Common instrument (×2) | Best for level 50 |
-| --- | --- | --- | --- | --- |
-| Chords of Dissonance | String | 14 | 28 | 33 (Kelin's Seven Stringed Lute, ×2.4) |
-| Denon's Disruptive Discord | Brass | 16 | 32 | 36 (McVaxius' Horn of War, ×2.3) |
-| Selo's Chords of Cessation | String | 27 | 54 | 64 (Kelin's Seven Stringed Lute) |
-| Tuyen's Chants, one target | Drum | 26 | 52 | 62 (Selo's Drums of the March, ×2.4) |
+| Song | Kind | Voice alone | Singing Short Sword (×1.8) | Common instrument (×2) | Best for level 50 |
+| --- | --- | --- | --- | --- | --- |
+| Chords of Dissonance | String | 14 | 25 | 28 | 33 (Kelin's Seven Stringed Lute, ×2.4) |
+| Denon's Disruptive Discord | Brass | 16 | 28 | 32 | 36 (McVaxius' Horn of War, ×2.3) |
+| Selo's Chords of Cessation | String | 27 | 48 | 54 | 64 (Kelin's Seven Stringed Lute) |
+| Tuyen's Chants, one target | Drum | 26 | 46 | 52 | 62 (Selo's Drums of the March, ×2.4) |
 
-- The multiplier is EverQuest's own number of the item (`bardtype` and `bardvalue` in the TAKP database, `tune` in `Items.json`). The best worn thing counts, in any slot. The Singing Short Sword makes every song 1.8 times as strong.
+- The multiplier is EverQuest's own number of the item (`bardtype` and `bardvalue` in the TAKP database, `tune` in `Items.json`). The best worn thing counts, in any slot. The Singing Short Sword makes every song 1.8 times as strong, in either hand. All 95 items with such a number in the TAKP database count, 12 weapons with damage among them, such as the Rapier of Curses (string ×2).
 - The bard has to know how to play the instrument, but the height of the skill does not matter. So it is in `GetInstrumentMod` of the TAKP server, and players measured the same: [7 June 1999](https://github.com/dbsanfte/eq-archives/blob/master/mailing-lists/eqbards/html/1586.html), level 24 with a brass skill of 76, Denon's 9 by voice and 19 with a horn. [March 2000](https://github.com/dbsanfte/eq-archives/blob/master/mailing-lists/eqbards/html/15824.html), level 48: Chords 32, Denon's 33 and Cessation 50 with instruments.
 - Instrument Mastery and Singing Mastery add to it. All together stop at 3.6, and Ayonae's Tutelage raises that to 3.9.
 - A song lasts 18 seconds. One that wounds for longer in EverQuest, such as Angstlich's Assonance with a minute, does so here too.
