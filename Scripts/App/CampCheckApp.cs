@@ -839,6 +839,18 @@ public abstract partial class CampCheckApp : Node3D
                 catch (Exception e) { GD.Print("MACRO ICONS failed "+e); Leave(1); }
                 return;
             }
+            if (OS.GetEnvironment("CAMP_CHECK_MACROTEXT_ONLY") == "1")
+            {
+                await StartWorldAsync(opts,false,CreateDefaultDraft(ClassId.Bard),"gfaydark",null,"Macro text checks");
+                if (_session?.Gameplay is not {} textGame) { Leave(1); return; }
+                bool shown = !DisplayServer.GetName().Equals("headless",StringComparison.OrdinalIgnoreCase);
+                int wrong = 0;
+                void Check(bool ok,string what) { GD.Print($"MACRO TEXT {(ok ? "ok" : "FAILED")}: {what}"); if (!ok) wrong++; }
+                async Task Wait(double seconds) => await ToSignal(GetTree().CreateTimer(seconds),SceneTreeTimer.SignalName.Timeout);
+                try { await MacroTextChecks.Run(textGame,Check,Wait,name => shown ? CaptureAsync(name) : Task.CompletedTask); GD.Print($"MACRO TEXT done, {wrong} failures"); Leave(wrong==0 ? 0 : 1); }
+                catch (Exception e) { GD.Print("MACRO TEXT failed "+e); Leave(1); }
+                return;
+            }
             if (OS.GetEnvironment("CAMP_CHECK_MELODY_ONLY") == "1")
             {
                 await StartWorldAsync(opts,false,CreateDefaultDraft(ClassId.Bard),"gfaydark",null,"Melody checks");
@@ -1288,6 +1300,26 @@ public abstract partial class CampCheckApp : Node3D
                 await ToSignal(GetTree().CreateTimer(.4),SceneTreeTimer.SignalName.Timeout);
                 try { Leave(await LooksChecks.Run(looksGame,_session,DisplayServer.GetName()=="headless" ? null : CaptureAsync) ? 0 : 1); }
                 catch (Exception e) { GD.Print("LOOKS failed "+e); Leave(1); }
+                return;
+            }
+            if (feel == "cull")
+            {
+                CharacterSave.TestFolder ??= Path.Combine(Path.GetTempPath(), "camp-check-cull", Guid.NewGuid().ToString("N"));
+                await StartWorldAsync(opts,false,CreateDefaultDraft(race: RaceId.Human),opts.Zone ?? "gfaydark",null,"Culling");
+                if (_session?.Gameplay is not {} cullGame) { Leave(1); return; }
+                int wrongs=0;
+                try { await CullChecks.World(cullGame,_session,(ok,what)=>{ GD.Print($"CULL {(ok ? "ok  " : "FAIL")} {what}"); if(!ok) wrongs++; },name=>DisplayServer.GetName()=="headless" ? Task.CompletedTask : CaptureAsync(name,.3)); Leave(wrongs==0 ? 0 : 1); }
+                catch (Exception e) { GD.Print("CULL failed "+e); Leave(1); }
+                return;
+            }
+            if (feel == "unseen")
+            {
+                CharacterSave.TestFolder ??= Path.Combine(Path.GetTempPath(), "camp-check-unseen", Guid.NewGuid().ToString("N"));
+                await StartWorldAsync(opts,false,CreateDefaultDraft(race: RaceId.Human),opts.Zone ?? "gfaydark",null,"Unseen creatures");
+                if (_session?.Gameplay is not {} unseenGame) { Leave(1); return; }
+                int wrongs=0;
+                try { await UnseenChecks.World(unseenGame,_session,(ok,what)=>{ GD.Print($"UNSEEN {(ok ? "ok  " : "FAIL")} {what}"); if(!ok) wrongs++; }); Leave(wrongs==0 ? 0 : 1); }
+                catch (Exception e) { GD.Print("UNSEEN failed "+e); Leave(1); }
                 return;
             }
             if (feel == "animations")

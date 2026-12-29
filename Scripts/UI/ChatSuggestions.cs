@@ -20,7 +20,7 @@ internal partial class ChatUI
         .GroupBy(Hint).Select(same=>(string.Join("  ",same),same.Key)).OrderBy(c=>c.Item1);
     // Commands that take a name out of a long list.
     private static readonly (string Command,Func<INameSearch> List)[] Named=[("/give ",()=>ItemSearch.Catalog),("/summonmob ",()=>MobCatalog.Catalog)];
-    private static (string Command,INameSearch List,string Name)? Lookup(string text)
+    internal static (string Command,INameSearch List,string Name)? Lookup(string text)
     {
         foreach(var (command,list) in Named)
             if(text.StartsWith(command,StringComparison.OrdinalIgnoreCase)) return (command,list(),text[command.Length..]);
@@ -28,24 +28,8 @@ internal partial class ChatUI
     }
     private const int MostItems=200;
     internal Func<IEnumerable<string>>? MacroNames;
-    private readonly List<string> _matches=new();
-    private readonly List<Label> _rows=new();
-    private Panel _suggest=null!;
-    private int _selected,_first;
-    internal int SuggestionCount=>_matches.Count;
-
-    private void MakeSuggestions()
-    {
-        _suggest=Box(_root,0,0,360,224,"0d1018fc","856b39",11);
-        _suggest.ZIndex=50;
-        for(int i=0;i<7;i++)
-        {
-            var row=Txt(_suggest,"",9,6+i*28,340,28,14,White);
-            row.ClipText=true;
-            _rows.Add(row);
-        }
-        _suggest.Hide();
-    }
+    private SuggestionList _suggest=null!;
+    internal int SuggestionCount=>_suggest.Count;
 
     internal static IEnumerable<string> Match(string prefix,IEnumerable<string>? names=null)
     {
@@ -57,15 +41,19 @@ internal partial class ChatUI
         return options.Where(c=>c.StartsWith(prefix,StringComparison.OrdinalIgnoreCase));
     }
 
+    /// <summary>What fits a line of a macro. Pauses and timers exist only there, and a macro can't run another.</summary>
+    internal static IEnumerable<string> MatchMacro(string prefix)=>!prefix.StartsWith('/') || Lookup(prefix)!=null
+        ? Match(prefix)
+        : MacroCommands.Where(c=>c.StartsWith(prefix,StringComparison.OrdinalIgnoreCase));
+    private static readonly string[] MacroCommands=[..Commands.Where(c=>c!="/macro"),"/pause","/timer"];
+
     private void Suggest(string prefix)
     {
-        _matches.Clear();
-        _selected=_first=0;
-        if(_active.Input.HasFocus()) _matches.AddRange(Match(prefix,MacroNames?.Invoke()));
-        PaintSuggestions();
+        if(_active.Input.HasFocus()) _suggest.Show(Match(prefix,MacroNames?.Invoke()),_active.Input.GetGlobalRect(),above:true);
+        else _suggest.Hide();
     }
 
-    private static string Hint(string cmd)=>cmd switch
+    internal static string Hint(string cmd)=>cmd switch
     {
         _ when Lookup(cmd) is var (_,list,name)=>list.HintFor(name),
         "/give"=>"debug · item name [count]",
@@ -75,6 +63,8 @@ internal partial class ChatUI
         "/weather"=>"the weather here · debug: rain / snow / clear / auto [1-3]",
         "/macro"=>"name · run saved macro",
         "/macros"=>"open editor",
+        "/pause"=>"seconds · wait before the next step",
+        "/timer"=>"seconds [name] · counts down by itself",
         "/stopmacro"=>"cancel sequence",
         "/kill"=>"debug · defeat targeted mob",
         "/bot"=>"[count] [gear] [level] [classes] · list · hold · hunt · clear",
@@ -185,64 +175,20 @@ internal partial class ChatUI
         _=>""
     };
 
-    private void PaintSuggestions()
-    {
-        if(_matches.Count==0 || !_active.Input.HasFocus()) { _suggest.Hide(); return; }
-        int count=Math.Min(_rows.Count,_matches.Count);
-        _first=Math.Clamp(_first,_selected-count+1,_selected);
-        _first=Math.Clamp(_first,0,_matches.Count-count);
-        var rect=_active.Input.GetGlobalRect();
-        _suggest.Size=new(Math.Min(370,_root.Size.X),12+count*28);
-        _suggest.Position=new Vector2(rect.Position.X,rect.Position.Y>_suggest.Size.Y+5
-            ? rect.Position.Y-_suggest.Size.Y-5 : rect.End.Y+5).Clamp(Vector2.Zero,(_root.Size-_suggest.Size).Max(Vector2.Zero));
-        for(int i=0;i<_rows.Count;i++)
-        {
-            var row=_rows[i];
-            row.Visible=i<count;
-            if(!row.Visible) continue;
-            bool active=_first+i==_selected;
-            string c=_matches[_first+i];
-            // The rows are narrow, so a list of names leaves out the command.
-            row.Text=(active?"  ›  ":"     ")+(Lookup(c)?.Name ?? c)+"     "+Hint(c);
-            row.AddThemeColorOverride("font_color",new Color(active ? Gold : White));
-            row.AddThemeStyleboxOverride("normal",Style(active?"30291f":"00000000","00000000",6,0));
-        }
-        _suggest.Show();
-    }
-
     private void Complete()
     {
         var edit=_active.Input;
-        edit.Text=_matches[_selected]+" ";
+        edit.Text=_suggest.Chosen+" ";
         edit.CaretColumn=edit.Text.Length;
         Suggest(edit.Text);
     }
 
     private bool SuggestInput(InputEvent e)
     {
-        if(!_suggest.Visible || !_active.Input.HasFocus()) return false;
-        int change=0;
-        if(e is InputEventKey {Pressed:true} k)
-        {
-            if(k.Keycode==Key.Tab) { Complete(); return true; }
-            // Enter takes the name that was typed, or first fills in the highlighted one.
-            string text=_active.Input.Text;
-            if(k.Keycode is Key.Enter or Key.KpEnter && Lookup(text) is var (_,list,name) && (_selected>0 || !list.CanResolve(name))) { Complete(); return true; }
-            change=k.Keycode switch { Key.Down=>1,Key.Up=>-1,Key.Pagedown=>7,Key.Pageup=>-7,_=>0 };
-        }
-        if(e is InputEventMouseButton {Pressed:true} m && _suggest.GetGlobalRect().HasPoint(m.Position))
-        {
-            if(m.ButtonIndex==MouseButton.Left)
-            {
-                _selected=Math.Clamp(_first+(int)((m.Position.Y-_suggest.Position.Y-6)/28),0,_matches.Count-1);
-                Complete();
-                return true;
-            }
-            change=m.ButtonIndex switch { MouseButton.WheelUp=>-1,MouseButton.WheelDown=>1,_=>0 };
-        }
-        if(change==0) return false;
-        _selected=Math.Clamp(_selected+change,0,_matches.Count-1);
-        PaintSuggestions();
-        return true;
+        if(!_active.Input.HasFocus()) return false;
+        // Enter sends what was typed, or first fills in the highlighted name.
+        bool used=_suggest.Input(e,_suggest.Unfinished(_active.Input.Text),out bool chosen);
+        if(chosen) Complete();
+        return used;
     }
 }

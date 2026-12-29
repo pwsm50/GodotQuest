@@ -128,7 +128,7 @@ internal partial class ChatUI : CanvasLayer
     {
         Layer = 12;
         _root = Root(this,"Chat");
-        MakeSuggestions();
+        _suggest = new(_root);
         AddChild(_menu);
         Dropdown.Dress(_menu,15);
         _menu.IdPressed += id => _choose?.Invoke((int)id);

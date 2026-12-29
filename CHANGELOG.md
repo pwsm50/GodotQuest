@@ -1,8 +1,29 @@
 # EverQuest changelog
 
+<<<<<<< HEAD
 ## Unreleased — The meteorite in the Burning Woods smolders
 
 - The meteorite in its crater is dark crust over glowing cracks now, on burnt ground. It lights the crater, smokes and throws embers, and the air over it shimmers. It is only a look and hurts nobody. See [the meteorite](docs/reference/meteorite.md).
+=======
+## Unreleased — Creatures behind you cost less
+
+- The animation of creatures out of view stops, unless their shadow could be seen. They come back into view in the pose they would have had. Blows, sounds and Terrorantula's legs are as before.
+
+## Unreleased — Macros are quicker to write
+
+- The text box of a macro suggests commands while typing, as the chat does, with /pause and /timer too. See [macros](docs/reference/chat-and-reports.md#macros).
+- Duplicate, beside Delete, copies a macro with its icon.
+
+## Unreleased — Abilities from debug mode stay
+
+- What "Use all abilities" gives you stays when debug mode ends: every spell, song and ability of every class, your hotbars with them, and pets and buffs. Raised or lowered skills stay too. All of it lasts through zoning, logging out and restarts. To give it back, press the same button again, or Reset in the skill window.
+- Without debug mode they cost what they normally do: mana, reagents, casting and reuse times. A spell that you never learned does not fizzle and takes no more mana than you can hold, so a warrior casts for nothing.
+- On a server they also stay after the host has taken the debug tools back, and the server does not take them for cheating. See [abilities from debug mode](docs/reference/debug-abilities.md).
+
+## Unreleased — See what the camera skips
+
+- F12 in debug mode detaches the camera. A second one flies freely and shows what the main camera skips, hidden or in red, with the outline of its view, counts and the boxes that decide. On a server it needs the host's word, like all debug tools. See [the detached camera](docs/reference/detached-camera.md).
+>>>>>>> 543e877d3cabe5af3df9aabfbef15d0e48633752
 
 ## Unreleased — Search the spell book by effect
 
@@ -13,6 +34,12 @@
 
 - In the private copy of the Fire Giant Castle the giants are stronger: King Tranix, Warlord Skarlon and Magi Rokyl have 75% more health and hit two to four times as hard, their giants 25% more health and twice as hard. In the open world nothing has changed. See [raid tuning](docs/reference/raid-tuning.md).
 - A creature that ran out of a test player's sight kept its fear and other spells forever. Their time goes on now.
+
+## Unreleased — Flags that wait for the raid
+
+- In a private copy whoever gives a flag stays as long as somebody is locked to it, also when it was empty for hours or the server was started again. Events that were already won, such as a ring of the Plane of Earth, stay won.
+- Private copies of the Plane of Time each keep their own dead. Before, a new copy could begin without the gods beaten in the last one.
+- Coirnav can no longer be hurt before his guards are dead, and events that wait for several creatures to die also notice when they die in the same moment. See [planar flags](docs/reference/planar-flags.md).
 
 ## Unreleased — Debuffs and buffs say all they do
 

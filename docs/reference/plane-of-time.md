@@ -26,6 +26,7 @@ A dead boss comes back after 12 hours (phase 1), 3.5 days (2 and 3) or 6.5 days.
 - **Trials one by one.** EverQuest sent five teams in at once. Here a click on the wall of a trial that is won leads to the next one.
 - **After a wipe** the raid goes on with the phase it had reached. If the zone emptied, the later bosses of that phase that still lived are whole again.
 - Everyone in the zone counts as one raid.
+- Each [private copy](raid-copies.md) notes its own dead, so a new one begins with all bosses. Only the open plane has the long waits above.
 - Creatures lured out of a trial do not go back by themselves.
 
 ## In the code

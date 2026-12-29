@@ -10,6 +10,7 @@ public enum GameAction
     Slot1, Slot2, Slot3, Slot4, Slot5, Slot6, Slot7, Slot8, Slot9, Slot10, Slot11, Slot12, PreviousHotbar, NextHotbar,
     CharacterSheet, SpellBook, Journal, WorldMap, Crafting, EditInterface, DebugWindow, Chat, ChatCommand, Advancement, Guild, Autorun, Friends, PetInventory,
     TargetGroup1, TargetGroup2, TargetGroup3, TargetGroup4, TargetGroup5, NearestPlayer, NearestVillager, LastTarget, Help, Macros, Bags, Bestiary, Lockouts, Factions,
+    DetachCamera, DetachedKeys,
 }
 
 /// <summary>One key or extra mouse button, with the modifiers that have to be held.</summary>
@@ -141,6 +142,8 @@ public static class KeyBindings
         new(GameAction.Help, "Windows", "Help", K(Key.F11)),
         new(GameAction.EditInterface, "Windows", "Arrange the interface", K(Key.K)),
         new(GameAction.DebugWindow, "Windows", "Debug window, in debug mode", K(Key.F8)),
+        new(GameAction.DetachCamera, "Windows", "Detach the camera or go back to it, in debug mode", K(Key.F12)),
+        new(GameAction.DetachedKeys, "Windows", "Move the detached camera or the character", new(Key.F12, Shift: true)),
     ];
 
     private static readonly Dictionary<GameAction, Entry> _entries = All.ToDictionary(e => e.Action);

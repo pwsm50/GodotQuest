@@ -191,6 +191,7 @@ public partial class GameplaySession : Node
     private void MakeOverlays(CharacterSave? save)
     {
         Actors = new ContentWorldRenderer(Content, _world.TakeModels(), _world.AssetsRoot) { Water = _world.Water, Sea = () => _world.Sea, DeckLift = LiftOnDeck, Surfaces = () => _world.Zone?.Walls,
+            Sunlight = () => _world.Sun, Lamps = () => LightShadows.Casting,
             Ground = (x, z, y) => _world.ClosestFloor(x, z, y, ContentWorldRenderer.LegReachMeters, float.NaN) };
         // By far the most work, and nothing below needs it.
         var bodies = EngineWork.Run(Actors.SpawnAll);
@@ -797,7 +798,7 @@ public partial class GameplaySession : Node
     /// <summary>A right-click on a corpse opens what is on it. On a merchant or a guild master it goes straight to business, past any conversation.</summary>
     private void UseByRightClick(Vector2 screenPos)
     {
-        if (!_initialized || !CanUseWorldInput()) return;
+        if (!_initialized || !CanUseWorldInput() || FreeCamera != null) return;
         var npc = Actors.PickVisible(_world.CameraRig.Camera, screenPos, out float reach);
         if (Actors.PickCorpse(_world.CameraRig.Camera, screenPos, reach) is { } body) OpenCorpse(body);
         else if (npc != null) OpenShop(npc);
@@ -837,7 +838,8 @@ public partial class GameplaySession : Node
         if (!_initialized) return;
         if (@event is InputEventMouseButton mb && mb.Pressed && mb.ButtonIndex == MouseButton.Left)
         {
-            if (!UiEdit.IsEditing && !Escape.IsOpen && !Input.IsMouseButtonPressed(MouseButton.Right)) TrySelectByClick(mb.Position);
+            // The main camera, from which a click aims, is not the one on the screen while another is detached.
+            if (FreeCamera == null && !UiEdit.IsEditing && !Escape.IsOpen && !Input.IsMouseButtonPressed(MouseButton.Right)) TrySelectByClick(mb.Position);
             return;
         }
         if (UiEdit.IsEditing) return; // Its own key, Escape and edit input belong to UiEditController.
@@ -857,6 +859,8 @@ public partial class GameplaySession : Node
         switch (action)
         {
             case GameAction.DebugWindow when Escape.DebugEnabled && !Escape.Visible && DebugTools != null: DebugTools.Visible = !DebugTools.Visible; return true;
+            case GameAction.DetachCamera when Escape.DebugEnabled: DetachCamera(FreeCamera == null); return true;
+            case GameAction.DetachedKeys when FreeCamera != null: FreeCamera.SwitchKeys(); return true;
             case GameAction.WorldMap: _world.Hud.ToggleWorldMap(); return true;
             case GameAction.CharacterSheet: Sheet.Toggle(); return true;
             case GameAction.Bags: Sheet.ToggleAllBags(); return true;
@@ -912,7 +916,7 @@ public partial class GameplaySession : Node
     internal HotbarSave[] OtherHotbars = [];
     internal string[] OtherMelody = [];
 
-    /// <summary>Debug: allows every ability of every class, or goes back to what the character learned.</summary>
+    /// <summary>Debug: gives every ability of every class for good, or goes back to what the character learned.</summary>
     internal void SetAllAbilities(bool on)
     {
         if (on == Character.AllAbilities || on && !Escape.DebugEnabled) return;
@@ -936,7 +940,7 @@ public partial class GameplaySession : Node
         SpellBook.Redraw();
         Sheet.Refresh();
         RefreshHudNow();
-        ShowMessage(on ? "Debug: every spell, song and ability of every class is yours to use. They need no level or mana."
+        ShowMessage(on ? "Debug: every spell, song and ability of every class is yours, also after debug mode."
             : "Debug: back to the abilities you have learned.");
         WorldChanged?.Invoke();
     }
@@ -956,6 +960,7 @@ public partial class GameplaySession : Node
     {
         _world.Player?.SetDebugMovement(enabled, enabled);
         _resumeDebug = enabled;
+        Character.PaysForAll = !enabled;
         if (enabled) MobCatalog.Warm();
         if (enabled)
         {
@@ -964,15 +969,37 @@ public partial class GameplaySession : Node
         }
         if (!enabled)
         {
-            SetAllAbilities(false);
+            // Abilities and skills that the player gave themselves stay.
+            DetachCamera(false);
             IconPicker?.Close();
             SkillTuner?.Hide();
-            Character.ResetDebugSkills();
             _tracker.LookSoon();
             DebugTools?.SetProtection(false, false);
             foreach (var mob in _combatMobs.Values) mob.DebugUnkillable = false;
         }
         if (DebugTools != null) DebugTools.Visible = enabled && !Escape.Visible;
+    }
+
+    /// <summary>A camera that flies freely and shows what the main one skips. Debug mode only.</summary>
+    internal DetachedCamera? FreeCamera { get; private set; }
+
+    internal void DetachCamera(bool on)
+    {
+        if (on == (FreeCamera != null) || on && (!Escape.DebugEnabled || Entering)) return;
+        if (on)
+        {
+            FreeCamera = new DetachedCamera(_world);
+            FreeCamera.Done += () => DetachCamera(false);
+            AddChild(FreeCamera);
+        }
+        else
+        {
+            var gone = FreeCamera!;
+            FreeCamera = null;
+            RemoveChild(gone);
+            gone.QueueFree();
+        }
+        UpdateInputState();
     }
 
     private void MakeDebugTools()
@@ -1002,6 +1029,7 @@ public partial class GameplaySession : Node
             IconPicker.Open();
         };
         DebugTools.TuneSkills += OpenSkillTuner;
+        DebugTools.Detach += () => { DebugTools.Hide(); DetachCamera(true); };
         DebugTools.ShowAllAbilities(Character.AllAbilities);
     }
 
@@ -1573,9 +1601,9 @@ Pace.Lap("actors");
         if (_world.Player != null)
         {
             bool canMove = !Entering && !typing && Character.IsAlive && _reviveTimer <= 0f &&
-                           !Character.IsHelpless && !Character.IsRooted && !_fliesEye;
+                           !Character.IsHelpless && !Character.IsRooted && !_fliesEye && FreeCamera is not { Flies: true };
             _world.Player.InputEnabled = canMove;
-            _world.Player.GoesOn = canMove || typing && !Entering && Character.IsAlive && _reviveTimer <= 0f && !Character.IsHelpless && !Character.IsRooted && !_fliesEye;
+            _world.Player.GoesOn = canMove || (typing || FreeCamera is { Flies: true }) && !Entering && Character.IsAlive && _reviveTimer <= 0f && !Character.IsHelpless && !Character.IsRooted && !_fliesEye;
             if (!canMove && !typing && !_fliesEye) _world.CameraRig.ReleaseDrag();
             RunInFear();
         }

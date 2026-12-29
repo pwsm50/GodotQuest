@@ -75,6 +75,22 @@ internal sealed class MacroBook
         return entry;
     }
 
+    internal const int LongestName=48;
+    /// <summary>The name itself, or with "copy" and a number behind it while another macro has it.</summary>
+    internal string FreeName(string name)
+    {
+        name=name.Trim();
+        string free=name;
+        for(int i=1;_items.Any(m=>m.Name.Equals(free,StringComparison.OrdinalIgnoreCase));i++)
+        {
+            string end=i==1 ? " copy" : $" copy {i}";
+            // A copy of a copy counts on.
+            string start=System.Text.RegularExpressions.Regex.Replace(name," copy( \\d+)?$","");
+            free=start[..Math.Min(start.Length,LongestName-end.Length)].TrimEnd()+end;
+        }
+        return free;
+    }
+
     /// <summary>Changes only the picture, whatever else is being edited.</summary>
     internal void SetIcon(string id,string? icon)
     {

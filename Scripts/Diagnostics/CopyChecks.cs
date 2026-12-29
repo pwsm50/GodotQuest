@@ -47,7 +47,7 @@ internal static class CopyChecks
         if (OS.GetEnvironment("CAMP_CHECK_COPIES") == "ways") { await Ways(app, Check, Until, Wait); return passed; }
         if (OS.GetEnvironment("CAMP_CHECK_COPIES_FLAGS") == "1")
         {
-            foreach (var gate in Prepared(app.World!).Where(g => RaidGates.Planes.Contains(g.Key)).ToList()) await new CopyFlagChecks(app, Check, Until, Wait).Run(gate);
+            foreach (var gate in Prepared(app.World!).Where(g => CopyFlagChecks.Planes.Contains(g.Key)).ToList()) await new CopyFlagChecks(app, Check, Until, Wait).Run(gate);
             return passed;
         }
         foreach (var gate in Prepared(app.World!).ToList())
@@ -675,7 +675,7 @@ internal static class CopyChecks
     }
 
     /// <summary>The server closes an empty copy after CAMPCHECK_COPY_SECONDS here.</summary>
-    internal static async Task Online(CampCheckApp app, OnlineClient friend, string character, PlayerLook look, List<PlayerMove> moves, Action<string> tell, Func<string, bool> said, Action<bool, string> check, Func<Func<bool>, string, double, Task> until, Func<double, Task> wait)
+    internal static async Task Online(CampCheckApp app, OnlineClient friend, string character, PlayerLook look, List<PlayerMove> moves, Action<string> tell, Func<string, bool> said, Action<bool, string> check, Func<Func<bool>, string, double, Task> until, Func<double, Task> wait, string files)
     {
         if (OS.GetEnvironment("CAMP_CHECK_COPIES") == "ways") { await Ways(app, check, until, wait); return; }
         var gate = Prepared(app.World!).First();
@@ -729,7 +729,7 @@ internal static class CopyChecks
             await until(() => Game().Parties.Own?.Members.Count == 2, "the group", 5);
             if (OS.GetEnvironment("CAMP_CHECK_COPIES_FLAGS") == "1")
             {
-                await new CopyFlagChecks(app, check, until, wait) { Friend = friend, FriendId = character, FriendLook = look, FriendAsks = g => Ask(g) }.Run(gate);
+                await new CopyFlagChecks(app, check, until, wait) { Friend = friend, FriendId = character, FriendLook = look, FriendAsks = g => Ask(g), Files = files }.Run(gate);
                 return;
             }
             bool egg = gate.Key == RaidGates.Egg;

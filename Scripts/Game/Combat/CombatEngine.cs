@@ -338,7 +338,7 @@ public sealed partial class CombatEngine
 
     public void DismissPet() => LosePet();
 
-    /// <summary>Ends whatever the character could only do while debug mode allowed every ability.</summary>
+    /// <summary>Ends whatever the character could only do while they had every ability.</summary>
     internal void DropUnlearned()
     {
         bool Lost(AbilityDef? a) => a != null && !_player.CanUse(a);
@@ -375,7 +375,7 @@ public sealed partial class CombatEngine
         if (_player.IsHelpless) { reason = "You cannot act."; return false; }
         if (ability.Kind is AbilityKind.Spell or AbilityKind.Song && _player.IsSilenced) { reason = "You are silenced."; return false; }
         if (GetCooldownRemaining(ability.Id) > 0f) { reason = $"Reuse in {Math.Ceiling(GetCooldownRemaining(ability.Id))}s."; return false; }
-        if (!_player.AllAbilities && ability.ManaCost > 0f && _player.Mana < (int)MathF.Ceiling(ability.ManaCost)) { reason = "Not enough mana."; return false; }
+        if (_player.Mana < _player.ManaFor(ability)) { reason = "Not enough mana."; return false; }
         if (_casting != null && ability.Kind != AbilityKind.Song && ability.Kind != AbilityKind.Ability)
         {
             reason = "Already casting.";
@@ -444,7 +444,7 @@ public sealed partial class CombatEngine
 
         if ((WhyUntaught(ability) ?? WhyNoSkill(ability, ally) ?? Hindrance?.Invoke(ability)) is { } obstacle) { Message?.Invoke(obstacle); return false; }
 
-        int manaCost = ability.ManaCost > 0f && !_player.AllAbilities ? (int)MathF.Ceiling(ability.ManaCost) : 0;
+        int manaCost = _player.ManaFor(ability);
         if (manaCost > 0 && _player.Mana < manaCost)
         {
             Message?.Invoke("Insufficient mana.");
@@ -467,7 +467,7 @@ public sealed partial class CombatEngine
 
         // Fizzle is rolled when the cast starts (docs/reference/classes-leveling.md). Spells burn half mana on a fizzle;
         // bard songs simply miss a note and cost nothing.
-        if (ability.Kind is AbilityKind.Spell or AbilityKind.Song && !_player.AllAbilities && !NeverFizzles(ability))
+        if (ability.Kind is AbilityKind.Spell or AbilityKind.Song && !_player.IsEffortless && !_player.IsBorrowed(ability) && !NeverFizzles(ability))
         {
             string castingSkill = SkillDatabase.CastingSkillFor(ability, _player);
             float fizzle = SkillDatabase.FizzleChance(castingSkill, _player, ability.Level);
@@ -493,7 +493,7 @@ public sealed partial class CombatEngine
 
         if (manaCost > 0) manaCost = Math.Max(1, manaCost - manaCost * Focus(LessMana, ability) / 100);
         if (manaCost > 0) manaCost = Math.Max(1, manaCost - manaCost * SkillDatabase.ManaSaved(_player, ability) / 100);
-        if (_massBuff && IsGroupBuff(ability)) manaCost *= 2;
+        if (_massBuff && IsGroupBuff(ability)) manaCost = _player.IsBorrowed(ability) ? Math.Min(manaCost * 2, _player.MaxMana) : manaCost * 2;
         if (manaCost > 0 && !_player.SpendMana(manaCost))
         {
             Message?.Invoke("Insufficient mana.");
@@ -822,7 +822,8 @@ public sealed partial class CombatEngine
         if (_casting == null) return;
         if (IsBandaging) { InterruptCast(BandageBroken); return; }
         if (_casting.Kind == AbilityKind.Ability) return;
-        if (_player.AllAbilities) return; // no other class's channeling skill to fall back on
+        // Those whose class has no channeling could never finish a borrowed spell in a fight.
+        if (_player.IsEffortless || _player.IsBorrowed(_casting) && SkillDatabase.GetCap(_player, SkillDatabase.Channeling) <= 0) return;
         if (_casting.Kind == AbilityKind.Song) return; // songs are not interrupted by damage (docs/reference/classes-leveling.md)
         float keep = SkillDatabase.ChannelingKeepChance(_player) * (1f + _player.Alternate.Value(AaEffect.Channeling) / 100f);
         if (_rng.NextDouble() < keep)
@@ -837,7 +838,7 @@ public sealed partial class CombatEngine
     private void RollAbilitySkillUp(AbilityDef ability)
     {
         // Strikes and shots practice their skill with the blow itself.
-        if (_player.AllAbilities || ability.IsAlternate || ability.HasFlag(ClassSkills.ZoneFlag) || ability.HasFlag(StrikeFlag) || ability.HasFlag(RangedFlag) || ability.HasFlag(HealingFlag)) return;
+        if (_player.IsEffortless || _player.IsBorrowed(ability) || ability.IsAlternate || ability.HasFlag(ClassSkills.ZoneFlag) || ability.HasFlag(StrikeFlag) || ability.HasFlag(RangedFlag) || ability.HasFlag(HealingFlag)) return;
         if (ability.Kind == AbilityKind.Song) RollSkillUp(SkillDatabase.CastingSkillFor(ability, _player));
         else if (ability.Kind == AbilityKind.Spell)
         {

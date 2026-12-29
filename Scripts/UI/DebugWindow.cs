@@ -24,7 +24,7 @@ internal partial class DebugWindow : CanvasLayer, ILook
     private readonly Button _protectPlayer, _protectSpawns, _abilities;
     public event Action<bool>? AllAbilitiesChanged;
     public event Action? PickIcons;
-    internal event Action? TuneSkills;
+    internal event Action? TuneSkills, Detach;
     internal Button AllAbilitiesForTest => _abilities;
 
     public void ShowAllAbilities(bool on)
@@ -82,6 +82,7 @@ internal partial class DebugWindow : CanvasLayer, ILook
         var speed=At(p,new SpinBox {MinValue=1,MaxValue=150,Step=1,Value=_player.DebugSpeed},295,350,211,60);
         Field(speed.GetLineEdit());
         speed.ValueChanged+=v=>_player.DebugSpeed=(float)v;
+        Btn(p,"Detach camera",64,427,442,60,()=>Detach?.Invoke());
         Section(p,"CHARACTER",64,513,442);
         OptionButton Choice(string label,int y)
         {
@@ -140,7 +141,7 @@ internal partial class DebugWindow : CanvasLayer, ILook
         ShowAllAbilities(false);
         Btn(p, "Raise or lower skills", 559, 1043, 350, 62, () => TuneSkills?.Invoke(), size: 22);
         Btn(p, "Pick icons", 925, 1043, 202, 62, () => PickIcons?.Invoke(), size: 22);
-        Txt(p, "Every class, no level or mana needed.", 1174, 1043, 518, 62, 21, Muted);
+        Txt(p, "Every class. Stays after debug mode.", 1174, 1043, 518, 62, 21, Muted);
         var status=Box(p,38,1124,1684,66);
         _status=Txt(status,"",18,0,1648,66,22,Gold);
         Report($"{zones.Count} zones");

@@ -50,6 +50,12 @@ Press L or type /macros. Choose New macro, enter a name and add one action per l
 
 The picture beside the name opens all icons to choose from: spells, items, creatures, races and classes, places, guild crests, signs and symbols, with a search. See [icons](icons.md#icons-for-macros).
 
+The text box suggests commands like the chat, plus /pause and /timer, but not /macro, which a macro can't run. Up and Down, Page Up and Page Down or the wheel choose. Tab or a click fills in the command, and so does Enter once another entry than the first was chosen, or while an item or creature name is unfinished. Otherwise Enter starts the next line. Escape closes the list. `SuggestionList.cs` is the list of both, `ChatUI.MatchMacro` says what fits a line.
+
+Duplicate saves a copy of the open macro with its icon and selects its name for typing over. Changes that were not saved yet go to the copy only. A name that is taken gets "copy", then "copy 2".
+
+Test: `CAMP_CHECK_MACROTEXT_ONLY=1` with `--self-test`, `CAMP_CHECK_ONLINE_ONLY=macrotext` on a server. Macros belong to each player's own computer, so a server knows nothing of them and only gets the commands they run.
+
 Example using the first ability on the first hotbar
 
 ```text
