@@ -45,6 +45,7 @@ public partial class GameplaySession
     /// <summary>On a server nobody has the debug tools without the host's word, also not a character who saved with them.</summary>
     private void HeedHost()
     {
+        HeedStaff();
         if (Online is not { MayDebug: false }) return;
         if (Escape.DebugEnabled) Escape.SetDebugEnabled(false);
         // What the player gave themselves with the tools stays theirs.

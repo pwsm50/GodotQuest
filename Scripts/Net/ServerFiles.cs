@@ -43,6 +43,12 @@ internal static class ServerFiles
             }
             var zones = CacheLayout.ListConvertedZones(cooked);
             if (zones.Count == 0) { GD.PrintErr($"There are no zones in {cache} or {assets}. Start the game once first."); return 1; }
+            // The trunks that EverQuest left open, also for zones that an earlier version gathered.
+            Parallel.ForEach(zones, new ParallelOptions { MaxDegreeOfParallelism = Math.Clamp(System.Environment.ProcessorCount / 2, 1, 4) }, zone =>
+            {
+                try { ZoneTrunks.Prepare(ZoneCacheReader.ZoneDir(cooked, zone), ZoneCacheReader.LoadMeta(cooked, zone, assets)); }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException) { problems.Add($"the trees of {zone}: {ex.Message}"); }
+            });
             var dry = new List<string>();
             foreach (string zone in zones)
             {

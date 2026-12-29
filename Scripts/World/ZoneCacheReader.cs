@@ -14,7 +14,7 @@ public static class ZoneCacheReader
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
     };
 
-    public static ZoneCacheMeta LoadMeta(string cacheRoot, string zoneCode)
+    public static ZoneCacheMeta LoadMeta(string cacheRoot, string zoneCode, string? assetsRoot = null)
     {
         string path = CacheLayout.ZoneMetaPath(cacheRoot, zoneCode);
         if (!File.Exists(path))
@@ -26,7 +26,7 @@ public static class ZoneCacheReader
         if (meta.GroundVersion != OutdoorZones.GroundVersionOf(zoneCode))
             throw new InvalidDataException($"The ground of {zoneCode} has version {meta.GroundVersion}, not {OutdoorZones.GroundVersionOf(zoneCode)}. Re-run the converter.");
         if (meta.Cells.Count == 0) throw new InvalidDataException("Zone cache has no cells.");
-        string assets = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(cacheRoot)) ?? "", EqPlace.Assets);
+        string assets = assetsRoot ?? Path.Combine(Path.GetDirectoryName(Path.GetFullPath(cacheRoot)) ?? "", EqPlace.Assets);
         if (!Directory.Exists(assets)) assets = EqAssetsIndex.ResolveAssetsRoot();
         foreach (var material in meta.Materials.Concat(meta.Mob?.Materials ?? [])) material.OriginalTexturePath = EqPlace.Moved(material.OriginalTexturePath, assets);
         return meta;
@@ -254,7 +254,7 @@ public static class ZoneCacheReader
     public static float[] LoadCollision(string zoneDir, ZoneCacheMeta meta)
     {
         string full = Path.Combine(zoneDir, meta.Collision.File.Replace('/', Path.DirectorySeparatorChar));
-        return Ladder.WithRamps(Path.GetFileName(Path.TrimEndingDirectorySeparator(zoneDir)), ZoneBinary.ReadCollision(File.ReadAllBytes(full)));
+        return Ladder.WithRamps(Path.GetFileName(Path.TrimEndingDirectorySeparator(zoneDir)), ZoneTrunks.With(zoneDir, meta, ZoneBinary.ReadCollision(File.ReadAllBytes(full))));
     }
 
     public static byte[] LoadMobFarBytes(string zoneDir, MobMeta mob)

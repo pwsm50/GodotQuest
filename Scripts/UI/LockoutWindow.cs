@@ -4,7 +4,7 @@ using static CampCheck.UI.Folio;
 
 namespace CampCheck.UI;
 
-/// <summary>Which raids the character is locked out of, how long that lasts, and when they may go back. docs/reference/raid-copies.md.</summary>
+/// <summary>Which dungeons and raids the character is locked to, how long that lasts, and when they may go back. docs/reference/raid-copies.md.</summary>
 internal sealed partial class LockoutWindow : CanvasLayer
 {
     private const int Wide = 1200, High = 900, RowHigh = 118, RowWide = Wide - 96;
@@ -20,7 +20,7 @@ internal sealed partial class LockoutWindow : CanvasLayer
         _waits = waits;
         Layer = 24;
         var root = Root(this, "LockoutWindow");
-        var p = Window(root, Wide, High, "LOCKOUTS", "Private raids", "hourglass", Hide, out _badge, out _);
+        var p = Window(root, Wide, High, "LOCKOUTS", "Private dungeons and raids", "hourglass", Hide, out _badge, out _);
         Scroll(p, 48, 190, RowWide, High - 190 - 48, out _list);
         _none = Txt(p, "No lockouts", 48, 190, RowWide, 300, 30, Muted, align: HorizontalAlignment.Center);
         Hide();
@@ -46,8 +46,8 @@ internal sealed partial class LockoutWindow : CanvasLayer
             row.AddThemeStyleboxOverride("panel", Style("ffffff06", "ffffff00"));
             _list.AddChild(row);
             string names = string.Join(", ", bosses.Select(b => RaidCopies.NameOf(gate, b)).Distinct()), zone = ZoneNames.Of(gate.Zone);
-            // A whole zone goes by its own name, with those who have fallen below.
-            bool many = gate.Whole && gate.Bosses.Length > 1;
+            // A whole zone goes by its own name, with those who have fallen below, if any.
+            bool many = gate.Whole && gate.Bosses.Length > 1 || bosses.Length == 0;
             Txt(row, many ? gate.Name : names, 22, 14, 560, 46, 28, Gold, true).ClipText = true;
             Txt(row, many ? names : gate.Whole || gate.Name == names || gate.Name == zone ? gate.Whole ? gate.Name : zone : $"{gate.Name}, {zone}", 22, 62, 560, 38, 22, Muted).ClipText = true;
             var left = Txt(row, "", 600, 14, RowWide - 622, 46, 28, White, true, align: HorizontalAlignment.Right);

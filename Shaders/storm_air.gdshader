@@ -4,7 +4,7 @@ render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, depth_test_dis
 // The gusts of a great storm: one screen-wide sheet, drawn before all that is see-through, so that names and spells stay clear.
 // The zone's own fog hides the distance. This only makes the air move, thicker here and thinner there.
 uniform sampler2D depth_tex : hint_depth_texture, repeat_disable, filter_nearest;
-uniform sampler2D noise_tex : repeat_enable, filter_linear_mipmap;
+uniform sampler3D room_noise : repeat_enable, filter_linear, hint_default_black;
 uniform sampler2D roof_tex : filter_linear, repeat_disable;
 uniform vec2 roof_from = vec2(0.0);
 uniform vec2 roof_size = vec2(1.0);
@@ -19,19 +19,28 @@ uniform int steps = 7;
 const float FIRST = 2.5; // nothing hangs right before the eye
 const float LAST = 150.0;
 
+// The noise fills the room. A flat picture laid through it would fold over in the round shells of the steps below, and the
+// sky would look like the inside of a tunnel.
 float gust(vec3 p) {
-	vec2 at = vec2(dot(p.xz, way), dot(p.xz, vec2(-way.y, way.x)));
+	vec3 at = vec3(dot(p.xz, way), p.y * 2.4, dot(p.xz, vec2(-way.y, way.x)) * 2.4);
 	// Every speed and size fits into 16000 m a whole number of times.
-	float wide = textureLod(noise_tex, (vec2(at.x - drift, at.y * 2.2) + p.y * vec2(1.1, 2.6)) / 160.0, 0.0).r;
-	float fine = textureLod(noise_tex, (vec2(at.x - drift * 1.25, at.y * 2.8) + p.y * vec2(-0.7, 3.2)) / 50.0 + 0.37, 0.0).r;
+	float wide = textureLod(room_noise, (at - vec3(drift, 0.0, 0.0)) / 320.0, 0.0).r;
+	float fine = textureLod(room_noise, (at - vec3(drift * 1.25, 0.0, 0.0)) / 100.0 + 0.37, 0.0).r;
 	return smoothstep(0.40, 0.78, wide * 0.6 + fine * 0.4);
 }
 
 float trail(vec2 p) {
-	vec2 at = vec2(dot(p, way), dot(p, vec2(-way.y, way.x)));
-	float n = textureLod(noise_tex, vec2(at.x - drift * 0.75, at.y * 3.0) / 40.0, 0.0).r;
-	float torn = textureLod(noise_tex, vec2(at.x - drift * 0.9, at.y * 1.5) / 25.0 + 0.61, 0.0).r;
-	return smoothstep(0.50, 0.78, n * 0.55 + torn * 0.45);
+	vec3 at = vec3(dot(p, way), 0.0, dot(p, vec2(-way.y, way.x)) * 3.0);
+	float n = textureLod(room_noise, (at - vec3(drift * 0.75, 0.0, 0.0)) / 80.0, 0.0).r;
+	float torn = textureLod(room_noise, (at - vec3(drift * 0.9, 0.0, 0.0)) / 50.0 + 0.61, 0.0).r;
+	return smoothstep(0.48, 0.76, n * 0.55 + torn * 0.45);
+}
+
+// How far above the highest surface.
+float above(vec3 p) {
+	vec2 spot = (p.xz - roof_from) / roof_size;
+	bool known = all(greaterThan(spot, vec2(0.0))) && all(lessThan(spot, vec2(1.0)));
+	return known ? p.y - textureLod(roof_tex, spot, 0.0).r : 100.0;
 }
 
 void vertex() {
@@ -50,19 +59,24 @@ void fragment() {
 	for (int i = 0; i < steps && from < reach; i++) {
 		// Longer steps farther away, and the same ones for whatever ends the ray.
 		float to = FIRST * pow(LAST / FIRST, float(i + 1) / float(steps));
-		vec3 p = eye + ray * (from + to) * 0.5;
-		float len = min(to, reach) - from;
-		vec2 spot = (p.xz - roof_from) / roof_size;
-		bool known = all(greaterThan(spot, vec2(0.0))) && all(lessThan(spot, vec2(1.0)));
-		float high = known ? p.y - textureLod(roof_tex, spot, 0.0).r : 100.0;
+		float end = min(to, reach), len = end - from;
+		// Never behind what ends the ray, or the storm over a hill would show on the walls of the tunnel in it.
+		vec3 p = eye + ray * (from + end) * 0.5;
 		// None in houses and caves.
-		float open = smoothstep(-2.5, -0.5, high);
-		float thick = gust(p) * open, dark = thick;
-		if (ground_drift > 0.0 && high < 6.0) thick += ground_drift * trail(p.xz) * exp(-max(high, 0.0) * 1.1) * open;
+		float thick = gust(p) * smoothstep(-2.5, -0.5, above(p));
 		float stop = 1.0 - exp(-thick * thickness * rage * len);
-		light += clear * stop * mix(1.12, shade, min(dark, 1.0));
+		light += clear * stop * mix(1.12, shade, min(thick, 1.0));
 		clear *= 1.0 - stop;
 		from = to;
+	}
+	// Snow or sand that runs over the ground, a layer of about a meter before the end of the ray.
+	if (ground_drift > 0.0 && reach < LAST && reach > FIRST) {
+		vec3 p = eye + ray * reach;
+		float high = above(p);
+		float thick = ground_drift * trail(p.xz) * exp(-max(high, 0.0) * 1.1) * smoothstep(-2.5, -0.5, high);
+		float stop = (1.0 - exp(-thick * thickness * rage * min(1.0 / max(abs(ray.y), 0.05), reach - FIRST))) * smoothstep(LAST, LAST * 0.5, reach);
+		light += clear * stop * 1.12;
+		clear *= 1.0 - stop;
 	}
 	float solid = 1.0 - clear;
 	if (solid < 0.004) discard;

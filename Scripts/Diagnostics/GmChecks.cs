@@ -21,6 +21,32 @@ internal static class GmChecks
         check(!ChatUI.Match("/goto").Any() && ChatUI.Match("/petition").Any(), "the chat offers petitions, but not the commands of the staff");
     }
 
+    /// <summary>Only pictures of the window with made-up petitions: CAMP_CHECK_CONTROLS_ONLY=1 with CAMP_CHECK_GMS_PICTURES=1 and a display.</summary>
+    internal static async Task Pictures(GameplaySession game, Func<string, Task> picture)
+    {
+        var now = DateTime.UtcNow;
+        Petition.Line Line(string from, string text, bool staff = false) => new(now, from, text, staff);
+        List<StaffView.Case> cases =
+        [
+            new(14, "Thessaly", "Petition", "", "Greater Faydark, 104, 86", now, true, "Firsty", "", true, [Line("Thessaly", "My corpse fell through the floor under Kelethin and I cannot reach it. It has all of my armor on it."), Line("Firsty", "I am on my way.", true), Line("Thessaly", "Thank you!")], []),
+            new(13, "Brannoc", "Report about Grimtooth", "Grimtooth", "East Commonlands", now, true, "", "", false, [Line("Brannoc", "Shouts insults at everybody at the tunnel")], [.. Enumerable.Range(1, 12).Select(i => $"22:51:{i:00} UTC  Shout Grimtooth: something rude, line {i}")]),
+            new(9, "Mira", "Petition", "", "Qeynos", now, false, "Firsty", "closed by Firsty", true, [Line("Mira", "How do I bind?")], []),
+        ];
+        List<StaffView.Person> people = [new("Brannoc", "12 Paladin", "East Commonlands", "", StaffRank.None), new("Firsty", "50 Warrior", "Greater Faydark", "hidden", StaffRank.GameMaster), new("Grimtooth", "14 Shaman", "East Commonlands", "frozen, muted", StaffRank.None), new("Thessaly", "22 Druid", "Greater Faydark", "", StaffRank.Guide)];
+        var window = game.Petitions;
+        window.Know(new(StaffRank.GameMaster, cases, people, [.. Enumerable.Range(1, 20).Select(i => $"2026-12-29 22:{i + 10} UTC  Firsty (GM, account someone) mutes Grimtooth (account other): for 30 minutes, insults")]));
+        window.Open();
+        foreach (var tab in Enum.GetValues<PetitionTab>()) { window.Choose(tab); await picture("gm-" + tab); }
+        window.Choose(PetitionTab.Petitions);
+        window.Pick(13);
+        await picture("gm-report");
+        window.Know(new(StaffRank.None, [cases[0] with { Heard = [] }], [], []));
+        await picture("gm-player");
+        window.Know(new(StaffRank.None, [], [], []));
+        await picture("gm-player-empty");
+        window.Close();
+    }
+
     internal static async Task Online(CampCheckApp app, OnlineClient friend, string friendId, PlayerLook look, LoginForm form, string files, Action<string> server, Func<string, bool> Said, Func<string> Page, Action<bool, string> Check,
         Func<Func<bool>, string, double, Task> Until, Func<double, Task> Wait, Func<string, double, Task> Picture)
     {
@@ -154,10 +180,14 @@ internal static class GmChecks
         friend.Say(ChatKind.Ooc, "", "something very rude");
         await Until(() => Shows("something very rude"), "the rude words", 5);
         await Wait(2);
+        friend.Say(ChatKind.Tell, first, "my secret word");
+        await Until(() => Shows("my secret word"), "the secret", 5);
+        Game().ChatInput("/tell Second another secret");
         Game().ChatInput("/report Second rude words");
         await Until(() => Shows("Your report about Second"), "the report", 8);
         string petitions = File.ReadAllText(Path.Combine(files, "petitions.json"));
-        Check(petitions.Contains("something very rude"), "a report brings what the player has heard");
+        Check(petitions.Contains("something very rude"), "a report brings what was said in the open");
+        Check(!petitions.Contains("secret") && !petitions.Contains("[Tell]"), "and no tell at all");
         Check(!(await Answer("petitions")).Contains("rude"), "whoever it is about does not get to see it");
 
         // The host's own game master.

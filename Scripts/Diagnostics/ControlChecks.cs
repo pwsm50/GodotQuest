@@ -10,6 +10,7 @@ internal static class ControlChecks
 {
     internal static async Task<bool> Run(GameplaySession game, WorldSession world, Func<string, Task> picture)
     {
+        if (OS.GetEnvironment("CAMP_CHECK_GMS_PICTURES") == "1") { await GmChecks.Pictures(game, picture); return true; }
         int bad = 0;
         void Check(bool ok, string what)
         {

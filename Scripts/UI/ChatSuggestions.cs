@@ -173,7 +173,7 @@ internal partial class ChatUI
         "/guildpeace"=>"guild · end a war, or turn one down",
         "/guilddelete"=>"name · end your guild",
         "/petition"=>"[text] · ask the game masters for help · delete",
-        "/report"=>"name what they did · to the game masters, with your last lines of chat",
+        "/report"=>"name what they did · to the game masters, with the last lines of open chat",
         "/petitions"=>"staff · the window of petitions · [number] [take / reply / up / close]",
         "/gmplayers"=>"staff · everybody online and where they are",
         "/find"=>"staff · [name] · where somebody is",

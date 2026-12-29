@@ -16,9 +16,10 @@ internal sealed partial class GameServer
 
     private Petition? OpenOf(Guest guest) => _store.Petitions.LastOrDefault(p => p.IsOpen && !p.IsReport && p.Character == guest.Character);
 
-    /// <summary>Everything that somebody has heard and said lately, for a report. Nothing of it is kept otherwise.</summary>
+    /// <summary>What somebody has lately heard and said in the open, for a report. Never anything private. Nothing of it is kept otherwise.</summary>
     private static void Overhear(Guest guest, string line)
     {
+        if (line == "") return;
         guest.Overheard.Enqueue($"{DateTime.UtcNow:HH:mm:ss} UTC  {line}");
         while (guest.Overheard.Count > Staff.HeardLines) guest.Overheard.Dequeue();
     }
@@ -66,7 +67,7 @@ internal sealed partial class GameServer
     private void ReportSomebody(Guest guest, string arg, Action<string> say)
     {
         string[] words = arg.Split(' ', 2, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        if (words.Length < 2) { say("Use: /report <player> <what they have done>. The last lines of your chat go with it."); return; }
+        if (words.Length < 2) { say("Use: /report <player> <what they have done>. The last lines of open chat around you go with it, but no tells, group, guild, raid or channel chat."); return; }
         if (PersonOf(words[0], accounts: false) is not { } about) { say($"There is no player called {words[0]}."); return; }
         if (about.Account == guest.Account) { say("That is your own account."); return; }
         if (_store.Petitions.Count(p => p.IsOpen && p.IsReport && p.Account == guest.Account!.Name) >= MostReports) { say($"You have {MostReports} open reports already. Somebody will read them."); return; }
@@ -82,7 +83,7 @@ internal sealed partial class GameServer
         _store.Add(report);
         Changed();
         Announce(report, $"reports {about.Name}", words[1], guest);
-        say($"Your report about {about.Name} has number {report.Number}. {Waiting(report, guest)} The last {report.Heard.Count} lines of your chat went with it.");
+        say($"Your report about {about.Name} has number {report.Number}. {Waiting(report, guest)} The last {report.Heard.Count} lines of open chat around you went with it. No tells, group, guild, raid or channel chat did.");
     }
 
     private string Waiting(Petition petition, Guest guest)

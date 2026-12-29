@@ -63,9 +63,9 @@ internal static class RaidTuning
     internal readonly record struct Growth(float Health, float Blows);
 
     /// <summary>
-    /// The fire giants of Nagafen's Lair are ordinary creatures that a few groups fight. In the private copy of their castle they are a raid for 12.
+    /// The fire giants of Nagafen's Lair are ordinary creatures that a few groups fight. In a private copy they are a raid for 12.
     /// </summary>
-    internal static Growth? InCopy(string? gate, int type) => gate != "giants" ? null : type switch
+    internal static Growth? InCopy(string? gate, int type) => gate != "soldungb" ? null : type switch
     {
         32022 => new(1.75f, 4f),    // King Tranix
         32020 => new(1.75f, 2.5f),  // Warlord Skarlon
