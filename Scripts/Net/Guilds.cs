@@ -6,8 +6,8 @@ namespace CampCheck.Net;
 [Flags]
 internal enum GuildMay : uint
 {
-    None = 0, Speak = 1, Hear = 2, Invite = 4, Remove = 8, Promote = 16, Motto = 32, Ranks = 64, Notes = 128, OfficerNotes = 256, Events = 512, AllEvents = 1024,
-    All = 2047,
+    None = 0, Speak = 1, Hear = 2, Invite = 4, Remove = 8, Promote = 16, Motto = 32, Ranks = 64, Notes = 128, OfficerNotes = 256, Events = 512, AllEvents = 1024, Raids = 2048,
+    All = 4095,
 }
 
 /// <summary>What somebody wants of their guild.</summary>
@@ -93,6 +93,8 @@ internal sealed class Guild
     public List<GuildWar> Wars { get; set; } = [];
     /// <summary>What has happened, the newest last.</summary>
     public List<GuildDeed> Deeds { get; set; } = [];
+    /// <summary>Its ranks have been asked about private raids. False in guilds from before there was such a permission.</summary>
+    public bool KnowsRaids { get; set; }
     /// <summary>The last id given to a rank or an event.</summary>
     public int LastId { get; set; }
 
@@ -125,6 +127,9 @@ internal sealed class Guild
             // There were three ranks before: 0 was a member, 1 an officer and 2 the leader.
             foreach (var m in Members) m.Rank = m.Rank switch { 2 => 0, 1 => 2, _ => 3 };
         }
+        // Officers of older guilds may open private raids too, until somebody changes that.
+        if (!KnowsRaids) foreach (var rank in Ranks.Where(k => k.May.HasFlag(GuildMay.Remove))) rank.May |= GuildMay.Raids;
+        KnowsRaids = true;
         foreach (var m in Members) m.Rank = Math.Clamp(m.Rank, 0, Lowest);
     }
 

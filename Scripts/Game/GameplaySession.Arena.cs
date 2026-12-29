@@ -259,7 +259,7 @@ public partial class GameplaySession
     /// <summary>Both have fallen, and the egg rests.</summary>
     private void EndFight()
     {
-        _fight!.ReadyMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + ArenaFight.RestMs;
+        _fight!.ReadyMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + (_world.Copy != null ? 365L * 86_400_000 : ArenaFight.RestMs);
         TurnFight(ArenaPhase.Quiet);
         if (_world.Copy != null)
         {

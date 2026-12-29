@@ -38,6 +38,11 @@ internal sealed class WorldSave
     /// <summary>Merchants whose shelves differ from their lists.</summary>
     public Dictionary<string, Game.Items.ShopShelf>? Shops { get; set; }
 
+    /// <summary>In a private copy: the bosses that have been beaten there.</summary>
+    public int[]? Fallen { get; set; }
+    /// <summary>In a private copy of a private world: until when somebody is locked to it, in milliseconds since 1970.</summary>
+    public long KeptUntilMs { get; set; }
+
     /// <summary>When the egg in the Arena wakes again, or 0.</summary>
     public long EggReadyMs { get; set; }
     /// <summary>The dragons are in the Arena: what is left of the health of each, from 0 to 1.</summary>
@@ -187,7 +192,8 @@ public partial class GameplaySession
     internal WorldSave CaptureWorld(string characterId)
     {
         var save = new WorldSave { Zone = _world.Place, CharacterId = characterId, SavedMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),
-            PopulationRevision = _world.ZoneCode == "gfaydark" ? 1 : Content.Population != null ? ZonePopulation.Revision : 0, Shops = Shops.Save(), Dropped = CaptureDropped(), EggReadyMs = _fight?.ReadyMs ?? 0, Dragons = DragonsLeft() };
+            PopulationRevision = _world.ZoneCode == "gfaydark" ? 1 : Content.Population != null ? ZonePopulation.Revision : 0, Shops = Shops.Save(), Dropped = CaptureDropped(), EggReadyMs = _fight?.ReadyMs ?? 0, Dragons = DragonsLeft(),
+            Fallen = _world.Copy != null && Fallen.Count > 0 ? [.. Fallen] : null, KeptUntilMs = _world.Copy != null ? _keptUntil : 0 };
         foreach (var npc in Content.Npcs)
         {
             bool created = npc.Id.StartsWith("debug_", StringComparison.Ordinal);
@@ -222,7 +228,7 @@ public partial class GameplaySession
     {
         var save = _initialWorld ?? ReadWorld(directory);
         _initialWorld = null;
-        if (save == null) { BeginCopy(); return; }
+        if (save == null) { SettleCopy(null); return; }
         Shops.Restore(save.Shops);
         RestoreDropped(save.Dropped);
         if (_fight != null) (_fight.ReadyMs, _dragonsWait) = (save.EggReadyMs, save.Dragons);
@@ -320,6 +326,7 @@ public partial class GameplaySession
             }
         ResumePosts(save);
         foreach (var corpse in save.Free ?? []) FreeCorpses[corpse.Id] = corpse;
+        SettleCopy(save);
         if (IsServer) return;
         Actors.Sync(0, _world.CameraRig.Camera.GlobalPosition);
         RefreshHudNow();

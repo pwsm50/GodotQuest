@@ -144,9 +144,11 @@ internal sealed class GroundRounding
             moved[p].Y += change;
             count++;
             sum += MathF.Abs(change);
-            LargestDrop = MathF.Max(LargestDrop, -change);
-            LargestRise = MathF.Max(LargestRise, change);
         }
+
+        foreach (var (a, b) in OpenEdges(work, true).Concat(OpenEdges(work, false))) isFixed[a] = isFixed[b] = true;
+        int flattened = _set.LightOnly ? 0 : KeepThinOnesFlat(work, moved, p => isGround[p] && !isFixed[p]);
+        for (int p = 0; p < moved.Length; p++) (LargestDrop, LargestRise) = (MathF.Max(LargestDrop, _points[p].Y - moved[p].Y), MathF.Max(LargestRise, moved[p].Y - _points[p].Y));
 
         var flat = new Vector3[moved.Length];
         foreach (var t in work)
@@ -199,11 +201,13 @@ internal sealed class GroundRounding
             }
             (prim.Positions, prim.Normals, prim.Uvs, prim.Indices) = (positions.ToArray(), normals.ToArray(), uvs.ToArray(), Enumerable.Range(0, positions.Count / 3).ToArray());
         }
+        // Ground that became nearly a wall.
+        int slivers = work.Count(t => MathF.Abs(Way(t).Y) > .6f && Vector3.Normalize(Vector3.Cross(moved[t.B.Point] - moved[t.A.Point], moved[t.C.Point] - moved[t.A.Point])) is var now && MathF.Abs(now.Y) < .45f);
         int loose = OpenEdges(work, true).Concat(OpenEdges(work, false)).Count(e => moved[e.Item1] != _points[e.Item1] || moved[e.Item2] != _points[e.Item2]);
         _log($"  rounded ground ({(_set.LightOnly ? "light only" : $"blur {_set.Blur:0.#} m, at most {_set.Most:0.#} m{(_set.LowerOnly ? ", down only" : "")}")}):");
         _log($"    drawn {drawnBefore:N0} -> {drawnAfter:N0} triangles, solid {solidBefore:N0} -> {solid.Count / 9:N0}, {rounds} rounds, {mended} loose joints closed");
         _log($"    height: down at most {LargestDrop:0.00} m, up at most {LargestRise:0.00} m, {count:N0} corners moved by {(count > 0 ? sum / count : 0):0.00} m on average");
-        _log($"    open edges: drawn {openDrawn:N0} -> {openDrawnAfter:N0}, solid {openSolid:N0} -> {openSolidAfter:N0}; loose edges moved {loose}, folded triangles {folded}, corners held back {held}");
+        _log($"    open edges: drawn {openDrawn:N0} -> {openDrawnAfter:N0}, solid {openSolid:N0} -> {openSolidAfter:N0}; loose edges moved {loose}, folded triangles {folded}, corners held back {held}, corners kept level with thin triangles {flattened:N0}, steep slivers {slivers}");
         return solid.ToArray();
     }
 
@@ -526,6 +530,58 @@ internal sealed class GroundRounding
             }
             return best;
         }
+    }
+
+    /// <summary>
+    /// EverQuest's ground has triangles that are nearly a line, for example where one side of an edge has more corners than the other.
+    /// When their corners move differently, such a triangle stands up as a dark ridge. So the three share the difference until it is
+    /// small beside the triangle's height. Each step moves them as little as it can.
+    /// </summary>
+    /// <returns>The corners that moved by more than two centimeters for this.</returns>
+    private int KeepThinOnesFlat(List<Tri> tris, Vector3[] moved, Func<int, bool> free)
+    {
+        const float thin = 1.5f, slope = .3f;
+        var rows = new List<(int C, int A, int B, float At, float May, float Share)>();
+        var once = new HashSet<(int, int, int)>();
+        foreach (var t in tris)
+        {
+            int a = t.A.Point, b = t.B.Point, c = t.C.Point;
+            for (int turn = 0; turn < 2 && !(Far(a, b) >= Far(b, c) && Far(a, b) >= Far(c, a)); turn++) (a, b, c) = (b, c, a);
+            if (MathF.Abs(Way(t).Y) <= GroundSlope) continue;
+            Vector3 way = _points[b] - _points[a], to = _points[c] - _points[a];
+            float at = Math.Clamp(Vector3.Dot(to, way) / MathF.Max(1e-9f, way.LengthSquared()), 0, 1), height = Vector3.Distance(to, way * at);
+            if (height > thin) continue;
+            float share = (free(c) ? 1 : 0) + (free(a) ? (1 - at) * (1 - at) : 0) + (free(b) ? at * at : 0);
+            var (low, high) = Edge(a, b);
+            if (share > .01f && once.Add((c, low, high))) rows.Add((c, a, b, at, height * slope, share));
+        }
+        var up = new float[moved.Length];
+        for (int i = 0; i < up.Length; i++) up[i] = moved[i].Y - _points[i].Y;
+        for (int round = 0; round < 300; round++)
+        {
+            float most = 0;
+            foreach (var r in rows)
+            {
+                float off = up[r.C] - up[r.A] * (1 - r.At) - up[r.B] * r.At, over = MathF.Abs(off) - r.May;
+                if (over <= .002f) continue;
+                most = MathF.Max(most, over);
+                float step = MathF.CopySign(over, off) / r.Share;
+                if (free(r.C)) up[r.C] -= step;
+                if (free(r.A)) up[r.A] += step * (1 - r.At);
+                if (free(r.B)) up[r.B] += step * r.At;
+            }
+            if (most < .005f) break;
+        }
+        int count = 0;
+        foreach (int p in rows.SelectMany(r => (int[])[r.A, r.B, r.C]).Distinct())
+        {
+            float y = _points[p].Y + up[p];
+            if (MathF.Abs(y - moved[p].Y) > .02f) count++;
+            if (free(p)) moved[p].Y = y;
+        }
+        return count;
+
+        float Far(int p, int q) => Vector3.DistanceSquared(_points[p], _points[q]);
     }
 
     /// <summary>The edges that are too straight for the round shape, each with its new corner.</summary>

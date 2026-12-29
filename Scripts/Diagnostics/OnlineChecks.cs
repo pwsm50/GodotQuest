@@ -67,7 +67,7 @@ internal static class OnlineChecks
             // The server must not start checks of its own.
             foreach (string name in start.Environment.Keys.Where(k => k.StartsWith("CAMP_CHECK_")).ToList()) start.Environment.Remove(name);
             start.Environment["CAMPCHECK_USER_FOLDER"] = Path.Combine(folder.FullName, "server-user");
-            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "copies") start.Environment["CAMPCHECK_COPY_SECONDS"] = "12";
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") is "copies" or "raids") start.Environment["CAMPCHECK_COPY_SECONDS"] = "12";
             server = Process.Start(start)!;
             void Hear(object _, DataReceivedEventArgs line)
             {
@@ -114,6 +114,12 @@ internal static class OnlineChecks
             // Somebody who already plays alone. Nothing of theirs may change.
             Make("Loner", "gfaydark").Write(CharacterSave.DirectoryPath);
             string alone = File.ReadAllText(Directory.GetFiles(CharacterSave.DirectoryPath).Single());
+            int seats = OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "raids" ? 40 : 12;
+            if (seats != 12)
+            {
+                Directory.CreateDirectory(files);
+                File.WriteAllText(Path.Combine(files, "server.json"), $"{{\"MaxPlayers\":{seats}}}");
+            }
             await StartServer();
             var form = new LoginForm("127.0.0.1", Port, "friend", Password, "", true);
             // Both players of this check share one computer. The one who cheats and is banned gets another.
@@ -175,7 +181,7 @@ internal static class OnlineChecks
             Check(true, "characters of single player are not offered on the server");
             await Picture("2-online", 1);
             app.OpenLogin();
-            await Until(() => app.LoginPage!.FindChildren("*", "Label", true, false).OfType<Label>().Any(l => l.Text.StartsWith("Paula") && l.Text.Contains(" of 12 playing")), "the count in the list of servers", 5);
+            await Until(() => app.LoginPage!.FindChildren("*", "Label", true, false).OfType<Label>().Any(l => l.Text.StartsWith("Paula") && l.Text.Contains($" of {seats} playing")), "the count in the list of servers", 5);
             Check(true, "the list of servers says how many are playing");
             await Picture("2b-servers", .5);
             app.LoginPage!.FindChildren("*", "Button", true, false).OfType<Button>().First(b => b.Text == "Back").EmitSignal(BaseButton.SignalName.Pressed);
@@ -500,6 +506,24 @@ internal static class OnlineChecks
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "copies")
             {
                 await CopyChecks.Online(app, friend, guest.Id, look, moves, Tell, Said, Check, Until, Wait);
+                return failures == 0;
+            }
+            if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "raids")
+            {
+                async Task Restart()
+                {
+                    Tell("stop");
+                    await Until(() => server!.HasExited, "the server's end", 40);
+                    await Until(() => app.Online == null && app.SelectReady, "the way back to single player", 30);
+                    await StartServer();
+                    app.OpenLogin();
+                    await TryLogin("Paula", Password, "", false);
+                    await Until(() => app.SelectReady && app.Menu?.Select != null && app.Stage?.Draft?.Name == "Firsty", "the character");
+                    Press("EnterWorld");
+                    await Until(() => app.World?.Gameplay != null && !app.Entering, "the game after the restart");
+                }
+                Tell("serverpassword off");
+                await RaidGroupChecks.RunAsync(app, form, files, Restart, Tell, Said, Check, Until, Wait, Picture);
                 return failures == 0;
             }
             if (OS.GetEnvironment("CAMP_CHECK_ONLINE_ONLY") == "fire")

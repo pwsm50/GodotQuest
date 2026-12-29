@@ -46,8 +46,10 @@ internal sealed partial class LockoutWindow : CanvasLayer
             row.AddThemeStyleboxOverride("panel", Style("ffffff06", "ffffff00"));
             _list.AddChild(row);
             string names = string.Join(", ", bosses.Select(b => RaidCopies.NameOf(gate, b)).Distinct()), zone = ZoneNames.Of(gate.Zone);
-            Txt(row, names, 22, 14, 560, 46, 28, Gold, true).ClipText = true;
-            Txt(row, gate.Whole || gate.Name == names || gate.Name == zone ? gate.Whole ? gate.Name : zone : $"{gate.Name}, {zone}", 22, 62, 560, 38, 22, Muted).ClipText = true;
+            // A whole zone goes by its own name, with those who have fallen below.
+            bool many = gate.Whole && gate.Bosses.Length > 1;
+            Txt(row, many ? gate.Name : names, 22, 14, 560, 46, 28, Gold, true).ClipText = true;
+            Txt(row, many ? names : gate.Whole || gate.Name == names || gate.Name == zone ? gate.Whole ? gate.Name : zone : $"{gate.Name}, {zone}", 22, 62, 560, 38, 22, Muted).ClipText = true;
             var left = Txt(row, "", 600, 14, RowWide - 622, 46, 28, White, true, align: HorizontalAlignment.Right);
             Txt(row, RaidCopies.When(until), 600, 62, RowWide - 622, 38, 24, Green, align: HorizontalAlignment.Right);
             _clocks.Add((until, left));

@@ -75,7 +75,7 @@ Following, sharing coin, inspecting, friends and ignored players: [social](socia
 - **Joining.** Without a guild, the window founds one. EverQuest asked a game master and ten players for that; here one player is enough. Others come by invitation: by name in the window, from the menu of the target frame, or with `/guildinvite`. They get a Join/Deny window and have a minute. A character is in one guild at most.
 - **Members** shows rank, level, class, and the zone or when they were last online. Click a heading to sort. Select a member to promote, demote or remove them, send a tell, invite them to your group, or hand them the guild. Everyone writes their own note. Officer notes only reach ranks with that permission.
 - **Ranks.** A new guild has Leader, Senior Officer, Officer, Member and Recruit. Ranks can be renamed, added and removed, up to 10. New members get the lowest one.
-- **Permissions**, each rank its own: read the guild's chat, talk in it, invite, remove, promote and demote, change lower ranks, change the message of the day, change the notes of others, read and write officer notes, add events, change everyone's events. The leader has all of them, and only the leader hands over or ends the guild.
+- **Permissions**, each rank its own: read the guild's chat, talk in it, invite, remove, promote and demote, change lower ranks, change the message of the day, change the notes of others, read and write officer notes, add events, change everyone's events, open [private raids](raid-copies.md) for the guild. The leader has all of them, and only the leader hands over or ends the guild.
 - Nobody reaches their own rank or a higher one: not to remove or promote somebody, not to change the rank itself. Nobody gives or takes a permission that they lack.
 - **Events** is a calendar. An event has a name, place, day, time, length and details, and can repeat every week. Members answer Going, Maybe or Can't come. The guild hears of a new event, again when they log in the day before, 15 minutes ahead, and when it begins. Whoever said no is not reminded. Everyone sees times in the time zone of their own computer. A weekly event moves on by the clock of the server.
 - **History** keeps the last 100 things that happened, with names.
@@ -124,6 +124,7 @@ They are in `%APPDATA%\Godot\app_userdata\Camp Check\server`, or where `--server
 | --- | --- |
 | `server.json` | Name, port, most players, world id and the server password, if there is one (`JoinPassword`). Change it while the server is stopped. |
 | `accounts.json` | Accounts with salted password hashes, which characters are theirs, bans, and the address of the last login |
+| `raidcopies.json` | Private raids that players are locked to: whose they are, who is locked and which bosses are dead. `raidwaits.json` has the lockouts |
 | `guilds.json` | Guilds with their members, ranks, permissions, events, wars and history |
 | `characters` | One file per character, with a `.bak` of the one before |
 | `zones` | The creatures of each zone as they were last, saved every 2 minutes, soon after something was put down, taken, sold or killed, and when the server stops |

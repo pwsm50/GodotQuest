@@ -5,6 +5,7 @@ The sharp edges in the ground of the outdoor zones are rounded over about 3 m wh
 - **One change for everything.** What is drawn and what is solid are split and moved together, before the zone is cut into cells. The game, the server, the paths of creatures and the maps read the same converted zone.
 - **What stays:** anything that is not land, slopes over 72 degrees, loose edges, caves, water and what lies under it, and the ground within about 2 m of walls, objects, trees and shores. From there the change grows over 6 m. No place moves more than 2.5 m, because creatures look for their floor within that distance. Folds that would change by less than 20 cm are left alone.
 - **No gaps:** triangles are only split along edges they share, always on both sides. The converter prints the number of open edges before and after, and that number must not grow noticeably. "Loose edges moved" and "folded triangles" must be 0.
+- **No ridges:** EverQuest's ground has many triangles that are nearly a line. Their three corners move almost alike, otherwise they stand up as thin dark lines. "Steep slivers" counts what is left and must stay near 0.
 - **What is solid but not seen** is no ground: EverQuest shuts its zones in a box, and in some of them its lid touches the land. What is seen but not solid is water.
 
 ## Converting again

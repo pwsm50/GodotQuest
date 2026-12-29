@@ -94,7 +94,7 @@ internal sealed partial class GameServer
                 GD.PushError($"{ZoneName(zone.Zone)} had to stop: {ex}");
                 _zones.Remove(zone.Zone);
                 zone.Drop();
-                if (EndCopy(zone.Zone)) continue;
+                if (RestCopy(zone.Zone, broken: true)) continue;
                 foreach (var guest in _guests.Values.Where(g => g.Playing && g.Zone == zone.Zone)) { guest.OwnCreatures = true; Send(guest, Msg.Zone, w => w.Write(false)); }
                 continue;
             }
@@ -102,7 +102,7 @@ internal sealed partial class GameServer
             _zones.Remove(zone.Zone);
             CloseZone(zone);
             ShortPauses.SweepSoon();
-            if (EndCopy(zone.Zone)) continue;
+            if (RestCopy(zone.Zone)) continue;
             Log($"{ZoneName(zone.Zone)} sleeps.");
         }
         TickCopies();

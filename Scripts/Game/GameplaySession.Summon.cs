@@ -117,6 +117,7 @@ public partial class GameplaySession
     /// <returns>What to tell whoever asked for it.</returns>
     internal string Repopulate()
     {
+        ForgetFallen();
         int count = Content.Repopulate(npc => Quests != null && _questWorld.KeepsAway(npc));
         if (Quests != null) _questWorld.CameBack();
         WorldChanged?.Invoke();
