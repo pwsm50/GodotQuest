@@ -185,20 +185,23 @@ internal static class AheadChecks
             return $"{me.WorkingSet64 / 1048576} MB, of which C# {GC.GetTotalMemory(false) / 1048576}, graphics card {Performance.GetMonitor(Performance.Monitor.RenderVideoMemUsed) / 1048576:0} MB";
         }
         // Frames until something is done, and at least for some time.
+        var phases = new WormholeChecks.Phases();
         async Task Measure(string what, Func<bool> done, double atLeast, ulong since = 0)
         {
             var frames = new List<double>();
             var works = new List<double>();
             ulong start = since != 0 ? since : Time.GetTicksUsec(), last = start, compiled = WormholeChecks.Compiled();
-            double work = WormholeChecks.MainThreadMs(), finished = 0;
+            double work = WormholeChecks.MainThreadMs(), finished = 0, collected = GC.GetTotalPauseDuration().TotalMilliseconds;
             while (finished == 0 || (last - start) / 1e6 < atLeast)
             {
                 await Frame();
                 ulong now = Time.GetTicksUsec();
                 frames.Add((now - last) / 1000.0);
-                if (now - last > 40000) Pace.Mark($"frame of {(now - last) / 1000} ms ended");
                 last = now;
-                double more = WormholeChecks.MainThreadMs();
+                double more = WormholeChecks.MainThreadMs(), stopped = GC.GetTotalPauseDuration().TotalMilliseconds;
+                phases.Turn();
+                if (frames[^1] > 40) Pace.Mark($"frame of {frames[^1]:0} ms ended: {phases.Text}; main thread worked {more - work:0}, collecting {stopped - collected:0}");
+                collected = stopped;
                 works.Add(more - work);
                 work = more;
                 if (finished == 0 && done()) finished = (now - start) / 1e6;
@@ -225,6 +228,7 @@ internal static class AheadChecks
         }
         CampCheckApp.AheadInChecks = true;
         Pace.Report = true;
+        app.AddChild(phases);
         // In play, the character select has done this.
         foreach (var noise in EffectShaders.Noises) noise();
         if (zones[0] == "memory")

@@ -921,10 +921,13 @@ public sealed partial class WorldSession
         }
         if (steps == 4) _tickAccum = 0;
 
+        Pace.Lap("simulation");
         ulong start = Time.GetTicksUsec();
         Gameplay?.Tick(dt);
+        Pace.Lap("hud");
         double tickMs = (Time.GetTicksUsec() - start) / 1000.0;
         Mobs.Advance(dt);
+        Pace.Lap("mobs");
 
         if (!_warnedNoAnimation && Mobs.NearCount > 0 && Mobs.NearAnimationCount == 0)
         {

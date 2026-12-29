@@ -33,7 +33,7 @@ internal static partial class WormholeChecks
     }
 
     /// <summary>Notes when each part of a frame begins, to see which one is slow.</summary>
-    private sealed partial class Phases : Node
+    internal sealed partial class Phases : Node
     {
         private readonly ulong[] _at = new ulong[5];
         internal string Text = "";
@@ -53,6 +53,7 @@ internal static partial class WormholeChecks
             ulong now = Time.GetTicksUsec();
             Text = $"steps {(_at[1] - _at[0]) / 1000}, nodes {(_at[2] - _at[1]) / 1000}, rest {(_at[3] - _at[2]) / 1000}, drawing {(_at[4] - _at[3]) / 1000}, after {(now - _at[4]) / 1000}";
             _at[0] = now;
+            Pace.Lap("end of the frame");
         }
 
         public override void _Process(double delta) => _at[1] = Time.GetTicksUsec();

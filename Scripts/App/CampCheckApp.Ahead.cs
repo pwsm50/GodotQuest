@@ -203,7 +203,7 @@ public abstract partial class CampCheckApp
             (_cameFrom, _wentAway) = (EqAssetsIndex.CleanKey(old.ZoneCode), 0f);
             GD.Print("EverQuest: crossed into " + CrossedForTest);
             string? refused = await JoinAsync(canReturn: true);
-            if (refused == null && _lost == null) SaveSoon();
+            if (refused == null && _lost == null) Pace.Step("save", SaveSoon);
             await leaving;
             if (refused != null) await ReturnAsync(with, stay, refused);
             ShortPauses.SweepSoon();

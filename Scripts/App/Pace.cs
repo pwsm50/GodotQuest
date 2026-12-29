@@ -49,6 +49,17 @@ internal static class Pace
     /// <summary>For finding out what a slow frame was busy with.</summary>
     internal static void Mark(string text) { if (Report) GD.Print($"EverQuest: step at {Time.GetTicksMsec()} {text}"); }
 
+    private static ulong _lap;
+
+    /// <summary>Main thread only: prints what came since the last lap, if it took long.</summary>
+    internal static void Lap(string name)
+    {
+        if (!Report) return;
+        ulong took = Time.GetTicksUsec() - _lap;
+        if (took > 5000) Mark($"{name} took {took / 1000} ms");
+        _lap = Time.GetTicksUsec();
+    }
+
     internal static void Step(string name, Action work)
     {
         var clock = Stopwatch.StartNew();

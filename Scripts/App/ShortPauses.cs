@@ -53,7 +53,7 @@ internal static class ShortPauses
         while (true)
         {
             Wanted.Wait();
-            GC.Collect(1, GCCollectionMode.Forced, blocking: true);
+            Pace.Step("cleaning up young objects", () => GC.Collect(1, GCCollectionMode.Forced, blocking: true));
             (_seen, _last) = (GC.CollectionCount(0), GC.GetTotalAllocatedBytes());
             _busy = false;
         }

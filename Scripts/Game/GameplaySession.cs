@@ -1329,14 +1329,20 @@ public partial class GameplaySession : Node
         float step = (float)Math.Min(delta, 0.25);
         if (step <= 0f) return;
         AddWaiting();
+        Pace.Lap("windows");
         SettleFactions();
+        Pace.Lap("factions");
         PlayerController? player = _world.Player;
         if (player != null) Content.Viewer = new(player.GlobalPosition.X, player.GlobalPosition.Y, player.GlobalPosition.Z);
         Content.Tick(step);
+        Pace.Lap("content");
         TickShared(step);
+        Pace.Lap("shared");
         TickQuests(step);
+        Pace.Lap("quests");
         TickDropped(step);
         TickFight(step);
+        Pace.Lap("fight");
         TickCopies(step);
         TickFarewell(step);
         if (Character.IsAlive) Macros.Tick(delta,Combat.IsCasting);
@@ -1357,19 +1363,24 @@ public partial class GameplaySession : Node
         }
 
         SyncMobs(step);
+        Pace.Lap("combat mobs");
         TickGuards(step);
+        Pace.Lap("guards");
         CarryRiders();
         LandBlows();
         TickBots(step);
         TickMobPets(step);
         TickPets(step);
+        Pace.Lap("blows and pets");
         TickDoors(step);
         TickTraps(step);
         TickShips(step);
+        Pace.Lap("doors, traps, ships");
         // What shines may have come into the pack or left it.
         if (_world.Player is { } bearer) CarriedLight.On(bearer, bearer.IsDead ? 0 : ItemLight.Of(Character), bearer.VisualHeightMeters);
         _ghost.Step(player, Combat.IsGhostly, GhostWetForTest ?? player?.Water?.Contains(player.GlobalPosition + Vector3.Up * .1f) == true, step);
         TickOnline(step);
+        Pace.Lap("light, ghost, online");
         TickFollowing(step);
         TickCorpseView(step);
         TickSocial(step);
@@ -1378,6 +1389,7 @@ public partial class GameplaySession : Node
         TickRaidGear(step);
         TickWorldSpells(step);
         ShowBlindness();
+        Pace.Lap("social to spells");
 
         if (Character.IsAlive && _reviveTimer <= 0f)
         {
@@ -1388,13 +1400,16 @@ public partial class GameplaySession : Node
             }
             Graves.Tick(step);
             TickSurvival(player, step);
+            Pace.Lap("survival");
             LeaveBusiness();
             TickExhaustion();
             NoteGround();
             Combat.Tick(step);
+            Pace.Lap("combat");
             WatchPorts();
             if (player != null) UpdateCastAnimation(player, step);
             CheckZoneLines(pp);
+            Pace.Lap("ports and zone lines");
         }
         else
         {
@@ -1415,8 +1430,10 @@ public partial class GameplaySession : Node
         ulong actorStart = Time.GetTicksUsec();
         ShowClimbers();
         if (Actors != null) Actors.Sync(step, _world.CameraRig.Camera.GlobalPosition);
+Pace.Lap("actors");
         ActorSyncMs = (Time.GetTicksUsec() - actorStart) / 1000.0;
         TickTracking(step, pp);
+        Pace.Lap("tracking");
         UpdateInputState();
         Equipment?.SyncPivot();
 

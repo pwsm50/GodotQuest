@@ -2609,18 +2609,23 @@ public abstract partial class CampCheckApp : Node3D
 
     public override void _Process(double delta)
     {
+        Pace.Lap("nodes before");
         ShortPauses.Tick();
+        Pace.Lap("short pauses");
         LeaveLostServer();
         LeaveClosedCopy();
         // Between two zones the old one stands still. The new one starts once it is complete.
         if (!_still && _reconnect == null) _session?.Process(delta);
+        Pace.Lap("end of the session");
         ForgetOldDestination();
         LookAhead();
+        Pace.Lap("look ahead");
         if (_save != null && !_changingZone && !Entering && (_saveTimer += delta) >= (_worldChanged ? 1 : 15))
         {
             _saveTimer = 0;
             _worldChanged = false;
             SaveSoon();
+            Pace.Lap("save");
         }
     }
 
