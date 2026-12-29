@@ -4,7 +4,7 @@ using CampCheck.Shared;
 namespace CampCheck.Converter;
 
 /// <summary>
-/// A trial, only with --round-ground: rounds the sharp edges of open ground. Where a surface is seen and where it is solid is
+/// Rounds the sharp edges of open ground in the outdoor zones (OutdoorZones). Where a surface is seen and where it is solid is
 /// changed in one go, so the two cannot part. docs/reference/ground-rounding.md.
 /// The new height is one function of the place on the map, h + w (S - h). h is the old ground, S the same ground blurred, and
 /// w falls to nothing near everything that has to stay: walls, buildings, trees, shores, steep rock, caves and open edges.
@@ -21,14 +21,16 @@ internal sealed class GroundRounding
         /// <summary>The largest change of height.</summary>
         public float Most { get; init; } = 2.5f;
         /// <summary>How far the triangles may be off the round shape.</summary>
-        public float Error { get; init; } = .1f;
+        public float Error { get; init; } = .25f;
+        /// <summary>Folds that would change by less stay as they are. There are many, and nobody sees them.</summary>
+        public float Least { get; init; } = .2f;
         /// <summary>Only takes ground away, so that nothing ends up below it.</summary>
         public bool LowerOnly { get; init; }
         /// <summary>Changes no shape, only the way the light falls.</summary>
         public bool LightOnly { get; init; }
     }
 
-    private const float Cell = .75f, GroundSlope = .3f, LandMeters = 200f, Weld = 100f, ShortestEdge = 1.2f;
+    private const float Cell = .75f, GroundSlope = .3f, LandMeters = 200f, Weld = 100f, ShortestEdge = 2.5f;
     private const int MostRounds = 12;
 
     private struct Corner { public int Point; public Vector3 Normal; public Vector2 Uv; }
@@ -185,10 +187,11 @@ internal sealed class GroundRounding
             }
             (prim.Positions, prim.Normals, prim.Uvs, prim.Indices) = (positions.ToArray(), normals.ToArray(), uvs.ToArray(), Enumerable.Range(0, positions.Count / 3).ToArray());
         }
+        int loose = OpenEdges(work, true).Concat(OpenEdges(work, false)).Count(e => moved[e.Item1] != _points[e.Item1] || moved[e.Item2] != _points[e.Item2]);
         _log($"  rounded ground ({(_set.LightOnly ? "light only" : $"blur {_set.Blur:0.#} m, at most {_set.Most:0.#} m{(_set.LowerOnly ? ", down only" : "")}")}):");
         _log($"    drawn {drawnBefore:N0} -> {drawnAfter:N0} triangles, solid {solidBefore:N0} -> {solid.Count / 9:N0}, {rounds} rounds, {mended} loose joints closed");
         _log($"    height: down at most {LargestDrop:0.00} m, up at most {LargestRise:0.00} m, {count:N0} corners moved by {(count > 0 ? sum / count : 0):0.00} m on average");
-        _log($"    open edges: drawn {openDrawn:N0} -> {openDrawnAfter:N0}, solid {openSolid:N0} -> {openSolidAfter:N0}; folded triangles {folded}, corners held back {held}");
+        _log($"    open edges: drawn {openDrawn:N0} -> {openDrawnAfter:N0}, solid {openSolid:N0} -> {openSolidAfter:N0}; loose edges moved {loose}, folded triangles {folded}, corners held back {held}");
         return solid.ToArray();
     }
 
@@ -406,6 +409,7 @@ internal sealed class GroundRounding
         if (MathF.Abs(Between(_height, at.X, at.Z) - at.Y) > 1.5f) return 0;
         float change = Between(_smooth, at.X, at.Z) - at.Y;
         if (_set.LowerOnly && change > 0) return 0;
+        change = MathF.CopySign(MathF.Max(0f, MathF.Abs(change) - _set.Least), change);
         // Eases into the limit instead of cutting off a flat top.
         return w * _set.Most * MathF.Tanh(change / _set.Most);
     }

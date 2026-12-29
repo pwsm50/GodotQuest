@@ -23,6 +23,8 @@ public static class ZoneCacheReader
         if (meta == null) throw new InvalidDataException($"Could not parse {path}.");
         if (meta.FormatVersion != CacheFormat.Version)
             throw new InvalidDataException($"Cache format {meta.FormatVersion} does not match runtime format {CacheFormat.Version}. Re-run the converter.");
+        if (meta.GroundVersion != OutdoorZones.GroundVersionOf(zoneCode))
+            throw new InvalidDataException($"The ground of {zoneCode} has version {meta.GroundVersion}, not {OutdoorZones.GroundVersionOf(zoneCode)}. Re-run the converter.");
         if (meta.Cells.Count == 0) throw new InvalidDataException("Zone cache has no cells.");
         string assets = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(cacheRoot)) ?? "", EqPlace.Assets);
         if (!Directory.Exists(assets)) assets = EqAssetsIndex.ResolveAssetsRoot();
