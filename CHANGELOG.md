@@ -1,5 +1,13 @@
 # EverQuest changelog
 
+## Unreleased — The magic of the Sleeper's Tomb
+
+- The orb on the altar in the Eastern Wastes is round and deep, with something breathing inside. Runes and bands glow on the stone, power climbs the ribs, and its cold light falls on the ice.
+- The sphere around the Sleeper is a smooth shell of runes. It weakens with each dead warder and breaks when the Sleeper wakes.
+- The Sleeper no longer has holes in his body and wings, and his scales shimmer. Aerin`Dar had the same holes and is whole too.
+- The crystals over the four warders shine in each dragon's color, and go dark when their dragon dies.
+- Servers don't change. See [the Sleeper's Tomb](docs/reference/sleepers-tomb.md).
+
 ## Unreleased — The Commonlands, a trial
 
 - East and West Commonlands as one zone, without a zone line between them. The ground, the road and the walls run on where the border was. Creatures, merchants, quests, doors, waters and music stand where they always stood.

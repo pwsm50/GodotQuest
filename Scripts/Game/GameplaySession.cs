@@ -517,6 +517,7 @@ public partial class GameplaySession : Node
         WireSkyTravel();
         WireFerries();
         WireDoors();
+        WireWards();
         WireQuests();
         Combat.PlayerDied += OnPlayerDied;
         Combat.NoRiding = () => !Mounts.Allows(_world.ZoneCode) ? "You can not summon a mount here." : _world.Player?.IsSwimming == true ? "You can summon a mount only on dry land." : null;

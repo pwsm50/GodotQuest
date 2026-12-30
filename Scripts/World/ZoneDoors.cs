@@ -92,7 +92,9 @@ public partial class ZoneDoors : Node3D
         body.AddChild(new CollisionShape3D { Shape = model.Shape });
         if (def.Type != 54)
         {
-            body.AddChild(new MeshInstance3D { Mesh = model.Mesh, VisibilityRangeEnd = ViewMeters });
+            // The orb of the Sleeper's Tomb and the shell inside have looks of their own.
+            Node3D look = (Node3D?)ShrineOrbNode.Make(def, model) ?? (Node3D?)WardDomeNode.Make(def, model) ?? new MeshInstance3D { Mesh = model.Mesh, VisibilityRangeEnd = ViewMeters };
+            body.AddChild(look);
             foreach (var bow in model.Rainbows) body.AddChild(RainbowVolumes.Hang(bow));
         }
         var placed = new Placed { Def = def, Model = model, Body = body, Rest = new Transform3D(turn, at), Seconds = DoorBook.SecondsOf(def) };

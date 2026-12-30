@@ -305,6 +305,7 @@ public sealed class NearMobTemplate
             }
         }
 
+        SleeperLook.Mend(template, mob.Code);
         WorldTextures.FollowModel(template);
         var templateInfo = new NearMobTemplate
         {

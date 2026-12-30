@@ -134,6 +134,8 @@ internal sealed class ActorModels(string zone, NearMobTemplate fallback, string?
             });
         }
         if (shadow) key += ":shadow";
+        bool sleeper = SleeperLook.Is(def), asleep = sleeper && SleeperLook.IsAsleep(def);
+        if (sleeper) key += asleep ? ":asleep" : ":awake";
         if (_templates.TryGetValue(key, out NearMobTemplate? cached)) return cached;
         NearMobTemplate result = fallback;
         try
@@ -159,6 +161,7 @@ internal sealed class ActorModels(string zone, NearMobTemplate fallback, string?
                 if (shadow)
                     foreach (var part in NearMobTemplate.FindAll<MeshInstance3D>(result.Template))
                         (part.MaterialOverride, part.CastShadow) = (Ghostly.Value, GeometryInstance3D.ShadowCastingSetting.Off);
+                if (sleeper) SleeperLook.Shine(result.Template, asleep);
                 GD.Print($"EverQuest: actor model '{key}' -> '{mob.Code}' ({fi.Name})");
             }
             else
