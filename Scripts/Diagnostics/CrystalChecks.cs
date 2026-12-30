@@ -116,13 +116,17 @@ internal static class CrystalChecks
             {
                 Show(ice);
                 await capture($"crystal-{world.ZoneCode}-{(lake ? "lake-" : walls ? "wall-" : "")}{n}-{(ice ? "ice" : "painted")}", .3);
+                // At full speed: a graphics card that waits for the next frame slows its clock down and seems to need longer.
+                Engine.MaxFps = 0;
+                DisplayServer.WindowSetVsyncMode(DisplayServer.VSyncMode.Disabled);
                 var each = new List<double>();
-                for (int i = 0; i < 6; i++)
+                for (ulong start = Time.GetTicksMsec(), past = 0; each.Count < 6 || past < 1500; past = Time.GetTicksMsec() - start)
                 {
                     await game.ToSignal(game.GetTree(), SceneTree.SignalName.ProcessFrame);
                     each.Add(RenderingServer.ViewportGetMeasuredRenderTimeGpu(rid));
                 }
-                times[ice ? 1 : 0] = each.Order().ElementAt(2);
+                Engine.MaxFps = 20;
+                times[ice ? 1 : 0] = each.Skip(each.Count / 2).Order().ElementAt((each.Count - each.Count / 2) / 2);
             }
             GD.Print($"CRYSTAL graphics card {times[1]:F2} ms with ice, {times[0]:F2} ms painted, at {game.GetViewport().GetVisibleRect().Size}");
         }

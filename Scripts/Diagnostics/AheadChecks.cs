@@ -232,6 +232,7 @@ internal static class AheadChecks
         app.AddChild(phases);
         // In play, the character select has done this.
         foreach (var noise in EffectShaders.Noises) noise();
+        await EffectShaders.DrawSmallAsync(app);
         if (zones[0] == "memory")
         {
             // To the zone and back, many times. What stays behind each time adds up.

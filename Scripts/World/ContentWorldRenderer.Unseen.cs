@@ -26,6 +26,7 @@ public partial class ContentWorldRenderer
     internal int RestingCount => _actors.Values.Count(a => a is { Resting: true, Sleeping: false } && a.Npc.IsAlive);
     internal (bool Rests, bool Sleeps) RestOf(string id) => _actors.TryGetValue(id, out var a) ? (a.Resting, a.Sleeping) : default;
     internal (Vector3 At, float Radius) RoomOf(string id) => Room(_actors[id]);
+    internal Aabb WholeOf(string id) => Whole(_actors[id]);
 
     private readonly List<(Vector3 At, float Range)> _lamps = new();
     private Watcher? _watcher;
